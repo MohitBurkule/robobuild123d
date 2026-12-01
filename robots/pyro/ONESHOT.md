@@ -65,6 +65,9 @@ leftovers). **What is verified, and at which tier (be precise, do not call this 
   elev 25 / az 60), `likeness.template_copy` PASS, mass 147.44 g of the 150 g class, the robot renders
   with all 7 wires, and the `wiring` group itself routes clean when run on its own.
 
+Run order matters: `verify --tier full` writes the route/teardown baseline; run it first, then
+`verify --tier inner` for the fast loop, or the proxies stay unrun on a clean cache.
+
 Not delivered (the 62-blocker list, in five groups):
 
 - `cots.motor_split` + `kin.torque_path`/`kin.bearing_count`/`spinner.bearing`/`arch.weapon_supports`:
