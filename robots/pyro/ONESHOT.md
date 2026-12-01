@@ -62,7 +62,8 @@ leftovers). **What is verified, and at which tier (be precise, do not call this 
 - `verify --tier full` (the repo's done-gate, `robot/docs/FACTS.md`): 62 blockers, 163 warnings,
   273 passed, 42 root causes (`robots/pyro/report_full.json`).
 - Real and holding: `likeness.silhouette` PASS (best IoU 0.81 vs 0.80 needed, camera front_right_iso,
-  elev 25 / az 60), `likeness.template_copy` PASS, mass 147.44 g of the 150 g class, the robot renders
+  elev 25 / az 60), `likeness.template_copy` PASS, mass 149.08 g at the full tier (147.44 g at the inner tier; both inside
+  the 150 g class), the robot renders
   with all 7 wires, and the `wiring` group itself routes clean when run on its own.
 
 Run order matters: `verify --tier full` writes the route/teardown baseline; run it first, then

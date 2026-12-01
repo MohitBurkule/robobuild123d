@@ -15,15 +15,16 @@ Verifier (`aws2025`), `spec.json` as committed:
 
 | run | result |
 |---|---|
-| `robot verify --tier inner` (baseline present) | **6 blockers** (all `proxy.assembly`), 72 warnings, 125 passed |
+| `robot verify --tier inner` (baseline present) | **6 blockers** (all `proxy.assembly`), 72 warnings, 125 passed; 30 groups are NOT RUN at this tier (listed in `report.json`) |
 | `robot verify --tier full` (repo done-gate) | **62 blockers**, 42 root causes, 163 warnings, 273 passed |
 | `robot verify --only wiring` | 0 blockers (5 sharp-bend warnings) |
 | `likeness.silhouette` | **PASS**, IoU 0.81 (gate 0.80), camera `front_right_iso` |
-| mass | **147.44 g** of the 150 g class |
+| mass | **149.08 g** at the full tier / 147.44 g at the inner tier (`mass.may_be_over` warning, range 132.7-165.5 g); the full run also counts the routed wires |
 
-Reproduce exactly: run `--tier full` once (it writes the wiring/assembly baseline) and then `--tier inner`;
-on a clean cache the inner run skips `wiring` and `assembly` and is a false green. `report.json` is the inner
-run, `report_full.json` the full one.
+Reproduce exactly, with one shared cache directory (e.g. `export ROBOT_CACHE=/tmp/rc_pyro`): run
+`--tier full` once (it writes the wiring/assembly baseline) and then `--tier inner`; on a clean cache the
+inner run skips `wiring` and `assembly` and is a false green. `report.json` is the inner run,
+`report_full.json` the full one.
 
 ## Open work (see ONESHOT.md round 5 for the full list and fix path)
 
@@ -45,5 +46,5 @@ run, `report_full.json` the full one.
 - `verify_r1.txt` … `verify_r4.txt`: logs from the earlier hand-modelled 353 g attempt, kept as history.
 
 Regenerate the spec: `python3 robots/pyro/make_spec.py && python3 -m robot fasteners robots/pyro/spec.json --fill`.
-When the design is finished, `python3 -m robot export robots/pyro/spec.json pyro robots/pyro` writes the full
-`REPORT.md`/`README.md` set plus STL/STEP.
+When the design is finished, `python3 -m robot export robots/pyro/spec.json pyro robots/pyro` writes the tool's
+own `REPORT.md`/`README.md` set plus STL/STEP (it replaces this hand-written status README).
