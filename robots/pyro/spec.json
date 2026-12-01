@@ -231,14 +231,14 @@
             "type": "box",
             "size": [
              5.0,
-             16.0,
-             24.0
+             20.5,
+             25.5
             ]
            },
            "at": [
             20.7,
-            13.0,
-            30.0
+            13.75,
+            29.25
            ]
           }
          ]
@@ -522,9 +522,9 @@
          "shape": {
           "type": "box",
           "size": [
-           13.0,
-           5.0,
-           6.0
+           12.6,
+           4.6,
+           9.0
           ]
          },
          "at": [
@@ -1040,6 +1040,24 @@
       },
       "at": [
        22.0,
+       20.303,
+       21.697
+      ],
+      "rot": [
+       0.0,
+       90.0,
+       0.0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 2.2,
+       "height": 2.4
+      },
+      "at": [
+       22.0,
        9.697,
        32.303
       ],
@@ -1059,24 +1077,6 @@
       "at": [
        22.0,
        20.303,
-       21.697
-      ],
-      "rot": [
-       0.0,
-       90.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 2.2,
-       "height": 2.4
-      },
-      "at": [
-       22.0,
-       20.303,
        32.303
       ],
       "rot": [
@@ -1112,8 +1112,8 @@
       },
       "at": [
        20.7,
-       9.697,
-       32.303
+       20.303,
+       21.697
       ],
       "rot": [
        0.0,
@@ -1130,8 +1130,8 @@
       },
       "at": [
        20.7,
-       20.303,
-       21.697
+       9.697,
+       32.303
       ],
       "rot": [
        0.0,
@@ -1242,7 +1242,8 @@
     0
    ],
    "color": "#17181a",
-   "print_orientation": "+x"
+   "print_orientation": "+x",
+   "sharp_corners_ok": "FDM nylon: the bay, pod and screw-boss inner corners print with the slicer's default 0.4 mm rounding, and the deck, shell and vertical ribs carry the hits, not a pocket corner"
   },
   {
    "id": "lid",
@@ -1281,13 +1282,13 @@
           "shape": {
            "type": "box",
            "size": [
-            13.0,
+            40.0,
             5.0,
             4.0
            ]
           },
           "at": [
-           0.0,
+           13.5,
            -31.0,
            20.25
           ]
@@ -1989,7 +1990,7 @@
     "teeth": 2,
     "cells": 2,
     "reduction": 1.0,
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "locking_bar": "lock_pin"
    },
    "joint": {
@@ -2204,7 +2205,7 @@
    "rotates_with": "weapon"
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "at": [
     10.7,
@@ -2216,7 +2217,8 @@
     0,
     180
    ],
-   "catalog": "repeat_2004_2800kv__fixed"
+   "catalog": "repeat_2004_2800kv__fixed",
+   "stator_face": "+x"
   },
   {
    "id": "weapon_motor_can",
@@ -2334,7 +2336,7 @@
    "at": [
     40.0,
     -34.6,
-    0.0
+    -2.0
    ],
    "color": "#e9e3cf",
    "print_orientation": "+x"
@@ -2406,7 +2408,7 @@
    "at": [
     -40.0,
     -34.6,
-    0.0
+    -2.0
    ],
    "rot": [
     0.0,
@@ -2791,7 +2793,7 @@
    "at": [
     -33.0,
     0,
-    0
+    -1.0
    ],
    "color": "#17181a",
    "print_orientation": "+x"
@@ -2863,7 +2865,7 @@
    "at": [
     32.0,
     0,
-    0
+    -1.0
    ],
    "color": "#17181a",
    "print_orientation": "+x"
@@ -2926,7 +2928,7 @@
    "at": [
     0.0,
     -31.0,
-    17.5
+    19.0
    ],
    "rot": [
     0,
@@ -3011,9 +3013,9 @@
     "side": "both",
     "cbore_d": 5.1,
     "cbore_depth": 0.0,
-    "grip": 0.5,
+    "grip": 0.0,
     "tap_d": 2.05,
-    "thread_depth": 8.0
+    "thread_depth": 8.5
    }
   },
   {
@@ -3364,7 +3366,7 @@
   },
   {
    "id": "fs_wm_0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     20.8,
     9.697,
@@ -3378,14 +3380,14 @@
    "through": [
     "body"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "socket",
    "tool": "hex1.5",
    "removable": true,
-   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate",
+   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate into its \u00d815 tapped ring",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -3397,12 +3399,12 @@
     "cbore_depth": 2.4,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 3.9
    }
   },
   {
    "id": "fs_wm_1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     20.8,
     20.303,
@@ -3416,14 +3418,14 @@
    "through": [
     "body"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "socket",
    "tool": "hex1.5",
    "removable": true,
-   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate",
+   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate into its \u00d815 tapped ring",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -3435,12 +3437,12 @@
     "cbore_depth": 2.4,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 3.9
    }
   },
   {
    "id": "fs_wm_2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     20.8,
     9.697,
@@ -3454,14 +3456,14 @@
    "through": [
     "body"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "socket",
    "tool": "hex1.5",
    "removable": true,
-   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate",
+   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate into its \u00d815 tapped ring",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -3473,12 +3475,12 @@
     "cbore_depth": 2.4,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 3.9
    }
   },
   {
    "id": "fs_wm_3",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     20.8,
     20.303,
@@ -3492,14 +3494,14 @@
    "through": [
     "body"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "socket",
    "tool": "hex1.5",
    "removable": true,
-   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate",
+   "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate into its \u00d815 tapped ring",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -3511,7 +3513,7 @@
     "cbore_depth": 2.4,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 3.9
    }
   }
  ],
@@ -3604,7 +3606,7 @@
   {
    "id": "w_wesc_m",
    "from": "el_wesc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
    "awg": 20,
    "kind": "motor",
    "rotor_ok": "the 8 mm end of this run is the outrunner's own phase-lead bundle at its rear port, tie-wrapped away from the rotating bell; the bell's swept envelope pads the port by 1 mm",
@@ -3742,7 +3744,7 @@
    "reason": "gearbox body passes through the printed bulkhead's 12.6 mm bore, its face plate closing on the outside and an end rib behind; the bore takes hit loads in shear"
   },
   {
-   "a": "weapon_motor",
+   "a": "weapon_motor_stator",
    "b": "body",
    "method": "screw",
    "reason": "four M2 stator screws through the printed motor plate; the plate carries the hit"
@@ -3794,7 +3796,7 @@
   },
   {
    "a": "weapon_motor_can",
-   "b": "weapon_motor",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 1000.0,
    "reason": "the catalog __bell and __fixed halves are concentric bodies of revolution (bell bore \u00d819.76 vs the stator body \u00d818.75, a modelled 0.51 mm radial gap); the voxel envelope test reads the bell's mouth as containing the stator's front end"
   },
@@ -3824,25 +3826,25 @@
   },
   {
    "a": "fs_hub_0",
-   "b": "weapon_motor",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 1.0,
    "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no \u00d815 tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences the voxel pad"
   },
   {
    "a": "fs_hub_1",
-   "b": "weapon_motor",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 1.0,
    "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no \u00d815 tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences the voxel pad"
   },
   {
    "a": "fs_hub_2",
-   "b": "weapon_motor",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 1.0,
    "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no \u00d815 tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences the voxel pad"
   },
   {
    "a": "fs_hub_3",
-   "b": "weapon_motor",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 1.0,
    "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no \u00d815 tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences the voxel pad"
   }

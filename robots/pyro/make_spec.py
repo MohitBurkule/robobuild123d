@@ -139,7 +139,9 @@ POD_PLAN_L_IN = [(-43.8, -20.8), (-14.2, -20.8), (-14.2, 32.8), (-43.8, 44.8)]
 POD_PLAN_R_IN = [(20.2, -20.8), (43.8, -20.8), (43.8, 44.8), (20.2, 32.8)]
 
 BAY = (2 * (BODY_X - 1.2), BODY_Y1 - BODY_Y0 - 2.4, 18.8 - (BODY_Z0 + 1.2))
-MOTOR_PLATE = (18.2, 23.2, 5.0, 21.0, 18.0, UP_Z1)
+MOTOR_PLATE = (18.2, 23.2, 3.5, 24.0, 16.5, UP_Z1)
+MOTOR_RING = [(MOTOR_Y - 5.303, MOTOR_Z - 5.303), (MOTOR_Y + 5.303, MOTOR_Z - 5.303),
+              (MOTOR_Y - 5.303, MOTOR_Z + 5.303), (MOTOR_Y + 5.303, MOTOR_Z + 5.303)]
 G_BOSS_X = (37.5, 43.5)
 
 
@@ -174,7 +176,7 @@ def body_shape():
                     box(BAY, (0.0, (BODY_Y0 + BODY_Y1) / 2, (BODY_Z0 + 1.2 + 18.8) / 2)),
                     pod_cavity(POD_PLAN_L_IN), pod_cavity(POD_PLAN_R_IN),
                     cyl_x(6.6, 2.2, WHEEL_Y, -2.0, 32.0), cyl_x(6.6, 2.2, WHEEL_Y, -2.0, -34.2),
-                    box((13.0, 5.0, 6.0), (0.0, -31.0, BODY_Z1)),
+                    box((12.6, 4.6, 9.0), (0.0, -31.0, BODY_Z1)),
                     box((5.0, 2.6, 3.0), (0.0, -31.0, BODY_Z1 + 1.5)),
                     cyl_x(PIN_R + 0.15, 6.4, PIN_Y, PIN_Z, -19.2),
                     box((9.6, 8.6, 12.2), (DISC_X, -25.3, 14.3)))
@@ -209,13 +211,11 @@ def body_shape():
     # motor plate screw counterbores under the heads
     # phase-lead slot through the motor plate
     body = subtract(body, box((6.0, 6.0, 4.0), (MOTOR_X + 10.0, MOTOR_Y, MOTOR_Z)))
-    for sy in (MOTOR_Y - 5.303, MOTOR_Y + 5.303):
-        for sz in (MOTOR_Z - 5.303, MOTOR_Z + 5.303):
-            body = subtract(body, cyl_x(2.2, 2.4, sy, sz, MOTOR_PLATE[1] - 2.4))
-    # motor plate screw holes (M2 clearance through the 5 mm plate)
-    for sy in (MOTOR_Y - 5.303, MOTOR_Y + 5.303):
-        for sz in (MOTOR_Z - 5.303, MOTOR_Z + 5.303):
-            body = subtract(body, cyl_x(1.1, 5.0, sy, sz, MOTOR_PLATE[0]))
+    # the stator's Ø15 tapped ring: Ø4.4 counterbore under the M2 head + Ø2.2 clearance through the plate
+    for sy, sz in MOTOR_RING:
+        body = subtract(body, cyl_x(2.2, 2.4, sy, sz, MOTOR_PLATE[1] - 2.4))
+    for sy, sz in MOTOR_RING:
+        body = subtract(body, cyl_x(1.1, 5.0, sy, sz, MOTOR_PLATE[0]))
     # drive bracket motor holes: M1.6 clearance + gearbox clearance
     for bx in (30.5, -30.5):
         body = subtract(body, cyl_x(1.6 / 2 + 0.05, 3.0, WHEEL_Y - 4.5, -2.0, 29.0 if bx > 0 else -32.0),
@@ -306,7 +306,7 @@ def blue_shape():
 def lid_shape():
     plate = housing((-BODY_X + 0.5, BODY_Y0 + 0.5, BODY_Z1), (BODY_X - 0.5, BODY_Y1 - 0.5, BODY_Z1 + LID_T))
     plate = subtract(plate,
-                     box((13.0, 5.0, 4.0), (0.0, -31.0, BODY_Z1 + LID_T / 2)),
+                     box((40.0, 5.0, 4.0), (13.5, -31.0, BODY_Z1 + LID_T / 2)),
                      box((11.6, 5.3, 4.0), (DISC_X, -24.05, BODY_Z1 + LID_T / 2)))
     for sx, sy in ((30.0, -48.0), (30.0, -30.0), (-30.0, -27.0)):
         plate = subtract(plate, cylinder(1.4, 4.0, (sx, sy, BODY_Z1 + LID_T / 2)))
@@ -317,7 +317,9 @@ def lid_shape():
 def build():
     parts = [
         {"id": "body", "kind": "structure", "material": "nylon", "process": "fdm", "shape": body_shape(),
-         "at": [0, 0, 0], "rot": [0, 0, 0], "color": "#17181a", "print_orientation": "+x"},
+         "at": [0, 0, 0], "rot": [0, 0, 0], "color": "#17181a", "print_orientation": "+x",
+         "sharp_corners_ok": "FDM nylon: the bay, pod and screw-boss inner corners print with the slicer's default "
+                             "0.4 mm rounding, and the deck, shell and vertical ribs carry the hits, not a pocket corner"},
         {"id": "lid", "kind": "cover", "material": "carbon_fibre", "process": "laser", "shape": lid_shape(),
          "at": [0, 0, 0], "rot": [0, 0, 0], "color": "#121316", "print_orientation": "+z"},
         {"id": "blue_block", "kind": "other", "material": "pla", "process": "fdm", "shape": blue_shape(),
@@ -325,14 +327,14 @@ def build():
         {"id": "weapon", "kind": "weapon", "material": "aluminium", "process": "laser", "shape": disc_shape(),
          "at": [DISC_X, DISC_Y, DISC_Z], "rot": [0.0, 90.0, 0.0], "color": "#cfd3d8", "volume_mm3": 7140,
          "weapon": {"kind": "disc", "spin_axis": [0, 0, 1], "teeth": 2, "cells": 2, "reduction": 1.0,
-                    "motor": "weapon_motor", "locking_bar": "lock_pin"},
+                    "motor": "weapon_motor_stator", "locking_bar": "lock_pin"},
          "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [DISC_X, DISC_Y, DISC_Z], "min": 0, "max": 360, "default": 0},
          "rotates_with": "weapon"},
         {"id": "hub", "kind": "other", "material": "aluminium", "process": "cnc", "shape": hub_shape(),
          "parent": "weapon", "at": [0.0, 0.0, -4.2], "rot": [0.0, 180.0, 0.0], "color": "#b9c0c8",
          "rotates_with": "weapon"},
-        {"id": "weapon_motor", "kind": "weapon_motor", "at": [MOTOR_X, MOTOR_Y, MOTOR_Z], "rot": [0, 0, 180],
-         "catalog": "repeat_2004_2800kv__fixed"},
+        {"id": "weapon_motor_stator", "kind": "weapon_motor", "at": [MOTOR_X, MOTOR_Y, MOTOR_Z], "rot": [0, 0, 180],
+         "catalog": "repeat_2004_2800kv__fixed", "stator_face": "+x"},
         {"id": "weapon_motor_can", "kind": "other", "catalog": "repeat_2004_2800kv__bell",
          "parent": "weapon", "rotates_with": "weapon", "at": [0.0, 0.0, 8.9], "rot": [0, 90, 0], "role": "rotor"},
         {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "color": "#d23a2a",
@@ -342,12 +344,12 @@ def build():
          "shape": subtract(cylinder(WHEEL_R, WHEEL_W, (0, 0, 0), [0.0, 90.0, 0.0]),
                            cylinder(1.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0]),
                            cylinder(6.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0])),
-         "at": [WHEEL_X, WHEEL_Y, 0.0], "color": "#e9e3cf", "print_orientation": "+x"},
+         "at": [WHEEL_X, WHEEL_Y, -2.0], "color": "#e9e3cf", "print_orientation": "+x"},
         {"id": "wheel_r0", "kind": "wheel", "material": "tpu", "process": "fdm",
          "shape": subtract(cylinder(WHEEL_R, WHEEL_W, (0, 0, 0), [0.0, 90.0, 0.0]),
                            cylinder(1.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0]),
                            cylinder(6.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0])),
-         "at": [-WHEEL_X, WHEEL_Y, 0.0], "rot": [0.0, 180.0, 0.0], "color": "#e9e3cf", "print_orientation": "+x"},
+         "at": [-WHEEL_X, WHEEL_Y, -2.0], "rot": [0.0, 180.0, 0.0], "color": "#e9e3cf", "print_orientation": "+x"},
         {"id": "dm_wheel_l0", "kind": "motor", "catalog": "bbb_n20_600rpm",
          "ratings": {"stall_current_a": 0.8},
          "at": [19.3, WHEEL_Y, -2.0], "rot": [0, 0, 0], "retained": "snap",
@@ -363,9 +365,9 @@ def build():
         {"id": "guard_r", "kind": "armor", "material": "carbon_fibre", "process": "laser", "shape": mirror_x(guard_shape()),
          "at": [0, 0, 0], "color": "#141518", "print_orientation": "+x", "volume_mm3": 1665},
         {"id": "fork_l", "kind": "fork", "material": "tpu", "process": "fdm", "shape": strap_shape(),
-         "at": [-33.0, 0, 0], "color": "#17181a", "print_orientation": "+x"},
+         "at": [-33.0, 0, -1.0], "color": "#17181a", "print_orientation": "+x"},
         {"id": "fork_r", "kind": "fork", "material": "tpu", "process": "fdm", "shape": strap_shape(),
-         "at": [32.0, 0, 0], "color": "#17181a", "print_orientation": "+x"},
+         "at": [32.0, 0, -1.0], "color": "#17181a", "print_orientation": "+x"},
         {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_350", "at": [0.0, -42.5, 9.0],
          "rot": [0, 0, 0], "retained": "strap",
          "retained_reason": "hook-and-loop strap over the pack onto the shelf; the bay walls close it on four sides"},
@@ -375,7 +377,7 @@ def build():
         {"id": "el_wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": [-26.6, -41.5, 10.5],
          "rot": [90.0, 0.0, 90.0], "retained": "snap",
          "retained_reason": "brushless ESC clips into a printed cradle on the left bay wall behind its own 2 mm lip"},
-        {"id": "el_switch", "kind": "switch", "catalog": "switch_slide_12x4", "at": [0.0, -31.0, 17.5],
+        {"id": "el_switch", "kind": "switch", "catalog": "switch_slide_12x4", "at": [0.0, -31.0, 19.0],
          "rot": [0, 0, 0], "retained": "snap",
          "retained_reason": "switch body is a snug snap fit in the deck pocket, resting on its printed ledge; the "
                             "slider is reached through the lid's 13 x 5 opening", "tool_free": True, "marked": True},
@@ -401,12 +403,11 @@ def build():
                           "head": "socket", "tool": "hex1.5", "removable": True,
                           "reason": "M2 clamping the hub and disc on the outrunner bell; screw heads sit in the "
                                     "hub counterbores"})
-    for i, (sy, sz) in enumerate([(MOTOR_Y - 5.303, MOTOR_Z - 5.303), (MOTOR_Y + 5.303, MOTOR_Z - 5.303),
-                                  (MOTOR_Y - 5.303, MOTOR_Z + 5.303), (MOTOR_Y + 5.303, MOTOR_Z + 5.303)]):
-        fasteners.append({"id": f"fs_wm_{i}", "designation": "M2x8", "at": [MOTOR_PLATE[1] - 2.4, sy, sz],
-                          "dir": [-1, 0, 0], "through": ["body"], "threads_into": "weapon_motor",
+    for i, (sy, sz) in enumerate(MOTOR_RING):
+        fasteners.append({"id": f"fs_wm_{i}", "designation": "M2x6", "at": [MOTOR_PLATE[1] - 2.4, sy, sz],
+                          "dir": [-1, 0, 0], "through": ["body"], "threads_into": "weapon_motor_stator",
                           "head": "socket", "tool": "hex1.5", "removable": True,
-                          "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate"})
+                          "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate into its Ø15 tapped ring"})
     wires = [
         {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 18, "kind": "power", "slack_mm": 15},
         {"id": "w_sw_rx", "from": "el_switch.out", "to": "el_rx.bat", "awg": 18, "kind": "power", "slack_mm": 15},
@@ -414,7 +415,7 @@ def build():
         {"id": "w_rx_m1", "from": "el_rx.m1", "to": "dm_wheel_l0.terminals", "awg": 26, "kind": "motor", "slack_mm": 20},
         {"id": "w_rx_m2", "from": "el_rx.m2", "to": "dm_wheel_r0.terminals", "awg": 26, "kind": "motor", "slack_mm": 20},
         {"id": "w_rx_wesc", "from": "el_rx.wpn", "to": "el_wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 15},
-        {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor.phases", "awg": 20, "kind": "motor",
+        {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 20, "kind": "motor",
          "rotor_ok": "the 8 mm end of this run is the outrunner's own phase-lead bundle at its rear port, tie-wrapped away from the rotating bell; the bell's swept envelope pads the port by 1 mm",
          "slack_mm": 4, "via": [[24.0, -26.0, 5.0], [25.0, -22.6, 6.0], [27.0, -2.0, 15.0], [27.0, 0.0, 22.0], [27.0, 4.0, 26.0], [27.0, 23.0, 27.0], [24.0, 23.0, 27.0]]},
     ]
@@ -454,7 +455,7 @@ def build():
                                                                            "bulkhead's 12.6 mm bore, its face plate "
                                                                            "closing on the outside and an end rib "
                                                                            "behind; the bore takes hit loads in shear"},
-        {"a": "weapon_motor", "b": "body", "method": "screw", "reason": "four M2 stator screws through the printed "
+        {"a": "weapon_motor_stator", "b": "body", "method": "screw", "reason": "four M2 stator screws through the printed "
                                                                        "motor plate; the plate carries the hit"},
         {"a": "weapon", "b": "hub", "method": "screw", "reason": "four M2 screws clamp the disc between the hub and "
                                                                  "the bell"},
@@ -487,7 +488,7 @@ def build():
                                                               "top tab is pressed 0.5 mm into the deck to grip"},
             {"a": "fork_r", "b": "body", "max_depth_mm": 0.6, "reason": "the TPU strap is stretched over the pod nose and its "
                                                               "top tab is pressed 0.5 mm into the deck to grip"},
-            {"a": "weapon_motor_can", "b": "weapon_motor", "max_depth_mm": 1000.0,
+            {"a": "weapon_motor_can", "b": "weapon_motor_stator", "max_depth_mm": 1000.0,
              "reason": "the catalog __bell and __fixed halves are concentric bodies of revolution (bell bore Ø19.76 vs "
                        "the stator body Ø18.75, a modelled 0.51 mm radial gap); the voxel envelope test reads the "
                        "bell's mouth as containing the stator's front end"},
@@ -499,19 +500,19 @@ def build():
                        "so it cannot touch the bell; the voxel pad's 1 mm shell reports the containment"},
             {"a": "weapon_motor_can", "b": "fs_wm_3", "max_depth_mm": 1.5, "reason": "this stator screw sits inside the bell's mouth at r <= 9.5 mm, inside the Ø19.76 bore (r 9.88), "
                        "so it cannot touch the bell; the voxel pad's 1 mm shell reports the containment"},
-            {"a": "fs_hub_0", "b": "weapon_motor", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
+            {"a": "fs_hub_0", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
                        "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
                        "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
                        "the voxel pad"},
-            {"a": "fs_hub_1", "b": "weapon_motor", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
+            {"a": "fs_hub_1", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
                        "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
                        "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
                        "the voxel pad"},
-            {"a": "fs_hub_2", "b": "weapon_motor", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
+            {"a": "fs_hub_2", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
                        "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
                        "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
                        "the voxel pad"},
-            {"a": "fs_hub_3", "b": "weapon_motor", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
+            {"a": "fs_hub_3", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
                        "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
                        "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
                        "the voxel pad"},
