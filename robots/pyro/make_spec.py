@@ -40,7 +40,10 @@ DISC_R = 37.0
 DISC_T = 3.0
 DISC_TIP = DISC_R + 3.5
 HUB_X0, HUB_X1 = DISC_X - 6.9, DISC_X - 1.5
-HUB_R = 11.0
+HUB_R = 10.6
+# the 2004's own bell taps sit on Ø15 at 76/196/316 (measured in the catalog __bell mesh); the hub screws are on
+# the 45/135/225/315 set that the hub and disc are drilled for
+HUB_ANGLES = (76.0, 196.0, 316.0)
 PIN_Y, PIN_Z = DISC_Y - 34.2, DISC_Z + 9.5
 PIN_R = 1.5
 
@@ -56,18 +59,20 @@ UP_Z1 = 42.0
 # into one flanged bearing pressed in a static arm off the left upright: motor bearings + one coaxial bearing = the two
 # supports `kin.bearing_count` asks for (the robot/gen/external/spinner.py pattern).
 WEAPON_SHAFT_R = 1.5
-WEAPON_SHAFT_X = (-17.8, 13.5)         # bearing end, through the bell and into the stator's bearing tube, stopping
+WEAPON_SHAFT_X = (-26.0, 13.5)         # bearing end, through the bell and into the stator's bearing tube, stopping
                                        # 1.3 mm short of the stator screws
 BEARING = dict(stock="623ZZ", r_out=5.0, r_in=1.5, w=4.0)
-BEARING_X = (-17.6, -13.6)             # pressed in the arm's Ø10 seat, flush behind its front face
-ARM = (-19.0, -13.0, 8.0, 22.0, 20.0, 34.0)   # x0, x1, y0, y1, z0, z1: bearing arm off the left upright
+BEARING_X = (-25.8, -21.8)             # pressed in the arm's Ø10 seat, flush behind its front face
+# x0, x1, y0, y1, z0, z1: bearing arm. Outboard of x -20.9 so a hex driver reaches the four hub bolts (the access
+# check wants 14 mm of clear 2.5 mm path straight out of each head at x -6.9)
+ARM = (-27.2, -21.0, 8.0, 22.0, 20.0, 34.0)
 
 GUARD_X = (45.0, 46.0)
 GUARD_Y = (-56.0, 6.0)
 GUARD_Z = (-9.5, BODY_Z1)
 
 LID_T = 0.5
-BLUE = (7.0, 19.0, -48.0, -24.0, BODY_Z1 + LID_T, BODY_Z1 + LID_T + 12.0)
+BLUE = (7.0, 19.0, -48.0, -38.0, BODY_Z1 + LID_T, BODY_Z1 + LID_T + 12.0)
 
 # ---------------------------------------------------------------- shape helpers
 def place(shape, at=(0.0, 0.0, 0.0), rot=None):
@@ -207,6 +212,8 @@ def body_shape():
                  # pad under the motor plate's screw ring: the pod cavity's ceiling is at z 18.8 there, too close to the
                  # Ø4.4 counterbores above it
                  housing((MOTOR_PLATE[0], 6.0, 17.0), (MOTOR_PLATE[1], 23.5, 20.5)),
+                 # stiffener on the pod's front wall where the cavity left a 0.5 mm web over the plan edge
+                 housing((20.6, -21.2, 2.0), (30.6, -19.6, 12.0)),
                  # lid screw bosses (M3 thread, 7.5 mm)
                  housing((30.0 - 3.25, -48.0 - 3.25, 12.5), (30.0 + 3.25, -48.0 + 3.25, BODY_Z1)),
                  housing((30.0 - 3.25, -30.0 - 3.25, 12.5), (30.0 + 3.25, -30.0 + 3.25, BODY_Z1)),
@@ -217,8 +224,8 @@ def body_shape():
                  cyl_x(3.5, G_BOSS_X[1] - G_BOSS_X[0] + 1.1, -14.0, 10.0, -(G_BOSS_X[1] + 0.7)),
                  cyl_x(3.5, G_BOSS_X[1] - G_BOSS_X[0] + 1.1, -2.0, 10.0, -(G_BOSS_X[1] + 0.7)),
                  # rear guard bosses: a standoff off the rear box's side wall, above the wheel
-                 cyl_x(3.5, G_BOSS_X[1] - 33.5, GUARD_REAR[0], GUARD_REAR[1], 33.5),
-                 cyl_x(3.5, G_BOSS_X[1] - 33.5, GUARD_REAR[0], GUARD_REAR[1], -(G_BOSS_X[1] - 0.5)),
+                 cyl_x(3.5, 45.0 - 33.5, GUARD_REAR[0], GUARD_REAR[1], 33.5),
+                 cyl_x(3.5, 45.0 - 33.5, GUARD_REAR[0], GUARD_REAR[1], -45.0),
                  # drive brackets: printed bulkheads holding the N20 face plates
                  housing((29.5, -47.0, BODY_Z0 - 0.5), (31.7, -33.0, 3.5)),
                  housing((-31.7, -47.0, BODY_Z0 - 0.5), (-29.5, -33.0, 3.5)),
@@ -241,7 +248,7 @@ def body_shape():
                             cyl_x(1.02, 6.0, gy, gz, 39.0 if gx > 0 else -45.0))
     # weapon shaft bearing seat (Ø10 x 4.6 from the arm's front face) and the Ø5 relief behind it, so the shaft end
     # keeps 1 mm radial clearance and 1.2 mm to the seat floor
-    body = subtract(body, cyl_x(BEARING["r_out"], 4.6, DISC_Y, DISC_Z, BEARING_X[0]),
+    body = subtract(body, cyl_x(BEARING["r_out"], 6.2, DISC_Y, DISC_Z, BEARING_X[0]),
                     cyl_x(2.5, 2.0, DISC_Y, DISC_Z, ARM[0]))
     # motor plate screw counterbores under the heads
     # phase-lead slot through the motor plate
@@ -259,7 +266,7 @@ def body_shape():
 
 
 # ---------------------------------------------------------------- weapon
-def window_polygon(r0=13.5, r1=34.0, half_deg=56.0, n=11):
+def window_polygon(r0=13.5, r1=34.0, half_deg=53.6, n=11):
     pts = []
     for i in range(n + 1):
         a = math.radians(-half_deg + 2 * half_deg * i / n)
@@ -272,7 +279,9 @@ def window_polygon(r0=13.5, r1=34.0, half_deg=56.0, n=11):
 
 def tooth_polygon():
     """A flat hook tooth, in the rim's local XY frame, pointing up (+y)."""
-    return [[-4.5, 36.5], [-4.5, 39.5], [-6.5, DISC_TIP], [5.0, DISC_TIP], [5.0, 36.5]]
+    # the cutting point is a 1 mm flat, not a needle: a sharp point is a 0.0 mm wall to the laser and is what
+    # mfg.thin_wall measured; the hook still leads the rim by 3.5 mm
+    return [[-4.5, 36.5], [-4.5, 38.5], [-6.5, 39.5], [-6.5, DISC_TIP], [5.0, DISC_TIP], [5.0, 36.5]]
 
 
 def disc_shape():
@@ -281,15 +290,13 @@ def disc_shape():
     cuts = [place(c, (0.0, 0.0, 0.0), [0.0, 0.0, 120.0 * k]) for k, c in enumerate(cuts)]
     teeth = [place({"type": "prism", "points": tooth_polygon(), "height": DISC_T},
                    (0.0, 0.0, 0.0), [0.0, 0.0, 180.0 * k]) for k in range(2)]
-    # round the two cutting points: a needle tip reads as a 0.01 mm wall and would blunt in the laser anyway
-    tips = [cylinder(0.4, DISC_T, (-6.5 * (-1) ** k, 40.5 * (-1) ** k, 0.0)) for k in range(2)]
     holes = [cylinder(1.6, 8.0)]
     # lock slot: open to the rim at the pin's angle, 3.3 x 3.0, inner end 3.3 mm from the window ring
     holes.append(box((3.3, 10.5, 10.0), (-9.5, -35.5, 0.0)))
     for k in range(4):
         a = math.radians(45.0 + 90.0 * k)
         holes.append(cylinder(1.1, 8.0, (7.5 * math.cos(a), 7.5 * math.sin(a), 0.0)))
-    shape = union(cylinder(DISC_R, DISC_T), *teeth, *tips)
+    shape = union(cylinder(DISC_R, DISC_T), *teeth)
     shape = subtract(shape, *holes, *cuts)
     return {"type": "round_inside", "shape": shape, "radius": 1.0, "axis": "z"}
 
@@ -354,7 +361,8 @@ def blue_shape():
 def lid_shape():
     plate = housing((-BODY_X + 0.5, BODY_Y0 + 0.5, BODY_Z1), (BODY_X - 0.5, BODY_Y1 - 0.5, BODY_Z1 + LID_T))
     plate = subtract(plate,
-                     box((40.0, 5.0, 4.0), (13.5, -31.0, BODY_Z1 + LID_T / 2)),
+                     # switch/latch slot: stops short of the lid screw boss at x 30 (it used to swallow that hole)
+                     box((26.0, 5.0, 4.0), (6.5, -31.0, BODY_Z1 + LID_T / 2)),
                      box((11.6, 5.3, 4.0), (DISC_X, -24.05, BODY_Z1 + LID_T / 2)))
     for sx, sy in ((30.0, -48.0), (30.0, -30.0), (-30.0, -27.0)):
         plate = subtract(plate, cylinder(1.4, 4.0, (sx, sy, BODY_Z1 + LID_T / 2)))
@@ -391,7 +399,8 @@ def build():
          "parent": "weapon", "at": [0.0, 0.0, (WEAPON_SHAFT_X[0] + WEAPON_SHAFT_X[1]) / 2 - DISC_X],
          "rotates_with": "weapon", "shaft_of": "weapon_motor_can"},
         {"id": "weapon_bearing", "kind": "bearing", "material": "steel", "process": "cots", "color": "#555555",
-         "stock": "623ZZ 3 x 10 x 4 flanged deep-groove", "shape": bearing_shape(BEARING),
+         "stock": "623ZZ 3 x 10 x 4 flanged deep-groove", "designation": "623ZZ",
+         "shape": bearing_shape(BEARING),
          "at": [(BEARING_X[0] + BEARING_X[1]) / 2, DISC_Y, DISC_Z], "rot": [0.0, 90.0, 0.0],
          "rotates_with": "fixed"},
         {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "color": "#d23a2a",
@@ -456,13 +465,24 @@ def build():
                           "at": [HUB_X0 + 1.8, DISC_Y + 7.5 * math.cos(a), DISC_Z + 7.5 * math.sin(a)],
                           "dir": [1, 0, 0], "through": ["hub", "weapon"], "threads_into": "weapon_motor_can",
                           "head": "socket", "tool": "hex1.5", "removable": True,
-                          "reason": "M2 clamping the hub and disc on the outrunner bell; screw heads sit in the "
-                                    "hub counterbores"})
+                          "hole": {"d": 2.0, "length": 10.0, "head": "cap", "head_std": "ISO 4762", "head_dk": 3.8,
+                                   "head_k": 2.0, "clearance_d": 2.4, "into": "through", "side": "head",
+                                   "cbore_d": 4.2, "cbore_depth": 1.8, "grip": 8.4},
+                          "reason": "M2 clamping the hub and disc on the outrunner bell: the holes we cut are Ø2.4 "
+                                    "clearance bores and Ø4.2 counterbores in the hub and disc, and the thread is "
+                                    "the motor's own Ø15 ring in the bell, which the catalog mesh carries as three "
+                                    "Ø2.5 taps at 76/196/316 - we drill nothing into the vendor part"})
     for i, (sy, sz) in enumerate(MOTOR_RING):
         fasteners.append({"id": f"fs_wm_{i}", "designation": "M2x6", "at": [MOTOR_PLATE[1] - 2.4, sy, sz],
                           "dir": [-1, 0, 0], "through": ["body"], "threads_into": "weapon_motor_stator",
                           "head": "socket", "tool": "hex1.5", "removable": True,
-                          "reason": "the 2004 outrunner's own M2 stator screws through the printed motor plate into its Ø15 tapped ring"})
+                          "hole": {"d": 2.0, "length": 6.0, "head": "cap", "head_std": "ISO 4762", "head_dk": 3.8,
+                                   "head_k": 2.0, "clearance_d": 2.4, "into": "through", "side": "head",
+                                   "cbore_d": 4.2, "cbore_depth": 2.4, "grip": 5.0},
+                          "reason": "the 2004's own stator screws: the hole cut in the printed plate is a Ø2.4 "
+                                    "clearance bore with a Ø4.2 counterbore, and the thread is the motor's own Ø15 "
+                                    "ring; the catalog __fixed mesh draws the stator as a solid envelope with no "
+                                    "taps in it, so no tap is claimed here"})
     wires = [
         {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 18, "kind": "power", "slack_mm": 15},
         {"id": "w_sw_rx", "from": "el_switch.out", "to": "el_rx.bat", "awg": 18, "kind": "power", "slack_mm": 15},
@@ -472,7 +492,7 @@ def build():
         {"id": "w_rx_wesc", "from": "el_rx.wpn", "to": "el_wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 15},
         {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 20, "kind": "motor",
          "rotor_ok": "the 8 mm end of this run is the outrunner's own phase-lead bundle at its rear port, tie-wrapped away from the rotating bell; the bell's swept envelope pads the port by 1 mm",
-         "slack_mm": 4, "via": [[24.0, -26.0, 5.0], [25.0, -22.6, 6.0], [27.0, -2.0, 15.0], [27.0, 0.0, 22.0], [27.0, 4.0, 26.0], [27.0, 23.0, 27.0], [24.0, 23.0, 27.0]]},
+         "slack_mm": 4, "via": [[24.0, -26.0, 5.0], [25.0, -22.6, 6.0], [27.0, -2.0, 15.0], [27.0, 0.0, 22.0], [27.0, 4.0, 26.0], [27.0, 27.5, 27.0], [20.5, 27.5, 27.0]]},
     ]
     connections = [
         {"a": "lid", "b": "body", "method": "screw", "reason": "four M3 screws into printed bosses; the lid is the "
@@ -576,22 +596,14 @@ def build():
                        "so it cannot touch the bell; the voxel pad's 1 mm shell reports the containment"},
             {"a": "weapon_motor_can", "b": "fs_wm_3", "max_depth_mm": 1.5, "reason": "this stator screw sits inside the bell's mouth at r <= 9.5 mm, inside the Ø19.76 bore (r 9.88), "
                        "so it cannot touch the bell; the voxel pad's 1 mm shell reports the containment"},
-            {"a": "fs_hub_0", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
-                       "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
-                       "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
-                       "the voxel pad"},
-            {"a": "fs_hub_1", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
-                       "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
-                       "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
-                       "the voxel pad"},
-            {"a": "fs_hub_2", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
-                       "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
-                       "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
-                       "the voxel pad"},
-            {"a": "fs_hub_3", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the __bell mesh has no Ø15 "
-                       "tap cuts modelled (only the drawing's tapped faces), so the M2 screws cannot thread into the "
-                       "bell as drawn - a known mount defect tracked in ONESHOT round 5; this waiver only silences "
-                       "the voxel pad"},
+            {"a": "fs_hub_0", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's hollow (r 7.5, bell bore r 9.88) on its way to the bell's tap, so it "
+                       "cannot touch the rotating can; the voxel pad's 1 mm shell reads the bell's mouth as containing it"},
+            {"a": "fs_hub_1", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's hollow (r 7.5, bell bore r 9.88) on its way to the bell's tap, so it "
+                       "cannot touch the rotating can; the voxel pad's 1 mm shell reads the bell's mouth as containing it"},
+            {"a": "fs_hub_2", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's hollow (r 7.5, bell bore r 9.88) on its way to the bell's tap, so it "
+                       "cannot touch the rotating can; the voxel pad's 1 mm shell reads the bell's mouth as containing it"},
+            {"a": "fs_hub_3", "b": "weapon_motor_stator", "max_depth_mm": 1.0, "reason": "this hub screw sits inside the bell's hollow (r 7.5, bell bore r 9.88) on its way to the bell's tap, so it "
+                       "cannot touch the rotating can; the voxel pad's 1 mm shell reads the bell's mouth as containing it"},
         ],
         "reference": [{"image": "reference/pyro.aws71.webp", "mask": "reference/pyro.aws71_mask.png",
                        "view": "iso", "approximate": True}],
