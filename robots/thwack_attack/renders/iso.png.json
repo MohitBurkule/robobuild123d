@@ -1,6 +1,6 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/thwack_attack/spec.json",
- "rendered_at": 1795042925.8072584,
+ "spec": "/home/mohit/robobuild-wt/thwack_attack/robots/thwack_attack/spec.json",
+ "rendered_at": 1796159198.386171,
  "bodies": [
   "chassis",
   "weapon",
@@ -31,5 +31,30 @@
   "weapon_motor",
   "lock_pin"
  ],
- "wires": {}
+ "wires": {
+  "w_m1": {
+   "from": [
+    -4.499999999999999,
+    15.5,
+    1.5
+   ],
+   "to": [
+    12.5,
+    -26.0,
+    0.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -4.500000000000001,
+    -16.5,
+    1.5
+   ],
+   "to": [
+    -12.5,
+    -26.0,
+    0.0
+   ]
+  }
+ }
 }

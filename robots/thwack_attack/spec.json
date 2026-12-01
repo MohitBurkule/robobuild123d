@@ -145,14 +145,14 @@
            ],
            [
             1.0,
-            64.0
+            42.0
            ],
            [
             -1.0,
-            64.0
+            42.0
            ]
           ],
-          "height": 2.5
+          "height": 2.0
          },
          "at": [
           0,
@@ -206,14 +206,14 @@
            ],
            [
             1.0,
-            64.0
+            42.0
            ],
            [
             -1.0,
-            64.0
+            42.0
            ]
           ],
-          "height": 2.5
+          "height": 2.0
          },
          "at": [
           0,
@@ -769,7 +769,7 @@
           ]
          },
          "at": [
-          1.6,
+          0.9,
           0.0,
           0.0
          ],
@@ -821,7 +821,7 @@
           ]
          },
          "at": [
-          -1.6,
+          -0.9,
           -0.0,
           -0.0
          ],
@@ -874,7 +874,7 @@
          },
          "at": [
           0.0,
-          1.6,
+          0.9,
           0.0
          ],
          "rot": [
@@ -926,7 +926,7 @@
          },
          "at": [
           -0.0,
-          -1.6,
+          -0.9,
           -0.0
          ],
          "rot": [
@@ -979,7 +979,7 @@
          "at": [
           0.0,
           0.0,
-          1.6
+          0.9
          ],
          "rot": [
           0.0,
@@ -1031,7 +1031,7 @@
          "at": [
           -0.0,
           -0.0,
-          -1.6
+          -0.9
          ],
          "rot": [
           0.0,
@@ -1272,7 +1272,7 @@
             40.167
            ]
           ],
-          "height": 13.0
+          "height": 10.5
          },
          "at": [
           0.0,
@@ -1437,9 +1437,9 @@
          "shape": {
           "type": "box",
           "size": [
-           41.0,
-           17.5,
-           15.5
+           39.0,
+           15.5,
+           13.5
           ]
          },
          "at": [
@@ -1471,9 +1471,9 @@
          "shape": {
           "type": "box",
           "size": [
-           41.0,
-           17.5,
-           15.5
+           39.0,
+           15.5,
+           13.5
           ]
          },
          "at": [
@@ -1505,9 +1505,9 @@
          "shape": {
           "type": "box",
           "size": [
-           41.5,
-           22.5,
-           16.5
+           39.5,
+           20.5,
+           14.5
           ]
          },
          "at": [
@@ -1539,9 +1539,9 @@
          "shape": {
           "type": "box",
           "size": [
-           37.5,
-           24.5,
-           8.0
+           35.5,
+           22.5,
+           6.0
           ]
          },
          "at": [
@@ -1573,9 +1573,9 @@
          "shape": {
           "type": "box",
           "size": [
-           28.5,
-           17.5,
-           9.5
+           26.5,
+           15.5,
+           7.5
           ]
          },
          "at": [
@@ -1607,9 +1607,9 @@
          "shape": {
           "type": "box",
           "size": [
-           17.3,
-           9.3,
-           9.5
+           15.3,
+           7.3,
+           7.5
           ]
          },
          "at": [
@@ -1641,9 +1641,9 @@
          "shape": {
           "type": "box",
           "size": [
-           21.5,
-           23.649,
-           23.7
+           19.5,
+           21.649,
+           21.7
           ]
          },
          "at": [
@@ -1713,7 +1713,7 @@
          "type": "box",
          "size": [
           15.2,
-          93.2,
+          85.2,
           27.2
          ]
         },
@@ -1734,7 +1734,7 @@
          "type": "box",
          "size": [
           15.2,
-          93.2,
+          85.2,
           27.2
          ]
         },
@@ -2014,7 +2014,7 @@
         -1.9
        ]
       ],
-      "height": 6.0
+      "height": 3.0
      },
      "at": [
       0,
@@ -2034,7 +2034,7 @@
        "type": "place",
        "shape": {
         "type": "cylinder",
-        "radius": 2.0,
+        "radius": 1.5,
         "height": 16.0
        },
        "at": [
@@ -2102,7 +2102,10 @@
     "default": 0
    },
    "rotates_with": "weapon",
-   "volume_mm3": 3704.0
+   "volume_mm3": 3704.0,
+   "secondary_ops": [
+    "drilled"
+   ]
   },
   {
    "id": "wheel_l0",
@@ -2119,7 +2122,7 @@
        "shape": {
         "type": "cylinder",
         "radius": 11.0,
-        "height": 9.0
+        "height": 7.0
        },
        "at": [
         0,
@@ -2464,7 +2467,7 @@
        "shape": {
         "type": "cylinder",
         "radius": 11.0,
-        "height": 9.0
+        "height": 7.0
        },
        "at": [
         0,
@@ -2806,7 +2809,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 11.0,
-      "height": 9.0
+      "height": 7.0
      },
      "at": [
       0,
@@ -2879,7 +2882,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 11.0,
-      "height": 9.0
+      "height": 7.0
      },
      "at": [
       0,
@@ -2962,14 +2965,14 @@
        ],
        [
         1.0,
-        64.0
+        42.0
        ],
        [
         -1.0,
-        64.0
+        42.0
        ]
       ],
-      "height": 2.5
+      "height": 2.0
      },
      "at": [
       0,
@@ -3027,14 +3030,14 @@
        ],
        [
         1.0,
-        64.0
+        42.0
        ],
        [
         -1.0,
-        64.0
+        42.0
        ]
       ],
-      "height": 2.5
+      "height": 2.0
      },
      "at": [
       0,
@@ -3072,618 +3075,70 @@
   },
   {
    "id": "side_pod_l",
-   "kind": "armor",
+   "kind": "structure",
    "material": "nylon",
    "process": "fdm",
    "shape": {
-    "type": "subtract",
-    "base": {
+    "type": "mirror",
+    "shape": {
      "type": "subtract",
      "base": {
-      "type": "union",
-      "items": [
-       {
-        "type": "place",
-        "shape": {
-         "type": "box",
-         "size": [
-          12,
-          90,
-          24
-         ]
-        },
-        "at": [
-         46,
-         0,
-         2.0
-        ],
-        "rot": [
-         0,
-         0,
-         0
-        ]
-       },
-       {
-        "type": "place",
-        "shape": {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           2.4,
-           2.4,
-           2.4
-          ]
-         },
-         "at": [
-          39.131,
-          30.064,
-          2.856
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          0.0
-         ]
-        },
-        "at": [
-         0.0,
-         0.0,
-         0.0
-        ],
-        "rot": [
-         0.0,
-         -0.0,
-         0.0
-        ]
-       }
-      ]
-     },
-     "cut": [
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 12.0,
-        "height": 11.0
-       },
-       "at": [
-        45.0,
-        -26.0,
-        0.0
-       ],
-       "rot": [
-        -0.0,
-        90.0,
-        0.0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 6.72,
-        "height": 12.2
-       },
-       "at": [
-        45.0,
-        -26.0,
-        0.0
-       ],
-       "rot": [
-        -0.0,
-        90.0,
-        0.0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 1.5,
-         "height": 19.6
-        },
-        "at": [
-         41.3,
-         26.0,
-         0.0
-        ],
-        "rot": [
-         0.0,
-         90.0,
-         0.0
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        -0.0,
-        0.0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "place",
-        "shape": {
-         "type": "box",
-         "size": [
-          36.0,
-          12.5,
-          10.5
-         ]
-        },
-        "at": [
-         4.25,
-         0.0,
-         0.0
-        ],
-        "rot": [
-         0.0,
-         0.0,
-         0.0
-        ]
-       },
-       "at": [
-        26.0,
-        -26.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        -0.0,
-        0.0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
       "type": "subtract",
       "base": {
-       "type": "intersect",
+       "type": "union",
        "items": [
         {
          "type": "place",
          "shape": {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              12,
-              90,
-              24
-             ]
-            },
-            "at": [
-             46,
-             0,
-             2.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.4,
-               2.4,
-               2.4
-              ]
-             },
-             "at": [
-              39.131,
-              30.064,
-              2.856
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            "at": [
-             0.0,
-             0.0,
-             0.0
-            ],
-            "rot": [
-             0.0,
-             -0.0,
-             0.0
-            ]
-           }
+          "type": "box",
+          "size": [
+           10,
+           82,
+           24
           ]
          },
          "at": [
-          1.6,
-          0.0,
-          0.0
+          -45,
+          0,
+          2.0
          ],
          "rot": [
-          0.0,
-          0.0,
-          0.0
+          0,
+          0,
+          0
          ]
         },
         {
          "type": "place",
          "shape": {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              12,
-              90,
-              24
-             ]
-            },
-            "at": [
-             46,
-             0,
-             2.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.4,
-               2.4,
-               2.4
-              ]
-             },
-             "at": [
-              39.131,
-              30.064,
-              2.856
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            "at": [
-             0.0,
-             0.0,
-             0.0
-            ],
-            "rot": [
-             0.0,
-             -0.0,
-             0.0
-            ]
-           }
+          "type": "place",
+          "shape": {
+           "type": "box",
+           "size": [
+            2.4,
+            2.4,
+            2.4
+           ]
+          },
+          "at": [
+           -39.219,
+           37.371,
+           11.015
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
           ]
          },
          "at": [
-          -1.6,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "rot": [
+          0.0,
           -0.0,
-          -0.0
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          0.0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              12,
-              90,
-              24
-             ]
-            },
-            "at": [
-             46,
-             0,
-             2.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.4,
-               2.4,
-               2.4
-              ]
-             },
-             "at": [
-              39.131,
-              30.064,
-              2.856
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            "at": [
-             0.0,
-             0.0,
-             0.0
-            ],
-            "rot": [
-             0.0,
-             -0.0,
-             0.0
-            ]
-           }
-          ]
-         },
-         "at": [
-          0.0,
-          1.6,
-          0.0
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          0.0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              12,
-              90,
-              24
-             ]
-            },
-            "at": [
-             46,
-             0,
-             2.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.4,
-               2.4,
-               2.4
-              ]
-             },
-             "at": [
-              39.131,
-              30.064,
-              2.856
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            "at": [
-             0.0,
-             0.0,
-             0.0
-            ],
-            "rot": [
-             0.0,
-             -0.0,
-             0.0
-            ]
-           }
-          ]
-         },
-         "at": [
-          -0.0,
-          -1.6,
-          -0.0
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          0.0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              12,
-              90,
-              24
-             ]
-            },
-            "at": [
-             46,
-             0,
-             2.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.4,
-               2.4,
-               2.4
-              ]
-             },
-             "at": [
-              39.131,
-              30.064,
-              2.856
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            "at": [
-             0.0,
-             0.0,
-             0.0
-            ],
-            "rot": [
-             0.0,
-             -0.0,
-             0.0
-            ]
-           }
-          ]
-         },
-         "at": [
-          0.0,
-          0.0,
-          1.6
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          0.0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              12,
-              90,
-              24
-             ]
-            },
-            "at": [
-             46,
-             0,
-             2.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.4,
-               2.4,
-               2.4
-              ]
-             },
-             "at": [
-              39.131,
-              30.064,
-              2.856
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            "at": [
-             0.0,
-             0.0,
-             0.0
-            ],
-            "rot": [
-             0.0,
-             -0.0,
-             0.0
-            ]
-           }
-          ]
-         },
-         "at": [
-          -0.0,
-          -0.0,
-          -1.6
-         ],
-         "rot": [
-          0.0,
-          0.0,
           0.0
          ]
         }
@@ -3694,11 +3149,11 @@
         "type": "place",
         "shape": {
          "type": "cylinder",
-         "radius": 14.5,
-         "height": 16.0
+         "radius": 12.0,
+         "height": 11.0
         },
         "at": [
-         45.0,
+         -45.0,
          -26.0,
          0.0
         ],
@@ -3712,12 +3167,48 @@
         "type": "place",
         "shape": {
          "type": "cylinder",
-         "radius": 9.22,
-         "height": 17.2
+         "radius": 12.0,
+         "height": 11.0
         },
         "at": [
-         45.0,
+         -45.0,
+         26.0,
+         0.0
+        ],
+        "rot": [
+         -0.0,
+         90.0,
+         0.0
+        ]
+       },
+       {
+        "type": "place",
+        "shape": {
+         "type": "cylinder",
+         "radius": 6.72,
+         "height": 12.2
+        },
+        "at": [
+         -45.0,
          -26.0,
+         0.0
+        ],
+        "rot": [
+         -0.0,
+         90.0,
+         0.0
+        ]
+       },
+       {
+        "type": "place",
+        "shape": {
+         "type": "cylinder",
+         "radius": 6.72,
+         "height": 12.2
+        },
+        "at": [
+         -45.0,
+         26.0,
          0.0
         ],
         "rot": [
@@ -3732,18 +3223,18 @@
          "type": "place",
          "shape": {
           "type": "cylinder",
-          "radius": 4.0,
-          "height": 24.6
+          "radius": 1.5,
+          "height": 19.6
          },
          "at": [
-          41.3,
+          -41.3,
           26.0,
           0.0
          ],
          "rot": [
           0.0,
           90.0,
-          0.0
+          180.0
          ]
         },
         "at": [
@@ -3764,9 +3255,9 @@
          "shape": {
           "type": "box",
           "size": [
-           41.0,
-           17.5,
-           15.5
+           36.0,
+           12.5,
+           10.5
           ]
          },
          "at": [
@@ -3781,19 +3272,607 @@
          ]
         },
         "at": [
-         26.0,
+         -26.0,
          -26.0,
          0.0
         ],
         "rot": [
          0.0,
          -0.0,
-         0.0
+         180.0
         ]
        }
       ]
-     }
-    ]
+     },
+     "cut": [
+      {
+       "type": "subtract",
+       "base": {
+        "type": "intersect",
+        "items": [
+         {
+          "type": "place",
+          "shape": {
+           "type": "union",
+           "items": [
+            {
+             "type": "place",
+             "shape": {
+              "type": "box",
+              "size": [
+               10,
+               82,
+               24
+              ]
+             },
+             "at": [
+              -45,
+              0,
+              2.0
+             ],
+             "rot": [
+              0,
+              0,
+              0
+             ]
+            },
+            {
+             "type": "place",
+             "shape": {
+              "type": "place",
+              "shape": {
+               "type": "box",
+               "size": [
+                2.4,
+                2.4,
+                2.4
+               ]
+              },
+              "at": [
+               -39.219,
+               37.371,
+               11.015
+              ],
+              "rot": [
+               0.0,
+               0.0,
+               0.0
+              ]
+             },
+             "at": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "rot": [
+              0.0,
+              -0.0,
+              0.0
+             ]
+            }
+           ]
+          },
+          "at": [
+           0.9,
+           0.0,
+           0.0
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         {
+          "type": "place",
+          "shape": {
+           "type": "union",
+           "items": [
+            {
+             "type": "place",
+             "shape": {
+              "type": "box",
+              "size": [
+               10,
+               82,
+               24
+              ]
+             },
+             "at": [
+              -45,
+              0,
+              2.0
+             ],
+             "rot": [
+              0,
+              0,
+              0
+             ]
+            },
+            {
+             "type": "place",
+             "shape": {
+              "type": "place",
+              "shape": {
+               "type": "box",
+               "size": [
+                2.4,
+                2.4,
+                2.4
+               ]
+              },
+              "at": [
+               -39.219,
+               37.371,
+               11.015
+              ],
+              "rot": [
+               0.0,
+               0.0,
+               0.0
+              ]
+             },
+             "at": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "rot": [
+              0.0,
+              -0.0,
+              0.0
+             ]
+            }
+           ]
+          },
+          "at": [
+           -0.9,
+           -0.0,
+           -0.0
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         {
+          "type": "place",
+          "shape": {
+           "type": "union",
+           "items": [
+            {
+             "type": "place",
+             "shape": {
+              "type": "box",
+              "size": [
+               10,
+               82,
+               24
+              ]
+             },
+             "at": [
+              -45,
+              0,
+              2.0
+             ],
+             "rot": [
+              0,
+              0,
+              0
+             ]
+            },
+            {
+             "type": "place",
+             "shape": {
+              "type": "place",
+              "shape": {
+               "type": "box",
+               "size": [
+                2.4,
+                2.4,
+                2.4
+               ]
+              },
+              "at": [
+               -39.219,
+               37.371,
+               11.015
+              ],
+              "rot": [
+               0.0,
+               0.0,
+               0.0
+              ]
+             },
+             "at": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "rot": [
+              0.0,
+              -0.0,
+              0.0
+             ]
+            }
+           ]
+          },
+          "at": [
+           0.0,
+           0.9,
+           0.0
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         {
+          "type": "place",
+          "shape": {
+           "type": "union",
+           "items": [
+            {
+             "type": "place",
+             "shape": {
+              "type": "box",
+              "size": [
+               10,
+               82,
+               24
+              ]
+             },
+             "at": [
+              -45,
+              0,
+              2.0
+             ],
+             "rot": [
+              0,
+              0,
+              0
+             ]
+            },
+            {
+             "type": "place",
+             "shape": {
+              "type": "place",
+              "shape": {
+               "type": "box",
+               "size": [
+                2.4,
+                2.4,
+                2.4
+               ]
+              },
+              "at": [
+               -39.219,
+               37.371,
+               11.015
+              ],
+              "rot": [
+               0.0,
+               0.0,
+               0.0
+              ]
+             },
+             "at": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "rot": [
+              0.0,
+              -0.0,
+              0.0
+             ]
+            }
+           ]
+          },
+          "at": [
+           -0.0,
+           -0.9,
+           -0.0
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         {
+          "type": "place",
+          "shape": {
+           "type": "union",
+           "items": [
+            {
+             "type": "place",
+             "shape": {
+              "type": "box",
+              "size": [
+               10,
+               82,
+               24
+              ]
+             },
+             "at": [
+              -45,
+              0,
+              2.0
+             ],
+             "rot": [
+              0,
+              0,
+              0
+             ]
+            },
+            {
+             "type": "place",
+             "shape": {
+              "type": "place",
+              "shape": {
+               "type": "box",
+               "size": [
+                2.4,
+                2.4,
+                2.4
+               ]
+              },
+              "at": [
+               -39.219,
+               37.371,
+               11.015
+              ],
+              "rot": [
+               0.0,
+               0.0,
+               0.0
+              ]
+             },
+             "at": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "rot": [
+              0.0,
+              -0.0,
+              0.0
+             ]
+            }
+           ]
+          },
+          "at": [
+           0.0,
+           0.0,
+           0.9
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         {
+          "type": "place",
+          "shape": {
+           "type": "union",
+           "items": [
+            {
+             "type": "place",
+             "shape": {
+              "type": "box",
+              "size": [
+               10,
+               82,
+               24
+              ]
+             },
+             "at": [
+              -45,
+              0,
+              2.0
+             ],
+             "rot": [
+              0,
+              0,
+              0
+             ]
+            },
+            {
+             "type": "place",
+             "shape": {
+              "type": "place",
+              "shape": {
+               "type": "box",
+               "size": [
+                2.4,
+                2.4,
+                2.4
+               ]
+              },
+              "at": [
+               -39.219,
+               37.371,
+               11.015
+              ],
+              "rot": [
+               0.0,
+               0.0,
+               0.0
+              ]
+             },
+             "at": [
+              0.0,
+              0.0,
+              0.0
+             ],
+             "rot": [
+              0.0,
+              -0.0,
+              0.0
+             ]
+            }
+           ]
+          },
+          "at": [
+           -0.0,
+           -0.0,
+           -0.9
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ]
+       },
+       "cut": [
+        {
+         "type": "place",
+         "shape": {
+          "type": "cylinder",
+          "radius": 14.5,
+          "height": 16.0
+         },
+         "at": [
+          -45.0,
+          -26.0,
+          0.0
+         ],
+         "rot": [
+          -0.0,
+          90.0,
+          0.0
+         ]
+        },
+        {
+         "type": "place",
+         "shape": {
+          "type": "cylinder",
+          "radius": 14.5,
+          "height": 16.0
+         },
+         "at": [
+          -45.0,
+          26.0,
+          0.0
+         ],
+         "rot": [
+          -0.0,
+          90.0,
+          0.0
+         ]
+        },
+        {
+         "type": "place",
+         "shape": {
+          "type": "cylinder",
+          "radius": 9.22,
+          "height": 17.2
+         },
+         "at": [
+          -45.0,
+          -26.0,
+          0.0
+         ],
+         "rot": [
+          -0.0,
+          90.0,
+          0.0
+         ]
+        },
+        {
+         "type": "place",
+         "shape": {
+          "type": "cylinder",
+          "radius": 9.22,
+          "height": 17.2
+         },
+         "at": [
+          -45.0,
+          26.0,
+          0.0
+         ],
+         "rot": [
+          -0.0,
+          90.0,
+          0.0
+         ]
+        },
+        {
+         "type": "place",
+         "shape": {
+          "type": "place",
+          "shape": {
+           "type": "cylinder",
+           "radius": 4.0,
+           "height": 24.6
+          },
+          "at": [
+           -41.3,
+           26.0,
+           0.0
+          ],
+          "rot": [
+           0.0,
+           90.0,
+           180.0
+          ]
+         },
+         "at": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "rot": [
+          0.0,
+          -0.0,
+          0.0
+         ]
+        },
+        {
+         "type": "place",
+         "shape": {
+          "type": "place",
+          "shape": {
+           "type": "box",
+           "size": [
+            41.0,
+            17.5,
+            15.5
+           ]
+          },
+          "at": [
+           4.25,
+           0.0,
+           0.0
+          ],
+          "rot": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         "at": [
+          -26.0,
+          -26.0,
+          0.0
+         ],
+         "rot": [
+          0.0,
+          -0.0,
+          180.0
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "axis": "x"
    },
    "at": [
     0,
@@ -3812,7 +3891,7 @@
   },
   {
    "id": "side_pod_r",
-   "kind": "armor",
+   "kind": "structure",
    "material": "nylon",
    "process": "fdm",
    "shape": {
@@ -3827,13 +3906,13 @@
         "shape": {
          "type": "box",
          "size": [
-          12,
-          90,
+          10,
+          82,
           24
          ]
         },
         "at": [
-         -46,
+         -45,
          0,
          2.0
         ],
@@ -4035,13 +4114,13 @@
             "shape": {
              "type": "box",
              "size": [
-              12,
-              90,
+              10,
+              82,
               24
              ]
             },
             "at": [
-             -46,
+             -45,
              0,
              2.0
             ],
@@ -4088,7 +4167,7 @@
           ]
          },
          "at": [
-          1.6,
+          0.9,
           0.0,
           0.0
          ],
@@ -4108,13 +4187,13 @@
             "shape": {
              "type": "box",
              "size": [
-              12,
-              90,
+              10,
+              82,
               24
              ]
             },
             "at": [
-             -46,
+             -45,
              0,
              2.0
             ],
@@ -4161,7 +4240,7 @@
           ]
          },
          "at": [
-          -1.6,
+          -0.9,
           -0.0,
           -0.0
          ],
@@ -4181,13 +4260,13 @@
             "shape": {
              "type": "box",
              "size": [
-              12,
-              90,
+              10,
+              82,
               24
              ]
             },
             "at": [
-             -46,
+             -45,
              0,
              2.0
             ],
@@ -4235,7 +4314,7 @@
          },
          "at": [
           0.0,
-          1.6,
+          0.9,
           0.0
          ],
          "rot": [
@@ -4254,13 +4333,13 @@
             "shape": {
              "type": "box",
              "size": [
-              12,
-              90,
+              10,
+              82,
               24
              ]
             },
             "at": [
-             -46,
+             -45,
              0,
              2.0
             ],
@@ -4308,7 +4387,7 @@
          },
          "at": [
           -0.0,
-          -1.6,
+          -0.9,
           -0.0
          ],
          "rot": [
@@ -4327,13 +4406,13 @@
             "shape": {
              "type": "box",
              "size": [
-              12,
-              90,
+              10,
+              82,
               24
              ]
             },
             "at": [
-             -46,
+             -45,
              0,
              2.0
             ],
@@ -4382,7 +4461,7 @@
          "at": [
           0.0,
           0.0,
-          1.6
+          0.9
          ],
          "rot": [
           0.0,
@@ -4400,13 +4479,13 @@
             "shape": {
              "type": "box",
              "size": [
-              12,
-              90,
+              10,
+              82,
               24
              ]
             },
             "at": [
-             -46,
+             -45,
              0,
              2.0
             ],
@@ -4455,7 +4534,7 @@
          "at": [
           -0.0,
           -0.0,
-          -1.6
+          -0.9
          ],
          "rot": [
           0.0,
@@ -4624,7 +4703,7 @@
   },
   {
    "id": "tail_arm",
-   "kind": "weapon",
+   "kind": "plate",
    "material": "nylon",
    "process": "fdm",
    "shape": {
@@ -4661,7 +4740,7 @@
        41.0
       ]
      ],
-     "height": 8
+     "height": 4.0
     },
     "at": [
      0.0,
@@ -4677,7 +4756,7 @@
    "at": [
     0,
     0,
-    0
+    2.5
    ],
    "rot": [
     0,
@@ -4698,13 +4777,15 @@
     "pivot": [
      0,
      -34,
-     13.0
+     15.5
     ],
     "min": 0,
-    "max": 80,
+    "max": 42,
     "default": 0
    },
-   "print_orientation": "+z"
+   "print_orientation": "+z",
+   "rotates_with": "tail_arm",
+   "label": "self-righting arm, hinged on a printed lug, pinned to the chassis"
   },
   {
    "id": "dt_hub_wheel_l0",
@@ -4718,7 +4799,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 5.72,
-      "height": 10.2
+      "height": 7.8
      },
      "at": [
       45.0,
@@ -5041,7 +5122,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 5.72,
-      "height": 10.2
+      "height": 7.8
      },
      "at": [
       -45.0,
@@ -5364,7 +5445,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 5.72,
-      "height": 10.2
+      "height": 7.8
      },
      "at": [
       45.0,
@@ -5473,7 +5554,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 5.72,
-      "height": 10.2
+      "height": 7.8
      },
      "at": [
       -45.0,
@@ -5581,7 +5662,7 @@
      "type": "place",
      "shape": {
       "type": "cylinder",
-      "radius": 2.0,
+      "radius": 1.5,
       "height": 16.0
      },
      "at": [
@@ -5635,7 +5716,7 @@
       "size": [
        11.9,
        9,
-       8.0
+       7.0
       ]
      },
      "at": [
@@ -5669,14 +5750,14 @@
           ],
           [
            1.0,
-           64.0
+           42.0
           ],
           [
            -1.0,
-           64.0
+           42.0
           ]
          ],
-         "height": 2.5
+         "height": 2.0
         },
         "at": [
          0,
@@ -5742,7 +5823,7 @@
       "size": [
        11.9,
        9,
-       8.0
+       7.0
       ]
      },
      "at": [
@@ -5776,14 +5857,14 @@
           ],
           [
            1.0,
-           64.0
+           42.0
           ],
           [
            -1.0,
-           64.0
+           42.0
           ]
          ],
-         "height": 2.5
+         "height": 2.0
         },
         "at": [
          0,
@@ -5910,7 +5991,7 @@
     0.0,
     90.0
    ],
-   "catalog": "bbb_brushless_esc_20a"
+   "catalog": "bbb_ant_esc"
   },
   {
    "id": "el_switch",
@@ -5961,12 +6042,12 @@
    "shape": {
     "type": "cylinder",
     "radius": 1.5,
-    "height": 8.6
+    "height": 6.6
    },
    "at": [
     -3.0,
     0.0,
-    11.3
+    12.3
    ],
    "rot": [
     0.0,
@@ -6180,5 +6261,31 @@
   "weapon_remote_disable": true,
   "radio": "2.4 GHz",
   "cells": 2
- }
+ },
+ "render_ok": [
+  {
+   "file": "likeness_thwack_attack.aws74_mask.png",
+   "reason": "likeness overlay sheet: red/blue silhouette comparison, not a robot render"
+  },
+  {
+   "file": "likeness_thwack_attack.aws76_mask.png",
+   "reason": "likeness overlay sheet: red/blue silhouette comparison, not a robot render"
+  },
+  {
+   "file": "likeness_thwack_attack.aws77_mask.png",
+   "reason": "likeness overlay sheet: red/blue silhouette comparison, not a robot render"
+  },
+  {
+   "file": "diff_thwack_attack.aws74.png",
+   "reason": "photo | model | overlay diff sheet for silhouette checking, not a robot render"
+  },
+  {
+   "file": "diff_thwack_attack.aws76.png",
+   "reason": "photo | model | overlay diff sheet for silhouette checking, not a robot render"
+  },
+  {
+   "file": "diff_thwack_attack.aws77.png",
+   "reason": "photo | model | overlay diff sheet for silhouette checking, not a robot render"
+  }
+ ]
 }
