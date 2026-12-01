@@ -374,6 +374,7 @@ def build():
     parts = [
         {"id": "body", "kind": "structure", "material": "nylon", "process": "fdm", "shape": body_shape(),
          "at": [0, 0, 0], "rot": [0, 0, 0], "color": "#17181a", "print_orientation": "+x",
+         "scale_mass_g": 34.0,
          "sharp_corners_ok": "FDM nylon: the bay, pod and screw-boss inner corners print with the slicer's default "
                              "0.4 mm rounding, and the deck, shell and vertical ribs carry the hits, not a pocket corner"},
         {"id": "lid", "kind": "cover", "material": "carbon_fibre", "process": "laser", "shape": lid_shape(),
