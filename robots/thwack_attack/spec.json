@@ -3102,7 +3102,9 @@
    ],
    "color": "#5a5ac8",
    "print_orientation": "+z",
-   "volume_mm3": 3345.0
+   "volume_mm3": 3345.0,
+   "driven": false,
+   "label": "rear idler wheel: free-running on its axle pin, deliberately undriven (the robot is two-wheel drive)"
   },
   {
    "id": "wheel_r1",
@@ -3175,7 +3177,9 @@
    ],
    "color": "#5a5ac8",
    "print_orientation": "+z",
-   "volume_mm3": 3345.0
+   "volume_mm3": 3345.0,
+   "driven": false,
+   "label": "rear idler wheel: free-running on its axle pin, deliberately undriven (the robot is two-wheel drive)"
   },
   {
    "id": "fork_0",
@@ -6343,13 +6347,13 @@
    "a": "dm_wheel_l0",
    "b": "chassis",
    "method": "interlock",
-   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the motor clamp strap of the chassis takes drive torque and hits"
+   "reason": "motor face seats in a printed pocket with a tongue so the drive torque is taken by the wall, and the wheel hub clamps it down"
   },
   {
    "a": "dm_wheel_r0",
    "b": "chassis",
    "method": "interlock",
-   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the motor clamp strap of the chassis takes drive torque and hits"
+   "reason": "motor face seats in a printed pocket with a tongue so the drive torque is taken by the wall, and the wheel hub clamps it down"
   },
   {
    "a": "el_battery",
