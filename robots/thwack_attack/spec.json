@@ -2248,7 +2248,7 @@
         -1.9
        ]
       ],
-      "height": 3.0
+      "height": 2.5
      },
      "at": [
       0,
@@ -5872,7 +5872,7 @@
   },
   {
    "id": "dt_shaft_weapon",
-   "kind": "other",
+   "kind": "shaft",
    "material": "steel",
    "process": "cots",
    "shape": {
@@ -5882,7 +5882,7 @@
      "shape": {
       "type": "cylinder",
       "radius": 1.5,
-      "height": 16.0
+      "height": 20.0
      },
      "at": [
       0.0,
@@ -5919,7 +5919,10 @@
    "color": "#9aa3a8",
    "parent": "weapon",
    "rotates_with": "weapon",
-   "volume_mm3": 200.0
+   "volume_mm3": 200.0,
+   "stock": "3 mm silver steel rod",
+   "shaft_of": "weapon_motor",
+   "label": "weapon shaft: carries the disc and runs out to the far-side bearing"
   },
   {
    "id": "dt_mount_fork_0",
