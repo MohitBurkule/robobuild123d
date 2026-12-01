@@ -1,0 +1,5398 @@
+{
+  "name": "pyro",
+  "profile": "aws2025",
+  "ok": false,
+  "summary": {
+    "blockers": 6,
+    "warnings": 72,
+    "passed": 125,
+    "total": 203,
+    "parity_blockers": 0,
+    "root_causes": 6
+  },
+  "findings": [
+    {
+      "id": "validity.ok",
+      "group": "validity",
+      "severity": "info",
+      "pass": true,
+      "title": "Spec is well formed",
+      "message": "20 parts, 15 fasteners, 7 wires.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`body`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "body"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`body` volume 34555 mm3 vs previous 34555 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "body"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`lid`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "lid"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`lid` volume 1040 mm3 vs previous 1040 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "lid"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`blue_block`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "blue_block"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`blue_block` volume 847 mm3 vs declared 847 (-0%), previous 847 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "blue_block"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`weapon`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`weapon` volume 7140 mm3 vs declared 7140 (+0%), previous 7140 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`hub`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "hub"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`hub` volume 1598 mm3 vs previous 1598 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "hub"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`weapon_motor`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`weapon_motor` volume 3338 mm3 vs previous 3338 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`weapon_motor_can`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`weapon_motor_can` volume 2809 mm3 vs previous 2809 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`lock_pin`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "lock_pin"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`lock_pin` volume 134 mm3 vs previous 134 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "lock_pin"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`wheel_l0`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "wheel_l0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`wheel_l0` volume 3106 mm3 vs previous 3106 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "wheel_l0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`wheel_r0`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "wheel_r0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`wheel_r0` volume 3106 mm3 vs previous 3106 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "wheel_r0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`dm_wheel_l0`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`dm_wheel_l0` volume 2852 mm3 vs previous 2852 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`dm_wheel_r0`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`dm_wheel_r0` volume 2852 mm3 vs previous 2852 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`guard_l`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "guard_l"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`guard_l` volume 1665 mm3 vs declared 1665 (+0%), previous 1665 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "guard_l"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`guard_r`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "guard_r"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`guard_r` volume 1665 mm3 vs declared 1665 (+0%), previous 1665 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "guard_r"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`fork_l`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_l"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`fork_l` volume 958 mm3 vs previous 958 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_l"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`fork_r`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_r"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`fork_r` volume 958 mm3 vs previous 958 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_r"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`el_battery`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`el_battery` volume 6732 mm3 vs previous 6732 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`el_rx`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`el_rx` volume 1504 mm3 vs previous 1504 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`el_wesc`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`el_wesc` volume 968 mm3 vs previous 968 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.solids",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part is one valid closed solid",
+      "message": "`el_switch`: 1 closed solid(s)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "integrity.volume",
+      "group": "integrity",
+      "severity": "info",
+      "pass": true,
+      "title": "Part volume as expected",
+      "message": "`el_switch` volume 179 mm3 vs previous 179 (+0%)",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "proxy.wiring_bend",
+      "group": "proxy",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire bends too tightly",
+      "message": "Wire `w_sw_rx` turns 33 degrees on its baseline route.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": [
+        -14.200000000000003,
+        -49.9,
+        1.8999999999999986
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "proxy.wiring_bend",
+      "group": "proxy",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire bends too tightly",
+      "message": "Wire `w_sw_wesc` turns 56 degrees on its baseline route.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": [
+        -26.0,
+        -53.3,
+        7.5
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "proxy.wiring_bend",
+      "group": "proxy",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire bends too tightly",
+      "message": "Wire `w_rx_m1` turns 56 degrees on its baseline route.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": [
+        17.0,
+        -51.1,
+        2.5
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "proxy.wiring_bend",
+      "group": "proxy",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire bends too tightly",
+      "message": "Wire `w_rx_m2` turns 58 degrees on its baseline route.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": [
+        -17.800000000000004,
+        -51.1,
+        2.5
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "proxy.wiring_bend",
+      "group": "proxy",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire bends too tightly",
+      "message": "Wire `w_wesc_m` turns 90 degrees on its baseline route.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": [
+        27.0,
+        23.0,
+        27.0
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "proxy.wiring",
+      "group": "proxy",
+      "severity": "info",
+      "pass": true,
+      "title": "Baseline wire routes still clear",
+      "message": "7 routes replayed clear of every body.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "mass.may_be_over",
+      "group": "mass",
+      "severity": "warning",
+      "pass": false,
+      "title": "May be over the weight limit",
+      "message": "147.4 g (range 131.5 to 163.3 g) against the 150 g limit; 5.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.",
+      "expected": "<= 150 g",
+      "actual": "147.4 g (up to 163.3)",
+      "parts": [],
+      "at": null,
+      "fix": "Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "param",
+          "target": "mass margin",
+          "direction": "decrease",
+          "amount": 2.6,
+          "unit": "g",
+          "parts": [],
+          "why": "worst-case tolerance exceeds 150 g"
+        }
+      ]
+    },
+    {
+      "id": "proxy.interference",
+      "group": "proxy",
+      "severity": "info",
+      "pass": true,
+      "title": "No collisions in the proxy",
+      "message": "Static pairs and revolved sweep envelopes clear.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "interference.wheel_clearance",
+      "group": "interference",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wheel has no running clearance",
+      "message": "`wheel_l0` turning about its axle comes within 0.10 mm of `body`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub.",
+      "expected": ">= 1.0 mm",
+      "actual": "0.10 mm",
+      "parts": [
+        "wheel_l0",
+        "body"
+      ],
+      "at": [
+        36.07553316319981,
+        -22.0,
+        0.1330906822124227
+      ],
+      "fix": "Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "param",
+          "target": "wheel pocket clearance",
+          "direction": "increase",
+          "amount": 0.9,
+          "unit": "mm",
+          "parts": [
+            "wheel_l0",
+            "body"
+          ],
+          "why": "wheel rubs tub/side"
+        }
+      ]
+    },
+    {
+      "id": "interference.wheel_clearance",
+      "group": "interference",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wheel has no running clearance",
+      "message": "`wheel_r0` turning about its axle comes within 0.10 mm of `body`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub.",
+      "expected": ">= 1.0 mm",
+      "actual": "0.10 mm",
+      "parts": [
+        "wheel_r0",
+        "body"
+      ],
+      "at": [
+        -39.576485583187264,
+        -22.0,
+        0.09076844180472854
+      ],
+      "fix": "Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "param",
+          "target": "wheel pocket clearance",
+          "direction": "increase",
+          "amount": 0.9,
+          "unit": "mm",
+          "parts": [
+            "wheel_r0",
+            "body"
+          ],
+          "why": "wheel rubs tub/side"
+        }
+      ]
+    },
+    {
+      "id": "retention.declared",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Held by declared method",
+      "message": "`dm_wheel_l0` is held by snap.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.declared",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Held by declared method",
+      "message": "`dm_wheel_r0` is held by snap.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.declared",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Held by declared method",
+      "message": "`el_battery` is held by strap.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.declared",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Held by declared method",
+      "message": "`el_rx` is held by snap.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.declared",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Held by declared method",
+      "message": "`el_wesc` is held by snap.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.declared",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Held by declared method",
+      "message": "`el_switch` is held by snap.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.captive",
+      "group": "interference",
+      "severity": "info",
+      "pass": true,
+      "title": "Every loose part is held",
+      "message": "6 parts checked, 6 held by a declared method, the rest captive in their pockets.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "connection.cover_fasteners",
+      "group": "connections",
+      "severity": "info",
+      "pass": true,
+      "title": "Panels bolted down",
+      "message": "All 3 armour / cover panels and screw-retained parts are held by >= 2 fasteners.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "connection.joined",
+      "group": "connections",
+      "severity": "info",
+      "pass": true,
+      "title": "Every part is attached",
+      "message": "All 20 parts lead back to the chassis through screws, shared prints, captive pockets, joints or declared connections.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "legal.switch",
+      "group": "legal",
+      "severity": "info",
+      "pass": true,
+      "title": "Marked tool-free power switch",
+      "message": "`el_switch` is a marked, tool-free power switch.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "switch.too_deep",
+      "group": "legal",
+      "severity": "warning",
+      "pass": false,
+      "title": "Switch is buried",
+      "message": "`el_switch` is 6.0 mm below the surface; a finger cannot move the slider without a tool.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch"
+      ],
+      "at": [
+        0.0,
+        -31.0,
+        17.5
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "legal.failsafe",
+      "group": "legal",
+      "severity": "info",
+      "pass": true,
+      "title": "Failsafe declared",
+      "message": "The robot stops when the transmitter is switched off.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "legal.weapon_disable",
+      "group": "legal",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon can be disabled remotely",
+      "message": "The weapon is switched off from the transmitter.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "legal.footprint",
+      "group": "legal",
+      "severity": "info",
+      "pass": true,
+      "title": "Fits the square",
+      "message": "Fits a 115.5 mm square (limit 150 mm).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "fastener.drive_key",
+      "group": "fasteners",
+      "severity": "warning",
+      "pass": false,
+      "title": "Driver does not fit the socket",
+      "message": "`fs_lid_0` lists hex2 but an M2.5x8 button head has a 1.5 mm hex socket.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fs_lid_0"
+      ],
+      "at": null,
+      "fix": "Set `tool` to hex1.5.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_lid_0"
+          ],
+          "why": "Set `tool` to hex1.5."
+        }
+      ]
+    },
+    {
+      "id": "fastener.drive_key",
+      "group": "fasteners",
+      "severity": "warning",
+      "pass": false,
+      "title": "Driver does not fit the socket",
+      "message": "`fs_lid_1` lists hex2 but an M2.5x8 button head has a 1.5 mm hex socket.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fs_lid_1"
+      ],
+      "at": null,
+      "fix": "Set `tool` to hex1.5.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_lid_1"
+          ],
+          "why": "Set `tool` to hex1.5."
+        }
+      ]
+    },
+    {
+      "id": "fastener.drive_key",
+      "group": "fasteners",
+      "severity": "warning",
+      "pass": false,
+      "title": "Driver does not fit the socket",
+      "message": "`fs_lid_2` lists hex2 but an M2.5x8 button head has a 1.5 mm hex socket.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fs_lid_2"
+      ],
+      "at": null,
+      "fix": "Set `tool` to hex1.5.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_lid_2"
+          ],
+          "why": "Set `tool` to hex1.5."
+        }
+      ]
+    },
+    {
+      "id": "fastener.drive",
+      "group": "fasteners",
+      "severity": "info",
+      "pass": true,
+      "title": "Screws have drives, nuts are hexagons",
+      "message": "15 screw heads carry a hex socket, 0 nuts are chamfered hexagons with a bore.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "power.tip_speed",
+      "group": "power",
+      "severity": "info",
+      "pass": true,
+      "title": "Tip speed is legal",
+      "message": "23520 rpm at 82 mm diameter is 226 mph (limit 600).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "power.weapon_energy",
+      "group": "power",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon stores useful energy",
+      "message": "About 36.0 J at 85% of no-load speed.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "power.current_unknown",
+      "group": "power",
+      "severity": "warning",
+      "pass": false,
+      "title": "Motor current draw unknown",
+      "message": "`dm_wheel_l0`, `dm_wheel_r0` have no stall or maximum current in the catalog; the 15.0 A peak leaves them out.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_l0",
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": "Use catalog motors with a stall current (drive) or max current (weapon).",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "dm_wheel_l0",
+            "dm_wheel_r0"
+          ],
+          "why": "Use catalog motors with a stall current (drive) or max current (weapon)."
+        }
+      ]
+    },
+    {
+      "id": "power.battery",
+      "group": "power",
+      "severity": "warning",
+      "pass": false,
+      "title": "Battery may sag under peak load",
+      "message": "Estimated peak 15.0 A against a 10.5 A rating (350 mAh x 30 C); the voltage will collapse in a hit.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Use a bigger or higher-C pack, or a motor that draws less.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Use a bigger or higher-C pack, or a motor that draws less."
+        }
+      ]
+    },
+    {
+      "id": "power.runtime",
+      "group": "power",
+      "severity": "warning",
+      "pass": false,
+      "title": "Not checked: battery runtime",
+      "message": "No current or stored-energy figure for `dm_wheel_l0`, `dm_wheel_r0`, so the match draw is unknown.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_battery",
+        "dm_wheel_l0",
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": "Use catalog motors with stall/typical current and give the weapon a material.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_battery",
+            "dm_wheel_l0",
+            "dm_wheel_r0"
+          ],
+          "why": "Use catalog motors with stall/typical current and give the weapon a material."
+        }
+      ]
+    },
+    {
+      "id": "fight.sim_block",
+      "group": "fight",
+      "severity": "warning",
+      "pass": false,
+      "title": "No fight-sim description",
+      "message": "no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "fight.welds",
+      "group": "fight",
+      "severity": "info",
+      "pass": true,
+      "title": "Breakable parts and break forces",
+      "message": "guard_l 600 N, guard_r 600 N, fork_l 120 N, fork_r 120 N (from fasteners; calibrate with robot/fight/radioss.py)",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "shape.tall",
+      "group": "shape",
+      "severity": "info",
+      "pass": true,
+      "title": "Low profile",
+      "message": "Body height 54.5 mm over width 97.0 mm = 0.56 (weapon excluded).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "shape.aspect",
+      "group": "shape",
+      "severity": "info",
+      "pass": true,
+      "title": "Length to width is reasonable",
+      "message": "L/W = 1.19.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "shape.weapon_leads",
+      "group": "shape",
+      "severity": "info",
+      "pass": true,
+      "title": "The weapon tip leads",
+      "message": "Nothing but low forks/wedgelets reaches further forward than the weapon's swept front (ground game leads by 3.5 mm, allowed 15).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "shape.weapon_floor_reach",
+      "group": "shape",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon sweeps close to the floor",
+      "message": "`weapon` lowest sweep is -1.5 mm above the floor (axle 39.5 mm, rim 41.0 mm).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "shape.armour_coverage",
+      "group": "shape",
+      "severity": "info",
+      "pass": true,
+      "title": "Internals are covered",
+      "message": "top 99%, front 97%, back 100%, left 100%, right 99% of the view is armour or structure.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dynamics.tip_angle",
+      "group": "dynamics",
+      "severity": "info",
+      "pass": true,
+      "title": "Stable against tipping",
+      "message": "Centre of mass 26.2 mm up; static tip angles back 51\u00b0, front 71\u00b0, left 59\u00b0, right 58\u00b0.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dynamics.traction",
+      "group": "dynamics",
+      "severity": "info",
+      "pass": true,
+      "title": "Weight is on the driven wheels",
+      "message": "About 79% of the weight is on the driven wheels (rest on `body`, `fork_l`, `fork_r`).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dynamics.invertible",
+      "group": "dynamics",
+      "severity": "warning",
+      "pass": false,
+      "title": "Cannot drive upside down",
+      "message": "Inverted, `wheel_l0` is 51.5 mm short, `wheel_r0` is 51.5 mm short of the floor; `blue_block`, `body`, `el_battery`, `el_rx`, `el_switch` stick out above the wheels. Once flipped it is stuck unless it can self-right.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "blue_block",
+        "body",
+        "el_battery",
+        "el_rx",
+        "el_switch"
+      ],
+      "at": null,
+      "fix": "Make the wheels stand proud of the top, or add a self-righting feature.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "blue_block",
+            "body",
+            "el_battery",
+            "el_rx",
+            "el_switch"
+          ],
+          "why": "Make the wheels stand proud of the top, or add a self-righting feature."
+        }
+      ]
+    },
+    {
+      "id": "dynamics.balance",
+      "group": "dynamics",
+      "severity": "warning",
+      "pass": false,
+      "title": "Weapon is out of balance",
+      "message": "`weapon` mass centre is 0.165 mm off the spin axis: grade G406.3 at 23520 rpm, a 19 N rotating load on the bearings and frame. That is 13.3x the robot's weight. It will shake the robot and the bearings apart.",
+      "expected": "<= 5x weight",
+      "actual": "13.3x (G406)",
+      "parts": [
+        "weapon"
+      ],
+      "at": [
+        0.19999999999999998,
+        15.158987497059488,
+        26.955998261212372
+      ],
+      "fix": "Make the weapon symmetric about its axis, add a counterweight, or drill the heavy side.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon"
+          ],
+          "why": "Make the weapon symmetric about its axis, add a counterweight, or drill the heavy side."
+        }
+      ]
+    },
+    {
+      "id": "strength.shaft",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Weapon shaft not analysed",
+      "message": "`weapon`: no shaft body passes through the weapon centre and into a support, so bending was not computed.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_lid_0` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 48 N (design impact 145 N (100 g on 147 g) over 3 bolts) with 1.5x margin.",
+      "expected": ">= 72 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_lid_0",
+        "body"
+      ],
+      "at": [
+        30.0,
+        -48.0,
+        20.5
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_lid_0",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_lid_1` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 48 N (design impact 145 N (100 g on 147 g) over 3 bolts) with 1.5x margin.",
+      "expected": ">= 72 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_lid_1",
+        "body"
+      ],
+      "at": [
+        30.0,
+        -30.0,
+        20.5
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_lid_1",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_lid_2` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 48 N (design impact 145 N (100 g on 147 g) over 3 bolts) with 1.5x margin.",
+      "expected": ">= 72 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_lid_2",
+        "body"
+      ],
+      "at": [
+        -30.0,
+        -27.0,
+        20.5
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_lid_2",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_guard_l0` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 72 N (design impact 145 N (100 g on 147 g) over 2 bolts) with 1.5x margin.",
+      "expected": ">= 108 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_guard_l0",
+        "body"
+      ],
+      "at": [
+        46.0,
+        -14.0,
+        10.0
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_guard_l0",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_guard_l1` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 72 N (design impact 145 N (100 g on 147 g) over 2 bolts) with 1.5x margin.",
+      "expected": ">= 108 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_guard_l1",
+        "body"
+      ],
+      "at": [
+        46.0,
+        -2.0,
+        10.0
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_guard_l1",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_guard_r0` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 72 N (design impact 145 N (100 g on 147 g) over 2 bolts) with 1.5x margin.",
+      "expected": ">= 108 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_guard_r0",
+        "body"
+      ],
+      "at": [
+        -46.0,
+        -14.0,
+        10.0
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_guard_r0",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "strength.bolt_pullout",
+      "group": "strength",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bolt can pull out of the plastic",
+      "message": "`fs_guard_r1` (M2.5x8) holds by 0.0 mm of thread in `body` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 72 N (design impact 145 N (100 g on 147 g) over 2 bolts) with 1.5x margin.",
+      "expected": ">= 108 N",
+      "actual": "0 N",
+      "parts": [
+        "fs_guard_r1",
+        "body"
+      ],
+      "at": [
+        -46.0,
+        -2.0,
+        10.0
+      ],
+      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_guard_r1",
+            "body"
+          ],
+          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
+        }
+      ]
+    },
+    {
+      "id": "printability.overhang",
+      "group": "printability",
+      "severity": "warning",
+      "pass": false,
+      "title": "Needs support to print",
+      "message": "`body`: best print orientation is build-up +y, which still leaves 3851 mm\u00b2 of overhang steeper than 45\u00b0 or bridge longer than 15 mm.",
+      "expected": "<= 60 mm\u00b2",
+      "actual": "3851 mm\u00b2",
+      "parts": [
+        "body"
+      ],
+      "at": [
+        -19.0,
+        -22.0,
+        42.0
+      ],
+      "fix": "Chamfer overhangs to 45\u00b0, split the part, or accept support material.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "param",
+          "target": "chamfer/print orientation",
+          "direction": "set",
+          "amount": null,
+          "unit": "mm",
+          "parts": [
+            "body"
+          ],
+          "why": "unsupported overhang; chamfer 45 or reorient"
+        }
+      ]
+    },
+    {
+      "id": "printability.bridge",
+      "group": "printability",
+      "severity": "warning",
+      "pass": false,
+      "title": "Bridge too long",
+      "message": "`body` printed build-up +y has a 44.0 mm bridge (limit 15 mm); it sags.",
+      "expected": "<= 15 mm",
+      "actual": "44.0 mm",
+      "parts": [
+        "body"
+      ],
+      "at": [
+        -19.0,
+        -22.0,
+        42.0
+      ],
+      "fix": null,
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "param",
+          "target": "bridge span",
+          "direction": "decrease",
+          "amount": 29.0,
+          "unit": "mm",
+          "parts": [
+            "body"
+          ],
+          "why": "bridge too long"
+        }
+      ]
+    },
+    {
+      "id": "printability.ok",
+      "group": "printability",
+      "severity": "info",
+      "pass": true,
+      "title": "Printable without support",
+      "message": "5 printed part(s) print support-free in their best orientation.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "mfg.layer_load",
+      "group": "process",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon support layers carry the hit",
+      "message": "`body` is printed along the spin axis.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "process.ok",
+      "group": "process",
+      "severity": "info",
+      "pass": true,
+      "title": "Geometry matches the process",
+      "message": "12 part(s) are makeable as declared.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.drive_motor_voltage",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Drive motors suit the pack voltage",
+      "message": "Pack 7.4 V nominal is within 1.5x of every drive motor's rating (worst 1.23x).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.weapon_motor_voltage",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Not checked: Weapon motor suits the pack voltage",
+      "message": "Could not evaluate (no max_cells rating for weapon_motor).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Add the rating to the catalog entry or a `ratings` table on the part.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Add the rating to the catalog entry or a `ratings` table on the part."
+        }
+      ]
+    },
+    {
+      "id": "electrical.esc_voltage",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Not checked: ESCs rated for the pack voltage",
+      "message": "Could not evaluate (no cell rating for el_wesc).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Add the rating to the catalog entry or a `ratings` table on the part.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Add the rating to the catalog entry or a `ratings` table on the part."
+        }
+      ]
+    },
+    {
+      "id": "electrical.esc_drive_current",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Drive ESC covers motor stall",
+      "message": "`el_rx` burst 1.8 A vs stall 0.8 A per channel.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.esc_weapon_current",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon ESC covers motor current",
+      "message": "`el_wesc` burst 18.0 A vs max 15.0 A per channel.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.wire_ampacity",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Wire gauge carries the current",
+      "message": "All 7 wires within their gauge's continuous rating.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.connector_rating",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Battery connector rating",
+      "message": "Battery connector `xt30` rated 30 A; peak load 16.8 A.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.switch_rating",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Not checked: Switch rating",
+      "message": "Could not evaluate (switch `el_switch` has no current rating (add `ratings.current_a`)).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Add the rating to the catalog entry or a `ratings` table on the part.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Add the rating to the catalog entry or a `ratings` table on the part."
+        }
+      ]
+    },
+    {
+      "id": "electrical.receiver_supply",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Receiver is powered",
+      "message": "Receiver `el_rx` is powered (wired to an ESC/BEC or integrated).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.failsafe",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Failsafe covers every ESC",
+      "message": "Failsafe declared and every ESC takes its signal from the receiver.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.indicator",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Power light visible",
+      "message": "Indicator `el_rx` declared (not a modelled part, visibility not judged).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.battery_weapon_gap",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Battery clear of the weapon",
+      "message": "Battery is 9.6 mm from the weapon's swept volume (need >= 3 mm plus a wall).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.battery_shielded",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wall between battery and weapon",
+      "message": "A structural wall does NOT sit between the battery and the weapon.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Put a structural wall between them.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Put a structural wall between them."
+        }
+      ]
+    },
+    {
+      "id": "electrical.battery_floor",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Battery protected from below",
+      "message": "Battery underside is 16.7 mm above the floor and is covered by structure below.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.battery_removable",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Battery comes out without the weapon",
+      "message": "Battery comes out up past `blue_block`, `lid`; no weapon part in the way.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.wire_bend_radius",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Not checked: Wire bend radius",
+      "message": "Could not evaluate (no wire routes (run deep)).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Add the rating to the catalog entry or a `ratings` table on the part.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Add the rating to the catalog entry or a `ratings` table on the part."
+        }
+      ]
+    },
+    {
+      "id": "electrical.wire_rotating_clearance",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Not checked: Wires clear of rotating parts",
+      "message": "Could not evaluate (no wire routes (run deep)).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Add the rating to the catalog entry or a `ratings` table on the part.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Add the rating to the catalog entry or a `ratings` table on the part."
+        }
+      ]
+    },
+    {
+      "id": "electrical.strain_relief",
+      "group": "electrical",
+      "severity": "warning",
+      "pass": false,
+      "title": "Strain relief at ESC and battery",
+      "message": "Missing strain relief: `w_sw_wesc` slack 2.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Give wires slack (`slack_mm` >= 3) and retain the parts.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Give wires slack (`slack_mm` >= 3) and retain the parts."
+        }
+      ]
+    },
+    {
+      "id": "electrical.cells_consistent",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Cell count consistent",
+      "message": "Cell counts: battery 2S, electronics.cells 2S, weapon.weapon.cells 2S.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.switch_in_series",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Switch cuts all power",
+      "message": "Every ESC is powered through the switch.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.power_path",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Power path complete",
+      "message": "Every ESC has battery power and every motor is wired to an ESC.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.battery_c_rating",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Battery continuous rating",
+      "message": "Continuous load 9.3 A against 10.5 A (capacity x C).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.runtime",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Runtime covers a match",
+      "message": "Estimated runtime 3.9 min at match duty (need >= 3 min).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.wire_gauge_declared",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Wire gauges declared",
+      "message": "Every power and motor wire declares its gauge.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.parts_retained",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Electronics retained",
+      "message": "Battery, ESCs and receiver declare how they are held.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.weapon_disable",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon can be disabled remotely",
+      "message": "Weapon remote disable declared.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "physics.spinup",
+      "group": "physics",
+      "severity": "info",
+      "pass": true,
+      "title": "Spin-up fast enough",
+      "message": "1.50 s to 19992 rpm.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "physics.bite",
+      "group": "physics",
+      "severity": "info",
+      "pass": true,
+      "title": "Bite ok",
+      "message": "3.0 mm per tooth.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "physics.gyro",
+      "group": "physics",
+      "severity": "warning",
+      "pass": false,
+      "title": "Gyro lifts a wheel when turning",
+      "message": "Wheels lift above 1.7 rad/s yaw (need 6.0). Horizontal spinner will hop on turns.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Wider track, lower weapon inertia, or vertical spin axis.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Wider track, lower weapon inertia, or vertical spin axis."
+        }
+      ]
+    },
+    {
+      "id": "physics.runtime",
+      "group": "physics",
+      "severity": "info",
+      "pass": true,
+      "title": "Runtime ok",
+      "message": "~192 s.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "physics.c_rating",
+      "group": "physics",
+      "severity": "warning",
+      "pass": false,
+      "title": "Peak exceeds battery C rating",
+      "message": "Peak 15.0 A vs 10.5 A (350 mAh x 30 C).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Higher-C pack.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Higher-C pack."
+        }
+      ]
+    },
+    {
+      "id": "physics.drive_speed",
+      "group": "physics",
+      "severity": "warning",
+      "pass": false,
+      "title": "Drive speed out of range",
+      "message": "~0.6 m/s top speed; want 1.5 to 6.0 m/s for control in a 1.2 m arena.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "physics.invert",
+      "group": "physics",
+      "severity": "warning",
+      "pass": false,
+      "title": "Dead when flipped",
+      "message": "Wheels don't touch the floor inverted and no self-righting declared.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Wheels proud of both faces, or a self-righting mechanism.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Wheels proud of both faces, or a self-righting mechanism."
+        }
+      ]
+    },
+    {
+      "id": "proxy.assembly",
+      "group": "proxy",
+      "severity": "blocker",
+      "pass": false,
+      "title": "Part likely cannot be assembled",
+      "message": "`dm_wheel_l0`: the baseline teardown never took it off.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "dm_wheel_l0"
+          ],
+          "why": "Run the full `assembly` group to search other ways out."
+        }
+      ]
+    },
+    {
+      "id": "proxy.assembly",
+      "group": "proxy",
+      "severity": "blocker",
+      "pass": false,
+      "title": "Part likely cannot be assembled",
+      "message": "`dm_wheel_r0`: the baseline teardown never took it off.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "dm_wheel_r0"
+          ],
+          "why": "Run the full `assembly` group to search other ways out."
+        }
+      ]
+    },
+    {
+      "id": "proxy.assembly",
+      "group": "proxy",
+      "severity": "blocker",
+      "pass": false,
+      "title": "Part likely cannot be assembled",
+      "message": "`el_battery`: the baseline teardown never took it off.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_battery"
+          ],
+          "why": "Run the full `assembly` group to search other ways out."
+        }
+      ]
+    },
+    {
+      "id": "proxy.assembly",
+      "group": "proxy",
+      "severity": "blocker",
+      "pass": false,
+      "title": "Part likely cannot be assembled",
+      "message": "`el_rx`: the baseline teardown never took it off.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_rx"
+          ],
+          "why": "Run the full `assembly` group to search other ways out."
+        }
+      ]
+    },
+    {
+      "id": "proxy.assembly",
+      "group": "proxy",
+      "severity": "blocker",
+      "pass": false,
+      "title": "Part likely cannot be assembled",
+      "message": "`el_wesc`: the baseline teardown never took it off.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_wesc"
+          ],
+          "why": "Run the full `assembly` group to search other ways out."
+        }
+      ]
+    },
+    {
+      "id": "proxy.assembly",
+      "group": "proxy",
+      "severity": "blocker",
+      "pass": false,
+      "title": "Part likely cannot be assembled",
+      "message": "`fs_wm_0`: the baseline teardown never took it off.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fs_wm_0"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_wm_0"
+          ],
+          "why": "Run the full `assembly` group to search other ways out."
+        }
+      ]
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "info",
+      "pass": true,
+      "title": "Mass fits the envelope",
+      "message": "`weapon_motor` (weapon_motor): 9.0 g in 3.34 cm3 = 2.70 g/cm3 (plausible 1.5-7.5).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "info",
+      "pass": true,
+      "title": "Mass fits the envelope",
+      "message": "`dm_wheel_l0` (motor): 9.7 g in 2.85 cm3 = 3.40 g/cm3 (plausible 1.2-7.0).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "info",
+      "pass": true,
+      "title": "Mass fits the envelope",
+      "message": "`dm_wheel_r0` (motor): 9.7 g in 2.85 cm3 = 3.40 g/cm3 (plausible 1.2-7.0).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "warning",
+      "pass": false,
+      "title": "Mass does not fit the modelled envelope",
+      "message": "`el_battery` (battery): 21.5 g in 6.73 cm3 = 3.19 g/cm3 (plausible 1.0-2.6).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": "Check the datasheet: the envelope (fit, packaging) or the mass (budget) is wrong.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_battery"
+          ],
+          "why": "Check the datasheet: the envelope (fit, packaging) or the mass (budget) is wrong."
+        }
+      ]
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "info",
+      "pass": true,
+      "title": "Mass fits the envelope",
+      "message": "`el_rx` (esc): 2.3 g in 1.50 cm3 = 1.53 g/cm3 (plausible 0.4-4.0).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "info",
+      "pass": true,
+      "title": "Mass fits the envelope",
+      "message": "`el_wesc` (esc): 3.0 g in 0.97 cm3 = 3.10 g/cm3 (plausible 0.4-4.0).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "plausibility.density",
+      "group": "plausibility",
+      "severity": "info",
+      "pass": true,
+      "title": "Mass fits the envelope",
+      "message": "`el_switch` (switch): 0.5 g in 0.18 cm3 = 2.79 g/cm3 (plausible 0.3-4.0).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch"
+      ],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "cots.listed",
+      "group": "cots",
+      "severity": "info",
+      "pass": true,
+      "title": "Bought-in parts are listed sizes",
+      "message": "22 COTS parts and screws match catalog or standard sizes.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "fit.loose",
+      "group": "fit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Component rattles in its pocket",
+      "message": "`weapon_motor` has 2.00 mm total play along x: 2.00 mm to `weapon_motor_can`, 0.00 mm to `body`; the machined fit band is 0.05-0.3 mm per side.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor",
+        "weapon_motor_can",
+        "body"
+      ],
+      "at": [
+        11.699972591688507,
+        15.0,
+        27.0
+      ],
+      "fix": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor",
+            "weapon_motor_can",
+            "body"
+          ],
+          "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
+        }
+      ]
+    },
+    {
+      "id": "fit.tight",
+      "group": "fit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Pocket too tight for the process",
+      "message": "`weapon_motor` has only 0.00 mm total clearance along y: 0.00 mm to `weapon_motor_can`, 0.00 mm to `weapon_motor_can`; the machined fit band needs at least 0.05 mm per side.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor",
+        "weapon_motor_can",
+        "weapon_motor_can"
+      ],
+      "at": [
+        11.699972591688507,
+        15.0,
+        27.0
+      ],
+      "fix": "Open the pocket so print tolerance cannot make it an interference fit.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor",
+            "weapon_motor_can",
+            "weapon_motor_can"
+          ],
+          "why": "Open the pocket so print tolerance cannot make it an interference fit."
+        }
+      ]
+    },
+    {
+      "id": "fit.tight",
+      "group": "fit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Pocket too tight for the process",
+      "message": "`weapon_motor` has only 0.00 mm total clearance along z: 0.00 mm to `weapon_motor_can`, 0.00 mm to `weapon_motor_can`; the machined fit band needs at least 0.05 mm per side.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "weapon_motor",
+        "weapon_motor_can",
+        "weapon_motor_can"
+      ],
+      "at": [
+        11.699972591688507,
+        15.0,
+        27.0
+      ],
+      "fix": "Open the pocket so print tolerance cannot make it an interference fit.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor",
+            "weapon_motor_can",
+            "weapon_motor_can"
+          ],
+          "why": "Open the pocket so print tolerance cannot make it an interference fit."
+        }
+      ]
+    },
+    {
+      "id": "fit.loose",
+      "group": "fit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Component rattles in its pocket",
+      "message": "`el_wesc` has 2.55 mm total play along y: 2.30 mm to `body`, 0.25 mm to `body`; the printed fit band is 0.1-0.5 mm per side.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_wesc",
+        "body",
+        "body"
+      ],
+      "at": [
+        -26.6,
+        -41.5,
+        10.5
+      ],
+      "fix": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_wesc",
+            "body",
+            "body"
+          ],
+          "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
+        }
+      ]
+    },
+    {
+      "id": "fit.loose",
+      "group": "fit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Component rattles in its pocket",
+      "message": "`el_switch` has 1.20 mm total play along x: 0.60 mm to `body`, 0.60 mm to `body`; the printed fit band is 0.1-0.5 mm per side.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch",
+        "body",
+        "body"
+      ],
+      "at": [
+        0.0,
+        -31.0,
+        17.5
+      ],
+      "fix": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_switch",
+            "body",
+            "body"
+          ],
+          "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
+        }
+      ]
+    },
+    {
+      "id": "spec.waiver_schema",
+      "group": "bom",
+      "severity": "info",
+      "pass": true,
+      "title": "Waiver keys known",
+      "message": "Every waiver/deviation key is one a check reads.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "legal.weapon_lock_part",
+      "group": "bom",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon lock is a real part",
+      "message": "`lock_pin` (steel) is modelled and named as the lock of `weapon`.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "electrical.switch_direction",
+      "group": "bom",
+      "severity": "warning",
+      "pass": false,
+      "title": "Switch OFF direction not declared",
+      "message": "`el_switch` does not say which way is OFF; the build guide's rule (e.g. pulled outward = off) cannot be checked.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "el_switch"
+      ],
+      "at": null,
+      "fix": "Set `off_dir` (world vector the slider moves to switch off).",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_switch"
+          ],
+          "why": "Set `off_dir` (world vector the slider moves to switch off)."
+        }
+      ]
+    },
+    {
+      "id": "wire.rotating_clearance",
+      "group": "wire_review",
+      "severity": "info",
+      "pass": true,
+      "title": "Wires clear the rotating hardware",
+      "message": "8 wire runs/exits keep >= 1.0 mm (closest 11.4 mm).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "wire.render_wires",
+      "group": "wire_review",
+      "severity": "info",
+      "pass": true,
+      "title": "Every robot render shows the wiring",
+      "message": "1 robot render(s) draw all 7 wires.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "wire.rotor_clearance",
+      "group": "wire_review",
+      "severity": "info",
+      "pass": true,
+      "title": "Wires clear every rotor",
+      "message": "7 wires keep >= 2 mm from 1 rotor(s) (closest 1.0 mm).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "wire.render_count",
+      "group": "wire_review",
+      "severity": "info",
+      "pass": true,
+      "title": "Render wire count matches",
+      "message": "1 render record(s) list all 7 spec wires.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "fastener.hole_record",
+      "group": "fastener_record",
+      "severity": "info",
+      "pass": true,
+      "title": "Fasteners recorded",
+      "message": "15 fasteners have hole records and enough thread.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "likeness.silhouette",
+      "group": "likeness",
+      "severity": "info",
+      "pass": true,
+      "title": "Looks like the photo",
+      "message": "`reference/pyro.aws71.webp`: best silhouette IoU 0.81 at camera front_right_iso (elevation 25, azimuth 60) (need 0.80: >= 0.8 and no worse than the closest stock template `revron` at 0.80). Regions (photo frame, left third first) 0.76 / 0.85 / 0.80: worst = front third. Height/length 0.75 model vs 0.72 photo (proportions ok).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "likeness.template_copy",
+      "group": "likeness",
+      "severity": "info",
+      "pass": true,
+      "title": "Own design",
+      "message": "Differs from every template and sibling robot.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "photopose.fit",
+      "group": "photopose",
+      "severity": "warning",
+      "pass": false,
+      "title": "Model does not fit the photo under any camera",
+      "message": "pyro.aws71.webp: best camera az 52.48 el 33.93 gives mask IoU 0.798 (min 0.85), depth corr 0.59 (min 0.6); declared view front_right_iso",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Compare pose/<photo>.overlay.png: fix body proportions / wedge / weapon size the overlay shows as off.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Compare pose/<photo>.overlay.png: fix body proportions / wedge / weapon size the overlay shows as off."
+        }
+      ]
+    },
+    {
+      "id": "photopose.depth_calib",
+      "group": "photopose",
+      "severity": "warning",
+      "pass": false,
+      "title": "Part depth calibration weak",
+      "message": "pyro.aws71: photo depth vs model depth r=0.411 (min 0.6); part 3D poses unreliable",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "fastener.drive_recess",
+      "group": "drive_recess",
+      "severity": "info",
+      "pass": true,
+      "title": "Screw heads carry a tool recess",
+      "message": "15 screw head(s) have a drive pocket.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.declared",
+      "group": "retention",
+      "severity": "info",
+      "pass": true,
+      "title": "Axial holds taken on declaration (not checked geometrically)",
+      "message": "`wheel_l0` (declared `press_fit` to `dm_wheel_l0`: printed hub D-bore presses 0.1 mm onto the 3 mm N20 D-shaft; the hub face sits on the gearbox boss); `wheel_r0` (declared `press_fit` to `dm_wheel_r0`: printed hub D-bore presses 0.1 mm onto the 3 mm N20 D-shaft; the hub face sits on the gearbox boss)",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "retention.axial",
+      "group": "retention",
+      "severity": "info",
+      "pass": true,
+      "title": "Rotating parts held both ways",
+      "message": "5 rotating parts each captured (head one way, thread/nut/hold the other).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "waiver.inventory",
+      "group": "waiver_audit",
+      "severity": "info",
+      "pass": true,
+      "title": "Waiver inventory",
+      "message": "total=18; allow_overlap=11; retained_reason=6; rotor_ok=1",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=parts[10].retained_reason kind=retained_reason owner=dm_wheel_l0 key=snap expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": "At `parts[10].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "dm_wheel_l0"
+          ],
+          "why": "At `parts[10].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=parts[11].retained_reason kind=retained_reason owner=dm_wheel_r0 key=snap expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": "At `parts[11].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "dm_wheel_r0"
+          ],
+          "why": "At `parts[11].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=parts[16].retained_reason kind=retained_reason owner=el_battery key=strap expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": "At `parts[16].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_battery"
+          ],
+          "why": "At `parts[16].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=parts[17].retained_reason kind=retained_reason owner=el_rx key=snap expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": "At `parts[17].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_rx"
+          ],
+          "why": "At `parts[17].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=parts[18].retained_reason kind=retained_reason owner=el_wesc key=snap expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": "At `parts[18].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_wesc"
+          ],
+          "why": "At `parts[18].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=parts[19].retained_reason kind=retained_reason owner=el_switch key=snap expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "el_switch"
+      ],
+      "at": null,
+      "fix": "At `parts[19].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "el_switch"
+          ],
+          "why": "At `parts[19].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=wires[6].rotor_ok kind=rotor_ok owner=w_wesc_m key=rotor_ok expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "w_wesc_m"
+      ],
+      "at": null,
+      "fix": "At `wires[6].rotor_ok` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_wesc_m"
+          ],
+          "why": "At `wires[6].rotor_ok` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[0].reason kind=allow_overlap owner=fork_l key=fork_l|body expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "fork_l"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[0].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_l"
+          ],
+          "why": "At `allow_overlap[0].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[1].reason kind=allow_overlap owner=fork_r key=fork_r|body expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "fork_r"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[1].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_r"
+          ],
+          "why": "At `allow_overlap[1].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[2].reason kind=allow_overlap owner=weapon_motor_can key=weapon_motor_can|weapon_motor expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[2].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "At `allow_overlap[2].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[3].reason kind=allow_overlap owner=weapon_motor_can key=weapon_motor_can|fs_wm_0 expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[3].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "At `allow_overlap[3].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[4].reason kind=allow_overlap owner=weapon_motor_can key=weapon_motor_can|fs_wm_1 expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[4].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "At `allow_overlap[4].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[5].reason kind=allow_overlap owner=weapon_motor_can key=weapon_motor_can|fs_wm_2 expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[5].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "At `allow_overlap[5].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[6].reason kind=allow_overlap owner=weapon_motor_can key=weapon_motor_can|fs_wm_3 expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[6].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "At `allow_overlap[6].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[7].reason kind=allow_overlap owner=fs_hub_0 key=fs_hub_0|weapon_motor expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "fs_hub_0"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[7].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_hub_0"
+          ],
+          "why": "At `allow_overlap[7].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[8].reason kind=allow_overlap owner=fs_hub_1 key=fs_hub_1|weapon_motor expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "fs_hub_1"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[8].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_hub_1"
+          ],
+          "why": "At `allow_overlap[8].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[9].reason kind=allow_overlap owner=fs_hub_2 key=fs_hub_2|weapon_motor expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "fs_hub_2"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[9].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_hub_2"
+          ],
+          "why": "At `allow_overlap[9].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.no_expiry",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Waiver has no expiry date",
+      "message": "path=allow_overlap[10].reason kind=allow_overlap owner=fs_hub_3 key=fs_hub_3|weapon_motor expires=missing",
+      "expected": "expires=YYYY-MM-DD",
+      "actual": "None",
+      "parts": [
+        "fs_hub_3"
+      ],
+      "at": null,
+      "fix": "At `allow_overlap[10].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_hub_3"
+          ],
+          "why": "At `allow_overlap[10].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add \"expires\": \"YYYY-MM-DD\"), a date by which the waiver is re-argued or removed."
+        }
+      ]
+    },
+    {
+      "id": "waiver.budget",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Too many waivers on one owner",
+      "message": "owner=weapon_motor_can count=5; max_per_part=4; allow_overlap=5; paths=allow_overlap[2].reason,allow_overlap[3].reason,allow_overlap[4].reason,allow_overlap[5].reason,allow_overlap[6].reason",
+      "expected": "<= 4",
+      "actual": "5",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "`weapon_motor_can` is waived 5 times: redesign it so the checks pass, and delete the waivers that no longer apply.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "`weapon_motor_can` is waived 5 times: redesign it so the checks pass, and delete the waivers that no longer apply."
+        }
+      ]
+    },
+    {
+      "id": "waiver.blanket",
+      "group": "waiver_audit",
+      "severity": "info",
+      "pass": true,
+      "title": "Every waiver names one check",
+      "message": "total=18",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "waiver.duplicate_reason",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Same reason pasted on many waivers",
+      "message": "count=4 min=4 reason=\"this hub screw sits inside the bell's mouth (r 9.5 < the bore r 9.88), but the _\"; paths=allow_overlap[7].reason,allow_overlap[8].reason,allow_overlap[9].reason,allow_overlap[10].reason",
+      "expected": "< 4",
+      "actual": "4",
+      "parts": [
+        "fs_hub_0",
+        "fs_hub_1",
+        "fs_hub_2",
+        "fs_hub_3"
+      ],
+      "at": null,
+      "fix": "Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fs_hub_0",
+            "fs_hub_1",
+            "fs_hub_2",
+            "fs_hub_3"
+          ],
+          "why": "Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them."
+        }
+      ]
+    },
+    {
+      "id": "waiver.duplicate_reason",
+      "group": "waiver_audit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Same reason pasted on many waivers",
+      "message": "count=4 min=4 reason=\"this stator screw sits inside the bell's mouth at r <= 9.5 mm, inside the \u00f819.76\"; paths=allow_overlap[3].reason,allow_overlap[4].reason,allow_overlap[5].reason,allow_overlap[6].reason",
+      "expected": "< 4",
+      "actual": "4",
+      "parts": [
+        "weapon_motor_can"
+      ],
+      "at": null,
+      "fix": "Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "weapon_motor_can"
+          ],
+          "why": "Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them."
+        }
+      ]
+    },
+    {
+      "id": "geom.tiny_edge",
+      "group": "geom",
+      "severity": "info",
+      "pass": true,
+      "title": "No tiny edges",
+      "message": "12 made part(s) judged and clean.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "geom.sliver_face",
+      "group": "geom",
+      "severity": "info",
+      "pass": true,
+      "title": "No sliver faces",
+      "message": "12 made part(s) judged and clean.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "geom.near_coplanar_step",
+      "group": "geom",
+      "severity": "info",
+      "pass": true,
+      "title": "No near-flush steps",
+      "message": "12 made part(s) judged and clean.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "geom.near_miss_hole",
+      "group": "geom",
+      "severity": "info",
+      "pass": true,
+      "title": "Coaxial holes are concentric",
+      "message": "12 made part(s) judged and clean.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "geom.off_axis_face",
+      "group": "geom",
+      "severity": "info",
+      "pass": true,
+      "title": "No slightly skewed faces",
+      "message": "12 made part(s) judged and clean.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "geom.zero_thickness",
+      "group": "geom",
+      "severity": "info",
+      "pass": true,
+      "title": "Parts have real thickness and volume",
+      "message": "12 made part(s) judged and clean.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dfm.bed_contact",
+      "group": "dfm",
+      "severity": "warning",
+      "pass": false,
+      "title": "Too little flat area on the bed",
+      "message": "`fork_l` printed build-up +x rests on 136.9 mm2 of flat face; its bounding footprint is 1728 mm2, so it needs >= 138.2 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck.",
+      "expected": ">= 138.2 mm2",
+      "actual": "136.9 mm2",
+      "parts": [
+        "fork_l"
+      ],
+      "at": [
+        -36.5,
+        34.75,
+        4.25
+      ],
+      "fix": "Give `fork_l` a flat face of >= 138 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_l"
+          ],
+          "why": "Give `fork_l` a flat face of >= 138 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat."
+        }
+      ]
+    },
+    {
+      "id": "dfm.bed_contact",
+      "group": "dfm",
+      "severity": "warning",
+      "pass": false,
+      "title": "Too little flat area on the bed",
+      "message": "`fork_r` printed build-up +x rests on 136.9 mm2 of flat face; its bounding footprint is 1728 mm2, so it needs >= 138.2 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck.",
+      "expected": ">= 138.2 mm2",
+      "actual": "136.9 mm2",
+      "parts": [
+        "fork_r"
+      ],
+      "at": [
+        28.5,
+        34.75,
+        4.25
+      ],
+      "fix": "Give `fork_r` a flat face of >= 138 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_r"
+          ],
+          "why": "Give `fork_r` a flat face of >= 138 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat."
+        }
+      ]
+    },
+    {
+      "id": "dfm.undeclared_tolerance",
+      "group": "dfm",
+      "severity": "warning",
+      "pass": false,
+      "title": "Printed bore with no declared fit",
+      "message": "`lock_pin`-`body` (pin): `lock_pin` runs in printed `body` but neither the connection nor either part declares a fit (fit, clearance_mm, pocket_clearance_mm, interference_mm); FDM holes come out 0.1-0.3 mm small, so the bore size is a guess.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "body",
+        "lock_pin"
+      ],
+      "at": [
+        -7.6000000000000005,
+        -19.2,
+        36.5
+      ],
+      "fix": "Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `lock_pin`-`body` connection and size the bore in `body` from it.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "body",
+            "lock_pin"
+          ],
+          "why": "Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `lock_pin`-`body` connection and size the bore in `body` from it."
+        }
+      ]
+    },
+    {
+      "id": "dfm.bed_contact",
+      "group": "dfm",
+      "severity": "info",
+      "pass": true,
+      "title": "Enough flat area on the bed",
+      "message": "4 of 6 judged item(s) pass.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dfm.tall_thin",
+      "group": "dfm",
+      "severity": "info",
+      "pass": true,
+      "title": "Not tall and thin on the bed",
+      "message": "6 of 6 judged item(s) pass.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dfm.horizontal_hole",
+      "group": "dfm",
+      "severity": "info",
+      "pass": true,
+      "title": "No large round hole printed on its side",
+      "message": "6 of 6 judged item(s) pass.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "dfm.sheet_tab_width",
+      "group": "dfm",
+      "severity": "info",
+      "pass": true,
+      "title": "Outline has no tab or neck under one thickness",
+      "message": "4 of 4 judged item(s) pass.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "wire.outside",
+      "group": "realworld",
+      "severity": "info",
+      "pass": true,
+      "title": "Every wire stays inside the robot",
+      "message": "7 wire tubes (with insulation radius) stay inside the armour envelope and above the floor.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "realworld.crashed",
+      "group": "realworld",
+      "severity": "info",
+      "pass": true,
+      "title": "strain_relief crashed",
+      "message": "ValueError: Shape of array too small to calculate a numerical gradient, at least (edge_order + 1) elements are required.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    }
+  ],
+  "metrics": {
+    "armour_cover_back": 0.9955898566703418,
+    "armour_cover_front": 0.9746416758544653,
+    "armour_cover_left": 1.0,
+    "armour_cover_right": 0.9929851909586905,
+    "armour_cover_top": 0.9933701657458563,
+    "bolt_pullout_margin.fs_guard_l0": 0.0,
+    "bolt_pullout_margin.fs_guard_l1": 0.0,
+    "bolt_pullout_margin.fs_guard_r0": 0.0,
+    "bolt_pullout_margin.fs_guard_r1": 0.0,
+    "bolt_pullout_margin.fs_lid_0": 0.0,
+    "bolt_pullout_margin.fs_lid_1": 0.0,
+    "bolt_pullout_margin.fs_lid_2": 0.0,
+    "cog_height_mm": 26.185109904889405,
+    "com_x": 1.1899022599139637,
+    "com_y": -14.668539227199457,
+    "com_z": 13.685109904889405,
+    "density_g_cc.dm_wheel_l0": 3.4,
+    "density_g_cc.dm_wheel_r0": 3.4,
+    "density_g_cc.el_battery": 3.19,
+    "density_g_cc.el_rx": 1.53,
+    "density_g_cc.el_switch": 2.79,
+    "density_g_cc.el_wesc": 3.1,
+    "density_g_cc.weapon_motor": 2.7,
+    "design_impact_n": 144.63588492048837,
+    "drive_speed_ms": 0.6283185307179586,
+    "driven_weight_share": 0.7881885146354886,
+    "electrical.battery_weapon_gap_mm": 9.564810622508261,
+    "electrical.runtime_min": 3.8799076212471126,
+    "fit.dm_wheel_l0.gaps": {
+      "-x": 0.25,
+      "-z": 1.8
+    },
+    "fit.dm_wheel_r0.gaps": {
+      "+x": 0.25,
+      "-z": 1.8
+    },
+    "fit.el_rx.gaps": {
+      "-y": 0.95,
+      "+z": 0.8
+    },
+    "fit.el_switch.gaps": {
+      "-x": 0.6,
+      "+x": 0.6,
+      "-y": 0.6
+    },
+    "fit.el_wesc.gaps": {
+      "-y": 2.3,
+      "+y": 0.25,
+      "+z": 2.8
+    },
+    "fit.weapon_motor.gaps": {
+      "-x": 2.0,
+      "+x": 0.0,
+      "-y": -0.005,
+      "+y": -0.005,
+      "-z": -0.011,
+      "+z": -0.011
+    },
+    "footprint_mm": 115.5,
+    "front_tip_y_mm": 56.018288603987365,
+    "geom": {
+      "body": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "lid": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "blue_block": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "weapon": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "hub": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "lock_pin": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "wheel_l0": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "wheel_r0": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "guard_l": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "guard_r": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "fork_l": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      },
+      "fork_r": {
+        "zero_thickness": 0,
+        "tiny_edge": 0,
+        "sliver_face": 0,
+        "near_coplanar_step": 0,
+        "near_miss_hole": 0,
+        "off_axis_face": 0
+      }
+    },
+    "ground_game_lead_mm": 3.481711396012635,
+    "gyro_turn_limit_rad_s": 1.6828291670899207,
+    "h_over_w": 0.5618556701030928,
+    "invert_wheel_shortfall_mm": 51.493175330794834,
+    "l_over_w": 1.190721649484536,
+    "mass_hi_g": 163.34539652974144,
+    "mass_limit_g": 150.0,
+    "mass_lo_g": 131.52898659052028,
+    "mass_total_g": 147.43719156013086,
+    "part_mass_g.blue_block": 0.892577792000001,
+    "part_mass_g.body": 32.89650236480099,
+    "part_mass_g.dm_wheel_l0": 9.7,
+    "part_mass_g.dm_wheel_r0": 9.7,
+    "part_mass_g.el_battery": 21.5,
+    "part_mass_g.el_rx": 2.3,
+    "part_mass_g.el_switch": 0.5,
+    "part_mass_g.el_wesc": 3.0,
+    "part_mass_g.fork_l": 0.9774659999999995,
+    "part_mass_g.fork_r": 0.9774659999999995,
+    "part_mass_g.fs_guard_l0": 0.5904784284528737,
+    "part_mass_g.fs_guard_l1": 0.5904784284528737,
+    "part_mass_g.fs_guard_r0": 0.5904784284528737,
+    "part_mass_g.fs_guard_r1": 0.5904784284528737,
+    "part_mass_g.fs_hub_0": 0.4093749107036467,
+    "part_mass_g.fs_hub_1": 0.4093749107036467,
+    "part_mass_g.fs_hub_2": 0.4093749107036467,
+    "part_mass_g.fs_hub_3": 0.4093749107036467,
+    "part_mass_g.fs_lid_0": 0.4731244714713792,
+    "part_mass_g.fs_lid_1": 0.4731244714713792,
+    "part_mass_g.fs_lid_2": 0.4731244714713792,
+    "part_mass_g.fs_wm_0": 0.360051906042287,
+    "part_mass_g.fs_wm_1": 0.360051906042287,
+    "part_mass_g.fs_wm_2": 0.360051906042287,
+    "part_mass_g.fs_wm_3": 0.360051906042287,
+    "part_mass_g.guard_l": 2.5813007884116606,
+    "part_mass_g.guard_r": 2.5813007884116606,
+    "part_mass_g.hub": 4.314369297367847,
+    "part_mass_g.lid": 1.611235426044024,
+    "part_mass_g.lock_pin": 1.060994378933613,
+    "part_mass_g.weapon": 19.27848484041986,
+    "part_mass_g.weapon_motor": 9.0,
+    "part_mass_g.weapon_motor_can": 9.0,
+    "part_mass_g.wheel_l0": 3.1680222442659147,
+    "part_mass_g.wheel_r0": 3.1680222442659147,
+    "peak_current_a": 15.0,
+    "print_bridge_mm.blue_block": 0.0,
+    "print_bridge_mm.body": 44.0,
+    "print_bridge_mm.fork_l": 0.0,
+    "print_bridge_mm.fork_r": 0.0,
+    "print_bridge_mm.wheel_l0": 0.0,
+    "print_bridge_mm.wheel_r0": 0.0,
+    "print_overhang_mm2.blue_block": 0.0,
+    "print_overhang_mm2.body": 3851.05481168266,
+    "print_overhang_mm2.fork_l": 0.0,
+    "print_overhang_mm2.fork_r": 0.0,
+    "print_overhang_mm2.wheel_l0": 0.0,
+    "print_overhang_mm2.wheel_r0": 0.0,
+    "print_up.blue_block": "-z",
+    "print_up.body": "+y",
+    "print_up.fork_l": "+x",
+    "print_up.fork_r": "+x",
+    "print_up.wheel_l0": "-x",
+    "print_up.wheel_r0": "-x",
+    "profile_height_mm": 54.5,
+    "runtime_s": 192.0,
+    "shape_height_mm": 76.49317533079483,
+    "shape_length_mm": 115.5,
+    "shape_width_mm": 97.0,
+    "tip_angle_back_deg": 50.996137309803615,
+    "tip_angle_front_deg": 70.55448468376723,
+    "tip_angle_left_deg": 59.17400345331474,
+    "tip_angle_right_deg": 57.633294239386586,
+    "tip_speed_mph": 225.99409280295345,
+    "track_mm": 80.0,
+    "waiver.by_kind": {
+      "allow_overlap": 11,
+      "retained_reason": 6,
+      "rotor_ok": 1
+    },
+    "waiver.count": 18,
+    "weapon_axle_height_mm.weapon": 39.5,
+    "weapon_balance_grade.weapon": 406.30817497726514,
+    "weapon_bite_mm": 3.001200480192077,
+    "weapon_energy_j": 35.98743414410924,
+    "weapon_gyro_torque_nm.weapon": 0.9615040967856355,
+    "weapon_imbalance_mm.weapon": 0.16496416955683288,
+    "weapon_imbalance_n.weapon": 19.29276143831441,
+    "weapon_imbalance_x_weight.weapon": 13.33884841159602,
+    "weapon_inertia_kgm2": 1.6421436928906447e-05,
+    "weapon_rpm": 23520.0,
+    "weapon_spinup_s": 1.4999171861274052,
+    "weapon_sweep_low_mm.weapon": -1.518288603987365,
+    "wheel_d_mm": 25.0,
+    "wire_rotating_clearance_mm": 11.400000000000004,
+    "wire_rotor_clearance_mm": 0.9999999999999978
+  },
+  "mass": [
+    {
+      "id": "body",
+      "kind": "structure",
+      "grams": 32.89650236480099,
+      "tol_g": 6.579300472960198,
+      "source": "computed"
+    },
+    {
+      "id": "lid",
+      "kind": "cover",
+      "grams": 1.611235426044024,
+      "tol_g": 0.06444941704176096,
+      "source": "computed"
+    },
+    {
+      "id": "blue_block",
+      "kind": "other",
+      "grams": 0.892577792000001,
+      "tol_g": 0.17851555840000022,
+      "source": "computed"
+    },
+    {
+      "id": "weapon",
+      "kind": "weapon",
+      "grams": 19.27848484041986,
+      "tol_g": 0.7711393936167944,
+      "source": "computed"
+    },
+    {
+      "id": "hub",
+      "kind": "other",
+      "grams": 4.314369297367847,
+      "tol_g": 0.17257477189471387,
+      "source": "computed"
+    },
+    {
+      "id": "weapon_motor",
+      "kind": "weapon_motor",
+      "grams": 9.0,
+      "tol_g": 0.27,
+      "source": "catalog"
+    },
+    {
+      "id": "weapon_motor_can",
+      "kind": "other",
+      "grams": 9.0,
+      "tol_g": 0.27,
+      "source": "catalog"
+    },
+    {
+      "id": "lock_pin",
+      "kind": "locking_bar",
+      "grams": 1.060994378933613,
+      "tol_g": 0.04243977515734452,
+      "source": "computed"
+    },
+    {
+      "id": "wheel_l0",
+      "kind": "wheel",
+      "grams": 3.1680222442659147,
+      "tol_g": 0.633604448853183,
+      "source": "computed"
+    },
+    {
+      "id": "wheel_r0",
+      "kind": "wheel",
+      "grams": 3.1680222442659147,
+      "tol_g": 0.633604448853183,
+      "source": "computed"
+    },
+    {
+      "id": "dm_wheel_l0",
+      "kind": "motor",
+      "grams": 9.7,
+      "tol_g": 0.291,
+      "source": "catalog"
+    },
+    {
+      "id": "dm_wheel_r0",
+      "kind": "motor",
+      "grams": 9.7,
+      "tol_g": 0.291,
+      "source": "catalog"
+    },
+    {
+      "id": "guard_l",
+      "kind": "armor",
+      "grams": 2.5813007884116606,
+      "tol_g": 0.10325203153646642,
+      "source": "computed"
+    },
+    {
+      "id": "guard_r",
+      "kind": "armor",
+      "grams": 2.5813007884116606,
+      "tol_g": 0.10325203153646642,
+      "source": "computed"
+    },
+    {
+      "id": "fork_l",
+      "kind": "fork",
+      "grams": 0.9774659999999995,
+      "tol_g": 0.19549319999999992,
+      "source": "computed"
+    },
+    {
+      "id": "fork_r",
+      "kind": "fork",
+      "grams": 0.9774659999999995,
+      "tol_g": 0.19549319999999992,
+      "source": "computed"
+    },
+    {
+      "id": "el_battery",
+      "kind": "battery",
+      "grams": 21.5,
+      "tol_g": 3.225,
+      "source": "catalog"
+    },
+    {
+      "id": "el_rx",
+      "kind": "esc",
+      "grams": 2.3,
+      "tol_g": 0.06899999999999999,
+      "source": "catalog"
+    },
+    {
+      "id": "el_wesc",
+      "kind": "esc",
+      "grams": 3.0,
+      "tol_g": 0.44999999999999996,
+      "source": "catalog"
+    },
+    {
+      "id": "el_switch",
+      "kind": "switch",
+      "grams": 0.5,
+      "tol_g": 0.075,
+      "source": "catalog"
+    },
+    {
+      "id": "fs_lid_0",
+      "kind": "fastener",
+      "grams": 0.4731244714713792,
+      "tol_g": 0.02365622357356896,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_lid_1",
+      "kind": "fastener",
+      "grams": 0.4731244714713792,
+      "tol_g": 0.02365622357356896,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_lid_2",
+      "kind": "fastener",
+      "grams": 0.4731244714713792,
+      "tol_g": 0.02365622357356896,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_guard_l0",
+      "kind": "fastener",
+      "grams": 0.5904784284528737,
+      "tol_g": 0.029523921422643686,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_guard_l1",
+      "kind": "fastener",
+      "grams": 0.5904784284528737,
+      "tol_g": 0.029523921422643686,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_guard_r0",
+      "kind": "fastener",
+      "grams": 0.5904784284528737,
+      "tol_g": 0.029523921422643686,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_guard_r1",
+      "kind": "fastener",
+      "grams": 0.5904784284528737,
+      "tol_g": 0.029523921422643686,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_hub_0",
+      "kind": "fastener",
+      "grams": 0.4093749107036467,
+      "tol_g": 0.020468745535182336,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_hub_1",
+      "kind": "fastener",
+      "grams": 0.4093749107036467,
+      "tol_g": 0.020468745535182336,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_hub_2",
+      "kind": "fastener",
+      "grams": 0.4093749107036467,
+      "tol_g": 0.020468745535182336,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_hub_3",
+      "kind": "fastener",
+      "grams": 0.4093749107036467,
+      "tol_g": 0.020468745535182336,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_wm_0",
+      "kind": "fastener",
+      "grams": 0.360051906042287,
+      "tol_g": 0.01800259530211435,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_wm_1",
+      "kind": "fastener",
+      "grams": 0.360051906042287,
+      "tol_g": 0.01800259530211435,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_wm_2",
+      "kind": "fastener",
+      "grams": 0.360051906042287,
+      "tol_g": 0.01800259530211435,
+      "source": "fastener"
+    },
+    {
+      "id": "fs_wm_3",
+      "kind": "fastener",
+      "grams": 0.360051906042287,
+      "tol_g": 0.01800259530211435,
+      "source": "fastener"
+    },
+    {
+      "id": "wires",
+      "kind": "wire",
+      "grams": 1.170455,
+      "tol_g": 0.3511365,
+      "source": "wire"
+    },
+    {
+      "id": "allowance",
+      "kind": "allowance",
+      "grams": 1.2,
+      "tol_g": 0.6,
+      "source": "declared"
+    }
+  ],
+  "bench_checklist": [],
+  "routes": [],
+  "assembly": [],
+  "not_checked": [
+    "Strength: arm, fork and shell bending under impact (no stress or stiffness model; load path is not traced)",
+    "Battery access and field service: swap time, number of fasteners to reach the battery or change a wheel",
+    "Wire tether in assembly order: soldered wires between parts are not part of the disassembly sweep",
+    "Heat-set insert iron clearance and soldering-iron access",
+    "Gyro, spin-up time and ESC current limits of the weapon",
+    "Thermal limits and glue or tape strength (declared only)",
+    "Spinner balance and vibration at speed (mass centre of the weapon is not compared with its axis)",
+    "`wiring`: judged by its fast proxy only (inner tier); a pass is a strong hint, not a verdict. Run --tier full for the real group",
+    "`interference`: judged by its fast proxy only (inner tier); a pass is a strong hint, not a verdict. Run --tier full for the real group",
+    "Battery peak current: no current data for dm_wheel_l0, dm_wheel_r0",
+    "Battery runtime: no current or energy data for dm_wheel_l0, dm_wheel_r0",
+    "Gyro bearing load of `weapon`: no shaft supported on both sides",
+    "Shaft strength of `weapon`: no supported shaft through the weapon centre",
+    "Fork bending: forks are not traced to their mount; only weapon uprights are sectioned",
+    "Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here",
+    "Electrical `weapon_motor_voltage`: no max_cells rating for weapon_motor",
+    "Electrical `esc_voltage`: no cell rating for el_wesc",
+    "Electrical `switch_rating`: switch `el_switch` has no current rating (add `ratings.current_a`)",
+    "Electrical `wire_bend_radius`: no wire routes (run deep)",
+    "Electrical `wire_rotating_clearance`: no wire routes (run deep)",
+    "physics.esc_margin `el_rx`: no ESC rating or load",
+    "physics.esc_margin `el_wesc`: no ESC rating or load",
+    "physics.push: motor stall torque unknown",
+    "`assembly`: judged by its fast proxy only (inner tier); a pass is a strong hint, not a verdict. Run --tier full for the real group",
+    "wire.render_present: no `renders` dir declared, rendered wiring not checked",
+    "wire.rotor_clearance: routes not computed in this run (wiring group); used port + via polylines",
+    "wire.gauge_current `w_rx_m1`: current unknown (set `current_a`)",
+    "wire.gauge_current `w_rx_m2`: current unknown (set `current_a`)",
+    "connector.rating: battery connector not declared (`connector: \"XT30\"`)",
+    "NOT RUN in this tier: 30 check groups (listed under `not_run`): internal, ground, mfg, spinner, kinematics, wobble, reference, archetype, architecture, joints, material, reference_ratios, reference_cad, intent, contain, disasm, support, threat, fastener_seat, ref_map, cots_fidelity, print_orient, sharp_corner, visual, practice, sldprt_dump, asm_dump, param, harness, robust"
+  ],
+  "checks_revision": 22,
+  "engine": "build123d",
+  "timings_s": {
+    "validity": 0.001,
+    "integrity": 0.064,
+    "proxy.wiring": 0.023,
+    "mass": 0.001,
+    "proxy.interference": 0.22,
+    "connections": 0.001,
+    "legal": 0.013,
+    "fasteners": 0.027,
+    "power": 0.001,
+    "tension": 0.0,
+    "targets": 0.0,
+    "fight": 0.017,
+    "shape": 0.047,
+    "dynamics": 0.002,
+    "strength": 0.001,
+    "printability": 0.905,
+    "process": 0.016,
+    "electrical": 0.008,
+    "physics": 0.001,
+    "proxy.assembly": 0.444,
+    "plausibility": 0.0,
+    "cots": 0.0,
+    "fit": 0.008,
+    "bom": 0.001,
+    "wire_review": 0.028,
+    "fastener_record": 0.0,
+    "likeness": 2.75,
+    "photopose": 0.002,
+    "drive_recess": 0.052,
+    "belt_wrap": 0.0,
+    "retention": 0.001,
+    "waiver_audit": 0.001,
+    "geom": 0.16,
+    "dfm": 0.056,
+    "realworld": 0.029,
+    "autohelp": 0.007
+  },
+  "gate": "design",
+  "tier": "inner",
+  "design": {
+    "blockers": 6,
+    "warnings": 72,
+    "passed": 125,
+    "total": 203,
+    "ok": false
+  },
+  "parity": {
+    "blockers": 0,
+    "warnings": 0,
+    "passed": 0,
+    "total": 0,
+    "gating": false,
+    "run": false,
+    "score": null,
+    "groups_total": 0,
+    "groups_clean": 0,
+    "failing_ids": []
+  },
+  "groups": {
+    "integrity": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.064,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 40
+    },
+    "wiring": {
+      "kind": "design",
+      "tier": "full",
+      "time_s": 0.023,
+      "how": "proxy",
+      "blockers": 0,
+      "warnings": 5,
+      "passed": 1
+    },
+    "mass": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 1,
+      "passed": 0
+    },
+    "interference": {
+      "kind": "design",
+      "tier": "full",
+      "time_s": 0.22,
+      "how": "proxy",
+      "blockers": 0,
+      "warnings": 2,
+      "passed": 8
+    },
+    "connections": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 2
+    },
+    "legal": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.013,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 1,
+      "passed": 4
+    },
+    "fasteners": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.027,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 3,
+      "passed": 1
+    },
+    "power": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 3,
+      "passed": 2
+    },
+    "tension": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
+    "targets": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
+    "fight": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.017,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 1,
+      "passed": 1
+    },
+    "shape": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.047,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 5
+    },
+    "dynamics": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.002,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 2,
+      "passed": 2
+    },
+    "strength": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 8,
+      "passed": 0
+    },
+    "printability": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.905,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 2,
+      "passed": 1
+    },
+    "process": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.016,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 2
+    },
+    "electrical": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.008,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 7,
+      "passed": 19
+    },
+    "physics": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 4,
+      "passed": 3
+    },
+    "assembly": {
+      "kind": "design",
+      "tier": "full",
+      "time_s": 0.444,
+      "how": "proxy",
+      "blockers": 6,
+      "warnings": 0,
+      "passed": 0
+    },
+    "plausibility": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 1,
+      "passed": 6
+    },
+    "cots": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 1
+    },
+    "fit": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.008,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 5,
+      "passed": 0
+    },
+    "bom": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 1,
+      "passed": 2
+    },
+    "wire_review": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.028,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 4
+    },
+    "fastener_record": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 1
+    },
+    "likeness": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 2.75,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 2
+    },
+    "photopose": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.002,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 2,
+      "passed": 0
+    },
+    "drive_recess": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.052,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 1
+    },
+    "belt_wrap": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
+    "retention": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 2
+    },
+    "waiver_audit": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 21,
+      "passed": 2
+    },
+    "geom": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.16,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 6
+    },
+    "dfm": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.056,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 3,
+      "passed": 4
+    },
+    "realworld": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.029,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 2
+    }
+  },
+  "not_run": [
+    {
+      "group": "internal",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "ground",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "mfg",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "spinner",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "kinematics",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "wobble",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "reference",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "archetype",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "architecture",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "joints",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "material",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "reference_ratios",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "reference_cad",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "intent",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "contain",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "disasm",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "support",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "threat",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "fastener_seat",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "ref_map",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "cots_fidelity",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "print_orient",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "sharp_corner",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "visual",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "practice",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "sldprt_dump",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "asm_dump",
+      "kind": "parity",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    },
+    {
+      "group": "param",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "harness",
+      "kind": "design",
+      "tier": "full",
+      "reason": "full-tier group, run with --tier full"
+    },
+    {
+      "group": "robust",
+      "kind": "design",
+      "tier": "nightly",
+      "reason": "nightly-tier group, run with --tier nightly"
+    }
+  ],
+  "roots": [
+    {
+      "root": "proxy.assembly:dm_wheel_l0",
+      "primary": "proxy.assembly",
+      "message": "`dm_wheel_l0`: the baseline teardown never took it off.",
+      "parts": [
+        "dm_wheel_l0"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "findings": [
+        "proxy.assembly"
+      ],
+      "consequences": [],
+      "repair": [],
+      "context": [
+        "dm_wheel_l0: x 5.05..41.05  y -40.60..-28.60  z -7.00..3.00  size 36.00 x 12.00 x 10.00 mm",
+        "  centre (23.05, -34.60, -2.00), volume 2852.2 mm3",
+        "  port terminals: (5.05, -34.60, -2.00)",
+        "  gap to `body` 0.20 mm",
+        "  gap to `el_battery` 0.50 mm",
+        "  gap to `wheel_l0` 0.95 mm"
+      ]
+    },
+    {
+      "root": "proxy.assembly:dm_wheel_r0",
+      "primary": "proxy.assembly",
+      "message": "`dm_wheel_r0`: the baseline teardown never took it off.",
+      "parts": [
+        "dm_wheel_r0"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "findings": [
+        "proxy.assembly"
+      ],
+      "consequences": [],
+      "repair": [],
+      "context": [
+        "dm_wheel_r0: x -41.05..-5.05  y -40.60..-28.60  z -7.00..3.00  size 36.00 x 12.00 x 10.00 mm",
+        "  centre (-23.05, -34.60, -2.00), volume 2852.2 mm3",
+        "  port terminals: (-5.05, -34.60, -2.00)",
+        "  gap to `body` 0.20 mm",
+        "  gap to `el_battery` 0.50 mm",
+        "  gap to `wheel_r0` 0.95 mm",
+        "  gap to `el_wesc` 2.00 mm"
+      ]
+    },
+    {
+      "root": "proxy.assembly:el_battery",
+      "primary": "proxy.assembly",
+      "message": "`el_battery`: the baseline teardown never took it off.",
+      "parts": [
+        "el_battery"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "findings": [
+        "proxy.assembly"
+      ],
+      "consequences": [],
+      "repair": [],
+      "context": [
+        "el_battery: x -18.00..18.00  y -51.00..-34.00  z 3.50..14.50  size 36.00 x 17.00 x 11.00 mm",
+        "  centre (0.00, -42.50, 9.00), volume 6732.0 mm3",
+        "  port xt30: (0.00, -32.00, 9.00)",
+        "  gap to `body` 0.00 mm (touching)",
+        "  gap to `el_rx` 0.35 mm",
+        "  gap to `dm_wheel_l0` 0.50 mm",
+        "  gap to `dm_wheel_r0` 0.50 mm",
+        "  gap to `el_switch` 1.49 mm"
+      ]
+    },
+    {
+      "root": "proxy.assembly:el_rx",
+      "primary": "proxy.assembly",
+      "message": "`el_rx`: the baseline teardown never took it off.",
+      "parts": [
+        "el_rx"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "findings": [
+        "proxy.assembly"
+      ],
+      "consequences": [],
+      "repair": [],
+      "context": [
+        "el_rx: x -16.00..16.00  y -53.85..-51.35  z -1.00..18.00  size 32.00 x 2.50 x 19.00 mm",
+        "  centre (0.00, -52.60, 8.50), volume 1504.4 mm3",
+        "  port bat: (-16.00, -52.60, 2.50)",
+        "  port m1: (16.00, -52.60, 14.50)",
+        "  port m2: (-16.00, -52.60, 14.50)",
+        "  port wpn: (16.00, -52.60, 2.50)",
+        "  gap to `el_battery` 0.35 mm",
+        "  gap to `body` 0.80 mm",
+        "  gap to `lid` 2.00 mm"
+      ]
+    },
+    {
+      "root": "proxy.assembly:el_wesc",
+      "primary": "proxy.assembly",
+      "message": "`el_wesc`: the baseline teardown never took it off.",
+      "parts": [
+        "el_wesc"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "findings": [
+        "proxy.assembly"
+      ],
+      "consequences": [],
+      "repair": [],
+      "context": [
+        "el_wesc: x -28.60..-24.60  y -52.50..-30.50  z 5.00..16.00  size 4.00 x 22.00 x 11.00 mm",
+        "  centre (-26.60, -41.50, 10.50), volume 968.0 mm3",
+        "  port bat: (-26.60, -52.50, 7.50)",
+        "  port motor: (-26.60, -30.50, 10.50)",
+        "  port rx: (-26.60, -52.50, 13.50)",
+        "  gap to `body` 0.25 mm",
+        "  gap to `dm_wheel_r0` 2.00 mm",
+        "  gap to `fs_lid_2` 2.52 mm"
+      ]
+    },
+    {
+      "root": "proxy.assembly:fs_wm_0",
+      "primary": "proxy.assembly",
+      "message": "`fs_wm_0`: the baseline teardown never took it off.",
+      "parts": [
+        "fs_wm_0"
+      ],
+      "at": null,
+      "fix": "Run the full `assembly` group to search other ways out.",
+      "findings": [
+        "proxy.assembly"
+      ],
+      "consequences": [],
+      "repair": [],
+      "context": [
+        "fs_wm_0: x 12.80..22.80  y 7.80..11.60  z 19.80..23.60  size 10.00 x 3.80 x 3.80 mm",
+        "  centre (17.80, 9.70, 21.70), volume 45.9 mm3",
+        "  overlap allowed `weapon_motor` 0.84 mm (allowed inf)",
+        "  gap to `body` 0.00 mm (touching)",
+        "  gap to `weapon_motor_can` 1.38 mm"
+      ]
+    }
+  ],
+  "helpers": {
+    "mass_budget": [
+      "mass 147.4 g of 150 g (+2.6 g margin)",
+      "  body                       32.90 g  fills 7% of its box",
+      "  el_battery                 21.50 g  fills 100% of its box  <- solid block? a tub should be a shell",
+      "  weapon                     19.28 g  fills 40% of its box",
+      "  dm_wheel_l0                 9.70 g  fills 66% of its box",
+      "  dm_wheel_r0                 9.70 g  fills 66% of its box",
+      "  weapon_motor                9.00 g  fills 73% of its box",
+      "  weapon_motor_can            9.00 g  fills 33% of its box",
+      "  hub                         4.31 g  fills 61% of its box",
+      "  wheel_l0                    3.17 g  fills 62% of its box",
+      "  wheel_r0                    3.17 g  fills 62% of its box",
+      "  el_wesc                     3.00 g  fills 100% of its box",
+      "  guard_l                     2.58 g  fills 91% of its box",
+      "  guard_r                     2.58 g  fills 91% of its box",
+      "  el_rx                       2.30 g  fills 99% of its box",
+      "  lid                         1.61 g  fills 94% of its box",
+      "  lock_pin                    1.06 g  fills 79% of its box",
+      "  fork_l                      0.98 g  fills 8% of its box",
+      "  fork_r                      0.98 g  fills 8% of its box",
+      "  blue_block                  0.89 g  fills 25% of its box",
+      "  fs_guard_l0                 0.59 g  fills 35% of its box",
+      "  fs_guard_l1                 0.59 g  fills 35% of its box",
+      "  fs_guard_r0                 0.59 g  fills 35% of its box",
+      "  fs_guard_r1                 0.59 g  fills 35% of its box",
+      "  el_switch                   0.50 g  fills 100% of its box",
+      "  fs_lid_0                    0.47 g  fills 29% of its box",
+      "  fs_lid_1                    0.47 g  fills 29% of its box",
+      "  fs_lid_2                    0.47 g  fills 29% of its box",
+      "  fs_hub_0                    0.41 g  fills 30% of its box",
+      "  fs_hub_1                    0.41 g  fills 30% of its box",
+      "  fs_hub_2                    0.41 g  fills 30% of its box",
+      "  fs_hub_3                    0.41 g  fills 30% of its box",
+      "  fs_wm_0                     0.36 g  fills 32% of its box",
+      "  fs_wm_1                     0.36 g  fills 32% of its box",
+      "  fs_wm_2                     0.36 g  fills 32% of its box",
+      "  fs_wm_3                     0.36 g  fills 32% of its box",
+      "  mass.may_be_over: 147.4 g (range 131.5 to 163.3 g) against the 150 g limit; 5.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`."
+    ],
+    "facts": "robot/docs/FACTS.md: what the checks mean and the tools behind these numbers"
+  }
+}
