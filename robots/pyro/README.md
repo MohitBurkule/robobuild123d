@@ -15,11 +15,11 @@ Verifier (`aws2025`), `spec.json` as committed:
 
 | run | result |
 |---|---|
-| `robot verify --tier inner` (baseline present) | **6 blockers** (all `proxy.assembly`), 72 warnings, 125 passed; 30 groups are NOT RUN at this tier (listed in `report.json`) |
-| `robot verify --tier full` (repo done-gate) | **62 blockers**, 42 root causes, 163 warnings, 273 passed |
+| `robot verify --tier inner` | `report.json` is the round-5 spec; regenerate locally (round 6 is measured group-by-group, see `ONESHOT.md`) |
+| `robot verify --tier full` (repo done-gate) | **36 blockers** on the round-6 spec, measured group-by-group (`--only`) because the sandbox caps a shell command at 5 min and `practice` alone exceeds it; `report_full.json` is still the round-5 run (62 blockers) |
 | `robot verify --only wiring` | 0 blockers (5 sharp-bend warnings) |
 | `likeness.silhouette` | **PASS**, IoU 0.81 (gate 0.80), camera `front_right_iso` |
-| mass | **149.08 g** at the full tier / 147.44 g at the inner tier (`mass.may_be_over` warning, range 132.7-165.5 g); the full run also counts the routed wires |
+| mass | **147.56 g** parts (`--only mass`, round-6 spec), inside the 150 g class (range 132.7-165.5 g); the round-5 full run also counted routed wires |
 
 Reproduce exactly, with one shared cache directory (e.g. `export ROBOT_CACHE=/tmp/rc_pyro`): run
 `--tier full` once (it writes the wiring/assembly baseline) and then `--tier inner`; on a clean cache the
