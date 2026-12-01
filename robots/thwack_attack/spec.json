@@ -251,66 +251,6 @@
       {
        "type": "place",
        "shape": {
-        "type": "place",
-        "shape": {
-         "type": "prism",
-         "points": [
-          [
-           -36,
-           11.0
-          ],
-          [
-           -26,
-           17.0
-          ],
-          [
-           -60,
-           51.0
-          ],
-          [
-           -66,
-           67.0
-          ],
-          [
-           -82,
-           63.0
-          ],
-          [
-           -80,
-           47.0
-          ],
-          [
-           -70,
-           41.0
-          ]
-         ],
-         "height": 8
-        },
-        "at": [
-         0.0,
-         0,
-         0
-        ],
-        "rot": [
-         90,
-         0,
-         90
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        -0.0,
-        0.0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
         "type": "cylinder",
         "radius": 6.72,
         "height": 12.2
@@ -716,6 +656,300 @@
        "rot": [
         0.0,
         -0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         7.0,
+         13.0,
+         3.4
+        ]
+       },
+       "at": [
+        -3.0,
+        -8.0,
+        -3.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         6.0,
+         12.0,
+         3.4
+        ]
+       },
+       "at": [
+        3.0,
+        -8.0,
+        -1.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         6.0,
+         10.0,
+         3.4
+        ]
+       },
+       "at": [
+        0.0,
+        -1.0,
+        3.4
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         6.0,
+         10.0,
+         3.4
+        ]
+       },
+       "at": [
+        -5.0,
+        -1.0,
+        1.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         6.0,
+         12.0,
+         3.4
+        ]
+       },
+       "at": [
+        8.0,
+        3.0,
+        6.6
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         5.0,
+         4.0,
+         9.5
+        ]
+       },
+       "at": [
+        3.0,
+        -12.0,
+        2.5
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         4.0,
+         28.0,
+         4.0
+        ]
+       },
+       "at": [
+        8.0,
+        2.0,
+        6.5
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         12.0,
+         18.0,
+         3.5
+        ]
+       },
+       "at": [
+        12.0,
+        -3.0,
+        8.8
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         9.0,
+         8.0,
+         6.0
+        ]
+       },
+       "at": [
+        0.0,
+        14.0,
+        6.5
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         9.0,
+         8.0,
+         6.0
+        ]
+       },
+       "at": [
+        0.0,
+        -15.0,
+        6.5
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         9.0,
+         12.0,
+         3.8
+        ]
+       },
+       "at": [
+        0.0,
+        -0.5,
+        9.9
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         8.0,
+         8.0,
+         5.0
+        ]
+       },
+       "at": [
+        1.5,
+        -20.0,
+        1.5
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         8.0,
+         8.0,
+         5.0
+        ]
+       },
+       "at": [
+        1.5,
+        19.0,
+        1.5
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         11.0,
+         9.0,
+         3.8
+        ]
+       },
+       "at": [
+        21.5,
+        -9.0,
+        9.9
+       ],
+       "rot": [
+        0.0,
+        0.0,
         0.0
        ]
       }
@@ -4756,7 +4990,7 @@
    "at": [
     0,
     0,
-    2.5
+    0.0
    ],
    "rot": [
     0,
@@ -4767,25 +5001,10 @@
    "weapon": {
     "kind": "axe"
    },
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     -1.0,
-     -0.0,
-     -0.0
-    ],
-    "pivot": [
-     0,
-     -34,
-     15.5
-    ],
-    "min": 0,
-    "max": 42,
-    "default": 0
-   },
    "print_orientation": "+z",
-   "rotates_with": "tail_arm",
-   "label": "self-righting arm, hinged on a printed lug, pinned to the chassis"
+   "rotates_with": "fixed",
+   "label": "self-righting horn, printed with the tub",
+   "fused_with": "chassis"
   },
   {
    "id": "dt_hub_wheel_l0",
@@ -6187,15 +6406,15 @@
   },
   {
    "a": "wheel_l1",
-   "b": "chassis",
+   "b": "dt_axle_wheel_l1",
    "method": "shaft",
-   "reason": "idler wheel runs on a 3 mm steel axle pin pressed through the side wall, held by an e-clip each side"
+   "reason": "idler wheel turns on the 3 mm steel axle pin that is pressed through the side wall; the pin carries the wheel load and the e-clip holds it on"
   },
   {
    "a": "wheel_r1",
-   "b": "chassis",
+   "b": "dt_axle_wheel_r1",
    "method": "shaft",
-   "reason": "idler wheel runs on a 3 mm steel axle pin pressed through the side wall, held by an e-clip each side"
+   "reason": "idler wheel turns on the 3 mm steel axle pin that is pressed through the side wall; the pin carries the wheel load and the e-clip holds it on"
   },
   {
    "a": "fork_0",
@@ -6208,12 +6427,6 @@
    "b": "chassis",
    "method": "interlock",
    "reason": "plate is let 1.1 mm deep into a printed slot cut to its shape in the chassis, held on both faces; the slot takes impact loads in shear"
-  },
-  {
-   "a": "tail_arm",
-   "b": "chassis",
-   "method": "pin",
-   "reason": "arm pivots on a 3 mm steel hinge pin through printed lugs on the chassis, retained by e-clips"
   },
   {
    "a": "dt_axle_wheel_l1",
@@ -6234,6 +6447,12 @@
    "b": "chassis",
    "method": "shaft",
    "reason": "weapon shaft runs in the printed bearing bores of the frame on both sides and carries the weapon load"
+  },
+  {
+   "a": "tail_arm",
+   "b": "chassis",
+   "method": "none",
+   "reason": "the self-righting horn is modelled into the same printed tub, so its root shares wall thickness with the chassis back and there is no joint to work loose in a hit"
   }
  ],
  "reference": [
