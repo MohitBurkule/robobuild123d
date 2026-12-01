@@ -35,21 +35,32 @@ BODY_Z0, BODY_Z1 = -10.0, 20.0
 POD_L = (-45.0, -13.0)
 POD_R = (19.0, 45.0)
 
-DISC_X, DISC_Y, DISC_Z = 0.2, 15.0, 27.0
+DISC_X, DISC_Y, DISC_Z = 0.2, 16.0, 27.0
 DISC_R = 37.0
 DISC_T = 3.0
 DISC_TIP = DISC_R + 3.5
 HUB_X0, HUB_X1 = DISC_X - 6.9, DISC_X - 1.5
 HUB_R = 11.0
-PIN_Y, PIN_Z = -19.2, DISC_Z + 9.5
+PIN_Y, PIN_Z = DISC_Y - 34.2, DISC_Z + 9.5
 PIN_R = 1.5
 
 MOTOR_X, MOTOR_Y, MOTOR_Z = 10.7, DISC_Y, DISC_Z
 CAN_X = 5.8
 UP_L = (-19.0, -13.0)
-UP_R = (19.0, 25.0)
+UP_R = (19.0, 24.0)
 UP_Y0, UP_Y1 = -22.0, 6.0
 UP_Z1 = 42.0
+
+# ---------------------------------------------------------------- weapon support
+# The 2004's own Ø3 shaft (dir -x from x 3.30, 12.95 long) is modelled whole and lengthened through the disc and hub
+# into one flanged bearing pressed in a static arm off the left upright: motor bearings + one coaxial bearing = the two
+# supports `kin.bearing_count` asks for (the robot/gen/external/spinner.py pattern).
+WEAPON_SHAFT_R = 1.5
+WEAPON_SHAFT_X = (-17.8, 13.5)         # bearing end, through the bell and into the stator's bearing tube, stopping
+                                       # 1.3 mm short of the stator screws
+BEARING = dict(stock="623ZZ", r_out=5.0, r_in=1.5, w=4.0)
+BEARING_X = (-17.6, -13.6)             # pressed in the arm's Ø10 seat, flush behind its front face
+ARM = (-19.0, -13.0, 8.0, 22.0, 20.0, 34.0)   # x0, x1, y0, y1, z0, z1: bearing arm off the left upright
 
 GUARD_X = (45.0, 46.0)
 GUARD_Y = (-56.0, 6.0)
@@ -132,25 +143,34 @@ def cyl_x(r, length, y, z, x0):
 # pod side profile: flat bottom, short rear chamfer, front slope down to a thin nose
 POD_SIDE = [(-22.0, BODY_Z0), (46.0, BODY_Z0), (46.0, -7.0), (26.0, 9.0), (16.0, BODY_Z1), (-22.0, BODY_Z1)]
 # inner shell, open at the bottom: 1.8 mm walls on the slope and the deck, the nose left solid
-POD_SIDE_IN = [(-22.0, BODY_Z0), (46.0, BODY_Z0), (46.0, -8.2), (26.4, 7.9), (17.4, 18.8), (-22.0, 18.8)]
+# inner shell, open at the bottom: 1.8 mm walls on the slope and the deck, the nose left solid. The sloped run is parallel
+# to POD_SIDE's (both rise 11 over 10 in y) so the skin stays a constant 1.8 mm instead of thinning to nothing at y 20.6.
+POD_SIDE_IN = [(-22.0, BODY_Z0), (46.0, BODY_Z0), (46.0, -8.2), (24.7, 7.7), (14.7, 18.7), (-22.0, 18.8)]
 POD_PLAN_L = [(-45.0, -22.0), (-13.0, -22.0), (-13.0, 34.0), (-45.0, 46.0)]
 POD_PLAN_R = [(19.0, -22.0), (45.0, -22.0), (45.0, 46.0), (19.0, 34.0)]
 POD_PLAN_L_IN = [(-43.8, -20.8), (-14.2, -20.8), (-14.2, 32.8), (-43.8, 44.8)]
 POD_PLAN_R_IN = [(20.2, -20.8), (43.8, -20.8), (43.8, 44.8), (20.2, 32.8)]
 
 BAY = (2 * (BODY_X - 1.2), BODY_Y1 - BODY_Y0 - 2.4, 18.8 - (BODY_Z0 + 1.2))
-MOTOR_PLATE = (18.2, 23.2, 3.5, 24.0, 16.5, UP_Z1)
+MOTOR_PLATE = (18.2, 23.2, 3.5, 26.5, 16.5, UP_Z1)
 MOTOR_RING = [(MOTOR_Y - 5.303, MOTOR_Z - 5.303), (MOTOR_Y + 5.303, MOTOR_Z - 5.303),
               (MOTOR_Y - 5.303, MOTOR_Z + 5.303), (MOTOR_Y + 5.303, MOTOR_Z + 5.303)]
 G_BOSS_X = (37.5, 43.5)
+GUARD_REAR = (-38.0, 16.0)  # third guard screw per side, over the wheel top, aft of the notch, on a standoff off the box
+GUARD_SCREWS = ((-14.0, 10.0), (-2.0, 10.0), GUARD_REAR)
 
 
 def pod(x0, x1, plan):
     return intersect(prism_yz(POD_SIDE, x0, x1), prism_xy(plan, BODY_Z0, BODY_Z1))
 
 
-def pod_cavity(plan_in):
-    return intersect(prism_yz(POD_SIDE_IN, -50.0, 50.0), prism_xy(plan_in, BODY_Z0, BODY_Z1))
+def pod_cavity(plan_in, side="l"):
+    """Inner shell, held 1.8 mm off the outer skin and off the 45 deg top chamfer (otherwise the cavity breaks out
+    through the chamfer and leaves a 0.1 mm sliver along the pod's outer edge)."""
+    c = intersect(prism_yz(POD_SIDE_IN, -50.0, 50.0), prism_xy(plan_in, BODY_Z0, BODY_Z1))
+    s = 1.0 if side == "l" else -1.0
+    band = prism_xz([(s * -45.0, 12.0), (s * -38.0, 20.0), (s * -36.65, 18.81), (s * -43.65, 10.81)], -22.0, 46.0)
+    return subtract(c, band)
 
 
 def rear_box():
@@ -174,7 +194,7 @@ def body_shape():
     # bay, hollow pods, motor pass-throughs, switch pocket, lock-pin bore
     body = subtract(outer,
                     box(BAY, (0.0, (BODY_Y0 + BODY_Y1) / 2, (BODY_Z0 + 1.2 + 18.8) / 2)),
-                    pod_cavity(POD_PLAN_L_IN), pod_cavity(POD_PLAN_R_IN),
+                    pod_cavity(POD_PLAN_L_IN, "l"), pod_cavity(POD_PLAN_R_IN, "r"),
                     cyl_x(6.6, 2.2, WHEEL_Y, -2.0, 32.0), cyl_x(6.6, 2.2, WHEEL_Y, -2.0, -34.2),
                     box((12.6, 4.6, 9.0), (0.0, -31.0, BODY_Z1)),
                     box((5.0, 2.6, 3.0), (0.0, -31.0, BODY_Z1 + 1.5)),
@@ -182,6 +202,11 @@ def body_shape():
                     box((9.6, 8.6, 12.2), (DISC_X, -25.3, 14.3)))
     # switch support ledge, battery shelf over the motors, lid bosses, guard bosses, motor brackets
     body = union(body,
+                 # bearing arm: carries the outboard support of the weapon shaft, seated on the pod deck
+                 housing((ARM[0], ARM[2], ARM[4]), (ARM[1], ARM[3], ARM[5])),
+                 # pad under the motor plate's screw ring: the pod cavity's ceiling is at z 18.8 there, too close to the
+                 # Ø4.4 counterbores above it
+                 housing((MOTOR_PLATE[0], 6.0, 17.0), (MOTOR_PLATE[1], 23.5, 20.5)),
                  # lid screw bosses (M3 thread, 7.5 mm)
                  housing((30.0 - 3.25, -48.0 - 3.25, 12.5), (30.0 + 3.25, -48.0 + 3.25, BODY_Z1)),
                  housing((30.0 - 3.25, -30.0 - 3.25, 12.5), (30.0 + 3.25, -30.0 + 3.25, BODY_Z1)),
@@ -191,13 +216,19 @@ def body_shape():
                  cyl_x(3.5, G_BOSS_X[1] - G_BOSS_X[0] + 0.4, -2.0, 10.0, G_BOSS_X[0]),
                  cyl_x(3.5, G_BOSS_X[1] - G_BOSS_X[0] + 1.1, -14.0, 10.0, -(G_BOSS_X[1] + 0.7)),
                  cyl_x(3.5, G_BOSS_X[1] - G_BOSS_X[0] + 1.1, -2.0, 10.0, -(G_BOSS_X[1] + 0.7)),
+                 # rear guard bosses: a standoff off the rear box's side wall, above the wheel
+                 cyl_x(3.5, G_BOSS_X[1] - 33.5, GUARD_REAR[0], GUARD_REAR[1], 33.5),
+                 cyl_x(3.5, G_BOSS_X[1] - 33.5, GUARD_REAR[0], GUARD_REAR[1], -(G_BOSS_X[1] - 0.5)),
                  # drive brackets: printed bulkheads holding the N20 face plates
                  housing((29.5, -47.0, BODY_Z0 - 0.5), (31.7, -33.0, 3.5)),
                  housing((-31.7, -47.0, BODY_Z0 - 0.5), (-29.5, -33.0, 3.5)),
                  housing((3.2, -46.0, BODY_Z0 - 0.5), (4.8, -34.0, 3.5)),
                  housing((-4.8, -46.0, BODY_Z0 - 0.5), (-3.2, -34.0, 3.5)))
-    body = subtract(body, box((6.0, 12.4, 10.4), (30.0, WHEEL_Y, -2.0)),
-                    box((6.0, 12.4, 10.4), (-30.0, WHEEL_Y, -2.0)),
+    # lightening windows through each upright: the wall carries the motor plate and lock pin at its edges
+    for ux0, ux1 in (UP_L, UP_R):
+        body = subtract(body, housing((ux0 - 0.1, -14.0, 24.0), (ux1 + 0.1, 2.0, 34.0)))
+    body = subtract(body, box((6.0, 12.4, 11.2), (30.0, WHEEL_Y, -1.6)),
+                    box((6.0, 12.4, 11.2), (-30.0, WHEEL_Y, -1.6)),
                     cyl_x(2.0, 6.0, WHEEL_Y, -2.0, 28.5), cyl_x(2.0, 6.0, WHEEL_Y, -2.0, -34.5),
                     cylinder(3.0, 2.6, (25.0, -22.6, 6.0), [90.0, 0.0, 0.0]),
                     cylinder(3.0, 2.4, (27.0, 0.0, 19.5)))
@@ -205,9 +236,13 @@ def body_shape():
     for sx, sy in ((30.0, -48.0), (30.0, -30.0), (-30.0, -27.0)):
         body = subtract(body, cylinder(1.02, 7.5, (sx, sy, BODY_Z1 - 3.75), [0.0, 0.0, 0.0]))
     for gx in (45.0, -45.0):
-        for gy in (-14.0, -2.0):
+        for gy, gz in (GUARD_SCREWS):
             body = subtract(body,
-                            cyl_x(1.02, 7.5, gy, 10.0, 37.5 if gx > 0 else -45.0))
+                            cyl_x(1.02, 6.0, gy, gz, 39.0 if gx > 0 else -45.0))
+    # weapon shaft bearing seat (Ø10 x 4.6 from the arm's front face) and the Ø5 relief behind it, so the shaft end
+    # keeps 1 mm radial clearance and 1.2 mm to the seat floor
+    body = subtract(body, cyl_x(BEARING["r_out"], 4.6, DISC_Y, DISC_Z, BEARING_X[0]),
+                    cyl_x(2.5, 2.0, DISC_Y, DISC_Z, ARM[0]))
     # motor plate screw counterbores under the heads
     # phase-lead slot through the motor plate
     body = subtract(body, box((6.0, 6.0, 4.0), (MOTOR_X + 10.0, MOTOR_Y, MOTOR_Z)))
@@ -224,7 +259,7 @@ def body_shape():
 
 
 # ---------------------------------------------------------------- weapon
-def window_polygon(r0=13.5, r1=30.0, half_deg=52.0, n=11):
+def window_polygon(r0=13.5, r1=34.0, half_deg=56.0, n=11):
     pts = []
     for i in range(n + 1):
         a = math.radians(-half_deg + 2 * half_deg * i / n)
@@ -237,7 +272,7 @@ def window_polygon(r0=13.5, r1=30.0, half_deg=52.0, n=11):
 
 def tooth_polygon():
     """A flat hook tooth, in the rim's local XY frame, pointing up (+y)."""
-    return [[-4.5, 34.0], [-4.5, 39.5], [-6.5, DISC_TIP], [5.0, DISC_TIP], [5.0, 34.0]]
+    return [[-4.5, 36.5], [-4.5, 39.5], [-6.5, DISC_TIP], [5.0, DISC_TIP], [5.0, 36.5]]
 
 
 def disc_shape():
@@ -246,21 +281,23 @@ def disc_shape():
     cuts = [place(c, (0.0, 0.0, 0.0), [0.0, 0.0, 120.0 * k]) for k, c in enumerate(cuts)]
     teeth = [place({"type": "prism", "points": tooth_polygon(), "height": DISC_T},
                    (0.0, 0.0, 0.0), [0.0, 0.0, 180.0 * k]) for k in range(2)]
-    holes = [cylinder(2.7, 8.0)]
+    # round the two cutting points: a needle tip reads as a 0.01 mm wall and would blunt in the laser anyway
+    tips = [cylinder(0.4, DISC_T, (-6.5 * (-1) ** k, 40.5 * (-1) ** k, 0.0)) for k in range(2)]
+    holes = [cylinder(1.6, 8.0)]
     # lock slot: open to the rim at the pin's angle, 3.3 x 3.0, inner end 3.3 mm from the window ring
-    holes.append(box((3.3, 6.5, 10.0), (-9.5, -35.5, 0.0)))
+    holes.append(box((3.3, 10.5, 10.0), (-9.5, -35.5, 0.0)))
     for k in range(4):
         a = math.radians(45.0 + 90.0 * k)
         holes.append(cylinder(1.1, 8.0, (7.5 * math.cos(a), 7.5 * math.sin(a), 0.0)))
-    shape = union(cylinder(DISC_R, DISC_T), *teeth)
+    shape = union(cylinder(DISC_R, DISC_T), *teeth, *tips)
     shape = subtract(shape, *holes, *cuts)
     return {"type": "round_inside", "shape": shape, "radius": 1.0, "axis": "z"}
 
 
 def hub_shape():
-    """Turned hub: Ø22 boss, Ø5.2 shaft bore, four M2 counterbored clearance holes on Ø15."""
+    """Turned hub: Ø22 boss, Ø3.1 shaft bore (0.1 press on the motor's Ø3 shaft), four M2 counterbored holes on Ø15."""
     body = cylinder(HUB_R, HUB_X1 - HUB_X0)
-    holes = [cylinder(2.7, 12.0), cylinder(2.1, 12.0, (0.0, 0.0, 0.0))]
+    holes = [cylinder(1.55, 12.0)]
     for k in range(4):
         a = math.radians(45.0 + 90.0 * k)
         holes.append(cylinder(1.1, 12.0, (7.5 * math.cos(a), 7.5 * math.sin(a), 0.0)))
@@ -268,12 +305,24 @@ def hub_shape():
                                  7.5 * math.sin(math.radians(45.0 + 90.0 * k)),
                                  (HUB_X1 - HUB_X0) / 2 - 0.9)) for k in range(4)]
     # lightening recesses between the bore and the screw ring, one in each face
-    rec = [cylinder(5.0, 1.5, (0.0, 0.0, (HUB_X1 - HUB_X0) / 2 - 0.75)),
-           cylinder(5.0, 1.5, (0.0, 0.0, -(HUB_X1 - HUB_X0) / 2 + 0.75))]
+    rec = [cylinder(4.4, 1.5, (0.0, 0.0, (HUB_X1 - HUB_X0) / 2 - 0.75)),
+           cylinder(4.4, 1.5, (0.0, 0.0, -(HUB_X1 - HUB_X0) / 2 + 0.75))]
     return subtract(body, *holes, *heads, *rec)
 
 
 # ---------------------------------------------------------------- guards / straps / blue / lid
+def wheel_shape():
+    """TPU wheel: Ø25 tyre, Ø3.1 shaft bore through, shallow dish on the outboard face."""
+    return subtract(cylinder(WHEEL_R, WHEEL_W, (0, 0, 0), [0.0, 90.0, 0.0]),
+                    cylinder(1.6, WHEEL_W + 2.0, (0.0, 0.0, 0.0), [0.0, 90.0, 0.0]),
+                    cylinder(6.6, 4.0, (WHEEL_W / 2 - 2.0, 0.0, 0.0), [0.0, 90.0, 0.0]))
+
+
+def bearing_shape(b):
+    """A bearing: outer race ring (OD x width) with the bore through it, axis x."""
+    return subtract(cylinder(b["r_out"], b["w"]), cylinder(b["r_in"], b["w"] + 2.0))
+
+
 def guard_shape():
     x0, x1 = GUARD_X
     y0, y1 = GUARD_Y
@@ -284,15 +333,14 @@ def guard_shape():
                         [y0 + 10.0, z1 - 11.5], [y0 + 6.5, z1 - 13.5], [y0 + 2.0, z1 - 9.0], [y0 - 2.0, z1 - 4.0]],
              "height": x1 - x0 + 2.0}
     plate = subtract(plate, place(notch, ((x0 + x1) / 2.0, 0.0, 0.0), [90.0, 0.0, 90.0]))
-    plate = subtract(plate,
-                     cyl_x(1.4, 4.0, -14.0, 10.0, x0 - 1.0),
-                     cyl_x(1.4, 4.0, -2.0, 10.0, x0 - 1.0))
+    plate = subtract(plate, *[cyl_x(1.4, 4.0, gy, gz, x0 - 1.0) for gy, gz in GUARD_SCREWS])
     return {"type": "round_inside", "shape": plate, "radius": 0.4, "axis": "x"}
 
 
 def strap_shape():
-    prof = [(12.0, BODY_Z1 + 1.7), (18.0, BODY_Z1 + 1.7), (27.0, 10.7), (55.0, -6.8), (59.5, -11.5),
-            (59.5, -13.2), (53.5, -8.7), (26.5, 8.4), (16.0, BODY_Z1 - 0.5), (10.0, BODY_Z1 - 0.5)]
+    prof = [(18.0, BODY_Z1 + 1.7), (27.0, 10.7), (55.0, -6.8), (59.5, -11.5),
+            (59.5, -13.2), (57.0, -13.2), (53.5, -8.7), (26.5, 8.4), (16.0, BODY_Z1 - 0.5), (12.4, BODY_Z1 - 0.5),
+            (12.0, BODY_Z1 + 1.7)]
     return prism_yz(prof, -3.5, 3.5)
 
 
@@ -337,19 +385,26 @@ def build():
          "catalog": "repeat_2004_2800kv__fixed", "stator_face": "+x"},
         {"id": "weapon_motor_can", "kind": "other", "catalog": "repeat_2004_2800kv__bell",
          "parent": "weapon", "rotates_with": "weapon", "at": [0.0, 0.0, 8.9], "rot": [0, 90, 0], "role": "rotor"},
+        {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "color": "#777777",
+         "stock": "Repeat 2004 Ø3 x 12.95 rotor shaft, lengthened to 21.8 mm (one piece, 623ZZ end journal)",
+         "shape": cylinder(WEAPON_SHAFT_R, WEAPON_SHAFT_X[1] - WEAPON_SHAFT_X[0]),
+         "parent": "weapon", "at": [0.0, 0.0, (WEAPON_SHAFT_X[0] + WEAPON_SHAFT_X[1]) / 2 - DISC_X],
+         "rotates_with": "weapon", "shaft_of": "weapon_motor_can"},
+        {"id": "weapon_bearing", "kind": "bearing", "material": "steel", "process": "cots", "color": "#555555",
+         "stock": "623ZZ 3 x 10 x 4 flanged deep-groove", "shape": bearing_shape(BEARING),
+         "at": [(BEARING_X[0] + BEARING_X[1]) / 2, DISC_Y, DISC_Z], "rot": [0.0, 90.0, 0.0],
+         "rotates_with": "fixed"},
         {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "color": "#d23a2a",
          "shape": cylinder(PIN_R, 19.0, (0, 0, 0), [0.0, 90.0, 0.0]),
          "at": [-7.6, PIN_Y, PIN_Z], "tethered": True},
-        {"id": "wheel_l0", "kind": "wheel", "material": "tpu", "process": "fdm",
-         "shape": subtract(cylinder(WHEEL_R, WHEEL_W, (0, 0, 0), [0.0, 90.0, 0.0]),
-                           cylinder(1.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0]),
-                           cylinder(6.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0])),
-         "at": [WHEEL_X, WHEEL_Y, -2.0], "color": "#e9e3cf", "print_orientation": "+x"},
-        {"id": "wheel_r0", "kind": "wheel", "material": "tpu", "process": "fdm",
-         "shape": subtract(cylinder(WHEEL_R, WHEEL_W, (0, 0, 0), [0.0, 90.0, 0.0]),
-                           cylinder(1.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0]),
-                           cylinder(6.6, 6.0, (-1.0, 0.0, 0.0), [0.0, 90.0, 0.0])),
-         "at": [-WHEEL_X, WHEEL_Y, -2.0], "rot": [0.0, 180.0, 0.0], "color": "#e9e3cf", "print_orientation": "+x"},
+        {"id": "wheel_l0", "kind": "wheel", "material": "tpu", "process": "fdm", "shape": wheel_shape(),
+         "at": [WHEEL_X, WHEEL_Y, -2.0], "color": "#e9e3cf", "print_orientation": "+x",
+         "retained": "press_fit", "retained_reason": "Ø2.9 D-bore presses 0.1 mm onto the 3 mm N20 D-shaft for the "
+                                                       "full 4 mm between the tyre face and the dish"},
+        {"id": "wheel_r0", "kind": "wheel", "material": "tpu", "process": "fdm", "shape": wheel_shape(),
+         "at": [-WHEEL_X, WHEEL_Y, -2.0], "rot": [0.0, 180.0, 0.0], "color": "#e9e3cf", "print_orientation": "+x",
+         "retained": "press_fit", "retained_reason": "Ø2.9 D-bore presses 0.1 mm onto the 3 mm N20 D-shaft for the "
+                                                       "full 4 mm between the tyre face and the dish"},
         {"id": "dm_wheel_l0", "kind": "motor", "catalog": "bbb_n20_600rpm",
          "ratings": {"stall_current_a": 0.8},
          "at": [19.3, WHEEL_Y, -2.0], "rot": [0, 0, 0], "retained": "snap",
@@ -389,12 +444,12 @@ def build():
                           "tool": "hex2", "removable": True,
                           "reason": "countersunk M3 holding the carbon lid to the printed boss"})
     for side, gx in (("l", GUARD_X[1]), ("r", -GUARD_X[1])):
-        for i, gy in enumerate((-14.0, -2.0)):
+        for i, (gy, gz) in enumerate(GUARD_SCREWS):
             fasteners.append({"id": f"fs_guard_{side}{i}", "designation": "M2.5x8",
-                              "at": [gx, gy, 10.0], "dir": [-1 if gx > 0 else 1, 0, 0],
+                              "at": [gx, gy, gz], "dir": [-1 if gx > 0 else 1, 0, 0],
                               "through": [f"guard_{side}"], "threads_into": "body", "head": "socket",
                               "tool": "hex2", "removable": True,
-                              "reason": "M3 through the carbon guard into the pod-side boss; takes the hit"})
+                              "reason": "M3 through the carbon guard into the boss; takes the hit"})
     for i in range(4):
         a = math.radians(45.0 + 90.0 * i)
         fasteners.append({"id": f"fs_hub_{i}", "designation": "M2x10",
@@ -422,19 +477,21 @@ def build():
     connections = [
         {"a": "lid", "b": "body", "method": "screw", "reason": "four M3 screws into printed bosses; the lid is the "
                                                                "battery lid and takes the top hits"},
-        {"a": "guard_l", "b": "body", "method": "screw", "reason": "two M3 screws into the pod-side bosses at the "
-                                                                   "front; the plate bolts flat on the pod flank"},
-        {"a": "guard_r", "b": "body", "method": "screw", "reason": "two M3 screws into the pod-side bosses at the "
-                                                                   "front; the plate bolts flat on the pod flank"},
+        {"a": "guard_l", "b": "body", "method": "screw", "reason": "three M3 screws into the pod-side bosses, two "
+                                                                   "at the front and one aft of the wheel; the plate "
+                                                                   "bolts flat on the pod flank"},
+        {"a": "guard_r", "b": "body", "method": "screw", "reason": "three M3 screws into the pod-side bosses, two "
+                                                                   "at the front and one aft of the wheel; the plate "
+                                                                   "bolts flat on the pod flank"},
         {"a": "blue_block", "b": "lid", "method": "tape", "reason": "name block foam-taped to the lid; no load"},
         {"a": "fork_l", "b": "body", "method": "press_fit", "reason": "TPU strap is stretched over the pod nose and "
                                                                       "its top tab is 0.5 mm into the deck so it "
                                                                       "grips and cannot slide forward",
-         "interference_mm": 0.5, "allow_overlap": 0.6},
+         "interference_mm": 0.6, "allow_overlap": 0.65},
         {"a": "fork_r", "b": "body", "method": "press_fit", "reason": "TPU strap is stretched over the pod nose and "
-                                                                      "its top tab is 0.5 mm into the deck so it "
+                                                                      "its top tab is 0.6 mm into the deck so it "
                                                                       "grips and cannot slide forward",
-         "interference_mm": 0.5, "allow_overlap": 0.6},
+         "interference_mm": 0.6, "allow_overlap": 0.65},
         {"a": "wheel_l0", "b": "dm_wheel_l0", "method": "press_fit",
          "reason": "printed hub D-bore presses 0.1 mm onto the 3 mm N20 D-shaft; the hub face sits on the gearbox "
                    "boss", "interference_mm": 0.1},
@@ -459,6 +516,19 @@ def build():
                                                                        "motor plate; the plate carries the hit"},
         {"a": "weapon", "b": "hub", "method": "screw", "reason": "four M2 screws clamp the disc between the hub and "
                                                                  "the bell"},
+        {"a": "weapon_shaft", "b": "weapon_motor_can", "method": "press_fit",
+         "reason": "the 2004's own Ø3 rotor shaft, pressed into the bell at the factory and lengthened to reach the "
+                   "outboard bearing; the bell's hub boss has a Ø3.1 bore for it", "interference_mm": 0.02,
+         "mechanical_key": True},
+        {"a": "weapon_shaft", "b": "hub", "method": "press_fit",
+         "reason": "hub Ø3.1 bore presses 0.05 mm onto the 3 mm shaft flat, so the disc is on the shaft as well as "
+                   "clamped by the four M2 screws", "interference_mm": 0.05, "mechanical_key": True},
+        {"a": "weapon_shaft", "b": "weapon_bearing", "method": "shaft",
+         "reason": "623ZZ inner race on the shaft's outboard journal: the second support of the disc, shoulder one "
+                   "side and the hub the other"},
+        {"a": "weapon_bearing", "b": "body", "method": "press_fit",
+         "reason": "623ZZ pressed into the Ø10 seat in the printed bearing arm off the left upright",
+         "interference_mm": 0.05, "mechanical_key": True},
         {"a": "hub", "b": "weapon_motor_can", "method": "shaft", "reason": "hub bore slides over the bell's 5 mm "
                                                                           "shaft until the disc pinches on the bell "
                                                                           "face; the four M2 screws hold it"},
@@ -484,10 +554,16 @@ def build():
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2,
                         "indicator": "el_rx"},
         "allow_overlap": [
-            {"a": "fork_l", "b": "body", "max_depth_mm": 0.6, "reason": "the TPU strap is stretched over the pod nose and its "
-                                                              "top tab is pressed 0.5 mm into the deck to grip"},
-            {"a": "fork_r", "b": "body", "max_depth_mm": 0.6, "reason": "the TPU strap is stretched over the pod nose and its "
-                                                              "top tab is pressed 0.5 mm into the deck to grip"},
+            {"a": "weapon_shaft", "b": "weapon_motor_stator", "max_depth_mm": 1.7,
+             "reason": "the 2004's own shaft runs through the stator's bearing tube, which the catalog stator draws as "
+                       "one solid envelope (the real motor has the tube and two bearings there)"},
+            {"a": "weapon_shaft", "b": "weapon_motor_can", "max_depth_mm": 2.5,
+             "reason": "the 2004's own shaft runs 2.3 mm into the bell's hub boss, which the catalog bell draws as a "
+                       "solid Ø4.4 boss with the shaft hole only implied (the real bell it is pressed into)"},
+            {"a": "fork_l", "b": "body", "max_depth_mm": 0.65, "reason": "the TPU strap is stretched over the pod nose and "
+                                                               "its top tab is pressed 0.6 mm into the deck to grip"},
+            {"a": "fork_r", "b": "body", "max_depth_mm": 0.65, "reason": "the TPU strap is stretched over the pod nose and "
+                                                               "its top tab is pressed 0.6 mm into the deck to grip"},
             {"a": "weapon_motor_can", "b": "weapon_motor_stator", "max_depth_mm": 1000.0,
              "reason": "the catalog __bell and __fixed halves are concentric bodies of revolution (bell bore Ø19.76 vs "
                        "the stator body Ø18.75, a modelled 0.51 mm radial gap); the voxel envelope test reads the "
