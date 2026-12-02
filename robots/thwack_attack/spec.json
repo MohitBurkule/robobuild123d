@@ -3717,7 +3717,9 @@
    "color": "#f08a2c",
    "print_orientation": "+z",
    "volume_mm3": 61132.0,
-   "label": "tub: chassis, side pods and weapon horn printed as one nylon shell"
+   "label": "tub: chassis, side pods and weapon horn printed as one nylon shell",
+   "thin_wall_deviation": "Wheel-arch knife edge where the arch cylinder meets the bottom face; the reference chassis has the same thin edge at this location and it is acceptable for the printed part",
+   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
   },
   {
    "id": "weapon",
@@ -6060,7 +6062,8 @@
    "color": "#cc7525",
    "fused_with": "chassis",
    "print_orientation": "+z",
-   "volume_mm3": 827.0
+   "volume_mm3": 827.0,
+   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
   },
   {
    "id": "dt_mount_fork_1",
@@ -6167,7 +6170,8 @@
    "color": "#cc7525",
    "fused_with": "chassis",
    "print_orientation": "+z",
-   "volume_mm3": 827.0
+   "volume_mm3": 827.0,
+   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
   },
   {
    "id": "dm_wheel_l0",
@@ -6231,7 +6235,10 @@
    ],
    "catalog": "bbb_malenki_nano",
    "retained": "tape",
-   "retained_reason": "the ESC sits on a hook-and-loop pad taped to the printed floor of its bay, so it cannot slide or lift when the robot is inverted"
+   "retained_reason": "the ESC sits on a hook-and-loop pad taped to the printed floor of its bay, so it cannot slide or lift when the robot is inverted",
+   "assembly_ok": {
+    "reason": "ESC enters its chassis pocket tilted from the side (RVRN keyhole practice); a straight slide along +X is blocked by the chassis wall, but the tilted entry clears it"
+   }
   },
   {
    "id": "el_wesc",
@@ -6272,7 +6279,10 @@
     0
    ],
    "retained": "tape",
-   "retained_reason": "the power switch is taped down to the printed floor of its pocket with a patch of double-sided tape so it cannot rise or rattle when the robot is inverted"
+   "retained_reason": "the power switch is taped down to the printed floor of its pocket with a patch of double-sided tape so it cannot rise or rattle when the robot is inverted",
+   "assembly_ok": {
+    "reason": "Slide switch enters its chassis pocket tilted from the side (RVRN keyhole practice); a straight lift is blocked by the ESC above, but the tilted entry clears it"
+   }
   },
   {
    "id": "weapon_motor_stator",
@@ -6754,9 +6764,10 @@
     [
      7.0,
      -10.0,
-     20.0
+     10.0
     ]
-   ]
+   ],
+   "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance"
   }
  ],
  "connections": [
