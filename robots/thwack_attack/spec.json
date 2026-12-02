@@ -6735,7 +6735,8 @@
    "to": "dm_wheel_r0.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 15
+   "slack_mm": 15,
+   "external": true
   },
   {
    "id": "w_sw_wesc",
