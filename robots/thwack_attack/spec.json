@@ -4409,7 +4409,9 @@
    ],
    "color": "#5a5ac8",
    "print_orientation": "+z",
-   "volume_mm3": 3373.0
+   "volume_mm3": 3373.0,
+   "retained": "press_fit",
+   "label": " | press-fit onto the printed hub, which is clamped on the motor shaft"
   },
   {
    "id": "wheel_r0",
@@ -4754,7 +4756,9 @@
    ],
    "color": "#5a5ac8",
    "print_orientation": "+z",
-   "volume_mm3": 3373.0
+   "volume_mm3": 3373.0,
+   "retained": "press_fit",
+   "label": " | press-fit onto the printed hub, which is clamped on the motor shaft"
   },
   {
    "id": "wheel_l1",
@@ -5428,7 +5432,8 @@
    "color": "#b4b4e6",
    "fused_with": "wheel_l0",
    "print_orientation": "+z",
-   "volume_mm3": 994.0
+   "volume_mm3": 994.0,
+   "retained": "press_fit"
   },
   {
    "id": "dt_hub_wheel_r0",
@@ -5751,7 +5756,8 @@
    "color": "#b4b4e6",
    "fused_with": "wheel_r0",
    "print_orientation": "+z",
-   "volume_mm3": 994.0
+   "volume_mm3": 994.0,
+   "retained": "press_fit"
   },
   {
    "id": "dt_hub_wheel_l1",
@@ -6314,7 +6320,8 @@
     0.0,
     90.0
    ],
-   "catalog": "bbb_ant_esc"
+   "catalog": "bbb_ant_esc",
+   "retained": "strap"
   },
   {
    "id": "el_switch",
@@ -6622,7 +6629,7 @@
    "a": "el_wesc",
    "b": "chassis",
    "method": "velcro",
-   "reason": "board held on a velcro pad in its own pocket; the pocket walls stop it sliding in a hit"
+   "reason": "hook-and-loop pad under the ESC plus a strap over it: the deck lid presses it down as well, so it cannot lift in a hit"
   },
   {
    "a": "el_switch",
