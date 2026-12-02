@@ -1,6 +1,6 @@
 {
  "spec": "/home/mohit/robobuild-wt/thwack_attack/robots/thwack_attack/spec.json",
- "rendered_at": 1796168601.147724,
+ "rendered_at": 1796172877.7880883,
  "bodies": [
   "chassis",
   "weapon",
@@ -27,7 +27,10 @@
   "el_wesc",
   "el_switch",
   "weapon_motor",
-  "lock_pin"
+  "lock_pin",
+  "deck_lid",
+  "bolt_lid_f",
+  "bolt_lid_b"
  ],
  "wires": {
   "w_sw_wesc": {
@@ -51,7 +54,7 @@
    "to": [
     21.5,
     -9.5,
-    10.5
+    11.85
    ]
   },
   "w_bat_sw": {
