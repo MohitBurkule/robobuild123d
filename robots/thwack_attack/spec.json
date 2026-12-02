@@ -6711,19 +6711,7 @@
    "to": "el_switch.in",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 15,
-   "via": [
-    [
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0
-    ]
-   ]
+   "slack_mm": 15
   },
   {
    "id": "w_sw_esc",
@@ -6731,7 +6719,14 @@
    "to": "el_esc.bat",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 15
+   "slack_mm": 15,
+   "via": [
+    [
+     0.0,
+     -6.0,
+     -5.0
+    ]
+   ]
   },
   {
    "id": "w_m1",
@@ -6747,19 +6742,7 @@
    "to": "dm_wheel_r0.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 15,
-   "via": [
-    [
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0
-    ]
-   ]
+   "slack_mm": 15
   },
   {
    "id": "w_sw_wesc",
@@ -6767,7 +6750,14 @@
    "to": "el_wesc.bat",
    "awg": 20,
    "kind": "power",
-   "slack_mm": 15
+   "slack_mm": 15,
+   "via": [
+    [
+     0.0,
+     -6.0,
+     -3.0
+    ]
+   ]
   },
   {
    "id": "w_sig_wesc",
@@ -6786,14 +6776,32 @@
    "slack_mm": 15,
    "via": [
     [
+     0.0,
+     -18.0,
+     -5.0
+    ],
+    [
+     7.0,
+     -18.0,
+     -5.0
+    ],
+    [
      7.0,
      -10.0,
-     10.0
+     6.0
+    ],
+    [
+     7.0,
+     -10.0,
+     12.0
+    ],
+    [
+     12.0,
+     -9.0,
+     28.0
     ]
    ],
-   "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance",
-   "external": true,
-   "exposed_reason": "power wire routed externally along chassis side"
+   "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance"
   }
  ],
  "connections": [
