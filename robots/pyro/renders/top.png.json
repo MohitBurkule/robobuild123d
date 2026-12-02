@@ -1,14 +1,16 @@
 {
  "spec": "/workspace/chats/6269a5c735ee8e0772e334aa/robots/pyro/spec.json",
- "rendered_at": 1796143128.269068,
+ "rendered_at": 1796206912.4588153,
  "bodies": [
   "body",
   "lid",
   "blue_block",
   "weapon",
   "hub",
-  "weapon_motor",
+  "weapon_motor_stator",
   "weapon_motor_can",
+  "weapon_shaft",
+  "weapon_bearing",
   "lock_pin",
   "wheel_l0",
   "wheel_r0",
@@ -27,8 +29,10 @@
   "fs_lid_2",
   "fs_guard_l0",
   "fs_guard_l1",
+  "fs_guard_l2",
   "fs_guard_r0",
   "fs_guard_r1",
+  "fs_guard_r2",
   "fs_hub_0",
   "fs_hub_1",
   "fs_hub_2",
@@ -48,14 +52,14 @@
    "to": [
     -4.0,
     -31.0,
-    15.0
+    16.5
    ]
   },
   "w_sw_rx": {
    "from": [
     4.0,
     -31.0,
-    15.0
+    16.5
    ],
    "to": [
     -16.0,
@@ -67,7 +71,7 @@
    "from": [
     4.0,
     -31.0,
-    15.0
+    16.5
    ],
    "to": [
     -26.6,
@@ -83,8 +87,8 @@
    ],
    "to": [
     17.6,
-    23.0,
-    27.0
+    24.0,
+    27.7
    ]
   },
   "w_rx_m1": {
