@@ -205,7 +205,9 @@ def body_shape():
                     # motor pass-throughs: a rectangular slot through each side wall, sized to the N20 body
                     # (12 x 10) with 0.4 mm all round. A round bore left the gearbox corners trapped: the
                     # body's 15.6 mm diagonal cannot pass a Ø13.2 hole, so the motor could not come out.
-                    box((2.8, 12.8, 10.8), (33.4, WHEEL_Y, -2.0)), box((2.8, 12.8, 10.8), (-33.4, WHEEL_Y, -2.0)),
+                    # the slot matches the motor pocket exactly (12.4 x 11.2 at z -1.6) so the pocket mouth has no
+                    # ledge to catch the gearbox on the way in or out
+                    box((2.8, 12.4, 11.2), (33.4, WHEEL_Y, -1.6)), box((2.8, 12.4, 11.2), (-33.4, WHEEL_Y, -1.6)),
                     # service hatch through the rear deck: the pack, the receiver and the ESC lift straight out
                     # of the top (the carbon lid closes it), and the two openings merge with the switch pocket
                     box((37.0, 21.6, 3.2), (0.0, -44.0, 19.8)), box((5.5, 23.8, 3.2), (-26.75, -41.1, 19.8)),
@@ -222,6 +224,9 @@ def body_shape():
                  housing((MOTOR_PLATE[0], 6.0, 17.0), (MOTOR_PLATE[1], 23.5, 20.5)),
                  # stiffener on the pod's front wall where the cavity left a 0.5 mm web over the plan edge
                  housing((20.6, -21.2, 2.0), (30.6, -19.6, 12.0)),
+                 # web across the latch slot behind the switch pocket: the slot had taken out the pocket's front wall,
+                 # so the battery lead's 2 mm stub at the switch pin stood in straight view out through the bay
+                 housing((-6.3, -29.0, 15.5), (6.3, -27.9, BODY_Z1)),
                  # lid screw bosses (M3 thread, 7.5 mm)
                  housing((30.0 - 3.25, -48.0 - 3.25, 12.5), (30.0 + 3.25, -48.0 + 3.25, BODY_Z1)),
                  housing((30.0 - 3.25, -30.0 - 3.25, 12.5), (30.0 + 3.25, -30.0 + 3.25, BODY_Z1)),
@@ -245,7 +250,9 @@ def body_shape():
     body = subtract(body, box((6.0, 12.4, 11.2), (30.0, WHEEL_Y, -1.6)),
                     box((6.0, 12.4, 11.2), (-30.0, WHEEL_Y, -1.6)),
                     cyl_x(2.0, 6.0, WHEEL_Y, -2.0, 28.5), cyl_x(2.0, 6.0, WHEEL_Y, -2.0, -34.5),
-                    cylinder(3.0, 2.6, (25.0, -22.6, 6.0), [90.0, 0.0, 0.0]),
+                    # Ø6 phase-lead pass-through: bay rear wall into the right pod cavity, through the rear stiffener
+                    # rib and 0.5 mm past it into open cavity
+                    cylinder(3.0, 6.4, (25.0, -21.9, 6.0), [90.0, 0.0, 0.0]),
                     cylinder(3.0, 2.4, (27.0, 0.0, 19.5)))
     # screw holes: lid (M3 thread 7.5 from the deck), guards (M3 thread 7.5 from the pod skin)
     for sx, sy in ((30.0, -48.0), (30.0, -30.0), (-30.0, -27.0)):
@@ -261,10 +268,10 @@ def body_shape():
     # motor plate screw counterbores under the heads
     # phase-lead slot through the motor plate
     body = subtract(body, box((6.0, 6.0, 4.0), (MOTOR_X + 10.0, MOTOR_Y, MOTOR_Z)))
-    # weapon phase-lead cable channel: a Ø5 tunnel from the rear bay into the right pod cavity, and a second one
-    # from that cavity out through the pod's inboard wall. Without it the lead had to cross the disc's top slot.
-    body = subtract(body, cylinder(2.5, 6.8, (25.0, -21.6, 10.0), [90.0, 0.0, 0.0]),
-                    cyl_x(2.5, 4.4, 10.0, 14.0, 17.3))
+    # weapon phase-lead cable channel: the lead enters the right pod cavity through the existing Ø6 pass-through in
+    # the bay's rear wall and leaves through a Ø5 tunnel in the pod's inboard wall. Without the tunnel the lead had
+    # to cross the disc's top slot.
+    body = subtract(body, cyl_x(2.5, 4.4, 10.0, 14.0, 17.3))
     # the stator's Ø15 tapped ring: Ø4.4 counterbore under the M2 head + Ø2.2 clearance through the plate
     for sy, sz in MOTOR_RING:
         body = subtract(body, cyl_x(2.2, 2.4, sy, sz, MOTOR_PLATE[1] - 2.4))
@@ -498,7 +505,8 @@ def build():
                                     "taps in it, so no tap is claimed here"})
     wires = [
         {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 18, "kind": "power", "slack_mm": 15,
-         "via": [[0.0, -31.6, 12.0], [0.0, -31.4, 15.8], [-2.6, -31.0, 18.0]]},
+         "via": [[0.0, -31.6, 12.0], [0.0, -31.4, 14.4], [-2.4, -31.1, 14.9]]},  # rises to the solder pin from
+                                                                                # below the switch body, never through it
         {"id": "w_sw_rx", "from": "el_switch.out", "to": "el_rx.bat", "awg": 18, "kind": "power", "slack_mm": 15},
         {"id": "w_sw_wesc", "from": "el_switch.out", "to": "el_wesc.bat", "awg": 18, "kind": "power", "slack_mm": 2, "via": [[0.0, -31.0, 12.0], [-12.0, -32.0, 11.0], [-23.5, -33.5, 10.0], [-23.5, -46.0, 9.0], [-23.5, -51.5, 8.5], [-23.5, -53.2, 8.0], [-26.0, -53.3, 7.5]]},
         {"id": "w_rx_m1", "from": "el_rx.m1", "to": "dm_wheel_l0.terminals", "awg": 26, "kind": "motor", "slack_mm": 20},
@@ -506,10 +514,10 @@ def build():
         {"id": "w_rx_wesc", "from": "el_rx.wpn", "to": "el_wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 15},
         {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 20, "kind": "motor",
          "external": True,
-         "exposed_reason": "the weapon motor stands in the open centre slot: this lead leaves the rear bay through a Ø5 cable tunnel in the pod's rear wall, runs hidden through the right pod cavity, comes back out through the pod's inboard wall and makes the last ~45 mm in the open centre slot to the stator's phase port, tie-wrapped to the motor plate [expires 2027-12-31]",
+         "exposed_reason": "the weapon motor stands in the open centre slot: this lead leaves the rear bay through the Ø6 pass-through in its rear wall, runs hidden through the right pod cavity, comes back out through a Ø5 tunnel in the pod's inboard wall and makes the last ~45 mm in the open centre slot to the stator's phase port, tie-wrapped to the motor plate [expires 2027-12-31]",
          "rotor_ok": "the exposed part runs in the open centre slot at x >= 17.4, outboard of the disc plane (|x| <= 1.5) and its 41 mm rim, and the electrical check keeps it >= 2 mm off the bell; only the last 3 mm is the outrunner's own phase-lead bundle at its port [expires 2027-12-31]",
          "slack_mm": 4,
-         "via": [[24.8, -23.2, 10.0], [25.0, -20.0, 10.0], [25.0, 8.0, 14.0], [18.5, 10.0, 14.0],
+         "via": [[24.8, -24.2, 6.0], [25.0, -18.8, 6.0], [25.0, 8.0, 14.0], [18.5, 10.0, 14.0],
                  [17.5, 26.0, 16.0], [17.4, 29.0, 21.0], [17.5, 28.0, 25.0]]},
     ]
     connections = [
