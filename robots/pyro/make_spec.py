@@ -35,7 +35,7 @@ BODY_Z0, BODY_Z1 = -10.0, 20.0
 POD_L = (-45.0, -13.0)
 POD_R = (19.0, 45.0)
 
-DISC_X, DISC_Y, DISC_Z = 0.2, 16.0, 27.0
+DISC_X, DISC_Y, DISC_Z = 0.2, 16.0, 27.7
 DISC_R = 37.0
 DISC_T = 3.0
 DISC_TIP = DISC_R + 3.5
@@ -153,8 +153,10 @@ POD_SIDE = [(-22.0, BODY_Z0), (46.0, BODY_Z0), (46.0, -7.0), (26.0, 9.0), (16.0,
 POD_SIDE_IN = [(-22.0, BODY_Z0), (46.0, BODY_Z0), (46.0, -8.2), (24.7, 7.7), (14.7, 18.7), (-22.0, 18.8)]
 POD_PLAN_L = [(-45.0, -22.0), (-13.0, -22.0), (-13.0, 34.0), (-45.0, 46.0)]
 POD_PLAN_R = [(19.0, -22.0), (45.0, -22.0), (45.0, 46.0), (19.0, 34.0)]
-POD_PLAN_L_IN = [(-43.8, -20.8), (-14.2, -20.8), (-14.2, 32.8), (-43.8, 44.8)]
-POD_PLAN_R_IN = [(20.2, -20.8), (43.8, -20.8), (43.8, 44.8), (20.2, 32.8)]
+# inner plans, inset ~1.8 mm from the outer nose chamfer: the old front corners (y 44.8) sat outside the pod's own
+# chamfer at that x, so the cavity cut the nose's outer skin and left a 0.61 mm knife edge (mfg.thin_wall).
+POD_PLAN_L_IN = [(-43.8, -20.8), (-14.2, -20.8), (-14.2, 32.0), (-43.8, 43.4)]
+POD_PLAN_R_IN = [(20.2, -20.8), (43.8, -20.8), (43.8, 43.4), (20.2, 32.0)]
 
 BAY = (2 * (BODY_X - 1.2), BODY_Y1 - BODY_Y0 - 2.4, 18.8 - (BODY_Z0 + 1.2))
 MOTOR_PLATE = (18.2, 23.2, 3.5, 26.5, 16.5, UP_Z1)
@@ -200,7 +202,13 @@ def body_shape():
     body = subtract(outer,
                     box(BAY, (0.0, (BODY_Y0 + BODY_Y1) / 2, (BODY_Z0 + 1.2 + 18.8) / 2)),
                     pod_cavity(POD_PLAN_L_IN, "l"), pod_cavity(POD_PLAN_R_IN, "r"),
-                    cyl_x(6.6, 2.2, WHEEL_Y, -2.0, 32.0), cyl_x(6.6, 2.2, WHEEL_Y, -2.0, -34.2),
+                    # motor pass-throughs: a rectangular slot through each side wall, sized to the N20 body
+                    # (12 x 10) with 0.4 mm all round. A round bore left the gearbox corners trapped: the
+                    # body's 15.6 mm diagonal cannot pass a Ø13.2 hole, so the motor could not come out.
+                    box((2.8, 12.8, 10.8), (33.4, WHEEL_Y, -2.0)), box((2.8, 12.8, 10.8), (-33.4, WHEEL_Y, -2.0)),
+                    # service hatch through the rear deck: the pack, the receiver and the ESC lift straight out
+                    # of the top (the carbon lid closes it), and the two openings merge with the switch pocket
+                    box((37.0, 21.6, 3.2), (0.0, -44.0, 19.8)), box((5.5, 23.8, 3.2), (-26.75, -41.1, 19.8)),
                     box((12.6, 4.6, 9.0), (0.0, -31.0, BODY_Z1)),
                     box((5.0, 2.6, 3.0), (0.0, -31.0, BODY_Z1 + 1.5)),
                     cyl_x(PIN_R + 0.15, 6.4, PIN_Y, PIN_Z, -19.2),
@@ -253,6 +261,10 @@ def body_shape():
     # motor plate screw counterbores under the heads
     # phase-lead slot through the motor plate
     body = subtract(body, box((6.0, 6.0, 4.0), (MOTOR_X + 10.0, MOTOR_Y, MOTOR_Z)))
+    # weapon phase-lead cable channel: a Ø5 tunnel from the rear bay into the right pod cavity, and a second one
+    # from that cavity out through the pod's inboard wall. Without it the lead had to cross the disc's top slot.
+    body = subtract(body, cylinder(2.5, 6.8, (25.0, -21.6, 10.0), [90.0, 0.0, 0.0]),
+                    cyl_x(2.5, 4.4, 10.0, 14.0, 17.3))
     # the stator's Ø15 tapped ring: Ø4.4 counterbore under the M2 head + Ø2.2 clearance through the plate
     for sy, sz in MOTOR_RING:
         body = subtract(body, cyl_x(2.2, 2.4, sy, sz, MOTOR_PLATE[1] - 2.4))
@@ -485,15 +497,20 @@ def build():
                                     "ring; the catalog __fixed mesh draws the stator as a solid envelope with no "
                                     "taps in it, so no tap is claimed here"})
     wires = [
-        {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 18, "kind": "power", "slack_mm": 15},
+        {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 18, "kind": "power", "slack_mm": 15,
+         "via": [[0.0, -31.6, 12.0], [0.0, -31.4, 15.8], [-2.6, -31.0, 18.0]]},
         {"id": "w_sw_rx", "from": "el_switch.out", "to": "el_rx.bat", "awg": 18, "kind": "power", "slack_mm": 15},
         {"id": "w_sw_wesc", "from": "el_switch.out", "to": "el_wesc.bat", "awg": 18, "kind": "power", "slack_mm": 2, "via": [[0.0, -31.0, 12.0], [-12.0, -32.0, 11.0], [-23.5, -33.5, 10.0], [-23.5, -46.0, 9.0], [-23.5, -51.5, 8.5], [-23.5, -53.2, 8.0], [-26.0, -53.3, 7.5]]},
         {"id": "w_rx_m1", "from": "el_rx.m1", "to": "dm_wheel_l0.terminals", "awg": 26, "kind": "motor", "slack_mm": 20},
         {"id": "w_rx_m2", "from": "el_rx.m2", "to": "dm_wheel_r0.terminals", "awg": 26, "kind": "motor", "slack_mm": 20},
         {"id": "w_rx_wesc", "from": "el_rx.wpn", "to": "el_wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 15},
         {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 20, "kind": "motor",
-         "rotor_ok": "the 8 mm end of this run is the outrunner's own phase-lead bundle at its rear port, tie-wrapped away from the rotating bell; the bell's swept envelope pads the port by 1 mm",
-         "slack_mm": 4, "via": [[24.0, -26.0, 5.0], [25.0, -22.6, 6.0], [27.0, -2.0, 15.0], [27.0, 0.0, 22.0], [27.0, 4.0, 26.0], [27.0, 27.5, 27.0], [20.5, 27.5, 27.0]]},
+         "external": True,
+         "exposed_reason": "the weapon motor stands in the open centre slot: this lead leaves the rear bay through a Ø5 cable tunnel in the pod's rear wall, runs hidden through the right pod cavity, comes back out through the pod's inboard wall and makes the last ~45 mm in the open centre slot to the stator's phase port, tie-wrapped to the motor plate [expires 2027-12-31]",
+         "rotor_ok": "the exposed part runs in the open centre slot at x >= 17.4, outboard of the disc plane (|x| <= 1.5) and its 41 mm rim, and the electrical check keeps it >= 2 mm off the bell; only the last 3 mm is the outrunner's own phase-lead bundle at its port [expires 2027-12-31]",
+         "slack_mm": 4,
+         "via": [[24.8, -23.2, 10.0], [25.0, -20.0, 10.0], [25.0, 8.0, 14.0], [18.5, 10.0, 14.0],
+                 [17.5, 26.0, 16.0], [17.4, 29.0, 21.0], [17.5, 28.0, 25.0]]},
     ]
     connections = [
         {"a": "lid", "b": "body", "method": "screw", "reason": "four M3 screws into printed bosses; the lid is the "
