@@ -1,0 +1,103 @@
+  [cached] integrity 0.00s
+  [cached] wiring 0.00s
+  [cached] mass 0.00s
+  [cached] interference 0.00s
+  [cached] connections 0.00s
+  [cached] internal 0.00s
+  [cached] ground 0.00s
+  [cached] legal 0.00s
+  [cached] fasteners 0.00s
+  [cached] power 0.00s
+  [cached] mfg 0.00s
+  [cached] spinner 0.00s
+  [cached] kinematics 0.00s
+  [cached] tension 0.00s
+  [cached] targets 0.00s
+  [cached] wobble 0.00s
+  [cached] fight 0.00s
+  [cached] shape 0.00s
+  [cached] dynamics 0.00s
+  [cached] strength 0.00s
+  [cached] printability 0.00s
+  [cached] process 0.00s
+  [cached] archetype 0.00s
+  [cached] architecture 0.00s
+  [cached] electrical 0.00s
+  [cached] physics 0.00s
+  [cached] assembly 0.00s
+  [cached] joints 0.00s
+  [cached] material 0.00s
+  [cached] plausibility 0.00s
+  [cached] intent 0.00s
+  [cached] cots 0.00s
+  [cached] fit 0.00s
+  [cached] contain 0.00s
+  [cached] disasm 0.00s
+  [cached] bom 0.00s
+  [cached] support 0.00s
+  [cached] threat 0.00s
+  [cached] fastener_seat 0.00s
+  [cached] cots_fidelity 0.00s
+  [cached] wire_review 0.00s
+  [cached] fastener_record 0.00s
+  [cached] likeness 0.00s
+  [cached] photopose 0.00s
+  [cached] drive_recess 0.00s
+  [cached] belt_wrap 0.00s
+  [cached] print_orient 0.00s
+  [cached] retention 0.00s
+  [cached] sharp_corner 0.00s
+  [cached] practice 0.00s
+  [cached] param 0.00s
+  [cached] waiver_audit 0.00s
+  [cached] geom 0.00s
+  [cached] dfm 0.00s
+  [cached] realworld 0.00s
+  [cached] harness 0.00s
+thwack attack: ok=False 4 blockers in 4 root causes, mass 148.8/150 g
+1. [likeness.silhouette] `reference/thwack_attack.aws74.webp`: best silhouette IoU 0.68 at camera front_right_iso (elevation 45, azimuth 30) (need 0.80: >= 0.8 and no worse than the closest stock template `vspin_drisk` at 0.67). Regions (photo frame, left third first) 0.55 / 0.83 / 0.53: worst = rear third. Height/length 0.82 model vs 0.83 photo (proportions ok).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+2. [likeness.view] `reference/thwack_attack.aws76.webp` is declared `rear_left_iso` (IoU 0.51 there) but the model matches it better from rear_left_iso (elevation 25, azimuth 210) (IoU 0.70).
+   fix: Turn the model so its front is +y and its right is +x (weapon / wedge at the front), or correct the photo's `view` in REFERENCE.json if the declared view is wrong.
+3. [likeness.silhouette] `reference/thwack_attack.aws76.webp`: best silhouette IoU 0.51 at camera rear_left_iso (elevation 45, azimuth 210) (need 0.80: >= 0.8 and no worse than the closest stock template `vspin_drisk` at 0.52). Regions (photo frame, left third first) 0.36 / 0.62 / 0.42: worst = front third. Height/length 0.68 model vs 0.56 photo (too tall: lower it or lengthen it).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+4. [likeness.silhouette] `reference/thwack_attack.aws77.webp`: best silhouette IoU 0.72 at camera front_left_iso (elevation 45, azimuth 150) (need 0.80: >= 0.8 and no worse than the closest stock template `vspin_drisk` at 0.65). Regions (photo frame, left third first) 0.65 / 0.83 / 0.61: worst = rear third. Height/length 0.82 model vs 0.74 photo (too tall: lower it or lengthen it).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+MASS BUDGET:
+  mass 148.0 g of 150 g (+2.0 g margin)
+    chassis                    47.34 g  fills 25% of its box
+    el_battery                 21.50 g  fills 100% of its box  <- solid block? a tub should be a shell
+    weapon                     12.36 g  fills 74% of its box
+    dm_wheel_l0                 9.50 g  fills 63% of its box
+    dm_wheel_r0                 9.50 g  fills 63% of its box
+    weapon_motor_stator         4.30 g  fills 64% of its box
+    weapon_motor_can            4.30 g  fills 35% of its box
+    tail_arm                    3.72 g  fills 31% of its box
+    wheel_l0                    3.22 g  fills 63% of its box
+    wheel_r0                    3.22 g  fills 63% of its box
+    el_wesc                     3.00 g  fills 100% of its box
+    wheel_l1                    2.66 g  fills 77% of its box
+    wheel_r1                    2.66 g  fills 77% of its box
+    el_esc                      2.30 g  fills 99% of its box
+    fork_0                      1.86 g  fills 13% of its box
+    fork_1                      1.86 g  fills 13% of its box
+    deck_lid                    1.78 g  fills 96% of its box
+    dt_axle_wheel_r1            1.09 g  fills 79% of its box
+    dt_axle_wheel_l1            1.09 g  fills 79% of its box
+    weapon_mount                0.89 g  fills 100% of its box
+    weapon_bearing              0.86 g  fills 74% of its box
+    dt_hub_wheel_l0             0.77 g  fills 74% of its box
+    dt_hub_wheel_r0             0.77 g  fills 74% of its box
+    dt_hub_wheel_l1             0.76 g  fills 73% of its box
+    dt_hub_wheel_r1             0.76 g  fills 73% of its box
+    dt_mount_fork_0             0.69 g  fills 97% of its box
+    dt_mount_fork_1             0.69 g  fills 97% of its box
+    weapon_bearing_mount        0.68 g  fills 81% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    lock_pin                    0.37 g  fills 79% of its box
+    dt_shaft_weapon             0.31 g  fills 79% of its box
+    bolt_lid_f                  0.28 g  fills 27% of its box
+    bolt_lid_b                  0.28 g  fills 27% of its box
+    mass.may_be_over: 148.0 g (range 125.2 to 170.7 g) against the 150 g limit; 7.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: group 56 hit / 0 miss, part_geom 33 hit / 0 miss

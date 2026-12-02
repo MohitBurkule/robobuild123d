@@ -6767,7 +6767,8 @@
      10.0
     ]
    ],
-   "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance"
+   "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance",
+   "external": true
   }
  ],
  "connections": [
