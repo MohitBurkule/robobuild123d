@@ -4081,7 +4081,7 @@
        "shape": {
         "type": "cylinder",
         "radius": 11.0,
-        "height": 7.0
+        "height": 8.4
        },
        "at": [
         0,
@@ -4428,7 +4428,7 @@
        "shape": {
         "type": "cylinder",
         "radius": 11.0,
-        "height": 7.0
+        "height": 8.4
        },
        "at": [
         0,
