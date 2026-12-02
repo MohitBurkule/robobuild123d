@@ -1008,13 +1008,13 @@
             "size": [
              17.6,
              36.6,
-             8.8
+             9.7
             ]
            },
            "at": [
             -18.5,
             -0.5,
-            8.75
+            8.3
            ],
            "rot": [
             0.0,
@@ -6724,6 +6724,32 @@
    "b": "chassis",
    "method": "snap",
    "reason": "lid snaps over the tub rim on four printed tongues: it holds the battery and ESCs down and takes the top-face hit"
+  },
+  {
+   "a": "dm_wheel_l0",
+   "b": "chassis",
+   "method": "pin",
+   "reason": "2 mm roll pin driven through the gearbox front plate into the printed bulkhead behind it: it takes the drive torque reaction and stops the motor walking out of its saddle when a wheel takes a hit"
+  },
+  {
+   "a": "dm_wheel_r0",
+   "b": "chassis",
+   "method": "pin",
+   "reason": "2 mm roll pin driven through the gearbox front plate into the printed bulkhead behind it: it takes the drive torque reaction and stops the motor walking out of its saddle when a wheel takes a hit"
+  },
+  {
+   "a": "fork_0",
+   "b": "dt_mount_fork_0",
+   "method": "press_fit",
+   "interference_mm": 0.25,
+   "reason": "the titanium ground-engaging blade is a 0.25 mm interference press fit down the printed block's dovetail socket, so it cannot drop out or rattle when the robot is inverted"
+  },
+  {
+   "a": "fork_1",
+   "b": "dt_mount_fork_1",
+   "method": "press_fit",
+   "interference_mm": 0.25,
+   "reason": "the titanium ground-engaging blade is a 0.25 mm interference press fit down the printed block's dovetail socket, so it cannot drop out or rattle when the robot is inverted"
   }
  ],
  "reference": [
