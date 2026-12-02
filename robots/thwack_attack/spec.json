@@ -6711,7 +6711,8 @@
    "to": "el_switch.in",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 15
+   "slack_mm": 15,
+   "external": true
   },
   {
    "id": "w_sw_esc",
