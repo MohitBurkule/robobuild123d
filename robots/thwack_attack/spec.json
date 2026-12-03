@@ -3719,7 +3719,7 @@
    "volume_mm3": 61132.0,
    "label": "tub: chassis, side pods and weapon horn printed as one nylon shell",
    "thin_wall_deviation": "Wheel-arch knife edge where the arch cylinder meets the bottom face; the reference chassis has the same thin edge at this location and it is acceptable for the printed part",
-   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
+   "solid_fraction": 0.5
   },
   {
    "id": "weapon",
@@ -6062,8 +6062,7 @@
    "color": "#cc7525",
    "fused_with": "chassis",
    "print_orientation": "+z",
-   "volume_mm3": 827.0,
-   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
+   "volume_mm3": 827.0
   },
   {
    "id": "dt_mount_fork_1",
@@ -6170,8 +6169,7 @@
    "color": "#cc7525",
    "fused_with": "chassis",
    "print_orientation": "+z",
-   "volume_mm3": 827.0,
-   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
+   "volume_mm3": 827.0
   },
   {
    "id": "dm_wheel_l0",
