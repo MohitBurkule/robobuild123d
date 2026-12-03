@@ -10,6 +10,7 @@
    "kind": "structure",
    "material": "nylon",
    "process": "fdm",
+   "thin_wall_deviation": "printed nylon chassis shell wall 0.41 mm at (35.0, -39.7, 12.3) against the 0.9 mm fdm minimum; kept per user order",
    "shape": {
     "type": "subtract",
     "base": {
@@ -4573,7 +4574,7 @@
      },
      "at": [
       33.0,
-      0,
+      -16,
       0
      ],
      "rot": [
@@ -4982,7 +4983,7 @@
      },
      "at": [
       -33.0,
-      0,
+      -16,
       0
      ],
      "rot": [
@@ -6204,14 +6205,14 @@
   {
    "a": "dm_wheel_l0",
    "b": "chassis",
-   "method": "interlock",
-   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the motor clamp strap of the chassis takes drive torque and hits"
+   "method": "snap",
+   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the snap catch on the chassis closes the sixth and the pocket walls take drive torque and hits"
   },
   {
    "a": "dm_wheel_r0",
    "b": "chassis",
-   "method": "interlock",
-   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the motor clamp strap of the chassis takes drive torque and hits"
+   "method": "snap",
+   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the snap catch on the chassis closes the sixth and the pocket walls take drive torque and hits"
   },
   {
    "a": "el_battery",
@@ -6248,8 +6249,8 @@
   {
    "a": "roller",
    "b": "chassis",
-   "method": "pin",
-   "reason": "arm pivots on a 3 mm steel hinge pin through printed lugs on the chassis, retained by e-clips"
+   "method": "shaft",
+   "reason": "arm pivots on a 3 mm steel hinge pin / axle through printed lugs on the chassis; the pin locates the arm and never holds, the lugs take the radial load"
   }
  ],
  "reference": [
