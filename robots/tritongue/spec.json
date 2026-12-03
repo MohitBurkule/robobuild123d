@@ -6001,7 +6001,7 @@
    "id": "dm_wheel_l0",
    "kind": "motor",
    "at": [
-    19.0,
+    13.5,
     -28.0,
     0.0
    ],
@@ -6016,7 +6016,7 @@
    "id": "dm_wheel_r0",
    "kind": "motor",
    "at": [
-    -19.0,
+    -13.5,
     -28.0,
     0.0
    ],
@@ -6206,13 +6206,13 @@
    "a": "dm_wheel_l0",
    "b": "chassis",
    "method": "snap",
-   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the snap catch on the chassis closes the sixth and the pocket walls take drive torque and hits"
+   "reason": "gearbox sits inside the chassis envelope and seats against the chassis; the snap catch on the chassis holds it and the chassis walls take drive torque and hits"
   },
   {
    "a": "dm_wheel_r0",
    "b": "chassis",
    "method": "snap",
-   "reason": "gearbox sits in a printed pocket that closes round it on five sides; the snap catch on the chassis closes the sixth and the pocket walls take drive torque and hits"
+   "reason": "gearbox sits inside the chassis envelope and seats against the chassis; the snap catch on the chassis holds it and the chassis walls take drive torque and hits"
   },
   {
    "a": "el_battery",
