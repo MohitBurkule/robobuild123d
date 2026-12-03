@@ -1,0 +1,131 @@
+{
+ "spec": "/workspace/chats/6269a5c735ee8e0772e334aa/robots/pyro/spec.json",
+ "rendered_at": 1796336981.0001056,
+ "bodies": [
+  "body",
+  "lid",
+  "blue_block",
+  "weapon",
+  "hub",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "weapon_shaft",
+  "weapon_bearing",
+  "lock_pin",
+  "wheel_l0",
+  "wheel_r0",
+  "dm_wheel_l0",
+  "dm_wheel_r0",
+  "guard_l",
+  "guard_r",
+  "fork_l",
+  "fork_r",
+  "el_battery",
+  "el_rx",
+  "el_wesc",
+  "el_switch",
+  "fs_lid_0",
+  "fs_lid_1",
+  "fs_lid_2",
+  "fs_guard_l0",
+  "fs_guard_l1",
+  "fs_guard_l2",
+  "fs_guard_r0",
+  "fs_guard_r1",
+  "fs_guard_r2",
+  "fs_hub_0",
+  "fs_hub_1",
+  "fs_hub_2",
+  "fs_hub_3",
+  "fs_wm_0",
+  "fs_wm_1",
+  "fs_wm_2",
+  "fs_wm_3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -32.0,
+    9.0
+   ],
+   "to": [
+    -4.0,
+    -31.0,
+    16.5
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    4.0,
+    -31.0,
+    16.5
+   ],
+   "to": [
+    -16.0,
+    -52.6,
+    2.5
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    4.0,
+    -31.0,
+    16.5
+   ],
+   "to": [
+    -26.6,
+    -52.5,
+    7.5
+   ]
+  },
+  "w_wesc_m": {
+   "from": [
+    -26.6,
+    -30.5,
+    10.5
+   ],
+   "to": [
+    17.6,
+    24.0,
+    27.7
+   ]
+  },
+  "w_rx_m1": {
+   "from": [
+    16.0,
+    -52.6,
+    14.5
+   ],
+   "to": [
+    5.050000000000001,
+    -34.6,
+    -2.0
+   ]
+  },
+  "w_rx_m2": {
+   "from": [
+    -16.0,
+    -52.6,
+    14.5
+   ],
+   "to": [
+    -5.050000000000001,
+    -34.6,
+    -2.0
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    16.0,
+    -52.6,
+    2.5
+   ],
+   "to": [
+    -26.6,
+    -52.5,
+    13.5
+   ]
+  }
+ }
+}
