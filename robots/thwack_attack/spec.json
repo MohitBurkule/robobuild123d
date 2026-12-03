@@ -6102,7 +6102,7 @@
       "kind": "switch",
       "at": [
         -0.5,
-        -12.5,
+        -6.5,
         -4.5
       ],
       "rot": [
@@ -6566,9 +6566,9 @@
       "slack_mm": 15,
       "via": [
         [
-          0.0,
-          -6.0,
-          -5.0
+          3.5,
+          -4.0,
+          -1.0
         ]
       ]
     },
@@ -6594,14 +6594,7 @@
       "to": "el_wesc.bat",
       "awg": 20,
       "kind": "power",
-      "slack_mm": 15,
-      "via": [
-        [
-          0.0,
-          -6.0,
-          -3.0
-        ]
-      ]
+      "slack_mm": 15
     },
     {
       "id": "w_sig_wesc",
@@ -6618,53 +6611,6 @@
       "awg": 20,
       "kind": "motor",
       "slack_mm": 15,
-      "via": [
-        [
-          0.0,
-          -18.0,
-          -5.0
-        ],
-        [
-          7.0,
-          -18.0,
-          -5.0
-        ],
-        [
-          7.0,
-          -10.0,
-          -5.0
-        ],
-        [
-          10.0,
-          -5.0,
-          -2.0
-        ],
-        [
-          12.0,
-          0.0,
-          0.0
-        ],
-        [
-          12.0,
-          0.0,
-          6.0
-        ],
-        [
-          8.0,
-          0.0,
-          10.0
-        ],
-        [
-          4.0,
-          0.0,
-          18.0
-        ],
-        [
-          2.0,
-          0.0,
-          24.0
-        ]
-      ],
       "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance"
     }
   ],
