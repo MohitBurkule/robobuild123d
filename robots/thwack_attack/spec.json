@@ -4014,7 +4014,7 @@
         "default": 0
       },
       "rotates_with": "weapon",
-      "volume_mm3": 3704.0,
+      "volume_mm3": 1565.2,
       "secondary_ops": [
         "drilled"
       ]
@@ -4885,11 +4885,11 @@
               ],
               [
                 1.0,
-                50
+                48
               ],
               [
                 -1.0,
-                50
+                48
               ]
             ],
             "height": 2.0
@@ -4950,11 +4950,11 @@
               ],
               [
                 1.0,
-                50
+                48
               ],
               [
                 -1.0,
-                50
+                48
               ]
             ],
             "height": 2.0
@@ -5941,21 +5941,22 @@
         "height": 22.2
       },
       "at": [
-        1.15,
-        0.0,
-        30.0
+        0,
+        0,
+        1.15
       ],
       "rot": [
-        0.0,
-        90.0,
-        0.0
+        0,
+        0,
+        0
       ],
       "color": "#9aa3a8",
       "rotates_with": "weapon",
       "volume_mm3": 40.0,
       "stock": "1.5 mm silver steel rod, the motor's own shaft extended",
       "shaft_of": "weapon_motor_stator",
-      "label": "weapon shaft: carries the disc and runs out to the far-side bearing"
+      "label": "weapon shaft: carries the disc and runs out to the far-side bearing",
+      "parent": "weapon"
     },
     {
       "id": "dt_mount_fork_0",
@@ -6141,7 +6142,9 @@
       "rotates_with": "fixed",
       "stator_face": "+x",
       "exposed": true,
-      "exposed_reason": "the outrunner stator is the weapon hub: it stands on the gantry above the deck and the disc's own body shields it radially, so a hit meets steel before it meets the motor"
+      "exposed_reason": "the outrunner stator is the weapon hub: it stands on the gantry above the deck and the disc's own body shields it radially, so a hit meets steel before it meets the motor",
+      "retained": "press_fit",
+      "retained_reason": "keyed seat in weapon_mount, pinned through deck"
     },
     {
       "id": "weapon_motor_can",
@@ -6149,19 +6152,20 @@
       "role": "rotor",
       "catalog": "brotherhobby_tc1404_3800kv__bell",
       "at": [
-        7.25,
-        0.0,
-        30.0
+        0,
+        0,
+        7.25
       ],
       "rot": [
-        0.0,
-        180.0,
-        0.0
+        0,
+        90,
+        0
       ],
       "rotates_with": "weapon",
       "label": "TC1404 bell on the disc axis: the disc clamps to its face and the motor's own shaft runs out to the far-side bearing",
       "exposed": true,
-      "exposed_reason": "the bell is the rotating hub inside the disc stack; the disc covers it from the front and above, so it is a deliberately exposed drive part"
+      "exposed_reason": "the bell is the rotating hub inside the disc stack; the disc covers it from the front and above, so it is a deliberately exposed drive part",
+      "parent": "weapon"
     },
     {
       "id": "lock_pin",
@@ -6912,6 +6916,14 @@
     {
       "file": "diff_thwack_attack.aws77.png",
       "reason": "photo | model | overlay diff sheet for silhouette checking, not a robot render"
+    }
+  ],
+  "allow_overlap": [
+    {
+      "a": "weapon_motor_can",
+      "b": "weapon_motor_stator",
+      "max_depth_mm": 1000.0,
+      "reason": "concentric outrunner bell and stator rotate together about the weapon axis"
     }
   ]
 }
