@@ -3719,8 +3719,7 @@
    "volume_mm3": 61132.0,
    "label": "tub: chassis, side pods and weapon horn printed as one nylon shell",
    "thin_wall_deviation": "Wheel-arch knife edge where the arch cylinder meets the bottom face; the reference chassis has the same thin edge at this location and it is acceptable for the printed part",
-   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners",
-   "scale_mass_g": 47.145
+   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
   },
   {
    "id": "weapon",
@@ -4018,8 +4017,7 @@
    "volume_mm3": 3704.0,
    "secondary_ops": [
     "drilled"
-   ],
-   "scale_mass_g": 12.365
+   ]
   },
   {
    "id": "wheel_l0",
@@ -4366,8 +4364,7 @@
    "print_orientation": "+z",
    "volume_mm3": 3373.0,
    "retained": "press_fit",
-   "label": " | press-fit onto the printed hub, which is clamped on the motor shaft",
-   "scale_mass_g": 3.224
+   "label": " | press-fit onto the printed hub, which is clamped on the motor shaft"
   },
   {
    "id": "wheel_r0",
@@ -4714,8 +4711,7 @@
    "print_orientation": "+z",
    "volume_mm3": 3373.0,
    "retained": "press_fit",
-   "label": " | press-fit onto the printed hub, which is clamped on the motor shaft",
-   "scale_mass_g": 3.224
+   "label": " | press-fit onto the printed hub, which is clamped on the motor shaft"
   },
   {
    "id": "wheel_l1",
@@ -4790,8 +4786,7 @@
    "print_orientation": "+z",
    "volume_mm3": 3345.0,
    "driven": false,
-   "label": "rear idler wheel: free-running on its axle pin, deliberately undriven (the robot is two-wheel drive)",
-   "scale_mass_g": 2.664
+   "label": "rear idler wheel: free-running on its axle pin, deliberately undriven (the robot is two-wheel drive)"
   },
   {
    "id": "wheel_r1",
@@ -4866,8 +4861,7 @@
    "print_orientation": "+z",
    "volume_mm3": 3345.0,
    "driven": false,
-   "label": "rear idler wheel: free-running on its axle pin, deliberately undriven (the robot is two-wheel drive)",
-   "scale_mass_g": 2.664
+   "label": "rear idler wheel: free-running on its axle pin, deliberately undriven (the robot is two-wheel drive)"
   },
   {
    "id": "fork_0",
@@ -4891,11 +4885,11 @@
        ],
        [
         1.0,
-        48.0
+        42.0
        ],
        [
         -1.0,
-        48.0
+        42.0
        ]
       ],
       "height": 2.0
@@ -4932,8 +4926,7 @@
     0,
     0
    ],
-   "color": "#8ab8a0",
-   "scale_mass_g": 2.126
+   "color": "#8ab8a0"
   },
   {
    "id": "fork_1",
@@ -4957,11 +4950,11 @@
        ],
        [
         1.0,
-        48.0
+        42.0
        ],
        [
         -1.0,
-        48.0
+        42.0
        ]
       ],
       "height": 2.0
@@ -4998,8 +4991,7 @@
     0,
     0
    ],
-   "color": "#8ab8a0",
-   "scale_mass_g": 2.126
+   "color": "#8ab8a0"
   },
   {
    "id": "tail_arm",
@@ -5070,8 +5062,7 @@
    "print_orientation": "+z",
    "rotates_with": "fixed",
    "label": "self-righting horn, printed with the tub",
-   "fused_with": "chassis",
-   "scale_mass_g": 3.717
+   "fused_with": "chassis"
   },
   {
    "id": "dt_hub_wheel_l0",
@@ -5395,8 +5386,7 @@
    "fused_with": "wheel_l0",
    "print_orientation": "+z",
    "volume_mm3": 994.0,
-   "retained": "press_fit",
-   "scale_mass_g": 0.773
+   "retained": "press_fit"
   },
   {
    "id": "dt_hub_wheel_r0",
@@ -5720,8 +5710,7 @@
    "fused_with": "wheel_r0",
    "print_orientation": "+z",
    "volume_mm3": 994.0,
-   "retained": "press_fit",
-   "scale_mass_g": 0.773
+   "retained": "press_fit"
   },
   {
    "id": "dt_hub_wheel_l1",
@@ -5795,8 +5784,7 @@
    "color": "#b4b4e6",
    "fused_with": "wheel_l1",
    "print_orientation": "+z",
-   "volume_mm3": 973.0,
-   "scale_mass_g": 0.762
+   "volume_mm3": 973.0
   },
   {
    "id": "dt_axle_wheel_l1",
@@ -5831,8 +5819,7 @@
     0,
     0
    ],
-   "color": "#9aa3a8",
-   "scale_mass_g": 1.094
+   "color": "#9aa3a8"
   },
   {
    "id": "dt_hub_wheel_r1",
@@ -5906,8 +5893,7 @@
    "color": "#b4b4e6",
    "fused_with": "wheel_r1",
    "print_orientation": "+z",
-   "volume_mm3": 973.0,
-   "scale_mass_g": 0.762
+   "volume_mm3": 973.0
   },
   {
    "id": "dt_axle_wheel_r1",
@@ -5942,8 +5928,7 @@
     0,
     0
    ],
-   "color": "#9aa3a8",
-   "scale_mass_g": 1.094
+   "color": "#9aa3a8"
   },
   {
    "id": "dt_shaft_weapon",
@@ -5970,8 +5955,7 @@
    "volume_mm3": 40.0,
    "stock": "1.5 mm silver steel rod, the motor's own shaft extended",
    "shaft_of": "weapon_motor_stator",
-   "label": "weapon shaft: carries the disc and runs out to the far-side bearing",
-   "scale_mass_g": 0.31
+   "label": "weapon shaft: carries the disc and runs out to the far-side bearing"
   },
   {
    "id": "dt_mount_fork_0",
@@ -6079,8 +6063,7 @@
    "fused_with": "chassis",
    "print_orientation": "+z",
    "volume_mm3": 827.0,
-   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners",
-   "scale_mass_g": 0.691
+   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
   },
   {
    "id": "dt_mount_fork_1",
@@ -6188,8 +6171,7 @@
    "fused_with": "chassis",
    "print_orientation": "+z",
    "volume_mm3": 827.0,
-   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners",
-   "scale_mass_g": 0.691
+   "sharp_corners_ok": "Concave corners are intentional structural features of the printed chassis/mount; filleting would weaken the load-bearing sections and the reference design has the same sharp corners"
   },
   {
    "id": "dm_wheel_l0",
@@ -6204,8 +6186,7 @@
     0.0,
     0.0
    ],
-   "catalog": "pololu_hpcb6v_50to1",
-   "scale_mass_g": 9.5
+   "catalog": "pololu_hpcb6v_50to1"
   },
   {
    "id": "dm_wheel_r0",
@@ -6220,8 +6201,7 @@
     0.0,
     180.0
    ],
-   "catalog": "pololu_hpcb6v_50to1",
-   "scale_mass_g": 9.5
+   "catalog": "pololu_hpcb6v_50to1"
   },
   {
    "id": "el_battery",
@@ -6238,8 +6218,7 @@
    ],
    "catalog": "lipo_2s_350",
    "retained": "strap",
-   "retained_reason": "hook-and-loop strap round the pack and the pocket floor; the closed pocket walls stop it shifting under hits",
-   "scale_mass_g": 21.5
+   "retained_reason": "hook-and-loop strap round the pack and the pocket floor; the closed pocket walls stop it shifting under hits"
   },
   {
    "id": "el_esc",
@@ -6259,8 +6238,7 @@
    "retained_reason": "the ESC sits on a hook-and-loop pad taped to the printed floor of its bay, so it cannot slide or lift when the robot is inverted",
    "assembly_ok": {
     "reason": "ESC enters its chassis pocket tilted from the side (RVRN keyhole practice); a straight slide along +X is blocked by the chassis wall, but the tilted entry clears it"
-   },
-   "scale_mass_g": 2.3
+   }
   },
   {
    "id": "el_wesc",
@@ -6276,8 +6254,7 @@
     90.0
    ],
    "catalog": "bbb_ant_esc",
-   "retained": "strap",
-   "scale_mass_g": 3.0
+   "retained": "strap"
   },
   {
    "id": "el_switch",
@@ -6305,8 +6282,7 @@
    "retained_reason": "the power switch is taped down to the printed floor of its pocket with a patch of double-sided tape so it cannot rise or rattle when the robot is inverted",
    "assembly_ok": {
     "reason": "Slide switch enters its chassis pocket tilted from the side (RVRN keyhole practice); a straight lift is blocked by the ESC above, but the tilted entry clears it"
-   },
-   "scale_mass_g": 0.5
+   }
   },
   {
    "id": "weapon_motor_stator",
@@ -6325,8 +6301,7 @@
    "rotates_with": "fixed",
    "stator_face": "+x",
    "exposed": true,
-   "exposed_reason": "the outrunner stator is the weapon hub: it stands on the gantry above the deck and the disc's own body shields it radially, so a hit meets steel before it meets the motor",
-   "scale_mass_g": 4.3
+   "exposed_reason": "the outrunner stator is the weapon hub: it stands on the gantry above the deck and the disc's own body shields it radially, so a hit meets steel before it meets the motor"
   },
   {
    "id": "weapon_motor_can",
@@ -6346,8 +6321,7 @@
    "rotates_with": "weapon",
    "label": "TC1404 bell on the disc axis: the disc clamps to its face and the motor's own shaft runs out to the far-side bearing",
    "exposed": true,
-   "exposed_reason": "the bell is the rotating hub inside the disc stack; the disc covers it from the front and above, so it is a deliberately exposed drive part",
-   "scale_mass_g": 4.3
+   "exposed_reason": "the bell is the rotating hub inside the disc stack; the disc covers it from the front and above, so it is a deliberately exposed drive part"
   },
   {
    "id": "lock_pin",
@@ -6372,8 +6346,7 @@
     -0.0,
     0.0
    ],
-   "volume_mm3": 61.0,
-   "scale_mass_g": 0.369
+   "volume_mm3": 61.0
   },
   {
    "id": "deck_lid",
@@ -6501,8 +6474,7 @@
       ]
      }
     ]
-   },
-   "scale_mass_g": 1.778
+   }
   },
   {
    "id": "weapon_bearing",
@@ -6537,8 +6509,7 @@
      }
     ]
    },
-   "label": "outboard flanged F683ZZ bearing (3 x 7 x 3) pressed in the printed upright: carries the far end of the weapon shaft",
-   "scale_mass_g": 0.864
+   "label": "outboard flanged F683ZZ bearing (3 x 7 x 3) pressed in the printed upright: carries the far end of the weapon shaft"
   },
   {
    "id": "weapon_mount",
@@ -6601,8 +6572,7 @@
      }
     ]
    },
-   "label": "printed weapon mount: the outrunner stator sits in its keyed seat above the deck, pinned through the deck so the motor lifts off for service",
-   "scale_mass_g": 0.891
+   "label": "printed weapon mount: the outrunner stator sits in its keyed seat above the deck, pinned through the deck so the motor lifts off for service"
   },
   {
    "id": "weapon_bearing_mount",
@@ -6665,8 +6635,7 @@
      }
     ]
    },
-   "label": "printed outboard bearing upright: carries the 683 bearing that takes the far end of the weapon shaft, pinned through the deck",
-   "scale_mass_g": 0.683
+   "label": "printed outboard bearing upright: carries the 683 bearing that takes the far end of the weapon shaft, pinned through the deck"
   }
  ],
  "fasteners": [
@@ -6808,21 +6777,21 @@
    "via": [
     [
      0.0,
-     10.0,
+     -18.0,
      -5.0
     ],
     [
-     8.0,
-     -5.0,
+     7.0,
+     -18.0,
      -5.0
     ],
     [
-     8.0,
+     7.0,
      -10.0,
      6.0
     ],
     [
-     8.0,
+     7.0,
      -10.0,
      12.0
     ],
