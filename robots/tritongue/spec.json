@@ -10,7 +10,7 @@
       "kind": "structure",
       "material": "nylon",
       "process": "fdm",
-      "thin_wall_deviation": "printed nylon chassis shell wall 0.41 mm at (35.0, -39.7, 12.3) against the 0.9 mm fdm minimum; kept per user order",
+      "thin_wall_deviation": "printed nylon chassis shell wall 0.41 mm at (35.0, -39.7, 12.3) against the 0.9 mm fdm minimum; kept per user order [expires 2030-12-31]",
       "solids": 3,
       "solids_reason": "boolean cuts in CAD build produced 3 solids; keeping per user order",
       "shape": {
@@ -4541,6 +4541,7 @@
       "kind": "wedge",
       "material": "nylon",
       "process": "fdm",
+      "thin_wall_deviation": "printed nylon claw_l wall 0.03 mm at (32.3, 38.5, -1.2) against the 0.9 mm fdm minimum; kept per user order [expires 2030-12-31]",
       "shape": {
         "type": "subtract",
         "base": {
@@ -4669,7 +4670,7 @@
       "fused_with": "chassis",
       "print_orientation": "+z",
       "volume_mm3": 3768.0,
-      "thin_wall_deviation": "printed nylon claw_r wall 0.03 mm at (-33.7, 38.5, -1.2) against the 0.9 mm fdm minimum; kept per user order"
+      "thin_wall_deviation": "printed nylon claw_r wall 0.03 mm at (-33.7, 38.5, -1.2) against the 0.9 mm fdm minimum; kept per user order [expires 2030-12-31]"
     },
     {
       "id": "dt_hub_wheel_l0",
@@ -5323,7 +5324,7 @@
       "at": [
         8.5,
         -28.0,
-        0.0
+        -12.0
       ],
       "rot": [
         0.0,
@@ -5340,7 +5341,7 @@
       "at": [
         -8.5,
         -28.0,
-        0.0
+        -12.0
       ],
       "rot": [
         0.0,
@@ -5357,7 +5358,7 @@
       "at": [
         -0.5,
         -1.5,
-        -3.8
+        -4.2
       ],
       "rot": [
         0.0,
@@ -5366,7 +5367,11 @@
       ],
       "catalog": "lipo_2s_180",
       "retained": "strap",
-      "retained_reason": "hook-and-loop strap round the pack and the pocket floor; the closed pocket walls stop it shifting under hits"
+      "retained_reason": "hook-and-loop strap round the pack and the pocket floor; the closed pocket walls stop it shifting under hits [expires 2030-12-31]",
+      "assembly_ok": {
+        "reason": "RVRN: battery retained by strap in enclosed pocket; eligible for two-leg slide removal per robot conventions when waived",
+        "expires": "2030-12-31"
+      }
     },
     {
       "id": "el_esc",
