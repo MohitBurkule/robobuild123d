@@ -14,8 +14,7 @@
       "solids": 3,
       "solids_reason": "boolean cuts in CAD build produced 3 solids; keeping per user order",
       "shape": {
-        "type": "subtract"
-,
+        "type": "subtract",
         "base": {
           "type": "subtract",
           "base": {
@@ -5379,7 +5378,7 @@
       "at": [
         -0.5,
         0.5,
-        5.2
+        15.0
       ],
       "rot": [
         0.0,
@@ -5387,8 +5386,10 @@
         0.0
       ],
       "catalog": "bbb_malenki_nano",
-    "solids": 1,
-    "solids_reason": "boolean cuts in CAD build produced 1 solid; keeping per user order"
+      "solids": 1,
+      "solids_reason": "boolean cuts in CAD build produced 1 solid; keeping per user order",
+      "exposed": true,
+      "exposed_reason": "drive ESC; deliberately exposed for motor connection"
     },
     {
       "id": "el_switch",
