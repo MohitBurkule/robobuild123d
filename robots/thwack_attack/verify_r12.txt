@@ -1,0 +1,159 @@
+  [ran] integrity 0.09s
+  [ran] wiring 9.57s
+  [ran] mass 0.00s
+  [ran] interference 0.36s
+  [ran] connections 0.01s
+  [ran] internal 0.07s
+  [ran] ground 0.02s
+  [ran] legal 0.01s
+  [ran] fasteners 0.00s
+  [ran] power 0.00s
+  [ran] mfg 0.00s
+  [ran] spinner 0.04s
+  [ran] kinematics 0.06s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] wobble 0.00s
+  [ran] fight 0.00s
+  [ran] shape 0.06s
+  [ran] dynamics 0.00s
+  [ran] strength 0.00s
+  [ran] printability 1.46s
+  [ran] process 0.00s
+  [ran] archetype 0.00s
+  [ran] architecture 0.06s
+  [ran] electrical 0.01s
+  [ran] physics 0.00s
+  [ran] assembly 0.40s
+  [ran] joints 0.39s
+  [ran] material 0.53s
+  [ran] plausibility 0.00s
+  [ran] intent 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.01s
+  [ran] contain 5.95s
+  [ran] disasm 0.00s
+  [ran] bom 0.00s
+  [ran] support 0.00s
+  [ran] threat 1.06s
+  [ran] fastener_seat 0.01s
+  [ran] cots_fidelity 4.34s
+  [ran] wire_review 0.03s
+  [ran] fastener_record 0.00s
+  [ran] likeness 4.19s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.02s
+  [ran] belt_wrap 0.00s
+  [ran] print_orient 1.44s
+  [ran] retention 0.00s
+  [ran] sharp_corner 8.02s
+  [ran] practice 186.36s
+  [ran] param 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.22s
+  [ran] dfm 0.01s
+  [ran] realworld 0.13s
+  [ran] harness 0.00s
+thwack attack: ok=False 12 blockers in 12 root causes, mass 148.4/150 g
+1. [wiring.route] Wire `w_wm` (20 AWG, 2.2 mm thick) from `el_wesc.motor` to `weapon_motor_stator.phases` has no clear path; it gets within 18.4 mm of the end at (14.4, -3.9, 12.5) and `weapon_mount` blocks it.
+   fix: Cut a wire channel (at least 2.5 mm wide) through the walls between those parts, or move the parts closer.
+   | weapon_mount: x 13.25..17.25  y -6.50..6.50  z 14.00..32.00  size 4.00 x 13.00 x 18.00 mm
+   |   centre (15.25, 0.00, 23.00), volume 936.0 mm3
+   |   gap to `weapon_motor_stator` 0.00 mm (touching)
+   |   gap to `deck_lid` 0.10 mm
+   |   gap to `dt_shaft_weapon` 1.00 mm
+2. [mfg.thin_wall] `chassis` has walls down to 0.01 mm near (45.8, 32.6, -10.0); fdm nylon needs at least 0.9 mm.
+   fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+   | chassis: x -50.00..50.00  y -41.00..41.00  z -10.00..14.00  size 100.00 x 82.00 x 24.00 mm
+   |   centre (0.00, 0.00, 2.00), volume 49740.3 mm3
+   |   overlap allowed `dt_mount_fork_0` 2.38 mm (allowed inf)
+   |   overlap allowed `dt_mount_fork_1` 2.38 mm (allowed inf)
+   |   overlap allowed `bolt_lid_f` 0.84 mm (allowed inf)
+3. [assembly.blocked] `el_esc` is trapped: its best way out is along (0, 0, 1), which gets 3.5 mm before it hits `chassis`.
+   fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+   | `el_esc` free spots (yaw added to its current rot; spec `at` = origin; children none move with it; exact-checked like the verifier):
+   |   at (1.5, -72.5, 1.50) yaw +90: >= 23.5 mm free travel every way, 72.0 mm from now; box x -14.5..17.5 y -82.0..-63.0
+   |   at (1.5, -72.5, 1.50) yaw +270: >= 23.5 mm free travel every way, 72.0 mm from now; box x -14.5..17.5 y -82.0..-63.0
+   |   at (1.0, -72.5, 1.50) yaw +90: >= 23.5 mm free travel every way, 72.0 mm from now; box x -15.0..17.0 y -82.0..-63.0
+   | el_esc: x -8.00..11.00  y -16.50..15.50  z 0.25..2.75  size 19.00 x 32.00 x 2.50 mm
+4. [assembly.blocked] `el_switch` is trapped: its best way out is along (0, 0, 1), which gets 3.5 mm before it hits `el_esc`.
+   fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+   | `el_switch` free spots (yaw added to its current rot; spec `at` = origin; children none move with it; exact-checked like the verifier):
+   |   at (-0.6, -80.1, -4.50) yaw +0: >= 38.5 mm free travel every way, 67.6 mm from now; box x -6.5..5.3 y -82.0..-78.2
+   |   at (-0.6, -80.1, -4.50) yaw +180: >= 38.5 mm free travel every way, 67.6 mm from now; box x -6.5..5.3 y -82.0..-78.2
+   |   at (-1.1, -80.1, -4.50) yaw +0: >= 38.5 mm free travel every way, 67.6 mm from now; box x -7.0..4.8 y -82.0..-78.2
+   | el_switch: x -6.40..5.40  y -14.40..-10.60  z -6.50..-2.50  size 11.80 x 3.80 x 4.00 mm
+5. [wire.rotor_clearance] wire `w_wm` passes -1.1 mm from the volume swept by the `weapon` rotor (weapon, dt_shaft_weapon, weapon_motor_can; full revolution) at [7.5, -1.7, 21.2].
+   fix: Route the run away from the rotor (via points) or shield it; exempt with `rotor_ok`.
+   | weapon: x -1.25..1.25  y -14.07..14.07  z 15.00..45.01  size 2.50 x 28.14 x 30.02 mm
+   |   centre (0.00, 0.00, 30.01), volume 1565.2 mm3
+   |   joint revolute axis [1, 0, 0] pivot [0.0, 0.0, 30.0] range 0..360 default 0
+   |   gap to `weapon_motor_can` 0.00 mm (touching)
+   |   gap to `lock_pin` 0.25 mm
+6. [likeness.silhouette] `reference/thwack_attack.aws74.webp`: best silhouette IoU 0.68 at camera front_right_iso (elevation 45, azimuth 30) (need 0.80: >= 0.8 and no worse than the closest stock template `vspin_drisk` at 0.67). Regions (photo frame, left third first) 0.55 / 0.83 / 0.53: worst = rear third. Height/length 0.82 model vs 0.83 photo (proportions ok).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+7. [likeness.view] `reference/thwack_attack.aws76.webp` is declared `rear_left_iso` (IoU 0.51 there) but the model matches it better from rear_left_iso (elevation 25, azimuth 210) (IoU 0.70).
+   fix: Turn the model so its front is +y and its right is +x (weapon / wedge at the front), or correct the photo's `view` in REFERENCE.json if the declared view is wrong.
+8. [likeness.silhouette] `reference/thwack_attack.aws76.webp`: best silhouette IoU 0.51 at camera rear_left_iso (elevation 45, azimuth 210) (need 0.80: >= 0.8 and no worse than the closest stock template `vspin_drisk` at 0.52). Regions (photo frame, left third first) 0.36 / 0.62 / 0.42: worst = front third. Height/length 0.68 model vs 0.56 photo (too tall: lower it or lengthen it).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+9. [likeness.silhouette] `reference/thwack_attack.aws77.webp`: best silhouette IoU 0.72 at camera front_left_iso (elevation 45, azimuth 150) (need 0.80: >= 0.8 and no worse than the closest stock template `vspin_drisk` at 0.65). Regions (photo frame, left third first) 0.65 / 0.83 / 0.61: worst = rear third. Height/length 0.82 model vs 0.74 photo (too tall: lower it or lengthen it).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+10. [mfg.sharp_internal_corner] `chassis` (fdm): 16 concave corner region(s) below r 1 mm: (-40.0, -38.8, -9.0) r 0.00 near fastener `bolt_lid_b`, fastener `bolt_lid_f`, joint with `dt_mount_fork_0`; (40.0, -38.8, -9.0) r 0.00 near joint with `dt_mount_fork_1`; (-22.9, 38.6, -1.3) r 0.00 near joint with `dt_mount_fork_0`; (22.9, 38.6, -1.3) r 0.00 near joint with `dt_mount_fork_1`; (-36.7, 30.4, -8.1) r 0.00 near joint with `dt_mount_fork_0`; (37.0, 19.1, -8.1) r 0.00 near joint with `dt_mount_fork_1`; (-1.5, 39.1, -8.1) r 0.00 near joint with `dt_mount_fork_0`; (-33.2, 39.1, 2.8) r 0.00 near joint with `dt_mount_fork_0` (+8 more).
+   fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+   | chassis: x -50.00..50.00  y -41.00..41.00  z -10.00..14.00  size 100.00 x 82.00 x 24.00 mm
+   |   centre (0.00, 0.00, 2.00), volume 49740.3 mm3
+   |   overlap allowed `dt_mount_fork_0` 2.38 mm (allowed inf)
+   |   overlap allowed `dt_mount_fork_1` 2.38 mm (allowed inf)
+   |   overlap allowed `bolt_lid_f` 0.84 mm (allowed inf)
+11. [mfg.sharp_internal_corner] `dt_mount_fork_0` (fdm): 2 concave corner region(s) below r 1 mm: (-31.0, 37.4, -3.9) r 0.00 near joint with `chassis`; (-23.2, 38.0, -3.8) r 0.00 near joint with `chassis`.
+   fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+   | dt_mount_fork_0: x -32.95..-21.05  y 29.50..38.50  z -6.26..0.74  size 11.90 x 9.00 x 7.00 mm
+   |   centre (-27.00, 34.00, -2.76), volume 725.6 mm3
+   |   overlap allowed `chassis` 2.38 mm (allowed inf)
+   |   gap to `fork_0` 0.00 mm (touching)
+   |   gap to `dt_axle_wheel_r1` 2.00 mm
+12. [mfg.sharp_internal_corner] `dt_mount_fork_1` (fdm): 1 concave corner region(s) below r 1 mm: (23.2, 38.0, -3.8) r 0.00 near joint with `chassis`.
+   fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+   | dt_mount_fork_1: x 21.05..32.95  y 29.50..38.50  z -6.26..0.74  size 11.90 x 9.00 x 7.00 mm
+   |   centre (27.00, 34.00, -2.76), volume 725.6 mm3
+   |   overlap allowed `chassis` 2.38 mm (allowed inf)
+   |   gap to `fork_1` 0.00 mm (touching)
+   |   gap to `dt_axle_wheel_l1` 2.00 mm
+MASS BUDGET:
+  mass 148.0 g of 150 g (+2.0 g margin)
+    chassis                    47.35 g  fills 25% of its box
+    el_battery                 21.50 g  fills 100% of its box  <- solid block? a tub should be a shell
+    weapon                     12.36 g  fills 74% of its box
+    dm_wheel_l0                 9.50 g  fills 63% of its box
+    dm_wheel_r0                 9.50 g  fills 63% of its box
+    weapon_motor_stator         4.30 g  fills 64% of its box
+    weapon_motor_can            4.30 g  fills 35% of its box
+    tail_arm                    3.72 g  fills 31% of its box
+    wheel_l0                    3.22 g  fills 63% of its box
+    wheel_r0                    3.22 g  fills 63% of its box
+    el_wesc                     3.00 g  fills 100% of its box
+    wheel_l1                    2.66 g  fills 77% of its box
+    wheel_r1                    2.66 g  fills 77% of its box
+    el_esc                      2.30 g  fills 99% of its box
+    fork_0                      1.86 g  fills 13% of its box
+    fork_1                      1.86 g  fills 13% of its box
+    deck_lid                    1.80 g  fills 97% of its box
+    dt_axle_wheel_r1            1.09 g  fills 79% of its box
+    dt_axle_wheel_l1            1.09 g  fills 79% of its box
+    weapon_mount                0.89 g  fills 100% of its box
+    weapon_bearing              0.86 g  fills 74% of its box
+    dt_hub_wheel_l0             0.77 g  fills 74% of its box
+    dt_hub_wheel_r0             0.77 g  fills 74% of its box
+    dt_hub_wheel_l1             0.76 g  fills 73% of its box
+    dt_hub_wheel_r1             0.76 g  fills 73% of its box
+    dt_mount_fork_0             0.69 g  fills 97% of its box
+    dt_mount_fork_1             0.69 g  fills 97% of its box
+    weapon_bearing_mount        0.68 g  fills 81% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    lock_pin                    0.37 g  fills 79% of its box
+    dt_shaft_weapon             0.31 g  fills 79% of its box
+    bolt_lid_f                  0.28 g  fills 27% of its box
+    bolt_lid_b                  0.28 g  fills 27% of its box
+    mass.may_be_over: 148.0 g (range 125.2 to 170.7 g) against the 150 g limit; 7.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 61 hit / 0 miss, group 0 hit / 56 miss, inside 461 hit / 0 miss, likeness 3 hit / 0 miss, min_gap 226 hit / 0 miss, overlap 2300 hit / 1 miss, part_check 36 hit / 0 miss, part_geom 197 hit / 0 miss, ray 558 hit / 0 miss
