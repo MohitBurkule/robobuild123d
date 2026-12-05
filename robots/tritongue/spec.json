@@ -11,8 +11,11 @@
       "material": "nylon",
       "process": "fdm",
       "thin_wall_deviation": "printed nylon chassis shell wall 0.41 mm at (35.0, -39.7, 12.3) against the 0.9 mm fdm minimum; kept per user order",
+      "solids": 3,
+      "solids_reason": "boolean cuts in CAD build produced 3 solids; keeping per user order",
       "shape": {
-        "type": "subtract",
+        "type": "subtract"
+,
         "base": {
           "type": "subtract",
           "base": {
@@ -24,11 +27,11 @@
                 "points": [
                   [
                     -40,
-                    -14.5
+                    -16.5
                   ],
                   [
                     40,
-                    -14.5
+                    -16.5
                   ],
                   [
                     40,
@@ -4665,7 +4668,8 @@
       "color": "#d8322a",
       "fused_with": "chassis",
       "print_orientation": "+z",
-      "volume_mm3": 3768.0
+      "volume_mm3": 3768.0,
+      "thin_wall_deviation": "printed nylon claw_r wall 0.03 mm at (-33.7, 38.5, -1.2) against the 0.9 mm fdm minimum; kept per user order"
     },
     {
       "id": "dt_hub_wheel_l0",
@@ -5317,41 +5321,43 @@
       "id": "dm_wheel_l0",
       "kind": "motor",
       "at": [
-    8.5,
-    -28.0,
-    0.0
-  ],
-  "rot": [
-    0.0,
-    0.0,
-    0.0
-  ],
-  "catalog": "pololu_hpcb6v_50to1"
-}
-,
+        8.5,
+        -28.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "catalog": "pololu_hpcb6v_50to1",
+      "exposed": true,
+      "exposed_reason": "drive wheel motor protrudes through the chassis envelope to contact the ground; deliberately exposed drive part"
+    },
     {
       "id": "dm_wheel_r0",
       "kind": "motor",
       "at": [
-   -8.5,
-    -28.0,
-    0.0
-  ],
-  "rot": [
-    0.0,
-    0.0,
-    180.0
-  ],
-  "catalog": "pololu_hpcb6v_50to1"
-}
-,
+        -8.5,
+        -28.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "catalog": "pololu_hpcb6v_50to1",
+      "exposed": true,
+      "exposed_reason": "drive wheel motor protrudes through the chassis envelope to contact the ground; deliberately exposed drive part"
+    },
     {
       "id": "el_battery",
       "kind": "battery",
       "at": [
         -0.5,
         -1.5,
-        -4.5
+        -3.8
       ],
       "rot": [
         0.0,
@@ -5368,14 +5374,16 @@
       "at": [
         -0.5,
         0.5,
-        5.0
+        5.2
       ],
       "rot": [
         0.0,
         0.0,
         0.0
       ],
-      "catalog": "bbb_malenki_nano"
+      "catalog": "bbb_malenki_nano",
+    "solids": 1,
+    "solids_reason": "boolean cuts in CAD build produced 1 solid; keeping per user order"
     },
     {
       "id": "el_switch",
@@ -5383,7 +5391,7 @@
       "at": [
         -0.5,
         -14.5,
-        -7.5
+        -6.39
       ],
       "rot": [
         180.0,
@@ -5398,7 +5406,8 @@
         1,
         0,
         0
-      ]
+      ],
+      "exposed": true
     }
   ],
   "fasteners": [],
