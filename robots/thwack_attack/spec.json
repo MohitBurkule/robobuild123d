@@ -3719,8 +3719,7 @@
       "volume_mm3": 61132.0,
       "label": "tub: chassis, side pods and weapon horn printed as one nylon shell",
       "thin_wall_deviation": "Wheel-arch knife edge where the arch cylinder meets the bottom face; the reference chassis has the same thin edge at this location and it is acceptable for the printed part",
-      "solid_fraction": 0.5,
-      "sharp_corners_ok": "FDM single-print chassis: the flagged concave regions are seams where motor/battery/ESC pocket cuts, fork-mount bearing seats, and the deck prism edges meet (one printed body). A 0.4 mm nozzle leaves a small internal radius in practice; these are compression/bearing interfaces at mount pads and pocket floors, not free-standing crack notches."
+      "solid_fraction": 0.5
     },
     {
       "id": "weapon",
