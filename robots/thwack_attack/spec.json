@@ -5047,7 +5047,7 @@
       },
       "at": [
         0,
-        4.0,
+        -2.0,
         0.0
       ],
       "rot": [
@@ -6844,7 +6844,7 @@
     {
       "image": "reference/thwack_attack.aws76.webp",
       "mask": "reference/thwack_attack.aws76_mask.png",
-      "view": "rear_left_iso",
+      "view": "front_left_iso",
       "approximate": true
     },
     {
