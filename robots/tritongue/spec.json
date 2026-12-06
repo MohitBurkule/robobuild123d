@@ -10,7 +10,6 @@
       "kind": "structure",
       "material": "nylon",
       "process": "fdm",
-      "thin_wall_deviation": "printed nylon chassis shell wall 0.41 mm at (35.0, -39.7, 12.3) against the 0.9 mm fdm minimum; kept per user order [expires 2030-12-31]",
       "solids": 3,
       "solids_reason": "boolean cuts in CAD build produced 3 solids; keeping per user order",
       "shape": {
@@ -38,11 +37,11 @@
                   ],
                   [
                     0,
-                    30.0
+                    26.0
                   ],
                   [
                     -40,
-                    30.0
+                    26.0
                   ]
                 ],
                 "height": 45.0
@@ -238,8 +237,8 @@
                     "type": "box",
                     "size": [
                       28.5,
-                      18.5,
-                      10.5
+                      16.0,
+                      18.0
                     ]
                   },
                   "at": [
@@ -256,7 +255,7 @@
                 "at": [
                   -0.5,
                   -1.5,
-                  -4.5
+                  0.0
                 ],
                 "rot": [
                   0.0,
@@ -271,9 +270,9 @@
                   "shape": {
                     "type": "box",
                     "size": [
-                      32.5,
-                      19.5,
-                      3.0
+                      30.0,
+                      17.0,
+                      4.0
                     ]
                   },
                   "at": [
@@ -288,9 +287,9 @@
                   ]
                 },
                 "at": [
-                  -0.5,
+                  -2.5,
                   0.5,
-                  4.5
+                  5.5
                 ],
                 "rot": [
                   0.0,
@@ -306,8 +305,8 @@
                     "type": "box",
                     "size": [
                       12.3,
-                      4.3,
-                      4.5
+                      10.0,
+                      8.0
                     ]
                   },
                   "at": [
@@ -322,9 +321,9 @@
                   ]
                 },
                 "at": [
-                  -0.5,
-                  -14.5,
-                  -7.5
+                  0.0,
+                  20.0,
+                  -4.5
                 ],
                 "rot": [
                   180.0,
@@ -350,6 +349,24 @@
                 "rot": [
                   0.0,
                   -0.0,
+                  0.0
+                ]
+              },
+              {
+                "type": "place",
+                "shape": {
+                  "type": "cylinder",
+                  "radius": 1.5,
+                  "height": 40.0
+                },
+                "at": [
+                  0.0,
+                  20.0,
+                  -4.5
+                ],
+                "rot": [
+                  90.0,
+                  0.0,
                   0.0
                 ]
               }
@@ -4123,7 +4140,7 @@
       "at": [
         39.0,
         -28.0,
-        0.0
+        -2.0
       ],
       "rot": [
         0,
@@ -4468,7 +4485,7 @@
       "at": [
         -39.0,
         -28.0,
-        0.0
+        -2.0
       ],
       "rot": [
         0,
@@ -4485,21 +4502,44 @@
       "material": "nylon",
       "process": "fdm",
       "shape": {
-        "type": "place",
-        "shape": {
-          "type": "cylinder",
-          "radius": 15,
-          "height": 50
+        "type": "subtract",
+        "base": {
+          "type": "place",
+          "shape": {
+            "type": "cylinder",
+            "radius": 15,
+            "height": 50
+          },
+          "at": [
+            0,
+            34,
+            14.0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ]
         },
-        "at": [
-          0,
-          34,
-          14.0
-        ],
-        "rot": [
-          0,
-          90,
-          0
+        "cut": [
+          {
+            "type": "place",
+            "shape": {
+              "type": "cylinder",
+              "radius": 13,
+              "height": 50
+            },
+            "at": [
+              0,
+              34,
+              14.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ]
+          }
         ]
       },
       "at": [
@@ -4540,7 +4580,6 @@
       "kind": "wedge",
       "material": "nylon",
       "process": "fdm",
-      "thin_wall_deviation": "printed nylon claw_l wall 0.03 mm at (32.3, 38.5, -1.2) against the 0.9 mm fdm minimum; kept per user order [expires 2030-12-31]",
       "shape": {
         "type": "subtract",
         "base": {
@@ -4617,27 +4656,27 @@
             "points": [
               [
                 25,
-                -14.0
+                -8.0
               ],
               [
                 45,
-                -14.0
-              ],
-              [
-                84,
-                -16.0
+                -8.0
               ],
               [
                 80,
                 -8.0
               ],
               [
+                80,
+                -1.0
+              ],
+              [
                 50,
-                0.0
+                10.0
               ],
               [
                 25,
-                2.0
+                10.0
               ]
             ],
             "height": 6
@@ -4668,8 +4707,7 @@
       "color": "#d8322a",
       "fused_with": "chassis",
       "print_orientation": "+z",
-      "volume_mm3": 3768.0,
-      "thin_wall_deviation": "printed nylon claw_r wall 0.03 mm at (-33.7, 38.5, -1.2) against the 0.9 mm fdm minimum; kept per user order [expires 2030-12-31]"
+      "volume_mm3": 3768.0
     },
     {
       "id": "dt_hub_wheel_l0",
@@ -5321,35 +5359,31 @@
       "id": "dm_wheel_l0",
       "kind": "motor",
       "at": [
-        8.5,
-        -28.0,
-        -12.0
-      ],
-      "rot": [
         0.0,
-        0.0,
-        0.0
-      ],
-      "catalog": "pololu_hpcb6v_50to1",
-      "exposed": true,
-      "exposed_reason": "drive wheel motor protrudes through the chassis envelope to contact the ground; deliberately exposed drive part"
-    },
-    {
-      "id": "dm_wheel_r0",
-      "kind": "motor",
-      "at": [
-        -8.5,
-        -28.0,
-        -12.0
+        10.0,
+        -8.0
       ],
       "rot": [
         0.0,
         0.0,
         180.0
       ],
-      "catalog": "pololu_hpcb6v_50to1",
-      "exposed": true,
-      "exposed_reason": "drive wheel motor protrudes through the chassis envelope to contact the ground; deliberately exposed drive part"
+      "catalog": "pololu_hpcb6v_50to1"
+    },
+    {
+      "id": "dm_wheel_r0",
+      "kind": "motor",
+      "at": [
+        -3.0,
+        -10.0,
+        -10.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "catalog": "pololu_hpcb6v_50to1"
     },
     {
       "id": "el_battery",
@@ -5357,7 +5391,7 @@
       "at": [
         -0.5,
         -1.5,
-        -4.2
+        -4.14
       ],
       "rot": [
         0.0,
@@ -5378,7 +5412,7 @@
       "at": [
         -0.5,
         0.5,
-        15.0
+        5.5
       ],
       "rot": [
         0.0,
@@ -5395,9 +5429,9 @@
       "id": "el_switch",
       "kind": "switch",
       "at": [
-        5.0,
+        0.0,
         20.0,
-        -6.39
+        -4.5
       ],
       "rot": [
         180.0,
