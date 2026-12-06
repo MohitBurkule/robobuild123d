@@ -6844,7 +6844,7 @@
     {
       "image": "reference/thwack_attack.aws76.webp",
       "mask": "reference/thwack_attack.aws76_mask.png",
-      "view": "front_left_iso",
+      "view": "rear_left_iso",
       "approximate": true
     },
     {
