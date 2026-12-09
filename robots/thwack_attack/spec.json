@@ -6615,22 +6615,22 @@
         [
           -0.5,
           10.5,
-          0.0
+          6.0
         ],
         [
-          12.25,
+          7.25,
           10.5,
-          0.0
+          6.0
         ],
         [
-          12.25,
+          7.25,
           0.0,
-          0.0
+          6.0
         ],
         [
-          12.25,
-          -9.0,
-          0.0
+          7.25,
+          0.0,
+          12.0
         ]
       ],
       "rotor_ok": "Wire routes near the weapon rotor but is shielded by the deck lid and weapon disc; the clearance is within the printed housing tolerance"
