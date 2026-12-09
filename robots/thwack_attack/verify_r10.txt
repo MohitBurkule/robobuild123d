@@ -1,0 +1,176 @@
+  [ran] integrity 0.10s
+  [ran] wiring 4.52s
+  [ran] mass 0.00s
+  [ran] interference 0.37s
+  [ran] connections 0.00s
+  [ran] internal 0.07s
+  [ran] ground 0.02s
+  [ran] legal 0.01s
+  [ran] fasteners 0.00s
+  [ran] power 0.00s
+  [ran] mfg 0.00s
+  [ran] spinner 0.04s
+  [ran] kinematics 0.04s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] wobble 0.00s
+  [ran] fight 0.00s
+  [ran] shape 0.05s
+  [ran] dynamics 0.00s
+  [ran] strength 0.00s
+  [ran] printability 1.50s
+  [ran] process 0.00s
+  [ran] archetype 0.00s
+  [ran] architecture 0.03s
+  [ran] electrical 0.01s
+  [ran] physics 0.00s
+  [ran] assembly 0.32s
+  [ran] joints 0.48s
+  [ran] material 0.52s
+  [ran] plausibility 0.00s
+  [ran] intent 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.01s
+  [ran] contain 6.55s
+  [ran] disasm 0.00s
+  [ran] bom 0.00s
+  [ran] support 0.02s
+  [ran] threat 1.10s
+  [ran] fastener_seat 0.01s
+  [ran] cots_fidelity 0.00s
+  [ran] wire_review 0.03s
+  [ran] fastener_record 0.00s
+  [ran] likeness 4.25s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.01s
+  [ran] belt_wrap 0.00s
+  [ran] print_orient 1.46s
+  [ran] retention 0.00s
+  [ran] sharp_corner 8.10s
+  [ran] practice 190.57s
+  [ran] param 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.22s
+  [ran] dfm 0.01s
+  [ran] realworld 0.13s
+  [ran] harness 0.00s
+thwack attack: ok=False 22 blockers in 20 root causes, mass 147.8/150 g
+1. [assembly.blocked] `fork_0` is trapped: its best way out is along (0, 1, 0), which gets 1.4 mm before it hits `chassis`. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+   | fork_0: x -35.26..-23.04  y 36.20..78.41  z -8.14..-1.77  size 12.21 x 42.21 x 6.38 mm
+   |   centre (-29.15, 57.31, -4.96), volume 420.0 mm3
+   |   gap to `chassis` 0.00 mm (touching)
+   |   gap to `dt_mount_fork_0` 0.00 mm (touching)
+   | chassis: x -50.00..50.00  y -41.00..41.00  z -10.00..14.00  size 100.00 x 82.00 x 24.00 mm
+2. [support.loose] `fork_0` is not fastened, press-fit, clamped or captured to the chassis: it slides freely +y ~1 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Screw or clamp it to the chassis, close the open side with a lid/rib to <= 0.2 mm, or declare a real hold (`retained`: press_fit, clamp, strap; or a `connections` entry with that method).
+   | fork_0: x -35.26..-23.04  y 36.20..78.41  z -8.14..-1.77  size 12.21 x 42.21 x 6.38 mm
+   |   centre (-29.15, 57.31, -4.96), volume 420.0 mm3
+   |   gap to `chassis` 0.00 mm (touching)
+   |   gap to `dt_mount_fork_0` 0.00 mm (touching)
+   | fork_1: x 23.04..35.26  y 36.20..78.41  z -8.14..-1.77  size 12.21 x 42.21 x 6.38 mm
+3. [mfg.thin_wall] `chassis` has walls down to 0.00 mm near (47.3, -32.6, -10.0); fdm nylon needs at least 0.9 mm.
+   fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+   | chassis: x -50.00..50.00  y -41.00..41.00  z -10.00..14.00  size 100.00 x 82.00 x 24.00 mm
+   |   centre (0.00, 0.00, 2.00), volume 51542.6 mm3
+   |   overlap allowed `dt_mount_fork_0` 3.38 mm (allowed inf)
+   |   overlap allowed `dt_mount_fork_1` 3.38 mm (allowed inf)
+   |   overlap allowed `bolt_lid_f` 0.84 mm (allowed inf)
+4. [mfg.thin_wall] `wheel_l0` has walls down to 0.70 mm near (48.5, -27.3, 0.8); fdm tpu needs at least 1.2 mm.
+   fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+   | wheel_l0: x 41.50..51.10  y -37.00..-15.00  z -11.00..11.00  size 9.60 x 21.99 x 22.00 mm
+   |   centre (46.30, -26.00, 0.00), volume 2638.4 mm3
+   |   overlap allowed `dt_hub_wheel_l0` 2.34 mm (allowed inf)
+   |   gap to `dm_wheel_l0` 0.00 mm (touching)
+   |   gap to `chassis` 1.00 mm
+5. [mfg.thin_wall] `wheel_r0` has walls down to 0.70 mm near (-48.5, -27.5, -0.0); fdm tpu needs at least 1.2 mm.
+   fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+   | wheel_r0: x -51.10..-41.50  y -37.00..-15.00  z -11.00..11.00  size 9.60 x 21.99 x 22.00 mm
+   |   centre (-46.30, -26.00, 0.00), volume 2638.4 mm3
+   |   overlap allowed `dt_hub_wheel_r0` 2.34 mm (allowed inf)
+   |   gap to `dm_wheel_r0` 0.00 mm (touching)
+   |   gap to `chassis` 1.00 mm
+6. [spinner.bearing] `weapon`: shaft `dt_shaft_weapon` is held only 0.0 mm on one side and 0.0 mm on the other (need 3 mm each). A hit's side load goes into a hobby motor bearing or a loose shaft.
+   fix: Run one `shaft` part through the weapon bore and into a hole or bearing seat in structure on both sides (3 mm or more each), forks thick enough to stay stiff (5-6 mm).
+   | weapon: x -1.25..1.25  y -14.07..14.07  z 15.00..45.01  size 2.50 x 28.14 x 30.02 mm
+   |   centre (0.00, 0.00, 30.01), volume 1565.2 mm3
+   |   joint revolute axis [1, 0, 0] pivot [0.0, 0.0, 30.0] range 0..360 default 0
+   |   gap to `dt_shaft_weapon` 0.00 mm (touching)
+   |   gap to `lock_pin` 0.25 mm
+7. [kin.bearing_count] dt_shaft_weapon+weapon rests on 0 bearing(s) and 0 motor rotor link(s); it needs two supports along the axis.
+   fix: Add bearings (one each side) joined to the shaft/hub and pressed into the structure.
+   | dt_shaft_weapon: x -10.00..10.00  y -1.50..1.50  z 28.50..31.50  size 20.00 x 3.00 x 3.00 mm
+   |   centre (0.00, -0.00, 30.00), volume 141.4 mm3
+   |   parent weapon (moves with it)
+   |   gap to `weapon` 0.00 mm (touching)
+   | weapon: x -1.25..1.25  y -14.07..14.07  z 15.00..45.01  size 2.50 x 28.14 x 30.02 mm
+8. [kin.torque_path] No motor rotor is joined to dt_shaft_weapon+weapon (and no belt links it to one).
+   fix: Join the weapon hub to the motor bell/shaft (screws, dowels, key) or add a belt to a driven pulley.
+   | dt_shaft_weapon: x -10.00..10.00  y -1.50..1.50  z 28.50..31.50  size 20.00 x 3.00 x 3.00 mm
+   |   centre (0.00, -0.00, 30.00), volume 141.4 mm3
+   |   parent weapon (moves with it)
+   |   gap to `weapon` 0.00 mm (touching)
+   | weapon: x -1.25..1.25  y -14.07..14.07  z 15.00..45.01  size 2.50 x 28.14 x 30.02 mm
+9. [assembly.blocked] `el_esc` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`.
+   fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+   | `el_esc` free spots (yaw added to its current rot; spec `at` = origin; children none move with it; exact-checked like the verifier):
+   |   at (1.5, -72.5, 1.50) yaw +90: >= 23.5 mm free travel every way, 72.0 mm from now; box x -14.5..17.5 y -82.0..-63.0
+   |   at (1.5, -72.5, 1.50) yaw +270: >= 23.5 mm free travel every way, 72.0 mm from now; box x -14.5..17.5 y -82.0..-63.0
+   |   at (1.0, -72.5, 1.50) yaw +90: >= 23.5 mm free travel every way, 72.0 mm from now; box x -15.0..17.0 y -82.0..-63.0
+   | el_esc: x -8.00..11.00  y -16.50..15.50  z 0.25..2.75  size 19.00 x 32.00 x 2.50 mm
+10. [assembly.blocked] `el_switch` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`.
+   fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+   | `el_switch` free spots (yaw added to its current rot; spec `at` = origin; children none move with it; exact-checked like the verifier):
+   |   at (-0.6, -80.1, -4.50) yaw +0: >= 38.5 mm free travel every way, 67.6 mm from now; box x -6.5..5.3 y -82.0..-78.2
+   |   at (-0.6, -80.1, -4.50) yaw +180: >= 38.5 mm free travel every way, 67.6 mm from now; box x -6.5..5.3 y -82.0..-78.2
+   |   at (-1.1, -80.1, -4.50) yaw +0: >= 38.5 mm free travel every way, 67.6 mm from now; box x -7.0..4.8 y -82.0..-78.2
+   | el_switch: x -6.40..5.40  y -14.40..-10.60  z -6.50..-2.50  size 11.80 x 3.80 x 4.00 mm
+11. [support.loose] `dm_wheel_l0` (moving as one with `wheel_l0`, `dt_hub_wheel_l0`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely +x >=10 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles.
+   fix: Screw or clamp it to the chassis, close the open side with a lid/rib to <= 0.2 mm, or declare a real hold (`retained`: press_fit, clamp, strap; or a `connections` entry with that method).
+   | dm_wheel_l0: x 12.50..48.00  y -32.00..-20.00  z -5.00..5.00  size 35.50 x 12.00 x 10.00 mm
+   |   centre (30.25, -26.00, 0.00), volume 2702.4 mm3
+   |   port terminals: (12.50, -26.00, 0.00)
+   |   gap to `wheel_l0` 0.00 mm (touching)
+   |   gap to `dt_hub_wheel_l0` 0.00 mm (touching)
+12. [support.loose] `dm_wheel_r0` (moving as one with `wheel_r0`, `dt_hub_wheel_r0`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely -x >=10 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles.
+   fix: Screw or clamp it to the chassis, close the open side with a lid/rib to <= 0.2 mm, or declare a real hold (`retained`: press_fit, clamp, strap; or a `connections` entry with that method).
+   | dm_wheel_r0: x -48.00..-12.50  y -32.00..-20.00  z -5.00..5.00  size 35.50 x 12.00 x 10.00 mm
+   |   centre (-30.25, -26.00, 0.00), volume 2702.4 mm3
+   |   port terminals: (-12.50, -26.00, 0.00)
+   |   gap to `wheel_r0` 0.00 mm (touching)
+   |   gap to `dt_hub_wheel_r0` 0.00 mm (touching)
+... 8 more root causes (fix these first, then re-run)
+MASS BUDGET:
+  mass 147.0 g of 150 g (+3.0 g margin)
+    chassis                    49.07 g  fills 26% of its box
+    el_battery                 21.50 g  fills 100% of its box  <- solid block? a tub should be a shell
+    weapon                     12.36 g  fills 74% of its box
+    dm_wheel_l0                 9.50 g  fills 63% of its box
+    dm_wheel_r0                 9.50 g  fills 63% of its box
+    weapon_motor                8.60 g  fills 53% of its box
+    tail_arm                    3.72 g  fills 31% of its box
+    el_wesc                     3.00 g  fills 100% of its box
+    wheel_l0                    2.69 g  fills 57% of its box
+    wheel_r0                    2.69 g  fills 57% of its box
+    wheel_l1                    2.66 g  fills 77% of its box
+    wheel_r1                    2.66 g  fills 77% of its box
+    el_esc                      2.30 g  fills 99% of its box
+    fork_0                      1.86 g  fills 13% of its box
+    fork_1                      1.86 g  fills 13% of its box
+    deck_lid                    1.84 g  fills 99% of its box
+    dt_shaft_weapon             1.12 g  fills 79% of its box
+    dt_axle_wheel_r1            1.09 g  fills 79% of its box
+    dt_axle_wheel_l1            1.09 g  fills 79% of its box
+    dt_hub_wheel_l0             0.77 g  fills 74% of its box
+    dt_hub_wheel_r0             0.77 g  fills 74% of its box
+    dt_hub_wheel_l1             0.76 g  fills 73% of its box
+    dt_hub_wheel_r1             0.76 g  fills 73% of its box
+    dt_mount_fork_0             0.69 g  fills 97% of its box
+    dt_mount_fork_1             0.69 g  fills 97% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    lock_pin                    0.37 g  fills 79% of its box
+    bolt_lid_f                  0.28 g  fills 27% of its box
+    bolt_lid_b                  0.28 g  fills 27% of its box
+    mass.may_be_over: 147.0 g (range 124.5 to 169.6 g) against the 150 g limit; 7.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 14 hit / 0 miss, group 0 hit / 56 miss, inside 368 hit / 0 miss, likeness 3 hit / 0 miss, min_gap 187 hit / 0 miss, overlap 1920 hit / 0 miss, part_check 32 hit / 0 miss, part_geom 192 hit / 0 miss, ray 513 hit / 0 miss
