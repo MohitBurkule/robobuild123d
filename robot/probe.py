@@ -32,6 +32,20 @@ def _fmt_box(b):
     return f"x {lo[0]:.2f}..{hi[0]:.2f}  y {lo[1]:.2f}..{hi[1]:.2f}  z {lo[2]:.2f}..{hi[2]:.2f}"
 
 
+def _gap(a, b, near):
+    """measure.min_gap, or (when a mesh is not a closed manifold) the vertex-to-surface distance both ways."""
+    from . import measure
+    try:
+        return measure.min_gap(a, b, near)
+    except Exception:
+        import trimesh
+        if not measure.aabb_overlap(a.aabb, b.aabb, near):
+            return float("inf")
+        d = min(float(np.min(trimesh.proximity.closest_point(b.mesh, a.mesh.vertices)[1])),
+                float(np.min(trimesh.proximity.closest_point(a.mesh, b.mesh.vertices)[1])))
+        return d if d < near else float("inf")
+
+
 def neighbours(w, body, r, near=NEAR_MM):
     """[(other id, gap mm (0 = touching), overlap depth mm)] for bodies within `near`."""
     from . import measure
@@ -41,14 +55,18 @@ def neighbours(w, body, r, near=NEAR_MM):
     for o in w.bodies:
         if o.id == body.id or o.is_wire or not measure.aabb_overlap(body.aabb, o.aabb, near):
             continue
-        ov = measure.overlap(body, o)
+        try:
+            ov = measure.overlap(body, o)
+        except Exception as e:  # a non-manifold mesh must not kill the probe
+            out.append((o.id, float("nan"), 0.0, f"overlap not measured ({type(e).__name__}: its mesh is not a closed manifold)"))
+            continue
         if ov is not None and ov.depth > 1e-4:
             out.append((o.id, 0.0, float(ov.depth), allowed_depth(r, body, o)))
             continue
-        g = measure.min_gap(body, o, near)
+        g = _gap(body, o, near)
         if np.isfinite(g):
             out.append((o.id, float(g), 0.0, allowed_depth(r, body, o)))
-    return sorted(out, key=lambda t: (t[1], -t[2]))
+    return sorted(out, key=lambda t: (np.nan_to_num(t[1], nan=1e9), -t[2]))
 
 
 def part_report(s, r, w, pid):
@@ -71,7 +89,9 @@ def part_report(s, r, w, pid):
         if rp.part.parent:
             lines.append(f"  parent {rp.part.parent} (moves with it)")
     for oid, gap, depth, allow in neighbours(w, b, r):
-        if depth > 0:
+        if isinstance(allow, str):
+            lines.append(f"  `{oid}`: {allow}")
+        elif depth > 0:
             tag = "OVERLAP" if depth > allow else "overlap allowed"
             lines.append(f"  {tag} `{oid}` {depth:.2f} mm (allowed {allow:.2f})")
         else:
@@ -99,11 +119,14 @@ def joint_sweep(s, r, jid, n=24):
             for o in w.bodies:
                 if o.id in moving or o.is_wire or not measure.aabb_overlap(a.aabb, o.aabb, NEAR_MM):
                     continue
-                ov = measure.overlap(a, o)
+                try:
+                    ov = measure.overlap(a, o)
+                except Exception:  # non-manifold mesh: fall back to the surface gap
+                    ov = None
                 if ov is not None and ov.depth > 1e-4:
                     m = -float(ov.depth)
                 else:
-                    g = measure.min_gap(a, o, NEAR_MM)
+                    g = _gap(a, o, NEAR_MM)
                     if not np.isfinite(g):
                         continue
                     m = float(g)
