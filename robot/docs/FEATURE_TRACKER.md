@@ -2,7 +2,10 @@
 
 Working branch for the post-roadmap feature blitz. Status: `[x]` done (with tests),
 `[~]` partial, `[ ]` not started. Each item lands as its own commit on this branch;
-this file is updated as items complete. Numbering follows the review that proposed
+this file is updated as items complete.
+
+**Closed out 2026-12-17:** the tracking PR (#82) is merged with the `[x]` items. The `[ ]` / `[~]` items below
+are not started or partial and stay open as follow-ups (each needs its own PR); this table is their list. Numbering follows the review that proposed
 the plan (2026-11-14, after the 80-PR merge campaign).
 
 ## A. Finish what is half-built
