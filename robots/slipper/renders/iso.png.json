@@ -1,21 +1,80 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/slipper/spec.json",
- "rendered_at": 1795042774.7035148,
+ "spec": "/tmp/w_slipper/robots/slipper/spec.json",
+ "rendered_at": 1797513161.5155764,
  "bodies": [
   "chassis",
   "wheel_l0",
   "wheel_r0",
   "flipper",
-  "plate_screw_a",
-  "plate_screw_b",
   "dt_hub_wheel_l0",
-  "dt_axle_wheel_l0",
-  "dt_nut_wheel_l0",
   "dt_hub_wheel_r0",
-  "dt_axle_wheel_r0",
-  "dt_nut_wheel_r0",
-  "dt_screw_0",
-  "dt_screw_1"
+  "dm_wheel_l0",
+  "dm_wheel_r0",
+  "el_battery",
+  "el_rx_esc",
+  "el_switch",
+  "wa_act"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.013,
+    11.017,
+    -1.989
+   ],
+   "to": [
+    -4.0,
+    -49.5,
+    -3.0
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    -49.5,
+    -3.0
+   ],
+   "to": [
+    -11.987,
+    -22.983,
+    -4.489
+   ]
+  },
+  "w_m1": {
+   "from": [
+    11.013,
+    -14.983,
+    -4.489
+   ],
+   "to": [
+    2.6000000000000014,
+    -35.0,
+    0.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -11.987,
+    -14.983,
+    -4.489
+   ],
+   "to": [
+    -2.6000000000000014,
+    -35.0,
+    0.0
+   ]
+  },
+  "w_wpn": {
+   "from": [
+    11.013,
+    -22.983,
+    -4.489
+   ],
+   "to": [
+    -11.5,
+    -44.0,
+    19.5
+   ]
+  }
+ }
 }
