@@ -41,7 +41,8 @@ def frame_params(h, user: dict | None = None) -> dict:
     """Default body box for a hypothesis (user `outline`/`height` override)."""
     user = user or {}
     R = h.wheel_dia / 2
-    zb = -max(7.7, R - 4.0)
+    # body bottom 2 mm above the wheel bottom at most (small wheels: the 7.7 mm default would drag on the floor)
+    zb = -max(min(7.7, R - 2.0), R - 4.0)
     zt = min(10.0, R - 1.5) if h.invertible else 10.0
     p = {"axle_y": -16.0, "y0": -40.0, "y1": 36.0, "zb": zb, "zt": zt, "floor_z": -R}
     if h.weapon == "hspin_bar":

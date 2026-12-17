@@ -427,7 +427,9 @@ def _standoff_mount(plan, side, label, xs):
 def fork_sites(plan):
     f = plan.frame
     y_root = f.y1 - FORK_ROOT
-    return [(side, sgn, yy, f.zb + 4.5) for side, sgn in (("l", 1), ("r", -1)) for yy in (y_root + 4.0, f.y1 - 4.0)]
+    # r 3 boss in the bottom half: its top stays >= 0.2 mm under the z = 0 seam (a shallow body raises zb + 4.5)
+    z = min(f.zb + 4.5, -3.2)
+    return [(side, sgn, yy, z) for side, sgn in (("l", 1), ("r", -1)) for yy in (y_root + 4.0, f.y1 - 4.0)]
 
 
 def on_axle(plan) -> bool:

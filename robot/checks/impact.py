@@ -107,7 +107,11 @@ def run(ctx):
         omega_lift = m_kg * 9.81 * (track / 2000.0 / 2) / (i_w * omega * gyro)
         frac = TURN_RATE_RAD_S / omega_lift if omega_lift > 0 else float("inf")
         ctx.metrics["gyro_lift_yaw_rad_s"] = round(omega_lift, 2)
-        fam = str(ctx.metrics.get("combat.family") or "").lower()
+        # the declared family straight from the spec (archetype / robot_type): the `combat.family` metric is only set
+        # when the combat group ran, and the inner tier skips it - a missing metric must not flip a vspin to BLOCKER
+        from .combat_ground import family as _family
+        spec = getattr(getattr(ctx, "r", None), "spec", None)
+        fam = str(ctx.metrics.get("combat.family") or (_family(spec)[0] if spec is not None else "")).lower()
         vert_kind = "vspin" in fam
         if frac >= LIFT_BLOCK_X and vert_kind:
             out.append(fail("impact.gyro_lift", G, WARNING, "Hard turns lift the wheels (the vertical-spinner stutter trade-off)",

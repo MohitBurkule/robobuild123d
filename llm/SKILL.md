@@ -5,7 +5,7 @@ Units are mm and degrees; X lateral (left +x), Y forward, Z up; wheel centres at
 
 ## Workflow (the whole skill is this loop)
 
-1. Start from a template, never a blank file: `robot template wedge_2wd > spec.json` (templates: revron, revron_ant, wedge_2wd).
+1. Start from a template, never a blank file: `robot template wedge_2wd > spec.json` (templates: hspin_bar, revron, revron_ant, vspin_drisk, wedge_2wd).
 2. `robot verify spec.json --json report.json` - exit 0 means the design gate passed.
 3. Read the failures with `robot llm-report report.json` (compact, blockers first, each with `fixes`).
    Re-run it with `--prev last_report.json` to see the delta: `fixed` / `new` / `still` finding ids, and the mass move.
@@ -102,6 +102,11 @@ What each id prefix means (from `robot explain`):
 - `asm_dump.` Comparison with the SolidWorks assembly dump (order, mates, counts).
 - `robust.` Robustness sweep: a param or COTS swap variant failed to build or verify.
 - `harness.` Planned wiring harness (robot/wiring): nets, connectors, service loops.
+- `wobble.` MuJoCo check of the spinning weapon: mass imbalance, mount flex under spin and on a hit, and the real-mesh swept clearance while it wobbles. Balance the weapon, stiffen the mount, or open clearance.
+- `fight.` Fight-sim readiness: the spec needs a `sim` block and weld break forces so robot/fight can simulate hits. Add the missing sim data.
+- `likeness.` A copy of a real robot must look like its reference photos and not just a template. Match the silhouette and proportions to the photos.
+- `photopose.` Warnings from fitting the CAD to a reference photo (camera pose, depth). A bad fit means the CAD proportions or the photo metadata disagree.
+- `realworld.` Real-build and real-fight gaps the geometry checks miss: wires outside the shell, wheel slip, wire gauge, strain relief, connectors, screw locking, LiPo protection, heat, radio range, LEDs. Fix the named gap in the build.
 - `thermal.` Thermal/voltage-sag budget: the pack's voltage under peak current (nominal minus I x internal resistance) must stay above 3.3 V per cell or the receiver/ESC browns out mid-fight. Bigger pack (more mAh / lower resistance) or less peak current.
 - `impact.` Hit reaction: gyroscopic wheel-lift when turning with a spun-up weapon (turn rate above the lift threshold rolls the robot), hop when a vertical spinner lands a hit, and yaw spin-out from a horizontal spinner. Slow the turn rate, lower the weapon speed, or widen the track.
 - `requirements.` A requirement the user declared (speed, force, energy, budget) is not met by the design.
@@ -136,6 +141,8 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `kinematics` | full |
 | `tension` | inner |
 | `targets` | inner | - the spec's own declared target dimensions
+| `wobble` | full | - MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance
+| `fight` | inner | - fight-sim readiness: spec `sim` block, weld break forces (robot/fight)
 | `shape` | inner |
 | `dynamics` | inner |
 | `strength` | inner |
@@ -144,7 +151,6 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `archetype` | full |
 | `architecture` | full |
 | `electrical` | inner |
-| `combat` | inner |
 | `physics` | inner | - closed-form weapon/drive/power physics (robot/checks/physics), UNTESTED
 | `thermal` | inner | - thermal.*: pack sag / brownout at peak current (robot/checks/thermal)
 | `impact` | inner | - impact.*: gyro wheel-lift, hop, spin-out yaw from the weapon metrics
@@ -160,7 +166,6 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `fit` | inner |
 | `contain` | full |
 | `disasm` | full |
-| `coverage` | full |
 | `bom` | inner | - lock part, O-ring stock, wire cut, switch; its reference.* findings are parity
 | `support` | full |
 | `threat` | full |
@@ -168,6 +173,8 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `cots_fidelity` | full | - vs catalog feature tables; cots.motor_volume (vs STEP) is parity
 | `wire_review` | inner |
 | `fastener_record` | inner |
+| `likeness` | inner | - (inactive on Revron; ~8 s per edit, ~80 s first run) copy of a real robot: not a template, looks like its photos (robot/checks/likeness.py)
+| `photopose` | inner | - warnings: CAD vs reference photo camera/depth fit (robot/checks/photopose.py)
 | `drive_recess` | inner |
 | `belt_wrap` | inner |
 | `print_orient` | full |
@@ -178,6 +185,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `waiver_audit` | inner | - waiver.*: every opt-out has a reason and an expiry, none blanket, budget
 | `geom` | inner | - geom.*: tiny edges, sliver faces, near-miss steps / holes, off-axis faces
 | `dfm` | inner | - dfm.*: per-process manufacturability not covered by printability / process
+| `realworld` | inner | - real-build/fight gaps: wire.outside, slip, gauge, strain relief, connector, screw lock, LiPo gaps, heat, RF, LED
 | `harness` | full | - robot/wiring: planned harness (opt-in: spec harness.enabled)
 | `requirements` | inner | - requirements.*: the spec's declared requirements vs measured metrics
 | `engagement` | inner | - engagement.*: screw length vs the clamped stack, engagement % of d (G3)
@@ -191,7 +199,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 ## Guide sections
 
 The full guide is `robot guide` (or `robot guide "<section>"` for one). Sections:
-`Commands`, `Spec layout (all keys optional except parts)`, `Rules checked (AWS 2025)`, `Common mistakes the verifier catches`, `Tips`, `Rules the tool enforces that are easy to miss`, `Process (how each made part is manufactured)`, `Reference photos (does it look like the real robot?)`, `Engineering defaults (screwed joints; checked by `joints.*`)`, `Material placement (checked by `material.*`)`, `Combat design rules (ground game; checked by `combat.R*`)`, `Reference proportions and reference CAD (checked by `reference.feature_ratio`, `reference_cad.*`, `plausibility.density`)`, `Design rules learned from reference matching (Revron/RVRN audit, 2026-10)`, `Modelling a part from a reference STEP (lessons from review/code/MISSES.md, 2026-10)`, `Sharp internal corners are opt-OUT (`mfg.sharp_internal_corner`, robot/checks/sharp_corner.py)`, `Design intent: check what a feature is FOR (`intent.*`, `intent` list in the spec)`, `Bought-in sizes, fit, containment, disassembly and coverage (`cots.*`, `fit.*`, `contain.*`, `disasm.*`, `coverage.*`)`, `Template engine (`robot gen`)`, `Reference BOM and build-guide details (`bom` group)`, `Combat failure modes (checked by `threat.CF-*`, `threat.CFX-*`)`, `Design-review gates (groups `ref_map`, `cots_fidelity`, `wire_review`, `fastener_record`, `belt_wrap`, `print_orient`)`, `Support in every orientation (`support.loose`)`, `CAD authoring tools (`robot/cad`): remove recurring modelling mistakes`, `Parametric build code (`param.*`, group `param`, opt out with `review.param.enabled: false`)`, `Geometry sanity (`geom.*`, group `geom`, per check opt out with `geom_ok`)`, `Waiver audit (`waiver.*`, group `waiver_audit`)`, `Manufacturability drafts (`dfm.*`, group `dfm`, per check opt out with `dfm_ok`)`, `Thermal and brownout (`thermal.*`, group `thermal`)`, `Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)`, `Dead pose (`rest.*`, group `rest`)`, `Clearance at rest (`clearance.*`, group `clearance`)`, `Between-fight service (`service.*`, group `service`)`, `Named fits (`robot/fits.py`)`, `Slice-based mass & print-time estimate (`robot/slice_est.py`)`, `DXF sheet/turned-part order pack (`robot/dxf_order.py`)`, `Requirements block (`requirements.*`, group `requirements`)`, `Fastener engagement vs the clamped stack (`engagement.*`, group `engagement`)`, `Tool access for every fastener (`tool_access.*`, group `tool_access`)`, `Wire chafe, bend radius, strain relief (`wire_care.*`, group `wire_care`)`, `RF placement (`rf.*`, group `rf`)`, `COM over the drive contact patch (`traction.*`, group `traction`)`, `Builder profile (`builder.*`, group `builder`)`, `Fixing collisions without hand maths (jiggle)`
+`Commands`, `Spec layout (all keys optional except parts)`, `Rules checked (AWS 2025)`, `Common mistakes the verifier catches`, `Outline details and windows from the photo (looks)`, `Tips`, `Rules the tool enforces that are easy to miss`, `Process (how each made part is manufactured)`, `Reference photos (does it look like the real robot?)`, `Engineering defaults (screwed joints; checked by `joints.*`)`, `Material placement (checked by `material.*`)`, `Combat design rules (ground game; checked by `combat.R*`)`, `Reference proportions and reference CAD (checked by `reference.feature_ratio`, `reference_cad.*`, `plausibility.density`)`, `Design rules learned from reference matching (Revron/RVRN audit, 2026-10)`, `Modelling a part from a reference STEP (lessons from review/code/MISSES.md, 2026-10)`, `Sharp internal corners are opt-OUT (`mfg.sharp_internal_corner`, robot/checks/sharp_corner.py)`, `Design intent: check what a feature is FOR (`intent.*`, `intent` list in the spec)`, `Bought-in sizes, fit, containment, disassembly and coverage (`cots.*`, `fit.*`, `contain.*`, `disasm.*`, `coverage.*`)`, `Template engine (`robot gen`)`, `Reference BOM and build-guide details (`bom` group)`, `Combat failure modes (checked by `threat.CF-*`, `threat.CFX-*`)`, `Design-review gates (groups `ref_map`, `cots_fidelity`, `wire_review`, `fastener_record`, `belt_wrap`, `print_orient`)`, `Support in every orientation (`support.loose`)`, `CAD authoring tools (`robot/cad`): remove recurring modelling mistakes`, `Parametric build code (`param.*`, group `param`, opt out with `review.param.enabled: false`)`, `Geometry sanity (`geom.*`, group `geom`, per check opt out with `geom_ok`)`, `Waiver audit (`waiver.*`, group `waiver_audit`)`, `Manufacturability drafts (`dfm.*`, group `dfm`, per check opt out with `dfm_ok`)`, `Thermal and brownout (`thermal.*`, group `thermal`)`, `Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)`, `Dead pose (`rest.*`, group `rest`)`, `Clearance at rest (`clearance.*`, group `clearance`)`, `Between-fight service (`service.*`, group `service`)`, `Named fits (`robot/fits.py`)`, `Slice-based mass & print-time estimate (`robot/slice_est.py`)`, `DXF sheet/turned-part order pack (`robot/dxf_order.py`)`, `Requirements block (`requirements.*`, group `requirements`)`, `Fastener engagement vs the clamped stack (`engagement.*`, group `engagement`)`, `Tool access for every fastener (`tool_access.*`, group `tool_access`)`, `Wire chafe, bend radius, strain relief (`wire_care.*`, group `wire_care`)`, `RF placement (`rf.*`, group `rf`)`, `COM over the drive contact patch (`traction.*`, group `traction`)`, `Builder profile (`builder.*`, group `builder`)`, `Photo details that keep the outline (`robot plate`, `robot colors`)`, `Fixing collisions without hand maths (jiggle)`, `Look it up, don't guess`, `Copying a real robot (`reference_copy`)`, `Photo pose (`robot pose-photo SPEC`)`
 
 ## Examples (in this pack, `examples/`)
 

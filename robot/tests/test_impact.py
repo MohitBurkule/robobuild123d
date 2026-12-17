@@ -54,6 +54,8 @@ def test_heavy_vertical_weapon_turn_is_the_stutter_tradeoff():
 
 def test_heavy_weapon_unknown_orientation_still_blocks_on_gyro_lift():
     m = _ctx(_metrics(energy=12.0, rpm=20000.0, mass=150.0, orient=""), track_mm=90.0)
+    f = next(f for f in impact.run(m) if f.id == "impact.gyro_lift")
+    assert f.severity == "blocker"
 
 
 def test_horizontal_axis_without_vspin_family_still_blocks():
@@ -88,3 +90,15 @@ def test_ok_path_when_all_margins_fine():
     m = _ctx(_metrics(energy=0.5, rpm=6000.0), track_mm=150.0)
     out = impact.run(m)
     assert [f.id for f in out] == ["impact.ok"] and not m.not_checked
+
+
+def test_vspin_family_read_from_spec_when_combat_group_skipped():
+    """The inner tier skips the combat group, so `combat.family` is absent: impact reads the declared archetype from
+    the spec and a vertical spinner's stutter-turn lift stays a WARNING (not a fail-closed BLOCKER)."""
+    m = _ctx(_metrics(energy=12.0, rpm=20000.0, mass=150.0, orient="horizontal"), track_mm=90.0)
+    m.r = SimpleNamespace(parts=[], spec=SimpleNamespace(raw={"archetype": "vertical_spinner_forks"}, robot_type=None, parts=[]))
+    f = next(f for f in impact.run(m) if f.id == "impact.gyro_lift")
+    assert f.severity == "warning"
+    m.r = SimpleNamespace(parts=[], spec=SimpleNamespace(raw={"archetype": "horizontal_spinner"}, robot_type=None, parts=[]))
+    f = next(f for f in impact.run(m) if f.id == "impact.gyro_lift")
+    assert f.severity == "blocker"
