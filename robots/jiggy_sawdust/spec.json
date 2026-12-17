@@ -180,19 +180,61 @@
            {
             "type": "place",
             "shape": {
-             "type": "cylinder",
-             "radius": 9.4,
-             "height": 16.6
+             "type": "union",
+             "items": [
+              {
+               "type": "place",
+               "shape": {
+                "type": "box",
+                "size": [
+                 23.6,
+                 12.6,
+                 23.3
+                ]
+               },
+               "at": [
+                0,
+                0,
+                0
+               ],
+               "rot": [
+                0,
+                0,
+                0
+               ]
+              },
+              {
+               "type": "place",
+               "shape": {
+                "type": "box",
+                "size": [
+                 32.6,
+                 12.6,
+                 3.1
+                ]
+               },
+               "at": [
+                0,
+                0,
+                6.9
+               ],
+               "rot": [
+                0,
+                0,
+                0
+               ]
+              }
+             ]
             },
             "at": [
-             -5.99,
+             -6.0,
              21.517,
              1.363
             ],
             "rot": [
-             0.0,
-             90.0,
-             0.0
+             0,
+             0,
+             0
             ]
            },
            {
@@ -230,27 +272,6 @@
              -8.487,
              0.017,
              6.363
-            ],
-            "rot": [
-             0.0,
-             0.0,
-             0.0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              23.5,
-              12.5,
-              4.5
-             ]
-            },
-            "at": [
-             -8.487,
-             0.017,
-             12.863
             ],
             "rot": [
              0.0,
@@ -737,13 +758,13 @@
              "shape": {
               "type": "box",
               "size": [
-               21.6,
-               23.8,
-               23.8
+               37.6,
+               17.6,
+               26.3
               ]
              },
              "at": [
-              -5.99,
+              -6.0,
               21.517,
               1.363
              ],
@@ -788,27 +809,6 @@
               -8.487,
               0.017,
               6.363
-             ],
-             "rot": [
-              0.0,
-              0.0,
-              0.0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               28.5,
-               17.5,
-               9.5
-              ]
-             },
-             "at": [
-              -8.487,
-              0.017,
-              12.863
              ],
              "rot": [
               0.0,
@@ -1126,14 +1126,14 @@
        "type": "box",
        "size": [
         3.0,
-        22.0,
-        24.0
+        24.0,
+        40.0
        ]
       },
       "at": [
        10.0,
        30.0,
-       24.0
+       28.0
       ],
       "rot": [
        0,
@@ -3370,14 +3370,14 @@
        "type": "box",
        "size": [
         3.0,
-        22.0,
-        24.0
+        24.0,
+        40.0
        ]
       },
       "at": [
        10.0,
        30.0,
-       24.0
+       28.0
       ],
       "rot": [
        0,
@@ -3972,7 +3972,7 @@
    "id": "weapon_motor",
    "kind": "weapon_motor",
    "at": [
-    -7.987,
+    -6.0,
     21.517,
     1.363
    ],
@@ -3981,7 +3981,8 @@
     0,
     0
    ],
-   "catalog": "brotherhobby_tc1404_3800kv"
+   "catalog": "servo_cs07",
+   "label": "KingMax CS07 micro servo swinging the saw arm"
   },
   {
    "id": "el_battery",
@@ -4014,23 +4015,6 @@
     0
    ],
    "catalog": "malenki_nano",
-   "retained": "pocket",
-   "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side)"
-  },
-  {
-   "id": "el_wesc",
-   "kind": "esc",
-   "at": [
-    -8.487,
-    0.017,
-    12.863
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "catalog": "bbb_brushless_esc_20a",
    "retained": "pocket",
    "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side)"
   },
@@ -4273,27 +4257,11 @@
    "slack_mm": 10
   },
   {
-   "id": "w_sw_wesc",
-   "from": "el_switch.out",
-   "to": "el_wesc.bat",
-   "kind": "power",
-   "awg": 20,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_wesc_sig",
+   "id": "w_servo",
    "from": "el_rx_esc.wpn",
-   "to": "el_wesc.rx",
+   "to": "weapon_motor.signal",
    "kind": "signal",
    "awg": 28,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_phases",
-   "from": "el_wesc.motor",
-   "to": "weapon_motor.phases",
-   "kind": "motor",
-   "awg": 22,
    "slack_mm": 10
   }
  ],
@@ -4315,9 +4283,8 @@
   {
    "a": "weapon_motor",
    "b": "chassis",
-   "method": "press_fit",
-   "reason": "motor stator base sits in a printed 0.3 mm-clearance cup in the weapon mount, clamped by the cup",
-   "interference_mm": 0.1
+   "method": "interlock",
+   "reason": "servo body and mounting ears captured in a closed printed pocket, 0.3 mm per side; the pocket walls stop it in every direction"
   },
   {
    "a": "el_battery",
@@ -4327,12 +4294,6 @@
   },
   {
    "a": "el_rx_esc",
-   "b": "chassis",
-   "method": "interlock",
-   "reason": "board captured in a closed printed pocket with 0.25 mm per side; the pocket walls stop it in every direction"
-  },
-  {
-   "a": "el_wesc",
    "b": "chassis",
    "method": "interlock",
    "reason": "board captured in a closed printed pocket with 0.25 mm per side; the pocket walls stop it in every direction"

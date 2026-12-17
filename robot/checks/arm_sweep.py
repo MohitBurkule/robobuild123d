@@ -31,6 +31,17 @@ def is_arm(weapon) -> bool:
     return weapon is not None and str(getattr(weapon, "kind", "") or "").lower() in ARM_KINDS
 
 
+def on_limited_hinge(spec, part) -> bool:
+    """`part` turns with a revolute joint whose declared range is under FULL_TURN_DEG (a saw or blade on a swinging arm):
+    whatever its weapon kind, it swings over that range and needs an actuator that holds, not a spin speed."""
+    group = part.rotates_with if part.rotates_with not in (None, "fixed") else part.id
+    for p in spec.parts:
+        j = _joint(p)
+        if j and j.get("kind") == "revolute" and (p.rotates_with if p.rotates_with not in (None, "fixed") else p.id) == group:
+            return j.get("min") is not None and j.get("max") is not None and abs(float(j["max"]) - float(j["min"])) < FULL_TURN_DEG
+    return False
+
+
 def is_spinner(weapon) -> bool:
     return weapon is not None and not is_arm(weapon)
 
