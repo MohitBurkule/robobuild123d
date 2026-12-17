@@ -1,6 +1,6 @@
 {
- "spec": "/workspace/github__MohitBurkule__robobuild123d/robots/blue_terror/spec.json",
- "rendered_at": 1795131693.41045,
+ "spec": "/tmp/agentk/wt/blue_terror/robots/blue_terror/spec.json",
+ "rendered_at": 1797505137.225167,
  "bodies": [
   "chassis",
   "wheel_l0",

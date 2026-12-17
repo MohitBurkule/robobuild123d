@@ -473,13 +473,13 @@
         "size": [
          6.5,
          6.5,
-         6.05
+         6.0
         ]
        },
        "at": [
         23.75,
         -41.02,
-        13.025
+        13.0
        ],
        "rot": [
         0,
@@ -517,13 +517,13 @@
         "size": [
          6.5,
          6.5,
-         6.05
+         6.0
         ]
        },
        "at": [
         23.75,
         0.0,
-        13.025
+        13.0
        ],
        "rot": [
         0,
@@ -561,13 +561,13 @@
         "size": [
          6.5,
          6.5,
-         6.05
+         6.0
         ]
        },
        "at": [
         23.75,
         41.02,
-        13.025
+        13.0
        ],
        "rot": [
         0,
@@ -605,13 +605,13 @@
         "size": [
          6.5,
          6.5,
-         6.05
+         6.0
         ]
        },
        "at": [
         -23.75,
         -41.02,
-        13.025
+        13.0
        ],
        "rot": [
         0,
@@ -649,13 +649,13 @@
         "size": [
          6.5,
          6.5,
-         6.05
+         6.0
         ]
        },
        "at": [
         -23.75,
         0.0,
-        13.025
+        13.0
        ],
        "rot": [
         0,
@@ -693,13 +693,13 @@
         "size": [
          6.5,
          6.5,
-         6.05
+         6.0
         ]
        },
        "at": [
         -23.75,
         41.02,
-        13.025
+        13.0
        ],
        "rot": [
         0,
@@ -3629,98 +3629,6 @@
   "radio": "2.4 GHz",
   "cells": 2
  },
- "sharp_ok": [
-  {
-   "part": "chassis",
-   "near": [
-    -25.8,
-    -44.3,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch where the pillar meets the tub rim, loaded in compression under the lid screw; deburred with a knife after printing, non-crack-critical"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    25.8,
-    -44.3,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch where the pillar meets the tub rim, loaded in compression under the lid screw; deburred with a knife after printing, non-crack-critical"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    -25.8,
-    -3.2,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch on the middle pillar, in compression under the lid screw; deburred after printing"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    25.8,
-    -3.2,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch on the middle pillar, in compression under the lid screw; deburred after printing"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    -25.8,
-    37.8,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch at the front pillar, in compression under the lid screw; deburred after printing"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    25.8,
-    37.8,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch at the front pillar, in compression under the lid screw; deburred after printing"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    25.8,
-    -37.8,
-    16.0
-   ],
-   "r_mm": 3.0,
-   "reason": "screw-boss seating notch at the rear pillar, in compression under the lid screw; deburred after printing"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    -24.6,
-    -0.0,
-    16.0
-   ],
-   "r_mm": 1.0,
-   "reason": "thin sliver notch between the middle pillar wall and the cross wall, not on any load path; deburred after printing"
-  },
-  {
-   "part": "chassis",
-   "near": [
-    24.5,
-    -40.7,
-    16.0
-   ],
-   "r_mm": 1.0,
-   "reason": "thin sliver notch where the rear pillar wall meets the tub rim fillet, seated in compression under the lid screw; deburred after printing"
-  }
- ],
  "render_ok": [
   {
    "file": "diff_blue-terror.aws72.png",
