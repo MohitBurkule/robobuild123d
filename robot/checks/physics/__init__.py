@@ -112,11 +112,20 @@ def _power(ctx, r, m, prof):
         t = F.runtime_s(float(mah), avg)
         m["runtime_s"] = t
         lim = limit(prof, "min_runtime_s")
-        out.append(fail("physics.runtime", G, BLOCKER, "Battery dies before the fight ends",
-                        f"~{t:.0f} s at ~{avg:.1f} A average from {mah} mAh; a fight is {lim:.0f} s.")
-                   .fix(f"Need >= {float(mah) * lim / max(t, 1e-6):.0f} mAh at this current (find one: `robot catalog --kind "
-                        f"battery --fits LxWxH`), or cut the average to <= {avg * t / lim:.1f} A (gearing, smaller weapon "
-                        "motor, ESC current limit).") if t < lim else ok("physics.runtime", G, "Runtime ok", f"~{t:.0f} s."))
+        cal = m.get("runtime_min")
+        if cal is not None:
+            # power.runtime already judged the pack with the per-motor duty-cycle model (calibrated on Revron, 2S 180
+            # mAh for a 3 min fight). This flat peak-share estimate fails that proven robot (~70 s), so it never
+            # overrides the calibrated verdict: it is reported for information only.
+            out.append(ok("physics.runtime", G, "Runtime judged by power.runtime",
+                          f"duty-cycle model ~{float(cal) * 60:.0f} s (power.runtime); flat estimate ~{t:.0f} s at "
+                          f"~{avg:.1f} A ({limit(prof, 'avg_current_share'):.0%} of peak), not used for the verdict."))
+        else:
+            out.append(fail("physics.runtime", G, BLOCKER, "Battery dies before the fight ends",
+                            f"~{t:.0f} s at ~{avg:.1f} A average from {mah} mAh; a fight is {lim:.0f} s.")
+                       .fix(f"Need >= {float(mah) * lim / max(t, 1e-6):.0f} mAh at this current (find one: `robot catalog --kind "
+                            f"battery --fits LxWxH`), or cut the average to <= {avg * t / lim:.1f} A (gearing, smaller weapon "
+                            "motor, ESC current limit).") if t < lim else ok("physics.runtime", G, "Runtime ok", f"~{t:.0f} s."))
         if c:
             cmax = F.battery_max_a(float(mah), float(c))
             out.append(fail("physics.c_rating", G, WARNING, "Peak exceeds battery C rating",
