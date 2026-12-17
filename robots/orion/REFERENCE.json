@@ -19,5 +19,8 @@
  },
  "view_source": {
   "orion.aws72.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "mask_thr": {
+  "orion.aws72.webp": 10
  }
 }
