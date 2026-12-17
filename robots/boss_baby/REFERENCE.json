@@ -14,7 +14,10 @@
   "boss_baby.aws73.webp": "front_right_iso"
  },
  "elevation": {
-  "boss_baby.aws72.webp": 45,
+  "boss_baby.aws72.webp": 35,
   "boss_baby.aws73.webp": 45
+ },
+ "view_source": {
+  "boss_baby.aws72.webp": "photo read: camera square on the front (forks toward the viewer, both pods equal width), top of the lids visible but foreshortened about as much as the front faces: mid elevation (35), not the high 45 the collector guessed"
  }
 }
