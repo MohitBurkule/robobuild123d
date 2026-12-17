@@ -8,7 +8,7 @@ import numpy as np
 
 from .. import catalog, geom, xform
 from ..finding import BLOCKER, WARNING, fail, ok
-from .arm_sweep import is_arm
+from .arm_sweep import is_arm, on_limited_hinge
 
 G = "power"
 
@@ -88,7 +88,7 @@ def run(ctx):
         if i is None:
             ctx.not_checked.append(f"Weapon `{pid}` tip speed and energy: it has no body in the world")
             continue
-        if is_arm(wd):
+        if is_arm(wd) or on_limited_hinge(r.spec, rp.part):
             f, amps = arm_actuator(r, rp)
             out.append(f)
             if amps == "unknown":
