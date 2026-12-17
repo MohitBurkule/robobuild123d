@@ -2552,6 +2552,27 @@
        90.419,
        -179.381
       ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        22.5,
+        11.5,
+        4.5
+       ]
+      },
+      "at": [
+       -2.0,
+       12.0,
+       -2.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
      }
     ]
    },
@@ -3064,7 +3085,7 @@
   {
    "id": "fork_0",
    "kind": "wedge",
-   "material": "steel",
+   "material": "titanium",
    "process": "laser",
    "shape": {
     "type": "place",
@@ -3090,7 +3111,7 @@
         50.0
        ]
       ],
-      "height": 2.5
+      "height": 1.5
      },
      "at": [
       0,
@@ -3129,7 +3150,7 @@
   {
    "id": "fork_1",
    "kind": "wedge",
-   "material": "steel",
+   "material": "titanium",
    "process": "laser",
    "shape": {
     "type": "place",
@@ -3155,7 +3176,7 @@
         50.0
        ]
       ],
-      "height": 2.5
+      "height": 1.5
      },
      "at": [
       0,
@@ -3194,7 +3215,7 @@
   {
    "id": "fork_2",
    "kind": "wedge",
-   "material": "steel",
+   "material": "titanium",
    "process": "laser",
    "shape": {
     "type": "place",
@@ -3220,7 +3241,7 @@
         50.0
        ]
       ],
-      "height": 2.5
+      "height": 1.5
      },
      "at": [
       0,
@@ -3299,12 +3320,12 @@
        49.0
       ]
      ],
-     "height": 12
+     "height": 8
     },
     "at": [
-     0.0,
      0,
-     0
+     0,
+     6.0
     ],
     "rot": [
      90,
@@ -3324,7 +3345,8 @@
    ],
    "color": "#1c1d20",
    "weapon": {
-    "kind": "axe"
+    "kind": "axe",
+    "motor": "el_servo_arm"
    },
    "joint": {
     "kind": "revolute",
@@ -3336,10 +3358,10 @@
     "pivot": [
      0,
      0,
-     7.0
+     13.0
     ],
-    "min": 0,
-    "max": 80,
+    "min": -80,
+    "max": 0,
     "default": 0
    },
    "print_orientation": "+z"
@@ -4430,6 +4452,143 @@
    ],
    "retained": "pocket",
    "retained_reason": "switch body sits in a 0.1 mm-per-side printed pocket above the belly skin; the pocket walls capture it"
+  },
+  {
+   "id": "el_servo_arm",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    16.0,
+    0.0,
+    13.0
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "retained": "screws",
+   "retained_reason": "servo ears screwed with 2 x M2 into the printed hub block on the chassis top; output spline drives the arm root through its horn",
+   "exposed": true,
+   "exposed_reason": "servo sits on the chassis top beside the arm root, as on the real robot; the arm root and pivot block shield it from the front"
+  },
+  {
+   "id": "wm_stator",
+   "kind": "weapon_motor_stator",
+   "catalog": "brotherhobby_tc1404_3800kv__fixed",
+   "parent": "arm",
+   "rotates_with": "fixed",
+   "stator_face": "+x",
+   "at": [
+    -10.0,
+    -12.0,
+    86.0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "id": "disc",
+   "kind": "weapon",
+   "material": "titanium",
+   "process": "laser",
+   "color": "#c9cdd3",
+   "parent": "arm",
+   "shape": {
+    "type": "place",
+    "shape": {
+     "type": "cylinder",
+     "radius": 16.0,
+     "height": 1.5
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   },
+   "at": [
+    -20.8,
+    -12.0,
+    86.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "weapon": {
+    "kind": "disc",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "wm_stator"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -20.8,
+     -12.0,
+     86.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "disc"
+  },
+  {
+   "id": "wm_can",
+   "kind": "other",
+   "role": "rotor",
+   "parent": "disc",
+   "rotates_with": "disc",
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "at": [
+    6.8,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "id": "el_wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    -2.0,
+    12.0,
+    -2.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "board captured in a closed printed pocket, 0.25 mm per side"
   }
  ],
  "fasteners": [],
@@ -4481,6 +4640,39 @@
    "kind": "motor",
    "awg": 26,
    "slack_mm": 10
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "el_switch.out",
+   "to": "el_wesc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sig_wesc",
+   "from": "el_rx_esc.wpn",
+   "to": "el_wesc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sig_servo",
+   "from": "el_rx_esc.wpn",
+   "to": "el_servo_arm.signal",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_wm",
+   "from": "el_wesc.motor",
+   "to": "wm_stator.phases",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 40,
+   "rotor_ok": "phase leads run up the arm in a printed channel on the arm face, clear of the disc"
   }
  ],
  "connections": [
@@ -4609,6 +4801,42 @@
    "method": "press_fit",
    "reason": "hub D-bore pressed on the 3 mm N20 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
    "interference_mm": 0.1
+  },
+  {
+   "a": "el_servo_arm",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "2 x M2 through the servo ears into the printed hub block"
+  },
+  {
+   "a": "arm",
+   "b": "el_servo_arm",
+   "method": "interlock",
+   "reason": "arm root clamps the servo horn spline; the pivot pin on the far side carries the bending load"
+  },
+  {
+   "a": "wm_stator",
+   "b": "arm",
+   "method": "interlock",
+   "reason": "stator base sits in a keyed recess on the arm head, clamped by its 4 M2 base screws"
+  },
+  {
+   "a": "wm_stator",
+   "b": "wm_can",
+   "method": "shaft",
+   "reason": "outrunner bell turns on the stator bearings"
+  },
+  {
+   "a": "wm_can",
+   "b": "disc",
+   "method": "press_fit",
+   "reason": "disc bolted to the bell face on its 4 M2 bell holes"
+  },
+  {
+   "a": "el_wesc",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "board captured in a closed printed pocket"
   }
  ],
  "reference": [
