@@ -126,16 +126,19 @@ def _sampled(ctx, label, rng, moved, parts):
     return []
 
 
-def _coaxial_shaft(r, b, origin, axis, tol=0.2):
-    """A shaft on the spin axis turns into itself: its swept envelope is its own shape, so only the static overlap check
-    applies (rasterising a 3 mm rod on the 1 mm grid fattened it into its own bearings and bores)."""
-    p = r.parts[b.part_idx].part if b.part_idx is not None and b.part_idx < len(r.parts) else None
-    if p is None or p.kind != "shaft":
-        return False
-    q = np.asarray(b.mesh.vertices, float) - origin
-    rad = np.linalg.norm(q - np.outer(q @ axis, axis), axis=1)
-    c = np.asarray(b.center, float) - origin
-    return float(np.linalg.norm(c - (c @ axis) * axis)) < tol and float(rad.max() - rad.min()) < rad.max() + tol and rad.max() < 4.0
+def axisymmetric(b, origin, axis, tol=0.15) -> bool:
+    """True when turning `b` about the axis leaves its occupancy unchanged (a shaft, hub, round disc): its revolved
+    envelope is itself, so the static overlap check already judges it and a padded sweep only flags the bearing bore
+    or motor it sits in. Tested by rotating surface samples and measuring their distance back to the body."""
+    a = np.asarray(axis, float) / np.linalg.norm(axis)
+    V = np.asarray(b.mesh.vertices, float)
+    V = V[:: max(1, len(V) // 300)] - origin
+    for ang in (0.7, 1.9, 3.1):
+        c, s_ = np.cos(ang), np.sin(ang)
+        R = V * c + np.cross(a, V) * s_ + np.outer(V @ a, a) * (1 - c)
+        if float(np.max(b.distance(R + origin))) > tol:
+            return False
+    return True
 
 
 def sweeps(ctx, parts=None):
@@ -146,7 +149,9 @@ def sweeps(ctx, parts=None):
         if rng is not None and rng[2] - rng[1] < FULL_TURN_DEG:
             out += _sampled(ctx, label, rng, moved, parts)
             continue
-        mov = [m for m in mov if not _coaxial_shaft(r, m, origin, axis)]  # sweeps onto itself: the static check covers it
+        mov = [m for m in mov if not axisymmetric(m, np.asarray(origin, float), axis)]
+        if not mov:
+            continue
         revs = [(m, itf.Revolved.build(m, origin, axis, CELL_MM)) for m in mov]
         if any(rv is None for _, rv in revs):
             out.append(fail("proxy.sweep", G, BLOCKER, "Sweep envelope too large", f"{label}: cannot rasterise.").on(*moved))
