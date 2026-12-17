@@ -3424,7 +3424,7 @@
      "points": [
       [
        46,
-       25
+       36
       ],
       [
        46,
@@ -3444,15 +3444,15 @@
       ],
       [
        28,
-       25
+       36
       ]
      ],
-     "height": 25
+     "height": 12
     },
     "at": [
      0,
      0,
-     0.5
+     -7.0
     ],
     "rot": [
      0,
@@ -3485,14 +3485,15 @@
     ],
     "pivot": [
      0,
-     25,
+     30,
      -1.0
     ],
     "min": 0,
     "max": 80,
     "default": 0
    },
-   "print_orientation": "+z"
+   "print_orientation": "+z",
+   "actuated_by": "el_act_claw_l"
   },
   {
    "id": "claw_r",
@@ -3506,7 +3507,7 @@
      "points": [
       [
        -28,
-       25
+       36
       ],
       [
        -26,
@@ -3526,15 +3527,15 @@
       ],
       [
        -46,
-       25
+       36
       ]
      ],
-     "height": 25
+     "height": 12
     },
     "at": [
      0,
      0,
-     0.5
+     -7.0
     ],
     "rot": [
      0,
@@ -3554,7 +3555,9 @@
    ],
    "color": "#f08a3a",
    "weapon": {
-    "kind": "lifter"
+    "kind": "lifter",
+    "motor": "el_act_claw_l",
+    "reduction": 1.0
    },
    "joint": {
     "kind": "revolute",
@@ -3565,14 +3568,15 @@
     ],
     "pivot": [
      0,
-     25,
+     30,
      -1.0
     ],
     "min": 0,
     "max": 80,
     "default": 0
    },
-   "print_orientation": "+z"
+   "print_orientation": "+z",
+   "actuated_by": "el_act_claw_l"
   },
   {
    "id": "shaft",
