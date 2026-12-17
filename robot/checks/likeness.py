@@ -294,7 +294,10 @@ def photos(ctx):
         allow = allowed(view, elev, rear_ok)
         iou, st, ci = best_match(sils, mask, allow)
         if view:
-            free = best_match(sils, mask, allowed(None, None, True))
+            # only a camera in ANOTHER view sector means the model faces the wrong way; the same sector at another
+            # elevation only says the declared elevation is off (the silhouette check below still judges the match)
+            same = set(allowed(view, None, rear_ok))
+            free = best_match(sils, mask, [i for i in allowed(None, None, True) if i not in same])
             if free[0] > iou + 0.08:
                 out.append(fail("likeness.view", G, BLOCKER, "Model faces the wrong way",
                                 f"`{e['image']}` is declared `{view}` (IoU {iou:.2f} there) but the model matches it "
@@ -313,6 +316,11 @@ def photos(ctx):
             msg += (f" Regions (photo frame, left third first) {reg['front']:.2f} / {reg['middle']:.2f} / {reg['rear']:.2f}:"
                     f" worst = {worst} third. Height/length {st['aspect_model']:.2f} model vs {st['aspect_ref']:.2f} photo"
                     f" ({'too tall: lower it or lengthen it' if st['aspect_model'] > st['aspect_ref'] + 0.05 else 'too flat: raise it or shorten it' if st['aspect_model'] < st['aspect_ref'] - 0.05 else 'proportions ok'}).")
+        if view and elev:
+            other = best_match(sils, mask, allowed(view, None, rear_ok))
+            if other[0] > iou + 0.04:
+                msg += (f" The same view at another elevation scores {other[0]:.2f} ({cam_name(other[2])}): the declared "
+                        f"elevation {elev} (REFERENCE.json, photo collector) may be off; reshape for the declared camera.")
         if iou < need:
             out.append(fail("likeness.silhouette", G, BLOCKER, "Does not look like the photo", msg)
                        .fix("Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; "
