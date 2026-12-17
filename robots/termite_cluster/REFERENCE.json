@@ -12,8 +12,8 @@
   "termite_cluster.aws68.webp": [
    0,
    0,
-   0.5,
-   1
+   0.55,
+   0.74
   ],
   "termite_cluster.aws69.webp": [
    0,
@@ -24,7 +24,7 @@
  },
  "view": {
   "termite_cluster.aws65.webp": "top",
-  "termite_cluster.aws68.webp": "rear_left_iso",
+  "termite_cluster.aws68.webp": "front_left_iso",
   "termite_cluster.aws69.webp": "front"
  }
 }
