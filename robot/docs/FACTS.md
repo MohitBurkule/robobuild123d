@@ -128,3 +128,22 @@ with numbers, and needs nothing else. Run the full tier (`--llm` without `--tier
 - `craft.weapon_scale`: spinner swept diameter < 0.6 x body width.
 - `craft.flat_slab`: 3-8 mm solid plate > 1500 mm2, > 85% solid.
 - `dynamics.blade_wobble`: 30% of impact out of plane bends the blade (cantilever from hub, E from material) + 0.3 deg shaft tilt; free span must clear floor and non-rotor parts along the spin axis by wobble + 0.5 mm.
+
+## Photo builds after the camera audit (ref PRs 148-175, 2026-12)
+- **`likeness.view` after merging dev**: dev now scores each photo ONLY at its REFERENCE.json `view` + `elevation`.
+  Cameras are a grid: azimuth every 30 deg, elevation 25 or 45; `front_right_iso` = az 30/60, `front_left_iso` =
+  az 120/150, `front` = az 90 only. When a label is wrong, fix it from the photo (as the CAMERA_AUDIT PRs did) and say
+  why in `view_source`, never from the score alone. Handedness: a robot whose front points to the image LEFT shows
+  you its LEFT side (camera front-left, az 120-150); front pointing image RIGHT shows its RIGHT side (front-right).
+  Pick the elevation by how much top you see (25 = low, 45 = high).
+- **Mass of round-4 builds**: big prints were hollowed with 2.5 mm walls (the chassis alone is often 60-80 g).
+  `python3 -m robot.tools.shell_wall spec.json 1.5 --pocket-shrink 1.0` sets every such cavity wall to 1.5 mm and
+  thins the solid blocks kept round pockets and wheel wells by 1 mm per side (speed_demon chassis 77 -> 51 g).
+- **`robot likeness` writes `renders/likeness_*.png`**: these overlays are not robot renders (wire.render_wires
+  skips them); delete them before committing, or keep them in `compare/`.
+- **integrity.volume after an intended resize** (e.g. a thinner plate): set `volume_mm3` on the part to the new volume.
+- **`proxy.wiring` "baseline route is now blocked"** right after `--only wiring` passed: the replayed route grazes a
+  cavity corner. `probe --at` the route points from `<cache>/proxy/baseline_<name>.json` and cut a slightly wider
+  channel box there; re-run `--only wiring`, then the inner tier.
+- **Sweep-cut tiny edges** (`geom.tiny_edge` at a hinge clearance): one swept pose has a vertex within 0.05 mm of a
+  deck face. Move that pose angle by 1-2 deg (or add one either side) so the vertex clears the face.
