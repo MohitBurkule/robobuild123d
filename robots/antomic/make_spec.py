@@ -33,7 +33,7 @@ def yz_prism(pts, x0, x1):
 WR, WW = 15.0, 8.0             # wheel radius / width
 FLOOR = -WR
 WX, WY = 34.4, -23.0           # wheel centre
-MX = 16.4                      # N10 centre (shaft end 19.55 from centre reaches into the wheel)
+MX = 16.7                      # N10 centre (shaft end 19.55 from centre reaches into the wheel)
 T = 1.6                        # wall
 XO = 40.5                      # tub outer half width
 Y0, Y1 = -45.0, 5.0            # tub rear / front
@@ -63,8 +63,10 @@ bosses = [cylz(3.2, 8.0, bx, by, ZT - 4.0) for bx, by in BOSS]
 # battery cradle: rails round the pack + a bridge over it
 BAT = [0.0, -6.0, ZB + T + 5.0]
 cradle = [box(T, 18.6, 10.6, s * (14.3 + T / 2), BAT[1], ZB + T + 5.3) for s in (1, -1)]
-cradle += [box(8.0, T, 10.6, s * 10.3, BAT[1] - 9.3 - T / 2, ZB + T + 5.3) for s in (1, -1)]
-cradle += [box(28.6 + 2 * T, 4.0, T, 0, BAT[1] + yy, ZB + T + 10.6 + T / 2) for yy in (-5.0, 5.0)]
+cradle += [box(9.6, T, 10.6, s * 11.1, BAT[1] - 9.3 - T / 2, ZB + T + 5.3) for s in (1, -1)]
+cradle += [box(28.6 + 2 * T, 4.0, T, 0, BAT[1] + yy, ZB + T + 10.3 + T / 2) for yy in (-5.0, 5.0)]
+# motor end stops (low, under the terminals)
+cradle += [box(T, 10.0, 8.0, s * (MX - 10.55 - 0.3 - T / 2), WY, ZB + T + 4.0) for s in (1, -1)]
 # servo saddle (servo on its side, output +x): floor block under it
 SERVO = [16.0, -37.15, 11.0]
 SX0 = SERVO[0] - 11.35          # servo body -x face
@@ -78,7 +80,7 @@ tub_shape = {"type": "subtract",
              + [cylx(1.9, 6.0, s * (WELL_XI - T / 2), WY, 0.0) for s in (1, -1)]                  # shaft holes
              + [cylx(4.6, 30.0, 30.0, PIV[1], PIV[2])]                                             # coupler bore (right)
              + [cylx(1.7, 4.0, -(XO - T / 2), PIV[1], PIV[2])]                                     # pivot pin bore (left)
-             + [box(4.4, 6, 4.2, -15.0, Y0 + T / 2, 20.0)] + [cylz(1.6, 3.1, bx, by, ZT - 1.5) for bx, by in BOSS] + [cylz(1.15, 6.0, bx, by, ZT - 5.0) for bx, by in BOSS]}                              # insert bores
+             + [box(7.0, 6, 5.0, -15.0, Y0 + T / 2, 20.0)] + [cylz(1.6, 3.1, bx, by, ZT - 1.5) for bx, by in BOSS] + [cylz(1.15, 6.0, bx, by, ZT - 5.0) for bx, by in BOSS]}                              # insert bores
 
 lid_shape = {"type": "subtract", "base": box(2 * XO, Y1 - Y0, LID, 0, (Y0 + Y1) / 2, ZT + LID / 2),
              "cut": [cylz(1.2, 4, bx, by, ZT) for bx, by in BOSS] }
@@ -117,7 +119,7 @@ parts = [
      "at": [-WX, WY, 0], "rot": [0, 0, 0], "shape": wheel_shape,
      "joint": {"kind": "revolute", "axis": [-1, 0, 0], "pivot": [-WX, WY, 0], "min": 0, "max": 360, "default": 0}},
     {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "at": BAT, "rot": [0, 0, 180], "retained": "pocket"},
-    {"id": "esc", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0.0, BAT[1] - 0.2, ZB + T + 10.6 + T + 1.3], "rot": [0, 0, 0]},
+    {"id": "esc", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0.0, BAT[1] - 0.2, ZB + T + 10.3 + T + 1.3], "rot": [0, 0, 0]},
     {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": [-15.0, Y0 + T + 2.3, 20.0], "rot": [90, 0, 0], "tool_free": True, "marked": True,
      "label": "BBB switch, lever out through the rear wall slot, marked ON/OFF"},
 ]
@@ -146,11 +148,13 @@ wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 26, "kind": "power", "slack_mm": 8.0},
     {"id": "w_m1", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
-    {"id": "w_m2", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
+    {"id": "w_m2", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0,
+     "via": [[-17.5, -6.0, 2.1], [-17.5, -16.5, 2.1], [-4.5, -16.5, 1.0], [-4.5, -23.0, 0.0]]},
     {"id": "w_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 6.0},
 ]
 spec = {
-    "name": "antomic", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller",
+    "name": "antomic", "profile": "aws2025",
+    "proven_design": {"robot": "Antomic", "evidence": "fought at AWS 65, 67 and 68 (reference photos); servo-driven rear-hinged scoop lifter, 2WD"}, "robot_type": "lifter", "locomotion": "roller",
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "sim": {"forward": [0, 1], "strategy": "lifter", "drive": {"max_rad_s": 150, "torque_Nm": 0.02},
             "lifter": {"group": "lifter", "up_rad": 0.7, "down_rad": 0.0, "torque_Nm": 0.15, "lock": ["lifter"]}},
