@@ -30,7 +30,7 @@ def build_arm() -> bd.Solid:
         bd.extrude(amount=3.0, both=True)
     arm = bp.part.solids()[0]
     # Cut central shaft clearance hole at tip
-    hole = bd.Solid.make_cylinder(2.6, 8.0, bd.Plane(origin=(-4.0, ty, tz), z_dir=(1, 0, 0)))
+    hole = bd.Solid.make_cylinder(3.6, 8.0, bd.Plane(origin=(-4.0, ty, tz), z_dir=(1, 0, 0)))  # 1.1 mm running gap round the 5 mm shaft
     arm = arm.cut(hole)
     # Locking-bar pin bore (3.0 mm pin, 3.3 mm hole) at (Y, Z) = (ty - 15, tz - 19)
     pin_bore = bd.Solid.make_cylinder(1.65, 10.0, bd.Plane(origin=(-5.0, ty - 15.0, tz - 19.0), z_dir=(1, 0, 0)))
@@ -85,6 +85,8 @@ def build_disc() -> bd.Solid:
     disc = bp.part.solids()[0]
     # Center bore (5.2 mm dia for GR1507 5 mm shaft)
     disc = disc.cut(bd.Solid.make_cylinder(2.6, P.DISC_T + 2.0, bd.Plane(origin=(0, 0, -P.DISC_T))))
+    # Locking-pin hole (2.4 mm) at 14 mm radius, straight up in the rest pose (disc local -X = world +Z)
+    disc = disc.cut(bd.Solid.make_cylinder(1.2, P.DISC_T + 2.0, bd.Plane(origin=(-P.LOCK_PIN_R, 0, -P.DISC_T))))
     # 4x M2 clearance holes (>= 2.2 mm) on 9.0 mm PCD (matching GR1507 top_holes phase -54.889 deg)
     phase = math.radians(-54.889)
     for k in range(4):
@@ -105,4 +107,10 @@ def build_locking_bar() -> bd.Solid:
     # cross-bar, so both f_wm screw heads keep a straight driver path along -X.
     post = bd.Solid.make_box(2.5, 4.0, 46.5).moved(bd.Location((-6.0, ty - 16.5, tz - 20.5)))
     cross = bd.Solid.make_box(2.5, 18.0, 4.0).moved(bd.Location((-6.0, ty - 16.5, tz + 22.5)))
-    return pin.fuse(top_bar).fuse(post).fuse(cross).clean()
+    # Finger down the outside face of the disc and a 2 mm pin through the disc's lock hole: the disc cannot turn
+    x_out = P.DISC_AT[0] + P.DISC_T / 2
+    finger = bd.Solid.make_box(1.6, 2.0, tz + 24.5 - (tz + P.LOCK_PIN_R - 1.5)).moved(
+        bd.Location((x_out + 0.7, ty - 1.0, tz + P.LOCK_PIN_R - 1.5)))
+    lock_pin = bd.Solid.make_cylinder(1.0, x_out + 2.3 - (P.DISC_AT[0] - P.DISC_T / 2 - 0.6),
+                                      bd.Plane(origin=(P.DISC_AT[0] - P.DISC_T / 2 - 0.6, ty, tz + P.LOCK_PIN_R), z_dir=(1, 0, 0)))
+    return pin.fuse(top_bar).fuse(post).fuse(cross).fuse(finger).fuse(lock_pin).clean()

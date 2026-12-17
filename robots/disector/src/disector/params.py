@@ -85,6 +85,7 @@ WPN_MOTOR_AT = [13.40, -16.0, 80.0]
 WPN_MOTOR_ROT = [0.0, 0.0, 0.0]
 DISC_AT = [20.60, -16.0, 80.0]
 DISC_ROT = [0.0, 90.0, 0.0]
+LOCK_PIN_R = 14.0     # locking-pin hole radius on the disc (inside the tooth root circle)
 
 # --- Colors (matching Disector reference photo) ---
 COL_CHASSIS = "#1b7a43"      # green chassis
