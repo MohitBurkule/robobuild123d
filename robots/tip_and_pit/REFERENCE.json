@@ -1,0 +1,20 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "none",
+  "note": "passive flap: a bent sheet (clear plastic on TIP, aluminium on PIT) taped along the front edge; AWS63 shows it hanging free, no actuator visible"
+ },
+ "photos": [
+  "tip_pit.aws63.webp"
+ ],
+ "mask_mode": {
+  "tip_pit.aws63.webp": "textured"
+ },
+ "view": {
+  "tip_pit.aws63.webp": "front"
+ },
+ "elevation": {
+  "tip_pit.aws63.webp": 45
+ }
+}
