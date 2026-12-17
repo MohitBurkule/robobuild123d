@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_zero/robots/zero/spec.json",
- "rendered_at": 1795066662.4027746,
+ "spec": "/tmp/agentC/wt/zero/robots/zero/spec.json",
+ "rendered_at": 1797510695.5156713,
  "bodies": [
   "chassis",
   "wheel_l0",

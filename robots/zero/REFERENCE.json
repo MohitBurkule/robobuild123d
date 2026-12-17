@@ -10,13 +10,18 @@
   "zero.aws76.webp"
  ],
  "view": {
-  "zero.aws71.webp": "front_left_iso",
-  "zero.aws74.webp": "front_left_iso",
-  "zero.aws76.webp": "front_left_iso"
+  "zero.aws71.webp": "front_right_iso",
+  "zero.aws74.webp": "front_right_iso",
+  "zero.aws76.webp": "front_right_iso"
  },
  "elevation": {
   "zero.aws71.webp": 45,
-  "zero.aws74.webp": 25,
+  "zero.aws74.webp": 35,
   "zero.aws76.webp": 25
+ },
+ "view_source": {
+  "zero.aws71.webp": "photo read: the wedge (front) points to the image RIGHT, so the robot shows its right side (handedness rule, robot/docs/FACTS.md): front_right_iso, not front_left_iso",
+  "zero.aws74.webp": "photo read: the wedge (front) points to the image RIGHT, so the robot shows its right side (handedness rule, robot/docs/FACTS.md): front_right_iso, not front_left_iso; elevation 35: the whole top plate and its screws are visible but less of it than in aws71 (45), more than a 25 deg low shot",
+  "zero.aws76.webp": "photo read: the wedge (front) points to the image RIGHT, so the robot shows its right side (handedness rule, robot/docs/FACTS.md): front_right_iso, not front_left_iso; elevation 35: the whole top plate and its screws are visible but less of it than in aws71 (45), more than a 25 deg low shot"
  }
 }
