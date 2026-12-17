@@ -61,10 +61,11 @@ def tube_dist(points, P):
 
 
 class Router:
-    def __init__(self, world, sweeps=None):
+    def __init__(self, world, sweeps=None, envelope=True):
         """sweeps: {body id: arm_sweep.ArcSweep} for the bodies of a hinged weapon on a limited joint. Those block the
         volume they sweep over the joint range (padded by one cell), not their box; other wheels / weapons / pulleys /
-        belts (spinners) block their padded AABB."""
+        belts (spinners) block their padded AABB. envelope=False: cells outside the structure box are free too (for a
+        declared external lead, see `is_external`)."""
         sweeps = sweeps or {}
         bl = world.bounds()
         self.min = bl[0] - 2.0
@@ -75,7 +76,9 @@ class Router:
         self.axes = c
         structs = [b.aabb for b in world.bodies if b.kind == "structure"]
         solid = np.ones(self.n, bool)
-        if structs:
+        if not envelope:
+            solid = np.zeros(self.n, bool)
+        elif structs:
             lo = np.min([s[0] for s in structs], 0) + 0.4
             hi = np.max([s[1] for s in structs], 0) - 0.4
             inside = [(c[k] >= lo[k]) & (c[k] <= hi[k]) for k in range(3)]
@@ -252,6 +255,16 @@ def sharp_bend(pts, od):
     return sharp
 
 
+def is_external(w) -> bool:
+    """A lead declared `external: true` with an `exposed_reason` (e.g. motor phases running up an overhead weapon arm):
+    it may leave the structure box; `wire.outside` accepts it on that declaration."""
+    raw = getattr(w, "_extra", None) or {}
+    ext = getattr(w, "external", None)
+    ext = raw.get("external", False) if ext is None else ext
+    why = getattr(w, "exposed_reason", None) or raw.get("exposed_reason")
+    return bool(ext) and bool(str(why or "").strip())
+
+
 def run(ctx):
     out = []
     r, world = ctx.r, ctx.world
@@ -261,7 +274,9 @@ def run(ctx):
         return out
     from .arm_sweep import arm_sweeps
 
-    router = Router(world, arm_sweeps(r.spec, world))
+    sweeps = arm_sweeps(r.spec, world)
+    router = Router(world, sweeps)
+    open_router = None  # built on first external lead; shares `done` so later wires avoid it
     total_len = total_g = 0.0
     nok = 0
     order = sorted(r.spec.wires, key=lambda w: -wire_od(w.awg if w.awg is not None else default_awg(w.kind)))
@@ -280,12 +295,18 @@ def run(ctx):
         ends = [a, b]
         legs = [a] + [np.asarray(v, float) for v in (w.via or [])] + [b]
         raw, miss = [], None
+        rt_ = router
+        if is_external(w):
+            if open_router is None:
+                open_router = Router(world, sweeps, envelope=False)
+                open_router.done = router.done
+            rt_ = open_router
         for p0, p1 in zip(legs, legs[1:]):   # declared waypoints: route leg by leg, so the wire follows the designer's channel
-            seg, miss = router.route(p0, p1, radius)
+            seg, miss = rt_.route(p0, p1, radius)
             if seg is None:
                 raw = None
                 break
-            seg = router.smooth(seg, radius, ends)   # taut within the leg; the waypoints themselves stay
+            seg = rt_.smooth(seg, radius, ends)   # taut within the leg; the waypoints themselves stay
             raw += list(seg) if not raw else list(seg)[1:]
         if raw is None:
             gap, at = miss

@@ -30,6 +30,7 @@ def build(part: str):
         "arm": weapon.build_arm,
         "weapon_shaft": weapon.build_weapon_shaft,
         "disc": weapon.build_disc,
+        "locking_bar": weapon.build_locking_bar,
     }
     if part not in builders:
         raise ValueError(f"Unknown part: {part}")
@@ -75,7 +76,7 @@ def make_spec() -> dict:
         },
         {
             "id": "top_cover",
-            "kind": "armor",
+            "kind": "structure",
             "material": "pla",
             "process": "fdm",
             "print_orientation": "+z",
@@ -254,8 +255,17 @@ def make_spec() -> dict:
             "parent": "arm",
             "exposed": True,
             "exposed_reason": "Rotating outrunner bell carrying the saw disc at tip of overhead arm",
+            "rotates_with": "weapon",
             "at": P.WPN_MOTOR_AT,
             "rot": P.WPN_MOTOR_ROT,
+            "joint": {
+                "kind": "revolute",
+                "axis": [1, 0, 0],
+                "pivot": [19.5, P.WPN_MOTOR_AT[1], P.WPN_MOTOR_AT[2]],  # on the axis, in the bell's solid top hub
+                "min": 0,
+                "max": 360,
+                "default": 0,
+            },
         },
         {
             "id": "weapon_shaft",
@@ -264,7 +274,7 @@ def make_spec() -> dict:
             "process": "cots",
             "solid_fraction": 0.01,
             "shaft_of": "weapon_motor_bell",
-            "rotates_with": "disc",
+            "rotates_with": "weapon",
             "parent": "weapon_motor_bell",
             "exposed": True,
             "exposed_reason": "GR1507 5 mm threaded prop shaft protruding from motor bell",
@@ -281,18 +291,11 @@ def make_spec() -> dict:
             "min_web_mm": 0.75,
             "min_web_reason": "GR1507 9 mm PCD M2 pattern around 5.2 mm centre bore",
             "color": P.COL_DISC,
-            "parent": "arm",
+            "parent": "weapon_motor_bell",
+            "rotates_with": "weapon",
             "shape": _m("disc"),
-            "at": P.DISC_AT,
+            "at": [P.DISC_AT[i] - P.WPN_MOTOR_AT[i] for i in range(3)],
             "rot": P.DISC_ROT,
-            "joint": {
-                "kind": "revolute",
-                "axis": [1, 0, 0],
-                "pivot": [P.DISC_AT[0], P.DISC_AT[1], P.DISC_AT[2]],
-                "min": -180,
-                "max": 180,
-                "default": 0,
-            },
             "weapon": {
                 "kind": "overhead_saw",
                 "motor": "weapon_motor_stator",
@@ -310,6 +313,7 @@ def make_spec() -> dict:
             "print_orientation": "+x",
             "color": P.COL_LOCK,
             "tethered": True,
+            "volume_mm3": 807,
             "parent": "arm",
             "shape": _m("locking_bar"),
             "at": [0, 0, 0],
@@ -349,7 +353,7 @@ def make_spec() -> dict:
             "id": "battery",
             "kind": "battery",
             "catalog": "lipo_2s_350",
-            "retained": "velcro",
+            "retained": "strap",
             "at": P.BAT_AT,
             "rot": [0, 0, 0],
         },
@@ -413,7 +417,6 @@ def make_spec() -> dict:
         {"a": "motor_r", "b": "tub", "method": "snap", "reason": "Right N10 gearmotor captured in pocket under top panel"},
         {"a": "wheel_l", "b": "motor_l", "method": "press_fit", "interference_mm": 0.1, "reason": "Left wheel press-fit onto 3 mm D-shaft"},
         {"a": "wheel_r", "b": "motor_r", "method": "press_fit", "interference_mm": 0.1, "reason": "Right wheel press-fit onto 3 mm D-shaft"},
-        {"a": "battery", "b": "tub", "method": "snap", "reason": "LiPo battery captured in snug pocket under top panel with velcro"},
         {"a": "malenki_rx", "b": "tub", "method": "snap", "reason": "Malenki Nano ESC/Rx captured in snug pocket under top panel"},
         {"a": "weapon_esc", "b": "tub", "method": "snap", "reason": "Weapon ESC captured in snug pocket under top panel"},
         {"a": "servo", "b": "tub", "method": "snap", "reason": "Hammer-saw servo captured in tight rear chassis pocket"},
@@ -422,14 +425,14 @@ def make_spec() -> dict:
 
     _rotor_note = "Routed inside enclosed chassis tub; arm is a limited-angle overhead servo (-60..10 deg)"
     wires = [
-        {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "via": [[0.0, 5.5, 18.0], [12.0, -14.0, 18.0]], "awg": 20, "kind": "power", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_sw_mal", "from": "switch.out", "to": "malenki_rx.bat", "via": [[15.0, -17.5, 13.0], [19.5, -15.5, 13.0], [19.5, -4.5, 10.0]], "awg": 20, "kind": "power", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_sw_wesc", "from": "switch.out", "to": "weapon_esc.bat", "via": [[15.0, -17.5, 13.0], [-19.5, -10.5, 10.0], [-44.5, -10.5, 8.0], [-44.5, -4.0, 8.0]], "awg": 20, "kind": "power", "slack_mm": 10, "rotor_ok": _rotor_note},
-        {"id": "w_mal_ml", "from": "malenki_rx.m1", "to": "motor_l.terminals", "via": [[45.0, 3.5, 8.0], [45.0, -11.0, 8.0], [20.0, -16.0, 12.0], [-14.0, -16.0, 12.0], [-14.0, -22.0, 10.0]], "awg": 24, "kind": "motor", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_mal_mr", "from": "malenki_rx.m2", "to": "motor_r.terminals", "via": [[20.0, 3.5, 12.0], [20.0, -12.0, 12.0]], "awg": 24, "kind": "motor", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_mal_servo", "from": "malenki_rx.wpn", "to": "servo.signal", "via": [[45.0, -4.5, 8.0], [45.0, -11.0, 8.0], [20.0, -16.5, 14.0], [13.5, -18.5, 16.0], [13.5, -23.5, 36.5], [0.0, -28.0, 36.5]], "awg": 26, "kind": "signal", "slack_mm": 8, "rotor_ok": _rotor_note, "exposed_reason": "Short servo signal lead inside top_cover housing"},
-        {"id": "w_mal_wesc", "from": "malenki_rx.wpn", "to": "weapon_esc.rx", "via": [[45.0, -4.5, 8.0], [45.0, -11.0, 8.0], [20.0, -15.5, 12.0], [-20.5, -15.5, 12.0], [-20.5, -10.5, 10.0], [-44.5, -10.5, 8.0]], "awg": 26, "kind": "signal", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_wesc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "via": [[-22.0, -12.5, 12.0], [-22.0, -12.5, 26.5], [-4.0, -28.0, 35.0], [-4.0, -25.0, 58.0]], "awg": 22, "kind": "motor", "slack_mm": 15, "rotor_ok": "Routed along overhead arm spine with service loop at pivot", "exposed_reason": "Motor phase leads zip-tied along moving overhead hammer-saw arm with pivot service loop"},
+        {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "via": [[0.0, 5.5, 18.0], [-3.0, -13.5, 18.0]], "awg": 20, "kind": "power", "slack_mm": 8, "rotor_ok": _rotor_note},
+        {"id": "w_sw_mal", "from": "switch.out", "to": "malenki_rx.bat", "via": [[0.0, -17.0, 13.0], [19.0, -15.0, 13.0], [20.55, -4.5, 10.0]], "awg": 20, "kind": "power", "slack_mm": 8, "rotor_ok": _rotor_note},
+        {"id": "w_sw_wesc", "from": "switch.out", "to": "weapon_esc.bat", "via": [[0.0, -17.0, 13.0], [-19.5, -10.5, 10.0], [-44.5, -10.5, 8.0], [-44.5, -4.0, 8.0]], "awg": 20, "kind": "power", "slack_mm": 10, "rotor_ok": _rotor_note},
+        {"id": "w_mal_ml", "from": "malenki_rx.m1", "to": "motor_l.terminals", "via": [[45.6, 3.5, 6.5], [45.6, 3.5, 8.0], [45.6, -11.0, 8.0], [19.0, -15.0, 11.0], [-14.0, -16.0, 12.0], [-14.0, -22.0, 10.0]], "awg": 24, "kind": "motor", "slack_mm": 8, "rotor_ok": _rotor_note},
+        {"id": "w_mal_mr", "from": "malenki_rx.m2", "to": "motor_r.terminals", "via": [[20.5, 3.5, 8.0], [21.0, 3.5, 12.0], [21.0, -12.0, 12.0], [15.2, -20.5, 11.0]], "awg": 24, "kind": "motor", "slack_mm": 8, "rotor_ok": _rotor_note},
+        {"id": "w_mal_servo", "from": "malenki_rx.wpn", "to": "servo.signal", "via": [[45.6, -4.5, 6.5], [45.6, -4.5, 8.0], [45.6, -11.0, 8.0], [19.0, -15.0, 13.0], [13.5, -18.5, 16.0], [13.5, -23.0, 18.0], [13.5, -23.5, 31.5], [9.0, -26.0, 32.0], [3.0, -28.0, 32.0]], "awg": 26, "kind": "signal", "slack_mm": 8, "rotor_ok": _rotor_note, "exposed_reason": "Short servo signal lead inside top_cover housing"},
+        {"id": "w_mal_wesc", "from": "malenki_rx.wpn", "to": "weapon_esc.rx", "via": [[45.6, -4.5, 6.5], [46.0, -4.5, 10.6], [46.0, -11.0, 10.6], [20.0, -15.5, 12.0], [-20.5, -15.5, 12.0], [-20.5, -10.5, 10.0], [-44.5, -10.5, 8.0]], "awg": 26, "kind": "signal", "slack_mm": 8, "rotor_ok": _rotor_note},
+        {"id": "w_wesc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "via": [[-18.8, -0.5, 7.0], [-22.0, -12.5, 12.0], [-22.0, -12.5, 26.5], [-4.0, -28.0, 35.0], [-4.0, -25.0, 58.0]], "awg": 22, "kind": "motor", "slack_mm": 15, "rotor_ok": "Routed along overhead arm spine with service loop at pivot", "external": True, "exposed_reason": "Motor phase leads zip-tied along moving overhead hammer-saw arm with pivot service loop"},
     ]
 
     fasteners = F.build_fastener_records()
@@ -443,6 +446,10 @@ def make_spec() -> dict:
         "parts": parts,
         "fasteners": fasteners,
         "connections": connections,
+        "allow_overlap": [
+            {"a": "weapon_motor_bell", "b": "weapon_motor_stator", "max_depth_mm": 1.5,
+             "reason": "the catalog gr1507 fixed half and gr1507_can bell are concentric bodies of revolution with a running gap; the bell's vented top ribs make it non-axisymmetric, so the padded revolved-envelope test reads the bell's mouth as reaching the stator"},
+        ],
         "wires": wires,
         "electronics": {
             "failsafe": True,

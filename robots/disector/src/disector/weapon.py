@@ -31,7 +31,9 @@ def build_arm() -> bd.Solid:
     arm = bp.part.solids()[0]
     # Cut central shaft clearance hole at tip
     hole = bd.Solid.make_cylinder(2.6, 8.0, bd.Plane(origin=(-4.0, ty, tz), z_dir=(1, 0, 0)))
-    return arm.cut(hole).clean()
+    # Locking-bar pin bore (pin r 1.5 + 0.15 clearance) at (ty - 15, tz - 19)
+    lock = bd.Solid.make_cylinder(1.65, 8.0, bd.Plane(origin=(-4.0, ty - 15.0, tz - 19.0), z_dir=(1, 0, 0)))
+    return arm.cut(hole).cut(lock).clean()
 
 
 def build_weapon_shaft() -> bd.Solid:
@@ -92,9 +94,11 @@ def build_locking_bar() -> bd.Solid:
     """Blue safety locking bar pinning to arm and clearing the saw disc sweep (>= 0.5 mm)."""
     tx, ty, tz = P.ARM_TIP
     # Pin into arm at (ty - 15.0, tz - 19.0) = (-31.0, 61.0), radius from disc center = 24.2 mm (> 22.5 mm)
-    pin = bd.Solid.make_cylinder(1.5, 8.0, bd.Plane(origin=(-6.0, ty - 15.0, tz - 19.0), z_dir=(1, 0, 0)))
+    pin = bd.Solid.make_cylinder(1.5, 9.0, bd.Plane(origin=(-6.0, ty - 15.0, tz - 19.0), z_dir=(1, 0, 0)))
     # Top stop bar outside disc rim at tz + 24.5 (radius 24.5 > 22.5)
     top_bar = bd.Solid.make_cylinder(1.5, 29.0, bd.Plane(origin=(-6.0, ty, tz + 24.5), z_dir=(1, 0, 0)))
-    # Side spine at X = -6.0..-3.5 connecting pin and top_bar
-    spine = bd.Solid.make_box(2.5, 18.0, 46.5).moved(bd.Location((-6.0, ty - 16.5, tz - 20.5)))
-    return pin.fuse(top_bar).fuse(spine).clean()
+    # L-shaped side spine at X = -6.0..-3.5: a riser behind the motor screws (Y <= ty - 13, clear of the f_wm_2
+    # driver path at Y = ty - 6) and a cross-bar along the top to the stop bar
+    riser = bd.Solid.make_box(2.5, 4.0, 46.5).moved(bd.Location((-6.0, ty - 17.0, tz - 20.5)))
+    cross = bd.Solid.make_box(2.5, 18.5, 3.0).moved(bd.Location((-6.0, ty - 17.0, tz + 23.0)))
+    return pin.fuse(top_bar).fuse(riser).fuse(cross).clean()

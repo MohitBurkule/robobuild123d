@@ -50,23 +50,23 @@ def fastener_specs() -> list[FastenerSpec]:
         FastenerSpec("f_wf_l", "M2x8", (-32.0, wy_mid, wz_mid), n_front, ("wedge_front",), "tub", head="button", grip=1.0),
         FastenerSpec("f_wf_r", "M2x8", (32.0, wy_mid, wz_mid), n_front, ("wedge_front",), "tub", head="button", grip=1.0),
         # Fork mounts -> wedge_front -> tub (outer pad Y+Z=38.04, grip=3.2+1.0=4.2)
-        FastenerSpec("f_fm_l1", "M2x8", (-P.FORK_MOUNT_X - 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_fm_l2", "M2x8", (-P.FORK_MOUNT_X + 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_fm_r1", "M2x8", (P.FORK_MOUNT_X - 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_fm_r2", "M2x8", (P.FORK_MOUNT_X + 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
+        FastenerSpec("f_fm_l1", "M2x10", (-P.FORK_MOUNT_X - 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
+        FastenerSpec("f_fm_l2", "M2x10", (-P.FORK_MOUNT_X + 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
+        FastenerSpec("f_fm_r1", "M2x10", (P.FORK_MOUNT_X - 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
+        FastenerSpec("f_fm_r2", "M2x10", (P.FORK_MOUNT_X + 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
         # Skids -> wedge_front -> tub (2 screws along 45-deg pad Y+Z=38.04)
         FastenerSpec("f_sk_l1", "M2x10", (-P.SKID_X, 38.04 - 19.0, 19.0), n_front, ("skid_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_sk_l2", "M2x8", (-P.SKID_X, 38.04 - 10.5, 10.5), n_front, ("skid_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
+        FastenerSpec("f_sk_l2", "M2x10", (-P.SKID_X, 38.04 - 10.5, 10.5), n_front, ("skid_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
         FastenerSpec("f_sk_r1", "M2x10", (P.SKID_X, 38.04 - 19.0, 19.0), n_front, ("skid_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_sk_r2", "M2x8", (P.SKID_X, 38.04 - 10.5, 10.5), n_front, ("skid_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
+        FastenerSpec("f_sk_r2", "M2x10", (P.SKID_X, 38.04 - 10.5, 10.5), n_front, ("skid_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
         # Side wheel guards -> tub
         FastenerSpec("f_gl_1", "M2x8", (-(P.GUARD_X0 + P.GUARD_T), -36.5, 10.0), (1, 0, 0), ("guard_l",), "tub", grip=3.0),
         FastenerSpec("f_gl_2", "M2x8", (-(P.GUARD_X0 + P.GUARD_T), -6.5, 13.5), (1, 0, 0), ("guard_l",), "tub", grip=3.0),
         FastenerSpec("f_gr_1", "M2x8", (P.GUARD_X0 + P.GUARD_T, -36.5, 10.0), (-1, 0, 0), ("guard_r",), "tub", grip=3.0),
         FastenerSpec("f_gr_2", "M2x8", (P.GUARD_X0 + P.GUARD_T, -6.5, 13.5), (-1, 0, 0), ("guard_r",), "tub", grip=3.0),
         # Switch -> tub ribs (centered at X=15, Y=-17, flange top at Z=24.50)
-        FastenerSpec("f_sw_1", "M2x6", (7.5, -17.0, 24.50), (0, 0, -1), ("switch",), "tub", grip=0.5, reason="M2 screw clamps switch mounting ear vertically onto tub rib"),
-        FastenerSpec("f_sw_2", "M2x6", (22.5, -17.0, 24.50), (0, 0, -1), ("switch",), "tub", grip=0.5, reason="M2 screw clamps switch mounting ear vertically onto tub rib"),
+        FastenerSpec("f_sw_1", "M2x6", (P.SWITCH_AT[0] - 7.5, -17.0, 24.50), (0, 0, -1), ("switch",), "tub", grip=0.5, reason="M2 screw clamps switch mounting ear vertically onto tub rib"),
+        FastenerSpec("f_sw_2", "M2x6", (P.SWITCH_AT[0] + 7.5, -17.0, 24.50), (0, 0, -1), ("switch",), "tub", grip=0.5, reason="M2 screw clamps switch mounting ear vertically onto tub rib"),
         # GR1507 stator -> arm (12 mm PCD -> r=6.0 along +/-Y, base at X=+3.00, arm at X=-3..+3)
         FastenerSpec("f_wm_1", "M2x8", (-3.0, -16.0 + 6.0, 80.0), (1, 0, 0), ("arm",), "weapon_motor_stator", grip=6.0, into="through"),
         FastenerSpec("f_wm_2", "M2x8", (-3.0, -16.0 - 6.0, 80.0), (1, 0, 0), ("arm",), "weapon_motor_stator", grip=6.0, into="through"),

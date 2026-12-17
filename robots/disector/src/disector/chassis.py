@@ -5,6 +5,8 @@ from __future__ import annotations
 import build123d as bd
 from . import params as P
 
+SX = P.SWITCH_AT[0]
+
 
 def _box_at(sx: float, sy: float, sz: float, cx: float, cy: float, cz: float) -> bd.Solid:
     return bd.Solid.make_box(sx, sy, sz).moved(bd.Location((cx - sx / 2, cy - sy / 2, cz - sz / 2)))
@@ -33,20 +35,27 @@ def build_tub() -> bd.Solid:
 
     # Cut wheel wells on left and right
     for sx in (-1.0, 1.0):
-        x0, x1 = sorted([sx * 38.5, sx * (P.TUB_HALF_W + 1.0)])
+        x0, x1 = sorted([sx * (P.MOTOR_FACE_X + P.MOTOR_WALL_T), sx * (P.TUB_HALF_W + 1.0)])
         tub = tub.cut(_box_bounds(x0, x1, -34.0, -10.0, 1.0, 23.0))
 
-    # Cut drive motor pockets (drop-in from top, snug at X=+/-17.15 so motor at 17.40 is captured)
+    # Cut drive motor pockets (drop-in from top, snug on both ends: terminal end and gearbox face), with a
+    # 0.8 mm front wall between gearbox and wheel and a U-slot from the top for the 3 mm shaft
+    back = P.MOTOR_X - 10.55 - 0.25
     for sx in (-1.0, 1.0):
-        x0, x1 = sorted([sx * 17.15, sx * 38.6])
+        x0, x1 = sorted([sx * back, sx * (P.MOTOR_FACE_X + 0.05)])
         tub = tub.cut(_box_bounds(x0, x1, -27.5, -16.5, 3.8, P.Z_TOP + 1.0))
+        x0, x1 = sorted([sx * (P.MOTOR_FACE_X - 0.1), sx * (P.MOTOR_FACE_X + P.MOTOR_WALL_T + 0.1)])
+        tub = tub.cut(_box_bounds(x0, x1, P.WHEEL_Y - 1.75, P.WHEEL_Y + 1.75, P.WHEEL_Z - 1.75, P.Z_TOP + 1.0))
+        # matching U-slot through the wheel-well roof so the shaft lifts out with the motor (wheel pulled first)
+        x0, x1 = sorted([sx * (P.MOTOR_FACE_X - 0.1), sx * (P.MOTOR_X + 19.55 + 0.4)])
+        tub = tub.cut(_box_bounds(x0, x1, P.WHEEL_Y - 1.75, P.WHEEL_Y + 1.75, 20.0, P.Z_TOP + 1.0))
 
     # Cut central battery bay (Y in [-14.2, 4.0]) + front XT30 connector pocket (Y in [4.0, 9.0])
     tub = tub.cut(_box_bounds(-18.6, 18.6, -14.2, 4.0, P.Z_FLOOR_TOP, P.Z_TOP + 1.0))
     tub = tub.cut(_box_bounds(-7.0, 7.0, 3.5, 9.5, P.Z_FLOOR_TOP, 19.0))
 
     # Cut Malenki Nano bay (right front, Y in [-8.5, 7.5], X in [19.8, 43.0])
-    tub = tub.cut(_box_bounds(19.8, 43.0, -8.5, 7.5, P.Z_FLOOR_TOP, P.Z_TOP + 1.0))
+    tub = tub.cut(_box_bounds(19.8, P.MALENKI_AT[0] + 11.5, -8.5, 7.5, P.Z_FLOOR_TOP, P.Z_TOP + 1.0))
 
     # Cut Weapon ESC bay (left front, Y in [-8.5, 7.5], X in [-43.0, -19.8])
     tub = tub.cut(_box_bounds(-43.0, -19.8, -8.5, 7.5, P.Z_FLOOR_TOP, P.Z_TOP + 1.0))
@@ -71,22 +80,23 @@ def build_tub() -> bd.Solid:
     tub = tub.cut(bp_front_cut.part.solids()[0])
 
     # Wire channels (>= 4 mm wide) connecting all bays & switch pocket (centered at X=15, Y=-17)
-    tub = tub.cut(_box_bounds(9.5, 20.5, -20.0, -14.0, 6.0, P.Z_TOP + 1.0))     # switch pit at X=15, Y=-17
+    tub = tub.cut(_box_bounds(SX - 5.5, SX + 5.5, -20.0, -14.0, 6.0, P.Z_TOP + 1.0))  # switch pit
     tub = tub.cut(_box_bounds(-22.0, 20.0, -19.0, -14.0, 5.0, 19.0))            # transverse rear bus
     tub = tub.cut(_box_bounds(-22.0, 22.0, -4.0, 2.0, 6.0, 15.0))               # transverse front bus
     tub = tub.cut(_box_bounds(18.0, 23.0, -16.0, 0.0, 5.0, 16.0))               # rear bus -> malenki_rx.bat
     tub = tub.cut(_box_bounds(22.0, 46.0, -15.0, -8.0, 5.0, 16.0))              # malenki -> motor_r & +X loop
-    tub = tub.cut(_box_bounds(43.0, 46.0, -12.0, 5.0, 4.0, 10.0))               # malenki +X side channel (below f_gr_2 at Z=13.5)
+    tub = tub.cut(_box_bounds(P.MALENKI_AT[0] + 11.5, P.MALENKI_AT[0] + 14.4, -12.0, 5.0, 4.0, 12.0))  # malenki +X side channel (below f_gr_2 at Z=13.5)
     tub = tub.cut(_box_bounds(-28.0, -22.0, -18.0, -8.0, 6.0, 16.0))            # wpn_esc -> motor_l
     tub = tub.cut(_box_bounds(-46.0, -18.0, -15.0, -8.0, 5.0, 16.0))            # rear bus -> weapon_esc
     tub = tub.cut(_box_bounds(-46.0, -43.0, -12.0, 5.0, 4.0, 10.0))             # weapon_esc -X side channel (below f_gl_2 at Z=13.5)
     tub = tub.cut(_box_bounds(-26.0, -18.0, -16.0, -9.0, 10.0, P.Z_TOP + 1.0)) # weapon_esc -> weapon_motor vertical slot
     tub = tub.cut(_box_bounds(-18.5, -13.0, -24.0, -18.0, 7.0, 14.0))          # rear bus -> motor_l.terminals
     tub = tub.cut(_box_bounds(12.0, 18.0, -26.0, -17.5, 12.0, P.Z_TOP + 1.0))   # rear bus -> servo signal up-channel
+    tub = tub.cut(_box_bounds(13.0, 18.5, -24.0, -18.0, 7.0, 14.0))            # rear bus -> motor_r.terminals
 
     # Switch mounting ribs at X=15 +/- [5.8, 10.2] -> [4.8, 9.2] and [20.8, 25.2], Y in [-20, -14]
-    tub = tub.fuse(_box_bounds(4.8, 9.2, -20.0, -14.0, 19.0, P.Z_TOP))
-    tub = tub.fuse(_box_bounds(20.8, 25.2, -20.0, -14.0, 19.0, P.Z_TOP))
+    tub = tub.fuse(_box_bounds(SX - 10.2, SX - 5.8, -20.0, -14.0, 19.0, P.Z_TOP))
+    tub = tub.fuse(_box_bounds(SX + 5.8, SX + 10.2, -20.0, -14.0, 19.0, P.Z_TOP))
 
     return tub.clean()
 
@@ -101,7 +111,7 @@ def build_panel_top() -> bd.Solid:
     # Cutout for servo protruding up into top_cover (and servo signal wire channel at X=14.5)
     panel = panel.cut(_box_bounds(-13.0, 16.2, -35.0, -21.5, P.Z_TOP - 1.0, P.Z_TOP + P.PANEL_TOP_T + 1.0))
     # Cutout for switch_bbb_ant_rvrn2 body and flange (centered at X=15.0, Y=-17.0)
-    panel = panel.cut(_box_bounds(4.5, 25.5, -20.0, -14.0, P.Z_TOP - 1.0, P.Z_TOP + P.PANEL_TOP_T + 1.0))
+    panel = panel.cut(_box_bounds(SX - 10.5, SX + 10.5, -20.0, -14.0, P.Z_TOP - 1.0, P.Z_TOP + P.PANEL_TOP_T + 1.0))
     # Wire pass-through slot for weapon motor phase leads (over weapon_esc bay, clear of battery & top_cover)
     panel = panel.cut(_box_bounds(-25.0, -19.0, -15.5, -9.5, P.Z_TOP - 1.0, P.Z_TOP + P.PANEL_TOP_T + 1.0))
     return panel.clean()

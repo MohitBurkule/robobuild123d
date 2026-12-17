@@ -27,20 +27,22 @@ WHEEL_W = 8.0
 WHEEL_Z = WHEEL_R        # 10.0 mm -> touches floor Z = 0
 WHEEL_Y = -22.0
 WHEEL_X = 43.0           # wheels span X = +/-[39.0, 47.0]
-MOTOR_X = WHEEL_X - 15.05  # 27.95 mm (n10_2200rpm_6v shaft center at +15.05)
+MOTOR_X = 26.55           # n10_2200rpm_6v: gearbox face at X = 37.10, shaft to 46.10 (7.1 mm into the 8 mm hub)
+MOTOR_FACE_X = MOTOR_X + 10.55
+MOTOR_WALL_T = 0.85       # tub wall in front of the gearbox face (shaft U-slot); wheel inner face at 39.0 -> 1.05 mm
 
 # --- Internal electronics ---
 # Battery: lipo_2s_350 (36 x 17 x 11)
 BAT_AT = [0.0, -5.0, Z_FLOOR_TOP + 5.5]  # [0, -5, 9.5]
 # Malenki Nano: malenki_nano (23 x 16 x 5) in front of right wheel well
-MALENKI_AT = [31.5, -0.5, Z_FLOOR_TOP + 2.5]  # [31.5, -0.5, 6.5]
+MALENKI_AT = [32.8, -0.5, Z_FLOOR_TOP + 2.5]  # x 21.3..44.3: 1.5 mm lead room at the -x ports
 # Brushless ESC: bbb_ant_esc (22 x 11 x 4) in front of left wheel well
 WPN_ESC_AT = [-31.5, -0.5, Z_FLOOR_TOP + 2.0]  # [-31.5, -0.5, 6.0]
 # Servo: servo_cs07 (23 x 12 x 22.7), rotated [0, 90, 0] so output shaft is along X
 SERVO_AT = [0.0, -28.0, 19.0]
 SERVO_ROT = [0.0, 90.0, 0.0]
 # Switch: switch_bbb_ant_rvrn2 at X=15.0, Y=-17.0 (clear of arm & top_cover), flange bottom at Z=24.0
-SWITCH_AT = [15.0, -17.0, 22.25]
+SWITCH_AT = [0.0, -17.0, 22.25]   # on the centreline, clear of both motor pockets so the motors lift out
 
 # --- Top panels & covers ---
 PANEL_TOP_T = 1.2

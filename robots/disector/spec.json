@@ -63,7 +63,7 @@
     },
     {
       "id": "top_cover",
-      "kind": "armor",
+      "kind": "structure",
       "material": "pla",
       "process": "fdm",
       "print_orientation": "+z",
@@ -445,6 +445,7 @@
       "parent": "arm",
       "exposed": true,
       "exposed_reason": "Rotating outrunner bell carrying the saw disc at tip of overhead arm",
+      "rotates_with": "weapon",
       "at": [
         13.4,
         -16.0,
@@ -454,7 +455,23 @@
         0.0,
         0.0,
         0.0
-      ]
+      ],
+      "joint": {
+        "kind": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "pivot": [
+          19.5,
+          -16.0,
+          80.0
+        ],
+        "min": 0,
+        "max": 360,
+        "default": 0
+      }
     },
     {
       "id": "weapon_shaft",
@@ -463,7 +480,7 @@
       "process": "cots",
       "solid_fraction": 0.01,
       "shaft_of": "weapon_motor_bell",
-      "rotates_with": "disc",
+      "rotates_with": "weapon",
       "parent": "weapon_motor_bell",
       "exposed": true,
       "exposed_reason": "GR1507 5 mm threaded prop shaft protruding from motor bell",
@@ -494,7 +511,8 @@
       "min_web_mm": 0.75,
       "min_web_reason": "GR1507 9 mm PCD M2 pattern around 5.2 mm centre bore",
       "color": "#0f4226",
-      "parent": "arm",
+      "parent": "weapon_motor_bell",
+      "rotates_with": "weapon",
       "shape": {
         "type": "model",
         "file": "src/build_disector.py",
@@ -503,31 +521,15 @@
         }
       },
       "at": [
-        20.6,
-        -16.0,
-        80.0
+        7.200000000000001,
+        0.0,
+        0.0
       ],
       "rot": [
         0.0,
         90.0,
         0.0
       ],
-      "joint": {
-        "kind": "revolute",
-        "axis": [
-          1,
-          0,
-          0
-        ],
-        "pivot": [
-          20.6,
-          -16.0,
-          80.0
-        ],
-        "min": -180,
-        "max": 180,
-        "default": 0
-      },
       "weapon": {
         "kind": "overhead_saw",
         "motor": "weapon_motor_stator",
@@ -549,6 +551,7 @@
       "print_orientation": "+x",
       "color": "#1e64d8",
       "tethered": true,
+      "volume_mm3": 807,
       "parent": "arm",
       "shape": {
         "type": "model",
@@ -573,7 +576,7 @@
       "kind": "motor",
       "catalog": "n10_2200rpm_6v",
       "at": [
-        -27.95,
+        -26.55,
         -22.0,
         10.0
       ],
@@ -588,7 +591,7 @@
       "kind": "motor",
       "catalog": "n10_2200rpm_6v",
       "at": [
-        27.95,
+        26.55,
         -22.0,
         10.0
       ],
@@ -632,7 +635,7 @@
       "id": "battery",
       "kind": "battery",
       "catalog": "lipo_2s_350",
-      "retained": "velcro",
+      "retained": "strap",
       "at": [
         0.0,
         -5.0,
@@ -650,7 +653,7 @@
       "catalog": "malenki_nano",
       "retained": "tape",
       "at": [
-        31.5,
+        32.8,
         -0.5,
         6.5
       ],
@@ -700,7 +703,7 @@
       "marked": true,
       "label": "Power slide switch ON/OFF",
       "at": [
-        15.0,
+        0.0,
         -17.0,
         22.25
       ],
@@ -1088,7 +1091,7 @@
     },
     {
       "id": "f_fm_l1",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         -26.2,
         25.1258,
@@ -1107,7 +1110,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1119,14 +1122,14 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
     },
     {
       "id": "f_fm_l2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         -17.8,
         25.1258,
@@ -1145,7 +1148,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1157,14 +1160,14 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
     },
     {
       "id": "f_fm_r1",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         17.8,
         25.1258,
@@ -1183,7 +1186,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1195,14 +1198,14 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
     },
     {
       "id": "f_fm_r2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         26.2,
         25.1258,
@@ -1221,7 +1224,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1233,7 +1236,7 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
@@ -1278,7 +1281,7 @@
     },
     {
       "id": "f_sk_l2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         -43.0,
         26.1258,
@@ -1297,7 +1300,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1309,7 +1312,7 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
@@ -1354,7 +1357,7 @@
     },
     {
       "id": "f_sk_r2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         43.0,
         26.1258,
@@ -1373,7 +1376,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1385,7 +1388,7 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
@@ -1542,7 +1545,7 @@
       "id": "f_sw_1",
       "designation": "M2x6",
       "at": [
-        7.5,
+        -7.5,
         -17.0,
         24.5
       ],
@@ -1580,7 +1583,7 @@
       "id": "f_sw_2",
       "designation": "M2x6",
       "at": [
-        22.5,
+        7.5,
         -17.0,
         24.5
       ],
@@ -1899,12 +1902,6 @@
       "reason": "Right wheel press-fit onto 3 mm D-shaft"
     },
     {
-      "a": "battery",
-      "b": "tub",
-      "method": "snap",
-      "reason": "LiPo battery captured in snug pocket under top panel with velcro"
-    },
-    {
       "a": "malenki_rx",
       "b": "tub",
       "method": "snap",
@@ -1929,6 +1926,14 @@
       "reason": "Power slide switch bolted to top chassis mounting bosses"
     }
   ],
+  "allow_overlap": [
+    {
+      "a": "weapon_motor_bell",
+      "b": "weapon_motor_stator",
+      "max_depth_mm": 1.5,
+      "reason": "the catalog gr1507 fixed half and gr1507_can bell are concentric bodies of revolution with a running gap; the bell's vented top ribs make it non-axisymmetric, so the padded revolved-envelope test reads the bell's mouth as reaching the stator"
+    }
+  ],
   "wires": [
     {
       "id": "w_bat_sw",
@@ -1941,8 +1946,8 @@
           18.0
         ],
         [
-          12.0,
-          -14.0,
+          -3.0,
+          -13.5,
           18.0
         ]
       ],
@@ -1957,17 +1962,17 @@
       "to": "malenki_rx.bat",
       "via": [
         [
-          15.0,
-          -17.5,
+          0.0,
+          -17.0,
           13.0
         ],
         [
-          19.5,
-          -15.5,
+          19.0,
+          -15.0,
           13.0
         ],
         [
-          19.5,
+          20.55,
           -4.5,
           10.0
         ]
@@ -1983,8 +1988,8 @@
       "to": "weapon_esc.bat",
       "via": [
         [
-          15.0,
-          -17.5,
+          0.0,
+          -17.0,
           13.0
         ],
         [
@@ -2014,19 +2019,24 @@
       "to": "motor_l.terminals",
       "via": [
         [
-          45.0,
+          45.6,
+          3.5,
+          6.5
+        ],
+        [
+          45.6,
           3.5,
           8.0
         ],
         [
-          45.0,
+          45.6,
           -11.0,
           8.0
         ],
         [
-          20.0,
-          -16.0,
-          12.0
+          19.0,
+          -15.0,
+          11.0
         ],
         [
           -14.0,
@@ -2050,14 +2060,24 @@
       "to": "motor_r.terminals",
       "via": [
         [
-          20.0,
+          20.5,
+          3.5,
+          8.0
+        ],
+        [
+          21.0,
           3.5,
           12.0
         ],
         [
-          20.0,
+          21.0,
           -12.0,
           12.0
+        ],
+        [
+          15.2,
+          -20.5,
+          11.0
         ]
       ],
       "awg": 24,
@@ -2071,19 +2091,24 @@
       "to": "servo.signal",
       "via": [
         [
-          45.0,
+          45.6,
+          -4.5,
+          6.5
+        ],
+        [
+          45.6,
           -4.5,
           8.0
         ],
         [
-          45.0,
+          45.6,
           -11.0,
           8.0
         ],
         [
-          20.0,
-          -16.5,
-          14.0
+          19.0,
+          -15.0,
+          13.0
         ],
         [
           13.5,
@@ -2092,13 +2117,23 @@
         ],
         [
           13.5,
-          -23.5,
-          36.5
+          -23.0,
+          18.0
         ],
         [
-          0.0,
+          13.5,
+          -23.5,
+          31.5
+        ],
+        [
+          9.0,
+          -26.0,
+          32.0
+        ],
+        [
+          3.0,
           -28.0,
-          36.5
+          32.0
         ]
       ],
       "awg": 26,
@@ -2113,14 +2148,19 @@
       "to": "weapon_esc.rx",
       "via": [
         [
-          45.0,
+          45.6,
           -4.5,
-          8.0
+          6.5
         ],
         [
-          45.0,
+          46.0,
+          -4.5,
+          10.6
+        ],
+        [
+          46.0,
           -11.0,
-          8.0
+          10.6
         ],
         [
           20.0,
@@ -2154,6 +2194,11 @@
       "to": "weapon_motor_stator.phases",
       "via": [
         [
+          -18.8,
+          -0.5,
+          7.0
+        ],
+        [
           -22.0,
           -12.5,
           12.0
@@ -2178,6 +2223,7 @@
       "kind": "motor",
       "slack_mm": 15,
       "rotor_ok": "Routed along overhead arm spine with service loop at pivot",
+      "external": true,
       "exposed_reason": "Motor phase leads zip-tied along moving overhead hammer-saw arm with pivot service loop"
     }
   ],

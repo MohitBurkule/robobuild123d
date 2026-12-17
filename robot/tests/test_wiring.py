@@ -65,3 +65,19 @@ def test_via_waypoints_followed():
     wiring.run(ctx)
     Q = np.asarray(next(x for x in ctx.routes if x.id == rt.id).points)
     assert np.linalg.norm(Q - np.asarray(via), axis=1).min() < 1e-6
+
+
+def test_external_lead_may_leave_structure_box():
+    """A lead declared `external: true` + `exposed_reason` routes through free space outside the structure AABB
+    (phase leads up an overhead arm); without the declaration that space stays solid."""
+    W = spec.Wire
+    assert wiring.is_external(W({"id": "a", "from": "x.p", "to": "y.q", "external": True, "exposed_reason": "up the arm"}))
+    assert not wiring.is_external(W({"id": "a", "from": "x.p", "to": "y.q", "external": True}))
+    assert not wiring.is_external(W({"id": "a", "from": "x.p", "to": "y.q"}))
+    r = world.resolve(spec.load(ROOT / "templates" / "wedge_2wd.json"), fast=True)
+    w = world.World.start(r)
+    top = max(b.aabb[1][2] for b in w.bodies if b.kind == "structure")
+    p = np.array([0.0, 0.0, top + 0.5])
+    closed, opened = wiring.Router(w), wiring.Router(w, envelope=False)
+    idx = tuple(int((p[k] - closed.min[k]) // wiring.CELL) for k in range(3))
+    assert closed.solid[idx] and not opened.solid[idx]

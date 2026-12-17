@@ -38,7 +38,7 @@ def sample(points, step=SAMPLE_MM):
     return np.asarray(out)
 
 
-def blocked(world, P, r, ends, sweeps=None):
+def blocked(world, P, r, ends, sweeps=None, envelope=True):
     """Per sample: (bool blocked, id of the body that blocks it or ''). sweeps: {body id: arm_sweep.ArcSweep}; those
     bodies (a hinged weapon on a limited joint) block the volume they sweep over the joint range, padded like the
     router (one cell), instead of their box."""
@@ -49,7 +49,7 @@ def blocked(world, P, r, ends, sweeps=None):
     hit = np.zeros(len(P), bool)
     who = np.full(len(P), "", object)
     structs = [b.aabb for b in world.bodies if b.kind == "structure"]
-    if structs:
+    if structs and envelope:  # a declared external lead (wr.is_external) may leave the structure box, as in the router
         lo = np.min([s[0] for s in structs], 0) + STRUCT_INSET_MM
         hi = np.max([s[1] for s in structs], 0) - STRUCT_INSET_MM
         out = ~np.all((P >= lo) & (P <= hi), axis=1)
@@ -110,7 +110,7 @@ def run(ctx, routes, parts=None):
                 why, at = f"its ports moved {moved:.2f} mm since the baseline route", a
             else:
                 S = sample(P)
-                hit, who = blocked(world, S, float(rt["od_mm"]) / 2, [a, b], sweeps)
+                hit, who = blocked(world, S, float(rt["od_mm"]) / 2, [a, b], sweeps, envelope=not wr.is_external(w))
                 if hit.any():
                     k = int(np.flatnonzero(hit)[0])
                     why, at = f"the baseline route is now blocked by `{who[k]}` ({int(hit.sum())} samples)", S[k]
