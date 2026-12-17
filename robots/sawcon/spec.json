@@ -361,7 +361,7 @@
            ]
           },
           "at": [
-           1.2,
+           1.3,
            0.0,
            0.0
           ],
@@ -413,7 +413,7 @@
            ]
           },
           "at": [
-           -1.2,
+           -1.3,
            0.0,
            0.0
           ],
@@ -466,7 +466,7 @@
           },
           "at": [
            0.0,
-           1.2,
+           1.3,
            0.0
           ],
           "rot": [
@@ -518,7 +518,7 @@
           },
           "at": [
            0.0,
-           -1.2,
+           -1.3,
            0.0
           ],
           "rot": [
@@ -571,7 +571,7 @@
           "at": [
            0.0,
            0.0,
-           1.2
+           1.3
           ],
           "rot": [
            0.0,
@@ -623,7 +623,7 @@
           "at": [
            0.0,
            0.0,
-           -1.2
+           -1.3
           ],
           "rot": [
            0.0,
@@ -673,60 +673,8 @@
            ]
           },
           "at": [
-           1.2,
-           1.2,
-           0.0
-          ],
-          "rot": [
-           0,
-           0,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "prism",
-            "points": [
-             [
-              -45.0,
-              0.0
-             ],
-             [
-              45.0,
-              0.0
-             ],
-             [
-              45.0,
-              1.5
-             ],
-             [
-              45.0,
-              22.0
-             ],
-             [
-              -45.0,
-              22.0
-             ]
-            ],
-            "height": 40.0
-           },
-           "at": [
-            28.0,
-            0.0,
-            -9.0
-           ],
-           "rot": [
-            90.0,
-            0.0,
-            90.0
-           ]
-          },
-          "at": [
-           1.2,
-           -1.2,
+           1.3,
+           1.3,
            0.0
           ],
           "rot": [
@@ -777,8 +725,8 @@
            ]
           },
           "at": [
-           -1.2,
-           1.2,
+           1.3,
+           -1.3,
            0.0
           ],
           "rot": [
@@ -829,8 +777,60 @@
            ]
           },
           "at": [
-           -1.2,
-           -1.2,
+           -1.3,
+           1.3,
+           0.0
+          ],
+          "rot": [
+           0,
+           0,
+           0
+          ]
+         },
+         {
+          "type": "place",
+          "shape": {
+           "type": "place",
+           "shape": {
+            "type": "prism",
+            "points": [
+             [
+              -45.0,
+              0.0
+             ],
+             [
+              45.0,
+              0.0
+             ],
+             [
+              45.0,
+              1.5
+             ],
+             [
+              45.0,
+              22.0
+             ],
+             [
+              -45.0,
+              22.0
+             ]
+            ],
+            "height": 40.0
+           },
+           "at": [
+            28.0,
+            0.0,
+            -9.0
+           ],
+           "rot": [
+            90.0,
+            0.0,
+            90.0
+           ]
+          },
+          "at": [
+           -1.3,
+           -1.3,
            0.0
           ],
           "rot": [
@@ -847,9 +847,9 @@
          "shape": {
           "type": "box",
           "size": [
-           44.425,
-           14.9,
-           12.9
+           41.625,
+           12.100000000000001,
+           10.100000000000001
           ]
          },
          "at": [
@@ -868,9 +868,9 @@
          "shape": {
           "type": "box",
           "size": [
-           44.425,
-           14.9,
-           12.9
+           41.625,
+           12.100000000000001,
+           10.100000000000001
           ]
          },
          "at": [
@@ -889,9 +889,9 @@
          "shape": {
           "type": "box",
           "size": [
-           19.900000000000002,
-           38.9,
-           13.9
+           17.1,
+           36.1,
+           11.100000000000001
           ]
          },
          "at": [
@@ -910,9 +910,9 @@
          "shape": {
           "type": "box",
           "size": [
-           25.900000000000002,
-           18.9,
-           7.9
+           23.1,
+           16.099999999999998,
+           5.1000000000000005
           ]
          },
          "at": [
@@ -931,9 +931,9 @@
          "shape": {
           "type": "box",
           "size": [
-           25.900000000000002,
-           14.9,
-           6.9
+           23.1,
+           12.100000000000001,
+           4.1000000000000005
           ]
          },
          "at": [
@@ -952,9 +952,9 @@
          "shape": {
           "type": "box",
           "size": [
-           14.4,
-           6.4,
-           6.6
+           11.600000000000001,
+           3.6000000000000005,
+           3.8
           ]
          },
          "at": [
@@ -973,9 +973,9 @@
          "shape": {
           "type": "box",
           "size": [
-           10.4,
-           6.4,
-           6.9
+           7.6000000000000005,
+           3.6000000000000005,
+           4.1000000000000005
           ]
          },
          "at": [
@@ -994,9 +994,9 @@
          "shape": {
           "type": "box",
           "size": [
-           16.200000000000003,
-           27.3300949295295,
-           27.4
+           13.400000000000002,
+           24.5300949295295,
+           24.599999999999998
           ]
          },
          "at": [
@@ -1015,9 +1015,9 @@
          "shape": {
           "type": "box",
           "size": [
-           16.200000000000003,
-           27.3300949295295,
-           27.4
+           13.400000000000002,
+           24.5300949295295,
+           24.599999999999998
           ]
          },
          "at": [
@@ -1680,7 +1680,7 @@
    ],
    "color": "#eeeeea",
    "print_orientation": "+z",
-   "volume_mm3": 36019.0
+   "volume_mm3": 14304.0
   },
   {
    "id": "pod_r",
@@ -3717,7 +3717,7 @@
          -2.014
         ]
        ],
-       "height": 1.5
+       "height": 1.0
       },
       "at": [
        0,
@@ -4382,20 +4382,20 @@
      "type": "prism",
      "points": [
       [
-       -60,
+       -50,
        45
       ],
       [
-       60,
+       50,
        45
       ],
       [
-       45,
-       75
+       42,
+       73
       ],
       [
-       -45,
-       75
+       -42,
+       73
       ]
      ],
      "height": 2
@@ -8937,25 +8937,38 @@
       "shape": {
        "type": "place",
        "shape": {
-        "type": "cylinder",
-        "radius": 1.5,
-        "height": 13.0
+        "type": "place",
+        "shape": {
+         "type": "cylinder",
+         "radius": 1.5,
+         "height": 12.6
+        },
+        "at": [
+         0.0,
+         -8.0,
+         72.0
+        ],
+        "rot": [
+         0.0,
+         90.0,
+         0.0
+        ]
        },
        "at": [
         0.0,
-        -8.0,
-        72.0
+        0.0,
+        0.0
        ],
        "rot": [
         0.0,
-        90.0,
+        0.0,
         0.0
        ]
       },
       "at": [
-       0.0,
-       0.0,
-       0.0
+       -0.0,
+       8.0,
+       -72.0
       ],
       "rot": [
        0.0,
@@ -8964,25 +8977,25 @@
       ]
      },
      "at": [
-      -0.0,
-      8.0,
-      -72.0
+      0.0,
+      0.0,
+      0.0
      ],
      "rot": [
       0.0,
-      0.0,
+      -90.0,
       0.0
      ]
     },
     "at": [
-     0.0,
-     0.0,
-     0.0
+     0,
+     0,
+     3.3
     ],
     "rot": [
-     0.0,
-     -90.0,
-     0.0
+     0,
+     0,
+     0
     ]
    },
    "at": [
@@ -8998,7 +9011,7 @@
    "color": "#9aa3a8",
    "rotates_with": "rotor_weapon",
    "parent": "weapon",
-   "label": "3 mm steel hub pin, blade bolted to the TC1404 bell"
+   "label": "3 mm steel hub stub: blade pressed on, clamped in the TC1404 bell bore"
   },
   {
    "id": "dm_wheel_l0",
@@ -9015,10 +9028,7 @@
    ],
    "catalog": "bbb_n10_600rpm",
    "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
+   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides"
   },
   {
    "id": "dm_wheel_r0",
@@ -9035,10 +9045,7 @@
    ],
    "catalog": "bbb_n10_600rpm",
    "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
+   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides"
   },
   {
    "id": "dm_wheel_l1",
@@ -9055,10 +9062,7 @@
    ],
    "catalog": "bbb_n10_600rpm",
    "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
+   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides"
   },
   {
    "id": "dm_wheel_r1",
@@ -9075,10 +9079,7 @@
    ],
    "catalog": "bbb_n10_600rpm",
    "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
+   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides"
   },
   {
    "id": "el_battery",
@@ -9093,9 +9094,9 @@
     0,
     90
    ],
-   "catalog": "lipo_2s_180",
+   "catalog": "lipo_2s_350",
    "retained": "velcro",
-   "retained_reason": "velcro pad on the pocket floor; the closed pocket (0.25 mm per side) stops it moving"
+   "retained_reason": "velcro pad on the pocket floor; the pocket walls stop it moving"
   },
   {
    "id": "el_rx_esc",
@@ -9185,13 +9186,13 @@
    "id": "weapon_motor_stator",
    "kind": "weapon_motor_stator",
    "at": [
-    17.5,
-    -8.0,
-    72.0
+    15.6,
+    -8,
+    72
    ],
    "rot": [
-    0,
-    0,
+    -90,
+    180,
     0
    ],
    "rotates_with": "fixed",
@@ -9204,16 +9205,18 @@
    "role": "rotor",
    "rotates_with": "rotor_weapon",
    "at": [
-    9.5,
-    -8.0,
-    72.0
+    15.6,
+    -8,
+    72
    ],
    "rot": [
     0,
-    0,
+    180,
     0
    ],
-   "catalog": "brotherhobby_tc1404_3800kv__bell"
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "retained": "shaft",
+   "retained_reason": "bell is pressed on the stator 1.5 mm shaft and held by its e-clip; the blade is bolted to the bell face with 4x M2 on 5 mm"
   },
   {
    "id": "wm_bracket",
@@ -9228,15 +9231,15 @@
       "shape": {
        "type": "box",
        "size": [
-        21.5,
-        12,
-        8.399999999999999
+        21,
+        10,
+        7.5
        ]
       },
       "at": [
-       13.75,
+       13.5,
        -8.0,
-       58.2
+       57.75
       ],
       "rot": [
        0,
@@ -9249,15 +9252,15 @@
       "shape": {
        "type": "box",
        "size": [
-        2.8000000000000007,
-        20,
-        28
+        2.3000000000000007,
+        16,
+        26
        ]
       },
       "at": [
-       23.1,
+       22.85,
        -8.0,
-       68.0
+       67.0
       ],
       "rot": [
        0,
@@ -9484,6 +9487,24 @@
    "method": "press_fit",
    "reason": "live weapon shaft pressed into the weapon bore (0.05 mm interference) and turning with it",
    "interference_mm": 0.05
+  },
+  {
+   "a": "dt_shaft_weapon",
+   "b": "weapon_motor_can",
+   "method": "shaft",
+   "reason": "hub stub is clamped in the outrunner bell's centre bore and the blade is bolted to the bell face on its 4 M2 holes; the bell drives the blade directly"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "weapon_motor_can",
+   "method": "shaft",
+   "reason": "outrunner bell turns on the stator internal bearings"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "wm_bracket",
+   "method": "interlock",
+   "reason": "stator base sits in a keyed recess on the inside of the printed bracket plate, clamped by its 4 M2 base screws; the plate is one print with the arm"
   }
  ],
  "reference": [
