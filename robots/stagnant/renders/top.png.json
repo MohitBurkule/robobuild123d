@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_stagnant/robots/stagnant/spec.json",
- "rendered_at": 1795041815.2464101,
+ "spec": "/tmp/agentR/stagnant/robots/stagnant/spec.json",
+ "rendered_at": 1797506200.1556401,
  "bodies": [
   "chassis",
   "wheel_l0",
@@ -12,7 +12,9 @@
   "dm_wheel_r0",
   "el_battery",
   "el_rx_esc",
-  "el_switch"
+  "el_switch",
+  "fs_front_plate_0",
+  "fs_front_plate_1"
  ],
  "wires": {
   "w_bat_sw": {

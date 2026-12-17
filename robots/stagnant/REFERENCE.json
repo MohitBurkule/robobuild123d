@@ -12,11 +12,15 @@
   "stagnant.aws62.webp": "textured"
  },
  "view": {
-  "stagnant.aws62.webp": "front",
-  "stagnant.aws67.webp": "front"
+  "stagnant.aws62.webp": "front_right_iso",
+  "stagnant.aws67.webp": "front_left_iso"
  },
  "elevation": {
   "stagnant.aws62.webp": 45,
   "stagnant.aws67.webp": 25
+ },
+ "view_source": {
+  "stagnant.aws62.webp": "camera audit 2026-12: the front plate's image-left end (robot right) is lower and nearer the camera, so the camera is front-right (az 60), el 45",
+  "stagnant.aws67.webp": "camera audit 2026-12: the front plate's image-right end (robot left) is lower and nearer the camera, so the camera is front-left (az 120), el 25"
  }
 }

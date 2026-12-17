@@ -26,15 +26,11 @@
           0.0
          ],
          [
-          31.0,
+          29.5,
           0.0
          ],
          [
-          31.0,
-          1.5
-         ],
-         [
-          9.0,
+          18.59,
           30.0
          ],
          [
@@ -310,15 +306,11 @@
               0.0
              ],
              [
-              31.0,
+              29.5,
               0.0
              ],
              [
-              31.0,
-              1.5
-             ],
-             [
-              9.0,
+              18.59,
               30.0
              ],
              [
@@ -362,15 +354,11 @@
               0.0
              ],
              [
-              31.0,
+              29.5,
               0.0
              ],
              [
-              31.0,
-              1.5
-             ],
-             [
-              9.0,
+              18.59,
               30.0
              ],
              [
@@ -414,15 +402,11 @@
               0.0
              ],
              [
-              31.0,
+              29.5,
               0.0
              ],
              [
-              31.0,
-              1.5
-             ],
-             [
-              9.0,
+              18.59,
               30.0
              ],
              [
@@ -466,15 +450,11 @@
               0.0
              ],
              [
-              31.0,
+              29.5,
               0.0
              ],
              [
-              31.0,
-              1.5
-             ],
-             [
-              9.0,
+              18.59,
               30.0
              ],
              [
@@ -518,15 +498,11 @@
               0.0
              ],
              [
-              31.0,
+              29.5,
               0.0
              ],
              [
-              31.0,
-              1.5
-             ],
-             [
-              9.0,
+              18.59,
               30.0
              ],
              [
@@ -570,15 +546,11 @@
               0.0
              ],
              [
-              31.0,
+              29.5,
               0.0
              ],
              [
-              31.0,
-              1.5
-             ],
-             [
-              9.0,
+              18.59,
               30.0
              ],
              [
@@ -1073,6 +1045,42 @@
        91.036,
        -178.407
       ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 0.8,
+       "height": 7
+      },
+      "at": [
+       -40,
+       21.2993,
+       1.2962
+      ],
+      "rot": [
+       -70,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 0.8,
+       "height": 7
+      },
+      "at": [
+       40,
+       21.2993,
+       1.2962
+      ],
+      "rot": [
+       -70,
+       0,
+       0
+      ]
      }
     ]
    },
@@ -1339,25 +1347,66 @@
   {
    "id": "front_plate",
    "kind": "armor",
-   "material": "polycarbonate",
+   "material": "titanium",
    "process": "laser",
    "shape": {
     "type": "place",
     "shape": {
-     "type": "box",
-     "size": [
-      130,
-      3,
-      30
+     "type": "subtract",
+     "base": {
+      "type": "box",
+      "size": [
+       130,
+       1.0,
+       32
+      ]
+     },
+     "cut": [
+      {
+       "type": "place",
+       "shape": {
+        "type": "cylinder",
+        "radius": 1.2,
+        "height": 4
+       },
+       "at": [
+        -40,
+        0,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "cylinder",
+        "radius": 1.2,
+        "height": 4
+       },
+       "at": [
+        40,
+        0,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
      ]
     },
     "at": [
      0,
-     26,
-     3.0
+     25.1991,
+     2.7155
     ],
     "rot": [
-     -20,
+     20,
      0,
      0
     ]
@@ -1372,7 +1421,8 @@
     0,
     0
    ],
-   "color": "#cfe0d8"
+   "color": "#cfe0d8",
+   "volume_mm3": 4151.0
   },
   {
    "id": "dt_hub_wheel_l0",
@@ -1692,7 +1742,84 @@
    "retained_reason": "switch body sits in a 0.1 mm-per-side printed pocket above the belly skin; the pocket walls capture it"
   }
  ],
- "fasteners": [],
+ "fasteners": [
+  {
+   "id": "fs_front_plate_0",
+   "designation": "M2x6",
+   "at": [
+    -40,
+    25.669,
+    2.8865
+   ],
+   "dir": [
+    0,
+    -0.9397,
+    -0.342
+   ],
+   "through": [
+    "front_plate"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "M2 button-head screw through the titanium wedge plate, normal to the nose ramp it sits on, into a tapped hole in the chassis nose; the photo shows two screw heads across the plate face",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   }
+  },
+  {
+   "id": "fs_front_plate_1",
+   "designation": "M2x6",
+   "at": [
+    40,
+    25.669,
+    2.8865
+   ],
+   "dir": [
+    0,
+    -0.9397,
+    -0.342
+   ],
+   "through": [
+    "front_plate"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "M2 button-head screw through the titanium wedge plate, normal to the nose ramp it sits on, into a tapped hole in the chassis nose; the photo shows two screw heads across the plate face",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   }
+  }
+ ],
  "wires": [
   {
    "id": "w_bat_sw",
