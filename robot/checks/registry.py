@@ -58,6 +58,8 @@ REGISTRY = [
     _g("kinematics", DESIGN, FULL, 179.0),
     _g("tension", DESIGN, INNER, 0.0),
     _g("targets", DESIGN, INNER, 0.2, note="the spec's own declared target dimensions"),
+    _g("wobble", DESIGN, FULL, 45.0, note="MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance"),
+    _g("fight", DESIGN, INNER, 0.1, note="fight-sim readiness: spec `sim` block, weld break forces (robot/fight)"),
     _g("shape", DESIGN, INNER, 6.5),
     _g("dynamics", DESIGN, INNER, 0.0),
     _g("strength", DESIGN, INNER, 2.6),
@@ -67,7 +69,6 @@ REGISTRY = [
     _g("archetype", DESIGN, FULL, 14.9),
     _g("architecture", DESIGN, FULL, 100.0),
     _g("electrical", DESIGN, INNER, 1.1),
-    _g("combat", DESIGN, INNER, 2.6),
     _g("physics", DESIGN, INNER, 0.0, note="closed-form weapon/drive/power physics (robot/checks/physics), UNTESTED"),
     _g("assembly", DESIGN, FULL, 145.3, deep_only=True, proxy="assembly", note="greedy take-apart search"),
     _g("joints", DESIGN, FULL, 44.9),
@@ -80,7 +81,6 @@ REGISTRY = [
     _g("fit", DESIGN, INNER, 1.7),
     _g("contain", DESIGN, FULL, 23.7),
     _g("disasm", DESIGN, FULL, 11.2),
-    _g("coverage", DESIGN, FULL, 5.0),
     _g("bom", DESIGN, INNER, 0.9, note="lock part, O-ring stock, wire cut, switch; its reference.* findings are parity"),
     _g("support", DESIGN, FULL, 5.0),  # gravity in all 6 orientations (robot/checks/support.py)
     _g("threat", DESIGN, FULL, 311.1),  # combat failure modes CF-* (robot/checks/threat)
@@ -90,6 +90,8 @@ REGISTRY = [
     _g("cots_fidelity", DESIGN, FULL, 14.6, note="vs catalog feature tables; cots.motor_volume (vs STEP) is parity"),
     _g("wire_review", DESIGN, INNER, 0.5),  # wire.rotating_clearance, wire.render_present
     _g("fastener_record", DESIGN, INNER, 0.0),  # fastener.hole_record
+    _g("likeness", DESIGN, INNER, 0.0, note="(inactive on Revron; ~8 s per edit, ~80 s first run) copy of a real robot: not a template, looks like its photos (robot/checks/likeness.py)"),
+    _g("photopose", DESIGN, INNER, 0.0, note="warnings: CAD vs reference photo camera/depth fit (robot/checks/photopose.py)"),
     _g("drive_recess", DESIGN, INNER, 0.4),  # fastener.drive_recess
     _g("belt_wrap", DESIGN, INNER, 0.3),  # cots.belt_wrap
     _g("print_orient", DESIGN, FULL, 4.7),  # print.orientation_declared
@@ -104,6 +106,7 @@ REGISTRY = [
     _g("waiver_audit", DESIGN, INNER, note="waiver.*: every opt-out has a reason and an expiry, none blanket, budget"),
     _g("geom", DESIGN, INNER, note="geom.*: tiny edges, sliver faces, near-miss steps / holes, off-axis faces"),
     _g("dfm", DESIGN, INNER, note="dfm.*: per-process manufacturability not covered by printability / process"),
+    _g("realworld", DESIGN, INNER, note="real-build/fight gaps: wire.outside, slip, gauge, strain relief, connector, screw lock, LiPo gaps, heat, RF, LED"),
     _g("harness", DESIGN, FULL, None, deep_only=True, note="robot/wiring: planned harness (opt-in: spec harness.enabled)"),
     _g("robust", DESIGN, NIGHTLY, 900.0, deep_only=True, note="one-at-a-time param / variant / COTS-swap sweep"),
 ]
