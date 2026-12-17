@@ -78,3 +78,10 @@ One line per time I was stuck, wrong, or spent more than two tries. Each: what I
   the permission classifier denied my `rm`, so that blocker needs the caller to approve the delete.
 - **`--failing`/`--only` skip groups**, and parity findings (visual.terminal, the N10 terminal port 1.5 mm off) come from
   the catalog, not the design.
+
+## Dev merge 2026-12-17
+- `proxy.wiring` "baseline route is now blocked by `battery`" after an unrelated edit: the switch lead's first via sat
+  inside the pack's box, so the router hugged its -x face 0.7 mm off. Vias now run 2.7 mm off the pack (probe --at).
+  The proxy baseline lives in `~/.cache/robot/proxy/baseline_<robot name>.json`, shared by every clone on the machine.
+- The pilot-hole change (threads overlap only to the thread ring) made `assembly` see a screw's own host as a wall
+  while backing out; assembly now ignores the part a screw threads into (as before), interference still judges the ring.

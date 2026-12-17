@@ -185,7 +185,7 @@ def connections():
 def wires():
     return [
         {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 24, "kind": "power", "slack_mm": 8,
-         "via": [[BATTERY_AT[0] - BAT_WIRE_DX, 26.0, 17.0], [-14.0, 32.0, 19.0], [2.0, 33.0, 19.0], [14.0, 35.0, 15.0]]},   # round the back of the bell, not over it
+         "via": [[BATTERY_AT[0] - BAT_WIRE_DX - 4.1, 20.0, 16.5], [BATTERY_AT[0] - BAT_WIRE_DX - 3.1, 34.5, 17.0], [-14.0, 34.5, 19.0], [2.0, 33.0, 19.0], [14.0, 35.0, 15.0]]},   # out of the xt30 end, down the pack's -x side 2.7 mm off it (probe --at), round its +y end and the back of the bell
         {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 24, "kind": "power", "slack_mm": 8},
         {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 24, "kind": "power", "slack_mm": 8, "via": [[16.0, 36.0, 18.0], [18.0, -2.0, 18.0]]},
         {"id": "w_esc_wpn", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "power", "slack_mm": 6,
