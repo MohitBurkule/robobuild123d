@@ -1991,29 +1991,76 @@
    "volume_mm3": 1480.0
   },
   {
-   "id": "wire_l",
+   "id": "arm",
    "kind": "weapon",
    "material": "nylon",
    "process": "fdm",
    "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      2,
-      60,
-      2
-     ]
-    },
-    "at": [
-     14,
-     -55,
-     15.0
-    ],
-    "rot": [
-     0,
-     0,
-     0
+    "type": "union",
+    "items": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        2,
+        60,
+        2
+       ]
+      },
+      "at": [
+       14,
+       -55,
+       15.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        2,
+        60,
+        2
+       ]
+      },
+      "at": [
+       -14,
+       -55,
+       15.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        34,
+        2,
+        2
+       ]
+      },
+      "at": [
+       0,
+       -48,
+       15.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     }
     ]
    },
    "at": [
@@ -2047,103 +2094,6 @@
     "max": 80,
     "default": 0
    },
-   "print_orientation": "+z"
-  },
-  {
-   "id": "wire_r",
-   "kind": "weapon",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      2,
-      60,
-      2
-     ]
-    },
-    "at": [
-     -14,
-     -55,
-     15.0
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2a2a2e",
-   "weapon": {
-    "kind": "lifter"
-   },
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     -20,
-     13.0
-    ],
-    "min": 0,
-    "max": 80,
-    "default": 0
-   },
-   "print_orientation": "+z"
-  },
-  {
-   "id": "wire_x",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      34,
-      2,
-      2
-     ]
-    },
-    "at": [
-     0,
-     -48,
-     15.0
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2a2a2e",
    "print_orientation": "+z"
   },
   {
@@ -6167,13 +6117,7 @@
    "interference_mm": 0.1
   },
   {
-   "a": "wire_l",
-   "b": "chassis",
-   "method": "pin",
-   "reason": "arm pivots on a 3 mm steel hinge pin through the chassis lugs and the arm boss"
-  },
-  {
-   "a": "wire_r",
+   "a": "arm",
    "b": "chassis",
    "method": "pin",
    "reason": "arm pivots on a 3 mm steel hinge pin through the chassis lugs and the arm boss"
