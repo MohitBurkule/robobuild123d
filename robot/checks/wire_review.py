@@ -290,7 +290,12 @@ def rotor_groups(spec, world=None):
         pb = world.body(p.parent) if world is not None and p.parent else None
         if pb is not None:   # a joint's pivot and axis are in its parent's frame (as kinematics.spin_axis reads them)
             a, piv = pb.M[:3, :3] @ a, pb.M[:3, :3] @ piv + pb.M[:3, 3]
-        out.append((grp, piv, a / np.linalg.norm(a), ids))
+        rng = None   # (lo, hi) deg of travel about the current pose for a joint that does not spin continuously
+        jmin, jmax = j.get("min"), j.get("max")
+        if jmin is not None and jmax is not None and abs(float(jmax) - float(jmin)) < 360.0 - 1e-6:
+            d0 = float(j.get("default") or 0.0)
+            rng = (min(float(jmin), float(jmax)) - d0, max(float(jmin), float(jmax)) - d0)
+        out.append((grp, piv, a / np.linalg.norm(a), ids, rng))
     return out
 
 
@@ -308,17 +313,32 @@ class Revolution:
         return band_dist(P, self.o, self.a, self.bands)
 
 
+def _spins(spec, ids):
+    """True when a member of the group is a spinning weapon (it revolves whatever its joint limits say)."""
+    from .arm_sweep import is_spinner
+
+    for i in ids:
+        p = spec.part(i)
+        w = getattr(p, "weapon", None) if p is not None else None
+        if w is not None and is_spinner(w):
+            return True
+    return False
+
+
 def rotor_sweeps(spec, world):
     """[(group, pivot, axis, ids, sweep)] for every revolute group with bodies: a hinged weapon on a limited joint
-    sweeps only its declared range (`arm_sweep.ArcSweep`); spinners, wheels and anything else revolve fully."""
+    sweeps only its declared range (`arm_sweep.ArcSweep`), as does any other part on a limited joint (forks, flaps);
+    spinners, wheels and continuous joints revolve fully."""
     from .arm_sweep import ArcSweep, arm_range
 
     out = []
-    for grp, piv, ax, ids in rotor_groups(spec, world):
+    for grp, piv, ax, ids, jrng in rotor_groups(spec, world):
         bodies = [b for b in (world.body(i) for i in ids) if b is not None and b.mesh is not None and len(b.mesh.faces)]
         if not bodies:
             continue
         rng = arm_range(spec, world, grp, ids)
+        if rng is None and not _spins(spec, ids):
+            rng = jrng   # any other limited joint (a hinged fork, a flap) sweeps its range only; a spinner always revolves
         out.append((grp, piv, ax, ids, Revolution(bodies, piv, ax) if rng is None else ArcSweep(bodies, piv, ax, *rng)))
     return out
 
@@ -447,7 +467,7 @@ def exterior_support(ctx):
     if hull is None or not r.spec.wires:
         return []
     out, n = [], 0
-    spinning = {i for *_, ids in rotor_groups(r.spec, w) for i in ids}   # a spinning part holds nothing
+    spinning = {i for _g, _p, _a, ids, _r in rotor_groups(r.spec, w) for i in ids}   # a spinning part holds nothing
     for wr in r.spec.wires:
         pts, _ = _route_points(ctx, wr)
         if pts is None or str(x(wr, "exposed_reason", "") or "").strip():
