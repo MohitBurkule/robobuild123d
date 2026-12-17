@@ -9,9 +9,12 @@
   "alpha.aws72.webp"
  ],
  "view": {
-  "alpha.aws72.webp": "front_left_iso"
+  "alpha.aws72.webp": "front"
  },
  "view_source": {
-  "alpha.aws72.webp": "user camera pick (azimuth 105, elevation 45); replaces the automatic label"
+  "alpha.aws72.webp": "read from the photo: the face plate looks straight at the camera (both wheel pods equally visible, almost no flank), so front (azimuth 90), not front_left_iso; user camera pick was azimuth 105 / elevation 45, closer to 90 than the 120 front_left camera in what it shows"
+ },
+ "elevation": {
+  "alpha.aws72.webp": 45
  }
 }
