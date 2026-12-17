@@ -1,0 +1,59 @@
+  [cached] integrity 0.01s
+  [proxy] wiring 13.45s
+  [cached] mass 0.00s
+  [proxy] interference 0.41s
+  [cached] connections 0.00s
+  [cached] legal 0.00s
+  [cached] fasteners 0.00s
+  [cached] power 0.00s
+  [cached] tension 0.00s
+  [cached] targets 0.00s
+  [cached] fight 0.00s
+  [cached] shape 0.00s
+  [cached] dynamics 0.00s
+  [cached] strength 0.00s
+  [cached] printability 0.00s
+  [cached] process 0.00s
+  [cached] electrical 0.01s
+  [cached] physics 0.00s
+  [cached] plausibility 0.00s
+  [cached] cots 0.00s
+  [cached] fit 0.00s
+  [cached] bom 0.00s
+  [cached] wire_review 0.00s
+  [cached] fastener_record 0.00s
+  [ran] likeness 8.86s
+  [cached] photopose 0.02s
+  [cached] drive_recess 0.00s
+  [cached] belt_wrap 0.00s
+  [cached] retention 0.01s
+  [cached] waiver_audit 0.00s
+  [cached] geom 0.00s
+  [cached] dfm 0.00s
+  [cached] realworld 0.01s
+shoveron: ok=False 2 blockers in 2 root causes, mass 147.7/150 g
+1. [wire.render_wires] 2 of 2 robot render(s) do not draw all 5 wires: renders/iso.png: rendered without wires (checks off or no routes); renders/top.png: rendered without wires (checks off or no routes)
+   fix: Re-render with checks on so routes are drawn (`python3 -m robot render spec.json iso out.png`), or exempt the file in `render_ok` with a reason.
+2. [likeness.silhouette] `reference/shoveron.aws71.webp`: best silhouette IoU 0.74 at camera front_left_iso (elevation 25, azimuth 150) (need 0.80: >= 0.8 and no worse than the closest stock template `wedge_2wd` at 0.76). Regions (photo frame, left third first) 0.75 / 0.84 / 0.62: worst = rear third. Height/length 0.79 model vs 0.73 photo (too tall: lower it or lengthen it).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+MASS BUDGET:
+  mass 147.7 g of 150 g (+2.3 g margin)
+    chassis                    84.23 g  fills 15% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    shovel                     11.61 g  fills 2% of its box
+    dm_wheel_l0                 9.50 g  fills 63% of its box
+    dm_wheel_r0                 9.50 g  fills 63% of its box
+    wa_act                      7.50 g  fills 67% of its box
+    wheel_l0                    3.07 g  fills 65% of its box
+    wheel_r0                    3.07 g  fills 65% of its box
+    el_esc                      2.30 g  fills 99% of its box
+    dt_hub_wheel_r0             0.92 g  fills 75% of its box
+    dt_hub_wheel_l0             0.92 g  fills 75% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    mass.may_be_over: 147.7 g (range 121.9 to 173.5 g) against the 150 g limit; 6.6 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 0 hit / 6 miss, group 30 hit / 1 miss, inside 6 hit / 6 miss, likeness 1 hit / 0 miss, overlap 179 hit / 0 miss, part_geom 12 hit / 0 miss
+
+real	0m31.964s
+user	0m7.005s
+sys	0m0.372s
