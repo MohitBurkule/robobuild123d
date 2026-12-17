@@ -23,7 +23,7 @@ from ..spec import Spec
 
 # Bumped whenever a check is added or changed. 7 = the Rust crate's revision; 8 adds belt/fork tension (python port); 9 adds
 # wheel running clearance, wheel exposure, targets, fused/key/tape/press-fit evidence, stall-current battery peak.
-CHECKS_REVISION = 31  # 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
+CHECKS_REVISION = 32  # 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
 # material may fall into material one of its declared cuts removed (a split-plane shaft bore opening into the tyre
 # slot or the motor pocket was misread as a breakout); declared voids now carry the ring too, real free-edge breakouts
 # still fail
@@ -223,6 +223,8 @@ def verify_resolved(r, opts: Options) -> Report:
     rep.findings = findings
     from . import waiver as _waiver
     waivers = _waiver.apply(r.spec, findings)
+    from . import copymode as _copymode
+    relaxed = _copymode.apply(r.spec, findings)
     rep.metrics = ctx.metrics if ctx else {}
     rep.checks_revision = CHECKS_REVISION
     rep.not_checked = not_checked(r, opts) + (ctx.not_checked if ctx else ["Every geometric check: the spec is not valid"])
@@ -238,6 +240,8 @@ def verify_resolved(r, opts: Options) -> Report:
         _store_baseline(r.spec.name, rep)
     if waivers:
         rep.summary["waivers"] = waivers
+    if relaxed:
+        rep.summary["copy_mode"] = {"copy_of": _copymode.declared(r.spec), "relaxed": relaxed}
     return rep
 
 
@@ -282,15 +286,22 @@ def _base_key(r, opts) -> str:
 
 
 def _group_key(name, r, opts, base_key):
-    extra = ""
-    if name == "wire_review" and base_key:
+    if not base_key:
+        return None
+    if name == "wire_review":
         from .wire_review import render_dirs
         rr = []
         for d in render_dirs(r.spec):
             fs = sorted(x for x in d.rglob("*") if x.is_file())
             rr.append((d.name, [(x.relative_to(d).as_posix(), cache.source_hash(x)) for x in fs]))
-        extra = cache.h("renders", rr)
-    return cache.h("group", name, base_key, extra) if base_key else None
+        return cache.h("group", name, base_key, cache.h("renders", rr))
+    if name == "likeness":  # also reads the folder: reference/ photos, REFERENCE.json, sibling robots' specs
+        from . import likeness
+        return cache.h("group", name, base_key, likeness.folder_key(r.spec))
+    if name == "photopose":  # reads <robot>/pose/*.json
+        from . import photopose
+        return cache.h("group", name, base_key, photopose.folder_key(r.spec))
+    return cache.h("group", name, base_key, "")
 
 
 def _progress(name, t0, how, findings=()):
