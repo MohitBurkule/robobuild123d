@@ -409,15 +409,15 @@
           "shape": {
            "type": "box",
            "size": [
-            28.5,
-            18.5,
-            10.5
+            45.5,
+            16.5,
+            12.5
            ]
           },
           "at": [
-           23.513,
-           -1.483,
-           -0.989
+           14.75,
+           -1.5,
+           0.0
           ],
           "rot": [
            0.0,
@@ -586,7 +586,7 @@
                50.0
               ]
              ],
-             "height": 2.5
+             "height": 1.0
             },
             "at": [
              0,
@@ -601,7 +601,7 @@
            },
            "at": [
             -38.0,
-            28.0,
+            29.0,
             2.9455845408879666
            ],
            "rot": [
@@ -647,7 +647,7 @@
                50.0
               ]
              ],
-             "height": 2.5
+             "height": 1.0
             },
             "at": [
              0,
@@ -708,7 +708,7 @@
                50.0
               ]
              ],
-             "height": 2.5
+             "height": 1.0
             },
             "at": [
              0,
@@ -723,7 +723,7 @@
            },
            "at": [
             38.0,
-            28.0,
+            29.0,
             2.9455845408879666
            ],
            "rot": [
@@ -2092,13 +2092,13 @@
        "shape": {
         "type": "box",
         "size": [
-         25.2,
+         24.1,
          34.4,
          9.0
         ]
        },
        "at": [
-        16.0,
+        16.55,
         0.0,
         11.5
        ],
@@ -2591,7 +2591,7 @@
       },
       "at": [
        -2.0,
-       12.0,
+       13.0,
        -2.5
       ],
       "rot": [
@@ -3158,7 +3158,7 @@
         50.0
        ]
       ],
-      "height": 1.5
+      "height": 1.0
      },
      "at": [
       0,
@@ -3223,7 +3223,7 @@
         50.0
        ]
       ],
-      "height": 1.5
+      "height": 1.0
      },
      "at": [
       0,
@@ -3288,7 +3288,7 @@
         50.0
        ]
       ],
-      "height": 1.5
+      "height": 1.0
      },
      "at": [
       0,
@@ -3357,6 +3357,14 @@
         89.0
        ],
        [
+        -29,
+        84.0
+       ],
+       [
+        -29,
+        76.0
+       ],
+       [
         -24,
         73.0
        ],
@@ -3392,8 +3400,8 @@
       },
       "at": [
        -10,
-       -22.0,
-       82.0
+       -26.5,
+       86.0
       ],
       "rot": [
        0,
@@ -3430,7 +3438,7 @@
      0,
      13.0
     ],
-    "min": -75,
+    "min": -70,
     "max": 0,
     "default": 0
    },
@@ -4468,16 +4476,16 @@
    "id": "el_battery",
    "kind": "battery",
    "at": [
-    23.513,
-    -1.483,
-    -0.989
+    14.75,
+    -1.5,
+    0.0
    ],
    "rot": [
     0,
     0,
     0
    ],
-   "catalog": "lipo_2s_180",
+   "catalog": "tattu_2s_300_75c_hv",
    "retained": "velcro",
    "retained_reason": "velcro pad on the pocket floor; the closed pocket (0.25 mm per side) stops it moving"
   },
@@ -4537,8 +4545,8 @@
     0,
     90
    ],
-   "retained": "pocket",
-   "retained_reason": "servo body captured in a printed pocket on the chassis top (0.25 mm per side); its ears sit on the pocket rim"
+   "retained": "velcro",
+   "retained_reason": "velcro pad on the pocket floor; the printed pocket walls on the chassis top stop it sliding"
   },
   {
    "id": "wm_stator",
@@ -4571,7 +4579,7 @@
      "type": "place",
      "shape": {
       "type": "cylinder",
-      "radius": 16.0,
+      "radius": 17.0,
       "height": 1.5
      },
      "at": [
@@ -4595,8 +4603,8 @@
       },
       "at": [
        0,
-       -10.0,
-       -4.0
+       -14.5,
+       0.0
       ],
       "rot": [
        0,
@@ -4607,7 +4615,7 @@
     ]
    },
    "at": [
-    -24.9,
+    -25.9,
     -12.0,
     86.0
    ],
@@ -4637,7 +4645,7 @@
      0
     ],
     "pivot": [
-     -24.9,
+     -25.9,
      -12.0,
      86.0
     ],
@@ -4671,7 +4679,7 @@
    "catalog": "bbb_ant_esc",
    "at": [
     -2.0,
-    12.0,
+    13.0,
     -2.5
    ],
    "rot": [
@@ -4693,12 +4701,12 @@
     "shape": {
      "type": "cylinder",
      "radius": 1.0,
-     "height": 27.0
+     "height": 28.0
     },
     "at": [
-     -13.5,
-     -22.0,
-     82.0
+     -14.0,
+     -26.5,
+     86.0
     ],
     "rot": [
      0,
@@ -4725,7 +4733,7 @@
  "wires": [
   {
    "id": "w_bat_sw",
-   "from": "el_battery.xt30",
+   "from": "el_battery.jst_ph",
    "to": "el_switch.in",
    "kind": "power",
    "awg": 22,
@@ -4804,7 +4812,8 @@
    "awg": 26,
    "slack_mm": 40,
    "rotor_ok": "phase leads run up the arm in a printed channel on the arm face, clear of the disc",
-   "exposed_reason": "phase leads are zip-tied along the back edge of the arm (as on the real robot), clear of the disc"
+   "exposed_reason": "phase leads are zip-tied along the back edge of the arm (as on the real robot), clear of the disc",
+   "external": true
   }
  ],
  "connections": [
@@ -4937,7 +4946,7 @@
   {
    "a": "el_servo_arm",
    "b": "chassis",
-   "method": "interlock",
+   "method": "velcro",
    "reason": "servo body sits in a closed printed pocket on the chassis top; the pocket walls stop it on every side but the top, where the ears rest on the rim"
   },
   {
