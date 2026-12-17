@@ -5019,7 +5019,8 @@
    ],
    "color": "#1d2a24",
    "print_orientation": "+z",
-   "volume_mm3": 84615.0
+   "volume_mm3": 84615.0,
+   "solid_fraction": 0.75
   },
   {
    "id": "wheel_l0",
@@ -12264,7 +12265,7 @@
   {
    "a": "flipper",
    "b": "chassis",
-   "method": "pin",
+   "method": "shaft",
    "reason": "arm pivots on a 3 mm steel hinge pin through printed lugs on the chassis, retained by e-clips"
   },
   {
