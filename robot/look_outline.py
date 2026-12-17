@@ -129,8 +129,11 @@ def _grow(poly, d):
 
 
 def _inside_poly(P2, poly):
-    from matplotlib.path import Path as MPath
-    return MPath(np.asarray(poly)).contains_points(P2)
+    """Points strictly inside the polygon (shapely is already a [robot] dependency; matplotlib is not)."""
+    import shapely
+    from shapely.geometry import Polygon
+    P2 = np.asarray(P2, float)
+    return np.asarray(shapely.contains_xy(Polygon(poly), P2[:, 0], P2[:, 1]), bool)
 
 
 def _prism(poly, i1, i2, lo3, hi3):

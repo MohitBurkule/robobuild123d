@@ -28,6 +28,7 @@ DEPS = (
     ("rtree", "rtree", True, "trimesh proximity queries"),
     ("networkx", "networkx", True, "trimesh graph ops, assembly order"),
     ("PIL", "pillow", True, "renders"),
+    ("matplotlib", "matplotlib", False, "`robot decal` text and shapes (extra [robot])"),
     ("mujoco", "mujoco", False, "robot.sim physics (extra [sim])"),
     ("pytest", "pytest", False, "running robot/tests (extra [robot-dev])"),
 )
