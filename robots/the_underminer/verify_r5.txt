@@ -1,0 +1,269 @@
+building 2 changed part solids on 2 processes
+  [ran] integrity 0.15s
+  [ran] mass 0.00s
+  [proxy] interference 15.14s
+  [ran] connections 0.64s
+  [ran] legal 0.03s
+  [ran] fasteners 0.05s
+  [ran] power 0.00s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.02s
+  [ran] shape 0.38s
+  [ran] dynamics 0.00s
+  [ran] strength 0.10s
+  [ran] printability 2.21s
+  [ran] process 0.00s
+  [ran] electrical 0.41s
+  [ran] physics 0.00s
+  [ran] plausibility 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.21s
+  [ran] bom 0.01s
+  [ran] wire_review 0.61s
+  [ran] fastener_record 0.00s
+  [ran] likeness 13.11s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.03s
+  [ran] belt_wrap 0.00s
+  [ran] retention 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.73s
+  [ran] dfm 0.17s
+  [ran] realworld 0.66s
+the underminer: 0 blockers, 75 warnings, 131 checks passed. ok=True
+check set revision 22 (engine build123d)
+gate: design (parity never decides ok), tier inner
+parity vs reference: not run
+mass 144.7 g (range 123.5 to 165.9 g, limit 150)
+footprint 114.0 mm square
+[warning] integrity.volume - `chassis` volume 27629 mm3 vs previous 32896 (-16%) parts: chassis
+    fix: If intended, set `volume_mm3` on the part (or rerun to accept the new baseline).
+[warning] integrity.volume - `dm_wheel_l0` volume 2540 mm3 vs previous 2852 (-11%) parts: dm_wheel_l0
+    fix: If intended, set `volume_mm3` on the part (or rerun to accept the new baseline).
+[warning] integrity.volume - `dm_wheel_r0` volume 2540 mm3 vs previous 2852 (-11%) parts: dm_wheel_r0
+    fix: If intended, set `volume_mm3` on the part (or rerun to accept the new baseline).
+[warning] integrity.volume - `dm_wheel_l1` volume 2540 mm3 vs previous 2852 (-11%) parts: dm_wheel_l1
+    fix: If intended, set `volume_mm3` on the part (or rerun to accept the new baseline).
+[warning] integrity.volume - `dm_wheel_r1` volume 2540 mm3 vs previous 2852 (-11%) parts: dm_wheel_r1
+    fix: If intended, set `volume_mm3` on the part (or rerun to accept the new baseline).
+[warning] mass.may_be_over - 144.7 g (range 123.5 to 165.9 g) against the 150 g limit; 4.3 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+    fix: Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.
+[warning] interference.wheel_clearance - `wheel_l0` turning about its axle comes within 0.00 mm of `dm_wheel_l0`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_l0, dm_wheel_l0 at (41.1, -28.0, 0.4)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_l1` turning about its axle comes within 0.00 mm of `dm_wheel_l1`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_l1, dm_wheel_l1 at (41.1, 18.0, 0.4)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_r0` turning about its axle comes within 0.00 mm of `dm_wheel_r0`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_r0, dm_wheel_r0 at (-41.1, -28.0, 0.4)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_r1` turning about its axle comes within 0.00 mm of `dm_wheel_r1`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_r1, dm_wheel_r1 at (-41.1, 18.0, 0.4)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] switch.too_deep - `el_switch` is 6.0 mm below the surface; a finger cannot move the slider without a tool. parts: el_switch at (-27.5, -11.4, -4.5)
+[warning] fastener.head_seat - Nothing is under the head of `fs_look_top_plate_0`; it cannot clamp the parts. parts: fs_look_top_plate_0 at (-28.6, -17.9, 12.6)
+    fix: Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.
+[warning] fastener.head_seat - Nothing is under the head of `fs_look_top_plate_2`; it cannot clamp the parts. parts: fs_look_top_plate_2 at (29.9, 34.6, 12.6)
+    fix: Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.
+[warning] fastener.head_seat - Nothing is under the head of `fs_look_top_plate_3`; it cannot clamp the parts. parts: fs_look_top_plate_3 at (-28.6, 7.6, 12.6)
+    fix: Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.
+[warning] fight.sim_block - no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).
+[warning] dynamics.invertible - Inverted, `wheel_l0` is 12.0 mm short, `wheel_r0` is 12.0 mm short, `wheel_l1` is 12.0 mm short, `wheel_r1` is 12.0 mm short of the floor; `chassis`, `dt_strut_pod_l`, `dt_strut_pod_r`, `el_rx_esc`, `lid` stick out above the wheels. Once flipped it is stuck unless it can self-right. parts: chassis, dt_strut_pod_l, dt_strut_pod_r, el_rx_esc, lid
+    fix: Make the wheels stand proud of the top, or add a self-righting feature.
+[warning] strength.bolt_pullout - `fs_look_top_plate_0` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 35 N (design impact 142 N (100 g on 145 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_0, chassis at (-28.6, -17.9, 12.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] strength.bolt_pullout - `fs_look_top_plate_1` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 35 N (design impact 142 N (100 g on 145 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_1, chassis at (28.4, -17.9, 12.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] strength.bolt_pullout - `fs_look_top_plate_2` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 35 N (design impact 142 N (100 g on 145 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_2, chassis at (29.9, 34.6, 12.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] strength.bolt_pullout - `fs_look_top_plate_3` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 35 N (design impact 142 N (100 g on 145 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_3, chassis at (-28.6, 7.6, 12.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] printability.overhang - `chassis`: best print orientation is build-up +x, which still leaves 1898 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: chassis at (-4.0, 13.5, 11.8)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `chassis` printed build-up +x has a 80.0 mm bridge (limit 15 mm); it sags. parts: chassis at (-4.0, 13.5, 11.8)
+[warning] printability.min_hole - `chassis` has 4 hole(s) down to Ø1.60 mm; FDM closes holes under 1.8 mm. parts: chassis at (-27.8, -17.9, 8.1)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.overhang - `scoop`: best print orientation is build-up +x, which still leaves 1095 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: scoop at (-24.5, 54.5, 7.5)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `scoop` printed build-up +x has a 30.0 mm bridge (limit 15 mm); it sags. parts: scoop at (-24.5, 54.5, 7.5)
+[warning] printability.overhang - `pod_l`: best print orientation is build-up +y, which still leaves 369 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: pod_l at (44.0, 68.0, 2.0)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `pod_l` printed build-up +y has a 18.0 mm bridge (limit 15 mm); it sags. parts: pod_l at (44.0, 68.0, 2.0)
+[warning] printability.overhang - `pod_r`: best print orientation is build-up +y, which still leaves 368 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: pod_r at (-44.0, 68.0, 2.0)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `pod_r` printed build-up +y has a 18.0 mm bridge (limit 15 mm); it sags. parts: pod_r at (-44.0, 68.0, 2.0)
+[warning] printability.min_hole - `dt_hub_wheel_l0` has 5 hole(s) down to Ø1.14 mm; FDM closes holes under 1.8 mm. parts: dt_hub_wheel_l0 at (44.9, -31.1, -1.7)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.min_hole - `dt_hub_wheel_r0` has 5 hole(s) down to Ø1.14 mm; FDM closes holes under 1.8 mm. parts: dt_hub_wheel_r0 at (-44.9, -31.1, -1.7)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.min_hole - `dt_hub_wheel_l1` has 5 hole(s) down to Ø1.14 mm; FDM closes holes under 1.8 mm. parts: dt_hub_wheel_l1 at (44.9, 14.9, -1.7)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.min_hole - `dt_hub_wheel_r1` has 5 hole(s) down to Ø1.14 mm; FDM closes holes under 1.8 mm. parts: dt_hub_wheel_r1 at (-44.9, 14.9, -1.7)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] electrical.esc_voltage - Could not evaluate (no cell rating for el_rx_esc).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.switch_rating - Could not evaluate (switch `el_switch` has no current rating (add `ratings.current_a`)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.indicator - No power indicator LED (a part with `led` in its id/label or `electronics.indicator`).
+    fix: Add an LED that shows power, visible from outside.
+[warning] electrical.battery_floor - Battery underside is 4.0 mm above the floor and is NOT covered by structure below.
+    fix: Put floor structure under the battery, >= 0.5 mm above the ground.
+[warning] electrical.wire_bend_radius - Could not evaluate (no wire routes (run deep)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.wire_rotating_clearance - Could not evaluate (no wire routes (run deep)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] physics.drive_speed - ~0.5 m/s top speed; want 1.5 to 6.0 m/s for control in a 1.2 m arena.
+[warning] physics.invert - Wheels don't touch the floor inverted and no self-righting declared.
+    fix: Wheels proud of both faces, or a self-righting mechanism.
+[warning] waiver.no_expiry - path=parts[18].retained_reason kind=retained_reason owner=dm_wheel_l0 key=press_fit expires=missing parts: dm_wheel_l0
+    fix: At `parts[18].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[19].retained_reason kind=retained_reason owner=dm_wheel_r0 key=press_fit expires=missing parts: dm_wheel_r0
+    fix: At `parts[19].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[20].retained_reason kind=retained_reason owner=dm_wheel_l1 key=press_fit expires=missing parts: dm_wheel_l1
+    fix: At `parts[20].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[21].retained_reason kind=retained_reason owner=dm_wheel_r1 key=press_fit expires=missing parts: dm_wheel_r1
+    fix: At `parts[21].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[22].retained_reason kind=retained_reason owner=el_battery key=velcro expires=missing parts: el_battery
+    fix: At `parts[22].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[23].retained_reason kind=retained_reason owner=el_rx_esc key=pocket expires=missing parts: el_rx_esc
+    fix: At `parts[23].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[24].retained_reason kind=retained_reason owner=el_servo_lid key=pocket expires=missing parts: el_servo_lid
+    fix: At `parts[24].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[25].retained_reason kind=retained_reason owner=el_switch key=pocket expires=missing parts: el_switch
+    fix: At `parts[25].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.duplicate_reason - count=4 min=4 reason='gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the'; paths=parts[18].retained_reason,parts[19].retained_reason,parts[20].retained_reason,parts[21].retained_reason parts: dm_wheel_l0, dm_wheel_l1, dm_wheel_r0, dm_wheel_r1
+    fix: Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.
+[warning] geom.tiny_edge - `chassis`: 10 edge(s) shorter than 0.05 mm, shortest 0.0080 mm. World mm: [-9.88, 17.72, 5.25] 0.0080 mm; [-8.69, 19.32, 6.25] 0.0087 mm; [27.0, -32.27, 13.86] 0.0147 mm; [-3.0, -32.27, 13.86] 0.0147 mm; [27.0, -32.38, 13.87] 0.0233 mm (+5 more). parts: chassis at (-9.9, 17.7, 5.2)
+    fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
+[warning] geom.sliver_face - `chassis`: 14 face(s) narrower than 0.05 mm. World mm: [-8.69, 19.18, 5.79] 0.0002 mm wide, 0.0001 mm2; [-10.06, 17.72, 5.61] 0.0044 mm wide, 0.0048 mm2; [4.28, -20.08, 5.58] 0.0073 mm wide, 0.0009 mm2; [-4.52, -27.02, 6.22] 0.0128 mm wide, 0.0012 mm2; [12.0, -32.27, 13.86] 0.0147 mm wide, 0.4416 mm2 (+9 more). parts: chassis at (-8.7, 19.2, 5.8)
+    fix: A hair-thin face is two surfaces that were meant to coincide or to be clearly apart. Make the two sketch lines / offsets one relation (same parameter), or move the feature so the strip is either gone or a real, makeable width.
+[warning] geom.near_coplanar_step - `chassis`: 2 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [2.31, 24.9, -3.07] step 0.0115 mm; [2.31, 24.91, 3.14] step 0.0124 mm. parts: chassis at (2.3, 24.9, -3.1)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] geom.off_axis_face - `chassis`: 18 planar face(s) lean less than 0.5 deg off a part axis. World mm: [1.85, 16.24, 0.04] 0.014 deg off Y, 5.2 mm2; [13.22, -23.81, 5.75] 0.023 deg off Y, 4.8 mm2; [-14.94, -23.76, 5.7] 0.014 deg off Y, 2.9 mm2; [-3.26, 29.06, 0.14] 0.004 deg off X, 1.5 mm2; [-16.76, -9.73, -2.48] 0.009 deg off Y, 1.4 mm2 (+13 more). parts: chassis at (1.9, 16.2, 0.0)
+    fix: Look for a rotation typed as 89.5 / 0.5, a loft or sweep whose ends are not aligned, or sketch points that should share a coordinate; make the face exactly square to the part axes, or state the deliberate draft in `geom_ok`.
+[warning] geom.near_coplanar_step - `top_plate`: 1 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [22.01, 30.55, 13.8] step 0.0080 mm. parts: top_plate at (22.0, 30.5, 13.8)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] geom.off_axis_face - `top_plate`: 2 planar face(s) lean less than 0.5 deg off a part axis. World mm: [-0.39, 29.06, 13.8] 0.240 deg off X, 0.6 mm2; [-0.99, 20.06, 13.8] 0.240 deg off X, 0.6 mm2. parts: top_plate at (-0.4, 29.1, 13.8)
+    fix: Look for a rotation typed as 89.5 / 0.5, a loft or sweep whose ends are not aligned, or sketch points that should share a coordinate; make the face exactly square to the part axes, or state the deliberate draft in `geom_ok`.
+[warning] geom.near_coplanar_step - `name_miner`: 1 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [22.01, 30.55, 13.7] step 0.0080 mm. parts: name_miner at (22.0, 30.5, 13.7)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] geom.off_axis_face - `name_miner`: 2 planar face(s) lean less than 0.5 deg off a part axis. World mm: [17.68, 33.44, 13.0] 0.342 deg off Y, 17.1 mm2; [-0.39, 29.06, 13.3] 0.240 deg off X, 2.0 mm2. parts: name_miner at (17.7, 33.4, 13.0)
+    fix: Look for a rotation typed as 89.5 / 0.5, a loft or sweep whose ends are not aligned, or sketch points that should share a coordinate; make the face exactly square to the part axes, or state the deliberate draft in `geom_ok`.
+[warning] geom.off_axis_face - `name_under`: 1 planar face(s) lean less than 0.5 deg off a part axis. World mm: [-0.99, 20.06, 13.3] 0.240 deg off X, 2.0 mm2. parts: name_under at (-1.0, 20.1, 13.3)
+    fix: Look for a rotation typed as 89.5 / 0.5, a loft or sweep whose ends are not aligned, or sketch points that should share a coordinate; make the face exactly square to the part axes, or state the deliberate draft in `geom_ok`.
+[warning] dfm.horizontal_hole - `chassis` printed build-up +z has 4 round hole(s) with a horizontal axis up to 23.00 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: chassis at (-33.8, -28.0, 11.5)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `wheel_l0` printed build-up +z rests on 16.0 mm2 of flat face; its bounding footprint is 160 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: wheel_l0 at (39.5, -28.0, -10.0)
+    fix: Give `wheel_l0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.horizontal_hole - `wheel_l0` printed build-up +z has 1 round hole(s) with a horizontal axis up to 10.40 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: wheel_l0 at (39.5, -28.0, 5.2)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `wheel_r0` printed build-up +z rests on 16.0 mm2 of flat face; its bounding footprint is 160 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: wheel_r0 at (-39.5, -28.0, -10.0)
+    fix: Give `wheel_r0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.horizontal_hole - `wheel_r0` printed build-up +z has 1 round hole(s) with a horizontal axis up to 10.40 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: wheel_r0 at (-39.5, -28.0, 5.2)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `wheel_l1` printed build-up +z rests on 16.0 mm2 of flat face; its bounding footprint is 160 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: wheel_l1 at (39.5, 18.0, -10.0)
+    fix: Give `wheel_l1` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.horizontal_hole - `wheel_l1` printed build-up +z has 1 round hole(s) with a horizontal axis up to 10.40 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: wheel_l1 at (39.5, 18.0, 5.2)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `wheel_r1` printed build-up +z rests on 16.0 mm2 of flat face; its bounding footprint is 160 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: wheel_r1 at (-39.5, 18.0, -10.0)
+    fix: Give `wheel_r1` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.horizontal_hole - `wheel_r1` printed build-up +z has 1 round hole(s) with a horizontal axis up to 10.40 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: wheel_r1 at (-39.5, 18.0, 5.2)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `dt_hub_wheel_l0` printed build-up +z rests on 9.5 mm2 of flat face; its bounding footprint is 112 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_l0 at (40.3, -28.0, -5.2)
+    fix: Give `dt_hub_wheel_l0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `dt_hub_wheel_r0` printed build-up +z rests on 9.5 mm2 of flat face; its bounding footprint is 112 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_r0 at (-40.3, -28.0, -5.2)
+    fix: Give `dt_hub_wheel_r0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `dt_hub_wheel_l1` printed build-up +z rests on 9.5 mm2 of flat face; its bounding footprint is 112 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_l1 at (40.3, 18.0, -5.2)
+    fix: Give `dt_hub_wheel_l1` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `dt_hub_wheel_r1` printed build-up +z rests on 9.5 mm2 of flat face; its bounding footprint is 112 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_r1 at (-40.3, 18.0, -5.2)
+    fix: Give `dt_hub_wheel_r1` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.undeclared_tolerance - `lid`-`chassis` (pin): `chassis` runs in printed `lid` but neither the connection nor either part declares a fit (fit, clearance_mm, pocket_clearance_mm, interference_mm); FDM holes come out 0.1-0.3 mm small, so the bore size is a guess. parts: lid, chassis at (0.0, 0.0, 3.0)
+    fix: Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `lid`-`chassis` connection and size the bore in `lid` from it.
+[warning] wire.strain_relief - wire `w_sw_esc` leaves `el_switch` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_sw_esc, el_switch at (-22.8, -8.6, -1.3)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_sw_esc` leaves `el_rx_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_sw_esc, el_rx_esc at (-15.5, 19.3, 5.3)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+NOT CHECKED (a pass says nothing about these):
+  - Strength: arm, fork and shell bending under impact (no stress or stiffness model; load path is not traced)
+  - Battery access and field service: swap time, number of fasteners to reach the battery or change a wheel
+  - Wire tether in assembly order: soldered wires between parts are not part of the disassembly sweep
+  - Heat-set insert iron clearance and soldering-iron access
+  - Gyro, spin-up time and ESC current limits of the weapon
+  - Thermal limits and glue or tape strength (declared only)
+  - `interference`: judged by its fast proxy only (inner tier); a pass is a strong hint, not a verdict. Run --tier full for the real group
+  - Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here
+  - Electrical `esc_voltage`: no cell rating for el_rx_esc
+  - Electrical `switch_rating`: switch `el_switch` has no current rating (add `ratings.current_a`)
+  - Electrical `wire_bend_radius`: no wire routes (run deep)
+  - Electrical `wire_rotating_clearance`: no wire routes (run deep)
+  - physics weapon: power group gave no weapon_rpm / weapon_energy_j
+  - physics.esc_margin `el_rx_esc`: no ESC rating or load
+  - physics.push: motor stall torque unknown
+  - wire.render_present: no `renders` dir declared, rendered wiring not checked
+  - wire.rotor_clearance: routes not computed in this run (wiring group); used port + via polylines
+  - connector.rating: battery connector not declared (`connector: "XT30"`)
+  - NOT RUN in this tier: 32 check groups (listed under `not_run`): internal, ground, mfg, spinner, kinematics, wobble, reference, archetype, architecture, joints, material, reference_ratios, reference_cad, intent, contain, disasm, support, threat, fastener_seat, ref_map, cots_fidelity, print_orient, sharp_corner, visual, practice, sldprt_dump, asm_dump, param, harness, robust, wiring, assembly
+groups run (32, 34.7 s of checks):
+  integrity        design  inner        0.1 s  ran     0 blockers, 5 warnings
+  mass             design  inner        0.0 s  ran     0 blockers, 1 warnings
+  interference     design  full        15.1 s  proxy   0 blockers, 4 warnings
+  connections      design  inner        0.6 s  ran     0 blockers, 0 warnings
+  legal            design  inner        0.0 s  ran     0 blockers, 1 warnings
+  fasteners        design  inner        0.0 s  ran     0 blockers, 3 warnings
+  power            design  inner        0.0 s  ran     0 blockers, 0 warnings
+  tension          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  targets          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  fight            design  inner        0.0 s  ran     0 blockers, 1 warnings
+  shape            design  inner        0.4 s  ran     0 blockers, 0 warnings
+  dynamics         design  inner        0.0 s  ran     0 blockers, 1 warnings
+  strength         design  inner        0.1 s  ran     0 blockers, 4 warnings
+  printability     design  inner        2.2 s  ran     0 blockers, 13 warnings
+  process          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  electrical       design  inner        0.4 s  ran     0 blockers, 6 warnings
+  physics          design  inner        0.0 s  ran     0 blockers, 2 warnings
+  plausibility     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  cots             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  fit              design  inner        0.2 s  ran     0 blockers, 0 warnings
+  bom              design  inner        0.0 s  ran     0 blockers, 0 warnings
+  wire_review      design  inner        0.6 s  ran     0 blockers, 0 warnings
+  fastener_record  design  inner        0.0 s  ran     0 blockers, 0 warnings
+  likeness         design  inner       13.1 s  ran     0 blockers, 0 warnings
+  photopose        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  drive_recess     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  belt_wrap        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  retention        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  waiver_audit     design  inner        0.0 s  ran     0 blockers, 9 warnings
+  geom             design  inner        0.7 s  ran     0 blockers, 9 warnings
+  dfm              design  inner        0.2 s  ran     0 blockers, 14 warnings
+  realworld        design  inner        0.7 s  ran     0 blockers, 2 warnings
+NOT RUN in this tier (32 groups; a pass says nothing about them):
+  - internal (design, full): full-tier group, run with --tier full
+  - ground (design, full): full-tier group, run with --tier full
+  - mfg (design, full): full-tier group, run with --tier full
+  - spinner (design, full): full-tier group, run with --tier full
+  - kinematics (design, full): full-tier group, run with --tier full
+  - wobble (design, full): full-tier group, run with --tier full
+  - reference (parity, nightly): nightly-tier group, run with --tier nightly
+  - archetype (design, full): full-tier group, run with --tier full
+  - architecture (design, full): full-tier group, run with --tier full
+  - joints (design, full): full-tier group, run with --tier full
+  - material (design, full): full-tier group, run with --tier full
+  - reference_ratios (parity, nightly): nightly-tier group, run with --tier nightly
+  - reference_cad (parity, nightly): nightly-tier group, run with --tier nightly
+  - intent (design, full): full-tier group, run with --tier full
+  - contain (design, full): full-tier group, run with --tier full
+  - disasm (design, full): full-tier group, run with --tier full
+  - support (design, full): full-tier group, run with --tier full
+  - threat (design, full): full-tier group, run with --tier full
+  - fastener_seat (design, full): full-tier group, run with --tier full
+  - ref_map (parity, nightly): nightly-tier group, run with --tier nightly
+  - cots_fidelity (design, full): full-tier group, run with --tier full
+  - print_orient (design, full): full-tier group, run with --tier full
+  - sharp_corner (design, full): full-tier group, run with --tier full
+  - visual (parity, nightly): nightly-tier group, run with --tier nightly
+  - practice (design, full): full-tier group, run with --tier full
+  - sldprt_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - asm_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - param (design, full): full-tier group, run with --tier full
+  - harness (design, full): full-tier group, run with --tier full
+  - robust (design, nightly): nightly-tier group, run with --tier nightly
+  - wiring (design, full): its proxy replays the last full run and there is none yet: run --tier full once
+  - assembly (design, full): its proxy replays the last full run and there is none yet: run --tier full once
+cache: distance 0 hit / 1 miss, group 0 hit / 31 miss, inside 25 hit / 14 miss, likeness 1 hit / 0 miss, min_gap 1 hit / 8 miss, overlap 135 hit / 248 miss, part_check 15 hit / 1 miss, part_geom 78 hit / 0 miss, ray 133 hit / 82 miss
