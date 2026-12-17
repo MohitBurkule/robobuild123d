@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_p_s_t_f_u/robots/p_s_t_f_u/spec.json",
- "rendered_at": 1795088646.6605015,
+ "spec": "/tmp/agentR/p_s_t_f_u/robots/p_s_t_f_u/spec.json",
+ "rendered_at": 1797505483.5156622,
  "bodies": [
   "chassis",
   "top_plate",
