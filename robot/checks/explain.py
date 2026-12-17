@@ -90,6 +90,11 @@ EXPLAIN = {
     "rf.": "RF placement: the receiver must sit away from motor/ESC switching noise (2.4 GHz swamps at close range) and its antenna must exit the top face without conductive material over it. Move the receiver to the far corner, cut a window in metal/carbon above it, or stand the antenna out.",
     "traction.": "Traction patch: the centre of mass must project inside the polygon of the driven wheels' floor contacts, with margin, or the first push unloads the wheels and the robot pivots. Move mass over the driven wheels or widen the stance.",
     "builder.": "Builder profile: the design does not fit the declared builder's bench - printer bed, shelf materials, processes, tools, skill or budget. Split parts, switch to stocked materials, add the tool, or raise the budget.",
+    "wobble.": "Weapon wobble (MuJoCo): imbalance, mount flex and a hit bend the spinning weapon; its real-mesh swept volume must still clear the body. Balance the weapon, stiffen the mount or open the clearance.",
+    "fight.": "Fight-sim readiness: the spec needs a `sim` block (forward, drive, weapon and danger arcs) and weld break forces, or the fight simulator guesses them (robot/docs/FIGHT.md).",
+    "likeness.": "Likeness to a real robot's photos: a photo build must not be a stock template, must match the reference type, and its silhouette must look like the photos at their REFERENCE.json views. Fix view labels from the photo, never from the score.",
+    "photopose.": "Photo pose fit (warnings): how well the CAD matches each reference photo's fitted camera and depth calibration. A poor fit usually means a wrong view label or a mis-sized part.",
+    "realworld.": "Real-build and fight gaps: wires outside the body, slip, gauge, strain relief, connectors, screw locks on rotors, LiPo clearance, heat, RF and LEDs. Each finding names the part and the shop fix.",
     "validity.": "The spec itself is invalid (unknown part, bad placement) - fix the spec before reading other findings.",
 }
 
