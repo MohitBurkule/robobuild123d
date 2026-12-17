@@ -1,6 +1,6 @@
 {
- "spec": "/workspace/chats/6269a5c735ee8e0772e334aa/robots/pyro/spec.json",
- "rendered_at": 1796336977.8465402,
+ "spec": "/tmp/agentR/pyro/robots/pyro/spec.json",
+ "rendered_at": 1797508111.5421488,
  "bodies": [
   "body",
   "lid",
