@@ -2584,27 +2584,6 @@
       "shape": {
        "type": "box",
        "size": [
-        22.5,
-        11.5,
-        4.5
-       ]
-      },
-      "at": [
-       -2.0,
-       14.2,
-       -2.5
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
         23.2,
         32.5,
         12.5
@@ -2626,15 +2605,99 @@
       "shape": {
        "type": "box",
        "size": [
-        10.0,
-        26.0,
-        8.0
+        92.0,
+        27.0,
+        10.0
        ]
       },
       "at": [
-       12.5,
-       19.0,
+       0.0,
+       -1.5,
        0.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        16.5,
+        46.0,
+        12.5
+       ]
+      },
+      "at": [
+       -2.5,
+       -2.0,
+       0.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        16.0,
+        10.0,
+        7.0
+       ]
+      },
+      "at": [
+       0.0,
+       -22.0,
+       -2.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        5.0,
+        5.0,
+        6.0
+       ]
+      },
+      "at": [
+       16.0,
+       4.0,
+       5.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        4.0,
+        4.0,
+        6.0
+       ]
+      },
+      "at": [
+       -10.0,
+       6.0,
+       5.5
       ],
       "rot": [
        0,
@@ -4497,18 +4560,18 @@
    "id": "el_battery",
    "kind": "battery",
    "at": [
-    13.8,
-    -0.6,
+    -2.5,
+    -2.0,
     0.0
    ],
    "rot": [
     0,
     0,
-    0
+    -90
    ],
    "catalog": "tattu_2s_300_75c_hv",
    "retained": "velcro",
-   "retained_reason": "velcro pad on the pocket floor; the closed pocket (0.25 mm per side) stops it moving"
+   "retained_reason": "velcro pad on the bay floor; the bay walls and gearmotor pockets box it in"
   },
   {
    "id": "el_rx_esc",
@@ -4524,8 +4587,8 @@
     0
    ],
    "catalog": "malenki_nano",
-   "retained": "pocket",
-   "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side)"
+   "retained": "velcro",
+   "retained_reason": "velcro pad on the bay floor; the right gearmotor pockets and bay walls stop it sliding"
   },
   {
    "id": "el_switch",
@@ -4699,8 +4762,8 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    -2.0,
-    14.2,
+    31.0,
+    6.3,
     -2.5
    ],
    "rot": [
@@ -4708,8 +4771,8 @@
     0,
     0
    ],
-   "retained": "pocket",
-   "retained_reason": "board captured in a closed printed pocket, 0.25 mm per side"
+   "retained": "velcro",
+   "retained_reason": "velcro pad on the bay floor between the left gearmotors; the motor pockets either side stop it sliding"
   },
   {
    "id": "lock_pin",
@@ -4834,7 +4897,29 @@
    "slack_mm": 40,
    "rotor_ok": "phase leads run up the arm in a printed channel on the arm face, clear of the disc",
    "exposed_reason": "phase leads are zip-tied along the back edge of the arm (as on the real robot), clear of the disc",
-   "external": true
+   "external": true,
+   "via": [
+    [
+     -10.0,
+     6.0,
+     4.0
+    ],
+    [
+     -10.0,
+     6.0,
+     10.0
+    ],
+    [
+     -11.0,
+     4.0,
+     40.0
+    ],
+    [
+     -11.0,
+     -2.0,
+     60.0
+    ]
+   ]
   }
  ],
  "connections": [
@@ -4875,8 +4960,8 @@
   {
    "a": "el_rx_esc",
    "b": "chassis",
-   "method": "interlock",
-   "reason": "board captured in a closed printed pocket with 0.25 mm per side; the pocket walls stop it in every direction"
+   "method": "velcro",
+   "reason": "velcro pad on the bay floor; the surrounding pocket walls stop it sliding in a hit"
   },
   {
    "a": "el_switch",
@@ -4997,8 +5082,8 @@
   {
    "a": "el_wesc",
    "b": "chassis",
-   "method": "interlock",
-   "reason": "board captured in a closed printed pocket"
+   "method": "velcro",
+   "reason": "velcro pad on the bay floor; the surrounding pocket walls stop it sliding in a hit"
   },
   {
    "a": "lock_pin",
