@@ -1,0 +1,57 @@
+  [ran] integrity 0.53s
+  [ran] mass 0.00s
+  [proxy] interference 75.88s
+  [ran] connections 6.20s
+  [ran] legal 0.07s
+  [ran] fasteners 0.00s
+  [ran] power 0.00s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.05s
+  [ran] shape 2.52s
+  [ran] dynamics 0.02s
+  [ran] strength 0.01s
+  [ran] printability 6.63s
+  [ran] process 0.01s
+  [ran] electrical 3.54s
+  [ran] physics 0.01s
+  [ran] plausibility 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.73s
+  [ran] bom 0.04s
+  [ran] wire_review 1.39s
+  [ran] fastener_record 0.00s
+  [ran] likeness 54.10s
+  [ran] photopose 0.01s
+  [ran] drive_recess 0.00s
+  [ran] belt_wrap 0.01s
+  [ran] retention 0.02s
+  [ran] waiver_audit 0.00s
+  [ran] geom 1.26s
+  [ran] dfm 0.03s
+  [ran] realworld 4.42s
+trappist 1: ok=True 0 blockers in 0 root causes, mass 145.4/150 g
+MASS BUDGET:
+  mass 145.4 g of 150 g (+4.6 g margin)
+    chassis                    61.83 g  fills 41% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    dm_wheel_l0                 9.70 g  fills 66% of its box
+    dm_wheel_r0                 9.70 g  fills 66% of its box
+    dm_wheel_l1                 9.70 g  fills 66% of its box
+    dm_wheel_r1                 9.70 g  fills 66% of its box
+    el_servo_wire_l             9.00 g  fills 75% of its box
+    front_bar                   8.04 g  fills 70% of its box
+    el_rx_esc                   3.50 g  fills 100% of its box
+    wheel_l0                    1.51 g  fills 57% of its box
+    wheel_r0                    1.51 g  fills 57% of its box
+    wheel_l1                    1.51 g  fills 57% of its box
+    wheel_r1                    1.51 g  fills 57% of its box
+    arm                         0.57 g  fills 15% of its box
+    dt_hub_wheel_l0             0.57 g  fills 63% of its box
+    dt_hub_wheel_r0             0.57 g  fills 63% of its box
+    dt_hub_wheel_l1             0.57 g  fills 63% of its box
+    dt_hub_wheel_r1             0.57 g  fills 63% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    mass.may_be_over: 145.4 g (range 124.8 to 166.1 g) against the 150 g limit; 4.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 0 hit / 1 miss, group 0 hit / 31 miss, inside 0 hit / 12 miss, likeness 0 hit / 1 miss, min_gap 0 hit / 8 miss, overlap 0 hit / 293 miss, part_check 11 hit / 0 miss, part_geom 19 hit / 0 miss, ray 0 hit / 147 miss

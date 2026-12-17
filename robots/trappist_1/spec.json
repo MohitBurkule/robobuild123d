@@ -1492,7 +1492,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#1c1d20",
    "print_orientation": "+z",
@@ -1607,14 +1607,14 @@
     ]
    },
    "at": [
-    51.5,
-    -25.0,
+    -51.5,
+    25.0,
     0.0
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#202226",
    "tyre_of": "dt_hub_wheel_l0",
@@ -1730,14 +1730,14 @@
     ]
    },
    "at": [
-    -51.5,
-    -25.0,
+    51.5,
+    25.0,
     0.0
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#202226",
    "tyre_of": "dt_hub_wheel_r0",
@@ -1853,14 +1853,14 @@
     ]
    },
    "at": [
-    51.5,
-    25.0,
+    -51.5,
+    -25.0,
     0.0
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#202226",
    "tyre_of": "dt_hub_wheel_l1",
@@ -1976,14 +1976,14 @@
     ]
    },
    "at": [
-    -51.5,
-    25.0,
+    51.5,
+    -25.0,
     0.0
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#202226",
    "tyre_of": "dt_hub_wheel_r1",
@@ -2071,7 +2071,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#2a2a2e",
    "weapon": {
@@ -2087,7 +2087,7 @@
     ],
     "pivot": [
      0,
-     -20,
+     20,
      13.0
     ],
     "min": 0,
@@ -5374,7 +5374,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#c9cdd3",
    "fused_with": "chassis",
@@ -5486,7 +5486,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#9a9b9d",
    "print_orientation": "+z",
@@ -5595,7 +5595,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#9a9b9d",
    "print_orientation": "+z",
@@ -5704,7 +5704,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#9a9b9d",
    "print_orientation": "+z",
@@ -5813,7 +5813,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "color": "#9a9b9d",
    "print_orientation": "+z",
@@ -5823,14 +5823,14 @@
    "id": "dm_wheel_l0",
    "kind": "motor",
    "at": [
-    32.85,
-    -25.0,
+    -32.85,
+    25.0,
     0.0
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "catalog": "bbb_n20_600rpm",
    "retained": "press_fit",
@@ -5843,26 +5843,6 @@
    "id": "dm_wheel_r0",
    "kind": "motor",
    "at": [
-    -32.85,
-    -25.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    180
-   ],
-   "catalog": "bbb_n20_600rpm",
-   "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
-  },
-  {
-   "id": "dm_wheel_l1",
-   "kind": "motor",
-   "at": [
     32.85,
     25.0,
     0.0
@@ -5880,11 +5860,11 @@
    }
   },
   {
-   "id": "dm_wheel_r1",
+   "id": "dm_wheel_l1",
    "kind": "motor",
    "at": [
     -32.85,
-    25.0,
+    -25.0,
     0.0
    ],
    "rot": [
@@ -5900,17 +5880,37 @@
    }
   },
   {
+   "id": "dm_wheel_r1",
+   "kind": "motor",
+   "at": [
+    32.85,
+    -25.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "catalog": "bbb_n20_600rpm",
+   "retained": "press_fit",
+   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
+   "ratings": {
+    "stall_current_a": 1.6
+   }
+  },
+  {
    "id": "el_battery",
    "kind": "battery",
    "at": [
-    0.013,
-    0.017,
+    -0.013,
+    -0.017,
     0.011
    ],
    "rot": [
     0,
     0,
-    180
+    0
    ],
    "catalog": "lipo_2s_180",
    "retained": "velcro",
@@ -5920,14 +5920,14 @@
    "id": "el_rx_esc",
    "kind": "esc",
    "at": [
-    35.513,
-    0.017,
+    -35.513,
+    -0.017,
     -2.489
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "catalog": "malenki_nano",
    "retained": "pocket",
@@ -5937,14 +5937,14 @@
    "id": "el_servo_wire_l",
    "kind": "servo",
    "at": [
-    -27.487,
-    -0.983,
+    27.487,
+    0.983,
     1.011
    ],
    "rot": [
     90,
     0,
-    90
+    270
    ],
    "catalog": "servo_cs07",
    "retained": "pocket",
@@ -5954,21 +5954,21 @@
    "id": "el_switch",
    "kind": "switch",
    "at": [
-    0.0,
-    -25.2,
+    -0.0,
+    25.2,
     -3.5
    ],
    "rot": [
     180,
     0,
-    0
+    180
    ],
    "catalog": "switch_slide_12x4",
    "tool_free": true,
    "marked": true,
    "label": "POWER ON/OFF",
    "off_dir": [
-    -1,
+    1,
     0,
     0
    ],
