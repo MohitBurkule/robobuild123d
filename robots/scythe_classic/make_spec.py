@@ -33,7 +33,7 @@ _z_back, _z_base_lo = tub.stator_z()
 _wire_z = round(_z_back - 1.1, 2)   # mm: wire height through the column's slot and in to the port: under the top panel (1.9 mm wire plus 0.15 mm)
 _slot = math.radians(tub.WIRE_SLOT_DEG)
 _slot_xy = lambda r: [round(r * math.cos(_slot), 2), round(P.WPN_AXIS_Y + r * math.sin(_slot), 2)]
-WPN_WIRE_VIA = [[-9.0, 0.0, 22.5], _slot_xy(tub.mount_r_out() + 7.0) + [round(_wire_z - 1.0, 2)], _slot_xy(tub.mount_r_out() + 1.5) + [_wire_z], _slot_xy(weapon_motor.describe(P.WEAPON_MOTOR)["bell_r"] - 1.0) + [_wire_z]]   # up and over the battery, in through the column's slot
+WPN_WIRE_VIA = [[-12.0, 0.0, 22.5], _slot_xy(tub.mount_r_out() + 7.0) + [round(_wire_z - 1.0, 2)], _slot_xy(tub.mount_r_out() + 1.5) + [_wire_z], _slot_xy(weapon_motor.describe(P.WEAPON_MOTOR)["bell_r"] - 1.0) + [_wire_z]]   # up and over the battery, in through the column's slot
 BAT_WIRE_DX = 7.6   # mm from the pack's centre to the first waypoint of its switch lead (beside the xt30 end)
 TOP_Z = P.TUB_TOP_Z                 # top face of the top panel
 SKID_TOP_Z = TOP_Z + P.MIN_GROUND_CLR + P.SKID_H
@@ -107,7 +107,7 @@ def parts():
          "label": "turned 7075 hub, bar 2x M3"},
         {"id": "weapon_shaft", "kind": "shaft", "catalog": None, "material": "steel", "process": "turned", "shaft_of": "weapon_motor_can",
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "weapon_shaft"}},
-         "rotates_with": "weapon", "at": [0, 0, 0], "rot": [0, 0, 0],
+         "parent": "bar", "rotates_with": "weapon", "at": [0, "-P.WPN_AXIS_Y", "-P.BAR_Z0"], "rot": [0, 0, 0],   # world-frame model, re-expressed in the bar frame: turns with the joint
          "label": "5 mm steel weapon shaft through the bar bore, the hub and the caster bearing"},
         {"id": "bearing_caster", "kind": "bearing", "catalog": None, "material": "steel", "process": "cots", "rotates_with": "fixed",
          "stock": "MR85ZZ 5 x 8 x 2.5",
@@ -129,7 +129,7 @@ def parts():
         {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "gr1507", "at": ["0", "P.WPN_AXIS_Y", "P.wpn_motor_z()"],
          "rot": [0.0, 90.0, 0.0], "label": "GR1507 shaft down"},
         {"id": "weapon_motor_can", "kind": "other", "role": "rotor", "catalog": "gr1507_can",
-         "rotates_with": "weapon", "at": ["0", "P.WPN_AXIS_Y", "P.wpn_motor_z()"], "rot": [0.0, 90.0, 0.0],
+         "parent": "bar", "rotates_with": "weapon", "at": ["0", "0", "P.wpn_motor_z() - P.BAR_Z0"], "rot": [0.0, 90.0, 0.0],   # bar frame: the bell turns with the joint
          "label": "GR1507 bell and core: spins with the hub and shaft round the fixed stator"},
         {"id": "drive_motor_r", "kind": "motor", "catalog": "bbb_n10_1000rpm", "retained": "press_fit",
          "at": ["P.motor_x()", "P.wheel_y()", "P.WHEEL_CZ"], "rot": [0.0, 0.0, 0.0]},

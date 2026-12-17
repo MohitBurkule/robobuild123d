@@ -28,6 +28,8 @@ def allowed_depth(r, a, b) -> float:
 
     pa, pb = part(a), part(b)
     if pa is not None and pb is not None:
+        if _own_bell(r, a, b) or _own_bell(r, b, a):
+            return INF  # an outrunner's bell round its own stator: the catalog models the 0.4 mm air gap (kin.* judge the pair)
         if pa.fused_with == pb.id or pb.fused_with == pa.id:
             return INF
         if pa.tyre_of == pb.id or pb.tyre_of == pa.id:
@@ -53,6 +55,20 @@ def allowed_depth(r, a, b) -> float:
                 except Exception:  # noqa: BLE001 - unknown designation: keep the old blanket allowance
                     return INF
     return allow
+
+
+def _own_bell(r, stator, bell) -> bool:
+    """`stator`'s catalog entry names `bell`'s catalog entry as its rotor half (gr1507 / gr1507_can, split outrunners):
+    the two are one COTS motor, and the bell turns round its stator by construction."""
+    rs = r.parts[stator.part_idx] if stator.part_idx is not None and stator.part_idx < len(r.parts) else None
+    rb = r.parts[bell.part_idx] if bell.part_idx is not None and bell.part_idx < len(r.parts) else None
+    if rs is None or rb is None or rs.cat is None or rb.cat is None:
+        return False
+    if not (rs.cat.props or {}).get("rotor_part") or rs.cat.props["rotor_part"] != rb.cat.id:
+        return False
+    # placed as one motor: same origin, same axis (local X); a bell placed off its stator is still judged
+    Ms, Mb = np.asarray(stator.M, float), np.asarray(bell.M, float)
+    return bool(np.linalg.norm(Ms[:3, 3] - Mb[:3, 3]) < 0.05 and abs(float(Ms[:3, 0] @ Mb[:3, 0])) > 0.9995)
 
 
 THREAD_PILOT_SHARE = 0.75  # smallest pilot / major diameter for a thread-forming screw in plastic (M2: 1.5 mm)

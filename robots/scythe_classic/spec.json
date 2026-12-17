@@ -165,11 +165,12 @@
      "part": "weapon_shaft"
     }
    },
+   "parent": "bar",
    "rotates_with": "weapon",
    "at": [
     0,
-    0,
-    0
+    "-P.WPN_AXIS_Y",
+    "-P.BAR_Z0"
    ],
    "rot": [
     0,
@@ -310,11 +311,12 @@
    "kind": "other",
    "role": "rotor",
    "catalog": "gr1507_can",
+   "parent": "bar",
    "rotates_with": "weapon",
    "at": [
     "0",
-    "P.WPN_AXIS_Y",
-    "P.wpn_motor_z()"
+    "0",
+    "P.wpn_motor_z() - P.BAR_Z0"
    ],
    "rot": [
     0.0,
@@ -1139,7 +1141,7 @@
    "slack_mm": 6,
    "via": [
     [
-     -9.0,
+     -12.0,
      0.0,
      22.5
     ],
