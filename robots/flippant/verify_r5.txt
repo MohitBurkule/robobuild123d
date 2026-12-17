@@ -1,0 +1,55 @@
+  [ran] integrity 0.12s
+  [proxy] wiring 2.00s
+  [ran] mass 0.00s
+  [proxy] interference 18.15s
+  [ran] connections 1.51s
+  [ran] legal 0.02s
+  [ran] fasteners 0.00s
+  [ran] power 0.00s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.02s
+  [ran] shape 0.57s
+  [ran] dynamics 0.00s
+  [ran] strength 0.00s
+  [ran] printability 1.29s
+  [ran] process 0.01s
+  [ran] electrical 0.58s
+  [ran] physics 0.00s
+  [ran] plausibility 0.00s
+  [ran] cots 0.02s
+  [ran] fit 0.16s
+  [ran] bom 0.06s
+  [ran] wire_review 0.62s
+  [ran] fastener_record 0.00s
+  [ran] likeness 37.88s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.00s
+  [ran] belt_wrap 0.00s
+  [ran] retention 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.25s
+  [ran] dfm 0.13s
+  [ran] realworld 0.52s
+flippant: ok=True 0 blockers in 0 root causes, mass 141.3/150 g
+MASS BUDGET:
+  mass 141.3 g of 150 g (+8.7 g margin)
+    chassis                    63.89 g  fills 25% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    dm_wheel_l0                 9.70 g  fills 66% of its box
+    dm_wheel_r0                 9.70 g  fills 66% of its box
+    el_servo_hoop_l             9.00 g  fills 75% of its box
+    el_servo_hoop_r             9.00 g  fills 75% of its box
+    wheel_l0                    4.58 g  fills 57% of its box
+    wheel_r0                    4.58 g  fills 57% of its box
+    lid                         4.57 g  fills 86% of its box
+    el_rx_esc                   3.50 g  fills 100% of its box
+    dt_hub_wheel_l0             1.86 g  fills 72% of its box
+    dt_hub_wheel_r0             1.86 g  fills 72% of its box
+    hoop_l                      1.85 g  fills 40% of its box
+    hoop_r                      1.85 g  fills 40% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    mass.may_be_over: 141.3 g (range 119.7 to 162.8 g) against the 150 g limit; 4.2 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 6 hit / 7 miss, group 0 hit / 31 miss, inside 14 hit / 8 miss, likeness 1 hit / 0 miss, min_gap 0 hit / 7 miss, overlap 114 hit / 107 miss, part_check 7 hit / 1 miss, part_geom 14 hit / 1 miss, ray 78 hit / 50 miss
+DONE
