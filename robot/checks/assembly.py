@@ -96,12 +96,20 @@ def slide(ctx, members, present, d, base=None):
                 if not measure.aabb_overlap(b.aabb + sh, o.aabb):
                     continue
                 last = t
+                if b.fastener and o.id in _threaded_host(r, b.id):
+                    continue   # a screw backs out through its own threads (interference judges the thread ring, not removal)
                 allow = allowed_depth(r, b, o)
                 if math.isinf(allow) or allow >= 1.0e3:
                     continue
                 if measure.overlap_exceeds(b, o, max(allow, 0.05), sh):
                     return ("hit", j, t, b.aabb.mean(axis=0) + sh)
     return ("ok", last + 3.0)
+
+
+def _threaded_host(r, fid):
+    """{id} of the part a fastener threads into (empty if none)."""
+    f = next((f for f in r.spec.fasteners if f.id == fid), None)
+    return {f.threads_into} if f is not None and f.threads_into else set()
 
 
 def shank_clears(ctx, i, present):
@@ -377,7 +385,8 @@ def _run(ctx):
         if worst is not None:
             t, j, d, _ = worst
             msg = (f"`{b.id}` is trapped: its best way out is along ({d[0]:.0f}, {d[1]:.0f}, {d[2]:.0f}), which gets "
-                   f"{t:.1f} mm before it hits `{w.bodies[j].id}`.")
+                   f"{t:.1f} mm before it hits `{w.bodies[j].id}`. Move or open `{w.bodies[j].id}` on that line, or give "
+                   f"`{b.id}` a lid/opening along another axis.")
         else:
             msg = f"`{b.id}` has no way out."
         bad = assembly_waiver(ctx, b.id)

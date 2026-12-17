@@ -28,6 +28,8 @@ def allowed_depth(r, a, b) -> float:
 
     pa, pb = part(a), part(b)
     if pa is not None and pb is not None:
+        if _own_bell(r, a, b) or _own_bell(r, b, a):
+            return INF  # an outrunner's bell round its own stator: the catalog models the 0.4 mm air gap (kin.* judge the pair)
         if pa.fused_with == pb.id or pb.fused_with == pa.id:
             return INF
         if pa.tyre_of == pb.id or pb.tyre_of == pa.id:
@@ -37,19 +39,41 @@ def allowed_depth(r, a, b) -> float:
                 allow = max(allow, 0.8)
             if x.weapon is not None and (x.weapon.motor == y.id or x.weapon.locking_bar == y.id):
                 allow = max(allow, 1.0e3)
-        # the fixed and rotating halves of one bought outrunner (catalog `rotor_part`) turn inside the motor's own gap
-        ca, cb = (r.parts[x.part_idx].cat if x.part_idx is not None and x.part_idx < len(r.parts) else None for x in (a, b))
-        for x, y in ((ca, cb), (cb, ca)):
-            if x is not None and y is not None and x.props.get("rotor_part") == y.id:
-                allow = max(allow, 1.0e3)
     for x, y in ((a, b), (b, a)):
         if x.fastener:
             f = next((f for f in r.spec.fasteners if f.id == x.id), None)
             if f is not None and f.threads_into == y.id:
-                return INF
+                py = part(y)
+                cy = r.parts[y.part_idx].cat if y.part_idx is not None and y.part_idx < len(r.parts) else None
+                if py is not None and (py.kind in ("insert", "nut", "motor", "weapon_motor") or cy is not None
+                                       or getattr(py, "process", None) == "cots"):
+                    return INF  # modelled solid (brass fills its bore; a bought part's tapped holes are not modelled)
+                # threads cut only the ring between the pilot and the major diameter; a screw in solid material (no
+                # pilot) overlaps by its whole radius (scythe_classic rim posts, 2026-11-17)
+                try:
+                    from ..cad import fastener_catalog as fc
+                    d = fc.parse(f.designation).d
+                    return max(allow, (d - THREAD_PILOT_SHARE * d) / 2 + r.profile.contact_tol_mm)
+                except Exception:  # noqa: BLE001 - unknown designation: keep the old blanket allowance
+                    return INF
     return allow
 
 
+def _own_bell(r, stator, bell) -> bool:
+    """`stator`'s catalog entry names `bell`'s catalog entry as its rotor half (gr1507 / gr1507_can, split outrunners):
+    the two are one COTS motor, and the bell turns round its stator by construction."""
+    rs = r.parts[stator.part_idx] if stator.part_idx is not None and stator.part_idx < len(r.parts) else None
+    rb = r.parts[bell.part_idx] if bell.part_idx is not None and bell.part_idx < len(r.parts) else None
+    if rs is None or rb is None or rs.cat is None or rb.cat is None:
+        return False
+    if not (rs.cat.props or {}).get("rotor_part") or rs.cat.props["rotor_part"] != rb.cat.id:
+        return False
+    # placed as one motor: same origin, same axis (local X); a bell placed off its stator is still judged
+    Ms, Mb = np.asarray(stator.M, float), np.asarray(bell.M, float)
+    return bool(np.linalg.norm(Ms[:3, 3] - Mb[:3, 3]) < 0.05 and abs(float(Ms[:3, 0] @ Mb[:3, 0])) > 0.9995)
+
+
+THREAD_PILOT_SHARE = 0.75  # smallest pilot / major diameter for a thread-forming screw in plastic (M2: 1.5 mm)
 BLANKET_ALLOW_MM = 2.0  # an allow_overlap deeper than this is not a fit tolerance any more
 
 

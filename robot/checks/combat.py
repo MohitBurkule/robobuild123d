@@ -23,6 +23,7 @@ NA = "na"
 ALL = None
 W, V, H, L = "wedge", "vspin", "hspin", "lifter"
 LOWGAME = {W, V, L, "other"}  # robots that fight for the floor with a skirt, wedge or forks
+GROUND_BLOCKERS = ("R014", "R015")  # T-bone sides, fork gap in front (R012 stays a warning: 99 mm = unmeasured sector)
 SEAM_MM = 2.0  # arena floor seams and plate steps
 
 
@@ -208,7 +209,8 @@ def r027(F):
     bad = [d for d in fs if d["material"] not in hard]
     if any(d["material"] is None for d in fs):
         return None, "A skirt has no material.", "metal or laminate lip", "?"
-    return (not bad, f"Lip material: {', '.join(f'`{d['id']}` {d['material']}' for d in fs)}; a printed lip chips and rounds over.",
+    lip_desc = ", ".join(f"`{d['id']}` {d['material']}" for d in fs)
+    return (not bad, f"Lip material: {lip_desc}; a printed lip chips and rounds over.",
             "metal or laminate lip", ", ".join(d["material"] for d in fs))
 
 
@@ -749,7 +751,10 @@ def run(ctx):
         elif st:
             out.append(ok(fid, G, title, msg))
         else:
-            f = fail(fid, G, sev, title, msg).fix(fix)
+            # ground-gap rules decide fights: a low-game robot (wedge, spinner, lifter) that leaves a door open under its
+            # edge gets lifted and flipped, so these are blockers there (designer review 2026-11-17)
+            sev_eff = BLOCKER if (rid in GROUND_BLOCKERS and family in LOWGAME) else sev
+            f = fail(fid, G, sev_eff, title, msg).fix(fix)
             if exp is not None:
                 f.expect(exp, act)
             out.append(f)
