@@ -35,3 +35,11 @@ Each entry: what kept going wrong, and the shared fix (tool or hint). Add yours;
 - Every build failed `likeness.silhouette`, partly because the user-picked photo cameras sit at elevation 35 and the
   gate only had 25 / 45 rings (stronghold aws72: 0.73 at 25 vs 0.78 at 35, same model). Fix: a 35 deg ring; the
   stock-template bar uses the same cameras, so the threshold is unchanged.
+- Kit-draft chassis are solid prisms with pockets cut in (ant_ratchet chassis 188 g, "fills 74% of its box");
+  `shell_wall` only thins existing round-4 cavities. Fix: `robot hollow spec.json [--part P] [--wall 1.5]` makes the
+  cavity (cores shrunk analytically, wall-thick keep boxes round every part/screw inside): 188 g -> 45 g.
+- Panels printed in one piece with the chassis (`fused_with`) still failed `connection.cover_fasteners`. Fix: fused
+  panels are exempt (the join is checked by `connection.fused_mismatch`).
+- `proxy.wiring` replays the full router's routes with a stricter clearance, so a route the router just found can be
+  "blocked" (ant_ratchet `w_sw_esc` skimming the battery top). Fix in the spec: give the wire `via` points through
+  free space (`probe --at=x,y,z` each), re-run `--only wiring --json w.json`, then inner with `--baseline w.json`.
