@@ -406,6 +406,7 @@ def builtin() -> list[CatalogEntry]:
         outrunner("bl_2306_1400kv", "2306 1400 kV outrunner", 27.5, 14, 10, 29, 1400, {"max_current_a": 20.0, "typ_current_a": 10.0}),
         lipo("lipo_2s_180", "2S 180 mAh LiPo (nano-tech class)", 28, 18, 10, 12.5, 2, 180, 40),
         lipo("lipo_2s_350", "2S 350 mAh LiPo", 36, 17, 11, 21.5, 2, 350, 30),
+        lipo("lipo_2s_450", "2S 450 mAh LiPo (short stacked pack, two 36 x 20 x 6.5 pouch cells)", 36, 20, 13, 27.0, 2, 450, 45),
         lipo("lipo_1s_300", "1S 300 mAh LiPo", 30, 13, 8, 8.5, 1, 300, 30),
         flat("esc_dual_brushed", "Dual brushed ESC (hobby, heat-shrunk)", "esc", 15, 10, 5, 3.0,
              {"bat": [0, -6, 3], "m1": [-8, 0, 3], "m2": [8, 0, 3], "rx": [0, 6, 3]},
