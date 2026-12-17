@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_flippant/robots/flippant/spec.json",
- "rendered_at": 1795077257.724174,
+ "spec": "/tmp/agentR/flippant/robots/flippant/spec.json",
+ "rendered_at": 1797505723.1583285,
  "bodies": [
   "chassis",
   "wheel_l0",
@@ -76,6 +76,18 @@
    "to": [
     0.012999999999999295,
     -36.983000000000004,
+    1.511
+   ]
+  },
+  "w_sig_hoop_r": {
+   "from": [
+    -29.987000000000002,
+    13.517,
+    -7.489
+   ],
+   "to": [
+    -11.487,
+    -1.483,
     1.511
    ]
   }
