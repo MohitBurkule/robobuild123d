@@ -160,6 +160,18 @@ def part_sigs(r) -> dict:
     return out
 
 
+def _canon(v):
+    """Sets pickle in hash-iteration order, which differs between equal sets built in a different order (and between
+    processes): sort them so equal context fields give equal bytes and the group key stays stable run to run."""
+    if isinstance(v, (set, frozenset)):
+        return ("__set__", sorted((_canon(x) for x in v), key=repr))
+    if isinstance(v, dict):
+        return {k: _canon(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)) and type(v) in (list, tuple):
+        return type(v)(_canon(x) for x in v)
+    return v
+
+
 def _ctx_bytes(ctx):
     from ..checks import _SKIP
 
@@ -168,7 +180,7 @@ def _ctx_bytes(ctx):
         if k in _SKIP or k.startswith("_"):
             continue
         try:
-            out[k] = pickle.dumps(v, protocol=pickle.HIGHEST_PROTOCOL)
+            out[k] = pickle.dumps(_canon(v), protocol=pickle.HIGHEST_PROTOCOL)
         except Exception:  # noqa: BLE001
             out[k] = None
     return out
