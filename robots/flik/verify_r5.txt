@@ -1,0 +1,61 @@
+  [ran] integrity 0.06s
+  [ran] mass 0.00s
+  [proxy] interference 1.33s
+  [ran] connections 0.01s
+  [ran] legal 0.01s
+  [ran] fasteners 0.02s
+  [ran] power 0.00s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.02s
+  [ran] shape 0.90s
+  [ran] dynamics 0.00s
+  [ran] strength 0.00s
+  [ran] printability 2.01s
+  [ran] process 0.02s
+  [ran] electrical 8.11s
+  [ran] physics 0.00s
+  [ran] plausibility 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.01s
+  [ran] bom 0.01s
+  [ran] wire_review 3.52s
+  [ran] fastener_record 0.00s
+  [ran] likeness 6.50s
+  [ran] photopose 0.01s
+  [ran] drive_recess 0.00s
+  [ran] belt_wrap 0.00s
+  [ran] retention 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.29s
+  [ran] dfm 0.06s
+  [ran] realworld 4.06s
+flik: ok=True 0 blockers in 0 root causes, mass 149.0/150 g
+MASS BUDGET:
+  mass 149.0 g of 150 g (+1.0 g margin)
+    chassis                    69.47 g  fills 32% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    flipper                    11.90 g  fills 4% of its box
+    dm_wheel_l0                 9.70 g  fills 66% of its box
+    dm_wheel_r0                 9.70 g  fills 66% of its box
+    el_servo_flipper            9.00 g  fills 75% of its box
+    top_plate                   4.37 g  fills 99% of its box
+    side_panel_l                4.01 g  fills 72% of its box
+    side_panel_r                4.01 g  fills 72% of its box
+    el_rx_esc                   3.50 g  fills 100% of its box
+    wheel_l0                    2.26 g  fills 57% of its box
+    wheel_r0                    2.26 g  fills 57% of its box
+    dt_hub_wheel_r0             0.86 g  fills 64% of its box
+    dt_hub_wheel_l0             0.86 g  fills 64% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    fs_look_top_plate_0         0.28 g  fills 27% of its box
+    fs_look_top_plate_1         0.28 g  fills 27% of its box
+    fs_look_top_plate_2         0.28 g  fills 27% of its box
+    fs_look_top_plate_3         0.28 g  fills 27% of its box
+    fs_panel_l0                 0.28 g  fills 27% of its box
+    fs_panel_l1                 0.28 g  fills 27% of its box
+    fs_panel_r0                 0.28 g  fills 27% of its box
+    fs_panel_r1                 0.28 g  fills 27% of its box
+    mass.may_be_over: 149.0 g (range 128.7 to 169.4 g) against the 150 g limit; 3.9 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 2 hit / 0 miss, group 0 hit / 31 miss, inside 27 hit / 0 miss, likeness 2 hit / 0 miss, min_gap 6 hit / 0 miss, overlap 266 hit / 93 miss, part_check 8 hit / 1 miss, part_geom 119 hit / 0 miss, ray 68 hit / 90 miss
