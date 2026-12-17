@@ -184,7 +184,8 @@ def run(ctx, parts=None):
             elif rel and all(vol < p["collapse"] * exp[k] for k in rel):
                 blocked = True
                 out.append(fail("integrity.volume", G, BLOCKER, "Part volume collapsed", msg).on(pid)
-                           .fix("The solid lost most of its material: check the last boolean/fillet."))
+                           .fix("The solid lost most of its material: check the last boolean/fillet. If the change is intended (e.g. a "
+                                "thinner plate), set `volume_mm3` on the part to the new volume."))
             else:
                 out.append(fail("integrity.volume", G, WARNING, "Part volume changed more than "
                                 f"{p['tol']:.0%}", msg).on(pid)
