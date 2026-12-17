@@ -364,7 +364,37 @@ def builtin() -> list[CatalogEntry]:
         CatalogEntry("nut_m2", "nut", "M2 hex nut", 0.1, "datasheet",
                      hex_nut(4.0, 1.6, 2.0), {}, None, {"thread_d_mm": 2.0}, "#aaaaaa"),
     ]
+    v += pneumatics()
     return v
+
+
+def pneumatics() -> list[CatalogEntry]:
+    """Small-robot pneumatics (CO2 flipper/lifter train). Axis along +x; masses are as-bought (gas included)."""
+    return [
+        CatalogEntry("co2_8g_threaded", "gas_tank", "8 g threaded CO2 cartridge (3/8-24 UNF neck), 16.5 OD x 64, full",
+                     26.0, "estimate", union([at(cyl_x(8.25, 52.0), -6.0, 0, 0), at(cyl_x(4.75, 12.0), 26.0, 0, 0)]),
+                     {"neck": [32.0, 0, 0]}, None,
+                     {"gas": "co2", "gas_g": 8.0, "pressure_bar": 58.0, "empty_mass_g": 18.0}, "#c0c4c8"),
+        CatalogEntry("co2_micro_regulator", "regulator",
+                     "Inline micro CO2 regulator, 3/8-24 inlet, output set to 10 bar (14 OD x 18 body + 14 AF hex)",
+                     16.0, "estimate", union([cyl_x(7.0, 18.0), at(cyl_x(8.0, 5.0), -4.0, 0, 0)]),
+                     {"in": [-9.0, 0, 0], "out": [9.0, 0, 0]}, None, {"out_bar": 10.0, "in_max_bar": 70.0}, "#1e88e5"),
+        CatalogEntry("valve_10mm_2way_6v", "valve",
+                     "10 mm 2-way normally-closed solenoid valve, 6 V (Clippard EV-2-6 class) with 2 barb fittings",
+                     12.0, "estimate", union([box(30.0, 10.0, 10.0), at(cyl_x(2.0, 5.0), 17.5, 0, 0)]),
+                     {"coil": [-15.0, 0, 0], "in": [20.0, 0, 0], "out": [15.0, 0, 5.0]}, None,
+                     {"nominal_v": 6.0, "coil_current_a": 0.11, "max_bar": 7.0}, "#263238"),
+        CatalogEntry("ram_8bore_8stroke", "ram",
+                     "Single-acting spring-return mini cylinder, 8 mm bore, 8 mm stroke, rear clevis (SMC CJ1/Clippard SM-3 class)",
+                     9.0, "estimate",
+                     union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(3.0, 6.0, 6.0), -10.5, 0, 0)]),
+                     {"port": [-6.0, 0, 5.5], "rod": [15.0, 0, 0]}, None,
+                     {"bore_mm": 8.0, "stroke_mm": 8.0, "max_bar": 10.0}, "#1565c0"),
+        CatalogEntry("rc_switch_mosfet", "driver", "Pololu RC switch with small MOSFET (15 x 10 x 3), switches the valve coil",
+                     0.6, "estimate", box(15.0, 10.0, 3.0),
+                     {"sig": [-7.5, 0, 0], "bat": [7.5, -3.0, 0], "out": [7.5, 3.0, 0]}, None,
+                     {"cont_current_a": 3.0}, "#2e7d32"),
+    ]
 
 
 CATEGORY_KIND = {

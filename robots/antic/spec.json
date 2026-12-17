@@ -1,169 +1,988 @@
 {
-  "name": "AntiC (150g antweight pneumatic flipper)",
-  "profile": "aws2025",
-  "robot_type": "flipper",
-  "locomotion": "4wd_geared",
-  "parts": [
-    {
-      "id": "baseplate",
-      "kind": "structure",
-      "catalog": null,
-      "material": "aluminum",
-      "process": "laser",
-      "color": "#4a5568",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "baseplate"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "side_rail_r",
-      "kind": "armor",
-      "catalog": null,
-      "material": "ti6al4v",
-      "process": "laser",
-      "color": "#5f7a61",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "side_rail_r"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "side_rail_l",
-      "kind": "armor",
-      "catalog": null,
-      "material": "ti6al4v",
-      "process": "laser",
-      "color": "#5f7a61",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "side_rail_l"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "bulkheads",
-      "kind": "structure",
-      "catalog": null,
-      "material": "nylon",
-      "process": "fdm",
-      "color": "#262626",
-      "solids": 7,
-      "solids_reason": "main bulkhead frame + 2 front wedge gussets",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "bulkheads"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "wheels",
-      "kind": "wheel",
-      "catalog": null,
-      "material": "tpu",
-      "process": "fdm",
-      "color": "#8b3a3a",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "wheels"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "gears",
-      "kind": "drivetrain",
-      "catalog": null,
-      "material": "nylon",
-      "process": "cnc",
-      "color": "#1f2937",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "gears"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "buffer_tank",
-      "kind": "weapon",
-      "catalog": null,
-      "material": "aluminum",
-      "process": "lathe",
-      "color": "#d1d5db",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "buffer_tank"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "hex_fitting",
-      "kind": "weapon",
-      "catalog": null,
-      "material": "aluminum",
-      "process": "cnc",
-      "color": "#0284c7",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "hex_fitting"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "pneumatic_ram",
-      "kind": "weapon",
-      "catalog": null,
-      "material": "aluminum",
-      "process": "cnc",
-      "color": "#2563eb",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "pneumatic_ram"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "flipper_arms",
-      "kind": "weapon",
-      "catalog": null,
-      "material": "nylon",
-      "process": "fdm",
-      "color": "#e5e7eb",
-      "solids": 8,
-      "solids_reason": "Left and right internal linkage arms + 6 silver screw heads",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "flipper_arms"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "flipper_plate",
-      "kind": "weapon",
-      "catalog": null,
-      "material": "nylon",
-      "process": "fdm",
-      "color": "#2b2b2b",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "flipper_plate"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "wedge_tip",
-      "kind": "armor",
-      "catalog": null,
-      "material": "aluminum",
-      "process": "laser",
-      "color": "#c0567a",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "wedge_tip"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    },
-    {
-      "id": "front_skirt",
-      "kind": "armor",
-      "catalog": null,
-      "material": "uhmw",
-      "process": "laser",
-      "color": "#e2e8f0",
-      "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": "front_skirt"}},
-      "at": [0.0, 0.0, 0.0],
-      "rot": [0.0, 0.0, 0.0]
-    }
+ "schema_version": "0.1",
+ "name": "antic",
+ "description": "AntiC - 150 g antweight CO2 pneumatic flipper: 8 g CO2 + micro regulator (10 bar) + 6 V solenoid valve + 8 mm single-acting ram under a rear-hinged polycarbonate plate; 2 x N10 rear drive.",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "units": "mm",
+ "ground_z": 0.0,
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150
+  }
+ ],
+ "sim": {
+  "forward": [
+   0,
+   1
   ],
-  "connections": [
-    {"from": "bulkheads", "to": "baseplate", "method": "screw", "reason": "M2 screws through baseplate into bulkhead bosses"},
-    {"from": "side_rail_r", "to": "baseplate", "method": "screw", "reason": "4x M2 countersunk screws into chassis"},
-    {"from": "side_rail_l", "to": "baseplate", "method": "screw", "reason": "4x M2 countersunk screws into chassis"},
-    {"from": "wheels", "to": "bulkheads", "method": "joint", "reason": "4WD axles supported in bulkhead bearing bores"},
-    {"from": "gears", "to": "bulkheads", "method": "joint", "reason": "Central spur gears on bulkhead axles"},
-    {"from": "buffer_tank", "to": "bulkheads", "method": "captive_pocket", "reason": "Clamped in bulkhead cradle"},
-    {"from": "hex_fitting", "to": "buffer_tank", "method": "screw", "reason": "Threaded pneumatic manifold fitting"},
-    {"from": "pneumatic_ram", "to": "baseplate", "method": "joint", "reason": "Base clevis pivot"},
-    {"from": "flipper_arms", "to": "bulkheads", "method": "joint", "reason": "Hinge pin at top-rear crest"},
-    {"from": "flipper_plate", "to": "flipper_arms", "method": "screw", "reason": "4x M2 socket-head cap screws"},
-    {"from": "wedge_tip", "to": "flipper_plate", "method": "screw", "reason": "2x M2 countersunk screws"},
-    {"from": "front_skirt", "to": "wedge_tip", "method": "screw", "reason": "Clamped under wedge tip"}
+  "strategy": "lifter",
+  "drive": {
+   "max_rad_s": 230,
+   "torque_Nm": 0.02
+  },
+  "lifter": {
+   "group": "plate",
+   "up_rad": 0.524,
+   "down_rad": 0,
+   "torque_Nm": 0.85,
+   "lock": []
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 35,
+    "reach_mm": 60
+   }
   ]
+ },
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10,
+   "via": [
+    [
+     -28.0,
+     14.0,
+     14.0
+    ],
+    [
+     -28.0,
+     -34.0,
+     13.0
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc_rx.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10,
+   "via": [
+    [
+     -12.0,
+     -41.0,
+     11.0
+    ],
+    [
+     4.0,
+     -41.0,
+     8.0
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_drv",
+   "from": "switch.out",
+   "to": "valve_driver.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 10,
+   "via": [
+    [
+     -20.0,
+     -33.0,
+     12.0
+    ],
+    [
+     9.0,
+     -14.0,
+     12.0
+    ],
+    [
+     24.0,
+     -1.0,
+     8.0
+    ]
+   ]
+  },
+  {
+   "id": "w_m1",
+   "from": "esc_rx.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10,
+   "via": [
+    [
+     -4.0,
+     -13.0,
+     10.0
+    ],
+    [
+     9.0,
+     -14.0,
+     12.0
+    ],
+    [
+     9.0,
+     -42.0,
+     12.0
+    ]
+   ]
+  },
+  {
+   "id": "w_m2",
+   "from": "esc_rx.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10,
+   "via": [
+    [
+     -4.0,
+     -41.0,
+     8.0
+    ],
+    [
+     -8.0,
+     -44.0,
+     12.0
+    ]
+   ]
+  },
+  {
+   "id": "w_wpn",
+   "from": "esc_rx.wpn",
+   "to": "valve_driver.sig",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10,
+   "via": [
+    [
+     4.0,
+     -13.0,
+     10.0
+    ],
+    [
+     16.0,
+     -20.0,
+     9.0
+    ],
+    [
+     23.0,
+     -20.0,
+     6.0
+    ]
+   ]
+  },
+  {
+   "id": "w_coil",
+   "from": "valve_driver.out",
+   "to": "valve.coil",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 10
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/antic_ref.png",
+   "mask": "reference/antic_ref_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "max_depth_mm": 0.6,
+   "reason": "the catalog N10 shaft is drawn round; the l hub's D-bore flat sits on the real shaft flat"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "max_depth_mm": 0.6,
+   "reason": "the catalog N10 shaft is drawn round; the r hub's D-bore flat sits on the real shaft flat"
+  },
+  {
+   "a": "hinge_pin",
+   "b": "tub",
+   "max_depth_mm": 0.1,
+   "reason": "3 mm pin pressed into 2.95 mm wall bores"
+  },
+  {
+   "a": "ins_k0",
+   "b": "knuckle",
+   "max_depth_mm": 0.2,
+   "reason": "heat-set insert ins_k0: 3.5 mm knurl melted into a 3.4 mm bore"
+  },
+  {
+   "a": "ins_k1",
+   "b": "knuckle",
+   "max_depth_mm": 0.2,
+   "reason": "heat-set insert ins_k1: 3.5 mm knurl melted into a 3.4 mm bore"
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#2b2b2b",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "material": "aluminium",
+   "process": "cots",
+   "color": "#9aa0a6",
+   "volume_mm3": 596.6,
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "pin"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    40.0
+   ]
+  },
+  {
+   "id": "plate",
+   "kind": "weapon",
+   "material": "polycarbonate",
+   "process": "router_sheet",
+   "color": "#1f1f1f",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "ram"
+   },
+   "rotates_with": "plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "plate"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     40.0
+    ],
+    "min": 0,
+    "max": 30.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "knuckle",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#2b2b2b",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "knuckle"
+    }
+   },
+   "parent": "plate",
+   "rotates_with": "plate",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tip",
+   "kind": "wedge",
+   "material": "aluminium",
+   "process": "laser",
+   "color": "#c0567a",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "tip"
+    }
+   },
+   "parent": "plate",
+   "rotates_with": "plate",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#8b3a3a",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "wheel"
+    }
+   },
+   "at": [
+    -47.2,
+    -48.0,
+    12.5
+   ]
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#8b3a3a",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "wheel"
+    }
+   },
+   "at": [
+    47.2,
+    -48.0,
+    12.5
+   ]
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -30.2,
+    -48.0,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ]
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    30.2,
+    -48.0,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "co2",
+   "kind": "other",
+   "catalog": "co2_8g_threaded",
+   "retained": "strap",
+   "retained_reason": "sits in two printed saddles; a velcro strap through slots in the saddles holds it down, the regulator through the side wall stops it sliding",
+   "at": [
+    -8.7,
+    -28.0,
+    24.0
+   ]
+  },
+  {
+   "id": "regulator",
+   "kind": "other",
+   "catalog": "co2_micro_regulator",
+   "at": [
+    32.3,
+    -28.0,
+    24.0
+   ]
+  },
+  {
+   "id": "valve",
+   "kind": "other",
+   "catalog": "valve_10mm_2way_6v",
+   "retained": "strap",
+   "retained_reason": "cable-tied to the floor through two slots (the EV-2 body has no flat big enough for tape)",
+   "at": [
+    16.0,
+    15.5,
+    8.5
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "ram",
+   "kind": "other",
+   "catalog": "ram_8bore_8stroke",
+   "at": [
+    0.0,
+    14.0,
+    15.7
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "retained": "strap",
+   "retained_reason": "velcro strap round the pack through two floor slots; the plate closes over it",
+   "at": [
+    -16.0,
+    16.0,
+    8.5
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "esc_rx",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "retained": "tape",
+   "retained_reason": "double-sided foam tape to the floor (3.5 g on 3.7 cm2)",
+   "at": [
+    0.0,
+    -27.5,
+    6.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "valve_driver",
+   "kind": "other",
+   "catalog": "rc_switch_mosfet",
+   "retained": "tape",
+   "retained_reason": "heat-shrunk board on double-sided foam tape to the floor (0.6 g)",
+   "at": [
+    23.0,
+    -10.5,
+    5.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "tool_free": true,
+   "marked": true,
+   "label": "ON/OFF",
+   "off_dir": [
+    0,
+    0,
+    -1
+   ],
+   "at": [
+    -20.0,
+    -38.0,
+    5.45
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_k0",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "retained": "press_fit",
+   "retained_reason": "brass heat-set insert melted into a 3.4 mm bore; the knurl locks it",
+   "at": [
+    -15.0,
+    3.3916,
+    -1.4028
+   ],
+   "rot": [
+    -32.63184496680475,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_k1",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "retained": "press_fit",
+   "retained_reason": "brass heat-set insert melted into a 3.4 mm bore; the knurl locks it",
+   "at": [
+    15.0,
+    3.3916,
+    -1.4028
+   ],
+   "rot": [
+    -32.63184496680475,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nut_tip0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "at": [
+    -20.0,
+    56.0309,
+    -34.3364
+   ],
+   "rot": [
+    -32.63184496680475,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nut_tip1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "at": [
+    20.0,
+    56.0309,
+    -34.3364
+   ],
+   "rot": [
+    -32.63184496680475,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nut_switch0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -27.5,
+    -38.0,
+    4.5
+   ],
+   "rot": [
+    0,
+    0,
+    30
+   ]
+  },
+  {
+   "id": "nut_switch1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -12.5,
+    -38.0,
+    4.5
+   ],
+   "rot": [
+    0,
+    0,
+    30
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "bolt_k0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -15.0,
+    5.4407,
+    41.7974
+   ],
+   "dir": [
+    0.0,
+    -0.5392,
+    -0.8422
+   ],
+   "through": [
+    "plate",
+    "knuckle"
+   ],
+   "threads_into": "ins_k0",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   }
+  },
+  {
+   "id": "bolt_k1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    5.4407,
+    41.7974
+   ],
+   "dir": [
+    0.0,
+    -0.5392,
+    -0.8422
+   ],
+   "through": [
+    "plate",
+    "knuckle"
+   ],
+   "threads_into": "ins_k1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   }
+  },
+  {
+   "id": "bolt_tip0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -20.0,
+    57.7295,
+    8.3164
+   ],
+   "dir": [
+    0.0,
+    -0.5392,
+    -0.8422
+   ],
+   "through": [
+    "plate",
+    "tip"
+   ],
+   "threads_into": "nut_tip0",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.3,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 2.3,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "bolt_tip1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    20.0,
+    57.7295,
+    8.3164
+   ],
+   "dir": [
+    0.0,
+    -0.5392,
+    -0.8422
+   ],
+   "through": [
+    "plate",
+    "tip"
+   ],
+   "threads_into": "nut_tip1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.3,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 2.3,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "screw_switch0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -27.5,
+    -38.0,
+    2.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub",
+    "switch"
+   ],
+   "threads_into": "nut_switch0",
+   "head": "csk",
+   "tool": "hex1.5",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.7,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 1.7,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "screw_switch1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -12.5,
+    -38.0,
+    2.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub",
+    "switch"
+   ],
+   "threads_into": "nut_switch1",
+   "head": "csk",
+   "tool": "hex1.5",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.7,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 1.7,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "N10 gearbox drops into a 0.25 mm-per-side printed cradle against the side wall; an end stop under the can stops it sliding inboard"
+  },
+  {
+   "a": "wheel_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU hub with a 3 mm D-bore pressed on the N10 D-shaft: the flat carries torque"
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "N10 gearbox drops into a 0.25 mm-per-side printed cradle against the side wall; an end stop under the can stops it sliding inboard"
+  },
+  {
+   "a": "wheel_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU hub with a 3 mm D-bore pressed on the N10 D-shaft: the flat carries torque"
+  },
+  {
+   "a": "hinge_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "reason": "3 mm aluminium pin pressed through both side-wall hinge cheeks"
+  },
+  {
+   "a": "knuckle",
+   "b": "hinge_pin",
+   "method": "pin",
+   "reason": "printed hinge bar turns on the pin in a 3.2 mm bore"
+  },
+  {
+   "a": "regulator",
+   "b": "co2",
+   "method": "interlock",
+   "reason": "regulator screwed onto the cartridge's 3/8-24 UNF neck (pierces the seal); its body runs through the right wall"
+  },
+  {
+   "a": "ram",
+   "b": "tub",
+   "method": "pin",
+   "reason": "rear clevis on an M2 pin between the two printed floor cheeks"
+  }
+ ]
 }

@@ -1,20 +1,121 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/antic/spec.json",
- "rendered_at": 1794995370.253464,
+ "spec": "/home/user/wt_c/robots/antic/spec.json",
+ "rendered_at": 1797514098.762098,
  "bodies": [
-  "baseplate",
-  "side_rail_r",
-  "side_rail_l",
-  "bulkheads",
-  "wheels",
-  "gears",
-  "buffer_tank",
-  "hex_fitting",
-  "pneumatic_ram",
-  "flipper_arms",
-  "flipper_plate",
-  "wedge_tip",
-  "front_skirt"
+  "tub",
+  "hinge_pin",
+  "plate",
+  "knuckle",
+  "tip",
+  "wheel_l",
+  "wheel_r",
+  "motor_l",
+  "motor_r",
+  "co2",
+  "regulator",
+  "valve",
+  "ram",
+  "battery",
+  "esc_rx",
+  "valve_driver",
+  "switch",
+  "ins_k0",
+  "ins_k1",
+  "nut_tip0",
+  "nut_tip1",
+  "nut_switch0",
+  "nut_switch1",
+  "bolt_k0",
+  "bolt_k1",
+  "bolt_tip0",
+  "bolt_tip1",
+  "screw_switch0",
+  "screw_switch1"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -27.0,
+    16.0,
+    8.5
+   ],
+   "to": [
+    -23.0,
+    -38.0,
+    10.95
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -20.0,
+    -38.0,
+    10.95
+   ],
+   "to": [
+    3.999999999999999,
+    -39.0,
+    6.0
+   ]
+  },
+  "w_sw_drv": {
+   "from": [
+    -20.0,
+    -38.0,
+    10.95
+   ],
+   "to": [
+    26.0,
+    -3.0,
+    5.0
+   ]
+  },
+  "w_m1": {
+   "from": [
+    -3.999999999999999,
+    -16.0,
+    6.0
+   ],
+   "to": [
+    19.349999999999998,
+    -48.0,
+    12.5
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -4.000000000000001,
+    -39.0,
+    6.0
+   ],
+   "to": [
+    -19.349999999999998,
+    -48.0,
+    12.5
+   ]
+  },
+  "w_coil": {
+   "from": [
+    20.0,
+    -3.0,
+    5.0
+   ],
+   "to": [
+    15.999999999999998,
+    0.5,
+    8.5
+   ]
+  },
+  "w_wpn": {
+   "from": [
+    4.000000000000001,
+    -16.0,
+    6.0
+   ],
+   "to": [
+    23.0,
+    -18.0,
+    5.0
+   ]
+  }
+ }
 }

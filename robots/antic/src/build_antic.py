@@ -1,31 +1,32 @@
-"""AntiC generator entry point.
-
-spec.json references parts as {"type": "model", "file": "src/build_antic.py", "params": {"part": "<name>"}}.
-Frame: X right, Y forward, Z up, floor Z = 0.
-"""
+"""AntiC model entry point: spec.json parts are {"type": "model", "file": "src/build_antic.py", "params": {"part": ...}}."""
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-for _p in (ROOT, HERE):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
-import antic as _pkg
+from antic import parts as PP  # noqa: E402
 
-build = _pkg.build
-PARTS = _pkg.PARTS
+BUILDERS = {
+    "tub": PP.build_tub,
+    "plate": PP.build_plate,
+    "knuckle": PP.build_knuckle,
+    "tip": PP.build_tip,
+    "pin": PP.build_pin,
+    "wheel": PP.build_wheel,
+}
 
 
-def main():
-    """Export AntiC assembly to STEP."""
-    import build123d as bd
-
-    out = os.path.join(HERE, "..", "step")
-    os.makedirs(out, exist_ok=True)
-    bd.export_step(build("assembly"), os.path.join(out, "antic.step"))
+def build(part: str = "tub"):
+    return BUILDERS[part]()
 
 
 if __name__ == "__main__":
-    main()
+    from build123d import export_stl
+
+    out = os.path.join(HERE, "..", "stl")
+    os.makedirs(out, exist_ok=True)
+    for name, fn in BUILDERS.items():
+        export_stl(fn(), os.path.join(out, f"{name}.stl"))
+    print("wrote", out)
