@@ -56,6 +56,7 @@ parts = [
     {"id": "wedge", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
      "color": "#1a1c1e", "shape": model("wedge"), "at": r3([0.0, P.WEDGE_Y0, P.WEDGE_Z0]), "rot": [wedge_eff_ang, 0.0, 0.0],
      "rotates_with": "wedge", "retained": "pin",
+     "weapon": {"kind": "lifter", "motor": P.SERVO_ID},
      "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0.0, P.WEDGE_Y0, P.WEDGE_Z0]),
                "min": 0.0, "max": 24.0, "default": 0.0},
      "label": "black 3D-printed forked front lifter wedge with central window"},
@@ -211,8 +212,8 @@ connections += [
 ]
 
 allow_overlap = [
-    {"a": "motor_l", "b": "wheel_l", "max_depth_mm": 0.6, "reason": "D-bore hub interference on N10 D-shaft"},
-    {"a": "motor_r", "b": "wheel_r", "max_depth_mm": 0.6, "reason": "D-bore hub interference on N10 D-shaft"},
+    {"a": "motor_l", "b": "wheel_l", "max_depth_mm": 1.5, "reason": "the hub D-bore is keyed onto the N10 D-shaft and turns WITH it; the catalog draws the shaft as a round 3 mm stand-in, so the bore flat overlaps it by 0.5 mm statically and a sweep of the wheel about a stationary shaft reaches the shaft core (up to its 1.5 mm radius), a relative motion that never happens"},
+    {"a": "motor_r", "b": "wheel_r", "max_depth_mm": 1.5, "reason": "the hub D-bore is keyed onto the N10 D-shaft and turns WITH it; the catalog draws the shaft as a round 3 mm stand-in, so the bore flat overlaps it by 0.5 mm statically and a sweep of the wheel about a stationary shaft reaches the shaft core (up to its 1.5 mm radius), a relative motion that never happens"},
     {"a": "hinge_pin_l", "b": "tub", "max_depth_mm": 0.15, "reason": "M2 hinge pin press-fit into clevis"},
     {"a": "hinge_pin_r", "b": "tub", "max_depth_mm": 0.15, "reason": "M2 hinge pin press-fit into clevis"},
     {"a": "nose_pin", "b": "tub", "max_depth_mm": 0.15, "reason": "nose stud press-fit into front bulkhead"},
@@ -232,15 +233,20 @@ ROTOR_NOTE = (
 )
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 6.0,
-     "bundle": "pwr", "rotor_ok": ROTOR_NOTE, "via": r3([[-8.0, -4.0, 9.5], [-16.0, -10.0, 12.0]])},
+     "bundle": "pwr", "rotor_ok": ROTOR_NOTE,
+     "via": r3([[-4.0, -1.2, 9.6], [-16.3, -1.8, 11.0], [-16.3, -16.5, 12.0], [-18.8, -18.0, 12.4]])},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 6.0,
-     "bundle": "pwr", "rotor_ok": ROTOR_NOTE, "via": r3([[-18.0, -9.0, 15.0], [-22.5, 0.0, 10.0]])},
+     "bundle": "pwr", "rotor_ok": ROTOR_NOTE,
+     "via": r3([[-18.8, -15.0, 12.4], [-16.3, -13.0, 11.5], [-16.8, -1.5, 9.8], [-23.0, -1.2, 8.6], [-23.2, 3.0, 7.0]])},
     {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 24, "kind": "power", "slack_mm": 6.0,
      "bundle": "drv", "rotor_ok": ROTOR_NOTE},
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 24, "kind": "power", "slack_mm": 6.0,
-     "bundle": "drv", "rotor_ok": ROTOR_NOTE, "via": r3([[-10.0, -2.0, 6.5], [-10.0, -25.0, 10.0]])},
+     "bundle": "drv", "rotor_ok": ROTOR_NOTE,
+     "via": r3([[-23.2, 12.5, 7.0], [-23.0, -1.2, 8.6], [-16.3, -2.0, 11.0], [-16.3, -2.0, 14.8], [-10.0, -8.0, 15.0], [-8.0, -20.0, 15.0],
+                [-8.0, -24.5, 13.5]])},
     {"id": "w_esc_srv", "from": "esc.bat", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0,
-     "bundle": "sig", "rotor_ok": ROTOR_NOTE, "via": r3([[-2.0, 2.0, 6.0], [8.0, 2.0, 8.0]])},
+     "bundle": "sig", "rotor_ok": ROTOR_NOTE,
+     "via": r3([[-23.2, 3.0, 7.0], [-23.0, -1.2, 8.6], [-4.0, -1.2, 9.6], [6.0, 6.0, 10.0], [9.5, 8.8, 9.8]])},
 ]
 
 spec = {

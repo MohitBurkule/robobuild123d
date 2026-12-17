@@ -143,6 +143,10 @@
    ],
    "rotates_with": "wedge",
    "retained": "pin",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo_cs07"
+   },
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -1475,14 +1479,24 @@
    "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
    "via": [
     [
-     -8.0,
      -4.0,
-     9.5
+     -1.2,
+     9.6
     ],
     [
-     -16.0,
-     -10.0,
+     -16.3,
+     -1.8,
+     11.0
+    ],
+    [
+     -16.3,
+     -16.5,
      12.0
+    ],
+    [
+     -18.8,
+     -18.0,
+     12.4
     ]
    ]
   },
@@ -1497,14 +1511,29 @@
    "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
    "via": [
     [
-     -18.0,
-     -9.0,
-     15.0
+     -18.8,
+     -15.0,
+     12.4
     ],
     [
-     -22.5,
-     0.0,
-     10.0
+     -16.3,
+     -13.0,
+     11.5
+    ],
+    [
+     -16.8,
+     -1.5,
+     9.8
+    ],
+    [
+     -23.0,
+     -1.2,
+     8.6
+    ],
+    [
+     -23.2,
+     3.0,
+     7.0
     ]
    ]
   },
@@ -1529,14 +1558,39 @@
    "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
    "via": [
     [
-     -10.0,
+     -23.2,
+     12.5,
+     7.0
+    ],
+    [
+     -23.0,
+     -1.2,
+     8.6
+    ],
+    [
+     -16.3,
      -2.0,
-     6.5
+     11.0
+    ],
+    [
+     -16.3,
+     -2.0,
+     14.8
     ],
     [
      -10.0,
-     -25.0,
-     10.0
+     -8.0,
+     15.0
+    ],
+    [
+     -8.0,
+     -20.0,
+     15.0
+    ],
+    [
+     -8.0,
+     -24.5,
+     13.5
     ]
    ]
   },
@@ -1551,14 +1605,29 @@
    "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
    "via": [
     [
-     -2.0,
-     2.0,
-     6.0
+     -23.2,
+     3.0,
+     7.0
     ],
     [
-     8.0,
-     2.0,
-     8.0
+     -23.0,
+     -1.2,
+     8.6
+    ],
+    [
+     -4.0,
+     -1.2,
+     9.6
+    ],
+    [
+     6.0,
+     6.0,
+     10.0
+    ],
+    [
+     9.5,
+     8.8,
+     9.8
     ]
    ]
   }
@@ -1793,14 +1862,14 @@
   {
    "a": "motor_l",
    "b": "wheel_l",
-   "max_depth_mm": 0.6,
-   "reason": "D-bore hub interference on N10 D-shaft"
+   "max_depth_mm": 1.5,
+   "reason": "the hub D-bore is keyed onto the N10 D-shaft and turns WITH it; the catalog draws the shaft as a round 3 mm stand-in, so the bore flat overlaps it by 0.5 mm statically and a sweep of the wheel about a stationary shaft reaches the shaft core (up to its 1.5 mm radius), a relative motion that never happens"
   },
   {
    "a": "motor_r",
    "b": "wheel_r",
-   "max_depth_mm": 0.6,
-   "reason": "D-bore hub interference on N10 D-shaft"
+   "max_depth_mm": 1.5,
+   "reason": "the hub D-bore is keyed onto the N10 D-shaft and turns WITH it; the catalog draws the shaft as a round 3 mm stand-in, so the bore flat overlaps it by 0.5 mm statically and a sweep of the wheel about a stationary shaft reaches the shaft core (up to its 1.5 mm radius), a relative motion that never happens"
   },
   {
    "a": "hinge_pin_l",

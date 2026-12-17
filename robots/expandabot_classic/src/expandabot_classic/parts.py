@@ -130,6 +130,10 @@ def tub():
     sw_tray = bd.Pos(SWITCH_X, SWITCH_Y, SWITCH_Z - SW_TRAY_DZ) * bd.Box(SW_TRAY_W, SW_TRAY_L, SW_TRAY_H)
     sw_cut = bd.Pos(SWITCH_X, SWITCH_Y, SWITCH_Z) * bd.Box(SW_CUT_W, SW_CUT_L, SW_CUT_H)
     body = body + sw_tray - sw_cut
+    # Lead slot beside the switch: its solder tabs face down onto the tray, so the leads drop into this slot
+    # and leave sideways into the tub interior
+    sw_lead = bd.Pos(SWITCH_X + 3.4, SWITCH_Y - 1.25, SWITCH_Z - 7.15) * bd.Box(3.6, 7.5, 3.2)
+    body = body - sw_lead
 
     # Front corner wing hinge clevises (top & bottom ears bridged to tub front wall)
     for s in (-1, 1):
@@ -321,7 +325,9 @@ def _wheel_base():
         nz = (WHEEL_D / 2) * math.sin(a)
         notch = bd.Pos(0, ny, nz) * bd.Rot(math.degrees(a), 0, 0) * bd.Box(WHEEL_W + 2 * EPS, 2 * WHEEL_NOTCH_D, WHEEL_NOTCH_W)
         w = w - notch
-    bore = x_cyl(MOTOR_SHAFT["dia"] / 2 + 0.25, WHEEL_W + 2 * EPS)
+    # D-bore matching the N10 3 mm D-shaft (flat 0.5 mm deep): the flat carries drive torque
+    bore = x_cyl(MOTOR_SHAFT["dia"] / 2 + 0.1, WHEEL_W + 2 * EPS) & \
+        bd.Pos(0, 0, 1.0 - 1.5) * bd.Box(WHEEL_W + 2 * EPS, 3.6, 3.0)
     return w - bore
 
 
