@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_brisk/robots/brisk/spec.json",
- "rendered_at": 1795080306.6935444,
+ "spec": "/tmp/wt-brisk/robots/brisk/spec.json",
+ "rendered_at": 1797515505.9247823,
  "bodies": [
   "chassis",
   "wheel_l0",
@@ -15,6 +15,7 @@
   "el_battery",
   "el_esc",
   "el_switch",
+  "wa_act",
   "fs_look_lid_0",
   "fs_look_lid_1",
   "fs_look_lid_2",
@@ -67,6 +68,18 @@
     -12.5,
     -30.0,
     0.0
+   ]
+  },
+  "w_sig_wpn": {
+   "from": [
+    16.5,
+    -5.5,
+    11.5
+   ],
+   "to": [
+    12.35,
+    -39.5,
+    13.5
    ]
   }
  }
