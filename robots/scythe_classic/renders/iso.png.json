@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/scythe_classic/spec.json",
- "rendered_at": 1794947231.3293366,
+ "spec": "robots/scythe_classic/spec.json",
+ "rendered_at": 1797509085.1793141,
  "bodies": [
   "tub",
   "top_panel",

@@ -142,7 +142,7 @@ def parts():
         {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "retained": "strap",
          "retained_reason": "hook-and-loop strap over the pack, anchored to rib pegs in the pod; undone to change the pack",
          "at": _fmt(BATTERY_AT), "rot": [0, 0, 90],
-         "label": "2S 180 mAh pack in the rear pod (smaller than the old 300 mAh: see params)"},
+         "label": "2S 350 mAh pack in the rear pod (the 180 mAh pack fails the 3 min fight: see params)"},
         {"id": "weapon_esc", "kind": "esc", "catalog": P.WEAPON_ESC, "retained": "tape",
          "retained_reason": "double-sided foam tape under the ESC onto the pod floor; the board weighs 5 g",
          "at": _fmt(ESC_AT), "rot": [0, 0, 0]},
