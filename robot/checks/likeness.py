@@ -12,7 +12,7 @@ collected the photos, NOT by the builder). All findings are blockers:
 - likeness.silhouette      best IoU of the model's silhouette with the photo mask is below 0.80, or not better than the
                            stock template's. Cameras: never mirrored (a photo is not a mirror image). With REFERENCE.json
                            `view` {photo: top|front|rear|left|right|front_left_iso|front_right_iso|rear_left_iso|
-                           rear_right_iso|bottom} (+ optional `elevation` {photo: 25|45}) ONLY that camera; else any
+                           rear_right_iso|bottom} (+ optional `elevation` {photo: 25|35|45}) ONLY that camera; else any
                            front or side camera (rear only with `rear_ok` [photos]).
 - likeness.view            a declared view whose camera matches clearly worse (-0.08) than another camera: the model
                            faces the wrong way (built backwards / mirrored) or the declared view is wrong.
@@ -144,9 +144,13 @@ def copies(ctx, tws=None):
     return out
 
 
+ELEVS = (25, 35, 45)  # camera rings; 35 is where most hand-held / user-picked photo cameras sit (REFERENCE view_source)
+NRING = 12 * len(ELEVS)
+
+
 def _dirs():
     out = []
-    for el in (25, 45):
+    for el in ELEVS:
         for az in range(0, 360, 30):
             e, a = np.radians(el), np.radians(az)
             out.append((-np.cos(e) * np.cos(a), -np.cos(e) * np.sin(a), -np.sin(e)))
@@ -172,9 +176,9 @@ VIEWS = ("top", "front", "rear", "left", "right", "front_left_iso", "front_right
 
 def _cam(k):
     """(elevation, azimuth of the camera position; 0 = robot's right (+x), 90 = front (+y)) for _dirs()[k]."""
-    if k < 24:
-        return (25, 45)[k // 12], (k % 12) * 30
-    return {24: (0, 180), 25: (0, 90), 26: (90, None)}[k]
+    if k < NRING:
+        return ELEVS[k // 12], (k % 12) * 30
+    return {0: (0, 180), 1: (0, 90), 2: (90, None)}[k - NRING]
 
 
 def allowed(view=None, elevation=None, rear_ok=False):
@@ -294,7 +298,10 @@ def photos(ctx):
         allow = allowed(view, elev, rear_ok)
         iou, st, ci = best_match(sils, mask, allow)
         if view:
-            free = best_match(sils, mask, allowed(None, None, True))
+            # only a camera in ANOTHER view sector means the model faces the wrong way; the same sector at another
+            # elevation only says the declared elevation is off (the silhouette check below still judges the match)
+            same = set(allowed(view, None, rear_ok))
+            free = best_match(sils, mask, [i for i in allowed(None, None, True) if i not in same])
             if free[0] > iou + 0.08:
                 out.append(fail("likeness.view", G, BLOCKER, "Model faces the wrong way",
                                 f"`{e['image']}` is declared `{view}` (IoU {iou:.2f} there) but the model matches it "
@@ -313,6 +320,11 @@ def photos(ctx):
             msg += (f" Regions (photo frame, left third first) {reg['front']:.2f} / {reg['middle']:.2f} / {reg['rear']:.2f}:"
                     f" worst = {worst} third. Height/length {st['aspect_model']:.2f} model vs {st['aspect_ref']:.2f} photo"
                     f" ({'too tall: lower it or lengthen it' if st['aspect_model'] > st['aspect_ref'] + 0.05 else 'too flat: raise it or shorten it' if st['aspect_model'] < st['aspect_ref'] - 0.05 else 'proportions ok'}).")
+        if view and elev:
+            other = best_match(sils, mask, allowed(view, None, rear_ok))
+            if other[0] > iou + 0.04:
+                msg += (f" The same view at another elevation scores {other[0]:.2f} ({cam_name(other[2])}): the declared "
+                        f"elevation {elev} (REFERENCE.json, photo collector) may be off; reshape for the declared camera.")
         if iou < need:
             out.append(fail("likeness.silhouette", G, BLOCKER, "Does not look like the photo", msg)
                        .fix("Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; "
@@ -354,7 +366,7 @@ def template_data(rebuild=False):
         have = z["data"].item()
     out, changed = {}, False
     for p in sorted(TEMPLATES.glob("*.json")):
-        h = _thash(p)
+        h = _thash(p) + "-e" + "_".join(map(str, ELEVS))  # camera set is part of the data
         if p.stem in have and have[p.stem]["hash"] == h:
             d = have[p.stem]
         else:
@@ -381,7 +393,7 @@ def _template_iou(path, mask, allow=None):
     cameras + template set)."""
     from .. import cache
     allow = sorted(allowed() if allow is None else allow)
-    key = ("likeness_tpl4", Path(path).read_bytes(), tuple(allow),  # not the code hash: data only changes with templates
+    key = ("likeness_tpl5", Path(path).read_bytes(), tuple(allow),  # not the code hash: data only changes with templates
            *[_thash(p) for p in sorted(TEMPLATES.glob("*.json"))])
     return tuple(cache.memo("likeness", key, lambda: _template_iou_raw(mask, allow)))
 
