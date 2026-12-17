@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_hot_flip/robots/hot_flip/spec.json",
- "rendered_at": 1795085541.6494203,
+ "spec": "/tmp/agentk/wt/hot_flip/robots/hot_flip/spec.json",
+ "rendered_at": 1797506497.5796866,
  "bodies": [
   "chassis",
   "wheel_l0",
