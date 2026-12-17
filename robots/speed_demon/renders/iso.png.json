@@ -1,15 +1,15 @@
 {
- "spec": "/tmp/work10_speed_demon/robots/speed_demon/spec.json",
- "rendered_at": 1795078550.5757759,
+ "spec": "/tmp/agentR/speed_demon/robots/speed_demon/spec.json",
+ "rendered_at": 1797507366.3436,
  "bodies": [
   "chassis",
   "wheel_l0",
   "wheel_r0",
   "wheel_l1",
   "wheel_r1",
+  "front_plate",
   "fork_0",
   "fork_1",
-  "front_plate",
   "dt_hub_wheel_l0",
   "dt_hub_wheel_r0",
   "dt_hub_wheel_l1",
