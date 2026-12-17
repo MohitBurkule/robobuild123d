@@ -290,7 +290,12 @@ def rotor_groups(spec, world=None):
         pb = world.body(p.parent) if world is not None and p.parent else None
         if pb is not None:   # a joint's pivot and axis are in its parent's frame (as kinematics.spin_axis reads them)
             a, piv = pb.M[:3, :3] @ a, pb.M[:3, :3] @ piv + pb.M[:3, 3]
-        out.append((grp, piv, a / np.linalg.norm(a), ids))
+        rng = None   # (lo, hi) deg of travel about the current pose for a joint that does not spin continuously
+        jmin, jmax = j.get("min"), j.get("max")
+        if jmin is not None and jmax is not None and abs(float(jmax) - float(jmin)) < 360.0 - 1e-6:
+            d0 = float(j.get("default") or 0.0)
+            rng = (min(float(jmin), float(jmax)) - d0, max(float(jmin), float(jmax)) - d0)
+        out.append((grp, piv, a / np.linalg.norm(a), ids, rng))
     return out
 
 
@@ -462,7 +467,7 @@ def exterior_support(ctx):
     if hull is None or not r.spec.wires:
         return []
     out, n = [], 0
-    spinning = {i for *_, ids in rotor_groups(r.spec, w) for i in ids}   # a spinning part holds nothing
+    spinning = {i for _g, _p, _a, ids, _r in rotor_groups(r.spec, w) for i in ids}   # a spinning part holds nothing
     for wr in r.spec.wires:
         pts, _ = _route_points(ctx, wr)
         if pts is None or str(x(wr, "exposed_reason", "") or "").strip():
