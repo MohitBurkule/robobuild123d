@@ -3296,13 +3296,55 @@
        "size": [
         68,
         18,
-        32
+        17
        ]
       },
       "at": [
        0,
        -3,
-       10
+       2.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        16.5,
+        18,
+        15
+       ]
+      },
+      "at": [
+       25.75,
+       -3,
+       18.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        16.5,
+        18,
+        15
+       ]
+      },
+      "at": [
+       -25.75,
+       -3,
+       18.5
       ],
       "rot": [
        0,
@@ -3316,19 +3358,50 @@
        "type": "box",
        "size": [
         68,
-        20,
+        19,
         18
        ]
       },
       "at": [
        0,
-       -23,
+       -23.5,
        17
       ],
       "rot": [
        0,
        0,
        0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "prism",
+       "points": [
+        [
+         6,
+         -7
+        ],
+        [
+         39,
+         -7
+        ],
+        [
+         6,
+         23
+        ]
+       ],
+       "height": 68
+      },
+      "at": [
+       -34,
+       0,
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       90
       ]
      }
     ]
@@ -3600,36 +3673,22 @@
    "shape": {
     "type": "place",
     "shape": {
-     "type": "prism",
-     "points": [
-      [
-       51,
-       -10.5
-      ],
-      [
-       53,
-       -9.0
-      ],
-      [
-       4,
-       34.0
-      ],
-      [
-       2,
-       32.5
-      ]
-     ],
-     "height": 92
+     "type": "box",
+     "size": [
+      74,
+      66.11,
+      2
+     ]
     },
     "at": [
-     0.0,
      0,
-     0
+     27.0,
+     11.875
     ],
     "rot": [
-     90,
+     -40.8598054317002,
      0,
-     90
+     0
     ]
    },
    "at": [
@@ -3670,38 +3729,61 @@
    "material": "polycarbonate",
    "process": "laser",
    "shape": {
-    "type": "place",
-    "shape": {
-     "type": "prism",
-     "points": [
-      [
-       -35,
-       -9.0
+    "type": "subtract",
+    "base": {
+     "type": "place",
+     "shape": {
+      "type": "prism",
+      "points": [
+       [
+        -35,
+        -9.0
+       ],
+       [
+        47,
+        -9.0
+       ],
+       [
+        8,
+        29.0
+       ],
+       [
+        -35,
+        29.0
+       ]
       ],
-      [
-       47,
-       -9.0
-      ],
-      [
-       8,
-       29.0
-      ],
-      [
-       -35,
-       29.0
-      ]
+      "height": 2
+     },
+     "at": [
+      39.0,
+      0,
+      0
      ],
-     "height": 2
+     "rot": [
+      90,
+      0,
+      90
+     ]
     },
-    "at": [
-     39.0,
-     0,
-     0
-    ],
-    "rot": [
-     90,
-     0,
-     90
+    "cut": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 3.0,
+       "height": 4
+      },
+      "at": [
+       39,
+       -20,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     }
     ]
    },
    "at": [
@@ -3722,38 +3804,61 @@
    "material": "polycarbonate",
    "process": "laser",
    "shape": {
-    "type": "place",
-    "shape": {
-     "type": "prism",
-     "points": [
-      [
-       -35,
-       -9.0
+    "type": "subtract",
+    "base": {
+     "type": "place",
+     "shape": {
+      "type": "prism",
+      "points": [
+       [
+        -35,
+        -9.0
+       ],
+       [
+        47,
+        -9.0
+       ],
+       [
+        8,
+        29.0
+       ],
+       [
+        -35,
+        29.0
+       ]
       ],
-      [
-       47,
-       -9.0
-      ],
-      [
-       8,
-       29.0
-      ],
-      [
-       -35,
-       29.0
-      ]
+      "height": 2
+     },
+     "at": [
+      -39.0,
+      0,
+      0
      ],
-     "height": 2
+     "rot": [
+      90,
+      0,
+      90
+     ]
     },
-    "at": [
-     -39.0,
-     0,
-     0
-    ],
-    "rot": [
-     90,
-     0,
-     90
+    "cut": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 3.0,
+       "height": 4
+      },
+      "at": [
+       -39,
+       -20,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     }
     ]
    },
    "at": [
@@ -3801,13 +3906,13 @@
       "type": "place",
       "shape": {
        "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
+       "radius": 1.2,
+       "height": 4
       },
       "at": [
        -32.0,
        -30.0,
-       30.5
+       30
       ],
       "rot": [
        0.0,
@@ -3820,30 +3925,12 @@
       "shape": {
        "type": "cylinder",
        "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       -32.0,
-       -30.0,
-       29.325
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
+       "height": 4
       },
       "at": [
        -32.0,
        -4.0,
-       30.5
+       30
       ],
       "rot": [
        0.0,
@@ -3856,30 +3943,12 @@
       "shape": {
        "type": "cylinder",
        "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       -32.0,
-       -4.0,
-       29.325
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
+       "height": 4
       },
       "at": [
        32.0,
        -30.0,
-       30.5
+       30
       ],
       "rot": [
        0.0,
@@ -3892,48 +3961,12 @@
       "shape": {
        "type": "cylinder",
        "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       32.0,
-       -30.0,
-       29.325
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
+       "height": 4
       },
       "at": [
        32.0,
        -4.0,
-       30.5
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       32.0,
-       -4.0,
-       29.325
+       30
       ],
       "rot": [
        0.0,
@@ -4261,7 +4294,7 @@
     0
    ],
    "catalog": "servo_cs07",
-   "retained": "pocket",
+   "retained": "adhesive",
    "retained_reason": "servo body captured in a closed printed pocket (0.25 mm per side); its ears sit on the pocket ledge"
   },
   {
