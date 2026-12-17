@@ -18,7 +18,9 @@ def add_cli(sub):
     lh.add_argument("--json", action="store_true")
 
     b = gs.add_parser("build", help="build one hypothesis into a spec that passes `robot verify` (or fail)")
-    b.add_argument("--hypothesis", required=True,
+    b.add_argument("--intent", help="intent JSON: {hypothesis, shape: box|oval|round, taper mm | profile [[t, inset]], "
+                   "outline [[x,y]..], height/y0/y1/zb/zt, name, ...}; see robot/gen/INTENT.md")
+    b.add_argument("--hypothesis",
                    help="preset name (wedge, vspin_drisk, hspin_bar, lifter, ...) or axis=value,... list")
     b.add_argument("--out", required=True, help="output directory")
     b.add_argument("--name", help="file stem (default: the weapon type)")
@@ -64,27 +66,35 @@ def run(a):
             print(json.dumps(h.to_dict()) if a.json else h.slug)
             shown += 1
         return 0
-    if cmd == "build":
+    if cmd == "build":  # noqa: SIM102
         from . import build as B
         from .gate import Rejected, gate
-        h = _hyp(a.hypothesis)
+        user = json.loads(Path(a.intent).read_text()) if a.intent else None
+        hyp = a.hypothesis or (user or {}).get("hypothesis")
+        if not hyp:
+            print("give --hypothesis or `hypothesis` in the intent JSON", file=sys.stderr)
+            return 1
+        h = _hyp(hyp)
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         name = a.name or h.weapon
         if a.no_gate:
-            d = B.build(h, layout_index=a.layout)
+            d = B.build(h, user=user, layout_index=a.layout)
             n_block = None
         else:
             try:
-                res = gate(h, fast=a.fast, log=print)
+                res = gate(h, user=user, fast=a.fast, log=print)
             except Rejected as e:
                 print(f"rejected: {e}", file=sys.stderr)
                 return 2
             d = res.spec
             n_block = 0
+        d = _carry(d, user or {})
         p = out / f"{name}.json"
         p.write_text(json.dumps(d, indent=1))
-        print(f"wrote {p}" + ("" if n_block is None else " (verify: 0 blockers)"))
+        extra = any((user or {}).get(k) for k in ("extra_parts", "extra_fasteners", "extra_connections"))
+        print(f"wrote {p}" + ("" if n_block is None else " (verify: 0 blockers" + (" BEFORE your extra_* parts were "
+                                                                                  "added: run `robot verify`)" if extra else ")")))
         return 0
     if cmd == "layouts":
         from .layout import solve
@@ -106,3 +116,21 @@ def run(a):
         return 0
     print("usage: robot gen {list-hypotheses,build,layouts} ...", file=sys.stderr)
     return 1
+
+
+CARRY = ("reference", "reference_features", "robot_type")
+
+
+def _carry(d: dict, user: dict) -> dict:
+    """Intent keys that survive every rebuild: `reference` (photo entries), `reference_features`, `robot_type`, and
+    `extra_parts` / `extra_fasteners` / `extra_connections` (hand-made parts such as idler wheels, appended as-is),
+    so a fresh `gen build` does not drop them."""
+    for k in CARRY:
+        if k in user:
+            d[k] = user[k]
+    for k, dst in (("extra_parts", "parts"), ("extra_fasteners", "fasteners"), ("extra_connections", "connections")):
+        if user.get(k):
+            have = {x.get("id") for x in d.get(dst) or []}
+            d.setdefault(dst, [])
+            d[dst] += [x for x in user[k] if x.get("id") not in have]
+    return d

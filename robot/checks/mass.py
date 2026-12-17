@@ -72,7 +72,8 @@ def run(ctx):
     lines.append(MassLine("allowance", "allowance", allow, allow * 0.5, "declared"))
     total += allow
     tol = sum(l.tol_g for l in lines)
-    limit = r.profile.mass_limit(r.spec.locomotion == "roller")
+    roller = is_roller(r.spec)
+    limit = r.profile.mass_limit(roller)
     lo, hi = total - tol, total + tol
     ctx.metrics.update({"mass_total_g": total, "mass_lo_g": lo, "mass_hi_g": hi, "mass_limit_g": limit})
     body = total - allow - wire_g
@@ -93,6 +94,21 @@ def run(ctx):
         out.append(ok("mass.ok", G, "Within the weight limit", msg).expect(f"<= {limit:.0f} g", f"{total:.1f} g"))
     ctx.mass_lines = lines
     return out
+
+
+NON_ROLLER = {"walker", "shuffler"}
+ROLLER_WORDS = {"roller", "wheels", "wheeled", "wheel", "tracks", "tracked", "treads"}
+
+
+def is_roller(spec) -> bool:
+    """AWS: anything that rolls on wheels/tracks is a roller (150 g). `walker`/`shuffler` gets 225 g only when no
+    part of kind `wheel` touches the ground; a wheeled robot labelled walker is still a roller."""
+    loco = (spec.locomotion or "roller").lower()
+    if loco in ROLLER_WORDS:
+        return True
+    if loco in NON_ROLLER and any(p.kind in ("wheel", "tyre") for p in spec.parts):
+        return True
+    return loco not in NON_ROLLER
 
 
 def estimate_wire_length(ctx):

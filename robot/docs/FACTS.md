@@ -94,3 +94,34 @@ with numbers, and needs nothing else. Run the full tier (`--llm` without `--tier
   rotor's swept band along the joint axis.
 - **Electronics and wires must be shielded from every side** (contain.line_of_sight): an open window over the
   battery or wires is a blocker, even when they sit inside the chassis outline.
+
+## Generator body shape (`robot gen build --intent`)
+- `shape`: box (default) | oval | round. Round = circle through the default box corners, radius <= 74 mm (150 mm square rule).
+- `taper` mm or `profile` [[t, inset_mm]]: sloped walls (cone, dome). Shell = ruled loft of the outline shrunk at each height, resampled to 72 points.
+- Layout uses the smallest section, so parts never cut through a sloped wall. Too much taper = `no wireable layout`.
+- Spec: robot/gen/INTENT.md.
+
+## Look it up, don't guess (small-LLM aids, 2026-11-17)
+- `robot field NAME`: real examples of a spec field from verified specs (Revron first) + the checks that read it. No name = every key.
+- `robot catalog --kind battery --fits 40x20x12 --max-mass 15 [--sort capacity_mah]`: catalogue parts that fit a measured box (any yaw). Feed it the box from `probe --place`.
+- `fit.interference` now says the measured move: "move `X` +0.6 mm along y (1.5 mm free that side)", or that no side has room (then grow the pocket or pick a smaller part).
+- Keep spec.json generated from the CAD masters (a `make_spec.py` next to it); hand-edited `at` values go stale when a master changes.
+
+## Photo builds after the camera audit (ref PRs 148-175, 2026-12)
+- **`likeness.view` after merging dev**: dev now scores each photo ONLY at its REFERENCE.json `view` + `elevation`.
+  Cameras are a grid: azimuth every 30 deg, elevation 25 or 45; `front_right_iso` = az 30/60, `front_left_iso` =
+  az 120/150, `front` = az 90 only. When a label is wrong, fix it from the photo (as the CAMERA_AUDIT PRs did) and say
+  why in `view_source`, never from the score alone. Handedness: a robot whose front points to the image LEFT shows
+  you its LEFT side (camera front-left, az 120-150); front pointing image RIGHT shows its RIGHT side (front-right).
+  Pick the elevation by how much top you see (25 = low, 45 = high).
+- **Mass of round-4 builds**: big prints were hollowed with 2.5 mm walls (the chassis alone is often 60-80 g).
+  `python3 -m robot.tools.shell_wall spec.json 1.5 --pocket-shrink 1.0` sets every such cavity wall to 1.5 mm and
+  thins the solid blocks kept round pockets and wheel wells by 1 mm per side (speed_demon chassis 77 -> 51 g).
+- **`robot likeness` writes `renders/likeness_*.png`**: these overlays are not robot renders (wire.render_wires
+  skips them); delete them before committing, or keep them in `compare/`.
+- **integrity.volume after an intended resize** (e.g. a thinner plate): set `volume_mm3` on the part to the new volume.
+- **`proxy.wiring` "baseline route is now blocked"** right after `--only wiring` passed: the replayed route grazes a
+  cavity corner. `probe --at` the route points from `<cache>/proxy/baseline_<name>.json` and cut a slightly wider
+  channel box there; re-run `--only wiring`, then the inner tier.
+- **Sweep-cut tiny edges** (`geom.tiny_edge` at a hinge clearance): one swept pose has a vertex within 0.05 mm of a
+  deck face. Move that pose angle by 1-2 deg (or add one either side) so the vertex clears the face.
