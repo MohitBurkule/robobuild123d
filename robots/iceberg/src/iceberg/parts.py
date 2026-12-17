@@ -43,6 +43,15 @@ def build_bottom_plate():
     return bp.part
 
 
+def build_battery_pad():
+    """1.1 mm TPU pad glued to the bottom plate under the LiPo: keeps the cell >= 1 mm off the 0.5 mm plate so a
+    floor hit dents plate and pad, not the cell. Comes away with the bottom plate, so the pack drops out."""
+    with BuildPart() as bp:
+        with Locations((0.0, -30.0, P.CAVITY_Z0 + 0.55)):
+            Box(16.6, 35.0, 1.1)
+    return bp.part
+
+
 def build_top_plate():
     yc = 0.5 * (P.CHASSIS_Y_MIN + P.CHASSIS_Y_MAX)
     with BuildPart() as bp:
@@ -120,33 +129,27 @@ def build_tub():
 
         # Snug battery pocket ribs tied to rear wall (y=-49) and baffle wall (y=-10.5)
         for sx in (-1.0, 1.0):
-            with Locations((sx * 8.9, -29.75, 9.5)):
-                Box(0.8, 39.0, 12.0)
+            with Locations((sx * 8.9, -29.75, 9.75)):
+                Box(0.8, 39.0, 12.5)
         for by in (-43.0, -16.0):
-            with Locations((0.0, by, 18.6)):
-                Box(20.0, 3.0, 7.8)
+            with Locations((0.0, by, 19.1)):
+                Box(20.0, 3.0, 6.8)
 
-        # Snug drive_rx pocket ribs tied to left outer wall (x=-31.0)
-        with Locations((-24.0, -15.2, 5.75)):
-            Box(15.0, 3.0, 4.5)
-        with Locations((-24.0, -15.2, 18.75)):
-            Box(15.0, 3.0, 7.5)
+        # drive_rx locating rib tied to left outer wall (x=-31.0); the board lifts out once the top plate is off
+        with Locations((-24.0, -15.2, 0.5 * (P.CAVITY_Z0 + 10.25))):
+            Box(15.0, 3.0, 10.25 - P.CAVITY_Z0)
 
-        # Snug weapon_esc pocket ribs tied to right outer wall (x=+31.0)
+        # weapon_esc locating ribs tied to right outer wall (x=+31.0); lifts out once the top plate is off
         with Locations((24.0, -11.0, 5.45)):
             Box(15.0, 4.0, 3.9)
-        with Locations((24.0, -11.0, 17.55)):
-            Box(15.0, 4.0, 9.9)
         with Locations((28.8, -11.0, 10.0)):
             Box(4.0, 6.0, 4.0)
         with Locations((20.5, 0.95, 10.0)):
             Box(21.0, 0.3, 4.0)
 
-        # Snug xt30 pocket ribs tied to right outer wall (x=+31.0)
+        # xt30 locating ribs tied to right outer wall (x=+31.0); lifts out once the top plate is off
         with Locations((24.0, -27.0, 3.8)):
             Box(15.0, 3.0, 0.6)
-        with Locations((24.0, -27.0, 19.0)):
-            Box(15.0, 3.0, 7.0)
         with Locations((29.0, -27.0, 9.0)):
             Box(5.0, 3.0, 4.0)
 
@@ -179,8 +182,12 @@ def build_tub():
             for py in (-6.0, 14.0):
                 with Locations((sx * P.UPRIGHT_TAB_X, py, P.CAVITY_Z1 - 3.0)):
                     Cylinder(0.85, 7.0, mode=Mode.SUBTRACT)
-        with Locations((-18.0, -14.6, 11.5)):
-            Box(21.0, 35.0, 4.0, mode=Mode.SUBTRACT)
+        # lead notch in the front-right motor wall in front of the weapon ESC's motor port
+        with Locations((20.5, 1.3, 0.5 * (8.0 + P.CAVITY_Z1 + 1.0))):
+            Box(9.0, 2.0, P.CAVITY_Z1 + 1.0 - 8.0, mode=Mode.SUBTRACT)
+        # drive_rx bay: open from the board up to the top plate so the board lifts straight out
+        with Locations((-18.0, -14.6, 0.5 * (10.25 + P.CAVITY_Z1 + 1.0))):
+            Box(21.0, 35.0, P.CAVITY_Z1 + 1.0 - 10.25, mode=Mode.SUBTRACT)
         for sx in (-1.0, 1.0):
             for wy in (P.WHEEL_REAR_Y, P.WHEEL_FRONT_Y):
                 with Locations((sx * 41.5, wy, P.AXLE_Z)):

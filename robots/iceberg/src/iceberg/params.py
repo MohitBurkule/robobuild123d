@@ -77,7 +77,8 @@ FORK_LEN = 46.0           # extends forward to y = 76 mm
 FORK_TIP_Z = 0.5          # 0.5 mm floor clearance at tip
 
 # ---- Electronics positions -----------------------------------------------------------------------
-BAT_AT = [0.0, -30.0, CAVITY_Z0 + 5.6]   # lipo_2s_350 (36x17x11) rotated 90 deg -> x=-8.5..8.5, y=-48..-12
+BAT_AT = [0.0, -30.0, CAVITY_Z0 + 6.6]   # sits on a 1.1 mm printed floor pad: >= 1 mm off the 0.5 mm bottom plate
+#   # lipo_2s_350 (36x17x11) rotated 90 deg -> x=-8.5..8.5, y=-48..-12
 RX_AT = [-17.85, -14.6, 11.5]            # bbb_malenki_nano rotated -90 deg, clear of battery
 ESC_AT = [20.5, -11.0, 10.0]             # bbb_brushless_esc_20a rotated 90 deg -> x=14.5..26.5, y=-22.5..0.5
 SW_AT = [0.0, -25.0, 19.32]             # fingertech_mini_switch -> touches top_plate (22.50), clears battery (<=14.6)

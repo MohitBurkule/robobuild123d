@@ -1,18 +1,18 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/iceberg/spec.json",
- "rendered_at": 1794925555.858475,
+ "spec": "/tmp/agentA_wt/103/robots/iceberg/spec.json",
+ "rendered_at": 1797511559.2203398,
  "bodies": [
   "tub",
   "bottom_plate",
+  "battery_pad",
   "top_plate",
   "upright_l",
   "upright_r",
   "top_rod",
   "weapon_motor_stator",
   "weapon_shaft",
+  "bearing_r",
   "weapon_disc",
-  "weapon_hub",
-  "weapon_motor_bell",
   "locking_bar",
   "guard_l",
   "guard_r",
@@ -45,14 +45,145 @@
   "scr_bot_4",
   "scr_top_5",
   "scr_bot_5",
-  "scr_guard_l",
+  "scr_guard_l_0",
+  "scr_guard_l_1",
+  "scr_guard_l_2",
   "scr_rod_l",
   "scr_upright_l_0",
   "scr_upright_l_1",
-  "scr_guard_r",
+  "scr_fork_mount_l",
+  "scr_guard_r_0",
+  "scr_guard_r_1",
+  "scr_guard_r_2",
   "scr_rod_r",
   "scr_upright_r_0",
-  "scr_upright_r_1"
+  "scr_upright_r_1",
+  "scr_fork_mount_r",
+  "scr_wpn_stator_0",
+  "scr_wpn_stator_1",
+  "scr_wpn_stator_2",
+  "scr_wpn_stator_3"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_xt30": {
+   "from": [
+    10.5,
+    -30.0,
+    10.1
+   ],
+   "to": [
+    10.65,
+    -26.5,
+    9.5
+   ]
+  },
+  "w_xt30_sw": {
+   "from": [
+    24.35,
+    -26.5,
+    9.5
+   ],
+   "to": [
+    -3.81,
+    -37.7,
+    19.32
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    3.81,
+    -37.7,
+    19.32
+   ],
+   "to": [
+    23.5,
+    -22.5,
+    10.0
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    3.81,
+    -37.7,
+    19.32
+   ],
+   "to": [
+    -23.85,
+    1.4000000000000004,
+    11.5
+   ]
+  },
+  "w_esc_wpn": {
+   "from": [
+    20.5,
+    0.5,
+    10.0
+   ],
+   "to": [
+    13.85,
+    15.0,
+    47.6
+   ]
+  },
+  "w_rx_fl": {
+   "from": [
+    -11.850000000000001,
+    -30.6,
+    11.5
+   ],
+   "to": [
+    9.5,
+    8.0,
+    13.0
+   ]
+  },
+  "w_rx_rl": {
+   "from": [
+    -11.850000000000001,
+    -30.6,
+    11.5
+   ],
+   "to": [
+    9.5,
+    -38.0,
+    13.0
+   ]
+  },
+  "w_rx_fr": {
+   "from": [
+    -11.850000000000001,
+    1.4000000000000004,
+    11.5
+   ],
+   "to": [
+    -9.5,
+    7.999999999999998,
+    13.0
+   ]
+  },
+  "w_rx_rr": {
+   "from": [
+    -11.850000000000001,
+    1.4000000000000004,
+    11.5
+   ],
+   "to": [
+    -9.5,
+    -38.0,
+    13.0
+   ]
+  },
+  "w_rx_esc": {
+   "from": [
+    -23.85,
+    -30.6,
+    11.5
+   ],
+   "to": [
+    17.5,
+    -22.5,
+    10.0
+   ]
+  }
+ }
 }

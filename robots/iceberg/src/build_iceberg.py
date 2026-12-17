@@ -14,6 +14,7 @@ from iceberg import parts as PP  # noqa: E402
 BUILDERS = {
     "bottom_plate": PP.build_bottom_plate,
     "top_plate": PP.build_top_plate,
+    "battery_pad": PP.build_battery_pad,
     "tub": PP.build_tub,
     "upright_l": lambda: PP.build_upright(1),
     "upright_r": lambda: PP.build_upright(-1),

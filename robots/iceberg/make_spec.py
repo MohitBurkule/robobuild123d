@@ -82,6 +82,18 @@ parts = [
         "label": "0.8 mm dark green carbon-fiber/FR4 bottom chassis plate",
     },
     {
+        "id": "battery_pad",
+        "kind": "plate",
+        "material": "tpu",
+        "process": "fdm",
+        "print_orientation": "+z",
+        "color": P.COLOR_TUB_DARK,
+        "shape": model("battery_pad"),
+        "at": [0.0, 0.0, 0.0],
+        "rot": [0.0, 0.0, 0.0],
+        "label": "1.1 mm TPU crush pad under the LiPo, glued to the bottom plate",
+    },
+    {
         "id": "top_plate",
         "kind": "structure",
         "material": "cf_plate",
@@ -306,7 +318,7 @@ parts = [
         "kind": "battery",
         "catalog": "lipo_2s_350",
         "at": P.BAT_AT,
-        "rot": [0.0, 0.0, 90.0],
+        "rot": [0.0, 0.0, -90.0],
         "retained": "interlock",
         "label": "2S 350 mAh 30C LiPo battery",
     },
@@ -316,7 +328,7 @@ parts = [
         "catalog": "bbb_malenki_nano",
         "at": P.RX_AT,
         "rot": [0.0, 0.0, -90.0],
-        "retained": "interlock",
+        "retained": "strap",
         "label": "BBB Malenki-Nano receiver + dual brushed ESC",
     },
     {
@@ -325,7 +337,7 @@ parts = [
         "catalog": "bbb_brushless_esc_20a",
         "at": P.ESC_AT,
         "rot": [0.0, 0.0, 90.0],
-        "retained": "interlock",
+        "retained": "strap",
         "label": "BBB 20 A brushless weapon ESC",
     },
     {
@@ -344,8 +356,8 @@ parts = [
         "kind": "connector",
         "catalog": "xt30u_m",
         "at": P.XT30_AT,
-        "rot": [0.0, 0.0, 0.0],
-        "retained": "interlock",
+        "rot": [0.0, 0.0, 180.0],
+        "retained": "strap",
         "label": "XT30U-M power connector",
     },
 ]
@@ -502,10 +514,8 @@ connections = [
 
     {"a": "locking_bar", "b": "upright_l", "method": "pin", "reason": "Removable safety locking pin inserted through upright and disc"},
     {"a": "battery", "b": "tub", "method": "interlock", "reason": "Captured in central battery bay pocket under top plate"},
-    {"a": "drive_rx", "b": "tub", "method": "interlock", "reason": "Captured in left electronics bay pocket under top plate"},
-    {"a": "weapon_esc", "b": "tub", "method": "interlock", "reason": "Captured in right electronics bay pocket under top plate"},
+    {"a": "battery_pad", "b": "bottom_plate", "method": "glue", "reason": "CA-glued flat to the bottom plate; the LiPo sits on it, so it only takes compression"},
     {"a": "switch", "b": "tub", "method": "press_fit", "interference_mm": 0.1, "reason": "Captive in rear switch pocket under top plate slot"},
-    {"a": "xt30", "b": "tub", "method": "interlock", "reason": "Captured in rear power harness bay pocket"},
 ]
 for pos_tag in ("f", "r"):
     for side_tag in ("l", "r"):
@@ -527,15 +537,18 @@ for pos_tag in ("f", "r"):
 # ---- Wires ----
 wires = [
     {"id": "w_bat_xt30", "from": "battery.xt30", "to": "xt30.mate", "awg": 20, "kind": "power", "slack_mm": 8.0},
-    {"id": "w_xt30_sw", "from": "xt30.wire", "to": "switch.in", "awg": 20, "kind": "power", "slack_mm": 8.0, "via": [[11.5, -27.0, 17.5], [11.5, -25.0, 17.5], [3.0, -25.0, 17.5]]},
-    {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 22, "kind": "power", "slack_mm": 8.0, "via": [[-7.0, -24.0, 17.5], [-14.0, -24.0, 17.5]], "rotor_ok": "fork_r only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis"},
-    {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 8.0},
+    {"id": "w_xt30_sw", "from": "xt30.wire", "to": "switch.in", "awg": 20, "kind": "power", "slack_mm": 8.0,
+     "via": [[26.5, -26.5, 14.0], [26.5, -29.6, 20.6], [9.6, -29.6, 20.6], [9.6, -39.8, 20.6], [-3.81, -39.8, 20.0]]},
+    {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 22, "kind": "power", "slack_mm": 8.0,
+     "via": [[3.81, -39.8, 17.6], [-9.6, -39.8, 17.6], [-9.6, -29.6, 17.6], [-18.0, -5.0, 15.5]], "rotor_ok": "fork_r only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis"},
+    {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 8.0,
+     "via": [[3.81, -40.4, 17.4], [9.6, -40.0, 17.4], [9.6, -29.6, 17.4], [23.5, -22.3, 16.5], [23.5, -22.3, 13.4]]},
     {"id": "w_rx_esc", "from": "drive_rx.wpn", "to": "weapon_esc.rx", "awg": 28, "kind": "signal", "slack_mm": 8.0, "via": [[-14.0, -24.0, 17.5], [14.0, -24.0, 17.5]]},
-    {"id": "w_esc_wpn", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 12.0, "via": [[11.5, 4.0, 22.75]], "rotor_ok": "fork_l only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis (y<=8)"},
-    {"id": "w_rx_fl", "from": "drive_rx.m1", "to": "drive_motor_fl.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0, "via": [[-14.0, -24.0, 17.5], [12.0, -24.0, 17.5], [12.0, 4.0, 17.5]], "rotor_ok": "fork_r only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis"},
+    {"id": "w_esc_wpn", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 12.0, "via": [[20.5, 0.5, 13.2], [11.5, 4.0, 22.75], [11.0, 13.0, 45.5], [11.0, 15.0, 47.6]], "rotor_ok": "fork_l only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis (y<=8)"},
+    {"id": "w_rx_fl", "from": "drive_rx.m1", "to": "drive_motor_fl.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0, "via": [[-14.0, -24.0, 17.5], [12.0, -24.0, 17.5], [7.5, 6.0, 15.0], [7.5, 8.0, 13.0]], "rotor_ok": "fork_r only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis"},
     {"id": "w_rx_rl", "from": "drive_rx.m1", "to": "drive_motor_rl.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0, "via": [[-14.0, -24.0, 17.5], [12.0, -24.0, 17.5]], "rotor_ok": "fork_r only swings 0..25 deg forward (y>=27.8); wire is inside sealed chassis"},
-    {"id": "w_rx_fr", "from": "drive_rx.m2", "to": "drive_motor_fr.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0},
-    {"id": "w_rx_rr", "from": "drive_rx.m2", "to": "drive_motor_rr.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0},
+    {"id": "w_rx_fr", "from": "drive_rx.m2", "to": "drive_motor_fr.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0, "via": [[-10.0, 2.0, 12.8], [-8.0, 3.2, 13.5], [-8.0, 8.0, 13.0]]},
+    {"id": "w_rx_rr", "from": "drive_rx.m2", "to": "drive_motor_rr.terminals", "awg": 26, "kind": "motor", "slack_mm": 10.0, "via": [[-10.15, -30.0, 17.5], [-10.15, -38.0, 17.5], [-10.15, -38.0, 14.5]]},
 ]
 
 allow_overlap = [
