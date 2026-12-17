@@ -12,6 +12,7 @@ Fail closed: anything not evaluated goes to ctx.not_checked.
 from __future__ import annotations
 
 import numpy as np
+import manifold3d as mf
 
 from .. import catalog, measure
 from ..finding import BLOCKER, WARNING, fail, ok
@@ -31,7 +32,7 @@ def _broken(b) -> str | None:
     try:
         m = b.manifold
         st = m.status()
-        if str(st).split(".")[-1] != "NoError":
+        if st != mf.Error.NoError:  # compare the enum: str() is "Error.NoError" on 2.x/3.x, "No error" on 4.x
             return f"manifold status {st}"
         if m.volume() <= 1e-6:
             return "empty solid"

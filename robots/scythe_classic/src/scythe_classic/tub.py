@@ -23,6 +23,8 @@ JOINT_R = 1.3   # mm inside radius where the pod front face meets the cone (outs
 CAVITY_EXTRA = 6.0   # mm the offset body is taller than the tub
 SKIRT_H = 2.0   # mm vertical band at the cone base: a sloped wall running into the floor underside leaves a knife edge
 TOP_BAND_H = 2.0   # mm vertical band at the cone top: the sloped wall meeting the flat rim face leaves an acute inside corner
+Z_TOL = 1e-6   # mm level-comparison tolerance
+FILLET_STEPS_DEG = (0, 22.5, 45, 67.5, 90)   # quarter-circle floor fillet in four ruled steps
 
 
 def _slope_inset(h):
@@ -188,17 +190,17 @@ def cavity():
     z_skirt, z_cone_top = z0() + SKIRT_H, z0() + height() - TOP_BAND_H
 
     def wall_at(z):
-        return P.TUB_WALL / math.cos(slope) if z_skirt + 1e-6 < z <= z_cone_top + 1e-6 else P.TUB_WALL
+        return P.TUB_WALL / math.cos(slope) if z_skirt + Z_TOL < z <= z_cone_top + Z_TOL else P.TUB_WALL
 
     r = FILLET_R
     low = []   # (z, inset, wall offset)
-    for deg in (0, 22.5, 45, 67.5, 90):
+    for deg in FILLET_STEPS_DEG:
         a = math.radians(deg)
         z = z_floor + r * (1 - math.cos(a))
         low.append((z, _inset_at(levels, z), P.TUB_WALL + r * (1 - math.sin(a))))
-    for z in sorted({z for z, _ in levels if z_floor + r + 1e-6 < z < z_split - 1e-6} | {z_split}):
+    for z in sorted({z for z, _ in levels if z_floor + r + Z_TOL < z < z_split - Z_TOL} | {z_split}):
         low.append((z, _inset_at(levels, z), wall_at(z)))
-    high = [(z, _inset_at(levels, z), wall_at(z)) for z in sorted({z for z, _ in levels if z > z_split + 1e-6} | {z_split})]
+    high = [(z, _inset_at(levels, z), wall_at(z)) for z in sorted({z for z, _ in levels if z > z_split + Z_TOL} | {z_split})]
     lower = _stack([bd.Plane.XY.offset(z) * _cavity_face(inset, w) for z, inset, w in low])
     upper = _stack([bd.Plane.XY.offset(z) * _cavity_face(inset, w, ribs=True) for z, inset, w in high])
     return (lower + upper).clean()
@@ -289,6 +291,13 @@ FILLET_R = 1.2   # mm inside radius on printed concave corners (the sharp-corner
 CONVEX_R = 0.5   # mm rounding of the cradle's convex plan corners (the base fillet wraps cleanly round them)
 CORNER_R = 1.8   # mm radius of the cradle's vertical concave corners (larger than the base fillet, or the two blends degenerate to a point)
 SLAB_MARGIN = 2.0   # mm the cradle's base slab runs out beyond the cradle outline: room for the base fillet
+PAD_INTO_WALL = 0.2  # mm the cradle pad runs into the pod wall (fused, no seam)
+SLAB_INTO_WALL = 0.4  # mm the base slab is cut back to just inside the pod walls, per side
+GEOM_TOL = 1e-3    # mm edge-selection tolerance
+CORNER_PROBES = 8  # probe points round a plan vertex to tell a true corner from a tangent join
+CORNER_PROBE_R = 0.05  # mm radius of those probes
+RING_ROOT = 0.2    # mm the axle ring reaches into the wall (fused)
+RING_FLARE_MID_DEG = 45  # deg: mid point of the axle-ring flare arc
 
 
 def _corner_vertices(face, concave):
@@ -297,10 +306,12 @@ def _corner_vertices(face, concave):
     out = []
     for v in face.vertices():
         n = 0
-        for k in range(8):
-            a = math.radians(22.5 + 45 * k)
-            n += face.is_inside(bd.Vector(v.X + 0.05 * math.cos(a), v.Y + 0.05 * math.sin(a), 0))
-        if (n > 4) if concave else (n < 4):
+        step = 360 / CORNER_PROBES
+        for k in range(CORNER_PROBES):
+            a = math.radians(step / 2 + step * k)
+            n += face.is_inside(bd.Vector(v.X + CORNER_PROBE_R * math.cos(a), v.Y + CORNER_PROBE_R * math.sin(a), 0))
+        half = CORNER_PROBES / 2
+        if (n > half) if concave else (n < half):
             out.append(v)
     return out
 
@@ -318,7 +329,7 @@ def cradle():
     y0 = P.wheel_y()
     half = MOTOR_HALF_W + RIB_GAP + RIB_T
     rect = lambda x0, x1, y_a, y_b: bd.Pos((x0 + x1) / 2, (y_a + y_b) / 2) * bd.Rectangle(x1 - x0, y_b - y_a)
-    plan = rect(face + PAD_GAP, wall_i + 0.2, y0 - half, y0 + half)                       # pad
+    plan = rect(face + PAD_GAP, wall_i + PAD_INTO_WALL, y0 - half, y0 + half)                       # pad
     for sy in (1, -1):
         a, b = sorted((y0 + sy * (MOTOR_HALF_W + RIB_GAP), y0 + sy * half))
         plan += rect(rear - PAD_GAP - RIB_T, face + PAD_GAP, a, b)                          # rib
@@ -330,10 +341,10 @@ def cradle():
     stand = bd.Pos(0, 0, z_lo) * bd.extrude(plan.faces()[0], z_hi - z_lo)
     slab_face = bd.offset(plan.faces()[0], amount=SLAB_MARGIN, kind=bd.Kind.ARC).faces()[0]
     slab = bd.Pos(0, 0, z0()) * bd.extrude(slab_face, P.TUB_FLOOR_T)
-    slab = slab & (bd.Pos(0, pod_cy(), z0()) * bd.Box(2 * wall_i + 0.8, pod_len() - 2 * P.TUB_WALL + 0.8, P.TUB_FLOOR_T, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+    slab = slab & (bd.Pos(0, pod_cy(), z0()) * bd.Box(2 * (wall_i + SLAB_INTO_WALL), pod_len() - 2 * (P.TUB_WALL - SLAB_INTO_WALL), P.TUB_FLOOR_T, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
     body = stand + slab
-    edges = [e for e in body.edges() if e.center().X < wall_i - 0.01 and abs(e.bounding_box().min.Z - z_lo) < 1e-3 and abs(e.bounding_box().max.Z - z_lo) < 1e-3
-             and min(e.distance_to(bd.Pos(0, 0, z_lo) * w) for w in plan.faces()[0].wires()) < 1e-3]
+    edges = [e for e in body.edges() if e.center().X < wall_i - 10 * GEOM_TOL and abs(e.bounding_box().min.Z - z_lo) < GEOM_TOL and abs(e.bounding_box().max.Z - z_lo) < GEOM_TOL
+             and min(e.distance_to(bd.Pos(0, 0, z_lo) * w) for w in plan.faces()[0].wires()) < GEOM_TOL]
     return bd.fillet(edges, FILLET_R)
 
 
@@ -342,12 +353,12 @@ def axle_ring():
     RING_FLARE_R fillet at its foot, made as a revolved profile."""
     f, R, L = RING_FLARE_R, RING_OUT_R, RING_LEN
     c = (f, R + f)
-    mid = (c[0] - f * math.cos(math.radians(45)), c[1] - f * math.sin(math.radians(45)))
+    mid = (c[0] - f * math.cos(math.radians(RING_FLARE_MID_DEG)), c[1] - f * math.sin(math.radians(RING_FLARE_MID_DEG)))
     with bd.BuildSketch(bd.Plane.XY) as sk:
         with bd.BuildLine():
-            bd.Polyline((-0.2, 0), (-0.2, R + f), (0, R + f))
+            bd.Polyline((-RING_ROOT, 0), (-RING_ROOT, R + f), (0, R + f))
             bd.ThreePointArc((0, R + f), mid, (f, R))
-            bd.Polyline((f, R), (L, R), (L, 0), (-0.2, 0))
+            bd.Polyline((f, R), (L, R), (L, 0), (-RING_ROOT, 0))
         bd.make_face()
     return bd.revolve(sk.sketch, bd.Axis.X)
 
