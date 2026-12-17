@@ -54,7 +54,7 @@ TUB_Z1 = 22.0                 # top rim of the pods (lid seat)
 LID_T = 1.5
 GAP_HALF = 16.0               # half width of the open channel between the pods (servo + arm lane)
 POD_W = 28.0
-POD_Y0 = -45.0                # rear face
+POD_Y0 = -40.0                # rear face
 POD_Y1 = 40.0                 # nose front face
 NOSE_Y0 = 26.0                # start of the sloped nose top
 NOSE_Z = 12.0                 # nose front-face top height
@@ -200,15 +200,15 @@ CRADLE_Z1 = SERVO_Z + SERVO_T / 2 - 2.0     # cradle walls rise to 2 mm below th
 # --- arm + rake head (built in the pivot frame: arm along local +Y, rotated to ARM_REST_DEG about X)
 # Under Rot(110, 0, 0): local +Y points UP (+Z) and slightly BACK (-Y); local -Z points FORWARD (+Y) and slightly DOWN (-Z);
 # local +Z points BACKWARD (-Y) and slightly UP (+Z).
-ARM_REST_DEG = 125.0                        # PHOTO: arm bar leans back ~20 deg from vertical
+ARM_REST_DEG = 125.0                        # PHOTO: arm bar leans back ~35 deg from vertical
 ARM_MIN_DEG = -80.0                         # swing forward (hammer / grab stroke)
 HUB_R_ARM = 4.6
 HUB_X0 = SERVO_FACE_X + 0.3
 HUB_X1 = POD_XI - 1.2
 ARM_X = (HUB_X0 + HUB_X1) / 2
 ARM_T = HUB_X1 - HUB_X0                     # arm hub width along X
-ARM_BAR_X1 = 8.5                            # right-hand (+X) face of the central arm post
-ARM_L = 52.0                                # pivot to ring centre along local +Y
+ARM_BAR_X1 = HUB_X1                         # PHOTO: the arm post is a wide plate, as wide as the hub
+ARM_L = 64.0                                # pivot to ring centre along local +Y
 ARM_W = 9.2                                 # PHOTO: thick sturdy arm bar in side view
 ARM_ROOT_W = 8.4
 HEAD_W = 76.0                               # PHOTO: 5-tine rake width spanning across the pods
