@@ -1,0 +1,876 @@
+{
+ "name": "goobers",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "kit_draft": true,
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "subtract",
+    "base": {
+     "type": "place",
+     "shape": {
+      "type": "prism",
+      "points": [
+       [
+        -16,
+        0
+       ],
+       [
+        27,
+        0
+       ],
+       [
+        27,
+        0.8
+       ],
+       [
+        16.5,
+        14.4
+       ],
+       [
+        -16,
+        14.4
+       ]
+      ],
+      "height": 46.5
+     },
+     "at": [
+      0,
+      0,
+      -7.2
+     ],
+     "rot": [
+      90,
+      0,
+      90
+     ]
+    },
+    "cut": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        21.6,
+        10.5,
+        12.5
+       ]
+      },
+      "at": [
+       11.55,
+       -9.85,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        21.6,
+        10.5,
+        12.5
+       ]
+      },
+      "at": [
+       -11.55,
+       -9.85,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 2.0,
+       "height": 3
+      },
+      "at": [
+       23.0,
+       -9.85,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 2.0,
+       "height": 3
+      },
+      "at": [
+       -23.0,
+       -9.85,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        30.5,
+        13.5,
+        8.5
+       ]
+      },
+      "at": [
+       0,
+       3.05,
+       -2.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        32.5,
+        19.5,
+        3.0
+       ]
+      },
+      "at": [
+       0,
+       6.05,
+       3.75
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        12.0,
+        4.0,
+        4.2
+       ]
+      },
+      "at": [
+       0,
+       12.7,
+       -4.15
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        8.0,
+        4.0,
+        3.2
+       ]
+      },
+      "at": [
+       -2.1,
+       12.7,
+       -6.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        5.2,
+        17.7,
+        12.55
+       ]
+      },
+      "at": [
+       19.75,
+       6.05,
+       0.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        5.2,
+        17.7,
+        12.55
+       ]
+      },
+      "at": [
+       -19.75,
+       6.05,
+       0.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        11.25,
+        4.0,
+        7.6
+       ]
+      },
+      "at": [
+       10.625,
+       12.7,
+       -2.45
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        11.25,
+        4.0,
+        7.6
+       ]
+      },
+      "at": [
+       -10.625,
+       12.7,
+       -2.45
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "prism",
+       "points": [
+        [
+         16.7,
+         -1
+        ],
+        [
+         26.1,
+         -1
+        ],
+        [
+         16.7,
+         12.0
+        ]
+       ],
+       "height": 44.7
+      },
+      "at": [
+       0,
+       0,
+       -7.2
+      ],
+      "rot": [
+       90,
+       0,
+       90
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        5.2,
+        17.7,
+        20
+       ]
+      },
+      "at": [
+       19.75,
+       6.05,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        5.2,
+        17.7,
+        20
+       ]
+      },
+      "at": [
+       -19.75,
+       6.05,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        15,
+        6.5,
+        3
+       ]
+      },
+      "at": [
+       11.55,
+       -9.85,
+       -7.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        15,
+        6.5,
+        3
+       ]
+      },
+      "at": [
+       -11.55,
+       -9.85,
+       -7.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        26,
+        9,
+        3
+       ]
+      },
+      "at": [
+       0,
+       3.05,
+       -7.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        3,
+        10.5,
+        12.5
+       ]
+      },
+      "at": [
+       0,
+       -9.85,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        34.4,
+        1.4,
+        2
+       ]
+      },
+      "at": [
+       0,
+       -4.15,
+       -4.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        1.8,
+        4.7,
+        9.0
+       ]
+      },
+      "at": [
+       16.25,
+       -1.35,
+       -1.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        1.8,
+        4.7,
+        9.0
+       ]
+      },
+      "at": [
+       -16.25,
+       -1.35,
+       -1.0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        3,
+        3,
+        2
+       ]
+      },
+      "at": [
+       15.25,
+       12.7,
+       1.8
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8455a",
+   "print_orientation": "+z",
+   "volume_mm3": 8198
+  },
+  {
+   "id": "ear_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8455a",
+   "fused_with": "chassis",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "place",
+    "shape": {
+     "type": "box",
+     "size": [
+      8,
+      5,
+      3
+     ]
+    },
+    "at": [
+     12,
+     -10,
+     8.4
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   "volume_mm3": 120
+  },
+  {
+   "id": "ear_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8455a",
+   "fused_with": "chassis",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "place",
+    "shape": {
+     "type": "box",
+     "size": [
+      8,
+      5,
+      3
+     ]
+    },
+    "at": [
+     -12,
+     -10,
+     8.4
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   "volume_mm3": 120
+  },
+  {
+   "id": "dm_wheel_l0",
+   "kind": "motor",
+   "at": [
+    11.55,
+    -9.85,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "catalog": "n10_2200rpm_6v",
+   "retained": "press_fit",
+   "retained_reason": "N10 can and gearbox pressed into a 0.25 mm-per-side printed pocket; the pocket closes on every face, shaft exits through a side-wall hole"
+  },
+  {
+   "id": "dm_wheel_r0",
+   "kind": "motor",
+   "at": [
+    -11.55,
+    -9.85,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "catalog": "n10_2200rpm_6v",
+   "retained": "press_fit",
+   "retained_reason": "N10 can and gearbox pressed into a 0.25 mm-per-side printed pocket; the pocket closes on every face, shaft exits through a side-wall hole"
+  },
+  {
+   "id": "wheel_l0",
+   "kind": "wheel",
+   "at": [
+    28.25,
+    -9.85,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "catalog": "wheel_20x8",
+   "color": "#5a3a2a",
+   "retained": "press_fit",
+   "retained_reason": "printed hub D-bore pressed on the 3 mm N10 D-shaft",
+   "volume_mm3": 2457
+  },
+  {
+   "id": "wheel_r0",
+   "kind": "wheel",
+   "at": [
+    -28.25,
+    -9.85,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "catalog": "wheel_20x8",
+   "color": "#5a3a2a",
+   "retained": "press_fit",
+   "retained_reason": "printed hub D-bore pressed on the 3 mm N10 D-shaft",
+   "volume_mm3": 2457
+  },
+  {
+   "id": "el_battery",
+   "kind": "battery",
+   "at": [
+    0,
+    3.05,
+    -1.85
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "catalog": "lipo_1s_300",
+   "retained": "pocket",
+   "retained_reason": "captured by its printed bay walls on five faces (0.25 mm per side) and by the Malenki board stacked on top"
+  },
+  {
+   "id": "el_rx_esc",
+   "kind": "esc",
+   "at": [
+    0,
+    6.05,
+    3.75
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "catalog": "bbb_malenki_nano",
+   "retained": "pocket",
+   "retained_reason": "captured on all six faces by its printed pocket under the top skin (0.25 mm per side)"
+  },
+  {
+   "id": "el_switch",
+   "kind": "switch",
+   "at": [
+    0,
+    12.7,
+    -4.15
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "catalog": "switch_slide_12x4",
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "switch body sits in a 0.1 mm-per-side printed pocket above the belly skin; the pocket walls capture it"
+  }
+ ],
+ "fasteners": [],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "el_battery.xt30",
+   "to": "el_switch.in",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 5
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "el_switch.out",
+   "to": "el_rx_esc.bat",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 5
+  },
+  {
+   "id": "w_m1",
+   "from": "el_rx_esc.m1",
+   "to": "dm_wheel_l0.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 5
+  },
+  {
+   "id": "w_m2",
+   "from": "el_rx_esc.m2",
+   "to": "dm_wheel_r0.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 5
+  }
+ ],
+ "connections": [
+  {
+   "a": "dm_wheel_l0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "N10 gearmotor pressed into a 0.25 mm-per-side printed pocket; the pocket closes round it on every face",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "dm_wheel_r0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "N10 gearmotor pressed into a 0.25 mm-per-side printed pocket; the pocket closes round it on every face",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "el_battery",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "1S pack in a closed printed bay, 0.25 mm per side, board stacked over it; the walls stop it in every direction"
+  },
+  {
+   "a": "el_rx_esc",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "board captured in a closed printed pocket with 0.25 mm per side; the pocket walls stop it in every direction"
+  },
+  {
+   "a": "el_switch",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "slide switch sits in a printed pocket 1.5 mm above the belly skin, reached through an 8 x 4 mm slot; the pocket walls hold it on every side"
+  },
+  {
+   "a": "wheel_l0",
+   "b": "dm_wheel_l0",
+   "method": "press_fit",
+   "reason": "wheel hub D-bore pressed on the 3 mm N10 D-shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r0",
+   "b": "dm_wheel_r0",
+   "method": "press_fit",
+   "reason": "wheel hub D-bore pressed on the 3 mm N10 D-shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  }
+ ],
+ "cluster": 4,
+ "reference": [
+  {
+   "image": "reference/goobers.aws71.webp",
+   "mask": "reference/goobers.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/goobers.aws72.webp",
+   "mask": "reference/goobers.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": false,
+  "radio": "2.4 GHz",
+  "cells": 1
+ }
+}
