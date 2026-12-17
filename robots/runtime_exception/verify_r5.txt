@@ -1,0 +1,210 @@
+building 2 changed part solids on 2 processes
+  [ran] integrity 0.31s
+  [proxy] wiring 4.77s
+  [ran] mass 0.00s
+  [proxy] interference 44.18s
+  [ran] connections 6.80s
+  [ran] legal 0.16s
+  [ran] fasteners 0.66s
+  [ran] power 0.04s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.06s
+  [ran] shape 1.38s
+  [ran] dynamics 0.03s
+  [ran] strength 0.39s
+  [ran] printability 6.79s
+  [ran] process 0.08s
+  [ran] electrical 0.02s
+  [ran] physics 0.01s
+  [ran] plausibility 0.00s
+  [ran] cots 0.01s
+  [ran] fit 0.55s
+  [ran] bom 0.05s
+  [ran] wire_review 0.08s
+  [ran] fastener_record 0.02s
+  [ran] likeness 69.56s
+  [ran] photopose 0.02s
+  [ran] drive_recess 0.12s
+  [ran] belt_wrap 0.02s
+  [ran] retention 0.01s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.83s
+  [ran] dfm 0.34s
+  [ran] realworld 0.34s
+runtime exception: 1 blockers, 38 warnings, 111 checks passed. ok=False
+check set revision 22 (engine build123d)
+gate: design (parity never decides ok), tier inner
+parity vs reference: not run
+mass 125.7 g (range 106.6 to 144.8 g, limit 150)
+footprint 101.8 mm square
+ROOT CAUSES: 1 (from 1 blockers). Fix these; the consequences go away with them.
+ 1. likeness.silhouette - `reference/runtime_exception.aws72.webp`: best silhouette IoU 0.74 at camera front_left_iso (elevation 25, azimuth 120) (need 0.80: >= 0.8 and no worse than the closest stock template `revron_ant` at 0.70). Regions (photo frame, left third first) 0.62 / 0.89 / 0.65: worst = front third. Height/length 0.60 model vs 0.67 photo (too flat: raise it or shorten it).
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+ALL FINDINGS:
+[warning] interference.wheel_clearance - `wheel_l0` turning about its axle comes within 0.00 mm of `dm_wheel_l0`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_l0, dm_wheel_l0 at (42.1, -20.5, 0.2)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_r0` turning about its axle comes within 0.00 mm of `dm_wheel_r0`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_r0, dm_wheel_r0 at (-42.1, -23.5, 0.2)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] switch.too_deep - `el_switch` is 6.0 mm below the surface; a finger cannot move the slider without a tool. parts: el_switch at (0.0, -24.0, -9.5)
+[warning] power.current_unknown - `dm_wheel_l0`, `dm_wheel_r0` have no stall or maximum current in the catalog; the 0.0 A peak leaves them out. parts: dm_wheel_l0, dm_wheel_r0
+    fix: Use catalog motors with a stall current (drive) or max current (weapon).
+[warning] power.runtime - No current or stored-energy figure for `dm_wheel_l0`, `dm_wheel_r0`, so the match draw is unknown. parts: el_battery, dm_wheel_l0, dm_wheel_r0
+    fix: Use catalog motors with stall/typical current and give the weapon a material.
+[warning] fight.sim_block - no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).
+[warning] dynamics.traction - About 0% of the weight is on the driven wheels; the rest rests on `chassis`, `scoop`. The robot will spin its wheels when pushing.
+    fix: Move mass over the axle, or lift the skid or wedge so it only touches when pitched.
+[warning] strength.bolt_pullout - `fs_look_top_plate_0` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 31 N (design impact 123 N (100 g on 126 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_0, chassis at (-27.6, -35.9, 7.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] strength.bolt_pullout - `fs_look_top_plate_1` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 31 N (design impact 123 N (100 g on 126 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_1, chassis at (5.3, 34.6, 7.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] strength.bolt_pullout - `fs_look_top_plate_2` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 31 N (design impact 123 N (100 g on 126 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_2, chassis at (27.9, -35.9, 7.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] strength.bolt_pullout - `fs_look_top_plate_3` (M2x8) holds by 0.0 mm of thread in `chassis` in nylon: 0 mm² x 15 MPa = 0 N, against 31 N (design impact 123 N (100 g on 126 g) over 4 bolts) with 1.5x margin. parts: fs_look_top_plate_3, chassis at (17.4, 34.6, 7.6)
+    fix: Use a longer insert or bolt, more bolts, or a through-bolt with a nut.
+[warning] printability.overhang - `chassis`: best print orientation is build-up +x, which still leaves 2387 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: chassis at (30.5, 16.5, 9.0)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `chassis` printed build-up +x has a 39.4 mm bridge (limit 15 mm); it sags. parts: chassis at (30.5, 16.5, 9.0)
+[warning] printability.min_hole - `chassis` has 4 hole(s) down to Ø1.60 mm; FDM closes holes under 1.8 mm. parts: chassis at (-26.8, -35.9, 2.9)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] electrical.esc_voltage - Could not evaluate (no cell rating for el_rx_esc).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.switch_rating - Could not evaluate (switch `el_switch` has no current rating (add `ratings.current_a`)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.indicator - No power indicator LED (a part with `led` in its id/label or `electronics.indicator`).
+    fix: Add an LED that shows power, visible from outside.
+[warning] electrical.wire_bend_radius - Could not evaluate (no wire routes (run deep)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.wire_rotating_clearance - Could not evaluate (no wire routes (run deep)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] physics.drive_speed - ~0.8 m/s top speed; want 1.5 to 6.0 m/s for control in a 1.2 m arena.
+[warning] fit.loose - `el_switch` has 2.12 mm total play along z: 0.10 mm to `chassis`, 2.02 mm to `chassis`; the printed fit band is 0.1-0.5 mm per side. parts: el_switch, chassis, chassis at (0.0, -24.0, -9.5)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[BLOCKER] likeness.silhouette - `reference/runtime_exception.aws72.webp`: best silhouette IoU 0.74 at camera front_left_iso (elevation 25, azimuth 120) (need 0.80: >= 0.8 and no worse than the closest stock template `revron_ant` at 0.70). Regions (photo frame, left third first) 0.62 / 0.89 / 0.65: worst = front third. Height/length 0.60 model vs 0.67 photo (too flat: raise it or shorten it).
+    fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+[warning] photopose.fit - runtime_exception.aws72.webp: best camera az 2.74 el 27.15 gives mask IoU 0.815 (min 0.85), depth corr 0.822 (min 0.6); declared view front_left_iso
+    fix: Compare pose/<photo>.overlay.png: fix body proportions / wedge / weapon size the overlay shows as off.
+[warning] waiver.no_expiry - path=parts[7].retained_reason kind=retained_reason owner=dm_wheel_l0 key=press_fit expires=missing parts: dm_wheel_l0
+    fix: At `parts[7].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[8].retained_reason kind=retained_reason owner=dm_wheel_r0 key=press_fit expires=missing parts: dm_wheel_r0
+    fix: At `parts[8].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[9].retained_reason kind=retained_reason owner=el_battery key=velcro expires=missing parts: el_battery
+    fix: At `parts[9].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[10].retained_reason kind=retained_reason owner=el_rx_esc key=pocket expires=missing parts: el_rx_esc
+    fix: At `parts[10].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[11].retained_reason kind=retained_reason owner=el_switch key=pocket expires=missing parts: el_switch
+    fix: At `parts[11].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] geom.tiny_edge - `chassis`: 3 edge(s) shorter than 0.05 mm, shortest 0.0132 mm. World mm: [-11.96, 18.96, -11.41] 0.0132 mm; [-11.79, 17.9, -11.24] 0.0206 mm; [-11.8, 17.9, -11.24] 0.0286 mm. parts: chassis at (-12.0, 19.0, -11.4)
+    fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
+[warning] geom.sliver_face - `chassis`: 4 face(s) narrower than 0.05 mm. World mm: [-12.24, 14.81, -5.83] 0.0201 mm wide, 0.0029 mm2; [-11.87, 18.89, -11.38] 0.0257 mm wide, 0.0553 mm2; [-12.25, 26.06, -10.84] 0.0363 mm wide, 0.0288 mm2; [9.96, 8.22, 1.68] 0.0415 mm wide, 0.0174 mm2. parts: chassis at (-12.2, 14.8, -5.8)
+    fix: A hair-thin face is two surfaces that were meant to coincide or to be clearly apart. Make the two sketch lines / offsets one relation (same parameter), or move the feature so the strip is either gone or a real, makeable width.
+[warning] geom.near_coplanar_step - `chassis`: 2 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [-6.0, -25.53, -8.48] step 0.1000 mm; [-6.0, -22.28, -9.4] step 0.1000 mm. parts: chassis at (-6.0, -25.5, -8.5)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] geom.off_axis_face - `chassis`: 6 planar face(s) lean less than 0.5 deg off a part axis. World mm: [-15.79, -10.76, -5.0] 0.014 deg off Y, 1.3 mm2; [-15.16, 20.72, -11.07] 0.014 deg off Y, 1.3 mm2; [-16.69, 18.96, -11.12] 0.018 deg off X, 1.1 mm2; [-16.06, -10.76, -10.97] 0.014 deg off Y, 0.8 mm2; [-11.18, 18.97, -11.31] 0.018 deg off X, 0.2 mm2 (+1 more). parts: chassis at (-15.8, -10.8, -5.0)
+    fix: Look for a rotation typed as 89.5 / 0.5, a loft or sweep whose ends are not aligned, or sketch points that should share a coordinate; make the face exactly square to the part axes, or state the deliberate draft in `geom_ok`.
+[warning] dfm.horizontal_hole - `chassis` printed build-up +z has 2 round hole(s) with a horizontal axis up to 7.13 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: chassis at (-5.4, -16.2, -3.9)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.horizontal_hole - `wheel_l0` printed build-up +z has 1 round hole(s) with a horizontal axis up to 15.60 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: wheel_l0 at (40.0, -22.0, 7.8)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.horizontal_hole - `wheel_r0` printed build-up +z has 1 round hole(s) with a horizontal axis up to 15.60 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: wheel_r0 at (-40.0, -22.0, 7.8)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `dt_hub_wheel_l0` printed build-up +z rests on 17.4 mm2 of flat face; its bounding footprint is 200 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_l0 at (40.8, -22.0, -7.8)
+    fix: Give `dt_hub_wheel_l0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `dt_hub_wheel_r0` printed build-up +z rests on 17.4 mm2 of flat face; its bounding footprint is 200 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_r0 at (-40.8, -22.0, -7.8)
+    fix: Give `dt_hub_wheel_r0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] wire.strain_relief - wire `w_bat_sw` leaves `el_battery` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_bat_sw, el_battery at (-0.9, -13.9, -6.2)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_bat_sw` leaves `el_switch` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_bat_sw, el_switch at (-0.9, -13.9, -6.2)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+NOT CHECKED (a pass says nothing about these):
+  - Strength: arm, fork and shell bending under impact (no stress or stiffness model; load path is not traced)
+  - Battery access and field service: swap time, number of fasteners to reach the battery or change a wheel
+  - Wire tether in assembly order: soldered wires between parts are not part of the disassembly sweep
+  - Heat-set insert iron clearance and soldering-iron access
+  - Gyro, spin-up time and ESC current limits of the weapon
+  - Thermal limits and glue or tape strength (declared only)
+  - `wiring`: judged by its fast proxy only (inner tier); a pass is a strong hint, not a verdict. Run --tier full for the real group
+  - `interference`: judged by its fast proxy only (inner tier); a pass is a strong hint, not a verdict. Run --tier full for the real group
+  - Battery peak current: no current data for dm_wheel_l0, dm_wheel_r0
+  - Battery runtime: no current or energy data for dm_wheel_l0, dm_wheel_r0
+  - Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here
+  - Electrical `esc_voltage`: no cell rating for el_rx_esc
+  - Electrical `switch_rating`: switch `el_switch` has no current rating (add `ratings.current_a`)
+  - Electrical `wire_bend_radius`: no wire routes (run deep)
+  - Electrical `wire_rotating_clearance`: no wire routes (run deep)
+  - physics weapon: power group gave no weapon_rpm / weapon_energy_j
+  - physics.esc_margin `el_rx_esc`: no ESC rating or load
+  - physics.push: motor stall torque unknown
+  - wire.render_present: no `renders` dir declared, rendered wiring not checked
+  - wire.rotor_clearance: routes not computed in this run (wiring group); used port + via polylines
+  - wire.gauge_current `w_m1`: current unknown (set `current_a`)
+  - wire.gauge_current `w_m2`: current unknown (set `current_a`)
+  - connector.rating: battery connector not declared (`connector: "XT30"`)
+  - NOT RUN in this tier: 31 check groups (listed under `not_run`): internal, ground, mfg, spinner, kinematics, wobble, reference, archetype, architecture, joints, material, reference_ratios, reference_cad, intent, contain, disasm, support, threat, fastener_seat, ref_map, cots_fidelity, print_orient, sharp_corner, visual, practice, sldprt_dump, asm_dump, param, harness, robust, assembly
+groups run (33, 137.6 s of checks):
+  integrity        design  inner        0.3 s  ran     0 blockers, 0 warnings
+  wiring           design  full         4.8 s  proxy   0 blockers, 0 warnings
+  mass             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  interference     design  full        44.2 s  proxy   0 blockers, 2 warnings
+  connections      design  inner        6.8 s  ran     0 blockers, 0 warnings
+  legal            design  inner        0.2 s  ran     0 blockers, 1 warnings
+  fasteners        design  inner        0.7 s  ran     0 blockers, 0 warnings
+  power            design  inner        0.0 s  ran     0 blockers, 2 warnings
+  tension          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  targets          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  fight            design  inner        0.1 s  ran     0 blockers, 1 warnings
+  shape            design  inner        1.4 s  ran     0 blockers, 0 warnings
+  dynamics         design  inner        0.0 s  ran     0 blockers, 1 warnings
+  strength         design  inner        0.4 s  ran     0 blockers, 4 warnings
+  printability     design  inner        6.8 s  ran     0 blockers, 3 warnings
+  process          design  inner        0.1 s  ran     0 blockers, 0 warnings
+  electrical       design  inner        0.0 s  ran     0 blockers, 5 warnings
+  physics          design  inner        0.0 s  ran     0 blockers, 1 warnings
+  plausibility     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  cots             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  fit              design  inner        0.6 s  ran     0 blockers, 1 warnings
+  bom              design  inner        0.0 s  ran     0 blockers, 0 warnings
+  wire_review      design  inner        0.1 s  ran     0 blockers, 0 warnings
+  fastener_record  design  inner        0.0 s  ran     0 blockers, 0 warnings
+  likeness         design  inner       69.6 s  ran     1 blockers, 0 warnings
+  photopose        design  inner        0.0 s  ran     0 blockers, 1 warnings
+  drive_recess     design  inner        0.1 s  ran     0 blockers, 0 warnings
+  belt_wrap        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  retention        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  waiver_audit     design  inner        0.0 s  ran     0 blockers, 5 warnings
+  geom             design  inner        0.8 s  ran     0 blockers, 4 warnings
+  dfm              design  inner        0.3 s  ran     0 blockers, 5 warnings
+  realworld        design  inner        0.3 s  ran     0 blockers, 2 warnings
+NOT RUN in this tier (31 groups; a pass says nothing about them):
+  - internal (design, full): full-tier group, run with --tier full
+  - ground (design, full): full-tier group, run with --tier full
+  - mfg (design, full): full-tier group, run with --tier full
+  - spinner (design, full): full-tier group, run with --tier full
+  - kinematics (design, full): full-tier group, run with --tier full
+  - wobble (design, full): full-tier group, run with --tier full
+  - reference (parity, nightly): nightly-tier group, run with --tier nightly
+  - archetype (design, full): full-tier group, run with --tier full
+  - architecture (design, full): full-tier group, run with --tier full
+  - joints (design, full): full-tier group, run with --tier full
+  - material (design, full): full-tier group, run with --tier full
+  - reference_ratios (parity, nightly): nightly-tier group, run with --tier nightly
+  - reference_cad (parity, nightly): nightly-tier group, run with --tier nightly
+  - intent (design, full): full-tier group, run with --tier full
+  - contain (design, full): full-tier group, run with --tier full
+  - disasm (design, full): full-tier group, run with --tier full
+  - support (design, full): full-tier group, run with --tier full
+  - threat (design, full): full-tier group, run with --tier full
+  - fastener_seat (design, full): full-tier group, run with --tier full
+  - ref_map (parity, nightly): nightly-tier group, run with --tier nightly
+  - cots_fidelity (design, full): full-tier group, run with --tier full
+  - print_orient (design, full): full-tier group, run with --tier full
+  - sharp_corner (design, full): full-tier group, run with --tier full
+  - visual (parity, nightly): nightly-tier group, run with --tier nightly
+  - practice (design, full): full-tier group, run with --tier full
+  - sldprt_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - asm_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - param (design, full): full-tier group, run with --tier full
+  - harness (design, full): full-tier group, run with --tier full
+  - robust (design, nightly): nightly-tier group, run with --tier nightly
+  - assembly (design, full): its proxy replays the last full run and there is none yet: run --tier full once
+cache: distance 3 hit / 5 miss, group 0 hit / 31 miss, inside 23 hit / 23 miss, likeness 2 hit / 0 miss, min_gap 0 hit / 5 miss, overlap 86 hit / 101 miss, part_check 7 hit / 2 miss, part_geom 22 hit / 0 miss, ray 109 hit / 42 miss
