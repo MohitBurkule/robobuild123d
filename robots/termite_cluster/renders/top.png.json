@@ -1,0 +1,101 @@
+{
+ "spec": "/tmp/pr_163/robots/termite_cluster/spec.json",
+ "rendered_at": 1797516028.2487528,
+ "bodies": [
+  "chassis",
+  "top_plate",
+  "wheel_l0",
+  "wheel_r0",
+  "wheel_l1",
+  "wheel_r1",
+  "scoop",
+  "scoop_rear",
+  "dt_hub_wheel_l0",
+  "dt_hub_wheel_r0",
+  "dt_hub_wheel_l1",
+  "dt_hub_wheel_r1",
+  "dm_wheel_l0",
+  "dm_wheel_r0",
+  "dm_wheel_l1",
+  "dm_wheel_r1",
+  "el_battery",
+  "el_rx_esc",
+  "el_switch",
+  "fs_look_top_plate_0",
+  "fs_look_top_plate_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.013,
+    8.517,
+    0.043
+   ],
+   "to": [
+    -4.0,
+    -13.751,
+    -1.0
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    -13.751,
+    -1.0
+   ],
+   "to": [
+    -19.987,
+    -11.983,
+    -2.457
+   ]
+  },
+  "w_m1": {
+   "from": [
+    -27.987,
+    11.017,
+    -2.457
+   ],
+   "to": [
+    8.100000000000001,
+    -24.0,
+    0.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -27.987,
+    -11.983,
+    -2.457
+   ],
+   "to": [
+    -8.100000000000001,
+    -24.0,
+    0.0
+   ]
+  },
+  "w_m3": {
+   "from": [
+    -27.987,
+    11.017,
+    -2.457
+   ],
+   "to": [
+    8.100000000000001,
+    22.0,
+    0.0
+   ]
+  },
+  "w_m4": {
+   "from": [
+    -27.987,
+    -11.983,
+    -2.457
+   ],
+   "to": [
+    -8.100000000000001,
+    22.0,
+    0.0
+   ]
+  }
+ }
+}
