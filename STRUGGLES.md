@@ -15,6 +15,10 @@ Each entry: what kept going wrong, and the shared fix (tool or hint). Add yours;
 - Clusterbots (goobers 89/38 g, termite_cluster 108/50 g, tip_and_pit 89/75 g) were built with full-size parts
   (N20, 2S 180 mAh, Malenki): no wall trick fixes that. Pick N10 drive + 1S cell from the start for bots under 80 g.
 
+## Ref PRs 176-206 (corsac, alpha, ...)
+- `integrity.solids` open shell on round-4 hollow chassis: the +-x/y/z cavity copies leave zero wall at the inside
+  corners of wheel wells (non-manifold edge). Fix: `robot.tools.shell_wall spec.json keep --corners`.
+
 ## Ref PRs 148-175, batch 3 (what blocked the drafts)
 - Round-4 hinged weapons (lifters, axes, claws) often rest 0.6-1.6 mm inside the chassis or a cross bar
   (`proxy.sweep ... at 0.0`), and mirrored arms get one servo only (`power.weapon_motor` on the twin). Check
