@@ -86,7 +86,12 @@ def plan(spec, world):
             continue
         host = spec.part(f.threads_into) if f.threads_into else None
         kind = getattr(host, "kind", None)
-        into = {"insert": "insert", "nut": "nut"}.get(kind, "tapped" if host is not None else "through")
+        # A catalog part is the vendor's: we cannot cut a tap into its mesh, so the thread there is whatever the
+        # datasheet gives. Record the hole we did cut (a clearance bore) instead of calling it tapped, which made
+        # fastener_seat demand a pilot no mesh can have (a stator or bell drawn as a solid envelope).
+        catalog = bool(getattr(host, "catalog", None))
+        into = {"insert": "insert", "nut": "nut"}.get(
+            kind, "tapped" if host is not None and not catalog else "through")
         head = HEAD.get(getattr(f, "head", None), "cap")
         grip = measure_grip(world, f)
         side = "both"  # record the thread side too (insert_d / insert_len, tap_d, nut pocket): the seat check needs it
