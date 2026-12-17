@@ -158,9 +158,9 @@ def _tub():
                              P.SP_LOW - P.WEB_PLATE), sx)
         body -= _key_slot(sx)
     # pilot holes started in the columns and blocks (the screws go in from above)
-    for x, y in P.LID_SCREWS:
+    for x, y in P.LID_SCREWS if P.PILOT_PRE > 0 else ():
         body -= _cyl_z(P.PILOT_R, x, y, P.lid_z0() - P.PILOT_PRE, P.lid_z0() + 1)
-    for sx in (1, -1):
+    for sx in ((1, -1) if P.PILOT_PRE > 0 else ()):
         for sy in (1, -1):
             body -= _cyl_z(P.PILOT_R, sx * P.SIDE_SCREW_X, sy * P.SB_Y, P.SP_LOW - P.WEB_PLATE - P.PILOT_PRE, P.SP_LOW)
     # the top comes off as the lid (and the ramp's top edge with it, so no knife edge is left)
@@ -275,7 +275,8 @@ def _housing_solid():
     h = outer - (_housing_shell(x0 + w, x1 - w, y0 + w, y1 - w, z0, z1 - w, inset=w) - servo_env(P.FIT + w))
     for x, y in P.COVER_COLS:
         h += _cyl_z(P.COVER_COL_R, x, y, z0, z1) & outer
-        h -= _cyl_z(P.PILOT_R, x, y, P.z_split() - P.PILOT_PRE, P.z_split())
+        if P.PILOT_PRE > 0:
+            h -= _cyl_z(P.PILOT_R, x, y, P.z_split() - P.PILOT_PRE, P.z_split())
     return h + _lug()
 
 
