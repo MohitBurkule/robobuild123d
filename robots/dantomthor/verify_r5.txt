@@ -1,0 +1,55 @@
+  [ran] integrity 0.12s
+  [ran] mass 0.00s
+  [proxy] interference 17.03s
+  [ran] connections 1.64s
+  [ran] legal 0.03s
+  [ran] fasteners 0.01s
+  [ran] power 0.00s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.03s
+  [ran] shape 0.86s
+  [ran] dynamics 0.01s
+  [ran] strength 0.00s
+  [ran] printability 1.39s
+  [ran] process 0.01s
+  [ran] electrical 2.35s
+  [ran] physics 0.00s
+  [ran] plausibility 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.18s
+  [ran] bom 0.01s
+  [ran] wire_review 3.62s
+  [ran] fastener_record 0.00s
+  [ran] likeness 110.07s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.00s
+  [ran] belt_wrap 0.00s
+  [ran] retention 0.01s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.39s
+  [ran] dfm 0.21s
+  [ran] realworld 4.52s
+dantomthor: ok=False 1 blockers in 1 root causes, mass 139.2/150 g
+1. [likeness.silhouette] `reference/dantomthor.aws72.webp`: best silhouette IoU 0.74 at camera front_left_iso (elevation 45, azimuth 150) (need 0.80: >= 0.8 and no worse than the closest stock template `revron_ant` at 0.72). Regions (photo frame, left third first) 0.74 / 0.85 / 0.61: worst = rear third. Height/length 1.10 model vs 1.10 photo (proportions ok).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+MASS BUDGET:
+  mass 139.2 g of 150 g (+10.8 g margin)
+    chassis                    64.67 g  fills 18% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    skirt                      10.92 g  fills 24% of its box
+    dm_wheel_l0                 9.70 g  fills 66% of its box
+    dm_wheel_r0                 9.70 g  fills 66% of its box
+    el_servo_hammer_arm         9.00 g  fills 75% of its box
+    hammer_arm                  7.58 g  fills 13% of its box
+    el_rx_esc                   3.50 g  fills 100% of its box
+    hammer_head                 2.72 g  fills 100% of its box
+    wheel_l0                    2.26 g  fills 57% of its box
+    wheel_r0                    2.26 g  fills 57% of its box
+    dt_hub_wheel_l0             0.93 g  fills 69% of its box
+    dt_hub_wheel_r0             0.93 g  fills 69% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    mass.may_be_over: 139.2 g (range 116.6 to 161.9 g) against the 150 g limit; 3.9 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 0 hit / 1 miss, group 0 hit / 31 miss, inside 7 hit / 2 miss, likeness 1 hit / 0 miss, min_gap 0 hit / 6 miss, overlap 81 hit / 100 miss, part_check 7 hit / 1 miss, part_geom 13 hit / 1 miss, ray 66 hit / 44 miss
+DONE

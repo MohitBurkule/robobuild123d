@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_dantomthor/robots/dantomthor/spec.json",
- "rendered_at": 1795076015.5265036,
+ "spec": "/tmp/agentR/dantomthor/robots/dantomthor/spec.json",
+ "rendered_at": 1797507961.2745516,
  "bodies": [
   "chassis",
   "wheel_l0",
