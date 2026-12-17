@@ -171,7 +171,8 @@ def run(ctx):
                 # A standard hex nut (height m ~ 0.8 d) is sized to strip after the bolt breaks: the whole nut is the
                 # engagement. 1.5 d is for threads cut or inserted into the parent material.
                 need = min(need, NUT_ENGAGEMENT_D * d, (phi - plo) - 0.05)   # a thin nut (DIN 439, 0.5 d) is fully engaged at its height
-            if tp is not None and tp.kind in ("motor", "weapon_motor"):
+            if tp is not None and (tp.kind in ("motor", "weapon_motor") or str(getattr(tp, "catalog", "") or "").endswith("__bell")):
+                # (a catalog motor bell split off as its own part keeps the maker's tapped face holes)
                 # Face screws into a motor's own threaded holes: the hole depth is set by the motor maker, so
                 # arch.motor_face_bolts judges them (>= 0.8 d, <= the usable depth); 1.5 d would run into the windings.
                 need = min(need, 0.8 * d)
