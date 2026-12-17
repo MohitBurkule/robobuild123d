@@ -6859,7 +6859,7 @@
   {
    "a": "flipper",
    "b": "chassis",
-   "method": "pin",
+   "method": "shaft",
    "reason": "arm pivots on a 3 mm steel hinge pin through printed lugs on the chassis, retained by e-clips"
   },
   {
