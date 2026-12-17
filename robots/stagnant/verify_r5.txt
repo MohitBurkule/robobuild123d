@@ -1,0 +1,52 @@
+  [ran] integrity 0.08s
+  [ran] mass 0.00s
+  [proxy] interference 0.27s
+  [ran] connections 0.00s
+  [ran] legal 0.01s
+  [ran] fasteners 0.17s
+  [ran] power 0.00s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] fight 0.01s
+  [ran] shape 0.23s
+  [ran] dynamics 0.00s
+  [ran] strength 0.05s
+  [ran] printability 0.63s
+  [ran] process 0.01s
+  [ran] electrical 0.00s
+  [ran] physics 0.00s
+  [ran] plausibility 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.01s
+  [ran] bom 0.00s
+  [ran] wire_review 0.01s
+  [ran] fastener_record 0.00s
+  [ran] likeness 3.25s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.00s
+  [ran] belt_wrap 0.00s
+  [ran] retention 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.17s
+  [ran] dfm 0.01s
+  [ran] realworld 0.08s
+stagnant: ok=True 0 blockers in 0 root causes, mass 139.3/150 g
+MASS BUDGET:
+  mass 139.3 g of 150 g (+10.7 g margin)
+    chassis                    73.99 g  fills 33% of its box
+    front_plate                18.39 g  fills 9% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    dm_wheel_l0                 9.70 g  fills 66% of its box
+    dm_wheel_r0                 9.70 g  fills 66% of its box
+    el_rx_esc                   3.50 g  fills 100% of its box
+    wheel_l0                    3.16 g  fills 57% of its box
+    wheel_r0                    3.16 g  fills 57% of its box
+    dt_hub_wheel_l0             1.22 g  fills 65% of its box
+    dt_hub_wheel_r0             1.22 g  fills 65% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    fs_front_plate_0            0.23 g  fills 21% of its box
+    fs_front_plate_1            0.23 g  fills 21% of its box
+    mass.may_be_over: 139.3 g (range 118.2 to 160.5 g) against the 150 g limit; 3.7 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 1 hit / 0 miss, group 0 hit / 31 miss, inside 6 hit / 11 miss, likeness 2 hit / 0 miss, min_gap 5 hit / 0 miss, overlap 148 hit / 3 miss, part_check 5 hit / 1 miss, part_geom 12 hit / 1 miss, ray 78 hit / 24 miss
+DONE
