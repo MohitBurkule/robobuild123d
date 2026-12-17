@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_jiggy_sawdust/robots/jiggy_sawdust/spec.json",
- "rendered_at": 1795078273.160964,
+ "spec": "/tmp/pr_151/robots/jiggy_sawdust/spec.json",
+ "rendered_at": 1797515199.3687341,
  "bodies": [
   "chassis",
   "top_plate",
@@ -17,7 +17,6 @@
   "weapon_motor",
   "el_battery",
   "el_rx_esc",
-  "el_wesc",
   "el_switch",
   "lock_pin",
   "fs_look_top_plate_0",
