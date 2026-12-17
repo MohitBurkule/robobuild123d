@@ -1,0 +1,130 @@
+{
+ "spec": "/tmp/pr_160/robots/elevron_red/spec.json",
+ "rendered_at": 1797514385.2248292,
+ "bodies": [
+  "chassis",
+  "lid",
+  "housing",
+  "cover",
+  "mark_01",
+  "pivot_cap",
+  "arm",
+  "arm_rail",
+  "horn",
+  "side_l",
+  "side_r",
+  "wheel_l0",
+  "hub_l0",
+  "motor_l0",
+  "wheel_l1",
+  "hub_l1",
+  "motor_l1",
+  "wheel_r0",
+  "hub_r0",
+  "motor_r0",
+  "wheel_r1",
+  "hub_r1",
+  "motor_r1",
+  "servo",
+  "el_battery",
+  "el_rx_esc",
+  "el_switch",
+  "pivot_nut",
+  "fs_pivot",
+  "fs_look_lid_1",
+  "fs_look_lid_2",
+  "fs_look_cover_3",
+  "fs_look_cover_4",
+  "fs_look_cover_5",
+  "fs_look_side_l_6",
+  "fs_look_side_l_7",
+  "fs_look_side_r_8",
+  "fs_look_side_r_9"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -6.199999999999999,
+    6.735557395310443e-16,
+    -1.8
+   ],
+   "to": [
+    -4.0,
+    12.0,
+    -2.4000000000000004
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    12.0,
+    -2.4000000000000004
+   ],
+   "to": [
+    21.9,
+    -11.5,
+    -4.3
+   ]
+  },
+  "w_motor_l0": {
+   "from": [
+    13.899999999999999,
+    11.5,
+    -4.3
+   ],
+   "to": [
+    4.25,
+    -26.0,
+    0.0
+   ]
+  },
+  "w_motor_l1": {
+   "from": [
+    13.899999999999999,
+    11.5,
+    -4.3
+   ],
+   "to": [
+    4.25,
+    26.0,
+    0.0
+   ]
+  },
+  "w_motor_r0": {
+   "from": [
+    13.899999999999999,
+    -11.5,
+    -4.3
+   ],
+   "to": [
+    -4.25,
+    -26.0,
+    0.0
+   ]
+  },
+  "w_motor_r1": {
+   "from": [
+    13.899999999999999,
+    -11.5,
+    -4.3
+   ],
+   "to": [
+    -4.25,
+    26.0,
+    0.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    21.9,
+    11.5,
+    -4.3
+   ],
+   "to": [
+    12.8,
+    -3.9499999999999993,
+    14.75
+   ]
+  }
+ }
+}
