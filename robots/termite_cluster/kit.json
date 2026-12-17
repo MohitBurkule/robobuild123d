@@ -1,6 +1,6 @@
 {
  "robot_type": "wedge",
- "cluster": 3,
+ "cluster": 2,
  "body": {
   "length": 66,
   "width": 70,
