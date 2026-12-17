@@ -80,6 +80,7 @@ def test_camera_views():
     assert [L.cam_name(i) for i in L.allowed("bottom")] == ["bottom"]
     assert all(L.cam_name(i).startswith("front_left_iso") for i in L.allowed("front_left_iso"))
     assert all("elevation 45" in L.cam_name(i) for i in L.allowed("front_left_iso", 45))
+    assert any("elevation 35" in L.cam_name(i) for i in L.allowed("front_left_iso"))  # hand-held photo ring
     assert all(L.cam_name(i).startswith("front") for i in L.allowed("front"))
     rj = {"view": {"a.jpg": "rear"}}
     assert L.photo_view(rj, {"image": "reference/a.jpg"})[0] == "rear"
