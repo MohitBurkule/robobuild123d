@@ -198,7 +198,8 @@ def render_present(ctx):
     return out
 
 
-PART_VIEW = ("part_", "section_", "compare_")  # single-part and section renders do not show the wiring by design
+PART_VIEW = ("part_", "section_", "compare_", "likeness_", "diff_")  # single-part / section renders and photo
+# overlays (`robot likeness` / `robot diff-photo` write likeness_*.png / diff_*.png) do not show the wiring by design
 
 
 def render_dirs(spec):
