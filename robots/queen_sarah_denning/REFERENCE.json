@@ -11,7 +11,7 @@
  ],
  "view": {
   "queen_sarah_denning.aws69.webp": "front",
-  "queen_sarah_denning.aws70.webp": "top",
+  "queen_sarah_denning.aws70.webp": "front",
   "queen_sarah_denning.aws71.webp": "front"
  },
  "elevation": {
@@ -20,6 +20,6 @@
   "queen_sarah_denning.aws71.webp": 25
  },
  "view_source": {
-  "queen_sarah_denning.aws70.webp": "user camera pick (azimuth 90, elevation 90); replaces the automatic label"
+  "queen_sarah_denning.aws70.webp": "photo read: the camera looks down steeply from the FRONT (the clear front lip is at the bottom edge of the frame and the deck foreshortens toward the rear, which a plan view cannot show): front at the highest grid ring (45), not top"
  }
 }
