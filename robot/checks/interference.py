@@ -39,18 +39,15 @@ def allowed_depth(r, a, b) -> float:
                 allow = max(allow, 0.8)
             if x.weapon is not None and (x.weapon.motor == y.id or x.weapon.locking_bar == y.id):
                 allow = max(allow, 1.0e3)
-        # the fixed and rotating halves of one bought outrunner (catalog `rotor_part`) turn inside the motor's own gap
-        ca, cb = (r.parts[x.part_idx].cat if x.part_idx is not None and x.part_idx < len(r.parts) else None for x in (a, b))
-        for x, y in ((ca, cb), (cb, ca)):
-            if x is not None and y is not None and x.props.get("rotor_part") == y.id:
-                allow = max(allow, 1.0e3)
     for x, y in ((a, b), (b, a)):
         if x.fastener:
             f = next((f for f in r.spec.fasteners if f.id == x.id), None)
             if f is not None and f.threads_into == y.id:
                 py = part(y)
-                if py is not None and py.kind in ("insert", "nut", "motor", "weapon_motor"):
-                    return INF  # modelled solid (brass fills its bore; COTS threads are not modelled): other checks own it
+                cy = r.parts[y.part_idx].cat if y.part_idx is not None and y.part_idx < len(r.parts) else None
+                if py is not None and (py.kind in ("insert", "nut", "motor", "weapon_motor") or cy is not None
+                                       or getattr(py, "process", None) == "cots"):
+                    return INF  # modelled solid (brass fills its bore; a bought part's tapped holes are not modelled)
                 # threads cut only the ring between the pilot and the major diameter; a screw in solid material (no
                 # pilot) overlaps by its whole radius (scythe_classic rim posts, 2026-11-17)
                 try:
