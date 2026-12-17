@@ -14,3 +14,16 @@ Each entry: what kept going wrong, and the shared fix (tool or hint). Add yours;
   Fix: `shell_wall ... --pocket-shrink 1.0`.
 - Clusterbots (goobers 89/38 g, termite_cluster 108/50 g, tip_and_pit 89/75 g) were built with full-size parts
   (N20, 2S 180 mAh, Malenki): no wall trick fixes that. Pick N10 drive + 1S cell from the start for bots under 80 g.
+
+## Ref PRs 148-175, batch 3 (what blocked the drafts)
+- Round-4 hinged weapons (lifters, axes, claws) often rest 0.6-1.6 mm inside the chassis or a cross bar
+  (`proxy.sweep ... at 0.0`), and mirrored arms get one servo only (`power.weapon_motor` on the twin). Check
+  `robot probe spec.json --joint ARM` first; cut a slot (box over the arm's x band) instead of guessing; give each
+  arm its own actuator or join the twins with `fused_with`/`parent` so one servo drives both.
+- An axe declared 0..80 about +x swung BACKWARDS into the floor (dantomthor). Check the sweep direction: a point
+  at +z goes to -y under a positive turn about +x; an axe leaning back needs axis [-1, 0, 0].
+- A moving part's head/tool built as a separate part with no `parent` stays behind when the arm moves; give it
+  `parent` (+ `fused_with` if it is one print).
+- Photos the camera grid cannot represent (elevation 70, close wide-angle shots, two robots overlapping, two
+  photos of different front setups) leave likeness 0.6-0.75 however the model is shaped. Say so in the PR rather
+  than distorting the model or relabelling against the camera audit.
