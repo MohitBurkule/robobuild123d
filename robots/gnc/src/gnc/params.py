@@ -200,7 +200,7 @@ CRADLE_Z1 = SERVO_Z + SERVO_T / 2 - 2.0     # cradle walls rise to 2 mm below th
 # --- arm + rake head (built in the pivot frame: arm along local +Y, rotated to ARM_REST_DEG about X)
 # Under Rot(110, 0, 0): local +Y points UP (+Z) and slightly BACK (-Y); local -Z points FORWARD (+Y) and slightly DOWN (-Z);
 # local +Z points BACKWARD (-Y) and slightly UP (+Z).
-ARM_REST_DEG = 110.0                        # PHOTO: arm bar leans back ~20 deg from vertical
+ARM_REST_DEG = 125.0                        # PHOTO: arm bar leans back ~20 deg from vertical
 ARM_MIN_DEG = -80.0                         # swing forward (hammer / grab stroke)
 HUB_R_ARM = 4.6
 HUB_X0 = SERVO_FACE_X + 0.3

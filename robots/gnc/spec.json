@@ -10,6 +10,14 @@
   "cells": 2
  },
  "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/ref.png",
+   "mask": "reference/ref_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
  "claims": [
   {
    "id": "c_mass",
@@ -69,8 +77,8 @@
     }
    },
    "at": [
-    30.0,
-    -9.5,
+    25.5,
+    -12.0,
     22.75
    ],
    "rot": [
@@ -95,8 +103,8 @@
     }
    },
    "at": [
-    -30.0,
-    -9.5,
+    -25.5,
+    -12.0,
     22.75
    ],
    "rot": [
@@ -122,9 +130,9 @@
     }
    },
    "at": [
-    39.5,
+    33.5,
     30.3267,
-    13.8859
+    15.8806
    ],
    "rot": [
     -14.0,
@@ -149,9 +157,9 @@
     }
    },
    "at": [
-    -39.5,
+    -33.5,
     30.3267,
-    13.8859
+    15.8806
    ],
    "rot": [
     -14.0,
@@ -163,7 +171,11 @@
   },
   {
    "id": "arm",
-   "kind": "other",
+   "kind": "weapon",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
    "material": "petg",
    "process": "fdm",
    "print_orientation": "+x",
@@ -181,7 +193,7 @@
     10.15
    ],
    "rot": [
-    110.0,
+    140.0,
     0.0,
     0.0
    ],
@@ -220,7 +232,7 @@
     }
    },
    "at": [
-    49.5,
+    43.5,
     12.5,
     13.0
    ],
@@ -238,7 +250,7 @@
      0.0
     ],
     "pivot": [
-     49.5,
+     43.5,
      12.5,
      13.0
     ],
@@ -255,7 +267,7 @@
    "retained": "press_fit",
    "exposed": "outboard N10 gearbox face sits in the axial motor insertion pocket behind the wheel web, shielded in combat by the 26 mm TPU wheel [expires 2027-12-31]",
    "at": [
-    32.65,
+    26.65,
     12.5,
     13.0
    ],
@@ -282,7 +294,7 @@
     }
    },
    "at": [
-    49.5,
+    43.5,
     -30.0,
     13.0
    ],
@@ -300,7 +312,7 @@
      0.0
     ],
     "pivot": [
-     49.5,
+     43.5,
      -30.0,
      13.0
     ],
@@ -317,7 +329,7 @@
    "retained": "press_fit",
    "exposed": "outboard N10 gearbox face sits in the axial motor insertion pocket behind the wheel web, shielded in combat by the 26 mm TPU wheel [expires 2027-12-31]",
    "at": [
-    32.65,
+    26.65,
     -30.0,
     13.0
    ],
@@ -344,7 +356,7 @@
     }
    },
    "at": [
-    -49.5,
+    -43.5,
     12.5,
     13.0
    ],
@@ -362,7 +374,7 @@
      0.0
     ],
     "pivot": [
-     -49.5,
+     -43.5,
      12.5,
      13.0
     ],
@@ -379,7 +391,7 @@
    "retained": "press_fit",
    "exposed": "outboard N10 gearbox face sits in the axial motor insertion pocket behind the wheel web, shielded in combat by the 26 mm TPU wheel [expires 2027-12-31]",
    "at": [
-    -32.65,
+    -26.65,
     12.5,
     13.0
    ],
@@ -406,7 +418,7 @@
     }
    },
    "at": [
-    -49.5,
+    -43.5,
     -30.0,
     13.0
    ],
@@ -424,7 +436,7 @@
      0.0
     ],
     "pivot": [
-     -49.5,
+     -43.5,
      -30.0,
      13.0
     ],
@@ -441,7 +453,7 @@
    "retained": "press_fit",
    "exposed": "outboard N10 gearbox face sits in the axial motor insertion pocket behind the wheel web, shielded in combat by the 26 mm TPU wheel [expires 2027-12-31]",
    "at": [
-    -32.65,
+    -26.65,
     -30.0,
     13.0
    ],
@@ -460,7 +472,7 @@
    "retained": "press_fit",
    "exposed": "as shown in the reference photo, the CS07 micro servo sits openly in the central channel cradle between the twin pods under the overhead rake arm [expires 2027-12-31]",
    "at": [
-    -4.35,
+    -1.35,
     -12.0,
     10.15
    ],
@@ -478,7 +490,7 @@
    "catalog": "lipo_2s_180",
    "retained": "tape",
    "at": [
-    30.0,
+    25.5,
     -8.75,
     9.1
    ],
@@ -496,7 +508,7 @@
    "catalog": "malenki_nano",
    "retained": "tape",
    "at": [
-    -34.1,
+    -28.1,
     -8.75,
     6.6
    ],
@@ -515,7 +527,7 @@
    "tool_free": true,
    "marked": true,
    "at": [
-    -20.8,
+    -17.8,
     -8.75,
     18.55
    ],
@@ -532,8 +544,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    20.0,
-    -39.0,
+    17.0,
+    -44.0,
     20.0
    ],
    "rot": [
@@ -549,7 +561,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    20.0,
+    17.0,
     21.0,
     20.0
    ],
@@ -566,9 +578,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    39.5,
+    33.5,
     32.5608,
-    9.6187
+    11.6133
    ],
    "rot": [
     -14.0,
@@ -583,9 +595,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    39.5,
+    33.5,
     36.8301,
-    8.5543
+    10.5489
    ],
    "rot": [
     -14.0,
@@ -600,8 +612,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -20.0,
-    -39.0,
+    -17.0,
+    -44.0,
     20.0
    ],
    "rot": [
@@ -617,7 +629,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -20.0,
+    -17.0,
     21.0,
     20.0
    ],
@@ -634,9 +646,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -39.5,
+    -33.5,
     32.5608,
-    9.6187
+    11.6133
    ],
    "rot": [
     -14.0,
@@ -651,9 +663,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -39.5,
+    -33.5,
     36.8301,
-    8.5543
+    10.5489
    ],
    "rot": [
     -14.0,
@@ -670,8 +682,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    20.0,
-    -39.0,
+    17.0,
+    -44.0,
     23.5
    ],
    "dir": [
@@ -704,7 +716,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    20.0,
+    17.0,
     21.0,
     23.5
    ],
@@ -738,9 +750,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    39.5,
+    33.5,
     33.4317,
-    13.1118
+    15.1064
    ],
    "dir": [
     0.0,
@@ -772,9 +784,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    39.5,
+    33.5,
     37.701,
-    12.0473
+    14.0419
    ],
    "dir": [
     0.0,
@@ -806,8 +818,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -20.0,
-    -39.0,
+    -17.0,
+    -44.0,
     23.5
    ],
    "dir": [
@@ -840,7 +852,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -20.0,
+    -17.0,
     21.0,
     23.5
    ],
@@ -874,9 +886,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -39.5,
+    -33.5,
     33.4317,
-    13.1118
+    15.1064
    ],
    "dir": [
     0.0,
@@ -908,9 +920,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -39.5,
+    -33.5,
     37.701,
-    12.0473
+    14.0419
    ],
    "dir": [
     0.0,
@@ -955,12 +967,12 @@
     ],
     [
      23.0,
-     -39.5,
+     -44.5,
      6.5
     ],
     [
      -21.0,
-     -39.5,
+     -44.5,
      6.5
     ]
    ]
@@ -985,12 +997,12 @@
    "via": [
     [
      -21.0,
-     -40.0,
+     -45.0,
      9.5
     ],
     [
      21.0,
-     -40.0,
+     -45.0,
      9.5
     ],
     [
@@ -1011,12 +1023,12 @@
    "via": [
     [
      -21.0,
-     -38.5,
+     -43.5,
      9.5
     ],
     [
      20.5,
-     -38.5,
+     -43.5,
      9.5
     ],
     [

@@ -103,7 +103,8 @@ parts = [
     },
     {
         "id": "arm",
-        "kind": "other",
+        "kind": "weapon",
+        "weapon": {"kind": "lifter", "motor": "servo"},
         "material": P.ARM_MAT,
         "process": "fdm",
         "print_orientation": "+x",
@@ -436,6 +437,7 @@ spec = {
     "locomotion": "wheeled",
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "can_run_inverted": False,
+    "reference": [{"image": "reference/ref.png", "mask": "reference/ref_mask.png", "view": "iso", "approximate": True}],
     "claims": [
         {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
         {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0},
