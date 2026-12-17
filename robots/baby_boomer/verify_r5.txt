@@ -1,0 +1,60 @@
+  [cached] integrity 0.00s
+  [proxy] wiring 1.14s
+  [cached] mass 0.00s
+  [proxy] interference 0.16s
+  [cached] connections 0.00s
+  [cached] legal 0.00s
+  [cached] fasteners 0.00s
+  [cached] power 0.00s
+  [cached] tension 0.00s
+  [cached] targets 0.00s
+  [cached] fight 0.00s
+  [cached] shape 0.00s
+  [cached] dynamics 0.00s
+  [cached] strength 0.00s
+  [cached] printability 0.00s
+  [cached] process 0.00s
+  [cached] electrical 0.00s
+  [cached] physics 0.00s
+  [proxy] assembly 0.11s
+  [cached] plausibility 0.00s
+  [cached] cots 0.00s
+  [cached] fit 0.00s
+  [cached] bom 0.00s
+  [cached] wire_review 0.00s
+  [cached] fastener_record 0.00s
+  [cached] likeness 0.00s
+  [cached] photopose 0.00s
+  [cached] drive_recess 0.00s
+  [cached] belt_wrap 0.00s
+  [cached] retention 0.00s
+  [cached] waiver_audit 0.00s
+  [cached] geom 0.00s
+  [cached] dfm 0.00s
+  [cached] realworld 0.00s
+baby boomer: ok=True 0 blockers in 0 root causes, mass 142.5/150 g
+MASS BUDGET:
+  mass 142.5 g of 150 g (+7.5 g margin)
+    chassis                    54.53 g  fills 39% of its box
+    el_battery                 12.50 g  fills 100% of its box
+    dm_wheel_l0                 9.70 g  fills 66% of its box
+    dm_wheel_r0                 9.70 g  fills 66% of its box
+    dm_wheel_l1                 9.70 g  fills 66% of its box
+    dm_wheel_r1                 9.70 g  fills 66% of its box
+    wa_act                      7.50 g  fills 67% of its box
+    flipper                     5.43 g  fills 8% of its box
+    el_rx_esc                   3.50 g  fills 100% of its box
+    fork_0                      2.47 g  fills 6% of its box
+    fork_1                      2.47 g  fills 6% of its box
+    wheel_l0                    2.26 g  fills 57% of its box
+    wheel_r0                    2.26 g  fills 57% of its box
+    wheel_l1                    2.26 g  fills 57% of its box
+    wheel_r1                    2.26 g  fills 57% of its box
+    dt_hub_wheel_l0             0.86 g  fills 64% of its box
+    dt_hub_wheel_r0             0.86 g  fills 64% of its box
+    dt_hub_wheel_l1             0.86 g  fills 64% of its box
+    dt_hub_wheel_r1             0.86 g  fills 64% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    mass.may_be_over: 142.5 g (range 122.1 to 162.9 g) against the 150 g limit; 5.4 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 8 hit / 0 miss, group 31 hit / 0 miss, inside 8 hit / 0 miss, overlap 919 hit / 0 miss, part_geom 20 hit / 0 miss
