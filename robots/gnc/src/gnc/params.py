@@ -147,7 +147,7 @@ FORK_TIP_L = 9.0
 FORK_TIP_PEAK_DY = 1.2
 FORK_TIP_PEAK_Z = 3.2
 FORK_TIP_GAP = 0.6                         # tine tip above the floor
-FORK_RUN = 36.0                            # horizontal reach ahead of the front plow
+FORK_RUN = 50.0                            # horizontal reach ahead of the front plow
 FORK_DEG = 14.0                            # tine slope
 FORK_SEAT_L = 11.0                         # length of the sloped seat inside the front plow block
 FORK_BOLT_S = (3.2, 7.6)                   # bolt stations along the tine from its root (4.4 mm apart, >= 3.2 mm from root)
@@ -196,19 +196,20 @@ PIVOT_Z = SERVO_Z
 CRADLE_WALL = WALL
 CRADLE_X1 = SERVO_X + SERVO_EAR_Z0 - CLEAR  # cradle end walls stop under the ear flange
 CRADLE_Z1 = SERVO_Z + SERVO_T / 2 - 2.0     # cradle walls rise to 2 mm below the servo top
+SERVO_LEAD_X = -4.35                        # servo_cs07 `signal` port X in the lying-on-its-side pose (from the catalog port)
 
 # --- arm + rake head (built in the pivot frame: arm along local +Y, rotated to ARM_REST_DEG about X)
 # Under Rot(110, 0, 0): local +Y points UP (+Z) and slightly BACK (-Y); local -Z points FORWARD (+Y) and slightly DOWN (-Z);
 # local +Z points BACKWARD (-Y) and slightly UP (+Z).
-ARM_REST_DEG = 110.0                        # PHOTO: arm bar leans back ~20 deg from vertical
+ARM_REST_DEG = 115.0                        # PHOTO: arm bar leans back ~20 deg from vertical
 ARM_MIN_DEG = -80.0                         # swing forward (hammer / grab stroke)
 HUB_R_ARM = 4.6
 HUB_X0 = SERVO_FACE_X + 0.3
 HUB_X1 = POD_XI - 1.2
 ARM_X = (HUB_X0 + HUB_X1) / 2
 ARM_T = HUB_X1 - HUB_X0                     # arm hub width along X
-ARM_BAR_X1 = 8.5                            # right-hand (+X) face of the central arm post
-ARM_L = 52.0                                # pivot to ring centre along local +Y
+ARM_BAR_X1 = 14.0                            # right-hand (+X) face of the central arm post
+ARM_L = 75.0                                # pivot to ring centre along local +Y
 ARM_W = 9.2                                 # PHOTO: thick sturdy arm bar in side view
 ARM_ROOT_W = 8.4
 HEAD_W = 76.0                               # PHOTO: 5-tine rake width spanning across the pods

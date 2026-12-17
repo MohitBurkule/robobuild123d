@@ -113,6 +113,7 @@ parts = [
         "rot": [P.ARM_REST_DEG, 0.0, 0.0],
         "rotates_with": "arm",
         "actuated_by": "servo",
+        "weapon": {"kind": "grabber", "motor": "servo_cs07"},
         "joint": {
             "kind": "revolute",
             "axis": [1.0, 0.0, 0.0],
@@ -368,7 +369,7 @@ wires = [
         "kind": "power",
         "slack_mm": 8.0,
         "rotor_ok": ROTOR_OK,
-        "via": r3([[23.0, -23.0, 6.5], [23.0, P.POD_Y0 + 5.5, 6.5], [-21.0, P.POD_Y0 + 5.5, 6.5]]),
+        "via": r3([[19.3, -15.0, 8.0], [19.3, -36.0, 7.0], [19.3, P.POD_Y0 + 5.5, 6.5], [-21.0, P.POD_Y0 + 5.5, 6.5]]),
     },
     {
         "id": "w_sw_esc",
@@ -378,6 +379,7 @@ wires = [
         "kind": "power",
         "slack_mm": 6.0,
         "rotor_ok": ROTOR_OK,
+        "via": [[-30.1, -21.9, 10.5], [-30.1, -21.9, 6.6]],
     },
     {
         "id": "w_esc_mfl",
@@ -387,7 +389,7 @@ wires = [
         "kind": "motor",
         "slack_mm": 8.0,
         "rotor_ok": ROTOR_OK,
-        "via": r3([[-21.0, P.POD_Y0 + 5.0, 9.5], [21.0, P.POD_Y0 + 5.0, 9.5], [23.0, P.WHEEL_YF, 6.5]]),
+        "via": r3([[-38.1, 4.4, 6.6], [-38.1, 4.4, 10.5], [-24.0, -22.0, 10.5], [-21.0, P.POD_Y0 + 5.0, 9.5], [20.0, P.POD_Y0 + 5.0, 9.5], [20.0, P.WHEEL_YF, 10.0]]),
     },
     {
         "id": "w_mfl_mrl",
@@ -397,7 +399,7 @@ wires = [
         "kind": "motor",
         "slack_mm": 6.0,
         "rotor_ok": ROTOR_OK,
-        "via": r3([[-21.0, P.POD_Y0 + 6.5, 9.5], [20.5, P.POD_Y0 + 6.5, 9.5], [20.5, P.WHEEL_YR, 13.0]]),
+        "via": r3([[-38.1, 4.4, 6.6], [-38.1, 4.4, 10.5], [-24.0, -22.0, 10.5], [-21.0, P.POD_Y0 + 6.5, 9.5], [20.5, P.POD_Y0 + 6.5, 9.5], [20.5, P.WHEEL_YR, 13.0]]),
     },
     {
         "id": "w_esc_mfr",
@@ -407,6 +409,7 @@ wires = [
         "kind": "motor",
         "slack_mm": 6.0,
         "rotor_ok": ROTOR_OK,
+        "via": [[-38.1, -21.9, 6.6], [-38.1, -21.9, 10.5], [-24.0, -10.0, 11.0]],
     },
     {
         "id": "w_mfr_mrr",
@@ -425,6 +428,7 @@ wires = [
         "kind": "signal",
         "slack_mm": 6.0,
         "rotor_ok": ROTOR_OK,
+        "via": [[-30.1, 4.4, 6.6], [-30.1, 4.4, 10.5], [-20.0, -26.5, 10.15], [-6.5, -26.5, 11.5], [-4.35, -25.0, 11.5]],
         "external": "as visible in the reference photo, the servo signal lead exits the right pod inner wall slot into the central channel to plug into the exposed CS07 servo [expires 2027-12-31]",
     },
 ]
@@ -436,6 +440,7 @@ spec = {
     "locomotion": "wheeled",
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "can_run_inverted": False,
+    "reference": [{"image": "reference/ref.png", "mask": "reference/ref_mask.png", "view": "iso", "approximate": True}],
     "claims": [
         {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
         {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0},

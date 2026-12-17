@@ -10,6 +10,14 @@
   "cells": 2
  },
  "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/ref.png",
+   "mask": "reference/ref_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
  "claims": [
   {
    "id": "c_mass",
@@ -124,7 +132,7 @@
    "at": [
     39.5,
     30.3267,
-    13.8859
+    17.3765
    ],
    "rot": [
     -14.0,
@@ -151,7 +159,7 @@
    "at": [
     -39.5,
     30.3267,
-    13.8859
+    17.3765
    ],
    "rot": [
     -14.0,
@@ -181,12 +189,16 @@
     10.15
    ],
    "rot": [
-    110.0,
+    115.0,
     0.0,
     0.0
    ],
    "rotates_with": "arm",
    "actuated_by": "servo",
+   "weapon": {
+    "kind": "grabber",
+    "motor": "servo_cs07"
+   },
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -568,7 +580,7 @@
    "at": [
     39.5,
     32.5608,
-    9.6187
+    13.1093
    ],
    "rot": [
     -14.0,
@@ -585,7 +597,7 @@
    "at": [
     39.5,
     36.8301,
-    8.5543
+    12.0449
    ],
    "rot": [
     -14.0,
@@ -636,7 +648,7 @@
    "at": [
     -39.5,
     32.5608,
-    9.6187
+    13.1093
    ],
    "rot": [
     -14.0,
@@ -653,7 +665,7 @@
    "at": [
     -39.5,
     36.8301,
-    8.5543
+    12.0449
    ],
    "rot": [
     -14.0,
@@ -740,7 +752,7 @@
    "at": [
     39.5,
     33.4317,
-    13.1118
+    16.6024
    ],
    "dir": [
     0.0,
@@ -774,7 +786,7 @@
    "at": [
     39.5,
     37.701,
-    12.0473
+    15.5379
    ],
    "dir": [
     0.0,
@@ -876,7 +888,7 @@
    "at": [
     -39.5,
     33.4317,
-    13.1118
+    16.6024
    ],
    "dir": [
     0.0,
@@ -910,7 +922,7 @@
    "at": [
     -39.5,
     37.701,
-    12.0473
+    15.5379
    ],
    "dir": [
     0.0,
@@ -949,12 +961,17 @@
    "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]",
    "via": [
     [
-     23.0,
-     -23.0,
-     6.5
+     19.3,
+     -15.0,
+     8.0
     ],
     [
-     23.0,
+     19.3,
+     -36.0,
+     7.0
+    ],
+    [
+     19.3,
      -39.5,
      6.5
     ],
@@ -972,7 +989,19 @@
    "awg": 26,
    "kind": "power",
    "slack_mm": 6.0,
-   "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]"
+   "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]",
+   "via": [
+    [
+     -30.1,
+     -21.9,
+     10.5
+    ],
+    [
+     -30.1,
+     -21.9,
+     6.6
+    ]
+   ]
   },
   {
    "id": "w_esc_mfl",
@@ -984,19 +1013,34 @@
    "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]",
    "via": [
     [
+     -38.1,
+     4.4,
+     6.6
+    ],
+    [
+     -38.1,
+     4.4,
+     10.5
+    ],
+    [
+     -24.0,
+     -22.0,
+     10.5
+    ],
+    [
      -21.0,
      -40.0,
      9.5
     ],
     [
-     21.0,
+     20.0,
      -40.0,
      9.5
     ],
     [
-     23.0,
+     20.0,
      12.5,
-     6.5
+     10.0
     ]
    ]
   },
@@ -1009,6 +1053,21 @@
    "slack_mm": 6.0,
    "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]",
    "via": [
+    [
+     -38.1,
+     4.4,
+     6.6
+    ],
+    [
+     -38.1,
+     4.4,
+     10.5
+    ],
+    [
+     -24.0,
+     -22.0,
+     10.5
+    ],
     [
      -21.0,
      -38.5,
@@ -1033,7 +1092,24 @@
    "awg": 26,
    "kind": "motor",
    "slack_mm": 6.0,
-   "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]"
+   "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]",
+   "via": [
+    [
+     -38.1,
+     -21.9,
+     6.6
+    ],
+    [
+     -38.1,
+     -21.9,
+     10.5
+    ],
+    [
+     -24.0,
+     -10.0,
+     11.0
+    ]
+   ]
   },
   {
    "id": "w_mfr_mrr",
@@ -1052,6 +1128,33 @@
    "kind": "signal",
    "slack_mm": 6.0,
    "rotor_ok": "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]",
+   "via": [
+    [
+     -30.1,
+     4.4,
+     6.6
+    ],
+    [
+     -30.1,
+     4.4,
+     10.5
+    ],
+    [
+     -20.0,
+     -26.5,
+     10.15
+    ],
+    [
+     -6.5,
+     -26.5,
+     11.5
+    ],
+    [
+     -4.35,
+     -25.0,
+     11.5
+    ]
+   ],
    "external": "as visible in the reference photo, the servo signal lead exits the right pod inner wall slot into the central channel to plug into the exposed CS07 servo [expires 2027-12-31]"
   }
  ],

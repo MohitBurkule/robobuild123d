@@ -125,6 +125,9 @@ def _bridge():
     # lead slot for the servo cable through the right pod inner wall, beside the cradle
     lead = box_between(-POD_IN_XI - EPS, -POD_XI + EPS, SERVO_Y - SERVO_BODY_L / 2 - CHAN_W, SERVO_Y - SERVO_BODY_L / 2,
                        SERVO_Z - CHAN_H / 2, SERVO_Z + CHAN_H / 2)
+    # U-notch in the rear cradle wall behind the servo's signal-lead exit, open to the top so the lead drops in
+    lead = lead + box_between(SERVO_LEAD_X - 1.6, SERVO_LEAD_X + 1.6, yb0 - CRADLE_WALL - EPS, yb0 + EPS,
+                              SERVO_Z - 1.6, CRADLE_Z1 + EPS)
     return floor + xbar + walls, chan, lead
 
 

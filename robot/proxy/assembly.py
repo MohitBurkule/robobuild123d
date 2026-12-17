@@ -64,6 +64,9 @@ def replay(ctx, steps):
             b = w.bodies[i]
             members = [i] if b.fastener else [k for k in asm.group(ctx, b.id, present) if present[k]]
             res = asm.slide(ctx, members, present, d / np.linalg.norm(d))
+            if res[0] != "ok" and b.fastener and (asm.shank_clears(ctx, i, present) or asm.loose_exit(ctx, i, present)):
+                res = ("ok",)  # the full run's two-leg exit (back out along the axis, then sideways): the step's `dir`
+                #                is only the second leg, so replay the same exit search instead of a straight slide
             if res[0] != "ok":
                 bad.append((b.id, f"its recorded way out ({', '.join(f'{x:.0f}' for x in d)}) now hits `{w.bodies[res[1]].id}` after {res[2]:.1f} mm"))
             for k in members:
