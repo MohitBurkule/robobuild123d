@@ -32,3 +32,6 @@ Each entry: what kept going wrong, and the shared fix (tool or hint). Add yours;
 - Wheeled robots declared `locomotion: "wheels"` / `"walker"` and were judged against 225 g (delta_v 412 g looked
   "a bit heavy"). Fix: `mass.is_roller`: wheel/track words, unknown words and a walker with `wheel` parts are rollers
   (150 g); only a real walker/shuffler keeps 225 g.
+- Every build failed `likeness.silhouette`, partly because the user-picked photo cameras sit at elevation 35 and the
+  gate only had 25 / 45 rings (stronghold aws72: 0.73 at 25 vs 0.78 at 35, same model). Fix: a 35 deg ring; the
+  stock-template bar uses the same cameras, so the threshold is unchanged.
