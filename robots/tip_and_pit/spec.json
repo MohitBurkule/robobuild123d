@@ -1,7 +1,7 @@
 {
  "name": "tip and pit",
  "profile": "aws2025",
- "robot_type": "lifter",
+ "robot_type": "wedge",
  "locomotion": "roller",
  "kit_draft": true,
  "parts": [
@@ -66,15 +66,15 @@
            "shape": {
             "type": "box",
             "size": [
-             32.25,
+             24.5,
              12.5,
              10.5
             ]
            },
            "at": [
-            -2.4,
-            0.0,
-            0.0
+            -0.75,
+            0,
+            0
            ],
            "rot": [
             0.0,
@@ -123,15 +123,15 @@
            "shape": {
             "type": "box",
             "size": [
-             32.25,
+             24.5,
              12.5,
              10.5
             ]
            },
            "at": [
-            -2.4,
-            0.0,
-            0.0
+            -0.75,
+            0,
+            0
            ],
            "rot": [
             0.0,
@@ -175,14 +175,14 @@
         "shape": {
          "type": "box",
          "size": [
-          23.5,
-          16.5,
+          32.5,
+          19.5,
           5.5
          ]
         },
         "at": [
-         -0.487,
-         0.017,
+         0,
+         3,
          -9.489
         ],
         "rot": [
@@ -268,6 +268,27 @@
          90.0,
          0.0
         ]
+       },
+       {
+        "type": "place",
+        "at": [
+         0,
+         -1,
+         9.5
+        ],
+        "rot": [
+         0,
+         0,
+         0
+        ],
+        "shape": {
+         "type": "box",
+         "size": [
+          30.5,
+          13.5,
+          8.5
+         ]
+        }
        }
       ]
      },
@@ -319,9 +340,9 @@
            ]
           },
           "at": [
-           2.5,
-           0.0,
-           0.0
+           1.5,
+           0,
+           0
           ],
           "rot": [
            0.0,
@@ -371,9 +392,9 @@
            ]
           },
           "at": [
-           -2.5,
-           0.0,
-           0.0
+           -1.5,
+           0,
+           0
           ],
           "rot": [
            0.0,
@@ -423,9 +444,9 @@
            ]
           },
           "at": [
-           0.0,
-           2.5,
-           0.0
+           0,
+           1.5,
+           0
           ],
           "rot": [
            0.0,
@@ -475,9 +496,9 @@
            ]
           },
           "at": [
-           0.0,
-           -2.5,
-           0.0
+           0,
+           -1.5,
+           0
           ],
           "rot": [
            0.0,
@@ -527,9 +548,9 @@
            ]
           },
           "at": [
-           0.0,
-           0.0,
-           2.5
+           0,
+           0,
+           1.5
           ],
           "rot": [
            0.0,
@@ -579,9 +600,9 @@
            ]
           },
           "at": [
-           0.0,
-           0.0,
-           -2.5
+           0,
+           0,
+           -1.5
           ],
           "rot": [
            0.0,
@@ -597,15 +618,15 @@
          "shape": {
           "type": "box",
           "size": [
-           33.0,
-           23.0,
-           15.0
+           33.5,
+           16.5,
+           11.5
           ]
          },
          "at": [
-          -0.0,
-          0.0,
-          2.0
+          0,
+          -1,
+          9.5
          ],
          "rot": [
           0.0,
@@ -619,8 +640,8 @@
           "type": "box",
           "size": [
            47.025000000000006,
-           17.5,
-           15.5
+           15.5,
+           13.5
           ]
          },
          "at": [
@@ -640,8 +661,8 @@
           "type": "box",
           "size": [
            47.025000000000006,
-           17.500000000000004,
-           15.5
+           15.500000000000004,
+           13.5
           ]
          },
          "at": [
@@ -660,14 +681,14 @@
          "shape": {
           "type": "box",
           "size": [
-           28.5,
-           21.5,
-           10.5
+           37.5,
+           22.5,
+           8.5
           ]
          },
          "at": [
-          -0.487,
-          0.017,
+          0,
+          3,
           -9.489
          ],
          "rot": [
@@ -1389,28 +1410,54 @@
   },
   {
    "id": "plate",
-   "kind": "weapon",
-   "material": "nylon",
-   "process": "fdm",
+   "kind": "wedge",
+   "material": "polycarbonate",
+   "process": "sheet_bent",
    "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      44,
-      38,
-      2
-     ]
-    },
-    "at": [
-     0,
-     8,
-     16.0
-    ],
-    "rot": [
-     -18,
-     0,
-     0
+    "type": "union",
+    "items": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        44,
+        38,
+        1.0
+       ]
+      },
+      "at": [
+       0,
+       28.0,
+       1.8
+      ],
+      "rot": [
+       -57,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "at": [
+       0,
+       13.2,
+       17.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "shape": {
+       "type": "box",
+       "size": [
+        44,
+        8.4,
+        1.0
+       ]
+      }
+     }
     ]
    },
    "at": [
@@ -1423,27 +1470,10 @@
     0,
     0
    ],
-   "color": "#b9bdc2",
-   "weapon": {
-    "kind": "lifter"
-   },
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     0,
-     13.0
-    ],
-    "min": 0,
-    "max": 80,
-    "default": 0
-   },
-   "print_orientation": "+z"
+   "color": "#dfe8ec",
+   "print_orientation": "+z",
+   "retained": "tape",
+   "retained_reason": "bent sheet: an 8 mm tab lies flat on the lid and is taped down across its full 44 mm width; the front leaf hangs to the floor and lifts freely on the tape hinge (passive, no actuator)"
   },
   {
    "id": "dt_hub_wheel_l0",
@@ -1932,7 +1962,7 @@
     0,
     0
    ],
-   "catalog": "bbb_n20_600rpm",
+   "catalog": "bbb_n10_600rpm",
    "retained": "press_fit",
    "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
    "ratings": {
@@ -1952,7 +1982,7 @@
     0,
     180
    ],
-   "catalog": "bbb_n20_600rpm",
+   "catalog": "bbb_n10_600rpm",
    "retained": "press_fit",
    "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
    "ratings": {
@@ -1963,25 +1993,25 @@
    "id": "el_battery",
    "kind": "battery",
    "at": [
-    -0.0,
-    0.0,
-    2.0
+    0,
+    -1,
+    9.5
    ],
    "rot": [
     0,
     0,
     0
    ],
-   "catalog": "lipo_2s_180",
-   "retained": "velcro",
-   "retained_reason": "velcro pad on the pocket floor; the closed pocket (0.25 mm per side) stops it moving"
+   "catalog": "lipo_1s_300",
+   "retained": "pocket",
+   "retained_reason": "captured on all six faces by its printed pocket above the motors (0.25 mm per side)"
   },
   {
    "id": "el_rx_esc",
    "kind": "esc",
    "at": [
-    -0.487,
-    0.017,
+    0,
+    3,
     -9.489
    ],
    "rot": [
@@ -1989,7 +2019,7 @@
     0,
     0
    ],
-   "catalog": "malenki_nano",
+   "catalog": "bbb_malenki_nano",
    "retained": "pocket",
    "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side)"
   },
@@ -2133,8 +2163,7 @@
  ],
  "electronics": {
   "failsafe": true,
-  "weapon_remote_disable": true,
   "radio": "2.4 GHz",
-  "cells": 2
+  "cells": 1
  }
 }
