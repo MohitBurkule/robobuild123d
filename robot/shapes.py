@@ -42,6 +42,10 @@ def validate(s, depth=0, n=None) -> None:
     if not isinstance(s, dict) or "type" not in s:
         raise ShapeError("shape must be an object with a `type`")
     t = s["type"]
+    if t not in ("place",) and any(abs(float(v)) > 1e-9 for k in ("at", "rot") for v in (s.get(k) or [])
+                                   if isinstance(v, (int, float))):
+        raise ShapeError(f"`at`/`rot` on a bare `{t}` is ignored (every shape is centred on its own origin): wrap it "
+                         f'as {{"type": "place", "shape": {{"type": "{t}", ...}}, "at": [...], "rot": [...]}}')
 
     def pos(name, v):
         try:
