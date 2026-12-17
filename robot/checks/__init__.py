@@ -287,6 +287,11 @@ def _group_key(name, r, opts, base_key):
     if name == "photopose":  # reads <robot>/pose/*.json
         from . import photopose
         return cache.h("group", name, base_key, photopose.folder_key(r.spec))
+    if name == "wire_review":  # wire.render_wires / render_count read the render records next to the spec
+        from . import wire_review
+        recs = sorted((str(f), f.stat().st_mtime_ns, f.stat().st_size)
+                      for d in wire_review.render_dirs(r.spec) for f in d.glob("*.png*"))
+        return cache.h("group", name, base_key, json.dumps(recs))
     return cache.h("group", name, base_key)
 
 

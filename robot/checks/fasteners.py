@@ -171,6 +171,16 @@ def run(ctx):
                 # A standard hex nut (height m ~ 0.8 d) is sized to strip after the bolt breaks: the whole nut is the
                 # engagement. 1.5 d is for threads cut or inserted into the parent material.
                 need = min(need, NUT_ENGAGEMENT_D * d, (phi - plo) - 0.05)   # a thin nut (DIN 439, 0.5 d) is fully engaged at its height
+            if tp is not None and tp.kind not in ("motor", "weapon_motor") and getattr(tp, "catalog", None):
+                from .. import catalog as _cat
+                try:
+                    ce = _cat.find(tp.catalog)
+                except Exception:  # noqa: BLE001 - an unknown id is reported by cots/validity
+                    ce = None
+                if ce is not None and (ce.props or {}).get("half_of"):
+                    # the rotating bell of a split catalog outrunner (`__bell`): its top holes are the motor maker's
+                    # threads, the same case as below
+                    need = min(need, 0.8 * d)
             if tp is not None and tp.kind in ("motor", "weapon_motor"):
                 # Face screws into a motor's own threaded holes: the hole depth is set by the motor maker, so
                 # arch.motor_face_bolts judges them (>= 0.8 d, <= the usable depth); 1.5 d would run into the windings.
