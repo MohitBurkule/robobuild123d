@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/agentA/robots/expandabot/spec.json",
- "rendered_at": 1797509825.7720635,
+ "spec": "/home/user/wt_d/robots/expandabot/spec.json",
+ "rendered_at": 1797510925.2929585,
  "bodies": [
   "tub",
   "lid",
