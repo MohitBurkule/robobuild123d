@@ -27,3 +27,8 @@ Each entry: what kept going wrong, and the shared fix (tool or hint). Add yours;
 - Photos the camera grid cannot represent (elevation 70, close wide-angle shots, two robots overlapping, two
   photos of different front setups) leave likeness 0.6-0.75 however the model is shaped. Say so in the PR rather
   than distorting the model or relabelling against the camera audit.
+
+## Ref PRs 108-147, batch 1 (stronghold, ant_ratchet, delta_v, ice_breaker_junior, ...)
+- Wheeled robots declared `locomotion: "wheels"` / `"walker"` and were judged against 225 g (delta_v 412 g looked
+  "a bit heavy"). Fix: `mass.is_roller`: wheel/track words, unknown words and a walker with `wheel` parts are rollers
+  (150 g); only a real walker/shuffler keeps 225 g.
