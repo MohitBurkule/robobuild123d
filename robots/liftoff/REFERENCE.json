@@ -13,5 +13,8 @@
  },
  "view_source": {
   "liftoff.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "mask_thr": {
+  "liftoff.aws76.webp": 10
  }
 }
