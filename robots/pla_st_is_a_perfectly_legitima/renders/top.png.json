@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_pla_st_is_a_perfectly_legitima/robots/pla_st_is_a_perfectly_legitima/spec.json",
- "rendered_at": 1795038946.8451824,
+ "spec": "/tmp/pr_171/robots/pla_st_is_a_perfectly_legitima/spec.json",
+ "rendered_at": 1797516483.5808306,
  "bodies": [
   "chassis",
   "wheel_l0",
@@ -9,8 +9,6 @@
   "wheel_r1",
   "arm",
   "wedge",
-  "wedge_wing_l",
-  "wedge_wing_r",
   "dt_hub_wheel_l0",
   "dt_hub_wheel_r0",
   "dt_hub_wheel_l1",
@@ -21,7 +19,95 @@
   "dm_wheel_r1",
   "el_battery",
   "el_rx_esc",
-  "el_switch"
+  "el_switch",
+  "el_servo_arm",
+  "fs_wedge_l",
+  "fs_wedge_r"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.013,
+    2.1799999999999997,
+    -1.989
+   ],
+   "to": [
+    -4.0,
+    -38.0,
+    -3.0
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    -38.0,
+    -3.0
+   ],
+   "to": [
+    -11.987,
+    26.517,
+    -4.489
+   ]
+  },
+  "w_m1": {
+   "from": [
+    11.013,
+    34.516999999999996,
+    -4.489
+   ],
+   "to": [
+    3.0199999999999996,
+    -25.699,
+    -0.004
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -11.987,
+    34.516999999999996,
+    -4.489
+   ],
+   "to": [
+    -3.0199999999999996,
+    -25.699,
+    -0.004
+   ]
+  },
+  "w_m3": {
+   "from": [
+    11.013,
+    34.516999999999996,
+    -4.489
+   ],
+   "to": [
+    3.0199999999999996,
+    14.301,
+    -0.004
+   ]
+  },
+  "w_m4": {
+   "from": [
+    -11.987,
+    34.516999999999996,
+    -4.489
+   ],
+   "to": [
+    -3.0199999999999996,
+    14.300999999999998,
+    -0.004
+   ]
+  },
+  "w_servo": {
+   "from": [
+    11.013,
+    26.517,
+    -4.489
+   ],
+   "to": [
+    -25.4,
+    -15.5,
+    13.2
+   ]
+  }
+ }
 }
