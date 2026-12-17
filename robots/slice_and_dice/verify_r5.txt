@@ -1,0 +1,30 @@
+slice and dice: ok=False 2 blockers in 2 root causes, mass 70.7/75 g
+1. [likeness.silhouette] `reference/slice_and_dice.aws64.webp`: best silhouette IoU 0.69 at camera front_right_iso (elevation 45, azimuth 60) (need 0.80: >= 0.8 and no worse than the closest stock template `hspin_bar` at 0.67). Regions (photo frame, left third first) 0.76 / 0.68 / 0.66: worst = rear third. Height/length 0.94 model vs 0.82 photo (too tall: lower it or lengthen it).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+2. [likeness.silhouette] `reference/slice_and_dice.aws72.webp`: best silhouette IoU 0.72 at camera front_right_iso (elevation 35, azimuth 60) (need 0.80: >= 0.8 and no worse than the closest stock template `hspin_bar` at 0.64). Regions (photo frame, left third first) 0.64 / 0.80 / 0.71: worst = front third. Height/length 0.80 model vs 0.83 photo (proportions ok).
+   fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+MASS BUDGET:
+  mass 70.7 g of 75 g (+4.3 g margin)
+    chassis                    17.83 g  fills 16% of its box
+    weapon_motor                8.60 g  fills 53% of its box
+    el_battery                  8.50 g  fills 100% of its box
+    dm_wheel_l0                 8.00 g  fills 64% of its box
+    dm_wheel_r0                 8.00 g  fills 64% of its box
+    weapon                      3.88 g  fills 98% of its box
+    el_wesc                     3.00 g  fills 100% of its box
+    el_rx_esc                   2.30 g  fills 99% of its box
+    wheel_l0                    2.26 g  fills 57% of its box
+    wheel_r0                    2.26 g  fills 57% of its box
+    dt_hub_wheel_l0             0.93 g  fills 69% of its box
+    dt_hub_wheel_r0             0.93 g  fills 69% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    lock_pin                    0.50 g  fills 23% of its box
+    bolt_wm0                    0.26 g  fills 38% of its box
+    bolt_wm1                    0.26 g  fills 38% of its box
+    bolt_wm2                    0.26 g  fills 38% of its box
+    bolt_wm3                    0.26 g  fills 38% of its box
+    eye_r                       0.11 g  fills 79% of its box
+    eye_l                       0.11 g  fills 79% of its box
+    mass.may_be_over: 70.7 g (range 62.1 to 79.2 g) against the 75 g limit; 3.2 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: distance 32 hit / 9 miss, group 0 hit / 31 miss, inside 15 hit / 7 miss, likeness 2 hit / 0 miss, min_gap 9 hit / 1 miss, overlap 185 hit / 10 miss, part_check 8 hit / 0 miss, part_geom 20 hit / 0 miss, ray 124 hit / 13 miss

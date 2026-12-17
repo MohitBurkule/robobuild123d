@@ -69,11 +69,11 @@
             ],
             [
              15,
-             33
+             33.0
             ],
             [
              -15,
-             33
+             33.0
             ]
            ],
            "height": 42.0
@@ -152,11 +152,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -240,11 +240,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -328,11 +328,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -416,11 +416,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -504,11 +504,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -592,11 +592,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -680,11 +680,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -768,11 +768,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -856,11 +856,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -944,11 +944,11 @@
                  ],
                  [
                   15,
-                  33
+                  33.0
                  ],
                  [
                   -15,
-                  33
+                  33.0
                  ]
                 ],
                 "height": 42.0
@@ -1128,19 +1128,19 @@
            ],
            [
             15,
-            33
+            33.0
            ],
            [
             11,
-            40
+            40.0
            ],
            [
             -11,
-            40
+            40.0
            ],
            [
             -15,
-            33
+            33.0
            ]
           ],
           "height": 2.0
@@ -1180,13 +1180,13 @@
           "type": "box",
           "size": [
            3,
-           28,
+           26.0,
            3
           ]
          },
          "at": [
           9.5,
-          26,
+          25.0,
           4.9
          ],
          "rot": [
@@ -1201,13 +1201,13 @@
           "type": "box",
           "size": [
            3,
-           28,
+           26.0,
            3
           ]
          },
          "at": [
           -9.5,
-          26,
+          25.0,
           4.9
          ],
          "rot": [
@@ -1485,7 +1485,7 @@
       },
       "at": [
        0,
-       28,
+       28.0,
        7.4
       ],
       "rot": [
@@ -1559,6 +1559,69 @@
        3.181980515339463,
        43.81801948466054,
        8.4
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        42,
+        22,
+        9.5
+       ]
+      },
+      "at": [
+       0,
+       -11,
+       0.75
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        4,
+        7,
+        4
+       ]
+      },
+      "at": [
+       -10,
+       2.5,
+       -2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        4,
+        9,
+        4
+       ]
+      },
+      "at": [
+       11,
+       10.5,
+       -1
       ],
       "rot": [
        0,
@@ -2467,11 +2530,11 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "catalog": "lipo_1s_300",
    "retained": "velcro",
-   "retained_reason": "velcro pad on the pocket floor; the closed pocket (0.25 mm per side) stops it moving",
+   "retained_reason": "velcro pad on the tub floor in the wiring bay; the pocket ends and the board above stop it moving",
    "volume_mm3": 3120.0
   },
   {
@@ -2483,13 +2546,13 @@
     4.25
    ],
    "rot": [
-    0,
+    180,
     0,
     0
    ],
    "catalog": "bbb_malenki_nano",
-   "retained": "pocket",
-   "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side)"
+   "retained": "velcro",
+   "retained_reason": "velcro pad on its ledge in the wiring bay; the roof 1.2 mm above and the bay walls stop it moving"
   },
   {
    "id": "el_switch",
@@ -2672,7 +2735,7 @@
       },
       "at": [
        0,
-       28,
+       28.0,
        0.40000000000000036
       ],
       "rot": [
@@ -2690,7 +2753,7 @@
       },
       "at": [
        0,
-       28,
+       28.0,
        8.9
       ],
       "rot": [
@@ -2933,13 +2996,13 @@
    "a": "el_battery",
    "b": "chassis",
    "method": "velcro",
-   "reason": "battery held by a velcro pad on the floor of its closed printed pocket, 0.25 mm per side"
+   "reason": "battery held by a velcro pad on the tub floor; the bay walls and the board above stop it sliding"
   },
   {
    "a": "el_rx_esc",
    "b": "chassis",
-   "method": "interlock",
-   "reason": "board captured in a closed printed pocket with 0.25 mm per side; the pocket walls stop it in every direction"
+   "method": "velcro",
+   "reason": "receiver/ESC board held by a velcro pad on its ledge over the battery; the roof and bay walls limit travel"
   },
   {
    "a": "el_switch",
