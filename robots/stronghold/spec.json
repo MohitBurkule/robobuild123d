@@ -124,10 +124,6 @@
                  [
                   72.0,
                   -12.5
-                 ],
-                 [
-                  70.0,
-                  -7
                  ]
                 ],
                 "height": 3.0
@@ -244,10 +240,6 @@
                  [
                   72.0,
                   -12.5
-                 ],
-                 [
-                  70.0,
-                  -7
                  ]
                 ],
                 "height": 3.0
@@ -5709,10 +5701,6 @@
       [
        72.0,
        -12.5
-      ],
-      [
-       70.0,
-       -7
       ]
      ],
      "height": 3.0
@@ -5731,8 +5719,8 @@
   },
   {
    "id": "arch_0",
-   "kind": "armor",
-   "material": "tpu",
+   "kind": "structure",
+   "material": "nylon",
    "process": "fdm",
    "color": "#111",
    "at": [
@@ -5825,10 +5813,6 @@
          [
           72.0,
           -12.5
-         ],
-         [
-          70.0,
-          -7
          ]
         ],
         "height": 3.0
@@ -5857,13 +5841,12 @@
      }
     ]
    },
-   "print_orientation": "+z",
-   "volume_mm3": 3728.0
+   "print_orientation": "+z"
   },
   {
    "id": "foot_0",
    "kind": "wedge",
-   "material": "tpu",
+   "material": "nylon",
    "process": "fdm",
    "color": "#1a1a1a",
    "at": [
@@ -5882,7 +5865,7 @@
      "type": "prism",
      "points": [
       [
-       32.0,
+       31.0,
        -12.5
       ],
       [
@@ -5894,7 +5877,7 @@
        1
       ],
       [
-       32.0,
+       31.0,
        1
       ]
      ],
@@ -5911,7 +5894,8 @@
      90
     ]
    },
-   "print_orientation": "+z"
+   "print_orientation": "+z",
+   "fused_with": "chassis"
   },
   {
    "id": "fork_1",
@@ -5949,10 +5933,6 @@
       [
        72.0,
        -12.5
-      ],
-      [
-       70.0,
-       -7
       ]
      ],
      "height": 3.0
@@ -5971,8 +5951,8 @@
   },
   {
    "id": "arch_1",
-   "kind": "armor",
-   "material": "tpu",
+   "kind": "structure",
+   "material": "nylon",
    "process": "fdm",
    "color": "#111",
    "at": [
@@ -6065,10 +6045,6 @@
          [
           72.0,
           -12.5
-         ],
-         [
-          70.0,
-          -7
          ]
         ],
         "height": 3.0
@@ -6097,13 +6073,12 @@
      }
     ]
    },
-   "print_orientation": "+z",
-   "volume_mm3": 3728.0
+   "print_orientation": "+z"
   },
   {
    "id": "foot_1",
    "kind": "wedge",
-   "material": "tpu",
+   "material": "nylon",
    "process": "fdm",
    "color": "#1a1a1a",
    "at": [
@@ -6122,7 +6097,7 @@
      "type": "prism",
      "points": [
       [
-       32.0,
+       31.0,
        -12.5
       ],
       [
@@ -6134,7 +6109,7 @@
        1
       ],
       [
-       32.0,
+       31.0,
        1
       ]
      ],
@@ -6151,11 +6126,12 @@
      90
     ]
    },
-   "print_orientation": "+z"
+   "print_orientation": "+z",
+   "fused_with": "chassis"
   },
   {
    "id": "pcb",
-   "kind": "armor",
+   "kind": "other",
    "material": "nylon",
    "process": "fdm",
    "color": "#1d6b3a",
@@ -6917,10 +6893,6 @@
          [
           72.0,
           -12.5
-         ],
-         [
-          70.0,
-          -7
          ]
         ],
         "height": 3.0
@@ -6961,8 +6933,7 @@
    ],
    "color": "#313339",
    "fused_with": "chassis",
-   "print_orientation": "+z",
-   "volume_mm3": 477.0
+   "print_orientation": "+z"
   },
   {
    "id": "dt_mount_fork_1",
@@ -7015,10 +6986,6 @@
          [
           72.0,
           -12.5
-         ],
-         [
-          70.0,
-          -7
          ]
         ],
         "height": 3.0
@@ -7059,8 +7026,7 @@
    ],
    "color": "#313339",
    "fused_with": "chassis",
-   "print_orientation": "+z",
-   "volume_mm3": 477.0
+   "print_orientation": "+z"
   },
   {
    "id": "dm_wheel_l0",
@@ -7308,16 +7274,16 @@
    "reason": "plate is let 1.4 mm deep into a printed slot cut to its shape in the chassis, held on both faces; the slot takes impact loads in shear"
   },
   {
-   "a": "arch_0",
-   "b": "chassis",
-   "method": "interlock",
-   "reason": "plate is let 0.9 mm deep into a printed slot cut to its shape in the chassis, held on both faces; the slot takes impact loads in shear"
-  },
-  {
    "a": "fork_1",
    "b": "chassis",
    "method": "interlock",
    "reason": "plate is let 1.4 mm deep into a printed slot cut to its shape in the chassis, held on both faces; the slot takes impact loads in shear"
+  },
+  {
+   "a": "arch_0",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "plate is let 0.9 mm deep into a printed slot cut to its shape in the chassis, held on both faces; the slot takes impact loads in shear"
   },
   {
    "a": "arch_1",
