@@ -3425,8 +3425,8 @@
         9.0
        ],
        [
-        18.0,
-        9.0
+        16.0,
+        12.0
        ],
        [
         22.0,
@@ -4771,8 +4771,8 @@
     0,
     0
    ],
-   "retained": "velcro",
-   "retained_reason": "velcro pad on the bay floor between the left gearmotors; the motor pockets either side stop it sliding"
+   "retained": "strap",
+   "retained_reason": "kapton-wrapped board held to the bay floor by a cable-tie strap through two slots; the motor pockets either side stop it sliding"
   },
   {
    "id": "lock_pin",
@@ -5082,8 +5082,8 @@
   {
    "a": "el_wesc",
    "b": "chassis",
-   "method": "velcro",
-   "reason": "velcro pad on the bay floor; the surrounding pocket walls stop it sliding in a hit"
+   "method": "interlock",
+   "reason": "board strapped to the bay floor with a cable tie through two floor slots; the gearmotor pockets either side stop it sliding in a hit"
   },
   {
    "a": "lock_pin",
