@@ -1,0 +1,71 @@
+{
+ "spec": "/tmp/agentD_wt/smart_ant_5/robots/smart_ant_5/spec.json",
+ "rendered_at": 1797511256.4217262,
+ "bodies": [
+  "chassis",
+  "wheel_l0",
+  "wheel_r0",
+  "lip",
+  "hinge_block",
+  "hinge_pin",
+  "dt_hub_wheel_l0",
+  "dt_hub_wheel_r0",
+  "dt_strut_lip",
+  "dm_wheel_l0",
+  "dm_wheel_r0",
+  "el_esc",
+  "el_switch",
+  "el_battery",
+  "bat_cradle"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -11.0,
+    -5.999999999999999,
+    -4.05
+   ],
+   "to": [
+    -3.5,
+    -13.5,
+    -5.06
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.5,
+    -13.5,
+    -5.06
+   ],
+   "to": [
+    15.75,
+    -3.1999999999999993,
+    -9.0
+   ]
+  },
+  "w_m1": {
+   "from": [
+    3.750000000000001,
+    28.8,
+    -9.0
+   ],
+   "to": [
+    10.5,
+    -36.0,
+    0.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    3.749999999999999,
+    -3.1999999999999993,
+    -9.0
+   ],
+   "to": [
+    -10.5,
+    -36.0,
+    0.0
+   ]
+  }
+ }
+}
