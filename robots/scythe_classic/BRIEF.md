@@ -1,8 +1,8 @@
 # Scythe - 150 g horizontal undercutter bar spinner (AWS 2025)
 
 > **Status:** the spec is generated from `make_spec.py` and verified (see README.md "Status" and STRUGGLES.md). Inner
-> tier: 3 blockers left (spin-up kick, runtime). Full tier: 35 structural blockers left. Numbers below are the masters
-> (mass estimate 137 g; the verifier measures 125 g). The first-draft numbers in this file are kept where they still hold.
+> tier: 0 blockers (after the dev merge, 2026-12-17); full tier not run. Numbers below are the masters
+> (the verifier measures 145.6 g). The first-draft numbers in this file are kept where they still hold.
 
 ## Size rule: one setting
 - **Default (`RULES = "aws2025"`):** read from `robot/profile.py`. A 150 mm floor square

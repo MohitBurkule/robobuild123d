@@ -5,14 +5,15 @@ sloped printed cone tub, a 1 mm PA-CF top disc, and a vertical rear pod carrying
 Design, load paths and the mass budget are in [BRIEF.md](BRIEF.md). `make_spec.py` writes `spec.json`; edit the
 masters in `src/scythe_classic/params.py` and regenerate, never the JSON.
 
-## Status (last verify, this branch)
+## Status (last verify, this branch, after merging dev 2026-12-17)
 | tier | blockers | notes |
 |---|---|---|
-| inner | 3 | `dynamics.spinup_kick`, `physics.runtime`, and `proxy.wiring` before a full wiring re-route (wiring group itself: 0 blockers) |
-| full | 35 (27 root causes) | structural: shafts and bearings not modelled, joint topology, wheel drive coverage, motor stator face, weapon `joint` missing |
-| `--tier full --only <all groups but visual>` | run without `visual` (it hung last time) | |
+| inner | 0 | 74 warnings; `python -m robot verify spec.json --tier inner --llm` |
+| full | not run on this branch | |
 
-Measured mass (verifier): 125.1 g of the 150 g limit.
+Measured mass (verifier): 145.6 g of the 150 g limit (catalog uncertainty range 131.8 to 159.5 g: weigh the real parts).
+Fits a 128.8 mm square. Weapon: 23940 rpm, about 62.9 J at 85 % of no-load speed, 2.18 s spin-up.
+One opt-out: `tub.volume_mm3` (the integrity baseline for the redesigned tub, not a waiver).
 
 ## Design (from the masters)
 - **Bar:** 3 mm steel, 116 mm tip to tip, underside 4.0 mm above the floor (`BAR_Z0`; 0.5 mm tyre squash plus a 3 deg
@@ -27,17 +28,12 @@ Measured mass (verifier): 125.1 g of the 150 g limit.
 - **Power:** `lipo_2s_350` (36x17x11, 21.5 g, 350 mAh; the 180 mAh pack failed the 3 min fight). Strapped in the pod
   (`retained: strap`). Switch in the cone interior with a snap cradle (its key hole is in the top panel at
   SWITCH_XY); ESC velcro; RX on the floor (tape); XT30 in the pod rear with a snap holder.
-- **Skid:** `skid_foot` is a caster puck on the shaft end on the axis, kind `caster`, 0.5 mm above the floor and
-  0.5 mm under the bar. It is the front contact that `ground.pitch_rest` needs (the verifier passes without any
-  caster placed elsewhere). It is modelled as riding a bearing on the shaft end; no bearing part exists in the catalogue.
+- **Skid:** a stiff PA-CF `skid_arm` under the sweep carries a `skid_dome`, and an MR85 `bearing_caster` on the shaft end
+  is the front contact on the spin axis (`ground.pitch_rest`).
 
 ## Not done / open
-- Inner tier: `dynamics.spinup_kick` (0.10 N m spin-up beats 0.05 N m tyre grip; see STRUGGLES.md for the ESC key
-  mismatch), `physics.runtime` (about 160 s against the 180 s fight: the pack that fits the pod does not carry it on the
-  check's peak model).
-- Full tier: the 35 blockers above. They need a shaft through the bar, two bearings, a revolute `joint` on the weapon
-  group, a driven pulley or motor link for each wheel, and a stator face on the motor. That changes the look and was
-  out of scope here.
-- Renders in `renders/` were regenerated from this spec (`--no-checks`).
+- Full tier not run. Warnings worth a look: `physics.spinup` (2.18 s against 2.0 s), `dynamics.balance` (the lock-pin
+  hole moves the bar's mass centre 0.11 mm off axis), `physics.drive_speed` (~1.4 m/s on N10 1000 rpm).
+- Renders in `renders/` were regenerated from this spec after the dev merge.
 
 Struggle log: [STRUGGLES.md](STRUGGLES.md).
