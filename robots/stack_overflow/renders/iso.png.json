@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_stack_overflow/robots/stack_overflow/spec.json",
- "rendered_at": 1795087484.4932745,
+ "spec": "/tmp/agentk/wt/stack_overflow/robots/stack_overflow/spec.json",
+ "rendered_at": 1797505048.8077142,
  "bodies": [
   "chassis",
   "wheel_l0",
