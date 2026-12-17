@@ -1,6 +1,6 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/steve/spec.json",
- "rendered_at": 1794991182.4368172,
+ "spec": "/home/user/wt_c/robots/steve/spec.json",
+ "rendered_at": 1797511330.7251384,
  "bodies": [
   "tub",
   "lid_l",
@@ -18,7 +18,90 @@
   "horn",
   "battery",
   "esc_rx",
-  "switch"
+  "switch",
+  "ins_l0",
+  "ins_l1",
+  "ins_r0",
+  "ins_r1",
+  "nut_switch0",
+  "nut_switch1",
+  "ins_scoop0",
+  "ins_scoop1",
+  "bolt_lid_l0",
+  "bolt_lid_l1",
+  "bolt_lid_r0",
+  "bolt_lid_r1",
+  "bolt_guard_l0",
+  "bolt_guard_l1",
+  "bolt_guard_r0",
+  "bolt_guard_r1",
+  "screw_servo0",
+  "screw_servo1",
+  "screw_switch0",
+  "screw_switch1",
+  "bolt_scoop0",
+  "bolt_scoop1"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    30.5,
+    2.500000000000001,
+    9.3
+   ],
+   "to": [
+    19.75,
+    -30.0,
+    11.75
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    22.75,
+    -30.0,
+    11.75
+   ],
+   "to": [
+    15.5,
+    14.0,
+    17.1
+   ]
+  },
+  "w_m1": {
+   "from": [
+    23.5,
+    -9.0,
+    17.1
+   ],
+   "to": [
+    13.849999999999998,
+    -20.0,
+    14.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    23.5,
+    14.0,
+    17.1
+   ],
+   "to": [
+    -13.849999999999998,
+    -20.0,
+    14.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    15.5,
+    -9.0,
+    17.1
+   ],
+   "to": [
+    -21.65,
+    -10.0,
+    10.5
+   ]
+  }
+ }
 }
