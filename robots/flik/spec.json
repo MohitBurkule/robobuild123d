@@ -3403,6 +3403,78 @@
        0,
        90
       ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 0.8,
+       "height": 6
+      },
+      "at": [
+       35,
+       -30,
+       16
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 0.8,
+       "height": 6
+      },
+      "at": [
+       35,
+       0,
+       -3
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 0.8,
+       "height": 6
+      },
+      "at": [
+       -35,
+       -30,
+       16
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 0.8,
+       "height": 6
+      },
+      "at": [
+       -35,
+       0,
+       -3
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
      }
     ]
    },
@@ -3682,8 +3754,8 @@
     },
     "at": [
      0,
-     27.0,
-     11.875
+     27.163552600152464,
+     12.064078150465274
     ],
     "rot": [
      -40.8598054317002,
@@ -3752,10 +3824,10 @@
         29.0
        ]
       ],
-      "height": 2
+      "height": 1.5
      },
      "at": [
-      39.0,
+      38.75,
       0,
       0
      ],
@@ -3777,6 +3849,42 @@
        39,
        -20,
        0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 1.2,
+       "height": 3
+      },
+      "at": [
+       38.75,
+       -30,
+       16
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 1.2,
+       "height": 3
+      },
+      "at": [
+       38.75,
+       0,
+       -3
       ],
       "rot": [
        0,
@@ -3827,10 +3935,10 @@
         29.0
        ]
       ],
-      "height": 2
+      "height": 1.5
      },
      "at": [
-      -39.0,
+      -38.75,
       0,
       0
      ],
@@ -3852,6 +3960,42 @@
        -39,
        -20,
        0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 1.2,
+       "height": 3
+      },
+      "at": [
+       -38.75,
+       -30,
+       16
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 1.2,
+       "height": 3
+      },
+      "at": [
+       -38.75,
+       0,
+       -3
       ],
       "rot": [
        0,
@@ -3887,13 +4031,13 @@
       "size": [
        72,
        34,
-       2
+       1.5
       ]
      },
      "at": [
       0,
       -17,
-      30.0
+      29.75
      ],
      "rot": [
       0,
@@ -4330,7 +4474,7 @@
    "at": [
     -32.0,
     -30.0,
-    29.6
+    30.5
    ],
    "dir": [
     -0.0,
@@ -4344,7 +4488,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `top_plate` to `chassis`",
+   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
    "hole": {
     "d": 2.0,
     "length": 8.0,
@@ -4355,9 +4499,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
     "thread_depth": 7.9
    }
@@ -4368,7 +4510,7 @@
    "at": [
     -32.0,
     -4.0,
-    29.6
+    30.5
    ],
    "dir": [
     -0.0,
@@ -4382,7 +4524,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `top_plate` to `chassis`",
+   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
    "hole": {
     "d": 2.0,
     "length": 8.0,
@@ -4393,9 +4535,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
     "thread_depth": 7.9
    }
@@ -4406,7 +4546,7 @@
    "at": [
     32.0,
     -30.0,
-    29.6
+    30.5
    ],
    "dir": [
     -0.0,
@@ -4420,7 +4560,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `top_plate` to `chassis`",
+   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
    "hole": {
     "d": 2.0,
     "length": 8.0,
@@ -4431,9 +4571,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
     "thread_depth": 7.9
    }
@@ -4444,7 +4582,7 @@
    "at": [
     32.0,
     -4.0,
-    29.6
+    30.5
    ],
    "dir": [
     -0.0,
@@ -4458,7 +4596,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `top_plate` to `chassis`",
+   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
    "hole": {
     "d": 2.0,
     "length": 8.0,
@@ -4469,11 +4607,153 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
     "thread_depth": 7.9
+   }
+  },
+  {
+   "id": "fs_panel_l0",
+   "designation": "M2x6",
+   "at": [
+    39.5,
+    -30,
+    16
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_panel_l"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   }
+  },
+  {
+   "id": "fs_panel_l1",
+   "designation": "M2x6",
+   "at": [
+    39.5,
+    0,
+    -3
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_panel_l"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   }
+  },
+  {
+   "id": "fs_panel_r0",
+   "designation": "M2x6",
+   "at": [
+    -39.5,
+    -30,
+    16
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "side_panel_r"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   }
+  },
+  {
+   "id": "fs_panel_r1",
+   "designation": "M2x6",
+   "at": [
+    -39.5,
+    0,
+    -3
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "side_panel_r"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
    }
   }
  ],
