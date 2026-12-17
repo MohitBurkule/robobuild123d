@@ -308,17 +308,32 @@ class Revolution:
         return band_dist(P, self.o, self.a, self.bands)
 
 
+def _spins(spec, ids):
+    """True when a member of the group is a spinning weapon (it revolves whatever its joint limits say)."""
+    from .arm_sweep import is_spinner
+
+    for i in ids:
+        p = spec.part(i)
+        w = getattr(p, "weapon", None) if p is not None else None
+        if w is not None and is_spinner(w):
+            return True
+    return False
+
+
 def rotor_sweeps(spec, world):
     """[(group, pivot, axis, ids, sweep)] for every revolute group with bodies: a hinged weapon on a limited joint
-    sweeps only its declared range (`arm_sweep.ArcSweep`); spinners, wheels and anything else revolve fully."""
+    sweeps only its declared range (`arm_sweep.ArcSweep`), as does any other part on a limited joint (forks, flaps);
+    spinners, wheels and continuous joints revolve fully."""
     from .arm_sweep import ArcSweep, arm_range
 
     out = []
-    for grp, piv, ax, ids in rotor_groups(spec, world):
+    for grp, piv, ax, ids, jrng in rotor_groups(spec, world):
         bodies = [b for b in (world.body(i) for i in ids) if b is not None and b.mesh is not None and len(b.mesh.faces)]
         if not bodies:
             continue
         rng = arm_range(spec, world, grp, ids)
+        if rng is None and not _spins(spec, ids):
+            rng = jrng   # any other limited joint (a hinged fork, a flap) sweeps its range only; a spinner always revolves
         out.append((grp, piv, ax, ids, Revolution(bodies, piv, ax) if rng is None else ArcSweep(bodies, piv, ax, *rng)))
     return out
 
