@@ -15,6 +15,10 @@ from . import skids, tub
 from ._reuse import weapon_motor
 
 SWITCH_HOLE_D = 4.0     # mm hex-key access to the FingerTech mini switch (tool-free rule: key on a lanyard)
+MOTOR_HOLE_CLR = 0.1    # mm radial clearance on the weapon motor base screws
+RIM_CLR_R = 1.1         # mm M2 normal clearance radius (fastener_catalog.clearance(2) = 2.2)
+SWITCH_OFF_X = 1.2      # mm the switch actuator sits this far +x of SWITCH_XY
+STEM_CLR = 0.05         # mm radial snap clearance round the dome stem
 
 
 def rim_xy():
@@ -33,9 +37,9 @@ def top_panel():
     face = tub.top_outline(inset).faces()[0]
     m = weapon_motor.describe(P.WEAPON_MOTOR)
     for r, deg, d in m["base_holes"]:
-        face -= bd.Pos(r * math.cos(math.radians(deg)), P.WPN_AXIS_Y + r * math.sin(math.radians(deg))) * bd.Circle(d / 2 + 0.1)
+        face -= bd.Pos(r * math.cos(math.radians(deg)), P.WPN_AXIS_Y + r * math.sin(math.radians(deg))) * bd.Circle(d / 2 + MOTOR_HOLE_CLR)
     for x, y in rim_xy():
-        face -= bd.Pos(x, y) * bd.Circle(1.1)       # M2 normal clearance (fastener_catalog.clearance(2) = 2.2)
-    face -= bd.Pos(P.SWITCH_XY[0] + 1.2, P.SWITCH_XY[1]) * bd.Circle(SWITCH_HOLE_D / 2)   # over the actuator (the switch sits 1.2 mm off SWITCH_XY)
-    face -= bd.Pos(0, P.WPN_AXIS_Y) * bd.Circle(skids.DOME_STEM_R + 0.05)   # the dome's stem plugs in here (snap)
+        face -= bd.Pos(x, y) * bd.Circle(RIM_CLR_R)
+    face -= bd.Pos(P.SWITCH_XY[0] + SWITCH_OFF_X, P.SWITCH_XY[1]) * bd.Circle(SWITCH_HOLE_D / 2)   # over the actuator (the switch sits 1.2 mm off SWITCH_XY)
+    face -= bd.Pos(0, P.WPN_AXIS_Y) * bd.Circle(skids.DOME_STEM_R + STEM_CLR)   # the dome's stem plugs in here (snap)
     return bd.Pos(0, 0, P.TUB_TOP_Z - P.TOP_PANEL_T) * bd.extrude(face, P.TOP_PANEL_T)

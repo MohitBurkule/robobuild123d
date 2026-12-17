@@ -27,10 +27,14 @@ ARM_RISER_Y = (-58.0, -46.0)   # mm: behind the bar sweep (rearmost sweep y = ax
 BEARING_OD_R = 4.0     # mm MR85 outer radius (bearing seat in the puck)
 BEARING_W = 2.5        # mm MR85 width
 SHAFT_R = P.SHAFT_D / 2
+ARM_FILLET_R = 1.6     # mm concave strip-to-riser corner: printed parts need >= 1 mm inside radius
+GEOM_TOL = 1e-3        # mm edge-selection tolerance
+PILOT_R = 0.85         # mm M2 thread-forming pilot radius (1.7 drill, as tub.PILOT_R)
+PILOT_OVERRUN = 0.1    # mm the pilot runs past the riser top so the cut is clean
 
 
 ARM_W_BODY = 24.0      # mm: width of the stiff part of the strip (the arch.fork_stiffness check bends it sideways: I = t w^3 / 12)
-ARM_NECK_Y = (4.0, 10.0)   # mm from the axis line: where the strip narrows to the puck width (the bar-bolt driver path)
+ARM_NECK_Y = (5.5, 11.5)   # mm from the axis line: where the strip narrows to the puck width (the bar-bolt driver path)
 ARM_SCREWS = ((0.0, -56.0), (0.0, -52.0), (0.0, -48.0))   # mm xy: the four riser screws (M2)
 ARM_SCREW_L = 8.0      # mm M2x8 arm screws (make_spec fasteners)
 RISER_W = 16.0         # mm riser width (two M2 screws 10 mm apart)
@@ -46,25 +50,24 @@ def foot():
     z0, z1 = ARM_CLR_FLOOR, P.BAR_Z0 - ARM_CLR_BAR
     y0, y1 = ARM_RISER_Y[0], P.WPN_AXIS_Y
     hw, hn = ARM_W_BODY / 2, ARM_W / 2
-    ya, yb = P.WPN_AXIS_Y - ARM_NECK_Y[1], P.WPN_AXIS_Y - ARM_NECK_Y[0] - 0.0
-    ya, yb = P.WPN_AXIS_Y - 11.5, P.WPN_AXIS_Y - 5.5
+    ya, yb = P.WPN_AXIS_Y - ARM_NECK_Y[1], P.WPN_AXIS_Y - ARM_NECK_Y[0]
     pts = [(-hw, y0), (hw, y0), (hw, ya), (hn, yb), (hn, y1), (-hn, y1), (-hn, yb), (-hw, ya)]
     strip = bd.Pos(0, 0, z0) * bd.extrude(bd.Polygon(*pts, align=None), z1 - z0)
     puck = bd.Pos(0, P.WPN_AXIS_Y, z0) * _z_cyl(ARM_W / 2, z1 - z0)
     riser = bd.Pos(0, sum(ARM_RISER_Y) / 2, z0) * bd.Box(RISER_W, ARM_RISER_Y[1] - ARM_RISER_Y[0], P.tub_floor_z() - z0,
                                                        align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     arm = strip + puck + riser
-    r_fil = 1.6   # concave strip-to-riser corner: printed parts need >= 1 mm inside radius
+    r_fil = ARM_FILLET_R
     cx = sum(ARM_RISER_Y) / 2
-    edges = [e for e in arm.edges() if abs(e.center().Z - z1) < 1e-3 and ARM_RISER_Y[0] - 1e-3 <= e.center().Y <= ARM_RISER_Y[1] + 1e-3
-             and abs(e.center().X) <= RISER_W / 2 + 1e-3 and e.length < RISER_W + 1e-3]
+    edges = [e for e in arm.edges() if abs(e.center().Z - z1) < GEOM_TOL and ARM_RISER_Y[0] - GEOM_TOL <= e.center().Y <= ARM_RISER_Y[1] + GEOM_TOL
+             and abs(e.center().X) <= RISER_W / 2 + GEOM_TOL and e.length < RISER_W + GEOM_TOL]
     if edges:
         arm = bd.fillet(edges, r_fil)
     bore = bd.Pos(0, P.WPN_AXIS_Y, z0 - 1) * _z_cyl(BEARING_OD_R, z1 - z0 + 2)
     top = P.tub_floor_z()
     depth = ARM_SCREW_L - P.TUB_FLOOR_T + 0.5   # M2x8 through the floor, the rest threads into the riser
     for sx, sy in ARM_SCREWS:   # M2 thread-forming pilots in the riser
-        bore += bd.Pos(sx, sy, top - depth) * _z_cyl(0.85, depth + 0.1)   # 1.7 pilot, as tub.PILOT_R
+        bore += bd.Pos(sx, sy, top - depth) * _z_cyl(PILOT_R, depth + PILOT_OVERRUN)   # 1.7 pilot, as tub.PILOT_R
     return arm - bore
 
 
