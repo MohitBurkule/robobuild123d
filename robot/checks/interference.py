@@ -37,6 +37,11 @@ def allowed_depth(r, a, b) -> float:
                 allow = max(allow, 0.8)
             if x.weapon is not None and (x.weapon.motor == y.id or x.weapon.locking_bar == y.id):
                 allow = max(allow, 1.0e3)
+        # the fixed and rotating halves of one bought outrunner (catalog `rotor_part`) turn inside the motor's own gap
+        ca, cb = (r.parts[x.part_idx].cat if x.part_idx is not None and x.part_idx < len(r.parts) else None for x in (a, b))
+        for x, y in ((ca, cb), (cb, ca)):
+            if x is not None and y is not None and x.props.get("rotor_part") == y.id:
+                allow = max(allow, 1.0e3)
     for x, y in ((a, b), (b, a)):
         if x.fastener:
             f = next((f for f in r.spec.fasteners if f.id == x.id), None)
