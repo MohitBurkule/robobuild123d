@@ -7,7 +7,7 @@ battery and the router from space the arm can never reach. This module gives eve
 - `is_arm(weapon)`: `weapon.kind` is a hinged kind (ARM_KINDS). Anything else (disc, bar, drum, ring, saw, an unknown
   or missing kind) is a spinner, so the strict rules stay on by default.
 - `arm_range(spec, world, group, ids)`: (lo, hi) degrees of travel relative to the current pose, for a revolute group
-  that carries a hinged weapon, no spinning weapon, and a joint range under FULL_TURN_DEG. Else None (full revolution).
+  that carries a weapon (any kind: a saw on a pivoting arm counts) on a joint range under FULL_TURN_DEG. Else None (full revolution).
 - `ArcSweep`: the volume the group's posed bodies sweep over that range; `dist` is a lower bound on the distance to it
   (0 inside), `occupancy` marks a voxel grid for the router.
 """
@@ -46,7 +46,7 @@ def arm_range(spec, world, group, ids):
     """(lo, hi) degrees relative to the current pose when `group` is a hinged weapon on a limited joint, else None."""
     members = [spec.part(i) for i in ids]
     weps = [p.weapon for p in members if p is not None and getattr(p, "weapon", None) is not None]
-    if not weps or any(is_spinner(w) for w in weps):
+    if not weps:
         return None
     jp = next((p for p in spec.parts if _joint(p) and _joint(p).get("kind") == "revolute"
                and (p.rotates_with if p.rotates_with not in (None, "fixed") else p.id) == group), None)
@@ -58,6 +58,8 @@ def arm_range(spec, world, group, ids):
     lo, hi = sorted((float(j["min"]), float(j["max"])))
     if hi - lo >= FULL_TURN_DEG:
         return None
+    # A spinner kind (saw, disc...) whose group hangs on a limited hinge (a saw on a pivoting arm) still only moves
+    # over the hinge range: the joint, not the weapon kind, bounds the swept volume. An unlimited group stays a rotor.
     v0 = float((getattr(world, "joints", None) or {}).get(jp.id, j.get("default") or 0.0)) if world is not None else 0.0
     return lo - v0, hi - v0
 
