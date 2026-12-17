@@ -31,7 +31,7 @@ def _broken(b) -> str | None:
     try:
         m = b.manifold
         st = m.status()
-        if str(st).split(".")[-1] != "NoError":
+        if str(st).split(".")[-1].replace(" ", "").lower() != "noerror":  # manifold3d prints "No error" in newer builds
             return f"manifold status {st}"
         if m.volume() <= 1e-6:
             return "empty solid"
