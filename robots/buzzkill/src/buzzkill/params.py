@@ -59,7 +59,7 @@ DISC_R = DISC_OD / 2.0                      # 21.5 mm
 DISC_RING_X0 = -16.9                        # drisk ring wraps around the bell (2.7 mm wide)
 DISC_RING_X1 = -14.2                        # overlaps DISC_WEB_X0 (-14.75) for 1 solid
 DISC_WEB_X0 = -14.75                        # mates to bell top face
-DISC_WEB_X1 = -13.25                        # 1.5 mm thick web
+DISC_WEB_X1 = -13.35                        # 1.4 mm thick web (an M2x3 then bites 1.6 mm = 0.8 d of the bell top)
 DISC_BELL_R = 11.5
 DISC_RING_ID = 2 * (DISC_BELL_R + 0.8)      # 24.6 mm (0.8 mm radial clearance around 23 mm bell)
 

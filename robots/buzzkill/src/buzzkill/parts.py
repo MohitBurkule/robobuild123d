@@ -125,6 +125,13 @@ def tub():
             fboss = bd.Pos(fx, fy, P.TUB_FLOOR_Z + 3.1) * bd.Cylinder(2.6, 4.2)
             body = body + fboss
             body = body - (bd.Pos(fx, fy, P.TUB_FLOOR_Z + 2.9) * bd.Cylinder(P.INSERT_D / 2.0, 4.4))
+            body = body - (bd.Pos(fx, fy, -10.6) * bd.Cylinder(1.15, 1.0))  # screw clearance through the pocket ceiling
+
+    # 10. Weapon-motor lead pass-through behind the outboard upright (coaxial with its lead hole at y 11.5, z 11.9):
+    #     the phase leads leave the weapon bay just under the lid and run back to the weapon ESC inside the side bay
+    body = body - (bd.Pos(P.UPRIGHT_X0 - 1.5, 11.5, 11.9) * bd.Rot(0, 90, 0) * bd.Cylinder(1.9, 3.2))
+    # 11. Battery lead hole through the switch shelf, beside the +X wall (the XT30 lead rises past the pack's end)
+    body = body - (bd.Pos(61.9, 11.5, 5.4) * bd.Cylinder(1.8, 3.0))
 
     return body
 
@@ -302,6 +309,7 @@ def upright_outboard():
         plate = plate - (bd.Pos(u_cx, uy, -5.0) * bd.Rot(0, 90, 0) * bd.Cylinder(1.15, u_thick + 2.0))
     plate = plate - (bd.Pos(u_cx, 25.0, -3.0) * bd.Rot(0, 90, 0) * bd.Cylinder(4.5, u_thick + 2.0))
     plate = plate - (bd.Pos(u_cx, 11.0, 4.0) * bd.Rot(0, 90, 0) * bd.Cylinder(4.0, u_thick + 2.0))
+    plate = plate - (bd.Pos(u_cx, 11.5, 11.9) * bd.Rot(0, 90, 0) * bd.Cylinder(1.9, u_thick + 2.0))  # phase lead hole
     return plate
 
 

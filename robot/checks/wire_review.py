@@ -464,7 +464,7 @@ def exterior_support(ctx):
     shell_meshes = [
         b.mesh for b in w.bodies
         if not b.is_wire and b.mesh is not None and len(b.mesh.faces) and b.id not in spinning
-        and r.spec.part(b.id) is not None and r.spec.part(b.id).kind in ("structure", "cover", "armour", "plate")
+        and r.spec.part(b.id) is not None and r.spec.part(b.id).kind in ("structure", "cover", "armor", "armour", "plate")
     ]
     shell_mesh = trimesh.util.concatenate(shell_meshes) if shell_meshes else None
     for wr in r.spec.wires:

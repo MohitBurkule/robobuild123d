@@ -105,11 +105,12 @@ parts = [
         "stock": "4mm_rod",
         "volume_mm3": 387.0,
         "shape": model("wshaft"),
-        "at": r3([P.X_MOT, P.Y_AX, P.Z_AX]),
+        "at": [0.0, 0.0, 0.0],
         "rot": [0.0, 0.0, 0.0],
-        "rotates_with": "fixed",
+        "parent": "weapon_motor_bell",
+        "rotates_with": "weapon",
         "retained": "press_fit",
-        "label": "4 mm titanium dead-shaft running from outboard upright through bell & disc into inboard MR84 bearing",
+        "label": "4 mm titanium live shaft pressed into the bell hub: turns with bell & disc, carried by the motor bearings outboard and the inboard MR84 bearing",
     },
     {
         "id": "wbearing",
@@ -394,13 +395,13 @@ for k, uz in enumerate((-5.0, 5.0)):
         "hole": _hole(6.0, 2.0),
     })
 
-# 4x M2x5 disc-to-bell screws
+# 4x M2x3 disc-to-bell (1.5 mm web + 1.5 mm bell top; a longer screw hits the stator) screws
 for k in range(4):
     ang = math.radians(45.0 + 90.0 * k)
     dy, dz = 4.5 * math.cos(ang), 4.5 * math.sin(ang)
     fasteners.append({
         "id": f"scr_disc_{k}",
-        "designation": "M2x5",
+        "designation": "M2x3",
         "at": r3([P.DISC_WEB_X1, P.Y_AX + dy, P.Z_AX + dz]),
         "dir": [-1.0, 0.0, 0.0],
         "through": ["disc"],
@@ -408,7 +409,7 @@ for k in range(4):
         "tool": "hex1.5",
         "removable": True,
         "head": "socket",
-        "hole": _hole(5.0, P.DISC_WEB_X1 - P.DISC_WEB_X0),
+        "hole": _hole(3.0, P.DISC_WEB_X1 - P.DISC_WEB_X0),
         "access_before": ["upright_inboard", "wbearing"],
         "reason": "disc bolted to BE1806 bell before inboard bearing plate is installed",
     })
@@ -466,15 +467,20 @@ for fname, fx, fy0 in (("fork_l", P.FORK_L_X, P.FORK_L_Y0), ("fork_r", P.FORK_R_
         })
 
 wires = [
-    {"id": "w_bat_sw", "from": "battery.xt30", "to": "power_switch.in", "awg": 18, "kind": "power", "slack_mm": 10,
-     "via": [[59.0, 12.9, 2.0]]},
+    {"id": "w_bat_sw", "from": "battery.xt30", "to": "power_switch.in", "awg": 20, "kind": "power", "slack_mm": 10,
+     "via": [[62.8, 12.9, -1.0], [62.6, 12.0, 3.0], [61.9, 11.5, 5.4], [60.0, 10.0, 8.2], [57.8, 7.0, 9.0]]},
     {"id": "w_sw_desc", "from": "power_switch.out", "to": "drive_esc.bat", "awg": 22, "kind": "power", "slack_mm": 10},
-    {"id": "w_sw_wesc", "from": "power_switch.out", "to": "weapon_esc.bat", "awg": 18, "kind": "power", "slack_mm": 10},
+    {"id": "w_sw_wesc", "from": "power_switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 10,
+     "via": [[58.8, 13.5, 9.5], [58.5, 18.2, 7.5], [58.5, 18.2, 3.0]]},
     {"id": "w_desc_ml", "from": "drive_esc.m1", "to": "drive_motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8},
     {"id": "w_desc_mr", "from": "drive_esc.m2", "to": "drive_motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8},
     {"id": "w_desc_sig", "from": "drive_esc.wpn", "to": "weapon_esc.rx", "awg": 28, "kind": "signal", "slack_mm": 8},
     {"id": "w_wesc_wm", "from": "weapon_esc.motor", "to": "weapon_motor.phases", "awg": 20, "kind": "motor", "slack_mm": 12,
-     "via": [[-24.0, 0.0, -5.0], [-24.0, 14.5, -5.0], [-24.0, 14.5, 8.0]], "rotor_ok": True},
+     "via": [[-30.0, -6.0, -7.0], [-38.0, -4.0, -2.0], [-38.0, 2.0, 0.0], [-37.6, 9.0, 3.0], [-37.6, 10.5, 9.5],
+             [-37.4, 11.5, 11.9], [-34.25, 11.5, 11.9], [-32.2, 12.4, 12.6]],
+     "rotor_ok": "the phase leads leave the stator base at the catalog port, 1.75 mm behind the bell's rear rim; the "
+                 "stator base flange sits between the lead exit and the spinning bell, and the run then goes straight "
+                 "through the upright away from the rotor"},
 ]
 
 connections = [
@@ -521,9 +527,11 @@ spec = {
         {"a": "wshaft", "b": "wbearing", "max_depth_mm": 0.15,
          "reason": "4mm weapon shaft running fit inside MR84 bearing inner race"},
         {"a": "wshaft", "b": "weapon_motor", "max_depth_mm": 0.5,
-         "reason": "4mm dead-shaft passes through BE1806 stator bore"},
+         "reason": "the BE1806's own 2 mm shaft, extended, runs through the stator's bearing tube (the catalog stator is one solid envelope)"},
         {"a": "weapon_motor_bell", "b": "wshaft", "max_depth_mm": 0.5,
-         "reason": "4mm dead-shaft passes through BE1806 bell center bore"},
+         "reason": "the 2 mm shaft is pressed into the bell's hub bore and turns with it"},
+        {"a": "weapon_motor_bell", "b": "weapon_motor", "max_depth_mm": 1.5,
+         "reason": "the catalog __bell and __fixed halves are concentric bodies of revolution (bell bore r 9.2 vs stator r 8.7, a 0.5 mm radial gap and 0.4 mm axial gap under the bell top); the bell's four top screw holes make it non-axisymmetric, so the padded revolved-envelope test reads the bell's mouth as reaching the stator"},
     ],
     "electronics": {
         "failsafe": True,
