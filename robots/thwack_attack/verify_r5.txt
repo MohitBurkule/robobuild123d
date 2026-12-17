@@ -1,0 +1,175 @@
+  [cached] integrity 0.00s
+  [cached] wiring 0.00s
+  [cached] mass 0.00s
+  [cached] interference 0.00s
+  [cached] connections 0.00s
+  [cached] internal 0.00s
+  [cached] ground 0.00s
+  [cached] legal 0.00s
+  [cached] fasteners 0.00s
+  [cached] power 0.00s
+  [cached] mfg 0.00s
+  [cached] spinner 0.00s
+  [cached] kinematics 0.00s
+  [cached] tension 0.00s
+  [cached] targets 0.00s
+  [cached] wobble 0.00s
+  [cached] fight 0.00s
+  [cached] shape 0.00s
+  [cached] dynamics 0.00s
+  [cached] strength 0.00s
+  [cached] printability 0.00s
+  [cached] process 0.00s
+  [cached] archetype 0.00s
+  [cached] architecture 0.00s
+  [cached] electrical 0.00s
+  [cached] physics 0.00s
+  [cached] assembly 0.00s
+  [cached] joints 0.00s
+  [cached] material 0.00s
+  [cached] plausibility 0.00s
+  [cached] intent 0.00s
+  [cached] cots 0.00s
+  [cached] fit 0.00s
+  [cached] contain 0.00s
+  [cached] disasm 0.00s
+  [cached] bom 0.00s
+  [cached] support 0.00s
+  [cached] threat 0.00s
+  [cached] fastener_seat 0.00s
+  [cached] cots_fidelity 0.00s
+  [cached] wire_review 0.00s
+  [cached] fastener_record 0.00s
+  [cached] likeness 0.00s
+  [cached] photopose 0.00s
+  [cached] drive_recess 0.00s
+  [cached] belt_wrap 0.00s
+  [cached] print_orient 0.00s
+  [cached] retention 0.00s
+  [cached] sharp_corner 0.00s
+  [cached] practice 0.00s
+  [cached] param 0.00s
+  [cached] waiver_audit 0.00s
+  [cached] geom 0.00s
+  [cached] dfm 0.00s
+  [cached] realworld 0.00s
+  [cached] harness 0.00s
+thwack attack: ok=False 79 blockers in 71 root causes, mass 148.9/150 g
+1. [kin.sweep_rotating] `dt_hub_wheel_l0` (turning with dt_hub_wheel_l0+wheel_l0) reaches 10.0 mm into the volume chassis+dt_axle_wheel_l1+dt_axle_wheel_r1+dt_mount_fork_0+dt_mount_fork_1+el_battery+el_esc+el_switch+el_wesc+fork_0+fork_1+side_pod_l+side_pod_r+tail_arm sweeps. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Separate them axially or radially (0.3 mm or more).
+   | dt_hub_wheel_l0: x 41.10..48.90  y -31.72..-20.28  z -5.72..5.72  size 7.80 x 11.44 x 11.44 mm
+   |   centre (45.00, -26.00, 0.00), volume 758.3 mm3
+   |   overlap allowed `wheel_l0` 2.34 mm (allowed inf)
+   |   gap to `dm_wheel_l0` 0.00 mm (touching)
+   |   gap to `chassis` 1.89 mm
+2. [kin.sweep_rotating] `dt_hub_wheel_r0` (turning with dt_hub_wheel_r0+wheel_r0) reaches 10.0 mm into the volume chassis+dt_axle_wheel_l1+dt_axle_wheel_r1+dt_mount_fork_0+dt_mount_fork_1+el_battery+el_esc+el_switch+el_wesc+fork_0+fork_1+side_pod_l+side_pod_r+tail_arm sweeps. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Separate them axially or radially (0.3 mm or more).
+   | dt_hub_wheel_r0: x -48.90..-41.10  y -31.72..-20.28  z -5.72..5.72  size 7.80 x 11.44 x 11.44 mm
+   |   centre (-45.00, -26.00, 0.00), volume 758.3 mm3
+   |   overlap allowed `wheel_r0` 2.34 mm (allowed inf)
+   |   gap to `dm_wheel_r0` 0.00 mm (touching)
+   |   gap to `chassis` 1.89 mm
+3. [kin.sweep_static] `dm_wheel_l0` reaches 8.4 mm into the volume dt_hub_wheel_l1+wheel_l1 sweeps as it turns about axle `chassis`; it hits on the first turn. (+1 consequences)
+   fix: Move or shorten it, or cut a clearance so it stays outside the swept circle with 0.5 mm to spare.
+   | dm_wheel_l0: x 12.50..48.00  y -32.00..-20.00  z -5.00..5.00  size 35.50 x 12.00 x 10.00 mm
+   |   centre (30.25, -26.00, 0.00), volume 2702.4 mm3
+   |   port terminals: (12.50, -26.00, 0.00)
+   |   gap to `wheel_l0` 0.00 mm (touching)
+   |   gap to `dt_hub_wheel_l0` 0.00 mm (touching)
+4. [kin.sweep_static] `dm_wheel_r0` reaches 8.2 mm into the volume dt_hub_wheel_l1+wheel_l1 sweeps as it turns about axle `chassis`; it hits on the first turn. (+1 consequences)
+   fix: Move or shorten it, or cut a clearance so it stays outside the swept circle with 0.5 mm to spare.
+   | dm_wheel_r0: x -48.00..-12.50  y -32.00..-20.00  z -5.00..5.00  size 35.50 x 12.00 x 10.00 mm
+   |   centre (-30.25, -26.00, 0.00), volume 2702.4 mm3
+   |   port terminals: (-12.50, -26.00, 0.00)
+   |   gap to `wheel_r0` 0.00 mm (touching)
+   |   gap to `dt_hub_wheel_r0` 0.00 mm (touching)
+5. [kin.wire_to_rotor] Wire `w_m1` ends on `el_esc.m1`, which turns with chassis+dt_axle_wheel_l1+dt_axle_wheel_r1+dt_mount_fork_0+dt_mount_fork_1+el_battery+el_esc+el_switch+el_wesc+fork_0+fork_1+side_pod_l+side_pod_r+tail_arm; it wraps and tears on the first turn. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Move the device to the static structure or use a slip ring.
+   | el_esc: x -8.00..11.00  y -16.50..15.50  z 0.25..2.75  size 19.00 x 32.00 x 2.50 mm
+   |   centre (1.50, -0.50, 1.50), volume 1504.4 mm3
+   |   port bat: (7.50, -16.50, 1.50)
+   |   port m1: (-4.50, 15.50, 1.50)
+   |   port m2: (-4.50, -16.50, 1.50)
+6. [assembly.blocked] `fork_0` is trapped: its best way out is along (0, 1, 0), which gets 1.4 mm before it hits `chassis`. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+   | fork_0: x -35.26..-23.04  y 36.20..78.41  z -8.14..-1.77  size 12.21 x 42.21 x 6.38 mm
+   |   centre (-29.15, 57.31, -4.96), volume 420.0 mm3
+   |   gap to `chassis` 0.00 mm (touching)
+   |   gap to `dt_mount_fork_0` 0.00 mm (touching)
+   | chassis: x -40.00..40.00  y -40.00..40.00  z -9.00..13.00  size 80.00 x 80.00 x 22.00 mm
+7. [support.loose] `fork_0` is not fastened, press-fit, clamped or captured to the chassis: it slides freely +y ~1 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles. Same problem on all 2 parts of this pattern: fix the pattern once. (+1 consequences)
+   fix: Screw or clamp it to the chassis, close the open side with a lid/rib to <= 0.2 mm, or declare a real hold (`retained`: press_fit, clamp, strap; or a `connections` entry with that method).
+   | fork_0: x -35.26..-23.04  y 36.20..78.41  z -8.14..-1.77  size 12.21 x 42.21 x 6.38 mm
+   |   centre (-29.15, 57.31, -4.96), volume 420.0 mm3
+   |   gap to `chassis` 0.00 mm (touching)
+   |   gap to `dt_mount_fork_0` 0.00 mm (touching)
+   | fork_1: x 23.04..35.26  y 36.20..78.41  z -8.14..-1.77  size 12.21 x 42.21 x 6.38 mm
+8. [mfg.sharp_internal_corner] `chassis` (fdm): 62 concave corner region(s) below r 1 mm: (-39.5, -16.6, -7.5) r 0.00 near joint with `side_pod_r`; (-39.5, -16.6, 7.5) r 0.00 near joint with `side_pod_r`; (-39.5, -31.7, 10.5) r 0.00 near joint with `side_pod_r`; (-39.5, -37.5, 3.2) r 0.00 near joint with `side_pod_r`; (-39.5, -37.5, -3.2) r 0.00 near joint with `side_pod_r`; (-39.5, 37.5, -3.2) r 0.00 near joint with `side_pod_r`; (-39.5, 37.5, 3.2) r 0.00 near joint with `side_pod_r`; (-39.5, 31.7, 10.5) r 0.00 near joint with `side_pod_r` (+54 more). (+1 consequences)
+   fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+   | chassis: x -40.00..40.00  y -40.00..40.00  z -9.00..13.00  size 80.00 x 80.00 x 22.00 mm
+   |   centre (0.00, 0.00, 2.00), volume 43057.4 mm3
+   |   overlap allowed `dt_mount_fork_0` 3.38 mm (allowed inf)
+   |   overlap allowed `dt_mount_fork_1` 3.38 mm (allowed inf)
+   |   overlap allowed `side_pod_l` 0.53 mm (allowed inf)
+9. [wiring.route] Wire `w_sw_wesc` (20 AWG, 2.2 mm thick) from `el_switch.out` to `el_wesc.bat` has no clear path; it gets within 6.1 mm of the end at (3.0, -12.3, 0.5) and `el_esc` blocks it.
+   fix: Cut a wire channel (at least 2.5 mm wide) through the walls between those parts, or move the parts closer.
+   | el_esc: x -8.00..11.00  y -16.50..15.50  z 0.25..2.75  size 19.00 x 32.00 x 2.50 mm
+   |   centre (1.50, -0.50, 1.50), volume 1504.4 mm3
+   |   port bat: (7.50, -16.50, 1.50)
+   |   port m1: (-4.50, 15.50, 1.50)
+   |   port m2: (-4.50, -16.50, 1.50)
+10. [wiring.route] Wire `w_wm` (20 AWG, 2.2 mm thick) from `el_wesc.motor` to `weapon_motor.phases` has no clear path; it gets within 27.5 mm of the end at (1.2, 8.7, 7.1) and `el_wesc` blocks it.
+   fix: Cut a wire channel (at least 2.5 mm wide) through the walls between those parts, or move the parts closer.
+   | el_wesc: x -6.00..5.00  y -11.50..10.50  z 4.50..8.50  size 11.00 x 22.00 x 4.00 mm
+   |   centre (-0.50, -0.50, 6.50), volume 968.0 mm3
+   |   port bat: (2.50, -11.50, 6.50)
+   |   port motor: (-0.50, 10.50, 6.50)
+   |   port rx: (-3.50, -11.50, 6.50)
+11. [wiring.route] Wire `w_bat_sw` (22 AWG, 1.9 mm thick) from `el_battery.xt30` to `el_switch.in` has no clear path; it gets within 5.1 mm of the end at (-4.2, -7.5, -3.1) and `chassis` blocks it.
+   fix: Cut a wire channel (at least 2.5 mm wide) through the walls between those parts, or move the parts closer.
+   | chassis: x -40.00..40.00  y -40.00..40.00  z -9.00..13.00  size 80.00 x 80.00 x 22.00 mm
+   |   centre (0.00, 0.00, 2.00), volume 43057.4 mm3
+   |   overlap allowed `dt_mount_fork_0` 3.38 mm (allowed inf)
+   |   overlap allowed `dt_mount_fork_1` 3.38 mm (allowed inf)
+   |   overlap allowed `side_pod_l` 0.53 mm (allowed inf)
+12. [wiring.route] Wire `w_sw_esc` (22 AWG, 1.9 mm thick) from `el_switch.out` to `el_esc.bat` has no clear path; it gets within 4.2 mm of the end at (4.8, -14.1, -0.7) and `chassis` blocks it.
+   fix: Cut a wire channel (at least 2.5 mm wide) through the walls between those parts, or move the parts closer.
+   | chassis: x -40.00..40.00  y -40.00..40.00  z -9.00..13.00  size 80.00 x 80.00 x 22.00 mm
+   |   centre (0.00, 0.00, 2.00), volume 43057.4 mm3
+   |   overlap allowed `dt_mount_fork_0` 3.38 mm (allowed inf)
+   |   overlap allowed `dt_mount_fork_1` 3.38 mm (allowed inf)
+   |   overlap allowed `side_pod_l` 0.53 mm (allowed inf)
+... 59 more root causes (fix these first, then re-run)
+MASS BUDGET:
+  mass 149.5 g of 150 g (+0.5 g margin)
+    chassis                    40.99 g  fills 31% of its box
+    el_battery                 21.50 g  fills 100% of its box  <- solid block? a tub should be a shell
+    weapon                     14.84 g  fills 74% of its box
+    dm_wheel_l0                 9.50 g  fills 63% of its box
+    dm_wheel_r0                 9.50 g  fills 63% of its box
+    weapon_motor                8.60 g  fills 53% of its box
+    side_pod_l                  5.35 g  fills 24% of its box
+    side_pod_r                  5.35 g  fills 24% of its box
+    tail_arm                    3.72 g  fills 31% of its box
+    el_wesc                     3.00 g  fills 100% of its box
+    wheel_l0                    2.69 g  fills 57% of its box
+    wheel_r0                    2.69 g  fills 57% of its box
+    wheel_l1                    2.66 g  fills 77% of its box
+    wheel_r1                    2.66 g  fills 77% of its box
+    el_esc                      2.30 g  fills 99% of its box
+    fork_0                      1.86 g  fills 13% of its box
+    fork_1                      1.86 g  fills 13% of its box
+    dt_axle_wheel_r1            1.09 g  fills 79% of its box
+    dt_axle_wheel_l1            1.09 g  fills 79% of its box
+    dt_shaft_weapon             0.89 g  fills 79% of its box
+    dt_hub_wheel_l0             0.77 g  fills 74% of its box
+    dt_hub_wheel_r0             0.77 g  fills 74% of its box
+    dt_hub_wheel_l1             0.76 g  fills 73% of its box
+    dt_hub_wheel_r1             0.76 g  fills 73% of its box
+    dt_mount_fork_0             0.69 g  fills 97% of its box
+    dt_mount_fork_1             0.69 g  fills 97% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    lock_pin                    0.37 g  fills 79% of its box
+    mass.may_be_over: 149.5 g (range 126.7 to 172.2 g) against the 150 g limit; 7.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+cache: group 56 hit / 0 miss, min_gap 181 hit / 0 miss, overlap 132 hit / 0 miss, part_geom 28 hit / 0 miss
