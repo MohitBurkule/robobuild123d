@@ -1,0 +1,461 @@
+  [ran] integrity 0.03s
+  [ran] wiring 2.90s
+  [ran] mass 0.00s
+  [ran] interference 0.07s
+  [ran] connections 0.00s
+  [ran] internal 0.14s
+  [ran] ground 0.73s
+  [ran] legal 0.00s
+  [ran] fasteners 0.00s
+  [ran] power 0.00s
+  [ran] mfg 5.22s
+  [ran] spinner 0.30s
+  [ran] kinematics 0.06s
+  [ran] tension 0.00s
+  [ran] targets 0.00s
+  [ran] wobble 0.00s
+  [ran] fight 0.00s
+  [ran] shape 0.02s
+  [ran] dynamics 0.00s
+  [ran] strength 0.00s
+  [ran] printability 1.41s
+  [ran] process 0.00s
+  [ran] archetype 0.00s
+  [ran] architecture 1.72s
+  [ran] electrical 0.46s
+  [ran] physics 0.00s
+  [ran] assembly 0.06s
+  [ran] joints 0.00s
+  [ran] material 0.36s
+  [ran] plausibility 0.00s
+  [ran] intent 0.00s
+  [ran] cots 0.00s
+  [ran] fit 0.01s
+  [ran] contain 2.26s
+  [ran] disasm 0.00s
+  [ran] bom 0.00s
+  [ran] support 0.00s
+  [ran] threat 3.17s
+  [ran] fastener_seat 0.00s
+  [ran] cots_fidelity 0.00s
+  [ran] wire_review 0.47s
+  [ran] fastener_record 0.00s
+  [ran] likeness 1.37s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.00s
+  [ran] belt_wrap 0.00s
+  [ran] print_orient 0.81s
+  [ran] retention 0.00s
+  [ran] sharp_corner 3.30s
+  [ran] practice 150.16s
+  [ran] param 0.00s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.09s
+  [ran] dfm 0.00s
+  [ran] realworld 0.50s
+  [ran] harness 0.00s
+tritongue: 9 blockers, 83 warnings, 252 checks passed. ok=False
+check set revision 22 (engine build123d)
+gate: design (parity never decides ok), tier full
+parity vs reference: 1/1 checks passed (score 1.00), 0 parity blockers, 0 warnings, 0/0 parity groups clean [not gating]
+mass 145.9 g (range 118.3 to 173.6 g, limit 150)
+footprint 112.0 mm square
+ROOT CAUSES: 9 (from 9 blockers). Fix these; the consequences go away with them.
+ 1. mfg.thin_wall - `claw_l` has walls down to 0.03 mm near (32.3, 38.5, -1.2); fdm nylon needs at least 0.9 mm.
+      | claw_l: x 30.00..36.00  y 4.00..68.00  z -16.00..2.00  size 6.00 x 64.00 x 18.00 mm
+      |   centre (33.00, 36.00, -7.00), volume 4021.7 mm3
+      |   overlap allowed `chassis` 1.88 mm (allowed inf)
+ 2. mfg.thin_wall - `claw_r` has walls down to 0.03 mm near (-33.7, 38.5, -1.2); fdm nylon needs at least 0.9 mm.
+      | claw_r: x -36.00..-30.00  y 4.00..68.00  z -16.00..2.00  size 6.00 x 64.00 x 18.00 mm
+      |   centre (-33.00, 36.00, -7.00), volume 4021.7 mm3
+      |   overlap allowed `chassis` 1.88 mm (allowed inf)
+ 3. assembly.blocked - `el_battery` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`.
+      | `el_battery` free spots (yaw added to its current rot; spec `at` = origin; children none move with it; exact-checked like the verifier):
+      |   at (-0.5, -1.5, -4.50) yaw +180: >= 1.0 mm free travel every way, 0.0 mm from now; box x -14.5..13.5 y -10.5..7.5
+      |   at (-0.5, -1.5, -4.50) yaw +0: >= 1.0 mm free travel every way, 0.0 mm from now; box x -14.5..13.5 y -10.5..7.5
+      | `el_battery` SAFE RANGES (any value inside is clear; assumes every other part stays put; re-run after moving another part):
+      | el_battery: x -14.50..13.50  y -10.50..7.50  z -9.50..0.50  size 28.00 x 18.00 x 10.00 mm
+      |   centre (-0.50, -1.50, -4.50), volume 5040.0 mm3
+      |   port xt30: (-0.50, 9.50, -4.50)
+      |   gap to `chassis` 0.25 mm
+      |   gap to `el_switch` 2.10 mm
+      |   gap to `el_esc` 2.75 mm
+      | chassis: x -35.00..35.00  y -40.00..40.00  z -12.00..18.00  size 70.00 x 80.00 x 30.00 mm
+      |   centre (0.00, -0.00, 3.00), volume 55873.7 mm3
+      |   overlap allowed `claw_l` 1.88 mm (allowed inf)
+      |   overlap allowed `claw_r` 1.88 mm (allowed inf)
+      |   overlap allowed `roller` 0.01 mm (allowed 0.08)
+      |   gap to `dm_wheel_l0` 0.25 mm
+      |   gap to `dm_wheel_r0` 0.25 mm
+      |   gap to `el_battery` 0.25 mm
+      |   gap to `el_esc` 0.25 mm
+      |   gap to `el_switch` 0.25 mm
+      |   gap to `wheel_l0` 1.00 mm
+      |   gap to `wheel_r0` 1.00 mm
+      |   gap to `dt_hub_wheel_l0` 1.00 mm
+      |   gap to `dt_hub_wheel_r0` 1.00 mm
+ 4. assembly.blocked - `el_esc` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`.
+      | `el_esc` free spots (yaw added to its current rot; spec `at` = origin; children none move with it; exact-checked like the verifier):
+      |   at (-0.5, 0.5, 4.50) yaw +180: >= 1.0 mm free travel every way, 0.0 mm from now; box x -16.5..15.5 y -9.0..10.0
+      |   at (-0.5, 0.5, 4.50) yaw +0: >= 1.0 mm free travel every way, 0.0 mm from now; box x -16.5..15.5 y -9.0..10.0
+      | `el_esc` SAFE RANGES (any value inside is clear; assumes every other part stays put; re-run after moving another part):
+      | el_esc: x -16.50..15.50  y -9.00..10.00  z 3.25..5.75  size 32.00 x 19.00 x 2.50 mm
+      |   centre (-0.50, 0.50, 4.50), volume 1504.4 mm3
+      |   port bat: (-16.50, -5.50, 4.50)
+      |   port m1: (15.50, 6.50, 4.50)
+      |   port m2: (-16.50, 6.50, 4.50)
+      |   port wpn: (15.50, -5.50, 4.50)
+      |   gap to `chassis` 0.25 mm
+      |   gap to `el_battery` 2.75 mm
+      | chassis: x -35.00..35.00  y -40.00..40.00  z -12.00..18.00  size 70.00 x 80.00 x 30.00 mm
+      |   centre (0.00, -0.00, 3.00), volume 55873.7 mm3
+      |   overlap allowed `claw_l` 1.88 mm (allowed inf)
+      |   overlap allowed `claw_r` 1.88 mm (allowed inf)
+      |   overlap allowed `roller` 0.01 mm (allowed 0.08)
+      |   gap to `dm_wheel_l0` 0.25 mm
+      |   gap to `dm_wheel_r0` 0.25 mm
+      |   gap to `el_battery` 0.25 mm
+      |   gap to `el_esc` 0.25 mm
+      |   gap to `el_switch` 0.25 mm
+      |   gap to `wheel_l0` 1.00 mm
+      |   gap to `wheel_r0` 1.00 mm
+      |   gap to `dt_hub_wheel_l0` 1.00 mm
+      |   gap to `dt_hub_wheel_r0` 1.00 mm
+ 5. assembly.blocked - `el_switch` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`.
+      | el_switch: x -6.40..5.40  y -16.40..-12.60  z -9.50..-5.50  size 11.80 x 3.80 x 4.00 mm
+      |   centre (-0.50, -14.50, -7.50), volume 179.4 mm3
+      |   port in: (-4.50, -14.50, -5.00)
+      |   port out: (3.50, -14.50, -5.00)
+      |   gap to `chassis` 0.25 mm
+      |   gap to `el_battery` 2.10 mm
+      | chassis: x -35.00..35.00  y -40.00..40.00  z -12.00..18.00  size 70.00 x 80.00 x 30.00 mm
+      |   centre (0.00, -0.00, 3.00), volume 55873.7 mm3
+      |   overlap allowed `claw_l` 1.88 mm (allowed inf)
+      |   overlap allowed `claw_r` 1.88 mm (allowed inf)
+      |   overlap allowed `roller` 0.01 mm (allowed 0.08)
+      |   gap to `dm_wheel_l0` 0.25 mm
+      |   gap to `dm_wheel_r0` 0.25 mm
+      |   gap to `el_battery` 0.25 mm
+      |   gap to `el_esc` 0.25 mm
+      |   gap to `el_switch` 0.25 mm
+      |   gap to `wheel_l0` 1.00 mm
+      |   gap to `wheel_r0` 1.00 mm
+      |   gap to `dt_hub_wheel_l0` 1.00 mm
+      |   gap to `dt_hub_wheel_r0` 1.00 mm
+ 6. contain.electronics_exposed - `dm_wheel_l0` has 8 % of its surface outside the chassis envelope; a hit lands on it directly.
+      | dm_wheel_l0: x 5.50..41.00  y -34.00..-22.00  z -5.00..5.00  size 35.50 x 12.00 x 10.00 mm
+      |   centre (23.25, -28.00, 0.00), volume 2702.4 mm3
+      |   port terminals: (5.50, -28.00, 0.00)
+      |   gap to `wheel_l0` 0.00 mm (touching)
+      |   gap to `dt_hub_wheel_l0` 0.00 mm (touching)
+      |   gap to `chassis` 0.25 mm
+ 7. contain.electronics_exposed - `dm_wheel_r0` has 8 % of its surface outside the chassis envelope; a hit lands on it directly.
+      | dm_wheel_r0: x -41.00..-5.50  y -34.00..-22.00  z -5.00..5.00  size 35.50 x 12.00 x 10.00 mm
+      |   centre (-23.25, -28.00, 0.00), volume 2702.4 mm3
+      |   port terminals: (-5.50, -28.00, 0.00)
+      |   gap to `wheel_r0` 0.00 mm (touching)
+      |   gap to `dt_hub_wheel_r0` 0.00 mm (touching)
+      |   gap to `chassis` 0.25 mm
+ 8. contain.wheel_ground - Lowest wheel point z=-16.00 is not below the body bottom z=-16.00; the body, not the wheels, rests on the floor.
+      | wheel_l0: x 35.50..44.10  y -44.00..-12.00  z -16.00..16.00  size 8.60 x 31.99 x 32.00 mm
+      |   centre (39.80, -28.00, 0.00), volume 5606.4 mm3
+      |   overlap allowed `dt_hub_wheel_l0` 3.38 mm (allowed inf)
+      |   gap to `dm_wheel_l0` 0.00 mm (touching)
+      |   gap to `chassis` 1.00 mm
+      | wheel_r0: x -44.10..-35.50  y -44.00..-12.00  z -16.00..16.00  size 8.60 x 31.99 x 32.00 mm
+      |   centre (-39.80, -28.00, 0.00), volume 5606.4 mm3
+      |   overlap allowed `dt_hub_wheel_r0` 3.38 mm (allowed inf)
+      |   gap to `dm_wheel_r0` 0.00 mm (touching)
+      |   gap to `chassis` 1.00 mm
+ 9. likeness.silhouette - `reference/tritongue.aws71.webp`: best silhouette IoU 0.72 at camera front_left_iso (elevation 45, azimuth 150) (need 0.80: >= 0.8 and no worse than the closest stock template `revron` at 0.68). Regions (photo frame, left third first) 0.56 / 0.77 / 0.74: worst = front third. Height/length 0.78 model vs 0.69 photo (too tall: lower it or lengthen it).
+MASS BUDGET:
+  mass 145.5 g of 150 g (+4.5 g margin)
+    chassis                    53.19 g  fills 33% of its box
+    roller                     33.65 g  fills 79% of its box  <- solid block? a tub should be a shell
+    el_battery                 12.50 g  fills 100% of its box
+    dm_wheel_l0                 9.50 g  fills 63% of its box
+    dm_wheel_r0                 9.50 g  fills 63% of its box
+    wheel_l0                    5.72 g  fills 64% of its box
+    wheel_r0                    5.72 g  fills 64% of its box
+    claw_l                      3.83 g  fills 58% of its box
+    claw_r                      3.83 g  fills 58% of its box
+    el_esc                      2.30 g  fills 99% of its box
+    dt_hub_wheel_l0             1.78 g  fills 77% of its box
+    dt_hub_wheel_r0             1.78 g  fills 77% of its box
+    el_switch                   0.50 g  fills 100% of its box
+    mass.may_be_over: 145.5 g (range 118.0 to 173.1 g) against the 150 g limit; 5.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+FACTS: robot/docs/FACTS.md: what the checks mean and the tools behind these numbers
+ALL FINDINGS:
+[warning] wiring.bend - Wire `w_bat_sw` turns 55 degrees with less than 3.8 mm bend radius; it will kink or pull off its solder joint. at (-6.2, -13.9, -2.1)
+    fix: Widen the channel at the corner or route it in a straighter line.
+[warning] mass.may_be_over - 145.9 g (range 118.3 to 173.6 g) against the 150 g limit; 5.5 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+    fix: Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.
+[warning] ground.wedge_gap - `claw_l` tip is 0.00 mm above the floor; it should be 0.2 to 1.5 mm so it slides under opponents without digging in or dragging. parts: claw_l at (33.0, 68.0, -16.0)
+[warning] ground.wedge_gap - `claw_r` tip is 0.00 mm above the floor; it should be 0.2 to 1.5 mm so it slides under opponents without digging in or dragging. parts: claw_r at (-33.0, 68.0, -16.0)
+[warning] ground.wedge_load - About 30% of the weight sits on the wedge tip because the centre of mass is ahead of the axle; the tip drags and wears and the drive loses traction.
+    fix: Move the battery and motors back, or add a front skid wheel, or put the axle forward.
+[warning] ground.wheel_exposed - `wheel_l0` reaches open air from 53% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_l0 at (43.1, -22.3, -6.4)
+    fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
+[warning] ground.wheel_exposed - `wheel_r0` reaches open air from 46% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_r0 at (-35.5, -21.8, -6.0)
+    fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
+[warning] switch.too_deep - `el_switch` is 6.0 mm below the surface; a finger cannot move the slider without a tool. parts: el_switch at (-0.5, -14.5, -7.5)
+[warning] mfg.thin_wall - `chassis` has walls down to 0.41 mm near (35.0, -39.7, 12.3); fdm nylon needs at least 0.9 mm. Deviation: printed nylon chassis shell wall 0.41 mm at (35.0, -39.7, 12.3) against the 0.9 mm fdm minimum; kept per user order parts: chassis at (35.0, -39.7, 12.3)
+    fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+[BLOCKER] mfg.thin_wall - `claw_l` has walls down to 0.03 mm near (32.3, 38.5, -1.2); fdm nylon needs at least 0.9 mm. parts: claw_l at (32.3, 38.5, -1.2)
+    fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+[BLOCKER] mfg.thin_wall - `claw_r` has walls down to 0.03 mm near (-33.7, 38.5, -1.2); fdm nylon needs at least 0.9 mm. parts: claw_r at (-33.7, 38.5, -1.2)
+    fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+[warning] fight.sim_block - no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).
+[warning] dynamics.traction - About 51% of the weight is on the driven wheels; the rest rests on `claw_l`, `claw_r`. The robot will spin its wheels when pushing.
+    fix: Move mass over the axle, or lift the skid or wedge so it only touches when pitched.
+[warning] dynamics.invertible - Inverted, `wheel_l0` is 13.0 mm short, `wheel_r0` is 13.0 mm short of the floor; `chassis`, `roller` stick out above the wheels. Once flipped it is stuck unless it can self-right. parts: chassis, roller
+    fix: Make the wheels stand proud of the top, or add a self-righting feature.
+[warning] printability.overhang - `chassis`: best print orientation is build-up +y, which still leaves 1630 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: chassis at (2.8, -36.8, -7.8)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `chassis` printed build-up +y has a 57.3 mm bridge (limit 15 mm); it sags. parts: chassis at (2.8, -36.8, -7.8)
+[warning] electrical.switch_rating - Could not evaluate (switch `el_switch` has no current rating (add `ratings.current_a`)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.indicator - No power indicator LED (a part with `led` in its id/label or `electronics.indicator`).
+    fix: Add an LED that shows power, visible from outside.
+[warning] electrical.wire_bend_radius - Tight bends: `w_m2` 2.3 mm radius (min 2.6).
+    fix: Give the wires room to bend (>= 2x diameter).
+[warning] electrical.parts_retained - Not retained: el_esc.
+    fix: Declare `retained` for the battery, ESCs and receiver.
+[warning] physics.drive_speed - ~0.9 m/s top speed; want 1.5 to 6.0 m/s for control in a 1.2 m arena.
+[warning] physics.invert - Wheels don't touch the floor inverted and no self-righting declared.
+    fix: Wheels proud of both faces, or a self-righting mechanism.
+[BLOCKER] assembly.blocked - `el_battery` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. parts: el_battery at (-0.5, -1.5, -3.8)
+    fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+[BLOCKER] assembly.blocked - `el_esc` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. parts: el_esc at (-0.5, 0.5, 5.2)
+    fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+[BLOCKER] assembly.blocked - `el_switch` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. parts: el_switch at (-0.5, -14.5, -6.8)
+    fix: Open the pocket on the side it enters from (a U-slot instead of a hole for a shaft, a bore open to the mating face for an insert, an open wall for a wheel), or split the housing so the part can drop in.
+[BLOCKER] contain.electronics_exposed - `dm_wheel_l0` has 8 % of its surface outside the chassis envelope; a hit lands on it directly. parts: dm_wheel_l0 at (41.0, -29.1, 1.0)
+    fix: Move it inside the chassis/armour, or declare `exposed: true` with a reason if it is a deliberately exposed drive/weapon part.
+[BLOCKER] contain.electronics_exposed - `dm_wheel_r0` has 8 % of its surface outside the chassis envelope; a hit lands on it directly. parts: dm_wheel_r0 at (-41.0, -26.9, 1.0)
+    fix: Move it inside the chassis/armour, or declare `exposed: true` with a reason if it is a deliberately exposed drive/weapon part.
+[BLOCKER] contain.wheel_ground - Lowest wheel point z=-16.00 is not below the body bottom z=-16.00; the body, not the wheels, rests on the floor. parts: wheel_l0, wheel_r0
+[warning] electrical.switch_direction - `el_switch` does not say which way is OFF; the build guide's rule (e.g. pulled outward = off) cannot be checked. parts: el_switch
+    fix: Set `off_dir` (world vector the slider moves to switch off).
+[warning] threat.CF-VS01 - Weak point: Tallest exposed bite step is 28.0 mm at `chassis` (attack bearing 10 deg, elevation 0 deg); a 6 mm tooth bite catches steps >= 3.0 mm. WHY: A tooth needs a horizontal-ish edge or step to catch; any step >= tooth bite depth lets it transfer full energy instead of glancing. FIX: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface. (extends R101,R102)
+    fix: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface.
+[warning] threat.CF-VS02 - Weak point: `claw_l` is nylon with no metal backing; `claw_r` is nylon with no metal backing. WHY: Thin wedge/fork tips meet the teeth first; a printed or 0.8 mm lip shatters or bends up, leaving a gap the spinner then exploits. FIX: Use 0.8-1.5 mm hardened steel or Ti lip, or TPU-flex fork; shorten overhang. (extends R024,R025,R027)
+    fix: Use 0.8-1.5 mm hardened steel or Ti lip, or TPU-flex fork; shorten overhang.
+[warning] threat.CF-VS04 - Weak point: Predicted launch apex 445 mm (contact 18.4 mm vs CG 18.8 mm above the floor, mass 146 g). Landing damage (CF-LD*) likely. WHY: Hit below CG flips/launches robot; impulse J = sqrt(2*m_opp_weapon_I*E)/r. Rotational launch more likely when contact far below CG. FIX: Lower CG, use full-floor lip so contact is low and glancing. (extends R062,R064)
+    fix: Lower CG, use full-floor lip so contact is low and glancing.
+[warning] threat.CF-VS05 - Weak point: 37% of the front at drum height (15-45 mm) is a vertical catch face. WHY: Drums hit the top front edge of tall robots; vertical face above the lip is a catch. FIX: Make front a continuous slope from lip to top; reduce height. (extends R100,R101)
+    fix: Make front a continuous slope from lip to top; reduce height.
+[warning] threat.CF-HS01 - Weak point: 44% of the perimeter shows a vertical wall to a horizontal blade at 2-15 mm. WHY: Undercutters hit 0-15 mm high at the side; vertical side walls give full bite. FIX: Add angled side skirts or wedgelets, flexible acetate skirts. (extends R003,R004,R102)
+    fix: Add angled side skirts or wedgelets, flexible acetate skirts.
+[warning] threat.CF-HS02 - Weak point: A wheel is hit first at wheel-centre height from 63 bearings (e.g. 0, 5, 10, 15, 20, 25 deg; 90 = front). WHY: A wheel touched by an undercutter is torn off or stalls the drive. FIX: Recess wheels inside body walls; add guard plates outboard. (extends R111,R113)
+    fix: Recess wheels inside body walls; add guard plates outboard.
+[warning] threat.CF-HA01 - Weak point: Weakest top cell over electronics/motors holds 0.2 J (`chassis`); a 5 J axe blow. WHY: Pointed axe tip punches printed top plates; damage lands on internals underneath. FIX: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
+    fix: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
+[warning] threat.CF-HA02 - Weak point: `el_esc` 8.7 mm under `chassis` (3.77 J). WHY: Damage path from top: what is within 10 mm below a thin region. FIX: Move electronics under ribs or add standoff.
+    fix: Move electronics under ribs or add standoff.
+[warning] threat.CF-HA03 - Weak point: Wire `w_sw_esc` passes 2.2 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)
+    fix: Route wires along floor, sleeve.
+[warning] threat.CF-WL01 - Weak point: Front edge beats a 0.3 mm reference lip on 0% of bearings. WHY: Whoever is lower wins; compare edge gap distribution to reference opponents from taxonomy. FIX: Lower lip, metal edge, hinged skirt. (extends R001,R013)
+    fix: Lower lip, metal edge, hinged skirt.
+[warning] threat.CF-WL02 - Weak point: CG sits 62% of the length back from the front; lifting the nose 45 deg takes 0.03 J. WHY: A lifter must raise CG; heavy front & low CG increase required lift work. FIX: Move mass forward, keep CG low. (extends R063)
+    fix: Move mass forward, keep CG low.
+[warning] threat.CF-WL03 - Weak point: Deepest concave pocket in the top outline is 6.1 mm. WHY: Grabbers need a gripable section; overhangs and narrow waists help them. FIX: Smooth convex profile. (extends R104)
+    fix: Smooth convex profile.
+[warning] threat.CF-WL04 - Weak point: `chassis` deflects 99.00 mm under 200 N; the battery is 15.8 mm below. WHY: Clamp crushes printed shell onto battery. FIX: Add internal pillars around battery. (extends R088)
+    fix: Add internal pillars around battery.
+[warning] threat.CF-WL06 - Weak point: Push 0.79 N = 0.54 N per 100 g. WHY: When both are equal, pushing force decides. FIX: Weight on driven wheels. (extends R060,R124)
+    fix: Weight on driven wheels.
+[warning] threat.CF-AR01 - Weak point: Wheels reach 4.0 mm past the body on the rear. WHY: Robot pinned with weapon side to wall loses mobility. FIX: Body outboard of wheels. (extends R115)
+    fix: Body outboard of wheels.
+[warning] threat.CF-ST01 - Weak point: `chassis` front/side wall SF 0.59 (layer knockdown 0.4). WHY: FDM inter-layer strength ~ 30-60% of in-plane; hits loading layers in tension delaminate. FIX: Re-orient print so layers run along impact face.
+    fix: Re-orient print so layers run along impact face.
+[warning] threat.CF-ST02 - Weak point: Thin exposed walls (10th percentile): `chassis` 1.88 mm (needs 2.5); `claw_l` 1.88 mm (needs 2.5); `claw_r` 1.88 mm (needs 2.5). WHY: Wall thickness < 2 mm fails on any spinner hit. FIX: Thicken. (extends R105)
+    fix: Thicken.
+[warning] threat.CF-ST03 - Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `chassis` 2919 mm. WHY: Sharp internal corners crack. FIX: Fillet.
+    fix: Fillet.
+[warning] threat.CF-GD02 - Weak point: Main lead `w_sw_esc` passes 2.2 mm from the outer skin. WHY: One wire supplying everything near the skin. FIX: Route main leads centrally. (extends wiring.route)
+    fix: Route main leads centrally.
+[warning] threat.CF-GD05 - Weak point: Drive motors per side: 1 left, 1 right. WHY: 2WD with one wheel lost is crippled; 4WD survives. FIX: Consider 4WD. (extends R071)
+    fix: Consider 4WD.
+[warning] threat.CF-AS02 - Weak point: `claw_l` under-chamfer 0.0 mm; `claw_r` under-chamfer 0.0 mm: a rigid lip at the floor with no under-chamfer catches seams. WHY: Lip at 0.2 mm meets a 1 mm step head-on and stops dead (or pivots if only one side catches). Trade-off: lip below step height maximises get-under but guarantees seam strikes. FIX: Add 1 mm x 30 deg under-chamfer to the lip or hinge it so it rides up seams. (extends R017,R031)
+    fix: Add 1 mm x 30 deg under-chamfer to the lip or hinge it so it rides up seams.
+[warning] threat.CF-AS06 - Weak point: Lip overhangs the front axle by 96 mm on a 12 mm wheelbase. WHY: Long overhanging forks bridge a pit edge and lever robot in, or hang it. Trade-off: long forks reach under further. FIX: Shorter forks. (extends R034,R122)
+    fix: Shorter forks.
+[warning] threat.CF-AS08 - Weak point: Printed lips wear 0.2-0.5 mm per fight: claw_l, claw_r. WHY: Lip wear rounds the edge raising effective height after 2-3 fights. Trade-off: soft lips conform but wear. FIX: Replaceable metal lip. (extends R018,R027)
+    fix: Replaceable metal lip.
+[warning] threat.CFX-FRICTION - Weak point: Held only by friction/press fit: dm_wheel_l0/wheel_l0, dm_wheel_r0/wheel_r0. WHY: Shock loads of 50-200 g walk friction fits out; tyres roll off rims. FIX: Add a key, grub screw, glue, retaining lip or fastener.
+    fix: Add a key, grub screw, glue, retaining lip or fastener.
+[warning] threat.CFX-TAPE - Weak point: Held only by tape/velcro: el_battery, el_esc. WHY: Tape and velcro creep and peel under repeated impacts; parts then rattle and rip wires. FIX: Pocket the part in the frame, strap it, or screw it down; tape only as a secondary hold.
+    fix: Pocket the part in the frame, strap it, or screw it down; tape only as a secondary hold.
+[warning] threat.CFX-STATE - Weak point: No answer when: one drive side dead (fewer than 2 motors per side); weapon dead (no wedge/skirt ground game left on the front). WHY: Fights are lost in degraded states (inverted, one side dead, weapon dead, failsafe, walled), not in the nominal one. FIX: Add invertibility/self-right, 4WD, a ground-game lip, failsafe and rounded sides as reported.
+    fix: Add invertibility/self-right, 4WD, a ground-game lip, failsafe and rounded sides as reported.
+[warning] cots.fidelity - `dm_wheel_l0` (pololu_hpcb6v_50to1) has no feature table, so its model is not checked against the real part. parts: dm_wheel_l0
+    fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+[warning] cots.fidelity - `dm_wheel_r0` (pololu_hpcb6v_50to1) has no feature table, so its model is not checked against the real part. parts: dm_wheel_r0
+    fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+[BLOCKER] likeness.silhouette - `reference/tritongue.aws71.webp`: best silhouette IoU 0.72 at camera front_left_iso (elevation 45, azimuth 150) (need 0.80: >= 0.8 and no worse than the closest stock template `revron` at 0.68). Regions (photo frame, left third first) 0.56 / 0.77 / 0.74: worst = front third. Height/length 0.78 model vs 0.69 photo (too tall: lower it or lengthen it).
+    fix: Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; `robot render spec.json iso out.png` and compare side by side.
+[warning] photopose.fit - tritongue.aws71.webp: best camera az 48.62 el 26.23 gives mask IoU 0.817 (min 0.85), depth corr 0.668 (min 0.6); declared view front_left_iso
+    fix: Compare pose/<photo>.overlay.png: fix body proportions / wedge / weapon size the overlay shows as off.
+[warning] print.orientation_declared - `chassis` printed build-up +z (as declared) leaves 7034 mm² of overhang steeper than 45° and a 57.3 mm bridge; build-up +y would leave 1630 mm². parts: chassis at (2.8, -36.3, -7.8)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `wheel_l0` printed build-up +z (as declared) leaves 137 mm² of overhang steeper than 45°; build-up +x would leave 0 mm². parts: wheel_l0 at (44.0, -28.1, -1.5)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `wheel_r0` printed build-up +z (as declared) leaves 137 mm² of overhang steeper than 45°; build-up -x would leave 0 mm². parts: wheel_r0 at (-44.1, -28.1, -1.5)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `roller` printed build-up +z (as declared) leaves 823 mm² of overhang steeper than 45°; build-up +x would leave 0 mm². parts: roller at (-8.3, 24.6, 2.4)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `claw_l` printed build-up +z (as declared) leaves 120 mm² of overhang steeper than 45° and a 40.0 mm bridge; build-up +y would leave 0 mm². parts: claw_l at (30.0, 4.0, -14.0)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `claw_r` printed build-up +z (as declared) leaves 120 mm² of overhang steeper than 45° and a 40.0 mm bridge; build-up +y would leave 0 mm². parts: claw_r at (-36.0, 4.0, -14.0)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `dt_hub_wheel_l0` printed build-up +z (as declared) leaves 68 mm² of overhang steeper than 45°; build-up +x would leave 0 mm². parts: dt_hub_wheel_l0 at (34.9, -28.1, 1.0)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `dt_hub_wheel_r0` printed build-up +z (as declared) leaves 68 mm² of overhang steeper than 45°; build-up +x would leave 0 mm². parts: dt_hub_wheel_r0 at (-35.0, -28.1, 1.0)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] mfg.sharp_internal_corner - `chassis` (fdm): 51 concave corner region(s) below r 0.5 mm: (-34.5, -14.6, -10.4) r 0.00; (-34.5, -13.2, -8.3) r 0.00; (34.5, -15.7, -11.7) r 0.00; (34.5, -12.1, -6.0) r 0.00; (34.5, -14.8, 10.8) r 0.00; (34.5, -17.9, 13.7) r 0.00; (34.8, -39.4, 12.6) r 0.00; (3.0, -16.0, -10.9) r 0.00 (+43 more). parts: chassis at (-34.5, -14.6, -10.4)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wheel_l0` (fdm): 1 concave corner region(s) below r 0.5 mm: (42.5, -28.0, 1.5) r 0.00. parts: wheel_l0 at (42.5, -28.0, 1.5)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wheel_r0` (fdm): 1 concave corner region(s) below r 0.5 mm: (-42.5, -28.0, -1.5) r 0.00. parts: wheel_r0 at (-42.5, -28.0, -1.5)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `claw_l` (fdm): 3 concave corner region(s) below r 0.5 mm: (33.0, 24.0, -14.0) r 0.00; (32.0, 37.3, -1.1) r 0.00; (32.0, 65.1, -13.1) r 0.00. parts: claw_l at (33.0, 24.0, -14.0)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `claw_r` (fdm): 3 concave corner region(s) below r 0.5 mm: (-32.4, 24.0, -14.0) r 0.00; (-34.0, 37.3, -1.1) r 0.00; (-34.0, 65.1, -13.1) r 0.00. parts: claw_r at (-32.4, 24.0, -14.0)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `dt_hub_wheel_l0` (fdm): 1 concave corner region(s) below r 0.5 mm: (41.0, -28.0, 1.0) r 0.00. parts: dt_hub_wheel_l0 at (41.0, -28.0, 1.0)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `dt_hub_wheel_r0` (fdm): 1 concave corner region(s) below r 0.5 mm: (-41.0, -28.0, 1.0) r 0.00. parts: dt_hub_wheel_r0 at (-41.0, -28.0, 1.0)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] practice.blend_consistency - `chassis`: radius at [-35.0, -25.19, 18.0]: R0.50..R0.62 on one run; radius at [35.0, -25.19, 18.0]: R0.50..R0.62 on one run; radius at [33.0, 30.58, 4.0]: R0.26..R0.65 on one run; radius at [33.0, -14.66, 16.0]: R0.27..R0.89 on one run; radius at [-33.0, 30.58, 4.0]: R0.26..R0.65 on one run; radius at [-33.0, -14.66, 16.0]: R0.27..R0.89 on one run parts: chassis
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.chamfer_corners - `chassis`: square corner at [-25.0, 20.64, 10.78] beside a chamfer ending at [-24.25, 19.41, 10.53]; square corner at [25.0, 20.64, 10.78] beside a chamfer ending at [24.25, 19.41, 10.53]; square corner at [-27.5, 18.35, 9.58] beside a chamfer ending at [-26.76, 17.16, 9.23]; square corner at [27.5, 18.35, 9.58] beside a chamfer ending at [26.76, 17.16, 9.23] parts: chassis
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.chamfer_corners - `claw_l`: square corner at [30.0, 64.33, -8.67] beside a chamfer ending at [30.67, 64.0, -8.0]; square corner at [36.0, 64.33, -8.67] beside a chamfer ending at [35.33, 64.0, -8.0]; square corner at [34.0, 64.33, -8.65] beside a chamfer ending at [34.67, 64.0, -8.0] parts: claw_l
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.chamfer_corners - `claw_r`: square corner at [-36.0, 64.33, -8.67] beside a chamfer ending at [-35.33, 64.0, -8.0]; square corner at [-30.0, 64.33, -8.67] beside a chamfer ending at [-30.67, 64.0, -8.0]; square corner at [-32.0, 64.33, -8.65] beside a chamfer ending at [-31.33, 64.0, -8.0]; square corner at [-34.0, 64.33, -8.65] beside a chamfer ending at [-34.67, 64.0, -8.0] parts: claw_r
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.chamfer_corners - `dt_hub_wheel_l0`: square corner at [34.9, -29.14, 0.97] beside a chamfer ending at [35.58, -29.12, 1.0]; square corner at [41.0, -28.37, 1.0] beside a chamfer ending at [40.32, -29.12, 1.0] parts: dt_hub_wheel_l0
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.chamfer_corners - `dt_hub_wheel_r0`: square corner at [-34.9, -27.63, 1.0] beside a chamfer ending at [-35.58, -26.88, 1.0]; square corner at [-41.0, -28.37, 1.0] beside a chamfer ending at [-40.32, -29.12, 1.0] parts: dt_hub_wheel_r0
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] waiver.no_expiry - path=parts[0].thin_wall_deviation kind=thin_wall_deviation owner=chassis key=thin_wall_deviation expires=missing parts: chassis
+    fix: At `parts[0].thin_wall_deviation` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[10].retained_reason kind=retained_reason owner=el_battery key=strap expires=missing parts: el_battery
+    fix: At `parts[10].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] geom.tiny_edge - `chassis`: 1 edge(s) shorter than 0.05 mm, shortest 0.0500 mm. World mm: [-3.7, -11.75, 3.28] 0.0500 mm. parts: chassis at (-3.7, -11.8, 3.3)
+    fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
+[warning] geom.near_coplanar_step - `chassis`: 2 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [-10.48, -12.5, 3.25] step 0.0500 mm; [-16.7, -5.1, 7.5] step 0.0500 mm. parts: chassis at (-10.5, -12.5, 3.2)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] dfm.horizontal_hole - `chassis` printed build-up +z has 2 round hole(s) with a horizontal axis up to 34.00 mm diameter (limit 6 mm): the top of the circle is an unsupported arc and droops. parts: chassis at (-34.8, -16.0, 12.0)
+    fix: Make the hole a teardrop (45 deg roof peak along the build direction) or give it a flat roof, or turn `print_orientation` so the hole axis is the build direction.
+[warning] dfm.bed_contact - `claw_l` printed build-up +z rests on 0.0 mm2 of flat face; its bounding footprint is 384 mm2, so it needs >= 30.7 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: claw_l at (33.0, 36.0, -16.0)
+    fix: Give `claw_l` a flat face of >= 31 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `claw_r` printed build-up +z rests on 0.0 mm2 of flat face; its bounding footprint is 384 mm2, so it needs >= 30.7 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: claw_r at (-33.0, 36.0, -16.0)
+    fix: Give `claw_r` a flat face of >= 31 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `dt_hub_wheel_l0` printed build-up +z rests on 13.6 mm2 of flat face; its bounding footprint is 136 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_l0 at (39.0, -28.0, -8.3)
+    fix: Give `dt_hub_wheel_l0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `dt_hub_wheel_r0` printed build-up +z rests on 13.6 mm2 of flat face; its bounding footprint is 136 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: dt_hub_wheel_r0 at (-39.0, -28.0, -8.3)
+    fix: Give `dt_hub_wheel_r0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.undeclared_tolerance - `roller`-`chassis` (shaft): `chassis` runs in printed `roller` but neither the connection nor either part declares a fit (fit, clearance_mm, pocket_clearance_mm, interference_mm); FDM holes come out 0.1-0.3 mm small, so the bore size is a guess. parts: roller, chassis at (0.0, -0.0, 3.0)
+    fix: Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `roller`-`chassis` connection and size the bore in `roller` from it.
+[warning] wire.strain_relief - wire `w_bat_sw` leaves `el_battery` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_bat_sw, el_battery at (-3.2, 10.7, -3.9)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_bat_sw` leaves `el_switch` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_bat_sw, el_switch at (-16.8, -13.5, -3.9)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_sw_esc` leaves `el_switch` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_sw_esc, el_switch at (3.5, -14.2, -2.0)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_sw_esc` leaves `el_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_sw_esc, el_esc at (-7.1, -5.1, 14.9)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m1` leaves `el_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m1, el_esc at (17.9, 6.0, 5.5)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m1` leaves `dm_wheel_l0` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m1, dm_wheel_l0 at (8.1, -18.1, 7.0)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m2` leaves `el_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m2, el_esc at (-18.3, 4.6, 4.5)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m2` leaves `dm_wheel_r0` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m2, dm_wheel_r0 at (-2.1, -15.7, 3.1)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+NOT CHECKED (a pass says nothing about these):
+  - Strength: arm, fork and shell bending under impact (no stress or stiffness model; load path is not traced)
+  - Battery access and field service: swap time, number of fasteners to reach the battery or change a wheel
+  - Wire tether in assembly order: soldered wires between parts are not part of the disassembly sweep
+  - Heat-set insert iron clearance and soldering-iron access
+  - Gyro, spin-up time and ESC current limits of the weapon
+  - Thermal limits and glue or tape strength (declared only)
+  - Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here
+  - Blade root stress of `claw_l`: no material strength or no bolts
+  - Blade root stress of `claw_r`: no material strength or no bolts
+  - Electrical `switch_rating`: switch `el_switch` has no current rating (add `ratings.current_a`)
+  - physics weapon: power group gave no weapon_rpm / weapon_energy_j
+  - physics.esc_margin `el_esc`: no ESC rating or load
+  - wire.render_present: no `renders` dir declared, rendered wiring not checked
+  - connector.rating: battery connector not declared (`connector: "XT30"`)
+  - harness.*: the wiring harness is not planned (set `harness.enabled` in the spec)
+  - NOT RUN in this tier: 8 check groups (listed under `not_run`): reference, reference_ratios, reference_cad, ref_map, visual, sldprt_dump, asm_dump, robust
+groups run (56, 175.7 s of checks):
+  integrity        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  wiring           design  full         2.9 s  ran     0 blockers, 1 warnings
+  mass             design  inner        0.0 s  ran     0 blockers, 1 warnings
+  interference     design  full         0.1 s  ran     0 blockers, 0 warnings
+  connections      design  inner        0.0 s  ran     0 blockers, 0 warnings
+  internal         design  full         0.1 s  ran     0 blockers, 0 warnings
+  ground           design  full         0.7 s  ran     0 blockers, 5 warnings
+  legal            design  inner        0.0 s  ran     0 blockers, 1 warnings
+  fasteners        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  power            design  inner        0.0 s  ran     0 blockers, 0 warnings
+  mfg              design  full         5.2 s  ran     2 blockers, 1 warnings
+  spinner          design  full         0.3 s  ran     0 blockers, 0 warnings
+  kinematics       design  full         0.1 s  ran     0 blockers, 0 warnings
+  tension          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  targets          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  wobble           design  full         0.0 s  ran     0 blockers, 0 warnings
+  fight            design  inner        0.0 s  ran     0 blockers, 1 warnings
+  shape            design  inner        0.0 s  ran     0 blockers, 0 warnings
+  dynamics         design  inner        0.0 s  ran     0 blockers, 2 warnings
+  strength         design  inner        0.0 s  ran     0 blockers, 0 warnings
+  printability     design  inner        1.4 s  ran     0 blockers, 2 warnings
+  process          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  archetype        design  full         0.0 s  ran     0 blockers, 0 warnings
+  architecture     design  full         1.7 s  ran     0 blockers, 0 warnings
+  electrical       design  inner        0.5 s  ran     0 blockers, 4 warnings
+  physics          design  inner        0.0 s  ran     0 blockers, 2 warnings
+  assembly         design  full         0.1 s  ran     3 blockers, 0 warnings
+  joints           design  full         0.0 s  ran     0 blockers, 0 warnings
+  material         design  full         0.4 s  ran     0 blockers, 0 warnings
+  plausibility     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  intent           design  full         0.0 s  ran     0 blockers, 0 warnings
+  cots             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  fit              design  inner        0.0 s  ran     0 blockers, 0 warnings
+  contain          design  full         2.3 s  ran     3 blockers, 0 warnings
+  disasm           design  full         0.0 s  ran     0 blockers, 0 warnings
+  bom              design  inner        0.0 s  ran     0 blockers, 1 warnings
+  support          design  full         0.0 s  ran     0 blockers, 0 warnings
+  threat           design  full         3.2 s  ran     0 blockers, 20 warnings
+  fastener_seat    design  full         0.0 s  ran     0 blockers, 0 warnings
+  cots_fidelity    design  full         0.0 s  ran     0 blockers, 2 warnings
+  wire_review      design  inner        0.5 s  ran     0 blockers, 0 warnings
+  fastener_record  design  inner        0.0 s  ran     0 blockers, 0 warnings
+  likeness         design  inner        1.4 s  ran     1 blockers, 0 warnings
+  photopose        design  inner        0.0 s  ran     0 blockers, 1 warnings
+  drive_recess     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  belt_wrap        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  print_orient     design  full         0.8 s  ran     0 blockers, 8 warnings
+  retention        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  sharp_corner     design  full         3.3 s  ran     0 blockers, 7 warnings
+  practice         design  full       150.2 s  ran     0 blockers, 6 warnings
+  param            design  full         0.0 s  ran     0 blockers, 0 warnings
+  waiver_audit     design  inner        0.0 s  ran     0 blockers, 2 warnings
+  geom             design  inner        0.1 s  ran     0 blockers, 2 warnings
+  dfm              design  inner        0.0 s  ran     0 blockers, 6 warnings
+  realworld        design  inner        0.5 s  ran     0 blockers, 8 warnings
+  harness          design  full         0.0 s  ran     0 blockers, 0 warnings
+NOT RUN in this tier (8 groups; a pass says nothing about them):
+  - reference (parity, nightly): nightly-tier group, run with --tier nightly
+  - reference_ratios (parity, nightly): nightly-tier group, run with --tier nightly
+  - reference_cad (parity, nightly): nightly-tier group, run with --tier nightly
+  - ref_map (parity, nightly): nightly-tier group, run with --tier nightly
+  - visual (parity, nightly): nightly-tier group, run with --tier nightly
+  - sldprt_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - asm_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - robust (design, nightly): nightly-tier group, run with --tier nightly
+cache: distance 4 hit / 5 miss, group 0 hit / 56 miss, inside 90 hit / 56 miss, likeness 1 hit / 0 miss, min_gap 48 hit / 18 miss, overlap 559 hit / 2 miss, part_check 8 hit / 8 miss, part_geom 13 hit / 0 miss, ray 110 hit / 98 miss
