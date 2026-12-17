@@ -1145,6 +1145,90 @@
        40.649,
        86.312
       ]
+     },
+     {
+      "type": "place",
+      "at": [
+       9.5,
+       9.0,
+       -7.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "shape": {
+       "type": "box",
+       "size": [
+        15,
+        3,
+        3.5
+       ]
+      }
+     },
+     {
+      "type": "place",
+      "at": [
+       3.0,
+       2.5,
+       -6.25
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "shape": {
+       "type": "box",
+       "size": [
+        3,
+        16,
+        4.5
+       ]
+      }
+     },
+     {
+      "type": "place",
+      "at": [
+       -9.5,
+       9.0,
+       -7.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "shape": {
+       "type": "box",
+       "size": [
+        15,
+        3,
+        3.5
+       ]
+      }
+     },
+     {
+      "type": "place",
+      "at": [
+       -3.0,
+       2.5,
+       -6.25
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "shape": {
+       "type": "box",
+       "size": [
+        3,
+        16,
+        4.5
+       ]
+      }
      }
     ]
    },
@@ -1418,31 +1502,98 @@
     "items": [
      {
       "type": "place",
+      "at": [
+       0,
+       17.5,
+       -7.5
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
       "shape": {
        "type": "box",
        "size": [
         44,
-        38,
-        1.0
+        1.0,
+        9.0
        ]
-      },
-      "at": [
-       0,
-       28.0,
-       1.8
-      ],
-      "rot": [
-       -57,
-       0,
-       0
+      }
+     },
+     {
+      "type": "intersect",
+      "items": [
+       {
+        "type": "subtract",
+        "base": {
+         "type": "place",
+         "at": [
+          0,
+          19,
+          -12
+         ],
+         "rot": [
+          0,
+          90,
+          0
+         ],
+         "shape": {
+          "type": "cylinder",
+          "radius": 2.0,
+          "height": 44
+         }
+        },
+        "cut": [
+         {
+          "type": "place",
+          "at": [
+           0,
+           19,
+           -12
+          ],
+          "rot": [
+           0,
+           90,
+           0
+          ],
+          "shape": {
+           "type": "cylinder",
+           "radius": 1.0,
+           "height": 44
+          }
+         }
+        ]
+       },
+       {
+        "type": "place",
+        "at": [
+         0,
+         18,
+         -13
+        ],
+        "rot": [
+         0,
+         0,
+         0
+        ],
+        "shape": {
+         "type": "box",
+         "size": [
+          44,
+          2,
+          2
+         ]
+        }
+       }
       ]
      },
      {
       "type": "place",
       "at": [
        0,
-       13.2,
-       17.5
+       33.0,
+       -13.5
       ],
       "rot": [
        0,
@@ -1453,7 +1604,7 @@
        "type": "box",
        "size": [
         44,
-        8.4,
+        28.0,
         1.0
        ]
       }
@@ -1473,7 +1624,7 @@
    "color": "#dfe8ec",
    "print_orientation": "+z",
    "retained": "tape",
-   "retained_reason": "bent sheet: an 8 mm tab lies flat on the lid and is taped down across its full 44 mm width; the front leaf hangs to the floor and lifts freely on the tape hinge (passive, no actuator)"
+   "retained_reason": "bent sheet: a 10 mm upright tab is taped flat across the full 44 mm width of the body front face; the leaf runs forward almost flat on the floor (AWS62) and swings up freely on the bend/tape (AWS63); passive, no actuator"
   },
   {
    "id": "dt_hub_wheel_l0",
