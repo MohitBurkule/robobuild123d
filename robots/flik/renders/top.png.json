@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/work10_flik/robots/flik/spec.json",
- "rendered_at": 1795076771.422092,
+ "spec": "/tmp/pr_174/robots/flik/spec.json",
+ "rendered_at": 1797516266.4528522,
  "bodies": [
   "chassis",
   "wheel_l0",
@@ -9,7 +9,6 @@
   "side_panel_l",
   "side_panel_r",
   "top_plate",
-  "flik_label",
   "dt_hub_wheel_l0",
   "dt_hub_wheel_r0",
   "dm_wheel_l0",
@@ -21,7 +20,11 @@
   "fs_look_top_plate_0",
   "fs_look_top_plate_1",
   "fs_look_top_plate_2",
-  "fs_look_top_plate_3"
+  "fs_look_top_plate_3",
+  "fs_panel_l0",
+  "fs_panel_l1",
+  "fs_panel_r0",
+  "fs_panel_r1"
  ],
  "wires": {
   "w_bat_sw": {
