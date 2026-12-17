@@ -9,7 +9,7 @@ import math
 
 # --- Envelope & chassis masters ---
 Z_FLOOR_BOT = 2.0        # 2.0 mm ground clearance (>= 1.0 mm)
-FLOOR_T = 2.0            # 2.0 mm tub floor
+FLOOR_T = 1.6            # 1.6 mm tub floor (4 perimeters of 0.4 mm)
 Z_FLOOR_TOP = Z_FLOOR_BOT + FLOOR_T  # 4.0 mm
 Z_TOP = 24.0             # tub top deck height
 WALL_T = 2.0             # perimeter wall thickness
@@ -27,11 +27,13 @@ WHEEL_W = 8.0
 WHEEL_Z = WHEEL_R        # 10.0 mm -> touches floor Z = 0
 WHEEL_Y = -22.0
 WHEEL_X = 43.0           # wheels span X = +/-[39.0, 47.0]
-MOTOR_X = WHEEL_X - 15.05  # 27.95 mm (n10_2200rpm_6v shaft center at +15.05)
+# Motor sits 1.5 mm inboard of the shaft-flush position so a 1.4 mm wheel-well wall (with a shaft hole) stops it
+# sliding outward; the 9 mm shaft still engages 7 mm of the 8 mm wheel hub.
+MOTOR_X = WHEEL_X - 15.05 - 1.5  # 26.45 mm (n10_2200rpm_6v shaft center at +15.05)
 
 # --- Internal electronics ---
-# Battery: lipo_2s_350 (36 x 17 x 11)
-BAT_AT = [0.0, -5.0, Z_FLOOR_TOP + 5.5]  # [0, -5, 9.5]
+# Battery: lipo_2s_450 (36 x 20 x 13): 350 mAh cannot cover a 3 min fight at the GR1507's 18 A rating
+BAT_AT = [-0.4, -4.0, Z_FLOOR_TOP + 6.5]  # [-0.4, -4, 10.5]: 0.4 mm left of centre for the Malenki pad-side leads
 # Malenki Nano: malenki_nano (23 x 16 x 5) in front of right wheel well
 MALENKI_AT = [31.5, -0.5, Z_FLOOR_TOP + 2.5]  # [31.5, -0.5, 6.5]
 # Brushless ESC: bbb_ant_esc (22 x 11 x 4) in front of left wheel well
@@ -39,11 +41,12 @@ WPN_ESC_AT = [-31.5, -0.5, Z_FLOOR_TOP + 2.0]  # [-31.5, -0.5, 6.0]
 # Servo: servo_cs07 (23 x 12 x 22.7), rotated [0, 90, 0] so output shaft is along X
 SERVO_AT = [0.0, -28.0, 19.0]
 SERVO_ROT = [0.0, 90.0, 0.0]
-# Switch: switch_bbb_ant_rvrn2 at X=15.0, Y=-17.0 (clear of arm & top_cover), flange bottom at Z=24.0
-SWITCH_AT = [15.0, -17.0, 22.25]
+# Switch: switch_bbb_ant_rvrn2 centred between the drive motor pockets (so neither motor is trapped under a switch rib)
+SWITCH_X = 0.0
+SWITCH_AT = [SWITCH_X, -17.0, 22.25]
 
 # --- Top panels & covers ---
-PANEL_TOP_T = 1.2
+PANEL_TOP_T = 1.0
 TOP_SPINE_T = 1.6
 TOP_COVER_Z0 = Z_TOP + PANEL_TOP_T
 TOP_COVER_Z1 = 41.0
@@ -69,7 +72,7 @@ SKID_TIP_Y = 52.0
 SKID_TIP_Z = 0.2
 
 GUARD_X0 = 48.0          # bolted flush to tub outer X = +/-48
-GUARD_T = 3.0
+GUARD_T = 2.0
 
 # --- Overhead hammer-saw arm & weapon ---
 ARM_PIVOT = [0.0, -28.0, 35.0]

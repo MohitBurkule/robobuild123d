@@ -65,11 +65,11 @@ def build_fork(side: float) -> bd.Solid:
     cx = side * P.FORK_MOUNT_X
     # Profile in Y-Z plane, extruded along X by FORK_T (centered on cx)
     pts = [
-        (P.FORK_PIVOT_Y - 2.0, P.FORK_PIVOT_Z + 2.8),
+        (P.FORK_PIVOT_Y - 2.3, P.FORK_PIVOT_Z + 2.8),
         (P.FORK_PIVOT_Y + 3.0, P.FORK_PIVOT_Z + 2.8),
         (P.FORK_TIP_Y, P.FORK_TIP_Z + 0.6),
         (P.FORK_TIP_Y, P.FORK_TIP_Z),
-        (P.FORK_PIVOT_Y - 2.0, P.FORK_PIVOT_Z - 2.2),
+        (P.FORK_PIVOT_Y - 2.3, P.FORK_PIVOT_Z - 2.2),
     ]
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.YZ):

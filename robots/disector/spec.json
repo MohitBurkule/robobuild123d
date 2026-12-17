@@ -63,7 +63,7 @@
     },
     {
       "id": "top_cover",
-      "kind": "armor",
+      "kind": "structure",
       "material": "pla",
       "process": "fdm",
       "print_orientation": "+z",
@@ -397,7 +397,7 @@
     },
     {
       "id": "arm",
-      "kind": "other",
+      "kind": "structure",
       "material": "nylon",
       "process": "fdm",
       "print_orientation": "+x",
@@ -464,7 +464,7 @@
       "solid_fraction": 0.01,
       "shaft_of": "weapon_motor_bell",
       "rotates_with": "disc",
-      "parent": "weapon_motor_bell",
+      "parent": "disc",
       "exposed": true,
       "exposed_reason": "GR1507 5 mm threaded prop shaft protruding from motor bell",
       "color": "#777777",
@@ -478,11 +478,11 @@
       "at": [
         0,
         0,
-        0
+        -7.200000000000001
       ],
       "rot": [
         0,
-        0,
+        -90,
         0
       ]
     },
@@ -557,6 +557,7 @@
           "part": "locking_bar"
         }
       },
+      "volume_mm3": 836,
       "at": [
         0,
         0,
@@ -573,7 +574,7 @@
       "kind": "motor",
       "catalog": "n10_2200rpm_6v",
       "at": [
-        -27.95,
+        -26.45,
         -22.0,
         10.0
       ],
@@ -588,7 +589,7 @@
       "kind": "motor",
       "catalog": "n10_2200rpm_6v",
       "at": [
-        27.95,
+        26.45,
         -22.0,
         10.0
       ],
@@ -631,12 +632,12 @@
     {
       "id": "battery",
       "kind": "battery",
-      "catalog": "lipo_2s_350",
-      "retained": "velcro",
+      "catalog": "lipo_2s_450",
+      "retained": "pocket",
       "at": [
-        0.0,
-        -5.0,
-        9.5
+        -0.4,
+        -4.0,
+        10.1
       ],
       "rot": [
         0,
@@ -652,7 +653,7 @@
       "at": [
         31.5,
         -0.5,
-        6.5
+        6.1
       ],
       "rot": [
         0,
@@ -668,7 +669,7 @@
       "at": [
         -31.5,
         -0.5,
-        6.0
+        5.6
       ],
       "rot": [
         0,
@@ -700,7 +701,7 @@
       "marked": true,
       "label": "Power slide switch ON/OFF",
       "at": [
-        15.0,
+        0.0,
         -17.0,
         22.25
       ],
@@ -718,7 +719,7 @@
       "at": [
         -45.0,
         5.5,
-        25.2
+        25.0
       ],
       "dir": [
         0.0,
@@ -742,9 +743,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 1.2,
+        "grip": 1.0,
         "tap_d": 1.6,
-        "thread_depth": 7.3
+        "thread_depth": 7.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -755,7 +756,7 @@
       "at": [
         45.0,
         5.5,
-        25.2
+        25.0
       ],
       "dir": [
         0.0,
@@ -779,9 +780,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 1.2,
+        "grip": 1.0,
         "tap_d": 1.6,
-        "thread_depth": 7.3
+        "thread_depth": 7.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -792,7 +793,7 @@
       "at": [
         -45.0,
         -37.0,
-        25.2
+        25.0
       ],
       "dir": [
         0.0,
@@ -816,9 +817,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 1.2,
+        "grip": 1.0,
         "tap_d": 1.6,
-        "thread_depth": 7.3
+        "thread_depth": 7.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -829,7 +830,7 @@
       "at": [
         45.0,
         -37.0,
-        25.2
+        25.0
       ],
       "dir": [
         0.0,
@@ -853,9 +854,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 1.2,
+        "grip": 1.0,
         "tap_d": 1.6,
-        "thread_depth": 7.3
+        "thread_depth": 7.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -866,7 +867,7 @@
       "at": [
         -15.0,
         5.2,
-        26.8
+        26.6
       ],
       "dir": [
         0.0,
@@ -891,9 +892,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 2.8,
+        "grip": 2.6,
         "tap_d": 1.6,
-        "thread_depth": 5.7
+        "thread_depth": 5.9
       },
       "tool": "hex1.3",
       "removable": true
@@ -904,7 +905,7 @@
       "at": [
         15.0,
         5.2,
-        26.8
+        26.6
       ],
       "dir": [
         0.0,
@@ -929,9 +930,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 2.8,
+        "grip": 2.6,
         "tap_d": 1.6,
-        "thread_depth": 5.7
+        "thread_depth": 5.9
       },
       "tool": "hex1.3",
       "removable": true
@@ -942,7 +943,7 @@
       "at": [
         -18.2,
         -29.8,
-        27.2
+        27.0
       ],
       "dir": [
         0.0,
@@ -967,9 +968,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 3.2,
+        "grip": 3.0,
         "tap_d": 1.6,
-        "thread_depth": 7.3
+        "thread_depth": 7.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -980,7 +981,7 @@
       "at": [
         18.2,
         -29.8,
-        27.2
+        27.0
       ],
       "dir": [
         0.0,
@@ -1005,9 +1006,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 3.2,
+        "grip": 3.0,
         "tap_d": 1.6,
-        "thread_depth": 7.3
+        "thread_depth": 7.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -1017,8 +1018,8 @@
       "designation": "M2x8",
       "at": [
         -32.0,
-        18.7571,
-        14.7571
+        18.9571,
+        14.5571
       ],
       "dir": [
         0.0,
@@ -1054,8 +1055,8 @@
       "designation": "M2x8",
       "at": [
         32.0,
-        18.7571,
-        14.7571
+        18.9571,
+        14.5571
       ],
       "dir": [
         0.0,
@@ -1088,7 +1089,7 @@
     },
     {
       "id": "f_fm_l1",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         -26.2,
         25.1258,
@@ -1107,7 +1108,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1119,14 +1120,14 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
     },
     {
       "id": "f_fm_l2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         -17.8,
         25.1258,
@@ -1145,7 +1146,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1157,14 +1158,14 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
     },
     {
       "id": "f_fm_r1",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         17.8,
         25.1258,
@@ -1183,7 +1184,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1195,14 +1196,14 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
     },
     {
       "id": "f_fm_r2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         26.2,
         25.1258,
@@ -1221,7 +1222,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1233,7 +1234,7 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
@@ -1278,7 +1279,7 @@
     },
     {
       "id": "f_sk_l2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         -43.0,
         26.1258,
@@ -1297,7 +1298,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1309,7 +1310,7 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
@@ -1354,7 +1355,7 @@
     },
     {
       "id": "f_sk_r2",
-      "designation": "M2x8",
+      "designation": "M2x10",
       "at": [
         43.0,
         26.1258,
@@ -1373,7 +1374,7 @@
       "head": null,
       "hole": {
         "d": 2.0,
-        "length": 8.0,
+        "length": 10.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
@@ -1385,7 +1386,7 @@
         "cbore_depth": 2.0,
         "grip": 4.2,
         "tap_d": 1.6,
-        "thread_depth": 6.3
+        "thread_depth": 8.3
       },
       "tool": "hex1.5",
       "removable": true
@@ -1394,7 +1395,7 @@
       "id": "f_gl_1",
       "designation": "M2x8",
       "at": [
-        -51.0,
+        -50.0,
         -36.5,
         10.0
       ],
@@ -1420,9 +1421,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 3.0,
+        "grip": 2.0,
         "tap_d": 1.6,
-        "thread_depth": 5.5
+        "thread_depth": 6.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -1431,7 +1432,7 @@
       "id": "f_gl_2",
       "designation": "M2x8",
       "at": [
-        -51.0,
+        -50.0,
         -6.5,
         13.5
       ],
@@ -1457,9 +1458,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 3.0,
+        "grip": 2.0,
         "tap_d": 1.6,
-        "thread_depth": 5.5
+        "thread_depth": 6.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -1468,7 +1469,7 @@
       "id": "f_gr_1",
       "designation": "M2x8",
       "at": [
-        51.0,
+        50.0,
         -36.5,
         10.0
       ],
@@ -1494,9 +1495,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 3.0,
+        "grip": 2.0,
         "tap_d": 1.6,
-        "thread_depth": 5.5
+        "thread_depth": 6.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -1505,7 +1506,7 @@
       "id": "f_gr_2",
       "designation": "M2x8",
       "at": [
-        51.0,
+        50.0,
         -6.5,
         13.5
       ],
@@ -1531,9 +1532,9 @@
         "side": "both",
         "cbore_d": 3.9,
         "cbore_depth": 0.0,
-        "grip": 3.0,
+        "grip": 2.0,
         "tap_d": 1.6,
-        "thread_depth": 5.5
+        "thread_depth": 6.5
       },
       "tool": "hex1.3",
       "removable": true
@@ -1542,7 +1543,7 @@
       "id": "f_sw_1",
       "designation": "M2x6",
       "at": [
-        7.5,
+        -7.5,
         -17.0,
         24.5
       ],
@@ -1580,7 +1581,7 @@
       "id": "f_sw_2",
       "designation": "M2x6",
       "at": [
-        22.5,
+        7.5,
         -17.0,
         24.5
       ],
@@ -1873,6 +1874,12 @@
       "reason": "Titanium saw disc bolted directly to motor bell"
     },
     {
+      "a": "locking_bar",
+      "b": "arm",
+      "method": "pin",
+      "reason": "Removable safety pin locks into arm and blocks saw disc rotation during pit handling"
+    },
+    {
       "a": "motor_l",
       "b": "tub",
       "method": "snap",
@@ -1902,7 +1909,7 @@
       "a": "battery",
       "b": "tub",
       "method": "snap",
-      "reason": "LiPo battery captured in snug pocket under top panel with velcro"
+      "reason": "LiPo battery captured in snug pocket, held down by ribs under the top panel"
     },
     {
       "a": "malenki_rx",
@@ -1937,13 +1944,13 @@
       "via": [
         [
           0.0,
-          5.5,
-          18.0
+          8.5,
+          20.0
         ],
         [
-          12.0,
-          -14.0,
-          18.0
+          -1.5,
+          -13.0,
+          20.0
         ]
       ],
       "awg": 20,
@@ -1957,17 +1964,17 @@
       "to": "malenki_rx.bat",
       "via": [
         [
-          15.0,
+          3.0,
           -17.5,
           13.0
         ],
         [
           19.5,
-          -15.5,
+          -16.0,
           13.0
         ],
         [
-          19.5,
+          19.1,
           -4.5,
           10.0
         ]
@@ -1983,9 +1990,9 @@
       "to": "weapon_esc.bat",
       "via": [
         [
-          15.0,
+          3.0,
           -17.5,
-          13.0
+          12.0
         ],
         [
           -19.5,
@@ -2086,19 +2093,34 @@
           14.0
         ],
         [
-          13.5,
-          -18.5,
-          16.0
+          11.5,
+          -17.5,
+          14.0
         ],
         [
-          13.5,
-          -23.5,
-          36.5
+          11.5,
+          -18.0,
+          27.0
         ],
         [
-          0.0,
-          -28.0,
-          36.5
+          11.5,
+          -21.0,
+          32.0
+        ],
+        [
+          11.5,
+          -22.6,
+          36.2
+        ],
+        [
+          4.4,
+          -22.6,
+          36.2
+        ],
+        [
+          2.0,
+          -22.8,
+          31.3
         ]
       ],
       "awg": 26,
@@ -2154,31 +2176,77 @@
       "to": "weapon_motor_stator.phases",
       "via": [
         [
-          -22.0,
-          -12.5,
+          -19.45,
+          -4.0,
+          8.0
+        ],
+        [
+          -19.45,
+          -11.0,
+          10.0
+        ],
+        [
+          -19.45,
+          -16.5,
           12.0
         ],
         [
-          -22.0,
-          -12.5,
-          26.5
+          13.8,
+          -16.5,
+          12.0
         ],
         [
-          -4.0,
+          13.8,
+          -18.0,
+          27.0
+        ],
+        [
+          13.8,
+          -21.0,
+          33.0
+        ],
+        [
+          13.5,
+          -24.5,
+          36.8
+        ],
+        [
+          4.6,
+          -24.5,
+          36.8
+        ],
+        [
+          4.6,
           -28.0,
-          35.0
+          42.0
         ],
         [
-          -4.0,
-          -25.0,
+          4.6,
+          -32.0,
+          50.0
+        ],
+        [
+          4.4,
+          -18.0,
           58.0
+        ],
+        [
+          1.8,
+          -16.0,
+          62.0
+        ],
+        [
+          1.8,
+          -16.0,
+          70.8
         ]
       ],
       "awg": 22,
       "kind": "motor",
       "slack_mm": 15,
+      "external": true,
       "rotor_ok": "Routed along overhead arm spine with service loop at pivot",
-      "exposed_reason": "Motor phase leads zip-tied along moving overhead hammer-saw arm with pivot service loop"
+      "exposed_reason": "Motor phase leads zip-tied along the +X face of the moving overhead hammer-saw arm with a pivot service loop"
     }
   ],
   "electronics": {

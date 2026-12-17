@@ -31,7 +31,13 @@ def build_arm() -> bd.Solid:
     arm = bp.part.solids()[0]
     # Cut central shaft clearance hole at tip
     hole = bd.Solid.make_cylinder(2.6, 8.0, bd.Plane(origin=(-4.0, ty, tz), z_dir=(1, 0, 0)))
-    return arm.cut(hole).clean()
+    arm = arm.cut(hole)
+    # Locking-bar pin bore (3.0 mm pin, 3.3 mm hole) at (Y, Z) = (ty - 15, tz - 19)
+    pin_bore = bd.Solid.make_cylinder(1.65, 10.0, bd.Plane(origin=(-5.0, ty - 15.0, tz - 19.0), z_dir=(1, 0, 0)))
+    arm = arm.cut(pin_bore)
+    # Lead groove in the arm's +X face under the stator base: the phase leads run up it to the GR1507 lead exit
+    groove = bd.Solid.make_box(2.4, 2.6, 17.0).moved(bd.Location((0.6, ty - 1.3, tz - 24.0)))
+    return arm.cut(groove).clean()
 
 
 def build_weapon_shaft() -> bd.Solid:
@@ -95,6 +101,8 @@ def build_locking_bar() -> bd.Solid:
     pin = bd.Solid.make_cylinder(1.5, 8.0, bd.Plane(origin=(-6.0, ty - 15.0, tz - 19.0), z_dir=(1, 0, 0)))
     # Top stop bar outside disc rim at tz + 24.5 (radius 24.5 > 22.5)
     top_bar = bd.Solid.make_cylinder(1.5, 29.0, bd.Plane(origin=(-6.0, ty, tz + 24.5), z_dir=(1, 0, 0)))
-    # Side spine at X = -6.0..-3.5 connecting pin and top_bar
-    spine = bd.Solid.make_box(2.5, 18.0, 46.5).moved(bd.Location((-6.0, ty - 16.5, tz - 20.5)))
-    return pin.fuse(top_bar).fuse(spine).clean()
+    # Side spine at X = -6.0..-3.5: vertical post behind the motor screws (Y -32.5..-28.5) plus a top
+    # cross-bar, so both f_wm screw heads keep a straight driver path along -X.
+    post = bd.Solid.make_box(2.5, 4.0, 46.5).moved(bd.Location((-6.0, ty - 16.5, tz - 20.5)))
+    cross = bd.Solid.make_box(2.5, 18.0, 4.0).moved(bd.Location((-6.0, ty - 16.5, tz + 22.5)))
+    return pin.fuse(top_bar).fuse(post).fuse(cross).clean()
