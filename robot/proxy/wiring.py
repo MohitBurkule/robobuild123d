@@ -45,7 +45,7 @@ def blocked(world, P, r, ends, sweeps=None):
     sweeps = sweeps or {}
     near = np.zeros(len(P), bool)
     for e in ends:
-        near |= np.linalg.norm(P - e, axis=1) < wr.PORT_ZONE
+        near |= np.linalg.norm(P - e, axis=1) < wr.PORT_ZONE + GRID_SLACK_MM  # the router tests the zone at cell centres too
     hit = np.zeros(len(P), bool)
     who = np.full(len(P), "", object)
     structs = [b.aabb for b in world.bodies if b.kind == "structure"]
