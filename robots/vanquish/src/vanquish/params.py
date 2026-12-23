@@ -17,16 +17,18 @@ GAP = 0.3
 RUN = 1.0
 EPS = 0.5
 BLEND = 1.0                       # inside corners
+NOTCH_R, NOTCH_TURN = 1.05, 25.0  # inside corners in a load path that turn more than this many degrees get this radius
+LOAD_REACH = 3.2                  # a corner this close to a screw or a mating part is in the load path
 
 # ------------------------------------------------------------------------------------------------ weapon stack along X
 AXIS_Y, AXIS_Z = 14.6, 41.0
 BELL_R = 11.5
 BODY_HALF = 9.25                  # CAT: motor face to face / 2
 BASE_T = 3.5                      # CAT: stator base
-BLADE_T = 3.2                     # 1/8 in sheet; the photo gives 3 to 4
+BLADE_T = 3.0                     # stock sheet; the photo gives 3 to 4
 BLADE_X0 = -BODY_HALF + 2.0       # bell stands 2 mm proud of the blade
 BLADE_X1 = BLADE_X0 + BLADE_T
-BASE_PCD = 12.0
+BASE_PCD = (12.0, 16.0)           # CAT: the motor base has a pair of M2 holes on each
 CORE_R = 1.0                      # CAT: motor's own 2 mm shaft
 SHAFT_R = 2.5                     # M5
 SHOULDER_R, SHOULDER_T = 3.2, 2.0
@@ -42,8 +44,9 @@ HEAD_R_T = 5.0                    # right head: motor mount plate
 BEAR_IN = BODY_HALF + SHOULDER_T      # inner end of the bearing
 BEAR_OUT = BEAR_IN + BEARING_W
 HEAD_L_OUT = BEAR_OUT + 1.0
-LIP_R = 4.1
+LIP_R = 4.25
 NUT_ROOM_R = 6.8
+NUT_ROOM_IN = 1.0                 # the counterbore reaches back over the bearing so the nut corners run free
 UP_TOE = (7.0, 2.0)
 UP_KNEE = (10.0, 15.8)
 UP_NECK = (17.0, 33.0)
@@ -62,7 +65,7 @@ REAR_Y = -30.5
 FORK_FACE = 50.3                  # wall the fork is screwed to
 WHEEL_FACE = 45.6                 # wall beside the wheel
 CORNER = (45.5, 0.5)              # front corner bevel: starts at x, ends at y
-FIN_Y0, FIN_Y1, FIN_X = -9.0, -10.8, 55.0
+FIN_Y0, FIN_Y1, FIN_X = -9.0, -10.8, 55.0     # the fork root seats flat against the fin
 GUSSET_X = 33.0
 STRIP_X = 13.2                    # outer face of the upright web
 RAIL_T = 2.2
@@ -79,7 +82,8 @@ MOTOR_L, MOTOR_HW, MOTOR_HH = 24.0, 6.0, 5.0     # CAT
 MSHAFT = find(MOTOR_ID).shaft
 DSHAFT_R, FLAT_Z = MSHAFT["dia"] / 2, 1.0
 MOTOR_X = WHEEL_FACE - WALL - FIT - MSHAFT["at"][0]
-MOTOR_BACK = MOTOR_X - 12.75
+MOTOR_BACK = MOTOR_X - 11.25       # CAT: end of the can, the two tabs stand out above the end stop
+MOTOR_RIB_Z = AXLE_Z - 1.0
 SLOT_HW = 2.2
 
 # ------------------------------------------------------------------------------------------------ rear beam: battery box, lap joint of the halves
@@ -94,30 +98,33 @@ ROOF_Z0 = BAT_Z + BAT_H / 2 + FIT
 ROOF_Z1 = ROOF_Z0 + WALL
 LAP_Z = 8.8                                       # left half below, right half above
 LAP_GAP = 0.1
-LANE_RIB_X = 12.0
+LANE_RIB_X, LANE_RIB_T = 12.0, 3.0
 LANE_X1 = 23.0                                    # the lane runs past the pack so wires can turn into the pods
 STOP_TOP = 8.0                                    # end stop between pack and motor; wires cross over it
+SEAM = 1.0                                        # rear wall of each layer reaches this far past the pack into the other half
 FLAP_Y = 0.6                                      # the two screw flanges reach forward to here
-FLAP_X0, FLAP_X1 = STRIP_X + GAP, BAT_HX
-FLAP_T = 2.8                                      # lower flange, heads sunk
+FLAP_X0, FLAP_X1 = STRIP_X + GAP, 19.6
+POST_X1 = FLAP_X1
+FLAP_T = 1.95                                     # lower flange, countersunk heads flush with the belly
+CSK_R, CSK_K = 2.2, 1.2                           # ISO 10642 M2
 FLAP_SCREWS = [((FLAP_X0 + FLAP_X1) / 2, y) for y in (-9.6, -2.6)]
 SWEEP_R = 38.2                                    # blade circle plus running clearance
 
 # ------------------------------------------------------------------------------------------------ right pod: weapon ESC, switch
 ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
-SW_X, SW_Y = 33.6, -11.0                          # lies along X behind the ESC
+SW_X, SW_Y = 33.9, -11.0                          # lies along X behind the ESC
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS = 1.75, 0.5, 5.45, 5.75      # CAT, switch frame
 SW_L, SW_W, SW_BODY_L, SW_HOLE = 20.0, 5.8, 10.6, 7.5
 SW_Z = BELLY_Z + 0.6 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
 SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL           # front face of the switch pocket: the ESC stands against it
-ESC_X, ESC_Y, ESC_Z = 31.0, SW_FRONT + FIT + ESC_H / 2, DECK_Z + FIT + ESC_W / 2
+ESC_X, ESC_Y, ESC_Z = 32.0, SW_FRONT + FIT + ESC_H / 2, DECK_Z + FIT + ESC_W / 2
 ESC_RIB_Z = 9.0
 STOP_RISE = 1.6                                   # low end stops, under the wire ends
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
-RX_X, RX_Y, RX_Z = 31.2, -6.6, DECK_Z + FIT + RX_H / 2
+RX_X, RX_Y, RX_Z = 31.5, -6.6, DECK_Z + FIT + RX_H / 2
 
 # ------------------------------------------------------------------------------------------------ fork plates
 FORK_T = 3.0
@@ -125,7 +132,7 @@ FORK_X = FORK_FACE + FORK_T / 2
 FORK_SCREWS = ((-4.4, 11.3), (-2.8, 6.0))
 FORK_TIP_Y = 36.2
 FORK_LINE = [(4.6, 17.9), (3.4, 13.6), (4.4, 9.8), (FORK_TIP_Y, 1.5), (FORK_TIP_Y, 0.4), (30.0, 0.4), (8.0, 2.8), (-1.0, 2.8),
-             (-6.4, 3.2), (-8.4, 9.0), (-8.2, 14.6), (0.5, 14.6), (2.2, 17.9)]
+             (-6.4, 2.8), (FIN_Y0 + 0.05, 5.0), (FIN_Y0 + 0.05, 14.6), (0.5, 14.6), (2.2, 17.9)]
 
 # ------------------------------------------------------------------------------------------------ hinge lugs under the blade
 LUG_X = (12.8, 19.2)              # centres
@@ -135,10 +142,12 @@ LUG_Y, LUG_Z = 11.0, 6.4
 # ------------------------------------------------------------------------------------------------ fasteners
 M2_CLEAR, M2_TAP, M25_CLEAR, M25_TAP = 2.4, 1.6, 2.9, 2.1
 INSERT_R, INSERT_L = 1.45, 3.0
+FORK_HOLE = INSERT_L + 0.3
 BOSS = 3.0
 LID_FRONT = {"r": (47.3, -0.4), "l": (35.6, -0.4)}  # as in the photo, not mirrored
 LID_REAR = (33.0, REAR_Y - 2.4)
-LID_IN = (21.4, -11.4)
+LID_IN = (21.4, -10.9)
+INSERT_WALL = 0.95                # least plastic round an insert
 HEAD_ROOM_R, HEAD_ROOM_T = 2.1, 1.5
 BASE_SINK = 2.0                   # cap heads sit flush in the motor mount
 LID_SCREW_L, FORK_SCREW_L, BASE_SCREW_L, SWITCH_SCREW_L = 5.0, 6.0, 6.0, 6.0
@@ -152,7 +161,7 @@ BLACK, STEEL, BRIGHT, WHITE, DARK = "#17191a", "#55595c", "#b9bec2", "#eef0ea", 
 # photo and set, with a 0.56 mm shift of the trace, so the blade balances
 EDGE = [(-10.04, 34.2), (6.36, 17.6), (10.96, 12.6), (14.06, 7.0), (15.06, 2.0), (14.56, -3.5), (15.56, -8.0), (19.96, -14.2)]
 BELLY = [(19.96, -14.2), (14.86, -20.0), (8.06, -23.6), (1.16, -25.0)]
-HEEL = [(1.16, -25.0), (-6.61, -24.67), (-12.26, -15.7), (-12.74, -6.49), (-14.29, -0.5), (-12.94, 6.0)]
+HEEL = [(1.16, -25.0), (-6.49, -24.21), (-12.75, -16.33), (-12.74, -6.49), (-14.29, -0.5), (-12.94, 6.0)]
 NAPE = [(-12.94, 6.0), (-12.84, 10.6), (-9.34, 15.0), (-9.04, 19.5), (-11.44, 24.6), (-15.84, 28.8)]
 TIP = [(-15.84, 28.8), (-17.04, 31.0), (-16.04, 33.0), (-13.14, 34.6), (-10.04, 34.2)]
 # param: end
