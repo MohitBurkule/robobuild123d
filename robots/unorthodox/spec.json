@@ -242,10 +242,102 @@
    }
   },
   {
+   "id": "bush",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#d8dadd",
+   "label": "loose bush the right arm turns on",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unorthodox.py",
+    "params": {
+     "part": "bush"
+    }
+   }
+  },
+  {
+   "id": "ins_arm_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -21.95,
+    -5.8,
+    26.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "scoop",
+   "rotates_with": "scoop"
+  },
+  {
+   "id": "ins_arm_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -21.95,
+    0.4,
+    26.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "scoop",
+   "rotates_with": "scoop"
+  },
+  {
+   "id": "spacer",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+y",
+   "color": "#26343a",
+   "label": "spacer between the drive motors",
+   "retained": "pocket",
+   "retained_reason": "stands between two rails, both motor backs and the servo case",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unorthodox.py",
+    "params": {
+     "part": "spacer"
+    }
+   }
+  },
+  {
    "id": "hub_r",
    "kind": "pulley",
    "at": [
-    39.7,
+    39.5,
     -34.0,
     10.0
    ],
@@ -269,7 +361,7 @@
      0.0
     ],
     "pivot": [
-     39.7,
+     39.5,
      -34.0,
      10.0
     ],
@@ -329,13 +421,15 @@
    ],
    "retained": "clamp",
    "retained_reason": "gearbox drops between two ribs against the wall; the ribs of the screwed lid hold it down",
-   "rotates_with": "fixed"
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "only a sliver shows through the slot beside the arm, as on the real robot; lid, tub and servo cover the rest"
   },
   {
    "id": "hub_l",
    "kind": "pulley",
    "at": [
-    -39.7,
+    -39.5,
     -34.0,
     10.0
    ],
@@ -359,7 +453,7 @@
      0.0
     ],
     "pivot": [
-     -39.7,
+     -39.5,
      -34.0,
      10.0
     ],
@@ -419,7 +513,9 @@
    ],
    "retained": "clamp",
    "retained_reason": "gearbox drops between two ribs against the wall; the ribs of the screwed lid hold it down",
-   "rotates_with": "fixed"
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "only a sliver shows through the slot beside the arm, as on the real robot; lid, tub and servo cover the rest"
   },
   {
    "id": "servo",
@@ -436,6 +532,8 @@
     -90.0
    ],
    "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "the real robot leaves the metal servo case bare on top and at the gear end, see both photos",
    "retained_reason": "case sits under the tub's rear lip and the screwed bracket's front lip"
   },
   {
@@ -450,9 +548,11 @@
    "rot": [
     0.0,
     0.0,
-    0.0
+    180.0
    ],
    "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "seen through the opening in front of the servo, exactly as on both photos of the real robot",
    "retained_reason": "four corner posts, the screwed bracket's foot sits 0.15 mm above the pack"
   },
   {
@@ -767,10 +867,10 @@
   },
   {
    "id": "scr_pivot",
-   "designation": "M2x6",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
-    22.6,
+    25.35,
     -32.3,
     26.0
    ],
@@ -780,30 +880,30 @@
     0.0
    ],
    "through": [
-    "scoop"
+    "bush"
    ],
    "threads_into": "bracket",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "retains the right arm on its printed journal; the journal carries the load",
+   "reason": "clamps the bush against the bracket's boss; the bush carries the load",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 0.95,
+    "grip": 3.8,
     "pilot_d": 1.6
    }
   },
   {
    "id": "scr_horn",
-   "designation": "M3x10",
+   "designation": "M2.5x10",
    "material": "steel",
    "at": [
     -27.3,
@@ -819,105 +919,98 @@
     "horn"
    ],
    "threads_into": "servo",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "reason": "the servo's own centre screw holds the horn on the spline",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
     "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 3.8,
-    "pilot_d": 2.5
-   }
+    "pilot_d": 2.1
+   },
+   "lock": "threadlock"
   },
   {
    "id": "scr_arm_0",
-   "designation": "M3x6",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    -22.1,
-    -5.8363,
-    24.6131
+    -26.4,
+    -5.8,
+    26.0
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "scoop"
+    "horn"
    ],
-   "threads_into": "horn",
-   "tool": "hex2",
+   "threads_into": "ins_arm_0",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "bolts the left arm to the tapped horn, tips show outside as on the photo",
+   "reason": "bolts the horn to the left arm; driven from outside so the scoop comes off first",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.0,
+    "clearance_d": 2.4,
     "into": "through",
     "side": "head",
     "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "grip": 1.6,
-    "pilot_d": 2.5
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.7
    },
    "rotates_with": "scoop",
-   "access_before": [
-    "servo",
-    "bracket"
-   ]
+   "lock": "threadlock"
   },
   {
    "id": "scr_arm_1",
-   "designation": "M3x6",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    -22.1,
-    0.3552,
-    24.2886
+    -26.4,
+    0.4,
+    26.0
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "scoop"
+    "horn"
    ],
-   "threads_into": "horn",
-   "tool": "hex2",
+   "threads_into": "ins_arm_1",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "bolts the left arm to the tapped horn, tips show outside as on the photo",
+   "reason": "bolts the horn to the left arm; driven from outside so the scoop comes off first",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.0,
+    "clearance_d": 2.4,
     "into": "through",
     "side": "head",
     "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "grip": 1.6,
-    "pilot_d": 2.5
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.7
    },
    "rotates_with": "scoop",
-   "access_before": [
-    "servo",
-    "bracket"
-   ]
+   "lock": "threadlock"
   },
   {
    "id": "scr_switch_0",
@@ -1042,11 +1135,32 @@
  ],
  "connections": [
   {
+   "a": "ins_arm_0",
+   "b": "scoop",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_arm_1",
+   "b": "scoop",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "spacer",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "two rails on the tub floor locate it, the servo above keeps it down; it takes the motors' inward thrust"
+  },
+  {
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
    "mechanical_key": true,
-   "reason": "gearbox sits between two ribs, the bay wall and a rear post, so the tub takes the drive torque"
+   "reason": "gearbox sits between two ribs, the bay wall and the spacer behind it, so the tub takes the drive torque"
   },
   {
    "a": "motor_r",
@@ -1076,7 +1190,7 @@
    "b": "tub",
    "method": "interlock",
    "mechanical_key": true,
-   "reason": "gearbox sits between two ribs, the bay wall and a rear post, so the tub takes the drive torque"
+   "reason": "gearbox sits between two ribs, the bay wall and the spacer behind it, so the tub takes the drive torque"
   },
   {
    "a": "motor_l",
@@ -1124,10 +1238,10 @@
   },
   {
    "a": "scoop",
-   "b": "bracket",
+   "b": "bush",
    "method": "shaft",
    "clearance_mm": 0.15,
-   "reason": "right arm turns on the bracket's printed 7.8 mm journal in line with the servo spline"
+   "reason": "right arm turns on the 6.6 mm bush in line with the servo spline"
   },
   {
    "a": "battery",
@@ -1155,6 +1269,18 @@
   }
  ],
  "allow_overlap": [
+  {
+   "a": "ins_arm_0",
+   "b": "scoop",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_arm_1",
+   "b": "scoop",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
   {
    "a": "hub_r",
    "b": "motor_r",

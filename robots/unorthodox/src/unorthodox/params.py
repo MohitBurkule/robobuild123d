@@ -44,6 +44,7 @@ FIT = 0.15
 POCKET = 0.3
 GAP = 0.5
 RUN = 1.0
+BLEND = 1.06                                          # inside corners near a joint or thread
 EPS = 0.5
 RIB = 1.6
 
@@ -78,12 +79,15 @@ SCOOP_R = 43.0                                        # everything of the scoop 
 LIFT = 85.0
 
 # ------------------------------------------------------------------------------------------------ fasteners
-M2_CLEAR, M3_CLEAR, M2_TAP, M3_TAP = 2.4, 3.4, 1.6, 2.5
-M2_HEAD_K, M3_HEAD_K, M3_HEAD_D = 1.3, 1.65, 5.7
+M2_CLEAR, M2_TAP = 2.4, 1.6
+M2_HEAD_D = 3.5
 COL_FLARE = 4.2                                       # half width of a column where it meets the wall
 COL_R = 2.4                                           # printed column round an M2 pilot
 LID_SCREW_L, BRACKET_SCREW_L, SWITCH_SCREW_L = 6.0, 8.0, 6.0
-PIVOT_SCREW_L, HORN_SCREW_L, HORN_BOLT_L = 6.0, 10.0, 6.0
+PIVOT_SCREW_L, HORN_SCREW_L, HORN_BOLT_L = 10.0, 10.0, 6.0
+HORN_SEAT = 0.9                                       # counterbore of the horn's screw heads
+INSERT_R, INSERT_L = 1.45, 3.0                        # bore for a 3.2 mm heat-set insert
+M25_CLEAR, M25_TAP = 2.9, 2.1
 
 # ------------------------------------------------------------------------------------------------ arms and horn
 ARM_T, ARM_R_T = 3.4, 2.6
@@ -93,14 +97,15 @@ ARM_L_Y0 = -14.0                                      # rear end of the left arm
 HORN_T = 3.6
 HORN_X1, HORN_X0 = ARM_L_X0, ARM_L_X0 - HORN_T
 HORN_R, HORN_TIP_R, HORN_HUB_R = 4.6, 3.6, 4.4
-HORN_TILT = -3.0                                      # deg, the horn points slightly down at rest
+HORN_TILT = 0.0                                       # deg, slope of the horn at rest; level keeps its screw heads above the lid
 SPLINE_R = find(SERVO_ID).shaft["dia"] / 2
 BRACKET_T = 1.6
 BRACKET_X0 = SERVO_BASE_X + FIT
 BRACKET_X1 = BRACKET_X0 + BRACKET_T
-ARM_R_X0 = 20.0
+ARM_R_X0 = 21.7
 ARM_R_X1 = ARM_R_X0 + ARM_R_T
-PIVOT_BOSS_R, ARM_LIP = 3.4, 0.8                      # printed journal and the arm's outer lip under the screw head
+BUSH_R, BUSH_FLANGE_R, BUSH_FLANGE_T = 3.3, 4.6, 0.9   # loose bush the right arm turns on; slides out sideways
+BOSS_R = 4.4                                          # bracket boss the bush is screwed against
 ARM_R = 8.6                                           # round rear end of the right arm
 ARM_TOP_Z = PIVOT_Z + ARM_R
 ARM_LOW_Z = 19.6                                      # underside of both arms
@@ -112,7 +117,7 @@ FLANGE = 2.2                                          # width of the front flang
 # ------------------------------------------------------------------------------------------------ scoop
 SKIN = 1.0
 RIM_T = 1.9
-LIP_T, LIP_Z0 = 0.6, 0.4
+LIP_T, LIP_Z0 = 0.95, 0.4
 WEB, WEB_Z0 = 1.0, 0.9
 SCOOP_RIBS = (0.0, 33.0)
 FACE_R = 9.0                                          # concave radius between face and ramp
@@ -127,8 +132,10 @@ MOTOR_X = MOTOR_FACE_X - find(MOTOR_ID).shaft["at"][0]
 MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
 SHAFT_R = find(MOTOR_ID).shaft["dia"] / 2
 SHAFT_TIP = MOTOR_FACE_X + find(MOTOR_ID).shaft["len"]
+SEAT = 0.1                                            # end play of the motors between wall and spacer
+SPACER_W = 3.0
 SHAFT_SLOT = 4.8
-WELL_X0 = MOTOR_FACE_X + POCKET + WALL
+WELL_X0 = MOTOR_FACE_X + SEAT + WALL
 WHEEL_X = WELL_X0 + RUN + WHEEL_W / 2
 WELL_X1 = WHEEL_X + WHEEL_W / 2 + RUN
 WELL_HY = WHEEL_D / 2 + RUN
@@ -154,6 +161,7 @@ SW_LEVER, SW_FLANGE_Z, SW_FLANGE_T, SW_HOLE, SW_BODY_L = 5.45, 1.75, 0.5, 7.5, 1
 SW_Z = TOP_Z - 0.6 - SW_LEVER                         # lever recessed under the lid's top
 SW_SEAT = SW_Z + SW_FLANGE_Z            # posts carry the flange from below
 
-GREEN, DARK, ORANGE, LIP_GREEN = "#1f5a45", "#26343a", "#1f5a45", "#7fb39c"
+GREEN, DARK, LIP_GREEN = "#1f5a45", "#26343a", "#7fb39c"
 PURPLE, BLACK, HUB = "#5b3a8c", "#17181a", "#d8dadd"
+SWITCH_SLOT = (4.4, 7.4)                              # lid opening over the lever
 SEAM = 0.3

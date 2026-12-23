@@ -70,6 +70,13 @@ def body_hull(inset=0.0, z0=P.BELLY_Z, z1=P.LID_Z0):
     return hull([(s * x, y, z) for s in (1, -1) for z in (z0, z1) for x, y in ((front, P.FRONT_Y - inset), (rear, rear_y(z)))])
 
 
+def cavity():
+    """Inside of the tub with rounded corners, open at the top."""
+    solid = body_hull(P.WALL, P.DECK_Z, P.LID_Z0 + P.RUN)
+    top = solid.edges().group_by(bd.Axis.Z)[-1]
+    return solid.fillet(P.BLEND, [e for e in solid.edges() if e not in top])
+
+
 def lid_screws():
     return [(s * x, y) for s in (1, -1) for x, y in (P.LID_SCREW_F, P.LID_SCREW_R)]
 
@@ -97,7 +104,7 @@ def post(x0, x1, y0, y1, z1):
 
 def drive_bay():
     """Right side: wall that takes the gearbox face, ribs beside the gearbox, stop behind the motor, wheel well."""
-    wall = P.MOTOR_FACE_X + P.POCKET
+    wall = P.MOTOR_FACE_X + P.SEAT
     half = P.MOTOR_W / 2 + P.POCKET
     out = post(wall, P.WELL_X0, P.AXLE_Y - P.WELL_HY - P.WALL, P.AXLE_Y + P.WELL_HY + P.WALL, P.LID_Z0 - P.GAP)
     for s in (1, -1):
@@ -106,8 +113,9 @@ def drive_bay():
         well = P.AXLE_Y + s * P.WELL_HY
         out += post(P.WELL_X0 - P.EPS, P.WELL_X1 + P.WALL, well, well + s * P.WALL, P.AXLE_Z)
     out += post(P.WELL_X1, P.WELL_X1 + P.WALL, P.AXLE_Y - P.WELL_HY, P.AXLE_Y + P.WELL_HY, P.AXLE_Z)
-    back = P.MOTOR_BACK - P.POCKET
-    out += post(back - P.RIB, back, P.AXLE_Y - P.RIB, P.AXLE_Y + P.RIB, P.AXLE_Z)
+    for s in (1, -1):     # rails that locate the loose spacer between the motors
+        y = P.AXLE_Y + s * (P.SPACER_W / 2 + P.FIT)
+        out += post(P.RIB, P.RIB * 3, y, y + s * P.WALL, P.AXLE_Z - P.RUN)
     out += post(P.MOTOR_BACK + P.RIB, wall - P.RIB, P.AXLE_Y - P.RIB, P.AXLE_Y + P.RIB, P.AXLE_Z - P.MOTOR_H / 2 - P.FIT)
     return out
 
@@ -177,7 +185,7 @@ def fender():
 
 def tub_body():
     """Tub before its inside corners are rounded and its screw pilots are cut."""
-    shell = body_hull() - body_hull(P.WALL, P.DECK_Z, P.LID_Z0 + P.EPS)
+    shell = body_hull() - cavity()
     out = shell + both(fender())
     # the front is low between the arms, where the photo looks down on the battery
     out -= span(P.SLOT_X0, P.SLOT_X1, P.FRONT_Y - P.WALL - P.EPS, P.FRONT_Y + P.EPS, P.WINDOW_Z, P.LID_Z0 + P.EPS)
@@ -210,20 +218,34 @@ def tub():
 
 
 # ------------------------------------------------------------------------------------------------ lid
+def soften(solid, edges, r=P.BLEND):
+    """Fillet a list of edges."""
+    return solid.solids()[0].fillet(r, edges).solids()[0]
+
+
 def lid():
     """U-shaped top plate round servo, arms and horn, with ribs that hold the gearboxes down."""
     out = body_hull(0, P.LID_Z0 - P.EPS, P.TOP_Z) & span(-P.FRONT_HW, P.FRONT_HW, P.REAR_LOW_Y, P.FRONT_Y, P.LID_Z0, P.TOP_Z)
-    out -= span(P.SLOT_X0, P.SLOT_X1, P.SLOT_Y0, P.FRONT_Y + P.EPS, P.LID_Z0 - P.EPS, P.TOP_Z + P.EPS)
-    out = out.solids()[0].fillet(2.0, out.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1])
+    r = P.BLEND
+    opening = span(P.SLOT_X0, P.SLOT_X1, P.SLOT_Y0, P.FRONT_Y + P.RIB, P.LID_Z0 - P.EPS, P.TOP_Z + P.EPS)
+    out -= soften(opening, opening.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[0])
+    corners = out.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1]
+    out = soften(out, corners, 2 * r)
     x1 = P.MOTOR_FACE_X - P.RIB
+    ribs = []
     for s, x0 in ((1, P.SLOT_X1), (-1, -P.SLOT_X0)):
         for y in (P.AXLE_Y - P.MOTOR_W / 4, P.AXLE_Y + P.MOTOR_W / 4):
-            out += span(s * (x0 + P.FIT), s * x1, y - P.WALL / 2, y + P.WALL / 2, P.MOTOR_TOP + P.FIT, P.LID_Z0 + P.EPS)
+            ribs.append(span(s * (x0 + P.BLEND + P.FIT), s * x1, y - P.WALL / 2, y + P.WALL / 2, P.MOTOR_TOP + P.FIT, P.LID_Z0 + P.EPS))
+    for rib in ribs:
+        out += rib
+    out = one(out)
+    roots = [e for e in out.edges() if abs(e.center().Z - P.LID_Z0) < P.FIT / 2 and x1 >= abs(e.center().X) and e.length < P.MOTOR_W
+             and abs(e.center().Y - P.AXLE_Y) < P.MOTOR_W / 2 and abs(e.center().X) > min(P.SLOT_X1, -P.SLOT_X0) + P.FIT]
+    out = soften(out, roots)
     for x, y in lid_screws():
         out -= rod_z(P.M2_CLEAR / 2, P.LID_Z0 - P.EPS, P.TOP_Z + P.EPS, x, y)
     x, y = P.SWITCH_XY
-    out -= bd.Pos(x, y, P.TOP_Z) * bd.extrude(bd.RectangleRounded(4.4, 7.4, 1.0), 2 * P.LID_T, both=True)
-    return one(out)
+    return one(out - bd.Pos(x, y, P.TOP_Z) * bd.extrude(bd.RectangleRounded(*P.SWITCH_SLOT, P.RUN), 2 * P.LID_T, both=True))
 
 
 # ------------------------------------------------------------------------------------------------ servo bracket
@@ -247,8 +269,13 @@ def bracket():
     out -= along_x(bd.offset(window, -P.RUN / 2), P.BRACKET_X0 - P.EPS, P.BRACKET_X1 + P.EPS)
     out += span(P.BRACKET_X0, fx + P.FOOT_HY - P.FIT, fy - P.FOOT_HY, fy + P.FOOT_HY, P.FOOT_Z0, P.FOOT_Z0 + P.FOOT_T)
     out -= span(P.BRACKET_X0 - 2 * P.EPS, P.BRACKET_X0, fy - 2 * P.FOOT_HY, fy + 2 * P.FOOT_HY, 0, top)
-    out += rod_x(P.PIVOT_BOSS_R, P.BRACKET_X1 - P.EPS, P.ARM_R_X1 - P.ARM_LIP - P.FIT, P.PIVOT_Y, P.PIVOT_Z)
-    out += rod_x(P.PIVOT_BOSS_R + P.RUN, P.BRACKET_X1 - P.EPS, P.ARM_R_X0 - P.FIT, P.PIVOT_Y, P.PIVOT_Z)
+    root = [e for e in one(out).edges().filter_by(bd.Axis.Y)
+            if abs(e.center().X - P.BRACKET_X1) < P.FIT / 2 and abs(e.center().Z - P.FOOT_Z0 - P.FOOT_T) < P.FIT / 2]
+    out = soften(one(out), root)
+    out += rod_x(P.BOSS_R, P.BRACKET_X1 - P.EPS, P.ARM_R_X0 - P.FIT, P.PIVOT_Y, P.PIVOT_Z)
+    ring = [e for e in one(out).edges().filter_by(bd.GeomType.CIRCLE)
+            if abs(e.center().X - P.BRACKET_X1) < P.FIT / 2 and abs(e.radius - P.BOSS_R) < P.FIT / 2]
+    out = soften(one(out), ring)
     out -= rod_x(P.M2_TAP / 2, 0, P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z)
     for x, y in P.FOOT_SCREWS:
         out -= rod_z(P.M2_CLEAR / 2, 0, P.FOOT_Z0 + P.FOOT_T + P.EPS, x, y)
@@ -332,12 +359,9 @@ def scoop_body():
     clear = along_x(polygon((P.RIM_Y - P.RIM_T, P.RIM_Z), (P.TIP_Y, P.RIM_Z), (P.TIP_Y, 0), (P.SCOOP_LOW_Y, 0)), -P.TIP_HW, P.TIP_HW)
     out = (skin + (webs & keep)) & scoop_outline() & clear
     out += arms()
-    out -= rod_x(P.PIVOT_BOSS_R + P.FIT, P.ARM_R_X0 - P.EPS, P.ARM_R_X1 - P.ARM_LIP, P.PIVOT_Y, P.PIVOT_Z)
-    out -= rod_x(P.M2_CLEAR / 2, P.ARM_R_X0, P.ARM_R_X1 + P.EPS, P.PIVOT_Y, P.PIVOT_Z)
+    out -= rod_x(P.BUSH_R + P.FIT, P.ARM_R_X0 - P.EPS, P.ARM_R_X1 + P.EPS, P.PIVOT_Y, P.PIVOT_Z)
     for r in P.HORN_HOLES[1:]:
-        y, z = horn_line(r)
-        out -= rod_x(P.M3_CLEAR / 2, P.ARM_L_X0 - P.EPS, P.ARM_L_X1 + P.EPS, y, z)
-        out -= rod_x(P.M3_HEAD_D / 2 + P.FIT, P.ARM_L_X1 - P.M3_HEAD_K - P.FIT, P.ARM_L_X1 + P.EPS, y, z)
+        out -= rod_x(P.INSERT_R, P.ARM_L_X0 - P.EPS, P.ARM_L_X1 + P.EPS, *horn_line(r))
     return out
 
 
@@ -355,6 +379,21 @@ def scoop_lip():
     return one(scoop_body() & lip_zone(P.SEAM))
 
 
+def bush():
+    """Flanged bush: the right arm turns on it, one M2 screw clamps it to the bracket's boss."""
+    x0, x1 = P.ARM_R_X0 - P.FIT, P.ARM_R_X1 + P.FIT
+    out = rod_x(P.BUSH_R, x0, x1 + P.EPS, P.PIVOT_Y, P.PIVOT_Z) + rod_x(P.BUSH_FLANGE_R, x1, x1 + P.BUSH_FLANGE_T, P.PIVOT_Y, P.PIVOT_Z)
+    return one(out - rod_x(P.M2_CLEAR / 2, 0, x1 + P.RIB, P.PIVOT_Y, P.PIVOT_Z))
+
+
+def spacer():
+    """Block that stands between the backs of the two drive motors, under the servo."""
+    half = P.MOTOR_BACK - P.SEAT
+    out = span(-half, half, P.AXLE_Y - P.SPACER_W / 2, P.AXLE_Y + P.SPACER_W / 2, P.DECK_Z + P.FIT, P.SERVO_Z0 - P.FIT)
+    hole = bd.Pos(0, P.AXLE_Y, P.AXLE_Z) * bd.Rot(90, 0, 0) * bd.extrude(bd.RectangleRounded(2 * half - 2 * P.SPACER_W, P.AXLE_Z - P.SPACER_W, P.RUN), P.SPACER_W, both=True)
+    return one(out - hole)
+
+
 def horn():
     """Aluminium servo arm: bar with a hub on the spline and a row of tapped holes."""
     y1, z1 = horn_line(P.HORN_HOLES[-1])
@@ -363,9 +402,10 @@ def horn():
     out = along_x(bar, P.HORN_X0, P.HORN_X1)
     out += rod_x(P.HORN_HUB_R, P.HORN_X1 - P.EPS, P.SERVO_FACE_X - P.GAP, P.PIVOT_Y, P.PIVOT_Z)
     out -= rod_x(P.SPLINE_R, P.SPLINE_X - P.FIT, P.SERVO_FACE_X, P.PIVOT_Y, P.PIVOT_Z)
-    out -= rod_x(P.M3_CLEAR / 2, P.HORN_X0 - P.EPS, P.SPLINE_X, P.PIVOT_Y, P.PIVOT_Z)
+    out -= rod_x(P.M25_CLEAR / 2, P.HORN_X0 - P.EPS, P.SPLINE_X, P.PIVOT_Y, P.PIVOT_Z)
     for r in P.HORN_HOLES:
-        out -= rod_x(P.M3_TAP / 2, P.HORN_X0 - P.EPS, P.HORN_X1 + P.EPS, *horn_line(r))
+        out -= rod_x(P.M2_CLEAR / 2, P.HORN_X0 - P.EPS, P.HORN_X1 + P.EPS, *horn_line(r))
+        out -= rod_x(P.M2_HEAD_D / 2 + P.FIT, P.HORN_X0 - P.EPS, P.HORN_X0 + P.HORN_SEAT, *horn_line(r))
     return one(out)
 
 
@@ -387,5 +427,5 @@ def mirrored(fn):
     return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
 
 
-PARTS = {"tub": tub, "lid": lid, "bracket": bracket, "scoop": scoop, "scoop_lip": scoop_lip, "horn": horn,
+PARTS = {"tub": tub, "lid": lid, "bracket": bracket, "scoop": scoop, "scoop_lip": scoop_lip, "horn": horn, "bush": bush, "spacer": spacer,
          "hub_r": mirrored(hub), "hub_l": hub, "tyre": tyre}

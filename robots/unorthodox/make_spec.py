@@ -42,8 +42,8 @@ parts = [
     made("horn", "other", material="aluminium", process="cnc", color=P.PURPLE, **WITH_SCOOP, label="purple aluminium servo arm, 25T"),
 ]
 fasteners, connections, wires, overlaps = [], [], [], []
-HEAD = {"M2": (3.5, 1.3), "M3": (5.7, 1.65)}
-CLEAR = {"M2": P.M2_CLEAR, "M3": P.M3_CLEAR}
+HEAD = {"M2": (3.5, 1.3), "M2.5": (4.7, 1.5)}
+CLEAR = {"M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR}
 
 
 def screw(sid, size, length, at, direction, through, into, grip, tool, pilot, reason, **kw):
@@ -52,7 +52,7 @@ def screw(sid, size, length, at, direction, through, into, grip, tool, pilot, re
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": "button", "reason": reason,
                       "hole": {"d": float(size[1:]), "clearance_d": CLEAR[size], "into": "through", "side": "head", "length": float(length),
                                "head": "button", "head_std": "ISO 7380-1", "head_dk": dk, "head_k": k, "grip": round(grip, 3),
-                               "pilot_d": pilot}, **kw})
+                               **({"pilot_d": pilot} if pilot else {})}, **kw})
 
 
 FORMING = "thread-forming screw into a printed column, as on the real robot; engagement is over 2 diameters"
@@ -61,15 +61,26 @@ for i, (x, y) in enumerate((s * a, b) for s in (1, -1) for a, b in (P.LID_SCREW_
 for i, (x, y) in enumerate(P.FOOT_SCREWS):
     screw(f"scr_foot_{i}", "M2", P.BRACKET_SCREW_L, [x, y, P.FOOT_Z0 + P.FOOT_T], DOWN, ["bracket"], "tub", P.FOOT_T, "hex1.3", P.M2_TAP, FORMING,
           access_before=["scoop", "horn", "lid"])
-screw("scr_pivot", "M2", P.PIVOT_SCREW_L, [P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z], LEFT, ["scoop"], "bracket", P.ARM_LIP + P.FIT, "hex1.3", P.M2_TAP,
-      "retains the right arm on its printed journal; the journal carries the load")
-screw("scr_horn", "M3", P.HORN_SCREW_L, [P.HORN_X0, P.PIVOT_Y, P.PIVOT_Z], RIGHT, ["horn"], "servo", P.SPLINE_X - P.HORN_X0, "hex2", P.M3_TAP,
-      "the servo's own centre screw holds the horn on the spline")
+bush_face = P.ARM_R_X1 + P.FIT + P.BUSH_FLANGE_T
+parts.append(made("bush", "pin", **PRINT, print_orientation="+x", color=P.HUB, label="loose bush the right arm turns on"))
+screw("scr_pivot", "M2", P.PIVOT_SCREW_L, [bush_face, P.PIVOT_Y, P.PIVOT_Z], LEFT, ["bush"], "bracket", bush_face - P.ARM_R_X0 + P.FIT, "hex1.3", P.M2_TAP,
+      "clamps the bush against the bracket's boss; the bush carries the load")
+screw("scr_horn", "M2.5", P.HORN_SCREW_L, [P.HORN_X0, P.PIVOT_Y, P.PIVOT_Z], RIGHT, ["horn"], "servo", P.SPLINE_X - P.HORN_X0, "hex1.5", P.M25_TAP,
+      "the servo's own centre screw holds the horn on the spline", lock="threadlock")
 for i, r in enumerate(P.HORN_HOLES[1:]):
     y, z = horn_line(r)
-    screw(f"scr_arm_{i}", "M3", P.HORN_BOLT_L, [P.ARM_L_X1 - P.M3_HEAD_K - P.FIT, y, z], LEFT, ["scoop"], "horn",
-          P.ARM_T - P.M3_HEAD_K - P.FIT, "hex2", P.M3_TAP, "bolts the left arm to the tapped horn, tips show outside as on the photo",
-          rotates_with="scoop", access_before=["servo", "bracket"])
+    iid = f"ins_arm_{i}"
+    parts.append(cots(iid, "insert", "heatset_m2", [P.ARM_L_X1 - P.INSERT_L / 2 - P.FIT, y, z], [0, 90, 0], retained="press_fit", **WITH_SCOOP))
+    connections.append({"a": iid, "b": "scoop", "method": "press_fit", "interference_mm": 0.15,
+                        "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"})
+    overlaps.append({"a": iid, "b": "scoop", "max_depth_mm": 0.2, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
+    screw(f"scr_arm_{i}", "M2", P.HORN_BOLT_L, [P.HORN_X0 + P.HORN_SEAT, y, z], RIGHT, ["horn"], iid,
+          P.HORN_T - P.HORN_SEAT, "hex1.3", None, "bolts the horn to the left arm; driven from outside so the scoop comes off first",
+          rotates_with="scoop", lock="threadlock")
+parts.append(made("spacer", "other", **BODY, print_orientation="+y", color=P.DARK, label="spacer between the drive motors",
+                  retained="pocket", retained_reason="stands between two rails, both motor backs and the servo case"))
+connections.append({"a": "spacer", "b": "tub", "method": "interlock", "mechanical_key": True,
+                    "reason": "two rails on the tub floor locate it, the servo above keeps it down; it takes the motors' inward thrust"})
 
 for s, sx in (("r", 1), ("l", -1)):
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
@@ -79,10 +90,11 @@ for s, sx in (("r", 1), ("l", -1)):
              joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}),
         made(w, "wheel", "tyre", material="silicone", process="molded", color=P.BLACK, tyre_of=h, parent=h, rotates_with=h, label="silicone tyre"),
         cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
-             retained_reason="gearbox drops between two ribs against the wall; the ribs of the screwed lid hold it down", rotates_with="fixed")]
+             retained_reason="gearbox drops between two ribs against the wall; the ribs of the screwed lid hold it down", rotates_with="fixed", exposed=True,
+             exposed_reason="only a sliver shows through the slot beside the arm, as on the real robot; lid, tub and servo cover the rest")]
     connections += [
         {"a": m, "b": "tub", "method": "interlock", "mechanical_key": True,
-         "reason": "gearbox sits between two ribs, the bay wall and a rear post, so the tub takes the drive torque"},
+         "reason": "gearbox sits between two ribs, the bay wall and the spacer behind it, so the tub takes the drive torque"},
         {"a": m, "b": "lid", "method": "interlock", "mechanical_key": True,
          "reason": "two ribs under the screwed lid sit 0.15 mm above the gearbox, so the motor cannot lift out"},
         {"a": h, "b": m, "method": "press_fit", "interference_mm": 0.1, "mechanical_key": True,
@@ -93,9 +105,11 @@ for s, sx in (("r", 1), ("l", -1)):
                      "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 parts += [
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, -90], retained="clamp",
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, -90], retained="clamp", exposed=True,
+         exposed_reason="the real robot leaves the metal servo case bare on top and at the gear end, see both photos",
          retained_reason="case sits under the tub's rear lip and the screwed bracket's front lip"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
+    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 180], retained="pocket", exposed=True,
+         exposed_reason="seen through the opening in front of the servo, exactly as on both photos of the real robot",
          retained_reason="four corner posts, the screwed bracket's foot sits 0.15 mm above the pack"),
     cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
          retained_reason="four corner posts, the servo case sits 0.15 mm above the board"),
@@ -114,8 +128,8 @@ connections += [
      "reason": "bracket's front wall, lip and side wall close the servo's seat and are held by three M2 screws"},
     {"a": "horn", "b": "servo", "method": "shaft", "mechanical_key": True,
      "reason": "25 tooth spline carries the lifting torque, centre screw keeps the horn on"},
-    {"a": "scoop", "b": "bracket", "method": "shaft", "clearance_mm": 0.15,
-     "reason": "right arm turns on the bracket's printed 7.8 mm journal in line with the servo spline"},
+    {"a": "scoop", "b": "bush", "method": "shaft", "clearance_mm": 0.15,
+     "reason": "right arm turns on the 6.6 mm bush in line with the servo spline"},
     {"a": "battery", "b": "tub", "method": "interlock", "reason": "four corner posts carry the pack and stop it sideways, 0.15 mm clearance"},
     {"a": "battery", "b": "bracket", "method": "interlock", "reason": "the screwed bracket's foot sits 0.15 mm above the pack and holds it down"},
     {"a": "rx_esc", "b": "tub", "method": "interlock", "reason": "four corner posts carry the board and stop it sideways, 0.15 mm clearance"},
