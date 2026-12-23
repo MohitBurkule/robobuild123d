@@ -82,7 +82,7 @@ def plan(spec, world):
     from .cad.holes import hole_plan
     out = {}
     for f in spec.fasteners:
-        if getattr(f, "hole", None):
+        if getattr(f, "hole", None) or (getattr(f, "_extra", None) or {}).get("hole"):
             continue
         host = spec.part(f.threads_into) if f.threads_into else None
         kind = getattr(host, "kind", None)
