@@ -1,0 +1,77 @@
+{
+ "spec": "/home/user/robobuild123d/robots/goobers/spec.json",
+ "rendered_at": 1798066537.451754,
+ "bodies": [
+  "tub",
+  "lid",
+  "label",
+  "label_text",
+  "motor_r",
+  "tyre_r",
+  "hub_r",
+  "insert_deck_r",
+  "insert_toe_r",
+  "motor_l",
+  "tyre_l",
+  "hub_l",
+  "insert_deck_l",
+  "insert_toe_l",
+  "battery",
+  "esc",
+  "switch",
+  "screw_deck_r",
+  "screw_toe_r",
+  "screw_deck_l",
+  "screw_toe_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    20.6,
+    7.6
+   ],
+   "to": [
+    20.4,
+    -10.9,
+    18.9
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    28.4,
+    -10.9,
+    18.9
+   ],
+   "to": [
+    -16.0,
+    24.4,
+    3.85
+   ]
+  },
+  "w_ml": {
+   "from": [
+    -16.0,
+    36.4,
+    3.85
+   ],
+   "to": [
+    -15.149999999999999,
+    -1.7451216887849782e-15,
+    18.0
+   ]
+  },
+  "w_mr": {
+   "from": [
+    16.0,
+    36.4,
+    3.85
+   ],
+   "to": [
+    15.149999999999999,
+    1.8369701987210297e-16,
+    18.0
+   ]
+  }
+ }
+}

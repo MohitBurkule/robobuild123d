@@ -425,6 +425,12 @@ def builtin() -> list[CatalogEntry]:
                      {"signal": [-11.5, 0, 0]}, None,
                      {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": [[13.75, 0, 5.65], [-13.75, 0, 5.65]],
                       "mount_thread": "M2", "mount_source": "TowerPro SG90 datasheet (E 32, F 19.5); pitch 27.5 derived"}, "#4a4e57"),
+        # Savox SB-2272MG data sheet: 40.3 x 20.2 x 38.7 over the spline, 66 g, 7 kgcm and 0.032 s/60 deg at 7.4 V, stall 7.4 A.
+        # Mounting ears cut off (2 x 7 x 20 x 2.5 aluminium, 1.9 g) and the 250 mm lead with plug cut to 50 mm (about 3 g): 61 g.
+        CatalogEntry("servo_sb2272mg", "servo", "Savox SB-2272MG brushless HV servo, ears and lead cut short", 61.0, "estimate",
+                     union([at(box(40.3, 20.2, 34.5), 0, 0, -2.1), at(cyl(2.95, 4.4), 10.15, 0, 17.15)]),
+                     {"signal": [20.15, 0, -13.0]}, {"at": [10.15, 0, 15.15], "dir": [0, 0, 1], "len": 4.2, "dia": 5.9},
+                     {"stall_torque_kgcm": 7.0, "nominal_v": 7.4, "stall_current_a": 7.4, "no_load_current_a": 0.22}, "#17191c"),
         flat("switch_slide_12x4", "Miniature slide switch 11.8 x 3.8 (PCB-pin body, no mounting ears: bonded)", "switch", 11.8, 3.8, 4, 0.5,
              {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, {"mount_holes_mm": []}, "#111111"),
         CatalogEntry("switch_slide_bbb_ant", "switch", "BBB ant slide switch 11.8 x 3.8 with a front mounting ear (2 x M2 holes)", 0.6, "estimate",
@@ -488,6 +494,8 @@ def builtin() -> list[CatalogEntry]:
                      hex_nut(5.5, 1.8, 3.0), {}, None, {"thread_d_mm": 3.0}, "#aaaaaa"),
         CatalogEntry("heatset_m2_4", "insert", "M2 brass heat-set insert 3.5 OD x 4 (FS1)", 0.15, "estimate", heatset(3.5, 4.0, 2.0),
                      {}, None, {"thread_d_mm": 2.0}, "#d4af37"),
+        CatalogEntry("nut_m5_nyloc", "nut", "M5 nylon-insert lock nut DIN 985 (8 AF x 5)", 1.1, "datasheet",
+                     hex_nut(8.0, 5.0, 5.0), {}, None, {"thread_d_mm": 5.0}, "#a9adb2"),
         CatalogEntry("nut_m2", "nut", "M2 hex nut", 0.1, "datasheet",
                      hex_nut(4.0, 1.6, 2.0), {}, None, {"thread_d_mm": 2.0}, "#aaaaaa"),
     ]
