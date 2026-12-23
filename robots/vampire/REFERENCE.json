@@ -13,13 +13,21 @@
  "view": {
   "vampire.aws71.webp": "front_right_iso",
   "vampire.aws74.webp": "front_left_iso",
-  "vampire.aws76.webp": "left"
- },
- "elevation": {
-  "vampire.aws76.webp": 25
+  "vampire.aws76.webp": "front_right_iso"
  },
  "view_source": {
   "vampire.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
-  "vampire.aws74.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+  "vampire.aws74.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
+  "vampire.aws76.webp": "corrected from the automatic label `left`: the robot's front points to the right of the picture and the near wall carries the VAMPIRE lettering, as in aws71, so the camera is on the robot's right. A bundle adjustment of 35 landmarks over the three photos puts it at azimuth 27, elevation 25 (aws71: 54/40, aws74: 128/32)"
+ },
+ "build": {
+  "vampire.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "same robot, spinning bar stopped at another angle (84 deg from +X instead of 118)"
+  },
+  "vampire.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "why": "same robot, spinning bar stopped at another angle (109.7 deg from +X instead of 118)"
+  }
  }
 }
