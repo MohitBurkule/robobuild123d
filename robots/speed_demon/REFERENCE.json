@@ -1,0 +1,27 @@
+{
+ "robot_type": "wedge",
+ "wheels": 4,
+ "weapon": {
+  "kind": "wedge"
+ },
+ "photos": [
+  "speed_demon.aws.71.webp",
+  "speed_demon.aws72.webp",
+  "speed_demon.aws74.webp"
+ ],
+ "view": {
+  "speed_demon.aws.71.webp": "front_left_iso",
+  "speed_demon.aws72.webp": "front_right_iso",
+  "speed_demon.aws74.webp": "front_right_iso"
+ },
+ "elevation": {
+  "speed_demon.aws.71.webp": 25,
+  "speed_demon.aws72.webp": 25,
+  "speed_demon.aws74.webp": 25
+ },
+ "view_source": {
+  "speed_demon.aws.71.webp": "camera audit 2026-12: face plate turned to the image left, the robot's left side (image right) visible, low camera (~30 deg): front_left_iso el 25",
+  "speed_demon.aws72.webp": "camera audit 2026-12: face plate turned slightly to the image right, the robot's right side wheels show on the image left: front_right_iso el 45 (was front_left_iso)",
+  "speed_demon.aws74.webp": "camera audit 2026-12: face plate at the image right, the robot's right side with both wheels on the image left: front_right_iso el 25 (was front)"
+ }
+}
