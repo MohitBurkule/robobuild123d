@@ -16,5 +16,13 @@
  },
  "view_source": {
   "the_golden_nugget.aws67.webp": "camera audit 2026-11: front_left_iso, el 45 (az about 115-120), read from the photo (see CAMERA_AUDIT.md), not from likeness score"
+ },
+ "pose": {
+  "the_golden_nugget.aws67.webp": {
+   "lid": 3.5
+  }
+ },
+ "pose_source": {
+  "the_golden_nugget.aws67.webp": "camera solve (SOLVE.md): the lid's rear edge stands 4 mm above its shut height, the dark gap under its near side widens to the rear"
  }
 }
