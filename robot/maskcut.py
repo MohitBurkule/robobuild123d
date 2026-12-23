@@ -3,7 +3,10 @@
 Colour distance from one background colour fails where the floor itself runs from dark grain to white glare. Here the
 photo's border describes the background with several colours, the middle starts as "probably robot", and a minimum cut
 decides every pixel by its colour model and by edges (GrabCut: Rother, Kolmogorov, Blake 2004), a few rounds over. It
-reads the photo only: no model, no drawn hint. It cannot see a black robot on a black table: nothing in the pixels can.
+reads the photo only, never the model. It cannot see a black robot on a black table: nothing in the pixels can.
+Other objects in the photo (a neighbour robot, a box) can be named as rough polygons (`other`): their pixels are
+background and teach neither side its colours. The robot's edge is still found in the photo, and `drawn_edge` tells when
+it was not: when the outline runs along a polygon where the photo itself shows no edge.
 """
 
 from __future__ import annotations
@@ -62,8 +65,46 @@ def _min_cut(fg_cost, bg_cost, pairs, weight):
     return side[:n]
 
 
-def cut(rgb):
-    """Boolean robot mask of an (H, W, 3) photo."""
+def polygons(shape, polys):
+    """Boolean (H, W) mask of polygons given in pixels [[(x, y), ...], ...]."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("L", (shape[1], shape[0]))
+    for q in polys:
+        ImageDraw.Draw(img).polygon([tuple(map(float, xy)) for xy in q], fill=255)
+    return np.asarray(img) > 0
+
+
+EDGE_NEAR = 3       # px at mask size: the outline "runs along" a polygon side within this
+EDGE_COLOUR = 24.0  # RGB distance across the outline that counts as an edge in the photo
+
+
+def drawn_edge(rgb, mask, other):
+    """Share of the robot's outline that was drawn and not seen: it lies on the border of `other` and the photo has the
+    same colour on both sides. A polygon round another object scores about 0; one laid across the robot does not."""
+    from scipy import ndimage as nd
+
+    rim = mask & ~nd.binary_erosion(mask)
+    if not rim.any() or not other.any():
+        return 0.0
+    y, x = np.nonzero(rim)
+    near = nd.distance_transform_edt(~other)[y, x] <= EDGE_NEAR
+    out = nd.gaussian_filter(mask.astype(float), 2.0)
+    n = -np.stack([nd.sobel(out, axis=0), nd.sobel(out, axis=1)])[:, y, x]
+    n /= np.linalg.norm(n, axis=0) + 1e-9
+    soft = nd.gaussian_filter(np.asarray(rgb, float), (1.0, 1.0, 0))
+
+    def at(d):
+        r = np.clip(np.round(y + d * n[0]).astype(int), 0, mask.shape[0] - 1)
+        c = np.clip(np.round(x + d * n[1]).astype(int), 0, mask.shape[1] - 1)
+        return soft[r, c]
+
+    step = np.max([np.linalg.norm(at(d) - at(d - 2 * EDGE_NEAR), axis=1) for d in range(0, 2 * EDGE_NEAR + 1, 2)], axis=0)
+    return float((near & (step < EDGE_COLOUR)).mean())
+
+
+def cut(rgb, other=None):
+    """Boolean robot mask of an (H, W, 3) photo; `other` (H, W) marks pixels that show something else."""
     from PIL import Image
 
     H, W = rgb.shape[:2]
@@ -74,7 +115,12 @@ def cut(rgb):
     m = max(2, round(RIM * min(h, w)))
     rim = np.ones((h, w), bool)
     rim[m:-m, m:-m] = False
-    rim = rim.ravel()
+    other = np.zeros(h * w, bool) if other is None else np.asarray(
+        Image.fromarray(np.uint8(other) * 255).resize((w, h), Image.BOX)).ravel() > 127
+    rim = rim.ravel() & ~other
+    if rim.sum() < 10 * COLOURS:   # the polygons cover the floor too: nothing left to learn it from
+        return np.zeros((H, W), bool)
+    never = rim | other
     ids = np.arange(h * w).reshape(h, w)
     a = np.concatenate([ids[:, :-1].ravel(), ids[:-1].ravel()])
     b = np.concatenate([ids[:, 1:].ravel(), ids[1:].ravel()])
@@ -82,13 +128,14 @@ def cut(rgb):
     weight = SMOOTH * np.exp(-d2 / (2 * d2.mean() + 1e-9))
     rng = np.random.default_rng(0)
     floor = _cost(_models(X[rim], COLOURS, rng), X)   # from the rim alone: a cut that strays cannot teach it the robot
-    fg = (floor > np.percentile(floor[rim], FLOOR_PCT)) & ~rim
+    fg = (floor > np.percentile(floor[rim], FLOOR_PCT)) & ~never
+    keep_out = np.where(other, 0.0, floor)
     for _ in range(ROUNDS):
         if fg.sum() < 50:
             break
         f = _cost(_models(X[fg], COLOURS, rng), X)
-        f[rim] = floor[rim] + 1e4
-        new = _min_cut(f, floor, (a, b), weight)
+        f[never] = np.minimum(floor[never], 1e4) + 1e4
+        new = _min_cut(f, keep_out, (a, b), weight)
         if (new == fg).all():
             break
         fg = new

@@ -12,21 +12,34 @@ import numpy as np
 THR = 40.0
 
 
-def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str = "plain") -> np.ndarray:
+def load(path, max_px: int = 900, crop=None, others=()):
+    """(photo as (h, w, 3) floats, mask of `others`) after the crop, at most max_px long. `others`: polygons round
+    things that are not the robot, in fractions 0..1 of the whole photo."""
+    from PIL import Image
+
+    from .maskcut import polygons
+
+    im = Image.open(path).convert("RGB")
+    W, H = im.size
+    x0, y0, x1, y1 = (int(float(v) * n) for v, n in zip(crop or (0, 0, 1, 1), (W, H, W, H)))
+    im = im.crop((x0, y0, x1, y1))
+    w, h = im.size
+    im.thumbnail((max_px, max_px))
+    kx, ky = im.size[0] / w, im.size[1] / h
+    a = np.asarray(im, float)
+    return a, polygons(a.shape, [[((x * W - x0) * kx, (y * H - y0) * ky) for x, y in q] for q in others])
+
+
+def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str = "plain", others=()) -> np.ndarray:
     """mode "textured" (wood, cardboard, carpet): blur away grain, threshold at max(thr, 2x the 80th-percentile border colour spread),
     keep only the blob nearest the photo centre (plus blobs >= 10 % of it).
     mode "cut" (glossy wood, glare, several floor colours): graph cut against the colours of the border (robot.maskcut);
-    `thr` is not used."""
-    from PIL import Image
+    `thr` is not used.
+    crop: [x0, y0, x1, y1] as fractions 0..1 of the photo (one robot when the photo shows two).
+    others (mode "cut" only): rough polygons, in fractions of the photo, round things that are not the robot."""
     from scipy import ndimage as nd
 
-    im = Image.open(path).convert("RGB")
-    if crop:  # [x0, y0, x1, y1] as fractions 0..1 of the photo (one robot when the photo shows two)
-        W, H = im.size
-        x0, y0, x1, y1 = (float(v) for v in crop)
-        im = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
-    im.thumbnail((max_px, max_px))
-    a = np.asarray(im, float)
+    a, other = load(path, max_px, crop, others)
     k = max(2, min(a.shape[:2]) // 50)
     if mode == "textured":
         a = nd.uniform_filter(a, size=(k, k, 1))
@@ -35,7 +48,7 @@ def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str =
     d = np.linalg.norm(a - bg, axis=2)
     if mode == "cut":
         from .maskcut import cut
-        d, thr = cut(a).astype(float), 0.5
+        d, thr = cut(a, other if others else None).astype(float), 0.5
     if mode == "textured":
         bd = np.linalg.norm(border - bg, axis=1)
         thr = max(thr, 2.0 * float(np.percentile(bd, 80)))
@@ -57,9 +70,23 @@ def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str =
     return nd.binary_fill_holes(np.isin(lab, keep))
 
 
+def not_robot(photo):
+    """The polygons REFERENCE.json (next to the photo's folder) names under `not_robot` for this photo."""
+    import json
+    from pathlib import Path
+
+    f = Path(photo).resolve().parent.parent / "REFERENCE.json"
+    rj = json.loads(f.read_text()) if f.exists() else {}
+    return [o["poly"] for o in (rj.get("not_robot") or {}).get(Path(photo).name, [])]
+
+
 def main(photo, out, thr=THR, crop=None, mode="plain"):
     from PIL import Image
-    m = photo_mask(photo, thr, crop=[float(v) for v in crop.split(",")] if crop else None, mode=mode)
+
+    others = not_robot(photo)
+    if others and mode != "cut":
+        print("note: REFERENCE.json `not_robot` polygons only count with --cut")
+    m = photo_mask(photo, thr, crop=[float(v) for v in crop.split(",")] if crop else None, mode=mode, others=others)
     Image.fromarray(m.astype(np.uint8) * 255).save(out)
     print(f"wrote {out}: {m.mean() * 100:.1f}% robot. Open it: white must be the robot only (raise --thr if the floor "
           f"shows, lower it if parts are missing).")
