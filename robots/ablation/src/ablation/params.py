@@ -44,10 +44,11 @@ FRONT_ZONE = 20.0                  # posts beyond this y hang from the front wal
 POST_Z = 14.0                      # underside of the hanging posts
 LID_SCREWS_R = ((31.0, BODY_Y0 + LID_EDGE), (25.0, BODY_Y1 - LID_EDGE))
 LID_SCREWS_L = ((-31.0, BODY_Y0 + LID_EDGE), (-31.8, 8.0))
-PLATE_SCREWS = ((-14.0, -6.0), (7.5, -12.8), (0.4, BODY_Y1 - LID_EDGE), (-7.0, BODY_Y1 - LID_EDGE))
+PLATE_SCREWS = ((-14.0, -6.0), (8.4, -12.8), (0.4, BODY_Y1 - LID_EDGE), (-7.0, BODY_Y1 - LID_EDGE))
 
 # --- drive motor (bbb_n10_1000rpm): gearbox face against the side wall
-MOTOR_FACE, MOTOR_TAIL, MOTOR_SHAFT = 11.25, -12.75, 20.25
+MOTOR_FACE, MOTOR_TAIL, MOTOR_SHAFT = 11.25, -11.25, 20.25
+TERMINAL_L = 1.5                   # solder tabs behind the motor can
 MOTOR_X = BODY_HW - WALL - MOTOR_FACE
 MOTOR_W, MOTOR_H = 12.0, 10.0
 PAD_HW, TERMINAL_CLEAR = 3.0, 1.8
@@ -82,7 +83,7 @@ ARM_SWING = -152.0                 # rest to strike: the disc stops just clear o
 ARM_X0, ARM_X1 = -1.0, 5.0         # beam; its outer part is pocketed to HEAD_X0 for the head plate
 ARM_H, ARM_EDGE = 9.8, 0.5
 HEAD_X0, HEAD_T, HEAD_R = 2.3, 2.0, 8.6   # carbon motor plate, bolted in the arm pocket by its tongue
-TONGUE_L, TONGUE_H, TONGUE_R = 16.4, 7.0, 2.0
+TONGUE_L, TONGUE_H, TONGUE_R = 15.2, 7.0, 2.0
 MOTOR_BASE = 6.0                   # weapon motor origin to its base face
 WPN = (HEAD_X0 - MOTOR_BASE, ARM_Y - ARM_L * cos(radians(ARM_DEG)), ARM_Z + ARM_L * sin(radians(ARM_DEG)))
 BELL_R, SHAFT_R, BASE_BORE_R = 9.1, 0.75, 2.2

@@ -43,13 +43,13 @@ def arm():
     beam = box(x0, x1, end, -P.BEAR_R - P.RIB / 2, -h, h)
     beam = beam.chamfer(P.ARM_EDGE, None, beam.edges().filter_by(b.Axis.Y))
     w, hub = P.BEAR_X0 - P.RIB / 2, P.BEAR_X0 - P.ARM_GAP
-    neck = box(-w, w, -P.BEAR_R - 2 * P.RIB, 0, -h, h)
+    tip, gw = P.GEAR_M * (P.GEAR_N / 2 + 1) + P.SEAM, P.GEAR_W / 2
+    neck = box(-w, w, -tip - P.RIB, 0, -h, h)
     half = P.TONGUE_H / 2 + P.FIT / 2
     pocket = box(P.HEAD_X0, x1 + 1, end - 1, end + P.TONGUE_L + P.SEAM, -half, half)
     s = _tilt(fuse(cut(beam, pocket), neck))
     s = fuse(s, rod(P.GEAR_ROOT, (-hub, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * hub))
     # room for the tooth ring, which prints with the arm but is its own part (arm_gear)
-    tip, gw = P.GEAR_M * (P.GEAR_N / 2 + 1) + P.SEAM, P.GEAR_W / 2
     core = rod(P.GEAR_BORE_R + P.FUSE, (-gw, P.ARM_Y, P.ARM_Z), (1, 0, 0), P.GEAR_W)
     s = cut(s, cut(_tilt(box(-gw, gw, -tip, tip, -tip, tip)), core))
     return cut(s, rod(P.PIVOT_BORE_R, (-FAR, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * FAR))

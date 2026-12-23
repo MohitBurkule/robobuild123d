@@ -1029,7 +1029,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -1.8,
+    5.1,
     -18.0863,
     29.714
    ],
@@ -1045,7 +1045,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -1.8,
+    5.1,
     -12.4904,
     29.499
    ],
@@ -2076,18 +2076,18 @@
    "id": "s_head0",
    "designation": "M2x8",
    "at": [
-    4.3,
+    -1.0,
     -17.2682,
     34.5002
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "head_plate",
-    "arm"
+    "arm",
+    "head_plate"
    ],
    "threads_into": "nut_head0",
    "head": "button",
@@ -2112,18 +2112,18 @@
    "id": "s_head1",
    "designation": "M2x8",
    "at": [
-    4.3,
+    -1.0,
     -11.9186,
     32.8442
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "head_plate",
-    "arm"
+    "arm",
+    "head_plate"
    ],
    "threads_into": "nut_head1",
    "head": "button",
@@ -2817,6 +2817,11 @@
    "kind": "signal",
    "slack_mm": 8,
    "via": [
+    [
+     -32.6,
+     20.4,
+     7.6000000000000005
+    ],
     [
      -25.2,
      20.5,

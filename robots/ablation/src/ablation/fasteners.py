@@ -74,7 +74,7 @@ def _arm_screws():
                  "through", 2 * P.BEAR_X1 - P.PIVOT_NUT_T, "hex2", "The pivot screw is the arm's axle")]
     out += [Screw(f"s_base{k}", "M2x4", (face, wy + u, wz + v), (-1, 0, 0), ("head_plate",), "wmotor", "through", P.HEAD_T)
             for k, (u, v) in enumerate(_ring(P.BASE_PCR, 4))]
-    out += [Screw(f"s_head{k}", "M2x8", (face, *P.on_arm(d)), (-1, 0, 0), ("head_plate", "arm"), f"nut_head{k}", "through", face - P.ARM_X0)
+    out += [Screw(f"s_head{k}", "M2x8", (P.ARM_X0, *P.on_arm(d)), (1, 0, 0), ("arm", "head_plate"), f"nut_head{k}", "through", face - P.ARM_X0)
             for k, d in enumerate(P.TONGUE_SCREWS)]
     out += [Screw(f"s_cup{k}", "M2x3", (P.CUP_END - P.CUP_CAP, wy + u, wz + v), (1, 0, 0), ("cup",), "wmotor", "through", P.CUP_CAP,
                   grade="12.9") for k, (u, v) in enumerate(_ring(P.CAP_PCR, 4))]

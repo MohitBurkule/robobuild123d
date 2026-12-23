@@ -100,6 +100,8 @@ def tub():
         # clear pocket for the gearmotor; its shaft boss drops down a slot that the lid tab closes
         out.append(box(*_span(s * (P.MOTOR_X + P.MOTOR_TAIL - c), s * IN), y - P.MOTOR_W / 2 - c, y + P.MOTOR_W / 2 + c,
                        z - P.MOTOR_H / 2 - c, P.LID_Z))
+        out.append(box(*_span(s * (P.MOTOR_X + P.MOTOR_TAIL - P.TERMINAL_L - c), s * IN), y - P.MOTOR_W / 2 - c, y + P.MOTOR_W / 2 + c,
+                       z - P.TERMINAL_CLEAR, P.LID_Z))
         out.append(rod(P.SHAFT_SLOT, (s * (IN - 1), y, z), (s, 0, 0), 2 * P.WALL))
         out.append(box(*_span(s * (IN - 1), s * (P.BODY_HW + 1)), y - P.SHAFT_SLOT, y + P.SHAFT_SLOT, z, P.LID_Z))
     x, y, z = P.RXESC_AT

@@ -141,7 +141,7 @@ def parts(name="main"):
               rotates_with="disc",
               weapon={"kind": "disc", "motor": "wmotor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
         _made("head_plate", "structure", "cf_plate", "cnc", "#2b2e2f", "Carbon motor plate, bolted in the arm notch", parent="arm"),
-        *[_bought(f"nut_head{k}", "nut", "nut_m2", (P.ARM_X0 - P.NUT_M2, *P.on_arm(d)), (0, 90, 0), parent="arm")
+        *[_bought(f"nut_head{k}", "nut", "nut_m2", (P.HEAD_X0 + P.HEAD_T + P.NUT_M2, *P.on_arm(d)), (0, 90, 0), parent="arm")
           for k, d in enumerate(P.TONGUE_SCREWS)],
         _bought("nut_pivot", "nut", "nut_m3_alu", (P.BEAR_X1 - P.PIVOT_NUT_T / 2, P.ARM_Y, P.ARM_Z), (0, 90, 0)),
     ]
@@ -212,7 +212,7 @@ def wires():
         w("w_rx_mr", "rxesc.m2", "motor_r.terminals", MOTOR, "motor", via=PAST_GEAR),
         w("w_rx_ml", "rxesc.m1", "motor_l.terminals", MOTOR, "motor", via=OVER_MOTOR),
         w("w_rx_servo", "rxesc.wpn", "servo.signal", SIGNAL, "signal", via=UNDER_AXLE),
-        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", via=[[-32.6, 20.4, P.FLOOR_Z + 1.8], UNDER_AXLE[0], BOARD_END]),
+        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", via=[[-32.6, 20.4, P.FLOOR_Z + 4.4], UNDER_AXLE[0], BOARD_END]),
         w("w_wesc_wm", "wesc.motor", "wmotor.phases", PHASE, "motor", ARM_SLACK, external=True, via=lead[::-1],
           rotor_ok="Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",
           exposed_reason="Phase leads run along the swinging arm under tape, as on the real robot"),
