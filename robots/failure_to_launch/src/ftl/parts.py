@@ -91,6 +91,7 @@ def body():
     out += both(prong())
     for x in P.KNUCKLES:
         out += both(knuckle(x))
+    out += cove(-P.PLATE_HW, P.PRONG_Y0, -1, -1, P.BELLY_Z, P.PLATE_TOP)
     return out
 
 
@@ -202,18 +203,29 @@ def ear_post():
     return block
 
 
+def cove(x, y, sx, sy, z0, z1):
+    """Fillet for the vertical inside corner at (x, y) whose open quarter lies towards (sx, sy)."""
+    r = P.BLEND
+    return span(x - sx * P.EPS, x + sx * r, y - sy * P.EPS, y + sy * r, z0, z1) - rod_z(r, z0 - P.EPS, z1 + P.EPS, x + sx * r, y + sy * r)
+
+
 def switch_housing():
-    """Tower on the plate, grown out of the pod; its back edge beside the pod runs out in a round."""
-    r, x = P.BLEND, P.POD_HW
-    fill = span(x - P.EPS, x + r, P.SW_BACK - r, P.SW_BACK + P.EPS, P.BELLY_Z, P.SW_TOP) - rod_z(r, 0, P.SW_TOP + P.EPS, x + r, P.SW_BACK - r)
-    return fill + span(P.SW_X - P.SW_HX, P.SW_X + P.SW_HX, P.SW_BACK, P.PRONG_Y0 + P.EPS, P.BELLY_Z, P.SW_TOP)
+    """Block on the plate between pod, servo and right prong, stepped back beside the wheel; its outside steps are round."""
+    x0, x1, x2, z = P.HOUSE_X, P.SW_X + P.SW_HX, P.PLATE_HW, (P.BELLY_Z, P.SW_TOP)
+    out = span(x0, x1, P.POD_Y1, P.PRONG_Y0 + P.EPS, *z) + span(x0, x2, P.PLATE_Y0, P.PRONG_Y0 + P.EPS, *z)
+    for x, y in ((P.POD_HW, P.POD_Y1), (x1, P.PLATE_Y0), (x2, P.PRONG_Y0)):
+        out += cove(x, y, 1, -1, *z)
+    r, y, top = P.BLEND, P.POD_Y1, P.SW_TOP                                       # round step from its roof up to the pod front
+    out += span(P.EAR_X, x0 + P.EPS, y - P.EPS, y + 2 * r, *z)                    # wall behind the servo: its pocket cuts it to size
+    return out + (span(P.EAR_X, P.POD_HW, y - P.EPS, y + r, top - P.EPS, top + r) - rod_x(r, P.EAR_X - P.EPS, P.POD_HW + P.EPS, y + r, top + r))
 
 
 def switch_cut():
     """From below: room for flange and lever; above: pocket for the case, open at the top for the leads; finger notch."""
     mid = (P.SW_X, P.SW_Y)
-    lx, ly = P.SW_W + 4 * P.POCKET, P.SW_L + 4 * P.POCKET
-    cut = bd.Pos(*mid, 0) * bd.extrude(bd.RectangleRounded(lx, ly, P.BLEND), P.SW_SEAT)
+    lx, ly = P.SW_W + 2 * P.BLEND, P.SW_L + 2 * P.BLEND
+    room = bd.Pos(*mid, 0) * bd.extrude(bd.RectangleRounded(lx, ly, P.SLOT_R), P.SW_SEAT)
+    cut = room.solids()[0].fillet(P.BLEND, room.edges().group_by(bd.Axis.Z)[-1])
     cx, cy = P.SW_W + 2 * P.POCKET, P.SW_BODY_L + 2 * P.POCKET
     cut += bd.Pos(*mid, 0) * bd.extrude(bd.RectangleRounded(cx, cy, P.BLEND), P.SW_TOP + P.EPS)
     nail = bd.Plane.YZ * bd.RectangleRounded(2 * P.NAIL_HY, 2 * (P.PLATE_TOP - P.BELLY_Z), P.BLEND)

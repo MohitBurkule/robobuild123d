@@ -157,7 +157,8 @@ wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[SIDE + 2, P.POD_Y1 +
 wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26, [[0, P.AXLE_Y, P.POD_TOP]])
 wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26, [BACK, [-P.LEAD_HX, P.BAT_Y1, BACK[2]], [0, P.AXLE_Y, P.POD_TOP]])
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [BACK, [P.LEAD_HX, P.BAT_Y, BACK[2]], [9, P.AXLE_Y, TOP], [SIDE, P.POD_Y1 + 2, P.POD_TOP],
-                                                            [SIDE, P.SERVO_Y, P.SERVO_Z + 4], [SIDE, FRONT, P.SERVO_Z + 2]])
+                                                            [SIDE, P.SERVO_Y, P.SW_TOP + 1.5], [SIDE, P.PRONG_Y0 - 1, P.SW_TOP],
+                                                            [SIDE, P.PRONG_Y0 + 3, P.SERVO_Z + 3], [SIDE, FRONT, P.SERVO_Z + 2]])
 
 SOURCE = "AWS fan wiki photos Ftl.jpg and aws63"
 spec = {

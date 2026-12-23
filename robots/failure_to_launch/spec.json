@@ -63,7 +63,7 @@
    ],
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 0.57,
+   "solid_fraction": 0.56,
    "print_orientation": "+z",
    "color": "#f3d90b",
    "label": "yellow print: motor block, hinge wall, front plate, two wedge prongs",
@@ -128,7 +128,7 @@
     36.0
    ],
    "rot": [
-    -19.6287,
+    -19.3511,
     0.0,
     0.0
    ],
@@ -562,7 +562,7 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     23.0,
-    15.4,
+    15.9,
     7.55
    ],
    "rot": [
@@ -625,7 +625,7 @@
    "material": "steel",
    "at": [
     23.0,
-    22.9,
+    23.4,
     5.3
    ],
    "dir": [
@@ -661,7 +661,7 @@
    "material": "steel",
    "at": [
     23.0,
-    7.9,
+    8.4,
     5.3
    ],
    "dir": [
@@ -967,7 +967,17 @@
     [
      14.95,
      16.4,
-     13.0
+     15.8
+    ],
+    [
+     14.95,
+     22.4,
+     14.3
+    ],
+    [
+     14.95,
+     26.4,
+     12.0
     ],
     [
      14.95,
