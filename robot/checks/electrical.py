@@ -117,9 +117,9 @@ def _esc_current(F, weapon):
         if not loads:
             continue
         seen = True
+        per = max(loads.values()) if not weapon else sum(loads.values())
         if any(v is None for v in loads.values()):
             return None, f"motor current unknown for loads of `{e}`"
-        per = max(loads.values()) if not weapon else sum(loads.values())
         cont, burst = d.get("cont_a"), d.get("burst_a")
         if cont is None and burst is None:
             return None, f"`{e}` has no current rating"

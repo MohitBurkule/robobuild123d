@@ -26,7 +26,7 @@ def _ctx(m, part_extra=None, raw=None, others=(), material="pla"):
     p = NS(id="br", catalog=None, process="fdm", kind="structure", material=material, _extra=part_extra or {})
     bodies = [_body("br", m)] + list(others)
     world = NS(bodies=bodies, body=lambda i: next((b for b in bodies if b.id == i), None))
-    spec = NS(raw=raw or {}, base_dir=".")
+    spec = NS(raw=raw or {}, base_dir=".", fasteners=[], connections=[], part=lambda i: None)
     parts = [NS(part=p)] + [NS(part=NS(id=b.id, catalog=None, process="fdm", kind=b.kind, material="pla", _extra={}))
                             for b in others if not b.fastener]
     return NS(r=NS(spec=spec, parts=parts), world=world, metrics={}, not_checked=[])
@@ -123,3 +123,40 @@ def test_rounder_reference_must_show_in_the_sections():
     p, t = np.array([2.0, 2.0, 2.5]), np.array([0, 0, 1.0])
     assert S.ref_rounder_shown(sharp, fil, p, t, 0.0, 1.0, 90.0)              # STEP r1 where ours is sharp: real
     assert not S.ref_rounder_shown(sharp, sharp.copy(), p, t, 0.0, 1.25, 90.0)  # same corner, estimate said 1.25: finder
+
+
+def _pocket(r, depth=5):
+    """20 mm cube with a 10 x 10 pocket in its top, every pocket edge below the rim rounded to r."""
+    import build123d as b
+
+    from robot import geom
+
+    cut = b.Pos(0, 0, 10 - depth / 2 + 5) * b.Box(10, 10, depth + 10)
+    if r:
+        cut = b.fillet([e for e in cut.edges() if e.center().Z < 19], r)
+    s = b.Box(20, 20, 20) - cut
+    V, F = s.tessellate(geom.FINE.lin, geom.FINE.ang)
+    return trimesh.Trimesh([tuple(v) for v in V], F)
+
+
+def test_shallow_pocket_reads_the_fillet_not_the_rim():
+    for depth in (2.0, 3.0, 5.0):   # rim inside the 4 mm window
+        assert not S.scan(_pocket(1.1, depth), 1.0)
+        assert S.scan(_pocket(0, depth), 1.0) and S.scan(_pocket(0.4, depth), 1.0)
+
+
+def test_thread_pilot_is_not_a_corner():
+    m = trimesh.boolean.difference([trimesh.creation.box((12, 12, 8)), trimesh.creation.cylinder(0.8, 20, sections=48)], engine="manifold")
+    assert not S.scan(m, 1.0)
+
+
+def test_floor_of_a_screw_pilot_is_not_a_corner_but_the_same_pocket_without_a_screw_is():
+    from types import SimpleNamespace
+
+    from robot.checks.sharp_corner import in_pilot
+    screw = SimpleNamespace(designation="M2x6", at=[0, 0, 10], dir=[0, 0, -1], threads_into="deck")
+    floor = [0.8, 0, 3.0]
+    assert in_pilot([screw], "deck", floor)
+    assert not in_pilot([], "deck", floor) and not in_pilot([screw], "tub", floor)
+    assert not in_pilot([screw], "deck", [1.6, 0, 3.0])    # beside the hole
+    assert not in_pilot([screw], "deck", [0.8, 0, -1.0])   # far below it

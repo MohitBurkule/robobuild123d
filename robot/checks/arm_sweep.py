@@ -7,7 +7,7 @@ battery and the router from space the arm can never reach. This module gives eve
 - `is_arm(weapon)`: `weapon.kind` is a hinged kind (ARM_KINDS). Anything else (disc, bar, drum, ring, saw, an unknown
   or missing kind) is a spinner, so the strict rules stay on by default.
 - `arm_range(spec, world, group, ids)`: (lo, hi) degrees of travel relative to the current pose, for a revolute group
-  that carries a weapon (any kind: a saw on a pivoting arm counts) on a joint range under FULL_TURN_DEG. Else None (full revolution).
+  that carries a hinged weapon, no spinning weapon, and a joint range under FULL_TURN_DEG. Else None (full revolution).
 - `ArcSweep`: the volume the group's posed bodies sweep over that range; `dist` is a lower bound on the distance to it
   (0 inside), `occupancy` marks a voxel grid for the router.
 """
@@ -18,7 +18,7 @@ import math
 
 import numpy as np
 
-from .. import geom, xform
+from .. import geom, meshq, xform
 
 ARM_KINDS = frozenset({"lifter", "flipper", "axe", "hammer", "arm", "grabber", "crusher", "clamp", "self_right"})
 FULL_TURN_DEG = 359.0
@@ -31,15 +31,8 @@ def is_arm(weapon) -> bool:
     return weapon is not None and str(getattr(weapon, "kind", "") or "").lower() in ARM_KINDS
 
 
-def on_limited_hinge(spec, part) -> bool:
-    """`part` turns with a revolute joint whose declared range is under FULL_TURN_DEG (a saw or blade on a swinging arm):
-    whatever its weapon kind, it swings over that range and needs an actuator that holds, not a spin speed."""
-    group = part.rotates_with if part.rotates_with not in (None, "fixed") else part.id
-    for p in spec.parts:
-        j = _joint(p)
-        if j and j.get("kind") == "revolute" and (p.rotates_with if p.rotates_with not in (None, "fixed") else p.id) == group:
-            return j.get("min") is not None and j.get("max") is not None and abs(float(j["max"]) - float(j["min"])) < FULL_TURN_DEG
-    return False
+# Weapon kinds that turn without end; every check that singles out spinners reads this one list.
+SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater", "ring")
 
 
 def is_spinner(weapon) -> bool:
@@ -57,7 +50,7 @@ def arm_range(spec, world, group, ids):
     """(lo, hi) degrees relative to the current pose when `group` is a hinged weapon on a limited joint, else None."""
     members = [spec.part(i) for i in ids]
     weps = [p.weapon for p in members if p is not None and getattr(p, "weapon", None) is not None]
-    if not weps:
+    if not weps or any(is_spinner(w) for w in weps):
         return None
     jp = next((p for p in spec.parts if _joint(p) and _joint(p).get("kind") == "revolute"
                and (p.rotates_with if p.rotates_with not in (None, "fixed") else p.id) == group), None)
@@ -69,8 +62,6 @@ def arm_range(spec, world, group, ids):
     lo, hi = sorted((float(j["min"]), float(j["max"])))
     if hi - lo >= FULL_TURN_DEG:
         return None
-    # A spinner kind (saw, disc...) whose group hangs on a limited hinge (a saw on a pivoting arm) still only moves
-    # over the hinge range: the joint, not the weapon kind, bounds the swept volume. An unlimited group stays a rotor.
     v0 = float((getattr(world, "joints", None) or {}).get(jp.id, j.get("default") or 0.0)) if world is not None else 0.0
     return lo - v0, hi - v0
 
@@ -116,7 +107,6 @@ class ArcSweep:
 
     def _exact(self, P, k):
         """Exact distance of each point P[i] to the bodies posed at angle index k[i] (one batched query per body)."""
-        import trimesh
 
         th = -np.radians(self.angles[k])[:, None]
         q = np.atleast_2d(P) - self.o
@@ -124,7 +114,7 @@ class ArcSweep:
         Q = q * np.cos(th) + np.cross(a, q) * np.sin(th) + a * (q @ self.a)[:, None] * (1 - np.cos(th)) + self.o
         out = np.full(len(Q), np.inf)
         for b in self.bodies:
-            out = np.minimum(out, trimesh.proximity.closest_point(b.mesh, Q)[1])
+            out = np.minimum(out, meshq.distance(b.mesh, Q))
         return out
 
     def dist(self, P, cap=10.0):
@@ -223,7 +213,7 @@ def arm_sweeps(spec, world):
     from .wire_review import rotor_groups
 
     out = {}
-    for grp, piv, ax, ids in rotor_groups(spec, world):
+    for grp, piv, ax, ids, *_ in rotor_groups(spec, world):
         rng = arm_range(spec, world, grp, ids)
         if rng is None:
             continue
