@@ -61,8 +61,12 @@ def _balanced(ends):
     return whole
 
 
-def bar():
-    return _sheet(_balanced([_tail(), _claw()]), P.BAR_X, P.BAR_PHASE)
+def bar(turned=False):
+    """`turned`: put on the shaft the other way round, hook facing back, as in the AWS 72 photo."""
+    outline = _balanced([_tail(), _claw()])
+    if turned:
+        outline = bd.mirror(outline, about=bd.Plane.YZ)
+    return _sheet(outline, P.BAR_X, P.BAR_PHASE_72 if turned else P.BAR_PHASE)
 
 
 def _bevel(z, mate, **kw):

@@ -59,7 +59,7 @@ def rear_plate():
 def horns():
     y = sum(P.HORN_Y) / 2
     mid = sum(P.HORN_X) / 2
-    return [Screw(f"s_horn{i}", (mid + s * P.HORN_BOLT, y, P.Z1 + P.HORN_BASE), DOWN, "M2x6", "button", "horns", P.HORN_BASE, "body")
+    return [Screw(f"s_horn{i}", (mid, y + s * P.HORN_BOLT, P.Z1 + P.HORN_BASE), DOWN, "M2x6", "button", "horns", P.HORN_BASE, "body")
             for i, s in enumerate((-1, 1))]
 
 

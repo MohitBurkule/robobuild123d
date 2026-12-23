@@ -25,7 +25,7 @@
  "build": {
   "gyronino.aws72.webp": {
    "spec": "spec_aws72.json",
-   "why": "same robot, but the free-spinning weapon bar stopped with its fishtail up instead of down"
+   "why": "weapon bar bolted on the other way round (hook tip points down and forward with the fishtail up, a mirror image of AWS 74 and 76)"
   }
  }
 }

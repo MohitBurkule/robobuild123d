@@ -19,7 +19,7 @@ TAIL_R, TAIL_FLARE = 44.5, 31.0      # [photo] fishtail: end radius, where the f
 TAIL_W, TAIL_END_W = 9.0, 20.0       # [photo] arm and end widths
 BAR_HUB_R, BALANCE_STEPS = 14.0, 12  # hub disc, hidden behind the gear; its offset balances the bar
 BAR_PHASE = 67.0                     # [photo] fishtail forward and down
-BAR_TURN_72 = 87.0                  # [photo] AWS 72 shows the bar spun on by this much
+BAR_PHASE_72 = 145.0                 # [photo] AWS 72: bar fitted the other way round, fishtail up
 RUB = 1.0                            # running gap of a weapon to anything that stands still
 MODULE, Z_GEAR, Z_PINION = 1.4, 24, 14  # [photo] about 22-24 teeth on a 36 mm bevel gear
 FACE, WEB = 5.0, 2.0                 # tooth length along the cone, solid web behind the teeth
@@ -93,12 +93,12 @@ INSERT_L, INSERT_BOSS_R = 4.0, 3.6   # [part] M2 x 4 heat-set insert and the bos
 
 # ---------------------------------------------------------------- where the screws go
 REAR_SCREW_X = (X_L + 8.0, X_R - 9.0)
-HORN_BASE, HORN_BOLT = 2.0, 3.6
+HORN_BASE, HORN_BOLT = 2.0, 4.2
 FLOOR_BOLTS = ((-22.5, 27.5), (-9.0, 27.5))
 HOUSE_BASE_X, HOUSE_BASE_H, HOUSE_BOLT = 10.0, 15.0, 6.2             # half width and height of the wide foot of the housing
 ARM_BOLTS = ((13.5, 10.5), (13.5, 31.5), (18.5, 21.0))
 ARM_TOE = (8.5, 9.0)               # [photo] low front corner of the right arm: length, top above the box bottom
-FOOT_L_BOLTS = ((40.0, 7.0), (49.0, 7.0))
+FOOT_L_BOLTS = tuple((DEPTH + d, Z0 + 4.5) for d in (6.0, 15.0))
 SWITCH_AT, SWITCH_BOLT = (13.0, 20.0), 7.5                           # [part] ears on 15 mm
 SWITCH_FLANGE, SWITCH_FLANGE_Z = 0.5, 1.75                            # [part] flange thickness, its underside above the origin
 SWITCH_BODY, SWITCH_DEPTH = (11.2, 6.4), 6.0                                            # [part] body + 0.3 all round

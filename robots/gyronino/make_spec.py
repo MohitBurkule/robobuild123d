@@ -21,9 +21,9 @@ RATIO = P.Z_GEAR / P.Z_PINION
 WHITE, ORANGE, BLACK, BLUE, STEEL, PALE = "#e9ece6", "#e0713a", "#24262a", "#1f4e8c", "#b9bec4", "#bfe6cf"
 
 
-def made(pid, kind, material, process, color, label, **kw):
+def made(pid, kind, material, process, color, label, options=None, **kw):
     return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label, "at": list(P.origin(pid)),
-            "rot": kw.pop("rot", [0, 0, 0]), "shape": {"type": "model", "file": "src/build_gyronino.py", "params": {"part": pid}}, **kw}
+            "rot": kw.pop("rot", [0, 0, 0]), "shape": {"type": "model", "file": "src/build_gyronino.py", "params": {"part": pid, **(options or {})}}, **kw}
 
 
 def printed(pid, kind, color, up, label, material="nylon", **kw):
@@ -60,10 +60,10 @@ def riding(pid):
     return {"parent": HOST[pid], "rotates_with": HOST[pid], "at": [0, 0, 0]}
 
 
-def rotors(turn):
+def rotors(turned):
     return [
-        weapon("ring", "disc", "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet", "ccw"),
-        weapon("bar", "bar", "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet", "cw", rot=[turn, 0, 0]),
+        weapon("ring", "disc", "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet", "cw" if turned else "ccw"),
+        weapon("bar", "bar", "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet", "ccw" if turned else "cw", options={"turned": True} if turned else {}),
         printed("gear_ring", "other", BLACK, "-x", "bevel gear 24T on the ring", **riding("gear_ring")),
         printed("gear_bar", "other", BLACK, "+x", "bevel gear 24T with the hub of the bar", **riding("gear_bar")),
         printed("pinion", "other", BLACK, "+z", "bevel pinion 14T on the motor shaft", rot=FROM_MOTOR, **riding("pinion")),
@@ -121,10 +121,10 @@ def insert(pid, host, at, axis):
                   parent=HOST[host])
 
 
-def write(name, turn):
-    """One spec file; `turn` = how far (deg) the bar has been spun from the angle it is drawn at."""
+def write(name, turned):
+    """One spec file; `turned` = bar on the shaft the other way round, motor reversed (AWS 72)."""
     fasteners, inserts, links = joints.spec()
-    parts = frame() + rotors(turn) + shaft_parts() + bought_parts()
+    parts = frame() + rotors(turned) + shaft_parts() + bought_parts()
     parts += [insert(*i) for i in inserts]
     link = lambda a, b, method, reason, **kw: {"a": a, "b": b, "method": method, "reason": reason, **kw}  # noqa: E731
     connections = [link(a, b, "screw", f"{len(s)}x {s[0].size} {s[0].head} screws clamp {a} to {b}") for (a, b), s in links.items()]
@@ -170,5 +170,5 @@ def write(name, turn):
 
 
 if __name__ == "__main__":
-    write("spec.json", 0)
-    write("spec_aws72.json", P.BAR_TURN_72)
+    write("spec.json", False)
+    write("spec_aws72.json", True)

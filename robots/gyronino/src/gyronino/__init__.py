@@ -11,10 +11,10 @@ moved so their origin lies on their own axis (params.origin); make_spec.py puts 
 import build123d as bd
 
 
-def build(part="body"):
+def build(part="body", **options):
     from . import frame, housing, joints, weapons
 
     from . import params as P
 
     parts = {**frame.PARTS, **weapons.PARTS, **housing.PARTS}
-    return bd.Pos(*[-c for c in P.origin(part)]) * joints.cut(parts[part](), part)
+    return bd.Pos(*[-c for c in P.origin(part)]) * joints.cut(parts[part](**options), part)
