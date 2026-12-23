@@ -15,11 +15,10 @@ def housing():
     half = P.HOUSE_W / 2
     y, z = P.SHAFT_Y, P.SHAFT_Z
     nose, chin = P.HOUSE_NOSE
-    side = [(y - leg1, SEAT_Z), (y - leg1, z), (y + nose, z), (y + chin, P.BELL_TOP + P.RUB), (y - leg0, P.BELL_TOP + P.RUB), (y - leg0, SEAT_Z)]
+    side = [(y - leg1, SEAT_Z), (y - leg1, z), (y + nose, z), (y + chin, SEAT_Z)]
     outline = bd.Sketch() + bd.make_face(bd.Polyline(*side, close=True))
     lobe = bd.Pos(P.SHAFT_Y, P.SHAFT_Z + P.HOUSE_TOP / 2) * bd.RectangleRounded(2 * P.HOUSE_LOBE, P.HOUSE_TOP, P.LOBE_ROUND)
     outline += [lobe, bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(nose)]
-    outline -= bd.Pos(y + P.DEPTH, P.PINION_TOP - P.DEPTH) * bd.Rectangle(2 * P.DEPTH, 2 * P.DEPTH)   # nothing in front of the pinion
     web = prism(outline, P.MOTOR_X - half, P.MOTOR_X + half)
     window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
     window -= bd.Rot(0, 0, 90) * (bd.Sketch() + bd.PolarLocations(leg1 / 2, 3) * bd.Rectangle(leg1, P.HOUSE_SPOKE))

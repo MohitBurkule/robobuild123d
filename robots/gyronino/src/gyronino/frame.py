@@ -93,12 +93,14 @@ def body():
 def arm_r():
     x0, x1 = P.ARM_R_X, P.ARM_R_X + P.ARM_T
     outline = _arm_outline((P.Z0 + 0.5, P.Z1))
-    plate = prism(outline - _arm_window(outline, 5.0), x0, x1) - block((-BIG, BIG), (-BIG, P.DEPTH), (0, BIG))
+    plate = prism(outline, x0, x1) - block((-BIG, BIG), (-BIG, P.DEPTH), (0, BIG))
     flange = block((x0, P.FLANGE_X1), (P.DEPTH, P.DEPTH + P.FLANGE_T), (P.Z0 + 0.5, P.Z1))
     lip = block((x0, P.FLANGE_X1), (P.DEPTH - P.LIP, P.DEPTH + P.FLANGE_T), (P.Z1, P.Z1 + P.LIP_T))
     toe_l, toe_h = P.ARM_TOE
     toe = prism([(P.DEPTH, P.Z0 + 0.5), (P.DEPTH + P.FLANGE_T + P.WALL, P.Z0 + 0.5), (P.DEPTH + toe_l, P.Z0 + toe_h / 2), (P.DEPTH + toe_l, P.Z0 + toe_h), (P.DEPTH, P.Z0 + toe_h)], x0, x1)
-    return plate + flange + toe + lip
+    heel = bd.Vector(P.DEPTH - P.SHAFT_Y, (P.Z0 + P.Z1) / 2 - P.SHAFT_Z).normalized() * P.HUB_BOLT_R
+    pin = rod(P.PIN_D / 2, x0, x1, P.SHAFT_Y + heel.X, P.SHAFT_Z + heel.Y)   # lock pin, on the hole circle of the ring hub
+    return plate + flange + toe + lip - pin
 
 
 def end_plate():

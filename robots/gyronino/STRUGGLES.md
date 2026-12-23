@@ -7,3 +7,6 @@
 - **Bar outline by eye was poor.** Projecting outline pixels back through the solved camera gave the real hook and eye.
 - **`proxy.sweep`** (inner tier) flags every bearing and spacer inside a rotor; the full tier measures the real sweep.
 - **Gyro walking** has no model in the drive, dynamics or fight checks.
+- **A silhouette pass is not a look.** With 0 blockers and 0.87 the ring still had four spokes instead of one and the housing
+  had no front leg. Only a side by side at the photo's camera showed it.
+- **Fillets need planned gaps.** Bosses closer than about 2.5 mm to a wall or to each other cannot be rounded; join them.

@@ -62,7 +62,7 @@ def riding(pid):
 
 def rotors(turned):
     return [
-        weapon("ring", "disc", "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet", "cw" if turned else "ccw", ORANGE),
+        weapon("ring", "disc", "ring weapon: one spoke and two tooth lugs, one 3 mm sheet", "cw" if turned else "ccw", ORANGE),
         weapon("bar", "bar", "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet", "ccw" if turned else "cw", BLUE, options={"turned": True} if turned else {}),
         printed("gear_ring", "other", BLACK, "-x", "bevel gear 24T on the ring", **riding("gear_ring")),
         printed("gear_bar", "other", BLACK, "+x", "bevel gear 24T with the hub of the bar", **riding("gear_bar")),
@@ -143,7 +143,7 @@ def write(name, turned):
                            "one bevel pinion; speed changes and gyro torque rock the body over its feet.",
         "proven_design": {"robot": "GYROniNO", "source": "Antweight World Series 72, 74 and 76 photos in reference/"},
         "reference_copy": {"robot": "GYROniNO", "source": "Antweight World Series 72, 74 and 76 photos in reference/"},
-        "weapon_lock": {"type": "external_pin", "note": "pit pin through the right arm window between two ring spokes; the gears then hold the bar too"},
+        "weapon_lock": {"type": "external_pin", "note": "2 mm pit pin through the hole in the right arm into a hole in the ring hub; the gears then hold the bar too"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "parts": parts, "fasteners": fasteners, "connections": connections,
         "gears": [{"a": "pinion", "b": g, "teeth_a": P.Z_PINION, "teeth_b": P.Z_GEAR, "module": P.MODULE} for g in ("gear_ring", "gear_bar")],

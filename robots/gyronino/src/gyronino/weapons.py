@@ -23,9 +23,11 @@ def _rounded(shapes):
 
 def ring():
     rim = bd.Circle(P.RING_R) - bd.Circle(P.RING_IN)
-    spokes = [bd.Rot(0, 0, a) * bd.Rectangle(2 * P.RING_IN + P.SHEET, P.SPOKE_W) for a in (0, 90)]
+    spoke = bd.Rectangle(P.SPOKE_W, 2 * P.RING_IN + P.SHEET)
     lugs = [bd.Pos(0, s * (P.RING_R + P.RING_LUG / 2 - 0.5)) * bd.Rectangle(P.LUG_W, P.RING_LUG + 1) for s in (-1, 1)]
-    return _sheet(_rounded([rim, *spokes, *lugs, bd.Circle(P.HUB_R)]), P.RING_X, P.RING_PHASE)
+    between = 360 / P.HUB_BOLTS / 2          # lock pin holes, halfway between the hub screws
+    pins = bd.PolarLocations(P.HUB_BOLT_R, 2, start_angle=between) * bd.Circle(P.PIN_D / 2)
+    return _sheet(_rounded([rim, spoke, *lugs, bd.Circle(P.HUB_R)]) - pins, P.RING_X, P.RING_PHASE)
 
 
 def _sector(r0, r1, a0, a1):

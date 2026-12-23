@@ -7,7 +7,7 @@ of this file read them as the left side and took the drive for a tilting gyro; t
 
 One fixed cross shaft (left to right) is held by two arms, one on each side of the box. From the right arm inwards sit:
 
-1. **ring weapon**: steel rim with four spokes and two tooth lugs, bolted to
+1. **ring weapon**: steel rim with one straight spoke across it and a tooth lug at each end of that spoke, bolted to
 2. a **bevel gear** (about 22 to 24 teeth visible, modelled with 24), teeth facing left;
 3. the **orange housing**, which bridges the motor and holds the middle of the shaft;
 4. a second **bevel gear**, teeth facing right, bolted to
@@ -44,3 +44,12 @@ the direction both weapons spin. REFERENCE.json assigns the AWS 72 photo to it.
 - Electronics and their places in the box; the 5 mm shaft, bearings and spacer tubes; all insert positions.
 - The bar's hub disc sits off centre behind the gear. It balances the bar on the shaft.
 - Where the horns, floor plate and feet are screwed on.
+
+## Where the model still differs
+
+- The real housing is a wider drum of about the ring's size; ours is a 10 mm bridge, so more of the motor shows.
+- The gap between housing and left gear is wider on the real robot, so more of its teeth show.
+- The top of the real box has an open bay in front of the horns; ours is closed.
+- The right arm of the real robot has two thin ribs and seems to be one piece with the box; ours is flat and screwed on.
+
+`compare/photo_match.png` shows photo and model side by side.

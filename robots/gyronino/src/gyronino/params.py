@@ -65,8 +65,9 @@ FLANGE_T, FLANGE_X1 = 3.4, 21.0      # right arm root flange on the front of the
 # ---------------------------------------------------------------- floor, motor, housing
 FLOOR_Z, FLOOR_T = 4.5, 2.0          # floor plate under motor and housing; the right foot runs below it
 FLOOR_X = (MOTOR_X - 14.0, MOTOR_X + 14.0)         # as wide as the housing base
+HOUSE_FRONT = 15.2                   # front of the housing foot and of the floor plate under it, from the shaft
 FLOOR_GAP = 1.4                      # air round the floor plate in that step: room for the rounded corners of the step
-FLOOR_Y = (SLOT_Y + FLOOR_GAP, SHAFT_Y + 11.0)     # its rear end laps under the box, in a step of the box floor
+FLOOR_Y = (SLOT_Y + FLOOR_GAP, SHAFT_Y + HOUSE_FRONT)     # its rear end laps under the box, in a step of the box floor
 SKID_X, SKID = (-46.0, 17.0), 6.0    # two pads under the rear of the box
 MOTOR_L, MOTOR_BASE = 18.5, 9.25     # [part] bbb_be1806: base face to bell cap, base to its own origin
 MOTOR_BASE_R, BELL_R = 9.5, 11.5     # [part]
@@ -76,13 +77,13 @@ BELL_TOP = MOTOR_Z - MOTOR_BASE + MOTOR_L
 LEG_Y = (BELL_R + RUB + 0.3, 28.0)   # housing legs, measured from the shaft, either side of the bell
 HOUSE_W = 10.0                       # housing width along the shaft (between the two gears)
 HOUSE_TOP = 22.1                     # [photo] orange top above the shaft
-HOUSE_NOSE = (18.5, 9.0)             # [photo] front edge of the housing: at the shaft line, and above the bell
+HOUSE_NOSE = (18.5, HOUSE_FRONT)      # [photo] front edge of the housing: at the shaft line, and at the floor in front of the motor
 HOUSE_LOBE = 14.9                    # [photo] half width of that top
 LOBE_ROUND = HOUSE_LOBE / 3
 
 # ---------------------------------------------------------------- feet and horns
-FOOT_R_TIP = (-17.5, 104.5)          # [photo]
-FOOT_L_TIP = (-51.5, 86.5)           # [photo]
+FOOT_R_TIP = (-17.5, 106.5)          # [photo]
+FOOT_L_TIP = (-49.0, 87.5)           # [photo]
 FOOT_W, FOOT_TIP_W, FOOT_H = 6.4, 3.4, 5.0         # [photo]
 FOOT_R_ROOT = 18.8                   # [photo] wide block the right foot starts from; all four motor screws clamp it
 FOOT_R_W = 9.0                       # [photo] blade of the right foot where it leaves that block
@@ -114,6 +115,7 @@ SWITCH_TOP = Z1 + SWITCH_FLANGE
 # ---------------------------------------------------------------- small details
 CORNER_R = 1.1                       # inside corners of the prints
 BACKLASH, SLIDE = 0.2, 0.05
+PIN_D = 2.2                          # weapon lock pin: through the right arm into the hub of the ring
 SPOKE_W, LUG_W = 4.0, 5.0            # [photo]
 SPACER_R = 3.2                       # 5 x 6.4 tube: rides the MR85 inner race, clear of its shield
 PINION_HUB_R, SHAFT_FLAT = 5.0, 0.6  # flat of the motor shaft, from its axis
