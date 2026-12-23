@@ -89,8 +89,7 @@
   Guessing sizes by eye had put the width at 100 mm; it is 142 mm.
 - Likeness with fitted photo cameras: 0.89 / 0.90 / 0.90 (aws72 / 74 / 76). AWS 72 is another build (no guards, wedge corners), so it
   has its own spec, `spec_aws72.json`.
-- `arch.com_support` tests a level robot. This one stands pitched on its fork tips, so the check calls it tipping. Forks dropped to
-  the level floor clear it but no longer match aws74. Reported to the check's owner.
+- The robot stands about 4 degrees nose-down on its fork tips. `arch.com_support` now judges it in that pose (#291).
 - `modules` + `teardown` in the spec are what let the weapon, both uprights and the drive units come out as units.
-- Open: `thermal.brownout`. The 180 mAh 2S pack sags below 3.3 V/cell at the estimated 17 A peak. The pack that passes (27 g) puts the
-  robot over 150 g.
+- Watch: the 180 mAh 2S pack drops to about 2.85 V per cell at the estimated 17 A peak (warning `thermal.sag`). The next pack that holds
+  up better (27 g) puts the robot over 150 g.
