@@ -43,15 +43,14 @@ def drill(at, d, r, z0, z1):
 
 
 def insert_bore(at, d):
-    """Heat-set bore entering at the joint face `at` along d, with room for the screw tip."""
-    return drill(at, d, INSERT_BORE / 2, -EPS, INSERT_L) + _tip_room(at, d, INSERT_L + BORE_EXTRA)
-
-
-def _tip_room(at, d, depth):
-    """Screw tip room behind an insert: tapered step and round end, so no notch sits next to a loaded screw."""
-    pl, r = bd.Plane(origin=at, z_dir=d), CLEAR_D / 2
-    step = bd.Pos(0, 0, INSERT_L) * bd.Cone(INSERT_BORE / 2, r, BORE_STEP, align=(CENTER, CENTER, MIN))
-    return drill(at, d, r, 0, depth - r) + pl * step + pl * bd.Pos(0, 0, depth - r) * bd.Sphere(r)
+    """Heat-set bore entering at the joint face `at` along d, then room for the screw tip: tapered step and round end,
+    so no notch sits next to a loaded screw. One turned profile (radius, depth)."""
+    r, r1, end = INSERT_BORE / 2, CLEAR_D / 2, INSERT_L + BORE_EXTRA
+    pts = [(0, -EPS), (r, -EPS), (r, INSERT_L), (r1, INSERT_L + BORE_STEP), (r1, end - r1)]
+    tip = (TIP_FLAT, end - r1 + math.sqrt(r1 ** 2 - TIP_FLAT ** 2))     # a small flat: a sphere's pole meshes badly
+    line = bd.Polyline(*pts) + bd.RadiusArc(pts[-1], tip, -r1) + bd.Polyline(tip, (0, tip[1]), pts[0])
+    cut = bd.revolve(bd.Plane.XZ * bd.make_face(line), bd.Axis.Z)
+    return bd.Plane(origin=at, z_dir=d) * cut
 
 
 def _into(face, edge, p, n):
@@ -69,13 +68,15 @@ def _concave(p, edge):
     return _into(faces[0], edge, mid, n1).dot(n2) > math.sin(math.radians(MIN_TURN_DEG))
 
 
-def soften(p, screws, r=NOTCH_R):
-    """Round every straight inside corner that passes within NOTCH_REACH of a screw [(head point, direction, length)]."""
+def soften(p, screws, top=math.inf, r=NOTCH_R):
+    """Round every straight inside corner that passes within NOTCH_REACH of a screw [(head point, direction, length)]
+    or runs up to within LID_REACH of the joint face at height `top`."""
     lines = [bd.Edge.make_line(at, along(at, d, n)) for at, d, n in screws]
     done = set()
     while True:
         e = next((e for e in p.edges().filter_by(bd.GeomType.LINE)
-                  if _key(e) not in done and min(e.distance_to(k) for k in lines) < NOTCH_REACH and _concave(p, e)), None)
+                  if _key(e) not in done and _concave(p, e)
+                  and (e.bounding_box().max.Z > top - LID_REACH or min(e.distance_to(k) for k in lines) < NOTCH_REACH)), None)
         if e is None:
             return p
         done.add(_key(e))
@@ -133,6 +134,11 @@ def plate_screws():
     return [(s * PLATE_SCREW_X, *slope_pt(t)) for s in (1, -1) for t in PLATE_SCREW_S]
 
 
+def face_screws():
+    """Head seats of the two M1.6 screws that hold the lifter motor's gearbox to the frame's end flange."""
+    return [(LIFT_FACE_X + MOTOR_FLANGE_T, s * FACE_SCREW_R * DIP_C, PIV_Z - s * FACE_SCREW_R * DIP_S) for s in (1, -1)]
+
+
 PLATE_IN = (0.0, -SL_S, -SL_C)      # direction into the lifter plate
 
 
@@ -186,10 +192,11 @@ def _frame(size, y, h):
 
 
 def _pivot_cuts():
-    """Hub side (+X) keyed hole and pin side (-X) press bore, both with the round outside recess."""
+    """Hub side (+X) keyed hole and pin side (-X) press bore, both with the round outside recess.
+    The key cut runs on over the side pod, so the hub slides in from outside."""
     z = PIV_Z
     key_x0 = HALF_W - HUB_KEY_L
-    key = xcyl(HUB_KEY_D / 2 + PRESS, key_x0, HALF_W + EPS, 0, z) & \
+    key = xcyl(HUB_KEY_D / 2 + PRESS, key_x0, OVERALL_W / 2, 0, z) & \
         box(0, BIG, -BIG, BIG, z - HUB_KEY_AF / 2 - PRESS, z + HUB_KEY_AF / 2 + PRESS)
     hub = xcyl(HUB_D / 2 + FIT, 0, key_x0 + EPS, 0, z) & box(IN_X - EPS, BIG, -BIG, BIG, 0, BIG)
     pin = xcyl(PIN_D / 2 - PRESS, -HALF_W - EPS, -IN_X + EPS, 0, z)
@@ -217,15 +224,16 @@ def chassis():
     body += box(mx - BOSS_D / 2, mx + BOSS_D / 2, y0, y1, POST_Z0, LID_Z0)
     body += box(-reach, mx, y0, y1, POST_Z0, POST_ARM_Z1) - _drive_window(-1)
     body += _frame(BAT_SIZE, BAT_Y, RIB_H)
-    body += box(-IN_X, IN_X, FLOOR_FRONT_Y - RIB_T, FLOOR_FRONT_Y, FLOOR_Z1 - WALL / 2, BULKHEAD_Z)
+    body += box(-BULKHEAD_X, BULKHEAD_X, FLOOR_FRONT_Y - RIB_T, FLOOR_FRONT_Y, FLOOR_Z1 - WALL / 2, BULKHEAD_Z)
     for x, y in lid_screws():
         body -= insert_bore((x, y, LID_Z0), (0, 0, -1))
-    for c in _pivot_cuts():
-        body -= c
     screws = [((x, y, BODY_H), (0, 0, -1), SCREW_REACH) for x, y in lid_screws()]
     side = [(at, d, SCREW_REACH) for at, d in guard_screws()] + [(at, d, SKID_T + SCREW_REACH) for at, d in skid_screws()]
     screws += side + [((-at[0], *at[1:]), (-d[0], *d[1:]), n) for at, d, n in side]
-    return one(soften(one(body), screws))
+    body = soften(one(body), screws, LID_Z0)
+    for c in _pivot_cuts():
+        body -= c
+    return one(body)
 
 
 # ---------------------------------------------------------------------------------------------------- lid
@@ -264,23 +272,27 @@ def _tilted(hy, hz, x0, x1):
 
 
 def lifter():
-    p = _skin(SKIN_T, BACK_LEN, -LIFTER_X, LIFTER_X)
+    pad = _skin(PAD_T, BACK_LEN, PAD_X, LIFTER_X)
+    p = one(_skin(SKIN_T, BACK_LEN, -LIFTER_X, LIFTER_X) + both(pad))
+    p = p.fillet(NOTCH_R, [e for e in p.edges() if abs(abs(e.center().X) - PAD_X) < PROBE and _concave(p, e)])
     rail = _skin(RAIL_H0, BACK_LEN, LIFTER_X - FLANGE_T, LIFTER_X, RAIL_H1)
     disc = xcyl(FLANGE_R, LIFTER_X - FLANGE_T, LIFTER_X, 0, PIV_Z)
+    disc &= yz([(-BIG, top_z(-BIG)), (BIG, top_z(BIG)), (0, -BIG)], 0, BIG)     # nothing above the bar
     p += both(rail + disc)
     hy, hz = LIFT_HALF[0] + FIT, LIFT_HALF[1] + FIT
-    front = _tilted(hy + BOX_WALL, hz + BOX_WALL, LIFT_BOX_X0, HUB_X0 - HUB_GAP)
+    front = _tilted(hy + BOX_WALL, hz + BOX_WALL, LIFT_BOX_X0, LIFT_FACE_X + MOTOR_FLANGE_T)
     front &= xcyl(SWING_R, LIFT_BOX_X0, HUB_X0, 0, PIV_Z) + box(LIFT_BOX_X0, HUB_X0, 0, BIG, 0, BIG)
     p += front
     p -= _tilted(hy, hz, LIFT_BOX_X0 - EPS, LIFT_FACE_X)
     p -= xcyl(SHAFT_D / 2 + JOURNAL_FIT, 0, LIFTER_X, 0, PIV_Z)
     p -= xcyl(HUB_D / 2 + JOURNAL_FIT, HUB_X0 - HUB_GAP, LIFTER_X + EPS, 0, PIV_Z)
     p -= xcyl(PIN_D / 2 + JOURNAL_FIT, -LIFTER_X - EPS, 0, 0, PIV_Z) & box(-BIG, -PLATE_SCREW_X, -BIG, BIG, 0, BIG)
-    for at in plate_screws():
-        p += drill(at, PLATE_IN, BOSS_D / 2, SKIN_T / 2, INSERT_L + SKIN_T)
+    for x, y, z in face_screws():
+        p -= xcyl(FACE_CLEAR_D / 2, LIFT_FACE_X - EPS, x + EPS, y, z)
+        p -= xcyl(FACE_ACCESS_D / 2, x + EPS, LIFTER_X + EPS, y, z)
     for at in plate_screws():
         p -= drill(at, PLATE_IN, INSERT_BORE / 2, -EPS, INSERT_L) + drill(at, PLATE_IN, CLEAR_D / 2, 0, BIG)
-    return one(soften(one(p), [(at, PLATE_IN, SCREW_REACH) for at in plate_screws()]))
+    return one(p)
 
 
 def lifter_plate():

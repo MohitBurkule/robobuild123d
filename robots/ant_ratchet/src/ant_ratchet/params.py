@@ -116,7 +116,10 @@ HUB_GAP = 0.3
 MOTOR_FLANGE_T = 1.6
 HUB_D = 8.0                                # anchor hub journal
 LIFT_FACE_X = LIFTER_X - LIFT_SHAFT_L - HUB_GAP / 2      # gearbox face; shaft tip ends inside the lifter
-HUB_X0 = LIFT_FACE_X + MOTOR_FLANGE_T + HUB_GAP
+FACE_HEAD_D, FACE_HEAD_K = 3.0, 1.6        # STD: M1.6 cap head
+FACE_CLEAR_D = 1.8
+FACE_SCREW_R = 4.5                         # STD: N10 / N20 face holes, 9 mm apart along the 12 mm side
+HUB_X0 = LIFT_FACE_X + MOTOR_FLANGE_T + FACE_HEAD_K + HUB_GAP
 LIFT_AT_X = LIFT_FACE_X - LIFT_SHAFT_X
 LIFT_BOX_X0 = LIFT_FACE_X - LIFT_BODY_L
 BOX_WALL = 1.4
@@ -132,11 +135,14 @@ NUT_D, NUT_T = 5.5, 1.2
 RECESS_D = 10.0                            # PHOTO: round recess in the cheek
 RECESS = WASHER_T + NUT_T
 PRESS = 0.0  # nominal bore; FDM shrink gives the press
-FLANGE_R = 6.4
+FLANGE_R = 7.4
+FACE_ACCESS_D = FACE_HEAD_D + 0.4          # driver holes in the +X flange for the motor face screws
 
 BEND_S = BACK_LEN + 0.8                    # bend line of the lip, just past the backing
 LIP_LEN = (slope_pt(BEND_S)[1] - LIP_GAP) / math.sin(math.radians(LIP_DEG))
 LIP_C, LIP_S = math.cos(math.radians(LIP_DEG)), math.sin(math.radians(LIP_DEG))
+PAD_T = 4.4                   # lifter depth under the plate screws
+PAD_X = PLATE_SCREW_X - 3.2                # its inner edge
 RAIL_H0, RAIL_H1 = 5.0, 1.0                # lifter side rails taper toward the lip
 
 # --- inserts and screws
@@ -146,6 +152,7 @@ CLEAR_D = 2.4
 CSK_D, CBORE_D = 4.1, 4.2
 CSK_CONE = 0.85
 BORE_STEP = 0.7                            # tapered step from the insert bore to the tip room
+TIP_FLAT = 0.2
 BORE_EXTRA = 2.0                           # screw tip room behind an insert
 
 # --- drive
@@ -197,18 +204,21 @@ def skid_in_x(y):
 BAT_SIZE = (28.0, 18.0, 10.0)              # CAT
 BAT_REAR_Y = 8.1                           # clears the lifter's motor box by 3 mm
 BAT_Y = BAT_REAR_Y + BAT_SIZE[1] / 2
-ESC_SIZE = (19.0, 32.0, 2.5)               # CAT, turned lengthwise between the drive pods
+ESC_SIZE = (32.0, 2.5, 19.0)               # CAT, standing on its long edge against the rear wall
 RIB_T, RIB_H = 1.2, 4.0
+BULKHEAD_X = 18.5
 BULKHEAD_Z = 10.8                          # wall ahead of the battery, against hits from low in front
-ESC_Y = BAT_REAR_Y - 2.0 - ESC_SIZE[1] / 2
+ESC_Y = REAR_Y + WALL + 0.6 + ESC_SIZE[1] / 2      # foam tape behind it
+ESC_Z = FLOOR_Z1 + ESC_SIZE[2] / 2
 FLOOR_FRONT_Y = BAT_Y + BAT_SIZE[1] / 2 + 0.2 + 2 * RIB_T
-POST_Z0, POST_ARM_Z1 = 17.0, 25.0                             # the middle lid post hangs above the ESC, off the drive pod
+POST_Z0, POST_ARM_Z1 = 17.0, 25.0                             # the middle lid post hangs off the drive pod
 SWITCH_SIZE = (11.8, 3.8, 4.0)             # CAT
 SWITCH_Z = BODY_H - 0.4 - SWITCH_SIZE[2] / 2
 SWITCH_LIP = 1.4
 
 # --- inside corners next to screws
 NOTCH_R = 1.05                             # RULE: loaded printed inside corners r >= 1
+LID_REACH = 3.2                            # as are upright ones this close under the lid
 NOTCH_REACH = 3.6                          # corners this near a screw are rounded
 SCREW_REACH = 7.0
 MIN_TURN_DEG = 20.0
