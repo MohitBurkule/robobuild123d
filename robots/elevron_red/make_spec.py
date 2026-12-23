@@ -52,8 +52,9 @@ def build(front):
         made("arm", "weapon", "arm", BLACK, orient="+x", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo",
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": 0, "max": P.ARM_LIFT_DEG, "default": 0}),
         made("arm_rail", "other", "arm_rail", RED, orient="+x", args=fr, parent="arm", fused_with="arm"),
+        made("mark_01", "other", "mark_01", BLACK, orient="+z", fused_with="cover_r"),
         made("horn", "other", "horn", WHITE, orient="+x"),
-        made("pushrod", "other", "pushrod", "#c9ccd0", material="steel", process="bent_wire", orient=None),
+        made("pushrod", "other", "pushrod", "#c9ccd0", material="steel", process="bought", orient=None),
         made("pivot_cap", "other", "pivot_cap", RED, orient="+x"),
         made("side_l", "wedge", "side_l", RED, material="tpu", orient="-z", args=fr),
         made("side_r", "wedge", "side_r", RED, material="tpu", orient="-z", args=fr),
@@ -89,6 +90,10 @@ def build(front):
         screw("fs_stud", P.STUD, (P.lug_x()[0], P.STUD_Y, P.STUD_Z), [1, 0, 0], ["lid", "cover_r"], "stud_nut", "countersunk", "hex2",
               "photo: threaded end and nut at the rear of the cover; ties the right lug to the cover wall"),
     ]
+    for i, (y, z) in enumerate(P.ARM_BOLTS):
+        parts.append(bought(f"arm_nut{i}", "nut", P.NUT, (-P.ARM_X - P.NUT_T / 2, y, z), [0, 90, 0], "fastener", "on the arm's cross bolt, outside the left cheek", parent="arm"))
+        fast.append(screw(f"fs_arm{i}", P.ARM_BOLT, (P.ARM_X, y, z), [-1, 0, 0], ["arm"], f"arm_nut{i}", "button", "hex2",
+                          "photo: red button heads low on the arm; they tie the two cheeks together against side hits"))
     for tag, k in (("r", 1), ("l", -1)):
         for i, (x, y) in enumerate(P.COV_SCREWS):
             fast.append(screw(f"fs_cover_{tag}{i}", P.COV_SCREW, (k * x, y, P.cover_screw_z()), [0, 0, -1], [f"cover_{tag}", "lid"], "chassis", "button", "hex1.3",
@@ -105,7 +110,7 @@ def build(front):
         link("el_battery", "chassis", "interlock", "ribs, 0.25 mm per side; lid posts on top"),
         link("el_rx_esc", "chassis", "interlock", "corner stops, 0.25 mm per side; lid posts on top"),
         link("el_switch", "chassis", "interlock", "end pocket on two ledges; lid on top"),
-        link("horn", "servo", "press_fit", "horn hub on the servo spline", interference_mm=0.1),
+        link("horn", "servo", "press_fit", "the printed nylon hub is pressed on the servo spline and carries only the rod push of about 10 N; a nylon horn on a splined brass output is the normal servo joint and goes on by hand before the lid closes", interference_mm=0.1),
         link("pushrod", "horn", "pin", "bent end through the horn's hole"),
         link("pushrod", "arm", "interlock", "bent end in the notch of the arm's hook; the rod pushes, the arm's weight brings it back"),
         link("arm", "lid", "shaft", "turns on the M3 pivot screw between the two lugs"),

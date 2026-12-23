@@ -150,11 +150,11 @@
     ],
     "pivot": [
      0,
-     -19.0,
+     -19.4,
      23.4
     ],
     "min": 0,
-    "max": 28.0,
+    "max": 25.0,
     "default": 0
    }
   },
@@ -187,6 +187,32 @@
    "fused_with": "arm"
   },
   {
+   "id": "mark_01",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "mark_01"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+z",
+   "fused_with": "cover_r"
+  },
+  {
    "id": "horn",
    "kind": "other",
    "material": "nylon",
@@ -215,7 +241,7 @@
    "id": "pushrod",
    "kind": "other",
    "material": "steel",
-   "process": "bent_wire",
+   "process": "bought",
    "shape": {
     "type": "model",
     "file": "src/elevron_red/parts.py",
@@ -605,7 +631,7 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    0.7,
+    -0.05,
     0.0,
     -1.0
    ],
@@ -682,7 +708,7 @@
    "catalog": "nut_m3_thin",
    "at": [
     -13.9,
-    -19.0,
+    -19.4,
     23.4
    ],
    "rot": [
@@ -698,7 +724,7 @@
    "kind": "nut",
    "catalog": "nut_m3_thin",
    "at": [
-    16.1,
+    16.9,
     -17.6,
     14.6
    ],
@@ -709,6 +735,42 @@
    ],
    "retained": "fastener",
    "retained_reason": "on the stud, against the cover's inner wall"
+  },
+  {
+   "id": "arm_nut0",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -10.4,
+    21.4,
+    14.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "fastener",
+   "retained_reason": "on the arm's cross bolt, outside the left cheek",
+   "parent": "arm"
+  },
+  {
+   "id": "arm_nut1",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -10.4,
+    56.3,
+    -4.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "fastener",
+   "retained_reason": "on the arm's cross bolt, outside the left cheek",
+   "parent": "arm"
   },
   {
    "id": "blade",
@@ -742,7 +804,7 @@
    "designation": "M3x30",
    "at": [
     14.0,
-    -19.0,
+    -19.4,
     23.4
    ],
    "dir": [
@@ -819,13 +881,101 @@
     "csk_d": 6.3,
     "csk_depth": 1.45,
     "sink": 0.0,
-    "grip": 5.2,
+    "grip": 6.0,
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
     "nut_m": 2.4,
     "nut_pocket_af": 5.55,
-    "nut_z": 5.2,
+    "nut_z": 6.0,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "fs_arm0",
+   "designation": "M3x25",
+   "at": [
+    9.5,
+    21.4,
+    14.4
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "arm_nut0",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "reason": "photo: red button heads low on the arm; they tie the two cheeks together against side hits",
+   "hole": {
+    "d": 3.0,
+    "length": 25.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 19.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 2.4,
+    "nut_pocket_af": 5.55,
+    "nut_z": 19.0,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "fs_arm1",
+   "designation": "M3x25",
+   "at": [
+    9.5,
+    56.3,
+    -4.6
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "arm_nut1",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "reason": "photo: red button heads low on the arm; they tie the two cheeks together against side hits",
+   "hole": {
+    "d": 3.0,
+    "length": 25.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 19.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 2.4,
+    "nut_pocket_af": 5.55,
+    "nut_z": 19.0,
     "nut_fit": "press",
     "nut_entry": "axial"
    }
@@ -910,9 +1060,9 @@
   },
   {
    "id": "fs_side_r0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    37.6,
+    38.6,
     -6.6,
     -0.5
    ],
@@ -931,7 +1081,7 @@
    "reason": "photo: button head in the waist of the side panel, into the tub flank",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -941,17 +1091,17 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 1.4,
-    "grip": 2.85,
+    "grip": 2.55,
     "tap_d": 1.6,
-    "thread_depth": 5.05
+    "thread_depth": 7.35
    }
   },
   {
    "id": "fs_side_r1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    37.6,
-    7.6,
+    38.6,
+    6.4,
     -0.5
    ],
    "dir": [
@@ -969,7 +1119,7 @@
    "reason": "photo: button head in the waist of the side panel, into the tub flank",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -978,10 +1128,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 6.0,
-    "grip": 7.45,
+    "cbore_depth": 1.4,
+    "grip": 2.55,
     "tap_d": 1.6,
-    "thread_depth": 5.05
+    "thread_depth": 7.35
    }
   },
   {
@@ -1064,9 +1214,9 @@
   },
   {
    "id": "fs_side_l0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -37.6,
+    -38.6,
     -6.6,
     -0.5
    ],
@@ -1085,7 +1235,7 @@
    "reason": "photo: button head in the waist of the side panel, into the tub flank",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1095,17 +1245,17 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 1.4,
-    "grip": 2.85,
+    "grip": 2.55,
     "tap_d": 1.6,
-    "thread_depth": 5.05
+    "thread_depth": 7.35
    }
   },
   {
    "id": "fs_side_l1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -37.6,
-    7.6,
+    -38.6,
+    6.4,
     -0.5
    ],
    "dir": [
@@ -1123,7 +1273,7 @@
    "reason": "photo: button head in the waist of the side panel, into the tub flank",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1132,10 +1282,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 6.0,
-    "grip": 7.45,
+    "cbore_depth": 1.4,
+    "grip": 2.55,
     "tap_d": 1.6,
-    "thread_depth": 5.05
+    "thread_depth": 7.35
    }
   }
  ],
@@ -1342,7 +1492,7 @@
    "a": "horn",
    "b": "servo",
    "method": "press_fit",
-   "reason": "horn hub on the servo spline",
+   "reason": "the printed nylon hub is pressed on the servo spline and carries only the rod push of about 10 N; a nylon horn on a splined brass output is the normal servo joint and goes on by hand before the lid closes",
    "interference_mm": 0.1
   },
   {

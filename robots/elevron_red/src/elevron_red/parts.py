@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np  # noqa: E402
-from build123d import (Axis, Box, Cone, Cylinder, Face, Plane, Polygon, Pos, Rot, Shell, Solid, Sphere, Wire, extrude, fillet,  # noqa: E402
+from build123d import (Align, Text, Axis, Box, Cone, Cylinder, Face, Plane, Polygon, Pos, Rot, Shell, Solid, Sphere, Wire, extrude, fillet,  # noqa: E402
                        mirror)
 from scipy.spatial import ConvexHull, HalfspaceIntersection  # noqa: E402
 
@@ -109,7 +109,7 @@ def _well(sx, y):
 def _block(z0, z1):
     """tub outline from z0 to z1: rectangle with a flank between the wheels, wheel wells, front cut back under the arm"""
     hw = P.CH_W / 2
-    b = _box(-hw, hw, P.CH_REAR, P.CH_FRONT, z0, z1)
+    b = _box(-hw, hw, P.CH_REAR, P.CH_FRONT, z0, z1) + _box(-P.MID_X, P.MID_X, -P.FLANK_Y, P.FLANK_Y, z0, z1)
     if z0 < P.lid_z0():
         b += _box(-P.FLANK_X, P.FLANK_X, -P.FLANK_Y, P.FLANK_Y, z0, P.WEB_TOP - P.SKIN - P.FIT)
     for sx, y in _stations():
@@ -129,9 +129,9 @@ def _servo_env(grow, up=0.0):
 
 EAR_POST = 2.4           # ear pocket wall reach along x beside the ear plate
 SW_LEDGE = 1.6           # switch end ledges
-SW_LEVER = (7.0, 2.6)    # lid slot over the switch lever (y, x)
+SW_LEVER = (4.5, 1.5)    # lid tab over the switch: rear end (y), inner half of the front end (x)
 BUTTON_R = 2.0           # M2 button head recess radius
-BAT_RIB = 5.0            # battery corner ribs, length
+BAT_RIB = 2.1            # battery ribs beside the servo ends, length
 
 
 def chassis():
@@ -140,6 +140,8 @@ def chassis():
     outer = _block(P.CH_Z0, z1)
     hw = P.CH_W / 2 - w
     cav = _box(-hw, hw, P.CH_REAR + w, P.CH_FRONT - w, P.floor_top(), z1 + 1)
+    mid = P.MID_X - w
+    cav += _box(-mid, mid, -P.FLANK_Y + w, P.FLANK_Y - w, P.floor_top(), z1 + 1)
     for sx, y in _stations():
         cav -= _mx(_box(P.well_x() - w, FAR, y - P.well_half() - w, y + P.well_half() + w, -FAR, FAR), sx)
     # front wall keeps its thickness behind the cut-back edge
@@ -165,7 +167,7 @@ def chassis():
     cx, _, cz = P.servo_center()
     ex = cx + P.SERVO_EAR_OFF
     for sy in (1, -1):
-        body += _box(ex - P.SERVO_EAR_T / 2 - f - EAR_POST, ex + P.SERVO_EAR_T / 2 + f + w, sy * (P.SERVO_L / 2 + f), sy * (P.SERVO_EAR_L / 2 + g),
+        body += _box(ex - P.SERVO_EAR_T / 2 - f - EAR_POST, ex + P.SERVO_EAR_T / 2 + f + w, sy * (P.SERVO_L / 2 + f), sy * (P.SERVO_EAR_L / 2 + f),
                      P.floor_top() - EPS, cz + P.SERVO_W / 2)
     bx, _, bz = P.bat_center()
     ix = bx + P.BAT_W / 2
@@ -198,7 +200,7 @@ def chassis():
         for x, y in P.COV_SCREWS:
             body -= _cyl_z(P.TAP_D / 2, sx * x, y, P.cover_screw_z() - P.COV_SCREW_L - 0.6, FAR)
         for y in P.SIDE_SCREWS:
-            body -= _mx(_cyl_x(P.TAP_D / 2, P.side_screw_x() - P.SIDE_SCREW_L - 0.5, FAR, y, P.SIDE_SCREW_Z), sx)
+            body -= _mx(_cyl_x(P.TAP_D / 2, P.side_screw_x() - P.SIDE_SCREW_L - 0.1, FAR, y, P.SIDE_SCREW_Z), sx)
     return body
 
 
@@ -235,7 +237,10 @@ def lid():
     s -= _box(hx[0] - 0.4, hx[1] + 0.4, y - 5, y + reach, P.lid_z0() - 1, P.CH_TOP + 1)
     # switch lever slot
     sx, sy, _ = P.sw_center()
-    s -= _box(sx - SW_LEVER[1] / 2, sx + SW_LEVER[1] / 2, sy - SW_LEVER[0] / 2, sy + SW_LEVER[0] / 2, P.lid_z0() - 1, P.CH_TOP + 1)
+    # opening over the slider: the lid keeps the rear end and the inner front corner of the switch down
+    y0, y1 = sy - P.SW_L / 2 + SW_LEVER[0] - 1.0, sy + P.SW_L / 2 + f
+    s -= _box(sx - P.SW_W / 2, sx + P.SW_W / 2 + f, y0, y1 - 2.5, P.lid_z0() - 1, P.CH_TOP + 1)
+    s -= _box(sx - P.SW_W / 2 + SW_LEVER[1], sx + P.SW_W / 2 + f, y0, y1, P.lid_z0() - 1, P.CH_TOP + 1)
     for x, y in P.COV_SCREWS:
         for k in (1, -1):
             s -= _cyl_z(P.CLEAR_D / 2, k * x, y, P.lid_z0() - 1, P.CH_TOP + 1)
@@ -266,10 +271,23 @@ def cover():
     s &= _box(P.COV_X0, P.COV_X1, P.COV_REAR, P.COV_FRONT, P.CH_TOP, FAR)
     # stud through the inner wall, its nut in an open seat; cover screws with recessed button heads
     s -= _cyl_x(P.PIVOT_D / 2 + 0.2, P.COV_X0 - 1, P.COV_X0 + 12, P.STUD_Y, P.STUD_Z)
-    s -= _box(P.COV_X0 + P.SKIN, FAR, P.STUD_Y - 3.6, P.STUD_Y + 3.6, P.STUD_Z - 3.6, FAR)
+    s -= _cyl_x(3.6, P.COV_X0 + P.SKIN, FAR, P.STUD_Y, P.STUD_Z)
     for x, y in P.COV_SCREWS:
         s -= _cyl_z(P.CLEAR_D / 2, x, y, 0, FAR) + _cyl_z(BUTTON_R, x, y, P.cover_screw_z(), FAR)
     return s
+
+
+def mark_01():
+    """the "0 1" on the right cover's slope, black, let in flush"""
+    a, b = np.array([P.COV_X0 + 2.0, P.RIDGE_Z]), np.array([P.COV_X1, P.CH_TOP + 1.2])
+    d = (b - a) / np.linalg.norm(b - a)
+    q = a + d * (P.MARK_H / 2 + 0.5)
+    out = None
+    for ch, y in zip("01", P.MARK_Y):
+        pl = Plane(origin=(q[0], y, q[1]), x_dir=(0, 1, 0), z_dir=(-d[1], 0, d[0]))
+        t = extrude(pl * Text(ch, font_size=P.MARK_H * 1.35, align=(Align.CENTER, Align.CENTER)), -P.MARK_D)
+        out = t if out is None else out + t
+    return out
 
 
 # ---------------------------------------------------------------- arm
@@ -279,12 +297,13 @@ def _deck(y):
     return z0 + (z1 - z0) * (y - y0) / (y1 - y0)
 
 
+FUSE_LAP = 0.5           # the two colours overlap this much, so they print as one body
 ARM_RAKE = ((24.2, 22.8), (74.5, -7.0))
 ARM_FRONT = (74.0, -9.7)
 ARM_HEEL = (51.5, -9.7)
 ARM_BELLY = (33.2, 8.3)
-SADDLE = ((-13.0, 30.2), (-4.6, 25.2), (20.0, 25.6))
-HORNS = ((22.4, 27.0), (27.2, 27.8), (24.6, 25.2))     # the two black hooks on the lips
+SADDLE = ((-14.4, 29.8), (-5.2, 25.2), (20.0, 26.0))
+HORNS = ((21.6, 27.6), (26.2, 28.2), (24.2, 25.4))     # the two black hooks on the lips
 
 
 def _arm_side(horns):
@@ -315,7 +334,11 @@ def arm():
     lower = _side([(q[0], q[1] - drop - 0.0) for q in ((-12, 27.5), SADDLE[1], SADDLE[2], ARM_RAKE[0], (ARM_RAKE[1][0] - 9, _deck(ARM_RAKE[1][0] - 9)))]
                   + [(ARM_RAKE[1][0] - 9, -FAR), (-12, -FAR)], -x, x)
     s -= chan + (lower - keep)
-    s -= _strip_zone()
+    s -= _strip_zone(P.RAIL_T - FUSE_LAP)
+    # cross bolts tie the cheeks; a tube round each keeps them apart
+    for y, z in P.ARM_BOLTS:
+        s += _cyl_x(3.0, -P.ARM_X + EPS, P.ARM_X - EPS, y, z)
+        s -= _cyl_x(P.PIVOT_D / 2 + 0.2, -FAR, FAR, y, z)
     s -= _cyl_x(P.PIVOT_D / 2 + 0.15, -FAR, FAR, P.PIVOT_Y, P.PIVOT_Z)
     # hook on the right cheek: the push rod's bent end sits in its notch, open to the rear and below
     y, z = P.ROD_ARM
@@ -325,12 +348,12 @@ def arm():
     return s
 
 
-def _strip_zone():
-    """room of the red strip: the top RAIL_T between the lips, from the boss to the front"""
+def _strip_zone(depth):
+    """room of the red strip: the top `depth` between the lips, from the boss to the front"""
     body = _arm_body(P.LIP_X, False)
-    band = body - Pos(0, 0, -P.RAIL_T) * body
+    band = body - Pos(0, 0, -depth) * body
     band &= _box(-P.LIP_X, P.LIP_X, P.PIVOT_Y - 2, FAR, 0, FAR) + _box(-P.LIP_X, P.LIP_X, 30, FAR, -FAR, FAR)
-    y = ARM_RAKE[1][0] - 8
+    y = ARM_RAKE[1][0] - 8 + FUSE_LAP
     return band + _box(-P.LIP_X, P.LIP_X, y, FAR, -FAR, FAR) + _box(-P.LIP_X, P.LIP_X, 0, FAR, 26.4, FAR)
 
 
@@ -389,39 +412,69 @@ def _rows(sections):
     return [(x, y, z) for z, pts in sections for x, y in pts]
 
 
+def _corner(cx, cy, r, a0, a1, n=5):
+    """points of a rounded plan corner"""
+    return [(cx + r * np.cos(t), cy + r * np.sin(t)) for t in np.radians(np.linspace(a0, a1, n))]
+
+
+def _bulge(plan, z_top):
+    """hull rows of a pod: `plan(inset)` drawn in at the rounded top and bottom edges, full width between"""
+    g = P.sole_z()
+    return _rows([(z_top, plan(2.8)), (z_top - 0.8, plan(1.4)), (z_top - 2.4, plan(0.3)), (z_top - 4.0, plan(0.0)), (g + 3.0, plan(0.0)), (g + 1.0, plan(0.7)), (g, plan(1.8))])
+
+
 def _rear_pod():
-    x0, x1, g = P.pod_x0(), P.SP_X, P.sole_z()
-    (a, b), _ = P.WAIST
-    plan = [(x0, P.SP_REAR), (x1 - 3.5, P.SP_REAR), (x1 - 0.8, P.SP_REAR + 3.5), (x1, P.SP_REAR + 9), (x1, a - 3), (x1 - 2.0, a + 0.5), (x0, a + 3.5)]
-    lift = [(x, y) for x, y in plan]
-    return _rows([(g + 2.5, plan), (g, [(min(x, x1 - 2), y) for x, y in plan]), (P.REAR_TOP - 1, lift), (P.REAR_TOP, [(min(x, x1 - 1.2), max(y, P.SP_REAR + 1)) for x, y in plan])])
+    x0, x1 = P.pod_x0(), P.SP_X
+    y0, y1 = P.SP_REAR, P.WAIST[0][0]
+    r = 4.5
+
+    def plan(d):
+        return [(x0, y0 + d / 2), *_corner(x1 - d - r, y0 + d / 2 + r, r, -90, 0), *_corner(x1 - d - r, y1 - r + 1.0, r, 0, 60), (x0, y1 + 3.5)]
+    return _bulge(plan, P.REAR_TOP)
 
 
 def _front_pod():
-    x0, x1, g = P.pod_x0(), P.SP_X, P.sole_z()
-    _, (a, b) = P.WAIST
-    y1 = P.AXLE_Y + P.well_half()
-    plan = [(x0, a + 1.5), (x1 - 2.5, b - 3), (x1, b + 1), (x1, y1 + 2.5), (x0, y1 + 2.5)]
-    low = [(x0, a + 1.5), (x1 - 3.5, b - 2), (x1 - 1, b + 2), (x1 - 0.5, y1 + 5.0), (x1 - 3.0, y1 + 9.0), (x0, y1 + 9.5)]
-    return _rows([(P.POD_TOP, [(min(x, x1 - 1), y) for x, y in plan]), (P.POD_TOP - 1, plan), (g + 2.5, plan), (g, low)])
+    x0, x1 = P.pod_x0(), P.SP_X
+    y0, y1 = P.WAIST[1][1], P.AXLE_Y + P.well_half()
+    r = 4.5
+
+    def plan(d):
+        return [(x0, y0 - 1.5), *_corner(x1 - d - r, y0 + r - 1.0, r, -60, 0), (x1 - d, y1 + 1.5), (x0, y1 + 1.5)]
+    return _bulge(plan, P.POD_TOP)
 
 
 def _nose(front):
     """the wedge across the front of the wheel and tub, from the pod to the arm"""
     x1, g = P.SP_X, P.sole_z()
     y0, y1, t = P.AXLE_Y + P.well_half(), P.NOSE_Y + 0.8, P.POD_TOP
-    top = [(P.NOSE_X0, y0), (P.NOSE_X0, y1), (x1 - 4, y1), (x1 - 1, y0)]
+    top = [(P.NOSE_X0, y0), (P.NOSE_X0, y1), (x1 - 6.5, y1 - 0.2), (x1 - 2.8, y0)]
+    r = 5.0
+    round_ = _corner(x1 - 1.0 - r, 43.0, r, 0, 70)
     if front == "forks":
-        low = [(P.NOSE_X0, y0), (P.NOSE_X0, 49.6), (P.FORK_X0 + 6, 49.8), (x1 - 0.5, 44.5), (x1, y0)]
+        low = [(P.NOSE_X0, y0), (P.NOSE_X0, 49.6), (P.FORK_X0 + 6, 49.8), *round_, (x1 - 1.0, y0)]
     else:
-        low = [(P.NOSE_X0, y0), (P.NOSE_X0, 59.6), (27.0, 53.2), (44.8, 49.6), (x1 - 0.4, 45.6), (x1, y0)]
-    return _rows([(t, top), (g, low), (g + 0.8, [(x, y - (0.3 if y > y1 else 0)) for x, y in low])])
+        low = [(P.NOSE_X0, y0), (P.NOSE_X0, 59.6), (27.0, 53.0), (44.8, 48.9), *round_, (x1 - 1.0, y0)]
+    mid = [(x1, y0), *_corner(x1 - r, 39.5, r, 0, 60)]
+    return _rows([(t, top), (g, low), (g + 0.8, [(x, y - (0.3 if y > y1 else 0)) for x, y in low]), (g + 4.0, mid), (t - 4.0, [(x, min(y, y1 + 1.5)) for x, y in mid])])
+
+
+def _nose_triangle():
+    """photo: a triangle outline moulded into the wedge face"""
+    a, b, c = (np.array(q) for q in ((P.NOSE_X0, P.NOSE_Y + 0.8, P.POD_TOP), (27.0, 52.7, P.sole_z() + 0.8), (44.8, 48.6, P.sole_z() + 0.8)))
+    n = np.cross(c - a, b - a)
+    n = n / np.linalg.norm(n) * (1 if np.cross(c - a, b - a)[1] > 0 else -1)
+    pl = Plane(origin=tuple((a + b + c) / 3 + np.array([0, 0, 1.5])), x_dir=tuple(np.array([1.0, 0, 0]) - n * n[0]), z_dir=tuple(n))
+    tri = [(-7.0, -3.5), (7.5, 4.0), (-5.0, 5.0)]
+    m = np.mean(tri, axis=0)
+    ring = Polygon(*tri, align=None) - Polygon(*[tuple(m + (np.array(q) - m) * 0.72) for q in tri], align=None)
+    pts = _nose("short")
+    return (extrude(pl * ring, 5.0) + extrude(pl * ring, -5.0)) & (_hull(pts) - _hull(pts, P.VENT_D))
 
 
 def _fork_pts():
     x0, x1, g = P.FORK_X0, P.FORK_X1, P.sole_z()
     yb, yt = P.FORK_BARB_Y, P.FORK_TIP_Y
-    root = [(x0, 40.0, z) for z in (g, P.fork_top(40))] + [(P.SP_X - 2.5, 40.0, P.fork_top(40)), (P.SP_X - 1.5, 40.0, g), (x1 + 0.6, 56.0, g), (x1 + 0.4, 56.0, P.fork_top(56))]
+    root = [(x0, 40.0, z) for z in (g, P.fork_top(40))] + [(P.SP_X - 4.5, 40.0, P.fork_top(40)), (P.SP_X - 2.5, 40.0, g), (x1 + 0.6, 56.0, g), (x1 + 0.4, 56.0, P.fork_top(56))]
     neck = [(x0, 57.5, z) for z in (g, P.fork_top(57.5))]
     beam = [(x, y, z) for x in (x0, x1) for y in (50.0, yb + 1) for z in (g, P.fork_top(y))]
     barb = [(x, y, z) for x in (x0, x1) for y, z in ((yb, g), (yb, P.fork_top(yb) + P.FORK_BARB_H), (yt, g), (yt, g + 0.8))]
@@ -433,7 +486,7 @@ def _web():
     (a, b), (c, d) = P.WAIST
     g = P.sole_z()
     x0 = P.FLANK_X + P.FIT / 2
-    s = _box(x0, P.WEB_X, a - 1, d + 1, g + 2.3, P.WEB_TOP) + _box(P.CH_W / 2 + P.FIT, P.WEB_X, a - 1, d + 1, P.WEB_TOP - P.SKIN, P.WEB_TOP)
+    s = _box(x0, P.WEB_X, a - 1, d + 1, g + 2.3, P.WEB_TOP) + _box(P.MID_X + P.FIT, P.WEB_X, a - 1, d + 1, P.WEB_TOP - P.SKIN, P.WEB_TOP)
     # scooped flares where the waist runs out into the pods
     x1 = P.SP_X
     for pts in ([(x0, a - 2), (x1 - 2, a - 2), (x1 - 2, a + 0.3), (P.WEB_X + 3.5, b - 3), (P.WEB_X, b), (x0, b)],
@@ -458,9 +511,12 @@ def side_panel(front="forks"):
     for y in (P.AXLE_Y, -P.AXLE_Y):
         s -= _box(0, P.pod_x0(), y - P.well_half(), y + P.well_half(), -FAR, FAR)
     s -= _box(0, P.CH_W / 2 + f, -FAR, P.CH_FRONT + f, -FAR, FAR)
+    s -= _box(0, P.MID_X + f, -P.FLANK_Y - f, P.FLANK_Y + f, -FAR, FAR)
     s -= _box(0, P.FLANK_X + f / 2, -P.FLANK_Y - f, P.FLANK_Y + f, -FAR, P.WEB_TOP - P.SKIN)
     for y in P.SIDE_SCREWS:
         s -= _cyl_x(P.CLEAR_D / 2, 0, FAR, y, P.SIDE_SCREW_Z) + _cyl_x(BUTTON_R, P.side_screw_x(), FAR, y, P.SIDE_SCREW_Z)
+    if front == "short":
+        s -= _nose_triangle()
     # tongue over the tub front
     s += _box(P.TAB_X - P.TAB_W / 2, P.TAB_X + P.TAB_W / 2, P.CH_FRONT - 1.2, P.NOSE_Y, P.POD_TOP - 3.0, P.POD_TOP + 1.0) & _tab_zone()
     # vents (photo: III and IIIII), leaning like the photo
@@ -493,7 +549,7 @@ def hub(sx=1, sy=1):
 
 
 PARTS = {"chassis": chassis, "lid": lid, "cover_r": cover, "cover_l": lambda: _mx(cover()), "arm": arm, "horn": horn, "pushrod": pushrod,
-         "pivot_cap": pivot_cap, "blade": blade}
+         "pivot_cap": pivot_cap, "mark_01": mark_01, "blade": blade}
 
 
 def build(part, sx=1, sy=1, front="forks"):
