@@ -1511,8 +1511,31 @@ def balance(k):
                       (g.weapon,))
 
 
+def in_base_flange(mesh, M, cat):
+    """True when a screw (world mesh) ends inside the static base flange of the motor it holds: `cat` is the motor's
+    catalogue entry with its drawn flange (`body_x`, `base_h`), M its pose. Metal of the flange, not air, is then all that
+    stands between the screw and the bell, however thin the flange. False when the flange is not known."""
+    pr = cat.props or {}
+    if not cat.shaft or pr.get("base_h") is None or not pr.get("body_x"):
+        return False
+    x = xform.apply(xform.inv(M), mesh.vertices) @ unit(cat.shaft["dir"])
+    return float(x.max()) <= float(pr["body_x"][0]) + float(pr["base_h"]) + 1e-6
+
+
+def _own_stator_screws(k, g):
+    """Screws holding the stator of a motor that turns g, which stay inside its base flange."""
+    motors = {m for m, *_ in g.rotors}
+    out = set()
+    for m, _, how in k.stator_links:
+        if m in motors and how.startswith("screw") and k.parts[m].cat is not None:
+            f = how.split("`")[1]
+            if k.body(f) is not None and in_base_flange(k.body(f).mesh, k.body(m).M, k.parts[m].cat):
+                out.add(f)
+    return out
+
+
 def static_exclusions(k, g):
-    ex = set(g.members) | set(g.fasteners) | set(g.bearings) | set(g.shaft_partners) | k.axle_fasteners
+    ex = _own_stator_screws(k, g) | set(g.members) | set(g.fasteners) | set(g.bearings) | set(g.shaft_partners) | k.axle_fasteners
     ex |= {m for m, *_ in g.rotors}
     for b, ps in k.belt_pulleys.items():
         if any(p in g.members for p in ps):
