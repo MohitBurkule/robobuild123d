@@ -148,3 +148,15 @@ def test_shallow_pocket_reads_the_fillet_not_the_rim():
 def test_thread_pilot_is_not_a_corner():
     m = trimesh.boolean.difference([trimesh.creation.box((12, 12, 8)), trimesh.creation.cylinder(0.8, 20, sections=48)], engine="manifold")
     assert not S.scan(m, 1.0)
+
+
+def test_floor_of_a_screw_pilot_is_not_a_corner_but_the_same_pocket_without_a_screw_is():
+    from types import SimpleNamespace
+
+    from robot.checks.sharp_corner import in_pilot
+    screw = SimpleNamespace(designation="M2x6", at=[0, 0, 10], dir=[0, 0, -1], threads_into="deck")
+    floor = [0.8, 0, 3.0]
+    assert in_pilot([screw], "deck", floor)
+    assert not in_pilot([], "deck", floor) and not in_pilot([screw], "tub", floor)
+    assert not in_pilot([screw], "deck", [1.6, 0, 3.0])    # beside the hole
+    assert not in_pilot([screw], "deck", [0.8, 0, -1.0])   # far below it
