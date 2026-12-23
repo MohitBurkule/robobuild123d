@@ -83,16 +83,19 @@ def envelope(d, z0, z1):
 
 def scoop_loft(d, z0, z1):
     """Solid behind the scoop's three facets, moved inward by d."""
-    def section(z):
-        w = WTOP + (WTIP - WTOP) * (ZTOP - z) / (ZTOP - ZTIP)
-        yf = CF - z - d * R2
-        # cheek line y = y1 - KC * x through the face's side edge, moved inward by about d
-        y1 = CF - z + KC * w - d * math.hypot(1.0, KC)
-        xe = (y1 - yf) / KC
-        xo = WCHEEK - d
-        yc = y1 - KC * xo
-        return {"z": z, "spline": False, "points": [[-xo, -60], [xo, -60], [xo, yc], [xe, yf], [-xe, yf], [-xo, yc]]}
-    return {"type": "loft", "ruled": True, "sections": [section(z0), section(z1)]}
+    return {"type": "loft", "ruled": True, "sections": [{"z": z, "spline": False, "points": scoop_outline(d, z)} for z in (z0, z1)]}
+
+
+def scoop_outline(d, z):
+    """Plan outline of the scoop solid at height z."""
+    w = WTOP + (WTIP - WTOP) * (ZTOP - z) / (ZTOP - ZTIP)
+    yf = CF - z - d * R2
+    # cheek line y = y1 - KC * x through the face's side edge, moved inward by about d
+    y1 = CF - z + KC * w - d * math.hypot(1.0, KC)
+    xe = (y1 - yf) / KC
+    xo = WCHEEK - d
+    yc = y1 - KC * xo
+    return [[-xo, -60], [xo, -60], [xo, yc], [xe, yf], [-xe, yf], [-xo, yc]]
 
 
 # ---- tub
@@ -122,17 +125,19 @@ for s in (1, -1):
     solids.append(box(TM, 2 * MW, MH - 2.5 + CL + TM, s * (XM0 + TM / 2 - 0.05), WY, (MH + 2.5 + CL + TM) / 2))
 # lid bosses, insert bores
 BOSS = [(s * 29.8, yb) for s in (1, -1) for yb in (Y0 + 4.3, -5.0)]
-solids += [cylz(3.2, 8.0, bx, by, ZT - 4.0) for bx, by in BOSS]
+solids += [box(9.4, 6.4 + 2.0 * (by < WY), 8.0, math.copysign(26.6 + 4.7, bx), by - 1.0 * (by < WY), ZT - 4.0) for bx, by in BOSS]   # square, rooted in the shell
 # belly hatch: carries the motors on ribs, 4 x M2 countersunk from below into bosses
-HATCH = (31.2, -35.5, -10.5)   # half width, rear, front
-HSCREW = [(s * 25.0, y) for s in (1, -1) for y in (HATCH[1] + 3.5, HATCH[2] - 3.5)]
-solids += [cylz(3.0, 9.0, hx, hy, ZF + 4.5) for hx, hy in HSCREW]
+HATCH = (31.2, Y0 + T + 0.2, -10.5)   # half width, rear, front
+HSCREW = [(s * 26.0, y) for s in (1, -1) for y in (Y0 + 5.4, HATCH[2] - 3.5)]
+HPAD = 0.8                     # thicker hatch under each countersink
+solids += [cylz(3.0, 9.0 - HPAD, hx, hy, ZF + HPAD + (9.0 - HPAD) / 2) for hx, hy in HSCREW]
+solids += [box(6.0, HSCREW[0][1] - Y0, 9.0 - HPAD, hx, (HSCREW[0][1] + Y0) / 2, ZF + HPAD + (9.0 - HPAD) / 2) for hx in (HSCREW[0][0], HSCREW[2][0])]
 # battery drops in behind the nose: four walls, the lid's nose ribs hold it down
 BAT = [0.0, 13.8, ZF + 5.0]
 BW, BL = 14.0 + 0.15, 9.0 + 0.15
 solids += [box(T, 2 * BL + 2 * T, 8.0, s * (BW + T / 2), BAT[1], ZF + 4.0) for s in (1, -1)]
 solids += [box(2 * BW + T, T, 6.5, 0, BAT[1] + BL + T / 2, ZF + 3.25)]
-solids += [box(9.6, T, 8.0, s * (BW - 3.0), BAT[1] - BL - T / 2, ZF + 4.0) for s in (1, -1)]
+solids += [box(7.0, T, 8.0, s * (BW + T - 3.5), BAT[1] - BL - T / 2, ZF + 4.0) for s in (1, -1)]
 # servo saddle: servo lies along y, output (+x) on the hinge axis; the lid closes the top
 SERVO = [-6.5, PIV[1] + SERVO_OFF, PIV[2]]
 SX0, SX1 = SERVO[0] - 11.35, SERVO[0] + 11.35
@@ -158,7 +163,7 @@ def nose_panel(c=0.0, deep=0.0):
                     -XN - c, XN + c)
 
 
-SW = [5.0, Y0 + T + 2.3, 0.4]        # upright between the motor pockets
+SW = [12.0, Y0 + T + 2.3, ZF + 3.1]   # lever slides sideways; drops out through the belly hatch
 tub_shape = {"type": "subtract",
              "base": {"type": "union", "items": [{"type": "subtract", "base": envelope(0, ZB, ZT), "cut": [envelope(T, ZF, ZT + 1)]},
                                                  {"type": "intersect", "items": [envelope(0.4, ZB + 0.2, ZT), {"type": "union", "items": solids}]}]},
@@ -166,10 +171,11 @@ tub_shape = {"type": "subtract",
              + [cylx(1.9, 8.0, s * (WELL_XI - T / 2), WY, 0.0) for s in (1, -1)]                  # shaft slots, open to the belly
              + [box(8.0, 3.8, -ZB + 2, s * (WELL_XI - T / 2), WY, (ZB - 2) / 2) for s in (1, -1)]
              + [box(2 * HATCH[0] + 0.4, HATCH[2] - HATCH[1] + 0.4, 2 * T, 0, (HATCH[1] + HATCH[2]) / 2, ZF - T)]
-             + [cylz(TAP, 14.0, hx, hy, ZF) for hx, hy in HSCREW]
-             + [nose_panel(0.2, 1.0), yz_prism([(CS - ZT, ZT), (CS - ZT - 2.5, ZT - 2.5), (CS - ZT - 2.5, ZT + 1), (CS - ZT, ZT + 1)], -30, 30)]
+             + [box(7.2, 7.2, 2 * (HPAD + 0.05), hx, hy, ZF) for hx, hy in HSCREW]
+             + [cylz(TAP, 14.0 + HPAD, hx, hy, ZF) for hx, hy in HSCREW]
+             + [nose_panel(0.2, 1.0), yz_prism([(CS - ZT, ZT), (CS - ZT - 2.5, ZT - 2.5), (CS - ZT - 2.5, ZT + 1), (CS - ZT, ZT + 1)], -XO - 1, XO + 1)]
              + [cylx(1.5, 16.0, s * (RX1 + 8), PIV[1], PIV[2]) for s in (1, -1)]                  # hinge pin bores
-             + [box(5.0, 6, 7.0, SW[0], Y0 + T / 2, SW[2])]
+             + [box(7.0, 6, SW[2] + 2.5 - ZB + 2, SW[0], Y0 + T / 2, (SW[2] + 2.5 + ZB - 2) / 2)]
              + [cylz(1.6, 3.1, bx, by, ZT - 1.5) for bx, by in BOSS] + [cylz(1.15, 6.0, bx, by, ZT - 5.0) for bx, by in BOSS]}
 
 # ---- horn slot and rail slots in the deck (long enough for the rails' rear ends to swing back)
@@ -218,14 +224,33 @@ def rail(s):
     xa, xb = sorted((s * RX0, s * RX1))
     return {"type": "subtract", "base": rounded({"type": "union", "items": [yz_prism(rail_pts, xa, xb), cylx(YE, xb - xa, s * XR, PIV[1], PIV[2])]}, "x"),
             "cut": [cylx(1.7, 20, s * XR, PIV[1], PIV[2])] + [face_cyl(TAP, s * XR, z, 9.5) for z in SCREW_Z]
-            + [cylz(TAP, 2 * 6.2, s * XR, y, ZP) for y in PLATE_Y]}
+            + [cylz(TAP, 2 * d, s * XR, y, ZP) for y, d in zip(PLATE_Y, (6.2, 10.0))]}
 
 
-YCH = 19.0                     # rear edge of the cheeks
-cut_back = yz_prism([(CF - ZTOP - 0.5, ZTOP + 1), (YCH, 10.0), (YCH, FLOOR - 5), (70, FLOOR - 5), (70, ZTOP + 1)], -60, 60)
+YCH = 17.0                     # rear edge of the cheeks
+
+
+def cheek_trim(z, xe):
+    """Plan triangle whose sides meet the cheeks square at x = xe: gives the cheeks a blunt, slanted rear edge."""
+    w = WTOP + (WTIP - WTOP) * (ZTOP - z) / (ZTOP - ZTIP)
+    c = xe - KC * (CF - z - KC * (xe - w))
+    return c + KC * 80, 80.0, -c / KC
+
+
+def cheek_section(z, xe):
+    x, y, apex = cheek_trim(z, xe)
+    return [[0, apex], [x, y], [-x, y]]
+
+
+XE0, XE1 = 32.5, 42.5          # cheek width at the top edge / ZE1
+ZE1 = 10.0
+ZSIDE = 6.0                    # below this the cheek keeps its full side return
+KE = (XE1 - XE0) / (ZTOP - ZE1)
+trim = {"type": "loft", "ruled": True, "sections": [{"z": z, "spline": False, "points": cheek_section(z, XE1 + KE * (ZE1 - z))} for z in (FLOOR - 1, ZTOP + 1)]}
+cut_back = {"type": "intersect", "items": [box(200, 100, 100, 0, YCH + 50, 0), {"type": "union", "items": [trim, box(200, 200, 50, 0, 0, ZSIDE - 25)]}]}
 scoop_shape = {"type": "subtract", "base": {"type": "intersect", "items": [
-                   {"type": "subtract", "base": scoop_loft(0, ZTIP, ZTOP), "cut": [scoop_loft(TS, ZTIP - 1, ZTOP + 1),
-                       box(200, 10, 10, 0, CF - ZTIP - 1.2 + 5, ZTIP)]}, cut_back]},
+                   {"type": "subtract", "base": scoop_loft(0, ZTIP, ZTOP), "cut": [scoop_loft(TS, ZTIP - 1, ZTOP + 1)]}, cut_back,
+                   {"type": "prism", "points": scoop_outline(0, ZTIP + 1.2), "height": 200}]},
                "cut": [face_cyl(1.2, s * XR, z, 6, 6) for s in (1, -1) for z in SCREW_Z]}
 XH = (HX0 + HX1) / 2
 plate_shape = {"type": "subtract", "base": {"type": "union", "items": [
@@ -244,7 +269,8 @@ wheel_shape = {"type": "subtract", "base": cylx(WR, WW, 0, 0, 0), "cut": [cylx(1
 J = {"kind": "revolute", "axis": [1, 0, 0], "pivot": PIV, "min": 0, "max": 36, "default": 0}
 hatch_shape = {"type": "subtract", "base": ({"type": "union", "items": [
                    box(2 * HATCH[0], HATCH[2] - HATCH[1], T, 0, (HATCH[1] + HATCH[2]) / 2, ZB + T / 2),
-                   *[box(16.0, 1.4, -MH - ZF + 0.4, s * (MX + 0.5), WY + q, (ZF - MH - 0.4) / 2) for s in (1, -1) for q in (-3.4, 3.4)]]}),
+                   *[box(16.0, 1.4, -MH - ZF + 0.4, s * (MX + 0.5), WY + q, (ZF - MH - 0.4) / 2) for s in (1, -1) for q in (-3.4, 3.4)],
+                   *[cylz(3.4, T + HPAD, hx, hy, ZB + (T + HPAD) / 2) for hx, hy in HSCREW]]}),
                "cut": [cylz(1.2, 8, hx, hy, ZB) for hx, hy in HSCREW]
                + [{"type": "place", "shape": {"type": "revolve", "profile": [[0, -0.1], [2.15, -0.1], [2.15, 0.05], [1.0, 1.2], [0, 1.2]]}, "at": [hx, hy, ZB], "rot": [0, 0, 0]}
                   for hx, hy in HSCREW]}
@@ -282,7 +308,7 @@ parts = [
      "joint": {"kind": "revolute", "axis": [-1, 0, 0], "pivot": [-WX, WY, 0], "min": 0, "max": 360, "default": 0}},
     {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "at": BAT, "rot": [0, 0, 180], "retained": "pocket"},
     {"id": "esc", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0.0, -6.75, ZF + 1.3], "rot": [0, 0, 0]},
-    {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": SW, "rot": [90, 90, 0], "tool_free": True, "marked": True,
+    {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": SW, "rot": [90, 0, 0], "tool_free": True, "marked": True,
      "label": "BBB switch, lever out through the rear wall slot, marked ON/OFF"},
 ]
 conns = [
