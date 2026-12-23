@@ -1,0 +1,144 @@
+"""SurpriseFutherMucker masters (mm). Shape numbers were measured on the AWS 63 photo with a camera solved from about 45
+landmarks (tools/camera_solve.py) and scaled by the weapon motor's 9 mm M2 bolt circle.
+Frame: +x robot right (motor side, nearest the camera), +y forward (weapon), +z up, z = 0 at the drive axles,
+y = 0 midway between the axles."""
+import math
+
+# ---- wheels
+WHEEL_YF, WHEEL_YR = 25.5, -24.7   # axles; the rear one sits 0.8 mm forward of the photo's so its motor clears the rear wall
+TYRE_R = 12.6
+HUB_R = 11.4              # the orange discs either side of the tyre
+HUB_CORE_R = 9.6          # tyre seat between the two discs
+WHEEL_X0, WHEEL_X1 = 42.5, 47.7
+FLANGE_T = 0.9
+RIBS = 38
+RIB_H = 0.9
+SPOKE_HOLES = 3
+SPOKE_HOLE_R = 6.6        # radius the three hub holes sit on
+SPOKE_HOLE_L, SPOKE_HOLE_W = 7.6, 4.0
+SPOKE_HOLE_PHASE = 100.0
+BOSS_R = 3.2
+BOSS_GAP = 0.8            # hub boss to the pod wall
+SHAFT_R = 1.5
+SHAFT_FLAT = 1.0          # D flat above the shaft centre
+PRESS = 0.02
+RUN = 0.4
+
+# ---- drive motors: N10, lying flat, one per wheel
+MOTOR_HALF_L = 10.55
+MOTOR_HALF_W = 6.0
+MOTOR_HALF_H = 5.0
+MOTOR_FACE_X = 36.9
+MOTOR_X = MOTOR_FACE_X - MOTOR_HALF_L
+
+# ---- chassis: two pods joined by the spine behind the notch
+Z_BOT = -6.0
+Z_TOP = 7.1
+FLOOR_T = 1.0
+Z_FLOOR = Z_BOT + FLOOR_T
+WALL = 1.2
+SLIP = 0.15               # drawn gap round a part that sits in a pocket
+POD_X1 = 38.1             # pod wall beside the wheels
+BULGE_X = 40.9            # pod wall between the wheels
+BULGE_Y0, BULGE_Y1 = 12.2, 19.0    # the bulge is full width inside Y0, gone outside Y1 (tyre at 12.9)
+BULGE_EDGE = 2.3          # sloped top edge of the bulge
+POD_X0 = 14.3             # inner edge of the lid = outer face of the weapon arms
+FRONT_Y, FRONT_Y_IN = 36.0, 33.8   # the pod fronts toe back towards the middle
+FRONT_EDGE = 1.4
+REAR_EDGE = ((38.1, -33.0), (15.0, -31.9), (12.2, -28.5))    # (x, y) down to the spine
+SPINE_REAR_Y = -21.3
+SPINE_REAR_X = 5.0        # half width of the straight part of the spine's rear edge
+SPINE_FRONT_Y = -5.0      # back of the weapon notch
+FILLET = 1.0
+
+# ---- weapon arms (right: motor mount, left: rod support), printed flat and screwed on from below
+ARM_X0, ARM_X1 = 8.4, POD_X0
+ARM_TOP = ((-9.8, 7.5), (11.6, 19.1), (27.0, 28.0), (43.6, 29.6), (45.0, 15.2), (33.7, 5.0))   # (y, z) side outline
+ARM_FOOT_Z = -4.0         # arms stand on this strip of the chassis floor
+ARM_SCREW_X = (ARM_X0 + ARM_X1) / 2
+ARM_SCREW_Y = (-1.0, 10.0, 29.5)
+FIT = 0.1                 # drawn gap between arm and chassis
+LANE_X = 12.1             # wire lane sunk in the arm's outer face
+LANE_Z = (0.6, 5.0)
+LANE_L_Y = 28.0           # left lane end: the front motor's leads
+LIP_X = 15.55             # low lip outside the arm's foot
+LIP_Z = 0.0
+ARM_EDGE = 1.0
+
+# ---- weapon
+AXIS_Y, AXIS_Z = 31.6, 16.3
+MOTOR_BC = 9.0
+BELL_BC = 5.0
+BELL_R = 7.1
+BELL_GAP = 1.0
+SEAT_T = 3.2              # arm left behind the motor
+MOTOR_BASE_X = ARM_X1 - SEAT_T
+MOTOR_BODY_L = 10.0
+LEAD_DEG = 0.0            # the leads leave straight down (their angle to the bolt circle is the motor's)
+LEAD_ROT = 90.0
+LEAD_EXIT = (15.6, 2.8)   # (y, z) where they enter the pod
+LEAD_X = 11.4
+DISC_X1 = MOTOR_BASE_X - MOTOR_BODY_L     # disc sits on the bell's top face
+PLATE_T = 1.2
+PLATES = 4
+DISC_T = PLATE_T * PLATES
+DISC_BORE_R = 1.0
+# half of the disc outline in the disc's own (y, z) at rest, traced from the photo; the other half is this turned 180 deg
+DISC_HALF = ((-20.9, 8.2), (-18.0, 12.2), (7.5, 20.2), (14.4, 16.2), (18.8, 9.5), (19.4, 1.5), (18.9, -4.6))
+DISC_BAND = 5.4
+DISC_WEB = 6.2
+DISC_WEB_DEG = -8.0
+DISC_HUB_R = 6.4
+DISC_WINDOW_SKIP = (0, 5)  # outline corners the windows do not follow
+DISC_ROUND = 1.2          # inside corners of the windows
+DISC_NOSE = 2.5           # outside corners that are not teeth
+DISC_TOOTH_ROUND = 0.4
+BELL_SINK = 0.5           # bell screw heads sunk in the outer plate
+ROD_R = 0.75
+ROD_RUN = 0.1             # rod in its printed bore
+ROD_X0 = -ARM_X1 + 0.6
+
+# ---- lids
+LID_T = 1.95
+LID_BOT = Z_TOP - LID_T
+LID_GAP = 0.15
+EAR_TOP_Y = -10.2         # the lid's inner edge meets the arm root here
+LID_POCKET_X, LID_POCKET_Y = (15.4, 33.9), (-18.2, 18.6)
+LID_POCKET = 0.95         # the lid is thinned from below over the bay
+EAR_X = 9.2               # the lid's inner rear ear reaches over the spine for its screw
+EAR_Y0, EAR_Y1 = -24.4, -17.4
+LID_SCREWS = ((12.4, -21.0), (37.0, -15.3), (37.0, 16.2))
+LID_BOSS_Z = -0.9         # the bosses hang on the walls above the wires and the receiver
+BORE_L = 4.4              # insert bores run on past the insert
+BOSS = 3.2
+
+# ---- spine details
+HOLE_PITCH, HOLE_Y, HOLE_R, HOLE_DEPTH = 6.7, -16.0, 2.7, 2.6
+
+# ---- bays (right pod: receiver and switch; left pod: battery; spine: weapon ESC)
+SPINE_CAVITY = (-18.6, -6.4)
+SPINE_ROOF = 2.6
+BAT_SIZE = (36.0, 18.0, 11.0)
+BAT_AT = (-24.75, 0.35)
+RX_SIZE = (32.0, 19.0, 2.5)
+RX_AT = (25.2, 3.35)
+WESC_SIZE = (22.0, 11.0, 4.0)
+WESC_AT = (0.0, -12.5)
+SWITCH_AT = (23.7, -15.3)
+SWITCH_SEAT_Z = 3.6       # underside of the switch's ears
+SWITCH_EAR_T = 0.5
+SWITCH_HOLE = 7.5
+SWITCH_WINDOW = (18.6, 28.8, -17.7, -12.9)     # the hole in the right lid
+POST_R = 3.2
+POST_FRONT = -12.75       # flat on the posts where the receiver passes
+RIB_T = 0.8
+TOE_X = 35.0              # short stops beside the gearboxes, clear of the receiver
+HEEL_HALF, HEEL_Z = 2.5, -1.5
+LANE_HALF = 2.8           # half width of the lead pocket behind the rear motor
+RIB_H_LOW = 5.0
+LEAD_R = 1.7              # hole for the three phase leads
+FAR = 80.0
+
+
+def rad(d):
+    return math.radians(d)
