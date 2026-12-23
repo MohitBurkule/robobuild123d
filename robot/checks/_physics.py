@@ -31,6 +31,11 @@ BEARINGS = {
 }
 
 
+def _is_roller(spec):
+    from .mass import is_roller
+    return is_roller(spec)
+
+
 def floor_z(ctx):
     if "ground_z" in ctx.metrics:
         return float(ctx.metrics["ground_z"])
@@ -66,7 +71,7 @@ def mass_g(ctx, b):
 
 
 def robot_mass_g(ctx):
-    return float(ctx.metrics.get("mass_total_g", ctx.r.profile.mass_limit(ctx.r.spec.locomotion == "roller")))
+    return float(ctx.metrics.get("mass_total_g", ctx.r.profile.mass_limit(_is_roller(ctx.r.spec))))
 
 
 def impact_n(ctx):
