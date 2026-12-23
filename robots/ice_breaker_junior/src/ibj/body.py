@@ -118,13 +118,14 @@ def _battery_stops():
     """Low ribs that box the pack in sideways; the well wall and the core posts hold it fore and aft and the core closes the top."""
     x, y, _ = P.BATTERY
     hl, h, w = P.BATTERY_L / 2 + P.BITE, P.FLOOR + P.BAT_RIB_H, P.BAT_RIB_HW
-    return [box(x + s * hl, x + s * (hl + P.BAT_RIB_T), y - w, y + w, P.FLOOR - P.BITE, h) for s in (1, -1)]
+    pads = [box(x + s * (hl - P.WALL), x + s * hl, y - w, y + w, P.FLOOR - P.BITE, P.FLOOR + P.BAT_PAD) for s in (1, -1)]
+    return pads + [box(x + s * hl, x + s * (hl + P.BAT_RIB_T), y - w, y + w, P.FLOOR - P.BITE, h) for s in (1, -1)]
 
 
 def _wire_ports():
     """Openings for the phase leads (right bay) and the battery / motor leads through the well's rear wall."""
     w, r, z = P.WELL_X, P.WELL_REAR, P.SHELF_Z
-    return box(w - 1, w + P.WALL + 1, *P.PHASE_PORT_Y, *P.PHASE_PORT_Z) + box(*P.LEAD_PORT_X, r - 1, r + P.WALL + 1, z, TOP + 1)
+    return box(w - 1, w + P.WALL + P.SWITCH_PAD + 1, *P.PHASE_PORT_Y, *P.PHASE_PORT_Z) + box(*P.LEAD_PORT_X, r - 1, r + P.WALL + 1, z, TOP + 1)
 
 
 def _lid_plan():

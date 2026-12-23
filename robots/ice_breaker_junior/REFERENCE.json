@@ -4,7 +4,7 @@
   "kind": "disc",
   "axis": "x",
   "position": "middle",
-  "width_frac": 0.35,
+  "width_frac": 0.03,
   "teeth": 3
  },
  "wheels": 2,
@@ -14,6 +14,7 @@
   "ice_breaker_junior.aws74.webp": "front_right_iso",
   "ice_breaker_junior.aws73.webp": "front_right_iso"
  },
+ "weapon_source": "width measured on aws74 and aws76 with the solved cameras (photofit/cameras.json): the bright rim of the disc is one plate, 2.6 to 3 mm thick on a robot about 101 mm wide. The old 0.35 took in the two printed pods beside it; they carry fixed screws and the fixed deflector, so they do not turn",
  "view_source": {
   "ice_breaker_junior.aws76.webp": "user camera pick (azimuth 135, elevation 35); replaces the automatic label",
   "ice_breaker_junior.aws74.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label"

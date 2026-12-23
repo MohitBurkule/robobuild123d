@@ -172,8 +172,10 @@ def cover():
 def _horn_body():
     ys, zs = zip(*P.HORN_SCREWS)
     ty, tz = P.HORN_TIP
-    s = hull_yz([(ys[1], zs[1], P.HORN_R1), (ys[0], zs[0], P.HORN_WAIST), (ys[0], zs[0] + P.HORN_RISE, P.HORN_R0), (ty, tz, P.HORN_R1)], P.ARM_X1, P.ARM_X1 + P.HORN_T)
-    s -= xcyl(P.HORN_HOLE_R, 0, P.FAR, (ys[0] + ty) / 2, zs[0] + P.HORN_HOLE_Z)
+    knee, x0, x1 = (ys[0], zs[0] + P.HORN_RISE, P.HORN_R0), P.ARM_X1, P.ARM_X1 + P.HORN_T      # leans forward only above the pod
+    s = hull_yz([(ys[1], zs[1], P.HORN_R1), (ys[0], zs[0], P.HORN_WAIST), knee], x0, x1) + hull_yz([knee, (ty, tz, P.HORN_R1)], x0, x1)
+    zh = zs[0] + P.HORN_HOLE_Z      # spare hole, on the centre line
+    s -= xcyl(P.HORN_HOLE_R, 0, P.FAR, knee[0] + (ty - knee[0]) * (zh - knee[1]) / (tz - knee[1]), zh)
     return s
 
 

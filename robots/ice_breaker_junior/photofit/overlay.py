@@ -1,6 +1,6 @@
 """Draw the model through the three solved photo cameras and print the outline overlap (IoU).
 
-python3 robots/ice_breaker_junior/photofit/overlay.py [out_dir]   (default: ../renders)
+python3 robots/ice_breaker_junior/photofit/overlay.py [out_dir]   (default: this folder)
 Left half: photo with the model outline in red. Right half: model with the photo outline in magenta.
 """
 import json
