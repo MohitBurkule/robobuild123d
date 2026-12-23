@@ -62,7 +62,7 @@ def _side_screws(side, s, n):
     y, z = P.FORK_SCREW
     (xo, xi), (to, ti), w = n.fork_x, n.fork_t, f"wedge_{side}"
     return out + [
-        Screw(f"s_fork_{side}o", "M2x10", (s * n.hw, y, z), (-s, 0, 0), (f"fork_{side}o",), w, grip=n.hw - xo + to / 2, clear=w),
+        Screw(f"s_fork_{side}o", "M2x12" if to > P.PLATE_FORK else "M2x10", (s * n.hw, y, z), (-s, 0, 0), (f"fork_{side}o",), w, grip=n.hw - xo + to / 2, clear=w),
         Screw(f"s_fork_{side}i", "M2x10", (s * n.fork_seat, y, z), (s, 0, 0), (f"fork_{side}i",), w, grip=xi + ti / 2 - n.fork_seat,
               clear=w, sunk=n.fork_seat - n.cheek_x(z))]
 

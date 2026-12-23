@@ -127,7 +127,8 @@ def parts(name="main"):
         ps.append(_printed(f"wedge_{side}", "wedge", "-y", P.BLACK, "Bolt-on wedge block, clamps two forks", sharp=False, sharp_corners_ok=SHARP["wedge"]))
         ps.append(_printed(f"eye_{side}", "other", "-y", P.WHITE, "Eye badge inlaid in the wedge face", fused_with=f"wedge_{side}"))
         for k in "oi":
-            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser")), P.STEEL, "Fork with barbed ground tip"))
+            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser")), P.STEEL, "Fork with barbed ground tip",
+                            **({"print_orientation": "+x"} if k == "o" and n.outer_fork[1] == "fdm" else {})))
         for k, (x, z) in enumerate(P.FACE_SCREWS):
             ps.append(_bought(f"ins_{side}{k}", "insert", "heatset_m2", (s * x, P.BODY_Y1 - P.INSERT_L / 2, z), (90, 0, 0), retained="press_fit"))
     w = [round(v, 4) for v in P.WPN]

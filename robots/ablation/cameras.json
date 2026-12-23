@@ -1,33 +1,30 @@
 {
- "frame": "az from +x (90 = front), el above the floor, roll about the view axis (deg); pinhole at dist_mm from look_at",
- "look_at": [
-  0,
-  10,
-  18
- ],
- "solved_by": "silhouette IoU, Nelder-Mead over az/el/roll/dist",
+ "frame": "az from +x (90 = front), el above the floor, roll about the view axis (deg); pinhole at dist_mm from the centre of the model's bounding box (robot/checks/photocam.py)",
+ "solved_by": "silhouette IoU of reference.compare at 400 px, Nelder-Mead over az/el/roll/dist",
  "cameras": {
   "reference/ablation.aws72.webp": {
-   "az": 41.0,
-   "el": 31.6,
-   "roll": -0.8,
-   "dist_mm": 381,
-   "iou": 0.857
+   "spec": "spec.json",
+   "az": 39.6,
+   "el": 28.0,
+   "roll": 0.3,
+   "dist_mm": 372,
+   "iou": 0.92
   },
   "reference/ablation.aws74.webp": {
-   "az": 46.0,
-   "el": 29.3,
-   "roll": 1.6,
-   "dist_mm": 342,
-   "iou": 0.843
+   "spec": "spec.json",
+   "az": 47.4,
+   "el": 25.9,
+   "roll": 0.0,
+   "dist_mm": 344,
+   "iou": 0.902
   },
   "reference/ablation.aws76.webp": {
-   "az": 155.3,
-   "el": 28.8,
-   "roll": 2.3,
-   "dist_mm": 234,
-   "iou": 0.65,
-   "note": "later version of the robot: wider wedges, plate forks, rest foot, hook at another angle"
+   "spec": "spec_aws76.json",
+   "az": 156.7,
+   "el": 24.3,
+   "roll": 3.1,
+   "dist_mm": 299,
+   "iou": 0.88
   }
  }
 }

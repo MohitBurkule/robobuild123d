@@ -8,11 +8,14 @@ Source: AWS (Antweight World Series) fan wiki page `Ablation` (https://aws.fando
 
 ## The model
 
-`python3 robots/ablation/src/build_ablation.py` regenerates `spec.json`; dimensions live in `src/ablation/params.py`, screws in
-`src/ablation/fasteners.py`. It copies the AWS 72 robot. AWS 74 is the same robot (hook parked at another angle); AWS 76 is a
-later one with wider wedges, plate forks and a rest foot.
+`python3 robots/ablation/src/build_ablation.py` regenerates `spec.json` (AWS 72 and 74) and `spec_aws76.json`; dimensions live in
+`src/ablation/params.py` (`BUILDS` holds what changed between the two), screws in `src/ablation/fasteners.py`.
 
-`cameras.json` holds the perspective camera solved for each photo, `compare/photo_match.png` the overlay for AWS 72 and 74
-(purple = both, red = model only, blue = photo only).
+AWS 74 is the AWS 72 robot with the hook parked at another angle. AWS 76 is a later build: wider wedges, long thick outer forks,
+shorter inner forks and a rest foot under the weapon motor. Its spec shows the pose of the photo (arm up, hook out to the rear),
+which is 165 mm long; it exists to compare that photo, `spec.json` is the robot to build.
 
-The disc has one hook in all three photos, so the spec says `teeth: 1`; `REFERENCE.json` says 2.
+`cameras.json` holds the camera solved for each photo, `compare/photo_match.png` the overlays (purple = both, red = model only,
+blue = photo only).
+
+The disc has one hook: every photo shows the whole ring and a single hook on it, so `REFERENCE.json` now says `teeth: 1` (was 2).

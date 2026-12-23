@@ -554,7 +554,8 @@
      "part": "fork_ro",
      "build": "aws76"
     }
-   }
+   },
+   "print_orientation": "+x"
   },
   {
    "id": "fork_ri",
@@ -866,7 +867,8 @@
      "part": "fork_lo",
      "build": "aws76"
     }
-   }
+   },
+   "print_orientation": "+x"
   },
   {
    "id": "fork_li",
@@ -1330,7 +1332,7 @@
    "id": "s_hub_plate1",
    "designation": "M2x8",
    "at": [
-    7.5,
+    8.4,
     -12.8,
     23.4
    ],
@@ -1630,7 +1632,7 @@
   },
   {
    "id": "s_fork_ro",
-   "designation": "M2x10",
+   "designation": "M2x12",
    "at": [
     56.7,
     33.6,
@@ -1649,7 +1651,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1661,7 +1663,7 @@
     "cbore_depth": 0.0,
     "grip": 5.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 7.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1821,7 +1823,7 @@
   },
   {
    "id": "s_fork_lo",
-   "designation": "M2x10",
+   "designation": "M2x12",
    "at": [
     -56.7,
     33.6,
@@ -1840,7 +1842,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1852,7 +1854,7 @@
     "cbore_depth": 0.0,
     "grip": 5.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 7.0
    },
    "tool": "hex1.3",
    "removable": true

@@ -72,7 +72,9 @@ def head_plate(foot=0.0):
     if foot:
         low, hw = P.HEAD_R + foot, P.FOOT_W / 2
         shape = [(hw, 0), (hw, -low), (-hw - P.FOOT_TOE, -low), (-hw - P.FOOT_TOE, P.FLANGE_LIP - low), (-hw, P.FLANGE_LIP - low), (-hw, 0)]
-        s = fuse(s, _tilt(yz([(y - P.ARM_L, z) for y, z in shape], x0, x0 + t)))
+        shank = yz([(y - P.ARM_L, z) for y, z in shape], x0, x0 + t)
+        inner = [e for e in shank.edges().filter_by(b.Axis.X) if (e.center() - b.Vector(e.center().X, -hw - P.ARM_L, P.FLANGE_LIP - low)).length < P.SEAM]
+        s = fuse(s, _tilt(shank.fillet(P.TONGUE_R, inner)))
     return cut(s, rod(P.LOCK_PIN_R, (0, *P.on_arm(P.LOCK_R)), (1, 0, 0), FAR), rod(P.BASE_BORE_R, (0, *P.WPN[1:]), (1, 0, 0), FAR))
 
 
