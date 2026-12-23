@@ -10,6 +10,7 @@ WHEEL_R = 14.5             # [photo]
 WHEEL_W = 6.4              # [photo] narrow wheels in 8.6 mm wells
 WHEEL_YF, WHEEL_YR = 17.2, -16.0   # [photo] front and rear axles
 HUB_R = 10.0
+ROUND = 1.7                # inside corners of the printed tub
 RUN = 1.1                  # wheel to wall, sideways
 TOP = 12.0                 # [photo] deck; the wheels stand proud of it, so it also drives inverted
 BOTTOM = -TOP
@@ -56,7 +57,7 @@ NOTCH_R = 3.5              # [photo] rounded notch roots
 EDGE_R = 1.0
 # side view of the tub: bevelled chin, tail rounded round the rear wheels [photo]
 SIDE_PROFILE = [(36, TOP), (36, -2.5), (26.5, BOTTOM), (-19.5, BOTTOM), (-24.3, -9.2), (-27, -3.5), (-27, 3), (-25.4, 8.2),
-                (-22.2, TOP)]
+                (-22.9, TOP)]
 
 # ---- fork cradles
 FORK_X = 24.5              # [photo] pitch
@@ -77,7 +78,7 @@ KNUCKLE_R = 5.2
 KNUCKLE_W = SLOT_W - 0.6
 FORK_W = 7.6               # [photo]
 SHOULDER_Y = CRADLE_YF + 1.0
-FORK_PROFILE = [(SHOULDER_Y, 10.4), (38.4, 10.4), (39.0, 8.2), (60.4, -6.6), (61.4, -11.0), (SHOULDER_Y, -6.6)]  # [photo]
+FORK_PROFILE = [(SHOULDER_Y, 10.4), (38.4, 10.4), (39.0, 8.2), (60.4, -6.6), (60.0, -11.0), (SHOULDER_Y, -6.6)]  # [photo]
 NECK_Z = (10.2, -0.5)      # neck between knuckle and shoulder
 # ---- fork tips: 5 mm aluminium plate, waterjet profile standing on edge in the fork's slot
 TIP_W = 5.0
@@ -85,12 +86,13 @@ TIP_LIFT = 0.3             # blade edge above the arena floor
 TIP_Z = FLOOR + TIP_LIFT
 TIP_PROFILE = [(45, -2.2), (56.5, -6.4), (68.6, TIP_Z + 0.5), (68.3, TIP_Z), (60.0, -9.9), (45, -7.2)]  # [photo] reach
 TIP_HEEL_R = 3.0
+TANG_BEVEL = (1.25, 1.06)  # bevelled edges: tang, slot of the fork
 TIP_SCREW = "M2x6"
-TIP_SCREW_AT = (49.0, -5.7)    # [photo]
+TIP_SCREW_AT = (49.0, -6.0)    # [photo]
 
 # ---- lid
 LID_X = BAY_X + LEDGE      # half width of the seat
-LID_YF, LID_YR = BAY_YF + LEDGE, BAY_YR - LEDGE
+LID_YF, LID_YR = BAY_YF + LEDGE, BAY_YR - 0.8     # the tail bevel leaves less room behind
 LID_Z = TOP - SKIN
 TAB_W = 8.0                # [photo] tabs of the lid over the axle slots
 TONGUE_CLEAR = 0.6         # tongue end above the motor's round boss
@@ -120,17 +122,18 @@ POST_X = 21.9
 POST_DY = 7.0              # from MID_Y (photo: about 11; the gearboxes are there in ours)
 POSTS = [(sx * POST_X, MID_Y + sy * POST_DY) for sx in (-1, 1) for sy in (-1, 1)]
 
-# ---- switch: flange on the belly skin, lever through a slot, two screws with nuts
+# ---- switch: flange on two pads of the belly, screwed from inside; the lever ends just inside a finger recess
 SWITCH = "switch_bbb_ant_rvrn2"
 SW_FACE = 2.25             # flange face above the catalog origin
 SW_FLANGE = 0.5
 SW_HOLE = 7.5              # ear holes from the centre
 SW_X = 30.0
-SW_Z = BOTTOM + SKIN + SW_FACE
-SW_SLOT = (7.4, 3.8)       # lever 2.9 x 3.0 plus 3 mm of throw
-SW_SCREW = "M2x5"
-NUT = "nut_m2"
-NUT_H = 1.6
+SW_PAD = (5.8, 5.0, 1.7)   # one pad per ear: x, y, height over the belly skin
+SW_PAD_FLARE = 48          # degrees from vertical, so the pad has no sharp root
+SW_Z = BOTTOM + SKIN + SW_PAD[2] + SW_FACE
+SW_SLOT = (7.4, 4.6)       # lever 2.9 x 3.0 plus 3 mm of throw
+SW_RECESS = (1.0, 0.9)     # finger recess round the slot: margin, depth; flared like the pads
+SW_SCREW = "M2x4"
 
 # ---- motor cradles
 MOTOR_RIB_X = (-1.0, 6.5)  # rib positions from the motor origin (can, gearbox)

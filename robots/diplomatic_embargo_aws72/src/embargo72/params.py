@@ -11,6 +11,7 @@ WHEEL_R = 13.75
 WHEEL_W = 6.0              # [photo]
 WHEEL_YF, WHEEL_YR = -12.0, -58.0  # [photo]
 HUB_R = 9.6
+ROUND = 1.7                # inside corners of the printed tub
 RUN = 1.0
 TOP = 12.0                 # [photo] deck, the wheels stand 1.5 to 2 mm proud
 BOTTOM = -TOP
@@ -61,10 +62,11 @@ DOWN = (NOSE / SLOPE, (BOTTOM - TOP) / SLOPE)      # unit vector down the slope 
 OUT = (-DOWN[1], DOWN[0])                           # outward normal (y, z)
 TILT = -math.degrees(math.atan2(OUT[0], OUT[1]))    # spec rotation of the plate about x
 NOSE_SKIN = 2.2
-POD_SKIN = 1.5
-WELL_YF = 2.8
+WELL_YF = 2.8              # front of the wheel well, straight above the axle so the wheel lifts out; round the wheel below it
+WELL_LIP = 1.2             # the nose ends under the plate where it gets thinner than this
 # side view: sloped nose, round tail [photo]
-SIDE_PROFILE = [(0.0, TOP), (NOSE, BOTTOM), (-65.0, BOTTOM), (-70.0, -9.8), (-73.4, -6.0), (TAIL_Y, -1.5), (-73.6, 3.5), (-70.0, 8.5),
+BLUNT = 1.0                # upright end of the nose, behind the plate
+SIDE_PROFILE = [(0.0, TOP), (NOSE * (1 - BLUNT / (TOP - BOTTOM)), BOTTOM + BLUNT), (NOSE * (1 - BLUNT / (TOP - BOTTOM)), BOTTOM), (-65.0, BOTTOM), (-70.0, -9.8), (-73.4, -6.0), (TAIL_Y, -1.5), (-73.6, 3.5), (-70.0, 8.5),
                 (-63.5, TOP)]
 
 # ---- red plate, drawn flat: x, s = distance down the slope, thickness outward
@@ -90,14 +92,14 @@ BLADE_T = 3.0              # [photo]
 BLADE_SLOT = 3.6
 PLATE_SLOT = 4.6           # [photo]
 BLOCK_W = 9.0              # solid block of the nose round each blade
-BLOCK_DEEP = 8.2           # its depth from the sloped face
+BLOCK_DEEP = 10.0          # its depth from the sloped face
 HINGE_Y, HINGE_Z = 7.4, -6.0
 PIN_D = 2.0
 PIN_BORE = PIN_D - 0.05
 PIN_FREE = PIN_D + 0.3
 PIN_X = 33.0
 HEEL = 3.1                 # square heel: its corner meets the roof of the slot and stops the blade going down
-SLOT_ROOF, SLOT_BACK = 3.4, 4.7    # slot limits from the pin, up and back
+SLOT_ROOF, SLOT_BACK = 4.1, 5.0    # slot limits from the pin, up and back; its roof is rounded, the heel meets it 0.7 lower
 FORK_UP, FORK_DOWN = 15.0, -3.0
 TIP_LIFT = 0.3
 TIP_Z = FLOOR + TIP_LIFT
@@ -115,6 +117,7 @@ AXLE_SLOT = BOSS_D + 0.5
 LID_SCREW = "M2x6"
 EAR_X = 36.6               # [photo] 33 to 38
 EAR_R = 4.0
+EAR_ROUND = (1.2, 1.5)     # bottom edge of the ear: seat in the tub, lid
 
 # ---- battery and radio stack
 BATTERY = "lipo_2s_180_turnabot"
@@ -139,17 +142,18 @@ POSTS = [(-EAR_X, MID_Y), (EAR_X, MID_Y)]
 WEB_ROOF = 3.0             # the web is hollow from below up to here
 WEB_WALL = 1.6
 
-# ---- switch
+# ---- switch: flange on two pads of the belly, screwed from inside; the lever ends just inside a finger recess
 SWITCH = "switch_bbb_ant_rvrn2"
-SW_FACE = 2.25
+SW_FACE = 2.25             # flange face above the catalog origin
 SW_FLANGE = 0.5
-SW_HOLE = 7.5
+SW_HOLE = 7.5              # ear holes from the centre
 SW_X = 25.4
-SW_Z = BOTTOM + SKIN + SW_FACE
-SW_SLOT = (7.4, 3.8)
-SW_SCREW = "M2x5"
-NUT = "nut_m2"
-NUT_H = 1.6
+SW_PAD = (5.8, 5.0, 1.7)   # one pad per ear: x, y, height over the belly skin
+SW_PAD_FLARE = 48          # degrees from vertical, so the pad has no sharp root
+SW_Z = BOTTOM + SKIN + SW_PAD[2] + SW_FACE
+SW_SLOT = (7.4, 4.6)       # lever 2.9 x 3.0 plus 3 mm of throw
+SW_RECESS = (1.0, 0.9)     # finger recess round the slot: margin, depth; flared like the pads
+SW_SCREW = "M2x4"
 
 # ---- motor cradles
 MOTOR_RIB_X = (-1.0, 6.5)

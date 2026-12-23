@@ -54,8 +54,7 @@ def tub():
     for y in (P.WHEEL_YF, P.WHEEL_YR):
         body -= both(C.axle_slot(P, y))
     body -= C.lid_seat(P)
-    body -= box(P.SW_X - P.SW_SLOT[1] / 2, P.SW_X + P.SW_SLOT[1] / 2, P.MID_Y - P.SW_SLOT[0] / 2, P.MID_Y + P.SW_SLOT[0] / 2,
-                -BIG, P.BOTTOM + P.SKIN + P.SNUG)
+    body = C.switch_mount(P, body)
     # hinge pin: pressed through the cheeks, slides in from the right through the pod
     body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.POD_X0 - P.RUN, P.HINGE_Y, P.HINGE_Z)
     body -= rod_x(P.PIN_FREE / 2, P.POD_X0 - P.RUN, BIG, P.HINGE_Y, P.HINGE_Z)
@@ -81,7 +80,12 @@ def fork():
     body += neck + rod_x(P.KNUCKLE_R, -k, k, P.HINGE_Y, P.HINGE_Z)
     w = P.TIP_W / 2 + P.LID_GAP / 2
     body -= rod_x(P.PIN_FREE / 2, -P.FORK_W, P.FORK_W, P.HINGE_Y, P.HINGE_Z)
-    body -= slab_x(tip_outline(P.LID_GAP / 2), -w, w)
+    # the slot is open below; its roof corners are bevelled and so are the long edges of the tang
+    outline = tip_outline(P.LID_GAP / 2)
+    y0, y1 = min(y for y, _ in outline), max(y for y, _ in outline)
+    roof = [p for p in outline if p[1] > tip_top(p[0]) - P.LID_GAP]
+    slot = slab_x([*sorted(roof), (y1, P.FLOOR), (y0, P.FLOOR)], -w, w)
+    body -= bd.chamfer(tang_edges(slot), P.TANG_BEVEL[1])
     return one(cut_holes("fork", body))
 
 
@@ -94,12 +98,31 @@ def tip_outline(gap=0.0):
     return [(v.X, v.Y) for v in (e.position_at(0) for e in w.order_edges())]
 
 
+def tip_top(y):
+    """Height of the tip's upper outline."""
+    (y0, z0), (y1, z1), (y2, z2) = P.TIP_PROFILE[:3]
+    return z0 + (z1 - z0) * (y - y0) / (y1 - y0) if y < y1 else z1 + (z2 - z1) * (y - y1) / (y2 - y1)
+
+
+def tang_edges(solid):
+    """Upper long edges behind the bend and the edges of the back end, where tang and slot meet."""
+    back = min(v.Y for v in solid.vertices())
+    out = []
+    for e in solid.edges():
+        c = e.center()
+        side = abs(e.position_at(0).X - e.position_at(1).X) < P.LID_GAP
+        if (side and c.Y < P.TIP_PROFILE[1][0] and c.Z > tip_top(c.Y) - P.LID_GAP) or (c.Y < back + P.LID_GAP and c.Z > min(v.Z for v in solid.vertices()) + P.LID_GAP):
+            out.append(e)
+    return out
+
+
 def fork_tip():
     w = P.TIP_W / 2
     s = slab_x(P.TIP_PROFILE, -w, w)
     y, z = P.TIP_PROFILE[4]                    # the heel under the blade is concave: leave room for the cutter
     heel = s.edges().filter_by(bd.Axis.X).sort_by_distance((0, y, z))[0]
-    return one(cut_holes("fork_tip", bd.fillet(heel, P.TIP_HEEL_R)))
+    s = bd.fillet(heel, P.TIP_HEEL_R)
+    return one(cut_holes("fork_tip", bd.chamfer(tang_edges(s), P.TANG_BEVEL[0])))
 
 
 def hinge_pin():

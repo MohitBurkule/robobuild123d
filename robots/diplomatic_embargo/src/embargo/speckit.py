@@ -28,8 +28,8 @@ class Kit:
         for n, sx, y in self.wheels:
             turn = r(90, 0, 0 if sx > 0 else 180)
             out.append({"id": f"motor_{n}", "kind": "motor", "catalog": P.MOTOR, "at": r(sx * P.MOTOR_X, y, 0), "rot": turn})
-            out.append(self.printed(f"hub_{n}", "wheel_hub", "other", P.HUB, "printed hub, D bore", "+x", at=r(sx * P.WHEEL_X, y, 0),
-                                    rot=turn, rotates_with=f"hub_{n}"))
+            out.append(self.printed(f"hub_{n}", "wheel_hub", "other", P.HUB, "printed hub, D bore", "+x", at=r(P.WHEEL_X - P.MOTOR_X, 0, 0),
+                                    parent=f"motor_{n}", rotates_with=f"hub_{n}"))
             out.append({"id": f"tyre_{n}", "kind": "wheel", "material": "silicone", "process": "molded", "shape": self.model("tyre"),
                         "tyre_of": f"hub_{n}", "at": r(sx * P.WHEEL_X, y, 0), "rot": r(0, 0, 0), "color": P.TYRE, "rotates_with": f"hub_{n}",
                         "label": "cast silicone tyre bonded on the hub"})
@@ -38,23 +38,23 @@ class Kit:
                 {"id": "switch", "kind": "switch", "catalog": P.SWITCH, "at": r(P.SW_X, P.MID_Y, P.SW_Z), "rot": r(180, 0, 90),
                  "retained": "screws", "tool_free": True, "marked": True, "actuation": [0, 1, 0], "off_dir": [0, 1, 0],
                  "label": "ON / OFF, lever through the belly slot"}]
-        for i, s in enumerate((-1, 1)):
-            out.append({"id": f"nut_{i}", "kind": "nut", "catalog": P.NUT, "rot": r(0, 0, 0),
-                        "at": r(P.SW_X, P.MID_Y + s * P.SW_HOLE, P.BOTTOM + P.SKIN + P.SW_FLANGE + P.NUT_H / 2)})
         return out
 
     def connections(self, extra):
         c = list(extra)
         c += [("battery", "tub", "interlock", "pack sits between four ribs on two rails; the radio under the lid closes the pocket from above"),
               ("esc", "lid", "interlock", "radio sits between ribs of the lid with the battery closing the pocket from below"),
-              ("switch", "tub", "screw", "flange clamped on the belly skin by two countersunk M2 screws and nuts against the thumb load")]
+              ("switch", "tub", "screw", "flange clamped flat on two belly pads by two M2 screws from inside against the thumb load")]
         for i in range(len(self.P.POSTS)):
             c.append((f"ins_{i}", "tub", "press_fit", "knurled brass insert melted into a printed post, takes the lid screw's pull"))
         for n, _, _ in self.wheels:
             c += [(f"motor_{n}", "tub", "interlock", "gearbox between wall, ribs and end stop; ribs of the screwed lid close the pocket from above"),
                   (f"hub_{n}", f"motor_{n}", "press_fit", "D bore pressed on the 3 mm output shaft carries drive torque and side load"),
                   (f"tyre_{n}", f"hub_{n}", "glue", "silicone tyre cast and bonded on the hub rim, carries traction only")]
-        out = [{"a": a, "b": b, "method": m, "reason": why} for a, b, m, why in c]
+        out = [{"a": a, "b": b, "method": m, "reason": why} for a, b, m, why, *_ in c]
+        for d, row in zip(out, c):
+            if len(row) > 4:
+                d["mechanical_key"] = True
         for d in out:
             if d["method"] == "press_fit":
                 d["interference_mm"] = 0.05

@@ -1,9 +1,15 @@
 """Screw table entries: cut the holes in the parts and write the spec's fastener records from the same data."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
+import build123d as bd
+
 from robot.cad.holes import hole
+
+BORE_POINT = 40            # half angle, degrees
+BALL_MIN_R = 1.0
 
 
 @dataclass(frozen=True)
@@ -22,25 +28,40 @@ class Screw:
     taps: tuple = ()        # those of `solids` that carry the thread
     reason: str | None = None
 
+    @property
+    def length(self):
+        return float(self.size.split("x")[1])
+
+
+def bore_end(at, axis, depth, r):
+    """End of a blind bore without a sharp corner: a ball end for insert bores, a steep drill point for small tap holes."""
+    if r >= BALL_MIN_R:
+        return bd.Pos(*(bd.Vector(*at) + bd.Vector(*axis) * depth)) * bd.Sphere(r)
+    h = r / math.tan(math.radians(BORE_POINT))
+    mid = bd.Vector(*at) + bd.Vector(*axis) * (depth + h / 2)
+    return bd.Plane(origin=mid, z_dir=axis).location * bd.Cone(r, 0, h)
+
 
 def cut_holes(P, table, name, solid):
     for s in table:
         if name == "tub" and s.kind == "insert":
-            solid, _ = hole(solid, (s.at[0], s.at[1], P.LID_Z), s.axis, s.size, s.head, "insert", side="thread")
+            solid, rec = hole(solid, (s.at[0], s.at[1], P.LID_Z), s.axis, s.size, s.head, "insert", side="thread")
+            solid -= bore_end((s.at[0], s.at[1], P.LID_Z), s.axis, rec.hole["insert_depth"], rec.hole["insert_d"] / 2)
         if name not in s.solids:
             continue
         if name.startswith("fork") and s.solids[name] != min(t.solids[name] for t in table if name in t.solids):
             continue                           # the three forks are one part
         at = (s.at[0] - s.solids[name], *s.at[1:])
         if name in s.taps:
-            solid, _ = hole(solid, tuple(a + s.grip * d for a, d in zip(at, s.axis)), s.axis, s.size, s.head, "tapped", side="thread")
+            face = tuple(a + s.grip * d for a, d in zip(at, s.axis))
+            solid, rec = hole(solid, face, s.axis, s.size, s.head, "tapped", side="thread", engage=s.length - s.grip)
+            solid -= bore_end(face, s.axis, rec.hole["thread_depth"], rec.hole["tap_d"] / 2)
         else:
             solid, _ = hole(solid, at, s.axis, s.size, s.head, "through", side="head", grip=s.grip)
     return solid
 
 
 def records(table):
-    import build123d as bd
     blank = bd.Solid.make_box(1, 1, 1)
     out = []
     for s in table:

@@ -1,6 +1,8 @@
 """Solids shared by both builds of Diplomatic Embargo. Every function takes the build's params module `P`."""
 from __future__ import annotations
 
+import math
+
 import build123d as bd
 
 BIG = 200.0
@@ -17,6 +19,27 @@ def slab_x(points, x0, x1):
 
 def rod_x(r, x0, x1, y=0.0, z=0.0):
     return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
+
+
+def pocket(P, x0, x1, y0, y1, z0, z1):
+    """Box whose upright edges are rounded, to cut pockets without sharp corners."""
+    b = box(x0, x1, y0, y1, z0, z1)
+    return bd.fillet(b.edges().filter_by(bd.Axis.Z), P.ROUND)
+
+
+def switch_mount(P, body):
+    """Two flared pads for the switch ears, the lever slot between them and a finger recess round it."""
+    top = P.BOTTOM + P.SKIN
+    px, py, h = P.SW_PAD
+    grow = 2 * h * math.tan(math.radians(P.SW_PAD_FLARE))
+    for s in (-1, 1):
+        pad = bd.extrude(bd.Rectangle(px + grow, py + grow), h, taper=P.SW_PAD_FLARE)
+        body += bd.Pos(P.SW_X, P.MID_Y + s * P.SW_HOLE, top) * pad
+    sy, sx = (v / 2 for v in P.SW_SLOT)
+    body -= pocket(P, P.SW_X - sx, P.SW_X + sx, P.MID_Y - sy, P.MID_Y + sy, -BIG, top + h + P.SNUG)
+    m, deep = P.SW_RECESS
+    mouth = bd.RectangleRounded(2 * (sx + m), 2 * (sy + m), P.ROUND + m)
+    return body - bd.Pos(P.SW_X, P.MID_Y, P.BOTTOM) * bd.extrude(mouth, deep, taper=P.SW_PAD_FLARE)
 
 
 def both(solid):
@@ -39,8 +62,8 @@ def axle_slot(P, y):
 def wells(P):
     """Both wheel wells of the right side, open above and below, the rear one open to the back."""
     web = P.PARTITION / 2
-    front = box(P.WELL_IN, P.WELL_OUT, P.PARTITION_Y + web, P.WELL_YF, -BIG, BIG)
-    rear = box(P.WELL_IN, P.WELL_OUT, -BIG, P.PARTITION_Y - web, -BIG, BIG)
+    front = pocket(P, P.WELL_IN, P.WELL_OUT, P.PARTITION_Y + web, P.WELL_YF, -BIG, BIG)
+    rear = pocket(P, P.WELL_IN, P.WELL_OUT, -BIG, P.PARTITION_Y - web, -BIG, BIG)
     return front + rear
 
 

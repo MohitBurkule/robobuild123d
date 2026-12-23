@@ -4,6 +4,7 @@ from __future__ import annotations
 import build123d as bd
 from embargo import common as C
 from embargo.common import BIG, both, box, one, rod_x, slab_x
+from embargo.screws import bore_end
 from embargo.screws import cut_holes as _cut
 
 from . import params as P
@@ -27,10 +28,15 @@ def behind_slope(depth, x0, x1, back=BIG):
 # ---------------------------------------------------------------- tub
 def wells():
     web = P.PARTITION / 2
-    front = box(P.WELL_IN, P.WELL_OUT, P.PARTITION_Y + web, P.WELL_YF, -BIG, BIG) & behind_slope(P.POD_SKIN, P.WELL_IN, P.WELL_OUT)
-    rear = box(P.WELL_IN, P.WELL_OUT, -BIG, P.PARTITION_Y - web, -BIG, BIG)
+    front = C.pocket(P, P.WELL_IN, P.WELL_OUT, P.PARTITION_Y + web, P.WELL_YF, -BIG, BIG)
+    low = box(P.WELL_IN, P.WELL_OUT, P.WHEEL_YF, BIG, -BIG, 0)
+    front -= low - rod_x(P.WHEEL_R + P.RUN, P.WELL_IN - 1, P.WELL_OUT + 1, P.WHEEL_YF)
+    lip = P.TOP - (P.WELL_YF + P.WELL_LIP) * (P.TOP - P.BOTTOM) / P.NOSE     # height where the nose is WELL_LIP thick
+    front += box(P.WELL_IN, P.WELL_OUT, P.WELL_YF - 1, BIG, lip, BIG)
+    rear = C.pocket(P, P.WELL_IN, P.WELL_OUT, -BIG, P.PARTITION_Y - web, -BIG, BIG)
     w = P.WEB_WALL
     hollow = box(P.WELL_IN + w, P.WELL_OUT, P.PARTITION_Y - web + w, P.PARTITION_Y + web - w, -BIG, P.WEB_ROOF)
+    hollow = bd.fillet([e for e in hollow.edges() if e.center().Z > -BIG], P.ROUND)
     return front + rear + hollow
 
 
@@ -39,12 +45,15 @@ def seat(gap=0.0):
     r = P.EAR_R + gap
     mid = (P.LID_Z + P.TOP) / 2
     ear = bd.Pos(P.EAR_X, P.MID_Y, mid) * bd.Cylinder(r, P.SKIN) + box(P.BAY_X, P.EAR_X, P.MID_Y - r, P.MID_Y + r, P.LID_Z, P.TOP)
+    rim = [e for e in ear.edges() if e.bounding_box().max.Z < mid and e.bounding_box().max.X > P.EAR_X - P.RUN]
+    ear = bd.fillet(rim, P.EAR_ROUND[gap < 0])
     return s + both(ear)
 
 
 def blade_slot(x):
     w = P.BLADE_SLOT / 2
-    return box(x - w, x + w, P.HINGE_Y - P.SLOT_BACK, BIG, -BIG, P.HINGE_Z + P.SLOT_ROOF)
+    s = box(x - w, x + w, P.HINGE_Y - P.SLOT_BACK, BIG, -BIG, P.HINGE_Z + P.SLOT_ROOF)
+    return bd.fillet([e for e in s.edges() if e.center().Z > -BIG and e.center().Y < BIG], P.ROUND)
 
 
 def tub():
@@ -54,7 +63,8 @@ def tub():
     body -= both(wells())
     low = P.BOTTOM + P.SKIN
     body -= box(-P.BAY_X, P.BAY_X, P.BAY_YR, P.BAY_YF, low, BIG)
-    body -= box(-P.BAY_X, P.BAY_X, P.BAY_YF - 1, P.NOSE, low, P.LID_Z) & behind_slope(P.NOSE_SKIN, -P.BAY_X, P.BAY_X)
+    cavity = box(-P.BAY_X, P.BAY_X, P.BAY_YF - 1, P.NOSE, low, P.LID_Z) & behind_slope(P.NOSE_SKIN, -P.BAY_X, P.BAY_X)
+    body -= bd.fillet([e for e in cavity.edges() if e.center().Y > P.BAY_YF - 1 + P.RUN / 100 and e.center().Z < P.LID_Z], P.ROUND)
     blocks = [box(x - P.BLOCK_W / 2, x + P.BLOCK_W / 2, P.BAY_YF, P.NOSE, low - 1, P.LID_Z + 1) & behind_slope(P.NOSE_SKIN / 2, -BIG, BIG, P.BLOCK_DEEP)
               for x in P.FORK_XS]
     for r in [*blocks, *C.tub_ribs(P)]:
@@ -64,10 +74,10 @@ def tub():
     for x in P.FORK_XS:
         body -= blade_slot(x)
     body -= seat()
-    body -= box(P.SW_X - P.SW_SLOT[1] / 2, P.SW_X + P.SW_SLOT[1] / 2, P.MID_Y - P.SW_SLOT[0] / 2, P.MID_Y + P.SW_SLOT[0] / 2,
-                -BIG, low + P.SNUG)
+    body = C.switch_mount(P, body)
     # blade pin: pressed in the blocks, slides in from the right
     body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.PIN_X, P.HINGE_Y, P.HINGE_Z)
+    body -= bore_end((0, P.HINGE_Y, P.HINGE_Z), (-1, 0, 0), P.PIN_X + P.LID_GAP, P.PIN_BORE / 2)
     body -= rod_x(P.PIN_FREE / 2, P.PIN_X, BIG, P.HINGE_Y, P.HINGE_Z)
     return one(cut_holes("tub", body))
 

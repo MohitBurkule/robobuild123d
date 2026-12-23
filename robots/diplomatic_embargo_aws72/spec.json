@@ -85,7 +85,9 @@
     0.0
    ],
    "color": "#e0252c",
-   "label": "red name plate on the sloped nose, six screws"
+   "label": "red name plate on the sloped nose, six screws",
+   "sharp_corners_ok": "black and red are one colour-split print: every letter is filled with fused PETG, so the solid plate has neither notch nor thin wall there",
+   "thin_wall_deviation": "black and red are one colour-split print: every letter is filled with fused PETG, so the solid plate has neither notch nor thin wall there"
   },
   {
    "id": "lettering",
@@ -112,7 +114,9 @@
    ],
    "color": "#141414",
    "label": "name in black, colour-split print in the plate",
-   "fused_with": "plate"
+   "fused_with": "plate",
+   "sharp_corners_ok": "black and red are one colour-split print: every letter is filled with fused PETG, so the solid plate has neither notch nor thin wall there",
+   "thin_wall_deviation": "black and red are one colour-split print: every letter is filled with fused PETG, so the solid plate has neither notch nor thin wall there"
   },
   {
    "id": "hinge_pin",
@@ -142,7 +146,7 @@
   },
   {
    "id": "blade_0",
-   "kind": "fork",
+   "kind": "other",
    "material": "steel",
    "process": "laser",
    "secondary_ops": [
@@ -186,7 +190,7 @@
   },
   {
    "id": "blade_1",
-   "kind": "fork",
+   "kind": "other",
    "material": "steel",
    "process": "laser",
    "secondary_ops": [
@@ -230,7 +234,7 @@
   },
   {
    "id": "blade_2",
-   "kind": "fork",
+   "kind": "other",
    "material": "steel",
    "process": "laser",
    "secondary_ops": [
@@ -331,17 +335,18 @@
     }
    },
    "at": [
-    37.3,
-    -12.0,
+    17.55,
+    0.0,
     0.0
    ],
    "rot": [
-    90.0,
+    0.0,
     0.0,
     0.0
    ],
    "color": "#1b1c1e",
    "label": "printed hub, D bore",
+   "parent": "motor_fr",
    "rotates_with": "hub_fr"
   },
   {
@@ -400,17 +405,18 @@
     }
    },
    "at": [
-    37.3,
-    -58.0,
+    17.55,
+    0.0,
     0.0
    ],
    "rot": [
-    90.0,
+    0.0,
     0.0,
     0.0
    ],
    "color": "#1b1c1e",
    "label": "printed hub, D bore",
+   "parent": "motor_rr",
    "rotates_with": "hub_rr"
   },
   {
@@ -469,17 +475,18 @@
     }
    },
    "at": [
-    -37.3,
-    -12.0,
+    17.55,
+    0.0,
     0.0
    ],
    "rot": [
-    90.0,
     0.0,
-    180.0
+    0.0,
+    0.0
    ],
    "color": "#1b1c1e",
    "label": "printed hub, D bore",
+   "parent": "motor_fl",
    "rotates_with": "hub_fl"
   },
   {
@@ -538,17 +545,18 @@
     }
    },
    "at": [
-    -37.3,
-    -58.0,
+    17.55,
+    0.0,
     0.0
    ],
    "rot": [
-    90.0,
     0.0,
-    180.0
+    0.0,
+    0.0
    ],
    "color": "#1b1c1e",
    "label": "printed hub, D bore",
+   "parent": "motor_rl",
    "rotates_with": "hub_rl"
   },
   {
@@ -617,7 +625,7 @@
    "at": [
     25.4,
     -35.0,
-    -7.75
+    -6.05
    ],
    "rot": [
     180.0,
@@ -638,36 +646,6 @@
     0
    ],
    "label": "ON / OFF, lever through the belly slot"
-  },
-  {
-   "id": "nut_0",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "at": [
-    25.4,
-    -42.5,
-    -8.7
-   ]
-  },
-  {
-   "id": "nut_1",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "at": [
-    25.4,
-    -27.5,
-    -8.7
-   ]
   }
  ],
  "fasteners": [
@@ -753,94 +731,76 @@
   },
   {
    "id": "s_sw_0",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
     25.4,
     -42.5,
-    -12.0
+    -7.8
    ],
    "dir": [
     0.0,
     0.0,
-    1.0
+    -1.0
    ],
    "through": [
-    "tub",
     "switch"
    ],
-   "threads_into": "nut_0",
-   "head": "countersunk",
+   "threads_into": "tub",
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "tapped",
     "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 2.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 2.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
    },
-   "tool": "ph1",
+   "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_sw_1",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
     25.4,
     -27.5,
-    -12.0
+    -7.8
    ],
    "dir": [
     0.0,
     0.0,
-    1.0
+    -1.0
    ],
    "through": [
-    "tub",
     "switch"
    ],
-   "threads_into": "nut_1",
-   "head": "countersunk",
+   "threads_into": "tub",
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "tapped",
     "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 2.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 2.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
    },
-   "tool": "ph1",
+   "tool": "hex1.3",
    "removable": true
   },
   {
@@ -1111,7 +1071,7 @@
    "a": "switch",
    "b": "tub",
    "method": "screw",
-   "reason": "flange clamped on the belly skin by two countersunk M2 screws and nuts against the thumb load"
+   "reason": "flange clamped flat on two belly pads by two M2 screws from inside against the thumb load"
   },
   {
    "a": "ins_0",
