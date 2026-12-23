@@ -49,8 +49,8 @@ SKIRT_R, SKIRT_BOT = 16.6, BODY_BOT - 2.4     # ring under the bulge that shield
 MOTOR_HALF = 9.25               # BE1806 body half length (base face to bell face)
 MOTOR_Z = DECK_TOP - MOTOR_HALF
 BELL_FACE = DECK_TOP - 2 * MOTOR_HALF
-LEAD_ANGLE, LEAD_W, LEAD_Z = 48.0, 7.0, 4.4   # phase leads leave the bay here, above the bell and under the photo's deck slot
-LEAD_R, LEAD_UP = 12.4, 8.45     # where the leads leave the stator base: radius, and height above the motor's middle
+LEAD_ANGLE, LEAD_W, LEAD_Z = 66.0, 7.0, 4.4   # phase leads leave the bay here, above the bell and under the photo's deck slot
+LEAD_R, LEAD_UP, LEAD_EXIT = 12.4, 8.0, 80.0     # where the leads leave the stator base: radius, and height above the motor's middle
 
 # --- motor cap
 CAP_T = 2.7
@@ -62,8 +62,9 @@ STATOR_X, STATOR_Y = 8.0, 6.0   # BE1806 base cross: M2 on 16 and 12 mm
 # --- drive motors (BBB N10)
 GM_FACE = 11.25                 # gearbox face from the motor origin
 GM_BACK = 11.25                 # can back from the origin
-GM_HALF_W = 6.0
-GM_GAP = 0.15
+GM_HALF_W, GM_HALF_H = 6.0, 5.0
+GM_GAP, GM_FLOOR_GAP = 0.47, 0.4 # with corners rounded to GM_POCKET_R the square gearbox just clears
+GM_POCKET_R = 1.05
 GM_X = END_X - WALL - GM_FACE - GM_GAP
 GM_BOSS_R = 2.3
 GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.6, 8.4, -1.0   # stop wall behind the can; the slot in it clears the solder tabs
@@ -71,12 +72,13 @@ GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.6, 8.4, -1.0   # stop wall behind the can; t
 # --- screws
 M2_SELFTAP_LEN = 7.0            # depth of the M2 thread holes in the tub
 BOSS_R = 2.8
-DECK_X, DECK_Y = 42.0, 8.05      # screws at the four deck corners
+DECK_X, DECK_Y = 42.0, 8.2      # screws at the four deck corners
 NOSE_SCREW = (19.6, -6.0)
 STUD_Y, STUD_BOSS_R = 64.6, 3.8
 STUD_LEN, STUD_SINK, NUT_T = 30, 2.2, 1.8     # M3 screw up through the rear skid foot; its head sits STUD_SINK inside the foot
 FOOT_Z = FLOOR_Z + 0.2          # the wheels touch first
-TAB_T, KEY_HALF_W, KEY_Y, KEY_TAPER = 1.6, 3.0, (55.2, 59.0), 50.0   # tab with a key into the tub floor: the foot cannot lever off
+KEY_H = 0.6
+TAB_T, KEY_HALF_W, KEY_Y, KEY_TAPER = 2.0, 3.0, (55.2, 59.0), 50.0   # tab with a key into the tub floor: the foot cannot lever off
 FOOT_R = 4.6                    # rear skid foot (hidden under the tail in every photo, so its shape is our choice)
 
 # --- electronics bays: centre x, y and size x, y
@@ -87,6 +89,7 @@ WESC_AT, WESC_SIZE = (17.6, 20.9), (22.0, 11.0)
 SWITCH_AT, SWITCH_SIZE = (-32.9, 14.8 + 0.6), (3.8, 11.8)
 BAY_GAP, RIB_T, RIB_H = 0.2, 1.2, 3.0
 SWITCH_FIT, SWITCH_SINK = 0.2, 0.4            # the switch body fills its deck slot, lever just below the deck face
+VENT_ANGLE = 48.0
 VENT_L, VENT_W, VENT_PCR, VENT_DEPTH = 6.0, 3.0, 16.2, 0.5   # blind recess beside the cap: the phase leads under it stay covered
 
 # --- blade
@@ -95,12 +98,12 @@ BLADE_R = 45.5
 BLADE_HUB_R = 11.0
 BLADE_TOP = BELL_FACE
 BLADE_Z = BLADE_TOP - BLADE_T / 2
-BLADE_BOLT_PCR, BLADE_BOLT_HOLE = 4.5, 2.5
+BLADE_BOLT_PCR, BLADE_BOLT_SINK = 4.5, 0.15      # countersunk M2, heads just below the blade face
 SHAFT_CLEAR_R = 1.25
 SHAFT_D, SHAFT_STUB, SHAFT_SINK = 2.0, 3.0, 1.2   # BE1806 shaft: how far it stands out of the bell, and its top end below the cap
 BLADE_HOLE_PCR, BLADE_HOLE_R = 25.0, 2.8
 BLADE_FILLETS = (6.0, 4.0, 2.5, 1.5, 0.8)
-BLADE_REST = -38.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
+BLADE_REST = -42.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
 # param: organic hook outline traced from photo 72, hole on the +x axis
 TOOTH = ((6.0, -6.5), (22.0, -7.0), (29.0, -7.6), (34.2, -9.6), (36.4, -13.2), (40.3, -21.1), (43.3, -14.0), (45.0, -6.6),
          (44.0, 0.6), (39.6, 7.4), (33.4, 11.8), (27.6, 11.2), (22.0, 7.6), (6.0, 6.5))

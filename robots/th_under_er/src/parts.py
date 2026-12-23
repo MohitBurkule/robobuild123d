@@ -164,28 +164,24 @@ def tub():
 
     def root(e):
         q = e.position_at(0.5)
-        tail = abs(q.Z - P.CAV_BOT) < EPS and q.Y > by + sy
+        tail = abs(q.Z - P.CAV_BOT) < EPS and q.Y > by + sy + P.INNER_R
         return (tail or abs(q.Z - P.BODY_BOT) < EPS) and abs(e.tangent_at(0.5).Z) < EPS
 
     body = round_inside(body, root)
     ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
-    ribs += bay_ribs(P.MAL_AT, P.MAL_SIZE) + bay_ribs(P.WESC_AT, P.WESC_SIZE)
+    ribs += bay_ribs(P.WESC_AT, P.WESC_SIZE)
     body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
-    pocket = pocket_box(stop, P.END_X - P.WALL, -hw, hw, P.CAV_BOT, P.CAV_TOP + 1)
+    pocket = box(stop, P.END_X - P.WALL, -hw, hw, -P.GM_HALF_H - P.GM_FLOOR_GAP, P.CAV_TOP + 1)
+    pocket = bd.fillet(pocket.edges() - pocket.faces().sort_by(bd.Axis.Z)[-1].edges(), P.GM_POCKET_R)
     slot = bd.fillet(rect(stop - P.GM_STOP_T - 1, stop + P.GM_STOP_T + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2).vertices(), P.INNER_R)
     slot = plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
     pocket += bd.fillet(slot.faces().sort_by(bd.Axis.Z)[0].edges(), P.INNER_R - 2 * EPS)
-    dz, dw = (P.INNER_R - v for v in P.RELIEF)                 # the same relief along the pocket's floor edges
-    for x in (stop + dw, P.END_X - P.WALL - dw):
-        pocket += bd.Pos(x, 0, P.CAV_BOT + dz) * bd.Rot(90, 0, 0) * bd.Cylinder(P.INNER_R, 2 * hw)
-    for y in (-hw + dw, hw - dw):
-        pocket += cylx(P.INNER_R, stop, P.END_X - P.WALL, y, P.CAV_BOT + dz)
     pocket += cylx(P.GM_BOSS_R, P.END_X - P.WALL - 1, P.END_X + 1)
     pocket += box(P.END_X - P.WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
     body -= both(pocket)
     body -= pocket_box(bx - sx, bx + sx, by - sy, by + sy, P.BAT_FLOOR, P.CAV_BOT + EPS)
     body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
-    body -= skid_key(P.SWITCH_FIT, P.FLOOR_T + EPS)
+    body += skid_key(0, P.KEY_H)
     body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP, lx, ly)
 
     def corner(e):
@@ -195,9 +191,9 @@ def tub():
 
 
 def skid_key(clear, height):
-    """Tapered key of the skid's tab: it centres itself in the tub floor and leaves no sharp root."""
-    base = rect(-P.KEY_HALF_W - clear, P.KEY_HALF_W + clear, P.KEY_Y[0] - clear, P.KEY_Y[1] + clear)
-    return bd.Pos(0, 0, P.BODY_BOT) * bd.extrude(base, height, taper=P.KEY_TAPER)
+    """Tapered key under the tail that sits in the skid's tab: it centres the foot and leaves no sharp root."""
+    base = bd.fillet(rect(-P.KEY_HALF_W - clear, P.KEY_HALF_W + clear, P.KEY_Y[0] - clear, P.KEY_Y[1] + clear).vertices(), 1.5 * P.INNER_R)
+    return bd.mirror(bd.extrude(base, height, taper=P.KEY_TAPER), about=bd.Plane.XY).moved(bd.Location((0, 0, P.BODY_BOT)))
 
 
 def skid():
@@ -206,7 +202,7 @@ def skid():
     plan = rect(-P.FOOT_R, P.FOOT_R, y0, P.STUD_Y) + disc(P.FOOT_R, 0, P.STUD_Y)
     slope = bd.Polyline((y0, P.BODY_BOT - P.TAB_T), (P.STUD_Y - P.FOOT_R, P.FOOT_Z), (y0, P.FOOT_Z), close=True)
     s = plate(plan, P.FOOT_Z, P.BODY_BOT) - bd.extrude(bd.make_face(bd.Plane.YZ * slope), amount=BIG, both=True)
-    return one(s + skid_key(0, P.FLOOR_T - P.SWITCH_FIT))
+    return one(s - skid_key(P.SWITCH_FIT, P.KEY_H + P.SWITCH_FIT / 2))
 
 
 def deck():
@@ -215,7 +211,7 @@ def deck():
     hx, hy = (v / 2 + P.SWITCH_FIT for v in P.SWITCH_SIZE)
     s -= pocket_box(x - hx, x + hx, y - hy, y + hy, 0, BIG)
     vent = box(P.VENT_PCR - P.VENT_W / 2, P.VENT_PCR + P.VENT_W / 2, -P.VENT_L / 2, P.VENT_L / 2, P.DECK_TOP - P.VENT_DEPTH, BIG)
-    return round_inside(one(s - bd.Rot(0, 0, P.LEAD_ANGLE) * vent), is_upright)
+    return round_inside(one(s - bd.Rot(0, 0, P.VENT_ANGLE) * vent), is_upright)
 
 
 def cap():
@@ -247,7 +243,6 @@ def blade():
     f = f + bd.Rot(0, 0, 180) * f + bd.Circle(P.BLADE_HUB_R)
     f = _soften(f, [tip, (-tip[0], -tip[1])], P.BLADE_FILLETS)
     f -= bd.Circle(P.SHAFT_CLEAR_R)
-    f -= bd.PolarLocations(P.BLADE_BOLT_PCR, 4, start_angle=45) * bd.Circle(P.BLADE_BOLT_HOLE / 2)
     f -= bd.PolarLocations(P.BLADE_HOLE_PCR, 2) * bd.Circle(P.BLADE_HOLE_R)
     return one(plate(f, -P.BLADE_T / 2, P.BLADE_T / 2))
 
