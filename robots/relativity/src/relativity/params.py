@@ -54,6 +54,7 @@ CRES_TIP = (23.0, 27.3)
 CRES_HOLE_X = 22.6
 BLADE_NECK = 15.0
 BLADE_YAW = 139.0     # long arm direction at rest, as stopped in the AWS 72 photo
+PHOTO_YAW = {"aws74": 34.7, "aws76": 279.5}   # the same, in the other two photos (camera solve)
 TIP_R = math.hypot(ARM_R, FISH_W / 2)
 BELL_PCD = 9.0
 BELL_BITE = 1.6       # thread used in the bell cap: 0.8 d, short of the stator behind it
@@ -127,7 +128,7 @@ SERVO_SIZE = (23.0, 12.0, 22.7)
 SERVO_EAR = (32.0, 2.5, 6.9)             # span, thickness, height of the ear plane over the servo centre
 SERVO_EAR_PITCH = 27.5
 SERVO_SHAFT_OFF = 5.5
-SERVO_Y, SERVO_Z = -75.6, 22.7
+SERVO_Y, SERVO_Z = -75.35, 22.7
 ARM_PIVOT = (SERVO_Y - SERVO_SHAFT_OFF, SERVO_Z)
 SERVO_X = -(REAR_X - WALL - 0.5) + SERVO_SIZE[2] / 2
 ARM_X = (-REAR_X - 6.2, -REAR_X - 1.4)   # side arm, outboard to inboard
@@ -157,10 +158,10 @@ LOCK_D = 3.2          # safety pin: through the blade's crescent hole into the b
 
 # ------------------------------------------------------------------ screws
 LID_SCREW = "M2x8"
-LID_POST_R = 3.2
+LID_POST_R = 3.0
 LID_POST_H = 9.0
 LID_SCREWS_FRONT = (38.0, -43.0)
-LID_SCREWS_REAR = (15.5, -90.3)
+LID_SCREWS_REAR = (17.4, -90.3)     # tight in the corner: the servo lifts out past the left one
 
 
 # ------------------------------------------------------------------ relations

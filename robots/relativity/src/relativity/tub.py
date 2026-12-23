@@ -85,7 +85,7 @@ def _nose_cuts():
     base = P.NOSE_TOP - P.NOSE_T
     b = P.BEARING
     well = cyl_z(P.WELL_R, 0, 0, 0, base)
-    s = bd.fillet(well.edges().group_by(bd.Axis.Z)[-1], ROUND) + cyl_z(b["od"] / 2, 0, 0, 0, base + b["w"]) + cyl_z(b["bore"], 0, 0, 0, TOP)
+    s = bd.fillet(well.edges().group_by(bd.Axis.Z)[-1], ROUND) + cyl_z(b["od"] / 2, 0, 0, 0, TOP)
     for x, y in P.mount_holes():
         s += cyl_z(P.M2_CLEAR_R, x, y, 0, TOP)
     half_w, drop = 2.5, 5.0     # slot the three phase leads leave through
@@ -98,7 +98,8 @@ def _servo_mount():
     """Two pads behind the servo ears on the left wall."""
     wall = -P.REAR_X + P.WALL / 2
     rise = 4.0      # pad above and below the screw
-    patch = (-P.REAR_X, -P.REAR_X + P.WALL)
+    inside = bd.extrude(_body_plan(P.WALL / 2), TOP)
+    skin = inside - bd.extrude(_body_plan(P.WALL), TOP)
     s = None
     for y in P.servo_screw_y():
         out = math.copysign(1.0, y - P.SERVO_Y)
@@ -108,7 +109,10 @@ def _servo_mount():
         pad = box(wall, P.servo_pad_x(), y0, y1, P.FLOOR_IN - P.FLOOR_T / 2, P.SERVO_Z + rise)
         ends = max(y0 - P.WALL, P.REAR_Y), y1 + P.WALL
         floor = box(-P.REAR_X, P.servo_pad_x() + P.WALL, *ends, P.BELLY_Z, P.FLOOR_IN)
-        p = _wall_piece(pad + floor, *patch, *ends, P.BELLY_Z, P.SERVO_Z + rise + P.WALL)
+        if out < 0:
+            floor += box(-P.REAR_X, P.servo_pad_x() + P.WALL, P.REAR_Y, P.REAR_Y + P.WALL, P.BELLY_Z, P.SERVO_Z + rise + P.WALL)
+        wall_part = skin & box(-TOP, wall + 2 * P.WALL, *ends, P.BELLY_Z, P.SERVO_Z + rise + 2 * P.WALL)
+        p = soften(wall_part + pad + floor) & inside
         s = p if s is None else s + p
     return s
 
@@ -172,11 +176,6 @@ def _shell():
     return outer + _nose() - _cavity()
 
 
-def _wall_piece(feature, x0, x1, y0, y1, z0, z1):
-    """A feature with the patch of wall it grows from, its root filleted while the shape is still simple."""
-    return soften(box(x0, x1, y0, y1, z0, z1) + feature)
-
-
 def _belly_plan():
     """Footprint of the right side at belly height, corner webs included."""
     plan = _body_plan() + _guard_plan() + _rear_wall_plan() + _drive_rib_plan()
@@ -194,19 +193,41 @@ def _guard_coves():
     return bd.fillet(root, ROUND) & bd.extrude(_belly_plan(), TOP) & prism_x(P.GUARD_SIDE, 0, TOP)
 
 
+def _cove_bar(length, turn):
+    """Rounded filler for an inside corner that opens by `turn` degrees beyond a right angle: a wall at y = 0 facing +y
+    over a ledge that falls away from it. Runs along x from 0."""
+    t = math.radians(turn)
+    zc = ROUND * (1 / math.cos(t) - math.tan(t))
+    ty, tz = ROUND * (1 - math.sin(t)), zc - ROUND * math.cos(t)
+    block = prism_x([(-P.SKIN, -P.CLR), (-P.SKIN, zc), (0, zc), (ty, tz), (ty, tz - P.CLR)], 0, length)
+    return block - cyl_x(ROUND, ROUND, zc, -1, length + 1)
+
+
 def _lid_corner_cove():
-    """Round where the guard's front edge rises from the bay wall beside the lid."""
+    """Round where the guard rises from the bay wall beside the lid: along its front edge, round the corner, and back
+    along its inner face."""
     y, z = P.GUARD_Y0, P.lid_top(P.GUARD_Y0) - P.LID_T
-    x0 = P.guard_face_x(y) - P.GUARD_T
-    block = box(x0, P.FLANK_X, y - P.SKIN, y + ROUND, z - P.WALL, z + ROUND)
-    return block - cyl_x(ROUND, y + ROUND, z + ROUND, 0, P.NOSE_R * 4)
+    x = P.guard_face_x(y) - P.GUARD_T
+    ahead, behind = (P.lid_slope(y + side * P.WALL) for side in (1, -1))
+    yaw = math.degrees(math.atan2(P.guard_face_x(y) - P.guard_face_x(y - P.WALL), P.WALL))
+    corner = bd.Pos(x, y, z)
+    front = corner * bd.Pos(-ROUND, 0, 0) * _cove_bar(P.GUARD_T + 2 * ROUND, -ahead)
+
+    def side(slope, y0, y1):
+        bar = bd.Rot(0, 0, 90 - yaw) * bd.Pos(y0, 0, 0) * _cove_bar(y1 - y0, 0)
+        return corner * bd.Rot(slope, 0, 0) * bar
+    back = side(behind, -2 * P.WALL, ROUND) & box(0, TOP, P.REAR_Y, y, 0, TOP)     # over the web behind the wall too
+    at_corner = front & side(ahead, 0, 2 * ROUND)
+    past = front & box(x, TOP, y - P.WALL, y + P.WALL, 0, TOP)
+    return (back + at_corner + past) & bd.extrude(_belly_plan(), TOP)
 
 
 def _drive_rib_plan():
     """Upright rib on the outside of the bay wall: gearbox cradle on top, thread of the guide screw below."""
     half, _, _ = P.motor_box()
     x0 = P.REAR_X - P.WALL / 2
-    return bd.Pos((x0 + P.GUIDE_SEAT_X) / 2, P.CAM_Y) * bd.Rectangle(P.GUIDE_SEAT_X - x0, 2 * (half + P.WALL))
+    rib = bd.Pos((x0 + P.GUIDE_SEAT_X) / 2, P.CAM_Y) * bd.Rectangle(P.GUIDE_SEAT_X - x0, 2 * (half + P.WALL))
+    return rib - _body_plan(P.WALL / 2)
 
 
 def _drive_rib():
@@ -231,9 +252,10 @@ def _corner_webs():
 
 def tub():
     s = _shell()
+    s += both(_lid_corner_cove())
     s += both(_drive_rib())
     s += both(_guard_with_bosses() + _well_rear_wall())
-    s += both(_corner_webs() + _guard_coves() + _lid_corner_cove())
+    s += both(_corner_webs() + _guard_coves())
     s += _servo_mount()
     s += _floor_ribs()
     s -= _nose_cuts() + _arm_slots()
@@ -244,12 +266,13 @@ def _floor_ribs():
     """Rib frames for the pack and boards on a patch of floor."""
     room = bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_room_plan(L.screw_sites()), TOP)
     s = None
+    gap = P.ESC_SIZE[0] / 2 - 2 * P.FENCE_T     # the front rib stays clear of the nose ring
     for at, size in ((P.BATTERY_AT, P.BATTERY_SIZE), (P.ESC_AT, P.ESC_SIZE), (P.RX_AT, P.RX_SIZE)):
         x, y, _ = at
         margin = P.FENCE_CLR + P.FENCE_T
         hx, hy = size[0] / 2 + margin, size[1] / 2 + margin
         slab = box(x - hx, x + hx, y - hy, y + hy, P.BELLY_Z, P.FLOOR_IN)
-        piece = soften(slab + _fence(at, size) - cyl_z(P.NOSE_R + 3 * ROUND, 0, 0, P.FLOOR_IN, TOP), radii=(P.CLR,)) & room
+        piece = soften(slab + _fence(at, size) - box(-gap, gap, -P.NOSE_R - 3 * ROUND, 0, P.FLOOR_IN, TOP), radii=(P.CLR,)) & room
         s = piece if s is None else s + piece
     return s
 

@@ -7,7 +7,7 @@ from .shapes import both, box, poly, prism_x, prism_z, soften
 
 def outline_half():
     """Right half of the lid in plan."""
-    corner = 2.0    # clears the rounded root of the guard
+    corner = 3.0    # clears the rounded root of the guard
     front, side = (0, P.LID_Y0), (P.SHOULDER_X, P.LID_Y0)
     return [front, side, (P.FLANK_X, P.GUARD_Y0 + corner), (P.FLANK_X - corner, P.GUARD_Y0 + P.CLR), (P.WELL_X0, P.GUARD_Y0 - 1.0), (P.REAR_X, P.CREASE_Y),
             (P.REAR_X, P.REAR_Y), (0, P.REAR_Y)]

@@ -4,8 +4,9 @@
   "kind": "bar",
   "axis": "z",
   "position": "front",
-  "width_frac": 0.5,
-  "teeth": 2
+  "width_frac": 0.89,
+  "teeth": 2,
+  "width_frac_source": "three-photo camera solve: blade 85 mm tip to tip (long arm 49.4 + crescent 35.6 from the axis) over 95 mm across the guards; replaces the automatic 0.5"
  },
  "wheels": 0,
  "source": "read from photos",
@@ -19,5 +20,15 @@
   "relativity.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
   "relativity.aws74.webp": "same flank and guard as AWS 72 is towards the camera; solved camera azimuth 34, elevation 27"
  },
- "wheels_source": "AWS wiki page text: 'an undercutter bar-using shufflebot'; page category Walkerbots. The black round parts in the rear wells of all three photos are stacked cam-driven feet, not tyres. Replaces the automatic label 2."
+ "wheels_source": "AWS wiki page text: 'an undercutter bar-using shufflebot'; page category Walkerbots. The black round parts in the rear wells of all three photos are stacked cam-driven feet, not tyres. Replaces the automatic label 2.",
+ "build": {
+  "relativity.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "same robot, blade stopped at another angle: long arm at 34.7 degrees from the robot's right in the camera solve, 139 in AWS 72"
+  },
+  "relativity.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "why": "same robot, blade stopped at another angle: long arm at 279.5 degrees from the robot's right in the camera solve, 139 in AWS 72"
+  }
+ }
 }

@@ -35,7 +35,7 @@
    ],
    "color": "#17181a",
    "solid_fraction": 1.0,
-   "label": "one-piece printed tub: nose, electronics bay, foot wells and wheel-arch guards"
+   "label": "one-piece printed tub: nose, electronics bay, foot wells and guards"
   },
   {
    "id": "lid",
@@ -63,6 +63,114 @@
    "color": "#222428",
    "solid_fraction": 1.0,
    "label": "screwed lid with the switch window"
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "retained_reason": "printed vinyl sticker on the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "eye_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#f2f2f0",
+   "parent": "lid",
+   "label": "googly eye sticker"
+  },
+  {
+   "id": "pupil_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "retained_reason": "printed vinyl sticker on the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "pupil_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#17181a",
+   "parent": "lid",
+   "label": "googly eye sticker"
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "retained_reason": "printed vinyl sticker on the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "eye_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#f2f2f0",
+   "parent": "lid",
+   "label": "googly eye sticker"
+  },
+  {
+   "id": "pupil_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "retained_reason": "printed vinyl sticker on the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "pupil_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#17181a",
+   "parent": "lid",
+   "label": "googly eye sticker"
   },
   {
    "id": "blade",
@@ -763,7 +871,7 @@
     ],
     "pivot": [
      -21.099999999999998,
-     -81.1,
+     -80.85,
      22.7
     ],
     "min": 0,
@@ -807,7 +915,7 @@
    "catalog": "servo_cs07",
    "at": [
     -5.85,
-    -75.6,
+    -75.35,
     22.7
    ],
    "rot": [
@@ -832,7 +940,7 @@
     0
    ],
    "retained": "strap",
-   "retained_reason": "hook-and-loop strap through the two floor slots, between the printed end stops"
+   "retained_reason": "hook-and-loop patch between pack and floor, inside the printed rib frame"
   },
   {
    "id": "weapon_esc",
@@ -970,7 +1078,7 @@
    "id": "lid_2",
    "designation": "M2x8",
    "at": [
-    15.5,
+    17.4,
     -90.3,
     44.5035
    ],
@@ -1006,7 +1114,7 @@
    "id": "lid_3",
    "designation": "M2x8",
    "at": [
-    -15.5,
+    -17.4,
     -90.3,
     44.5035
    ],
@@ -1495,7 +1603,7 @@
    "designation": "M2x8",
    "at": [
     -11.5,
-    -61.85,
+    -61.6,
     22.7
    ],
    "dir": [
@@ -1531,7 +1639,7 @@
    "designation": "M2x8",
    "at": [
     -11.5,
-    -89.35,
+    -89.1,
     22.7
    ],
    "dir": [
@@ -1567,7 +1675,7 @@
    "designation": "M2x12",
    "at": [
     -25.9,
-    -81.1,
+    -80.85,
     22.7
    ],
    "dir": [
@@ -1631,7 +1739,7 @@
    "a": "battery",
    "b": "tub",
    "method": "velcro",
-   "reason": "hook-and-loop strap through the tub floor slots"
+   "reason": "hook-and-loop patch between pack and floor"
   },
   {
    "a": "weapon_esc",

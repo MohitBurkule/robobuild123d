@@ -7,6 +7,8 @@ from . import params as P
 from .shapes import box, cyl_x, soften
 
 EYE_R = 5.0
+EYE_CORNER = 4.8     # nearly round: the eye turns close behind the drive rib
+LIP_CUT = 1.8        # squares off the thin lips at the mouth of the horn slot
 
 
 def _link(a, b):
@@ -21,8 +23,7 @@ def arm():
     """World frame, stowed. The eye has an upright slot for the servo horn."""
     x0, x1 = P.ARM_X
     y, z = P.ARM_PATH[-1]
-    corner = 1.5
-    side = bd.Pos(*P.ARM_PIVOT) * bd.RectangleRounded(2 * EYE_R, 2 * EYE_R, corner)
+    side = bd.Pos(*P.ARM_PIVOT) * bd.RectangleRounded(2 * EYE_R, 2 * EYE_R, EYE_CORNER)
     for a, b in zip(P.ARM_PATH, P.ARM_PATH[1:]):
         side += _link(a, b)
     s = bd.extrude(bd.Plane.YZ.offset(x0) * side, x1 - x0)
@@ -32,7 +33,8 @@ def arm():
     eye = soften(s)
     top = z + P.HORN_W / 2
     slot = _shank(P.HORN_W + 2 * P.PRESS, x1 - P.KEY_H, x1 + 2 * P.KEY_R, z - 2 * EYE_R, top + P.PRESS)
-    return eye - slot - cyl_x(P.M2_CLEAR_R, y, z, x0, x1)
+    foot = box(x0, x1, y - EYE_R, y + EYE_R, z - EYE_R, z - EYE_R + LIP_CUT)
+    return eye - slot - foot - cyl_x(P.M2_CLEAR_R, y, z, x0, x1)
 
 
 def _shank(width, x0, x1, z0, z1):

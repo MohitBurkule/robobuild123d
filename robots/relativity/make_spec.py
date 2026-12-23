@@ -33,9 +33,20 @@ def printed(pid, kind, material="nylon", color=BLACK, orient="+z", **kw):
 def body_parts():
     return [
         printed("tub", "structure", solid_fraction=1.0,
-                label="one-piece printed tub: nose, electronics bay, foot wells and wheel-arch guards"),
+                label="one-piece printed tub: nose, electronics bay, foot wells and guards"),
         printed("lid", "structure", solid_fraction=1.0, color=DARK, label="screwed lid with the switch window"),
-    ]
+    ] + stickers()
+
+
+def stickers():
+    """Googly eyes on the lid."""
+    out = []
+    for s, _ in SIDES:
+        for part, color in (("eye", WHITE), ("pupil", BLACK)):
+            out.append({"id": f"{part}_{s}", "kind": "other", "material": "tape", "process": "laser", "retained_reason": "printed vinyl sticker on the lid",
+                        "shape": model(f"{part}_{s}"), "at": [0, 0, 0], "rot": [0, 0, 0], "color": color, "parent": "lid",
+                        "label": "googly eye sticker"})
+    return out
 
 
 def weapon_parts():
@@ -115,7 +126,7 @@ def servo_rot():
 def electronics():
     return [
         {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": r3(P.BATTERY_AT), "rot": [0, 0, 0], "retained": "strap",
-         "retained_reason": "hook-and-loop strap through the two floor slots, between the printed end stops"},
+         "retained_reason": "hook-and-loop patch between pack and floor, inside the printed rib frame"},
         {"id": "weapon_esc", "kind": "esc", "catalog": P.WEAPON_ESC, "at": r3(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
          "retained_reason": "foam pad under the board, between the nose ring and the battery stop"},
         {"id": "drive_rx", "kind": "esc", "catalog": P.DRIVE_RX, "at": r3(P.RX_AT), "rot": [0, 0, 90], "retained": "adhesive",
@@ -176,7 +187,7 @@ def connections():
         link("weapon_shaft", "nose_bearing", "press_fit", "2 mm shaft end runs in the MR52 inner race above the motor"),
         link("nose_bearing", "tub", "press_fit", "MR52 outer race pressed into the nose plate, trapped by the motor base"),
         link("switch", "lid", "press_fit", "switch body pressed into the lid window, glue fillet behind it"),
-        link("battery", "tub", "velcro", "hook-and-loop strap through the tub floor slots"),
+        link("battery", "tub", "velcro", "hook-and-loop patch between pack and floor"),
         link("weapon_esc", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 5 g board", mechanical_key=True),
         link("drive_rx", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 2.3 g board", mechanical_key=True),
         link("horn", "servo", "shaft", "splined horn on the servo output, horn screw through it", mechanical_key=True),
@@ -244,8 +255,30 @@ def build():
     }
 
 
-if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w") as fh:
-        json.dump(build(), fh, indent=1)
+def stopped_at(spec, photo, yaw):
+    """The same robot with its blade stopped where `photo` shows it; only the rotor turns."""
+    turn = yaw - P.BLADE_YAW
+    c, k = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    for p in spec["parts"]:
+        if p["id"] == ROTOR:
+            p["rot"] = [0, 0, yaw]
+    for f in spec["fasteners"]:
+        if ROTOR in (f.get("through") or []):
+            for key in ("at", "dir"):
+                x, y, z = f[key]
+                f[key] = r3((c * x - k * y, k * x + c * y, z))
+    spec["reference"] = [r for r in spec["reference"] if photo in r["image"]]
+    return spec
+
+
+def write(name, spec):
+    with open(os.path.join(HERE, name), "w") as fh:
+        json.dump(spec, fh, indent=1)
         fh.write("\n")
-    print("spec.json written")
+    print(name, "written")
+
+
+if __name__ == "__main__":
+    write("spec.json", build())
+    for photo, yaw in P.PHOTO_YAW.items():
+        write(f"spec_{photo}.json", stopped_at(build(), photo, yaw))
