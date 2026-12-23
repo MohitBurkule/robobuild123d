@@ -6,6 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+from math import radians, tan  # noqa: E402
+
 import build123d as b  # noqa: E402
 
 import sh_params as P  # noqa: E402
@@ -35,6 +37,20 @@ def cylx(x0, x1, y, z, r):
     return cyl((min(x0, x1), y, z), (1, 0, 0), r, abs(x1 - x0))
 
 
+def bore(p, d, r, depth, lead=1.0):
+    """Blind hole with a ball end, so its bottom has no notch; starts `lead` before p."""
+    axis, p = b.Vector(*d).normalized(), b.Vector(*p)
+    end = p + axis * (depth - r)
+    return cyl(tuple(p - axis * lead), tuple(axis), r, depth - r + lead) + b.Pos(*end) * b.Sphere(r)
+
+
+def counterbore(p, d, length):
+    """Well for a button head, its floor corner rounded; opens along d."""
+    well = cyl(p, d, P.CBORE_D / 2, length)
+    floor = min(well.edges().filter_by(b.GeomType.CIRCLE), key=lambda e: (e.arc_center - b.Vector(*p)).length)
+    return b.fillet([floor], P.NOTCH_R)
+
+
 def both(shape):
     """The shape and its mirror image across x = 0."""
     return shape + shape.mirror(b.Plane.YZ)
@@ -42,6 +58,51 @@ def both(shape):
 
 def plate_pt(x, s, out=0.0):
     return (x, *P.on_plate(s, out))
+
+
+def notches(body):
+    """Concave edges: straight or curved inside corners sharper than NOTCH_TURN."""
+    faces = {}
+    for f in body.faces():
+        for e in f.edges():
+            faces.setdefault(hash(e), []).append((e, f))
+    out = []
+    for pair in faces.values():
+        if len(pair) != 2:
+            continue
+        (e, f1), (_, f2) = pair
+        p = e.position_at(0.5)
+        n1, n2 = f1.normal_at(p), f2.normal_at(p)
+        if n1.get_angle(n2) < P.NOTCH_TURN:
+            continue
+        u = n1.cross(e.tangent_at(0.5))
+        if not f1.is_inside(p + u * EPS, EPS / 10):
+            u = u * -1
+        if u.dot(n2) > EPS:
+            out.append(e)
+    return out
+
+
+def soften(body):
+    """Round every inside corner of a print in one kernel call, leaving out the few edges it refuses together."""
+    def rounded(edges):
+        try:
+            new = body.fillet(P.NOTCH_R, edges)
+        except Exception:  # noqa: BLE001 - the kernel refuses some sets of corners
+            return None
+        return new if new.is_valid and len(new.solids()) == 1 else None
+
+    best, taken = body, []
+    queue = [notches(body)]
+    while queue:
+        group = queue.pop(0)
+        new = rounded(taken + group) if group else None
+        if new is not None:
+            best, taken = new, taken + group
+        elif len(group) > 1:
+            half = len(group) // 2
+            queue[:0] = [group[:half], group[half:]]
+    return best
 
 
 def solid(part):
@@ -76,32 +137,47 @@ def plate():
     return body
 
 
+def fork_profile():
+    r, rest = P.FORK_TAB, P.BASE_Z1 + P.EASE
+    (by, bz), (ty, tz) = P.FORK_BOLT, P.FORK_TIP
+    top = [(ty, tz), (ty, tz + P.FORK_BLUNT), P.FORK_BARB, P.FORK_NOTCH, P.FORK_BEND, P.on_plate(P.SLOT_S - P.PLATE_T * 1.5),
+           (by, bz + r), (by - r, bz + r)]
+    return top, [(by - r, rest), (by + r, rest), P.FORK_HEEL, P.FORK_BELLY]
+
+
 def fork(side=1):
-    r = P.FORK_TAB
-    by, bz = P.FORK_BOLT
-    ty, tz = P.FORK_TIP
-    rest = P.BASE_Z1 + P.EASE
-    pts = [(ty, tz), (ty, tz + P.FORK_BLUNT), P.FORK_BARB, P.FORK_NOTCH, P.FORK_BEND, P.on_plate(P.SLOT_S - P.PLATE_T * 1.5), (by, bz + r), (by - r, bz + r),
-           (by - r, rest), (by + r, rest), P.FORK_HEEL, P.FORK_BELLY]
+    top, low = fork_profile()
     x = side * P.FORK_X
-    body = prism(pts, x - P.FORK_T / 2, x + P.FORK_T / 2)
+    body = prism(top + low, x - P.FORK_T / 2, x + P.FORK_T / 2)
     sharp = [e for e in body.edges().filter_by(b.Axis.X) if min(abs(e.center().Y - q[0]) + abs(e.center().Z - q[1])
                                                            for q in (P.FORK_NOTCH, P.FORK_BEND)) < EPS]
     body = b.fillet(sharp, P.PLATE_T / 2)
-    return body - cylx(x - P.FORK_T, x + P.FORK_T, by, bz, P.M2_CLEAR / 2)
+    return body - cylx(x - P.FORK_T, x + P.FORK_T, *P.FORK_BOLT, P.M2_CLEAR / 2)
+
+
+def fork_slot():
+    """Room for the forks to drop out of the belly: their top edge plus a slip fit, open below."""
+    top = [(y, z + P.NOTCH_R + P.EASE) for y, z in fork_profile()[0][4:]]
+    top[-1] = (top[-1][0] - P.NOTCH_R - P.EASE, top[-1][1])
+    x, w = P.FORK_X, P.FORK_T / 2 + P.EASE
+    slot = prism(top + [(top[-1][0], 0), (top[0][0], 0)], x - w, x + w)
+    roof = [e for e in slot.edges() if e.center().Z > P.FORK_BOLT[1] - P.FORK_TAB and abs(abs(e.center().X - x) - w) < EPS
+            and abs(e.tangent_at(0.5).Z) < 0.9]
+    return both(b.fillet(roof, P.NOTCH_R))
 
 
 def foot(side=1):
-    root, top = P.on_plate(0), P.on_plate(P.FOOT_S)
+    top = P.on_plate(P.FOOT_S)
     lift = P.on_plate(P.FOOT_S, P.FOOT_PAD_T)
-    wedge = prism([(root[0], P.FOOT_TIP_Z), root, top, lift, (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)], P.FOOT_X0, P.FOOT_X1)
+    heel = P.on_plate((P.FOOT_TIP_Z - P.PLATE_Z0) / P.PLATE_N[1])
+    wedge = prism([heel, top, lift, (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)], P.FOOT_X0, P.FOOT_X1)
     s0, s1 = P.FOOT_SCREWS[0][1] - P.FOOT_RIM, P.FOOT_SCREWS[1][1] + P.FOOT_RIM
     pad = prism([P.on_plate(s0), P.on_plate(s1), P.on_plate(s1, P.FOOT_PAD_T), P.on_plate(s0, P.FOOT_PAD_T)],
                 P.FOOT_PAD_X, P.FOOT_X0 + 1)
-    body = wedge + pad
+    body = soften(wedge + pad)
     for x, s in P.FOOT_SCREWS:
         body -= cyl(plate_pt(x, s, P.FOOT_PAD_T * 2), [-c for c in P.PLATE_N], P.M2_CLEAR / 2, P.FOOT_S)
-        body -= cyl(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N, P.HEAD_D / 2, P.FOOT_S)
+        body -= counterbore(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N, P.FOOT_S)
     return body if side > 0 else body.mirror(b.Plane.YZ)
 
 
@@ -190,25 +266,30 @@ def around(at, size, gap, z0, z1):
 
 def lid():
     t = P.WALL
-    body = prism(lid_outline(), -P.LID_X, P.LID_X)
     hollow = prism(lid_outline(t), -P.LID_X + t, P.LID_X - t)
     for x, y in P.lid_screws():
-        hollow -= cyl((x, y, 0), (0, 0, 1), P.BOSS_D / 2, BIG)
-    hollow -= around(P.SWITCH_AT, P.SWITCH, P.FIT + P.STOP_T, 0, BIG)
-    body -= hollow + around(P.SWITCH_AT, P.SWITCH, P.FIT, 0, P.SWITCH_AT[2] + P.SWITCH[2] / 2 + P.EASE)
+        side = 1 if x > 0 else -1
+        hollow -= bx(x - side * P.LUG, side * P.LID_X, P.REAR_Y, P.LID_Y0, 0, BIG)
+    half = P.SWITCH[0] / 2 + P.FIT + P.STOP_T
+    hollow -= bx(P.SWITCH_AT[0] - half, P.SWITCH_AT[0] + half, P.REAR_Y, P.LID_Y0, 0, BIG)
+    body = soften(solid(prism(lid_outline(), -P.LID_X, P.LID_X) - hollow))
+    body -= around(P.SWITCH_AT, P.SWITCH, P.FIT, 0, P.SWITCH_AT[2] + P.SWITCH[2] / 2 + P.EASE)
     sx, sy, sz = P.SWITCH_AT
     tabs = bx(sx - P.STOP_T, sx + P.STOP_T, sy - P.SWITCH[1], sy + P.SWITCH[1], sz, BIG)
     tabs -= bx(sx - P.POST, sx + P.POST, sy - P.SWITCH[1] / 2 + P.SWITCH_LIP, sy + P.SWITCH[1] / 2 - P.SWITCH_LIP, 0, BIG)
     body -= around(P.SWITCH_AT, P.SWITCH, P.EASE, 0, BIG) - tabs
     for x, y in P.lid_screws():
         body -= cyl((x, y, 0), (0, 0, 1), P.M2_CLEAR / 2, BIG)
-        body -= cyl((x, y, P.DECK_Z + P.LID_SEAT), (0, 0, 1), P.HEAD_D / 2, BIG)
+        seat, rise = P.DECK_Z + P.LID_SEAT, P.BOSS_D
+        body -= b.Pos(x, y, seat + P.CSK_K / 2) * b.Cone(P.M2_CLEAR / 2, P.CSK_D / 2, P.CSK_K)
+        body -= b.Pos(x, y, seat + P.CSK_K + rise / 2) * b.Cone(P.CSK_D / 2, P.CSK_D / 2 + rise * tan(radians(P.CSK_DRAFT)), rise)
     return body
 
 
 def wheel_well():
     r = P.WHEEL_R + P.WHEEL_GAP
-    return bx(P.MOUNT_X, P.SIDE_X - P.PANEL_T, P.WHEEL_Y - r, P.WHEEL_Y + r, -1, P.DECK_Z * 2)
+    well = bx(P.MOUNT_X, P.SIDE_X - P.PANEL_T, P.WHEEL_Y - r, P.WHEEL_Y + r, -1, P.DECK_Z * 2)
+    return b.fillet(well.edges().filter_by(b.Axis.Z).group_by(b.Axis.Y)[-1], P.NOTCH_R)
 
 
 def esc_stops(gap=0.0):
@@ -225,8 +306,7 @@ def esc_stops(gap=0.0):
 def baseplate():
     """Belly plate with the posts that carry the battery, the ESC and the three motors."""
     x, z0, z1 = P.SIDE_X, P.BASE_Z0, P.BASE_Z1
-    lip = P.PLATE_Z0 - P.PLATE_T * P.PLATE_N[-1] - P.EASE     # stays below the plate's lower back edge
-    body = bx(-x, x, P.REAR_Y, -P.PLATE_T - P.EASE, z0, z1) + bx(-x, x, P.REAR_Y, 0, z0, lip) - both(wheel_well())
+    body = bx(-x, x, P.REAR_Y, -P.PLATE_T - P.EASE, z0, z1) - both(wheel_well())
     bxh, byh = P.BAT[0] / 2 + P.EASE, P.BAT[1] / 2 + P.EASE
     esc_z = P.ESC_AT[2] - P.ESC[2] / 2 - P.EASE / 2
     ey = P.ESC[1] / 2 - P.POST
@@ -241,7 +321,8 @@ def baseplate():
         body += both(bx(px - P.STOP_T / 2, px + P.STOP_T / 2, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, z0, under))
     gx = P.ARM_MOTOR_X + P.N10_FACE
     body += bx(gx - P.POST, gx - P.STOP_T, P.ARM_MOTOR_Y - P.POST, P.ARM_MOTOR_Y + P.POST, z0, P.ARM_MOTOR_Z - P.N10_H / 2 - P.EASE)
-    body -= both(bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, 1, 0, z1 + 1))
+    slot = bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, 1, 0, z1 + 1)
+    body -= both(b.fillet(slot.edges().filter_by(b.Axis.Z).group_by(b.Axis.Y)[0], P.NOTCH_R))
     for px, py in P.base_screws():
         body -= cyl((px, py, 0), (0, 0, 1), P.M2_CLEAR / 2, z1 * 2)
         body -= b.Pos(px, py, z0 + P.CSK_K / 2) * b.Cone(P.CSK_D / 2, P.M2_CLEAR / 2, P.CSK_K)
@@ -253,26 +334,40 @@ def inward(x, s, r, depth, start):
     return cyl(plate_pt(x, s, -start), [-c for c in P.PLATE_N], r, depth - start)
 
 
+def drive_room():
+    """Space for one drive motor, open below."""
+    w = P.N10_W / 2 + P.POCKET_EASE
+    return bx(P.MOTOR_X - P.N10_BACK - P.POCKET_EASE, P.MOTOR_X + P.N10_FACE + P.POCKET_EASE, P.WHEEL_Y - w, P.WHEEL_Y + w, 0,
+              P.AXLE_Z + P.N10_H / 2 + P.POCKET_TOP)
+
+
+def arm_room():
+    w = P.N10_W / 2 + P.POCKET_EASE
+    return bx(P.ARM_MOTOR_X - P.N10_BACK - P.POCKET_EASE, P.ARM_MOTOR_X + P.N10_FACE + P.POCKET_EASE, P.ARM_MOTOR_Y - w, P.ARM_MOTOR_Y + w, 0,
+              P.DECK_Z - P.SKIN)
+
+
+def pocket_low():
+    """The pocket walls stop just above the ESC and its posts."""
+    return P.ESC_AT[2] + P.ESC[2] / 2 + P.EASE
+
+
 def drive_pocket():
     """Walls round one drive motor, hanging from the deck (left side is the mirror)."""
-    t, w = P.POCKET_T, P.N10_W / 2 + P.EASE
-    x0, x1 = P.MOTOR_X - P.N10_BACK - P.EASE, P.MOUNT_X - P.WALL
-    y, top = P.WHEEL_Y, P.AXLE_Z + P.N10_H / 2 + P.EASE
-    low = P.AXLE_Z - P.N10_H / 4
-    walls = bx(x0 - t, x1, y - w - t, y + w + t, low, P.DECK_Z - P.SKIN) - bx(x0 - t - 1, x1, y - w, y + w, 0, top)
-    walls -= bx(x0 - t - 1, x1, y - w, y + w, top + t, P.DECK_Z)
-    end = bx(x0 - t, x0, y - w, y + w, P.ESC_AT[2], top + t)
-    return walls + end - bx(x0 - t - 1, x0, y - P.POST, y + P.POST, 0, P.AXLE_Z + P.POST)
+    t, room = P.POCKET_T, drive_room().bounding_box()
+    top = room.max.Z + t
+    walls = bx(room.min.X - t, P.MOUNT_X - 1, room.min.Y - t, room.max.Y + t, pocket_low(), P.DECK_Z - P.SKIN)
+    walls -= bx(room.min.X - t - 1, P.MOUNT_X, room.min.Y, room.max.Y, top, P.DECK_Z)
+    walls -= bx(P.GEAR_X0 - P.GAP, P.MOUNT_X, room.max.Y, 0, 0, P.DECK_Z)     # the pinion turns here
+    return walls - bx(room.min.X - t - 1, room.min.X + 1, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, 0, room.max.Z)
 
 
 def arm_pocket():
-    t, w = P.POCKET_T, P.N10_W / 2 + P.EASE
-    x0, x1 = P.ARM_MOTOR_X - P.N10_BACK - P.EASE, P.ARM_MOTOR_X + P.N10_FACE + P.EASE
-    y, z = P.ARM_MOTOR_Y, P.ARM_MOTOR_Z
-    low = P.ESC_AT[2] + P.ESC[2] / 2 + P.EASE
-    body = bx(x0 - t, x1 + t, y - w - t, y + w + t, low, P.DECK_Z - P.SKIN) - bx(x0, x1, y - w, y + w, 0, P.DECK_Z)
+    t, room = P.POCKET_T, arm_room().bounding_box()
+    y, z, x1 = P.ARM_MOTOR_Y, P.ARM_MOTOR_Z, room.max.X
+    body = bx(room.min.X - t, P.GEAR_X0 - P.GAP, room.min.Y - t, room.max.Y + t, pocket_low(), P.DECK_Z - P.SKIN)
     body -= bx(x1 - 1, x1 + t + 1, y - P.BUSH_R, y + P.BUSH_R, 0, z) + cylx(x1 - 1, x1 + t + 1, y, z, P.BUSH_R)
-    return body - bx(x0 - t - 1, x0 + 1, y - P.POST, y + P.POST, 0, z + P.POST)
+    return body - bx(room.min.X - t - 1, room.min.X + 1, y - P.POST, y + P.POST, 0, z + P.POST)
 
 
 def bosses():
@@ -285,80 +380,68 @@ def bosses():
     return body
 
 
-def insert_bosses():
-    """Solid bosses for every heat-set insert, before their bores."""
-    r, deep = P.BOSS_D / 2, P.M2_INSERT_L + P.INSERT_DEEP
-    body = b.Part()
-    for x, s in P.plate_holes():
-        body += inward(x, s, r, P.PLATE_T + deep + 1, P.PLATE_T)
-    for x, y in P.base_screws():
-        body += cyl((x, y, P.BASE_Z1), (0, 0, 1), r, deep + 1)
-        wall = P.SIDE_X - P.PANEL_T
-        if abs(x) + r > wall - 1:
-            sx = 1 if x > 0 else -1
-            body += bx(x, sx * wall, y - r, y + r, P.BASE_Z1, P.BASE_Z1 + deep + 1)
-        if y - r < P.REAR_Y + P.INSIDE:
-            body += bx(x - r, x + r, P.REAR_Y + 1, y, P.BASE_Z1, P.BASE_Z1 + deep + 1)
-    for x, y in P.lid_screws():
-        body += cyl((x, y, P.DECK_Z - deep - 1), (0, 0, 1), r, deep + 1)
+def insert_blocks():
+    """Solid blocks for every heat-set insert, run into the nearest walls so nothing stands alone."""
+    deep = P.M2_INSERT_L + P.INSERT_DEEP + P.WALL
+    wall, z0, g = P.SIDE_X - 1, P.BASE_Z1, P.LUG
+    low = z0 + deep
+    (_, _), (sx, sy), (rx, ry) = P.BASE_SCREWS
+    y1 = P.WHEEL_Y + P.WHEEL_R + P.WHEEL_GAP
+    half = bx(P.CORNER_X0, wall, sy + g, 0, z0, P.HEAD_Z0 + P.POST)
+    half += bx(sx - g, wall, y1 + 1, sy + g, z0, low)
+    half += bx(rx - g, P.MOUNT_X - 1, P.REAR_Y + 1, ry + g, z0, low)
+    lx = P.LID_SCREW_X
+    half += bx(lx - g, P.MOUNT_X - 1, P.REAR_Y + 1, drive_room().bounding_box().min.Y, P.DECK_Z - deep, P.DECK_Z - 1)
+    half += bx(P.MOUNT_X - P.WALL, wall, y1 + 1, 0, P.HEAD_Z0, P.DECK_Z - 1)
     by, bz = P.FORK_BOLT
-    x1 = P.FORK_X - P.FORK_T / 2 - P.EASE
-    rib = cylx(P.RIB_X0, x1, by, bz, r) + bx(P.RIB_X0, x1, by, 0, bz - r, bz + r)
-    return body + both(rib)
+    half += bx(P.RIB_X0, P.FORK_X, by - g, 0, bz - g, bz + g) + bx(P.FORK_X, P.CORNER_X0 + 1, sy + g, 0, z0, P.HEAD_Z0 + P.POST)
+    return both(half)
 
 
 def bores():
-    ri, deep = P.M2_INSERT_D / 2, P.M2_INSERT_L + P.INSERT_DEEP
+    ri, deep = P.M2_INSERT_D / 2, P.M2_INSERT_L + P.INSERT_DEEP + P.EASE
     cut = b.Part()
     for x, s in P.plate_holes():
-        cut += inward(x, s, ri, P.PLATE_T + deep, P.PLATE_T - 1)
+        cut += bore(plate_pt(x, s, -P.PLATE_T), [-c for c in P.PLATE_N], ri, deep)
     for x, y in P.base_screws():
-        cut += cyl((x, y, P.BASE_Z1 - 1), (0, 0, 1), ri, deep + 1)
+        cut += bore((x, y, P.BASE_Z1), (0, 0, 1), ri, deep)
     for x, y in P.lid_screws():
-        cut += cyl((x, y, P.DECK_Z - deep), (0, 0, 1), ri, deep + 1)
+        cut += bore((x, y, P.DECK_Z), (0, 0, -1), ri, deep)
     by, bz = P.FORK_BOLT
     cut += both(cylx(P.RIB_X0 - 1, P.FORK_X, by, bz, ri))
-    cut += both(cylx(P.SIDE_X - P.PANEL_T - 1, P.SIDE_X + 1, by, bz, P.DRIVER_D / 2))
+    cut += both(cylx(P.FORK_X, P.SIDE_X + 1, by, bz, P.DRIVER_D / 2))
     return cut
 
 
 def chassis():
-    """Tub printed deck down: panels, sloped front wall, deck, motor pockets, guards. Open below (base plate)."""
-    x, t = P.SIDE_X, P.WALL
+    """Tub printed deck down: panels, sloped front wall, deck, motor pockets, guards. Open below (belly plate)."""
+    x, t, y0 = P.SIDE_X, P.WALL, P.REAR_Y
     bay_y = P.WHEEL_Y + P.WHEEL_R + P.WHEEL_GAP
-    outer = prism(body_profile(), -x, x) + bx(-P.MOUNT_X, P.MOUNT_X, P.REAR_Y, P.PANEL_Y1 + 1, P.BASE_Z1, P.DECK_Z)
-    w = P.PLATE_W / 2 + P.EASE
-    end = P.PLATE_LEN + P.EASE
-    seat = [P.on_plate(-P.SLOT_W, 1), P.on_plate(end, 1), P.on_plate(end, -P.PLATE_T), P.on_plate(-P.SLOT_W, -P.PLATE_T)]
-    outer -= prism(seat, -w, w)
-    behind = back_of_plate(P.PLATE_T + P.FRONT_WALL)
     roof = P.DECK_Z - P.SKIN
-    cav = both(bx(0, x - P.PANEL_T, bay_y + t, 0, -1, roof)) & behind
-    cav += bx(-P.MOUNT_X + t, P.MOUNT_X - t, P.REAR_Y + t, bay_y + t + 1, -1, roof) & behind
-    body = outer - cav - both(wheel_well())
-    guard = bx(P.SIDE_X - P.PANEL_T, P.GUARD_X, P.REAR_Y - P.TAIL, P.PANEL_Y1 + 1, P.BASE_Z1, P.GUARD_Z)
-    body += both(guard)
-    body -= bx(-BIG, BIG, -BIG, BIG, -BIG, P.BASE_Z1)
-    body -= bx(-w, w, -P.TOE, 1, 0, BIG) + bx(-x, x, -P.TOE / 2, 1, 0, BIG)
-    body += both(drive_pocket()) + arm_pocket() + bosses() + (insert_bosses() & behind & bx(-BIG, BIG, -BIG, BIG, P.BASE_Z1, BIG))
-    body -= bores()
-    mx, mw = P.ARM_MOTOR_X, P.N10_W / 2 + P.EASE
-    body -= bx(mx - P.N10_BACK - P.EASE, mx + P.N10_FACE + P.EASE, P.ARM_MOTOR_Y - mw, P.ARM_MOTOR_Y + mw, 0, roof)
-    body -= both(bx(P.MOTOR_X - P.N10_BACK - P.EASE, P.MOTOR_X + P.N10_FACE, P.WHEEL_Y - mw, P.WHEEL_Y + mw, 0,
-                    P.AXLE_Z + P.N10_H / 2 + P.EASE))
-    body -= esc_stops(P.EASE)
-    # openings: drive shafts, forks, gear slot, arm shaft, switch and its wires
+    outer = prism(body_profile(), -x, x) + bx(-P.MOUNT_X, P.MOUNT_X, y0, P.PANEL_Y1 + 1, P.BASE_Z1, P.DECK_Z)
+    w, end = P.PLATE_W / 2 + P.EASE, P.PLATE_LEN + P.EASE
+    behind = back_of_plate(P.PLATE_T + P.FRONT_WALL)
+    room = both(bx(0, x - P.PANEL_T, bay_y + t, 0, -1, roof)) + bx(-P.MOUNT_X + t, P.MOUNT_X - t, y0 + t, bay_y + t + 1, -1, roof)
+    solids = both(drive_pocket()) + arm_pocket() + insert_blocks()
+    room = (room & behind) - solids
+    room += both(drive_room()) + arm_room()
+    body = outer - room - both(wheel_well())
+    body += both(bx(x - P.PANEL_T, P.GUARD_X, y0 - P.TAIL, P.PANEL_Y1 + 1, P.BASE_Z1, P.GUARD_Z))
+    body = soften(solid(body + bosses() - bx(-BIG, BIG, -BIG, BIG, -BIG, P.BASE_Z1)))
+    # front plate seat, forks, inserts
+    toe = bx(-w, w, -P.TOE, 1, 0, BIG)
+    toe = b.fillet(toe.edges().filter_by(b.Axis.Z).group_by(b.Axis.Y)[0], P.NOTCH_R)
+    seat = [P.on_plate(-P.SLOT_W, 1), P.on_plate(end, 1), P.on_plate(end, -P.PLATE_T), P.on_plate(-P.SLOT_W, -P.PLATE_T)]
+    body -= prism(seat, -w, w) + toe + bx(-x, x, -P.TOE / 2, 1, 0, BIG)
+    body -= fork_slot() + bores()
+    # drive shafts, gear slot, switch and its wires
     y, z, r = P.WHEEL_Y, P.AXLE_Z, P.BUSH_R
     body -= both(cylx(P.MOUNT_X - t - 1, P.MOUNT_X + 1, y, z, r) + bx(P.MOUNT_X - t - 1, P.MOUNT_X + 1, y - r, y + r, 0, z))
-    fx, ft = P.FORK_X, P.FORK_T / 2 + P.EASE
-    by, bz = P.FORK_BOLT
-    body -= both(bx(fx - ft, fx + ft, by - P.FORK_TAB - 1, 1, 0, bz + P.FORK_TAB + P.EASE))
-    rg = P.GEAR_M * P.GEAR_N / 2 + P.GEAR_M + P.GAP
     gx = (P.GEAR_X0 - P.GAP, P.GEAR_X0 + P.GEAR_T + P.GAP)
-    body -= cylx(*gx, P.SHAFT_Y, P.SHAFT_Z, rg)
-    body -= cylx(*gx, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z, P.GEAR_M * P.PINION_N / 2 + P.GEAR_M + P.GAP)
+    for n, cy, cz in ((P.GEAR_N, P.SHAFT_Y, P.SHAFT_Z), (P.PINION_N, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z)):
+        slot = cylx(*gx, cy, cz, P.GEAR_M * (n / 2 + P.GEAR_ADD) + P.GAP)
+        body -= b.fillet(slot.edges().filter_by(b.GeomType.CIRCLE), P.NOTCH_R)
     body -= cylx(-x, x, P.SHAFT_Y, P.SHAFT_Z, P.SHAFT_D / 2 + P.EASE)
-    body -= around(P.SWITCH_AT, P.SWITCH, P.EASE, P.SWITCH_AT[2] - P.SWITCH[2] / 2, BIG)
     return body - around(P.SWITCH_AT, P.SWITCH, -P.SWITCH_LIP, roof - 1, BIG)
 
 

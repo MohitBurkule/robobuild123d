@@ -36,7 +36,7 @@ def overlap(a, c, depth, reason):
 
 
 # ---- made parts ----
-made("chassis", "structure", "chassis", "nylon", "fdm", "printed tub, open below", volume_mm3=26500, print_orientation="-z", color=BLACK)
+made("chassis", "structure", "chassis", "nylon", "fdm", "printed tub, open below", volume_mm3=30500, print_orientation="-z", color=BLACK)
 made("baseplate", "structure", "baseplate", "nylon", "fdm", "belly plate with the battery, ESC and motor posts", print_orientation="+z", color=BLACK)
 made("lid", "armor", "lid", "nylon", "fdm", "rear top housing over the switch", print_orientation="-z", color=BLACK)
 made("front_plate", "armor", "plate", "aluminium", "laser", "1.5 mm aluminium front plate with two fork slots", color=SILVER)
@@ -110,7 +110,7 @@ for i, (x, y) in enumerate(P.base_screws()):
     screw(f"scr_base{i}", 6, (x, y, P.BASE_Z0), (0, 0, 1), ["baseplate"], f"ins_base{i}", P.BASE_T, "countersunk")
 for i, (x, y) in enumerate(P.lid_screws()):
     heatset(f"ins_lid{i}", (x, y, P.DECK_Z), (0, 0, -1), "chassis")
-    screw(f"scr_lid{i}", 6, (x, y, P.DECK_Z + P.LID_SEAT), (0, 0, -1), ["lid"], f"ins_lid{i}", P.LID_SEAT)
+    screw(f"scr_lid{i}", 6, (x, y, P.DECK_Z + P.LID_SEAT + P.CSK_K), (0, 0, -1), ["lid"], f"ins_lid{i}", P.LID_SEAT + P.CSK_K, "countersunk")
 for s, tag in ((1, "r"), (-1, "l")):
     face = s * (P.FORK_X - P.FORK_T / 2 - P.EASE)
     heatset(f"ins_fork_{tag}", (face, *P.FORK_BOLT), (-s, 0, 0), "chassis")
@@ -131,7 +131,6 @@ join("arm_shaft", "chassis", "shaft", "3 mm steel rod turns in the two printed d
 join("battery", "baseplate", "interlock", "pack stands between the base plate posts with the ESC directly above it", mechanical_key=True)
 join("esc", "baseplate", "interlock", "board rests on four base plate posts and is held down by the arm motor pocket walls", mechanical_key=True)
 join("switch", "lid", "interlock", "switch body sits in a printed lid pocket, the chassis deck closes it from below", mechanical_key=True)
-overlap("arm_gear", "pinion", 0.5, "meshing 0.5 module teeth: the pair turns together, a single-joint sweep moves only one of them")
 
 # ---- wires ----
 for wid, a, c, awg, kind in (("w_bat_sw", "battery.xt30", "switch.in", 22, "power"), ("w_sw_esc", "switch.out", "esc.bat", 22, "power"),
@@ -143,6 +142,8 @@ photos = [{"image": f"reference/stronghold.aws{n}.webp", "mask": f"reference/str
           for n in (72, 74, 76)]
 spec = {"name": "stronghold", "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "generator": "make_spec.py",
         "proven_design": {"robot": "Stronghold (AWS 72, 74, 76)", "source": "https://aws.fandom.com/wiki/Stronghold"},
+        "reference_copy": {"robot": "Stronghold", "source": "AWS wiki photos aws72, aws74, aws76"},
+        "gears": [{"a": "pinion", "b": "arm_gear", "teeth_a": P.PINION_N, "teeth_b": P.GEAR_N, "module": P.GEAR_M}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150}],
         "reference": photos, "teardown": [{"parts": [f"drive_{t}", f"hub_{t}", f"wheel_{t}"], "dir": [0, 0, -1], "reason": "motor with its wheel drops out of the open belly"}

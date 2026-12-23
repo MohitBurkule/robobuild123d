@@ -16,6 +16,9 @@ PLATE_SCREW_S = 29.8       # up the plate face, from its foot
 SLOT_W, SLOT_S, SLOT_R = 5.0, 13.8, 1.5
 
 # ---- print walls ----
+NOTCH_TURN = 45.0          # deg
+NOTCH_R = 1.08             # every inside corner of the prints is rounded to this
+POCKET_EASE, POCKET_TOP = 0.4, 0.6     # motor pockets: room for that radius round the square gearboxes
 EASE = 0.15                # slip fit per side
 WALL = 1.6
 SKIN = 1.6                 # deck / tray skin
@@ -50,12 +53,12 @@ XBAR_Y, XBAR_L, XBAR_T = 12.0, 10.0, 5.0
 ARM_OPEN = 95.0
 
 # ---- arm shaft, gears and arm motor ----
-SHAFT_Y, SHAFT_Z, SHAFT_D = -24.0, 36.4, 3.0
+SHAFT_Y, SHAFT_Z, SHAFT_D = -24.9, 36.4, 3.0
 SHAFT_X0, SHAFT_X1 = -30.0, 35.0
 GEAR_M, GEAR_N, PINION_N = 0.5, 28, 20
 GEAR_X0, GEAR_T = ARM_X + ARM_W / 2 + GAP, 3.0
 ARM_MOTOR_DZ = -11.0
-BOSS_R, BOSS_L = 4.4, 5.0
+BOSS_R, BOSS_L = 4.1, 5.0
 
 # ---- forks (one laser-cut blade each, seen edge on) ----
 FORK_X, FORK_T = 21.9, 3.0
@@ -73,16 +76,18 @@ FOOT_X0, FOOT_X1 = 36.5, SIDE_X
 FOOT_TIP_Y, FOOT_TIP_Z = 19.2, 0.5
 FOOT_S = 13.0              # reach up the plate
 FOOT_PAD_X, FOOT_PAD_T = 30.8, 2.4
-FOOT_SCREWS = ((34.0, 7.2), (34.0, 11.8), (39.2, 10.4))     # (x, s): three bolts in a triangle
+FOOT_SCREWS = ((34.0, 7.2), (34.0, 11.8), (39.2, 9.0))     # (x, s): three bolts in a triangle
 FOOT_RIM = 2.4
 FOOT_BLUNT, FORK_BLUNT = 1.0, 0.5
 FORK_HEEL_Y = -8.0         # the belly plate is slotted for the fork heel in front of this
 TOE = 3.0
 
 # ---- lid ----
-LID_X = 28.8
+LID_X = 28.2
 LID_Y0 = -45.5
-LID_PROFILE = ((LID_Y0, 34.0), (-48.2, 37.2), (REAR_Y + 3.5, 37.4), (REAR_Y, 33.0))
+LID_TOP = 37.6
+SWITCH_SKIN = 1.35         # lid left over the switch; its body then stands on the deck
+LID_PROFILE = ((LID_Y0, 34.0), (-48.2, LID_TOP), (REAR_Y + 3.5, LID_TOP + 0.1), (REAR_Y, 33.0))
 LID_SCREW_X, LID_SCREW_Y = 24.5, -51.6
 
 # ---- electronics ----
@@ -105,17 +110,17 @@ def on_plate(s, out=0.0):
 
 PLATE_N = (0.0, cos(A), sin(A))         # outward normal
 BASE_Z1 = BASE_Z0 + BASE_T
-BASE_S = max(BASE_Z1 - PLATE_Z0, 0.0) / cos(A)     # where the plate face crosses the top of the belly plate
+BASE_S = (BASE_Z1 - PLATE_Z0) / cos(A)     # where the plate face crosses the top of the belly plate
 AXLE_Z = WHEEL_R
-MOTOR_X = MOUNT_X - WALL - N10_FACE
+MOTOR_X = MOUNT_X - WALL - POCKET_EASE - N10_FACE
 GEAR_CD = GEAR_M * (GEAR_N + PINION_N) / 2
 ARM_MOTOR_Z = SHAFT_Z + ARM_MOTOR_DZ
 ARM_MOTOR_Y = SHAFT_Y - (GEAR_CD**2 - ARM_MOTOR_DZ**2) ** 0.5
-ARM_MOTOR_X = GEAR_X0 - WALL - N10_FACE
+ARM_MOTOR_X = GEAR_X0 - WALL - POCKET_EASE - N10_FACE
 BAT_AT = (0.0, -12.4 - BAT[1] / 2, BASE_Z1 + BAT[2] / 2 + 0.1)
 ESC_Z = BASE_Z1 + BAT[2] + ESC[2] / 2 + 0.25
 ESC_AT = (0.0, -24.8, ESC_Z)
-SWITCH_AT = (-10.0, -51.6, 37.2 - WALL - SWITCH[2] / 2 - 0.05)
+SWITCH_AT = (-10.0, -51.6, LID_TOP - SWITCH_SKIN - SWITCH[2] / 2 - 0.05)
 
 # ---- details ----
 BASE_SCREWS = ((28.5, -10.2), (39.0, -19.8), (24.0, -52.6))
@@ -124,6 +129,9 @@ DRIVE_REST_X = (15.0, 27.0)     # base plate posts under the drive motors
 POST = 4.0
 INSERT_DEEP = 1.8          # hole left below an insert for the screw tip
 RIB_X0 = 16.4              # inner end of the fork bolt boss
+CORNER_X0 = 25.3           # inner face of the corner blocks (foot and front belly screws)
+HEAD_Z0 = 19.0             # lower face of the plate screw blocks under the deck
+LUG = 3.6                  # half width of the blocks round single inserts
 DRIVER_D = 4.8
 STOP_T = 1.4
 KNUCKLE_FOOT = 3.6
@@ -135,6 +143,8 @@ N10_SHAFT_D, D_FLAT = 3.0, 1.0
 HEAD_D = 4.2
 LID_SEAT = 1.8
 CSK_D, CSK_K = 4.1, 0.9
+CSK_DRAFT = 5.0            # deg, opens the well above a sunk lid screw
+CBORE_D = 5.6              # flat seat for a button head plus the rounded corner
 GEAR_ADD, GEAR_DED = 1.0, 1.25
 TOOTH_ROOT, TOOTH_TIP = 0.36, 0.11     # half widths as a fraction of the pitch
 
