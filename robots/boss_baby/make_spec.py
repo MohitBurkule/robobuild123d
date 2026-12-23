@@ -96,15 +96,12 @@ for s, sx, name in (("r", 1, "right"), ("l", -1, "left")):
 # ------------------------------------------------------------------------------------------------ electronics
 cots("battery", "battery", "lipo_2s_180_turnabot", [P.BAT_X, P.BAT_Y, P.BAT_Z], retained="pocket",
      ports={"jst_rcy": [P.BAT[0] / 2 - 4, -P.BAT[1] / 2 - 2, 2.0]}, label="2S 180 LiPo in the left pod, ribs round it, lid rails on top")
-cots("esc", "esc", "c_malenki_nano_antweight_esc_receiver", [P.RX_X, P.RX_Y, P.RX_Z], retained="velcro",
-     ports={"bat": [-16.0, -4.0, 0.0], "m1": [16.0, 4.0, 0.0], "m2": [-16.0, 4.0, 0.0], "wpn": [16.0, -4.0, 0.0]}, label="receiver and drive ESC")
-cots("wesc", "esc", "c_bbb_antweight_spinner_brushless_esc", [P.WESC_X, P.WESC_Y, P.WESC_Z], [0, 0, -90], retained="velcro",
-     ports={"bat": [-11.5, -3.0, 0.0], "motor": [-11.5, 3.0, 0.0], "rx": [11.5, 0.0, 0.0]}, label="weapon ESC")
+cots("esc", "esc", "c_malenki_nano_antweight_esc_receiver", [P.RX_X, P.RX_Y, P.RX_Z], retained="pocket",
+     ports={"bat": [-16.0, -4.0, 0.0], "m1": [16.0, 4.0, 0.0], "m2": [-16.0, 4.0, 0.0], "wpn": [16.0, -4.0, 0.0]}, label="receiver and drive ESC, between floor stops, held down by two lid pegs")
+cots("wesc", "esc", "c_bbb_antweight_spinner_brushless_esc", [P.WESC_X, P.WESC_Y, P.WESC_Z], [0, 0, -90], retained="pocket",
+     ports={"bat": [-11.5, -3.0, 0.0], "motor": [-11.5, 3.0, 0.0], "rx": [11.5, 0.0, 0.0]}, label="weapon ESC, between floor stops, held down by two lid pegs")
 cots("power_switch", "switch", "switch_slide_12x4", [P.SW_X, P.SW_Y, P.SW_Z], label="ON/OFF", marked=True, tool_free=True, retained="adhesive",
      off_dir=[0, -1, 0])
-
-for e in ("esc", "wesc"):
-    join(e, "chassis", "tape", "1 mm foam tape under the whole board, and four stops round it; two pegs under the lid press it down", mechanical_key=True)
 
 # ------------------------------------------------------------------------------------------------ weapon
 # whole motor 15.8 g without wires (palmbeachbots.com, repeat-2004-brushless-150g-fairyweight-motor) + 0.4 g of short leads, half per part
@@ -114,7 +111,7 @@ roll, dy, dz = math.radians(P.STATOR_ROLL), P.PHASE_Y - P.AXIS_Y, P.PHASE_Z - P.
 PHASES = r3([-6.9, dy * math.cos(roll) + dz * math.sin(roll), dy * math.sin(roll) - dz * math.cos(roll)])   # lead exit in the motor's own frame
 made("upright_r", "structure", **SOLID, print_orientation="+x", label="stator plate on the right pod's inner wall")
 made("upright_l", "structure", **NYLON, solid_fraction=0.7, print_orientation="+x", label="bearing upright in the left pod's inner wall")
-cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [P.STATOR_ROLL, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="-x",
+cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [-P.STATOR_ROLL, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="-x",
      exposed=True, exposed_reason="open between the pods on the real robot (photos)", ports={"phases": PHASES},
      label="2004 outrunner, stator on the right pod")
 made("weapon", "weapon", at=[P.DISC_X, *AXIS], material="titanium", process="laser", secondary_ops=["countersink"], color=P.GREY,
@@ -182,10 +179,11 @@ wire("w_rx_wesc", "esc.wpn", "wesc.rx", 30, "signal", 6.0)
 
 WEAPON_MODULE = ["upright_r", "ins_plate0", "ins_plate1", "weapon_motor_stator", "weapon", "wbearing", "upright_l"]
 TEARDOWN = [
-    {"parts": ["lid_r", "lead_wire", "lead_sleeve", "lead_plug"], "dir": [0, 0, 1], "reason": "the battery lead is tied to the lid and lifts off with it"},
+    {"parts": ["lid_r", "lead_wire"], "dir": [0, 0, 1], "reason": "the battery lead is tied to the lid and lifts off with it"},
     {"parts": ["motor_r", "wheel_r"], "dir": [0, 0, 1], "reason": "wheel is pressed on the shaft; both drop into the open pod together"},
     {"parts": ["motor_l", "wheel_l"], "dir": [0, 0, 1], "reason": "wheel is pressed on the shaft; both drop into the open pod together"},
-    {"parts": ["wesc"], "dir": [-1, 0, 1], "reason": "peeled off its tape and tilted past the lid screw boss once the receiver is out"},
+    {"parts": ["wesc"], "dir": [-1, 0, 1], "reason": "tilted past the lid screw boss once the receiver is out"},
+    {"parts": ["upright_l", "wbearing", "weapon"], "dir": [0, 0, 1], "reason": "with the motor plate unbolted and out, the rotor lifts out in its bearing upright"},
     {"parts": WEAPON_MODULE, "dir": [0, 0, 1], "reason": "both uprights with motor, disc and bearing lift out as one unit after 2 plate and 2 foot screws"},
 ]
 

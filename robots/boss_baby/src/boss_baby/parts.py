@@ -96,11 +96,13 @@ def board_stops():
     for side in (-1, 1):
         stops.append(span(x - half, x + half, *sorted((y + side * ry, y + side * (ry + t))), P.FLOOR_Z, P.STOP_TOP))
     stops.append(span(P.WESC_X + wx, P.WESC_X + wx + t, P.WESC_Y, P.WESC_Y + P.STOP_L, P.FLOOR_Z, P.STOP_TOP))
-    return stops + [span(P.WESC_X - half, P.WESC_X + half, P.WESC_Y + wy, P.WESC_Y + wy + t, P.FLOOR_Z, P.STOP_TOP)]
+    for side in (-1, 1):
+        stops.append(span(P.WESC_X - half, P.WESC_X + half, *sorted((P.WESC_Y + side * wy, P.WESC_Y + side * (wy + t))), P.FLOOR_Z, P.STOP_TOP))
+    return stops
 
 
 def board_pegs():
-    """Pegs under the right lid that press both boards onto their foam."""
+    """Pegs under the right lid that hold both boards down."""
     top = [(P.RX_X + k * P.PEG_SPLIT, P.RX_Y, P.RX_Z + P.RX_SIZE[2] / 2) for k in (-1, 1)]
     top += [(P.WESC_X, P.WESC_Y + k * P.PEG_SPLIT, P.WESC_Z + P.WESC_SIZE[2] / 2) for k in (-1, 1)]
     return [rod_z(P.PEG_R, z + P.LOOSE, P.LID_Z0 + 0.5, x, y) for x, y, z in top]
@@ -128,7 +130,7 @@ def pod(big):
     body = pod_block(0, P.BELLY_Z, P.LID_Z0, big) - cavity(big)
     body += span(P.POD_X0, P.POD_X0 + P.WALL, -P.POD_Y, P.POD_Y, P.LID_Z0 - 1, P.TOP_Z)
     if not big:                                                # ledge under the cut-back front corner of the right lid
-        body = soften(one(body + (lid_corner(P.WALL, P.LID_Z0 - P.WALL, P.LID_Z0) & pod_block(P.WALL / 2, P.FLOOR_Z, P.TOP_Z, False))), P.SOFT_R)
+        body = soften(one(body + (lid_corner(P.WALL / 2, P.LID_Z0 - P.WALL, P.LID_Z0) & pod_block(P.WALL / 2, P.FLOOR_Z, P.TOP_Z, False))), P.SOFT_R)
     body += (motor_cradle() - motor_box(P.TOP_Z)) + wheel_screens()
     inside = pod_block(P.WALL / 2, P.FLOOR_Z, P.LID_Z0, big)
     for x, y in P.LID_SCREWS:
@@ -229,7 +231,7 @@ def lid_r():
 
 
 def lid_l():
-    half = P.PLATE_HALF + P.FIT
+    half = P.PLATE_HALF + 2 * P.FIT
     y0, y1 = P.BAT_Y - P.BAT_RAIL_L / 2, P.BAT_Y + P.BAT_RAIL_L / 2
     plate = flip(lid(True) - span(P.POD_X0, P.POD_X0 + P.UPRIGHT_T + P.FIT, P.AXIS_Y - half, P.AXIS_Y + half, P.LID_Z0 - 1, P.TOP_Z + 1))
     for side in (-1, 1):

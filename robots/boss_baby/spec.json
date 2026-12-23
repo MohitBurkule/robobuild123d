@@ -32,9 +32,7 @@
   {
    "parts": [
     "lid_r",
-    "lead_wire",
-    "lead_sleeve",
-    "lead_plug"
+    "lead_wire"
    ],
    "dir": [
     0,
@@ -76,7 +74,20 @@
     0,
     1
    ],
-   "reason": "peeled off its tape and tilted past the lid screw boss once the receiver is out"
+   "reason": "tilted past the lid screw boss once the receiver is out"
+  },
+  {
+   "parts": [
+    "upright_l",
+    "wbearing",
+    "weapon"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "with the motor plate unbolted and out, the rotor lifts out in its bearing upright"
   },
   {
    "parts": [
@@ -482,14 +493,14 @@
    "at": [
     36.0,
     12.0,
-    -5.05
+    -5.25
    ],
    "rot": [
     0.0,
     0.0,
     0.0
    ],
-   "retained": "velcro",
+   "retained": "pocket",
    "ports": {
     "bat": [
      -16.0,
@@ -512,23 +523,23 @@
      0.0
     ]
    },
-   "label": "receiver and drive ESC"
+   "label": "receiver and drive ESC, between floor stops, held down by two lid pegs"
   },
   {
    "id": "wesc",
    "kind": "esc",
    "catalog": "c_bbb_antweight_spinner_brushless_esc",
    "at": [
-    58.6,
-    11.3,
-    -4.3
+    58.15,
+    11.65,
+    -4.45
    ],
    "rot": [
     0.0,
     0.0,
     -90.0
    ],
-   "retained": "velcro",
+   "retained": "pocket",
    "ports": {
     "bat": [
      -11.5,
@@ -546,7 +557,7 @@
      0.0
     ]
    },
-   "label": "weapon ESC"
+   "label": "weapon ESC, between floor stops, held down by two lid pegs"
   },
   {
    "id": "power_switch",
@@ -636,7 +647,7 @@
     18.5
    ],
    "rot": [
-    15.0,
+    -15.0,
     180.0,
     0.0
    ],
@@ -1992,20 +2003,6 @@
    "b": "chassis",
    "method": "interlock",
    "reason": "gearmotor boxed in by the printed cradle on four sides and by the lid rails on top",
-   "mechanical_key": true
-  },
-  {
-   "a": "esc",
-   "b": "chassis",
-   "method": "tape",
-   "reason": "1 mm foam tape under the whole board, and four stops round it; two pegs under the lid press it down",
-   "mechanical_key": true
-  },
-  {
-   "a": "wesc",
-   "b": "chassis",
-   "method": "tape",
-   "reason": "1 mm foam tape under the whole board, and four stops round it; two pegs under the lid press it down",
    "mechanical_key": true
   },
   {

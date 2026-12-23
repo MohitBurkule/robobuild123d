@@ -118,11 +118,11 @@ BAT_STOP = 2.7                       # room for the lid rib between the battery 
 BAT = (36.0, 18.0, 11.0)
 BAT_X, BAT_Y = -(POD_X0 + UPRIGHT_T + BAT_STOP + LOOSE + BAT[0] / 2), 13.9
 BAT_Z = FLOOR_Z + 0.15 + BAT[2] / 2
-RX_X, RX_Y, RX_Z = 36.0, 12.0, FLOOR_Z + 1.55
-WESC_X, WESC_Y, WESC_Z = 58.6, 11.3, FLOOR_Z + 2.3
+RX_X, RX_Y, RX_Z = 36.0, 12.0, FLOOR_Z + 1.35
+WESC_X, WESC_Y, WESC_Z = 58.15, 11.65, FLOOR_Z + 2.15
 SW_X, SW_Y, SW_Z = 29.0, -28.1, 1.0
 
-# boards: foam taped to the floor, short stops round them, two pegs under the lid on each
+# boards: on the floor between short stops, two pegs under the lid on each
 STOP_TOP = FLOOR_Z + 2.0
 STOP_L, STOP_T, STOP_GAP, PEG_R, PEG_SPLIT = 7.0, 1.2, 0.15, 1.5, 7.0
 RX_SIZE, WESC_SIZE = (32.0, 19.0, 2.5), (12.0, 23.0, 4.0)
