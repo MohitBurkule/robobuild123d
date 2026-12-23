@@ -10,6 +10,12 @@ This is a **two-robot cluster**. The two robots are **mirror images in decoratio
 
 Scale anchors: AWS 150 g class (each robot about 75 g **(guess)**); the small Phillips screws on the lid corners (M2, head Ø ≈ 3.5 mm); the general proportions. Reference length **L = body length between the wheels ≈ 60 mm**.
 
+
+> **Corrections, 2026-12-23** (camera solve on both photos; they replace the text below where it differs; dimensions are in `src/tip_and_pit/params.py`):
+> - AWS63 shows Pit from **behind**, not from the front: P-I-T is upside down, the black end is on the image left and the flap stands up on the far side.
+> - The wheel axle is at the **rear** of the body, not under its middle. The back of the body is a round barrel about the axle that stands above the lid; the flat lid ends at a step in front of it.
+> - Body 72 x 41 x 18 mm, wheels 29 x 8 mm, with the lid screws taken as M2 countersunk for scale.
+
 ---
 
 ## 0. Coordinate system and naming

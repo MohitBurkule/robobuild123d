@@ -1,5 +1,5 @@
 """Tip and Pit parts, one function per made part, in world coordinates at rest."""
-import math
+from collections import Counter
 
 import build123d as bd
 
@@ -31,6 +31,67 @@ def one(shape):
     return solids[0]
 
 
+def notches(solid):
+    """Concave edges turning more than NOTCH_TURN."""
+    faces = {}
+    for f in solid.faces():
+        for e in f.edges():
+            faces.setdefault(hash(e), []).append((e, f))
+    out = []
+    for pair in faces.values():
+        if len(pair) != 2:
+            continue
+        (e, f1), (_, f2) = pair
+        p = e.position_at(0.5)
+        n1, n2 = f1.normal_at(p), f2.normal_at(p)
+        if n1.get_angle(n2) < P.NOTCH_TURN:
+            continue
+        u = n1.cross(e.tangent_at(0.5))
+        if not f1.is_inside(p + u * P.EPS, P.EPS / 10):
+            u = u * -1
+        if u.dot(n2) > P.EPS:
+            out.append(e)
+    return out
+
+
+def soften(solid, keep=()):
+    """Round the inside corners of a print, all with one radius; corners the kernel refuses (three equal roundings can
+    collapse into a ball) are tried again a little larger. Leaves out those inside the `keep` boxes."""
+    for k in range(P.NOTCH_TRIES):
+        group = [e for e in notches(solid) if not any(b.is_inside(e.position_at(0.5)) for b in keep)]
+        solid = round_group(solid, group, P.NOTCH_R + k * P.NOTCH_STEP)
+    return one(solid)
+
+
+def closed(solid):
+    """The solid's mesh has no open edge (a fillet can collapse a face without the kernel noticing)."""
+    points, faces = solid.tessellate(P.MESH_TOL)
+    key = [tuple(round(c, 5) for c in p) for p in points]
+    count = Counter(frozenset((key[f[i]], key[f[i - 1]])) for f in faces for i in range(3))
+    return all(n == 2 for edge, n in count.items() if len(edge) == 2)
+
+
+def round_group(solid, edges, radius):
+    """One fillet call, halved where the kernel refuses."""
+    def rounded(group):
+        try:
+            new = solid.fillet(radius, group)
+        except Exception:  # noqa: BLE001 - the kernel refuses some sets of corners
+            return None
+        return new if new.is_valid and len(new.solids()) == 1 and closed(new) else None
+
+    best, taken, queue = solid, [], [edges]
+    while queue:
+        group = queue.pop(0)
+        new = rounded(taken + group) if group else None
+        if new is not None:
+            best, taken = new, taken + group
+        elif len(group) > 1:
+            half = len(group) // 2
+            queue[:0] = [group[:half], group[half:]]
+    return best
+
+
 # ------------------------------------------------------------------------------------------------ body
 def body_section(inset, top, bottom):
     """Side view (y, z): square front between `bottom` and `top`, round back on the axle that stands above the lid."""
@@ -58,7 +119,19 @@ def core():
 
 
 def cavity():
-    return slab(body_section(P.WALL, P.LID_Z, P.IN_BOT), P.IN_X)
+    """Inside of the walls, with one flat ceiling at the lid's underside."""
+    flat = bd.Plane.YZ * bd.Pos(0, P.LID_Z - P.WHEEL_R) * bd.Rectangle(4 * P.WHEEL_R, 2 * P.WHEEL_R)
+    space = one(slab(body_section(P.WALL, P.LID_Z, P.IN_BOT) & flat, P.IN_X))
+    # the round back meets the end walls in a rounded corner
+    return space.fillet(P.NOTCH_R + P.NOTCH_STEP, space.edges().filter_by(bd.GeomType.CIRCLE))
+
+
+def corner_relief(up):
+    """Rounds an outside corner of tub (up) or lid under the rounded inside corner of the other, at the split."""
+    r = P.NOTCH_R + P.FIT
+    s = 1 if up else -1
+    y, z, out = P.SPLIT_Y, P.LID_Z if up else 0, P.HALF_W + 1
+    return span(-out, out, *sorted((y, y + s * r)), *sorted((z, z - s * r))) - rod_x(r, -out, out, y + s * r, z - s * r)
 
 
 def lid_zone(gap=0.0):
@@ -73,9 +146,11 @@ def screw_spots():
 
 
 def bearing_plate():
-    """Plate the right gearbox bears on, with the column of the rear lid screw between it and the end wall."""
-    plate = span(P.PLATE_X, P.PLATE_X + P.PLATE_T, P.SPLIT_Y, P.MOTOR_HY + P.FIT + P.RIB, P.IN_BOT - P.EPS, P.LID_Z)
-    column = span(P.PLATE_X, P.HALF_W - P.WALL / 2, P.SCREW_YR - P.BOSS_OD / 2, P.SCREW_YR + P.BOSS_OD / 2, 0, P.LID_Z)
+    """Plate the right gearbox bears on, open at the top for the shaft, and the column of the rear lid screw."""
+    y1 = P.MOTOR_HY + P.FIT + P.RIB
+    plate = span(P.PLATE_X, P.PLATE_X + P.PLATE_T, P.SPLIT_Y, y1, P.IN_BOT - P.ROOT, P.PLATE_TOP) - \
+        span(P.PLATE_X - 1, P.PLATE_X + P.PLATE_T + 1, -P.COLLAR_R, P.COLLAR_R, 0, P.LID_Z)
+    column = span(P.COLUMN_X, P.HALF_W - P.WALL / 2, P.SPLIT_Y, y1, P.IN_BOT - P.ROOT, P.LID_Z)
     return plate + column
 
 
@@ -84,24 +159,22 @@ def motor_seat():
     x0, x1 = P.MOTOR_X - P.MOTOR_BACK, P.PLATE_X
     y = P.MOTOR_HY + P.FIT
     low = -P.MOTOR_HZ - P.SLIDE
-    saddles = span(x0 + 2 * P.RIB, x0 + 3 * P.RIB, P.REAR_Y + P.WALL / 2, y + P.RIB, P.IN_BOT - P.EPS, low) + \
-        span(x1 - 2 * P.RIB, x1 + P.PLATE_T / 2, P.REAR_Y + P.WALL / 2, y + P.RIB, P.IN_BOT - P.EPS, low)
-    side = span(P.MOTOR_X, x1 + P.PLATE_T / 2, y, y + P.RIB, P.IN_BOT - P.EPS, P.MOTOR_HZ / 2)
-    back = span(P.MOTOR_X, x1 + P.PLATE_T / 2, -y - P.RIB, -y, P.IN_BOT - P.WALL / 2, -P.EPS)
-    # small stop against the rear corner of the can; the terminals and their wires pass in front of it
-    stop = span(x0 - P.SLIDE - P.RIB, x0 - P.SLIDE, -P.MOTOR_HY, -P.MOTOR_HY / 2 + 1, P.IN_BOT - P.WALL / 2, -P.EPS)
-    return (saddles + side + back + stop) & core()
+    saddles = span(x0 + 2 * P.RIB, x0 + 3 * P.RIB, P.REAR_Y + P.WALL / 2, y + P.RIB, P.IN_BOT - P.ROOT, low) + \
+        span(x1 - 2 * P.RIB, x1 + P.PLATE_T / 2, P.REAR_Y + P.WALL / 2, y + P.RIB, P.IN_BOT - P.ROOT, low)
+    side = span(x0 + 2 * P.RIB, x1 + P.PLATE_T / 2, y, y + P.RIB, P.IN_BOT - P.ROOT, P.MOTOR_HZ / 2)
+    back = span(x0 + 2 * P.RIB, x1 + P.PLATE_T / 2, -y - P.RIB, -y, P.IN_BOT - P.WALL / 2, 0)
+    return (saddles + side + back) & core()
 
 
 def battery_seat():
     """Ribs at both ends of the pack; the receiver board lies on their tops."""
     x = P.BAT_L / 2 + P.FIT
     top = P.ESC_Z - P.ESC_T / 2
-    ends = span(x, x + P.RIB, P.MOTOR_HY + P.FIT, P.IN_F + P.EPS, P.IN_BOT - P.EPS, top)
+    ends = span(x, x + P.RIB, P.MOTOR_HY + P.FIT, P.IN_F - 3 * P.NOTCH_R, P.IN_BOT - P.ROOT, top)
     # keeps the pack off the motors, open in the middle for its lead
     y = P.BAT_Y - P.BAT_W / 2 - P.FIT
-    behind = span(x - 2 * P.RIB, x + P.RIB, y - P.RIB, y, P.IN_BOT - P.EPS, top)
-    pad = span(x - 2 * P.RIB, x + P.RIB, P.BAT_Y + P.BAT_W / 2 + P.FIT, P.IN_F + P.EPS, P.IN_BOT - P.EPS, top)
+    behind = span(x - 2 * P.RIB, x + P.RIB, y - P.RIB, y, P.IN_BOT - P.ROOT, top)
+    pad = span(x - 2 * P.RIB, x + P.RIB, P.BAT_Y + P.BAT_W / 2 + P.FIT, P.IN_F + P.ROOT, P.IN_BOT - P.ROOT, top - P.NOTCH_R - P.FIT)
     return ends + behind + pad
 
 
@@ -110,11 +183,11 @@ def board_posts():
     x = P.ESC_L / 2 + P.FIT
     top = P.ESC_Z + P.ESC_T / 2
     x_in = P.BAT_L / 2 + P.FIT
-    post = span(x, x + P.RIB, P.ESC_Y - P.RIB, P.ESC_Y + P.RIB, P.IN_BOT - P.EPS, top)
-    foot = span(x_in, x + P.RIB, P.ESC_Y - P.RIB, P.ESC_Y + P.RIB, P.IN_BOT - P.EPS, P.ESC_Z - P.ESC_T / 2)
+    post = span(x, x + P.RIB, P.ESC_Y - P.RIB, P.ESC_Y + P.RIB, P.IN_BOT - P.ROOT, top)
+    foot = span(x_in, x + P.RIB, P.ESC_Y - P.RIB, P.ESC_Y + P.RIB, P.IN_BOT - P.ROOT, P.ESC_Z - P.ESC_T / 2)
     rear = P.ESC_Y - P.ESC_W / 2 - P.FIT
     # stop at the board's rear edge, standing on the rib behind the pack
-    heel = span(x_in - 2 * P.RIB, x_in + P.RIB, rear - P.RIB, rear, P.IN_BOT - P.EPS, top)
+    heel = span(x_in - 2 * P.RIB, x_in + P.RIB, rear - P.RIB, rear, P.IN_BOT - P.ROOT, top)
     return post + foot + heel
 
 
@@ -122,108 +195,144 @@ def switch_block():
     """Pocket that boxes the slide switch on the floor."""
     x, y = P.SW_W / 2 + P.SW_FIT, P.SW_L / 2 + P.SW_FIT
     top = P.SW_Z + P.SW_H / 2 - 1.0
-    block = span(-x - P.RIB, x + P.RIB, P.SW_Y - y - P.RIB, P.SW_Y + y + P.RIB, P.IN_BOT - P.WALL / 2, top)
-    return block & core()
+    block = span(-x - P.RIB, x + P.RIB, -y - P.RIB, y + P.RIB, P.IN_BOT - P.WALL / 2, top)
+    return bd.Pos(P.SW_X, P.SW_Y, 0) * block
 
 
 def switch_cuts():
-    x, y = P.SW_W / 2 + P.SW_FIT, P.SW_L / 2 + P.SW_FIT
-    return span(-x, x, P.SW_Y - y, P.SW_Y + y, P.IN_BOT, P.LID_Z) + \
-        span(-P.SW_SLOT_W / 2, P.SW_SLOT_W / 2, P.SW_Y - P.SW_SLOT_L / 2, P.SW_Y + P.SW_SLOT_L / 2, -P.HALF_H - 1, P.IN_BOT + P.EPS) + \
-        span(-x, x, P.SW_Y + P.SW_L / 2 - P.SW_SLOT_END, P.SW_Y + y, -P.HALF_H - 1, P.IN_BOT + P.EPS) + \
-        span(-P.SW_SLOT_W / 2, P.SW_SLOT_W / 2, P.SW_Y, P.SW_Y + y, -P.HALF_H - 1, P.IN_BOT + P.EPS)
+    x, y, slot = P.SW_W / 2 + P.SW_FIT, P.SW_L / 2 + P.SW_FIT, P.SW_SLOT_W / 2
+    cut = span(-x, x, -y, y, P.IN_BOT, P.LID_Z) + \
+        span(-slot, slot, -P.SW_SLOT_L / 2, y, -P.HALF_H - 1, P.IN_BOT + P.EPS) + \
+        span(-x, x, P.SW_L / 2 - P.SW_SLOT_END, y, -P.HALF_H - 1, P.IN_BOT + P.EPS)
+    return bd.Pos(P.SW_X, P.SW_Y, 0) * cut
 
 
 def lug(x):
     """Hinge lug on the front wall: round nose on a wedge-shaped root."""
     nose = rod_x(P.LUG_R, x - P.LUG_W / 2, x + P.LUG_W / 2, P.HINGE_Y, P.HINGE_Z)
-    root = span(x - P.LUG_W / 2, x + P.LUG_W / 2, P.FRONT_Y - P.EPS, P.HINGE_Y, P.HINGE_Z - P.LUG_R, P.HINGE_Z + P.LUG_R)
+    root = span(x - P.LUG_W / 2, x + P.LUG_W / 2, P.FRONT_Y - P.ROOT, P.HINGE_Y, P.HINGE_Z - P.LUG_R, P.HINGE_Z + P.LUG_R)
     return nose + root
+
+
+def bought_boxes():
+    """Bought parts with their play: no rounding reaches into these."""
+    g = 2 * P.FIT
+    motor = span(P.MOTOR_X - P.MOTOR_BACK - g, P.PLATE_X + g, -P.MOTOR_HY - g, P.MOTOR_HY + g, -P.MOTOR_HZ - g, P.MOTOR_HZ + g)
+    g = P.FIT + P.EPS
+    pack = span(-P.BAT_L / 2 - g, P.BAT_L / 2 + g, P.BAT_Y - P.BAT_W / 2 - g, P.BAT_Y + P.BAT_W / 2 + g, P.IN_BOT - g, P.ESC_Z + g)
+    board = span(-P.ESC_L / 2 - g, P.ESC_L / 2 + g, P.ESC_Y - P.ESC_W / 2 - g, P.ESC_Y + P.ESC_W / 2 + g, P.ESC_Z - P.ESC_T, P.ESC_Z + P.ESC_T)
+    switch = bd.Pos(P.SW_X, P.SW_Y, P.SW_Z) * bd.Box(P.SW_W + 4 * P.FIT, P.SW_L + 4 * P.FIT, 2 * P.SW_H)
+    return [motor, bd.mirror(motor, bd.Plane.YZ), pack, board, switch]
 
 
 def tub():
     shell = body() - cavity()
     front_boss = rod_z(P.BOSS_OD / 2, P.LID_Z - P.BOSS_H, P.LID_Z, P.SCREW_X, P.SCREW_YF) + \
-        span(P.SCREW_X, P.IN_X + P.EPS, P.SCREW_YF - P.BOSS_OD / 2, P.IN_F + P.EPS, P.LID_Z - P.BOSS_H, P.LID_Z) + \
-        span(P.SCREW_X - P.BOSS_OD / 2, P.IN_X + P.EPS, P.SCREW_YF, P.IN_F + P.EPS, P.LID_Z - P.BOSS_H, P.LID_Z)
-    solid = shell + both(bearing_plate() + motor_seat() + battery_seat() + board_posts() + (front_boss & body())) + switch_block()
-    solid -= lid_zone()
-    solid -= switch_cuts()
-    solid -= both(rod_x(P.SPIGOT_HOLE, P.PLATE_X + P.PLATE_T, P.HALF_W + 1) + rod_x(P.COLLAR_R, P.PLATE_X - 1, P.HALF_W + 1))
-    for x, y in screw_spots():
-        solid -= rod_z(P.INSERT_BORE_R, P.INSERT_Z - P.INSERT_L / 2 - P.FIT, P.LID_Z + 1, x, y)
+        span(P.SCREW_X, P.IN_X + P.ROOT, P.SCREW_YF - P.BOSS_OD / 2, P.IN_F + P.ROOT, P.LID_Z - P.BOSS_H, P.LID_Z) + \
+        span(P.SCREW_X - P.BOSS_OD / 2, P.IN_X + P.ROOT, P.SCREW_YF, P.IN_F + P.ROOT, P.LID_Z - P.BOSS_H, P.LID_Z)
+    solid = shell + bearing_plate() + motor_seat() + battery_seat() + board_posts() + (front_boss & body())
+    solid -= lid_zone() + corner_relief(True)
+    solid -= rod_x(P.SPIGOT_HOLE, P.PLATE_X + P.PLATE_T, P.HALF_W + 1) + rod_x(P.COLLAR_R, P.PLATE_X - 1, P.HALF_W + 1)
     for x in P.LUG_XS:
         solid += lug(x)
+    # the right half is rounded once and mirrored; the switch pocket is on the right only
+    out = 2 * P.HALF_W
+    half = soften(one(solid & span(0, out, -out, out, -out, out)), bought_boxes())
+    solid = both(half) + switch_block() - switch_cuts()
+    for x, y in screw_spots():
+        # open below, the rear ones into the shaft hole
+        solid -= rod_z(P.INSERT_BORE_R, 0, P.LID_Z + 1, x, y)
     solid -= rod_x(P.PIN_R, -P.HALF_W, P.HALF_W, P.HINGE_Y, P.HINGE_Z)
     return one(solid)
 
 
 def lid_ribs():
     """Ribs under the lid: locate it in the tub and press the motors, the board and the switch down."""
-    top = P.LID_Z + P.EPS
-    g = P.FIT
-    # locating rib behind the front wall, between the screw bosses, over the board's front edge
+    top = P.LID_Z + P.ROOT
+    g = P.FIT + P.NOTCH_R + 2 * P.NOTCH_STEP     # room for the rounded root next to the tub's walls
+    # stiffening rib behind the front wall, between the screw bosses, over the board's front edge
     front = span(-P.SCREW_X + P.BOSS_OD, P.SCREW_X - P.BOSS_OD, P.IN_F - g - P.RIB, P.IN_F - g, P.ESC_Z + P.ESC_T / 2 + P.SLIDE, top)
     side = span(P.IN_X - g - P.RIB, P.IN_X - g, P.MOTOR_HY + 3 * P.RIB, P.SCREW_YF - P.BOSS_OD, P.LID_Z - P.LIP, top)
     hold = span(P.MOTOR_X, P.MOTOR_X + P.RIB, P.SPLIT_Y, P.MOTOR_HY / 2, P.MOTOR_HZ + P.SLIDE, top) + \
         span(P.PLATE_X - 2 * P.RIB, P.PLATE_X - P.RIB, P.SPLIT_Y, P.MOTOR_HY / 2, P.MOTOR_HZ + P.SLIDE, top)
     board = span(P.BAT_L / 2 - P.RIB, P.BAT_L / 2, P.ESC_Y - P.ESC_W / 4, P.ESC_Y + P.ESC_W / 4, P.ESC_Z + P.ESC_T / 2 + P.SLIDE, top)
-    post = span(-P.RIB, P.RIB, P.SW_Y - P.RIB, P.SW_Y + P.RIB, P.SW_Z + P.SW_H / 2 + P.SLIDE, top)
-    return front + both(side + hold + board) + post
+    post = span(P.SW_X - P.RIB, P.SW_X + P.RIB, P.SW_Y - P.RIB, P.SW_Y + P.RIB, P.SW_Z + P.SW_H / 2 + P.SLIDE, top)
+    # stop behind the can, above its terminals: keeps the motor from backing out of the plate
+    back = P.MOTOR_X - P.MOTOR_BACK - P.SLIDE
+    stop = span(back - P.RIB, back, P.SPLIT_Y, P.MOTOR_HY / 2, P.MOTOR_HZ / 2, top)
+    return front + both(side + hold + board + stop) + post
 
 
 def lid():
-    shell = (body() - cavity()) & lid_zone()
-    solid = shell + lid_ribs()
+    shell = ((body() - cavity()) & lid_zone()) - corner_relief(False)
+    solid = soften(one(shell + lid_ribs()), bought_boxes())
     for x, y in screw_spots():
         solid -= rod_z(P.M2_CLEAR / 2, P.LID_Z - 1, P.HALF_H + 1, x, y)
         r = P.CSK_DK / 2 + P.CSK_FIT   # 90 degree countersink, flush at the lid face
         solid -= bd.Pos(x, y, P.HALF_H - r / 2) * bd.Cone(0, r, r)
-    return one(solid - ink_field(0) - letters(0))
+    return one(solid - ink_field(0) - list(letters(0).values()))
 
 
 # ------------------------------------------------------------------------------------------------ marker pattern
 def ink_outline():
     """Black end of the lid (Pit: robot's left) with its saw-tooth edge."""
-    y0, y1 = P.STEP_Y + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
+    y0, y1 = P.STEP_Y + P.NOTCH_R + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
     step = (y1 - y0) / P.INK_TEETH
     pts = [(-P.HALF_W + P.INK_EDGE, y0)]
     for k in range(P.INK_TEETH):
-        pts += [(P.INK_TIP, y0 + k * step), (P.INK_ROOT, y0 + (k + 0.8) * step)]
-    return [*pts, (P.INK_ROOT, y1), (-P.HALF_W + P.INK_EDGE, y1)]
+        tip = y0 + k * step
+        root = tip + (step + P.INK_FLAT) / 2
+        pts += [(P.INK_TIP, tip), (P.INK_TIP, tip + P.INK_FLAT), (P.INK_ROOT, root), (P.INK_ROOT, root + P.INK_FLAT)]
+    pts[-1] = (P.INK_ROOT, y1)
+    return [*pts, (-P.HALF_W + P.INK_EDGE, y1)]
 
 
-def inlay(sketch, key):
-    return bd.Pos(0, 0, P.HALF_H - P.INK_T - key) * bd.extrude(sketch, P.INK_T + key)
+def touches_round(solid, edge):
+    """Edge is the seam of a rounded corner."""
+    return any(f.geom_type == bd.GeomType.CYLINDER and edge in f.edges() for f in solid.faces())
+
+
+def inlay(sketch, key, r_in=P.PEN_R_IN):
+    """Pen area as a solid in the lid's top, all its corners round (inside corners tighter: the P's eye is small)."""
+    ink = one(bd.Pos(0, 0, P.HALF_H - P.INK_T - key) * bd.extrude(sketch, P.INK_T + key)).clean()
+    inner = notches(ink)
+    if inner:
+        ink = ink.fillet(r_in, inner)
+    return ink.fillet(P.PEN_R, [e for e in ink.edges().filter_by(bd.Axis.Z) if not touches_round(ink, e)])
+
+
+def ink_corner_points():
+    """Points along the floor of the black field's pocket, for the note in the spec that the ink fills that corner."""
+    floor = ink_field(0).faces().sort_by(bd.Axis.Z)[0]
+    wire = floor.outer_wire()
+    n = int(wire.length / P.INK_NOTE)
+    return [wire.position_at(k / n) for k in range(n)]
 
 
 def ink_field(key=P.INK_KEY):
-    field = inlay(bd.make_face(bd.Polyline(*ink_outline(), close=True)), key)
-    for x, y in screw_spots():
-        field -= rod_z(P.CSK_DK / 2 + P.INK_EDGE, 0, P.HALF_H + 1, x, y)
-    return field.solids().sort_by(bd.SortBy.VOLUME)[-1]   # without the slivers behind the corner screws
+    field = bd.make_face(bd.Polyline(*ink_outline(), close=True))
+    clear = P.CSK_DK / 2 + P.INK_EDGE
+    for x, y in screw_spots():       # white corner round each screw
+        out = 2 * P.CSK_DK
+        field -= bd.Pos(-P.SCREW_X - out + clear, y + (out - clear) * (1 if y == P.SCREW_YF else -1)) * bd.Rectangle(2 * out, 2 * out)
+    return inlay(field, key, P.NOTCH_R)
 
 
 def letters(key=P.INK_KEY):
     """P, I, T as drawn on the lid, read from the front."""
-    size, stroke = 7.0, 1.8
-    def bar(x0, x1, y0, y1):
-        return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(abs(x1 - x0), abs(y1 - y0))
-    h, w, s = size / 2, size / 2, stroke
-    p = bar(-w, -w + s, -h, h) + bar(-w, w, h - s, h) + bar(w - s, w, 0, h) + bar(-w, w, 0, s)
-    i = bar(-s / 2, s / 2, -h, h)
-    t = bar(-w, w, h - s, h) + bar(-s / 2, s / 2, -h, h)
-    turn = 180.0           # the reader stands in front of the robot
-    lean = {"p": -8.0, "i": -35.0, "t": -4.0}
-    spot = {"p": (17.0, 5.6), "i": (26.0, 11.6), "t": (18.5, 19.6)}
-    out = []
-    for name, sk in (("p", p), ("i", i), ("t", t)):
-        out.append(inlay(bd.Pos(*spot[name]) * bd.Rot(0, 0, turn + lean[name]) * sk, key))
-    return out[0] + out[1] + out[2]
+    half = (P.LETTER - P.PEN) / 2      # to the middle of the outer strokes
+    out = {}
+    for name, strokes in P.LETTER_PEN.items():
+        sk = bd.Sketch()
+        for x0, y0, x1, y1 in strokes:
+            sk += bd.Pos((x0 + x1) / 2 * half, (y0 + y1) / 2 * half) * bd.Rectangle(abs(x1 - x0) * half + P.PEN, abs(y1 - y0) * half + P.PEN)
+        spot, turn = P.LETTER_AT[name]
+        out[name] = inlay(bd.Pos(*spot) * bd.Rot(0, 0, turn) * sk, key)
+    return out
 
 
 def letter(k):
-    return lambda: letters().solids().sort_by(bd.Axis.Y)[k]
+    return lambda: one(letters()[k])
 
 
 # ------------------------------------------------------------------------------------------------ flap
@@ -280,7 +389,7 @@ def mirrored(fn):
 
 
 PARTS = {
-    "tub": tub, "lid": lid, "ink_field": ink_field, "ink_p": letter(0), "ink_i": letter(1), "ink_t": letter(2),
+    "tub": tub, "lid": lid, "ink_field": ink_field, "ink_p": letter("p"), "ink_i": letter("i"), "ink_t": letter("t"),
     "flap": flap, "hinge_pin": hinge_pin,
     "hub_r": hub_r, "hub_l": mirrored(hub_r), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
 }

@@ -6,6 +6,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from tip_and_pit import params as P  # noqa: E402
+from tip_and_pit import parts as Q  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
 O = [0.0, 0.0, 0.0]
@@ -41,10 +42,10 @@ parts = [
     made("tub", "structure", **PRINT, print_orientation="+z", color=P.WHITE, label="printed tub with hinge lugs"),
     made("lid", "structure", **PRINT, print_orientation="-y", color=P.WHITE, serviceable=True,
          label="lid and upper back in one print, 4 x M2 countersunk"),
-    made("flap", "wedge", material="aluminium", process="sheet_bent", color=P.ALU,
+    made("flap", "other", material="aluminium", process="sheet_bent", color=P.ALU,
          **turning("flap", 0, P.HINGE_Y, P.HINGE_Z, 0.0, P.FLAP_UP),
          label="0.8 mm aluminium flap rolled round the hinge pin; falls to the floor either way up"),
-    made("hinge_pin", "pin", material="steel", process="cots", stock="1.5 mm steel rod", color=P.STEEL, label="hinge pin"),
+    made("hinge_pin", "pin", material="steel", process="cots", stock="1.5 mm steel rod", retained="press_fit", color=P.STEEL, label="hinge pin"),
 ]
 for pid in ("ink_field", "ink_p", "ink_i", "ink_t"):
     parts.append(made(pid, "other", **PRINT, print_orientation="-y", color=P.INK, fused_with="lid",
@@ -70,9 +71,10 @@ for s, sx in (("r", 1), ("l", -1)):
 # ------------------------------------------------------------------------------------------------ drive
 for s, sx in (("r", 1), ("l", -1)):
     m, h, w = f"motor_{s}", f"hub_{s}", f"tyre_{s}"
-    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, 0], [0, 0, 0 if sx > 0 else 180], retained="clamp",
+    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, 0], [0, 0, 0 if sx > 0 else 180], retained="clamp", exposed=True,
+                      exposed_reason="only the shaft leaves the body, inside the hub that is pressed on it",
                       retained_reason="lies on two saddles between ribs; the screwed lid presses on it from above", rotates_with="fixed"))
-    parts.append(made(h, "other", **PRINT, print_orientation="+x" if sx < 0 else "-x", color=P.INK,
+    parts.append(made(h, "other", **PRINT, print_orientation="+x" if sx > 0 else "-x", color=P.INK,
                       label="printed 3-spoke hub, D bore, boss reaching through the end wall"))
     parts.append(made(w, "wheel", material="tpu", process="fdm", solid_fraction=0.9, print_orientation="+x", color=P.WHEEL_WHITE,
                       tyre_of=h, label="white 29 mm drum tyre"))
@@ -87,7 +89,7 @@ parts += [
          retained_reason="ribbed on four sides, the board above it is held down by the lid"),
     cots("rx_esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.ESC_Z], retained="pocket",
          retained_reason="lies on the pack's end ribs between four stops; the lid ribs close it from above"),
-    cots("switch", "switch", P.SWITCH_ID, [0, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
+    cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
          off_dir=[0, -1, 0], retained="pocket", retained_reason="boxed on the floor, a post under the lid holds it down"),
 ]
 join("battery", "tub", "interlock", "pack sits between printed ribs on the tub floor", mechanical_key=True)
@@ -106,6 +108,11 @@ wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 
+# The lid and its black pattern are one two-colour print: the ink fills the pocket, so the printed lid has no corner there.
+sharp_ok = [{"part": "lid", "near": r3(p), "r_mm": P.INK_NOTE / 2 + P.FIT,
+             "reason": f"corner {k} of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"}
+            for k, p in enumerate(Q.ink_corner_points())]
+
 spec = {
     "name": "Tip and Pit", "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "cluster": 2,
     "generator": "make_spec.py",
@@ -116,7 +123,7 @@ spec = {
     "reference": [{"image": "reference/tip_pit.aws62.webp", "mask": "reference/tip_pit.aws62_mask.png", "view": "iso", "approximate": True}],
     "claims": [{"id": "c_mass", "text": "75 g or less: half of the 150 g cluster", "metric": "mass_total_g", "op": "<=", "value": 75.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps, "sharp_ok": sharp_ok,
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)

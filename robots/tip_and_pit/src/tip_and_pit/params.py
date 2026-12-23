@@ -21,7 +21,7 @@ BARREL_R = 11.8           # round back of the body, on the wheel axle; it stands
 REAR_Y = -BARREL_R
 SCREW_X = 32.9
 SCREW_YF = 25.4
-SCREW_YR = 0.8
+SCREW_YR = 1.6             # 0.8 mm ahead of the photo solve, so the countersink clears the rounded step
 STEP_Y = -1.9             # the flat lid ends here in a step up to the round back
 
 # ---- shells
@@ -29,6 +29,7 @@ WALL = 1.6
 FLOOR_T = 1.6
 LID_T = 1.8
 RIB = 1.2
+ROOT = WALL / 2            # ribs and bosses run this deep into the wall they stand on
 IN_X = HALF_W - WALL
 IN_F = FRONT_Y - WALL
 IN_BOT = -HALF_H + FLOOR_T
@@ -42,10 +43,13 @@ MOTOR_FACE, MOTOR_BACK, MOTOR_SHAFT = 11.25, 12.75, 9.0
 MOTOR_HY, MOTOR_HZ = 6.0, 5.0
 SHAFT_R = 1.5
 FLAT_Z = 1.0               # flat of the D shaft
-MOTOR_X = 18.5
+MOTOR_GAP = 7.0            # between the two motors: one slides in by this, then lifts out with its shaft clear of the screw column
+MOTOR_X = MOTOR_BACK + MOTOR_GAP / 2
 PLATE_X = MOTOR_X + MOTOR_FACE       # inner face of the plate the gearbox bears on
 PLATE_T = 1.5
 COLLAR_R = 2.35            # raised ring on the gearbox face
+PLATE_TOP = 4.8
+COLUMN_X = SCREW_X - 2.9   # inner face of the rear screw column
 
 # ---- wheels
 HUB_R = 10.0
@@ -53,18 +57,18 @@ RIM_T = 1.4
 SPOKES = 3
 SPOKE_W = 3.0
 BOSS_R = 4.0
-SPIGOT_R = 3.2             # hub boss reaches through the end wall to grip the shaft
+SPIGOT_R = 2.6             # hub boss reaches through the end wall to grip the shaft
 SPIGOT_IN = PLATE_X + PLATE_T + 0.4
 SPIGOT_HOLE = SPIGOT_R + 0.5
 HUB_RECESS = 2.0           # spokes sit back from the outer face, as in the AWS63 photo
-BORE_FIT = -0.02
+BORE_FIT = 0.0             # line to line: a printed bore comes out a little small and grips
 TYRE_FIT = 0.1             # tyre bore is this much smaller than the hub
 
 # ---- electronics
 BATTERY_ID = "lipo_2s_180"
 BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
 BAT_PORT = 11.0
-BAT_Y = 17.2
+BAT_Y = 17.2               # 3 mm of wall and air to the flap in front, room for the switch leads behind
 BAT_Z = IN_BOT + BAT_H / 2 + 0.02
 ESC_ID = "bbb_malenki_nano"
 ESC_L, ESC_W, ESC_T = 32.0, 19.0, 2.5
@@ -73,7 +77,7 @@ ESC_Y = IN_F - FIT - ESC_W / 2
 ESC_Z = BAT_Z + BAT_H / 2 + SLIDE + ESC_T / 2
 SWITCH_ID = "switch_slide_12x4"
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
-SW_Y = 0.6
+SW_X, SW_Y = 24.0, 15.0    # beside the pack
 SW_FIT = 0.1
 SW_Z = IN_BOT + SW_H / 2 + 0.02
 SW_SLOT_L, SW_SLOT_W = 8.0, 2.6
@@ -100,8 +104,8 @@ HINGE_Y = FRONT_Y + EYE_RO + HINGE_GAP
 HINGE_Z = -5.4
 FLAP_HW = 35.0
 FLAP_LEN = 28.8
-TIP_GAP = 0.1              # tip clear of the floor at rest, so the wheels stay the lowest point
-CURL = 200.0               # degrees the sheet wraps round the pin before the straight hem
+TIP_GAP = 0.2              # tip clear of the floor at rest, so the wheels stay the lowest point
+CURL = 175.0               # degrees the sheet wraps round the pin before the straight hem; the body front stops the hem sliding off
 HEM = 3.5                  # hem folded back under the sheet
 LUG_R = 2.4
 LUG_W = 6.0
@@ -122,8 +126,24 @@ FLAP_TILT = _tilt()
 # ---- marker-pen pattern, printed as a black inlay
 INK_T = 0.8                # pocket in the lid
 INK_KEY = 0.25             # the ink runs this much deeper than the pocket, so the two colours fuse
+INK_NOTE = 5.0             # spacing of the notes on the pocket's corner
 INK_EDGE = 0.8             # white border left round the black field
 INK_TEETH = 3
 INK_ROOT, INK_TIP = -4.0, 6.0    # x of the saw-tooth roots and tips
+INK_FLAT = 2.4             # width of the blunt tooth ends
+PEN = 2.2                  # stroke width
+PEN_R = 1.0                # round corners of the pen strokes
+PEN_R_IN = 0.3             # the P's eye is only 1 mm across
+LETTER = 8.6               # height and width of a letter
+# letter: centre on the lid, turn (the reader stands in front of the robot)
+LETTER_AT = {"p": ((17.0, 5.6), 172.0), "i": ((26.0, 11.6), 145.0), "t": ((18.5, 19.6), 176.0)}
+# strokes in letter units from the centre (1 = half a letter), corner to corner: x0, y0, x1, y1
+LETTER_PEN = {"p": ((-1, -1, -1, 1), (-1, 1, 1, 1), (1, 0, 1, 1), (-1, 0, 1, 0)), "i": ((0, -1, 0, 1),), "t": ((-1, 1, 1, 1), (0, -1, 0, 1))}
+
+NOTCH_R = 1.05             # inside corners of the prints
+NOTCH_STEP = 0.2           # and this much more on each further try
+NOTCH_TRIES = 2
+MESH_TOL = 0.05
+NOTCH_TURN = 30.0          # degrees; flatter corners stay as they are
 
 WHITE, WHEEL_WHITE, INK, ALU, STEEL = "#ecebe6", "#dcd9d0", "#1d1b26", "#b9bdc2", "#8d8f92"

@@ -26,6 +26,6 @@
   "tip_pit.aws62.webp": 50
  },
  "unused": {
-  "tip_pit.aws63.webp": "no usable outline: white robot in a white tub in front of its twin. The best `robot mask` of 90 crop and mode settings matches a hand trace at IoU 0.67; the old mask covered two half robots"
+  "tip_pit.aws63.webp": "no usable outline: white robot in a white tub in front of its twin. The best `robot mask` out of 1080 crop and mode settings matches a hand trace at IoU 0.72; the old mask covered two half robots"
  }
 }
