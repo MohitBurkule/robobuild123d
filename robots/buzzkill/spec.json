@@ -36,7 +36,7 @@
      "part": "tub"
     }
    },
-   "print_orientation": "+z",
+   "print_orientation": "+x",
    "label": "one-piece faceted shell with motor boss and toe blocks",
    "solid_fraction": 1.0,
    "sharp_corners_ok": "tough nylon print; the corners left square are locating ribs and screw posts off the weapon load path, the shell's own corners are rounded"
@@ -135,7 +135,7 @@
     21.3
    ],
    "rot": [
-    317.6,
+    132.4,
     0,
     180
    ],
@@ -226,7 +226,7 @@
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "retained": "pocket",
    "retained_reason": "rear wall of the slot, motor cradles and end posts round it, a blade of the bolted lid on top"
@@ -294,7 +294,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    27.0,
+    19.25,
     -29.9,
     0.0
    ],
@@ -311,7 +311,7 @@
    "kind": "wheel",
    "catalog": "durahubs_25",
    "at": [
-    43.8,
+    36.2,
     -29.9,
     0.0
    ],
@@ -350,13 +350,28 @@
    "sharp_corners_ok": "tough nylon print; the corners left square are locating ribs and screw posts off the weapon load path, the shell's own corners are rounded"
   },
   {
-   "id": "nut_fork_r",
+   "id": "nut_fork_r0",
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
     13.0,
-    26.6,
+    26.0,
     -1.8
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_fork_r1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    13.0,
+    34.0,
+    -4.9
    ],
    "rot": [
     0,
@@ -369,7 +384,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -27.0,
+    -19.25,
     -29.9,
     0.0
    ],
@@ -386,7 +401,7 @@
    "kind": "wheel",
    "catalog": "durahubs_25",
    "at": [
-    -43.8,
+    -36.2,
     -29.9,
     0.0
    ],
@@ -425,13 +440,28 @@
    "sharp_corners_ok": "tough nylon print; the corners left square are locating ribs and screw posts off the weapon load path, the shell's own corners are rounded"
   },
   {
-   "id": "nut_fork_l",
+   "id": "nut_fork_l0",
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
     -13.0,
-    26.6,
+    26.0,
     -1.8
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_fork_l1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -13.0,
+    34.0,
+    -4.9
    ],
    "rot": [
     0,
@@ -520,11 +550,11 @@
    "material": "steel"
   },
   {
-   "id": "fs_fork_r",
+   "id": "fs_fork_r0",
    "designation": "M2x10",
    "at": [
     20.5,
-    26.6,
+    26.0,
     -1.8
    ],
    "dir": [
@@ -536,7 +566,7 @@
     "tub",
     "fork_r"
    ],
-   "threads_into": "nut_fork_r",
+   "threads_into": "nut_fork_r0",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -551,11 +581,48 @@
     "into": "through",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
     "grip": 6.7,
     "nut_fit": "surface"
    },
-   "reason": "bolt from outside through the toe, as the hole in the left toe of the AWS 76 photos shows; a printed peg stops the blade turning",
+   "reason": "bolt from outside through the toe, as the hole in the left toe of the AWS 76 photos shows",
+   "material": "steel"
+  },
+  {
+   "id": "fs_fork_r1",
+   "designation": "M2x10",
+   "at": [
+    20.5,
+    34.0,
+    -4.9
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "tub",
+    "fork_r"
+   ],
+   "threads_into": "nut_fork_r1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "grip": 6.7,
+    "nut_fit": "surface"
+   },
+   "reason": "bolt from outside through the toe, as the hole in the left toe of the AWS 76 photos shows",
    "material": "steel"
   },
   {
@@ -637,11 +704,11 @@
    "material": "steel"
   },
   {
-   "id": "fs_fork_l",
+   "id": "fs_fork_l0",
    "designation": "M2x10",
    "at": [
     -20.5,
-    26.6,
+    26.0,
     -1.8
    ],
    "dir": [
@@ -653,7 +720,7 @@
     "tub",
     "fork_l"
    ],
-   "threads_into": "nut_fork_l",
+   "threads_into": "nut_fork_l0",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -668,11 +735,48 @@
     "into": "through",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
     "grip": 6.7,
     "nut_fit": "surface"
    },
-   "reason": "bolt from outside through the toe, as the hole in the left toe of the AWS 76 photos shows; a printed peg stops the blade turning",
+   "reason": "bolt from outside through the toe, as the hole in the left toe of the AWS 76 photos shows",
+   "material": "steel"
+  },
+  {
+   "id": "fs_fork_l1",
+   "designation": "M2x10",
+   "at": [
+    -20.5,
+    34.0,
+    -4.9
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "tub",
+    "fork_l"
+   ],
+   "threads_into": "nut_fork_l1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "grip": 6.7,
+    "nut_fit": "surface"
+   },
+   "reason": "bolt from outside through the toe, as the hole in the left toe of the AWS 76 photos shows",
    "material": "steel"
   },
   {
@@ -1074,7 +1178,19 @@
    "kind": "power",
    "awg": 20,
    "slack_mm": 8.0,
-   "via": []
+   "via": [
+    [
+     -1.0,
+     -29,
+     2.8
+    ],
+    [
+     -3,
+     -35,
+     7.8
+    ]
+   ],
+   "connector": "JST RCY"
   },
   {
    "id": "w_sw_wesc",
@@ -1083,7 +1199,23 @@
    "kind": "power",
    "awg": 20,
    "slack_mm": 8.0,
-   "via": []
+   "via": [
+    [
+     2,
+     -34,
+     10.0
+    ],
+    [
+     12,
+     -20.4,
+     9.0
+    ],
+    [
+     30,
+     -14,
+     6.0
+    ]
+   ]
   },
   {
    "id": "w_sw_rx",
@@ -1092,7 +1224,23 @@
    "kind": "power",
    "awg": 24,
    "slack_mm": 8.0,
-   "via": []
+   "via": [
+    [
+     -1,
+     -34,
+     10.0
+    ],
+    [
+     -10,
+     -20.4,
+     9.0
+    ],
+    [
+     -23,
+     -15,
+     1.8
+    ]
+   ]
   },
   {
    "id": "w_rx_r",
@@ -1101,7 +1249,28 @@
    "kind": "motor",
    "awg": 26,
    "slack_mm": 8.0,
-   "via": [],
+   "via": [
+    [
+     -34,
+     17,
+     1.8
+    ],
+    [
+     -30,
+     -12,
+     4.8
+    ],
+    [
+     -12,
+     -20.4,
+     9.0
+    ],
+    [
+     3,
+     -24,
+     4.8
+    ]
+   ],
    "connector": "2 mm bullet"
   },
   {
@@ -1111,7 +1280,23 @@
    "kind": "motor",
    "awg": 26,
    "slack_mm": 8.0,
-   "via": [],
+   "via": [
+    [
+     -33,
+     -14.5,
+     2.8
+    ],
+    [
+     -14,
+     -20.4,
+     7.5
+    ],
+    [
+     -3.5,
+     -26,
+     4.8
+    ]
+   ],
    "connector": "2 mm bullet"
   },
   {
@@ -1121,7 +1306,33 @@
    "kind": "signal",
    "awg": 28,
    "slack_mm": 8.0,
-   "via": []
+   "via": [
+    [
+     -24,
+     17,
+     0.8
+    ],
+    [
+     -24,
+     -8,
+     3.8
+    ],
+    [
+     -12,
+     -18.9,
+     9.0
+    ],
+    [
+     12,
+     -18.9,
+     9.0
+    ],
+    [
+     27,
+     -12,
+     5.0
+    ]
+   ]
   },
   {
    "id": "w_wesc_wm",
@@ -1130,7 +1341,23 @@
    "kind": "motor",
    "awg": 20,
    "slack_mm": 8.0,
-   "via": []
+   "via": [
+    [
+     33,
+     16,
+     2.8
+    ],
+    [
+     28.5,
+     9,
+     7.8
+    ],
+    [
+     22,
+     8.6,
+     11.8
+    ]
+   ]
   }
  ],
  "connections": [
@@ -1226,10 +1453,16 @@
    "a": "fork_r",
    "b": "tub",
    "method": "screw",
-   "reason": "M2 bolt with a nut plus a printed peg that takes the turning load"
+   "reason": "two M2 bolts with nuts through the toe block"
   },
   {
-   "a": "nut_fork_r",
+   "a": "nut_fork_r0",
+   "b": "fork_r",
+   "method": "screw",
+   "reason": "M2 nut on the bolt, thread locker on the thread"
+  },
+  {
+   "a": "nut_fork_r1",
    "b": "fork_r",
    "method": "screw",
    "reason": "M2 nut on the bolt, thread locker on the thread"
@@ -1260,10 +1493,16 @@
    "a": "fork_l",
    "b": "tub",
    "method": "screw",
-   "reason": "M2 bolt with a nut plus a printed peg that takes the turning load"
+   "reason": "two M2 bolts with nuts through the toe block"
   },
   {
-   "a": "nut_fork_l",
+   "a": "nut_fork_l0",
+   "b": "fork_l",
+   "method": "screw",
+   "reason": "M2 nut on the bolt, thread locker on the thread"
+  },
+  {
+   "a": "nut_fork_l1",
    "b": "fork_l",
    "method": "screw",
    "reason": "M2 nut on the bolt, thread locker on the thread"
@@ -1291,7 +1530,32 @@
    "mechanical_key": true
   }
  ],
- "allow_overlap": [],
+ "allow_overlap": [
+  {
+   "a": "fs_disc_0",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, clear of the stator, as on the real motor with its specified screw length"
+  },
+  {
+   "a": "fs_disc_1",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, clear of the stator, as on the real motor with its specified screw length"
+  },
+  {
+   "a": "fs_disc_2",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, clear of the stator, as on the real motor with its specified screw length"
+  },
+  {
+   "a": "fs_disc_3",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, clear of the stator, as on the real motor with its specified screw length"
+  }
+ ],
  "electronics": {
   "failsafe": true,
   "weapon_remote_disable": true,
@@ -1345,6 +1609,111 @@
     1
    ],
    "reason": "lifts out of its open cradle as one unit"
+  },
+  {
+   "parts": [
+    "battery"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     6.3
+    ],
+    [
+     0,
+     -5.0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "lifts off its ribs, slides back clear of the closed nose, then out of the top"
+  },
+  {
+   "parts": [
+    "rx"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     6.5
+    ],
+    [
+     0,
+     -20.0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "lifts off its ribs, slides back clear of the closed nose, then out of the top"
+  },
+  {
+   "parts": [
+    "wesc"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     6.5
+    ],
+    [
+     0,
+     -24.0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "lifts off its ribs, slides back clear of the closed nose, then out of the top"
+  },
+  {
+   "parts": [
+    "fork_r"
+   ],
+   "path": [
+    [
+     -4.0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ]
+   ],
+   "reason": "slides off the toe into the slot, then out of the front"
+  },
+  {
+   "parts": [
+    "fork_l"
+   ],
+   "path": [
+    [
+     4.0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ]
+   ],
+   "reason": "slides off the toe into the slot, then out of the front"
   }
  ],
  "claims": [

@@ -41,10 +41,8 @@ Z_SEAM = Z_TOP - LID_T
 N10 = dict(back=12.75, face=11.25, shaft=20.25, w=12.0, h=10.0, boss=2.6)
 WHEEL_R, WHEEL_W, WHEEL_BOSS = 12.5, 6.0, 2.0
 AXLE_Z = FLOOR + N10["h"] / 2
-MOTOR_X = 27.0
-WHEEL_X = MOTOR_X + N10["shaft"] - WHEEL_W / 2 - 0.45
 GROUND = AXLE_Z - WHEEL_R
-BE = dict(half=9.25, base_h=3.5, bell_r=11.5, holes=((8.0, 0.0), (6.0, 90.0)), bell_pcd=4.5)
+BE = dict(half=9.25, base_h=3.5, bell_r=11.5, holes=((8.0, 0.0), (6.0, 90.0)), bell_pcd=4.5, bell_n=4)
 BOSS_T = 7.6
 WM_X = BOSS_FACE - BOSS_T - BE["half"]                 # centre of the motor
 BELL_X = WM_X - BE["half"]                             # bell's end face, the disc bolts on here
@@ -60,6 +58,10 @@ SWITCH_Z = Z_TOP - 1.75                                # its ears lie on the lid
 
 LID_SCREWS = ((42.8, -32.8), (15.4, -5.6))
 LID_BOSS_R, SCREW_L = 2.9, 8.0
+POST_FOOT, PILOT_END = 1.0, 0.8                        # plastic under a lid screw's tip; shortfall of the pilot against the screw
+WHEEL_GAP, SHAFT_OUT = 0.7, 0.3                        # wheel to lid post, end of the shaft past the tyre
+WHEEL_X = LID_SCREWS[0][0] - LID_BOSS_R - WHEEL_GAP - WHEEL_W / 2          # the wheel lifts out past the lid post
+MOTOR_X = WHEEL_X + WHEEL_W / 2 + SHAFT_OUT - N10["shaft"]
 
 # hoop: 2 mm nylon line, plugged into two pods on the side walls (hot glue blobs on the real robot)
 ROD_R = 1.0
@@ -69,25 +71,47 @@ POD = dict(x=56.6, w=7.0, z0=1.0, z1=14.6)
 
 # forks: blades bolted to the inside of each toe block
 FORK_T, FORK_X1 = 2.6, SLOT_X - 0.1
-FORK_BOLT, FORK_NUB, FORK_NUB_R = (26.6, 4.4), (33.2, 2.0), 1.4
+FORK_BOLTS = ((26.0, 4.4), (34.0, 1.3))
 FORK_TIP = (52.0, GROUND + 0.25)
 FORK_SEAT = 4.0                                        # plastic under the fork bolt's head
-FORK_HEAD_R = 2.3
+FORK_HEAD_R = 1.95
+FORK_LOW, FORK_NOSE, FORK_HEEL = 0.3, (3.0, 0.9), ((-4.0, 3.6), (1.5, 5.0))    # blade: underside, tip bevel, heel corners off the first bolt
 
 # disc: polar outline (radius, angle) at the axis, traced through the solved camera
 DISC_X = (1.0, 9.0)
 DISC_BORE, DISC_WEB, DISC_WEB_R = 12.1, 1.4, 14.2
 TEETH = ((16.0, 22.3), (-12.0, 21.4), (-36.0, 21.4), (-60.0, 21.4))
 GULLET_R, TOOTH_LEAN, CUTTER_R = 18.7, 3.0, 1.0
+HEEL_AT, HEEL_END, SPIN_CLR = (215, 245), 20, 1.2          # rear part of the outline; bore round the motor shaft
 CROWN = ((20.0, 24), (20.2, 40), (20.9, 55), (21.1, 69), (20.6, 83), (19.6, 98), (18.8, 115), (18.8, 131), (20.1, 146), (21.6, 162))
 HOOK = ((22.1, 169), (20.0, 173), (16.1, 175), (15.3, 195))
 HEEL_R = 20.0                                          # lower rear part, hidden in the photo
 WEIGHT_R, WEIGHT_AT, WEIGHT_SPAN = 19.6, 200.353, 146.002   # half-moon on the far face; angle and span balance the disc to the axis
-DISC_HOLES = ((18.0, 159.0), (16.2, 130.0))
+LOCK_HOLE_R, DISC_HOLES = 1.1, ((18.0, 159.0), (16.2, 130.0))
 
 GROOVES = (((27.2, -37.0), (23.2, 4.0)), ((36.1, -29.0), (28.8, 3.5)), ((46.3, -21.4), (34.2, 4.0)))
 CHEVRONS = ((-8.6, -18.6, 7.5), (7.6, -18.6, 7.5), (-8.8, -8.0, 4.6), (8.8, -8.0, 4.6))
-GROOVE_W, GROOVE_D = 1.3, 0.8
+GROOVE_W, GROOVE_D, CHEVRON_LEAN = 1.3, 0.8, 0.85
+CORNER_CUT = 1.6                                       # blunts the lid's two sharp front corners
+SWITCH_CUT, SWITCH_BOSS_R, SWITCH_BOSS_Z = (5.6, 3.2), 2.2, Z_TOP - 6.4
+BLADE_T, MOTOR_BLADE, PACK_BLADE = 1.2, 10.0, 12.0     # lid blades: thickness, lengths
+RX_BLADE, ESC_BLADE = (-4.0, 5.5), (-2.0, -2.5, 5.5)   # y range; x offset and y range
+
+# tub details
+NOSE_Y = FORK_BOLTS[0][0] - FORK_HEAD_R - WALL         # solid plastic ahead of this
+GUSSET_X, GUSSET_Y = 26.4, 11.0                        # solid under the motor boss
+PORT = ((SLOT_X - 1.5, 21.6), (6.0, 19.6), (15.4, 21.4))   # phase leads: from the slot into the right arm
+PORT_R = 1.2
+BOSS_FOOT = ((-12.2, -2.8), (-12.4, -7.0), (-2.2, -16.9), (5.8, -21.9), (11.6, -4.8))      # boss outline below the round, off the spin axis
+SHAFT_WELL_R = 4.0                                     # clears the motor's own shaft end
+SINK, RIB = 0.4, 1.1                                   # ribs start inside the floor; rib thickness
+CRADLE_H, CRADLE_BACK, CRADLE_FRONT, CRADLE_LIP, CRADLE_SPAN = 7.0, 1.2, 1.5, 2.0, 1.5
+BOARD_RIB, RX_RIB_H, ESC_RIB_H = (5.0, 3.0), 2.2, 3.0  # half lengths of the ribs beside a board
+PACK_POST, PACK_POST_H, PACK_POST_Y = 1.6, 6.0, 5.0
+PACK_NOSE_X, PACK_NOSE_Z = (5.0, 9.0), (2.0, 8.0)
+WHEEL_CLR, WHEEL_CLR_X = 1.4, 1.2
+TOE_ROOT, TOE_TOP = 6.0, 4.0                           # overlap of the toe wedge with the shell
+SEAM_LAP, EDGE_IN = 0.5, 0.3
 
 M2_CLR, M2_TAP = FC.clearance(2) / 2, FC.tap_drill(2) / 2
 SCREWS = {
@@ -140,6 +164,9 @@ def through(a, b, c, inside=(0.0, -20.0, 10.0)):
     return (n, n @ a) if n @ np.array(inside) <= n @ a else (-n, -n @ a)
 
 
+SAME_POINT, ON_FACE, SAME_PLACE = 6, 1e-4, 0.02          # decimals; mm; mm
+
+
 def poly(planes):
     """Convex solid bounded by half spaces."""
     from scipy.spatial import HalfspaceIntersection
@@ -147,11 +174,11 @@ def poly(planes):
     A = np.array([n for n, _ in planes])
     d = np.array([v for _, v in planes])
     c = linprog([0, 0, 0, -1], A_ub=np.c_[A, np.ones(len(A))], b_ub=d, bounds=[(None, None)] * 3 + [(0, None)]).x[:3]
-    V = np.unique(np.round(HalfspaceIntersection(np.c_[A, -d], c).intersections, 6), axis=0)
+    V = np.unique(np.round(HalfspaceIntersection(np.c_[A, -d], c).intersections, SAME_POINT), axis=0)
     faces = []
     for n, v in zip(A, d):
-        on = V[np.abs(V @ n - v) < 1e-4]
-        if len(on) < 3:
+        on = V[np.abs(V @ n - v) < ON_FACE]
+        if len(on) <= 2:
             continue
         m = on.mean(0)
         u = on[0] - m
@@ -208,13 +235,16 @@ def toe():
     """Right toe: the wedge that carries on below the belly plane."""
     s, m = side_planes(), middle_planes()
     p = (SLOT_X, CHIN[1], 0.0)
-    belly = through(at(CHIN, 0.0), p, TOE, inside=(20, 30, 5))
-    return poly([s["cheek"], m["ramp"], belly, (np.array([-1.0, 0, 0]), -SLOT_X), (np.array([0, -1.0, 0]), -(CHIN[1] - 6)),
-                 (np.array([0, 0, 1.0]), 4.0), s["jaw"]])
+    belly = through(at(CHIN, 0.0), p, TOE, inside=(SLOT_X, CHIN[1], Z_TOP))
+    return poly([s["cheek"], m["ramp"], belly, (np.array([-1.0, 0, 0]), -SLOT_X), (np.array([0, -1.0, 0]), -(CHIN[1] - TOE_ROOT)),
+                 (np.array([0, 0, 1.0]), TOE_TOP), s["jaw"]])
 
 
-def slot(grow=0.0, z0=-20.0, z1=60.0):
-    return bx(-SLOT_X - grow, SLOT_X + grow, SLOT_Y - grow, 80, z0, z1)
+FAR = 90.0                                             # past every face
+
+
+def slot(grow=0.0, z0=-FAR, z1=FAR):
+    return bx(-SLOT_X - grow, SLOT_X + grow, SLOT_Y - grow, FAR, z0, z1)
 
 
 def notches(body, turn=20.0, eps=0.01):
@@ -271,40 +301,27 @@ def one(s):
 
 
 # ------------------------------------------------------------------ tub
-NOSE_Y = 24.4                                          # solid plastic ahead of this
-GUSSET_X, GUSSET_Y = 26.4, 11.0                        # solid under the motor boss
-PORT = ((SLOT_X - 1.5, 21.6), (4.6, 16.0), (22.4, 26.9))   # phase leads: from the slot into the right arm
-
-
 def lid_boss(x, y):
-    """Post under a lid screw, run into the nearest wall; hangs from the wall with a 45 degree foot."""
-    r, z0 = LID_BOSS_R, Z_SEAM - SCREW_L - 1.0
-    if y < AXLE_Y + WHEEL_R:                           # over the wheel: a shelf from the side wall
-        z0 = AXLE_Z + WHEEL_R + 1.3
-        return cz(r, x, y, z0, Z_SEAM) + bx(x, 60, y - r, y + r, z0, Z_SEAM)
-    # behind the slot's rear wall, over the battery
-    post = cz(r, x, y, z0, Z_SEAM) + bx(x - r, x + r, y, SLOT_Y - WALL / 2, z0, Z_SEAM)
-    lean = z0 - 2 * r - 0.2
-    return post + pyz([(SLOT_Y - WALL / 2, lean), (SLOT_Y - WALL / 2, z0 + 0.1), (y - r, z0 + 0.1)], x - r, x + r)
+    """Post under a lid screw, run into the nearest wall."""
+    r, z0 = LID_BOSS_R, Z_SEAM - SCREW_L - POST_FOOT
+    if y < PACK_AT[1]:                                 # beside the wheel: a shelf from the side wall, closed to the rear wall
+        return cz(r, x, y, z0, Z_SEAM) + bx(x, LID_C[0], REAR_3[1], y + r, z0, Z_SEAM) + bx(x - r, x, REAR_3[1], y, z0, Z_SEAM)
+    return cz(r, x, y, z0, Z_SEAM) + bx(x - r, x + r, y, SLOT_Y - WALL / 2, z0, Z_SEAM)      # behind the slot, over the battery
 
 
 def tub_shell():
     outer = hull(top=Z_SEAM)
-    cav = hull(WALL, FLOOR, Z_SEAM + 1) - slot(WALL) - bx(-80, 80, NOSE_Y, 80, -20, 60) - bx(SLOT_X, GUSSET_X, GUSSET_Y, 80, -20, 60)
+    cav = hull(WALL, FLOOR, Z_SEAM + 1) - slot(WALL) - bx(-FAR, FAR, NOSE_Y, FAR, -FAR, FAR) - bx(SLOT_X, GUSSET_X, GUSSET_Y, FAR, -FAR, FAR)
     body = outer + both(toe()) - slot() - cav
     for x, y in LID_SCREWS:
-        body += both(lid_boss(x, y) & hull(0.3, top=Z_SEAM))
+        body += both(lid_boss(x, y) & hull(EDGE_IN, top=Z_SEAM))
     return body
 
 
 def motor_boss():
     """Round upright the weapon motor is bolted to, run down into the ramp."""
-    c = (WPN_Y, WPN_Z)
-    foot = [(c[0] + BOSS_R * math.cos(math.radians(a)), c[1] + BOSS_R * math.sin(math.radians(a))) for a in (196, 254)]
-    low = [(13.8, 20.5), (24.0, 10.6), (32.0, 5.6)]
-    s = cx(BOSS_R, BOSS_FACE - BOSS_T, BOSS_FACE, *c)
-    side = pyz([(c[0] - 12.2, c[1] - 2.8), low[0], low[1], low[2], (c[0] + 11.6, c[1] - 4.8)], BOSS_FACE - BOSS_T, BOSS_FACE)
-    return s + side
+    side = pyz([(WPN_Y + y, WPN_Z + z) for y, z in BOSS_FOOT], BOSS_FACE - BOSS_T, BOSS_FACE)
+    return cx(BOSS_R, BOSS_FACE - BOSS_T, BOSS_FACE, WPN_Y, WPN_Z) + side
 
 
 def stator_holes():
@@ -323,60 +340,66 @@ def pod():
 
 def cradle():
     """Ribs round the right gearmotor: rear stop, two sides, two posts against the gearbox face."""
-    y0, y1, t, z0, z1 = AXLE_Y - N10["w"] / 2 - SNUG, AXLE_Y + N10["w"] / 2 + SNUG, CRADLE_T, FLOOR - 0.4, FLOOR + 7.0
+    y0, y1, t, z0, z1 = AXLE_Y - N10["w"] / 2 - SNUG, AXLE_Y + N10["w"] / 2 + SNUG, CRADLE_T, FLOOR - SINK, FLOOR + CRADLE_H
     xb, xf = MOTOR_X - N10["back"] - SNUG, MOTOR_X + N10["face"] + SNUG
-    s = bx(xb - 1.2, xb, y0 - t, y0 + 4, z0, z1) + bx(xb - 1.2, xb, y1 - 4, y1 + t, z0, z1)
-    s += bx(xb - 1.2, xf + 1.5, y0 - t, y0, z0, z1) + bx(xb - 1.2, xf + 1.5, y1, y1 + t, z0, z1)
-    return s + bx(xf, xf + 1.5, y0 - t, y0 + 2.0, z0, z1) + bx(xf, xf + 1.5, y1 - 2.0, y1 + t, z0, z1)
+    front = xf + CRADLE_FRONT
+    s = bx(xb - CRADLE_BACK, xb, AXLE_Y - CRADLE_SPAN, AXLE_Y + CRADLE_SPAN, z0, z1)
+    s += bx(xb, front, y0 - t, y0, z0, z1) + bx(xb, front, y1, y1 + t, z0, z1)
+    return s + bx(xf, front, y0 - t, y0 + CRADLE_LIP, z0, z1) + bx(xf, front, y1 - CRADLE_LIP, y1 + t, z0, z1)
 
 
 def board_stops(at_, size, h):
     """Low ribs on the four sides of a board lying on the floor."""
-    (x, y, _), (w, l, _) = at_, size
-    t, z0, z1, g = 1.1, FLOOR - 0.4, FLOOR + h, SNUG
-    a, b = w / 2 + g, l / 2 + g
-    return (bx(x - a - t, x - a, y - 5, y + 5, z0, z1) + bx(x + a, x + a + t, y - 5, y + 5, z0, z1)
-            + bx(x - 3, x + 3, y - b - t, y - b, z0, z1) + bx(x - 3, x + 3, y + b, y + b + t, z0, z1))
+    (x, y, _), (w, l, _), (ly, lx) = at_, size, BOARD_RIB
+    z0, z1 = FLOOR - SINK, FLOOR + h
+    a, b = w / 2 + SNUG, l / 2 + SNUG
+    ends = [bx(x - lx, x + lx, y + k * b, y + k * (b + RIB), z0, z1) for k in (-1, 1)]
+    sides = [bx(x + k * a, x + k * (a + RIB), y - ly, y + ly, z0, z1) for k in (-1, 1)]
+    return ends[0] + ends[1] + sides[0] + sides[1]
 
 
 def pack_stops():
+    """Two posts at each end of the pack and two sloped noses on the slot wall, above its foot radius."""
     (x, y, _), (l, w, _) = PACK_AT, PACK
-    t, z0, z1, a = 1.1, FLOOR - 0.4, FLOOR + 6.0, l / 2 + SNUG
-    s = [bx(x + sx * a, x + sx * (a + t), y + v - 1.6, y + v + 1.6, z0, z1) for sx in (1, -1) for v in (-5.0, 5.0)]
-    return s[0] + s[1] + s[2] + s[3]
+    z0, a = FLOOR - SINK, l / 2 + SNUG
+    s = [bx(x + sx * a, x + sx * (a + RIB), y + v - PACK_POST, y + v + PACK_POST, z0, FLOOR + PACK_POST_H)
+         for sx in (1, -1) for v in (-PACK_POST_Y, PACK_POST_Y)]
+    front, wall, (low, high) = y + w / 2 + SNUG, SLOT_Y - WALL / 2, PACK_NOSE_Z
+    nose = [(wall, FLOOR + low), (front, FLOOR + low + wall - front), (front, FLOOR + high), (wall, FLOOR + high + wall - front)]
+    return s[0] + s[1] + s[2] + s[-1] + both(pyz(nose, x + PACK_NOSE_X[0], x + PACK_NOSE_X[1]))
 
 
 def wheel_slot():
-    y = math.sqrt(WHEEL_R ** 2 - (AXLE_Z - FLOOR) ** 2) + 1.4
-    s = bx(WHEEL_X - WHEEL_W / 2 - 1.2, WHEEL_X + WHEEL_W / 2 + 1.2, AXLE_Y - y, AXLE_Y + y, -5, FLOOR + 0.5)
-    return fillet(s.edges().filter_by(Axis.Z), 1.2)
+    y, x = math.sqrt(WHEEL_R ** 2 - (AXLE_Z - FLOOR) ** 2) + WHEEL_CLR, WHEEL_W / 2 + WHEEL_CLR_X
+    s = bx(WHEEL_X - x, WHEEL_X + x, AXLE_Y - y, AXLE_Y + y, -FLOOR, FLOOR + SEAM_LAP)
+    return fillet(s.edges().filter_by(Axis.Z), PORT_R)
 
 
 def port():
     (x0, x1), (y0, y1), (z0, z1) = PORT
     b = bx(x0, x1, y0, y1, z0, z1)
-    return fillet(b.edges().filter_by(Axis.X), 1.2)
+    return fillet(b.edges().filter_by(Axis.X), PORT_R)
 
 
 def fork_cuts():
-    """Right side: access well and hole for the fork bolt."""
-    y, z = FORK_BOLT
-    return cx(M2_CLR, SLOT_X - 1, SLOT_X + 5, y, z) + cx(FORK_HEAD_R, SLOT_X + FORK_SEAT, 60, y, z)
+    """Right side: access wells and holes for the fork bolts."""
+    a, b = (cx(M2_CLR, SLOT_X - 1, SLOT_X + FORK_SEAT + 1, y, z) + cx(FORK_HEAD_R, SLOT_X + FORK_SEAT, FAR, y, z) for y, z in FORK_BOLTS)
+    return a + b
 
 
 def tub():
     s = one(tub_shell() + motor_boss() + both(pod()))
     s = soften(s)
     s -= both(wheel_slot()) + both(fork_cuts()) + port()
-    s -= cx(4.0, SLOT_X - 1, BOSS_FACE + 1, WPN_Y, WPN_Z)                     # hole behind the motor's own shaft end
+    s -= cx(SHAFT_WELL_R, SLOT_X - 1, BOSS_FACE + 1, WPN_Y, WPN_Z)                     # hole behind the motor's own shaft end
     for y, z in stator_holes():
         s -= cx(M2_CLR, SLOT_X - 1, BOSS_FACE + 1, y, z)
     for x, y in LID_SCREWS:
-        s -= both(cz(M2_TAP, x, y, Z_SEAM - SCREW_L + LID_T - 0.8, Z_SEAM + 1))
-    foot = hoop_plane() * Pos(HOOP_X, (HOOP_Z0 - HOOP_Z1) / math.cos(math.radians(HOOP_LEAN)) + 10, 0) * Rot(90, 0, 0) * Cylinder(ROD_R, 20)
+        s -= both(cz(M2_TAP, x, y, Z_SEAM - SCREW_L + LID_T - PILOT_END, Z_SEAM + 1))
+    leg = POD["w"] + POD["z1"]
+    foot = hoop_plane() * Pos(HOOP_X, (HOOP_Z0 - HOOP_Z1) / math.cos(math.radians(HOOP_LEAN)) + leg / 2, 0) * Rot(90, 0, 0) * Cylinder(ROD_R, leg)
     s -= both(foot)
-    s += both(cradle()) + board_stops(RX_AT, RX, 2.2) + board_stops(ESC_AT, ESC, 3.0) + pack_stops()
-    s += both(cx(FORK_NUB_R, SLOT_X - FORK_T + 0.4, SLOT_X + 1, *FORK_NUB))
+    s += both(cradle()) + board_stops(RX_AT, RX, RX_RIB_H) + board_stops(ESC_AT, ESC, ESC_RIB_H) + pack_stops()
     return one(s)
 
 
@@ -387,39 +410,45 @@ def groove(p, q):
     return Pos(*(a + d / 2), Z_TOP - GROOVE_D / 2 + 0.5) * Rot(0, 0, math.degrees(math.atan2(d.Y, d.X))) * Box(d.length, GROOVE_W, GROOVE_D + 1)
 
 
-def pusher(x0, x1, y0, y1, z):
-    return bx(x0, x1, y0, y1, z + SNUG, Z_SEAM + 0.5)
+def pusher(x, y, w, l, z):
+    return bx(x - w / 2, x + w / 2, y - l / 2, y + l / 2, z + SNUG, Z_SEAM + SEAM_LAP)
 
 
 def lid():
-    s = (hull() & bx(-80, 80, -80, 80, Z_SEAM, Z_TOP + 1)) - slot()
+    s = (hull() & bx(-FAR, FAR, -FAR, FAR, Z_SEAM, Z_TOP + 1)) - slot()
+    out = Vector(1, 1, 0).normalized()
+    corner = Plane(Vector(*LID_B, Z_SEAM) + out * (LID_T - CORNER_CUT), z_dir=out)
+    s -= both(corner * Pos(0, 0, LID_T) * Box(FAR / 2, FAR / 2, 2 * LID_T))
     for x, y, h in CHEVRONS:
-        s -= groove((x - h * 0.85, y - h), (x, y)) + groove((x + h * 0.85, y - h), (x, y))
+        s -= groove((x - h * CHEVRON_LEAN, y - h), (x, y)) + groove((x + h * CHEVRON_LEAN, y - h), (x, y))
     for p, q in GROOVES:
         s -= both(groove(p, q))
     for x, y in LID_SCREWS:
         s -= both(cz(M2_CLR, x, y, Z_SEAM - 1, Z_TOP + 1))
     # switch: opening for the body, two bosses under its ears
-    s -= bx(-5.6, 5.6, SWITCH_Y - 3.2, SWITCH_Y + 3.2, Z_SEAM - 1, Z_TOP + 1)
-    for sx in (-1, 1):
-        s += cz(2.2, sx * SWITCH_PITCH / 2, SWITCH_Y, Z_TOP - 6.4, Z_SEAM + 0.5) - bx(-5.6, 5.6, SWITCH_Y - 3.2, SWITCH_Y + 3.2, 0, 60)
-        s -= cz(M2_TAP, sx * SWITCH_PITCH / 2, SWITCH_Y, 0, Z_TOP + 1)
+    (a, b), p = SWITCH_CUT, SWITCH_PITCH / 2
+    opening = bx(-a, a, SWITCH_Y - b, SWITCH_Y + b, 0, FAR)
+    s -= opening
+    s += both(cz(SWITCH_BOSS_R, p, SWITCH_Y, SWITCH_BOSS_Z, Z_SEAM + SEAM_LAP) - opening)
+    s -= both(cz(M2_TAP, p, SWITCH_Y, 0, Z_TOP + 1))
     # blades that hold motors, pack and boards down
-    t = 0.6
-    s += both(pusher(MOTOR_X - 5, MOTOR_X + 5, AXLE_Y - t, AXLE_Y + t, AXLE_Z + N10["h"] / 2))
-    s += pusher(PACK_AT[0] - 6, PACK_AT[0] + 6, PACK_AT[1] - t, PACK_AT[1] + t, PACK_AT[2] + PACK[2] / 2)
-    s += pusher(RX_AT[0] - t, RX_AT[0] + t, -4, 5.5, RX_AT[2] + RX[2] / 2)
-    s += pusher(ESC_AT[0] - t - 2, ESC_AT[0] + t - 2, -2.5, 5.5, ESC_AT[2] + ESC[2] / 2)
+    t, (rx0, rx1), (ex, e0, e1) = BLADE_T, RX_BLADE, ESC_BLADE
+    s += both(pusher(MOTOR_X, AXLE_Y, MOTOR_BLADE, t, AXLE_Z + N10["h"] / 2))
+    s += pusher(PACK_AT[0], PACK_AT[1], PACK_BLADE, t, PACK_AT[2] + PACK[2] / 2)
+    s += pusher(RX_AT[0], (rx0 + rx1) / 2, t, rx1 - rx0, RX_AT[2] + RX[2] / 2)
+    s += pusher(ESC_AT[0] + ex, (e0 + e1) / 2, t, e1 - e0, ESC_AT[2] + ESC[2] / 2)
     return one(s)
 
 
 # ------------------------------------------------------------------ loose parts
 def fork(side=1):
-    """Right fork: flat blade, nose on the floor, heel on the bolt."""
-    (by, bz), (ty, tz) = FORK_BOLT, FORK_TIP
-    pts = [(by - 4.4, 0.3), (by - 4.4, bz + 3.6), (by + 1.5, bz + 5.0), (ty - 1.0, tz + 1.9), (ty, tz + 0.9), (ty, tz), (ty - 3.0, tz), (by + 2, 0.3)]
+    """Right fork: flat blade, nose on the floor, heel on two bolts."""
+    (by, bz), (ty, tz), (back, blunt), (h0, h1) = FORK_BOLTS[0], FORK_TIP, FORK_NOSE, FORK_HEEL
+    pts = [(by + h0[0], FORK_LOW), (by + h0[0], bz + h0[1]), (by + h1[0], bz + h1[1]), (ty - 1, tz + 2 * blunt), (ty, tz + blunt), (ty, tz),
+           (ty - back, tz), (by + 2, FORK_LOW)]
     s = pyz(pts, FORK_X1 - FORK_T, FORK_X1)
-    s -= cx(M2_CLR, 0, 40, by, bz) + cx(FORK_NUB_R + 0.1, 0, 40, *FORK_NUB)
+    for y, z in FORK_BOLTS:
+        s -= cx(M2_CLR, 0, FAR, y, z)
     return one(s) if side > 0 else one(flip(s))
 
 
@@ -450,17 +479,22 @@ def disc_face(heel=HEEL_R):
     hook = [polar(r, a) for r, a in HOOK]
     edges = [Spline(*crown, polar(*HOOK[0]))]
     edges += [Line(p, q) for p, q in zip(hook, hook[1:])]
-    start = polar(heel, 215)
-    end = polar(GULLET_R, TEETH[-1][0] - 20 + 360)
-    edges += [Line(hook[-1], start), Spline(start, polar(heel, 245), end)]
+    start = polar(heel, HEEL_AT[0])
+    end = polar(GULLET_R, TEETH[-1][0] - HEEL_END + 360)
+    edges += [Line(hook[-1], start), Spline(start, polar(heel, HEEL_AT[1]), end)]
     here = end
-    for a, r in reversed(TEETH):                       # climbing towards the crown: sloped back, steep cutting face
-        tip, root = polar(r, a), polar(GULLET_R if a < 10 else CROWN[0][0], a + TOOTH_LEAN if a < 10 else CROWN[0][1])
+    roots = [polar(*CROWN[0])] + [polar(GULLET_R, a + TOOTH_LEAN) for a, _ in TEETH[1:]]
+    for (a, r), root in zip(reversed(TEETH), reversed(roots)):       # climbing towards the crown: sloped back, steep cutting face
+        tip = polar(r, a)
         edges += [Line(here, tip), Line(tip, root)]
         here = root
     f = make_face(edges)
-    inner = [polar(GULLET_R, a + TOOTH_LEAN) for a, _ in TEETH[1:]] + [crown[0], hook[0], hook[2], hook[3], start]
-    return fillet([v for v in f.vertices() if min((v.center() - Vector(*q)).length for q in inner) < 0.05], CUTTER_R)
+    inner = roots + [hook[0], *hook[2:], start]
+    return fillet([v for v in f.vertices() if min((v.center() - Vector(*q)).length for q in inner) < SAME_PLACE], CUTTER_R)
+
+
+def bell_holes():
+    return [polar(BE["bell_pcd"], (k + 0.5) * 90) for k in range(BE["bell_n"])]
 
 
 def disc(heel=HEEL_R, weight_at=WEIGHT_AT, span=WEIGHT_SPAN):
@@ -471,15 +505,14 @@ def disc(heel=HEEL_R, weight_at=WEIGHT_AT, span=WEIGHT_SPAN):
     moon = make_face([Line((0, 0), polar(WEIGHT_R, a0)), ThreePointArc(polar(WEIGHT_R, a0), polar(WEIGHT_R, weight_at), polar(WEIGHT_R, a1)),
                       Line(polar(WEIGHT_R, a1), (0, 0))])
     web = moon + Circle(DISC_WEB_R)
-    web = fillet([v for v in web.vertices() if abs(v.center().length - DISC_WEB_R) < 0.01], CUTTER_R)
+    web = fillet([v for v in web.vertices() if abs(v.center().length - DISC_WEB_R) < SAME_PLACE], CUTTER_R)
     s += Plane((BELL_X - DISC_WEB, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(web, DISC_X[0] - BELL_X + DISC_WEB, dir=(0, 0, 1))
-    s -= cx(DISC_BORE, BELL_X, 20, 0, 0) + cx(1.2, -10, 10, 0, 0)
-    for k in range(4):
-        y, z = polar(BE["bell_pcd"], 45 + 90 * k)
-        s -= cx(M2_CLR, -10, 10, y, z)
+    s -= cx(DISC_BORE, BELL_X, FAR, 0, 0) + cx(SPIN_CLR, -FAR, FAR, 0, 0)
+    for y, z in bell_holes():
+        s -= cx(M2_CLR, -FAR, FAR, y, z)
     for r, a in DISC_HOLES:
         y, z = polar(r, a)
-        s -= cx(1.1, -10, 20, y, z)
+        s -= cx(LOCK_HOLE_R, -FAR, FAR, y, z)
     return one(s)
 
 
