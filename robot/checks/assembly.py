@@ -195,6 +195,27 @@ def two_leg_exit(ctx, i, present):
     return None
 
 
+MAX_LEGS = 4   # a declared path of more moves than this is not something a builder repeats by hand
+
+
+def path_exit(ctx, members, present, t):
+    """A declared teardown move `t`: `dir` (one straight slide out) or `path`, a list of moves in mm of which the last is
+    a direction to leave along. Every move is swept like any other. Returns (last direction, total travel) or None."""
+    legs = [np.asarray(v, float) for v in t.get("path") or [t.get("dir") or [0, 0, 1]]]
+    if len(legs) > MAX_LEGS or any(v.shape != (3,) or np.linalg.norm(v) < 1e-9 for v in legs):
+        return None
+    base, total = np.zeros(3), 0.0
+    for v in legs[:-1]:
+        length = float(np.linalg.norm(v))
+        res = slide(ctx, members, present, v / length, base=base)
+        if res[0] == "hit" and res[2] <= length + STEP:
+            return None
+        base, total = base + v, total + length
+    d = legs[-1] / np.linalg.norm(legs[-1])
+    res = slide(ctx, members, present, d, base=base)
+    return (d, total + float(res[1])) if res[0] == "ok" else None
+
+
 def candidate_dirs(ctx, i):
     b, r = ctx.world.bodies[i], ctx.r
     if b.fastener:
@@ -212,7 +233,7 @@ def candidate_dirs(ctx, i):
 
 
 def _sweep(ctx, present, root, teardown, steps):
-    """Repeatedly take off whatever can leave; `teardown` entries ({parts, dir}) are declared one-direction moves."""
+    """Repeatedly take off whatever can leave; `teardown` entries ({parts, dir} or {parts, path}) are declared moves."""
     r, w = ctx.r, ctx.world
     n = len(w.bodies)
     while True:
@@ -249,13 +270,11 @@ def _sweep(ctx, present, root, teardown, steps):
             members = sorted({m for k in ks for m in group(ctx, w.bodies[k].id, present) if present[m]})
             if root in members:
                 continue
-            d = np.asarray(t.get("dir") or [0, 0, 1], float)
-            d = d / np.linalg.norm(d)
-            res = slide(ctx, members, present, d)
-            if res[0] == "ok":
+            le = path_exit(ctx, members, present, t)
+            if le is not None:
                 for m in members:
                     present[m] = False
-                    steps.append(AssemblyStep(len(steps) + 1, w.bodies[m].id, [float(x) for x in d], float(res[1])))
+                    steps.append(AssemblyStep(len(steps) + 1, w.bodies[m].id, [float(x) for x in le[0]], le[1]))
                 progress = True
         left = sum(1 for i in range(n) if present[i] and i != root)
         if left == 0:

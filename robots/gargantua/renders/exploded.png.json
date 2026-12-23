@@ -1,0 +1,131 @@
+{
+ "spec": "/home/user/robobuild123d/robots/gargantua/spec.json",
+ "rendered_at": 1798065826.143057,
+ "bodies": [
+  "tub",
+  "base_plate",
+  "hatch",
+  "ring",
+  "shaft",
+  "bearing",
+  "wm",
+  "battery",
+  "rx_esc",
+  "wesc",
+  "switch",
+  "dm_l",
+  "wheel_l",
+  "hub_l",
+  "dm_r",
+  "wheel_r",
+  "hub_r",
+  "ins_hatch0",
+  "ins_hatch1",
+  "ins_hatch2",
+  "ins_base0",
+  "ins_base1",
+  "ins_base2",
+  "ins_base3",
+  "hatch0",
+  "hatch1",
+  "hatch2",
+  "base0",
+  "base1",
+  "base2",
+  "base3",
+  "wm0",
+  "wm1",
+  "wm2",
+  "wm3",
+  "ring0",
+  "ring1",
+  "ring2",
+  "ring3"
+ ],
+ "wires": {
+  "w_sw_wesc": {
+   "from": [
+    4.0,
+    -17.0,
+    20.8
+   ],
+   "to": [
+    -26.9,
+    -28.0,
+    12.3
+   ]
+  },
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -16.2,
+    14.8
+   ],
+   "to": [
+    -4.0,
+    -17.0,
+    20.8
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    -17.0,
+    20.8
+   ],
+   "to": [
+    -11.5,
+    -49.9,
+    23.1
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    -26.9,
+    -5.0,
+    15.3
+   ],
+   "to": [
+    -15.0,
+    0.0,
+    20.4
+   ]
+  },
+  "w_m1": {
+   "from": [
+    11.5,
+    -41.9,
+    23.1
+   ],
+   "to": [
+    1.8999999999999986,
+    -40.0,
+    14.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -11.5,
+    -41.9,
+    23.1
+   ],
+   "to": [
+    -1.8999999999999986,
+    -46.0,
+    14.0
+   ]
+  },
+  "w_wesc_sig": {
+   "from": [
+    11.5,
+    -49.9,
+    23.1
+   ],
+   "to": [
+    -26.9,
+    -28.0,
+    18.3
+   ]
+  }
+ }
+}

@@ -1,0 +1,1373 @@
+{
+ "name": "gargantua",
+ "profile": "aws2025",
+ "robot_type": "horizontal_spinner",
+ "locomotion": "roller",
+ "can_run_inverted": true,
+ "reference_copy": {
+  "robot": "Gargantua",
+  "source": "AWS wiki photos aws65, aws66, aws67 (https://aws.fandom.com/wiki/Gargantua)"
+ },
+ "proven_design": {
+  "robot": "Gargantua",
+  "source": "AWS wiki photos aws65, aws66, aws67 (https://aws.fandom.com/wiki/Gargantua)"
+ },
+ "weapon_lock": {
+  "type": "removable_pin",
+  "holes": [
+   "ring",
+   "tub"
+  ],
+  "note": "2 mm pit pin down through the lobe deck, the ring window beside the tooth spoke and the belly plate"
+ },
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "printed body and nose lobe, open below; printed top face down",
+   "color": "#1f2226",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "base_plate",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "base_plate"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "belly plate; clamps the gearmotors, closes the battery and ESC bays",
+   "color": "#1f2226",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "hatch",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "hatch"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "raised hatch over the receiver, three screws",
+   "color": "#1f2226",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "ring",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "ring"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "1.5 mm hardened steel ring: three spokes, one tooth, flat-sided counterweight window",
+   "color": "#c9cdd3",
+   "rotates_with": "weapon",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "pivot": [
+     0,
+     0,
+     3.900000000000002
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "ring",
+    "spin_axis": [
+     0,
+     0,
+     1
+    ],
+    "teeth": 1,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "wm"
+   }
+  },
+  {
+   "id": "shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "shaft"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "turned spindle: 5 mm in the motor bell, 3 mm journal in the roof bearing, domed skid button that carries the nose",
+   "color": "#c9cdd3",
+   "parent": "ring",
+   "rotates_with": "weapon",
+   "shaft_of": "wm"
+  },
+  {
+   "id": "bearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "bought",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "bearing"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "MR63ZZ 3 x 6 x 2.5 bearing in the lobe roof",
+   "color": "#c9cdd3",
+   "stock": "MR63ZZ"
+  },
+  {
+   "id": "wm",
+   "kind": "weapon_motor",
+   "catalog": "be1806_bbb",
+   "at": [
+    0,
+    0,
+    12.9
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "screws",
+   "exposed": true,
+   "exposed_reason": "copy of the real robot: the outrunner bell faces down through the belly, covered by the steel ring hub bolted to it",
+   "solids": 2,
+   "solids_reason": "catalogue BE1806 model draws the phase-lead block apart from the can",
+   "retained_reason": "stator base bolted to the lobe roof with 4 M2 screws on its 16 x 12 mm pattern"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_350",
+   "at": [
+    0,
+    -26.7,
+    14.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "velcro",
+   "retained_reason": "velcro pad on the belly plate; ribs on all four sides and above, belly plate below"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    0,
+    -45.9,
+    23.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "sits in the hatch opening on the motor shelf, hatch closes it from above"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_brushless_esc_20a",
+   "at": [
+    -26.9,
+    -16.5,
+    15.3
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "stands on edge between the side wall and two ribs, belly plate below, rib above"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    0.0,
+    -17.0,
+    23.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "label": "POWER ON/OFF",
+   "retained": "press_fit",
+   "retained_reason": "pressed up from inside into a line-to-line pocket through the deck, slider in a finger recess"
+  },
+  {
+   "id": "dm_l",
+   "kind": "motor",
+   "catalog": "bbb_n20_600rpm",
+   "at": [
+    16.15,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "ratings": {
+    "stall_current_a": 1.6
+   },
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the body, across a 0.6 mm gap into the blind boss of the wheel hub; can and gearbox are inside",
+   "retained_reason": "clamped between the tub shelf above and the screwed belly plate below, ribs fore and aft"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "at": [
+    37.5,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "grooved TPU tyre",
+   "color": "#3fa8b8",
+   "tyre_of": "hub_l",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "at": [
+    37.5,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "printed hub, D bore, five lightening holes",
+   "color": "#1f2226",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "dm_r",
+   "kind": "motor",
+   "catalog": "bbb_n20_600rpm",
+   "at": [
+    -16.15,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "clamp",
+   "ratings": {
+    "stall_current_a": 1.6
+   },
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the body, across a 0.6 mm gap into the blind boss of the wheel hub; can and gearbox are inside",
+   "retained_reason": "clamped between the tub shelf above and the screwed belly plate below, ribs fore and aft"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "at": [
+    -37.5,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "grooved TPU tyre",
+   "color": "#3fa8b8",
+   "tyre_of": "hub_r",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_gargantua.py",
+    "params": {
+     "part": "hub",
+     "mirror": true
+    }
+   },
+   "at": [
+    -37.5,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "printed hub, D bore, five lightening holes",
+   "color": "#1f2226",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "ins_hatch0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    14.8,
+    -53.4,
+    24.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_hatch1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -14.8,
+    -53.4,
+    24.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_hatch2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -27.0,
+    24.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_base0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    26.7,
+    -52.4,
+    10.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_base1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -26.7,
+    -52.4,
+    10.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_base2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    24.5,
+    1.7,
+    10.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_base3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -24.5,
+    1.7,
+    10.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "hatch0",
+   "designation": "M2x4",
+   "at": [
+    14.8,
+    -53.4,
+    26.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "ins_hatch0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "hatch1",
+   "designation": "M2x4",
+   "at": [
+    -14.8,
+    -53.4,
+    26.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "ins_hatch1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "hatch2",
+   "designation": "M2x4",
+   "at": [
+    0.0,
+    -27.0,
+    26.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "ins_hatch2",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "base0",
+   "designation": "M2x6",
+   "at": [
+    26.7,
+    -52.4,
+    7.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base_plate"
+   ],
+   "threads_into": "ins_base0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "base1",
+   "designation": "M2x6",
+   "at": [
+    -26.7,
+    -52.4,
+    7.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base_plate"
+   ],
+   "threads_into": "ins_base1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "base2",
+   "designation": "M2x6",
+   "at": [
+    24.5,
+    1.7,
+    7.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base_plate"
+   ],
+   "threads_into": "ins_base2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "base3",
+   "designation": "M2x6",
+   "at": [
+    -24.5,
+    1.7,
+    7.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base_plate"
+   ],
+   "threads_into": "ins_base3",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "wm0",
+   "designation": "M2x6",
+   "at": [
+    8.0,
+    0.0,
+    25.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "wm",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.65
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "wm1",
+   "designation": "M2x6",
+   "at": [
+    -8.0,
+    0.0,
+    25.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "wm",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.65
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "wm2",
+   "designation": "M2x6",
+   "at": [
+    0.0,
+    6.0,
+    25.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "wm",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.65
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "wm3",
+   "designation": "M2x6",
+   "at": [
+    0.0,
+    -6.0,
+    25.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "wm",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.65
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "ring0",
+   "designation": "M2x4",
+   "at": [
+    5.6015,
+    2.1502,
+    3.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "ring"
+   ],
+   "threads_into": "wm",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "ring1",
+   "designation": "M2x4",
+   "at": [
+    -2.1502,
+    5.6015,
+    3.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "ring"
+   ],
+   "threads_into": "wm",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "ring2",
+   "designation": "M2x4",
+   "at": [
+    -5.6015,
+    -2.1502,
+    3.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "ring"
+   ],
+   "threads_into": "wm",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "ring3",
+   "designation": "M2x4",
+   "at": [
+    2.1502,
+    -5.6015,
+    3.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "ring"
+   ],
+   "threads_into": "wm",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10,
+   "via": [
+    [
+     -15.2,
+     -36.1,
+     22.2
+    ],
+    [
+     -15.2,
+     -46.5,
+     22.2
+    ]
+   ]
+  },
+  {
+   "id": "w_m1",
+   "from": "rx_esc.m1",
+   "to": "dm_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_m2",
+   "from": "rx_esc.m2",
+   "to": "dm_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "kind": "power",
+   "awg": 20,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_wesc_sig",
+   "from": "rx_esc.wpn",
+   "to": "wesc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_wesc_wm",
+   "from": "wesc.motor",
+   "to": "wm.phases",
+   "kind": "motor",
+   "awg": 22,
+   "slack_mm": 15
+  }
+ ],
+ "connections": [
+  {
+   "a": "dm_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "N20 gearbox and can sit between the shelf, partition and rear ribs of the tub, which take the drive torque"
+  },
+  {
+   "a": "dm_l",
+   "b": "base_plate",
+   "method": "interlock",
+   "reason": "belly plate, held by four M2 screws, clamps the N20 up against the tub shelf"
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the printed hub rim, 0.1 mm interference grips it all round",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_l",
+   "b": "dm_l",
+   "method": "press_fit",
+   "reason": "hub D-bore pressed on the 3 mm N20 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "dm_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "N20 gearbox and can sit between the shelf, partition and rear ribs of the tub, which take the drive torque"
+  },
+  {
+   "a": "dm_r",
+   "b": "base_plate",
+   "method": "interlock",
+   "reason": "belly plate, held by four M2 screws, clamps the N20 up against the tub shelf"
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the printed hub rim, 0.1 mm interference grips it all round",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_r",
+   "b": "dm_r",
+   "method": "press_fit",
+   "reason": "hub D-bore pressed on the 3 mm N20 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_hatch0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_hatch1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_hatch2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_base0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_base1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_base2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_base3",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set brass insert melted into the printed boss; the knurl keys it against pull and twist",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ring",
+   "b": "wm",
+   "method": "screw",
+   "reason": "ring hub bolted flat to the motor bell face with four M2 screws; they carry the weapon torque"
+  },
+  {
+   "a": "shaft",
+   "b": "wm",
+   "method": "press_fit",
+   "reason": "5 mm spindle pressed through the motor bell's shaft bore, turns with the bell; its skid flange seats on the bell collar",
+   "interference_mm": 0.02
+  },
+  {
+   "a": "shaft",
+   "b": "bearing",
+   "method": "shaft",
+   "reason": "3 mm journal of the spindle runs in the roof bearing bore and holds the bell square in a side hit"
+  },
+  {
+   "a": "bearing",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "bearing pressed into its seat in the lobe roof ; the spindle shoulder below stops it dropping out",
+   "interference_mm": 0.02
+  },
+  {
+   "a": "battery",
+   "b": "base_plate",
+   "method": "velcro",
+   "reason": "velcro pad on the belly plate; the tub ribs stop the pack sideways and upwards"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board drops into the hatch opening on the shelf; the screwed hatch closes it from above"
+  },
+  {
+   "a": "wesc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board on edge between side wall, ribs and end stops; the belly plate closes the bay"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "switch body pressed line-to-line into its printed pocket under the roof",
+   "interference_mm": 0.05
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/gargantua.aws67.webp",
+   "mask": "reference/gargantua.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ]
+}
