@@ -19,10 +19,10 @@ import numpy as np
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
 from . import gears
-from .arm_sweep import is_arm
+from .arm_sweep import SPIN_WEAPONS, is_arm
+from .copymode import tilt_severity
 
 G = "kinematics"
-SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater")
 SPIN_KINDS = {"wheel", "pulley", "wheel_hub", "hub", "tyre"}
 PIVOT_HINT = ("A hinge / pivot pin the moving part turns on is an axle: declare that connection `method: shaft` "
               "(locates, never holds); keep `pin` / `press_fit` only on the side that does not turn.")
@@ -1403,10 +1403,12 @@ def weapon_checks(k):
             vert = spec.robot_type in ("vertical_spinner", "drum")
             horiz = spec.robot_type == "horizontal_spinner"
             if vert and (abs(a[2]) > 0.05 or abs(a[1]) > 0.1):
-                k.bad("kin.weapon_axis_orientation", BLOCKER, "Vertical spinner axis is not horizontal and sideways",
+                tilt = float(np.degrees(np.arccos(min(abs(a[0]), 1.0))))
+                k.bad("kin.weapon_axis_orientation", tilt_severity(spec, tilt), "Vertical spinner axis is not horizontal and sideways",
                       f"`{g.weapon}` spins about {np.round(a, 3).tolist()}; a {spec.robot_type} needs +/-X.", (g.weapon,))
             if horiz and abs(a[2]) < 0.995:
-                k.bad("kin.weapon_axis_orientation", BLOCKER, "Horizontal spinner axis is not vertical",
+                tilt = float(np.degrees(np.arccos(min(abs(a[2]), 1.0))))
+                k.bad("kin.weapon_axis_orientation", tilt_severity(spec, tilt), "Horizontal spinner axis is not vertical",
                       f"`{g.weapon}` spins about {np.round(a, 3).tolist()}.", (g.weapon,))
         # spin direction and teeth
         k.check("kin.spin_dir", "Weapon spins the right way", "Declared spin direction strikes upward at the front (vertical/drum).")
@@ -1546,7 +1548,7 @@ def balance(k):
                       f"`{g.weapon}` principal axis is {tilt:.2f} deg from its spin axis; it will shake the bearings at speed.",
                       (g.weapon,), fix="Make the weapon mirror-symmetric about its mid-plane.")
             wd = k.parts[g.weapon].part.weapon
-            if wd is not None and wd.kind in ("disc", "bar", "spinner", "shell") and j != int(np.argmax(vals)) and vals[j] < 0.98 * vals.max():
+            if wd is not None and wd.kind in ("disc", "bar", "spinner", "shell", "ring") and j != int(np.argmax(vals)) and vals[j] < 0.98 * vals.max():
                 k.bad("kin.spin_stability", WARNING, "Weapon spins about a minor axis",
                       f"`{g.weapon}` inertia about the spin axis ({vals[j]:.0f}) is below its largest ({vals.max():.0f}); a flexing disc/bar goes unstable.",
                       (g.weapon,))
@@ -1678,7 +1680,8 @@ def sweeps(k):
                     rest = [o.surface(k.h)[0] for o in bodies if o.id not in mates]
                     if not rest:
                         continue
-                    sm = Sweep(np.vstack(rest), g.axis[0], g.axis[1])
+                    rest = np.vstack(rest)
+                    sm = Sweep(rest, g.axis[0], g.axis[1]) if lr is None else SectorSweep(rest, g.axis[0], g.axis[1], *lr)
                 depth, gap = sm.classify(Q, 0.4)
                 i = int(np.argmax(depth))
                 if depth[i] > 0.2:

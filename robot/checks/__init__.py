@@ -23,7 +23,7 @@ from ..spec import Spec
 
 # Bumped whenever a check is added or changed. 7 = the Rust crate's revision; 8 adds belt/fork tension (python port); 9 adds
 # wheel running clearance, wheel exposure, targets, fused/key/tape/press-fit evidence, stall-current battery peak.
-CHECKS_REVISION = 42  # 42: a photo of another build is scored on that build (`build` in REFERENCE.json), a modelled or surface nut is probed as such, a wire's first run at its motor's own phase port may pass that motor's bell; 41: a limited hinge (swinging arm) is a moving chassis for the plates, motors and spinners mounted on it, and its floor clearance follows its joint range; 40: declared gear pairs (`gears`) are turned together at their ratio instead of colliding in the sweeps; 39: bolt_pullout samples the thread, not the pilot hole; a rotor on its motor bell is a warning on a sourced copy; weapon width covers the whole rotor; an undeclared joint sweeps a full turn past wires; 38: likeness fits a pinhole camera to each photo (photocam) and needs IoU 0.87 (0.80 with flat cameras); 37: a split outrunner bell uses the motor tap limit, a stub axle bolted to the weapon counts as a support; 36: distance, inside and ray queries through robot.meshq (libigl), a point exactly on a surface is never inside (was random); sharp_corner reads one bend at a time and skips closed rings; 35: wire.spans_rotation accepts a hinge with a declared limited range when slack_mm covers the arc; 34: combat and coverage groups registered again and spinner.reach blocks again (lost in robot PRs on 2026-11-19), solids measured correctly under manifold3d 4; 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
+CHECKS_REVISION = 46  # 46: the photo camera search aligns cropped outlines and ends with a polish at full width, the ungeared rest of a limited group sweeps only its range, ring, shell and eggbeater weapons get every spinner check, MR63 may be 2.0 or 2.5 mm wide, a blade fixed to a split motor's bell runs on that motor; 45: a gear pair is turned only through its joints' travel, a photo build may carry its own weapon facts; 44: tool_access honours `access_before`, the pack limit is where the 5 V regulator gives out (2.75 V per cell, 3.3 on 1S) and HV packs start at their own voltage, a robot that rests pitched on its front is judged in that pose, parts that swing past each other are no joint for sharp corners, a blade on its motor's bell is a warning for archetype.disc_supported on a sourced copy; 43: a sourced reference copy may lean its weapon axis up to 20 deg (warning); 42: a photo of another build is scored on that build (`build` in REFERENCE.json), a modelled or surface nut is probed as such, a wire's first run at its motor's own phase port may pass that motor's bell; 41: a limited hinge (swinging arm) is a moving chassis for the plates, motors and spinners mounted on it, and its floor clearance follows its joint range; 40: declared gear pairs (`gears`) are turned together at their ratio instead of colliding in the sweeps; 39: bolt_pullout samples the thread, not the pilot hole; a rotor on its motor bell is a warning on a sourced copy; weapon width covers the whole rotor; an undeclared joint sweeps a full turn past wires; 38: likeness fits a pinhole camera to each photo (photocam) and needs IoU 0.87 (0.80 with flat cameras); 37: a split outrunner bell uses the motor tap limit, a stub axle bolted to the weapon counts as a support; 36: distance, inside and ray queries through robot.meshq (libigl), a point exactly on a surface is never inside (was random); sharp_corner reads one bend at a time and skips closed rings; 35: wire.spans_rotation accepts a hinge with a declared limited range when slack_mm covers the arc; 34: combat and coverage groups registered again and spinner.reach blocks again (lost in robot PRs on 2026-11-19), solids measured correctly under manifold3d 4; 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
 # material may fall into material one of its declared cuts removed (a split-plane shaft bore opening into the tyre
 # slot or the motor pocket was misread as a breakout); declared voids now carry the ring too, real free-edge breakouts
 # still fail
@@ -36,6 +36,7 @@ CHECKS_REVISION = 42  # 42: a photo of another build is scored on that build (`b
 # (module, deep_only) view of it, in run order (same order as the Rust crate, plus `tension` before `assembly`).
 from . import registry  # noqa: E402
 from .registry import DESIGN, PARITY, TIERS  # noqa: E402,F401
+from .sidework import SIDE, SideWork  # noqa: E402
 
 GROUPS = [(g.name, g.deep_only) for g in registry.REGISTRY]
 
@@ -156,6 +157,7 @@ def verify_resolved(r, opts: Options) -> Report:
         opts = replace(opts, only=list(sel.run))
     if valid:
         ctx = Ctx(r, world_mod.World.start(r), opts)
+        side = SideWork(r, opts, [n for n in SIDE if n in sel.run and n not in sel.proxies and not _cached(n, r, opts, base_key)])
         for name, _deep_only in GROUPS:
             if name in sel.proxies:
                 t0 = time.time()
@@ -195,7 +197,7 @@ def verify_resolved(r, opts: Options) -> Report:
                 continue
             before = _snapshot(ctx) if gkey else None
             try:
-                found = mod.run(ctx)
+                found = side.run(name, mod, ctx)
                 findings.extend(tag(found, name))
                 owned.append((name, "ran", found))
                 if gkey:
@@ -215,8 +217,9 @@ def verify_resolved(r, opts: Options) -> Report:
                 owned.append((name, "crashed", findings[-1:]))
                 if os.environ.get("ROBOT_DEBUG"):
                     traceback.print_exc()
-            rep.timings_s[name] = round(time.time() - t0, 3)
+            rep.timings_s[name] = side.took.get(name, round(time.time() - t0, 3))
             _progress(name, t0, "ran", findings)
+        side.close()
         findings.extend(validity.claims(ctx))
         rep.routes = ctx.routes
         rep.assembly = ctx.assembly
@@ -284,6 +287,11 @@ def _base_key(r, opts) -> str:
     o = dict(vars(opts))  # includes `only`: a group's verdicts depend on which groups ran before it
     return cache.h(cache.code_hash(), json.dumps(r.spec.raw, sort_keys=True, default=str), cache.referenced_hash(r.spec.raw, r.spec.base_dir),
                    [p.geom.key for p in r.parts], r.load_errors, json.dumps(o, sort_keys=True, default=str), r.fast)
+
+
+def _cached(name, r, opts, base_key) -> bool:
+    key = _group_key(name, r, opts, base_key)
+    return bool(key) and not cache.is_missing(cache.get("group", key))
 
 
 def _group_key(name, r, opts, base_key):

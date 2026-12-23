@@ -54,3 +54,23 @@ def test_rotor_on_its_motor_bell_is_a_warning_only_on_a_sourced_copy():
     for spec in (_motor_rotor(source=""), _motor_rotor(joined=False), _motor_rotor(catalog=None)):
         bad = [_f("spinner.bearing", "spinner"), _f("kin.bearing_count", "kinematics")]
         assert copymode.apply(spec, bad) == [] and {f.severity for f in bad} == {BLOCKER}
+
+
+def test_tilted_weapon_axis_needs_a_sourced_copy():
+    from types import SimpleNamespace as NS
+    copy = NS(raw={"reference_copy": {"robot": "RBMK", "source": "AWS wiki photos"}})
+    unsourced, own = NS(raw={"reference_copy": {"robot": "RBMK"}}), NS(raw={})
+    assert copymode.tilt_severity(copy, 14.0) == WARNING
+    assert copymode.tilt_severity(copy, 35.0) == BLOCKER
+    assert copymode.tilt_severity(unsourced, 14.0) == copymode.tilt_severity(own, 14.0) == BLOCKER
+
+
+def test_a_split_motors_bell_counts_as_the_motor():
+    spec = _motor_rotor(joined=False)
+    raw = {**spec.raw, "parts": [{**spec.raw["parts"][0], "id": "wm_stator"},
+                                 {"id": "wm_bell", "kind": "other", "catalog": "gr1507_can", "role": "rotor", "rotates_with": "blade"},
+                                 {**spec.raw["parts"][1], "weapon": {"kind": "disc", "motor": "wm_stator"}}]}
+    raw["parts"][0]["id"] = "wm_stator"
+    apart = type(spec)(raw)
+    joined = type(spec)({**raw, "connections": [{"a": "blade", "b": "wm_bell", "method": "bolted"}]})
+    assert not copymode._runs_on_motor(apart) and copymode._runs_on_motor(joined)

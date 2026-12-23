@@ -445,6 +445,30 @@ def _load_ref(entry):
     return ref_in_world(trimesh.load(path, force="mesh"), e, cfg)
 
 
+def passes_by(spec, a, b) -> bool:
+    """Parts `a` and `b` turn with different groups (a lifter beside the chassis) and no screw or declared connection
+    joins them: they run past each other with clearance, so being near is not a joint."""
+    def group(pid):
+        seen = set()
+        while pid and pid not in seen:
+            seen.add(pid)
+            p = spec.part(pid)
+            if p is None:
+                return None
+            if p.rotates_with is not None:
+                return None if p.rotates_with == "fixed" else p.rotates_with
+            if p.joint is not None and p.joint.kind == "revolute":
+                return pid
+            pid = p.parent
+        return None
+
+    if group(a) == group(b):
+        return False
+    joined = any({a, b} <= {*(f.through or []), f.threads_into} for f in spec.fasteners) or \
+        any({a, b} == {c.a, c.b} for c in spec.connections)
+    return not joined
+
+
 def load_zones(ctx, body, prm):
     """[(label, fn(point) -> bool)] for the load path of one part (world frame)."""
     from scipy.spatial import cKDTree
@@ -462,7 +486,7 @@ def load_zones(ctx, body, prm):
         rp = next((x for x in ctx.r.parts if x.part.id == b.id), None)
         if b.fastener:
             label = f"fastener `{b.id}`"
-        elif rp is not None and rp.part.kind in LOAD_KINDS and body.kind in LOAD_KINDS:
+        elif rp is not None and rp.part.kind in LOAD_KINDS and body.kind in LOAD_KINDS and not passes_by(ctx.r.spec, body.id, b.id):
             label = f"joint with `{b.id}`"
         else:
             continue

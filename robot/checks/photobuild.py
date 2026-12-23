@@ -5,6 +5,8 @@ model cannot match every photo, and leaving a photo out hides a mismatch. REFERE
 
     "build": {"aws74.webp": {"spec": "spec_wedges.json", "why": "wedge nose on the same two M3 screws"}}
 
+A build that carries another weapon says so with its own `"weapon": {kind, axis, ...}` in the entry.
+
 Photos without an entry show `spec.json`. A photo is scored, at the same pass mark, against the build it names, and that
 build must be the same robot: SHARED_MIN of the parts of both specs are identical and in the same place, and the main
 printed body keeps BODY_MIN of its volume. Every spec needs at least one photo of its own.
@@ -34,6 +36,16 @@ def declared(rj, name) -> tuple[str, str]:
 def builds(rj) -> bool:
     """REFERENCE.json assigns some photo to a build."""
     return bool(rj.get("build"))
+
+
+def weapon(spec, rj):
+    """The weapon facts for this spec: those of the `build` entry that names it, else the robot's own `weapon`."""
+    path = getattr(spec, "path", None)
+    for name, e in (rj.get("build") or {}).items():
+        if isinstance(e, dict) and isinstance(e.get("weapon"), dict) and path is not None \
+                and declared(rj, name)[0] == Path(path).name != MAIN:
+            return e["weapon"]
+    return rj.get("weapon")
 
 
 def is_own(spec, rj, name) -> bool:
