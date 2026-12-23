@@ -49,7 +49,7 @@
      "part": "shell"
     }
    },
-   "volume_mm3": 15754.2,
+   "volume_mm3": 15809.7,
    "at": [
     0,
     0,
@@ -300,22 +300,7 @@
     0
    ],
    "parent": "drive_r",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     0,
-     0
-    ],
-    "min": 0,
-    "max": 360,
-    "default": 0
-   }
+   "rotates_with": "hub_r"
   },
   {
    "id": "wheel_r",
@@ -417,22 +402,7 @@
     180
    ],
    "parent": "drive_l",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     0,
-     0
-    ],
-    "min": 0,
-    "max": 360,
-    "default": 0
-   }
+   "rotates_with": "hub_l"
   },
   {
    "id": "wheel_l",
@@ -557,8 +527,8 @@
    "id": "f_floor_front_r",
    "designation": "M2x8",
    "at": [
-    33.5,
-    -2.9,
+    33.2,
+    -3.1,
     2.4
    ],
    "dir": [
@@ -594,8 +564,8 @@
    "id": "f_floor_front_l",
    "designation": "M2x8",
    "at": [
-    -33.5,
-    -2.9,
+    -33.2,
+    -3.1,
     2.4
    ],
    "dir": [
@@ -668,7 +638,7 @@
    "id": "f_floor_mid_l",
    "designation": "M2x8",
    "at": [
-    -33.5,
+    -33.2,
     -22.5,
     2.4
    ],

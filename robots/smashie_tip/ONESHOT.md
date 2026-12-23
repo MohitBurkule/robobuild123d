@@ -18,3 +18,15 @@ The first model (kit.json, rounds 1 to 4) was a generic 55 x 42 box and was drop
 ## Struggles
 - Floor fillets inside the bays failed until each bay became a rounded plan outline extruded with its own floor radius.
 - The motor bracket was an open mesh until the lug was built as a side view crossed with a plan, without 3D fillets.
+
+## Tip (`tip/`)
+Tip is its own robot with its own spec, 75 g share, and sources under `tip/src/tip/`.
+- Three cameras and one mirrored shape were fitted together to 51 marks on aws73, aws74 and aws76 (about 1 mm mean miss).
+  The photos give no scale; the shell is assumed to be 80 mm wide.
+- The black plate stands at 37 degrees in aws74 and aws76 and at 23 degrees in aws73, with its front edge in the same
+  place, so it tips about a front hinge. A screw head shows on each cheek at that line.
+- The drive under the plate is not visible. A servo lying under the plate, pushing it up with its horn, is a guess.
+- aws73 is not scored: the plate is at another angle and the mask merges the blue pad behind one prong.
+- The notch in the plate's front edge gives the plate room to swing; the photos do not show one.
+- Bays failed with blind fillets here too; they are cut with rounded plans and rounded roofs instead.
+- Wheels only came out in the service check once hub, tyre and gearmotor left the shell as one module.
