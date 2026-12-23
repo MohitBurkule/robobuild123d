@@ -7,26 +7,30 @@ photos (mean miss about 1 mm). A photo has no scale: the shell is taken 80 mm wi
 import math
 
 # --- printing and fits
-WALL = 1.6            # cheeks
-RIB = 1.2             # inner walls, deck, posts
-FLOOR_T = 1.2
-SNUG = 0.2            # printed pocket clearance per side
+WALL = 1.4            # cheeks
+RIB = 1.0             # inner walls, deck, posts
+FLOOR_T = 1.0
+SNUG = 0.32           # pocket clearance per side: a square case still fits a bay with PLAN_R corners
+EASY = 0.1            # what the cover leaves above a part it holds down
 RUN = 1.0             # round anything that turns
 BLEND = 1.0
+PLAN_R = 1.1          # bay corners in plan, a touch larger so that roof and wall blends can meet
 
 # --- outline, from the photos
 HALF_W = 40.0
 PRONG_IN = 28.9       # inner edge of the prongs
 TIP_Y = 47.8
 TIP_CUT = 3.0         # chamfered outer corner of a prong
-TIP_Z = 1.2           # tip thickness
+TIP_Z = 1.2           # top of the tip
+TIP_GAP = 0.2         # its underside above the floor
 BAR_Y = 24.9          # front face of the crossbar
 BAR_Z = 4.3           # its top front edge
 SLOPE = 0.332         # deck and cheek top rise per mm to the rear
-LIP = 0.9             # the cheeks stand this much above the deck
+LIP = 1.1             # the cheeks stand this much above the deck
 LIP_Y = 20.0          # and start here
 HOUSE_Y = -43.0       # rounded wheel housings
-HOUSE_R = 12.2
+HOUSE_R = 11.7
+HOUSE_Z = 13.8
 DECK_BACK = -25.6
 OPEN_X = 22.3         # half width of the opening round the plate
 OPEN_Y = 14.4
@@ -38,22 +42,22 @@ HINGE_Y, HINGE_Z = 10.9, 6.6                        # the screw seen in each che
 PLATE_W2 = OPEN_X - 0.6
 PLATE_L = 59.2
 PLATE_T = 3.0         # edge thickness
-SKIN = 1.6            # behind the rim
+SKIN = 1.2            # behind the rim
 RIM = 2.4
 BARREL_R = 2.4
 BARREL_L = 10.0
 ANGLE = 37.3          # as photographed in AWS74 and AWS76
-ANGLE_REST = 23.2     # as photographed in AWS73
+ANGLE_REST = 24.7     # AWS73 fits 23.2 plus or minus 1; the rest is air over the battery
 HINGE_BOSS_R = 2.2
 
 # --- hooks beside the plate
 HOOK_X0, HOOK_X1 = 24.2, 33.0
 HOOK_T = 2.0
-HOOK_TIP_Y, HOOK_TIP_Z = -11.6, 34.2
+HOOK_TIP_Y, HOOK_TIP_Z = -11.6, 35.0
 HOOK_ROOT_Y = -25.5
 
 # --- bought parts
-MOTOR_H, MOTOR_W = 10.0, 12.0                       # N10 gearbox lying flat
+MOTOR_H, MOTOR_W = 12.0, 10.0                       # N10 gearbox standing on edge
 MOTOR_FACE_X = MOTOR_REAR_X = 10.55
 MOTOR_TIP_X = 19.55
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0
@@ -69,7 +73,7 @@ SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
 FLOOR_TOP = CLEAR_Z + FLOOR_T
 WHEEL_R = 14.0
 AXLE_Z = WHEEL_R
-COVER_Z = AXLE_Z + MOTOR_H / 2 + SNUG / 2           # underside of the cover over the gearmotors
+COVER_Z = AXLE_Z + MOTOR_H / 2 + EASY           # underside of the cover over the gearmotors
 COVER_TOP = COVER_Z + RIB
 
 
@@ -86,32 +90,41 @@ def deck_z(y):
 WELL_X = 26.0                                       # outside of the inner walls
 WELL_Y = HOUSE_Y + WHEEL_R + RUN                    # front of the wheel wells
 WHEEL_X0, WHEEL_X1 = 28.0, HALF_W - WALL - RUN
-TYRE_T = 3.0
+TYRE_T = 2.4
 HUB_X0 = WELL_X + RUN / 2
 MOTOR_X = WELL_X - RIB - SNUG - MOTOR_FACE_X
-REAR_Y = -54.6
+REAR_Y = -55.0
 
 # --- under the deck
-SERVO_X, SERVO_FRONT = -8.0, -10.7
+SERVO_X, SERVO_FRONT = -6.5, -10.7
 SERVO_Y = SERVO_FRONT - SERVO_H / 2
-SERVO_Z = FLOOR_TOP + SERVO_T / 2 + SNUG / 2
+SERVO_Z = FLOOR_TOP + SERVO_T / 2 + EASY
 SERVO_TOP = SERVO_Z + SERVO_T / 2
 EAR_Y = SERVO_Y + EAR_AT
 HORN_X = SERVO_X + SERVO_SHAFT
-HORN_L, HORN_R, HORN_TIP_R, HORN_T = 13.0, 3.4, 1.8, 3.0
+HORN_IDLE = 5.0                                     # degrees the horn drops below the resting plate
+HORN_L, HORN_R, HORN_TIP_R, HORN_T = 15.0, 3.4, 1.8, 3.0
 BAT_X = HALF_W - WALL - SNUG - BAT_L / 2
-BAT_Y = -7.0 - BAT_W / 2
-BAT_Z = FLOOR_TOP + SNUG / 2 + BAT_H / 2
+BAT_Y = WELL_Y + RIB + SNUG + BAT_W / 2
+BAT_Z = FLOOR_TOP + EASY + BAT_H / 2
 RX_Y = REAR_Y + RIB + SNUG + RX_W / 2
-RX_Z = FLOOR_TOP + SNUG / 2 + RX_H / 2
-SW_X, SW_Y = -15.0, -1.6
+RX_Z = FLOOR_TOP + EASY + RX_H / 2
+SW_X, SW_Y = -31.0, 6.4
 
 # --- screws
 BOSS_R = 2.4
-FRONT_SCREW = (30.0, 3.0)
-MID_SCREW = (WELL_X - RIB - BOSS_R + 0.4, WELL_Y - RIB - BOSS_R)
-REAR_SCREW = (MID_SCREW[0], REAR_Y + RIB + BOSS_R - 0.4)
-STRAP_T = 2.0
+PAD_R, PAD_T, SINK = 3.2, 2.7, 1.4                  # floor pads that swallow the screw heads
+FRONT_SCREW = (33.5, -2.0)
+MID_SCREW = (WELL_X - RIB - EASY - PAD_R, WELL_Y - BOSS_R - RIB)
+MID_SCREW_L = (-FRONT_SCREW[0], WELL_Y + RIB + EASY + PAD_R)      # clear of the wires beside the servo
+REAR_SCREW = (MID_SCREW[0], REAR_Y + RIB + EASY + PAD_R)
+STRAP_T, STRAP_R = 2.0, 3.1
+PIN_R, PIN_HEAD_R, PIN_HEAD_T = 1.0, 2.0, 1.2                   # hinge: the plain end of a long M2 screw
+PIN_BITE = 0.05                                     # it cuts its own thread in the shell
+PIN_IN = 8.0                                        # how far it reaches into the plate
+
+CEILING_Z = 6.6                                     # inner ceiling over the front wires
+CEILING_Y0, CEILING_Y1 = -5.6, 6.8
 
 
 def arm_angle(plate_deg):

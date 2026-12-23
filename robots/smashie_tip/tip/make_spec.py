@@ -25,7 +25,7 @@ def bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
 
 def parts():
     rest = round(P.ANGLE_REST - P.ANGLE, 2)
-    swing = round(P.arm_angle(P.ANGLE_REST) - P.arm_angle(P.ANGLE), 2)
+    swing = round(P.arm_angle(P.ANGLE) - P.arm_angle(P.ANGLE_REST) + P.HORN_IDLE, 2)
     foam = printed("foam_block", "other", "#3a3a3a", "+z", "foam block between the receiver board and the gearmotors", "foam_tape", "sheet_cut",
                    retained="clamp", retained_reason="squeezed between the board and the gearmotors by the closed floor")
     foam.pop("print_orientation")
@@ -37,7 +37,7 @@ def parts():
                 joint={"kind": "revolute", "axis": [-1, 0, 0], "pivot": [0, P.HINGE_Y, P.HINGE_Z], "min": rest, "max": 0, "default": 0},
                 rotates_with="plate", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo"),
         printed("horn", "other", P.COL_PLATE, "+y", "servo horn, pushes the plate up from below",
-                joint={"kind": "revolute", "axis": [0, 1, 0], "pivot": [P.HORN_X, P.SERVO_FRONT, P.SERVO_Z], "min": swing, "max": 0, "default": 0},
+                joint={"kind": "revolute", "axis": [0, 1, 0], "pivot": [P.HORN_X, P.SERVO_FRONT, P.SERVO_Z], "min": 0, "max": swing, "default": 0},
                 rotates_with="horn"),
         bought("servo", "servo", "servo_cs07", (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), (-90, 0, 0), retained="clamp",
                retained_reason="both ears stand between posts on the floor, a beam of the shell holds the case down", rotates_with="fixed", **SEEN),
@@ -45,7 +45,9 @@ def parts():
     for side, s in (("r", 1), ("l", -1)):
         up = "-x" if s > 0 else "+x"
         out += [
-            bought(f"drive_{side}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.HOUSE_Y, P.AXLE_Z), (-90 * s, 0, 0 if s > 0 else 180),
+            {**printed(f"hinge_{side}", "pin", "#c9ced2", None, "M2 x 27 button head screw, the plate turns on its plain end", "steel", "cots"),
+             "stock": "M2 screw, plain shank"},
+            bought(f"drive_{side}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.HOUSE_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180),
                    exposed=True, exposed_reason="only the output shaft leaves the shell, through the inner wall into the wheel behind the cheek"),
             printed(f"hub_{side}", "other", P.COL_TYRE, up, "spoked wheel hub"),
             printed(f"wheel_{side}", "wheel", P.COL_TYRE, up, "peach tyre", "tpu", tyre_of=f"hub_{side}"),
@@ -53,24 +55,28 @@ def parts():
     return out + [
         bought("battery", "battery", "lipo_2s_180", (P.BAT_X, P.BAT_Y, P.BAT_Z), retained="pocket",
                retained_reason="boxed by floor ribs, the cheek and the deck above", **SEEN),
-        bought("rx_esc", "esc", "bbb_malenki_nano", (0, P.RX_Y, P.RX_Z), retained="clamp",
+        bought("rx_esc", "esc", "bbb_malenki_nano", (0, P.RX_Y, P.RX_Z), (0, 0, 180), retained="clamp",
                retained_reason="pressed on the floor by the foam block under the gearmotors"),
         foam,
         bought("switch", "switch", "switch_slide_12x4", (P.SW_X, P.SW_Y, P.FLOOR_TOP + P.SW_H / 2), (180, 0, 0), retained="pocket",
-               retained_reason="glued into a frame of floor ribs, its slider shows through the floor", tool_free=True, marked=True, label="ON OFF",
+               retained_reason="in a frame of floor ribs under a rib of the deck, its slider shows through the floor", tool_free=True, marked=True, label="ON OFF",
                off_dir=[1, 0, 0]),
     ]
 
 
 def wires():
-    def w(wid, a, b, kind, awg, **extra):
-        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10, **extra}
+    def w(wid, a, b, kind, awg, *via, **extra):
+        return {**extra, "id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10, **({"via": [[round(c, 2) for c in p] for p in via]} if via else {})}
+
+    low, y = P.CEILING_Z - P.RUN, (P.CEILING_Y0 + P.CEILING_Y1) / 2
+    beside = -(P.WELL_X - P.RIB + P.SERVO_L / 2 - P.SERVO_X) / 2                       # between servo and wheel well
+    behind = (P.SERVO_Y - P.SERVO_H / 2 + P.HOUSE_Y + P.MOTOR_W / 2) / 2               # between servo and gearmotors
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power", 22),
-        w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26),
-        w("w_drive_r", "rx_esc.m1", "drive_r.terminals", "motor", 28),
-        w("w_drive_l", "rx_esc.m2", "drive_l.terminals", "motor", 28),
-        w("w_servo", "rx_esc.wpn", "servo.signal", "signal", 28),
+        w("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [0, y, low]),
+        w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26, [beside, P.WELL_Y, P.SERVO_Z], [beside, behind, P.SERVO_Z], [P.RX_L / 4, behind, P.SERVO_Z]),
+        w("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28, connector="JST-PH inline plug"),
+        w("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28, connector="JST-PH inline plug"),
+        w("w_servo", "rx_esc.wpn", "servo.signal", "signal", 28, [beside, P.WELL_Y, P.SERVO_Z]),
     ]
 
 
@@ -80,17 +86,19 @@ def connections():
     out = [
         c("floor", "shell", "screw", "floor held by six M2 screws from below into bosses that hang from the deck and the cover"),
         c("strap", "shell", "screw", "strap ties the two rear corners together with two M2 screws into the corner bosses"),
-        c("plate", "shell", "pin", "the two M2 hinge screws turn in plain bores of the cheeks and are locked in the plate's barrels", clearance_mm=0.1),
+        
         c("servo", "floor", "interlock", "both servo ears stand between posts that take the push of the horn", mechanical_key=True),
         c("servo", "shell", "interlock", "a beam of the shell lies on the servo case and stops it lifting", mechanical_key=True),
         c("horn", "servo", "shaft", "horn on the servo's splined output with its centre screw; the spline carries the torque", mechanical_key=True),
         c("rx_esc", "floor", "interlock", "the foam block presses the 2.3 g board down on the floor between the motor posts"),
         c("foam_block", "rx_esc", "interlock", "foam squeezed between the board and the gearmotors, friction keeps it in place"),
-        c("battery", "floor", "interlock", "ribs of the floor on three sides, the cheek on the fourth, the deck above it"),
-        c("switch", "floor", "glue", "switch body bonded into its frame of ribs; only the push of a finger loads it"),
+        c("battery", "floor", "interlock", "the servo posts, a floor rib, the cheek and the wheel well wall on the sides, ribs of the deck above it"),
+        c("switch", "floor", "interlock", "switch body boxed by four floor ribs, a rib of the deck stops it rising", mechanical_key=True),
     ]
     for s in "rl":
         out += [
+            c(f"hinge_{s}", "shell", "press_fit", "hinge screw cuts its thread along 17 mm of cheek and boss, its head stops on the cheek", interference_mm=0.1),
+            c("plate", f"hinge_{s}", "shaft", "the plate's barrel turns on the plain end of the hinge screw", clearance_mm=0.1),
             c(f"drive_{s}", "shell", "interlock", "gearbox boxed by the inner wall, the cover and ribs; the floor posts push it up"),
             c(f"hub_{s}", f"drive_{s}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.1),
             c(f"wheel_{s}", f"hub_{s}", "press_fit", "TPU tyre stretched over the hub rim and glued", interference_mm=0.1),
@@ -108,8 +116,11 @@ def spec():
         "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True} for p in PHOTOS],
         "parts": parts(), "fasteners": fasteners.spec_entries(), "wires": wires(), "connections": connections(),
         "allow_overlap": [
+            *({"a": "shell", "b": f"hinge_{s}", "max_depth_mm": 0.15, "reason": "the hinge screw cuts its own thread 0.05 mm deep in the nylon boss"} for s in "rl"),
             {"a": "horn", "b": "plate", "max_depth_mm": 14.0,
              "reason": "the horn pushes the plate from below: it only turns while it lifts the plate, but the sweep turns one with the other held still"}],
+        "modules": [{"id": f"wheel_unit_{s}", "root": f"drive_{s}", "parts": [f"hub_{s}", f"wheel_{s}"],
+                     "note": "with the floor off, gearmotor and wheel drop out together through the open shaft slot"} for s in "rl"],
         "weapon_lock": {"type": "external_pin", "note": "the plate rests down under gravity and stores no energy; the switch isolates the servo"},
     }
 
