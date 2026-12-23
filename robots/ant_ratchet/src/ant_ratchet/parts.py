@@ -1,0 +1,330 @@
+"""Ant Ratchet manufactured parts. Static parts and the lifter are built in the robot frame at rest; wheels and tyres
+in their axle frame (origin at the wheel centre, axis X). One side is modelled, the other mirrored across YZ."""
+import math
+
+import build123d as bd
+
+from .params import *  # noqa: F401,F403
+
+EPS = 0.5       # cut overshoot
+BIG = 100.0     # larger than the robot half
+CENTER, MIN = bd.Align.CENTER, bd.Align.MIN
+
+
+# ------------------------------------------------------------------------------------------------ helpers
+def ccw(pts):
+    """The outline wound counter-clockwise, so extrusions always go the positive way."""
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, list(pts[1:]) + [pts[0]]))
+    return list(pts) if area > 0 else list(pts)[::-1]
+
+
+def yz(pts, x0, x1):
+    """Side outline (y, z) extruded from x0 to x1."""
+    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.Polygon(*ccw(pts), align=None), amount=x1 - x0)
+
+
+def xy(pts, z0, z1):
+    """Plan outline (x, y) extruded from z0 to z1."""
+    return bd.Pos(0, 0, z0) * bd.extrude(bd.Polygon(*ccw(pts), align=None), amount=z1 - z0)
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
+
+
+def xcyl(r, x0, x1, y=0.0, z=0.0):
+    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
+
+
+def drill(at, d, r, z0, z1):
+    """Cylinder along direction d through `at`, from z0 to z1 measured along d."""
+    pl = bd.Plane(origin=at, z_dir=d)
+    return pl * bd.Pos(0, 0, z0) * bd.Cylinder(r, z1 - z0, align=(CENTER, CENTER, MIN))
+
+
+def insert_bore(at, d):
+    """Heat-set bore entering at the joint face `at` along d, with room for the screw tip."""
+    return drill(at, d, INSERT_BORE / 2, -EPS, INSERT_L) + drill(at, d, CLEAR_D / 2, 0, INSERT_L + BORE_EXTRA)
+
+
+def mirror_x(p):
+    return bd.mirror(p, bd.Plane.YZ)
+
+
+def both(p):
+    return p + mirror_x(p)
+
+
+def one(p):
+    """The single solid of a finished part."""
+    s = p.solids()
+    if len(s) != 1:
+        raise ValueError(f"part came out as {len(s)} solids: {[round(k.volume, 1) for k in s]}")
+    return s[0]
+
+
+# ------------------------------------------------------------------------------------------- screw layouts
+def guard_screws():
+    """[(point on the guard's outer face, inward direction)] for the +X guard."""
+    rear = [((OVERALL_W / 2, GUARD_REAR_SCREW_Y, z), (-1, 0, 0)) for z in GUARD_REAR_SCREWS_Z]
+    y, z = GUARD_FRONT_SCREW
+    return rear + [((outer_x(y), y, z), (-FL_N[0], -FL_N[1], 0))]
+
+
+def skid_screws():
+    """[(point on the skid's outer face, inward direction)] for the +X skid."""
+    return [((outer_x(y), y, z), (-FL_N[0], -FL_N[1], 0)) for y, z in SKID_SCREWS]
+
+
+def along(at, d, t):
+    return tuple(a + t * k for a, k in zip(at, d))
+
+
+def lid_screws():
+    pts = [(s * LID_SCREW_X, y) for s in (1, -1) for y in LID_SCREW_YS]
+    return pts + [LID_MID_SCREW]
+
+
+def plate_screws():
+    """[(point on the backing face, (y, z) s position)] of the six lifter plate screws."""
+    return [(s * PLATE_SCREW_X, *slope_pt(t)) for s in (1, -1) for t in PLATE_SCREW_S]
+
+
+PLATE_IN = (0.0, -SL_S, -SL_C)      # direction into the lifter plate
+
+
+# ------------------------------------------------------------------------------------------------ chassis
+def _cheek():
+    back = LID_FRONT_Y
+    outline = [(back, CLEAR_Z), (back, top_z(back)), NOSE, TOE, (TOE[0], TOE_BLUNT), (TOE[0] - WALL, TOE_BLUNT)]
+    return yz(outline, IN_X, HALF_W)
+
+
+def _pod():
+    """Side pod ahead of the tyre: carries the wheel guard and the skid."""
+    y1 = (OVERALL_W / 2 - SKID_T - HALF_W) / TAPER + BEND_Y
+    corner = GUARD_IN_X - SEAT
+    pts = [(HALF_W - WALL, FLARE_REAR_Y), (corner, FLARE_REAR_Y), (corner, BEND_IN_Y),
+           (pod_x(SKID_Y0) - SEAT, SKID_Y0), (skid_in_x(SKID_Y0), SKID_Y0), (HALF_W, y1), (HALF_W - WALL, y1)]
+    top = [(FLARE_REAR_Y - EPS, CLEAR_Z), (FLARE_REAR_Y - EPS, FLARE_TOP), (SKID_Y0 + WALL, FLARE_TOP),
+           (y1, SKID_YZ[2][1]), (y1 + EPS, CLEAR_Z)]
+    return xy(pts, CLEAR_Z, FLARE_TOP) & yz(top, 0, BIG)
+
+
+def _drive_pod():
+    """Closed pocket for one N10, open outboard, with a terminal window inboard."""
+    hy, hz = DRIVE_HALF[0] + FIT, DRIVE_HALF[1] + FIT
+    x0 = DRIVE_IN_X - FIT
+    block = box(x0 - POD_WALL, HALF_W, WHEEL_Y - hy - POD_WALL, WHEEL_Y + hy + POD_WALL, CLEAR_Z, AXLE_Z + hz + POD_WALL)
+    pocket = box(x0, HALF_W + EPS, WHEEL_Y - hy, WHEEL_Y + hy, AXLE_Z - hz, AXLE_Z + hz)
+    return block, pocket + _drive_window()
+
+
+def _drive_window(side=1):
+    """Round terminal window through the inboard wall of a drive pocket."""
+    x0 = DRIVE_IN_X - FIT
+    a, b = sorted((side * (x0 - 2 * POD_WALL), side * (x0 + EPS)))
+    return xcyl(TERMINAL_WINDOW / 2, a, b, WHEEL_Y, AXLE_Z)
+
+
+def _lid_posts():
+    r = BOSS_D / 2
+    x0 = LID_SCREW_X - r
+    posts = [box(x0, HALF_W, y - r, y + r, CLEAR_Z, LID_Z0) for y in LID_SCREW_YS]
+    return posts[0] + posts[1]
+
+
+def _frame(size, y, h):
+    """Low locating rib round a flat component on the floor."""
+    lx, ly = size[0] / 2 + 0.2, size[1] / 2 + 0.2
+    z0 = FLOOR_Z1 - WALL / 2
+    outer = box(-lx - RIB_T, lx + RIB_T, y - ly - RIB_T, y + ly + RIB_T, z0, FLOOR_Z1 + h)
+    return outer - box(-lx, lx, y - ly, y + ly, z0 - EPS, FLOOR_Z1 + h + EPS)
+
+
+def _pivot_cuts():
+    """Hub side (+X) keyed hole and pin side (-X) press bore, both with the round outside recess."""
+    z = PIV_Z
+    key_x0 = HALF_W - HUB_KEY_L
+    key = xcyl(HUB_KEY_D / 2 + PRESS, key_x0, HALF_W + EPS, 0, z) & \
+        box(0, BIG, -BIG, BIG, z - HUB_KEY_AF / 2 - PRESS, z + HUB_KEY_AF / 2 + PRESS)
+    hub = xcyl(HUB_D / 2 + FIT, 0, key_x0 + EPS, 0, z) & box(IN_X - EPS, BIG, -BIG, BIG, 0, BIG)
+    pin = xcyl(PIN_D / 2 - PRESS, -HALF_W - EPS, -IN_X + EPS, 0, z)
+    recess = xcyl(RECESS_D / 2, -HALF_W - EPS, -HALF_W + RECESS, 0, z)
+    return [key + hub, pin + recess]
+
+
+def chassis():
+    half = _cheek() + _pod() + _lid_posts()
+    half += box(0, HALF_W, REAR_Y, FLOOR_FRONT_Y, CLEAR_Z, FLOOR_Z1)
+    half += box(0, HALF_W, REAR_Y, REAR_Y + WALL, CLEAR_Z, LID_Z0)
+    half += box(SIDE_IN_X, HALF_W, REAR_Y, LID_FRONT_Y + EPS, CLEAR_Z, LID_Z0)
+    block, pocket = _drive_pod()
+    swing = xcyl(SWING_R + RUN, 0, IN_X, 0, PIV_Z)
+    half = half + (block - swing) - pocket
+    for at, d in guard_screws():
+        half -= insert_bore(along(at, d, GUARD_T + SEAT), d)
+    skid_t = SKID_T * FL_N[0]
+    for at, d in skid_screws():
+        half -= insert_bore(along(at, d, skid_t), d)
+    body = both(half)
+    mx, my = LID_MID_SCREW
+    reach = DRIVE_IN_X - FIT
+    body += box(-reach, mx + BOSS_D / 2, my - BOSS_D / 2, my + BOSS_D / 2, POST_Z0, LID_Z0) - _drive_window(-1)
+    body += _frame(BAT_SIZE, BAT_Y, RIB_H)
+    for x, y in lid_screws():
+        body -= insert_bore((x, y, LID_Z0), (0, 0, -1))
+    for c in _pivot_cuts():
+        body -= c
+    return one(body)
+
+
+# ---------------------------------------------------------------------------------------------------- lid
+def lid():
+    p = box(-HALF_W, HALF_W, REAR_Y, LID_FRONT_Y, LID_Z0, BODY_H)
+    sx, sy = SWITCH_XY
+    lx, ly = SWITCH_SIZE[0] / 2 + FIT, SWITCH_SIZE[1] / 2 + FIT
+    z0 = SWITCH_Z - SWITCH_SIZE[2] / 2
+    p += box(sx - lx - SWITCH_LIP, sx + lx + SWITCH_LIP, sy - ly - SWITCH_LIP, sy + ly + SWITCH_LIP, z0, LID_Z0 + EPS)
+    p -= box(sx - lx, sx + lx, sy - ly, sy + ly, z0 - EPS, BODY_H + EPS)
+    p -= bd.Pos(*LED_XY, BODY_H) * bd.Cylinder(LED_D / 2, BIG)
+    for x, y in lid_screws():
+        p -= bd.Pos(x, y, BODY_H) * bd.Cylinder(CLEAR_D / 2, BIG)
+        p -= bd.Pos(x, y, BODY_H - CSK_CONE) * bd.Cone(CLEAR_D / 2, CSK_D / 2, CSK_CONE, align=(CENTER, CENTER, MIN))
+    return one(p)
+
+
+# ------------------------------------------------------------------------------------------------- lifter
+def _skin(depth, s_end, x0, x1, depth_end=None):
+    """Bar + plate skin of the given depth below the top line."""
+    depth_end = depth if depth_end is None else depth_end
+    y0 = BAR_REAR_Y
+    top = [(y0, top_z(y0)), NOSE, slope_pt(s_end)]
+    knee_y = NOSE[0] - depth * (SL_S + DIP_S) / 2
+    knee = (knee_y, top_z(knee_y) - depth / DIP_C)
+    return yz(top + [slope_pt(s_end, -depth_end), knee, (y0, top_z(y0) - depth / DIP_C)], x0, x1)
+
+
+def _tilted(hy, hz, x0, x1):
+    """Box centred on the pivot, turned to the bar's shallow slope."""
+    return bd.Pos((x0 + x1) / 2, 0, PIV_Z) * bd.Rot(-DIP, 0, 0) * bd.Box(x1 - x0, 2 * hy, 2 * hz)
+
+
+def lifter():
+    p = _skin(SKIN_T, BACK_LEN, -LIFTER_X, LIFTER_X)
+    rail = _skin(RAIL_H0, BACK_LEN, LIFTER_X - FLANGE_T, LIFTER_X, RAIL_H1)
+    disc = xcyl(FLANGE_R, LIFTER_X - FLANGE_T, LIFTER_X, 0, PIV_Z)
+    p += both(rail + disc)
+    hy, hz = LIFT_HALF[0] + FIT, LIFT_HALF[1] + FIT
+    front = _tilted(hy + BOX_WALL, hz + BOX_WALL, LIFT_BOX_X0, HUB_X0 - HUB_GAP)
+    front &= xcyl(SWING_R, LIFT_BOX_X0, HUB_X0, 0, PIV_Z) + box(LIFT_BOX_X0, HUB_X0, 0, BIG, 0, BIG)
+    p += front
+    p -= _tilted(hy, hz, LIFT_BOX_X0 - EPS, LIFT_FACE_X)
+    p -= xcyl(SHAFT_D / 2 + JOURNAL_FIT, 0, LIFTER_X, 0, PIV_Z)
+    p -= xcyl(HUB_D / 2 + JOURNAL_FIT, HUB_X0 - HUB_GAP, LIFTER_X + EPS, 0, PIV_Z)
+    p -= xcyl(PIN_D / 2 + JOURNAL_FIT, -LIFTER_X - EPS, 0, 0, PIV_Z) & box(-BIG, -PLATE_SCREW_X, -BIG, BIG, 0, BIG)
+    for at in plate_screws():
+        p += drill(at, PLATE_IN, BOSS_D / 2, SKIN_T / 2, INSERT_L + SKIN_T)
+    for at in plate_screws():
+        p -= drill(at, PLATE_IN, INSERT_BORE / 2, -EPS, INSERT_L) + drill(at, PLATE_IN, CLEAR_D / 2, 0, BIG)
+    return one(p)
+
+
+def lifter_plate():
+    """Clear PC face with the art print behind it; its free lower edge is bent flatter and is the lip."""
+    y1, z1 = slope_pt(BEND_S)
+    tip = (y1 + LIP_LEN * LIP_C, z1 - LIP_LEN * LIP_S)
+    half = PLATE_T * math.tan(math.radians((SLOPE - LIP_DEG) / 2))
+    pts = [slope_pt(PLATE_GAP), (y1, z1), tip, (tip[0] + PLATE_T * LIP_S, tip[1] + PLATE_T * LIP_C),
+           slope_pt(BEND_S - half, PLATE_T), slope_pt(PLATE_GAP, PLATE_T)]
+    p = yz(pts, -LIFTER_X, LIFTER_X)
+    for (y, z), r in (((y1, z1), LIP_BEND_R + PLATE_T), (slope_pt(BEND_S - half, PLATE_T), LIP_BEND_R)):
+        edge = min(p.edges().filter_by(bd.Axis.X), key=lambda e: math.dist((e.center().Y, e.center().Z), (y, z)))
+        p = p.fillet(r, [edge])
+    for at in plate_screws():
+        p -= drill(at, PLATE_IN, CLEAR_D / 2, -2 * PLATE_T, PLATE_T)
+    return one(p)
+
+
+def pivot_pin():
+    """Turned steel pin: 4 mm journal pressed through the -X cheek, washer and nut face outside."""
+    x = -HALF_W + RECESS
+    p = xcyl(PIN_D / 2, x - EPS, -LIFTER_X + PIN_IN, 0, PIV_Z)
+    p += xcyl(WASHER_D / 2, x - WASHER_T, x, 0, PIV_Z)
+    return one(p + xcyl(NUT_D / 2, x - RECESS, x - WASHER_T, 0, PIV_Z))
+
+
+def _d_bore(x0, x1, z=0.0, y=0.0):
+    r = SHAFT_D / 2 + FIT
+    return xcyl(r, x0, x1, y, z) & box(x0, x1, y - r, y + r, z - r, z + FLAT + FIT)
+
+
+def anchor_hub():
+    """Fixed aluminium hub: keyed in the +X cheek, D-bore holds the lifter motor's shaft, outside is the journal."""
+    key_x0 = HALF_W - HUB_KEY_L
+    p = xcyl(HUB_D / 2, HUB_X0, HALF_W, 0, PIV_Z)
+    p += xcyl(HUB_KEY_D / 2, key_x0 + FIT, HALF_W, 0, PIV_Z) & \
+        box(0, BIG, -BIG, BIG, PIV_Z - HUB_KEY_AF / 2, PIV_Z + HUB_KEY_AF / 2)
+    return one(p - _d_bore(HUB_X0 - EPS, LIFTER_X + RUN, PIV_Z))
+
+
+# ---------------------------------------------------------------------------------------- guards and skids
+def guard():
+    """+X wheel guard: one bend, octagonal front end."""
+    y0, y1 = GUARD_Y
+    outer = [(OVERALL_W / 2, y0), (OVERALL_W / 2, BEND_Y), (outer_x(y1), y1)]
+    inner = [(pod_x(y1 - GUARD_T * FL_N[1]), y1 - GUARD_T * FL_N[1]), (GUARD_IN_X, BEND_IN_Y), (GUARD_IN_X, y0)]
+    z0, z1 = GUARD_Z
+    p = xy(outer + inner, z0, z1)
+    for x, r in ((OVERALL_W / 2, GUARD_BEND_R + GUARD_T), (GUARD_IN_X, GUARD_BEND_R)):
+        edge = min(p.edges().filter_by(bd.Axis.Z), key=lambda e: abs(e.center().X - x) + abs(e.center().Y - BEND_Y))
+        p = p.fillet(r, [edge])
+    c, lo, hi = GUARD_NOSE
+    side = [(y0, z0), (c, z0), (y1, lo), (y1, hi), (c, z1), (y0, z1)]
+    p = p & yz(side, 0, BIG)
+    for at, d in guard_screws():
+        p -= drill(at, d, CLEAR_D / 2, -GUARD_T, 2 * GUARD_T)
+    return one(p)
+
+
+def skid():
+    """+X black TPU corner skid with recessed screws."""
+    y0, y1 = min(y for y, _z in SKID_YZ), max(y for y, _z in SKID_YZ)
+    plan = xy([(skid_in_x(y0), y0), (outer_x(y0), y0), (outer_x(y1), y1), (skid_in_x(y1), y1)], 0, BIG)
+    keep = box(HALF_W + SKID_REAR_GAP, BIG, 0, TOE[0] + SKID_REAR_GAP, 0, BIG) + \
+        box(IN_X, BIG, TOE[0] + SKID_REAR_GAP, BIG, 0, BIG)
+    p = plan & yz(SKID_YZ, 0, BIG) & keep
+    for at, d in skid_screws():
+        p -= drill(at, d, CLEAR_D / 2, 0, 2 * SKID_T) + drill(at, d, CBORE_D / 2, -2 * SKID_T, SKID_HEAD_DEPTH)
+    return one(p)
+
+
+# ------------------------------------------------------------------------------------------------- wheels
+def wheel_hub():
+    """+X printed wheel: hub with D-bore, inboard disc, rim."""
+    h = WHEEL_W / 2
+    p = xcyl(RIM_R, -h, h) - xcyl(RIM_R - RIM_T, -h + DISC_T, h + EPS)
+    p += xcyl(WHUB_R, -h, -h + WHUB_L)
+    return one(p - _d_bore(-h - EPS, -h + WHUB_L + EPS))
+
+
+def tyre():
+    """TPU gear-tread ring."""
+    h = WHEEL_W / 2
+    root = AXLE_Z - TOOTH_H
+    p = xcyl(AXLE_Z, -h, h) - xcyl(RIM_R, -h - EPS, h + EPS)
+    gap = 3.1416 * root / TEETH
+    slot = box(-h - EPS, h + EPS, -gap / 2, gap / 2, root, BIG)
+    return one(p - [bd.Rot(360 * (k + 1 / 2) / TEETH, 0, 0) * slot for k in range(TEETH)])
+
+
+PARTS = {
+    "chassis": chassis, "lid": lid, "lifter": lifter, "lifter_plate": lifter_plate, "pivot_pin": pivot_pin,
+    "anchor_hub": anchor_hub, "guard_l": guard, "guard_r": lambda: mirror_x(guard()), "skid_l": skid,
+    "skid_r": lambda: mirror_x(skid()), "whub_l": wheel_hub, "whub_r": lambda: mirror_x(wheel_hub()),
+    "wheel_l": tyre, "wheel_r": lambda: mirror_x(tyre()),
+}
+
+
+def build(part="chassis"):
+    return PARTS[part]()
