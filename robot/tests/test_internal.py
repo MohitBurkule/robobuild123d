@@ -68,6 +68,29 @@ def test_solid_invalid_good_and_bad():
     assert any(x.id == "internal.solid_invalid" and not x.passed for x in f) and c.not_checked
 
 
+def test_solid_invalid_catches_an_open_mesh():
+    s = spec.Spec({"name": "t", "parts": [BASE]})
+    r = world.resolve(s, fast=True)
+    c = Ctx(r, world.World.start(r), Options(fast=True))
+    b = c.world.bodies[0]
+    m = b.mesh.copy()
+    m.update_faces([i > 1 for i in range(len(m.faces))])  # a hole: not closed
+    b._mesh, b._man = m, None
+    assert any(x.id == "internal.solid_invalid" and not x.passed for x in internal.solid_valid(c))
+
+
+def test_to_manifold_welds_a_seam_and_empties_an_open_mesh():
+    import trimesh
+
+    from robot import geom
+
+    box = trimesh.creation.box((4, 4, 4))
+    soup = trimesh.Trimesh(box.triangles.reshape(-1, 3), [[3 * i, 3 * i + 1, 3 * i + 2] for i in range(12)], process=False)
+    assert abs(geom.to_manifold(soup).volume() - 64) < 1e-3   # unwelded corners: merged on the retry
+    box.update_faces([i > 1 for i in range(12)])
+    assert geom.to_manifold(box).is_empty()
+
+
 def test_no_contact_waiver_claims_one_pair_with_cited_reason():
     # battery at the STEP height with a 1 mm gap to the tub floor and no pad modelled (RVRN 2.0 battery at STEP z12)
     gap = {"id": "blk", "kind": "structure", "material": "pla", "shape": BOX(10, 10, 4), "at": [0, 0, 7.5]}
