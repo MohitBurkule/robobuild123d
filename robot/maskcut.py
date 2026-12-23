@@ -19,6 +19,9 @@ COLOURS = 6         # per side
 ROUNDS = 5
 FLOOR_PCT = 97.0   # a pixel stranger to the floor colours than this share of the rim starts as robot
 SMOOTH = 25.0       # weight of an edge-free neighbour pair, in the units of the log-likelihoods
+ROUND = 0.8         # share of the rim inside `other` polygons from which they alone are the background
+PLACE = 60.0        # with polygons: how far apart opposite photo edges count, in grey levels
+BLUR = 9.0         # in the same units: a floor colour also holds this far beyond where it was named
 SCALE = 100         # the flow solver counts in integers
 
 
@@ -33,7 +36,7 @@ def _models(X, k, rng):
         Q = X[lab == j]
         if len(Q) < 10:
             continue
-        C = np.cov(Q.T) + 4.0 * np.eye(3)   # 2 grey levels of noise at least
+        C = np.cov(Q.T) + np.diag([4.0] * 3 + [BLUR ** 2] * (Q.shape[1] - 3))   # 2 grey levels of noise at least
         out.append((len(Q) / len(X), Q.mean(0), np.linalg.inv(C), np.linalg.slogdet(C)[1]))
     return out
 
@@ -115,27 +118,34 @@ def cut(rgb, other=None):
     m = max(2, round(RIM * min(h, w)))
     rim = np.ones((h, w), bool)
     rim[m:-m, m:-m] = False
-    other = np.zeros(h * w, bool) if other is None else np.asarray(
-        Image.fromarray(np.uint8(other) * 255).resize((w, h), Image.BOX)).ravel() > 127
-    rim = rim.ravel() & ~other
-    if rim.sum() < 10 * COLOURS:   # the polygons cover the floor too: nothing left to learn it from
-        return np.zeros((H, W), bool)
-    never = rim | other
+    rim = rim.ravel()
     ids = np.arange(h * w).reshape(h, w)
     a = np.concatenate([ids[:, :-1].ravel(), ids[:-1].ravel()])
     b = np.concatenate([ids[:, 1:].ravel(), ids[1:].ravel()])
     d2 = ((X[a] - X[b]) ** 2).sum(1)
     weight = SMOOTH * np.exp(-d2 / (2 * d2.mean() + 1e-9))
+    other = np.zeros(h * w, bool) if other is None else np.asarray(
+        Image.fromarray(np.uint8(other) * 255).resize((w, h), Image.BOX)).ravel() > 127
     rng = np.random.default_rng(0)
-    floor = _cost(_models(X[rim], COLOURS, rng), X)   # from the rim alone: a cut that strays cannot teach it the robot
-    fg = (floor > np.percentile(floor[rim], FLOOR_PCT)) & ~never
-    keep_out = np.where(other, 0.0, floor)
+    if (other & rim).sum() >= ROUND * rim.sum():
+        # the surroundings are named all round: they alone are the background, since the rim may hold a wheel. What is
+        # left starts as robot, and where a colour is counts too: a black tyre is not the black table behind it.
+        never, k = other, 2 * COLOURS
+        X = np.hstack([X, np.mgrid[:h, :w].reshape(2, -1).T / max(h, w) * PLACE])
+        floor = _cost(_models(X[never], k, rng), X)
+        fg = ~never
+    else:
+        rim, k = rim & ~other, COLOURS
+        never = rim | other
+        floor = _cost(_models(X[rim], k, rng), X)   # from the rim alone: a cut that strays cannot teach it the robot
+        fg = (floor > np.percentile(floor[rim], FLOOR_PCT)) & ~never
+    back = np.where(other, 0.0, floor)
     for _ in range(ROUNDS):
         if fg.sum() < 50:
             break
-        f = _cost(_models(X[fg], COLOURS, rng), X)
-        f[never] = np.minimum(floor[never], 1e4) + 1e4
-        new = _min_cut(f, keep_out, (a, b), weight)
+        f = _cost(_models(X[fg], k, rng), X)
+        f[never] = floor[never] + 1e4
+        new = _min_cut(f, back, (a, b), weight)
         if (new == fg).all():
             break
         fg = new

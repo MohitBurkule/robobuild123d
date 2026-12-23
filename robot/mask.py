@@ -64,7 +64,7 @@ def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str =
         com = nd.center_of_mass(fg, lab, range(1, n + 1))
         big = [i for i, s in enumerate(sizes) if s >= 0.01 * fg.size] or [int(np.argmax(sizes))]
         c = min(big, key=lambda i: (com[i][0] / H - 0.5) ** 2 + (com[i][1] / W - 0.5) ** 2)
-        keep = [i + 1 for i, s in enumerate(sizes) if i == c or s >= 0.10 * sizes[c]]
+        keep = [i + 1 for i, s in enumerate(sizes) if i == c or s >= (0.02 if others else 0.10) * sizes[c]]
     else:
         keep = [i + 1 for i, s in enumerate(sizes) if s >= 0.02 * sizes.max()]
     return nd.binary_fill_holes(np.isin(lab, keep))
