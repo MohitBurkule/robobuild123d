@@ -132,11 +132,11 @@
     ],
     "pivot": [
      0.0,
-     -63.6405,
-     58.4394
+     -58.1203,
+     56.2116
     ],
     "min": 0,
-    "max": 8.98,
+    "max": 9.54,
     "default": 0
    },
    "rotates_with": "flipper",
@@ -144,7 +144,7 @@
    "weapon": {
     "kind": "flipper",
     "motor": "servo",
-    "reduction": 5.57
+    "reduction": 5.24
    }
   },
   {
@@ -210,7 +210,7 @@
     ],
     "pivot": [
      0.0,
-     -6.0,
+     -5.7,
      19.6
     ],
     "min": 0,
@@ -259,7 +259,7 @@
      33.3
     ],
     "min": 0,
-    "max": 32.01,
+    "max": 31.68,
     "default": 0
    },
    "rotates_with": "link"
@@ -270,7 +270,7 @@
    "catalog": "servo_cs07",
    "at": [
     14.2,
-    -11.6,
+    -11.3,
     19.6
    ],
    "rot": [
@@ -739,8 +739,8 @@
    "catalog": "lipo_2s_180",
    "at": [
     -16.2,
-    -13.2,
-    19.7
+    -13.1,
+    19.65
    ],
    "rot": [
     0,
@@ -1028,7 +1028,7 @@
   },
   {
    "id": "lid_r",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
     27.4,
     -11.5,
@@ -1046,7 +1046,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1056,9 +1056,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.8,
+    "grip": 4.4,
     "tap_d": 1.6,
-    "thread_depth": 6.7
+    "thread_depth": 6.1
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1066,7 +1066,7 @@
   },
   {
    "id": "lid_l",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
     -27.4,
     -11.5,
@@ -1084,7 +1084,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1094,9 +1094,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.8,
+    "grip": 4.4,
     "tap_d": 1.6,
-    "thread_depth": 6.7
+    "thread_depth": 6.1
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1132,9 +1132,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.8,
+    "grip": 2.0,
     "tap_d": 1.6,
-    "thread_depth": 6.7
+    "thread_depth": 6.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1146,7 +1146,7 @@
    "designation": "M2x10",
    "at": [
     -1.7,
-    -6.0,
+    -5.7,
     19.6
    ],
    "dir": [
@@ -1409,6 +1409,12 @@
   {
    "a": "pivot_arm",
    "b": "arm",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "pivot_arm",
+   "b": "link",
    "max_depth_mm": 6.0,
    "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
   },

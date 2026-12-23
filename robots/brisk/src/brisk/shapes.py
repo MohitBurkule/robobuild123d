@@ -120,5 +120,6 @@ def soften(shape, tight=lambda p: False):
         mids = [e @ 0.5 for e in concave(solid) if pick(e)]
         small += [m for m in mids if tight(m)]
         solid, refused = blend(solid, r, [m for m in mids if not tight(m)])
+        solid, refused = blend(solid, r - P.BLEND_SLACK, refused)
         small += refused
     return blend(solid, P.BLEND_MIN, small)[0] if small else solid

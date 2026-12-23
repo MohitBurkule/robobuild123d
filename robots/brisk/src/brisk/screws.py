@@ -14,8 +14,8 @@ def table():
         for n, s in (("r", 1), ("l", -1)):
             out[f"plate_{n}{i}"] = ("M2x8", S.plate_point(s * x, v), (0, -P.SIN, -P.COS), P.PLATE_T, ["flipper"], "bracket", {})
     for n, s in (("r", 1), ("l", -1)):
-        out[f"lid_{n}"] = ("M2x8", (s * P.LID_SCREW[0], P.LID_SCREW[1], P.LID_TOP), (0, 0, -1), P.LID_T, ["lid"], "tub", {})
-    out["lid_side_r"] = ("M2x8", (P.BODY_X, *P.SIDE_SCREW), (-1, 0, 0), P.WALL + P.SLIDE, ["tub"], "lid", {})
+        out[f"lid_{n}"] = ("M2x10", (s * P.LID_SCREW[0], P.LID_SCREW[1], P.LID_TOP), (0, 0, -1), P.LID_TOP - P.DECK_Z - P.FIT, ["lid"], "tub", {})
+    out["lid_side_r"] = ("M2x8", (P.BODY_X, *P.SIDE_SCREW), (-1, 0, 0), P.WALL + P.ROOM, ["tub"], "lid", {})
     out["horn_screw"] = ("M2x10", (P.ARM_X[0], *P.C), (1, 0, 0), P.SERVO_FRONT_X - P.ARM_X[0], ["arm"], "servo",
                          {"cbore": P.HORN_CBORE, "into": "through"})
     return out
@@ -31,7 +31,7 @@ def cutters():
 def bores(k, thread_x):
     """What pivot screw `k` needs: a running hole from its head to `thread_x`, a tapping hole beyond."""
     x0, length, yz, _ = P.PIVOTS[k]
-    return S.rod_x(P.M2_RUN, thread_x, x0 + P.M2_HEAD_H + P.FIT, *yz) + S.rod_x(P.M2_PILOT, x0 - length - P.FIT, thread_x, *yz)
+    return S.rod_x(P.M2_RUN, thread_x, x0 + P.M2_HEAD_H + P.FIT, *yz) + S.rod_x(P.M2_PILOT, x0 - length - 1, thread_x, *yz)
 
 
 def pivot(k):

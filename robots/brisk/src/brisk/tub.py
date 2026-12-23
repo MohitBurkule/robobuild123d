@@ -12,10 +12,9 @@ RISE = 1.5                               # the tray's side wall climbs to the st
 MITRE = 0.414                            # tan(22.5): inner bend of a 45 degree wall
 SINK = 0.3                               # how far a block runs into the wall it stands on
 LIE_GAP, LIE_END = 0.6, 0.8              # running gap round plate and bracket
-POST_DROP = (0.8, 2.2)                   # rear and front servo post below the rim
+POST_DROP = (3.4, 2.2)                   # rear and front servo post below the rim
 LINK_GAP = 1.6
 SHAFT_GAP, PRESS = 0.35, 0.02
-RELIEF = 0.6
 
 
 def outside():
@@ -31,8 +30,8 @@ def tray_top():
     x0, x1, end = P.BODY_X, P.REAR_TOP_X, P.FRONT + 1
     rear = front([(x1 - 2, TOP), (x1, TOP - 1), (P.OUT_X, P.RIM_Z), (BIG, P.RIM_Z), (BIG, BIG), (x1 - 2, BIG)], P.REAR - 1, Y0)
     fall = (P.STEP_Z - P.STEP_END_Z) / (P.NOSE_Y - P.STEP_Y)
-    rest = side([(Y0 - P.EPS, P.RIM_Z), (P.STEP_Y - RISE, P.RIM_Z), (P.STEP_Y, P.STEP_Z), (end, P.STEP_Z - fall * (end - P.STEP_Y)),
-                 (end, BIG), (Y0 - P.EPS, BIG)], x0, BIG)
+    rest = side([(Y0, P.RIM_Z), (P.STEP_Y - RISE, P.RIM_Z), (P.STEP_Y, P.STEP_Z), (end, P.STEP_Z - fall * (end - P.STEP_Y)),
+                 (end, BIG), (Y0, BIG)], x0, BIG)
     return rear + rest
 
 
@@ -58,6 +57,7 @@ def servo_posts():
     fall = (P.A[1] - P.B[1]) / (P.B[0] - P.A[0])
     low = P.A[1] - (end - P.A[0]) * fall - P.LINK_R - LINK_GAP                       # under the link bar
     posts = span(x0, x1, Y0 - SINK, P.SERVO_Y - case, z0, TOP - POST_DROP[0]) + span(x0, x1, y1, end, z0, TOP - POST_DROP[1])
+    posts += span(x0, x1, P.SERVO_Y - case - P.EPS, P.REAR_Y - P.MOTOR_HALF_Y - P.SLIDE - P.EPS, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
     slot = span(ear0, ear1, P.SERVO_Y - ears, P.SERVO_Y + ears, P.C[1] - P.SERVO_WID / 2 - P.FIT, BIG)
     return posts, slot + span(0, P.LINK_X[1] + LIE_END, y1 - 1, BIG, low, BIG)
 
@@ -74,9 +74,8 @@ def cradles():
 def lid_boss():
     """Wall thickening that takes a lid screw, run out at 45 degrees so it prints without support."""
     x, y = P.LID_SCREW
-    x0, x1, z0, z1 = x - P.BOSS_IN, P.BAY_X + SINK, P.BOSS_Z, P.LID_TOP - P.LID_T - P.FIT
-    step = P.LID_X - P.LID_T - LIE_GAP
-    return front([(x1, z0), (P.BAY_X, z0), (x0, z0 + P.BAY_X - x0), (x0, z1), (step, z1), (step, TOP), (x1, TOP)], y - P.BOSS_HALF, y + P.BOSS_HALF)
+    x0, x1, z0, z1 = x - P.BOSS_IN, P.BAY_X + SINK, P.BOSS_Z, TOP
+    return front([(x1, z0), (P.BAY_X, z0), (x0, z0 + P.BAY_X - x0), (x0, z1), (x1, z1)], y - P.BOSS_HALF, y + P.BOSS_HALF)
 
 
 def esc_rails():
@@ -103,16 +102,21 @@ def holes():
     return both(half + rod_x(r, P.TRAY_IN - 1, P.OUT_X + 1, y, z))
 
 
-def seam_relief():
-    """Bevel on the bay's rim where the lid's side boss is blended into its skirt."""
-    c, x1 = RELIEF, P.BAY_X
-    x0, y1 = x1 - P.SIDE_BOSS[0] - P.BOSS_IN, P.SIDE_SCREW[0] + P.SIDE_BOSS[1] + P.BOSS_IN
-    rear = side([(Y0 + P.EPS, TOP - c), (Y0 - c, TOP + P.EPS), (Y0 + P.EPS, TOP + P.EPS)], x0, x1)
-    return rear + front([(x1 - P.EPS, TOP - c), (x1 + c, TOP + P.EPS), (x1 - P.EPS, TOP + P.EPS)], Y0, y1)
+def scoop():
+    """Round-ended groove in the bay's rim where the lid's side boss blends into the lid."""
+    r, (depth, wall) = P.SCOOP_R, P.SIDE_BOSS
+    x, y, z = P.BAY_X - P.SCOOP_IN, Y0 + P.SCOOP_IN, TOP + P.SCOOP_UP
+    x0, y1 = P.BAY_X - depth - r, P.SIDE_SCREW[0] + wall + r
+    out = rod_x(r, x0, x, y, z) + bd.Pos(x, (y + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, y1 - y)
+    for at in ((x0, y), (x, y), (x, y1)):
+        out += bd.Pos(*at, z) * bd.Sphere(r)
+    return out
 
 
 def snug(p):
-    """Corners that hug a bought part stay tight: the servo's ear slots, the cradles and the ESC rails."""
+    """Corners that hug a bought part stay tight: the belt, the servo's ears, the motor cradles and the ESC rails."""
+    if P.PULLEY_X0 < abs(p.X) < P.WHEEL_X - P.WHEEL_W / 2 and p.Z < P.FLOOR - P.EPS:          # shallow groove for the belt
+        return True
     if abs(p.X - P.EAR_X) < P.EAR_T and p.Z > P.C[1] - P.SERVO_WID:
         return True
     if p.Z < P.FLOOR + P.ESC_RAIL_H + 1 and abs(p.Y - P.ESC_AT[1]) < P.ESC_SIZE[1] and abs(p.X) < P.ESC_SIZE[0]:
@@ -125,7 +129,7 @@ def tub():
     half -= span(-1, P.BAY_X, *P.BAY_Y, P.FLOOR, BIG)
     posts, slots = servo_posts()
     body = both(half + cradles() + lid_boss()) + posts + esc_rails() - lift_room() - slots
-    body = soften(body, snug) - holes() - seam_relief()
+    body = soften(body, snug) - holes() - scoop()
     x, _, z = P.SWITCH_AT
     w, h = (v / 2 for v in P.SWITCH_SIZE)
     return one(drill(body - span(x - w, x + w, P.REAR - 1, Y0 + 1, z - h, z + h), "tub"))

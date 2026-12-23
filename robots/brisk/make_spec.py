@@ -143,7 +143,7 @@ def connections():
 def allow_overlap():
     loop = "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. " \
            "check_linkage.py moves all of it together and measures the real clearances"
-    pairs = [("flipper", "link"), ("bracket", "link"), ("bracket", "arm"), ("flipper", "arm"), ("pivot_link", "link"), ("pivot_arm", "arm")]
+    pairs = [("flipper", "link"), ("bracket", "link"), ("bracket", "arm"), ("flipper", "arm"), ("pivot_link", "link"), ("pivot_arm", "arm"), ("pivot_arm", "link")]
     out = [{"a": a, "b": b, "max_depth_mm": LOOP_DEPTH, "reason": loop} for a, b in pairs]
     out += [{"a": f"pivot_{k}", "b": host, "max_depth_mm": THREAD + 0.1, "reason": "thread cut into a smaller bore"} for k, (*_, host) in P.PIVOTS.items()]
     out += [{"a": f"hub_rear_{n}", "b": f"motor_{n}", "max_depth_mm": 0.3, "reason": "the D shaft turns with the hub; the catalogue motor's shaft stands still in the sweep"}

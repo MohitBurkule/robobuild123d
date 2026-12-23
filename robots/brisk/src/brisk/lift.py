@@ -9,11 +9,11 @@ from .shapes import bar, blend, both, front, on_plate, one, plate_point, rod_x, 
 
 BIG = P.BIG
 BACK = P.REAR + P.WALL + P.ROOM          # lid parts that hang into the bay start here
-FALL = (P.LID_TOP - P.LID_REAR_Z) / (P.LID_FLAT_Y - P.LID_Y[0])
-ROOF = P.LID_TOP - P.LID_T
+ROOF, SEAM = P.LID_TOP - P.LID_T, P.DECK_Z + P.FIT
+FALL = (ROOF - SEAM) / (P.LID_FLAT_Y - BACK)            # the underside runs down to the seam at the rear
 EAR_FOOT = 1.5                           # clevis ears spread this much over the deck
 RIB_T, RIB_IN = 1.6, 0.5                 # hold-down ribs: thickness, how far they run into the roof
-SERVO_RIBS, PACK_RIBS = (14.0, 20.0), (-12.0, -20.0)      # left faces
+SERVO_RIBS, PACK_RIBS = (15.5, 20.5), (-12.0, -21.5)      # left faces
 LIP_W, LIP_H, EXIT_W, EXIT_Z = 1.0, 3.0, 5.0, 0.8          # battery shelf
 
 
@@ -24,18 +24,18 @@ def roof(y):
 
 def shell():
     """Lid deck with a coved step round its sides, open below."""
-    (y0, y1), half, z0, c = P.LID_Y, P.LID_X, P.DECK_Z + P.FIT, P.TIER_COVE
+    (y0, y1), half, z0, c = P.LID_Y, P.LID_X, SEAM, P.TIER_COVE
     outer = side([(y0, z0), (y1, z0), (y1, P.LID_TOP), (P.LID_FLAT_Y, P.LID_TOP), (y0, P.LID_REAR_Z)], -half, half)
     x, z = half - c, P.LID_TIER
     step = span(x, BIG, -BIG, BIG, z + c, BIG) + span(half, BIG, -BIG, BIG, z, BIG) + bd.Pos(half, 0, z + c) * bd.Rot(90, 0, 0) * bd.Cylinder(c, 2 * BIG)
     x, y = P.BAY_X - P.ROOM, y1 - P.LID_T
-    inner = side([(BACK, 0), (y, 0), (y, ROOF), (P.LID_FLAT_Y, ROOF), (BACK, roof(BACK))], -x, x)
+    inner = side([(BACK, 0), (y, 0), (y, ROOF), (P.LID_FLAT_Y, ROOF), (BACK, SEAM)], -x, x)
     return outer - both(step) - inner
 
 
 def ears():
     """Clevis for the link, blended down into the deck."""
-    (y, z), r, y1, low, top = P.A, P.KNUCKLE_R, P.LID_Y[1], P.DECK_Z + 1, P.LID_TOP - 1
+    (y, z), r, y1, low, top = P.A, P.KNUCKLE_R, P.LID_Y[1], SEAM, P.LID_TOP - 1
     foot = y - r - EAR_FOOT
     out = [rod_x(r, *x, y, z) + side([(y - r, z), (y + r, z), (y1, top), (y1, low), (foot, low), (foot, top)], *x) for x in P.KNUCKLES]
     return out[0] + out[1]
@@ -45,7 +45,7 @@ def hold_downs():
     """Side screw boss, and ribs that hold the servo and the battery down."""
     depth, wall = P.SIDE_BOSS
     y, z = P.SIDE_SCREW
-    out = span(P.BAY_X - depth, P.BAY_X - P.SLIDE, BACK, y + wall, z - wall, roof(BACK) + RIB_IN)
+    out = span(P.BAY_X - depth, P.BAY_X - P.ROOM, BACK, y + wall, z - wall, roof(BACK) + RIB_IN)
     servo_top, pack_top = P.C[1] + P.SERVO_WID / 2 + P.FIT, P.BATTERY_AT[2] + P.BATTERY_SIZE[2] / 2 + P.FIT
     for xs, low in ((SERVO_RIBS, servo_top), (PACK_RIBS, pack_top)):
         for x in xs:
@@ -53,8 +53,14 @@ def hold_downs():
     return out
 
 
+def posts():
+    """The lid's right screw stands on the tub's boss through this post."""
+    x, y = P.LID_SCREW
+    return span(x - P.BOSS_IN, P.BAY_X - P.ROOM, y - P.BOSS_HALF, y + P.BOSS_HALF, SEAM, ROOF + RIB_IN)
+
+
 def lid():
-    body = shell() + ears() + hold_downs()
+    body = shell() + ears() + hold_downs() + both(posts())
     body -= span(P.KNUCKLES[1][1], P.KNUCKLES[0][0], P.NOTCH_Y, BIG, 0, BIG)
     return one(drill(soften(body), "lid") - bores("lid", P.KNUCKLES[1][1]))
 
@@ -90,7 +96,7 @@ def link():
 
 def arm():
     """Servo arm: the hub sits on the servo spline and flares into the bar with a cove."""
-    (x0, x1), c, r, hub = P.ARM_X, P.BLEND, P.ARM_R, P.SERVO_FRONT_X - P.SPLINE_GAP
+    (x0, x1), c, r, hub = P.ARM_X, P.BLEND_UP, P.ARM_R, P.SERVO_FRONT_X - P.SPLINE_GAP
     turned = bd.make_face([bd.Polyline((x0, 0), (x0, r), (x1, r)), bd.Line((x1, r), (x1, r + c)), bd.RadiusArc((x1, r + c), (x1 + c, r), c),
                            bd.Line((x1 + c, r), (hub, r)), bd.Line((hub, r), (hub, 0)), bd.Line((hub, 0), (x0, 0))])
     turned = bd.Pos(0, *P.C) * bd.revolve(turned, bd.Axis.X)
@@ -110,5 +116,5 @@ def tray():
     low, bar_top = P.FLOOR + P.FIT, P.FLOOR + P.FIN_BAR
     fin = span(-w / 2, w / 2, f0, f1, low, z1) + span(bx, w / 2, f0, f1, z0, z1)
     for y in (f0, f1 - w):
-        fin += span(-P.FIN_X, P.FIN_X, y, y + w, low, bar_top)
+        fin += span(-P.fin_x(), P.fin_x(), y, y + w, low, bar_top)
     return one(soften(shelf + fin))

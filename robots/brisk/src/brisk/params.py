@@ -7,8 +7,8 @@ import math
 
 FIT, RUN, SLIDE = 0.1, 0.4, 0.2         # touching, running and drop-in gaps
 WALL, FLOOR_T, WALL_OUT = 1.6, 1.3, 1.8
-BLEND_UP, BLEND, BLEND_MIN = 1.2, 1.05, 0.35      # inside corners: upright, other, where nothing larger fits
-ROOM = 0.35                             # gap of a square bought part to a rounded inside corner
+BLEND_UP, BLEND, BLEND_SLACK, BLEND_MIN = 1.2, 1.05, 0.04, 0.35      # inside corners: upright, other, where nothing larger fits
+ROOM = 0.4                             # gap of a square bought part to a rounded inside corner
 BIG = 80.0                              # past every face of the robot
 EPS = 0.01
 
@@ -20,7 +20,7 @@ WHEEL_X = 40.2
 PULLEY_X0 = 31.1                         # inner face of the belt pulley
 BELT_X = (PULLEY_X0 + WHEEL_X - WHEEL_W / 2) / 2
 MOTOR = "n10_2200rpm_6v"
-MOTOR_FACE, MOTOR_TAIL, SHAFT_END = 10.55, -11.55, 19.55      # along the motor's own axis
+MOTOR_FACE, MOTOR_TAIL, SHAFT_END = 10.55, -10.55, 19.55      # along the motor's own axis
 MOTOR_HALF_Y, MOTOR_HALF_Z = 6.0, 5.0
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0
 PIN_R = 1.0
@@ -54,7 +54,7 @@ TAN, COS, SIN = (f(math.radians(PLATE_DEG)) for f in (math.tan, math.cos, math.s
 
 # ---------------------------------------------------------------- four-bar lift: lid pivot A, servo axis C, bracket pins B, D
 A, B = (-6.0, 33.3), (13.0, 17.6)
-C, D = (-6.0, 19.6), (2.0, 6.3)
+C, D = (-5.7, 19.6), (2.0, 6.3)
 ARM_RANGE = 50.0
 LINK_X = (2.5, 5.5)
 LINK_R = 2.1
@@ -79,12 +79,12 @@ SERVO_Y = C[0] + SHAFT_OFF - SERVO_L / 2
 EAR_X = SERVO_X - EAR_LOCAL
 SPLINE_GAP, HORN_CBORE = 0.08, 1.5         # the arm's hub sits on the output spline, a hair off the case
 BATTERY, BATTERY_SIZE = "lipo_2s_180", (18.0, 28.0, 10.0)
-BATTERY_AT = (-16.2, -13.2, 19.7)
+BATTERY_AT = (-16.2, -13.1, 19.65)
 ESC, ESC_SIZE = "malenki_nano", (23.0, 16.0, 5.0)
 ESC_AT = (-0.5, 18.6, FLOOR + 2.65)
 SWITCH, SWITCH_AT = "switch_slide_12x4", (-14.0, REAR + 2.0, 8.0)
 TRAY_T = 0.9
-FIN_X, FIN_Y, FIN_BAR = 6.6, (-20.0, -11.0), 7.0       # the bars are low: leads pass over them
+FIN_Y, FIN_BAR = (-20.0, -11.0), 7.0       # the bars are low: leads pass over them
 CRADLE_X, CRADLE_UP = 9.0, 0.6
 ESC_RAIL_T, ESC_RAIL_H, ESC_OPEN = 1.2, 2.0, 1.0
 SWITCH_SIZE = (11.9, 3.9)
@@ -92,17 +92,18 @@ SWITCH_SIZE = (11.9, 3.9)
 # ---------------------------------------------------------------- lid
 LID_T = 1.8
 LID_TOP, LID_TIER, LID_REAR_Z = 30.7, 28.3, 27.3
-LID_Y, LID_FLAT_Y = (REAR + 0.2, 0.6), -19.0
+LID_Y, LID_FLAT_Y = (REAR + 0.2, 1.4), -19.0
 LID_X, LID_TOP_X = 30.4, 29.4
 KNUCKLES = ((8.5, 12.0), (-4.5, -1.0))
 KNUCKLE_R = 3.2
 NOTCH_Y = -9.4
 LID_SCREW = (27.4, -11.5)
 SIDE_SCREW = (-25.4, 22.4)               # y, z of the button screw high in the right wheel tray (photo)
-BOSS_HALF, BOSS_Z, BOSS_IN = 2.6, 18.0, 1.8       # lid screw boss: half length, bottom, material inboard of the screw
+BOSS_HALF, BOSS_Z, BOSS_IN = 2.6, 18.0, 1.8       # lid screw boss and the lid's post on it: half length, bottom, material inboard
 SIDE_BOSS = (6.6, 2.0)                   # side screw boss: depth along the screw, material round it
+SCOOP_R, SCOOP_IN, SCOOP_UP = 1.5, 0.6, 0.3      # groove in the bay's rim, clear of the blend round the lid's side boss
 TIER_COVE = 1.05                         # step round the lid's top edge
-HOLD_DOWN = (-18.0, -10.5)               # y range of the ribs under the lid that press on servo and battery
+HOLD_DOWN = (-17.5, -10.5)               # y range of the ribs under the lid that press on servo and battery
 
 # ---------------------------------------------------------------- pivot screws (M2 pan heads, ISO 7045)
 M2_R, M2_PILOT, M2_RUN = 1.0, 0.8, 1.1
@@ -119,6 +120,10 @@ def under(y, gap=0.0):
 
 def motor_x():
     return BAY_X - FIT - MOTOR_FACE
+
+
+def fin_x():
+    return motor_x() + MOTOR_TAIL - FIT
 
 
 def pulley_r():
