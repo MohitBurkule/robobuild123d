@@ -61,13 +61,15 @@ def _poly(points):
     return bd.Solid(bd.Shell(faces))
 
 
-def hull(points, wall=0.0, open_up=0.0):
-    """Convex solid through the points; with `wall`, the cavity left inside that wall, running `open_up` mm out of the top."""
+def hull(points, wall=0.0, open_up=0.0, floor=None):
+    """Convex solid through the points; with `wall`, the cavity left inside that wall, running `open_up` mm out of the top; `floor` is the wall under it."""
     points = np.asarray(points, float)
     if not wall:
         return _poly(points)
     eq = ConvexHull(points).equations.copy()
     eq[:, 3] += np.where(eq[:, 2] > TOP_FACING, -open_up, wall)
+    if floor is not None:
+        eq[:, 3] += np.where(eq[:, 2] < -TOP_FACING, floor - wall, 0.0)
     return _poly(HalfspaceIntersection(np.unique(np.round(eq, 6), axis=0), points.mean(0)).intersections)
 
 

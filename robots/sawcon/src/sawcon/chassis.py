@@ -22,7 +22,7 @@ def _bulge(side, wall=0.0):
     low = [(P.BULGE_ROOT_X, ty0), (over, ty0), (P.BULGE_X, y0), (P.BULGE_X, y1), (over, ty1), (P.BULGE_ROOT_X, ty1)]
     top = [(P.BULGE_ROOT_X, ty0), (P.BULGE_TOP_X, ty0), (P.BULGE_TOP_X, ty1), (P.BULGE_ROOT_X, ty1)]
     pts = [(side * x, y, z) for z in (P.Z_BELLY, P.BULGE_Z) for x, y in low] + [(side * x, y, P.Z_DECK) for x, y in top]
-    return hull(pts, wall, open_up=1.0) if wall else hull(pts)
+    return hull(pts, wall, open_up=1.0, floor=P.FLOOR) if wall else hull(pts)
 
 
 def _pod(side):
@@ -44,7 +44,7 @@ def _room(side):
 
 def _post(side, x, y, z0, z1):
     """Round lid-screw post, squared back into the wall it grows from."""
-    r = P.LUG_R
+    r = P.LUG_R if y < P.REAR_Y else P.POST_R
     back = {True: ((x - r, x + r), (y - r, y)), False: ((x, P.BULGE_TOP_X), (y - r, y + r))}[y < P.REAR_Y]
     if y > P.REAR_Y and x < P.POD_X / 2:
         back = ((P.SLOT_X, x), (y - r, y + r))
@@ -261,40 +261,30 @@ def _with_wings(plate, pts, n):
     arc = r + t
     reach = math.hypot(rel.dot(n), rel.dot(out)) - arc * ang
     # the wing in the flat: (along the crease, away from it)
-    top_at, tip_at, length = (b - a).dot(along), rel.dot(along), (b - a).length
-    flat = arc * ang
+    top_at, tip_at, flat = (b - a).length, rel.dot(along), reach - P.PLOUGH_TIP_CUT
 
-    def cut(u):          # width of the wing at distance u from the crease
-        k = u / (reach + flat)
+    def cut(u):          # the wing keeps its full width through the bend, then tapers to the tip
+        k = u / reach
         return k * tip_at, top_at + k * (tip_at - top_at)
     centre = a - n * arc
-    lo0, hi0 = 0.0, length
-    lo1, hi1 = cut(flat)
-    axis = bd.Axis(centre, along)
-    # bend: a sector of a tube, trimmed by the wing's two sloping edges
     prof = bd.Face(bd.Wire.make_polygon([a, a - n * t, b - n * t, b], close=True))
-    sign = 1 if bd.Vector(out).dot(along.cross(n * 1.0)) < 0 else -1
+    sign = 1 if out.dot(along.cross(n)) < 0 else -1
     bend = bd.Solid.revolve(prof, math.degrees(ang), bd.Axis(centre, along * -sign))
     n2 = n * math.cos(ang) + out * math.sin(ang)
     out2 = out * math.cos(ang) - n * math.sin(ang)
     start = centre + n2 * arc
-    p = [start + along * lo1, start + along * hi1, start + out2 * (reach - P.PLOUGH_TIP_CUT) + along * cut(flat + reach - P.PLOUGH_TIP_CUT)[1],
-         start + out2 * (reach - P.PLOUGH_TIP_CUT) + along * cut(flat + reach - P.PLOUGH_TIP_CUT)[0]]
-    wing = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(p, close=True)), n2 * -t)
-    # trim the bend to the sloping edges
-    far, run = P.FAR, arc * math.sin(ang)
-    keep_pts = [a + along * lo0, b, b + (along * (hi1 - hi0) + out * run), a + along * lo1 + out * run]
-    prism = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon([q + n * far for q in keep_pts], close=True)), n * (-2 * far))
-    wing = wing + (bend & prism)
+    lo, hi = cut(flat)
+    corners = [start, start + along * top_at, start + out2 * flat + along * hi, start + out2 * flat + along * lo]
+    wing = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(corners, close=True)), n2 * -t) + bend
     whole = plate + wing + wing.mirror(bd.Plane.YZ)
     return solid(whole)
 
 
 def build_link():
-    """Red pull tab pushed on the switch lever; it stands where the real robot's red link plug does."""
+    """Red pull tab pushed on the switch lever; it stands where the real robot's red link plug does. The bore runs through, so the lever shows."""
     x, y, z = P.SWITCH_AT[0], P.SWITCH_AT[1] - P.LEVER_Y * P.LEVER_SIGN, P.SWITCH_AT[2]
     hx, hy, h = P.TAB_HALF
     z0 = z + P.TAB_Z0
     tab = span((x - hx, x + hx), (y - hy, y + hy), (z0, z0 + h))
     lx, ly = P.LEVER_HALF
-    return solid(tab - span((x - lx, x + lx), (y - ly, y + ly), (z0 - 1, z + P.LEVER_TOP + P.SEAT_GAP)))
+    return solid(tab - span((x - lx, x + lx), (y - ly, y + ly), (z0 - 1, z0 + h + 1)))

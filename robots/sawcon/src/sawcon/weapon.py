@@ -60,9 +60,10 @@ def blade_plan():
 
     pts = [(a + P.BLADE_SHIFT[0], b + P.BLADE_SHIFT[1]) for a, b in P.BLADE_OUT]
     raw = Polygon(pts)
-    out = raw.buffer(-P.BLADE_ROUND).buffer(P.BLADE_ROUND) | (raw & Point(pts[P.BLADE_TOOTH]).buffer(P.BLADE_RIM))
+    out = raw.buffer(-P.BLADE_ROUND).buffer(2 * P.BLADE_ROUND).buffer(-P.BLADE_ROUND) | (raw & Point(pts[P.BLADE_TOOTH]).buffer(P.BLADE_RIM))
     rear = box(-P.FAR, -P.FAR, P.BLADE_REAR_Y, P.FAR)
     window = out.buffer(-P.BLADE_RIM) | (out.buffer(-P.BLADE_RIM_REAR) & rear)
+    window = window.buffer(P.BLADE_BLEND).buffer(-P.BLADE_BLEND)      # smooths the step between the two rim widths
 
     def plan(v):
         half, ang = v
@@ -76,6 +77,17 @@ def blade_plan():
     if math.hypot(*fit.fun) > P.BLADE_BALANCE:
         raise ValueError(f"blade does not balance: mass centre {math.hypot(*fit.fun):.3f} mm off the axis")
     return plan(fit.x), fit.x
+
+
+def lock_finger():
+    """(y, z) from the spin axis of the lock's finger, moved from its rough place until it just clears the blade."""
+    from shapely.geometry import Point
+    from shapely.ops import nearest_points
+
+    rough = Point(P.LOCK_FINGER)
+    edge, _ = nearest_points(blade_plan()[0], rough)
+    k = (P.LOCK_R + P.FIT) / edge.distance(rough)
+    return edge.x + (rough.x - edge.x) * k, edge.y + (rough.y - edge.y) * k
 
 
 def build_blade():
@@ -98,7 +110,7 @@ def build_cap():
 
 def build_lock():
     """Post through the arm, link outside the blade, finger back through the blade's window."""
-    (py, pz), (fy, fz) = [(P.HUB_Y + a, P.HUB_Z + b) for a, b in (P.LOCK_POST, P.LOCK_FINGER)]
+    (py, pz), (fy, fz) = [(P.HUB_Y + a, P.HUB_Z + b) for a, b in (P.LOCK_POST, lock_finger())]
     link1 = P.BLADE_X0 - P.LOCK_GAP
     link0, w = link1 - P.LOCK_T, P.LOCK_LINK_HALF
     n = math.hypot(fy - py, fz - pz)
