@@ -410,10 +410,14 @@ def weapon_facts(ctx, want):
                        .on(p.id).here(b.center))
     wf = want.get("width_frac")
     if wf:
-        got = (b.aabb[1][0] - b.aabb[0][0]) / max(hi[0] - lo[0], 1e-6)
+        from .archetype import rotor_set
+        rotor = rotor_set(r.spec, p.id)   # a rotor built from several parts is as wide as all of them, its axle aside
+        seen = [q for q in w.bodies if q.part_idx is not None and r.parts[q.part_idx].part.id in rotor
+                and r.parts[q.part_idx].part.kind in ("weapon", "hub")] or [b]
+        got = (max(q.aabb[1][0] for q in seen) - min(q.aabb[0][0] for q in seen)) / max(hi[0] - lo[0], 1e-6)
         if abs(got - float(wf)) > 0.25 * float(wf):
             out.append(fail("likeness.weapon", G, BLOCKER, "Weapon the wrong size",
-                            f"Photos: weapon spans {float(wf):.0%} of the robot width; `{p.id}` spans {got:.0%} (tolerance 25 %).")
+                            f"Photos: weapon spans {float(wf):.0%} of the robot width; `{p.id}` with the hubs and weapon parts turning with it spans {got:.0%} (tolerance 25 %).")
                        .on(p.id))
     nt = want.get("teeth")
     if nt and spinner:

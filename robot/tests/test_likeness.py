@@ -46,6 +46,28 @@ def test_weapon_facts(tmp_path):
     assert not [f for f in _verify(d / "spec.json").findings if f.id == "likeness.weapon" and not f.passed]
 
 
+def test_weapon_width_covers_every_part_of_the_rotor(tmp_path):
+    d = tmp_path / "robots" / "w"
+    (d / "reference").mkdir(parents=True)
+    raw = json.loads((TPL.parent / "vspin_drisk.json").read_text())
+    (d / "REFERENCE.json").write_text(json.dumps({"weapon": {"kind": "disc", "axis": "x", "width_frac": 0.6}}))
+    wpn = next(p for p in raw["parts"] if p["kind"] == "weapon")
+
+    def wrong():
+        (d / "spec.json").write_text(json.dumps(raw))
+        return [f for f in _verify(d / "spec.json").findings if f.id == "likeness.weapon" and not f.passed]
+
+    assert wrong()   # one thin disc
+    raw["parts"] += [{"id": f"side{k}", "kind": "weapon", "parent": wpn["id"], "material": "steel",
+                      "shape": {"type": "box", "size": [4, 10, 10]}, "at": at}
+                     for k in (0, 1) for at in [[0, 0, 0]]]
+    n = len(raw["parts"])
+    width = 0.6 * 110 / 2
+    ax = np.array([0, 0, 1.0])   # the disc lies on its side: its own z is the robot's x
+    raw["parts"][n - 2]["at"], raw["parts"][n - 1]["at"] = (ax * width).tolist(), (-ax * width).tolist()
+    assert not wrong()
+
+
 def test_textured_mask(tmp_path):
     import numpy as np
     from PIL import Image
