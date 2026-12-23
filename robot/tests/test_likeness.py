@@ -135,6 +135,27 @@ def test_other_objects_named_in_a_photo(tmp_path):
     assert named() == ([], None)
 
 
+def test_surroundings_named_all_round(tmp_path):
+    """A wheel reaches into the photo's rim and has the colour of the table behind: naming the floor all round finds it."""
+    from robot.checks.likeness import _others
+    from robot.mask import photo_mask
+
+    rng = np.random.default_rng(0)
+    H, W = 300, 400
+    a = np.array([150.0, 148, 142]) + rng.normal(0, 5, (H, W, 3))
+    a[:70] = [30, 30, 34]                 # dark table behind
+    gt = np.zeros((H, W), bool)
+    gt[110:230, 60:320] = gt[150:250, 6:60] = True
+    a[110:230, 60:320] = [240, 130, 30]
+    a[150:250, 6:60] = [32, 32, 36]       # tyre, 6 px from the edge
+    p = tmp_path / "rim.png"
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(p)
+    iou = lambda m: (m & gt).sum() / (m | gt).sum()  # noqa: E731
+    ring = [[0, 0], [1, 0], [1, 1], [0, 1], [0, .87], [.83, .87], [.83, .33], [.12, .33], [.12, .46], [0, .46]]
+    polys, wrong = _others({"not_robot": {p.name: [{"what": "table and floor", "poly": ring}]}}, p, None, "cut")
+    assert wrong is None and iou(photo_mask(p, mode="cut", others=polys)) > 0.93 > iou(photo_mask(p, mode="cut"))
+
+
 def test_joint_axis_obj():
     from robot.checks.likeness import _jaxis
     from robot.spec import Joint
