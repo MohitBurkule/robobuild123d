@@ -73,9 +73,9 @@ def battery_cradle():
 def board_pads():
     x = P.BOARD[1] / 2
     ly = P.BOARD[0] / 2
-    pads = [box(-x, x, P.BOARD_Y + d, P.BOARD_Y + d + P.RIB, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0) for d in (-9, 9)]
+    pads = [box(-x, x, P.BOARD_Y + d, P.BOARD_Y + d + P.RIB, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0) for d in (-9, 8.5)]
     guides = [box(x + P.SNUG, x + P.SNUG + P.RIB, P.BOARD_Y + d - 2, P.BOARD_Y + d + 2, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0 + 2.0) for d in (-10, 10)]
-    stop = [box(2, 5, P.BOARD_Y - ly - P.SNUG - P.RIB, P.BOARD_Y - ly - P.SNUG, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0 + 2.0)]
+    stop = [box(-2, 2, P.BOARD_Y - ly - P.SNUG - P.RIB, P.BOARD_Y - ly - P.SNUG, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0 + 2.0)]
     return pads + both(guides) + stop
 
 
@@ -97,7 +97,6 @@ def tub():
     body = body + both(motor_cradle()) + both(battery_cradle()) + board_pads()
     body = body + both([rod_z(*P.PIVOT, P.LUG_TOP - 1, P.SEAM_Z, P.POST_R)])
     body = body - both([shaft_slot()])
-    body = body - rod_z(0, 0, 0, 0.1, 0.1)
     body = body - box(-0.5 - 1.5, 5.0, P.REAR_Y - 1, P.REAR_Y + P.WALL + 0.1, P.SWITCH_Z - 1.8, P.SWITCH_Z + 1.8)
     wire = rod_y(24.0, P.BAY_Y1 - 2 * P.WALL, P.BAY_Y1 + 1, P.CLAW_MOTOR_Z, 1.8)
     return body - wire

@@ -40,10 +40,13 @@ def lid():
     x, y = P.REAR_SCREW
     top = top + both([rod_z(x, y, P.REAR_JOINT, P.LID_TOP - 1, P.REAR_POST_R)])
     top = top - box(-P.NOTCH_HALF, P.NOTCH_HALF, P.FRONT_Y - 2 * P.WALL, P.FRONT_Y + 1, 0, P.NOTCH_Z)
-    top = top - rod_z(0, P.HATCH_SCREW_Y, 0, P.NOTCH_Z - 1.7, P.HATCH_EAR_R + 1)
+    top = top - rod_z(0, P.HATCH_SCREW_Y, 0, P.HATCH_BOSS_Z, P.HATCH_EAR_R + 1)
     top = top - slab(hatch_plan(P.SNUG), P.LID_TOP - P.HATCH_T, P.LID_TOP + 1)
     return top - slab(hatch_plan(-P.LEDGE), 0, P.LID_TOP + 1)
 
 
 def hatch():
-    return slab(hatch_plan(), P.LID_TOP - P.HATCH_T, P.LID_TOP)
+    y0, y1 = P.PRESS_Y
+    under, over = P.BAT_Z0 + P.BAT[2] + P.SNUG, P.LID_TOP - P.HATCH_T / 2
+    ribs = both([box(P.PRESS_X, P.PRESS_X + P.RIB, y0, y1, under, over)])
+    return slab(hatch_plan(), P.LID_TOP - P.HATCH_T, P.LID_TOP) + ribs

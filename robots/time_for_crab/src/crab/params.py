@@ -31,7 +31,7 @@ MOTOR_W, MOTOR_H = 12.0, 10.0
 MOTOR_FACE, MOTOR_BOSS, MOTOR_TIP, MOTOR_REAR = 11.25, 11.95, 20.25, 12.75   # catalogue frame, along its shaft
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0
 WHEEL_R = AXLE_Z = 16.0
-WHEEL_Y = -20.7
+WHEEL_Y = -18.9                      # photos: -20.7 +- 2; the gearbox has to clear the rear wall
 WHEEL_X0, WHEEL_W = 44.3, 5.7
 TYRE_T = 2.2
 MOTOR_X = HALF_W - WALL - MOTOR_FACE - SNUG / 2
@@ -80,9 +80,12 @@ MOTOR_FACE_X = 3.2
 CLAW_MOTOR_X = MOTOR_FACE_X + MOTOR_FACE
 MOTOR_BLOCK_X1 = 13.4
 BOX_SKIN = 1.2
-BOX_Y0 = CLAW_MOTOR_Y - MOTOR_W / 2 - SNUG - BOX_SKIN
+BOX_SCREW_R, BOX_SCREW_Y = 1.9, CLAW_MOTOR_Y - PINION_R - 1.2
+BOX_Y0 = BOX_SCREW_Y - BOX_SCREW_R
 BOX_Z0, BOX_Z1 = CLAW_MOTOR_Z - MOTOR_H / 2 - SNUG - BOX_SKIN, CLAW_MOTOR_Z + MOTOR_H / 2 + SNUG + BOX_SKIN
-BOX_SCREW_R = 2.2
+FACE_WALL = MOTOR_FACE_X - GEAR_X1 - SNUG      # the gearmotor face plate is screwed to this wall
+BOX_SCREW_SINK = 1.6
+BOX_SCREW_Z = (BOX_Z0 + BOX_SCREW_R, BOX_Z1 - BOX_SCREW_R)
 
 # --- tub
 BAY_Y1 = BOX_Y0 - FREE               # outer face of the tub's front wall
@@ -109,7 +112,9 @@ SWITCH_Y = REAR_Y + WALL + SWITCH_FACE
 # --- battery hatch in the lid
 HATCH = (-27.0, 27.0, -18.2, 4.8)
 HATCH_T, HATCH_R, LEDGE = 1.6, 3.0, 1.3
-HATCH_SCREW_Y, HATCH_EAR_R = 9.0, 3.4
+HATCH_SCREW_Y, HATCH_EAR_R = 9.0, 3.2
+HATCH_BOSS_Z = 20.4
+PRESS_X, PRESS_Y = 7.0, (-13.0, 1.5)     # ribs under the hatch that hold the battery down
 
 # --- crab eyes: rings clipped on the tubes, each with a stalk
 EYE_R, EYE_T, EYE_W = 4.0, 3.0, 5.0

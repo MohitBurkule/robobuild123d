@@ -72,7 +72,7 @@ def eye_clip(side):
     w = P.EYE_W
     ring = bd.Rot(0, 90, 0) * bd.Cylinder(P.TUBE_R + 1.6, w)
     seat = bd.Pos(0, 1.0, up) * bd.Rot(90, 0, 0) * bd.Cylinder(P.EYE_R + 0.6, 2.0)
-    stalk = bd.Pos(0, 1.0, up / 2) * bd.Box(w, 2.6, up)
+    stalk = bd.Pos(0, 1.0, up / 2) * bd.Box(w, 2.0, up)
     s = ring + seat + stalk - bd.Rot(0, 90, 0) * bd.Cylinder(P.TUBE_R + 0.05, 2 * w)
     return frame * s
 

@@ -43,15 +43,14 @@ def parts():
             weapon={"kind": "grabber", "motor": "claw_motor", "cells": 2}))
         out.append(made(f"tube_{n}", "shaft", "aluminium", "turned", P.COL_STEEL,
                         f"7 mm tube, M5 {'right' if s > 0 else 'left'} hand thread inside, cross tapped M3 at its outer end",
-                        secondary_ops=["drilled"]))
+                        secondary_ops=["drilled", "cross_hole"]))
         out.append(printed(f"eye_clip_{n}", "other", P.COL_BODY, "+x", "crab eye stalk, clipped on the tube"))
-        out.append(made(f"eye_{n}", "other", "abs", "molded", "#f4f4f4", "8 mm googly eye, glued on its stalk", retained="adhesive"))
+        out.append(made(f"eye_{n}", "other", "abs", "molded", "#f4f4f4", "8 mm googly eye, glued on its stalk"))
     out += [
         printed("gearbox_body", "structure", P.COL_BOX, "-x", "floating gearbox: carries the claw gearmotor"),
         printed("gearbox_cover", "structure", P.COL_BOX, "-x", "gearbox cover"),
         bought("claw_motor", "motor", CLAW_MOTOR, (P.CLAW_MOTOR_X, P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z), (0, 0, 180), **JAW),
-        made("pinion", "other", "brass", "milled", P.COL_BRASS, f"{P.TEETH_PINION} tooth pinion, module {P.MODULE}",
-             joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z], "min": 0, "max": 360, "default": 0}),
+        printed("pinion", "other", "#2a2a2c", "+x", f"{P.TEETH_PINION} tooth pinion, module {P.MODULE}", material="nylon"),
         made("leadscrew", "shaft", "brass", "turned", P.COL_BRASS, "M5 leadscrew, left hand thread on one half, right hand on the other",
              secondary_ops=["flat"],
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.TUBE_Y, P.TUBE_Z], "min": 0, "max": 360, "default": 0}),
@@ -102,10 +101,10 @@ def connections():
         c("hatch", "lid", "screw", "hatch drops in a stepped recess of the lid, one M2 screw in its front ear, as on the real robot"),
         c("claw_motor", "gearbox_body", "screw", "two M1.6 screws through the box wall into the gearbox face plate, body boxed in on four sides"),
         c("gearbox_cover", "gearbox_body", "screw", "two M2 screws across the split, the leadscrew and the motor shaft line up the front"),
-        c("pinion", "claw_motor", "press_fit", "D bore pressed on the 3 mm D shaft, the flat carries the torque", interference_mm=0.02),
+        c("pinion", "claw_motor", "press_fit", "D bore pressed on the 3 mm D shaft, the flat carries the torque", interference_mm=0.05),
         c("leadscrew_gear", "leadscrew", "press_fit", "gear bore with a flat pressed on the flat of the leadscrew, held sideways by body and cover", interference_mm=0.05),
-        c("leadscrew", "gearbox_body", "shaft", "leadscrew journal turns in the box bore; the gear faces take the thrust"),
-        c("leadscrew", "gearbox_cover", "shaft", "second journal of the leadscrew, in the cover"),
+        c("leadscrew", "gearbox_body", "shaft", "leadscrew journal turns in the box bore; the gear faces take the thrust", clearance_mm=P.SHAFT_FIT),
+        c("leadscrew", "gearbox_cover", "shaft", "second journal of the leadscrew, in the cover", clearance_mm=P.SHAFT_FIT),
         c("gearbox_body", "tub", "interlock", "floating box hangs on the leadscrew; the lid above and the floor lip below stop it turning"),
         c("switch", "tub", "screw", "flange behind the rear wall, two M2 screws with nuts, lever through the slot"),
         c("rx_esc", "tub", "interlock", "the foam under the battery presses the 2.3 g board on two floor ribs between four guides"),
@@ -113,13 +112,13 @@ def connections():
     ]
     for n, s in SIDES:
         out += [
-            c(f"claw_{n}", "tub", "shaft", "arm boss turns on the printed post round the M3 pivot screw"),
-            c(f"tube_{n}", "leadscrew", "screw", "M5 thread: the turning leadscrew pulls both tubes together or pushes them apart"),
+            c(f"claw_{n}", "tub", "shaft", "arm boss turns on the printed post round the M3 pivot screw", clearance_mm=P.SHAFT_FIT),
+            c(f"tube_{n}", "leadscrew", "interlock", "M5 thread: the turning leadscrew pulls both tubes together or pushes them apart"),
             c(f"tube_{n}", f"claw_{n}", "screw", "M3 button screw through the arm into the cross tapped tube end; the arm can still swivel on it"),
             c(f"eye_clip_{n}", f"tube_{n}", "snap", "printed ring snapped on the tube, carries only the 0.2 g eye"),
             c(f"eye_{n}", f"eye_clip_{n}", "glue", "decoration glued on its flat seat, carries no load at all"),
             c(f"drive_{n}", "tub", "interlock", "gearbox boxed in by the side wall, ribs, floor pads and the lid above"),
-            c(f"hub_{n}", f"drive_{n}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.02),
+            c(f"hub_{n}", f"drive_{n}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.05),
             c(f"wheel_{n}", f"hub_{n}", "press_fit", "TPU tyre stretched over the hub rim and glued", interference_mm=0.1),
         ]
     return out

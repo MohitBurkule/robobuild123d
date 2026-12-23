@@ -19,20 +19,20 @@ def _all():
         out.append(_screw(f"f_pivot_{n}", "M3x20", (s * P.PIVOT[0], P.PIVOT[1], P.LID_TOP), DOWN, ["lid", "tub"], f"nut_pivot_{n}",
                           P.LID_TOP - P.BELLY_Z - 2.0, mode="nut", nut="thin", tool="slotted",
                           extra={"rotates_with": "fixed"}))
-        out.append(_screw(f"f_rear_{n}", "M2x8", (s * P.REAR_SCREW[0], P.REAR_SCREW[1], P.LID_TOP), DOWN, ["lid"], "tub",
-                          P.LID_TOP - P.REAR_JOINT, cbore=P.LID_TOP - P.REAR_SEAT, cbore_clear=2 * P.REAR_HOLE_R - 3.8))
-        out.append(_screw(f"f_clamp_{n}", "M3x10", (s * P.CLAMP[0], P.CLAMP[1], P.ARM_TOP), DOWN, [f"claw_{n}"], f"tube_{n}",
+        out.append(_screw(f"f_rear_{n}", "M2x8", (s * P.REAR_SCREW[0], P.REAR_SCREW[1], P.REAR_SEAT), DOWN, ["lid"], "tub",
+                          P.REAR_SEAT - P.REAR_JOINT, cbore=0.0, cbore_clear=2 * P.REAR_HOLE_R - 3.8, head_clear=P.LID_TOP))
+        out.append(_screw(f"f_clamp_{n}", "M3x8", (s * P.CLAMP[0], P.CLAMP[1], P.ARM_TOP), DOWN, [f"claw_{n}"], f"tube_{n}",
                           P.ARM_TOP - P.TUBE_Z - P.TUBE_R, head="button", tool="hex2", extra={"lock": "threadlock"}))
         out.append(_screw(f"f_switch_{n}", "M2x6", (s * P.SWITCH_HOLE, P.REAR_Y, P.SWITCH_Z), FORWARD, ["tub", "switch"],
                           f"nut_switch_{n}", P.WALL + 0.5, head="button", mode="through", tool="hex1.3"))
-    out.append(_screw("f_hatch", "M2x5", (0, P.HATCH_SCREW_Y, P.LID_TOP), DOWN, ["hatch"], "lid", P.HATCH_T, head="button",
+    out.append(_screw("f_hatch", "M2x8", (0, P.HATCH_SCREW_Y, P.LID_TOP), DOWN, ["hatch"], "lid", P.HATCH_T, head="button",
                       cbore=0.0, tool="hex1.3"))
-    for i, z in enumerate((P.BOX_Z0 + P.BOX_SCREW_R, P.BOX_Z1 - P.BOX_SCREW_R)):
-        out.append(_screw(f"f_box_{i}", "M2x8", (P.COVER_X0, P.BOX_Y0 + P.BOX_SCREW_R, z), RIGHT, ["gearbox_cover"], "gearbox_body",
-                          P.COVER_X1 - P.COVER_X0, cbore=1.6))
+    for i, z in enumerate(P.BOX_SCREW_Z):
+        out.append(_screw(f"f_box_{i}", "M2x8", (P.COVER_X0 + P.BOX_SCREW_SINK, P.BOX_SCREW_Y, z), RIGHT, ["gearbox_cover"], "gearbox_body",
+                          P.COVER_X1 - P.COVER_X0 - P.BOX_SCREW_SINK, cbore=0.0))
     for i, s in enumerate((-1, 1)):
-        out.append(_screw(f"f_motor_{i}", "M1.6x4", (P.MOTOR_FACE_X - P.BOX_SKIN, P.CLAW_MOTOR_Y + s * 4.5, P.CLAW_MOTOR_Z), RIGHT,
-                          ["gearbox_body"], "claw_motor", P.BOX_SKIN, cbore=0.0,
+        out.append(_screw(f"f_motor_{i}", "M1.6x4", (P.MOTOR_FACE_X - P.FACE_WALL, P.CLAW_MOTOR_Y + s * 4.5, P.CLAW_MOTOR_Z), RIGHT,
+                          ["gearbox_body"], "claw_motor", P.FACE_WALL, head="csk", tool="hex0.9", sink=0.1,
                           extra={"access_before": ["pinion", "leadscrew_gear", "leadscrew", "gearbox_cover"], "lock": "threadlock"}))
     return out
 
