@@ -63,7 +63,7 @@ RIB_TOP = 2.0
 LID_T = 2.0
 LID_Z0 = TUB_Z1 - LID_T
 LID_HX, LID_HY = IN_X - CLEAR, IN_Y - CLEAR
-TAB_X, TAB_W = 22.5, 10.0          # the two black tabs that run forward over the front block
+TAB_X, TAB_W = 21.3, 8.0          # the two black tabs that run forward over the front block
 TAB_OVER = 4.6
 PIC_HX, PIC_Y0, PIC_Y1, PIC_T = 26.0, -26.0, 21.0, 0.6
 PAD_WALL = 1.2                     # hollow hold-down pads under the lid
@@ -73,8 +73,8 @@ BAT_PAD_W, MOTOR_PAD_W, MOTOR_PAD_L = 8.0, 12.0, 6.0
 SHAFT_SLOT_R = 2.0                 # U-slot in the side wall; a tongue on the lid fills it above the shaft
 TONGUE_Z = SHAFT_SLOT_R + 0.7
 ROUND = 1.1                        # inside corners in the load paths
-LID_CORNER_R = 1.4
-LID_CHAMFER = 1.0                  # underside edge, clears the fillet where the bosses meet the walls
+LID_CORNER_R = 2.0
+LID_EDGE_R = ROUND + 0.3           # underside edge, clears the rounded corner of the boss seats
 PIC_SLOPE = 60.0                   # sloped edge of the colour panel, degrees from upright
 
 # ---- lid screws: four corners, rear middle, one per side --------------------------------------------------------
@@ -124,6 +124,7 @@ LIP_BEND = 1.5                     # bend radius on the outline
 LIP_HOLD = 0.9                     # share of the middle ramp face the lip lies on
 LIP_SCREW_DX = 6.0
 LIP_SCREW_F = 0.45                 # screw position along the middle ramp face
+LIP_BAR = 2 * BOSS_R - 0.6               # width of the bar under the ramp that takes the lip inserts
 
 # ---- electronics ------------------------------------------------------------------------------------------------------
 BAT_X = 16.4                       # clear of the lid boss above, so the pack lifts straight out

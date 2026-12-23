@@ -64,9 +64,9 @@ for i, (x, y) in enumerate(P.LID_SCREWS):
     fasteners.append(screw(f"s_lid{i}", (x, y, P.TUB_Z1), [0, 0, -1], "lid", f"ins_lid{i}", 5, P.LID_T))
 for i, x in enumerate(P.FRONT_SCREW_X):
     insert(f"ins_front{i}", (x, P.FRONT_Y0 - P.INSERT_L / 2, P.FRONT_SCREW_Z), [90, 0, 0], "front wall")
-    grip = P.BLOCK_T - P.HEAD_H
+    grip = P.BLOCK_T
     fasteners.append(screw(f"s_front{i}", (x, P.FRONT_Y0 + grip, P.FRONT_SCREW_Z), [0, -1, 0], "wedgelets", f"ins_front{i}",
-                           6, grip))
+                           8, grip))
 for i, (y, z) in enumerate(P.GUARD_SCREWS):
     host, where = ("wedgelets", "prong lug") if y else ("tub", "side pod")
     insert(f"ins_guard{i}", (P.GUARD_X0 - P.INSERT_L / 2, y, z), [0, 90, 0], where, host)

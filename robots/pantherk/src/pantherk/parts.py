@@ -38,39 +38,47 @@ def prism_z(xy, z0, z1):
     return bd.extrude(face, z1 - z0, dir=(0, 0, 1))
 
 
-def _inside_corner(solid, edge, probe=0.2):
-    """True for a straight edge along X, Y or Z with material in three of the four quadrants around it."""
-    if edge.geom_type != bd.GeomType.LINE:
-        return False
-    axes = [bd.Vector(1, 0, 0), bd.Vector(0, 1, 0), bd.Vector(0, 0, 1)]
-    along = edge % 0.5
-    across = [a for a in axes if abs(a.dot(along)) < 0.5]
-    if len(across) != 2 or max(abs(a.dot(along)) for a in axes) < 1 - probe / 100:
-        return False
-    mid, (u, v) = edge @ 0.5, across
-    return sum(solid.is_inside(mid + u * (a * probe) + v * (b * probe)) for a in (-1, 1) for b in (-1, 1)) == 3
+def bore(at, direction, depth, r=BORE_R):
+    """Blind hole with a rounded end, from just above the surface point `at` along `direction`."""
+    pl = bd.Plane(origin=at, z_dir=direction)
+    c = bd.Pos(0, 0, -1) * bd.Cylinder(r, depth + 1, align=UP)
+    return pl * c.fillet(ROUND, c.edges().group_by(bd.Axis.Z)[-1])
+
+
+def rounded(cutter, r=ROUND):
+    """Cutter with every edge rounded, so the pocket it leaves has no sharp inside corner."""
+    return cutter.fillet(r, cutter.edges())
+
+
+def _corner_fill(solid, edge, faces, r, eps=0.05):
+    """Quarter-round filler for a straight 90 degree inside corner between two flat faces, or None."""
+    if edge.geom_type != bd.GeomType.LINE or len(faces) != 2 or any(f.geom_type != bd.GeomType.PLANE for f in faces):
+        return None
+    a, b = edge @ 0, edge @ 1
+    mid, (u, v) = edge @ 0.5, [f.normal_at(f.center()) for f in faces]
+    if abs(u.dot(v)) > eps or solid.is_inside(mid + (u + v) * eps):
+        return None
+    if not solid.is_inside(mid + u * eps - v * eps) or not solid.is_inside(mid + v * eps - u * eps):
+        return None
+    lands = [mid + u * (r - eps) - v * eps, mid + v * (r - eps) - u * eps]
+    if not all(solid.is_inside(p) for p in lands):
+        return None                                  # a face narrower than the radius
+    pl = bd.Plane(origin=a, x_dir=u, z_dir=b - a)
+    side = 1 if pl.y_dir.dot(v) > 0 else -1
+    size, length = r + eps, edge.length
+    block = bd.Pos(size / 2 - eps, side * (size / 2 - eps), length / 2) * bd.Box(size, size, length)
+    return pl * (block - bd.Pos(r, side * r, -1) * bd.Cylinder(r, length + 2, align=UP))
 
 
 def soften(part, points, reach, r=ROUND):
-    """Fillet the inside corners within `reach` of a load point, edge by edge, skipping corners OCC refuses."""
-    solid, targets, seen, again = part.solid(), [bd.Vertex(*p) for p in points], set(), True
-    while again:
-        again = False
-        for e in solid.edges():
-            key = tuple(round(v, 1) for v in e @ 0.5)
-            if key in seen:
-                continue
-            seen.add(key)
-            if min(e.distance_to(t) for t in targets) > reach or not _inside_corner(solid, e):
-                continue
-            try:
-                new = solid.fillet(r, [e])
-            except Exception:  # noqa: BLE001 - OCC refuses some corners
-                continue
-            if new.is_valid and len(new.solids()) == 1:
-                solid, again = new.solid(), True
-                break
-    return solid
+    """Round the square inside corners within `reach` of a load point by fusing quarter-round fillers into them."""
+    solid, targets, owners = part.solid(), [bd.Vertex(*p) for p in points], {}
+    for f in solid.faces():
+        for e in f.edges():
+            owners.setdefault(e, []).append(f)
+    near = [(e, fs) for e, fs in owners.items() if min(e.distance_to(t) for t in targets) <= reach]
+    fills = [c for c in (_corner_fill(solid, e, fs, r) for e, fs in near) if c is not None]
+    return solid.fuse(*fills).solid() if fills else solid
 
 
 def along(points, direction, length=6):
@@ -85,8 +93,9 @@ def both(solid):
 
 # ------------------------------------------------------------------------------------------------------------ tub
 def _lid_boss(x, y):
-    """Insert boss hanging off the nearest wall, with a 45 degree underside so it prints without support."""
-    top, body = LID_Z0, INSERT_L + 1.0
+    """Insert boss hanging off the nearest wall, with a 45 degree underside so it prints without support.
+    Runs up to the rim; the lid seat is cut out of it later."""
+    top, body = TUB_Z1, INSERT_L + 1.0 + LID_T
     if x:
         s = 1 if x > 0 else -1
         root, tip = s * IN_X, x - s * BOSS_R
@@ -118,8 +127,8 @@ def _pod(x_out):
     hy = POD_HY - WALL
     z_eave = POD_Z1 - WALL - hy
     cav = prism_x([(-hy, IN_Z), (hy, IN_Z), (hy, z_eave), (0, POD_Z1 - WALL), (-hy, z_eave)],
-                  IN_X - 1, x_out - INSERT_L - WALL)
-    return body, cav
+                  IN_X - 2 * WALL, x_out - INSERT_L - WALL)
+    return body, rounded(cav)
 
 
 def _fence(x, w, l, gap):
@@ -132,10 +141,15 @@ def _fence(x, w, l, gap):
     return ring
 
 
+def _inside(z):
+    """The space between the walls above height z, with rounded corners."""
+    room = span(-IN_X, IN_X, -IN_Y, IN_Y, z, TUB_Z1 + 2 * WALL)
+    return room.fillet(ROUND, room.edges().filter_by(bd.Axis.Z) + room.edges().group_by(bd.Axis.Z)[0])
+
+
 def tub():
     shell = span(-TUB_HX, TUB_HX, -TUB_HY, TUB_HY, TUB_Z0, TUB_Z1)
-    cavity = span(-IN_X, IN_X, -IN_Y, IN_Y, IN_Z, TUB_Z1 + WALL)
-    shell -= cavity.fillet(ROUND, cavity.edges().filter_by(bd.Axis.Z) + cavity.edges().group_by(bd.Axis.Z)[0])
+    shell -= _inside(IN_Z)
     pod_r, cav_r = _pod(POD_R_X)
     pod_l, cav_l = _pod(POD_L_X)
     shell += pod_r + bd.mirror(pod_l, bd.Plane.YZ)
@@ -146,12 +160,12 @@ def tub():
         shell += _lid_boss(x, y)
     boss_in = FRONT_Y0 - INSERT_L - GUARD_T + 1
     for x in FRONT_SCREW_X:
-        shell += rod("y", BOSS_R, (x, boss_in, FRONT_SCREW_Z), IN_Y - boss_in + 1)
+        shell += span(x - BOSS_R, x + BOSS_R, boss_in, IN_Y + 1, FRONT_SCREW_Z - BOSS_R, FRONT_SCREW_Z + BOSS_R)
     # switch tray on the left wall: floor, ends and inner cheek; the lid closes it
     sx0, sx1 = SW_X - SW_W / 2 - FIT, SW_X + SW_W / 2 + FIT
     sy0, sy1 = SW_Y - SW_L / 2 - FIT, SW_Y + SW_L / 2 + FIT
     tray_top, seat = LID_Z0, SW_Z - SW_H / 2
-    prof = [(-IN_X, tray_top), (sx1 + RIB, tray_top), (sx1 + RIB, seat - RIB),
+    prof = [(-IN_X, TUB_Z1), (sx1 + RIB, TUB_Z1), (sx1 + RIB, seat - RIB),
             (-IN_X, seat - RIB - (sx1 + RIB + IN_X))]
     tray = prism_y(prof, sy0 - RIB, sy1 + RIB)
     tray -= span(sx0, sx1, sy0, sy1, seat, tray_top + 1)
@@ -159,22 +173,24 @@ def tub():
     tray -= span(-IN_X, sx1 + RIB + 1, sy0 + RIB, sy1 - RIB, TUB_Z0, seat)
     shell += tray
     shell += _fence(BAT_X, BAT_W, BAT_L, 0) + _fence(ESC_X, ESC_W, ESC_L, ESC_W - ESC_H)
-    # cuts: shaft slots (motor drops in from the top), heat-set bores, tab notches
+    loads = along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1))
+    loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
+    loads += along([(GUARD_X0 + GUARD_T, y, z) for y, z in GUARD_SCREWS[:2]], (-1, 0, 0))
+    shell = soften(shell, loads, LOAD_REACH)
+    # cuts: lid seat, shaft slots (motor drops in from the top), heat-set bores, tab notches
+    shell -= _inside(LID_Z0)
     slot = span(IN_X - 1, TUB_HX + 1, AXLE_Y - SHAFT_SLOT_R, AXLE_Y + SHAFT_SLOT_R, 0, TUB_Z1 + 1)
     slot += rod("x", SHAFT_SLOT_R, (IN_X - 1, AXLE_Y, 0), WALL + 2)
     slots = both(slot)
     shell -= slots + bd.mirror(slots, bd.Plane.XZ)
     for x, y in LID_SCREWS:
-        shell -= rod("z", BORE_R, (x, y, LID_Z0), -(INSERT_L + ROUND))
+        shell -= bore((x, y, LID_Z0), (0, 0, -1), INSERT_L + ROUND)
     for x in FRONT_SCREW_X:
-        shell -= rod("y", BORE_R, (x, FRONT_Y0, FRONT_SCREW_Z), -(INSERT_L + ROUND))
+        shell -= bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
     for y, z in GUARD_SCREWS[:2]:
-        shell -= rod("x", BORE_R, (POD_R_X, y, z), -(INSERT_L + 1.5 * ROUND))
+        shell -= bore((POD_R_X, y, z), (-1, 0, 0), INSERT_L + 1.5 * ROUND)
     shell -= both(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
-    loads = along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1))
-    loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
-    loads += along([(GUARD_X0 + GUARD_T, y, z) for y, z in GUARD_SCREWS[:2]], (-1, 0, 0))
-    return soften(shell, loads, LOAD_REACH)
+    return shell.solid()
 
 
 # ------------------------------------------------------------------------------------------------------------ lid
@@ -200,7 +216,7 @@ def picture(root=True):
 def lid():
     plate = span(-LID_HX, LID_HX, -LID_HY, LID_HY, LID_Z0, TUB_Z1)
     plate = plate.fillet(LID_CORNER_R, plate.edges().filter_by(bd.Axis.Z))
-    plate = plate.chamfer(LID_CHAMFER, None, plate.edges().group_by(bd.Axis.Z)[0])
+    plate = plate.fillet(LID_EDGE_R, plate.edges().group_by(bd.Axis.Z)[0])
     y1 = FRONT_Y0 + TAB_OVER - 3 * CLEAR
     tab = span(TAB_X - TAB_W / 2, TAB_X + TAB_W / 2, LID_HY - 1, y1, LID_Z0, TUB_Z1)
     plate += both(tab)
@@ -240,16 +256,16 @@ def wedgelets():
     ramp.insert(0, (yt - SHELL + (zt - SHELL - CAV_Z1) * (yu - yt) / (zt - zu), CAV_Z1))
     (ya, za), (yb, zb) = ramp[-1], (RAMP[-1][0] - SHELL, RAMP[-1][1] - SHELL)
     y_end = ya + (za - zc) * (yb - ya) / (za - zb)
-    cav = prism_x([(FRONT_Y0 - 1, zc), (FRONT_Y0 - 1, CAV_Z1), *ramp, (y_end, zc)], PRONG_IN + SHELL, hx - SHELL)
-    cav -= _lip_cut(BOSS_R, -1, INSERT_L + 1 + SHELL)
-    half -= cav
-    half -= _lip_cut(BORE_R, -1, INSERT_L + 2)
+    cav = prism_x([(FRONT_Y0 - 2 * SHELL, zc), (FRONT_Y0 - 2 * SHELL, CAV_Z1), *ramp, (y_end, zc)],
+                  PRONG_IN + SHELL, hx - SHELL)
+    pocket = cav - _lip_bar()
+    half -= rounded(max(pocket.solids(), key=lambda b: b.volume))
+    half -= _lip_cut(BORE_R, INSERT_L + 1.5 * ROUND)
     half -= span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, FRONT_Y0 - 1, FRONT_Y0 + TAB_OVER - 2 * CLEAR,
                  LID_Z0 - CLEAR / 2, z1 + 1)
     whole = both(half)
     for x in FRONT_SCREW_X:
         whole -= rod("y", SCREW_R, (x, FRONT_Y0 - 1, FRONT_SCREW_Z), BLOCK_T + 2)
-        whole -= rod("y", HEAD_R + HEAD_CLEAR, (x, FRONT_Y1 - HEAD_H, FRONT_SCREW_Z), HEAD_H + 1)
     # lug on the right prong that carries the front end of the side guard
     reach = GUARD_X0 - PRONG_OUT
     y_flare = FRONT_SIDE_Y + flare
@@ -257,13 +273,13 @@ def wedgelets():
                   *LUG)
     whole += lug & prism_x(side, PRONG_OUT - 1, GUARD_X0)
     gy, gz = GUARD_SCREWS[2]
-    whole -= rod("x", BORE_R, (GUARD_X0, gy, gz), -(INSERT_L + 1.5 * ROUND))
     (ly, lz), (dy, dz) = lip_screw()
     cx = PRONG_IN + (PRONG_W - NOSE_IN) / 2
     loads = along([(s * (cx + d), ly, lz) for s in (-1, 1) for d in (-LIP_SCREW_DX, LIP_SCREW_DX)], (0, dy, dz))
     loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
     loads += along([(GUARD_X0 + GUARD_T, gy, gz)], (-1, 0, 0))
-    return soften(whole, loads, LOAD_REACH)
+    whole = soften(whole, loads, LOAD_REACH)
+    return (whole - bore((GUARD_X0, gy, gz), (-1, 0, 0), INSERT_L + 1.5 * ROUND)).solid()
 
 
 def lip_screw():
@@ -273,16 +289,21 @@ def lip_screw():
     return (y0 + LIP_SCREW_F * (y1 - y0), z0 + LIP_SCREW_F * (z1 - z0)), ((z1 - z0) / n, -(y1 - y0) / n)
 
 
-def _lip_cut(r, start, length):
-    """Two cylinders along the lip screw axes of the right prong, from `start` below the ramp face."""
+def _lip_bar():
+    """Solid bar across the prong cavity, square to the ramp, that takes both lip inserts."""
     (y, z), (dy, dz) = lip_screw()
+    pl = bd.Plane(origin=(PRONG_IN + PRONG_W / 2, y, z), x_dir=(1, 0, 0), z_dir=(0, dy, dz))
+    return pl * bd.Box(2 * PRONG_W, LIP_BAR, INSERT_L + 1 + SHELL, align=UP)
+
+
+def _lip_cut(r, depth, through=False):
+    """Two holes along the lip screw axes of the right prong, `depth` below the ramp face, blind or through."""
+    (y, z), d = lip_screw()
     cx = PRONG_IN + (PRONG_W - NOSE_IN) / 2
-    out = None
-    for x in (cx - LIP_SCREW_DX, cx + LIP_SCREW_DX):
-        pl = bd.Plane(origin=(x, y + start * dy, z + start * dz), z_dir=(0, dy, dz))
-        c = pl * bd.Cylinder(r, length, align=UP)
-        out = c if out is None else out + c
-    return out
+    ats = [(x, y, z) for x in (cx - LIP_SCREW_DX, cx + LIP_SCREW_DX)]
+    if through:
+        return [bd.Plane(origin=at, z_dir=(0, *d)) * bd.Cylinder(r, 2 * depth) for at in ats]
+    return [bore(at, (0, *d), depth, r) for at in ats]
 
 
 def lip(side):
@@ -296,7 +317,7 @@ def lip(side):
     if (face.center().Z < line.center().Z):
         face = bd.make_face(bd.offset(line, LIP_T, side=bd.Side.RIGHT))
     x = PRONG_IN + (PRONG_W - NOSE_IN - LIP_W) / 2
-    strip = bd.Pos(x, 0, 0) * bd.extrude(face, LIP_W, dir=(1, 0, 0)) - _lip_cut(SCREW_R, -2, 2 * SHELL)
+    strip = bd.Pos(x, 0, 0) * bd.extrude(face, LIP_W, dir=(1, 0, 0)) - _lip_cut(SCREW_R, 2 * SHELL, through=True)
     return strip if side > 0 else bd.mirror(strip, bd.Plane.YZ)
 
 
