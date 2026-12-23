@@ -1,6 +1,6 @@
 {
  "robot_type": "flipper",
- "wheels": 2,
+ "wheels": 4,
  "weapon": {
   "kind": "flipper",
   "axis": "x"
@@ -10,9 +10,10 @@
  ],
  "mask_mode": {},
  "view": {
-  "io.aws63.webp": "front"
+  "io.aws63.webp": "rear_left_iso"
  },
- "elevation": {
-  "io.aws63.webp": 45
- }
+ "view_source": {
+  "io.aws63.webp": "camera solved over 27 landmarks (azimuth 214, elevation 59): the hinge strap and beam are at the near right, the flipper lip at the far left, both visible hub ends face the lower left"
+ },
+ "wheels_source": "three tyres visible (front left, rear left, rear right), the fourth under the raised flipper"
 }
