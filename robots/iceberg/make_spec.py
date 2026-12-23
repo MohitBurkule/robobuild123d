@@ -171,7 +171,11 @@ def wires():
     ]
 
 
-ALLOW = []
+ALLOW = [
+    {"a": f"s_cup{k}", "b": "wm_stator", "max_depth_mm": 0.5,
+     "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"}
+    for k in range(4)
+]
 
 
 def spec():

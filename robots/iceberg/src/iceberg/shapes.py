@@ -66,10 +66,8 @@ def inside_corners(solid, turn=TURN):
         n1, n2 = f1.normal_at(p), f2.normal_at(p)
         if n1.get_angle(n2) < turn:
             continue
-        u = n1.cross(e.tangent_at(0.5))
-        if not f1.is_inside(p + u * EPS, EPS / 10):
-            u = u * -1
-        if u.dot(n2) > EPS:
+        # beside an inside corner there is material on the outer side of one face and the inner side of the other
+        if solid.is_inside(p + (n1 - n2).normalized() * EPS, EPS / 10):
             out.append(e)
     return out
 

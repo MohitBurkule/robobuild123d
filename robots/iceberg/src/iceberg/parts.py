@@ -32,8 +32,8 @@ def _plate(z0):
 
 
 def deck():
-    (x, y, _), (l, w) = P.SWITCH_AT, P.SWITCH_SLOT
-    lever = box(x - l / 2, x + l / 2, y - w / 2, y + w / 2, 0, FAR)
+    (_, y, _), (x0, x1, w) = P.SWITCH_AT, P.SWITCH_SLOT
+    lever = box(x0, x1, y - w / 2, y + w / 2, 0, FAR)
     return cut(_plate(P.FRAME_Z1), lever.fillet(P.CORNER_R, lever.edges().filter_by(b.Axis.Z)), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE_AT, 0), Z, FAR))
 
 
@@ -51,8 +51,8 @@ def _walls():
 
 def _motor_seat(s):
     """Two rails under the gearmotor."""
-    lo, hi = P.FRAME_Z0, P.AXLE_Z - P.MOTOR_HH - P.FIT
-    return [box(*_span(s * x, s * (x + P.STOP_W)), IN_Y0, P.MOTOR_RIB_Y[1], lo, hi) for x in (P.TAIL_STOP + P.STOP_W, IN_X - P.STOP_W)]
+    lo, hi = P.FRAME_Z0, P.AXLE_Z - P.MOTOR_HH - (P.FIT + P.PLAY) / 2
+    return [box(*_span(s * x, s * (x + P.STOP_W)), IN_Y0, P.MOTOR_RIB_Y[1], lo, hi) for x in (P.TAIL_STOP + P.STOP_W, IN_X - 2 * P.STOP_W)]
 
 
 def _tail_stops():
@@ -66,6 +66,9 @@ def _battery_bay():
     (y0, y1), front, x1, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z1
     tab = P.BATT_AT[2] + P.BATT_H / 2 + P.CORNER_GAP
     out = [box(-IN_X, IN_X, y0, y1, P.FRAME_Z0, top)]
+    pad = P.BATT_AT[1] + P.BATT_W / 2 + P.CORNER_GAP
+    for x in (x1 - P.TAB_L, P.TAB_L - IN_X):
+        out.append(box(x - P.TAB_L, x, pad, front, P.FRAME_Z0, top))
     for a, c in ((y1, y1 + P.STOP_W), (front - P.STOP_W, front)):
         out += [box(x1, x1 + P.RIB, a, c, P.FRAME_Z0, top), box(x1 - P.TAB_L, x1, a, c, tab, top), box(-IN_X, P.TAB_L - IN_X, a, c, tab, top)]
     return out
@@ -250,6 +253,9 @@ def _eared(x0, x1, r):
     """Round plate with three rounded ears for the disc screws."""
     body = rod(r, (x0, 0, 0), X, x1 - x0)
     ears = [rod(P.EAR_R, (x0, y, z), X, x1 - x0) for y, z in ear_spots()]
+    for y, z in ear_spots():
+        u, v = z / P.EAR_PCR * P.EAR_R, -y / P.EAR_PCR * P.EAR_R
+        ears.append(yz([(u, v), (y + u, z + v), (y - u, z - v), (-u, -v)], x0, x1))
     return soften(fuse(body, *ears), turn=TURN / 2)
 
 

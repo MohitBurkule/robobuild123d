@@ -255,7 +255,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    21.65,
+    21.4,
     -28.5,
     10.0
    ],
@@ -311,7 +311,7 @@
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "motor_r",
    "at": [
-    -21.65,
+    -21.4,
     0.0,
     0.0
    ],
@@ -328,7 +328,7 @@
      0
     ],
     "pivot": [
-     15.25,
+     15.5,
      0.0,
      0.0
     ],
@@ -573,7 +573,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -21.65,
+    -21.4,
     -28.5,
     10.0
    ],
@@ -629,7 +629,7 @@
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "motor_l",
    "at": [
-    -21.65,
+    -21.4,
     0.0,
     0.0
    ],
@@ -646,7 +646,7 @@
      0
     ],
     "pivot": [
-     15.25,
+     15.5,
      0.0,
      0.0
     ],
@@ -1014,8 +1014,8 @@
    "catalog": "nut_m2",
    "at": [
     3.8,
-    5.7437,
-    -13.5314
+    6.1736,
+    -14.544
    ],
    "rot": [
     0,
@@ -1031,8 +1031,8 @@
    "catalog": "nut_m2",
    "at": [
     3.8,
-    8.8467,
-    11.7399
+    9.5087,
+    12.6184
    ],
    "rot": [
     0,
@@ -1048,8 +1048,8 @@
    "catalog": "nut_m2",
    "at": [
     3.8,
-    -14.5904,
-    1.7915
+    -15.6822,
+    1.9255
    ],
    "rot": [
     0,
@@ -2442,8 +2442,8 @@
    "designation": "M2x8",
    "at": [
     -1.8,
-    30.2437,
-    15.7686
+    30.6736,
+    14.756
    ],
    "dir": [
     1.0,
@@ -2484,8 +2484,8 @@
    "designation": "M2x8",
    "at": [
     -1.8,
-    33.3467,
-    41.0399
+    34.0087,
+    41.9184
    ],
    "dir": [
     1.0,
@@ -2526,8 +2526,8 @@
    "designation": "M2x8",
    "at": [
     -1.8,
-    9.9096,
-    31.0915
+    8.8178,
+    31.2255
    ],
    "dir": [
     1.0,
@@ -2946,7 +2946,32 @@
    "rotor_ok": "Tied to the upright behind the motor's base cross, outboard of the bell's open end"
   }
  ],
- "allow_overlap": [],
+ "allow_overlap": [
+  {
+   "a": "s_cup0",
+   "b": "wm_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  },
+  {
+   "a": "s_cup1",
+   "b": "wm_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  },
+  {
+   "a": "s_cup2",
+   "b": "wm_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  },
+  {
+   "a": "s_cup3",
+   "b": "wm_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  }
+ ],
  "electronics": {
   "failsafe": true,
   "weapon_remote_disable": true,

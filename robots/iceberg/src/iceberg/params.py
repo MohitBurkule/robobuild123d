@@ -43,7 +43,7 @@ PLATE_R = 1.1
 
 # --- gearmotors (N10, 1000 rpm)
 MOTOR_NOSE, MOTOR_TAIL, SHAFT_END = 11.25, 11.25, 20.25
-MOTOR_X = SIDE_X - WALL - EASE - MOTOR_NOSE
+MOTOR_X = SIDE_X - WALL - CORNER_GAP - MOTOR_NOSE
 BOSS_SLOT_HW = 2.3
 TAG_Y = 4.2                              # the solder tags on the motor's tail end inside this
 
@@ -61,7 +61,7 @@ ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
 ESC_AT = (25.5, -6.0, FRAME_Z1 - EASE - ESC_H / 2)
 SWITCH_L, SWITCH_W, SWITCH_H = 11.8, 3.8, 4.0
 SWITCH_AT = (0.0, -28.0, FRAME_Z1 - EASE - SWITCH_H / 2)
-SWITCH_SLOT = (10.0, 3.2)                # deck window over the lever; its ends keep the switch in
+SWITCH_SLOT = (-4.9, 6.3, 4.4)           # deck window over the lever: x ends and width; the deck laps over the switch's left end
 TAB_T, TAB_L = 1.25, 3.0                 # tabs that hold the pack down
 STOP_W = 3.0
 TAIL_STOP = MOTOR_X - MOTOR_TAIL - CORNER_GAP
@@ -97,7 +97,7 @@ CUP_FLANGE = 1.8
 DISC_X0, DISC_T = 0.0, 2.0
 DISC_BORE = 10.2
 RING_T = 1.0
-EAR_PCR, EAR_R, EARS, EAR_PHASE = 14.7, 3.0, 3, 100.0   # (photo) three screws, angle from the tooth
+EAR_PCR, EAR_R, EARS, EAR_PHASE = 15.8, 3.0, 3, 100.0   # (photo) three screws, angle from the tooth
 SHAFT_R, SHAFT_TIP_X = 2.5, -(GAP_X + UP_T)
 SHAFT_CLEAR = 0.3
 TOOTH_ANGLE = 193.0                      # (photo aws76) tooth at the back; there the lock bar drops into the claw's waist
