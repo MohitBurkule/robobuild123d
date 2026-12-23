@@ -36,6 +36,19 @@ def bore(at, direction, r, length, back=P.OVER):
     return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -back) * c
 
 
+def round_inside(sketch, r):
+    """Fillet every concave corner of a sketch that takes the radius."""
+    face = sketch
+    for v in list(sketch.vertices()):
+        try:
+            out = bd.fillet([min(face.vertices(), key=lambda q: (bd.Vector(q) - bd.Vector(v)).length)], r)
+        except Exception:  # OCC raises many kinds of errors for a corner that does not fit
+            continue
+        if out.area > face.area:
+            face = out
+    return face
+
+
 def drill(at, direction, r):
     return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -P.OVER) * bd.Cylinder(r, P.TALL / 2, align=MIN)
 
@@ -51,10 +64,13 @@ def outline(inset=0.0):
     return [(x0, y0), (x1, y0), (x1, a), (xw, a), (xw, b), (x1, b), (x1, y1), (x0, y1)]
 
 
-def plan(points, z0, z1, fil=0.0, y_max=BIG):
+def plan(points, z0, z1, fil=0.0):
     sk = bd.make_face(bd.Polyline(*points, close=True))
+    notch = [v for v in sk.vertices() if abs(v.X) < P.POD_XW - 2 * P.WALL and P.WIDE_Y0 - P.WALL < v.Y < P.WIDE_Y1 + P.WALL]
     if fil:
-        sk = bd.fillet([v for v in sk.vertices() if v.Y < y_max], fil)
+        sk = bd.fillet(sk.vertices(), fil)
+    else:                       # only the inside corners between the wide middle and the wheel bays
+        sk = bd.fillet(notch, P.FIL)
     return bd.extrude(bd.Pos(0, 0, z0) * sk, amount=z1 - z0)
 
 
@@ -62,7 +78,8 @@ def under_lid():
     """Everything above the lid's underside."""
     y0 = P.SLOPE_Y0
     knee = y0 + (P.slope_z(y0, P.SLOPE_T) - P.RIM_Z) / math.tan(P.SLOPE)
-    return prism([(-BIG, P.RIM_Z), (knee, P.RIM_Z), (BIG, P.slope_z(BIG, P.SLOPE_T)), (BIG, BIG), (-BIG, BIG)], -BIG, BIG)
+    cut = prism([(-BIG, P.RIM_Z), (knee, P.RIM_Z), (BIG, P.slope_z(BIG, P.SLOPE_T)), (BIG, BIG), (-BIG, BIG)], -BIG, BIG)
+    return cut - box(-BIG, BIG, -BIG, BIG, -BIG, P.NOSE_TOP)
 
 
 def shell():
@@ -70,10 +87,12 @@ def shell():
     pod = plan(outline(), P.BELLY_Z, P.TOP_Z)
     inner = outline(P.WALL)
     cavity = [(x, min(y, P.NOSE_Y0)) for x, y in inner]
-    pod -= plan(cavity, P.FLOOR_Z, P.TALL, P.FIL)
+    room = plan(cavity, P.FLOOR_Z, P.TALL, P.FIL)
+    pod -= bd.fillet(room.faces().sort_by(bd.Axis.Z)[0].edges(), P.FLOOR_FIL)
     pod += box(P.POD_X1 - 1, P.HALF_W - P.FUSE, P.FLANGE_Y0, P.NOSE_Y1, P.BELLY_Z, P.TOP_Z)
     pod -= under_lid()
-    return pod - box(0, BIG, P.NOSE_Y0 - P.OVER / 2, BIG, P.NOSE_TOP, BIG)
+    step = box(0, BIG, P.WALL_END_Y, BIG, P.NOSE_TOP, BIG)
+    return pod - bd.fillet(step.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Y)[0].sort_by(bd.Axis.Z)[0], P.FIL)
 
 
 def motor_envelope(front, gap=P.FIT):
@@ -95,10 +114,10 @@ def cradles():
             out = f if out is None else out + f
         x0, x1 = P.IN_X0 - P.FUSE, P.STOP_X
         if front:                       # solder tabs lie flat at axle height: stop below them
-            out += box(x0, x1, y - hy, y + hy, P.FLOOR_Z - P.FUSE, P.AXLE_Z - 1.2)
+            out += box(x0, x1, y - hy, y + hy, P.FLOOR_Z - P.FUSE, P.AXLE_Z - P.STOP_LOW)
         else:                           # tabs above and below the axle: a stop on either side, over the duct window
-            for a, b in ((y - hy, y - hy + 3), (y + hy - 3, y + hy)):
-                out += prism([(a, P.AXLE_Z - 2.6), (b, P.AXLE_Z - 2.6), (b, P.AXLE_Z + 1.4), (a, P.AXLE_Z + 1.4)], x0, x1)
+            for a, b in ((y - hy, y - hy + P.STOP_W), (y + hy - P.STOP_W, y + hy)):
+                out += box(x0, x1, a, b, *(P.AXLE_Z + z for z in P.STOP_Z))
     return out
 
 
@@ -163,7 +182,7 @@ def left_columns():
         c = box(x - r, x + r, y - r, y + r, z0, BIG / 2)
         tie_y = P.SERVO_Y + s * (P.EAR_L / 2 + P.FIT + P.POST_CAP)
         if s > 0:
-            c += box(x, P.POST_X[0] + 1, tie_y - P.POST_CAP, tie_y, z0, P.POST_TOP)
+            c += box(x, P.POST_X[0] + 1, y - r, tie_y, z0, P.POST_TOP)
         out = c if out is None else out + c
     return out
 
@@ -185,6 +204,17 @@ def wedge_screws(side):
     return [(side * x, P.WEDGE_SEAT_Y, P.WEDGE_SCREW_Z) for x in P.WEDGE_SCREW_X]
 
 
+def near_post(p):
+    """Corners of the front servo post that carry load: at the lid column, and at the inner wall."""
+    if abs(abs(p.X) - P.POD_X1) < 1 and abs(p.Y - P.FLANGE_Y0) < 1:
+        return True             # flange behind the nose block
+    end = P.SERVO_Y + P.EAR_L / 2 + P.FIT + P.POST_CAP
+    if p.X < P.POST_X[1] and P.LID_SCREWS_L[1][1] - P.BOSS_D < p.Y < end + P.FIT and abs(p.Z - P.FLOOR_Z) < P.FIT:
+        return True             # foot of the post
+    at_column = abs(p.X - P.POST_X[0]) < 2 and abs(p.Y - P.LID_SCREWS_L[1][1]) < P.BOSS_D
+    return at_column or (abs(p.X - P.POST_X[1]) < 1 and abs(p.Z - P.POST_TOP) < 1)
+
+
 def tub():
     right = shell() + cradles()
     left = flip(right)
@@ -194,10 +224,11 @@ def tub():
     left += servo_posts() + (left_columns() - under_lid())
     t = right + left + bridge()
     y0, y1, top = P.DUCT_WIN
-    t -= box(-P.IN_X0 - P.OVER / 2, P.IN_X0 + P.OVER / 2, y0, y1, P.FLOOR_Z, top)
+    reach = P.IN_X0 + P.FLOOR_FIL + P.FIT       # past the rounded floor edge
+    t -= box(-reach, reach, y0, y1, P.FLOOR_Z, top)
     s = P.SERVO_L / 2 + P.FIT
     t -= box(-P.IN_X0 - P.FUSE, 1 - P.POD_X0, P.SERVO_Y - s, P.SERVO_Y + s, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2, BIG)
-    #SOFT t = soften(t, P.FIL)
+    t = soften(t, P.FIL, near_post)
     t -= shaft_slots() + flip(shaft_slots())
     for side in (-1, 1):
         for x, y in lid_bores(side):
@@ -208,34 +239,44 @@ def tub():
 
 
 # --------------------------------------------------------------------------------------------------------- lids
+def switch_box(margin):
+    """Through-cutter round the slide switch."""
+    x, y = P.SW_L / 2 + margin, P.SW_W / 2 + margin
+    return box(P.SW_X - x, P.SW_X + x, P.SW_Y - y, P.SW_Y + y, 0, BIG)
+
+
+def under_slope():
+    """Everything below the lid's sloped outside."""
+    return prism([(0, 0), (P.SLOPE_Y1, 0), (P.SLOPE_Y1, P.FOOT_Z), (P.SLOPE_Y0, P.TOP_Z), (0, P.TOP_Z)], 0, BIG)
+
+
 def lid(side):
     """Top plate and sloped front in one print, ribs underneath hold motors, battery and servo down."""
     pod = plan(outline(), P.FOOT_Z - 1, P.TOP_Z)
     pod -= prism([(P.SLOPE_Y0, P.TOP_Z), (BIG, P.slope_z(BIG)), (BIG, BIG), (P.SLOPE_Y0, BIG)], -BIG, BIG)
     skin = pod & under_lid()
-    skin -= box(0, BIG, P.SLOPE_Y1 + P.OVER, BIG, -BIG, BIG) + box(0, BIG, -BIG, BIG, -BIG, P.NOSE_TOP + 0.05)
+    skin -= box(0, BIG, P.FOOT_END_Y, BIG, -BIG, BIG) + box(0, BIG, -BIG, BIG, -BIG, P.NOSE_TOP + P.SEAT_GAP)
+    cheek = box(0, BIG, P.WALL_END_Y + P.FIL, P.FOOT_END_Y, P.NOSE_TOP + P.SEAT_GAP, P.TOP_Z)
+    for x0, x1 in ((P.POD_X0, P.IN_X0), (P.IN_X1, P.POD_X1)):
+        skin += cheek & box(x0, x1, 0, BIG, 0, BIG) & under_slope()
     ribs, cap = None, under_lid()
     for front in (True, False):
-        y, hy, hz = motor_envelope(front, 0.08)
+        y, hy, hz = motor_envelope(front, P.SLACK)
         for x in P.CRADLE_X:
-            r = box(x - P.RIB / 2, x + P.RIB / 2, y - hy + 1.5, y + hy - 1.5, P.AXLE_Z + hz, P.TOP_Z) - cap
+            r = box(x - P.RIB / 2, x + P.RIB / 2, y - hy + P.RIB_IN, y + hy - P.RIB_IN, P.AXLE_Z + hz, P.TOP_Z) - cap
             ribs = r if ribs is None else ribs + r
     if side > 0:
-        top = P.BAT_Z0 + P.BAT_H + 0.08
-        for x in (P.BAT_X - 5, P.BAT_X + 5):
-            ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.BAT_Y - 9, P.BAT_Y + 9, top, P.RIM_Z)
-        g = P.RIB + 0.1
-        frame = box(P.SW_X - P.SW_L / 2 - g, P.SW_X + P.SW_L / 2 + g, P.SW_Y - P.SW_W / 2 - g, P.SW_Y + P.SW_W / 2 + g,
-                    P.RIM_Z - P.SW_FRAME_H, P.RIM_Z)
-        part = skin + ribs + frame
-        part = part - box(P.SW_X - P.SW_L / 2 - 0.1, P.SW_X + P.SW_L / 2 + 0.1, P.SW_Y - P.SW_W / 2 - 0.1,
-                          P.SW_Y + P.SW_W / 2 + 0.1, 0, BIG)
+        top = P.BAT_Z0 + P.BAT_H + P.SLACK
+        for x in (P.BAT_X - P.BAT_RIB_X, P.BAT_X + P.BAT_RIB_X):
+            ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.BAT_Y - P.BAT_RIB_Y, P.BAT_Y + P.BAT_RIB_Y, top, P.RIM_Z)
+        hole, frame = (switch_box(m) for m in (P.SHAFT_FIT, P.RIB + P.SHAFT_FIT))
+        part = skin + ribs + (frame & box(0, BIG, -BIG, BIG, P.RIM_Z - P.SW_FRAME_H, P.RIM_Z)) - hole
     else:
-        top, half = P.PIVOT_Z + P.SERVO_W / 2 + 0.08, P.SERVO_L / 2
+        top, half = P.PIVOT_Z + P.SERVO_W / 2 + P.SLACK, P.SERVO_L / 2
         for x in (-P.SERVO_PAD_X[0] - P.RIB, -P.SERVO_X + 1):
-            ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.SERVO_Y - half + 2, P.SERVO_Y + half - 2, top, P.RIM_Z)
-        ribs += box(P.POD_X0 + 0.2, P.IN_X0, P.SERVO_Y - half + 0.2, P.SERVO_Y + half - 0.2, top, P.RIM_Z)
-        part = skin + ribs
+            ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.SERVO_Y - half + P.SERVO_RIB_IN, P.SERVO_Y + half - P.SERVO_RIB_IN, top, P.RIM_Z)
+        ribs += box(P.POD_X0, P.IN_X0 - P.FIT, P.SERVO_Y - half + P.SERVO_SKIRT, P.SERVO_Y + half - P.SERVO_SKIRT, top, P.RIM_Z)
+        part = soften(skin + ribs, P.FIL, lambda p: p.X < P.IN_X0 + P.FUSE)
     if side < 0:
         part = flip(part)
     for x, y in lid_bores(side):
@@ -252,8 +293,7 @@ def fork_profile():
     blade = [(c[0], c[1] - r), (heel, low), (P.FORK_TIP_Y, low), (P.FORK_TIP_Y, low + P.FORK_TIP_T), (P.FORK_PEAK_Y, P.FORK_PEAK_Z),
              (P.FORK_STEP_Y, up), (heel + 2, up), (c[0], c[1] + r)]
     sk = knuckle + bd.make_face(bd.Polyline(*blade, close=True))
-    corner = [v for v in sk.vertices() if math.hypot(v.X - P.FORK_STEP_Y, v.Y - up) < P.FIT]
-    return bd.fillet(corner, P.FIL)
+    return round_inside(sk, P.FIL)
 
 
 def fork(side):
@@ -276,11 +316,14 @@ def wedge(side):
     hx = P.FORK_T / 2 + P.FORK_GAP
     x0, x1 = P.FORK_X - hx, P.FORK_X + hx
     rise = math.tan(math.radians(P.FORK_LIFT_DEG))
-    w -= x_rod(x0, x1, c, r) + prism([(c[0] - r, 0), (BIG, 0), (BIG, c[1] + r + (BIG - c[0]) * rise), (c[0], c[1] + r), (c[0] - r, c[1])], x0, x1)
+    w -= x_rod(x0, x1, c, r) + prism([(0, 0), (BIG, 0), (BIG, c[1] + r + (BIG - c[0]) * rise), (c[0], c[1] + r), (c[0] - r, P.WEDGE_HEEL[-1][1]), (0, P.WEDGE_HEEL[-1][1])], x0, x1)
+    w -= box(x0, x1, P.WEDGE_BLUNT_Y, BIG, 0, BIG)
     w -= x_rod(P.PIN_X[0], P.HALF_W + 1, c, P.PIN_D / 2 - 0.05)
-    a, h = P.WEDGE_POCKET
+    a, h, up = P.WEDGE_POCKET
     for x, _, z in wedge_screws(1):
-        w -= box(x - a / 2, x + a / 2, P.WEDGE_SEAT_Y, BIG, z - h / 2, z + h / 2 + 3)
+        pocket = box(x - a / 2, x + a / 2, P.WEDGE_SEAT_Y, BIG, z - h / 2, z + h / 2 + up)
+        pocket = bd.fillet(pocket.edges().filter_by(bd.Axis.Y), P.POCKET_FIL)
+        w -= bd.fillet(pocket.faces().sort_by(bd.Axis.Y)[0].edges(), P.FIL)
         w -= drill((x, P.WEDGE_SEAT_Y + 1, z), BACK, P.CLEAR_D / 2)
     return w if side > 0 else flip(w)
 
@@ -317,15 +360,6 @@ def stem_front():
 def arm():
     half = P.HEAD_W / 2
     a = yz_extrude(rake_section(), -half, half)
-    pitch = (P.HEAD_W - P.TINE_W) / (P.TINES - 1)
-    gap = pitch - P.TINE_W
-    for i in range(P.TINES - 1):
-        x = -half + P.TINE_W + gap / 2 + i * pitch
-        end = bd.Pos(0, 0, P.SLOT_Z + gap / 2)
-        slot = box(x - gap / 2, x + gap / 2, -BIG, BIG, P.SLOT_Z + gap / 2, BIG)
-        slot += end * bd.Pos(x, 0, 0) * bd.Rot(90, 0, 0) * bd.Cylinder(gap / 2, BIG)
-        slot += box(x - gap / 2, x + gap / 2, -BIG, P.LIP_CUT_Y, 0, P.SLOT_Z - 3 * gap)
-        a -= slot
     f, t = stem_front(), P.STEM_T
     up = (P.SLOT_Z - 1.5 - P.PIVOT_Z) / math.sin(P.STEM_A)
     low = P.STEM_FOOT_R
@@ -333,6 +367,17 @@ def arm():
     stem += x_rod(-P.STEM_W / 2, P.STEM_W / 2, stem_point(0, f - low), low)
     a += stem - box(-BIG, BIG, -BIG, BIG, P.SLOT_Z - 1.5, BIG)
     a = soften(a, P.STEM_FIL, lambda p: abs(p.X) > P.STEM_W / 2 - 1 and abs(p.X) < P.STEM_W / 2 + 1)
+    pitch = (P.HEAD_W - P.TINE_W) / (P.TINES - 1)
+    gap = pitch - P.TINE_W
+    sin_f, cos_f = math.cos(P.RAKE_FACE_A), math.sin(P.RAKE_FACE_A)
+    for i in range(P.TINES - 1):
+        x = -half + P.TINE_W + gap / 2 + i * pitch
+        end = bd.Pos(0, 0, P.SLOT_Z + gap / 2)
+        slot = box(x - gap / 2, x + gap / 2, -BIG, BIG, P.SLOT_Z + gap / 2, BIG)
+        slot += end * bd.Pos(x, 0, 0) * bd.Rot(90, 0, 0) * bd.Cylinder(gap / 2, BIG)
+        (cy, cz), n = P.LIP_CUT, (cos_f * P.LIP_CUT_L, sin_f * P.LIP_CUT_L)
+        slot += prism([(cy + n[0], cz - n[1]), (cy - n[0], cz + n[1]), (-BIG, cz + n[1]), (-BIG, 0), (cy + n[0], 0)], x - gap / 2, x + gap / 2)
+        a -= slot
     for d in P.HORN_SCREWS:
         a -= bore((P.HORN_X, *stem_point(d, f - t / 2)), (1, 0, 0), P.BORE_D / 2, P.INSERT_L + P.SCREW_ROOM)
     return bd.Part([max(a.solids(), key=lambda q: q.volume)])
@@ -356,16 +401,17 @@ def horn():
 
 
 # ------------------------------------------------------------------------------------------------------- wheels
-def wheel(side, y):
+def wheel(side, y, flat_y):
     """One-piece TPU wheel: ribbed rim, outer disc with four leaf windows, D-bore hub."""
     r, d = P.WHEEL_D / 2, P.SHAFT_D
     rim = bd.Circle(r) - bd.PolarLocations(r, P.RIBS) * bd.Rectangle(2 * P.RIB_D, P.RIB_GAP) - bd.Circle(r - P.RIM_T)
     lens = bd.Pos(P.LEAF_R - 1.7, 0) * bd.Circle(P.LEAF_R) & bd.Pos(1.7 - P.LEAF_R, 0) * bd.Circle(P.LEAF_R)
     disc = bd.Circle(r - P.RIM_T + P.FUSE) - bd.PolarLocations(P.LEAF_PCR, P.LEAVES) * lens
-    shaft = bd.Circle(d / 2 + P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
+    shaft = bd.Circle(d / 2 - P.BORE_PRESS) & bd.Pos(0, -P.SHAFT_FLAT - P.BORE_PRESS) * bd.Rectangle(2 * d, d)
+    shaft = bd.Rot(0, 0, 90 if flat_y else 0) * shaft       # the rear motors stand on edge
     w = bd.extrude(rim, amount=P.WHEEL_W) + bd.extrude(bd.Circle(P.HUB_R), amount=P.WHEEL_W)
     w += bd.Pos(0, 0, P.WHEEL_W - P.DISC_T) * bd.extrude(disc, amount=P.DISC_T)
-    w -= bd.extrude(shaft, amount=P.WHEEL_W - 0.9)
+    w -= bd.extrude(shaft, amount=P.WHEEL_W - P.HUB_CAP)
     w = bd.Plane(origin=(P.WHEEL_X - P.WHEEL_W / 2, y, P.AXLE_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * w
     return w if side > 0 else flip(w)
 
@@ -390,13 +436,14 @@ def eye(side):
     fan = [_polar(P.LID_FAN_R, a) for a in range(-66, 51, 9)]
     ball = bd.Pos(*P.EYE_BALL) * bd.Circle(P.EYE_BALL_R)
     white = ball + bd.make_face(bd.Polyline(P.EYE_BALL, *fan, close=True))
-    return bd.extrude(sticker_plane(side, 0.0) * white, amount=P.EYE_T)
+    return bd.extrude(sticker_plane(side, 0.0) * round_inside(white, P.EYE_FIL), amount=P.EYE_T)
 
 
 def ink(side):
     """Black print: ring, pupil and lashes."""
     b = bd.Pos(*P.EYE_BALL)
     sk = b * bd.Circle(P.EYE_RING_R) - b * bd.Circle(P.EYE_IRIS_R) + (bd.Pos(*P.PUPIL) * bd.Circle(P.PUPIL_R) & b * bd.Circle(P.EYE_RING_R))
+    sk = round_inside(sk, P.INK_FIL)
     for a in lash_angles():
         p, q = _polar(P.LASH_R[0], a), _polar(P.LASH_R[1], a)
         t = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
@@ -415,6 +462,6 @@ def local(name):
 
 PARTS = {"tub": tub, "arm": arm, "horn": horn}
 for _s, _t in ((1, "r"), (-1, "l")):
-    PARTS |= {f"lid_{_t}": lambda s=_s: lid(s), f"wedge_{_t}": lambda s=_s: wedge(s), f"fork_{_t}": lambda s=_s: fork(s),
+    PARTS |= {f"lid_{_t}": lambda s=_s: lid(s), f"fork_mount_{_t}": lambda s=_s: wedge(s), f"fork_{_t}": lambda s=_s: fork(s),
               f"pin_{_t}": lambda s=_s: fork_pin(s), f"eye_{_t}": lambda s=_s: eye(s), f"ink_{_t}": lambda s=_s: ink(s),
-              f"wheel_f{_t}": lambda s=_s: wheel(s, P.AXLE_FRONT), f"wheel_r{_t}": lambda s=_s: wheel(s, P.AXLE_REAR)}
+              f"wheel_f{_t}": lambda s=_s: wheel(s, P.AXLE_FRONT, False), f"wheel_r{_t}": lambda s=_s: wheel(s, P.AXLE_REAR, True)}

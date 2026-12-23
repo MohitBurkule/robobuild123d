@@ -71,10 +71,11 @@ def insert(pid, top, direction, rot, host, **kw):
 # ------------------------------------------------------------------------------------------------ made parts
 made("tub", "structure", "black printed twin-pod tub with the bridge and wire duct between the pods", "+z", BLACK)
 for s, t in SIDES:
-    made(f"lid_{t}", "armor", "printed lid: flat top and sloped front in one piece, hold-down ribs inside", "-z", BLACK)
-    made(f"wedge_{t}", "wedge", "printed wedge block on two screws, carries the fork hinge", "-y", BLACK)
-    made(f"fork_{t}", "other", "3 mm titanium fork with raised wedge tip, painted green", None, GREEN, "titanium", "waterjet",
-         role="fork", joint=hinge(P.FORK_PIN_Y, P.FORK_PIN_Z, 0.0, P.FORK_LIFT_DEG - 2))
+    made(f"lid_{t}", "plate", "printed lid: flat top and sloped front in one piece, hold-down ribs inside", "-z", BLACK)
+    made(f"fork_mount_{t}", "armor", "printed wedge-shaped nose block on two screws, carries the fork hinge", "-y", BLACK)
+    made(f"fork_{t}", "fork", "3 mm titanium fork with raised wedge tip, painted green", None, GREEN, "titanium", "waterjet",
+         role="fork", joint=hinge(P.FORK_PIN_Y, P.FORK_PIN_Z, 0.0, P.FORK_LIFT_DEG - 2),
+         secondary_ops=["drilled"])
     made(f"pin_{t}", "pin", "2 mm steel dowel, fork hinge", None, SILVER, "steel", "cots", stock="2 mm dowel pin", retained="press_fit")
     made(f"eye_{t}", "other", "white vinyl eye sticker", None, WHITE, "tape", "laser", retained="adhesive")
     made(f"ink_{t}", "other", "black print of the eye sticker", None, INK, "tape", "laser", retained="adhesive",
@@ -88,7 +89,7 @@ made("horn", "other", "white nylon servo horn, screwed to the arm", "+x", WHITE,
 for s, t in SIDES:
     for e, y in ENDS:
         m, w = f"motor_{e}{t}", f"wheel_{e}{t}"
-        bought(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, y, P.AXLE_Z], [90 if e == "r" else 0, 0, 90 * (1 - s)],
+        bought(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, y, P.AXLE_Z], [s * 90 if e == "r" else 0, 0, 90 * (1 - s)],
                "N10 1000 rpm gearmotor, lies in a cradle, held down by the lid")
         made(w, "wheel", "printed TPU wheel, ribbed tread", "-x" if s > 0 else "+x", BLACK, "tpu", joint=hinge(y, P.AXLE_Z, 0.0, 360.0))
         connect(m, w, "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft over 7 mm and carries the drive torque",
@@ -108,11 +109,11 @@ for s, t in SIDES:
         screw(f"bolt_lid_{t}{i}", (x, y, P.TOP_Z), G.DOWN, [f"lid_{t}"], f"insert_lid_{t}{i}", 5, P.LID_T)
         insert(f"insert_lid_{t}{i}", (x, y, P.RIM_Z), G.DOWN, [0, 0, 0], "tub")
     for i, (x, y, z) in enumerate(G.wedge_screws(s)):
-        screw(f"bolt_wedge_{t}{i}", (x, y, z), G.BACK, [f"wedge_{t}"], f"insert_wedge_{t}{i}", 6, P.WEDGE_SEAT_Y - P.NOSE_Y1)
+        screw(f"bolt_wedge_{t}{i}", (x, y, z), G.BACK, [f"fork_mount_{t}"], f"insert_wedge_{t}{i}", 6, P.WEDGE_SEAT_Y - P.NOSE_Y1)
         insert(f"insert_wedge_{t}{i}", (x, P.NOSE_Y1, z), G.BACK, [90, 0, 0], "tub")
 for i, d in enumerate(P.HORN_SCREWS):
     yz = G.stem_point(d, G.stem_front() - P.STEM_T / 2)
-    screw(f"bolt_horn{i}", (P.HORN_X - P.HORN_T, *yz), (1, 0, 0), ["horn"], f"insert_horn{i}", 5, P.HORN_T)
+    screw(f"bolt_horn{i}", (P.HORN_X - P.HORN_T, *yz), (1, 0, 0), ["horn"], f"insert_horn{i}", 6, P.HORN_T, access_before=["lid_l", "tub", "servo"])
     insert(f"insert_horn{i}", (P.HORN_X, *yz), (1, 0, 0), [0, 90, 0], "arm", parent="arm")
 
 # ----------------------------------------------------------------------------------------------- connections
@@ -124,11 +125,11 @@ connect("battery", "tub", "interlock", "four corner posts carry and locate the p
 connect("esc", "tub", "glue", "receiver / ESC board bonded to the pod floor with silicone, so shocks go into the soft bond")
 connect("switch", "lid_r", "glue", "switch body bonded with epoxy inside its printed frame, slider through the lid")
 for s, t in SIDES:
-    connect(f"pin_{t}", f"wedge_{t}", "press_fit", "2 mm steel dowel pressed through both cheeks of the wedge block", interference_mm=0.1, mechanical_key=True)
-    overlap(f"pin_{t}", f"wedge_{t}", 0.15, "dowel pressed into its 1.9 mm bore")
+    connect(f"pin_{t}", f"fork_mount_{t}", "press_fit", "2 mm steel dowel pressed through both cheeks of the wedge block", interference_mm=0.1, mechanical_key=True)
+    overlap(f"pin_{t}", f"fork_mount_{t}", 0.15, "dowel pressed into its 1.9 mm bore")
     connect(f"fork_{t}", f"pin_{t}", "shaft", "the fork turns on the steel dowel and drops onto the floor by its own weight", clearance_mm=0.1)
-    connect(f"eye_{t}", f"lid_{t}", "glue", "self-adhesive vinyl sticker, stuck flat on the slope over its whole face")
-    connect(f"ink_{t}", f"eye_{t}", "glue", "printed ink layer of the vinyl sticker; decoration, carries no load")
+    connect(f"eye_{t}", f"lid_{t}", "tape", "self-adhesive vinyl sticker, stuck flat on the slope over its whole face")
+    connect(f"ink_{t}", f"eye_{t}", "tape", "printed ink layer of the vinyl sticker; decoration, carries no load")
 
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 10.0},

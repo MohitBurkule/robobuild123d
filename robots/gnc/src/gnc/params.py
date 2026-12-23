@@ -30,7 +30,7 @@ TINES, TINE_W = 5, 10.0 # PHOTO
 STEM_W = 16.0           # PHOTO
 FORK_X = 43.5           # PHOTO: fork centre plane
 FORK_TIP_Y = 119.5      # PHOTO
-FORK_PIN_Y, FORK_PIN_Z = 70.4, 4.4   # PHOTO: hole in the side of the wedge block
+FORK_PIN_Y, FORK_PIN_Z = 70.9, 4.2   # PHOTO: hole in the side of the wedge block
 FORK_T = 3.0            # PHOTO: sheet thickness
 
 MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
@@ -43,7 +43,7 @@ LID_T = 1.5
 SLOPE_T = 1.5           # lid's sloped front, measured square to it
 FIT = 0.15              # printed fit per side
 FUSE = 0.4              # overlap that joins two features of one part
-FIL = 1.1               # corner radius in load paths
+FIL = 1.05              # corner radius in load paths
 TALL = 80.0
 OVER = 1.0              # cutters start this far outside
 
@@ -79,7 +79,7 @@ MOTOR = catalog.find(MOTOR_ID)
 SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
 MOTOR_W, MOTOR_H = 12.0, 10.0                         # CAT: gearbox section
 MOTOR_CAN = 11.25                                     # CAT: can back face behind the origin
-MOTOR_FACE_X = IN_X1 - 0.05
+MOTOR_FACE_X = IN_X1 - 0.35                           # its square corner stands in the rounded corner of the pod
 MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
 FRONT_HALF_Y, FRONT_HALF_Z = MOTOR_W / 2, MOTOR_H / 2            # front motor lies flat under the slope
 REAR_HALF_Y, REAR_HALF_Z = MOTOR_H / 2, MOTOR_W / 2              # rear motor stands on edge
@@ -114,7 +114,7 @@ ESC_X, ESC_Y = BAT_X, BAT_Y
 BAT_Z0 = FLOOR_Z + ESC_H + 0.6
 SHELF, GUARD, GUARD_H = 2.4, 1.3, 4.0                 # battery posts: ledge, upstand, its height
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
-SW_X, SW_Y = 23.6, 6.9                                # PHOTO: white socket in the right lid
+SW_X, SW_Y = 21.4, 6.9                                # PHOTO: white socket in the right lid (24, 8); reached between two tines
 SW_Z = TOP_Z - SW_H / 2 - 0.2
 SW_FRAME_H = 2.2
 
@@ -126,7 +126,7 @@ REAR_WALL_Z = RIM_Z                                   # PHOTO: wall between the 
 # --- nose and wedge blocks
 NOSE_Y0, NOSE_Y1 = 60.6, 66.0
 NOSE_TOP = FOOT_Z - SLOPE_T / math.cos(SLOPE) - 0.1 + 1.3
-FLANGE_Y0 = 64.2
+FLANGE_Y0 = 64.35
 WEDGE_Y0 = NOSE_Y1
 WEDGE_TOP_Y, WEDGE_TOP_Z = 68.3, 10.4                 # PHOTO
 WEDGE_TIP_Y, WEDGE_LOW = 81.0, 1.1                    # PHOTO tip; lowest edge clears the floor
@@ -134,11 +134,12 @@ WEDGE_EDGE = 1.2                                      # blunt front edge
 WEDGE_HEEL = ((71.3, WEDGE_LOW), (67.8, 3.3), (WEDGE_Y0, 5.6))   # PHOTO
 WEDGE_SCREW_X, WEDGE_SCREW_Z = (17.6, 30.0), 7.3      # PHOTO
 WEDGE_SEAT_Y = 69.0
-WEDGE_POCKET = (5.0, 4.6)
+WEDGE_POCKET = (6.2, 6.0, 4.0)                       # width, height, further opening upwards
+WEDGE_BLUNT_Y = 70.5                                  # the roof over the fork slot ends here
 
 # --- forks: 3 mm sheet, hinged on a steel pin
 FORK_GAP = 0.3
-FORK_KNUCKLE_R = 2.9
+FORK_KNUCKLE_R = 3.4
 FORK_UNDER = 0.35                                     # tip just off the floor
 FORK_BAR_H = 3.0                                      # PHOTO
 FORK_STEP_Y, FORK_PEAK_Y, FORK_PEAK_Z = 102.8, 106.0, 7.1        # PHOTO
@@ -154,8 +155,10 @@ STEM_A = math.atan2(STEM_K, 1.0)                      # slope of the stem to the
 STEM_FOOT_R = 4.2
 ARM_FWD_DEG, ARM_BACK_DEG = 86.0, 12.0
 STEM_FIL = 4.0                                        # PHOTO: big radius where stem meets rake
+LIP_CUT_Z = 62.0
 SLOT_Z = 68.2                                         # PHOTO: slots between the tines end here
-LIP_CUT_Y = -5.0                                      # PHOTO: rear scoops start behind this
+LIP_CUT = (-3.4, 50.0)                                # PHOTO: rear scoops start here, cut square to the rake's lower face
+LIP_CUT_L = 20.0
 HORN_T, HORN_L = 2.4, 20.0                            # PHOTO: white servo horn on the stem's left face
 HORN_R0, HORN_R1 = 4.2, 3.0
 HORN_X = -STEM_W / 2
@@ -163,9 +166,10 @@ HORN_SCREWS = (9.5, 16.5)
 
 # --- wheels (one piece TPU, ribbed tread, four leaf-shaped windows)
 RIBS, RIB_GAP, RIB_D = 30, 1.2, 0.7
-RIM_T, DISC_T, HUB_R = 2.4, 2.2, 3.4
+RIM_T, DISC_T, HUB_R, HUB_CAP = 2.4, 2.2, 3.4, 1.3
 LEAVES, LEAF_PCR, LEAF_L, LEAF_R = 4, 7.0, 7.6, 5.2
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
+BORE_PRESS = 0.05                                      # TPU bore smaller than the shaft, per side
 
 # --- eye stickers on the slopes (x across, d down the slope): PHOTO
 EYE_T, INK_T = 0.2, 0.15
@@ -177,3 +181,19 @@ LID_FAN_R, LID_FAN_IN = 11.6, 7.6                     # lashes on a fan around t
 LASHES, LASH_STEP, LASH_W = 5, 23.0, 0.9
 LASH_R = (7.4, 10.0)
 LASH_MID = -8.0
+
+# ---------------------------------------------------------------------------------------------- printed details
+FOOT_END_Y = 64.0               # lid foot: blunt front edge
+SEAT_GAP = 0.05                 # lid foot over the nose
+SLACK = 0.08                    # hold-down ribs over what they hold
+RIB_IN = 1.5                    # ribs stop short of the part's edges
+BAT_RIB_X, BAT_RIB_Y = 5.0, 9.0
+SERVO_RIB_IN, SERVO_SKIRT = 2.0, 1.4
+FLOOR_FIL, POCKET_FIL = 1.2, 1.35                      # differ from FIL: equal radii meet in a degenerate patch
+STOP_LOW, STOP_W = 1.2, 3.0     # motor stops: below the flat solder tabs; width beside the upright ones
+STOP_Z = (-2.6, 1.4)
+EYE_FIL = 0.6
+INK_FIL = 0.15
+RAKE_FACE = ((5.9, 62.2), (-4.0, 49.2))                 # PHOTO: lower face of the rake, front and rear edge (y, z)
+RAKE_FACE_A = math.atan2(RAKE_FACE[0][1] - RAKE_FACE[1][1], RAKE_FACE[0][0] - RAKE_FACE[1][0])
+WALL_END_Y = NOSE_Y0 - 2 * FLOOR_FIL                    # pod walls step down to the nose here; the lid's cheeks close the gap

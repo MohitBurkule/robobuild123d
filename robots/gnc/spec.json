@@ -66,7 +66,7 @@
   },
   {
    "id": "lid_r",
-   "kind": "armor",
+   "kind": "plate",
    "material": "abs",
    "process": "fdm",
    "shape": {
@@ -91,15 +91,15 @@
    "print_orientation": "-z"
   },
   {
-   "id": "wedge_r",
-   "kind": "wedge",
+   "id": "fork_mount_r",
+   "kind": "armor",
    "material": "abs",
    "process": "fdm",
    "shape": {
     "type": "model",
     "file": "src/build_gnc.py",
     "params": {
-     "part": "wedge_r"
+     "part": "fork_mount_r"
     }
    },
    "at": [
@@ -113,12 +113,12 @@
     0.0
    ],
    "color": "#1b1f1d",
-   "label": "printed wedge block on two screws, carries the fork hinge",
+   "label": "printed wedge-shaped nose block on two screws, carries the fork hinge",
    "print_orientation": "-y"
   },
   {
    "id": "fork_r",
-   "kind": "other",
+   "kind": "fork",
    "material": "titanium",
    "process": "waterjet",
    "shape": {
@@ -150,13 +150,16 @@
     ],
     "pivot": [
      0.0,
-     70.4,
-     4.4
+     70.9,
+     4.2
     ],
     "min": 0.0,
     "max": 10.0,
     "default": 0.0
-   }
+   },
+   "secondary_ops": [
+    "drilled"
+   ]
   },
   {
    "id": "pin_r",
@@ -241,7 +244,7 @@
   },
   {
    "id": "lid_l",
-   "kind": "armor",
+   "kind": "plate",
    "material": "abs",
    "process": "fdm",
    "shape": {
@@ -266,15 +269,15 @@
    "print_orientation": "-z"
   },
   {
-   "id": "wedge_l",
-   "kind": "wedge",
+   "id": "fork_mount_l",
+   "kind": "armor",
    "material": "abs",
    "process": "fdm",
    "shape": {
     "type": "model",
     "file": "src/build_gnc.py",
     "params": {
-     "part": "wedge_l"
+     "part": "fork_mount_l"
     }
    },
    "at": [
@@ -288,12 +291,12 @@
     0.0
    ],
    "color": "#1b1f1d",
-   "label": "printed wedge block on two screws, carries the fork hinge",
+   "label": "printed wedge-shaped nose block on two screws, carries the fork hinge",
    "print_orientation": "-y"
   },
   {
    "id": "fork_l",
-   "kind": "other",
+   "kind": "fork",
    "material": "titanium",
    "process": "waterjet",
    "shape": {
@@ -325,13 +328,16 @@
     ],
     "pivot": [
      0.0,
-     70.4,
-     4.4
+     70.9,
+     4.2
     ],
     "min": 0.0,
     "max": 10.0,
     "default": 0.0
-   }
+   },
+   "secondary_ops": [
+    "drilled"
+   ]
   },
   {
    "id": "pin_l",
@@ -494,7 +500,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    27.3,
+    27.0,
     49.0,
     13.7
    ],
@@ -552,7 +558,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    27.3,
+    27.0,
     -2.6,
     13.7
    ],
@@ -610,7 +616,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -27.3,
+    -27.0,
     49.0,
     13.7
    ],
@@ -668,12 +674,12 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -27.3,
+    -27.0,
     -2.6,
     13.7
    ],
    "rot": [
-    90.0,
+    -90.0,
     0.0,
     180.0
    ],
@@ -776,7 +782,7 @@
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    23.6,
+    21.4,
     6.9,
     24.8
    ],
@@ -1058,7 +1064,7 @@
     0.0
    ],
    "through": [
-    "wedge_r"
+    "fork_mount_r"
    ],
    "threads_into": "insert_wedge_r0",
    "tool": "hex1.3",
@@ -1092,7 +1098,7 @@
     0.0
    ],
    "through": [
-    "wedge_r"
+    "fork_mount_r"
    ],
    "threads_into": "insert_wedge_r1",
    "tool": "hex1.3",
@@ -1194,7 +1200,7 @@
     0.0
    ],
    "through": [
-    "wedge_l"
+    "fork_mount_l"
    ],
    "threads_into": "insert_wedge_l0",
    "tool": "hex1.3",
@@ -1228,7 +1234,7 @@
     0.0
    ],
    "through": [
-    "wedge_l"
+    "fork_mount_l"
    ],
    "threads_into": "insert_wedge_l1",
    "tool": "hex1.3",
@@ -1249,7 +1255,7 @@
   },
   {
    "id": "bolt_horn0",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -10.4,
@@ -1273,17 +1279,22 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 2.4
-   }
+   },
+   "access_before": [
+    "lid_l",
+    "tub",
+    "servo"
+   ]
   },
   {
    "id": "bolt_horn1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -10.4,
@@ -1307,13 +1318,18 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 2.4
-   }
+   },
+   "access_before": [
+    "lid_l",
+    "tub",
+    "servo"
+   ]
   }
  ],
  "wires": [
@@ -1541,7 +1557,7 @@
   },
   {
    "a": "pin_r",
-   "b": "wedge_r",
+   "b": "fork_mount_r",
    "method": "press_fit",
    "reason": "2 mm steel dowel pressed through both cheeks of the wedge block",
    "interference_mm": 0.1,
@@ -1557,18 +1573,18 @@
   {
    "a": "eye_r",
    "b": "lid_r",
-   "method": "glue",
+   "method": "tape",
    "reason": "self-adhesive vinyl sticker, stuck flat on the slope over its whole face"
   },
   {
    "a": "ink_r",
    "b": "eye_r",
-   "method": "glue",
+   "method": "tape",
    "reason": "printed ink layer of the vinyl sticker; decoration, carries no load"
   },
   {
    "a": "pin_l",
-   "b": "wedge_l",
+   "b": "fork_mount_l",
    "method": "press_fit",
    "reason": "2 mm steel dowel pressed through both cheeks of the wedge block",
    "interference_mm": 0.1,
@@ -1584,13 +1600,13 @@
   {
    "a": "eye_l",
    "b": "lid_l",
-   "method": "glue",
+   "method": "tape",
    "reason": "self-adhesive vinyl sticker, stuck flat on the slope over its whole face"
   },
   {
    "a": "ink_l",
    "b": "eye_l",
-   "method": "glue",
+   "method": "tape",
    "reason": "printed ink layer of the vinyl sticker; decoration, carries no load"
   }
  ],
@@ -1681,13 +1697,13 @@
   },
   {
    "a": "pin_r",
-   "b": "wedge_r",
+   "b": "fork_mount_r",
    "max_depth_mm": 0.15,
    "reason": "dowel pressed into its 1.9 mm bore [expires 2028-12-31]"
   },
   {
    "a": "pin_l",
-   "b": "wedge_l",
+   "b": "fork_mount_l",
    "max_depth_mm": 0.15,
    "reason": "dowel pressed into its 1.9 mm bore [expires 2028-12-31]"
   }
