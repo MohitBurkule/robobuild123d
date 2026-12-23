@@ -48,20 +48,20 @@ def lip_reach(front):
 def lip(front=True):
     """Tongue in the slot, then the full-width sheet, slightly flared towards its edge."""
     reach, edge = lip_reach(front), P.LIP_X + P.LIP_FLARE
-    inside, hole = P.lip_in(front)
+    inside, hole, _ = P.lip_in(front)
     tongue = P.RAIL_X - P.FIT
     half = [(0, -inside), (tongue, -inside), (tongue, P.LIP_T), (P.LIP_X, P.LIP_T), (edge, reach), (0, reach)]
     outline = Polygon(*half, align=None)
     sheet = extrude(outline + mirror(outline, Plane.YZ), P.LIP_T / 2, both=True)
     corners = [e for e in sheet.edges().filter_by(Axis.Z) if abs(abs(e.center().X) - tongue) < P.SLOT_GAP and e.center().Y > 0]
     sheet = fillet(corners, P.LIP_T / 2)
-    sheet -= both(Pos(P.LIP_SCREW_X, -hole, 0) * Cylinder(P.M2_CLEAR / 2, 4 * P.LIP_T))
+    sheet -= both(Pos(P.PIN_X, -hole, 0) * Cylinder(P.PIN_D / 2 + P.SLOT_GAP, 4 * P.LIP_T))
     return lip_frame(front) * sheet
 
 
 def lip_slot(front):
     w, t = 2 * P.RAIL_X, P.LIP_T + 2 * P.SLOT_GAP
-    inside, _ = P.lip_in(front)
+    inside, _, _ = P.lip_in(front)
     return lip_frame(front) * Pos(0, -P.FIT / 2, 0) * Box(w, 2 * inside + P.FIT, t)
 
 
@@ -77,7 +77,7 @@ def rear_profile():
 
 
 def bar(front):
-    """Wedge between the rails: thin skins, a solid block round each lip screw, inside corners rounded."""
+    """Wedge between the rails: thin skins, a solid block round each lip pin, inside corners rounded."""
     skin = P.SKIN
     if front:
         web = side_prism([(P.BODY_Y - skin, P.F_TIP_Z0), (P.BODY_Y, P.F_TIP_Z0), (P.BODY_Y, P.F_TOP_Z), (P.BODY_Y - skin, P.F_TOP_Z)], -P.RAIL_X, P.RAIL_X)
@@ -88,9 +88,9 @@ def bar(front):
     part = side_prism(prof, -P.RAIL_X, P.RAIL_X)
     if front:
         part += web
-    half = P.LIP_BOSS_W / 2
+    half = P.PIN_BLOCK / 2
     tip, back = (P.F_TIP_Y, P.BODY_Y - skin) if front else (-P.R_TIP_Y, -P.R_PANEL_Y)
-    block = span(P.LIP_SCREW_X - half, P.LIP_SCREW_X + half, back, tip, -P.THROUGH, P.THROUGH)
+    block = span(P.PIN_X - half, P.PIN_X + half, back, tip, -P.THROUGH, P.THROUGH)
     solid = [(P.BODY_Y - skin, P.F_TOP_Z), *front_profile()[1:4], (P.BODY_Y - skin, P.F_TIP_Z0)] if front else rear_profile()
     part += both(block & side_prism(solid, 0, P.RAIL_X))
     inside = [e for e in part.edges() if e.is_interior]
@@ -113,12 +113,11 @@ def cross(y0, z0, z1):
     return block - rounded(span(P.BODY_X + w, P.RAIL_X, y0 + w, y0 + P.CROSS_T - w, z0 - 1, z1 - w), Axis.Z, P.IN_R)
 
 
-def lip_screw_holes(front):
-    """Driven from below at both ends: the heads never show in the top view."""
-    low = P.lip_head_z(front)
-    hole = Pos(P.LIP_SCREW_X, -P.lip_in(front)[1], low) * Cylinder(P.M2_PILOT / 2, P.LIP_SCREW_L + P.FIT, align=LOW)
-    head = Pos(P.LIP_SCREW_X, -P.lip_in(front)[1], low) * Cylinder(P.M2_HEAD_D / 2 + P.FIT, P.WHEEL_R, align=(Align.CENTER, Align.CENTER, Align.MAX))
-    return lip_frame(front) * both(hole + head)
+def pin_holes(front):
+    """Blind above, open below at both ends, so nothing shows in the top view."""
+    _, y, low = P.lip_in(front)
+    hole = Pos(P.PIN_X, -y, P.PIN_L - low) * Cylinder(P.PIN_D / 2 - P.PIN_PRESS, P.THROUGH, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    return lip_frame(front) * both(hole)
 
 
 def motor_mounts():
@@ -142,7 +141,7 @@ def bays():
     for x, y, w, l, z0 in ((P.BAT_X, P.BAT_Y, P.BAT_W, P.BAT_L, P.BAT_Z - P.BAT_H / 2), (P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.ESC_Z - P.ESC_H / 2)):
         top = min(z0 + 3 * t, P.LID_Z)
         dx, dy = w / 2 + f, l / 2 + f
-        leg = 4 * t
+        leg = 3 * t
         for sx in (1, -1):
             for sy in (1, -1):
                 c = span(x + sx * dx, x + sx * (dx + t), y + sy * (dy - leg), y + sy * (dy + t), P.DECK_Z, top)
@@ -174,9 +173,9 @@ def shaft_slots():
 
 
 def wheel_wells():
-    r = P.WHEEL_R + P.RUN_GAP
-    return four(Pos((P.BODY_X + P.RAIL_X) / 2, P.MOTOR_Y, 0) * UPX * Cylinder(r, P.RAIL_X - P.BODY_X)) - span(
-        -P.BODY_X, P.BODY_X, -P.BODY_Y, P.BODY_Y, -r, r)
+    """Clear box in front of and behind each wheel, between the body and the rail."""
+    end = P.MOTOR_Y + P.WHEEL_R + P.RUN_GAP
+    return four(span(P.BODY_X, P.RAIL_X, P.MOTOR_Y, end, -P.THROUGH, P.THROUGH))
 
 
 def inner_block(gap):
@@ -185,13 +184,13 @@ def inner_block(gap):
 
 
 def tub():
-    """Central box with motor cradles, bays, lid seat and the rim beside the lid (open over the gearboxes)."""
+    """Central box with motor cradles, bays, lid seat."""
     deck, top, wall = P.DECK_Z, P.BODY_Z1, P.WALL
-    part = rounded(span(-P.BODY_X, P.BODY_X, -P.BODY_Y, P.BODY_Y, P.BODY_Z0, top), Axis.Z, P.FILLET)
+    part = span(-P.BODY_X, P.BODY_X, -P.BODY_Y, P.BODY_Y, P.BODY_Z0, top)
+    part = fillet(part.edges().filter_by(Axis.Z).group_by(Axis.Y)[0], P.FILLET)      # front corners stay square: the wedge starts there
     part -= rounded(span(wall - P.BODY_X, P.BODY_X - wall, wall - P.BODY_Y, P.BODY_Y - wall, deck, P.THROUGH), Axis.Z, P.FILLET)
-    part += (four(motor_mounts()) + bays()) & inner_block(P.BITE) & span(-P.BODY_X, P.BODY_X, -P.BODY_Y, P.BODY_Y, deck - P.BITE, top)
-    rim_x, rim_y = P.BODY_X - wall / 2, P.MOTOR_Y - P.GEARBOX_W / 2 - P.FIT
-    part += both(span(P.LID_X, rim_x, -rim_y, rim_y, P.LID_Z, top))
+    mounts = four(motor_mounts())
+    part += (mounts + bays()) & inner_block(P.BITE) & span(-P.BODY_X, P.BODY_X, -P.BODY_Y, P.BODY_Y, deck - P.BITE, top)
     seat = Pos(0, 0, P.LID_Z) * Box(2 * (P.LID_X + P.LID_GAP), 2 * (P.LID_Y + P.LID_GAP), P.THROUGH, align=LOW)
     return part - rounded(seat, Axis.Z, P.FILLET)
 
@@ -206,7 +205,7 @@ def chassis():
     part = tub() + (frames - inner_block(P.BITE))
     part -= motor_windows() + wheel_wells() + shaft_slots() + lid_pilots()
     for front in (True, False):
-        part -= lip_slot(front) + lip_screw_holes(front)
+        part -= lip_slot(front) + pin_holes(front)
     return part
 
 
@@ -241,5 +240,5 @@ def hub(side=1):
     return hub_x if side > 0 else Rot(0, 0, 180) * hub_x
 
 
-PARTS = {"chassis": chassis, "lid": lid, "lip_front": lambda: lip(True), "lip_rear": lambda: lip(False), "tyre": tyre,
+PARTS = {"chassis": chassis, "lid": lid, "lip_front": lambda: lip(True), "lip_rear": lambda: lip(False), "tyre": tyre, "pin": lambda: Cylinder(P.PIN_D / 2, P.PIN_L),
          "hub_r": lambda: hub(1), "hub_l": lambda: hub(-1)}

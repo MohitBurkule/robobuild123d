@@ -60,8 +60,8 @@
    ],
    "dir": [
     0.0,
-    -0.947,
-    0.3212
+    -0.9495,
+    0.3137
    ]
   }
  ],
@@ -237,7 +237,7 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    14.35,
+    15.3,
     0.0,
     3.8
    ],
@@ -351,7 +351,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    15.7,
+    15.45,
     34.6,
     0.0
    ],
@@ -441,7 +441,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    15.7,
+    15.45,
     -34.6,
     0.0
    ],
@@ -531,7 +531,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -15.7,
+    -15.45,
     34.6,
     0.0
    ],
@@ -621,7 +621,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -15.7,
+    -15.45,
     -34.6,
     0.0
    ],
@@ -633,16 +633,120 @@
    "retained": "clamp",
    "retained_reason": "gearbox drops between two ribs, the can butts on a post; the screwed lid presses on it",
    "rotates_with": "fixed"
+  },
+  {
+   "id": "pin_front_r",
+   "kind": "pin",
+   "at": [
+    20.0,
+    49.2671,
+    -3.0795
+   ],
+   "rot": [
+    -13.134,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "pin_front_l",
+   "kind": "pin",
+   "at": [
+    -20.0,
+    49.2671,
+    -3.0795
+   ],
+   "rot": [
+    -13.134,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "pin_rear_r",
+   "kind": "pin",
+   "at": [
+    -20.0,
+    -54.1183,
+    2.4797
+   ],
+   "rot": [
+    -18.2854,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "pin_rear_l",
+   "kind": "pin",
+   "at": [
+    20.0,
+    -54.1183,
+    2.4797
+   ],
+   "rot": [
+    -18.2854,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
   }
  ],
  "fasteners": [
   {
    "id": "scr_lid_f",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     0.0,
-    38.65,
+    37.25,
     5.65
    ],
    "dir": [
@@ -663,7 +767,7 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -674,11 +778,11 @@
   },
   {
    "id": "scr_lid_b",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     0.0,
-    -38.65,
+    -37.25,
     5.65
    ],
    "dir": [
@@ -699,160 +803,12 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.5,
-    "pilot_d": 1.6
-   }
-  },
-  {
-   "id": "scr_lip_front_r",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    20.0,
-    48.4799,
-    -4.6929
-   ],
-   "dir": [
-    0.0,
-    0.2272,
-    0.9738
-   ],
-   "through": [
-    "chassis",
-    "lip_front"
-   ],
-   "threads_into": "chassis",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.3,
-    "into": "through",
-    "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 0.0,
-    "pilot_d": 1.6
-   }
-  },
-  {
-   "id": "scr_lip_front_l",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    -20.0,
-    48.4799,
-    -4.6929
-   ],
-   "dir": [
-    0.0,
-    0.2272,
-    0.9738
-   ],
-   "through": [
-    "chassis",
-    "lip_front"
-   ],
-   "threads_into": "chassis",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.3,
-    "into": "through",
-    "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 0.0,
-    "pilot_d": 1.6
-   }
-  },
-  {
-   "id": "scr_lip_rear_r",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    -20.0,
-    -54.864,
-    0.1873
-   ],
-   "dir": [
-    0.0,
-    0.3212,
-    0.947
-   ],
-   "through": [
-    "chassis",
-    "lip_rear"
-   ],
-   "threads_into": "chassis",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.3,
-    "into": "through",
-    "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 0.0,
-    "pilot_d": 1.6
-   }
-  },
-  {
-   "id": "scr_lip_rear_l",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    20.0,
-    -54.864,
-    0.1873
-   ],
-   "dir": [
-    0.0,
-    0.3212,
-    0.947
-   ],
-   "through": [
-    "chassis",
-    "lip_rear"
-   ],
-   "threads_into": "chassis",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.3,
-    "into": "through",
-    "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 0.0,
     "pilot_d": 1.6
    }
   }
@@ -911,12 +867,12 @@
    "slack_mm": 5.0,
    "via": [
     [
-     14.35,
+     15.3,
      -22.3,
      1.3
     ],
     [
-     14.35,
+     15.3,
      22.3,
      1.3
     ]
@@ -931,12 +887,12 @@
    "slack_mm": 5.0,
    "via": [
     [
-     14.35,
+     15.3,
      22.3,
      1.3
     ],
     [
-     14.35,
+     15.3,
      -22.3,
      1.3
     ]
@@ -1065,18 +1021,74 @@
    "reason": "TPU tyre stretched over the drum between the hub's two rim rings, which stop it walking off"
   },
   {
+   "a": "pin_front_r",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_front",
+   "b": "pin_front_r",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "pin_front_l",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_front",
+   "b": "pin_front_l",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "pin_rear_r",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_rear",
+   "b": "pin_rear_r",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "pin_rear_l",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_rear",
+   "b": "pin_rear_l",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
    "a": "lip_front",
    "b": "chassis",
-   "method": "screw",
+   "method": "interlock",
    "mechanical_key": true,
-   "reason": "sheet tongue sits 8 mm deep in the bar's slot, which takes the lifting load; two M2 screws through it stop it pulling out"
+   "reason": "sheet tongue sits deep in the bar's slot, which takes the lifting load; two steel pins through it stop it pulling out"
   },
   {
    "a": "lip_rear",
    "b": "chassis",
-   "method": "screw",
+   "method": "interlock",
    "mechanical_key": true,
-   "reason": "sheet tongue sits 8 mm deep in the bar's slot, which takes the lifting load; two M2 screws through it stop it pulling out"
+   "reason": "sheet tongue sits deep in the bar's slot, which takes the lifting load; two steel pins through it stop it pulling out"
   },
   {
    "a": "lid",
@@ -1146,6 +1158,30 @@
    "b": "motor_lb",
    "max_depth_mm": 2.0,
    "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "pin_front_r",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  },
+  {
+   "a": "pin_front_l",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  },
+  {
+   "a": "pin_rear_r",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  },
+  {
+   "a": "pin_rear_l",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
   }
  ]
 }

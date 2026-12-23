@@ -88,18 +88,26 @@ def lip_point(front, x, along, up):
 
 
 for name, front in (("front", True), ("rear", False)):
-    low = P.lip_head_z(front)
-    a, b = lip_point(front, 0, 0, 0), lip_point(front, 0, 0, 1)
-    normal = [v - u for u, v in zip(a, b)]
+    _, y, low = P.lip_in(front)
+    a, b = lip_point(front, 0, 0, 0), lip_point(front, 0, 1, 0)
+    tilt = -P.F_LIP_A if front else -P.R_LIP_A
     for s, sx in (("r", 1), ("l", -1)):
-        screw(f"scr_lip_{name}_{s}", P.LIP_SCREW_L, lip_point(front, sx * P.LIP_SCREW_X, -P.lip_in(front)[1], low), normal, ["chassis", f"lip_{name}"], 0.0)
-        fasteners[-1]["reason"] = "thread-forming screw bites the print on both sides of the slot and pins the sheet between them"
+        pid = f"pin_{name}_{s}"
+        parts.append(made(pid, "pin", "pin", lip_point(front, sx * P.PIN_X, -y, P.PIN_L / 2 - low), material="steel", process="cots",
+                          stock="2 mm steel rod", color="#b9bcc0", label="2 x 5 mm steel pin through the lip"))
+        parts[-1]["rot"] = [round(tilt, 4), 0.0, 0.0]
+        connections += [
+            {"a": pid, "b": "chassis", "method": "press_fit", "interference_mm": 0.1,
+             "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"},
+            {"a": f"lip_{name}", "b": pid, "method": "pin", "mechanical_key": True,
+             "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"}]
+        overlaps.append({"a": pid, "b": "chassis", "max_depth_mm": 0.15, "reason": "2 mm pin pressed into its 1.9 mm bore"})
 
 connections += [
-    {"a": "lip_front", "b": "chassis", "method": "screw", "mechanical_key": True,
-     "reason": "sheet tongue sits 8 mm deep in the bar's slot, which takes the lifting load; two M2 screws through it stop it pulling out"},
-    {"a": "lip_rear", "b": "chassis", "method": "screw", "mechanical_key": True,
-     "reason": "sheet tongue sits 8 mm deep in the bar's slot, which takes the lifting load; two M2 screws through it stop it pulling out"},
+    {"a": "lip_front", "b": "chassis", "method": "interlock", "mechanical_key": True,
+     "reason": "sheet tongue sits deep in the bar's slot, which takes the lifting load; two steel pins through it stop it pulling out"},
+    {"a": "lip_rear", "b": "chassis", "method": "interlock", "mechanical_key": True,
+     "reason": "sheet tongue sits deep in the bar's slot, which takes the lifting load; two steel pins through it stop it pulling out"},
     {"a": "lid", "b": "chassis", "method": "screw", "mechanical_key": True,
      "reason": "lid drops into a rebate in the tub walls that locates it on four sides; two M2 screws hold it down"},
 ]
