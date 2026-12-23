@@ -44,12 +44,12 @@ def table():
     out += _strip("r", mid, P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_SCREWS)
     out += _strip("m", sum(P.MID_FORK_X) / 2, P.MID_TIP_Y, P.MID_K, P.MID_SCREWS)
     x, y, z = P.SWITCH_AT
-    out += [Screw(f"f_switch_{i}", "M2x6", (x, y + d, z + 2.25), (0, 0, -1), "switch", "tub", 0.5) for i, d in enumerate((-7.5, 7.5), 1)]
-    # tc1404: 4 x M2 on 9 mm in the base, 4 x M2 on 5 mm in the bell (two used: four button heads would touch)
-    out += [Screw(f"f_stator_{i}", "M2x6", (P.ARM_X0 + 0.6, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), "arm", "wm_stator",
-                  P.ARM_X1 - P.ARM_X0 - 0.6, "through") for i, (a, b) in enumerate(_ring(4.5, 4, 45), 1)]
+    out += [Screw(f"f_switch_{i}", "M2x6", (x, y + d, z + P.SWITCH_EAR_Z), (0, 0, -1), "switch", "tub", P.SWITCH_EAR_T)
+            for i, d in enumerate((-P.SWITCH_PITCH, P.SWITCH_PITCH), 1)]
+    out += [Screw(f"f_stator_{i}", "M2x6", (P.ARM_X0 + P.STATOR_SINK, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), "arm", "wm_stator",
+                  P.ARM_X1 - P.ARM_X0 - P.STATOR_SINK, "through") for i, (a, b) in enumerate(_ring(P.STATOR_BC_R, P.STATOR_SCREWS, P.SCREW_PHASE), 1)]
     out += [Screw(f"f_blade_{i}", "M2x6", (P.BLADE_X1, P.HEAD_Y + a, P.HEAD_Z + b), (-1, 0, 0), "blade", "wm_bell",
-                  P.BLADE_T, "through") for i, (a, b) in enumerate(_ring(2.5, 2, 45), 1)]
+                  P.BLADE_T, "through") for i, (a, b) in enumerate(_ring(P.BELL_BC_R, P.BELL_SCREWS, P.SCREW_PHASE), 1)]
     return out
 
 

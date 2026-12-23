@@ -17,20 +17,17 @@ def _contact_deg():
 
 def build_arm():
     hy, hz, py, pz = P.HEAD_Y, P.HEAD_Z, P.PIVOT_Y, P.PIVOT_Z
-    # S-bend outline read off the photo: head, straight neck, kink, lower limb, hub
-    outline = [(hy + 8.2, hz + 3.4), (14.4, 56.0), (14.6, 46.0), (31.0, 37.4), (py + 6.2, pz + 3.6), (py, pz - 4.0),
-               (py - 6.4, pz - 2.2), (21.0, 29.4), (4.6, 37.6), (0.9, 44.0), (0.4, 56.0), (hy - 8.4, hz - 3.0)]
-    arm = slab_x(outline, P.ARM_X0, P.ARM_X1, fillet=1.2)
+    arm = slab_x(P.ARM_OUTLINE, P.ARM_X0, P.ARM_X1, fillet=P.ARM_EDGE_R)
     arm = arm + rod_x(P.HEAD_R, P.ARM_X0, P.ARM_X1, hy, hz) + rod_x(P.HUB_R, P.ARM_X0, P.ARM_GEAR_X1, py, pz)
     # lightening slot in the neck, open on the outside face (the leads are taped over it)
-    arm = arm - span((P.ARM_X0 - 1, P.ARM_X1 - P.WALL), (4.4, 10.6), (42.5, 53.0))
+    arm = arm - span((P.ARM_X0 - 1, P.ARM_X1 - P.WALL), *P.ARM_SLOT)
     c = _contact_deg()
-    arm = arm + gear_x(P.ARM_GEAR_X0, P.ARM_GEAR_X1, py, pz, P.ARM_TEETH, P.GEAR_M, c, sector=(c - 14, c + P.SWING + 14),
-                       root_r=P.HUB_R + 0.9)
-    arm = arm - rod_x(P.AXLE_D / 2 + 0.12, P.ARM_X0 - 1, P.ARM_GEAR_X1 + 1, py, pz)
-    arm = arm - rod_x(1.6, P.ARM_X0 - 1, P.ARM_X1 + 1, hy, hz)          # motor shaft end
-    ly, lz = LOCK_POST
-    return solid(arm - rod_x(1.55, P.ARM_X0 - 1, P.ARM_X1 + 1, ly, lz))
+    arm = arm + gear_x(P.ARM_GEAR_X0, P.ARM_GEAR_X1, py, pz, P.ARM_TEETH, P.GEAR_M, c, sector=(c - P.ARM_SECTOR_EXTRA, c + P.SWING + P.ARM_SECTOR_EXTRA),
+                       root_r=P.ARM_SECTOR_ROOT_R)
+    arm = arm - rod_x(P.AXLE_D / 2 + P.RUN, P.ARM_X0 - 1, P.ARM_GEAR_X1 + 1, py, pz)
+    arm = arm - rod_x(P.MOTOR_SHAFT_R, P.ARM_X0 - 1, P.ARM_X1 + 1, hy, hz)          # motor shaft end
+    ly, lz = P.LOCK_POST
+    return solid(arm - rod_x(P.LOCK_POST_R + P.SEAT_GAP, P.ARM_X0 - 1, P.ARM_X1 + 1, ly, lz))
 
 
 def build_pinion():
@@ -70,17 +67,16 @@ def build_blade():
 
 
 # --- Blade lock: a post in the arm, round the motor, with a finger into the lower blade window
-LOCK_POST = (9.6, 54.6)
 
 
 def build_lock():
-    y, z = LOCK_POST
-    x_out = P.BLADE_X1 + 0.8
+    y, z = P.LOCK_POST
+    x_out = P.LOCK_X
     fy, fz = sn(*LOCK_WINDOW)
-    a = rod_x(1.5, P.ARM_X0 - 0.5, x_out + 2, y, z)
+    a = rod_x(P.LOCK_POST_R, P.ARM_X0 - P.LOCK_STICK_OUT, x_out + 2, y, z)
     d = np.array([fy - y, fz - z])
     d /= np.linalg.norm(d)
-    n = np.array([-d[1], d[0]]) * 1.8
-    q = [np.array([y, z]) - d * 1.5, np.array([fy, fz]) + d * 1.5]
+    n = np.array([-d[1], d[0]]) * P.LOCK_LINK_HALF
+    q = [np.array([y, z]) - d * P.LOCK_POST_R, np.array([fy, fz]) + d * P.LOCK_POST_R]
     link = slab_x([tuple(q[0] + n), tuple(q[1] + n), tuple(q[1] - n), tuple(q[0] - n)], x_out, x_out + 2)
-    return solid(a + link + rod_x(LOCK_R, P.BLADE_X0 + 0.4, x_out + 1, fy, fz))
+    return solid(a + link + rod_x(LOCK_R, P.BLADE_X0 + P.SLACK, x_out + 1, fy, fz))

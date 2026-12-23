@@ -139,23 +139,24 @@ def _connections():
             for a, b, m, why in c]
 
 
+AWG = {"power": 22, "motor": 26, "signal": 28}
+SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the weapon leads need a loop for the swing
+
+
 def _wires():
-    def w(wid, a, b, kind, awg, slack=8, **kw):
+    def w(wid, a, b, kind, awg, slack=SLACK, **kw):
         return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
-    x = (P.ARM_X0 + P.ARM_X1) / 2
-    back = P.HEAD_Y - P.HEAD_R - 1.2      # behind the arm, outside everything it sweeps
-    hole_x, hole_y = sum(P.LEAD_HOLE[:2]) / 2, sum(P.LEAD_HOLE[2:]) / 2
     return [
-        w("w_bat_sw", "battery.jst_ph", "switch.in", "power", 22),
-        w("w_sw_rx", "switch.out", "rx.bat", "power", 22),
-        w("w_sw_wesc", "switch.out", "wesc.bat", "power", 22),
-        w("w_ml", "rx.m2", "motor_l.terminals", "motor", 26),
-        w("w_mr", "rx.m1", "motor_r.terminals", "motor", 26),
-        w("w_servo", "rx.wpn", "servo.signal", "signal", 28),
-        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", 28),
+        w("w_bat_sw", "battery.jst_ph", "switch.in", "power", AWG["power"]),
+        w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"]),
+        w("w_sw_wesc", "switch.out", "wesc.bat", "power", AWG["power"]),
+        w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"]),
+        w("w_mr", "rx.m1", "motor_r.terminals", "motor", AWG["motor"]),
+        w("w_servo", "rx.wpn", "servo.signal", "signal", AWG["signal"]),
+        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", AWG["signal"]),
         # up the back edge of the arm, as in the photo, with a free loop at the pivot so the arm can swing
-        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", 26, 40, external=True,
-          via=[[hole_x, hole_y, 11.0], [hole_x, hole_y, P.Z_DECK + 4], [x, back, 48.0], [P.WM_X - 1, back, P.HEAD_Z - 6]],
+        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", AWG["motor"], WEAPON_SLACK, external=True,
+          via=P.LEAD_VIA,
           rotor_ok="phase leads are taped along the back edge of the arm and swing with it; the loop at the pivot takes up the swing",
           exposed_reason="phase leads run up the outside of the arm to the bare motor, as on the real robot"),
     ]

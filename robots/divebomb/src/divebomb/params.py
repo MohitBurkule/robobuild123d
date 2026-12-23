@@ -108,6 +108,99 @@ ESC_AT = [-29.0, -4.6, Z_FLOOR + 2.0]
 SWITCH_AT = [33.4, 9.0, Z_DECK - 1.45 - 2.25]     # screw heads stay under the plate
 LEAD_HOLE = (-25.5, -19.6, 0.6, 6.8)              # x0, x1, y0, y1: motor leads through the plate
 
+# --- Shared fits ----------------------------------------------------------------------------------------------------
+RUN = 0.12               # radial running clearance of a bore on its axle
+SEAT_GAP = 0.05          # a seat stops this far short of the part it carries
+SLACK = 0.4              # loose clearance round things that only pass through
+GEAR_RUN = 0.8           # gear teeth to a fixed wall, along the axle
+
+# --- Wheel details --------------------------------------------------------------------------------------------------
+LIP_R, LIP_T = RIM_R + 1.3, 0.9           # outer lip that keeps the tyre on
+HUB_BOSS_R = 3.3
+RIM_T = 1.8                               # rim under the tyre
+WEB_T = 1.6                               # disc behind the spokes, and the closed face
+SPOKES, SPOKE_HALF_W, SPOKE_T = 5, 1.0, 3.0
+D_FLAT, SHAFT_END = 1.0, MOTOR_X + 19.75  # N10 shaft: flat above the axis, end of the bore
+AXLE_HEAD_R, AXLE_HEAD_T, AXLE_HEAD_SINK = 2.6, 1.2, 0.45
+AXLE_HEAD_POCKET_R, AXLE_HEAD_POCKET = 3.1, 0.6
+AXLE_BORE_STEP = 0.8                      # the axle bore starts this far inside its boss
+LIVE_HEAD_R, LIVE_HEAD_T, LIVE_AXLE_END = 2.4, 1.0, WHEEL_X1 - 2.5
+TYRE_X0 = GEAR_X1 + 1.2
+TREAD_FILL, TREAD_DRAFT = 0.27, 0.03      # half tooth width and its taper, share of the pitch
+IDLER_POCKET_R, IDLER_WEB = 6.6, 1.4
+
+# --- Tub details ----------------------------------------------------------------------------------------------------
+CHEEK_X0 = SIDE_FORK_X[1] - 1.0           # starts inside the side fork
+CHEEK_Y0 = FRONT_Y + WHEEL_R + 1.9        # just ahead of the front tyre
+CHEEK_DROP = 1.2                          # below the ramp, clear of the strip
+CHEEK_TOP_LEAD = 1.5
+CHEEK_TOE_LOW_Y, CHEEK_TOE_TOP_Y = 63.0, 61.0
+CHEEK_BACK_X, CHEEK_BACK_H = 53.4, 2.2
+CHEEK_TIP, CHEEK_TIP_H = (56.2, 37.5), 1.2        # sharp outer corner (photo)
+MOTOR_RIB_SLOTS = ((1.8, 9.4), (11.2, 18.8))      # open floor under the gearmotor, from its tail
+TERMINAL_L, TERMINAL_HALF_W, TERMINAL_Z = 3.0, 3.2, Z_FLOOR + 1.5
+SHAFT_SLOT = 1.9                          # half width, for the 3 mm shaft and its boss
+SERVO_BOTTOM = SERVO_Z_AXIS - SERVO_HALF_T - SEAT_GAP
+SERVO_POST_T, SERVO_POST_TRIM = 2.4, 0.6
+SERVO_RIB_X = (SERVO_FACE_X + 3.6, SERVO_X + SERVO_HALF_H + FIT - 5.0)
+SERVO_RIB_TRIM, SERVO_BACK_TRIM, SERVO_BACK_DROP = (3.0, 1.0), (5.0, 3.0), 4.0
+BATTERY_SEAT = BATTERY_AT[2] - BATTERY_HALF[2] - SEAT_GAP
+BATTERY_STOP_Z = BATTERY_AT[2] + 2.0
+BATTERY_RAILS = (-13.0, 11.4)             # rail x from the pack centre
+BATTERY_END_L, BATTERY_END_BACK = 2.4, 3.2
+SWITCH_PITCH = 7.5                        # ear holes, each way from the slider centre
+SWITCH_POST_HALF, SWITCH_POST_IN = 2.6, 2.0       # outside, and toward the switch body
+SWITCH_WEB_HALF = 1.2
+SWITCH_EAR_Z = 2.25                       # top of the ears above the switch origin
+SWITCH_POST_Z = (SWITCH_AT[2] - 6.5, SWITCH_AT[2] + 1.7)
+BLOCK_CHAMFER, BLOCK_FOOT, BLOCK_UNDERCUT = 2.5, 7.0, 3.5
+BLOCK_L_LIFT = 6.0                        # the left block hangs above the belly
+BLOCK_R_POCKET = ((BLOCK_R_X[0] + WALL + 1, BLOCK_R_X[1] - WALL - 1), (IN_FRONT + 3.4, BLOCK_Y1 + 0.5), PIVOT_Z - 3.0)
+BLOCK_R_POCKET_Y = 37.5                   # the pocket floor follows the ramp from here
+PLATE_BOSS_R, PLATE_BOSS_KEEP_X = 2.7, 39.0       # the first boss is trimmed at this x to clear the pack
+CLIP_DROP = 4.0                           # how far the lid clips root into the wall
+SIDE_POCKETS, MID_POCKET = ((49.0, 57.0), (58.6, 65.5)), (51.0, 58.0)     # y ranges under the strips
+ARM_GEAR_CLEAR_R = GEAR_M * ARM_TEETH / 2 + 1.6
+TIE_SLOT_HALF, TIE_SLOT_Y = 1.5, (6.4, 8.0)       # cable tie round the weapon ESC
+FAR = 90.0                                # past every face of the robot
+
+# --- Lid cut-outs (photo) -------------------------------------------------------------------------------------------
+LID_FRONT_GAP, LID_TAB_OUT, LID_TAB_Y0 = 0.7, 1.0, 20.0
+LID_TABS = ((-CLIP_X[0] + FIT, -29.6), (33.0, CLIP_X[0] - FIT))
+LID_LEFT_NOTCH = ((-FAR, -39.2), (-9.0, 0.8))
+LID_SWITCH_NOTCH = ((SWITCH_AT[0] - 2.4, FAR), (5.2, 18.6))       # lever, and one switch screw
+LID_DRIVER_R = 2.1                        # reaches the other switch screw
+LID_GEAR_SLOT_Y0 = SERVO_Y_AXIS - 8.4
+LID_CORNER_R = 0.6
+STRIP_INSET = 0.5
+
+# --- Arm outline, traced from the photo -------------------------------------------------------------------------------
+# head front, straight neck, kink, lower limb, hub, and back up the rear edge
+ARM_OUTLINE = [(HEAD_Y + 8.2, HEAD_Z + 3.4), (14.4, 56.0), (14.6, 46.0), (31.0, 37.4), (PIVOT_Y + 6.2, PIVOT_Z + 3.6),
+               (PIVOT_Y, PIVOT_Z - 4.0), (PIVOT_Y - 6.4, PIVOT_Z - 2.2), (21.0, 29.4), (4.6, 37.6), (0.9, 44.0),
+               (0.4, 56.0), (HEAD_Y - 8.4, HEAD_Z - 3.0)]
+ARM_EDGE_R = 1.2
+ARM_SLOT = ((4.4, 10.6), (42.5, 53.0))    # lightening slot in the neck
+ARM_SECTOR_EXTRA = 14.0                   # degrees of teeth past each end of the swing
+ARM_SECTOR_ROOT_R = HUB_R + 0.9
+MOTOR_SHAFT_R = 1.6                       # clearance for the motor's rear shaft end
+LOCK_POST = (9.6, 54.6)
+LOCK_POST_R, LOCK_LINK_HALF, LOCK_STICK_OUT = 1.5, 1.8, 0.5
+LOCK_X = BLADE_X1 + 0.8                   # link plate, clear of the blade
+
+# --- Screws ---------------------------------------------------------------------------------------------------------
+STATOR_BC_R, BELL_BC_R = 4.5, 2.5         # tc1404 drawing: 4 x M2 on 9 mm (base) and on 5 mm (bell)
+STATOR_SCREWS, BELL_SCREWS = 4, 2         # four button heads would touch on the bell
+SCREW_PHASE = 45.0
+STATOR_SINK = 0.6                         # screw heads sunk into the arm
+SWITCH_EAR_T = 0.5
+
+# --- Weapon leads ---------------------------------------------------------------------------------------------------
+LEAD_AT = (sum(LEAD_HOLE[:2]) / 2, sum(LEAD_HOLE[2:]) / 2)
+LEAD_BACK_Y = HEAD_Y - HEAD_R - 1.2       # behind the arm, outside everything it sweeps
+LEAD_VIA = [[*LEAD_AT, 11.0], [*LEAD_AT, Z_DECK + 4.0], [(ARM_X0 + ARM_X1) / 2, LEAD_BACK_Y, 48.0],
+            [WM_X - 1.0, LEAD_BACK_Y, HEAD_Z - 6.0]]
+
 BLACK, DARK, STEEL = "#1c1d21", "#26282d", "#8c9096"
 
 

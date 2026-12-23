@@ -32,13 +32,19 @@ def slab_x(points, x0, x1, fillet=0.0):
     return bd.Solid.extrude(face, bd.Vector(x1 - x0, 0, 0))
 
 
-def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, add=0.8, ded=1.0, backlash=0.18, sector=None, root_r=None):
+PRESSURE_ANGLE = 20.0
+ADDENDUM, DEDENDUM, BACKLASH = 0.8, 1.0, 0.18      # in modules; backlash in mm at the pitch circle
+FAN_STEPS = 12
+PROBE_R, PROBES, PROBE_PHASE = 0.05, 16, 0.1       # ring of points that tells an inside corner from an outside one
+
+
+def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, sector=None, root_r=None):
     """Straight-flank spur gear about a +x axis at (y, z). `phase_deg` is the direction of one tooth in the y-z plane;
     `sector` = (a0, a1) keeps only the teeth between those directions, on a disc of `root_r`."""
     rp = m * teeth / 2
-    ra, rf = rp + add * m, rp - ded * m
-    half = math.pi / (2 * teeth) - backlash / (2 * rp)
-    slope = math.tan(math.radians(20.0))
+    ra, rf = rp + ADDENDUM * m, rp - DEDENDUM * m
+    half = math.pi / (2 * teeth) - BACKLASH / (2 * rp)
+    slope = math.tan(math.radians(PRESSURE_ANGLE))
     at = lambda r, a: (y + r * math.cos(a), z + r * math.sin(a))  # noqa: E731
     w = lambda r: (rp * half - (r - rp) * slope) / r  # half tooth angle at radius r  # noqa: E731
     pts = []
@@ -48,7 +54,7 @@ def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, add=0.8, ded=1.0, backla
     g = slab_x(pts, x0, x1)
     if sector:
         a0, a1 = (math.radians(v) for v in sector)
-        fan = [(y, z)] + [at(2 * ra, a0 + (a1 - a0) * i / 12) for i in range(13)]
+        fan = [(y, z)] + [at(2 * ra, a0 + (a1 - a0) * i / FAN_STEPS) for i in range(FAN_STEPS + 1)]
         g = g & slab_x(fan, x0, x1)
         g = g + rod_x(root_r, x0, x1, y, z)
     if bore:
@@ -102,8 +108,9 @@ def round_inside_corners(plate, radius):
         for e in plate.edges().filter_by(bd.Axis.Z).filter_by(bd.GeomType.LINE):
             c = e.center()
             key = (round(c.X, 2), round(c.Y, 2))
-            ring = [bd.Vector(c.X + 0.05 * math.cos(a), c.Y + 0.05 * math.sin(a), c.Z) for a in np.linspace(0.1, 2 * math.pi + 0.1, 16, endpoint=False)]
-            if key not in done and sum(plate.is_inside(q) for q in ring) == 12:
+            ring = [bd.Vector(c.X + PROBE_R * math.cos(a), c.Y + PROBE_R * math.sin(a), c.Z)
+                    for a in PROBE_PHASE + 2 * math.pi * np.arange(PROBES) / PROBES]
+            if key not in done and sum(plate.is_inside(q) for q in ring) * 4 == 3 * PROBES:
                 todo = (key, e)
                 break
         if todo is None:
