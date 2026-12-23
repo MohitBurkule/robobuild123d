@@ -7,7 +7,7 @@
  "parts": [
   {
    "id": "tub",
-   "volume_mm3": 45599.7,
+   "volume_mm3": 50812.5,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -146,8 +146,54 @@
    "label": "1 mm polycarbonate scoop sheet over the red ramp"
   },
   {
+   "id": "battery_bar",
+   "volume_mm3": 209.4,
+   "kind": "other",
+   "material": "pc",
+   "process": "laser",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "model": "queen.py",
+   "params": {
+    "part": "battery_bar"
+   },
+   "color": "#b9cfc6",
+   "label": "1 mm polycarbonate hold-down bar over the battery"
+  },
+  {
+   "id": "esc_bar",
+   "volume_mm3": 252.8,
+   "kind": "other",
+   "material": "pc",
+   "process": "laser",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "model": "queen.py",
+   "params": {
+    "part": "esc_bar"
+   },
+   "color": "#b9cfc6",
+   "label": "1 mm polycarbonate hold-down bar over the receiver/ESC"
+  },
+  {
    "id": "pod_r",
-   "volume_mm3": 4084.0,
+   "volume_mm3": 3932.1,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -171,7 +217,7 @@
   },
   {
    "id": "side_r",
-   "volume_mm3": 2441.6,
+   "volume_mm3": 2419.5,
    "kind": "armor",
    "material": "pc",
    "process": "sheet_bent",
@@ -219,7 +265,7 @@
   },
   {
    "id": "hub_r",
-   "volume_mm3": 1229.8,
+   "volume_mm3": 1252.1,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -247,7 +293,7 @@
    "catalog": "bbb_hpn20_1000rpm",
    "at": [
     30.75,
-    -47.0,
+    -46.1,
     0.0
    ],
    "rot": [
@@ -256,11 +302,13 @@
     0
    ],
    "retained": "screws",
-   "retained_reason": "two M1.6 screws through the wheel bay wall into the gearbox face"
+   "retained_reason": "two M1.6 screws through the wheel bay wall into the gearbox face",
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub: it sits inside the closed wheel hub; the gearbox and can are walled in"
   },
   {
    "id": "eye_white_r",
-   "volume_mm3": 282.4,
+   "volume_mm3": 247.3,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -285,7 +333,7 @@
   },
   {
    "id": "eye_black_r",
-   "volume_mm3": 419.7,
+   "volume_mm3": 589.1,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -310,7 +358,7 @@
   },
   {
    "id": "eye_sclera_r",
-   "volume_mm3": 243.6,
+   "volume_mm3": 252.5,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -331,11 +379,13 @@
    "color": "#c9ced2",
    "label": "eye graphic, printed into the pod face",
    "print_orientation": "-z",
-   "fused_with": "pod_r"
+   "fused_with": "pod_r",
+   "solids": 3,
+   "solids_reason": "eye white is split into separate colour areas by the iris; every area is printed into the pod face"
   },
   {
    "id": "eye_iris_r",
-   "volume_mm3": 327.3,
+   "volume_mm3": 375.8,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -360,7 +410,7 @@
   },
   {
    "id": "eye_pupil_r",
-   "volume_mm3": 29.3,
+   "volume_mm3": 33.4,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -385,7 +435,7 @@
   },
   {
    "id": "eye_glint_r",
-   "volume_mm3": 14.9,
+   "volume_mm3": 17.2,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -410,7 +460,7 @@
   },
   {
    "id": "pod_l",
-   "volume_mm3": 3957.7,
+   "volume_mm3": 3791.7,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -434,7 +484,7 @@
   },
   {
    "id": "side_l",
-   "volume_mm3": 2441.6,
+   "volume_mm3": 2419.5,
    "kind": "armor",
    "material": "pc",
    "process": "sheet_bent",
@@ -482,7 +532,7 @@
   },
   {
    "id": "hub_l",
-   "volume_mm3": 1229.8,
+   "volume_mm3": 1252.1,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -510,7 +560,7 @@
    "catalog": "bbb_hpn20_1000rpm",
    "at": [
     -30.75,
-    -47.0,
+    -46.1,
     0.0
    ],
    "rot": [
@@ -519,11 +569,13 @@
     180
    ],
    "retained": "screws",
-   "retained_reason": "two M1.6 screws through the wheel bay wall into the gearbox face"
+   "retained_reason": "two M1.6 screws through the wheel bay wall into the gearbox face",
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub: it sits inside the closed wheel hub; the gearbox and can are walled in"
   },
   {
    "id": "eye_white_l",
-   "volume_mm3": 282.4,
+   "volume_mm3": 247.3,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -548,7 +600,7 @@
   },
   {
    "id": "eye_black_l",
-   "volume_mm3": 419.7,
+   "volume_mm3": 589.1,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -573,7 +625,7 @@
   },
   {
    "id": "eye_sclera_l",
-   "volume_mm3": 243.6,
+   "volume_mm3": 252.5,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -594,11 +646,13 @@
    "color": "#c9ced2",
    "label": "eye graphic, printed into the pod face",
    "print_orientation": "-z",
-   "fused_with": "pod_l"
+   "fused_with": "pod_l",
+   "solids": 3,
+   "solids_reason": "eye white is split into separate colour areas by the iris; every area is printed into the pod face"
   },
   {
    "id": "eye_iris_l",
-   "volume_mm3": 327.3,
+   "volume_mm3": 375.8,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -623,7 +677,7 @@
   },
   {
    "id": "eye_pupil_l",
-   "volume_mm3": 29.3,
+   "volume_mm3": 33.4,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -648,7 +702,7 @@
   },
   {
    "id": "eye_glint_l",
-   "volume_mm3": 14.9,
+   "volume_mm3": 17.2,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -702,8 +756,8 @@
     0,
     90
    ],
-   "retained": "velcro",
-   "retained_reason": "velcro pad on the bay floor, tray walls all round"
+   "retained": "clamp",
+   "retained_reason": "tray walls all round, screwed bar on top"
   },
   {
    "id": "rx_esc",
@@ -711,7 +765,7 @@
    "catalog": "malenki_nano",
    "at": [
     -31.0,
-    -17.0,
+    -16.3,
     -5.35
    ],
    "rot": [
@@ -719,8 +773,8 @@
     0,
     90
    ],
-   "retained": "velcro",
-   "retained_reason": "velcro pad on the bay floor, tray walls"
+   "retained": "clamp",
+   "retained_reason": "tray walls all round, screwed bar on top"
   },
   {
    "id": "switch",
@@ -754,7 +808,7 @@
    "designation": "M2x8",
    "at": [
     41.0,
-    -50.0,
+    -51.0,
     33.0
    ],
    "dir": [
@@ -898,11 +952,85 @@
    "removable": true
   },
   {
+   "id": "fs_battery_r",
+   "designation": "M2x6",
+   "at": [
+    12.4,
+    -14.0,
+    3.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "battery_bar"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "fs_esc_r",
+   "designation": "M2x6",
+   "at": [
+    -31.0,
+    -0.6,
+    -1.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "esc_bar"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
    "id": "fs_side_r_0",
    "designation": "M2x6",
    "at": [
     50.0,
-    -43.0,
+    -42.0,
     24.0
    ],
    "dir": [
@@ -940,7 +1068,7 @@
    "at": [
     47.9307,
     -15.0,
-    20.0909
+    19.5909
    ],
    "dir": [
     -0.978832,
@@ -977,7 +1105,7 @@
    "at": [
     44.5853,
     1.0,
-    12.2364
+    11.7364
    ],
    "dir": [
     -0.978832,
@@ -1012,9 +1140,9 @@
    "id": "fs_side_r_3",
    "designation": "M2x6",
    "at": [
-    41.2398,
-    17.0,
-    4.3818
+    40.4034,
+    21.0,
+    1.9182
    ],
    "dir": [
     -0.978832,
@@ -1087,7 +1215,7 @@
    "designation": "M1.6x4",
    "at": [
     44.6,
-    -51.5,
+    -50.6,
     0.0
    ],
    "dir": [
@@ -1119,14 +1247,15 @@
     "thread_depth": 2.9
    },
    "tool": "hex0.9",
-   "removable": true
+   "removable": true,
+   "reason": "the gearbox maker's own M1.6 face holes: the face is the mounting face, the side walls only locate the box"
   },
   {
    "id": "fs_motor_r_1",
    "designation": "M1.6x4",
    "at": [
     44.6,
-    -42.5,
+    -41.6,
     0.0
    ],
    "dir": [
@@ -1158,14 +1287,15 @@
     "thread_depth": 2.9
    },
    "tool": "hex0.9",
-   "removable": true
+   "removable": true,
+   "reason": "the gearbox maker's own M1.6 face holes: the face is the mounting face, the side walls only locate the box"
   },
   {
    "id": "fs_pod_l_rear",
    "designation": "M2x8",
    "at": [
     -41.0,
-    -50.0,
+    -51.0,
     33.0
    ],
    "dir": [
@@ -1309,11 +1439,85 @@
    "removable": true
   },
   {
+   "id": "fs_battery_l",
+   "designation": "M2x6",
+   "at": [
+    -12.4,
+    -14.0,
+    3.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "battery_bar"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "fs_esc_l",
+   "designation": "M2x6",
+   "at": [
+    -31.0,
+    -32.0,
+    -1.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "esc_bar"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
    "id": "fs_side_l_0",
    "designation": "M2x6",
    "at": [
     -50.0,
-    -43.0,
+    -42.0,
     24.0
    ],
    "dir": [
@@ -1351,7 +1555,7 @@
    "at": [
     -47.9307,
     -15.0,
-    20.0909
+    19.5909
    ],
    "dir": [
     0.978832,
@@ -1388,7 +1592,7 @@
    "at": [
     -44.5853,
     1.0,
-    12.2364
+    11.7364
    ],
    "dir": [
     0.978832,
@@ -1423,9 +1627,9 @@
    "id": "fs_side_l_3",
    "designation": "M2x6",
    "at": [
-    -41.2398,
-    17.0,
-    4.3818
+    -40.4034,
+    21.0,
+    1.9182
    ],
    "dir": [
     0.978832,
@@ -1498,7 +1702,7 @@
    "designation": "M1.6x4",
    "at": [
     -44.6,
-    -51.5,
+    -50.6,
     0.0
    ],
    "dir": [
@@ -1530,14 +1734,15 @@
     "thread_depth": 2.9
    },
    "tool": "hex0.9",
-   "removable": true
+   "removable": true,
+   "reason": "the gearbox maker's own M1.6 face holes: the face is the mounting face, the side walls only locate the box"
   },
   {
    "id": "fs_motor_l_1",
    "designation": "M1.6x4",
    "at": [
     -44.6,
-    -42.5,
+    -41.6,
     0.0
    ],
    "dir": [
@@ -1569,7 +1774,8 @@
     "thread_depth": 2.9
    },
    "tool": "hex0.9",
-   "removable": true
+   "removable": true,
+   "reason": "the gearbox maker's own M1.6 face holes: the face is the mounting face, the side walls only locate the box"
   }
  ],
  "wires": [
@@ -1595,7 +1801,39 @@
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 28,
-   "slack_mm": 10
+   "slack_mm": 10,
+   "via": [
+    [
+     -36.0,
+     -2.0,
+     -3.0
+    ],
+    [
+     -41.5,
+     -8.0,
+     -3.0
+    ],
+    [
+     -41.5,
+     -28.0,
+     -3.0
+    ],
+    [
+     -24.0,
+     -34.0,
+     -4.0
+    ],
+    [
+     -14.0,
+     -34.0,
+     -3.0
+    ],
+    [
+     -14.0,
+     -44.0,
+     -1.0
+    ]
+   ]
   },
   {
    "id": "w_m2",
@@ -1655,7 +1893,7 @@
   {
    "a": "flipper",
    "b": "hinge_pin",
-   "method": "pin",
+   "method": "shaft",
    "reason": "flipper left hub turns on the 3 mm steel pin with 0.1 mm running clearance"
   },
   {
@@ -1686,14 +1924,14 @@
   {
    "a": "battery",
    "b": "tub",
-   "method": "velcro",
-   "reason": "battery sits on a velcro pad between four printed tray walls on the floor of the centre bay"
+   "method": "interlock",
+   "reason": "battery sits between printed tray walls under a 1 mm polycarbonate bar with two M2 screws"
   },
   {
    "a": "rx_esc",
    "b": "tub",
-   "method": "velcro",
-   "reason": "receiver/ESC board on a velcro pad between printed tray walls on the left bay floor"
+   "method": "interlock",
+   "reason": "receiver/ESC sits between printed tray walls under a 1 mm polycarbonate bar with two M2 screws"
   },
   {
    "a": "switch",
@@ -1737,6 +1975,128 @@
    "b": "tub",
    "max_depth_mm": 0.15,
    "reason": "3 mm pin pressed in a 2.9 mm bore"
+  }
+ ],
+ "sharp_ok": [
+  {
+   "part": "pod_r",
+   "near": [
+    31.0717,
+    -45.7445,
+    32.0
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_r",
+   "near": [
+    21.4838,
+    -23.5212,
+    31.16
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_r",
+   "near": [
+    19.2879,
+    2.887,
+    18.196
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_r",
+   "near": [
+    30.334,
+    26.1409,
+    6.7804
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_r",
+   "near": [
+    36.13,
+    3.191,
+    18.0468
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_r",
+   "near": [
+    41.8123,
+    -21.6036,
+    30.2187
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_l",
+   "near": [
+    -31.0717,
+    -45.7445,
+    32.0
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_l",
+   "near": [
+    -21.4838,
+    -23.5212,
+    31.16
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_l",
+   "near": [
+    -19.2879,
+    2.887,
+    18.196
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_l",
+   "near": [
+    -30.334,
+    26.1409,
+    6.7804
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_l",
+   "near": [
+    -36.13,
+    3.191,
+    18.0468
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
+  },
+  {
+   "part": "pod_l",
+   "near": [
+    -41.8123,
+    -21.6036,
+    30.2187
+   ],
+   "r_mm": 15,
+   "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"
   }
  ],
  "reference": [

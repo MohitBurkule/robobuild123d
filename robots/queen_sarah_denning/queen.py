@@ -13,6 +13,10 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry import box as rect
 from shapely.ops import unary_union
 
+from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+from OCP.gp import gp_Pnt
+from OCP.TopAbs import TopAbs_IN
+
 from robot.cad.holes import hole_tool
 
 # ---- masters read from the photos ---------------------------------------------------------------------------------
@@ -23,9 +27,10 @@ FLIP_HW, FLIP_PROUD = 17.5, 2.0    # flipper half width, height above the pods
 # ---- design choices -----------------------------------------------------------------------------------------------
 WALL, FLOOR_Z, LID_T, PC_T = 1.6, 2.5, 2.0, 1.0
 GAP = 1.0                          # running clearance beside the flipper
-WHEEL_R, WHEEL_W, WHEEL_Y = 12.0, 6.5, 8.0
+WHEEL_R, WHEEL_W, WHEEL_Y = 12.0, 6.5, 8.9
 MOTOR_FACE_X, MOTOR_HALF_Y, MOTOR_HALF_Z = 43.0, 6.0, 5.0
 MOTOR_SCREWS = (-4.5, 4.5)         # catalog: gearbox tapped holes
+MOTOR_REAR_X = 16.0                # inner end of the belly hatch, clear of the motor terminals
 MOTOR_FRONT = 12.25                # catalog: motor origin to its output face
 HINGE_Y, HINGE_Z = 12.0, 34.6
 HINGE_R = HEIGHT + FLIP_PROUD - HINGE_Z
@@ -36,9 +41,15 @@ SERVO_OUT, SERVO_EAR_L, SERVO_EAR_Z = 5.9, 32.0, (5.65, 8.15)
 FIT = 0.15                         # printed pocket clearance per side
 BATTERY = (18.0, 28.0, 10.0)
 BATTERY_Y = 33.0
+BAR_Y = BATTERY_Y + 8.0            # clear of the battery lead
 ESC = (16.0, 23.0)
-ESC_AT = (-31.0, 38.0)
+ESC_AT = (-31.0, 38.7)
 SWITCH, SWITCH_Y = (11.8, 3.8, 4.0), 60.0
+BAR_W, BAR_GAP = 7.0, 0.1           # hold-down bars over battery and receiver
+BAT_BOSS_X, ESC_BOSS_Y = 12.4, ESC[1] / 2 + 4.2
+CHIN_Z = 0.4
+TOE = 1.0                          # height of the blunt nose edge of the tub
+EYE_T, EYE_BOND, EYE_MIN = 1.0, 0.45, 1.0            # inlay depth; how far it runs into the pod so both print as one
 SHIFT = (0.0, -LENGTH / 2, -WHEEL_R)
 
 IN_X = FLIP_HW + GAP               # bulkhead inner face
@@ -48,10 +59,13 @@ TAPER = math.atan2(TUB_R - TUB_F, FOOT_Y - KNEE_Y)
 SLOPE = math.atan2(HEIGHT - FOOT_Z, FOOT_Y - KNEE_Y)
 RAMP = math.atan2(FOOT_Z - PC_T, LENGTH - FOOT_Y)
 FLOOR_TOP = FLOOR_Z + WALL
+STOP_Y = 2 * WHEEL_Y - WALL        # wall in front of the motors, as far off as the rear wall: room for the corner fillets
 SERVO_X = IN_X + 0.4 + SERVO[2] / 2
 SERVO_Y = HINGE_Y + SERVO_OUT
 WELL_X = MOTOR_FACE_X + WALL
 WELL_Y, WELL_Z = WHEEL_Y + WHEEL_R + 1.5, 2 * WHEEL_R + 2.0
+BAT_TOP = FLOOR_TOP + 0.1 + BATTERY[2] + BAR_GAP
+ESC_TOP = FLOOR_TOP + 0.05 + 5.0 + BAR_GAP
 BIG = 200.0
 
 
@@ -138,12 +152,24 @@ def plan_outline(base=TUB_R, inset=0.0, y1=LENGTH):
     return p.buffer(-inset, join_style=2) if inset else p
 
 
-def tub_profile(drop, z0):
-    """Side profile under the lids (rear) and under the scoop sheet (front), `drop` mm inside those surfaces."""
+def tub_profile(drop, z0, blunt=1.0):
+    """Side profile under the lids (rear) and under the scoop sheet (front), `drop` mm inside those surfaces, front edge `blunt` high."""
     knee = KNEE_Y - (LID_T + drop) * math.tan(SLOPE / 2)
     toe = FOOT_Y + (ramp_z(FOOT_Y, PC_T + drop) - z0) / math.tan(RAMP)
+    step = top_z(FOOT_Y, LID_T + drop)               # flat ledge between the lid seat and the ramp, no feather edge
     return Polygon([(0, z0), (0, HEIGHT - LID_T - drop), (knee, HEIGHT - LID_T - drop),
-                    (FOOT_Y, top_z(FOOT_Y, LID_T + drop)), (FOOT_Y, ramp_z(FOOT_Y, PC_T + drop)), (toe, z0)])
+                    (FOOT_Y, step), (FOOT_Y + (ramp_z(FOOT_Y, PC_T + drop) - step) / math.tan(RAMP), step),
+                    (toe - blunt / math.tan(RAMP), z0 + blunt), (toe - blunt / math.tan(RAMP), z0)])
+
+
+def chin_y(z):
+    """Where the underside of the scoop is z above the floor."""
+    return FOOT_Y + (ramp_z(FOOT_Y, PC_T) - z) / math.tan(RAMP)
+
+
+def soft(poly, r=1.1):
+    """Round only the inside corners of a section."""
+    return poly.buffer(r, 8).buffer(-r, 8, join_style=2).simplify(0.01)
 
 
 def lid_profile(d0=0.0, d1=LID_T):
@@ -170,15 +196,17 @@ def screws():
     out = {}
     for s, side_ in ((1, "r"), (-1, "l")):
         lid = f"pod_{side_}"
-        out[f"fs_{lid}_rear"] = ((s * 41.0, 5.0, HEIGHT), (0, 0, -1), "M2x8", LID_T, [lid], "tub")
+        out[f"fs_{lid}_rear"] = ((s * 41.0, 4.0, HEIGHT), (0, 0, -1), "M2x8", LID_T, [lid], "tub")
         out[f"fs_{lid}_mid"] = ((s * 44.6, 21.5, HEIGHT), (0, 0, -1), "M2x8", LID_T, [lid], "tub")
         out[f"fs_{lid}_slope"] = ((s * 32.1, 67.8, top_z(67.8)), _n_slope(), "M2x8", LID_T, [lid], "tub")
         out[f"fs_scoop_{side_}"] = ((s * 29.8, 95.0, ramp_z(95.0)), (0, -math.sin(RAMP), -math.cos(RAMP)), "M2x6", PC_T,
                                     ["scoop"], "tub")
+        out[f"fs_battery_{side_}"] = ((s * BAT_BOSS_X, BAR_Y, BAT_TOP + PC_T), (0, 0, -1), "M2x6", PC_T, ["battery_bar"], "tub")
+        out[f"fs_esc_{side_}"] = ((ESC_AT[0], ESC_AT[1] + s * ESC_BOSS_Y, ESC_TOP + PC_T), (0, 0, -1), "M2x6", PC_T, ["esc_bar"], "tub")
         plate = f"side_{side_}"
-        for i, y in enumerate((12.0, 40.0, 56.0, 72.0, 92.0)):
+        for i, y in enumerate((13.0, 40.0, 56.0, 76.0, 92.0)):
             a = TAPER if KNEE_Y < y < FOOT_Y else 0.0
-            z = 5.8 if y > FOOT_Y else top_z(y) - (9.0 if y < KNEE_Y else 8.0)
+            z = 5.8 if y > FOOT_Y else top_z(y) - (9.0 if y < KNEE_Y else 8.5)
             out[f"fs_{plate}_{i}"] = ((s * half_width(y, HW_REAR + (PC_T / math.cos(a) - PC_T)), y, z),
                                       (-s * math.cos(a), -math.sin(a), 0), "M2x6", PC_T, [plate], "tub")
         for i, dy in enumerate(MOTOR_SCREWS):
@@ -206,28 +234,112 @@ def drill(part, pid):
     return part
 
 
+# ---- fillets ----------------------------------------------------------------------------------------------------------
+FILLET_R = 1.07
+
+
+def component_boxes():
+    """Pockets that must stay square: the bought parts sit flat in these corners. (x0, x1, y0, y1, z0, z1)"""
+    ex, ey = ESC_AT
+    out = []
+    out += [(SERVO_X - SERVO[2] / 2, SERVO_X + SERVO[2] / 2, SERVO_Y - SERVO[0] / 2, SERVO_Y + SERVO[0] / 2, HINGE_Z - 6, HINGE_Z + 6),
+            (SERVO_X - SERVO_EAR_Z[1], SERVO_X - SERVO_EAR_Z[0], SERVO_Y - SERVO_EAR_L / 2, SERVO_Y + SERVO_EAR_L / 2, HINGE_Z - 6, HINGE_Z + 6),
+            (-BATTERY[0] / 2, BATTERY[0] / 2, BATTERY_Y - BATTERY[1] / 2, BATTERY_Y + BATTERY[1] / 2, FLOOR_TOP, BAT_TOP),
+            (ex - ESC[0] / 2, ex + ESC[0] / 2, ey - ESC[1] / 2, ey + ESC[1] / 2, FLOOR_TOP, ESC_TOP),
+            (-SWITCH[0] / 2, SWITCH[0] / 2, SWITCH_Y - SWITCH[1] / 2, SWITCH_Y + SWITCH[1] / 2, FLOOR_TOP, FLOOR_TOP + SWITCH[2])]
+    return out
+
+
+def concave_edges(s, min_len=1.5):
+    """(edge, normal 1, normal 2) where two faces meet in an inside corner, and a point-in-solid test."""
+    probe = BRepClass3d_SolidClassifier(s.wrapped)
+
+    def inside(p):
+        probe.Perform(gp_Pnt(p.X, p.Y, p.Z), 1e-6)
+        return probe.State() == TopAbs_IN
+
+    sides = {}
+    for f in s.faces():
+        for e in f.edges():
+            sides.setdefault(hash(e.wrapped), []).append((e, f))
+    out = []
+    for v in sides.values():
+        if len(v) != 2 or v[0][0].length < min_len:
+            continue
+        e = v[0][0]
+        m = e.position_at(0.5)
+        n1, n2 = (f.normal_at(m) for _, f in v)
+        if n1.dot(n2) > 0.98:                        # smooth already
+            continue
+        d = (n1 - n2).normalized() * 0.02
+        if inside(m + d) and inside(m - d):
+            out.append((e, n1, n2))
+    return out, inside
+
+
+def round_inside(s, r=FILLET_R, boxes=()):
+    """Fillet the inside corners, except in the seats (`boxes`) of bought parts: the upright ones first and a little rounder,
+    so that the edges round a floor or a boss foot become one smooth loop. Edges the kernel refuses stay as they are."""
+    def free(e):
+        b = e.bounding_box()
+        lo, hi = (b.min.X, b.min.Y, b.min.Z), (b.max.X, b.max.Y, b.max.Z)
+        return not any(all(lo[i] < c[2 * i + 1] + r and hi[i] > c[2 * i] - r for i in range(3)) for c in boxes)
+
+    def attempt(solid, mids, rad):
+        have = [(e.position_at(0.5), e) for e in solid.edges()]
+        near = [min(have, key=lambda t: (t[0] - m).length) for m in mids]
+        try:
+            new = solid.fillet(rad, [e for (p, e), m in zip(near, mids) if (p - m).length < 0.6 * rad])
+            if new.is_valid and len(new.solids()) == 1:
+                return new.solids()[0]
+        except Exception:  # noqa: BLE001 - the kernel refuses some corners
+            pass
+        return None
+
+    line, arc = bd.GeomType.LINE, bd.GeomType.CIRCLE
+    upright = lambda e: e.geom_type == line and abs(e.tangent_at(0.5).Z) > 0.99  # noqa: E731
+    level = lambda e: e.geom_type in (line, arc) and not upright(e)  # noqa: E731
+    for rad, wanted in ((r + 0.06, upright), (r, level), (r - 0.06, lambda e: e.geom_type == line)):
+        chains = []                                  # edges that share an end are filleted together
+        for e in (e for e, _, _ in concave_edges(s, 0.3)[0] if wanted(e) and free(e)):
+            ends = [e.position_at(0), e.position_at(1)]
+            hit = [c for c in chains if any((p - q).length < 1e-3 for p in ends for q in c[1])]
+            chains = [c for c in chains if c not in hit]
+            chains.append((sum((c[0] for c in hit), [e.position_at(0.5)]), sum((c[1] for c in hit), ends)))
+        for mids, _ in chains:
+            new = attempt(s, mids, rad)
+            if new is None and len(mids) > 1:
+                for m in mids:
+                    s = attempt(s, [m], rad) or s
+            s = new or s
+    return s
+
+
 # ---- printed tub ----------------------------------------------------------------------------------------------------
 def tub():
     outer = side(tub_profile(0, FLOOR_Z), -BIG, BIG) & plan(plan_outline(), 0, BIG)
     cavity = side(tub_profile(-5.0, FLOOR_TOP) & rect(WALL, 0, FOOT_Y - WALL, BIG), -BIG, BIG)
-    nose = side(tub_profile(WALL, FLOOR_TOP) & rect(FOOT_Y - WALL - 1.0, 0, BIG, ramp_z(FOOT_Y, PC_T + WALL)), -BIG, BIG)
+    nose = side(tub_profile(WALL, FLOOR_TOP, blunt=2.6) & rect(FOOT_Y - WALL - 1.0, 0, BIG, ramp_z(FOOT_Y, PC_T + WALL)), -IN_X, IN_X)
     t = outer - ((cavity + nose) & plan(plan_outline(inset=WALL), 0, BIG))
-    solid = outer                                   # everything added below stays inside the outer shape
+    tip, neck = chin_y(CHIN_Z + TOE), FOOT_Y + 12.0
+    chin = Polygon([(FOOT_Y, FLOOR_Z), (neck, FLOOR_Z + 1), (neck, ramp_z(neck, PC_T)), (tip, CHIN_Z + TOE), (tip, CHIN_Z)])   # carries the scoop almost to its edge
+    t += side(chin, -BIG, BIG) & plan(plan_outline(), 0, BIG)
+    solid = t + outer                               # everything added below stays inside the outer shape
     deck = HEIGHT - LID_T
     add = [pair(bx(IN_X, BULK_X, 0, FOOT_Y, FLOOR_Z, BIG)),                                      # bulkheads
            pair(bx(MOTOR_FACE_X, BIG, 0, WELL_Y + WALL, FLOOR_Z, WELL_Z + WALL)),                # wheel wells
-           pair(bx(BULK_X, MOTOR_FACE_X, 14.2, 14.2 + WALL, FLOOR_Z, 12.0)),                     # motor front stop
-           pair(bx(24, 27, 2.5, 14.2, FLOOR_Z, WHEEL_R - MOTOR_HALF_Z)),                         # motor rests
-           pair(bx(38, 41, 2.5, 14.2, FLOOR_Z, WHEEL_R - MOTOR_HALF_Z))]
+           pair(bx(BULK_X, MOTOR_FACE_X, STOP_Y, STOP_Y + WALL, FLOOR_Z, 19.0)),                     # motor front stop
+           bx(-IN_X - 1, IN_X + 1, STOP_Y, STOP_Y + WALL, FLOOR_Z, 13.0),                        # same wall across the middle, shields the battery
+           pair(bx(24, 27, 1.0, STOP_Y + 0.4, WHEEL_R + MOTOR_HALF_Z + 0.1, 19.0))]                      # bridge the motor rests against
     # lid screw bosses: brackets on the outer wall with a 45 degree underside, printable without support
     wall1 = TUB_R - 0.5
-    add.append(pair(front(Polygon([(wall1, deck), (38, deck), (38, deck - 8), (wall1, WELL_Z)]), 2.0 - WALL, 7.2)))
+    add.append(pair(front(Polygon([(wall1, deck), (38, deck), (38, deck - 8), (wall1, WELL_Z)]), 2.0 - WALL, 6.2)))
     add.append(pair(front(Polygon([(wall1, deck), (42.0, deck), (42.0, deck - 8), (wall1, WELL_Z + 3)]), 18.7, 24.3)))
     zs = top_z(67.8)
-    add.append(pair(front(Polygon([(40.5, zs + 5), (29.2, zs + 5), (29.2, zs - 9), (40.5, zs - 20)]), 63.5, 70.0)))
+    add.append(pair(front(Polygon([(44, zs + 5), (29.2, zs + 5), (29.2, zs - 9), (44, zs - 23.4)]), 62.0, 70.0)))
     # side plate and scoop bosses, along their own screws
     for k, (p, d, _, _, _, _) in screws().items():
-        if "side" in k or "scoop" in k:
+        if "side" in k and p[1] < FOOT_Y:
             add.append(rod(p, d, 2.9, 7.2))
     add.append(front(Polygon([(-BULK_X + 0.5, HINGE_Z + 4), (-BULK_X - 2.4, HINGE_Z + 4), (-BULK_X - 2.4, HINGE_Z - 4),
                               (-BULK_X + 0.5, HINGE_Z - 7)]), HINGE_Y - 4, HINGE_Y + 4))              # hinge pin boss
@@ -235,20 +347,21 @@ def tub():
     sx0, sx1 = SERVO_X - SERVO[2] / 2, SERVO_X + SERVO[2] / 2
     z0 = HINGE_Z - SERVO[1] / 2 - 0.1
     yb = SERVO_Y + SERVO[0] / 2 + FIT
-    add += [bx(BULK_X - 0.5, 41.0, 14.2, 14.2 + WALL, FLOOR_Z, z0), bx(BULK_X - 0.5, 41.0, yb, yb + 2.0, FLOOR_Z, HINGE_Z + 5),
-            bx(BULK_X - 0.5, 27.0, 0.5, SERVO_Y - SERVO[0] / 2 - FIT, 19.0, HINGE_Z + 5)]
+    add += [bx(BULK_X - 0.5, 41.0, STOP_Y, STOP_Y + WALL, FLOOR_Z, z0), bx(BULK_X - 0.5, 41.0, yb, yb + 2.0, FLOOR_Z, HINGE_Z + 5),
+            bx(BULK_X - 0.5, 27.0, 0.5, SERVO_Y - SERVO[0] / 2 - FIT, WHEEL_R + MOTOR_HALF_Z + 0.1, HINGE_Z + 5)]
     ex0, ex1 = SERVO_X - SERVO_EAR_Z[1] - FIT, SERVO_X - SERVO_EAR_Z[0] + FIT
     cut = [bx(ex0, ex1, SERVO_Y - SERVO_EAR_L / 2 - FIT, SERVO_Y + SERVO_EAR_L / 2 + FIT, z0, BIG),
            bx(0, sx1 + FIT, SERVO_Y - SERVO[0] / 2 - FIT, yb, z0, BIG)]
     # battery, receiver and switch trays
     bw, bl = BATTERY[0] / 2 + FIT, BATTERY[1] / 2 + FIT
-    add += [pair(bx(bw, bw + 1.2, BATTERY_Y - 9, BATTERY_Y + 9, FLOOR_Z, FLOOR_TOP + 5)),
-            bx(-6, 6, BATTERY_Y - bl - 1.2, BATTERY_Y - bl, FLOOR_Z, FLOOR_TOP + 5),
+    add += [pair(bx(bw, bw + 6.5, BAR_Y - 3.25, BAR_Y + 3.25, FLOOR_Z, BAT_TOP)),
+            bx(-6, 6, STOP_Y + WALL - 0.5, BATTERY_Y - bl, FLOOR_Z, FLOOR_TOP + 5),
             pair(bx(3, 7, BATTERY_Y + bl, BATTERY_Y + bl + 1.2, FLOOR_Z, FLOOR_TOP + 5))]
     ex, ey = ESC_AT
-    ew = ESC[0] / 2 + FIT
-    add += [bx(ex + ew, ex + ew + 1.2, ey - 8, ey + 8, FLOOR_Z, FLOOR_TOP + 4),
-            bx(ex - ew - 1.2, ex - ew, ey - 13, ey + 2, FLOOR_Z, FLOOR_TOP + 4)]
+    ew, el = ESC[0] / 2 + FIT, ESC[1] / 2 + FIT
+    for k in (-1, 1):
+        add += [bx(ex + k * ew, ex + k * (ew + 1.2), ey - 6, ey + 6, FLOOR_Z, FLOOR_TOP + 4),
+                bx(ex - 2.9, ex + 2.9, ey + k * (ESC_BOSS_Y - 2.9), ey + k * (ESC_BOSS_Y + 2.9), FLOOR_Z, ESC_TOP)]
     sw, sl = SWITCH[1] / 2 + 0.1, SWITCH[0] / 2 + 0.1
     add.append(bx(-sl - 1.4, sl + 1.4, SWITCH_Y - sw - 1.4, SWITCH_Y + sw + 1.4, FLOOR_Z, FLOOR_TOP + 3))
     cut += [bx(-sl, sl, SWITCH_Y - sw, SWITCH_Y + sw, FLOOR_TOP, BIG), bx(-sl, 3.5, SWITCH_Y - 1.4, SWITCH_Y + sw, 0, FLOOR_TOP + 1)]
@@ -258,9 +371,11 @@ def tub():
     cut += [pair(bx(WELL_X, BIG, -BIG, WELL_Y, -BIG, WELL_Z)),
             bx(-IN_X, IN_X, -1, FOOT_Y - WALL, 26.0, BIG),
             pair(bx(IN_X - 1, MOTOR_FACE_X, WHEEL_Y - MOTOR_HALF_Y - 0.1, WHEEL_Y + MOTOR_HALF_Y + 0.1,
-                    WHEEL_R - MOTOR_HALF_Z, WHEEL_R + MOTOR_HALF_Z + 0.4)),
+                    WHEEL_R - MOTOR_HALF_Z, WHEEL_R + MOTOR_HALF_Z + 0.1)),
+            pair(bx(MOTOR_REAR_X, MOTOR_FACE_X, WALL, STOP_Y, 0, WHEEL_R)),   # belly hatch
+            pair(bx(MOTOR_FACE_X - 1, WELL_X + 1, WHEEL_Y - 2.4, WHEEL_Y + 2.4, 0, WHEEL_R)),                         # shaft slot
             pair(rod((MOTOR_FACE_X - 1, WHEEL_Y, WHEEL_R), (1, 0, 0), 2.4, 5)),
-            bx(29, 36, 14, 14.3 + WALL, 19, 26),                                                         # servo lead
+            bx(29, 36, STOP_Y - 0.2, STOP_Y + WALL + 0.1, 19, 26),                                                         # servo lead
             bx(-IN_X, IN_X, FOOT_Y - WALL - 0.1, FOOT_Y - WALL, 0, 0.1)]
     for y in (42.0, 54.0, 66.0):                    # wire and weight windows, 9 mm bridges
         cut.append(pair(bx(IN_X - 1, BULK_X + 0.5, y - 4.5, y + 4.5, FLOOR_TOP, 13.0)))
@@ -268,7 +383,7 @@ def tub():
     for c in cut:
         t -= c
     t -= rod((-BULK_X - 3, HINGE_Y, HINGE_Z), (1, 0, 0), 1.45, 6)
-    return drill(t, "tub")
+    return drill(round_inside(t.solids()[0], boxes=component_boxes()), "tub")
 
 
 # ---- pods (lids) ------------------------------------------------------------------------------------------------------
@@ -276,8 +391,8 @@ def pod_plan():
     return plan_outline() & rect(IN_X, 0, BIG, FOOT_Y)
 
 
-def _eye(name):
-    """Prism over one eye layer: smooth curves between the drawn corner points."""
+def _curve(name):
+    """One drawn eye outline: smooth curves between the corner points, as about 1 mm chords."""
     pts, corners = EYE[name], EYE_CORNERS[name]
     ring, out = pts + pts, []
     for a, b in zip(corners, corners[1:] + [corners[0] + len(pts)]):
@@ -286,25 +401,54 @@ def _eye(name):
             out.append(run[0])
             continue
         e = bd.Edge.make_spline([bd.Vector(*q) for q in run])
-        n = 4 * (len(run) - 1)                       # about 1 mm chords: flat walls, so neighbours meet exactly
+        n = 4 * (len(run) - 1)
         out += [(p.X, p.Y) for p in (e.position_at(i / n) for i in range(n))]
-    return plan(Polygon(out), 0, BIG)
+    return Polygon(out).buffer(0)
+
+
+def printable(poly, r=EYE_MIN / 2):
+    """Opening: drops everything narrower than 2 r and rounds the tips, so a 0.4 mm nozzle can lay every colour."""
+    p = poly.buffer(-r).buffer(r * 0.999).simplify(0.01)
+    return unary_union([g for g in getattr(p, "geoms", [p]) if g.area > 1.0])
+
+
+@lru_cache(None)
+def eye_layers():
+    """Disjoint plan regions; the black line takes every gap too narrow for its neighbours."""
+    white = printable(_curve("white"), 1.05)
+    core = printable(white.buffer(-EYE_MIN) & _curve("black").buffer(0.6))
+    inside = core.buffer(-EYE_MIN)
+    glint, pupil = printable(_curve("glint") & inside), printable(_curve("pupil") & inside)
+    iris = printable((_curve("iris") & inside) - glint.buffer(1e-3) - pupil.buffer(1e-3))
+    sclera = printable((_curve("sclera") & inside) - iris - glint - pupil)
+    black = printable(core - unary_union([iris, sclera, glint, pupil]), 0.35)
+    return dict(white=white - core, black=black, sclera=sclera, iris=iris, pupil=pupil, glint=glint, all=white)
+
+
+def eye_rim(step=28.0):
+    """Points round the inlay pocket on the pod face, for the corner note in the spec."""
+    ring = eye_layers()["all"].exterior
+    n = math.ceil(ring.length / step)
+    return [(q.x, q.y, top_z(q.y, EYE_T)) for q in (ring.interpolate(i / n, normalized=True) for i in range(n))]
+
+
+def _eye(name):
+    return plan(eye_layers()[name], 0, BIG)
 
 
 def pod(s, bare=False):
     p = side(lid_profile(), 0, BIG) & plan(pod_plan(), 0, BIG)
-    p += side(lid_profile(LID_T - 0.4, LID_T + 2.0) & rect(38, 0, 60, BIG), BULK_X + 0.2, BULK_X + 1.6)   # locating rib
     if s > 0:                                        # pads that hold the servo down in its cradle
         z = HINGE_Z + SERVO[1] / 2 + 0.1
-        p += bx(BULK_X + 0.3, 40, 16.0, 17.4, z, HEIGHT - 1) + bx(BULK_X + 0.3, 40, 25.0, 26.4, z, HEIGHT - 1)
-    p -= _eye("white") & side(lid_profile(-1, EYE_T), 0, BIG)
+        p += bx(BULK_X + 1.3, 40, 16.0, 17.4, z, HEIGHT - 1) + bx(BULK_X + 1.3, 40, 25.0, 26.4, z, HEIGHT - 1)
+    p = round_inside(p.solids()[0])
+    p -= _eye("all") & side(lid_profile(-1, EYE_T), 0, BIG)
     if s < 0:
         p = bd.mirror(p, bd.Plane.YZ)
     return drill(p, "pod_r" if s > 0 else "pod_l")
 
 
 # Sticker outlines (x, y) of the right eye: traced from photo aws70 and projected on the pod through the solved camera.
-EYE_T, EYE_BOND = 0.9, 0.35            # inlay depth; how far it runs into the pod so both print as one
 EYE = dict(
     white=[(27.8, 2.8), (29.0, 13.0), (27.3, 19.8), (23.3, 25.9), (21.1, 33.8), (20.3, 42.2), (19.6, 52.3), (19.4, 61.6),
            (21.1, 68.2), (25.0, 74.1), (28.5, 79.0), (31.5, 82.9), (31.8, 81.3), (29.8, 73.7), (29.2, 68.8), (30.3, 66.1),
@@ -323,10 +467,7 @@ EYE_CORNERS = dict(white=[0, 11], black=[0, 10], sclera=[3, 9], iris=[3, 9], pup
 
 
 def eye(s, name):
-    inner = {"white": ["black"], "black": ["sclera"], "sclera": ["iris", "glint"], "iris": ["pupil", "glint"], "pupil": [], "glint": []}[name]
     e = _eye(name) & side(lid_profile(0, EYE_T + EYE_BOND), 0, BIG)
-    for i in inner:
-        e -= _eye(i)
     return e if s > 0 else bd.mirror(e, bd.Plane.YZ)
 
 
@@ -402,6 +543,15 @@ def side_plate(s):
     return drill(p, "side_r" if s > 0 else "side_l")
 
 
+def battery_bar():
+    return drill(bx(-15.6, 15.6, BAR_Y - BAR_W / 2, BAR_Y + BAR_W / 2, BAT_TOP, BAT_TOP + PC_T), "battery_bar")
+
+
+def esc_bar():
+    r = ESC_BOSS_Y + 3.0
+    return drill(bx(ESC_AT[0] - BAR_W / 2, ESC_AT[0] + BAR_W / 2, ESC_AT[1] - r, ESC_AT[1] + r, ESC_TOP, ESC_TOP + PC_T), "esc_bar")
+
+
 # ---- wheels -------------------------------------------------------------------------------------------------------------
 HUB_R, WHEEL_X = 7.8, 46.0
 
@@ -413,7 +563,8 @@ def tyre(s):
 
 def hub(s):
     h = rod((WHEEL_X - 0.6, WHEEL_Y, WHEEL_R), (1, 0, 0), HUB_R, WHEEL_W + 0.6)
-    bore = rod((WHEEL_X - 1, WHEEL_Y, WHEEL_R), (1, 0, 0), 1.52, BIG)
+    h += rod((WHEEL_X, WHEEL_Y, WHEEL_R), (1, 0, 0), 3.0, WHEEL_W + 0.7)          # closed cap over the shaft end
+    bore = rod((WHEEL_X - 1, WHEEL_Y, WHEEL_R), (1, 0, 0), 1.52, MOTOR_FACE_X + 9.1 - WHEEL_X + 1)
     flat = bx(0, BIG, 0, BIG, WHEEL_R + 1.02, BIG)
     h -= bore - flat
     for dy in MOTOR_SCREWS:                           # driver holes for the motor screws
@@ -421,7 +572,8 @@ def hub(s):
     return h if s > 0 else bd.mirror(h, bd.Plane.YZ)
 
 
-PARTS = {"tub": lambda: tub(), "flipper": flipper, "servo_horn": servo_horn, "hinge_pin": hinge_pin, "scoop": scoop}
+PARTS = {"tub": lambda: tub(), "flipper": flipper, "servo_horn": servo_horn, "hinge_pin": hinge_pin, "scoop": scoop,
+         "battery_bar": battery_bar, "esc_bar": esc_bar}
 for _s, _n in ((1, "r"), (-1, "l")):
     PARTS |= {f"pod_{_n}": lambda s=_s: pod(s), f"side_{_n}": lambda s=_s: side_plate(s),
               f"tyre_{_n}": lambda s=_s: tyre(s), f"hub_{_n}": lambda s=_s: hub(s)}
