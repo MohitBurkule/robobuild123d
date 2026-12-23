@@ -1,99 +1,110 @@
 {
- "spec": "/tmp/work10_the_undertaker/robots/the_undertaker/spec.json",
- "rendered_at": 1795042761.6131897,
+ "spec": "/home/user/robobuild123d/robots/the_undertaker/spec.json",
+ "rendered_at": 1798068075.6349523,
  "bodies": [
-  "chassis",
-  "weapon",
-  "wheel_l0",
-  "wheel_r0",
-  "leg_l",
-  "leg_r",
-  "spoke",
-  "tooth",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_shaft_weapon",
-  "dt_hubw_weapon",
-  "dt_strut_tooth",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "weapon_motor",
-  "el_battery",
-  "el_rx_esc",
-  "el_wesc",
-  "el_switch"
+  "shell",
+  "base",
+  "lid",
+  "nose_guard",
+  "side_r",
+  "side_l",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "blade",
+  "weapon_shaft",
+  "shim",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "switch",
+  "s_side_r0",
+  "s_side_r1",
+  "s_nose_r",
+  "s_base_r0",
+  "s_base_r1",
+  "s_lid_r",
+  "s_side_l0",
+  "s_side_l1",
+  "s_nose_l",
+  "s_base_l0",
+  "s_base_l1",
+  "s_lid_l",
+  "s_base_b",
+  "s_lid_f",
+  "s_stator_0",
+  "s_stator_1",
+  "s_stator_2",
+  "s_stator_3",
+  "s_blade_0",
+  "s_blade_1",
+  "s_blade_2",
+  "s_blade_3"
  ],
  "wires": {
-  "w_sw_wesc": {
-   "from": [
-    4.0,
-    -30.375,
-    -7.0
-   ],
-   "to": [
-    25.513,
-    -28.483,
-    -8.989
-   ]
-  },
   "w_bat_sw": {
    "from": [
-    -0.48700000000000127,
-    -1.4830000000000005,
-    -6.489
+    -15.0,
+    -26.95,
+    15.85
    ],
    "to": [
-    -4.0,
-    -30.375,
-    -7.0
+    -31.0,
+    -41.0,
+    24.0
    ]
   },
-  "w_sw_esc": {
+  "w_sw_wesc": {
    "from": [
-    4.0,
-    -30.375,
-    -7.0
+    -23.0,
+    -41.0,
+    24.0
    ],
    "to": [
-    -20.487,
-    -28.483,
-    -9.489
+    17.2,
+    -24.0,
+    11.799999999999999
    ]
   },
-  "w_m1": {
+  "w_sw_rx": {
    "from": [
-    -28.487,
-    -5.4830000000000005,
-    -9.489
+    -23.0,
+    -41.0,
+    24.0
    ],
    "to": [
-    19.1,
-    -22.0,
-    0.0
+    -11.5,
+    -53.4,
+    23.95
    ]
   },
-  "w_m2": {
+  "w_phase": {
    "from": [
-    -28.487,
-    -28.483,
-    -9.489
+    39.2,
+    -21.0,
+    11.799999999999999
    ],
    "to": [
-    -19.1,
-    -22.0,
-    0.0
+    9.215180625339977,
+    -13.296837110752428,
+    21.05
    ]
   },
-  "w_wesc_sig": {
+  "w_wpn": {
    "from": [
-    -20.487,
-    -5.4830000000000005,
-    -9.489
+    11.5,
+    -53.4,
+    23.95
    ],
    "to": [
-    19.513,
-    -28.483,
-    -8.989
+    17.2,
+    -18.0,
+    11.799999999999999
    ]
   }
  }
