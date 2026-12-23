@@ -62,7 +62,7 @@ def _parts():
         _bought("weapon_motor_can", "other", "gr1507_can", axle, rotates_with="ring", **shown),
         _made("wshaft", "shaft", "steel", "cots", P.STEEL, "GR1507 5 mm shaft (its mass is in the motor)", (P.WMOTOR_X - P.DISC_X, 0, 0),
               solid_fraction=0.01, shaft_of="weapon_motor_can", rotates_with="ring", parent="ring", **shown),
-        _made("ring", "weapon", "titanium", "waterjet", P.RUST, "one-tooth titanium disc: S web, kidney windows, rim off-centre so it balances",
+        _made("ring", "weapon", "titanium", "waterjet", P.RUST, "titanium ring with one hook tooth on an S web, rim off-centre so it balances (AWS72)",
               ring_at, rotates_with="ring", secondary_ops=["drilled"], min_web_mm=0.75, min_web_reason="GR1507 9 mm bolt circle round its 5 mm shaft",
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": list(ring_at), "min": 0, "max": 360, "default": 0},
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0],

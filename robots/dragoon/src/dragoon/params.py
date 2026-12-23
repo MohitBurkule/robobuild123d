@@ -20,7 +20,7 @@ LID_T = 1.6
 RIM_EDGE = 0.6        # the same on the inner edge of the tub rim
 LID_EDGE = 0.9        # upright land along the lid sides instead of a knife edge
 TUB_TOP = DECK_Z - LID_T
-REAR_Y = -37.5
+REAR_Y = -45.0
 BREAK_Y = 2.5         # bevel starts
 LID_Y1 = 1.5          # lid ends; the tub keeps a flat land in front of it
 FRONT_Y = 20.0
@@ -34,7 +34,7 @@ BEVEL_SLOPE = (DECK_Z - BEVEL_Z) / (FRONT_Y - BREAK_Y)
 # --- drive: N10 gearmotors straight on 30 mm wheels
 WHEEL_R = 15.0
 WHEEL_W = 8.0
-WHEEL_Y = -30.0
+WHEEL_Y = -37.0
 WHEEL_X = REAR_HW + RUN + WHEEL_W / 2
 WELL_R = WHEEL_R + 1.2
 MOTOR_BODY_END = 10.55  # catalogue n10: gearbox face from the part origin
@@ -47,7 +47,7 @@ HOLD_W = 3.0          # lid posts that press parts down
 
 # --- weapon: GR1507 cantilevered in the pod, far shaft end in a bearing in the cheek
 AXLE_Y = 14.5
-AXLE_Z = 45.5
+AXLE_Z = 42.0
 WMOTOR_X = -10.0
 CAP_X = WMOTOR_X + 6.7        # bell face (catalogue gr1507)
 STATOR_X = WMOTOR_X - 10.4    # stator base
@@ -67,9 +67,9 @@ SPOKE_W = 8.5
 SPOKE_SHIFT = 3.0
 SPOKE_ROUND = 2.0
 SPOKE_TILT = -12.0            # degrees from vertical
-# tooth outline from the AWS76 photo, axle at (0, 0), tooth up: rim, neck, hook point, blunt end (then tangent to the rim)
-TOOTH = ((-17.0, 16.0), (-17.5, 26.5), (-22.5, 31.0), (-12.0, 36.0))
-TOOTH_RIB = 4.5               # rib left round the tooth's window
+# hook tooth of the AWS72/AWS74 ring, axle at (0, 0), tooth up: root, tip, blunt end (then tangent to the rim)
+TOOTH = ((0.0, 22.0), (0.0, 32.5), (1.5, 32.5))
+REST_DEG = -80.0              # the ring is parked as in the AWS72 photo: tooth to the front
 SWEEP_R = math.hypot(*TOOTH[2])
 TOP_HOLE_R = 4.5              # GR1507 bell: 4 x M2 on 9 mm
 TOP_HOLE_PHASE = -54.889
@@ -160,7 +160,7 @@ SWITCH_FLANGE_T = 0.5
 M2_BOSS_R = 3.0
 ROUND = 1.05          # inner corners in the load paths
 CSK_CLEAR = 0.6               # room for the 0.3 mm rim of a real countersunk head
-LID_SIDE = (28.8, -19.2)
+LID_SIDE = (28.8, WHEEL_Y + 10.8)
 LID_REAR = (0.0, REAR_Y + 2.9)
 POD_SCREW_Z = 11.0
 POD_SCREW_X = 33.6
