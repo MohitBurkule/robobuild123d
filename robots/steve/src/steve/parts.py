@@ -59,8 +59,7 @@ def outer():
     turns = [math.pi / 2 * k / n for k in range(n + 1)]
     cove = [(y - r * (1 - math.cos(a)), P.arch_z(y - r * (1 - math.cos(a)), -P.SEAT) + r * (1 - math.sin(a))) for y, a in ((y0, a) for a in turns)]
     body = prism([(P.REAR_Y, P.BELLY_Z), (y0, P.BELLY_Z), (y0, P.TALL), (P.REAR_Y, P.TALL)], -P.HALF_W, P.HALF_W) & under_arch(-P.SEAT)
-    nose = prism([(y0 - P.WALL, P.BELLY_Z), (y1, P.BELLY_Z), P.NOSE, (y0 + P.NOSE_LAND, start - P.NOSE_LAND * slope),
-                  (y0, start - P.NOSE_LAND * slope), *cove, (y0 - P.WALL, P.arch_z(y0 - P.WALL, -P.SEAT))], -P.HALF_W, P.HALF_W)
+    nose = prism([(y0 - P.WALL, P.BELLY_Z), (y1, P.BELLY_Z), P.NOSE, (y0 + (start - cove[0][1]) / slope, cove[0][1]), *cove, (y0 - P.WALL, P.arch_z(y0 - P.WALL, -P.SEAT))], -P.HALF_W, P.HALF_W)
     return body + nose
 
 
@@ -92,7 +91,7 @@ def bosses():
     for x, y in P.PLATE_SCREWS:
         rear = y < 0
         lean = P.arch(y, -P.SEAT - P.INSERT_L - P.SCREW_ROOM)[0]      # the bore follows the plate normal
-        ys = (P.REAR_Y + 1, P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP) if rear else (min(y, lean) - r, P.PLATE_Y1)
+        ys = (P.REAR_Y + 1, P.WHEEL_Y - P.MOTOR_W / 2 - P.POCKET_GAP) if rear else (min(y, lean) - r, P.PLATE_Y1)
         b = box(x - r, P.IN_X + P.FUSE, *ys, P.FLOOR_Z - P.FUSE, P.TALL) if x > 0 else box(-P.IN_X - P.FUSE, x + r, *ys, P.FLOOR_Z - P.FUSE, P.TALL)
         out = b if out is None else out + b
     return out & under_arch(-P.SEAT)
@@ -101,7 +100,7 @@ def bosses():
 def cradle():
     """Motor cradle: front and rear walls, two saddles, end stop below the solder tabs."""
     z0, rib = P.FLOOR_Z - P.FUSE, P.RIB
-    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP
+    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.POCKET_GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP
     back, face, bed = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.IN_X + P.FUSE, P.AXLE_Z - P.MOTOR_H / 2 - P.CRADLE_GAP
     c = box(P.EAR_FACE + P.POST_W - P.FUSE, face, y1, y1 + rib, z0, P.AXLE_Z - 1) + box(back - rib, face, y0 - rib, y0, z0, P.AXLE_Z - 1)
     for x in (P.EAR_FACE + P.POST_W + 1, P.IN_X - P.POST_T):
@@ -111,7 +110,7 @@ def cradle():
 
 def wire_hood():
     """Shelf between the motor stops: the wires under the open rear end of the arm slot stay covered."""
-    x, top, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP - P.RIB / 2, P.HOOD_Z, P.MOTOR_W / 2 + P.GAP
+    x, top, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP - P.RIB / 2, P.HOOD_Z, P.MOTOR_W / 2 + P.POCKET_GAP
     return box(-x, x, P.WHEEL_Y - y, P.WHEEL_Y + y - 1, top - P.HOOD_T, top)
 
 
@@ -130,7 +129,7 @@ def servo_posts():
     rear, front = P.SERVO_Y - h, P.SERVO_Y + h
     z = P.HINGE_Z + P.SERVO_W / 2 - 1
     x0, x1 = P.EAR_FACE + P.HOLD_CLEAR / 2, P.EAR_FACE + P.POST_W
-    return box(x0, x1, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
+    return box(x0, x1, P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
 
 
 def fence(x, y, sx, sy, h=P.FENCE_H):
@@ -156,11 +155,19 @@ def tub():
     t = outer() - cavity() + (bosses() & outer()) + both(brackets())
     # the arm leaves through the nose
     t -= box(-P.SLOT_HALF, P.SLOT_HALF, P.PLATE_Y1 - P.TALL / 2, P.NOSE[0] + 1, P.BELLY_Z + P.WALL * 2, P.TALL) - box(-BIG, BIG, -BIG, P.PLATE_Y1 - P.WALL, -1, BIG)
-    y = P.MOTOR_W / 2 + P.GAP
+    y = P.MOTOR_W / 2 + P.POCKET_GAP
+
+    def pocket(p):
+        return abs(p.Y - P.WHEEL_Y) < y + P.FUSE and P.MOTOR_X - P.MOTOR_BACK - P.RIB - P.GAP < abs(p.X) < P.IN_X + P.FUSE
+
+    def bracket_arm(p):
+        return p.Y < P.REAR_BR_Y1 + P.FUSE and abs(p.X) > P.HALF_W + P.FUSE
 
     def outside_pocket(p):
-        return abs(p.Y - P.WHEEL_Y) > y + P.FUSE or abs(p.X) < P.MOTOR_X - P.MOTOR_BACK - P.RIB - P.GAP or abs(p.X) > P.IN_X + P.FUSE
+        return not pocket(p) and not bracket_arm(p)
     t += servo_posts() + both(cradle())
+    # the tall corner behind the gearbox takes only a small radius
+    t = soften(t, P.POCKET_FIL, lambda p: pocket(p) and p.Y < P.WHEEL_Y and p.Z > P.AXLE_Z)
     for r in (P.FIL, P.FIL_TIGHT):
         t = soften(t, r, outside_pocket)
     t += idler_post() + wire_hood()
