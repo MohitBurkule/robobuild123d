@@ -567,7 +567,7 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     0.0,
-    -25.25,
+    -25.65,
     12.5
    ],
    "rot": [
@@ -885,9 +885,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    38.3403,
-    27.7293,
-    10.9
+    38.283,
+    27.9293,
+    11.3
    ],
    "rot": [
     0.0,
@@ -975,9 +975,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -38.3403,
-    27.7293,
-    10.9
+    -38.283,
+    27.9293,
+    11.3
    ],
    "rot": [
     0.0,
@@ -1385,76 +1385,6 @@
    }
   },
   {
-   "id": "lift_face0",
-   "designation": "M1.6x4",
-   "material": "steel",
-   "at": [
-    22.15,
-    4.4624,
-    23.216
-   ],
-   "dir": [
-    -1,
-    0,
-    0
-   ],
-   "through": [
-    "lifter"
-   ],
-   "threads_into": "lift_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "lock": "threadlock",
-   "hole": {
-    "d": 1.6,
-    "length": 4.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.0,
-    "head_k": 1.6,
-    "clearance_d": 1.8,
-    "into": "through",
-    "side": "head",
-    "grip": 1.6
-   }
-  },
-  {
-   "id": "lift_face1",
-   "designation": "M1.6x4",
-   "material": "steel",
-   "at": [
-    22.15,
-    -4.4624,
-    24.3769
-   ],
-   "dir": [
-    -1,
-    0,
-    0
-   ],
-   "through": [
-    "lifter"
-   ],
-   "threads_into": "lift_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "lock": "threadlock",
-   "hole": {
-    "d": 1.6,
-    "length": 4.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.0,
-    "head_k": 1.6,
-    "clearance_d": 1.8,
-    "into": "through",
-    "side": "head",
-    "grip": 1.6
-   }
-  },
-  {
    "id": "guard_l0",
    "designation": "M2x6",
    "material": "steel",
@@ -1597,9 +1527,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    42.4612,
-    28.9109,
-    10.9
+    42.4039,
+    29.1109,
+    11.3
    ],
    "dir": [
     -0.9613,
@@ -1771,9 +1701,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -42.4612,
-    28.9109,
-    10.9
+    -42.4039,
+    29.1109,
+    11.3
    ],
    "dir": [
     0.9613,
@@ -2089,8 +2019,8 @@
   {
    "a": "lift_motor",
    "b": "lifter",
-   "method": "screw",
-   "reason": "two M1.6 screws through the frame's end flange into the gearbox face; the snug box round the motor takes the torque",
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed box against its end flange; the box walls take the torque, a dab of E6000 on the open end keeps it in",
    "mechanical_key": true
   },
   {

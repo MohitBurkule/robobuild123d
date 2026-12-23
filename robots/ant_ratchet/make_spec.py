@@ -128,13 +128,6 @@ for i, (x, y) in enumerate(G.lid_screws()):
 for i, at in enumerate(G.plate_screws()):
     screw(f"plate{i}", 4, "button", G.along(at, G.PLATE_IN, -P.PLATE_T), G.PLATE_IN, "lifter_plate", "lifter",
           P.PLATE_T, [-P.SLOPE, 0, 0], parent="lifter_plate")
-for i, at in enumerate(G.face_screws()):
-    fasteners.append({"id": f"lift_face{i}", "designation": "M1.6x4", "material": "steel", "at": r3(at), "dir": [-1, 0, 0],
-                      "through": ["lifter"], "threads_into": "lift_motor", "tool": "hex1.5", "removable": True,
-                      "head": "socket", "lock": "threadlock",
-                      "hole": {"d": 1.6, "length": 4.0, "head": "cap", "head_std": "ISO 4762", "head_dk": P.FACE_HEAD_D,
-                               "head_k": P.FACE_HEAD_K, "clearance_d": P.FACE_CLEAR_D, "into": "through", "side": "head",
-                               "grip": P.MOTOR_FLANGE_T}})
 SKID_T = P.SKID_T * P.FL_N[0]
 for s, t in SIDES:
     def flip(v):
@@ -154,8 +147,8 @@ connect("lifter", "anchor_hub", "shaft", "the lifter's other flange turns on the
         "the plate go into the cheek and not the gearbox", clearance_mm=0.15)
 connect("lift_motor", "anchor_hub", "shaft", "the D-shaft is held still in the hub's D-bore, so the motor body turns "
         "the lifter", mechanical_key=True, clearance_mm=0.05)
-connect("lift_motor", "lifter", "screw", "two M1.6 screws through the frame's end flange into the gearbox face; the snug box "
-        "round the motor takes the torque", mechanical_key=True)
+connect("lift_motor", "lifter", "interlock", "gearmotor in a snug printed box against its end flange; the box walls take "
+        "the torque, a dab of E6000 on the open end keeps it in", mechanical_key=True)
 overlap("lift_motor", "anchor_hub", 0.6, "the shaft flat sits on the hub's D flat and stays still with the hub; the "
         "catalogue motor is one solid, so its shaft wrongly turns with the body when the lifter is swept")
 connect("pivot_pin", "chassis", "press_fit", "4 mm pin pressed through the 5.5 mm cheek against its washer face",

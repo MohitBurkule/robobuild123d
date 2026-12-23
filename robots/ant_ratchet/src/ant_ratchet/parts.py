@@ -59,32 +59,58 @@ def _into(face, edge, p, n):
     return t if face.distance_to(p + t * PROBE) < face.distance_to(p - t * PROBE) else -t
 
 
-def _concave(p, edge):
-    faces = [f for f in p.faces() if any(edge.is_same(e) for e in f.edges())]
-    if len(faces) != 2:
-        return False
-    mid = edge.position_at(0.5)
-    n1, n2 = (f.normal_at(mid) for f in faces)
-    return _into(faces[0], edge, mid, n1).dot(n2) > math.sin(math.radians(MIN_TURN_DEG))
+def _concave(p, edges):
+    """Those of `edges` where p turns inwards."""
+    faces = {}
+    for f in p.faces():
+        for e in f.edges():
+            faces.setdefault(hash(e), []).append(f)
+    out = []
+    for e in edges:
+        pair = faces.get(hash(e), [])
+        if len(pair) == 2:
+            mid = e.position_at(0.5)
+            n1, n2 = (f.normal_at(mid) for f in pair)
+            if _into(pair[0], e, mid, n1).dot(n2) > math.sin(math.radians(MIN_TURN_DEG)):
+                out.append(e)
+    return out
 
 
 def soften(p, screws, top=math.inf, r=NOTCH_R):
     """Round every straight inside corner that passes within NOTCH_REACH of a screw [(head point, direction, length)]
     or runs up to within LID_REACH of the joint face at height `top`."""
     lines = [bd.Edge.make_line(at, along(at, d, n)) for at, d, n in screws]
+
+    def sharp():
+        return _concave(p, [e for e in p.edges().filter_by(bd.GeomType.LINE) if _key(e) not in done and (
+            max(e.position_at(0).Z, e.position_at(1).Z) > top - LID_REACH
+            or min(e.distance_to(k) for k in lines) < NOTCH_REACH)])
+
     done = set()
-    while True:
-        e = next((e for e in p.edges().filter_by(bd.GeomType.LINE)
-                  if _key(e) not in done and _concave(p, e)
-                  and (e.bounding_box().max.Z > top - LID_REACH or min(e.distance_to(k) for k in lines) < NOTCH_REACH)), None)
-        if e is None:
-            return p
-        done.add(_key(e))
-        try:
-            q = p.fillet(r, [e])
-        except Exception:  # noqa: BLE001  OCC cannot round this one; the verifier reports it if it matters
-            continue
-        p = q if q.is_valid else p
+    for group in _clusters(sharp()):        # corners that meet are rounded together, the kernel likes that best
+        p = _round(p, group, r) or p
+    while todo := sharp():                  # what is left goes one by one
+        done.add(_key(todo[0]))
+        p = _round(p, todo[:1], r) or _round(p, todo[:1], r, bevel=True) or p
+    return p
+
+
+def _round(p, edges, r, bevel=False):
+    """p with those edges rounded (or bevelled as wide), None when the kernel cannot do it."""
+    try:
+        q = p.chamfer(BEVEL * r, None, edges) if bevel else p.fillet(r, edges)
+    except Exception:  # noqa: BLE001  OCC raises its own bare errors
+        return None
+    return q if q.is_valid and len(q.solids()) == 1 else None
+
+
+def _clusters(edges):
+    """Edges grouped by shared end points."""
+    groups = []
+    for e in edges:
+        hit = [g for g in groups if any(e.distance_to(k) < PROBE for k in g)]
+        groups = [g for g in groups if not any(g is h for h in hit)] + [sum(hit, []) + [e]]
+    return groups
 
 
 def _key(e):
@@ -134,11 +160,6 @@ def plate_screws():
     return [(s * PLATE_SCREW_X, *slope_pt(t)) for s in (1, -1) for t in PLATE_SCREW_S]
 
 
-def face_screws():
-    """Head seats of the two M1.6 screws that hold the lifter motor's gearbox to the frame's end flange."""
-    return [(LIFT_FACE_X + MOTOR_FLANGE_T, s * FACE_SCREW_R * DIP_C, PIV_Z - s * FACE_SCREW_R * DIP_S) for s in (1, -1)]
-
-
 PLATE_IN = (0.0, -SL_S, -SL_C)      # direction into the lifter plate
 
 
@@ -157,7 +178,13 @@ def _pod():
            (pod_x(SKID_Y0) - SEAT, SKID_Y0), (skid_in_x(SKID_Y0), SKID_Y0), (HALF_W, y1), (HALF_W - WALL, y1)]
     top = [(FLARE_REAR_Y - EPS, CLEAR_Z), (FLARE_REAR_Y - EPS, FLARE_TOP), (FLARE_KNEE_Y, FLARE_TOP),
            (y1, SKID_YZ[2][1]), (y1 + EPS, CLEAR_Z)]
-    return xy(pts, CLEAR_Z, FLARE_TOP) & yz(top, 0, BIG)
+    under = yz(top, 0, BIG)
+    leg = BEVEL * NOTCH_R                   # bevel where the pod stands proud of the cheek's slope
+    x = HALF_W - WALL
+    slope = bd.Plane(origin=(0, *slope_pt(0)), x_dir=(1, 0, 0), z_dir=(0, SL_C, -SL_S))
+    bevel = bd.extrude(slope * bd.Polygon(*ccw([(x - leg, 0), (x - leg, -WALL), (x + leg, -WALL), (x + leg, 2 * leg)]),
+                                          align=None), amount=BIG)
+    return (xy(pts, CLEAR_Z, FLARE_TOP) + bevel) & under & box(0, BIG, 0, y1, 0, BIG)
 
 
 def _drive_pod():
@@ -177,10 +204,13 @@ def _drive_window(side=1):
 
 
 def _lid_posts():
+    """One column along the side wall for both side screws of the lid."""
     r = BOSS_D / 2
     x0 = LID_SCREW_X - r
-    posts = [box(x0, HALF_W, y - r, y + r, CLEAR_Z, LID_Z0) for y in LID_SCREW_YS]
-    return posts[0] + posts[1]
+    ys = [y + k * r for y in LID_SCREW_YS for k in (1, -1)]
+    seam = box(x0, HALF_W, LID_FRONT_Y - NOTCH_R, LID_FRONT_Y + EPS, LID_Z0 - EPS, LID_Z0 + NOTCH_R)
+    seam -= xcyl(NOTCH_R, x0, HALF_W, LID_FRONT_Y - NOTCH_R, LID_Z0 + NOTCH_R)      # rounds the corner behind the cheek
+    return box(x0, HALF_W, min(ys), max(ys), CLEAR_Z, LID_Z0) + seam
 
 
 def _frame(size, y, h):
@@ -219,10 +249,7 @@ def chassis():
         half -= insert_bore(along(at, d, skid_t), d)
     body = both(half)
     mx, my = LID_MID_SCREW
-    reach = DRIVE_IN_X - FIT
-    y0, y1 = my - BOSS_D / 2, my + BOSS_D / 2
-    body += box(mx - BOSS_D / 2, mx + BOSS_D / 2, y0, y1, POST_Z0, LID_Z0)
-    body += box(-reach, mx, y0, y1, POST_Z0, POST_ARM_Z1) - _drive_window(-1)
+    body += bd.Pos(mx, my, CLEAR_Z) * bd.Cylinder(BOSS_D / 2, LID_Z0 - CLEAR_Z, align=(CENTER, CENTER, MIN))
     body += _frame(BAT_SIZE, BAT_Y, RIB_H)
     body += box(-BULKHEAD_X, BULKHEAD_X, FLOOR_FRONT_Y - RIB_T, FLOOR_FRONT_Y, FLOOR_Z1 - WALL / 2, BULKHEAD_Z)
     for x, y in lid_screws():
@@ -245,10 +272,11 @@ def lid():
     p += box(sx - lx - SWITCH_LIP, sx + lx + SWITCH_LIP, sy - ly - SWITCH_LIP, sy + ly + SWITCH_LIP, z0, LID_Z0 + EPS)
     p -= box(sx - lx, sx + lx, sy - ly, sy + ly, z0 - EPS, BODY_H + EPS)
     p -= bd.Pos(*LED_XY, BODY_H) * bd.Cylinder(LED_D / 2, BIG)
-    skirt = [e for e in p.edges().filter_by_position(bd.Axis.Z, LID_Z0, LID_Z0)
-             if abs(e.center().X - sx) < lx + 2 * SWITCH_LIP and abs(e.center().Y - sy) < ly + 2 * SWITCH_LIP
-             and _concave(p, e)]
+    skirt = _concave(p, [e for e in p.edges().filter_by_position(bd.Axis.Z, LID_Z0, LID_Z0)
+                         if abs(e.center().X - sx) < lx + 2 * SWITCH_LIP and abs(e.center().Y - sy) < ly + 2 * SWITCH_LIP])
     p = p.fillet(NOTCH_R, skirt)
+    front = p.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Y)[-1].sort_by(bd.Axis.Z)[0]
+    p = p.fillet(NOTCH_R + SEAT, [front])       # clears the rounded inside corner of the cheeks
     for x, y in lid_screws():
         p -= bd.Pos(x, y, BODY_H) * bd.Cylinder(CLEAR_D / 2, BIG)
         p -= bd.Pos(x, y, BODY_H - CSK_CONE) * bd.Cone(CLEAR_D / 2, CSK_D / 2, CSK_CONE, align=(CENTER, CENTER, MIN))
@@ -274,11 +302,10 @@ def _tilted(hy, hz, x0, x1):
 def lifter():
     pad = _skin(PAD_T, BACK_LEN, PAD_X, LIFTER_X)
     p = one(_skin(SKIN_T, BACK_LEN, -LIFTER_X, LIFTER_X) + both(pad))
-    p = p.fillet(NOTCH_R, [e for e in p.edges() if abs(abs(e.center().X) - PAD_X) < PROBE and _concave(p, e)])
-    rail = _skin(RAIL_H0, BACK_LEN, LIFTER_X - FLANGE_T, LIFTER_X, RAIL_H1)
+    p = p.fillet(NOTCH_R, _concave(p, [e for e in p.edges() if abs(abs(e.center().X) - PAD_X) < PROBE]))
     disc = xcyl(FLANGE_R, LIFTER_X - FLANGE_T, LIFTER_X, 0, PIV_Z)
     disc &= yz([(-BIG, top_z(-BIG)), (BIG, top_z(BIG)), (0, -BIG)], 0, BIG)     # nothing above the bar
-    p += both(rail + disc)
+    p += both(disc)
     hy, hz = LIFT_HALF[0] + FIT, LIFT_HALF[1] + FIT
     front = _tilted(hy + BOX_WALL, hz + BOX_WALL, LIFT_BOX_X0, LIFT_FACE_X + MOTOR_FLANGE_T)
     front &= xcyl(SWING_R, LIFT_BOX_X0, HUB_X0, 0, PIV_Z) + box(LIFT_BOX_X0, HUB_X0, 0, BIG, 0, BIG)
@@ -287,11 +314,8 @@ def lifter():
     p -= xcyl(SHAFT_D / 2 + JOURNAL_FIT, 0, LIFTER_X, 0, PIV_Z)
     p -= xcyl(HUB_D / 2 + JOURNAL_FIT, HUB_X0 - HUB_GAP, LIFTER_X + EPS, 0, PIV_Z)
     p -= xcyl(PIN_D / 2 + JOURNAL_FIT, -LIFTER_X - EPS, 0, 0, PIV_Z) & box(-BIG, -PLATE_SCREW_X, -BIG, BIG, 0, BIG)
-    for x, y, z in face_screws():
-        p -= xcyl(FACE_CLEAR_D / 2, LIFT_FACE_X - EPS, x + EPS, y, z)
-        p -= xcyl(FACE_ACCESS_D / 2, x + EPS, LIFTER_X + EPS, y, z)
     for at in plate_screws():
-        p -= drill(at, PLATE_IN, INSERT_BORE / 2, -EPS, INSERT_L) + drill(at, PLATE_IN, CLEAR_D / 2, 0, BIG)
+        p -= insert_bore(at, PLATE_IN) + drill(at, PLATE_IN, CLEAR_D / 2, INSERT_L, BIG)
     return one(p)
 
 
