@@ -13,9 +13,13 @@
   "pantherk_ii.aws66.webp": "front"
  },
  "elevation": {
-  "pantherk_ii.aws66.webp": 45
+  "pantherk_ii.aws66.webp": 65
  },
  "view_source": {
-  "pantherk_ii.aws66.webp": "user camera pick (azimuth 90, elevation 65); replaces the automatic label"
+  "pantherk_ii.aws66.webp": "user camera pick (azimuth 90, elevation 65); replaces the automatic label; `elevation` was 45 only because the old camera grid stopped there"
+ },
+ "mask_mode": {
+  "pantherk_ii.aws66.webp": "cut",
+  "pantherk_ii.aws68.webp": "cut"
  }
 }
