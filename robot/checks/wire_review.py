@@ -266,6 +266,9 @@ def render_wires(ctx):
 
 # ------------------------------------------------------------------------------------------------ rotor clearance
 ROTOR_MIN_MM = 2.0      # wire.rotor_clearance: route to the revolved envelope of every revolute group
+PORT_RUN_MM = 6.0       # the first run of a wire at a motor's own phase port,
+PORT_GAP_MM = 0.5       # where the vendor's leads leave this close to that motor's own bell
+OWN_BELL_MM = 15.0      # a bell this close to the stator is that motor's own
 SUPPORT_MM = 1.5        # wire.exterior_support: a wire point outside the chassis is held when a body is this close
 UNSUPPORTED_MAX_MM = 8.0  # longest run outside the chassis with nothing (hole wall, channel, clip) within SUPPORT_MM
 
@@ -290,9 +293,10 @@ def rotor_groups(spec, world=None):
         pb = world.body(p.parent) if world is not None and p.parent else None
         if pb is not None:   # a joint's pivot and axis are in its parent's frame (as kinematics.spin_axis reads them)
             a, piv = pb.M[:3, :3] @ a, pb.M[:3, :3] @ piv + pb.M[:3, 3]
-        rng = None   # (lo, hi) deg of travel about the current pose for a joint that does not spin continuously
+        rng = None   # (lo, hi) deg of travel about the current pose for a joint that does not spin continuously;
+                     # min == max is a joint whose travel was never declared: a full turn
         jmin, jmax = j.get("min"), j.get("max")
-        if jmin is not None and jmax is not None and abs(float(jmax) - float(jmin)) < 360.0 - 1e-6:
+        if jmin is not None and jmax is not None and 1e-6 < abs(float(jmax) - float(jmin)) < 360.0 - 1e-6:
             d0 = float(j.get("default") or 0.0)
             rng = (min(float(jmin), float(jmax)) - d0, max(float(jmin), float(jmax)) - d0)
         out.append((grp, piv, a / np.linalg.norm(a), ids, rng))
@@ -358,6 +362,30 @@ def _route_points(ctx, wr):
     return path, False
 
 
+def _own_bell_run(ctx, wr, Q, ids):
+    """(mask over Q, catalogue bell ids) of the first PORT_RUN_MM at a motor's phase port, where that motor's own bell
+    turns beside its leads: the vendor fixes that gap, no route can widen it."""
+    spec, near, bells = ctx.r.spec, np.zeros(len(Q), bool), set()
+    for end, at in ((getattr(wr, "from", None), Q[0]), (wr.to, Q[-1])):
+        m = spec.part(str(end or "").split(".")[0])
+        if m is None or not m.catalog or m.kind not in ("motor", "weapon_motor", "weapon_motor_stator"):
+            continue
+        stem = m.catalog.split("__")[0]
+        own = {i for i in ids if i != m.id and (p := spec.part(i)) is not None and p.catalog
+               and "__" in p.catalog and p.catalog.split("__")[0] == stem
+               and np.linalg.norm(ctx.world.body(i).mesh.bounds.mean(axis=0) - ctx.world.body(m.id).mesh.bounds.mean(axis=0)) < OWN_BELL_MM}
+        if own:
+            bells |= own
+            near |= np.linalg.norm(Q - at, axis=1) <= PORT_RUN_MM
+    return near, bells
+
+
+def _without(sw, bodies):
+    """The same sweep made by fewer bodies."""
+    from .arm_sweep import ArcSweep
+    return Revolution(bodies, sw.o, sw.a) if isinstance(sw, Revolution) else ArcSweep(bodies, sw.o, sw.a, sw.lo, sw.hi)
+
+
 def rotor_clearance(ctx):
     """wire.rotor_clearance (opt-out): every wire keeps ROTOR_MIN_MM from the revolved volume of every revolute group
     (the whole rotor, not only its fasteners). Exempt a wire with `rotor_ok: "reason"`."""
@@ -375,7 +403,13 @@ def rotor_clearance(ctx):
         Q = _samples(pts)
         rad = bundle_radius(wr)
         for grp, piv, ax, ids, sw in groups:
-            d = sw.dist(Q, cap=ROTOR_MIN_MM + rad + 2.0) - rad
+            cap = ROTOR_MIN_MM + rad + 2.0
+            d = sw.dist(Q, cap=cap) - rad
+            near, bells = _own_bell_run(ctx, wr, Q, ids) if d.min() < ROTOR_MIN_MM else (None, None)
+            if bells:
+                rest = [b for b in (w.body(i) for i in ids if i not in bells) if b is not None and len(b.mesh.faces)]
+                free = _without(sw, rest).dist(Q, cap=cap) - rad if rest else np.full(len(Q), cap)
+                d = np.where(near & (d >= PORT_GAP_MM), np.maximum(d, free), d)   # the rest of the rotor still needs 2 mm
             k = int(np.argmin(d))
             gap = float(d[k])
             worst = gap if worst is None else min(worst, gap)

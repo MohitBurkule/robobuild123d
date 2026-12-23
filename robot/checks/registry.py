@@ -57,6 +57,7 @@ REGISTRY = [
     _g("spinner", DESIGN, FULL, 19.8),
     _g("kinematics", DESIGN, FULL, 179.0),
     _g("tension", DESIGN, INNER, 0.0),
+    _g("gears", DESIGN, INNER, 0.0, note="gear.*: declared gear pairs turned together at their ratio (robot/checks/gears.py)"),
     _g("targets", DESIGN, INNER, 0.2, note="the spec's own declared target dimensions"),
     _g("wobble", DESIGN, FULL, 45.0, note="MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance"),
     _g("fight", DESIGN, INNER, 0.1, note="fight-sim readiness: spec `sim` block, weld break forces (robot/fight)"),
@@ -69,6 +70,7 @@ REGISTRY = [
     _g("archetype", DESIGN, FULL, 14.9),
     _g("architecture", DESIGN, FULL, 100.0),
     _g("electrical", DESIGN, INNER, 1.1),
+    _g("combat", DESIGN, INNER, 2.6),
     _g("physics", DESIGN, INNER, 0.0, note="closed-form weapon/drive/power physics (robot/checks/physics), UNTESTED"),
     _g("thermal", DESIGN, INNER, 0.0, note="thermal.*: pack sag / brownout at peak current (robot/checks/thermal)"),
     _g("impact", DESIGN, INNER, 0.0, note="impact.*: gyro wheel-lift, hop, spin-out yaw from the weapon metrics"),
@@ -86,6 +88,7 @@ REGISTRY = [
     _g("fit", DESIGN, INNER, 1.7),
     _g("contain", DESIGN, FULL, 23.7),
     _g("disasm", DESIGN, FULL, 11.2),
+    _g("coverage", DESIGN, FULL, 5.0),
     _g("bom", DESIGN, INNER, 0.9, note="lock part, O-ring stock, wire cut, switch; its reference.* findings are parity"),
     _g("support", DESIGN, FULL, 5.0),  # gravity in all 6 orientations (robot/checks/support.py)
     _g("threat", DESIGN, FULL, 311.1),  # combat failure modes CF-* (robot/checks/threat)
