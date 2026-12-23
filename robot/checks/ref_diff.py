@@ -15,6 +15,8 @@ from __future__ import annotations
 import numpy as np
 import trimesh
 
+from .. import meshq
+
 
 def _manifold(m):
     from ..geom import to_manifold
@@ -117,6 +119,8 @@ def closest_dist_chunked(mesh, pts, chunk=256):
     """Exact unsigned distance from each point to `mesh`, queried in chunks: trimesh's closest_point builds candidate
     triangle arrays for every query point at once, which on a thin, finely filleted panel ran to ~8 GB for 8000 points."""
     pts = np.asarray(pts, float)
+    if meshq.igl is not None:
+        return meshq.distance(mesh, pts)
     d = np.empty(len(pts))
     for i in range(0, len(pts), chunk):
         d[i:i + chunk] = trimesh.proximity.closest_point(mesh, pts[i:i + chunk])[1]
