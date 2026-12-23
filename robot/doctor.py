@@ -28,6 +28,7 @@ DEPS = (
     ("rtree", "rtree", True, "trimesh proximity queries"),
     ("networkx", "networkx", True, "trimesh graph ops, assembly order"),
     ("PIL", "pillow", True, "renders"),
+    ("igl", "libigl", False, "fast mesh queries: a full verify without it takes several times longer"),
     ("mujoco", "mujoco", False, "robot.sim physics (extra [sim])"),
     ("pytest", "pytest", False, "running robot/tests (extra [robot-dev])"),
 )
