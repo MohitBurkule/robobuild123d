@@ -245,7 +245,12 @@ def shell():
     room = inset(whole, P.WALL) - close_corners(front_columns() + (whole - inset(whole, P.WALL)))
     room = open_corners(bd.Sketch() + room)
     body = plate(deck_plan(), z0, zd) + plate(footprint(), z0, P.SHELF_Z)
-    body = one(body) - slope_cut()
+
+    def ledge(e):                                                                            # where the deck block stands on the low motor bar
+        q = e.position_at(0.5)
+        return abs(q.Z - P.SHELF_Z) < EPS and (abs(q.X) > P.BLOCK_X - EPS or q.Y < P.REAR_Y + EPS)
+
+    body = round_inside(one(body), ledge) - slope_cut()
     body -= main_room(room)
     # motor bar: two pockets and the middle bay
     body -= both(motor_pocket())
@@ -272,13 +277,7 @@ def shell():
     # switch slot
     (x, y), (sx, sy, _h), g = P.SWITCH_AT, P.SWITCH, P.SWITCH_GAP
     body -= box(x - sx / 2 - g, x + sx / 2 + g, y - sy / 2 - g, y + sy / 2 + g, zd - P.SWITCH_CUT, BIG)
-    body = one(body)
-
-    def ledge(e):                                                                            # where the deck block stands on the low motor bar
-        q = e.position_at(0.5)
-        return abs(q.Z - P.SHELF_Z) < EPS and (abs(q.X) > P.BLOCK_X - EPS or q.Y < P.REAR_Y + EPS)
-
-    return round_inside(body, ledge)
+    return one(body)
 
 
 def base():
