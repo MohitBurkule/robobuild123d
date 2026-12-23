@@ -1,92 +1,155 @@
 {
- "spec": "/tmp/work10_burning_tiger/robots/burning_tiger/spec.json",
- "rendered_at": 1795058738.148196,
+ "spec": "/home/user/robobuild123d/robots/burning_tiger/spec.json",
+ "rendered_at": 1798057206.1994061,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "fork_0",
-  "fork_1",
-  "fork_2",
+  "body",
   "lid",
+  "nose_fork",
   "arm",
-  "dt_hub_wheel_l0",
-  "dt_axle_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_axle_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dt_mount_fork_0",
-  "dt_mount_fork_1",
-  "dt_mount_fork_2",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "wa_act"
+  "scoop_plate",
+  "clamp_strip",
+  "tube_front",
+  "tube_rear_r",
+  "tube_rear_l",
+  "link",
+  "horn",
+  "fork_r",
+  "fork_l",
+  "wheel_fr",
+  "motor_fr",
+  "wheel_fl",
+  "motor_fl",
+  "wheel_rr",
+  "motor_rr",
+  "wheel_rl",
+  "motor_rl",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_lid5",
+  "ins_lid6",
+  "nut_fork_r",
+  "ins_sw_r",
+  "nut_fork_l",
+  "ins_sw_l",
+  "ins_sc0",
+  "ins_sc1",
+  "ins_sc2",
+  "ins_sc3",
+  "nut_pivot",
+  "nut_rear",
+  "nut_front",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_lid3",
+  "s_lid4",
+  "s_lid5",
+  "s_lid6",
+  "s_nose_r",
+  "s_fork_r",
+  "s_sw_r",
+  "s_nose_l",
+  "s_fork_l",
+  "s_sw_l",
+  "s_sc0",
+  "s_sc1",
+  "s_sc2",
+  "s_sc3",
+  "s_pivot",
+  "s_rear",
+  "s_front",
+  "s_horn"
  ],
  "wires": {
-  "w_bat_sw": {
+  "w_bat": {
    "from": [
-    -0.5,
-    10.5,
-    -4.5
+    32.4,
+    -38.5,
+    -5.1
    ],
    "to": [
-    -4.5,
-    -13.5,
-    -5.0
+    -3.0,
+    -72.25,
+    -4.0
    ]
   },
-  "w_sw_esc": {
+  "w_sw": {
    "from": [
-    3.5,
-    -13.5,
-    -5.0
+    0.0,
+    -72.25,
+    -4.0
    ],
    "to": [
-    -16.5,
-    -5.5,
-    4.5
+    -16.2,
+    -57.5,
+    -8.8
    ]
   },
-  "w_m1": {
+  "w_mfr": {
    "from": [
-    15.5,
-    6.5,
-    4.5
+    -28.2,
+    -25.5,
+    -8.8
    ],
    "to": [
-    14.5,
-    20.0,
+    16.9,
+    -14.4,
     0.0
    ]
   },
-  "w_m2": {
+  "w_mrr": {
    "from": [
-    -16.5,
-    6.5,
-    4.5
+    -28.2,
+    -25.5,
+    -8.8
    ],
    "to": [
-    -14.5,
-    20.0,
+    16.9,
+    -67.4,
     0.0
    ]
   },
-  "w_wpn": {
+  "w_mfl": {
    "from": [
-    15.5,
-    -5.5,
-    4.5
+    -28.2,
+    -57.5,
+    -8.8
    ],
    "to": [
-    -11.850000000000001,
-    -25.0,
-    4.0
+    -16.9,
+    -14.400000000000002,
+    0.0
+   ]
+  },
+  "w_mrl": {
+   "from": [
+    -28.2,
+    -57.5,
+    -8.8
+   ],
+   "to": [
+    -16.9,
+    -67.4,
+    0.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -16.2,
+    -25.5,
+    -8.8
+   ],
+   "to": [
+    -8.9,
+    -47.0,
+    -1.0
    ]
   }
  }

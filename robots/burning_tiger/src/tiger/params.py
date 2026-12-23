@@ -28,16 +28,16 @@ BODY_Z0 = -11.4
 RIM_Z = LID_TOP - 0.6                # rim stands around the lid edge
 FLOOR_Z = BODY_Z0 + FLOOR
 IN_X = BODY_X - WALL
-POD_X, POD_Y, POD_Z1 = 54.0, (-50.0, -34.0), 1.0   # yellow block between the wheels
+POD_X, POD_Y, POD_Z1 = 54.0, (-48.8, -33.0), 1.0   # yellow block between the wheels
 
 # ---- lid screws (x, y): three each side and one behind the window
-LID_SCREWS = [(s * x, y) for s in (1, -1) for x, y in ((35.8, -3.9), (36.4, -26.0), (36.4, -57.5))] + [(0.0, -69.0)]
+LID_SCREWS = [(s * x, y) for s in (1, -1) for x, y in ((35.8, -3.9), (36.4, -26.0), (36.4, -57.5))] + [(-1.6, -65.4)]
 POST_R, INSERT_R, INSERT_L = 3.0, 1.5, 3.0
 
 # ---- nose (yellow front bar, swappable: fork nose AWS 76, wedge nose AWS 74)
 NOSE_X, NOSE_Y1 = 45.0, 12.2
 NOSE_TOP = [(0.0, 6.2), (5.0, 5.8), (9.5, 4.6), (NOSE_Y1, 2.6)]   # sloped upper front edge (y, z)
-BIG_X, BIG_Z = 21.6, -1.6            # the two silver M3 pan screws holding the nose
+BIG_X, BIG_Z = 21.6, 1.9            # the two silver M3 pan screws holding the nose
 
 # ---- forks (2 mm aluminium)
 FORK_X, FORK_T = 29.8, 2.0
@@ -72,9 +72,9 @@ SERVO_YZ_OUT = (-41.0, -1.0)
 SERVO_CX = -8.9                      # catalog centre
 SERVO_CY = SERVO_YZ_OUT[0] + 5.5     # spline is half a width in from the rear end
 HORN_PIN = (SERVO_YZ_OUT[0] + LEVER * cos(radians(LEVER_DEG)), SERVO_YZ_OUT[1] + LEVER * sin(radians(LEVER_DEG)))
-LINK_X, HORN_X = (1.6, 4.8), (5.2, 8.2)
+LINK_X, HORN_X = (1.6, 4.6), (5.0, 9.4)
 LINK_LEN = hypot(TUBE_R_YZ[0] - HORN_PIN[0], TUBE_R_YZ[1] - HORN_PIN[1])
-WINDOW = (-2.2, 9.6, -51.0, -25.4)   # x0, x1, y0, y1
+WINDOW = (-2.2, 10.2, -51.0, -25.4)   # x0, x1, y0, y1
 
 # ---- pivot lugs on the lid
 LUG_X = (6.6, 9.9)
@@ -84,7 +84,7 @@ MOTOR = "bbb_n10_1000rpm"
 MOTOR_FACE = 11.25                   # catalog x of the gearbox face
 MOTOR_CX = IN_X - 0.1 - MOTOR_FACE
 MOTOR_LEN_IN = 12.75                 # behind the catalog origin
-BATTERY_AT = (21.4, -38.5, FLOOR_Z + 5.1)
+BATTERY_AT = (22.6, -38.5, FLOOR_Z + 5.1)
 ESC_AT = (-22.2, -41.5, FLOOR_Z + 1.4)
 SWITCH_AT = (0.0, BODY_Y0 + 2.25, -4.0)
 

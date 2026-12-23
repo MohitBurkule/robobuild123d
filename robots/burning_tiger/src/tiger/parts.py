@@ -61,11 +61,11 @@ def body():
     for x, y in P.LID_SCREWS:                                     # insert posts, tied to the wall
         z0 = P.LID_Z - 6.0
         b += cyl_z(P.POST_R, z0, P.LID_Z, x, y)
-        if x:
+        if abs(x) > 10:
             s = 1 if x > 0 else -1
             b += sbox(s, abs(x), P.IN_X, y - 1.0, y + 1.0, z0, P.LID_Z)
         else:
-            b += box(-1.0, 1.0, y0, y, z0, P.LID_Z)
+            b += box(x - 1.0, x + 1.0, y0, y, z0, P.LID_Z)
         b -= cyl_z(P.INSERT_R, P.LID_Z - 5.0, P.LID_Z + 1, x, y)
     for ay in (P.AXLE_F, P.AXLE_R):
         b += both(lambda s: _motor_cradle(s, ay))
@@ -139,19 +139,12 @@ def _esc_rails():
 
 
 def _nose_seat(b):
-    """Nut bosses behind the front wall for the two M3 nose screws."""
+    """Bosses behind the front wall that the two M3 nose screws cut their thread in."""
     for s in (1, -1):
-        b += box(s * P.BIG_X - 4.6, s * P.BIG_X + 4.6, -6.2, -P.WALL + .1, P.FLOOR_Z, 3.0)
-        b -= cyl_y(1.7, -9, 1, s * P.BIG_X, P.BIG_Z)
-        nut = extrude(Plane.XZ * Pos(s * P.BIG_X, P.BIG_Z) * Rot(0, 0, 0) * _hex(5.7), 2.1, dir=(0, -1, 0))
-        b -= Pos(0, -1.5, 0) * nut
-        b -= box(s * P.BIG_X - 2.85, s * P.BIG_X + 2.85, -3.6, -1.5, P.BIG_Z, 6)             # nut drops in from above
+        b += box(s * P.BIG_X - 3.2, s * P.BIG_X + 3.2, -7.9, -P.WALL + .1, P.BIG_Z - 3.2, P.LID_Z)
+        b += box(s * P.BIG_X - .8, s * P.BIG_X + .8, -7.9, -P.WALL + .1, P.FLOOR_Z, P.BIG_Z)
+        b -= cyl_y(1.25, -9, 1, s * P.BIG_X, P.BIG_Z)
     return b
-
-
-def _hex(af):
-    from build123d import RegularPolygon
-    return RegularPolygon(af / 2, 6, major_radius=False, rotation=30)
 
 
 def _switch_seat(b):
@@ -202,6 +195,9 @@ def _nose_shell(x):
     n = _nose_solid(x) - yz(inner, -x + w, x - w)
     for s in (1, -1):
         n += cyl_y(3.0, 0, P.NOSE_Y1 - .5, s * P.BIG_X, P.BIG_Z)
+        n -= sbox(s, P.WHEEL_IN - 1.0, x + 1, -1, 3.2, -40, 40)          # clears the front wheels
+        n += sbox(s, P.WHEEL_IN - 2.2, x, 3.2, 3.2 + w, P.BODY_Z0, P.NOSE_TOP[1][1]) & _nose_solid(x)
+        n += sbox(s, P.WHEEL_IN - 2.2, P.WHEEL_IN - 1.0, 0, 3.3, P.BODY_Z0, 5.8) & _nose_solid(x)
     return n
 
 
@@ -244,7 +240,7 @@ def nose_wedge():
 # ------------------------------------------------------------------------------------------------ forks
 def fork(s=1):
     f = yz(P.FORK, s * P.FORK_X - P.FORK_T / 2, s * P.FORK_X + P.FORK_T / 2)
-    sharp = [e for e in f.edges().filter_by(Axis.X) if _is_corner(e, ((18.9, -11.9), (37.0, -13.0)))]
+    sharp = [e for e in f.edges().filter_by(Axis.X) if _is_corner(e, ((18.9, -11.9), (37.0, -13.0), (12.6, -9.5)))]
     f = fillet(sharp, 0.6)
     return f - cyl_x(1.1, s * P.FORK_X - 3, s * P.FORK_X + 3, *P.FORK_BOLT)
 
@@ -355,8 +351,8 @@ def wheel(s, ay):
     for k in range(3):
         a = 120 * k + 90
         w -= Rot(0, 0, a) * Pos(9.0, 0, 0) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(4.6, 4.6), 20)
-    bore = Circle(1.45) - Pos(0, 1.45 + 1.0) * RectangleRounded(6, 2.0, .1)
-    w -= extrude(bore, P.WHEEL_W - 1.8 - .8)
+    bore = Circle(1.45) - Pos(0, 1.1 + 1.0) * RectangleRounded(6, 2.0, .1)
+    w -= extrude(bore, P.WHEEL_W)
     w = Rot(0, 90, 0) * w
     if s < 0:
         w = Rot(0, 0, 180) * w

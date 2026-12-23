@@ -35,7 +35,7 @@ def bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
     parts.append({"id": pid, "kind": kind, "catalog": cat, "at": r4(at), "rot": list(rot), **kw})
 
 
-def screw(sid, size, at, d, through, into, head="pan", tool="ph1", **kw):
+def screw(sid, size, at, d, through, into, head="button", tool="ph1", **kw):
     screws.append({"id": sid, "designation": size, "at": r4(at), "dir": r4(d), "through": through, "threads_into": into,
                    "head": head, "tool": tool, "removable": True, "material": "steel", **kw})
 
@@ -57,7 +57,7 @@ HORN_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.SERVO_YZ
 
 # ---- printed and cut parts
 made("body", "structure", "nylon", YELLOW, "yellow tub with the block between the wheels")
-made("lid", "plate", "nylon", RED, "red lid with the linkage window and the two pivot lugs")
+made("lid", "armor", "nylon", RED, "red lid with the linkage window and the two pivot lugs")
 NOSE_LABEL = {"fork": "yellow front bar with the fork lugs (AWS 76)", "wedge": "yellow front bar with two ramps (AWS 74)"}
 made(NOSE, "structure", "nylon", YELLOW, NOSE_LABEL[VARIANT] + "; the noses swap on two M3 screws", orient="-y")
 made("arm", "weapon", "nylon", RED, "lifting arm: two rails, legs and scoop base in one print", orient="+x",
@@ -87,24 +87,25 @@ for a, ay in (("f", P.AXLE_F), ("r", P.AXLE_R)):
         overlaps.append({"a": m, "b": w, "max_depth_mm": 0.6, "reason": "D-bore pressed on the D-shaft"})
 
 # ---- electronics
-bought("servo", "servo", "servo_cs07", (P.SERVO_CX, P.SERVO_CY, P.SERVO_YZ_OUT[1]), (90, 0, 90), retained="interlock")
+bought("servo", "servo", "servo_cs07", (P.SERVO_CX, P.SERVO_CY, P.SERVO_YZ_OUT[1]), (90, 0, 90), retained="interlock",
+       exposed=True, exposed_reason="the lid window shows the servo in both photos; the arm rails and link sit over it")
 join("servo", "body", "interlock", "both mounting ears drop into slotted printed posts that take the lifting reaction; the "
      "screwed lid holds the servo down", mechanical_key=True)
 join("servo", "horn", "shaft", "horn hub on the servo output spline, held by the servo's own centre screw", mechanical_key=True)
-bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, (0, 0, 90), retained="velcro")
+bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, (0, 0, -90), retained="velcro")
 join("battery", "body", "velcro", "pack sits between four corner rails on a velcro strip on the tub floor")
-bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, (0, 0, 90), retained="tape")
-join("esc", "body", "tape", "3 g receiver and ESC board on foam tape between printed rails under the servo")
+bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, (0, 0, 90), retained="interlock")
+join("esc", "body", "interlock", "board drops between three printed rails and the servo above keeps it down with 0.4 mm of play",
+     mechanical_key=True)
 bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (90, 0, 0), tool_free=True, marked=True)
 
 # ---- screws
 for i, (x, y) in enumerate(P.LID_SCREWS):
     insert(f"ins_lid{i}", "body", (x, y, P.LID_Z - P.INSERT_L / 2))
-    screw(f"s_lid{i}", "M2x6", (x, y, P.LID_TOP), (0, 0, -1), ["lid"], f"ins_lid{i}")
+    screw(f"s_lid{i}", "M2x6", (x, y, P.LID_TOP), (0, 0, -1), ["lid"], f"ins_lid{i}",
+          **({} if x > 10 or x < -10 else {"access_before": ["arm", "link", "tube_rear_r", "tube_rear_l", "tube_front"]}))
 for n, s in SIDES:
-    bought(f"nut_nose_{n}", "nut", "nut_m3_thin", (s * P.BIG_X, -1.5 - .95, P.BIG_Z), (90, 0, 0))
-    screw(f"s_nose_{n}", "M3x16", (s * P.BIG_X, P.NOSE_Y1, P.BIG_Z), (0, -1, 0), [NOSE, "body"], f"nut_nose_{n}",
-          tool="ph2")
+    screw(f"s_nose_{n}", "M3x20", (s * P.BIG_X, P.NOSE_Y1, P.BIG_Z), (0, -1, 0), [NOSE], "body", tool="ph2")
     if VARIANT == "fork":
         y, z = P.FORK_BOLT
         bought(f"nut_fork_{n}", "nut", "nut_m2", (s * (P.LUG_IN - .8), y, z), (0, 90, 0))
@@ -122,7 +123,11 @@ bought("nut_rear", "nut", "nut_m2", (-X0 - .8, *P.TUBE_R_YZ), (0, 90, 0), **ON_A
 screw("s_rear", "M2x35", (X0, *P.TUBE_R_YZ), (-1, 0, 0), ["arm", "tube_rear_r", "link", "tube_rear_l"], "nut_rear")
 bought("nut_front", "nut", "nut_m2", (-X0 - .8, *P.TUBE_F_YZ), (0, 90, 0), **ON_ARM)
 screw("s_front", "M2x35", (X0, *P.TUBE_F_YZ), (-1, 0, 0), ["arm", "tube_front"], "nut_front")
-screw("s_horn", "M2x8", (P.LINK_X[0], *P.HORN_PIN), (1, 0, 0), ["link"], "horn")
+screw("s_horn", "M2x8", (P.LINK_X[0], *P.HORN_PIN), (1, 0, 0), ["link"], "horn", access_before=["arm"])
+for a in ("s_horn", "horn"):
+    overlaps.append({"a": a, "b": "link", "max_depth_mm": 6, "reason": "horn, link and arm are one parallelogram loop: the link is "
+                     "pinned to the horn and follows it. Sweeping the horn alone breaks the loop; tests/test_linkage.py "
+                     "moves all of it together and measures the clearances"})
 join("lid", "arm", "shaft", "the arm turns on the M3 pivot bolt through both lid lugs with 0.15 mm clearance in the rails")
 
 # ---- wires
