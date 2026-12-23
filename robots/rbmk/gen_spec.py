@@ -80,7 +80,7 @@ WING_Y0 = -19.0
 REAR_SHOULDER, REAR_TOP, REAR_TIP_HALF = 22.5, 30.6, 4.5
 MOTOR_U, MOTOR_Y = 11.4, 24.6          # motor axis on the wing
 BAR_T, T_REACH, T_HALF, T_DEPTH, TAIL = 2.5, 26.4, 11.7, 6.0, 38.2
-BAR_YAW = 65.0                          # parked direction of the T end in the wing plane, from outboard toward the front: as in photo aws71
+BAR_YAW = 61.0                          # parked direction of the T end in the wing plane, from outboard toward the front: as in photo aws71
 LEAD_DIR = 190.0                        # direction the motor leads leave, same sense: at the box, clear of its corner pillar
 ROLLER_R, ROLLER_Y, ROLLER_Z = 6.3, 49.0, 8.4           # the rollers hang clear of the floor, the robot stands on its wings
 
@@ -239,7 +239,7 @@ G = 0.15                                                  # pocket gap per side
 ROOM_X = HALF_TOP - SIDE_WALL                                 # inner face of the side walls
 BAT = dict(x0=-6.55, x1=10.45, y0=-12.4, y1=23.6, z1=DECK + 11)
 RX = dict(x0=G - ROOM_X, x1=G - ROOM_X + 14, y0=-4.0, y1=16.0, z1=DECK + 4)
-ESC = dict(x0=ROOM_X - G - 11, x1=ROOM_X - G, y0=-6.0, y1=16.0)
+ESC = dict(x0=ROOM_X - G - 11, x1=ROOM_X - G, y0=-5.2, y1=16.8)
 ESC_Z = (DECK + 2, DECK + 6)                              # two boards stacked
 RIB, RIB_H = 0.9, 3.0
 
