@@ -79,6 +79,32 @@ def test_full_turn_joint_still_carries_nothing():
     assert "kin.joint_child_static" in kin(saw(lo=-180, hi=180))
 
 
+def servo_saw():
+    """The same saw as a servo-driven arm says it: the arm names its servo, and the motor's turning can is a part of its
+    own, listed under the arm but turning with the disc."""
+    d = saw()
+    parts = {p["id"]: p for p in d["parts"]}
+    parts["arm"]["weapon"] = {"kind": "axe", "motor": "servo"}
+    parts["motor"]["rotates_with"] = "fixed"
+    parts["motor"]["id"] = "motor_stator"
+    parts["disc"]["rotates_with"] = "disc"
+    d["parts"].append({"id": "motor_can", "kind": "other", "role": "rotor", "material": "steel", "process": "turned",
+                       "parent": "arm", "rotates_with": "disc", "at": parts["disc"]["at"], "rot": [0, 90, 0], "shape": cyl(5, 2)})
+    parts["disc"]["weapon"]["motor"] = "motor_stator"
+    d["fasteners"][0]["threads_into"] = "motor_stator"
+    d["connections"] = [d["connections"][0],
+                        {"a": "motor_stator", "b": "arm", "method": "screw", "reason": "stator bolted to the arm"},
+                        {"a": "motor_can", "b": "motor_stator", "method": "shaft", "reason": "can turns on the stator bearings"},
+                        {"a": "disc", "b": "motor_can", "method": "screw", "reason": "disc bolted to the can"}]
+    return d
+
+
+def test_split_motor_on_a_servo_arm():
+    """The can turns with the disc, not with the arm above it, and the declared mount holds the stator."""
+    assert not set(kin(servo_saw())) & {"kin.rigid_mix", "kin.group_axes_conflict", "kin.joint_axis_motor", "kin.balance_static",
+                                        "kin.sweep_static"}
+
+
 @pytest.mark.parametrize("lo,clear", [(-10, True), (-60, False)])
 def test_floor_clearance_follows_the_travel(lo, clear):
     rep = verify(spec.Spec(saw(lo=lo)), Options(fast=True, only=["combat"]))

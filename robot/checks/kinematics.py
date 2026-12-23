@@ -18,6 +18,7 @@ import numpy as np
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
+from .arm_sweep import is_arm
 
 G = "kinematics"
 SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater")
@@ -350,6 +351,8 @@ def is_spin_weapon(spec, p):
     wd = p.weapon
     if wd is not None and wd.kind in SPIN_WEAPONS:
         return True
+    if is_arm(wd) and p.joint is not None and abs(p.joint.max - p.joint.min) < 360 - 1e-6:
+        return False   # a swinging arm; what spins is the disc it carries
     return spec.is_spinner and (wd is None or wd.kind != "none")
 
 
@@ -562,7 +565,11 @@ class Kin:
                         edge(pid, o, f"`{pid}` {label} `{o}`", "key")
             if p.belt is not None:
                 self.belt_pulleys[pid] = list(p.belt.pulleys or [])
-            # a child (without its own joint) of a rotating joint moves with it
+            # a child (without its own joint) of a rotating joint moves with it, unless it says it turns with another part
+            # (a motor's bell listed under the arm that carries the motor turns with the blade)
+            turns_with = declared_rot(p)
+            if turns_with in self.parts and turns_with != self.joint_root(p.parent):
+                continue
             if p.parent in self.parts and p.joint is None and self.joint_root(p.parent) and self.kind(pid) not in BOUNDARY \
                     and self.kind(p.parent) not in BOUNDARY:
                 uf.union(pid, p.parent)
@@ -630,6 +637,18 @@ class Kin:
                 self.gof[m] = root
             if any(m in seeds for m in mem):
                 self.rgroups[root] = RGroup(root, mem)
+        self.stator_on_arm()
+
+    def stator_on_arm(self):
+        """A declared mount between a motor and the swinging arm that carries it holds the motor's stator: the motor turns
+        what it drives, not its own mount. (Screws are read from the motor face they land on, so they are left alone.)"""
+        def mount(link):
+            m, o, how = link[:3]
+            g = self.rot(o)
+            return how.startswith("connection") and g is not None and self.rides_with(m, g) and self.rides_with(o, g)
+
+        self.stator_links += [link[:3] for link in self.rotor_links if mount(link)]
+        self.rotor_links = [link for link in self.rotor_links if not mount(link)]
 
     def group_of(self, pid):
         return self.gof.get(pid)
