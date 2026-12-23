@@ -222,6 +222,15 @@ def test_fastener_long_engagement_or_insert_passes():
     assert not run(_screwed({"d": 2.0, "grip": 1.0}, "M2x4", "ins"), "fastener_record").failed("fastener.hole_record")
 
 
+def test_engagement_counts_from_the_sunk_head():
+    from robot.cad.holes import hole_plan
+
+    # M2x8 with its head 11 mm deep and 2 mm of floor under it: 6 mm of thread; 4 mm of floor leaves 4 mm, too little
+    rec = lambda floor: hole_plan((0, 0, 3), (0, 0, -1), fastener="M2x8", grip=11 + floor, cbore=11)[1].hole  # noqa: E731
+    assert not run(_screwed(rec(2), "M2x8"), "fastener_record").failed("fastener.hole_record")
+    assert run(_screwed(rec(4), "M2x8"), "fastener_record").failed("fastener.hole_record")
+
+
 # ------------------------------------------------------------------------------------------------ cots.belt_wrap
 def _belt(shape):
     d = chassis()
