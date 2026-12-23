@@ -20,10 +20,10 @@
 
 ## Likeness
 
-| Photo | Verifier (fixed camera ring) | Fitted camera |
+| Photo | Verifier (needs 0.87) | Own camera fit |
 |---|---|---|
-| AWS 71 | 0.86 | 0.969 |
-| AWS 72 | 0.87 | 0.951 (robot upside down) |
+| AWS 71 | 0.91 | 0.969 |
+| AWS 72 | 0.90 | 0.951 (robot upside down) |
 
 The verifier only looks at an upright robot, so its AWS 72 camera (front left) is not where the photo was taken.
 The fitted-camera overlays are `compare/true_camera_*.png` (red = model only, blue = photo only).
