@@ -9,6 +9,14 @@
   "ftl.webp"
  ],
  "mask_mode": {
-  "ftl.webp": "textured"
+  "ftl.webp": "cut"
+ },
+ "crop": {
+  "ftl.webp": [
+   0.09,
+   0.03,
+   1,
+   0.94
+  ]
  }
 }
