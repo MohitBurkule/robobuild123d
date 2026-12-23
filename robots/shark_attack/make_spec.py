@@ -155,12 +155,14 @@ connect("switch", "tub", "glue", "switch body bonded with epoxy inside its print
 
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0},
-    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 8.0,
-     "via": [r4(p) for p in P.SWITCH_LEAD]},
+    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 8.0},
     {"id": "w_esc_mr", "from": "esc.m1", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_esc_ml", "from": "esc.m2", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0},
 ]
+for w in wires:
+    if w["id"] in P.LEADS:
+        w["via"] = [r4(p) for p in P.LEADS[w["id"]]]
 photos = ["shark_attack.aws72", "shark_attack.aws74", "shark_attack.aws76"]
 spec = {
     "name": "shark_attack_barb" if BARB else "shark_attack", "profile": "aws2025", "robot_type": "other", "locomotion": "roller",

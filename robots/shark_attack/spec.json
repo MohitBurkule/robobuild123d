@@ -374,8 +374,8 @@
     ],
     "pivot": [
      0.0,
-     28.2,
-     9.9169
+     26.4,
+     9.8003
     ],
     "min": 0.0,
     "max": 99.0,
@@ -388,9 +388,9 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    16.95,
-    0.0,
-    10.0
+    16.1,
+    -1.8,
+    9.0
    ],
    "rot": [
     0.0,
@@ -431,9 +431,9 @@
      0.0
     ],
     "pivot": [
-     33.2,
-     0.0,
-     10.0
+     32.1,
+     -1.8,
+     9.0
     ],
     "min": 0.0,
     "max": 360.0,
@@ -446,9 +446,9 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -16.95,
-    0.0,
-    10.0
+    -16.1,
+    -1.8,
+    9.0
    ],
    "rot": [
     0.0,
@@ -489,9 +489,9 @@
      0.0
     ],
     "pivot": [
-     -33.2,
-     0.0,
-     10.0
+     -32.1,
+     -1.8,
+     9.0
     ],
     "min": 0.0,
     "max": 360.0,
@@ -505,8 +505,8 @@
    "catalog": "servo_cs07",
    "at": [
     -18.3,
-    22.7,
-    9.9169
+    20.9,
+    9.8003
    ],
    "rot": [
     90.0,
@@ -520,8 +520,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    17.6,
-    20.9,
+    16.7,
+    19.1,
     8.8
    ],
    "rot": [
@@ -537,9 +537,9 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    -22.6,
-    11.5,
-    18.9669
+    -22.4,
+    9.0,
+    21.8503
    ],
    "rot": [
     0.0,
@@ -685,7 +685,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    27.6,
+    24.6,
     -13.2,
     23.0
    ],
@@ -702,7 +702,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -27.6,
+    -24.6,
     -13.2,
     23.0
    ],
@@ -719,9 +719,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -20.6,
-    -9.6,
-    14.5169
+    0.0,
+    -11.3,
+    14.9003
    ],
    "rot": [
     0.0,
@@ -736,9 +736,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    20.6,
-    -9.6,
-    14.5169
+    -35.0,
+    21.0,
+    14.9003
    ],
    "rot": [
     0.0,
@@ -753,26 +753,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -33.2,
-    21.0,
-    14.5169
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "label": "M2 heat-set insert in tub",
-   "retained": "press_fit"
-  },
-  {
-   "id": "insert_deck3",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
     32.6,
     21.0,
-    14.5169
+    14.9003
    ],
    "rot": [
     0.0,
@@ -1099,7 +1082,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    27.6,
+    24.6,
     -13.2,
     26.1
    ],
@@ -1133,7 +1116,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -27.6,
+    -24.6,
     -13.2,
     26.1
    ],
@@ -1167,9 +1150,9 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -20.6,
-    -9.6,
-    17.5169
+    0.0,
+    -11.3,
+    17.9003
    ],
    "dir": [
     0.0,
@@ -1204,9 +1187,9 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    20.6,
-    -9.6,
-    17.5169
+    -35.0,
+    21.0,
+    17.9003
    ],
    "dir": [
     0.0,
@@ -1241,9 +1224,9 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -33.2,
+    32.6,
     21.0,
-    17.5169
+    17.9003
    ],
    "dir": [
     0.0,
@@ -1254,43 +1237,6 @@
     "deck"
    ],
    "threads_into": "insert_deck2",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 5,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 1.5
-   },
-   "access_before": [
-    "lid"
-   ]
-  },
-  {
-   "id": "bolt_deck3",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    32.6,
-    21.0,
-    17.5169
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "deck"
-   ],
-   "threads_into": "insert_deck3",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1526,8 +1472,8 @@
    "material": "steel",
    "at": [
     -12.65,
-    8.95,
-    9.9169
+    7.15,
+    9.8003
    ],
    "dir": [
     1.0,
@@ -1561,8 +1507,8 @@
    "material": "steel",
    "at": [
     -12.65,
-    36.45,
-    9.9169
+    34.65,
+    9.8003
    ],
    "dir": [
     1.0,
@@ -1596,8 +1542,8 @@
    "material": "steel",
    "at": [
     -2.0,
-    28.2,
-    9.9169
+    26.4,
+    9.8003
    ],
    "dir": [
     -1.0,
@@ -1649,28 +1595,33 @@
    "via": [
     [
      11.0,
-     35.8,
-     15.0
+     34.0,
+     15.05
     ],
     [
      11.0,
-     9.0,
-     15.0
+     6.5,
+     15.05
+    ],
+    [
+     1.5,
+     0.0,
+     15.05
     ],
     [
      0.0,
-     -2.0,
-     15.0
+     -6.0,
+     15.05
     ],
     [
      -8.0,
-     -8.0,
-     15.0
+     -10.5,
+     15.05
     ],
     [
-     -16.0,
-     -7.5,
-     18.9669
+     -15.0,
+     -10.5,
+     16.5
     ]
    ]
   },
@@ -1680,7 +1631,34 @@
    "to": "motor_r.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 6.0
+   "slack_mm": 6.0,
+   "via": [
+    [
+     -23.0,
+     22.0,
+     19.2003
+    ],
+    [
+     -23.0,
+     -7.0,
+     19.2003
+    ],
+    [
+     -19.0,
+     -10.0,
+     15.0
+    ],
+    [
+     -8.0,
+     -11.0,
+     11.5
+    ],
+    [
+     -1.0,
+     -6.5,
+     11.5
+    ]
+   ]
   },
   {
    "id": "w_esc_ml",
@@ -1688,7 +1666,24 @@
    "to": "motor_l.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 6.0
+   "slack_mm": 6.0,
+   "via": [
+    [
+     -25.0,
+     -9.0,
+     19.0
+    ],
+    [
+     -17.0,
+     -9.5,
+     13.0
+    ],
+    [
+     -8.0,
+     -10.5,
+     9.0
+    ]
+   ]
   },
   {
    "id": "w_esc_servo",
@@ -1696,7 +1691,49 @@
    "to": "servo.signal",
    "awg": 26,
    "kind": "signal",
-   "slack_mm": 6.0
+   "slack_mm": 6.0,
+   "via": [
+    [
+     -21.0,
+     22.0,
+     19.2003
+    ],
+    [
+     -21.0,
+     -7.0,
+     19.2003
+    ],
+    [
+     -17.0,
+     -11.0,
+     13.5
+    ],
+    [
+     -8.0,
+     -10.0,
+     13.5
+    ],
+    [
+     -1.5,
+     -5.5,
+     13.5
+    ],
+    [
+     -1.5,
+     6.5,
+     14.2
+    ],
+    [
+     -8.0,
+     7.0,
+     14.6
+    ],
+    [
+     -16.0,
+     7.0,
+     14.6
+    ]
+   ]
   }
  ],
  "connections": [
@@ -1802,13 +1839,6 @@
   },
   {
    "a": "insert_deck2",
-   "b": "tub",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "insert_deck3",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
@@ -1979,12 +2009,6 @@
    "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
   },
   {
-   "a": "insert_deck3",
-   "b": "tub",
-   "max_depth_mm": 0.15,
-   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
-  },
-  {
    "a": "insert_panel_r0",
    "b": "tub",
    "max_depth_mm": 0.15,
@@ -2096,8 +2120,8 @@
    ],
    "axis_at": [
     0.0,
-    28.2,
-    9.9169
+    26.4,
+    9.8003
    ],
    "axis_dir": [
     1,

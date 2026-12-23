@@ -41,7 +41,7 @@ BARB_SLOT_Z = 12.8                  # PHOTO: top of the slot they stand in
 
 MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
 BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
-WHEEL_D, WHEEL_W = 20.0, 7.0
+WHEEL_D, WHEEL_W = 18.0, 6.5
 
 BELLY_Z = 2.4           # ground clearance under the tub floor
 FLOOR_T = 1.4
@@ -95,9 +95,9 @@ BORE_LONG = 2.2                                             # ... under the rais
 TAP_D = 1.7
 
 # --- drive
-WHEEL_X = 33.2
+WHEEL_X = 32.1
 NECK_ROOM = 1.5                                             # motor face to wheel: end stop and running gap
-WHEEL_Y = 0.0
+WHEEL_Y = -1.8
 AXLE_Z = WHEEL_D / 2
 MOTOR_FACE_X = WHEEL_X - WHEEL_W / 2 - NECK_ROOM
 MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
@@ -127,18 +127,26 @@ SERVO_X = SERVO_TOP_X - SERVO_H / 2
 SECTOR_X = (ARM_MID_X - ARM_X + 0.2, ARM_MID_X - POST_W / 2 - 0.5)
 
 # --- electronics
-BAT_X, BAT_Y = 17.6, WHEEL_Y + MOTOR_W / 2 + 0.9 + BAT_L / 2
-DECK_Z = max(AXLE_Z + MOTOR_H / 2, AXIS_Z + SERVO_W / 2) + 0.1        # inner deck clears motors and servo
+BAT_X, BAT_Y = 16.7, WHEEL_Y + MOTOR_W / 2 + 0.9 + BAT_L / 2
+DECK_Z = max(AXLE_Z + MOTOR_H / 2, AXIS_Z + SERVO_W / 2) + 0.6        # inner deck clears motors and servo
 DECK_T = 1.5
-ESC_X, ESC_Y = -22.6, 11.5                                  # under the left hump, long side along Y
-ESC_Z = DECK_Z + DECK_T + 0.2 + ESC_H / 2
+ESC_X, ESC_Y = -22.4, 9.0                                  # under the left hump, long side along Y
+ESC_FOOT = 2.6                                              # rails under the ESC: above the wheel, leads pass between them
+ESC_Z = DECK_Z + DECK_T + ESC_FOOT + 0.1 + ESC_H / 2
 SW_X, SW_Y = 9.8, 38.6
-LEAD_Z = FLOOR_Z + BAT_H + 1.2                              # leads run over the battery, under the deck
-SWITCH_LEAD = ((11.0, 35.8, LEAD_Z), (11.0, 9.0, LEAD_Z), (0.0, -2.0, LEAD_Z), (-8.0, -8.0, LEAD_Z), (-16.0, -7.5, ESC_Z))
-DECK_SCREWS = ((-20.6, -9.6), (20.6, -9.6), (-33.2, 21.0), (32.6, 21.0))
+LEAD_Z = FLOOR_Z + BAT_H + 1.25                             # leads run over the battery, under the deck
+UNDER_ESC = DECK_Z + DECK_T + 1.3                           # ... and between the ESC's rails
+LEADS = {                                                   # way points; all go down through the gap behind the deck
+    "w_sw_esc": ((11.0, 34.0, LEAD_Z), (11.0, 6.5, LEAD_Z), (1.5, 0.0, LEAD_Z), (0.0, -6.0, LEAD_Z), (-8.0, -10.5, LEAD_Z), (-15.0, -10.5, 16.5)),
+    "w_esc_mr": ((-23.0, 22.0, UNDER_ESC), (-23.0, -7.0, UNDER_ESC), (-19.0, -10.0, 15.0), (-8.0, -11.0, 11.5), (-1.0, -6.5, 11.5)),
+    "w_esc_ml": ((-25.0, -9.0, 19.0), (-17.0, -9.5, 13.0), (-8.0, -10.5, 9.0)),
+    "w_esc_servo": ((-21.0, 22.0, UNDER_ESC), (-21.0, -7.0, UNDER_ESC), (-17.0, -11.0, 13.5), (-8.0, -10.0, 13.5), (-1.5, -5.5, 13.5),
+                    (-1.5, 6.5, 14.2), (-8.0, 7.0, 14.6), (-16.0, 7.0, 14.6)),
+}
+DECK_SCREWS = ((0.0, -11.3), (-35.0, 21.0), (32.6, 21.0))
 
 # --- lid
-LID_REAR = (27.6, -13.2)                                    # rear lid screws
+LID_REAR = (24.6, -13.2)                                    # rear lid screws
 LID_FRONT_Y = 34.4
 CHANNEL_X = HUMP_X[0]                                       # gap between the humps
 BRIDGE = (HUMP_Y[0] + HUMP_T, 20.0, 21.8)                          # strip under the arm that joins the lid's halves: front y, z, z
@@ -146,10 +154,12 @@ BRIDGE = (HUMP_Y[0] + HUMP_T, 20.0, 21.8)                          # strip under
 # --- front plate, comb, barbs
 STACK = PLATE_T + COMB_T                                    # tub nose sits this deep behind the plate face
 NOSE_T = 1.6
+NOSE_FOOT_Z = 8.0                                           # nose wall stands upright inside up to here
+WINDOW_Z = (14.8, 21.5)                                     # opening for the servo's front ear, heights on the plate face
 COMB_TOP_Z = 15.6                                           # comb tabs end between the two screw rows
 COMB_TAB_W = 12.0
 COMB_BAND = 7.5                                             # band along the slope
-TINE_A = math.radians(13.0)                                 # tines slope down to the floor
+TINE_A = math.radians(12.0)                                 # tines slope down to the floor
 TINE_TIP_Z = 0.25
 TINE_SLOT_Z = 9.0                   # PHOTO: slots in the plate's lower edge (dark gaps beside the forks in aws74)
 BEND_R = 1.6
@@ -172,7 +182,7 @@ SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
 PIN_PLAY = 0.12
 BOSS_END = 0.4          # nose bosses beyond the insert; the bore's tip is open to the inside
 TIP_WALL = 1.4
-FOOT_X, FOOT_Z = 7.3, 15.0      # PHOTO: the post has a wider foot on its right
+FOOT_X, FOOT_Z = 6.3, 15.0      # PHOTO: the post has a wider foot on its right
 EAR_POST, EAR_POST_L = 5.6, 4.6         # ear posts stand between the ears and the gear sector
 DRIVER_L = 16.0
 DRIVER_R = 1.35         # hole through the arm post for the driver of the servo's centre screw
@@ -184,18 +194,20 @@ FENCE_T, FENCE_H = 1.2, 4.0
 SW_SLOT = (8.0, 2.8)    # slider travel
 SW_END = (2.2, 4.4)     # wider ends of the slot, to push the glued switch out again
 WELL = 9.6              # half length of the wheel slots in the floor
-CURTAIN_X, CURTAIN_T, CURTAIN_Z = 11.0, 1.2, 27.0           # wall of the inner deck between the arm and the electronics
+CURTAIN_X, CURTAIN_T, CURTAIN_Z = 11.0, 1.2, 30.6           # wall of the inner deck between the arm and the electronics
 BLUNT = 1.0             # flat on edges that would end in a knife
-DECK_RIGHT_X, DECK_RIGHT_Y = 8.4, 34.0
+RAIL_IN = 4.0            # ESC rails in from its long edges
+IDLE_TEETH = (6, 9)     # arm gear teeth that bound its solid rear
+DECK_RIGHT_X, DECK_RIGHT_Y = 5.8, 31.8
 REST_W = 4.0
 WEB = 2.0
 BACKLASH = 0.2
 # cut in the middle of tooth gaps
-SECTOR_DEG = (-117.0, 27.0)
+SECTOR_DEG = (-117.0, 9.0)
 FAN_R = 20.0
 HUB_R = 4.0
 HEAD_SINK = 1.6         # counterbore of the servo centre screw
-HEAD_ROOM = 0.4
+SINK_R = 3.3
 FENCE_Y0 = WHEEL_Y + WHEEL_D / 2 + 1.5  # outer battery fence starts ahead of the wheel
 GEAR_FACE = 4.2         # the arm's beam joins the gear only behind this distance from the pivot
 TEETH, TOOTH_GAP, TOOTH_D = 18, 1.4, 1.2
