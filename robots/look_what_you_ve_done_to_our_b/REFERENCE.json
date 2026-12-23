@@ -13,10 +13,6 @@
   "look_what_you_ve_done_to_our_breakfast.aws71.webp": "front_right_iso",
   "look_what_you_ve_done_to_our_breakfast.aws74.webp": "front_left_iso"
  },
- "elevation": {
-  "look_what_you_ve_done_to_our_breakfast.aws68.webp": 25,
-  "look_what_you_ve_done_to_our_breakfast.aws74.webp": 35
- },
  "view_source": {
   "look_what_you_ve_done_to_our_breakfast.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
   "look_what_you_ve_done_to_our_breakfast.aws74.webp": "re-read 2026-12: front_left_iso (wedge lower left, right-side wheels near). Elevation 35, not 45: the round top-plate screw heads image as ellipses about 0.6 as tall as wide (sin 37 deg) and the wedge side face shows a full band; 45 would give 0.7 and less side face."
