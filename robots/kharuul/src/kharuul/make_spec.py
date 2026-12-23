@@ -59,7 +59,7 @@ def _corners():
 
 
 def parts():
-    fdm = dict(material="nylon", process="fdm")
+    fdm = {"material": "nylon", "process": "fdm"}
     out = [
         _made(
             "tray",

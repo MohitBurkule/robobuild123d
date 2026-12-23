@@ -46,7 +46,7 @@ def _one(solid, edge, radii):
     for r in radii:
         try:
             new = solid.fillet(r, [edge])
-        except Exception:  # noqa: BLE001 - OpenCascade refuses edges that ended or moved with an earlier fillet
+        except Exception:  # noqa: BLE001, S112 - OpenCascade refuses edges that ended or moved with an earlier fillet
             continue
         if new.is_valid and len(new.solids()) == 1 and _slivers(new) <= _slivers(solid):
             return new.solids()[0]
