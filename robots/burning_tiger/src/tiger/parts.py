@@ -116,7 +116,9 @@ def _lid_seat(b):
     # lid seat: the front wall and the middle of the rear wall stop under the lid, the side rims stand round its edge
     seat = box(-P.LID_X - P.FIT, P.LID_X + P.FIT, P.LID_Y0 - P.FIT, P.THRU, P.LID_Z, P.THRU)
     b -= fillet(seat.edges().filter_by(Axis.Y).group_by(Axis.Z)[0], P.CAV_CORNER_R)
-    return b - box(-P.LUG_X[1] - P.FIT, P.LUG_X[1] + P.FIT, -P.THRU * 2, y0 + 1, P.LID_Z, P.THRU)
+    w = P.SWITCH_BLOCK[0]
+    b -= box(-w - P.CORNER_R * 2, w + P.CORNER_R * 2, y0, P.LID_Y0, P.LID_Z, P.THRU)              # top of the switch block
+    return b - box(-w, w, -P.THRU * 2, P.LID_Y0, P.LID_Z, P.THRU)
 
 
 def _lid_post(x, y):
