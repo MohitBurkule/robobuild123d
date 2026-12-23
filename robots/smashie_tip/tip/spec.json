@@ -1,0 +1,1001 @@
+{
+ "name": "Tip (Smashie & Tip)",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "cluster": 2,
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Tip",
+  "source": "AWS wiki photos aws73, aws74, aws76"
+ },
+ "proven_design": {
+  "robot": "Smashie & Tip",
+  "source": "https://aws.fandom.com/wiki/Smashie_&_Tip"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/tip.aws74.webp",
+   "mask": "reference/tip.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/tip.aws76.webp",
+   "mask": "reference/tip.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "shell",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2f35a8",
+   "label": "shell: cheeks, deck, prongs, hooks and wheel wells in one print",
+   "print_orientation": "-z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "shell"
+    }
+   },
+   "volume_mm3": 16832.1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "floor",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2f35a8",
+   "label": "floor with the posts that carry servo, battery and gearmotors",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "floor"
+    }
+   },
+   "volume_mm3": 6592.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "strap",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17181a",
+   "label": "black strap across the back",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "strap"
+    }
+   },
+   "volume_mm3": 455.9,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "plate",
+   "kind": "weapon",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17181a",
+   "label": "tipping plate, hinged at its front edge",
+   "print_orientation": "-z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "plate"
+    }
+   },
+   "volume_mm3": 4995.9,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     10.9,
+     6.6
+    ],
+    "min": -14.1,
+    "max": 0,
+    "default": 0
+   },
+   "rotates_with": "plate",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo"
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17181a",
+   "label": "servo horn, pushes the plate up from below",
+   "print_orientation": "+y",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "horn"
+    }
+   },
+   "volume_mm3": 274.1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "pivot": [
+     -2.5,
+     -10.7,
+     8.299999999999999
+    ],
+    "min": -49.65,
+    "max": 0,
+    "default": 0
+   },
+   "rotates_with": "horn"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -8.0,
+    -22.05,
+    8.3
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "both ears stand between posts on the floor, a beam of the shell holds the case down",
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "the real Tip shows its parts through the opening whenever the plate is tipped up, as in all three photos"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    14.05,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the shell, through the inner wall into the wheel behind the cheek"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#e8b48c",
+   "label": "spoked wheel hub",
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "volume_mm3": 1284.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#e8b48c",
+   "label": "peach tyre",
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "volume_mm3": 2214.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_r"
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -14.05,
+    -43.0,
+    14.0
+   ],
+   "rot": [
+    90,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the shell, through the inner wall into the wheel behind the cheek"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#e8b48c",
+   "label": "spoked wheel hub",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "hub_l"
+    }
+   },
+   "volume_mm3": 1284.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#e8b48c",
+   "label": "peach tyre",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "volume_mm3": 2214.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_l"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    24.2,
+    -16.0,
+    7.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "boxed by floor ribs, the cheek and the deck above",
+   "exposed": true,
+   "exposed_reason": "the real Tip shows its parts through the opening whenever the plate is tipped up, as in all three photos"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0,
+    -43.7,
+    3.55
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed on the floor by the foam block under the gearmotors"
+  },
+  {
+   "id": "foam_block",
+   "kind": "other",
+   "material": "foam_tape",
+   "process": "sheet_cut",
+   "color": "#3a3a3a",
+   "label": "foam block between the receiver board and the gearmotors",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "foam_block"
+    }
+   },
+   "volume_mm3": 537.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "squeezed between the board and the gearmotors by the closed floor"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -15.0,
+    -1.6,
+    4.2
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "glued into a frame of floor ribs, its slider shows through the floor",
+   "tool_free": true,
+   "marked": true,
+   "label": "ON OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_floor_front_r",
+   "designation": "M2x6",
+   "at": [
+    30.0,
+    3.0,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_floor_mid_r",
+   "designation": "M2x6",
+   "at": [
+    22.8,
+    -31.6,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_floor_rear_r",
+   "designation": "M2x6",
+   "at": [
+    22.8,
+    -51.4,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_strap_r",
+   "designation": "M2x8",
+   "at": [
+    22.8,
+    -51.4,
+    22.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_hinge_r",
+   "designation": "M2x25",
+   "at": [
+    39.4,
+    10.9,
+    6.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "plate",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 25.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.6,
+    "grip": 18.3,
+    "tap_d": 1.6,
+    "thread_depth": 7.8
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock",
+   "rotates_with": "plate"
+  },
+  {
+   "id": "f_floor_front_l",
+   "designation": "M2x6",
+   "at": [
+    -30.0,
+    3.0,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_floor_mid_l",
+   "designation": "M2x6",
+   "at": [
+    -22.8,
+    -31.6,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_floor_rear_l",
+   "designation": "M2x6",
+   "at": [
+    -22.8,
+    -51.4,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_strap_l",
+   "designation": "M2x8",
+   "at": [
+    -22.8,
+    -51.4,
+    22.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_hinge_l",
+   "designation": "M2x25",
+   "at": [
+    -39.4,
+    10.9,
+    6.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "plate",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 25.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.6,
+    "grip": 18.3,
+    "tap_d": 1.6,
+    "thread_depth": 7.8
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock",
+   "rotates_with": "plate"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_r",
+   "from": "rx_esc.m1",
+   "to": "drive_r.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_l",
+   "from": "rx_esc.m2",
+   "to": "drive_l.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10
+  }
+ ],
+ "connections": [
+  {
+   "a": "floor",
+   "b": "shell",
+   "method": "screw",
+   "reason": "floor held by six M2 screws from below into bosses that hang from the deck and the cover"
+  },
+  {
+   "a": "strap",
+   "b": "shell",
+   "method": "screw",
+   "reason": "strap ties the two rear corners together with two M2 screws into the corner bosses"
+  },
+  {
+   "a": "plate",
+   "b": "shell",
+   "method": "pin",
+   "reason": "the two M2 hinge screws turn in plain bores of the cheeks and are locked in the plate's barrels",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "servo",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "both servo ears stand between posts that take the push of the horn",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "a beam of the shell lies on the servo case and stops it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "the foam block presses the 2.3 g board down on the floor between the motor posts"
+  },
+  {
+   "a": "foam_block",
+   "b": "rx_esc",
+   "method": "interlock",
+   "reason": "foam squeezed between the board and the gearmotors, friction keeps it in place"
+  },
+  {
+   "a": "battery",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "ribs of the floor on three sides, the cheek on the fourth, the deck above it"
+  },
+  {
+   "a": "switch",
+   "b": "floor",
+   "method": "glue",
+   "reason": "switch body bonded into its frame of ribs; only the push of a finger loads it"
+  },
+  {
+   "a": "drive_r",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "gearbox boxed by the inner wall, the cover and ribs; the floor posts push it up"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "drive_l",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "gearbox boxed by the inner wall, the cover and ribs; the floor posts push it up"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "horn",
+   "b": "plate",
+   "max_depth_mm": 14.0,
+   "reason": "the horn pushes the plate from below: it only turns while it lifts the plate, but the sweep turns one with the other held still"
+  }
+ ],
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "the plate rests down under gravity and stores no energy; the switch isolates the servo"
+ }
+}
