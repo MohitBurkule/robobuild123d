@@ -84,4 +84,5 @@ The earlier generated model was dropped. This one is parametric code in `src/lit
 - Mass is the tight limit: the pair shares 150 g, so one robot gets 75 g and this one is estimated at 74.7 g. The estimate range is 63 to 86 g, so weigh the real parts.
 - Equal radii where a vertical and a floor fillet meet gave zero-size triangles and an "open shell" blocker. The vertical one is now larger.
 - `hole()` cut on both sides leaves a 0.01 mm ring in the threaded part. Cutting the threaded part with `side="thread"` avoids it.
-- `mfg.sharp_internal_corner` reads r 0 on real 1.2 mm fillets when a convex corner is the next vertex, and flags M2 thread bores. Reported to the verify thread, not waived here.
+- `mfg.sharp_internal_corner` reads r 0 on real 1.2 mm fillets when a convex corner is the next vertex, and flags M2 thread bores. Fixed on dev in #281, nothing is waived here.
+- Motor wires were visible from behind between the switch bump and the rear wall. They now run low behind the wall before rising to the terminals.
