@@ -1,7 +1,7 @@
 """Projects the Bolt model through the solved photo cameras (pose/solved_cameras.json) and scores it on the photo masks.
 
-The gate in robot/checks/likeness.py uses orthographic cameras on a 30 degree grid; this uses each photo's own perspective
-camera, with no scaling or alignment, so it says whether the parts land where the photo shows them.
+The gate in robot/checks/likeness.py searches its own camera; this uses each camera solved from named points, with no
+scaling or alignment, so it says whether the parts land where the photo shows them.
 Run from the repo root: python3 robots/bolt/tools/photo_overlay.py   (writes compare/overlay_*.png)
 """
 import json
