@@ -11,9 +11,12 @@ SEAT_Z = P.FLOOR_Z + P.FLOOR_T
 def housing():
     leg0, leg1 = P.LEG_Y
     half = P.HOUSE_W / 2
-    outline = bd.Sketch() + bd.Pos(P.SHAFT_Y, (SEAT_Z + P.SHAFT_Z) / 2) * bd.Rectangle(2 * leg1, P.SHAFT_Z - SEAT_Z)
+    y, z = P.SHAFT_Y, P.SHAFT_Z
+    nose, chin = P.HOUSE_NOSE
+    side = [(y - leg1, SEAT_Z), (y - leg1, z), (y + nose, z), (y + chin, P.BELL_TOP + P.RUB), (y - leg0, P.BELL_TOP + P.RUB), (y - leg0, SEAT_Z)]
+    outline = bd.Sketch() + bd.make_face(bd.Polyline(*side, close=True))
     lobe = bd.Pos(P.SHAFT_Y, P.SHAFT_Z + P.HOUSE_TOP / 2) * bd.RectangleRounded(2 * P.HOUSE_LOBE, P.HOUSE_TOP, P.HOUSE_LOBE / 3)
-    outline += [lobe, bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(leg1)]
+    outline += [lobe, bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(nose)]
     web = prism(outline, P.MOTOR_X - half, P.MOTOR_X + half)
     window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
     window -= [bd.Rot(0, 0, a) * bd.Pos(leg1 / 2, 0) * bd.Rectangle(leg1, P.HOUSE_SPOKE) for a in (90, 210, 330)]

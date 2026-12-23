@@ -6,12 +6,6 @@ from robot.cad import gears
 from . import params as P
 from .solids import prism, rod
 
-# bar outline in its own frame, fishtail toward -v, claw toward +v (traced from the photos, unit = the end radius)
-TAIL = ((-0.11, 0.0), (-0.12, -0.58), (-0.24, -0.93), (0.0, -1.0), (0.22, -0.90), (0.12, -0.58), (0.11, 0.0))
-CLAW = ((-0.30, 0.0), (-0.62, 0.35), (-0.56, 0.72), (-0.25, 0.97), (0.12, 0.99), (0.36, 0.93), (0.30, 0.78), (0.02, 0.74),
-        (-0.14, 0.56), (0.0, 0.46), (0.36, 0.40), (0.40, 0.0))
-
-
 def _at_shaft(sk, turn=0.0):
     return bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Rot(0, 0, turn) * sk
 
@@ -34,11 +28,41 @@ def ring():
     return _sheet(_rounded([rim, *spokes, *lugs, bd.Circle(P.HUB_R)]), P.RING_X, P.RING_PHASE)
 
 
+def _sector(r0, r1, a0, a1):
+    """Piece of a ring between two radii and two angles (deg from +v, positive toward -u)."""
+    mid = (a0 + a1) / 2
+    ray = lambda r, a: bd.Vector(0, r).rotate(bd.Axis.Z, a)  # noqa: E731
+    inner = bd.ThreePointArc(ray(r0, a1), ray(r0, mid), ray(r0, a0))
+    outer = bd.ThreePointArc(ray(r1, a0), ray(r1, mid), ray(r1, a1))
+    return bd.make_face([bd.Line(ray(r0, a0), ray(r1, a0)), outer, bd.Line(ray(r1, a1), ray(r0, a1)), inner])
+
+
+def _tail():
+    """Straight arm toward -v that flares into a fishtail with a round end."""
+    w, e = P.TAIL_W / 2, P.TAIL_END_W / 2
+    flare = bd.make_face(bd.Polyline((w, 0), (w, -P.TAIL_FLARE), (e, -P.TAIL_R), (0, -P.TAIL_R - e), (-e, -P.TAIL_R), (-w, -P.TAIL_FLARE), (-w, 0), close=True))
+    return flare & bd.Circle(P.TAIL_R)
+
+
+def _claw():
+    """Hooked end toward +v: a crescent carried by an eye."""
+    eye = bd.Pos(*P.EYE_AT) * bd.Circle(P.EYE_R + P.EYE_RIM)
+    eye += bd.Pos(P.EYE_AT[0] / 2, P.EYE_AT[1] / 2) * bd.Rectangle(2 * P.EYE_R, P.EYE_AT[1])
+    return bd.Rot(0, 0, P.CLAW_TURN) * (_sector(P.CLAW_IN, P.CLAW_R, *P.CLAW_SPAN) + eye - bd.Pos(*P.EYE_AT) * bd.Circle(P.EYE_R))
+
+
+def _balanced(ends):
+    """Adds a disc to the hub and pushes it off centre until the bar balances on the shaft (it hides behind the gear)."""
+    at = bd.Vector(0, 0)
+    area = bd.Circle(P.BAR_HUB_R).area
+    for _ in range(P.BALANCE_STEPS):
+        whole = _rounded([*ends, bd.Circle(P.HUB_R), bd.Pos(at.X, at.Y) * bd.Circle(P.BAR_HUB_R)])
+        at -= whole.center(bd.CenterOf.MASS) * (whole.area / area)
+    return whole
+
+
 def bar():
-    tail = bd.make_face(bd.Polyline(*[(u * P.TAIL_R, v * P.TAIL_R) for u, v in TAIL], close=True))
-    pts = [(u * P.CLAW_R, v * P.CLAW_R) for u, v in CLAW]
-    claw = bd.make_face(bd.Spline(*pts) + bd.Line(pts[-1], pts[0]))
-    return _sheet(_rounded([tail, claw, bd.Circle(P.HUB_R)]), P.BAR_X, P.BAR_PHASE)
+    return _sheet(_balanced([_tail(), _claw()]), P.BAR_X, P.BAR_PHASE)
 
 
 def _bevel(z, mate, **kw):

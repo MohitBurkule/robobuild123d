@@ -21,5 +21,11 @@
  },
  "mask_thr": {
   "gyronino.aws76.webp": 12
+ },
+ "build": {
+  "gyronino.aws72.webp": {
+   "spec": "spec_aws72.json",
+   "why": "same robot, but the free-spinning weapon bar stopped with its fishtail up instead of down"
+  }
  }
 }

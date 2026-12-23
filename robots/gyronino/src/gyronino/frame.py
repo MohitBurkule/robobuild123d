@@ -68,7 +68,9 @@ def arm_r():
     plate = prism(outline - _arm_window(outline, 5.0), x0, x1) - block((-BIG, BIG), (-BIG, P.DEPTH), (0, BIG))
     flange = block((x0, P.FLANGE_X1), (P.DEPTH, P.DEPTH + P.FLANGE_T), (P.Z0 + 0.5, P.Z1))
     lip = block((x0, P.FLANGE_X1), (P.DEPTH - P.LIP, P.DEPTH + P.FLANGE_T), (P.Z1, P.Z1 + P.LIP_T))
-    return plate + flange + lip - rod(P.SHAFT_D / 2, -BIG, P.SHAFT_X[1], P.SHAFT_Y, P.SHAFT_Z)
+    toe_l, toe_h = P.ARM_TOE
+    toe = prism([(P.DEPTH, P.Z0 + 0.5), (P.DEPTH + toe_l, P.Z0 + toe_h / 2), (P.DEPTH + toe_l, P.Z0 + toe_h), (P.DEPTH, P.Z0 + toe_h)], x0, x1)
+    return plate + flange + toe + lip - rod(P.SHAFT_D / 2, -BIG, P.SHAFT_X[1], P.SHAFT_Y, P.SHAFT_Z)
 
 
 def end_plate():
@@ -86,7 +88,7 @@ def floor():
     z = (P.FLOOR_Z, P.FLOOR_Z + P.FLOOR_T)
     x0, x1 = P.FLOOR_X
     y0, y1 = P.FLOOR_Y
-    nose = P.HOUSE_W / 2 + P.SLIDE
+    nose = P.FOOT_W / 2 + 2 * P.WALL
     corners = [(x0, y0), (x1, y0), (x1, P.SHAFT_Y), (P.MOTOR_X + nose, y1), (P.MOTOR_X - nose, y1), (x0, P.SHAFT_Y)]
     plate = bd.Pos(0, 0, z[0]) * bd.extrude(bd.make_face(bd.Polyline(*corners, close=True)), z[1] - z[0])
     hub = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(P.MOTOR_HUB_R, BIG)

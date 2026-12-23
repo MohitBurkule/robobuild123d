@@ -23,7 +23,7 @@ WHITE, ORANGE, BLACK, BLUE, STEEL, PALE = "#e9ece6", "#e0713a", "#24262a", "#1f4
 
 def made(pid, kind, material, process, color, label, **kw):
     return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label, "at": list(P.origin(pid)),
-            "rot": [0, 0, 0], "shape": {"type": "model", "file": "src/build_gyronino.py", "params": {"part": pid}}, **kw}
+            "rot": kw.pop("rot", [0, 0, 0]), "shape": {"type": "model", "file": "src/build_gyronino.py", "params": {"part": pid}}, **kw}
 
 
 def printed(pid, kind, color, up, label, material="nylon", **kw):
@@ -60,10 +60,10 @@ def riding(pid):
     return {"parent": HOST[pid], "rotates_with": HOST[pid], "at": [0, 0, 0]}
 
 
-def rotors():
+def rotors(turn):
     return [
         weapon("ring", "disc", "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet", "ccw"),
-        weapon("bar", "bar", "bar weapon: claw at one end, fishtail at the other, one 3 mm sheet", "cw"),
+        weapon("bar", "bar", "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet", "cw", rot=[turn, 0, 0]),
         printed("gear_ring", "other", BLACK, "-x", "bevel gear 24T on the ring", **riding("gear_ring")),
         printed("gear_bar", "other", BLACK, "+x", "bevel gear 24T with the hub of the bar", **riding("gear_bar")),
         printed("pinion", "other", BLACK, "+z", "bevel pinion 14T on the motor shaft", rot=FROM_MOTOR, **riding("pinion")),
@@ -121,9 +121,10 @@ def insert(pid, host, at, axis):
                   parent=HOST[host])
 
 
-def main():
+def write(name, turn):
+    """One spec file; `turn` = how far (deg) the bar has been spun from the angle it is drawn at."""
     fasteners, inserts, links = joints.spec()
-    parts = frame() + rotors() + shaft_parts() + bought_parts()
+    parts = frame() + rotors(turn) + shaft_parts() + bought_parts()
     parts += [insert(*i) for i in inserts]
     link = lambda a, b, method, reason, **kw: {"a": a, "b": b, "method": method, "reason": reason, **kw}  # noqa: E731
     connections = [link(a, b, "screw", f"{len(s)}x {s[0].size} {s[0].head} screws clamp {a} to {b}") for (a, b), s in links.items()]
@@ -164,9 +165,10 @@ def main():
         "reference": [{"image": f"reference/gyronino.aws{n}.webp", "mask": f"reference/gyronino.aws{n}_mask.png", "view": "iso", "approximate": True}
                       for n in (72, 74, 76)],
     }
-    (HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
-    print(len(parts), "parts", len(fasteners), "screws")
+    (HERE / name).write_text(json.dumps(spec, indent=1) + "\n")
+    print(name, len(parts), "parts", len(fasteners), "screws")
 
 
 if __name__ == "__main__":
-    main()
+    write("spec.json", 0)
+    write("spec_aws72.json", P.BAR_TURN_72)

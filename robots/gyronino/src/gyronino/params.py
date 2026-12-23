@@ -6,15 +6,22 @@ ring diameter. [part] = given by a bought part. Everything else follows from tho
 from robot.cad import gears
 
 # ---------------------------------------------------------------- shaft line and weapons
-SHAFT_Y, SHAFT_Z = 68.0, 46.0        # [photo] cross shaft centre
-RING_R, RING_IN = 26.0, 21.0         # [photo] ring weapon rim
+SHAFT_Y, SHAFT_Z = 70.5, 48.0        # [photo] cross shaft centre
+RING_R, RING_IN = 26.0, 20.8         # [photo] ring weapon rim
 RING_LUG = 2.0                       # [photo] tooth lugs stand this far out of the rim
 RING_PHASE = 20.0                    # [photo] spoke angle from vertical
 SHEET = 3.0                          # steel sheet of both weapons
-CLAW_R, TAIL_R = 38.0, 41.0          # [photo] bar: claw end and fishtail end radii
-BAR_PHASE = 52.0                     # [photo] fishtail forward and down
+CLAW_R, CLAW_IN = 39.0, 34.0         # [photo] bar, hooked end: outer and inner radius of the crescent
+CLAW_SPAN = (-48.0, 16.0)            # [photo] from its cutting tip to its heel, deg
+CLAW_TURN = 0.0                      # [photo] hook against the fishtail, off the straight line
+EYE_AT, EYE_R, EYE_RIM = (4.5, 24.5), 7.2, 3.2     # [photo] the eye that carries the crescent
+TAIL_R, TAIL_FLARE = 44.5, 31.0      # [photo] fishtail: end radius, where the flare starts
+TAIL_W, TAIL_END_W = 9.0, 20.0       # [photo] arm and end widths
+BAR_HUB_R, BALANCE_STEPS = 14.0, 12  # hub disc, hidden behind the gear; its offset balances the bar
+BAR_PHASE = 67.0                     # [photo] fishtail forward and down
+BAR_TURN_72 = 87.0                  # [photo] AWS 72 shows the bar spun on by this much
 RUB = 1.0                            # running gap of a weapon to anything that stands still
-MODULE, Z_GEAR, Z_PINION = 1.5, 24, 14  # [photo] about 22-24 teeth on a 36 mm bevel gear
+MODULE, Z_GEAR, Z_PINION = 1.4, 24, 14  # [photo] about 22-24 teeth on a 36 mm bevel gear
 FACE, WEB = 5.0, 2.0                 # tooth length along the cone, solid web behind the teeth
 
 SHAFT_D = 5.0                        # [part] MR85ZZ bore
@@ -30,7 +37,7 @@ GEAR_FRONT = GEAR_HEEL * _TOE        # its inner (toe) face
 
 RING_X = 0.0                         # mid plane of the ring
 MOTOR_X = RING_X - SHEET / 2 - GEAR_BACK           # ring is bolted to the back of gear 1; the pinion axis follows
-HUB_L = 6.0                          # [photo] boss that sets the bar outboard of gear 2
+HUB_L = 8.4                          # [photo] boss that sets the bar outboard of gear 2
 BAR_X = MOTOR_X - GEAR_BACK - HUB_L - SHEET / 2
 HUB_R = 11.6                         # screw circle + edge
 HUB_BOLT_R, HUB_BOLTS = 8.6, 4       # M2 through the sheet into the gear
@@ -40,16 +47,16 @@ BOSS_HALF = GEAR_FRONT - RUB                       # housing boss between the ge
 
 # ---------------------------------------------------------------- body
 WALL = 1.8
-X_R, X_L = 24.0, -53.0               # [photo] pods
-DEPTH = 34.0                         # [photo] fore-aft size of the box
-Z0, Z1 = 2.5, 38.0                   # [photo] box bottom and top
-CHAMFER_Y, CHAMFER_Z = 13.0, 21.0    # [photo] rear top corner cut: from (0, CHAMFER_Z) to (CHAMFER_Y, Z1)
+X_R, X_L = 30.0, -52.0               # [photo] pods
+DEPTH = 39.5                         # [photo] fore-aft size of the box
+Z0, Z1 = 3.5, 38.0                   # [photo] box bottom and top
+CHAMFER_Y, CHAMFER_Z = 13.8, 15.5    # [photo] rear top corner cut: from (0, CHAMFER_Z) to (CHAMFER_Y, Z1)
 END_T, REAR_T = 2.4, 2.0             # orange end plate and rear plate
 SLOT_X = (BAR_X - SHEET / 2 - RUB - 0.6, BAR_X + SHEET / 2 + RUB + 0.6)
 SLOT_Y = SHAFT_Y - TAIL_R - RUB - 0.6              # the bar sweeps through a slot in the front of the box
 ARM_T = 6.0                          # right arm thickness along the shaft
 ARM_L_T = 5.0                        # left arm plate, flush with the side of the box
-ARM_TIP_R, CAP_R = 7.0, 5.6                      # [photo]
+ARM_TIP_R, CAP_R = 6.2, 5.6                      # [photo]
 SCREW_FLOOR = 2.5                    # arm material between the M3 shaft screw head and the shaft end
 M3_K = 3.0                           # [part] ISO 4762 M3 head height
 SHAFT_X = (X_L + M3_K + SCREW_FLOOR, ARM_R_X + ARM_T - SCREW_FLOOR)
@@ -58,7 +65,7 @@ FLANGE_T, FLANGE_X1 = 3.4, 21.0      # right arm root flange on the front of the
 # ---------------------------------------------------------------- floor, motor, housing
 FLOOR_Z, FLOOR_T = 4.5, 2.0          # floor plate under motor and housing; the right foot runs below it
 FLOOR_X = (-26.5, -5.0)              # as wide as the housing base
-FLOOR_Y = (22.0, SHAFT_Y + 19.6)     # its rear end laps under the box, in a step of the box floor
+FLOOR_Y = (22.0, SHAFT_Y + 11.0)     # its rear end laps under the box, in a step of the box floor
 SKID_X, SKID = (-46.0, 17.0), 6.0    # two pads under the rear of the box
 MOTOR_L, MOTOR_BASE = 18.5, 9.25     # [part] bbb_be1806: base face to bell cap, base to its own origin
 MOTOR_BASE_R, BELL_R = 9.5, 11.5     # [part]
@@ -67,19 +74,20 @@ MOTOR_Z = FLOOR_Z + FLOOR_T + MOTOR_BASE
 BELL_TOP = MOTOR_Z - MOTOR_BASE + MOTOR_L
 LEG_Y = (BELL_R + RUB + 0.3, 19.6)   # housing legs, measured from the shaft, either side of the bell
 HOUSE_W = 10.0                       # housing width along the shaft (between the two gears)
-HOUSE_TOP = 21.0                     # [photo] orange top above the shaft
-HOUSE_LOBE = 12.0                    # [photo] half width of that top
+HOUSE_TOP = 23.3                     # [photo] orange top above the shaft
+HOUSE_NOSE = (18.5, 9.0)             # [photo] front edge of the housing: at the shaft line, and above the bell
+HOUSE_LOBE = 14.9                    # [photo] half width of that top
 
 # ---------------------------------------------------------------- feet and horns
-FOOT_R_TIP = (-16.0, 101.0)          # [photo]
-FOOT_L_TIP = (-51.0, 82.0)           # [photo]
-FOOT_W, FOOT_TIP_W, FOOT_H = 7.6, 3.4, 8.0         # [photo]
+FOOT_R_TIP = (-17.5, 106.0)          # [photo]
+FOOT_L_TIP = (-51.5, 87.0)           # [photo]
+FOOT_W, FOOT_TIP_W, FOOT_H = 7.0, 3.4, 8.0         # [photo]
 FOOT_R_Y = (52.0, FLOOR_Y[1])        # straight root under the floor plate, then the taper to the tip
 FOOT_R_T = 3.0                       # sole thickness under the plate
 FOOT_L_Y = (DEPTH + 1.0, DEPTH + 19.0)
-HORN_X = (-11.0, -27.0)              # [photo]
-HORN_Z = 55.0                        # [photo]
-HORN_W, HORN_Y = 3.2, (20.0, 30.0)
+HORN_X = (-11.4, -22.4)              # [photo]
+HORN_Z = 57.0                        # [photo]
+HORN_W, HORN_Y = 3.2, (18.0, 32.0)
 
 INSERT_L, INSERT_BOSS_R = 4.0, 3.6   # [part] M2 x 4 heat-set insert and the boss it needs
 
@@ -89,6 +97,7 @@ HORN_BASE, HORN_BOLT = 2.0, 3.6
 FLOOR_BOLTS = ((-22.5, 27.5), (-9.0, 27.5))
 HOUSE_BASE_X, HOUSE_BASE_H, HOUSE_BOLT = 10.0, 15.0, 6.2             # half width and height of the wide foot of the housing
 ARM_BOLTS = ((13.5, 10.5), (13.5, 31.5), (18.5, 21.0))
+ARM_TOE = (8.5, 9.0)               # [photo] low front corner of the right arm: length, top above the box bottom
 FOOT_L_BOLTS = ((40.0, 7.0), (49.0, 7.0))
 SWITCH_AT, SWITCH_BOLT = (13.0, 20.0), 7.5                           # [part] ears on 15 mm
 SWITCH_FLANGE, SWITCH_FLANGE_Z = 0.5, 1.75                            # [part] flange thickness, its underside above the origin

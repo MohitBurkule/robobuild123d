@@ -275,8 +275,8 @@
    "label": "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet",
    "at": [
     0.0,
-    68.0,
-    46.0
+    70.5,
+    48.0
    ],
    "rot": [
     0,
@@ -300,8 +300,8 @@
     ],
     "pivot": [
      0,
-     68.0,
-     46.0
+     70.5,
+     48.0
     ],
     "min": 0,
     "max": 360
@@ -331,11 +331,11 @@
    "material": "hardox",
    "process": "laser",
    "color": "#b9bec4",
-   "label": "bar weapon: claw at one end, fishtail at the other, one 3 mm sheet",
+   "label": "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet",
    "at": [
     0.0,
-    68.0,
-    46.0
+    70.5,
+    48.0
    ],
    "rot": [
     0,
@@ -359,8 +359,8 @@
     ],
     "pivot": [
      0,
-     68.0,
-     46.0
+     70.5,
+     48.0
     ],
     "min": 0,
     "max": 360
@@ -768,8 +768,8 @@
    "kind": "weapon_motor",
    "catalog": "bbb_be1806_2300kv__fixed",
    "at": [
-    -15.619585439184567,
-    68.0,
+    -14.81161307657226,
+    70.5,
     15.75
    ],
    "rot": [
@@ -787,8 +787,8 @@
    "kind": "other",
    "catalog": "bbb_be1806_2300kv__bell",
    "at": [
-    -15.619585439184567,
-    68.0,
+    -14.81161307657226,
+    70.5,
     15.75
    ],
    "rot": [
@@ -808,8 +808,8 @@
      1
     ],
     "pivot": [
-     -15.619585439184567,
-     68.0,
+     -14.81161307657226,
+     70.5,
      15.75
     ],
     "min": 0,
@@ -855,7 +855,7 @@
    "at": [
     -30.5,
     11.5,
-    9.899999999999999
+    10.899999999999999
    ],
    "rot": [
     0,
@@ -871,7 +871,7 @@
    "catalog": "bbb_brushless_esc_20a",
    "at": [
     -20.0,
-    30.1,
+    35.6,
     22.0
    ],
    "rot": [
@@ -888,11 +888,11 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     -15.0,
-    8.962509282229307,
-    27.61690466653053
+    9.542557363121553,
+    25.129231483952115
    ],
    "rot": [
-    52.5946,
+    58.4778,
     0.0,
     0
    ],
@@ -923,9 +923,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    22.0,
+    28.0,
     4.5,
-    7.0
+    8.0
    ],
    "rot": [
     -0.0,
@@ -940,9 +940,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    22.0,
-    29.5,
-    7.0
+    28.0,
+    35.0,
+    8.0
    ],
    "rot": [
     -0.0,
@@ -957,8 +957,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    22.0,
-    29.5,
+    28.0,
+    35.0,
     33.5
    ],
    "rot": [
@@ -974,8 +974,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    22.0,
-    14.0,
+    28.0,
+    14.8,
     33.5
    ],
    "rot": [
@@ -991,12 +991,12 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -45.0,
-    8.088715665954393,
-    28.285099784858406
+    -44.0,
+    8.604875718142937,
+    25.704342892872333
    ],
    "rot": [
-    -52.5946,
+    -58.4778,
     180.0,
     0
    ],
@@ -1008,12 +1008,12 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    15.0,
-    8.088715665954393,
-    28.285099784858406
+    21.0,
+    8.604875718142937,
+    25.704342892872333
    ],
    "rot": [
-    -52.5946,
+    -58.4778,
     180.0,
     0
    ],
@@ -1025,8 +1025,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -24.6,
-    23.0,
+    -20.5,
+    25.0,
     36.0
    ],
    "rot": [
@@ -1042,8 +1042,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -17.4,
-    23.0,
+    -13.299999999999999,
+    25.0,
     36.0
    ],
    "rot": [
@@ -1093,8 +1093,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -21.819585439184568,
-    51.6,
+    -21.01161307657226,
+    54.3,
     8.5
    ],
    "rot": [
@@ -1110,42 +1110,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -9.419585439184566,
-    51.6,
-    8.5
-   ],
-   "rot": [
-    -0.0,
-    0.0,
-    0
-   ],
-   "label": "M2 insert",
-   "rotates_with": "fixed"
-  },
-  {
-   "id": "i_house2",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "at": [
-    -21.819585439184568,
-    84.4,
-    8.5
-   ],
-   "rot": [
-    -0.0,
-    0.0,
-    0
-   ],
-   "label": "M2 insert",
-   "rotates_with": "fixed"
-  },
-  {
-   "id": "i_house3",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "at": [
-    -9.419585439184566,
-    84.4,
+    -8.611613076572258,
+    54.3,
     8.5
    ],
    "rot": [
@@ -1162,7 +1128,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     13.5,
-    32.0,
+    37.5,
     10.5
    ],
    "rot": [
@@ -1179,7 +1145,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     13.5,
-    32.0,
+    37.5,
     31.5
    ],
    "rot": [
@@ -1196,7 +1162,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     18.5,
-    32.0,
+    37.5,
     21.0
    ],
    "rot": [
@@ -1212,7 +1178,7 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -46.0,
+    -45.0,
     40.0,
     7.0
    ],
@@ -1229,7 +1195,7 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -46.0,
+    -45.0,
     49.0,
     7.0
    ],
@@ -1264,7 +1230,7 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -34.23917087836914,
+    -34.52322615314452,
     8.081356538758811,
     2.9413732326007533
    ],
@@ -1300,7 +1266,7 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -34.23917087836914,
+    -34.52322615314452,
     -2.9413732326007533,
     8.081356538758811
    ],
@@ -1336,7 +1302,7 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -34.23917087836914,
+    -34.52322615314452,
     -8.081356538758811,
     -2.9413732326007533
    ],
@@ -1372,7 +1338,7 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -34.23917087836914,
+    -34.52322615314452,
     2.9413732326007533,
     -8.081356538758811
    ],
@@ -1425,9 +1391,9 @@
    "id": "s_end0",
    "designation": "M2x6",
    "at": [
-    26.4,
+    32.4,
     4.5,
-    7.0
+    8.0
    ],
    "dir": [
     -1.0,
@@ -1461,9 +1427,9 @@
    "id": "s_end1",
    "designation": "M2x6",
    "at": [
-    26.4,
-    29.5,
-    7.0
+    32.4,
+    35.0,
+    8.0
    ],
    "dir": [
     -1.0,
@@ -1497,8 +1463,8 @@
    "id": "s_end2",
    "designation": "M2x6",
    "at": [
-    26.4,
-    29.5,
+    32.4,
+    35.0,
     33.5
    ],
    "dir": [
@@ -1533,8 +1499,8 @@
    "id": "s_end3",
    "designation": "M2x6",
    "at": [
-    26.4,
-    14.0,
+    32.4,
+    14.8,
     33.5
    ],
    "dir": [
@@ -1569,14 +1535,14 @@
    "id": "s_rear0",
    "designation": "M2x6",
    "at": [
-    -45.0,
-    4.9113,
-    30.7149
+    -44.0,
+    5.1951,
+    27.7957
    ],
    "dir": [
     0.0,
-    0.794358,
-    -0.60745
+    0.852438,
+    -0.522829
    ],
    "through": [
     "rear_plate"
@@ -1605,14 +1571,14 @@
    "id": "s_rear1",
    "designation": "M2x6",
    "at": [
-    15.0,
-    4.9113,
-    30.7149
+    21.0,
+    5.1951,
+    27.7957
    ],
    "dir": [
     0.0,
-    0.794358,
-    -0.60745
+    0.852438,
+    -0.522829
    ],
    "through": [
     "rear_plate"
@@ -1641,8 +1607,8 @@
    "id": "s_horn0",
    "designation": "M2x6",
    "at": [
-    -24.6,
-    23.0,
+    -20.5,
+    25.0,
     40.0
    ],
    "dir": [
@@ -1677,8 +1643,8 @@
    "id": "s_horn1",
    "designation": "M2x6",
    "at": [
-    -17.4,
-    23.0,
+    -13.3,
+    25.0,
     40.0
    ],
    "dir": [
@@ -1789,8 +1755,8 @@
    "id": "s_motor0",
    "designation": "M2x5",
    "at": [
-    -9.6196,
-    68.0,
+    -8.8116,
+    70.5,
     4.5
    ],
    "dir": [
@@ -1827,8 +1793,8 @@
    "id": "s_motor1",
    "designation": "M2x5",
    "at": [
-    -21.6196,
-    68.0,
+    -20.8116,
+    70.5,
     4.5
    ],
    "dir": [
@@ -1865,8 +1831,8 @@
    "id": "s_motor2",
    "designation": "M2x8",
    "at": [
-    -15.6196,
-    76.0,
+    -14.8116,
+    78.5,
     1.5
    ],
    "dir": [
@@ -1904,8 +1870,8 @@
    "id": "s_motor3",
    "designation": "M2x8",
    "at": [
-    -15.6196,
-    60.0,
+    -14.8116,
+    62.5,
     1.5
    ],
    "dir": [
@@ -1943,8 +1909,8 @@
    "id": "s_house0",
    "designation": "M2x6",
    "at": [
-    -21.8196,
-    51.6,
+    -21.0116,
+    54.3,
     4.5
    ],
    "dir": [
@@ -1981,8 +1947,8 @@
    "id": "s_house1",
    "designation": "M2x6",
    "at": [
-    -9.4196,
-    51.6,
+    -8.6116,
+    54.3,
     4.5
    ],
    "dir": [
@@ -2016,87 +1982,11 @@
    "removable": true
   },
   {
-   "id": "s_house2",
-   "designation": "M2x6",
-   "at": [
-    -21.8196,
-    84.4,
-    4.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "i_house2",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "head",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 2.0
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_house3",
-   "designation": "M2x6",
-   "at": [
-    -9.4196,
-    84.4,
-    4.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "i_house3",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "head",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 2.0
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
-  },
-  {
    "id": "s_arm0",
    "designation": "M2x8",
    "at": [
     13.5,
-    37.4,
+    42.9,
     10.5
    ],
    "dir": [
@@ -2132,7 +2022,7 @@
    "designation": "M2x8",
    "at": [
     13.5,
-    37.4,
+    42.9,
     31.5
    ],
    "dir": [
@@ -2168,7 +2058,7 @@
    "designation": "M2x8",
    "at": [
     18.5,
-    37.4,
+    42.9,
     21.0
    ],
    "dir": [
@@ -2203,7 +2093,7 @@
    "id": "s_foot_l0",
    "designation": "M2x8",
    "at": [
-    -53.0,
+    -52.0,
     40.0,
     7.0
    ],
@@ -2241,7 +2131,7 @@
    "id": "s_foot_l1",
    "designation": "M2x8",
    "at": [
-    -53.0,
+    -52.0,
     49.0,
     7.0
    ],
@@ -2280,8 +2170,8 @@
    "designation": "M3x8",
    "at": [
     9.0,
-    68.0,
-    46.0
+    70.5,
+    48.0
    ],
    "dir": [
     -1.0,
@@ -2316,9 +2206,9 @@
    "id": "s_shaft_l",
    "designation": "M3x8",
    "at": [
-    -50.0,
-    68.0,
-    46.0
+    -49.0,
+    70.5,
+    48.0
    ],
    "dir": [
     1.0,
@@ -2354,8 +2244,8 @@
    "designation": "M2x6",
    "at": [
     1.5,
-    76.0814,
-    48.9414
+    78.5814,
+    50.9414
    ],
    "dir": [
     -1.0,
@@ -2386,18 +2276,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_bar0",
    "designation": "M2x6",
    "at": [
-    -39.2392,
-    76.0814,
-    48.9414
+    -39.5232,
+    78.5814,
+    50.9414
    ],
    "dir": [
     1.0,
@@ -2428,18 +2322,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_ring1",
    "designation": "M2x6",
    "at": [
     1.5,
-    65.0586,
-    54.0814
+    67.5586,
+    56.0814
    ],
    "dir": [
     -1.0,
@@ -2470,18 +2368,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_bar1",
    "designation": "M2x6",
    "at": [
-    -39.2392,
-    65.0586,
-    54.0814
+    -39.5232,
+    67.5586,
+    56.0814
    ],
    "dir": [
     1.0,
@@ -2512,18 +2414,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_ring2",
    "designation": "M2x6",
    "at": [
     1.5,
-    59.9186,
-    43.0586
+    62.4186,
+    45.0586
    ],
    "dir": [
     -1.0,
@@ -2554,18 +2460,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_bar2",
    "designation": "M2x6",
    "at": [
-    -39.2392,
-    59.9186,
-    43.0586
+    -39.5232,
+    62.4186,
+    45.0586
    ],
    "dir": [
     1.0,
@@ -2596,18 +2506,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_ring3",
    "designation": "M2x6",
    "at": [
     1.5,
-    70.9414,
-    37.9186
+    73.4414,
+    39.9186
    ],
    "dir": [
     -1.0,
@@ -2638,18 +2552,22 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_bar3",
    "designation": "M2x6",
    "at": [
-    -39.2392,
-    70.9414,
-    37.9186
+    -39.5232,
+    73.4414,
+    39.9186
    ],
    "dir": [
     1.0,
@@ -2680,10 +2598,14 @@
    "tool": "hex1.3",
    "material": "steel",
    "removable": true,
-   "waive": {
-    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
-    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
-   }
+   "access_before": [
+    "arm_r",
+    "body",
+    "housing",
+    "shaft",
+    "floor",
+    "motor"
+   ]
   },
   {
    "id": "s_switch0",
@@ -2862,20 +2784,6 @@
   },
   {
    "a": "i_house1",
-   "b": "housing",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its boss in the print",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "i_house2",
-   "b": "housing",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its boss in the print",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "i_house3",
    "b": "housing",
    "method": "press_fit",
    "reason": "heat-set insert melted into its boss in the print",
@@ -3141,14 +3049,14 @@
    "b": "gear_ring",
    "teeth_a": 14,
    "teeth_b": 24,
-   "module": 1.5
+   "module": 1.4
   },
   {
    "a": "pinion",
    "b": "gear_bar",
    "teeth_a": 14,
    "teeth_b": 24,
-   "module": 1.5
+   "module": 1.4
   }
  ],
  "wires": [

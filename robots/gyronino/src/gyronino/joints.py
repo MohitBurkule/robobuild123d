@@ -75,8 +75,6 @@ def floor():
     leg = sum(P.LEG_Y) / 2
     out += [Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y - leg, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "housing")
             for i, sx in enumerate((-1, 1))]
-    out.append(Screw("s_nose", (P.MOTOR_X, P.SHAFT_Y + leg, P.FLOOR_Z - P.FOOT_R_T), UP, "M2x10", "csk", "foot_r", P.FLOOR_T + P.FOOT_R_T, "housing",
-                     also="floor"))
     return out
 
 
