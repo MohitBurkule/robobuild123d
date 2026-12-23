@@ -70,17 +70,14 @@ def _fork_side(n, s):
     seat = P.CLIP_X1 - HEAD_SUNK
     out = [Screw(f"s_axle_{n}", f"M3x{P.AXLE_LEN:.0f}", (s * P.AXLE_HEAD_X, P.FRONT_Y, P.AXLE_Z), (-s, 0, 0), (f"pulleyf_{n}",), f"pod_{n}",
                  P.AXLE_HEAD_X - P.DOME_X1, "the idler axle: runs along the wheel axis and is threaded into the barrel", tool="hex2",
-                 sunk=P.WHEEL_X1 - P.AXLE_HEAD_X, static=True)]
+                 sunk=P.WHEEL_X1 - P.AXLE_HEAD_X, static=True, extra=(("access_before", [f"guard_{n}"]),))]
     for k, (y, z) in enumerate(P.FORK_BOLTS):
         out.append(Screw(f"s_fork_{n}{k}", "M2x6", (s * seat, y, z), (-s, 0, 0), (f"clip_{n}", f"fork_{n}"), f"nut_fork_{n}{k}",
                          2 * cheek + P.FORK_T - HEAD_SUNK - NUT_SUNK, "pins the fork root in the slot of the clip", "through", HEAD_SUNK))
-    top = P.CLIP[-1][1] - JAW_SUNK
-    out.append(Screw(f"s_jaw_{n}", "M2x16", (s * P.FORK_X, P.CLIP_SCREW_Y, top), DOWN, (f"clip_{n}",), f"nut_jaw_{n}",
-                     top - P.CLIP[0][1] - NUT_SUNK, "closes the open jaw of the clip behind the barrel neck", "through", JAW_SUNK))
     return out
 
 
-HEAD_SUNK, NUT_SUNK, JAW_SUNK = 1.4, 1.7, 0.6
+HEAD_SUNK, NUT_SUNK = 1.4, 1.7
 
 
 def _weapon():
@@ -88,11 +85,11 @@ def _weapon():
     face = P.GAP_X + P.UP_T
     out = [Screw(f"s_stator{k}", "M2x5", (face, wy + y, wz + z), (-1, 0, 0), ("pod_r",), "wm_stator", P.UP_T, "GR1507 base cross to the right upright", "through")
            for k, (y, z) in enumerate(bolt_circle((P.BASE_PCR, 4, 0.0), WM_ROLL))]
-    out += [Screw(f"s_cup{k}", "M2x3", (P.CUP_X0, wy + y, wz + z), (1, 0, 0), ("cup",), "wm_bell", P.CUP_CAP, "cup cap to the bell's own four taps",
+    out += [Screw(f"s_cup{k}", "M2x5", (P.CUP_X0, wy + y, wz + z), (1, 0, 0), ("cup",), "wm_bell", P.CUP_CAP, "cup cap to the bell's own four taps",
                   "through", extra=(("grade", "12.9"), ("access_before", ["pod_l", "bearing"])))
             for k, (y, z) in enumerate(bolt_circle((P.CAP_PCR, 4, P.CAP_PHASE), WM_ROLL))]
-    out += [Screw(f"s_disc{k}", "M2x8", (P.DISC_X0 + P.DISC_T + P.RING_T, wy + y, wz + z), (-1, 0, 0), ("ring", "disc", "cup"), f"nut_disc{k}",
-                  P.RING_T + P.DISC_T + P.CUP_FLANGE, "clamps ring, disc and cup flange together", "through")
+    out += [Screw(f"s_disc{k}", "M2x8", (P.DISC_X0 - P.CUP_FLANGE, wy + y, wz + z), (1, 0, 0), ("cup", "disc", "ring"), f"nut_disc{k}",
+                  P.RING_T + P.DISC_T + P.CUP_FLANGE, "clamps cup flange, disc and ring together", "through", extra=(("access_before", ["pod_l", "bearing"]),))
             for k, (y, z) in enumerate(ear_spots())]
     y, z = P.KNOB
     return out + [Screw("s_rod", "M2x30", (face, y, z), (-1, 0, 0), ("pod_r", "rod", "pod_l"), "nut_rod", 2 * face, "ties the tops of the uprights over the spacer tube", "through")]

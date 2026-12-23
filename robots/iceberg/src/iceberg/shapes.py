@@ -51,8 +51,8 @@ TURN = 40.0         # degrees of turn from which an inside corner needs a radius
 EPS = 0.01
 
 
-def inside_corners(solid):
-    """Straight or curved concave edges turning by more than TURN."""
+def inside_corners(solid, turn=TURN):
+    """Straight or curved concave edges turning by more than `turn`."""
     faces = {}
     for f in solid.faces():
         for e in f.edges():
@@ -64,7 +64,7 @@ def inside_corners(solid):
         (e, f1), (_, f2) = pair
         p = e.position_at(0.5)
         n1, n2 = f1.normal_at(p), f2.normal_at(p)
-        if n1.get_angle(n2) < TURN:
+        if n1.get_angle(n2) < turn:
             continue
         u = n1.cross(e.tangent_at(0.5))
         if not f1.is_inside(p + u * EPS, EPS / 10):
@@ -74,7 +74,7 @@ def inside_corners(solid):
     return out
 
 
-def soften(solid, r=P.CORNER_R):
+def soften(solid, r=P.CORNER_R, turn=TURN):
     """Round every inside corner in one kernel call; edge sets the kernel refuses are bisected."""
     def tried(group):
         try:
@@ -85,7 +85,7 @@ def soften(solid, r=P.CORNER_R):
         good = len(found) == 1 and found[0].is_valid and 0 < found[0].volume - solid.volume < solid.volume / 5
         return found[0] if good else None
 
-    best, taken, queue = solid, [], [inside_corners(solid)]
+    best, taken, queue = solid, [], [inside_corners(solid, turn)]
     while queue:
         group = queue.pop(0)
         new = tried(taken + group) if group else None

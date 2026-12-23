@@ -1,12 +1,12 @@
 """Solids of every made part. Side parts are drawn on the right (+x) and mirrored; rotor parts are drawn about the weapon axis."""
 
-from math import cos, pi, radians, sin
+from math import atan2, cos, hypot, pi, radians, sin
 
 import build123d as b
 
 from . import params as P
 from .screws import bolt_circle, ear_spots
-from .shapes import box, cut, flip, fuse, inside_corners, one, rod, soften, xy, yz
+from .shapes import box, cut, flip, fuse, inside_corners, one, rod, soften, xy, yz, TURN
 
 X, Z = (1, 0, 0), (0, 0, 1)
 FAR = 60.0
@@ -28,13 +28,13 @@ def _plate(z0):
     slot = P.STEP_X
     right = [(slot, P.CENTRE_Y1), (slot, front), (step, front), (step, P.PLATE_POD_Y1), (pod, P.PLATE_POD_Y1), (pod, P.PLATE_Y1),
              (P.WING_X, P.PLATE_Y1), (P.WING_X, P.WING_Y[0]), (P.SIDE_X, P.WING_Y[0]), (P.SIDE_X, P.REAR_Y0)]
-    return xy(_mirror_outline(right), z0, z0 + P.PLATE_T, P.PLATE_R / 2)
+    return xy(_mirror_outline(right), z0, z0 + P.PLATE_T, P.PLATE_R)
 
 
 def deck():
     (x, y, _), (l, w) = P.SWITCH_AT, P.SWITCH_SLOT
     lever = box(x - l / 2, x + l / 2, y - w / 2, y + w / 2, 0, FAR)
-    return cut(_plate(P.FRAME_Z1), lever.fillet(w / 4, lever.edges().filter_by(b.Axis.Z)), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE_AT, 0), Z, FAR))
+    return cut(_plate(P.FRAME_Z1), lever.fillet(P.CORNER_R, lever.edges().filter_by(b.Axis.Z)), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE_AT, 0), Z, FAR))
 
 
 def floor():
@@ -50,57 +50,50 @@ def _walls():
 
 
 def _motor_seat(s):
-    """Two rails under the gearmotor and the rib in front of it; the slot in the wall is open to the deck."""
-    lo, hi = P.FRAME_Z0, P.AXLE_Z - P.MOTOR_HH - P.EASE
-    nose = [box(*_span(s * x, s * (x + P.STOP_W)), IN_Y0, P.MOTOR_RIB_Y[1], lo, hi) for x in (P.TAIL_STOP + P.STOP_W, IN_X - P.STOP_W)]
-    return nose + [box(*_span(s * (P.TAIL_STOP + P.RIB), s * IN_X), *P.MOTOR_RIB_Y, lo, P.FRAME_Z1)]
+    """Two rails under the gearmotor."""
+    lo, hi = P.FRAME_Z0, P.AXLE_Z - P.MOTOR_HH - P.FIT
+    return [box(*_span(s * x, s * (x + P.STOP_W)), IN_Y0, P.MOTOR_RIB_Y[1], lo, hi) for x in (P.TAIL_STOP + P.STOP_W, IN_X - P.STOP_W)]
 
 
 def _tail_stops():
-    """End stops behind both gearmotors, each beside the solder tags."""
+    """Two end stops behind each gearmotor, either side of the solder tags."""
     t, lo, hi = P.TAIL_STOP, P.FRAME_Z0, P.FRAME_Z1
-    tag = P.TERMINAL_DY - P.TERMINAL_GAP
-    return [box(t - P.RIB, t, IN_Y0, P.REAR_Y - tag, lo, hi), box(-t, -t + P.RIB, P.REAR_Y + P.MOTOR_HW / 2 + tag, P.MOTOR_RIB_Y[1], lo, hi),
-            box(-t - P.WALL * 2, -t + P.RIB, *P.MOTOR_RIB_Y, lo, hi)]
+    return [box(*_span(s * (t - P.RIB), s * t), *ys, lo, hi) for s in SIDES for ys in ((IN_Y0, P.REAR_Y - P.TAG_Y), (P.REAR_Y + P.TAG_Y, P.MOTOR_RIB_Y[1]))]
 
 
 def _battery_bay():
-    """Side ribs and two bars that hold the pack down against the floor plate."""
-    (x, _, z), h, top = P.BATT_AT, P.HOLD_W / 2, P.FRAME_Z1
-    x0, x1 = x - P.BATT_L / 2 - P.EASE, x + P.BATT_L / 2 + P.EASE
-    out = []
-    for y in P.BATT_BARS:
-        out += [box(x0 - P.RIB, x1 + P.RIB, y - h, y + h, z + P.BATT_H / 2 + P.EASE, top), box(x0 - P.RIB, x0, y - h, y + h, P.FRAME_Z0, top),
-                box(x1, x1 + P.RIB, y - h, y + h, P.FRAME_Z0, top)]
+    """Rib across the whole frame behind the pack, two stops at its end, and tabs that hold it down on the floor plate."""
+    (y0, y1), front, x1, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z1
+    tab = P.BATT_AT[2] + P.BATT_H / 2 + P.CORNER_GAP
+    out = [box(-IN_X, IN_X, y0, y1, P.FRAME_Z0, top)]
+    for a, c in ((y1, y1 + P.STOP_W), (front - P.STOP_W, front)):
+        out += [box(x1, x1 + P.RIB, a, c, P.FRAME_Z0, top), box(x1 - P.TAB_L, x1, a, c, tab, top), box(-IN_X, P.TAB_L - IN_X, a, c, tab, top)]
     return out
 
 
-def _board_bay(at, length, width, height, s):
-    """Hold-down fin over a board and stops at its ends, clear of the solder pads."""
-    (x, y, z), h, bar = at, P.STOP_W / 2, P.BATT_AT[0] + s * (P.BATT_L / 2 + P.EASE)
-    out = [box(*_span(bar, x + s * width / 4), y - h, y + h, z + height / 2 + P.EASE, P.FRAME_Z1), box(*_span(bar, bar + s * P.RIB), P.BATT_BARS[0], P.BATT_BARS[1], z + height / 2 + 1, P.FRAME_Z1)]
-    ends = ((P.MOTOR_RIB_Y[1], y - length / 2 - P.EASE), (y + length / 2 + P.EASE, P.CORNER_Y1 - P.WALL))
-    return out + [box(x - h, x + h, *e, P.FRAME_Z0, z + height / 2) for e in ends]
+def _wire_gate():
+    w, top = P.WIRE_GATE
+    gate = box(-w / 2, w / 2, P.MOTOR_RIB_Y[0] - P.RIB, P.MOTOR_RIB_Y[1] + P.RIB, 0, top)
+    return gate.fillet(P.CORNER_R, gate.edges().filter_by(b.Axis.Y))
 
 
 def _switch_pocket():
-    (x, y, z), t, lo, hi = P.SWITCH_AT, P.RIB, P.SWITCH_AT[2], P.FRAME_Z1
-    front, back = y + P.SWITCH_W / 2 + P.EASE, y - P.SWITCH_W / 2 - P.EASE
-    hl = P.SWITCH_L / 2
-    return [box(x - hl, x + hl, front, front + t, lo, hi), box(x - hl, x + hl, back - t, back, lo, hi),
-            box(x - P.STOP_W / 2, x + P.STOP_W / 2, front, P.BATT_BARS[0], P.BATT_AT[2] + P.BATT_H / 2 + P.EASE, hi),
-            box(x - P.STOP_W / 2, x + P.STOP_W / 2, P.REAR_POST[1], back, lo, hi)]
+    """Trough under the switch, open at both ends for its wires; the deck closes it."""
+    (x, y, z), hl, hi = P.SWITCH_AT, P.SWITCH_L / 2, P.FRAME_Z1
+    bed, inner = z - P.SWITCH_H / 2 - P.FIT, P.SWITCH_W / 2 + P.CORNER_GAP
+    trough = box(x - hl, x + hl, y - inner - P.RIB, y + inner + P.RIB, bed - P.RIB, hi)
+    strut = box(x - P.STOP_W / 2, x + P.STOP_W / 2, y + inner, P.MOTOR_RIB_Y[0], bed - P.RIB, hi)
+    return [cut(trough, box(-FAR, FAR, y - inner, y + inner, bed, FAR)), strut]
 
 
 def frame():
     posts = [rod(P.POST_R, (*P.REAR_POST, P.FRAME_Z0), Z, P.FRAME_Z1 - P.FRAME_Z0), box(-P.POST_R, P.POST_R, P.REAR_Y0, P.REAR_POST[1], P.FRAME_Z0, P.FRAME_Z1)]
     for s in SIDES:
         x, y = P.SIDE_POST
-        posts += [box(*_span(s * (x - P.POST_R), s * IN_X), P.MOTOR_RIB_Y[0], y + P.POST_R, P.FRAME_Z0, P.FRAME_Z1)]
+        posts += [box(*_span(s * (x - P.SIDE_POST_R), s * IN_X), P.MOTOR_RIB_Y[0], y + P.SIDE_POST_R, P.FRAME_Z0, P.FRAME_Z1)]
     ribs = [q for s in SIDES for q in _motor_seat(s)] + _tail_stops() + _battery_bay() + _switch_pocket()
-    ribs += _board_bay(P.RX_AT, P.RX_L, P.RX_W, P.RX_H, 1) + _board_bay(P.ESC_AT, P.ESC_L, P.ESC_W, P.ESC_H, -1)
     body = fuse(_walls(), *posts, *ribs)
-    slots = []
+    slots = [_wire_gate()]
     for s in SIDES:
         slots += [box(*_span(s * (IN_X - 1), s * FAR), P.REAR_Y - P.BOSS_SLOT_HW, P.REAR_Y + P.BOSS_SLOT_HW, P.AXLE_Z, FAR),
                   rod(P.BOSS_SLOT_HW, (s * (IN_X - 1), P.REAR_Y, P.AXLE_Z), (s, 0, 0), FAR)]
@@ -118,8 +111,8 @@ def _buttress():
 
 def _barrel():
     a = lambda r, x0, x1: rod(r, (x0, P.FRONT_Y, P.AXLE_Z), X, x1 - x0)
-    dome = a(P.BARREL_R, P.CLIP_X1 + P.FIT, P.DOME_X1)
-    return [a(P.BARREL_R, P.FLANGE_X0, P.FOOT_X1), a(P.NECK_R, P.FLANGE_X0, P.DOME_X1), dome]
+    neck = b.Solid.make_box(P.DOME_X1 - P.FLANGE_X0, 2 * P.NECK_FLAT, 2 * P.NECK_R).moved(b.Location((P.FLANGE_X0, P.FRONT_Y - P.NECK_FLAT, P.AXLE_Z - P.NECK_R)))
+    return [a(P.BARREL_R, P.FLANGE_X0, P.FOOT_X1), one(a(P.NECK_R, P.FLANGE_X0, P.DOME_X1).intersect(neck)), a(P.BARREL_R, P.CLIP_X1 + P.FIT, P.DOME_X1)]
 
 
 def pod(side):
@@ -131,7 +124,7 @@ def pod(side):
     if side > 0:
         holes.append(rod(P.HUB_WINDOW_R, (0, y, z), X, FAR))
     else:
-        holes += [rod(P.BEARING_R, (0, y, z), X, x0 + P.BEARING_FL_T + P.BEARING_T), rod(P.SHAFT_R + P.SHAFT_CLEAR, (0, y, z), X, FAR),
+        holes += [rod(P.BEARING_R, (0, y, z), X, x0 + P.BEARING_T), rod(P.SHAFT_R + P.SHAFT_CLEAR, (0, y, z), X, FAR),
                   rod(P.BEARING_FL_R, (0, y, z), X, x0 + P.BEARING_FL_T)]
     return flip(cut(body, *holes), side)
 
@@ -151,12 +144,14 @@ def guard():
 
 # ---------------------------------------------------------------- fork clip and fork
 def clip():
-    """Orange block that hooks over the barrel neck from the front; the hook on top latches the folded fork."""
+    """Orange block turning on the barrel neck. Its mouth is narrower than the neck and only passes the two flats, with the fork straight up."""
     x0, x1 = P.CLIP_X0, P.CLIP_X1
     neck = P.NECK_R + P.FIT / 2
     hook = yz(P.HOOK, x0 + P.RIB / 2, x1 - P.RIB / 2, P.PLAY)
     body = soften(fuse(yz(P.CLIP, x0, x1, P.CLIP_R / 2), hook))
-    jaw = [rod(neck, (0, P.FRONT_Y, P.AXLE_Z), X, FAR), box(0, FAR, 0, P.FRONT_Y, P.AXLE_Z - neck, P.AXLE_Z + neck)]
+    mouth, bevel = P.NECK_FLAT + P.EASE, P.CORNER_R
+    jaw = [rod(neck, (0, P.FRONT_Y, P.AXLE_Z), X, FAR), box(0, FAR, 0, P.FRONT_Y, P.AXLE_Z - mouth, P.AXLE_Z + mouth)]
+    jaw += [b.Solid.make_cone(neck + bevel, neck, bevel, b.Plane(origin=(x, P.FRONT_Y, P.AXLE_Z), z_dir=(d, 0, 0))) for x, d in ((x0, 1), (x1, -1))]
     h = (P.FORK_T + P.EASE) / 2
     y0 = P.FORK[0][0] - P.EASE
     slot = box(P.FORK_X - h, P.FORK_X + h, y0, FAR, 0, P.FORK[2][1] + P.PLAY)
@@ -166,8 +161,7 @@ def clip():
 def _nut_traps():
     from .screws import NUT_SUNK
     hexa = lambda p, axis: b.Solid.extrude(_hexagon(p, axis), b.Vector(*axis) * (2 * NUT_SUNK))
-    out = [hexa((P.CLIP_X0 + NUT_SUNK, y, z), (-1, 0, 0)) for y, z in P.FORK_BOLTS]
-    return out + [hexa((P.FORK_X, P.CLIP_SCREW_Y, P.CLIP[0][1] + NUT_SUNK), (0, 0, -1))]
+    return [hexa((P.CLIP_X0 + NUT_SUNK, y, z), (-1, 0, 0)) for y, z in P.FORK_BOLTS]
 
 
 def _hexagon(p, axis):
@@ -178,7 +172,7 @@ def _hexagon(p, axis):
 
 def fork():
     h = P.FORK_T / 2
-    blade = yz(P.FORK, P.FORK_X - h, P.FORK_X + h, P.FORK_R / 2)
+    blade = soften(yz(P.FORK, P.FORK_X - h, P.FORK_X + h), P.FORK_CORNER_R)
     return cut(blade, yz(P.FORK_SLOT, 0, FAR, P.FORK_SLOT_R))
 
 
@@ -226,8 +220,26 @@ def _on_axis(solid):
     return solid.moved(b.Location([-v for v in P.WPN]))
 
 
+def _balanced(claw):
+    """Claw outline with the body side opposite the tooth moved out just enough to put the mass centre on the axis."""
+    amp, turn = 0.0, 0.0
+    for _ in range(8):
+        now = [(a, r + (amp * cos(radians(a) - turn) if r < P.CLAW_BODY_R else 0)) for a, r in claw]
+        ends = [(radians(a), r) for a, r in now + [(360 + now[0][0], now[0][1])]]
+        my = mz = 0.0
+        for (a0, r0), (a1, r1) in zip(ends, ends[1:]):
+            for k in range(20):
+                t = (k + 0.5) / 20
+                a, r = a0 + t * (a1 - a0), r0 + t * (r1 - r0)
+                my, mz = my + r ** 3 / 3 * cos(a) * (a1 - a0) / 20, mz + r ** 3 / 3 * sin(a) * (a1 - a0) / 20
+        gain = pi * P.CLAW_BODY_R ** 2
+        x, y = amp * cos(turn) - my / gain, amp * sin(turn) - mz / gain
+        amp, turn = hypot(x, y), atan2(y, x)
+    return now
+
+
 def disc():
-    pts = [b.Vector(P.DISC_X0, r * cos(radians(a + P.TOOTH_ANGLE)), r * sin(radians(a + P.TOOTH_ANGLE))) for a, r in P.CLAW]
+    pts = [b.Vector(P.DISC_X0, r * cos(radians(a + P.TOOTH_ANGLE)), r * sin(radians(a + P.TOOTH_ANGLE))) for a, r in _balanced(P.CLAW)]
     tip, heel = pts[0], pts[-1]
     edge = b.Wire([b.Edge.make_spline(pts), b.Edge.make_line(heel, tip)])
     s = b.Solid.extrude(b.Face(edge), b.Vector(P.DISC_T, 0, 0))
@@ -238,7 +250,7 @@ def _eared(x0, x1, r):
     """Round plate with three rounded ears for the disc screws."""
     body = rod(r, (x0, 0, 0), X, x1 - x0)
     ears = [rod(P.EAR_R, (x0, y, z), X, x1 - x0) for y, z in ear_spots()]
-    return soften(fuse(body, *ears))
+    return soften(fuse(body, *ears), turn=TURN / 2)
 
 
 def cup():
@@ -264,7 +276,7 @@ def shaft():
 
 def bearing():
     x0, t = P.GAP_X, P.BEARING_FL_T
-    body = fuse(rod(P.BEARING_R, (-x0 - t - P.BEARING_T, 0, 0), X, P.BEARING_T + t), rod(P.BEARING_FL_R, (-x0 - t, 0, 0), X, t))
+    body = fuse(rod(P.BEARING_R, (-x0 - P.BEARING_T, 0, 0), X, P.BEARING_T), rod(P.BEARING_FL_R, (-x0 - t, 0, 0), X, t))
     return cut(body, rod(P.SHAFT_R, (-FAR / 2, 0, 0), X, FAR))
 
 

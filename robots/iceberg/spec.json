@@ -34,11 +34,17 @@
  },
  "weapon_lock": {
   "type": "removable_pin",
+  "mode": "tooth_stop",
   "holes": [
    "pod_r",
    "pod_l"
   ],
-  "note": "bar with coloured ends through both uprights, over the claw (aws77); pulled in the arena"
+  "at": [
+   0.0,
+   13.3,
+   46.7
+  ],
+  "note": "bar with coloured ends through both uprights in the path of the claw (aws77); pulled in the arena"
  },
  "parts": [
   {
@@ -91,11 +97,11 @@
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "lipo_2s_180",
+   "catalog": "lipo_2s_350",
    "at": [
-    -3.4,
-    -11.2,
-    7.6
+    -11.85,
+    -11.9,
+    8.1
    ],
    "rot": [
     0,
@@ -109,32 +115,32 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    20.5,
-    -7.75,
+    19.75,
+    -10.35,
     5.1
    ],
    "rot": [
     0,
     0,
-    90
+    0
    ],
-   "retained": "pocket"
+   "retained": "tape"
   },
   {
    "id": "wesc",
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    -24.5,
-    -7.75,
-    4.6
+    25.5,
+    -6.0,
+    13.1
    ],
    "rot": [
     0,
     0,
     90
    ],
-   "retained": "pocket"
+   "retained": "tape"
   },
   {
    "id": "switch",
@@ -142,8 +148,8 @@
    "catalog": "switch_slide_12x4",
    "at": [
     0.0,
-    -26.5,
-    13.2
+    -28.0,
+    13.1
    ],
    "rot": [
     0,
@@ -249,7 +255,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    20.15,
+    21.65,
     -28.5,
     10.0
    ],
@@ -305,7 +311,7 @@
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "motor_r",
    "at": [
-    -20.15,
+    -21.65,
     0.0,
     0.0
    ],
@@ -322,7 +328,7 @@
      0
     ],
     "pivot": [
-     16.75,
+     15.25,
      0.0,
      0.0
     ],
@@ -479,22 +485,6 @@
    "parent": "clip_r"
   },
   {
-   "id": "nut_jaw_r",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    29.4,
-    14.9,
-    2.8
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "parent": "clip_r"
-  },
-  {
    "id": "pod_l",
    "kind": "structure",
    "material": "nylon",
@@ -583,7 +573,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -20.15,
+    -21.65,
     -28.5,
     10.0
    ],
@@ -639,7 +629,7 @@
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "motor_l",
    "at": [
-    -20.15,
+    -21.65,
     0.0,
     0.0
    ],
@@ -656,7 +646,7 @@
      0
     ],
     "pivot": [
-     16.75,
+     15.25,
      0.0,
      0.0
     ],
@@ -813,22 +803,6 @@
    "parent": "clip_l"
   },
   {
-   "id": "nut_jaw_l",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    -29.4,
-    14.9,
-    2.8
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "parent": "clip_l"
-  },
-  {
    "id": "wm_stator",
    "kind": "weapon_motor",
    "catalog": "gr1507",
@@ -900,6 +874,9 @@
      "part": "disc"
     }
    },
+   "secondary_ops": [
+    "drilled"
+   ],
    "weapon": {
     "kind": "disc",
     "motor": "wm_stator",
@@ -1036,9 +1013,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -2.6,
-    -1.2202,
-    13.9467
+    3.8,
+    5.7437,
+    -13.5314
    ],
    "rot": [
     0,
@@ -1053,9 +1030,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -2.6,
-    -11.4681,
-    -8.0301
+    3.8,
+    8.8467,
+    11.7399
    ],
    "rot": [
     0,
@@ -1070,9 +1047,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -2.6,
-    12.6883,
-    -5.9167
+    3.8,
+    -14.5904,
+    1.7915
    ],
    "rot": [
     0,
@@ -1165,7 +1142,7 @@
    "designation": "M2x6",
    "at": [
     32.0,
-    -20.2,
+    -20.35,
     16.2
    ],
    "dir": [
@@ -1203,7 +1180,7 @@
    "designation": "M2x6",
    "at": [
     32.0,
-    -20.2,
+    -20.35,
     1.5
    ],
    "dir": [
@@ -1241,7 +1218,7 @@
    "designation": "M2x6",
    "at": [
     -32.0,
-    -20.2,
+    -20.35,
     16.2
    ],
    "dir": [
@@ -1279,7 +1256,7 @@
    "designation": "M2x6",
    "at": [
     -32.0,
-    -20.2,
+    -20.35,
     1.5
    ],
    "dir": [
@@ -1317,7 +1294,7 @@
    "designation": "M2x6",
    "at": [
     44.2,
-    -13.0,
+    -13.4,
     16.2
    ],
    "dir": [
@@ -1355,7 +1332,7 @@
    "designation": "M2x6",
    "at": [
     44.2,
-    -13.0,
+    -13.4,
     1.5
    ],
    "dir": [
@@ -1469,7 +1446,7 @@
    "designation": "M2x6",
    "at": [
     -44.2,
-    -13.0,
+    -13.4,
     16.2
    ],
    "dir": [
@@ -1507,7 +1484,7 @@
    "designation": "M2x6",
    "at": [
     -44.2,
-    -13.0,
+    -13.4,
     1.5
    ],
    "dir": [
@@ -1620,8 +1597,8 @@
    "id": "s_top_pod_r0",
    "designation": "M2x6",
    "at": [
-    16.4,
-    9.55,
+    17.6,
+    9.3,
     16.2
    ],
    "dir": [
@@ -1658,8 +1635,8 @@
    "id": "s_bot_pod_r0",
    "designation": "M2x6",
    "at": [
-    16.4,
-    9.55,
+    17.6,
+    9.3,
     1.5
    ],
    "dir": [
@@ -1696,8 +1673,8 @@
    "id": "s_top_pod_r1",
    "designation": "M2x6",
    "at": [
-    22.8,
-    9.55,
+    23.2,
+    9.3,
     16.2
    ],
    "dir": [
@@ -1734,8 +1711,8 @@
    "id": "s_bot_pod_r1",
    "designation": "M2x6",
    "at": [
-    22.8,
-    9.55,
+    23.2,
+    9.3,
     1.5
    ],
    "dir": [
@@ -1772,8 +1749,8 @@
    "id": "s_top_pod_l0",
    "designation": "M2x6",
    "at": [
-    -16.4,
-    9.55,
+    -17.6,
+    9.3,
     16.2
    ],
    "dir": [
@@ -1810,8 +1787,8 @@
    "id": "s_bot_pod_l0",
    "designation": "M2x6",
    "at": [
-    -16.4,
-    9.55,
+    -17.6,
+    9.3,
     1.5
    ],
    "dir": [
@@ -1848,8 +1825,8 @@
    "id": "s_top_pod_l1",
    "designation": "M2x6",
    "at": [
-    -22.8,
-    9.55,
+    -23.2,
+    9.3,
     16.2
    ],
    "dir": [
@@ -1886,8 +1863,8 @@
    "id": "s_bot_pod_l1",
    "designation": "M2x6",
    "at": [
-    -22.8,
-    9.55,
+    -23.2,
+    9.3,
     1.5
    ],
    "dir": [
@@ -1922,7 +1899,7 @@
   },
   {
    "id": "s_axle_r",
-   "designation": "M3x20",
+   "designation": "M3x16",
    "at": [
     43.2,
     21.5,
@@ -1940,7 +1917,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 20.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1952,11 +1929,14 @@
     "cbore_depth": 1.8,
     "grip": 8.0,
     "tap_d": 2.5,
-    "thread_depth": 14.3
+    "thread_depth": 10.3
    },
    "tool": "hex2",
    "removable": true,
    "reason": "the idler axle: runs along the wheel axis and is threaded into the barrel",
+   "access_before": [
+    "guard_r"
+   ],
    "rotates_with": "fixed"
   },
   {
@@ -2034,44 +2014,8 @@
    "reason": "pins the fork root in the slot of the clip"
   },
   {
-   "id": "s_jaw_r",
-   "designation": "M2x16",
-   "at": [
-    29.4,
-    14.9,
-    17.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "clip_r"
-   ],
-   "threads_into": "nut_jaw_r",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 16.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.6,
-    "grip": 13.9
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "closes the open jaw of the clip behind the barrel neck"
-  },
-  {
    "id": "s_axle_l",
-   "designation": "M3x20",
+   "designation": "M3x16",
    "at": [
     -43.2,
     21.5,
@@ -2089,7 +2033,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 20.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -2101,11 +2045,14 @@
     "cbore_depth": 1.8,
     "grip": 8.0,
     "tap_d": 2.5,
-    "thread_depth": 14.3
+    "thread_depth": 10.3
    },
    "tool": "hex2",
    "removable": true,
    "reason": "the idler axle: runs along the wheel axis and is threaded into the barrel",
+   "access_before": [
+    "guard_l"
+   ],
    "rotates_with": "fixed"
   },
   {
@@ -2181,42 +2128,6 @@
    "tool": "hex1.3",
    "removable": true,
    "reason": "pins the fork root in the slot of the clip"
-  },
-  {
-   "id": "s_jaw_l",
-   "designation": "M2x16",
-   "at": [
-    -29.4,
-    14.9,
-    17.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "clip_l"
-   ],
-   "threads_into": "nut_jaw_l",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 16.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.6,
-    "grip": 13.9
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "closes the open jaw of the clip behind the barrel neck"
   },
   {
    "id": "s_stator0",
@@ -2364,9 +2275,9 @@
   },
   {
    "id": "s_cup0",
-   "designation": "M2x3",
+   "designation": "M2x5",
    "at": [
-    -8.0,
+    -8.6,
     25.2728,
     24.8669
    ],
@@ -2382,7 +2293,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 3.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2392,7 +2303,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2405,9 +2316,9 @@
   },
   {
    "id": "s_cup1",
-   "designation": "M2x3",
+   "designation": "M2x5",
    "at": [
-    -8.0,
+    -8.6,
     20.0669,
     28.5272
    ],
@@ -2423,7 +2334,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 3.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2433,7 +2344,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2446,9 +2357,9 @@
   },
   {
    "id": "s_cup2",
-   "designation": "M2x3",
+   "designation": "M2x5",
    "at": [
-    -8.0,
+    -8.6,
     23.7272,
     33.7331
    ],
@@ -2464,7 +2375,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 3.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2474,7 +2385,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2487,9 +2398,9 @@
   },
   {
    "id": "s_cup3",
-   "designation": "M2x3",
+   "designation": "M2x5",
    "at": [
-    -8.0,
+    -8.6,
     28.9331,
     30.0728
    ],
@@ -2505,7 +2416,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 3.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2515,7 +2426,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2530,19 +2441,19 @@
    "id": "s_disc0",
    "designation": "M2x8",
    "at": [
-    3.5,
-    23.2798,
-    43.2467
+    -1.8,
+    30.2437,
+    15.7686
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "ring",
+    "cup",
     "disc",
-    "cup"
+    "ring"
    ],
    "threads_into": "nut_disc0",
    "head": "button",
@@ -2558,29 +2469,33 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.3
+    "grip": 4.8
    },
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps ring, disc and cup flange together"
+   "reason": "clamps cup flange, disc and ring together",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
   },
   {
    "id": "s_disc1",
    "designation": "M2x8",
    "at": [
-    3.5,
-    13.0319,
-    21.2699
+    -1.8,
+    33.3467,
+    41.0399
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "ring",
+    "cup",
     "disc",
-    "cup"
+    "ring"
    ],
    "threads_into": "nut_disc1",
    "head": "button",
@@ -2596,29 +2511,33 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.3
+    "grip": 4.8
    },
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps ring, disc and cup flange together"
+   "reason": "clamps cup flange, disc and ring together",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
   },
   {
    "id": "s_disc2",
    "designation": "M2x8",
    "at": [
-    3.5,
-    37.1883,
-    23.3833
+    -1.8,
+    9.9096,
+    31.0915
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "ring",
+    "cup",
     "disc",
-    "cup"
+    "ring"
    ],
    "threads_into": "nut_disc2",
    "head": "button",
@@ -2634,11 +2553,15 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.3
+    "grip": 4.8
    },
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps ring, disc and cup flange together"
+   "reason": "clamps cup flange, disc and ring together",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
   },
   {
    "id": "s_rod",
@@ -2696,25 +2619,25 @@
    "a": "battery",
    "b": "frame",
    "method": "interlock",
-   "reason": "Pack sits between side ribs under two hold-down bars, the bolted floor plate closes the bay"
+   "reason": "Pack sits between wall, ribs and hold-down tabs, the bolted floor plate closes the bay"
   },
   {
    "a": "rxesc",
-   "b": "frame",
-   "method": "interlock",
-   "reason": "Board lies on the floor plate between end stops, a fin holds it down"
+   "b": "floor",
+   "method": "tape",
+   "reason": "Foam tape on the floor plate, boxed in by the frame ribs"
   },
   {
    "a": "wesc",
-   "b": "frame",
-   "method": "interlock",
-   "reason": "Board lies on the floor plate between end stops, a fin holds it down"
+   "b": "deck",
+   "method": "tape",
+   "reason": "Foam tape under the deck plate beside the hole for the phase leads"
   },
   {
    "a": "switch",
-   "b": "deck",
-   "method": "glue",
-   "reason": "Bonded under the deck around the lever slot, in a pocket of the frame"
+   "b": "frame",
+   "method": "interlock",
+   "reason": "Lies in a printed trough; the bolted deck covers both its ends and leaves the lever open"
   },
   {
    "a": "wm_stator",
@@ -2736,9 +2659,9 @@
   },
   {
    "a": "ring",
-   "b": "cup",
+   "b": "disc",
    "method": "screw",
-   "reason": "Under the heads of the same three bolts"
+   "reason": "Sits under the nuts of the same three bolts and spreads their clamp load"
   },
   {
    "a": "shaft",
@@ -2778,25 +2701,25 @@
    "a": "pod_r",
    "b": "deck",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "pod_r",
    "b": "floor",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "guard_r",
    "b": "deck",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "guard_r",
    "b": "floor",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "motor_r",
@@ -2808,7 +2731,7 @@
    "a": "clip_r",
    "b": "pod_r",
    "method": "shaft",
-   "reason": "Clip folds on the barrel neck between two shoulders, its jaw closed by an M2 screw"
+   "reason": "Clip turns on the barrel neck between two shoulders; its mouth only passes the neck flats with the fork straight up"
   },
   {
    "a": "fork_r",
@@ -2863,25 +2786,25 @@
    "a": "pod_l",
    "b": "deck",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "pod_l",
    "b": "floor",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "guard_l",
    "b": "deck",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "guard_l",
    "b": "floor",
    "method": "screw",
-   "reason": "Two M2 screws from each plate"
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
   },
   {
    "a": "motor_l",
@@ -2893,7 +2816,7 @@
    "a": "clip_l",
    "b": "pod_l",
    "method": "shaft",
-   "reason": "Clip folds on the barrel neck between two shoulders, its jaw closed by an M2 screw"
+   "reason": "Clip turns on the barrel neck between two shoulders; its mouth only passes the neck flats with the fork straight up"
   },
   {
    "a": "fork_l",

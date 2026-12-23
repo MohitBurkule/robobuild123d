@@ -55,9 +55,9 @@ def body_parts():
         made("floor", "plate", "cf_plate", "cnc", CARBON, "Carbon floor plate, 1 mm"),
         made("deck", "plate", "cf_plate", "cnc", CARBON, "Carbon deck plate, 1 mm"),
         printed("frame", "structure", "+z", BLACK, "Printed frame between both plates, seats for motors, pack and boards"),
-        bought("battery", "battery", "lipo_2s_180", P.BATT_AT, retained="pocket"),
-        bought("rxesc", "esc", "malenki_nano", P.RX_AT, (0, 0, 90), retained="pocket"),
-        bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, (0, 0, 90), retained="pocket"),
+        bought("battery", "battery", "lipo_2s_350", P.BATT_AT, retained="pocket"),
+        bought("rxesc", "esc", "malenki_nano", P.RX_AT, retained="tape"),
+        bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, (0, 0, 90), retained="tape"),
         bought("switch", "switch", "switch_slide_12x4", P.SWITCH_AT, retained="pocket", tool_free=True, marked=True, label="ON/OFF slide switch under the deck slot",
                off_dir=[-1, 0, 0]),
     ]
@@ -90,7 +90,6 @@ def side_parts(n, s):
     nut = P.NUT_M2_T / 2
     for k, yz in enumerate(P.FORK_BOLTS):
         out.append(bought(f"nut_fork_{n}{k}", "nut", "nut_m2", (s * (P.CLIP_X0 + S.NUT_SUNK - nut), *yz), (0, 90, 0), parent=f"clip_{n}"))
-    out.append(bought(f"nut_jaw_{n}", "nut", "nut_m2", (s * P.FORK_X, P.CLIP_SCREW_Y, P.CLIP[0][1] + S.NUT_SUNK - nut), parent=f"clip_{n}"))
     return out
 
 
@@ -101,7 +100,7 @@ def weapon_parts():
         bought("wm_stator", "weapon_motor", "gr1507", (P.WM_X, *P.WPN[1:]), S.wm_rot(), exposed=True, exposed_reason=OPEN_ROTOR),
         printed("cup", "hub", "+x", STEEL, "Cup over the motor bell; its three ears carry the disc", material="nylon", at=r4(P.WPN), joint=spin(P.WPN), rotates_with="disc",
                 exposed=True, exposed_reason=OPEN_ROTOR),
-        made("disc", "weapon", "steel", "waterjet", BRONZE, "One-tooth claw disc, bored to sit over the bell",
+        made("disc", "weapon", "steel", "waterjet", BRONZE, "One-tooth claw disc, bored to sit over the bell", secondary_ops=["drilled"],
              weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}, **turning),
         made("ring", "other", "pc", "laser", CLEAR, "Clear eared ring under the disc screws", **turning),
         bought("wm_bell", "other", "gr1507_can", (P.WM_X, 0, 0), S.wm_rot(), role="rotor", **turning),
@@ -111,7 +110,7 @@ def weapon_parts():
              at=r4(P.WPN), rotates_with="fixed"),
         made("rod", "structure", "aluminium", "turned", STEEL, "Spacer tube over the tie screw on top of the uprights"),
         bought("nut_rod", "nut", "nut_m2", (-(P.GAP_X + P.UP_T + nut), *P.KNOB), (0, 90, 0)),
-        *[bought(f"nut_disc{k}", "nut", "nut_m2", (P.DISC_X0 - P.CUP_FLANGE - nut, *q), (0, 90, 0), parent="cup", rotates_with="disc")
+        *[bought(f"nut_disc{k}", "nut", "nut_m2", (P.DISC_X0 + P.DISC_T + P.RING_T + nut, *q), (0, 90, 0), parent="cup", rotates_with="disc")
           for k, q in enumerate(S.ear_spots())],
     ]
 
@@ -122,14 +121,14 @@ def connections():
     out = [
         c("deck", "frame", "screw", "M2 screws into the frame posts from above"),
         c("floor", "frame", "screw", "M2 screws into the frame posts from below"),
-        c("battery", "frame", "interlock", "Pack sits between side ribs under two hold-down bars, the bolted floor plate closes the bay"),
-        c("rxesc", "frame", "interlock", "Board lies on the floor plate between end stops, a fin holds it down"),
-        c("wesc", "frame", "interlock", "Board lies on the floor plate between end stops, a fin holds it down"),
-        c("switch", "deck", "glue", "Bonded under the deck around the lever slot, in a pocket of the frame"),
+        c("battery", "frame", "interlock", "Pack sits between wall, ribs and hold-down tabs, the bolted floor plate closes the bay"),
+        c("rxesc", "floor", "tape", "Foam tape on the floor plate, boxed in by the frame ribs"),
+        c("wesc", "deck", "tape", "Foam tape under the deck plate beside the hole for the phase leads"),
+        c("switch", "frame", "interlock", "Lies in a printed trough; the bolted deck covers both its ends and leaves the lever open"),
         c("wm_stator", "pod_r", "screw", "Four M2 screws through the right upright into the motor's base cross"),
         c("cup", "wm_bell", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
         c("disc", "cup", "screw", "Three M2 bolts with nuts clamp the disc between ring and cup ears"),
-        c("ring", "cup", "screw", "Under the heads of the same three bolts"),
+        c("ring", "disc", "screw", "Sits under the nuts of the same three bolts and spreads their clamp load"),
         c("shaft", "wm_bell", "press_fit", "The motor's own shaft, fixed in the bell at the factory", interference_mm=PRESS, mechanical_key=True),
         c("shaft", "bearing", "shaft", "Shaft end runs in the MF85ZZ: second support of the weapon"),
         c("bearing", "pod_l", "press_fit", "Pressed into the left upright from inside, the flange seats in its recess", interference_mm=PRESS, mechanical_key=True),
@@ -137,10 +136,10 @@ def connections():
         c("rod", "pod_l", "screw", "Spacer tube clamped between both uprights by the tie screw"),
     ]
     for n in SIDES:
-        out += [c(f"{p}_{n}", plate, "screw", "Two M2 screws from each plate") for p in ("pod", "guard") for plate in ("deck", "floor")]
+        out += [c(f"{p}_{n}", plate, "screw", "Two M2 screws from this plate clamp the printed foot between both carbon plates") for p in ("pod", "guard") for plate in ("deck", "floor")]
         out += [
             c(f"motor_{n}", "frame", "interlock", "Gearbox drops into its seat, the boss locates in the side wall slot, tail stop behind, deck on top"),
-            c(f"clip_{n}", f"pod_{n}", "shaft", "Clip folds on the barrel neck between two shoulders, its jaw closed by an M2 screw"),
+            c(f"clip_{n}", f"pod_{n}", "shaft", "Clip turns on the barrel neck between two shoulders; its mouth only passes the neck flats with the fork straight up"),
             c(f"fork_{n}", f"clip_{n}", "screw", "Fork root sits in a slot, two M2 bolts with nuts through it", mechanical_key=True),
             c(f"pulleyr_{n}", f"motor_{n}", "press_fit", "Sleeve pressed on the 3 mm gearmotor shaft", interference_mm=PRESS, mechanical_key=True),
             c(f"pulleyf_{n}", f"pod_{n}", "shaft", "Idler hub turns on the M3 axle screw threaded into the barrel"),
@@ -181,7 +180,8 @@ def spec():
         "name": "iceberg", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py",
         "reference": [{"image": f"reference/iceberg.{n}.webp", "mask": f"reference/iceberg.{n}_mask.png", "view": "iso", "approximate": True} for n in PHOTOS],
         "proven_design": {"robot": "Iceberg", "source": source}, "reference_copy": {"robot": "Iceberg", "source": source},
-        "weapon_lock": {"type": "removable_pin", "holes": ["pod_r", "pod_l"], "note": "bar with coloured ends through both uprights, over the claw (aws77); pulled in the arena"},
+        "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["pod_r", "pod_l"], "at": r4((0, *P.PIN_AT)),
+                        "note": "bar with coloured ends through both uprights in the path of the claw (aws77); pulled in the arena"},
         "parts": body_parts() + [p for n, s in SIDES.items() for p in side_parts(n, s)] + weapon_parts(),
         "fasteners": S.records(), "connections": connections(), "wires": wires(), "allow_overlap": ALLOW,
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rxesc"},

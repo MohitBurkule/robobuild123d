@@ -7,6 +7,7 @@ from math import cos, pi, sin
 EASE, FIT, PLAY = 0.1, 0.2, 0.3          # snug print fit, sliding fit, loose fit
 WALL, RIB = 1.6, 1.4
 CORNER_R = 1.05                          # inside corners of every print
+CORNER_GAP = 0.35                        # play beside a square-edged part, so it clears the rounded corner of its pocket
 
 # --- wheels and drive
 AXLE_Z, WHEEL_R = 10.0, 10.0             # (photo) 20 mm wheels
@@ -21,61 +22,65 @@ BELT_ID = 38
 SHAFT_BORE_R = 1.5                       # gearmotor shaft, printed undersize and pressed on
 AXLE_BORE_R, AXLE_HEAD_R = 1.65, 3.15
 AXLE_HEAD_X = 43.2                       # idler screw head, sunk in the hub (photo)
-AXLE_LEN = 20.0
+AXLE_LEN = 16.0
 
 # --- body: printed frame between two carbon plates
 PLATE_T = 1.0
 FLOOR_Z0, DECK_Z = 1.5, 16.2             # outside faces of the plates (photo: deck about 15)
 FRAME_Z0, FRAME_Z1 = FLOOR_Z0 + PLATE_T, DECK_Z - PLATE_T
 SIDE_X = 34.6                            # outside of the frame wall
-REAR_Y0 = -36.3
+MOTOR_HW, MOTOR_HH = 6.0, 5.0            # half width and height of the N10 gearbox
+REAR_Y0 = REAR_Y - MOTOR_HW - CORNER_GAP - WALL
 CENTRE_Y1 = -0.4                         # frame front between the pods, clear of the disc
 CORNER_Y1 = 7.0                          # frame front beside the disc
 STEP_X = 10.6                            # outside of the wall beside the disc slot
-PLATE_Y1, PLATE_POD_Y1 = 8.9, 12.0       # plate front edge outboard and over the pod feet (photo)
+PLATE_Y1, PLATE_POD_Y1 = 8.9, 11.6       # plate front edge outboard and over the pod feet (photo)
 PLATE_POD_X = 25.4
-SLOT_X = 13.9                            # half width of the disc slot in the plates
+SLOT_X = 14.8                            # half width of the disc slot in the plates
 WING_X = 47.4                            # plate wing between the wheels (photo)
 WING_Y = (-16.6, PLATE_Y1)
-PLATE_R = 1.5
+PLATE_R = 1.1
 
 # --- gearmotors (N10, 1000 rpm)
-MOTOR_NOSE, MOTOR_TAIL, MOTOR_HW, MOTOR_HH, SHAFT_END = 12.75, 12.75, 6.0, 5.0, 20.25
+MOTOR_NOSE, MOTOR_TAIL, SHAFT_END = 11.25, 11.25, 20.25
 MOTOR_X = SIDE_X - WALL - EASE - MOTOR_NOSE
 BOSS_SLOT_HW = 2.3
-TERMINAL_DY, TERMINAL_GAP = 3.0, 2.0
+TAG_Y = 4.2                              # the solder tags on the motor's tail end inside this
 
-# --- electronics, all loaded from below under hold-down bars
-BATT_L, BATT_W, BATT_H = 28.0, 18.0, 10.0
-BATT_AT = (-3.4, -11.2, FRAME_Z0 + EASE + BATT_H / 2)
+POST_R, SIDE_POST_R = 2.1, 1.8           # printed posts the plate screws bite into
+
+# --- electronics: pack and receiver come in from below, ESC and switch hang under the deck
+MOTOR_RIB_Y = (REAR_Y + MOTOR_HW + CORNER_GAP, REAR_Y + MOTOR_HW + CORNER_GAP + RIB)
+BATT_L, BATT_W, BATT_H = 36.0, 17.0, 11.0
+SIDE_POST_X = 32.0                       # (photo) the corner posts end the bays
+BATT_AT = (SIDE_POST_R + CORNER_GAP + BATT_L / 2 - SIDE_POST_X, MOTOR_RIB_Y[1] + CORNER_GAP + BATT_W / 2, FRAME_Z0 + EASE + BATT_H / 2)
+BATT_X1 = BATT_AT[0] + BATT_L / 2 + CORNER_GAP      # rib at the end of the pack
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
-RX_AT = (20.5, -7.75, FRAME_Z0 + EASE + RX_H / 2)
+RX_AT = (BATT_X1 + RIB + CORNER_GAP + RX_L / 2, CENTRE_Y1 - WALL - CORNER_GAP - RX_W / 2, FRAME_Z0 + EASE + RX_H / 2)
 ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
-ESC_AT = (-24.5, -7.75, FRAME_Z0 + EASE + ESC_H / 2)
+ESC_AT = (25.5, -6.0, FRAME_Z1 - EASE - ESC_H / 2)
 SWITCH_L, SWITCH_W, SWITCH_H = 11.8, 3.8, 4.0
-SWITCH_AT = (0.0, -26.5, FRAME_Z1 - SWITCH_H / 2)
-SWITCH_SLOT = (8.0, 2.4)
-MOTOR_RIB_Y = (REAR_Y + MOTOR_HW + FIT, REAR_Y + MOTOR_HW + FIT + RIB)
-HOLD_W = 3.0                             # width of the hold-down bars
-BATT_BARS = (-16.2, -6.2)                # their y
+SWITCH_AT = (0.0, -28.0, FRAME_Z1 - EASE - SWITCH_H / 2)
+SWITCH_SLOT = (10.0, 3.2)                # deck window over the lever; its ends keep the switch in
+TAB_T, TAB_L = 1.25, 3.0                 # tabs that hold the pack down
 STOP_W = 3.0
-TAIL_STOP = MOTOR_X - MOTOR_TAIL - EASE
+TAIL_STOP = MOTOR_X - MOTOR_TAIL - CORNER_GAP
+WIRE_GATE = (12.0, 9.0)                  # width and top of the gate in the rib behind the pack
 LEAD_HOLE_AT, LEAD_HOLE_R = (17.0, 3.6), 2.6   # phase leads leave through the deck behind the right upright
 
 # --- plate screws: M2x6 from both sides into the same post
-POST_R = 2.1
 REAR_POST = (0.0, -32.6)                 # (photo)
-SIDE_POST = (32.0, MOTOR_RIB_Y[0] + POST_R)   # (photo)
-WING_POSTS = ((44.2, -13.0), (44.2, 5.4))  # (photo)
-POD_POSTS = ((16.4, 9.55), (22.8, 9.55))
+SIDE_POST = (SIDE_POST_X, MOTOR_RIB_Y[0] + SIDE_POST_R)   # (photo)
+WING_POSTS = ((44.2, -13.4), (44.2, 5.4))  # (photo)
+POD_POSTS = ((17.6, 9.3), (23.2, 9.3))
 
 # --- side guards
 GUARD_X0, GUARD_X1 = 47.7, 50.7          # (photo)
 GUARD_LINE = ((-32.6, 5.4), (-32.6, 11.6), (-29.4, 15.4), (-24.6, 16.6), (-18.8, FRAME_Z1), (21.6, FRAME_Z1), (33.4, 6.4), (31.0, 1.6),
               (-27.0, 1.6))              # (photo) y, z
 GUARD_R = 1.4
-WINDOW = (-7.2, 9.2, 10.0, 4.4)          # (photo) centre y, z, size
-GUARD_POST_R = 2.6
+WINDOW = (-6.1, 9.2, 7.8, 4.4)           # (photo) centre y, z, size
+GUARD_POST_R = 2.3
 
 # --- weapon axis (photo) and stack along it
 WPN = (0.0, 24.5, 29.3)
@@ -86,27 +91,28 @@ WM_X = GAP_X - MOTOR_BASE
 BELL_CAP_X = WM_X - 6.7                  # end of the bell
 BELL_R = 9.8
 BASE_PCR, CAP_PCR, CAP_PHASE = 6.0, 4.5, -54.889
-CUP_CAP, CUP_R0, CUP_R1 = 1.4, 10.0, 11.3
+CUP_CAP, CUP_R0, CUP_R1 = 2.0, 10.0, 11.3
 CUP_X0 = BELL_CAP_X - CUP_CAP
 CUP_FLANGE = 1.8
-DISC_X0, DISC_T = 0.0, 2.5
+DISC_X0, DISC_T = 0.0, 2.0
 DISC_BORE = 10.2
 RING_T = 1.0
-EAR_PCR, EAR_R, EARS, EAR_PHASE = 14.0, 3.0, 3, 100.0   # (photo) three screws, angle from the tooth
+EAR_PCR, EAR_R, EARS, EAR_PHASE = 14.7, 3.0, 3, 100.0   # (photo) three screws, angle from the tooth
 SHAFT_R, SHAFT_TIP_X = 2.5, -(GAP_X + UP_T)
 SHAFT_CLEAR = 0.3
-TOOTH_ANGLE = -5.0                       # (photo aws74) tooth low in front
+TOOTH_ANGLE = 193.0                      # (photo aws76) tooth at the back; there the lock bar drops into the claw's waist
 # claw outline: angle from the tooth tip, radius (photo)
 CLAW = ((0, 26.4), (9, 23.2), (22, 20.2), (40, 18.8), (70, 18.6), (100, 18.9), (130, 20.0), (160, 21.0), (185, 21.2), (210, 20.8), (235, 19.4),
         (262, 18.1), (290, 17.6), (315, 17.8), (333, 19.6), (346, 23.4), (353.5, 26.0))
-BEARING_R, BEARING_FL_R, BEARING_T, BEARING_FL_T = 4.0, 4.6, 2.5, 0.6
+CLAW_BODY_R = 21.5                       # outline points below this radius are body, not tooth
+BEARING_R, BEARING_FL_R, BEARING_T, BEARING_FL_T = 4.0, 4.6, 2.5, 0.6   # MF85ZZ, width with flange
 
 # --- uprights (photo) y, z
 KNOB, KNOB_R = (6.6, 56.4), 3.8
 UPRIGHT = ((7.1, 2.6), (7.1, 16.0), (10.6, 27.0), (12.6, 36.4), (8.4, 45.4), (4.2, 53.4), (6.6, 60.2), (10.4, 56.8), (25.2, 46.6), (34.6, 40.6),
            (37.4, 35.0), (37.4, 29.6), (31.0, 15.0), (25.6, 3.6), (22.0, 2.0))
 UPRIGHT_R = 1.6
-PIN_AT, PIN_R = (14.4, 45.0), 2.0        # (photo) hole of the weapon lock bar
+PIN_AT, PIN_R = (13.3, 46.7), 2.0        # (photo) hole of the weapon lock bar
 HUB_WINDOW_R = 4.2
 ROD_R0, ROD_R1 = 1.15, 2.0
 
@@ -124,14 +130,13 @@ FORK_X = (CLIP_X0 + CLIP_X1) / 2
 FORK_T = 2.0
 CLIP = ((13.2, 1.9), (42.4, 1.9), (43.6, 3.8), (41.2, 12.4), (38.6, 16.6), (34.0, 18.0), (31.4, 17.6), (30.0, 18.1), (13.2, 18.1))
 CLIP_R = 1.0
-JAW_Y = 13.2
+NECK_FLAT = 3.5                          # half width of the neck across its two flats: the clip slips on with the fork held straight up
 HOOK_AXIS = (22.6, 18.0)
 HOOK = ((22.6, 17.0), (24.2, 20.0), (22.8, 22.0), (20.6, 21.6), (19.0, 20.2), (18.2, 21.6), (19.8, 23.6), (22.8, 24.4), (25.8, 23.2), (27.4, 20.4), (28.0, 17.0))
-CLIP_SCREW_Y = FRONT_Y - NECK_R - 1.6
 FORK_BOLTS = ((36.4, 5.2), (39.6, 10.2))   # y, z
 FORK = ((32.8, 2.6), (32.8, 12.2), (36.6, 13.6), (41.0, 12.9), (68.0, 4.9), (69.0, 5.9), (74.6, 3.8), (79.0, 1.2), (79.0, 0.4), (67.0, 0.4))
 FORK_SLOT = ((45.4, 4.2), (45.4, 8.6), (62.0, 3.9), (61.0, 2.7))
-FORK_SLOT_R, FORK_R = 0.5, 0.4
+FORK_SLOT_R, FORK_CORNER_R = 0.5, 0.6
 FORK_LIFT = 35.0                         # degrees the forks can fold up
 
 NUT_M2_T, NUT_M2_AF = 1.6, 4.0
