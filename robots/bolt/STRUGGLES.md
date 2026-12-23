@@ -113,3 +113,11 @@ Scope: rough CAD attempt from the three AWS photos in `reference/`, about 20 min
 
 ## Round 3
 - Applied Haiku list: lower body (26), smaller wheels r11 moved inboard, ramp 44, front plate via 2 wide forks. Likeness: aws57 0.81 (FAIL, needs 0.83), aws63 0.81 pass. Still different: open top/rails, rear branded plate, trapezoid plan (kit box is rectangular).
+
+## Rebuild 2026-12-23 (parametric code, replaces the kit box)
+- Cameras first: 22 named points on aws60 + aws63 solved together (bundle adjustment, `pose/solved_cameras.json`), then every size read off the solve. That gave 98 mm body, 25 mm wheels, two wheels, a four-bar lifter. `DESCRIPTION.md` guessed 80 mm and 22 mm; the solve wins.
+- The likeness gate tries flat cameras on a 30 degree grid up to 45 degrees elevation. These photos are close-ups from 57 to 58 degrees, so a matching model still fails aws57 and aws60 there. `tools/photo_overlay.py` draws the model through the solved cameras.
+- `mfg.sharp_internal_corner` reads 0 mm radius on a rounded blind bore: at the tangent line it picks the bore's mouth corner instead. A lead-in cone on each heat-set bore (good practice anyway) avoids it.
+- The battery first sat under the sloped arm shelf and could not lift out; it now sits just behind it.
+- Pivot dowels need an exit: the bore runs out through the rear pods, covered by the wheel guards.
+- `extrude` follows the polygon winding: always pass `dir=`.

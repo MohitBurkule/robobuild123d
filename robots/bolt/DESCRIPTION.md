@@ -1,5 +1,7 @@
 # Bolt: full rebuild description from reference photos
 
+> Written before the camera solve. Sizes in `src/bolt/params.py` come from the solve and replace the estimates below.
+
 Source photos (all three are pit/table snapshots on a grey speckled surface, not cut out; quality is moderate):
 - `robots/bolt/reference/bolt.aws63.webp` (**primary**, sharpest): AWS 63. **Front-right three-quarter from high above** (about 55–60° elevation). The clear front scoop is at the image bottom-right, the black rear frame at the top-left. The right side (with a white JST plug and the right rear wheel) faces the camera.
 - `robots/bolt/reference/bolt.aws60.webp`: AWS 60. **From the rear, high above** (about 55°), robot centred. The black rear cross-member and pivot knuckles are nearest the camera (bottom); the clear scoop with a "Bristol Bot Builders" sticker (seen upside down) is at the far top. Both rear wheels with their brass gearboxes are visible, and the open central channel shows the servo horn, red wires and a purple LiPo warning label.
