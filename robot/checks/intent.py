@@ -37,6 +37,7 @@ import math
 
 import numpy as np
 
+from .. import meshq
 from ..finding import BLOCKER, WARNING, fail, ok
 from .ref_diff import closest_dist_chunked
 
@@ -147,10 +148,7 @@ def wall_thickness(m, n=3000, seed=2):
     p, fi = trimesh.sample.sample_surface_even(m, n, seed=seed)
     d = -m.face_normals[fi]
     o = p + d * 1e-3
-    loc, ri, _ = m.ray.intersects_location(o, d, multiple_hits=False)
-    t = np.full(len(p), np.inf)
-    t[ri] = np.linalg.norm(loc - o[ri], axis=1)
-    return p, t
+    return p, meshq.first_hit(m, o, d)[0]
 
 
 def sharp_corners_near(m, axis, h, pts, tol=1.0):
@@ -288,9 +286,20 @@ def first_contact(moving, fixed, d, step=0.05, reach=1.5, skip_seated=False):
         if skip_seated:
             q = q[closest_dist_chunked(moving, q) > 0.08]
         Q.append(q)
+    def hit(s):
+        return any(len(q) and _hits(q - s * d, moving) for q in Q)
+
+    lo = 0.0
     for s in np.arange(step, reach + 1e-9, step):
-        if any(len(q) and _hits(q - s * d, moving) for q in Q):
-            return float(s)
+        if hit(s):
+            for _ in range(6):
+                mid = 0.5 * (lo + s)
+                if hit(mid):
+                    s = mid
+                else:
+                    lo = mid
+            return float(0.5 * (lo + s))
+        lo = float(s)
     return math.inf
 
 

@@ -44,6 +44,27 @@ def _pinned_plate(teardown=None):
     return assembly.run(c), c
 
 
+def _tucked_motor(move):
+    """A motor box lifted in through an open top, then slid 8 mm under a shelf that covers half of the bay."""
+    tub = {"id": "tub", "kind": "structure", "material": "pla",
+           "shape": {"type": "subtract", "base": {"type": "box", "size": [50, 30, 30]},
+                     "cut": [{"type": "place", "shape": {"type": "box", "size": [40, 24, 20]}, "at": [0, 0, 0]},
+                             {"type": "place", "shape": {"type": "box", "size": [30, 24, 20]}, "at": [-5, 0, 10]}]}}
+    d = {"name": "t", "parts": [tub, box("motor", (10, 0, 0), (19, 20, 18), kind="motor")]}
+    if move:
+        d["teardown"] = [{"parts": ["motor"], **move}]
+    r = world.resolve(spec.Spec(d), fast=True)
+    return [f.id for f in assembly.run(Ctx(r, world.World.start(r), Options(fast=True)))]
+
+
+def test_declared_path_of_several_moves():
+    assert _tucked_motor(None) == ["assembly.blocked"]
+    assert _tucked_motor({"path": [[-12, 0, 0], [0, 0, 1]]}) == ["assembly.order"]
+    assert _tucked_motor({"path": [[-3, 0, 0], [0, 0, 1]]}) == ["assembly.blocked"]    # still under the shelf
+    assert _tucked_motor({"path": [[-30, 0, 0], [0, 0, 1]]}) == ["assembly.blocked"]   # through the far wall
+    assert _tucked_motor({"path": [[0, 0, 0], [0, 0, 1]]}) == ["assembly.blocked"]
+
+
 def test_interlocked_pair_trapped_without_teardown():
     fs, _ = _pinned_plate()
     assert {p for f in fs if f.id == "assembly.blocked" for p in f.parts} == {"plate", "pin"}

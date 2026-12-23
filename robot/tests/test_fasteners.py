@@ -40,6 +40,24 @@ def test_short_engagement_and_no_seat():
     assert rep.failed("fastener.head_seat")
 
 
+def test_countersunk_head_is_seated_by_its_cone():
+    from robot.world import csk_dims
+
+    dk, k = csk_dims(2.0)
+
+    def seat(top_r, low_r):
+        """An M2 countersunk screw in a 2 mm plate whose hole is top_r at the face and low_r from depth k on."""
+        hole = {"type": "revolve", "profile": [[0, -1.1], [low_r, -1.1], [low_r, 1 - k], [top_r, 1.0], [top_r, 1.1], [0, 1.1]]}
+        plate = {"id": "plate", "kind": "structure", "material": "pla", "process": "fdm", "at": [0, 0, -1],
+                 "shape": {"type": "subtract", "base": BOX(30, 30, 2), "cut": [hole]}}
+        block = {"id": "block", "kind": "structure", "material": "pla", "process": "fdm", "shape": BOX(30, 30, 6), "at": [0, 0, -5]}
+        s = spec.Spec({"name": "t", "parts": [plate, block], "fasteners": [dict(F, head="countersunk")]})
+        return verify(s, Options(only=["fasteners"], deep=False, fast=True))
+
+    assert not seat(dk / 2 + 0.1, 1.1).failed("fastener.head_seat")   # cone cut with 0.1 mm clearance
+    assert seat(dk / 2 + 0.1, dk / 2 + 0.1).failed("fastener.head_seat")   # the head drops through a straight hole
+
+
 def test_no_tool_and_no_thread():
     rep = run({"id": "s", "designation": "M2x8", "at": [0, 0, 0], "through": ["plate"]})
     assert rep.failed("fastener.no_tool") and rep.failed("fastener.no_thread")
@@ -69,3 +87,18 @@ def test_drive_check_good_and_bad():
                          "cut": [{"type": "cylinder", "radius": 1.0, "height": 3.0}]}, "at": [20, 20, 10]}
     assert run(F, [nut_bad]).failed("fastener.nut_hex")
     assert run(dict(F, tool="hex2")).failed("fastener.drive_key")  # M2 cap has a 1.5 socket
+
+
+def test_motor_bell_half_uses_the_motor_tap_limit():
+    """The bell of a split catalog outrunner has the maker's shallow taps: 0.8 d is enough there, less is not, and a bell
+    that is no half of a motor entry keeps the full rule."""
+    def bell(length, cat="repeat_2004_2800kv__bell"):
+        from robot import catalog
+        top = float(catalog.find("repeat_2004_2800kv__bell").shaft["at"][0])
+        b = {"id": "bell", "kind": "other", "at": [0, 0, -2 - top], "rot": [0, -90, 0]}
+        b |= {"catalog": cat} if cat else {"material": "steel", "process": "turned",
+                                           "shape": {"type": "place", "shape": {"type": "cylinder", "radius": 11.0, "height": 8.0}, "at": [top - 4, 0, 0], "rot": [0, 90, 0]}}
+        return run(dict(F, designation=f"M2x{length}", at=[7.0, 0, 0], threads_into="bell"), [b])
+    assert not bell(4).failed("fastener.engagement")    # 2 mm in the bell: 1.0 d
+    assert bell(3).failed("fastener.engagement")        # 1 mm: 0.5 d
+    assert bell(4, None).failed("fastener.engagement")  # a home-made hub keeps 1.5 d
