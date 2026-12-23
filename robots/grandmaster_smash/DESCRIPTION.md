@@ -1,5 +1,7 @@
 # Grandmaster Smash: full rebuild description from reference photos
 
+> **Correction (Dec 2026):** this text has left and right swapped. The end nearest the camera in aws72 is the robot's **right** (+X): the drum's screw face points right, the ring and motor are on its left. Sizes here are early guesses; REFERENCE.md has the measured ones.
+
 Source photos:
 - `robots/grandmaster_smash/reference/grandmaster_smash.aws72.webp` (1131 × 860 px): AWS 72, cut out onto white. **The primary build target.** **Front-left three-quarter** (json: az 45, el 35): the camera is above and to the robot's front-left. The long green body bar runs from the image bottom-left (the robot's left end, with its wheel) to the top right (the right end). The **green drum** with its **five-hole end face** is in the centre. A **brass ring** is behind it. Two **steel fork blades** with barbed tips point to the image bottom-right, and two **clear polycarbonate uprights** stand at the drum's ends.
 - `robots/grandmaster_smash/reference/grandmaster_smash.aws73.webp` (522 × 405 px): AWS 73 pit photo. Front-left view at about 45° elevation, on a **green "SOS"-lettered printed stand** over a yellow/black box. It shows the same robot, with a loose green part (a spare guard or fork cover) at the bottom and a black triangular piece at the right.

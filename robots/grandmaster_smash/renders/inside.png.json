@@ -1,0 +1,132 @@
+{
+ "spec": "/home/user/robobuild123d/robots/grandmaster_smash/spec.json",
+ "rendered_at": 1798060349.4900362,
+ "bodies": [
+  "chassis",
+  "motor_plate",
+  "weapon",
+  "ring",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "weapon_shaft",
+  "el_battery",
+  "el_rx",
+  "el_wesc",
+  "el_switch",
+  "ins_plate0",
+  "ins_plate1",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "upright_r",
+  "fork_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "upright_l",
+  "fork_l",
+  "fs_plate0",
+  "fs_plate1",
+  "fs_wm0",
+  "fs_wm1",
+  "fs_wm2",
+  "fs_drum0",
+  "fs_drum1",
+  "fs_drum2",
+  "fs_drum3",
+  "fs_ring0",
+  "fs_ring1",
+  "fs_ring2",
+  "fs_ring3",
+  "fs_up_r0",
+  "fs_up_r1",
+  "fs_up_l0",
+  "fs_up_l1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    1.4,
+    -5.199999999999999,
+    -0.9999999999999997
+   ],
+   "to": [
+    -3.0,
+    -3.3,
+    2.3
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    5.0,
+    -3.3,
+    2.3
+   ],
+   "to": [
+    -37.8,
+    -21.2,
+    -3.4999999999999996
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    5.0,
+    -3.3,
+    2.3
+   ],
+   "to": [
+    39.1,
+    -12.800000000000002,
+    -3.9999999999999996
+   ]
+  },
+  "w_wesc_m": {
+   "from": [
+    17.1,
+    -15.799999999999999,
+    -3.9999999999999996
+   ],
+   "to": [
+    -2.5500000000000007,
+    16.0,
+    5.3999999999999995
+   ]
+  },
+  "w_rx_ml": {
+   "from": [
+    -37.8,
+    -13.2,
+    -3.4999999999999996
+   ],
+   "to": [
+    -17.6,
+    -4.000000000000002,
+    3.0
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    -14.8,
+    -13.2,
+    -3.4999999999999996
+   ],
+   "to": [
+    17.6,
+    -4.0,
+    3.0
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -14.8,
+    -21.2,
+    -3.4999999999999996
+   ],
+   "to": [
+    39.1,
+    -18.8,
+    -3.9999999999999996
+   ]
+  }
+ }
+}
