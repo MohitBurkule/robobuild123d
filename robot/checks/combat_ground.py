@@ -19,8 +19,10 @@ import numpy as np
 
 from .. import catalog
 from . import _physics as ph
+from .arm_sweep import arm_sweeps
 from .power import spin_axis
 
+ARM_POSES = 91  # poses of a limited arm tried for its lowest point
 BAND_MM = 6.0  # depth of the perimeter band behind the outline
 WHEELISH = ("wheel", "tyre")
 SKIRTISH = ("wedge", "fork")
@@ -361,6 +363,7 @@ def facts(ctx):
             F["fork_open_mm"] = float(_longest_run_linear(low > 3.0))
     # Spinning weapon sweep.
     F["weapon"] = []
+    arms = arm_sweeps(spec, w)
     for b in weapons:
         i = w.index(b.id)
         sa = spin_axis(w, r, i)
@@ -368,11 +371,15 @@ def facts(ctx):
         if sa is None:
             F["weapon"].append({"id": b.id, "axis": None})
             continue
-        o, a = sa
+        arm = arms.get(b.id)
+        o, a = sa if arm is None else (arm.o, arm.a)
         q = b.mesh.vertices - o
         R = float(np.linalg.norm(q - np.outer(q @ a, a), axis=1).max())
         reach = R * math.sqrt(max(1.0 - a[2] ** 2, 0.0))
-        low = float(min(o[2] - reach, b.aabb[0][2]))
+        if arm is None:
+            low = float(min(o[2] - reach, b.aabb[0][2]))
+        else:   # an arm on a limited joint only reaches what its travel covers
+            low = min(float(arm._turn(b.mesh.vertices, d)[:, 2].min()) for d in np.linspace(arm.lo, arm.hi, ARM_POSES))
         high = float(max(o[2] + reach, b.aabb[1][2]))
         F["weapon"].append({"id": b.id, "axis": a, "vertical": abs(a[2]) < 0.5, "gap": low - floor, "high": high,
                             "R": R, "front": float(o[1] + R * math.sqrt(max(1 - a[1] ** 2, 0.0))),

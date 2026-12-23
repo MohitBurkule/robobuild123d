@@ -5,6 +5,7 @@ Resonance: spin frequency within 15 % of the mount's natural frequency is a warn
 from __future__ import annotations
 
 from ..finding import BLOCKER, WARNING, fail, note, ok
+from . import gears
 
 G = "wobble"
 
@@ -34,7 +35,7 @@ def run(ctx):
     if 0.85 < r < 1.15:
         out.append(fail("wobble.resonance", G, WARNING, "Weapon spins at the mount's natural frequency",
                         f"spin {res['spin_hz']} Hz vs mount {res['mount_hz']} Hz: stiffen the uprights or change the rpm."))
-    hits, coupled = wobble.clearance(ctx.world, m, res["hit_mm"], res["hit_tilt_deg"])
+    hits, coupled = wobble.clearance(ctx.world, m, res["hit_mm"], res["hit_tilt_deg"], mesh=gears.meshed(sp))
     if hits:
         sev = WARNING if {"mount_k_Npm", "hit_N"} & set(guessed) else BLOCKER  # guessed stiffness/hit: flag, don't block
         out.append(fail("wobble.clearance", G, sev, "Weapon hits the robot when it deflects",

@@ -1,0 +1,84 @@
+"""A photo that shows another build of the robot is scored on that build, never dropped."""
+import json
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from robot import spec as spec_mod, world as world_mod
+from robot.checks import photocam as pc
+from robot.tests.test_likeness import TPL, _verify
+
+
+def _tris(p):
+    return pc.triangles(world_mod.World.build(world_mod.resolve(spec_mod.load(p), fast=True)))
+
+
+def _shoot(d, name, spec_file):
+    """Write a photo of `spec_file` and its mask."""
+    S = pc.Search(_tris(d / spec_file), np.ones((4, 4), bool))
+    m = np.pad(S.mask((40.0, 25.0, 0.0, 0.0), 300), 40)
+    Image.fromarray(np.where(m, 20, 255).astype(np.uint8)).convert("RGB").save(d / "reference" / f"{name}.png")
+    Image.fromarray((m * 255).astype(np.uint8)).save(d / "reference" / f"{name}_mask.png")
+    return {"image": f"reference/{name}.png", "mask": f"reference/{name}_mask.png", "view": "iso", "approximate": True}
+
+
+@pytest.fixture
+def robot(tmp_path):
+    """spec.json, and spec_tall.json with a tall mast bolted on; one photo of each."""
+    d = tmp_path / "robots" / "z"
+    (d / "reference").mkdir(parents=True)
+    raw = json.loads(TPL.read_text())
+    (d / "spec.json").write_text(json.dumps(raw))
+    tall = json.loads(json.dumps(raw))
+    tall["parts"].append({"id": "mast", "kind": "cover", "shape": {"type": "box", "size": [60, 8, 70]}, "at": [0, 0, 60]})
+    (d / "spec_tall.json").write_text(json.dumps(tall))
+    refs = [_shoot(d, "plain", "spec.json"), _shoot(d, "mast", "spec_tall.json")]
+    for f, r in (("spec.json", raw), ("spec_tall.json", tall)):
+        (d / f).write_text(json.dumps({**r, "reference": refs}))
+    return d
+
+
+def _fails(d, build, spec="spec.json"):
+    (d / "REFERENCE.json").write_text(json.dumps({"photos": ["plain.png", "mast.png"], **({"build": build} if build else {})}))
+    return [f for f in _verify(d / spec).findings
+            if not f.passed and f.id in ("likeness.silhouette", "likeness.view", "likeness.build")]
+
+
+GOOD = {"mast.png": {"spec": "spec_tall.json", "why": "camera mast fitted"}}
+
+
+def test_other_build_photo_passes_on_its_own_spec(robot):
+    assert any("mast.png" in f.message for f in _fails(robot, None))   # one model cannot match both
+    assert not _fails(robot, GOOD)
+    assert not _fails(robot, GOOD, "spec_tall.json")                   # and seen from the other build
+
+
+def test_build_needs_a_reason_and_a_spec(robot):
+    assert [f.id for f in _fails(robot, {"mast.png": "spec_tall.json"})] == ["likeness.build"]
+    assert [f.id for f in _fails(robot, {"mast.png": {"spec": "gone.json", "why": "x"}})] == ["likeness.build"]
+    assert [f.id for f in _fails(robot, {"mast.png": {"spec": "../z/../../spec.json", "why": "x"}})] == ["likeness.build"]
+
+
+def test_every_spec_needs_a_photo_of_its_own(robot):
+    both = {n: {"spec": "spec_tall.json", "why": "x"} for n in ("plain.png", "mast.png")}
+    assert "No photo shows this build" in [f.title for f in _fails(robot, both)]
+
+
+def test_another_robot_is_not_another_build(robot):
+    other = json.loads((TPL.parent / "vspin_drisk.json").read_text())
+    (robot / "spec_tall.json").write_text(json.dumps(other))
+    f = _fails(robot, GOOD)
+    assert any(x.id == "likeness.build" and "parts are the same" in x.message for x in f)
+
+
+def test_a_build_may_carry_another_weapon():
+    from types import SimpleNamespace as NS
+
+    from robot.checks.photobuild import weapon
+    rj = {"weapon": {"kind": "disc"}, "build": {
+        "axe.webp": {"spec": "spec_axe.json", "why": "axe fitted", "weapon": {"kind": "lifter"}},
+        "main.webp": {"spec": "spec.json", "why": "x", "weapon": {"kind": "bar"}}}}
+    assert weapon(NS(path="r/spec_axe.json"), rj) == {"kind": "lifter"}
+    assert weapon(NS(path="r/spec.json"), rj) == {"kind": "disc"}         # the main build cannot be re-declared
+    assert weapon(NS(path="r/spec_other.json"), rj) == {"kind": "disc"}
