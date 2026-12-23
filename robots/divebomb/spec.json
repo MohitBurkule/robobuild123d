@@ -830,7 +830,7 @@
    "catalog": "tattu_2s_300_75c_hv",
    "at": [
     -16.4,
-    -19.8,
+    -19.95,
     12.5
    ],
    "rot": [
@@ -940,7 +940,7 @@
    "id": "f_plate_2",
    "designation": "M2x8",
    "at": [
-    -39.0,
+    -38.6,
     24.3,
     19.45
    ],
@@ -1014,8 +1014,8 @@
    "id": "f_plate_4",
    "designation": "M2x8",
    "at": [
-    39.0,
-    23.6,
+    38.6,
+    24.0,
     19.45
    ],
    "dir": [
@@ -2107,6 +2107,14 @@
    ],
    "r_mm": 3.0,
    "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "arm",
+   "b": "pinion",
+   "max_depth_mm": 1.2,
+   "reason": "meshing gear teeth: to take the arm off it is rolled out of mesh, the straight pull in the check brushes the teeth"
   }
  ],
  "electronics": {

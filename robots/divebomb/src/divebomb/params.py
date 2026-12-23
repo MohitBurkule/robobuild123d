@@ -114,7 +114,7 @@ STRIP_SCREWS = ("M2x8", "M2x8", "M2x6")   # the ramp is thin at the lowest one
 SIDE_STRIP_Y0, MID_STRIP_Y0 = 33.5, 38.6
 
 # --- Electronics ----------------------------------------------------------------------------------------------------
-BATTERY_AT = [-16.4, IN_REAR + 0.2 + 8.0, Z_DECK - FIT - 6.0]      # tattu 2S 300 mAh, 45 x 16 x 12, leads forward
+BATTERY_AT = [-16.4, IN_REAR + 0.05 + 8.0, Z_DECK - FIT - 6.0]      # tattu 2S 300 mAh, 45 x 16 x 12, leads forward
 BATTERY_HALF = (22.5, 8.0, 6.0)
 SERVO_BACK_X = SERVO_X + SERVO_HALF_H + FIT + WALL      # far face of the wall behind the servo
 RX_HALF = (8.0, 11.5, 2.5)                # Malenki Nano, standing on its long edge against that wall
@@ -125,6 +125,7 @@ LEAD_HOLE = (-21.4, -17.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads 
 
 ARM_PITCH = 360.0 / ARM_TEETH
 ARM_CONTACT = math.degrees(math.atan2(SERVO_Z_AXIS - PIVOT_Z, SERVO_Y_AXIS - PIVOT_Y)) % 360
+MESH_DEPTH = 1.2
 TOOTH_REACH = 3.0                         # mm around a tooth root
 TOOTH_ROOTS = [(GEAR_M * (ARM_TEETH / 2 - 1), math.radians(ARM_CONTACT + (k + 0.5) * ARM_PITCH)) for k in range(-1, 8)]     # (radius, direction)
 
@@ -151,7 +152,7 @@ CHEEK_OPEN = 4.0                          # its cavity runs out of the bottom
 CHEEK_TOP_LEAD = 1.5
 CHEEK_TOE_LOW_Y, CHEEK_TOE_TOP_Y = 63.0, 61.0
 CHEEK_BACK_X, CHEEK_BACK_H = 53.4, 6.2
-CHEEK_TIP, CHEEK_TIP_H = (56.2, 37.5), 1.2        # sharp outer corner (photo)
+CHEEK_TIP, CHEEK_TIP_H = (56.2, 37.5), 2.2        # sharp outer corner (photo)
 MOTOR_RIB_SLOTS = ((1.8, 9.4), (11.2, 18.8))      # open floor under the gearmotor, from its tail
 TERMINAL_L, TERMINAL_HALF_W, TERMINAL_Z = 3.0, 3.2, Z_FLOOR + 1.5
 SHAFT_SLOT = 1.9                          # half width, for the 3 mm shaft and its boss
@@ -169,7 +170,7 @@ RX_POST_Y = (-8.0, 5.0)
 BATTERY_SEAT = BATTERY_AT[2] - BATTERY_HALF[2] - SEAT_GAP
 BATTERY_STOP_Z = BATTERY_AT[2] + 2.0
 BATTERY_RAILS = (-13.0, 11.4)             # rail x from the pack centre
-BATTERY_END_L, BATTERY_END_BACK = 2.4, 3.2
+BATTERY_END_L = 2.4
 SWITCH_PITCH = 7.5                        # ear holes, each way from the slider centre
 SWITCH_POST_HALF, SWITCH_POST_IN = 2.6, 1.8       # outside, and toward the switch body
 SWITCH_EAR_Z = 2.25                       # top of the ears above the switch origin
@@ -178,8 +179,8 @@ BLOCK_CHAMFER, BLOCK_FOOT, BLOCK_UNDERCUT = 2.5, 7.0, 3.5
 BLOCK_L_LIFT = 6.0                        # the left block hangs above the belly
 BLOCK_R_POCKET = ((BLOCK_R_X[0] + WALL + 1, BLOCK_R_X[1] - WALL - 1), (IN_FRONT + 3.4, BLOCK_Y1 + 0.5), PIVOT_Z - 3.0)
 BLOCK_R_POCKET_Y = 37.5                   # the pocket floor follows the ramp from here
-PLATE_BLOCKS = [((-IN_X, BATTERY_AT[0] - BATTERY_HALF[0] - FIT), (-15.6, -11.2)), ((-IN_X, -36.3), (20.9, IN_FRONT)),
-                ((36.8, IN_X), (-15.5, -10.1)), ((36.3, IN_X), (19.0, IN_FRONT))]      # one round each lid screw, clear of the parts beside it
+PLATE_BLOCKS = [((-IN_X, BATTERY_AT[0] - BATTERY_HALF[0] - FIT), (-15.6, -11.2)), ((-IN_X, -36.3), (20.0, IN_FRONT)),
+                ((36.8, IN_X), (-15.5, -10.1)), ((36.3, IN_X), (21.2, IN_FRONT))]      # one round each lid screw, clear of the parts beside it
 CLIP_DROP = 4.0                           # how far the lid clips root into the wall
 SIDE_POCKETS = ((48.2, 52.8), (59.2, 65.5))        # y ranges under the strips
 ARM_GEAR_CLEAR_R = GEAR_M * ARM_TEETH / 2 + 1.6

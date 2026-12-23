@@ -60,8 +60,8 @@ def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, sector=None, root_r=None
         fan = [(y, z)] + [at(2 * ra, a0 + (a1 - a0) * i / FAN_STEPS) for i in range(FAN_STEPS + 1)]
         g = g & slab_x(fan, x0, x1)
         # rim under the teeth and the disc it grows from, their two inside corners rounded in plan
-        rim = Polygon(fan) & Point(y, z).buffer(rf)
-        outline = (rim | Point(y, z).buffer(root_r)).buffer(ROOT_BLEND).buffer(-ROOT_BLEND)
+        rim = Polygon(fan) & Point(y, z).buffer(rf + PROBE_R * 2)
+        outline = (rim | Point(y, z).buffer(root_r)).buffer(ROOT_BLEND).buffer(-ROOT_BLEND).simplify(PROBE_R / 2)
         g = g + slab_x(list(outline.exterior.coords)[:-1], blank[0] if blank else x0, x1)
     if bore:
         g = g - rod_x(bore, x0 - 1, x1 + 1, y, z)

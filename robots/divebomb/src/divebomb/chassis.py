@@ -112,8 +112,8 @@ def _battery_rails():
         out = r if out is None else out + r
     right = x + hx + f
     out = out + span((right, right + w), (P.IN_REAR, y + 2), (P.Z_FLOOR, top))
-    for y0 in (P.IN_REAR, y + hy - P.BATTERY_END_BACK):    # left end stops, either side of the live axle head
-        out = out + span((-P.IN_X, x - hx - f), (y0, y0 + P.BATTERY_END_L), (P.Z_FLOOR, P.Z_DECK))
+    # the other left end stop is the corner block of the first lid screw
+    out = out + span((-P.IN_X, x - hx - f), (P.IN_REAR, P.IN_REAR + P.BATTERY_END_L), (P.Z_FLOOR, P.Z_DECK))
     return out
 
 
@@ -147,7 +147,8 @@ def _at_root(c):
     clip = abs(abs(c.X) - P.HALF_W) < P.RUN and P.Z_DECK - P.CLIP_DROP - P.RUN < c.Z < P.Z_DECK + P.RUN and not P.REAR_CLIP_Y[1] + 1 < c.Y < P.CLIP_Y[0] - 1
     post = abs(c.X - P.IN_X) < P.RUN and abs(c.Z - P.SWITCH_POST_Z[1]) < P.RUN
     servo_post = abs(c.Y - P.IN_FRONT) < P.RUN and min(abs(c.X - x) for x in (P.SERVO_POST_X0, P.SERVO_POST_X1)) < P.RUN
-    return fork_root or clip or post or servo_post
+    block = abs(c.Y - P.IN_FRONT) < P.RUN and min(abs(c.X - x) for x in (P.PLATE_BLOCKS[1][0][1], P.PLATE_BLOCKS[3][0][0])) < P.RUN
+    return fork_root or clip or post or servo_post or block
 
 
 def _at_blocks(c):
@@ -206,7 +207,7 @@ def build_tub():
     px, py, top = P.BLOCK_R_POCKET
     tub = tub - span(px, py, (P.ramp(P.BLOCK_R_POCKET_Y, P.MID_TIP_Y, P.MID_K) + P.SLACK, top))
     # slot for the arm gear sector through the front wall
-    tub = tub - (rounded(rod_x(P.ARM_GEAR_CLEAR_R, P.ARM_GEAR_X0 - P.GEAR_RUN, P.BLOCK_R_X[0], P.PIVOT_Y, P.PIVOT_Z), P.ROOT_R + P.FIT)
+    tub = tub - (rounded(rod_x(P.ARM_GEAR_CLEAR_R, P.ARM_X1 - P.GEAR_RUN, P.BLOCK_R_X[0], P.PIVOT_Y, P.PIVOT_Z), P.ROOT_R + P.FIT)
                  & span((-P.FAR, 0), (P.IN_FRONT - 1, P.FAR), (0, P.FAR)))
     # bores
     tub = tub - rod_x(P.AXLE_D / 2, P.PIN_X0, P.PIN_X1, P.PIVOT_Y, P.PIVOT_Z)
@@ -230,7 +231,7 @@ def build_top_plate():
     cuts = [rect(*P.LID_LEFT_NOTCH),
             rect(*P.LID_SWITCH_NOTCH),
             rod_z(P.LID_DRIVER_R, P.SWITCH_AT[0], P.SWITCH_AT[1] - P.SWITCH_PITCH, 0, P.FAR),
-            rect((P.ARM_GEAR_X0 - P.GEAR_RUN, P.SERVO_FACE_X + P.SLACK), (P.LID_GEAR_SLOT_Y0, P.FAR)),
+            rect((P.ARM_X1 - P.GEAR_RUN, P.SERVO_FACE_X + P.SLACK), (P.LID_GEAR_SLOT_Y0, P.FAR)),
             rect(P.LEAD_HOLE[:2], P.LEAD_HOLE[2:])]
     cuts += [rect((b[0] - P.LID_BLOCK_GAP, b[1] + P.LID_BLOCK_GAP), (P.IN_FRONT - P.FIT, P.FAR)) for b in (P.BLOCK_L_X, P.BLOCK_R_X)]
     cuts += [rect(_sx(s, P.CLIP_X[0] - P.LID_BLOCK_GAP, P.FAR), (P.CLIP_Y[0] - P.LID_BLOCK_GAP, P.FAR)) for s in SIDES]

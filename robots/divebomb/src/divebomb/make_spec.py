@@ -184,6 +184,10 @@ def make_spec():
         "sharp_ok": [{"part": "arm", "near": [(P.ARM_GEAR_X0 + P.ARM_GEAR_X1) / 2, P.PIVOT_Y + r * math.cos(a), P.PIVOT_Z + r * math.sin(a)], "r_mm": P.TOOTH_REACH,
                       "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"}
                      for r, a in P.TOOTH_ROOTS],
+        "allow_overlap": [
+            {"a": "arm", "b": "pinion", "max_depth_mm": P.MESH_DEPTH,
+             "reason": "meshing gear teeth: to take the arm off it is rolled out of mesh, the straight pull in the check brushes the teeth"},
+        ],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": "reference/divebomb.aws67.webp", "mask": "reference/divebomb.aws67_mask.png", "view": "iso", "approximate": True}],
         "reference_copy": {"robot": "DiveBomb", "source": "AWS wiki photo aws67"},
