@@ -50,6 +50,8 @@ EXPLAIN = {
     "spinner.": "Weapon spinner checks: balance, bearings, shaft, retention at speed.",
     "kinematics.": "Motion checks: weapon sweep, drive kinematics, declared rotation.",
     "retention.": "A rotating part is not held in both axial directions by hardware.",
+    "gear.": "Declared gear pairs (spec key `gears`): axes, centre distance, tooth clash and engagement, ratio.",
+    "gears.": "Declared gear pairs (spec key `gears`): findings are named gear.*.",
     "tension.": "Belt/o-ring tensioner travel and range.",
     "belt_wrap.": "Belt wrap angle on a pulley is too small to transmit torque.",
     "ground.": "Ground interaction: clearance, approach angle, wheel contact.",
