@@ -20,7 +20,7 @@ from ..finding import BLOCKER, WARNING
 COMBAT_IDS = ("spinner.reach", "spinner.mass_share", "shape.weapon_leads", "archetype.blade_lead",
               "archetype.wedgelets_flank")
 COMBAT_GROUPS = ("combat", "coverage")
-BELL_IDS = ("spinner.bearing", "kin.bearing_count")
+BELL_IDS = ("spinner.bearing", "kin.bearing_count", "arch.weapon_supports")
 NEVER = {"assembly", "interference", "reference_cad"}
 
 
