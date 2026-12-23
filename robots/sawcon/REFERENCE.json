@@ -4,7 +4,8 @@
  "weapon": {
   "kind": "disc",
   "axis": "x",
-  "teeth": 8
+  "teeth": 1,
+  "teeth_source": "was 8 (automatic label). aws67 and aws66 show a smooth steel loop with one hooked spur, no tooth row"
  },
  "photos": [
   "sawcon.aws67.webp"
