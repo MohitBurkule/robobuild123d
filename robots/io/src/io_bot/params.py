@@ -196,3 +196,5 @@ CAP_EDGE = FCAP_SCREWS[1][1] - BOSS_R - 1.3       # rear edge of the front cap
 FAR = 99.0                                        # past every part
 GUARD_X, GUARD_T = (-17.6, -14.2), 1.2            # guards that keep the leads out of the horn's sweep
 GUARD_Y, GUARD_Z = (-4.6, -18.7), LID_Z0 - 1.5
+SW_PAD, SW_STEP = 1.2, 0.6                                      # pads under the switch flange: half width, height
+POST_BACK = 1.2                                   # the ear posts stop short of the ear ends, away from the cap screws

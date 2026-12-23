@@ -210,7 +210,7 @@ def servo_seat():
     out = bd.Part()
     for s in (1, -1):
         case = P.SERVO_Y + s * (P.SERVO_CASE / 2 + P.FIT)
-        y0, y1 = case + s * P.FIT, P.SERVO_Y + s * (P.SERVO_L / 2 + P.FIT)
+        y0, y1 = case + s * P.FIT, P.SERVO_Y + s * (P.SERVO_L / 2 - P.POST_BACK)
         out += span(e0 - w, e0, y0, y1, z0, top) + span(e1, e1 + w, y0, y1, z0, top)
         out += span(e1 + w, P.SERVO_X + P.SERVO_H / 4, case, case + s * P.RIB, z0, P.SERVO_Z)
     side_x, half = P.SERVO_X + P.SERVO_H / 2 + P.FIT, P.SERVO_W / 2
@@ -243,14 +243,16 @@ def switch_block():
 
 
 def switch_cut():
-    hy = P.SW_W / 2 + P.SW_POCKET
-    below = span(P.SW_X - P.SW_L / 2 - P.SW_POCKET, P.SW_X + P.SW_L / 2 + P.SW_POCKET, P.SW_Y - hy, P.SW_Y + hy, 0, P.SW_SEAT)
-    hy = P.SW_W / 2 + P.POCKET
-    case = span(P.SW_X - P.SW_BODY_L / 2 - P.POCKET, P.SW_X + P.SW_BODY_L / 2 + P.POCKET, P.SW_Y - hy, P.SW_Y + hy, 0, P.SW_DECK + P.EPS)
-    out = upright(below, P.BLEND_UP) + upright(case, P.BLEND_UP)
+    """Pocket from below with a rounded ceiling; two soft pads in it carry the switch flange. Lever case and screws go through."""
+    hx, hy, roof = P.SW_L / 2 + P.SW_POCKET, P.SW_W / 2 + P.SW_POCKET, P.SW_SEAT + P.SW_STEP
+    pocket = upright(span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, 0, roof).solids()[0], P.ROOT_UP)
+    pocket = pocket.fillet(P.ROOT_R, [e for e in pocket.edges() if abs(e.center().Z - roof) < P.FIT / 3])
+    hy, case = P.SW_W / 2 + P.POCKET, P.SW_BODY_L / 2 + P.SW_POCKET
     for s in (1, -1):
-        out += rod_z(P.M2_TAP / 2, P.SW_SEAT - P.EPS, P.SW_DECK + P.EPS, P.SW_X + s * P.SW_HOLE, P.SW_Y)
-    return out
+        x = P.SW_X + s * P.SW_HOLE
+        pocket -= soft_pad(x - P.SW_PAD, x + P.SW_PAD, P.SW_Y - P.SW_PAD, P.SW_Y + P.SW_PAD, roof + P.FIT, P.SW_SEAT)
+        pocket += rod_z(P.M2_TAP / 2, P.SW_SEAT - P.EPS, P.SW_DECK + P.EPS, x, P.SW_Y)
+    return pocket + upright(span(P.SW_X - case, P.SW_X + case, P.BAY_Y0, P.SW_Y + hy, 0, P.SW_DECK + P.EPS).solids()[0], P.ROOT_UP)
 
 
 def bears_load(p):
@@ -262,10 +264,11 @@ def bears_load(p):
 
 def tub():
     x_in = P.HALF_W - P.SIDE_T
+    hollow = P.WHEEL_IN - P.GAP
     body = bumper() + floor()
-    body -= span(-P.ARM_WIDE - P.RUN, P.ARM_WIDE + P.RUN, P.BAR_Y - P.EPS, P.FRONT_Y - P.WALL, P.DECK_Z, P.BUMP_Z + P.EPS)
+    body -= span(-hollow, hollow, P.BAR_Y - P.EPS, P.FRONT_Y - P.WALL, P.DECK_Z, P.BUMP_Z + P.EPS)
     lip_y, lip_z = P.on_plate((P.LIP_Y - P.FRONT_Y) / math.cos(math.radians(P.TILT)), -P.GAP)
-    body -= span(-P.ARM_WIDE - P.RUN, P.ARM_WIDE + P.RUN, P.BAR_Y, P.FRONT_Y + P.RUN, lip_z, P.BUMP_Z + P.EPS)     # flat top on the front wall
+    body -= span(-hollow, hollow, P.BAR_Y, P.FRONT_Y + P.RUN, lip_z, P.BUMP_Z + P.EPS)     # flat top on the front wall
     post_x = P.LID_SCREWS[1][0]
     top = P.LID_Z0
     walls = span(post_x, x_in + P.EPS, P.BAY_Y0 - P.BAY_T, P.BAY_Y0, P.BELLY_Z, top)
@@ -281,7 +284,7 @@ def tub():
     body -= servo_well()
     body += both(motor_pads(P.AXLE_F) + motor_pads(P.AXLE_R))
     body += fence(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.BAT_FENCE_H, skip=[(-1, 1), (-1, -1)])
-    body += fence(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE_H, skip=[(1, 1)])
+    body += fence(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE_H, skip=[(1, 1), (-1, -1)])
     body += servo_seat()
     for y in P.GUARD_Y:
         body += span(*P.GUARD_X, y, y + P.GUARD_T, P.BELLY_Z, P.GUARD_Z)
