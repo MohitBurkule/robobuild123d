@@ -1,84 +1,142 @@
 {
- "spec": "/tmp/work10_io/robots/io/spec.json",
- "rendered_at": 1795087234.1692638,
+ "spec": "/home/user/robobuild123d/robots/io/spec.json",
+ "rendered_at": 1798065990.2152293,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "flipper",
-  "flipper_bracket",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "wa_act",
-  "fs_look_chassis_0",
-  "fs_look_chassis_1",
-  "fs_look_chassis_2",
-  "fs_look_chassis_3"
+  "tub",
+  "rear_cap",
+  "front_cap",
+  "lid_right",
+  "lid_left",
+  "strap",
+  "hinge_pin",
+  "arm",
+  "plate",
+  "horn",
+  "ins_rear_cap_0",
+  "ins_rear_cap_1",
+  "ins_rear_cap_2",
+  "ins_front_cap_0",
+  "ins_front_cap_1",
+  "ins_front_cap_2",
+  "nut_0",
+  "nut_1",
+  "nut_2",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_rear_cap_0",
+  "scr_rear_cap_1",
+  "scr_rear_cap_2",
+  "scr_front_cap_0",
+  "scr_front_cap_1",
+  "scr_front_cap_2",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_strap",
+  "scr_plate_0",
+  "scr_plate_1",
+  "scr_plate_2",
+  "scr_switch_0",
+  "scr_switch_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -0.5,
-    10.5,
-    -0.5
+    27.6,
+    -0.9000000000000004,
+    7.15
    ],
    "to": [
-    -3.5,
-    -13.5,
-    -1.0
+    -38.0,
+    -20.0,
+    12.15
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.5,
-    -13.5,
-    -1.0
+    -35.0,
+    -20.0,
+    12.15
    ],
    "to": [
-    -16.5,
-    -6.5,
-    8.5
+    -42.35,
+    -11.4,
+    4.65
    ]
   },
-  "w_m1": {
+  "w_m_rf": {
    "from": [
-    15.5,
-    5.5,
-    8.5
+    -19.35,
+    -3.4000000000000004,
+    4.65
    ],
    "to": [
-    2.5,
-    -25.0,
-    0.0
+    7.4,
+    12.2,
+    7.8
    ]
   },
-  "w_m2": {
+  "w_m_rb": {
    "from": [
-    -16.5,
-    5.5,
-    8.5
+    -19.35,
+    -3.4000000000000004,
+    4.65
    ],
    "to": [
-    -2.5,
-    -25.0,
-    0.0
+    7.4,
+    -35.3,
+    7.8
    ]
   },
-  "w_wpn": {
+  "w_m_lf": {
    "from": [
-    15.5,
-    -6.5,
-    8.5
+    -42.35,
+    -3.4000000000000004,
+    4.65
    ],
    "to": [
-    8.850000000000001,
-    37.0,
-    4.0
+    -7.4,
+    12.199999999999998,
+    7.8
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    -42.35,
+    -3.4000000000000004,
+    4.65
+   ],
+   "to": [
+    -7.4,
+    -35.3,
+    7.8
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -19.35,
+    -11.4,
+    4.65
+   ],
+   "to": [
+    0.5999999999999993,
+    0.09999999999999964,
+    7.7
    ]
   }
  }
