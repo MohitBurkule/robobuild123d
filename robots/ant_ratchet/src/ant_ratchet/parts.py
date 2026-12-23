@@ -207,11 +207,11 @@ def _lid_posts():
     """One column along the side wall for both side screws of the lid."""
     r = BOSS_D / 2
     x0 = LID_SCREW_X - r
-    ys = [y + k * r for y in LID_SCREW_YS for k in (1, -1)]
-    seam = box(x0, HALF_W, LID_FRONT_Y - NOTCH_R, LID_FRONT_Y + EPS, LID_Z0 - EPS, LID_Z0 + NOTCH_R)
-    seam -= xcyl(NOTCH_R, x0, HALF_W, LID_FRONT_Y - NOTCH_R, LID_Z0 + NOTCH_R)      # rounds the corner behind the cheek
-    column = box(x0, HALF_W, min(ys), max(ys), CLEAR_Z, LID_Z0)
-    return column + box(IN_X, HALF_W, max(ys) - EPS, LID_FRONT_Y + EPS, CLEAR_Z, LID_Z0) + seam
+    y1 = LID_FRONT_Y - NOTCH_R      # ends where the seam rounding starts
+    seam = box(IN_X, HALF_W, LID_FRONT_Y - NOTCH_R, LID_FRONT_Y + EPS, LID_Z0 - EPS, LID_Z0 + NOTCH_R)
+    seam -= xcyl(NOTCH_R, IN_X, HALF_W, LID_FRONT_Y - NOTCH_R, LID_Z0 + NOTCH_R)      # rounds the corner behind the cheek
+    column = box(x0, HALF_W, REAR_Y, y1, CLEAR_Z, LID_Z0)
+    return column + box(IN_X, HALF_W, y1 - EPS, LID_FRONT_Y + EPS, CLEAR_Z, LID_Z0) + seam
 
 
 def _frame(size, y, h):

@@ -148,7 +148,7 @@
   },
   {
    "id": "lifter",
-   "kind": "other",
+   "kind": "structure",
    "material": "petg",
    "process": "fdm",
    "at": [
