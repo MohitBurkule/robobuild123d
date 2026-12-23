@@ -16,30 +16,30 @@ FUSE = 0.3                         # overlap of two bodies that print as one pie
 BOSS_R = 2.6
 
 # --- drive
-WHEEL_R, WHEEL_W, WHEEL_X = 12.0, 7.5, 44.6
+WHEEL_R, WHEEL_W, WHEEL_X = 12.0, 6.5, 42.85
 AXLE_Y = 15.6                      # +front idler, -rear driven
 AXLE_Z = WHEEL_R
 STAR_R, CORE_R, LOBE_R = 9.2, 6.6, 2.1
 PULLEY_R, FLANGE_R, BELT_CS = 4.5, 5.0, 1.0   # belt centreline radius, flange, O-ring section
 BELT_ID = 26                       # stock O-ring
-BELT_X = 39.5
+BELT_X = 37.9
 GROOVE_GAP = 0.05
-HUB_IN, HUB_OUT = 38.0, WHEEL_X + WHEEL_W / 2
-AXLE_HEAD_X = 44.4                 # idler screw head seat, sunk in the hub like the photo
+HUB_IN, HUB_OUT = 36.4, WHEEL_X + WHEEL_W / 2
+AXLE_HEAD_X = 42.6                 # idler screw head seat, sunk in the hub like the photo
 AXLE_BORE_R, SHAFT_BORE_R, AXLE_HEAD_R = 1.62, 1.53, 3.05
 TYRE_EDGE = 0.8
 
 # --- body
 BODY_HW = 36.0
 BODY_Y0, BODY_Y1 = -25.5, 30.0
-BODY_Z0, DECK_Z = 2.0, 20.0
+BODY_Z0, DECK_Z = 2.0, 22.0
 LID_Z = DECK_Z + LID_T
 FLOOR_Z = BODY_Z0 + FLOOR_T
 NOTCH_HW, NOTCH_Y = 9.0, -15.5     # rear slot the arm lies over
 PLATE_X0, PLATE_X1 = -17.0, 10.8   # centre lid (carries the arm pivot)
 LID_EDGE = 2.2                     # lid screw to body edge
 FRONT_ZONE = 20.0                  # posts beyond this y hang from the front wall
-POST_Z = 12.6                      # underside of the hanging posts
+POST_Z = 14.0                      # underside of the hanging posts
 LID_SCREWS_R = ((31.0, BODY_Y0 + LID_EDGE), (25.0, BODY_Y1 - LID_EDGE))
 LID_SCREWS_L = ((-31.0, BODY_Y0 + LID_EDGE), (-31.8, 8.0))
 PLATE_SCREWS = ((-14.0, -6.0), (7.5, -12.8), (0.4, BODY_Y1 - LID_EDGE), (-7.0, BODY_Y1 - LID_EDGE))
@@ -53,14 +53,14 @@ SHAFT_SLOT = 2.2                   # half width of the drop-in slot for the shaf
 MOTOR_RIB_X = (20.0, 26.0)
 
 # --- idler axle: M3 screw threaded into a printed boss
-AXLE_BOSS_R, AXLE_BOSS_X = 3.6, 30.0
+AXLE_BOSS_R, AXLE_BOSS_X = 3.6, 27.0
 COLLAR_R, COLLAR_X = 3.2, HUB_IN - 0.1
 
 # --- arm drive: servo -> 1:1 printed gear pair -> arm on an M3 screw
-ARM_Y, ARM_Z = 0.5, 27.7
+ARM_Y, ARM_Z = 0.5, 29.0
 GEAR_M, GEAR_N, GEAR_W = 1.4, 10, 4.0
 GEAR_ROOT = GEAR_M * (GEAR_N / 2 - 1.25)
-PIN_Y, PIN_Z = 3.0, 13.75
+PIN_Y, PIN_Z = 3.0, 15.05
 SERVO_Y = PIN_Y + 5.9              # SG90 output sits 5.9 mm off the case centre
 SERVO_AT = (-(GEAR_W / 2 + 0.6) - 11.35, SERVO_Y, PIN_Z)
 SERVO_ROT = (90.0, 0.0, 90.0)
@@ -72,18 +72,18 @@ PIVOT_BORE_R = 1.6
 ARM_GAP = 0.1                      # arm hub to pivot block, each side
 
 # --- arm and weapon head
-ARM_L, ARM_DEG = 51.6, 4.0
+ARM_L, ARM_DEG = 51.6, 2.2
 ARM_X0, ARM_X1 = -1.0, 5.0         # beam; its outer part is pocketed to HEAD_X0 for the head plate
 ARM_H, ARM_EDGE = 9.8, 0.5
 HEAD_X0, HEAD_T, HEAD_R = 2.0, 2.0, 8.6   # carbon motor plate, bolted in the arm pocket by its tongue
 TONGUE_L, TONGUE_H, TONGUE_R = 16.4, 7.0, 2.0
 WPN = (HEAD_X0 - 6.0, ARM_Y - ARM_L * cos(radians(ARM_DEG)), ARM_Z + ARM_L * sin(radians(ARM_DEG)))
 BELL_R, SHAFT_R, BASE_BORE_R = 9.1, 0.75, 2.2
-SHAFT_X = (-6.0, 10.0)             # motor shaft ends either side of WPN (tip, base)
+SHAFT_X = (-10.0, 1.5)             # drawn part of the motor shaft, from WPN
 CUP_IR, CUP_R = BELL_R + 0.15, BELL_R + 1.55
 CUP_END = WPN[0] - 6.0             # bell cap face
 CUP_CAP = 1.4
-BASE_PCR, CAP_PCR = 4.5, 2.5       # motor screw circles: base, bell cap
+BASE_PCR, CAP_PCR = 4.5, 2.55      # motor screw circles: base, bell cap
 FLANGE_X0, FLANGE_X1 = -3.0, -1.0
 FLANGE_LIP = 2.0
 DISC_T, RING_R = 1.5, 18.3
@@ -102,21 +102,21 @@ def on_arm(d):
 
 
 # --- wedges and forks
-WEDGE_HW, WEDGE_IN_TOE, WEDGE_IN_TOP = 43.2, 10.0, 6.8
-WEDGE_TOE_Y, WEDGE_TOP_Y = 43.0, 31.2
-WEDGE_Z0, WEDGE_Z1 = 0.7, 23.8
+WEDGE_HW, WEDGE_IN_TOE, WEDGE_IN_TOP = 45.2, 10.5, 7.1
+WEDGE_TOE_Y, WEDGE_TOP_Y = 45.0, 31.6
+WEDGE_Z0, WEDGE_Z1 = 0.7, 24.5
 WEDGE_T = 1.6
 WEDGE_BACK = BODY_Y1 + 0.05
 SLOPE = (WEDGE_TOE_Y - WEDGE_TOP_Y) / (WEDGE_Z1 - WEDGE_Z0)
 FACE_SCREWS = ((32.6, 17.4), (14.0, 17.4))   # (x, z), right wedge
 FACE_SEAT_Y, FACE_BOSS_R = WEDGE_BACK + 2.5, 3.5
 INSERT_L, INSERT_BOSS_R, INSERT_BOSS_L = 3.0, 2.8, 3.0
-FACE_HOLE_X, FACE_HOLE_Z, FACE_HOLE_R = 27.0, 7.2, 2.8
-FORK_T, FORK_H, FORK_TIP_Y = 2.0, 2.7, 78.0
+FACE_HOLE_X, FACE_HOLE_Z, FACE_HOLE_R = 28.0, 7.2, 2.8
+FORK_T, FORK_H, FORK_TIP_Y = 2.0, 2.7, 81.0
 FORK_ROOT = 7.4                    # height of the clamped root
 FORK_GAP, FORK_COVER = 0.1, 1.8
-CLAMP_IN, CLAMP_Y = 6.6, 40.0      # rib that takes the fork screw thread
-FORK_X = (39.95, 13.9)             # outer, inner (right side)
+CLAMP_IN, CLAMP_Y = 7.6, 40.0      # rib that takes the fork screw thread
+FORK_X = (41.9, 14.5)             # outer, inner (right side)
 FORK_SCREW = (33.6, 4.6)
 FORK_SEAT_IN = WEDGE_IN_TOE + 0.8  # inner fork screw: head seat milled into the slanted cheek
 EYE_AT, EYE_T = (23.3, 17.3), 0.4  # (x, z) on the sloped face, inlay depth
@@ -138,7 +138,9 @@ BATT_AT = (11.7, 8.6, FLOOR_Z + BATT_H / 2 + 0.1)
 FENCE_H, FENCE_Y, BATT_STOP_X = 7.0, ((-BATT_L / 2, -BATT_L / 2 + 2.6), (5.2, 11.0)), (4.0, 9.0)
 BATT_RIB = (12.0, 18.5, 14.0, 16.0)          # lid rib over the pack: x0, x1, y0, y1
 WESC_AT = (-14.2, 8.0, FLOOR_Z + 2.1)
-RXESC_AT = (-21.9, 23.1, FLOOR_Z + 8.1)
+RXESC_AT = (-21.2, 23.1, FLOOR_Z + 8.1)
+RXESC_WIRE = 0.7                   # side wall thinned beside the board, room for its leads
+SERVO_RIB = (-25.0, -19.0, 4.0, 8.0)         # lid rib that holds the servo down
 RXESC_T, RXESC_L, GUIDE_H = 5.0, 23.0, 3.0
 SWITCH_AT = (25.4, 1.3, LID_Z - 1.05)
 SWITCH_HW, SWITCH_HL, SWITCH_BODY_HL = 3.1, 10.2, 5.5

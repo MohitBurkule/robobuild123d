@@ -38,7 +38,10 @@ def build(part):
     raise ValueError(f"unknown part {part}")
 
 
-PIVOT_X = P.WHEEL_X           # joint origin, inside the pulley sleeve
+PRESS, CAST = 0.05, 0.2            # press fits, tyre cast on its hub
+LIMIT_G, LIMIT_MM = 150.0, 150.0
+PHOTOS = (72, 74, 76)
+PIVOT_X = P.HUB_IN + 1           # joint origin, inside the pulley sleeve
 SHARP = {
     "tub": "Corners sit where ribs and posts meet the walls; walls are loaded in plane and the lids close the box",
     "lid": "Switch recess corners carry no load, the flange bears on the ledge below",
@@ -55,6 +58,10 @@ ALLOW = [
      "reason": "The cup is screwed on the motor's own spinning bell; the catalogue draws bell and stator as one body"},
     {"a": "weapon_shaft", "b": "wmotor", "max_depth_mm": 0.8,
      "reason": "The same 1.5 mm shaft: the catalogue motor body already contains it, the part only names the axle"},
+] + [
+    {"a": f"s_cup{k}", "b": f"s_cup{(k + 1) % 4}", "max_depth_mm": 0.15,
+     "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"}
+    for k in range(4)
 ]
 
 
@@ -90,7 +97,7 @@ def parts():
                 exposed_reason="Only seen through the gear slot in the lid, below the arm gear, as on the real robot"),
         _bought("battery", "battery", "lipo_2s_350", P.BATT_AT, (0, 0, -90), retained="pocket"),
         _bought("wesc", "esc", "bbb_ant_esc", P.WESC_AT, (0, 0, 0), retained="pocket"),
-        _bought("rxesc", "esc", "malenki_nano", P.RXESC_AT, (90, 0, 0), retained="pocket"),
+        _bought("rxesc", "esc", "malenki_nano", P.RXESC_AT, (90, 0, 180), retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (0, 0, 90), tool_free=True, marked=True,
                 label="POWER ON/OFF", off_dir=[0, -1, 0]),
     ]
@@ -99,9 +106,14 @@ def parts():
                           exposed_reason="Only the output shaft leaves the tub, inside the wheel hub"))
         for end, y in (("f", P.AXLE_Y), ("r", -P.AXLE_Y)):
             at = [0, y, P.AXLE_Z]
+            if end == "r":   # rides on the gearmotor, so placed in its frame
+                mount = dict(parent=f"motor_{side}", at=[-P.MOTOR_X, 0, 0], rot=[0, 0, 0 if s > 0 else 180],
+                             joint=_spin([PIVOT_X - P.MOTOR_X, 0, 0]))
+            else:
+                mount = dict(parent="tub", at=at, joint=_spin([s * PIVOT_X, y, P.AXLE_Z]))
             grp, hub, up = f"pulley_{end}{side}", f"hub_{end}{side}", "+x" if s < 0 else "-x"
             ps.append(_printed(grp, "pulley", up, P.GREEN, "Hub sleeve with the O-ring groove", f"pulley{end}_{side}", sharp_corners_ok=SHARP["pulley"],
-                               parent="tub", rotates_with=grp, at=at, joint=_spin([s * PIVOT_X, y, P.AXLE_Z])))
+                               **mount, rotates_with=grp))
             ps.append(_printed(hub, "other", up, P.GREEN, "Six-lobe wheel hub, one print with its sleeve", f"star_{side}",
                                parent=grp, rotates_with=grp, fused_with=grp))
             ps.append(_made(f"wheel_{end}{side}", "wheel", "rubber", "cast", P.YELLOW, "Cast yellow polyurethane tyre keyed on the hub lobes",
@@ -120,10 +132,10 @@ def parts():
     ps += [
         _bought("wmotor", "weapon_motor", "brotherhobby_tc1404_3800kv", w, (0, 0, 180), parent="head_plate", exposed=True,
                 exposed_reason="Open hammer-saw head, as on the real robot"),
-        _printed("cup", "other", "+x", "#151716", "Printed cup: bolts to the bell cap, its four ears carry the disc", sharp_corners_ok=SHARP["cup"], parent="head_plate",
+        _printed("cup", "hub", "+x", "#151716", "Printed cup: bolts to the bell cap, its four ears carry the disc", sharp_corners_ok=SHARP["cup"], parent="head_plate",
                  at=w, joint=_spin([P.CUP_END - P.CUP_CAP / 2, *w[1:]], min=-180, max=180), **rot),
-        _made("weapon_shaft", "shaft", "steel", "cots", P.STEEL, "1.5 mm shaft of the weapon motor (its mass is in the motor)", at=w,
-              solid_fraction=0.01, shaft_of="wmotor", parent="head_plate", **rot),
+        _made("weapon_shaft", "shaft", "steel", "cots", P.STEEL, "1.5 mm shaft of the weapon motor (its mass is in the motor)",
+              solid_fraction=0.01, shaft_of="wmotor", drive="motor_is_hub", parent="cup", **rot),
         _made("disc", "weapon", "steel", "laser", P.YELLOW, "One-hook disc, ring set off-centre to balance the hook", parent="cup",
               rotates_with="disc",
               weapon={"kind": "disc", "motor": "wmotor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
@@ -147,13 +159,13 @@ def connections():
         c("lid_l", "tub", "screw", "Lid closes the bay and traps servo and receiver from above"),
         c("switch", "lid_r", "screw", "Two M2 screws hold the switch flange in its recess"),
         c("arm", "hub_plate", "shaft", "Arm turns on the M3 pivot screw between the two printed blocks"),
-        c("pinion", "servo", "press_fit", "Gear pressed on the servo output spline and held by the horn screw", interference_mm=0.05, mechanical_key=True),
+        c("pinion", "servo", "press_fit", "Gear pressed on the servo output spline and held by the horn screw", interference_mm=PRESS, mechanical_key=True),
         c("servo", "tub", "interlock", "Case sits on two ribs, both ears drop into slotted cheeks, lid holds it down"),
         c("wmotor", "head_plate", "screw", "Four M2 screws through the head plate into the motor base"),
         c("head_plate", "arm", "screw", "Two M2 bolts clamp the plate tongue in the closed pocket of the printed arm", mechanical_key=True),
-        c("weapon_shaft", "wmotor", "press_fit", "Motor shaft, pressed in the bell by the maker and running in the stator bearings", interference_mm=0.02),
-        c("cup", "wmotor", "screw", "Two M2 screws into the bell cap drive the cup, which is centred on the bell"),
+        c("cup", "wmotor", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
         c("disc", "cup", "screw", "Four M2 bolts with nuts clamp the disc ring on the cup ears"),
+        c("weapon_shaft", "wmotor", "press_fit", "Motor shaft, pressed in the bell by the maker and running in the stator bearings", interference_mm=PRESS),
         c("battery", "tub", "snap", "Pack sits between four corner fences, lid boss stops it lifting"),
         c("wesc", "tub", "snap", "Board lies in the space under the servo case"),
         c("rxesc", "tub", "snap", "Board stands on edge between guide ribs under the lid"),
@@ -162,20 +174,20 @@ def connections():
         out += [
             c(f"motor_{side}", "tub", "snap", "Gearbox drops into its cradle, the shaft boss locates in the side wall, tail stop and lid rib trap it"),
             *[c(f"wedge_{side}", f"ins_{side}{k}", "screw", "M2 screw into a brass insert in the front wall; a hit wedge swaps in a minute") for k in range(2)],
-            c(f"pulley_r{side}", f"motor_{side}", "press_fit", "Sleeve pressed on the 3 mm gearmotor shaft", interference_mm=0.05, mechanical_key=True),
+            c(f"pulley_r{side}", f"motor_{side}", "press_fit", "Sleeve pressed on the 3 mm gearmotor shaft", interference_mm=PRESS, mechanical_key=True),
             c(f"pulley_f{side}", "tub", "shaft", "Idler hub turns on the M3 axle screw, which is threaded into the side wall boss"),
         ]
         for e in "fr":
-            out += [c(f"wheel_{e}{side}", f"hub_{e}{side}", "press_fit", "Tyre is cast round the six hub lobes, so it cannot turn on the hub", interference_mm=0.2, mechanical_key=True),
+            out += [c(f"wheel_{e}{side}", f"hub_{e}{side}", "press_fit", "Tyre is cast round the six hub lobes, so it cannot turn on the hub", interference_mm=CAST, mechanical_key=True),
                     c(f"belt_{side}", f"pulley_{e}{side}", "interlock", "Stretched O-ring sits in the hub groove and carries drive to the front wheel")]
         for k in "oi":
             out.append(c(f"fork_{side}{k}", f"wedge_{side}", "screw", "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw", mechanical_key=True))
         for k in range(2):
-            out.append(c(f"ins_{side}{k}", "tub", "press_fit", "Brass insert melted into the front wall boss", interference_mm=0.05))
+            out.append(c(f"ins_{side}{k}", "tub", "press_fit", "Brass insert melted into the front wall boss", interference_mm=PRESS))
     return out
 
 
-PHASE_X = P.HEAD_X0 - 1.0          # phase leads run between disc and motor plate
+PHASE_X = P.HEAD_X0 - 0.9          # phase leads run between disc and motor plate
 LEAD_UP = P.ARM_H / 2 + 1.4        # and on top of the arm
 # (forward from the weapon axis, above the arm centreline)
 LEAD_ON_ARM = ((9.5, 5.5), (18.0, LEAD_UP), (38.0, LEAD_UP))
@@ -193,8 +205,8 @@ def wires():
         w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power"),
         w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power"),
         w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power"),
-        w("w_rx_mr", "rxesc.m1", "motor_r.terminals", MOTOR, "motor"),
-        w("w_rx_ml", "rxesc.m2", "motor_l.terminals", MOTOR, "motor"),
+        w("w_rx_mr", "rxesc.m2", "motor_r.terminals", MOTOR, "motor"),
+        w("w_rx_ml", "rxesc.m1", "motor_l.terminals", MOTOR, "motor"),
         w("w_rx_servo", "rxesc.wpn", "servo.signal", SIGNAL, "signal"),
         w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal"),
         w("w_wesc_wm", "wesc.motor", "wmotor.phases", PHASE, "motor", ARM_SLACK, external=True, via=lead[::-1],
@@ -208,15 +220,15 @@ def spec():
         "name": "ablation", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
         "generator": MODEL,
         "reference": [{"image": f"reference/ablation.aws{n}.webp", "mask": f"reference/ablation.aws{n}_mask.png",
-                       "view": "iso", "approximate": True} for n in (72, 74, 76)],
+                       "view": "iso", "approximate": True} for n in PHOTOS],
         "proven_design": {"robot": "Ablation", "source": "AWS 72, 74 and 76 photos (REFERENCE.md)"},
         "reference_copy": {"robot": "Ablation", "source": "AWS wiki photos aws72, aws74, aws76"},
         "weapon_lock": {"type": "removable_pin", "holes": ["head_plate", "disc"], "note": "2 mm steel pin with a red flag, pulled in the arena"},
         "parts": parts(), "fasteners": records(), "connections": connections(), "wires": wires(),
         "allow_overlap": ALLOW,
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2},
-        "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
-                   {"id": "c_square", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
+        "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": LIMIT_G},
+                   {"id": "c_square", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": LIMIT_MM}],
     }
 
 

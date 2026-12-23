@@ -151,7 +151,7 @@
    "at": [
     -13.95,
     8.9,
-    13.75
+    15.05
    ],
    "rot": [
     90.0,
@@ -199,14 +199,14 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -21.9,
+    -21.2,
     23.1,
     11.5
    ],
    "rot": [
     90,
     0,
-    0
+    180
    ],
    "retained": "pocket"
   },
@@ -217,7 +217,7 @@
    "at": [
     25.4,
     1.3,
-    20.45
+    22.45
    ],
    "rot": [
     0,
@@ -267,7 +267,6 @@
    "print_orientation": "-x",
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "tub",
-   "rotates_with": "pulley_fr",
    "at": [
     0,
     15.6,
@@ -281,14 +280,15 @@
      0
     ],
     "pivot": [
-     44.6,
+     37.4,
      15.6,
      12.0
     ],
     "min": 0,
     "max": 360,
     "default": 0
-   }
+   },
+   "rotates_with": "pulley_fr"
   },
   {
    "id": "hub_fr",
@@ -343,12 +343,16 @@
    },
    "print_orientation": "-x",
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
-   "parent": "tub",
-   "rotates_with": "pulley_rr",
+   "parent": "motor_r",
    "at": [
+    -23.15,
     0,
-    -15.6,
-    12.0
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
    ],
    "joint": {
     "kind": "revolute",
@@ -358,14 +362,15 @@
      0
     ],
     "pivot": [
-     44.6,
-     -15.6,
-     12.0
+     14.25,
+     0.0,
+     0.0
     ],
     "min": 0,
     "max": 360,
     "default": 0
-   }
+   },
+   "rotates_with": "pulley_rr"
   },
   {
    "id": "hub_rr",
@@ -563,7 +568,6 @@
    "print_orientation": "+x",
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "tub",
-   "rotates_with": "pulley_fl",
    "at": [
     0,
     15.6,
@@ -577,14 +581,15 @@
      0
     ],
     "pivot": [
-     -44.6,
+     -37.4,
      15.6,
      12.0
     ],
     "min": 0,
     "max": 360,
     "default": 0
-   }
+   },
+   "rotates_with": "pulley_fl"
   },
   {
    "id": "hub_fl",
@@ -639,12 +644,16 @@
    },
    "print_orientation": "+x",
    "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
-   "parent": "tub",
-   "rotates_with": "pulley_rl",
+   "parent": "motor_l",
    "at": [
+    -23.15,
     0,
-    -15.6,
-    12.0
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    180
    ],
    "joint": {
     "kind": "revolute",
@@ -654,14 +663,15 @@
      0
     ],
     "pivot": [
-     -44.6,
-     -15.6,
-     12.0
+     14.25,
+     0.0,
+     0.0
     ],
     "min": 0,
     "max": 360,
     "default": 0
-   }
+   },
+   "rotates_with": "pulley_rl"
   },
   {
    "id": "hub_rl",
@@ -831,8 +841,8 @@
    "catalog": "brotherhobby_tc1404_3800kv",
    "at": [
     -4.0,
-    -50.9743,
-    31.2994
+    -51.062,
+    30.9808
    ],
    "rot": [
     0,
@@ -845,7 +855,7 @@
   },
   {
    "id": "cup",
-   "kind": "other",
+   "kind": "hub",
    "material": "nylon",
    "process": "fdm",
    "color": "#151716",
@@ -862,8 +872,8 @@
    "parent": "head_plate",
    "at": [
     -4.0,
-    -50.9743,
-    31.2994
+    -51.062,
+    30.9808
    ],
    "joint": {
     "kind": "revolute",
@@ -874,8 +884,8 @@
     ],
     "pivot": [
      -10.7,
-     -50.9743,
-     31.2994
+     -51.062,
+     30.9808
     ],
     "min": -180,
     "max": 180,
@@ -899,14 +909,10 @@
      "part": "weapon_shaft"
     }
    },
-   "at": [
-    -4.0,
-    -50.9743,
-    31.2994
-   ],
    "solid_fraction": 0.01,
    "shaft_of": "wmotor",
-   "parent": "head_plate",
+   "drive": "motor_is_hub",
+   "parent": "cup",
    "rotates_with": "disc",
    "exposed": true,
    "exposed_reason": "Open hammer-saw head, as on the real robot"
@@ -962,8 +968,8 @@
    "catalog": "nut_m2",
    "at": [
     -1.8,
-    -17.4562,
-    28.9556
+    -17.4867,
+    29.691
    ],
    "rot": [
     0,
@@ -978,8 +984,8 @@
    "catalog": "nut_m2",
    "at": [
     -1.8,
-    -11.0717,
-    28.5092
+    -11.0914,
+    29.4453
    ],
    "rot": [
     0,
@@ -995,7 +1001,7 @@
    "at": [
     8.775,
     0.5,
-    27.7
+    29.0
    ],
    "rot": [
     0,
@@ -1079,7 +1085,7 @@
    "at": [
     31.0,
     -23.3,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1116,7 +1122,7 @@
    "at": [
     25.0,
     27.8,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1153,7 +1159,7 @@
    "at": [
     -31.0,
     -23.3,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1190,7 +1196,7 @@
    "at": [
     -31.8,
     8.0,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1227,7 +1233,7 @@
    "at": [
     -14.0,
     -6.0,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1264,7 +1270,7 @@
    "at": [
     7.5,
     -12.8,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1301,7 +1307,7 @@
    "at": [
     0.4,
     27.8,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1338,7 +1344,7 @@
    "at": [
     -7.0,
     27.8,
-    21.5
+    23.5
    ],
    "dir": [
     0.0,
@@ -1375,7 +1381,7 @@
    "at": [
     25.4,
     -6.2,
-    22.7
+    24.7
    ],
    "dir": [
     0.0,
@@ -1413,7 +1419,7 @@
    "at": [
     25.4,
     8.8,
-    22.7
+    24.7
    ],
    "dir": [
     0.0,
@@ -1449,7 +1455,7 @@
    "id": "s_axle_r",
    "designation": "M3x14",
    "at": [
-    44.4,
+    42.6,
     15.6,
     12.0
    ],
@@ -1474,10 +1480,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 3.95,
-    "grip": 6.5,
+    "cbore_depth": 3.5,
+    "grip": 6.3,
     "tap_d": 2.5,
-    "thread_depth": 11.95
+    "thread_depth": 11.7
    },
    "tool": "hex2",
    "removable": true,
@@ -1512,8 +1518,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.9193,
-    "grip": 2.5,
+    "cbore_depth": 3.0475,
+    "grip": 5.5475,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1550,8 +1556,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.9193,
-    "grip": 2.5,
+    "cbore_depth": 3.0475,
+    "grip": 5.5475,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1563,7 +1569,7 @@
    "id": "s_fork_ro",
    "designation": "M2x10",
    "at": [
-    43.2,
+    45.2,
     33.6,
     4.6
    ],
@@ -1590,9 +1596,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.25,
+    "grip": 4.3,
     "tap_d": 1.6,
-    "thread_depth": 6.25
+    "thread_depth": 6.2
    },
    "tool": "hex1.3",
    "removable": true
@@ -1601,7 +1607,7 @@
    "id": "s_fork_ri",
    "designation": "M2x10",
    "at": [
-    10.8,
+    11.3,
     33.6,
     4.6
    ],
@@ -1627,10 +1633,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.3403,
-    "grip": 4.1,
+    "cbore_depth": 1.3571,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 7.7403
+    "thread_depth": 7.6571
    },
    "tool": "hex1.3",
    "removable": true
@@ -1639,7 +1645,7 @@
    "id": "s_axle_l",
    "designation": "M3x14",
    "at": [
-    -44.4,
+    -42.6,
     15.6,
     12.0
    ],
@@ -1664,10 +1670,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 3.95,
-    "grip": 6.5,
+    "cbore_depth": 3.5,
+    "grip": 6.3,
     "tap_d": 2.5,
-    "thread_depth": 11.95
+    "thread_depth": 11.7
    },
    "tool": "hex2",
    "removable": true,
@@ -1702,8 +1708,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.9193,
-    "grip": 2.5,
+    "cbore_depth": 3.0475,
+    "grip": 5.5475,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1740,8 +1746,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.9193,
-    "grip": 2.5,
+    "cbore_depth": 3.0475,
+    "grip": 5.5475,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1753,7 +1759,7 @@
    "id": "s_fork_lo",
    "designation": "M2x10",
    "at": [
-    -43.2,
+    -45.2,
     33.6,
     4.6
    ],
@@ -1780,9 +1786,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.25,
+    "grip": 4.3,
     "tap_d": 1.6,
-    "thread_depth": 6.25
+    "thread_depth": 6.2
    },
    "tool": "hex1.3",
    "removable": true
@@ -1791,7 +1797,7 @@
    "id": "s_fork_li",
    "designation": "M2x10",
    "at": [
-    -10.8,
+    -11.3,
     33.6,
     4.6
    ],
@@ -1817,10 +1823,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.3403,
-    "grip": 4.1,
+    "cbore_depth": 1.3571,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 7.7403
+    "thread_depth": 7.6571
    },
    "tool": "hex1.3",
    "removable": true
@@ -1831,7 +1837,7 @@
    "at": [
     -10.0,
     0.5,
-    27.7
+    29.0
    ],
    "dir": [
     1.0,
@@ -1867,8 +1873,8 @@
    "designation": "M2x4",
    "at": [
     4.0,
-    -47.7923,
-    34.4814
+    -47.88,
+    34.1628
    ],
    "dir": [
     -1.0,
@@ -1902,8 +1908,8 @@
    "designation": "M2x4",
    "at": [
     4.0,
-    -54.1563,
-    34.4814
+    -54.2439,
+    34.1628
    ],
    "dir": [
     -1.0,
@@ -1937,8 +1943,8 @@
    "designation": "M2x4",
    "at": [
     4.0,
-    -54.1563,
-    28.1175
+    -54.2439,
+    27.7988
    ],
    "dir": [
     -1.0,
@@ -1972,8 +1978,8 @@
    "designation": "M2x4",
    "at": [
     4.0,
-    -47.7923,
-    28.1175
+    -47.88,
+    27.7988
    ],
    "dir": [
     -1.0,
@@ -2007,8 +2013,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -17.4562,
-    28.9556
+    -17.4867,
+    29.691
    ],
    "dir": [
     -1.0,
@@ -2043,8 +2049,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -11.0717,
-    28.5092
+    -11.0914,
+    29.4453
    ],
    "dir": [
     -1.0,
@@ -2079,8 +2085,8 @@
    "designation": "M2x3",
    "at": [
     -11.4,
-    -49.2065,
-    33.0672
+    -49.2588,
+    32.7839
    ],
    "dir": [
     1.0,
@@ -2115,8 +2121,80 @@
    "designation": "M2x3",
    "at": [
     -11.4,
-    -52.7421,
-    29.5317
+    -52.8651,
+    32.7839
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "wmotor",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 3.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "grade": "12.9"
+  },
+  {
+   "id": "s_cup2",
+   "designation": "M2x3",
+   "at": [
+    -11.4,
+    -52.8651,
+    29.1777
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "wmotor",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 3.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "grade": "12.9"
+  },
+  {
+   "id": "s_cup3",
+   "designation": "M2x3",
+   "at": [
+    -11.4,
+    -49.2588,
+    29.1777
    ],
    "dir": [
     1.0,
@@ -2151,8 +2229,8 @@
    "designation": "M2x6",
    "at": [
     -1.0,
-    -40.5091,
-    41.7646
+    -40.5968,
+    41.446
    ],
    "dir": [
     -1.0,
@@ -2187,8 +2265,8 @@
    "designation": "M2x6",
    "at": [
     -1.0,
-    -61.4395,
-    41.7646
+    -61.5271,
+    41.446
    ],
    "dir": [
     -1.0,
@@ -2223,8 +2301,8 @@
    "designation": "M2x6",
    "at": [
     -1.0,
-    -61.4395,
-    20.8343
+    -61.5271,
+    20.5156
    ],
    "dir": [
     -1.0,
@@ -2259,8 +2337,8 @@
    "designation": "M2x6",
    "at": [
     -1.0,
-    -40.5091,
-    20.8343
+    -40.5968,
+    20.5156
    ],
    "dir": [
     -1.0,
@@ -2350,23 +2428,23 @@
    "mechanical_key": true
   },
   {
-   "a": "weapon_shaft",
-   "b": "wmotor",
-   "method": "press_fit",
-   "reason": "Motor shaft, pressed in the bell by the maker and running in the stator bearings",
-   "interference_mm": 0.02
-  },
-  {
    "a": "cup",
    "b": "wmotor",
    "method": "screw",
-   "reason": "Two M2 screws into the bell cap drive the cup, which is centred on the bell"
+   "reason": "Four M2 screws into the bell cap drive the cup, which is centred on the bell"
   },
   {
    "a": "disc",
    "b": "cup",
    "method": "screw",
    "reason": "Four M2 bolts with nuts clamp the disc ring on the cup ears"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "wmotor",
+   "method": "press_fit",
+   "reason": "Motor shaft, pressed in the bell by the maker and running in the stator bearings",
+   "interference_mm": 0.05
   },
   {
    "a": "battery",
@@ -2590,7 +2668,7 @@
   },
   {
    "id": "w_rx_mr",
-   "from": "rxesc.m1",
+   "from": "rxesc.m2",
    "to": "motor_r.terminals",
    "awg": 24,
    "kind": "motor",
@@ -2598,7 +2676,7 @@
   },
   {
    "id": "w_rx_ml",
-   "from": "rxesc.m2",
+   "from": "rxesc.m1",
    "to": "motor_l.terminals",
    "awg": 24,
    "kind": "motor",
@@ -2632,32 +2710,32 @@
     [
      -6.0,
      -10.2,
-     16.0
+     18.0
     ],
     [
      -6.0,
      -10.2,
-     23.5
+     25.5
     ],
     [
      -6.0,
      -13.2,
-     26.5
+     28.5
     ],
     [
-     1.0,
-     -13.066871083533613,
-     34.948688042920104
+     1.1,
+     -13.089975663184447,
+     35.822074203590276
     ],
     [
-     1.0,
-     -33.0181520887301,
-     36.343817517802606
+     1.1,
+     -33.07523399139687,
+     36.589830385340676
     ],
     [
-     1.0,
-     -41.497446515938606,
-     36.136747544627674
+     1.1,
+     -41.56896878088715,
+     36.11612676258459
     ]
    ],
    "rotor_ok": "Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",
@@ -2682,6 +2760,30 @@
    "b": "wmotor",
    "max_depth_mm": 0.8,
    "reason": "The same 1.5 mm shaft: the catalogue motor body already contains it, the part only names the axle"
+  },
+  {
+   "a": "s_cup0",
+   "b": "s_cup1",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "s_cup1",
+   "b": "s_cup2",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "s_cup2",
+   "b": "s_cup3",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "s_cup3",
+   "b": "s_cup0",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"
   }
  ],
  "electronics": {

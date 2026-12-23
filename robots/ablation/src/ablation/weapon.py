@@ -137,6 +137,7 @@ def disc():
 
 
 EARS, EAR_WEB = 4, 4.8
+SLOT_HW = 0.7
 
 
 def cup():
@@ -150,13 +151,13 @@ def cup():
         web = box(P.FLANGE_X0, P.FLANGE_X1, 0, P.EAR_R, -EAR_WEB / 2, EAR_WEB / 2)
         web = web.rotate(b.Axis.X, degrees(a)).moved(b.Location((0, y, z)))
         s = fuse(s, rod(P.EAR_BOSS, c, (1, 0, 0), P.FLANGE_X1 - P.FLANGE_X0), web)
-    # shaft slot joins the two cap screw holes, no slivers between them
-    slot = box(x0 - 1, P.CUP_END, -P.CAP_PCR, P.CAP_PCR, -P.SHAFT_R - P.FIT, P.SHAFT_R + P.FIT)
-    slot = slot.rotate(b.Axis.X, degrees(pi / EARS)).moved(b.Location((0, y, z)))
-    return cut(s, slot, rod(P.CUP_IR, (P.CUP_END, y, z), (1, 0, 0), FAR))
+    # crossed slots join the shaft hole and the cap screw holes, no slivers between them
+    slot = box(x0 - 1, P.CUP_END, -P.CAP_PCR, P.CAP_PCR, -SLOT_HW, SLOT_HW)
+    slots = [slot.rotate(b.Axis.X, degrees(t * pi / EARS)).moved(b.Location((0, y, z))) for t in (1, -1)]
+    return cut(s, *slots, rod(P.CUP_IR, (P.CUP_END, y, z), (1, 0, 0), FAR))
 
 
 def shaft():
     """The motor's own 1.5 mm shaft, drawn as a part so the rotor has an axle."""
     x0, x1 = P.SHAFT_X
-    return rod(P.SHAFT_R, (-x1, 0, 0), (1, 0, 0), x1 - x0)
+    return rod(P.SHAFT_R, (x0, 0, 0), (1, 0, 0), x1 - x0)

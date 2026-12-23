@@ -76,7 +76,7 @@ def _arm_screws():
     out += [Screw(f"s_head{k}", "M2x8", (face, *P.on_arm(d)), (-1, 0, 0), ("head_plate", "arm"), f"nut_head{k}", "through", face - P.ARM_X0)
             for k, d in enumerate(P.TONGUE_SCREWS)]
     out += [Screw(f"s_cup{k}", "M2x3", (P.CUP_END - P.CUP_CAP, wy + u, wz + v), (1, 0, 0), ("cup",), "wmotor", "through", P.CUP_CAP,
-                  grade="12.9") for k, (u, v) in enumerate(_ring(P.CAP_PCR, 2))]
+                  grade="12.9") for k, (u, v) in enumerate(_ring(P.CAP_PCR, 4))]
     return out + [Screw(f"s_disc{k}", "M2x6", (P.FLANGE_X1, wy + u, wz + v), (-1, 0, 0), ("cup", "disc"), f"nut_disc{k}",
                         "through", P.FLANGE_X1 - P.FLANGE_X0 + P.DISC_T) for k, (u, v) in enumerate(_ring(P.EAR_R, 4))]
 
@@ -111,7 +111,7 @@ def records():
 
     out, blank = [], b.Solid.make_box(1, 1, 1)
     for s in table():
-        _, rec = hole(blank, _along(s.at, s.axis, -s.sunk), s.axis, s.size, head="button", into=s.mode, grip=s.grip, cbore=s.sunk)
+        _, rec = hole(blank, _along(s.at, s.axis, -s.sunk), s.axis, s.size, head="button", into=s.mode, grip=s.grip + s.sunk * (s.mode == "insert"), cbore=s.sunk)
         d = rec.to_spec(s.id, through=[s.clear] * bool(s.clear) + list(s.through), threads_into=s.into, tool=s.tool, removable=True)
         d.update({k: getattr(s, k) for k in ("reason", "grade") if getattr(s, k)})
         out.append(d)

@@ -76,7 +76,8 @@ def _battery_fence():
     hw, hl, f = P.BATT_W / 2 + 0.5 * P.PLAY, P.BATT_L / 2 + 0.5 * P.PLAY, P.RIB
     top = P.FLOOR_Z + P.FENCE_H
     out = [box(side, side + f, y + a, y + c, P.BODY_Z0, top) for side in (x - hw - f, x + hw) for a, c in P.FENCE_Y]
-    return out + [box(*P.BATT_STOP_X, y - hl - f, y - hl, P.BODY_Z0, P.FLOOR_Z + P.FENCE_H / 2)]
+    ends = ((y - hl - f, y - hl), (y + hl, P.BODY_Y1 - P.WALL))
+    return out + [box(*P.BATT_STOP_X, a, c, P.BODY_Z0, P.FLOOR_Z + P.FENCE_H / 2) for a, c in ends]
 
 
 def _board_guides():
@@ -101,6 +102,8 @@ def tub():
                        z - P.MOTOR_H / 2 - c, P.LID_Z))
         out.append(rod(P.SHAFT_SLOT, (s * (IN - 1), y, z), (s, 0, 0), 2 * P.WALL))
         out.append(box(*_span(s * (IN - 1), s * (P.BODY_HW + 1)), y - P.SHAFT_SLOT, y + P.SHAFT_SLOT, z, P.LID_Z))
+    x, y, z = P.RXESC_AT
+    out.append(box(-IN - P.RXESC_WIRE, -IN, y - P.RXESC_T / 2, P.BODY_Y1 - P.WALL, P.FLOOR_Z, 2 * z - P.FLOOR_Z))
     body = cut(fuse(_shell(), *[common(r, keep) for r in ribs]), *out)
     return fuse(body, *[rod(P.COLLAR_R, (s * IN, P.AXLE_Y, P.AXLE_Z), (s, 0, 0), P.COLLAR_X - IN) for s in SIDES])
 
@@ -123,7 +126,7 @@ def lid(side):
              box(*_span(side * (IN + P.FIT), side * P.BODY_HW), y - P.SHAFT_SLOT + P.FIT, y + P.SHAFT_SLOT - P.FIT,
                  P.AXLE_Z + P.SHAFT_SLOT + P.FIT, P.DECK_Z))
     if side < 0:
-        return s
+        return fuse(s, box(*P.SERVO_RIB, P.SERVO_AT[2] + P.SERVO_HW + P.FIT, P.DECK_Z))
     press = box(*P.BATT_RIB, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY / 2, P.DECK_Z)
     return _switch_seat(fuse(s, press))
 
@@ -136,5 +139,7 @@ def hub_plate():
     for a, c in ((P.BEAR_X0, P.BEAR_X1), (-P.BEAR_X1, -P.BEAR_X0)):
         s = fuse(s, yz(foot, a, c), rod(r, (a, y, P.ARM_Z), (1, 0, 0), c - a))
     hw, tip = P.GEAR_W / 2 + 1, P.GEAR_M * (P.GEAR_N / 2 + 1)
+    # curtain beside the gear: nothing gets through the gear slot to the battery
+    s = fuse(s, box(hw, hw + P.RIB, y - tip + 1, P.PIN_Y + tip - 1, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY / 2, P.DECK_Z))
     s = cut(s, box(-hw, hw, y - tip + 1, P.PIN_Y + tip - 1, 0, P.LID_Z + 1), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE, 0), (0, 0, 1), P.ARM_Z))
     return cut(s, hexagon(NUT_POCKET_AF, (P.BEAR_X1 - P.PIVOT_NUT_T, y, P.ARM_Z), (1, 0, 0), 2 * P.PIVOT_NUT_T))
