@@ -1,0 +1,170 @@
+"""Master dimensions of Dragoon. Frame: +x robot right, +y forward, +z up, floor at z = 0, mm.
+
+Proportions come from a camera fit to the AWS72 and AWS74 photos (corner points of the lid, bevel, pod plates, tines,
+motor pod and ring); the absolute scale is set by the 12 mm motor-screw circle on the pod's end cap.
+"""
+
+import math
+
+# --- running gaps and walls
+WALL = 1.6            # 4 perimeters of a 0.4 mm nozzle
+FIT = 0.2             # printed slip fit, per side
+RUN = 1.0             # gap to anything that turns
+EPS = 0.01
+
+# --- blue body
+FLOOR_Z = 4.0
+FLOOR_TOP = FLOOR_Z + WALL
+DECK_Z = 27.0  # top of the lid
+LID_T = 2.0
+TUB_TOP = DECK_Z - LID_T
+REAR_Y = -37.5
+BREAK_Y = 2.5         # deck ends, bevel starts
+FRONT_Y = 20.0
+BEVEL_Z = 15.0        # bevel height at the front face
+BODY_HW = 43.0  # half width in front of the wheels
+DECK_HW = 37.0  # half width of the deck: the shoulder leans in
+SHOULDER_Z = 22.0
+REAR_HW = 33.0  # half width between the wheels
+BEVEL_SLOPE = (DECK_Z - BEVEL_Z) / (FRONT_Y - BREAK_Y)
+
+# --- drive: N10 gearmotors straight on 30 mm wheels
+WHEEL_R = 15.0
+WHEEL_W = 8.0
+WHEEL_Y = -30.0
+WHEEL_X = REAR_HW + RUN + WHEEL_W / 2
+WELL_R = WHEEL_R + 1.2
+MOTOR_BODY_END = 10.55  # catalogue n10: gearbox face from the part origin
+MOTOR_H = 12.0
+MOTOR_D = 10.0
+MOTOR_X = REAR_HW - WALL - FIT - MOTOR_BODY_END
+MOTOR_IN_X = MOTOR_X - MOTOR_BODY_END
+SHAFT_SLOT = 4.0
+HOLD_W = 3.0          # lid posts that press parts down
+
+# --- weapon: GR1507 cantilevered in the pod, far shaft end in a bearing in the cheek
+AXLE_Y = 14.5
+AXLE_Z = 45.5
+WMOTOR_X = -10.0
+CAP_X = WMOTOR_X + 6.7        # bell face (catalogue gr1507)
+STATOR_X = WMOTOR_X - 10.4    # stator base
+SHAFT_LO = -10.4              # motor shaft ends, motor frame
+SHAFT_HI = 18.7
+SHAFT_R = 2.5
+BELL_R = 9.8
+DISC_T = 3.0
+DISC_X = CAP_X + DISC_T / 2
+RING_R = 26.0
+RING_IN = 20.8
+HUB_R = 8.0
+SPOKE_W = 8.5
+SPOKE_SHIFT = 3.0
+SPOKE_ROUND = 2.0
+SPOKE_TILT = -12.0            # degrees from vertical
+# tooth outline from the AWS76 photo, axle at (0, 0), tooth up: rim, neck, hook point, blunt end (then tangent to the rim)
+TOOTH = ((-17.0, 16.0), (-17.5, 26.5), (-22.5, 31.0), (-12.0, 36.0))
+TOOTH_RIB = 4.5               # rib left round the tooth's window
+SWEEP_R = math.hypot(*TOOTH[2])
+TOP_HOLE_R = 4.5              # GR1507 bell: 4 x M2 on 9 mm
+TOP_HOLE_PHASE = -54.889
+BASE_HOLE_R = 6.0             # GR1507 base: 4 x M2 on 12 mm
+M2_CLEAR_R = 1.15
+
+# --- slot between the blocks
+SLOT_L = -7.2
+SLOT_R = 2.7
+SLOT_REAR = AXLE_Y - math.sqrt(SWEEP_R**2 - (AXLE_Z - DECK_Z)**2) - RUN
+SLOT_FLOOR_Y = 4.0            # the floor bridges the slot up to here
+
+# --- motor pod (robot left) and cheek (robot right)
+POD_CAP_T = 3.0
+POD_R = 13.6
+POD_BORE = BELL_R + 1.8 * RUN  # the bell may wobble on a hard hit
+POD_X0 = STATOR_X - POD_CAP_T
+POD_X1 = CAP_X - 1.8
+LEG_X1 = SLOT_L - WALL - FIT
+LEG_X0 = LEG_X1 - 6.6
+CHEEK_X0 = SLOT_R + WALL + FIT
+CHEEK_X1 = CHEEK_X0 + 5.6
+CHEEK_R = 6.2
+POST_Y0 = 10.2  # both posts share one side profile below the axle
+POST_Y1 = FRONT_Y - WALL - FIT
+POST_Z0 = FLOOR_TOP + WALL + FIT
+POST_SHOULDER_Z = 18.0
+BEARING_OD = 8.0
+BEARING_W = 2.5
+LEAD_W = 5.0
+LEAD_R = 7.6                  # catalogue gr1507: radius where the phase leads leave the base
+
+# --- front pods with tines
+PLATE_T = 3.2
+PLATE_Y1 = FRONT_Y + PLATE_T
+PLATE_Z0 = 5.0
+PLATE_Z1 = 17.0
+PLATE_HW = 46.5
+TINE_W = 8.5
+TINE_X = (20.7, PLATE_HW - TINE_W / 2)
+TINE_ROOT_Z = 11.0
+TINE_LIP = 1.5                # printed lip in front of which the steel tip butts
+TIP_T = 1.5
+TIP_L = 14.0
+TIP_DEG = 30.0
+TIP_Y = 52.5
+TIP_Z = 0.3
+TIP_NUT_GRIP = 1.6            # tine plastic between tip and captive nut
+NUT_M2_H = 1.6
+TIP_LAND = 0.35               # blunt edge left by the grind
+
+# --- clear side plates
+GUARD_T = 1.5
+GUARD_X0 = BODY_HW
+GUARD_YZ = ((19.5, 5.0), (19.5, 14.0), (7.5, 26.0), (-10.0, 27.5), (-14.5, 19.0), (-45.0, 17.0), (-45.0, 6.0))
+
+# --- electronics
+BAT = (36.0, 20.0, 13.0)      # catalogue lipo_2s_450: the smallest pack that holds 3.3 V per cell at 20 A
+BAT_X = BODY_HW - FIT - BAT[0] / 2
+BAT_Y = -1.9                  # between the wheel well and the cheek socket
+BAT_Z = FLOOR_TOP + FIT / 2 + BAT[2] / 2
+RX = (5.0, 23.0, 16.0)        # malenki_nano, on edge along y
+ESC = (4.0, 22.0, 11.0)       # bbb_ant_esc, on edge beside it
+ESC_X = LEG_X0 - FIT - WALL - FIT - ESC[0] / 2
+RX_X = ESC_X - ESC[0] / 2 - WALL - 2 * FIT - RX[0] / 2
+BOARD_Y = -4.0
+RX_Z = FLOOR_TOP + FIT / 2 + RX[2] / 2
+ESC_Z = FLOOR_TOP + FIT / 2 + ESC[2] / 2
+SWITCH_Z = 14.0
+SWITCH_SEAT = 1.75            # switch origin to the underside of its flange
+SWITCH_EAR = 7.5
+SWITCH_BOSS = 2.2
+SWITCH_HOLE = (11.0, 6.2)
+SWITCH_FLANGE_T = 0.5
+
+# --- screws
+M2_BOSS_R = 3.0
+CSK_CLEAR = 0.6               # room for the 0.3 mm rim of a real countersunk head
+LID_SIDE = (28.8, -19.2)
+LID_REAR = (0.0, REAR_Y + 2.9)
+POD_SCREW_Z = 11.0
+POD_SCREW_X = 29.0
+GUARD_SCREWS = ((14.8, 8.8), (-4.0, 20.9))
+GUARD_BOSS_R = 2.0            # slim: it sits between the pack and the shoulder
+FOOT_Y = 12.0  # floor screw into each post
+LEG_X = (LEG_X0 + LEG_X1) / 2
+CHEEK_X = (CHEEK_X0 + CHEEK_X1) / 2
+LEAD_HOLE = (-22.0, -9.0)  # phase leads go down through the lid here
+
+BLUE, BLACK, CLEAR, STEEL, RUST = "#0a7fd6", "#26272a", "#bfe6dc", "#b9bcc2", "#7d6a5c"
+
+
+def bevel_z(y, drop=0.0):
+    """Height of the bevel at y, lowered by `drop` measured normal to it."""
+    return DECK_Z - BEVEL_SLOPE * (y - BREAK_Y) - drop * math.hypot(1.0, BEVEL_SLOPE)
+
+
+def neck_foot():
+    """The point of the disc rim (rim centre at the origin) where the tooth's neck edge TOOTH[0]-TOOTH[1] leaves it."""
+    (y0, z0), (y1, z1) = TOOTH[:2]
+    ey, ez = y1 - y0, z1 - z0
+    a, b, c = ey * ey + ez * ez, y0 * ey + z0 * ez, y0 * y0 + z0 * z0 - RING_R**2
+    t = (-b + math.sqrt(b * b - a * c)) / a
+    return y0 + t * ey, z0 + t * ez
