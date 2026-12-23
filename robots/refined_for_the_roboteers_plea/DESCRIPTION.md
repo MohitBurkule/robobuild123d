@@ -474,7 +474,7 @@ Photo pixel measures are in the native photo resolution (aws74 1198 × 1401 px, 
 ## 13. Consistency check (conflicts and the value used)
 1. **Camera elevation of aws74**: REFERENCE.json says 35°, but the near wheel's hub is nearly circular, which means ≤ 15°. *Reconciled*: ~15° for
    pixel conversion. The likeness check uses its fixed 25° camera anyway.
-2. **Arm pose**: aws74 is upright with a rear bow; aws76 leans 35° forward. *Reconciled*: model the aws74 pose (saw fit). The aws76 IoU therefore stays low.
+2. **Arm pose**: aws74 is upright with a rear bow; aws76 leans 35° forward. *Reconciled*: two builds, `spec.json` in the aws74 pose (saw fit) and `spec_axe.json` in the aws76 pose (axe fit).
 3. **Plough height**: the side-photo pixels give 27-36 mm above the floor (the depth correction is uncertain), while aws76 shows the rim only 2-4 mm above
    a plate that is ≈ 1 wheel Ø high (~23-25). *Reconciled*: 29 above the floor (z 18).
 4. **Gear diameter**: 34.7 mm from aws74 pixels vs 1.3 × wheel (29-31). The near face is closer to the camera than the wheel's centre plane. *Reconciled*: 32 (tip r 16).
