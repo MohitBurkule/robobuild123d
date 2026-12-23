@@ -70,8 +70,8 @@ made("arm", "other", "cranked waving arm on the servo spline", "+x", ARM, actuat
      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": pivot, "min": P.ARM_MIN, "max": P.ARM_MAX, "default": POSE})
 made("prop", "other", "propeller cap on the arm", "+z", ARM, part="prop67" if BLADE else None, parent="arm")
 if BLADE:
-    made("blade", "wedge", "0.8 mm steel scraper strip, bent flat at the floor", None, "#b8b2ab", "steel", "sheet_bent")
-    made("plate", "armor", "clear polycarbonate plate over the wedge, clamps the blade", None, "#dfe3ee", "pc", "laser")
+    made("blade", "wedge", "flat 0.8 mm steel scraper strip", None, "#b8b2ab", "steel", "laser")
+    made("plate", "armor", "clear polycarbonate plate over the wedge, clamps the blade", None, "#dfe3ee", "pc", "cnc")
 
 # ---------------------------------------------------------------------------------------------- bought parts
 for side, tag in ((1, "r"), (-1, "l")):
@@ -116,18 +116,17 @@ for i, x in enumerate(G.nose_screws()):
 
 for i, (x, back) in enumerate(P.PLATE_SCREWS if BLADE else ()):
     under = ["blade"] if back < P.BLADE_IN else []
-    seat = -P.BLADE_T if under else 0.0
-    fasteners.append({"id": f"bolt_plate{i}", "designation": f"M2x{4 if not under else 5}", "material": "steel", "at": r4([x, *P.deck(back, P.PLATE_T)]), "dir": r4(P.INTO_DECK),
+    fasteners.append({"id": f"bolt_plate{i}", "designation": "M2x5", "material": "steel", "at": r4([x, *P.deck(back, P.PLATE_T)]), "dir": r4(P.INTO_DECK),
                       "through": ["plate", *under], "threads_into": f"insert_plate{i}", "tool": "hex1.3", "removable": True, "head": "button",
-                      "hole": {"d": P.M2, "clearance_d": P.CLEAR_D, "into": "through", "side": "head", "length": 4 if not under else 5, "head": "button",
-                               "head_std": "ISO 7380-1", "head_dk": P.BTN2_D, "head_k": P.BTN2_H, "grip": round(P.PLATE_T - seat, 3)}})
-    bought(f"insert_plate{i}", "insert", "heatset_m2", [x, *P.deck(back, seat - P.INSERT_L / 2)], [-P.DECK_DEG, 0, 0], "M2 heat-set insert in the wedge",
+                      "hole": {"d": P.M2, "clearance_d": P.CLEAR_D, "into": "through", "side": "head", "length": 5, "head": "button",
+                               "head_std": "ISO 7380-1", "head_dk": P.BTN2_D, "head_k": P.BTN2_H, "grip": P.PLATE_T}})
+    bought(f"insert_plate{i}", "insert", "heatset_m2", [x, *P.deck(back, -P.INSERT_L / 2)], [-P.DECK_DEG, 0, 0], "M2 heat-set insert in the wedge",
            retained="press_fit")
     connect(f"insert_plate{i}", "wedge", "press_fit", "M2 brass heat-set insert melted into the solid wedge; the knurl keys it against pull-out",
             interference_mm=0.1)
     overlaps.append({"a": f"insert_plate{i}", "b": "wedge", "max_depth_mm": 0.15, "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore" + UNTIL})
 if BLADE:
-    connect("blade", "wedge", "interlock", "the strip lies in a 0.8 mm step of the wedge that takes push from the front; the screwed plate clamps it down",
+    connect("blade", "wedge", "interlock", "the strip lies on the wedge, butts the rebate step of the plate behind it and is clamped under the plate by the middle screw",
             mechanical_key=True)
 
 # ----------------------------------------------------------------------------------------------- connections

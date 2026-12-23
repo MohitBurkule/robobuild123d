@@ -186,10 +186,10 @@ WHEEL_HOLES, WHEEL_HOLE_PCR, WHEEL_HOLE_R = 5, 5.9, 1.9
 
 # --------------------------------------------------------------------- AWS67 front: clear plate over a steel blade
 BLADE_W, BLADE_T = 102.4, 0.8           # PHOTO: a little wider than the body
-BLADE_OUT = 6.0                         # PHOTO: 6 to 8 ahead of the body
+BLADE_OUT = 2.4                         # along the slope, which ends it 0.25 mm over the floor; with the plate set back
+                                        # the steel shows 6 mm, as in the photo
 BLADE_IN = 17.0
-BLADE_GROUND = 0.25
-PLATE_T = 1.0
+PLATE_T = 1.8
 PLATE_BACK = (4.0, SEAM - 0.4)
 PLATE_SCREWS = ((31.0, 24.5), (-31.0, 24.5), (-1.4, 11.5))      # PHOTO: (x, back), solved x 34 and -33 moved off the inserts below
 ARM67_DEG = -15.0                       # PHOTO: the arm stands steeper in AWS67
@@ -200,6 +200,4 @@ LANE_X, LANE_Z = ARM_X - ARM_W / 2 - 2.8, FLOOR_Z + 1.0         # floor lane bet
 LANE_Y = (ARM_HUB_R, PIVOT_Y, PIVOT_Y - 2 * ARM_HUB_R)           # ahead of the hub, beside it, behind it
 UNDER_SERVO = (SERVO_FACE + 4.0, LANE_Y[-1] - 1.0, LANE_Z)
 OVER_ESC = ((ARM_X, 10.8, LANE_Z), (ESC_X + ESC_L / 4, ESC_Y + 3.0, FLOOR_Z + 5.0), (ESC_X - ESC_L / 2 + 2.0, ESC_Y, FLOOR_Z + 5.0))
-EDGE_SHORT = 2.6                        # AWS67: printed edge ends behind the bend of the blade
-BLADE_BEND_R = 2.0
 SERVICE_DEG = -25.0                     # arm swung upright by the servo before the lid lifts over it

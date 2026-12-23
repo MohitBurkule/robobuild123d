@@ -300,35 +300,24 @@ def wedge(gills=True):
     if not gills:
         for x, b in P.PLATE_SCREWS:
             w -= rod(x, P.deck(b), P.INTO_DECK, P.BORE_D / 2, P.TALL, back=1)
-        # the blade lies flush in the slope; the printed edge stops short of its bend
-        w -= prism(slab(-P.TALL, P.BLADE_IN + P.GAP, -P.BLADE_T, P.TALL), -BIG, BIG)
-        w -= box(-BIG, BIG, P.FRONT_Y - P.EDGE_SHORT, BIG, -1, BIG)
     return w
 
 
 # ------------------------------------------------------------------------------- AWS67: clear plate over steel blade
 def blade():
-    """0.5 mm steel strip on the slope, bent flat at the front edge so that its tip runs just over the floor."""
-    t, lay = P.BLADE_T, P.FRONT_Y - 1.0
-    tip = (P.FRONT_Y + P.BLADE_OUT, P.BLADE_GROUND + t / 2)
-    start = P.deck(P.BLADE_IN, -t / 2)
-    corner = (lay, P.deck_z(lay, -t / 2))
-    with bd.BuildSketch(bd.Plane.YZ) as sk:
-        with bd.BuildLine():
-            bd.FilletPolyline(start, corner, tip, radius=P.BLADE_BEND_R)
-        bd.trace(line_width=t)
-    strip = bd.extrude(bd.Pos(-P.BLADE_W / 2, 0, 0) * sk.sketch, amount=P.BLADE_W, dir=(1, 0, 0))
+    """Flat steel strip on the slope; its front edge runs just over the floor."""
+    strip = prism(slab(-P.BLADE_OUT, P.BLADE_IN, 0, P.BLADE_T), -P.BLADE_W / 2, P.BLADE_W / 2)
     for x, b in P.PLATE_SCREWS:
         if b < P.BLADE_IN:
-            strip -= rod(x, P.deck(b), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
+            strip -= rod(x, P.deck(b, P.BLADE_T), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
     return strip
 
 
 def plate():
-    """Clear polycarbonate cover on the wedge; it clamps the blade."""
-    b0, b1 = P.PLATE_BACK
+    """Clear polycarbonate cover on the wedge, rebated over the blade, which it clamps."""
     half = P.HALF_W - 1
-    p = bd.extrude(deck_plane(0) * (bd.Pos(0, -(b0 + b1) / 2 / math.cos(P.A)) * bd.Rectangle(2 * half, (b1 - b0) / math.cos(P.A))), amount=P.PLATE_T)
+    p = prism(slab(*P.PLATE_BACK, 0, P.PLATE_T), -half, half)
+    p -= prism(slab(0, P.BLADE_IN + P.GAP, -1, P.BLADE_T), -P.HALF_W, P.HALF_W)
     for x, b in P.PLATE_SCREWS:
         p -= rod(x, P.deck(b, P.PLATE_T), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
     return p
