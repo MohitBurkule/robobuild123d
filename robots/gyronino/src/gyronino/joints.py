@@ -7,6 +7,7 @@ import build123d as bd
 from robot.cad.holes import hole_tool
 
 from . import params as P
+from .solids import post
 
 ROTOR = ("arm_r", "body", "housing", "shaft", "floor", "motor")  # each sheet is screwed to its gear on the bench, before any of these
 DOWN, UP, LEFT, RIGHT, BACK = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, -1, 0)
@@ -47,7 +48,7 @@ def _polar(r, deg):
 def end_plate():
     e = P.INSERT_BOSS_R + P.WALL / 2
     x = P.X_R + P.END_T
-    spots = ((P.BATTERY_AT[1] + 8.5 + P.INSERT_BOSS_R + P.SLIDE * 6, P.Z0 + e), (P.DEPTH - e, P.Z0 + e), (P.DEPTH - e, P.Z1 - e), (P.CHAMFER_Y + 1, P.Z1 - e))
+    spots = ((P.BATTERY_AT[1] + 8.5 + P.INSERT_BOSS_R + 1.5 * P.CORNER_R, P.Z0 + e), (P.DEPTH - e, P.Z0 + e), (P.DEPTH - e, P.Z1 - e), (P.CHAMFER_Y + 1, P.Z1 - e))
     return [Screw(f"s_end{i}", (x, y, z), LEFT, "M2x6", "button", "end_plate", P.END_T, "body") for i, (y, z) in enumerate(spots)]
 
 
@@ -82,7 +83,7 @@ def arms():
     y = P.DEPTH + P.FLANGE_T
     out = [Screw(f"s_arm{i}", (x, y, z), BACK, "M2x8", "button", "arm_r", P.FLANGE_T, "body") for i, (x, z) in enumerate(P.ARM_BOLTS)]
     out += [Screw(f"s_foot_l{i}", (P.X_L, y, z), RIGHT, "M2x8", "csk", "body", P.ARM_L_T, "foot_l") for i, (y, z) in enumerate(P.FOOT_L_BOLTS)]
-    ends = (("s_shaft_r", P.ARM_R_X + P.ARM_T, LEFT, "arm_r", 0.0), ("s_shaft_l", P.X_L, RIGHT, "body", P.M3_K))
+    ends = (("s_shaft_r", P.ARM_R_X + P.ARM_T, LEFT, "arm_r", 0.0), ("s_shaft_l", P.X_L, RIGHT, "body", 0.0))
     return out + [Screw(i, (x, P.SHAFT_Y, P.SHAFT_Z), d, "M3x8", "cap", part, cb + P.SCREW_FLOOR, "shaft", insert=False, cbore=cb,
                         why="axial screw in the shaft's tapped end, exactly where the photos show it: clamps the arm on the shaft")
                   for i, x, d, part, cb in ends]
@@ -99,7 +100,8 @@ def weapons():
 
 def switch():
     x, y = P.SWITCH_AT
-    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x6", "button", "switch", P.SWITCH_FLANGE, "body", insert=False)
+    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x6", "button", "switch", P.SWITCH_FLANGE, "body", insert=False,
+                  why="the ears of its flange lie on the box top and are what the screws clamp; the pocket sides only locate it")
             for i, s in enumerate((-1, 1))]
 
 
@@ -118,6 +120,8 @@ def _tool(s, side):
     cutter, rec = hole_tool(at, s.axis, size, s.head, into, grip=grip, side=side, **kw)
     if side == "thread" and s.insert:  # round end: a flat one is a sharp inside corner
         end = rec.hole["insert_depth"]
+        if s.into == "foot_l":  # too narrow for a blind end
+            return cutter + post(rec.hole["insert_d"] / 2, at, s.axis, 2 * P.FOOT_W), rec
         cutter += bd.Pos(*[a + d * end for a, d in zip(at, s.axis)]) * bd.Sphere(rec.hole["insert_d"] / 2)
     return cutter, rec
 

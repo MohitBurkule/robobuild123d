@@ -17,12 +17,11 @@ PRINT_UP = {"body": "X", "arm_r": "X", "housing": "X", "floor": "Z", "horns": "Z
 def shaft_bore(part):
     """Room for the cross shaft, cut after the rounding so that its blind ends stay square: the shaft seats on them."""
     from . import params as P
-    from .solids import rod
+    from .housing import shaft_body
 
-    span = {"body": (P.SHAFT_X[0], 0.0), "arm_r": (0.0, P.SHAFT_X[1])}.get(part, (P.X_L, P.X_R) if part == "housing" else None)
-    if span is None:
+    if part not in ("body", "arm_r", "housing"):
         return bd.Part()
-    return rod(P.SHAFT_D / 2 + (P.SLIDE if part == "housing" else 0.0), *span, P.SHAFT_Y, P.SHAFT_Z)
+    return shaft_body(P.SLIDE if part == "housing" else 0.0, *P.SHAFT_X)
 
 
 def build(part="body", **options):

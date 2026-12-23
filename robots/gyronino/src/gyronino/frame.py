@@ -28,6 +28,10 @@ def _bosses(host):
             continue
         if s.clamps in WALLED:
             out.append(_walled_boss(s, deep))
+        elif s.clamps == "horns":  # two screws, one block
+            x, y, z = s.face
+            r, mid = P.INSERT_BOSS_R, sum(P.HORN_Y) / 2
+            out.append(block((x - r, x + r), (min(y - r, mid), max(y + r, mid)), (z - deep, z)))
         elif s.clamps == "switch":
             out.append(post(P.SWITCH_POST_R, s.face, s.axis, float(s.size.split("x")[1])))
         elif s.insert:
@@ -47,8 +51,8 @@ def _walled_boss(s, deep):
     height = (z - r, BIG) if high else (0, z + r)
     if s.clamps == "arm_r":
         return block((x - r, x + r), (y - deep, y), height)
-    front = y + 2 * r > P.DEPTH
-    return block((x - deep, x), (-BIG if high and not front else y - r, BIG if front else y + r), height)
+    rear = high and y + 2 * r < P.DEPTH
+    return block((x - deep, x), (-BIG, y + r) if rear else (y - r, BIG), height)
 
 
 def _arm_outline(root):
@@ -93,7 +97,7 @@ def arm_r():
     flange = block((x0, P.FLANGE_X1), (P.DEPTH, P.DEPTH + P.FLANGE_T), (P.Z0 + 0.5, P.Z1))
     lip = block((x0, P.FLANGE_X1), (P.DEPTH - P.LIP, P.DEPTH + P.FLANGE_T), (P.Z1, P.Z1 + P.LIP_T))
     toe_l, toe_h = P.ARM_TOE
-    toe = prism([(P.DEPTH, P.Z0 + 0.5), (P.DEPTH + toe_l, P.Z0 + toe_h / 2), (P.DEPTH + toe_l, P.Z0 + toe_h), (P.DEPTH, P.Z0 + toe_h)], x0, x1)
+    toe = prism([(P.DEPTH, P.Z0 + 0.5), (P.DEPTH + P.FLANGE_T + P.WALL, P.Z0 + 0.5), (P.DEPTH + toe_l, P.Z0 + toe_h / 2), (P.DEPTH + toe_l, P.Z0 + toe_h), (P.DEPTH, P.Z0 + toe_h)], x0, x1)
     return plate + flange + toe + lip
 
 
@@ -116,8 +120,7 @@ def floor():
     corners = [(x0, y0), (x1, y0), (x1, P.SHAFT_Y), (P.MOTOR_X + nose, y1), (P.MOTOR_X - nose, y1), (x0, P.SHAFT_Y)]
     plate = bd.Pos(0, 0, z[0]) * bd.extrude(bd.make_face(bd.Polyline(*corners, close=True)), z[1] - z[0])
     hub = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(P.MOTOR_HUB_R, BIG)
-    windows = [block(wx, wy, (0, BIG)) for wx, wy in P.FLOOR_WINDOWS]
-    return plate - hub - windows
+    return plate - hub
 
 
 def horns():

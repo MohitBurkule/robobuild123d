@@ -1,4 +1,6 @@
 """Orange bridge that stands over the motor and holds the middle of the shaft, plus the shaft and its spacer tubes."""
+from math import radians, tan
+
 import build123d as bd
 
 from . import params as P
@@ -15,16 +17,17 @@ def housing():
     nose, chin = P.HOUSE_NOSE
     side = [(y - leg1, SEAT_Z), (y - leg1, z), (y + nose, z), (y + chin, P.BELL_TOP + P.RUB), (y - leg0, P.BELL_TOP + P.RUB), (y - leg0, SEAT_Z)]
     outline = bd.Sketch() + bd.make_face(bd.Polyline(*side, close=True))
-    lobe = bd.Pos(P.SHAFT_Y, P.SHAFT_Z + P.HOUSE_TOP / 2) * bd.RectangleRounded(2 * P.HOUSE_LOBE, P.HOUSE_TOP, P.HOUSE_LOBE / 3)
+    lobe = bd.Pos(P.SHAFT_Y, P.SHAFT_Z + P.HOUSE_TOP / 2) * bd.RectangleRounded(2 * P.HOUSE_LOBE, P.HOUSE_TOP, P.LOBE_ROUND)
     outline += [lobe, bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(nose)]
+    outline -= bd.Pos(y + P.DEPTH, P.PINION_TOP - P.DEPTH) * bd.Rectangle(2 * P.DEPTH, 2 * P.DEPTH)   # nothing in front of the pinion
     web = prism(outline, P.MOTOR_X - half, P.MOTOR_X + half)
     window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
-    window -= [bd.Rot(0, 0, a) * bd.Pos(leg1 / 2, 0) * bd.Rectangle(leg1, P.HOUSE_SPOKE) for a in (90, 210, 330)]
+    window -= bd.Rot(0, 0, 90) * (bd.Sketch() + bd.PolarLocations(leg1 / 2, 3) * bd.Rectangle(leg1, P.HOUSE_SPOKE))
     clear = bd.Pos(y, P.PINION_TOP + P.HOUSE_RIM + P.DEPTH) * bd.Rectangle(2 * P.DEPTH, 2 * P.DEPTH)  # above the pinion
     web -= prism(rounded((bd.Pos(y, z) * window) & bd.offset(outline, -P.HOUSE_RIM) & clear, P.CORNER_R), P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
     base = block((P.MOTOR_X - P.HOUSE_BASE_X, P.MOTOR_X + P.HOUSE_BASE_X), (P.SHAFT_Y - leg1, P.SHAFT_Y - leg0 / 2), (SEAT_Z, SEAT_Z + P.HOUSE_BASE_H))
     tunnel = (P.LEADS_X[0] - P.WALL, P.LEADS_X[1] + P.WALL)
-    roof = block(tunnel, (P.DEPTH + P.SLIDE * 6, y - leg0), (SEAT_Z, SEAT_Z + P.LEADS_H + P.WALL))
+    roof = block(tunnel, (P.DEPTH + P.LEADS_GAP, y - leg0), (SEAT_Z, SEAT_Z + P.LEADS_H + P.WALL))
     leads = block(P.LEADS_X, (0, y), (0, SEAT_Z + P.LEADS_H))
     bell = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(leg0, 2 * P.PINION_TOP)
     bell = bd.fillet(bell.edges().group_by(bd.Axis.Z)[-1], P.CORNER_R)
@@ -33,7 +36,14 @@ def housing():
 
 
 def shaft():
-    return rod(P.SHAFT_D / 2, *P.SHAFT_X, P.SHAFT_Y, P.SHAFT_Z)
+    return shaft_body(0.0, *P.SHAFT_X)
+
+
+def shaft_body(play, x0, x1):
+    """The shaft with its coned ends, `play` bigger all round: also the tool for the bores it sits in."""
+    solid = rod(P.SHAFT_D / 2 + play, x0, x1, P.SHAFT_Y, P.SHAFT_Z)
+    ends = [e for e in solid.edges().filter_by(bd.GeomType.CIRCLE)]
+    return bd.chamfer(ends, length=P.SHAFT_TIP / tan(radians(P.SHAFT_TIP_DEG)), length2=P.SHAFT_TIP, reference=solid.faces().filter_by(bd.GeomType.CYLINDER)[0])
 
 
 def bearings():
