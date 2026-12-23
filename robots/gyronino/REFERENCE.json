@@ -18,5 +18,8 @@
   "gyronino.aws72.webp": 25,
   "gyronino.aws74.webp": 25,
   "gyronino.aws76.webp": 25
+ },
+ "mask_thr": {
+  "gyronino.aws76.webp": 12
  }
 }
