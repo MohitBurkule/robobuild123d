@@ -52,7 +52,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -70,7 +70,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -79,7 +79,7 @@
       ],
       [
        [
-        18.4,
+        19.6,
         -6.0,
         6.800000000000001
        ],
@@ -88,7 +88,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -160,7 +160,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -178,7 +178,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -187,7 +187,7 @@
       ],
       [
        [
-        -18.4,
+        -19.6,
         -6.0,
         6.800000000000001
        ],
@@ -196,7 +196,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -351,7 +351,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -369,7 +369,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -378,7 +378,7 @@
       ],
       [
        [
-        18.4,
+        19.6,
         -6.0,
         6.800000000000001
        ],
@@ -387,7 +387,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -405,7 +405,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -423,7 +423,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -432,7 +432,7 @@
       ],
       [
        [
-        -18.4,
+        -19.6,
         -6.0,
         6.800000000000001
        ],
@@ -441,7 +441,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x8",
        {
         "head": "button",
         "into": "tapped",
@@ -596,7 +596,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x5",
        {
         "head": "button",
         "into": "tapped",
@@ -614,7 +614,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x5",
        {
         "head": "button",
         "into": "tapped",
@@ -632,7 +632,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x5",
        {
         "head": "button",
         "into": "tapped",
@@ -650,7 +650,7 @@
         0,
         -1
        ],
-       "M2x6",
+       "M2x5",
        {
         "head": "button",
         "into": "tapped",
@@ -1050,7 +1050,7 @@
         0,
         1
        ],
-       "M2x6",
+       "M2x4",
        {
         "head": "button",
         "into": "tapped",
@@ -1068,7 +1068,7 @@
         0,
         1
        ],
-       "M2x6",
+       "M2x4",
        {
         "head": "button",
         "into": "tapped",
@@ -1086,7 +1086,7 @@
         0,
         1
        ],
-       "M2x6",
+       "M2x4",
        {
         "head": "button",
         "into": "tapped",
@@ -1104,7 +1104,7 @@
         0,
         1
        ],
-       "M2x6",
+       "M2x4",
        {
         "head": "button",
         "into": "tapped",
@@ -1250,7 +1250,7 @@
  "fasteners": [
   {
    "id": "s_deck_r0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     42.8,
     -8.6,
@@ -1268,7 +1268,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1280,14 +1280,14 @@
     "cbore_depth": 0.0,
     "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 4.9
+    "thread_depth": 6.9
    },
    "tool": "torx6",
    "removable": true
   },
   {
    "id": "s_deck_r1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     42.8,
     8.6,
@@ -1305,7 +1305,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1317,16 +1317,16 @@
     "cbore_depth": 0.0,
     "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 4.9
+    "thread_depth": 6.9
    },
    "tool": "torx6",
    "removable": true
   },
   {
    "id": "s_deck_r2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    18.4,
+    19.6,
     -6.0,
     6.8
    ],
@@ -1342,7 +1342,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1354,7 +1354,7 @@
     "cbore_depth": 0.0,
     "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 4.9
+    "thread_depth": 6.9
    },
    "tool": "torx6",
    "removable": true
@@ -1474,7 +1474,7 @@
   },
   {
    "id": "s_deck_l0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -42.8,
     -8.6,
@@ -1492,7 +1492,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1504,14 +1504,14 @@
     "cbore_depth": 0.0,
     "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 4.9
+    "thread_depth": 6.9
    },
    "tool": "torx6",
    "removable": true
   },
   {
    "id": "s_deck_l1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -42.8,
     8.6,
@@ -1529,7 +1529,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1541,16 +1541,16 @@
     "cbore_depth": 0.0,
     "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 4.9
+    "thread_depth": 6.9
    },
    "tool": "torx6",
    "removable": true
   },
   {
    "id": "s_deck_l2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -18.4,
+    -19.6,
     -6.0,
     6.8
    ],
@@ -1566,7 +1566,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1578,7 +1578,7 @@
     "cbore_depth": 0.0,
     "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 4.9
+    "thread_depth": 6.9
    },
    "tool": "torx6",
    "removable": true
@@ -1834,7 +1834,7 @@
   },
   {
    "id": "s_stator_0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     8.0,
     0.0,
@@ -1852,7 +1852,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1864,14 +1864,14 @@
     "cbore_depth": 0.0,
     "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 3.8
+    "thread_depth": 2.8
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_stator_1",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     -8.0,
     0.0,
@@ -1889,7 +1889,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1901,14 +1901,14 @@
     "cbore_depth": 0.0,
     "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 3.8
+    "thread_depth": 2.8
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_stator_2",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     0.0,
     6.0,
@@ -1926,7 +1926,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1938,14 +1938,14 @@
     "cbore_depth": 0.0,
     "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 3.8
+    "thread_depth": 2.8
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_stator_3",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     0.0,
     -6.0,
@@ -1963,7 +1963,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1975,14 +1975,14 @@
     "cbore_depth": 0.0,
     "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 3.8
+    "thread_depth": 2.8
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_blade_0",
-   "designation": "M2x6",
+   "designation": "M2x4",
    "at": [
     3.182,
     3.182,
@@ -2000,7 +2000,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2012,14 +2012,14 @@
     "cbore_depth": 0.0,
     "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 4.0
+    "thread_depth": 2.0
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_blade_1",
-   "designation": "M2x6",
+   "designation": "M2x4",
    "at": [
     -3.182,
     3.182,
@@ -2037,7 +2037,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2049,14 +2049,14 @@
     "cbore_depth": 0.0,
     "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 4.0
+    "thread_depth": 2.0
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_blade_2",
-   "designation": "M2x6",
+   "designation": "M2x4",
    "at": [
     -3.182,
     -3.182,
@@ -2074,7 +2074,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2086,14 +2086,14 @@
     "cbore_depth": 0.0,
     "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 4.0
+    "thread_depth": 2.0
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_blade_3",
-   "designation": "M2x6",
+   "designation": "M2x4",
    "at": [
     3.182,
     -3.182,
@@ -2111,7 +2111,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2123,7 +2123,7 @@
     "cbore_depth": 0.0,
     "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 4.0
+    "thread_depth": 2.0
    },
    "tool": "hex1.3",
    "removable": true

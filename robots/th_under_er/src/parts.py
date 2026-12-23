@@ -150,7 +150,7 @@ def blade():
     f = f + bd.Rot(0, 0, 180) * f + bd.Circle(P.BLADE_HUB_R)
     f = _soften(f, [tip, (-tip[0], -tip[1])], P.BLADE_FILLETS)
     f -= bd.Circle(P.SHAFT_CLEAR_R)
-    f -= bd.PolarLocations(P.BLADE_BOLT_PCR, 4) * bd.Circle(P.BLADE_BOLT_HOLE / 2)
+    f -= bd.PolarLocations(P.BLADE_BOLT_PCR, 4, start_angle=45 - P.BLADE_REST) * bd.Circle(P.BLADE_BOLT_HOLE / 2)
     f -= bd.PolarLocations(P.BLADE_HOLE_PCR, 2) * bd.Circle(P.BLADE_HOLE_R)
     return one(plate(f, -P.BLADE_T / 2, P.BLADE_T / 2))
 
@@ -204,7 +204,7 @@ def pod():
     wheel = cylx(P.TYRE_CLEAR_R, P.POD_CAVITY_IN, P.POD_CAVITY_OUT)
     s -= wheel
     s -= room - box(0, BIG, -BIG, P.PLATE_Y, P.POD_SCREW_Z, BIG)
-    s -= box(0, P.END_X, -P.END_Y, P.END_Y, -BIG, BIG)                      # tub end sits here
+    s -= box(0, P.POD_CAVITY_IN + EPS, -P.END_Y, P.END_Y, -BIG, BIG)                      # tub end sits here
     s -= box(0, P.POD_CAVITY_OUT, -P.END_Y, P.END_Y, -BIG, -P.POD_SCREW_Z)
     # inboard edge: mount flange, 45 deg corbel, blade notch, foot
     z0 = P.BODY_BOT

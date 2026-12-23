@@ -52,7 +52,7 @@ LEAD_ANGLE, LEAD_W, LEAD_Z = 48.0, 7.0, 1.0   # phase leads leave the bay here, 
 # --- motor cap
 CAP_T = 2.7
 CAP_R = 13.7
-LUG_PCR, LUG_R = 15.1, 3.6
+LUG_PCR, LUG_R = 15.1, 3.4
 LUG_ANGLES = (90.0, 201.0, 339.0)
 STATOR_X, STATOR_Y = 8.0, 6.0   # BE1806 base cross: M2 on 16 and 12 mm
 
@@ -63,13 +63,13 @@ GM_HALF_W = 6.0
 GM_GAP = 0.15
 GM_X = END_X - WALL - GM_FACE - GM_GAP
 GM_BOSS_R = 2.3
-GM_STOP_T, GM_SLOT_W = 1.3, 6.0
+GM_STOP_T, GM_SLOT_W = 1.3, 8.4
 
 # --- screws
 M2_SELFTAP_LEN = 7.0            # depth of the M2 thread holes in the tub
 BOSS_R = 2.8
 DECK_X, DECK_Y = 42.8, 8.6      # screws at the four deck corners
-NOSE_SCREW = (18.4, -6.0)
+NOSE_SCREW = (19.6, -6.0)
 STUD_Y, STUD_BOSS_R = 64.6, 3.8
 STUD_TAP_R, STUD_CLEAR_R = 1.25, 1.7
 STUD_LEN, STUD_HEAD_K, SKID_GAP, NUT_T = 30, 1.65, 0.0, 1.8
@@ -95,8 +95,8 @@ BLADE_HOLE_PCR, BLADE_HOLE_R = 25.0, 2.8
 BLADE_FILLETS = (6.0, 4.0, 2.5, 1.5, 0.8)
 BLADE_REST = -38.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
 # param: organic hook outline traced from photo 72, hole on the +x axis
-TOOTH = ((9.0, -6.6), (22.0, -7.0), (29.0, -7.6), (34.2, -9.6), (36.4, -13.2), (40.3, -21.1), (43.3, -14.0), (45.0, -6.6),
-         (44.0, 0.6), (39.6, 7.4), (33.4, 11.8), (27.6, 11.2), (22.0, 7.6), (9.0, 6.6))
+TOOTH = ((6.0, -6.5), (22.0, -7.0), (29.0, -7.6), (34.2, -9.6), (36.4, -13.2), (40.3, -21.1), (43.3, -14.0), (45.0, -6.6),
+         (44.0, 0.6), (39.6, 7.4), (33.4, 11.8), (27.6, 11.2), (22.0, 7.6), (6.0, 6.5))
 # param: end
 TOOTH_TIP = 5                   # index of the one sharp corner
 LOCK_R = BLADE_HOLE_R - 0.2

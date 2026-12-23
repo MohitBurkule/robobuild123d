@@ -83,7 +83,7 @@ join("battery", "tub", "interlock", "pack fills the bay height between tub floor
 down, top = [0, 0, -1], P.DECK_TOP
 for s, n in ((1, "r"), (-1, "l")):
     for i, (x, y) in enumerate(G.screw_points()):
-        screw(f"s_deck_{n}{i}", [s * x, y, top], down, "M2x6", ["deck"], "tub", P.DECK_T)
+        screw(f"s_deck_{n}{i}", [s * x, y, top], down, "M2x8", ["deck"], "tub", P.DECK_T)
     for i, z in enumerate((P.POD_SCREW_Z, -P.POD_SCREW_Z)):
         screw(f"s_pod_{n}{i}", [s * P.POD_SCREW_X, P.POD_FRONT, z], [0, 1, 0], "M2x12", [f"pod_{n}"], "tub",
               -P.END_Y - P.POD_FRONT, washer=True)
@@ -99,10 +99,10 @@ join("stud_nut", "deck", "screw", "lock nut tightened down the M3 skid screw ont
 for i, (x, y) in enumerate(G.lug_points()):
     screw(f"s_cap_{i}", [x, y, top + P.CAP_T], down, "M2x10", ["motor_cap", "deck"], "tub", P.CAP_T + P.DECK_T)
 for i, (x, y) in enumerate(((P.STATOR_X, 0), (-P.STATOR_X, 0), (0, P.STATOR_Y), (0, -P.STATOR_Y))):
-    screw(f"s_stator_{i}", [x, y, top + P.CAP_T], down, "M2x6", ["motor_cap"], "weapon_motor", P.CAP_T, cut=["motor_cap"], tool="hex1.3")
+    screw(f"s_stator_{i}", [x, y, top + P.CAP_T], down, "M2x5", ["motor_cap"], "weapon_motor", P.CAP_T, cut=["motor_cap"], tool="hex1.3")
 for i in range(4):
     x, y = G.polar(P.BLADE_BOLT_PCR, 45 + 90 * i)
-    screw(f"s_blade_{i}", [x, y, P.BLADE_Z - P.BLADE_T / 2], [0, 0, 1], "M2x6", ["blade"], "weapon_bell", P.BLADE_T, cut=[], tool="hex1.3")
+    screw(f"s_blade_{i}", [x, y, P.BLADE_Z - P.BLADE_T / 2], [0, 0, 1], "M2x4", ["blade"], "weapon_bell", P.BLADE_T, cut=[], tool="hex1.3")
 
 for p in parts:
     if p["id"] in holes and "shape" in p:
