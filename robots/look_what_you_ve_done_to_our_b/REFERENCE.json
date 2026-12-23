@@ -15,6 +15,6 @@
  },
  "view_source": {
   "look_what_you_ve_done_to_our_breakfast.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
-  "look_what_you_ve_done_to_our_breakfast.aws74.webp": "re-read 2026-12: front_left_iso (wedge lower left, right-side wheels near). Elevation 35, not 45: the round top-plate screw heads image as ellipses about 0.6 as tall as wide (sin 37 deg) and the wedge side face shows a full band; 45 would give 0.7 and less side face."
+  "look_what_you_ve_done_to_our_breakfast.aws74.webp": "front_left_iso (wedge lower left, left-side wheels near). Pinhole camera solved from marked points (pose/aws74_landmarks.json, 3 px rms): azimuth 139, elevation 27. The earlier 45 and 35 were eyeballed and are both wrong; no elevation is declared, the check fits it."
  }
 }

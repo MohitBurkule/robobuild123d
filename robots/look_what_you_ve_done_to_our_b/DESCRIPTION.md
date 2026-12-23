@@ -18,6 +18,18 @@ Coordinate convention, the same as the CAD spec:
 
 The robot is front/back symmetric, so "front" just means the end that faces the camera's left in aws74 and the camera in aws68. Nothing on the outside tells the two ends apart, except the switch slot in aws74 (see the top plate section).
 
+## Read this first: corrections from the 2026-12-23 camera solve
+
+Where the text below disagrees with this section, this section is right. The older text was measured by eye.
+
+- **Size.** Scaled to a 28 mm tyre the aws74 robot is about 134 mm wide and 102 mm long, not 104 x 96. The scale agrees with the deck screws: heads about 4 mm (M2) in pairs 18 mm apart, the hole pitch of a stock N20 bracket. The deck is 11.2 mm above the axles and the belly 11.2 mm below.
+- **Not front-back symmetric.** The rear block is the front block turned over: its long edge is at deck level and it slopes in towards the floor. The robot is the same shape upside down, and drives both ways up.
+- **No separate lid on aws74.** The deck runs unbroken into both end blocks. The deck screws hold the motor brackets and the switch, so the way in must be from below (belly plate, inferred).
+- **Cheeks slope.** The end block sides lean outwards towards the belly and have a second facet; they are not vertical.
+- **The switch slot is off centre**, about 19 mm to the right.
+- **The three photos do not show one identical chassis.** aws71 solves to a longer wheelbase and shows a panel held by four corner screws; aws68 has a narrower waist. The CAD copies aws74, the newest.
+- **Never visible, so inferred in the CAD:** the belly, everything inside, and whether the rear ramp has a clear skin (left off).
+
 ---
 
 ## 1. Photo inventory
@@ -328,15 +340,12 @@ Faces in contact:
 
 ---
 
-## 11. Differences between the current CAD (commit on `ref/look_what_you_ve_done_to_our_b`) and the photos
+## 11. Differences between the current CAD and the photos
 
-- The wheel pairs are at y = -28 and +10 (midline -9, pitch 38 mm). The photos suggest a pitch of about 32-34 mm (tyre gap about 3-5 mm, the CAD has about 10 mm).
-- The ramp skins are not modelled; the ramp is bare blue.
-- Tyres render red and hubs pink in the CAD. The photos show black tyres with red hubs.
-- The CAD has 4 lid screws (aws68/71 pattern) and no switch slot on top. aws74 has about 11 screws and a top slot.
-- The end-block plan depth and ramp angle (55 deg) are tuned to the silhouettes: IoU 0.81 (aws71) and 0.83 (aws74).
-
----
+- aws71 is an older chassis with a longer wheelbase; the CAD is the aws74 one.
+- All ten deck screws visible in aws74 are modelled (the text below says about 11); their mixed black and silver finish is not.
+- The front lip is 1 mm blunt so it can be printed; the photo edge is sharper.
+- Scratches, the marker loop and layer lines are not modelled.
 
 ## 12. Every part in all dimensions (mm guess for each)
 
