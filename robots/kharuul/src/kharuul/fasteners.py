@@ -2,9 +2,16 @@
 
 from dataclasses import dataclass
 
+import build123d as bd
+
 from robot.cad.holes import hole_tool
 
 from . import params as P
+
+
+WHY_TOP = (
+    "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
+)
 
 
 @dataclass(frozen=True)
@@ -30,6 +37,18 @@ class Screw:
         return [a + d * v for a, v in zip(self.at, self.axis)]
 
 
+def insert_bore(s):
+    """Heat-set bore from the joint face down, with room for the screw tip and a round end that starts no crack."""
+    r, flat = P.BORE_R, P.BORE_TIP
+    end = P.BORE_L + (r * r - flat * flat) ** 0.5
+    k = 0.5**0.5
+    arc = bd.ThreePointArc((r, P.BORE_L), (r * k, P.BORE_L + r * k), (flat, end))
+    line = bd.Polyline((flat, end), (0, end), (0, -P.LAP), (r, -P.LAP), (r, P.BORE_L))
+    bore = bd.revolve(bd.Plane.XZ * bd.make_face([arc, *line.edges()]), bd.Axis.Z)
+    joint = [a + s.grip * v for a, v in zip(s.at, s.axis)]
+    return bd.Plane(origin=joint, z_dir=s.axis).location * bore
+
+
 def screws():
     down = (0, 0, -1)
     out = [
@@ -37,7 +56,7 @@ def screws():
         for i, (x, y) in enumerate(P.LID_SCREWS)
     ]
     out += [
-        Screw(f"f_top_{i}", "M2x6", (x, y, P.TOP), down, ("shell",), "tray", P.SHELL_T)
+        Screw(f"f_top_{i}", "M2x6", (x, y, P.TOP), down, ("shell",), "tray", P.SHELL_T, reason=WHY_TOP)
         for i, (x, y) in enumerate(P.TOP_SCREWS)
     ]
     n = P.LIP_T + P.PLATE_T
@@ -67,6 +86,8 @@ def screws():
 
 def cut(part_id, shape):
     for s in screws():
-        if part_id == s.host or part_id in s.through:
+        if part_id == s.host and s.into == "insert":
+            shape = shape - insert_bore(s)
+        elif part_id == s.host or part_id in s.through:
             shape = shape - s.tool_and_record(lap=P.LAP if s.into == "tapped" else 0.0)[0]
     return shape

@@ -67,7 +67,7 @@
   },
   {
    "id": "shell",
-   "kind": "armor",
+   "kind": "structure",
    "material": "cf_plate",
    "process": "molded",
    "color": "#1b2724",
@@ -139,32 +139,6 @@
     }
    },
    "label": "0.5 mm clear polycarbonate leading edge (tinted here: the green floor shows through it)"
-  },
-  {
-   "id": "mesh",
-   "kind": "other",
-   "material": "tape",
-   "process": "laser",
-   "color": "#b9b7b0",
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "shape": {
-    "type": "model",
-    "file": "src/build_kharuul.py",
-    "params": {
-     "part": "mesh"
-    }
-   },
-   "retained": "adhesive",
-   "label": "White fibreglass mesh tape across the plate"
   },
   {
    "id": "sticker_blue",
@@ -299,8 +273,8 @@
   {
    "id": "hub_rr",
    "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
+   "material": "abs",
+   "process": "molded",
    "color": "#17191a",
    "at": [
     0,
@@ -319,8 +293,7 @@
      "part": "hub_r"
     }
    },
-   "print_orientation": "-x",
-   "label": "Black five-spoke hub, D-bore on the motor shaft"
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
   },
   {
    "id": "wheel_rr",
@@ -353,7 +326,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    23.15,
+    23.25,
     -32.8,
     16.0
    ],
@@ -368,8 +341,8 @@
   {
    "id": "hub_rl",
    "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
+   "material": "abs",
+   "process": "molded",
    "color": "#17191a",
    "at": [
     0,
@@ -389,8 +362,7 @@
      "mirror": true
     }
    },
-   "print_orientation": "+x",
-   "label": "Black five-spoke hub, D-bore on the motor shaft"
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
   },
   {
    "id": "wheel_rl",
@@ -424,7 +396,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -23.15,
+    -23.25,
     -32.8,
     16.0
    ],
@@ -439,8 +411,8 @@
   {
    "id": "hub_fr",
    "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
+   "material": "abs",
+   "process": "molded",
    "color": "#17191a",
    "at": [
     0,
@@ -459,8 +431,7 @@
      "part": "hub_f"
     }
    },
-   "print_orientation": "-x",
-   "label": "Black five-spoke hub, D-bore on the motor shaft"
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
   },
   {
    "id": "wheel_fr",
@@ -493,7 +464,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    23.15,
+    23.25,
     32.8,
     16.0
    ],
@@ -508,8 +479,8 @@
   {
    "id": "hub_fl",
    "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
+   "material": "abs",
+   "process": "molded",
    "color": "#17191a",
    "at": [
     0,
@@ -529,8 +500,7 @@
      "mirror": true
     }
    },
-   "print_orientation": "+x",
-   "label": "Black five-spoke hub, D-bore on the motor shaft"
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
   },
   {
    "id": "wheel_fl",
@@ -564,7 +534,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -23.15,
+    -23.25,
     32.8,
     16.0
    ],
@@ -616,7 +586,7 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     0,
-    -38.85,
+    -39.1,
     13.0
    ],
    "rot": [
@@ -628,8 +598,8 @@
    "marked": true,
    "label": "POWER ON/OFF",
    "off_dir": [
-    -1,
     0,
+    -1,
     0
    ]
   },
@@ -638,9 +608,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -31.8,
+    -31.9,
     -21.4,
-    19.9
+    19.6
    ],
    "rot": [
     0,
@@ -654,9 +624,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -31.8,
+    -31.9,
     21.4,
-    19.9
+    19.6
    ],
    "rot": [
     0,
@@ -670,9 +640,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    31.8,
+    31.9,
     -21.4,
-    19.9
+    19.6
    ],
    "rot": [
     0,
@@ -686,9 +656,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    31.8,
+    31.9,
     21.4,
-    19.9
+    19.6
    ],
    "rot": [
     0,
@@ -736,7 +706,7 @@
    "at": [
     41.0,
     67.5886,
-    15.9872
+    16.2872
    ],
    "rot": [
     -34.95,
@@ -752,7 +722,7 @@
    "at": [
     -35.0,
     64.4739,
-    18.1641
+    18.4641
    ],
    "rot": [
     -34.95,
@@ -767,9 +737,9 @@
    "id": "f_lid_0",
    "designation": "M2x6",
    "at": [
-    -31.8,
+    -31.9,
     -21.4,
-    22.9
+    22.4
    ],
    "dir": [
     0.0,
@@ -793,21 +763,29 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.3,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
   },
   {
    "id": "f_lid_1",
    "designation": "M2x6",
    "at": [
-    -31.8,
+    -31.9,
     21.4,
-    22.9
+    22.4
    ],
    "dir": [
     0.0,
@@ -831,21 +809,29 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.3,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
   },
   {
    "id": "f_lid_2",
    "designation": "M2x6",
    "at": [
-    31.8,
+    31.9,
     -21.4,
-    22.9
+    22.4
    ],
    "dir": [
     0.0,
@@ -869,21 +855,29 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.3,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
   },
   {
    "id": "f_lid_3",
    "designation": "M2x6",
    "at": [
-    31.8,
+    31.9,
     21.4,
-    22.9
+    22.4
    ],
    "dir": [
     0.0,
@@ -907,13 +901,21 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.3,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
   },
   {
    "id": "f_top_0",
@@ -951,7 +953,8 @@
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
   },
   {
    "id": "f_top_1",
@@ -989,7 +992,8 @@
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
   },
   {
    "id": "f_plate_0",
@@ -997,7 +1001,7 @@
    "at": [
     41.0,
     70.0519,
-    19.5117
+    19.8117
    ],
    "dir": [
     -0.0,
@@ -1037,7 +1041,7 @@
    "at": [
     -35.0,
     66.9372,
-    21.6886
+    21.9886
    ],
    "dir": [
     -0.0,
@@ -1076,7 +1080,7 @@
    "designation": "M2x6",
    "at": [
     -7.5,
-    -41.1,
+    -41.35,
     13.0
    ],
    "dir": [
@@ -1114,7 +1118,7 @@
    "designation": "M2x6",
    "at": [
     7.5,
-    -41.1,
+    -41.35,
     13.0
    ],
    "dir": [
@@ -1216,12 +1220,6 @@
    "b": "tray",
    "method": "interlock",
    "reason": "2.3 g board boxed by floor rails on four sides and held down by two lid ribs"
-  },
-  {
-   "a": "mesh",
-   "b": "plate",
-   "method": "tape",
-   "reason": "self-adhesive mesh tape on the bare metal plate, carries no load"
   },
   {
    "a": "sticker_blue",

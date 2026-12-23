@@ -24,9 +24,9 @@ def build_hub(y):
         bd.Rot(0, 0, 360 * i / P.SPOKES) * bd.Pos(inner / 2, 0) * bd.Rectangle(inner + P.RIM_T, P.SPOKE_W)
         for i in range(P.SPOKES)
     ]
-    web = spokes + bd.Circle(P.BOSS_R)
-    web = bd.fillet([v for v in web.vertices() if (v.X**2 + v.Y**2) ** 0.5 < inner], 1)
     rim = bd.Circle(rim_r) - bd.Circle(inner)
+    web = (spokes & bd.Circle(rim_r)) + bd.Circle(P.BOSS_R) + rim
+    web = bd.fillet([v for v in web.vertices() if (v.X**2 + v.Y**2) ** 0.5 < inner + P.PRESS], P.SPOKE_R)
     h = bd.extrude(_plane(P.WHEEL_IN, y) * rim, P.WHEEL_W)
     h += bd.extrude(_plane(P.WHEEL_OUT - P.EPS - P.SPOKE_T, y) * web, P.SPOKE_T)
     start = P.TRAY_HX + 2 * P.GAP

@@ -22,7 +22,6 @@ BUILDERS = {
     "shell": shell.build_shell,
     "plate": shell.build_plate,
     "lip": shell.build_lip,
-    "mesh": shell.build_mesh,
     **{f"sticker_{k}": getattr(shell, f"build_sticker_{k}") for k in STICKER},
     **{f"tyre_{a}": (lambda y=y: wheels.build_tyre(y)) for a, y in AXLES.items()},
     **{f"hub_{a}": (lambda y=y: wheels.build_hub(y)) for a, y in AXLES.items()},
@@ -81,7 +80,7 @@ def parts():
         _made(
             "shell",
             "shell",
-            "armor",
+            "structure",
             "cf_plate",
             "molded",
             P.COL_CARBON,
@@ -98,16 +97,6 @@ def parts():
             "laser",
             P.COL_CLEAR,
             label=f"{P.LIP_T:g} mm clear polycarbonate leading edge (tinted here: the green floor shows through it)",
-        ),
-        _made(
-            "mesh",
-            "mesh",
-            "other",
-            "tape",
-            "laser",
-            P.COL_MESH,
-            retained="adhesive",
-            label="White fibreglass mesh tape across the plate",
         ),
     ]
     for k, col in STICKER.items():
@@ -130,11 +119,11 @@ def parts():
                 f"hub_{a}{side}",
                 f"hub_{a}",
                 "other",
-                color=P.COL_BLACK,
+                "abs",
+                "molded",
+                P.COL_BLACK,
                 mirror=m,
-                print_orientation="+x" if m else "-x",  # outer face down on the bed
-                label="Black five-spoke hub, D-bore on the motor shaft",
-                **fdm,
+                label="Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft",
             ),
             _made(
                 f"wheel_{a}{side}",
@@ -183,7 +172,7 @@ def parts():
             tool_free=True,
             marked=True,
             label="POWER ON/OFF",
-            off_dir=[-1, 0, 0],
+            off_dir=[0, -1, 0],
         ),
     ]
     for s in F.screws():
@@ -201,6 +190,8 @@ def fasteners():
         _, rec = s.tool_and_record()
         host = f"ins_{s.id[2:]}" if s.into == "insert" else s.host
         why = {"reason": s.reason} if s.reason else {}
+        if s.id.startswith("f_lid"):  # the shell and its sticker go on after the lid is closed
+            why["access_before"] = ["shell", *(f"sticker_{k}" for k in STICKER)]
         out.append(rec.to_spec(s.id, through=list(s.through), threads_into=host, tool=s.tool, removable=True, **why))
     return out
 
@@ -214,7 +205,6 @@ def connections():
         c("switch", "tray", "screw", "two M2 screws through the ear holes into bosses on the rear wall"),
         c("battery", "tray", "interlock", f"pack {boxed}"),
         c("esc", "tray", "interlock", f"2.3 g board {boxed}"),
-        c("mesh", "plate", "tape", "self-adhesive mesh tape on the bare metal plate, carries no load"),
     ]
     out += [
         c(f"sticker_{k}", "shell", "tape", "adhesive vinyl on the carbon deck; decoration, carries no load")

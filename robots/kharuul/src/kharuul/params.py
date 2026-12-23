@@ -4,7 +4,7 @@
 Everything else is an engineering choice or derived from the masters.
 """
 
-from math import cos, radians, sin, tan
+from math import cos, radians, sin
 
 GAP = 0.25  # printed pocket clearance per side
 SLIP = 0.1  # sliding fit per side
@@ -20,9 +20,9 @@ HUB_BOSS = 1.5
 TYRE_T = 2.6
 RIM_T = 1.8
 SPOKES = 5
-SPOKE_W, SPOKE_T = 2.6, 3.0
+SPOKE_W, SPOKE_T, SPOKE_R = 2.6, 3.0, 0.8
 BOSS_R = 3.4
-RIBS, RIB_DEPTH, RIB_CUT_W = 48, 0.5, 0.9  # tyre tread
+RIBS, RIB_DEPTH, RIB_CUT_W = 48, 0.5, 1.1  # tyre tread
 SHAFT_D, SHAFT_FLAT = 3.0, 1.0  # N10 D-shaft: dia, flat distance from the axis
 BORE_ALLOW = 0.05
 PRESS = 0.1
@@ -45,20 +45,21 @@ CUT_R = 1.5  # inside corners of the notches
 # ---- front slope (photo): everything on it is placed by s (up the slope from the lip) and n (off the slope)
 SLOPE = 34.95
 LIP_Y = 95.7
+LIP_Z = 0.3  # running clearance of the edge
 LIP_T = 0.5  # clear polycarbonate, the green floor shows through it in the photo
 PLATE_T = 0.8  # titanium with a purple tint
 PLATE_HX = 50.0
 PLATE_S = (7.6, 39.5)
 LIP_S1 = 38.5
 SHELL_S0 = 24.0  # the shell ends here, under the plate
+SHELL_END_GAP = 1.4  # room for the rounded shoulder in front of the shell
 PLATE_SCREWS = ((41.0, 32.2), (-35.0, 36.0))  # (x, s): not mirrored on the real plate either
-MESH_S, MESH_HX, MESH_T = (13.5, 23.5), 42.0, 0.2  # white fibreglass mesh tape band
 
 
 def slope(s, n=0.0):
     """(y, z) of the point s mm up the slope from the lip edge and n mm off its lower face."""
     a = radians(SLOPE)
-    return (LIP_Y - s * cos(a) + n * sin(a), s * sin(a) + n * cos(a))
+    return (LIP_Y - s * cos(a) + n * sin(a), LIP_Z + s * sin(a) + n * cos(a))
 
 
 SLOPE_N = (0.0, sin(radians(SLOPE)), cos(radians(SLOPE)))  # outward normal
@@ -66,32 +67,38 @@ SLOPE_N = (0.0, sin(radians(SLOPE)), cos(radians(SLOPE)))  # outward normal
 # ---- sticker (photo): blue field with a gear, red line, green field
 STICKER_HX, STICKER_Y = 22.5, (-12.0, 24.5)
 STICKER_T = 0.2
+STICKER_CUT_R = 0.2
 STICKER_RED = (9.0, 11.0)  # y of the red line
-GEAR_AT, GEAR_R, GEAR_HOLE, GEAR_TEETH = (0.5, 1.5), 7.4, 3.8, 12
+GEAR_AT, GEAR_R, GEAR_HOLE, GEAR_TEETH = (0.5, 0.5), 7.4, 3.8, 12
 
 # ---- chassis tray and its lid
-WALL = 1.5
+WALL = 1.4
 FLOOR_Z0, FLOOR_T = 4.0, 1.3
 FLOOR_Z = FLOOR_Z0 + FLOOR_T
 TRAY_HX = 36.0
-TRAY_HY = 40.6
-LID_T = 1.5
-LID_Z0 = 21.4
+LID_T = 1.3
+MOT_H = 10.0
+LID_Z0 = WHEEL_R + MOT_H / 2 + SLIP  # the lid lies right on the motors
 LID_TOP = LID_Z0 + LID_T
-IN_X, IN_Y = TRAY_HX - WALL, TRAY_HY - WALL
-CORNER_R, SOFT_R = 1.5, 1.2
+IN_X = TRAY_HX - WALL
+CORNER_R, SOFT_R = 1.5, 1.1
+EASE = (1.05, 0.6)  # inside corner radii, first one that fits
 
 # ---- N10 gearmotor (catalogue bbb_n10_1000rpm, shaft along +x, origin on the shaft axis)
 MOT_FACE, MOT_TAIL, MOT_SHAFT = 11.25, -11.25, 20.25
-MOT_W, MOT_H = 12.0, 10.0
+MOT_W = 12.0
 MOT_COLLAR_R = 2.0
 MOT_X = IN_X - MOT_FACE - SLIP
 TAIL_X = MOT_X + MOT_TAIL
+END_GAP = 0.65  # end wall to motor: the wall corner is rounded, the gearbox corner is square
+IN_Y = AXLE_Y + MOT_W / 2 + END_GAP
+TRAY_HY = IN_Y + WALL
 CRADLE_X = (TAIL_X + 4.0, IN_X - 3.0)
 CRADLE_T = (2.0, 3.0)
 CRADLE_HY = MOT_W / 2 + GAP + 1.4
 SLOT_HW = MOT_COLLAR_R + GAP
 STOP_T, STOP_HY = 1.8, 1.4  # lid finger behind the motor tail
+POCKET_X = TAIL_X - STOP_T - 2 * SLIP  # inboard end of the motor pockets
 
 # ---- battery (lipo_2s_180) and receiver/ESC (bbb_malenki_nano), side by side on the floor
 BAT = (28.0, 18.0, 10.0)
@@ -106,7 +113,9 @@ COL = 6.4  # screw column square
 LID_SCREWS = [(sx * (IN_X - COL / 2 + 0.5), sy * 21.4) for sx in (-1, 1) for sy in (-1, 1)]
 TOP_SCREWS = [(s * 32.0, 4.0) for s in (-1, 1)]  # photo
 INSERT_L = 3.0
-POST_R = 3.4
+BORE_R, BORE_L, BORE_TIP = 1.6, 4.7, 0.3  # insert bore with a round end (flat tip: a sphere's pole meshes badly)
+POST_R = 3.2  # shell posts
+POST_FOOT = 4.3  # half width of the column under each post; the lid is notched to the same radius
 
 # ---- switch: slide switch in the rear wall, between the rear wheels
 SW_Z = 13.0
@@ -115,20 +124,21 @@ SW_BODY = (10.6, 5.8)
 SW_FLANGE = 1.75  # flange underside above the switch origin
 SW_FLANGE_T = 0.5
 SW_Y = -TRAY_HY + SW_FLANGE  # local +z points to the rear
-SW_GAP = (0.1, 0.3)
-SW_BOSS_R, SW_BOSS_L = 2.8, 4.0
+SW_GAP = (0.5, 0.2)
+SW_BOSS_X = POCKET_X - SLIP  # the bosses stop short of the motor pockets
+SW_BOSS_HZ, SW_BOSS_L = 3.4, 6.5
 SW_SCREW_L = 6.0
 
 # ---- nose: open tray under the slope, its rib tops carry shell, lip and plate
 NOSE_HX = 45.5
 NOSE_Y0 = 52.0  # full width starts in front of the front wheels
 NOSE_TIP_S = 9.0
+NOSE_SOLID_S = 15.0  # solid in front of here
 NOSE_RIB_X = (0.0, 18.0)
 NOSE_RIB_T = 1.5
-NOSE_BOSS = 7.0
+NOSE_BOSS = (3.6, 4.0, 6.5)  # half width, reach forward and reach back (the screw leans back)
 NOSE_TOP = LID_Z0
 
 COL_CARBON, COL_TI, COL_CLEAR, COL_BLACK, COL_TRAY = "#1b2724", "#8d8296", "#7fb596", "#17191a", "#2b2f31"
-COL_BLUE, COL_GREEN, COL_RED, COL_MESH = "#4c86c4", "#1f9a45", "#c8372d", "#b9b7b0"
+COL_BLUE, COL_GREEN, COL_RED = "#4c86c4", "#1f9a45", "#c8372d"
 MOTOR, BATTERY, ESC_ID, SWITCH = "bbb_n10_1000rpm", "lipo_2s_180", "bbb_malenki_nano", "switch_bbb_ant_rvrn2"
-SLOPE_TOP_Y = LIP_Y - TOP / tan(radians(SLOPE))  # where the deck plane meets the slope

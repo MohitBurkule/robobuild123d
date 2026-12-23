@@ -81,14 +81,10 @@ def build_plate():
     return solid(F.cut("plate", _slab(P.PLATE_HX, *P.PLATE_S, P.LIP_T, P.LIP_T + P.PLATE_T)))
 
 
-def build_mesh():
-    n = P.LIP_T + P.PLATE_T
-    return solid(_slab(P.MESH_HX, *P.MESH_S, n, n + P.MESH_T))
-
-
 def _gear():
     x, y = P.GEAR_AT
     body = bd.Circle(P.GEAR_R - 1) + bd.PolarLocations(P.GEAR_R - 1, P.GEAR_TEETH) * bd.Rectangle(2, 2)
+    body = bd.fillet(body.vertices(), P.STICKER_CUT_R)
     return bd.Pos(x, y) * body
 
 
@@ -129,8 +125,8 @@ def under():
     a = bd.make_face(
         bd.Polyline(
             P.slope(-P.EPS, -P.LAP),
-            P.slope(P.SHELL_S0 - P.GAP, -P.LAP),
-            P.slope(P.SHELL_S0 - P.GAP, -P.SHELL_T - P.LAP),
+            P.slope(P.SHELL_S0 - P.SHELL_END_GAP, -P.LAP),
+            P.slope(P.SHELL_S0 - P.SHELL_END_GAP, -P.SHELL_T - P.LAP),
             P.slope(4 * P.PLATE_S[1], -P.SHELL_T - P.LAP),
             (0, -P.EPS),
             close=True,
