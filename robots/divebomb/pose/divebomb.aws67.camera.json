@@ -23,7 +23,7 @@
  "projection": "c=(cos az cos el, sin az cos el, sin el); right=(-sin az, cos az, 0); up=c x right; q=P-target; d=distance-q.c; u=q.right/d; v=-q.up/d; rotate (u,v) by roll: (u cos r - v sin r, u sin r + v cos r); pixel=principal+focal*(u,v)",
  "method": "least squares on lid corners, pivot pin ends, fork tips, wheel and motor ellipses read off the photo; the camera and the part sizes were solved together",
  "silhouette_iou": {
-  "perspective": 0.918, "perspective_gate_normalised": 0.904,
-  "orthographic_gate": 0.69
+  "perspective": 0.938, "perspective_gate_normalised": 0.928,
+  "gate_own_camera": 0.91
  }
 }
