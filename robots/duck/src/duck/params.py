@@ -106,7 +106,7 @@ ARM_T = 3.0
 ARM_BLOCK_W = BOSS_D
 ARM_HUB_R = 3.4
 ARM_BLOCK_U = (HINGE_U - 19.0, HINGE_U - 4.2)
-ARM_BLOCK_T = 4.6
+ARM_BLOCK_T = 5.8
 ARM_SCREW_U = (HINGE_U - 15.5, HINGE_U - 7.5)
 ARM_SCREW_X = ARM_X0 + ARM_BLOCK_W / 2
 IDLER_D = 3.0
@@ -136,7 +136,7 @@ DECK_U1 = u_at(BODY_REAR_Y)
 # --- fixed rear plate (same colour as the panel in the photos)
 COVER_GAP = 0.5
 COVER_U0 = 6.3                                        # front edge behind the hinge: blunt, not a knife over the sweep
-COVER_SCREW_X = PANEL_W / 2 - 5.0
+COVER_SCREW_X = MOTOR_X - MOTOR_TAIL - BOSS_D / 2 - RUN       # inboard of the motors, which drop in from above
 COVER_SCREW_U = DECK_U1 - BOSS_D / 2 - 1.0
 
 # --- hooks
@@ -187,7 +187,6 @@ def hinge(d, h):
 FUSE = 0.5              # overlap that joins two features of one part
 TALL = 50.0             # above everything; trimmed by the deck
 FIL = 1.1               # corner radius in load paths
-FIL_REACH = 4.5         # ... within this distance of a screw or a joint
 ARC_MID = math.radians(45)
 RAIL_U0 = 20.0          # ramp point of the side-wall outline
 SCREW_ROOM = 1.6        # bore below an insert
@@ -196,8 +195,8 @@ CRADLE_GAP = 0.15
 CRADLE_SADDLE = (3.0, 5.0)      # saddle distance from the motor's back stop, from the well wall
 CRADLE_LOW = 1.5                # end stop stays below the solder tabs
 SHAFT_CLEAR = 0.85              # passes the 4 mm boss on the gearbox face
-POST_T, POST_W = 5.4, 7.0       # servo ear posts
-POST_BORE = 6.2
+POST_T, POST_T_REAR, POST_W = 5.4, 4.2, 7.0       # servo ear posts
+POST_BORE = POST_W + 1         # right through the post
 POST_DROP = (0.6, 3.2)          # front post, rear post: the panel tail sweeps over the rear one
 FENCE_T, FENCE_GAP = 1.2, 0.2
 FENCE_BAT, FENCE_ESC, FENCE_SW = 4.0, 2.5, 3.0
@@ -231,3 +230,5 @@ INK, KEY = 1.0, 0.25            # inlay depth, extra key into the panel
 EYE_Y, EYE_TIE = 7.6, (5.6, 1.4)
 POST_X = EAR_X0 - 0.05          # mounting face of the servo ears
 POST_D = (SERVO_OUT + SERVO_L / 2 + GAP, SERVO_OUT - SERVO_L / 2 - GAP)     # post faces along the servo
+DRILL_TIP = math.radians(50)    # blind bores end in a cone
+DECK_BEVEL = 0.7                # clears the rounded corner between rail and boss

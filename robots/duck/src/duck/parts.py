@@ -37,6 +37,15 @@ def rod(x, yz, direction, r, length, back=0.0):
     return bd.Plane(origin=o, z_dir=d) * bd.Cylinder(r, length + back, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
 
 
+def blind(x, yz, direction, depth):
+    """Insert bore with a drill-point bottom, so the blind end is no notch."""
+    r = P.BORE_D / 2
+    flat = P.HOLD_CLEAR
+    end = depth + (r - flat) * math.tan(P.DRILL_TIP)
+    outline = bd.Polyline((0, 0, -1), (r, 0, -1), (r, 0, depth), (flat, 0, end), (0, 0, end), close=True)
+    return bd.Plane(origin=(x, *yz), z_dir=direction) * bd.revolve(bd.make_face(outline), bd.Axis.Z)
+
+
 def x_rod(x0, x1, yz, r):
     return rod(x0, yz, (1, 0, 0), r, x1 - x0)
 
@@ -97,11 +106,6 @@ def side_wall():
     return wall.part
 
 
-def near(points):
-    """Filter for soften: within FIL_REACH of one of the screws or joints."""
-    return lambda p: any((p - bd.Vector(*q)).length < P.FIL_REACH for q in points)
-
-
 def servo_post(d0, d1, drop):
     """Post from the floor whose face at d0 runs along the servo body end."""
     top = P.SERVO_W / 2 - drop
@@ -130,7 +134,8 @@ def shell():
     r = P.BOSS_D / 2
     for u in (P.CORNER_U, P.MID_U):      # deck screw bosses, tied into the side walls
         y = P.slope(u, -P.DECK_T - P.INSERT_L / 2)[0]
-        walls += both(box(P.CORNER_X - r, in_x, y - r, y + r, fl0, P.TALL))
+        front = P.NOSE_Y - rib / 2 if u == P.CORNER_U else y + r      # no slit between front boss and nose wall
+        walls += both(box(P.CORNER_X - r, in_x, y - r, front, fl0, P.TALL))
     # rear plate screw brackets, 45 deg underside off the rear wall
     y0, y1 = P.BODY_REAR_Y + rib / 2, P.slope(P.COVER_SCREW_U)[0] + r
     zt = P.deck_z(y1) - P.BRACKET_H
@@ -180,12 +185,10 @@ def switch_seat():
 
 
 def tub():
-    loads = [(x, *P.slope(u, -P.DECK_T)) for x, u in deck_screws() + cover_screws()]
-    loads += [(x, y, P.FLOOR_Z) for x, y, _ in loads]
-    t = shell()
-    t = soften(t, P.FIL)
-    t += cradles() + servo_post(P.POST_D[0], P.POST_D[0] + P.POST_T, P.POST_DROP[0])
-    t += servo_post(P.POST_D[1], P.POST_D[1] - P.POST_T, P.POST_DROP[1]) + idler_post() + nose_ledge()
+    t = shell() + nose_ledge()
+    t += servo_post(P.POST_D[0], P.POST_D[0] + P.POST_T, P.POST_DROP[0]) + servo_post(P.POST_D[1], P.POST_D[1] - P.POST_T_REAR, P.POST_DROP[1])
+    in_pocket = P.WHEEL_Y - P.MOTOR_W / 2         # the square gearbox needs its two rear corners sharp
+    t = soften(t, P.FIL, lambda p: p.Y > in_pocket or abs(p.X) < P.MOTOR_X - P.MOTOR_BACK) + cradles() + idler_post()
     slot_r, well_in = P.SHAFT_D / 2 + P.SHAFT_CLEAR, P.WELL_X - P.RIB
     t -= both(x_rod(well_in - 1, P.WELL_X + 1, (P.WHEEL_Y, P.AXLE_Z), slot_r)
               + box(well_in - 1, P.WELL_X + 1, P.WHEEL_Y - slot_r, P.WHEEL_Y + slot_r, P.AXLE_Z, P.TALL))
@@ -194,7 +197,7 @@ def tub():
     for x, yz in nose_screws():
         t -= rod(x, yz, P.WEDGE_IN, P.BORE_D / 2, P.TALL)
     for x, u in deck_screws() + cover_screws():
-        t -= rod(x, P.slope(u, -P.DECK_T), P.INTO_DECK, P.BORE_D / 2, P.INSERT_L + P.SCREW_ROOM, back=1)
+        t -= blind(x, P.slope(u, -P.DECK_T), P.INTO_DECK, P.INSERT_L + P.SCREW_ROOM)
     pad, window = switch_seat()
     t += fence(0, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + fence(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.FENCE_ESC)
     return t + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.FENCE_SW) + pad - window
@@ -212,7 +215,7 @@ def deck():
     # underside bevelled along the rails: clears the rounded corner between rail and boss
     bottom = d.edges().filter_by(lambda e: math.isclose(abs((e @ 0.5).X), P.DECK_HALF, abs_tol=P.SHAFT_FIT)
                                  and (e @ 0.5).Z < P.deck_z((e @ 0.5).Y, -P.DECK_T / 2) and e.length > P.TALL)
-    d = bd.chamfer(bottom, P.FIL)
+    d = bd.chamfer(bottom, P.DECK_BEVEL)
     d += prism(slab(P.u_at(P.WELL_Y1) - P.BOSS_D, P.DECK_U1, -P.DECK_T, 0), -P.WELL_X, P.WELL_X)
     hooks = hook_screws(1) + hook_screws(-1)
     # one thick pad per hook for its three inserts
@@ -305,7 +308,7 @@ def arm(side):
     a += prism(slab(bu0, bu1, v0, P.PANEL_V0), x0, x0 + P.ARM_BLOCK_W)
     a = soften(a, P.FIL)
     for x, u in panel_screws(1):
-        a -= rod(x, P.slope(u, P.PANEL_V0), P.INTO_DECK, P.BORE_D / 2, P.INSERT_L + P.FUSE, back=1)
+        a -= blind(x, P.slope(u, P.PANEL_V0), P.INTO_DECK, P.INSERT_L + P.HOLD_CLEAR)
     if side < 0:
         a -= x_rod(x0 - 1, x1 + 1, axis, P.IDLER_D / 2 - P.SHAFT_FIT)
         a = bd.mirror(a, bd.Plane.YZ)

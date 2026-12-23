@@ -169,6 +169,7 @@ wires = [
 photos = [("duck_ling_.aws67", "iso"), ("duck_ling_.aws71", "iso"), ("duck_ling_.aws72", "iso")]
 spec = {
     "name": "duck", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",
+    "reference_copy": {"robot": "Duck(ling)", "source": "AWS wiki photos aws67, aws71, aws72"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "claims": [
         {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
