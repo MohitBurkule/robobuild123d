@@ -4,7 +4,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import box, ease, rod_x, rod_z, sheet_yz
+from .shapes import box, ease, rod_x, rod_z, round_notches, sheet_yz
 
 TEETH = 2
 SPIRAL_STEPS = 24
@@ -72,33 +72,64 @@ def weapon_shaft():
     return rod_x(P.WM_BASE_X + P.WALL, end, P.AXIS_Y, P.AXIS_Z, P.WM_SHAFT_R)
 
 
+def _bar(y0, y1, z0, z1):
+    """Rectangle in the bracket's side view, by robot coordinates."""
+    return bd.Pos((y0 + y1) / 2 - P.AXIS_Y, (z0 + z1) / 2 - P.AXIS_Z) * bd.Rectangle(y1 - y0, z1 - z0)
+
+
 def _cup():
-    """Side view of the bracket's cup round the bell: foot, front wall, rear wall with the pit pin boss."""
-    z0 = P.PLATE_TOP - P.AXIS_Z
-
-    def bar(y0, y1, z1):
-        return bd.Pos((y0 + y1) / 2 - P.AXIS_Y, (z0 + z1) / 2) * bd.Rectangle(y1 - y0, z1 - z0)
-
+    """Side view of the bracket's cup round the bell, filled in: foot, front wall, rear wall with the pit pin boss."""
+    z0, back = P.PLATE_TOP, P.BR_REAR_Y - P.BR_REAR_T
     pin = bd.Pos(P.LOCK_Y - P.AXIS_Y, P.LOCK_Z - P.AXIS_Z)
-    s = bar(P.BR_REAR_Y - P.BR_REAR_T, P.BR_FRONT_Y1, z0 + P.SLAB_T)
-    s = s + bar(P.BR_FRONT_Y0, P.BR_FRONT_Y1, P.BR_FRONT_TOP - P.AXIS_Z)
-    s = s + bar(P.BR_REAR_Y - P.BR_REAR_T, P.BR_REAR_Y, P.LOCK_Z - P.AXIS_Z) + pin * bd.Circle(P.LOCK_BOSS_R)
-    return s - pin * bd.Circle(P.LOCK_PIN_R) - bd.Circle(P.WM_BELL_R + P.RUN)
+    s = _bar(back, P.BR_FRONT_Y1, z0, P.LOCK_Z) + _bar(P.AXIS_Y, P.BR_FRONT_Y1, z0, z0 + P.PILLAR_H)
+    return s + pin * bd.Circle(P.LOCK_BOSS_R)
+
+
+def _bell_room():
+    """What the bell turns in: a box open upwards and to the disc, its closed corners rounded."""
+    z0 = P.PLATE_TOP + P.SLAB_T
+    c = box(P.WM_BASE_X, 0, P.BR_REAR_Y, P.BR_FRONT_Y0, z0, P.AXIS_Z + 2 * P.BR_RING_R)
+    c = c.fillet(P.PLAN_R, c.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])
+    return c.fillet(P.BLEND, c.faces().sort_by(bd.Axis.X)[0].edges())
+
+
+def _motor_wall():
+    """End wall of the cup with a ring round the motor base, cut away in front for the pillar screw."""
+    z0, top, back = P.PLATE_TOP, P.PLATE_TOP + P.PILLAR_H, P.BR_REAR_Y - P.BR_REAR_T
+    s = bd.Circle(P.BR_RING_R) - _bar(P.PILLAR_Y - P.HEAD_ROOM, P.FRONT_Y + P.BR_RING_R, top, top + 2 * P.BR_RING_R)
+    s = s + _bar(back, P.BR_FRONT_Y1, z0, P.LOCK_Z) + _bar(P.AXIS_Y, P.BR_FRONT_Y1, z0, top)
+    return round_notches(s + bd.Pos(P.LOCK_Y - P.AXIS_Y, P.LOCK_Z - P.AXIS_Z) * bd.Circle(P.LOCK_BOSS_R), P.PLAN_R)
 
 
 def motor_bracket():
-    z0, top = P.PLATE_TOP, P.PLATE_TOP + P.PILLAR_H
-    # motor wall: ring round the motor base, straight sides down to the foot
-    ring = bd.Circle(P.BR_RING_R) + bd.Pos(0, (z0 - P.AXIS_Z) / 2) * bd.Rectangle(2 * P.BR_RING_R, P.AXIS_Z - z0)
-    b = sheet_yz(ring, P.BR_X0, P.WM_BASE_X, P.AXIS_Y, P.AXIS_Z) + sheet_yz(_cup(), P.BR_X0, P.BR_X1, P.AXIS_Y, P.AXIS_Z)
-    r = P.PILLAR_R
-    b = b + box(P.PILLAR_X - r, P.WM_BASE_X, P.PILLAR_Y - r, P.BR_FRONT_Y1, z0, top)
-    b = b - rod_z(P.PILLAR_X, P.PILLAR_Y, top, P.AXIS_Z + P.BR_RING_R, r)          # room for the screw head
-    lug = rod_z(P.LUG_X, P.LUG_Y, z0, z0 + P.LUG_T, r)
-    b = b + lug + box(P.LUG_X - r, P.LUG_X + r, P.LUG_Y, P.BR_REAR_Y, z0, z0 + P.LUG_T)
-    b = ease(b, (P.BLEND + P.SNUG, P.BLEND))
-    b = b - rod_x(P.PILLAR_X - 2 * r, P.BR_X1 + 1, P.LOCK_Y, P.LOCK_Z, P.LOCK_PIN_R)
+    z0, r = P.PLATE_TOP, P.PILLAR_R
+    b = sheet_yz(_motor_wall(), P.BR_X0, P.WM_BASE_X, P.AXIS_Y, P.AXIS_Z) + sheet_yz(_cup(), P.BR_X0, P.BR_X1, P.AXIS_Y, P.AXIS_Z)
+    b = b - _bell_room()
+    lug = bd.Pos(P.LUG_X, (P.LUG_Y + P.BR_REAR_Y) / 2) * bd.Rectangle(2 * r, P.BR_REAR_Y - P.LUG_Y) + bd.Pos(P.LUG_X, P.LUG_Y) * bd.Circle(r)
+    b = ease(b + bd.Pos(0, 0, z0) * bd.extrude(lug, P.LUG_T), (P.BLEND + P.SNUG, P.BLEND))
+    b = b - rod_x(P.BR_X0 - 1, P.BR_X1 + 1, P.LOCK_Y, P.LOCK_Z, P.LOCK_PIN_R)
     return b - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, z0 - 1, z0 + P.SLAB_T + 1, P.LEAD_HOLE_R)
+
+
+def bearing_block():
+    z0, r = P.PLATE_TOP, P.BOSS_R + P.WALL / 2
+    y0, y1 = P.BLOCK_SCREWS[1][1] - r, P.FRONT_Y
+    base = bd.make_face(bd.Polyline((y0 - P.AXIS_Y, z0 - P.AXIS_Z), (y1 - P.AXIS_Y, z0 - P.AXIS_Z), (P.BB_R, 0),
+                                    (-P.BB_R, 0), close=True))
+    b = sheet_yz(bd.Circle(P.BB_R) + base, P.BB_X0, P.BB_X1, P.AXIS_Y, P.AXIS_Z)
+    for x, y in P.BLOCK_SCREWS:
+        pad = bd.Pos((P.BB_X0 + x + r) / 2, y) * bd.Rectangle(x + r - P.BB_X0, 2 * r)
+        pad = bd.fillet(pad.vertices().group_by(bd.Axis.X)[-1], r - P.SNUG)
+        b = b + bd.Pos(0, 0, z0) * bd.extrude(pad, P.BB_FOOT_T)
+    b = ease(b, (P.BLEND + P.SNUG, P.BLEND))
+    b = b - rod_x(P.BB_X0 + P.LIP_T, P.BB_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.CARRIER_R)
+    return b - rod_x(P.BB_X0 - 1, P.BB_X1, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R - P.SNUG)
+
+
+def foam_block():
+    """Soft foam between the receiver board on the floor and the ESC under the lid: closing the lid clamps both."""
+    x, y = P.FOAM
+    return box(P.ESC_X - x / 2, P.ESC_X + x / 2, P.ESC_Y - y / 2, P.ESC_Y + y / 2, P.RX_Z + P.RX_H, P.TUB_TOP - P.ESC_T)
 
 
 def bearing_block():

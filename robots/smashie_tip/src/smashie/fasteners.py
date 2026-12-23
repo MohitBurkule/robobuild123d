@@ -34,8 +34,9 @@ def _screws():
     add("f_bracket_lug", "M2x8", (P.LUG_X, P.LUG_Y, P.PLATE_TOP + P.LUG_T), DOWN, ["motor_bracket", "top_plate"], "tub",
         P.PLATE_T + P.LUG_T)
     metal = {"lock": "threadlock"}
-    for i, (y, z) in enumerate(_ring(P.WM_BASE_PCD, 2, 45)):
-        add(f"f_motor_{i}", "M2x5", (P.BR_X0, y, z), RIGHT, ["motor_bracket"], "weapon_motor_stator", P.BR_WALL_T, **metal)
+    for i, (y, z) in enumerate(_ring(P.WM_BASE_PCD, 4, 45)[1:3]):        # the two holes behind the pillar
+        add(f"f_motor_{i}", "M2x5", (P.BR_X0, y, z), RIGHT, ["motor_bracket"], "weapon_motor_stator", P.WM_BASE_X - P.BR_X0,
+            cbore=P.WM_BASE_X - P.BR_X0 - P.MOTOR_GRIP, **metal)
     later = ["bearing_block", "bearing_carrier", "weapon_bearing"]
     face = P.DISC_T / 2 + P.COLLAR_T
     for i, (y, z) in enumerate(_ring(P.HUB_PCD, 2, 45)):

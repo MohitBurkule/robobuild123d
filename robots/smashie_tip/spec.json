@@ -48,7 +48,7 @@
      "part": "tub"
     }
    },
-   "volume_mm3": 11202.7,
+   "volume_mm3": 11645.3,
    "at": [
     0,
     0,
@@ -75,7 +75,7 @@
      "part": "top_plate"
     }
    },
-   "volume_mm3": 3343.6,
+   "volume_mm3": 3371.1,
    "at": [
     0,
     0,
@@ -102,7 +102,7 @@
      "part": "motor_bracket"
     }
    },
-   "volume_mm3": 1467.5,
+   "volume_mm3": 1859.6,
    "at": [
     0,
     0,
@@ -129,7 +129,7 @@
      "part": "bearing_block"
     }
    },
-   "volume_mm3": 953.2,
+   "volume_mm3": 816.3,
    "at": [
     0,
     0,
@@ -156,7 +156,7 @@
      "part": "bearing_carrier"
     }
    },
-   "volume_mm3": 399.8,
+   "volume_mm3": 357.6,
    "at": [
     0,
     0,
@@ -320,7 +320,7 @@
      "part": "weapon_shaft"
     }
    },
-   "volume_mm3": 38.7,
+   "volume_mm3": 38.2,
    "at": [
     0,
     0,
@@ -351,7 +351,7 @@
     0
    ],
    "rotates_with": "fixed",
-   "volume_mm3": 904,
+   "volume_mm3": 945,
    "exposed": true,
    "exposed_reason": "the real Smashie runs its outrunner open on top of the lid, inside the blue bracket"
   },
@@ -524,7 +524,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     27.8,
-    -10.2,
+    -9.9,
     10.0
    ],
    "rot": [
@@ -542,15 +542,15 @@
    "at": [
     -26.4,
     -10.0,
-    4.75
+    5.75
    ],
    "rot": [
     0,
     0,
     0
    ],
-   "retained": "tape",
-   "retained_reason": "double sided foam tape on the tub floor"
+   "retained": "clamp",
+   "retained_reason": "pressed on the tub floor by the foam block when the lid goes on"
   },
   {
    "id": "weapon_esc",
@@ -566,15 +566,43 @@
     0,
     0
    ],
-   "retained": "tape",
-   "retained_reason": "double sided foam tape under the lid, above the receiver board"
+   "retained": "clamp",
+   "retained_reason": "pressed against the lid by the foam block that stands on the receiver board"
+  },
+  {
+   "id": "foam_block",
+   "kind": "other",
+   "material": "foam_tape",
+   "process": "sheet_cut",
+   "color": "#3a3a3a",
+   "label": "foam block between the receiver board and the ESC",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "foam_block"
+    }
+   },
+   "volume_mm3": 738.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "squeezed between the board and the ESC by the closed lid"
   },
   {
    "id": "switch",
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    -19.7,
+    -18.6,
     -21.6,
     13.1
    ],
@@ -674,8 +702,8 @@
    "id": "f_plate_deck",
    "designation": "M2x6",
    "at": [
-    14.0,
-    -22.6,
+    11.0,
+    -23.4,
     16.1
    ],
    "dir": [
@@ -712,7 +740,7 @@
    "designation": "M2x6",
    "at": [
     0.0,
-    -35.0,
+    -34.1,
     16.1
    ],
    "dir": [
@@ -860,7 +888,7 @@
    "id": "f_block_1",
    "designation": "M2x8",
    "at": [
-    8.4,
+    10.8,
     -15.4,
     18.1
    ],
@@ -936,7 +964,7 @@
    "id": "f_bracket_lug",
    "designation": "M2x8",
    "at": [
-    -7.6,
+    -7.1,
     -17.7,
     18.1
    ],
@@ -975,7 +1003,7 @@
    "designation": "M2x5",
    "at": [
     -18.5,
-    0.182,
+    -6.182,
     30.282
    ],
    "dir": [
@@ -999,8 +1027,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 1.7,
+    "grip": 4.7,
     "tap_d": 1.6,
     "thread_depth": 2.5
    },
@@ -1037,8 +1065,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 1.7,
+    "grip": 4.7,
     "tap_d": 1.6,
     "thread_depth": 2.5
    },
@@ -1288,14 +1316,20 @@
   {
    "a": "weapon_esc",
    "b": "top_plate",
-   "method": "tape",
-   "reason": "3 g ESC on double sided foam tape covering its whole top"
+   "method": "interlock",
+   "reason": "the closed lid squeezes a foam block that presses the 3 g ESC up against the lid"
   },
   {
    "a": "rx_esc",
    "b": "tub",
-   "method": "tape",
-   "reason": "2.3 g board on double sided foam tape covering its whole underside"
+   "method": "interlock",
+   "reason": "the same foam block presses the 2.3 g board down on the tub floor, between the walls and the bosses"
+  },
+  {
+   "a": "foam_block",
+   "b": "rx_esc",
+   "method": "interlock",
+   "reason": "foam squeezed between the board and the ESC, friction keeps it in place"
   },
   {
    "a": "drive_r",
@@ -1344,6 +1378,18 @@
    "b": "weapon_bearing",
    "max_depth_mm": 0.1,
    "reason": "running fit: the inner race turns with the shaft, the catalogue ring is drawn as one piece"
+  }
+ ],
+ "sharp_ok": [
+  {
+   "part": "bearing_block",
+   "near": [
+    5.2,
+    -3.0,
+    27.1
+   ],
+   "r_mm": 6.5,
+   "reason": "seat for the pressed bearing carrier: it must be square so the carrier sits flat, the carrier fills and backs the corner"
   }
  ],
  "weapon_lock": {

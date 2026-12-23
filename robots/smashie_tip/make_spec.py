@@ -11,7 +11,7 @@ from smashie import fasteners, params as P  # noqa: E402
 ORIGIN = {"at": [0, 0, 0], "rot": [0, 0, 0]}
 ROTOR = {"rotates_with": "weapon"}
 WEAPON_MOTOR = "dys_be1104_4000kv"      # black bell on a purple base, as in the photos
-WM_FIXED_MM3 = 904                      # base, stator and leads without the bell
+WM_FIXED_MM3 = 945                      # base, stator and leads without the bell
 OPEN = {"exposed": True, "exposed_reason": "the real Smashie runs its outrunner open on top of the lid, inside the blue bracket"}
 PHOTOS = ("smashie_1.aws74", "smashie_1.aws76")      # aws73: see photos_not_clean in REFERENCE.json
 
@@ -69,10 +69,12 @@ def parts():
     out += [
         bought("battery", "battery", "lipo_2s_180", (P.BAT_X, P.BAT_Y, P.PAD_TOP + P.BAT_H / 2), (0, 0, 180), retained="pocket",
                retained_reason="ribs on every side, the lid 0.1 mm above it"),
-        bought("rx_esc", "esc", "bbb_malenki_nano", (P.RX_X, P.RX_Y, P.FLOOR_TOP + P.RX_H / 2), retained="tape",
-               retained_reason="double sided foam tape on the tub floor"),
-        bought("weapon_esc", "esc", "bbb_ant_esc", (P.ESC_X, P.ESC_Y, P.TUB_TOP - P.ESC_T / 2), retained="tape",
-               retained_reason="double sided foam tape under the lid, above the receiver board"),
+        bought("rx_esc", "esc", "bbb_malenki_nano", (P.RX_X, P.RX_Y, P.RX_Z + P.RX_H / 2), retained="clamp",
+               retained_reason="pressed on the tub floor by the foam block when the lid goes on"),
+        bought("weapon_esc", "esc", "bbb_ant_esc", (P.ESC_X, P.ESC_Y, P.TUB_TOP - P.ESC_T / 2), retained="clamp",
+               retained_reason="pressed against the lid by the foam block that stands on the receiver board"),
+        made("foam_block", "other", "foam_tape", "sheet_cut", "#3a3a3a", "foam block between the receiver board and the ESC",
+             retained="clamp", retained_reason="squeezed between the board and the ESC by the closed lid"),
         bought("switch", "switch", "switch_slide_12x4", (P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_H / 2), retained="pocket",
                retained_reason="boxed by a frame under the lid, a tub post presses it up against the lid", tool_free=True, marked=True, label="ON OFF",
                off_dir=[1, 0, 0]),
@@ -120,8 +122,9 @@ def connections():
         c("weapon_bearing", "bearing_carrier", "press_fit", "681X outer race pressed in the carrier", interference_mm=0.05),
         c("weapon_shaft", "weapon_bearing", "shaft", "motor shaft end runs in the 681X inner race, coaxial with the motor"),
         c("switch", "top_plate", "interlock", "printed frame under the lid boxes the switch, the tub post closes it from below"),
-        c("weapon_esc", "top_plate", "tape", "3 g ESC on double sided foam tape covering its whole top"),
-        c("rx_esc", "tub", "tape", "2.3 g board on double sided foam tape covering its whole underside"),
+        c("weapon_esc", "top_plate", "interlock", "the closed lid squeezes a foam block that presses the 3 g ESC up against the lid"),
+        c("rx_esc", "tub", "interlock", "the same foam block presses the 2.3 g board down on the tub floor, between the walls and the bosses"),
+        c("foam_block", "rx_esc", "interlock", "foam squeezed between the board and the ESC, friction keeps it in place"),
     ]
     for s in "rl":
         out += [
@@ -145,6 +148,9 @@ def spec():
         "allow_overlap": [
             {"a": "weapon_shaft", "b": "weapon_bearing", "max_depth_mm": 0.1,
              "reason": "running fit: the inner race turns with the shaft, the catalogue ring is drawn as one piece"}],
+        "sharp_ok": [
+            {"part": "bearing_block", "near": [P.BB_X0 + P.LIP_T, P.AXIS_Y, P.AXIS_Z], "r_mm": P.CARRIER_R + P.BLEND,
+             "reason": "seat for the pressed bearing carrier: it must be square so the carrier sits flat, the carrier fills and backs the corner"}],
         "weapon_lock": {"type": "removable_pin", "holes": ["weapon", "motor_bracket"],
                         "note": "2 mm pit pin pushed along the bracket rear wall into a disc hole, pulled before the fight"},
     }
