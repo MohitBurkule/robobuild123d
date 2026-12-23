@@ -93,6 +93,17 @@ WEAPON_MOTORS = {
         derived="body_len = 16 overall - 4 shaft; bell/base split of the body estimated from the drawing"),
     "brotherhobby_tc1404_4600kv": dict(_like="brotherhobby_tc1404_3800kv", kv=4600, mass_g=8.7, max_current_a=13.6, internal_resistance_mohm=207.48,
                                        name="BrotherHobby TC 1404 4600 kV outrunner (18.2 x 16, 4x M2 on 9 mm base, 1.5 mm shaft)"),
+    "dys_be1104_4000kv": dict(
+        name="DYS BE1104 4000 kV outrunner (14 x 16.5, 4x M2 on 9 mm base, 4x M2 on 5 mm bell, 1.5 mm shaft)",
+        bell_d=14.0, body_len=12.5, bell_len=10.0, base_d=12.0, base_h=2.0, shaft_d=1.5, overall=16.5, rear_stub=0.0,
+        base_holes=[(9.0, 4, 2.0)], top_holes=[(5.0, 4, 2.0)], kv=4000, mass_g=5.6, cells="2-4S",
+        max_current_a=5.5, wires_mm=None, internal_resistance_mohm=540.0,
+        src={"page": "https://www.unmannedtechshop.co.uk/products/dys-be1104-4000-6500-7500kv-micro-quadcopter-motor",
+             "spec": "unmannedtechshop 4000KV table: 5.6 g, 1.5 mm shaft, 5.5 A / 81.4 W max continuous, 0.54 Ohm; same page: "
+                     "6500/7500KV body dia 14 x 12.5",
+             "drawing": "https://www.getfpv.com/dys-be1104-4000kv-brushless-motor.html : dia 14 x 16.5 overall, mount M2 x 9 mm, "
+                        "prop M2 x 5 mm, 2-4S (read from a search summary, the page itself refuses fetches)"},
+        derived="body_len = the 12.5 body of the same frame; bell/base split of the body estimated; base_d carries the 9 mm bolt circle"),
     "emax_eco2207_1900kv": dict(
         name="EMAX ECO 2207 1900 kV outrunner (27.45 x 32.6, 4x M3 16x16, M5 prop shaft)",
         bell_d=27.45, body_len=20.6, bell_len=16.0, base_d=22.0, base_h=4.6, shaft_d=5.0, overall=32.6, rear_stub=0.0,
