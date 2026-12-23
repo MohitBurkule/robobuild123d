@@ -172,3 +172,18 @@ def test_a_limited_pair_is_still_judged(base):
     assert not bad and "gear.mesh" in seen
     assert "gear.clash" in ids(_limited(-30, 50, gap=False), base)[0]                         # tooth on tooth
     assert "gear.clash" in ids(_limited(-60, 60, teeth_b=ZB - 1, module=None), base)[0]       # drifts within the travel
+
+
+@pytest.mark.parametrize("deg, hits", [(180, False), (15, True)])
+def test_rest_of_a_geared_arm_sweeps_only_its_range(base, deg, hits):
+    """An arm fixed to the big gear, reaching over the small gear's axis, `deg` away from it; the joint turns +-30."""
+    import math
+    d = _limited(-30, 30)
+    c, s = math.cos(math.radians(180 - deg)), math.sin(math.radians(180 - deg))
+    d["parts"].append({"id": "arm", "kind": "other", **PLA, "parent": "gb", "rotates_with": "gb",
+                       "at": [17 * c, 17 * s, 0], "rot": [0, 0, 0], "shape": {"type": "box", "size": [4, 4, 4]}})
+    d["parts"][1]["rot"] = [0, 0, 0]
+    d["parts"][1]["shape"] = {"type": "place", "rot": [0, 0, 180], "shape": d["parts"][1]["shape"]}
+    d["parts"][0]["id"], d["gears"][0]["a"] = "zz_pinion", "zz_pinion"   # the arm's group is swept first, by name and order
+    d["parts"].append(d["parts"].pop(0))
+    assert ("kin.sweep_rotating" in ids(d, base, ("kinematics",))[0]) is hits
