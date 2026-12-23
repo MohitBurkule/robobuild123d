@@ -429,6 +429,25 @@ class Kin:
             cur = self.parts[cur].part.parent
         return None
 
+    def carrier(self, pid):
+        """The limited hinge (a swinging arm, lifter or flap: less than a full turn) that carries `pid`: its own joint or
+        the nearest joint above it, seen through any spinner on the way (a disc on an arm rides on the arm). A carrier is a
+        moving chassis: plates, motors and spinners may be mounted on it. None on the body or on a full-turn joint."""
+        seen, cur = set(), pid
+        while cur in self.parts and cur not in seen:
+            seen.add(cur)
+            p = self.parts[cur].part
+            if self.revolute(cur) and abs(p.joint.max - p.joint.min) < 360 - 1e-6 and self.kind(cur) not in SPIN_KINDS \
+                    and not is_spin_weapon(self.spec, p):
+                return cur
+            cur = p.parent
+        return None
+
+    def rides_with(self, pid, g):
+        """True when `pid` is mounted on the limited hinge that group g turns on."""
+        c = self.carrier(pid)
+        return c is not None and any(jm == c for jm in g.members)
+
     def ancestors(self, pid):
         out, seen = [], set()
         cur = self.parts[pid].part.parent if pid in self.parts else None
@@ -750,7 +769,9 @@ def motor_links_from_fasteners(k):
             for o in others:
                 g = k.rot(o)
                 if side == "stator":
-                    if g is not None:
+                    if g is not None and k.rides_with(m, g) and k.rides_with(o, g):
+                        k.stator_links.append((m, o, f"screw `{f.id}`"))   # both ride on the same swinging arm
+                    elif g is not None:
                         k.bad("kin.motor_face", BLOCKER, "Rotating part screwed to the motor's stator",
                               f"`{f.id}` lands on the stator face of `{m}` but also holds rotating `{o}`.", (f.id, m, o), at=entry,
                               fix="Bolt the rotating part to the bell (rotor) bolt circle, not the stator mount face.")
@@ -880,7 +901,8 @@ def joints_checks(k):
                   f"`{pid}` ({k.kind(pid)}) has a prismatic joint; it must be revolute.", (pid,))
         if j is not None and k.revolute(pid) and pid in k.seeds:
             for c, crp in k.parts.items():
-                if c != pid and k.joint_root(c) == pid and k.kind(c) in STATIC_KINDS:
+                if c != pid and k.joint_root(c) == pid and k.kind(c) in STATIC_KINDS and \
+                        (k.kind(c) in ELECTRONIC or k.carrier(pid) != pid):
                     k.bad("kin.joint_child_static", BLOCKER, "Static part rides on a spinning joint",
                           f"`{c}` ({k.kind(c)}) is a child of spinning `{pid}` without its own joint, so it spins with it.",
                           (c, pid), fix=f"Parent `{c}` to the structure, not to the rotating part.")
@@ -942,8 +964,8 @@ def rigid_mix(k):
         anc = set()
         for jm, _, _ in g.joints:
             anc |= set(k.ancestors(jm))
-        static = sorted(m for m in g.members if (k.kind(m) in STATIC_KINDS and k.kind(m) not in ELECTRONIC) or m in anc
-                        or declared_fixed(k.parts[m].part))
+        static = sorted(m for m in g.members if (k.kind(m) in STATIC_KINDS and k.kind(m) not in ELECTRONIC
+                                                 and not k.rides_with(m, g)) or m in anc or declared_fixed(k.parts[m].part))
         elec = sorted(m for m in g.members if k.kind(m) in ELECTRONIC)
         spin = sorted(m for m in g.members if m in k.seeds)
         if static:
@@ -1525,6 +1547,19 @@ def static_exclusions(k, g):
     return ex
 
 
+def turned_into(P, axis, body, poses=24):
+    """A point of P (a spinner's surface) that lies inside `body` in one of `poses` positions of a full turn, else None.
+    The radius bands of `Sweep` see a solid disc as its rim only, so an arm reaching into its middle needs this test."""
+    o, a = np.asarray(axis[0], float), unit(axis[1])
+    for deg in np.arange(poses) * (360.0 / poses):
+        Q = (P - o) @ xform.axis_angle(a, deg).T + o
+        Q = Q[np.all((Q > body.aabb[0] + 0.05) & (Q < body.aabb[1] - 0.05), axis=1)]
+        hit = Q[body.inside(Q)] if len(Q) else Q
+        if len(hit):
+            return hit[0]
+    return None
+
+
 def sweeps(k):
     k.check("kin.sweep_static", "Nothing static is in a swept volume", "No static part lies inside the volume a rotating group sweeps.")
     k.check("kin.sweep_fastener", "No screw head or nut in a swept volume", "No static screw protrudes into a rotating group's sweep.")
@@ -1546,9 +1581,11 @@ def sweeps(k):
         gapmin = RUB_GAP[g.cls]
         ex = static_exclusions(k, g)
         box = sw.aabb()
+        # what is mounted on a swinging arm moves with it: never "in" the arm's own swing
+        riders = {pid for pid in k.parts if k.rides_with(pid, g)} if any(k.carrier(m) == m for m in g.members) else set()
         worst = {}
         for b in k.w.bodies:
-            if b.id in ex or b.is_wire:
+            if b.id in ex or b.is_wire or b.id in riders:
                 continue
             if b.part_idx is not None and k.rot(b.id) is not None:
                 continue
@@ -1571,11 +1608,20 @@ def sweeps(k):
         for h in k.rgroups.values():
             if h is g or h.gid in k._pairs_done.get(g.gid, set()):
                 continue
+            if riders & set(h.members):
+                continue   # judged from the other side: the spinner's full turn against the arm that carries it
             k._pairs_done.setdefault(h.gid, set()).add(g.gid)
+            on_arm = any(k.rides_with(m, h) for m in g.members)
             for m in sorted(set(h.members) | set(h.fasteners)):
                 b = k.body(m)
                 if b is None or m in ex or not measure.aabb_overlap(box, b.aabb, 0.4):
                     continue
+                cut = turned_into(P, g.axis, b) if on_arm else None
+                if cut is not None:
+                    k.bad("kin.sweep_rotating", BLOCKER, "Spinner cuts the arm that carries it",
+                          f"{label(g)} turns into `{m}`, part of the arm it is mounted on.", (m, *sorted(g.members)), at=cut,
+                          fix="Move the spinner along its axis, or cut back the arm (0.3 mm or more of air).")
+                    break
                 Q = b.surface(0.5 if not k.r.fast else 1.0)[0]
                 depth, gap = sw.classify(Q, 0.4)
                 i = int(np.argmax(depth))
@@ -1588,8 +1634,7 @@ def sweeps(k):
                 if gap[j] < 0.3:
                     k.bad("kin.sweep_rotating", WARNING, "Two rotating groups run very close",
                           f"`{m}` (turning with {label(h)}) passes {gap[j]:.2f} mm from the volume {label(g)} sweeps (need 0.3 mm).",
-                          (m, *sorted(g.members)), at=Q[j])
-                    break
+                          (m, *sorted(g.members)), at=Q[j])   # keep looking: another part of the group may really collide
         for bid, (what, val, at, isf) in sorted(worst.items()):
             if what == "in":
                 cid = "kin.sweep_fastener" if isf else "kin.sweep_static"
