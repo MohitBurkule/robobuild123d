@@ -33,3 +33,24 @@ def test_passed_findings_untouched():
     spec = SimpleNamespace(raw={"reference_copy": True})
     ok = _f("spinner.reach", "spinner", sev=WARNING, passed=True)
     assert copymode.apply(spec, [ok]) == [] and ok.message == "m"
+
+
+def _motor_rotor(source="AWS wiki photos", joined=True, catalog="gr1507"):
+    from robot import spec as spec_mod
+    d = {"name": "x", "robot_type": "vertical_spinner", "reference_copy": {"robot": "Smash", "source": source},
+         "parts": [{"id": "mot", "kind": "motor", "catalog": catalog},
+                   {"id": "blade", "kind": "weapon", "weapon": {"kind": "disc", "motor": "mot"},
+                    "shape": {"type": "cylinder", "r": 20, "h": 4}}],
+         "connections": [{"a": "blade", "b": "mot", "method": "bolted"}] if joined else []}
+    if catalog is None:
+        d["parts"][0] = {"id": "mot", "kind": "motor", "shape": {"type": "cylinder", "r": 9, "h": 12}}
+    return spec_mod.Spec.from_dict(d) if hasattr(spec_mod.Spec, "from_dict") else spec_mod.Spec(d)
+
+
+def test_rotor_on_its_motor_bell_is_a_warning_only_on_a_sourced_copy():
+    good = [_f("spinner.bearing", "spinner"), _f("kin.bearing_count", "kinematics")]
+    copymode.apply(_motor_rotor(), good)
+    assert {f.severity for f in good} == {WARNING}
+    for spec in (_motor_rotor(source=""), _motor_rotor(joined=False), _motor_rotor(catalog=None)):
+        bad = [_f("spinner.bearing", "spinner"), _f("kin.bearing_count", "kinematics")]
+        assert copymode.apply(spec, bad) == [] and {f.severity for f in bad} == {BLOCKER}
