@@ -37,7 +37,8 @@ parts = [
     made("ramp", "wedge", "front ramp, 0.8 mm titanium sheet with both edges folded back", material="titanium",
          process="sheet_bent", color=TI),
     cots("battery", "battery", "lipo_2s_180", "2S 180 mAh pack", R.BATTERY_AT, retained="pocket"),
-    cots("esc", "esc", "malenki_nano", "receiver + dual drive ESC, one channel per side", R.ESC_AT, (0, 0, 180), retained="pocket"),
+    cots("esc", "esc", "malenki_nano", "receiver + dual drive ESC, one channel per side", R.ESC_AT, (0, 0, 180), retained="pocket",
+         unused_ports={"wpn": "third ESC channel; this robot has no weapon"}),
     cots("switch", "switch", "switch_bbb_ant_rvrn2", "power switch, lever through the top plate slot",
          (0, R.SWITCH_Y, R.SWITCH_Z), (0, 0, 90), tool_free=True, marked=True, off_dir=[0, -1, 0]),
 ]
@@ -51,8 +52,8 @@ def connect(a, b, method, reason, **kw):
 for end, y in R.MOTOR_YS.items():
     for side, s in (("r", 1), ("l", -1)):
         m, w, pad = f"motor_{end}{side}", f"wheel_{end}{side}", f"pad_{end}{side}"
-        turn = (0, 0, 0) if s > 0 else (0, 0, 180)
-        parts.append(cots(m, "motor", "bbb_n10_1000rpm", "N10 gearmotor, one per wheel", (s * R.MOTOR_X, y, 0), turn,
+        turn = (90, 0, 0) if s > 0 else (90, 0, 180)   # gearbox lies flat
+        parts.append(cots(m, "motor", "n10_2200rpm_6v", "N10 gearmotor, one per wheel", (s * R.MOTOR_X, y, 0), turn,
                           retained="clamp", retained_reason="dropped into a core pocket and clamped under the bolted top "
                           "plate by a TPU pad"))
         parts.append(made(w, "wheel", "ribbed TPU wheel, D-bore on the motor shaft", "wheel", (s * R.WHEEL_X, y, 0), turn,
@@ -95,7 +96,7 @@ for i, (x, y) in enumerate(R.MOTOR_BOLTS + R.BAND_BOLTS):
     s = -1 if up else 1
     band = i >= len(R.MOTOR_BOLTS)
     lug = ("pod_" if y > 0 else "bumper") + (("r" if x > 0 else "l") if y > 0 else "")
-    mid = [lug, "core"] if band else ["core"]
+    mid = [lug] if band else ["core"]
     order = ["top_plate", *mid, "bottom_plate"]
     nut(f"nut_s{i}", (x, y, -s * (PLATE_TOP + NUT_H / 2)))
     bolt(f"bolt_s{i}", "M2x16", (x, y, s * PLATE_TOP), (0, 0, -s), order[::s], f"nut_s{i}", STACK)
@@ -104,14 +105,16 @@ for e in (1, -1):
     tag = "f" if e > 0 else "r"
     insert(f"insert_sw{tag}", "core", (0, y, R.SWITCH_INSERT_Z - R.INSERT_L / 2), (0, 0, 0),
            "brass M2 insert pressed hot into the switch post; holds the switch ears and the plate centre down")
-    bolt(f"bolt_sw{tag}", "M2x8", (0, y, PLATE_TOP), (0, 0, -1), ["top_plate", "switch"], f"insert_sw{tag}",
+    bolt(f"bolt_sw{tag}", "M2x10", (0, y, PLATE_TOP), (0, 0, -1), ["top_plate", "switch"], f"insert_sw{tag}",
          round(PLATE_TOP - R.SWITCH_INSERT_Z, 4))
 for side, s in (("r", 1), ("l", -1)):
     for i, (y, z) in enumerate(R.RAMP_BOLTS):
         ins = f"insert_{side}{i}"
         insert(ins, f"pod_{side}", (s * (R.HALF_W - R.INSERT_L / 2), y, z), (0, 90, 0), "brass M2 insert pressed hot into the nylon; its knurl takes the "
                 "screw tension from ramp hits, which mostly load the pod in shear")
-        bolt(f"bolt_ramp_{side}{i}", "M2x4", (s * (R.HALF_W + R.FIT + R.SHEET_T), y, z), (-s, 0, 0), ["ramp"], ins, R.SHEET_T)
+        bolt(f"bolt_ramp_{side}{i}", "M2x4", (s * (R.HALF_W + R.FIT + R.SHEET_T), y, z), (-s, 0, 0), ["ramp"], ins, R.SHEET_T,
+             reason="side screws through the folded flanges, as on the real robot: a hit on the ramp pushes it onto the pod's "
+                    "slope and loads the screws in shear only")
 
     tab = f"insert_tab_{side}"
     insert(tab, "core", (s * R.TAB_X, R.FRONT_Y - R.INSERT_L / 2, R.TAB_Z), (90, 0, 0),

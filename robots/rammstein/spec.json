@@ -256,7 +256,10 @@
     180
    ],
    "label": "receiver + dual drive ESC, one channel per side",
-   "retained": "pocket"
+   "retained": "pocket",
+   "unused_ports": {
+    "wpn": "third ESC channel; this robot has no weapon"
+   }
   },
   {
    "id": "switch",
@@ -284,14 +287,14 @@
   {
    "id": "motor_fr",
    "kind": "motor",
-   "catalog": "bbb_n10_1000rpm",
+   "catalog": "n10_2200rpm_6v",
    "at": [
-    18.75,
+    19.12,
     23.0,
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     0
    ],
@@ -315,7 +318,7 @@
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     0
    ],
@@ -336,7 +339,7 @@
     }
    },
    "at": [
-    18.75,
+    19.12,
     23.0,
     5.6
    ],
@@ -355,14 +358,14 @@
   {
    "id": "motor_fl",
    "kind": "motor",
-   "catalog": "bbb_n10_1000rpm",
+   "catalog": "n10_2200rpm_6v",
    "at": [
-    -18.75,
+    -19.12,
     23.0,
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     180
    ],
@@ -386,7 +389,7 @@
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     180
    ],
@@ -407,7 +410,7 @@
     }
    },
    "at": [
-    -18.75,
+    -19.12,
     23.0,
     5.6
    ],
@@ -426,14 +429,14 @@
   {
    "id": "motor_rr",
    "kind": "motor",
-   "catalog": "bbb_n10_1000rpm",
+   "catalog": "n10_2200rpm_6v",
    "at": [
-    18.75,
+    19.12,
     -24.5,
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     0
    ],
@@ -457,7 +460,7 @@
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     0
    ],
@@ -478,7 +481,7 @@
     }
    },
    "at": [
-    18.75,
+    19.12,
     -24.5,
     5.6
    ],
@@ -497,14 +500,14 @@
   {
    "id": "motor_rl",
    "kind": "motor",
-   "catalog": "bbb_n10_1000rpm",
+   "catalog": "n10_2200rpm_6v",
    "at": [
-    -18.75,
+    -19.12,
     -24.5,
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     180
    ],
@@ -528,7 +531,7 @@
     0.0
    ],
    "rot": [
-    0,
+    90,
     0,
     180
    ],
@@ -549,7 +552,7 @@
     }
    },
    "at": [
-    -18.75,
+    -19.12,
     -24.5,
     5.6
    ],
@@ -698,8 +701,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    43.6,
-    5.3,
+    44.4,
+    5.2,
     -8.0
    ],
    "rot": [
@@ -714,8 +717,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -43.6,
-    5.3,
+    -44.4,
+    5.2,
     -8.0
    ],
    "rot": [
@@ -730,8 +733,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    43.6,
-    -5.3,
+    44.4,
+    -5.2,
     -8.0
    ],
    "rot": [
@@ -746,8 +749,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -43.6,
-    -5.3,
+    -44.4,
+    -5.2,
     -8.0
    ],
    "rot": [
@@ -764,7 +767,7 @@
    "at": [
     0.0,
     30.5,
-    0.7
+    -0.3
    ],
    "rot": [
     0,
@@ -780,7 +783,7 @@
    "at": [
     0.0,
     15.5,
-    0.7
+    -0.3
    ],
    "rot": [
     0,
@@ -795,8 +798,8 @@
    "catalog": "heatset_m2",
    "at": [
     46.0,
-    38.6297,
-    1.8171
+    36.0917,
+    4.0221
    ],
    "rot": [
     0,
@@ -828,7 +831,7 @@
    "at": [
     26.4,
     33.5,
-    0.0
+    -2.3
    ],
    "rot": [
     90,
@@ -843,8 +846,8 @@
    "catalog": "heatset_m2",
    "at": [
     -46.0,
-    38.6297,
-    1.8171
+    36.0917,
+    4.0221
    ],
    "rot": [
     0,
@@ -876,7 +879,7 @@
    "at": [
     -26.4,
     33.5,
-    0.0
+    -2.3
    ],
    "rot": [
     90,
@@ -1288,8 +1291,8 @@
    "designation": "M2x16",
    "material": "steel",
    "at": [
-    43.6,
-    5.3,
+    44.4,
+    5.2,
     7.2
    ],
    "dir": [
@@ -1300,7 +1303,6 @@
    "through": [
     "top_plate",
     "pod_r",
-    "core",
     "bottom_plate"
    ],
    "threads_into": "nut_s8",
@@ -1325,8 +1327,8 @@
    "designation": "M2x16",
    "material": "steel",
    "at": [
-    -43.6,
-    5.3,
+    -44.4,
+    5.2,
     7.2
    ],
    "dir": [
@@ -1337,7 +1339,6 @@
    "through": [
     "top_plate",
     "pod_l",
-    "core",
     "bottom_plate"
    ],
    "threads_into": "nut_s9",
@@ -1362,8 +1363,8 @@
    "designation": "M2x16",
    "material": "steel",
    "at": [
-    43.6,
-    -5.3,
+    44.4,
+    -5.2,
     7.2
    ],
    "dir": [
@@ -1374,7 +1375,6 @@
    "through": [
     "top_plate",
     "bumper",
-    "core",
     "bottom_plate"
    ],
    "threads_into": "nut_s10",
@@ -1399,8 +1399,8 @@
    "designation": "M2x16",
    "material": "steel",
    "at": [
-    -43.6,
-    -5.3,
+    -44.4,
+    -5.2,
     7.2
    ],
    "dir": [
@@ -1411,7 +1411,6 @@
    "through": [
     "top_plate",
     "bumper",
-    "core",
     "bottom_plate"
    ],
    "threads_into": "nut_s11",
@@ -1433,7 +1432,7 @@
   },
   {
    "id": "bolt_swf",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
     0.0,
@@ -1458,17 +1457,17 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 5.0
+    "grip": 6.0
    }
   },
   {
    "id": "bolt_swr",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
     0.0,
@@ -1493,12 +1492,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 5.0
+    "grip": 6.0
    }
   },
   {
@@ -1507,8 +1506,8 @@
    "material": "steel",
    "at": [
     48.45,
-    38.6297,
-    1.8171
+    36.0917,
+    4.0221
    ],
    "dir": [
     -1,
@@ -1533,7 +1532,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.8
-   }
+   },
+   "reason": "side screws through the folded flanges, as on the real robot: a hit on the ramp pushes it onto the pod's slope and loads the screws in shear only"
   },
   {
    "id": "bolt_ramp_r1",
@@ -1567,7 +1567,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.8
-   }
+   },
+   "reason": "side screws through the folded flanges, as on the real robot: a hit on the ramp pushes it onto the pod's slope and loads the screws in shear only"
   },
   {
    "id": "bolt_tab_r",
@@ -1576,7 +1577,7 @@
    "at": [
     26.4,
     40.0,
-    0.0
+    -2.3
    ],
    "dir": [
     0,
@@ -1612,8 +1613,8 @@
    "material": "steel",
    "at": [
     -48.45,
-    38.6297,
-    1.8171
+    36.0917,
+    4.0221
    ],
    "dir": [
     1,
@@ -1638,7 +1639,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.8
-   }
+   },
+   "reason": "side screws through the folded flanges, as on the real robot: a hit on the ramp pushes it onto the pod's slope and loads the screws in shear only"
   },
   {
    "id": "bolt_ramp_l1",
@@ -1672,7 +1674,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.8
-   }
+   },
+   "reason": "side screws through the folded flanges, as on the real robot: a hit on the ramp pushes it onto the pod's slope and loads the screws in shear only"
   },
   {
    "id": "bolt_tab_l",
@@ -1681,7 +1684,7 @@
    "at": [
     -26.4,
     40.0,
-    0.0
+    -2.3
    ],
    "dir": [
     0,
