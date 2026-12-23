@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .cad import box, circ, cyl, flip, rect, yz, yz_sketch
+from .cad import box, circ, flip, rect, rounded, yz, yz_sketch
 
 X0, X1 = P.SLOT_HALF, P.HALF_W
 FORK_BOX = 1.75                    # half width of the solid block round a fork
@@ -44,6 +44,62 @@ def _fork_slot(x, g=0.12):
     return bd.Pos(x, *P.FORK_AT) * bd.Rot(-P.FORK_PITCH, 0, 0) * slot + box(x - h, x + h, 8.0, y1, 0, 2.5)
 
 
+def _driver_slots(part, sign):
+    """The screwdriver reaches the plate through slots with upright walls, so the ramp has no feather edges."""
+    w = P.WEDGE_WALL
+    for x, z in P.WEDGE_SCREWS:
+        x *= sign
+        z0, y1 = z - POCKET_R, min(P.ramp_y(z - POCKET_R), P.WEDGE_L - w - 1.5)
+        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z + POCKET_R + w), y1, z0, P.Z_TOP)
+        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z0 + 1.6 * w), y1, z0 - 1.6 * w, z0 + w)   # right through the skin in front
+    return part
+
+
+def build_horn(sign):
+    """AWS74: screw plate with one horn at the outer edge that carries a long fork."""
+    xi, xn = P.HORN_X
+    plan = bd.make_face(bd.Polyline((X1, 0), (X1, P.WEDGE_L), (xn, P.WEDGE_L), (xi, P.WEDGE_GRIP), (X0, P.WEDGE_GRIP), (X0, 0), close=True))
+    root = [v for v in plan.vertices() if abs(v.X - xi) < 1e-6]
+    part = bd.extrude(bd.Plane.XY * bd.fillet(root, 4.0), P.Z_TOP) & yz(_profile(), X0, X1)
+    for x in P.FORK_X:
+        part -= _fork_slot(x)
+    x, z = P.WEDGE_SCREWS[1]           # this screw sits in a scoop in the inner side of the horn
+    part -= box(xi - 3, x + POCKET_R, P.WEDGE_GRIP, P.WEDGE_L + 1, z - POCKET_R, P.Z_TOP)
+    return part if sign > 0 else flip(part)
+
+
+def _blade_line(y, drop=0.0):
+    """Top face of the ramp and blade, or a line `drop` (square to it) below."""
+    slope = (P.Z_KNEE - P.NOSE_Z) / P.WEDGE_L
+    return P.Z_KNEE - slope * y - drop * math.hypot(1, slope)
+
+
+def _blade_y(z, drop=0.0):
+    slope = (P.Z_KNEE - P.NOSE_Z) / P.WEDGE_L
+    return (P.Z_KNEE - drop * math.hypot(1, slope) - z) / slope
+
+
+def build_wide_wedge():
+    """AWS76: one wedge over the full width, notched for the disc, open underneath."""
+    w, y1, t = P.WEDGE_WALL + 0.2, P.WEDGE_L, P.BLADE_T
+    part = yz([(0, P.Z_BOT), (0, P.Z_KNEE), (y1, P.NOSE_Z), (y1, _blade_line(y1, t)), (_blade_y(P.Z_BOT, t), P.Z_BOT)], -X1, X1)
+    part -= box(-X0, X0, -1, P.SLOT_END, 0, P.Z_TOP)
+    g, ye = P.WEDGE_GRIP, y1 - 2.5
+    roof = [(g, 0), (g, _blade_line(g, w)), (ye, _blade_line(ye, w)), (ye, 0)]
+    room = rect(-X1 + w, X1 - w, g, ye) - rect(-X0 - w, X0 + w, g - 1, P.SLOT_END + w)
+    room = bd.extrude(bd.Plane.XY * rounded(room, ROOM_R), P.Z_TOP) & yz(roof, -X1, X1)
+    part -= room
+    for s in (-1, 1):
+        part = _driver_slots(part, s)
+    return part
+
+
+def build_blade():
+    """Polycarbonate strip along the ramp, ground flat where it meets the floor."""
+    y0, t, z = P.WEDGE_L + 0.05, P.BLADE_T, P.BLADE_TIP_Z
+    return yz([(y0, _blade_line(y0)), (_blade_y(z + 0.5), z + 0.5), (_blade_y(z + 0.5), z), (_blade_y(z, t), z), (y0, _blade_line(y0, t))], -X1, X1)
+
+
 def build_wedge(sign):
     """Pod printed on its back: 3 mm screw plate, thin ramp, solid cheeks that hold the forks."""
     w = P.WEDGE_WALL
@@ -55,11 +111,7 @@ def build_wedge(sign):
     part = yz(_profile(), X0, X1) - room
     for x in P.FORK_X:
         part -= _fork_slot(x)
-    # the screwdriver reaches the plate through slots with upright walls, so the ramp has no feather edges
-    for x, z in P.WEDGE_SCREWS:
-        z0, y1 = z - POCKET_R, min(P.ramp_y(z - POCKET_R), P.WEDGE_L - w - 1.5)
-        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z + POCKET_R + w), y1, z0, P.Z_TOP)
-        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z0 + 1.6 * w), y1, z0 - 1.6 * w, z0 + w)   # right through the skin in front
+    part = _driver_slots(part, sign=1)
     # open underside between the forks: weight, and the inside prints without support
     part -= box(x0 + 1, x1 - 1, P.WEDGE_GRIP + 2.5, P.WEDGE_L - 3.5, 0, P.Z_BOT + w + 0.1)
     # groove from below beside the inner fork, up to a 1.2 mm roof

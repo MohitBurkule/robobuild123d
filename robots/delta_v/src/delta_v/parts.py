@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from . import body, front, weapon
+from . import params as P
 from .cad import flip, one
 from .fasteners import drill
 from .soften import soften
@@ -19,6 +20,10 @@ SHAPES = {
     "hub": weapon.build_hub,
     "weapon_shaft": weapon.build_shaft,
     "bearing": weapon.build_bearing,
+    "horn_r": lambda: front.build_horn(1),
+    "horn_l": lambda: front.build_horn(-1),
+    "wedge": front.build_wide_wedge,
+    "blade": front.build_blade,
     "wedge_r": lambda: front.build_wedge(1),
     "wedge_l": lambda: front.build_wedge(-1),
     "fork": front.build_fork,
@@ -30,11 +35,12 @@ SHAPES = {
 PRINTED_LOADED = ("tub", "lid", "tower", "post", "hub")
 
 
-def build(part: str):
+def build(part: str, front_of: str = "aws72"):
+    P.use(front_of)
     if part not in SHAPES:
         raise ValueError(f"unknown part `{part}`; one of {', '.join(SHAPES)}")
-    if part == "wedge_l":   # mirror image, screws included
-        return one(flip(build(part[:-1] + "r")))
+    if part in ("wedge_l", "horn_l"):   # mirror image, screws included
+        return one(flip(build(part[:-1] + "r", front_of)))
     solid = one(SHAPES[part]())
     if part in PRINTED_LOADED:
         solid = soften(part, solid)

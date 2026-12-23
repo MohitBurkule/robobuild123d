@@ -18,5 +18,15 @@
   "delta_v.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
   "delta_v.aws72.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
   "delta_v.aws74.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "delta_v.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "two bolt-on horns with one long fork each instead of the wedge pods, tooth parked forward"
+  },
+  "delta_v.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "why": "one full-width wedge with a clear blade instead of the wedge pods and forks"
+  }
  }
 }

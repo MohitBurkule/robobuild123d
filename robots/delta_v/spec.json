@@ -192,32 +192,6 @@
    "print_orientation": "+x"
   },
   {
-   "id": "wedge_r",
-   "kind": "wedge",
-   "material": "nylon",
-   "process": "fdm",
-   "color": "#232427",
-   "label": "Bolt-on wedge pod (AWS72 front)",
-   "shape": {
-    "type": "model",
-    "file": "src/build_delta_v.py",
-    "params": {
-     "part": "wedge_r"
-    }
-   },
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "print_orientation": "+y"
-  },
-  {
    "id": "eye_r",
    "kind": "other",
    "material": "tape",
@@ -245,12 +219,38 @@
    "retained_reason": "printed vinyl sticker on the facet"
   },
   {
+   "id": "wedge_r",
+   "kind": "wedge",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Bolt-on wedge pod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "wedge_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+y"
+  },
+  {
    "id": "fork_r0",
    "kind": "fork",
    "material": "titanium",
    "process": "laser",
    "color": "#c9ccd1",
-   "label": "Barbed fork strip, tail trapped between wedge and tub",
+   "label": "Barbed fork strip, tail trapped between its holder and the tub",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -276,7 +276,7 @@
    "material": "titanium",
    "process": "laser",
    "color": "#c9ccd1",
-   "label": "Barbed fork strip, tail trapped between wedge and tub",
+   "label": "Barbed fork strip, tail trapped between its holder and the tub",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -354,32 +354,6 @@
    "print_orientation": "-x"
   },
   {
-   "id": "wedge_l",
-   "kind": "wedge",
-   "material": "nylon",
-   "process": "fdm",
-   "color": "#232427",
-   "label": "Bolt-on wedge pod (AWS72 front)",
-   "shape": {
-    "type": "model",
-    "file": "src/build_delta_v.py",
-    "params": {
-     "part": "wedge_l"
-    }
-   },
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "print_orientation": "+y"
-  },
-  {
    "id": "eye_l",
    "kind": "other",
    "material": "tape",
@@ -407,12 +381,38 @@
    "retained_reason": "printed vinyl sticker on the facet"
   },
   {
+   "id": "wedge_l",
+   "kind": "wedge",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Bolt-on wedge pod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "wedge_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+y"
+  },
+  {
    "id": "fork_l0",
    "kind": "fork",
    "material": "titanium",
    "process": "laser",
    "color": "#c9ccd1",
-   "label": "Barbed fork strip, tail trapped between wedge and tub",
+   "label": "Barbed fork strip, tail trapped between its holder and the tub",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -438,7 +438,7 @@
    "material": "titanium",
    "process": "laser",
    "color": "#c9ccd1",
-   "label": "Barbed fork strip, tail trapped between wedge and tub",
+   "label": "Barbed fork strip, tail trapped between its holder and the tub",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -586,7 +586,7 @@
   },
   {
    "id": "hub",
-   "kind": "other",
+   "kind": "hub",
    "material": "nylon",
    "process": "fdm",
    "color": "#232427",
@@ -747,8 +747,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    -11.596551211459378,
-    11.59655121145938
+    -7.445444195728565,
+    14.612506996689232
    ],
    "rot": [
     0,
@@ -764,8 +764,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    -11.596551211459381,
-    -11.596551211459378
+    -14.612506996689232,
+    -7.445444195728565
    ],
    "rot": [
     0,
@@ -781,8 +781,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    11.596551211459376,
-    -11.596551211459381
+    7.445444195728564,
+    -14.612506996689234
    ],
    "rot": [
     0,
@@ -798,8 +798,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    11.596551211459381,
-    11.596551211459376
+    14.612506996689234,
+    7.445444195728563
    ],
    "rot": [
     0,
@@ -1898,8 +1898,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -29.1966,
-    47.2966
+    -25.0454,
+    50.3125
    ],
    "dir": [
     -1.0,
@@ -1940,8 +1940,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -29.1966,
-    24.1034
+    -32.2125,
+    28.2546
    ],
    "dir": [
     -1.0,
@@ -1982,8 +1982,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -6.0034,
-    24.1034
+    -10.1546,
+    21.0875
    ],
    "dir": [
     -1.0,
@@ -2024,8 +2024,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -6.0034,
-    47.2966
+    -2.9875,
+    43.1454
    ],
    "dir": [
     -1.0,
@@ -2174,13 +2174,13 @@
    "a": "fork_r0",
    "b": "wedge_r",
    "method": "interlock",
-   "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"
+   "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"
   },
   {
    "a": "fork_r1",
    "b": "wedge_r",
    "method": "interlock",
-   "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"
+   "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"
   },
   {
    "a": "wedge_l",
@@ -2218,13 +2218,13 @@
    "a": "fork_l0",
    "b": "wedge_l",
    "method": "interlock",
-   "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"
+   "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"
   },
   {
    "a": "fork_l1",
    "b": "wedge_l",
    "method": "interlock",
-   "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"
+   "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"
   },
   {
    "a": "battery",

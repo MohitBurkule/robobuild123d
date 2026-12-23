@@ -53,7 +53,6 @@ DISC_X0 = -1.5                     # left face of the disc
 DISC_X1 = DISC_X0 + DISC_T
 DISC_R = 21.0
 TIP_R = 32.3
-TOOTH_DEG = 90.0                   # rest pose of the tooth, from +y towards +z
 RUN_GAP = 1.2                      # air round the spinning weapon
 SWEEP_R = TIP_R + RUN_GAP
 BELL_R = 11.5                      # BE1806
@@ -105,7 +104,7 @@ def slot_rear_y(z, extra=0.0):
 
 SLOT_REAR_TOP = -48.9
 
-# --- front
+# --- front (AWS72; the sizes that differ on the other fronts are in FRONTS below)
 WEDGE_L = 24.1
 NOSE_Z = 5.4
 WEDGE_WALL = 1.0
@@ -113,7 +112,6 @@ FORK_T = 1.5
 FORK_X = (11.4, 38.4)
 FORK_TIP_Y = 44.3
 FORK_TIP_Z = 0.35
-FORK_LEN = FORK_TIP_Y - 0.1
 FORK_PITCH = 3.0                   # degrees, nose down
 FORK_SHANK, FORK_BARB, FORK_TAIL = 2.2, 2.9, 5.6   # heights; the barb passes the slot from behind
 FORK_TAIL_L = 2.9
@@ -146,4 +144,25 @@ def ramp_y(z):
     return WEDGE_L * (Z_KNEE - z) / (Z_KNEE - NOSE_Z)
 
 
-FORK_AT = (0.1, FORK_TIP_Z + FORK_LEN * math.sin(math.radians(FORK_PITCH)))   # (y, z) of the lower rear corner
+
+# --- interchangeable fronts: every photo shows another one on the same body, with the tooth parked at another angle
+FRONTS = {
+    "aws72": dict(WEDGE_L=WEDGE_L, NOSE_Z=NOSE_Z, FORK_X=FORK_X, FORK_TIP_Y=FORK_TIP_Y, TOOTH_DEG=72.0),    # two wedge pods, four short forks
+    "aws74": dict(WEDGE_L=18.9, NOSE_Z=7.5, FORK_X=(38.6,), FORK_TIP_Y=53.7, TOOTH_DEG=41.0),              # two horns, two long forks
+    "aws76": dict(WEDGE_L=22.5, NOSE_Z=4.5, FORK_X=(), FORK_TIP_Y=FORK_TIP_Y, TOOTH_DEG=107.0),            # one wide wedge with a clear blade
+}
+FRONT = "aws72"
+HORN_X = (27.0, 35.0)              # inner side of an aws74 horn at its plate and at its nose
+BLADE_T, BLADE_TIP_Z = 2.0, 0.4    # aws76 blade, lies along the ramp down to the floor
+SLOT_END = 12.0                    # aws76: the disc slot runs this far into the wedge
+
+
+def use(front):
+    """Switch the masters to one of the fronts."""
+    g = globals()
+    g.update(FRONTS[front], FRONT=front)
+    g["FORK_LEN"] = FORK_TIP_Y - 0.1
+    g["FORK_AT"] = (0.1, FORK_TIP_Z + FORK_LEN * math.sin(math.radians(FORK_PITCH)))   # (y, z) of the lower rear corner
+
+
+use(FRONT)

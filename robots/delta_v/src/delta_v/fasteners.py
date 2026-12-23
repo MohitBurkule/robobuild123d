@@ -31,11 +31,16 @@ class Screw:
     clear: float = 10.0    # straight driver path cut over the head
 
 
+def front_part(side):
+    """Id of the bolt-on front part on one side."""
+    return {"aws72": f"wedge_{side}", "aws74": f"horn_{side}", "aws76": "wedge"}[P.FRONT]
+
+
 def screws():
     out = []
     for s, t in ((1, "r"), (-1, "l")):
         for k, (x, z) in enumerate(P.WEDGE_SCREWS):
-            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (f"wedge_{t}",), "tub", P.WEDGE_GRIP, clear=40.0))
+            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (front_part(t),), "tub", P.WEDGE_GRIP, clear=40.0))
         for k, (y, z) in enumerate(P.PLATE_SCREWS[s]):
             out.append(Screw(f"f_plate_{t}{k}", "M2x8", (s * P.HALF_W, y, z), (-s, 0, 0), (f"side_plate_{t}",), "tub", P.PLATE_T))
     for k, (x, y) in enumerate(P.LID_SCREWS):

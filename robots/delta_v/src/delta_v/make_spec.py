@@ -6,16 +6,21 @@ import json
 from pathlib import Path
 
 from . import params as P
-from .fasteners import records
+from .fasteners import front_part, records
 
 MODEL = "src/build_delta_v.py"
 BLACK, WHITE, YELLOW, STEEL, TAN = "#232427", "#f2f2f2", "#d9de55", "#c9ccd1", "#d8b469"
+CLEAR = "#cfe6e2"
+DEPENDS_ON_FRONT = ("disc", "hub", "fork", "horn_r", "horn_l", "wedge", "blade")
 AXLE = [0.0, P.AXLE_Y, P.AXLE_Z]
 
 
 def _made(pid, kind, material, process, color, label, at=(0, 0, 0), shape=None, **kw):
+    params = {"part": shape or pid}
+    if P.FRONT != "aws72" and params["part"] in DEPENDS_ON_FRONT:
+        params["front_of"] = P.FRONT
     d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": MODEL, "params": {"part": shape or pid}}, "at": [float(v) for v in at], "rot": [0, 0, 0]}
+         "shape": {"type": "model", "file": MODEL, "params": params}, "at": [float(v) for v in at], "rot": [0, 0, 0]}
     d.update(kw)
     return d
 
@@ -37,15 +42,19 @@ def parts():
         o = "+x" if s > 0 else "-x"
         out += [
             _made(f"side_plate_{t}", "armor", "abs", label="Side plate over the wheel, round rear end", print_orientation=o, **fdm),
-            _made(f"wedge_{t}", "wedge", "nylon", label="Bolt-on wedge pod (AWS72 front)", print_orientation="+y", **fdm),
             _made(f"eye_{t}", "other", "tape", "laser", WHITE, "Sleepy eye, printed vinyl sticker", retained="adhesive", retained_reason="printed vinyl sticker on the facet"),
         ]
-        out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between wedge and tub", shape="fork",
-                      at=(s * x, *P.FORK_AT), rot=[-P.FORK_PITCH, 0, 0], parent=f"wedge_{t}") for i, x in enumerate(P.FORK_X)]
+        if P.FRONT != "aws76":
+            out.append(_made(front_part(t), "wedge", "nylon", label={"aws72": "Bolt-on wedge pod", "aws74": "Bolt-on fork horn"}[P.FRONT], print_orientation="+y", **fdm))
+        out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between its holder and the tub", shape="fork",
+                      at=(s * x, *P.FORK_AT), rot=[-P.FORK_PITCH, 0, 0], parent=front_part(t)) for i, x in enumerate(P.FORK_X)]
         out += [
             _bought(f"motor_{t}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, 0 if s > 0 else 180)),
             _bought(f"wheel_{t}", "wheel", "durahubs_25", (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), (90, 0, 180 if s > 0 else 0), color=TAN),
         ]
+    if P.FRONT == "aws76":
+        out += [_made("wedge", "wedge", "nylon", label="Bolt-on wedge over the full width, notched for the disc", print_orientation="+y", **fdm),
+                _made("blade", "wedge", "polycarbonate", "machined", CLEAR, "Clear blade along the ramp, down to the floor", stock="2 mm polycarbonate sheet", parent="wedge")]
     motor = [P.WM_X, P.AXLE_Y, P.AXLE_Z]
     child = [P.WM_X, 0.0, 0.0]
     why = "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)"
@@ -55,7 +64,7 @@ def parts():
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": AXLE, "min": 0, "max": 360, "default": 0},
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
         _bought("weapon_motor_can", "other", "bbb_be1806_2300kv__bell", child, (P.WM_ROLL, 0, 0), parent="disc", exposed=True, exposed_reason=why, **spin),
-        _made("hub", "other", "nylon", label="Four-lug clamp flange: bell face to disc", print_orientation="-x", parent="disc", **fdm, **spin),
+        _made("hub", "hub", "nylon", label="Four-lug clamp flange: bell face to disc", print_orientation="-x", parent="disc", **fdm, **spin),
         _made("weapon_shaft", "shaft", "titanium", "turned", STEEL, "5 mm shaft, 4 mm hub seat, 2 mm pilot through the motor bore", parent="disc",
               shaft_of="weapon_motor_can", exposed=True, exposed_reason=why, **spin),
         _made("bearing", "bearing", "steel", "cots", STEEL, "MR105ZZ outboard bearing", AXLE, stock="MR105ZZ 5 x 10 x 4", designation="MR105ZZ"),
@@ -89,14 +98,17 @@ def connections():
     out.append({"a": "weapon_shaft", "b": "hub", "method": "press_fit", "interference_mm": 0.04, "mechanical_key": True,
                 "reason": "4 mm seat of the shaft pressed into the hub bore, a flat keys it so it turns with the disc"})
     for t in "rl":
-        out += [{"a": f"wedge_{t}", "b": "tub", "method": "screw", "reason": "Three M2 through the pod pockets into bosses behind the front wall"},
+        out += [{"a": front_part(t), "b": "tub", "method": "screw", "reason": "Three M2 through the pod pockets into bosses behind the front wall"},
                 {"a": f"side_plate_{t}", "b": "tub", "method": "screw", "reason": "Two M2 into bosses in the side wall, the plate shields the wheel"},
                 {"a": f"motor_{t}", "b": "tub", "method": "snap", "reason": "N10 sits in a cradle on four sides, the lid ribs hold it down"},
                 {"a": f"wheel_{t}", "b": f"motor_{t}", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
                  "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"}]
         out.append({"a": f"eye_{t}", "b": "tub", "method": "tape", "reason": "vinyl sticker on the facet, artwork only, carries no load"})
-        out += [{"a": f"fork_{t}{i}", "b": f"wedge_{t}", "method": "interlock",
-                 "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"} for i in (0, 1)]
+        out += [{"a": f"fork_{t}{i}", "b": front_part(t), "method": "interlock",
+                 "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"} for i in range(len(P.FORK_X))]
+    if P.FRONT == "aws76":
+        out = [c for k, c in enumerate(out) if c not in out[:k]]     # one wedge spans both sides
+        out.append({"a": "blade", "b": "wedge", "method": "glue", "reason": "epoxied along its whole width into the step at the end of the ramp"})
     for a, why in (("battery", "Pack slides in through the side hatch between inner stops and the screwed side plate, the lid ribs hold it down"),
                    ("rx_esc", "Board on edge between wall, posts and end stops, lid rib on top"),
                    ("weapon_esc", "Board on edge between wall pads, posts and end stops, lid rib on top")):
@@ -145,6 +157,9 @@ def make_spec():
 
 
 def main():
-    out = Path(__file__).resolve().parents[2] / "spec.json"
-    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print(f"wrote {out}")
+    """spec.json is the AWS72 build; the two other fronts are sibling specs."""
+    for front, name in (("aws74", "spec_aws74.json"), ("aws76", "spec_aws76.json"), ("aws72", "spec.json")):
+        P.use(front)
+        out = Path(__file__).resolve().parents[2] / name
+        out.write_text(json.dumps(make_spec(), indent=1) + "\n")
+        print(f"wrote {out}")
