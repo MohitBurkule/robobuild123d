@@ -213,10 +213,10 @@ def motor_pocket():
 
 
 def middle_bay():
-    """Plan of the bay between the gearmotors."""
+    """Plan of the bay between the gearmotors, open to the battery room in front."""
     mid = motor_stop() - P.GM_STOP_T
     wall = rect(-2 * mid, 2 * mid, 2 * P.REAR_Y, P.BAY_REAR)
-    return open_corners(rect(-mid, mid, P.BAY_REAR, P.STEP_Y)) - close_corners(wall + disc(P.BOSS_R, *P.REAR_BOSS))
+    return open_corners(rect(-mid, mid, P.BAY_REAR, P.STEP_Y + P.MID_DOOR)) - close_corners(wall + disc(P.BOSS_R, *P.REAR_BOSS))
 
 
 def opening():
@@ -256,15 +256,13 @@ def shell():
     body -= both(motor_pocket())
     body -= round_edges(one(plate(middle_bay(), z0 - OVER, P.SHELF_Z0)), lambda e: e.position_at(0.5).Z > P.SHELF_Z0 - EPS)
     mid = motor_stop() - P.GM_STOP_T
-    body -= plate(open_corners(rect(-mid + P.IN_R, mid - P.IN_R, P.STEP_Y - P.MID_DOOR, P.STEP_Y + P.MID_DOOR)), z0 - OVER, P.SHELF_Z0)      # middle bay opens into the battery room
     slot = box(mid - OVER, motor_stop() + OVER, P.AXLE_Y - P.GM_SLOT_W / 2, P.AXLE_Y + P.GM_SLOT_W / 2, z0 - OVER, P.WHEEL_R + P.GM_SLOT_H)
     body -= both(round_edges(slot, lambda e: abs(e.tangent_at(0.5).X) > 0.9 and e.position_at(0.5).Z > P.WHEEL_R))
     shaft = cylx(P.GM_BOSS_R, P.BAR_X - 2 * P.GM_END_WALL, P.BAR_X + OVER, P.AXLE_Y, P.WHEEL_R)
     shaft += box(P.BAR_X - 2 * P.GM_END_WALL, P.BAR_X + OVER, P.AXLE_Y - P.GM_BOSS_R, P.AXLE_Y + P.GM_BOSS_R, z0 - OVER, P.WHEEL_R)
     body -= both(shaft)
     # electronics room above the shelf, open to the lid
-    body -= plate(open_corners(opening()), P.SHELF_Z, zd + OVER)
-    body -= plate(open_corners(rect(-P.BLOCK_X + P.WALL, P.BLOCK_X - P.WALL, P.STEP_Y - P.WALL, P.STEP_Y + P.MID_DOOR)), P.SHELF_Z0, zd - P.DECK_T)
+    body -= round_edges(plate(open_corners(opening()), P.SHELF_Z, zd + OVER), lambda e: e.position_at(0.5).Z < P.SHELF_Z + EPS)
     body -= plate(open_corners(rect(*P.SHELF_HOLE)), P.SHELF_Z0 - OVER, P.SHELF_Z + OVER)
     # weapon bay, motor pad, lead slot
     bay = cyl(P.BAY_R, z0 - OVER, P.MOTOR_BASE, 0, P.AXIS_Y)

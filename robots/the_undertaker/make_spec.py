@@ -9,8 +9,9 @@ import ut_params as P  # noqa: E402
 import ut_parts as G  # noqa: E402
 from robot import xform  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.look_decal import decal  # noqa: E402
 
-BLACK, TEAL, STEEL, GUARD, WHITE = "#222325", "#2f9c98", "#c9beb2", "#39454a", "#f2f2f4"
+BLACK, TEAL, STEEL, GUARD, WHITE, INK = "#222325", "#2f9c98", "#c9beb2", "#39454a", "#f2f2f4", "#33353a"
 holes, fasteners, parts, connections = {}, [], [], []
 UP, DOWN = [0, 0, 1], [0, 0, -1]
 
@@ -155,5 +156,10 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1))
-print("wrote spec.json:", len(parts), "parts", len(fasteners), "screws")
+if __name__ == "__main__":       # the lettering step builds parts in worker processes that import this file
+    out = HERE / "spec.json"
+    out.write_text(json.dumps(spec, indent=1))
+    ink = {"white": WHITE, "black": INK}
+    for host, pid, text, at, size, color in P.LETTERING:       # printed into the deck and the lid in a second colour
+        decal(out, host, "+z", "text", size, "%g,%g" % at, text=text, color=ink[color], depth=P.TEXT_T, pid=pid, angle=P.TEXT_TURN)
+    print("wrote spec.json:", len(parts), "parts,", len(P.LETTERING), "texts,", len(fasteners), "screws")
