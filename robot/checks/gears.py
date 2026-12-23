@@ -55,24 +55,50 @@ def problem(spec, e):
     return None
 
 
+def turn_joint(spec, pid):
+    """The part whose revolute joint turns `pid`: itself, its rotating group or a parent. None without one."""
+    seen, cur = set(), spec.part(pid)
+    while cur is not None and cur.id not in seen:
+        seen.add(cur.id)
+        if cur.joint is not None and cur.joint.kind == "revolute":
+            return cur
+        lab = cur.rotates_with if cur.rotates_with not in (None, "fixed") else None
+        nxt = spec.part(lab) if lab and lab not in seen else None
+        cur = nxt or (spec.part(cur.parent) if cur.parent else None)
+    return None
+
+
+def travel(ctx, pid):
+    """(lo, hi) deg `pid` can still turn from the pose it is drawn in, or None for a full turn. min == max is a joint whose
+    travel was never declared: a full turn."""
+    p = turn_joint(ctx.r.spec, pid)
+    if p is None or not 1e-6 < abs(p.joint.max - p.joint.min) < 360.0 - 1e-6:
+        return None
+    lo, hi = sorted((float(p.joint.min), float(p.joint.max)))
+    now = float(ctx.world.joints.get(p.id, p.joint.default))
+    return lo - now, hi - now
+
+
+def pair_travel(ta, tb, b_per_a):
+    """Turns of a (deg) that keep both gears inside their travel, or None when neither is limited."""
+    spans = [ta] if ta else []
+    if tb:
+        spans.append(tuple(sorted(x / b_per_a for x in tb)))
+    return (max(s[0] for s in spans), min(s[1] for s in spans)) if spans else None
+
+
 def turn_axis(ctx, pid):
     """(origin, unit axis) part `pid` turns about: the revolute joint it hangs from, else its rotating group's joint, else
     its own round axis. None when it does not turn about anything measurable."""
     from .kinematics import round_axis
 
     r, w = ctx.r, ctx.world
-    seen, cur = set(), r.spec.part(pid)
-    while cur is not None and cur.id not in seen:
-        seen.add(cur.id)
-        j = cur.joint
-        if j is not None and j.kind == "revolute":
-            pb = w.body(cur.parent) if cur.parent else None
-            M = pb.M if pb is not None else np.eye(4)
-            d = M[:3, :3] @ np.asarray(j.axis, float)
-            return (M @ np.append(np.asarray(j.pivot, float), 1.0))[:3], d / np.linalg.norm(d)
-        lab = cur.rotates_with if cur.rotates_with not in (None, "fixed") else None
-        nxt = r.spec.part(lab) if lab and lab not in seen else None
-        cur = nxt or (r.spec.part(cur.parent) if cur.parent else None)
+    p = turn_joint(r.spec, pid)
+    if p is not None:
+        pb = w.body(p.parent) if p.parent else None
+        M = pb.M if pb is not None else np.eye(4)
+        d = M[:3, :3] @ np.asarray(p.joint.axis, float)
+        return (M @ np.append(np.asarray(p.joint.pivot, float), 1.0))[:3], d / np.linalg.norm(d)
     b = w.body(pid)
     return None if b is None else round_axis(b)
 
@@ -117,10 +143,15 @@ def _turned(body, ax, deg):
     return body.placed(xform.rotation_about(ax[0], ax[1], deg) @ body.M)
 
 
-def poses(za):
+def poses(za, span=None):
     """Turns of a (deg): one tooth pitch in PHASES steps, spread over three places of the turn so a wrong tooth count
-    (which drifts tooth by tooth) shows up."""
+    (which drifts tooth by tooth) shows up. On limited joints (`span`) the places are both ends of the travel and its middle:
+    teeth a pinion never reaches cannot clash."""
     pitch = 360.0 / za
+    if span is not None:
+        lo, hi = span
+        step = min(pitch, hi - lo)
+        return [s + step * i / PHASES for s in (lo, (lo + hi - step) / 2, hi - step) for i in range(PHASES + 1)]
     return [pitch * (i / PHASES + round(k * za / 3)) for k in range(3) for i in range(PHASES)]
 
 
@@ -149,8 +180,14 @@ def _pair(ctx, e):
                      f"`{a}` and `{b}` shafts are {dist:.2f} mm apart; module {m:g} with {za}+{zb} teeth needs {want:.2f} mm.")
                 .on(a, b).expect(f"{want:.2f} +- {AXIS_MM} mm", f"{dist:.2f} mm").fix("Move one shaft or change a tooth count.")]
     tol = r.profile.contact_tol_mm
+    span = pair_travel(travel(ctx, a), travel(ctx, b), sign * za / zb)
+    if span is not None and span[1] < span[0]:
+        return [fail("gear.axes", G, BLOCKER, "Gear joints have no travel in common",
+                     f"The joint limits of `{a}` and `{b}` allow no pose in which both are in range.").on(a, b)
+                .fix("Set both joints' min / max to the travel the pair really has.")]
+    turns = poses(za, span)
     worst = (0.0, 0.0, None)
-    for d in poses(za):
+    for d in turns:
         o = measure.overlap(_turned(ba, axa, d), _turned(bb, axb, sign * d * za / zb), cap=tol)
         if o is not None and o.depth > max(tol, worst[0]):
             worst = (o.depth, d, o.at)
@@ -165,7 +202,7 @@ def _pair(ctx, e):
         return [fail("gear.engage", G, BLOCKER, "Gear teeth do not engage",
                      f"With `{a}` held still `{b}` turns a whole tooth without touching it: the pair carries no torque.")
                 .on(a, b).fix("Bring the gears closer (centre distance = module x (za + zb) / 2) or make the teeth deeper.")]
-    out = [ok("gear.mesh", G, "Gears mesh", f"`{a}`/`{b}` {za}:{zb} {kind} pair turns {len(poses(za))} poses without clash and "
+    out = [ok("gear.mesh", G, "Gears mesh", f"`{a}`/`{b}` {za}:{zb} {kind} pair turns {len(turns)} poses without clash and "
               "the teeth lock when one is held.").on(a, b)]
     return out + _ratio(ctx, e)
 
