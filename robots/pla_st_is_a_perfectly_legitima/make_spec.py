@@ -67,20 +67,21 @@ HORN_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.SERVO_OU
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
 
 # ---- printed, cut and bent parts
-made("body", "structure", "pla", SLATE, "slate grey PLA chassis: front, cross and rear box with two towers")
+made("body", "structure", "pla_st", SLATE, "slate grey PLA chassis: front, cross and rear box with two towers")
 for lid, text in (("lid_front", "over the front motors and ESC"), ("lid_rear", "over the rear motors"),
                   ("lid_tower_r", "over the battery"), ("lid_tower_l", "over the servo")):
-    made(lid, "plate", "polycarbonate", CLEAR, f"clear lid {text}", process="laser")
+    made(lid, "plate", "polycarbonate", CLEAR, f"clear lid {text}", process="laser",
+         split_cover_deviation="the photos show four separate clear lids, one per bay, so a bay opens alone [expires 2027-12-31]")
 for n, s in SIDES:
     made(f"skirt_{n}", "armor", "polycarbonate", CLEAR, "clear side skirt, flared at the bottom", process="sheet_bent")
-made("arm", "weapon", "pla", SLATE, "lifting arm: two rails, legs and front cross-piece in one print", orient="+x",
+made("arm", "weapon", "petg", SLATE, "lifting arm: two rails, legs and front cross-piece in one print", orient="+x",
      weapon={"kind": "lifter", "motor": "servo"}, joint=ARM_JOINT, rotates_with="arm")
-made("wedge_mount", "other", "pla", SLATE, "plate behind the wedge with a tongue under the arm", **ON_ARM)
+made("wedge_mount", "other", "pla_st", SLATE, "plate behind the wedge with a tongue under the arm", **ON_ARM)
 made("wedge", "wedge", "aluminium", ALU, "1 mm aluminium wedge folded into three facets", process="sheet_bent", **ON_ARM)
-made("link", "other", "pla", SLATE, "link from the servo horn to the bolt between the arm rails", orient="+x", **ON_ARM)
-made("horn", "other", "pla", SLATE, "servo horn", orient="+x", joint=HORN_JOINT, rotates_with="horn")
+made("link", "other", "pla_st", SLATE, "link from the servo horn to the bolt between the arm rails", orient="+x", **ON_ARM)
+made("horn", "other", "pla_st", SLATE, "servo horn", orient="+x", joint=HORN_JOINT, rotates_with="horn")
 made("link_pin", "other", "steel", STEEL, "M2 screw used as crank pin", process="cots", parent="horn", rotates_with="horn")
-made("saddle", "other", "pla", SLATE, "open frame that keeps the pack down under the clear lid")
+made("saddle", "other", "pla_st", SLATE, "open frame that keeps the pack down under the clear lid")
 join("link_pin", "horn", "press_fit", "M2x10 thread cut into the 1.6 mm bore of the horn", interference_mm=0.2)
 join("link", "link_pin", "shaft", "the link turns on the plain part of the M2 crank pin, the screw head keeps it on")
 join("link", "arm", "shaft", "the link eye turns on the M2 bolt between the arm rails, 0.2 mm side play")
@@ -96,10 +97,11 @@ for a in ("link_pin", "horn"):
 # ---- drive: one gearmotor and one mecanum wheel per corner
 for k, (s, ay, hand) in WHEELS.items():
     w, h, m = f"wheel_{k}", f"hub_{k}", f"motor_{k}"
-    made(h, "wheel_hub", "pla", SLATE, "mecanum hub: star plate with 8 lobes and D-bore", orient="+x" if s < 0 else "-x", rotates_with=h,
-         joint={"kind": "revolute", "axis": [s, 0, 0], "pivot": r4([s * P.WHEEL_IN, ay, P.AXLE_Z]), "min": 0, "max": 360, "default": 0})
     made(w, "wheel", "tpu", BLACK, f"mecanum roller set, {'right' if hand > 0 else 'left'} hand: 8 rubber-sleeved barrel rollers at 45 degrees, drawn as "
-         "one solid with their core", orient="+x" if s < 0 else "-x", parent=h, rotates_with=h, tyre_of=h)
+         "one solid with their core", orient="+x" if s < 0 else "-x", rotates_with=w, tyre_of=h,
+         joint={"kind": "revolute", "axis": [s, 0, 0], "pivot": r4([s * P.WHEEL_IN, ay, P.AXLE_Z]), "min": 0, "max": 360, "default": 0})
+    made(h, "other", "pla_st", SLATE, "mecanum hub: star plate with 8 lobes and D-bore", orient="+x" if s < 0 else "-x", parent=w,
+         rotates_with=w)
     bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), retained="interlock")
     join(m, h, "press_fit", "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque", interference_mm=0.1,
          mechanical_key=True)
@@ -114,7 +116,7 @@ bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, (180, -90, 0), retain
 join("servo", "body", "interlock", "servo stands in a box of printed ribs that takes the lifting reaction; the screwed lid clamps it",
      mechanical_key=True)
 join("servo", "horn", "shaft", "horn hub on the servo output spline, held by the servo's own centre screw", mechanical_key=True)
-bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, (0, 0, 90), retained="interlock")
+bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, (90, 0, 0), retained="interlock")
 join("battery", "body", "interlock", "pack fills the tower between both walls and printed end stops; the saddle under the lid holds it down",
      mechanical_key=True)
 bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, retained="interlock")
@@ -140,21 +142,22 @@ for n, s in SIDES:
     for i, (y, z) in enumerate(P.SKIRT_SCREWS):
         screw(f"s_sk{i}_{n}", "M2x6", (s * (P.TOWER_X + P.SKIRT_T), y, z), (-s, 0, 0), [f"skirt_{n}"], "body")
 X0 = P.BOSS_OUT
-bought("nut_pivot", "nut", "nut_m3_alu", (-X0 - 1.2, *P.PIVOT), (0, 90, 0), **ON_ARM)
-screw("s_pivot", "M3x35", (X0, *P.PIVOT), (-1, 0, 0), ["arm"], "nut_pivot", tool="ph2", **on_face(2 * X0))
+screw("s_pivot", "M3x25", (X0, *P.PIVOT), (-1, 0, 0), ["arm"], "arm", tool="ph2",
+      reason="bolt through the right boss and the chassis lug, thread cut 7 mm deep into the left boss; the arm turns on its shank")
 X1 = P.RAIL_OUT
 bought("nut_link", "nut", "nut_m2", (X1 + .8, *P.ARM_PIN), (0, 90, 0), **ON_ARM)
 screw("s_link", "M2x22", (-X1, *P.ARM_PIN), (1, 0, 0), ["arm"], "nut_link", **on_face(2 * X1))
 
 # ---- wires
+LANE = [r4([P.WIRE_LANE, y, z]) for y, z in ((P.TOWER_Y[0] - 5, P.IN_Z + 2), (P.TOWER_Y[1] + 3, P.IN_Z + 2))]   # past the horn
+VIA = {"w_sw": LANE, "w_mrl": [r4([P.WIRE_LANE, y, z + 2]) for _, y, z in reversed(LANE)], "w_mrr": [r4([P.WIRE_LANE + 1.4, y, z + 2]) for _, y, z in reversed(LANE)]}
 for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
                              ("w_mfr", "esc.m1", "motor_fr.terminals", 28, "motor"), ("w_mrr", "esc.m1", "motor_rr.terminals", 28, "motor"),
                              ("w_mfl", "esc.m2", "motor_fl.terminals", 28, "motor"), ("w_mrl", "esc.m2", "motor_rl.terminals", 28, "motor"),
                              ("w_servo", "esc.wpn", "servo.signal", 28, "signal")):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5})
+    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5, **({"via": VIA[wid]} if wid in VIA else {})})
 
 NAME = "PLA-ST is a Perfectly Legitimate Choice of Material"
-STEM = "reference/pla-st_is_a_perfectly_legitimate_choice_of_material"
 SOURCE = "AWS wiki photos, AWS 63, 65 and 67"
 photos = json.loads((HERE / "REFERENCE.json").read_text())["photos"]
 spec = {
@@ -168,6 +171,5 @@ spec = {
     "reference": [{"image": f"reference/{p}", "mask": f"reference/{Path(p).stem}_mask.png", "view": "iso", "approximate": True}
                   for p in photos],
 }
-del STEM
 OUT.write_text(json.dumps(spec, indent=1) + "\n")
 print(f"{OUT.name}: {len(parts)} parts, {len(screws)} screws, {len(wires)} wires, rev {REV}")

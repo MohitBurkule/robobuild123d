@@ -13,11 +13,11 @@ IN_Z = FLOOR_Z0 + FLOOR
 # ---- drive: a gearmotor beside every wheel, both of a pair tail to tail
 WHEEL_R = 15.5
 AXLE_Z = WHEEL_R
-AXLE_F, AXLE_R = -55.2, -116.0
+AXLE_F, AXLE_R = -56.0, -116.0
 MOTOR = "bbb_n10_1000rpm"
 MOTOR_HY, MOTOR_HZ = 6.0, 5.0        # half gearbox width and height
 MOTOR_FACE, MOTOR_TAIL = 11.25, 12.75   # catalog x of the gearbox face, reach of the solder tabs behind the origin
-FACE_X = 29.0                        # gearbox face, |x|
+FACE_X = 27.6                        # gearbox face, |x|
 MOTOR_CX = FACE_X - MOTOR_FACE
 MOTOR_Z0 = AXLE_Z - MOTOR_HZ
 
@@ -29,10 +29,10 @@ TOWER_X, TOWER_IN = 46.0, 23.0
 TOWER_Y = (-98.2, -77.4)
 TOWER_TOP = 28.2
 REAR_Y = -134.6
-LID_T = 0.8
+LID_T = 0.75
 POST_R, INSERT_R, INSERT_L, POST_H = 3.0, 1.5, 3.0, 5.5
 FRONT_LID_SCREWS = [(20.8, -73.8), (-20.8, -73.8), (0.0, -45.4)]
-REAR_LID_SCREWS = [(20.8, -101.8), (-20.8, -101.8), (20.8, -128.0), (-20.8, -128.0)]
+REAR_LID_SCREWS = [(20.8, -101.8), (-20.8, -101.8), (20.8, -125.4), (-20.8, -125.4)]
 TOWER_SCREW_X = 41.8
 TOWER_SCREW_Y = (TOWER_Y[0] + 4.2, TOWER_Y[1] - 4.2)
 RIGHT_LID_X0 = 5.0                   # the right lid reaches in over the battery leads (AWS 67)
@@ -50,11 +50,12 @@ def lever_end(at, deg=LEVER_DEG):
 
 ARM_PIN, HORN_PIN = lever_end(PIVOT), lever_end(SERVO_OUT)
 LUG_X, LUG_R = 4.2, 4.0
-NOTCH_X, NOTCH_Y, NOTCH_Z = 17.2, -123.6, 15.4      # the rear box steps down under the arm legs
+POCKET_Y = -128.6                   # rear corners step down behind their lid screws, so a driver reaches the pivot bolt
+NOTCH_X, NOTCH_Y, NOTCH_Z = 17.2, -123.4, 16.2      # the rear box steps down under the arm legs
 
 # ---- arm: two rails, legs, pivot bosses and the front cross-piece in one print
 RAIL_IN, RAIL_OUT = 4.4, 9.6
-BOSS_OUT, BOSS_R = 14.4, 4.2
+BOSS_OUT, BOSS_R = 13.6, 4.2
 RAIL_TOP = [(-45.4, 31.8), (-53.0, 34.6), (-71.0, 38.4), (-99.6, 41.4), (-128.0, 37.0), (-135.0, 33.6), (-137.8, 28.6)]
 RAIL_BOTTOM = [(-125.6, 25.6), (-124.0, 29.8), (-118.6, 32.4), (-103.8, 34.8), (-64.0, 29.4), (-46.0, 24.4)]
 RAIL_HOLES = [(-112.2, 40.0), (-97.7, 41.2), (-78.4, 39.2), (-59.0, 35.9)]    # (y, top z) of the row of blind holes
@@ -70,8 +71,8 @@ WEDGE_LEN = hypot(*FOLD_TOP)
 OUT_FLOOR = (50.6, -24.0)            # outer front corner on the floor (x, y)
 OUT_TOP = (42.6, -38.6)              # outer top corner (x, y)
 BEND_R = 1.2
-WEDGE_SCREWS = [(s * 7.1, d) for d in (31.0, 21.0) for s in (1, -1)]
-WEDGE_HOLES = [(s * 7.1, 10.8) for s in (1, -1)]
+WEDGE_SCREWS = [(s * 7.1, d) for d in (29.6, 19.6) for s in (1, -1)]
+WEDGE_HOLES = [(s * 7.1, 9.4) for s in (1, -1)]
 WEDGE_HOLE_R = 1.5
 
 
@@ -82,7 +83,7 @@ def slope(d, n=0.0, x=0.0):
 
 
 # ---- wedge mount: plate behind the wedge with a tongue under the arm's cross-piece
-MOUNT_X, MOUNT_T, MOUNT_D = 11.0, 4.0, (15.0, 36.6)
+MOUNT_X, MOUNT_T, MOUNT_D = 11.0, 4.0, (15.0, 36.4)
 CROSS_N, CROSS_T, CROSS_D = -2.5, 3.4, (37.4, 48.0)
 TONGUE_T, TONGUE_D = 3.6, (30.0, 44.4)
 ARM_SCREW = (7.3, 41.2)              # (x, d) of the two screws in the cross-piece
@@ -92,7 +93,7 @@ WINDOW_X, WINDOW_D = 3.6, (33.0, 40.0)
 LINK_X, HORN_X, HORN_HUB_X = (-1.4, 3.6), (-6.4, -1.7), -14.5
 EYE_X, EYE_R, BAR_R, PIN_EYE_R, HUB_R = 4.2, 3.4, 2.5, 2.9, 3.6
 PIN_R, PIN_HEAD_R, PIN_HEAD, PIN_LEN = 1.0, 2.0, 1.3, 9.8
-M2_CLEAR_R, M3_CLEAR_R, M2_TAP_R, HORN_SCREW_R = 1.15, 1.65, 0.8, 1.1
+M2_CLEAR_R, M3_CLEAR_R, M2_TAP_R, M3_TAP_R, HORN_SCREW_R = 1.15, 1.65, 0.8, 1.25, 1.1
 
 # ---- bought parts
 SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
@@ -101,19 +102,20 @@ SERVO_X0 = SERVO_FACE - SERVO_H
 SERVO_AT = (SERVO_FACE - SERVO_H / 2, SERVO_OUT[0], SERVO_OUT[1] + SERVO_L / 2 - SERVO_W / 2)
 SERVO_Z0 = SERVO_AT[2] - SERVO_L / 2
 BATTERY = (28.0, 18.0, 10.0)
-BATTERY_AT = (26.2, sum(TOWER_Y) / 2, IN_Z + BATTERY[2] / 2)
+BATTERY_AT = (26.2, sum(TOWER_Y) / 2, IN_Z + BATTERY[1] / 2)   # on its long edge, leads up
 ESC = (32.0, 19.0, 2.5)
 ESC_AT = (0.0, -66.4, MOTOR_Z0 - SNUG - ESC[2] / 2)
 SWITCH_X, SWITCH_Z, SWITCH_EAR = 14.6, 8.4, 7.5
 SWITCH_FLANGE, SWITCH_BLOCK = 0.6, 6.0
 SWITCH_HOLE = (5.75, 3.4)            # half width and height of the body hole
+WIRE_LANE = 8.6                      # x of the free lane between the link and the battery
 SWITCH_AT = (SWITCH_X, REAR_Y + 2.25 - SWITCH_FLANGE, SWITCH_Z)
 
 # ---- battery saddle: thin frame between the pack and the clear lid
 SADDLE_X, SADDLE_T, SADDLE_RAIL = (15.0, 37.8), 1.2, 2.4
 
 # ---- side skirts: clear sheet, flared out below a bend
-SKIRT_T, SKIRT_Y = 0.8, (-133.0, -40.5)
+SKIRT_T, SKIRT_Y = 0.75, (-133.0, -40.5)
 SKIRT_TOP, SKIRT_BEND, SKIRT_LOW, SKIRT_OUT = 25.0, 9.0, 1.5, 5.0
 SKIRT_SCREWS = [(-95.0, 14.4), (-80.6, 14.4)]     # (y, z)
 SKIRT_CUT = 10.0                     # corners cut off the top front and top rear
@@ -121,7 +123,7 @@ SKIRT_BOSS = 5.0
 
 # ---- mecanum wheel: 8 barrel rollers at 45 degrees between two star plates
 ROLLERS, ROLLER_D, ROLLER_L = 8, 12.4, 14.0       # count, distance of the roller axis from the axle, length
-WHEEL_IN, WHEEL_OUT = 31.6, 45.2
+WHEEL_IN, WHEEL_OUT = 30.2, 43.8
 STAR_T, LOBE_R, STAR_ROOT = 1.4, 13.2, 9.2
 RING = (7.6, 9.9)                    # core that ties the rollers together
 RING_W = 5.0

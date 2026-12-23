@@ -15,8 +15,7 @@ NAME = "pla-st_is_a_perfectly_legitimate_choice_of_material"
 
 
 def main(out):
-    s = spec_mod.load(str(H.parent / "spec.json")) if hasattr(spec_mod, "load") else None
-    w = world_mod.build(s)
+    w = world_mod.World.build(world_mod.resolve(spec_mod.load(H.parent / "spec.json"), fast=True))
     for p in ("aws67", "aws63", "aws65"):
         im = Image.open(H.parent / "reference" / f"{NAME}.{p}.webp").convert("RGB")
         k = 1 if im.width > 1000 else 2.4

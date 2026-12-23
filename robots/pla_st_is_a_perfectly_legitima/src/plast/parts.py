@@ -1,8 +1,8 @@
 """Printed, cut and bent parts of PLA-ST, each built in the robot frame (assembled position). Sizes live in params.py."""
-from math import cos, hypot, pi, sin, sqrt
+from math import sqrt
 
-from build123d import (Align, Axis, Box, Circle, Cylinder, Edge, Face, Locations, Plane, PolarLocations, Polygon, Polyline, Pos, Rectangle,
-                       Rot, Sketch, Spline, Vector, Wire, extrude, fillet, make_face, make_hull, offset, revolve)
+from build123d import (Align, Axis, Box, Circle, Cylinder, Edge, Face, Plane, PolarLocations, Polygon, Polyline, Pos, Rectangle,
+                       Rot, Side, Sketch, Spline, Vector, Wire, extrude, fillet, make_face, make_hull, offset, revolve)
 
 from . import params as P
 from .ease import ease
@@ -73,17 +73,18 @@ def _inner():
 
 
 def _rear_step(b):
-    """The rear box steps down under the arm legs and gets a roof there; corner pockets stay full height."""
-    y0, x, z = P.REAR_Y, P.NOTCH_X, P.NOTCH_Z
-    b -= box(-x, x, -P.THRU * 2, P.NOTCH_Y, z, P.THRU)
-    b += box(-x, x, y0, P.NOTCH_Y, z - P.WALL, z)
-    return b + both(lambda s: box(s * x, s * (x + P.WALL), y0, P.NOTCH_Y, z - P.WALL, P.BOX_TOP))
+    """The rear box steps down under the arm legs and gets a roof there; the corners step down behind their lid screws."""
+    y0, x, z, w = P.REAR_Y, P.NOTCH_X, P.NOTCH_Z, P.WALL
+    b -= box(-x, x, -P.THRU * 2, P.NOTCH_Y, z, P.THRU) + box(-P.THRU, P.THRU, -P.THRU * 2, P.POCKET_Y, z, P.THRU)
+    b += box(-x, x, y0, P.NOTCH_Y, z - w, z) + box(-P.BOX_X, P.BOX_X, y0, P.POCKET_Y, z - w, z)
+    b += both(lambda s: box(s * x, s * P.BOX_X, P.POCKET_Y, P.POCKET_Y + w, z - w, P.BOX_TOP))
+    return b + both(lambda s: box(s * x, s * (x + w), P.POCKET_Y, P.NOTCH_Y, z - w, P.BOX_TOP))
 
 
 def _pivot_lug():
     y, z = P.PIVOT
     r, x = P.LUG_R, P.LUG_X
-    lug = hull_yz([(y, z, r), (y, P.NOTCH_Z, r)], -x, x) + box(-x, x, y - r, y + r, P.FLOOR_Z0, P.NOTCH_Z)
+    lug = cyl_x(r, -x, x, y, z) + box(-x, x, y - r, y + r, P.FLOOR_Z0, z)
     core = box(P.RIB * 1.5 - x, x - P.RIB * 1.5, y - r + P.RIB, y + r + 1, P.IN_Z, P.NOTCH_Z - P.RIB * 3)
     return lug - core
 
@@ -148,9 +149,12 @@ def _servo_seat():
 
 def _battery_stop():
     x, y, _ = P.BATTERY_AT
-    hx, hy = P.BATTERY[0] / 2 + P.FIT / 2, P.BATTERY[1] / 2 - 4
-    end = both(lambda s: box(x - hx - P.RIB, x - hx, y + s * hy, y + s * P.BATTERY[1] / 2, P.IN_Z, P.BATTERY_AT[2] + 2))
-    return end + both(lambda s: box(x + hx, x + hx + P.RIB, y + s * hy, y + s * P.BATTERY[1] / 2, P.IN_Z, P.BATTERY_AT[2] + 2))
+    hx, hy, t = P.BATTERY[0] / 2 + P.FIT / 2, P.BATTERY[2] / 2 + P.FIT / 2, P.RIB
+    top, w0, w1 = P.BATTERY_AT[2] + 2, P.TOWER_Y[0] + P.WALL / 2, P.TOWER_Y[1] - P.WALL / 2
+    ends = both(lambda s: box(x + s * hx, x + s * (hx + t), y - hy - t, y + hy + t, P.IN_Z, top))
+    ends -= box(-P.THRU, P.THRU, y - 2, y + 2, P.IN_Z, P.THRU)
+    sides = [box(x + s * 8, x + s * (8 + t), *span, P.IN_Z, top) for s in SIDES for span in ((w0, y - hy), (y + hy, w1))]
+    return ends + total(sides)
 
 
 def _esc_seat():
@@ -225,7 +229,7 @@ def lid_front():
 def lid_rear():
     """Slot at the front for the link, step at the rear round the arm legs."""
     y1 = P.TOWER_Y[0] - P.FIT
-    s = _rect(-P.BOX_X, P.BOX_X, P.REAR_Y, y1)
+    s = _rect(-P.BOX_X, P.BOX_X, P.POCKET_Y, y1)
     step = _rect(-P.NOTCH_X - P.FIT, P.NOTCH_X + P.FIT, -2 * P.THRU, P.NOTCH_Y + P.WALL)
     slot = _rect(P.LINK_X[0] - 1.5, P.LINK_X[1] + 1.5, P.AXLE_R + P.MOTOR_HY, 0)
     s = s - fillet(step.vertices(), 1) - fillet(slot.vertices(), 1)
@@ -245,7 +249,7 @@ def skirt(s):
     t, x = P.SKIRT_T, P.TOWER_X
     line = Polyline((x + t / 2, P.SKIRT_TOP), (x + t / 2, P.SKIRT_BEND), (x + t / 2 + P.SKIRT_OUT, P.SKIRT_LOW))
     bent = fillet(line.vertices().sort_by(Axis.Y)[1], 2 * t)
-    prof = make_face(offset(bent, t / 2).edges()) if False else _ribbon(bent, t)
+    prof = _ribbon(bent, t)
     y0, y1 = P.SKIRT_Y
     p = extrude(Plane.XZ * prof, y1 - y0)
     p = Pos(0, y1 - p.bounding_box().max.Y, 0) * p
@@ -258,16 +262,11 @@ def skirt(s):
 
 def _ribbon(wire, t):
     """Face of constant width t along an open wire."""
-    a = [wire.offset_2d(d, side=side, closed=False) for d, side in ((t / 2, _side("LEFT")), (t / 2, _side("RIGHT")))]
+    a = [wire.offset_2d(d, side=side, closed=False) for d, side in ((t / 2, Side.LEFT), (t / 2, Side.RIGHT))]
     p, q = (w.edges().sort_by(Axis.Y) for w in a)
     ends = [Edge.make_line(min(p[0].vertices(), key=lambda v: v.Y).center(), min(q[0].vertices(), key=lambda v: v.Y).center()),
             Edge.make_line(max(p[-1].vertices(), key=lambda v: v.Y).center(), max(q[-1].vertices(), key=lambda v: v.Y).center())]
     return Sketch() + Face(Wire(list(p) + list(q) + ends))
-
-
-def _side(name):
-    from build123d import Side
-    return getattr(Side, name)
 
 
 # ------------------------------------------------------------------------------------------------ wedge
@@ -297,12 +296,8 @@ def _behind(depth, r):
 def wedge():
     w = _behind(0, P.BEND_R + P.WEDGE_T) - _behind(P.WEDGE_T, P.BEND_R)
     w &= box(-P.THRU, P.THRU, -P.THRU, P.THRU, P.WEDGE_GAP, P.THRU)
-    fy, (ox, oy), (bx, by) = -P.WEDGE_LEN * cos(P.WEDGE_DEG * pi / 180), P.OUT_TOP, P.OUT_FLOOR
-    plan = Polygon((-bx, by), (-P.FOLD_X, 0), (P.FOLD_X, 0), (bx, by), (ox, oy), (P.FOLD_X, fy), (-P.FOLD_X, fy), (-ox, oy), align=None)
-    # the outline is cut square to each facet: trim along planes through the plan outline and the facet normal
     w = _trim(w)
     holes = [(x, d, P.M2_CLEAR_R) for x, d in P.WEDGE_SCREWS] + [(x, d, P.WEDGE_HOLE_R) for x, d in P.WEDGE_HOLES]
-    del plan
     return w - total(_slope_cyl(x, d, r, -P.THRU / 8, P.THRU / 8) for x, d, r in holes)
 
 
@@ -321,13 +316,12 @@ def _trim(w):
         return Plane(origin=p, z_dir=m, x_dir=n) * Pos(0, 0, big / 2) * Box(big, big, big)
 
     up = Vector(0, -1, 1)
-    mid = box(-P.FOLD_X, P.FOLD_X, -P.THRU, P.THRU, 0, P.THRU)
-    w -= half(top, Vector(1, 0, 0), centre[1], up) & mid
+    # both top cuts hold the middle normal, so they meet in one line on the fold and leave no sliver
+    w -= half(top, Vector(1, 0, 0), centre[1], up) & box(-P.FOLD_X, P.FOLD_X, -P.THRU, P.THRU, 0, P.THRU)
     for s, f in ((1, right), (-1, left)):
         m = lambda v: Vector(s * v.X, v.Y, v.Z)  # noqa: E731,B023
-        side = box(s * P.FOLD_X, s * P.THRU, -P.THRU, P.THRU, 0, P.THRU)
-        w -= half(m(top), m(out_top - top), f[1], up) & side
-        w -= half(m(out_low), m(out_top - out_low), f[1], Vector(s, 0, 0)) & side
+        w -= half(m(top), m(out_top - top), centre[1], up) & box(s * P.FOLD_X, s * P.THRU, -P.THRU, P.THRU, 0, P.THRU)
+        w -= half(m(out_low), m(out_top - out_low), f[1], Vector(s, 0, 0))
     return w
 
 
@@ -351,9 +345,8 @@ def wedge_mount():
     under = P.CROSS_N - P.CROSS_T - P.SNUG
     m = _slope_block(-x, x, *P.MOUNT_D, -t - P.SNUG / 2, -t - P.MOUNT_T)
     m += _slope_block(-x, x, *P.TONGUE_D, under, under - P.TONGUE_T)
-    w0, w1 = P.WINDOW_D
+    w0 = P.WINDOW_D[0]
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, w0, P.TONGUE_D[1] + 1, 1, -P.THRU)
-    del w1
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, P.MOUNT_D[0] + 3, w0 - 3, -t - P.RIB, -P.THRU)
     m -= total(_slope_cyl(a, d, P.INSERT_R, 0, -P.THRU / 4) for a, d in P.WEDGE_SCREWS)
     sx, sd = P.ARM_SCREW
@@ -375,7 +368,8 @@ def _rail(s):
 
 def arm():
     a = both(_rail) + _slope_block(-P.MOUNT_X, P.MOUNT_X, *P.CROSS_D, P.CROSS_N, P.CROSS_N - P.CROSS_T)
-    a -= cyl_x(P.M3_CLEAR_R, -P.THRU, P.THRU, *P.PIVOT) + cyl_x(P.M2_CLEAR_R, -P.THRU, P.THRU, *P.ARM_PIN)
+    a -= cyl_x(P.M3_CLEAR_R, 0, P.THRU, *P.PIVOT) + cyl_x(P.M3_TAP_R, -P.THRU, 0, *P.PIVOT)      # threads into the left boss
+    a -= cyl_x(P.M2_CLEAR_R, -P.THRU, P.THRU, *P.ARM_PIN)
     sx, sd = P.ARM_SCREW
     a -= both(lambda s: _slope_cyl(s * sx, sd, P.M2_CLEAR_R, 1, -P.THRU / 8))
     spots = [(s * x, *P.PIVOT) for s in SIDES for x in (P.RAIL_IN, P.RAIL_OUT)] + [P.slope(sd, P.CROSS_N, s * sx) for s in SIDES]
@@ -404,10 +398,10 @@ def saddle():
     """Open frame on the pack: two end plates with windows and two side rails, clamped by the clear lid."""
     x0, x1 = P.SADDLE_X
     y0, y1 = P.TOWER_Y[0] + P.WALL + P.SNUG * 2, P.TOWER_Y[1] - P.WALL - P.SNUG * 2
-    z0, t, r = P.IN_Z + P.BATTERY[2] + P.SNUG, P.SADDLE_T, P.SADDLE_RAIL
+    z0, t, r = P.IN_Z + P.BATTERY[1] + P.SNUG, P.SADDLE_T, P.SADDLE_RAIL
     z1 = P.TOWER_TOP - P.SNUG
     ends = box(x0, x1, y0, y1, z0, z1) - box(x0 + t, x1 - t, y0 - 1, y1 + 1, z0 - 1, z1 + 1)
-    ends -= box(x0 - 1, x1 + 1, y0 + r, y1 - r, z0 + r, z1 - r)
+    ends -= box(x0 - 1, x1 + 1, y0 + r, y1 - r, z0 + r, z1 - P.SADDLE_T)
     return ends + box(x0, x1, y0, y0 + t, z0, z0 + r) + box(x0, x1, y1 - t, y1, z0, z0 + r)
 
 
@@ -433,7 +427,7 @@ def _star():
     """Plate with one lobe per roller."""
     s = Circle(P.STAR_ROOT)
     for i in range(P.ROLLERS):
-        lobe = make_hull((Pos(P.LOBE_R - 1.6, 0) * Circle(1.6) + Pos(P.STAR_ROOT - 2, 0) * Circle(2.6)).edges())
+        lobe = make_hull((Pos(P.LOBE_R - 1.6, 0) * Rot(0, 0, 180) * Circle(1.6) + Pos(P.STAR_ROOT - 3.2, 0) * Circle(2.4)).edges())
         s += Rot(0, 0, (i + .5) * 360 / P.ROLLERS) * lobe
     return s
 
@@ -460,8 +454,6 @@ def hub(s, ay):
     h = Pos(0, 0, half - P.STAR_T) * extrude(_star(), P.STAR_T) + drum
     h += Pos(0, 0, P.RING_W / 2) * extrude(Circle(P.DRUM_R) - Circle(P.HUB_CORE_R), half - P.STAR_T - P.RING_W / 2)
     h += extrude(Circle(P.HUB_CORE_R), half - P.STAR_T, both=True) + Pos(0, 0, -half) * extrude(Circle(P.HUB_CORE_R), P.STAR_T)
-    with Locations((0, 0)):
-        pass
     window = Pos(5.4, 0, P.RING_W / 2 - 1) * extrude(Circle(1.4), P.THRU)
     h -= total(loc * window for loc in PolarLocations(0, 6))
     bore = Circle(P.BORE_R) - Pos(0, P.FLAT + P.BORE_R) * Rectangle(4 * P.BORE_R, 2 * P.BORE_R)
