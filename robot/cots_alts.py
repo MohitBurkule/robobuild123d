@@ -93,6 +93,17 @@ WEAPON_MOTORS = {
         derived="body_len = 16 overall - 4 shaft; bell/base split of the body estimated from the drawing"),
     "brotherhobby_tc1404_4600kv": dict(_like="brotherhobby_tc1404_3800kv", kv=4600, mass_g=8.7, max_current_a=13.6, internal_resistance_mohm=207.48,
                                        name="BrotherHobby TC 1404 4600 kV outrunner (18.2 x 16, 4x M2 on 9 mm base, 1.5 mm shaft)"),
+    "dys_be1104_4000kv": dict(
+        name="DYS BE1104 4000 kV outrunner (14 x 16.5, 4x M2 on 9 mm base, 4x M2 on 5 mm bell, 1.5 mm shaft)",
+        bell_d=14.0, body_len=12.5, bell_len=8.5, base_d=12.0, base_h=3.5, shaft_d=1.5, overall=16.5, rear_stub=0.0,
+        base_holes=[(9.0, 4, 2.0)], top_holes=[(5.0, 4, 2.0)], kv=4000, mass_g=5.6, cells="2-4S",
+        max_current_a=5.5, wires_mm=None, internal_resistance_mohm=540.0,
+        src={"page": "https://www.unmannedtechshop.co.uk/products/dys-be1104-4000-6500-7500kv-micro-quadcopter-motor",
+             "spec": "unmannedtechshop 4000KV table: 5.6 g, 1.5 mm shaft, 5.5 A / 81.4 W max continuous, 0.54 Ohm; same page: "
+                     "6500/7500KV body dia 14 x 12.5",
+             "drawing": "https://www.getfpv.com/dys-be1104-4000kv-brushless-motor.html : dia 14 x 16.5 overall, mount M2 x 9 mm, "
+                        "prop M2 x 5 mm, 2-4S (read from a search summary, the page itself refuses fetches)"},
+        derived="body_len = the 12.5 body of the same frame; bell/base split measured on a photo of the motor in a robot (AWS76 Smashie: black bell 2/3, purple base 1/3); base_d carries the 9 mm bolt circle"),
     "emax_eco2207_1900kv": dict(
         name="EMAX ECO 2207 1900 kV outrunner (27.45 x 32.6, 4x M3 16x16, M5 prop shaft)",
         bell_d=27.45, body_len=20.6, bell_len=16.0, base_d=22.0, base_h=4.6, shaft_d=5.0, overall=32.6, rear_stub=0.0,
@@ -238,6 +249,13 @@ SWITCHES = {
 
 # ============================================================================================ WHEELS AND TYRES
 # Fully parametric: tyre(od, tyre_t, width, tread) + hub(rim, width, bore, d_flat, boss, spokes); wheel() = both.
+# metric miniature bearings the outrunner shafts need (designation, bore x od x width)
+STEEL_G_MM3 = 0.0078
+BALL_BEARINGS = {
+    "bearing_681xzz": dict(name="681XZZ shielded ball bearing 1.5 x 4 x 2", designation="681XZZ", bore=1.5, od=4.0, width=2.0,
+                           src={"page": "https://www.oss.nsk.com/681xzzmc3p6-apn.html"}),
+}
+
 WHEEL_DEFAULTS = dict(od=34.0, width=6.5, tyre_t=3.25, bore=3.0, d_flat=2.5, hub_boss_d=7.0, boss_len=2.0, web_t=1.5,
                       spokes=3, spoke_w=2.0, tread="smooth", tread_n=0, tread_depth=0.0, tread_w=1.0, mass_g=None)
 WHEELS = {
@@ -488,14 +506,23 @@ def entries() -> list[CatalogEntry]:
     out += [esc(k, s) for k, s in ESCS.items()]
     out += [connector(k, s) for k, s in CONNECTORS.items()]
     out += [power_switch(k, s) for k, s in SWITCHES.items()]
+    out += [ball_bearing(k, s) for k, s in BALL_BEARINGS.items()]
     out += [wheel(k, **{kk: vv for kk, vv in s.items() if kk != "name"}, name=s["name"]) for k, s in _resolve(WHEELS).items()]
     return out
+
+
+def ball_bearing(cid, s) -> CatalogEntry:
+    """Plain shielded ball bearing, axis along X; the balls and shields are filled in."""
+    r_out, r_in, length = s["od"] / 2, s["bore"] / 2, s["width"]
+    mass = math.pi * (r_out ** 2 - r_in ** 2) * length * STEEL_G_MM3
+    return CatalogEntry(cid, "bearing", s["name"], round(mass, 2), "estimate", minus(cyl_x(r_out, length), [cyl_x(r_in, length + 2 * EPS)]),
+                        {}, None, {"designation": s["designation"]}, "#b8bcc0")
 
 
 def sources() -> dict:
     """id -> source dict, for the INDEX / BOM."""
     out = {}
-    for table in (_resolve(WEAPON_MOTORS), _resolve(GEARMOTORS), BATTERIES, ESCS, CONNECTORS, SWITCHES, _resolve(WHEELS)):
+    for table in (_resolve(WEAPON_MOTORS), _resolve(GEARMOTORS), BATTERIES, ESCS, CONNECTORS, SWITCHES, BALL_BEARINGS, _resolve(WHEELS)):
         for k, s in table.items():
             out[k] = s.get("src", {})
     return out
