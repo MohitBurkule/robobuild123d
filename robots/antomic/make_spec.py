@@ -48,13 +48,15 @@ ZT = ZD - T                    # tub rim = lid underside
 # scoop: 45 deg face (plane y + z = CF), half width WTOP at the top edge and WTIP at the floor, cheeks folded back
 TS = 1.8                       # scoop plate
 CF = 39.7
-ZTOP, ZTIP = 22.0, FLOOR + 0.3
+ZTOP, ZTIP = 22.0, FLOOR + 0.5
 WTOP, WTIP, WCHEEK = 32.0, 42.0, 46.0
 KC = 1.5                       # cheek fold: mm back per mm outward
+TAP = 0.8                      # M2 thread-forming pilot radius
 PAD = 6.5                      # rail section under the plate / behind the scoop face
 CR = CF - TS * R2              # scoop inner face
 CP = CR - PAD * R2             # rail pad inner face
 CS = CP - 0.8 * R2             # shell nose plane
+TOE = 2.5                      # vertical blunt on the nose foot
 # lifter hinge = servo output axis
 PIV = [0.0, -37.0, 19.0]
 RX0, RX1 = 20.0, 26.0          # rail |x|
@@ -66,7 +68,8 @@ PY0, PY1 = -40.0, -23.0        # rear plate y
 
 def envelope(d, z0, z1):
     """Shell envelope inset by d (deck inset only through z1)."""
-    side = yz_prism([(Y0 + d, z0), (CS - d * R2 - z0, z0), (CS - d * R2 - z1, z1), (Y0 + d, z1)], -XO - 5, XO + 5)
+    yn = CS - d * R2 - z0           # nose plane at z0, blunted by a vertical toe
+    side = yz_prism([(Y0 + d, z0), (yn - TOE, z0), (yn - TOE, z0 + TOE), (CS - d * R2 - z1, z1), (Y0 + d, z1)], -XO - 5, XO + 5)
     k = (XO - XD) / (ZD - ZC)          # chamfer lean
     e = d * math.hypot(1.0, k)
     xc = lambda z: XO + k * ZC - k * z - e
@@ -98,6 +101,8 @@ WELL_Y = (WY - WR - 1.5, WY + WR + 1.5)
 WELL_XI = WX - WW / 2 - 1.2    # inner face of the well
 WELL_YC, WELL_LY = (WELL_Y[0] + WELL_Y[1]) / 2, WELL_Y[1] - WELL_Y[0]
 ZF = ZB + T                    # floor top
+MH, MW, CL, TM = 6.0, 5.0, 0.2, 1.4        # N10 half height / half width, pocket clearance, pocket wall
+XM0 = MX - 10.55 - CL - TM     # inner end of the motor pocket
 wells, solids = [], []
 for s in (1, -1):
     xm, wx = s * (WELL_XI + 10), 20.0
@@ -109,55 +114,94 @@ for s in (1, -1):
                   [[s * xb, PIV[2] + 3.6], [s * xb, PIV[2] - 3.6], [s * (WELL_XI - T / 2), PIV[2] - 3.6 - (WELL_XI - T / 2 - xb)],
                    [s * (XO + 3), PIV[2] - 3.6 - (WELL_XI - T / 2 - xb)], [s * (XO + 3), PIV[2] + 3.6]]},
                   "at": [0, PIV[1], 0], "rot": [90, 0, 0]})
-    # motor seat rails under the gearbox + end stop
-    solids += [box(18.0, 1.6, -6.0 - ZF, s * (WELL_XI - T - 9.0), WY + yy, (ZF - 6.0) / 2) for yy in (-3.5, 3.5)]
-    solids.append(box(T, 10.0, 8.0, s * (MX - 10.55 - 0.3 - T / 2), WY, ZF + 4.0))
+    # motor pocket, open to the belly hatch: two side walls, roof, inner stop above the terminals
+    xl = WELL_XI - T / 2 - XM0
+    xc = s * (XM0 + xl / 2)
+    solids += [box(xl, TM, MH + CL + TM - ZF, xc, WY + q * (MW + CL + TM / 2), (MH + CL + TM + ZF) / 2) for q in (1, -1)]
+    solids.append(box(xl, 2 * (MW + CL + TM), TM, xc, WY, MH + CL + TM / 2))
+    solids.append(box(TM, 2 * MW, MH - 2.5 + CL + TM, s * (XM0 + TM / 2 - 0.05), WY, (MH + 2.5 + CL + TM) / 2))
 # lid bosses, insert bores
 BOSS = [(s * 29.8, yb) for s in (1, -1) for yb in (Y0 + 4.3, -5.0)]
 solids += [cylz(3.2, 8.0, bx, by, ZT - 4.0) for bx, by in BOSS]
-# battery cradle behind the nose: rails round the pack + two bridges over it
-BAT = [0.0, 12.0, ZF + 5.0]
-solids += [box(T, 18.6, 10.6, s * (14.3 + T / 2), BAT[1], ZF + 5.3) for s in (1, -1)]
-solids += [box(9.6, T, 10.6, s * 11.1, BAT[1] - 9.3 - T / 2, ZF + 5.3) for s in (1, -1)]
-solids += [box(28.6 + 2 * T, 4.0, T, 0, BAT[1] + yy, ZF + 10.3 + T / 2) for yy in (-5.0, 3.0)]
+# belly hatch: carries the motors on ribs, 4 x M2 countersunk from below into bosses
+HATCH = (31.2, -35.5, -10.5)   # half width, rear, front
+HSCREW = [(s * 25.0, y) for s in (1, -1) for y in (HATCH[1] + 3.5, HATCH[2] - 3.5)]
+solids += [cylz(3.0, 9.0, hx, hy, ZF + 4.5) for hx, hy in HSCREW]
+# battery drops in behind the nose: four walls, the lid's nose ribs hold it down
+BAT = [0.0, 13.8, ZF + 5.0]
+BW, BL = 14.0 + 0.15, 9.0 + 0.15
+solids += [box(T, 2 * BL + 2 * T, 8.0, s * (BW + T / 2), BAT[1], ZF + 4.0) for s in (1, -1)]
+solids += [box(2 * BW + T, T, 6.5, 0, BAT[1] + BL + T / 2, ZF + 3.25)]
+solids += [box(9.6, T, 8.0, s * (BW - 3.0), BAT[1] - BL - T / 2, ZF + 4.0) for s in (1, -1)]
 # servo saddle: servo lies along y, output (+x) on the hinge axis; the lid closes the top
 SERVO = [-6.5, PIV[1] + SERVO_OFF, PIV[2]]
-SX0, SX1 = SERVO[0] - 11.35, SERVO[0] + 6.0
+SX0, SX1 = SERVO[0] - 11.35, SERVO[0] + 11.35
 SZ0 = SERVO[2] - 6.0
 SY0, SY1 = SERVO[1] - 16.0, SERVO[1] + 16.0
-solids += [box(T, SY0 + 14 - (Y0 + T / 2), SZ0 - ZF, x, (SY0 + 14 + Y0 + T / 2) / 2, (SZ0 + ZF) / 2) for x in (SX0 + 2, SX1 - 2)]
-solids += [box(SX1 - SX0 + 2 * T, 3.0, SZ0 - ZF, (SX0 + SX1) / 2, SY1 - 1.0, (SZ0 + ZF) / 2),
-           box(SX1 - SX0 + 2 * T, T, ZT - GAP - ZF, (SX0 + SX1) / 2, SY1 + 0.25 + T / 2, (ZT - GAP + ZF) / 2),
-           box(1.3, 18.0, SZ0 + 8 - ZF, SX0 - 0.25 - 0.65, Y0 + 9.5, (SZ0 + 8 + ZF) / 2)]
-SW = [15.0, Y0 + T + 2.3, 2.0]
+XBEAM = 18.0                   # beam posts stand outside the ESC
+YB0, YB1 = -21.5, -16.6        # beam under the servo's front end, on the motor pocket roofs
+solids += [box(T, SY0 + 14 - (Y0 + T / 2), SZ0 - ZF, x, (SY0 + 14 + Y0 + T / 2) / 2, (SZ0 + ZF) / 2) for x in (SX0 + 2, SERVO[0] + 4.0)]
+solids += [box(2 * XBEAM + T, YB1 - YB0, 2.4, 0, (YB0 + YB1) / 2, SZ0 - 1.2)]
+solids += [box(T, YB1 - YB0, SZ0 - MH, s * XBEAM, (YB0 + YB1) / 2, (SZ0 + MH) / 2) for s in (1, -1)]
+# end stops for the case either side of its ear, and a cheek on the left
+solids += [box(xb - xa, T, 11.0, (xa + xb) / 2, SERVO[1] + 11.5 + 0.2 + T / 2, SZ0 + 4.5) for xa, xb in ((SX0, SERVO[0] + 4.8), (SERVO[0] + 8.9, SX1 + T))]
+solids += [box(1.3, 18.0, SZ0 + 8 - ZF, SX0 - 0.25 - 0.65, Y0 + 9.5, (SZ0 + 8 + ZF) / 2)]
+
+
+XN, ZN = 17.0, 2.5             # the lid's nose panel: half width, lower end
+
+
+def nose_panel(c=0.0, deep=0.0):
+    """45 deg panel of the lid between the rails; c = clearance all round, deep = extra depth inward (for the opening)."""
+    a = T / R2 + deep
+    return yz_prism([(CS - ZD, ZD), (CS - ZN + c, ZN - c), (CS - ZN - a + c, ZN - a - c), (CS - ZT - 2 * a, ZT), (CS - ZT - 2 * a, ZD)],
+                    -XN - c, XN + c)
+
+
+SW = [5.0, Y0 + T + 2.3, 0.4]        # upright between the motor pockets
 tub_shape = {"type": "subtract",
              "base": {"type": "union", "items": [{"type": "subtract", "base": envelope(0, ZB, ZT), "cut": [envelope(T, ZF, ZT + 1)]},
                                                  {"type": "intersect", "items": [envelope(0.4, ZB + 0.2, ZT), {"type": "union", "items": solids}]}]},
              "cut": wells
-             + [cylx(1.9, 8.0, s * (WELL_XI - T / 2), WY, 0.0) for s in (1, -1)]                  # shaft holes
+             + [cylx(1.9, 8.0, s * (WELL_XI - T / 2), WY, 0.0) for s in (1, -1)]                  # shaft slots, open to the belly
+             + [box(8.0, 3.8, -ZB + 2, s * (WELL_XI - T / 2), WY, (ZB - 2) / 2) for s in (1, -1)]
+             + [box(2 * HATCH[0] + 0.4, HATCH[2] - HATCH[1] + 0.4, 2 * T, 0, (HATCH[1] + HATCH[2]) / 2, ZF - T)]
+             + [cylz(TAP, 14.0, hx, hy, ZF) for hx, hy in HSCREW]
+             + [nose_panel(0.2, 1.0), yz_prism([(CS - ZT, ZT), (CS - ZT - 2.5, ZT - 2.5), (CS - ZT - 2.5, ZT + 1), (CS - ZT, ZT + 1)], -30, 30)]
              + [cylx(1.5, 16.0, s * (RX1 + 8), PIV[1], PIV[2]) for s in (1, -1)]                  # hinge pin bores
-             + [box(7.0, 6, 5.0, SW[0], Y0 + T / 2, SW[2])]
+             + [box(5.0, 6, 7.0, SW[0], Y0 + T / 2, SW[2])]
              + [cylz(1.6, 3.1, bx, by, ZT - 1.5) for bx, by in BOSS] + [cylz(1.15, 6.0, bx, by, ZT - 5.0) for bx, by in BOSS]}
 
 # ---- horn slot and rail slots in the deck (long enough for the rails' rear ends to swing back)
 HX0 = SERVO[0] + 11.35 + 0.3
-HX1 = HX0 + 4.0
-HW = 5.6                       # horn head width under the plate
-SLOT_Y = (Y0 + T + 0.2, PIV[1] + 4.0 + 1.0)
+HX1 = HX0 + 5.6
+HW = HX1 - HX0                 # horn head as wide as the arm: no notch at the neck
+SLOT_Y = (Y0 + T, PIV[1] + 4.0 + 1.0)
+
+
+def slot(sx, sy, sz, x, y, z):
+    """through slot with 1.2 mm corner radii"""
+    b = box(sx, sy, sz, x, y, z)
+    return {**b, "shape": {"type": "fillet", "radius": 1.2, "shape": b["shape"]}}
+
+
 lid_shape = {"type": "subtract",
-             "base": {"type": "intersect", "items": [envelope(0, ZB, ZD), box(200, 200, T, 0, 0, ZT + T / 2)]},
+             "base": {"type": "union", "items": [
+                 {"type": "intersect", "items": [envelope(0, ZB, ZD), box(200, 200, T, 0, CS - ZD + 0.5 - 100, ZT + T / 2)]},
+                 nose_panel(),
+                 *[yz_prism([(y0, CS - 0.7 - y0), (y1, CS - 0.7 - y1), (y1, BAT[2] + 5.15), (y0, BAT[2] + 5.15)], x - 0.7, x + 0.7)
+                   for y0, y1 in [(BAT[1] - BL + 1, BAT[1] + BL - 1.5)] for x in (-9.0, 9.0)]]},
              "cut": [cylz(1.2, 4, bx, by, ZT) for bx, by in BOSS]
-             + [box(xb - xa + 2 * GAP, SLOT_Y[1] - SLOT_Y[0], 6, (xa + xb) / 2, sum(SLOT_Y) / 2, ZT)
-                for xa, xb in ((RX0, RX1), (-RX1, -RX0), ((HX0 + HX1 - HW) / 2, (HX0 + HX1 + HW) / 2))]}
+             + [slot(xb - xa + 2 * GAP, y1 - SLOT_Y[0], 6, (xa + xb) / 2, (SLOT_Y[0] + y1) / 2, ZT)
+                for xa, xb, y1 in ((RX0, RX1, SLOT_Y[1]), (-RX1, -RX0, SLOT_Y[1]), ((HX0 + HX1 - HW) / 2, (HX0 + HX1 + HW) / 2, SLOT_Y[1] + 4.0))]}
 
 # ---- lifter
 YE = 4.0                       # half width of the rail's rear leg (eye radius)
-rail_pts = [(PIV[1] - YE, PIV[2]), (PIV[1] - YE, ZP), (-2.0, ZP), (CR - ZTOP + 1.0, ZTOP - 1.0), (CR + 4.0, -4.0),
-            (CP + 4.0, -4.0), (CP - ZR, ZR), (PIV[1] + YE, ZR), (PIV[1] + YE, PIV[2])]
+rail_pts = [(PIV[1] - YE, PIV[2]), (PIV[1] - 1.0, ZP), (-2.0, ZP), (CR - ZTOP + 1.0, ZTOP - 1.0), (CR + 4.0, -4.0),
+            (CR + 4.0 - PAD / R2, -4.0 - PAD / R2), (CP - ZR, ZR), (PIV[1] + YE, ZR), (PIV[1] + YE, PIV[2])]
 SCREW_Z = (16.0, 2.0)          # scoop screws, heights on the face
 PLATE_Y = (PY0 + 3.5, PY1 - 3.5)
 XR = (RX0 + RX1) / 2
-TAP = 0.8                      # M2 thread-forming pilot radius
 
 
 def face_cyl(r, x, z, depth, start=0.0):
@@ -166,49 +210,68 @@ def face_cyl(r, x, z, depth, start=0.0):
     return {"type": "place", "shape": {"type": "cylinder", "radius": r, "height": depth + start}, "at": [x, CF - z + m, z + m], "rot": [-45, 0, 0]}
 
 
+def rounded(shape, axis, radius=1.2):
+    return {"type": "round_inside", "radius": radius, "axis": axis, "shape": shape}
+
+
 def rail(s):
     xa, xb = sorted((s * RX0, s * RX1))
-    return {"type": "subtract", "base": {"type": "union", "items": [yz_prism(rail_pts, xa, xb), cylx(YE, xb - xa, s * XR, PIV[1], PIV[2])]},
-            "cut": [cylx(1.7, 20, s * XR, PIV[1], PIV[2])] + [face_cyl(TAP, s * XR, z, 8.2) for z in SCREW_Z]
+    return {"type": "subtract", "base": rounded({"type": "union", "items": [yz_prism(rail_pts, xa, xb), cylx(YE, xb - xa, s * XR, PIV[1], PIV[2])]}, "x"),
+            "cut": [cylx(1.7, 20, s * XR, PIV[1], PIV[2])] + [face_cyl(TAP, s * XR, z, 9.5) for z in SCREW_Z]
             + [cylz(TAP, 2 * 6.2, s * XR, y, ZP) for y in PLATE_Y]}
 
 
 YCH = 19.0                     # rear edge of the cheeks
 cut_back = yz_prism([(CF - ZTOP - 0.5, ZTOP + 1), (YCH, 10.0), (YCH, FLOOR - 5), (70, FLOOR - 5), (70, ZTOP + 1)], -60, 60)
 scoop_shape = {"type": "subtract", "base": {"type": "intersect", "items": [
-                   {"type": "subtract", "base": scoop_loft(0, ZTIP, ZTOP), "cut": [scoop_loft(TS, ZTIP - 1, ZTOP + 1)]}, cut_back]},
+                   {"type": "subtract", "base": scoop_loft(0, ZTIP, ZTOP), "cut": [scoop_loft(TS, ZTIP - 1, ZTOP + 1),
+                       box(200, 10, 10, 0, CF - ZTIP - 1.2 + 5, ZTIP)]}, cut_back]},
                "cut": [face_cyl(1.2, s * XR, z, 6, 6) for s in (1, -1) for z in SCREW_Z]}
 XH = (HX0 + HX1) / 2
-plate_shape = {"type": "subtract", "base": box(2 * RX1, PY1 - PY0, TP, 0, (PY0 + PY1) / 2, ZP + TP / 2),
+plate_shape = {"type": "subtract", "base": {"type": "union", "items": [
+                   box(2 * RX1 + 2.8, PY1 - PY0, TP, 0, (PY0 + PY1) / 2, ZP + TP / 2),
+                   *[box(1.2, PY1 - PY0, 3.0 + TP, s * (RX1 + 0.8), (PY0 + PY1) / 2, ZP + (TP - 3.0) / 2) for s in (1, -1)]]},
                "cut": [cylz(1.2, 8, x, y, ZP) for x in (-XR, XH, XR) for y in PLATE_Y]}
 HB0 = PIV[1] + 3.0             # horn head starts ahead of the hinge so it never dips into the deck
-horn_shape = {"type": "subtract", "base": {"type": "union", "items": [
+horn_shape = {"type": "subtract", "base": rounded({"type": "union", "items": [
                   cylx(YE, HX1 - HX0, XH, PIV[1], PIV[2]),
                   yz_prism([(PIV[1] - YE, PIV[2]), (HB0, ZP), (HB0 + 5.0, ZP), (PIV[1] + YE, PIV[2])], HX0, HX1),
-                  box(HW, PY1 - PY0, PAD, XH, (PY0 + PY1) / 2, ZP - PAD / 2)]},
-              "cut": [cylx(1.0, 3.0, HX0 + 1.4, PIV[1], PIV[2])] + [cylz(TAP, 2 * 6.2, XH, y, ZP) for y in PLATE_Y]}
+                  box(HW, PY1 - PY0, PAD, XH, (PY0 + PY1) / 2, ZP - PAD / 2)]}, "x"),
+              "cut": [cylx(1.0, 3.0, HX0 + 1.4, PIV[1], PIV[2])] + [cylz(TAP, 2 * d, XH, y, ZP) for y, d in zip(PLATE_Y, (6.2, 10.0))]}
 
 wheel_shape = {"type": "subtract", "base": cylx(WR, WW, 0, 0, 0), "cut": [cylx(1.5, WW + 2, 0, 0, 0)]}
 
-J = {"kind": "revolute", "axis": [1, 0, 0], "pivot": PIV, "min": 0, "max": 40, "default": 0}
-MOVES = {"parent": "lifter", "material": "petg", "process": "fdm", "color": R, "at": [0, 0, 0], "rot": [0, 0, 0]}
+J = {"kind": "revolute", "axis": [1, 0, 0], "pivot": PIV, "min": 0, "max": 36, "default": 0}
+hatch_shape = {"type": "subtract", "base": ({"type": "union", "items": [
+                   box(2 * HATCH[0], HATCH[2] - HATCH[1], T, 0, (HATCH[1] + HATCH[2]) / 2, ZB + T / 2),
+                   *[box(16.0, 1.4, -MH - ZF + 0.4, s * (MX + 0.5), WY + q, (ZF - MH - 0.4) / 2) for s in (1, -1) for q in (-3.4, 3.4)]]}),
+               "cut": [cylz(1.2, 8, hx, hy, ZB) for hx, hy in HSCREW]
+               + [{"type": "place", "shape": {"type": "revolve", "profile": [[0, -0.1], [2.15, -0.1], [2.15, 0.05], [1.0, 1.2], [0, 1.2]]}, "at": [hx, hy, ZB], "rot": [0, 0, 0]}
+                  for hx, hy in HSCREW]}
+
+MOVES = {"rotates_with": "lifter", "parent": "lifter", "material": "petg", "process": "fdm", "color": R, "at": [0, 0, 0], "rot": [0, 0, 0]}
 parts = [
     {"id": "tub", "kind": "structure", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
-     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": tub_shape, "label": "yellow printed tub: chamfered sides, 45 deg nose, wheel wells, hinge bosses, battery cradle, servo saddle"},
+     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": tub_shape,
+     "sharp_corners_ok": "the flagged corners are pocket corners that seat square-edged bought parts (LiPo, N10, CS07, switch) with 0.15-0.2 mm clearance, and seams where low locating walls and screw bosses root into the floor and shell; one FDM print, walls loaded in bearing only", "label": "yellow printed tub: chamfered sides, 45 deg nose, wheel wells, hinge bosses, battery cradle, servo saddle"},
     {"id": "lid", "kind": "armor", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
      "at": [0, 0, 0], "rot": [0, 0, 0], "shape": lid_shape, "label": "yellow deck, 4 x M2 into heat-sets, slots for the rails and the servo horn"},
-    {"id": "lifter", "kind": "weapon", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": R,
+    {"id": "hatch", "kind": "structure", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
+     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": hatch_shape,
+     "sharp_corners_ok": "the flagged corners are the feet of the four motor ribs on the 1.6 mm hatch: the ribs only carry the motors in compression, straight down into the plate", "label": "belly hatch: ribs press both N10 up into their pockets, 4 x M2 countersunk"},
+    {"id": "lifter", "kind": "weapon", "rotates_with": "lifter", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": R,
      "at": [0, 0, 0], "rot": [0, 0, 0], "shape": scoop_shape, "joint": J, "actuated_by": "servo",
      "weapon": {"kind": "lifter", "motor": "servo"}, "label": "red printed scoop: 45 deg face with two folded cheeks, 4 screws into the rails"},
-    {"id": "rail_l", "kind": "structure", "print_orientation": "+x", "shape": rail(1), "label": "left lifter rail, hinge eye to scoop", **MOVES},
-    {"id": "rail_r", "kind": "structure", "print_orientation": "+x", "shape": rail(-1), "label": "right lifter rail, hinge eye to scoop", **MOVES},
-    {"id": "rear_plate", "kind": "structure", "print_orientation": "+z", "shape": plate_shape, "label": "red rear plate, 4 silver screws to the rails, 2 black screws to the servo horn", **MOVES},
-    {"id": "horn", "kind": "structure", "print_orientation": "+x", "shape": horn_shape, "label": "red servo horn: hub on the output spline, up through the deck slot to the rear plate", **MOVES},
+    {"id": "rail_l", "kind": "other", "print_orientation": "+x", "shape": rail(1), "label": "left lifter rail, hinge eye to scoop", **MOVES},
+    {"id": "rail_r", "kind": "other", "print_orientation": "+x", "shape": rail(-1), "label": "right lifter rail, hinge eye to scoop", **MOVES},
+    {"id": "rear_plate", "kind": "other", "print_orientation": "+z", "shape": plate_shape, "sharp_corners_ok": "the lip corner seats the square top edge of the rail; the lip bears sideways on the rail flank, a radius there would lift the plate off the rail", "label": "red rear plate, 4 silver screws to the rails, 2 black screws to the servo horn", **MOVES},
+    {"id": "horn", "kind": "other", "print_orientation": "+x", "shape": horn_shape, "label": "red servo horn: hub on the output spline, up through the deck slot to the rear plate", **MOVES},
 ] + [
     {"id": f"pivot_pin_{n}", "kind": "pin", "material": "steel", "process": "cots", "stock": "M3 x 14 dowel", "color": "#9aa3a8",
      "at": [0, 0, 0], "rot": [0, 0, 0], "shape": cylx(1.5, 14.0, s * (RX0 + 0.5 + 7.0), PIV[1], PIV[2]), "label": "hinge pin"} for n, s in (("l", 1), ("r", -1))
 ] + [
-    {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": SERVO, "rot": [90, 0, 90], "retained": "pocket"},
+    {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": SERVO, "rot": [90, 0, 90], "retained": "pocket",
+     "exposed": True, "exposed_reason": "the lifter servo and its red horn sit in the open deck window on the real robot (AWS 67 and 68 photos)"},
     {"id": "motor_l", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [MX, WY, 0], "rot": [0, 0, 0]},
     {"id": "motor_r", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [-MX, WY, 0], "rot": [0, 0, 180]},
     {"id": "wheel_l", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x", "color": Y,
@@ -218,20 +281,21 @@ parts = [
      "at": [-WX, WY, 0], "rot": [0, 0, 0], "shape": wheel_shape,
      "joint": {"kind": "revolute", "axis": [-1, 0, 0], "pivot": [-WX, WY, 0], "min": 0, "max": 360, "default": 0}},
     {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "at": BAT, "rot": [0, 0, 180], "retained": "pocket"},
-    {"id": "esc", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0.0, BAT[1] - 2.0, ZF + 10.3 + T + 1.3], "rot": [0, 0, 0]},
-    {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": SW, "rot": [90, 0, 0], "tool_free": True, "marked": True,
+    {"id": "esc", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0.0, -6.75, ZF + 1.3], "rot": [0, 0, 0]},
+    {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": SW, "rot": [90, 90, 0], "tool_free": True, "marked": True,
      "label": "BBB switch, lever out through the rear wall slot, marked ON/OFF"},
 ]
 conns = [
     {"a": "motor_l", "b": "wheel_l", "method": "press_fit", "interference_mm": 0.0, "mechanical_key": True, "reason": "the printed TPU hub has a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries the drive torque, the snug bore stops it walking off; pushed on by hand"},
     {"a": "motor_r", "b": "wheel_r", "method": "press_fit", "interference_mm": 0.0, "mechanical_key": True, "reason": "the printed TPU hub has a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries the drive torque, the snug bore stops it walking off; pushed on by hand"},
-    {"a": "motor_l", "b": "tub", "method": "tape", "reason": "the N10 gearbox is bonded (CA + kapton wrap) flat on the tub floor and butts against the well wall, which takes the thrust of side hits"},
-    {"a": "motor_r", "b": "tub", "method": "tape", "reason": "the N10 gearbox is bonded (CA + kapton wrap) flat on the tub floor and butts against the well wall, which takes the thrust of side hits"},
+    {"a": "motor_l", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the N10 gearbox flats sit in a snug printed pocket (0.2 mm a side, closed top and inner stop); the screwed belly hatch presses it up on two ribs"},
+    {"a": "motor_r", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the N10 gearbox flats sit in a snug printed pocket (0.2 mm a side, closed top and inner stop); the screwed belly hatch presses it up on two ribs"},
     {"a": "servo", "b": "tub", "method": "tape", "reason": "the servo case is bonded (double-sided foam + CA) on its printed saddle; the ears bear on the saddle end so lifting torque reacts into the tub"},
     {"a": "servo", "b": "horn", "method": "shaft", "mechanical_key": True, "reason": "the horn hub carries the servo spline, is pressed on the output and held by the horn screw; the spline carries the lifting torque into the rear plate"},
     *[{"a": f"pivot_pin_{n}", "b": "tub", "method": "press_fit", "interference_mm": 0.0, "reason": "steel M3 dowel pressed from the side into the hinge boss over the wheel well; carries the rail's share of the lift load in shear"} for n in "lr"],
+    *[{"a": f"rail_{n}", "b": "rear_plate", "method": "screw", "mechanical_key": True, "reason": "two M2 screws clamp the plate on the rail top and its 3 mm side lip bears on the rail flank, so bending does not lever on the screws"} for n in "lr"],
     *[{"a": f"rail_{n}", "b": f"pivot_pin_{n}", "method": "none", "reason": "the rail's rear eye turns freely on the pin (0.2 mm clearance) as the lifter hinge"} for n in "lr"],
-    {"a": "battery", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the LiPo slides into the printed cradle: rails on three sides, the front wall and two bridges over the top hold it on all six sides"},
+    {"a": "battery", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the LiPo drops between four printed walls on the floor; two ribs under the lid's nose panel hold it down"},
     {"a": "esc", "b": "tub", "method": "tape", "reason": "the 2.3 g Malenki board is held by double-sided foam tape on the flat floor; light enough for tape"},
     {"a": "switch", "b": "tub", "method": "tape", "reason": "the 1 g switch flange is bonded (CA) to the inside of the rear wall with its lever through the slot; the lever pushes it against the wall"},
 ]
@@ -245,11 +309,13 @@ for i, (bx, by) in enumerate(BOSS):
 parts += inserts
 
 
-def screw(i, at, d, through, into, length, black=False):
+def screw(i, at, d, through, into, length, black=False, head="button"):
     fasteners.append({"id": i, "designation": f"M2x{length}", "material": "steel", "at": at, "dir": d, "through": [through], "threads_into": into,
-                      "tool": "hex1.5", "removable": True, "head": "button", **({"color": "#202226"} if black else {})})
+                      "tool": "hex1.5", "removable": True, "head": head, **({"color": "#202226"} if black else {})})
 
 
+for k, (hx, hy) in enumerate(HSCREW):
+    screw(f"hatch_{k}", [hx, hy, ZB], [0, 0, 1], "hatch", "tub", 8, head="countersunk")
 INTO = [0, -1 / R2, -1 / R2]
 for n, s in (("l", 1), ("r", -1)):
     for k, z in enumerate(SCREW_Z):
