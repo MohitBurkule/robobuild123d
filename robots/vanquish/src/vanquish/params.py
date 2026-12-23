@@ -17,7 +17,7 @@ GAP = 0.3
 RUN = 1.0
 EPS = 0.5
 BLEND = 1.0                       # inside corners
-NOTCH_R, NOTCH_TURN = 1.05, 25.0  # inside corners in a load path that turn more than this many degrees get this radius
+NOTCH_R, NOTCH_TURN = 1.05, 44.0  # inside corners in a load path that turn more than this many degrees get this radius
 LOAD_REACH = 3.2                  # a corner this close to a screw or a mating part is in the load path
 
 # ------------------------------------------------------------------------------------------------ weapon stack along X
@@ -68,7 +68,7 @@ CORNER = (45.5, 0.5)              # front corner bevel: starts at x, ends at y
 FIN_Y0, FIN_Y1, FIN_X = -9.0, -10.8, 55.0     # the fork root seats flat against the fin
 GUSSET_X = 33.0
 STRIP_X = 13.2                    # outer face of the upright web
-RAIL_T = 2.2
+RAIL_T = WALL                     # flush with the front wall under it
 RAIL_MID = (21.0, 21.5)           # sag point of the swept front rail (outboard x, z)
 
 # ------------------------------------------------------------------------------------------------ drive
@@ -83,7 +83,6 @@ MSHAFT = find(MOTOR_ID).shaft
 DSHAFT_R, FLAT_Z = MSHAFT["dia"] / 2, 1.0
 MOTOR_X = WHEEL_FACE - WALL - FIT - MSHAFT["at"][0]
 MOTOR_BACK = MOTOR_X - 11.25       # CAT: end of the can, the two tabs stand out above the end stop
-MOTOR_RIB_Z = AXLE_Z - 1.0
 SLOT_HW = 2.2
 
 # ------------------------------------------------------------------------------------------------ rear beam: battery box, lap joint of the halves
@@ -91,20 +90,21 @@ BAT_L, BAT_W, BAT_H = 36.0, 17.0, 11.0
 BAT_HX = BAT_L / 2 + FIT                          # end stops
 BAT_Y1 = -15.6                                    # front face of the pack, 3 mm behind the blade circle
 BAT_Y, BAT_Z = BAT_Y1 - BAT_W / 2, DECK_Z + FIT + BAT_H / 2
-LANE_T = 3.4                                      # wire lane behind the pack
+LANE_T = 3.8                                      # wire lane behind the pack
 BOX_Y1 = BAT_Y1 + FIT + WALL
 BOX_Y0 = BAT_Y1 - BAT_W - FIT - LANE_T - WALL
 ROOF_Z0 = BAT_Z + BAT_H / 2 + FIT
 ROOF_Z1 = ROOF_Z0 + WALL
 LAP_Z = 8.8                                       # left half below, right half above
 LAP_GAP = 0.1
-LANE_RIB_X, LANE_RIB_T = 12.0, 3.0
+LANE_RIB_X, LANE_RIB_T, LANE_RIB_H = 12.0, 3.0, 2.4
 LANE_X1 = 23.0                                    # the lane runs past the pack so wires can turn into the pods
 STOP_TOP = 8.0                                    # end stop between pack and motor; wires cross over it
 SEAM = 1.0                                        # rear wall of each layer reaches this far past the pack into the other half
 FLAP_Y = 0.6                                      # the two screw flanges reach forward to here
 FLAP_X0, FLAP_X1 = STRIP_X + GAP, 19.6
 POST_X1 = FLAP_X1
+ROOF_X1 = FLAP_X1 + WALL                    # outboard edge of the fixed roof strip, the lid starts here
 FLAP_T = 1.95                                     # lower flange, countersunk heads flush with the belly
 CSK_R, CSK_K = 2.2, 1.2                           # ISO 10642 M2
 FLAP_SCREWS = [((FLAP_X0 + FLAP_X1) / 2, y) for y in (-9.6, -2.6)]
@@ -117,6 +117,8 @@ SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS = 1.75, 0.5, 5.45, 5.75      # CAT, 
 SW_L, SW_W, SW_BODY_L, SW_HOLE = 20.0, 5.8, 10.6, 7.5
 SW_Z = BELLY_Z + 0.6 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
+MOTOR_RIB_Z = SW_SEAT + 2 * WALL                  # ribs beside the motor end flush with the roof of the switch pocket
+SW_X0 = SW_X - SW_L / 2 - GAP - WALL
 SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL           # front face of the switch pocket: the ESC stands against it
 ESC_X, ESC_Y, ESC_Z = 32.0, SW_FRONT + FIT + ESC_H / 2, DECK_Z + FIT + ESC_W / 2
 ESC_RIB_Z = 9.0
@@ -124,7 +126,7 @@ STOP_RISE = 1.6                                   # low end stops, under the wir
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
-RX_X, RX_Y, RX_Z = 31.5, -6.6, DECK_Z + FIT + RX_H / 2
+RX_X, RX_Y, RX_Z = 31.8, -6.6, DECK_Z + FIT + RX_H / 2
 
 # ------------------------------------------------------------------------------------------------ fork plates
 FORK_T = 3.0
@@ -146,9 +148,9 @@ FORK_HOLE = INSERT_L + 0.3
 BOSS = 3.0
 LID_FRONT = {"r": (47.3, -0.4), "l": (35.6, -0.4)}  # as in the photo, not mirrored
 LID_REAR = (33.0, REAR_Y - 2.4)
-LID_IN = (21.4, -10.9)
+LID_IN = {"r": (23.4, -10.9), "l": (17.8, 2.9)}   # the left one clears the receiver so the board lifts out
 INSERT_WALL = 0.95                # least plastic round an insert
-HEAD_ROOM_R, HEAD_ROOM_T = 2.1, 1.5
+HEAD_ROOM_R = 2.1
 BASE_SINK = 2.0                   # cap heads sit flush in the motor mount
 LID_SCREW_L, FORK_SCREW_L, BASE_SCREW_L, SWITCH_SCREW_L = 5.0, 6.0, 6.0, 6.0
 PHASE_HOLE = (4.0, 10.5)          # (y, z) where the weapon leads enter the right pod

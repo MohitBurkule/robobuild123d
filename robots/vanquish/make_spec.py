@@ -90,7 +90,7 @@ join("bell", "wmotor", "shaft", "motor's own 2 mm shaft and bearings carry the b
 
 for s, sx in (("r", 1), ("l", -1)):
     h, lid = f"half_{s}", f"lid_{s}"
-    for n, (x, y) in (("f", P.LID_FRONT[s]), ("b", P.LID_REAR), ("i", P.LID_IN)):
+    for n, (x, y) in (("f", P.LID_FRONT[s]), ("b", P.LID_REAR), ("i", P.LID_IN[s])):
         iid = f"ins_lid_{s}{n}"
         insert(iid, h, [sx * x, y, P.LID_Z0 - P.INSERT_L / 2])
         screw(f"scr_lid_{s}{n}", "M2", P.LID_SCREW_L, [sx * x, y, P.TOP_Z], DOWN, [lid], iid, P.LID_T, "hex1.3")
@@ -141,7 +141,7 @@ def wire(wid, a, b, kind, awg, via=(), **kw):
     wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {}), **kw})
 
 
-lane_y, over_z, turn_x = P.BOX_Y0 + P.WALL + P.LANE_T / 2, P.STOP_TOP + 5.0, P.BAT_HX + 1.2
+lane_y, over_z, turn_x = P.BOX_Y0 + P.WALL + P.LANE_T / 2, P.STOP_TOP + 5.0, P.BAT_HX + 2.0
 
 
 def turn(sx, z=over_z, dx=0.0):
@@ -161,7 +161,7 @@ wire("w_m_r", "rx.m2", "motor_r.terminals", "motor", 26,
      [(-P.RX_X - P.RX_L / 2 - 0.8, P.RX_Y + 4.0, P.RX_Z + 3.0), (-P.RX_X, P.RX_Y + 4.0, over_z), *turn(-1)[::-1], *turn(1)[:1]])
 hy, hz = P.PHASE_HOLE
 wire("w_phase", "wesc.motor", "wmotor.phases", "motor", 20, [(P.FLAP_X1 + 1.2, P.FLAP_Y + 1.6, P.ESC_Z), (P.BAT_HX - 1.0, hy, P.ESC_Z), (P.STRIP_X, hy, hz), (P.X0_R - 1.7, hy, hz), (P.X0_R - 1.7, hy + 3.0, hz + 6.0)],
-     exposed=True, exposed_reason="the motor stands open between the uprights, as on the real robot; the lead runs down the inner face of the right upright, clear of the blade plane")
+     external=True, exposed_reason="the motor stands open between the uprights, as on the real robot; the lead runs down the inner face of the right upright, clear of the blade plane")
 
 spec = {
     "name": "Vanquish", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py",
