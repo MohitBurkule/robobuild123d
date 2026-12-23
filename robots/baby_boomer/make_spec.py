@@ -177,7 +177,7 @@ wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[P.BAT_X, P.BAT_Y, P.
 wire("w_m_lf", "rx_esc.m1", "motor_lf.terminals", "motor", 26)
 wire("w_m_lb", "rx_esc.m1", "motor_lb.terminals", "motor", 26, [[LEFT, FRONT_LANE, OVER], [LEFT, P.ESC_Y, LOW], [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
 wire("w_m_rf", "rx_esc.m2", "motor_rf.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, LOW], [LEFT, FRONT_LANE, LOW], [MID, FRONT_LANE + 1.0, LOW]])
-wire("w_m_rb", "rx_esc.m2", "motor_rb.terminals", "motor", 26, [[LEFT, P.SERVO_Y - P.SERVO_W, LOW], behind[1], behind[0]])
+wire("w_m_rb", "rx_esc.m2", "motor_rb.terminals", "motor", 26, [[LEFT, P.SERVO_Y - P.SERVO_W, LOW], behind[1], [MID, REAR_LANE, P.AXLE_Z]])
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[LEFT, FRONT_LANE, LOW], [LEFT, P.ESC_Y, LOW], [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
 
 spec = {

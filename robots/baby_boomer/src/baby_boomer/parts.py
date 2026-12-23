@@ -40,6 +40,12 @@ def one(shape):
     return s[0]
 
 
+def rounded(r, z0, z1, x, y):
+    """Upright rod with rounded ends (a rounded hole bottom when cut)."""
+    rod = rod_z(r, z0, z1, x, y)
+    return rod.solids()[0].fillet(P.BLEND, rod.edges().filter_by(bd.GeomType.CIRCLE))
+
+
 def pad(x0, x1, y0, y1, z0, z1):
     """Raised pad with soft sides, `x` and `y` limits at the raised face z1."""
     face = bd.Plane((( x0 + x1) / 2, (y0 + y1) / 2, z1), z_dir=(0, 0, math.copysign(1, z0 - z1))) * bd.Rectangle(x1 - x0, y1 - y0)
@@ -116,7 +122,7 @@ def motor_cradles():
     front, rear = motor_pocket(P.AXLE_F), motor_pocket(P.AXLE_R)
     out = post(x0, wall, front[1], P.FRONT_Y - P.WALL + P.EPS, P.LID_Z0)
     out += post(x0, wall, rear[1], P.SCREW_YR + P.BOSS_HY, P.LID_Z0)
-    out += post(x0, wall, front[0] - P.RIB, front[0], P.ESC_SHELF - P.LIFT)
+    out += post(x0, wall, front[0] - P.RIB, front[0], P.ESC_SHELF - P.FIT)
     for y in (P.AXLE_F, P.AXLE_R):
         x1 = P.MOTOR_BACK - P.POCKET
         out += post(x1 - P.WALL, x1, y - P.STOP_W / 2, y + P.STOP_W / 2, P.DECK_Z + P.STOP_H)
@@ -153,14 +159,13 @@ def battery_bay():
 
 def esc_shelf():
     """A post at the middle of the ESC's front and rear edge, each with a shelf and a lip; wires leave on both sides."""
-    x0, x1, shelf = P.ESC_X - P.ESC_POST / 2, P.ESC_X + P.ESC_POST / 2, P.ESC_SHELF - P.LIFT
+    x0, x1, shelf = P.ESC_X - P.ESC_POST / 2, P.ESC_X + P.ESC_POST / 2, P.ESC_SHELF - P.FIT
     right = P.ESC_X + P.ESC_W / 2 + P.POCKET
     out = post(right, right + P.SHELF_W, *P.ESC_STOP_Y, P.ESC_Z)
-    lips = (1, motor_pocket(P.AXLE_F)[0]), (-1, P.ESC_Y - P.ESC_L / 2 - P.POCKET - P.SHELF_W)
+    lips = (1, motor_pocket(P.AXLE_F)[0]), (-1, P.ESC_Y - P.ESC_L / 2 - P.CASE_GAP - P.SHELF_W)
     for s, outer in lips:
         edge = P.ESC_Y + s * P.ESC_L / 2
-        out += post(x0, x1, edge - s * P.SHELF_W, outer, shelf) + post(x0, x1, edge + s * P.POCKET, outer, P.LID_Z0 - P.GAP)
-        out += pad(x0 + P.RUN, x1 - P.RUN, edge - s * P.RUN, edge - s * P.SHELF_W, shelf - P.FIT, P.ESC_SHELF)
+        out += post(x0, x1, edge - s * P.SHELF_W, outer, shelf) + post(x0, x1, edge + s * P.CASE_GAP, outer, P.LID_Z0 - P.GAP)
     return out
 
 
@@ -185,7 +190,9 @@ def switch_pocket():
     nail = bd.Plane.YZ * bd.RectangleRounded(2 * P.NAIL_HY, nail_h, P.BLEND)
     cut += bd.Pos(P.SW_X, P.SW_Y, P.SIDE_Z0) * bd.extrude(nail, P.SIDE_X1 - P.SW_X + P.EPS)
     for s in (1, -1):
-        cut += rod_z(P.M2_TAP / 2, P.SW_SEAT - P.EPS, P.SW_SEAT + P.SWITCH_SCREW_L + P.FIT, P.SW_X, P.SW_Y + s * P.SW_HOLE)
+        end, y = P.SW_SEAT + P.SWITCH_SCREW_L, P.SW_Y + s * P.SW_HOLE
+        cut += rod_z(P.M2_TAP / 2, P.SW_SEAT - P.EPS, end + P.RUN, P.SW_X, y)
+        cut += rounded(P.CHAMBER_R, end, end + P.CHAMBER_H, P.SW_X, y + s * P.FIT)
     return cut
 
 
@@ -209,7 +216,7 @@ def tub_body():
         slot += rod_x(P.SHAFT_SLOT / 2, P.INNER_HW - P.EPS, P.BODY_HW + P.EPS, y, P.AXLE_Z)
         body -= both(slot)
     for x, y in lid_screws():
-        body -= rod_z(P.M3_TAP / 2, P.LID_Z0 - P.M3_LEN, P.LID_Z0 + P.EPS, x, y)
+        body -= rounded(P.M3_TAP / 2, P.LID_Z0 - P.M3_LEN, P.LID_Z0 + P.BLEND, x, y)
     return body - switch_pocket()
 
 
@@ -365,8 +372,10 @@ def horn():
 def block_profile():
     """Side view (y, z): upright top lip, crease, lower half sloping out to the nose."""
     waist_y, waist_z = P.BLOCK_WAIST
-    return side_profile([(P.FRONT_Y, P.BLOCK_Z0), (P.FRONT_Y, P.TOP_Z), (P.BLOCK_LIP_Y, P.TOP_Z), (waist_y, waist_z),
+    solid = side_profile([(P.FRONT_Y, P.BLOCK_Z0), (P.FRONT_Y, P.TOP_Z), (P.BLOCK_LIP_Y, P.TOP_Z), (waist_y, waist_z),
                          (P.BLOCK_NOSE, P.BLOCK_NOSE_Z), (P.BLOCK_NOSE, P.BLOCK_Z0)], P.BLOCK_IN, P.BLOCK_OUT)
+    crease = [e for e in solid.edges().filter_by(bd.Axis.X) if abs(e.center().Z - waist_z) < P.FIT]
+    return solid.solids()[0].fillet(P.CREASE_R, crease)
 
 
 def block_front():
@@ -390,15 +399,16 @@ def fork_slot():
 
 def block_r():
     """Right front block: drops over the tub's tongue, screwed up through it, traps the fork's hook."""
+    # BLEND wider than the tongue all round, so its rounded ceiling edge stays clear and the block seats flat
     body = block_profile() & block_front()
     top = P.BELLY_Z + P.TONGUE_T
-    pocket = span(P.TONGUE_X0 - P.POCKET, P.TONGUE_X1 + P.POCKET, P.FRONT_Y - P.EPS, P.TONGUE_Y + P.POCKET, P.BLOCK_Z0 - P.EPS, top)
-    pocket += span(P.TONGUE_X1, P.TONGUE_X2 + P.WALL, P.FRONT_Y - P.EPS, P.FORK_TAIL[1] + P.POCKET, P.BLOCK_Z0 - P.EPS, top)
+    pocket = span(P.TONGUE_X0 - P.BLEND, P.TONGUE_X1 + P.BLEND, P.FRONT_Y - P.EPS, P.TONGUE_Y + P.BLEND, P.BLOCK_Z0 - P.EPS, top)
+    pocket += span(P.TONGUE_X1, P.TONGUE_X2 + P.WALL, P.FRONT_Y - P.EPS, P.FORK_TAIL[1] + P.BLEND, P.BLOCK_Z0 - P.EPS, top)
     body = blend(one(body - pocket))
     # clear the fillets at the root of the tongue
     root = [e for e in body.edges() if abs(e.center().Y - P.FRONT_Y) < P.FIT and e.center().Z <= top + P.FIT
-            and P.TONGUE_X0 - P.RUN < e.center().X < P.TONGUE_X2 + P.WALL + P.RUN and e.length > P.RUN]
-    body = body.chamfer(P.BLEND_UP + P.POCKET, None, root)
+            and P.TONGUE_X0 - P.WALL < e.center().X < P.TONGUE_X2 + P.WALL + P.RUN and e.length > P.RUN]
+    body = body.chamfer(P.BLEND_UP, None, root)
     for x in P.BLOCK_SCREWS:
         body -= rod_z(P.M25_TAP / 2, top - P.EPS, P.BELLY_Z + P.BLOCK_SCREW_L + P.CHIP_ROOM, x, P.BLOCK_SCREW_Y)
     return one(body - fork_slot())

@@ -311,9 +311,9 @@
      0.0
     ],
     "pivot": [
-     5.53,
+     5.55,
      -2.0,
-     10.55
+     10.2
     ],
     "min": 0.0,
     "max": 80.0,
@@ -364,7 +364,7 @@
    "at": [
     5.2,
     -20.45,
-    18.3
+    18.15
    ],
    "rot": [
     0.0,
@@ -380,7 +380,7 @@
    "at": [
     5.2,
     -10.95,
-    18.3
+    18.15
    ],
    "rot": [
     0.0,
@@ -398,7 +398,7 @@
    "at": [
     -5.2,
     -20.45,
-    18.3
+    18.15
    ],
    "rot": [
     0.0,
@@ -414,7 +414,7 @@
    "at": [
     -5.2,
     -10.95,
-    18.3
+    18.15
    ],
    "rot": [
     0.0,
@@ -572,7 +572,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    22.62,
+    22.6,
     23.6,
     11.3
    ],
@@ -662,7 +662,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    22.62,
+    22.6,
     -29.8,
     11.3
    ],
@@ -804,7 +804,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -22.62,
+    -22.6,
     23.6,
     11.3
    ],
@@ -894,7 +894,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -22.62,
+    -22.6,
     -29.8,
     11.3
    ],
@@ -912,9 +912,9 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    -6.02,
+    -6.0,
     -7.5,
-    10.55
+    10.2
    ],
    "rot": [
     90.0,
@@ -929,9 +929,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    20.96,
+    22.1,
     -3.1,
-    9.55
+    9.2
    ],
    "rot": [
     0.0,
@@ -946,7 +946,7 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -25.87,
+    -25.85,
     3.6,
     14.8
    ],
@@ -963,8 +963,8 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    39.3,
-    -3.4,
+    39.4,
+    -1.3,
     8.45
    ],
    "rot": [
@@ -981,38 +981,6 @@
     0
    ],
    "retained": "screws"
-  },
-  {
-   "id": "ins_switch_0",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    39.3,
-    4.1,
-    8.3
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_switch_1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    39.3,
-    -10.9,
-    8.3
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "retained": "press_fit"
   }
  ],
  "fasteners": [
@@ -1090,7 +1058,7 @@
   },
   {
    "id": "scr_hinge_rb",
-   "designation": "M2x3",
+   "designation": "M2x4",
    "material": "steel",
    "at": [
     5.2,
@@ -1114,7 +1082,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 3.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1124,7 +1092,7 @@
   },
   {
    "id": "scr_hinge_rf",
-   "designation": "M2x3",
+   "designation": "M2x4",
    "material": "steel",
    "at": [
     5.2,
@@ -1148,7 +1116,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 3.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1230,7 +1198,7 @@
   },
   {
    "id": "scr_hinge_lb",
-   "designation": "M2x3",
+   "designation": "M2x4",
    "material": "steel",
    "at": [
     -5.2,
@@ -1254,7 +1222,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 3.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1264,7 +1232,7 @@
   },
   {
    "id": "scr_hinge_lf",
-   "designation": "M2x3",
+   "designation": "M2x4",
    "material": "steel",
    "at": [
     -5.2,
@@ -1288,7 +1256,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 3.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1332,7 +1300,7 @@
   },
   {
    "id": "scr_block_r0",
-   "designation": "M2.5x8",
+   "designation": "M2.5x10",
    "material": "steel",
    "at": [
     17.2,
@@ -1356,7 +1324,7 @@
     "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
@@ -1368,7 +1336,7 @@
   },
   {
    "id": "scr_block_r1",
-   "designation": "M2.5x8",
+   "designation": "M2.5x10",
    "material": "steel",
    "at": [
     25.4,
@@ -1392,7 +1360,7 @@
     "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
@@ -1404,7 +1372,7 @@
   },
   {
    "id": "scr_block_l0",
-   "designation": "M2.5x8",
+   "designation": "M2.5x10",
    "material": "steel",
    "at": [
     -17.2,
@@ -1428,7 +1396,7 @@
     "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
@@ -1440,7 +1408,7 @@
   },
   {
    "id": "scr_block_l1",
-   "designation": "M2.5x8",
+   "designation": "M2.5x10",
    "material": "steel",
    "at": [
     -25.4,
@@ -1464,7 +1432,7 @@
     "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
@@ -1476,11 +1444,11 @@
   },
   {
    "id": "scr_switch_0",
-   "designation": "M2x4",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    39.3,
-    4.1,
+    39.4,
+    6.2,
     6.2
    ],
    "dir": [
@@ -1491,7 +1459,7 @@
    "through": [
     "switch"
    ],
-   "threads_into": "ins_switch_0",
+   "threads_into": "side_block",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1500,21 +1468,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 0.5
-   }
+    "grip": 0.5,
+    "pilot_d": 1.6
+   },
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
   },
   {
    "id": "scr_switch_1",
-   "designation": "M2x4",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    39.3,
-    -10.9,
+    39.4,
+    -8.8,
     6.2
    ],
    "dir": [
@@ -1525,7 +1495,7 @@
    "through": [
     "switch"
    ],
-   "threads_into": "ins_switch_1",
+   "threads_into": "side_block",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1534,13 +1504,15 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 0.5
-   }
+    "grip": 0.5,
+    "pilot_d": 1.6
+   },
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
   }
  ],
  "wires": [
@@ -1561,24 +1533,29 @@
    "slack_mm": 8.0,
    "via": [
     [
-     20.96,
+     22.1,
      -3.1,
-     15.95
+     15.6
     ],
     [
-     6.87,
+     17.6,
+     -20.1,
+     9.2
+    ],
+    [
+     6.85,
      -27.5,
-     7.2
+     6.9
     ],
     [
-     -6.87,
+     -6.85,
      -27.5,
-     7.2
+     6.9
     ],
     [
-     -20.37,
+     -20.35,
      -19.5,
-     7.2
+     6.9
     ]
    ]
   },
@@ -1599,14 +1576,19 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -25.87,
-     3.6,
-     7.2
+     -20.35,
+     17.6,
+     15.25
     ],
     [
-     -20.37,
+     -20.35,
+     3.6,
+     6.9
+    ],
+    [
+     -20.35,
      -19.5,
-     7.2
+     6.9
     ]
    ]
   },
@@ -1619,19 +1601,19 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -25.87,
+     -25.85,
      3.6,
-     7.2
+     6.9
     ],
     [
-     -20.37,
+     -20.35,
      17.6,
-     7.2
+     6.9
     ],
     [
-     6.87,
+     6.85,
      18.6,
-     7.2
+     6.9
     ]
    ]
   },
@@ -1644,19 +1626,19 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -20.37,
+     -20.35,
      -19.5,
-     7.2
+     6.9
     ],
     [
-     -6.87,
+     -6.85,
      -27.5,
-     7.2
+     6.9
     ],
     [
-     6.87,
+     6.85,
      -27.5,
-     7.2
+     11.3
     ]
    ]
   },
@@ -1669,14 +1651,19 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -25.87,
-     3.6,
-     7.2
+     -20.35,
+     17.6,
+     6.9
     ],
     [
-     -20.37,
+     -20.35,
+     3.6,
+     6.9
+    ],
+    [
+     -20.35,
      -19.5,
-     7.2
+     6.9
     ]
    ]
   }
@@ -1866,20 +1853,6 @@
    "reason": "rubber band tyre stretched over the hub rim and glued, as on the real wheels"
   },
   {
-   "a": "ins_switch_0",
-   "b": "side_block",
-   "method": "press_fit",
-   "interference_mm": 0.15,
-   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
-  },
-  {
-   "a": "ins_switch_1",
-   "b": "side_block",
-   "method": "press_fit",
-   "interference_mm": 0.15,
-   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
-  },
-  {
    "a": "servo",
    "b": "tub",
    "method": "interlock",
@@ -1980,18 +1953,6 @@
   {
    "a": "ins_flap",
    "b": "striker",
-   "max_depth_mm": 0.2,
-   "reason": "3.2 mm insert melted into its 2.9 mm bore"
-  },
-  {
-   "a": "ins_switch_0",
-   "b": "side_block",
-   "max_depth_mm": 0.2,
-   "reason": "3.2 mm insert melted into its 2.9 mm bore"
-  },
-  {
-   "a": "ins_switch_1",
-   "b": "side_block",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
   },
