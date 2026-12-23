@@ -6,4 +6,4 @@ Source: AWS (Antweight World Series) fan wiki page `Valkyrie` (https://aws.fando
 - `reference/valkyrie.aws71.webp` — wiki file `File:Valkyrie.aws71.jpg`
 - `reference/valkyrie.aws74.webp` — wiki file `File:Valkyrie.aws74.jpg`
 
-TODO for next agent: build `robots/valkyrie/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+The CAD is in `src/`, `make_spec.py` and `spec.json`; see `DESCRIPTION.md`.
