@@ -62,14 +62,15 @@ STICKER_T = 0.2
 
 
 def eye():
-    """White oval sticker with the pupil's shape left out."""
+    """White oval sticker."""
     (x, y), sk = eyes()
-    return on_lid(x, y, bd.extrude(sk - _pupil_sketch(), STICKER_T))
+    return on_lid(x, y, bd.extrude(sk, STICKER_T))
 
 
 def pupil():
+    """Black pupil stuck on the white oval."""
     (x, y), _ = eyes()
-    return on_lid(x, y, bd.extrude(_pupil_sketch(), STICKER_T))
+    return on_lid(x, y, bd.extrude(bd.Pos(0, 0, STICKER_T) * _pupil_sketch(), STICKER_T))
 
 
 def _pupil_sketch():

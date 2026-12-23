@@ -77,7 +77,8 @@ REAR_Y = -94.0
 
 # side heights
 LID_T = 1.8
-LID_Z = {LID_Y0: NOSE_TOP + LID_T, GUARD_Y0: 40.8, CREASE_Y: 44.0, REAR_Y: 44.6}   # lid top face
+LID_KINK_Y = GUARD_Y0 - 2 * WALL      # the ramp runs on past the guard's front edge, so that corner lies on one plane
+LID_Z = {LID_Y0: NOSE_TOP + LID_T, LID_KINK_Y: 41.9, CREASE_Y: 44.0, REAR_Y: 44.6}   # lid top face
 
 # ------------------------------------------------------------------ guards
 GUARD_T = 2.4

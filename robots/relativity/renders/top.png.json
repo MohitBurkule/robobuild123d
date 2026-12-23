@@ -1,104 +1,155 @@
 {
- "spec": "/tmp/work10_relativity/robots/relativity/spec.json",
- "rendered_at": 1795051911.6056147,
+ "spec": "/home/user/robobuild123d/robots/relativity/spec.json",
+ "rendered_at": 1798061495.2716064,
  "bodies": [
-  "chassis_bottom",
-  "motor_l",
-  "wheel_l",
-  "motor_r",
-  "wheel_r",
-  "battery",
-  "esc",
-  "wesc",
-  "power_switch",
-  "weapon_motor",
-  "weapon",
-  "handle_bar",
-  "handle_l",
-  "handle_r",
-  "wall_l",
-  "wall_r",
-  "eye_l",
+  "tub",
+  "lid",
   "eye_r",
+  "pupil_r",
+  "eye_l",
+  "pupil_l",
+  "blade",
   "hub",
-  "dt_hub_wheel_l",
-  "dt_hub_wheel_r",
-  "dt_shaft_weapon",
-  "dt_hubw_weapon",
-  "dt_strut_eye_l",
-  "dt_strut_eye_r"
+  "weapon_shaft",
+  "weapon_motor_can",
+  "weapon_motor_stator",
+  "nose_bearing",
+  "drive_r",
+  "cam_r0",
+  "foot_r0",
+  "cam_r1",
+  "foot_r1",
+  "cam_r2",
+  "foot_r2",
+  "drive_l",
+  "cam_l0",
+  "foot_l0",
+  "cam_l1",
+  "foot_l1",
+  "cam_l2",
+  "foot_l2",
+  "arm",
+  "horn",
+  "servo",
+  "battery",
+  "weapon_esc",
+  "drive_rx",
+  "switch",
+  "lid_0",
+  "lid_1",
+  "lid_2",
+  "lid_3",
+  "nose_0",
+  "nose_1",
+  "nose_2",
+  "nose_3",
+  "blade_0",
+  "blade_1",
+  "blade_2",
+  "blade_3",
+  "axle_r",
+  "guide_r",
+  "axle_l",
+  "guide_l",
+  "servo_0",
+  "servo_1",
+  "horn_screw"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    17.0,
-    1.0,
-    0.0
+    0.0,
+    -30.9,
+    19.2
    ],
    "to": [
-    27.0,
-    11.0,
-    9.5
-   ]
-  },
-  "w_sw_wesc": {
-   "from": [
-    35.0,
-    11.0,
-    9.5
-   ],
-   "to": [
-    16.5,
-    9.0,
-    0.0
+    -4.0,
+    -44.652613436095464,
+    36.79938367116375
    ]
   },
   "w_sw_esc": {
    "from": [
-    35.0,
-    11.0,
-    9.5
+    4.0,
+    -44.652613436095464,
+    36.79938367116375
    ],
    "to": [
-    -17.0,
-    -12.0,
-    0.0
+    -11.5,
+    -27.6,
+    14.7
    ]
   },
-  "w_esc_ml": {
+  "w_esc_wm": {
    "from": [
-    -25.0,
-    -12.0,
-    0.0
+    11.5,
+    -24.6,
+    14.7
    ],
    "to": [
-    5.549999999999997,
-    -30.0,
-    0.0
+    8.838834764831843,
+    -8.838834764831844,
+    25.35
    ]
   },
-  "w_esc_mr": {
+  "w_sw_rx": {
    "from": [
-    -25.0,
-    20.0,
-    0.0
+    4.0,
+    -44.652613436095464,
+    36.79938367116375
    ],
    "to": [
-    -5.549999999999997,
-    -30.0,
-    0.0
+    5.999999999999999,
+    -89.0,
+    13.9
    ]
   },
-  "w_rx_wesc": {
+  "w_rx_ml": {
    "from": [
-    -17.0,
-    20.0,
-    0.0
+    -5.999999999999999,
+    -57.0,
+    13.9
    ],
    "to": [
-    -6.5,
-    12.0,
-    0.0
+    -1.5,
+    -70.0,
+    35.75
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    -6.000000000000001,
+    -89.0,
+    13.9
+   ],
+   "to": [
+    1.5,
+    -64.0,
+    35.75
+   ]
+  },
+  "w_rx_esc": {
+   "from": [
+    6.000000000000001,
+    -57.0,
+    13.9
+   ],
+   "to": [
+    -11.5,
+    -21.6,
+    14.7
+   ]
+  },
+  "w_rx_servo": {
+   "from": [
+    6.000000000000001,
+    -57.0,
+    13.9
+   ],
+   "to": [
+    -5.8500000000000005,
+    -63.849999999999994,
+    22.7
    ]
   }
  }

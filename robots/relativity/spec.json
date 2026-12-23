@@ -33,14 +33,14 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "solid_fraction": 1.0,
    "label": "one-piece printed tub: nose, electronics bay, foot wells and guards"
   },
   {
    "id": "lid",
    "kind": "structure",
-   "material": "nylon",
+   "material": "petg",
    "process": "fdm",
    "print_orientation": "+z",
    "shape": {
@@ -60,7 +60,7 @@
     0,
     0
    ],
-   "color": "#222428",
+   "color": "#3a3d43",
    "solid_fraction": 1.0,
    "label": "screwed lid with the switch window"
   },
@@ -114,7 +114,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "parent": "lid",
    "label": "googly eye sticker"
   },
@@ -168,7 +168,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "parent": "lid",
    "label": "googly eye sticker"
   },
@@ -254,7 +254,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "weapon",
    "parent": "blade",
    "label": "black anodised clamp disc, also the front skid"
@@ -387,7 +387,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "cam_r",
    "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "joint": {
@@ -430,7 +430,7 @@
     0.0,
     0.0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "role": "foot",
    "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
    "joint": {
@@ -473,7 +473,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "cam_r",
    "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "parent": "cam_r0"
@@ -501,7 +501,7 @@
     0.0,
     0.0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "role": "foot",
    "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
    "joint": {
@@ -544,7 +544,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "cam_r",
    "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "parent": "cam_r0"
@@ -572,7 +572,7 @@
     0.0,
     0.0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "role": "foot",
    "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
    "joint": {
@@ -633,7 +633,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "cam_l",
    "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "joint": {
@@ -676,7 +676,7 @@
     0.0,
     0.0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "role": "foot",
    "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
    "joint": {
@@ -719,7 +719,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "cam_l",
    "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "parent": "cam_l0"
@@ -747,7 +747,7 @@
     0.0,
     0.0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "role": "foot",
    "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
    "joint": {
@@ -790,7 +790,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "rotates_with": "cam_l",
    "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "parent": "cam_l0"
@@ -818,7 +818,7 @@
     0.0,
     0.0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "role": "foot",
    "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
    "joint": {
@@ -861,7 +861,7 @@
     0,
     0
    ],
-   "color": "#17181a",
+   "color": "#2a2c30",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -990,10 +990,10 @@
    "at": [
     0.0,
     -44.0,
-    39.1952
+    39.2127
    ],
    "rot": [
-    -15.1011,
+    -15.1321,
     0.0,
     0.0
    ],
@@ -1008,12 +1008,12 @@
    "at": [
     38.0,
     -43.0,
-    40.1254
+    40.1423
    ],
    "dir": [
     0.0,
-    -0.260523,
-    -0.965468
+    -0.261046,
+    -0.965326
    ],
    "through": [
     "lid"
@@ -1044,12 +1044,12 @@
    "at": [
     -38.0,
     -43.0,
-    40.1254
+    40.1423
    ],
    "dir": [
     0.0,
-    -0.260523,
-    -0.965468
+    -0.261046,
+    -0.965326
    ],
    "through": [
     "lid"
@@ -1769,6 +1769,18 @@
    "reason": "square horn end in the arm's upright slot, clamped by the horn screw"
   },
   {
+   "a": "eye_r",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the lid over its whole face"
+  },
+  {
+   "a": "pupil_r",
+   "b": "eye_r",
+   "method": "glue",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the white oval over its whole face"
+  },
+  {
    "a": "drive_r",
    "b": "tub",
    "method": "interlock",
@@ -1815,6 +1827,18 @@
    "b": "cam_r2",
    "method": "shaft",
    "reason": "foot ring turns on its eccentric, located between its neighbours"
+  },
+  {
+   "a": "eye_l",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the lid over its whole face"
+  },
+  {
+   "a": "pupil_l",
+   "b": "eye_l",
+   "method": "glue",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the white oval over its whole face"
   },
   {
    "a": "drive_l",

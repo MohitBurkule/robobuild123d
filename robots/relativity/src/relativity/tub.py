@@ -25,11 +25,21 @@ def _under_lid():
     return prism_x([(P.REAR_Y, 0)] + line + [(P.LID_Y0 + 0.01, P.NOSE_TOP), (P.NOSE_R, P.NOSE_TOP), (P.NOSE_R, 0)], -TOP, TOP)
 
 
-def _guard_plan():
+def _guard_outline():
     ys = [y for y, _ in P.GUARD_X]
     outer = bd.ThreePointArc(*[(P.guard_face_x(y), y) for y in ys])
     inner = bd.ThreePointArc(*[(P.guard_face_x(y) - P.GUARD_T, y) for y in reversed(ys)])
     return bd.make_face(outer + inner + bd.Line(outer @ 1, inner @ 0) + bd.Line(inner @ 1, outer @ 0))
+
+
+def _guard_front():
+    """Inner corner of the guard's front edge, in plan."""
+    return _guard_outline().vertices().filter_by(lambda v: v.Y > P.GUARD_Y0 - P.PRESS).sort_by(bd.Axis.X)[0]
+
+
+def _guard_plan():
+    """Guard section with that corner eased, so the root rounds can run round it."""
+    return bd.fillet(_guard_front(), P.SKIN)
 
 
 def _guard_with_bosses():
@@ -184,7 +194,7 @@ def _belly_plan():
 
 def _guard_coves():
     """Belly slab with the guard's foot under it, the corner between them rounded all the way round the foot."""
-    foot = bd.fillet(_guard_plan().vertices(), P.SKIN)
+    foot = bd.fillet(_guard_outline().vertices(), P.SKIN)
     z0 = P.GUARD_SIDE[0][1]
     slab = box(0, 2 * P.FLANK_X, 2 * P.REAR_Y, 0, P.BELLY_Z, P.FLOOR_IN)
     piece = slab + bd.Pos(0, 0, z0) * bd.extrude(foot, P.FLOOR_IN - z0)
@@ -193,33 +203,17 @@ def _guard_coves():
     return bd.fillet(root, ROUND) & bd.extrude(_belly_plan(), TOP) & prism_x(P.GUARD_SIDE, 0, TOP)
 
 
-def _cove_bar(length, turn):
-    """Rounded filler for an inside corner that opens by `turn` degrees beyond a right angle: a wall at y = 0 facing +y
-    over a ledge that falls away from it. Runs along x from 0."""
-    t = math.radians(turn)
-    zc = ROUND * (1 / math.cos(t) - math.tan(t))
-    ty, tz = ROUND * (1 - math.sin(t)), zc - ROUND * math.cos(t)
-    block = prism_x([(-P.SKIN, -P.CLR), (-P.SKIN, zc), (0, zc), (ty, tz), (ty, tz - P.CLR)], 0, length)
-    return block - cyl_x(ROUND, ROUND, zc, -1, length + 1)
-
-
 def _lid_corner_cove():
-    """Round where the guard rises from the bay wall beside the lid: along its front edge, round the corner, and back
-    along its inner face."""
-    y, z = P.GUARD_Y0, P.lid_top(P.GUARD_Y0) - P.LID_T
-    x = P.guard_face_x(y) - P.GUARD_T
-    ahead, behind = (P.lid_slope(y + side * P.WALL) for side in (1, -1))
-    yaw = math.degrees(math.atan2(P.guard_face_x(y) - P.guard_face_x(y - P.WALL), P.WALL))
-    corner = bd.Pos(x, y, z)
-    front = corner * bd.Pos(-ROUND, 0, 0) * _cove_bar(P.GUARD_T + 2 * ROUND, -ahead)
-
-    def side(slope, y0, y1):
-        bar = bd.Rot(0, 0, 90 - yaw) * bd.Pos(y0, 0, 0) * _cove_bar(y1 - y0, 0)
-        return corner * bd.Rot(slope, 0, 0) * bar
-    back = side(behind, -2 * P.WALL, ROUND) & box(0, TOP, P.REAR_Y, y, 0, TOP)     # over the web behind the wall too
-    at_corner = front & side(ahead, 0, 2 * ROUND)
-    past = front & box(x, TOP, y - P.WALL, y + P.WALL, 0, TOP)
-    return (back + at_corner + past) & bd.extrude(_belly_plan(), TOP)
+    """Round where the guard rises from the bay wall beside the lid, made on an oversize piece of the lid plane."""
+    guard = _guard_plan()
+    x, y, z = _guard_front().X, P.GUARD_Y0, P.lid_top(P.GUARD_Y0) - P.LID_T
+    tilt = bd.Pos(0, y, z) * bd.Rot(P.lid_slope(y), 0, 0)
+    ledge = tilt * box(0, TOP, P.REAR_Y, -P.REAR_Y, -P.WALL, 0)
+    spot = box(x - 2 * ROUND, TOP, P.LID_KINK_Y, y + 2 * ROUND, z - P.WALL / 2, z + 2 * P.WALL)
+    piece = ledge + bd.extrude(guard, TOP)
+    top = max(ledge.faces(), key=lambda f: f.normal_at().Z)
+    root = [e for e in piece.edges() if top.distance_to(e @ 0.5) < 0.01 and guard.distance_to(bd.Vector((e @ 0.5).X, (e @ 0.5).Y)) < P.PRESS]
+    return bd.fillet(root, ROUND) & bd.extrude(_belly_plan(), TOP) & spot
 
 
 def _drive_rib_plan():

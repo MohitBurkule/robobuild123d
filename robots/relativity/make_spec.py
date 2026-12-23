@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 from relativity import lid as L, params as P  # noqa: E402
 from robot.cad.holes import hole_tool  # noqa: E402
 
-BLACK, DARK, STEEL, WHITE = "#17181a", "#222428", "#8d9196", "#f2f2f0"
+BLACK, DARK, STEEL, WHITE = "#2a2c30", "#3a3d43", "#8d9196", "#f2f2f0"
 SIDES = (("r", 1), ("l", -1))
 ROTOR = "blade"
 
@@ -34,7 +34,7 @@ def body_parts():
     return [
         printed("tub", "structure", solid_fraction=1.0,
                 label="one-piece printed tub: nose, electronics bay, foot wells and guards"),
-        printed("lid", "structure", solid_fraction=1.0, color=DARK, label="screwed lid with the switch window"),
+        printed("lid", "structure", material="petg", solid_fraction=1.0, color=DARK, label="screwed lid with the switch window"),
     ] + stickers()
 
 
@@ -194,6 +194,8 @@ def connections():
         link("arm", "horn", "interlock", "square horn end in the arm's upright slot, clamped by the horn screw"),
     ]
     for s, _ in SIDES:
+        out.append(link(f"eye_{s}", "lid", "glue", "self-adhesive vinyl sticker, stuck flat on the lid over its whole face"))
+        out.append(link(f"pupil_{s}", f"eye_{s}", "glue", "self-adhesive vinyl sticker, stuck flat on the white oval over its whole face"))
         out.append(link(f"drive_{s}", "tub", "interlock", "gearbox sits in the wall block's slot, sill below, lid bed above"))
         for i in range(P.FOOT_N):
             out.append(link(f"cam_{s}{i}", f"drive_{s}", "press_fit", "D-bore pressed on the N10's D-shaft; the flat carries the torque",
