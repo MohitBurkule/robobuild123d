@@ -263,7 +263,7 @@ def build_lid():
     bx, by, bz = P.BAT_AT
     for dy in (-9.5, 3.5):
         lid += rib(bx - 4, bx + 4, by + dy, by + dy + 1.4, bz + P.BAT[2] / 2 + 0.1)
-    for (x, y, zc), h, dys in ((P.RX_AT, P.RX[1] / 2, (-7.0, 4.0)), (P.ESC_AT, P.ESC[1] / 2, (9.4,))):   # the switch sits over the ESC
+    for (x, y, zc), h, dys in ((P.RX_AT, P.RX[1] / 2, (-7.0, 4.0)), (P.ESC_AT, P.ESC[1] / 2, (10.0,))):   # the switch sits over the ESC
         for dy in dys:
             lid += rib(x - 2.0, x + 2.0, y + dy - 0.7, y + dy + 0.7, zc + h + 0.1)
     return lid
