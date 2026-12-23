@@ -1,0 +1,124 @@
+"""Th'UNDER'er: named sizes in mm, measured from the AWS 71 / 72 photos.
+
+Both photos were solved together as pinhole cameras (left/right symmetry + a shared 3D point set, about 3 px error);
+the scale comes from the weapon motor's 16 x 12 mm M2 bolt cross. Frame: x right, z up, wheel centres at z = 0, the
+weapon axis at x = y = 0. +y is the pointed end with the stud; the blade side is -y (the project's camera picks).
+"""
+# --- wheels and floor
+WHEEL_R = 17.6
+TYRE_W = 7.0
+WHEEL_IN = 47.5                 # inner face of the tyre, |x|
+WHEEL_OUT = WHEEL_IN + TYRE_W
+RIM_R = 14.0                    # tyre seat
+RIM_T = 1.5
+LIP_R, LIP_W = RIM_R + 0.8, 0.9
+WEB_T = 1.6
+HUB_R = 3.6
+HUB_IN = 46.7                   # hub boss starts just outside the tub wall
+SPOKES, SPOKE_HOLE_R, SPOKE_PCD_R = 5, 3.3, 8.2
+RIBS, RIB_R = 26, 0.8
+SHAFT_R, SHAFT_FLAT = 1.5, 1.0  # 3 mm D shaft: flat 1.0 mm from the axis
+BORE_FIT = 0.05
+FLOOR_Z = -WHEEL_R
+
+# --- body heights
+WALL = 1.6
+CAV_BOT, CAV_TOP = -5.1, 5.2
+FLOOR_T = 1.4
+BODY_BOT = CAV_BOT - FLOOR_T
+DECK_T = 1.6
+DECK_TOP = CAV_TOP + DECK_T
+
+# --- plan outline, right half, from the photos (x, y); mirrored for the left
+NOSE_Y = -8.7                   # straight blade-side edge
+JOG_X = (32.0, 37.5)            # the edge steps out to the pod mounts
+END_X, END_Y = 46.0, 15.5       # pod-mount block: |x| and |y| ends
+SHOULDER_X = 36.8
+FLANK = ((SHOULDER_X, END_Y), (SHOULDER_X, 32.8), (26.5, 45.2), (19.8, 54.0), (18.2, 61.6), (13.2, 64.2), (5.6, 62.8),
+         (4.6, 67.4))
+OUTLINE_FILLET = 1.0
+
+# --- weapon motor bay
+BELL_R, BELL_GAP = 11.5, 1.2
+BAY_R = BELL_R + BELL_GAP
+BULGE_R = 15.7
+RING_R = BAY_R + WALL
+SKIRT_R, SKIRT_BOT = 16.6, BODY_BOT - 2.4     # ring under the bulge that shields the bell
+MOTOR_HALF = 9.25               # BE1806 body half length (base face to bell face)
+MOTOR_Z = DECK_TOP - MOTOR_HALF
+BELL_FACE = DECK_TOP - 2 * MOTOR_HALF
+LEAD_ANGLE, LEAD_W, LEAD_Z = 48.0, 7.0, 1.0   # phase leads leave the bay here, under the photo's deck slot
+
+# --- motor cap
+CAP_T = 2.7
+CAP_R = 13.7
+LUG_PCR, LUG_R = 15.1, 3.6
+LUG_ANGLES = (90.0, 201.0, 339.0)
+STATOR_X, STATOR_Y = 8.0, 6.0   # BE1806 base cross: M2 on 16 and 12 mm
+
+# --- drive motors (BBB N10)
+GM_FACE = 11.25                 # gearbox face from the motor origin
+GM_BACK = 11.75                 # can back from the origin
+GM_HALF_W = 6.0
+GM_GAP = 0.15
+GM_X = END_X - WALL - GM_FACE - GM_GAP
+GM_BOSS_R = 2.3
+GM_STOP_T, GM_SLOT_W = 1.3, 6.0
+
+# --- screws
+M2_SELFTAP_LEN = 7.0            # depth of the M2 thread holes in the tub
+BOSS_R = 2.8
+DECK_X, DECK_Y = 42.8, 8.6      # screws at the four deck corners
+NOSE_SCREW = (18.4, -6.0)
+STUD_Y, STUD_BOSS_R = 64.6, 3.8
+STUD_TAP_R, STUD_CLEAR_R = 1.25, 1.7
+STUD_LEN, STUD_HEAD_K, SKID_GAP, NUT_T = 30, 1.65, 0.0, 1.8
+
+# --- electronics bays: centre x, y and size x, y
+BAT_AT, BAT_SIZE = (0.0, 49.4), (28.0, 18.0)
+MAL_AT, MAL_SIZE = (16.0, 28.6), (23.0, 16.0)
+WESC_AT, WESC_SIZE = (-12.0, 26.0), (22.0, 11.0)
+SWITCH_AT, SWITCH_SIZE = (-32.9, 14.8 + 0.6), (3.8, 11.8)
+BAY_GAP, RIB_T, RIB_H = 0.2, 1.2, 3.0
+SLOT_L, SLOT_W = 7.4, 2.6       # switch slot in the deck
+VENT_L, VENT_W, VENT_PCR = 6.0, 3.0, 16.2
+
+# --- blade
+BLADE_T = 2.5
+BLADE_R = 45.5
+BLADE_HUB_R = 11.0
+BLADE_TOP = BELL_FACE
+BLADE_Z = BLADE_TOP - BLADE_T / 2
+BLADE_BOLT_PCR, BLADE_BOLT_HOLE = 4.5, 2.5
+SHAFT_CLEAR_R = 1.5
+BLADE_HOLE_PCR, BLADE_HOLE_R = 25.0, 2.8
+BLADE_FILLETS = (6.0, 4.0, 2.5, 1.5, 0.8)
+BLADE_REST = -38.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
+# param: organic hook outline traced from photo 72, hole on the +x axis
+TOOTH = ((9.0, -6.6), (22.0, -7.0), (29.0, -7.6), (34.2, -9.6), (36.4, -13.2), (40.3, -21.1), (43.3, -14.0), (45.0, -6.6),
+         (44.0, 0.6), (39.6, 7.4), (33.4, 11.8), (27.6, 11.2), (22.0, 7.6), (9.0, 6.6))
+# param: end
+TOOTH_TIP = 5                   # index of the one sharp corner
+LOCK_R = BLADE_HOLE_R - 0.2
+
+# --- wheel pods, right side
+POD_TOP, POD_BOT = 11.4, FLOOR_Z + 0.8
+POD_IN = 41.3
+POD_FRONT, POD_REAR = -22.3, 21.6
+POD_WALL = 1.8
+POD_CLEAR = 1.0
+TYRE_CLEAR_R = WHEEL_R + POD_CLEAR
+POD_CAVITY_IN, POD_CAVITY_OUT = END_X + 0.4, WHEEL_OUT + POD_CLEAR
+FOOT_IN = 44.6                  # pod foot below the blade notch
+NOTCH_IN = 45.8
+PLATE_Y = -12.4                 # rear edge of the front top plate
+TONGUE = (52.0, 55.4, -27.2)    # rub strip on the pod face: x0, x1, y; it tapers into the face at the foot
+TONGUE_BEND = -8.0
+CREASE = ((61.8, -14.0, -1.5), (63.4, POD_REAR, 0.0))
+TOP_EDGE = (59.0, PLATE_Y, POD_TOP)
+LOW_EDGE = (60.0, -15.2, POD_BOT)
+CORNER = ((56.4, POD_FRONT), (58.7, -20.8), (60.0, -15.2))
+SIDE = ((POD_FRONT, POD_BOT), (POD_FRONT, POD_TOP), (6.0, POD_TOP), (POD_REAR, 5.6), (POD_REAR, -5.0), (13.0, -10.5),
+        (-2.0, POD_BOT))         # side profile (y, z)
+POD_SCREW_X, POD_SCREW_Z = 44.0, 3.0
+ARM_Z = (-6.4, 5.6)
