@@ -432,7 +432,7 @@ def builtin() -> list[CatalogEntry]:
                      {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, None, {"mount_holes_mm": [[12.1, 0.8, 3.0], [18.1, 0.8, 3.0]], "mount_thread": "M2"}, "#111111"),
         # Removable power link: the red JST RCY plug + receptacle, mated (jst.co.uk pid 12605: 23.3 long, 4.0 thick, 3 A, 2.5 pitch). The
         # 6.6 depth, the smaller plug end and the mass (PA66 + 4 brass crimps) are estimates.
-        CatalogEntry("jst_rcy_pair", "switch", "JST RCY plug + receptacle, mated (23.3 x 6.6 x 4.0), used as removable power link", 0.8, "estimate",
+        CatalogEntry("jst_rcy_pair", "connector", "JST RCY plug + receptacle, mated (23.3 x 6.6 x 4.0), used as removable power link", 0.8, "estimate",
                      union([at(box(16.0, 4.0, 6.6), 3.65, 0, 0), at(box(7.5, 3.4, 5.8), -7.9, 0, 0)]),
                      {"in": [11.65, 0, 0], "out": [-11.65, 0, 0]}, None, {"rated_current_a": 3.0, "mount_holes_mm": []}, "#d8322f",
                      "https://www.jst.co.uk/productSeries.php?pid=12605"),
