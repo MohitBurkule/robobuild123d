@@ -6,7 +6,7 @@ from robot.cad.holes import hole_tool
 
 from . import params as P
 
-ROTOR = "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+ROTOR = ("arm_r", "body", "housing", "shaft", "floor", "motor")  # each sheet is screwed to its gear on the bench, before any of these
 DOWN, UP, LEFT, RIGHT, BACK = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, -1, 0)
 
 
@@ -22,8 +22,9 @@ class Screw:
     into: str            # part that holds the thread
     insert: bool = True  # brass insert in a print; False: tapped metal
     why: str = ""        # reason when the screw is off the usual pattern
-    bench: str = ""      # set when the joint is closed on the bench, before the part goes in the robot
+    before: tuple = ()   # parts fitted after this screw is driven, so they are not in the driver's way
     cbore: float | None = None
+    also: str | None = None  # a second part in the clamped stack, between head and thread
 
     @property
     def face(self):
@@ -67,14 +68,15 @@ def floor():
     for i, (r, a) in enumerate(P.MOTOR_BOLTS):
         for k in (0, 1):
             dx, dy = _polar(r, a + 180 * k)
-            out.append(Screw(f"s_motor{2 * i + k}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.FLOOR_Z), UP, "M2x5", "csk", "floor", P.FLOOR_T,
-                             "motor", insert=False))
+            under = "foot_r" if abs(dx) < P.FOOT_W / 2 else None  # the fore-aft pair also clamps the foot
+            sole = P.FOOT_R_T if under else 0.0
+            out.append(Screw(f"s_motor{2 * i + k}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.FLOOR_Z - sole), UP, "M2x8" if under else "M2x5", "csk",
+                             under or "floor", P.FLOOR_T + sole, "motor", insert=False, also="floor" if under else None))
     leg = sum(P.LEG_Y) / 2
-    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        out.append(Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y + sy * leg, P.FLOOR_Z), UP, "M2x6", "csk", "floor",
-                         P.FLOOR_T, "housing"))
-    out += [Screw(f"s_foot_r{i}", (P.FOOT_R_X, y, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "foot_r")
-            for i, y in enumerate(P.FOOT_R_BOLTS)]
+    out += [Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y - leg, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "housing")
+            for i, sx in enumerate((-1, 1))]
+    out.append(Screw("s_nose", (P.MOTOR_X, P.SHAFT_Y + leg, P.FLOOR_Z - P.FOOT_R_T), UP, "M2x10", "csk", "foot_r", P.FLOOR_T + P.FOOT_R_T, "housing",
+                     also="floor"))
     return out
 
 
@@ -92,8 +94,8 @@ def weapons():
     out = []
     for i in range(P.HUB_BOLTS):
         dy, dz = _polar(P.HUB_BOLT_R, 360 / P.HUB_BOLTS * i + P.RING_PHASE)
-        out.append(Screw(f"s_ring{i}", (P.RING_X + P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), LEFT, "M2x6", "csk", "ring", P.SHEET, "gear_ring", bench=ROTOR))
-        out.append(Screw(f"s_bar{i}", (P.BAR_X - P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), RIGHT, "M2x6", "csk", "bar", P.SHEET, "gear_bar", bench=ROTOR))
+        out.append(Screw(f"s_ring{i}", (P.RING_X + P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), LEFT, "M2x6", "csk", "ring", P.SHEET, "gear_ring", before=ROTOR))
+        out.append(Screw(f"s_bar{i}", (P.BAR_X - P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), RIGHT, "M2x6", "csk", "bar", P.SHEET, "gear_bar", before=ROTOR))
     return out
 
 
@@ -125,7 +127,7 @@ def _length(s):
 def cut(solid, part):
     """Drill `part` for the screws it clamps or holds."""
     for s in all_screws():
-        for name, side in ((s.clamps, "head"), (s.into, "thread")):
+        for name, side in ((s.clamps, "head"), (s.also, "head"), (s.into, "thread")):
             if name == part:
                 solid = solid - _tool(s, side)[0]
     return solid
@@ -141,10 +143,10 @@ def spec():
     for s in all_screws():
         _, rec = _tool(s, "head")
         extra = {"reason": s.why} if s.why else {}
-        if s.bench:
-            extra["waive"] = {"fastener.access": s.bench, "tool_access.driver": s.bench}
+        if s.before:
+            extra["access_before"] = list(s.before)
         key = {"M2": "hex1.3" if s.head != "cap" else "hex1.5", "M3": "hex2.5"}[s.size[:2]]
-        fasteners.append(rec.to_spec(s.id, through=[s.clamps], threads_into=insert_id(s) if s.insert else s.into, tool=key,
+        fasteners.append(rec.to_spec(s.id, through=[s.clamps] + [s.also] * bool(s.also), threads_into=insert_id(s) if s.insert else s.into, tool=key,
                                      material="steel", removable=True, **extra))
         if s.insert:
             mid = [f + a * P.INSERT_L / 2 for f, a in zip(s.face, s.axis)]

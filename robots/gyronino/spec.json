@@ -26,7 +26,7 @@
   {
    "id": "body",
    "kind": "structure",
-   "material": "nylon",
+   "material": "asa",
    "process": "fdm",
    "color": "#e9ece6",
    "label": "white body: two pods round an open bay with the left arm, printed on its left side",
@@ -137,7 +137,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#e9ece6",
-   "label": "floor plate: carries motor, housing and right foot, slides on two rear pads",
+   "label": "floor plate: carries motor, housing and right foot",
    "at": [
     0.0,
     0.0,
@@ -770,7 +770,7 @@
    "at": [
     -15.619585439184567,
     68.0,
-    14.25
+    15.75
    ],
    "rot": [
     0,
@@ -789,7 +789,7 @@
    "at": [
     -15.619585439184567,
     68.0,
-    14.25
+    15.75
    ],
    "rot": [
     0,
@@ -810,7 +810,7 @@
     "pivot": [
      -15.619585439184567,
      68.0,
-     14.25
+     15.75
     ],
     "min": 0,
     "max": 360
@@ -855,7 +855,7 @@
    "at": [
     -30.5,
     11.5,
-    12.399999999999999
+    9.899999999999999
    ],
    "rot": [
     0,
@@ -888,11 +888,11 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     -15.0,
-    8.905953400360422,
-    27.045162862207157
+    8.962509282229307,
+    27.61690466653053
    ],
    "rot": [
-    50.9061,
+    52.5946,
     0.0,
     0
    ],
@@ -906,7 +906,7 @@
    "at": [
     13.0,
     20.0,
-    35.25
+    36.25
    ],
    "rot": [
     0,
@@ -925,7 +925,7 @@
    "at": [
     22.0,
     4.5,
-    9.5
+    7.0
    ],
    "rot": [
     -0.0,
@@ -942,7 +942,7 @@
    "at": [
     22.0,
     29.5,
-    9.5
+    7.0
    ],
    "rot": [
     -0.0,
@@ -959,7 +959,7 @@
    "at": [
     22.0,
     29.5,
-    32.5
+    33.5
    ],
    "rot": [
     -0.0,
@@ -976,7 +976,7 @@
    "at": [
     22.0,
     14.0,
-    32.5
+    33.5
    ],
    "rot": [
     -0.0,
@@ -992,11 +992,11 @@
    "catalog": "heatset_m2_4",
    "at": [
     -45.0,
-    8.052228000232532,
-    27.73881474981107
+    8.088715665954393,
+    28.285099784858406
    ],
    "rot": [
-    -50.9061,
+    -52.5946,
     180.0,
     0
    ],
@@ -1009,11 +1009,11 @@
    "catalog": "heatset_m2_4",
    "at": [
     15.0,
-    8.052228000232532,
-    27.73881474981107
+    8.088715665954393,
+    28.285099784858406
    ],
    "rot": [
-    -50.9061,
+    -52.5946,
     180.0,
     0
    ],
@@ -1026,8 +1026,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -24.6,
-    20.0,
-    35.0
+    23.0,
+    36.0
    ],
    "rot": [
     -0.0,
@@ -1043,8 +1043,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -17.4,
-    20.0,
-    35.0
+    23.0,
+    36.0
    ],
    "rot": [
     -0.0,
@@ -1059,9 +1059,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -28.0,
-    27.0,
-    7.0
+    -22.5,
+    27.5,
+    8.5
    ],
    "rot": [
     -0.0,
@@ -1076,43 +1076,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -6.0,
-    6.5,
-    7.0
-   ],
-   "rot": [
-    -0.0,
-    0.0,
-    0
-   ],
-   "label": "M2 insert",
-   "rotates_with": "fixed"
-  },
-  {
-   "id": "i_floor2",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "at": [
-    -3.0,
+    -9.0,
     27.5,
-    7.0
-   ],
-   "rot": [
-    -0.0,
-    0.0,
-    0
-   ],
-   "label": "M2 insert",
-   "rotates_with": "fixed"
-  },
-  {
-   "id": "i_floor3",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "at": [
-    17.0,
-    14.0,
-    7.0
+    8.5
    ],
    "rot": [
     -0.0,
@@ -1127,9 +1093,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -21.61958543918457,
-    51.35,
-    7.0
+    -21.819585439184568,
+    51.6,
+    8.5
    ],
    "rot": [
     -0.0,
@@ -1144,9 +1110,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -9.619585439184567,
-    51.35,
-    7.0
+    -9.419585439184566,
+    51.6,
+    8.5
    ],
    "rot": [
     -0.0,
@@ -1161,9 +1127,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -21.61958543918457,
-    84.65,
-    7.0
+    -21.819585439184568,
+    84.4,
+    8.5
    ],
    "rot": [
     -0.0,
@@ -1178,43 +1144,9 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -9.619585439184567,
-    84.65,
-    7.0
-   ],
-   "rot": [
-    -0.0,
-    0.0,
-    0
-   ],
-   "label": "M2 insert",
-   "rotates_with": "fixed"
-  },
-  {
-   "id": "i_foot_r0",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "at": [
-    1.2000000000000002,
-    56.0,
-    7.0
-   ],
-   "rot": [
-    -0.0,
-    0.0,
-    0
-   ],
-   "label": "M2 insert",
-   "rotates_with": "fixed"
-  },
-  {
-   "id": "i_foot_r1",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "at": [
-    1.2000000000000002,
-    68.0,
-    7.0
+    -9.419585439184566,
+    84.4,
+    8.5
    ],
    "rot": [
     -0.0,
@@ -1282,7 +1214,7 @@
    "at": [
     -46.0,
     40.0,
-    9.0
+    7.0
    ],
    "rot": [
     -0.0,
@@ -1299,7 +1231,7 @@
    "at": [
     -46.0,
     49.0,
-    9.0
+    7.0
    ],
    "rot": [
     -0.0,
@@ -1460,7 +1392,7 @@
    "at": [
     5.5,
     20.0,
-    35.0
+    36.0
    ],
    "rot": [
     -0.0,
@@ -1477,7 +1409,7 @@
    "at": [
     20.5,
     20.0,
-    35.0
+    36.0
    ],
    "rot": [
     -0.0,
@@ -1495,7 +1427,7 @@
    "at": [
     26.4,
     4.5,
-    9.5
+    7.0
    ],
    "dir": [
     -1.0,
@@ -1531,7 +1463,7 @@
    "at": [
     26.4,
     29.5,
-    9.5
+    7.0
    ],
    "dir": [
     -1.0,
@@ -1567,7 +1499,7 @@
    "at": [
     26.4,
     29.5,
-    32.5
+    33.5
    ],
    "dir": [
     -1.0,
@@ -1603,7 +1535,7 @@
    "at": [
     26.4,
     14.0,
-    32.5
+    33.5
    ],
    "dir": [
     -1.0,
@@ -1638,13 +1570,13 @@
    "designation": "M2x6",
    "at": [
     -45.0,
-    4.9478,
-    30.2612
+    4.9113,
+    30.7149
    ],
    "dir": [
     0.0,
-    0.776114,
-    -0.630593
+    0.794358,
+    -0.60745
    ],
    "through": [
     "rear_plate"
@@ -1674,13 +1606,13 @@
    "designation": "M2x6",
    "at": [
     15.0,
-    4.9478,
-    30.2612
+    4.9113,
+    30.7149
    ],
    "dir": [
     0.0,
-    0.776114,
-    -0.630593
+    0.794358,
+    -0.60745
    ],
    "through": [
     "rear_plate"
@@ -1710,8 +1642,8 @@
    "designation": "M2x6",
    "at": [
     -24.6,
-    20.0,
-    39.0
+    23.0,
+    40.0
    ],
    "dir": [
     0.0,
@@ -1746,8 +1678,8 @@
    "designation": "M2x6",
    "at": [
     -17.4,
-    20.0,
-    39.0
+    23.0,
+    40.0
    ],
    "dir": [
     0.0,
@@ -1781,9 +1713,9 @@
    "id": "s_floor0",
    "designation": "M2x6",
    "at": [
-    -28.0,
-    27.0,
-    2.0
+    -22.5,
+    27.5,
+    4.5
    ],
    "dir": [
     0.0,
@@ -1809,7 +1741,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -1819,9 +1751,9 @@
    "id": "s_floor1",
    "designation": "M2x6",
    "at": [
-    -6.0,
-    6.5,
-    2.0
+    -9.0,
+    27.5,
+    4.5
    ],
    "dir": [
     0.0,
@@ -1847,83 +1779,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_floor2",
-   "designation": "M2x6",
-   "at": [
-    -3.0,
-    27.5,
-    2.0
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "i_floor2",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "head",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 3.0
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_floor3",
-   "designation": "M2x6",
-   "at": [
-    17.0,
-    14.0,
-    2.0
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "i_floor3",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "head",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -1935,7 +1791,7 @@
    "at": [
     -9.6196,
     68.0,
-    2.0
+    4.5
    ],
    "dir": [
     0.0,
@@ -1961,7 +1817,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -1973,7 +1829,7 @@
    "at": [
     -21.6196,
     68.0,
-    2.0
+    4.5
    ],
    "dir": [
     0.0,
@@ -1999,7 +1855,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2007,11 +1863,11 @@
   },
   {
    "id": "s_motor2",
-   "designation": "M2x5",
+   "designation": "M2x8",
    "at": [
     -15.6196,
     76.0,
-    2.0
+    1.5
    ],
    "dir": [
     0.0,
@@ -2019,13 +1875,14 @@
     1.0
    ],
    "through": [
+    "foot_r",
     "floor"
    ],
    "threads_into": "motor",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 8.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
@@ -2037,7 +1894,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 5.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2045,11 +1902,11 @@
   },
   {
    "id": "s_motor3",
-   "designation": "M2x5",
+   "designation": "M2x8",
    "at": [
     -15.6196,
     60.0,
-    2.0
+    1.5
    ],
    "dir": [
     0.0,
@@ -2057,13 +1914,14 @@
     1.0
    ],
    "through": [
+    "foot_r",
     "floor"
    ],
    "threads_into": "motor",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 8.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
@@ -2075,7 +1933,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 5.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2085,9 +1943,9 @@
    "id": "s_house0",
    "designation": "M2x6",
    "at": [
-    -21.6196,
-    51.35,
-    2.0
+    -21.8196,
+    51.6,
+    4.5
    ],
    "dir": [
     0.0,
@@ -2113,7 +1971,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2123,9 +1981,9 @@
    "id": "s_house1",
    "designation": "M2x6",
    "at": [
-    -9.6196,
-    51.35,
-    2.0
+    -9.4196,
+    51.6,
+    4.5
    ],
    "dir": [
     0.0,
@@ -2151,7 +2009,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2161,9 +2019,9 @@
    "id": "s_house2",
    "designation": "M2x6",
    "at": [
-    -21.6196,
-    84.65,
-    2.0
+    -21.8196,
+    84.4,
+    4.5
    ],
    "dir": [
     0.0,
@@ -2189,7 +2047,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2199,9 +2057,9 @@
    "id": "s_house3",
    "designation": "M2x6",
    "at": [
-    -9.6196,
-    84.65,
-    2.0
+    -9.4196,
+    84.4,
+    4.5
    ],
    "dir": [
     0.0,
@@ -2227,83 +2085,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 3.0
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_foot_r0",
-   "designation": "M2x6",
-   "at": [
-    1.2,
-    56.0,
-    2.0
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "i_foot_r0",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "head",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 3.0
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_foot_r1",
-   "designation": "M2x6",
-   "at": [
-    1.2,
-    68.0,
-    2.0
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "i_foot_r1",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "head",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 3.0
+    "grip": 2.0
    },
    "tool": "hex1.3",
    "material": "steel",
@@ -2423,7 +2205,7 @@
    "at": [
     -53.0,
     40.0,
-    9.0
+    7.0
    ],
    "dir": [
     1.0,
@@ -2461,7 +2243,7 @@
    "at": [
     -53.0,
     49.0,
-    9.0
+    7.0
    ],
    "dir": [
     1.0,
@@ -2909,7 +2691,7 @@
    "at": [
     5.5,
     20.0,
-    37.5
+    38.5
    ],
    "dir": [
     0.0,
@@ -2945,7 +2727,7 @@
    "at": [
     20.5,
     20.0,
-    37.5
+    38.5
    ],
    "dir": [
     0.0,
@@ -2981,7 +2763,13 @@
    "a": "floor",
    "b": "motor",
    "method": "screw",
-   "reason": "4x M2x5 csk screws clamp floor to motor"
+   "reason": "2x M2x5 csk screws clamp floor to motor"
+  },
+  {
+   "a": "foot_r",
+   "b": "motor",
+   "method": "screw",
+   "reason": "2x M2x8 csk screws clamp foot_r to motor"
   },
   {
    "a": "arm_r",
@@ -3066,20 +2854,6 @@
    "interference_mm": 0.15
   },
   {
-   "a": "i_floor2",
-   "b": "body",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its boss in the print",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "i_floor3",
-   "b": "body",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its boss in the print",
-   "interference_mm": 0.15
-  },
-  {
    "a": "i_house0",
    "b": "housing",
    "method": "press_fit",
@@ -3103,20 +2877,6 @@
   {
    "a": "i_house3",
    "b": "housing",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its boss in the print",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "i_foot_r0",
-   "b": "foot_r",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its boss in the print",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "i_foot_r1",
-   "b": "foot_r",
    "method": "press_fit",
    "reason": "heat-set insert melted into its boss in the print",
    "interference_mm": 0.15
@@ -3430,7 +3190,8 @@
    "to": "motor.phases",
    "awg": 22,
    "kind": "motor",
-   "slack_mm": 10
+   "slack_mm": 10,
+   "rotor_ok": "the last mm are the motor's own leads: they leave its base 1.75 mm under the bell, as on every BE1806"
   }
  ],
  "reference": [

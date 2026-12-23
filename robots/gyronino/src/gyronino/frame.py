@@ -44,11 +44,16 @@ def _arm_window(outline, rim):
 def body():
     outer = prism(_profile(), P.X_L, P.X_R) - _slot()
     cavity = prism(_profile(P.WALL), P.X_L + P.WALL, P.X_R) - _slot(P.WALL)
-    shell = outer - cavity + [b & outer for b in _bosses("body")]
+    x0, x1 = P.FLOOR_X
+    y, z = (P.FLOOR_Y[0], P.DEPTH), P.FLOOR_Z + P.FLOOR_T
+    step = block((x0 - P.SLIDE, x1 + P.SLIDE), (y[0] - P.SLIDE, BIG), (0, z))
+    lid = block((x0 - P.WALL, x1 + P.WALL), (y[0] - P.WALL, y[1]), (P.Z0, z + P.WALL))
+    skids = [block((x - P.SKID / 2, x + P.SKID / 2), (0, P.SKID), (0, P.Z0)) for x in P.SKID_X]
+    shell = outer - (cavity - lid) - step + skids + [b & outer for b in _bosses("body")]
     outline = _arm_outline((P.Z0, P.Z1))
     foot_pad = [(P.DEPTH - P.WALL, P.Z0), (P.FOOT_L_Y[1], P.Z0), (P.FOOT_L_Y[1], P.Z0 + P.FOOT_H), (P.DEPTH - P.WALL, P.Z0 + P.FOOT_H + 6)]
     arm = prism(outline - _arm_window(outline, 5.0), P.X_L, P.X_L + P.ARM_L_T) + prism(foot_pad, P.X_L, P.X_L + P.ARM_L_T)
-    tip = rod(P.ARM_TIP_R, P.X_L, P.ARM_L_X, P.SHAFT_Y, P.SHAFT_Z)
+    tip = rod(P.CAP_R, P.X_L, P.ARM_L_X, P.SHAFT_Y, P.SHAFT_Z)
     shaft = rod(P.SHAFT_D / 2, P.SHAFT_X[0], 0, P.SHAFT_Y, P.SHAFT_Z)
     sx, sy = P.SWITCH_AT
     w, d = P.SWITCH_BODY
@@ -80,9 +85,10 @@ def rear_plate():
 def floor():
     z = (P.FLOOR_Z, P.FLOOR_Z + P.FLOOR_T)
     x0, x1 = P.FLOOR_X
-    plate = block((x0, P.FLOOR_X1), (0, P.FLOOR_Y1), z) + block((x0, x1), (0, P.FOOT_R_Y[1]), z) + block((x0, P.X_R - P.WALL), (0, P.DEPTH), z)
-    for x in P.SKID_X:
-        plate += block((x - P.SKID / 2, x + P.SKID / 2), (0, P.SKID), (0, P.FLOOR_Z))
+    y0, y1 = P.FLOOR_Y
+    nose = P.HOUSE_W / 2 + P.SLIDE
+    corners = [(x0, y0), (x1, y0), (x1, P.SHAFT_Y), (P.MOTOR_X + nose, y1), (P.MOTOR_X - nose, y1), (x0, P.SHAFT_Y)]
+    plate = bd.Pos(0, 0, z[0]) * bd.extrude(bd.make_face(bd.Polyline(*corners, close=True)), z[1] - z[0])
     hub = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(P.MOTOR_HUB_R, BIG)
     windows = [block(wx, wy, (0, BIG)) for wx, wy in P.FLOOR_WINDOWS]
     return plate - hub - windows
@@ -97,17 +103,17 @@ def horns():
     return base
 
 
-def _foot(root_x, root_y, tip, z0):
-    """Straight root on its seat (z0), then a taper to the point that touches the floor."""
+def _foot(root_x, root_y, tip, z0, sole=None):
+    """Straight root on its seat (z0, `sole` thick), then a full-height taper to the point that touches the floor."""
     w, h, t = P.FOOT_W, P.FOOT_H, P.FOOT_TIP_W
-    root = block((root_x - w / 2, root_x + w / 2), root_y, (z0, z0 + h))
+    root = block((root_x - w / 2, root_x + w / 2), root_y, (z0, z0 + (sole or h)))
     back = bd.Plane.XZ.offset(-root_y[1]) * bd.Pos(root_x, z0 + h / 2) * bd.Rectangle(w, h)
     point = bd.Plane.XZ.offset(-tip[1]) * bd.Pos(tip[0], t / 4) * bd.Rectangle(t, t / 2)
     return root + bd.loft([back, point])
 
 
 def foot_r():
-    return _foot(P.FOOT_R_X, P.FOOT_R_Y, P.FOOT_R_TIP, P.FLOOR_Z + P.FLOOR_T)
+    return _foot(P.MOTOR_X, P.FOOT_R_Y, P.FOOT_R_TIP, P.FLOOR_Z - P.FOOT_R_T, P.FOOT_R_T)
 
 
 def foot_l():

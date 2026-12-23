@@ -37,11 +37,11 @@ def bought(pid, kind, catalog, at, label, rot=(0, 0, 0), **kw):
 def frame():
     still = {"rotates_with": "fixed"}
     return [
-        printed("body", "structure", WHITE, "+x", "white body: two pods round an open bay with the left arm, printed on its left side", **still),
+        printed("body", "structure", WHITE, "+x", "white body: two pods round an open bay with the left arm, printed on its left side", material="asa", **still),
         printed("arm_r", "structure", WHITE, "+x", "right arm: gusset from the front of the box to the shaft, hooked over its top edge", **still),
         printed("end_plate", "armor", ORANGE, "+x", "orange end plate: closes the right pod", **still),
         printed("rear_plate", "armor", ORANGE, "+z", "orange rear plate on the cut rear corner", **still),
-        printed("floor", "structure", WHITE, "+z", "floor plate: carries motor, housing and right foot, slides on two rear pads", **still),
+        printed("floor", "structure", WHITE, "+z", "floor plate: carries motor, housing and right foot", **still),
         printed("housing", "structure", ORANGE, "+x", "orange bridge over the motor: holds the middle of the shaft between the two gears", **still),
         printed("horns", "other", PALE, "+z", "two horns: with the ring they carry the robot when it is upside down", material="petg", **still),
         printed("foot_r", "other", BLUE, "+z", "right foot", **still),
@@ -159,7 +159,8 @@ def main():
         "gears": [{"a": "pinion", "b": g, "teeth_a": P.Z_PINION, "teeth_b": P.Z_GEAR, "module": P.MODULE} for g in ("gear_ring", "gear_bar")],
         "wires": [wire("w_bat_sw", "battery.xt30", "switch.in", 22, "power"), wire("w_sw_esc", "switch.out", "weapon_esc.bat", 22, "power"),
                   wire("w_sw_rx", "switch.out", "rx.bat", 26, "power"), wire("w_sig", "rx.wpn", "weapon_esc.rx", 28, "signal"),
-                  wire("w_motor", "weapon_esc.motor", "motor.phases", 22, "motor")],
+                  wire("w_motor", "weapon_esc.motor", "motor.phases", 22, "motor",
+                       rotor_ok="the last mm are the motor's own leads: they leave its base 1.75 mm under the bell, as on every BE1806")],
         "reference": [{"image": f"reference/gyronino.aws{n}.webp", "mask": f"reference/gyronino.aws{n}_mask.png", "view": "iso", "approximate": True}
                       for n in (72, 74, 76)],
     }

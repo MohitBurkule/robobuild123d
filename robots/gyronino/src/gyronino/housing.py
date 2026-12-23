@@ -18,7 +18,7 @@ def housing():
     window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
     window -= [bd.Rot(0, 0, a) * bd.Pos(leg1 / 2, 0) * bd.Rectangle(leg1, P.HOUSE_SPOKE) for a in (90, 210, 330)]
     web -= prism(bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * window, P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
-    base = block((P.MOTOR_X - P.HOUSE_BASE_X, P.MOTOR_X + P.HOUSE_BASE_X), (P.SHAFT_Y - leg1, P.SHAFT_Y + leg1), (SEAT_Z, SEAT_Z + P.HOUSE_BASE_H))
+    base = block((P.MOTOR_X - P.HOUSE_BASE_X, P.MOTOR_X + P.HOUSE_BASE_X), (P.SHAFT_Y - leg1, P.SHAFT_Y - leg0 / 2), (SEAT_Z, SEAT_Z + P.HOUSE_BASE_H))
     bell = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(leg0, 2 * P.PINION_TOP)
     boss = rod(P.HOUSE_WINDOW[0], P.MOTOR_X - P.BOSS_HALF, P.MOTOR_X + P.BOSS_HALF, P.SHAFT_Y, P.SHAFT_Z)
     bore = rod(P.SHAFT_D / 2 + P.SLIDE, P.X_L, P.X_R, P.SHAFT_Y, P.SHAFT_Z)
