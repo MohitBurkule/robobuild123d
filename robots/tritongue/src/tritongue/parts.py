@@ -1,5 +1,5 @@
 """Tritongue parts, one function per made part."""
-from math import cos, radians, sin
+from math import atan2, cos, degrees, hypot, radians, sin
 
 import build123d as bd
 
@@ -154,7 +154,7 @@ def posts():
     (y0, z0), (y1, z1), (y2, z2) = P.PLATE_SCREWS
     return [disc(r, at) for at in P.PLATE_SCREWS] + [
         rect(y0 - r, y0 + r + 2, z0 - r, z0 + 2 * r), rect(y0, y0 + 2 * r, z0 - r, z0 + r),
-        rect(y1 - r, y1 + r, z1 - 2 * r, z1), rect(y1, y1 + 2 * r, z1 - 2 * r, z1 + r), rect(y2 - r, y2 + r, z2, z2 + 2 * r)]
+        rect(y1 - r, y1 + r, z1 - 2 * r, z1 + r), rect(y1, y1 + 2 * r, z1 - 2 * r, z1 + r), rect(y2 - r, y2 + r, z2, z2 + 2 * r)]
 
 
 def blended(shapes, radii):
@@ -214,7 +214,7 @@ def tube_section():
 
 
 def shell():
-    x, (b0, b1) = P.PLATE_X0 - P.EPS, P.BULK_X
+    x, (b0, b1) = P.PLATE_X0 - P.JOINT_GAP, P.BULK_X
     body = along_x(tube_section(), -x, x) - hollow(x + 1, b1) - hollow(-x - 1, b0) - wire_gap()
     body += along_x(blended(battery_ribs(), (P.BAT_SOFT_R, P.BAT_SOFT_R / 2)), *P.RIB_X)
     posts_2d = blended(posts(), (P.SOFT_R, P.SOFT_R / 2))
@@ -332,15 +332,23 @@ def pulley():
 
 
 def belt():
-    """Stretched O-ring in world coordinates."""
+    """Stretched O-ring in world coordinates: two straight runs and a piece of torus round each pulley."""
     up0, up1, lo0, lo1 = P.belt_tangents()
-    uy, uz = P.MOTOR_Y / P.CENTRES, (P.MOTOR_Z - P.AXLE_Z) / P.CENTRES
-    far0 = (-uy * P.BELT_R1, P.AXLE_Z - uz * P.BELT_R1)
-    far1 = (P.MOTOR_Y + uy * P.BELT_R2, P.MOTOR_Z + uz * P.BELT_R2)
-    path = bd.Wire([bd.Line(up0, up1), bd.ThreePointArc(up1, far1, lo1), bd.Line(lo1, lo0), bd.ThreePointArc(lo0, far0, up0)])
-    path = bd.Pos(P.BELT_X, 0, 0) * (YZ * path)
-    plane = bd.Plane(origin=path.position_at(0), z_dir=path.tangent_at(0))
-    return bd.Solid.sweep(bd.Face(bd.Wire(bd.Edge.make_circle(P.BELT_CS / 2, plane))), path)
+    hub0, hub1 = (0, P.AXLE_Z), (P.MOTOR_Y, P.MOTOR_Z)
+
+    def section(at, normal):
+        plane = bd.Plane(origin=(P.BELT_X, *at), z_dir=(0, *normal))
+        return bd.Face(bd.Wire(bd.Edge.make_circle(P.BELT_CS / 2, plane)))
+
+    def run(a, b):
+        way = (b[0] - a[0], b[1] - a[1])
+        return bd.extrude(section(a, way), hypot(*way), dir=(0, *way))
+
+    def wrap(a, b, hub):
+        turn = degrees(atan2(b[1] - hub[1], b[0] - hub[0]) - atan2(a[1] - hub[1], a[0] - hub[0])) % 360
+        arm = (a[0] - hub[0], a[1] - hub[1])
+        return bd.revolve(section(a, (-arm[1], arm[0])), bd.Axis((0, *hub), (1, 0, 0)), turn)
+    return one(run(up0, up1) + wrap(up1, lo1, hub1) + run(lo1, lo0) + wrap(lo0, up0, hub0))
 
 
 # ------------------------------------------------------------------------------------------------ wheels (frame: right wheel, its axis)

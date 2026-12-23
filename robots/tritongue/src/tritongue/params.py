@@ -7,6 +7,7 @@ Everything inside the shell is in no photo and is our own layout.
 from math import asin, atan, cos, degrees, hypot, pi, radians, sin
 
 EPS = 0.05
+JOINT_GAP = 0.01             # drawn between screwed faces
 FIT = 0.2
 SOFT_R = 1.1                 # inside corners of every print
 SOFT_END = 1.05              # the same where a pocket ends on the bulkhead
@@ -39,7 +40,7 @@ def belly_z(y):
 
 # ---- drum
 CORE_R, CORE_MID_R, CORE_WALL = 10.5, 8.4, 1.6
-CORE_X = PLATE_X0 - 1.2
+CORE_X = PLATE_X0 - 1.1
 SLEEVE_R, SLEEVE_X = 10.7, (-25.0, 22.5)
 LOBE_TIP_R, LOBE_W, LOBE_T = 25.5, 37.0, 10.0
 LOBE_CORNER, LOBE_ROUND, LOBE_ROOT_R = 12.0, 3.5, 1.5
@@ -59,8 +60,8 @@ NUT_T = 2.4
 AXLE_END = -(CLAMP_X + NUT_T + 0.4)
 
 # ---- belt: one round O-ring on the left end of the drum
-BELT_X, BELT_CS, BELT_ID = -28.3, 1.5, 38.0
-GROOVE_W, GROOVE_R = 2.2, 8.9
+BELT_X, BELT_CS, BELT_ID = -28.0, 1.5, 38.0
+GROOVE_W, GROOVE_R = 2.0, 8.9
 PULLEY_GROOVE_R, PULLEY_R = 3.45, 5.2
 BELT_R1, BELT_R2 = GROOVE_R + BELT_CS / 2 + EPS, PULLEY_GROOVE_R + BELT_CS / 2 + EPS
 REDUCTION = BELT_R1 / BELT_R2
@@ -122,7 +123,7 @@ BAT_Z0 = belly_z(BAT_Y1) + SHELL_INSET + WALL + BAT_AIR
 BAT_Z1 = BAT_Z0 + BAT[2]
 RIB = 1.2
 LIP_REAR, LIP_FRONT = 3.6, 2.8
-RIB_X = (BULK_X[1] + 2.0, 27.0)         # ribs stop short of bulkhead and plate: no notch at a joint
+RIB_X = (BULK_X[1] + 2.0, 18.0)         # ribs stop short of bulkhead and screw posts: no notch at a joint
 
 
 def on_drum(r, deg):
@@ -142,7 +143,7 @@ def belt_tangents():
     out = []
     for s in (1, -1):
         ny, nz = s * uz, -s * uy
-        dy, dz = ny * cos(a) - uy * sin(a), nz * cos(a) - uz * sin(a)
+        dy, dz = ny * cos(a) + uy * sin(a), nz * cos(a) + uz * sin(a)
         out += [(dy * BELT_R1, AXLE_Z + dz * BELT_R1), (MOTOR_Y + dy * BELT_R2, MOTOR_Z + dz * BELT_R2)]
     return out
 
