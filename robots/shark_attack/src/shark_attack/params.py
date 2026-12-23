@@ -1,0 +1,187 @@
+"""Shark Attack dimensions. MASTERS come from the photos, the catalogue or the rules; RELATIONS follow from them.
+
+Frame: +X robot right, +Y forward, +Z up, floor at Z = 0, arm lying at rest. Millimetres, degrees.
+PHOTO masters come from one camera + shape solve over the three AWS photos (reference/cameras.json). Scale: the front
+plate is as wide as the 4 inch cube allows; that also gives the right size for the M2 heads and makes the robot with its
+arm down and forks on exactly one cube long.
+"""
+import math
+
+from robot import catalog
+from robot.cad import fastener_catalog as fc
+
+# ================================================================================================= MASTERS
+PLATE_BOT = (50.5, 56.3, 0.8)       # PHOTO: lower outer corner of the front plate (x, y, z)
+PLATE_TOP = (42.3, 34.8, 24.3)      # PHOTO: upper outer corner
+PLATE_T = 2.5                       # PHOTO: seen on the plate's end
+NOTCH = (11.2, 10.5, 19.8)          # PHOTO: half width at the top, half width at the bottom, floor height
+PLATE_SCREWS = ((20.7, 18.0), (20.7, 13.9))     # PHOTO: |x|, z on the plate face
+HUMP_X = (10.5, 33.5, 37.0)         # PHOTO: inner face, outer top edge, outer foot
+HUMP_Y = (-11.2, -9.4, 32.2, 33.4)  # PHOTO: rear foot, rear top, front top, front foot
+HUMP_Z = 33.0                       # PHOTO: hump roof
+LID_SCREW = (38.6, 29.7)            # PHOTO: front lid screws
+PAD_TOP = 27.6                      # PHOTO: seat of the front lid screws
+HINGE = (26.3, 25.3)                # PHOTO: arm pivot (y, z)
+KNUCKLE_R = 5.7                     # PHOTO: three discs on the pivot
+MID = (-4.5, 25.8)                  # PHOTO: front blade screw
+MID_R = 3.8
+REAR = (-27.6, 25.0)                # PHOTO: rear blade screw
+REAR_R = 3.9
+PANEL_TOP, PANEL_BOT = 23.0, 2.2    # PHOTO: clear side panels
+PANEL_X = 43.0                      # PHOTO: outside of the side panels
+PANEL_CORNER_Y = -8.4               # PHOTO: the panel folds in by 45 degrees here ...
+PANEL_FOLD = 8.0                    # ... for this far along x and y
+PANEL_SCREWS = ((14.6, 7.8), (31.2, 6.8))       # PHOTO: (y, z), aws72 / aws74
+PANEL_CHAMFER_Z, PANEL_CHAMFER_Y = 15.5, 31.0   # PHOTO: upper front corner cut off
+TINE_X, TINE_W = (14.9, 40.8), 10.6             # PHOTO: centres and width of the four clear forks
+TINE_TIP_Y = 69.0                   # PHOTO
+BARB_X, BARB_T = 25.0, 2.5          # PHOTO: grey barbed forks of aws76
+BARB_SLOT_Z = 12.8                  # PHOTO: top of the slot they stand in
+
+MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
+BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
+WHEEL_D, WHEEL_W = 20.0, 8.0
+
+BELLY_Z = 2.4           # ground clearance under the tub floor
+FLOOR_T = 1.4
+WALL = 1.5
+RIB = 1.6
+LID_T = 1.6
+HUMP_T = 1.4
+PANEL_T = 1.5           # polycarbonate sheet
+COMB_T = 1.5            # polycarbonate sheet
+BLADE_T = 2.0           # polycarbonate sheet
+GAP = 0.3               # printed slip gap per side
+RUN = 1.0               # running clearance
+STRIKE_DEG = 180.0      # arm travel, rest to strike
+
+# =============================================================================================== RELATIONS
+SLOPE = math.atan2(PLATE_TOP[2] - PLATE_BOT[2], PLATE_BOT[1] - PLATE_TOP[1])      # plate against the floor
+PLATE_IN = (0.0, -math.sin(SLOPE), -math.cos(SLOPE))        # into the robot, normal to the plate
+UP_SLOPE = (-math.cos(SLOPE), math.sin(SLOPE))
+FLOOR_Z = BELLY_Z + FLOOR_T
+TUB_TOP = 24.5                      # lid seat, just above the plate's top edge
+TUB_X = PANEL_X - PANEL_T
+PLAN_CUT = PANEL_T * math.tan(math.radians(22.5))           # mitre of a 45 degree fold
+
+
+def plate(z, depth=0.0):
+    """World (y, z) on the plate: the face point at height z, moved `depth` into the robot along the normal."""
+    y = PLATE_BOT[1] - (z - PLATE_BOT[2]) / math.tan(SLOPE)
+    return (y + depth * PLATE_IN[1], z + depth * PLATE_IN[2])
+
+
+# --- bought parts
+MOTOR = catalog.find(MOTOR_ID)
+SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
+MOTOR_W, MOTOR_H, MOTOR_BACK = 12.0, 10.0, 11.25            # CAT: gearbox 12 x 10, can end behind the origin
+SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7                # CAT: body
+SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                       # output axis one half width in from the body end
+EAR_PITCH = 13.75                                           # CAT: ear hole from the body centre
+EAR_X0, EAR_X1 = 5.65, 8.15                                 # CAT: ear slab along the output axis
+BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
+SW_L, SW_W, SW_H, SW_LIFT = 11.8, 3.8, 4.0, 0.8
+
+M2 = 2.0
+CLEAR_D = 2.4
+BTN_D, BTN_H = fc.head(M2, "button")
+INSERT_D, INSERT_L = 3.2, 3.0                               # CAT heatset_m2
+BORE_D = INSERT_D - 0.2
+BOSS_R = INSERT_D
+BORE_EXTRA = 1.2                                            # bore beyond the insert, takes the screw tip
+TAP_D = 1.7
+
+# --- drive
+WHEEL_X = 32.0
+WHEEL_Y = 0.0
+AXLE_Z = WHEEL_D / 2
+MOTOR_FACE_X = WHEEL_X - WHEEL_W / 2 - RUN
+MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
+
+# --- arm: two knuckles astride the tub's post, the left one is the gear
+POST_W = 4.6
+KNUCKLE_W = 4.0
+SIDE_PLAY = 0.25
+ARM_X = POST_W / 2 + SIDE_PLAY + KNUCKLE_W                  # half width of the arm
+PIN_D = 3.0
+PIN_X = (-7.3, 8.8)                                         # PHOTO: the pin stands out on both sides
+ARM_TOP, ARM_LOW = 28.0, 23.0
+CHEEK_TOP, CHEEK_LOW = 27.4, 23.6
+SLOT_W = BLADE_T + 0.2
+SLOT_Y = 1.0                                                # front end of the blade slot
+
+# --- gears: 20 tooth sector on the servo, 11 teeth on the arm; 99 degrees of servo throw the arm through 180
+MODULE, Z_ARM, Z_SERVO = 1.0, 11, 20
+CENTRES = MODULE * (Z_ARM + Z_SERVO) / 2
+RATIO = Z_ARM / Z_SERVO
+SERVO_REAR_Y = WHEEL_Y + MOTOR_W / 2 + 5.2                  # room for the ear post behind the servo
+SERVO_Y = SERVO_REAR_Y + SERVO_L / 2                        # body centre
+AXIS_Y = SERVO_Y + SERVO_OUT
+AXIS_Z = HINGE[1] - math.sqrt(CENTRES ** 2 - (AXIS_Y - HINGE[0]) ** 2)
+SERVO_TOP_X = -(ARM_X + 1.6)                                # output face of the servo
+SERVO_X = SERVO_TOP_X - SERVO_H / 2
+SECTOR_X = (-ARM_X + 0.2, -POST_W / 2 - 0.5)
+
+# --- electronics
+BAT_X, BAT_Y = 20.0, WHEEL_Y + MOTOR_W / 2 + 0.9 + BAT_L / 2
+DECK_Z = AXLE_Z + MOTOR_H / 2 + 0.1                         # inner deck lies on the motors
+DECK_T = 1.5
+ESC_Y = 1.6
+ESC_Z = DECK_Z + DECK_T + 0.2 + ESC_H / 2
+SW_X, SW_Y = 9.8, 38.6
+DECK_SCREWS = ((-20.6, -9.6), (20.6, -9.6), (0.0, 10.2), (32.6, 21.0))
+
+# --- lid
+LID_REAR = (27.6, -13.2)                                    # rear lid screws
+LID_FRONT_Y = 34.4
+CHANNEL_X = HUMP_X[0]                                       # gap between the humps
+BRIDGE = (-15.4, -9.4, 20.0, 21.8)                          # strip under the arm that joins the lid's halves: y, y, z, z
+
+# --- front plate, comb, barbs
+STACK = PLATE_T + COMB_T                                    # tub nose sits this deep behind the plate face
+NOSE_T = 1.6
+COMB_TOP_Z = 17.0                                           # comb tabs end between the two screw rows
+COMB_TAB_W = 12.0
+COMB_BAND = 7.5                                             # band along the slope
+TINE_A = math.radians(13.0)                                 # tines slope down to the floor
+TINE_TIP_Z = 0.25
+TINE_SLOT_Z = 6.6                   # PHOTO: slots in the plate's lower edge (dark gaps beside the forks in aws74)
+BEND_R = 1.6
+BAND_BACK = 0.8
+COMB_FIL = 1.2
+UPPER_PAD_R = 2.9
+TANG_D = 4.0                        # tang depth behind the plate
+TANG_Z = (3.6, 12.0)                # heights where it meets the plate's back
+BARB_FOOT_Z = 2.0
+BARB_FIL = 0.8
+
+# ---------------------------------------------------------------------------------------------- printed details
+BIG_Z = 60.0
+FUSE = 0.5              # overlap that joins two features of one part
+FIL = 1.1               # corner radius in load paths
+SNUG = 0.1
+PRESS = 0.05
+SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
+PIN_PLAY = 0.12
+BOSS_END = 0.4          # nose bosses beyond the insert; the bore's tip is open to the inside
+TIP_WALL = 1.4
+FOOT_Z = 15.0           # PHOTO: the post has a wider foot on its right
+EAR_POST, EAR_POST_L = 6.5, (4.6, 4.6)
+CRADLE_FRONT, CRADLE_RIB = 8.0, 0.7
+NECK_T = 0.8
+SADDLES = (4.0, 16.0)
+TAB_DROP = 1.5
+FENCE_T, FENCE_H = 1.2, 4.0
+SW_SLOT = (8.0, 2.8)
+WELL = 9.6              # half length of the wheel slots in the floor
+NOTCH_CLEAR = 0.0
+DECK_NECK = 6.0
+REST_W = 4.0
+WEB = 2.0
+BACKLASH = 0.2
+SECTOR_DEG = (-122.0, 18.0)
+FAN_R = 20.0
+HUB_R, HUB_FIL = 4.0, 1.0
+TEETH, TOOTH_GAP, TOOTH_D = 18, 1.4, 1.2
+WHEEL_HOLES, WHEEL_HOLE_PCR, WHEEL_HOLE_R = 6, 5.4, 1.7
