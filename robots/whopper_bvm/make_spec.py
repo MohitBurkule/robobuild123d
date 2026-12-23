@@ -73,7 +73,7 @@ parts += [
          label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
 ]
 for i, s in enumerate((1, -1)):
-    screw(f"scr_tail_{i}", 8, [s * P.TAIL_SCREW[0], P.TAIL_SCREW[1], P.TAIL_Z0 + P.TAIL_T], DOWN, ["tail"], "tub", P.TAIL_Z0 + P.TAIL_T - P.LID_Z0)
+    screw(f"scr_tail_{i}", 8, [s * P.TAIL_SCREW[0], P.TAIL_SCREW[1], P.TAIL_SEAT], DOWN, ["tail"], "tub", P.TAIL_SEAT - P.LID_Z0)
     screw(f"scr_plate_{i}", 8, G.on_plate(s * P.PLATE_SCREW_X, P.PLATE_SCREW_V), [0, -P.PLATE_OUT[0], -P.PLATE_OUT[1]], ["plate"], "arm", P.PLATE_T, "pan")
     screw(f"scr_switch_{i}", 6, [P.SWITCH_X + s * P.SW_HOLE, P.SWITCH_Y, P.SW_SEAT + P.SW_FLANGE_T], DOWN, ["switch"], "lid_r", P.SW_FLANGE_T,
           reason="the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only")
@@ -102,7 +102,7 @@ for s, sx in SIDES:
     x, y = P.HOOK_SCREW_IN
     screw(f"scr_hook_{s}i", P.LID_SCREW_L + 2, [sx * x, y, P.TOP_Z + P.HOOK_T], DOWN, [hook, lid], "tub", P.LID_T + P.HOOK_T)
     x, y = P.HOOK_SCREW_OUT
-    screw(f"scr_hook_{s}o", P.LID_SCREW_L, [sx * x, y, P.ARCH_TOP + P.HOOK_T], DOWN, [hook], ramp, P.HOOK_T)
+    screw(f"scr_hook_{s}o", P.LID_SCREW_L, [sx * x, y, P.HOOK_LOW], DOWN, [hook], "tub", P.HOOK_T)
     x, z = P.LUG_SCREW
     screw(f"scr_lug_{s}", 10, [sx * x, P.LUG_FACE, z], [0, -1, 0], [car], "tub", P.LUG_FACE - P.FRONT_Y, "pan")
     fx = P.FORK_X - P.FORK_T / 2 - P.CHEEK_T
