@@ -366,7 +366,7 @@
    "id": "blade",
    "kind": "wedge",
    "material": "polycarbonate",
-   "process": "machined",
+   "process": "milled",
    "color": "#cfe6e2",
    "label": "Clear blade along the ramp, down to the floor",
    "shape": {
@@ -1489,6 +1489,166 @@
    "reason": "the ears lie on top of the two bosses under the lid and are clamped straight down"
   },
   {
+   "id": "f_blade_0",
+   "designation": "M2x6",
+   "at": [
+    12.2,
+    18.0,
+    6.7
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_blade_1",
+   "designation": "M2x6",
+   "at": [
+    37.6,
+    18.0,
+    6.7
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_blade_2",
+   "designation": "M2x6",
+   "at": [
+    -12.2,
+    18.0,
+    6.7
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_blade_3",
+   "designation": "M2x6",
+   "at": [
+    -37.6,
+    18.0,
+    6.7
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 4.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
    "id": "f_stator_0",
    "designation": "M2x5",
    "at": [
@@ -2122,8 +2282,8 @@
   {
    "a": "blade",
    "b": "wedge",
-   "method": "glue",
-   "reason": "epoxied along its whole width into the step at the end of the ramp"
+   "method": "screw",
+   "reason": "Four countersunk M2 clamp the blade into the step of the ramp"
   },
   {
    "a": "battery",

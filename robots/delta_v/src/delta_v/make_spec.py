@@ -55,7 +55,7 @@ def parts():
         ]
     if P.FRONT == "aws76":
         out += [_made("wedge", "wedge", "nylon", label="Bolt-on wedge over the full width, notched for the disc", print_orientation="+y", **fdm),
-                _made("blade", "wedge", "polycarbonate", "machined", CLEAR, "Clear blade along the ramp, down to the floor", stock="2 mm polycarbonate sheet", parent="wedge")]
+                _made("blade", "wedge", "polycarbonate", "milled", CLEAR, "Clear blade along the ramp, down to the floor", stock="2 mm polycarbonate sheet", parent="wedge")]
     motor = [P.WM_X, P.AXLE_Y, P.AXLE_Z]
     child = [P.WM_X, 0.0, 0.0]
     why = "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)"
@@ -109,7 +109,7 @@ def connections():
                  "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"} for i in range(len(P.FORK_X))]
     if P.FRONT == "aws76":
         out = [c for k, c in enumerate(out) if c not in out[:k]]     # one wedge spans both sides
-        out.append({"a": "blade", "b": "wedge", "method": "glue", "reason": "epoxied along its whole width into the step at the end of the ramp"})
+        out.append({"a": "blade", "b": "wedge", "method": "screw", "reason": "Four countersunk M2 clamp the blade into the step of the ramp"})
     for a, why in (("battery", "Pack slides in through the side hatch between inner stops and the screwed side plate, the lid ribs hold it down"),
                    ("rx_esc", "Board on edge between wall, posts and end stops, lid rib on top"),
                    ("weapon_esc", "Board on edge between wall pads, posts and end stops, lid rib on top")):

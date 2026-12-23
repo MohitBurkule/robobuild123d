@@ -59,6 +59,11 @@ def screws():
     for k, dy in enumerate((-P.SWITCH_EAR, P.SWITCH_EAR)):
         out.append(Screw(f"f_switch_{k}", "M2x6", (x, y + dy, z + EAR_TOP), (0, 0, -1), ("switch",), "lid", EAR_T,
                          reason="the ears lie on top of the two bosses under the lid and are clamped straight down"))
+    if P.FRONT == "aws76":
+        from .front import blade_screws
+
+        for k, (at, axis) in enumerate(blade_screws()):
+            out.append(Screw(f"f_blade_{k}", "M2x6", at, axis, ("blade",), "wedge", P.BLADE_T, head="csk", run_out=0.0))
     # stator: two pairs on 16 and 12 mm, rolled 45 degrees as in the photo
     c = math.sqrt(0.5)
     for k, (r, sy, sz) in enumerate(STATOR_BOLTS):

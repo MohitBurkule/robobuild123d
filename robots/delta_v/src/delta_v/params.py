@@ -153,8 +153,10 @@ FRONTS = {
     "aws76": dict(WEDGE_L=22.5, NOSE_Z=4.5, FORK_X=(), FORK_TIP_Y=FORK_TIP_Y, TOOTH_DEG=107.0),            # one wide wedge with a clear blade
 }
 FRONT = "aws72"
-HORN_X = (27.0, 35.0)              # inner side of an aws74 horn at its plate and at its nose
-BLADE_T, BLADE_TIP_Z = 2.0, 0.4    # aws76 blade, lies along the ramp down to the floor
+HORN_X = (28.0, 35.0)              # inner side of an aws74 horn at its plate and at its nose
+BLADE_T, BLADE_TIP_Z = 2.0, 0.4    # aws76 blade, lies in a step of the ramp and runs down to the floor
+BLADE_Y = 15.2                     # rear edge of the blade
+BLADE_SCREWS, BLADE_SCREW_Y = (12.2, 37.6), 18.0
 SLOT_END = 12.0                    # aws76: the disc slot runs this far into the wedge
 
 
