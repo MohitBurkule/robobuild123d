@@ -1,0 +1,269 @@
+{
+ "photo": "whopper.aws76.webp",
+ "image_width_px": 2000,
+ "landmarks": {
+  "wedge_in": {
+   "right_px": [
+    105,
+    602
+   ],
+   "left_px": [
+    1575,
+    1067
+   ],
+   "on": "floor"
+  },
+  "steel_in": {
+   "right_px": [
+    462,
+    773
+   ],
+   "left_px": [
+    990,
+    938
+   ],
+   "on": "floor"
+  },
+  "steel_out": {
+   "right_px": [
+    425,
+    765
+   ],
+   "left_px": [
+    1032,
+    950
+   ],
+   "on": "floor"
+  },
+  "steel_top_in": {
+   "right_px": [
+    693,
+    381
+   ],
+   "left_px": [
+    1207,
+    510
+   ],
+   "on": ""
+  },
+  "steel_top_out": {
+   "right_px": [
+    657,
+    380
+   ],
+   "left_px": [
+    1250,
+    515
+   ],
+   "on": ""
+  },
+  "steel_step_in": {
+   "right_px": [
+    508,
+    690
+   ],
+   "left_px": [
+    1040,
+    845
+   ],
+   "on": ""
+  },
+  "steel_step_out": {
+   "right_px": [
+    468,
+    680
+   ],
+   "left_px": [
+    1082,
+    858
+   ],
+   "on": ""
+  },
+  "tine_out": {
+   "right_px": [
+    598,
+    757
+   ],
+   "left_px": [
+    930,
+    858
+   ],
+   "on": "floor"
+  },
+  "tine_in": {
+   "right_px": [
+    655,
+    773
+   ],
+   "left_px": [
+    867,
+    838
+   ],
+   "on": "floor"
+  },
+  "tine_root_in": {
+   "right_px": [
+    893,
+    397
+   ],
+   "left_px": [
+    1083,
+    434
+   ],
+   "on": ""
+  },
+  "pl_bot": {
+   "right_px": [
+    840,
+    370
+   ],
+   "left_px": [
+    1160,
+    442
+   ],
+   "on": ""
+  },
+  "pl_top": {
+   "right_px": [
+    860,
+    212
+   ],
+   "left_px": [
+    1222,
+    280
+   ],
+   "on": ""
+  },
+  "pl_scr": {
+   "right_px": [
+    897,
+    330
+   ],
+   "left_px": [
+    1120,
+    378
+   ],
+   "on": ""
+  },
+  "fin": {
+   "right_px": [
+    1132,
+    55
+   ],
+   "left_px": [
+    1302,
+    85
+   ],
+   "on": ""
+  },
+  "tower": {
+   "right_px": [
+    1060,
+    65
+   ],
+   "left_px": [
+    1372,
+    122
+   ],
+   "on": ""
+  },
+  "corner_f": {
+   "right_px": [
+    520,
+    128
+   ],
+   "left_px": [
+    1915,
+    430
+   ],
+   "on": "lid top"
+  },
+  "corner_r": {
+   "right_px": [
+    640,
+    48
+   ],
+   "left_px": [
+    1970,
+    300
+   ],
+   "on": "lid top"
+  },
+  "scr_ri": {
+   "right_px": [
+    965,
+    110
+   ],
+   "left_px": [
+    1500,
+    215
+   ],
+   "on": "lid top"
+  },
+  "scr_fo": {
+   "right_px": [
+    545,
+    155
+   ],
+   "left_px": [
+    1813,
+    425
+   ],
+   "on": "lid top"
+  },
+  "br_in": {
+   "right_px": [
+    690,
+    248
+   ],
+   "left_px": [
+    1450,
+    420
+   ],
+   "on": ""
+  },
+  "br_out": {
+   "right_px": [
+    522,
+    272
+   ],
+   "left_px": [
+    1592,
+    530
+   ],
+   "on": ""
+  },
+  "pivot": {
+   "right_px": [
+    725,
+    343
+   ],
+   "left_px": [
+    1355,
+    497
+   ],
+   "on": ""
+  },
+  "tab": {
+   "right_px": [
+    530,
+    162
+   ],
+   "left_px": [
+    1545,
+    362
+   ],
+   "on": ""
+  }
+ },
+ "camera": {
+  "f_px": 2713,
+  "cx": 1087,
+  "cy": 597,
+  "azimuth_deg": 117.3,
+  "elevation_deg": 35.3,
+  "roll_deg": -1.9,
+  "distance_photo_units": 256
+ },
+ "note": "mirror pairs of the same feature; camera and points solved together, landmarks fit within about 5 px"
+}

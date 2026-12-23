@@ -425,11 +425,23 @@ def builtin() -> list[CatalogEntry]:
                      {"signal": [-11.5, 0, 0]}, None,
                      {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": [[13.75, 0, 5.65], [-13.75, 0, 5.65]],
                       "mount_thread": "M2", "mount_source": "TowerPro SG90 datasheet (E 32, F 19.5); pitch 27.5 derived"}, "#4a4e57"),
+        # Savox SB-2272MG data sheet: 40.3 x 20.2 x 38.7 over the spline, 66 g, 7 kgcm and 0.032 s/60 deg at 7.4 V, stall 7.4 A.
+        # Mounting ears cut off (2 x 7 x 20 x 2.5 aluminium, 1.9 g) and the 250 mm lead with plug cut to 50 mm (about 3 g): 61 g.
+        CatalogEntry("servo_sb2272mg", "servo", "Savox SB-2272MG brushless HV servo, ears and lead cut short", 61.0, "estimate",
+                     union([at(box(40.3, 20.2, 34.5), 0, 0, -2.1), at(cyl(2.95, 4.4), 10.15, 0, 17.15)]),
+                     {"signal": [20.15, 0, -13.0]}, {"at": [10.15, 0, 15.15], "dir": [0, 0, 1], "len": 4.2, "dia": 5.9},
+                     {"stall_torque_kgcm": 7.0, "nominal_v": 7.4, "stall_current_a": 7.4, "no_load_current_a": 0.22}, "#17191c"),
         flat("switch_slide_12x4", "Miniature slide switch 11.8 x 3.8 (PCB-pin body, no mounting ears: bonded)", "switch", 11.8, 3.8, 4, 0.5,
              {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, {"mount_holes_mm": []}, "#111111"),
         CatalogEntry("switch_slide_bbb_ant", "switch", "BBB ant slide switch 11.8 x 3.8 with a front mounting ear (2 x M2 holes)", 0.6, "estimate",
                      union([box(11.8, 3.8, 4), minus(at(box(15.8, 6.4, 1.0), 13.8, 0.8, 2.5), [at(cyl(1.1, 3), x, 0.8, 2.5) for x in (12.1, 18.1)])]),
                      {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, None, {"mount_holes_mm": [[12.1, 0.8, 3.0], [18.1, 0.8, 3.0]], "mount_thread": "M2"}, "#111111"),
+        # Removable power link: the red JST RCY plug + receptacle, mated (jst.co.uk pid 12605: 23.3 long, 4.0 thick, 3 A, 2.5 pitch). The
+        # 6.6 depth, the smaller plug end and the mass (PA66 + 4 brass crimps) are estimates.
+        CatalogEntry("jst_rcy_pair", "connector", "JST RCY plug + receptacle, mated (23.3 x 6.6 x 4.0), used as removable power link", 0.8, "estimate",
+                     union([at(box(16.0, 4.0, 6.6), 3.65, 0, 0), at(box(7.5, 3.4, 5.8), -7.9, 0, 0)]),
+                     {"in": [11.65, 0, 0], "out": [-11.65, 0, 0]}, None, {"rated_current_a": 3.0, "mount_holes_mm": []}, "#d8322f",
+                     "https://www.jst.co.uk/productSeries.php?pid=12605"),
         wheel("wheel_28x10", 28, 10, 19, 3.4),
         wheel("wheel_30x8", 30, 8, 19, 3.0),
         wheel("wheel_20x8", 20, 8, 12, 1.8, d_bore=True),
