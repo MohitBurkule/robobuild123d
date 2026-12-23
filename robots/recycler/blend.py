@@ -1,23 +1,28 @@
 """Blend every inside corner of a printed part, curved ones included (post roots, boss roots, web ends).
 
-`build(shape, radius)` takes a spec shape and fillets its concave edges, largest radius first where the full one does not
+`build(radius, shape=...)` takes a spec shape and fillets its concave edges, largest radius first where the full one does not
 fit. `round_inside` in robot/shapes.py does the same for straight edges along one axis only.
+`build(radius, box=[x, y, z])` is a centred box with every edge round, used to cut pockets and channels.
 """
 
 from __future__ import annotations
 
 from math import cos, pi, sin
+from pathlib import Path
 
-from build123d import Vector
+import trimesh
+from build123d import Pos, Solid, Vector
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.gp import gp_Pnt
 from OCP.TopAbs import TopAbs_IN
 
-from robot import shapes
+from robot import geom, shapes
 
 PROBE = 0.05        # mm, how far from the edge the material is sampled
 SAMPLES = 24
-FULL_TURN = 0.55    # an edge with more than this share of material around it is an inside corner
+UPRIGHT = 1.15      # upright corners are this much rounder
+NUDGES = (1.0, 1.03, 1.06, 1.1, 1.15)
+FULL_TURN = 0.61    # an edge with more than this share of material around it is an inside corner
 
 
 def concave(solid, edge) -> bool:
@@ -75,18 +80,48 @@ def attempt(solid, mids, radius):
     return new.solids()[0] if ok else None
 
 
-def blend(solid, radius):
-    """All inside corners at once; if the kernel refuses, chain by chain, then edge by edge, keeping what works."""
-    for split in (lambda c: [[p for chain in c for p in chain]], lambda c: c, lambda c: [[p] for chain in c for p in chain]):
-        edges = [e for e in solid.edges() if concave(solid, e)]
-        if not edges:
-            break
-        for mids in split(chains(edges)):
-            solid = attempt(solid, mids, radius) or solid
+def along(edge, axis="Z") -> bool:
+    return all(abs(getattr(edge.tangent_at(t), axis)) > 0.99 for t in (0, 0.5))
+
+
+def blend(solid, radius, axis="Z"):
+    """All inside corners at once; if the kernel refuses, chain by chain, then edge by edge, keeping what works.
+
+    Corners along `axis` (upright by default) go first and a little rounder: three equal fillets meeting in a corner make a sphere patch that
+    tessellates with open slivers.
+    """
+    everything = lambda c: [[p for chain in c for p in chain]]  # noqa: E731
+    single = lambda c: [[p] for chain in c for p in chain]  # noqa: E731
+    for r, wanted in ((UPRIGHT * radius, lambda e: along(e, axis)), (radius, lambda e: True)):
+        for split in (everything, lambda c: c, single):
+            edges = [e for e in solid.edges() if wanted(e) and concave(solid, e)]
+            if not edges:
+                break
+            for mids in split(chains(edges)):
+                solid = attempt(solid, mids, r) or solid
     return solid
 
 
-def build(shape, radius):
-    solid = shapes.to_solid(shape, None)
+def rounded_box(size, radius):
+    """Box with every edge round, upright edges a little more (see blend)."""
+    box = Solid.make_box(*size)
+    box = box.fillet(UPRIGHT * radius, [e for e in box.edges() if along(e)])
+    top = size[2]
+    return box.fillet(radius, [e for e in box.edges() if min(abs(e.position_at(0.5).Z), abs(e.position_at(0.5).Z - top)) < 1e-6])
+
+
+def watertight(solid) -> bool:
+    return trimesh.Trimesh(*geom.tessellate(solid, geom.FINE), process=True).is_watertight
+
+
+def build(radius, shape=None, box=None, axis="Z"):
+    if box is not None:
+        return Pos(-box[0] / 2, -box[1] / 2, -box[2] / 2) * rounded_box(box, radius)
+    solid = shapes.to_solid(shape, Path(__file__).resolve().parent)
     solids = solid.solids()
-    return blend(solids[0] if len(solids) == 1 else solid, radius)
+    start = solids[0] if len(solids) == 1 else solid
+    for grow in NUDGES:         # some radii leave zero-area slivers where fillets meet; the next one up does not
+        out = blend(start, radius * grow, axis)
+        if watertight(out):
+            break
+    return out

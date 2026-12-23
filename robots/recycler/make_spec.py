@@ -67,7 +67,7 @@ ARM_L = (BRG_WALL[0], 44.5)                # housing side (robot's left)
 ARM_R = (-46.5, -41.5)              # dead-shaft side
 ARM_Y0, ARM_TOP = 21.95, 9.4
 SHAFT_R, SHAFT_OUT = 2.0, 4.0
-SPIN_GAP = 1.05                     # air round anything that turns with the drum
+SPIN_GAP = 1.1                     # air round anything that turns with the drum
 JOURNAL_R = 0.75                    # the TC1404's own shaft
 BRG = (4.0, 8.0, 3.0)               # MR84: bore, OD, width
 SIDE_SCREWS = ((28.2, -10.5), (31.8, -4.9), (31.8, 2.1))   # (y, z), M2x20 through pod + arm into the tub
@@ -85,8 +85,8 @@ SR_X = (SX + SERVO[2] / 2, SX + SERVO[2] / 2 + 4.5)
 BAT = (-10.0, 16.9, 36.0, 17.0, 11.0)  # u, y centre, size (2S 350)
 RX = (18.95, 15.85, 32.0, 19.0, 2.5)    # receiver / drive ESC board, on two ribs above the weapon ESC
 RX_Z = ZF + 11.0 + 0.12                            # its underside
-RIBS = ((BAT[0] + BAT[2] / 2 + FIT, 1.2), (32.4, 1.3))   # u, thickness
-ESC = (20.7, 16.5, 22.0, 4.0, 11.0)  # weapon ESC on its edge under the receiver: u, y centre, size
+RIBS = ((BAT[0] + BAT[2] / 2 + FIT, 1.2), (30.9, 1.3))   # u, thickness
+ESC = (19.3, 16.5, 22.0, 4.0, 11.0)  # weapon ESC on its edge under the receiver: u, y centre, size
 SW_AT = (20.0, 9.8)
 SW_SEAT, SW_PITCH = 12.2, 15.0        # ear seat height in the lid recess, ear screw pitch
 LID_SCREWS = ((32.2, 31.0), (-32.2, 31.0), (7.4, -3.7), (-7.4, -3.7))
@@ -127,7 +127,8 @@ def yz(points, x0, x1):
 
 def channel(*b):
     """Box with rounded edges, for cavities in printed parts."""
-    return {"type": "fillet", "shape": bx(*b), "radius": CORNER}
+    box = bx(*b)
+    return {**box, "shape": {"type": "model", "file": "blend.py", "params": {"box": box["shape"]["size"], "radius": CORNER}}}
 
 
 def well(x0, x1, y0, y1, z0, z1):
@@ -139,9 +140,9 @@ def U(*items):
     return {"type": "union", "items": list(items)}
 
 
-def blend(shape, r=CORNER):
+def blend(shape, axis="Z", r=CORNER):
     """Fillet every inside corner (blend.py), so printed parts have no notch where walls, posts and floors meet."""
-    return {"type": "model", "file": "blend.py", "params": {"shape": shape, "radius": r}}
+    return {"type": "model", "file": "blend.py", "params": {"shape": shape, "radius": r, "axis": axis}}
 
 
 def S(base, *cuts):
@@ -151,7 +152,7 @@ def S(base, *cuts):
 # ------------------------------------------------------------------ tub
 def tub():
     solid = bx(-HX, HX, Y0, Y1, ZB, ZL)
-    cavity = {"type": "intersect", "items": [channel(-XI, XI, YI0, YI1, ZF, ZL + 5), bx(-HX, HX, Y0, Y1, ZF - 1, ZL + 1)]}
+    cavity = bx(-XI, XI, YI0, YI1, ZF, ZL + 1)
     cols, adds, cuts = [], [], []        # screw columns are blended into the shell, the fitted pockets are not
     for s in (1, -1):
         tail, term = MX - MOT_CAN - FIT, MX - MOT_TAIL - FIT
@@ -174,11 +175,10 @@ def tub():
         y = byc + s * (bw / 2 + FIT)
         for u in (bxc - 11.0, bxc + 11.0):
             adds.append(bx(u - 4, u + 4, y, y + s * 1.2, ZF - 0.1, ZF + 4))
-    rib = [bx(u, u + t, RX[1] - RX[3] / 2 + 0.6, RX[1] + RX[3] / 2 + 1.4, ZF - 0.1, RX_Z + RX[4]) for u, t in RIBS]
-    cols += rib
-    cols.append(bx(RX[0] + RX[2] / 2 + 0.13, XI + 0.1, 12, 18, RX_Z - 1.5, RX_Z + RX[4]))        # end stop of the board
-    cuts += [bx(0, RX[0] + RX[2] / 2 + 0.13, RX[1] - RX[3] / 2 - FIT, RX[1] + RX[3] / 2 + 0.15, RX_Z, RX_Z + 4),
-                  bx(3, 14, byc - 5, byc + 5, ZF + 2, RX_Z - 2), channel(30, RIBS[1][0] + 4, 11, 23.3, ZF + 1.05, RX_Z - 1.2)]
+    for (u, t), front in zip(RIBS, (RX[1] + RX[3] / 2 + 1.35, 24.6)):      # pillars; the weapon ESC stands between them
+        adds += [bx(u, u + t, RX[1] - RX[3] / 2 + 0.6, 12.0, ZF - 0.1, RX_Z), bx(u, u + t, 20.5, front, ZF - 0.1, RX_Z + RX[4] * (front > 25))]
+    adds.append(bx(RX[0] + RX[2] / 2 + 0.13, XI + 0.1, 10.0, 15.0, ZF - 0.1, RX_Z + RX[4]))        # end stop of the board
+    cuts.append(bx(0, RX[0] + RX[2] / 2 + 0.13, RX[1] - RX[3] / 2 - FIT, RX[1] + RX[3] / 2 + 0.15, RX_Z, RX_Z + 4))
     cuts.append(bx(RX[0] - RX[2] / 2, XI, 6.1, 7.6, RX_Z - FIT, 1))                       # board edge over the drive cradle
     eu, ey, el, et, _ = ESC
     for u in (eu - 6.0, eu + 6.0):
@@ -210,7 +210,7 @@ def lid():
     adds += [bx(s * (XI + 0.0), s * HX, -2.2, 2.2, 2.7, ZL + 0.1) for s in (1, -1)]         # tongues closing the drive slots
     # trough under the arm slot, so the slot does not open onto the battery or wires
     tx0, tx1 = SR_X[0] + 0.05, SR_X[1] + 0.6
-    adds.append(S(bx(tx0, tx1 + 1.2, SR_Y - 11.4, YI1 - 1.3, SR_Z - 6.0, ZL + 0.1),
+    adds.append(S(bx(tx0, tx1 + 1.2, SR_Y - 11.4, YI1 - 2.8, SR_Z - 6.0, ZL + 0.1),
                   bx(tx0 - 1, tx1, SR_Y - 10.2, YI1 + 1, SR_Z - 4.8, ZL + 1)))
     adds.append(bx(tx0, tx1 + 1.2, 11.0, 22.0, ZF + BAT[4] + 0.12, SR_Z - 5.9))        # holds the battery down
     adds += [bx(u, u + 2.0, 19.5, 24.0, RX_Z + RX[4] + 0.12, ZL + 0.1) for u in (RIBS[0][0], RIBS[1][0] - 0.4)]  # and the receiver
@@ -220,7 +220,7 @@ def lid():
     # switch drops in from above: its ears sit in a recess of the lid, screwed into two bosses
     x, y = SW_AT
     adds.append(bx(x - 12.6, x + 12.6, y - 5.4, y + 5.4, SW_SEAT - 1.4, ZL + 0.1))
-    adds += [bx(x + s * 4.0, x + s * (SW_PITCH / 2 + 1.95), y - 2, y + 2, SW_SEAT - 6.2, SW_SEAT) for s in (1, -1)]
+    adds += [bx(x + s * 4.0, x + s * (SW_PITCH / 2 + 2.3), y - 2, y + 2, SW_SEAT - 6.2, SW_SEAT) for s in (1, -1)]
     cuts = [well(SX - 9.5, SX + SERVO[2] / 2 - 1.5, SY - 8.5, SY + 8.0, ZL - 1, ZL + 3),       # servo window
             well(tx0, tx1, SR_Y - 10.2, Y1 + 3, ZL - 1, ZL + 3),                               # arm slot
             channel(x - 11.3, x + 11.3, y - 4.1, y + 4.1, SW_SEAT, ZL + 5), well(x - 5.45, x + 5.45, y - 3.25, y + 3.25, SW_SEAT - 9, ZL + 3)]
@@ -250,8 +250,8 @@ def tab(x0, x1):
 def arm_right():
     x0, x1 = ARM_R
     web = yz([(ARM_Y0 + 8, -13.4), (Y1, -13.4), (DY, DZ - 8.0), (DY, DZ + 8.0), (Y1 + 4, ARM_TOP), (ARM_Y0 + 8, ARM_TOP)], x0, x1)
-    body = U(tab(x0, -HX), web, cx(10.6, x0, x1, DY, DZ), foot(x0, x1))
-    return S(blend(body), cx(SHAFT_R + SPIN_GAP, x0 - 1, x1 + 1, DY, DZ), cx(BRG[1] / 2, x1 - BRG[2], x1 + 1, DY, DZ), cx(1.1, x0 - 1, x1 + 1, DY, DZ + LOCK_R), *side_holes(-1))
+    body = U(tab(x0, -HX), web, cx(11.0, x0, x1, DY, DZ), foot(x0, x1))
+    return S(blend(body, "X"), cx(SHAFT_R + SPIN_GAP, x0 - 1, x1 + 1, DY, DZ), cx(BRG[1] / 2, x1 - BRG[2], x1 + 1, DY, DZ), cx(1.1, x0 - 1, x1 + 1, DY, DZ + LOCK_R), *side_holes(-1))
 
 
 LOCK_R = -ROD_AT
@@ -271,7 +271,7 @@ def arm_left():
     web = yz([(ARM_Y0 + 8, -13.4), (Y1, -13.4), (DY, 1 - DR), (DY, DR - 1), (Y1 + 2, ARM_TOP), (ARM_Y0 + 8, ARM_TOP)],
              HX, x1)
     body = U(tab(HX, x1), web, cx(DR, x0, x2, DY, DZ), foot(x0, HX),
-             bx(x1 - 0.1, x2, *LEAD_BOX[1:], -2.8, LEAD_Z[1] + 1.0),
+             bx(x1 - 0.1, x2, *LEAD_BOX[1:], -3.1, LEAD_Z[1] + 1.0),
              *[cx(EAR_R, x2 - EAR_LEN, x2, y, z) for y, z in ears()])
     chan = (HX + 1.4, x1 - 1.6)
     cuts = [cx(CUP_R, BRG_WALL[1], x2 + 1, DY, DZ),
@@ -280,7 +280,7 @@ def arm_left():
             channel(chan[0], LEAD_BOX[0], DY - 14.0, DY - 4.6, -1.6, LEAD_Z[1]),               # out of the motor cup
             channel(HX - 3, HX + 2.9, *LEAD_Y, *LEAD_IN_Z), channel(*chan, *LEAD_Y, LEAD_IN_Z[0], LEAD_Z[1])]
     cuts += [cx(0.8, HX - 1, x2 + 1, y, z) for y, z in ears()]
-    return S(blend(body), *cuts, *side_holes(1))
+    return S(blend(body, "X"), *cuts, *side_holes(1))
 
 
 def motor_plate():
@@ -318,7 +318,7 @@ def pod(s):
                 yz([(y_wall, -r), (33, -r), (36.8, -r + 5), (36.8, 3.5), (30, r - 3.5), (y_wall, r - 3.5)], s * xi, s * XO))
     front = bx(s * (HX + 0.1), s * (xi + 0.1), y_wall, y_wall + WALL, -r, r - 3.5)
     posts = [cx(POST_R, s * arm_face, s * (xi + 0.1), y, z) for y, z in SIDE_SCREWS]
-    posts += [bar_yz(a, b, POST_R, s * arm_face, s * (xi + 0.1)) for a, b in zip(SIDE_SCREWS, SIDE_SCREWS[1:])]
+    posts += [bar_yz(a, b, 0.9 * POST_R, s * arm_face, s * (xi + 0.1)) for a, b in zip(SIDE_SCREWS, SIDE_SCREWS[1:])]
     cuts = [c for y, z in SIDE_SCREWS for c in (cx(1.2, s * (arm_face - 1), s * (XO + 1), y, z),
                                                head_seat(s * (XO - HEAD_IN), s, y, z))]
     return S(blend(U(outline, front, *posts)), *cuts)
@@ -512,7 +512,7 @@ def build():
         F.append({"id": f"f_plate{i}", "designation": "M2x8", "at": [-CAP_L[1], y, z], "dir": [1, 0, 0], "through": ["motor_plate"],
                   "threads_into": "drum_arm_l", "tool": "hex1.3", "removable": True, "head": "button"})
     for i, (x, y) in enumerate(LID_SCREWS):
-        top = ZL + LID_T + (0.8 if x > 10 and y > 19 else 0)
+        top = ZL + LID_T
         F.append({"id": f"f_lid{i}", "designation": "M2x8", "at": [-x, y, top], "dir": [0, 0, -1], "through": ["lid"],
                   "threads_into": "chassis", "tool": "hex1.3", "removable": True, "head": "button"})
     for i, d in enumerate((SW_PITCH / 2, -SW_PITCH / 2)):
