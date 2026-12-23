@@ -7,7 +7,7 @@
  "parts": [
   {
    "id": "tub",
-   "volume_mm3": 45600.7,
+   "volume_mm3": 45599.7,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -147,7 +147,7 @@
   },
   {
    "id": "pod_r",
-   "volume_mm3": 4089.2,
+   "volume_mm3": 4084.0,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -285,7 +285,7 @@
   },
   {
    "id": "eye_black_r",
-   "volume_mm3": 418.8,
+   "volume_mm3": 419.7,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -310,7 +310,7 @@
   },
   {
    "id": "eye_sclera_r",
-   "volume_mm3": 243.7,
+   "volume_mm3": 243.6,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -335,7 +335,7 @@
   },
   {
    "id": "eye_iris_r",
-   "volume_mm3": 328.1,
+   "volume_mm3": 327.3,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -360,7 +360,7 @@
   },
   {
    "id": "eye_pupil_r",
-   "volume_mm3": 29.4,
+   "volume_mm3": 29.3,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -385,7 +385,7 @@
   },
   {
    "id": "eye_glint_r",
-   "volume_mm3": 15.0,
+   "volume_mm3": 14.9,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -410,7 +410,7 @@
   },
   {
    "id": "pod_l",
-   "volume_mm3": 3963.9,
+   "volume_mm3": 3957.7,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -548,7 +548,7 @@
   },
   {
    "id": "eye_black_l",
-   "volume_mm3": 418.8,
+   "volume_mm3": 419.7,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -573,7 +573,7 @@
   },
   {
    "id": "eye_sclera_l",
-   "volume_mm3": 243.7,
+   "volume_mm3": 243.6,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -598,7 +598,7 @@
   },
   {
    "id": "eye_iris_l",
-   "volume_mm3": 328.1,
+   "volume_mm3": 327.3,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -623,7 +623,7 @@
   },
   {
    "id": "eye_pupil_l",
-   "volume_mm3": 29.4,
+   "volume_mm3": 29.3,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -648,7 +648,7 @@
   },
   {
    "id": "eye_glint_l",
-   "volume_mm3": 15.0,
+   "volume_mm3": 14.9,
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -706,7 +706,7 @@
    "retained_reason": "velcro pad on the bay floor, tray walls all round"
   },
   {
-   "id": "esc",
+   "id": "rx_esc",
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
@@ -1584,14 +1584,14 @@
   {
    "id": "w_sw_esc",
    "from": "switch.out",
-   "to": "esc.bat",
+   "to": "rx_esc.bat",
    "kind": "power",
    "awg": 24,
    "slack_mm": 10
   },
   {
    "id": "w_m1",
-   "from": "esc.m1",
+   "from": "rx_esc.m1",
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 28,
@@ -1599,7 +1599,7 @@
   },
   {
    "id": "w_m2",
-   "from": "esc.m2",
+   "from": "rx_esc.m2",
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 28,
@@ -1607,7 +1607,7 @@
   },
   {
    "id": "w_servo",
-   "from": "esc.wpn",
+   "from": "rx_esc.wpn",
    "to": "servo.signal",
    "kind": "signal",
    "awg": 28,
@@ -1690,7 +1690,7 @@
    "reason": "battery sits on a velcro pad between four printed tray walls on the floor of the centre bay"
   },
   {
-   "a": "esc",
+   "a": "rx_esc",
    "b": "tub",
    "method": "velcro",
    "reason": "receiver/ESC board on a velcro pad between printed tray walls on the left bay floor"

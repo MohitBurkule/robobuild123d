@@ -199,7 +199,7 @@ def cutters():
 def drill(part, pid):
     for k, (p, d, des, grip, thru, into) in screws().items():
         if pid in thru:
-            part -= hole_tool(p, d, des, head_of(des), "tapped", grip=grip, side="head", cbore=0.0, csk_clear=0.0)[0]
+            part -= hole_tool(p, d, des, head_of(des), "tapped", grip=grip, side="head", cbore=0.0, csk_clear=0.1)[0]
         elif pid == into and pid == "tub":           # the thread starts at the joint face
             q = tuple(a + b * grip for a, b in zip(p, d))
             part -= hole_tool(q, d, des, head_of(des), "tapped", side="thread", engage=float(des.split("x")[1]) - grip)[0]
@@ -279,12 +279,16 @@ def pod_plan():
 def _eye(name):
     """Prism over one eye layer: smooth curves between the drawn corner points."""
     pts, corners = EYE[name], EYE_CORNERS[name]
-    ring = pts + pts
-    edges = []
+    ring, out = pts + pts, []
     for a, b in zip(corners, corners[1:] + [corners[0] + len(pts)]):
         run = ring[a:b + 1]
-        edges.append(bd.Edge.make_spline([bd.Vector(*q) for q in run]) if len(run) > 2 else bd.Edge.make_line(run[0], run[1]))
-    return bd.extrude(bd.make_face(edges), BIG)
+        if len(run) == 2:
+            out.append(run[0])
+            continue
+        e = bd.Edge.make_spline([bd.Vector(*q) for q in run])
+        n = 4 * (len(run) - 1)                       # about 1 mm chords: flat walls, so neighbours meet exactly
+        out += [(p.X, p.Y) for p in (e.position_at(i / n) for i in range(n))]
+    return plan(Polygon(out), 0, BIG)
 
 
 def pod(s, bare=False):

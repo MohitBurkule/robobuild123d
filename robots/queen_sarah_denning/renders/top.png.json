@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/queen_sarah_denning/spec.json",
- "rendered_at": 1798060267.677954,
+ "rendered_at": 1798060556.3193324,
  "bodies": [
   "tub",
   "flipper",
@@ -17,6 +17,7 @@
   "eye_sclera_r",
   "eye_iris_r",
   "eye_pupil_r",
+  "eye_glint_r",
   "pod_l",
   "side_l",
   "tyre_l",
@@ -27,6 +28,7 @@
   "eye_sclera_l",
   "eye_iris_l",
   "eye_pupil_l",
+  "eye_glint_l",
   "servo",
   "battery",
   "esc",
@@ -59,31 +61,31 @@
    "from": [
     -11.0,
     -22.0,
-    -3.8
+    -2.8
    ],
    "to": [
     -4.0,
     5.0,
-    -4.38
+    -3.38
    ]
   },
   "w_sw_esc": {
    "from": [
     4.0,
     5.0,
-    -4.38
+    -3.38
    ],
    "to": [
-    -26.0,
-    -30.0,
-    -7.6
+    -27.0,
+    -28.5,
+    -5.35
    ]
   },
   "w_m1": {
    "from": [
-    -38.0,
-    2.0,
-    -7.6
+    -35.0,
+    -5.5,
+    -5.35
    ],
    "to": [
     -17.0,
@@ -93,9 +95,9 @@
   },
   "w_m2": {
    "from": [
-    -38.0,
-    -30.0,
-    -7.6
+    -35.0,
+    -28.5,
+    -5.35
    ],
    "to": [
     17.0,
@@ -105,9 +107,9 @@
   },
   "w_servo": {
    "from": [
-    -26.0,
-    2.0,
-    -7.6
+    -27.0,
+    -5.5,
+    -5.35
    ],
    "to": [
     30.25,

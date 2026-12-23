@@ -44,7 +44,7 @@ conns = [
     dict(a="servo_horn", b="servo", method="shaft", reason="horn is screwed on the servo output spline, which carries the right end of the flipper hinge"),
     dict(a="servo", b="tub", method="interlock", reason="servo drops into a printed cradle: ears key in two slots, cradle walls take the torque, the bolted pod holds it down"),
     dict(a="battery", b="tub", method="velcro", reason="battery sits on a velcro pad between four printed tray walls on the floor of the centre bay"),
-    dict(a="esc", b="tub", method="velcro", reason="receiver/ESC board on a velcro pad between printed tray walls on the left bay floor"),
+    dict(a="rx_esc", b="tub", method="velcro", reason="receiver/ESC board on a velcro pad between printed tray walls on the left bay floor"),
     dict(a="switch", b="tub", method="press_fit", interference_mm=0.05, reason="slide switch pressed into its printed collar over the floor slot, knob reached from below"),
 ]
 wheel_pose = {}
@@ -65,7 +65,7 @@ for s, n in ((1, "r"), (-1, "l")):
 parts += [
     bought("servo", "servo", "servo_cs07", (Q.SERVO_X, Q.SERVO_Y, Q.HINGE_Z), [-90, 0, 90], "pocket", "cradle walls, ear slots and the bolted pod above hold it"),
     bought("battery", "battery", "lipo_2s_180", (0, Q.BATTERY_Y, Q.FLOOR_TOP + Q.BATTERY[2] / 2 + 0.1), [0, 0, 90], "velcro", "velcro pad on the bay floor, tray walls all round"),
-    bought("esc", "esc", "malenki_nano", (*Q.ESC_AT, Q.FLOOR_TOP + 2.55), [0, 0, 90], "velcro", "velcro pad on the bay floor, tray walls"),
+    bought("rx_esc", "esc", "malenki_nano", (*Q.ESC_AT, Q.FLOOR_TOP + 2.55), [0, 0, 90], "velcro", "velcro pad on the bay floor, tray walls"),
     bought("switch", "switch", "switch_slide_12x4", (0, Q.SWITCH_Y, Q.FLOOR_TOP + Q.SWITCH[2] / 2 + 0.02), [180, 0, 0], "press_fit", "pressed into its printed collar",
            tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[-1, 0, 0]),
 ]
@@ -81,10 +81,10 @@ spec = {"name": "queen sarah denning", "profile": "aws2025", "robot_type": "flip
         "generator": "make_spec.py", "parts": parts, "fasteners": fasteners,
         "wires": [
             {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "kind": "power", "awg": 24, "slack_mm": 10},
-            {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "kind": "power", "awg": 24, "slack_mm": 10},
-            {"id": "w_m1", "from": "esc.m1", "to": "motor_l.terminals", "kind": "motor", "awg": 28, "slack_mm": 10},
-            {"id": "w_m2", "from": "esc.m2", "to": "motor_r.terminals", "kind": "motor", "awg": 28, "slack_mm": 10},
-            {"id": "w_servo", "from": "esc.wpn", "to": "servo.signal", "kind": "signal", "awg": 28, "slack_mm": 10,
+            {"id": "w_sw_esc", "from": "switch.out", "to": "rx_esc.bat", "kind": "power", "awg": 24, "slack_mm": 10},
+            {"id": "w_m1", "from": "rx_esc.m1", "to": "motor_l.terminals", "kind": "motor", "awg": 28, "slack_mm": 10},
+            {"id": "w_m2", "from": "rx_esc.m2", "to": "motor_r.terminals", "kind": "motor", "awg": 28, "slack_mm": 10},
+            {"id": "w_servo", "from": "rx_esc.wpn", "to": "servo.signal", "kind": "signal", "awg": 28, "slack_mm": 10,
              "via": [w(-14, 54, 9), w(8, 52, 16), w(16, 21, 8), w(24, 21, 9), w(32, 17.5, 22), w(32, 12, 22), w(32, 4, 24)]}],
         "connections": conns,
         "allow_overlap": [
