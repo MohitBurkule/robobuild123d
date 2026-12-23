@@ -11,7 +11,7 @@ There is no drawing of this robot, only three photos, each showing both robots o
 
 **Result:** the CAD drawn through the solved cameras overlaps the photos with IoU 0.94 to 0.96 in all six views (`compare/solved_cameras.jpg`: photo, CAD, CAD outline in red on the photo). This is measured on the views the shape was fitted to, so it shows the fit is good, not an independent test.
 
-The verifier's own likeness check uses flat cameras at fixed 30 degree steps, so it scores lower: 0.82, 0.87 and 0.83 with the left robot of each photo. The right robot of AWS 77 scored 0.78 in an early version of this model, under the 0.80 limit. The left robot is used in all three photos so the choice is the same everywhere.
+The verifier's own likeness check fits its own camera to the left robot of each photo, separately from this solve. It scores 0.94, 0.94 and 0.93 against a limit of 0.87. The left robot is used in all three photos so the choice is the same everywhere.
 
 ## Not measured
 
