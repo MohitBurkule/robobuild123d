@@ -12,7 +12,10 @@ from __future__ import annotations
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "thermal"
-CELL_MIN_V = 3.3  # LiPo under load
+# A 2S pack runs the receiver through a 5 V regulator, which holds down to about 5.5 V in: 2.75 V/cell. More cells keep the
+# same cell floor, since no cell should go lower. A 1S pack feeds the electronics directly and they need 3.3 V. (The limit
+# was 3.3 V/cell for every pack, 6.6 V on 2S, which no regulator or receiver notices; it blocked Revron, a proven robot.)
+CELL_MIN_V, CELL_MIN_1S_V = 2.75, 3.3
 CELL_SAG_WARN_V = 3.5
 CELL_NOMINAL_V = 3.7
 
@@ -55,16 +58,17 @@ def run(ctx):
     if missing:
         ctx.not_checked.append(f"Thermal/brownout: battery props missing {', '.join(missing)}")
         return out
-    v_nom = CELL_NOMINAL_V * cells
+    v_nom = float(props.get("nominal_v") or CELL_NOMINAL_V * cells)   # 3.8 V/cell on an HV pack
+    v_min = CELL_MIN_V if cells > 1 else CELL_MIN_1S_V
     r_ohm = ir_mohm / 1000.0
     v_loaded = v_nom - i_peak * r_ohm
     v_cell = v_loaded / cells
     ctx.metrics["pack_v_loaded"] = round(v_loaded, 2)
     ctx.metrics["pack_sag_v"] = round(v_nom - v_loaded, 2)
-    if v_cell < CELL_MIN_V:
+    if v_cell < v_min:
         out.append(fail("thermal.brownout", G, BLOCKER, "Pack browns out at peak current",
                         f"{v_nom:.1f} V pack sags to {v_loaded:.1f} V at {i_peak:.1f} A "
-                        f"({r_ohm * 1000:.0f} mOhm), below {CELL_MIN_V:.1f} V/cell - the receiver resets mid-fight.")
+                        f"({r_ohm * 1000:.0f} mOhm), below {v_min:.2f} V/cell - the receiver resets mid-fight.")
                    .on(cat.id).fix("Use a pack with more capacity / higher C rating (lower internal resistance), "
                                    "or cut the peak current (smaller weapon motor, softer gearing)."))
     elif v_cell < CELL_SAG_WARN_V:
