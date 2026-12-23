@@ -108,6 +108,9 @@ wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 
+# A motor slides towards the middle until its shaft is clear of the lid-screw column, then lifts out.
+teardown = [{"parts": [f"motor_{s}"], "path": [[-sx * (P.MOTOR_GAP - P.FIT), 0, 0], [0, 0, 1]]} for s, sx in (("r", 1), ("l", -1))]
+
 # The lid and its black pattern are one two-colour print: the ink fills the pocket, so the printed lid has no corner there.
 sharp_ok = [{"part": "lid", "near": r3(p), "r_mm": P.INK_NOTE / 2 + P.FIT,
              "reason": f"corner {k} of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"}
@@ -120,11 +123,19 @@ spec = {
     "proven_design": {"robot": "Tip and Pit", "source": "AWS 62 to AWS 64, https://aws.fandom.com/wiki/Tip_and_Pit"},
     "electronics": {"failsafe": True, "radio": "2.4 GHz", "cells": 2},
     "can_run_inverted": True,
-    "reference": [{"image": "reference/tip_pit.aws62.webp", "mask": "reference/tip_pit.aws62_mask.png", "view": "iso", "approximate": True}],
+    "reference": [{"image": "reference/tip_pit.aws63.webp", "mask": "reference/tip_pit.aws63_mask.png", "view": "iso", "approximate": True}],
     "claims": [{"id": "c_mass", "text": "75 g or less: half of the 150 g cluster", "metric": "mass_total_g", "op": "<=", "value": 75.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps, "sharp_ok": sharp_ok,
+    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps, "teardown": teardown, "sharp_ok": sharp_ok,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
+
+
+def write(name, data):
+    with open(os.path.join(HERE, name), "w") as f:
+        json.dump(data, f, indent=1)
+
+
+write("spec.json", spec)
+# AWS63 shows the same robot with its flap swung up on the hinge
+write("spec_flap_up.json", {**spec, "start_pose": {"flap": P.FLAP_AWS63}})
 print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")

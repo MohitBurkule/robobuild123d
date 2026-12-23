@@ -21,8 +21,8 @@
  "can_run_inverted": true,
  "reference": [
   {
-   "image": "reference/tip_pit.aws62.webp",
-   "mask": "reference/tip_pit.aws62_mask.png",
+   "image": "reference/tip_pit.aws63.webp",
+   "mask": "reference/tip_pit.aws63_mask.png",
    "view": "iso",
    "approximate": true
   }
@@ -914,6 +914,42 @@
    "b": "tub",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "path": [
+    [
+     -6.8,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "path": [
+    [
+     6.8,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ]
   }
  ],
  "sharp_ok": [

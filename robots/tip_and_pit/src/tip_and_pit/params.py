@@ -113,6 +113,8 @@ LUG_XS = (-29.0, 0.0, 29.0)
 LUG_GAP = 0.4
 FLAP_UP = 85.0             # joint travel; the flap reaches the floor inverted at about 70 degrees
 
+FLAP_AWS63 = 55.0          # how far the flap is swung up in the AWS63 photo, from the camera solve
+
 
 def _tilt():
     """Angle that puts the flap's lower front edge TIP_GAP above the floor."""
