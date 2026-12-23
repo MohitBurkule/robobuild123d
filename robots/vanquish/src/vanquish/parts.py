@@ -98,23 +98,44 @@ def soften(body, loads, tight=(), r=P.NOTCH_R):
             grooves.append(edges[0])
         elif edges:
             REFUSED.append(edges[0])
-    for e in grooves:
-        if DEBUG: print("groove",[round(v,1) for v in e.center()],round(e.length,1))
-        a, t, c = e.position_at(0), e.tangent_at(0), e.center()
-        out = max((bd.Vector(*d) for d in DIAGONALS), key=lambda d: 0 if abs(d.dot(t)) > TINY else open_run(body, c, d))
-        best -= bd.extrude(bd.Plane(origin=a + out * (r - TINY), z_dir=t) * bd.Circle(r), e.length, dir=t)
-    return one(best)
+    tools = [t for t in (relief(body, e, r) for e in grooves) if t is not None]
+    if DEBUG: print("cutting", len(tools), flush=True)
+    pieces = sorted((best.cut(*tools) if tools else best).solids(), key=lambda s: s.volume)
+    crumbs = sum(s.volume for s in pieces[:-1])      # loose splinters left between two grooves
+    assert crumbs < P.CRUMB, f"grooves cut {crumbs:.1f} mm3 off the part"
+    return one(pieces[-1])
+
+
+def relief(body, edge, r):
+    """Ball-ended groove along a sharp corner, sunk RELIEF deep into both walls."""
+    t = edge.tangent_at(0)
+    out, half_angle = corner(edge, [f for f in body.faces() if any(edge.is_same(x) for x in f.edges())])
+    a = edge.position_at(0) + out * ((r - P.RELIEF) / math.sin(half_angle))
+    ends = []
+    for s, end in ((1, edge.position_at(0)), (-1, edge.position_at(1))):
+        walled = body.is_inside(end - t * s * P.FIT + out * P.EPS)
+        ends.append(r - P.RELIEF if walled else 0.0)
+    run = edge.length - sum(ends)
+    if run < P.EPS:
+        return None
+    pin = bd.make_face(bd.Line((0, -r), (0, run + r)) + bd.Line((r, 0), (r, run))
+                       + bd.RadiusArc((0, -r), (r, 0), -r) + bd.RadiusArc((r, run), (0, run + r), -r))
+    body = bd.revolve(pin, bd.Axis.Y)
+    return bd.Plane(origin=a + t * ends[0], x_dir=out, z_dir=out.cross(t)) * body
 
 
 REFUSED = []
 DEBUG = False
-DIAGONALS = [tuple(s / math.sqrt(2) if k == i else u / math.sqrt(2) if k == j else 0.0 for k in range(3))
-             for i, j in ((0, 1), (0, 2), (1, 2)) for s in (1, -1) for u in (1, -1)]
 
 
-def open_run(body, p, d):
-    """1 when the diagonal `d` from corner `p` leads into free air with walls on both sides, else 0."""
-    return 0 if body.is_inside(p + d * P.FIT) else 1 + sum(body.is_inside(p + w * P.FIT) for w in (d * -1, d * -2))
+def corner(edge, faces):
+    """Bisector of a straight inside corner, pointing into free air, and half its opening angle."""
+    p, t = edge.position_at(0.5), edge.tangent_at(0.5)
+    ups = []
+    for f in faces:
+        u = f.normal_at(p).cross(t).normalized()
+        ups.append(u if f.is_inside(p + u * TINY, TINY / 10) else u * -1)
+    return (ups[0] + ups[1]).normalized(), math.radians(ups[0].get_angle(ups[1])) / 2
 
 
 def flip(shape):
@@ -180,24 +201,22 @@ def fork_boss():
 
 
 def lid_points(key):
-    return P.LID_FRONT[key], P.LID_REAR, P.LID_IN[key]
+    return P.LID_FRONT, P.LID_REAR, P.LID_IN[key]
 
 
 def columns(key):
     """Lid screw bosses: front corner, rear ear, inboard behind the front wall."""
     (fx, fy), (rx, ry), (ix, iy) = lid_points(key)
     b, low = P.BOSS, P.LID_Z0 - P.LID_SCREW_L - P.WALL
-    if key == "r":
-        front = rod_z(b, P.DECK_Z, P.LID_Z0, fx, fy) + span(fx, P.FORK_FACE, fy - b, fy, P.DECK_Z, P.LID_Z0)
-        front += span(fx - b, P.FORK_FACE, fy, P.FRONT_Y, P.DECK_Z, P.LID_Z0) & plan(outline(P.EPS), P.DECK_Z, P.LID_Z0)
-    else:
-        front = rod_z(b, low, P.LID_Z0, fx, fy) + span(fx - b, fx + b, fy, P.FRONT_Y - P.WALL / 2, low, P.LID_Z0)
+    front = rod_z(b, P.DECK_Z, P.LID_Z0, fx, fy) + span(fx, P.FORK_FACE, fy - b, fy, P.DECK_Z, P.LID_Z0)
+    front += span(fx - b, P.FORK_FACE, fy, P.FRONT_Y, P.DECK_Z, P.LID_Z0) & plan(outline(P.EPS), P.DECK_Z, P.LID_Z0)
     rear = rod_z(b, P.BELLY_Z, P.LID_Z0, rx, ry) + span(rx - b, rx + b, ry, P.REAR_Y + P.WALL / 2, P.BELLY_Z, P.LID_Z0)
     rear_face = iy - P.INSERT_R - P.INSERT_WALL       # flat, wires pass behind it
     if key == "r":
         inner = span(P.POST_X1 - P.EPS, ix + b, rear_face, iy + b, P.DECK_Z, P.LID_Z0)
     else:
-        inner = span(P.STRIP_X, ix + P.INSERT_R + P.INSERT_WALL, P.FLAP_Y - P.WALL, iy + b, low, P.LID_Z0)
+        c = P.INSERT_R + P.INSERT_WALL
+        inner = rod_z(c, low, P.LID_Z0, ix, iy) + span(P.STRIP_X, ix, P.FLAP_Y - P.WALL, iy + c, low, P.LID_Z0) + span(ix - c, ix + c, iy, iy + b, low, P.LID_Z0)
     return front + rear + inner
 
 
@@ -290,9 +309,9 @@ def pod(key):
     shell += lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
     shell += columns(key) + cradle()
     shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
-    strip = plan(lid_front(P.X0_R, P.ROOF_X1, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
+    strip = plan(roof_plan(P.X0_R, P.BOX_Y0 + P.WALL, 0.0, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
     if key == "l":
-        strip -= plan(lid_front(P.LID_IN[key][0] - P.HEAD_ROOM_R - P.WALL / 2 - P.FIT, 2 * P.ROOF_X1, P.FLAP_Y), P.LID_Z0, P.TOP_Z)
+        strip -= plan(lid_front(P.LID_IN[key][0] - P.HEAD_ROOM_R - P.FIT, 2 * P.ROOF_WIDE, P.FLAP_Y), P.LID_Z0, P.TOP_Z)
     shell += strip
     return shell
 
@@ -300,6 +319,12 @@ def pod(key):
 def rail_back(x):
     """Rear face of the swept rail at outboard x."""
     return P.UP_KNEE[0] + (P.FRONT_Y - P.UP_KNEE[0]) * (x - P.X0_R) / (P.GUSSET_X - P.X0_R) - P.RAIL_T
+
+
+def roof_plan(x0, y0, gap, front_gap):
+    """Outline of the fixed roof from the rear up to the rail; its outboard edge steps out beside the screw flange."""
+    step, a, b = P.BOX_Y1 - P.WALL - gap, P.ROOF_X1 + gap, P.ROOF_WIDE + gap
+    return [(x0, y0), (x0, rail_back(x0) - front_gap), (b, rail_back(b) - front_gap), (b, step), (a, step), (a, y0)]
 
 
 def lid_front(x0, x1, y0, g=0.0):
@@ -428,12 +453,13 @@ def lid(key):
     x, y = P.CORNER
     a, b = P.ROOF_X1 + P.FIT, P.GUSSET_X + P.FIT
     bx, by = P.LANE_X1 + P.WALL + P.FIT, P.REAR_Y + P.WALL + P.FIT      # clears the roof of the wire lane
-    pts = [(bx, P.REAR_Y), (bx, by), (a, by), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
+    wide, step = P.ROOF_WIDE + P.FIT, P.BOX_Y1 - P.WALL - P.FIT
+    pts = [(bx, P.REAR_Y), (bx, by), (a, by), (a, step), (wide, step), *lid_front(wide, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
            (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
     body = plan(pts, P.LID_Z0, P.TOP_Z)
     if key == "l":      # reaches over the inboard screw, ahead of the other half's roof flange
-        inboard = P.LID_IN[key][0] - P.HEAD_ROOM_R - P.WALL / 2
-        body += plan(lid_front(inboard, a + P.EPS, P.FLAP_Y + P.FIT, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
+        inboard = P.LID_IN[key][0] - P.HEAD_ROOM_R
+        body += plan(lid_front(inboard, wide + P.EPS, P.FLAP_Y + P.FIT, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
     rx, ry = P.LID_REAR
     body += rod_z(P.BOSS, P.LID_Z0, P.TOP_Z, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.EPS, P.LID_Z0, P.TOP_Z)
     for rib in lid_ribs(key):

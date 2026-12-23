@@ -90,7 +90,7 @@ join("bell", "wmotor", "shaft", "motor's own 2 mm shaft and bearings carry the b
 
 for s, sx in (("r", 1), ("l", -1)):
     h, lid = f"half_{s}", f"lid_{s}"
-    for n, (x, y) in (("f", P.LID_FRONT[s]), ("b", P.LID_REAR), ("i", P.LID_IN[s])):
+    for n, (x, y) in (("f", P.LID_FRONT), ("b", P.LID_REAR), ("i", P.LID_IN[s])):
         iid = f"ins_lid_{s}{n}"
         insert(iid, h, [sx * x, y, P.LID_Z0 - P.INSERT_L / 2])
         screw(f"scr_lid_{s}{n}", "M2", P.LID_SCREW_L, [sx * x, y, P.TOP_Z], DOWN, [lid], iid, P.LID_T, "hex1.3")
@@ -141,7 +141,7 @@ def wire(wid, a, b, kind, awg, via=(), **kw):
     wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {}), **kw})
 
 
-lane_y, over_z, turn_x = P.BOX_Y0 + P.WALL + P.LANE_T / 2, P.STOP_TOP + 5.0, P.BAT_HX + 2.0
+lane_y, over_z, turn_x = P.BOX_Y0 + P.WALL + P.LANE_T / 2, P.STOP_TOP + 5.0, P.BAT_HX + 1.05
 
 
 def turn(sx, z=over_z, dx=0.0):

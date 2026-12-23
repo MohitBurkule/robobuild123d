@@ -18,6 +18,8 @@ RUN = 1.0
 EPS = 0.5
 BLEND = 1.0                       # inside corners
 NOTCH_R, NOTCH_TURN = 1.05, 44.0  # inside corners in a load path that turn more than this many degrees get this radius
+RELIEF = 0.2                      # depth a relief groove goes into its walls
+CRUMB = 2.0
 LOAD_REACH = 3.2                  # a corner this close to a screw or a mating part is in the load path
 
 # ------------------------------------------------------------------------------------------------ weapon stack along X
@@ -38,7 +40,7 @@ NUT_AF, NUT_H = 8.0, 5.0          # DIN 985 M5
 
 # ------------------------------------------------------------------------------------------------ uprights
 X0_R = BODY_HALF                  # inner face of the right half: the motor base sits on it
-X0_L = BODY_HALF + RUN            # inner face of the left half
+X0_L = BODY_HALF + RUN + 0.1            # inner face of the left half
 HEAD_R = 9.0
 HEAD_R_T = 5.0                    # right head: motor mount plate
 BEAR_IN = BODY_HALF + SHOULDER_T      # inner end of the bearing
@@ -100,14 +102,14 @@ LAP_GAP = 0.1
 LANE_RIB_X, LANE_RIB_T, LANE_RIB_H = 12.0, 3.0, 2.4
 LANE_X1 = 23.0                                    # the lane runs past the pack so wires can turn into the pods
 STOP_TOP = 8.0                                    # end stop between pack and motor; wires cross over it
-SEAM = 1.0                                        # rear wall of each layer reaches this far past the pack into the other half
+SEAM = 0.4                                        # rear wall of each layer reaches this far past the pack into the other half
 FLAP_Y = 0.6                                      # the two screw flanges reach forward to here
 FLAP_X0, FLAP_X1 = STRIP_X + GAP, 19.6
 POST_X1 = FLAP_X1
-ROOF_X1 = FLAP_X1 + WALL                    # outboard edge of the fixed roof strip, the lid starts here
+ROOF_X1, ROOF_WIDE = 19.9, FLAP_X1 + WALL         # outboard edge of the fixed roof: clears the motor tabs, wider beside the screw flange
 FLAP_T = 1.95                                     # lower flange, countersunk heads flush with the belly
 CSK_R, CSK_K = 2.2, 1.2                           # ISO 10642 M2
-FLAP_SCREWS = [((FLAP_X0 + FLAP_X1) / 2, y) for y in (-9.6, -2.6)]
+FLAP_SCREWS = [(FLAP_X1 - 2.7, y) for y in (-9.6, -2.6)]
 SWEEP_R = 38.2                                    # blade circle plus running clearance
 
 # ------------------------------------------------------------------------------------------------ right pod: weapon ESC, switch
@@ -146,9 +148,9 @@ M2_CLEAR, M2_TAP, M25_CLEAR, M25_TAP = 2.4, 1.6, 2.9, 2.1
 INSERT_R, INSERT_L = 1.45, 3.0
 FORK_HOLE = INSERT_L + 0.3
 BOSS = 3.0
-LID_FRONT = {"r": (47.3, -0.4), "l": (35.6, -0.4)}  # as in the photo, not mirrored
+LID_FRONT = (47.3, -0.4)          # the photo has the left one nearer the middle, where its boss would trap the receiver
 LID_REAR = (33.0, REAR_Y - 2.4)
-LID_IN = {"r": (23.4, -10.9), "l": (17.8, 2.9)}   # the left one clears the receiver so the board lifts out
+LID_IN = {"r": (23.4, -10.9), "l": (18.5, 3.3)}   # the left one clears the receiver so the board lifts out
 INSERT_WALL = 0.95                # least plastic round an insert
 HEAD_ROOM_R = 2.1
 BASE_SINK = 2.0                   # cap heads sit flush in the motor mount
