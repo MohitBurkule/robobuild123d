@@ -35,13 +35,14 @@ FLOOR_T = CORE_Z - MOTOR_H / 2
 TREAD_N, TREAD_DEPTH, TREAD_GAP = 40, 0.6, 0.8
 RIM, HUB_R, WEB = 3.4, 4.4, 3.0   # wheel section
 BORE_FIT = 0.05
-PAD_T = CORE_Z - MOTOR_H / 2  # TPU pad between motor and top plate
+PAD_T = CORE_Z - MOTOR_H / 2  # TPU pad between motor and either plate
 WALL = 2.0
 RIB = 1.6
 POD_WALL = 3.0
 BUMPER_WALL = 2.6
 FIT = 0.15                    # sliding fit per side
 WHEEL_GAP = 1.1               # running clearance round a wheel
+RAMP_FIT = 0.08               # folded flanges sit on the pods; the screws pull them home
 MOTOR_FIT = 0.33              # per side: lets the square gearbox pass the CORNER_R corners of its pocket
 GAP = 0.3                     # between neighbouring prints
 SHEET_T, SHEET_R = 0.8, 2.0   # titanium ramp, inside bend radius
@@ -229,6 +230,10 @@ def lug(e):
     return body if e > 0 else bd.mirror(body, bd.Plane.XZ)
 
 
+TOL = 1e-3                    # two edges or faces closer than this are the same
+UP = 0.5                      # a face whose normal rises more than this looks up
+
+
 def plan_rounded(part, r):
     """The same prism with every inside corner of its plan rounded: grow by r, shrink by r."""
     box = part.bounding_box()
@@ -239,19 +244,19 @@ def plan_rounded(part, r):
 
 def round_floor(part, z, r):
     """Fillet where walls and posts stand on a floor whose top is at `z`."""
-    floors = [f for f in part.faces() if abs(f.center().Z - z) < 1e-3 and f.normal_at().Z > 0.5]
-    rising = {e for f in part.faces() if f not in floors and f.bounding_box().max.Z > z + r and f.bounding_box().min.Z > z - 1e-3
+    floors = [f for f in part.faces() if abs(f.center().Z - z) < TOL and f.normal_at().Z > UP]
+    rising = {e for f in part.faces() if f not in floors and f.bounding_box().max.Z > z + r and f.bounding_box().min.Z > z - TOL
               for e in f.edges()}
     chains = []
     for e in rising:
-        if abs(e.center().Z - z) > 1e-3 or not any(e in f.edges() for f in floors):
+        if abs(e.center().Z - z) > TOL or not any(e in f.edges() for f in floors):
             continue
         ends = {tuple(round(c, 3) for c in v) for v in (e @ 0, e @ 1)}
         touching = [c for c in chains if c[1] & ends]
         chains = [c for c in chains if c not in touching]
         chains.append((sum((c[0] for c in touching), [e]), ends.union(*(c[1] for c in touching))))
     for chain, _ in chains:
-        mine = [e for e in part.edges() if any((e.center() - k.center()).length < 1e-3 for k in chain)]
+        mine = [e for e in part.edges() if any((e.center() - k.center()).length < TOL for k in chain)]
         for radius in (r, r / 2):
             try:
                 q = bd.fillet(mine, radius)
@@ -420,7 +425,7 @@ def pod():
 def ramp():
     """One titanium sheet: a full-width face, both edges folded back along the pods."""
     t, r = SHEET_T, SHEET_R
-    x_out = HALF_W + FIT + t
+    x_out = HALF_W + RAMP_FIT + t
     with bd.BuildPart() as bp:
         with bd.BuildSketch():                                  # x across, y = -depth behind the outer face
             with bd.BuildLine():

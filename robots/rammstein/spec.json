@@ -300,7 +300,7 @@
    ],
    "label": "N10 gearmotor, one per wheel",
    "retained": "clamp",
-   "retained_reason": "dropped into a core pocket and clamped under the bolted top plate by a TPU pad"
+   "retained_reason": "dropped into a core pocket and clamped between the bolted plates by two TPU pads"
   },
   {
    "id": "wheel_fr",
@@ -348,7 +348,34 @@
     0,
     0
    ],
-   "label": "TPU pad, clamps the motor under the top plate",
+   "label": "TPU pad between the motor and a carbon plate",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#1b1b1d",
+   "retained": "clamp"
+  },
+  {
+   "id": "pad_fr_low",
+   "kind": "other",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rammstein.py",
+    "params": {
+     "part": "pad"
+    }
+   },
+   "at": [
+    19.12,
+    23.0,
+    -5.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "TPU pad between the motor and a carbon plate",
    "material": "tpu",
    "process": "fdm",
    "print_orientation": "+z",
@@ -371,7 +398,7 @@
    ],
    "label": "N10 gearmotor, one per wheel",
    "retained": "clamp",
-   "retained_reason": "dropped into a core pocket and clamped under the bolted top plate by a TPU pad"
+   "retained_reason": "dropped into a core pocket and clamped between the bolted plates by two TPU pads"
   },
   {
    "id": "wheel_fl",
@@ -419,7 +446,34 @@
     0,
     0
    ],
-   "label": "TPU pad, clamps the motor under the top plate",
+   "label": "TPU pad between the motor and a carbon plate",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#1b1b1d",
+   "retained": "clamp"
+  },
+  {
+   "id": "pad_fl_low",
+   "kind": "other",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rammstein.py",
+    "params": {
+     "part": "pad"
+    }
+   },
+   "at": [
+    -19.12,
+    23.0,
+    -5.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "TPU pad between the motor and a carbon plate",
    "material": "tpu",
    "process": "fdm",
    "print_orientation": "+z",
@@ -442,7 +496,7 @@
    ],
    "label": "N10 gearmotor, one per wheel",
    "retained": "clamp",
-   "retained_reason": "dropped into a core pocket and clamped under the bolted top plate by a TPU pad"
+   "retained_reason": "dropped into a core pocket and clamped between the bolted plates by two TPU pads"
   },
   {
    "id": "wheel_rr",
@@ -490,7 +544,34 @@
     0,
     0
    ],
-   "label": "TPU pad, clamps the motor under the top plate",
+   "label": "TPU pad between the motor and a carbon plate",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#1b1b1d",
+   "retained": "clamp"
+  },
+  {
+   "id": "pad_rr_low",
+   "kind": "other",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rammstein.py",
+    "params": {
+     "part": "pad"
+    }
+   },
+   "at": [
+    19.12,
+    -24.5,
+    -5.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "TPU pad between the motor and a carbon plate",
    "material": "tpu",
    "process": "fdm",
    "print_orientation": "+z",
@@ -513,7 +594,7 @@
    ],
    "label": "N10 gearmotor, one per wheel",
    "retained": "clamp",
-   "retained_reason": "dropped into a core pocket and clamped under the bolted top plate by a TPU pad"
+   "retained_reason": "dropped into a core pocket and clamped between the bolted plates by two TPU pads"
   },
   {
    "id": "wheel_rl",
@@ -561,7 +642,34 @@
     0,
     0
    ],
-   "label": "TPU pad, clamps the motor under the top plate",
+   "label": "TPU pad between the motor and a carbon plate",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#1b1b1d",
+   "retained": "clamp"
+  },
+  {
+   "id": "pad_rl_low",
+   "kind": "other",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rammstein.py",
+    "params": {
+     "part": "pad"
+    }
+   },
+   "at": [
+    -19.12,
+    -24.5,
+    -5.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "TPU pad between the motor and a carbon plate",
    "material": "tpu",
    "process": "fdm",
    "print_orientation": "+z",
@@ -1505,7 +1613,7 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    48.45,
+    48.38,
     36.0917,
     4.0221
    ],
@@ -1540,7 +1648,7 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    48.45,
+    48.38,
     48.7817,
     -7.0029
    ],
@@ -1605,14 +1713,15 @@
    },
    "access_before": [
     "ramp"
-   ]
+   ],
+   "reason": "the vertical band bolt through both plates carries the pod; its side face only locates it, and this screw stops the front end swinging out"
   },
   {
    "id": "bolt_ramp_l0",
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    -48.45,
+    -48.38,
     36.0917,
     4.0221
    ],
@@ -1647,7 +1756,7 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    -48.45,
+    -48.38,
     48.7817,
     -7.0029
    ],
@@ -1712,7 +1821,8 @@
    },
    "access_before": [
     "ramp"
-   ]
+   ],
+   "reason": "the vertical band bolt through both plates carries the pod; its side face only locates it, and this screw stops the front end swinging out"
   }
  ],
  "wires": [
@@ -1785,7 +1895,13 @@
    "a": "pad_fr",
    "b": "motor_fr",
    "method": "interlock",
-   "reason": "pad is squeezed between the motor and the top plate by the four bolts round the motor"
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
+  },
+  {
+   "a": "pad_fr_low",
+   "b": "motor_fr",
+   "method": "interlock",
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
   },
   {
    "a": "motor_fl",
@@ -1806,7 +1922,13 @@
    "a": "pad_fl",
    "b": "motor_fl",
    "method": "interlock",
-   "reason": "pad is squeezed between the motor and the top plate by the four bolts round the motor"
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
+  },
+  {
+   "a": "pad_fl_low",
+   "b": "motor_fl",
+   "method": "interlock",
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
   },
   {
    "a": "motor_rr",
@@ -1827,7 +1949,13 @@
    "a": "pad_rr",
    "b": "motor_rr",
    "method": "interlock",
-   "reason": "pad is squeezed between the motor and the top plate by the four bolts round the motor"
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
+  },
+  {
+   "a": "pad_rr_low",
+   "b": "motor_rr",
+   "method": "interlock",
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
   },
   {
    "a": "motor_rl",
@@ -1848,7 +1976,13 @@
    "a": "pad_rl",
    "b": "motor_rl",
    "method": "interlock",
-   "reason": "pad is squeezed between the motor and the top plate by the four bolts round the motor"
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
+  },
+  {
+   "a": "pad_rl_low",
+   "b": "motor_rl",
+   "method": "interlock",
+   "reason": "pad is squeezed between the motor and the plate by the four bolts round the motor"
   },
   {
    "a": "insert_swf",

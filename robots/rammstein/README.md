@@ -22,13 +22,13 @@
 
 | Photo | Verifier (fixed camera ring) | Fitted camera |
 |---|---|---|
-| AWS 71 | 0.86 | 0.965 |
-| AWS 72 | 0.87 | 0.954 (robot upside down) |
+| AWS 71 | 0.86 | 0.969 |
+| AWS 72 | 0.87 | 0.951 (robot upside down) |
 
 The verifier only looks at an upright robot, so its AWS 72 camera (front left) is not where the photo was taken.
 The fitted-camera overlays are `compare/true_camera_*.png` (red = model only, blue = photo only).
 
 ## Chosen here, not visible in the photos
 
-Motors (N10 1000 rpm), battery, ESC, the core's inside, the hidden screw that ties each front guard to the core,
+Motors (N10 2200 rpm), battery, ESC, the core's inside, the hidden screw that ties each front guard to the core,
 and all material thicknesses.

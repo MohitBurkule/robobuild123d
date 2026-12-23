@@ -54,18 +54,20 @@ for end, y in R.MOTOR_YS.items():
         m, w, pad = f"motor_{end}{side}", f"wheel_{end}{side}", f"pad_{end}{side}"
         turn = (90, 0, 0) if s > 0 else (90, 0, 180)   # gearbox lies flat
         parts.append(cots(m, "motor", "n10_2200rpm_6v", "N10 gearmotor, one per wheel", (s * R.MOTOR_X, y, 0), turn,
-                          retained="clamp", retained_reason="dropped into a core pocket and clamped under the bolted top "
-                          "plate by a TPU pad"))
+                          retained="clamp", retained_reason="dropped into a core pocket and clamped between the "
+                          "bolted plates by two TPU pads"))
         parts.append(made(w, "wheel", "ribbed TPU wheel, D-bore on the motor shaft", "wheel", (s * R.WHEEL_X, y, 0), turn,
                           material="tpu", process="fdm", print_orientation="+x", color=TYRE))
-        parts.append(made(pad, "other", "TPU pad, clamps the motor under the top plate", "pad",
-                          (s * (R.MOTOR_X), y, R.CORE_Z - R.PAD_T / 2), material="tpu", process="fdm",
-                          print_orientation="+z", color=BLACK, retained="clamp"))
+        for k, name in ((1, pad), (-1, pad + "_low")):
+            parts.append(made(name, "other", "TPU pad between the motor and a carbon plate", "pad",
+                              (s * R.MOTOR_X, y, k * (R.CORE_Z - R.PAD_T / 2)), material="tpu", process="fdm",
+                              print_orientation="+z", color=BLACK, retained="clamp"))
         connect(m, w, "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque",
                 interference_mm=0.1, mechanical_key=True)
         connect(m, "core", "interlock", "gearbox and can sit in a close core pocket with a heel stop behind and the well "
                 "wall in front; the bolted plate clamps it from above", mechanical_key=True)
-        connect(pad, m, "interlock", "pad is squeezed between the motor and the top plate by the four bolts round the motor")
+        for name in (pad, pad + "_low"):
+            connect(name, m, "interlock", "pad is squeezed between the motor and the plate by the four bolts round the motor")
         overlap.append({"a": m, "b": w, "max_depth_mm": 0.6, "reason": "press fit of the D-bore on the shaft"})
 
 
@@ -112,7 +114,7 @@ for side, s in (("r", 1), ("l", -1)):
         ins = f"insert_{side}{i}"
         insert(ins, f"pod_{side}", (s * (R.HALF_W - R.INSERT_L / 2), y, z), (0, 90, 0), "brass M2 insert pressed hot into the nylon; its knurl takes the "
                 "screw tension from ramp hits, which mostly load the pod in shear")
-        bolt(f"bolt_ramp_{side}{i}", "M2x4", (s * (R.HALF_W + R.FIT + R.SHEET_T), y, z), (-s, 0, 0), ["ramp"], ins, R.SHEET_T,
+        bolt(f"bolt_ramp_{side}{i}", "M2x4", (s * (R.HALF_W + R.RAMP_FIT + R.SHEET_T), y, z), (-s, 0, 0), ["ramp"], ins, R.SHEET_T,
              reason="side screws through the folded flanges, as on the real robot: a hit on the ramp pushes it onto the pod's "
                     "slope and loads the screws in shear only")
 
@@ -121,7 +123,9 @@ for side, s in (("r", 1), ("l", -1)):
            "brass M2 insert pressed hot into the core's front wall; ties the front pod to the core behind the ramp")
     face = R.TAB_Y + R.TAB_T
     bolt(f"bolt_tab_{side}", "M2x8", (s * R.TAB_X, face, R.TAB_Z), (0, -1, 0), [f"pod_{side}"], tab, round(face - R.FRONT_Y, 4),
-         access_before=["ramp"])
+         access_before=["ramp"],
+         reason="the vertical band bolt through both plates carries the pod; its side face only locates it, and this screw stops "
+                "the front end swinging out")
 
 connect("battery", "core", "interlock", "pack stands on two core shelves between the motor pockets, held up against the top plate")
 connect("esc", "core", "interlock", "board stands on two core shelves, held up against the top plate")

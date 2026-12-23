@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/rammstein/spec.json",
- "rendered_at": 1798056479.9267583,
+ "rendered_at": 1798058855.6871042,
  "bodies": [
   "core",
   "bumper",
@@ -15,15 +15,19 @@
   "motor_fr",
   "wheel_fr",
   "pad_fr",
+  "pad_fr_low",
   "motor_fl",
   "wheel_fl",
   "pad_fl",
+  "pad_fl_low",
   "motor_rr",
   "wheel_rr",
   "pad_rr",
+  "pad_rr_low",
   "motor_rl",
   "wheel_rl",
   "pad_rl",
+  "pad_rl_low",
   "nut_s0",
   "nut_s1",
   "nut_s2",
@@ -101,7 +105,7 @@
     3.5
    ],
    "to": [
-    6.0,
+    8.67,
     23.0,
     0.0
    ]
@@ -113,7 +117,7 @@
     3.5
    ],
    "to": [
-    6.0,
+    8.67,
     -24.5,
     0.0
    ]
@@ -125,7 +129,7 @@
     3.5
    ],
    "to": [
-    -6.0,
+    -8.67,
     23.0,
     0.0
    ]
@@ -137,7 +141,7 @@
     3.5
    ],
    "to": [
-    -6.0,
+    -8.67,
     -24.5,
     0.0
    ]
