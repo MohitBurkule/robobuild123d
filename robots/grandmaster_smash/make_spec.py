@@ -25,15 +25,16 @@ EPS = 0.5                                   # how far a cutter runs past the fac
 # ---------------------------------------------------------------- masters
 SCALE = 1.16                                # model / 100 mm wide robot of the photo solve
 HALF_W = 50.0 * SCALE                       # 58
-BODY_H = 14.6
-SKIN = 1.2                                  # floor and lid
+BODY_H = 14.2
+SKIN = 1.0                                  # floor and lid
 WALL = 1.6
 ZT, ZB = BODY_H / 2, -BODY_H / 2
 LID_Z = ZT - SKIN                           # underside of the lid = top of the tub walls
 FLOOR_IN = ZB + SKIN
-Y_REAR, Y_FRONT = -27.0, 18.8
+Y_REAR, Y_FRONT = -27.0, 18.2
+REAR_CUT = (7.5, 3.6)                       # x and y of the slanted rear outer corners (aws72)
 
-WHEEL_R, WHEEL_W, WHEEL_Y = 18.0, 9.0, -4.0
+WHEEL_R, WHEEL_W, WHEEL_Y = 18.4, 9.0, -4.0
 TYRE_T = 2.5
 END_BAR = 3.0                               # outer bar of each end frame
 RUN = 1.0                                   # running clearance
@@ -43,7 +44,7 @@ SIDE_T = 2.4
 FACE_X = SIDE_X - SIDE_T                    # gearbox face
 FLOOR_Z = -WHEEL_R
 
-DRUM_Y, DRUM_Z, DRUM_R = 23.6, 2.6, 16.5
+DRUM_Y, DRUM_Z, DRUM_R = 23.6, 5.4, 15.8
 DRUM_X0, DRUM_X1 = 9.0, 27.1                # green drum: inner end, open face
 NECK_R, RING_X0, RING_T = 15.5, 1.0, 3.0
 RING_X1 = RING_X0 + RING_T
@@ -58,22 +59,22 @@ FRONT_DRUM = 3.2                            # front face of the tub behind the r
 FRONT_BAY = 11.0                            # front face of the left bay, beside the motor plate
 
 UP_T, FORK_T = 3.0, 1.5
-LUG_IN = 36.5                               # inner face of the front lugs; fork, then upright, stack inboard of it
+LUG_IN = 36.0                               # inner face of the front lugs; fork, then upright, stack inboard of it
 FORK_X0, UP_X0 = LUG_IN - FORK_T, LUG_IN - FORK_T - UP_T
-UP_Y, UP_W, UP_TOP, UP_BOT = 14.6, 7.4, 23.0, FLOOR_Z + 1.2
+UP_Y, UP_W, UP_TOP, UP_BOT = 14.2, 7.4, 23.6, FLOOR_Z + 0.6
 BOLT_Z = 3.2
 BOLT_HOLE = 1.6                             # close-fit M3
 M3_PILOT = 1.3                              # M3 bolts cut their thread in the printed lug, 7.5 mm deep
 CORNER_R = 1.25                             # every loaded inside corner of the print
-REAR_EAR_X = 46.0                           # the lid runs this far out over the rear bar
+EAR_X1 = 47.0                           # the lid runs this far out over the rear bar
 RELIEF_R = 1.2                              # round relief so the fork seats square against lug and rib
-RIB_T = 1.4                                 # rib on the lug behind fork and upright, takes frontal hits
-FORK_LEN, FORK_W = 44.0, 4.4
+RIB_T = 2.6                                 # rib on the lug behind fork and upright, takes frontal hits
+FORK_LEN, FORK_W, FORK_Z = 42.5, 4.4, -5.0  # arm length, width and root height
 
 BAT = (28.0, 18.0, 10.0)
 BAT_AT = (1.4, -16.2, FLOOR_IN + BAT[2] / 2 + 0.1)
 RX = (23.0, 16.0, 5.0)
-RX_AT = (-26.7, -17.35, FLOOR_IN + RX[2] / 2 + 0.1)
+RX_AT = (-26.3, -17.2, FLOOR_IN + RX[2] / 2 + 0.1)
 ESC = (22.0, 11.0, 4.0)
 ESC_AT = (28.1, -15.8, FLOOR_IN + ESC[2] / 2 + 0.1)
 SWITCH = (11.8, 3.8, 4.0)
@@ -88,9 +89,11 @@ GEAR_W, GEAR_H = 10.0, 12.0                 # N10 gearbox in y and z
 MOTOR_BACK = FACE_X - 22.5                  # back of its can
 M2_PILOT = 0.8                              # M2 thread-forming into a print, 5 mm deep
 INSERT_R, INSERT_L = 1.6, 3.0               # catalogue heatset_m2
-PLATE_BOLTS = [(5.0, -2.6), (5.0, 3.1)]     # clear of the ring, so the plate comes off with the drum on
+PLATE_BOLTS = [(5.0, -2.6), (5.0, 3.0)]     # clear of the ring, so the plate comes off with the drum on
 PLATE_Y0, PLATE_TOP = 0.8, 6.0              # root of the plate, let into a slot in the tub front
 PLATE_SLOT = 0.15
+ROOT_C = 1.2                                # corner taken off the root, keeps the floor slot short
+LEAD_Z = 2.2                                # height of the lead hole in the bay front
 LEAD_Y, LEAD_R = 19.4, 1.9                  # hole that takes the three phase leads through the plate
 LUG_T = 4.2                                 # depth of the plate lug behind the plate
 BAY_X = -21.0                               # left face of the bay
@@ -172,9 +175,10 @@ def plan(inset=0.0):
 def end_frame():
     """Right-hand wheel frame: rear bar, outer bar, front pad, all one print with the tub."""
     y1 = WHEEL_Y - WHEEL_R - RUN
-    return [block(SIDE_X, HALF_W, Y_REAR, y1, ZB, LID_Z), block(REAR_EAR_X, HALF_W, Y_REAR, y1, ZB, ZT),
+    return [block(SIDE_X, HALF_W, Y_REAR, y1, ZB, LID_Z), block(EAR_X1, HALF_W, Y_REAR, y1, ZB, ZT),
             block(HALF_W - END_BAR, HALF_W, Y_REAR, Y_FRONT, ZB, ZT),
-            block(SIDE_X, HALF_W, WHEEL_Y + WHEEL_R + RUN, Y_FRONT, ZB, ZT),
+            block(SIDE_X, HALF_W, WHEEL_Y + WHEEL_R + RUN, Y_FRONT, ZB, LID_Z),
+            block(EAR_X1, HALF_W, WHEEL_Y + WHEEL_R + RUN, Y_FRONT, ZB, ZT),
             block(LUG_IN, SIDE_X, FRONT_DRUM - WALL, Y_FRONT, ZB, LID_Z)]
 
 
@@ -217,22 +221,29 @@ def tub():
           for s in (-1, 1)],                                                                  # battery side stops
         block(bx - 9.0, bx + 9.0, front, front + 1.2, FLOOR_IN - EPS, -1.0))                # battery front stop
     cuts = [cyl_z(INSERT_R - 0.05, LID_Z - INSERT_L - 3.0, LID_Z + EPS, x, y) for x, y in REAR_POSTS + FRONT_POSTS]
-    cuts.append(place({"type": "cylinder", "radius": LEAD_R, "height": 2 * WALL + 2 * EPS}, (LEAD_X, FRONT_BAY, DRUM_Z - 0.6), (90, 0, 0)))
+    cuts.append(place({"type": "cylinder", "radius": LEAD_R, "height": 2 * WALL + 2 * EPS}, (LEAD_X, FRONT_BAY, LEAD_Z), (90, 0, 0)))
     cuts += [cyl_x(INSERT_R - 0.05, PLATE_X0 - LUG_T - EPS, PLATE_X0 + EPS, y, z) for y, z in PLATE_BOLTS]
     for s in (1, -1):
         wall = sorted((s * (FACE_X - EPS), s * (SIDE_X + EPS)))
-        cuts += [cyl_x(2.15, *wall, WHEEL_Y, 0),                                               # gearbox boss + shaft
+        motor = sorted((s * (MOTOR_BACK + 9.0), s * FACE_X))
+        cuts += [block(*motor, WHEEL_Y - GEAR_W / 2 - 0.1, WHEEL_Y + GEAR_W / 2 + 0.1, FLOOR_IN, LID_Z + EPS),   # gearbox seat
+                 cyl_x(2.15, *wall, WHEEL_Y, 0),                                               # gearbox boss + shaft
                  block(*wall, WHEEL_Y - 2.15, WHEEL_Y + 2.15, 0, LID_Z + EPS)]                 # drop-in slot
         cuts += [cyl_x(M3_PILOT, *sorted((s * (LUG_IN - EPS), s * (SIDE_X + 3.6))), UP_Y, z)
                  for z in (-BOLT_Z, BOLT_Z)]
     r = CORNER_R                                                                              # floor slot, round-ended past the root
     cuts.append(plate_slot(FLOOR_IN - EPS))
     w = (PLATE_X0, PLATE_X1 + PLATE_SLOT)
-    floor_y = PLATE_Y0 - r - 0.2
-    cuts += [block(*w, floor_y + r, FRONT_DRUM + 1.5, ZB - EPS, FLOOR_IN + EPS), block(w[0] + r, w[1] - r, floor_y, floor_y + r + EPS, ZB - EPS, FLOOR_IN + EPS),
-             *[cyl_z(r, ZB - EPS, FLOOR_IN + EPS, x, floor_y + r) for x in (w[0] + r, w[1] - r)]]
+    floor_y = PLATE_Y0 + ROOT_C - r - 0.2
+    c = 1.4                                                                                   # its inner corners, cut at 45 deg
+    y1 = FRONT_DRUM + 1.5
+    cuts.append(prism_xy([(w[0], y1), (w[0], floor_y + c), (w[0] + c, floor_y), (w[1] - c, floor_y), (w[1], floor_y + c), (w[1], y1)],
+                         ZB - EPS, FLOOR_IN + EPS))
+    dx, dy = REAR_CUT
+    cuts += both(prism_xy([(HALF_W - dx, Y_REAR), (HALF_W - dx, Y_REAR - EPS), (HALF_W + EPS, Y_REAR - EPS), (HALF_W + EPS, Y_REAR + dy),
+                           (HALF_W, Y_REAR + dy)], ZB - EPS, ZT + EPS))
     body = union({"type": "round_inside", "shape": solid, "radius": CORNER_R, "axis": "z"}, *both(lug_rib()),
-                 floor_fillet(lug_x0 - 0.2, PLATE_X1 + 5.0, FRONT_DRUM - WALL), lug_fillet(lug_x0, FRONT_DRUM - WALL - 0.2, FRONT_BAY - WALL + 0.2))
+                 floor_fillet(lug_x0 + 1.0, PLATE_X1 + 5.0, FRONT_DRUM - WALL), lug_fillet(lug_x0, FRONT_DRUM - WALL - 0.2, FRONT_BAY - WALL + 0.2))
     corner = cyl_z(RELIEF_R, ZB - EPS, ZT + EPS, LUG_IN - 0.3, UP_Y - UP_W / 2 + 0.2)
     return cut(body, *cuts, *both(corner))
 
@@ -246,7 +257,8 @@ def lid():
     sx, sy, sz = SWITCH_AT
     hx, hy = SWITCH[0] / 2 + 0.15, SWITCH[1] / 2 + 0.15
     ears = both(block(LUG_IN, SIDE_X - LID_GAP, FRONT_DRUM - EPS, EAR_Y1, LID_Z, ZT))
-    ears += both(block(SIDE_X - 2.0, REAR_EAR_X - LID_GAP, Y_REAR + LID_GAP, WHEEL_Y - WHEEL_R - RUN, LID_Z, ZT))
+    ears += both(block(SIDE_X - 2.0, EAR_X1 - LID_GAP, Y_REAR + LID_GAP, WHEEL_Y - WHEEL_R - RUN, LID_Z, ZT))
+    ears += both(block(SIDE_X - 2.0, EAR_X1 - LID_GAP, WHEEL_Y + WHEEL_R + RUN, Y_FRONT, LID_Z, ZT))
     pads = [block(BAT_AT[0] + s * 9 - 1, BAT_AT[0] + s * 9 + 1, BAT_AT[1] - 6, BAT_AT[1] + 6, BAT_AT[2] + BAT[2] / 2 + 0.05,
                   LID_Z + EPS) for s in (-1, 1)]                                              # hold the pack down
     pads += [block(s * 34 - 5, s * 34 + 5, WHEEL_Y - 1, WHEEL_Y + 1, GEAR_H / 2 + 0.03, LID_Z + EPS) for s in (-1, 1)]
@@ -259,8 +271,8 @@ def lid():
     lips += [block(sx - 2, sx + 2, *sorted((sy + s * hy, sy + s * (hy + 1.2))), under - 0.8, under + 1) for s in (-1, 1)]
     collar = cut(holder, block(sx - hx, sx + hx, sy - hy, sy + hy, sz - SWITCH[2], ZT + EPS))
     window = block(sx - hx, sx + hx, sy - hy, sy + hy, LID_Z - EPS, ZT + EPS)
-    deck = {"type": "round_inside", "shape": union(cut(prism_xy(plan(LID_GAP), LID_Z, ZT), window), *ears), "radius": CORNER_R, "axis": "z"}
-    return cut(union(deck, *pads, collar, *lips), plate_slot(LID_Z - EPS),
+    deck = {"type": "round_inside", "shape": union(prism_xy(plan(LID_GAP), LID_Z, ZT), *ears), "radius": CORNER_R, "axis": "z"}
+    return cut(union(cut(deck, window), *pads, collar, *lips), plate_slot(LID_Z - EPS),
                *[cyl_z(1.2, LID_Z - EPS, ZT + EPS, x, y) for x, y in REAR_POSTS + FRONT_POSTS])
 
 
@@ -308,7 +320,8 @@ def ring():
 
 def motor_plate():
     """Clear plate: 4-arm motor cross at the front, root let into the tub and two M2 screws into its lug, one lead hole."""
-    outline = arc(DRUM_Y, DRUM_Z, 10.5, 100, -92, 24) + [(PLATE_Y0, ZB + 0.3), (PLATE_Y0, PLATE_TOP)]
+    outline = arc(DRUM_Y, DRUM_Z, 10.5, 100, -92, 24) + [(PLATE_Y0 + 8.0, ZB + 0.3), (PLATE_Y0 + ROOT_C, ZB + 0.3),
+                                                             (PLATE_Y0, ZB + 0.3 + ROOT_C), (PLATE_Y0, PLATE_TOP)]
     holes = [cyl_x(1.15, PLATE_X0 - EPS, PLATE_X1 + EPS, DRUM_Y + y, DRUM_Z + z) for y, z in stator_screws()]
     holes += [cyl_x(1.15, PLATE_X0 - EPS, PLATE_X1 + EPS, y, z) for y, z in PLATE_BOLTS]
     return cut(prism_yz(outline, PLATE_X0, PLATE_X1), *holes, cyl_x(LEAD_R, PLATE_X0 - EPS, PLATE_X1 + EPS, LEAD_Y, DRUM_Z))
@@ -356,8 +369,8 @@ def upright():
 
 def fork():
     """Steel strip: a two-bolt tab, a straight arm to the floor, a barbed chisel tip."""
-    py, pz = UP_Y, -BOLT_Z
-    tz = FLOOR_Z + 0.9
+    py, pz = UP_Y, FORK_Z
+    tz = FLOOR_Z + 0.8
     ty = py + math.sqrt(FORK_LEN ** 2 - (tz - pz) ** 2)
     ux, uz = (ty - py) / FORK_LEN, (tz - pz) / FORK_LEN
     def on(s, h):
@@ -397,7 +410,7 @@ def build():
          "rot": [-90, 0, 0], **spin},
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "solid_fraction": 0.05,
          "stock": "GR1507 5 mm shaft (part of the motor)", "label": "GR1507's own 5 mm shaft (its mass is in the motor)",
-         "shape": motor_shaft(), "at": [0, 0, 0], "shaft_of": "weapon_motor_can",
+         "shape": motor_shaft(), "at": [0, 0, 0], "shaft_of": "weapon_motor_stator",
          "color": "#777777", **spin},
         {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_180", "at": list(BAT_AT), "rot": [0, 0, 0],
          "retained": "press_fit"},
@@ -504,7 +517,7 @@ def build():
         {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 24, "kind": "motor",
          "count": 3, "slack_mm": 10, "external": True, "connector": "bullet2",
          "exposed_reason": "the last 8 mm runs in the motor plate's slot from the tub lug to the stator, as on the real robot",
-         "via": [[-14.0, -4.0, zc], [LEAD_X, 6.0, 3.0], [LEAD_X, FRONT_BAY + 1.0, DRUM_Z - 0.6], [-13.0, LEAD_Y, DRUM_Z],
+         "via": [[-14.0, -4.0, zc], [LEAD_X, 6.0, 3.0], [LEAD_X, FRONT_BAY + 1.0, LEAD_Z], [-13.0, LEAD_Y, DRUM_Z],
                  [PLATE_X0, LEAD_Y, DRUM_Z]]},
     ]
     return {
