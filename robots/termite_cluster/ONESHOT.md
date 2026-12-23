@@ -55,3 +55,7 @@ Left (one line each):
 - connection.floating x1: part does not touch the print anywhere (kit geometry); no honest joint to declare
 - wire.render_wires x1: a robot render does not draw every wire: at least one wire has no route through the print
 - likeness.view x1: looks (photo view label; not part of this pass)
+
+## Rebuild (2026-12-23)
+Rebuilt from scratch in `src/termite/` + `make_spec.py`. `kit.json`, `verify_r1..r4.txt`, `compare/` and `pose/` belong to the old kit draft and are kept as history only.
+Two bots per entry in every photo, so one bot gets 75 g. Modelled bot: Defiant.

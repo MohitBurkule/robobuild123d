@@ -1,7 +1,7 @@
 """Named dimensions (mm) of Defiant, one of the two bots of Termite Cluster.
 
 X = robot right, Y = forward (the end whose lip rests on the floor), Z = up, Z = 0 at the axles.
-Photo sizes come from a two-photo camera fit (reference/landmarks.py), scaled so the N10 gearboxes under the clear lid
+Photo sizes come from a two-photo camera fit (reference/camera_fit.py), scaled so the N10 gearboxes under the clear lid
 are 9 mm long: that puts the whole bot, lips included, just inside the 150 mm square.
 """
 import math
@@ -69,7 +69,7 @@ R_LOW_Y, R_LOW_Z, R_LOW_FLAT = 47.0, BODY_Z0, 1.2
 LIP_T = 0.5
 LIP_X = 41.0                      # half width at the joint
 LIP_FLARE = 1.5                   # wider at the edge
-LIP_IN_F, LIP_IN_R = 7.6, 11.0      # length inside the slot
+LIP_IN_F, LIP_IN_R = 8.2, 10.4      # length inside the slot
 SLOT_GAP = 0.1
 LIP_FLOOR = 0.4                   # edge above the floor
 F_LIP_Y, F_LIP_Z = 73.5, -WHEEL_R + LIP_FLOOR + LIP_T / 2
@@ -80,8 +80,8 @@ F_LIP_A = math.degrees(math.atan2(F_SLOT_Z - F_LIP_Z, F_LIP_Y - F_TIP_Y))
 R_LIP_A = math.degrees(math.atan2(R_LIP_Z - R_SLOT_Z, R_LIP_Y - R_TIP_Y))
 # each sheet is pinned in its slot by two steel pins pressed in from below
 PIN_X, PIN_D, PIN_L, PIN_PRESS = 20.0, 2.0, 5.0, 0.05
-PIN_IN_F, PIN_IN_R = 5.0, 8.4                  # from the tip, along the sheet
-PIN_LOW_F, PIN_LOW_R = 1.9, 2.8                # pin below the sheet's mid-plane
+PIN_IN_F, PIN_IN_R = 5.8, 7.8                  # from the tip, along the sheet
+PIN_LOW_F, PIN_LOW_R = 2.2, 3.2                # pin below the sheet's mid-plane
 PIN_BLOCK = 5.0
 M2_CLEAR, M2_PILOT = 2.3, 1.6
 
