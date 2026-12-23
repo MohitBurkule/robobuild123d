@@ -48,6 +48,8 @@ CAM_R = 5.5
 RUN = 0.2                     # radial running clearance of printed journals
 SHAFT_R, ROD_R = 1.5, 1.0
 FLAT = 1.0                    # camshaft flat: distance from the axis
+CAP_R, CAP_X = 3.2, (46.9, 53.4)   # outer camshaft bearing: a hex-headed plug pushed in from outside
+TONGUE = 3.1                  # half width of the lid tongue that closes the rib slot over the camshaft
 RIB = (18.2, 20.2)            # rib that carries the motor face, the inner camshaft bearing and the guide rod
 MODULE, Z_PINION, Z_CAM = 0.8, 28, 37
 GEAR_X = (20.7, 22.9)
@@ -69,7 +71,7 @@ MOUNT_Y = (-34.3, -11.4)
 TABS = ((-33.0, -27.0), (-19.0, -13.0))           # tabs into the floor and the lid
 PIN = (-17.6, TOP + 4.6)      # lock pin through the guard fins (y, z)
 TAPS = 7.5                    # radius of the 2004's M3 tap circle
-TAP_DEG = (90.0, 210.0, 330.0)
+TAP_DEG = (75.0, 195.0, 315.0)
 
 # ---------------------------------------------------------------- lid
 WIN_X, WIN_Y = (21.8, 47.6), (-61.8, -30.2)
@@ -213,7 +215,7 @@ def tub():
         adds += both(cyl("z", BOSS_R, FLOOR_IN - 0.1, BOTTOM + 7.0, (x, SKIRT_SCREW_Y)))
     # drive ribs: inner camshaft bearing and guide rod seat; they stop where the weapon module's plate starts
     adds += both(span(RIB, (-LENGTH + WALL - 0.1, MOUNT_Y[0] - 0.2), (FLOOR_IN - 0.1, DECK)),
-                 cyl("x", 3.4, 47.2, SIDE_IN + 0.1, (AXLE_Y, 0)), cyl("x", 2.8, 47.2, SIDE_IN + 0.1, (AXLE_Y, GUIDE)),
+                 cyl("x", CAP_R + 2.0, 48.2, SIDE_IN + 0.1, (AXLE_Y, 0)), cyl("x", 2.8, 47.2, SIDE_IN + 0.1, (AXLE_Y, GUIDE)),
                  # gearmotor cradle: two saddles off the floor, open at the top
                  *[span((x, x + 1.8), (MOTOR_Y - 5 - SNUG - 1.2, MOTOR_Y + 5 + SNUG + 1.2), (FLOOR_IN - 0.1, MOTOR_Z + 3.0)) for x in (26.6, 43.0)],
                  # stop in front of the gearbox face, under the output shaft
@@ -225,12 +227,15 @@ def tub():
                  span((sx * 3.6, sx * 6.0), (front - WESC_T - SNUG, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
                  span((sx * (16 + SNUG), sx * (16 + SNUG + 1.2)), (rear - 0.1, rear + 3.0), (FLOOR_IN - 0.1, FLOOR_IN + 8.0)),
                  span((sx * (6 + SNUG), sx * (6 + SNUG + 1.2)), (front - 3.5, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0))]
-    adds += [span((-7.6, 7.6), (rear - 0.1, SWITCH_Y + 3.4), (DECK - 6.6, DECK - 0.4))]
     cuts = [
         # windows for the feet in the floor
         *both(span((FOOT_X0 - 1.2, FOOT_X0 + 3 * FOOT_W + 2 * FOOT_GAP + 1.0), (AXLE_Y - FOOT_REACH, AXLE_Y + FOOT_REACH), (BOTTOM - 1, FLOOR_IN + 0.01))),
         # camshaft, guide rod
-        *both(cyl("x", SHAFT_R + RUN, RIB[0] - 1, HALF_W + 1, (AXLE_Y, 0)), cyl("x", ROD_R, RIB[0] - 1, HALF_W + 1, (AXLE_Y, GUIDE)),
+        # the camshaft drops in from above (open slot in the rib, notch in the boss); the plug closes the outer end
+        *both(cyl("x", SHAFT_R + RUN, RIB[0] - 1, RIB[1] + 1, (AXLE_Y, 0)), cyl("x", CAP_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, 0)),
+              span((RIB[0] - 1, SIDE_IN), (AXLE_Y - SHAFT_R - RUN, AXLE_Y + SHAFT_R + RUN), (0, GUIDE - 3.5)),
+              span((RIB[0] - 1, RIB[1] + 1), (AXLE_Y - TONGUE - 0.1, AXLE_Y + TONGUE + 0.1), (3.0, BIG)),
+              cyl("x", ROD_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, GUIDE)),
               span((26.5, 44.9), (MOTOR_Y - 5 - SNUG, MOTOR_Y + 5 + SNUG), (MOTOR_Z - 6 - SNUG, MOTOR_Z + 8))),
         # the weapon module (disc, motor, bearing, both plates) drops in from above
         span((SLOT - 0.1, WEB + 0.1), (DISC_Y - BELL_R - 1.3, DISC_Y + BELL_R + 1.3), (DISC_Z, BIG)),
@@ -241,9 +246,6 @@ def tub():
         # plate flange recess
         *both(span((WEB - WALL - 0.1, HALF_W + 1), (-FLANGE - 0.4, BIG), (DECK - PLATE_T, BIG))),
         yz([(-PLATE_T, DECK - 2.2 * PLATE_T), (0, DECK - 2.2 * PLATE_T), (0, BIG), (-2.2 * PLATE_T, DECK - PLATE_T)], -HALF_W - 1, HALF_W + 1),
-        # switch pocket and its lead slot
-        span((-5.9 - SNUG, 5.9 + SNUG), (SWITCH_Y - 1.9 - SNUG, SWITCH_Y + 1.9 + SNUG), (DECK - 4.4, BIG)),
-        span((-5.4, 5.4), (SWITCH_Y - 1.2, SWITCH_Y + 1.2), (DECK - 8, DECK - 4)),
         # battery lead through the rear wall, looms through the ribs
         cyl("y", 3.0, -LENGTH - 1, -LENGTH + WALL + 1, (BAT_X, 13.6)),
         *both(cyl("x", 2.2, RIB[0] - 1, RIB[1] + 1, (LOOM_Y, LOOM_Z))),
@@ -282,7 +284,7 @@ def mount_right():
     csk = [place({"type": "revolve", "profile": [[0, 0], [2.6, 0], [1.4, -1.35], [1.4, -9], [0, -9]]},
                  (MOUNT_R[1], *polar(TAPS, a, (DISC_Y, DISC_Z))), [0, 90, 0]) for a in STATOR_DEG]
     # way out for the phase leads, just under the forward motor screw
-    lead = [polar(8.2, -8, (DISC_Y, DISC_Z)), (MOUNT_Y[1] + 1, DISC_Z - 3.4)]
+    lead = [polar(8.4, -22, (DISC_Y, DISC_Z)), (MOUNT_Y[1] + 1, DISC_Z - 4.4)]
     exit_ = yz([(lead[0][0], lead[0][1] - 1.2), (lead[1][0], lead[1][1] - 1.2), (lead[1][0], lead[1][1] + 1.2), (lead[0][0], lead[0][1] + 1.2)], 0, 30)
     return cut(mount_plate(MOUNT_R, MOUNT_Y), *csk, exit_, cyl("x", 1.2, 0, 30, lead[0]), cyl("x", 3.6, 0, 30, (DISC_Y, DISC_Z)),
                # open slot: the plate drops in over the gearmotor's shaft
@@ -310,7 +312,15 @@ def lid():
     legs = [span((sx * 12.5, sx * 14.5), (rear + SNUG, rear + SNUG + RX_T), (RX_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
     legs += [span((sx * 4.0, sx * 5.8), (front - SNUG - WESC_T, front - SNUG - 1.5), (WESC_Z + 11.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
     sleeve = span((PORT[0] - 3.4, PORT[0] + 3.4), (PORT[1] - 3.65, PORT[1] + 3.65), (PORT_Z - 4.2, DECK + 0.1))
-    cuts = [span((-SLOT, SLOT), (SLOT_END, 1), (DECK - 1, TOP + 1)),
+    # switch cradle: the switch clips in from below
+    cradle = span((-7.6, 7.6), (rear + 0.3, SWITCH_Y + 3.4), (DECK - 4.6, DECK + 0.1))
+    # tongues over the camshaft and guide rod, fingers on the gearmotors, screens between foot window and motor
+    x0, x1 = RIB
+    legs += both(cut(span((x0, x1), (AXLE_Y - TONGUE, AXLE_Y + TONGUE), (3.1, DECK + 0.1)), span((0, 60), (AXLE_Y - ROD_R - 0.05, AXLE_Y + ROD_R + 0.05), (0, GUIDE + ROD_R + 0.1))),
+                 span((30.0, 33.0), (MOTOR_Y - 3, MOTOR_Y + 3), (MOTOR_Z + 6.1, DECK + 0.1)),
+                 span((25.0, 47.0), (WIN_Y[1] + 1.0, WIN_Y[1] + 2.2), (1.0, DECK + 0.1)))
+    cuts = [span((-5.9 - SNUG, 5.9 + SNUG), (SWITCH_Y - 1.9 - SNUG, SWITCH_Y + 1.9 + SNUG), (0, DECK)),
+            span((-SLOT, SLOT), (SLOT_END, 1), (DECK - 1, TOP + 1)),
             *both(span(WIN_X, WIN_Y, (DECK - 1, TOP + 1))),
             cyl("x", 1.5 + 0.15, -WEB - 1, WEB + 1, PIN),
             span((PORT[0] - 2.25 - 0.1, PORT[0] + 2.25 + 0.1), (PORT[1] - 2.9 - 0.1, PORT[1] + 2.9 + 0.1), (PORT_Z - 3.0, TOP + 1)),
@@ -318,7 +328,7 @@ def lid():
             span((-4.0, 4.0), (SWITCH_Y - 1.4, SWITCH_Y + 1.4), (DECK - 1, TOP + 1))]
     for x, y in LID_SCREWS:
         cuts += both(cyl("z", SCREW_R + 0.2, DECK - 1, TOP + 1, (x, y)))
-    return cut(union(plate, *both(fin), *legs, sleeve), *cuts)
+    return cut(union(plate, *both(fin), *legs, sleeve, cradle), *cuts)
 
 
 # ---------------------------------------------------------------- front plates and skirts
@@ -351,7 +361,7 @@ def skirt_right():
     for i in range(n + 1):
         t = i / n
         y = ys + (y1 - ys) * t
-        z = z0 - (z0 - zt - 0.6) * (1.25 * t - 0.25 * t ** 2) 
+        z = z0 - (z0 - zt - 1.0) * (1.25 * t - 0.25 * t ** 2) 
         top.append((y, z))
     pts = [(y0, z0)] + top + [(y1, zt)] + [(y - 0.5, max(z - SKIRT_T, zt)) for y, z in reversed(top[1:-1])] + [(ys - 0.4, z0 - SKIRT_T), (y0, z0 - SKIRT_T)]
     s = yz(pts, *SKIRT_X)
@@ -495,12 +505,12 @@ def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", **kw):
 def drive(side):
     s = 1 if side == "r" else -1
     flip = (lambda q: q) if s > 0 else mirror
-    shaft_x = (RIB[0] - 1.6, HALF_W + 2.2)
+    shaft_x = (RIB[0] - 1.6, HALF_W - 1.9)
     spin = lambda pid, y, z: {"joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, y, z], "min": 0, "max": 360, "default": 0},
                               "rotates_with": pid}
     cs, rides = f"camshaft_{side}", {"parent": f"camshaft_{side}", "rotates_with": f"camshaft_{side}"}
     shaft = cut({"type": "cylinder", "radius": SHAFT_R, "height": r4(shaft_x[1] - shaft_x[0])},
-                span((FLAT, 5), (-5, 5), (-(shaft_x[1] - shaft_x[0]) / 2 + 3.7, 11.2)))
+                span((FLAT, 5), (-5, 5), (-(shaft_x[1] - shaft_x[0]) / 2 + 3.7, BIG)))
     # local z -> +-x; local x -> world -z (R side) so a cam phase of -90 (down) is no extra turn
     lay = lambda extra: [0, 90, 0] if extra is None else None
     parts = [{"id": cs, "kind": "shaft", "material": "steel", "process": "turned", "secondary_ops": ["flat"], "shape": flip(place(shaft, rot=[0, 90, 0])),
@@ -541,8 +551,11 @@ def drive(side):
     parts.append({"id": f"guide_{side}", "kind": "pin", "material": "steel", "process": "bought", "stock": "2 mm steel rod",
                   "shape": place({"type": "cylinder", "radius": ROD_R, "height": r4(HALF_W + 1.5 - RIB[0])}, rot=[0, 90, 0]),
                   "at": [s * (HALF_W + 1.5 + RIB[0]) / 2, AXLE_Y, GUIDE], "color": "#2a2c2e"})
-    parts.append({"id": f"axle_nut_{side}", "kind": "nut", "catalog": "nut_m3_thin", "at": [s * (HALF_W + 1.3 - ax), 0, 0], "rot": [0, 90, 0],
-                  "color": "#2fae6b", **rides})
+    hexhead = place(prism([polar(3.6, 60 * i) for i in range(6)], CAP_X[1] - HALF_W), (0, 0, (CAP_X[1] + HALF_W) / 2))
+    plug = cut(union(place({"type": "cylinder", "radius": CAP_R, "height": r4(HALF_W - CAP_X[0] + 0.1)}, (0, 0, (HALF_W + 0.1 + CAP_X[0]) / 2)), hexhead),
+               place({"type": "cylinder", "radius": SHAFT_R + RUN, "height": 10.0}, (0, 0, shaft_x[1] + 0.2 - 5.0)))
+    parts.append({"id": f"axle_plug_{side}", "kind": "other", "material": "nylon", "process": "fdm", "print_orientation": "-x" if s > 0 else "+x",
+                  "shape": flip(place(plug, rot=[0, 90, 0])), "at": [0, AXLE_Y, 0], "color": "#2fae6b"})
     return parts
 
 
@@ -564,14 +577,17 @@ def build():
                     "locking_bar": "lock_pin", "spin_dir": "ccw"},
          "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [DISC_X, DISC_Y, DISC_Z], "min": 0, "max": 360, "default": 0}},
         {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "repeat_2004_stator", "at": [r4(BELL_FACE + 7.4), DISC_Y, DISC_Z],
-         "rot": [0, 0, 180], "stator_face": "+x", "rotates_with": "fixed", "mass_g": 8.5},
+         "rot": [0, 0, 180], "stator_face": "-x", "rotates_with": "fixed", "mass_g": 8.5},
         {"id": "weapon_motor_can", "kind": "other", "catalog": "repeat_2004_can", "parent": "weapon", "rotates_with": "weapon",
          "at": [0, 0, r4(BELL_FACE + 7.4 - DISC_X)], "rot": [0, 90, 0], "role": "rotor", "mass_g": 9.5},
+        {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "the 2004's own 3 mm rotor shaft", "parent": "weapon",
+         "rotates_with": "weapon", "fused_with": "weapon_motor_can", "mass_g": 0.01, "color": "#8a8f94",
+         "shape": place({"type": "cylinder", "radius": SHAFT_R, "height": 21.0}, rot=[0, 0, 0]), "at": [0, 0, r4(BELL_FACE - 12.7 + 10.5 - DISC_X)]},
         printed("mount_r", mount_right(), "+x"), printed("mount_l", mount_left(), "+x"),
         {"id": "weapon_bearing", "kind": "bearing", "material": "steel", "process": "cots", "designation": "623ZZ", "stock": "623ZZ 3 x 10 x 4",
          "shape": cut({"type": "cylinder", "radius": BRG["r"], "height": BRG["w"]}, {"type": "cylinder", "radius": BRG["bore"], "height": 9}),
          "at": [BRG["x0"] + BRG["w"] / 2, DISC_Y, DISC_Z], "rot": [0, 90, 0], "rotates_with": "fixed", "color": "#555a5e"},
-        {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "stock": "3 mm steel rod", "tethered": True,
+        {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "stock": "3 mm steel rod", "tethered": True, "role": "transport lock, out for the fight",
          "shape": place({"type": "cylinder", "radius": 1.5, "height": 17.0}, rot=[0, 90, 0]), "at": [0, *PIN], "color": "#d23a2a"},
         {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_450", "at": [BAT_X, r4(-LENGTH - SNUG - BAT[1] / 2), BAT_Z], "rot": [90, 0, 0], "retained": "pocket"},
         {"id": "el_rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0, r4(-LENGTH + WALL + SNUG + RX_T / 2), RX_Z], "rot": [90, 0, 0]},
@@ -627,12 +643,13 @@ def build():
 
     for side in "rl":
         cs = f"camshaft_{side}"
-        join(cs, "tub", "shaft", "3 mm camshaft turns in the side wall boss and in the drive rib, 0.2 mm radial clearance; gear and nut stop it sliding", clearance_mm=0.2)
-        join(f"guide_{side}", "tub", "press_fit", "2 mm steel guide rod pressed through the side wall boss and into the drive rib; it takes the foot's side load", interference_mm=0.05)
-        join(f"axle_nut_{side}", cs, "press_fit", "M3 thin nut on the threaded shaft end, thread-locked; stops the shaft sliding inboard", interference_mm=0.05, mechanical_key=True)
+        join(cs, "tub", "shaft", "3 mm camshaft drops into the drive rib's slot, 0.2 mm radial clearance; the lid tongue closes the slot, the plug and the gear stop it sliding", clearance_mm=0.2)
+        join(f"guide_{side}", "tub", "press_fit", "2 mm steel guide rod pressed through the side wall boss, its inner end held by the lid tongue; it takes the foot's side load", interference_mm=0.05)
+        join(f"axle_plug_{side}", "tub", "press_fit", "hex-headed plug pressed into the side wall from outside: outer camshaft bearing and end stop", interference_mm=0.05, mechanical_key=True)
+        join(f"axle_plug_{side}", cs, "shaft", "the camshaft's end turns in the plug with 0.2 mm radial clearance", clearance_mm=0.2)
         join(f"gear_{side}", cs, "press_fit", "D-bore on the shaft's flat carries the drive torque, light press holds it axially", interference_mm=0.05, mechanical_key=True)
         join(f"pinion_{side}", f"drive_{side}", "press_fit", "D-bore pressed on the N20's 3 mm D-shaft", interference_mm=0.05, mechanical_key=True)
-        join(f"drive_{side}", "tub", "interlock", "gearmotor lies in two printed saddles that take the torque on its flats, strapped down with a cable tie")
+        join(f"drive_{side}", "tub", "interlock", "gearmotor lies in two printed saddles that take the torque on its flats; a finger on the screwed lid holds it down")
         for i in range(3):
             join(f"cam_{side}{i}", cs, "press_fit", "D-bore on the shaft's flat: the flat sets the 120 degree phase and carries the torque", interference_mm=0.05, mechanical_key=True)
             join(f"foot_{side}{i}", f"cam_{side}{i}", "shaft", "the eccentric turns inside the foot's bore with 0.2 mm radial clearance", clearance_mm=0.2)
@@ -643,23 +660,36 @@ def build():
     for m in ("mount_r", "mount_l"):
         join(m, "tub", "interlock", "module plate stands with two tabs in floor slots; its edges carry the hit load straight into floor and lid", mechanical_key=True)
         join(m, "lid", "interlock", "two tabs in the lid slots; the screwed lid clamps the plate against the floor", mechanical_key=True)
-    join("weapon_motor_can", "weapon_bearing", "shaft", "the 2004's own 3 mm rotor shaft runs through the inner race with a slide fit", clearance_mm=0.05)
+    join("lock_pin", "lid", "pin", "transport lock through both guard fins and the disc, on a tether; pulled out before every fight")
+    join("weapon_shaft", "weapon_bearing", "shaft", "the 2004's own 3 mm rotor shaft runs through the inner race with a slide fit", clearance_mm=0.05)
     join("el_battery", "battery_box", "interlock", "pack fills the ribbed cell of the box and the tub's rear wall closes it")
     join("el_rx", "tub", "interlock", "board stands on the floor between the rear wall and two printed fingers; two lid legs hold it down")
     join("el_wesc", "tub", "interlock", "board stands on the floor between the slot end wall and two printed fingers; two lid legs hold it down")
-    join("el_switch", "tub", "interlock", "slide switch in its pocket under the lid; the lid holds it down")
+    join("el_switch", "lid", "snap", "slide switch clipped from below into the lid's cradle, slider reached through the lid slot", mechanical_key=True)
     join("charge_port", "lid", "snap", "socket snaps into the lid's printed sleeve and rests on its floor; the mating plug is only in place on the bench", mechanical_key=True)
     overlap = [{"a": f"cam_{s}{i}", "b": f"foot_{s}{i}", "max_depth_mm": 4.2,
                 "reason": "coupled motion: the foot orbits with its eccentric; the checks turn one while the other stands still. "
                           "gait_check.py measures the real linkage (0.2 mm journal clearance at every phase)"} for s in "rl" for i in range(3)]
-    overlap.append({"a": "weapon_motor_can", "b": "weapon_bearing", "max_depth_mm": 0.3,
-                    "reason": "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit"})
+    overlap.extend({"a": who, "b": "weapon_bearing", "max_depth_mm": 0.3,
+                    "reason": "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit"} for who in ("weapon_motor_can", "weapon_shaft"))
     for s in "rl":
         overlap += [{"a": f"gear_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.6,
                      "reason": "meshing teeth: the sweep turns one gear while its mate stands still; in the drive both turn together at the tooth ratio"},
                     {"a": f"drive_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.4,
                      "reason": "D bore on the motor's D shaft: the shaft turns with the pinion, the catalog motor is drawn as one still body"}]
-    return {"name": "mutant", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "walker",
+    # how it goes together: weapon module and drive modules are built on the bench and dropped into the open tub
+    weapon_mod = ["mount_l", "weapon_bearing", "weapon", "weapon_motor_stator"]
+    teardown = [{"parts": ["mount_r", *weapon_mod], "dir": [0, 0, 1], "reason": "weapon module lifts out of the floor slots once the lid is off"}]
+    modules = [{"id": "weapon_module", "root": "mount_r", "parts": weapon_mod, "note": "disc, motor and bearing between two plates"}]
+    bench = [{"parts": ["mount_l", "weapon_bearing"], "dir": [-1, 0, 0], "reason": "left plate and bearing slide off the shaft end"},
+             {"parts": ["weapon"], "dir": [-1, 0, 0], "reason": "disc and bell pull off the stator"}]
+    for sd, s in (("r", 1), ("l", -1)):
+        feet = [f"foot_{sd}{i}" for i in range(3)]
+        teardown += [{"parts": [f"camshaft_{sd}", *feet], "dir": [0, 0, 1], "reason": "camshaft with cams, feet and gear lifts out once the plug and the guide rod are pulled"},
+                     {"parts": [f"drive_{sd}", f"pinion_{sd}"], "dir": [0, 0, 1], "reason": "gearmotor lifts out of its saddles with the pinion on"}]
+        modules += [{"id": f"walker_{sd}", "root": f"camshaft_{sd}", "parts": feet, "note": "cams and feet threaded on the D-shaft on the bench"},
+                    {"id": f"motor_{sd}", "root": f"drive_{sd}", "parts": [f"pinion_{sd}"], "note": "pinion pressed on the gearmotor"}]
+    return {"teardown": teardown, "modules": modules, "module_teardown": bench, "name": "mutant", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "walker",
             "ground_z": r4(GROUND), "parts": parts, "fasteners": screws, "wires": wires, "connections": con, "allow_overlap": overlap,
             "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
             "reference_copy": {"robot": "Mutant", "source": "AWS wiki photos aws72, aws74 (blue build)"},

@@ -1,4 +1,147 @@
 {
+ "teardown": [
+  {
+   "parts": [
+    "mount_r",
+    "mount_l",
+    "weapon_bearing",
+    "weapon",
+    "weapon_motor_stator"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "weapon module lifts out of the floor slots once the lid is off"
+  },
+  {
+   "parts": [
+    "camshaft_r",
+    "foot_r0",
+    "foot_r1",
+    "foot_r2"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "camshaft with cams, feet and gear lifts out once the plug and the guide rod are pulled"
+  },
+  {
+   "parts": [
+    "drive_r",
+    "pinion_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "gearmotor lifts out of its saddles with the pinion on"
+  },
+  {
+   "parts": [
+    "camshaft_l",
+    "foot_l0",
+    "foot_l1",
+    "foot_l2"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "camshaft with cams, feet and gear lifts out once the plug and the guide rod are pulled"
+  },
+  {
+   "parts": [
+    "drive_l",
+    "pinion_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "gearmotor lifts out of its saddles with the pinion on"
+  }
+ ],
+ "modules": [
+  {
+   "id": "weapon_module",
+   "root": "mount_r",
+   "parts": [
+    "mount_l",
+    "weapon_bearing",
+    "weapon",
+    "weapon_motor_stator"
+   ],
+   "note": "disc, motor and bearing between two plates"
+  },
+  {
+   "id": "walker_r",
+   "root": "camshaft_r",
+   "parts": [
+    "foot_r0",
+    "foot_r1",
+    "foot_r2"
+   ],
+   "note": "cams and feet threaded on the D-shaft on the bench"
+  },
+  {
+   "id": "motor_r",
+   "root": "drive_r",
+   "parts": [
+    "pinion_r"
+   ],
+   "note": "pinion pressed on the gearmotor"
+  },
+  {
+   "id": "walker_l",
+   "root": "camshaft_l",
+   "parts": [
+    "foot_l0",
+    "foot_l1",
+    "foot_l2"
+   ],
+   "note": "cams and feet threaded on the D-shaft on the bench"
+  },
+  {
+   "id": "motor_l",
+   "root": "drive_l",
+   "parts": [
+    "pinion_l"
+   ],
+   "note": "pinion pressed on the gearmotor"
+  }
+ ],
+ "module_teardown": [
+  {
+   "parts": [
+    "mount_l",
+    "weapon_bearing"
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "reason": "left plate and bearing slide off the shaft end"
+  },
+  {
+   "parts": [
+    "weapon"
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "reason": "disc and bell pull off the stator"
+  }
+ ],
  "name": "mutant",
  "profile": "aws2025",
  "robot_type": "vertical_spinner",
@@ -613,11 +756,11 @@
            "type": "place",
            "shape": {
             "type": "cylinder",
-            "radius": 3.4,
-            "height": 3.3
+            "radius": 5.2,
+            "height": 2.3
            },
            "at": [
-            48.85,
+            49.35,
             -46.0,
             0.0
            ],
@@ -633,11 +776,11 @@
             "type": "place",
             "shape": {
              "type": "cylinder",
-             "radius": 3.4,
-             "height": 3.3
+             "radius": 5.2,
+             "height": 2.3
             },
             "at": [
-             48.85,
+             49.35,
              -46.0,
              0.0
             ],
@@ -956,22 +1099,6 @@
             -56.3,
             -14.65
            ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             15.2,
-             7.5,
-             6.2
-            ]
-           },
-           "at": [
-            0.0,
-            -65.75,
-            17.6
-           ]
           }
          ]
         },
@@ -1072,10 +1199,10 @@
       "shape": {
        "type": "cylinder",
        "radius": 1.7,
-       "height": 35.8
+       "height": 4.0
       },
       "at": [
-       35.1,
+       19.2,
        -46.0,
        0.0
       ],
@@ -1092,10 +1219,10 @@
        "shape": {
         "type": "cylinder",
         "radius": 1.7,
-        "height": 35.8
+        "height": 4.0
        },
        "at": [
-        35.1,
+        19.2,
         -46.0,
         0.0
        ],
@@ -1111,11 +1238,123 @@
       "type": "place",
       "shape": {
        "type": "cylinder",
-       "radius": 1.0,
-       "height": 35.8
+       "radius": 3.2,
+       "height": 31.8
       },
       "at": [
-       35.1,
+       37.1,
+       -46.0,
+       0.0
+      ],
+      "rot": [
+       0.0,
+       90.0,
+       0.0
+      ]
+     },
+     {
+      "type": "mirror",
+      "shape": {
+       "type": "place",
+       "shape": {
+        "type": "cylinder",
+        "radius": 3.2,
+        "height": 31.8
+       },
+       "at": [
+        37.1,
+        -46.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        90.0,
+        0.0
+       ]
+      },
+      "axis": "x"
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        33.2,
+        3.4,
+        13.7
+       ]
+      },
+      "at": [
+       33.8,
+       -46.0,
+       6.85
+      ]
+     },
+     {
+      "type": "mirror",
+      "shape": {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         33.2,
+         3.4,
+         13.7
+        ]
+       },
+       "at": [
+        33.8,
+        -46.0,
+        6.85
+       ]
+      },
+      "axis": "x"
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        4.0,
+        6.4,
+        197.0
+       ]
+      },
+      "at": [
+       19.2,
+       -46.0,
+       101.5
+      ]
+     },
+     {
+      "type": "mirror",
+      "shape": {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         4.0,
+         6.4,
+         197.0
+        ]
+       },
+       "at": [
+        19.2,
+        -46.0,
+        101.5
+       ]
+      },
+      "axis": "x"
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "cylinder",
+       "radius": 1.0,
+       "height": 31.8
+      },
+      "at": [
+       37.1,
        -46.0,
        17.2
       ],
@@ -1132,10 +1371,10 @@
        "shape": {
         "type": "cylinder",
         "radius": 1.0,
-        "height": 35.8
+        "height": 31.8
        },
        "at": [
-        35.1,
+        37.1,
         -46.0,
         17.2
        ],
@@ -1384,38 +1623,6 @@
        90.0,
        0.0,
        90.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        12.2,
-        4.2,
-        183.3
-       ]
-      },
-      "at": [
-       0.0,
-       -65.4,
-       108.35
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        10.8,
-        2.4,
-        4.0
-       ]
-      },
-      "at": [
-       0.0,
-       -65.4,
-       15.1
       ]
      },
      {
@@ -1959,6 +2166,156 @@
        ]
       },
       {
+       "type": "subtract",
+       "base": {
+        "type": "place",
+        "shape": {
+         "type": "box",
+         "size": [
+          2.0,
+          6.2,
+          18.1
+         ]
+        },
+        "at": [
+         19.2,
+         -46.0,
+         12.15
+        ]
+       },
+       "cut": [
+        {
+         "type": "place",
+         "shape": {
+          "type": "box",
+          "size": [
+           60.0,
+           2.1,
+           18.3
+          ]
+         },
+         "at": [
+          30.0,
+          -46.0,
+          9.15
+         ]
+        }
+       ]
+      },
+      {
+       "type": "mirror",
+       "shape": {
+        "type": "subtract",
+        "base": {
+         "type": "place",
+         "shape": {
+          "type": "box",
+          "size": [
+           2.0,
+           6.2,
+           18.1
+          ]
+         },
+         "at": [
+          19.2,
+          -46.0,
+          12.15
+         ]
+        },
+        "cut": [
+         {
+          "type": "place",
+          "shape": {
+           "type": "box",
+           "size": [
+            60.0,
+            2.1,
+            18.3
+           ]
+          },
+          "at": [
+           30.0,
+           -46.0,
+           9.15
+          ]
+         }
+        ]
+       },
+       "axis": "x"
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         3.0,
+         6.0,
+         23.1
+        ]
+       },
+       "at": [
+        31.5,
+        -21.2614,
+        9.65
+       ]
+      },
+      {
+       "type": "mirror",
+       "shape": {
+        "type": "place",
+        "shape": {
+         "type": "box",
+         "size": [
+          3.0,
+          6.0,
+          23.1
+         ]
+        },
+        "at": [
+         31.5,
+         -21.2614,
+         9.65
+        ]
+       },
+       "axis": "x"
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         22.0,
+         1.2,
+         20.2
+        ]
+       },
+       "at": [
+        36.0,
+        -28.6,
+        11.1
+       ]
+      },
+      {
+       "type": "mirror",
+       "shape": {
+        "type": "place",
+        "shape": {
+         "type": "box",
+         "size": [
+          22.0,
+          1.2,
+          20.2
+         ]
+        },
+        "at": [
+         36.0,
+         -28.6,
+         11.1
+        ]
+       },
+       "axis": "x"
+      },
+      {
        "type": "place",
        "shape": {
         "type": "box",
@@ -1973,10 +2330,42 @@
         -9.6,
         19.45
        ]
+      },
+      {
+       "type": "place",
+       "shape": {
+        "type": "box",
+        "size": [
+         15.2,
+         7.1,
+         4.7
+        ]
+       },
+       "at": [
+        0.0,
+        -65.55,
+        18.85
+       ]
       }
      ]
     },
     "cut": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "box",
+       "size": [
+        12.2,
+        4.2,
+        21.1
+       ]
+      },
+      "at": [
+       0.0,
+       -65.4,
+       10.55
+      ]
+     },
      {
       "type": "place",
       "shape": {
@@ -3124,31 +3513,31 @@
        ],
        [
         -8.5429,
-        -25.1571
+        -25.0878
        ],
        [
         -5.6857,
-        -26.5286
+        -26.3939
        ],
        [
         -2.8286,
-        -27.8143
+        -27.6184
        ],
        [
         0.0286,
-        -29.0143
+        -28.7612
        ],
        [
         2.8857,
-        -30.1286
+        -29.8224
        ],
        [
         5.7429,
-        -31.1571
+        -30.802
        ],
        [
         8.6,
-        -32.1
+        -31.7
        ],
        [
         8.6,
@@ -3156,27 +3545,27 @@
        ],
        [
         5.2429,
-        -32.3571
+        -32.002
        ],
        [
         2.3857,
-        -31.3286
+        -31.0224
        ],
        [
         -0.4714,
-        -30.2143
+        -29.9612
        ],
        [
         -3.3286,
-        -29.0143
+        -28.8184
        ],
        [
         -6.1857,
-        -27.7286
+        -27.5939
        ],
        [
         -9.0429,
-        -26.3571
+        -26.2878
        ],
        [
         -11.8,
@@ -3252,7 +3641,7 @@
      "base": {
       "type": "cylinder",
       "radius": 1.5,
-      "height": 37.6
+      "height": 33.5
      },
      "cut": [
       {
@@ -3262,13 +3651,13 @@
         "size": [
          4.0,
          10.0,
-         26.3
+         213.05
         ]
        },
        "at": [
         3.0,
         0.0,
-        -1.95
+        93.475
        ]
       }
      ]
@@ -3285,7 +3674,7 @@
     ]
    },
    "at": [
-    35.4,
+    33.35,
     -46.0,
     0
    ],
@@ -3372,7 +3761,7 @@
     ]
    },
    "at": [
-    -7.600000000000001,
+    -5.550000000000004,
     0,
     0
    ],
@@ -4054,7 +4443,7 @@
     ]
    },
    "at": [
-    0.0,
+    2.049999999999997,
     0,
     0
    ],
@@ -4736,7 +5125,7 @@
     ]
    },
    "at": [
-    7.600000000000001,
+    9.649999999999999,
     0,
     0
    ],
@@ -6377,7 +6766,7 @@
     ]
    },
    "at": [
-    -13.600000000000001,
+    -11.550000000000004,
     0,
     0
    ],
@@ -7184,22 +7573,104 @@
    "color": "#2a2c2e"
   },
   {
-   "id": "axle_nut_r",
-   "kind": "nut",
-   "catalog": "nut_m3_thin",
+   "id": "axle_plug_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "shape": {
+    "type": "place",
+    "shape": {
+     "type": "subtract",
+     "base": {
+      "type": "union",
+      "items": [
+       {
+        "type": "place",
+        "shape": {
+         "type": "cylinder",
+         "radius": 3.2,
+         "height": 5.2
+        },
+        "at": [
+         0.0,
+         0.0,
+         49.5
+        ]
+       },
+       {
+        "type": "place",
+        "shape": {
+         "type": "prism",
+         "points": [
+          [
+           3.6,
+           0.0
+          ],
+          [
+           1.8,
+           3.1177
+          ],
+          [
+           -1.8,
+           3.1177
+          ],
+          [
+           -3.6,
+           0.0
+          ],
+          [
+           -1.8,
+           -3.1177
+          ],
+          [
+           1.8,
+           -3.1177
+          ]
+         ],
+         "height": 1.4
+        },
+        "at": [
+         0.0,
+         0.0,
+         52.7
+        ]
+       }
+      ]
+     },
+     "cut": [
+      {
+       "type": "place",
+       "shape": {
+        "type": "cylinder",
+        "radius": 1.7,
+        "height": 10.0
+       },
+       "at": [
+        0.0,
+        0.0,
+        45.3
+       ]
+      }
+     ]
+    },
+    "at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     90.0,
+     0.0
+    ]
+   },
    "at": [
-    17.9,
     0,
+    -46.0,
     0
    ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "color": "#2fae6b",
-   "parent": "camshaft_r",
-   "rotates_with": "camshaft_r"
+   "color": "#2fae6b"
   },
   {
    "id": "front_plate_l",
@@ -7330,31 +7801,31 @@
         ],
         [
          -8.5429,
-         -25.1571
+         -25.0878
         ],
         [
          -5.6857,
-         -26.5286
+         -26.3939
         ],
         [
          -2.8286,
-         -27.8143
+         -27.6184
         ],
         [
          0.0286,
-         -29.0143
+         -28.7612
         ],
         [
          2.8857,
-         -30.1286
+         -29.8224
         ],
         [
          5.7429,
-         -31.1571
+         -30.802
         ],
         [
          8.6,
-         -32.1
+         -31.7
         ],
         [
          8.6,
@@ -7362,27 +7833,27 @@
         ],
         [
          5.2429,
-         -32.3571
+         -32.002
         ],
         [
          2.3857,
-         -31.3286
+         -31.0224
         ],
         [
          -0.4714,
-         -30.2143
+         -29.9612
         ],
         [
          -3.3286,
-         -29.0143
+         -28.8184
         ],
         [
          -6.1857,
-         -27.7286
+         -27.5939
         ],
         [
          -9.0429,
-         -26.3571
+         -26.2878
         ],
         [
          -11.8,
@@ -7462,7 +7933,7 @@
       "base": {
        "type": "cylinder",
        "radius": 1.5,
-       "height": 37.6
+       "height": 33.5
       },
       "cut": [
        {
@@ -7472,13 +7943,13 @@
          "size": [
           4.0,
           10.0,
-          26.3
+          213.05
          ]
         },
         "at": [
          3.0,
          0.0,
-         -1.95
+         93.475
         ]
        }
       ]
@@ -7497,7 +7968,7 @@
     "axis": "x"
    },
    "at": [
-    -35.4,
+    -33.35,
     -46.0,
     0
    ],
@@ -7588,7 +8059,7 @@
     "axis": "x"
    },
    "at": [
-    7.600000000000001,
+    5.550000000000004,
     0,
     0
    ],
@@ -8274,7 +8745,7 @@
     "axis": "x"
    },
    "at": [
-    -0.0,
+    -2.049999999999997,
     0,
     0
    ],
@@ -8960,7 +9431,7 @@
     "axis": "x"
    },
    "at": [
-    -7.600000000000001,
+    -9.649999999999999,
     0,
     0
    ],
@@ -10605,7 +11076,7 @@
     "axis": "x"
    },
    "at": [
-    13.600000000000001,
+    11.550000000000004,
     0,
     0
    ],
@@ -11416,22 +11887,108 @@
    "color": "#2a2c2e"
   },
   {
-   "id": "axle_nut_l",
-   "kind": "nut",
-   "catalog": "nut_m3_thin",
+   "id": "axle_plug_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "mirror",
+    "shape": {
+     "type": "place",
+     "shape": {
+      "type": "subtract",
+      "base": {
+       "type": "union",
+       "items": [
+        {
+         "type": "place",
+         "shape": {
+          "type": "cylinder",
+          "radius": 3.2,
+          "height": 5.2
+         },
+         "at": [
+          0.0,
+          0.0,
+          49.5
+         ]
+        },
+        {
+         "type": "place",
+         "shape": {
+          "type": "prism",
+          "points": [
+           [
+            3.6,
+            0.0
+           ],
+           [
+            1.8,
+            3.1177
+           ],
+           [
+            -1.8,
+            3.1177
+           ],
+           [
+            -3.6,
+            0.0
+           ],
+           [
+            -1.8,
+            -3.1177
+           ],
+           [
+            1.8,
+            -3.1177
+           ]
+          ],
+          "height": 1.4
+         },
+         "at": [
+          0.0,
+          0.0,
+          52.7
+         ]
+        }
+       ]
+      },
+      "cut": [
+       {
+        "type": "place",
+        "shape": {
+         "type": "cylinder",
+         "radius": 1.7,
+         "height": 10.0
+        },
+        "at": [
+         0.0,
+         0.0,
+         45.3
+        ]
+       }
+      ]
+     },
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rot": [
+      0.0,
+      90.0,
+      0.0
+     ]
+    },
+    "axis": "x"
+   },
    "at": [
-    -17.9,
     0,
+    -46.0,
     0
    ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "color": "#2fae6b",
-   "parent": "camshaft_l",
-   "rotates_with": "camshaft_l"
+   "color": "#2fae6b"
   },
   {
    "id": "fin_rf",
@@ -11869,8 +12426,8 @@
         "height": 18.0
        },
        "at": [
-        0.0,
-        7.5,
+        1.9411,
+        7.2444,
         0.0
        ]
       },
@@ -11882,8 +12439,8 @@
         "height": 18.0
        },
        "at": [
-        -6.4952,
-        -3.75,
+        -7.2444,
+        -1.9411,
         0.0
        ]
       },
@@ -11895,8 +12452,8 @@
         "height": 18.0
        },
        "at": [
-        6.4952,
-        -3.75,
+        5.3033,
+        -5.3033,
         0.0
        ]
       },
@@ -12100,7 +12657,7 @@
     0,
     180
    ],
-   "stator_face": "+x",
+   "stator_face": "-x",
    "rotates_with": "fixed",
    "mass_g": 8.5
   },
@@ -12122,6 +12679,41 @@
    ],
    "role": "rotor",
    "mass_g": 9.5
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "stock": "the 2004's own 3 mm rotor shaft",
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "fused_with": "weapon_motor_can",
+   "mass_g": 0.01,
+   "color": "#8a8f94",
+   "shape": {
+    "type": "place",
+    "shape": {
+     "type": "cylinder",
+     "radius": 1.5,
+     "height": 21.0
+    },
+    "at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "at": [
+    0,
+    0,
+    -1.2
+   ]
   },
   {
    "id": "mount_r",
@@ -12304,20 +12896,20 @@
        "type": "prism",
        "points": [
         [
-         -15.8798,
-         5.2588
+         -16.2117,
+         3.2533
         ],
         [
          -10.4,
-         3.0
+         2.0
         ],
         [
          -10.4,
-         5.4
+         4.4
         ],
         [
-         -15.8798,
-         7.6588
+         -16.2117,
+         5.6533
         ]
        ],
        "height": 30.0
@@ -12342,8 +12934,8 @@
       },
       "at": [
        15.0,
-       -15.8798,
-       6.4588
+       -16.2117,
+       4.4533
       ],
       "rot": [
        0.0,
@@ -12596,6 +13188,7 @@
    "process": "cots",
    "stock": "3 mm steel rod",
    "tethered": true,
+   "role": "transport lock, out for the fight",
    "shape": {
     "type": "place",
     "shape": {
@@ -13318,8 +13911,8 @@
    "designation": "M3x5",
    "at": [
     -0.3,
-    -24.0,
-    15.1
+    -22.0589,
+    14.8444
    ],
    "dir": [
     1,
@@ -13360,8 +13953,8 @@
    "designation": "M3x5",
    "at": [
     -0.3,
-    -30.4952,
-    3.85
+    -31.2444,
+    5.6589
    ],
    "dir": [
     1,
@@ -13402,8 +13995,8 @@
    "designation": "M3x5",
    "at": [
     -0.3,
-    -17.5048,
-    3.85
+    -18.6967,
+    2.2967
    ],
    "dir": [
     1,
@@ -13814,23 +14407,30 @@
    "a": "camshaft_r",
    "b": "tub",
    "method": "shaft",
-   "reason": "3 mm camshaft turns in the side wall boss and in the drive rib, 0.2 mm radial clearance; gear and nut stop it sliding",
+   "reason": "3 mm camshaft drops into the drive rib's slot, 0.2 mm radial clearance; the lid tongue closes the slot, the plug and the gear stop it sliding",
    "clearance_mm": 0.2
   },
   {
    "a": "guide_r",
    "b": "tub",
    "method": "press_fit",
-   "reason": "2 mm steel guide rod pressed through the side wall boss and into the drive rib; it takes the foot's side load",
+   "reason": "2 mm steel guide rod pressed through the side wall boss, its inner end held by the lid tongue; it takes the foot's side load",
    "interference_mm": 0.05
   },
   {
-   "a": "axle_nut_r",
-   "b": "camshaft_r",
+   "a": "axle_plug_r",
+   "b": "tub",
    "method": "press_fit",
-   "reason": "M3 thin nut on the threaded shaft end, thread-locked; stops the shaft sliding inboard",
+   "reason": "hex-headed plug pressed into the side wall from outside: outer camshaft bearing and end stop",
    "interference_mm": 0.05,
    "mechanical_key": true
+  },
+  {
+   "a": "axle_plug_r",
+   "b": "camshaft_r",
+   "method": "shaft",
+   "reason": "the camshaft's end turns in the plug with 0.2 mm radial clearance",
+   "clearance_mm": 0.2
   },
   {
    "a": "gear_r",
@@ -13852,7 +14452,7 @@
    "a": "drive_r",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearmotor lies in two printed saddles that take the torque on its flats, strapped down with a cable tie"
+   "reason": "gearmotor lies in two printed saddles that take the torque on its flats; a finger on the screwed lid holds it down"
   },
   {
    "a": "cam_r0",
@@ -13960,23 +14560,30 @@
    "a": "camshaft_l",
    "b": "tub",
    "method": "shaft",
-   "reason": "3 mm camshaft turns in the side wall boss and in the drive rib, 0.2 mm radial clearance; gear and nut stop it sliding",
+   "reason": "3 mm camshaft drops into the drive rib's slot, 0.2 mm radial clearance; the lid tongue closes the slot, the plug and the gear stop it sliding",
    "clearance_mm": 0.2
   },
   {
    "a": "guide_l",
    "b": "tub",
    "method": "press_fit",
-   "reason": "2 mm steel guide rod pressed through the side wall boss and into the drive rib; it takes the foot's side load",
+   "reason": "2 mm steel guide rod pressed through the side wall boss, its inner end held by the lid tongue; it takes the foot's side load",
    "interference_mm": 0.05
   },
   {
-   "a": "axle_nut_l",
-   "b": "camshaft_l",
+   "a": "axle_plug_l",
+   "b": "tub",
    "method": "press_fit",
-   "reason": "M3 thin nut on the threaded shaft end, thread-locked; stops the shaft sliding inboard",
+   "reason": "hex-headed plug pressed into the side wall from outside: outer camshaft bearing and end stop",
    "interference_mm": 0.05,
    "mechanical_key": true
+  },
+  {
+   "a": "axle_plug_l",
+   "b": "camshaft_l",
+   "method": "shaft",
+   "reason": "the camshaft's end turns in the plug with 0.2 mm radial clearance",
+   "clearance_mm": 0.2
   },
   {
    "a": "gear_l",
@@ -13998,7 +14605,7 @@
    "a": "drive_l",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearmotor lies in two printed saddles that take the torque on its flats, strapped down with a cable tie"
+   "reason": "gearmotor lies in two printed saddles that take the torque on its flats; a finger on the screwed lid holds it down"
   },
   {
    "a": "cam_l0",
@@ -14138,7 +14745,13 @@
    "mechanical_key": true
   },
   {
-   "a": "weapon_motor_can",
+   "a": "lock_pin",
+   "b": "lid",
+   "method": "pin",
+   "reason": "transport lock through both guard fins and the disc, on a tether; pulled out before every fight"
+  },
+  {
+   "a": "weapon_shaft",
    "b": "weapon_bearing",
    "method": "shaft",
    "reason": "the 2004's own 3 mm rotor shaft runs through the inner race with a slide fit",
@@ -14164,9 +14777,10 @@
   },
   {
    "a": "el_switch",
-   "b": "tub",
-   "method": "interlock",
-   "reason": "slide switch in its pocket under the lid; the lid holds it down"
+   "b": "lid",
+   "method": "snap",
+   "reason": "slide switch clipped from below into the lid's cradle, slider reached through the lid slot",
+   "mechanical_key": true
   },
   {
    "a": "charge_port",
@@ -14215,6 +14829,12 @@
   },
   {
    "a": "weapon_motor_can",
+   "b": "weapon_bearing",
+   "max_depth_mm": 0.3,
+   "reason": "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit"
+  },
+  {
+   "a": "weapon_shaft",
    "b": "weapon_bearing",
    "max_depth_mm": 0.3,
    "reason": "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit"
