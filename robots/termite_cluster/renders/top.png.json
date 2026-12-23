@@ -1,0 +1,105 @@
+{
+ "spec": "/home/user/robobuild123d/robots/termite_cluster/spec.json",
+ "rendered_at": 1798064601.4494781,
+ "bodies": [
+  "chassis",
+  "lid",
+  "lip_front",
+  "lip_rear",
+  "battery",
+  "rx_esc",
+  "switch",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "pin_front_r",
+  "pin_front_l",
+  "pin_rear_r",
+  "pin_rear_l",
+  "scr_lid_f",
+  "scr_lid_b"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -13.5,
+    5.204748896376251e-16,
+    1.05
+   ],
+   "to": [
+    -21.9,
+    7.0,
+    0.5499999999999998
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -21.9,
+    15.0,
+    0.5499999999999998
+   ],
+   "to": [
+    9.3,
+    16.0,
+    3.8
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    21.3,
+    -16.0,
+    3.8
+   ],
+   "to": [
+    4.999999999999998,
+    -34.6,
+    0.0
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    21.3,
+    16.0,
+    3.8
+   ],
+   "to": [
+    -4.999999999999998,
+    34.6,
+    0.0
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    21.3,
+    -16.0,
+    3.8
+   ],
+   "to": [
+    4.999999999999998,
+    34.6,
+    0.0
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    21.3,
+    16.0,
+    3.8
+   ],
+   "to": [
+    -4.999999999999998,
+    -34.6,
+    0.0
+   ]
+  }
+ }
+}
