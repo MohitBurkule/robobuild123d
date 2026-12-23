@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 
+AWG_POWER, AWG_MOTOR = 22, 26
+WIRE_SLACK = 10            # mm, enough to lift the lid with the radio on it
+
+
 def r(*v):
     return [round(float(x), 4) for x in v]
 
@@ -23,8 +27,10 @@ class Kit:
     def bought(self):
         P = self.P
         out = []
-        for i, (x, y) in enumerate(P.POSTS):
-            out.append({"id": f"ins_{i}", "kind": "insert", "catalog": P.INSERT, "at": r(x, y, P.LID_Z - P.INSERT_L / 2), "rot": r(0, 0, 0)})
+        seats = [(f"ins_{i}", x, y, P.LID_Z) for i, (x, y) in enumerate(P.POSTS)]
+        seats += [(f"ins_sw_{i}", P.SW_X, P.MID_Y + s * P.SW_HOLE, P.SW_Z - P.SW_FACE) for i, s in enumerate((-1, 1))]
+        for pid, x, y, top in seats:
+            out.append({"id": pid, "kind": "insert", "catalog": P.INSERT, "at": r(x, y, top - P.INSERT_L / 2), "rot": r(0, 0, 0)})
         for n, sx, y in self.wheels:
             turn = r(90, 0, 0 if sx > 0 else 180)
             out.append({"id": f"motor_{n}", "kind": "motor", "catalog": P.MOTOR, "at": r(sx * P.MOTOR_X, y, 0), "rot": turn})
@@ -44,9 +50,11 @@ class Kit:
         c = list(extra)
         c += [("battery", "tub", "interlock", "pack sits between four ribs on two rails; the radio under the lid closes the pocket from above"),
               ("esc", "lid", "interlock", "radio sits between ribs of the lid with the battery closing the pocket from below"),
-              ("switch", "tub", "screw", "flange clamped flat on two belly pads by two M2 screws from inside against the thumb load")]
+              *(("switch", f"ins_sw_{i}", "screw", "flange clamped flat on two belly pads by two M2 screws from inside into brass inserts against the thumb load") for i in range(2))]
         for i in range(len(self.P.POSTS)):
             c.append((f"ins_{i}", "tub", "press_fit", "knurled brass insert melted into a printed post, takes the lid screw's pull"))
+        for i in range(2):
+            c.append((f"ins_sw_{i}", "tub", "press_fit", "knurled brass insert melted into the belly pad, holds the switch ear"))
         for n, _, _ in self.wheels:
             c += [(f"motor_{n}", "tub", "interlock", "gearbox between wall, ribs and end stop; ribs of the screwed lid close the pocket from above"),
                   (f"hub_{n}", f"motor_{n}", "press_fit", "D bore pressed on the 3 mm output shaft carries drive torque and side load"),
@@ -63,10 +71,10 @@ class Kit:
         return out
 
     def wires(self):
-        w = [("w_bat_sw", "battery.jst_rcy", "switch.in", 22, "power"), ("w_sw_esc", "switch.out", "esc.bat", 22, "power")]
+        w = [("w_bat_sw", "battery.jst_rcy", "switch.in", AWG_POWER, "power"), ("w_sw_esc", "switch.out", "esc.bat", AWG_POWER, "power")]
         for n, sx, _ in self.wheels:
-            w.append((f"w_{n}", "esc.m2" if sx > 0 else "esc.m1", f"motor_{n}.terminals", 26, "motor"))
-        return [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 10} for i, a, b, g, k in w]
+            w.append((f"w_{n}", "esc.m2" if sx > 0 else "esc.m1", f"motor_{n}.terminals", AWG_MOTOR, "motor"))
+        return [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": WIRE_SLACK} for i, a, b, g, k in w]
 
     def spec(self, name, photo, parts, fasteners, connections, source):
         return {

@@ -307,6 +307,36 @@
    ]
   },
   {
+   "id": "ins_sw_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    25.4,
+    -42.5,
+    -9.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_sw_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    25.4,
+    -27.5,
+    -9.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
    "id": "motor_fr",
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
@@ -745,7 +775,7 @@
    "through": [
     "switch"
    ],
-   "threads_into": "tub",
+   "threads_into": "ins_sw_0",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -755,13 +785,14 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
     "grip": 0.5,
-    "tap_d": 1.6,
-    "thread_depth": 4.0
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
    },
    "tool": "hex1.3",
    "removable": true
@@ -782,7 +813,7 @@
    "through": [
     "switch"
    ],
-   "threads_into": "tub",
+   "threads_into": "ins_sw_1",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -792,13 +823,14 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
     "grip": 0.5,
-    "tap_d": 1.6,
-    "thread_depth": 4.0
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
    },
    "tool": "hex1.3",
    "removable": true
@@ -1069,9 +1101,15 @@
   },
   {
    "a": "switch",
-   "b": "tub",
+   "b": "ins_sw_0",
    "method": "screw",
-   "reason": "flange clamped flat on two belly pads by two M2 screws from inside against the thumb load"
+   "reason": "flange clamped flat on two belly pads by two M2 screws from inside into brass inserts against the thumb load"
+  },
+  {
+   "a": "switch",
+   "b": "ins_sw_1",
+   "method": "screw",
+   "reason": "flange clamped flat on two belly pads by two M2 screws from inside into brass inserts against the thumb load"
   },
   {
    "a": "ins_0",
@@ -1085,6 +1123,20 @@
    "b": "tub",
    "method": "press_fit",
    "reason": "knurled brass insert melted into a printed post, takes the lid screw's pull",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_sw_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the belly pad, holds the switch ear",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_sw_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the belly pad, holds the switch ear",
    "interference_mm": 0.05
   },
   {

@@ -1,6 +1,8 @@
 """Solids of the AWS 72 build, every dimension from params."""
 from __future__ import annotations
 
+import math
+
 import build123d as bd
 from embargo import common as C
 from embargo.common import BIG, both, box, one, rod_x, slab_x
@@ -28,15 +30,18 @@ def behind_slope(depth, x0, x1, back=BIG):
 # ---------------------------------------------------------------- tub
 def wells():
     web = P.PARTITION / 2
-    front = C.pocket(P, P.WELL_IN, P.WELL_OUT, P.PARTITION_Y + web, P.WELL_YF, -BIG, BIG)
-    low = box(P.WELL_IN, P.WELL_OUT, P.WHEEL_YF, BIG, -BIG, 0)
-    front -= low - rod_x(P.WHEEL_R + P.RUN, P.WELL_IN - 1, P.WELL_OUT + 1, P.WHEEL_YF)
+    # straight above the axle so the wheel lifts out, then following the wheel, then straight again
+    reach = P.WHEEL_R + P.RUN
+    foot = P.WHEEL_YF + math.sqrt(reach**2 - P.WELL_STEEP**2)
+    back = P.PARTITION_Y + web
+    front = slab_x([(back, BIG), (P.WELL_YF, BIG), (P.WELL_YF, -P.WELL_BEND), (foot, -P.WELL_STEEP), (foot, -BIG), (back, -BIG)],
+                   P.WELL_IN, P.WELL_OUT)
+    front = bd.fillet([e for e in front.edges() if e.bounding_box().size.X < P.RUN and abs(e.center().Z) < BIG], P.ROUND)
     lip = P.TOP - (P.WELL_YF + P.WELL_LIP) * (P.TOP - P.BOTTOM) / P.NOSE     # height where the nose is WELL_LIP thick
     front += box(P.WELL_IN, P.WELL_OUT, P.WELL_YF - 1, BIG, lip, BIG)
     rear = C.pocket(P, P.WELL_IN, P.WELL_OUT, -BIG, P.PARTITION_Y - web, -BIG, BIG)
     w = P.WEB_WALL
     hollow = box(P.WELL_IN + w, P.WELL_OUT, P.PARTITION_Y - web + w, P.PARTITION_Y + web - w, -BIG, P.WEB_ROOF)
-    hollow = bd.fillet([e for e in hollow.edges() if e.center().Z > -BIG], P.ROUND)
     return front + rear + hollow
 
 
@@ -53,7 +58,7 @@ def seat(gap=0.0):
 def blade_slot(x):
     w = P.BLADE_SLOT / 2
     s = box(x - w, x + w, P.HINGE_Y - P.SLOT_BACK, BIG, -BIG, P.HINGE_Z + P.SLOT_ROOF)
-    return bd.fillet([e for e in s.edges() if e.center().Z > -BIG and e.center().Y < BIG], P.ROUND)
+    return bd.chamfer([e for e in s.edges() if e.center().Z > -BIG and e.center().Y < BIG], P.SLOT_BEVEL)
 
 
 def tub():
@@ -76,9 +81,9 @@ def tub():
     body -= seat()
     body = C.switch_mount(P, body)
     # blade pin: pressed in the blocks, slides in from the right
-    body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.PIN_X, P.HINGE_Y, P.HINGE_Z)
+    body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.PIN_X - P.PIN_ENTRY, P.HINGE_Y, P.HINGE_Z)
     body -= bore_end((0, P.HINGE_Y, P.HINGE_Z), (-1, 0, 0), P.PIN_X + P.LID_GAP, P.PIN_BORE / 2)
-    body -= rod_x(P.PIN_FREE / 2, P.PIN_X, BIG, P.HINGE_Y, P.HINGE_Z)
+    body -= rod_x(P.PIN_FREE / 2, P.PIN_X - P.PIN_ENTRY, BIG, P.HINGE_Y, P.HINGE_Z)
     return one(cut_holes("tub", body))
 
 

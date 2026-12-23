@@ -63,6 +63,8 @@ OUT = (-DOWN[1], DOWN[0])                           # outward normal (y, z)
 TILT = -math.degrees(math.atan2(OUT[0], OUT[1]))    # spec rotation of the plate about x
 NOSE_SKIN = 2.2
 WELL_YF = 2.8              # front of the wheel well, straight above the axle so the wheel lifts out; round the wheel below it
+WELL_BEND = 2.5            # the well front follows the wheel from this depth
+WELL_STEEP = 7.0           # below this depth the well front drops straight, so its lower edge stays thick
 WELL_LIP = 1.2             # the nose ends under the plate where it gets thinner than this
 # side view: sloped nose, round tail [photo]
 BLUNT = 1.0                # upright end of the nose, behind the plate
@@ -77,6 +79,7 @@ LIP_T = 0.6
 SLOT_S = 16.8              # [photo] top of the blade slots
 PLATE_SCREWS = [(29.2, 8.1), (-29.2, 8.1), (36.7, 16.9), (-36.7, 16.9), (0.0, 5.1), (0.0, 10.2)]    # [photo]
 PLATE_SCREW = "M2x8"
+PLATE_DRILL = 11.0         # pilots run out behind the nose blocks and into the wells
 TEXT = [("DIPLOMATIC", 47.4, 2.4, 7.9), ("EMBARGO", 39.0, 10.7, 16.4)]     # [photo] word, width, s of its top and foot
 FONT = "FreeSans"
 BRIDGE = 0.9               # [photo] stencil gaps
@@ -98,8 +101,10 @@ PIN_D = 2.0
 PIN_BORE = PIN_D - 0.05
 PIN_FREE = PIN_D + 0.3
 PIN_X = 33.0
+PIN_ENTRY = 1.0            # the press bore starts this far inside the pin end
 HEEL = 3.1                 # square heel: its corner meets the roof of the slot and stops the blade going down
-SLOT_ROOF, SLOT_BACK = 4.1, 5.0    # slot limits from the pin, up and back; its roof is rounded, the heel meets it 0.7 lower
+SLOT_BEVEL = 1.06          # inside corners of the slots
+SLOT_ROOF, SLOT_BACK = 4.1, 5.0    # slot limits from the pin, up and back; its roof is bevelled, the heel meets it 0.7 lower
 FORK_UP, FORK_DOWN = 15.0, -3.0
 TIP_LIFT = 0.3
 TIP_Z = FLOOR + TIP_LIFT
@@ -152,7 +157,7 @@ SW_PAD = (5.8, 5.0, 1.7)   # one pad per ear: x, y, height over the belly skin
 SW_PAD_FLARE = 48          # degrees from vertical, so the pad has no sharp root
 SW_Z = BOTTOM + SKIN + SW_PAD[2] + SW_FACE
 SW_SLOT = (7.4, 4.6)       # lever 2.9 x 3.0 plus 3 mm of throw
-SW_RECESS = (1.0, 0.9)     # finger recess round the slot: margin, depth; flared like the pads
+SW_RECESS = (2.0, 0.3, 0.9)    # finger recess round the slot: margins in x and y, depth; flared like the pads
 SW_SCREW = "M2x4"
 
 # ---- motor cradles

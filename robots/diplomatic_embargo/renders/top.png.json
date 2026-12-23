@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/diplomatic_embargo/spec.json",
- "rendered_at": 1798056560.9920285,
+ "rendered_at": 1798059269.4999855,
  "bodies": [
   "tub",
   "fork_0",
@@ -14,6 +14,8 @@
   "ins_1",
   "ins_2",
   "ins_3",
+  "ins_sw_0",
+  "ins_sw_1",
   "motor_fr",
   "hub_fr",
   "tyre_fr",
@@ -29,8 +31,6 @@
   "battery",
   "esc",
   "switch",
-  "nut_0",
-  "nut_1",
   "s_sw_0",
   "s_sw_1",
   "s_tip_0",
@@ -47,14 +47,14 @@
    "to": [
     30.0,
     -2.4,
-    -2.25
+    -0.5499999999999998
    ]
   },
   "w_sw_esc": {
    "from": [
     30.0,
     0.6,
-    -2.25
+    -0.5499999999999998
    ],
    "to": [
     11.5,

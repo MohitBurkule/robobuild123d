@@ -84,11 +84,11 @@ NECK_Z = (10.2, -0.5)      # neck between knuckle and shoulder
 TIP_W = 5.0
 TIP_LIFT = 0.3             # blade edge above the arena floor
 TIP_Z = FLOOR + TIP_LIFT
-TIP_PROFILE = [(45, -2.2), (56.5, -6.4), (68.6, TIP_Z + 0.5), (68.3, TIP_Z), (60.0, -9.9), (45, -7.2)]  # [photo] reach
+TIP_PROFILE = [(43.5, -1.65), (56.5, -6.4), (68.6, TIP_Z + 0.5), (68.3, TIP_Z), (60.0, -9.9), (43.5, -6.93)]  # [photo] reach
 TIP_HEEL_R = 3.0
 TANG_BEVEL = (1.25, 1.06)  # bevelled edges: tang, slot of the fork
 TIP_SCREW = "M2x6"
-TIP_SCREW_AT = (49.0, -6.0)    # [photo]
+TIP_SCREW_AT = (49.0, -6.4)    # [photo]
 
 # ---- lid
 LID_X = BAY_X + LEDGE      # half width of the seat
@@ -132,7 +132,7 @@ SW_PAD = (5.8, 5.0, 1.7)   # one pad per ear: x, y, height over the belly skin
 SW_PAD_FLARE = 48          # degrees from vertical, so the pad has no sharp root
 SW_Z = BOTTOM + SKIN + SW_PAD[2] + SW_FACE
 SW_SLOT = (7.4, 4.6)       # lever 2.9 x 3.0 plus 3 mm of throw
-SW_RECESS = (1.0, 0.9)     # finger recess round the slot: margin, depth; flared like the pads
+SW_RECESS = (2.0, 0.3, 0.9)    # finger recess round the slot: margins in x and y, depth; flared like the pads
 SW_SCREW = "M2x4"
 
 # ---- motor cradles

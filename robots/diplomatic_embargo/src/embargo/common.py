@@ -37,8 +37,8 @@ def switch_mount(P, body):
         body += bd.Pos(P.SW_X, P.MID_Y + s * P.SW_HOLE, top) * pad
     sy, sx = (v / 2 for v in P.SW_SLOT)
     body -= pocket(P, P.SW_X - sx, P.SW_X + sx, P.MID_Y - sy, P.MID_Y + sy, -BIG, top + h + P.SNUG)
-    m, deep = P.SW_RECESS
-    mouth = bd.RectangleRounded(2 * (sx + m), 2 * (sy + m), P.ROUND + m)
+    mx, my, deep = P.SW_RECESS
+    mouth = bd.RectangleRounded(2 * (sx + mx), 2 * (sy + my), P.ROUND + mx)
     return body - bd.Pos(P.SW_X, P.MID_Y, P.BOTTOM) * bd.extrude(mouth, deep, taper=P.SW_PAD_FLARE)
 
 

@@ -1,8 +1,10 @@
-# Diplomatic Embargo — reference images
+# Diplomatic Embargo: reference images
 
-Source: AWS (Antweight World Series) fan wiki page `Diplomatic Embargo` (https://aws.fandom.com/wiki/Diplomatic_Embargo). Photos are taken from files named for this robot, newest events first. Images only; no CAD in this PR.
+Source: AWS (Antweight World Series) fan wiki, page `Diplomatic Embargo` (https://aws.fandom.com/wiki/Diplomatic_Embargo).
 
-- `reference/diplomatic_embargo.aws72.webp` — wiki file `File:Diplomatic Embargo.aws72.jpg`
-- `reference/diplomatic_embargo.aws76.webp` — wiki file `File:Diplomatic Embargo.aws76.jpg`
+- `reference/diplomatic_embargo.aws76.webp`: AWS 76 build, black, three hinged printed forks. Modelled here.
+- `reference/diplomatic_embargo.aws72.webp`: AWS 72 build, a different body (longer, green, red name plate, three steel
+  blades). One model cannot match both photos, so it has its own folder, `../diplomatic_embargo_aws72/`, scored against
+  this photo. It is therefore not listed in this folder's `REFERENCE.json`.
 
-TODO for next agent: build `robots/diplomatic_embargo/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+Dimensions marked [photo] in `src/embargo/params.py` were measured through a pinhole camera fitted to the photo.
