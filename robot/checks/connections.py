@@ -325,7 +325,6 @@ COVER_KINDS = {"armor", "armour", "cover", "lid", "panel"}
 COVER_WORDS = ("armour", "armor", "cover", "lid", "hood", "panel")
 SCREWED_RETAINED = {"screw", "screws", "bolted", "bolt"}
 COVER_MIN_FASTENERS = 2
-SPLIT_SEAM_GAP_MM = 3.0  # coplanar panels further apart than this in plan cover separate pods, not one split deck
 
 
 def is_cover(p) -> bool:
@@ -388,32 +387,24 @@ def split_cover(r, w):
         lo, hi = b.aabb
         dx, dy, dz = [float(x) for x in (hi - lo)]
         if dz <= 4.0 and min(dx, dy) >= 3.0 * max(dz, 0.1):
-            horiz.append((p, float((lo[2] + hi[2]) / 2), dz, lo, hi))
+            horiz.append((p, float((lo[2] + hi[2]) / 2), dz))
     if not horiz:
         return []
-
-    def seam(a, b):
-        """Plan-view gap between two panels' boxes is a seam (they butt together), not separate decks over open ground."""
-        gx = max(a[3][0] - b[4][0], b[3][0] - a[4][0])
-        gy = max(a[3][1] - b[4][1], b[3][1] - a[4][1])
-        return max(gx, gy) <= SPLIT_SEAM_GAP_MM
-
     groups = []
-    for e in horiz:
-        p, zc, dz = e[:3]
+    for p, zc, dz in horiz:
         for g in groups:
-            if abs(zc - g[0][1]) <= max(dz, g[0][2]) + 0.5 and any(seam(e, o) for o in g):
-                g.append(e)
+            if abs(zc - g[0][1]) <= max(dz, g[0][2]) + 0.5:
+                g.append((p, zc, dz))
                 break
         else:
-            groups.append([e])
+            groups.append([(p, zc, dz)])
     out = []
     for g in groups:
         if len(g) < 2:
             continue
-        pids = [e[0].id for e in g]
-        z_avg = sum(e[1] for e in g) / len(g)
-        whys = [str(e[0]._extra.get("split_cover_deviation") or "").strip() for e in g]
+        pids = [p.id for p, _, _ in g]
+        z_avg = sum(zc for _, zc, _ in g) / len(g)
+        whys = [str(p._extra.get("split_cover_deviation") or "").strip() for p, _, _ in g]
         valid_why = next((why for why in whys if len(why) >= 20), None)
         if valid_why and all(len(why) >= 20 for why in whys):
             out.append(fail("connection.split_cover", G, WARNING, "Horizontal cover panel split (reasoned deviation)",
