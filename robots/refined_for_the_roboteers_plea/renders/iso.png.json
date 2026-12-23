@@ -1,124 +1,145 @@
 {
- "spec": "/tmp/work10_refined_for_the_roboteers_plea/robots/refined_for_the_roboteers_plea/spec.json",
- "rendered_at": 1795086115.4413238,
+ "spec": "/home/user/robobuild123d/robots/refined_for_the_roboteers_plea/spec.json",
+ "rendered_at": 1798059525.1508846,
  "bodies": [
   "chassis",
   "lid",
   "plough",
+  "fork",
   "arm",
-  "weapon",
+  "pinion",
+  "sleeve",
+  "saw",
   "lock_pin",
-  "wheel_l0",
-  "wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_wesc",
-  "el_switch",
-  "weapon_motor",
-  "ins_lid0",
-  "ins_lid1",
-  "ins_lid2",
-  "ins_lid3",
-  "ins_pll0",
-  "ins_plr0",
-  "nut_ax0",
-  "nut_ax1",
-  "bolt_lid0",
-  "bolt_lid1",
-  "bolt_lid2",
-  "bolt_lid3",
-  "bolt_pll0",
-  "bolt_plr0",
-  "bolt_wm0",
-  "bolt_wm1",
-  "bolt_ax0",
-  "bolt_ax1"
+  "wheel_r",
+  "drive_r",
+  "wheel_l",
+  "drive_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "saw_esc",
+  "switch",
+  "saw_motor",
+  "ins_s1r",
+  "ins_s3r",
+  "ins_s2r",
+  "ins_s1l",
+  "ins_s3l",
+  "ins_s2l",
+  "axle_nut",
+  "bolt_s1r",
+  "bolt_s3r",
+  "bolt_s2r",
+  "bolt_s1l",
+  "bolt_s3l",
+  "bolt_s2l",
+  "axle",
+  "bolt_m0",
+  "bolt_m1",
+  "bolt_m2",
+  "bolt_m3",
+  "bolt_b0",
+  "bolt_b1",
+  "bolt_b2",
+  "bolt_b3",
+  "bolt_pinion"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    0.0,
-    -8.8,
-    -2.45
+    31.0,
+    -10.8,
+    -3.85
    ],
    "to": [
     -4.0,
-    -41.55,
-    -3.45
+    -45.3,
+    -4.9
    ]
   },
-  "w_sw_esc": {
+  "w_sw_saw": {
    "from": [
     4.0,
-    -41.55,
-    -3.45
+    -45.3,
+    -4.9
    ],
    "to": [
-    -16.0,
-    -25.3,
-    4.3999999999999995
+    -31.0,
+    -23.5,
+    -5.35
    ]
   },
-  "w_sw_wesc": {
+  "w_saw": {
+   "from": [
+    -11.0,
+    -20.5,
+    -5.35
+   ],
+   "to": [
+    -4.999999999999999,
+    -1.3000000000000007,
+    90.7
+   ]
+  },
+  "w_sw_rx": {
    "from": [
     4.0,
-    -41.55,
-    -3.45
+    -45.3,
+    -4.9
    ],
    "to": [
-    23.0,
-    -9.6,
-    -5.95
+    26.5,
+    -26.8,
+    2.95
    ]
   },
-  "w_wm": {
+  "w_dr": {
    "from": [
-    20.0,
-    12.4,
-    -5.95
+    14.5,
+    5.199999999999999,
+    2.95
    ],
    "to": [
-    5.0,
-    -7.0,
-    92.0
-   ]
-  },
-  "w_m1": {
-   "from": [
-    16.0,
-    -13.3,
-    4.3999999999999995
-   ],
-   "to": [
-    8.5,
-    -36.0,
+    13.05,
+    -33.6,
     0.0
    ]
   },
-  "w_m2": {
+  "w_dl": {
    "from": [
-    -16.0,
-    -13.3,
-    4.3999999999999995
+    14.5,
+    -26.8,
+    2.95
    ],
    "to": [
-    -8.5,
-    -36.0,
+    -13.05,
+    -39.6,
     0.0
    ]
   },
-  "w_sig_wesc": {
+  "w_servo": {
    "from": [
-    16.0,
-    -25.3,
-    4.3999999999999995
+    26.5,
+    5.199999999999999,
+    2.95
    ],
    "to": [
-    17.0,
-    -9.6,
-    -5.95
+    -19.25,
+    -8.722999999999999,
+    -1.6
+   ]
+  },
+  "w_sig": {
+   "from": [
+    26.5,
+    5.199999999999999,
+    2.95
+   ],
+   "to": [
+    -31.0,
+    -17.5,
+    -5.35
    ]
   }
  }

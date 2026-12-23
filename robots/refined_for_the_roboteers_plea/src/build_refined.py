@@ -336,7 +336,7 @@ def lid():
     r = HW_REAR
     half = [(w, front_y), (w, ear_y[1]), (e, ear_y[1] - 3), (e, ear_y[0]), (r, ear_y[0] - 1), (r, BACK)]
     ow, wy = CHEEK_OUT + RUN, 6.0
-    gap2 = [(ow, 40), (ow, AX_Y + wy), (CHEEK_OUT + 6, AX_Y + wy), (CHEEK_OUT + 6, AX_Y - wy), (ow, AX_Y - wy), (ow, GEAR_BACK),
+    gap2 = [(ow, 40), (ow, AX_Y + wy), (CHEEK_OUT + 3, AX_Y + wy), (CHEEK_OUT + 3, AX_Y - wy), (ow, AX_Y - wy), (ow, GEAR_BACK),
             (-ow, GEAR_BACK), (-ow, AX_Y - wy), (-CHEEK_OUT - 3, AX_Y - wy), (-CHEEK_OUT - 3, AX_Y + wy), (-ow, AX_Y + wy), (-ow, 40)]
     plate = plan(ring_pts(soft(Polygon(half + [(-x, y) for x, y in half[::-1]]).difference(Polygon(gap2)), 1.2)), (DECK, TOP))
     slots = [place({"type": "box", "size": [12.5, 2.6, 6]}, (s * 23, 8 - 7.0 * k, DECK + 1), (0, 0, s * 20))
@@ -383,7 +383,7 @@ def via(*pts):
 
 
 # signal and motor wires cross from right to left behind the gear, between the two drive motors
-CROSS = ((11.0, -28.4, 17.0), (10.5, -36, 13), (-9.5, -36, 13))
+CROSS = ((11.0, -28.4, 17.0), (10.5, -38.5, 13), (-9.5, -38.5, 13))
 ROUND = ((31.2, 2, 17.2), (31.2, -28.2, 17.2))
 WIRE_KW = {"w_saw": {"slack_mm": 60, "external": True, "slip_ring": True,
                      "via": via((-10.8, -14.5, 17), (-10.8, -18, 26), (LEAD_X - 3, -26, 38), (LEAD_X, -20, 50), (LEAD_X, -20, 75), (LEAD_X, -15, 90)),
