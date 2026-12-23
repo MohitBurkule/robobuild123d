@@ -31,8 +31,8 @@ COVER_SCREWS = ((22.6, -40.0), (22.6, -69.5))   # PHOTO: black button screws
 HALF_W = 30.4          # PHOTO: outer face of the white side walls
 REAR_Y = -99.0         # GUESS: behind the wheel axle
 BELLY_Z = 2.0          # PHOTO: gap under the blocks
-FLOOR_T = 1.4          # GUESS
-WALL = 1.8             # STD: 4 perimeters
+FLOOR_T = 1.2          # GUESS
+WALL = 1.6             # STD: 4 perimeters
 REAR_H = 22.4          # GUESS: chassis height behind the cheeks
 
 # --- wheels and belts
@@ -45,7 +45,7 @@ FRONT_X0 = 33.9        # PHOTO
 BELT_X = 32.4          # PHOTO: belt runs between chassis and tyre
 BELT_CS = 1.0          # STD O-ring
 FRONT_PITCH_R = 4.3    # GUESS: belt centre line on the front hub
-BELT_ID = 48.0         # STD O-ring
+BELT_ID = 50.0         # STD O-ring
 
 # --- pods (orange fork block + front wheel shell + side guard)
 BLOCK_X = (19.0, 40.0)          # PHOTO
@@ -69,12 +69,12 @@ FORK_T = 2.5           # PHOTO
 FORK_TIP = (17.6, 0.4)          # PHOTO: (y, z)
 FORK_TOP = (-4.9, 10.0)         # PHOTO: top edge meets the block face
 FORK_REAR_Y = -9.2
-FORK_SCREW = (-6.0, 6.2)        # GUESS: (y, z) cross screw through block and fork
+FORK_SCREW = (-5.4, 6.1)        # GUESS: (y, z) cross screw through block and fork
 
 # --- lifter
 PIVOT_Y, PIVOT_Z = -75.0, 29.6  # PHOTO y (rod end); GUESS z
 LIFT_DEG = 50.0                 # GUESS
-ARM_T = 1.8                     # GUESS: skin under the shovel
+ARM_T = 1.6                     # GUESS: skin under the shovel
 RIB_W, RIB_H = 2.4, 2.6         # GUESS: side ribs of the arm
 ARM_FRONT_Y = -9.0              # PHOTO: black edge ends just above the lip bend
 CLAMP_Y = (-69.6, -61.6)        # PHOTO: black clamp bar on the shovel's rear end
@@ -86,7 +86,7 @@ MOTOR_ID = "n10_2200rpm_spicy"
 SERVO_ID = "servo_cs07"
 BATTERY_ID = "lipo_2s_180"
 ESC_ID = "malenki_nano"
-SWITCH_ID = "switch_slide_bbb_ant"
+SWITCH_ID = "switch_slide_12x4"
 INSERT_ID = "heatset_m2"
 NUT_ID = "nut_m3_thin"
 ORANGE, WHITE, BLACK, RUBBER, ALU, RED = "#f08a24", "#ece9e2", "#1d1e20", "#26282b", "#b9bec4", "#c8322b"
@@ -101,8 +101,8 @@ INSERT_D, INSERT_L, INSERT_BORE = 3.2, 3.0, 2.9
 POST_R = 3.2
 M2_HEAD_D, M2_HEAD_K = 3.5, 1.3
 M3_HEAD_D, M3_HEAD_K = 5.7, 1.65
-COVER_T = 1.6          # cover skin
-COVER_WALL = 1.4
+COVER_T = 1.4          # cover skin
+COVER_WALL = 1.2
 
 REAR_AXLE_Z = REAR_D / 2
 FRONT_AXLE_Z = FRONT_D / 2
@@ -113,7 +113,7 @@ REAR_PITCH_R = FRONT_PITCH_R * RATIO           # same rim speed front and rear
 AXLE_DIST = math.hypot(REAR_AXLE_Y - FRONT_AXLE_Y, REAR_AXLE_Z - FRONT_AXLE_Z)
 BELT_LEN = 2 * AXLE_DIST + math.pi * (FRONT_PITCH_R + REAR_PITCH_R) + (REAR_PITCH_R - FRONT_PITCH_R) ** 2 / AXLE_DIST
 GROOVE_W = BELT_CS + 0.3
-FLANGE_T = 0.9
+FLANGE_T = 0.7
 FLANGE_H = 1.1                                  # flange over the belt's centre line
 
 _motor = find(MOTOR_ID)
@@ -164,10 +164,11 @@ TONGUE_T = 2.0
 TONGUE_TOP = BELLY_Z + TONGUE_T
 
 # --- bracket (black): holds the drive motors down and carries the servo
-BRACKET_X = IN_X - 0.3
-BRACKET_Y = (REAR_Y + WALL + 0.3, -75.8)
-BRIDGE_X, BRIDGE_Y1 = 12.0, -51.0               # tongue under the servo
-BRACKET_SCREWS = ((22.0, -79.0), (-22.0, -79.0), (8.0, -54.2), (-8.0, -54.2), (0.0, -94.2))
+CORNER_GAP = 1.4                                # room for the rounded corner of the wall beside a seat
+BRACKET_X = IN_X - CORNER_GAP
+BRACKET_Y = (REAR_Y + WALL + CORNER_GAP, -75.8)
+BRIDGE_X, BRIDGE_Y1 = 16.7, -51.0               # tongue under the servo
+BRACKET_SCREWS = ((22.0, -79.0), (-22.0, -79.0), (13.4, -54.2), (-13.4, -54.2))
 RIM_T = 2.2                                     # frame above the servo window
 
 # --- cover
@@ -177,14 +178,14 @@ ROOF_REAR_Y = -49.0
 SEAT_DROP = 1.4                                 # cover screw heads sit this far below the skin's low side
 SEAT_T = 2.0
 CHASSIS_FRONT_Y = -10.6
-CHASSIS_FRONT_H = 9.0
+CHASSIS_NOSE_H, CHASSIS_FRONT_H = 9.0, 13.0     # under the arm, beside it
 
 # --- feet that carry the pods, and their screws from below
-BLOCK_FOOT_X = (20.2, 38.6)
+BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 38.6)
 BLOCK_FOOT_Y1 = -2.4
 BLOCK_SCREW = (35.4, -6.4)
 WAIST_SCREW = (37.4, -43.0)
-WAIST_BOSS_H = 5.6
+WAIST_BOSS_H = 6.8
 FOOT_SCREW_L, HEAD_SINK = 6.0, 1.4              # button heads flush in the feet
 FORK_HEAD_X = 21.9
 
@@ -197,13 +198,11 @@ PAD = 0.3                                       # foam tape
 TRAY_T, TRAY_H = 1.4, 3.0
 
 # --- power switch, in the right side wall
-SWITCH_SIZE = (11.8, 3.8, 4.0)
-SWITCH_YZ = (-52.6, 24.6)
-SWITCH_HOLES = (12.1, 18.1)
-SWITCH_HOLE_DZ = 0.8
-SWITCH_FLANGE_T = 1.0
+SWITCH_SIZE = (11.8, 3.8, 4.0)                  # CAT: along the wall, height, depth
+SWITCH_YZ = (-55.5, 24.5)
+SWITCH_X = HALF_W - SWITCH_SIZE[2] / 2          # face flush with the wall
+SLEEVE_T = 1.6                                  # printed sleeve round the glued switch
 M2_TAP = 1.6
-SWITCH_SCREW_L = 8.0
 
 # --- inside corners
 R_UP, R_FLOOR = 1.2, 1.05                       # RULE: loaded printed inside corners r >= 1

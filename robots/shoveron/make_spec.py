@@ -84,7 +84,7 @@ for t, s in SIDES:
     hb, hf, wb, wf, m = f"hub_b_{t}", f"hub_f_{t}", f"wheel_b_{t}", f"wheel_f_{t}", f"motor_{t}"
     pod, fk = f"pod_{t}", f"fork_{t}"
     spin = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "min": 0, "max": 360, "default": 0}
-    made(pod, "armor", **PRINT, print_orientation="+z", color=P.ORANGE, label="orange pod: fork block, front wheel shell, side guard")
+    made(pod, "armor", **{**PRINT, "solid_fraction": 0.9}, print_orientation="+z", color=P.ORANGE, label="orange pod: fork block, front wheel shell, side guard")
     made(fk, "fork", material="aluminium", process="laser", color=P.ALU, label="2.5 mm aluminium fork on edge")
     made(f"spacer_{t}", "pin", role="standoff", material="aluminium", process="turned", color=P.RED, label="red anodised 5 mm axle spacer")
     made(hb, "pulley", at=rear, **PRINT, print_orientation="+x", color=P.WHITE, rotates_with=hb, joint={**spin, "pivot": r3(rear)},
@@ -110,9 +110,11 @@ for t, s in SIDES:
     connect(f"nut_axle_{t}", "chassis", "press_fit", "M3 nut pressed into a hex pocket inside the side wall", interference_mm=0.05)
     for h in (hb, hf):
         connect(f"belt_{t}", h, "interlock", "O-ring stretched into the hub's groove; its tension and the flanks keep it on")
+        overlap(f"belt_{t}", h, 0.5, "rubber ring squashed into the groove by its own tension")
     # pod: axle screw from outside, two screws from below through the chassis feet
     screw(f"scr_axle_{t}", 3.0, P.AXLE_SCREW_L, [s * P.AXLE_HEAD_X, P.FRONT_AXLE_Y, P.FRONT_AXLE_Z], [-s, 0, 0],
-          [pod, f"spacer_{t}", "chassis"], f"nut_axle_{t}", P.AXLE_HEAD_X - P.HALF_W + P.NUT_WALL)
+          [pod, f"spacer_{t}", "chassis"], f"nut_axle_{t}", P.AXLE_HEAD_X - P.HALF_W + P.NUT_WALL,
+          access_before=["cover", "bracket", "arm", "shovel"])
     fasteners[-1]["hole"]["cbore_d"] = P.HOLE_D
     for n, (x, y) in (("block", P.BLOCK_SCREW), ("waist", P.WAIST_SCREW)):
         insert(f"ins_{n}_{t}", pod, [s * x, y, P.TONGUE_TOP + P.INSERT_L / 2])
@@ -127,8 +129,8 @@ for t, s in SIDES:
 cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], [90, 0, 90], retained="screws", label="9 g servo, turns the shovel")
 cots("battery", "battery", P.BATTERY_ID, [0, P.BATTERY_Y, P.FLOOR_Z + P.PAD + P.BATTERY_SIZE[2] / 2], retained="tape", label="2S 180 mAh LiPo")
 cots("rx_esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.FLOOR_Z + P.PAD + P.ESC_SIZE[2] / 2], retained="tape", label="receiver and drive ESC")
-cots("switch", "switch", P.SWITCH_ID, [P.HALF_W - P.SWITCH_FLANGE_T - 1.0, *P.SWITCH_YZ], [90, 0, -90], tool_free=True, marked=True,
-     label="POWER ON/OFF", off_dir=[0, -1, 0], retained="screws")
+cots("switch", "switch", P.SWITCH_ID, [P.SWITCH_X, *P.SWITCH_YZ], [90, 0, 90], tool_free=True, marked=True,
+     label="POWER ON/OFF", off_dir=[0, -1, 0], retained="adhesive")
 
 for i, (x, y) in enumerate((s * a, b) for s in (1, -1) for a, b in P.COVER_SCREWS):
     top = G.post_top(abs(x), y)
@@ -140,9 +142,6 @@ for i, (x, y) in enumerate(P.BRACKET_SCREWS):
 for i, s in enumerate((1, -1)):
     screw(f"scr_servo_{i}", 2.0, 8, [P.EAR_X + P.EAR_T, P.SERVO_Y + s * P.EAR_HOLE, P.PIVOT_Z], LEFT, ["servo"], "bracket", P.EAR_T, FORMING, P.M2_TAP,
           access_before=["cover", "arm", "shovel"])
-for i, d in enumerate(P.SWITCH_HOLES):
-    screw(f"scr_switch_{i}", 2.0, 8, [P.HALF_W + P.SWITCH_FLANGE_T, P.SWITCH_YZ[0] - d, P.SWITCH_YZ[1] + P.SWITCH_HOLE_DZ], LEFT, ["switch"], "chassis",
-          P.SWITCH_FLANGE_T, FORMING, P.M2_TAP)
 screw("scr_horn", 2.0, 8, [P.LEG_X1, P.PIVOT_Y, P.PIVOT_Z], LEFT, ["arm", "horn"], "servo", P.LEG_X1 - P.SERVO_FACE,
       "the servo's own centre screw holds arm and horn on the spline", 1.6, rotates_with="shovel", lock="threadlock", access_before=["cover"])
 
@@ -151,6 +150,7 @@ connect("horn", "servo", "shaft", "splined horn carries the lifting torque, the 
 connect("horn", "arm", "interlock", "horn is sunk in a pocket of its own shape in the right leg and clamped by the centre screw", mechanical_key=True)
 connect("arm", "pivot_pin", "shaft", "left leg turns on the 3 mm steel pin in line with the servo spline", clearance_mm=P.FIT)
 connect("pivot_pin", "bracket", "press_fit", "pin pressed and glued into the bracket's journal wall; its head keeps the leg on", interference_mm=0.05)
+connect("switch", "chassis", "glue", "0.5 g slide switch bonded with epoxy in its printed sleeve in the side wall")
 connect("battery", "chassis", "tape", "double-sided foam tape under the pack, printed ribs on four sides take side loads")
 connect("rx_esc", "chassis", "tape", "foam tape under the board, printed ribs on four sides take side loads")
 

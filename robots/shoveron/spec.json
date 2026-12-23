@@ -343,7 +343,7 @@
    "rotates_with": "fixed",
    "process": "fdm",
    "material": "petg",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.9,
    "print_orientation": "+z",
    "color": "#f08a24",
    "label": "orange pod: fork block, front wheel shell, side guard",
@@ -577,10 +577,10 @@
     ],
     "kind": "o_ring",
     "stock": {
-     "id_mm": 48.0,
+     "id_mm": 50.0,
      "cs_mm": 1.0
     },
-    "length_mm": 150.8,
+    "length_mm": 157.08,
     "width_mm": 1.0
    },
    "shape": {
@@ -596,7 +596,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_spicy",
    "at": [
-    20.55,
+    20.75,
     -88.0,
     14.0
    ],
@@ -676,7 +676,7 @@
    "rotates_with": "fixed",
    "process": "fdm",
    "material": "petg",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.9,
    "print_orientation": "+z",
    "color": "#f08a24",
    "label": "orange pod: fork block, front wheel shell, side guard",
@@ -910,10 +910,10 @@
     ],
     "kind": "o_ring",
     "stock": {
-     "id_mm": 48.0,
+     "id_mm": 50.0,
      "cs_mm": 1.0
     },
-    "length_mm": 150.8,
+    "length_mm": 157.08,
     "width_mm": 1.0
    },
    "shape": {
@@ -929,7 +929,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_spicy",
    "at": [
-    -20.55,
+    -20.75,
     -88.0,
     14.0
    ],
@@ -1018,7 +1018,7 @@
    "at": [
     0.0,
     -37.0,
-    8.7
+    8.5
    ],
    "rot": [
     0.0,
@@ -1036,7 +1036,7 @@
    "at": [
     0.0,
     -68.0,
-    6.2
+    6.0
    ],
    "rot": [
     0.0,
@@ -1050,16 +1050,16 @@
   {
    "id": "switch",
    "kind": "switch",
-   "catalog": "switch_slide_bbb_ant",
+   "catalog": "switch_slide_12x4",
    "at": [
     28.4,
-    -52.6,
-    24.6
+    -55.5,
+    24.5
    ],
    "rot": [
     90.0,
     0.0,
-    -90.0
+    90.0
    ],
    "rotates_with": "fixed",
    "tool_free": true,
@@ -1070,7 +1070,7 @@
     -1,
     0
    ],
-   "retained": "screws"
+   "retained": "adhesive"
   },
   {
    "id": "ins_cover_0",
@@ -1179,7 +1179,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    8.0,
+    13.4,
     -54.2,
     18.65
    ],
@@ -1196,25 +1196,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -8.0,
+    -13.4,
     -54.2,
-    18.65
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rotates_with": "fixed",
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_bracket_4",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    0.0,
-    -94.2,
     18.65
    ],
    "rot": [
@@ -1334,7 +1317,13 @@
     "head_k": 1.65,
     "grip": 16.0,
     "cbore_d": 7.0
-   }
+   },
+   "access_before": [
+    "cover",
+    "bracket",
+    "arm",
+    "shovel"
+   ]
   },
   {
    "id": "scr_block_r",
@@ -1410,8 +1399,8 @@
    "material": "steel",
    "at": [
     21.9,
-    -6.0,
-    6.2
+    -5.4,
+    6.1
    ],
    "dir": [
     1.0,
@@ -1483,7 +1472,13 @@
     "head_k": 1.65,
     "grip": 16.0,
     "cbore_d": 7.0
-   }
+   },
+   "access_before": [
+    "cover",
+    "bracket",
+    "arm",
+    "shovel"
+   ]
   },
   {
    "id": "scr_block_l",
@@ -1559,8 +1554,8 @@
    "material": "steel",
    "at": [
     -21.9,
-    -6.0,
-    6.2
+    -5.4,
+    6.1
    ],
    "dir": [
     -1.0,
@@ -1816,7 +1811,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    8.0,
+    13.4,
     -54.2,
     21.95
    ],
@@ -1855,7 +1850,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -8.0,
+    -13.4,
     -54.2,
     21.95
    ],
@@ -1868,45 +1863,6 @@
     "bracket"
    ],
    "threads_into": "ins_bracket_3",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 1.8
-   },
-   "access_before": [
-    "cover",
-    "shovel",
-    "arm"
-   ]
-  },
-  {
-   "id": "scr_bracket_4",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    0.0,
-    -94.2,
-    21.95
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "bracket"
-   ],
-   "threads_into": "ins_bracket_4",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2009,78 +1965,6 @@
     "arm",
     "shovel"
    ]
-  },
-  {
-   "id": "scr_switch_0",
-   "designation": "M2x8",
-   "material": "steel",
-   "at": [
-    31.4,
-    -64.7,
-    25.4
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "switch"
-   ],
-   "threads_into": "chassis",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "reason": "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 1.0,
-    "pilot_d": 1.6
-   }
-  },
-  {
-   "id": "scr_switch_1",
-   "designation": "M2x8",
-   "material": "steel",
-   "at": [
-    31.4,
-    -70.7,
-    25.4
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "switch"
-   ],
-   "threads_into": "chassis",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "reason": "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 1.0,
-    "pilot_d": 1.6
-   }
   },
   {
    "id": "scr_horn",
@@ -2426,13 +2310,6 @@
    "interference_mm": 0.15
   },
   {
-   "a": "ins_bracket_4",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
-   "interference_mm": 0.15
-  },
-  {
    "a": "shovel",
    "b": "arm",
    "method": "interlock",
@@ -2468,6 +2345,12 @@
    "interference_mm": 0.05
   },
   {
+   "a": "switch",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "0.5 g slide switch bonded with epoxy in its printed sleeve in the side wall"
+  },
+  {
    "a": "battery",
    "b": "chassis",
    "method": "tape",
@@ -2500,6 +2383,18 @@
    "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
   },
   {
+   "a": "belt_r",
+   "b": "hub_b_r",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_f_r",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
    "a": "ins_block_r",
    "b": "pod_r",
    "max_depth_mm": 0.2,
@@ -2516,6 +2411,18 @@
    "b": "motor_l",
    "max_depth_mm": 1.0,
    "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_b_l",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_f_l",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
   },
   {
    "a": "ins_block_l",
@@ -2573,12 +2480,6 @@
   },
   {
    "a": "ins_bracket_3",
-   "b": "chassis",
-   "max_depth_mm": 0.2,
-   "reason": "3.2 mm insert melted into its 2.9 mm bore"
-  },
-  {
-   "a": "ins_bracket_4",
    "b": "chassis",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
