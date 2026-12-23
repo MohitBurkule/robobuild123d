@@ -1,0 +1,1707 @@
+{
+ "name": "Time for Crab!",
+ "profile": "aws2025",
+ "robot_type": "grabber",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Time for crab!",
+  "source": "AWS wiki photos aws67, aws71, aws73"
+ },
+ "proven_design": {
+  "robot": "Time for crab!",
+  "source": "https://aws.fandom.com/wiki/Time_for_crab!"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/time_for_crab_.aws67.webp",
+   "mask": "reference/time_for_crab_.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/time_for_crab_.aws71.webp",
+   "mask": "reference/time_for_crab_.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#d8323c",
+   "label": "red tub: motor bays, floor lip under the gearbox, lugs with the arm posts",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "volume_mm3": 13366.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "sharp_corners_ok": "all shell, bay and boss corners are rounded; what is left are roots of low ribs that only press on the motors, pack and board; the arm bosses turn on the flat tops of the lugs; the hex pockets match their nuts"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#d8323c",
+   "label": "red lid with the deep rear screw holes",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "volume_mm3": 8280.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "sharp_corners_ok": "all shell, bay and boss corners are rounded; what is left are roots of low ribs that only press on the motors, pack and board; the step round the hatch seats its square edge"
+  },
+  {
+   "id": "hatch",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#d8323c",
+   "label": "battery hatch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "hatch"
+    }
+   },
+   "volume_mm3": 2208.4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z"
+  },
+  {
+   "id": "claw_r",
+   "kind": "weapon",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f08a1e",
+   "label": "orange arm with its crab claw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "claw_r"
+    }
+   },
+   "volume_mm3": 11756.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "actuated_by": "claw_motor",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "pivot": [
+     37.0,
+     5.5,
+     11.6
+    ],
+    "min": 0,
+    "max": 6.0,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "grabber",
+    "motor": "claw_motor",
+    "cells": 2
+   }
+  },
+  {
+   "id": "tube_r",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#c9ced2",
+   "label": "7 mm tube, M5 right hand thread inside, cross tapped M3 at its outer end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "tube_r"
+    }
+   },
+   "volume_mm3": 850.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "drilled",
+    "cross_hole",
+    "flat"
+   ]
+  },
+  {
+   "id": "eye_clip_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#d8323c",
+   "label": "crab eye stalk, clipped on the tube",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "eye_clip_r"
+    }
+   },
+   "volume_mm3": 345.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "material": "abs",
+   "process": "molded",
+   "color": "#f4f4f4",
+   "label": "8 mm googly eye, glued on its stalk",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "eye_r"
+    }
+   },
+   "volume_mm3": 141.1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "claw_l",
+   "kind": "weapon",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f08a1e",
+   "label": "orange arm with its crab claw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "claw_l"
+    }
+   },
+   "volume_mm3": 11756.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "actuated_by": "claw_motor",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "pivot": [
+     -37.0,
+     5.5,
+     11.6
+    ],
+    "min": 0,
+    "max": 6.0,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "grabber",
+    "motor": "claw_motor",
+    "cells": 2
+   }
+  },
+  {
+   "id": "tube_l",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#c9ced2",
+   "label": "7 mm tube, M5 left hand thread inside, cross tapped M3 at its outer end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "tube_l"
+    }
+   },
+   "volume_mm3": 858.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "drilled",
+    "cross_hole",
+    "flat"
+   ]
+  },
+  {
+   "id": "eye_clip_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#d8323c",
+   "label": "crab eye stalk, clipped on the tube",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "eye_clip_l"
+    }
+   },
+   "volume_mm3": 385.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "material": "abs",
+   "process": "molded",
+   "color": "#f4f4f4",
+   "label": "8 mm googly eye, glued on its stalk",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "eye_l"
+    }
+   },
+   "volume_mm3": 141.1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "gearbox_body",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#e9e6f2",
+   "label": "floating gearbox: carries the claw gearmotor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "gearbox_body"
+    }
+   },
+   "volume_mm3": 3347.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "sharp_corners_ok": "the outside is rounded; what is left are the floors of the gear room and of the pocket for the square steel gearbox, which need a flat seat"
+  },
+  {
+   "id": "gearbox_cover",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#e9e6f2",
+   "label": "gearbox cover",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "gearbox_cover"
+    }
+   },
+   "volume_mm3": 1392.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "sharp_corners_ok": "the outside is rounded; what is left are the floors of the gear room and of the pocket for the square steel gearbox, which need a flat seat"
+  },
+  {
+   "id": "claw_motor",
+   "kind": "motor",
+   "catalog": "bbb_n10_600rpm",
+   "at": [
+    14.45,
+    21.925,
+    16.5
+   ],
+   "rot": [
+    90,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "the real robot carries its claw gearmotor in the open gearbox between the arms, under the lid's front edge"
+  },
+  {
+   "id": "pinion",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2a2a2c",
+   "label": "8 tooth pinion, module 1.25",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "pinion"
+    }
+   },
+   "volume_mm3": 303.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "sharp_corners_ok": "the flat of a D bore has to meet its round part sharply to seat on the shaft flat; the tooth roots carry a few N",
+   "rotates_with": "claw_motor"
+  },
+  {
+   "id": "leadscrew",
+   "kind": "shaft",
+   "material": "brass",
+   "process": "turned",
+   "color": "#b98d4a",
+   "label": "M5 leadscrew, left hand thread on one half, right hand on the other",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "leadscrew"
+    }
+   },
+   "volume_mm3": 780.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "flat"
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     33.8,
+     16.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "leadscrew_gear",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2a2a2c",
+   "label": "11 tooth gear on the leadscrew",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "leadscrew_gear"
+    }
+   },
+   "volume_mm3": 596.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "parent": "leadscrew",
+   "sharp_corners_ok": "the flat of a D bore has to meet its round part sharply to seat on the shaft flat; the tooth roots carry a few N"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    28.25,
+    -18.9,
+    16.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#e8e8e8",
+   "label": "spoked wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "volume_mm3": 1265.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#26282b",
+   "label": "ribbed tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "volume_mm3": 1097.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "tyre_of": "hub_r"
+  },
+  {
+   "id": "nut_pivot_r",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    37.0,
+    5.5,
+    7.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nut_switch_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    7.5,
+    -23.8,
+    14.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -28.25,
+    -18.9,
+    16.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#e8e8e8",
+   "label": "spoked wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "hub_l"
+    }
+   },
+   "volume_mm3": 1265.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#26282b",
+   "label": "ribbed tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "volume_mm3": 1097.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "tyre_of": "hub_l"
+  },
+  {
+   "id": "nut_pivot_l",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -37.0,
+    5.5,
+    7.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nut_switch_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -7.5,
+    -23.8,
+    14.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0,
+    -6.0,
+    16.3
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "pocket",
+   "retained_reason": "corner posts on every side, the hatch closes the bay from above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0,
+    -6.4,
+    9.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed on two floor ribs by the foam under the battery"
+  },
+  {
+   "id": "foam_block",
+   "kind": "other",
+   "material": "foam_tape",
+   "process": "sheet_cut",
+   "color": "#3a3a3a",
+   "label": "foam between the board and the battery",
+   "shape": {
+    "type": "model",
+    "file": "src/build_crab.py",
+    "params": {
+     "part": "foam_block"
+    }
+   },
+   "volume_mm3": 224.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "squeezed between the board and the battery"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    0,
+    -22.85,
+    14.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_pivot_r",
+   "designation": "M3x20",
+   "at": [
+    37.0,
+    5.5,
+    26.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid",
+    "tub"
+   ],
+   "threads_into": "nut_pivot_r",
+   "head": null,
+   "hole": {
+    "d": 3.0,
+    "length": 20.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 5.5,
+    "head_k": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 5.9,
+    "cbore_depth": 3.0,
+    "grip": 21.0,
+    "nut": "thin",
+    "nut_std": "ISO 4035",
+    "nut_af": 5.5,
+    "nut_m": 1.8,
+    "nut_pocket_af": 5.55,
+    "nut_z": 21.0,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   },
+   "tool": "slotted",
+   "removable": true,
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "f_rear_r",
+   "designation": "M2x8",
+   "at": [
+    33.6,
+    -9.2,
+    23.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.9,
+    "cbore_depth": 5.2,
+    "grip": 6.6,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "tool": "hex1.5",
+   "removable": true
+  },
+  {
+   "id": "f_clamp_r",
+   "designation": "M3x8",
+   "at": [
+    39.7,
+    33.8,
+    22.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "claw_r"
+   ],
+   "threads_into": "tube_r",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 2.2,
+    "tap_d": 2.5,
+    "thread_depth": 6.3
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_switch_r",
+   "designation": "M2x6",
+   "at": [
+    7.5,
+    -26.5,
+    14.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "tub",
+    "switch"
+   ],
+   "threads_into": "nut_switch_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.9
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_pivot_l",
+   "designation": "M3x20",
+   "at": [
+    -37.0,
+    5.5,
+    26.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid",
+    "tub"
+   ],
+   "threads_into": "nut_pivot_l",
+   "head": null,
+   "hole": {
+    "d": 3.0,
+    "length": 20.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 5.5,
+    "head_k": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 5.9,
+    "cbore_depth": 3.0,
+    "grip": 21.0,
+    "nut": "thin",
+    "nut_std": "ISO 4035",
+    "nut_af": 5.5,
+    "nut_m": 1.8,
+    "nut_pocket_af": 5.55,
+    "nut_z": 21.0,
+    "nut_fit": "press",
+    "nut_entry": "axial"
+   },
+   "tool": "slotted",
+   "removable": true,
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "f_rear_l",
+   "designation": "M2x8",
+   "at": [
+    -33.6,
+    -9.2,
+    23.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.9,
+    "cbore_depth": 5.2,
+    "grip": 6.6,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "tool": "hex1.5",
+   "removable": true
+  },
+  {
+   "id": "f_clamp_l",
+   "designation": "M3x8",
+   "at": [
+    -39.7,
+    33.8,
+    22.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "claw_l"
+   ],
+   "threads_into": "tube_l",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 2.2,
+    "tap_d": 2.5,
+    "thread_depth": 6.3
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_switch_l",
+   "designation": "M2x6",
+   "at": [
+    -7.5,
+    -26.5,
+    14.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "tub",
+    "switch"
+   ],
+   "threads_into": "nut_switch_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.9
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_hatch",
+   "designation": "M2x8",
+   "at": [
+    0.0,
+    9.0,
+    29.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "lid",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.6,
+    "thread_depth": 6.9
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_box_0",
+   "designation": "M2x8",
+   "at": [
+    -5.1,
+    14.5857,
+    11.875
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "gearbox_cover"
+   ],
+   "threads_into": "gearbox_body",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_box_1",
+   "designation": "M2x8",
+   "at": [
+    -5.1,
+    14.5857,
+    21.125
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "gearbox_cover"
+   ],
+   "threads_into": "gearbox_body",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_box_2",
+   "designation": "M2x8",
+   "at": [
+    -5.1,
+    26.2,
+    8.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "gearbox_cover"
+   ],
+   "threads_into": "gearbox_body",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_motor_0",
+   "designation": "M1.6x4",
+   "at": [
+    1.6,
+    21.925,
+    12.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "gearbox_body"
+   ],
+   "threads_into": "claw_motor",
+   "head": "countersunk",
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.1,
+    "grip": 1.7,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "tool": "hex0.9",
+   "removable": true,
+   "access_before": [
+    "pinion",
+    "leadscrew_gear",
+    "leadscrew",
+    "gearbox_cover"
+   ],
+   "lock": "threadlock",
+   "reason": "the gearmotor has threads only in its gearbox face, so its screws run along its shaft"
+  },
+  {
+   "id": "f_motor_1",
+   "designation": "M1.6x4",
+   "at": [
+    1.6,
+    21.925,
+    21.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "gearbox_body"
+   ],
+   "threads_into": "claw_motor",
+   "head": "countersunk",
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.1,
+    "grip": 1.7,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "tool": "hex0.9",
+   "removable": true,
+   "access_before": [
+    "pinion",
+    "leadscrew_gear",
+    "leadscrew",
+    "gearbox_cover"
+   ],
+   "lock": "threadlock",
+   "reason": "the gearmotor has threads only in its gearbox face, so its screws run along its shaft"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_l",
+   "from": "rx_esc.m2",
+   "to": "drive_l.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_r",
+   "from": "rx_esc.m1",
+   "to": "drive_r.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_claw",
+   "from": "rx_esc.wpn",
+   "to": "claw_motor.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10,
+   "external": true,
+   "connector": "JST 1.25 mm plug",
+   "exposed_reason": "the gearmotor floats with the leadscrew in front of the tub, so its lead crosses the open gap under the lid edge"
+  }
+ ],
+ "connections": [
+  {
+   "a": "lid",
+   "b": "tub",
+   "method": "screw",
+   "reason": "two M2 screws in the deep rear holes and the two M3 pivot screws clamp the lid rim on the tub walls"
+  },
+  {
+   "a": "hatch",
+   "b": "lid",
+   "method": "screw",
+   "reason": "hatch drops in a stepped recess of the lid, one M2 screw in its front ear, as on the real robot"
+  },
+  {
+   "a": "claw_motor",
+   "b": "gearbox_body",
+   "method": "screw",
+   "reason": "two M1.6 screws through the box wall into the gearbox face plate, body boxed in on four sides"
+  },
+  {
+   "a": "gearbox_cover",
+   "b": "gearbox_body",
+   "method": "screw",
+   "reason": "three M2 screws across the split, the leadscrew and the motor shaft line up the front"
+  },
+  {
+   "a": "pinion",
+   "b": "claw_motor",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft, the flat carries the torque",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "leadscrew_gear",
+   "b": "leadscrew",
+   "method": "press_fit",
+   "reason": "gear bore with a flat pressed on the flat of the leadscrew, held sideways by body and cover",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "leadscrew",
+   "b": "gearbox_body",
+   "method": "shaft",
+   "reason": "leadscrew journal turns in the box bore; the gear faces take the thrust",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "leadscrew",
+   "b": "gearbox_cover",
+   "method": "shaft",
+   "reason": "second journal of the leadscrew, in the cover",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "gearbox_body",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "floating box hangs on the leadscrew; the lid above and the floor lip below stop it turning"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "screw",
+   "reason": "flange behind the rear wall, two M2 screws with nuts, lever through the slot"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "the foam under the battery presses the 2.3 g board on two floor ribs between four guides"
+  },
+  {
+   "a": "foam_block",
+   "b": "rx_esc",
+   "method": "interlock",
+   "reason": "foam squeezed between the board and the battery, friction keeps it in place"
+  },
+  {
+   "a": "claw_r",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "arm boss turns on the printed post round the M3 pivot screw",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "tube_r",
+   "b": "leadscrew",
+   "method": "shaft",
+   "reason": "M5 running thread: the turning leadscrew pulls both tubes together or pushes them apart",
+   "clearance_mm": 0.05
+  },
+  {
+   "a": "tube_r",
+   "b": "claw_r",
+   "method": "screw",
+   "reason": "M3 button screw through the arm into the cross tapped tube end; the arm can still swivel on it"
+  },
+  {
+   "a": "eye_clip_r",
+   "b": "tube_r",
+   "method": "snap",
+   "reason": "printed ring snapped on the tube, carries only the 0.2 g eye"
+  },
+  {
+   "a": "eye_r",
+   "b": "eye_clip_r",
+   "method": "glue",
+   "reason": "decoration glued on its flat seat, carries no load at all"
+  },
+  {
+   "a": "drive_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the side wall, ribs, floor pads and the lid above"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "claw_l",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "arm boss turns on the printed post round the M3 pivot screw",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "tube_l",
+   "b": "leadscrew",
+   "method": "shaft",
+   "reason": "M5 running thread: the turning leadscrew pulls both tubes together or pushes them apart",
+   "clearance_mm": 0.05
+  },
+  {
+   "a": "tube_l",
+   "b": "claw_l",
+   "method": "screw",
+   "reason": "M3 button screw through the arm into the cross tapped tube end; the arm can still swivel on it"
+  },
+  {
+   "a": "eye_clip_l",
+   "b": "tube_l",
+   "method": "snap",
+   "reason": "printed ring snapped on the tube, carries only the 0.2 g eye"
+  },
+  {
+   "a": "eye_l",
+   "b": "eye_clip_l",
+   "method": "glue",
+   "reason": "decoration glued on its flat seat, carries no load at all"
+  },
+  {
+   "a": "drive_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the side wall, ribs, floor pads and the lid above"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  }
+ ],
+ "modules": [
+  {
+   "id": "jaw",
+   "root": "gearbox_body",
+   "parts": [
+    "claw_r",
+    "claw_l",
+    "tube_r",
+    "tube_l",
+    "eye_clip_r",
+    "eye_clip_l",
+    "eye_r",
+    "eye_l",
+    "gearbox_cover",
+    "claw_motor",
+    "pinion",
+    "leadscrew",
+    "leadscrew_gear"
+   ]
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "gearbox_body",
+    "claw_r",
+    "claw_l",
+    "tube_r",
+    "tube_l",
+    "eye_clip_r",
+    "eye_clip_l",
+    "gearbox_cover",
+    "pinion",
+    "leadscrew",
+    "leadscrew_gear",
+    "f_motor_0",
+    "f_motor_1"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "with the lid off, the arms lift off their posts and the whole jaw comes up in one piece"
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "path": [
+    [
+     0,
+     6,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "the switch slides back out of its slot, then lifts out"
+  }
+ ],
+ "gears": [
+  {
+   "a": "pinion",
+   "b": "leadscrew_gear",
+   "teeth_a": 8,
+   "teeth_b": 11,
+   "module": 1.25
+  }
+ ]
+}
