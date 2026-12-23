@@ -264,7 +264,7 @@ def tub():
         cyl("x", 8.6, -WEB - 0.1, -SLOT + 0.1, (DISC_Y, DISC_Z)),
         *tab_slots(BOTTOM - 1, FLOOR_IN + 0.01),
         # plate flange recess
-        *both(yz([(-FLANGE - ROUND - 0.3, DECK - PLATE_T), (BIG, DECK - PLATE_T), (BIG, BIG), (-FLANGE - ROUND - 0.3 - 6 * PLATE_T, DECK + PLATE_T / 2)], WEB - WALL - 0.1, HALF_W + 1)),
+        *both(yz([(-FLANGE - ROUND - 0.7, DECK - PLATE_T), (BIG, DECK - PLATE_T), (BIG, BIG), (-FLANGE - ROUND - 0.7 - 6 * PLATE_T, DECK + PLATE_T / 2)], WEB - WALL - 0.1, HALF_W + 1)),
         yz([(-PLATE_T, DECK - 2.2 * PLATE_T), (0, DECK - 2.2 * PLATE_T), (0, BIG), (-2.2 * PLATE_T, DECK - PLATE_T)], -HALF_W - 1, HALF_W + 1),
         # battery lead through the rear wall, looms through the ribs
         cyl("y", 3.0, -LENGTH - 1, -LENGTH + WALL + 1, (BAT_X, 13.6)),
@@ -284,7 +284,7 @@ WESC_FOOT = 6.0               # weapon ESC stands this high: its phase leads lea
 LIFT, FREE = 1.4, 2.4         # receiver off the floor fillet; posts stand this far off the walls
 TAPE = 1.4                    # foam tape between a board and its wall
 RX_Z, WESC_Z = FLOOR_IN + LIFT + 9.5, FLOOR_IN + WESC_FOOT + 11.5
-LOOM_Y, LOOM_Z = -66.6, -4.0  # drive motor leads through the ribs, behind the feet
+LOOM_Y, LOOM_Z = -66.3, -4.0  # drive motor leads through the ribs, behind the feet
 
 
 def tab_slots(z0, z1):
@@ -356,7 +356,7 @@ def lid():
     # legs that hold the two boards down, sleeve round the charge socket
     rear, front = -LENGTH + WALL, SLOT_END - WALL
     legs = [span((sx * 12.5, sx * 14.5), (rear + TAPE, rear + TAPE + RX_T), (RX_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
-    legs += [span((sx * 4.0, sx * 5.8), (front - TAPE - WESC_T, front - TAPE - 1.5), (WESC_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
+    legs += [span((sx * 4.0, sx * 5.8), (front - TAPE - 1.5, front - TAPE), (WESC_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
     sleeve = span((PORT[0] - 3.4, PORT[0] + 3.4), (PORT[1] - 3.65, PORT[1] + 3.65), (PORT_Z - 4.2, DECK + 0.1))
     # switch cradle: the switch clips in from below
     cradle = span((-7.6, 7.6), (rear + FREE, SWITCH_Y + 3.4), (DECK - 4.6, DECK + 0.1))
@@ -545,7 +545,7 @@ def disc_shape():
 def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", keep=(), within=None, **kw):
     """`keep`: seats cut again after the corners are rounded."""
     if kind == "structure":
-        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND, "keep": list(keep), "chains": pid == "lid", "within": within}}
+        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND, "keep": list(keep), "chains": pid == "lid", "balls": pid == "tub", "within": within}}
     return {"id": pid, "kind": kind, "material": mat, "process": "fdm", "shape": shape, "at": [0, 0, 0],
             "print_orientation": up, "color": color, **kw}
 
@@ -724,9 +724,7 @@ def build():
     overlap.append({"a": "weapon_shaft", "b": "weapon_motor_can", "max_depth_mm": 1.7,
                     "reason": "one piece in the bought motor: the catalog bell already draws the shaft that is listed here as its own part"})
     for s in "rl":
-        overlap += [{"a": f"gear_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.6,
-                     "reason": "meshing teeth: the sweep turns one gear while its mate stands still; in the drive both turn together at the tooth ratio"},
-                    {"a": f"drive_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.4,
+        overlap += [{"a": f"drive_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.4,
                      "reason": "D bore on the motor's D shaft: the shaft turns with the pinion, the catalog motor is drawn as one still body"}]
     # how it goes together: weapon module and drive modules are built on the bench and dropped into the open tub
     weapon_mod = ["mount_l", "weapon_bearing", "weapon", "weapon_motor_stator"]
@@ -742,6 +740,7 @@ def build():
                     {"id": f"motor_{sd}", "root": f"drive_{sd}", "parts": [f"pinion_{sd}"], "note": "pinion pressed on the gearmotor"}]
     return {"teardown": teardown, "modules": modules, "module_teardown": bench, "name": "mutant", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "walker",
             "ground_z": r4(GROUND), "parts": parts, "fasteners": screws, "wires": wires, "connections": con, "allow_overlap": overlap,
+            "gears": [{"a": f"pinion_{s}", "b": f"gear_{s}", "teeth_a": Z_PINION, "teeth_b": Z_CAM, "module": MODULE} for s in "rl"],
             "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
             "reference_copy": {"robot": "Mutant", "source": "AWS wiki photos aws72, aws74 (blue build)"},
             "reference": [{"image": f"reference/mutant.aws{n}.webp", "mask": f"reference/mutant.aws{n}_mask.png", "view": "iso", "approximate": True}

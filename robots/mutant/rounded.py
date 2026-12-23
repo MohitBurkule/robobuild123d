@@ -89,6 +89,8 @@ def bar(edge, m, n1, n2, r, past=(0.0, 0.0)):
 def around(solid, edge, n1, n2, r):
     """Where a wall ends on a face that goes on, carry the fillet round the wall's outside corner, mitred."""
     out = []
+    if abs(n1.dot(n2)) > PROBE:                   # a sloped wall gives an open sliver at the mitre
+        return out
     for i, way in ((0, -1), (1, 1)):
         end, t = edge.position_at(i), edge.tangent_at(i) * way
         for up, side in ((n1, n2), (n2, n1)):
@@ -144,9 +146,9 @@ def chain_fillets(solid, radius):
     return solid
 
 
-def build(shape, radius, keep=(), chains=False, within=None):
+def build(shape, radius, keep=(), chains=False, balls=False, within=None):
     """`keep`: seats cut again afterwards. `chains`: let the kernel try first (cleaner; it crashes on the tub).
-    `within`: outer hull; bars that end on it run through and are trimmed to it."""
+    `balls`: also round where three fillets meet. `within`: outer hull; bars that end on it run through and are trimmed to it."""
     hull = to_solid(within) if within else None
     solid = to_solid(shape)
     if chains:
@@ -170,7 +172,8 @@ def build(shape, radius, keep=(), chains=False, within=None):
                     bars += around(solid, e, n1, n2, r)
             except Exception:  # noqa: BLE001 - a degenerate edge stays sharp; the corner check still reports it
                 continue
-    bars += ball_corners(filled, radius)
+    if balls:
+        bars += ball_corners(filled, radius)
     if bars:
         solid = joined(solid, bars)
     if keep:
