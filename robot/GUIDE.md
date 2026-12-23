@@ -202,13 +202,16 @@ cannot be flattened (including bent parts, unfold not yet implemented) is an `mf
 COPYING A REAL ROBOT (folder has `reference/` photos or `REFERENCE.json`): group `likeness` (inner tier, BLOCKERS) gates it.
 It fails a spec that is still a stock template or another robot's spec (`likeness.template_copy`), has the wrong
 `robot_type`/wheel count vs `REFERENCE.json` (written by the photo collector, never edit it), has no photo comparison,
-uses a mask not cut from the photo (`likeness.mask_source`), or whose silhouette (best of 27 cameras, mirrored too) is
-below IoU 0.80 or worse than the closest stock template (`likeness.silhouette`). Recipe: pick the template / `robot gen
+uses a mask not cut from the photo (`likeness.mask_source`), or whose silhouette from the best phone camera (azimuth,
+elevation, roll and distance are searched within 15 deg of the declared `view`, never mirrored) is below IoU 0.87 or worse
+than the closest stock template (`likeness.silhouette`). A model true to the photo reaches 0.90-0.97. Recipe: pick the template / `robot gen
 build --hypothesis` that matches the weapon, `robot mask reference/<p> reference/<p>_mask.png` per photo, add the
 `reference` entries (view iso, approximate true), then reshape until `likeness` passes. Never edit the masks by hand.
 REFERENCE.json (collector only): {robot_type, wheels, weapon: {kind disc|drum|bar|lifter|flipper|wedge, axis x|y|z,
 position front|middle|rear, width_frac, teeth}, photos: [usable files], mask_thr: {file: thr}, crop: {file: [x0,y0,x1,y1] 0..1}}. Use the
-`robot mask ... --thr T --crop x0,y0,x1,y1` the file gives.
+`robot mask ... --thr T --crop x0,y0,x1,y1` the file gives. Busy floor: `--textured` (wood, carpet) or `--cut` (glossy wood,
+glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A black robot on a black table has no outline to
+read: leave that photo out of `photos`.
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
