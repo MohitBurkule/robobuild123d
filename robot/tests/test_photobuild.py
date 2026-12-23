@@ -70,3 +70,15 @@ def test_another_robot_is_not_another_build(robot):
     (robot / "spec_tall.json").write_text(json.dumps(other))
     f = _fails(robot, GOOD)
     assert any(x.id == "likeness.build" and "parts are the same" in x.message for x in f)
+
+
+def test_a_build_may_carry_another_weapon():
+    from types import SimpleNamespace as NS
+
+    from robot.checks.photobuild import weapon
+    rj = {"weapon": {"kind": "disc"}, "build": {
+        "axe.webp": {"spec": "spec_axe.json", "why": "axe fitted", "weapon": {"kind": "lifter"}},
+        "main.webp": {"spec": "spec.json", "why": "x", "weapon": {"kind": "bar"}}}}
+    assert weapon(NS(path="r/spec_axe.json"), rj) == {"kind": "lifter"}
+    assert weapon(NS(path="r/spec.json"), rj) == {"kind": "disc"}         # the main build cannot be re-declared
+    assert weapon(NS(path="r/spec_other.json"), rj) == {"kind": "disc"}
