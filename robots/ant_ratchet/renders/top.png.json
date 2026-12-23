@@ -1,67 +1,129 @@
 {
- "spec": "/tmp/work10_ant_ratchet/robots/ant_ratchet/spec.json",
- "rendered_at": 1795066753.3853104,
+ "spec": "/home/user/robobuild123d/robots/ant_ratchet/spec.json",
+ "rendered_at": 1798056806.0767984,
  "bodies": [
   "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "fork_0",
-  "fork_1",
+  "lid",
+  "lifter_plate",
   "lifter",
-  "lifter_lip",
-  "skirt_l",
-  "wheel_guard_l",
-  "skirt_r",
-  "wheel_guard_r",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_mount_fork_0",
-  "dt_mount_fork_1",
-  "dt_strut_lifter",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "wa_act",
-  "fs_look_chassis_0",
-  "fs_look_chassis_1"
+  "pivot_pin",
+  "anchor_hub",
+  "guard_l",
+  "skid_l",
+  "whub_l",
+  "wheel_l",
+  "motor_l",
+  "guard_r",
+  "skid_r",
+  "whub_r",
+  "wheel_r",
+  "motor_r",
+  "lift_motor",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_plate0",
+  "ins_plate1",
+  "ins_plate2",
+  "ins_plate3",
+  "ins_plate4",
+  "ins_plate5",
+  "ins_guard_l0",
+  "ins_guard_l1",
+  "ins_guard_l2",
+  "ins_skid_l0",
+  "ins_skid_l1",
+  "ins_guard_r0",
+  "ins_guard_r1",
+  "ins_guard_r2",
+  "ins_skid_r0",
+  "ins_skid_r1",
+  "lid0",
+  "lid1",
+  "lid2",
+  "lid3",
+  "lid4",
+  "plate0",
+  "plate1",
+  "plate2",
+  "plate3",
+  "plate4",
+  "plate5",
+  "guard_l0",
+  "guard_l1",
+  "guard_l2",
+  "skid_l0",
+  "skid_l1",
+  "guard_r0",
+  "guard_r1",
+  "guard_r2",
+  "skid_r0",
+  "skid_r1"
  ],
  "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    6.100000000000001,
+    8.0
+   ],
+   "to": [
+    -20.3,
+    -18.1,
+    26.7
+   ]
+  },
   "w_sw_esc": {
    "from": [
-    3.5,
-    -15.5,
-    -7.0
+    -12.3,
+    -18.1,
+    26.7
    ],
    "to": [
-    -16.5,
-    -5.5,
-    2.5
+    -6.000000000000001,
+    6.1,
+    4.25
    ]
   },
-  "w_m1": {
+  "w_esc_ml": {
    "from": [
-    15.5,
-    6.5,
-    2.5
+    6.000000000000001,
+    -25.9,
+    4.25
    ],
    "to": [
-    21.0,
-    -28.0,
-    3.0
+    11.2,
+    -15.3,
+    14.8
    ]
   },
-  "w_m2": {
+  "w_esc_mr": {
    "from": [
-    -16.5,
-    6.5,
-    2.5
+    -5.999999999999999,
+    -25.9,
+    4.25
    ],
    "to": [
-    -21.0,
-    -28.0,
-    3.0
+    -11.2,
+    -15.300000000000002,
+    14.8
+   ]
+  },
+  "w_esc_lift": {
+   "from": [
+    5.999999999999999,
+    6.1,
+    4.25
+   ],
+   "to": [
+    -0.45000000000000107,
+    0.0,
+    23.7965
    ]
   }
  }

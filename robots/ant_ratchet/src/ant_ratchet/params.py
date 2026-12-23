@@ -11,18 +11,17 @@ from robot import catalog
 # ================================================================================================= MASTERS
 OVERALL_W = 101.6      # RULE: AWS 4 in start cube, guard face to guard face
 BODY_W = 71.6          # PHOTO
-BODY_H = 30.8          # PHOTO: top of the lid
-REAR_Y = -27.7         # PHOTO: rear wall
+BODY_H = 31.6          # PHOTO: top of the lid
+REAR_Y = -28.7         # PHOTO: rear wall
 CHAMFER_Y = -9.6       # PHOTO: flat top ends, shallow slope starts
-NOSE = (15.0, 27.6)    # PHOTO: (y, z) shallow slope meets the lifter plate slope
+NOSE = (15.0, 28.4)    # PHOTO: (y, z) shallow slope meets the lifter plate slope
 TOE = (47.1, 2.4)      # PHOTO: (y, z) lower end of the plate slope on the cheeks
-TOE_BLUNT = 1.2        # GUESS: blunt cheek toe height
-CLEAR_Z = 1.8          # GUESS: floor clearance of the printed belly
+CLEAR_Z = 1.8          # GUESS: floor clearance of the printed belly and blunt cheek toes
 WALL = 1.6             # STD: 4 perimeters
 FLOOR_T = 1.2          # GUESS: 6 solid layers under the electronics
 SIDE_WALL = 2.4        # GUESS: rear side wall
 CHEEK_T = 5.5          # PHOTO: ribbed cheek width beside the lifter
-FIT = 0.05             # STD: snug printed pocket, per side
+FIT = 0.1              # STD: snug printed pocket, per side
 RUN = 0.6              # STD: running clearance of the lifter
 
 LID_T = 2.0            # PHOTO: seam below the rear lid
@@ -65,12 +64,13 @@ GUARD_REAR_SCREW_Y = 4.15  # PHOTO
 GUARD_FRONT_SCREW = (14.3, 10.6)   # PHOTO: (y, z)
 
 FLARE_REAR_Y = 0.9     # PHOTO: rear face of the red side pod, just ahead of the tyre
-FLARE_TOP = 19.6       # PHOTO
+FLARE_TOP = 19.8       # PHOTO
+FLARE_KNEE_Y = 29.5    # GUESS: pod top stays level behind the skid's upper screw
 SKID_T = 5.5           # PHOTO: black skid thickness (along X)
 # param: organic side outline of the black skid, traced from the AWS 76 photo
 SKID_YZ = ((22.4, 22.3), (30.5, 20.3), (44.5, 11.0), (51.0, 3.0), (49.5, 0.3), (40.0, 0.3), (38.7, 2.6), (23.4, 10.4))
 # param: end
-SKID_SCREWS = ((26.0, 18.0), (28.8, 12.4))   # PHOTO: (y, z)
+SKID_SCREWS = ((26.0, 16.6), (28.8, 9.2))   # PHOTO: (y, z)
 SKID_HEAD_DEPTH = 2.5  # PHOTO: recessed heads
 
 DRIVE_ID = "bbb_n10_1000rpm"    # GUESS: hidden
@@ -121,8 +121,8 @@ LIFT_AT_X = LIFT_FACE_X - LIFT_SHAFT_X
 LIFT_BOX_X0 = LIFT_FACE_X - LIFT_BODY_L
 BOX_WALL = 1.4
 SWING_R = math.hypot(*LIFT_HALF) + 0.9     # everything on the lifter behind the pivot stays inside this
-HUB_KEY_AF = HUB_D                         # flats milled on the hub flange, keyed in the cheek
-HUB_KEY_D = 9.6
+HUB_KEY_AF = HUB_D + 0.8                        # flats milled on the hub flange, keyed in the cheek
+HUB_KEY_D = 10.4
 HUB_KEY_L = 4.0
 JOURNAL_FIT = 0.15                         # radial
 PIN_D = 4.0
@@ -131,7 +131,7 @@ WASHER_D, WASHER_T = 8.0, 0.8              # PHOTO: washer and nut on the pivot
 NUT_D, NUT_T = 5.5, 1.2
 RECESS_D = 10.0                            # PHOTO: round recess in the cheek
 RECESS = WASHER_T + NUT_T
-PRESS = 0.03
+PRESS = 0.0  # nominal bore; FDM shrink gives the press
 FLANGE_R = 6.4
 
 BEND_S = BACK_LEN + 0.8                    # bend line of the lip, just past the backing
@@ -140,7 +140,7 @@ LIP_C, LIP_S = math.cos(math.radians(LIP_DEG)), math.sin(math.radians(LIP_DEG))
 RAIL_H0, RAIL_H1 = 5.0, 1.0                # lifter side rails taper toward the lip
 
 # --- inserts and screws
-INSERT_OD, INSERT_L, INSERT_BORE = 3.2, 3.0, 3.1
+INSERT_OD, INSERT_L, INSERT_BORE = 3.2, 3.0, 3.16
 BOSS_D = 2 * INSERT_OD
 CLEAR_D = 2.4
 CSK_D, CBORE_D = 4.1, 4.2
@@ -198,7 +198,7 @@ ESC_SIZE = (19.0, 32.0, 2.5)               # CAT, turned lengthwise between the 
 RIB_T, RIB_H = 1.2, 4.0
 ESC_Y = BAT_REAR_Y - 2.0 - ESC_SIZE[1] / 2
 FLOOR_FRONT_Y = BAT_Y + BAT_SIZE[1] / 2 + 0.2 + 2 * RIB_T
-POST_Z0 = 17.0                             # the middle lid post hangs above the ESC, off the drive pod
+POST_Z0, POST_ARM_Z1 = 17.0, 25.0                             # the middle lid post hangs above the ESC, off the drive pod
 SWITCH_SIZE = (11.8, 3.8, 4.0)             # CAT
 SWITCH_Z = BODY_H - 0.4 - SWITCH_SIZE[2] / 2
 SWITCH_LIP = 1.4

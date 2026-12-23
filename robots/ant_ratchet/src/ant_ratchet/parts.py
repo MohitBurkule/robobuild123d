@@ -96,7 +96,7 @@ PLATE_IN = (0.0, -SL_S, -SL_C)      # direction into the lifter plate
 # ------------------------------------------------------------------------------------------------ chassis
 def _cheek():
     back = LID_FRONT_Y
-    outline = [(back, CLEAR_Z), (back, top_z(back)), NOSE, TOE, (TOE[0], TOE_BLUNT), (TOE[0] - WALL, TOE_BLUNT)]
+    outline = [(back, CLEAR_Z), (back, top_z(back)), NOSE, TOE, (TOE[0], CLEAR_Z)]
     return yz(outline, IN_X, HALF_W)
 
 
@@ -106,7 +106,7 @@ def _pod():
     corner = GUARD_IN_X - SEAT
     pts = [(HALF_W - WALL, FLARE_REAR_Y), (corner, FLARE_REAR_Y), (corner, BEND_IN_Y),
            (pod_x(SKID_Y0) - SEAT, SKID_Y0), (skid_in_x(SKID_Y0), SKID_Y0), (HALF_W, y1), (HALF_W - WALL, y1)]
-    top = [(FLARE_REAR_Y - EPS, CLEAR_Z), (FLARE_REAR_Y - EPS, FLARE_TOP), (SKID_Y0 + WALL, FLARE_TOP),
+    top = [(FLARE_REAR_Y - EPS, CLEAR_Z), (FLARE_REAR_Y - EPS, FLARE_TOP), (FLARE_KNEE_Y, FLARE_TOP),
            (y1, SKID_YZ[2][1]), (y1 + EPS, CLEAR_Z)]
     return xy(pts, CLEAR_Z, FLARE_TOP) & yz(top, 0, BIG)
 
@@ -170,7 +170,9 @@ def chassis():
     body = both(half)
     mx, my = LID_MID_SCREW
     reach = DRIVE_IN_X - FIT
-    body += box(-reach, mx + BOSS_D / 2, my - BOSS_D / 2, my + BOSS_D / 2, POST_Z0, LID_Z0) - _drive_window(-1)
+    y0, y1 = my - BOSS_D / 2, my + BOSS_D / 2
+    body += box(mx - BOSS_D / 2, mx + BOSS_D / 2, y0, y1, POST_Z0, LID_Z0)
+    body += box(-reach, mx, y0, y1, POST_Z0, POST_ARM_Z1) - _drive_window(-1)
     body += _frame(BAT_SIZE, BAT_Y, RIB_H)
     for x, y in lid_screws():
         body -= insert_bore((x, y, LID_Z0), (0, 0, -1))
