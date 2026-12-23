@@ -5,62 +5,62 @@
   "note": "every photo scaled to 1300 px wide"
  },
  "dims_mm": {
-  "W": 23.2,
-  "Wb": 26.54,
-  "yf": 29.87,
-  "yr": -21.82,
-  "zt": 18.92,
-  "zb": 5.44,
-  "sx": 19.25,
-  "sf": 25.64,
-  "sr": -10.94,
-  "rw": 25.56,
-  "ry": -25.74,
-  "rtan": -0.13,
-  "rs": 21.25,
-  "rt": 4.17,
-  "rz": 28.73,
-  "rz0": 2.51,
-  "dyf": 1.1,
-  "wa": 13.87,
-  "wz": 4.07,
-  "Au": -4.7,
-  "Av": 31.02,
-  "Bu": 4.54,
-  "Bv": 42.78,
-  "Cu": 18.4,
-  "Cv": 43.48,
-  "Du": 18.54,
-  "Dv": 0.58,
-  "Eu": 8.83,
-  "Ev": 2.45,
-  "mu": 8.75,
-  "my": 23.99,
-  "mh": 18.1,
-  "bz": 8.94,
-  "LT": 24.38,
-  "TW": 10.99,
-  "LS": 35.07,
-  "ry2": 49.13,
-  "rz2": 9.16,
-  "rr": 5.34,
+  "W": 25.13,
+  "Wb": 27.72,
+  "yf": 31.47,
+  "yr": -24.71,
+  "zt": 19.78,
+  "zb": 3.11,
+  "sx": 20.84,
+  "sf": 26.77,
+  "sr": -12.88,
+  "rw": 27.6,
+  "ry": -29.12,
+  "rtan": -0.14,
+  "rs": 22.54,
+  "rt": 4.49,
+  "rz": 30.64,
+  "rz0": 2.31,
+  "dyf": -0.6,
+  "wa": 13.1,
+  "wz": 3.06,
+  "Au": -4.17,
+  "Av": 31.84,
+  "Bu": 5.85,
+  "Bv": 44.8,
+  "Cu": 20.98,
+  "Cv": 45.79,
+  "Du": 20.08,
+  "Dv": -1.44,
+  "Eu": 9.55,
+  "Ev": 0.45,
+  "mu": 10.7,
+  "my": 25.74,
+  "mh": 21.0,
+  "bz": 9.74,
+  "LT": 26.45,
+  "TW": 11.76,
+  "LS": 38.19,
+  "ry2": 51.75,
+  "rz2": 8.63,
+  "rr": 5.87,
   "rx": 12.0,
-  "dxp": 12.15
+  "dxp": 13.14
  },
  "photos": {
   "rbmk.aws71": {
    "camera": {
-    "azimuth_deg": 72.44,
-    "elevation_deg": 38.82,
-    "roll_deg": 0.41,
-    "distance_mm": 164.34,
-    "shift_x_mm": -5.45,
-    "shift_y_mm": 7.25,
-    "focal_px": 1383.34
+    "azimuth_deg": 72.59,
+    "elevation_deg": 38.57,
+    "roll_deg": 0.15,
+    "distance_mm": 180.98,
+    "shift_x_mm": -5.6,
+    "shift_y_mm": 7.7,
+    "focal_px": 1417.56
    },
    "bar_yaw_deg": {
-    "R": 62.2,
-    "L": 112.4
+    "R": 62.4,
+    "L": 110.9
    },
    "landmarks_px": {
     "sfR": [466, 364],
@@ -108,17 +108,17 @@
   },
   "rbmk.aws74": {
    "camera": {
-    "azimuth_deg": 80.91,
-    "elevation_deg": 28.64,
-    "roll_deg": 1.15,
-    "distance_mm": 299.23,
-    "shift_x_mm": -1.54,
-    "shift_y_mm": 12.45,
-    "focal_px": 2277.35
+    "azimuth_deg": 81.05,
+    "elevation_deg": 28.11,
+    "roll_deg": 0.91,
+    "distance_mm": 334.51,
+    "shift_x_mm": -1.51,
+    "shift_y_mm": 13.49,
+    "focal_px": 2367.27
    },
    "bar_yaw_deg": {
-    "R": 209.2,
-    "L": 347.1
+    "R": 209.6,
+    "L": 345.1
    },
    "landmarks_px": {
     "sfR": [506, 254],
@@ -168,17 +168,17 @@
   },
   "rbmk.aws76": {
    "camera": {
-    "azimuth_deg": 39.09,
-    "elevation_deg": 23.17,
-    "roll_deg": -1.39,
-    "distance_mm": 222.45,
-    "shift_x_mm": -14.33,
-    "shift_y_mm": -2.15,
-    "focal_px": 2539.85
+    "azimuth_deg": 39.23,
+    "elevation_deg": 22.9,
+    "roll_deg": -1.94,
+    "distance_mm": 229.2,
+    "shift_x_mm": -14.54,
+    "shift_y_mm": -1.94,
+    "focal_px": 2427.12
    },
    "bar_yaw_deg": {
     "R": 234.4,
-    "L": 86.7
+    "L": 87.9
    },
    "landmarks_px": {
     "sfR": [555, 350],
@@ -225,5 +225,5 @@
    }
   }
  },
- "rms_px": 8.1
+ "rms_px": 9.4
 }

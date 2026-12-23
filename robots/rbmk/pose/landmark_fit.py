@@ -3,7 +3,8 @@
 One set of robot dimensions, one pinhole camera per photo and one angle per bar and photo are fitted together, because the
 photos are close-ups (164-300 mm away) with the free-spinning bars parked differently in each. `python3 landmark_fit.py`
 refits and prints the solution; `--score` overlays the CAD through the solved cameras, bars turned to the photo's angles.
-Frame as in gen_spec.py. The scale comes from the 23 mm bell of an 1806 outrunner.
+The motor is known: 23 mm bell, 4 M2 on a 9 mm circle on top and 18.5 mm tall is the BBB BE1806. Its bell and height set the scale.
+Frame as in gen_spec.py.
 """
 import json
 import sys
@@ -16,6 +17,9 @@ DATA = json.loads((HERE / "landmarks.json").read_text())
 CAMERA = ("azimuth_deg", "elevation_deg", "roll_deg", "distance_mm", "shift_x_mm", "shift_y_mm", "focal_px")
 DIMS, PHOTOS, SIDES = list(DATA["dims_mm"]), list(DATA["photos"]), (("R", 1), ("L", -1))
 BELL_R = 11.5
+MOTOR_TOP = 18.5 + 2.5                                    # BE1806 body plus the bar: the photos alone leave the height +-2 mm open
+MOTOR_OUT = 10.7                                          # least wing overhang at which the bell clears the sloped wall
+RIGID = 300
 SOFT_PX, BELL_WEIGHT, DIM_PRIOR, FOCAL_PRIOR = 8, 2, 3, (3000, 300)
 CIRCLE = np.linspace(0, 2 * np.pi, 48, endpoint=False)
 TINT = 110                                                # overlay opacity of 255
@@ -106,7 +110,9 @@ def refit(x0):
 
     def cost(x):
         dims, cams, _ = unpack(x)
-        return np.r_[pixel_errors(x), DIM_PRIOR * (dims - dims0) / width, (cams[:, 6] - FOCAL_PRIOR[0]) / FOCAL_PRIOR[1], 2 * cams[:, 2]]
+        g = dict(zip(DIMS, dims))                         # the wing is one bent sheet: it starts at the box's bottom edge
+        known = RIGID * np.array([g["mh"] - MOTOR_TOP, g["mu"] - MOTOR_OUT, g["wz"] - g["zb"] + 0.05])
+        return np.r_[pixel_errors(x), known, DIM_PRIOR * (dims - dims0) / width, (cams[:, 6] - FOCAL_PRIOR[0]) / FOCAL_PRIOR[1], 2 * cams[:, 2]]
 
     scale = np.r_[np.full(len(DIMS), 3), np.tile([5, 5, 2, 30, 5, 5, 300], len(PHOTOS)), np.full(2 * len(PHOTOS), 20)]
     return least_squares(cost, x0, loss="soft_l1", f_scale=SOFT_PX, x_scale=scale, max_nfev=500).x
