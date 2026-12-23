@@ -13,12 +13,12 @@ FLOOR_T = 1.4
 LID_T = 1.4
 WEB_T = 3.0                       # upright above the deck
 FIT = 0.15
-GAP = 0.3
+GAP = 0.35
 RUN = 1.0
 EPS = 0.5
 BLEND = 1.0                       # inside corners
-NOTCH_R, NOTCH_TURN = 1.05, 44.0  # inside corners in a load path that turn more than this many degrees get this radius
-RELIEF = 0.2                      # depth a relief groove goes into its walls
+NOTCH_R, GROOVE_R, NOTCH_TURN = 1.1, 1.12, 44.0  # inside corners in a load path that turn more than this many degrees get this radius
+RELIEF = 0.3 * GROOVE_R            # depth a relief groove goes into its walls: just enough to swallow the sharp corner
 CRUMB = 2.0
 LOAD_REACH = 3.2                  # a corner this close to a screw or a mating part is in the load path
 
@@ -114,7 +114,7 @@ SWEEP_R = 38.2                                    # blade circle plus running cl
 
 # ------------------------------------------------------------------------------------------------ right pod: weapon ESC, switch
 ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
-SW_X, SW_Y = 33.9, -11.0                          # lies along X behind the ESC
+SW_X, SW_Y = 33.85, -11.0                          # lies along X behind the ESC
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS = 1.75, 0.5, 5.45, 5.75      # CAT, switch frame
 SW_L, SW_W, SW_BODY_L, SW_HOLE = 20.0, 5.8, 10.6, 7.5
 SW_Z = BELLY_Z + 0.6 + SW_LEVER
@@ -123,6 +123,7 @@ MOTOR_RIB_Z = SW_SEAT + 2 * WALL                  # ribs beside the motor end fl
 SW_X0 = SW_X - SW_L / 2 - GAP - WALL
 SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL           # front face of the switch pocket: the ESC stands against it
 ESC_X, ESC_Y, ESC_Z = 32.0, SW_FRONT + FIT + ESC_H / 2, DECK_Z + FIT + ESC_W / 2
+PAD_X = 2.7                                       # motor pads, clear of the switch screws
 ESC_RIB_Z = 9.0
 STOP_RISE = 1.6                                   # low end stops, under the wire ends
 

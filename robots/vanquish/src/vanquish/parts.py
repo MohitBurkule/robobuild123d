@@ -98,12 +98,16 @@ def soften(body, loads, tight=(), r=P.NOTCH_R):
             grooves.append(edges[0])
         elif edges:
             REFUSED.append(edges[0])
-    tools = [t for t in (relief(body, e, r) for e in grooves) if t is not None]
-    if DEBUG: print("cutting", len(tools), flush=True)
-    pieces = sorted((best.cut(*tools) if tools else best).solids(), key=lambda s: s.volume)
-    crumbs = sum(s.volume for s in pieces[:-1])      # loose splinters left between two grooves
-    assert crumbs < P.CRUMB, f"grooves cut {crumbs:.1f} mm3 off the part"
-    return one(pieces[-1])
+    for e in grooves:
+        tool = relief(body, e, P.GROOVE_R)
+        if tool is None:
+            continue
+        pieces = sorted((best - tool).solids(), key=lambda s: s.volume)
+        if pieces and pieces[-1].is_valid and 0 < best.volume - pieces[-1].volume < tool.volume:
+            best = pieces[-1]
+        else:
+            REFUSED.append(e)
+    return one(best)
 
 
 def relief(body, edge, r):
@@ -195,9 +199,9 @@ def lugs():
 
 
 def fork_boss():
-    y0 = min(y for y, _ in P.FORK_SCREWS) - P.BOSS
-    y1 = max(y for y, _ in P.FORK_SCREWS) + P.BOSS
-    return span(P.FORK_FACE - P.WALL - P.FORK_HOLE, P.FORK_FACE, y0, y1, P.DECK_Z, P.LID_Z0)
+    """Solid nose block: fork inserts from the side, front lid insert from above."""
+    x0 = P.FORK_FACE - P.WALL - P.FORK_HOLE
+    return span(x0, P.FORK_FACE, P.FIN_Y1 + P.WALL - P.EPS, P.FRONT_Y, P.DECK_Z - P.EPS, P.LID_Z0) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
 
 
 def lid_points(key):
@@ -208,8 +212,7 @@ def columns(key):
     """Lid screw bosses: front corner, rear ear, inboard behind the front wall."""
     (fx, fy), (rx, ry), (ix, iy) = lid_points(key)
     b, low = P.BOSS, P.LID_Z0 - P.LID_SCREW_L - P.WALL
-    front = rod_z(b, P.DECK_Z, P.LID_Z0, fx, fy) + span(fx, P.FORK_FACE, fy - b, fy, P.DECK_Z, P.LID_Z0)
-    front += span(fx - b, P.FORK_FACE, fy, P.FRONT_Y, P.DECK_Z, P.LID_Z0) & plan(outline(P.EPS), P.DECK_Z, P.LID_Z0)
+    front = rod_z(b, P.DECK_Z - P.EPS, P.LID_Z0, fx, fy) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
     rear = rod_z(b, P.BELLY_Z, P.LID_Z0, rx, ry) + span(rx - b, rx + b, ry, P.REAR_Y + P.WALL / 2, P.BELLY_Z, P.LID_Z0)
     rear_face = iy - P.INSERT_R - P.INSERT_WALL       # flat, wires pass behind it
     if key == "r":
@@ -220,20 +223,18 @@ def columns(key):
     return front + rear + inner
 
 
-def cradle():
-    """Motor: pads under it, ribs before and behind it, a stop at its back that also ends the battery box."""
+def cradle(key):
+    """Motor: pads under it, a wall in front, a stop at its back that also ends the battery box; the pod's rear wall is behind it."""
     z = P.AXLE_Z - P.MOTOR_HH - P.FIT
-    x0, x1 = P.MOTOR_BACK, P.WHEEL_FACE - P.WALL
-    front, rear = P.AXLE_Y + P.MOTOR_HW + P.FIT, P.AXLE_Y - P.MOTOR_HW - P.FIT
-    pads = None
-    inset = (P.MOTOR_L - P.BOSS) / 4
-    for x in (x1 - inset, x0 + inset):
-        pad = span(x - P.WALL, x + P.WALL, P.REAR_Y + P.WALL / 2, front + P.EPS, P.DECK_Z - P.EPS, z)
-        pads = pad if pads is None else pads + pad
-    ribs = span(P.SW_X0, x1 + P.EPS, front, front + P.WALL, P.DECK_Z - P.EPS, P.MOTOR_RIB_Z) + \
-        span(x0 + inset, x1 + P.EPS, P.REAR_Y + P.EPS, rear, P.DECK_Z - P.EPS, P.MOTOR_RIB_Z)
-    stop = span(P.BAT_HX, x0 - P.FIT, P.AXLE_Y - P.MOTOR_HW, P.AXLE_Y + P.MOTOR_HW, P.BELLY_Z, P.STOP_TOP)
-    return pads + ribs + stop
+    x1 = P.WHEEL_FACE - P.WALL + P.EPS
+    front, rear = P.AXLE_Y + P.MOTOR_HW + P.FIT, P.REAR_Y + P.WALL - P.EPS
+    face = P.SW_Y - P.SW_W / 2 - P.GAP if key == "r" else P.RX_Y - P.RX_W / 2 - P.FIT      # the switch pocket or the receiver starts here
+    body = span(P.BAT_HX, x1, front, face, P.DECK_Z - P.EPS, P.MOTOR_RIB_Z)
+    body += span(P.BAT_HX, P.MOTOR_BACK - P.FIT, rear, face, P.BELLY_Z, P.STOP_TOP)
+    for s in (1, -1):
+        x = P.SW_X + s * P.PAD_X
+        body += span(x - P.WALL, x + P.WALL, rear, front + P.EPS, P.DECK_Z - P.EPS, z)
+    return body
 
 
 def lane_turn(z0, z1, wall=0.0):
@@ -307,7 +308,7 @@ def pod(key):
     shell = plan(outline(), P.BELLY_Z, P.LID_Z0) + gusset(P.BELLY_Z, P.LID_Z0)
     shell -= pod_room()
     shell += lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
-    shell += columns(key) + cradle()
+    shell += columns(key) + cradle(key) + fork_boss()
     shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
     strip = plan(roof_plan(P.X0_R, P.BOX_Y0 + P.WALL, 0.0, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
     if key == "l":
@@ -347,7 +348,7 @@ def blank(key):
     lower = key == "l"
     x0 = P.X0_L if lower else P.X0_R
     head = P.HEAD_L_OUT if lower else x0 + P.HEAD_R_T
-    body = pod(key) + (rail() + lugs() - pod_room()) + upright(P.X0_R, head if key == "r" else P.STRIP_X, head) + fork_boss()
+    body = pod(key) + rail() + (lugs() - pod_room()) + upright(P.X0_R, head if key == "r" else P.STRIP_X, head)
     if key == "r":
         body = switch_seat(body) + esc_rack() - rod_x(P.PHASE_R, 0, head + P.EPS, *P.PHASE_HOLE)
     else:
@@ -421,21 +422,17 @@ def esc_rack():
     x0, x1 = P.ESC_X - P.ESC_L / 2 - P.FIT, P.ESC_X + P.ESC_L / 2 + P.FIT
     y0, y1 = P.SW_FRONT - P.EPS, P.ESC_Y + P.ESC_H / 2 + P.FIT
     rack = span(x0 + 2 * P.WALL, x1 - 2 * P.WALL, y1, y1 + P.WALL, P.DECK_Z - P.EPS, P.ESC_RIB_Z)
-    for a, b in ((x0 - P.WALL, x0), (x1, P.WHEEL_FACE + P.EPS)):
+    for a, b in ((P.POST_X1 - P.EPS, x0), (x1, P.WHEEL_FACE + P.EPS)):
         rack += span(a, b, y0, y1 + P.WALL, P.DECK_Z - P.EPS, P.DECK_Z + P.STOP_RISE)
     return rack
 
 
 def rx_fence():
-    """Low stops on the four sides of the receiver, clear of its corners."""
-    hx, hy, w = P.RX_L / 2 + P.FIT, P.RX_W / 2 + P.FIT, P.WALL
+    """Low stops at both ends and in front of the receiver; the motor wall is behind it."""
+    hx, hy = P.RX_L / 2 + P.FIT, P.RX_W / 2 + P.FIT
     z0, z1, short, long = P.DECK_Z - P.EPS, P.DECK_Z + P.STOP_RISE, P.RX_W / 6, P.RX_L / 6
-    fence = None
-    for s in (1, -1):
-        for bar in (span(P.RX_X + s * hx, P.WHEEL_FACE + P.EPS if s > 0 else P.RX_X - hx - w, P.RX_Y - short, P.RX_Y + short, z0, z1),
-                    span(P.RX_X - long, P.RX_X + long, P.RX_Y + s * hy, P.RX_Y + s * (hy + w), z0, z1)):
-            fence = bar if fence is None else fence + bar
-    return fence
+    return (span(P.BAT_HX, P.RX_X - hx, P.RX_Y - short, P.RX_Y + short, z0, z1) + span(P.RX_X + hx, P.WHEEL_FACE + P.EPS, P.RX_Y - short, P.RX_Y + short, z0, z1)
+            + span(P.RX_X - long, P.RX_X + long, P.RX_Y + hy, P.FRONT_Y - P.WALL / 2, z0, z1))
 
 
 def lid_ribs(key):
