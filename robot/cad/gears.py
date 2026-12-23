@@ -17,7 +17,6 @@ import math
 DEDENDUM = 1.25
 PRESSURE_DEG = 20.0
 FLANK_POINTS = 5
-ROOT_LAP = 0.12
 
 
 def _inv(a):
@@ -83,7 +82,7 @@ def bevel(m, z, mate, face, back=1.5, backlash=0.15, gap=False, bore=0.0, shaft_
     big = [at(t, h) for t, h in outline]
     faces = [bd.make_face(bd.Polyline(*[p * s for p in big], close=True)) for s in (k, 1.0)]
     one = bd.loft(faces, ruled=True)
-    root = at(0, -DEDENDUM * m + ROOT_LAP)  # the cone stands a little into the tooth feet, so the union has clean edges
+    root = at(0, -DEDENDUM * m)
     zb = root.Z + back
     prof = bd.Polyline((0, 0, root.Z * k), (root.X * k, 0, root.Z * k), (root.X, 0, root.Z), (root.X, 0, zb), (0, 0, zb), close=True)
     body = bd.revolve(bd.make_face(prof), axis=bd.Axis.Z)

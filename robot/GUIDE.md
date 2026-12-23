@@ -212,6 +212,10 @@ position front|middle|rear, width_frac, teeth}, photos: [usable files], mask_thr
 `robot mask ... --thr T --crop x0,y0,x1,y1` the file gives. Busy floor: `--textured` (wood, carpet) or `--cut` (glossy wood,
 glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A black robot on a black table has no outline to
 read: leave that photo out of `photos`.
+PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
+sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
+Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
+parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
@@ -601,7 +605,8 @@ the part hammers). Joints and tensioned belts are left to `kinematics.*`/`tensio
 (head proud or clashing), counterbores the wrong depth, tap holes at clearance size and nut pockets that fall out.
 `part, rec = hole(part, at, axis, "M2x6", head="csk"|"button"|"cap", into="through"|"tapped"|"insert"|"nut", grip=...)`
 cuts ISO 273 clearance, tap drill, heat-set insert bore, ISO 10642/14581 90 deg countersink, ISO 7380/4762
-counterbore (cap: flush by default) and ISO 4032/4035 hex pockets (`nut_fit="press"` +0.05 AF, `"drop"` +0.3).
+counterbore (cap: flush by default) and ISO 4032/4035 hex pockets (`nut_fit="press"` +0.05 AF, `"drop"` +0.3). Nut on the outside
+of a wall with no pocket: `"nut_fit": "surface"` in the `hole` record; the wall under the nut is probed instead.
 `at` is the surface point, `axis` points head -> tip; `side="head"|"thread"` cuts one part of a two-part joint.
 `rec.to_spec(id, through=[...], threads_into=..., M=part_to_world)` gives the `fasteners[]` entry, including a
 `hole` record. The `fastener_seat.*` group then probes the real geometry: csk flush (+-0.25 mm), counterbore floor
