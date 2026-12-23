@@ -28,6 +28,10 @@
   "robot": "Ablation",
   "source": "AWS 72, 74 and 76 photos (REFERENCE.md)"
  },
+ "reference_copy": {
+  "robot": "Ablation",
+  "source": "AWS wiki photos aws72, aws74, aws76"
+ },
  "weapon_lock": {
   "type": "removable_pin",
   "holes": [
@@ -52,7 +56,8 @@
     }
    },
    "print_orientation": "+z",
-   "solid_fraction": 1.0
+   "solid_fraction": 1.0,
+   "sharp_corners_ok": "Corners sit where ribs and posts meet the walls; walls are loaded in plane and the lids close the box"
   },
   {
    "id": "lid_r",
@@ -68,7 +73,8 @@
      "part": "lid_r"
     }
    },
-   "print_orientation": "-z"
+   "print_orientation": "-z",
+   "sharp_corners_ok": "Switch recess corners carry no load, the flange bears on the ledge below"
   },
   {
    "id": "lid_l",
@@ -100,7 +106,8 @@
      "part": "hub_plate"
     }
    },
-   "print_orientation": "+z"
+   "print_orientation": "+z",
+   "sharp_corners_ok": "Pivot blocks stand on a sloped foot; the remaining corners are the gear slot and nut pocket, in compression"
   },
   {
    "id": "arm",
@@ -119,22 +126,7 @@
    "print_orientation": "+x",
    "parent": "hub_plate",
    "actuated_by": "servo",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     0.5,
-     27.7
-    ],
-    "min": -172,
-    "max": 0,
-    "default": 0
-   }
+   "sharp_corners_ok": "Corners are the tongue pocket and the gear flanks; the carbon tongue carries the bending past them"
   },
   {
    "id": "pinion",
@@ -166,7 +158,9 @@
     0.0,
     90.0
    ],
-   "retained": "pocket"
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "Only seen through the gear slot in the lid, below the arm gear, as on the real robot"
   },
   {
    "id": "battery",
@@ -174,7 +168,7 @@
    "catalog": "lipo_2s_350",
    "at": [
     11.7,
-    10.0,
+    8.6,
     9.0
    ],
    "rot": [
@@ -245,14 +239,16 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     23.15,
-    -15.2,
+    -15.6,
     12.0
    ],
    "rot": [
     0,
     0,
     0
-   ]
+   ],
+   "exposed": true,
+   "exposed_reason": "Only the output shaft leaves the tub, inside the wheel hub"
   },
   {
    "id": "pulley_fr",
@@ -269,11 +265,12 @@
     }
    },
    "print_orientation": "-x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "tub",
    "rotates_with": "pulley_fr",
    "at": [
     0,
-    15.2,
+    15.6,
     12.0
    ],
    "joint": {
@@ -284,8 +281,8 @@
      0
     ],
     "pivot": [
-     42.0,
-     15.2,
+     44.6,
+     15.6,
      12.0
     ],
     "min": 0,
@@ -345,11 +342,12 @@
     }
    },
    "print_orientation": "-x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "tub",
    "rotates_with": "pulley_rr",
    "at": [
     0,
-    -15.2,
+    -15.6,
     12.0
    ],
    "joint": {
@@ -360,8 +358,8 @@
      0
     ],
     "pivot": [
-     42.0,
-     -15.2,
+     44.6,
+     -15.6,
      12.0
     ],
     "min": 0,
@@ -435,21 +433,6 @@
    }
   },
   {
-   "id": "jam_r",
-   "kind": "nut",
-   "catalog": "nut_m3_thin",
-   "at": [
-    36.9,
-    15.2,
-    12.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ]
-  },
-  {
    "id": "wedge_r",
    "kind": "wedge",
    "material": "nylon",
@@ -464,7 +447,8 @@
     }
    },
    "print_orientation": "-y",
-   "sharp": false
+   "sharp": false,
+   "sharp_corners_ok": "Fork slot corners: the steel tine bears on the flat slot faces, the block is swapped when hit"
   },
   {
    "id": "eye_r",
@@ -551,14 +535,16 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     -23.15,
-    -15.2,
+    -15.6,
     12.0
    ],
    "rot": [
     0,
     0,
     180
-   ]
+   ],
+   "exposed": true,
+   "exposed_reason": "Only the output shaft leaves the tub, inside the wheel hub"
   },
   {
    "id": "pulley_fl",
@@ -575,11 +561,12 @@
     }
    },
    "print_orientation": "+x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "tub",
    "rotates_with": "pulley_fl",
    "at": [
     0,
-    15.2,
+    15.6,
     12.0
    ],
    "joint": {
@@ -590,8 +577,8 @@
      0
     ],
     "pivot": [
-     -42.0,
-     15.2,
+     -44.6,
+     15.6,
      12.0
     ],
     "min": 0,
@@ -651,11 +638,12 @@
     }
    },
    "print_orientation": "+x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
    "parent": "tub",
    "rotates_with": "pulley_rl",
    "at": [
     0,
-    -15.2,
+    -15.6,
     12.0
    ],
    "joint": {
@@ -666,8 +654,8 @@
      0
     ],
     "pivot": [
-     -42.0,
-     -15.2,
+     -44.6,
+     -15.6,
      12.0
     ],
     "min": 0,
@@ -741,21 +729,6 @@
    }
   },
   {
-   "id": "jam_l",
-   "kind": "nut",
-   "catalog": "nut_m3_thin",
-   "at": [
-    -36.9,
-    15.2,
-    12.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ]
-  },
-  {
    "id": "wedge_l",
    "kind": "wedge",
    "material": "nylon",
@@ -770,7 +743,8 @@
     }
    },
    "print_orientation": "-y",
-   "sharp": false
+   "sharp": false,
+   "sharp_corners_ok": "Fork slot corners: the steel tine bears on the flat slot faces, the block is swapped when hit"
   },
   {
    "id": "eye_l",
@@ -884,6 +858,7 @@
     }
    },
    "print_orientation": "+x",
+   "sharp_corners_ok": "Ear roots lie flat under the steel disc, which carries the hit between the bolts",
    "parent": "head_plate",
    "at": [
     -4.0,
@@ -906,6 +881,32 @@
     "max": 180,
     "default": 0
    },
+   "rotates_with": "disc",
+   "exposed": true,
+   "exposed_reason": "Open hammer-saw head, as on the real robot"
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#a9aeb0",
+   "label": "1.5 mm shaft of the weapon motor (its mass is in the motor)",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ablation.py",
+    "params": {
+     "part": "weapon_shaft"
+    }
+   },
+   "at": [
+    -4.0,
+    -50.9743,
+    31.2994
+   ],
+   "solid_fraction": 0.01,
+   "shaft_of": "wmotor",
+   "parent": "head_plate",
    "rotates_with": "disc",
    "exposed": true,
    "exposed_reason": "Open hammer-saw head, as on the real robot"
@@ -992,7 +993,7 @@
    "kind": "nut",
    "catalog": "nut_m3_alu",
    "at": [
-    8.8,
+    8.775,
     0.5,
     27.7
    ],
@@ -1073,7 +1074,7 @@
  ],
  "fasteners": [
   {
-   "id": "s_lid_r_r",
+   "id": "s_lid_r0",
    "designation": "M2x8",
    "at": [
     31.0,
@@ -1110,7 +1111,7 @@
    "removable": true
   },
   {
-   "id": "s_lid_r_f",
+   "id": "s_lid_r1",
    "designation": "M2x8",
    "at": [
     25.0,
@@ -1147,11 +1148,309 @@
    "removable": true
   },
   {
+   "id": "s_lid_l0",
+   "designation": "M2x8",
+   "at": [
+    -31.0,
+    -23.3,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_lid_l1",
+   "designation": "M2x8",
+   "at": [
+    -31.8,
+    8.0,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_hub_plate0",
+   "designation": "M2x8",
+   "at": [
+    -14.0,
+    -6.0,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hub_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_hub_plate1",
+   "designation": "M2x8",
+   "at": [
+    7.5,
+    -12.8,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hub_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_hub_plate2",
+   "designation": "M2x8",
+   "at": [
+    0.4,
+    27.8,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hub_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_hub_plate3",
+   "designation": "M2x8",
+   "at": [
+    -7.0,
+    27.8,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hub_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_sw0",
+   "designation": "M2x6",
+   "at": [
+    25.4,
+    -6.2,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "The flange lies flat on the lid ledge; the bigger side faces are only the locating recess"
+  },
+  {
+   "id": "s_sw1",
+   "designation": "M2x6",
+   "at": [
+    25.4,
+    8.8,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "The flange lies flat on the lid ledge; the bigger side faces are only the locating recess"
+  },
+  {
    "id": "s_axle_r",
-   "designation": "M3x16",
+   "designation": "M3x14",
    "at": [
     44.4,
-    15.2,
+    15.6,
     12.0
    ],
    "dir": [
@@ -1160,14 +1459,13 @@
     0.0
    ],
    "through": [
-    "pulley_fr",
-    "jam_r"
+    "pulley_fr"
    ],
    "threads_into": "tub",
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 16.0,
+    "length": 14.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1176,14 +1474,14 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 0.0,
-    "grip": 8.4,
+    "cbore_depth": 3.95,
+    "grip": 6.5,
     "tap_d": 2.5,
-    "thread_depth": 8.1
+    "thread_depth": 11.95
    },
    "tool": "hex2",
    "removable": true,
-   "reason": "The idler axle runs along the wheel axis; the jam nut locks it against the side wall"
+   "reason": "The idler axle runs along the wheel axis and stops on the collar of the side wall"
   },
   {
    "id": "s_wedge_r0",
@@ -1214,7 +1512,7 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
+    "cbore_depth": 1.9193,
     "grip": 2.5,
     "insert_d": 3.2,
     "insert_len": 4.0,
@@ -1252,7 +1550,7 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
+    "cbore_depth": 1.9193,
     "grip": 2.5,
     "insert_d": 3.2,
     "insert_len": 4.0,
@@ -1329,168 +1627,20 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
+    "cbore_depth": 1.3403,
     "grip": 4.1,
     "tap_d": 1.6,
-    "thread_depth": 6.4
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_sw0",
-   "designation": "M2x6",
-   "at": [
-    25.4,
-    -6.2,
-    22.7
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "switch"
-   ],
-   "threads_into": "lid_r",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 0.5,
-    "tap_d": 1.6,
-    "thread_depth": 6.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_sw1",
-   "designation": "M2x6",
-   "at": [
-    25.4,
-    8.8,
-    22.7
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "switch"
-   ],
-   "threads_into": "lid_r",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 0.5,
-    "tap_d": 1.6,
-    "thread_depth": 6.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_lid_l_r",
-   "designation": "M2x8",
-   "at": [
-    -31.0,
-    -23.3,
-    21.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_l"
-   ],
-   "threads_into": "tub",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_lid_l_f",
-   "designation": "M2x8",
-   "at": [
-    -31.8,
-    8.0,
-    21.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_l"
-   ],
-   "threads_into": "tub",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
+    "thread_depth": 7.7403
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_axle_l",
-   "designation": "M3x16",
+   "designation": "M3x14",
    "at": [
     -44.4,
-    15.2,
+    15.6,
     12.0
    ],
    "dir": [
@@ -1499,14 +1649,13 @@
     0.0
    ],
    "through": [
-    "pulley_fl",
-    "jam_l"
+    "pulley_fl"
    ],
    "threads_into": "tub",
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 16.0,
+    "length": 14.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1515,14 +1664,14 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 0.0,
-    "grip": 8.4,
+    "cbore_depth": 3.95,
+    "grip": 6.5,
     "tap_d": 2.5,
-    "thread_depth": 8.1
+    "thread_depth": 11.95
    },
    "tool": "hex2",
    "removable": true,
-   "reason": "The idler axle runs along the wheel axis; the jam nut locks it against the side wall"
+   "reason": "The idler axle runs along the wheel axis and stops on the collar of the side wall"
   },
   {
    "id": "s_wedge_l0",
@@ -1553,7 +1702,7 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
+    "cbore_depth": 1.9193,
     "grip": 2.5,
     "insert_d": 3.2,
     "insert_len": 4.0,
@@ -1591,7 +1740,7 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
+    "cbore_depth": 1.9193,
     "grip": 2.5,
     "insert_d": 3.2,
     "insert_len": 4.0,
@@ -1668,158 +1817,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
+    "cbore_depth": 1.3403,
     "grip": 4.1,
     "tap_d": 1.6,
-    "thread_depth": 6.4
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_plate0",
-   "designation": "M2x8",
-   "at": [
-    -14.0,
-    -6.0,
-    21.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "hub_plate"
-   ],
-   "threads_into": "tub",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_plate1",
-   "designation": "M2x8",
-   "at": [
-    7.5,
-    -11.4,
-    21.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "hub_plate"
-   ],
-   "threads_into": "tub",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_plate2",
-   "designation": "M2x8",
-   "at": [
-    0.4,
-    27.8,
-    21.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "hub_plate"
-   ],
-   "threads_into": "tub",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "s_plate3",
-   "designation": "M2x8",
-   "at": [
-    -7.0,
-    27.8,
-    21.5
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "hub_plate"
-   ],
-   "threads_into": "tub",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
+    "thread_depth": 7.7403
    },
    "tool": "hex1.3",
    "removable": true
@@ -1851,19 +1852,11 @@
     "head_dk": 5.7,
     "head_k": 1.65,
     "clearance_d": 3.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 17.6,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 5.5,
-    "nut_m": 2.4,
-    "nut_pocket_af": 5.55,
-    "nut_z": 17.6,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 17.55
    },
    "tool": "hex2",
    "removable": true,
@@ -2036,19 +2029,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.0,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 5.0,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 5.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -2080,19 +2065,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.0,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 5.0,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 5.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -2130,7 +2107,8 @@
     "grip": 1.4
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "grade": "12.9"
   },
   {
    "id": "s_cup1",
@@ -2165,7 +2143,8 @@
     "grip": 1.4
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "grade": "12.9"
   },
   {
    "id": "s_disc0",
@@ -2194,19 +2173,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 3.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 3.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -2238,19 +2209,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 3.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 3.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -2282,19 +2245,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 3.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 3.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -2326,19 +2281,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 3.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 3.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -2399,7 +2346,15 @@
    "a": "head_plate",
    "b": "arm",
    "method": "screw",
-   "reason": "Two M2 bolts clamp the plate tongue in the notch of the printed arm"
+   "reason": "Two M2 bolts clamp the plate tongue in the closed pocket of the printed arm",
+   "mechanical_key": true
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "wmotor",
+   "method": "press_fit",
+   "reason": "Motor shaft, pressed in the bell by the maker and running in the stator bearings",
+   "interference_mm": 0.02
   },
   {
    "a": "cup",
@@ -2459,15 +2414,9 @@
   },
   {
    "a": "pulley_fr",
-   "b": "jam_r",
-   "method": "shaft",
-   "reason": "Idler hub turns on the plain part of the M3 axle screw"
-  },
-  {
-   "a": "jam_r",
    "b": "tub",
-   "method": "screw",
-   "reason": "Jam nut locks the axle screw to the side wall from outside"
+   "method": "shaft",
+   "reason": "Idler hub turns on the M3 axle screw, which is threaded into the side wall boss"
   },
   {
    "a": "wheel_fr",
@@ -2501,13 +2450,15 @@
    "a": "fork_ro",
    "b": "wedge_r",
    "method": "screw",
-   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw"
+   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw",
+   "mechanical_key": true
   },
   {
    "a": "fork_ri",
    "b": "wedge_r",
    "method": "screw",
-   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw"
+   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw",
+   "mechanical_key": true
   },
   {
    "a": "ins_r0",
@@ -2551,15 +2502,9 @@
   },
   {
    "a": "pulley_fl",
-   "b": "jam_l",
-   "method": "shaft",
-   "reason": "Idler hub turns on the plain part of the M3 axle screw"
-  },
-  {
-   "a": "jam_l",
    "b": "tub",
-   "method": "screw",
-   "reason": "Jam nut locks the axle screw to the side wall from outside"
+   "method": "shaft",
+   "reason": "Idler hub turns on the M3 axle screw, which is threaded into the side wall boss"
   },
   {
    "a": "wheel_fl",
@@ -2593,13 +2538,15 @@
    "a": "fork_lo",
    "b": "wedge_l",
    "method": "screw",
-   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw"
+   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw",
+   "mechanical_key": true
   },
   {
    "a": "fork_li",
    "b": "wedge_l",
    "method": "screw",
-   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw"
+   "reason": "Fork root is keyed in a slot of the wedge and pinned by an M2 cross screw",
+   "mechanical_key": true
   },
   {
    "a": "ins_l0",
@@ -2698,19 +2645,19 @@
      26.5
     ],
     [
-     0.6000000000000001,
-     -12.974304993406932,
-     33.74221519134347
+     1.0,
+     -13.066871083533613,
+     34.948688042920104
     ],
     [
-     0.6000000000000001,
-     -32.97430499340693,
-     35.140751430213676
+     1.0,
+     -33.0181520887301,
+     36.343817517802606
     ],
     [
-     0.6000000000000001,
-     -41.47430499340693,
-     36.135129331733516
+     1.0,
+     -41.497446515938606,
+     36.136747544627674
     ]
    ],
    "rotor_ok": "Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",
@@ -2729,6 +2676,12 @@
    "b": "wmotor",
    "max_depth_mm": 2.0,
    "reason": "The cup is screwed on the motor's own spinning bell; the catalogue draws bell and stator as one body"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "wmotor",
+   "max_depth_mm": 0.8,
+   "reason": "The same 1.5 mm shaft: the catalogue motor body already contains it, the part only names the axle"
   }
  ],
  "electronics": {

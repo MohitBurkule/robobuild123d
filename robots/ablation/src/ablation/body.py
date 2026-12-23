@@ -1,114 +1,140 @@
 """Printed body: tub, two side lids and the centre plate with the arm pivot blocks."""
 
 from . import params as P
-from .fasteners import table
+from .fasteners import NUT_POCKET_AF, table
+from .hardware import hexagon
 from .shapes import box, common, cut, fuse, rod, yz
+
+SIDES = (1, -1)
+IN = P.BODY_HW - P.WALL            # inner face of the side walls
+
+
+def _span(a, c):
+    return (a, c) if a < c else (c, a)
+
+
+def _shell():
+    w = P.WALL
+    outer = box(-P.BODY_HW, P.BODY_HW, P.BODY_Y0, P.BODY_Y1, P.BODY_Z0, P.DECK_Z)
+    room = box(-IN, IN, P.NOTCH_Y + w, P.BODY_Y1 - w, P.FLOOR_Z, P.LID_Z)
+    wells = [box(*_span(s * IN, s * (P.NOTCH_HW + w)), P.BODY_Y0 + w, P.NOTCH_Y + w + 1, P.FLOOR_Z, P.LID_Z) for s in SIDES]
+    slot = box(-P.NOTCH_HW, P.NOTCH_HW, P.BODY_Y0 - 1, P.NOTCH_Y, 0, P.LID_Z)
+    return cut(outer, room, *wells, slot)
+
+
+def _lid_posts():
+    """A post under every lid screw, tied to the nearest wall; the front ones hang so wires pass below."""
+    r, out = P.BOSS_R, []
+    for s in table():
+        if s.into != "tub" or s.axis != P.DOWN:
+            continue
+        x, y = s.at[:2]
+        low = P.BODY_Z0
+        if y > P.FRONT_ZONE:
+            low = P.POST_Z
+            foot = [(y, low), (P.BODY_Y1, low - (P.BODY_Y1 - y)), (P.BODY_Y1, P.DECK_Z), (y, P.DECK_Z)]
+            out.append(yz(foot, x - r, x + r))
+        elif y < P.BODY_Y0 + P.LID_EDGE + 1:
+            out.append(box(x - r, x + r, P.BODY_Y0, y, low, P.DECK_Z))
+        elif abs(x) > P.BODY_HW - 2 * r:
+            out.append(box(*_span(x, x / abs(x) * P.BODY_HW), y - r, y + r, low, P.DECK_Z))
+        elif x > 0:
+            out.append(box(x - r, x + r, P.NOTCH_Y, y, low, P.DECK_Z))
+        out.append(rod(r, (x, y, low), (0, 0, 1), P.DECK_Z - low))
+    return out
+
+
+def _motor_cradle(s):
+    y, z = -P.AXLE_Y, P.AXLE_Z
+    tail = s * (P.MOTOR_X + P.MOTOR_TAIL - P.FIT)
+    under = z - P.MOTOR_H / 2 - P.FIT
+    return [box(*_span(tail + s * P.WALL, s * IN), y - P.PAD_HW, y + P.PAD_HW, P.BODY_Z0, under),
+            box(*_span(tail, tail - s * P.WALL), y - P.PAD_HW, y + P.PAD_HW, P.BODY_Z0, z - P.TERMINAL_CLEAR)]
+
+
+def _idler_boss(s):
+    """Boss that takes the idler screw thread, with the outside collar the wheel runs against."""
+    y, z, x = P.AXLE_Y, P.AXLE_Z, s * P.AXLE_BOSS_X
+    return [rod(P.AXLE_BOSS_R, (x, y, z), (s, 0, 0), P.BODY_HW - P.AXLE_BOSS_X), box(*_span(x, s * IN), y - P.RIB / 2, y + P.RIB / 2, P.BODY_Z0, z)]
+
+
+def _servo_seat():
+    """Two ribs under the case; the ears drop between slotted cheeks."""
+    x, y, z = P.SERVO_AT
+    out = []
+    for s in SIDES:
+        out.append(box(x - P.SERVO_RIB_HL, x + P.SERVO_RIB_HL, *_span(y + s * P.SERVO_RIB_Y[0], y + s * P.SERVO_RIB_Y[1]), P.BODY_Z0,
+                       z - P.SERVO_HW - P.FIT))
+        for t in SIDES:
+            face = x + P.EAR_X + t * (P.EAR_T / 2 + P.FIT)
+            out.append(box(*_span(face, face + t * P.RIB), *_span(y + s * P.EAR_Y[0], y + s * P.EAR_Y[1]), P.BODY_Z0, z + P.CHEEK_UP))
+    return out
+
+
+def _battery_fence():
+    x, y, _ = P.BATT_AT
+    hw, hl, f = P.BATT_W / 2 + 0.5 * P.PLAY, P.BATT_L / 2 + 0.5 * P.PLAY, P.RIB
+    top = P.FLOOR_Z + P.FENCE_H
+    out = [box(side, side + f, y + a, y + c, P.BODY_Z0, top) for side in (x - hw - f, x + hw) for a, c in P.FENCE_Y]
+    return out + [box(*P.BATT_STOP_X, y - hl - f, y - hl, P.BODY_Z0, P.FLOOR_Z + P.FENCE_H / 2)]
+
+
+def _board_guides():
+    """The receiver/ESC board stands on edge between two short ribs and the servo case."""
+    x, y, _ = P.RXESC_AT
+    a, c = P.RXESC_T / 2 + P.FIT, P.RXESC_L / 2
+    low = P.FLOOR_Z + P.GUIDE_H
+    ribs = [box(x + d, x + d + P.RIB, y + a, P.BODY_Y1 - 1, P.BODY_Z0, low) for d in (-c / 2, c / 2)]
+    return ribs + [box(x - c + P.RIB, x - c + 2 * P.RIB, y - a - P.RIB, y - a, P.BODY_Z0, low)]
 
 
 def tub():
-    outer = box(-P.BODY_HW, P.BODY_HW, P.BODY_Y0, P.BODY_Y1, P.BODY_Z0, P.DECK_Z)
-    iw, w = P.BODY_HW - P.WALL, P.WALL
-    room = box(-iw, iw, P.NOTCH_Y + w, P.BODY_Y1 - w, P.FLOOR_Z, P.LID_Z)
-    wells = [box(min(a, c), max(a, c), P.BODY_Y0 + w, P.NOTCH_Y + w + 1, P.FLOOR_Z, P.LID_Z)
-             for a, c in ((-iw, -P.NOTCH_HW - w), (iw, P.NOTCH_HW + w))]
-    slot = box(-P.NOTCH_HW, P.NOTCH_HW, P.BODY_Y0 - 1, P.NOTCH_Y, 0, P.LID_Z)
-    body = cut(outer, room, *wells, slot)
     keep = box(-P.BODY_HW, P.BODY_HW, P.BODY_Y0, P.BODY_Y1, P.BODY_Z0, P.DECK_Z)
-    ribs = []
-    # lid screw posts, tied to the nearest wall
-    for s in table():
-        if s.into == "tub" and s.axis[2] < 0:
-            x, y = s.at[:2]
-            ribs.append(rod(P.BOSS_R, (x, y, P.BODY_Z0), (0, 0, 1), P.DECK_Z - P.BODY_Z0))
-            if y > 20:
-                ribs.append(box(x - P.BOSS_R, x + P.BOSS_R, y, P.BODY_Y1, P.BODY_Z0, P.DECK_Z))
-            elif y < P.BODY_Y0 + 4:
-                ribs.append(box(x - P.BOSS_R, x + P.BOSS_R, P.BODY_Y0, y, P.BODY_Z0, P.DECK_Z))
-            elif abs(x) > 28:
-                ribs.append(box(*sorted((x, x / abs(x) * P.BODY_HW)), y - P.BOSS_R, y + P.BOSS_R, P.BODY_Z0, P.DECK_Z))
-            elif x > 0:
-                ribs.append(box(x - P.BOSS_R, x + P.BOSS_R, P.NOTCH_Y, y, P.BODY_Z0, P.DECK_Z))
-    # wedge screw bosses behind the front wall (brass inserts pushed in from the front)
-    for sx in (1, -1):
-        for x, z in P.FACE_SCREWS:
-            ribs.append(rod(2.8, (sx * x, P.BODY_Y1, z), (0, -1, 0), 4.2))
-    # motor cradles: floor pad and front/back fences
-    for sx in (1, -1):
-        x0, x1 = sorted((sx * (P.MOTOR_X + P.MOTOR_TAIL + 2.0), sx * iw))
-        yc = -P.AXLE_Y
-        ribs.append(box(x0, x1, yc - 3, yc + 3, P.BODY_Z0, P.AXLE_Z - P.MOTOR_H / 2 - 0.15))
-        ribs.append(box(*sorted((sx * 24.0, sx * 27.0)), yc + P.MOTOR_W / 2 + 0.2, yc + P.MOTOR_W / 2 + 1.4, P.BODY_Z0, P.AXLE_Z + 3))
-    # servo seat: two ribs under the case, slotted cheeks that take the ears
-    sx, sy, sz = P.SERVO_AT
-    bottom = sz - 6.0 - 0.1
-    for y0, y1 in ((sy - 11.5, sy - 9.0), (sy + 9.0, sy + 11.5)):
-        ribs.append(box(sx - 11.0, sx + 11.0, y0, y1, P.BODY_Z0, bottom))
-    ear = sx + 6.9
-    for y0, y1 in ((sy - 14.6, sy - 11.7), (sy + 11.7, sy + 14.6)):
-        ribs.append(box(ear - 1.25 - 0.15 - 1.4, ear - 1.25 - 0.15, y0, y1, P.BODY_Z0, sz + 5.0))
-        ribs.append(box(ear + 1.25 + 0.15, ear + 1.25 + 0.15 + 1.4, y0, y1, P.BODY_Z0, sz + 5.0))
-    # battery corner fences
-    bx, by, bz = P.BATT_AT
-    hw, hl, f = P.BATT_W / 2 + 0.2, P.BATT_L / 2 + 0.2, 1.4
-    for x in (bx - hw - f, bx + hw):
-        for y0, y1 in ((by - hl, by - hl + 2.8), (by + 5.0, by + 11.0)):
-            ribs.append(box(x, x + f, y0, y1, P.BODY_Z0, P.FLOOR_Z + 7.0))
-    ribs.append(box(4.0, 9.0, by - hl - f, by - hl, P.BODY_Z0, P.FLOOR_Z + 4.0))
-    # idler axle bosses, tied to the floor
-    for sx in (1, -1):
-        x = sx * P.AXLE_BOSS_X
-        ribs.append(rod(P.AXLE_BOSS_R, (x, P.AXLE_Y, P.AXLE_Z), (sx, 0, 0), iw + 1 - P.AXLE_BOSS_X))
-        ribs.append(box(*sorted((x, sx * iw)), P.AXLE_Y - 0.8, P.AXLE_Y + 0.8, P.BODY_Z0, P.AXLE_Z))
-    # tail stops of the drive motors, low enough to leave the terminals free
-    for sx in (1, -1):
-        t = sx * (P.MOTOR_X + P.MOTOR_TAIL - 0.15)
-        ribs.append(box(*sorted((t, t - sx * f)), -P.AXLE_Y - 3, -P.AXLE_Y + 3, P.BODY_Z0, P.AXLE_Z - 2.5))
-    # receiver/ESC board stands on edge between two pairs of guides; weapon ESC lies under the servo
-    ex, ey, _ = P.RXESC_AT
-    ribs.append(box(ex - 9.0, ex - 6.5, ey - 2.5 - 0.15 - 1.2, ey - 2.5 - 0.15, P.BODY_Z0, P.FLOOR_Z + 9.0))
-    for x in (ex - 9.0, ex + 6.5):
-        ribs.append(box(x, x + 2.5, ey + 2.5 + 0.15, P.BODY_Y1 - 1, P.BODY_Z0, P.FLOOR_Z + 9.0))
-    body = fuse(body, *[common(r, keep) for r in ribs])
-    holes = []
-    for sx in (1, -1):
-        mx = sx * P.MOTOR_X
-        c = 0.12
-        holes.append(box(*sorted((mx + sx * (P.MOTOR_TAIL - c), sx * iw)), -P.AXLE_Y - P.MOTOR_W / 2 - c, -P.AXLE_Y + P.MOTOR_W / 2 + c,
-                         P.AXLE_Z - P.MOTOR_H / 2 - c, P.LID_Z))
-        holes.append(rod(2.2, (sx * (iw - 1), -P.AXLE_Y, P.AXLE_Z), (sx, 0, 0), 4))            # gearbox boss + shaft
-        for x, z in P.FACE_SCREWS:
-            holes.append(rod(1.55, (sx * x, P.BODY_Y1 + 1, z), (0, -1, 0), 4.3))               # insert bore
-            holes.append(rod(1.2, (sx * x, P.BODY_Y1 + 1, z), (0, -1, 0), 8))
-    return cut(body, *holes)
+    ribs = _lid_posts() + _servo_seat() + _battery_fence() + _board_guides()
+    out, c = [], P.FIT
+    for s in SIDES:
+        ribs += _motor_cradle(s) + _idler_boss(s)
+        ribs += [rod(P.INSERT_BOSS_R, (s * x, P.BODY_Y1, z), (0, -1, 0), P.INSERT_BOSS_L) for x, z in P.FACE_SCREWS]
+        y, z = -P.AXLE_Y, P.AXLE_Z
+        # clear pocket for the gearmotor; its shaft boss drops down a slot that the lid tab closes
+        out.append(box(*_span(s * (P.MOTOR_X + P.MOTOR_TAIL - c), s * IN), y - P.MOTOR_W / 2 - c, y + P.MOTOR_W / 2 + c,
+                       z - P.MOTOR_H / 2 - c, P.LID_Z))
+        out.append(rod(P.SHAFT_SLOT, (s * (IN - 1), y, z), (s, 0, 0), 2 * P.WALL))
+        out.append(box(*_span(s * (IN - 1), s * (P.BODY_HW + 1)), y - P.SHAFT_SLOT, y + P.SHAFT_SLOT, z, P.LID_Z))
+    body = cut(fuse(_shell(), *[common(r, keep) for r in ribs]), *out)
+    return fuse(body, *[rod(P.COLLAR_R, (s * IN, P.AXLE_Y, P.AXLE_Z), (s, 0, 0), P.COLLAR_X - IN) for s in SIDES])
+
+
+def _switch_seat(s):
+    """Raised frame round the switch with screw bosses below; the flange lies in it."""
+    x, y, z = P.SWITCH_AT
+    around = lambda hx, hy, z0, z1: box(x - hx, x + hx, y - hy, y + hy, z0, z1)
+    w, ledge = P.SWITCH_FRAME, z + P.SWITCH_FLANGE_Z
+    s = fuse(s, around(P.SWITCH_HW + w, P.SWITCH_HL + w, P.DECK_Z, ledge + w),
+             *[rod(P.BOSS_R, (x, y + d, P.DECK_Z), (0, 0, -1), P.SWITCH_BOSS) for d in P.SWITCH_SCREWS])
+    return cut(s, around(P.SWITCH_HW, P.SWITCH_HL, ledge, P.LID_Z + 2 * w), around(P.SWITCH_HW, P.SWITCH_BODY_HL, 0, P.LID_Z + 2 * w))
 
 
 def lid(side):
     x0, x1 = (P.PLATE_X1 + P.SEAM, P.BODY_HW) if side > 0 else (-P.BODY_HW, P.PLATE_X0 - P.SEAM)
-    s = box(x0, x1, P.BODY_Y0, P.BODY_Y1, P.DECK_Z, P.LID_Z)
-    # ribs under the lid hold the gearmotor (and the battery) down
-    s = fuse(s, box(*sorted((side * 20.0, side * 26.0)), -P.AXLE_Y - 1, -P.AXLE_Y + 1, P.AXLE_Z + P.MOTOR_H / 2 + 0.1, P.DECK_Z))
+    y, over = -P.AXLE_Y, P.AXLE_Z + P.MOTOR_H / 2 + P.FIT
+    s = fuse(box(x0, x1, P.BODY_Y0, P.BODY_Y1, P.DECK_Z, P.LID_Z),
+             box(*_span(side * P.MOTOR_RIB_X[0], side * P.MOTOR_RIB_X[1]), y - 1, y + 1, over, P.DECK_Z),
+             box(*_span(side * (IN + P.FIT), side * P.BODY_HW), y - P.SHAFT_SLOT + P.FIT, y + P.SHAFT_SLOT - P.FIT,
+                 P.AXLE_Z + P.SHAFT_SLOT + P.FIT, P.DECK_Z))
     if side < 0:
         return s
-    top = P.BATT_AT[2] + P.BATT_H / 2 + 0.2
-    s = fuse(s, box(12.0, 18.5, 14.0, 16.0, top, P.DECK_Z))
-    x, y, z = P.SWITCH_AT
-    pad = box(x - 4.4, x + 4.4, y - 11.6, y + 11.6, P.DECK_Z, z + 1.75)
-    rim = box(x - 4.4, x + 4.4, y - 11.6, y + 11.6, z + 1.75, z + 3.0)
-    s = fuse(s, pad, rim)
-    s = fuse(s, *[rod(2.6, (x, y + d, P.DECK_Z), (0, 0, -1), 3.6) for d in (-7.5, 7.5)])
-    return cut(s, box(x - 3.1, x + 3.1, y - 10.2, y + 10.2, z + 1.75, z + 9), box(x - 3.1, x + 3.1, y - 5.5, y + 5.5, 0, z + 9))
+    press = box(*P.BATT_RIB, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY / 2, P.DECK_Z)
+    return _switch_seat(fuse(s, press))
 
 
 def hub_plate():
     s = box(P.PLATE_X0, P.PLATE_X1, P.NOTCH_Y, P.BODY_Y1, P.DECK_Z, P.LID_Z)
-    r = P.BEAR_R
-    foot = [(P.ARM_Y - r - 1.5, P.DECK_Z), (P.ARM_Y + r + 1.5, P.DECK_Z), (P.ARM_Y + r + 1.5, P.LID_Z + 1.2),
-            (P.ARM_Y + r, P.LID_Z + 2.2), (P.ARM_Y + r, P.ARM_Z), (P.ARM_Y - r, P.ARM_Z), (P.ARM_Y - r, P.LID_Z + 2.2),
-            (P.ARM_Y - r - 1.5, P.LID_Z + 1.2)]
+    r, f, y = P.BEAR_R, P.BEAR_FOOT, P.ARM_Y
+    half = [(r + f, P.DECK_Z), (r + f, P.LID_Z + f), (r, P.LID_Z + 2 * f), (r, P.ARM_Z)]
+    foot = [(y - a, z) for a, z in half] + [(y + a, z) for a, z in reversed(half)]
     for a, c in ((P.BEAR_X0, P.BEAR_X1), (-P.BEAR_X1, -P.BEAR_X0)):
-        s = fuse(s, yz(foot, a, c), rod(r, (a, P.ARM_Y, P.ARM_Z), (1, 0, 0), c - a))
-    ty = P.GEAR_W / 2 + 0.9
-    s = cut(s, box(-ty, ty, P.ARM_Y - 7.2, P.PIN_Y + 7.2, 0, P.LID_Z + 1),            # gear slot
-            rod(2.4, (*P.LEAD_HOLE, 0), (0, 0, 1), 40))
-    from .hardware import hexagon
-    return cut(s, hexagon(5.6, (P.BEAR_X1 - 2.45, P.ARM_Y, P.ARM_Z), (1, 0, 0), 5))
+        s = fuse(s, yz(foot, a, c), rod(r, (a, y, P.ARM_Z), (1, 0, 0), c - a))
+    hw, tip = P.GEAR_W / 2 + 1, P.GEAR_M * (P.GEAR_N / 2 + 1)
+    s = cut(s, box(-hw, hw, y - tip + 1, P.PIN_Y + tip - 1, 0, P.LID_Z + 1), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE, 0), (0, 0, 1), P.ARM_Z))
+    return cut(s, hexagon(NUT_POCKET_AF, (P.BEAR_X1 - P.PIVOT_NUT_T, y, P.ARM_Z), (1, 0, 0), 2 * P.PIVOT_NUT_T))
