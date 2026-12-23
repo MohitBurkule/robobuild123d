@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from . import params as P
+from .front import EYE_T, eye_sketch
 from .fasteners import front_part, records
 
 MODEL = "src/build_delta_v.py"
@@ -34,7 +35,7 @@ def parts():
     spin = dict(rotates_with="disc")
     out = [
         _made("tub", "structure", "abs", label="Printed body: two bays round the disc slot, eye facets in front", print_orientation="+z", **fdm),
-        _made("lid", "plate", "abs", label="Lid: slides under the facet lip, four M2 behind", print_orientation="-z", **fdm),
+        _made("lid", "plate", "abs", label="Lid: sits on a shelf behind the facet lip, four M2 behind", print_orientation="-z", **fdm),
         _made("tower", "structure", "nylon", label="D-shaped weapon motor tower, bolted to the tub floor", print_orientation="+x", **fdm),
         _made("post", "structure", "nylon", label="Outboard bearing post", print_orientation="+x", **fdm),
     ]
@@ -42,7 +43,7 @@ def parts():
         o = "+x" if s > 0 else "-x"
         out += [
             _made(f"side_plate_{t}", "armor", "abs", label="Side plate over the wheel, round rear end", print_orientation=o, **fdm),
-            _made(f"eye_{t}", "other", "tape", "laser", WHITE, "Sleepy eye, printed vinyl sticker", retained="adhesive", retained_reason="printed vinyl sticker on the facet"),
+            _made(f"eye_{t}", "other", "tape", "laser", WHITE, "Sleepy eye, printed vinyl sticker", volume_mm3=round(eye_sketch().area * EYE_T, 2), retained="adhesive", retained_reason="printed vinyl sticker on the facet"),
         ]
         if P.FRONT != "aws76":
             out.append(_made(front_part(t), "wedge", "nylon", label={"aws72": "Bolt-on wedge pod", "aws74": "Bolt-on fork horn"}[P.FRONT], print_orientation="+y", **fdm))
@@ -82,7 +83,7 @@ def parts():
 
 
 def connections():
-    rows = [("lid", "tub", "screw", "Front edge hooks under the facet lip, four M2 behind take the lifting load"),
+    rows = [("lid", "tub", "screw", "Front edge sits on a shelf behind the facet lip, four M2 behind it take the lifting load"),
             ("tower", "tub", "screw", "Two M2 up through the floor pads; the lid opening braces the tower against side hits"),
             ("post", "tub", "screw", "Two M2 up through the floor pads carry the bearing load into the tub floor"),
             ("weapon_motor_stator", "tower", "screw", "Four M2 on the BE1806 16 and 12 mm pattern through the motor plate"),

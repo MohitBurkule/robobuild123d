@@ -28,7 +28,8 @@ Z_FLOOR = Z_BOT + FLOOR_T
 Z_PAD = Z_FLOOR + 1.2               # thicker floor under the uprights' feet
 LID_T = 1.1
 Z_LID = Z_TOP - LID_T
-LID_GAP = 0.6                      # clears the round corner of the seat
+LEDGE = 1.2                        # shelf under the lid's front edge, width and thickness
+LID_GAP = 0.3                      # clears the round corner of the seat
 CORNER_R = 1.5                     # inside corners of the bays
 
 # --- drive

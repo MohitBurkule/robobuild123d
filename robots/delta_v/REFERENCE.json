@@ -4,7 +4,7 @@
   "kind": "disc",
   "axis": "x",
   "position": "middle",
-  "width_frac": 0.35,
+  "width_frac": 0.065,
   "teeth": 1
  },
  "wheels": 2,
@@ -28,5 +28,6 @@
    "spec": "spec_aws76.json",
    "why": "one full-width wedge with a clear blade instead of the wedge pods and forks"
   }
- }
+ },
+ "weapon_source": "width_frac was 0.35, the span of tower, disc and bearing post together. Tower and post do not turn: aws76 shows the drum is a flat-sided D bolted down with the four motor screws in its face. Turning parts, from the solved cameras: 2.5 mm disc plus 3 mm hub flange on an 84 mm wide body."
 }

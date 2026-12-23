@@ -93,7 +93,7 @@
    "material": "abs",
    "process": "fdm",
    "color": "#232427",
-   "label": "Lid: slides under the facet lip, four M2 behind",
+   "label": "Lid: sits on a shelf behind the facet lip, four M2 behind",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -215,6 +215,7 @@
     0,
     0
    ],
+   "volume_mm3": 8.82,
    "retained": "adhesive",
    "retained_reason": "printed vinyl sticker on the facet"
   },
@@ -377,6 +378,7 @@
     0,
     0
    ],
+   "volume_mm3": 8.82,
    "retained": "adhesive",
    "retained_reason": "printed vinyl sticker on the facet"
   },
@@ -1932,7 +1934,8 @@
    "access_before": [
     "post",
     "bearing",
-    "lid"
+    "lid",
+    "tub"
    ]
   },
   {
@@ -1974,7 +1977,8 @@
    "access_before": [
     "post",
     "bearing",
-    "lid"
+    "lid",
+    "tub"
    ]
   },
   {
@@ -2016,7 +2020,8 @@
    "access_before": [
     "post",
     "bearing",
-    "lid"
+    "lid",
+    "tub"
    ]
   },
   {
@@ -2058,7 +2063,8 @@
    "access_before": [
     "post",
     "bearing",
-    "lid"
+    "lid",
+    "tub"
    ]
   }
  ],
@@ -2067,7 +2073,7 @@
    "a": "lid",
    "b": "tub",
    "method": "screw",
-   "reason": "Front edge hooks under the facet lip, four M2 behind take the lifting load"
+   "reason": "Front edge sits on a shelf behind the facet lip, four M2 behind it take the lifting load"
   },
   {
    "a": "tower",

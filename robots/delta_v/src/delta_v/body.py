@@ -56,8 +56,9 @@ def _inner_profile():
     run, rise = -P.Y_CREST, P.Z_TOP - P.Z_KNEE
     drop = P.SKIN * math.hypot(run, rise) / run   # vertical thickness of the sloped skin
     y1 = -P.WALL
-    lip = P.Y_CREST - P.WALL
-    return [(y1, P.Z_FLOOR), (y1, P.facet_z(y1) - drop), (lip, P.facet_z(lip) - drop), (lip, P.Z_TOP + 1), (-90, P.Z_TOP + 1), (-90, P.Z_FLOOR)]
+    lip, zs = P.Y_CREST - P.WALL - P.LEDGE, P.Z_LID - P.LEDGE
+    ys = P.Y_CREST * (zs + drop - P.Z_KNEE) / (P.Z_TOP - P.Z_KNEE)     # the skin's underside runs into the shelf here
+    return [(y1, P.Z_FLOOR), (y1, P.facet_z(y1) - drop), (ys, zs), (lip, zs), (lip, P.Z_TOP + 1), (-90, P.Z_TOP + 1), (-90, P.Z_FLOOR)]
 
 
 def _inner_space():
@@ -86,9 +87,6 @@ def build_tub():
     tub -= _under_lid_columns()
     tub += _supports() & yz(side, -P.TUB_HALF_W, P.TUB_HALF_W)
     tub -= _round_slot(_slot())
-    # lighter side wall where the side plate covers it anyway
-    for y0, y1, s in ((-28.0, -20.0, -1),):
-        tub -= box(s * (P.TUB_HALF_W - P.WALL - 0.1), s * BIG, y0, y1, 4.5, 13.0)
     # battery hatch: with the right side plate off the pack slides out sideways
     _, by, bz = P.BAT_AT
     hy, hz = P.BAT[0] / 2 + P.FIT, P.BAT[2] / 2 + P.FIT
@@ -238,7 +236,7 @@ def build_lid():
     x, y, _ = P.SWITCH_AT
     lid = bd.extrude(bd.Plane.XY.offset(P.Z_LID) * sk, P.LID_T)
     low = [e for e in lid.edges().filter_by(bd.Axis.X) if abs(e.center().Y - lip) < 1e-6 and abs(e.center().Z - P.Z_LID) < 1e-6]
-    lid = lid.chamfer(0.25, None, low)
+    lid = lid.chamfer(0.42, None, low)
     # switch: body through the lid, ears let in flush on two bosses
     z_ear = P.SWITCH_AT[2] + 1.75
     lid += _flare(rounded(rect(x - 5.0, x + 5.0, y - P.SWITCH_EAR - 4.2, y + P.SWITCH_EAR + 4.2), P.CORNER_R), z_ear - 1.2, P.Z_LID + 0.1)

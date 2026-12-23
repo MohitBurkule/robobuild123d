@@ -68,7 +68,7 @@ def screws():
 
     for k, (y, z) in enumerate(lug_points()):
         out.append(Screw(f"f_disc_{k}", "M2x8", (P.HUB_X1, P.AXLE_Y + y, P.AXLE_Z + z), (-1, 0, 0), ("hub", "disc"), f"nut_{k}",
-                         P.HUB_T + P.DISC_T, mode="through", before=("post", "bearing", "lid")))
+                         P.HUB_T + P.DISC_T, mode="through", before=("post", "bearing", "lid", "tub")))
     return out
 
 
