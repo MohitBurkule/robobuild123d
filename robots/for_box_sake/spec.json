@@ -1,868 +1,1469 @@
 {
- "name": "for box sake",
+ "name": "For Box Sake",
  "profile": "aws2025",
  "robot_type": "wedge",
  "locomotion": "roller",
- "kit_draft": true,
- "parts": [
-  {
-   "id": "chassis",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        -31.0,
-        0.0
-       ],
-       [
-        31.0,
-        0.0
-       ],
-       [
-        31.0,
-        1.5
-       ],
-       [
-        21.0,
-        22.0
-       ],
-       [
-        -31.0,
-        22.0
-       ]
-      ],
-      "height": 150.0
-     },
-     "at": [
-      0.0,
-      0.0,
-      -12.0
-     ],
-     "rot": [
-      90.0,
-      0.0,
-      90.0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        53.0,
-        33.0,
-        200
-       ]
-      },
-      "at": [
-       89.5,
-       -18.0,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        53.0,
-        33.0,
-        200
-       ]
-      },
-      "at": [
-       -89.5,
-       -18.0,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        53.0,
-        33.0,
-        200
-       ]
-      },
-      "at": [
-       89.5,
-       18.0,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        53.0,
-        33.0,
-        200
-       ]
-      },
-      "at": [
-       -89.5,
-       18.0,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#dfe6e2",
-   "print_orientation": "+z"
-  },
-  {
-   "id": "wheel_l0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 14.0,
-     "height": 10.0
-    },
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     90,
-     0
-    ]
-   },
-   "at": [
-    69.5,
-    -18.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226"
-  },
-  {
-   "id": "wheel_r0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 14.0,
-     "height": 10.0
-    },
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     90,
-     0
-    ]
-   },
-   "at": [
-    -69.5,
-    -18.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226"
-  },
-  {
-   "id": "wheel_l1",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 14.0,
-     "height": 10.0
-    },
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     90,
-     0
-    ]
-   },
-   "at": [
-    69.5,
-    18.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226"
-  },
-  {
-   "id": "wheel_r1",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 14.0,
-     "height": 10.0
-    },
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     90,
-     0
-    ]
-   },
-   "at": [
-    -69.5,
-    18.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226"
-  },
-  {
-   "id": "dt_hub_wheel_l0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 7.28,
-     "height": 11.2
-    },
-    "at": [
-     69.5,
-     -18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9a9b9d"
-  },
-  {
-   "id": "dt_axle_wheel_l0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 20.6
-    },
-    "at": [
-     65.8,
-     -18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9aa3a8"
-  },
-  {
-   "id": "dt_nut_wheel_l0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 2.6,
-     "height": 1.6
-    },
-    "at": [
-     75.9,
-     -18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#70767c"
-  },
-  {
-   "id": "dt_hub_wheel_r0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 7.28,
-     "height": 11.2
-    },
-    "at": [
-     -69.5,
-     -18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9a9b9d"
-  },
-  {
-   "id": "dt_axle_wheel_r0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 20.6
-    },
-    "at": [
-     -65.8,
-     -18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     180.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9aa3a8"
-  },
-  {
-   "id": "dt_nut_wheel_r0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 2.6,
-     "height": 1.6
-    },
-    "at": [
-     -75.9,
-     -18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#70767c"
-  },
-  {
-   "id": "dt_hub_wheel_l1",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 7.28,
-     "height": 11.2
-    },
-    "at": [
-     69.5,
-     18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9a9b9d"
-  },
-  {
-   "id": "dt_axle_wheel_l1",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 20.6
-    },
-    "at": [
-     65.8,
-     18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9aa3a8"
-  },
-  {
-   "id": "dt_nut_wheel_l1",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 2.6,
-     "height": 1.6
-    },
-    "at": [
-     75.9,
-     18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#70767c"
-  },
-  {
-   "id": "dt_hub_wheel_r1",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 7.28,
-     "height": 11.2
-    },
-    "at": [
-     -69.5,
-     18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9a9b9d"
-  },
-  {
-   "id": "dt_axle_wheel_r1",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 20.6
-    },
-    "at": [
-     -65.8,
-     18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     180.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9aa3a8"
-  },
-  {
-   "id": "dt_nut_wheel_r1",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 2.6,
-     "height": 1.6
-    },
-    "at": [
-     -75.9,
-     18.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#70767c"
-  },
-  {
-   "id": "dt_screw_0",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     0.0,
-     -24.0,
-     10.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2b2d31"
-  },
-  {
-   "id": "dt_screw_1",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     0.0,
-     24.0,
-     4.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2b2d31"
-  }
- ],
- "fasteners": [],
- "wires": [],
- "connections": [],
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "For Box Sake",
+  "source": "AWS fan wiki photo aws71"
+ },
+ "electronics": {
+  "failsafe": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "can_run_inverted": true,
  "reference": [
   {
    "image": "reference/for_box_sake.aws71.webp",
    "mask": "reference/for_box_sake.aws71_mask.png",
-   "view": "iso",
+   "view": "front",
    "approximate": true
   }
  ],
- "_dt_connections": [
-  [
-   "dt_hub_wheel_l0",
-   "wheel_l0",
-   "press_fit"
-  ],
-  [
-   "dt_axle_wheel_l0",
-   "wheel_l0",
-   "shaft"
-  ],
-  [
-   "dt_nut_wheel_l0",
-   "dt_axle_wheel_l0",
-   "screw"
-  ],
-  [
-   "dt_hub_wheel_r0",
-   "wheel_r0",
-   "press_fit"
-  ],
-  [
-   "dt_axle_wheel_r0",
-   "wheel_r0",
-   "shaft"
-  ],
-  [
-   "dt_nut_wheel_r0",
-   "dt_axle_wheel_r0",
-   "screw"
-  ],
-  [
-   "dt_hub_wheel_l1",
-   "wheel_l1",
-   "press_fit"
-  ],
-  [
-   "dt_axle_wheel_l1",
-   "wheel_l1",
-   "shaft"
-  ],
-  [
-   "dt_nut_wheel_l1",
-   "dt_axle_wheel_l1",
-   "screw"
-  ],
-  [
-   "dt_hub_wheel_r1",
-   "wheel_r1",
-   "press_fit"
-  ],
-  [
-   "dt_axle_wheel_r1",
-   "wheel_r1",
-   "shaft"
-  ],
-  [
-   "dt_nut_wheel_r1",
-   "dt_axle_wheel_r1",
-   "screw"
-  ],
-  [
-   "dt_screw_0",
-   "chassis",
-   "screw"
-  ],
-  [
-   "dt_screw_1",
-   "chassis",
-   "screw"
-  ]
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#8f9499",
+   "label": "printed floor with motor cradles, pack ribs and screw bosses",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "base"
+    }
+   }
+  },
+  {
+   "id": "shell",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#b4b8bb",
+   "serviceable": true,
+   "label": "translucent printed top, front slope, side blocks and nose in one piece",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "shell"
+    }
+   }
+  },
+  {
+   "id": "ins_dome_lf",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.4,
+    -14.35,
+    6.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_lf",
+   "kind": "other",
+   "at": [
+    31.4,
+    -14.35,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9ccd0",
+   "label": "M2 washer, 5 mm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "washer"
+    }
+   }
+  },
+  {
+   "id": "ins_dome_lb",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.4,
+    -29.55,
+    6.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_lb",
+   "kind": "other",
+   "at": [
+    31.4,
+    -29.55,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9ccd0",
+   "label": "M2 washer, 5 mm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "washer"
+    }
+   }
+  },
+  {
+   "id": "ins_front_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    19.6,
+    4.75,
+    4.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_lf",
+   "kind": "pulley",
+   "at": [
+    41.6,
+    -5.0,
+    9.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#3a3d42",
+   "rotates_with": "hub_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     41.6,
+     -5.0,
+     9.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed ring hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "tyre_of": "hub_lf",
+   "parent": "hub_lf",
+   "rotates_with": "hub_lf",
+   "label": "black foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lf",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    23.05,
+    -5.0,
+    9.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops into a cradle on the floor; the screwed shell closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_lb",
+   "kind": "pulley",
+   "at": [
+    41.6,
+    -38.9,
+    9.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#3a3d42",
+   "rotates_with": "hub_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     41.6,
+     -38.9,
+     9.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed ring hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "tyre_of": "hub_lb",
+   "parent": "hub_lb",
+   "rotates_with": "hub_lb",
+   "label": "black foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lb",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    23.05,
+    -38.9,
+    9.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops into a cradle on the floor; the screwed shell closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "ins_dome_rf",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.4,
+    -14.35,
+    6.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_rf",
+   "kind": "other",
+   "at": [
+    -31.4,
+    -14.35,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9ccd0",
+   "label": "M2 washer, 5 mm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "washer"
+    }
+   }
+  },
+  {
+   "id": "ins_dome_rb",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.4,
+    -29.55,
+    6.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_rb",
+   "kind": "other",
+   "at": [
+    -31.4,
+    -29.55,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9ccd0",
+   "label": "M2 washer, 5 mm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "washer"
+    }
+   }
+  },
+  {
+   "id": "ins_front_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -19.6,
+    4.75,
+    4.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_rf",
+   "kind": "pulley",
+   "at": [
+    -41.6,
+    -5.0,
+    9.5
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#3a3d42",
+   "rotates_with": "hub_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -41.6,
+     -5.0,
+     9.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed ring hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "tyre_of": "hub_rf",
+   "parent": "hub_rf",
+   "rotates_with": "hub_rf",
+   "label": "black foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rf",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -23.05,
+    -5.0,
+    9.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops into a cradle on the floor; the screwed shell closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_rb",
+   "kind": "pulley",
+   "at": [
+    -41.6,
+    -38.9,
+    9.5
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#3a3d42",
+   "rotates_with": "hub_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -41.6,
+     -38.9,
+     9.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed ring hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "tyre_of": "hub_rb",
+   "parent": "hub_rb",
+   "rotates_with": "hub_rb",
+   "label": "black foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rb",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -23.05,
+    -38.9,
+    9.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops into a cradle on the floor; the screwed shell closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -14.05,
+    -21.95,
+    8.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs on four sides, soft TPU block under the screwed shell presses on it"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    16.55,
+    -21.95,
+    6.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs on four sides, soft TPU block under the screwed shell presses on it"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    0.0,
+    -1.4,
+    7.45
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "ins_switch_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    6.1,
+    3.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_switch_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -8.9,
+    3.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "bat_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "solid_fraction": 0.4,
+   "color": "#26282b",
+   "retained": "adhesive",
+   "label": "soft TPU block under the shell, presses on the pack",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "bat_pad"
+    }
+   }
+  },
+  {
+   "id": "esc_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "solid_fraction": 0.4,
+   "color": "#26282b",
+   "retained": "adhesive",
+   "label": "soft TPU block under the shell, presses on the board",
+   "shape": {
+    "type": "model",
+    "file": "src/build_for_box_sake.py",
+    "params": {
+     "part": "esc_pad"
+    }
+   }
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_dome_lf",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    31.4,
+    -14.35,
+    17.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "washer_lf",
+    "shell"
+   ],
+   "threads_into": "ins_dome_lf",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 8.8
+   },
+   "washer": true,
+   "reason": "dome heads stand proud on the top as on the real robot: they are low, round and nothing can hook them"
+  },
+  {
+   "id": "scr_dome_lb",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    31.4,
+    -29.55,
+    17.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "washer_lb",
+    "shell"
+   ],
+   "threads_into": "ins_dome_lb",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 8.8
+   },
+   "washer": true,
+   "reason": "dome heads stand proud on the top as on the real robot: they are low, round and nothing can hook them"
+  },
+  {
+   "id": "scr_front_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    19.6,
+    4.75,
+    7.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "ins_front_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.4
+   },
+   "reason": "sunk deep in the hole of the slope, driven straight down like the four dome screws"
+  },
+  {
+   "id": "scr_dome_rf",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    -31.4,
+    -14.35,
+    17.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "washer_rf",
+    "shell"
+   ],
+   "threads_into": "ins_dome_rf",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 8.8
+   },
+   "washer": true,
+   "reason": "dome heads stand proud on the top as on the real robot: they are low, round and nothing can hook them"
+  },
+  {
+   "id": "scr_dome_rb",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    -31.4,
+    -29.55,
+    17.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "washer_rb",
+    "shell"
+   ],
+   "threads_into": "ins_dome_rb",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 8.8
+   },
+   "washer": true,
+   "reason": "dome heads stand proud on the top as on the real robot: they are low, round and nothing can hook them"
+  },
+  {
+   "id": "scr_front_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -19.6,
+    4.75,
+    7.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "ins_front_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.4
+   },
+   "reason": "sunk deep in the hole of the slope, driven straight down like the four dome screws"
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    0.0,
+    6.1,
+    5.7
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_switch_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "access_before": [
+    "shell"
+   ],
+   "reason": "the screws pull the switch flange flat onto its seat; nothing else touches the case"
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    0.0,
+    -8.9,
+    5.7
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_switch_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "access_before": [
+    "shell"
+   ],
+   "reason": "the screws pull the switch flange flat onto its seat; nothing else touches the case"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lf",
+   "from": "rx_esc.m1",
+   "to": "motor_lf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lb",
+   "from": "rx_esc.m1",
+   "to": "motor_lb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_rf",
+   "from": "rx_esc.m2",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_rb",
+   "from": "rx_esc.m2",
+   "to": "motor_rb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "shell",
+   "b": "base",
+   "method": "interlock",
+   "reason": "six M2 screws into inserts in the floor clamp the floor inside the shell's walls, which locate it all round",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_dome_lf",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_lf",
+   "b": "shell",
+   "method": "screw",
+   "reason": "clamped under the head of the dome screw, spreads its load on the printed top",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_dome_lb",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_lb",
+   "b": "shell",
+   "method": "screw",
+   "reason": "clamped under the head of the dome screw, spreads its load on the printed top",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_front_l",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_lf",
+   "b": "base",
+   "method": "interlock",
+   "reason": "gearbox sits in a close cradle of the floor, which takes the drive torque and side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lf",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lf",
+   "b": "hub_lf",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub rim and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "base",
+   "method": "interlock",
+   "reason": "gearbox sits in a close cradle of the floor, which takes the drive torque and side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lb",
+   "b": "hub_lb",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub rim and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_dome_rf",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_rf",
+   "b": "shell",
+   "method": "screw",
+   "reason": "clamped under the head of the dome screw, spreads its load on the printed top",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_dome_rb",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_rb",
+   "b": "shell",
+   "method": "screw",
+   "reason": "clamped under the head of the dome screw, spreads its load on the printed top",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_front_r",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_rf",
+   "b": "base",
+   "method": "interlock",
+   "reason": "gearbox sits in a close cradle of the floor, which takes the drive torque and side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rf",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rf",
+   "b": "hub_rf",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub rim and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "base",
+   "method": "interlock",
+   "reason": "gearbox sits in a close cradle of the floor, which takes the drive torque and side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rb",
+   "b": "hub_rb",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub rim and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_switch_0",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_switch_1",
+   "b": "base",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "bat_pad",
+   "b": "shell",
+   "method": "glue",
+   "reason": "self-adhesive soft TPU block on the underside of the shell, only pressed, never pulled"
+  },
+  {
+   "a": "battery",
+   "b": "base",
+   "method": "interlock",
+   "reason": "ribs on all four sides with 0.35 mm clearance hold the pack in X and Y"
+  },
+  {
+   "a": "battery",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "the soft TPU block under the screwed shell presses on the pack and keeps it in its ribs"
+  },
+  {
+   "a": "esc_pad",
+   "b": "shell",
+   "method": "glue",
+   "reason": "self-adhesive soft TPU block on the underside of the shell, only pressed, never pulled"
+  },
+  {
+   "a": "rx_esc",
+   "b": "base",
+   "method": "interlock",
+   "reason": "ribs on all four sides with 0.35 mm clearance hold the board in X and Y"
+  },
+  {
+   "a": "rx_esc",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "the soft TPU block under the screwed shell presses on the board and keeps it in its ribs"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_dome_lf",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_dome_lb",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_front_l",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_dome_rf",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_dome_rb",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_front_r",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_switch_0",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_switch_1",
+   "b": "base",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  }
  ]
 }
