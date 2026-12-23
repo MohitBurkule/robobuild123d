@@ -346,7 +346,7 @@
    "material": "aluminium",
    "process": "turned",
    "color": "#b9bdc2",
-   "label": "drum end cap: screwed to the motor bell, spigot in the drum bore",
+   "label": "turned plug: screwed to the motor bell, pressed in the drum bore and pinned by the outer tooth screws",
    "shape": {
     "type": "model",
     "file": "src/build_valkyrie.py",
@@ -379,7 +379,7 @@
    "material": "aluminium",
    "process": "turned",
    "color": "#b9bdc2",
-   "label": "drum end cap: screwed to the motor bell, spigot in the drum bore",
+   "label": "turned plug: screwed to the motor bell, pressed in the drum bore and pinned by the outer tooth screws",
    "shape": {
     "type": "model",
     "file": "src/build_valkyrie.py",
@@ -439,7 +439,7 @@
    "kind": "weapon_motor",
    "catalog": "brotherhobby_tc1404_3800kv__fixed",
    "at": [
-    41.2,
+    41.0,
     28.3,
     4.1
    ],
@@ -458,7 +458,7 @@
    "kind": "other",
    "catalog": "brotherhobby_tc1404_3800kv__bell",
    "at": [
-    41.2,
+    41.0,
     0.0,
     0.0
    ],
@@ -484,7 +484,7 @@
     0.0
    ],
    "rot": [
-    0.0,
+    90.0,
     0.0,
     0.0
    ],
@@ -555,7 +555,7 @@
    "kind": "weapon_motor",
    "catalog": "brotherhobby_tc1404_3800kv__fixed",
    "at": [
-    -41.2,
+    -41.0,
     28.3,
     4.1
    ],
@@ -574,7 +574,7 @@
    "kind": "other",
    "catalog": "brotherhobby_tc1404_3800kv__bell",
    "at": [
-    -41.2,
+    -41.0,
     0.0,
     0.0
    ],
@@ -600,7 +600,7 @@
     0.0
    ],
    "rot": [
-    0.0,
+    90.0,
     0.0,
     180.0
    ],
@@ -671,7 +671,7 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    28.3,
+    26.8,
     0.6,
     -7.5
    ],
@@ -689,7 +689,7 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    -28.3,
+    -26.8,
     0.6,
     -7.5
    ],
@@ -707,7 +707,7 @@
    "kind": "battery",
    "catalog": "tattu_2s_300_75c_hv",
    "at": [
-    0.0,
+    12.0,
     -40.4,
     -3.5
    ],
@@ -753,7 +753,7 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    -6.5,
+    -5.6,
     -14.5,
     -8.25
    ],
@@ -797,7 +797,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    45.2,
+    45.0,
     12.9,
     -0.6
    ],
@@ -814,7 +814,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    45.2,
+    45.0,
     12.9,
     -6.6
    ],
@@ -899,7 +899,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -45.2,
+    -45.0,
     12.9,
     -0.6
    ],
@@ -916,7 +916,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -45.2,
+    -45.0,
     12.9,
     -6.6
    ],
@@ -1106,7 +1106,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1151,54 +1151,10 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "access_before": [
-    "shell",
-    "armour_r"
-   ],
-   "lock": "threadlock"
-  },
-  {
-   "id": "s_mot_r0",
-   "designation": "M2x6",
-   "at": [
-    51.2,
-    31.482,
-    7.282
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "block_r"
-   ],
-   "threads_into": "wmotor_r_stator",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 2.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1240,9 +1196,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 2.5
+    "thread_depth": 2.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1284,9 +1240,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 2.5
+    "thread_depth": 2.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1328,9 +1284,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 2.5
+    "thread_depth": 2.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1344,7 +1300,7 @@
    "id": "s_bell_r0",
    "designation": "M2x8",
    "at": [
-    29.0,
+    28.8,
     30.0678,
     5.8678
    ],
@@ -1385,7 +1341,7 @@
    "id": "s_bell_r1",
    "designation": "M2x8",
    "at": [
-    29.0,
+    28.8,
     26.5322,
     2.3322
    ],
@@ -1435,7 +1391,9 @@
     -0.707107,
     0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -1471,7 +1429,9 @@
     0.707107,
     -0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -1507,7 +1467,9 @@
     -0.707107,
     0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -1543,7 +1505,9 @@
     0.707107,
     -0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -1568,9 +1532,9 @@
   },
   {
    "id": "s_tooth_r20",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "at": [
-    31.1,
+    30.9,
     34.664,
     -2.264
    ],
@@ -1582,11 +1546,11 @@
    "through": [
     "drum"
    ],
-   "threads_into": "cap_r",
+   "threads_into": "drum",
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1596,19 +1560,20 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 4.3,
+    "grip": 0.0,
     "tap_d": 2.5,
-    "thread_depth": 4.2
+    "thread_depth": 6.5
    },
    "tool": "hex2",
    "removable": true,
-   "lock": "threadlock"
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
   },
   {
    "id": "s_tooth_r21",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "at": [
-    31.1,
+    30.9,
     21.936,
     10.464
    ],
@@ -1620,11 +1585,11 @@
    "through": [
     "drum"
    ],
-   "threads_into": "cap_r",
+   "threads_into": "drum",
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1634,13 +1599,14 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 4.3,
+    "grip": 0.0,
     "tap_d": 2.5,
-    "thread_depth": 4.2
+    "thread_depth": 6.5
    },
    "tool": "hex2",
    "removable": true,
-   "lock": "threadlock"
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
   },
   {
    "id": "s_lid_r",
@@ -1716,7 +1682,8 @@
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "the screw sits square on its own lug behind the shell's rear chamfer, where the real robot has it (reference/valkyrie.aws71.webp)"
   },
   {
    "id": "s_clip_r",
@@ -1758,11 +1725,11 @@
   },
   {
    "id": "s_sw_r",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
     7.5,
     6.3,
-    -5.4
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1776,7 +1743,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1786,7 +1753,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 0.5,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1905,7 +1872,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1950,54 +1917,10 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "access_before": [
-    "shell",
-    "armour_l"
-   ],
-   "lock": "threadlock"
-  },
-  {
-   "id": "s_mot_l0",
-   "designation": "M2x6",
-   "at": [
-    -51.2,
-    31.482,
-    7.282
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "block_l"
-   ],
-   "threads_into": "wmotor_l_stator",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 2.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2039,9 +1962,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 2.5
+    "thread_depth": 2.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2083,9 +2006,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 2.5
+    "thread_depth": 2.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2127,9 +2050,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 4.0,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 2.5
+    "thread_depth": 2.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -2143,7 +2066,7 @@
    "id": "s_bell_l0",
    "designation": "M2x8",
    "at": [
-    -29.0,
+    -28.8,
     30.0678,
     5.8678
    ],
@@ -2184,7 +2107,7 @@
    "id": "s_bell_l1",
    "designation": "M2x8",
    "at": [
-    -29.0,
+    -28.8,
     26.5322,
     2.3322
    ],
@@ -2234,7 +2157,9 @@
     -0.707107,
     0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -2270,7 +2195,9 @@
     0.707107,
     -0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -2306,7 +2233,9 @@
     -0.707107,
     0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -2342,7 +2271,9 @@
     0.707107,
     -0.707107
    ],
-   "through": [],
+   "through": [
+    "drum"
+   ],
    "threads_into": "drum",
    "head": "button",
    "hole": {
@@ -2367,9 +2298,9 @@
   },
   {
    "id": "s_tooth_l20",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "at": [
-    -31.1,
+    -30.9,
     34.664,
     -2.264
    ],
@@ -2381,11 +2312,11 @@
    "through": [
     "drum"
    ],
-   "threads_into": "cap_l",
+   "threads_into": "drum",
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -2395,19 +2326,20 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 4.3,
+    "grip": 0.0,
     "tap_d": 2.5,
-    "thread_depth": 4.2
+    "thread_depth": 6.5
    },
    "tool": "hex2",
    "removable": true,
-   "lock": "threadlock"
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
   },
   {
    "id": "s_tooth_l21",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "at": [
-    -31.1,
+    -30.9,
     21.936,
     10.464
    ],
@@ -2419,11 +2351,11 @@
    "through": [
     "drum"
    ],
-   "threads_into": "cap_l",
+   "threads_into": "drum",
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -2433,13 +2365,14 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 4.3,
+    "grip": 0.0,
     "tap_d": 2.5,
-    "thread_depth": 4.2
+    "thread_depth": 6.5
    },
    "tool": "hex2",
    "removable": true,
-   "lock": "threadlock"
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
   },
   {
    "id": "s_lid_l",
@@ -2515,7 +2448,8 @@
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "the screw sits square on its own lug behind the shell's rear chamfer, where the real robot has it (reference/valkyrie.aws71.webp)"
   },
   {
    "id": "s_clip_l",
@@ -2557,11 +2491,11 @@
   },
   {
    "id": "s_sw_l",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
     -7.5,
     6.3,
-    -5.4
+    -6.1
    ],
    "dir": [
     0.0,
@@ -2575,7 +2509,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2585,7 +2519,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 0.5,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -2667,6 +2601,18 @@
    "from": "wesc_r.motor",
    "to": "wmotor_r_stator.phases",
    "slack_mm": 10,
+   "via": [
+    [
+     40.55,
+     12.3,
+     -2.3
+    ],
+    [
+     40.55,
+     14.4,
+     1.6
+    ]
+   ],
    "awg": 26,
    "kind": "motor",
    "count": 3,
@@ -2677,6 +2623,18 @@
    "from": "wesc_l.motor",
    "to": "wmotor_l_stator.phases",
    "slack_mm": 10,
+   "via": [
+    [
+     -40.55,
+     12.3,
+     -2.3
+    ],
+    [
+     -40.55,
+     14.4,
+     1.6
+    ]
+   ],
    "awg": 26,
    "kind": "motor",
    "count": 3,
@@ -2689,6 +2647,13 @@
    "b": "block_r",
    "method": "shaft",
    "reason": "1.5 mm rod turns free in a 2 mm catch bore: the motor bearings carry it, the cheek block takes the side load of a hit"
+  },
+  {
+   "a": "cap_r",
+   "b": "drum",
+   "method": "press_fit",
+   "reason": "plug pressed in the drum bore with Loctite 638 and pinned by two M3 tooth screws tapped through both",
+   "interference_mm": 0.05
   },
   {
    "a": "rod",
@@ -2722,6 +2687,13 @@
    "b": "block_l",
    "method": "shaft",
    "reason": "1.5 mm rod turns free in a 2 mm catch bore: the motor bearings carry it, the cheek block takes the side load of a hit"
+  },
+  {
+   "a": "cap_l",
+   "b": "drum",
+   "method": "press_fit",
+   "reason": "plug pressed in the drum bore with Loctite 638 and pinned by two M3 tooth screws tapped through both",
+   "interference_mm": 0.05
   },
   {
    "a": "rod",
@@ -2772,7 +2744,7 @@
    "a": "battery_pad",
    "b": "tray",
    "method": "interlock",
-   "reason": "front end drops in a notch of the bay wall, battery below and screwed lid above trap it"
+   "reason": "tongue drops in a notch of the bay wall and hooks both sides of it, the screwed lid holds it down"
   },
   {
    "a": "rx",
@@ -2782,6 +2754,18 @@
   }
  ],
  "allow_overlap": [
+  {
+   "a": "s_tooth_r20",
+   "b": "cap_r",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
+  {
+   "a": "s_tooth_r21",
+   "b": "cap_r",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
   {
    "a": "rod",
    "b": "wmotor_r_bell",
@@ -2799,6 +2783,18 @@
    "b": "wheel_r",
    "max_depth_mm": 0.4,
    "reason": "the catalogue N10 shaft is drawn round; the hub's D-flat sits on its flat [expires 2027-12-23]"
+  },
+  {
+   "a": "s_tooth_l20",
+   "b": "cap_l",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
+  {
+   "a": "s_tooth_l21",
+   "b": "cap_l",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
   },
   {
    "a": "rod",

@@ -22,8 +22,8 @@ WHEEL_Y = -16.0
 BULK_X = 39.9             # inner face of the wheel bulkhead = motor face
 BULK_T = 1.2
 MOTOR_HALF_L = 10.55
-MOTOR_W = 10.0
-MOTOR_H = 12.0
+MOTOR_W = 12.0            # the N10 lies on its side: 12 wide, 10 high, so the mount bridge fits under the lid
+MOTOR_H = 10.0
 WHEEL_X = BULK_X + BULK_T + 1.0 + 5.0   # hub boss runs 1 mm clear of the bulkhead
 WELL_R = WHEEL_R + 1.0
 
@@ -57,7 +57,7 @@ CLIP_SCREW_X = 14.0
 
 # ---- drum + two outrunners
 AXIS_Y, AXIS_Z = 28.3, 4.1
-BLOCK_T = 4.0
+BLOCK_T = 4.2
 BLOCK_X1 = HALF_W - SHELL_T           # outer face against the shell
 BLOCK_X0 = BLOCK_X1 - BLOCK_T         # motor base face
 BELL_X = BLOCK_X0 - 12.0              # bell top plane (TC1404: 12 mm base to bell top)
@@ -69,12 +69,14 @@ DRUM_B = 18.0                          # section across the tooth faces
 DRUM_A = 12.5                          # section through the windows
 DRUM_CHAMFER = 3.0
 DRUM_POSE_DEG = 45.0                   # rest pose: window face up and forward, as in aws74
-WINDOW_X = (7.5, 22.5)
-WINDOW_L = 9.5
+WINDOW_X = (7.5, 22.2)
+WINDOW_L = 9.2
 WINDOW_B = 8.0
 WINDOW_R = 1.2
 TOOTH_X = (3.7, 23.3, DRUM_HALF_L - 2.6)
 ROD_R = 0.75
+DRUM_BORE_R = 2.4         # lightening bore between the tooth screw tips
+ROD_END_GAP = 1.1         # rod end to the shell wall
 MOTOR_BC = 9.0                         # stator base bolt circle
 BELL_BC = 5.0
 ROD_CATCH_R = 1.0                      # catch bore in the cheek blocks: the motors carry the drum, the block takes over when it flexes
@@ -84,22 +86,59 @@ ARM_T = 1.0
 ARM_BEND = 1.0
 ARM_Y0 = 17.0
 FOOT_GAP = 0.4            # tray floor stops this far behind the foot
-FOOT_Z = -11.2
+FOOT_Z = -12.2         # the front rests on the two armour feet, just off the floor line
 FOOT_X = 36.5
 ARM_SCREWS = ((20.8, 6.4), (30.8, -4.6))
 EAR_Y0, EAR_Y1 = 9.4, 16.4
-EAR_X0 = 42.8
+EAR_X0 = 42.9
 EAR_SCREWS_Z = (-0.6, -6.6)
 
 # ---- bays
-BAT = dict(size=(45.0, 16.0, 12.0), at=(0.0, -40.4))      # lead runs forward from the middle of the long side
-RX = dict(size=(19.0, 32.0, 2.5), at=(-6.5, -14.5))       # lies crosswise under the battery lead
-WESC = dict(size=(22.0, 11.0, 4.0), at=(28.3, 0.6))
+BAT = dict(size=(45.0, 16.0, 12.0), at=(12.0, -40.4))     # lead runs forward from the middle of the long side
+RX = dict(size=(19.0, 32.0, 2.5), at=(-5.6, -14.5))       # lies beside the battery lead
+WESC = dict(size=(22.0, 11.0, 4.0), at=(26.8, 0.6))
 SWITCH_AT = (0.0, 6.3)
-PAD_X = (9.0, 19.0)                                       # block between battery and lid
+PAD_X = (21.0, 31.0)                                       # block between battery and lid
 SWITCH_SEAT_Z = -6.6
 MOUNT_X0, MOUNT_X1 = 23.0, 37.0        # white motor mount blocks, 14 x 14 in the photos
-MOUNT_HALF_Y = 7.0
+MOUNT_HALF_Y = 7.3
+
+# ---- small features (all named, so a change here moves every part that uses it)
+GAP = 0.05                 # drawn gap between parts that rest on each other
+SLIP = FIT + GAP           # pocket clearance round a bought part
+LOW_WALL = 3.0             # locator height above the floor
+BAY_WALL = 7.0             # battery bay wall height above the floor
+CRADLE_RIB_Y = 3.4         # ribs under the gearmotor, off its centre line
+CRADLE_STOP_Z = -2.2
+CRADLE_STOP_HALF = 5.0
+SHAFT_SLOT_R = 1.8
+POST_R = 3.3               # insert boss radius
+ESC_LOC_HALF = 6.0
+LEAD_HALF = 3.5            # gap for the battery lead in the bay wall
+SWITCH_HALF_L = 10.5       # the pad reaches from the receiver's front end to the front wall
+SWITCH_EAR_T = 0.5         # the switch's mounting ears
+LEVER_HALF_L, LEVER_HALF_W = 4.5, 1.9
+PAD_DEPTH = 6.0
+PAD_SHOULDER = 2.0         # the pad's tongue is this much narrower each side, so both ends hook on the wall
+TUNNEL_X0 = 37.0           # printed tunnel between here and the ear: the phase leads rise inside it to the motor
+TUNNEL_TOP = 7.0
+TUNNEL_Y0, TUNNEL_Y1 = 10.8, 18.0      # roof, from the lid's front edge to 1 mm off the bell
+ROOT_R = 1.05              # inside corners of the printed tray
+BORE_THROUGH = 10.0        # insert bores run on through the boss, so they have no sharp blind end
+EAR_TOP = 2.8
+CROSS_WALL_X = 48.0        # walls round the tyre stop short of the shell
+BLOCK_EDGE = 0.1           # cheek block to the shell's edge
+BLOCK_RISE = 7.5           # rear slope of the cheek block
+BLOCK_REAR_TOP = 2.0
+ARM_TOP_DROP = 0.8
+ARM_LEAN = 1.2
+ARM_OVERHANG = 0.6         # the armour stands proud of the shell's front edge
+FOOT_NOSE = (3.0, 4.0, 7.0)   # foot outline: nose x, nose y, nose depth
+FOOT_HEEL = 6.0
+BORE_RELIEF = 1.4          # drum bore behind the plug: room for the bell screw heads
+PRESS = 0.02
+CLIP_RELIEF = 0.4
+FAR = 60.0                 # cutter length past any part
 
 
 def rad(d):
