@@ -103,7 +103,7 @@ def tub():
         out.append(rod(P.SHAFT_SLOT, (s * (IN - 1), y, z), (s, 0, 0), 2 * P.WALL))
         out.append(box(*_span(s * (IN - 1), s * (P.BODY_HW + 1)), y - P.SHAFT_SLOT, y + P.SHAFT_SLOT, z, P.LID_Z))
     x, y, z = P.RXESC_AT
-    out.append(box(-IN - P.RXESC_WIRE, -IN, y - P.RXESC_T / 2, P.BODY_Y1 - P.WALL, P.FLOOR_Z, 2 * z - P.FLOOR_Z))
+    out.append(box(-IN - P.RXESC_WIRE, -IN, y - P.RXESC_T / 2, y + P.RXESC_T / 2, P.FLOOR_Z, 2 * z - P.FLOOR_Z))
     body = cut(fuse(_shell(), *[common(r, keep) for r in ribs]), *out)
     return fuse(body, *[rod(P.COLLAR_R, (s * IN, P.AXLE_Y, P.AXLE_Z), (s, 0, 0), P.COLLAR_X - IN) for s in SIDES])
 
@@ -138,8 +138,7 @@ def hub_plate():
     foot = [(y - a, z) for a, z in half] + [(y + a, z) for a, z in reversed(half)]
     for a, c in ((P.BEAR_X0, P.BEAR_X1), (-P.BEAR_X1, -P.BEAR_X0)):
         s = fuse(s, yz(foot, a, c), rod(r, (a, y, P.ARM_Z), (1, 0, 0), c - a))
-    hw, tip = P.GEAR_W / 2 + 1, P.GEAR_M * (P.GEAR_N / 2 + 1)
-    # curtain beside the gear: nothing gets through the gear slot to the battery
-    s = fuse(s, box(hw, hw + P.RIB, y - tip + 1, P.PIN_Y + tip - 1, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY / 2, P.DECK_Z))
-    s = cut(s, box(-hw, hw, y - tip + 1, P.PIN_Y + tip - 1, 0, P.LID_Z + 1), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE, 0), (0, 0, 1), P.ARM_Z))
+    hw = P.GEAR_SLOT_HW
+    curtain = box(hw, hw + P.RIB, *P.CURTAIN_Y, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY / 2, P.DECK_Z)
+    s = cut(fuse(s, curtain), box(-hw, hw, *P.GEAR_SLOT_Y, 0, P.LID_Z + 1), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE, 0), (0, 0, 1), P.ARM_Z))
     return cut(s, hexagon(NUT_POCKET_AF, (P.BEAR_X1 - P.PIVOT_NUT_T, y, P.ARM_Z), (1, 0, 0), 2 * P.PIVOT_NUT_T))

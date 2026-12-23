@@ -19,7 +19,7 @@ def build(part):
     side = SIDES.get(part.split("_")[-1][:1], 1) if "_" in part else 1
     makers = {
         "tub": body.tub, "hub_plate": body.hub_plate, "lid_r": lambda: body.lid(1), "lid_l": lambda: body.lid(-1),
-        "arm": weapon.arm, "head_plate": weapon.head_plate, "pinion": weapon.pinion, "disc": weapon.disc, "cup": weapon.cup, "weapon_shaft": weapon.shaft,
+        "arm": weapon.arm, "head_plate": weapon.head_plate, "pinion": weapon.pinion, "disc": weapon.disc, "cup": weapon.cup,
     }
     if part in makers:
         s = one(drill(part, makers[part]()))
@@ -56,8 +56,6 @@ ALLOW = [
      "reason": "Meshing 1:1 gears: the joint sweep turns the arm but leaves the pinion still, so passing teeth cross"},
     {"a": "cup", "b": "wmotor", "max_depth_mm": 2.0,
      "reason": "The cup is screwed on the motor's own spinning bell; the catalogue draws bell and stator as one body"},
-    {"a": "weapon_shaft", "b": "wmotor", "max_depth_mm": 0.8,
-     "reason": "The same 1.5 mm shaft: the catalogue motor body already contains it, the part only names the axle"},
 ] + [
     {"a": f"s_cup{k}", "b": f"s_cup{(k + 1) % 4}", "max_depth_mm": 0.15,
      "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"}
@@ -134,8 +132,6 @@ def parts():
                 exposed_reason="Open hammer-saw head, as on the real robot"),
         _printed("cup", "hub", "+x", "#151716", "Printed cup: bolts to the bell cap, its four ears carry the disc", sharp_corners_ok=SHARP["cup"], parent="head_plate",
                  at=w, joint=_spin([P.CUP_END - P.CUP_CAP / 2, *w[1:]], min=-180, max=180), **rot),
-        _made("weapon_shaft", "shaft", "steel", "cots", P.STEEL, "1.5 mm shaft of the weapon motor (its mass is in the motor)",
-              solid_fraction=0.01, shaft_of="wmotor", drive="motor_is_hub", parent="cup", **rot),
         _made("disc", "weapon", "steel", "laser", P.YELLOW, "One-hook disc, ring set off-centre to balance the hook", parent="cup",
               rotates_with="disc",
               weapon={"kind": "disc", "motor": "wmotor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
@@ -165,7 +161,6 @@ def connections():
         c("head_plate", "arm", "screw", "Two M2 bolts clamp the plate tongue in the closed pocket of the printed arm", mechanical_key=True),
         c("cup", "wmotor", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
         c("disc", "cup", "screw", "Four M2 bolts with nuts clamp the disc ring on the cup ears"),
-        c("weapon_shaft", "wmotor", "press_fit", "Motor shaft, pressed in the bell by the maker and running in the stator bearings", interference_mm=PRESS),
         c("battery", "tub", "snap", "Pack sits between four corner fences, lid boss stops it lifting"),
         c("wesc", "tub", "snap", "Board lies in the space under the servo case"),
         c("rxesc", "tub", "snap", "Board stands on edge between guide ribs under the lid"),

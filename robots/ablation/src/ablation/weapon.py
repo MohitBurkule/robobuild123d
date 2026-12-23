@@ -155,9 +155,3 @@ def cup():
     slot = box(x0 - 1, P.CUP_END, -P.CAP_PCR, P.CAP_PCR, -SLOT_HW, SLOT_HW)
     slots = [slot.rotate(b.Axis.X, degrees(t * pi / EARS)).moved(b.Location((0, y, z))) for t in (1, -1)]
     return cut(s, *slots, rod(P.CUP_IR, (P.CUP_END, y, z), (1, 0, 0), FAR))
-
-
-def shaft():
-    """The motor's own 1.5 mm shaft, drawn as a part so the rotor has an axle."""
-    x0, x1 = P.SHAFT_X
-    return rod(P.SHAFT_R, (x0, 0, 0), (1, 0, 0), x1 - x0)

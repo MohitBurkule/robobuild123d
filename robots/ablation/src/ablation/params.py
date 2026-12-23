@@ -8,7 +8,7 @@ from math import cos, radians, sin
 DOWN = (0, 0, -1)
 
 # --- printing and fits
-WALL, FLOOR_T, LID_T, RIB = 1.6, 1.4, 1.5, 1.4
+WALL, FLOOR_T, LID_T, RIB = 1.6, 1.2, 1.4, 1.4
 FIT = 0.12                         # gap round a bought part in its seat
 PLAY = 0.4                         # total foam gap round the battery
 SEAM = 0.2
@@ -69,6 +69,8 @@ EAR_X, EAR_T, EAR_Y, CHEEK_UP = 6.9, 2.5, (11.7, 14.6), 5.0   # servo ears: plan
 BEAR_X0, BEAR_X1, BEAR_R, BEAR_FOOT = 5.5, 10.0, 6.4, 1.3
 PIVOT_NUT_T = 2.45
 PIVOT_BORE_R = 1.6
+GEAR_SLOT_HW, GEAR_SLOT_Y = GEAR_W / 2 + 0.6, (ARM_Y - 6.9, PIN_Y + 5.0)   # opening in the centre lid
+CURTAIN_Y = (-11.0, 10.4)          # wall under the lid between gear slot and battery
 ARM_GAP = 0.1                      # arm hub to pivot block, each side
 
 # --- arm and weapon head
@@ -79,12 +81,11 @@ HEAD_X0, HEAD_T, HEAD_R = 2.0, 2.0, 8.6   # carbon motor plate, bolted in the ar
 TONGUE_L, TONGUE_H, TONGUE_R = 16.4, 7.0, 2.0
 WPN = (HEAD_X0 - 6.0, ARM_Y - ARM_L * cos(radians(ARM_DEG)), ARM_Z + ARM_L * sin(radians(ARM_DEG)))
 BELL_R, SHAFT_R, BASE_BORE_R = 9.1, 0.75, 2.2
-SHAFT_X = (-10.0, 1.5)             # drawn part of the motor shaft, from WPN
 CUP_IR, CUP_R = BELL_R + 0.15, BELL_R + 1.55
 CUP_END = WPN[0] - 6.0             # bell cap face
 CUP_CAP = 1.4
 BASE_PCR, CAP_PCR = 4.5, 2.55      # motor screw circles: base, bell cap
-FLANGE_X0, FLANGE_X1 = -3.0, -1.0
+FLANGE_X0, FLANGE_X1 = -3.0, -1.4
 FLANGE_LIP = 2.0
 DISC_T, RING_R = 1.5, 18.3
 EAR_R, EAR_BOSS = 14.8, 2.7
@@ -138,13 +139,13 @@ BATT_AT = (11.7, 8.6, FLOOR_Z + BATT_H / 2 + 0.1)
 FENCE_H, FENCE_Y, BATT_STOP_X = 7.0, ((-BATT_L / 2, -BATT_L / 2 + 2.6), (5.2, 11.0)), (4.0, 9.0)
 BATT_RIB = (12.0, 18.5, 14.0, 16.0)          # lid rib over the pack: x0, x1, y0, y1
 WESC_AT = (-14.2, 8.0, FLOOR_Z + 2.1)
-RXESC_AT = (-21.2, 23.1, FLOOR_Z + 8.1)
+RXESC_AT = (-21.2, 23.25, FLOOR_Z + 8.1)
 RXESC_WIRE = 0.7                   # side wall thinned beside the board, room for its leads
 SERVO_RIB = (-25.0, -19.0, 4.0, 8.0)         # lid rib that holds the servo down
 RXESC_T, RXESC_L, GUIDE_H = 5.0, 23.0, 3.0
 SWITCH_AT = (25.4, 1.3, LID_Z - 1.05)
 SWITCH_HW, SWITCH_HL, SWITCH_BODY_HL = 3.1, 10.2, 5.5
 SWITCH_FLANGE_Z, SWITCH_FRAME, SWITCH_BOSS, SWITCH_SCREWS, SWITCH_SEAT = 1.75, 1.3, 3.6, (-7.5, 7.5), 0.5
-LEAD_HOLE, LEAD_HOLE_R = (-6.0, -10.2), 2.4
+LEAD_HOLE, LEAD_HOLE_R = (-6.0, -10.2), 1.8
 
 BLACK, GREY, YELLOW, GREEN, STEEL, WHITE = "#1b1d1c", "#26292a", "#c9cf2e", "#23452f", "#a9aeb0", "#f1f2ee"
