@@ -64,7 +64,7 @@ WHEEL_X = WHEEL_X0 + WHEEL_W / 2
 
 # ---- prints
 NOTCH_TURN = 30.0           # degrees: a fold this sharp is a corner
-SOFT_R = 1.05               # every inside corner of a print
+SOFT_R = 1.15               # every inside corner of a print
 
 # ---- gearmotor bracket: gearbox screwed by its face to the cheek, an arch over it, an ear with a nut at each end
 BR_X1 = 38.1                # outboard face
@@ -123,6 +123,7 @@ ESC_ID = "bbb_ant_esc"
 ESC = (22.0, 11.0, 4.0)
 ESC_X = 13.5
 ESC_Y = RX_Y + RX[1] / 2 - ESC[1] / 2     # front edges in line
+LEAD_X = MOTOR_X - CAN_BACK - 2.2     # left motor leads come to the tags from inboard, behind the curtain
 LEAD_Z = BASE_Z1 + 2.0       # ESC leads run at its mid height
 SWITCH_ID = "switch_bbb_ant_rvrn2"
 SW_X, SW_Y = 24.2, -24.8
@@ -142,10 +143,11 @@ STEP = POST_T + GAP         # outer face of a post from its part
 BAT_POST_X = 12.0           # posts either side of the battery's plug
 BAT_PAD_Y = 6.0
 RX_POST_X = 7.5
+RX_SIDE_W = 5.0             # fills the side between its battery and motor leads
 ESC_POST_X = 6.0
 RX_ESC_STOP = RX_Y - 0.4    # between the weapon signal lead and the motor leads
-SHIELD_X1 = 28.4            # the ESC's front post runs on to here and hides it from the wheel opening
-CURTAIN_Y1, CURTAIN_W2 = MOTOR_EDGE[1] - 0.2, 11.0   # wall behind the weapon motor: no straight view of the electronics
+SHIELD_X1 = BR_X0 - 0.4     # the outer front posts run on to the brackets and hide the boards from the wheel openings
+CURTAIN_Y1, CURTAIN_W2 = MOTOR_EDGE[1] - 0.2, MOTOR_X - CAN_BACK - 0.35   # wall behind the weapon motor: no straight view of the electronics
 WIRE_GATE = (5.0, 4.5)      # half width and height of its opening for the three motor leads
 
 # ---- fasteners

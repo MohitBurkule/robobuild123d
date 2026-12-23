@@ -154,7 +154,7 @@
    "solid_fraction": 1.0,
    "print_orientation": "-z",
    "color": "#17181a",
-   "label": "printed frame under the clear top: corner posts and pads hold battery, receiver and ESC",
+   "label": "printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",
@@ -285,7 +285,7 @@
    "solid_fraction": 1.0,
    "print_orientation": "+z",
    "color": "#17181a",
-   "label": "micro metal gearmotor bracket, two nuts on its ears",
+   "label": "gearmotor bracket, two nuts on its ears",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",
@@ -300,7 +300,7 @@
    "catalog": "nut_m2",
    "at": [
     32.825,
-    17.35,
+    19.7,
     10.5
    ],
    "rot": [
@@ -315,7 +315,7 @@
    "catalog": "nut_m2",
    "at": [
     32.825,
-    -0.65,
+    -3.0,
     10.5
    ],
    "rot": [
@@ -430,7 +430,7 @@
    "solid_fraction": 1.0,
    "print_orientation": "+z",
    "color": "#17181a",
-   "label": "micro metal gearmotor bracket, two nuts on its ears",
+   "label": "gearmotor bracket, two nuts on its ears",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",
@@ -445,7 +445,7 @@
    "catalog": "nut_m2",
    "at": [
     -32.825,
-    17.35,
+    19.7,
     10.5
    ],
    "rot": [
@@ -460,7 +460,7 @@
    "catalog": "nut_m2",
    "at": [
     -32.825,
-    -0.65,
+    -3.0,
     10.5
    ],
    "rot": [
@@ -542,7 +542,7 @@
    }
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "emax_eco2207_1900kv__fixed",
    "at": [
@@ -595,7 +595,7 @@
    },
    "weapon": {
     "kind": "bar",
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -617,7 +617,7 @@
    }
   },
   {
-   "id": "weapon_bell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "catalog": "emax_eco2207_1900kv__bell",
    "at": [
@@ -633,6 +633,7 @@
    "exposed": true,
    "parent": "bar",
    "rotates_with": "bar",
+   "role": "rotor",
    "exposed_reason": "the real robot's bell is in the open (all three photos)",
    "label": "outrunner bell, drilled and tapped 4 x M2 for the bar"
   },
@@ -681,7 +682,7 @@
    "color": "#98a39f",
    "parent": "bar",
    "rotates_with": "bar",
-   "shaft_of": "weapon_bell",
+   "shaft_of": "weapon_motor_can",
    "secondary_ops": [
     "drilled"
    ],
@@ -709,7 +710,7 @@
     0.0
    ],
    "retained": "pocket",
-   "retained_reason": "four corner posts, carbon below, four pads of the screwed cradle above"
+   "retained_reason": "posts on all four sides, carbon below, four pads of the screwed cradle above"
   },
   {
    "id": "rx_esc",
@@ -726,7 +727,7 @@
     0.0
    ],
    "retained": "pocket",
-   "retained_reason": "four corner posts and pads of the cradle"
+   "retained_reason": "posts of the cradle on all four sides, pads above"
   },
   {
    "id": "weapon_esc",
@@ -734,7 +735,7 @@
    "catalog": "bbb_ant_esc",
    "at": [
     13.5,
-    -8.0,
+    -5.0,
     8.7
    ],
    "rot": [
@@ -743,7 +744,7 @@
     180.0
    ],
    "retained": "pocket",
-   "retained_reason": "four corner posts and pads of the cradle"
+   "retained_reason": "posts of the cradle on all four sides, pads above"
   },
   {
    "id": "switch",
@@ -1058,7 +1059,8 @@
     "hub_r",
     "wheel_r",
     "wall"
-   ]
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
   },
   {
    "id": "scr_face_r1",
@@ -1097,7 +1099,8 @@
     "hub_r",
     "wheel_r",
     "wall"
-   ]
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
   },
   {
    "id": "scr_br_rf",
@@ -1105,7 +1108,7 @@
    "material": "steel",
    "at": [
     32.825,
-    17.35,
+    19.7,
     5.7
    ],
    "dir": [
@@ -1144,7 +1147,7 @@
    "material": "steel",
    "at": [
     32.825,
-    -0.65,
+    -3.0,
     5.7
    ],
    "dir": [
@@ -1214,7 +1217,8 @@
     "hub_l",
     "wheel_l",
     "wall"
-   ]
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
   },
   {
    "id": "scr_face_l1",
@@ -1253,7 +1257,8 @@
     "hub_l",
     "wheel_l",
     "wall"
-   ]
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
   },
   {
    "id": "scr_br_lf",
@@ -1261,7 +1266,7 @@
    "material": "steel",
    "at": [
     -32.825,
-    17.35,
+    19.7,
     5.7
    ],
    "dir": [
@@ -1300,7 +1305,7 @@
    "material": "steel",
    "at": [
     -32.825,
-    -0.65,
+    -3.0,
     5.7
    ],
    "dir": [
@@ -1350,7 +1355,7 @@
    "through": [
     "base"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex2",
    "removable": true,
    "head": "button",
@@ -1384,7 +1389,7 @@
    "through": [
     "base"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex2",
    "removable": true,
    "head": "button",
@@ -1418,7 +1423,7 @@
    "through": [
     "base"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex2",
    "removable": true,
    "head": "button",
@@ -1452,7 +1457,7 @@
    "through": [
     "base"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex2",
    "removable": true,
    "head": "button",
@@ -1487,7 +1492,7 @@
     "bar",
     "shim"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
@@ -1522,7 +1527,7 @@
     "bar",
     "shim"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
@@ -1557,7 +1562,7 @@
     "bar",
     "shim"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
@@ -1592,7 +1597,7 @@
     "bar",
     "shim"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
@@ -1735,7 +1740,19 @@
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     -10.55,
+     1.85,
+     11.8
+    ],
+    [
+     -10.55,
+     4.8,
+     11.8
+    ]
+   ]
   },
   {
    "id": "w_rx_wesc",
@@ -1748,19 +1765,19 @@
   {
    "id": "w_wesc_m",
    "from": "weapon_esc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
    "kind": "power",
    "awg": 22,
    "slack_mm": 8.0,
    "via": [
     [
      0.8,
-     -8.0,
+     -5.0,
      8.7
     ],
     [
      0.0,
-     3.0,
+     7.2,
      8.7
     ]
    ]
@@ -1771,7 +1788,7 @@
    "a": "cradle",
    "b": "base",
    "method": "interlock",
-   "reason": "corner posts stand on the carbon with 0.05 mm play and the screwed clear plate closes the top",
+   "reason": "posts stand on the carbon with 0.05 mm play and the screwed clear plate closes the top",
    "mechanical_key": true
   },
   {
@@ -1811,7 +1828,7 @@
    "a": "motor_r",
    "b": "bracket_r",
    "method": "screw",
-   "reason": "two M1.6 screws through the bracket's cheek into the gearbox face; the arch over the gearbox takes the drive torque"
+   "reason": "two M1.6 screws through the bracket's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
   },
   {
    "a": "nut_br_rf",
@@ -1845,7 +1862,7 @@
    "a": "motor_l",
    "b": "bracket_l",
    "method": "screw",
-   "reason": "two M1.6 screws through the bracket's cheek into the gearbox face; the arch over the gearbox takes the drive torque"
+   "reason": "two M1.6 screws through the bracket's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
   },
   {
    "a": "nut_br_lf",
@@ -1877,7 +1894,7 @@
   },
   {
    "a": "bar",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "screw",
    "reason": "four M2 cap screws through bar and shim into the tapped bell cap, as in the photos"
   },
@@ -1889,7 +1906,7 @@
   },
   {
    "a": "shaft",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "press_fit",
    "reason": "the motor maker presses the shaft into the bell; it runs in the stator's two bearings",
    "interference_mm": 0.05,
@@ -1897,7 +1914,7 @@
   },
   {
    "a": "shaft",
-   "b": "weapon_motor",
+   "b": "weapon_motor_stator",
    "method": "shaft",
    "reason": "motor shaft runs in the outrunner's own two bearings inside the stator"
   },
@@ -1905,7 +1922,7 @@
    "a": "battery",
    "b": "cradle",
    "method": "interlock",
-   "reason": "corner posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
+   "reason": "posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
    "mechanical_key": true
   },
   {
@@ -1919,7 +1936,7 @@
    "a": "rx_esc",
    "b": "cradle",
    "method": "interlock",
-   "reason": "corner posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
+   "reason": "posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
    "mechanical_key": true
   },
   {
@@ -1933,7 +1950,7 @@
    "a": "weapon_esc",
    "b": "cradle",
    "method": "interlock",
-   "reason": "corner posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
+   "reason": "posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
    "mechanical_key": true
   },
   {

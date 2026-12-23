@@ -310,27 +310,30 @@ def cradle():
     s0, s1 = P.outer(P.RX, P.RX_X, 0, 1) - P.POST_T, P.outer(P.ESC, P.ESC_X, 0, -1) + P.POST_T   # gap between receiver and ESC
     w, y1 = P.CURTAIN_W2, P.CURTAIN_Y1
     so, collar = P.STANDOFF, P.STANDOFF_R + P.GAP + P.COLLAR_W
-    ends = bd.Sketch() + [bd.Pos(s * so[0], so[1]) * bd.Circle(collar) for s in (1, -1)]
+    seat = collar + P.SOFT_R                 # deck round a collar, with room for its flare
+    collars, seats = (bd.Sketch() + [bd.Pos(s * so[0], so[1]) * bd.Circle(r) for s in (1, -1)] for r in (collar, seat))
     deck = rect(-bx, bx, by0, by1) - rect(rw - bx, bx - rw, by0 + rw, by1 - rw)
     deck += rect(x0, x1, by1 - rw, front) - rect(x0 + rw, x1 - rw, by1, front - rw)
     deck += rect(x0, x1, back, esc_back + rw) + rect(s0 - rail, s1 + rail, back, front)
-    deck += rect(x1 - rw, P.SHIELD_X1, front - rw, front) + rect(-so[0], so[0], by1 - rw, by1) + ends
+    deck += rect(-P.SHIELD_X1, P.SHIELD_X1, front - rw, front) + rect(-so[0], so[0], so[1] - seat, so[1] + seat) + seats
     deck += rect(-w, rw - w, front - rw, y1) + rect(w - rw, w, front - rw, y1) + rect(-w, w, y1 - P.POST_T, y1)
     # one block between receiver and ESC; every other post stands between the leads
     feet = [rect(s0, s1, P.RX_ESC_STOP - P.STOP_W / 2, P.RX_ESC_STOP + P.STOP_W / 2),
-            beside_x(P.RX, P.RX_X, -1, P.RX_Y), beside_x(P.ESC, P.ESC_X, 1, P.ESC_Y, P.STOP_W), beside_y(P.ESC, P.ESC_Y, 1, P.ESC_X - P.ESC_POST_X),
+            beside_x(P.RX, P.RX_X, -1, P.RX_Y, P.RX_SIDE_W), beside_x(P.RX, P.RX_X, -1, back + rail), beside_x(P.ESC, P.ESC_X, 1, P.ESC_Y, P.STOP_W), beside_y(P.ESC, P.ESC_Y, 1, P.ESC_X - P.ESC_POST_X),
+            beside_y(P.RX, P.RX_Y, 1, P.RX_X + P.RX_POST_X), rect(-P.SHIELD_X1, P.RX_X - P.RX_POST_X, front - P.POST_T, front),
             rect(P.ESC_X + P.ESC_POST_X, P.SHIELD_X1, front - P.POST_T, front), rect(-w, w, y1 - P.POST_T, y1)]
     bat_pads = []
     for s in (1, -1):
-        feet += [beside_x(P.BAT, 0, s, P.BAT_Y), beside_y(P.ESC, P.ESC_Y, -1, P.ESC_X + s * P.ESC_POST_X)]
+        feet += [beside_x(P.BAT, 0, s, P.BAT_Y), beside_y(P.ESC, P.ESC_Y, -1, P.ESC_X + s * P.ESC_POST_X),
+                 beside_y(P.RX, P.RX_Y, -1, P.RX_X + s * P.RX_POST_X)]
         for v in (1, -1):
-            feet += [beside_y(P.BAT, P.BAT_Y, v, s * P.BAT_POST_X), beside_y(P.RX, P.RX_Y, v, P.RX_X + s * P.RX_POST_X)]
+            feet.append(beside_y(P.BAT, P.BAT_Y, v, s * P.BAT_POST_X))
             bat_pads.append(bd.Pos(s * (bx - rail), P.BAT_Y + v * P.BAT_PAD_Y) * bd.Rectangle(rw, rw))
     deck = one(bd.extrude(deck, P.DECK_T, dir=(0, 0, 1)))
     deck = soften(deck).faces().sort_by(bd.Axis.Z)[0]
     deck = bd.Pos(0, 0, -deck.center().Z) * deck
     c = on_deck(feet, deck, P.BASE_Z1 + P.FOOT_GAP) + on_deck(bat_pads, deck, P.BASE_Z1 + P.BAT[2] + P.GAP)
-    c += on_deck([ends], deck, P.DECK_Z1 - P.COLLAR_H)
+    c += on_deck([collars], deck, P.DECK_Z1 - P.COLLAR_H)
     for size, x, ys in ((P.RX, P.RX_X, (front - rail, back + rail)), (P.ESC, P.ESC_X, (front - rail, esc_back + rail))):
         c += on_deck([bd.Pos(x, y) * bd.Rectangle(rw, rw) for y in ys], deck, P.BASE_Z1 + size[2] + P.GAP)
     # gate for the motor leads, bores for the standoffs

@@ -156,7 +156,7 @@ wire("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 22)
 wire("w_sw_wesc", "switch.out", "weapon_esc.bat", "power", 22)
 wire("w_sw_rx", "switch.out", "rx_esc.bat", "power", 24)
 wire("w_rx_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
-wire("w_rx_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
+wire("w_rx_l", "rx_esc.m2", "motor_l.terminals", "motor", 26, via=[[-P.LEAD_X, P.outer(P.RX, P.RX_Y, 1, 1), P.AXLE_Z], [-P.LEAD_X, P.CURTAIN_Y1 - 4 * P.POST_T, P.AXLE_Z]])
 wire("w_rx_wesc", "rx_esc.wpn", "weapon_esc.rx", "signal", 28)
 wire("w_wesc_m", "weapon_esc.motor", "weapon_motor_stator.phases", "power", 22,
      via=[[P.ESC_X - P.ESC[0] / 2 - 1.7, P.ESC_Y, P.LEAD_Z], [0, P.CURTAIN_Y1 - 2 * P.POST_T, P.LEAD_Z]])
