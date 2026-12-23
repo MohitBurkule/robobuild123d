@@ -23,12 +23,20 @@ from ..spec import Spec
 
 # Bumped whenever a check is added or changed. 7 = the Rust crate's revision; 8 adds belt/fork tension (python port); 9 adds
 # wheel running clearance, wheel exposure, targets, fused/key/tape/press-fit evidence, stall-current battery peak.
-CHECKS_REVISION = 22  # 22 judges hinged weapons (lifter/flipper/axe) by their declared joint range, servo/gearmotor actuator and no printed-tooth rule (arm_sweep); 21 adds the automated-development gates (waiver_audit, geom, dfm); 20 adds robust (one-at-a-time param / variant / COTS-swap perturbation sweep); 19 adds visual (silhouette views + depth, holes on every axis, faceting, fillet vs reference, slivers, dangling leads) and wire.render_wires; 18 adds integrity (one closed solid, volume collapse; runs first); 17 merges fix-T; 15 adds param (raw-literal lint) and sharp_corner (opt-out mfg.sharp_internal_corner); 14 adds the design-review groups (ref_map, cots_fidelity, wire_review, fastener_record, belt_wrap, print_orient); 13 adds intent (functional design-intent probes); 12 adds threat (combat failure modes CF-*); 10 adds internal (no_contact, fastener_void, wire_in_solid); 11 adds bom (reference BOM, lock part, O-ring stock, wire cut, switch dir, doc) and connection.cover_fasteners
+CHECKS_REVISION = 51  # 51: a slide switch flat in a side wall may throw sideways, thread engagement is counted from the sunk head; 50: a joint angle per photo (`pose`), teardown moves with several legs (`path`), `not_robot` polygons may surround the robot; 49: `not_robot` polygons name other objects in a photo; a countersunk head is seated by its cone, unknown drive currents are reported and not judged; 48: corner sections look triangles up by cell (same results, faster); a declared motor shaft is measured inside the motor only (a thicker prop thread outside the bell); 47: weapons on bearings round a shaft that stands still (tapped ends, bearings in the rotor, spacer tubes), the main body of a photo build is compared on a grid fine enough for sheet; 46: the photo camera search aligns cropped outlines and ends with a polish at full width, the ungeared rest of a limited group sweeps only its range, ring, shell and eggbeater weapons get every spinner check, MR63 may be 2.0 or 2.5 mm wide, a blade fixed to a split motor's bell runs on that motor; 45: a gear pair is turned only through its joints' travel, a photo build may carry its own weapon facts; 44: tool_access honours `access_before`, the pack limit is where the 5 V regulator gives out (2.75 V per cell, 3.3 on 1S) and HV packs start at their own voltage, a robot that rests pitched on its front is judged in that pose, parts that swing past each other are no joint for sharp corners, a blade on its motor's bell is a warning for archetype.disc_supported on a sourced copy; 43: a sourced reference copy may lean its weapon axis up to 20 deg (warning); 42: a photo of another build is scored on that build (`build` in REFERENCE.json), a modelled or surface nut is probed as such, a wire's first run at its motor's own phase port may pass that motor's bell; 41: a limited hinge (swinging arm) is a moving chassis for the plates, motors and spinners mounted on it, and its floor clearance follows its joint range; 40: declared gear pairs (`gears`) are turned together at their ratio instead of colliding in the sweeps; 39: bolt_pullout samples the thread, not the pilot hole; a rotor on its motor bell is a warning on a sourced copy; weapon width covers the whole rotor; an undeclared joint sweeps a full turn past wires; 38: likeness fits a pinhole camera to each photo (photocam) and needs IoU 0.87 (0.80 with flat cameras); 37: a split outrunner bell uses the motor tap limit, a stub axle bolted to the weapon counts as a support; 36: distance, inside and ray queries through robot.meshq (libigl), a point exactly on a surface is never inside (was random); sharp_corner reads one bend at a time and skips closed rings; 35: wire.spans_rotation accepts a hinge with a declared limited range when slack_mm covers the arc; 34: combat and coverage groups registered again and spinner.reach blocks again (lost in robot PRs on 2026-11-19), solids measured correctly under manifold3d 4; 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
+# material may fall into material one of its declared cuts removed (a split-plane shaft bore opening into the tyre
+# slot or the motor pocket was misread as a breakout); declared voids now carry the ring too, real free-edge breakouts
+# still fail
+# 30 made cut_breakout seam-aware (a bore tangent to a clamshell split plane is judged against one half alone and read
+# as a breakout; the ring at r + lim is checked against mating structural solids, so a hole the mating half carries
+# across the seam passes while a real edge breakout still fails); 29 refines intent first_contact to sub-step bisection (surface sampling could miss the last sub-millimetre and report the next 0.05 grid step); 26 adds rf (receiver/antenna placement, G6), traction (COM over the drive contact patch, G9) and builder (design vs the builder machine/shelf/tools/budget, E3); 25 merges batch B (engagement G3, tool_access G4, wire_care G5) and batch C (rest F3, clearance G8, service F6); 24 adds requirements; 23 adds thermal and impact; 21 adds waiver_audit, geom, dfm; 20 adds robust; 19 adds visual and wire.render_wires; 18 adds integrity; 17 merges fix-T; 15 adds param and sharp_corner; 14 adds the design-review groups; 13 adds intent; 12 adds threat; 10 adds internal; 11 adds bom and connection.cover_fasteners
+
 
 # Every group, its kind (design | parity) and tier (inner | full | nightly) live in registry.py; GROUPS is the old
 # (module, deep_only) view of it, in run order (same order as the Rust crate, plus `tension` before `assembly`).
 from . import registry  # noqa: E402
 from .registry import DESIGN, PARITY, TIERS  # noqa: E402,F401
+from .sidework import SIDE, SideWork  # noqa: E402
 
 GROUPS = [(g.name, g.deep_only) for g in registry.REGISTRY]
 
@@ -66,6 +74,7 @@ class Options:
     strict_catalog: bool = False  # estimated catalog masses count as unverified in the pass/fail decision
     fast: bool = False  # coarse tessellation and grids (quick iteration); verdicts near limits may move
     only: list | None = None  # run only these groups (debugging); wins over `tier`
+    skip_groups: list | None = None  # groups to leave out of the run, whoever asked for them
     tier: str | None = None  # inner | full | nightly (registry.py); None = every group, as before tiers existed
     parity: str = "both"  # "both" | "no" (skip parity groups) | "only" (run just the parity groups)
     combined: bool = False  # the old gate: parity blockers flip `ok` too
@@ -139,7 +148,7 @@ def verify_resolved(r, opts: Options) -> Report:
     rep.timings_s["validity"] = round(time.time() - t0, 3)
     ctx = None
     base_key = _base_key(r, opts) if cache.enabled() else None
-    sel = registry.select(opts.tier, opts.parity, effective_only(r.spec, opts.only), opts.deep)
+    sel = registry.select(opts.tier, opts.parity, effective_only(r.spec, opts.only), opts.deep, getattr(opts, "skip_groups", None))
     rep.tier, rep.gate = (None if opts.only else opts.tier), ("combined" if opts.combined else "design")
     owned = []  # (group, how it ran, its findings) for the per-group table
     # a group listed in GROUPS but not registered (a build without it) still runs fail-closed, as it always did
@@ -148,6 +157,7 @@ def verify_resolved(r, opts: Options) -> Report:
         opts = replace(opts, only=list(sel.run))
     if valid:
         ctx = Ctx(r, world_mod.World.start(r), opts)
+        side = SideWork(r, opts, [n for n in SIDE if n in sel.run and n not in sel.proxies and not _cached(n, r, opts, base_key)])
         for name, _deep_only in GROUPS:
             if name in sel.proxies:
                 t0 = time.time()
@@ -187,7 +197,7 @@ def verify_resolved(r, opts: Options) -> Report:
                 continue
             before = _snapshot(ctx) if gkey else None
             try:
-                found = mod.run(ctx)
+                found = side.run(name, mod, ctx)
                 findings.extend(tag(found, name))
                 owned.append((name, "ran", found))
                 if gkey:
@@ -207,8 +217,9 @@ def verify_resolved(r, opts: Options) -> Report:
                 owned.append((name, "crashed", findings[-1:]))
                 if os.environ.get("ROBOT_DEBUG"):
                     traceback.print_exc()
-            rep.timings_s[name] = round(time.time() - t0, 3)
+            rep.timings_s[name] = side.took.get(name, round(time.time() - t0, 3))
             _progress(name, t0, "ran", findings)
+        side.close()
         findings.extend(validity.claims(ctx))
         rep.routes = ctx.routes
         rep.assembly = ctx.assembly
@@ -278,16 +289,28 @@ def _base_key(r, opts) -> str:
                    [p.geom.key for p in r.parts], r.load_errors, json.dumps(o, sort_keys=True, default=str), r.fast)
 
 
+def _cached(name, r, opts, base_key) -> bool:
+    key = _group_key(name, r, opts, base_key)
+    return bool(key) and not cache.is_missing(cache.get("group", key))
+
+
 def _group_key(name, r, opts, base_key):
     if not base_key:
         return None
+    if name == "wire_review":
+        from .wire_review import render_dirs
+        rr = []
+        for d in render_dirs(r.spec):
+            fs = sorted(x for x in d.rglob("*") if x.is_file())
+            rr.append((d.name, [(x.relative_to(d).as_posix(), cache.source_hash(x)) for x in fs]))
+        return cache.h("group", name, base_key, cache.h("renders", rr))
     if name == "likeness":  # also reads the folder: reference/ photos, REFERENCE.json, sibling robots' specs
         from . import likeness
         return cache.h("group", name, base_key, likeness.folder_key(r.spec))
     if name == "photopose":  # reads <robot>/pose/*.json
         from . import photopose
         return cache.h("group", name, base_key, photopose.folder_key(r.spec))
-    return cache.h("group", name, base_key)
+    return cache.h("group", name, base_key, "")
 
 
 def _progress(name, t0, how, findings=()):

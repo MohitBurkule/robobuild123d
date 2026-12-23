@@ -1,0 +1,164 @@
+{
+ "spec": "/home/user/robobuild123d/robots/recycler/spec.json",
+ "rendered_at": 1798060424.8428447,
+ "bodies": [
+  "chassis",
+  "lid",
+  "drum_arm_l",
+  "drum_arm_r",
+  "weapon",
+  "drum_seg_0",
+  "drum_seg_4",
+  "drum_seg_1",
+  "drum_seg_3",
+  "hook_0",
+  "hook_1",
+  "hook_2",
+  "hook_3",
+  "drum_endcap",
+  "drum_endcap_l",
+  "tie_rod_0",
+  "tie_nut_0l",
+  "tie_nut_0r",
+  "tie_rod_1",
+  "tie_nut_1l",
+  "tie_nut_1r",
+  "drum_shaft",
+  "drum_bearing_r",
+  "drum_bearing_l",
+  "motor_plate",
+  "coupling",
+  "weapon_motor_shaft",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "pod_l",
+  "wheel_l",
+  "hub_l",
+  "drive_l",
+  "pod_r",
+  "wheel_r",
+  "hub_r",
+  "drive_r",
+  "servo",
+  "sr_arm",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "switch",
+  "f_side_l0",
+  "f_side_l1",
+  "f_side_l2",
+  "f_side_r0",
+  "f_side_r1",
+  "f_side_r2",
+  "f_wmot0",
+  "f_wmot1",
+  "f_plate0",
+  "f_plate1",
+  "f_plate2",
+  "f_lid0",
+  "f_lid1",
+  "f_lid2",
+  "f_lid3",
+  "f_sw0",
+  "f_sw1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    11.0,
+    26.5,
+    -7.590000000000002
+   ],
+   "to": [
+    -23.0,
+    9.8,
+    4.959999999999999
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -20.0,
+    9.8,
+    4.959999999999999
+   ],
+   "to": [
+    -10.8,
+    16.5,
+    -10.590000000000002
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -20.0,
+    9.8,
+    4.959999999999999
+   ],
+   "to": [
+    -34.95,
+    9.85,
+    -0.7300000000000013
+   ]
+  },
+  "w_phases": {
+   "from": [
+    -32.8,
+    16.5,
+    -7.590000000000002
+   ],
+   "to": [
+    -47.449999999999996,
+    43.5,
+    -0.3
+   ]
+  },
+  "w_m1": {
+   "from": [
+    -2.9499999999999993,
+    21.85,
+    -0.7300000000000013
+   ],
+   "to": [
+    -12.029999999999998,
+    -3.0000000000000018,
+    0.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -34.95,
+    21.85,
+    -0.7300000000000013
+   ],
+   "to": [
+    12.029999999999998,
+    3.0,
+    0.0
+   ]
+  },
+  "w_wsig": {
+   "from": [
+    -2.9499999999999993,
+    9.85,
+    -0.7300000000000013
+   ],
+   "to": [
+    -10.8,
+    16.5,
+    -4.590000000000002
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -2.9499999999999993,
+    9.85,
+    -0.7300000000000013
+   ],
+   "to": [
+    16.65,
+    29.5,
+    6.4
+   ]
+  }
+ }
+}

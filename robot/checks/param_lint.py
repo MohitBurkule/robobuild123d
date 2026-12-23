@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import meshq
 from ..finding import BLOCKER, WARNING, fail, ok
 from ._review import _section, override_findings, params
 
@@ -631,7 +632,7 @@ def mirror_symmetric(mesh, axis=0, tol=SYM_TOL_MM, n=SYM_SAMPLES):
     pts = trimesh.sample.sample_surface(mesh, n, seed=3)[0]
     q = pts.copy()
     q[:, axis] = 2 * c - q[:, axis]
-    d = trimesh.proximity.ProximityQuery(mesh).on_surface(q)[1]
+    d = meshq.distance(mesh, q)
     return float(np.quantile(d, 0.99)) <= tol
 
 

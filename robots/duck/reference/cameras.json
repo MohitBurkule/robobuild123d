@@ -1,0 +1,337 @@
+{
+ "method": "Joint least squares over hand-picked landmarks in all three photos (body width fixed at 100 mm). Frame: +X robot right, +Y forward with 0 at the lip edge, +Z up; view target (0, -55, 15). Pixels at 1100 px long side. Information only: no check reads this file.",
+ "shape_mm": {
+  "yt": -34.8,
+  "zt": 8.2,
+  "pw": 26.4,
+  "ypf": -46.9,
+  "zpf": 11.0,
+  "ypr": -114.6,
+  "zpr": 37.7,
+  "yb": -33.7,
+  "zbm": 1.1,
+  "yre": -122.7,
+  "zre": 22.5,
+  "lf": 31.5
+ },
+ "shape_names": "yt/zt plate top edge, pw panel half width, ypf/zpf panel front top, ypr/zpr panel rear top, yb/zbm body front bottom, yre/zre rearmost point, lf tine length",
+ "cameras": {
+  "duck_ling_.aws72.webp": {
+   "azimuth_deg": 45.15,
+   "elevation_deg": 34.85,
+   "roll_deg": -3.74,
+   "px_per_mm": 6.683,
+   "perspective_per_m": 3.202,
+   "centre_px": [
+    576.3,
+    374.6
+   ],
+   "rms_px": 7.7,
+   "landmarks": [
+    {
+     "xyz": [
+      50.0,
+      0.0,
+      0.0
+     ],
+     "px": [
+      570,
+      818
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      0.0,
+      0.0
+     ],
+     "px": [
+      1075,
+      500
+     ]
+    },
+    {
+     "xyz": [
+      50.0,
+      -34.8,
+      8.2
+     ],
+     "px": [
+      402,
+      610
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      -34.8,
+      8.2
+     ],
+     "px": [
+      888,
+      358
+     ]
+    },
+    {
+     "xyz": [
+      26.4,
+      -46.9,
+      11.0
+     ],
+     "px": [
+      470,
+      487
+     ]
+    },
+    {
+     "xyz": [
+      -26.4,
+      -46.9,
+      11.0
+     ],
+     "px": [
+      722,
+      360
+     ]
+    },
+    {
+     "xyz": [
+      -26.4,
+      -114.6,
+      37.7
+     ],
+     "px": [
+      455,
+      45
+     ]
+    },
+    {
+     "xyz": [
+      26.4,
+      -114.6,
+      37.7
+     ],
+     "px": [
+      195,
+      140
+     ]
+    },
+    {
+     "xyz": [
+      50.0,
+      -33.7,
+      1.1
+     ],
+     "px": [
+      425,
+      670
+     ]
+    },
+    {
+     "xyz": [
+      50.0,
+      -122.7,
+      22.5
+     ],
+     "px": [
+      40,
+      250
+     ]
+    }
+   ]
+  },
+  "duck_ling_.aws71.webp": {
+   "azimuth_deg": 149.36,
+   "elevation_deg": 30.23,
+   "roll_deg": 3.19,
+   "px_per_mm": 6.899,
+   "perspective_per_m": 3.212,
+   "centre_px": [
+    478.9,
+    362.9
+   ],
+   "rms_px": 4.4,
+   "landmarks": [
+    {
+     "xyz": [
+      50.0,
+      -34.8,
+      8.2
+     ],
+     "px": [
+      205,
+      310
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      -34.8,
+      8.2
+     ],
+     "px": [
+      560,
+      625
+     ]
+    },
+    {
+     "xyz": [
+      50.0,
+      -3.3,
+      0.0
+     ],
+     "px": [
+      35,
+      418
+     ]
+    },
+    {
+     "xyz": [
+      0.0,
+      -3.3,
+      0.0
+     ],
+     "px": [
+      168,
+      574
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      -3.3,
+      0.0
+     ],
+     "px": [
+      337,
+      765
+     ]
+    },
+    {
+     "xyz": [
+      26.4,
+      -46.9,
+      11.0
+     ],
+     "px": [
+      340,
+      330
+     ]
+    },
+    {
+     "xyz": [
+      -26.4,
+      -46.9,
+      11.0
+     ],
+     "px": [
+      530,
+      488
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      -33.7,
+      1.1
+     ],
+     "px": [
+      565,
+      663
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      -122.7,
+      22.5
+     ],
+     "px": [
+      1077,
+      315
+     ]
+    }
+   ]
+  },
+  "duck_ling_.aws67.webp": {
+   "azimuth_deg": 122.32,
+   "elevation_deg": 48.05,
+   "roll_deg": -1.38,
+   "px_per_mm": 6.812,
+   "perspective_per_m": 3.658,
+   "centre_px": [
+    540.1,
+    455.9
+   ],
+   "rms_px": 1.8,
+   "landmarks": [
+    {
+     "xyz": [
+      50.0,
+      0.0,
+      0.0
+     ],
+     "px": [
+      45,
+      612
+     ]
+    },
+    {
+     "xyz": [
+      -50.0,
+      0.0,
+      0.0
+     ],
+     "px": [
+      630,
+      968
+     ]
+    },
+    {
+     "xyz": [
+      26.4,
+      -46.9,
+      11.0
+     ],
+     "px": [
+      365,
+      435
+     ]
+    },
+    {
+     "xyz": [
+      -26.4,
+      -46.9,
+      11.0
+     ],
+     "px": [
+      663,
+      588
+     ]
+    },
+    {
+     "xyz": [
+      26.4,
+      -114.6,
+      37.7
+     ],
+     "px": [
+      605,
+      65
+     ]
+    },
+    {
+     "xyz": [
+      -26.4,
+      -114.6,
+      37.7
+     ],
+     "px": [
+      910,
+      185
+     ]
+    }
+   ]
+  }
+ }
+}

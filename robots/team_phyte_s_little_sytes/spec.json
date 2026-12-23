@@ -1,0 +1,780 @@
+{
+ "name": "Team Phyte's Little Sytes",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "cluster": 2,
+ "generator": "src/build.py",
+ "reference": [
+  {
+   "image": "reference/team_phyte_s_little_sytes.aws74.webp",
+   "mask": "reference/team_phyte_s_little_sytes.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/team_phyte_s_little_sytes.aws76.webp",
+   "mask": "reference/team_phyte_s_little_sytes.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/team_phyte_s_little_sytes.aws77.webp",
+   "mask": "reference/team_phyte_s_little_sytes.aws77_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "chassis"
+    }
+   },
+   "color": "#1f5a38",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "Green tub with side guards"
+  },
+  {
+   "id": "wedge",
+   "kind": "wedge",
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "wedge"
+    }
+   },
+   "color": "#1c2422",
+   "at": [
+    0.0,
+    78.0,
+    1.15
+   ],
+   "rot": [
+    -17.800000000000004,
+    0.0,
+    0.0
+   ],
+   "label": "Scoop wedge with V wall and switch deck"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.6,
+    0,
+    15.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "The real robot's bay is open over the gearmotors (photos aws74, aws76, aws77): brass gears and cans are visible from above, level with the wall that shields them from the front"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "pla",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "color": "#17181a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tyre_r"
+  },
+  {
+   "id": "tyre_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "color": "#3a3c40",
+   "at": [
+    17.799999999999997,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "motor_r"
+  },
+  {
+   "id": "strap_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "strap_r"
+    }
+   },
+   "color": "#1f5a38",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "Motor strap"
+  },
+  {
+   "id": "insert_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    45.0,
+    54.125,
+    5.297
+   ],
+   "rot": [
+    -17.8,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.6,
+    0,
+    15.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "The real robot's bay is open over the gearmotors (photos aws74, aws76, aws77): brass gears and cans are visible from above, level with the wall that shields them from the front"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "pla",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "color": "#17181a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tyre_l"
+  },
+  {
+   "id": "tyre_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "color": "#3a3c40",
+   "at": [
+    17.799999999999997,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "motor_l"
+  },
+  {
+   "id": "strap_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "strap_l"
+    }
+   },
+   "color": "#1f5a38",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "Motor strap"
+  },
+  {
+   "id": "insert_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -45.0,
+    54.125,
+    5.297
+   ],
+   "rot": [
+    -17.8,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0,
+    24.0,
+    7.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "velcro"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0,
+    44.1,
+    3.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "tape"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -0.5,
+    7.3,
+    22.55
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "screws",
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "label": "ON / OFF"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "screw_r",
+   "designation": "M2x5",
+   "at": [
+    45.0,
+    55.1489,
+    8.4867
+   ],
+   "dir": [
+    0.0,
+    -0.305695,
+    -0.952129
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "insert_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.85,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "Pan head sits on the wedge face, as on the real robot"
+  },
+  {
+   "id": "screw_l",
+   "designation": "M2x5",
+   "at": [
+    -45.0,
+    55.1489,
+    8.4867
+   ],
+   "dir": [
+    0.0,
+    -0.305695,
+    -0.952129
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "insert_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.85,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "Pan head sits on the wedge face, as on the real robot"
+  },
+  {
+   "id": "screw_sw_r",
+   "designation": "M2x6",
+   "at": [
+    7.0,
+    7.3,
+    24.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "wedge",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "Clamps the switch ear down onto its boss in the deck"
+  },
+  {
+   "id": "screw_sw_l",
+   "designation": "M2x6",
+   "at": [
+    -8.0,
+    7.3,
+    24.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "wedge",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "Clamps the switch ear down onto its boss in the deck"
+  },
+  {
+   "id": "screw_strap_r",
+   "designation": "M2x8",
+   "at": [
+    19.1,
+    9.4,
+    21.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap_r"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 6.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "Closes the motor strap; the other end is hooked in the rear wall"
+  },
+  {
+   "id": "screw_strap_l",
+   "designation": "M2x8",
+   "at": [
+    -19.1,
+    9.4,
+    21.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap_l"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 6.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "Closes the motor strap; the other end is hooked in the rear wall"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8,
+   "via": []
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8,
+   "via": []
+  },
+  {
+   "id": "w_ml",
+   "from": "esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 8,
+   "via": [
+    [
+     -16.2,
+     16.0,
+     10.899999999999999
+    ],
+    [
+     -10.0,
+     14.2,
+     10.899999999999999
+    ],
+    [
+     -10.0,
+     0,
+     10.0
+    ]
+   ]
+  },
+  {
+   "id": "w_mr",
+   "from": "esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 8,
+   "via": [
+    [
+     16.2,
+     16.0,
+     10.899999999999999
+    ],
+    [
+     10.0,
+     14.2,
+     10.899999999999999
+    ],
+    [
+     10.0,
+     0,
+     10.0
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "wedge",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Two rear tabs slide under the side-guard lugs and carry lift loads; the two front screws stop the wedge sliding back out"
+  },
+  {
+   "a": "battery",
+   "b": "chassis",
+   "method": "velcro",
+   "reason": "Velcro strap holds the pack in its printed fence; the fence takes side loads in a hit"
+  },
+  {
+   "a": "esc",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "2.3 g board on foam tape inside a printed fence that takes the side loads in a hit"
+  },
+  {
+   "a": "switch",
+   "b": "wedge",
+   "method": "screw",
+   "reason": "Two M2 screws through the switch ears into bosses under the deck"
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Gearmotor sits in two printed U cradles between end stops; the screwed strap closes them and the walls take drive torque"
+  },
+  {
+   "a": "strap_r",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "Strap clamps the motor can: its tongue hooks into the rear wall slot and one M2 screw pulls the front end down"
+  },
+  {
+   "a": "motor_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "Printed D bore on the gearmotor's 3 mm D shaft: the flat carries torque, the interference holds it axially"
+  },
+  {
+   "a": "hub_r",
+   "b": "tyre_r",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU tyre stretched over the printed hub rim; grip and the rim shoulders carry the drive torque"
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Gearmotor sits in two printed U cradles between end stops; the screwed strap closes them and the walls take drive torque"
+  },
+  {
+   "a": "strap_l",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "Strap clamps the motor can: its tongue hooks into the rear wall slot and one M2 screw pulls the front end down"
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "Printed D bore on the gearmotor's 3 mm D shaft: the flat carries torque, the interference holds it axially"
+  },
+  {
+   "a": "hub_l",
+   "b": "tyre_l",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU tyre stretched over the printed hub rim; grip and the rim shoulders carry the drive torque"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "motor_r",
+   "b": "hub_r",
+   "max_depth_mm": 0.6,
+   "reason": "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto"
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_l",
+   "max_depth_mm": 0.6,
+   "reason": "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto"
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": false,
+  "radio": "2.4 GHz (Malenki-Nano built in)",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "75 g or less per robot (two robots share 150 g)",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 75.0
+  },
+  {
+   "id": "c_fit",
+   "text": "Fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ]
+}

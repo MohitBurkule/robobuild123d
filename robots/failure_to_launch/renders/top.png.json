@@ -1,0 +1,94 @@
+{
+ "spec": "/home/user/robobuild123d/robots/failure_to_launch/spec.json",
+ "rendered_at": 1798065995.0810947,
+ "bodies": [
+  "chassis",
+  "horn",
+  "flipper",
+  "flip_tip",
+  "plug",
+  "eye_r",
+  "eye_l",
+  "hinge_nut",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "hatch",
+  "rx_esc",
+  "switch",
+  "hinge_bolt",
+  "scr_switch_0",
+  "scr_switch_1",
+  "scr_hatch_r0",
+  "scr_hatch_l0",
+  "scr_hatch_r1",
+  "scr_hatch_l1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -20.07,
+    24.15
+   ],
+   "to": [
+    23.0,
+    12.9,
+    13.05
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    23.0,
+    15.9,
+    13.05
+   ],
+   "to": [
+    -1.5999999999999996,
+    -0.24000000000000155,
+    22.5
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    -1.5999999999999996,
+    -8.240000000000002,
+    22.5
+   ],
+   "to": [
+    3.6000000000000014,
+    -4.6,
+    13.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -24.6,
+    -8.239999999999998,
+    22.5
+   ],
+   "to": [
+    -3.6000000000000014,
+    -10.600000000000001,
+    13.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -24.6,
+    -0.23999999999999844,
+    22.5
+   ],
+   "to": [
+    1.5999999999999994,
+    27.9,
+    9.0
+   ]
+  }
+ }
+}
