@@ -39,7 +39,7 @@ from . import photocam
 G = "likeness"
 COPY_IOU = 0.80
 # Pass mark for the fitted camera, set by scoring 21 robots against each other's photos (187 wrong pairs, 2026-12-23):
-# 0.87 lets 22 % of wrong robots through; 0.80 with the old flat cameras let 25 % (0.80 here would let 70 %).
+# 0.87 lets 21 % of wrong robots through; 0.80 with the old flat cameras let 25 % (0.80 here would let 70 %).
 SIL_MIN = 0.87
 SIL_STRONG = 0.90  # no stock template gets this close to a photo of another robot (best 0.892)
 VIEW_MARGIN = 0.06
