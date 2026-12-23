@@ -201,10 +201,10 @@
   {
    "id": "eye_r",
    "kind": "other",
-   "material": "abs",
-   "process": "fdm",
+   "material": "tape",
+   "process": "laser",
    "color": "#f2f2f2",
-   "label": "Sleepy eye inlay",
+   "label": "Sleepy eye, printed vinyl sticker",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -222,8 +222,8 @@
     0,
     0
    ],
-   "print_orientation": "+z",
-   "fused_with": "tub"
+   "retained": "adhesive",
+   "retained_reason": "printed vinyl sticker on the facet"
   },
   {
    "id": "fork_r0",
@@ -363,10 +363,10 @@
   {
    "id": "eye_l",
    "kind": "other",
-   "material": "abs",
-   "process": "fdm",
+   "material": "tape",
+   "process": "laser",
    "color": "#f2f2f2",
-   "label": "Sleepy eye inlay",
+   "label": "Sleepy eye, printed vinyl sticker",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -384,8 +384,8 @@
     0,
     0
    ],
-   "print_orientation": "+z",
-   "fused_with": "tub"
+   "retained": "adhesive",
+   "retained_reason": "printed vinyl sticker on the facet"
   },
   {
    "id": "fork_l0",
@@ -655,7 +655,7 @@
    "catalog": "lipo_2s_450",
    "at": [
     30.599999999999994,
-    -23.9,
+    -23.5,
     8.7
    ],
    "rot": [
@@ -795,7 +795,7 @@
    "id": "f_wedge_r0",
    "designation": "M2x8",
    "at": [
-    15.4,
+    17.3,
     3.0,
     9.2
    ],
@@ -948,7 +948,7 @@
    "designation": "M2x8",
    "at": [
     42.0,
-    -39.9,
+    -36.5,
     18.4
    ],
    "dir": [
@@ -985,7 +985,7 @@
    "id": "f_wedge_l0",
    "designation": "M2x8",
    "at": [
-    -15.4,
+    -17.3,
     3.0,
     9.2
    ],
@@ -1100,7 +1100,7 @@
    "designation": "M2x8",
    "at": [
     -42.0,
-    -8.0,
+    -9.95,
     6.0
    ],
    "dir": [
@@ -1327,7 +1327,7 @@
    "id": "f_tower_0",
    "designation": "M2x8",
    "at": [
-    -17.5,
+    -16.6,
     -32.1,
     1.0
    ],
@@ -1368,7 +1368,7 @@
    "id": "f_tower_1",
    "designation": "M2x8",
    "at": [
-    -17.5,
+    -16.6,
     -13.6,
     1.0
    ],
@@ -1409,8 +1409,8 @@
    "id": "f_post_0",
    "designation": "M2x8",
    "at": [
-    11.0,
-    -29.6,
+    11.9,
+    -28.1,
     1.0
    ],
    "dir": [
@@ -1450,7 +1450,7 @@
    "id": "f_post_1",
    "designation": "M2x8",
    "at": [
-    11.0,
+    11.9,
     -13.6,
     1.0
    ],
@@ -2145,6 +2145,12 @@
    "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"
   },
   {
+   "a": "eye_r",
+   "b": "tub",
+   "method": "tape",
+   "reason": "vinyl sticker on the facet, artwork only, carries no load"
+  },
+  {
    "a": "fork_r0",
    "b": "wedge_r",
    "method": "interlock",
@@ -2181,6 +2187,12 @@
    "interference_mm": 0.05,
    "mechanical_key": true,
    "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"
+  },
+  {
+   "a": "eye_l",
+   "b": "tub",
+   "method": "tape",
+   "reason": "vinyl sticker on the facet, artwork only, carries no load"
   },
   {
    "a": "fork_l0",

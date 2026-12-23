@@ -1,4 +1,4 @@
-"""AWS72 front: two bolt-on wedge pods with four barbed steel forks, and the sleepy eyes."""
+"""AWS72 front: two bolt-on wedge pods with four barbed steel forks, and the sleepy eye stickers."""
 
 from __future__ import annotations
 
@@ -73,8 +73,7 @@ def _facet_plane(sign):
     return bd.Plane(origin=(sign * P.EYE_X, P.Y_CREST / 2, (P.Z_TOP + P.Z_KNEE) / 2), x_dir=(-1, 0, 0), z_dir=n)
 
 
-EYE_T = 0.5
-EYE_BOND = 0.45                    # the inlay is printed this much into the black skin
+EYE_T = 0.2                        # printed vinyl
 
 
 def eye_sketch():
@@ -86,9 +85,6 @@ def eye_sketch():
     return upper + lower
 
 
-def eye_inlay(sign, grow=0.0):
-    """Coloured inlay, plus the thin web that joins its two pieces under the black line."""
-    pl = _facet_plane(sign)
-    d = EYE_T + grow
-    top = bd.extrude(pl.offset(-d) * eye_sketch(), d)
-    return top + bd.extrude(pl.offset(-d) * rect(2.6, 3.8, -1, 1), 0.3 + grow)
+def eye_sticker(sign):
+    """Vinyl eye on the facet; a narrow bridge under the lid line keeps it one piece."""
+    return bd.extrude(_facet_plane(sign) * (eye_sketch() + rect(2.6, 3.8, -1, 1)), EYE_T)

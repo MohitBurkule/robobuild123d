@@ -105,7 +105,7 @@ def _todo(solid, segs, boxes, upright):
 def soften(part_id, solid, r=R):
     """Upright corners first and a little larger: three equal fillets would meet in a ball with a degenerate pole."""
     segs, boxes = list(_segments(part_id)), list(_boxes(part_id))
-    for upright, rad in ((True, r + 0.5), (True, r), (False, r)):
+    for upright, rad in ((True, r + 0.4), (True, r + 0.15), (False, r)):
         for g in _clusters(_todo(solid, segs, boxes, upright)):
             solid = _round(solid, {_key(e) for e in g}, rad)
     return solid

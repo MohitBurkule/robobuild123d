@@ -8,13 +8,8 @@ from .fasteners import drill
 from .soften import soften
 
 
-def _tub():
-    t = body.build_tub()
-    return t - front.eye_inlay(1) - front.eye_inlay(-1)
-
-
 SHAPES = {
-    "tub": _tub,
+    "tub": body.build_tub,
     "lid": body.build_lid,
     "side_plate_r": lambda: body.build_side_plate(1),
     "side_plate_l": lambda: body.build_side_plate(-1),
@@ -27,8 +22,8 @@ SHAPES = {
     "wedge_r": lambda: front.build_wedge(1),
     "wedge_l": lambda: front.build_wedge(-1),
     "fork": front.build_fork,
-    "eye_r": lambda: front.eye_inlay(1, front.EYE_BOND),
-    "eye_l": lambda: front.eye_inlay(-1, front.EYE_BOND),
+    "eye_r": lambda: front.eye_sticker(1),
+    "eye_l": lambda: front.eye_sticker(-1),
 }
 
 

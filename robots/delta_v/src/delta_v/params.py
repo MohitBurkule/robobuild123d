@@ -23,13 +23,13 @@ Y_REAR = -70.2
 CAP_R = (Z_TOP - Z_BOT) / 2        # round rear end of the side plates
 WALL = 1.0
 FLOOR_T = 1.0
-SKIN = 1.2                         # facet skin, holds the eye pockets
+SKIN = 1.2                         # facet skin
 Z_FLOOR = Z_BOT + FLOOR_T
 Z_PAD = Z_FLOOR + 1.2               # thicker floor under the uprights' feet
 LID_T = 1.1
 Z_LID = Z_TOP - LID_T
 LID_GAP = 0.15
-CORNER_R = 1.2                     # inside corners of the bays
+CORNER_R = 1.5                     # inside corners of the bays
 
 # --- drive
 WHEEL_R = 12.5
@@ -76,7 +76,7 @@ BEARING_X0 = HUB_X1 + 5.0
 # --- weapon supports
 TOWER_R = 14.4
 TOWER_WALL = 1.4
-TOWER_WAIST_Z = 16.2               # below this the plate is only as wide as its feet
+TOWER_WAIST_Z = 18.6               # below this the plate is only as wide as its feet
 TOWER_X1 = WM_X - MOTOR_BASE       # inner face of the motor plate
 TOWER_T = 3.0
 TOWER_X0 = TOWER_X1 - TOWER_T
@@ -85,12 +85,13 @@ STEADY_R = PILOT_D / 2 + 0.05       # plain nylon bore that steadies the pilot b
 POST_X0 = 8.0
 POST_T = 3.0
 HOUSING_R = BEARING_D / 2 + 1.7
-POST_HALF_Y = 7.5
-FOOT = 6.0                         # screw feet of both uprights
+POST_HALF_Y = 7.0
+FOOT_SCREW = 3.9                    # screw line from the back of the plate, clear of it
+FOOT = 6.3                         # screw feet of both uprights
 FOOT_H = 8.8
 TOWER_FOOT_DY = (-14.5, 4.0)       # the feet drop in behind the facet lip and spread the tower's tipping load
-POST_FOOT_DY = (-12.0, 4.0)
-TOWER_RIM_Z = 17.0                 # the drum rim starts above the pit pin
+POST_FOOT_DY = (-10.5, 4.0)
+TOWER_RIM_Z = 18.6                 # the drum rim starts above the pit pin
 FIT = 0.15
 
 # --- slot for the disc
@@ -116,15 +117,15 @@ FORK_LEN = FORK_TIP_Y - 0.1
 FORK_PITCH = 3.0                   # degrees, nose down
 FORK_SHANK, FORK_BARB, FORK_TAIL = 2.2, 2.9, 5.6   # heights; the barb passes the slot from behind
 FORK_TAIL_L = 2.9
-WEDGE_SCREWS = ((15.4, 9.2), (32.0, 9.2), (24.5, 8.3))  # (x, z)
+WEDGE_SCREWS = ((17.3, 9.2), (32.0, 9.2), (24.5, 8.3))  # (x, z)
 WEDGE_GRIP = 3.0
 BOSS_R = 2.4                       # boss round an M2 thread
 EYE_R = 4.6
-EYE_X = 24.5
+EYE_X = 25.3
 
 # --- inside
 BAT = (36.0, 20.0, 13.0)           # lipo_2s_450, long side along y
-BAT_AT = (TUB_HALF_W - 0.2 - BAT[1] / 2, -23.9, Z_FLOOR + BAT[2] / 2 + 0.2)
+BAT_AT = (TUB_HALF_W - 0.2 - BAT[1] / 2, -23.5, Z_FLOOR + BAT[2] / 2 + 0.2)
 RX = (23.0, 16.0, 5.0)             # Malenki on edge against the left wall
 RX_AT = (-(TUB_HALF_W - WALL - 0.8 - RX[2] / 2), -24.0, Z_FLOOR + RX[1] / 2 + 0.05)
 ESC = (22.0, 11.0, 4.0)            # weapon ESC on edge between the drive motors
@@ -133,7 +134,7 @@ SWITCH_AT = (-28.0, -30.0, Z_TOP - 0.2 - 2.25)
 SWITCH_EAR = 7.5
 LID_BOSS = 2.3
 LID_SCREWS = tuple((s * x, y) for x, y in ((WELL_X - WELL_WALL - LID_BOSS, WELL_Y - LID_BOSS), (22.0, -66.2)) for s in (1, -1))
-PLATE_SCREWS = {1: ((-14.5, 18.4), (-39.9, 18.4)), -1: ((-8.0, 6.0), (-39.9, 18.4))}   # side: (y, z), clear of pack and boards
+PLATE_SCREWS = {1: ((-14.5, 18.4), (-36.5, 18.4)), -1: ((-9.95, 6.0), (-39.9, 18.4))}   # side: (y, z), clear of pack and boards
 LOCK_PIN = (-2.5, 14.0)            # (y, z) of the pit pin that stops the tooth
 
 

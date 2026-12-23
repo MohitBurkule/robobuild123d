@@ -105,7 +105,7 @@ def build_tower():
     rim -= box(-(P.SLOT_HALF + P.WALL + 0.2), 0, y0 - 1, y1 + 1, 0, P.Z_TOP + 0.3)
     part += rim
     # window in the lower plate: weight, and the way through for the phase leads
-    part -= yz_sketch(bd.fillet(rect(P.AXLE_Y - 9.5, P.AXLE_Y + 9.5, z0 + 3.5, P.AXLE_Z - 13.5).vertices(), 2.0), P.TOWER_X0 - 1, P.TOWER_X1 + 1)
+    part -= yz_sketch(bd.fillet(rect(P.AXLE_Y - 9.5, P.AXLE_Y + 9.5, z0 + 3.5, P.AXLE_Z - 11.8).vertices(), 2.0), P.TOWER_X0 - 1, P.TOWER_X1 + 1)
     for dy in P.TOWER_FOOT_DY:
         part += box(P.TOWER_X0, P.TOWER_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, P.Z_FLOOR + P.FOOT_H)
     c = (P.AXLE_Y, P.AXLE_Z)
@@ -124,6 +124,9 @@ def build_post():
     post -= yz_sketch(bd.fillet(rect(y0 + 3, y1 - 3, z0 + 4, P.Z_TOP - 3).vertices(), 2.0), 0, 30)
     for dy in P.POST_FOOT_DY:
         post += box(P.POST_X0, P.POST_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, P.Z_FLOOR + P.FOOT_H)
+    # bevel under the inner edge: clears the cove at the foot of the slot wall
+    e = 1.35
+    post -= bd.extrude(bd.Plane.XZ.offset(-yf1 - 1) * bd.make_face(bd.Polyline((P.POST_X0 - 1, z0 - 1), (P.POST_X0 + e + 1, z0 - 1), (P.POST_X0 - 1, z0 + e + 1), close=True)), yf1 - yf0 + 2)
     c = (P.AXLE_Y, P.AXLE_Z)
     post += cyl(P.HOUSING_R, (P.POST_X0, *c), (hx, *c))
     post -= cyl(P.BEARING_D / 2, (P.BEARING_X0, *c), (hx + 1, *c))

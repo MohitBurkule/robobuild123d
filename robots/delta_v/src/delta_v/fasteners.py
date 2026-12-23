@@ -5,13 +5,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-import build123d as bd
 import numpy as np
 
 from robot.cad.fastener_catalog import tap_drill
 from robot.cad.holes import hole_tool
 
 from . import params as P
+from .cad import cyl
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class Screw:
     mode: str = "tapped"
     reason: str | None = None
     before: tuple = ()     # parts fitted after this screw
-    open_end: bool = False # the thread hole runs out of the end of its boss
+    run_out: float = 1.5   # the thread hole runs on out of the end of its boss, so it has no blind square bottom
     clear: float = 10.0    # straight driver path cut over the head
 
 
@@ -35,14 +35,14 @@ def screws():
     out = []
     for s, t in ((1, "r"), (-1, "l")):
         for k, (x, z) in enumerate(P.WEDGE_SCREWS):
-            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (f"wedge_{t}",), "tub", P.WEDGE_GRIP, clear=40.0, open_end=True))
+            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (f"wedge_{t}",), "tub", P.WEDGE_GRIP, clear=40.0))
         for k, (y, z) in enumerate(P.PLATE_SCREWS[s]):
             out.append(Screw(f"f_plate_{t}{k}", "M2x8", (s * P.HALF_W, y, z), (-s, 0, 0), (f"side_plate_{t}",), "tub", P.PLATE_T))
     for k, (x, y) in enumerate(P.LID_SCREWS):
-        out.append(Screw(f"f_lid_{k}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T))
-    for part, x, dys in (("tower", P.TOWER_X0 + P.FOOT / 2, P.TOWER_FOOT_DY), ("post", P.POST_X0 + P.FOOT / 2, P.POST_FOOT_DY)):
+        out.append(Screw(f"f_lid_{k}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T, run_out=7.0))
+    for part, x, dys in (("tower", P.TOWER_X0 + P.FOOT_SCREW, P.TOWER_FOOT_DY), ("post", P.POST_X0 + P.FOOT_SCREW, P.POST_FOOT_DY)):
         for k, dy in enumerate(dys):
-            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk",
+            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk", run_out=2.5,
                              reason="the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"))
     x, y, z = P.SWITCH_AT
     for k, dy in enumerate((-P.SWITCH_EAR, P.SWITCH_EAR)):
@@ -80,11 +80,8 @@ def drill(part_id, solid):
         elif part_id == s.into and s.mode == "tapped":
             engage = float(s.size.split("x")[1]) - s.grip
             tool, _ = hole_tool(tuple(at + s.grip * ax - off), s.axis, s.size, s.head, "tapped", side="thread", engage=engage)
-            # pointed pilot end: prints without a bridge and leaves no square corner at the bottom
-            tip = at + (s.grip + engage + 0.5) * ax - off
-            r = tap_drill(2.0) / 2
-            end = bd.Cylinder(r, 1.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) if s.open_end else bd.Cone(r, 0.05, r / math.tan(math.radians(40)), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-            tool += bd.Plane(origin=tuple(tip - 0.02 * ax), z_dir=s.axis) * end
+            tip = at + (s.grip + engage) * ax - off
+            tool += cyl(tap_drill(2.0) / 2, tip, tip + s.run_out * ax)
         else:
             continue
         solid = solid - tool

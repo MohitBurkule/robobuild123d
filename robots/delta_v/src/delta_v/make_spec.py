@@ -38,7 +38,7 @@ def parts():
         out += [
             _made(f"side_plate_{t}", "armor", "abs", label="Side plate over the wheel, round rear end", print_orientation=o, **fdm),
             _made(f"wedge_{t}", "wedge", "nylon", label="Bolt-on wedge pod (AWS72 front)", print_orientation="+y", **fdm),
-            _made(f"eye_{t}", "other", "abs", "fdm", WHITE, "Sleepy eye inlay", print_orientation="+z", fused_with="tub"),
+            _made(f"eye_{t}", "other", "tape", "laser", WHITE, "Sleepy eye, printed vinyl sticker", retained="adhesive", retained_reason="printed vinyl sticker on the facet"),
         ]
         out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between wedge and tub", shape="fork",
                       at=(s * x, *P.FORK_AT), rot=[-P.FORK_PITCH, 0, 0], parent=f"wedge_{t}") for i, x in enumerate(P.FORK_X)]
@@ -94,6 +94,7 @@ def connections():
                 {"a": f"motor_{t}", "b": "tub", "method": "snap", "reason": "N10 sits in a cradle on four sides, the lid ribs hold it down"},
                 {"a": f"wheel_{t}", "b": f"motor_{t}", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
                  "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"}]
+        out.append({"a": f"eye_{t}", "b": "tub", "method": "tape", "reason": "vinyl sticker on the facet, artwork only, carries no load"})
         out += [{"a": f"fork_{t}{i}", "b": f"wedge_{t}", "method": "interlock",
                  "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"} for i in (0, 1)]
     for a, why in (("battery", "Pack slides in through the side hatch between inner stops and the screwed side plate, the lid ribs hold it down"),
