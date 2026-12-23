@@ -111,7 +111,7 @@ roll, dy, dz = math.radians(P.STATOR_ROLL), P.PHASE_Y - P.AXIS_Y, P.PHASE_Z - P.
 PHASES = r3([-6.9, dy * math.cos(roll) + dz * math.sin(roll), dy * math.sin(roll) - dz * math.cos(roll)])   # lead exit in the motor's own frame
 made("upright_r", "structure", **SOLID, print_orientation="+x", label="stator plate on the right pod's inner wall")
 made("upright_l", "structure", **NYLON, solid_fraction=0.7, print_orientation="+x", label="bearing upright in the left pod's inner wall")
-cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [-P.STATOR_ROLL, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="-x",
+cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [-P.STATOR_ROLL, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, color=P.RED, rotates_with="fixed", stator_face="-x",
      exposed=True, exposed_reason="open between the pods on the real robot (photos)", ports={"phases": PHASES},
      label="2004 outrunner, stator on the right pod")
 made("weapon", "weapon", at=[P.DISC_X, *AXIS], material="titanium", process="laser", secondary_ops=["countersink"], color=P.GREY,
@@ -119,8 +119,8 @@ made("weapon", "weapon", at=[P.DISC_X, *AXIS], material="titanium", process="las
      weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
              "supported_both_ends": True, "teeth": P.TEETH}, label="3 mm Ti disc, 56 mm, 2 teeth, 2 crescent windows")
 parts[-1]["rot"] = [0.0, 90.0, 0.0]
-cots("weapon_motor_can", "other", "repeat_2004_can", [0, 0, P.WMOTOR_X - P.DISC_X], [0, 90, 0], **ROTOR, role="rotor", drive="motor_is_hub", scale_mass_g=8.1, mass_source=VENDOR, color=P.RED,
-     exposed=True, exposed_reason="open between the pods on the real robot (photos)", label="red motor bell, carries the disc")
+cots("weapon_motor_can", "other", "repeat_2004_can", [0, 0, P.WMOTOR_X - P.DISC_X], [0, 90, 0], **ROTOR, role="rotor", drive="motor_is_hub", scale_mass_g=8.1, mass_source=VENDOR, color=P.BLACK,
+     exposed=True, exposed_reason="open between the pods on the real robot (photos)", label="black motor bell, carries the disc")
 made("whub", "other", **SOLID, **ROTOR, print_orientation="+z", label="black spacer between bell and disc")
 made("wbearing", "bearing", material="steel", process="cots", stock="F683ZZ", designation="F683ZZ", color="#555555", rotates_with="fixed",
      label="683ZZ in the left upright")
@@ -162,14 +162,14 @@ join("lead_wire", "lead_sleeve", "press_fit", "glue-lined heat-shrink shrunk on 
 join("lead_sleeve", "lead_plug", "press_fit", "the same heat-shrink shrunk over the plug's crimp end, so a pull on the plug goes into the wires", interference_mm=0.2)
 
 # ------------------------------------------------------------------------------------------------ wires
-BEAM = [0.0, (P.BEAM_Y - P.POD_Y) / 2, 0.0]
+BEAM = [0.0, (P.BEAM_Y - P.POD_Y + P.WALL) / 2, -3.0]
 
 
 def wire(wid, a, b, awg, kind, slack, **kw):
     wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, **kw})
 
 
-wire("w_bat_sw", "battery.jst_rcy", "power_switch.in", 22, "power", 8.0, via=[[-25.0, -9.0, 4.0], [-24.0, BEAM[1], 1.0], BEAM])
+wire("w_bat_sw", "battery.jst_rcy", "power_switch.in", 22, "power", 8.0, via=[[-25.0, -9.0, 4.0], [-24.0, BEAM[1], BEAM[2]], BEAM])
 wire("w_sw_esc", "power_switch.out", "esc.bat", 26, "power", 8.0)
 wire("w_sw_wesc", "power_switch.out", "wesc.bat", 22, "power", 8.0)
 wire("w_esc_ml", "esc.m2", "motor_l.terminals", 26, "motor", 6.0, via=[BEAM])

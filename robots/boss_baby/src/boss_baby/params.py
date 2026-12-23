@@ -11,7 +11,7 @@ TOP_Z, BELLY_Z = 11.0, -8.0          # lid top, underside (photo)
 WALL, LID_T = 1.4, 2.0
 FLOOR_Z = BELLY_Z + WALL
 LID_Z0 = TOP_Z - LID_T
-CORNER_R, CORNER_R_BIG = 1.5, 8.0    # pod corners; the left pod's rear outer corner is rounder (photo)
+CORNER_R, CORNER_R_BIG = 1.5, 6.0    # pod corners; the left pod's rear outer corner is rounder (photo)
 FIT = 0.25                           # per side round bought parts
 
 # ---- drive
@@ -23,13 +23,13 @@ HUB_R, RIM_R, WEB_T = 4.0, 8.0, 3.0   # wheel: hub, inside of the rim, web
 MOTOR_LEN, MOTOR_W, MOTOR_H = 21.1, 10.0, 12.0
 SHAFT_R, SHAFT_FLAT, BORE_SQUEEZE = 1.5, 1.0, 0.1   # gearmotor shaft: radius, axis to flat; press fit of the hub
 TREADS, TREAD_W, TREAD_D = 30, 1.1, 0.6             # tyre ribs
-TERMINAL_W, TERMINAL_Z, SHAFT_GAP = 3.5, -3.0, 2.2
-MOTOR_X = WHEEL_X - WHEEL_W / 2 - 2.4 - MOTOR_LEN / 2
+TERMINAL_W, TERMINAL_Z, SHAFT_GAP = 3.0, -3.0, 2.2
+MOTOR_X = WHEEL_X - WHEEL_W / 2 - 2.9 - MOTOR_LEN / 2
 
 # ---- weapon: stator on the right pod, bell to the left, disc on the bell
-AXIS_Y, AXIS_Z = 8.0, 18.5           # (photo)
-DISC_R, TOOTH, DISC_T, TEETH = 28.0, 3.2, 3.0, 2
-WIN_R0, WIN_R1, WIN_HALF = 13.0, 22.0, 68.0   # two crescent windows (photo aws73): radii and half angle
+AXIS_Y, AXIS_Z = 8.0, 19.3           # (photo)
+DISC_R, TOOTH, DISC_T, TEETH = 29.0, 3.2, 3.0, 2
+WIN_R0, WIN_R1, WIN_HALF = 12.5, 23.3, 71.0   # two crescent windows (photo aws73): radii and half angle
 WIN_BLEND, TOOTH_R = 2.0, 0.8
 PLATE_T = 5.4
 PLATE_X = POD_X0 - PLATE_T           # stator seat
@@ -54,7 +54,7 @@ PIN_DEG = 135.0                      # same place as an angle
 LOOSE = 0.1                          # per side on the lock pin
 THRU = 40.0                          # any cutter that goes right through
 STATOR_BORE = 2.8                    # clears the shaft end and circlip behind the stator
-INSERT_R, INSERT_L = 1.6, 3.1        # M2 heat-set insert bore
+INSERT_R, INSERT_L, INSERT_CONE = 1.6, 3.1, 0.6   # M2 heat-set insert bore, blunt end
 EAR_R, NECK_R = 1.8, 6.0             # lock pin ear: wall round the pin, hull circle on the axis
 FOOT_TAP_L, FOOT_R = 7.4, 1.3
 WINDOW = (5.0, 2.0, 2.5)             # opening in the left upright: half width, foot height, corner radius
@@ -84,7 +84,7 @@ CORNER = ((11.0, 0.0), (5.0, -4.0), (3.4, -17.0))   # x from the inner wall, y f
 BEVEL = 1.3                          # lid bevel over the corner radius it clears
 
 # ---- lid screws, right pod; the left pod mirrors them (photo)
-LID_SCREWS = ((45.5, -26.6), (19.6, -26.6), (65.6, 0.9), (45.5, 26.6))
+LID_SCREWS = ((45.5, -26.6), (20.7, -26.6), (65.6, 0.9), (45.5, 26.6))
 M2_CLEAR, M2_TAP, M2_BOLT = 2.4, 1.6, 2.2
 LID_HEAD_R, LID_HEAD_D = 1.95, 1.3
 BOSS_R, BOSS_L = 2.5, 7.5
@@ -92,20 +92,22 @@ BOSS_SKIN = 0.8                      # solid under the pilot hole
 RIB_T = 1.2
 RAIL_L, RAIL_Y, RAIL_T = 18.0, 3.6, 1.6   # lid rails over a gearmotor
 BAT_RAIL_X, BAT_RAIL_L = 14.0, 10.0        # lid rails over the battery
+DOG_R, DOG_IN = 1.1, 0.75             # corner relief of a square pocket: drill radius, centre inside the corner
+UPRIGHT = 1.12                       # upright corners a little rounder than floor corners, so three fillets can meet
 SOFT_R = 1.05                        # inside corners of the prints
 
 # ---- fork bracket and tines
 TINE_X, TINE_T = (37.4, 45.4), 1.5   # (photo)
 BR_X0, BR_X1 = 24.5, 58.5            # (photo)
-BR_Z0, BR_Z1, BR_T = -5.0, 2.2, 2.4
+BR_Z0, BR_Z1, BR_T = -5.0, 2.5, 2.4
 BR_SCREW_X, BR_SCREW_Z = (27.8, 55.4), -1.2   # (photo)
-LUG_T, LUG_L = 4.4, 13.8
-LUG_Z0, LUG_Z1 = -8.4, 0.4
+LUG_T, LUG_L = 4.7, 13.8
+LUG_Z0, LUG_Z1 = -8.4, -0.1
 PIVOT_Y, PIVOT_Z = POD_Y + 9.0, -4.0
 BR_CORNER_R, BR_BOSS_R, BR_TAP_L = 1.8, 3.0, 6.0
 LUG_CORNER_R, LUG_CBORE_R, SPACER_H = 3.0, 2.1, 5.2
 TINE_HI, TINE_LO = 2.8, -3.2         # tine root above and below the pivot
-TONGUE_Y, TONGUE_Z1 = POD_Y + 0.4, 0.3    # tine tongue seated in a slot of the flange
+TONGUE_Y, TONGUE_Z1 = POD_Y + 0.4, 1.15   # tine tongue seated in a slot of the flange
 LUG_CBORE = 2.3
 ROOT = 1.6                           # flange beside the lugs
 TINE_ROOT_Y0, TINE_ROOT_Y1 = POD_Y + BR_T + 0.3, POD_Y + LUG_L
@@ -130,8 +132,8 @@ RX_SIZE, WESC_SIZE = (32.0, 19.0, 2.5), (12.0, 23.0, 4.0)
 # ---- battery lead on the right lid (photo)
 LEAD_X, LEAD_Y = 36.0, -25.0
 LEAD_BASE = (LEAD_X, LEAD_Y, TOP_Z)
-SLEEVE_A, SLEEVE_B, PLUG_B = (46.0, -18.0, 26.5), (53.4, -19.0, 44.0), (61.2, -20.0, 61.2)
-LEAD_R, SLEEVE_R, PLUG_W, PLUG_H = 1.5, 3.9, 7.6, 5.6
+SLEEVE_A, SLEEVE_B, PLUG_B = (45.4, -18.0, 26.3), (52.4, -19.0, 43.6), (60.4, -20.0, 61.0)
+LEAD_R, SLEEVE_R, PLUG_W, PLUG_H = 1.5, 4.7, 7.6, 5.6
 LEAD_BEND, KNOT_R, KNOT_L = 1.5, 2.6, 2.3    # bend above the lid; cable tie under it
 
 BLACK, RED, STEEL, GREY, TYRE = "#1c1d20", "#c8202c", "#c9cdd3", "#8d9096", "#2a2b2e"
