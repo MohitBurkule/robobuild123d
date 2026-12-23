@@ -1,10 +1,9 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/expandabot/spec.json",
- "rendered_at": 1794880491.1328425,
+ "spec": "/tmp/agentA/robots/expandabot/spec.json",
+ "rendered_at": 1797509825.7720635,
  "bodies": [
   "tub",
-  "lid_r",
-  "lid_l",
+  "lid",
   "side_r",
   "side_l",
   "clamp_l",
