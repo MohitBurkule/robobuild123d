@@ -58,7 +58,7 @@ def _parts():
     ]
     for s, v in SIDE.items():
         parts.append({"id": f"nut_{s}", "kind": "nut", "catalog": "nut_m3_alu", "at": [v * (P.CHANNEL_X + P.EAR_T + P.NUT_T / 2 + P.SEAT_GAP), P.PIVOT_Y, P.PIVOT_Z],
-                      "rot": [0, 90, 0]})
+                      "rot": [0, 90, 0], "retained": "clamp", "retained_reason": "threaded on the stud and tightened against the ear, with thread glue"})
     parts += [
         {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "arm",
          "rotates_with": "fixed", "at": [P.WM_X, *head], "rot": [0, 0, 180], "exposed": True,
@@ -73,14 +73,14 @@ def _parts():
         {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", "parent": "blade",
          "rotates_with": "blade", "at": [P.WM_X - P.BLADE_X0, 0, 0], "rot": [0, 0, 180], "exposed": True, "color": "#2a4f9e",
          "exposed_reason": "outrunner bell drives the blade directly"},
-        _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock, removed before a fight", print_orientation="+x",
+        _made("blade_lock", "locking_bar", "petg", "fdm", "#19b34a", "Blade lock, removed before a fight", print_orientation="+x",
               parent="arm", tethered=True),
     ]
     for s, v in SIDE.items():
         parts.append({"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R],
                       "rot": [0, 0, 0] if v > 0 else [0, 0, 180], "retained": "pocket"})
         for e in ("front", "rear"):
-            parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.ORANGE, "Spoked wheel hub", print_orientation="+x" if v < 0 else "-x"))
+            parts.append(_made(f"hub_{e}_{s}", "pulley" if e == "rear" else "other", "nylon", "fdm", P.ORANGE, "Spoked wheel hub", print_orientation="+x" if v < 0 else "-x"))
             parts.append(_made(f"tyre_{e}_{s}", "wheel", "tpu", "fdm", P.BLACK, "Tooth-tread tyre", tyre_of=f"hub_{e}_{s}", print_orientation="+x",
                                **({"driven": False} if e == "front" else {})))
         parts.append(_made(f"axle_{s}", "shaft", "steel", "turned", P.STEEL, "Headed front wheel axle"))
@@ -90,11 +90,11 @@ def _parts():
          "retained_reason": "boxed in by printed walls, a lid rib presses on it"},
         {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [0, 0, 0], "retained": "clamp",
          "retained_reason": "boxed in by printed walls, a lid rib presses on it"},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, 0], "retained": "clamp",
+        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, 180], "retained": "clamp",
          "retained_reason": "boxed in by printed walls, a lid rib presses on it"},
         {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": P.SWITCH_AT, "rot": [0, 0, 90], "tool_free": True,
          "marked": True, "label": "POWER ON/OFF", "off_dir": [0, -1, 0]},
-        _made("link_tab", "other", "nylon", "fdm", "#c8202a", "Red pull tab on the switch, where the real robot has its link plug", print_orientation="-z"),
+        _made("link_tab", "other", "nylon", "fdm", "#c8202a", "Red guard fin ahead of the switch lever, where the real robot has its link plug", print_orientation="-z"),
     ]
     return parts
 
@@ -114,7 +114,7 @@ def _connections():
         ("rx", "tub", "interlock", "board sits in a printed box on the pod floor, clamped down by a lid rib"),
         ("wesc", "tub", "interlock", "board sits in a printed box on the pod floor, clamped down by a lid rib"),
         ("switch", "tub", "screw", "both switch ears screwed down on printed posts"),
-        ("link_tab", "switch", "press_fit", "tab pushed over the switch lever so the switch can be pulled off without a tool"),
+        ("link_tab", "lid_l", "press_fit", "peg pressed into the lid; the fin keeps the floor and other robots off the switch lever"),
         ("plough", "tub", "screw", "plate lies on the sloping nose and is clamped by two M3 screws, the cross bar stops it turning"),
     ]
     for s in SIDE:
@@ -166,8 +166,11 @@ def make_spec():
         "gears": [{"a": "pinion", "b": "arm", "teeth_a": P.PINION_TEETH, "teeth_b": P.ARM_TEETH, "module": P.GEAR_M}],
         "connections": _connections(),
         "sharp_ok": [{"part": "arm", "near": at, "r_mm": P.GEAR_M * 2.5,
-                      "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"} for at in _tooth_roots()],
-        "teardown": [{"parts": ["arm"], "dir": [0, P.PIVOT_Y - P.PINION_Y, P.PIVOT_Z - P.SERVO_Z]}],
+                      "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"} for at in _tooth_roots()]
+        + [{"part": "link_tab", "near": [P.SWITCH_AT[0], P.TAB_Y, P.Z_TOP], "r_mm": 2 * P.TAB_PEG[0],
+            "reason": "shoulder that sits flat on the lid; a fillet there would hold it off its seat"}],
+        "teardown": [{"parts": ["servo", "pinion"], "dir": [0, 0, 1]},
+                     {"parts": ["arm"], "dir": [0, P.PIVOT_Y - P.PINION_Y, P.PIVOT_Z - P.SERVO_Z]}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": "reference/sawcon.aws67.webp", "mask": "reference/sawcon.aws67_mask.png", "view": "iso", "approximate": True}],
         "reference_copy": {"robot": "Sawcon", "source": "AWS wiki photos aws66, aws67, aws70"},

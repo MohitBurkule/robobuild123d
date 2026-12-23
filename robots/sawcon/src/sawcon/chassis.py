@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import blend, hull, rod_x, rod_z, round_inside_corners, rounded, slab_x, solid, span
+from .shapes import blend, hull, rod_x, rod_z, rounded, slab_x, solid, span
 
 SIDES = (-1, 1)
 
@@ -37,16 +37,39 @@ def _room(side):
     room = span(_sx(side, P.SLOT_X + P.WALL, P.IN_X), (P.IN_REAR, P.IN_FRONT), up)
     room = room + span(_sx(side, P.CHANNEL_X + P.WALL, P.SLOT_X + P.WALL + 1), (P.CROSS_Y[0] + P.WALL, P.IN_FRONT), up)
     for x, y in P.LID_SCREWS:
-        if y > P.REAR_Y:                     # the rear posts stand outside the back wall
+        if y > P.REAR_Y and not _is_inner(x, y):      # the rear posts stand outside the back wall, the inner ones come later
             room = room - _post(side, x, y, P.Z_FLOOR, P.Z_DECK + 1)
     return room
+
+
+def _corbel(side, x, y):
+    """Inner lid post that leans out of the slot wall at 45 degrees, so wires pass under it."""
+    tip = x + P.POST_R
+    keep = bd.Wire.make_polygon([bd.Vector(side * a, y - P.FAR, z) for a, z in
+                                 ((P.SLOT_X, P.CORBEL_Z - (tip - P.SLOT_X)), (tip, P.CORBEL_Z), (tip, P.Z_DECK), (P.SLOT_X, P.Z_DECK))], close=True)
+    return _post(side, x, y, P.Z_FLOOR, P.Z_DECK) & bd.Solid.extrude(bd.Face(keep), bd.Vector(0, 2 * P.FAR, 0))
+
+
+def _lug(side, x, y, z0, z1):
+    """Round lid-screw lug behind the pod, joined to the pod's nearest corner by a tangent so no notch is left there."""
+    corner = P.SLOT_X if x < P.POD_X / 2 else P.POD_X
+    dx, dy = corner - x, P.Y_REAR - y
+    d = math.hypot(dx, dy)
+    turn = math.atan2(dy, dx) + math.copysign(math.acos(P.LUG_R / d), dx)
+    points = [(corner, P.Y_REAR), (x + P.LUG_R * math.cos(turn), y + P.LUG_R * math.sin(turn)), (x, y), (x, P.Y_REAR)]
+    web = bd.Face(bd.Wire.make_polygon([bd.Vector(side * a, b, z0) for a, b in points], close=True))
+    return rod_z(P.LUG_R, side * x, y, z0, z1) + bd.Solid.extrude(web, bd.Vector(0, 0, z1 - z0))
+
+
+def _is_inner(x, y):
+    return y > P.REAR_Y and x < P.POD_X / 2
 
 
 def _post(side, x, y, z0, z1):
     """Round lid-screw post, squared back into the wall it grows from."""
     r = P.LUG_R if y < P.REAR_Y else P.POST_R
     back = {True: ((x - r, x + r), (y - r, y)), False: ((x, P.BULGE_TOP_X), (y - r, y + r))}[y < P.REAR_Y]
-    if y > P.REAR_Y and x < P.POD_X / 2:
+    if _is_inner(x, y):
         back = ((P.SLOT_X, x), (y - r, y + r))
     post = rod_z(r, side * x, y, z0, z1)
     if y > P.REAR_Y:
@@ -89,6 +112,7 @@ def _fence(at, half, side, sides, top):
     (x, y, _), (hx, hy, _), f, w = at, half, P.FIT, P.WALL
     t = P.FENCE_TRIM
     walls = {"-x": ((x - hx - f - w, x - hx - f), (y - hy + t, y + hy - t)), "+x": ((x + hx + f, x + hx + f + w), (y - hy + t, y + hy - t)),
+             "-x stub": ((x - hx - f - w, x - hx - f), (y - P.STUB_HALF, y + P.STUB_HALF)), "+x stub": ((x + hx + f, x + hx + f + w), (y - P.STUB_HALF, y + P.STUB_HALF)),
              "-y": ((x - hx + t, x + hx - t), (y - hy - f - w, y - hy - f)), "+y": ((x - hx + t, x + hx - t), (y + hy + f, y + hy + f + w))}
     out = None
     for k in sides:
@@ -117,21 +141,25 @@ def _nose():
         return P.plough_y(z) - (back + depth) / n[1]
     z0, z1 = P.Z_BELLY, P.NOSE_TOP_Z
 
-    def wedge(depth):
-        return [(y0, z0), (face(z0, depth), z0), (face(z1, depth), z1), (y0, P.Z_DECK - depth)]
-    nose = slab_x(wedge(0), P.CHANNEL_X, P.NOSE_X)
-    hollow = slab_x([(P.Y_FRONT, z0 - 1), (face(z0 - 1, P.WALL), z0 - 1), (face(z1 - P.WALL, P.WALL), z1 - P.WALL),
-                     (P.Y_FRONT, P.Z_DECK - 2 * P.WALL)], P.CHANNEL_X + P.WALL, P.NOSE_X - P.WALL)
-    nose = nose - rounded(hollow, P.ROOT_R)
-    x, z = P.PLOUGH_SCREW
-    at = bd.Vector(x, P.plough_y(z), z) - bd.Vector(*n) * back
-    boss = bd.Solid.make_cylinder(P.BOSS_R, P.BOSS_L, bd.Plane(origin=at, z_dir=(-n[0], -n[1], -n[2])))
-    keep = slab_x([(y0, P.NOSE_LOW_Z), (face(P.NOSE_LOW_Z), P.NOSE_LOW_Z), (face(z1), z1), (y0, P.Z_DECK)], P.CHANNEL_X, P.NOSE_X)
-    nose = nose + (boss & keep) + (span((x - P.WALL / 2, x + P.WALL / 2), (y0, P.FAR), (z0, z1)) & slab_x(wedge(0), P.CHANNEL_X, P.NOSE_X))
+    lip = z0 + P.NOSE_LIP
+    front = [(face(lip), z0), (face(lip), lip)]
+    nose = slab_x([(y0, z0), *front, (face(z1), z1), (y0, P.Z_DECK)], P.CHANNEL_X, P.NOSE_X)
+    # two pockets, open below, with a solid block for the screw between them
+    x = P.PLOUGH_SCREW[0]
+    for x0, x1 in ((P.CHANNEL_X + P.WALL, x - P.BOSS_R), (x + P.BOSS_R, P.NOSE_X - P.WALL)):
+        hollow = slab_x([(P.Y_FRONT, z0 - P.WALL), (face(lip, P.WALL), z0 - P.WALL), (face(lip, P.WALL), lip), (face(z1 - P.WALL, P.WALL), z1 - P.WALL),
+                         (P.Y_FRONT, P.Z_DECK - 2 * P.WALL)], x0, x1)
+        nose = nose - rounded(hollow, P.ROOT_R)
     nose = nose + nose.mirror(bd.Plane.YZ)
     d, top = P.NOSE_BAR
-    bar = slab_x([(face(z0) - d, z0), (face(z0), z0), (face(top), top), (face(top) - d, top)], -P.CHANNEL_X - P.WALL, P.CHANNEL_X + P.WALL)
+    bar = slab_x([(face(lip) - d, z0), *front, (face(top), top), (face(top) - d, top)], -P.CHANNEL_X - P.WALL, P.CHANNEL_X + P.WALL)
     return nose + bar
+
+
+def _at_pod_wall(c):
+    """Upright corners where the rear lugs and the side bulge meet the pod."""
+    lug = abs(c.Y - P.Y_REAR) < P.RUN and c.Z > P.Z_DECK - P.LUG_L + P.RUN
+    return lug or any(abs(c.Y - y) < P.ROOT_R for y in P.BULGE_TOP_Y) and abs(c.X) > P.POD_X - P.RUN
 
 
 def _ears():
@@ -140,6 +168,8 @@ def _ears():
         x = _sx(s, P.CHANNEL_X, P.CHANNEL_X + P.EAR_T)
         ear = rod_x(P.EAR_R, *x, P.PIVOT_Y, P.PIVOT_Z) + span(x, (P.PIVOT_Y - P.EAR_R, P.Y_FRONT), (P.EAR_LEDGE_Z, P.PIVOT_Z - P.EAR_R / 2))
         ear = ear & span((-P.FAR, P.FAR), (0, P.Y_FRONT), (P.EAR_LEDGE_Z, P.FAR))
+        if s > 0:                            # cut short, so the servo and its gear lift straight out
+            ear = ear - span((0, P.FAR), (0, P.SERVO_Y + P.SERVO_HALF_L + P.FIT), (0, P.FAR))
         out = ear if out is None else out + ear
     return out
 
@@ -159,7 +189,8 @@ def build_tub():
         pod = _pod(s) + _bulge(s)
         for x, y in P.LID_SCREWS:
             if y < P.REAR_Y:
-                pod = pod + _post(s, x, y, P.Z_DECK - P.LUG_L, P.Z_DECK)
+                pod = pod + _lug(s, x, y, P.Z_DECK - P.LUG_L, P.Z_DECK)
+        pod = blend(pod, P.ROOT_R, _at_pod_wall)
         tub = pod if tub is None else tub + pod
     tub = tub + span((-P.SLOT_X, P.SLOT_X), P.CROSS_Y, (P.Z_BELLY, P.Z_DECK)) + _nose()
     tub = blend(tub, P.ROOT_R, _at_loads)
@@ -179,10 +210,14 @@ def build_tub():
     tub = tub - rounded(span((-P.SLOT_X - P.WALL - 1, P.SLOT_X + P.WALL + 1), *P.TUNNEL), P.ROOT_R)
     tub = tub - rod_x(P.PINION_NECK_R + P.NECK_GAP, P.CHANNEL_X - 1, P.CHANNEL_X + P.WALL + 1, P.PINION_Y, P.SERVO_Z)
     tub = tub - span((P.CHANNEL_X - 1, P.CHANNEL_X + P.WALL + 1), [P.PINION_Y + s * (P.PINION_NECK_R + P.NECK_GAP) for s in SIDES], (P.SERVO_Z, P.Z_DECK + 1))
-    hx, hy, hz = P.LEAD_HOLE
-    tub = tub - span((hx - P.LEAD_HALF, hx + P.LEAD_HALF), (hy - P.LEAD_HALF, hy + P.LEAD_HALF), (hz, P.Z_DECK + 1))
+    hx, hz = P.LEAD_HOLE
+    tub = tub - bd.Solid.make_cylinder(P.LEAD_R, 2 * P.WALL + 1, bd.Plane(origin=(hx, P.CROSS_Y[1] + 1, hz), z_dir=(0, -1, 0)))
+    for s in SIDES:
+        for x, y in P.LID_SCREWS:
+            if _is_inner(x, y):
+                tub = tub + _corbel(s, x, y)
     tub = tub + _servo_bed() + _switch_posts()
-    tub = tub + _fence(P.RX_AT, P.RX_HALF, 1, ("-y", "-x", "+x"), P.FENCE_Z) + _fence(P.ESC_AT, P.ESC_HALF, 1, ("-y", "-x", "+x"), P.FENCE_Z)
+    tub = tub + _fence(P.RX_AT, P.RX_HALF, 1, ("-y", "-x stub", "+x stub"), P.FENCE_Z) + _fence(P.ESC_AT, P.ESC_HALF, 1, ("-y",), P.FENCE_Z)
     tub = tub + _fence(P.BAT_AT, P.BAT_HALF, -1, ("-y", "+y", "-x", "+x"), P.FENCE_Z)
     return solid(tub)
 
@@ -191,8 +226,12 @@ def lid_outline(side):
     """(x, y) of one lid: narrow beside the wheels, wide over the bulge, stepped round the ear."""
     x0, x1, x2 = P.SLOT_X, P.POD_X, P.BULGE_TOP_X
     (b0, b1), g = P.BULGE_TOP_Y, P.LID_INSET
-    pts = [(x0, P.Y_REAR), (x1, P.Y_REAR), (x1, b0), (x2, b0), (x2, b1), (x1, b1), (x1, P.Y_FRONT - g), (P.LID_INNER_X, P.Y_FRONT - g),
-           (P.LID_INNER_X, P.LID_EAR_Y), (x0, P.LID_EAR_Y)]
+    pts = [(x0, P.Y_REAR), (x1, P.Y_REAR), (x1, b0), (x2, b0), (x2, b1), (x1, b1), (x1, P.Y_FRONT - g), (P.LID_INNER_X, P.Y_FRONT - g)]
+    if side > 0:                             # covers the servo right up to the thin part of the ear
+        y1, x3 = P.SERVO_Y + P.SERVO_HALF_L - g, P.CHANNEL_X + P.WALL + g
+        pts += [(P.LID_INNER_X, y1), (x3, y1), (x3, P.LID_EAR_Y), (x0, P.LID_EAR_Y)]
+    else:
+        pts += [(P.LID_INNER_X, P.LID_EAR_Y), (x0, P.LID_EAR_Y)]
     return [(side * x, y) for x, y in pts]
 
 
@@ -212,12 +251,12 @@ def build_lid(side):
     face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, P.Z_DECK) for x, y in lid_outline(side)], close=True))
     lid = bd.Solid.extrude(face, bd.Vector(0, 0, P.LID_T))
     for x, y in P.LID_SCREWS:
-        lid = lid + rod_z(P.LUG_R, side * x, y, P.Z_DECK, P.Z_TOP)
+        lid = lid + (_lug(side, x, y, P.Z_DECK, P.Z_TOP) if y < P.REAR_Y else rod_z(P.LUG_R, side * x, y, P.Z_DECK, P.Z_TOP))
     if side < 0:
-        lid = lid - span(*P.LINK_SLOT, (0, P.FAR))
-        for s in SIDES:
-            lid = lid - rod_z(P.DRIVER_R, P.SWITCH_AT[0], P.SWITCH_AT[1] + s * P.SWITCH_PITCH, 0, P.FAR)
-    lid = round_inside_corners(solid(lid), P.LID_CORNER_R)
+        lid = lid - span(*P.LEVER_SLOT, (0, P.FAR))
+    lid = blend(solid(lid), P.LID_CORNER_R, lambda c: abs(c.Z - (P.Z_DECK + P.Z_TOP) / 2) < P.RUN)
+    if side < 0:
+        lid = lid - _peg()
     for s, x, y, z in _pads():
         if s == side:
             lid = lid + span(_sx(s, *x), y, (z, P.Z_DECK))
@@ -280,11 +319,13 @@ def _with_wings(plate, pts, n):
     return solid(whole)
 
 
+def _peg():
+    (hx, hy), x = P.TAB_PEG, P.SWITCH_AT[0]
+    peg = span((x - hx, x + hx), (P.TAB_Y - hy, P.TAB_Y + hy), (P.Z_DECK, P.Z_TOP))
+    return peg.fillet(P.ROOT_R, peg.edges().filter_by(bd.Axis.Z))
+
+
 def build_link():
-    """Red pull tab pushed on the switch lever; it stands where the real robot's red link plug does. The bore runs through, so the lever shows."""
-    x, y, z = P.SWITCH_AT[0], P.SWITCH_AT[1] - P.LEVER_Y * P.LEVER_SIGN, P.SWITCH_AT[2]
-    hx, hy, h = P.TAB_HALF
-    z0 = z + P.TAB_Z0
-    tab = span((x - hx, x + hx), (y - hy, y + hy), (z0, z0 + h))
-    lx, ly = P.LEVER_HALF
-    return solid(tab - span((x - lx, x + lx), (y - ly, y + ly), (z0 - 1, z0 + h + 1)))
+    """Red guard pressed into the lid ahead of the switch lever, where the real robot's red link plug stands."""
+    (hx, hy, h), x = P.TAB_HALF, P.SWITCH_AT[0]
+    return solid(span((x - hx, x + hx), (P.TAB_Y - hy, P.TAB_Y + hy), (P.Z_TOP, P.Z_TOP + h)) + _peg())

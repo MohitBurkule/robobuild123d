@@ -237,7 +237,9 @@
     0,
     90,
     0
-   ]
+   ],
+   "retained": "clamp",
+   "retained_reason": "threaded on the stud and tightened against the ear, with thread glue"
   },
   {
    "id": "nut_r",
@@ -252,7 +254,9 @@
     0,
     90,
     0
-   ]
+   ],
+   "retained": "clamp",
+   "retained_reason": "threaded on the stud and tightened against the ear, with thread glue"
   },
   {
    "id": "wm_stator",
@@ -392,7 +396,7 @@
    "kind": "locking_bar",
    "material": "petg",
    "process": "fdm",
-   "color": "#d23a2a",
+   "color": "#19b34a",
    "label": "Blade lock, removed before a fight",
    "shape": {
     "type": "model",
@@ -487,7 +491,7 @@
   },
   {
    "id": "hub_rear_l",
-   "kind": "other",
+   "kind": "pulley",
    "material": "nylon",
    "process": "fdm",
    "color": "#f47a1c",
@@ -635,7 +639,7 @@
   },
   {
    "id": "hub_rear_r",
-   "kind": "other",
+   "kind": "pulley",
    "material": "nylon",
    "process": "fdm",
    "color": "#f47a1c",
@@ -749,7 +753,7 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    25.5,
+    26.3,
     -22.4,
     6.75
    ],
@@ -767,13 +771,13 @@
    "catalog": "bbb_ant_esc",
    "at": [
     28.7,
-    -7.3,
+    -7.35,
     6.25
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "retained": "clamp",
    "retained_reason": "boxed in by printed walls, a lid rib presses on it"
@@ -784,7 +788,7 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     -22.5,
-    14.0,
+    8.0,
     15.8
    ],
    "rot": [
@@ -807,7 +811,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#c8202a",
-   "label": "Red pull tab on the switch, where the real robot has its link plug",
+   "label": "Red guard fin ahead of the switch lever, where the real robot has its link plug",
    "shape": {
     "type": "model",
     "file": "src/build_sawcon.py",
@@ -982,8 +986,8 @@
    "designation": "M3x10",
    "at": [
     -21.6,
-    48.3944,
-    7.2
+    47.2123,
+    9.2
    ],
    "dir": [
     -0.0,
@@ -1167,8 +1171,8 @@
    "designation": "M3x10",
    "at": [
     21.6,
-    48.3944,
-    7.2
+    47.2123,
+    9.2
    ],
    "dir": [
     -0.0,
@@ -1204,7 +1208,7 @@
    "designation": "M2x6",
    "at": [
     -22.5,
-    6.5,
+    0.5,
     18.05
    ],
    "dir": [
@@ -1235,14 +1239,18 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "reason": "both ears lie flat on their posts under the heads; the side faces only locate the switch"
+   "reason": "both ears lie flat on their posts under the heads; the side faces only locate the switch",
+   "access_before": [
+    "lid_l",
+    "link_tab"
+   ]
   },
   {
    "id": "f_switch_2",
    "designation": "M2x6",
    "at": [
     -22.5,
-    21.5,
+    15.5,
     18.05
    ],
    "dir": [
@@ -1273,11 +1281,15 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "reason": "both ears lie flat on their posts under the heads; the side faces only locate the switch"
+   "reason": "both ears lie flat on their posts under the heads; the side faces only locate the switch",
+   "access_before": [
+    "lid_l",
+    "link_tab"
+   ]
   },
   {
    "id": "f_stator_1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     9.4,
     -40.818,
@@ -1295,7 +1307,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1312,7 +1324,7 @@
   },
   {
    "id": "f_stator_2",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     9.4,
     -47.182,
@@ -1330,7 +1342,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1347,7 +1359,7 @@
   },
   {
    "id": "f_stator_3",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     9.4,
     -47.182,
@@ -1365,7 +1377,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1382,7 +1394,7 @@
   },
   {
    "id": "f_stator_4",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     9.4,
     -40.818,
@@ -1400,7 +1412,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1522,14 +1534,14 @@
    "slack_mm": 8,
    "via": [
     [
-     11.0,
-     1.5,
-     9.0
+     11.3,
+     -6.5,
+     5.6
     ],
     [
-     -11.0,
-     1.5,
-     9.0
+     -11.3,
+     -6.5,
+     5.6
     ]
    ]
   },
@@ -1567,9 +1579,9 @@
    "external": true,
    "via": [
     [
-     5.4,
-     9.4,
-     16.5
+     -5.0,
+     5.7,
+     11.0
     ],
     [
      -4.0,
@@ -1582,9 +1594,14 @@
      34.0
     ],
     [
-     -1.2,
+     3.4,
+     -14.0,
+     32.4
+    ],
+    [
+     3.4,
      -26.0,
-     41.0
+     34.8
     ]
    ],
    "rotor_ok": "phase leads loop round the arm's spool and are taped along the arm, so they swing with it",
@@ -1682,9 +1699,9 @@
   },
   {
    "a": "link_tab",
-   "b": "switch",
+   "b": "lid_l",
    "method": "press_fit",
-   "reason": "tab pushed over the switch lever so the switch can be pulled off without a tool",
+   "reason": "peg pressed into the lid; the fin keeps the floor and other robots off the switch lever",
    "interference_mm": 0.05
   },
   {
@@ -1978,9 +1995,30 @@
    ],
    "r_mm": 2.5,
    "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "link_tab",
+   "near": [
+    -22.5,
+    15.8,
+    21.0
+   ],
+   "r_mm": 4.0,
+   "reason": "shoulder that sits flat on the lid; a fillet there would hold it off its seat"
   }
  ],
  "teardown": [
+  {
+   "parts": [
+    "servo",
+    "pinion"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
   {
    "parts": [
     "arm"

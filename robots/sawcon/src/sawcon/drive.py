@@ -30,7 +30,7 @@ def build_hub(front, side):
     if front:
         h = h - rod_x(P.SHAFT_R + P.RUN, x0 - 2, x1 + 1, y, z) - rod_x(P.AXLE_POCKET_R, x1 - P.AXLE_POCKET, x1 + 1, y, z)
     else:       # catalog shaft: 3 mm round with a flat above the axis
-        h = h - (rod_x(P.SHAFT_R, x0 - 2, P.SHAFT_END, y, z) & span((0, P.FAR), (y - r, y + r), (z - r, z + P.D_FLAT)))
+        h = h - (rod_x(P.SHAFT_R - P.PRESS, x0 - 2, P.SHAFT_END, y, z) & span((0, P.FAR), (y - r, y + r), (z - r, z + P.D_FLAT - P.PRESS)))
     return _side(solid(h), side)
 
 

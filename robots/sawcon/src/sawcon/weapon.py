@@ -25,6 +25,14 @@ def _mesh_deg():
     return math.degrees(math.atan2(P.SERVO_Z - P.PIVOT_Z, P.PINION_Y - P.PIVOT_Y))
 
 
+def _lead_channel():
+    """Open channel in the arm's inner face from its window into the motor cup, for the motor leads."""
+    width, (y0, z0) = P.ARM_LEAD
+    n = math.hypot(P.HUB_Y - y0, P.HUB_Z - z0)
+    u, v = (P.HUB_Y - y0) / n * width / 2, (P.HUB_Z - z0) / n * width / 2
+    return slab_x([(y0 - v, z0 + u), (y0 + v, z0 - u), (P.HUB_Y + v, P.HUB_Z - u), (P.HUB_Y - v, P.HUB_Z + u)], P.ARM_X[0] - 1, P.ARM_X[1] - P.ARM_WEB)
+
+
 def build_arm():
     x0, x1 = P.ARM_X
     py, pz, hy, hz = P.PIVOT_Y, P.PIVOT_Z, P.HUB_Y, P.HUB_Z
@@ -33,7 +41,7 @@ def build_arm():
     arm = beam + rod_x(P.HEAD_R, x0, P.HEAD_X1, hy, hz)
     arm = blend(arm, 3.0, lambda c: math.hypot(c.Y - hy, c.Z - hz) < P.HEAD_R + 1 and c.X < x1)
     window = slab_x(P.ARM_WINDOW, x0 - 1, x1 - P.ARM_WEB, fillet=P.ROOT_R)
-    arm = arm - window - rod_x(P.CUP_R, x0 - 1, P.HEAD_X1 - P.CUP_FLOOR, hy, hz)
+    arm = arm - window - _lead_channel() - rod_x(P.CUP_R, x0 - 1, P.HEAD_X1 - P.CUP_FLOOR, hy, hz)
     arm = arm + solid(gear_x(P.ARM_TEETH, x0, x1, py, pz, _mesh_deg(), False)) + rod_x(P.SPOOL_R, P.SPOOL_X0, x0, py, pz)
     arm = arm - rod_x(P.PIN_R + P.RUN, -P.FAR, P.FAR, py, pz) - rod_x(P.WM_SHAFT_R, 0, P.FAR, hy, hz)
     ly, lz = P.LOCK_POST

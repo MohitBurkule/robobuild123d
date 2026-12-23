@@ -121,22 +121,3 @@ def _inside_corner(part, edge):
     b = t.cross(n)
     ring = PROBE_PHASE + 2 * math.pi * np.arange(PROBES) / PROBES
     return 2 * sum(part.is_inside(p + n * (PROBE_R * math.cos(a)) + b * (PROBE_R * math.sin(a))) for a in ring) > PROBES + 2
-
-
-def round_inside_corners(plate, radius):
-    """Round every inside corner of a flat z-extruded plate (a laser or router leaves one anyway)."""
-    done = set()
-    while True:
-        todo = None
-        for e in plate.edges().filter_by(bd.Axis.Z).filter_by(bd.GeomType.LINE):
-            c = e.center()
-            key = (round(c.X, 2), round(c.Y, 2))
-            ring = [bd.Vector(c.X + PROBE_R * math.cos(a), c.Y + PROBE_R * math.sin(a), c.Z)
-                    for a in PROBE_PHASE + 2 * math.pi * np.arange(PROBES) / PROBES]
-            if key not in done and sum(plate.is_inside(q) for q in ring) * 4 == 3 * PROBES:
-                todo = (key, e)
-                break
-        if todo is None:
-            return plate
-        done.add(todo[0])
-        plate = plate.fillet(radius, [todo[1]])
