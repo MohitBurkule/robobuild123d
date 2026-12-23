@@ -1,0 +1,150 @@
+{
+ "spec": "/home/user/robobuild123d/robots/rammstein/spec.json",
+ "rendered_at": 1798058845.8126984,
+ "bodies": [
+  "core",
+  "bumper",
+  "pod_r",
+  "pod_l",
+  "top_plate",
+  "bottom_plate",
+  "ramp",
+  "battery",
+  "esc",
+  "switch",
+  "motor_fr",
+  "wheel_fr",
+  "pad_fr",
+  "pad_fr_low",
+  "motor_fl",
+  "wheel_fl",
+  "pad_fl",
+  "pad_fl_low",
+  "motor_rr",
+  "wheel_rr",
+  "pad_rr",
+  "pad_rr_low",
+  "motor_rl",
+  "wheel_rl",
+  "pad_rl",
+  "pad_rl_low",
+  "nut_s0",
+  "nut_s1",
+  "nut_s2",
+  "nut_s3",
+  "nut_s4",
+  "nut_s5",
+  "nut_s6",
+  "nut_s7",
+  "nut_s8",
+  "nut_s9",
+  "nut_s10",
+  "nut_s11",
+  "insert_swf",
+  "insert_swr",
+  "insert_r0",
+  "insert_r1",
+  "insert_tab_r",
+  "insert_l0",
+  "insert_l1",
+  "insert_tab_l",
+  "logo",
+  "logo_ink",
+  "title",
+  "title_ink",
+  "bolt_s0",
+  "bolt_s1",
+  "bolt_s2",
+  "bolt_s3",
+  "bolt_s4",
+  "bolt_s5",
+  "bolt_s6",
+  "bolt_s7",
+  "bolt_s8",
+  "bolt_s9",
+  "bolt_s10",
+  "bolt_s11",
+  "bolt_swf",
+  "bolt_swr",
+  "bolt_ramp_r0",
+  "bolt_ramp_r1",
+  "bolt_tab_r",
+  "bolt_ramp_l0",
+  "bolt_ramp_l1",
+  "bolt_tab_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -15.75,
+    10.25,
+    1.0
+   ],
+   "to": [
+    -1.8369701987210297e-16,
+    20.0,
+    -1.5499999999999998
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    0.0,
+    23.0,
+    -1.5499999999999998
+   ],
+   "to": [
+    23.35,
+    3.2499999999999987,
+    3.5
+   ]
+  },
+  "w_fr": {
+   "from": [
+    0.34999999999999964,
+    -4.749999999999998,
+    3.5
+   ],
+   "to": [
+    8.67,
+    23.0,
+    0.0
+   ]
+  },
+  "w_rr": {
+   "from": [
+    0.34999999999999964,
+    -4.749999999999998,
+    3.5
+   ],
+   "to": [
+    8.67,
+    -24.5,
+    0.0
+   ]
+  },
+  "w_fl": {
+   "from": [
+    23.35,
+    -4.750000000000002,
+    3.5
+   ],
+   "to": [
+    -8.67,
+    23.0,
+    0.0
+   ]
+  },
+  "w_rl": {
+   "from": [
+    23.35,
+    -4.750000000000002,
+    3.5
+   ],
+   "to": [
+    -8.67,
+    -24.5,
+    0.0
+   ]
+  }
+ }
+}

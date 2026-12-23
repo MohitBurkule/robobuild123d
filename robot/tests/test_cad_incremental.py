@@ -29,6 +29,9 @@ def tmp_cache(tmp_path, monkeypatch):
 def _norm(rep):
     d = rep.to_dict()
     d.pop("timings_s", None)
+    for g in (d.get("groups") or {}).values():  # wall times and ran/cached provenance differ run to run by design
+        g.pop("time_s", None)
+        g.pop("how", None)
     return json.dumps(d, sort_keys=True, default=str)
 
 
@@ -66,3 +69,18 @@ def test_incremental_equals_full_and_reuses(tmp_cache):
     r3, st3 = incremental.verify_incremental(spec_mod.Spec(d3, T), opts)
     assert _norm(r3) == _norm(_full(spec_mod.Spec(d3, T), opts))
     assert not st3["reused"]
+
+
+def test_ctx_bytes_stable_for_equal_sets_in_any_order():
+    """An equal set built in another order (e.g. internal's invalid_solids) must give the same group key bytes."""
+    from types import SimpleNamespace
+
+    a, b = set(), set()
+    for x in ("chassis_top", "battery", "wedge", "bolt_wl"):
+        a.add(x)
+    for x in ("bolt_wl", "wedge", "battery", "chassis_top"):
+        b.add(x)
+    ka = incremental._ctx_bytes(SimpleNamespace(invalid_solids=a, metrics={"m": {1, 2}}))
+    kb = incremental._ctx_bytes(SimpleNamespace(invalid_solids=b, metrics={"m": {2, 1}}))
+    assert ka == kb
+    assert ka != incremental._ctx_bytes(SimpleNamespace(invalid_solids=a | {"esc"}, metrics={"m": {1, 2}}))
