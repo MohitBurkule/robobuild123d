@@ -1,0 +1,84 @@
+"""Swinging arm: gear sector, printed beam, steel-look hammer plate, and the hooked blade with its cap and lock pin.
+
+Outlines are written in the photo pose (arm lying back) and turned up into the stowed pose by `_stowed`."""
+
+from __future__ import annotations
+
+import math
+
+import build123d as bd
+
+from . import params as P
+from .shapes import blend, gear_x, rod_x, slab_x, solid, span
+
+
+def _stowed(s):
+    """Quarter turn about the pivot: the size-check pose."""
+    return s.rotate(bd.Axis((0, P.PIVOT_Y, P.PIVOT_Z), (1, 0, 0)), -P.STOW)
+
+
+def build_arm():
+    y, z, x = P.PIVOT_Y, P.PIVOT_Z, (P.ARM_X0, P.ARM_X1)
+    arm = slab_x(P.ARM_OUTLINE, *x, fillet=P.ARM_EDGE_R)
+    arm = arm + gear_x(*x, y, z, P.ARM_TEETH, P.GEAR_M, P.CONTACT, sector=P.SECTOR, root_r=P.HUB_R)
+    arm = blend(solid(arm), P.ROOT_R, lambda c: P.HUB_R - 1 < math.hypot(c.Y - y, c.Z - z) < P.HUB_R + 2 and c.Y < y - P.HUB_R / 2)
+    arm = arm - rod_x(P.PIN_D / 2 + P.RUN, *(v for v in (P.ARM_X0 - 1, P.ARM_X1 + 1)), y, z)
+    arm = arm - rod_x(P.LOCK_R + P.FIT, P.ARM_X0 - 1, P.ARM_X1 + 1, *P.LOCK_AT)
+    return _stowed(solid(arm))
+
+
+def build_hammer():
+    """Cut plate on the arm's right side: motor mount, and the spike that lands on the opponent."""
+    h = slab_x(P.HP_OUTLINE, *P.HP_X, fillet=P.ARM_EDGE_R / 2) + rod_x(P.HP_HEAD_R, *P.HP_X, P.HEAD_Y, P.HEAD_Z)
+    h = h - rod_x(P.MOTOR_SHAFT_R, P.HP_X[0] - 1, P.HP_X[1] + 1, P.HEAD_Y, P.HEAD_Z)
+    h = h - rod_x(P.LOCK_R + P.FIT, P.HP_X[0] - 1, P.HP_X[1] + 1, *P.LOCK_AT)
+    return _stowed(solid(h))
+
+
+def build_pinion():
+    x0, y, z = P.ARM_X0, P.AM_Y, P.AM_Z
+    g = gear_x(x0, P.ARM_X1, y, z, P.PINION_TEETH, P.GEAR_M, P.CONTACT + 180 + 180 / P.PINION_TEETH) + rod_x(P.PINION_HUB_R, P.ARM_X1, P.PINION_X1, y, z)
+    tip = P.AM_FACE_X - P.N10_SHAFT - 2 * P.FIT
+    flat = span((-P.FAR, P.FAR), (y - z, y + z), (0, z + P.D_FLAT))
+    return solid(g - (rod_x(P.AXLE_D / 2, tip, P.FAR, y, z) & flat))
+
+
+def build_pin():
+    return rod_x(P.PIN_D / 2, P.CHEEK_L_X[0], P.CHEEK_R_X[1], P.PIVOT_Y, P.PIVOT_Z)
+
+
+def ears():
+    """(y, z) of the four cap screws about the spin axis, photo pose."""
+    return [(P.EAR_R * math.cos(a), P.EAR_R * math.sin(a)) for a in (math.radians(P.EAR_PHASE + 360 * i / P.EAR_N) for i in range(P.EAR_N))]
+
+
+def _at_axis(s):
+    """Blade frame: the origin is on the spin axis."""
+    return s.rotate(bd.Axis.X, -P.STOW)
+
+
+def build_blade():
+    y, z = P.BLADE_OUTLINE[0]
+    k = P.BLADE_REACH / math.hypot(y, z)
+    b = slab_x([(y * k, z * k), *P.BLADE_OUTLINE[1:]], 0, P.BLADE_T, fillet=P.BLADE_EDGE_R)
+    for q in ears():
+        b = b + rod_x(P.EAR_BOSS_R, 0, P.BLADE_T, *q)
+    b = b - slab_x(P.BLADE_WINDOW, -1, P.BLADE_T + 1, fillet=P.WINDOW_EDGE_R) - rod_x(P.MOTOR_SHAFT_R / 2 + P.FIT, -1, P.BLADE_T + 1, 0, 0)
+    return _at_axis(solid(b))
+
+
+def build_cap():
+    """Printed four-eared cap that backs the blade."""
+    c = rod_x(P.CAP_R, 0, P.CAP_T, 0, 0)
+    for q in ears():
+        n = P.EAR_BOSS_R / P.EAR_R
+        c = c + rod_x(P.EAR_BOSS_R, 0, P.CAP_T, *q) + slab_x([(-q[1] * n, q[0] * n), (q[0] - q[1] * n, q[1] + q[0] * n), (q[0] + q[1] * n, q[1] - q[0] * n), (q[1] * n, -q[0] * n)], 0, P.CAP_T)
+    c = blend(solid(c), P.ROOT_R, lambda e: P.CAP_R / 2 < math.hypot(e.Y, e.Z) < P.EAR_R)
+    return _at_axis(solid(c - rod_x(P.MOTOR_SHAFT_R / 2 + P.FIT, -1, P.CAP_T + 1, 0, 0)))
+
+
+def build_lock():
+    """Pin through plate, arm and blade window."""
+    head = P.HP_X[1] + P.FIT
+    s = rod_x(P.LOCK_R, P.BLADE_X0 - P.CAP_T - 1, head, *P.LOCK_AT) + rod_x(P.LOCK_HEAD_R, head, head + P.LOCK_HEAD_T, *P.LOCK_AT)
+    return _stowed(solid(s))

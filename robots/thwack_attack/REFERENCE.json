@@ -4,7 +4,7 @@
  "weapon": {
   "kind": "disc",
   "axis": "x",
-  "teeth": 2
+  "teeth": 1
  },
  "photos": [
   "thwack_attack.aws74.webp",
@@ -13,14 +13,22 @@
  ],
  "view": {
   "thwack_attack.aws74.webp": "front_right_iso",
-  "thwack_attack.aws76.webp": "rear_left_iso",
+  "thwack_attack.aws76.webp": "front_left_iso",
   "thwack_attack.aws77.webp": "front_left_iso"
  },
- "elevation": {
-  "thwack_attack.aws76.webp": 45,
-  "thwack_attack.aws77.webp": 45
- },
  "view_source": {
-  "thwack_attack.aws74.webp": "user camera pick (azimuth 45, elevation 45); replaces the automatic label"
+  "thwack_attack.aws74.webp": "user camera pick (azimuth 45, elevation 45); replaces the automatic label",
+  "thwack_attack.aws76.webp": "camera solve over 60 landmarks in all three photos (pose/cameras.json): azimuth 61 deg on the left of the nose; forks and wedge plate face the camera, so rear_left was wrong"
+ },
+ "pose": {
+  "thwack_attack.aws74.webp": {
+   "arm": 90
+  },
+  "thwack_attack.aws76.webp": {
+   "arm": 90
+  },
+  "thwack_attack.aws77.webp": {
+   "arm": 90
+  }
  }
 }
