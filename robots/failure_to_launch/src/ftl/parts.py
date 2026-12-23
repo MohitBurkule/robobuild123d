@@ -55,12 +55,13 @@ def tangent_lug(r, base):
 
 # ------------------------------------------------------------------------------------------------ chassis
 def prong():
-    """Right wedge prong: straight taper from the root section to the tip section."""
-    def section(y, x, z0, z1):
-        pts = [(x[0], y, z0), (x[1], y, z0), (x[1], y, z1), (x[0], y, z1)]
+    """Right wedge prong: straight taper from root to tip; the belly is level along the plate, then drops to the floor."""
+    def section(y, x, z1):
+        pts = [(x[0], y, 0), (x[1], y, 0), (x[1], y, z1), (x[0], y, z1)]
         return bd.make_face(bd.Polyline(*pts, close=True))
-    return bd.loft([section(P.PRONG_Y0, P.PRONG_ROOT_X, P.BELLY_Z, P.PRONG_ROOT_Z),
-                    section(P.PRONG_Y1, P.PRONG_TIP_X, P.TIP_GAP, P.PRONG_TIP_Z)], ruled=True)
+    wedge = bd.loft([section(P.PRONG_Y0, P.PRONG_ROOT_X, P.PRONG_ROOT_Z), section(P.PRONG_Y1, P.PRONG_TIP_X, P.PRONG_TIP_Z)], ruled=True)
+    under = [(P.PRONG_Y0, 0), (P.PRONG_Y1, 0), (P.PRONG_Y1, P.TIP_GAP), (P.PLATE_Y1, P.BELLY_Z), (P.PRONG_Y0, P.BELLY_Z)]
+    return wedge - profile(under, 0, 2 * P.PLATE_HW)
 
 
 def knuckle(x):
@@ -76,73 +77,114 @@ def body():
     out += span(-P.POD_HW, P.POD_HW, P.POD_Y1 - P.EPS, P.PLATE_Y1, P.BELLY_Z, P.PLATE_TOP)
     out += span(-P.PLATE_HW, P.PLATE_HW, P.PLATE_Y0, P.PLATE_Y1, P.BELLY_Z, P.PLATE_TOP)
     out += span(-P.BAT_L / 2 - P.RIB, P.BAT_L / 2 + P.RIB, P.POD_Y0, P.BAT_Y1 + P.RIB, P.POD_TOP - P.EPS, P.BAT_ROOF)
+    out = out.clean()
+    corners = [(s * (P.BAT_L / 2 + P.RIB), P.WALL_Y1) for s in (1, -1)]
+    seams = [e for e in out.edges().filter_by(bd.Axis.Z) if e.bounding_box().max.Z < P.BAT_ROOF + P.FIT
+             and any(math.dist((e.center().X, e.center().Y), c) < P.FIT for c in corners)]
+    out = out.solids()[0].fillet(P.BLEND, seams)
+    y1 = P.BAT_Y1 + P.RIB
+    steps = [e for e in along_x(out, P.POD_TOP) if min(abs(e.center().Y - y) for y in (P.WALL_Y1, y1)) < P.FIT]      # pod top to rear wall and bay
+    steps += [e for e in out.edges().filter_by(bd.Axis.Y) if abs(e.center().Z - P.POD_TOP) < P.FIT and P.WALL_Y1 < e.center().Y < y1]
+    steps += [e for e in along_x(out, P.PLATE_TOP) if abs(e.center().Y - P.POD_Y1) < P.FIT]            # plate to pod front
+    steps += [e for e in out.edges().filter_by(bd.Axis.Z) if abs(e.center().Y - P.PLATE_Y0) < P.FIT and abs(abs(e.center().X) - P.POD_HW) < P.FIT]
+    out = out.fillet(P.BLEND, steps)
     out += both(prong())
     for x in P.KNUCKLES:
         out += both(knuckle(x))
     return out
 
 
-def hatch_plan(gap, z0, z1):
-    """Outline of the belly hatch, grown by `gap`."""
-    face = bd.RectangleRounded(2 * (P.HATCH_HX + gap), P.BAT_Y1 - P.BAT_Y0 + 2 * (P.HATCH_LIP + gap), P.BLEND)
-    return bd.Pos(0, P.BAT_Y, z0) * bd.extrude(face, z1 - z0)
+def hatch_box(gap, z0, z1, x_end):
+    """Belly cover grown by `gap`: plate from side to side with an ear each side for the front screw, inside corners round."""
+    y0, y1 = P.BAT_Y0 - P.HATCH_LIP - gap, P.HATCH_Y1 + gap
+    ear = bd.Pos(0, P.EAR_Y1 + gap - P.EAR_HX) * bd.RectangleRounded(2 * (P.EAR_HX + gap), 2 * P.EAR_HX, 2 * P.BLEND)
+    plan = bd.Pos(0, (y0 + y1) / 2) * bd.Rectangle(2 * x_end, y1 - y0)
+    plan = (plan + [bd.Pos(s * P.EAR_AT) * ear for s in (1, -1)]).face()
+    roots = [v for v in plan.vertices() if abs(v.Y - y1) < P.FIT / 2 and abs(v.X) < x_end - P.FIT]
+    return bd.Pos(0, 0, z0) * bd.extrude(plan.fillet_2d(P.BLEND, roots), z1 - z0)
+
+
+def top_rim(part, z, x_end):
+    """Edges of the upper face, without the two ends at the pod sides."""
+    return [e for e in part.edges() if abs(e.bounding_box().min.Z - z) < P.FIT / 2 and abs(e.center().X) < x_end - P.FIT]
 
 
 def hatch_screws(r, z0, z1):
-    return both(rod_z(r, z0, z1, P.HATCH_SCREW_X, P.BAT_Y))
+    out = bd.Part()
+    for x, y in P.HATCH_SCREWS:
+        out += rod_z(r, z0, z1, x, y)
+    return both(out)
+
+
+def along_x(part, z):
+    """Edges parallel to X at height z."""
+    return [e for e in part.edges().filter_by(bd.Axis.X) if abs(e.center().Z - z) < P.FIT / 2]
 
 
 def battery_cut():
     """Bay for the pack standing on edge behind the motors, loaded from below; hole in its roof for the leads."""
-    hx = P.BAT_L / 2 + P.FIT
-    cut = soft(span(-hx, hx, P.BAT_Y0, P.BAT_Y1, 0, P.BAT_Z1), P.POCKET, bd.Axis.Z)
-    cut += hatch_plan(P.FIT, 0, P.BAT_Z0)
-    cut += hatch_screws(P.M2_TAP / 2, 0, P.BELLY_Z + P.HATCH_SCREW_L + P.RUN)
+    hx = P.BAT_L / 2 + P.BAT_ROOM
+    cut = soft(span(-hx, hx, P.BAT_Y0, P.BAT_Y1, 0, P.BAT_Z1), P.BLEND, bd.Axis.Z)
     lead = span(-P.LEAD_HX, P.LEAD_HX, P.BAT_Y0 + P.HATCH_T, P.BAT_Y1 - P.RIB, P.BAT_Z, P.BAT_ROOF + P.EPS)
     return cut + soft(lead, P.BLEND, bd.Axis.Z)
 
 
+def cover_cut():
+    """Seat of the belly cover with a round inner edge, and its screw pilots."""
+    x_end = P.POD_HW + P.RUN
+    seat = hatch_box(P.FIT, -P.BELLY_Z, P.BAT_Z0, x_end).solids()[0]
+    seat = seat.fillet(P.BLEND, top_rim(seat, P.BAT_Z0, x_end))
+    return seat + hatch_screws(P.M2_TAP / 2, 0, P.BELLY_Z + P.HATCH_SCREW_L + P.RUN)
+
+
 def hatch():
-    """Belly hatch under the battery, two counterbored screws."""
-    out = hatch_plan(0, P.BELLY_Z, P.BAT_Z0)
-    out -= hatch_screws(P.M2_CLEAR / 2, 0, P.BAT_Z0 + P.EPS) + hatch_screws(P.M2_CBORE_R, 0, P.BELLY_Z + P.M2_CBORE)
+    """Belly cover: closes the battery bay and presses the gearmotors into their seats. Four countersunk screws."""
+    plate = hatch_box(0, P.BELLY_Z, P.BAT_Z0, P.POD_HW).solids()[0]
+    out = plate.chamfer(P.BLEND + P.FIT, None, top_rim(plate, P.BAT_Z0, P.POD_HW))
+    pad = span(P.MOTOR_BACK + P.RIB, P.POD_HW, P.AXLE_Y - P.PAD_HY, P.AXLE_Y + P.PAD_HY, P.BAT_Z0 - P.EPS, P.AXLE_Z - P.MOTOR_H / 2 + P.SQUEEZE)
+    out = (out + both(pad)).clean().solids()[0]
+    feet = [e for e in out.edges() if abs(e.center().Z - P.BAT_Z0) < P.FIT / 2 and abs(e.center().Y - P.AXLE_Y) < P.PAD_HY + P.FIT
+            and abs(e.center().X) < P.POD_HW - P.FIT]
+    out = out.fillet(P.BLEND, feet)
+    out -= hatch_screws(P.M2_CLEAR / 2, 0, P.BAT_Z0 + P.EPS)
+    for x, y in P.HATCH_SCREWS:
+        cone = bd.Pos(x, y, P.BELLY_Z + P.M2_CSK / 2) * bd.Cone(P.M2_CSK_R, P.M2_CSK_R - P.M2_CSK, P.M2_CSK)
+        out -= both(cone)
     return one(out)
 
 
-def esc_tray():
-    """Shallow tray for the board on the left half of the pod top; both ends stay open for the wires."""
-    x0, x1 = P.ESC_X - P.ESC_L / 2 - P.FIT, P.ESC_X + P.ESC_L / 2 + P.EPS
-    y0, y1 = P.ESC_Y - P.ESC_W / 2 - P.FIT, P.ESC_Y + P.ESC_W / 2 + P.FIT
-    z0, z1 = P.POD_TOP - P.EPS, P.ESC_Z
-    ribs = span(P.ESC_X - P.ESC_L / 4, P.ESC_X + P.ESC_L / 4, y1, P.POD_Y1, z0, z1) + span(x0 - P.RIB, x0, P.ESC_Y - P.RIB, P.ESC_Y + P.RIB, z0, z1)
-    return ribs, soft(span(x0, x1, y0, y1, P.ESC_TRAY, z1 + P.ESC_H), P.POCKET, bd.Axis.Z)
+def esc_rail():
+    """Rib at the outer end of the board on the left half of the pod top; the battery bay is behind it."""
+    x0 = P.ESC_X - P.ESC_L / 2 - P.FIT
+    return span(x0 - P.RIB, x0, P.ESC_Y - P.RIB, P.ESC_Y + P.RIB, P.POD_TOP - P.EPS, P.ESC_Z)
 
 
 def motor_cut():
-    """Right motor pocket, open at the pod side: the gearmotor slides in along X."""
-    x0 = P.MOTOR_BACK - P.POCKET
-    half = (0, P.MOTOR_W / 2 + P.FIT, P.MOTOR_H / 2 + P.FIT)
-    box = span(x0, P.PLATE_HW + P.RUN, P.AXLE_Y - half[1], P.AXLE_Y + half[1], P.AXLE_Z - half[2], P.AXLE_Z + half[2])
-    return soft(box, P.POCKET, bd.Axis.X)
+    """Tunnel across the pod for both gearmotors, open to the belly cover: they go in from below, shafts through the open sides."""
+    hy = P.MOTOR_W / 2 + P.FIT
+    box = span(-P.PLATE_HW - P.RUN, P.PLATE_HW + P.RUN, P.AXLE_Y - hy, P.AXLE_Y + hy, 0, P.AXLE_Z + P.MOTOR_H / 2)
+    return box.solids()[0].fillet(P.POCKET, along_x(box, P.AXLE_Z + P.MOTOR_H / 2))
 
 
 def wire_well():
-    """Shaft between the two motors, open to the pod top and forward into the bay."""
-    hx = P.MOTOR_BACK
-    y0, y1 = P.AXLE_Y - P.MOTOR_W / 2, P.AXLE_Y + P.MOTOR_W / 2
-    cut = soft(span(-hx, hx, y0, y1, P.AXLE_Z - P.MOTOR_H / 2, P.POD_TOP + P.RUN * 9), P.BLEND, bd.Axis.Z)
-    return cut + span(0, hx, y1 - P.EPS * 4, P.POD_Y1 + P.EPS, P.AXLE_Z, P.POD_TOP + P.EPS)
+    """Hole from the gap between the motors up to the pod top."""
+    hx, hy = P.MOTOR_BACK, P.MOTOR_W / 2 - P.EPS
+    return soft(span(-hx, hx, P.AXLE_Y - hy, P.AXLE_Y + hy, P.AXLE_Z, P.POD_TOP + P.RUN), P.BLEND, bd.Axis.Z)
 
 
 def servo_cut():
     """Case pocket through the plate to the deck, slots for both ears, room for the horn."""
-    c, z1 = (P.SERVO_X, P.SERVO_Y), P.SERVO_Z + P.SERVO_W / 2 + P.POCKET
-    case = span(c[0] - P.SERVO_H / 2 - P.FIT, c[0] + P.SERVO_H / 2 + P.POCKET, c[1] - P.SERVO_CASE / 2 - P.POCKET,
-                c[1] + P.SERVO_CASE / 2 + P.POCKET, P.DECK_Z, z1)
-    hx, hy = P.SERVO_EAR_T / 2 + P.FIT, P.SERVO_L / 2 + P.FIT
-    ears = span(P.EAR_X - hx, P.EAR_X + hx, c[1] - hy, c[1] + hy, P.DECK_Z, P.POD_TOP + P.EPS)
+    c, z0, z1 = (P.SERVO_X, P.SERVO_Y), P.DECK_Z - P.BED, P.SERVO_Z + P.SERVO_W / 2 + P.POCKET
+
+    def pocket(box, r):
+        box = soft(box, r, bd.Axis.Z)
+        return box.fillet(P.BLEND, box.edges().group_by(bd.Axis.Z)[0])
+    dx, dy = P.SERVO_H / 2 + P.ROOM, P.SERVO_CASE / 2 + P.ROOM
+    case = pocket(span(c[0] - dx, c[0] + dx, c[1] - dy, c[1] + dy, z0, z1), P.SLOT_R)
+    hx, hy = P.SERVO_EAR_T / 2 + P.FIT, P.SERVO_L / 2 + P.SLOT_EASE
+    ears = pocket(span(P.EAR_X - hx, P.EAR_X + hx, c[1] - hy, c[1] + hy, z0, P.POD_TOP + P.EPS), P.SLOT_R)
     r = P.HORN_R + P.ROLL_R + P.RUN
-    horn = span(P.HORN_X0 - P.RUN, P.HORN_X1 + P.FIT, P.SERVO_OUT_Y - P.HORN_HUB_R - P.RUN, P.SERVO_OUT_Y + r, P.DECK_Z, z1)
+    horn = pocket(span(P.HORN_X0 - P.RUN, P.SERVO_X, P.SERVO_OUT_Y - P.HORN_HUB_R - P.RUN, P.SERVO_OUT_Y + r, z0, z1), P.SLOT_R)
     return case + ears + horn
 
 
@@ -161,7 +203,10 @@ def ear_post():
 
 
 def switch_housing():
-    return span(P.SW_X - P.SW_HX, P.SW_X + P.SW_HX, P.POD_Y1 - P.EPS, P.PRONG_Y0 + P.EPS, P.BELLY_Z, P.SW_TOP)
+    """Tower on the plate, grown out of the pod; its back edge beside the pod runs out in a round."""
+    r, x = P.BLEND, P.POD_HW
+    fill = span(x - P.EPS, x + r, P.SW_BACK - r, P.SW_BACK + P.EPS, P.BELLY_Z, P.SW_TOP) - rod_z(r, 0, P.SW_TOP + P.EPS, x + r, P.SW_BACK - r)
+    return fill + span(P.SW_X - P.SW_HX, P.SW_X + P.SW_HX, P.SW_BACK, P.PRONG_Y0 + P.EPS, P.BELLY_Z, P.SW_TOP)
 
 
 def switch_cut():
@@ -180,11 +225,9 @@ def switch_cut():
 
 def chassis():
     """One yellow print: motor block, rear hinge wall, front plate, two wedge prongs."""
-    ribs, tray = esc_tray()
-    out = body() + ribs + ear_post() + switch_housing()
-    out -= tray
-    out -= battery_cut()
-    out -= both(motor_cut())
+    out = body() + esc_rail() + ear_post() + switch_housing()
+    out -= battery_cut() + cover_cut()
+    out -= motor_cut()
     out -= wire_well()
     out -= servo_cut() + lead_cut()
     out -= switch_cut()
@@ -211,7 +254,7 @@ def flipper_body():
                                     (-P.BAR_HW, P.BAR_U1), close=True))
     out = bd.Pos(0, 0, low) * bd.extrude(plan, P.FLIP_T)
     out += rod_x(P.BARREL_R, -P.BARREL_HW, P.BARREL_HW)
-    out += span(-P.BARREL_HW, P.BARREL_HW, 0, P.BAR_U0 + P.EPS, 0, top)
+    out += profile([(0, top), (0, -P.BARREL_R), (2 * P.BAR_U0, low), (2 * P.BAR_U0, top)], -P.BARREL_HW, P.BARREL_HW)
     out += cam_fin()
     out -= both(rod_z(P.EYE_PEG_R, 0, top + P.EPS, P.EYE_X, P.EYE_U))
     return out - rod_x(P.BORE_R, -P.BARREL_HW - P.EPS, P.BARREL_HW + P.EPS)

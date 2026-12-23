@@ -22,7 +22,7 @@ def size(cid):
 POD_HW, POD_Y0, POD_Y1, POD_TOP = 25.9, -27.0, 3.7, 20.0      # yellow motor block
 WALL_TOP, WALL_Y1 = 28.0, -22.7                               # rear wall that carries the hinge
 HINGE_Y, HINGE_Z = -21.4, 36.0
-PLATE_HW, PLATE_Y0, PLATE_Y1, PLATE_TOP = 31.0, 5.6, 40.5, 5.5             # flat front plate
+PLATE_HW, PLATE_Y0, PLATE_Y1, PLATE_TOP = 31.0, 5.9, 40.5, 5.5             # flat front plate
 PRONG_Y0, PRONG_Y1 = 23.4, 69.3                               # wedge prongs: root and tip
 PRONG_ROOT_X, PRONG_TIP_X = (13.2, 32.5), (10.9, 37.6)        # they flare towards the tip
 PRONG_ROOT_Z, PRONG_TIP_Z = 27.8, 1.4
@@ -35,8 +35,7 @@ FLIP_TOP, FLIP_T = 3.4, 2.5                                   # plate top over t
 TAPE_U = 94.0                                                 # grey tape from here to the stem tip
 EYE_X, EYE_U, EYE_R = 21.5, 22.0, 6.2
 EYE_PEG_R, EYE_PEG_FIT = 2.0, 0.05                            # peg pressed into the plate
-RAISED = 40.0                                                 # flipper angle over rest in the photo
-FLIP_TRAVEL = 45.0
+FLIP_TRAVEL = 40.0                                            # flipper angle over rest in the photo: the top of its stroke
 
 # ------------------------------------------------------------------------------------------------ walls and fits
 BELLY_Z = 1.5
@@ -73,7 +72,9 @@ FLAT_Z, BORE_FIT = 1.0, -0.02                                 # CAT: D flat heig
 # ------------------------------------------------------------------------------------------------ servo in the well
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)                    # L includes the ears
 SERVO_CASE, SERVO_EAR_X, SERVO_EAR_T = 23.0, 6.9, 2.5         # CAT: case length, ear plane, ear thickness
-SERVO_X = 2.0
+SLOT_R, SLOT_EASE = 1.25, 0.66                                             # a round slot end needs this to clear a square ear
+BED, ROOM = 0.5, 0.55                                         # glue bed under the case, room round it for round pocket edges
+SERVO_X = 1.6
 SERVO_Y = POD_Y1 + 1.2 + SERVO_CASE / 2
 SERVO_Z = DECK_Z + SERVO_W / 2
 SERVO_OUT_Y = SERVO_Y - (SERVO_CASE - SERVO_W) / 2            # output shaft at the rear end
@@ -118,14 +119,19 @@ def horn_for(angle):
     return lo
 
 
-HORN_TRAVEL, HORN_RAISED = horn_for(FLIP_TRAVEL), horn_for(RAISED)
+HORN_TRAVEL = horn_for(FLIP_TRAVEL)
 
 # ------------------------------------------------------------------------------------------------ battery, ESC, switch
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-HATCH_T, HATCH_HX, HATCH_LIP = 2.5, 23.5, 0.8                 # belly hatch under the battery
-HATCH_SCREW_X = 19.0
-BAT_Y1 = AXLE_Y - MOTOR_W / 2 - FIT - RIB                     # front of the bay: one wall behind the motors
-BAT_Y0 = BAT_Y1 - BAT_H - 2 * FIT
+HATCH_T, HATCH_LIP = 2.5, 0.8                                 # belly cover under motors and battery
+HATCH_Y1 = AXLE_Y + MOTOR_W / 2                               # front edge: under the front of the motors
+EAR_AT, EAR_HX, EAR_Y1 = 14.0, 4.4, 3.3                       # an ear each side carries the front screw, between servo and switch
+HATCH_SCREWS = ((19.0, -20.2), (EAR_AT, 0.3))                 # right-hand pair
+SQUEEZE = 0.05                                                # the blocks press the motors against the tunnel roof
+PAD_HY = 3.6                                                  # blocks on the cover that press the gearmotors up
+BAT_ROOM, BAT_WALL = 0.32, 1.0                                # room round the pack for round bay corners; wall behind the motors
+BAT_Y1 = AXLE_Y - MOTOR_W / 2 - FIT - BAT_WALL                # front of the bay
+BAT_Y0 = BAT_Y1 - BAT_H - 2 * BAT_ROOM
 BAT_Y = (BAT_Y0 + BAT_Y1) / 2                                 # the pack stands on its long edge
 BAT_Z0 = BELLY_Z + HATCH_T
 BAT_Z = BAT_Z0 + FIT + BAT_W / 2
@@ -133,20 +139,20 @@ BAT_Z1 = BAT_Z + BAT_W / 2 + FIT
 BAT_ROOF = BAT_Z1 + RIB
 LEAD_HX = 5.0                                                 # hole in the roof for the leads
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
-ESC_TRAY = POD_TOP - 0.7
 ESC_X = -POD_HW + RIB + ESC_L / 2
-ESC_Y = BAT_Y1 + RIB + FIT + ESC_W / 2
-ESC_Z = ESC_TRAY + ESC_H / 2
+ESC_Y = BAT_Y1 + RIB + BLEND + FIT + ESC_W / 2
+ESC_Z = POD_TOP + ESC_H / 2
 SW_L, SW_W, _ = size(SWITCH_ID)
 SW_FLANGE_Z, SW_FLANGE_T = 1.75, 0.5                          # CAT, switch frame
 SW_LEVER, SW_PINS, SW_BODY_L, SW_HOLE = 5.45, 5.75, 10.6, 7.5 # CAT, switch frame
-SW_X, SW_Y = 23.0, 14.2
+SW_X, SW_Y = 23.0, 15.4
+SW_BACK = POD_Y1 - 1.5                                        # the housing runs this far into the pod
 SW_Z = BELLY_Z + 0.6 + SW_LEVER                               # lever down, recessed 0.6 mm
 SW_SEAT = SW_Z - SW_FLANGE_Z
 SW_HX, SW_TOP = 5.2, SW_Z + SW_PINS + 1.0                     # housing half width and top
 NAIL_HY = 6.0
 M2_TAP, M2_CLEAR, SW_SCREW_L, HATCH_SCREW_L = 1.6, 2.4, 6.0, 8.0
-M2_CBORE_R, M2_CBORE = 2.0, 1.5                               # counterbore for an M2 button head
+M2_CSK_R, M2_CSK = 2.2, 1.2                                   # ISO 10642 M2 head
 LEAD_W = 3.6                                                  # room for the servo lead
 PLUG = (7.0, 12.0, 6.0)                                       # red battery plug seen beside the right wheel
 PLUG_AT = (21.5, -4.5, POD_TOP + PLUG[2] / 2)

@@ -10,6 +10,7 @@ from ftl import params as P, parts as G  # noqa: E402
 FILE = "src/build_failure_to_launch.py"
 SKIN, INFILL = 1.0, 0.15                    # print settings of the big parts: mm of solid skin, share of infill inside
 O = [0.0, 0.0, 0.0]
+OPEN = "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper"
 
 
 def r3(v):
@@ -52,7 +53,7 @@ def overlap(a, b, depth, reason):
 
 
 def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, "external": True, "exposed_reason": OPEN, **({"via": [r3(v) for v in via]} if via else {})})
 
 
 # ------------------------------------------------------------------------------------------------ chassis and flipper
@@ -61,14 +62,14 @@ FLIP = {"parent": "flipper", "rotates_with": "flipper"}
 parts += [
     made("chassis", "structure", **printed(solid=fill("chassis")), color=P.YELLOW,
          label="yellow print: motor block, hinge wall, front plate, two wedge prongs"),
+    made("horn", "other", **printed("+x"), color=P.BLACK, rotates_with="horn",
+         joint=turn([P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z], 0.0, P.HORN_TRAVEL, P.HORN_TRAVEL),
+         label="servo horn, its round nose slides on the flipper's fin"),
     made("flipper", "weapon", at=HINGE, rot=[P.REST, 0, 0], **printed("-z"), color=P.BLACK,
-         joint=turn(HINGE, 0.0, P.FLIP_TRAVEL, P.RAISED), rotates_with="flipper", weapon={"kind": "flipper", "motor": "servo"},
+         joint=turn(HINGE, 0.0, P.FLIP_TRAVEL, P.FLIP_TRAVEL), rotates_with="flipper", weapon={"kind": "flipper", "motor": "servo"},
          actuated_by="servo", label="black T-shaped flipper; the pose is the one in the photo, rest is 0 deg"),
     made("flip_tip", "other", **printed("-z"), color=P.GREY, fused_with="flipper", **FLIP,
          label="end of the stem, same print, wrapped in grey cloth tape"),
-    made("horn", "other", **printed("+x"), color=P.BLACK, rotates_with="horn",
-         joint=turn([P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z], 0.0, P.HORN_TRAVEL, P.HORN_RAISED),
-         label="servo horn, its round nose slides on the flipper's fin"),
     made("plug", "other", at=P.PLUG_AT, material="abs", process="molded", color=P.RED, label="red battery plug beside the right wheel"),
 ]
 join("plug", "chassis", "glue", "battery plug housing bonded to the pod top so it cannot flap about; carries only its own weight")
@@ -84,11 +85,11 @@ nut_h = P.size(P.NUT_ID)[2]
 x_out = max(P.KNUCKLES) + P.KNUCKLE_W / 2
 parts.append(cots("hinge_nut", "nut", P.NUT_ID, [x_out + nut_h / 2, P.HINGE_Y, P.HINGE_Z], [0, 90, 0]))
 fasteners.append({"id": "hinge_bolt", "designation": f"M3x{P.BOLT_L:g}", "material": "steel", "at": r3([-x_out, P.HINGE_Y, P.HINGE_Z]),
-                  "dir": [1.0, 0.0, 0.0], "through": ["chassis", "flipper"], "threads_into": "hinge_nut", "tool": "hex2", "removable": True,
+                  "dir": [1.0, 0.0, 0.0], "through": ["chassis"], "threads_into": "hinge_nut", "tool": "hex2", "removable": True,
                   "head": "button", "reason": "hinge axle: the flipper's knuckle turns on it, the nut only stops it sliding out",
                   "hole": {"d": 3.0, "clearance_d": 2 * P.BORE_R, "into": "nut", "nut_fit": "surface", "side": "head",
                            "length": P.BOLT_L, "head": "button", "head_std": "ISO 7380-1", "head_dk": 5.7, "head_k": 1.65,
-                           "grip": 2 * x_out}})
+                           "grip": 2 * x_out, "nut_z": 2 * x_out}})
 join("flipper", "hinge_nut", "shaft", "flipper knuckle turns on the hinge bolt that this nut holds")
 
 # ------------------------------------------------------------------------------------------------ drive
@@ -96,11 +97,13 @@ for s, sx in (("r", 1), ("l", -1)):
     w, h, m = f"wheel_{s}", f"hub_{s}", f"motor_{s}"
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     parts += [
-        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="press_fit",
-             retained_reason="slides into a snug pocket in the pod, glued at the gearbox", rotates_with="fixed", exposed=True),
+        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
+             retained_reason="lies in the pod tunnel, the screwed belly cover presses on it from below", rotates_with="fixed", exposed=True),
         made(h, "pulley", "hub", at, **printed("+x"), color=P.BLACK, rotates_with=h, joint=turn(at, 0, 360), label="wheel disc, D bore"),
         made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=h, parent=h, rotates_with=h, label="ribbed tyre")]
-    join(m, "chassis", "press_fit", "gearbox pressed into the printed pocket, whose walls take the drive torque", interference_mm=0.05, mechanical_key=True)
+    join(m, "chassis", "interlock", "gearbox sits in the pod tunnel, whose walls and roof take the drive torque", mechanical_key=True)
+    join(m, "hatch", "press_fit", "block on the belly cover squeezes the gearbox against the tunnel roof when its four M2 screws close", interference_mm=P.SQUEEZE, mechanical_key=True)
+    overlap(m, "hatch", 0.1, "the cover squeezes the gearbox by 0.05 mm")
     join(h, m, "press_fit", "wheel disc's D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.1, mechanical_key=True)
     join(w, h, "press_fit", "tyre stretched over the wheel disc and glued", interference_mm=0.2, mechanical_key=True)
     overlap(h, m, 2.0, "D bore pressed on the D shaft: the turning disc's flat passes the round side of the shaft in the sweep")
@@ -111,32 +114,38 @@ parts += [
          retained_reason="both ears stand in slots, case bonded to the deck", exposed=True),
     cots("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.BAT_Z], [90, 0, 0], retained="pocket",
          retained_reason="walled bay behind the motors, closed from below by the screwed hatch"),
-    made("hatch", "structure", **printed("+z"), color=P.YELLOW, serviceable=True, label="belly hatch under the battery, 2 x M2"),
+    made("hatch", "structure", **printed("+z"), color=P.YELLOW, serviceable=True, label="belly cover under motors and battery, 4 x M2"),
     cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 180], retained="adhesive",
-         retained_reason="lies in a tray on the pod, bonded to it"),
+         retained_reason="lies on the pod against a rib, bonded to it", exposed=True, exposed_reason=OPEN),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
          off_dir=[0, 1, 0], retained="screws"),
 ]
 
 
-def m2(sid, length, at, through, reason, grip):
-    """M2 button-head screw driven upwards from the belly into a pilot in the chassis."""
+HEADS = {"button": {"head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3},
+         "countersunk": {"head_std": "ISO 10642", "head_dk": 2 * P.M2_CSK_R, "head_k": P.M2_CSK, "csk_angle": 90}}
+
+
+def m2(sid, length, at, through, reason, grip, head="button"):
+    """M2 screw driven upwards from the belly into a pilot in the chassis."""
     fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": [0, 0, 1], "through": [through],
-                      "threads_into": "chassis", "tool": "hex1.3", "removable": True, "head": "button", "reason": reason,
-                      "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": length, "head": "button",
-                               "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "grip": grip, "pilot_d": P.M2_TAP}})
+                      "threads_into": "chassis", "tool": "hex1.3", "removable": True, "head": head, "reason": reason,
+                      "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": length, "head": head,
+                               **HEADS[head], "grip": grip, "pilot_d": P.M2_TAP}})
 
 
 for i, sy in enumerate((1, -1)):
     m2(f"scr_switch_{i}", P.SW_SCREW_L, [P.SW_X, P.SW_Y + sy * P.SW_HOLE, P.SW_SEAT - P.SW_FLANGE_T], "switch",
        "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only", P.SW_FLANGE_T)
-    m2(f"scr_hatch_{i}", P.HATCH_SCREW_L, [sy * P.HATCH_SCREW_X, P.BAT_Y, P.BELLY_Z + P.M2_CBORE], "hatch",
-       "thread-forming screw into the print; engagement is over 2.5 diameters", P.HATCH_T - P.M2_CBORE)
+for k, (x, y) in enumerate(P.HATCH_SCREWS):
+    for s, sx in (("r", 1), ("l", -1)):
+        m2(f"scr_hatch_{s}{k}", P.HATCH_SCREW_L, [sx * x, y, P.BELLY_Z], "hatch",
+           "thread-forming screw into the print; engagement is over 2.5 diameters", P.HATCH_T, "countersunk")
 join("servo", "chassis", "glue", "case bonded to the deck; its ears sit in two slots that take the push along X and Y", mechanical_key=True)
 join("horn", "servo", "shaft", "horn on the servo's splined output with its centre screw; the spline carries the torque", mechanical_key=True)
 join("battery", "chassis", "interlock", "walled bay on four sides and a roof, 0.15 mm clearance")
 join("battery", "hatch", "interlock", "the screwed hatch closes the bay 0.15 mm under the pack")
-join("rx_esc", "chassis", "glue", "board lies in a printed tray and is bonded to its floor; carries only its own weight", mechanical_key=True)
+join("rx_esc", "chassis", "glue", "board lies between a rib and the bay wall and is bonded to the pod top; carries only its own weight", mechanical_key=True)
 overlap("horn", "flipper", 25.0, "the horn pushes the fin: it only turns while it lifts the flipper, but the sweep turns each of them alone")
 
 TOP = P.POD_TOP + 1.8                                         # wire lane on the right half of the pod top
