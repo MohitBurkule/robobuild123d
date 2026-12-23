@@ -74,7 +74,7 @@ parts += [
          weapon={"kind": "lifter", "motor": "lift_motor"}, actuated_by="lift_motor",
          joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": pivot, "min": 0, "max": P.LIFT_DEG, "default": 0},
          label="1 mm clear polycarbonate lifter face over the art print, lower edge bent flatter as the lip"),
-    made("lifter", "other", "petg", "fdm", print_orientation="+x", color=RED, parent="lifter_plate",
+    made("lifter", "structure", "petg", "fdm", print_orientation="+x", color=RED, parent="lifter_plate",
          rotates_with="lifter",
          label="printed lifter frame: top bar, plate backing, side rails, motor box on the pivot axis"),
     made("pivot_pin", "pin", "steel", "turned", color=STEEL, retained="press_fit",

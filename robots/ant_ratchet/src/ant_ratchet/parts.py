@@ -210,7 +210,8 @@ def _lid_posts():
     ys = [y + k * r for y in LID_SCREW_YS for k in (1, -1)]
     seam = box(x0, HALF_W, LID_FRONT_Y - NOTCH_R, LID_FRONT_Y + EPS, LID_Z0 - EPS, LID_Z0 + NOTCH_R)
     seam -= xcyl(NOTCH_R, x0, HALF_W, LID_FRONT_Y - NOTCH_R, LID_Z0 + NOTCH_R)      # rounds the corner behind the cheek
-    return box(x0, HALF_W, min(ys), max(ys), CLEAR_Z, LID_Z0) + seam
+    column = box(x0, HALF_W, min(ys), max(ys), CLEAR_Z, LID_Z0)
+    return column + box(IN_X, HALF_W, max(ys) - EPS, LID_FRONT_Y + EPS, CLEAR_Z, LID_Z0) + seam
 
 
 def _frame(size, y, h):

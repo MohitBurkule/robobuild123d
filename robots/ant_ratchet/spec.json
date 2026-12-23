@@ -311,7 +311,7 @@
      "part": "whub_l"
     }
    },
-   "print_orientation": "+x",
+   "print_orientation": "-x",
    "color": "#b3261e",
    "joint": {
     "kind": "revolute",
@@ -457,7 +457,7 @@
      "part": "whub_r"
     }
    },
-   "print_orientation": "-x",
+   "print_orientation": "+x",
    "color": "#b3261e",
    "joint": {
     "kind": "revolute",
@@ -1740,7 +1740,35 @@
    "to": "switch.in",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation",
+   "via": [
+    [
+     2,
+     -1,
+     6
+    ],
+    [
+     2,
+     -14,
+     6.5
+    ],
+    [
+     1.5,
+     -21.5,
+     11
+    ],
+    [
+     -6,
+     -22,
+     23
+    ],
+    [
+     -13,
+     -20.5,
+     25
+    ]
+   ]
   },
   {
    "id": "w_sw_esc",
@@ -1748,7 +1776,8 @@
    "to": "esc.bat",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation"
   },
   {
    "id": "w_esc_ml",
@@ -1756,7 +1785,8 @@
    "to": "motor_l.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation"
   },
   {
    "id": "w_esc_mr",
@@ -1764,7 +1794,8 @@
    "to": "motor_r.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation"
   },
   {
    "id": "w_esc_lift",
@@ -1772,7 +1803,8 @@
    "to": "lift_motor.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8.0,
+   "slack_mm": 24.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation",
    "rotor_ok": "the lead ends on the lifter's own motor, so its last 15 mm moves with the lifter"
   }
  ],
