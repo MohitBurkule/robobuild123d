@@ -18,6 +18,8 @@ import numpy as np
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
+from . import gears
+from .arm_sweep import is_arm
 
 G = "kinematics"
 SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater")
@@ -350,6 +352,8 @@ def is_spin_weapon(spec, p):
     wd = p.weapon
     if wd is not None and wd.kind in SPIN_WEAPONS:
         return True
+    if is_arm(wd) and p.joint is not None and abs(p.joint.max - p.joint.min) < 360 - 1e-6:
+        return False   # a swinging arm; what spins is the disc it carries
     return spec.is_spinner and (wd is None or wd.kind != "none")
 
 
@@ -428,6 +432,25 @@ class Kin:
                 return cur
             cur = self.parts[cur].part.parent
         return None
+
+    def carrier(self, pid):
+        """The limited hinge (a swinging arm, lifter or flap: less than a full turn) that carries `pid`: its own joint or
+        the nearest joint above it, seen through any spinner on the way (a disc on an arm rides on the arm). A carrier is a
+        moving chassis: plates, motors and spinners may be mounted on it. None on the body or on a full-turn joint."""
+        seen, cur = set(), pid
+        while cur in self.parts and cur not in seen:
+            seen.add(cur)
+            p = self.parts[cur].part
+            if self.revolute(cur) and abs(p.joint.max - p.joint.min) < 360 - 1e-6 and self.kind(cur) not in SPIN_KINDS \
+                    and not is_spin_weapon(self.spec, p):
+                return cur
+            cur = p.parent
+        return None
+
+    def rides_with(self, pid, g):
+        """True when `pid` is mounted on the limited hinge that group g turns on."""
+        c = self.carrier(pid)
+        return c is not None and any(jm == c for jm in g.members)
 
     def ancestors(self, pid):
         out, seen = [], set()
@@ -512,6 +535,7 @@ class Kin:
         self.bearing_links = {}  # bearing -> list of (partner, how)
         self.shaft_links = []  # (a, b) connections with method shaft
         self.belt_pulleys = {}
+        self.gear_pairs = gears.meshed(spec)
         # connections
         for c in spec.connections:
             if c.a not in self.parts or c.b not in self.parts or c.a == c.b:
@@ -543,7 +567,11 @@ class Kin:
                         edge(pid, o, f"`{pid}` {label} `{o}`", "key")
             if p.belt is not None:
                 self.belt_pulleys[pid] = list(p.belt.pulleys or [])
-            # a child (without its own joint) of a rotating joint moves with it
+            # a child (without its own joint) of a rotating joint moves with it, unless it says it turns with another part
+            # (a motor's bell listed under the arm that carries the motor turns with the blade)
+            turns_with = declared_rot(p)
+            if turns_with in self.parts and turns_with != self.joint_root(p.parent):
+                continue
             if p.parent in self.parts and p.joint is None and self.joint_root(p.parent) and self.kind(pid) not in BOUNDARY \
                     and self.kind(p.parent) not in BOUNDARY:
                 uf.union(pid, p.parent)
@@ -611,6 +639,18 @@ class Kin:
                 self.gof[m] = root
             if any(m in seeds for m in mem):
                 self.rgroups[root] = RGroup(root, mem)
+        self.stator_on_arm()
+
+    def stator_on_arm(self):
+        """A declared mount between a motor and the swinging arm that carries it holds the motor's stator: the motor turns
+        what it drives, not its own mount. (Screws are read from the motor face they land on, so they are left alone.)"""
+        def mount(link):
+            m, o, how = link[:3]
+            g = self.rot(o)
+            return how.startswith("connection") and g is not None and self.rides_with(m, g) and self.rides_with(o, g)
+
+        self.stator_links += [link[:3] for link in self.rotor_links if mount(link)]
+        self.rotor_links = [link for link in self.rotor_links if not mount(link)]
 
     def group_of(self, pid):
         return self.gof.get(pid)
@@ -750,7 +790,9 @@ def motor_links_from_fasteners(k):
             for o in others:
                 g = k.rot(o)
                 if side == "stator":
-                    if g is not None:
+                    if g is not None and k.rides_with(m, g) and k.rides_with(o, g):
+                        k.stator_links.append((m, o, f"screw `{f.id}`"))   # both ride on the same swinging arm
+                    elif g is not None:
                         k.bad("kin.motor_face", BLOCKER, "Rotating part screwed to the motor's stator",
                               f"`{f.id}` lands on the stator face of `{m}` but also holds rotating `{o}`.", (f.id, m, o), at=entry,
                               fix="Bolt the rotating part to the bell (rotor) bolt circle, not the stator mount face.")
@@ -880,7 +922,8 @@ def joints_checks(k):
                   f"`{pid}` ({k.kind(pid)}) has a prismatic joint; it must be revolute.", (pid,))
         if j is not None and k.revolute(pid) and pid in k.seeds:
             for c, crp in k.parts.items():
-                if c != pid and k.joint_root(c) == pid and k.kind(c) in STATIC_KINDS:
+                if c != pid and k.joint_root(c) == pid and k.kind(c) in STATIC_KINDS and \
+                        (k.kind(c) in ELECTRONIC or k.carrier(pid) != pid):
                     k.bad("kin.joint_child_static", BLOCKER, "Static part rides on a spinning joint",
                           f"`{c}` ({k.kind(c)}) is a child of spinning `{pid}` without its own joint, so it spins with it.",
                           (c, pid), fix=f"Parent `{c}` to the structure, not to the rotating part.")
@@ -942,8 +985,8 @@ def rigid_mix(k):
         anc = set()
         for jm, _, _ in g.joints:
             anc |= set(k.ancestors(jm))
-        static = sorted(m for m in g.members if (k.kind(m) in STATIC_KINDS and k.kind(m) not in ELECTRONIC) or m in anc
-                        or declared_fixed(k.parts[m].part))
+        static = sorted(m for m in g.members if (k.kind(m) in STATIC_KINDS and k.kind(m) not in ELECTRONIC
+                                                 and not k.rides_with(m, g)) or m in anc or declared_fixed(k.parts[m].part))
         elec = sorted(m for m in g.members if k.kind(m) in ELECTRONIC)
         spin = sorted(m for m in g.members if m in k.seeds)
         if static:
@@ -1228,7 +1271,7 @@ def bearings_checks(k):
 
 
 def torque_path(k):
-    k.check("kin.torque_path", "Every weapon is driven", "A motor rotor reaches every weapon group directly or through a belt.")
+    k.check("kin.torque_path", "Every weapon is driven", "A motor rotor reaches every weapon group directly, through a belt or a declared gear pair.")
     k.check("kin.torque_friction", "Weapon drive is keyed", "Torque reaches the weapon through keys, pins, screws or flats.")
     for g in k.rgroups.values():
         g.driven = bool(g.rotors)
@@ -1241,6 +1284,11 @@ def torque_path(k):
                 for g in gs:
                     if not g.driven:
                         g.driven = changed = True
+        for pair in k.gear_pairs:
+            gs = [k.rot(p) for p in pair]
+            if None not in gs and any(g.driven for g in gs) and not all(g.driven for g in gs):
+                for g in gs:
+                    g.driven = changed = True
     k.check("drive.coverage", "Every wheel is driven", "Each wheel reaches a motor through shafts, rigid hubs or belts on rotating pulleys.")
     k.check("kin.pulley_coaxial", "Pulleys are coaxial with their wheels", "Each pulley's axis matches its rotating group's axis.")
     for g in k.rgroups.values():
@@ -1265,8 +1313,8 @@ def torque_path(k):
                                              "set `driven: false` only for a deliberate dead wheel.")
         if g.cls == "weapon" and not g.driven:
             k.bad("kin.torque_path", BLOCKER, "Weapon is not driven",
-                  f"No motor rotor is joined to {label(g)} (and no belt links it to one).", sorted(g.members),
-                  fix="Join the weapon hub to the motor bell/shaft (screws, dowels, key) or add a belt to a driven pulley.")
+                  f"No motor rotor is joined to {label(g)} (and no belt or `gears` pair links it to one).", sorted(g.members),
+                  fix="Join the weapon hub to the motor bell/shaft (screws, dowels, key), add a belt to a driven pulley, or declare the gear pair in `gears`.")
         if g.cls != "weapon" or not g.rotors:
             continue
         best = None
@@ -1504,8 +1552,31 @@ def balance(k):
                       (g.weapon,))
 
 
+def in_base_flange(mesh, M, cat):
+    """True when a screw (world mesh) ends inside the static base flange of the motor it holds: `cat` is the motor's
+    catalogue entry with its drawn flange (`body_x`, `base_h`), M its pose. Metal of the flange, not air, is then all that
+    stands between the screw and the bell, however thin the flange. False when the flange is not known."""
+    pr = cat.props or {}
+    if not cat.shaft or pr.get("base_h") is None or not pr.get("body_x"):
+        return False
+    x = xform.apply(xform.inv(M), mesh.vertices) @ unit(cat.shaft["dir"])
+    return float(x.max()) <= float(pr["body_x"][0]) + float(pr["base_h"]) + 1e-6
+
+
+def _own_stator_screws(k, g):
+    """Screws holding the stator of a motor that turns g, which stay inside its base flange."""
+    motors = {m for m, *_ in g.rotors}
+    out = set()
+    for m, _, how in k.stator_links:
+        if m in motors and how.startswith("screw") and k.parts[m].cat is not None:
+            f = how.split("`")[1]
+            if k.body(f) is not None and in_base_flange(k.body(f).mesh, k.body(m).M, k.parts[m].cat):
+                out.add(f)
+    return out
+
+
 def static_exclusions(k, g):
-    ex = set(g.members) | set(g.fasteners) | set(g.bearings) | set(g.shaft_partners) | k.axle_fasteners
+    ex = _own_stator_screws(k, g) | set(g.members) | set(g.fasteners) | set(g.bearings) | set(g.shaft_partners) | k.axle_fasteners
     ex |= {m for m, *_ in g.rotors}
     for b, ps in k.belt_pulleys.items():
         if any(p in g.members for p in ps):
@@ -1523,6 +1594,19 @@ def static_exclusions(k, g):
                     if ang < AXLE_DEG and dist < AXLE_MM:
                         ex.add(b.id)
     return ex
+
+
+def turned_into(P, axis, body, poses=24):
+    """A point of P (a spinner's surface) that lies inside `body` in one of `poses` positions of a full turn, else None.
+    The radius bands of `Sweep` see a solid disc as its rim only, so an arm reaching into its middle needs this test."""
+    o, a = np.asarray(axis[0], float), unit(axis[1])
+    for deg in np.arange(poses) * (360.0 / poses):
+        Q = (P - o) @ xform.axis_angle(a, deg).T + o
+        Q = Q[np.all((Q > body.aabb[0] + 0.05) & (Q < body.aabb[1] - 0.05), axis=1)]
+        hit = Q[body.inside(Q)] if len(Q) else Q
+        if len(hit):
+            return hit[0]
+    return None
 
 
 def sweeps(k):
@@ -1546,9 +1630,11 @@ def sweeps(k):
         gapmin = RUB_GAP[g.cls]
         ex = static_exclusions(k, g)
         box = sw.aabb()
+        # what is mounted on a swinging arm moves with it: never "in" the arm's own swing
+        riders = {pid for pid in k.parts if k.rides_with(pid, g)} if any(k.carrier(m) == m for m in g.members) else set()
         worst = {}
         for b in k.w.bodies:
-            if b.id in ex or b.is_wire:
+            if b.id in ex or b.is_wire or b.id in riders:
                 continue
             if b.part_idx is not None and k.rot(b.id) is not None:
                 continue
@@ -1571,13 +1657,29 @@ def sweeps(k):
         for h in k.rgroups.values():
             if h is g or h.gid in k._pairs_done.get(g.gid, set()):
                 continue
+            if riders & set(h.members):
+                continue   # judged from the other side: the spinner's full turn against the arm that carries it
             k._pairs_done.setdefault(h.gid, set()).add(g.gid)
+            on_arm = any(k.rides_with(m, h) for m in g.members)
             for m in sorted(set(h.members) | set(h.fasteners)):
                 b = k.body(m)
                 if b is None or m in ex or not measure.aabb_overlap(box, b.aabb, 0.4):
                     continue
+                cut = turned_into(P, g.axis, b) if on_arm else None
+                if cut is not None:
+                    k.bad("kin.sweep_rotating", BLOCKER, "Spinner cuts the arm that carries it",
+                          f"{label(g)} turns into `{m}`, part of the arm it is mounted on.", (m, *sorted(g.members)), at=cut,
+                          fix="Move the spinner along its axis, or cut back the arm (0.3 mm or more of air).")
+                    break
                 Q = b.surface(0.5 if not k.r.fast else 1.0)[0]
-                depth, gap = sw.classify(Q, 0.4)
+                mates = {x for pair in k.gear_pairs if m in pair for x in pair} & set(g.members)
+                sm = sw
+                if mates:  # meshing teeth are judged by the gears group; the rest of g is swept as usual
+                    rest = [o.surface(k.h)[0] for o in bodies if o.id not in mates]
+                    if not rest:
+                        continue
+                    sm = Sweep(np.vstack(rest), g.axis[0], g.axis[1])
+                depth, gap = sm.classify(Q, 0.4)
                 i = int(np.argmax(depth))
                 if depth[i] > 0.2:
                     k.bad("kin.sweep_rotating", BLOCKER, "Two rotating groups collide",
@@ -1588,8 +1690,7 @@ def sweeps(k):
                 if gap[j] < 0.3:
                     k.bad("kin.sweep_rotating", WARNING, "Two rotating groups run very close",
                           f"`{m}` (turning with {label(h)}) passes {gap[j]:.2f} mm from the volume {label(g)} sweeps (need 0.3 mm).",
-                          (m, *sorted(g.members)), at=Q[j])
-                    break
+                          (m, *sorted(g.members)), at=Q[j])   # keep looking: another part of the group may really collide
         for bid, (what, val, at, isf) in sorted(worst.items()):
             if what == "in":
                 cid = "kin.sweep_fastener" if isf else "kin.sweep_static"
