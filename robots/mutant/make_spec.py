@@ -82,7 +82,7 @@ SCREW_R, HEAD_R, PILOT_R, BOSS_R = 1.0, 1.9, 0.85, 3.0
 LID_SCREWS = [(9.4, -6.0), (47.2, -7.0), (47.2, -67.4), (23.0, -66.2)]
 PORT = (31.0, -9.6)           # charge lead socket in the right lid
 PORT_Z = TOP - 0.8            # centre of the 6 mm tall socket
-SWITCH_Y = -65.4
+SWITCH_Y = -63.1
 
 # ---------------------------------------------------------------- rear battery box
 BOX_TOP = 17.0
@@ -264,7 +264,7 @@ def tub():
         cyl("x", 8.6, -WEB - 0.1, -SLOT + 0.1, (DISC_Y, DISC_Z)),
         *tab_slots(BOTTOM - 1, FLOOR_IN + 0.01),
         # plate flange recess
-        *both(yz([(-FLANGE - ROUND - 0.3, DECK - PLATE_T), (BIG, DECK - PLATE_T), (BIG, BIG), (-FLANGE - ROUND - 0.3 - 3 * PLATE_T, DECK + PLATE_T / 2)], WEB - WALL - 0.1, HALF_W + 1)),
+        *both(yz([(-FLANGE - ROUND - 0.3, DECK - PLATE_T), (BIG, DECK - PLATE_T), (BIG, BIG), (-FLANGE - ROUND - 0.3 - 6 * PLATE_T, DECK + PLATE_T / 2)], WEB - WALL - 0.1, HALF_W + 1)),
         yz([(-PLATE_T, DECK - 2.2 * PLATE_T), (0, DECK - 2.2 * PLATE_T), (0, BIG), (-2.2 * PLATE_T, DECK - PLATE_T)], -HALF_W - 1, HALF_W + 1),
         # battery lead through the rear wall, looms through the ribs
         cyl("y", 3.0, -LENGTH - 1, -LENGTH + WALL + 1, (BAT_X, 13.6)),

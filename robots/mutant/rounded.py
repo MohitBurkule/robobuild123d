@@ -6,7 +6,7 @@ takes seconds where the kernel's own fillet needs minutes on a tub with a hundre
 
 import math
 
-from build123d import Axis, Edge, Face, GeomType, Solid, Wire
+from build123d import Axis, Edge, Face, GeomType, Solid, Vector, Wire
 from robot.shapes import to_solid
 
 PROBE = 0.03                  # step off an edge to see which side is solid, mm
@@ -14,7 +14,6 @@ ALONG = (0.04, 0.5, 0.96)      # where along an edge the faces are probed
 NEAR = 0.3                    # share of the radius used to look round a wall end
 SQUARE = 0.2                  # |cosine| up to which two faces count as square to each other
 SHRINK = 0.75                 # next radius to try when a face is too narrow for the fillet
-QUARTER = 90.0                # degrees between two walls of an outside corner
 BATCH = 12                    # bars fused per kernel call
 SMALLEST = 0.4                # below this a fillet does nothing
 
@@ -41,19 +40,42 @@ def fits(solid, edge, m, n1, n2, r):
     return all(on_face) and not solid.is_inside(m + (n1 + n2) * (r / 2))
 
 
+def profile(at, up, side, r):
+    """Cross section of a fillet in the corner `at` between two walls that run along `up` and `side`."""
+    a, b = at + up * r, at + side * r
+    mid = b + up * r - (up + side) * (r / math.sqrt(2))
+    low = at - (up + side) * PROBE                # overlap into both walls so the fuse is clean
+    pts = [a, a - side * PROBE, low, b - up * PROBE, b]
+    return Face(Wire([Edge.make_line(u, v) for u, v in zip(pts, pts[1:])] + [Edge.make_three_point_arc(b, mid, a)]))
+
+
+def ball_corners(filled, r):
+    """Three fillets of radius r that meet in an inside corner need a ball there: a cube minus a sphere."""
+    ends = {}
+    for e, n1, n2 in filled:
+        for q in (0, 1):
+            v = e.position_at(q)
+            ends.setdefault(tuple(round(c, 2) for c in v), (v, []))[1].extend((n1, n2))
+    for v, normals in ends.values():
+        walls = []
+        for n in normals:
+            if all(abs(n.dot(w)) < SQUARE for w in walls):
+                walls.append(n)
+        if len(walls) != 3 or len(normals) != 6 or any(max(abs(c) for c in n) < 1 - PROBE for n in walls):
+            continue
+        out = walls[0] + walls[1] + walls[2]
+        size, mid = r + PROBE, v + out * ((r - PROBE) / 2)
+        cube = Solid.make_box(size, size, size).translate(mid - Vector(1, 1, 1) * (size / 2))
+        yield cube - Solid.make_sphere(r).translate(v + out * r)
+
+
 def bar(edge, m, n1, n2, r, past=(0.0, 0.0)):
     """Fillet bar along a straight or circular edge: the corner between the faces minus a cylinder of radius r."""
-    sink = (n1 + n2) * PROBE                      # overlap into both walls so the fuse is clean
-    a, b, hub = m + n1 * r, m + n2 * r, m + (n1 + n2) * r
-    mid = hub - (n1 + n2) * (r / math.sqrt(2))
     if edge.geom_type == GeomType.LINE:           # `past`: run on beyond the start / end
         t = edge.tangent_at(0.5)
         shift = t * (-edge.length / 2 - past[0])
         path = t * (edge.length + sum(past))
-    p = [a - n2 * PROBE, m - sink, b - n1 * PROBE]
-    pts = [a, p[0], p[1], p[2], b]
-    edges = [Edge.make_line(u, v) for u, v in zip(pts, pts[1:])] + [Edge.make_three_point_arc(b, mid, a)]
-    face = Face(Wire(edges))
+    face = profile(m, n1, n2, r)
     if edge.geom_type == GeomType.LINE:
         return Solid.extrude(face.translate(shift), path)
     start, end = edge.position_at(0), edge.position_at(1)
@@ -65,7 +87,7 @@ def bar(edge, m, n1, n2, r, past=(0.0, 0.0)):
 
 
 def around(solid, edge, n1, n2, r):
-    """Where a wall ends on a face that goes on, carry the fillet round the wall's outside corner."""
+    """Where a wall ends on a face that goes on, carry the fillet round the wall's outside corner, mitred."""
     out = []
     for i, way in ((0, -1), (1, 1)):
         end, t = edge.position_at(i), edge.tangent_at(i) * way
@@ -73,14 +95,7 @@ def around(solid, edge, n1, n2, r):
             near = r * NEAR
             open_ahead = not solid.is_inside(end + (t + up) * near) and not solid.is_inside(end + (t + up - side) * near)
             if open_ahead and solid.is_inside(end + t * (r - near) - up * PROBE):
-                a, b = end + up * r, end + side * r
-                hub = b + up * r
-                mid = hub - (up + side) * (r / math.sqrt(2))
-                low = end - up * PROBE
-                face = Face(Wire([Edge.make_line(a, low), Edge.make_line(low, b - up * PROBE), Edge.make_line(b - up * PROBE, b),
-                                  Edge.make_three_point_arc(b, mid, a)]))
-                turn = up if up.cross(side).dot(t) > 0 else up * -1      # quarter turn from this wall to the next
-                out.append(Solid.revolve(face, QUARTER, Axis(end, turn)))
+                out.append(Solid.extrude(profile(end, up, side, r), t * r) & Solid.extrude(profile(end, up, t, r), side * r))
     return out
 
 
@@ -136,7 +151,7 @@ def build(shape, radius, keep=(), chains=False, within=None):
     solid = to_solid(shape)
     if chains:
         solid = chain_fillets(solid, radius)
-    bars = []
+    bars, filled = [], []
     for e, m, n1, n2 in corners(solid):
         if e.geom_type not in (GeomType.LINE, GeomType.CIRCLE):
             continue
@@ -150,9 +165,12 @@ def build(shape, radius, keep=(), chains=False, within=None):
                 new = bar(e, m, n1, n2, r, past)
                 bars.append(new & hull if any(past) else new)
                 if e.geom_type == GeomType.LINE:
+                    if r == radius:
+                        filled.append((e, n1, n2))
                     bars += around(solid, e, n1, n2, r)
             except Exception:  # noqa: BLE001 - a degenerate edge stays sharp; the corner check still reports it
                 continue
+    bars += ball_corners(filled, radius)
     if bars:
         solid = joined(solid, bars)
     if keep:

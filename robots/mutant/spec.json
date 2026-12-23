@@ -1645,7 +1645,7 @@
            200.0
           ],
           [
-           -13.2,
+           -15.6,
            21.5
           ]
          ],
@@ -1682,7 +1682,7 @@
             200.0
            ],
            [
-            -13.2,
+            -15.6,
             21.5
            ]
           ],
@@ -2675,13 +2675,13 @@
           "type": "box",
           "size": [
            15.2,
-           5.3,
+           7.6,
            4.7
           ]
          },
          "at": [
           0.0,
-          -64.65,
+          -63.5,
           18.85
          ]
         },
@@ -2719,7 +2719,7 @@
           },
           "at": [
            0.0,
-           -65.4,
+           -63.1,
            10.55
           ]
          },
@@ -2732,7 +2732,7 @@
           },
           "at": [
            -5.5,
-           -66.9,
+           -64.6,
            10.55
           ]
          },
@@ -2745,7 +2745,7 @@
           },
           "at": [
            -5.5,
-           -63.9,
+           -61.6,
            10.55
           ]
          },
@@ -2758,7 +2758,7 @@
           },
           "at": [
            5.5,
-           -66.9,
+           -64.6,
            10.55
           ]
          },
@@ -2771,7 +2771,7 @@
           },
           "at": [
            5.5,
-           -63.9,
+           -61.6,
            10.55
           ]
          },
@@ -2784,7 +2784,7 @@
           },
           "at": [
            0.0,
-           -66.9,
+           -64.6,
            20.5
           ],
           "rot": [
@@ -2802,7 +2802,7 @@
           },
           "at": [
            0.0,
-           -63.9,
+           -61.6,
            20.5
           ],
           "rot": [
@@ -2820,7 +2820,7 @@
           },
           "at": [
            -5.5,
-           -65.4,
+           -63.1,
            20.5
           ],
           "rot": [
@@ -2838,7 +2838,7 @@
           },
           "at": [
            5.5,
-           -65.4,
+           -63.1,
            20.5
           ],
           "rot": [
@@ -3131,7 +3131,7 @@
         },
         "at": [
          0.0,
-         -65.4,
+         -63.1,
          21.9
         ]
        },
@@ -3290,7 +3290,7 @@
          },
          "at": [
           0.0,
-          -65.4,
+          -63.1,
           10.55
          ]
         },
@@ -3303,7 +3303,7 @@
          },
          "at": [
           -5.5,
-          -66.9,
+          -64.6,
           10.55
          ]
         },
@@ -3316,7 +3316,7 @@
          },
          "at": [
           -5.5,
-          -63.9,
+          -61.6,
           10.55
          ]
         },
@@ -3329,7 +3329,7 @@
          },
          "at": [
           5.5,
-          -66.9,
+          -64.6,
           10.55
          ]
         },
@@ -3342,7 +3342,7 @@
          },
          "at": [
           5.5,
-          -63.9,
+          -61.6,
           10.55
          ]
         },
@@ -3355,7 +3355,7 @@
          },
          "at": [
           0.0,
-          -66.9,
+          -64.6,
           20.5
          ],
          "rot": [
@@ -3373,7 +3373,7 @@
          },
          "at": [
           0.0,
-          -63.9,
+          -61.6,
           20.5
          ],
          "rot": [
@@ -3391,7 +3391,7 @@
          },
          "at": [
           -5.5,
-          -65.4,
+          -63.1,
           20.5
          ],
          "rot": [
@@ -3409,7 +3409,7 @@
          },
          "at": [
           5.5,
-          -65.4,
+          -63.1,
           20.5
          ],
          "rot": [
@@ -14445,7 +14445,7 @@
    "catalog": "switch_slide_12x4",
    "at": [
     0,
-    -65.4,
+    -63.1,
     18.9
    ],
    "tool_free": true,
@@ -14490,23 +14490,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.4,
-    "tap_d": 1.6,
-    "thread_depth": 6.1
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_lid_r1",
@@ -14529,23 +14513,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.4,
-    "tap_d": 1.6,
-    "thread_depth": 6.1
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_lid_r2",
@@ -14567,23 +14535,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6,
-    "tap_d": 1.6,
-    "thread_depth": 6.9
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_lid_r3",
@@ -14605,23 +14557,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6,
-    "tap_d": 1.6,
-    "thread_depth": 6.9
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_box_r0",
@@ -14643,23 +14579,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss",
-   "hole": {
-    "d": 2.0,
-    "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss"
   },
   {
    "id": "fs_box_r1",
@@ -14681,23 +14601,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss",
-   "hole": {
-    "d": 2.0,
-    "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss"
   },
   {
    "id": "fs_skirt_r0",
@@ -14720,23 +14624,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps the skirt tab and the plate's lower flange under the floor",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "clamps the skirt tab and the plate's lower flange under the floor"
   },
   {
    "id": "fs_skirt_r1",
@@ -14759,23 +14647,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps the skirt tab and the plate's lower flange under the floor",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "clamps the skirt tab and the plate's lower flange under the floor"
   },
   {
    "id": "fs_lid_l0",
@@ -14798,23 +14670,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.4,
-    "tap_d": 1.6,
-    "thread_depth": 6.1
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_lid_l1",
@@ -14837,23 +14693,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.4,
-    "tap_d": 1.6,
-    "thread_depth": 6.1
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_lid_l2",
@@ -14875,23 +14715,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6,
-    "tap_d": 1.6,
-    "thread_depth": 6.9
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_lid_l3",
@@ -14913,23 +14737,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6,
-    "tap_d": 1.6,
-    "thread_depth": 6.9
-   }
+   "reason": "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub"
   },
   {
    "id": "fs_box_l0",
@@ -14951,23 +14759,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss",
-   "hole": {
-    "d": 2.0,
-    "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss"
   },
   {
    "id": "fs_box_l1",
@@ -14989,23 +14781,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss",
-   "hole": {
-    "d": 2.0,
-    "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "thread-forming screw from the rear through the battery box into the tub's rear wall boss"
   },
   {
    "id": "fs_skirt_l0",
@@ -15028,23 +14804,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps the skirt tab and the plate's lower flange under the floor",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "clamps the skirt tab and the plate's lower flange under the floor"
   },
   {
    "id": "fs_skirt_l1",
@@ -15067,23 +14827,7 @@
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "clamps the skirt tab and the plate's lower flange under the floor",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   }
+   "reason": "clamps the skirt tab and the plate's lower flange under the floor"
   },
   {
    "id": "fs_disc_0",
@@ -15111,21 +14855,7 @@
     "tub",
     "lid",
     "weapon_bearing"
-   ],
-   "hole": {
-    "d": 3.0,
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "clearance_d": 3.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 6.1,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
+   ]
   },
   {
    "id": "fs_disc_1",
@@ -15153,21 +14883,7 @@
     "tub",
     "lid",
     "weapon_bearing"
-   ],
-   "hole": {
-    "d": 3.0,
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "clearance_d": 3.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 6.1,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
+   ]
   },
   {
    "id": "fs_disc_2",
@@ -15195,21 +14911,7 @@
     "tub",
     "lid",
     "weapon_bearing"
-   ],
-   "hole": {
-    "d": 3.0,
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "clearance_d": 3.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 6.1,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
+   ]
   },
   {
    "id": "fs_motor_0",
@@ -15239,23 +14941,7 @@
     "gear_r",
     "drive_r",
     "camshaft_r"
-   ],
-   "hole": {
-    "d": 2.5,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 4.7,
-    "head_k": 1.5,
-    "clearance_d": 2.9,
-    "into": "through",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 5.0,
-    "csk_depth": 1.05,
-    "sink": 0.0,
-    "grip": 2.0
-   }
+   ]
   },
   {
    "id": "fs_motor_1",
@@ -15285,23 +14971,7 @@
     "gear_r",
     "drive_r",
     "camshaft_r"
-   ],
-   "hole": {
-    "d": 2.5,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 4.7,
-    "head_k": 1.5,
-    "clearance_d": 2.9,
-    "into": "through",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 5.0,
-    "csk_depth": 1.05,
-    "sink": 0.0,
-    "grip": 2.0
-   }
+   ]
   },
   {
    "id": "fs_motor_2",
@@ -15331,23 +15001,7 @@
     "gear_r",
     "drive_r",
     "camshaft_r"
-   ],
-   "hole": {
-    "d": 2.5,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 4.7,
-    "head_k": 1.5,
-    "clearance_d": 2.9,
-    "into": "through",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 5.0,
-    "csk_depth": 1.05,
-    "sink": 0.0,
-    "grip": 2.0
-   }
+   ]
   }
  ],
  "wires": [
