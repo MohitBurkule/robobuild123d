@@ -310,7 +310,9 @@ def nose_bar(body):
     ramp = (P.BASE_Z1 - low) / tan(radians(P.NOSE_RAMP))
     clear = prism([(back - ramp, P.BASE_Z1), (back - ramp, BIG), (BIG, BIG), (BIG, low), (back, low)], -BIG, BIG)
     w = P.FOOT_X0 - P.GAP
-    return body + prism([(back - 1, z0), (P.NOSE_Y, z0), (P.NOSE_Y - P.NOSE_SLANT, low), (back - 1, low)], -w, w) - clear
+    body = body + bx(-w, w, back - 1, P.NOSE_Y, z0, low)
+    ends = [e for e in body.edges().filter_by(b.Axis.Z) if abs(abs(e.center().X) - w) < EPS and abs(e.center().Y - back) < EPS]
+    return b.fillet(ends, P.NOTCH_R) - clear
 
 
 def swing(body, deg):

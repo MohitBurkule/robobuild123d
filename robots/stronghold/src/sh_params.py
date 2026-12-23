@@ -83,7 +83,7 @@ FORK_HEEL_Y = -8.0         # the belly plate is slotted for the fork heel in fro
 TOE = 3.0
 
 # ---- the aws72 build: nose bar on the belly plate, arms lifted ----
-NOSE_Y, NOSE_SLANT, NOSE_RAMP = 3.4, 0.8, 40.0
+NOSE_Y, NOSE_RAMP = 3.0, 40.0
 AWS72_SWING = 30.0
 
 # ---- lid ----
