@@ -62,7 +62,7 @@ def test_weapon_width_covers_every_part_of_the_rotor(tmp_path):
                       "shape": {"type": "box", "size": [4, 10, 10]}, "at": at}
                      for k in (0, 1) for at in [[0, 0, 0]]]
     n = len(raw["parts"])
-    width = 0.6 * 110 / 2
+    width = 0.6 * 86 / 2   # the stock robot is 86 mm wide
     ax = np.array([0, 0, 1.0])   # the disc lies on its side: its own z is the robot's x
     raw["parts"][n - 2]["at"], raw["parts"][n - 1]["at"] = (ax * width).tolist(), (-ax * width).tolist()
     assert not wrong()
