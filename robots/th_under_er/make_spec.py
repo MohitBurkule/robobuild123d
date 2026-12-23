@@ -79,7 +79,7 @@ made("weapon_shaft", "shaft", "shaft", "steel", STEEL, None, process="cots", par
      shaft_of="weapon_motor_stator", stock="2 mm motor shaft", label="the BE1806's own 2 mm shaft; its stub centres the blade")
 join("weapon_shaft", "weapon_motor_can", "press_fit", "the motor maker presses the shaft into the bell", interference_mm=0.02)
 join("blade", "weapon_shaft", "shaft", "the blade's centre hole sits on the shaft stub; the four M2 screws into the bell carry the torque")
-join("weapon_motor_stator", "weapon_shaft", "bearing", "the motor's own two ball bearings in the stator bore")
+join("weapon_motor_stator", "weapon_shaft", "shaft", "the motor's own two ball bearings in the stator bore")
 
 # ---------------------------------------------------------------- electronics
 z_floor = P.CAV_BOT

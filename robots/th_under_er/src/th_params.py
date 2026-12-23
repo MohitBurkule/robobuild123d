@@ -37,7 +37,7 @@ SHOULDER_X = 36.8
 FLANK = ((SHOULDER_X, END_Y), (SHOULDER_X, 32.8), (26.5, 45.2), (19.8, 54.0), (18.2, 61.6), (13.2, 64.2), (5.6, 62.8),
          (4.6, 67.4))
 OUTLINE_FILLET = 1.2
-RELIEF = (0.1, 0.65)            # how far a pocket's corner relief cuts into the x and y walls
+RELIEF = (0.15, 0.65)           # how far a pocket's corner relief cuts into the x and y walls
 INNER_R = 1.2                  # inside corners of printed parts: no sharp notches
 
 # --- weapon motor bay
@@ -66,7 +66,7 @@ GM_HALF_W = 6.0
 GM_GAP = 0.15
 GM_X = END_X - WALL - GM_FACE - GM_GAP
 GM_BOSS_R = 2.3
-GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.5, 8.4, -1.0   # stop wall behind the can; the slot in it clears the solder tabs
+GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.6, 8.4, -1.0   # stop wall behind the can; the slot in it clears the solder tabs
 
 # --- screws
 M2_SELFTAP_LEN = 7.0            # depth of the M2 thread holes in the tub
@@ -75,16 +75,15 @@ DECK_X, DECK_Y = 42.0, 8.05      # screws at the four deck corners
 NOSE_SCREW = (19.6, -6.0)
 STUD_Y, STUD_BOSS_R = 64.6, 3.8
 STUD_LEN, STUD_SINK, NUT_T = 30, 2.2, 1.8     # M3 screw up through the rear skid foot; its head sits STUD_SINK inside the foot
-FOOT_CHAMFER = 0.8
 FOOT_Z = FLOOR_Z + 0.2          # the wheels touch first
-TAB_HALF_W, TAB_T, KEY_HALF_W, KEY_Y = 3.4, 1.6, 2.0, (55.6, 58.2)   # tab with a key into the tub floor: the foot cannot lever off
+TAB_T, KEY_HALF_W, KEY_Y, KEY_TAPER = 1.6, 3.0, (55.2, 59.0), 50.0   # tab with a key into the tub floor: the foot cannot lever off
 FOOT_R = 4.6                    # rear skid foot (hidden under the tail in every photo, so its shape is our choice)
 
 # --- electronics bays: centre x, y and size x, y
 BAT_AT, BAT_SIZE, BAT_H = (0.0, 34.2), (52.0, 12.0), 12.0
 BAT_FLOOR = CAV_TOP - BAT_H - 0.15     # the pack is taller than the cavity: a shallow belly pocket takes the rest
 MAL_AT, MAL_SIZE = (0.0, 50.6), (23.0, 16.0)
-WESC_AT, WESC_SIZE = (17.6, 22.1), (22.0, 11.0)
+WESC_AT, WESC_SIZE = (17.6, 20.9), (22.0, 11.0)
 SWITCH_AT, SWITCH_SIZE = (-32.9, 14.8 + 0.6), (3.8, 11.8)
 BAY_GAP, RIB_T, RIB_H = 0.2, 1.2, 3.0
 SWITCH_FIT, SWITCH_SINK = 0.2, 0.4            # the switch body fills its deck slot, lever just below the deck face
@@ -97,8 +96,8 @@ BLADE_HUB_R = 11.0
 BLADE_TOP = BELL_FACE
 BLADE_Z = BLADE_TOP - BLADE_T / 2
 BLADE_BOLT_PCR, BLADE_BOLT_HOLE = 4.5, 2.5
-SHAFT_CLEAR_R = 1.05
-SHAFT_D, SHAFT_STUB = 2.0, 3.0   # BE1806 shaft and how far it stands out of the bell: it centres the blade
+SHAFT_CLEAR_R = 1.25
+SHAFT_D, SHAFT_STUB, SHAFT_SINK = 2.0, 3.0, 1.2   # BE1806 shaft: how far it stands out of the bell, and its top end below the cap
 BLADE_HOLE_PCR, BLADE_HOLE_R = 25.0, 2.8
 BLADE_FILLETS = (6.0, 4.0, 2.5, 1.5, 0.8)
 BLADE_REST = -38.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
@@ -113,7 +112,8 @@ LOCK_R = BLADE_HOLE_R - 0.2
 POD_TOP, POD_BOT = 11.4, FLOOR_Z + 0.8
 POD_IN = 41.3
 POD_FRONT, POD_REAR = -22.3, 21.6
-POD_WALL = 1.8
+POD_WALL = 1.6
+PLATE_BOT = 8.6                 # underside of the front top plate
 POD_REAR_BOT = -5.4             # square bottom edge of the rear wall
 POD_CLEAR = 1.0
 PLATE_EDGE_T = 1.2              # the top plate ends in a square edge this thick over the tyre

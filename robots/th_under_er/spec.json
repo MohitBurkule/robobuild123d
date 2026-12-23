@@ -1354,7 +1354,7 @@
    "catalog": "bbb_ant_esc",
    "at": [
     17.6,
-    22.1,
+    20.9,
     -3.0999999999999996
    ],
    "rot": [
@@ -2364,7 +2364,7 @@
   {
    "a": "weapon_motor_stator",
    "b": "weapon_shaft",
-   "method": "bearing",
+   "method": "shaft",
    "reason": "the motor's own two ball bearings in the stator bore"
   },
   {

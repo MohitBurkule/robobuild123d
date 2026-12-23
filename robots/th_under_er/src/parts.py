@@ -110,6 +110,7 @@ def lock_point():
 
 def lead_slot(z0, z1):
     s = box(0, P.BULGE_R + P.BOSS_R, -P.LEAD_W / 2, P.LEAD_W / 2, z0, z1)
+    s = bd.fillet(s.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0], P.INNER_R)
     return bd.Rot(0, 0, P.LEAD_ANGLE) * s
 
 
@@ -141,7 +142,7 @@ def tub_walls():
     hw = P.GM_HALF_W + P.GM_GAP
     stop = P.GM_X - P.GM_BACK - P.GM_GAP
     side = rect(stop - P.GM_STOP_T, P.END_X, P.NOSE_Y, hw + P.WALL)
-    side += rect(P.JOG_X[1] + P.WALL, P.END_X, -P.END_Y, P.END_Y) + disc(P.BOSS_R, *P.NOSE_SCREW)
+    side += rect(P.DECK_X - P.BOSS_R + P.RELIEF[1], P.END_X, -P.END_Y, P.END_Y) + disc(P.BOSS_R, *P.NOSE_SCREW)
     walls = (outline() - outline(P.WALL)) + side + bd.mirror(side, about=bd.Plane.YZ)
     walls += (disc(P.BULGE_R) & rect(-BIG, BIG, -BIG, 0)) + disc(P.RING_R) + disc(P.STUD_BOSS_R, 0, P.STUD_Y)
     for x, y in lug_points():
@@ -156,24 +157,35 @@ def tub():
     lx, ly = lock_point()
     body = plate(out, P.BODY_BOT, P.CAV_BOT) + plate(tub_walls(), P.CAV_BOT, P.CAV_TOP)
     skirt = close_corners(outline() + disc(P.SKIRT_R)) & disc(P.SKIRT_R)
-    body = one(body + plate(skirt, P.SKIRT_BOT, P.BODY_BOT))
-    body = round_inside(body, lambda e: abs(e.position_at(0.5).Z - P.BODY_BOT) < EPS and abs(e.tangent_at(0.5).Z) < EPS)
+    (bx, by), (sx, sy) = P.BAT_AT, (v / 2 + P.BAY_GAP for v in P.BAT_SIZE)
+    w = P.FLOOR_T
+    belly = bd.fillet(rect(bx - sx - w, bx + sx + w, by - sy - w, by + sy + w).vertices(), P.INNER_R)
+    body = one(body + plate(skirt, P.SKIRT_BOT, P.BODY_BOT) + plate(belly, P.BAT_FLOOR - w, P.BODY_BOT))
+
+    def root(e):
+        q = e.position_at(0.5)
+        tail = abs(q.Z - P.CAV_BOT) < EPS and q.Y > by + sy
+        return (tail or abs(q.Z - P.BODY_BOT) < EPS) and abs(e.tangent_at(0.5).Z) < EPS
+
+    body = round_inside(body, root)
     ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
     ribs += bay_ribs(P.MAL_AT, P.MAL_SIZE) + bay_ribs(P.WESC_AT, P.WESC_SIZE)
     body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
     pocket = pocket_box(stop, P.END_X - P.WALL, -hw, hw, P.CAV_BOT, P.CAV_TOP + 1)
     slot = bd.fillet(rect(stop - P.GM_STOP_T - 1, stop + P.GM_STOP_T + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2).vertices(), P.INNER_R)
-    pocket += plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
+    slot = plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
+    pocket += bd.fillet(slot.faces().sort_by(bd.Axis.Z)[0].edges(), P.INNER_R - 2 * EPS)
+    dz, dw = (P.INNER_R - v for v in P.RELIEF)                 # the same relief along the pocket's floor edges
+    for x in (stop + dw, P.END_X - P.WALL - dw):
+        pocket += bd.Pos(x, 0, P.CAV_BOT + dz) * bd.Rot(90, 0, 0) * bd.Cylinder(P.INNER_R, 2 * hw)
+    for y in (-hw + dw, hw - dw):
+        pocket += cylx(P.INNER_R, stop, P.END_X - P.WALL, y, P.CAV_BOT + dz)
     pocket += cylx(P.GM_BOSS_R, P.END_X - P.WALL - 1, P.END_X + 1)
     pocket += box(P.END_X - P.WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
     body -= both(pocket)
-    (bx, by), (sx, sy) = P.BAT_AT, (v / 2 + P.BAY_GAP for v in P.BAT_SIZE)
-    w = P.FLOOR_T
-    body += box(bx - sx - w, bx + sx + w, by - sy - w, by + sy + w, P.BAT_FLOOR - w, P.BODY_BOT + EPS)
     body -= pocket_box(bx - sx, bx + sx, by - sy, by + sy, P.BAT_FLOOR, P.CAV_BOT + EPS)
     body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
-    ky, kc = P.KEY_Y, P.SWITCH_FIT
-    body -= pocket_box(-P.KEY_HALF_W - kc, P.KEY_HALF_W + kc, ky[0] - kc, ky[1] + kc, P.BODY_BOT - 1, P.CAV_BOT + EPS)
+    body -= skid_key(P.SWITCH_FIT, P.FLOOR_T + EPS)
     body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP, lx, ly)
 
     def corner(e):
@@ -182,14 +194,19 @@ def tub():
     return round_inside(one(body), corner)
 
 
+def skid_key(clear, height):
+    """Tapered key of the skid's tab: it centres itself in the tub floor and leaves no sharp root."""
+    base = rect(-P.KEY_HALF_W - clear, P.KEY_HALF_W + clear, P.KEY_Y[0] - clear, P.KEY_Y[1] + clear)
+    return bd.Pos(0, 0, P.BODY_BOT) * bd.extrude(base, height, taper=P.KEY_TAPER)
+
+
 def skid():
     """Replaceable rear foot, clamped under the tail by the M3 screw."""
-    s = cyl(P.FOOT_R, P.FOOT_Z, P.BODY_BOT, 0, P.STUD_Y)
-    s = bd.chamfer(s.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[0], P.FOOT_CHAMFER)
-    tab = close_corners(rect(-P.TAB_HALF_W, P.TAB_HALF_W, P.KEY_Y[0] - P.WALL, P.STUD_Y) + disc(P.FOOT_R, 0, P.STUD_Y))
-    s += plate(tab, P.BODY_BOT - P.TAB_T, P.BODY_BOT)
-    s = round_inside(one(s), lambda e: abs(e.position_at(0.5).Z - P.BODY_BOT + P.TAB_T) < EPS)
-    return one(s + box(-P.KEY_HALF_W, P.KEY_HALF_W, *P.KEY_Y, P.BODY_BOT - EPS, P.CAV_BOT - P.SWITCH_FIT))
+    y0 = P.KEY_Y[0] - P.WALL
+    plan = rect(-P.FOOT_R, P.FOOT_R, y0, P.STUD_Y) + disc(P.FOOT_R, 0, P.STUD_Y)
+    slope = bd.Polyline((y0, P.BODY_BOT - P.TAB_T), (P.STUD_Y - P.FOOT_R, P.FOOT_Z), (y0, P.FOOT_Z), close=True)
+    s = plate(plan, P.FOOT_Z, P.BODY_BOT) - bd.extrude(bd.make_face(bd.Plane.YZ * slope), amount=BIG, both=True)
+    return one(s + skid_key(0, P.FLOOR_T - P.SWITCH_FIT))
 
 
 def deck():
@@ -286,7 +303,7 @@ def pod():
     zt = P.POD_TOP - P.PLATE_EDGE_T
     s -= box(P.POD_CAVITY_IN, P.POD_CAVITY_OUT, -math.sqrt(P.TYRE_CLEAR_R ** 2 - zt ** 2), 0, zt, BIG)
     s -= pod_envelope(-P.POD_WALL) & box(P.POD_CAVITY_IN, BIG, P.POD_REAR - 2 * P.POD_WALL, BIG, -BIG, P.POD_REAR_BOT)
-    s -= room - box(0, BIG, -BIG, P.PLATE_Y, P.POD_SCREW_Z, BIG)
+    s -= room - box(0, BIG, -BIG, P.PLATE_Y, P.PLATE_BOT, BIG)
     s -= box(0, P.POD_CAVITY_IN + EPS, -P.END_Y, P.END_Y, -BIG, BIG)                      # tub end sits here
     s -= box(0, P.POD_CAVITY_OUT, -P.END_Y, P.END_Y, -BIG, -P.POD_SCREW_Z)
     # inboard edge: mount flange, 45 deg corbel, blade notch, foot
@@ -306,7 +323,7 @@ def pod():
 
 def shaft():
     """The motor's own shaft (own frame of the blade: z = 0 at its mid-plane)."""
-    return cyl(P.SHAFT_D / 2, P.BLADE_T / 2 - P.SHAFT_STUB, P.DECK_TOP - P.BLADE_Z)
+    return cyl(P.SHAFT_D / 2, P.BLADE_T / 2 - P.SHAFT_STUB, P.DECK_TOP - P.SHAFT_SINK - P.BLADE_Z)
 
 
 PARTS = {"shaft": shaft, "tub": tub, "skid": skid, "deck": deck, "cap": cap, "blade": blade, "hub": hub, "tyre": tyre, "pod": pod}
