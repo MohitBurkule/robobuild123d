@@ -42,7 +42,7 @@ LID_BOT = LID_TOP - LID_T
 LID_FOLD_Y = 5.0
 LID_FOLD_DEG = 70.0
 LID_BEND = 1.2
-LID_FACE_L = 10.0         # sloped face length
+LID_FACE_L = 9.4         # sloped face length
 LID_FACE_HALF_W = 42.0
 NOTCH_Y0, NOTCH_Y1 = -29.7, -2.3
 LID_POST = (39.5, -36.9)
@@ -75,7 +75,7 @@ WINDOW_B = 8.0
 WINDOW_R = 1.2
 TOOTH_X = (3.7, 23.3, DRUM_HALF_L - 2.6)
 ROD_R = 0.75
-DRUM_BORE_R = 2.4         # lightening bore between the tooth screw tips
+DRUM_BORE_R = 2.6         # lightening bore; the tooth screws' tap holes open into it
 ROD_END_GAP = 1.1         # rod end to the shell wall
 MOTOR_BC = 9.0                         # stator base bolt circle
 BELL_BC = 5.0
@@ -89,14 +89,15 @@ FOOT_GAP = 0.4            # tray floor stops this far behind the foot
 FOOT_Z = -12.2         # the front rests on the two armour feet, just off the floor line
 FOOT_X = 36.5
 ARM_SCREWS = ((20.8, 6.4), (30.8, -4.6))
-EAR_Y0, EAR_Y1 = 9.4, 16.4
-EAR_X0 = 42.9
-EAR_SCREWS_Z = (-0.6, -6.6)
+BLOCK_Y0 = 9.4             # rear edge of the cheek block
+EAR_Y0, EAR_Y1 = 10.5, 16.4
+EAR_X0 = 41.7
+EAR_SCREWS_Z = (2.6, -2.2)   # above the low front wall, so their insert bores open into the tunnel
 
 # ---- bays
 BAT = dict(size=(45.0, 16.0, 12.0), at=(12.0, -40.4))     # lead runs forward from the middle of the long side
 RX = dict(size=(19.0, 32.0, 2.5), at=(-5.6, -14.5))       # lies beside the battery lead
-WESC = dict(size=(22.0, 11.0, 4.0), at=(26.8, 0.6))
+WESC = dict(size=(22.0, 11.0, 4.0), at=(26.8, -0.3))
 SWITCH_AT = (0.0, 6.3)
 PAD_X = (21.0, 31.0)                                       # block between battery and lid
 SWITCH_SEAT_Z = -6.6
@@ -115,17 +116,20 @@ SHAFT_SLOT_R = 1.8
 POST_R = 3.3               # insert boss radius
 ESC_LOC_HALF = 6.0
 LEAD_HALF = 3.5            # gap for the battery lead in the bay wall
-SWITCH_HALF_L = 10.5       # the pad reaches from the receiver's front end to the front wall
+SWITCH_HALF_L = 10.5
+SWITCH_PAD_Y1 = 9.3
+EAR_BORE = 12.0
+ROOF_X1 = 43.9             # front part of the tunnel roof, 3 mm short of the cheek block
 SWITCH_EAR_T = 0.5         # the switch's mounting ears
 LEVER_HALF_L, LEVER_HALF_W = 4.5, 1.9
 PAD_DEPTH = 6.0
 PAD_SHOULDER = 2.0         # the pad's tongue is this much narrower each side, so both ends hook on the wall
-TUNNEL_X0 = 37.0           # printed tunnel between here and the ear: the phase leads rise inside it to the motor
+TUNNEL_X0 = 35.4           # printed tunnel between here and the ear: the phase leads rise inside it to the motor
 TUNNEL_TOP = 7.0
-TUNNEL_Y0, TUNNEL_Y1 = 10.8, 18.0      # roof, from the lid's front edge to 1 mm off the bell
-ROOT_R = 1.05              # inside corners of the printed tray
-BORE_THROUGH = 10.0        # insert bores run on through the boss, so they have no sharp blind end
-EAR_TOP = 2.8
+TUNNEL_Y0, TUNNEL_Y1 = EAR_Y0, 18.4      # roof, from the lid's front edge to 1 mm off the bell
+ROOT_R = 1.05              # foot of the printed tray's walls
+PLAN_R = 1.6               # inside corners of the walls in plan; larger, so the flared foot can turn the corner
+BORE_THROUGH = 10.0        # the rear insert bores run on through the boss; upright ones run through the floor
 CROSS_WALL_X = 48.0        # walls round the tyre stop short of the shell
 BLOCK_EDGE = 0.1           # cheek block to the shell's edge
 BLOCK_RISE = 7.5           # rear slope of the cheek block

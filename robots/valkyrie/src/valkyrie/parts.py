@@ -133,7 +133,7 @@ def block(s, pid):
     lean = (P.FRONT_BOT_Y - P.FRONT_TOP_Y) / (P.SHELL_TOP - P.SHELL_BOT)
     top, bot = P.SHELL_TOP - P.BLOCK_EDGE, P.FOOT_Z + P.ARM_T + P.GAP
     edge = lambda z: P.FRONT_TOP_Y + (P.SHELL_TOP - z) * lean - P.BLOCK_EDGE
-    prof = [(P.EAR_Y0, P.SHELL_BOT), (P.EAR_Y0, P.BLOCK_REAR_TOP), (P.EAR_Y0 + P.BLOCK_RISE, top), (edge(top), top), (edge(bot), bot),
+    prof = [(P.BLOCK_Y0, P.SHELL_BOT), (P.BLOCK_Y0, P.BLOCK_REAR_TOP), (P.BLOCK_Y0 + P.BLOCK_RISE, top), (edge(top), top), (edge(bot), bot),
             (P.ARM_Y0, bot)]
     b = side_plate(prof, s * P.BLOCK_X0, s * P.BLOCK_X1)
     b -= cyl_x(P.ROD_CATCH_R, 0, s * P.FAR, P.AXIS_Y, P.AXIS_Z)
@@ -226,7 +226,7 @@ def rooted(sketch, top):
     inner = [v for v in sketch.vertices()
              if sum(face.is_inside(bd.Vector(v.X + eps * dx, v.Y + eps * dy, 0)) for dx in (1, -1) for dy in (1, -1)) > 2]
     if inner:
-        sketch = bd.fillet(inner, r)
+        sketch = bd.fillet(inner, P.PLAN_R)
     b = sketch.bounding_box()
     plate = cbox(b.min.X - 2 * r, b.max.X + 2 * r, b.min.Y - 2 * r, b.max.Y + 2 * r, Z0, ZF)
     body = plate + bd.Pos(0, 0, Z0) * bd.extrude(sketch, top - Z0)
@@ -281,10 +281,14 @@ def front_walls():
 
 
 def lead_tunnel(s):
-    """Cover over the phase leads: outer wall, roof, and the ear behind it carried up to the roof."""
-    y, tx, tz, ex = P.TRAY_WALL_Y, P.TUNNEL_X0, P.TUNNEL_TOP, P.BLOCK_X0 - P.GAP
-    return [cbox(s * P.EAR_X0, s * ex, P.EAR_Y0, P.EAR_Y1, P.CLIP_SHELF_Z, P.EAR_TOP), cbox(s * (ex - W), s * ex, y, P.EAR_Y1, P.CLIP_SHELF_Z, tz),
-            cbox(s * tx, s * (tx + W), y, P.EAR_Y1, P.CLIP_SHELF_Z, tz), cbox(s * tx, s * ex, P.TUNNEL_Y0, P.TUNNEL_Y1, tz - W, tz)]
+    """Cover over the phase leads: the ear carried up to a roof (thicker where the low wall runs into it), and an outer wall."""
+    y, tx, tz, zw, r = P.TRAY_WALL_Y, P.TUNNEL_X0, P.TUNNEL_TOP, P.CLIP_SHELF_Z, P.ROOT_R
+    ex, thick = P.EAR_X0, P.EAR_X0 - P.PLAN_R
+    step = cbox(s * thick, s * (thick - r), y, y + W, zw, zw + r) - \
+        bd.Pos(s * (thick - r), y, zw + r) * bd.Rot(90, 0, 0) * bd.Cylinder(r, P.FAR)
+    return [cbox(s * thick, s * (P.BLOCK_X0 - P.GAP), P.EAR_Y0, P.EAR_Y1, zw, tz), step,
+            cbox(s * tx, s * (tx + W), y, P.TUNNEL_Y1, zw, tz), cbox(s * tx, s * (ex + W), P.TUNNEL_Y0, P.EAR_Y1, tz - W, tz),
+            cbox(s * tx, s * P.ROOF_X1, P.TUNNEL_Y0, P.TUNNEL_Y1, tz - W, tz)]
 
 
 def esc_stops(s):
@@ -304,9 +308,9 @@ def battery_bay(s):
 
 
 def switch_pad():
-    """Seat for the switch; its rear face stops the receiver, its front runs into the front wall."""
-    x, y0 = P.SWITCH_AT[0], P.RX["at"][1] + P.RX["size"][1] / 2 + P.SLIP
-    return rooted(rect(x - P.SWITCH_HALF_L, x + P.SWITCH_HALF_L, y0, P.TRAY_WALL_Y + W / 2), P.SWITCH_SEAT_Z)
+    """Seat for the switch; its rounded foot stops the receiver."""
+    x, y0 = P.SWITCH_AT[0], P.RX["at"][1] + P.RX["size"][1] / 2 + P.SLIP + P.ROOT_R
+    return rooted(rect(x - P.SWITCH_HALF_L, x + P.SWITCH_HALF_L, y0, P.SWITCH_PAD_Y1), P.SWITCH_SEAT_Z)
 
 
 def tray_cuts(s):
@@ -320,7 +324,7 @@ def tray_cuts(s):
             cbox(s * (WHEEL_X0 - 1), s * (WHEEL_X1 + 1), P.WHEEL_Y - r, P.WHEEL_Y + r, 0, far),
             cyl_x(r, s * (WHEEL_X0 - 1), s * (WHEEL_X1 + 1), P.WHEEL_Y, 0),
             rounded_cut(s * (P.FOOT_X - 1), s * far, P.ARM_Y0 - P.FOOT_GAP, far, Z0 - 1, P.CLIP_SHELF_Z),
-            rounded_cut(s * (P.BLOCK_X0 - P.GAP), s * far, P.EAR_Y0 - P.FOOT_GAP, far, Z0 - 1, P.CLIP_SHELF_Z),
+            rounded_cut(s * (P.BLOCK_X0 - P.GAP), s * far, P.BLOCK_Y0 - P.FOOT_GAP, far, Z0 - 1, P.CLIP_SHELF_Z),
             cbox(p0, p1, y1 - 1, y1 + W + 1, ZF + P.BAT["size"][2] + P.SLIP, far),
             rounded_cut(x - P.LEVER_HALF_L, x + P.LEVER_HALF_L, y - P.LEVER_HALF_W, y + P.LEVER_HALF_W, Z0 - 1, 0)]
 
@@ -329,7 +333,8 @@ def bore_through(f):
     """Insert bores run on through the boss."""
     r = tool(f)[1].hole["insert_d"] / 2
     d = bd.Vector(*f["axis"])
-    return bd.Plane(origin=bd.Vector(*f["at"]) + d * P.BORE_THROUGH / 2, z_dir=d) * bd.Cylinder(r, P.BORE_THROUGH)
+    L = P.FAR if abs(d.Z) > 0.5 else P.EAR_BORE if abs(d.X) == 1 else P.BORE_THROUGH
+    return bd.Plane(origin=bd.Vector(*f["at"]) + d * L / 2, z_dir=d) * bd.Cylinder(r, L)
 
 
 def tray():

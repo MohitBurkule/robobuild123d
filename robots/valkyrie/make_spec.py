@@ -123,8 +123,8 @@ for fid, f in table().items():
 
 def lead_path(s):
     """Through the middle of the printed tunnel, up to the height of the motor's lead exit."""
-    x = s * (P.TUNNEL_X0 + P.WALL + P.EAR_X0) / 2
-    return [r4((x, P.TRAY_WALL_Y, P.CLIP_SHELF_Z + 2.6)), r4((x, P.EAR_Y1 - 2, P.AXIS_Z - 2.5))]
+    x = s * (P.TUNNEL_X0 + P.WALL + P.EAR_X0 - P.PLAN_R) / 2
+    return [r4((x, P.TRAY_WALL_Y, P.CLIP_SHELF_Z + 2.6)), r4((x, P.EAR_Y1 - 0.5, P.AXIS_Z - 1))]
 
 
 PHASE_OK = ("the motor's own leads leave its 2 mm base flange 0.4 mm behind the bell skirt, as sold; they lie flat, bonded to the cheek block, "
@@ -146,6 +146,7 @@ wires = [{"id": w.pop("id"), "from": w.pop("a"), "to": w.pop("b"), "slack_mm": 1
 spec = {
     "name": "valkyrie", "profile": "aws2025", "robot_type": "drum", "locomotion": "roller", "generator": "make_spec.py",
     "can_run_inverted": False,
+    "reference_copy": {"robot": "Valkyrie", "source": "AWS wiki photos aws70, aws71, aws74"},
     "reference": [{"image": f"reference/valkyrie.{p}.webp", "mask": f"reference/valkyrie.{p}_mask.png", "view": "iso", "approximate": True}
                   for p in ("aws71", "aws74")],
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2,
