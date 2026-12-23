@@ -86,6 +86,26 @@ def test_textured_mask(tmp_path):
     assert (f & gt).sum() / (f | gt).sum() > 0.75
 
 
+def test_cut_mask_on_glossy_wood(tmp_path):
+    """Grain from dark to glare in one floor, a robot with parts as dark as the grain: only the graph cut gets it."""
+    from robot.mask import photo_mask
+    rng = np.random.default_rng(0)
+    H, W = 300, 400
+    y, x = np.mgrid[:H, :W]
+    wood = np.array([150, 85, 45]) * (0.75 + 0.35 * np.sin(x / 9.0 + np.sin(y / 40.0)))[..., None]
+    a = wood + 70 * np.exp(-((x - 60) ** 2 + (y - 5) ** 2) / 6000.0)[..., None] + rng.normal(0, 5, (H, W, 1))
+    gt = np.zeros((H, W), bool)
+    gt[90:210, 130:290] = True
+    a[90:210, 130:290] = [90, 190, 215]
+    a[150:210, 130:170] = [35, 35, 38]   # wheel
+    a[90:120, 230:290] = [225, 130, 40]  # orange block
+    p = tmp_path / "wood.png"
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(p)
+    iou = lambda m: (m & gt).sum() / (m | gt).sum()  # noqa: E731
+    assert iou(photo_mask(p, mode="cut")) > 0.93 > iou(photo_mask(p))
+    assert (photo_mask(p, mode="cut") == photo_mask(p, mode="cut")).all()   # the gate re-runs it
+
+
 def test_joint_axis_obj():
     from robot.checks.likeness import _jaxis
     from robot.spec import Joint

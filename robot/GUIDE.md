@@ -209,7 +209,9 @@ build --hypothesis` that matches the weapon, `robot mask reference/<p> reference
 `reference` entries (view iso, approximate true), then reshape until `likeness` passes. Never edit the masks by hand.
 REFERENCE.json (collector only): {robot_type, wheels, weapon: {kind disc|drum|bar|lifter|flipper|wedge, axis x|y|z,
 position front|middle|rear, width_frac, teeth}, photos: [usable files], mask_thr: {file: thr}, crop: {file: [x0,y0,x1,y1] 0..1}}. Use the
-`robot mask ... --thr T --crop x0,y0,x1,y1` the file gives.
+`robot mask ... --thr T --crop x0,y0,x1,y1` the file gives. Busy floor: `--textured` (wood, carpet) or `--cut` (glossy wood,
+glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A black robot on a black table has no outline to
+read: leave that photo out of `photos`.
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
