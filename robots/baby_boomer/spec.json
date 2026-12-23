@@ -1,0 +1,1996 @@
+{
+ "name": "Baby Boomer",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Baby Boomer",
+  "source": "AWS fan wiki photos aws69, aws72, aws73"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "flap rests shut under gravity and stores no energy; the switch isolates the servo"
+ },
+ "can_run_inverted": true,
+ "reference": [
+  {
+   "image": "reference/baby_boomer.aws72.webp",
+   "mask": "reference/baby_boomer.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#35d63a",
+   "label": "printed tub, one piece",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#35d63a",
+   "serviceable": true,
+   "label": "U-shaped top plate, 4 x M3 button screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "lid"
+    }
+   }
+  },
+  {
+   "id": "leaf_rear",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "sheet_bent",
+   "color": "#8d8a80",
+   "label": "hinge leaf on the lid, one knuckle",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "leaf_rear"
+    }
+   }
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "1.5 mm steel rod",
+   "color": "#8d8a80",
+   "label": "hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   }
+  },
+  {
+   "id": "flap",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#dcee1c",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -15.6,
+     21.15
+    ],
+    "min": 0.0,
+    "max": 34.0,
+    "default": 0.0
+   },
+   "rotates_with": "flap",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "yellow flap and ramp on the rear hinge",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "flap"
+    }
+   }
+  },
+  {
+   "id": "ramp_tip",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#e6f0b8",
+   "fused_with": "flap",
+   "parent": "flap",
+   "rotates_with": "flap",
+   "label": "translucent end of the ramp, same print as the flap",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "ramp_tip"
+    }
+   }
+  },
+  {
+   "id": "leaf_front",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "sheet_bent",
+   "color": "#8d8a80",
+   "parent": "flap",
+   "rotates_with": "flap",
+   "label": "hinge leaf on the flap, one knuckle",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "leaf_front"
+    }
+   }
+  },
+  {
+   "id": "striker",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#dcee1c",
+   "parent": "flap",
+   "rotates_with": "flap",
+   "label": "block the servo horn pushes, held by the flap screw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "striker"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#17181a",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     5.55,
+     -2.0,
+     10.2
+    ],
+    "min": 0.0,
+    "max": 80.0,
+    "default": 0.0
+   },
+   "rotates_with": "horn",
+   "label": "servo horn with a rounded end that slides on the striker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "side_block",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#0f7a5c",
+   "fused_with": "tub",
+   "label": "dark green switch housing on the right side",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "side_block"
+    }
+   }
+  },
+  {
+   "id": "ins_hinge_rb",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    5.2,
+    -20.45,
+    18.15
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_hinge_rf",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    5.2,
+    -10.95,
+    18.15
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "flap",
+   "rotates_with": "flap"
+  },
+  {
+   "id": "ins_hinge_lb",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -5.2,
+    -20.45,
+    18.15
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_hinge_lf",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -5.2,
+    -10.95,
+    18.15
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "flap",
+   "rotates_with": "flap"
+  },
+  {
+   "id": "ins_flap",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    22.6,
+    16.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "flap",
+   "rotates_with": "flap"
+  },
+  {
+   "id": "block_r",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.6,
+   "print_orientation": "+z",
+   "color": "#35d63a",
+   "label": "front corner block, sacrificial",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "block_r"
+    }
+   }
+  },
+  {
+   "id": "fork_r",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#8d8a80",
+   "label": "2 mm steel fork with a barb",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "fork_r"
+    }
+   }
+  },
+  {
+   "id": "hub_rf",
+   "kind": "pulley",
+   "at": [
+    40.4,
+    23.6,
+    11.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#dcee1c",
+   "rotates_with": "hub_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     40.4,
+     23.6,
+     11.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed 3-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17181a",
+   "tyre_of": "hub_rf",
+   "parent": "hub_rf",
+   "rotates_with": "hub_rf",
+   "label": "ribbed rubber band tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rf",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    22.6,
+    23.6,
+    11.3
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops into ribs on both sides; the screwed lid presses on it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_rb",
+   "kind": "pulley",
+   "at": [
+    40.4,
+    -29.8,
+    11.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#dcee1c",
+   "rotates_with": "hub_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     40.4,
+     -29.8,
+     11.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed 3-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17181a",
+   "tyre_of": "hub_rb",
+   "parent": "hub_rb",
+   "rotates_with": "hub_rb",
+   "label": "ribbed rubber band tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rb",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    22.6,
+    -29.8,
+    11.3
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops into ribs on both sides; the screwed lid presses on it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_l",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.6,
+   "print_orientation": "+z",
+   "color": "#35d63a",
+   "label": "front corner block, sacrificial",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "block_l"
+    }
+   }
+  },
+  {
+   "id": "fork_l",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#8d8a80",
+   "label": "2 mm steel fork with a barb",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "fork_l"
+    }
+   }
+  },
+  {
+   "id": "hub_lf",
+   "kind": "pulley",
+   "at": [
+    -40.4,
+    23.6,
+    11.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#dcee1c",
+   "rotates_with": "hub_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -40.4,
+     23.6,
+     11.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed 3-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17181a",
+   "tyre_of": "hub_lf",
+   "parent": "hub_lf",
+   "rotates_with": "hub_lf",
+   "label": "ribbed rubber band tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lf",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -22.6,
+    23.6,
+    11.3
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops into ribs on both sides; the screwed lid presses on it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_lb",
+   "kind": "pulley",
+   "at": [
+    -40.4,
+    -29.8,
+    11.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#dcee1c",
+   "rotates_with": "hub_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -40.4,
+     -29.8,
+     11.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed 3-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17181a",
+   "tyre_of": "hub_lb",
+   "parent": "hub_lb",
+   "rotates_with": "hub_lb",
+   "label": "ribbed rubber band tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baby_boomer.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lb",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -22.6,
+    -29.8,
+    11.3
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops into ribs on both sides; the screwed lid presses on it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -6.0,
+    -7.5,
+    10.2
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "ears sit in slotted posts, the lid holds the case down"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    22.1,
+    -3.1,
+    9.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "walled on four sides, two ribs under the lid hold it down"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -25.85,
+    3.6,
+    14.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "sits on four corner posts with lips, the lid closes it from above"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    39.4,
+    -1.3,
+    8.45
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    1,
+    0
+   ],
+   "retained": "screws"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_lid_rf",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    26.4,
+    32.2,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.4,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_lid_rb",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    26.4,
+    -20.6,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.4,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_hinge_rb",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    5.2,
+    -20.45,
+    20.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "leaf_rear"
+   ],
+   "threads_into": "ins_hinge_rb",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   }
+  },
+  {
+   "id": "scr_hinge_rf",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    5.2,
+    -10.95,
+    20.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "leaf_front"
+   ],
+   "threads_into": "ins_hinge_rf",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   }
+  },
+  {
+   "id": "scr_lid_lf",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -26.4,
+    32.2,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.4,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_lid_lb",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -26.4,
+    -20.6,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.4,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_hinge_lb",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -5.2,
+    -20.45,
+    20.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "leaf_rear"
+   ],
+   "threads_into": "ins_hinge_lb",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   }
+  },
+  {
+   "id": "scr_hinge_lf",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -5.2,
+    -10.95,
+    20.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "leaf_front"
+   ],
+   "threads_into": "ins_hinge_lf",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   }
+  },
+  {
+   "id": "scr_flap",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    0.0,
+    22.6,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "ins_flap",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.25
+   }
+  },
+  {
+   "id": "scr_block_r0",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    17.2,
+    39.25,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "block_r",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 2.4,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_block_r1",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    25.4,
+    39.25,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "block_r",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 2.4,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_block_l0",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    -17.2,
+    39.25,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "block_l",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 2.4,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_block_l1",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    -25.4,
+    39.25,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "block_l",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 2.4,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    39.4,
+    6.2,
+    6.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "side_block",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   },
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    39.4,
+    -8.8,
+    6.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "side_block",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   },
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     22.1,
+     -3.1,
+     15.6
+    ],
+    [
+     17.6,
+     -20.1,
+     9.2
+    ],
+    [
+     6.85,
+     -27.5,
+     6.9
+    ],
+    [
+     -6.85,
+     -27.5,
+     6.9
+    ],
+    [
+     -20.35,
+     -19.5,
+     6.9
+    ]
+   ]
+  },
+  {
+   "id": "w_m_lf",
+   "from": "rx_esc.m1",
+   "to": "motor_lf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lb",
+   "from": "rx_esc.m1",
+   "to": "motor_lb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     -20.35,
+     17.6,
+     15.25
+    ],
+    [
+     -20.35,
+     3.6,
+     6.9
+    ],
+    [
+     -20.35,
+     -19.5,
+     6.9
+    ]
+   ]
+  },
+  {
+   "id": "w_m_rf",
+   "from": "rx_esc.m2",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     -25.85,
+     3.6,
+     6.9
+    ],
+    [
+     -20.35,
+     17.6,
+     6.9
+    ],
+    [
+     8.85,
+     18.6,
+     6.9
+    ]
+   ]
+  },
+  {
+   "id": "w_m_rb",
+   "from": "rx_esc.m2",
+   "to": "motor_rb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     -20.35,
+     -19.5,
+     6.9
+    ],
+    [
+     -6.85,
+     -27.5,
+     6.9
+    ],
+    [
+     6.85,
+     -27.5,
+     11.3
+    ]
+   ]
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     -20.35,
+     17.6,
+     6.9
+    ],
+    [
+     -20.35,
+     3.6,
+     6.9
+    ],
+    [
+     -20.35,
+     -19.5,
+     6.9
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_hinge_rb",
+   "b": "lid",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_hinge_rf",
+   "b": "flap",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_hinge_lb",
+   "b": "lid",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_hinge_lf",
+   "b": "flap",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_flap",
+   "b": "striker",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "fork_r",
+   "b": "block_r",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the fork's 7 mm tall hook sits behind the block's front skin, whose slot is only as tall as the neck: it cannot pull out forward"
+  },
+  {
+   "a": "fork_r",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the tub's floor tongue closes the hook pocket from below, so the hook cannot drop out while the block is screwed on"
+  },
+  {
+   "a": "motor_rf",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a rear post, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_rf",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above the gearbox and motor can and is held by four M3 screws, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_rf",
+   "b": "hub_rf",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "rubber band tyre stretched over the hub rim and glued, as on the real wheels"
+  },
+  {
+   "a": "motor_rb",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a rear post, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_rb",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above the gearbox and motor can and is held by four M3 screws, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_rb",
+   "b": "hub_rb",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "rubber band tyre stretched over the hub rim and glued, as on the real wheels"
+  },
+  {
+   "a": "fork_l",
+   "b": "block_l",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the fork's 7 mm tall hook sits behind the block's front skin, whose slot is only as tall as the neck: it cannot pull out forward"
+  },
+  {
+   "a": "fork_l",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the tub's floor tongue closes the hook pocket from below, so the hook cannot drop out while the block is screwed on"
+  },
+  {
+   "a": "motor_lf",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a rear post, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_lf",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above the gearbox and motor can and is held by four M3 screws, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_lf",
+   "b": "hub_lf",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "rubber band tyre stretched over the hub rim and glued, as on the real wheels"
+  },
+  {
+   "a": "motor_lb",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a rear post, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_lb",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above the gearbox and motor can and is held by four M3 screws, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_lb",
+   "b": "hub_lb",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "rubber band tyre stretched over the hub rim and glued, as on the real wheels"
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "both servo ears drop into slotted posts that take the push along X and Y"
+  },
+  {
+   "a": "servo",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the hinge seat under the lid sits 0.2 mm over the servo case and stops it lifting"
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "mechanical_key": true,
+   "reason": "horn hub on the servo's splined output with its centre screw; the spline carries the torque"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "walled bay on all four sides, 0.15 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "two ribs under the screwed lid sit 0.15 mm above the pack"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board rests on four corner posts whose lips locate it in X and Y"
+  },
+  {
+   "a": "rx_esc",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "the screwed lid sits 0.15 mm above the board and keeps it on its posts"
+  },
+  {
+   "a": "hinge_pin",
+   "b": "leaf_rear",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "pin peened into the fixed leaf's knuckle of the stock hinge"
+  },
+  {
+   "a": "leaf_front",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "flap leaf's knuckle turns on the hinge pin"
+  },
+  {
+   "a": "flap",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "flap is screwed to the front leaf, which turns on the pin"
+  },
+  {
+   "a": "striker",
+   "b": "flap",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "striker is keyed between the flap's two ribs and bears flat on its underside; the screw only keeps it seated"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_hinge_rb",
+   "b": "lid",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_hinge_rf",
+   "b": "flap",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_hinge_lb",
+   "b": "lid",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_hinge_lf",
+   "b": "flap",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_flap",
+   "b": "striker",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "horn",
+   "b": "striker",
+   "max_depth_mm": 14.0,
+   "reason": "the horn pushes the striker: it only turns while it lifts the flap, but the sweep turns the horn with the flap held shut"
+  },
+  {
+   "a": "horn",
+   "b": "flap",
+   "max_depth_mm": 14.0,
+   "reason": "same coupled motion: the flap is always lifted by the horn before the horn reaches this height"
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  }
+ ]
+}
