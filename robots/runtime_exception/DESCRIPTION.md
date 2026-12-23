@@ -1,5 +1,11 @@
 # Runtime Exception: full rebuild description from reference photos
 
+> **Corrections (2026-12-23).** This text was written from three photos alone. Where it differs, `SOLVE.md` and `params.py` win:
+> - The robot is a **front-hinged flipper** (AWS wiki: `weapon=Flipper`), not a wedge/pusher. The two "rails" are the flipper arm, the
+>   "cross bolt" at the nose is its hinge pin, and the labelled part under the plate is the flipper servo.
+> - Cameras: aws70 and aws74 are taken from the front-**right**, aws72 from the front-**left** (the text says the opposite for aws72 and aws74).
+> - Sizes: wheels are 24 mm, not 32; the clear plate is at z 15.5; plan and heights are in `SOLVE.md`.
+
 Source photos (in `robots/runtime_exception/reference/`):
 - `runtime_exception.aws70.webp` (761 × 612 px): a pit snapshot on a grey table, not cut out. A **three-quarter view from the front-right, about 40° above horizontal**. The robot wears a **bent sheet-metal plough wedge** and a **metal top sheet**. Other objects (a clear box at the top left, another robot at the right edge) are not part of it.
 - `runtime_exception.aws72.webp` (1193 × 827 px): cut out (strong green fringe from the backdrop). A **three-quarter view from the front-right, about 35° above horizontal**, front toward the lower left. The robot is **stripped**: no wedge, no top sheet. It shows the **clear polycarbonate top plate**, the **two black printed rails ("spine")**, two **clear polycarbonate forks** at the front, and the electronics through the clear plate.

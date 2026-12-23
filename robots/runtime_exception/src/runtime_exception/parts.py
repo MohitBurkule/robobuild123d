@@ -317,8 +317,7 @@ def plate():
                   (P.WAIST_HW, P.WELL_Y), (P.WAIST_HW, P.TUB_REAR)])
     body = slab(out, P.PLATE_Z0, P.PLATE_Z1)
     z0, z1 = P.PLATE_Z0 - 1, P.PLATE_Z1 + 1
-    slot = P.RAIL_X0 + 1.0
-    body -= span(-slot, slot, P.ESC_Y + P.ESC_W / 2, P.NOSE_Y, z0, z1)
+    body -= span(P.LEVER_X0 - P.RUN, P.LEVER_X1 + P.RUN, P.ESC_Y + P.ESC_W / 2, P.NOSE_Y, z0, z1)
     body -= both(span(P.MOTOR_X + P.MOTOR_BACK - P.CUT_GAP, P.TUB_HW, P.MOTOR_Y0 - P.CUT_GAP, P.MOTOR_Y1 + P.CUT_GAP, z0, z1))
     for x, y in P.PLATE_SCREWS + P.CAP_SCREWS:
         body -= both(rod_z(P.M2_CLEAR / 2, z0, z1, x, y))
