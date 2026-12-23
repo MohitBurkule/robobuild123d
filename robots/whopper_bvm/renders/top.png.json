@@ -1,31 +1,114 @@
 {
- "spec": "/tmp/work10_whopper_bvm/robots/whopper_bvm/spec.json",
- "rendered_at": 1795038136.4307866,
+ "spec": "/home/user/robobuild123d/robots/whopper_bvm/spec.json",
+ "rendered_at": 1798066536.7425172,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "fork_0",
-  "fork_1",
+  "tub",
+  "lid_r",
+  "lid_l",
+  "tail",
   "arm",
-  "side_fin",
-  "outer_fork_l",
-  "outer_fork_r",
-  "dt_hub_wheel_l0",
-  "dt_axle_wheel_l0",
-  "dt_nut_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_axle_wheel_r0",
-  "dt_nut_wheel_r0",
-  "dt_screw_0",
-  "dt_screw_1",
-  "dt_screw_2",
-  "dt_screw_3",
-  "dt_screw_4",
-  "dt_mount_fork_0",
-  "dt_bolt_fork_0",
-  "dt_mount_fork_1",
-  "dt_bolt_fork_1"
+  "plate",
+  "hinge_pin",
+  "horn",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "hook_r",
+  "fork_r",
+  "carrier_r",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hook_l",
+  "fork_l",
+  "carrier_l",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "scr_tail_0",
+  "scr_plate_0",
+  "scr_switch_0",
+  "scr_tail_1",
+  "scr_plate_1",
+  "scr_switch_1",
+  "scr_lid_rri",
+  "scr_lid_rro",
+  "scr_lid_rf",
+  "scr_hook_ri",
+  "scr_hook_ro",
+  "scr_lug_r",
+  "scr_fork_r0",
+  "scr_fork_r1",
+  "scr_lid_lri",
+  "scr_lid_lro",
+  "scr_lid_lf",
+  "scr_hook_li",
+  "scr_hook_lo",
+  "scr_lug_l",
+  "scr_fork_l0",
+  "scr_fork_l1"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    35.93,
+    -11.760000000000002,
+    8.35
+   ],
+   "to": [
+    39.19,
+    -46.45,
+    9.8
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    42.19,
+    -46.45,
+    9.8
+   ],
+   "to": [
+    -47.96,
+    -26.21,
+    10.9
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -47.96,
+    -18.21,
+    10.9
+   ],
+   "to": [
+    -35.86,
+    -41.16,
+    8.4
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    -24.96,
+    -18.21,
+    10.9
+   ],
+   "to": [
+    35.86,
+    -35.16,
+    8.4
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -24.96,
+    -26.21,
+    10.9
+   ],
+   "to": [
+    -3.000000000000001,
+    -38.9,
+    9.1
+   ]
+  }
+ }
 }

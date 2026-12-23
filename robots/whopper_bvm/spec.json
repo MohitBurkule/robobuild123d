@@ -385,7 +385,7 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    41.98,
+    42.19,
     -46.45,
     15.3
    ],
@@ -827,7 +827,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    49.48,
+    49.69,
     -46.45,
     17.55
    ],
@@ -935,7 +935,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    34.48,
+    34.69,
     -46.45,
     17.55
    ],
@@ -971,7 +971,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    27.88,
+    26.61,
     -47.7,
     14.75
    ],
@@ -1007,7 +1007,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    56.71,
+    57.51,
     -47.49,
     14.75
    ],
@@ -1268,7 +1268,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -27.88,
+    -26.61,
     -47.7,
     14.75
    ],
@@ -1304,7 +1304,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -56.71,
+    -57.51,
     -47.49,
     14.75
    ],
