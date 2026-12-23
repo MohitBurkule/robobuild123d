@@ -1,384 +1,274 @@
-"""Build123d solid generators for every custom part of Iceberg."""
-from __future__ import annotations
+"""Solids of every made part. Side parts are drawn on the right (+x) and mirrored; rotor parts are drawn about the weapon axis."""
 
-import math
-from build123d import (
-    Axis,
-    Box,
-    BuildPart,
-    BuildSketch,
-    Circle,
-    Cylinder,
-    Locations,
-    Mode,
-    Plane,
-    Polygon,
-    RectangleRounded,
-    SlotOverall,
-    extrude,
-    fillet,
-)
+from math import cos, pi, radians, sin
+
+import build123d as b
 
 from . import params as P
+from .screws import bolt_circle, ear_spots
+from .shapes import box, cut, flip, fuse, inside_corners, one, rod, soften, xy, yz
 
-PLATE_SCREW_XY = [
-    (-28.0, -47.0), (28.0, -47.0),
-    (-30.0, -14.0), (30.0, -14.0),
-    (-28.0, 19.0), (28.0, 19.0),
-]
-
-
-def build_bottom_plate():
-    yc = 0.5 * (P.CHASSIS_Y_MIN + P.CHASSIS_Y_MAX)
-    with BuildPart() as bp:
-        with BuildSketch(Plane.XY.offset(P.BOT_PLATE_Z0)):
-            with Locations((0.0, yc)):
-                RectangleRounded(2 * P.BODY_X_HALF, P.CHASSIS_LEN, 4.0)
-            with Locations(*PLATE_SCREW_XY):
-                Circle(1.1, mode=Mode.SUBTRACT)
-            for sx in (-16.0, 16.0):
-                with Locations((sx, -14.0)):
-                    RectangleRounded(12.0, 44.0, 3.0, mode=Mode.SUBTRACT)
-        extrude(amount=P.PLATE_T)
-    return bp.part
+X, Z = (1, 0, 0), (0, 0, 1)
+FAR = 60.0
+IN_X, IN_Y0 = P.SIDE_X - P.WALL, P.REAR_Y0 + P.WALL
+SIDES = (1, -1)
 
 
-def build_battery_pad():
-    """1.1 mm TPU pad glued to the bottom plate under the LiPo: keeps the cell >= 1 mm off the 0.5 mm plate so a
-    floor hit dents plate and pad, not the cell. Comes away with the bottom plate, so the pack drops out."""
-    with BuildPart() as bp:
-        with Locations((0.0, -30.0, P.CAVITY_Z0 + 0.55)):
-            Box(16.6, 35.0, 1.1)
-    return bp.part
+def _mirror_outline(right):
+    return list(right) + [(-x, y) for x, y in reversed(right)]
 
 
-def build_top_plate():
-    yc = 0.5 * (P.CHASSIS_Y_MIN + P.CHASSIS_Y_MAX)
-    with BuildPart() as bp:
-        with BuildSketch(Plane.XY.offset(P.TOP_PLATE_Z0)):
-            with Locations((0.0, yc)):
-                RectangleRounded(2 * P.BODY_X_HALF, P.CHASSIS_LEN, 4.0)
-            with Locations(*PLATE_SCREW_XY):
-                Circle(1.1, mode=Mode.SUBTRACT)
-            up_pts = [
-                (-P.UPRIGHT_TAB_X, -6.0), (-P.UPRIGHT_TAB_X, 14.0),
-                (P.UPRIGHT_TAB_X, -6.0), (P.UPRIGHT_TAB_X, 14.0),
-            ]
-            with Locations(*up_pts):
-                Circle(1.1, mode=Mode.SUBTRACT)
-            # Switch access slot
-            with Locations((P.SW_AT[0], P.SW_AT[1])):
-                SlotOverall(9.0, 4.5, rotation=0, mode=Mode.SUBTRACT)
-            # Weapon ESC phase wire pass-through hole
-            with Locations((11.5, 4.0)):
-                RectangleRounded(4.0, 4.0, 1.0, mode=Mode.SUBTRACT)
-            # Spinner disc clearance slot (y = -19 .. 24)
-            with Locations((P.WPN_DISC_X, 2.5)):
-                RectangleRounded(8.0, 43.0, 2.0, mode=Mode.SUBTRACT)
-        extrude(amount=P.PLATE_T)
-    return bp.part
+def _span(a, c):
+    return (a, c) if a < c else (c, a)
 
 
-def build_tub():
-    yc = 0.5 * (P.CHASSIS_Y_MIN + P.CHASSIS_Y_MAX)
-    h = P.CAVITY_Z1 - P.CAVITY_Z0
-    with BuildPart() as bp:
-        with BuildSketch(Plane.XY.offset(P.CAVITY_Z0)):
-            with Locations((0.0, yc)):
-                RectangleRounded(2 * P.TUB_X_HALF, P.CHASSIS_LEN - 2.0, 3.0)
-            # Carve large central electronics & motor cavity (y=-45.5..+14.5, clears rear N10 motors at -44..-32)
-            with Locations((0.0, -15.5)):
-                RectangleRounded(60.5, 61.5, 3.0, mode=Mode.SUBTRACT)
-            # Carve rear battery/ESC bay between rear motors (leave 2.0 mm rear wall)
-            with Locations((0.0, -30.0)):
-                RectangleRounded(20.0, 38.0, 2.0, mode=Mode.SUBTRACT)
-            # Carve front weapon clearance cavity (y=1..21, leaving 2.0 mm front wall at y=21..23)
-            with Locations((0.0, 11.0)):
-                RectangleRounded(24.0, 20.0, 2.0, mode=Mode.SUBTRACT)
-        extrude(amount=h)
-
-        # Cut wheel/motor shaft windows ONLY through middle z (7.0..19.0), keeping continuous top & bottom rails!
-        for sx in (-1.0, 1.0):
-            for wy in (P.WHEEL_REAR_Y, P.WHEEL_FRONT_Y):
-                with Locations((sx * (P.TUB_X_HALF - 2.0), wy, P.AXLE_Z)):
-                    Box(12.0, 14.0, 12.4, mode=Mode.SUBTRACT)
-
-        # Cut spinner disc slot through top/front of tub (z=11.5..23.5, y=-19..26)
-        with Locations((P.WPN_DISC_X, 3.5, 17.5)):
-            Box(8.0, 45.0, 12.0, mode=Mode.SUBTRACT)
-
-        # Lateral standoff bosses for blue TPU side guards (3 per side, start at 30.5 to clear corner fillet)
-        for sx in (-1.0, 1.0):
-            boss_len = P.GUARD_X_IN - 30.5
-            cx = sx * (30.5 + 0.5 * boss_len)
-            for gy, gz in ((P.GUARD_MOUNT_Y1, P.GUARD_MOUNT_Z), (P.GUARD_MOUNT_Y2, P.GUARD_MOUNT_Z), (P.GUARD_MOUNT_Y3, P.GUARD_MOUNT_Z3)):
-                with Locations((cx, gy, gz)):
-                    Box(boss_len, 2.4, 4.0)
-                    Cylinder(0.85, boss_len + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-
-        # Internal bosses for middle plate screws (x=+-30.0, y=-14.0, inner edge at 28.2 clears drive_rx at -27.7)
-        for sx in (-1.0, 1.0):
-            with Locations((sx * 30.1, -14.0, P.CAVITY_Z0 + 0.5 * h)):
-                Box(3.8, 4.5, h)
-
-        # Printed nylon baffle wall between battery (y<=-12) and weapon bay, tied to side walls at z=3.5..6.0
-        with Locations((0.0, -10.5, P.CAVITY_Z0 + 5.5)):
-            Box(20.0, 1.5, 11.0)
-        with Locations((0.0, -10.5, P.CAVITY_Z0 + 1.25)):
-            Box(62.0, 1.5, 2.5)
-
-        # Snug battery pocket ribs tied to rear wall (y=-49) and baffle wall (y=-10.5)
-        for sx in (-1.0, 1.0):
-            with Locations((sx * 8.9, -29.75, 9.75)):
-                Box(0.8, 39.0, 12.5)
-        for by in (-43.0, -16.0):
-            with Locations((0.0, by, 19.1)):
-                Box(20.0, 3.0, 6.8)
-
-        # drive_rx locating rib tied to left outer wall (x=-31.0); the board lifts out once the top plate is off
-        with Locations((-24.0, -15.2, 0.5 * (P.CAVITY_Z0 + 10.25))):
-            Box(15.0, 3.0, 10.25 - P.CAVITY_Z0)
-
-        # weapon_esc locating ribs tied to right outer wall (x=+31.0); lifts out once the top plate is off
-        with Locations((24.0, -11.0, 5.45)):
-            Box(15.0, 4.0, 3.9)
-        with Locations((28.8, -11.0, 10.0)):
-            Box(4.0, 6.0, 4.0)
-        with Locations((20.5, 0.95, 10.0)):
-            Box(21.0, 0.3, 4.0)
-
-        # xt30 locating ribs tied to right outer wall (x=+31.0); lifts out once the top plate is off
-        with Locations((24.0, -27.0, 3.8)):
-            Box(15.0, 3.0, 0.6)
-        with Locations((29.0, -27.0, 9.0)):
-            Box(5.0, 3.0, 4.0)
-
-        # N10 motor saddles & full-width Y walls (boxing all 4 motors along Z, Y, and inner X)
-        for sx in (-1.0, 1.0):
-            for wy in (P.WHEEL_REAR_Y, P.WHEEL_FRONT_Y):
-                for mx, mw in ((14.5, 3.0), (27.5, 5.0)):
-                    with Locations((sx * mx, wy, 5.65)):
-                        Box(mw, 14.0, 4.3)
-                    with Locations((sx * mx, wy, 20.35)):
-                        Box(mw, 14.0, 4.3)
-                for dy in (-6.7, 6.7):
-                    with Locations((sx * 21.0, wy + dy, P.CAVITY_Z0 + 0.5 * h)):
-                        Box(20.0, 0.9, h)
-
-        # Front fork mount bosses + socket lip (z=3.5..16.7, pocket y=21.75..26.25)
-        for sx in (-1.0, 1.0):
-            with Locations((sx * P.FORK_X, 24.5, 10.1)):
-                Box(9.4, 3.0, 13.2)
-            with Locations((sx * P.FORK_X, 24.0, 9.75)):
-                Box(7.2, 4.5, 11.7, mode=Mode.SUBTRACT)
-            with Locations((sx * P.FORK_X, 22.0, 12.0)):
-                Cylinder(0.85, 6.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
-
-        # Screw holes in top & bottom faces for plate & upright M2 screws
-        for px, py in PLATE_SCREW_XY:
-            with Locations((px, py, P.CAVITY_Z0 + 0.5 * h)):
-                Cylinder(0.85, h + 1.0, mode=Mode.SUBTRACT)
-        for sx in (-1.0, 1.0):
-            for py in (-6.0, 14.0):
-                with Locations((sx * P.UPRIGHT_TAB_X, py, P.CAVITY_Z1 - 3.0)):
-                    Cylinder(0.85, 7.0, mode=Mode.SUBTRACT)
-        # lead notch in the front-right motor wall in front of the weapon ESC's motor port
-        with Locations((20.5, 1.3, 0.5 * (8.0 + P.CAVITY_Z1 + 1.0))):
-            Box(9.0, 2.0, P.CAVITY_Z1 + 1.0 - 8.0, mode=Mode.SUBTRACT)
-        # drive_rx bay: open from the board up to the top plate so the board lifts straight out
-        with Locations((-18.0, -14.6, 0.5 * (10.25 + P.CAVITY_Z1 + 1.0))):
-            Box(21.0, 35.0, P.CAVITY_Z1 + 1.0 - 10.25, mode=Mode.SUBTRACT)
-        for sx in (-1.0, 1.0):
-            for wy in (P.WHEEL_REAR_Y, P.WHEEL_FRONT_Y):
-                with Locations((sx * 41.5, wy, P.AXLE_Z)):
-                    Box(2.0, 11.0, 12.4, mode=Mode.SUBTRACT)
-    return bp.part
+# ---------------------------------------------------------------- plates
+def _plate(z0):
+    step, front, pod = P.SLOT_X, P.CORNER_Y1, P.PLATE_POD_X
+    slot = P.STEP_X
+    right = [(slot, P.CENTRE_Y1), (slot, front), (step, front), (step, P.PLATE_POD_Y1), (pod, P.PLATE_POD_Y1), (pod, P.PLATE_Y1),
+             (P.WING_X, P.PLATE_Y1), (P.WING_X, P.WING_Y[0]), (P.SIDE_X, P.WING_Y[0]), (P.SIDE_X, P.REAR_Y0)]
+    return xy(_mirror_outline(right), z0, z0 + P.PLATE_T, P.PLATE_R / 2)
 
 
-def build_upright(side: int = 1):
-    pts = [
-        (-13.0, P.UPRIGHT_Z0),
-        (22.0, P.UPRIGHT_Z0),
-        (23.5, 42.0),
-        (P.UPRIGHT_TOP_Y + 4.5, P.UPRIGHT_TOP_Z + 1.0),
-        (P.UPRIGHT_TOP_Y - 4.5, P.UPRIGHT_TOP_Z + 1.0),
-        (-9.0, 56.0),
-        (-13.5, 53.0),
-        (-11.5, 49.0),
-        (-13.0, P.UPRIGHT_Z0),
-    ]
-    with BuildPart() as bp:
-        with BuildSketch(Plane.YZ):
-            Polygon(*pts, align=None)
-            with Locations((P.UPRIGHT_TOP_Y, P.UPRIGHT_TOP_Z)):
-                Circle(1.1, mode=Mode.SUBTRACT)
-            with Locations((0.5, 55.0)):
-                Circle(4.2, mode=Mode.SUBTRACT)
-            with Locations((P.WPN_Y, P.WPN_Z)):
-                Circle(4.0 if side < 0 else 2.55, mode=Mode.SUBTRACT)
-            if side > 0:
-                # 4x M2 holes on 12 mm circle for GR1507 stator
-                for ang in (0, 90, 180, 270):
-                    a = math.radians(ang)
-                    with Locations((P.WPN_Y + 6.0 * math.cos(a), P.WPN_Z + 6.0 * math.sin(a))):
-                        Circle(1.1, mode=Mode.SUBTRACT)
-            else:
-                # 4x M2/hex1.5 driver access holes on 4.5 mm radius (for GR1507 bell cap screws)
-                for ang in (54.889, 144.889, 234.889, 324.889):
-                    a = math.radians(ang)
-                    with Locations((P.WPN_Y + 4.5 * math.cos(a), P.WPN_Z + 4.5 * math.sin(a))):
-                        Circle(2.0, mode=Mode.SUBTRACT)
-        extrude(amount=0.5 * P.UPRIGHT_T, both=True)
-
-        dx_tab = side * (P.UPRIGHT_TAB_X - P.UPRIGHT_X_MID)
-        with Locations((0.5 * dx_tab, 4.0, P.UPRIGHT_Z0 + 1.5)):
-            Box(abs(dx_tab) + 4.0, 28.0, 3.0)
-        for py in (-6.0, 14.0):
-            with Locations((dx_tab, py, P.UPRIGHT_Z0 + 1.5)):
-                Cylinder(1.1, 4.0, mode=Mode.SUBTRACT)
-        tab_y_edges = [
-            e for e in bp.edges().filter_by(Axis.Y)
-            if abs(e.center().Z - (P.UPRIGHT_Z0 + 3.0)) < 0.2 and abs(e.center().X - side * 0.5 * P.UPRIGHT_T) < 0.2
-        ]
-        if tab_y_edges:
-            fillet(tab_y_edges, radius=1.1)
-        # upper_x_edges fillet omitted to avoid tangent-edge failure when upright leans forward
-    return bp.part
+def deck():
+    (x, y, _), (l, w) = P.SWITCH_AT, P.SWITCH_SLOT
+    lever = box(x - l / 2, x + l / 2, y - w / 2, y + w / 2, 0, FAR)
+    return cut(_plate(P.FRAME_Z1), lever.fillet(w / 4, lever.edges().filter_by(b.Axis.Z)), rod(P.LEAD_HOLE_R, (*P.LEAD_HOLE_AT, 0), Z, FAR))
 
 
-def build_top_rod():
-    span = 2 * P.UPRIGHT_X_IN
-    with BuildPart() as bp:
-        Cylinder(P.TOP_ROD_R, span, rotation=(0, 90, 0))
-        Cylinder(0.85, span + 1.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    return bp.part
+def floor():
+    return _plate(P.FLOOR_Z0)
 
 
-def build_weapon_shaft():
-    with BuildPart() as bp:
-        with Locations((-1.6, 0.0, 0.0)):
-            Cylinder(P.WPN_SHAFT_R, 31.8, rotation=(0, 90, 0))
-    return bp.part
+# ---------------------------------------------------------------- frame
+def _walls():
+    w = P.WALL
+    out = [(P.STEP_X, P.CENTRE_Y1), (P.STEP_X, P.CORNER_Y1), (P.SIDE_X, P.CORNER_Y1), (P.SIDE_X, P.REAR_Y0)]
+    room = [(P.STEP_X + w, P.CENTRE_Y1 - w), (P.STEP_X + w, P.CORNER_Y1 - w), (IN_X, P.CORNER_Y1 - w), (IN_X, IN_Y0)]
+    return cut(xy(_mirror_outline(out), P.FRAME_Z0, P.FRAME_Z1), xy(_mirror_outline(room), 0, FAR))
 
 
-def build_weapon_disc():
-    r_out = P.WPN_DISC_R
-    with BuildPart() as bp:
-        with BuildSketch(Plane.YZ):
-            Circle(r_out)
-            with Locations((r_out * 0.65, r_out * 0.55)):
-                Polygon((-6, -2), (10, -2), (10, 12), (-2, 12), align=None, mode=Mode.SUBTRACT)
-            with Locations((-r_out * 0.65, -r_out * 0.55)):
-                Polygon((6, 2), (-10, 2), (-10, -12), (2, -12), align=None, mode=Mode.SUBTRACT)
-            Circle(P.WPN_SHAFT_R + 0.05, mode=Mode.SUBTRACT)
-            for ang in (15, 105, 195, 285):
-                a = math.radians(ang)
-                with Locations((17.0 * math.cos(a), 17.0 * math.sin(a))):
-                    Circle(7.2, mode=Mode.SUBTRACT)
-        extrude(amount=0.5 * P.WPN_DISC_T, both=True)
-        fillet(bp.edges().filter_by(Axis.X), radius=0.5)
-    return bp.part
+def _motor_seat(s):
+    """Two rails under the gearmotor and the rib in front of it; the slot in the wall is open to the deck."""
+    lo, hi = P.FRAME_Z0, P.AXLE_Z - P.MOTOR_HH - P.EASE
+    nose = [box(*_span(s * x, s * (x + P.STOP_W)), IN_Y0, P.MOTOR_RIB_Y[1], lo, hi) for x in (P.TAIL_STOP + P.STOP_W, IN_X - P.STOP_W)]
+    return nose + [box(*_span(s * (P.TAIL_STOP + P.RIB), s * IN_X), *P.MOTOR_RIB_Y, lo, P.FRAME_Z1)]
 
 
-def build_weapon_hub():
-    with BuildPart() as bp:
-        Cylinder(13.0, 1.5, rotation=(0, 90, 0))
-        with Locations((2.0, 0.0, 0.0)):
-            Cylinder(5.0, 3.0, rotation=(0, 90, 0))
-        Cylinder(P.WPN_SHAFT_R + 0.05, 8.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    return bp.part
+def _tail_stops():
+    """End stops behind both gearmotors, each beside the solder tags."""
+    t, lo, hi = P.TAIL_STOP, P.FRAME_Z0, P.FRAME_Z1
+    tag = P.TERMINAL_DY - P.TERMINAL_GAP
+    return [box(t - P.RIB, t, IN_Y0, P.REAR_Y - tag, lo, hi), box(-t, -t + P.RIB, P.REAR_Y + P.MOTOR_HW / 2 + tag, P.MOTOR_RIB_Y[1], lo, hi),
+            box(-t - P.WALL * 2, -t + P.RIB, *P.MOTOR_RIB_Y, lo, hi)]
 
 
-def build_guard():
-    t = P.GUARD_X_OUT - P.GUARD_X_IN
-    pts = [
-        (P.GUARD_Y_MIN + 8.0, P.GUARD_Z0),
-        (P.GUARD_Y_MAX - 8.0, P.GUARD_Z0),
-        (P.GUARD_Y_MAX, P.GUARD_Z0 + 6.0),
-        (P.GUARD_Y_MAX - 2.0, P.GUARD_Z1),
-        (P.GUARD_Y_MIN + 8.0, P.GUARD_Z1),
-        (P.GUARD_Y_MIN, 0.5 * (P.GUARD_Z0 + P.GUARD_Z1)),
-    ]
-    with BuildPart() as bp:
-        with BuildSketch(Plane.YZ):
-            Polygon(*pts, align=None)
-            with Locations((-15.0, 12.0)):
-                RectangleRounded(6.0, 6.0, 1.5, mode=Mode.SUBTRACT)
-            for gy, gz in ((P.GUARD_MOUNT_Y1, P.GUARD_MOUNT_Z), (P.GUARD_MOUNT_Y2, P.GUARD_MOUNT_Z), (P.GUARD_MOUNT_Y3, P.GUARD_MOUNT_Z3)):
-                with Locations((gy, gz)):
-                    Circle(1.1, mode=Mode.SUBTRACT)
-        extrude(amount=0.5 * t, both=True)
-        fillet(bp.edges().filter_by(Axis.X), radius=0.8)
-    return bp.part
+def _battery_bay():
+    """Side ribs and two bars that hold the pack down against the floor plate."""
+    (x, _, z), h, top = P.BATT_AT, P.HOLD_W / 2, P.FRAME_Z1
+    x0, x1 = x - P.BATT_L / 2 - P.EASE, x + P.BATT_L / 2 + P.EASE
+    out = []
+    for y in P.BATT_BARS:
+        out += [box(x0 - P.RIB, x1 + P.RIB, y - h, y + h, z + P.BATT_H / 2 + P.EASE, top), box(x0 - P.RIB, x0, y - h, y + h, P.FRAME_Z0, top),
+                box(x1, x1 + P.RIB, y - h, y + h, P.FRAME_Z0, top)]
+    return out
 
 
-def build_fork_mount():
-    with BuildPart() as bp:
-        with BuildSketch(Plane.YZ):
-            Polygon(
-                (P.FORK_MOUNT_Y0, 4.0),
-                (P.FORK_MOUNT_Y1, 4.0),
-                (P.FORK_MOUNT_Y1 - 2.0, 13.5),
-                (P.FORK_MOUNT_Y0, 15.5),
-                align=None,
-            )
-        extrude(amount=3.5, both=True)
-        # Rear socket tang seating into tub pocket (y=22.0..24.0)
-        with Locations((0.0, P.FORK_MOUNT_Y0 - 1.0, 9.75)):
-            Box(6.8, 2.0, 11.3)
-        # Cut flat vertical seat at y=26.5 for scr_fork_mount head
-        with Locations((0.0, 31.0, 13.0)):
-            Box(8.0, 9.0, 6.0, mode=Mode.SUBTRACT)
-        with Locations((0.0, 31.0, 6.0)):
-            Box(2.4, 9.5, 11.0, mode=Mode.SUBTRACT)
-        with Locations((0.0, 26.25, 6.0)):
-            Cylinder(1.2, 11.0, mode=Mode.SUBTRACT)
-        with Locations((0.0, P.FORK_PIN_Y, P.FORK_PIN_Z)):
-            Cylinder(1.05, 10.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-        with Locations((0.0, 25.5, 12.0)):
-            Cylinder(1.1, 8.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
-    return bp.part
+def _board_bay(at, length, width, height, s):
+    """Hold-down fin over a board and stops at its ends, clear of the solder pads."""
+    (x, y, z), h, bar = at, P.STOP_W / 2, P.BATT_AT[0] + s * (P.BATT_L / 2 + P.EASE)
+    out = [box(*_span(bar, x + s * width / 4), y - h, y + h, z + height / 2 + P.EASE, P.FRAME_Z1), box(*_span(bar, bar + s * P.RIB), P.BATT_BARS[0], P.BATT_BARS[1], z + height / 2 + 1, P.FRAME_Z1)]
+    ends = ((P.MOTOR_RIB_Y[1], y - length / 2 - P.EASE), (y + length / 2 + P.EASE, P.CORNER_Y1 - P.WALL))
+    return out + [box(x - h, x + h, *e, P.FRAME_Z0, z + height / 2) for e in ends]
 
 
-def build_fork():
-    dy = P.FORK_LEN
-    pts = [
-        (P.FORK_PIN_Y, P.FORK_PIN_Z - 2.2),
-        (P.FORK_PIN_Y + dy, P.FORK_TIP_Z),
-        (P.FORK_PIN_Y + dy, P.FORK_TIP_Z + 0.6),
-        (P.FORK_PIN_Y + dy - 4.0, P.FORK_TIP_Z + 2.2),
-        (P.FORK_PIN_Y + 12.0, P.FORK_PIN_Z + 2.2),
-        (P.FORK_PIN_Y, P.FORK_PIN_Z + 2.2),
-    ]
-    with BuildPart() as bp:
-        with BuildSketch(Plane.YZ):
-            Polygon(*pts, align=None)
-            with Locations((P.FORK_PIN_Y, P.FORK_PIN_Z)):
-                Circle(2.2)
-                Circle(1.05, mode=Mode.SUBTRACT)
-        extrude(amount=0.75, both=True)
-    return bp.part
+def _switch_pocket():
+    (x, y, z), t, lo, hi = P.SWITCH_AT, P.RIB, P.SWITCH_AT[2], P.FRAME_Z1
+    front, back = y + P.SWITCH_W / 2 + P.EASE, y - P.SWITCH_W / 2 - P.EASE
+    hl = P.SWITCH_L / 2
+    return [box(x - hl, x + hl, front, front + t, lo, hi), box(x - hl, x + hl, back - t, back, lo, hi),
+            box(x - P.STOP_W / 2, x + P.STOP_W / 2, front, P.BATT_BARS[0], P.BATT_AT[2] + P.BATT_H / 2 + P.EASE, hi),
+            box(x - P.STOP_W / 2, x + P.STOP_W / 2, P.REAR_POST[1], back, lo, hi)]
 
 
-def build_wheel():
-    with BuildPart() as bp:
-        Cylinder(P.WHEEL_R, P.WHEEL_W, rotation=(0, 90, 0))
-        with Locations((2.0, 0.0, 0.0)):
-            Cylinder(8.5, 3.2, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-        Cylinder(1.55, P.WHEEL_W + 1.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    return bp.part
+def frame():
+    posts = [rod(P.POST_R, (*P.REAR_POST, P.FRAME_Z0), Z, P.FRAME_Z1 - P.FRAME_Z0), box(-P.POST_R, P.POST_R, P.REAR_Y0, P.REAR_POST[1], P.FRAME_Z0, P.FRAME_Z1)]
+    for s in SIDES:
+        x, y = P.SIDE_POST
+        posts += [box(*_span(s * (x - P.POST_R), s * IN_X), P.MOTOR_RIB_Y[0], y + P.POST_R, P.FRAME_Z0, P.FRAME_Z1)]
+    ribs = [q for s in SIDES for q in _motor_seat(s)] + _tail_stops() + _battery_bay() + _switch_pocket()
+    ribs += _board_bay(P.RX_AT, P.RX_L, P.RX_W, P.RX_H, 1) + _board_bay(P.ESC_AT, P.ESC_L, P.ESC_W, P.ESC_H, -1)
+    body = fuse(_walls(), *posts, *ribs)
+    slots = []
+    for s in SIDES:
+        slots += [box(*_span(s * (IN_X - 1), s * FAR), P.REAR_Y - P.BOSS_SLOT_HW, P.REAR_Y + P.BOSS_SLOT_HW, P.AXLE_Z, FAR),
+                  rod(P.BOSS_SLOT_HW, (s * (IN_X - 1), P.REAR_Y, P.AXLE_Z), (s, 0, 0), FAR)]
+    return soften(one(cut(body, *slots)))
 
 
-def build_locking_bar():
-    with BuildPart() as bp:
-        Cylinder(1.5, 22.0, rotation=(0, 90, 0))
-        with Locations((11.0, 0.0, 0.0)):
-            Box(2.5, 6.0, 4.0)
-    return bp.part
+# ---------------------------------------------------------------- pods: upright, buttress and fork barrel in one print
+def _buttress():
+    """Wedge from the upright down to the barrel; every face is flat and it shares its bottom and end with foot and barrel."""
+    x0, x1, (y0, y1), z0 = P.GAP_X + P.UP_T / 2, P.FOOT_X1, P.BUTTRESS_Y, P.FRAME_Z0
+    drop = P.BUTTRESS_FALL * (y1 - y0)
+    wire = lambda x, top: b.Wire.make_polygon([b.Vector(x, y, z) for y, z in ((y0, z0), (y0, top), (y1, top - drop), (y1, z0))], close=True)
+    return b.Solid.make_loft([wire(x, top) for x, top in zip((x0, x1), P.BUTTRESS_Z)], ruled=True)
 
 
-def build_bearing():
-    with BuildPart() as bp:
-        Cylinder(4.0, 3.0, rotation=(0, 90, 0))
-        Cylinder(2.0, 4.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    return bp.part
+def _barrel():
+    a = lambda r, x0, x1: rod(r, (x0, P.FRONT_Y, P.AXLE_Z), X, x1 - x0)
+    dome = a(P.BARREL_R, P.CLIP_X1 + P.FIT, P.DOME_X1)
+    return [a(P.BARREL_R, P.FLANGE_X0, P.FOOT_X1), a(P.NECK_R, P.FLANGE_X0, P.DOME_X1), dome]
+
+
+def pod(side):
+    x0, x1, (y, z) = P.GAP_X, P.GAP_X + P.UP_T, P.WPN[1:]
+    upright = yz(P.UPRIGHT, x0, x1, P.UPRIGHT_R)
+    foot = box(x0, P.FOOT_X1, *P.FOOT_Y, P.FRAME_Z0, P.FRAME_Z1)
+    body = soften(fuse(upright, foot, _buttress(), *_barrel()))
+    holes = [rod(P.PIN_R, (0, *P.PIN_AT), X, FAR)]
+    if side > 0:
+        holes.append(rod(P.HUB_WINDOW_R, (0, y, z), X, FAR))
+    else:
+        holes += [rod(P.BEARING_R, (0, y, z), X, x0 + P.BEARING_FL_T + P.BEARING_T), rod(P.SHAFT_R + P.SHAFT_CLEAR, (0, y, z), X, FAR),
+                  rod(P.BEARING_FL_R, (0, y, z), X, x0 + P.BEARING_FL_T)]
+    return flip(cut(body, *holes), side)
+
+
+# ---------------------------------------------------------------- side guards
+def guard():
+    (wy, wz, wl, wh), (px, _) = P.WINDOW, P.WING_POSTS[0]
+    plate = yz(P.GUARD_LINE, P.GUARD_X0, P.GUARD_X1, P.GUARD_R)
+    posts = []
+    for x, y in P.WING_POSTS:
+        r = P.GUARD_POST_R
+        posts += [rod(r, (x, y, P.FRAME_Z0), Z, P.FRAME_Z1 - P.FRAME_Z0), box(x, P.GUARD_X0 + P.EASE, y - r, y + r, P.FRAME_Z0, P.FRAME_Z1)]
+    body = soften(fuse(plate, *posts))
+    window = box(0, FAR, wy - wl / 2, wy + wl / 2, wz - wh / 2, wz + wh / 2)
+    return cut(body, window.fillet(P.CORNER_R, window.edges().filter_by(b.Axis.X)))
+
+
+# ---------------------------------------------------------------- fork clip and fork
+def clip():
+    """Orange block that hooks over the barrel neck from the front; the hook on top latches the folded fork."""
+    x0, x1 = P.CLIP_X0, P.CLIP_X1
+    neck = P.NECK_R + P.FIT / 2
+    hook = yz(P.HOOK, x0 + P.RIB / 2, x1 - P.RIB / 2, P.PLAY)
+    body = soften(fuse(yz(P.CLIP, x0, x1, P.CLIP_R / 2), hook))
+    jaw = [rod(neck, (0, P.FRONT_Y, P.AXLE_Z), X, FAR), box(0, FAR, 0, P.FRONT_Y, P.AXLE_Z - neck, P.AXLE_Z + neck)]
+    h = (P.FORK_T + P.EASE) / 2
+    y0 = P.FORK[0][0] - P.EASE
+    slot = box(P.FORK_X - h, P.FORK_X + h, y0, FAR, 0, P.FORK[2][1] + P.PLAY)
+    return cut(body, *jaw, slot, *_nut_traps())
+
+
+def _nut_traps():
+    from .screws import NUT_SUNK
+    hexa = lambda p, axis: b.Solid.extrude(_hexagon(p, axis), b.Vector(*axis) * (2 * NUT_SUNK))
+    out = [hexa((P.CLIP_X0 + NUT_SUNK, y, z), (-1, 0, 0)) for y, z in P.FORK_BOLTS]
+    return out + [hexa((P.FORK_X, P.CLIP_SCREW_Y, P.CLIP[0][1] + NUT_SUNK), (0, 0, -1))]
+
+
+def _hexagon(p, axis):
+    pl = b.Plane(origin=p, z_dir=axis)
+    r = (P.NUT_M2_AF + P.EASE) / 2 / cos(pi / 6)
+    return b.Face(b.Wire.make_polygon([pl.from_local_coords((r * cos(k * pi / 3), r * sin(k * pi / 3), 0)) for k in range(6)], close=True))
+
+
+def fork():
+    h = P.FORK_T / 2
+    blade = yz(P.FORK, P.FORK_X - h, P.FORK_X + h, P.FORK_R / 2)
+    return cut(blade, yz(P.FORK_SLOT, 0, FAR, P.FORK_SLOT_R))
+
+
+# ---------------------------------------------------------------- wheels and belts (axis on x)
+def _star(grow=0.0):
+    x0, w, r = P.WHEEL_X0, P.WHEEL_X1 - P.WHEEL_X0, P.STAR_R - P.LOBE_R
+    lobes = [rod(P.LOBE_R, (x0, r * cos(k * pi / 3), r * sin(k * pi / 3)), X, w) for k in range(6)]
+    return fuse(rod(P.CORE_R, (x0, 0, 0), X, w), *lobes)
+
+
+def tyre():
+    x0, w = P.WHEEL_X0, P.WHEEL_X1 - P.WHEEL_X0
+    ring = rod(P.WHEEL_R, (x0, 0, 0), X, w)
+    r = P.WHEEL_R + P.TREAD_R - P.TREAD_DEPTH
+    treads = [rod(P.TREAD_R, (0, r * cos(2 * pi * k / P.TREADS), r * sin(2 * pi * k / P.TREADS)), X, FAR) for k in range(P.TREADS)]
+    return cut(ring.fillet(P.TYRE_EDGE, ring.edges().filter_by(b.GeomType.CIRCLE)), _star(), *treads)
+
+
+def star():
+    return cut(_star(), rod(P.FLANGE_R - P.EASE, (0, 0, 0), X, FAR))
+
+
+def pulley(driven):
+    """Sleeve with the O-ring groove inboard. Driven: pressed on the motor shaft. Idler: runs on the M3 axle screw."""
+    g = P.BELT_CS / 2 + P.GROOVE_GAP
+    sleeve = rod(P.FLANGE_R, (P.HUB_X0, 0, 0), X, P.WHEEL_X1 - P.HUB_X0)
+    trench = cut(rod(P.CORE_R, (P.GROOVE_X - g, 0, 0), X, 2 * g), rod(P.PULLEY_R, (P.GROOVE_X - 1, 0, 0), X, 2))
+    s = cut(sleeve, trench, b.Solid.make_torus(P.PULLEY_R, g, b.Plane(origin=(P.GROOVE_X, 0, 0), z_dir=X)))
+    if driven:
+        return cut(s, rod(P.SHAFT_BORE_R, (0, 0, 0), X, P.MOTOR_X + P.SHAFT_END + P.FIT))
+    return cut(s, rod(P.AXLE_BORE_R, (0, 0, 0), X, FAR), rod(P.AXLE_HEAD_R, (P.AXLE_HEAD_X, 0, 0), X, FAR))
+
+
+def belt():
+    r, z, y0, y1 = P.PULLEY_R, P.AXLE_Z, P.REAR_Y, P.FRONT_Y
+    v = lambda y, h: b.Vector(P.GROOVE_X, y, h)
+    path = b.Wire([b.Edge.make_line(v(y0, z + r), v(y1, z + r)), b.Edge.make_three_point_arc(v(y1, z + r), v(y1 + r, z), v(y1, z - r)),
+                   b.Edge.make_line(v(y1, z - r), v(y0, z - r)), b.Edge.make_three_point_arc(v(y0, z - r), v(y0 - r, z), v(y0, z + r))])
+    pl = b.Plane(origin=path.position_at(0), z_dir=path.tangent_at(0))
+    return b.Solid.sweep(b.Face(b.Wire(b.Edge.make_circle(P.BELT_CS / 2, pl))), path)
+
+
+# ---------------------------------------------------------------- rotor (world x, about the weapon axis)
+def _on_axis(solid):
+    return solid.moved(b.Location([-v for v in P.WPN]))
+
+
+def disc():
+    pts = [b.Vector(P.DISC_X0, r * cos(radians(a + P.TOOTH_ANGLE)), r * sin(radians(a + P.TOOTH_ANGLE))) for a, r in P.CLAW]
+    tip, heel = pts[0], pts[-1]
+    edge = b.Wire([b.Edge.make_spline(pts), b.Edge.make_line(heel, tip)])
+    s = b.Solid.extrude(b.Face(edge), b.Vector(P.DISC_T, 0, 0))
+    return cut(s, rod(P.DISC_BORE, (0, 0, 0), X, FAR), *[rod(1.2, (0, *q), X, FAR) for q in ear_spots()])
+
+
+def _eared(x0, x1, r):
+    """Round plate with three rounded ears for the disc screws."""
+    body = rod(r, (x0, 0, 0), X, x1 - x0)
+    ears = [rod(P.EAR_R, (x0, y, z), X, x1 - x0) for y, z in ear_spots()]
+    return soften(fuse(body, *ears))
+
+
+def cup():
+    """Printed cup over the bell: bolted to the bell cap, its eared flange carries the disc."""
+    x0, x1 = P.CUP_X0, P.DISC_X0
+    flange = _eared(x1 - P.CUP_FLANGE, x1, P.CUP_R1 + P.RIB / 2)
+    sleeve = rod(P.CUP_R1, (x0, 0, 0), X, x1 - x0)
+    holes = [rod(1.2, (-FAR / 2, *q), X, FAR) for q in [*ear_spots(), *bolt_circle((P.CAP_PCR, 4, P.CAP_PHASE), 45.0)]]
+    return cut(fuse(sleeve, flange), rod(P.CUP_R0, (P.BELL_CAP_X, 0, 0), X, FAR), rod(P.SHAFT_R + P.EASE, (-FAR / 2, 0, 0), X, FAR), *holes)
+
+
+def ring():
+    x0 = P.DISC_X0 + P.DISC_T
+    holes = [rod(1.2, (0, *q), X, FAR) for q in ear_spots()]
+    return cut(_eared(x0, x0 + P.RING_T, P.CUP_R1 + P.RIB / 2), rod(P.DISC_BORE, (0, 0, 0), X, FAR), *holes)
+
+
+def shaft():
+    """The GR1507's own 5 mm shaft, cut flush with the left upright."""
+    x1 = P.BELL_CAP_X + P.EASE * 10
+    return rod(P.SHAFT_R, (P.SHAFT_TIP_X, 0, 0), X, x1 - P.SHAFT_TIP_X)
+
+
+def bearing():
+    x0, t = P.GAP_X, P.BEARING_FL_T
+    body = fuse(rod(P.BEARING_R, (-x0 - t - P.BEARING_T, 0, 0), X, P.BEARING_T + t), rod(P.BEARING_FL_R, (-x0 - t, 0, 0), X, t))
+    return cut(body, rod(P.SHAFT_R, (-FAR / 2, 0, 0), X, FAR))
+
+
+def spacer():
+    x0 = P.GAP_X
+    tube = rod(P.ROD_R1, (-x0, *P.KNOB), X, 2 * x0)
+    return cut(tube, rod(P.ROD_R0, (-FAR / 2, *P.KNOB), X, FAR))

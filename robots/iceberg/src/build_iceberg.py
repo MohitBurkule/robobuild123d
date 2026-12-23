@@ -1,40 +1,31 @@
-"""Part dispatcher for Iceberg (called by robot/spec.py for model parts)."""
-from __future__ import annotations
+"""Iceberg model file: `build(part=...)` for the verifier. `python3 robots/iceberg/make_spec.py` writes spec.json."""
 
-import os
 import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE not in sys.path:
-    sys.path.insert(0, HERE)
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
-from iceberg import parts as PP  # noqa: E402
+from iceberg import parts as M  # noqa: E402
+from iceberg.screws import drill  # noqa: E402
+from iceberg.shapes import flip, one  # noqa: E402
 
-
-BUILDERS = {
-    "bottom_plate": PP.build_bottom_plate,
-    "top_plate": PP.build_top_plate,
-    "battery_pad": PP.build_battery_pad,
-    "tub": PP.build_tub,
-    "upright_l": lambda: PP.build_upright(1),
-    "upright_r": lambda: PP.build_upright(-1),
-    "top_rod": PP.build_top_rod,
-    "weapon_shaft": PP.build_weapon_shaft,
-    "weapon_disc": PP.build_weapon_disc,
-    "weapon_hub": PP.build_weapon_hub,
-    "guard_l": PP.build_guard,
-    "guard_r": PP.build_guard,
-    "fork_mount_l": PP.build_fork_mount,
-    "fork_mount_r": PP.build_fork_mount,
-    "fork_l": PP.build_fork,
-    "fork_r": PP.build_fork,
-    "wheel": PP.build_wheel,
-    "locking_bar": PP.build_locking_bar,
-    "bearing": PP.build_bearing,
-}
+CENTRE = {"deck": M.deck, "floor": M.floor, "frame": M.frame, "rod": M.spacer}
+ROTOR = {"disc": M.disc, "cup": M.cup, "ring": M.ring, "shaft": M.shaft, "bearing": M.bearing}
+SIDED = {"guard": M.guard, "clip": M.clip, "fork": M.fork, "belt": M.belt}
+TURNED = {"tyre": M.tyre, "star": M.star, "pulleyf": lambda: M.pulley(False), "pulleyr": lambda: M.pulley(True)}
 
 
-def build(part: str, **_kwargs):
-    if part not in BUILDERS:
-        raise ValueError(f"Unknown Iceberg part: {part!r}")
-    return BUILDERS[part]()
+def build(part):
+    if part in ROTOR:
+        return one(ROTOR[part]())
+    if part in CENTRE:
+        return one(drill(part, CENTRE[part]()))
+    kind, side = part.split("_")
+    s = 1 if side == "r" else -1
+    if kind == "pod":
+        return one(drill(part, M.pod(s)))
+    if kind in TURNED:
+        return one(flip(TURNED[kind](), s))
+    return one(drill(part, flip(SIDED[kind](), s)))

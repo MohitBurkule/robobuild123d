@@ -1,95 +1,137 @@
-"""Parametric dimensions and layout constants for Iceberg (150 g AWS 2025 4WD vertical spinner).
+"""Master dimensions in mm. +x robot right, +y forward, z up from the floor. "Right" side parts are drawn, left ones mirrored.
 
-Coordinate frame:
-  +X : left
-  +Y : forward (forks and vertical spinner at +Y)
-  +Z : up (floor at Z = 0)
-"""
-from __future__ import annotations
+Sizes marked (photo) come from the camera solve in reference/cameras.json, the rest follow from bought parts and clearances."""
 
-# ---- Overall chassis envelope (mm) ---------------------------------------------------------------
-BODY_X_HALF = 34.0       # green top/bottom plates half-width (total 68 mm)
-TUB_X_HALF = 32.0        # inner printed tub half-width (total 64 mm)
-CHASSIS_Y_MIN = -52.0    # rear edge of plates
-CHASSIS_Y_MAX = 24.0     # front edge of plates
-CHASSIS_LEN = CHASSIS_Y_MAX - CHASSIS_Y_MIN  # 76.0 mm
+from math import cos, pi, sin
 
-PLATE_T = 0.5            # 0.5 mm stock dark green FR4/CF top & bottom plates
-BOT_PLATE_Z0 = 3.0       # bottom plate z: 3.0 .. 3.5 (3.0 mm ground clearance)
-BOT_PLATE_Z1 = BOT_PLATE_Z0 + PLATE_T
-TOP_PLATE_Z1 = 23.0      # top plate z: 22.5 .. 23.0
-TOP_PLATE_Z0 = TOP_PLATE_Z1 - PLATE_T
-CAVITY_Z0 = BOT_PLATE_Z1 # 3.5
-CAVITY_Z1 = TOP_PLATE_Z0 # 22.5 (19.0 mm internal height)
+EASE, FIT, PLAY = 0.1, 0.2, 0.3          # snug print fit, sliding fit, loose fit
+WALL, RIB = 1.6, 1.4
+CORNER_R = 1.05                          # inside corners of every print
 
-# ---- Drive & wheels ------------------------------------------------------------------------------
-WHEEL_OD = 26.0
-WHEEL_R = WHEEL_OD / 2.0  # 13.0
-WHEEL_W = 6.5
-AXLE_Z = WHEEL_R          # 13.0 -> wheel bottom at z = 0.0
-WHEEL_REAR_Y = -38.0
-WHEEL_FRONT_Y = 8.0
-WHEEL_X = 39.5            # wheel center X (spans 36.25 .. 42.75)
-MOTOR_X = 22.25           # N10 center X (body 9.5..33.5, shaft 33.5..42.5)
+# --- wheels and drive
+AXLE_Z, WHEEL_R = 10.0, 10.0             # (photo) 20 mm wheels
+FRONT_Y, REAR_Y = 21.5, -28.5            # (photo)
+WHEEL_X0, WHEEL_X1 = 38.5, 45.0          # (photo)
+HUB_X0 = 35.5                            # inner end of the hub sleeve
+STAR_R, LOBE_R, CORE_R = 7.6, 2.3, 6.2
+TYRE_EDGE = 0.5
+TREADS, TREAD_R, TREAD_DEPTH = 30, 0.6, 0.25
+PULLEY_R, FLANGE_R, GROOVE_X, BELT_CS, GROOVE_GAP = 4.2, 5.4, 36.9, 1.0, 0.1
+BELT_ID = 38
+SHAFT_BORE_R = 1.5                       # gearmotor shaft, printed undersize and pressed on
+AXLE_BORE_R, AXLE_HEAD_R = 1.65, 3.15
+AXLE_HEAD_X = 43.2                       # idler screw head, sunk in the hub (photo)
+AXLE_LEN = 20.0
 
-# ---- Blue TPU side guards ------------------------------------------------------------------------
-GUARD_X_IN = 45.5         # 2.75 mm clearance outside wheel outer face (42.75), 3.0 mm clear of shaft
-GUARD_X_OUT = 47.5        # 2.0 mm thick side guard
-GUARD_Y_MIN = -53.0       # rounded rear wrapping behind rear wheel
-GUARD_Y_MAX = 23.0        # sloped nose ahead of front wheel
-GUARD_Z0 = 3.0
-GUARD_Z1 = 21.0
-GUARD_MOUNT_Y1 = -21.0    # rear standoff boss (clear of window -18..-12 & rear wheel <= -25)
-GUARD_MOUNT_Y2 = -10.0    # mid standoff boss (clear of window -18..-12 & front wheel >= -5)
-GUARD_MOUNT_Y3 = 22.2     # front standoff boss (ahead of front wheel <= 21.0)
-GUARD_MOUNT_Z = 12.0
-GUARD_MOUNT_Z3 = 5.5
+# --- body: printed frame between two carbon plates
+PLATE_T = 1.0
+FLOOR_Z0, DECK_Z = 1.5, 16.2             # outside faces of the plates (photo: deck about 15)
+FRAME_Z0, FRAME_Z1 = FLOOR_Z0 + PLATE_T, DECK_Z - PLATE_T
+SIDE_X = 34.6                            # outside of the frame wall
+REAR_Y0 = -36.3
+CENTRE_Y1 = -0.4                         # frame front between the pods, clear of the disc
+CORNER_Y1 = 7.0                          # frame front beside the disc
+STEP_X = 10.6                            # outside of the wall beside the disc slot
+PLATE_Y1, PLATE_POD_Y1 = 8.9, 12.0       # plate front edge outboard and over the pod feet (photo)
+PLATE_POD_X = 25.4
+SLOT_X = 13.9                            # half width of the disc slot in the plates
+WING_X = 47.4                            # plate wing between the wheels (photo)
+WING_Y = (-16.6, PLATE_Y1)
+PLATE_R = 1.5
 
-# ---- Weapon & uprights ---------------------------------------------------------------------------
-WPN_Y = 15.0              # weapon shaft Y (overhangs front edge like image.png)
-WPN_Z = 40.0              # weapon shaft Z (clears top_plate & gives >=3.5mm battery-weapon gap)
-WPN_DISC_OD = 56.0        # 56 mm OD vertical spinner disc (bottom at z=12.0, top at z=68.0)
-WPN_DISC_R = WPN_DISC_OD / 2.0
-WPN_DISC_T = 1.5          # 1.5 mm titanium disc
-WPN_DISC_X = -4.5         # disc center (-5.25..-3.75), >=1.5mm clear of motor stator & tub
-WPN_MOTOR_X = 3.9         # GR1507 origin (rot [0,180,0] -> base at 14.3, bell cap at -2.8)
+# --- gearmotors (N10, 1000 rpm)
+MOTOR_NOSE, MOTOR_TAIL, MOTOR_HW, MOTOR_HH, SHAFT_END = 12.75, 12.75, 6.0, 5.0, 20.25
+MOTOR_X = SIDE_X - WALL - EASE - MOTOR_NOSE
+BOSS_SLOT_HW = 2.3
+TERMINAL_DY, TERMINAL_GAP = 3.0, 2.0
 
-UPRIGHT_X_IN = 14.3       # inner face of each upright (28.6 mm inner gap for GR1507)
-UPRIGHT_X_OUT = 17.5      # outer face of each upright (3.2 mm thick printed nylon)
-UPRIGHT_X_MID = 0.5 * (UPRIGHT_X_IN + UPRIGHT_X_OUT)  # 15.9
-UPRIGHT_T = UPRIGHT_X_OUT - UPRIGHT_X_IN              # 3.2
-UPRIGHT_TAB_X = 20.5      # outboard mounting screw X (clear of upright wall)
-UPRIGHT_Z0 = TOP_PLATE_Z1 # 23.0
-UPRIGHT_TOP_Y = 2.0
-UPRIGHT_TOP_Z = 71.0
-UPRIGHT_TOP_R = 5.5
+# --- electronics, all loaded from below under hold-down bars
+BATT_L, BATT_W, BATT_H = 28.0, 18.0, 10.0
+BATT_AT = (-3.4, -11.2, FRAME_Z0 + EASE + BATT_H / 2)
+RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
+RX_AT = (20.5, -7.75, FRAME_Z0 + EASE + RX_H / 2)
+ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
+ESC_AT = (-24.5, -7.75, FRAME_Z0 + EASE + ESC_H / 2)
+SWITCH_L, SWITCH_W, SWITCH_H = 11.8, 3.8, 4.0
+SWITCH_AT = (0.0, -26.5, FRAME_Z1 - SWITCH_H / 2)
+SWITCH_SLOT = (8.0, 2.4)
+MOTOR_RIB_Y = (REAR_Y + MOTOR_HW + FIT, REAR_Y + MOTOR_HW + FIT + RIB)
+HOLD_W = 3.0                             # width of the hold-down bars
+BATT_BARS = (-16.2, -6.2)                # their y
+STOP_W = 3.0
+TAIL_STOP = MOTOR_X - MOTOR_TAIL - EASE
+LEAD_HOLE_AT, LEAD_HOLE_R = (17.0, 3.6), 2.6   # phase leads leave through the deck behind the right upright
 
-TOP_ROD_R = 2.0           # 4 mm OD aluminium standoff rod
-WPN_SHAFT_R = 2.0         # 4.0 mm continuous steel shaft (GR1507 + MR84ZZ)
+# --- plate screws: M2x6 from both sides into the same post
+POST_R = 2.1
+REAR_POST = (0.0, -32.6)                 # (photo)
+SIDE_POST = (32.0, MOTOR_RIB_Y[0] + POST_R)   # (photo)
+WING_POSTS = ((44.2, -13.0), (44.2, 5.4))  # (photo)
+POD_POSTS = ((16.4, 9.55), (22.8, 9.55))
 
-# ---- Front orange fork mounts & titanium forks ---------------------------------------------------
-FORK_X = 24.0             # fork center X (between uprights at 20.5 and wheels at 36.25)
-FORK_MOUNT_Y0 = 24.0      # sits flush against front of chassis (y = 24)
-FORK_MOUNT_Y1 = 35.0
-FORK_PIN_Y = 30.0
-FORK_PIN_Z = 7.5
-FORK_LEN = 46.0           # extends forward to y = 76 mm
-FORK_TIP_Z = 0.5          # 0.5 mm floor clearance at tip
+# --- side guards
+GUARD_X0, GUARD_X1 = 47.7, 50.7          # (photo)
+GUARD_LINE = ((-32.6, 5.4), (-32.6, 11.6), (-29.4, 15.4), (-24.6, 16.6), (-18.8, FRAME_Z1), (21.6, FRAME_Z1), (33.4, 6.4), (31.0, 1.6),
+              (-27.0, 1.6))              # (photo) y, z
+GUARD_R = 1.4
+WINDOW = (-7.2, 9.2, 10.0, 4.4)          # (photo) centre y, z, size
+GUARD_POST_R = 2.6
 
-# ---- Electronics positions -----------------------------------------------------------------------
-BAT_AT = [0.0, -30.0, CAVITY_Z0 + 6.6]   # sits on a 1.1 mm printed floor pad: >= 1 mm off the 0.5 mm bottom plate
-#   # lipo_2s_350 (36x17x11) rotated 90 deg -> x=-8.5..8.5, y=-48..-12
-RX_AT = [-17.85, -14.6, 11.5]            # bbb_malenki_nano rotated -90 deg, clear of battery
-ESC_AT = [20.5, -11.0, 10.0]             # bbb_brushless_esc_20a rotated 90 deg -> x=14.5..26.5, y=-22.5..0.5
-SW_AT = [0.0, -25.0, 19.32]             # fingertech_mini_switch -> touches top_plate (22.50), clears battery (<=14.6)
-XT30_AT = [17.5, -26.5, 9.5]             # xt30u_m -> x=10.6..24.4, y=-29.1..-23.9
+# --- weapon axis (photo) and stack along it
+WPN = (0.0, 24.5, 29.3)
+GAP_X = 10.5                             # inside faces of the uprights
+UP_T = 3.2
+MOTOR_BASE = 10.4                        # GR1507 origin to its mounting face
+WM_X = GAP_X - MOTOR_BASE
+BELL_CAP_X = WM_X - 6.7                  # end of the bell
+BELL_R = 9.8
+BASE_PCR, CAP_PCR, CAP_PHASE = 6.0, 4.5, -54.889
+CUP_CAP, CUP_R0, CUP_R1 = 1.4, 10.0, 11.3
+CUP_X0 = BELL_CAP_X - CUP_CAP
+CUP_FLANGE = 1.8
+DISC_X0, DISC_T = 0.0, 2.5
+DISC_BORE = 10.2
+RING_T = 1.0
+EAR_PCR, EAR_R, EARS, EAR_PHASE = 14.0, 3.0, 3, 100.0   # (photo) three screws, angle from the tooth
+SHAFT_R, SHAFT_TIP_X = 2.5, -(GAP_X + UP_T)
+SHAFT_CLEAR = 0.3
+TOOTH_ANGLE = -5.0                       # (photo aws74) tooth low in front
+# claw outline: angle from the tooth tip, radius (photo)
+CLAW = ((0, 26.4), (9, 23.2), (22, 20.2), (40, 18.8), (70, 18.6), (100, 18.9), (130, 20.0), (160, 21.0), (185, 21.2), (210, 20.8), (235, 19.4),
+        (262, 18.1), (290, 17.6), (315, 17.8), (333, 19.6), (346, 23.4), (353.5, 26.0))
+BEARING_R, BEARING_FL_R, BEARING_T, BEARING_FL_T = 4.0, 4.6, 2.5, 0.6
 
-# ---- Colors --------------------------------------------------------------------------------------
-COLOR_GREEN_PLATE = "#164226"
-COLOR_NYLON_WHITE = "#e6eae2"
-COLOR_TPU_BLUE = "#283593"
-COLOR_ORANGE_MOUNT = "#f24c27"
-COLOR_METAL_SILVER = "#b8bec4"
-COLOR_WHEEL_GRAY = "#5c6066"
-COLOR_TUB_DARK = "#23272c"
-COLOR_LOCK_RED = "#ff2e00"
+# --- uprights (photo) y, z
+KNOB, KNOB_R = (6.6, 56.4), 3.8
+UPRIGHT = ((7.1, 2.6), (7.1, 16.0), (10.6, 27.0), (12.6, 36.4), (8.4, 45.4), (4.2, 53.4), (6.6, 60.2), (10.4, 56.8), (25.2, 46.6), (34.6, 40.6),
+           (37.4, 35.0), (37.4, 29.6), (31.0, 15.0), (25.6, 3.6), (22.0, 2.0))
+UPRIGHT_R = 1.6
+PIN_AT, PIN_R = (14.4, 45.0), 2.0        # (photo) hole of the weapon lock bar
+HUB_WINDOW_R = 4.2
+ROD_R0, ROD_R1 = 1.15, 2.0
+
+# --- pod foot, buttress and the barrel the forks fold on
+FOOT_Y = (CORNER_Y1 + EASE, PLATE_POD_Y1 + 1.2)
+BUTTRESS_Y = (12.7, 25.0)
+BUTTRESS_Z = (28.0, 18.0)                # roof height at the upright and at the barrel; low enough for the stator screws
+BUTTRESS_FALL = 0.9                      # roof slope towards the front (photo)
+FLANGE_X0, CLIP_X0, CLIP_X1, DOME_X1 = 20.0, 25.8, 33.0, 35.2
+FOOT_X1 = CLIP_X0 - FIT
+BARREL_R, NECK_R, DOME_EDGE = 8.4, 5.0, 1.2     # (photo)
+
+# --- fork clip (photo) y, z
+FORK_X = (CLIP_X0 + CLIP_X1) / 2
+FORK_T = 2.0
+CLIP = ((13.2, 1.9), (42.4, 1.9), (43.6, 3.8), (41.2, 12.4), (38.6, 16.6), (34.0, 18.0), (31.4, 17.6), (30.0, 18.1), (13.2, 18.1))
+CLIP_R = 1.0
+JAW_Y = 13.2
+HOOK_AXIS = (22.6, 18.0)
+HOOK = ((22.6, 17.0), (24.2, 20.0), (22.8, 22.0), (20.6, 21.6), (19.0, 20.2), (18.2, 21.6), (19.8, 23.6), (22.8, 24.4), (25.8, 23.2), (27.4, 20.4), (28.0, 17.0))
+CLIP_SCREW_Y = FRONT_Y - NECK_R - 1.6
+FORK_BOLTS = ((36.4, 5.2), (39.6, 10.2))   # y, z
+FORK = ((32.8, 2.6), (32.8, 12.2), (36.6, 13.6), (41.0, 12.9), (68.0, 4.9), (69.0, 5.9), (74.6, 3.8), (79.0, 1.2), (79.0, 0.4), (67.0, 0.4))
+FORK_SLOT = ((45.4, 4.2), (45.4, 8.6), (62.0, 3.9), (61.0, 2.7))
+FORK_SLOT_R, FORK_R = 0.5, 0.4
+FORK_LIFT = 35.0                         # degrees the forks can fold up
+
+NUT_M2_T, NUT_M2_AF = 1.6, 4.0
