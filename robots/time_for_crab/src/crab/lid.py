@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import params as P
-from .shapes import box, rod_z, round_notches
+from .shapes import box, ease, rod_z, round_notches
 from .tub import both, rect, slab
 
 
@@ -28,7 +28,7 @@ def lid():
     top = top.fillet(1.0, [e for e in top.edges().group_by(bd.Axis.Z)[-1]])
     room = outline(P.WALL)
     keep = bd.Sketch()
-    bosses = [(P.PIVOT, P.ARM_BOSS_R - 1.2), (P.REAR_SCREW, P.REAR_POST_R + 0.6)]
+    bosses = [(P.PIVOT, P.ARM_BOSS_R - 1.2), (P.REAR_SCREW, P.REAR_POST_R)]
     for (x, y), r in bosses:
         for s in (1, -1):
             keep += bd.Pos(s * x, y) * bd.Circle(r)
@@ -37,12 +37,18 @@ def lid():
     for f in room.faces():
         if f.area > 20:
             top = top - slab(f, 0, P.LID_TOP - P.LID_T)
-    x, y = P.REAR_SCREW
-    top = top + both([rod_z(x, y, P.REAR_JOINT, P.LID_TOP - 1, P.REAR_POST_R)])
+    top = top + both(motor_ribs())
     top = top - box(-P.NOTCH_HALF, P.NOTCH_HALF, P.FRONT_Y - 2 * P.WALL, P.FRONT_Y + 1, 0, P.NOTCH_Z)
+    top = ease(top, (1.0, 0.6))
     top = top - rod_z(0, P.HATCH_SCREW_Y, 0, P.HATCH_BOSS_Z, P.HATCH_EAR_R + 1)
     top = top - slab(hatch_plan(P.SNUG), P.LID_TOP - P.HATCH_T, P.LID_TOP + 1)
     return top - slab(hatch_plan(-P.LEDGE), 0, P.LID_TOP + 1)
+
+
+def motor_ribs():
+    """Ribs down to the top of the right drive motor."""
+    half = P.MOTOR_W / 2 - 1
+    return [box(x, x + P.RIB, P.WHEEL_Y - half, P.WHEEL_Y + half, P.AXLE_Z + P.MOTOR_H / 2 + P.TOUCH, P.LID_TOP - P.LID_T / 2) for x in P.MOTOR_RIBS]
 
 
 def hatch():

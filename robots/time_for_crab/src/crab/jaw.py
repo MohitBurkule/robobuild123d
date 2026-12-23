@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import params as P
-from .shapes import box, mirror_x, rod_x, rod_z
+from .shapes import box, ease, mirror_x, rod_x, rod_z
 from .tub import slab
 
 BIG = 100.0
@@ -30,20 +30,23 @@ def claw():
 def arm():
     px, py = P.PIVOT
     r = P.ARM_BOSS_R
-    pts = [(P.ARM_IN - 1.2, py + 7), (P.ARM_FRONT_IN, P.ARM_FRONT_Y - 6), (P.ARM_FRONT_IN, P.ARM_FRONT_Y), (P.ARM_FRONT_OUT, P.ARM_FRONT_Y),
+    pts = [P.ARM_ELBOW, P.ARM_WRIST, (P.ARM_FRONT_IN, P.ARM_FRONT_Y), (P.ARM_FRONT_OUT, P.ARM_FRONT_Y),
            (P.ARM_OUT, P.TUBE_Y), (px + r, py), (px - r, py)]
     s = bd.make_face(bd.Polyline(*pts, close=True))
     corner = min(s.vertices(), key=lambda v: (v.X - P.ARM_FRONT_OUT) ** 2 + (v.Y - P.ARM_FRONT_Y) ** 2)
-    s = bd.fillet([corner], 5.0) + bd.Pos(px, py) * bd.Circle(r)
+    s = bd.fillet([corner], P.ARM_CORNER_R) + bd.Pos(px, py) * bd.Circle(r)
     return slab(s, P.ARM_BOTTOM, P.ARM_TOP)
 
 
 def claw_right():
     body = arm() + claw()
-    hole = 2 * (P.TUBE_R + 0.15)
-    slot = box(P.ARM_IN - 5, P.TUBE_OUT + 0.4, P.TUBE_Y - hole / 2 - 0.7, P.TUBE_Y + hole / 2 + 0.7, P.TUBE_Z - hole / 2, P.TUBE_Z + hole / 2)
-    slot = slot.fillet(hole / 2 - 0.05, slot.edges().filter_by(bd.Axis.X))
-    return body - slot - rod_z(*P.PIVOT, 0, BIG, P.POST_R + P.SHAFT_FIT)
+    half = P.TUBE_R + P.TUBE_SWING
+    # the clamp screw pulls the tube against the roof of its slot; the slot is wider, for the swing of the arm
+    slot = box(P.ARM_IN - P.WALL, P.TUBE_OUT + P.FREE, P.TUBE_Y - half, P.TUBE_Y + half, P.TUBE_Z - P.TUBE_R - P.SNUG, P.TUBE_Z + P.TUBE_R)
+    slot = slot.fillet(P.TUBE_R, slot.edges().filter_by(bd.Axis.X))
+    slot = slot.fillet(P.BLEND, slot.edges().group_by(bd.Axis.X)[-1])
+    body = ease(body, (1.0, 0.6))
+    return body - slot - rod_z(*P.CLAMP, P.TUBE_Z, P.ARM_TOP, P.CLAMP_HOLE_R) - rod_z(*P.PIVOT, 0, BIG, P.POST_R + P.SHAFT_FIT)
 
 
 def tube_right(inner=P.TUBE_IN_R):

@@ -6,10 +6,11 @@ import build123d as bd
 from robot.cad import gears
 
 from . import params as P
-from .shapes import box, rod_x, rod_z
+from .shapes import box, ease, rod_x, round_notches
 
 T = (P.TUBE_Y, P.TUBE_Z)
 M = (P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z)
+EASE = (1.0, 0.6)
 
 
 def _profile():
@@ -19,7 +20,8 @@ def _profile():
     top = (T[0], T[1] + P.DRUM_R)
     bottom = (T[0], T[1] - P.DRUM_R)
     web = bd.make_face(bd.Polyline(*block, (M[0] + 4, P.BOX_Z1), top, bottom, (M[0], P.BOX_Z0), close=True))
-    return drum + web
+    low = bd.Pos(*P.BOX_SCREW_LOW) * bd.Circle(P.BOX_SCREW_R)
+    return round_notches(drum + web + low, P.BLEND)
 
 
 def _plate(x0, x1):
@@ -33,15 +35,15 @@ def _well(x0, x1):
 
 
 def body():
-    y1 = M[0] + P.MOTOR_W / 2 + P.SNUG
-    b = _plate(P.SPLIT_X, P.BOX_X1) + box(P.SPLIT_X, P.MOTOR_BLOCK_X1, P.BOX_Y0, y1 + P.BOX_SKIN, P.BOX_Z0, P.BOX_Z1)
-    b = b - _well(P.SPLIT_X - 1, P.GEAR_X1 + P.SNUG)
-    s, h = P.SNUG, P.MOTOR_H / 2 + P.SNUG
-    b = b - box(P.MOTOR_FACE_X, P.MOTOR_BLOCK_X1 + 1, M[0] - P.MOTOR_W / 2 - P.SNUG, y1, M[1] - h, M[1] + h)
-    for z in P.BOX_SCREW_Z:      # posts across the split
-        b = b + rod_x(P.COVER_X1, P.SPLIT_X, P.BOX_SCREW_Y, z, P.BOX_SCREW_R)
+    # the motor stands on its narrow side: its screws then clear the big gear
+    dy, dz = P.MOTOR_H / 2 + P.SNUG, P.MOTOR_W / 2 + P.SNUG
+    b = _plate(P.SPLIT_X, P.BOX_X1) + box(P.SPLIT_X, P.MOTOR_BLOCK_X1, P.BOX_Y0, M[0] + dy + P.BOX_SKIN, P.BOX_Z0, P.BOX_Z1)
+    b = ease(b, EASE) - box(P.MOTOR_FACE_X, P.MOTOR_BLOCK_X1 + 1, M[0] - dy, M[0] + dy, M[1] - dz, M[1] + dz)
+    for y, z in P.BOX_SCREWS:      # posts across the split
+        b = b + rod_x(P.COVER_X1, P.SPLIT_X, y, z, P.BOX_SCREW_R)
+    b = b - _well(P.COVER_X1 - 1, P.GEAR_X1 + P.SNUG)
     b = b - rod_x(-BIG, BIG, *T, P.SCREW_R + P.SHAFT_FIT)
-    return b - rod_x(0, P.MOTOR_FACE_X + 1, *M, 2.0 + s)
+    return b - rod_x(0, P.MOTOR_FACE_X + 1, *M, P.BUSH_R + P.SNUG)
 
 
 def cover():
@@ -53,19 +55,25 @@ def cover():
 BIG = 60.0
 
 
+def _stub(teeth, tip_r, x0, gap):
+    """Spur gear with its tooth tips turned down to `tip_r`."""
+    width = P.GEAR_X1 - x0
+    return gears.spur(P.MODULE, teeth, width, gap=gap) & bd.Cylinder(tip_r, 2 * width)
+
+
 def gear():
     ang = math.degrees(math.atan2(M[1] - T[1], M[0] - T[0]))
-    return _facing(gears.spur(P.MODULE, P.TEETH_GEAR, P.GEAR_X1 - P.GEAR_X0, gap=True), T, ang) - (
+    return _facing(_stub(P.TEETH_GEAR, P.GEAR_R, P.GEAR_X0, True), P.GEAR_X0, T, ang) - (
         rod_x(-BIG, BIG, *T, P.SCREW_R) - box(-BIG, BIG, T[0] + 2.0, T[0] + 5, T[1] - 5, T[1] + 5))
 
 
 def pinion():
     ang = math.degrees(math.atan2(T[1] - M[1], T[0] - M[0]))
-    return _facing(gears.spur(P.MODULE, P.TEETH_PINION, P.GEAR_X1 - P.GEAR_X0), M, ang) - (
+    return _facing(_stub(P.TEETH_PINION, P.PINION_R, P.PINION_X0, False), P.PINION_X0, M, ang) - (
         rod_x(-BIG, BIG, *M, P.SHAFT_R) - box(-BIG, BIG, M[0] - 5, M[0] + 5, M[1] + P.SHAFT_FLAT, M[1] + 5))
 
 
-def _facing(g, at, ang):
+def _facing(g, x0, at, ang):
     """Gear axis z -> x; its local +x tooth turned to `ang` degrees in the (y, z) plane."""
-    plane = bd.Plane(origin=((P.GEAR_X0 + P.GEAR_X1) / 2, *at), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    plane = bd.Plane(origin=((x0 + P.GEAR_X1) / 2, *at), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     return bd.Location(plane) * bd.Rot(0, 0, ang) * g

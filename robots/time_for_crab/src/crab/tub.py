@@ -48,12 +48,12 @@ def rooms():
 
 def motor_cradle():
     """Two cross ribs under the right motor, a stop at its brush end, a rib in front of the can."""
-    x0, x1 = P.MOTOR_X - P.MOTOR_REAR - P.SNUG, P.HALF_W - P.WALL / 2
+    x0, x1 = P.MOTOR_X - P.MOTOR_CAN - P.TOUCH, P.HALF_W - P.WALL / 2
     y0, y1 = P.REAR_Y + P.WALL / 2, P.WHEEL_Y + P.MOTOR_W / 2 + P.SNUG
     z, pad, mid = P.FLOOR_TOP - P.SNUG, P.AXLE_Z - P.MOTOR_H / 2, P.AXLE_Z
-    pads = [box(x, x + P.RIB, y0, y1 + P.RIB / 2, z, pad) for x in (P.MOTOR_X - 4, P.MOTOR_X + 7)]
-    front = [box(P.MOTOR_X - 5, P.MOTOR_X + 8.5, y1, y1 + P.RIB, z, mid)]
-    stop = [box(x0 - P.RIB, x0, P.WHEEL_Y - 1, P.WHEEL_Y + 5, z, mid - 1.0)]
+    pads = [box(x, x + P.RIB, y0, y1 + P.RIB / 2, z, pad) for x in [P.MOTOR_X + d for d in P.CRADLE_X]]
+    front = [box(P.MOTOR_X + P.FRONT_RIB[0], P.MOTOR_X + P.FRONT_RIB[1], y1, y1 + P.RIB, z, mid)]
+    stop = [box(x0 - P.RIB, x0, P.WHEEL_Y - P.MOTOR_TABS / 2, P.WHEEL_Y + P.MOTOR_TABS / 2, z, mid)]
     return pads + front + stop
 
 
@@ -61,7 +61,7 @@ def battery_cradle():
     """Pads and corner stops beside the receiver board."""
     lx, ly = P.BAT[0] / 2, P.BAT[1] / 2
     z = P.FLOOR_TOP - P.SNUG
-    top = P.BAT_Z0 + 4.0
+    top = P.BAT_Z0 + P.BAT_STOP_UP
     xi = P.BOARD[1] / 2 + 2 * P.SNUG + 1.0
     y0, y1 = P.BAT_Y - ly - P.SNUG, P.BAT_Y + ly + P.SNUG
     pads = [box(xi, xi + P.RIB, y0, y1, z, P.BAT_Z0)]
@@ -73,9 +73,10 @@ def battery_cradle():
 def board_pads():
     x = P.BOARD[1] / 2
     ly = P.BOARD[0] / 2
-    pads = [box(-x, x, P.BOARD_Y + d, P.BOARD_Y + d + P.RIB, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0) for d in (-9, 8.5)]
-    guides = [box(x + P.SNUG, x + P.SNUG + P.RIB, P.BOARD_Y + d - 2, P.BOARD_Y + d + 2, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0 + 2.0) for d in (-10, 10)]
-    stop = [box(-2, 2, P.BOARD_Y - ly - P.SNUG - P.RIB, P.BOARD_Y - ly - P.SNUG, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0 + 2.0)]
+    top = P.BOARD_Z0 + P.GUIDE_UP
+    pads = [box(-x, x, P.BOARD_Y + d, P.BOARD_Y + d + P.RIB, P.FLOOR_TOP - P.SNUG, P.BOARD_Z0) for d in P.BOARD_RIBS]
+    guides = [box(x + P.SNUG, x + P.SNUG + P.RIB, P.BOARD_Y + d - P.GUIDE_HALF, P.BOARD_Y + d + P.GUIDE_HALF, P.FLOOR_TOP - P.SNUG, top) for d in (-P.BOARD_GUIDE_Y, P.BOARD_GUIDE_Y)]
+    stop = [box(-P.GUIDE_HALF, P.GUIDE_HALF, P.BOARD_Y - ly - P.SNUG - P.RIB, P.BOARD_Y - ly - P.SNUG, P.FLOOR_TOP - P.SNUG, top)]
     return pads + both(guides) + stop
 
 
@@ -85,20 +86,23 @@ def shaft_slot():
 
 
 def tub():
-    body = slab(outline(), P.BELLY_Z, P.SEAM_Z)
     shelf = rect(-P.BAY_HALF, P.BAY_HALF, P.BAY_Y1 - P.WALL, P.SHELF_Y)
     shelf = bd.fillet([v for v in shelf.vertices() if v.Y > P.BAY_Y1], P.REAR_R)
-    body = body + slab(shelf, P.BELLY_Z, P.FLOOR_TOP) + both([slab(lugs(), P.BELLY_Z, P.LUG_TOP)])
+    pad = rect(P.COVER_X0, P.MOTOR_BLOCK_X1, P.BAY_Y1 - P.WALL, P.SHELF_Y)
+    feet = lugs() + bd.mirror(lugs(), bd.Plane.YZ)
+    # three layers, each with its inside corners rounded in plan
+    body = slab(outline(), P.BELLY_Z, P.SEAM_Z) + slab(round_notches(outline() + feet, P.BLEND), P.BELLY_Z, P.LUG_TOP) \
+        + slab(round_notches(outline() + feet + shelf, P.BLEND), P.BELLY_Z, P.FLOOR_TOP) \
+        + slab(round_notches(outline() + pad, P.BLEND), P.BELLY_Z, P.BOX_Z0 - P.FREE)
     for f in rooms().faces():
         c = slab(f, P.FLOOR_TOP, P.LID_TOP)
         body = body - c.fillet(P.FLOOR_R, c.edges().group_by(bd.Axis.Z)[0])
-    x, y = P.REAR_SCREW
-    body = body - both([rod_z(x, y, P.REAR_JOINT, P.LID_TOP, P.REAR_POST_R + P.BLEND)])
     body = body + both(motor_cradle()) + both(battery_cradle()) + board_pads()
     body = body + both([rod_z(*P.PIVOT, P.LUG_TOP - 1, P.SEAM_Z, P.POST_R)])
     body = body - both([shaft_slot()])
-    body = body - box(-0.5 - 1.5, 5.0, P.REAR_Y - 1, P.REAR_Y + P.WALL + 0.1, P.SWITCH_Z - 1.8, P.SWITCH_Z + 1.8)
-    wire = rod_y(24.0, P.BAY_Y1 - 2 * P.WALL, P.BAY_Y1 + 1, P.CLAW_MOTOR_Z, 1.8)
+    slot = box(*P.SWITCH_SLOT, P.REAR_Y - 1, P.REAR_Y + P.WALL + 0.1, P.SWITCH_Z - P.SWITCH_SLOT_H / 2, P.SWITCH_Z + P.SWITCH_SLOT_H / 2)
+    body = body - slot.fillet(1.0, slot.edges().filter_by(bd.Axis.Y))
+    wire = rod_y(P.CLAW_WIRE[0], P.BAY_Y1 - 2 * P.WALL, P.BAY_Y1 + 1, P.CLAW_MOTOR_Z, P.CLAW_WIRE[1])
     return body - wire
 
 
