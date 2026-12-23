@@ -111,7 +111,7 @@ def tub():
         motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
                     P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
         keep = motor if keep is None else keep + motor
-    return cut(solid, "tub", keep)
+    return cut(solid, "tub", keep, straight=True)
 
 
 def _battery_stops():
@@ -192,7 +192,7 @@ def _fork_body():
 
 
 def fork(sgn):
-    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn))
+    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn), straight=True)
 
 
 def guard(sgn):

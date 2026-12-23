@@ -1,6 +1,6 @@
 """Rounds the inside corners next to the screws: a sharp one there is where a print cracks."""
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 
 import build123d as bd
 
@@ -12,22 +12,28 @@ MESH_MM, MESH_RAD = 0.02, 0.2
 PASSES = 2           # rounding one edge splits others: look again
 
 
-def soften(part, segments, r, reach, keep=None, ways=None):
+def soften(part, segments, r, reach, keep=None, straight=False):
     """Round every concave edge closer than `reach` to one of the screw axes. One that will not take the radius, or
-    would grow into the neighbour `keep`, is left as it is."""
+    would grow into the neighbour `keep`, is left as it is. `straight` rounds straight edges only, for parts whose
+    curved seams crash the kernel's fillet."""
     solid = part.solids()[0] if len(part.solids()) == 1 else part
     base = 0.0 if keep is None else _overlap(solid, keep)
+    if straight:
+        near = [e for e in solid.edges() if e.length > SHORTEST and _near(e, segments, reach)]
+        faces = _touching(solid)
+        strips = [_strip(e, r, c) for e in near if (c := _corner(solid, e, faces[_key(e)]))]
+        clear = [b for b in strips if b is not None and (keep is None or _overlap(b, keep) <= SLOP)]
+        return bd.Part() + _join(solid, clear)
     seen = set()
-    ways = ways or (_fillet, _bead)
     for _ in range(PASSES):
         near = [e for e in solid.edges() if e.length > SHORTEST and _key(e) not in seen and _near(e, segments, reach)]
         for key in [_key(e) for e in sorted(near, key=lambda e: -e.length)]:
             seen.add(key)
             edge = next((e for e in solid.edges() if _key(e) == key), None)
-            corner = edge and _corner(solid, edge)
+            corner = edge and _corner(solid, edge, _touching(solid)[key])
             if not corner:
                 continue
-            for way in ways:
+            for way in (_fillet, _bead):
                 new = way(solid, edge, r, corner)
                 if new is not None and _sound(new) and (keep is None or _overlap(new, keep) <= base + SLOP):
                     solid = new.solids()[0]
@@ -35,9 +41,17 @@ def soften(part, segments, r, reach, keep=None, ways=None):
     return bd.Part() + solid
 
 
-def _corner(solid, edge):
-    """The two directions that run off a concave edge along its faces, or None."""
-    faces = [f for f in solid.faces() if any(_key(e) == _key(edge) for e in f.edges())]
+def _touching(solid):
+    """Faces by the edge they share."""
+    out = defaultdict(list)
+    for f in solid.faces():
+        for key in {_key(e) for e in f.edges()}:
+            out[key].append(f)
+    return out
+
+
+def _corner(solid, edge, faces):
+    """The two directions that run off a concave edge between its two `faces`, or None."""
     if len(faces) != 2:
         return None
     mid, axis = edge @ 0.5, edge % 0.5
@@ -58,7 +72,25 @@ def _fillet(solid, edge, r, _):
         return None
 
 
+def _join(solid, strips):
+    """All strips in one go; if that breaks the solid, halve the pile until the bad ones are alone and dropped."""
+    if not strips:
+        return solid
+    new = solid + strips
+    if _sound(new):
+        return new.solids()[0]
+    if len(strips) == 1:
+        return solid
+    half = len(strips) // 2
+    return _join(_join(solid, strips[:half]), strips[half:])
+
+
 def _bead(solid, edge, r, along):
+    strip = _strip(edge, r, along)
+    return None if strip is None else solid + strip
+
+
+def _strip(edge, r, along):
     """The same round corner added as its own strip, for straight edges whose ends defeat the fillet."""
     if edge.geom_type != bd.GeomType.LINE:
         return None
@@ -71,7 +103,7 @@ def _bead(solid, edge, r, along):
     sides = bd.Polyline(b, b2, root - out * EPS, a2, a).edges()
     try:
         face = bd.make_face([bd.ThreePointArc(a, centre - out * r, b), *sides]).faces()[0]
-        return solid + bd.Solid.extrude(face, edge @ 1 - root)
+        return bd.Solid.extrude(face, edge @ 1 - root)
     except (ValueError, RuntimeError):
         return None
 
