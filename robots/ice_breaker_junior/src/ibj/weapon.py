@@ -63,7 +63,7 @@ def arm(sgn):
     s -= box(P.POD_WALL_X1 + P.BITE, P.FAR, -P.FAR, P.LID_FRONT + P.FIT, 0, P.ARM_Z0)      # the beak stops above the lid
     # one block round both horn inserts, side by side with the cover's
     (ya, _), (_, zb) = P.HORN_SCREWS
-    bosses = footed(P.ARM_X1 - P.INSERT_L - P.FIT, P.ARM_X0 + P.BITE, P.HT_SCREW[1], ya + P.BOSS_R, zb - P.BOSS_R, P.FAR, P.FOOT, "+x")
+    bosses = footed(P.ARM_X1 - P.INSERT_L - P.FIT, P.ARM_X0 + P.BITE, P.HT_SCREW[1] + P.HT_HL - P.BITE, ya + P.BOSS_R, zb - P.BOSS_R, P.FAR, P.FOOT, "+x")
     bosses -= xcyl(P.POD_R - P.POD_RIM, -P.FAR, P.FAR, ay, az)          # the motor bell turns there
     x, y = P.HT_SCREW
     top = P.cover_land()
@@ -71,7 +71,7 @@ def arm(sgn):
         _hump(P.COVER_T), 0, P.FAR)
     level = spot((x, y, top), (0, 0, -1), P.HT_SPOT_R, 2 * P.HT_SPOT_R)
     s -= level
-    s += (bosses & yz(_hump(P.COVER_T), 0, P.FAR)) + (ht - level)
+    s += ((bosses & yz(_hump(P.COVER_T), 0, P.FAR)) + ht) - level
     if sgn < 0:
         s += xcyl(P.BRG_R + P.BRG_WALL, -P.BRG_X1, P.POD_WALL_X0 + P.SKIN, ay, az)
     s = side(s, sgn)

@@ -7,7 +7,7 @@ from robot.cad import fastener_catalog as fc
 from robot.cad import holes
 
 from . import params as P
-from .shapes import DRAFT, spot
+from .shapes import spot
 from .soften import soften
 
 fc.INSERT[2.0] = (3.2, P.INSERT_L)   # the 3 mm M2 heat-set (catalog heatset_m2)
@@ -32,17 +32,13 @@ class Screw:
         """Catalog cutter and the record the spec carries."""
         kw = {"cbore": self.recess} if self.recess else {}
         top = tuple(a - d * self.recess for a, d in zip(self.at, self.axis))
-        cutter, rec = holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
+        return holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
                                head_clear=self.head_clear, **kw)
-        if self.recess:
-            rec.hole["cbore_d"] = 2 * (P.HEAD_R + P.SOFT_R + DRAFT * self.recess)      # as widened by `tool`
-        return cutter, rec
 
     def tool(self):
         cutter, _ = self.hole()
-        deep = self.head_clear > P.HEAD_OPEN
-        if deep or self.dished:
-            cutter += spot(self.at, self.axis, P.HEAD_R, self.head_clear if deep else P.DISH, P.SOFT_R)
+        if self.dished:
+            cutter += spot(self.at, self.axis, P.HEAD_R, P.DISH, P.SOFT_R)
         return cutter
 
     def line(self):

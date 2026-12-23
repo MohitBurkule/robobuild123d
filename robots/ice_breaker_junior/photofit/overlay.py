@@ -64,7 +64,7 @@ def overlay(name, cam, meshes, out):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "renders"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
     with ProcessPoolExecutor(4) as ex:
         meshes = list(ex.map(mesh, build_ibj.PARTS))
     for name, cam in json.loads((HERE / "cameras.json").read_text())["cameras"].items():

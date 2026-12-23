@@ -186,7 +186,7 @@ TREAD_N, TREAD_R, TREAD_D = 32, 1.3, 0.7
 HOOK_W, HOOK_L, HOOK_T = 2.2, 1.4, 1.4      # tongues at the back of the cover, under ledges of the core
 LEDGE_T = 1.4
 EDGE = 1.2                   # blunt edge of the beak
-HEAD_R, HEAD_OPEN = 1.95, 3.0   # button head bore; heads with more clearance than this sit in a deep bore
+HEAD_R = 1.95                # button head bore
 HT_SPOT_R = 1.65             # level spot on the arm over the cover insert
 CORNER = 1.2                 # chamfer on outside corners that sit in a rounded inside corner
 BRG_RELIEF_R, BRG_RELIEF_L = 2.7, 1.2
@@ -251,7 +251,7 @@ def guard_face(y):
     return TUB_HALF_W + GUARD_FOOT + slope * (GUARD_FRONT - y)
 
 
-COLLAR_R = 4.2              # flat rim round each of the guard's screw bores
+COLLAR_R = 3.05              # flat rim round each of the guard's screw bores
 
 
 def cover_seat():
