@@ -1,9 +1,11 @@
 """One-piece printed tub: round nose with the bell well, electronics bay, two open foot wells and the bowed guards."""
+import math
+
 import build123d as bd
 
 from . import params as P
 from . import lid as L
-from .shapes import both, box, cyl_x, cyl_z, poly, prism_x, prism_z, single
+from .shapes import both, box, cyl_x, cyl_z, poly, prism_x, prism_z, soften
 
 TOP = 2 * P.CAM_Z   # above everything: tall cutters stop here
 
@@ -45,18 +47,18 @@ def _well_rear_wall():
 
 
 def _guard_bosses():
-    s = None
+    """Guard bosses for the axle and guide screws, and the guide's tapped seat on the bay wall."""
+    x1 = P.guard_face_x(P.CAM_Y) - P.GUARD_T / 2
+    s = cyl_x(P.BOSS_R, P.CAM_Y, P.GUIDE_Z, P.REAR_X - P.WALL / 2, P.GUIDE_SEAT_X)
     for z in (P.CAM_Z, P.GUIDE_Z):
-        b = cyl_x(P.BOSS_R, P.CAM_Y, z, P.BOSS_X, P.guard_face_x(P.CAM_Y) - P.GUARD_T / 2)
-        s = b if s is None else s + b
+        s += cyl_x(P.BOSS_R, P.CAM_Y, z, P.BOSS_X, x1)
     return s
 
 
 def _motor_slot():
     """Gearbox slot through the right wall, open at the top so the whole drive drops in."""
     half, z0, _ = P.motor_box()
-    gear_len = 9.0
-    step = P.GEAR_FACE_X - gear_len - P.CLR / 2   # the round can sits in a round groove; its corners stop the gearbox
+    step = P.GEAR_FACE_X - P.GEAR_BOX[0] - P.CLR / 2   # the round can sits in a round groove; its corners stop the gearbox
     gear = box(step, P.GEAR_FACE_X + 1, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
     can = cyl_x(half, P.CAM_Y, P.CAM_Z, P.MOTOR_BLOCK_X - 1, step)
     can &= box(P.MOTOR_BLOCK_X - 1, step, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
@@ -87,21 +89,21 @@ def _nose_cuts():
     b = P.BEARING
     s = cyl_z(P.WELL_R, 0, 0, 0, base) + cyl_z(b["od"] / 2, 0, 0, 0, base + b["w"]) + cyl_z(b["bore"], 0, 0, 0, TOP)
     for x, y in P.mount_holes():
-        s += cyl_z(1.1, x, y, 0, TOP)
-    lead = bd.Rot(0, 0, P.motor_port_deg()) * box(P.WELL_R - 1.5, P.NOSE_R + 6, -2.5, 2.5, base - 5.0, base)
+        s += cyl_z(P.M2_CLEAR_R, x, y, 0, TOP)
+    half_w, drop = 2.5, 5.0     # slot the three phase leads leave through
+    lead = bd.Rot(0, 0, P.motor_port_deg()) * box(P.WELL_R - P.WALL, P.NOSE_R + 3 * P.WALL, -half_w, half_w, base - drop, base)
     return s + lead
 
 
 def _servo_mount():
     """Two pads behind the servo ears on the left wall."""
-    face = P.SERVO_X - P.SERVO_EAR[2] + P.SERVO_EAR[1] / 2
     wall = -P.REAR_X + P.WALL / 2
-    inner = face - P.SERVO_EAR[1]
+    rise = 6.0      # pad above and below the screw
     s = None
-    for sy in (1, -1):
-        y = P.SERVO_Y + sy * P.SERVO_EAR_PITCH / 2
-        y0, y1 = sorted((y - sy * 2.0, y + sy * 2.5))
-        p = box(wall, inner, y0, y1, P.FLOOR_IN - 0.5, P.SERVO_Z + 6.0)
+    for y in P.servo_screw_y():
+        out = math.copysign(1.0, y - P.SERVO_Y)
+        y0, y1 = sorted((y - out * P.WALL, y + out * (P.WALL + 0.5)))
+        p = box(wall, P.servo_pad_x(), y0, y1, P.FLOOR_IN - P.FLOOR_T / 2, P.SERVO_Z + rise)
         s = p if s is None else s + p
     return s
 
@@ -109,34 +111,48 @@ def _servo_mount():
 def _fence(at, size):
     """Low rib frame on the floor that keys a board or the pack in place."""
     x, y, _ = at
-    hx, hy = size[0] / 2 + P.CLR, size[1] / 2 + P.CLR
+    hx, hy = size[0] / 2 + P.FENCE_CLR, size[1] / 2 + P.FENCE_CLR
     z0, z1, t = P.BELLY_Z + P.FLOOR_T / 2, P.FLOOR_IN + P.FENCE_H, P.FENCE_T
     return (box(x - hx - t, x + hx + t, y - hy - t, y + hy + t, z0, z1) - box(x - hx, x + hx, y - hy, y + hy, P.FLOOR_IN, z1))
 
 
-def tub():
+def _shell():
+    """Bay box under the lid line, hollowed from above, open into the nose."""
     clip = _under_lid()
     outer = bd.extrude(_body_plan(), TOP) & clip & box(-TOP, TOP, P.REAR_Y, 0, P.BELLY_Z, TOP)
     cavity = bd.extrude(_body_plan(P.WALL), TOP) & box(-TOP, TOP, P.REAR_Y, P.LID_Y0, P.FLOOR_IN, TOP)
     cavity += bd.extrude(_body_plan(P.WALL), P.NOSE_TOP - P.WALL) & box(-TOP, TOP, P.LID_Y0, 0, P.FLOOR_IN, TOP)
     s = outer - cavity + _nose()
     s += (_lid_posts() & bd.extrude(_body_plan(), TOP)) & clip
-    s += both(_motor_block() & clip)
-    s -= both(_motor_slot())
+    return s + both(_motor_block() & clip)
+
+
+def _screw_bores():
+    """Tap and clearance bores of every screw that enters the tub."""
+    x_out = P.guard_face_x(P.CAM_Y) + 1
+    side = cyl_x(P.M3_TAP_R, P.CAM_Y, P.CAM_Z, P.BOSS_X - 1, x_out)
+    side += cyl_x(P.M3_CLEAR_R, P.CAM_Y, P.GUIDE_Z, P.BOSS_X - 1, x_out)
+    side += cyl_x(P.M3_TAP_R, P.CAM_Y, P.GUIDE_Z, P.REAR_X - 2 * P.WALL, P.GUIDE_SEAT_X + 1)
+    head = P.M3_CSK_R
+    cone = bd.Pos(x_out - 1 - head / 2, P.CAM_Y, P.GUIDE_Z) * bd.Rot(0, 90, 0) * bd.Cone(0, head, head)
+    s = both(side + cone)
+    for x, y in L.screw_sites():
+        depth = P.LID_POST_H + P.LID_T
+        s += L.on_lid(x, y, bd.Pos(0, 0, -depth / 2) * bd.Cylinder(P.M2_TAP_R, depth))
+    for y in P.servo_screw_y():
+        s += cyl_x(P.M2_TAP_R, y, P.SERVO_Z, -P.REAR_X + P.SKIN, P.servo_pad_x() + 1)
+    return s
+
+
+def tub():
+    s = _shell()
     s += both(_guard() + _well_rear_wall() + _guard_bosses())
     s += _servo_mount()
     room = bd.extrude(_body_plan(P.WALL / 2), TOP)
     for at, size in ((P.BATTERY_AT, P.BATTERY_SIZE), (P.ESC_AT, P.ESC_SIZE), (P.RX_AT, P.RX_SIZE)):
         s += _fence(at, size) & room
-    s -= _nose_cuts()
-    pilot = 1.25
-    x_out = P.guard_face_x(P.CAM_Y) + 1
-    for z in (P.CAM_Z, P.GUIDE_Z):
-        s -= both(cyl_x(pilot, P.CAM_Y, z, P.BOSS_X - 1, x_out))
-    for x, y in L.screw_sites():
-        z = P.lid_top(y)
-        s -= L.on_lid(x, y, bd.Pos(0, 0, -5.0) * bd.Cylinder(0.8, 10.0))
-    return s - _arm_slots()
+    s -= _nose_cuts() + _arm_slots()
+    return soften(s) - both(_motor_slot()) - _screw_bores() - cyl_z(P.LOCK_D / 2, *P.lock_hole(), 0, P.FLOOR_IN + 1)
 
 
 def _arm_slots():

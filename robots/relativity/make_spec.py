@@ -45,18 +45,18 @@ def weapon_parts():
          "shape": model("blade"), "at": [0, 0, P.BLADE_Z], "rot": [0, 0, P.BLADE_YAW], "color": STEEL,
          "rotates_with": "weapon",
          "joint": {"kind": "revolute", "axis": [0, 0, 1], "pivot": [0, 0, P.BLADE_Z], "min": 0, "max": 360, "default": 0},
-         "weapon": {"kind": "bar", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1],
+         "weapon": {"kind": "bar", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1],
                     "teeth": 2},
          "label": "3 mm hardened steel bar: long fishtail arm, short crescent counterweight end"},
         {"id": "hub", "kind": "hub", "material": "aluminium", "process": "turned", "secondary_ops": ["drilled"],
          "shape": model("hub"), "at": [0, 0, 0], "rot": [0, 0, 0], "color": BLACK, **spin,
          "label": "black anodised clamp disc, also the front skid"},
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "turned", "shape": model("weapon_shaft"),
-         "at": [0, 0, -P.BLADE_Z], "rot": [0, 0, 0], "shaft_of": "weapon_bell", **spin,
+         "at": [0, 0, -P.BLADE_Z], "rot": [0, 0, 0], "shaft_of": "weapon_motor_can", **spin,
          "label": "the 1806's 2 mm shaft, long version up to the nose bearing"},
-        {"id": "weapon_bell", "kind": "other", "role": "rotor", "catalog": P.WEAPON_BELL, **spin,
+        {"id": "weapon_motor_can", "kind": "other", "role": "rotor", "catalog": P.WEAPON_BELL, **spin,
          "at": [0, 0, round(P.MOTOR_Z - P.BLADE_Z, 4)], "rot": [0, 90, 0]},
-        {"id": "weapon_motor", "kind": "weapon_motor", "catalog": P.WEAPON_MOTOR, "at": [0, 0, P.MOTOR_Z],
+        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": P.WEAPON_MOTOR, "at": [0, 0, P.MOTOR_Z],
          "rot": motor_rot()},
         {"id": "nose_bearing", "kind": "bearing", "material": "steel", "process": "cots",
          "stock": "MR52ZZ 2 x 5 x 2.5", "designation": "MR52ZZ", "shape": model("nose_bearing"), "at": [0, 0, 0], "rot": [0, 0, 0],
@@ -73,13 +73,18 @@ def drive_parts():
     out = []
     for s, sd in SIDES:
         out.append({"id": f"drive_{s}", "kind": "motor", "catalog": P.DRIVE_MOTOR, "at": r3((sd * P.MOTOR_X, P.CAM_Y, P.CAM_Z)),
-                    "rot": [0, 0, 0 if sd > 0 else 180], "label": "N10 gearmotor, drops into the wall slot, held by the lid"})
-        out.append(printed(f"camshaft_{s}", "other", orient="+x", rotates_with=f"cam_{s}",
-                           joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [sd * P.FOOT_X0, P.CAM_Y, P.CAM_Z],
-                                  "min": 0, "max": 360, "default": 0},
-                           label="three eccentrics 120 degrees apart on the motor's D-shaft"))
+                    "rot": [0, 0, 0 if sd > 0 else 180], "exposed": True,
+                    "exposed_reason": "gearbox nose and shaft stick through the bay wall into the open foot well behind the guard, as in the photos",
+                    "label": "N10 gearmotor, drops into the wall slot, held by the lid"})
         for i in range(P.FOOT_N):
-            dy, dz, tilt = P.foot_pose(i, sd)
+            out.append(printed(f"cam_{s}{i}", "other", orient="+x", rotates_with=f"cam_{s}",
+                               label="eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours"))
+            if i:
+                out[-1]["parent"] = f"cam_{s}0"
+            else:
+                out[-1]["joint"] = {"kind": "revolute", "axis": [1, 0, 0], "pivot": [sd * P.CAM_X0, P.CAM_Y, P.CAM_Z],
+                                    "min": 0, "max": 360, "default": 0}
+            dy, dz, tilt = P.foot_pose(i)
             x = P.foot_x(i) if sd > 0 else -P.foot_x(i) - P.FOOT_T
             out.append(printed(f"foot_{s}{i}", "other", part="foot", orient="+x", role="foot",
                                label="shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole"))
@@ -95,6 +100,8 @@ def arm_parts():
     return [
         printed("arm", "other", orient="-x", joint=joint, actuated_by="servo", rotates_with="arm",
                 label="self-righting arm, stowed over the lid"),
+        printed("horn", "other", orient="-x", parent="arm", rotates_with="arm", color=WHITE,
+                label="servo horn, splined on the output; its tongue drives the arm"),
         {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.SERVO_Z)),
          "rot": servo_rot(), "label": "srimech servo, output through the left wall"},
     ]
@@ -120,8 +127,8 @@ def electronics():
 
 
 # ------------------------------------------------------------------ fasteners
-def screw(fid, size, at, axis, through, into, head="button", grip=0.0, into_kind="tapped", tool="hex1.3", **kw):
-    _, rec = hole_tool(at=tuple(at), axis=tuple(axis), fastener=size, head=head, into=into_kind, grip=grip, side="head", cbore=0.0) \
+def screw(fid, size, at, axis, through, into, head="button", grip=0.0, into_kind="tapped", tool="hex1.3", cbore=0.0, **kw):
+    _, rec = hole_tool(at=tuple(at), axis=tuple(axis), fastener=size, head=head, into=into_kind, grip=grip, side="head", cbore=cbore) \
         if head != "csk" else hole_tool(at=tuple(at), axis=tuple(axis), fastener=size, head=head, into=into_kind, grip=grip)
     f = rec.to_spec(fid, through=through, threads_into=into, tool=tool, removable=True, material="steel")
     f.update(kw)
@@ -135,24 +142,26 @@ def fasteners():
         out.append(screw(f"lid_{i}", P.LID_SCREW, (x, y, P.lid_top(y)), (0, math.sin(a), -math.cos(a)), ["lid"], "tub",
                          grip=P.LID_T))
     for i, (x, y) in enumerate(P.mount_holes()):
-        out.append(screw(f"nose_{i}", "M2x6", (x, y, P.NOSE_TOP), (0, 0, -1), ["tub"], "weapon_motor", head="cap",
+        out.append(screw(f"nose_{i}", "M2x6", (x, y, P.NOSE_TOP), (0, 0, -1), ["tub"], "weapon_motor_stator", head="cap", into_kind="through",
+                         reason="threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
                          grip=P.NOSE_T, tool="hex1.5", washer=True))
     for i in range(4):
         a = math.radians(P.BLADE_YAW + 45 + 90 * i)
         rr = P.BELL_PCD / 2
-        out.append(screw(f"blade_{i}", f"M2x{P.BLADE_SCREW_LEN:g}", (rr * math.cos(a), rr * math.sin(a), P.BLADE_Z - P.HUB_GRIP), (0, 0, 1),
-                         ["hub", ROTOR], "weapon_bell", head="cap", grip=P.HUB_GRIP + P.BLADE_T, tool="hex1.5"))
+        out.append(screw(f"blade_{i}", f"M2x{P.BLADE_SCREW_LEN:g}", (rr * math.cos(a), rr * math.sin(a), P.HUB_Z0), (0, 0, 1),
+                         ["hub", ROTOR], "weapon_motor_can", head="cap", cbore=P.HUB_H - P.HUB_GRIP, grip=P.HUB_H + P.BLADE_T, tool="hex1.5"))
     face = P.guard_face_x(P.CAM_Y)
     for s, sd in SIDES:
-        out.append(screw(f"axle_{s}", P.AXLE_SCREW, (sd * face, P.CAM_Y, P.CAM_Z), (-sd, 0, 0), [], "tub", head="cap",
-                         tool="hex2.5", reason="outboard axle stub of the camshaft: turns in its plain bore"))
-        out.append(screw(f"guide_{s}", P.GUIDE_SCREW, (sd * face, P.CAM_Y, P.GUIDE_Z), (-sd, 0, 0), [], "tub", head="csk",
+        out.append(screw(f"axle_{s}", P.AXLE_SCREW, (sd * face, P.CAM_Y, P.CAM_Z), (-sd, 0, 0), ["tub"], "tub", head="cap", grip=P.GUARD_T,
+                         tool="hex2.5", reason="outboard axle stub: the last eccentric turns on its tip, its boss is the thrust face of the stack"))
+        out.append(screw(f"guide_{s}", P.GUIDE_SCREW, (sd * face, P.CAM_Y, P.GUIDE_Z), (-sd, 0, 0), ["tub"], "tub", head="csk", grip=face - P.GUIDE_SEAT_X,
                          tool="hex2", reason="guide pin the three feet slide on"))
-    ear = P.SERVO_X - P.SERVO_EAR[2] + P.SERVO_EAR[1] / 2
-    for i, sy in enumerate((1, -1)):
-        out.append(screw(f"servo_{i}", "M2x8", (ear, P.SERVO_Y + sy * P.SERVO_EAR_PITCH / 2, P.SERVO_Z), (-1, 0, 0), ["servo"],
+    ear = P.servo_pad_x() + P.SERVO_EAR[1]
+    for i, y in enumerate(P.servo_screw_y()):
+        out.append(screw(f"servo_{i}", "M2x8", (ear, y, P.SERVO_Z), (-1, 0, 0), ["servo"],
                          "tub", grip=P.SERVO_EAR[1]))
-    out.append(screw("horn_screw", "M2x12", (P.ARM_X[0], *P.ARM_PIVOT), (1, 0, 0), ["arm"], "servo", grip=P.SERVO_X - P.SERVO_SIZE[2] / 2 - P.ARM_X[0]))
+    out.append(screw("horn_screw", "M2x12", (P.ARM_X[0], *P.ARM_PIVOT), (1, 0, 0), ["arm", "horn"], "servo", into_kind="through",
+                     reason="self-tapper supplied with the servo, into its own output shaft: the catalogue solid has no bore there", grip=P.SERVO_X - P.SERVO_SIZE[2] / 2 - P.ARM_X[0]))
     return out
 
 
@@ -163,32 +172,33 @@ def link(a, b, method, reason, **kw):
 
 def connections():
     out = [
-        link("weapon_shaft", "weapon_bell", "press_fit", "the 1806's own shaft, factory pressed into the bell boss, grub screw on a flat", mechanical_key=True),
+        link("weapon_shaft", "weapon_motor_can", "press_fit", "the 1806's own shaft, factory pressed into the bell boss, grub screw on a flat", mechanical_key=True),
         link("weapon_shaft", "nose_bearing", "press_fit", "2 mm shaft end runs in the MR52 inner race above the motor"),
         link("nose_bearing", "tub", "press_fit", "MR52 outer race pressed into the nose plate, trapped by the motor base"),
         link("switch", "lid", "press_fit", "switch body pressed into the lid window, glue fillet behind it"),
         link("battery", "tub", "velcro", "hook-and-loop strap through the tub floor slots"),
         link("weapon_esc", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 5 g board", mechanical_key=True),
         link("drive_rx", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 2.3 g board", mechanical_key=True),
-        link("arm", "servo", "shaft", "splined boss of the arm on the servo output, M2 horn screw through it", mechanical_key=True),
+        link("horn", "servo", "shaft", "splined horn on the servo output, horn screw through it", mechanical_key=True),
+        link("arm", "horn", "interlock", "horn tongue in the arm's upright slot, clamped by the horn screw"),
     ]
     for s, _ in SIDES:
-        out.append(link(f"camshaft_{s}", f"drive_{s}", "press_fit", "D-bore pressed on the N10's D-shaft; the flat carries the torque",
-                        mechanical_key=True, interference_mm=0.05))
         out.append(link(f"drive_{s}", "tub", "interlock", "gearbox sits in the wall block's slot, sill below, lid bed above"))
         for i in range(P.FOOT_N):
-            out.append(link(f"foot_{s}{i}", f"camshaft_{s}", "shaft", "foot ring turns on the eccentric, located between flange and boss"))
+            out.append(link(f"cam_{s}{i}", f"drive_{s}", "press_fit", "D-bore pressed on the N10's D-shaft; the flat carries the torque",
+                            mechanical_key=True, interference_mm=0.05))
+            out.append(link(f"foot_{s}{i}", f"cam_{s}{i}", "shaft", "foot ring turns on its eccentric, located between its neighbours"))
     return out
 
 
 def allow_overlap():
     out = []
     for s, _ in SIDES:
-        out.append({"a": f"camshaft_{s}", "b": f"drive_{s}", "max_depth_mm": 0.5,
-                    "reason": "the N10's D-shaft turns with the camshaft; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"})
         for i in range(P.FOOT_N):
-            out.append({"a": f"foot_{s}{i}", "b": f"camshaft_{s}", "max_depth_mm": 2 * P.ECC,
-                        "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"})
+            out.append({"a": f"cam_{s}{i}", "b": f"drive_{s}", "max_depth_mm": 0.5,
+                        "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"})
+            out.append({"a": f"foot_{s}{i}", "b": f"cam_{s}{i}", "max_depth_mm": 2 * P.ECC,
+                        "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"})
     return out
 
 
@@ -198,12 +208,17 @@ def wires():
         {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 24, "kind": "power", "slack_mm": 10},
-        {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor.phases", "awg": 22, "kind": "motor", "slack_mm": 6},
-        {"id": "w_rx_ml", "from": "drive_rx.m1", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8},
-        {"id": "w_rx_mr", "from": "drive_rx.m2", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8},
+        {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 6},
+        {"id": "w_rx_ml", "from": "drive_rx.m1", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "JST-ZH 1.5 2-pin"},
+        {"id": "w_rx_mr", "from": "drive_rx.m2", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "JST-ZH 1.5 2-pin"},
         {"id": "w_rx_esc", "from": "drive_rx.wpn", "to": "weapon_esc.rx", "awg": 28, "kind": "signal", "slack_mm": 8},
         {"id": "w_rx_servo", "from": "drive_rx.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 8},
     ]
+
+
+def drive_module(s):
+    """One side's gearmotor with its eccentrics and feet: built on the bench, dropped in from above as a unit."""
+    return [f"drive_{s}"] + [f"{n}_{s}{i}" for i in range(P.FOOT_N) for n in ("cam", "foot")]
 
 
 def reference():
@@ -218,6 +233,8 @@ def build():
         "proven_design": {"robot": "Relativity (Jake Randell, AWS 67-76)", "source": "https://aws.fandom.com/wiki/Relativity"},
         "parts": body_parts() + weapon_parts() + drive_parts() + arm_parts() + electronics(),
         "fasteners": fasteners(), "connections": connections(), "allow_overlap": allow_overlap(), "wires": wires(),
+        "teardown": [{"parts": drive_module(s), "dir": [0, 0, 1]} for s, _ in SIDES],
+        "modules": [{"id": f"shuffle_{s}", "root": f"drive_{s}", "parts": drive_module(s)[1:]} for s, _ in SIDES],
         "weapon_lock": {"type": "removable_pin", "holes": [ROTOR, "tub"]},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": reference(),

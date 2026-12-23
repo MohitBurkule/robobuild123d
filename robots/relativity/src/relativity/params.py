@@ -59,7 +59,7 @@ BELL_PCD = 9.0
 BELL_BITE = 1.6       # thread used in the bell cap: 0.8 d, short of the stator behind it
 
 HUB_R = 14.0
-HUB_Z0 = 0.6          # the disc doubles as the front skid
+HUB_Z0 = 0.0          # the disc doubles as the front skid: the robot rests on it and the lowest feet
 HUB_H = BLADE_Z - HUB_Z0
 BLADE_SCREW_LEN = 6.0
 HUB_GRIP = BLADE_SCREW_LEN - BELL_BITE - BLADE_T   # hub left under each screw head
@@ -90,14 +90,15 @@ ECC = 2.0
 CAM_R = 5.0
 FOOT_N = 3
 FOOT_T = 3.0
-FOOT_GAP = 0.4
+FOOT_GAP = 0.2
 GEAR_FACE_X = 25.5
-FLANGE_X0 = GEAR_FACE_X + 1.1
-FLANGE_T = 1.2
-FLANGE_R = 7.5
-FOOT_X0 = FLANGE_X0 + FLANGE_T + 0.2
-FOOT_PITCH = FOOT_T + FOOT_GAP
-CAM_X1 = FOOT_X0 + FOOT_N * FOOT_PITCH - FOOT_GAP + 0.2
+GEAR_BOX = (9.0, 12.0, 10.0)             # N10 gearbox: length, width, height
+PRESS = 0.15                             # snug slot clearance under and over the gearbox
+CAM_X0 = GEAR_FACE_X + 0.85              # first eccentric, just off the gearbox boss
+FOOT_PITCH = FOOT_T + FOOT_GAP           # one eccentric per foot, all three keyed on the D-shaft
+CAM_X1 = CAM_X0 + FOOT_N * FOOT_PITCH
+SHAFT_D_R = 1.5                          # the N10's 3 mm shaft
+SHAFT_FLAT = 1.0                         # axis to the D's flat
 MOTOR_X = GEAR_FACE_X - 11.25            # catalogue frame: gearbox face at x 11.25
 MOTOR_BLOCK_X = 11.0
 MOTOR_SILL = 1.3
@@ -111,9 +112,14 @@ SLOT_W = 3.4
 SOLE_R = GUIDE_Z - ECC                   # the lowest foot just touches z = 0
 SOLE_HALF_DEG = 27.0
 BOSS_R = 4.0
-BOSS_X = CAM_X1 + 0.4
+BOSS_X = CAM_X1 + 0.35       # guard boss: thrust face for the stack
+GUIDE_SEAT_X = 25.2          # inner end of the guide screw: tapped boss on the bay wall
 AXLE_SCREW = "M3x12"
-GUIDE_SCREW = "M3x20"
+GUIDE_SCREW = "M3x30"
+M3_TAP_R, M3_CLEAR_R = 1.25, 1.7
+M2_TAP_R, M2_CLEAR_R = 0.8, 1.1
+M3_CSK_R = 3.0
+SKIN = 0.6             # plastic left past a blind tap bore
 
 # ------------------------------------------------------------------ srimech (left side)
 SERVO_SIZE = (23.0, 12.0, 22.7)
@@ -125,8 +131,9 @@ ARM_PIVOT = (SERVO_Y - SERVO_SHAFT_OFF, SERVO_Z)
 SERVO_X = -(REAR_X - WALL - 0.5) + SERVO_SIZE[2] / 2
 ARM_X = (-REAR_X - 6.2, -REAR_X - 1.4)   # side arm, outboard to inboard
 ARM_H = 5.0
-HORN_GAP = 0.1        # arm boss to servo face
-HORN_BORE_R = 1.1     # M2 horn screw
+HORN_GAP = 0.1        # horn to servo face
+HORN_R = 3.0
+KEY_W, KEY_H = 3.0, 1.8   # upright tongue on the horn, slot in the arm: the arm lifts straight off
 ARM_PATH = (ARM_PIVOT, (-77.5, 47.6), (-46.0, 44.0), (LID_Y0 - 0.4, 37.0))   # (y, z) centre line
 ARM_BAR_X = 21.0      # free right-hand end of the front bar
 ARM_MAX_DEG = 110.0
@@ -136,10 +143,14 @@ BATTERY_SIZE = (36.0, 20.0, 13.0)
 BATTERY_AT = (0.0, -42.3, FLOOR_IN + 0.2 + BATTERY_SIZE[2] / 2)
 ESC_SIZE = (23.0, 12.0, 4.0)
 RX_SIZE = (19.0, 32.0, 2.5)          # as turned in the robot
+FENCE_CLR = 0.45      # leaves room for the rounded rib roots
 FENCE_T, FENCE_H = 1.2, 1.4             # low printed ribs that key the boards and the pack on the floor
 ESC_AT = (0.0, -24.0, FLOOR_IN + 0.2 + 2.0)
 RX_AT = (0.0, -73.0, FLOOR_IN + 0.2 + 1.2)
 SWITCH_Y = -44.0
+SWITCH_BODY = (11.8, 3.8)
+SHAFT_Z0 = 2.0        # the 2 mm shaft ends inside the hub
+LOCK_D = 3.2          # safety pin: through the blade's crescent hole into the bay floor
 
 # ------------------------------------------------------------------ screws
 LID_SCREW = "M2x8"
@@ -186,25 +197,41 @@ def motor_port_deg():
     return -MOTOR_YAW
 
 
-def foot_phase(i, side):
-    """Cam angle of foot i, degrees from straight down; the left bank is half a step out."""
-    return 360.0 / FOOT_N * i + (0.0 if side > 0 else 180.0 / FOOT_N)
+def foot_phase(i):
+    """Cam angle of foot i, degrees from straight down; at rest both banks stand on their first foot."""
+    return 360.0 / FOOT_N * i
 
 
-def foot_pose(i, side):
+def foot_pose(i):
     """(ring centre dy, dz, foot tilt in degrees about x) at rest."""
-    a = math.radians(foot_phase(i, side))
+    a = math.radians(foot_phase(i))
     dy, dz = ECC * math.sin(a), -ECC * math.cos(a)
     return dy, dz, -math.degrees(math.atan2(dy, GUIDE_DROP + dz))
 
 
 def motor_box():
     """Gearbox section with pocket clearance: half width along y, bottom z, top z."""
-    return 6.0 + CLR, CAM_Z - 5.0 - 0.15, CAM_Z + 5.0 + 0.15
+    _, width, height = GEAR_BOX
+    return width / 2 + CLR, CAM_Z - height / 2 - PRESS, CAM_Z + height / 2 + PRESS
+
+
+def servo_pad_x():
+    """Face of the wall pads the servo ears are screwed to."""
+    return SERVO_X - SERVO_EAR[2] - SERVO_EAR[1] / 2
+
+
+def servo_screw_y():
+    return [SERVO_Y + s * SERVO_EAR_PITCH / 2 for s in (1, -1)]
+
+
+def lock_hole():
+    """Tub hole that lines up with the blade's crescent hole in the rest pose."""
+    a = math.radians(BLADE_YAW + 180.0)
+    return CRES_HOLE_X * math.cos(a), CRES_HOLE_X * math.sin(a)
 
 
 def foot_x(i):
-    return FOOT_X0 + i * FOOT_PITCH
+    return CAM_X0 + i * FOOT_PITCH + FOOT_GAP / 2
 
 
 def guard_face_x(y):

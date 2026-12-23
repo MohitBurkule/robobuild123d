@@ -4,10 +4,9 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import cyl_x
+from .shapes import box, cyl_x, soften
 
 EYE_R = 5.0
-BOSS_R = 3.0
 
 
 def _link(a, b):
@@ -19,7 +18,7 @@ def _link(a, b):
 
 
 def arm():
-    """World frame, stowed. The eye carries a splined boss that reaches through the tub wall onto the servo output."""
+    """World frame, stowed. The eye has an upright slot for the horn's tongue."""
     x0, x1 = P.ARM_X
     y, z = P.ARM_PATH[-1]
     side = bd.Pos(*P.ARM_PIVOT) * bd.Circle(EYE_R)
@@ -28,6 +27,18 @@ def arm():
     s = bd.extrude(bd.Plane.YZ.offset(x0) * side, x1 - x0)
     bar = cyl_x(P.ARM_H / 2 - 0.1, y, z, (x0 + x1) / 2, P.ARM_BAR_X + P.ARM_H / 2)
     s += bd.fillet(bar.edges().group_by(bd.Axis.X)[-1], P.ARM_H / 3)
-    servo_face = P.SERVO_X - P.SERVO_SIZE[2] / 2 - P.HORN_GAP
-    s += cyl_x(BOSS_R, *P.ARM_PIVOT, x1, servo_face)
-    return s - cyl_x(P.HORN_BORE_R, *P.ARM_PIVOT, x0, servo_face)
+    y, z = P.ARM_PIVOT
+    half = P.KEY_W / 2 + P.PRESS
+    eye = soften(s)
+    slot = box(x1 - P.KEY_H - P.PRESS, x1, y - half, y + half, z - EYE_R, z + EYE_R)
+    return eye - slot - cyl_x(P.M2_CLEAR_R, y, z, x0, x1)
+
+
+def horn():
+    """Printed servo horn: splined on the servo output inside the tub wall, upright tongue into the arm's eye."""
+    x1 = P.ARM_X[1]
+    y, z = P.ARM_PIVOT
+    half = P.KEY_W / 2
+    s = cyl_x(P.HORN_R, y, z, x1, P.SERVO_X - P.SERVO_SIZE[2] / 2 - P.HORN_GAP)
+    s += box(x1 - P.KEY_H, x1, y - half, y + half, z - P.HORN_R + 1, z + P.HORN_R - 1)
+    return s - cyl_x(P.M2_CLEAR_R, y, z, x1 - 2 * P.KEY_H, 0)

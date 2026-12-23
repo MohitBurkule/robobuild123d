@@ -37,6 +37,8 @@ def _profile(hole_r):
     outline = _long_arm() + _crescent(0) + bd.Circle(P.BLADE_NECK / 2)
     inner_r = 1.0   # laser-friendly inside corners: grow then shrink rounds only the concave ones
     face = bd.offset(bd.offset(outline, inner_r), -inner_r)
+    tip_r = 0.6     # no knife edge on the crescent's horns
+    face = bd.offset(bd.offset(face, -tip_r), tip_r)
     face -= bd.Pos(-P.CRES_HOLE_X, 0) * bd.Circle(hole_r)
     for r in P.ARM_HOLES:
         face -= bd.Pos(r, 0) * bd.Circle(P.ARM_HOLE_D / 2)
@@ -69,12 +71,12 @@ def hub():
     disc = bd.chamfer(disc.edges().group_by(bd.Axis.Z)[0], edge)
     holes = bd.extrude(_bell_holes(1.1), -P.HUB_H)
     heads = bd.extrude(bd.Pos(0, 0, -P.HUB_GRIP) * _bell_holes(2.1), -P.HUB_H)
-    return disc - holes - heads
+    return disc - holes - heads - cyl_z(P.SHAFT_R + 0.05, 0, 0, P.SHAFT_Z0 - P.HUB_H, 0)
 
 
 def shaft():
     """Motor's own 2 mm shaft, long enough to reach the nose bearing. World frame."""
-    return cyl_z(P.SHAFT_R, 0, 0, P.BLADE_Z, P.NOSE_TOP - 0.6)
+    return cyl_z(P.SHAFT_R, 0, 0, P.SHAFT_Z0, P.NOSE_TOP - P.SKIN)
 
 
 def bearing():

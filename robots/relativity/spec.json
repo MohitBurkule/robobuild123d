@@ -109,7 +109,7 @@
    },
    "weapon": {
     "kind": "bar",
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -173,13 +173,13 @@
     0,
     0
    ],
-   "shaft_of": "weapon_bell",
+   "shaft_of": "weapon_motor_can",
    "rotates_with": "weapon",
    "parent": "blade",
    "label": "the 1806's 2 mm shaft, long version up to the nose bearing"
   },
   {
-   "id": "weapon_bell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "role": "rotor",
    "catalog": "bbb_be1806_2300kv__bell",
@@ -197,7 +197,7 @@
    ]
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "bbb_be1806_2300kv__fixed",
    "at": [
@@ -252,10 +252,12 @@
     0,
     0
    ],
+   "exposed": true,
+   "exposed_reason": "gearbox nose and shaft stick through the bay wall into the open foot well behind the guard, as in the photos",
    "label": "N10 gearmotor, drops into the wall slot, held by the lid"
   },
   {
-   "id": "camshaft_r",
+   "id": "cam_r0",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
@@ -264,7 +266,7 @@
     "type": "model",
     "file": "src/build_relativity.py",
     "params": {
-     "part": "camshaft_r"
+     "part": "cam_r0"
     }
    },
    "at": [
@@ -279,6 +281,7 @@
    ],
    "color": "#17181a",
    "rotates_with": "cam_r",
+   "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -287,15 +290,14 @@
      0
     ],
     "pivot": [
-     28.0,
+     26.35,
      -67.0,
      36.4
     ],
     "min": 0,
     "max": 360,
     "default": 0
-   },
-   "label": "three eccentrics 120 degrees apart on the motor's D-shaft"
+   }
   },
   {
    "id": "foot_r0",
@@ -311,7 +313,7 @@
     }
    },
    "at": [
-    28.0,
+    26.45,
     -67.0,
     34.4
    ],
@@ -341,6 +343,34 @@
    }
   },
   {
+   "id": "cam_r1",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "cam_r1"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#17181a",
+   "rotates_with": "cam_r",
+   "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
+   "parent": "cam_r0"
+  },
+  {
    "id": "foot_r1",
    "kind": "other",
    "material": "nylon",
@@ -354,7 +384,7 @@
     }
    },
    "at": [
-    31.4,
+    29.65,
     -65.2679,
     37.4
    ],
@@ -384,6 +414,34 @@
    }
   },
   {
+   "id": "cam_r2",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "cam_r2"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#17181a",
+   "rotates_with": "cam_r",
+   "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
+   "parent": "cam_r0"
+  },
+  {
    "id": "foot_r2",
    "kind": "other",
    "material": "nylon",
@@ -397,7 +455,7 @@
     }
    },
    "at": [
-    34.8,
+    32.85,
     -68.7321,
     37.4
    ],
@@ -440,10 +498,12 @@
     0,
     180
    ],
+   "exposed": true,
+   "exposed_reason": "gearbox nose and shaft stick through the bay wall into the open foot well behind the guard, as in the photos",
    "label": "N10 gearmotor, drops into the wall slot, held by the lid"
   },
   {
-   "id": "camshaft_l",
+   "id": "cam_l0",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
@@ -452,7 +512,7 @@
     "type": "model",
     "file": "src/build_relativity.py",
     "params": {
-     "part": "camshaft_l"
+     "part": "cam_l0"
     }
    },
    "at": [
@@ -467,6 +527,7 @@
    ],
    "color": "#17181a",
    "rotates_with": "cam_l",
+   "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -475,15 +536,14 @@
      0
     ],
     "pivot": [
-     -28.0,
+     -26.35,
      -67.0,
      36.4
     ],
     "min": 0,
     "max": 360,
     "default": 0
-   },
-   "label": "three eccentrics 120 degrees apart on the motor's D-shaft"
+   }
   },
   {
    "id": "foot_l0",
@@ -499,52 +559,9 @@
     }
    },
    "at": [
-    -31.0,
-    -65.2679,
-    35.4
-   ],
-   "rot": [
-    -6.5868,
-    0.0,
-    0.0
-   ],
-   "color": "#17181a",
-   "role": "foot",
-   "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
-   "joint": {
-    "kind": "prismatic",
-    "axis": [
-     0,
-     0,
-     1
-    ],
-    "pivot": [
-     0,
-     0,
-     0
-    ],
-    "min": -1.0,
-    "max": 3.0,
-    "default": 0
-   }
-  },
-  {
-   "id": "foot_l1",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "print_orientation": "+x",
-   "shape": {
-    "type": "model",
-    "file": "src/build_relativity.py",
-    "params": {
-     "part": "foot"
-    }
-   },
-   "at": [
-    -34.4,
+    -29.45,
     -67.0,
-    38.4
+    34.4
    ],
    "rot": [
     -0.0,
@@ -566,13 +583,41 @@
      0,
      0
     ],
-    "min": -4.0,
-    "max": 0.0,
+    "min": 0.0,
+    "max": 4.0,
     "default": 0
    }
   },
   {
-   "id": "foot_l2",
+   "id": "cam_l1",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "cam_l1"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#17181a",
+   "rotates_with": "cam_l",
+   "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
+   "parent": "cam_l0"
+  },
+  {
+   "id": "foot_l1",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
@@ -585,12 +630,12 @@
     }
    },
    "at": [
-    -37.8,
-    -68.7321,
-    35.4
+    -32.65,
+    -65.2679,
+    37.4
    ],
    "rot": [
-    6.5868,
+    -5.8175,
     0.0,
     0.0
    ],
@@ -609,8 +654,79 @@
      0,
      0
     ],
-    "min": -1.0,
-    "max": 3.0,
+    "min": -3.0,
+    "max": 1.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "cam_l2",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "cam_l2"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#17181a",
+   "rotates_with": "cam_l",
+   "label": "eccentric keyed on the motor's D-shaft, 120 degrees from its neighbours",
+   "parent": "cam_l0"
+  },
+  {
+   "id": "foot_l2",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "foot"
+    }
+   },
+   "at": [
+    -35.85,
+    -68.7321,
+    37.4
+   ],
+   "rot": [
+    5.8175,
+    0.0,
+    0.0
+   ],
+   "color": "#17181a",
+   "role": "foot",
+   "label": "shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole",
+   "joint": {
+    "kind": "prismatic",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "min": -3.0,
+    "max": 1.0,
     "default": 0
    }
   },
@@ -657,6 +773,34 @@
    "actuated_by": "servo",
    "rotates_with": "arm",
    "label": "self-righting arm, stowed over the lid"
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_relativity.py",
+    "params": {
+     "part": "horn"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#f2f2f0",
+   "parent": "arm",
+   "rotates_with": "arm",
+   "label": "servo horn, splined on the output; its tongue drives the arm"
   },
   {
    "id": "servo",
@@ -911,7 +1055,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -921,7 +1065,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
@@ -930,6 +1074,7 @@
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
    "washer": true
   },
   {
@@ -948,7 +1093,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -958,7 +1103,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
@@ -967,6 +1112,7 @@
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
    "washer": true
   },
   {
@@ -985,7 +1131,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -995,7 +1141,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
@@ -1004,6 +1150,7 @@
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
    "washer": true
   },
   {
@@ -1022,7 +1169,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -1032,7 +1179,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
@@ -1041,6 +1188,7 @@
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
    "washer": true
   },
   {
@@ -1060,7 +1208,7 @@
     "hub",
     "blade"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -1073,8 +1221,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 4.4
+    "cbore_depth": 4.1,
+    "grip": 8.5
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1097,7 +1245,7 @@
     "hub",
     "blade"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -1110,8 +1258,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 4.4
+    "cbore_depth": 4.1,
+    "grip": 8.5
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1134,7 +1282,7 @@
     "hub",
     "blade"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -1147,8 +1295,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 4.4
+    "cbore_depth": 4.1,
+    "grip": 8.5
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1171,7 +1319,7 @@
     "hub",
     "blade"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": null,
    "hole": {
     "d": 2.0,
@@ -1184,8 +1332,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 4.4
+    "cbore_depth": 4.1,
+    "grip": 8.5
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1204,7 +1352,9 @@
     0.0,
     0.0
    ],
-   "through": [],
+   "through": [
+    "tub"
+   ],
    "threads_into": "tub",
    "head": null,
    "hole": {
@@ -1219,16 +1369,16 @@
     "side": "head",
     "cbore_d": 5.9,
     "cbore_depth": 0.0,
-    "grip": 0.0
+    "grip": 2.4
    },
    "tool": "hex2.5",
    "removable": true,
    "material": "steel",
-   "reason": "outboard axle stub of the camshaft: turns in its plain bore"
+   "reason": "outboard axle stub: the last eccentric turns on its tip, its boss is the thrust face of the stack"
   },
   {
    "id": "guide_r",
-   "designation": "M3x20",
+   "designation": "M3x30",
    "at": [
     47.4,
     -67.0,
@@ -1239,12 +1389,14 @@
     0.0,
     0.0
    ],
-   "through": [],
+   "through": [
+    "tub"
+   ],
    "threads_into": "tub",
    "head": "countersunk",
    "hole": {
     "d": 3.0,
-    "length": 20.0,
+    "length": 30.0,
     "head": "csk",
     "head_std": "DIN 7991",
     "head_dk": 6.0,
@@ -1256,9 +1408,9 @@
     "csk_d": 6.3,
     "csk_depth": 1.45,
     "sink": 0.0,
-    "grip": 0.0,
+    "grip": 22.2,
     "tap_d": 2.5,
-    "thread_depth": 20.5
+    "thread_depth": 8.3
    },
    "tool": "hex2",
    "removable": true,
@@ -1278,7 +1430,9 @@
     0.0,
     0.0
    ],
-   "through": [],
+   "through": [
+    "tub"
+   ],
    "threads_into": "tub",
    "head": null,
    "hole": {
@@ -1293,16 +1447,16 @@
     "side": "head",
     "cbore_d": 5.9,
     "cbore_depth": 0.0,
-    "grip": 0.0
+    "grip": 2.4
    },
    "tool": "hex2.5",
    "removable": true,
    "material": "steel",
-   "reason": "outboard axle stub of the camshaft: turns in its plain bore"
+   "reason": "outboard axle stub: the last eccentric turns on its tip, its boss is the thrust face of the stack"
   },
   {
    "id": "guide_l",
-   "designation": "M3x20",
+   "designation": "M3x30",
    "at": [
     -47.4,
     -67.0,
@@ -1313,12 +1467,14 @@
     0.0,
     0.0
    ],
-   "through": [],
+   "through": [
+    "tub"
+   ],
    "threads_into": "tub",
    "head": "countersunk",
    "hole": {
     "d": 3.0,
-    "length": 20.0,
+    "length": 30.0,
     "head": "csk",
     "head_std": "DIN 7991",
     "head_dk": 6.0,
@@ -1330,9 +1486,9 @@
     "csk_d": 6.3,
     "csk_depth": 1.45,
     "sink": 0.0,
-    "grip": 0.0,
+    "grip": 22.2,
     "tap_d": 2.5,
-    "thread_depth": 20.5
+    "thread_depth": 8.3
    },
    "tool": "hex2",
    "removable": true,
@@ -1425,7 +1581,8 @@
     0.0
    ],
    "through": [
-    "arm"
+    "arm",
+    "horn"
    ],
    "threads_into": "servo",
    "head": "button",
@@ -1437,7 +1594,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "head",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
@@ -1445,13 +1602,14 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "steel"
+   "material": "steel",
+   "reason": "self-tapper supplied with the servo, into its own output shaft: the catalogue solid has no bore there"
   }
  ],
  "connections": [
   {
    "a": "weapon_shaft",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "press_fit",
    "reason": "the 1806's own shaft, factory pressed into the bell boss, grub screw on a flat",
    "mechanical_key": true
@@ -1495,19 +1653,17 @@
    "mechanical_key": true
   },
   {
-   "a": "arm",
+   "a": "horn",
    "b": "servo",
    "method": "shaft",
-   "reason": "splined boss of the arm on the servo output, M2 horn screw through it",
+   "reason": "splined horn on the servo output, horn screw through it",
    "mechanical_key": true
   },
   {
-   "a": "camshaft_r",
-   "b": "drive_r",
-   "method": "press_fit",
-   "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
-   "mechanical_key": true,
-   "interference_mm": 0.05
+   "a": "arm",
+   "b": "horn",
+   "method": "interlock",
+   "reason": "horn tongue in the arm's upright slot, clamped by the horn screw"
   },
   {
    "a": "drive_r",
@@ -1516,30 +1672,46 @@
    "reason": "gearbox sits in the wall block's slot, sill below, lid bed above"
   },
   {
-   "a": "foot_r0",
-   "b": "camshaft_r",
-   "method": "shaft",
-   "reason": "foot ring turns on the eccentric, located between flange and boss"
-  },
-  {
-   "a": "foot_r1",
-   "b": "camshaft_r",
-   "method": "shaft",
-   "reason": "foot ring turns on the eccentric, located between flange and boss"
-  },
-  {
-   "a": "foot_r2",
-   "b": "camshaft_r",
-   "method": "shaft",
-   "reason": "foot ring turns on the eccentric, located between flange and boss"
-  },
-  {
-   "a": "camshaft_l",
-   "b": "drive_l",
+   "a": "cam_r0",
+   "b": "drive_r",
    "method": "press_fit",
    "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
    "mechanical_key": true,
    "interference_mm": 0.05
+  },
+  {
+   "a": "foot_r0",
+   "b": "cam_r0",
+   "method": "shaft",
+   "reason": "foot ring turns on its eccentric, located between its neighbours"
+  },
+  {
+   "a": "cam_r1",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
+  },
+  {
+   "a": "foot_r1",
+   "b": "cam_r1",
+   "method": "shaft",
+   "reason": "foot ring turns on its eccentric, located between its neighbours"
+  },
+  {
+   "a": "cam_r2",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
+  },
+  {
+   "a": "foot_r2",
+   "b": "cam_r2",
+   "method": "shaft",
+   "reason": "foot ring turns on its eccentric, located between its neighbours"
   },
   {
    "a": "drive_l",
@@ -1548,72 +1720,120 @@
    "reason": "gearbox sits in the wall block's slot, sill below, lid bed above"
   },
   {
+   "a": "cam_l0",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
+  },
+  {
    "a": "foot_l0",
-   "b": "camshaft_l",
+   "b": "cam_l0",
    "method": "shaft",
-   "reason": "foot ring turns on the eccentric, located between flange and boss"
+   "reason": "foot ring turns on its eccentric, located between its neighbours"
+  },
+  {
+   "a": "cam_l1",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
   },
   {
    "a": "foot_l1",
-   "b": "camshaft_l",
+   "b": "cam_l1",
    "method": "shaft",
-   "reason": "foot ring turns on the eccentric, located between flange and boss"
+   "reason": "foot ring turns on its eccentric, located between its neighbours"
+  },
+  {
+   "a": "cam_l2",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the N10's D-shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
   },
   {
    "a": "foot_l2",
-   "b": "camshaft_l",
+   "b": "cam_l2",
    "method": "shaft",
-   "reason": "foot ring turns on the eccentric, located between flange and boss"
+   "reason": "foot ring turns on its eccentric, located between its neighbours"
   }
  ],
  "allow_overlap": [
   {
-   "a": "camshaft_r",
+   "a": "cam_r0",
    "b": "drive_r",
    "max_depth_mm": 0.5,
-   "reason": "the N10's D-shaft turns with the camshaft; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
+   "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_r0",
-   "b": "camshaft_r",
+   "b": "cam_r0",
    "max_depth_mm": 4.0,
-   "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+   "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"
+  },
+  {
+   "a": "cam_r1",
+   "b": "drive_r",
+   "max_depth_mm": 0.5,
+   "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_r1",
-   "b": "camshaft_r",
+   "b": "cam_r1",
    "max_depth_mm": 4.0,
-   "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+   "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"
+  },
+  {
+   "a": "cam_r2",
+   "b": "drive_r",
+   "max_depth_mm": 0.5,
+   "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_r2",
-   "b": "camshaft_r",
+   "b": "cam_r2",
    "max_depth_mm": 4.0,
-   "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+   "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"
   },
   {
-   "a": "camshaft_l",
+   "a": "cam_l0",
    "b": "drive_l",
    "max_depth_mm": 0.5,
-   "reason": "the N10's D-shaft turns with the camshaft; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
+   "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_l0",
-   "b": "camshaft_l",
+   "b": "cam_l0",
    "max_depth_mm": 4.0,
-   "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+   "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"
+  },
+  {
+   "a": "cam_l1",
+   "b": "drive_l",
+   "max_depth_mm": 0.5,
+   "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_l1",
-   "b": "camshaft_l",
+   "b": "cam_l1",
    "max_depth_mm": 4.0,
-   "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+   "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"
+  },
+  {
+   "a": "cam_l2",
+   "b": "drive_l",
+   "max_depth_mm": 0.5,
+   "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_l2",
-   "b": "camshaft_l",
+   "b": "cam_l2",
    "max_depth_mm": 4.0,
-   "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+   "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"
   }
  ],
  "wires": [
@@ -1644,7 +1864,7 @@
   {
    "id": "w_esc_wm",
    "from": "weapon_esc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
    "awg": 22,
    "kind": "motor",
    "slack_mm": 6
@@ -1655,7 +1875,8 @@
    "to": "drive_l.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "connector": "JST-ZH 1.5 2-pin"
   },
   {
    "id": "w_rx_mr",
@@ -1663,7 +1884,8 @@
    "to": "drive_r.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "connector": "JST-ZH 1.5 2-pin"
   },
   {
    "id": "w_rx_esc",
@@ -1680,6 +1902,66 @@
    "awg": 28,
    "kind": "signal",
    "slack_mm": 8
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "drive_r",
+    "cam_r0",
+    "foot_r0",
+    "cam_r1",
+    "foot_r1",
+    "cam_r2",
+    "foot_r2"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "drive_l",
+    "cam_l0",
+    "foot_l0",
+    "cam_l1",
+    "foot_l1",
+    "cam_l2",
+    "foot_l2"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "shuffle_r",
+   "root": "drive_r",
+   "parts": [
+    "cam_r0",
+    "foot_r0",
+    "cam_r1",
+    "foot_r1",
+    "cam_r2",
+    "foot_r2"
+   ]
+  },
+  {
+   "id": "shuffle_l",
+   "root": "drive_l",
+   "parts": [
+    "cam_l0",
+    "foot_l0",
+    "cam_l1",
+    "foot_l1",
+    "cam_l2",
+    "foot_l2"
+   ]
   }
  ],
  "weapon_lock": {
