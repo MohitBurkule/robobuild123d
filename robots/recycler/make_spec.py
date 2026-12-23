@@ -13,6 +13,8 @@ says it has a srimech); ribbed pink tyres in black outboard pods. Scale: the 4 i
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from math import cos, hypot, radians, sin
 from pathlib import Path
 
@@ -25,7 +27,7 @@ FLOOR = -WHEEL_R
 CLR = 1.0                           # running clearance beside the wheels
 CORNER = 1.05                       # inside corner radius of printed parts
 FIT = 0.25                          # printed pocket clearance per side
-WALL, BASE_T, LID_T = 1.4, 1.2, 1.5
+WALL, BASE_T, LID_T = 1.2, 1.2, 1.2
 HOLE_SKIN = 0.9                     # skin left behind the front-wall holes, so no wire is exposed
 HX = 37.5                           # tub half width
 Y0, Y1 = -8.5, 36.0                 # tub rear / front face
@@ -33,8 +35,8 @@ ZB, ZL = FLOOR + 2.2, 12.5          # tub underside / lid seat
 ZF = ZB + BASE_T                    # tub floor
 XI, YI0, YI1 = HX - WALL, Y0 + WALL, Y1 - WALL
 XO = WIDTH / 2                      # pod outer face
-POD_T = 1.8
-POST_R, HEAD_IN = 3.0, 1.75          # screw posts of the pods, depth of the head recess
+POD_T = 1.6
+POST_R, HEAD_IN = 3.0, 1.55          # screw posts of the pods, depth of the head recess
 WX = HX + CLR + WHEEL_W / 2
 
 # drive: N10 gearmotor (origin on its shaft, face 11.25 out, tail 12.75 back, 12 x 10)
@@ -52,19 +54,19 @@ ROD_R, ROD_AT, LOBE_R = 1.0, 8.4, 2.9
 NUT_M2_T = 1.6
 
 # weapon motor: TC1404, base 6 one way from its centre, bell face 6 the other; it sits in a cup outboard of the drum
-BRG_WALL = (27.0, 31.0)             # wall between drum and motor, holds the left drum bearing
-CPL = (32.05, 36.3)                  # flexible coupling between drum shaft and motor shaft
+BRG_WALL = (27.1, 31.0)             # wall between drum and motor, holds the left drum bearing
+CPL = (32.15, 36.4)                  # flexible coupling between drum shaft and motor shaft
 BELL_X = CPL[1] + 0.05               # bell face
 WMX = BELL_X + 6.0
 CAP_L = (WMX + 6.05, WMX + 8.05)    # motor plate closing the cup
 BELL_R, CUP_R = 9.1, 10.2
 MOT_PCD = 9.0
-EAR_AT, EAR_R, EAR_LEN = 13.4, 2.6, 6.3   # screw ears of the motor plate
+EAR_AT, EAR_R, EAR_LEN = 13.4, 2.6, 9.6   # screw ears of the motor plate
 EAR_DEG = (70, -70, 225)
 
 # arms
 ARM_L = (BRG_WALL[0], 44.5)                # housing side (robot's left)
-ARM_R = (-46.5, -41.5)              # dead-shaft side
+ARM_R = (-46.0, -41.5)              # dead-shaft side
 ARM_Y0, ARM_TOP = 21.95, 9.4
 SHAFT_R, SHAFT_OUT = 2.0, 4.0
 SPIN_GAP = 1.1                     # air round anything that turns with the drum
@@ -82,11 +84,11 @@ SX, SY, SZ = -16.65, 18.0, ZL - 0.1 - SERVO[1] / 2
 SR_Y, SR_Z = SY - 6.0, SZ
 SR_X = (SX + SERVO[2] / 2, SX + SERVO[2] / 2 + 4.5)
 
-BAT = (-10.0, 16.9, 36.0, 17.0, 11.0)  # u, y centre, size (2S 350)
+BAT = (-11.0, 16.0, 36.0, 17.0, 11.0)  # u, y centre, size (2S 350)
 RX = (18.95, 15.85, 32.0, 19.0, 2.5)    # receiver / drive ESC board, on two ribs above the weapon ESC
 RX_Z = ZF + 11.0 + 0.12                            # its underside
 RIBS = ((BAT[0] + BAT[2] / 2 + FIT, 1.2), (30.9, 1.3))   # u, thickness
-ESC = (19.3, 16.5, 22.0, 4.0, 11.0)  # weapon ESC on its edge under the receiver: u, y centre, size
+ESC = (21.8, 16.5, 22.0, 4.0, 11.0)  # weapon ESC on its edge under the receiver: u, y centre, size
 SW_AT = (20.0, 9.8)
 SW_SEAT, SW_PITCH = 12.2, 15.0        # ear seat height in the lid recess, ear screw pitch
 LID_SCREWS = ((32.2, 31.0), (-32.2, 31.0), (7.4, -3.7), (-7.4, -3.7))
@@ -151,7 +153,7 @@ def S(base, *cuts):
 
 # ------------------------------------------------------------------ tub
 def tub():
-    solid = bx(-HX, HX, Y0, Y1, ZB, ZL)
+    solid = U(bx(-HX, HX, Y0, Y1, ZB, ZL), bx(ARM_R[1], -HX, 24.0, Y1, ZB, 6.0))    # and the pad under the right arm
     cavity = bx(-XI, XI, YI0, YI1, ZF, ZL + 1)
     cols, adds, cuts = [], [], []        # screw columns are blended into the shell, the fitted pockets are not
     for s in (1, -1):
@@ -165,7 +167,7 @@ def tub():
         cuts.append(yz([(-2.4, ZL - 1.6), (2.4, ZL - 1.6), (5.0, ZL + 1), (-5.0, ZL + 1)], s * (XI - 0.5), s * (HX + 0.5)))   # room for the lid tongue's root blend
         # front corner column: takes the side screws and a lid screw
         cols += [bx(s * 28.4, s * (XI + 0.1), 25.8, YI1 + 0.1, ZF - 0.1, 5.2), bx(s * 28.4, s * (XI + 0.1), 28.4, YI1 + 0.1, 5.1, ZL)]
-        cuts += [cx(0.8, s * 28.3, s * (HX + 0.1), y, z) for y, z in SIDE_SCREWS]
+        cuts += [cx(0.8, s * 28.3, s * (HX + 0.1) if s > 0 else ARM_R[1] - 0.1, y, z) for y, z in SIDE_SCREWS]
         cols.append(bx(s * 4.6, s * 10.2, YI0 - 0.1, -1.6, ZF - 0.1, ZL))               # rear lid-screw column
     cuts += [cz(0.8, ZL - 8.0, ZL + 0.1, x, y) for x, y in LID_SCREWS]
     # battery rails (open in the middle of the front side for its lead) and the two receiver ribs
@@ -185,6 +187,7 @@ def tub():
         for s in (1, -1):
             y = ey + s * (et / 2 + 0.15)
             adds.append(bx(u - 3, u + 3, y, y + s * 1.2, ZF - 0.1, ZF + 6))
+    adds.append(bx(eu - el / 2 - 1.35, eu - el / 2 - 0.15, ey - 2, ey + 2, ZF - 0.1, ZF + 2))
     adds.append(bx(eu + el / 2 + 0.15, eu + el / 2 + 1.45, ey + 0.5, ey + 3.5, ZF - 0.1, ZF + 6))
     # ear posts: a slot open at the top for each servo ear, the lid closes them
     ear_x = SX + EAR[2]
@@ -219,11 +222,11 @@ def lid():
     adds.append(bx(3.0, 25.0, 19.0, 31.0, ZL + 0.5, ZL + LID_T + 0.8))
     # switch drops in from above: its ears sit in a recess of the lid, screwed into two bosses
     x, y = SW_AT
-    adds.append(bx(x - 12.6, x + 12.6, y - 5.4, y + 5.4, SW_SEAT - 1.4, ZL + 0.1))
-    adds += [bx(x + s * 4.0, x + s * (SW_PITCH / 2 + 2.3), y - 2, y + 2, SW_SEAT - 6.2, SW_SEAT) for s in (1, -1)]
+    adds.append(bx(x - 12.6, x + 12.6, y - 5.5, y + 5.5, SW_SEAT - 1.4, ZL + 0.1))
+    adds += [bx(x + s * 4.0, x + s * (SW_PITCH / 2 + 2.6), y - 2.25, y + 2.25, SW_SEAT - 6.2, SW_SEAT) for s in (1, -1)]
     cuts = [well(SX - 9.5, SX + SERVO[2] / 2 - 1.5, SY - 8.5, SY + 8.0, ZL - 1, ZL + 3),       # servo window
             well(tx0, tx1, SR_Y - 10.2, Y1 + 3, ZL - 1, ZL + 3),                               # arm slot
-            channel(x - 11.3, x + 11.3, y - 4.1, y + 4.1, SW_SEAT, ZL + 5), well(x - 5.45, x + 5.45, y - 3.25, y + 3.25, SW_SEAT - 9, ZL + 3)]
+            channel(x - 11.3, x + 11.3, y - 4.1, y + 4.1, SW_SEAT, ZL + 5), well(x - 5.6, x + 5.6, y - 3.45, y + 3.45, SW_SEAT - 9, ZL + 3)]
     body = blend(S(U(plate, *adds), *cuts[:2]))
     cuts = cuts[2:] + [cz(0.8, SW_SEAT - 9, ZL, x + d, y) for d in (SW_PITCH / 2, -SW_PITCH / 2)]                      # switch lever slot
     for sx, sy in LID_SCREWS:
@@ -248,13 +251,15 @@ def tab(x0, x1):
 
 
 def arm_right():
+    """Flat plate: the tub carries a pad (tub()) that brings its side out to the plate."""
     x0, x1 = ARM_R
-    web = yz([(ARM_Y0 + 8, -13.4), (Y1, -13.4), (DY, DZ - 8.0), (DY, DZ + 8.0), (Y1 + 4, ARM_TOP), (ARM_Y0 + 8, ARM_TOP)], x0, x1)
-    body = U(tab(x0, -HX), web, cx(11.0, x0, x1, DY, DZ), foot(x0, x1))
-    return S(blend(body, "X"), cx(SHAFT_R + SPIN_GAP, x0 - 1, x1 + 1, DY, DZ), cx(BRG[1] / 2, x1 - BRG[2], x1 + 1, DY, DZ), cx(1.1, x0 - 1, x1 + 1, DY, DZ + LOCK_R), *side_holes(-1))
+    web = yz([(ARM_Y0, -13.4), (Y1, -13.4), (DY, DZ - 8.0), (DY, DZ + 8.0), (Y1 + 4, ARM_TOP), (ARM_Y0, ARM_TOP)], x0, x1)
+    body = U(web, cx(ROD_AT + LOCK_HOLE_R + 1.6, x0, x1, DY, DZ), foot(x0, x1))
+    return S(blend(body, "X"), cx(SHAFT_R + SPIN_GAP, x0 - 1, x1 + 1, DY, DZ), cx(BRG[1] / 2, x1 - BRG[2], x1 + 1, DY, DZ),
+             cx(LOCK_HOLE_R, x0 - 1, x1 + 1, DY, DZ + LOCK_R), *side_holes(-1))
 
 
-LOCK_R = -ROD_AT
+LOCK_R, LOCK_HOLE_R = -ROD_AT, 1.3     # hole for the 2 mm weapon locking pin
 
 
 def ears():
@@ -279,6 +284,7 @@ def arm_left():
             channel(*chan, LEAD_Y[0], DY - 13.0, *LEAD_Z),                                          # lead channel inside the arm
             channel(chan[0], LEAD_BOX[0], DY - 14.0, DY - 4.6, -1.6, LEAD_Z[1]),               # out of the motor cup
             channel(HX - 3, HX + 2.9, *LEAD_Y, *LEAD_IN_Z), channel(*chan, *LEAD_Y, LEAD_IN_Z[0], LEAD_Z[1])]
+    cuts.append(channel(HX - 3, x1 - 1.7, 36.6, 41.4, -7.0, 2.6))                        # lightening, open to the drum side
     cuts += [cx(0.8, HX - 1, x2 + 1, y, z) for y, z in ears()]
     return S(blend(body, "X"), *cuts, *side_holes(1))
 
@@ -357,8 +363,8 @@ def hook_plate():
     return {"type": "round_inside", "shape": p, "radius": 0.5, "axis": "z"}
 
 
-CAP_X = (DX0 + 5.0, DX0 + 7.0)      # right end cap; the left one mirrors it
-CAP_XL = (DX1 - 7.0, DX1 - 5.0)
+CAP_X = (DX0 + 5.5, DX0 + 7.0)      # right end cap; the left one mirrors it
+CAP_XL = (DX1 - 7.0, DX1 - 5.5)
 LOCK_LOBE = (DX0, DX0 + 2.6)
 
 
@@ -369,7 +375,7 @@ def lock_lobes(r, x0, x1):
 def pin_segment():
     """Dead-shaft end: rod lobes behind the end cap, a lobe for the locking pin in front of it and one to balance it."""
     x0, x1 = DX0, TOOTH_X[0]
-    return local(S(U(segment(x0, x1, (CAP_X[1], x1)), *lock_lobes(LOBE_R, *LOCK_LOBE)), *lock_lobes(1.1, x0 - 1, LOCK_LOBE[1] + 1)))
+    return local(S(U(segment(x0, x1, (CAP_X[1], x1)), *lock_lobes(LOBE_R, *LOCK_LOBE)), *lock_lobes(LOCK_HOLE_R, x0 - 1, LOCK_LOBE[1] + 1)))
 
 
 def end_cap(caps, boss, lock=False):
@@ -387,7 +393,7 @@ def shaft():
 
 
 def motor_shaft():
-    return cx(JOURNAL_R, CPL[0] + 2.1, WMX + 5.5, DY, DZ)
+    return cx(JOURNAL_R, CPL[0] + 2.1, WMX + 2.8, DY, DZ)
 
 
 def coupling():
@@ -574,6 +580,7 @@ def build():
     return {"weapon_lock": {"type": "removable_pin", "holes": ["drum_arm_r", "drum_seg_0"],
                             "note": "2 mm red steel pin through the right arm into the drum's end lobe, pulled before a fight"},
             "name": "recycler", "profile": "aws2025", "robot_type": "drum", "locomotion": "roller", "generator": "make_spec.py",
+            "reference_copy": {"robot": "Recycler 5", "source": "AWS wiki photos (AWS 65-67), https://aws.fandom.com/wiki/Recycler"},
             "proven_design": {"robot": "Recycler 5 (AWS 65-67)", "source": "https://aws.fandom.com/wiki/Recycler"},
             "parts": P, "fasteners": F, "wires": wires, "connections": conns,
             "reference": [{"image": "reference/recycler.aws67.webp", "mask": "reference/recycler.aws67_mask.png",
@@ -584,4 +591,5 @@ def build():
 if __name__ == "__main__":
     out = HERE / "spec.json"
     out.write_text(json.dumps(build(), indent=1))
+    subprocess.run([sys.executable, "-m", "robot", "fasteners", str(out), "--fill"], check=True, stdout=subprocess.DEVNULL)   # hole records
     print("wrote", out)
