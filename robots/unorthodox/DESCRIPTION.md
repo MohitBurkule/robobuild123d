@@ -1,5 +1,13 @@
 # Unorthodox: full rebuild description from reference photos
 
+> **Corrected 2026-12-23 (read this first).** A camera solve over 17 points in aws74 and aws76 shows what the text below gets wrong:
+> - The weapon is the **full-width front scoop**. It hangs on two arms that pivot in line with the servo spline at the rear, so the robot is a lifter.
+> - aws74 shows the robot's **right** side (switch), aws76 its **left** side (purple horn). The horn drives the left arm, the right arm turns on a journal.
+> - The servo lies flat between the arms (case 40.3 x 20.2 mm). The wheels are hidden under a U-shaped lid; the tan and green plates are that lid.
+> - Our model drives the two horn screws from outside, so the scoop can come off first. On the photo the screws' tips may be what is seen.
+>
+> Sizes are in `src/unorthodox/params.py`; `make_spec.py` writes `spec.json`.
+
 Source photos:
 - `robots/unorthodox/reference/unorthodox.aws74.webp` (1786 × 1178 px, cut out onto white). AWS 74. Seen from the **front-left three-quarter, about 30° down**. Dark green body, **wide green-tinted wedge**, a **Savox SB-2272MG brushless servo** lying in a raised central housing, a **"SAVOX" logo** on the front wall, and **two orange/tan mottled rear top plates**, the left one with a **switch slot** and on/off marks, plus a tan **rear-left corner plate**.
 - `robots/unorthodox/reference/unorthodox.aws76.webp` (1831 × 1152 px, cut out onto white). AWS 76. Seen from the **front-right three-quarter, about 30° down**. All dark green. It shows the servo's **right side with a purple anodised aluminium horn/arm** (2 socket screws at the spline and a Phillips screw at its end), a **"RobotMad" yellow sticker**, the right rear top plate, the **right rear corner skid**, and an open pocket left of the servo with a **blue part** inside.
