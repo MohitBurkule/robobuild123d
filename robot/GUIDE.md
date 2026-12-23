@@ -184,6 +184,7 @@ Every non-catalog part declares `process`; the `process` group checks the exact 
   `secondary_ops: ["pocket"|"chamfer"|"countersink"]`. Spinner teeth are part of the outline, never a block on top.
 - `sheet_bent`: planar + cylindrical faces only, bends as cylindrical folds with inside radius >= k t (k = 1, spring
   steel 2, Ti 2.5, Hardox 3), flange >= 3 t + r, holes >= 2 t from a bend. Sharp folds fail.
+  An inside radius >= 10 t counts as rolled: straight ends >= 3 t or none at all, and holes may sit in the arc.
 - `turned` / `lathe`: surfaces of revolution about one axis; flats, keyways, cross holes and off-axis drillings need
   `secondary_ops: ["flat"|"keyway"|"cross_hole"|"drilled"]`.
 - `milled` / `cnc`: internal corner radius >= 1 mm, no sharp internal corner a tool cannot reach along a face normal,
