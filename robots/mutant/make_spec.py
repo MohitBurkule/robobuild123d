@@ -25,9 +25,10 @@ TOP, BOTTOM = 22.7, -22.7     # lid top, tub underside
 BEND_Z, UNDERCUT = 1.5, 10.4  # front plate: vertical down to BEND_Z, then back by UNDERCUT at the bottom
 SLOT = 4.5                    # half width of the weapon slot
 SLOT_END = -53.0
-WALL = 1.6
+WALL = 1.3
 LID_T = 1.6
-PLATE_T = 1.0
+PLATE_T, BEND_R = 0.8, 1.0    # front plate sheet and its inside bend radius
+ROUND = 1.1                   # radius in every inside corner of the printed parts
 DECK = TOP - LID_T            # top of the tub walls
 FLOOR_IN = BOTTOM + WALL
 SIDE_IN = HALF_W - WALL
@@ -42,7 +43,7 @@ PAD_T = 2.5
 FOOT_HALF = 13.0              # half length of a foot
 FOOT_W, FOOT_GAP = 6.8, 0.8
 FOOT_X0 = 24.4                # inboard face of the first foot
-FOOT_WALL = 1.8
+FOOT_WALL = 1.4
 PHASES = (-90.0, 30.0, 150.0)
 CAM_R = 5.5
 RUN = 0.2                     # radial running clearance of printed journals
@@ -65,7 +66,7 @@ BELL_FACE = 1.7
 DISC_X = BELL_FACE - DISC_T / 2
 TIP_DEG = -17.0
 BELL_R = 12.35
-BRG = dict(x0=-10.4, w=4.0, r=5.0, bore=1.65)
+BRG = dict(x0=-10.4, w=4.0, r=5.0, bore=1.55)
 MOUNT_R, MOUNT_L = (16.5, 18.5), (-8.6, -6.4)     # weapon module plates
 MOUNT_Y = (-34.3, -11.4)
 TABS = ((-33.0, -27.0), (-19.0, -13.0))           # tabs into the floor and the lid
@@ -78,7 +79,7 @@ WIN_X, WIN_Y = (21.8, 47.6), (-61.8, -30.2)
 FIN_H = 20.4
 FIN = [(-3.5, 0.0), (-13.0, FIN_H), (-20.0, FIN_H), (-24.0, 14.8), (-29.0, 9.4), (-35.0, 5.4), (-43.0, 2.2), (SLOT_END, 0.0)]
 SCREW_R, HEAD_R, PILOT_R, BOSS_R = 1.0, 1.9, 0.85, 3.0
-LID_SCREWS = [(9.4, -6.0), (47.2, -7.0), (47.2, -65.6), (23.0, -66.2)]
+LID_SCREWS = [(9.4, -6.0), (47.2, -7.0), (47.2, -67.4), (23.0, -66.2)]
 PORT = (31.0, -9.6)           # charge lead socket in the right lid
 PORT_Z = TOP - 0.8            # centre of the 6 mm tall socket
 SWITCH_Y = -65.4
@@ -191,7 +192,7 @@ FOOT_REACH = FOOT_HALF + 6.6  # half length of the floor window: sole swing at f
 
 
 def tub():
-    prof = cut_corners(side_profile(), PLATE_T)
+    prof = cut_corners(side_profile(), BEND_R)
     outer = yz(prof, -HALF_W, HALF_W)
     inside = (FLOOR_IN, BIG)
     hollow = [
@@ -209,13 +210,13 @@ def tub():
             span((x - BOSS_R, x + BOSS_R), (y, -LENGTH + WALL - 0.1), z))
         adds += both(union(cyl("z", BOSS_R, *z, (x, y)), inner))
     for x, z in BOX_SCREWS:
-        adds += both(cyl("y", BOSS_R, -LENGTH + WALL - 0.1, -LENGTH + 7.6, (x, z)))
+        adds += both(cyl("y", BOSS_R, -LENGTH + WALL - 0.1, -LENGTH + 6.6, (x, z)))
     # skirt / plate screw bosses on the floor
     for x in SKIRT_SCREWS_X:
         adds += both(cyl("z", BOSS_R, FLOOR_IN - 0.1, BOTTOM + 7.0, (x, SKIRT_SCREW_Y)))
     # drive ribs: inner camshaft bearing and guide rod seat; they stop where the weapon module's plate starts
     adds += both(span(RIB, (-LENGTH + WALL - 0.1, MOUNT_Y[0] - 0.2), (FLOOR_IN - 0.1, DECK)),
-                 cyl("x", CAP_R + 2.0, 48.2, SIDE_IN + 0.1, (AXLE_Y, 0)), cyl("x", 2.8, 47.2, SIDE_IN + 0.1, (AXLE_Y, GUIDE)),
+                 cyl("x", CAP_R + 2.0, 48.2, SIDE_IN + 0.1, (AXLE_Y, 0)),
                  # gearmotor cradle: two saddles off the floor, open at the top
                  *[span((x, x + 1.8), (MOTOR_Y - 5 - SNUG - 1.2, MOTOR_Y + 5 + SNUG + 1.2), (FLOOR_IN - 0.1, MOTOR_Z + 3.0)) for x in (26.6, 43.0)],
                  # stop in front of the gearbox face, under the output shaft
@@ -223,20 +224,23 @@ def tub():
     # rear centre bay: receiver on the rear wall, weapon ESC on the slot's end wall, both between printed fingers
     rear, front = -LENGTH + WALL, SLOT_END - WALL
     for sx in (-1, 1):
-        adds += [finger(sx * 9.0, rear + RX_T + 2 * SNUG, 1, 9.0), finger(sx * 3.2, front - WESC_T - 2 * SNUG, -1, WESC_FOOT + 7.0),
-                 span((sx * 3.6, sx * 6.0), (front - WESC_T - SNUG, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
-                 span((sx * (16 + SNUG), sx * (16 + SNUG + 1.2)), (rear - 0.1, rear + 3.0), (FLOOR_IN - 0.1, FLOOR_IN + 8.0)),
-                 span((sx * (6 + SNUG), sx * (6 + SNUG + 1.2)), (front - 3.5, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0))]
+        adds += [finger(sx * 9.0, rear + RX_T + 2 * SNUG, 1, 9.0 + LIFT), finger(sx * 3.2, front - WESC_T - 2 * SNUG, -1, WESC_FOOT + 7.0),
+                 span((sx * 11, sx * 14), (rear + FREE, rear + SNUG + RX_T), (FLOOR_IN - 0.1, FLOOR_IN + LIFT - 0.1)),
+                 span((sx * 3.6, sx * 6.0), (front - WESC_T - SNUG, front - FREE), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
+                 span((sx * (16 + SNUG), sx * (16 + SNUG + 1.2)), (rear + FREE, rear + FREE + 3.0), (FLOOR_IN - 0.1, FLOOR_IN + 8.0 + LIFT)),
+                 span((sx * (6 + SNUG), sx * (6 + SNUG + 1.2)), (front - FREE - 3.0, front - FREE), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0))]
     cuts = [
         # windows for the feet in the floor
         *both(span((FOOT_X0 - 1.2, FOOT_X0 + 3 * FOOT_W + 2 * FOOT_GAP + 1.0), (AXLE_Y - FOOT_REACH, AXLE_Y + FOOT_REACH), (BOTTOM - 1, FLOOR_IN + 0.01))),
         # camshaft, guide rod
         # the camshaft drops in from above (open slot in the rib, notch in the boss); the plug closes the outer end
         *both(cyl("x", SHAFT_R + RUN, RIB[0] - 1, RIB[1] + 1, (AXLE_Y, 0)), cyl("x", CAP_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, 0)),
-              span((RIB[0] - 1, SIDE_IN), (AXLE_Y - SHAFT_R - RUN, AXLE_Y + SHAFT_R + RUN), (0, GUIDE - 3.5)),
-              span((RIB[0] - 1, RIB[1] + 1), (AXLE_Y - TONGUE - 0.1, AXLE_Y + TONGUE + 0.1), (3.0, BIG)),
+              span((RIB[0] - 1, SIDE_IN), (AXLE_Y - SHAFT_R - RUN, AXLE_Y + SHAFT_R + RUN), (0, BIG)),
+              span((RIB[0] - 1, RIB[1] + 1), (AXLE_Y - TONGUE - 0.1, AXLE_Y + TONGUE + 0.1), (4.0, BIG)),
+              span((RIB[0] - 1, RIB[1] + 1), (AXLE_Y - TONGUE - ROUND - 0.1, AXLE_Y + TONGUE + ROUND + 0.1), (DECK - ROUND - 0.1, BIG)),
               cyl("x", ROD_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, GUIDE)),
-              span((26.5, 44.9), (MOTOR_Y - 5 - SNUG, MOTOR_Y + 5 + SNUG), (MOTOR_Z - 6 - SNUG, MOTOR_Z + 8))),
+              span((26.5, 44.9), (MOTOR_Y - 5 - SNUG, MOTOR_Y + 5 + SNUG), (MOTOR_Z - 6 - SNUG, MOTOR_Z + 8)),
+              *[cyl("x", ROUND, 26.5, 44.9, (MOTOR_Y + k * (5 + SNUG - 0.6), MOTOR_Z - 6 - SNUG + 0.6)) for k in (-1, 1)]),
         # the weapon module (disc, motor, bearing, both plates) drops in from above
         span((SLOT - 0.1, WEB + 0.1), (DISC_Y - BELL_R - 1.3, DISC_Y + BELL_R + 1.3), (DISC_Z, BIG)),
         cyl("x", BELL_R + 1.3, SLOT - 0.1, WEB + 0.1, (DISC_Y, DISC_Z)),
@@ -244,7 +248,7 @@ def tub():
         cyl("x", 8.6, -WEB - 0.1, -SLOT + 0.1, (DISC_Y, DISC_Z)),
         *tab_slots(BOTTOM - 1, FLOOR_IN + 0.01),
         # plate flange recess
-        *both(span((WEB - WALL - 0.1, HALF_W + 1), (-FLANGE - 0.4, BIG), (DECK - PLATE_T, BIG))),
+        *both(span((WEB - WALL - 0.1, HALF_W + 1), (-FLANGE - ROUND - 0.2, BIG), (DECK - PLATE_T, BIG))),
         yz([(-PLATE_T, DECK - 2.2 * PLATE_T), (0, DECK - 2.2 * PLATE_T), (0, BIG), (-2.2 * PLATE_T, DECK - PLATE_T)], -HALF_W - 1, HALF_W + 1),
         # battery lead through the rear wall, looms through the ribs
         cyl("y", 3.0, -LENGTH - 1, -LENGTH + WALL + 1, (BAT_X, 13.6)),
@@ -261,7 +265,8 @@ def tub():
 
 RX_T, WESC_T = 2.5, 4.0       # board thicknesses
 WESC_FOOT = 6.0               # weapon ESC stands this high: its phase leads leave at the bottom
-RX_Z, WESC_Z = FLOOR_IN + 9.5, FLOOR_IN + WESC_FOOT + 11.5
+LIFT, FREE = 1.4, 1.3         # receiver off the floor fillet; posts stand this far off the walls
+RX_Z, WESC_Z = FLOOR_IN + LIFT + 9.5, FLOOR_IN + WESC_FOOT + 11.5
 LOOM_Y, LOOM_Z = -66.6, -4.0  # drive motor leads through the ribs, behind the feet
 
 
@@ -275,9 +280,20 @@ def tab_slots(z0, z1):
     return [span((x0 - c, x1 + c), (y0 - c, y1 + c), (z0, z1)) for x0, x1 in (MOUNT_R, MOUNT_L) for y0, y1 in TABS]
 
 
+def xy_tab(x, t, c=0.8):
+    """Tab with its four corners cut back, so it passes the rounded corners of the slot."""
+    (x0, x1), (y0, y1) = x, t
+    return xy([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)], BOTTOM + 0.05, TOP - 0.05)
+
+
+def tab_relief():
+    """Round notches beside each tab root: the plate edge seats flat on the floor and under the lid."""
+    return [cyl("x", ROUND, -30, 30, (y, z)) for t in TABS for y in (t[0] - 0.8 * ROUND, t[1] + 0.8 * ROUND) for z in (FLOOR_IN + 0.05, DECK - 0.05)]
+
+
 def mount_plate(x, y, *extra):
     """Weapon module plate: stands in floor and lid slots, printed flat so the hit load runs in the layers."""
-    return union(span(x, y, (FLOOR_IN + 0.05, DECK - 0.05)), *[span(x, t, (BOTTOM + 0.05, TOP - 0.05)) for t in TABS], *extra)
+    return union(span(x, y, (FLOOR_IN + 0.05, DECK - 0.05)), *[xy_tab(x, t) for t in TABS], *extra)
 
 
 def mount_right():
@@ -286,7 +302,7 @@ def mount_right():
     # way out for the phase leads, just under the forward motor screw
     lead = [polar(8.4, -22, (DISC_Y, DISC_Z)), (MOUNT_Y[1] + 1, DISC_Z - 4.4)]
     exit_ = yz([(lead[0][0], lead[0][1] - 1.2), (lead[1][0], lead[1][1] - 1.2), (lead[1][0], lead[1][1] + 1.2), (lead[0][0], lead[0][1] + 1.2)], 0, 30)
-    return cut(mount_plate(MOUNT_R, MOUNT_Y), *csk, exit_, cyl("x", 1.2, 0, 30, lead[0]), cyl("x", 3.6, 0, 30, (DISC_Y, DISC_Z)),
+    return cut(mount_plate(MOUNT_R, MOUNT_Y), *csk, *tab_relief(), exit_, cyl("x", 1.2, 0, 30, lead[0]), cyl("x", 3.6, 0, 30, (DISC_Y, DISC_Z)),
                # open slot: the plate drops in over the gearmotor's shaft
                cyl("x", SHAFT_R + 0.5, 0, 30, (MOTOR_Y, MOTOR_Z)),
                span((0, 30), (MOTOR_Y - SHAFT_R - 0.5, MOTOR_Y + SHAFT_R + 0.5), (-BIG, MOTOR_Z)))
@@ -294,7 +310,7 @@ def mount_right():
 
 def mount_left():
     hub = cyl("x", BRG["r"] + 2.0, BRG["x0"] - 0.8, MOUNT_L[1], (DISC_Y, DISC_Z))
-    return cut(mount_plate(MOUNT_L, (-33.0, -13.0), hub), cyl("x", BRG["r"], BRG["x0"], 0, (DISC_Y, DISC_Z)),
+    return cut(mount_plate(MOUNT_L, (-34.3, -11.4), hub), *tab_relief(), cyl("x", BRG["r"], BRG["x0"], 0, (DISC_Y, DISC_Z)),
                cyl("x", 3.4, -30, 0, (DISC_Y, DISC_Z)), span((-30, 0), (-29.5, -16.5), (-19.0, -3.0)))
 
 
@@ -309,16 +325,15 @@ def lid():
     fin = yz([(y, TOP + h) for y, h in FIN] + [(SLOT_END, DECK + 0.1), (FIN[0][0], DECK + 0.1)], SLOT, WEB)
     # legs that hold the two boards down, sleeve round the charge socket
     rear, front = -LENGTH + WALL, SLOT_END - WALL
-    legs = [span((sx * 12.5, sx * 14.5), (rear + SNUG, rear + SNUG + RX_T), (RX_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
-    legs += [span((sx * 4.0, sx * 5.8), (front - SNUG - WESC_T, front - SNUG - 1.5), (WESC_Z + 11.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
+    legs = [span((sx * 12.5, sx * 14.5), (rear + FREE, rear + SNUG + RX_T), (RX_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
+    legs += [span((sx * 4.0, sx * 5.8), (front - SNUG - WESC_T, front - SNUG - 1.5), (WESC_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
     sleeve = span((PORT[0] - 3.4, PORT[0] + 3.4), (PORT[1] - 3.65, PORT[1] + 3.65), (PORT_Z - 4.2, DECK + 0.1))
     # switch cradle: the switch clips in from below
-    cradle = span((-7.6, 7.6), (rear + 0.3, SWITCH_Y + 3.4), (DECK - 4.6, DECK + 0.1))
+    cradle = span((-7.6, 7.6), (rear + FREE, SWITCH_Y + 3.4), (DECK - 4.6, DECK + 0.1))
     # tongues over the camshaft and guide rod, fingers on the gearmotors, screens between foot window and motor
-    x0, x1 = RIB
-    legs += both(cut(span((x0, x1), (AXLE_Y - TONGUE, AXLE_Y + TONGUE), (3.1, DECK + 0.1)), span((0, 60), (AXLE_Y - ROD_R - 0.05, AXLE_Y + ROD_R + 0.05), (0, GUIDE + ROD_R + 0.1))),
+    legs += both(cut(union(span(RIB, (AXLE_Y - TONGUE, AXLE_Y + TONGUE), (4.0 + ROUND, DECK + 0.1))), span((0, 60), (AXLE_Y - ROD_R - 0.05, AXLE_Y + ROD_R + 0.05), (0, GUIDE + ROD_R + 0.1))),
                  span((30.0, 33.0), (MOTOR_Y - 3, MOTOR_Y + 3), (MOTOR_Z + 6.1, DECK + 0.1)),
-                 span((25.0, 47.0), (WIN_Y[1] + 1.0, WIN_Y[1] + 2.2), (1.0, DECK + 0.1)))
+                 span((23.4, 47.0), (WIN_Y[1] + 1.0, WIN_Y[1] + 2.2), (-16.0, DECK + 0.1)))
     cuts = [span((-5.9 - SNUG, 5.9 + SNUG), (SWITCH_Y - 1.9 - SNUG, SWITCH_Y + 1.9 + SNUG), (0, DECK)),
             span((-SLOT, SLOT), (SLOT_END, 1), (DECK - 1, TOP + 1)),
             *both(span(WIN_X, WIN_Y, (DECK - 1, TOP + 1))),
@@ -341,9 +356,9 @@ def plate_right():
     holes = [[x, y, DECK, SCREW_R + 0.2] for x, y in LID_SCREWS if y > -20]
     holes += [[x, SKIRT_SCREW_Y, BOTTOM, SCREW_R + 0.2] for x in SKIRT_SCREWS_X]
     return {"type": "model", "file": "sheet.py", "params": {
-        "outer": pts(out, BOTTOM - PLATE_T, DECK), "inner": pts(inn, BOTTOM, DECK - PLATE_T), "radius": 1.0, "thickness": PLATE_T,
+        "outer": pts(out, BOTTOM - PLATE_T, DECK), "inner": pts(inn, BOTTOM, DECK - PLATE_T), "radius": BEND_R, "thickness": PLATE_T,
         "x0": SLOT + 0.4, "x1": HALF_W, "holes": holes,
-        "notches": [[PORT[0] - 3.7, PORT[0] + 3.7, -FLANGE - 1.0, PORT[1] + 3.95, DECK]]}}   # round the charge socket
+        "notches": [[PORT[0] - 3.5 - ROUND, PORT[0] + 3.5 + ROUND, -FLANGE - 1.0, PORT[1] + 3.75 + ROUND, DECK]]}}   # round the charge socket
 
 
 FOOT_LOW = -FOOT_R - THROW
@@ -498,6 +513,8 @@ def disc_shape():
 
 # ---------------------------------------------------------------- spec
 def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", **kw):
+    if kind == "structure":
+        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND}}
     return {"id": pid, "kind": kind, "material": mat, "process": "fdm", "shape": shape, "at": [0, 0, 0],
             "print_orientation": up, "color": color, **kw}
 
@@ -581,7 +598,7 @@ def build():
         {"id": "weapon_motor_can", "kind": "other", "catalog": "repeat_2004_can", "parent": "weapon", "rotates_with": "weapon",
          "at": [0, 0, r4(BELL_FACE + 7.4 - DISC_X)], "rot": [0, 90, 0], "role": "rotor", "mass_g": 9.5},
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "the 2004's own 3 mm rotor shaft", "parent": "weapon",
-         "rotates_with": "weapon", "fused_with": "weapon_motor_can", "mass_g": 0.01, "color": "#8a8f94",
+         "rotates_with": "weapon", "mass_g": 0.01, "color": "#8a8f94",
          "shape": place({"type": "cylinder", "radius": SHAFT_R, "height": 21.0}, rot=[0, 0, 0]), "at": [0, 0, r4(BELL_FACE - 12.7 + 10.5 - DISC_X)]},
         printed("mount_r", mount_right(), "+x"), printed("mount_l", mount_left(), "+x"),
         {"id": "weapon_bearing", "kind": "bearing", "material": "steel", "process": "cots", "designation": "623ZZ", "stock": "623ZZ 3 x 10 x 4",
@@ -619,8 +636,8 @@ def build():
         y, z = polar(TAPS, a, (DISC_Y, DISC_Z))
         screw(f"fs_motor_{i}", "M2.5x5", (MOUNT_R[1], y, z), [-1, 0, 0], ["mount_r"], "weapon_motor_stator", "motor base on the module plate, the 2004's own M2.5 tap circle",
               head="countersunk", tool="hex1.5", access_before=["tub", "lid", "pinion_r", "gear_r", "drive_r", "camshaft_r"])
-    def wire(wid, a, b, awg, kind, slack, *via):
-        wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, "via": [[r4(v) for v in p] for p in via]})
+    def wire(wid, a, b, awg, kind, slack, *via, **kw):
+        wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, "via": [[r4(v) for v in p] for p in via], **kw})
 
     wires = []
     aisle = SLOT_END - WALL - WESC_T - 4.0      # free lane between the two boards
@@ -630,10 +647,10 @@ def build():
     wire("w_sw_wesc", "el_switch.out", "el_wesc.bat", 20, "power", 10)
     for sd, s, port in (("l", -1, "m2"), ("r", 1, "m1")):    # behind the feet, then along the side wall under the axle
         wire(f"w_m_{sd}", f"el_rx.{port}", f"drive_{sd}.terminals", 26, "motor", 10, (s * RIB[0], LOOM_Y, LOOM_Z), (s * 30, LOOM_Y, LOOM_Z),
-             (s * 48.3, LOOM_Y - 0.6, LOOM_Z - 1), (s * 49.4, LOOM_Y + 1.5, LOOM_Z - 2), (s * 49.4, LOOM_Y + 8, MOTOR_Z - 1), (s * 49.3, -34, MOTOR_Z - 1))
+             (s * 48.3, LOOM_Y - 0.6, LOOM_Z - 1), (s * 49.4, LOOM_Y + 1.5, LOOM_Z - 2), (s * 49.4, LOOM_Y + 8, MOTOR_Z - 1), (s * 49.3, -34, MOTOR_Z - 1), connector="jst_ph")
     wire("w_sig", "el_rx.wpn", "el_wesc.rx", 28, "signal", 10, (13, aisle, -14), (9, aisle, 8))
     wire("w_wm", "el_wesc.motor", "weapon_motor_stator.phases", 22, "motor", 8, (0, aisle, low), (10.5, aisle, low), (10.5, -30, low),
-         (15.1, -12, -9), (17.2, -10, 3.5), (17.4, -14.5, 6.0))
+         (15.1, -12, -9), (17.2, -10, 2.9), (17.4, -15.4, 4.4), connector="bullet2")
     wire("w_chg", "charge_port.wire", "el_battery.xt30", 26, "power", 10, (31, -8, 14), (15, -7, 9), (10, -6.5, -8), (12, -14, -15), (12, aisle, -14),
          (10, aisle, 9), (BAT_X, -LENGTH + WALL / 2, 13.6))
     con = []
@@ -644,7 +661,7 @@ def build():
     for side in "rl":
         cs = f"camshaft_{side}"
         join(cs, "tub", "shaft", "3 mm camshaft drops into the drive rib's slot, 0.2 mm radial clearance; the lid tongue closes the slot, the plug and the gear stop it sliding", clearance_mm=0.2)
-        join(f"guide_{side}", "tub", "press_fit", "2 mm steel guide rod pressed through the side wall boss, its inner end held by the lid tongue; it takes the foot's side load", interference_mm=0.05)
+        join(f"guide_{side}", "tub", "press_fit", "2 mm steel guide rod pressed through the side wall, its inner end held by the lid's forked tongue; it takes the foot's side load", interference_mm=0.05)
         join(f"axle_plug_{side}", "tub", "press_fit", "hex-headed plug pressed into the side wall from outside: outer camshaft bearing and end stop", interference_mm=0.05, mechanical_key=True)
         join(f"axle_plug_{side}", cs, "shaft", "the camshaft's end turns in the plug with 0.2 mm radial clearance", clearance_mm=0.2)
         join(f"gear_{side}", cs, "press_fit", "D-bore on the shaft's flat carries the drive torque, light press holds it axially", interference_mm=0.05, mechanical_key=True)
@@ -661,6 +678,7 @@ def build():
         join(m, "tub", "interlock", "module plate stands with two tabs in floor slots; its edges carry the hit load straight into floor and lid", mechanical_key=True)
         join(m, "lid", "interlock", "two tabs in the lid slots; the screwed lid clamps the plate against the floor", mechanical_key=True)
     join("lock_pin", "lid", "pin", "transport lock through both guard fins and the disc, on a tether; pulled out before every fight")
+    join("weapon_shaft", "weapon_motor_can", "press_fit", "the 2004's own rotor shaft, pressed in the bell; the motor's circlip behind the stator retains it axially", interference_mm=0.02, mechanical_key=True)
     join("weapon_shaft", "weapon_bearing", "shaft", "the 2004's own 3 mm rotor shaft runs through the inner race with a slide fit", clearance_mm=0.05)
     join("el_battery", "battery_box", "interlock", "pack fills the ribbed cell of the box and the tub's rear wall closes it")
     join("el_rx", "tub", "interlock", "board stands on the floor between the rear wall and two printed fingers; two lid legs hold it down")
@@ -672,6 +690,8 @@ def build():
                           "gait_check.py measures the real linkage (0.2 mm journal clearance at every phase)"} for s in "rl" for i in range(3)]
     overlap.extend({"a": who, "b": "weapon_bearing", "max_depth_mm": 0.3,
                     "reason": "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit"} for who in ("weapon_motor_can", "weapon_shaft"))
+    overlap.append({"a": "weapon_shaft", "b": "weapon_motor_can", "max_depth_mm": 1.7,
+                    "reason": "one piece in the bought motor: the catalog bell already draws the shaft that is listed here as its own part"})
     for s in "rl":
         overlap += [{"a": f"gear_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.6,
                      "reason": "meshing teeth: the sweep turns one gear while its mate stands still; in the drive both turn together at the tooth ratio"},
@@ -679,7 +699,7 @@ def build():
                      "reason": "D bore on the motor's D shaft: the shaft turns with the pinion, the catalog motor is drawn as one still body"}]
     # how it goes together: weapon module and drive modules are built on the bench and dropped into the open tub
     weapon_mod = ["mount_l", "weapon_bearing", "weapon", "weapon_motor_stator"]
-    teardown = [{"parts": ["mount_r", *weapon_mod], "dir": [0, 0, 1], "reason": "weapon module lifts out of the floor slots once the lid is off"}]
+    teardown = [{"parts": ["mount_r", *weapon_mod, "fs_motor_2"], "dir": [0, 0, 1], "reason": "weapon module lifts out of the floor slots once the lid is off"}]
     modules = [{"id": "weapon_module", "root": "mount_r", "parts": weapon_mod, "note": "disc, motor and bearing between two plates"}]
     bench = [{"parts": ["mount_l", "weapon_bearing"], "dir": [-1, 0, 0], "reason": "left plate and bearing slide off the shaft end"},
              {"parts": ["weapon"], "dir": [-1, 0, 0], "reason": "disc and bell pull off the stator"}]

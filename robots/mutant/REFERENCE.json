@@ -8,8 +8,7 @@
  },
  "photos": [
   "mutant.aws72.webp",
-  "mutant.aws74.webp",
-  "mutant.aws76.webp"
+  "mutant.aws74.webp"
  ],
  "view": {
   "mutant.aws72.webp": "front_right_iso",
@@ -23,5 +22,8 @@
  "view_source": {
   "mutant.aws74.webp": "corrected 2026-12-23 from 45 (read by eye): camera solve on 41 named points says az 138, el 27 at 8 px rms, pinning el 45 gives 40 px (MEASURED.md); the depth-based pose fit says el 35. 25 is the ring nearest the solve.",
   "mutant.aws76.webp": "camera audit 2026-11: front_left_iso, el 25 (az about 115-120), read from the photo (see CAMERA_AUDIT.md), not from likeness score"
+ },
+ "background_photos": {
+  "mutant.aws76.webp": "a different build of the robot (white, round nose, other foot windows, no side fins); the CAD copies the blue build of aws72 / aws74, so this photo is not scored (it read 0.61). See MEASURED.md."
  }
 }
