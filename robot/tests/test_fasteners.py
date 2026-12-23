@@ -40,6 +40,24 @@ def test_short_engagement_and_no_seat():
     assert rep.failed("fastener.head_seat")
 
 
+def test_countersunk_head_is_seated_by_its_cone():
+    from robot.world import csk_dims
+
+    dk, k = csk_dims(2.0)
+
+    def seat(top_r, low_r):
+        """An M2 countersunk screw in a 2 mm plate whose hole is top_r at the face and low_r from depth k on."""
+        hole = {"type": "revolve", "profile": [[0, -1.1], [low_r, -1.1], [low_r, 1 - k], [top_r, 1.0], [top_r, 1.1], [0, 1.1]]}
+        plate = {"id": "plate", "kind": "structure", "material": "pla", "process": "fdm", "at": [0, 0, -1],
+                 "shape": {"type": "subtract", "base": BOX(30, 30, 2), "cut": [hole]}}
+        block = {"id": "block", "kind": "structure", "material": "pla", "process": "fdm", "shape": BOX(30, 30, 6), "at": [0, 0, -5]}
+        s = spec.Spec({"name": "t", "parts": [plate, block], "fasteners": [dict(F, head="countersunk")]})
+        return verify(s, Options(only=["fasteners"], deep=False, fast=True))
+
+    assert not seat(dk / 2 + 0.1, 1.1).failed("fastener.head_seat")   # cone cut with 0.1 mm clearance
+    assert seat(dk / 2 + 0.1, dk / 2 + 0.1).failed("fastener.head_seat")   # the head drops through a straight hole
+
+
 def test_no_tool_and_no_thread():
     rep = run({"id": "s", "designation": "M2x8", "at": [0, 0, 0], "through": ["plate"]})
     assert rep.failed("fastener.no_tool") and rep.failed("fastener.no_thread")

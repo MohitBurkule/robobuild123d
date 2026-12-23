@@ -1,0 +1,1403 @@
+{
+ "name": "Smashie (Smashie & Tip)",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "cluster": 2,
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Smashie",
+  "source": "AWS wiki photos aws73, aws74, aws76"
+ },
+ "proven_design": {
+  "robot": "Smashie & Tip",
+  "source": "https://aws.fandom.com/wiki/Smashie_&_Tip"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/smashie_1.aws74.webp",
+   "mask": "reference/smashie_1.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/smashie_1.aws76.webp",
+   "mask": "reference/smashie_1.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2b2a8c",
+   "label": "tub: front bays, disc scoop, U guard and front skids in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "volume_mm3": 11679.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "top_plate",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f58a3c",
+   "label": "orange lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "top_plate"
+    }
+   },
+   "volume_mm3": 3375.9,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z"
+  },
+  {
+   "id": "motor_bracket",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2b2a8c",
+   "label": "weapon motor bracket",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "motor_bracket"
+    }
+   },
+   "volume_mm3": 1814.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "bearing_block",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#dfe6e4",
+   "label": "white outboard bearing block",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "bearing_block"
+    }
+   },
+   "volume_mm3": 816.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "bearing_carrier",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1f1f22",
+   "label": "black bearing carrier, two pin-wrench holes",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "bearing_carrier"
+    }
+   },
+   "volume_mm3": 357.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "sharp_corners_ok": "the bearing seat must be square for the outer race to sit flat; the press fit squeezes the ring, it never bends it"
+  },
+  {
+   "id": "weapon_bearing",
+   "kind": "bearing",
+   "catalog": "bearing_681xzz",
+   "at": [
+    6.2,
+    -3.0,
+    27.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "label": "681XZZ 1.5x4x2 ball bearing"
+  },
+  {
+   "id": "weapon",
+   "kind": "weapon",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#8d8a85",
+   "label": "two-tooth disc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "weapon"
+    }
+   },
+   "volume_mm3": 1713.9,
+   "at": [
+    0,
+    -3.0,
+    27.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     -3.0,
+     27.1
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "disc",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "weapon_motor_stator",
+    "supported_both_ends": true
+   },
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "disc_hub",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#1f1f22",
+   "label": "black anodised disc hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "disc_hub"
+    }
+   },
+   "volume_mm3": 404.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "secondary_ops": [
+    "flat",
+    "drilled"
+   ],
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "disc_collar",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#1f1f22",
+   "label": "disc clamp collar",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "disc_collar"
+    }
+   },
+   "volume_mm3": 211.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#c9ced2",
+   "label": "the outrunner's own 1.5 mm shaft, long version",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "weapon_shaft"
+    }
+   },
+   "volume_mm3": 38.2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "1.5 mm silver steel",
+   "shaft_of": "weapon_motor_can",
+   "parent": "weapon",
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "dys_be1104_4000kv__fixed",
+   "at": [
+    -9.25,
+    -3.0,
+    27.1
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "volume_mm3": 945,
+   "exposed": true,
+   "exposed_reason": "the real Smashie runs its outrunner open on top of the lid, inside the blue bracket"
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "dys_be1104_4000kv__bell",
+   "at": [
+    -9.25,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "exposed": true,
+   "exposed_reason": "the real Smashie runs its outrunner open on top of the lid, inside the blue bracket",
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    21.75,
+    -32.0,
+    10.0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2b2a8c",
+   "label": "spoked wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "volume_mm3": 712.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#8f93b8",
+   "label": "ribbed tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "volume_mm3": 772.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "tyre_of": "hub_r"
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -21.75,
+    -32.0,
+    10.0
+   ],
+   "rot": [
+    90,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2b2a8c",
+   "label": "spoked wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "hub_l"
+    }
+   },
+   "volume_mm3": 712.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#8f93b8",
+   "label": "ribbed tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "volume_mm3": 772.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "tyre_of": "hub_l"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    27.8,
+    -9.9,
+    10.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs on every side, the lid 0.1 mm above it"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    -26.4,
+    -10.0,
+    5.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed on the tub floor by the foam block when the lid goes on"
+  },
+  {
+   "id": "weapon_esc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    -29.5,
+    -9.5,
+    13.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed against the lid by the foam block that stands on the receiver board"
+  },
+  {
+   "id": "foam_block",
+   "kind": "other",
+   "material": "foam_tape",
+   "process": "sheet_cut",
+   "color": "#3a3a3a",
+   "label": "foam block between the receiver board and the ESC",
+   "shape": {
+    "type": "model",
+    "file": "src/build_smashie.py",
+    "params": {
+     "part": "foam_block"
+    }
+   },
+   "volume_mm3": 702.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "squeezed between the board and the ESC by the closed lid"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -18.6,
+    -21.6,
+    13.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "boxed by a frame under the lid, a tub post presses it up against the lid",
+   "tool_free": true,
+   "marked": true,
+   "label": "ON OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_plate_corner_r",
+   "designation": "M2x6",
+   "at": [
+    40.0,
+    1.9,
+    16.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_step_r",
+   "designation": "M2x6",
+   "at": [
+    30.6,
+    -22.6,
+    16.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_deck",
+   "designation": "M2x6",
+   "at": [
+    11.0,
+    -23.4,
+    16.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_rear",
+   "designation": "M2x6",
+   "at": [
+    0.0,
+    -33.8,
+    16.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_corner_l",
+   "designation": "M2x6",
+   "at": [
+    -40.0,
+    1.9,
+    16.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_step_l",
+   "designation": "M2x6",
+   "at": [
+    -30.6,
+    -22.6,
+    16.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_block_0",
+   "designation": "M2x8",
+   "at": [
+    10.8,
+    -1.0,
+    18.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bearing_block",
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_block_1",
+   "designation": "M2x8",
+   "at": [
+    10.8,
+    -15.4,
+    18.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bearing_block",
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_bracket_pillar",
+   "designation": "M2x16",
+   "at": [
+    -17.6,
+    2.9,
+    26.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_bracket",
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 16.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 11.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_bracket_lug",
+   "designation": "M2x8",
+   "at": [
+    -7.1,
+    -17.7,
+    18.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_bracket",
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_motor_0",
+   "designation": "M2x5",
+   "at": [
+    -18.5,
+    -6.182,
+    30.282
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "motor_bracket"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.7,
+    "grip": 4.7,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_motor_1",
+   "designation": "M2x5",
+   "at": [
+    -18.5,
+    -6.182,
+    23.918
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "motor_bracket"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.7,
+    "grip": 4.7,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_disc_0",
+   "designation": "M2x4",
+   "at": [
+    1.4,
+    -0.5251,
+    29.5749
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "disc_collar",
+    "weapon"
+   ],
+   "threads_into": "disc_hub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.6,
+    "grip": 2.1,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "bearing_block",
+    "bearing_carrier",
+    "weapon_bearing"
+   ],
+   "rotates_with": "weapon",
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_disc_1",
+   "designation": "M2x4",
+   "at": [
+    1.4,
+    -5.4749,
+    24.6251
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "disc_collar",
+    "weapon"
+   ],
+   "threads_into": "disc_hub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.6,
+    "grip": 2.1,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "bearing_block",
+    "bearing_carrier",
+    "weapon_bearing"
+   ],
+   "rotates_with": "weapon",
+   "lock": "threadlock"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10,
+   "via": [
+    [
+     -0.6,
+     -23.3,
+     4.7
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "weapon_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_r",
+   "from": "rx_esc.m1",
+   "to": "drive_r.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_l",
+   "from": "rx_esc.m2",
+   "to": "drive_l.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_signal",
+   "from": "rx_esc.wpn",
+   "to": "weapon_esc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_phases",
+   "from": "weapon_esc.motor",
+   "to": "weapon_motor_stator.phases",
+   "kind": "motor",
+   "awg": 24,
+   "slack_mm": 10,
+   "rotor_ok": "the motor's own leads: they leave the fixed stator base beside its bell, as on every outrunner, and drop straight through the lid"
+  }
+ ],
+ "connections": [
+  {
+   "a": "top_plate",
+   "b": "tub",
+   "method": "screw",
+   "reason": "lid held by M2 screws into bosses that stand on the tub floor; the wall tops carry it"
+  },
+  {
+   "a": "motor_bracket",
+   "b": "tub",
+   "method": "screw",
+   "reason": "bracket screwed down through the lid into two bosses that stand on the tub floor"
+  },
+  {
+   "a": "bearing_block",
+   "b": "tub",
+   "method": "screw",
+   "reason": "bearing block foot held by two M2 screws through the lid into floor bosses"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "motor_bracket",
+   "method": "screw",
+   "reason": "stator base on the bracket wall with two M2 screws on the 9 mm circle"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "weapon_motor_can",
+   "method": "shaft",
+   "reason": "the outrunner's own bearings carry its bell on the 1.5 mm shaft"
+  },
+  {
+   "a": "disc_hub",
+   "b": "weapon_motor_can",
+   "method": "glue",
+   "reason": "hub flange bonded to the bell face with high strength retaining compound, bored on the motor shaft so it stays centred; the 90 mm2 joint holds many times the motor torque"
+  },
+  {
+   "a": "disc_collar",
+   "b": "disc_hub",
+   "method": "screw",
+   "reason": "collar clamps the disc against the hub flange with the same two M2 screws"
+  },
+  {
+   "a": "weapon",
+   "b": "disc_hub",
+   "method": "interlock",
+   "reason": "two flats on the hub pilot drive the disc, the collar clamps it to the flange"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the motor's own shaft, supplied pressed in the bell",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "bearing_carrier",
+   "b": "bearing_block",
+   "method": "press_fit",
+   "reason": "black carrier pressed in the block up to its inner lip",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "weapon_bearing",
+   "b": "bearing_carrier",
+   "method": "press_fit",
+   "reason": "681X outer race pressed in the carrier",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_bearing",
+   "method": "shaft",
+   "reason": "motor shaft end runs in the 681X inner race, coaxial with the motor"
+  },
+  {
+   "a": "switch",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "printed frame under the lid boxes the switch, the tub post closes it from below"
+  },
+  {
+   "a": "weapon_esc",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the closed lid squeezes a foam block that presses the 3 g ESC up against the lid"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "the same foam block presses the 2.3 g board down on the tub floor, between the walls and the bosses"
+  },
+  {
+   "a": "foam_block",
+   "b": "rx_esc",
+   "method": "interlock",
+   "reason": "foam squeezed between the board and the ESC, friction keeps it in place"
+  },
+  {
+   "a": "drive_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the side wall, ribs, floor pads and the lid above"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "drive_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the side wall, ribs, floor pads and the lid above"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_bearing",
+   "max_depth_mm": 0.1,
+   "reason": "running fit: the inner race turns with the shaft, the catalogue ring is drawn as one piece"
+  }
+ ],
+ "sharp_ok": [
+  {
+   "part": "bearing_block",
+   "near": [
+    5.2,
+    -3.0,
+    27.1
+   ],
+   "r_mm": 6.7,
+   "reason": "seat for the pressed bearing carrier: it must be square so the carrier sits flat, the carrier fills and backs the corner"
+  }
+ ],
+ "weapon_lock": {
+  "type": "removable_pin",
+  "holes": [
+   "weapon",
+   "motor_bracket"
+  ],
+  "note": "2 mm pit pin pushed along the bracket rear wall into a disc hole, pulled before the fight"
+ }
+}
