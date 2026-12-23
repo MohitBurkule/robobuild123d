@@ -48,7 +48,6 @@ def _parts():
     parts += [
         _made("plough", "wedge", P.PLOUGH_MATERIAL, "sheet_bent", P.DARK, "Notched plough, bent back at both ends"),
         _made("arm", "structure", "nylon", "fdm", P.WHITE, "Saw arm with its gear and motor cup", print_orientation="-x",
-              weapon={"kind": "axe", "motor": "servo"},
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
         _made("pinion", "other", "nylon", "fdm", P.WHITE, "Servo gear", print_orientation="-x",
               retained="clamp", retained_reason="the servo's output screw clamps it on the spline",
@@ -78,7 +77,8 @@ def _parts():
     ]
     for s, v in SIDE.items():
         parts.append({"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R],
-                      "rot": [0, 0, 0] if v > 0 else [0, 0, 180], "retained": "pocket"})
+                      "rot": [0, 0, 0] if v > 0 else [0, 0, 180], "retained": "pocket",
+                      "exposed": True, "exposed_reason": "only the bare output shaft leaves the pod, inside its wheel hub; the motor body sits in the pod"})
         for e in ("front", "rear"):
             parts.append(_made(f"hub_{e}_{s}", "pulley" if e == "rear" else "other", "nylon", "fdm", P.ORANGE, "Spoked wheel hub", print_orientation="+x" if v < 0 else "-x"))
             parts.append(_made(f"tyre_{e}_{s}", "wheel", "tpu", "fdm", P.BLACK, "Tooth-tread tyre", tyre_of=f"hub_{e}_{s}", print_orientation="+x",
@@ -135,10 +135,10 @@ SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the weapon leads need a l
 
 def _wires():
     def w(wid, a, b, kind, slack=SLACK, **kw):
-        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": AWG[kind], "slack_mm": slack, **kw}
+        return {"id": wid, "from": a, "to": b, "kind": kind, "slack_mm": slack, **{"awg": AWG[kind], **kw}}
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", "power"),
-        w("w_sw_rx", "switch.out", "rx.bat", "power"),
+        w("w_sw_rx", "switch.out", "rx.bat", "power", awg=AWG["motor"]),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power"),
         w("w_ml", "rx.m2", "motor_l.terminals", "motor", via=P.CROSS_VIA),
         w("w_mr", "rx.m1", "motor_r.terminals", "motor"),

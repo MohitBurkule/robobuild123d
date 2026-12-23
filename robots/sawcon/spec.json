@@ -133,10 +133,6 @@
     0
    ],
    "print_orientation": "-x",
-   "weapon": {
-    "kind": "axe",
-    "motor": "servo"
-   },
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -433,7 +429,9 @@
     0,
     180
    ],
-   "retained": "pocket"
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "only the bare output shaft leaves the pod, inside its wheel hub; the motor body sits in the pod"
   },
   {
    "id": "hub_front_l",
@@ -581,7 +579,9 @@
     0,
     0
    ],
-   "retained": "pocket"
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "only the bare output shaft leaves the pod, inside its wheel hub; the motor body sits in the pod"
   },
   {
    "id": "hub_front_r",
@@ -753,7 +753,7 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    26.3,
+    25.85,
     -22.4,
     6.75
    ],
@@ -986,8 +986,8 @@
    "designation": "M3x10",
    "at": [
     -21.6,
-    47.2123,
-    9.2
+    46.5621,
+    10.3
    ],
    "dir": [
     -0.0,
@@ -1171,8 +1171,8 @@
    "designation": "M3x10",
    "at": [
     21.6,
-    47.2123,
-    9.2
+    46.5621,
+    10.3
    ],
    "dir": [
     -0.0,
@@ -1506,42 +1506,42 @@
    "from": "battery.xt30",
    "to": "switch.in",
    "kind": "power",
-   "awg": 22,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "awg": 22
   },
   {
    "id": "w_sw_rx",
    "from": "switch.out",
    "to": "rx.bat",
    "kind": "power",
-   "awg": 22,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "awg": 26
   },
   {
    "id": "w_sw_wesc",
    "from": "switch.out",
    "to": "wesc.bat",
    "kind": "power",
-   "awg": 22,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "awg": 22
   },
   {
    "id": "w_ml",
    "from": "rx.m2",
    "to": "motor_l.terminals",
    "kind": "motor",
-   "awg": 26,
    "slack_mm": 8,
+   "awg": 26,
    "via": [
     [
-     11.3,
+     11.2,
      -6.5,
-     5.6
+     5.8
     ],
     [
-     -11.3,
+     -11.2,
      -6.5,
-     5.6
+     5.8
     ]
    ]
   },
@@ -1550,32 +1550,32 @@
    "from": "rx.m1",
    "to": "motor_r.terminals",
    "kind": "motor",
-   "awg": 26,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "awg": 26
   },
   {
    "id": "w_servo",
    "from": "rx.wpn",
    "to": "servo.signal",
    "kind": "signal",
-   "awg": 28,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "awg": 28
   },
   {
    "id": "w_sig_wesc",
    "from": "rx.wpn",
    "to": "wesc.rx",
    "kind": "signal",
-   "awg": 28,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "awg": 28
   },
   {
    "id": "w_weapon",
    "from": "wesc.motor",
    "to": "wm_stator.phases",
    "kind": "motor",
-   "awg": 26,
    "slack_mm": 40,
+   "awg": 26,
    "external": true,
    "via": [
     [
@@ -1595,13 +1595,13 @@
     ],
     [
      3.4,
-     -14.0,
-     32.4
+     -13.0,
+     33.0
     ],
     [
      3.4,
      -26.0,
-     34.8
+     38.0
     ]
    ],
    "rotor_ok": "phase leads loop round the arm's spool and are taped along the arm, so they swing with it",

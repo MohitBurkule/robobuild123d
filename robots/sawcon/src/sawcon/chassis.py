@@ -28,26 +28,37 @@ def _bulge(side, wall=0.0):
 def _pod(side):
     """Outside of one pod: wide at the rear slot, narrow beside the channel."""
     return (span(_sx(side, P.SLOT_X, P.POD_X), (P.Y_REAR, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK))
-            + span(_sx(side, P.CHANNEL_X, P.SLOT_X + 1), (P.CROSS_Y[0], P.Y_FRONT), (P.Z_BELLY, P.Z_DECK)))
+            + span(_sx(side, P.CHANNEL_X, P.SLOT_X + 1), (P.STEP_Y, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK)))
 
 
 def _room(side):
-    """Inside of one pod, with the corners of the lid-screw posts and the motor bed left standing."""
+    """Inside of one pod."""
     up = (P.Z_FLOOR, P.Z_DECK + 1)
     room = span(_sx(side, P.SLOT_X + P.WALL, P.IN_X), (P.IN_REAR, P.IN_FRONT), up)
-    room = room + span(_sx(side, P.CHANNEL_X + P.WALL, P.SLOT_X + P.WALL + 1), (P.CROSS_Y[0] + P.WALL, P.IN_FRONT), up)
-    for x, y in P.LID_SCREWS:
-        if y > P.REAR_Y and not _is_inner(x, y):      # the rear posts stand outside the back wall, the inner ones come later
-            room = room - _post(side, x, y, P.Z_FLOOR, P.Z_DECK + 1)
-    return room
+    return room + span(_sx(side, P.CHANNEL_X + P.WALL, P.SLOT_X + P.WALL + 1), (P.STEP_Y + P.WALL, P.IN_FRONT), up)
+
+
+def _bulge_rooms(side):
+    """Hollow of one bulge: a room on each side of the web that holds the outer lid screw, and a passage under the web."""
+    whole = _bulge(side, P.WALL)
+    y = next(y for x, y in P.LID_SCREWS if y > P.REAR_Y and x > P.POD_X / 2)
+    r, far = P.POST_R, P.FAR
+    for ys, z1 in (((-far, y - r), far), ((y + r, far), far), ((y - 2 * r, y + 2 * r), P.WEB_Z)):
+        yield rounded(whole & span((-far, far), ys, (0, z1)), P.ROOT_R, skip_top=z1 == far)
 
 
 def _corbel(side, x, y):
-    """Inner lid post that leans out of the slot wall at 45 degrees, so wires pass under it."""
-    tip = x + P.POST_R
+    """Inner lid post that leans out of the slot wall at 45 degrees, so wires fit under it; its foot is flared."""
+    r, wall, tip = P.POST_R, P.SLOT_X, x + P.POST_R
     keep = bd.Wire.make_polygon([bd.Vector(side * a, y - P.FAR, z) for a, z in
-                                 ((P.SLOT_X, P.CORBEL_Z - (tip - P.SLOT_X)), (tip, P.CORBEL_Z), (tip, P.Z_DECK), (P.SLOT_X, P.Z_DECK))], close=True)
-    return _post(side, x, y, P.Z_FLOOR, P.Z_DECK) & bd.Solid.extrude(bd.Face(keep), bd.Vector(0, 2 * P.FAR, 0))
+                                 ((wall, P.CORBEL_Z - (tip - wall)), (tip, P.CORBEL_Z), (tip, P.Z_DECK), (wall, P.Z_DECK))], close=True)
+    z = (P.Z_BELLY, P.Z_DECK)
+    face, f = wall + P.WALL, P.ROOT_R
+    foot = span(_sx(side, wall, face + f), (y - r - f, y + r + f), z)
+    for s in SIDES:
+        foot = foot - rod_z(f, side * (face + f), y + s * (r + f), *z)
+    post = foot + rod_z(r, side * x, y, *z) + span(_sx(side, wall, x), (y - r, y + r), z)
+    return post & bd.Solid.extrude(bd.Face(keep), bd.Vector(0, 2 * P.FAR, 0))
 
 
 def _lug(side, x, y, z0, z1):
@@ -55,26 +66,10 @@ def _lug(side, x, y, z0, z1):
     corner = P.SLOT_X if x < P.POD_X / 2 else P.POD_X
     dx, dy = corner - x, P.Y_REAR - y
     d = math.hypot(dx, dy)
-    turn = math.atan2(dy, dx) + math.copysign(math.acos(P.LUG_R / d), dx)
+    turn = math.atan2(dy, dx) + math.copysign(math.acos(P.LUG_R / d), -dx)
     points = [(corner, P.Y_REAR), (x + P.LUG_R * math.cos(turn), y + P.LUG_R * math.sin(turn)), (x, y), (x, P.Y_REAR)]
     web = bd.Face(bd.Wire.make_polygon([bd.Vector(side * a, b, z0) for a, b in points], close=True))
     return rod_z(P.LUG_R, side * x, y, z0, z1) + bd.Solid.extrude(web, bd.Vector(0, 0, z1 - z0))
-
-
-def _is_inner(x, y):
-    return y > P.REAR_Y and x < P.POD_X / 2
-
-
-def _post(side, x, y, z0, z1):
-    """Round lid-screw post, squared back into the wall it grows from."""
-    r = P.LUG_R if y < P.REAR_Y else P.POST_R
-    back = {True: ((x - r, x + r), (y - r, y)), False: ((x, P.BULGE_TOP_X), (y - r, y + r))}[y < P.REAR_Y]
-    if _is_inner(x, y):
-        back = ((P.SLOT_X, x), (y - r, y + r))
-    post = rod_z(r, side * x, y, z0, z1)
-    if y > P.REAR_Y:
-        post = post + span(_sx(side, *back[0]), back[1], (z0, z1))
-    return post
 
 
 def _motor_bed(side):
@@ -98,7 +93,7 @@ def _servo_bed():
     bottom, top = P.SERVO_Z - P.SERVO_HALF_T - P.SEAT_GAP, P.Z_DECK - P.POST_DROP
     out = None
     for a, b in ((e0 - f - w, y0 - f), (y1 + f, e1 + f + w)):
-        post = span((ear0 - f - w, ear1 + f + w), (a, b), (P.Z_FLOOR, top))
+        post = span((P.CHANNEL_X + w - f, ear1 + f + w), (a, b), (P.Z_FLOOR, top))
         post = post - span((ear0 - f, ear1 + f), (e0 - f, e1 + f), (bottom, P.Z_DECK + 1))
         out = post if out is None else out + post
     for x in P.SERVO_RIBS:
@@ -197,27 +192,25 @@ def build_tub():
     for s in SIDES:
         cavity = rounded(_room(s), P.ROOT_R, skip_top=True)
         tub = tub - cavity
-        bulge = _bulge(s, P.WALL)
         for x, y in P.LID_SCREWS:
-            bulge = bulge - _post(s, x, y, P.Z_BELLY, P.Z_DECK + 2)
-        tub = tub - bulge
+            if y > P.REAR_Y and x < P.POD_X / 2:
+                tub = tub + _corbel(s, x, y)
+        for part in _bulge_rooms(s):
+            tub = tub - part
         # shaft slot of the rear gearmotor, open to the rim so the motor drops in
         tub = tub - span(_sx(s, P.IN_X - 1, P.POD_X + 1), (P.REAR_Y - P.SHAFT_SLOT, P.REAR_Y + P.SHAFT_SLOT), (P.WHEEL_R - P.SHAFT_SLOT, P.Z_DECK + 1))
         tub = tub + _motor_bed(s) + rod_x(P.AXLE_BOSS_R, s * P.AXLE_IN, s * P.POD_X, P.FRONT_Y, P.WHEEL_R)
         tub = tub - rod_x(P.SHAFT_R, s * (P.AXLE_IN + P.AXLE_STEP), s * P.FAR, P.FRONT_Y, P.WHEEL_R)
     tub = tub + _ears()
     tub = tub - rod_x(P.PIN_R, -P.FAR, P.FAR, P.PIVOT_Y, P.PIVOT_Z)
-    tub = tub - rounded(span((-P.SLOT_X - P.WALL - 1, P.SLOT_X + P.WALL + 1), *P.TUNNEL), P.ROOT_R)
+    for lane in (P.TUNNEL, P.TUNNEL_LOW):
+        tub = tub - rounded(span((-P.SLOT_X - P.WALL - 1, P.SLOT_X + P.WALL + 1), *lane), P.ROOT_R)
     tub = tub - rod_x(P.PINION_NECK_R + P.NECK_GAP, P.CHANNEL_X - 1, P.CHANNEL_X + P.WALL + 1, P.PINION_Y, P.SERVO_Z)
     tub = tub - span((P.CHANNEL_X - 1, P.CHANNEL_X + P.WALL + 1), [P.PINION_Y + s * (P.PINION_NECK_R + P.NECK_GAP) for s in SIDES], (P.SERVO_Z, P.Z_DECK + 1))
     hx, hz = P.LEAD_HOLE
     tub = tub - bd.Solid.make_cylinder(P.LEAD_R, 2 * P.WALL + 1, bd.Plane(origin=(hx, P.CROSS_Y[1] + 1, hz), z_dir=(0, -1, 0)))
-    for s in SIDES:
-        for x, y in P.LID_SCREWS:
-            if _is_inner(x, y):
-                tub = tub + _corbel(s, x, y)
     tub = tub + _servo_bed() + _switch_posts()
-    tub = tub + _fence(P.RX_AT, P.RX_HALF, 1, ("-y", "-x stub", "+x stub"), P.FENCE_Z) + _fence(P.ESC_AT, P.ESC_HALF, 1, ("-y",), P.FENCE_Z)
+    tub = tub + _fence(P.RX_AT, P.RX_HALF, 1, ("-y", "-x stub", "+x stub"), P.FENCE_Z) + _fence(P.ESC_AT, P.ESC_HALF, 1, ("-y", "+x stub"), P.FENCE_Z)
     tub = tub + _fence(P.BAT_AT, P.BAT_HALF, -1, ("-y", "+y", "-x", "+x"), P.FENCE_Z)
     return solid(tub)
 

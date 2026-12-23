@@ -27,10 +27,10 @@ def _mesh_deg():
 
 def _lead_channel():
     """Open channel in the arm's inner face from its window into the motor cup, for the motor leads."""
-    width, (y0, z0) = P.ARM_LEAD
-    n = math.hypot(P.HUB_Y - y0, P.HUB_Z - z0)
-    u, v = (P.HUB_Y - y0) / n * width / 2, (P.HUB_Z - z0) / n * width / 2
-    return slab_x([(y0 - v, z0 + u), (y0 + v, z0 - u), (P.HUB_Y + v, P.HUB_Z - u), (P.HUB_Y - v, P.HUB_Z + u)], P.ARM_X[0] - 1, P.ARM_X[1] - P.ARM_WEB)
+    width, (y0, z0), (y1, z1) = P.ARM_LEAD
+    n = math.hypot(y1 - y0, z1 - z0)
+    u, v = (y1 - y0) / n * width / 2, (z1 - z0) / n * width / 2
+    return slab_x([(y0 - v, z0 + u), (y0 + v, z0 - u), (y1 + v, z1 - u), (y1 - v, z1 + u)], P.ARM_X[0] - 1, P.ARM_X[1] - P.ARM_WEB)
 
 
 def build_arm():
