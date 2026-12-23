@@ -517,6 +517,11 @@ def _lead_groove_dev():
                        "clear of the disc bolt heads (wire.exterior_support, wire.rotor_clearance)"}]
 
 
+# fight-sim block (robot/fight, docs/FIGHT.md): rolling direction, driver strategy, motor limits, where the weapon bites
+SIM = {"forward": [0, 1], "strategy": "spinner", "drive": {"max_rad_s": 230, "torque_Nm": 0.05},
+       "weapon": {"rpm": 15000, "torque_Nm": 0.12, "spin": 1}, "danger": [{"deg": 0, "half_deg": 60, "reach_mm": 75}]}
+
+
 def full_spec(mf):
     """The whole spec dict (what spec.json holds) with the model parts read from model file `mf`."""
     body = make_spec(mf)
@@ -529,6 +534,7 @@ def full_spec(mf):
                 renders={"dir": "renders", "views": ["iso.png", "top.png", "back.png", "exploded.png"]}, **body)
     spec["modules"] = [{"id": "weapon_module", "root": "mount_r", "note": MODULE_NOTE,
                         "parts": [p["id"] for p in spec["parts"] if _root(spec["parts"], p) == "mount_r" and p["id"] != "mount_r"]}]
+    spec["sim"] = SIM
     return spec
 
 

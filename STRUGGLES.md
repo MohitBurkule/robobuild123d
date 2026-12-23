@@ -16,6 +16,13 @@ Each entry: what kept going wrong, and the shared fix (tool or hint). Add yours;
   (N20, 2S 180 mAh, Malenki): no wall trick fixes that. Pick N10 drive + 1S cell from the start for bots under 80 g.
 
 ## Ref PRs 176-206 (corsac, alpha, ...)
+- White/light robots on a white backdrop: the default `robot mask` drops the bright top (orion lost its lid,
+  liftoff its rear), so likeness sat at 0.65-0.74 whatever the shape. Compare the mask with the photo; re-cut with
+  `robot mask photo out --thr 10` and record `mask_thr` {photo: 10} in REFERENCE.json (orion 0.74 -> pass,
+  liftoff 0.65 -> 0.79).
+- Hinged flippers/lifters with no servo (`power.weapon_motor`): add `servo_cs07` in a pocket, name it in
+  `weapon.motor`, wire `el_esc.wpn` -> `servo.signal`; clear the sweep by cutting the arm's poses (1.67, 3.33, ...
+  every 4 deg, no offset) from the chassis; offset copies of a big arm OOM or empty the boolean.
 - `integrity.solids` open shell on round-4 hollow chassis: the +-x/y/z cavity copies leave zero wall at the inside
   corners of wheel wells (non-manifold edge). Fix: `robot.tools.shell_wall spec.json keep --corners`.
 
