@@ -22,7 +22,7 @@ The current rule is a 150 mm square.
 
 | Size, mm | Solve x 1.16 | Model |
 |---|---|---|
-| Body rear, front | -25.5 to -27.3, 18.6 to 20.9 | -27.0, 18.2 |
+| Body rear, front | -25.5 to -27.3, 18.6 to 20.9 | -27.9, 18.2 |
 | Body height | 13.5 | 14.2 (12 mm gearbox + two 1 mm skins + clearance) |
 | Wheel radius | 17.9 to 18.8 | 18.4 |
 | Drum radius | 18.2 | 15.8 (outline fit) |
@@ -32,7 +32,8 @@ The current rule is a 150 mm square.
 | Upright forward, width | 15.1, 7.7 | 14.2, 7.4 |
 | Fork length | 44 | 42.5 |
 
-Best aws72 camera: azimuth 34, elevation 32, roll -4, 4.3 robot radii away, outline IoU 0.88.
+Best aws72 camera: azimuth 35, elevation 33, roll -4, 3.8 robot radii away, outline IoU 0.89.
+The rear wall sits 0.9 mm further back than the fit, to make room for the battery.
 
 ## Guesses (nothing in the photos shows them)
 

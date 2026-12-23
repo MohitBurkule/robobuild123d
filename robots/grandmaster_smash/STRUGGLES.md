@@ -8,5 +8,6 @@
 - Build order: drum and ring go on the motor and plate on the bench; two plate screws, outside the ring's sweep, fit the
   whole weapon module. Each hub is pressed on its gearmotor first and the pair drops into an open-topped slot.
 - Rounded corners eat pocket clearance: gearbox seat, fork seat and plate root each needed a relief.
-- `thermal.brownout` stays open: with an 18 A motor the shared formula needs 450 mAh or more whatever the C rating.
-  Revron fails the same check. The 450 mAh pack is 13 mm high and does not fit this 12.2 mm bay.
+- Battery sag: a 180 mAh pack drops too far at 20 A. The 350 mAh pack (36 x 17 x 11 mm) passes the 2.75 V per cell limit
+  at 3.19 V. To fit it the rear wall moved back 0.9 mm and the weapon ESC hangs in a snap cradle under the lid, above the
+  receiver. The lid lifts with the ESC on its wires. Still warnings: sag under 3.5 V, and 20 A peak is over the pack's 10.5 A rating.

@@ -31,7 +31,7 @@ WALL = 1.6
 ZT, ZB = BODY_H / 2, -BODY_H / 2
 LID_Z = ZT - SKIN                           # underside of the lid = top of the tub walls
 FLOOR_IN = ZB + SKIN
-Y_REAR, Y_FRONT = -27.0, 18.2
+Y_REAR, Y_FRONT = -27.9, 18.2
 REAR_CUT = (7.5, 3.6)                       # x and y of the slanted rear outer corners (aws72)
 
 WHEEL_R, WHEEL_W, WHEEL_Y = 18.4, 9.0, -4.0
@@ -71,12 +71,13 @@ RELIEF_R = 1.2                              # round relief so the fork seats squ
 RIB_T = 2.6                                 # rib on the lug behind fork and upright, takes frontal hits
 FORK_LEN, FORK_W, FORK_Z = 42.5, 4.4, -5.0  # arm length, width and root height
 
-BAT = (28.0, 18.0, 10.0)
-BAT_AT = (1.4, -16.2, FLOOR_IN + BAT[2] / 2 + 0.1)
+BAT = (36.0, 17.0, 11.0)
+BAT_AT = (5.4, -17.7, FLOOR_IN + BAT[2] / 2 + 0.1)
 RX = (23.0, 16.0, 5.0)
 RX_AT = (-26.3, -17.2, FLOOR_IN + RX[2] / 2 + 0.1)
 ESC = (22.0, 11.0, 4.0)
-ESC_AT = (28.1, -15.8, FLOOR_IN + ESC[2] / 2 + 0.1)
+ESC_AT = (RX_AT[0] - 0.4, Y_REAR + 8.6, LID_Z - 0.1 - ESC[2] / 2)   # in a printed cradle under the lid, above the receiver
+ESC_FIT, ESC_WALL = 0.15, 1.2
 SWITCH = (11.8, 3.8, 4.0)
 SWITCH_AT = (1.0, -3.3, ZT - 0.3 - SWITCH[2] / 2)   # in the deck window behind the drum (aws72)
 FIT = 0.25
@@ -253,6 +254,19 @@ def plate_slot(z0):
     return block(PLATE_X0, PLATE_X1 + PLATE_SLOT, PLATE_Y0 - PLATE_SLOT, FRONT_DRUM + 1.5, z0, ZT + EPS)
 
 
+def esc_cradle():
+    """Weapon ESC hangs under the lid: two printed walls along it, end stops, and a lip under each long edge."""
+    ex, ey, ez = ESC_AT
+    hx, hy, low = ESC[0] / 2 + ESC_FIT, ESC[1] / 2 + ESC_FIT, ez - ESC[2] / 2 - 0.05
+    out = []
+    for s in (-1, 1):
+        def side(y0, y1, x, z0, z1):
+            return block(ex - x, ex + x, *sorted((ey + s * y0, ey + s * y1)), z0, z1)
+        out += [side(hy, hy + ESC_WALL, hx if s > 0 else 5.0, low - 0.8, LID_Z + EPS), side(hy - 0.5, hy + ESC_WALL, 3.0, low - 0.8, low)]
+    return out + [block(*sorted((ex + e * hx, ex + e * (hx + ESC_WALL))), ey + hy - 1.5, ey + hy + ESC_WALL, low + 1.0, LID_Z + EPS)
+                  for e in (-1, 1)]
+
+
 def lid():
     sx, sy, sz = SWITCH_AT
     hx, hy = SWITCH[0] / 2 + 0.15, SWITCH[1] / 2 + 0.15
@@ -272,7 +286,7 @@ def lid():
     collar = cut(holder, block(sx - hx, sx + hx, sy - hy, sy + hy, sz - SWITCH[2], ZT + EPS))
     window = block(sx - hx, sx + hx, sy - hy, sy + hy, LID_Z - EPS, ZT + EPS)
     deck = {"type": "round_inside", "shape": union(prism_xy(plan(LID_GAP), LID_Z, ZT), *ears), "radius": CORNER_R, "axis": "z"}
-    return cut(union(cut(deck, window), *pads, collar, *lips), plate_slot(LID_Z - EPS),
+    return cut(union(cut(deck, window), *pads, *esc_cradle(), collar, *lips), plate_slot(LID_Z - EPS),
                *[cyl_z(1.2, LID_Z - EPS, ZT + EPS, x, y) for x, y in REAR_POSTS + FRONT_POSTS])
 
 
@@ -412,11 +426,11 @@ def build():
          "stock": "GR1507 5 mm shaft (part of the motor)", "label": "GR1507's own 5 mm shaft (its mass is in the motor)",
          "shape": motor_shaft(), "at": [0, 0, 0], "shaft_of": "weapon_motor_stator",
          "color": "#777777", **spin},
-        {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_180", "at": list(BAT_AT), "rot": [0, 0, 0],
+        {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_350", "at": list(BAT_AT), "rot": [0, 0, 0],
          "retained": "press_fit"},
         {"id": "el_rx", "kind": "esc", "catalog": "malenki_nano", "at": list(RX_AT), "rot": [0, 0, 0], "retained": "tape"},
-        {"id": "el_wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": list(ESC_AT), "rot": [0, 0, 180],
-         "retained": "tape"},
+        {"id": "el_wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": list(ESC_AT), "rot": [0, 0, 0],
+         "retained": "snap"},
         {"id": "el_switch", "kind": "switch", "catalog": "switch_slide_12x4", "at": list(SWITCH_AT), "retained": "snap",
          "tool_free": True, "marked": True, "off_dir": [-1, 0, 0]},
     ]
@@ -504,7 +518,7 @@ def build():
          "reason": "the GR1507's own shaft, pressed into its bell at the factory"},
         {"a": "el_battery", "b": "chassis", "method": "interlock", "reason": "pack boxed in by the tub ribs, lid pads close the top"},
         {"a": "el_rx", "b": "chassis", "method": "tape", "reason": "foam-taped to the tub floor, 23 x 16 mm of contact"},
-        {"a": "el_wesc", "b": "chassis", "method": "tape", "reason": "foam-taped to the tub floor, 22 x 11 mm of contact"},
+        {"a": "el_wesc", "b": "lid", "method": "snap", "reason": "pushed up into the printed cradle under the lid, a lip snaps under each long edge"},
         {"a": "el_switch", "b": "lid", "method": "snap", "reason": "pushed up into the printed collar under the deck window, two lips snap under its body"}]
     zc = 3.8
     wires = [
@@ -534,6 +548,7 @@ def build():
         "modules": [{"id": "weapon_module", "root": "motor_plate", "parts": module}],
         "teardown": [{"parts": module, "dir": [0, 0, 1], "why": "two plate screws free the bench-built weapon module"},
                      {"parts": module[1:], "dir": [0, 1, 0], "why": "motor and rotor leave together once the plate is off"},
+                     {"parts": ["lid", "el_wesc"], "dir": [0, 0, 1], "why": "the lid lifts with the weapon ESC snapped under it, on its own wires"},
                      *[{"parts": [f"motor_{n}", f"hub_{n}"], "dir": [0, 0, 1],
                         "why": "hub is pressed on the motor on the bench, the pair drops into the open-topped slot"} for n in "rl"]],
         "parts": parts, "fasteners": fasteners, "connections": conns, "allow_overlap": overlap, "wires": wires}
