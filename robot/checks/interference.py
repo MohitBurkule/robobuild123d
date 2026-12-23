@@ -11,6 +11,7 @@ from .. import catalog, geom, measure
 from .. import world as world_mod
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import gears
+from .arm_sweep import SPIN_WEAPONS
 from .power import spin_axis  # one shared helper (also used by spinner)
 
 G = "interference"
@@ -470,7 +471,7 @@ def spin_sweeps(ctx):
         if b.part_idx is None:
             continue
         wd = r.parts[b.part_idx].part.weapon
-        if wd is None or wd.kind not in ("spinner", "drum", "disc", "bar"):
+        if wd is None or wd.kind not in SPIN_WEAPONS:
             continue
         sa = spin_axis(w, r, i)
         if sa is None:
