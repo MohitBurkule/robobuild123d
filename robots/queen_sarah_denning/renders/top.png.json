@@ -1,77 +1,118 @@
 {
- "spec": "/tmp/work10_queen_sarah_denning/robots/queen_sarah_denning/spec.json",
- "rendered_at": 1795075806.8324234,
+ "spec": "/home/user/robobuild123d/robots/queen_sarah_denning/spec.json",
+ "rendered_at": 1798060267.677954,
  "bodies": [
-  "chassis",
-  "eye_chassis",
-  "iris_chassis",
-  "top_plate",
-  "eye_top_plate",
-  "iris_top_plate",
-  "wheel_l0",
-  "wheel_r0",
+  "tub",
   "flipper",
+  "servo_horn",
+  "hinge_pin",
   "scoop",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_servo_flipper",
-  "el_switch",
-  "fs_look_top_plate_0",
-  "fs_look_top_plate_1",
-  "fs_look_top_plate_2",
-  "fs_look_top_plate_3"
+  "pod_r",
+  "side_r",
+  "tyre_r",
+  "hub_r",
+  "motor_r",
+  "eye_white_r",
+  "eye_black_r",
+  "eye_sclera_r",
+  "eye_iris_r",
+  "eye_pupil_r",
+  "pod_l",
+  "side_l",
+  "tyre_l",
+  "hub_l",
+  "motor_l",
+  "eye_white_l",
+  "eye_black_l",
+  "eye_sclera_l",
+  "eye_iris_l",
+  "eye_pupil_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "fs_pod_r_rear",
+  "fs_pod_r_mid",
+  "fs_pod_r_slope",
+  "fs_scoop_r",
+  "fs_side_r_0",
+  "fs_side_r_1",
+  "fs_side_r_2",
+  "fs_side_r_3",
+  "fs_side_r_4",
+  "fs_motor_r_0",
+  "fs_motor_r_1",
+  "fs_pod_l_rear",
+  "fs_pod_l_mid",
+  "fs_pod_l_slope",
+  "fs_scoop_l",
+  "fs_side_l_0",
+  "fs_side_l_1",
+  "fs_side_l_2",
+  "fs_side_l_3",
+  "fs_side_l_4",
+  "fs_motor_l_0",
+  "fs_motor_l_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    0.012999999999998652,
-    -10.983,
-    -2.989
+    -11.0,
+    -22.0,
+    -3.8
    ],
    "to": [
     -4.0,
-    -39.524,
-    -4.0
+    5.0,
+    -4.38
    ]
   },
   "w_sw_esc": {
    "from": [
     4.0,
-    -39.524,
-    -4.0
+    5.0,
+    -4.38
    ],
    "to": [
-    -11.987,
-    19.017,
-    -5.489
+    -26.0,
+    -30.0,
+    -7.6
+   ]
+  },
+  "w_m1": {
+   "from": [
+    -38.0,
+    2.0,
+    -7.6
+   ],
+   "to": [
+    -17.0,
+    -50.0,
+    0.0
    ]
   },
   "w_m2": {
    "from": [
-    -11.987,
-    27.017,
-    -5.489
+    -38.0,
+    -30.0,
+    -7.6
    ],
    "to": [
-    -10.600000000000001,
-    -30.0,
+    17.0,
+    -44.0,
     0.0
    ]
   },
-  "w_sig_flipper": {
+  "w_servo": {
    "from": [
-    11.013,
-    19.017,
-    -5.489
+    -26.0,
+    2.0,
+    -7.6
    ],
    "to": [
-    -11.487,
-    -41.483,
-    13.011
+    30.25,
+    -48.6,
+    22.6
    ]
   }
  }
