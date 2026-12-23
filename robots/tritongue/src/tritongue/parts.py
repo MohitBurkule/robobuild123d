@@ -46,6 +46,14 @@ def one(shape):
     return s[0]
 
 
+def sunk(size_r, head_r, face, side, at, depth):
+    """Cutter for a countersunk screw entering at x = face and running to -side."""
+    k = (head_r - size_r) / P.CSK
+    s = side * P.EPS
+    profile = [(face + s, 0), (face + s, head_r + P.EPS), (face - side * k, size_r), (face - side * depth, size_r), (face - side * depth, 0)]
+    return bd.Pos(0, *at) * turned(*(profile if side < 0 else reversed(profile)))
+
+
 def left(part):
     return bd.mirror(part, YZ)
 
@@ -67,7 +75,7 @@ def plate_outline():
              bd.Line(rear_top, (P.REAR_Y, P.REAR_Z))]
     face = bd.make_face(edges)
     for at, r in ((shoulder, P.SHOULDER_R), (P.NECK, P.NECK_R), (rear_top, P.REAR_TOP_R),
-                  ((P.REAR_Y, P.REAR_Z), P.REAR_LOW_R), (out_pt, P.CLAW_R), (P.BARB_FOOT, P.CLAW_R), (P.BARB, P.BARB_R)):
+                  ((P.REAR_Y, P.REAR_Z), P.REAR_LOW_R), (out_pt, P.CLAW_R), (P.BARB_FOOT, P.CLAW_R), (P.BARB, P.BARB_R), (P.KINK, P.SOFT_KINK)):
         face = bd.fillet(near(face, at), r)
     return face
 
@@ -78,27 +86,24 @@ def plate():
     body = along_x(plate_outline(), x0, x1)
     body -= rod(P.BRG_OD / 2, x0 - 1, x1 + 1, (0, P.AXLE_Z))
     for at in P.PLATE_SCREWS:
-        body -= rod(P.M2_CLEAR, x0 - 1, x1 + 1, at)
-        body -= rod(P.M2_HEAD_R, x1 - P.M2_SINK, x1 + 1, at)
+        body -= sunk(P.M2_CLEAR, P.M2_HEAD_R, x1, 1, at, 2 * P.PLATE_T)
     for at in P.LOCK_HOLES:
         body -= rod(P.LOCK_R, x0 - 1, x1 + 1, at)
-    body -= rod(P.GB_BUSH_R, x0 - 1, x1 + 1, (P.WHEEL_Y, P.WHEEL_Z))
+    step = (x0 + P.GB_BUSH_L, P.GB_BUSH_R), (x0 + P.GB_BUSH_L + P.GB_CONE, P.SHAFT_HOLE_R)
+    body -= bd.Pos(0, P.WHEEL_Y, P.WHEEL_Z) * turned((x0 - 1, 0), (x0 - 1, P.GB_BUSH_R), *step, (x1 + 1, P.SHAFT_HOLE_R), (x1 + 1, 0))
     for s in (1, -1):
         at = (P.WHEEL_Y + s * P.FACE_SCREW, P.WHEEL_Z)
-        body -= rod(P.M16_CLEAR, x0 - 1, x1 + 1, at)
-        body -= rod(P.M16_HEAD_R, x1 - P.M16_SINK, x1 + 1, at)
+        body -= sunk(P.M16_CLEAR, P.M16_HEAD_R, x1, 1, at, 2 * P.PLATE_T)
     return body
 
 
 def plate_r():
     x0, x1 = P.PLATE_X0, P.PLATE_X1
     w, h = P.SW_WINDOW
-    window = bd.Pos(P.SW_Y, P.SW_Z) * bd.RectangleRounded(w, h, P.SOFT_R)
+    window = bd.Pos(P.SW_Y, P.SW_Z) * bd.Rot(0, 0, P.SW_DEG) * bd.RectangleRounded(w, h, P.SOFT_R)
     body = plate() - along_x(window, x0 - 1, x1 + 1)
     for s in (1, -1):
-        at = (P.SW_Y + s * P.SW_PITCH, P.SW_Z)
-        body -= rod(P.M2_CLEAR, x0 - 1, x1 + 1, at)
-        body -= rod(P.M2_HEAD_R, x1 - P.M2_SINK, x1 + 1, at)
+        body -= sunk(P.M2_CLEAR, P.M2_HEAD_R, x1, 1, P.switch_at(s * P.SW_PITCH), 2 * P.PLATE_T)
     return one(body)
 
 
@@ -120,7 +125,11 @@ def shell_region(inset):
     face = max(face.faces(), key=lambda f: f.area)
     face = bd.fillet(near(face, pts[4]), P.FRONT_TOP_R - inset)
     face = bd.fillet(near(face, pts[5]), P.REAR_TOP_R - inset)
-    return bd.fillet(near(face, pts[0]), P.REAR_LOW_R - inset)
+    face = bd.fillet(near(face, pts[0]), P.REAR_LOW_R - inset)
+    if not inset:
+        return face
+    nose = min(face.vertices(), key=lambda v: abs(v.Y - P.belly_z(v.X) - d) - v.X)      # where the scoop runs into the belly
+    return bd.fillet([nose], P.SOFT_R)
 
 
 def lip():
@@ -133,48 +142,55 @@ def lip():
 
 def battery_ribs():
     """Cradle along x: ribs ahead of and behind the pack, each roof lip holding its top, open between the lips."""
-    low, lip0, lip1 = P.REAR_Z, P.BAT_Z1 + P.FIT / 2, P.BAT_Z1 + P.FIT / 2 + P.RIB
-    back = P.BAT_Y0 - P.FIT / 2
-    front = P.BAT_Y1 + P.FIT / 2
-    return (rect(back - P.RIB, back, low, lip1) + rect(back - P.RIB, back + P.LIP_REAR, lip0, lip1)
-            + rect(front - P.LIP_FRONT, front + 2, lip0, lip1) + rect(front, front + P.RIB, low, P.AXLE_Z - P.RIB * 12))
+    low, lip0, lip1 = P.REAR_Z, P.BAT_Z1 + P.BAT_AIR, P.BAT_Z1 + P.BAT_AIR + P.RIB
+    back, front = P.BAT_Y0 - P.BAT_AIR, P.BAT_Y1 + P.BAT_AIR
+    return [rect(back - P.RIB, back, low, lip1), rect(back - P.RIB, back + P.LIP_REAR, lip0, lip1),
+            rect(front - P.LIP_FRONT, front + 2, lip0, lip1), rect(front, front + P.RIB, low, P.AXLE_Z - P.RIB * 12)]
 
 
 def posts():
     """Screw posts, webbed out to the nearest wall so no thin gap is left behind them."""
     r = P.BOSS_POST_R
-    s = [disc(r, at) for at in P.PLATE_SCREWS]
     (y0, z0), (y1, z1), (y2, z2) = P.PLATE_SCREWS
-    s += [rect(y0 - r, y0 + r + 2, z0, z0 + 2 * r), rect(y0, y0 + 2 * r, z0 - r, z0 + r),
-          rect(y1 - r, y1 + r, z1 - 2 * r, z1), rect(y1, y1 + 2 * r, z1 - 2 * r, z1 + r), rect(y2 - r, y2 + r, z2, z2 + 2 * r)]
-    return s
+    return [disc(r, at) for at in P.PLATE_SCREWS] + [
+        rect(y0 - r, y0 + r + 2, z0 - r, z0 + 2 * r), rect(y0, y0 + 2 * r, z0 - r, z0 + r),
+        rect(y1 - r, y1 + r, z1 - 2 * r, z1), rect(y1, y1 + 2 * r, z1 - 2 * r, z1 + r), rect(y2 - r, y2 + r, z2, z2 + 2 * r)]
 
 
-def voids(ribs, x0, x1, end):
-    """Hollow of the tube between x0 and x1, every corner rounded, its end on the bulkhead (`end`) rounded too."""
-    hollow = shell_region(P.WALL)
-    for r in ribs:
-        hollow -= r
-    out = []
+def blended(shapes, radii):
+    """What `shapes` leave filled of the tube's hollow, every corner they make rounded with the first radius that fits."""
+    whole = shell_region(P.WALL)
+    hollow = whole
+    for s in shapes:
+        hollow -= s
+    fill = whole
     for f in hollow.faces():
         if f.area < P.WALL * 2:
             continue
         for v in f.vertices():
-            for r in (P.SOFT_R, P.SOFT_R / 2):
+            for r in radii:
                 hit = near(f, (v.X, v.Y), P.EPS / 10)
                 try:
                     f = bd.fillet(hit, r).faces()[0] if hit else f
                     break
                 except Exception:  # noqa: BLE001 - too short an edge for this radius
                     continue
-        solid = along_x(f, x0, x1).solids()[0]
-        rim = [e for e in solid.edges() if abs(e.bounding_box().min.X - end) < P.EPS and abs(e.bounding_box().max.X - end) < P.EPS]
-        try:
-            solid = solid.fillet(P.SOFT_END, rim)
-        except Exception as ex:  # noqa: BLE001
-            print("void end left square", end, ex)
-        out.append(solid)
-    return out
+        fill -= f
+    return fill
+
+
+def hollow(x_open, x_end):
+    """Hollow of the tube from its open end to the bulkhead, rounded where it ends."""
+    solid = along_x(shell_region(P.WALL), x_open, x_end).solids()[0]
+    rim = [e for e in solid.edges() if abs(e.bounding_box().min.X - x_end) < P.EPS and abs(e.bounding_box().max.X - x_end) < P.EPS]
+    return solid.fillet(P.SOFT_END, rim)
+
+
+def wire_gap():
+    """The bulkhead stops short of the rear wall; wires pass there."""
+    gap = shell_region(P.WALL) & rect(P.REAR_Y, P.BULK_REAR, 0, P.AXLE_Z * 2)
+    corners = [v for v in gap.vertices() if abs(v.X - P.BULK_REAR) < P.EPS]
+    return along_x(bd.fillet(corners, P.SOFT_R), P.BULK_X[0] - 2, P.BULK_X[1] + 2)
 
 
 def belt_window():
@@ -190,25 +206,27 @@ def belt_window():
     return along_x(s, -P.PLATE_X0 - 1, P.BELT_X + air)
 
 
+def tube_section():
+    face = (shell_region(0.0) + lip()).faces()[0]
+    z = P.belly_z(-P.SCOOP_R) + P.SHELL_INSET
+    kink = min((v for v in face.vertices() if v.X < -P.LIP_Y), key=lambda v: abs(v.Y - z) + abs(v.X - P.KINK[0]))
+    return bd.fillet([kink], P.SOFT_KINK)
+
+
 def shell():
-    x = P.PLATE_X0 - P.EPS
-    b0, b1 = P.BULK_X
-    body = along_x(shell_region(0.0) + lip(), -x, x)
-    hollow = voids([battery_ribs(), *posts()], b1, x + 1, b1) + voids(posts(), -x - 1, b0, b0)
-    gap = shell_region(P.WALL) - posts()[2] - posts()[-1]
-    gap = (gap & rect(P.REAR_Y, P.BULK_REAR, 0, P.AXLE_Z * 2)).faces()[0]
-    hollow.append(along_x(gap, b0 - 2, b1 + 2))
-    for h in hollow:
-        body -= h
+    x, (b0, b1) = P.PLATE_X0 - P.EPS, P.BULK_X
+    body = along_x(tube_section(), -x, x) - hollow(x + 1, b1) - hollow(-x - 1, b0) - wire_gap()
+    body += along_x(blended(battery_ribs(), (P.BAT_SOFT_R, P.BAT_SOFT_R / 2)), *P.RIB_X)
+    posts_2d = blended(posts(), (P.SOFT_R, P.SOFT_R / 2))
+    for s in (1, -1):
+        body += along_x(posts_2d, s * (x - P.POST_L), s * x)
     body -= belt_window()
     for s in (1, -1):
         for at in P.PLATE_SCREWS:
             body -= rod(P.M2_PILOT, s * (x - P.PILOT_L), s * (x + 1), at)
-    for y, z in motor_screws():
-        body -= rod(P.M2_CLEAR, b0 - 1, b1 + 1, (y, z))
-        body -= bd.Pos(b1, y, z) * bd.Rot(0, 90, 0) * bd.Pos(0, 0, -P.M2_CLEAR / 2) * bd.Cone(P.M2_CLEAR, 2 * P.M2_CLEAR, P.M2_CLEAR)
-    body -= rod(P.SHAFT5_R + 2, b0 - 1, b1 + 1, (P.MOTOR_Y, P.MOTOR_Z))
-    return one(body)
+    for at in motor_screws():
+        body -= sunk(P.M2_CLEAR, P.M2_HEAD_R, b1, 1, at, 2 * (b1 - b0))
+    return one(body - rod(P.BULK_BORE, b0 - 1, b1 + 1, (P.MOTOR_Y, P.MOTOR_Z)))
 
 
 def motor_screws():
@@ -216,26 +234,31 @@ def motor_screws():
 
 
 # ------------------------------------------------------------------------------------------------ drum (frame: its axis)
-def drum_core():
-    """Printed tube, a belt groove at each end, coned inside so it prints standing up without support."""
+def groove_end(inner, bore):
+    """(x, r) of one end of the drum from `inner` outwards: flange, belt groove, flange."""
     e, r, g = P.CORE_X, P.CORE_R, P.GROOVE_R
     gx0, gx1 = -P.BELT_X - P.GROOVE_W / 2, -P.BELT_X + P.GROOVE_W / 2
-    nose = P.BRG_X1 - P.BRG_W
-    s0, s1 = P.SLEEVE_X
     slope = r - g
+    return [(inner, bore), (inner, r), (gx0 - slope / 2, r), (gx0, g), (gx1, g), (gx1 + slope / 2, r), (e, r)]
 
-    def end(inner):
-        return [(inner, P.CORE_MID_R), (inner, r), (gx0 - slope / 2, r), (gx0, g), (gx1, g), (gx1 + slope / 2, r), (e, r), (e, P.NOSE_R),
-                (nose, P.NOSE_R), (nose, P.AXLE_R)]
-    right, lft = end(s1), [(-x, y) for x, y in reversed(end(-s0))]
-    body = turned(*lft, *right)
+
+def drum_core():
+    """Printed tube with a grooved right end, coned inside so it prints standing up without support."""
+    e, nose, (s0, s1) = P.CORE_X, P.BRG_X1 - P.BRG_W, P.SLEEVE_X
+    right = [*groove_end(s1, P.CORE_MID_R), (e, P.NOSE_R), (nose, P.NOSE_R), (nose, P.AXLE_R)]
+    lft = [(-nose, P.AXLE_R), (-nose, P.NOSE_R), (-e, P.NOSE_R), (-e, P.RING_BORE), (s0, P.RING_BORE), (s0, P.CORE_MID_R)]
     ri, c = P.CORE_MID_R - P.CORE_WALL, e - P.CORE_WALL
-    cavity = turned((-c, 0), (-c + ri, ri), (c - ri, ri), (c, 0))
-    body = body - cavity
+    body = turned(*lft, *right) - turned((-c, 0), (-c + ri, ri), (c - ri, ri), (c, 0))
     for k in range(P.SPOKES):
         rib = slab(s0, s1, -P.KEY_W / 2, P.KEY_W / 2, P.CORE_MID_R - 1, P.KEY_R)
         body += bd.Rot(-P.DRUM_DEG - k * 360 / P.SPOKES, 0, 0) * rib
     return one(body - rod(P.AXLE_R + P.EPS, -e - P.PLATE_T, e + P.PLATE_T))
+
+
+def drum_pulley():
+    """Driven ring: the grooved left end of the drum."""
+    ring = groove_end(-P.SLEEVE_X[0], P.RING_BORE) + [(P.CORE_X, P.RING_BORE)]
+    return one(left(turned(*ring)))
 
 
 def lobe(cx):
@@ -261,7 +284,7 @@ def weapon():
 
 def axle():
     """M3 x 80 titanium button-head bolt cut to length, head on the right."""
-    x = P.BRG_X1
+    x = P.CLAMP_X
     body = rod(P.AXLE_R, P.AXLE_END, x + P.EPS)
     head = rod(P.HEAD_R, x, x + P.HEAD_K).solids()[0]
     head = head.fillet(P.HEAD_K / 2, [e for e in head.edges() if e.bounding_box().min.X > x + P.HEAD_K - P.EPS])
@@ -278,6 +301,21 @@ def bearing():
 
 def bearing_l():
     return left(bearing())
+
+
+def shim():
+    """Hardened 3 x 5 x 0.5 shim ring under the bolt head."""
+    return one(rod(P.SHIM_R, P.BRG_X1, P.CLAMP_X) - rod(P.AXLE_R, 0, P.CLAMP_X + 1))
+
+
+def motor_shaft():
+    """GR1507's own 5 mm shaft with its threaded end, world x (its mass is in the motor)."""
+    r, tip = P.SHAFT5_R, P.MOTOR_TIP
+    crests = [tip - P.SHAFT_THREAD + k * P.THREAD_PITCH for k in range(int(P.SHAFT_THREAD / P.THREAD_PITCH))]
+    profile = [(-P.SHAFT_IN, 0), (-P.SHAFT_IN, r)]
+    for x in crests:
+        profile += [(x, r), (x + P.THREAD_PITCH / 4, r - P.THREAD_CUT), (x + P.THREAD_PITCH / 2, r)]
+    return one(bd.Pos(P.WM_X, 0, 0) * left(turned(*profile, (tip, r), (tip, 0))))
 
 
 def motor_bearing():
@@ -312,16 +350,18 @@ def tyre():
 
 def hub():
     x0, x1 = P.WHEEL_X
-    body = rod(P.RIM_R, x0, x1) - rod(P.RIM_R - P.HUB_RIM_T, x0 - 1, x1 + 1) + rod(P.HUB_R, P.HUB_IN, x1)
+    rim = P.RIM_R - P.HUB_RIM_T
+    face = disc(P.RIM_R) - disc(rim) + disc(P.HUB_R)
     for k in range(P.SPOKES):
-        spoke = slab(x0, x1, -P.SPOKE_W / 2, P.SPOKE_W / 2, 0, P.RIM_R - P.HUB_RIM_T / 2)
-        body += bd.Rot(k * 360 / P.SPOKES, 0, 0) * spoke
-    corners = [e for e in body.edges().filter_by(bd.Axis.X) if P.HUB_R - 1 < (e.center().Y ** 2 + e.center().Z ** 2) ** 0.5 < P.RIM_R - P.EPS]
-    body = one(body).fillet(P.SOFT_R, [e for e in corners if e.length > P.EPS])
+        face += bd.Rot(0, 0, k * 360 / P.SPOKES) * rect(0, P.RIM_R - P.HUB_RIM_T / 2, -P.SPOKE_W / 2, P.SPOKE_W / 2)
+    face = face.faces()[0]
+    face = bd.fillet([v for v in face.vertices() if P.HUB_R - 1 < (v.X ** 2 + v.Y ** 2) ** 0.5 < P.RIM_R - P.EPS], P.SOFT_R)
+    body = along_x(face, x0, x1) + turned((P.HUB_IN, 0), (P.HUB_IN, P.HUB_IN_R), (x0, P.HUB_R), (x0 + 1, P.HUB_R), (x0 + 1, 0))
     flat = slab(0, x1 + 1, -P.SHAFT_R - 1, P.SHAFT_R + 1, P.FLAT, P.SHAFT_R + 1)
     return one(body - (rod(P.SHAFT_R, 0, x1 + 1) - flat))
 
 
-PARTS = {f.__name__: f for f in (plate_r, plate_l, shell, drum_core, weapon, axle, bearing, bearing_l, motor_bearing, pulley, belt, tyre, hub)}
+PARTS = {f.__name__: f for f in (plate_r, plate_l, shell, drum_core, drum_pulley, shim, motor_shaft, weapon, axle, bearing, bearing_l, motor_bearing, pulley, belt, tyre, hub)}
 PARTS["tyre_l"] = lambda: left(tyre())
+PARTS["shim_l"] = lambda: left(shim())
 PARTS["hub_l"] = lambda: left(hub())

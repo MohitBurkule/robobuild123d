@@ -17,11 +17,17 @@
  },
  "weapon_lock": {
   "type": "removable_pin",
+  "mode": "tooth_stop",
   "holes": [
    "plate_r",
    "plate_l"
   ],
-  "note": "2.4 mm steel pin through the holes round the axle, right beside the drum core: the tongues stop on it"
+  "at": [
+   0.0,
+   -9.2,
+   37.6
+  ],
+  "note": "2 mm steel pin through the upper hole beside the axle in both plates: the tongues stop on it"
  },
  "electronics": {
   "failsafe": true,
@@ -137,7 +143,7 @@
   {
    "id": "weapon",
    "kind": "weapon",
-   "material": "tpu",
+   "material": "nylon",
    "process": "cast",
    "color": "#efe6d2",
    "at": [
@@ -166,7 +172,7 @@
     ],
     "teeth": 3,
     "cells": 2,
-    "reduction": 2.298,
+    "reduction": 2.282,
     "motor": "weapon_motor_stator"
    },
    "joint": {
@@ -186,7 +192,7 @@
     "default": 0
    },
    "rotates_with": "rotor",
-   "label": "polyurethane (80 A) skin with three tongues, cast round the core"
+   "label": "skin with three tongues, cast nylon (PA6) poured round the core"
   },
   {
    "id": "drum_core",
@@ -214,13 +220,41 @@
    "print_orientation": "+x",
    "parent": "weapon",
    "rotates_with": "rotor",
-   "label": "printed drum core with an O-ring groove at each end"
+   "label": "printed drum core, spare O-ring groove at its right end"
+  },
+  {
+   "id": "drum_pulley",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#b3241f",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_tritongue.py",
+    "params": {
+     "part": "drum_pulley"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "weapon",
+   "rotates_with": "rotor",
+   "label": "driven ring pressed on the left end of the core"
   },
   {
    "id": "axle",
    "kind": "shaft",
    "material": "titanium",
-   "process": "cots",
+   "process": "turned",
    "color": "#c9ced2",
    "at": [
     0.0,
@@ -239,7 +273,10 @@
      "part": "axle"
     }
    },
-   "stock": "M3 x 80 titanium button-head bolt cut to length",
+   "stock": "6 mm titanium grade 5 bar, M3 thread on the left end",
+   "secondary_ops": [
+    "flat"
+   ],
    "parent": "weapon",
    "rotates_with": "rotor"
   },
@@ -266,10 +303,37 @@
      "part": "bearing"
     }
    },
-   "designation": "683ZZ",
+   "designation": "F683ZZ",
    "stock": "F683ZZ 3 x 7 x 3 flanged",
    "rotates_with": "fixed",
    "retained": "press_fit"
+  },
+  {
+   "id": "axle_shim_r",
+   "kind": "spacer",
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9ced2",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_tritongue.py",
+    "params": {
+     "part": "shim"
+    }
+   },
+   "label": "3 x 5 x 0.5 shim ring, cut from 0.5 mm sheet",
+   "parent": "weapon",
+   "rotates_with": "rotor"
   },
   {
    "id": "drum_bearing_l",
@@ -294,17 +358,44 @@
      "part": "bearing_l"
     }
    },
-   "designation": "683ZZ",
+   "designation": "F683ZZ",
    "stock": "F683ZZ 3 x 7 x 3 flanged",
    "rotates_with": "fixed",
    "retained": "press_fit"
+  },
+  {
+   "id": "axle_shim_l",
+   "kind": "spacer",
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9ced2",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_tritongue.py",
+    "params": {
+     "part": "shim_l"
+    }
+   },
+   "label": "3 x 5 x 0.5 shim ring, cut from 0.5 mm sheet",
+   "parent": "weapon",
+   "rotates_with": "rotor"
   },
   {
    "id": "axle_nut",
    "kind": "nut",
    "catalog": "nut_m3_alu",
    "at": [
-    -37.7,
+    -38.2,
     0.0,
     0.0
    ],
@@ -363,6 +454,51 @@
     "max": 360,
     "default": 0
    }
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#c9ced2",
+   "at": [
+    0.0,
+    -44.3,
+    20.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_tritongue.py",
+    "params": {
+     "part": "motor_shaft"
+    }
+   },
+   "solid_fraction": 0.05,
+   "stock": "GR1507 5 mm shaft (part of the motor)",
+   "label": "GR1507's own 5 mm shaft (its mass is in the motor)",
+   "shaft_of": "weapon_motor_stator",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -17.3,
+     -44.3,
+     20.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "motor_rotor"
   },
   {
    "id": "motor_pulley",
@@ -461,7 +597,7 @@
    "belt": {
     "pulleys": [
      "motor_pulley",
-     "drum_core"
+     "drum_pulley"
     ],
     "kind": "o_ring",
     "length_mm": 119.4,
@@ -485,7 +621,9 @@
     0.0,
     0.0,
     0.0
-   ]
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft and the gearbox face show, through the wheel hub, as in both photos"
   },
   {
    "id": "hub_r",
@@ -520,7 +658,7 @@
      0
     ],
     "pivot": [
-     15.25,
+     18.95,
      0.0,
      0.0
     ],
@@ -571,7 +709,9 @@
     0.0,
     0.0,
     180.0
-   ]
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft and the gearbox face show, through the wheel hub, as in both photos"
   },
   {
    "id": "hub_l",
@@ -606,7 +746,7 @@
      0
     ],
     "pivot": [
-     15.25,
+     18.95,
      0.0,
      0.0
     ],
@@ -650,8 +790,8 @@
    "catalog": "lipo_2s_350",
    "at": [
     13.9,
-    -33.8,
-    18.4921
+    -34.2,
+    18.5246
    ],
    "rot": [
     90.0,
@@ -666,8 +806,8 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    14.5,
-    -43.15,
+    12.0,
+    -43.55,
     18.6
    ],
    "rot": [
@@ -683,8 +823,8 @@
    "catalog": "bbb_ant_esc",
    "at": [
     9.0,
-    -51.6,
-    10.9202
+    -52.4,
+    10.8851
    ],
    "rot": [
     2.5114,
@@ -699,12 +839,12 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     29.74,
-    -38.6,
-    31.6
+    -41.5,
+    30.1
    ],
    "rot": [
     90.0,
-    0.0,
+    -18.3145,
     90.0
    ],
    "tool_free": true,
@@ -712,8 +852,8 @@
    "label": "POWER ON/OFF",
    "off_dir": [
     0,
-    1,
-    0
+    0.949345745300827,
+    0.3142334416945738
    ],
    "retained": "screws"
   },
@@ -723,13 +863,13 @@
    "catalog": "nut_m2",
    "at": [
     30.675,
-    -31.1,
-    31.6
+    -34.3799,
+    32.4568
    ],
    "rot": [
-    0.0,
     90.0,
-    0.0
+    -18.3145,
+    90.0
    ]
   },
   {
@@ -738,13 +878,13 @@
    "catalog": "nut_m2",
    "at": [
     30.675,
-    -46.1,
-    31.6
+    -48.6201,
+    27.7432
    ],
    "rot": [
-    0.0,
     90.0,
-    0.0
+    -18.3145,
+    90.0
    ]
   }
  ],
@@ -753,7 +893,7 @@
    "id": "f_plate_r0",
    "designation": "M2x10",
    "at": [
-    34.5,
+    36.0,
     -29.3,
     37.2
    ],
@@ -767,31 +907,33 @@
    ],
    "threads_into": "shell",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
    "reason": "side plate on the end of the shell tube",
    "hole": {
     "d": 2.0,
     "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.0,
     "tap_d": 1.6,
-    "thread_depth": 8.0
+    "thread_depth": 6.5
    }
   },
   {
    "id": "f_plate_r1",
    "designation": "M2x10",
    "at": [
-    34.5,
+    36.0,
     -23.2,
     11.0
    ],
@@ -805,31 +947,33 @@
    ],
    "threads_into": "shell",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
    "reason": "side plate on the end of the shell tube",
    "hole": {
     "d": 2.0,
     "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.0,
     "tap_d": 1.6,
-    "thread_depth": 8.0
+    "thread_depth": 6.5
    }
   },
   {
    "id": "f_plate_r2",
    "designation": "M2x10",
    "at": [
-    34.5,
+    36.0,
     -57.5,
     26.6
    ],
@@ -843,7 +987,7 @@
    ],
    "threads_into": "shell",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
    "reason": "side plate on the end of the shell tube",
    "access_before": [
@@ -853,25 +997,27 @@
    "hole": {
     "d": 2.0,
     "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.0,
     "tap_d": 1.6,
-    "thread_depth": 8.0
+    "thread_depth": 6.5
    }
   },
   {
    "id": "f_drive_r0",
-   "designation": "M1.6x5",
+   "designation": "M1.6x6",
    "at": [
-    34.4,
+    36.0,
     -61.2,
     16.5
    ],
@@ -884,8 +1030,8 @@
     "plate_r"
    ],
    "threads_into": "drive_r",
-   "tool": "hex1.5",
-   "head": "socket",
+   "tool": "hex0.9",
+   "head": "countersunk",
    "removable": true,
    "access_before": [
     "hub_r",
@@ -894,24 +1040,26 @@
    "reason": "gearbox face screwed to the side plate",
    "hole": {
     "d": 1.6,
-    "length": 5.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
     "head_dk": 3.0,
-    "head_k": 1.6,
+    "head_k": 0.96,
     "clearance_d": 1.8,
     "into": "through",
     "side": "both",
-    "cbore_d": 3.4,
-    "cbore_depth": 1.6,
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
     "grip": 4.0
    }
   },
   {
    "id": "f_drive_r1",
-   "designation": "M1.6x5",
+   "designation": "M1.6x6",
    "at": [
-    34.4,
+    36.0,
     -70.2,
     16.5
    ],
@@ -924,8 +1072,8 @@
     "plate_r"
    ],
    "threads_into": "drive_r",
-   "tool": "hex1.5",
-   "head": "socket",
+   "tool": "hex0.9",
+   "head": "countersunk",
    "removable": true,
    "access_before": [
     "hub_r",
@@ -934,16 +1082,18 @@
    "reason": "gearbox face screwed to the side plate",
    "hole": {
     "d": 1.6,
-    "length": 5.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
     "head_dk": 3.0,
-    "head_k": 1.6,
+    "head_k": 0.96,
     "clearance_d": 1.8,
     "into": "through",
     "side": "both",
-    "cbore_d": 3.4,
-    "cbore_depth": 1.6,
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
     "grip": 4.0
    }
   },
@@ -951,7 +1101,7 @@
    "id": "f_plate_l0",
    "designation": "M2x10",
    "at": [
-    -34.5,
+    -36.0,
     -29.3,
     37.2
    ],
@@ -965,31 +1115,33 @@
    ],
    "threads_into": "shell",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
    "reason": "side plate on the end of the shell tube",
    "hole": {
     "d": 2.0,
     "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.0,
     "tap_d": 1.6,
-    "thread_depth": 8.0
+    "thread_depth": 6.5
    }
   },
   {
    "id": "f_plate_l1",
    "designation": "M2x10",
    "at": [
-    -34.5,
+    -36.0,
     -23.2,
     11.0
    ],
@@ -1003,31 +1155,33 @@
    ],
    "threads_into": "shell",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
    "reason": "side plate on the end of the shell tube",
    "hole": {
     "d": 2.0,
     "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.0,
     "tap_d": 1.6,
-    "thread_depth": 8.0
+    "thread_depth": 6.5
    }
   },
   {
    "id": "f_plate_l2",
    "designation": "M2x10",
    "at": [
-    -34.5,
+    -36.0,
     -57.5,
     26.6
    ],
@@ -1041,7 +1195,7 @@
    ],
    "threads_into": "shell",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
    "reason": "side plate on the end of the shell tube",
    "access_before": [
@@ -1051,25 +1205,27 @@
    "hole": {
     "d": 2.0,
     "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.0,
     "tap_d": 1.6,
-    "thread_depth": 8.0
+    "thread_depth": 6.5
    }
   },
   {
    "id": "f_drive_l0",
-   "designation": "M1.6x5",
+   "designation": "M1.6x6",
    "at": [
-    -34.4,
+    -36.0,
     -61.2,
     16.5
    ],
@@ -1082,8 +1238,8 @@
     "plate_l"
    ],
    "threads_into": "drive_l",
-   "tool": "hex1.5",
-   "head": "socket",
+   "tool": "hex0.9",
+   "head": "countersunk",
    "removable": true,
    "access_before": [
     "hub_l",
@@ -1092,24 +1248,26 @@
    "reason": "gearbox face screwed to the side plate",
    "hole": {
     "d": 1.6,
-    "length": 5.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
     "head_dk": 3.0,
-    "head_k": 1.6,
+    "head_k": 0.96,
     "clearance_d": 1.8,
     "into": "through",
     "side": "both",
-    "cbore_d": 3.4,
-    "cbore_depth": 1.6,
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
     "grip": 4.0
    }
   },
   {
    "id": "f_drive_l1",
-   "designation": "M1.6x5",
+   "designation": "M1.6x6",
    "at": [
-    -34.4,
+    -36.0,
     -70.2,
     16.5
    ],
@@ -1122,8 +1280,8 @@
     "plate_l"
    ],
    "threads_into": "drive_l",
-   "tool": "hex1.5",
-   "head": "socket",
+   "tool": "hex0.9",
+   "head": "countersunk",
    "removable": true,
    "access_before": [
     "hub_l",
@@ -1132,16 +1290,18 @@
    "reason": "gearbox face screwed to the side plate",
    "hole": {
     "d": 1.6,
-    "length": 5.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
     "head_dk": 3.0,
-    "head_k": 1.6,
+    "head_k": 0.96,
     "clearance_d": 1.8,
     "into": "through",
     "side": "both",
-    "cbore_d": 3.4,
-    "cbore_depth": 1.6,
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
     "grip": 4.0
    }
   },
@@ -1291,11 +1451,11 @@
   },
   {
    "id": "f_sw0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    34.5,
-    -31.1,
-    31.6
+    36.0,
+    -34.3799,
+    32.4568
    ],
    "dir": [
     -1,
@@ -1308,21 +1468,27 @@
    ],
    "threads_into": "nut_sw_0",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
+   "access_before": [
+    "shell",
+    "battery"
+   ],
    "reason": "switch flange pulled flat on the inside of the plate",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "nut",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.5,
     "nut": "hex",
     "nut_std": "ISO 4032",
@@ -1330,17 +1496,17 @@
     "nut_m": 1.6,
     "nut_pocket_af": 4.05,
     "nut_z": 4.5,
-    "nut_fit": "press",
+    "nut_fit": "surface",
     "nut_entry": "axial"
    }
   },
   {
    "id": "f_sw1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    34.5,
-    -46.1,
-    31.6
+    36.0,
+    -48.6201,
+    27.7432
    ],
    "dir": [
     -1,
@@ -1353,21 +1519,27 @@
    ],
    "threads_into": "nut_sw_1",
    "tool": "hex1.3",
-   "head": "button",
+   "head": "countersunk",
    "removable": true,
+   "access_before": [
+    "shell",
+    "battery"
+   ],
    "reason": "switch flange pulled flat on the inside of the plate",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
     "clearance_d": 2.4,
     "into": "nut",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
     "grip": 4.5,
     "nut": "hex",
     "nut_std": "ISO 4032",
@@ -1375,7 +1547,7 @@
     "nut_m": 1.6,
     "nut_pocket_af": 4.05,
     "nut_z": 4.5,
-    "nut_fit": "press",
+    "nut_fit": "surface",
     "nut_entry": "axial"
    }
   }
@@ -1466,8 +1638,17 @@
   {
    "a": "weapon",
    "b": "drum_core",
-   "method": "interlock",
-   "reason": "urethane cast round the core between its two flanges and over three key ribs that carry the torque"
+   "method": "press_fit",
+   "reason": "cast round the core and shrunk on it, over three key ribs that carry the torque; flange right, driven ring left",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "drum_pulley",
+   "b": "drum_core",
+   "method": "press_fit",
+   "reason": "driven ring pressed and bonded on the core's left end, against the cast skin",
+   "interference_mm": 0.05
   },
   {
    "a": "drum_core",
@@ -1479,8 +1660,22 @@
   {
    "a": "axle_nut",
    "b": "axle",
-   "method": "screw",
-   "reason": "M3 nyloc-height nut on the bolt end clamps ring, core and ring together"
+   "method": "glue",
+   "reason": "M3 nut run down the bolt's own thread and threadlocked; clamps ring, core and ring together"
+  },
+  {
+   "a": "axle_shim_r",
+   "b": "axle",
+   "method": "press_fit",
+   "reason": "shim clamped between the bearing's inner ring and the axle",
+   "interference_mm": 0.01
+  },
+  {
+   "a": "axle_shim_l",
+   "b": "axle",
+   "method": "press_fit",
+   "reason": "shim clamped between the bearing's inner ring and the axle nut",
+   "interference_mm": 0.01
   },
   {
    "a": "weapon_motor_stator",
@@ -1495,8 +1690,16 @@
    "reason": "the motor's own shaft runs in its own two ball bearings"
   },
   {
-   "a": "motor_pulley",
+   "a": "weapon_shaft",
    "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the GR1507's own shaft, pressed into its bell at the factory",
+   "interference_mm": 0.02,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_pulley",
+   "b": "weapon_shaft",
    "method": "press_fit",
    "reason": "pulley pressed on the 5 mm motor shaft with retaining compound",
    "interference_mm": 0.05
@@ -1509,7 +1712,7 @@
    "interference_mm": 0.05
   },
   {
-   "a": "weapon_motor_can",
+   "a": "weapon_shaft",
    "b": "motor_bearing",
    "method": "shaft",
    "reason": "outer end of the 5 mm motor shaft runs in the plate's bearing, so belt pull does not bend it"
@@ -1522,7 +1725,7 @@
   },
   {
    "a": "belt",
-   "b": "drum_core",
+   "b": "drum_pulley",
    "method": "interlock",
    "reason": "stretched O-ring sits in the drum's left end groove and slips before the motor is hurt"
   },
@@ -1620,6 +1823,20 @@
    "kind": "motor",
    "slack_mm": 8,
    "count": 3
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "drive_r",
+   "b": "hub_r",
+   "max_depth_mm": 0.4,
+   "reason": "the hub's D-flat sits pressed on the shaft's flat"
+  },
+  {
+   "a": "drive_l",
+   "b": "hub_l",
+   "max_depth_mm": 0.4,
+   "reason": "the hub's D-flat sits pressed on the shaft's flat"
   }
  ],
  "teardown": [
