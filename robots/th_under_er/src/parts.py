@@ -168,7 +168,7 @@ def tub():
         return (tail or abs(q.Z - P.BODY_BOT) < EPS) and abs(e.tangent_at(0.5).Z) < EPS
 
     body = round_inside(body, root)
-    ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
+    ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_TOP, lx, ly)          # full height: the lock pin can never touch a wire
     ribs += bay_ribs(P.WESC_AT, P.WESC_SIZE)
     body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
     pocket = box(stop, P.END_X - P.GM_END_WALL, -hw, hw, -P.GM_HALF_H - P.GM_FLOOR_GAP, P.CAV_TOP + 1)
@@ -182,7 +182,7 @@ def tub():
     body -= pocket_box(bx - sx, bx + sx, by - sy, by + sy, P.BAT_FLOOR, P.CAV_BOT + EPS)
     body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
     body += skid_key(0, P.KEY_H)
-    body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP, lx, ly)
+    body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP + 1, lx, ly)
 
     def corner(e):
         return e.geom_type == bd.GeomType.LINE and abs(e.position_at(0.5).Z - P.LEAD_Z) < EPS
