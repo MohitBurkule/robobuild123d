@@ -55,7 +55,7 @@ def parts():
         ]
     if P.FRONT == "aws76":
         out += [_made("wedge", "wedge", "nylon", label="Bolt-on wedge over the full width, notched for the disc", print_orientation="+y", **fdm),
-                _made("blade", "wedge", "polycarbonate", "milled", CLEAR, "Clear blade along the ramp, down to the floor", stock="2 mm polycarbonate sheet", parent="wedge")]
+                _made("blade", "wedge", "polycarbonate", "milled", CLEAR, "Clear blade along the ramp, down to the floor", stock="1.5 mm polycarbonate sheet", parent="wedge")]
     motor = [P.WM_X, P.AXLE_Y, P.AXLE_Z]
     child = [P.WM_X, 0.0, 0.0]
     why = "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)"

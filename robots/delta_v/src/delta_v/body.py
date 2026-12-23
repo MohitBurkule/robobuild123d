@@ -15,7 +15,8 @@ PAD = P.FOOT / 2 + 0.2
 BIG = 60.0
 STUB = 1.2                         # foot of a lid screw column that stays on the floor
 COL_Z = 6.5                        # where the lid screw columns leave the wall
-SEAT_R = 1.05
+SEAT_R = 1.1
+SIDE_ROOF_R = 1.02                 # unequal to its neighbours, or the corner patch comes out broken
 OPEN_R = 1.2
 PIN_R = 1.25                       # hole for the 2.4 mm pit pin
 OPEN_DEPTH = 3 * P.SKIN            # deep enough to pass through the sloped skin
@@ -230,7 +231,10 @@ def _low_plate_block(cavity):
 
 
 def _round_roof(cavity):
-    """Inside corner between the slot walls and the underside of the facet skin."""
+    """Inside corners of the slot walls and of the outer walls with the underside of the facet skin."""
+    side = P.TUB_HALF_W - P.WALL
+    outer = [e for e in cavity.edges() if all(abs(abs(v.X) - side) < TOL for v in e.vertices()) and min(abs(e.tangent_at(0.5).Y), abs(e.tangent_at(0.5).Z)) > AIR]
+    cavity = cavity.fillet(SIDE_ROOF_R, outer)
     wall = P.SLOT_HALF + P.WALL
     rim = [e for e in cavity.edges() if all(abs(abs(v.X) - wall) < TOL for v in e.vertices()) and min(abs(e.tangent_at(0.5).Y), abs(e.tangent_at(0.5).Z)) > AIR
            and e.center().Y > P.Y_CREST - P.WALL and e.center().Z > P.WHEEL_R]

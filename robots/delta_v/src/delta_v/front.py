@@ -7,13 +7,15 @@ import math
 import build123d as bd
 
 from . import params as P
-from .cad import box, circ, flip, rect, rounded, yz, yz_sketch
+from .cad import box, circ, cyl, flip, rect, rounded, yz, yz_sketch
 
 X0, X1 = P.SLOT_HALF, P.HALF_W
 FORK_BOX = 1.75                    # half width of the solid block round a fork
 POCKET_R = 1.95                    # M2 button head and driver
 ROOM_R = 1.12                      # inside corners of the pod
 FORK_FILLET = 0.3                  # inside corners of the cut strip
+KEY_R = 1.1                        # round key along the edges of a fork slot
+TAIL_R = 1.0                       # front corner of the fork tail
 FORK_G = 0.12                      # air round a fork in its slot
 FORK_LAND = 0.5                    # blunt edge at the fork tip
 BARB_L, BARB_NECK = 7.4, 0.8       # barb length and the step behind it
@@ -27,7 +29,7 @@ BLADE_CORNER = 3.0                 # front corners of the blade: a square corner
 BLADE_LAND, BLADE_GAP = 1.2, 0.05
 WIDE_ROOF_R = 1.05                 # room corner over the screw heads of the wide wedge, stays clear of the driver
 BOSS_HALF = 2.9                    # solid block round a blade screw
-POCKET_END = 18.3                  # the wide wedge is hollow from below up to here
+POCKET_END = 19.4                  # the wide wedge is hollow from below up to here
 STEP_R, STEP_BEVEL = 1.08, 0.75    # round corner of the blade step, bevel of the blade that clears it
 NOSE_MIN = 1.0                     # blunt nose of the wide wedge under the blade
 TOE_Z, TOE_Y = 0.4, 17.0           # the nose dips this low from here on, so it backs the blade almost to its tip
@@ -55,6 +57,8 @@ def fork_outline():
 
 def build_fork():
     sk = bd.make_face(bd.Polyline(*fork_outline(), close=True))
+    tail = [v for v in sk.vertices() if abs(v.X - P.FORK_TAIL_L) < TOL and abs(v.Y - P.FORK_TAIL) < TOL]
+    sk = bd.fillet(tail, TAIL_R)
     sk = bd.offset(bd.offset(sk, FORK_FILLET, kind=bd.Kind.INTERSECTION), -FORK_FILLET, kind=bd.Kind.ARC)
     return yz_sketch(sk, -P.FORK_T / 2, P.FORK_T / 2)
 
@@ -64,6 +68,13 @@ def _fork_slot(x, g=FORK_G):
     h, y0, (ye, y1) = P.FORK_T / 2 + g, -1.0, FORK_EXIT
     ze = P.FORK_AT[1] - ye * math.sin(math.radians(P.FORK_PITCH))     # reaches the slot, so no thin web is left
     slot = box(-h, h, y0, y1, -g, P.FORK_BARB + g) + box(-h, h, y0, P.FORK_TAIL_L + g, -g, P.FORK_TAIL + g)
+    front = [e for e in slot.edges().filter_by(bd.Axis.X) if abs(e.center().Y - P.FORK_TAIL_L - g) < TOL and abs(e.center().Z - P.FORK_TAIL - g) < TOL]
+    slot = slot.fillet(TAIL_R + g, front)
+    # a round key along every closed edge of the slot: no notch where the horn or pod is bent
+    dz = math.sqrt(KEY_R ** 2 - h ** 2)
+    slot += cyl(KEY_R, (0, y0, dz - g), (0, ye, dz - g)) + cyl(KEY_R, (0, y0, P.FORK_BARB + g - dz), (0, ye, P.FORK_BARB + g - dz))
+    end = (0, P.FORK_TAIL_L + g - dz, P.FORK_TAIL + g - dz)
+    slot += cyl(KEY_R, (0, y0, end[2]), end) + bd.Pos(*end) * bd.Sphere(KEY_R)
     return bd.Pos(x, *P.FORK_AT) * bd.Rot(-P.FORK_PITCH, 0, 0) * slot + box(x - h, x + h, ye, y1, 0, ze)
 
 
