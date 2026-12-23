@@ -95,6 +95,7 @@ def _parts(recs):
 
 INSERT_L = 3.0
 CLUSTER, MASS_LIMIT, FOOTPRINT = 2, 150.0, 150.0
+WIRE_DROP, WIRE_IN = 1.8, 10.0  # motor wires: below the battery top, distance from the middle where they pass the skirt
 SLACK, POWER_AWG, MOTOR_AWG = 8, 24, 28
 PRESS_FIT, D_FLAT_DEPTH = 0.1, 0.6
 
@@ -136,12 +137,20 @@ def spec():
         ]
         overlap.append({"a": f"motor_{s}", "b": f"hub_{s}", "max_depth_mm": D_FLAT_DEPTH,
                         "reason": "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto"})
+    def lane(side):
+        """Motor wire: beside the battery, inwards under the skirt, then low behind the rear wall and up to
+        the terminals, hidden from above and behind."""
+        s, z = SIDES[side], ch.BAT_TOP - WIRE_DROP
+        y = P.DECK_REAR + P.SKIRT_T / 2
+        return [[s * (ch.BAT[0] / 2 + ch.FENCE_T + 1), y + WIRE_DROP, z], [s * WIRE_IN, y, z],
+                [s * WIRE_IN, 0, P.AXLE_Z - ch.MOTOR_HALF_Z]]
+
     wire = lambda i, a, b, kind, awg, via: {"id": i, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": SLACK, "via": via}  # noqa: E731
     wires = [
         wire("w_bat_sw", "battery.xt30", "switch.in", "power", POWER_AWG, []),
         wire("w_sw_esc", "switch.out", "esc.bat", "power", POWER_AWG, []),
-        wire("w_ml", "esc.m2", "motor_l.terminals", "motor", MOTOR_AWG, []),
-        wire("w_mr", "esc.m1", "motor_r.terminals", "motor", MOTOR_AWG, []),
+        wire("w_ml", "esc.m2", "motor_l.terminals", "motor", MOTOR_AWG, lane("l")),
+        wire("w_mr", "esc.m1", "motor_r.terminals", "motor", MOTOR_AWG, lane("r")),
     ]
     photo = lambda n: {"image": f"reference/{SLUG}.{n}.webp", "mask": f"reference/{SLUG}.{n}_mask.png", "view": "iso",  # noqa: E731
                        "approximate": True}
