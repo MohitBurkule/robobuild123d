@@ -72,6 +72,7 @@ def sample(spec_path, min_frac=0.03, parts=None, debug=None):
     from . import spec as spec_mod
     from . import world as world_mod
     from .checks import likeness as L
+    from .checks import photobuild
     from .checks import photocam as pc
     from .checks import reference as ref
 
@@ -86,6 +87,9 @@ def sample(spec_path, min_frac=0.03, parts=None, debug=None):
     acc, notes, total = {}, [], 0
     for e in ref.entries(s):
         if not (e.get("mask") and e.get("image")):
+            continue
+        if not photobuild.is_own(s, L._refjson(s), Path(e["image"]).name):
+            notes.append(f"{e['image']}: skipped, it shows another build")
             continue
         mask = ref.load_mask(base / e["mask"])
         iou, cam = pc.best(pc.Search(T, mask), pc.windows(*L.photo_view(L._refjson(s), e)))
