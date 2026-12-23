@@ -60,7 +60,7 @@ def _is_inside_corner(shape, edge, eps=0.05, n=8):
     return sum(shape.is_inside(q) for q in pts) > n / 2 + 1
 
 
-def round_inside(shape, pick, radius=P.INNER_R):
+def round_inside(shape, pick, radius=P.ROOT_R):
     """Fillet the inside corners `pick(edge)` accepts: all at once, else halve the set until the edges OpenCascade cannot
     round are alone; those try half the radius, then stay sharp and the verifier names them."""
     mids = [e.position_at(0.5) for e in shape.edges() if e.length > 4 * EPS and pick(e) and _is_inside_corner(shape, e)]
@@ -171,13 +171,13 @@ def tub():
     ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
     ribs += bay_ribs(P.WESC_AT, P.WESC_SIZE)
     body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
-    pocket = box(stop, P.END_X - P.WALL, -hw, hw, -P.GM_HALF_H - P.GM_FLOOR_GAP, P.CAV_TOP + 1)
+    pocket = box(stop, P.END_X - P.GM_END_WALL, -hw, hw, -P.GM_HALF_H - P.GM_FLOOR_GAP, P.CAV_TOP + 1)
     pocket = bd.fillet(pocket.edges() - pocket.faces().sort_by(bd.Axis.Z)[-1].edges(), P.GM_POCKET_R)
     slot = bd.fillet(rect(stop - P.GM_STOP_T - 1, stop + P.GM_STOP_T + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2).vertices(), P.INNER_R)
     slot = plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
     pocket += bd.fillet(slot.faces().sort_by(bd.Axis.Z)[0].edges(), P.INNER_R - 2 * EPS)
-    pocket += cylx(P.GM_BOSS_R, P.END_X - P.WALL - 1, P.END_X + 1)
-    pocket += box(P.END_X - P.WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
+    pocket += cylx(P.GM_BOSS_R, P.END_X - P.GM_END_WALL - 1, P.END_X + 1)
+    pocket += box(P.END_X - P.GM_END_WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
     body -= both(pocket)
     body -= pocket_box(bx - sx, bx + sx, by - sy, by + sy, P.BAT_FLOOR, P.CAV_BOT + EPS)
     body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
