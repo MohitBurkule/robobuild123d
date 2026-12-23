@@ -1,12 +1,11 @@
+# Relativity: what was hard
 
-## Relativity (round 9)
-- Likeness: FAIL (silhouette IoU 0.62/0.67/0.75 vs 0.80; weapon width passes). Verify/fasteners not run (told to focus on look only).
-- Generator hspin_bar puts the bar on top with a bridge and wedge; I hand-edited the spec (edit script not kept): removed bridge/wedge/lock plate, hung the bar under the nose, clipped chassis with an outline prism because wedge hinge knuckles floated outside the outline.
-- Missing: intent options for under-nose bar, no wedge/bridge, taller rear side walls, open wheel bays (photo has them); `front=none` unsupported.
-- `robot` CLI silently skips subcommands on ImportError and a stray PYTHONPATH install exists; run from repo root.
-
-## Round 2
-- Merged dev. kit.py only does box/ramp bodies, no pointed plan outline, so I kept the hand-edited gen spec. Likeness still FAIL (3 silhouette blockers).
-- diff-photo (read by hand, no key): top lid looks missing/open tray in the model (chassis_top intersect clip likely the cause), blade too small and lacks crescent tips, nose not rounded, rear side walls/wheel pods missing, floating bolts.
-- Round 2 fixes: replaced chassis with one solid ruled loft (pointed rounded nose, spline:false is essential, default loft splines into a blob), restored lid, crescent blade under nose, removed bolts/inserts. Scores: aws76 0.81 PASS, aws72 0.67, aws74 0.67 FAIL. Still: rear third, photo has stepped open rear pods.
-- Round 3: added handle bar, eyes, rear side walls, hub disc, bigger hooked blade, longer rear. aws76 0.84 pass, aws72 0.66, aws74 0.65 fail. Still differs: wheel pods, bolts cluster, colour, tool orientation.
+- The first model was a generated bar spinner with wheels. It was dropped and rebuilt from a solve of the photo cameras.
+- The automatic labels were wrong: 2 wheels (it is a shufflebot), weapon half the robot's width (it is about 0.9), and AWS 74
+  seen from the left (it is the right). The evidence is next to each value in `REFERENCE.json`.
+- One static blade pose cannot match three photos, so AWS 74 and 76 have their own spec with the blade turned.
+- Filleting the finished tub crashed or hung OCC. Rounds are made on simple oversize pieces, then joined.
+- Rounds that end exactly flush with a face leave hair-thin edges and open meshes. Ease the outer corner first and let the
+  round run past the face before clipping.
+- A one-piece camshaft cannot take the feet. Three keyed eccentrics per side can, and the whole unit drops in from above.
+- The blade hangs on the motor only, as on the real robot. That is a weak point against side hits.

@@ -9,6 +9,10 @@
   "robot": "Relativity (Jake Randell, AWS 67-76)",
   "source": "https://aws.fandom.com/wiki/Relativity"
  },
+ "reference_copy": {
+  "robot": "Relativity",
+  "source": "AWS wiki photos of AWS 72, 74 and 76: blade and hub hang on the outrunner's bell under the nose, with nothing below them"
+ },
  "parts": [
   {
    "id": "tub",
@@ -281,7 +285,7 @@
     0,
     0
    ],
-   "shaft_of": "weapon_motor_can",
+   "shaft_of": "weapon_motor_stator",
    "rotates_with": "weapon",
    "parent": "blade",
    "label": "the 1806's 2 mm shaft, long version up to the nose bearing"
@@ -317,7 +321,8 @@
     0,
     90,
     45.0
-   ]
+   ],
+   "motor_shaft_extended": true
   },
   {
    "id": "nose_bearing",
