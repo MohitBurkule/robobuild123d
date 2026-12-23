@@ -1,5 +1,7 @@
 # Recycler (Recycler 5): full rebuild description from reference photos
 
+> The model is built by `make_spec.py`. Where this description and the model differ, STRUGGLES.md says why.
+
 Source photos (in `robots/recycler/reference/`):
 - `recycler.aws65.webp` (524 × 374 px): a **pit snapshot on a wooden table**. Front view from slightly to the robot's right and about **30° above horizontal**. The drum is nearest the camera. Low resolution and slightly blurred. **Green "Recycler 5" lettering** on the lid. The drum carries **5 thin silver bands**.
 - `recycler.aws66.webp` (366 × 274 px, very low resolution): a pit snapshot on an **orange table**. Front view from slightly to the robot's left, about **35° above horizontal**. **White "Recycler 5" lettering**. The drum bands look **flush rings** (4 visible), not hooks. Other robots' parts appear at the bottom left and bottom right; ignore them.

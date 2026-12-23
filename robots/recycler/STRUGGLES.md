@@ -12,3 +12,11 @@
 
 ## Round 3
 - Lowered drum, smaller wheels, added servo block, label plate, axle stub. IoU 0.74 (worse than r2 0.78 which had a taller body); mirroring y did not help (matcher picks mirrored rear view either way). Likeness FAIL (silhouette). Still missing: ring bands, pink wheels, caster, stepped top.
+
+## Rebuild from the photos (make_spec.py replaces kit.json)
+- Drum: a 1.5 mm motor shaft cannot carry the drum, so it runs on its own 4 mm titanium shaft in two MR84ZZ bearings. A printed TPU sleeve couples it to the motor, so the motor bearings see no hits. This is our choice; the photos do not show the inside.
+- Four steel hook plates as in aws67. aws65 shows an older build with five bands.
+- Lettering left off: 3.6 mm letters gave 0.17 to 0.6 mm walls, too thin to print. Paint it on, as on the real robot.
+- `blend.py`: three equal fillets meeting in a corner gave open meshes. Rounding the upright edges 15 % larger first, then retrying with slightly different radii, closes them.
+- Only aws67 is scored for likeness. The wood and orange backgrounds of aws65 and aws66 gave no usable outline.
+- Rerun `make_spec.py` rather than editing spec.json: it also refills the screw hole records.
