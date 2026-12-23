@@ -38,11 +38,11 @@ def _gap(a, b, near):
     try:
         return measure.min_gap(a, b, near)
     except Exception:
-        import trimesh
+        from . import meshq
         if not measure.aabb_overlap(a.aabb, b.aabb, near):
             return float("inf")
-        d = min(float(np.min(trimesh.proximity.closest_point(b.mesh, a.mesh.vertices)[1])),
-                float(np.min(trimesh.proximity.closest_point(a.mesh, b.mesh.vertices)[1])))
+        d = min(float(np.min(meshq.distance(b.mesh, a.mesh.vertices))),
+                float(np.min(meshq.distance(a.mesh, b.mesh.vertices))))
         return d if d < near else float("inf")
 
 
