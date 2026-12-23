@@ -104,6 +104,15 @@ def motor_half(part) -> bool:
     return whole is not None and whole.kind == "weapon_motor"
 
 
+def fitted_later(spec, f):
+    """(parts fitted after this screw is driven, wrong entries) from its `access_before`. The first is empty when any entry
+    is wrong: a part the screw clamps or threads into, or one that does not exist."""
+    listed = set((getattr(f, "_extra", None) or {}).get("access_before") or [])
+    clamped = {*(f.through or []), f.threads_into}
+    bad = [x for x in listed if x in clamped or spec.part(x) is None]
+    return (set() if bad else listed), bad
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out, good = [], 0
@@ -121,13 +130,11 @@ def run(ctx):
         dr = dr / np.linalg.norm(dr)
         at = np.asarray(f.at, float)
         own = w.body(f.id)
-        before = set(getattr(f, "_extra", {}).get("access_before") or [])
-        bad_before = [x for x in before if x in set(f.through or []) | ({f.threads_into} if f.threads_into else set()) or r.spec.part(x) is None]
+        before, bad_before = fitted_later(r.spec, f)
         if bad_before:
             out.append(fail("fastener.access_order", G, BLOCKER, "Screw driven before parts it passes through",
                             f"`{f.id}` declares `access_before` {sorted(bad_before)}, but it passes through / threads into them (or they do not exist).")
                        .on(f.id, *[x for x in bad_before if r.spec.part(x) is not None]))
-            before = set()
         elif before:
             out.append(ok("fastener.access_order", G, "Screw driven before later parts",
                           f"`{f.id}` is driven before {', '.join(sorted(before))} are fitted (declared order); those parts do not block its driver."))
