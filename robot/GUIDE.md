@@ -210,7 +210,12 @@ build --hypothesis` that matches the weapon, `robot mask reference/<p> reference
 REFERENCE.json (collector only): {robot_type, wheels, weapon: {kind disc|drum|bar|lifter|flipper|wedge, axis x|y|z,
 position front|middle|rear, width_frac, teeth}, photos: [usable files], mask_thr: {file: thr}, crop: {file: [x0,y0,x1,y1] 0..1}}. Use the
 `robot mask ... --thr T --crop x0,y0,x1,y1` the file gives. Busy floor: `--textured` (wood, carpet) or `--cut` (glossy wood,
-glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A black robot on a black table has no outline to
+glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. When another object touches the robot
+(a neighbour robot, a box), name it: `not_robot` {file: [{"what": "neighbour robot", "poly": [[x, y], ...]}]}, a rough polygon in
+fractions 0..1 of the whole photo, then `robot mask --cut`. Draw it round the other object only: `likeness.not_robot` blocks a polygon
+that cuts through the robot. When a wheel sits near the photo's edge or the floor has the robot's colours, name the floor all round
+the robot too, a little way off it. When the photo shows a joint moved, turn it for that photo: `pose` {file: {"flipper": 68}}, an angle inside
+the joint's min..max. A black robot on a black table has no outline to
 read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
@@ -477,7 +482,7 @@ python3 -m robot gen layouts hspin_bar -k 3           # or the layout problem of
 - **Modules unplug** (`disasm.wire_cut`): a wire that crosses a `modules` boundary needs `connector` (bullets on the
   weapon phases), or removing the module means desoldering.
 - **Switch OFF direction** (`electrical.switch_direction`): declare `off_dir` on every switch (missing = warning, wrong = blocker); OFF must be the outward
-  (pulled) direction through the face it sits in.
+  (pulled) direction through the face it sits in. A catalogue slide switch lying flat in a face may declare its sideways throw instead.
 - **Reference notes stay current** (`reference.doc_consistency`): `reference_doc: {path, must_mention, must_not_mention}`
   names the parts the write-up must describe and the retired ones it must no longer claim.
 
