@@ -145,7 +145,7 @@
    "print_orientation": "+x"
   },
   {
-   "id": "ink_white",
+   "id": "ink_eye_a",
    "kind": "other",
    "material": "abs",
    "process": "fdm",
@@ -153,7 +153,7 @@
     "type": "model",
     "file": "src/build_steve.py",
     "params": {
-     "part": "ink_white"
+     "part": "ink_eye_a"
     }
    },
    "at": [
@@ -167,7 +167,34 @@
     0.0
    ],
    "color": "#f4f4f0",
-   "label": "devil sticker, white (multi-colour print)",
+   "label": "devil sticker, eye_a (multi-colour print)",
+   "fused_with": "plate",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "ink_eye_b",
+   "kind": "other",
+   "material": "abs",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_steve.py",
+    "params": {
+     "part": "ink_eye_b"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f4f4f0",
+   "label": "devil sticker, eye_b (multi-colour print)",
    "fused_with": "plate",
    "print_orientation": "+x"
   },
@@ -460,7 +487,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     -24.4,
-    18.1,
+    18.7,
     8.5
    ],
    "rot": [

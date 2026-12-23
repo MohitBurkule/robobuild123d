@@ -140,7 +140,7 @@ IDLER_X = (-ARM_HALF - 0.6, -ARM_HALF - 5.0)            # post, inner and outer 
 IDLER_NECK, IDLER_HORN, IDLER_R = 2.8, 2.8, 3.8
 
 # --- electronics
-BAT_X, BAT_Y = -(IN_X - 0.6 - BAT_W / 2), WHEEL_Y + MOTOR_W / 2 + RIB + 1.0 + BAT_L / 2
+BAT_X, BAT_Y = -(IN_X - 0.6 - BAT_W / 2), WHEEL_Y + MOTOR_W / 2 + RIB + 1.6 + BAT_L / 2
 ESC_X, ESC_Y = 14.6, SERVO_Y
 SW_X, SW_Y, SW_LIFT = -21.0, 42.0, 1.0
 
@@ -155,7 +155,10 @@ SEAM = 0.25             # plate to nose
 CRADLE_GAP, CRADLE_LOW = 0.15, 1.5
 SHAFT_CLEAR = 0.85
 HOLD_CLEAR = 0.1
-HOLD_W = 3.0
+PEG_R = 2.2
+PLATE_BEVEL = 1.0
+COVE_R, COVE_STEPS = 1.15, 7
+FIL_TIGHT = 1.03        # second try where FIL does not fit
 FENCE_T, FENCE_GAP, FENCE_H = 1.2, 0.25, 3.0
 SW_SLOT = (8.0, 2.8)
 SW_RELIEF = (2.4, 0.4)
@@ -165,13 +168,12 @@ ARM_TAIL = 7.0          # ... and at its rear end
 ARM_WAIST = 14.0        # ahead of the hinge
 ARM_POINTS, ARM_TOP_Y1 = 6, PLATE_Y1 - 4.0
 PAD_L, PAD_T = 17.0, 7.0        # solid pad under the scoop, for the four inserts
-HOOD_T = 1.4
+HOOD_T, HOOD_Z = 1.4, 11.8       # under the swing of the arm's rear end
 STEEP = 1.15            # a little steeper than 45 deg
 NOSE_LAND = 1.0         # flat on the nose ridge behind which the plate butts
 SEAT = PLATE_T + 0.12   # plate underside to tub rim
 GROOVES, GROOVE_W, GROOVE_D = 5, 0.6, 0.6               # PHOTO: rings in the tyre
 WHEEL_HOLES, WHEEL_HOLE_PCR, WHEEL_HOLE_R = 6, 8.2, 3.0
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
-INK, KEY = 0.95, 0.2           # inlay depth, extra key into the plate
+INK, KEY = 0.95, 0.25          # inlay depth, extra key into the plate
 STICKER = (-21.0, 12.0)         # PHOTO: devil sticker on the robot's left half
-EYE_TIE_AT, EYE_TIE = (1.0, 2.6), (4.4, 1.2)

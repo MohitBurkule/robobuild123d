@@ -54,9 +54,13 @@ def outer():
     y0, y1 = P.PLATE_Y1 + P.SEAM, P.NOSE[0]
     slope = (top - P.NOSE[1]) / (y1 - P.PLATE_Y1)
     start = top - P.SEAM * slope
+    # rounded inside corner where the plate butts against the nose, in steps too shallow to be a notch
+    r, n = P.COVE_R, P.COVE_STEPS
+    turns = [math.pi / 2 * k / n for k in range(n + 1)]
+    cove = [(y - r * (1 - math.cos(a)), P.arch_z(y - r * (1 - math.cos(a)), -P.SEAT) + r * (1 - math.sin(a))) for y, a in ((y0, a) for a in turns)]
     body = prism([(P.REAR_Y, P.BELLY_Z), (y0, P.BELLY_Z), (y0, P.TALL), (P.REAR_Y, P.TALL)], -P.HALF_W, P.HALF_W) & under_arch(-P.SEAT)
     nose = prism([(y0 - P.WALL, P.BELLY_Z), (y1, P.BELLY_Z), P.NOSE, (y0 + P.NOSE_LAND, start - P.NOSE_LAND * slope),
-                  (y0, start - P.NOSE_LAND * slope), (y0, P.arch_z(y0, -P.SEAT)), (y0 - P.WALL, P.arch_z(y0 - P.WALL, -P.SEAT))], -P.HALF_W, P.HALF_W)
+                  (y0, start - P.NOSE_LAND * slope), *cove, (y0 - P.WALL, P.arch_z(y0 - P.WALL, -P.SEAT))], -P.HALF_W, P.HALF_W)
     return body + nose
 
 
@@ -65,8 +69,8 @@ def cavity():
     slope = (P.arch_z(P.PLATE_Y1) - P.NOSE[1]) / (P.NOSE[0] - P.PLATE_Y1)
     main = box(-P.IN_X, P.IN_X, P.REAR_Y + P.WALL, y0, P.FLOOR_Z, P.TALL)
     z1 = P.NOSE[1] + P.WALL * slope - roof
-    front = prism([(y0 - 1, P.FLOOR_Z), (y1, P.FLOOR_Z), (y1, z1), (y0 + 1, z1 + (y1 - y0 - 1) * slope),
-                   (y0 - 1, z1 + (y1 - y0 - 1) * slope)], -P.IN_X, P.IN_X)
+    cap = P.arch_z(P.PLATE_Y1, -P.SEAT) - P.WALL      # keeps a full wall under the seat of the plate's front edge
+    front = prism([(y0 - 1, P.FLOOR_Z), (y1, P.FLOOR_Z), (y1, z1), (y1 - (cap - z1) / slope, cap), (y0 - 1, cap)], -P.IN_X, P.IN_X)
     return main + front
 
 
@@ -87,7 +91,8 @@ def bosses():
     r, out = P.BOSS_D / 2, None
     for x, y in P.PLATE_SCREWS:
         rear = y < 0
-        ys = (P.REAR_Y + 1, y + r) if rear else (y - r, P.NOSE[0] - 1)
+        lean = P.arch(y, -P.SEAT - P.INSERT_L - P.SCREW_ROOM)[0]      # the bore follows the plate normal
+        ys = (P.REAR_Y + 1, P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP) if rear else (min(y, lean) - r, P.PLATE_Y1)
         b = box(x - r, P.IN_X + P.FUSE, *ys, P.FLOOR_Z - P.FUSE, P.TALL) if x > 0 else box(-P.IN_X - P.FUSE, x + r, *ys, P.FLOOR_Z - P.FUSE, P.TALL)
         out = b if out is None else out + b
     return out & under_arch(-P.SEAT)
@@ -98,16 +103,16 @@ def cradle():
     z0, rib = P.FLOOR_Z - P.FUSE, P.RIB
     y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP
     back, face, bed = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.IN_X + P.FUSE, P.AXLE_Z - P.MOTOR_H / 2 - P.CRADLE_GAP
-    c = box(back - rib, face, y1, y1 + rib, z0, P.HINGE_Z - P.SERVO_W / 2 - P.GAP) + box(back - rib, face, y0 - rib, y0, z0, P.AXLE_Z - 1)
-    for x in (back + 3, P.IN_X - 6):
+    c = box(P.EAR_FACE + P.POST_W - P.FUSE, face, y1, y1 + rib, z0, P.AXLE_Z - 1) + box(back - rib, face, y0 - rib, y0, z0, P.AXLE_Z - 1)
+    for x in (P.EAR_FACE + P.POST_W + 1, P.IN_X - P.POST_T):
         c += box(x, x + rib, y0 - P.FUSE, y1 + P.FUSE, z0, bed)
-    return c + box(back - rib, back, y0 - P.FUSE, y1 + P.FUSE, z0, P.AXLE_Z - P.CRADLE_LOW)
+    return c + box(back - rib, back, y0 - P.FUSE, y1 - 1, z0, P.AXLE_Z - P.CRADLE_LOW)
 
 
 def wire_hood():
     """Shelf between the motor stops: the wires under the open rear end of the arm slot stay covered."""
-    x, top, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP - P.RIB / 2, P.AXLE_Z - P.CRADLE_LOW, P.MOTOR_W / 2 + P.GAP
-    return box(-x, x, P.WHEEL_Y - y, P.WHEEL_Y + y, top - P.HOOD_T, top)
+    x, top, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP - P.RIB / 2, P.HOOD_Z, P.MOTOR_W / 2 + P.GAP
+    return box(-x, x, P.WHEEL_Y - y, P.WHEEL_Y + y - 1, top - P.HOOD_T, top)
 
 
 def idler_post():
@@ -125,7 +130,7 @@ def servo_posts():
     rear, front = P.SERVO_Y - h, P.SERVO_Y + h
     z = P.HINGE_Z + P.SERVO_W / 2 - 1
     x0, x1 = P.EAR_FACE + P.HOLD_CLEAR / 2, P.EAR_FACE + P.POST_W
-    return box(x0, x1, rear - P.POST_T, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
+    return box(x0, x1, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
 
 
 def fence(x, y, sx, sy, h=P.FENCE_H):
@@ -151,8 +156,14 @@ def tub():
     t = outer() - cavity() + (bosses() & outer()) + both(brackets())
     # the arm leaves through the nose
     t -= box(-P.SLOT_HALF, P.SLOT_HALF, P.PLATE_Y1 - P.TALL / 2, P.NOSE[0] + 1, P.BELLY_Z + P.WALL * 2, P.TALL) - box(-BIG, BIG, -BIG, P.PLATE_Y1 - P.WALL, -1, BIG)
-    t = soften(t + servo_posts(), P.FIL)
-    t += both(cradle()) + idler_post() + wire_hood()
+    y = P.MOTOR_W / 2 + P.GAP
+
+    def outside_pocket(p):
+        return abs(p.Y - P.WHEEL_Y) > y + P.FUSE or abs(p.X) < P.MOTOR_X - P.MOTOR_BACK - P.RIB - P.GAP or abs(p.X) > P.IN_X + P.FUSE
+    t += servo_posts() + both(cradle())
+    for r in (P.FIL, P.FIL_TIGHT):
+        t = soften(t, r, outside_pocket)
+    t += idler_post() + wire_hood()
     slot = P.SHAFT_D / 2 + P.SHAFT_CLEAR
     t -= both(x_rod(P.IN_X - 1, P.HALF_W + 1, (P.WHEEL_Y, P.AXLE_Z), slot)
               + box(P.IN_X - 1, P.HALF_W + 1, P.WHEEL_Y - slot, P.WHEEL_Y + slot, P.AXLE_Z, P.TALL))
@@ -168,19 +179,20 @@ def tub():
 
 
 # --------------------------------------------------------------------------------------------------------- plate
-def hold_down(x0, x1, y0, y1, z):
-    return box(x0, x1, y0, y1, z, P.TALL) & under_arch(-P.FUSE)
+def hold_down(x, y, z):
+    """Round peg from the plate down to height z."""
+    return rod((x, y, z), (0, 0, 1), P.PEG_R, P.TALL) & under_arch(-P.FUSE)
 
 
 def plate(ink=True):
     """Green arched top plate with the arm slot; ribs under it clamp motors and battery."""
     shell = under_arch(0) - under_arch(-P.PLATE_T)
     p = shell & box(-P.HALF_W, P.HALF_W, P.REAR_Y, P.PLATE_Y1, 0, P.TALL)
-    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 4, P.WHEEL_Y + P.MOTOR_W / 4
-    x0 = P.MOTOR_X
-    p += both(hold_down(x0, x0 + P.HOLD_W, y0, y1, P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR))
-    r = P.BAT_L / 4
-    p += hold_down(P.BAT_X, P.BAT_X + P.HOLD_W, P.BAT_Y - r, P.BAT_Y + r, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR)
+    y, z = P.arch(P.PLATE_Y1, -P.PLATE_T)       # bevel: clears the rounded corner behind the nose ridge
+    c = P.PLATE_BEVEL
+    p -= prism([(y - c, z - c), (y + 2 * c, z - c), (y + 2 * c, z + 2 * c)], -BIG, BIG)
+    p += both(hold_down(P.MOTOR_X + P.PEG_R, P.WHEEL_Y, P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR))
+    p += hold_down(P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR)
     p = soften(p, P.FIL)
     slot = bd.fillet(bd.Rectangle(2 * P.SLOT_HALF, P.TALL + P.PLATE_Y1 - P.SLOT_Y0).vertices(), P.FIL)
     p -= bd.extrude(bd.Pos(0, (P.TALL + P.PLATE_Y1 + P.SLOT_Y0) / 2, 0) * slot, amount=P.TALL)
@@ -197,25 +209,18 @@ def _sticker_shapes():
     red = bd.Pos(1.0, 3.0) * bd.Ellipse(5.4, 4.2) + bd.Pos(-0.8, -3.0) * bd.Ellipse(3.0, 3.4)
     red = bd.fillet([v for v in red.vertices() if -2 < v.Y < 1], 1.5)
     yellow = bd.offset(red, 1.8) - red
-    eyes = bd.Pos(-1.2, 2.6) * bd.Circle(1.0) + bd.Pos(3.2, 2.6) * bd.Circle(1.0)
-    return {"yellow": yellow, "red": red - eyes, "white": eyes}
+    eyes = bd.Pos(-1.2, 2.6) * bd.Circle(1.4) + bd.Pos(3.2, 2.6) * bd.Circle(1.4)
+    return {"yellow": yellow, "red": red - eyes, "eye_a": bd.Pos(-1.2, 2.6) * bd.Circle(1.4), "eye_b": bd.Pos(3.2, 2.6) * bd.Circle(1.4)}
 # param: end
 
 
-INKS = ("yellow", "red", "white")
+INKS = ("yellow", "red", "eye_a", "eye_b")
 
 
 def sticker(name, key=P.KEY):
     """One colour of the sticker, inlaid flush in the plate and keyed a little into it."""
-    here = bd.Pos(*P.STICKER, 0)
-
-    def layer(shape, v0, v1):
-        return bd.extrude(here * shape, amount=P.TALL) & (under_arch(-v0) - under_arch(-v1))
-    if name != "white":
-        return layer(_sticker_shapes()[name], 0, P.INK + key)
-    # the two eyes hang together under the red so they print as one body
-    ink = layer(_sticker_shapes()[name], 0, P.INK + key)
-    return ink + layer(bd.Pos(*P.EYE_TIE_AT) * bd.Rectangle(*P.EYE_TIE), P.INK, P.INK + key) if key else ink
+    shape = bd.Pos(*P.STICKER, 0) * _sticker_shapes()[name]
+    return bd.extrude(shape, amount=P.TALL) & (under_arch(0) - under_arch(-P.INK - key))
 
 
 # --------------------------------------------------------------------------------------------------------- flipper

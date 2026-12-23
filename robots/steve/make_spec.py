@@ -16,7 +16,7 @@ from steve import params as P  # noqa: E402
 from steve import parts as G  # noqa: E402
 
 GREEN, BLACK, ARM, SILVER, RUBBER = "#0b5a3a", "#16281f", "#34383a", "#c3c7c9", "#3c4244"
-INK_COLORS = {"yellow": "#ecd94f", "red": "#b5483f", "white": "#f4f4f0"}
+INK_COLORS = {"yellow": "#ecd94f", "red": "#b5483f", "eye_a": "#f4f4f0", "eye_b": "#f4f4f0"}
 PLASTIC = "abs"
 SIDES = ((1, "r"), (-1, "l"))
 EXPIRES = " [expires 2028-12-31]"
