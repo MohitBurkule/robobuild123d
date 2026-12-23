@@ -422,6 +422,13 @@ probe tests the function (robot/checks/intent.py has the keys). BLOCKER unless `
   `service.max_removals` (default 8, `disasm.service_depth`). O-rings/elastic belts are not "trapped" when they can be
   stretched over the largest flange within the material limit (nitrile 50 %, viton 30 %; `disasm.elastic_stretch`);
   installed tension is `tension.belt_stretch`.
+- **Gear pairs** (`gear.*`): meshing gears always "collide" when one is turned and the other held, so declare the pair:
+  `"gears": [{"a": "pinion", "b": "wheel", "teeth_a": 12, "teeth_b": 24, "module": 1.0}]`, spur (parallel shafts) or bevel
+  (crossing shafts). Only those two parts leave the one-at-a-time sweeps; the `gears` group turns them together at the tooth
+  ratio instead and blocks on a wrong centre distance (`gear.axes`), clashing teeth or ratio (`gear.clash`), teeth that do
+  not reach (`gear.engage`), and a weapon `reduction` that is not driven / driving teeth (`gear.ratio`). A declared pair also
+  carries torque from motor to weapon (`kin.torque_path`). Build the teeth with `robot.cad.gears.spur` / `bevel`: one member
+  with a tooth on its local +x axis, the other with `gap=True`.
 - **Coverage** (`coverage.uncovered`, WARNING): lists any part kind only generic checks touch, made parts with no
   material/process, rotating parts of a kind no balance/clearance check knows, and part pairs within 0.5 mm with no
   declared relation (screw, connection, allow_overlap, parent/fused/cover, captive pocket, belt/pulley, tyre/rotating group).

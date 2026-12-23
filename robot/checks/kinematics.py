@@ -18,6 +18,7 @@ import numpy as np
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
+from . import gears
 
 G = "kinematics"
 SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater")
@@ -512,6 +513,7 @@ class Kin:
         self.bearing_links = {}  # bearing -> list of (partner, how)
         self.shaft_links = []  # (a, b) connections with method shaft
         self.belt_pulleys = {}
+        self.gear_pairs = gears.meshed(spec)
         # connections
         for c in spec.connections:
             if c.a not in self.parts or c.b not in self.parts or c.a == c.b:
@@ -1228,7 +1230,7 @@ def bearings_checks(k):
 
 
 def torque_path(k):
-    k.check("kin.torque_path", "Every weapon is driven", "A motor rotor reaches every weapon group directly or through a belt.")
+    k.check("kin.torque_path", "Every weapon is driven", "A motor rotor reaches every weapon group directly, through a belt or a declared gear pair.")
     k.check("kin.torque_friction", "Weapon drive is keyed", "Torque reaches the weapon through keys, pins, screws or flats.")
     for g in k.rgroups.values():
         g.driven = bool(g.rotors)
@@ -1241,6 +1243,11 @@ def torque_path(k):
                 for g in gs:
                     if not g.driven:
                         g.driven = changed = True
+        for pair in k.gear_pairs:
+            gs = [k.rot(p) for p in pair]
+            if None not in gs and any(g.driven for g in gs) and not all(g.driven for g in gs):
+                for g in gs:
+                    g.driven = changed = True
     k.check("drive.coverage", "Every wheel is driven", "Each wheel reaches a motor through shafts, rigid hubs or belts on rotating pulleys.")
     k.check("kin.pulley_coaxial", "Pulleys are coaxial with their wheels", "Each pulley's axis matches its rotating group's axis.")
     for g in k.rgroups.values():
@@ -1265,8 +1272,8 @@ def torque_path(k):
                                              "set `driven: false` only for a deliberate dead wheel.")
         if g.cls == "weapon" and not g.driven:
             k.bad("kin.torque_path", BLOCKER, "Weapon is not driven",
-                  f"No motor rotor is joined to {label(g)} (and no belt links it to one).", sorted(g.members),
-                  fix="Join the weapon hub to the motor bell/shaft (screws, dowels, key) or add a belt to a driven pulley.")
+                  f"No motor rotor is joined to {label(g)} (and no belt or `gears` pair links it to one).", sorted(g.members),
+                  fix="Join the weapon hub to the motor bell/shaft (screws, dowels, key), add a belt to a driven pulley, or declare the gear pair in `gears`.")
         if g.cls != "weapon" or not g.rotors:
             continue
         best = None
@@ -1577,7 +1584,14 @@ def sweeps(k):
                 if b is None or m in ex or not measure.aabb_overlap(box, b.aabb, 0.4):
                     continue
                 Q = b.surface(0.5 if not k.r.fast else 1.0)[0]
-                depth, gap = sw.classify(Q, 0.4)
+                mates = {x for pair in k.gear_pairs if m in pair for x in pair} & set(g.members)
+                sm = sw
+                if mates:  # meshing teeth are judged by the gears group; the rest of g is swept as usual
+                    rest = [o.surface(k.h)[0] for o in bodies if o.id not in mates]
+                    if not rest:
+                        continue
+                    sm = Sweep(np.vstack(rest), g.axis[0], g.axis[1])
+                depth, gap = sm.classify(Q, 0.4)
                 i = int(np.argmax(depth))
                 if depth[i] > 0.2:
                     k.bad("kin.sweep_rotating", BLOCKER, "Two rotating groups collide",
