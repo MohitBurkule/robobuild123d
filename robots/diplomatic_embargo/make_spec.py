@@ -1,0 +1,34 @@
+"""Writes spec.json (AWS 76 build). Run from the repo root: python3 robots/diplomatic_embargo/make_spec.py"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "src"))
+from embargo import params as P  # noqa: E402
+from embargo.fasteners import screws  # noqa: E402
+from embargo.screws import records  # noqa: E402
+from embargo.speckit import Kit, r  # noqa: E402
+
+K = Kit(P, "src/build_embargo.py")
+
+parts = [K.printed("tub", "tub", "structure", P.BLACK, "one-piece tub: wheel pods, three fork cradles, motor and battery ribs"),
+         K.printed("lid", "lid", "armor", P.SPARKLE, "flat inset lid, tongues close the axle slots", "-z")]
+joints = [("hinge_pin", "tub", "press_fit", "pin pressed through six cheeks carries the fork loads in double shear; pod nose stops it")]
+for i, x in enumerate(P.FORK_XS):
+    parts.append(K.printed(f"fork_{i}", "fork", "other", P.BLACK, "free-hinged printed fork", "+x", at=r(x, 0, 0), joint={
+        "kind": "revolute", "axis": [1, 0, 0], "pivot": r(x, P.HINGE_Y, P.HINGE_Z), "min": P.FORK_DOWN, "max": P.FORK_UP, "default": 0}))
+    parts.append({"id": f"tip_{i}", "kind": "other", "material": "aluminium", "process": "cnc", "shape": K.model("fork_tip"),
+                  "parent": f"fork_{i}", "at": r(0, 0, 0), "rot": r(0, 0, 0), "color": P.ALU,
+                  "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"})
+    joints += [(f"fork_{i}", "hinge_pin", "shaft", "knuckle turns on the steel pin between two cheeks so the tip follows the floor"),
+               (f"tip_{i}", f"fork_{i}", "screw", "tang fills the slot of the fork, one cross screw stops it sliding out", True)]
+parts.append({"id": "hinge_pin", "kind": "pin", "material": "steel", "process": "bought", "stock": "2 mm steel rod", "shape": K.model("hinge_pin"),
+              "at": r(0, P.HINGE_Y, P.HINGE_Z), "rot": r(0, 0, 0), "color": P.ALU, "label": "one pin through all three fork cradles"})
+parts += K.bought()
+
+spec = K.spec("Diplomatic Embargo", "diplomatic_embargo.aws76", parts, records(screws()), K.connections(joints), "AWS wiki photo, AWS 76 build")
+
+if __name__ == "__main__":
+    (HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+    print("wrote spec.json,", len(spec["parts"]), "parts")

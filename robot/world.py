@@ -19,7 +19,7 @@ import os
 import numpy as np
 import trimesh
 
-from . import cache, catalog, geom, profile, shapes, xform
+from . import cache, catalog, geom, meshq, profile, shapes, xform
 from .cad import fastener_catalog
 from .spec import Spec
 
@@ -104,7 +104,9 @@ def resolve(spec: Spec, fast: bool = False) -> Resolved:
 
 
 BUILD_TIMEOUT_S = float(os.environ.get("ROBOT_BUILD_TIMEOUT") or 600)
-JOBS = int(os.environ.get("ROBOT_JOBS") or 0) or (os.cpu_count() or 1)
+# under pytest-xdist the workers already parallelize; a cpu-sized pool inside each of them
+# multiplied to 4x-cpu spawn processes (each re-importing OCP) and exhausted CI runner memory
+JOBS = int(os.environ.get("ROBOT_JOBS") or 0) or (1 if os.environ.get("PYTEST_XDIST_WORKER") else (os.cpu_count() or 1))
 
 
 def _part_shape(p):
@@ -185,7 +187,11 @@ def _contains(mesh, Q):
     """mesh.contains with a fixed seed: trimesh re-casts ambiguous rays along *random* directions, so without this the
     answer depends on whatever ran before and cached and uncached runs could differ. Older trimesh draws from the
     global numpy RNG; trimesh >= 4.6 draws from `trimesh.util.random_generator()`, a shared Generator seeded from OS
-    entropy (not reproducible even between two runs), so both are pinned here."""
+    entropy (not reproducible even between two runs), so both are pinned in `_contains_rays`."""
+    return meshq.contains(mesh, Q, _contains_rays)
+
+
+def _contains_rays(mesh, Q):
     import trimesh.util as tu
 
     st = np.random.get_state()
@@ -293,7 +299,7 @@ class Body:
     def distance(self, P) -> np.ndarray:
         P = np.atleast_2d(np.asarray(P, float))
         return cache.memo("distance", ("dist", cache.body_sig(self), P),
-                          lambda: trimesh.proximity.closest_point(self.mesh, P)[1])
+                          lambda: meshq.distance(self.mesh, P))
 
     def sdf(self, P) -> np.ndarray:
         d = self.distance(P)
@@ -355,7 +361,10 @@ class World:
         return None if i is None else self.bodies[i]
 
     def bounds(self, skip_wires=False) -> np.ndarray:
-        bs = [b.aabb for b in self.bodies if not (skip_wires and b.is_wire)]
+        bs = [np.asarray(b.aabb, float) for b in self.bodies if not (skip_wires and b.is_wire)]
+        bs = [b for b in bs if np.isfinite(b).all()]  # degenerate tessellations must not poison the frame
+        if not bs:
+            return np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
         return np.array([np.min([b[0] for b in bs], axis=0), np.max([b[1] for b in bs], axis=0)])
 
     def port(self, r: Resolved, name: str):

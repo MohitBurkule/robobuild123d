@@ -1,0 +1,127 @@
+{
+ "spec": "/home/user/robobuild123d/robots/queen_sarah_denning/spec.json",
+ "rendered_at": 1798064638.062537,
+ "bodies": [
+  "tub",
+  "flipper",
+  "servo_horn",
+  "hinge_pin",
+  "scoop",
+  "battery_bar",
+  "esc_bar",
+  "pod_r",
+  "side_r",
+  "tyre_r",
+  "hub_r",
+  "motor_r",
+  "eye_white_r",
+  "eye_black_r",
+  "eye_sclera_r",
+  "eye_iris_r",
+  "eye_pupil_r",
+  "eye_glint_r",
+  "pod_l",
+  "side_l",
+  "tyre_l",
+  "hub_l",
+  "motor_l",
+  "eye_white_l",
+  "eye_black_l",
+  "eye_sclera_l",
+  "eye_iris_l",
+  "eye_pupil_l",
+  "eye_glint_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "fs_pod_r_rear",
+  "fs_pod_r_mid",
+  "fs_pod_r_slope",
+  "fs_scoop_r",
+  "fs_battery_r",
+  "fs_esc_r",
+  "fs_side_r_0",
+  "fs_side_r_1",
+  "fs_side_r_2",
+  "fs_side_r_3",
+  "fs_side_r_4",
+  "fs_motor_r_0",
+  "fs_motor_r_1",
+  "fs_pod_l_rear",
+  "fs_pod_l_mid",
+  "fs_pod_l_slope",
+  "fs_scoop_l",
+  "fs_battery_l",
+  "fs_esc_l",
+  "fs_side_l_0",
+  "fs_side_l_1",
+  "fs_side_l_2",
+  "fs_side_l_3",
+  "fs_side_l_4",
+  "fs_motor_l_0",
+  "fs_motor_l_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -11.0,
+    -22.0,
+    -2.8
+   ],
+   "to": [
+    -4.0,
+    5.0,
+    -3.38
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    5.0,
+    -3.38
+   ],
+   "to": [
+    -27.0,
+    -27.8,
+    -5.35
+   ]
+  },
+  "w_m1": {
+   "from": [
+    -35.0,
+    -4.800000000000001,
+    -5.35
+   ],
+   "to": [
+    -17.0,
+    -49.1,
+    0.0
+   ]
+  },
+  "w_m2": {
+   "from": [
+    -35.0,
+    -27.8,
+    -5.35
+   ],
+   "to": [
+    17.0,
+    -43.1,
+    0.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -27.0,
+    -4.800000000000001,
+    -5.35
+   ],
+   "to": [
+    30.25,
+    -48.6,
+    22.6
+   ]
+  }
+ }
+}
