@@ -19,6 +19,8 @@ import os
 
 import numpy as np
 
+from .. import meshq
+
 # all-core cKDTree threading inside every pytest-xdist worker segfaults on CI; keep it bounded
 KD_WORKERS = min(4, os.cpu_count() or 1)
 
@@ -37,6 +39,8 @@ def gap_field(src, dst, tol=TOL_MM, spacing=SPACING_MM, dense=DENSE_MM, seed=1):
 
     n = max(1000, int(src.area / spacing ** 2))
     P = trimesh.sample.sample_surface(src, n, seed=seed)[0]
+    if meshq.igl is not None:
+        return P, meshq.distance(dst, P), float(src.area) / n
     S = trimesh.sample.sample_surface(dst, max(1000, int(dst.area / dense ** 2)), seed=seed + 1)[0]
     ub, _ = cKDTree(S).query(P, workers=KD_WORKERS)
     d = ub.copy()
