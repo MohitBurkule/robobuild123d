@@ -1,0 +1,142 @@
+{
+ "spec": "/home/user/robobuild123d/robots/duck/spec.json",
+ "rendered_at": 1798060163.965317,
+ "bodies": [
+  "tub",
+  "deck",
+  "rear_plate",
+  "wedge_plate",
+  "lip",
+  "hook_r",
+  "hook_l",
+  "panel",
+  "arm_drive",
+  "arm_idler",
+  "idler_pin",
+  "ink_rim",
+  "ink_sky",
+  "ink_head",
+  "ink_bill",
+  "ink_eyes",
+  "motor_r",
+  "wheel_r",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_nose0",
+  "insert_nose1",
+  "insert_nose2",
+  "insert_nose3",
+  "insert_nose4",
+  "insert_nose5",
+  "insert_nose6",
+  "insert_nose7",
+  "insert_deck0",
+  "insert_deck1",
+  "insert_deck2",
+  "insert_deck3",
+  "insert_rear0",
+  "insert_rear1",
+  "insert_hook_r0",
+  "insert_hook_r1",
+  "insert_hook_r2",
+  "insert_panel_r0",
+  "insert_panel_r1",
+  "insert_hook_l0",
+  "insert_hook_l1",
+  "insert_hook_l2",
+  "insert_panel_l0",
+  "insert_panel_l1",
+  "bolt_nose0",
+  "bolt_nose1",
+  "bolt_nose2",
+  "bolt_nose3",
+  "bolt_nose4",
+  "bolt_nose5",
+  "bolt_nose6",
+  "bolt_nose7",
+  "bolt_deck0",
+  "bolt_deck1",
+  "bolt_deck2",
+  "bolt_deck3",
+  "bolt_rear0",
+  "bolt_rear1",
+  "bolt_hook_r0",
+  "bolt_hook_r1",
+  "bolt_hook_r2",
+  "bolt_panel_r0",
+  "bolt_panel_r1",
+  "bolt_hook_l0",
+  "bolt_hook_l1",
+  "bolt_hook_l2",
+  "bolt_panel_l0",
+  "bolt_panel_l1",
+  "bolt_servo0",
+  "bolt_servo1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    5.1,
+    8.65
+   ],
+   "to": [
+    28.0,
+    -3.9999999999999996,
+    8.95
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    36.0,
+    -3.9999999999999996,
+    8.95
+   ],
+   "to": [
+    -25.5,
+    -27.0,
+    4.9
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -37.5,
+    5.0,
+    4.9
+   ],
+   "to": [
+    12.05,
+    -47.5,
+    15.0
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    -37.5,
+    -27.0,
+    4.9
+   ],
+   "to": [
+    -12.05,
+    -53.5,
+    15.0
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    -25.5,
+    5.0,
+    4.9
+   ],
+   "to": [
+    -6.847155835962542e-16,
+    -24.05924591542672,
+    16.09977831565709
+   ]
+  }
+ }
+}
