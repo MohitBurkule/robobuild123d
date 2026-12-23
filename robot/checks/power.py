@@ -76,7 +76,7 @@ def run(ctx):
         cells = next((rp.cat.props.get("cells") for rp in r.parts if rp.cat is not None and rp.cat.kind == "battery"
                       and rp.cat.props.get("cells") is not None), None)
     cells = float(cells if cells is not None else 2.0)
-    weapon_current = 0.0
+    weapon_current, counted = 0.0, set()
     actuator_current = 0.0  # servos driving hinged weapons (gearmotors are counted with the drive motors below)
     spinups = []  # (part id, stored energy J at fighting speed, typical current A) per weapon, for the runtime estimate
     missing_current = []  # motors whose current draw is unknown: the peak is then a lower bound, never a pass
@@ -106,8 +106,10 @@ def run(ctx):
         mc = motor.cat.props.get("max_current_a")
         if mc is None:
             missing_current.append(motor.part.id)
-        else:
+        elif motor.part.id not in counted:
             weapon_current += float(mc)
+        first = motor.part.id not in counted  # two weapons geared to one motor share its current
+        counted.add(motor.part.id)
         ratio = max(float(wd.reduction if wd.reduction is not None else 1.0), 0.01)
         wcells = float(wd.cells if wd.cells is not None else cells)
         rpm = r.profile.max_cell_v * wcells * float(kv) / ratio  # AWS 5e: no-load speed
@@ -120,6 +122,13 @@ def run(ctx):
         tip = rpm * (2.0 * rmax) * math.pi * 60.0 / 1_609_344.0
         ctx.metrics["tip_speed_mph"] = tip
         ctx.metrics["weapon_rpm"] = rpm
+        # a declared archetype names the spinner family (combat_ground.FAMILIES): "vspin" / "hspin" tell the
+        # impact group which trade-offs apply (gyro lift, hop); an undeclared spec keeps the measured-axis name
+        # ("vertical" = spin axis vertical, i.e. a horizontal spinner; unknown/tilted axes fail closed downstream).
+        from .combat_ground import family
+        _fam = family(r.spec)[0]
+        ctx.metrics["weapon_orientation"] = _fam if _fam in ("vspin", "hspin") else (
+            "vertical" if abs(float(axis[2])) > 0.7 else "horizontal")
         limit = r.profile.max_tip_speed_mph
         if tip > limit:
             out.append(fail("power.tip_speed", G, BLOCKER, "Weapon tip is too fast",
@@ -148,7 +157,7 @@ def run(ctx):
         omega = rpm * 0.85 * 2.0 * math.pi / 60.0
         energy = 0.5 * iner * omega * omega
         ctx.metrics["weapon_energy_j"] = energy
-        spinups.append((pid, energy, motor.cat.props.get("typ_current_a", mc)))
+        spinups.append((pid, energy, motor.cat.props.get("typ_current_a", mc) if first else 0.0))
         if energy < 3.0:
             out.append(fail("power.weapon_energy", G, WARNING, "Weapon stores very little energy",
                             f"About {energy:.1f} J at 85% of no-load speed; competitive ant spinners store 10 to 50 J. It will bounce off armour.")

@@ -26,7 +26,7 @@ import trimesh
 from shapely import affinity
 from shapely.geometry import MultiPoint, Point
 
-from .. import catalog, measure
+from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
 from . import _physics as ph
 
@@ -238,7 +238,7 @@ class A:
                 for p in self.spec.parts:
                     if p.id in s:
                         continue
-                    rw = _extra(p, "rotates_with")
+                    rw = _extra(p, "rotates_with") or p.rotates_with
                     if rw == "fixed":
                         continue
                     if rw == wid or (p.parent in s and p.kind not in ("weapon_motor",)) or p.kind == "hub" and any(
@@ -527,9 +527,21 @@ def _hub_support(a, p, sh, origin, axis, s):
     hosts = [h for h in hosts if float(((h.mesh.vertices - origin) @ axis).mean()) * s > 0]
     if not hosts:
         return None
+    # The seat is where the motor actually surrounds the shaft (its base boss), not the middle of its extent: an
+    # outrunner's winding window is open round the shaft, so a midpoint sample lands in air and fails every motor.
     mt = (mb.mesh.vertices - origin) @ axis
-    t = 0.5 * float(mt.max() if s > 0 else mt.min())  # between the weapon plane and the stator's mounting face
-    return (t, mb, hosts[0])
+    d = a._lay["d"] if isinstance(getattr(a, "_lay", None), dict) else 3.0
+    lo, hi = sorted((0.0, float(mt.max() if s > 0 else mt.min())))
+    ts = np.arange(lo + 0.2, hi - 0.2, 0.5)
+    u_, v_ = _perp(axis)
+    rr = d / 2 + 0.5
+    P = origin + np.outer(ts, axis)
+    ring = [P + rr * (math.cos(k) * u_ + math.sin(k) * v_) for k in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
+    hit = np.array([bool(mb.inside(P[i][None])[0]) or sum(bool(mb.inside(R[i][None])[0]) for R in ring) >= 5
+                    for i in range(len(ts))])
+    if not hit.any():
+        return None
+    return (float(ts[hit].mean()), mb, hosts[0])
 
 
 def weapon(a):
@@ -571,7 +583,17 @@ def weapon(a):
         tc = float(hc @ axis)
         hperp = hc - axis * tc
         both_sides_one_body = len(sup) == 2 and (sup[1.0][2] or sup[1.0][1]) is (sup[-1.0][2] or sup[-1.0][1])
-        crosses = (not both_sides_one_body) and tc * s < -2.0
+        # A support whose body reaches across the weapon plane only crosses the weapon if it does so inside the disc it
+        # sweeps: an overhead bridge's posts anchor below the plane but outside the bar circle (and below its band),
+        # which ties the chassis together instead of sweeping the disc.
+        R_w = float(ph.perp_radius(wb.mesh.vertices, origin, axis).max()) + 1.0
+        wv = (wb.mesh.vertices - origin) @ axis
+        band = (float(wv.min()) - 1.0, float(wv.max()) + 1.0)
+        v = h.mesh.vertices - origin
+        tv_ = v @ axis
+        far = v[(tv_ * s < -2.0) & (tv_ >= band[0]) & (tv_ <= band[1])]
+        through = len(far) > 0 and float(ph.perp_radius(far, origin, axis).max()) < R_w
+        crosses = (not both_sides_one_body) and tc * s < -2.0 and through
         away = np.linalg.norm(cperp) > 1 and np.linalg.norm(hperp) > 1 and float(_unit(hperp) @ _unit(cperp)) < -0.2
         msg = (f"`{h.id}` holds side {s:+.0f} at {t:.1f} mm; its body centre sits {tc:.1f} mm along the axis and points "
                f"{'away from' if away else 'toward'} the chassis from the axle.")
@@ -1141,7 +1163,10 @@ def motors(a):
                     if sf_decl:
                         sd = -np.asarray({"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}[sf_decl[-1]], float) * (1 if sf_decl[0] == "+" else -1)
                     half = float(np.ptp(rp.geom.mesh.vertices @ sd)) / 2 if hasattr(rp.geom, "mesh") else 7.0
-                    cen = float(rp.geom.mesh.vertices.mean(axis=0) @ sd) if hasattr(rp.geom, "mesh") else 0.0
+                    # volume centroid: a vertex mean walks with tessellation density (lead wires, rim fans) and flips
+                    # the half verdict on parts whose tip sits near the middle
+                    cen = float(np.asarray(rp.geom.centroid, float) @ sd) if hasattr(rp.geom, "centroid") else \
+                        float(rp.geom.mesh.vertices.mean(axis=0) @ sd)
                     x = float(loc @ sd) - cen  # > 0: toward the shaft output (bell) face
                     at_bell = x > 0
                     grp = {a.group_of(i) for i in a.coupled(f) if i != b.id} - {None}
@@ -1722,6 +1747,36 @@ def symmetry(a):
 
 # --------------------------------------------------------------------------------------------------------------- balance
 
+REST_PITCH_MAX = 8.0  # deg a robot may lean at rest before we call it tipped over
+FLOOR_BAND_MM = 0.6   # parts this close to the floor touch it
+
+
+def resting_pose(V, com):
+    """(angle deg, centre of mass, floor contacts) of the pose the robot settles in when its centre of mass lies outside its
+    level contacts: it leans that way until something else touches. None when nothing does within REST_PITCH_MAX."""
+    from shapely.geometry import MultiPoint, Point
+    from shapely.ops import nearest_points
+
+    fz = V[:, 2].min()
+    hull = MultiPoint(V[V[:, 2] <= fz + FLOOR_BAND_MM][:, :2]).convex_hull
+    c = Point(com[0], com[1])
+    foot = np.array(nearest_points(hull, c)[0].coords[0])
+    d = np.append(np.array(com[:2]) - foot, 0.0)
+    if np.linalg.norm(d) < 1e-9:
+        return None
+    axis = np.cross([0, 0, 1.0], d / np.linalg.norm(d))   # turning about it lowers the side the mass is on
+    o = np.append(foot, fz)
+    for deg in np.arange(0.2, REST_PITCH_MAX + 1e-9, 0.2):
+        R = xform.axis_angle(axis, deg)
+        Q = (V - o) @ R.T
+        P = Q[Q[:, 2] <= Q[:, 2].min() + FLOOR_BAND_MM][:, :2]
+        g = (np.asarray(com) - o) @ R.T
+        hull = MultiPoint(P).convex_hull
+        if hull.geom_type == "Polygon" and hull.contains(Point(g[0], g[1])):
+            return float(deg), g, hull
+    return None
+
+
 def balance(a):
     out = []
     tot, com = 0.0, np.zeros(3)
@@ -1752,7 +1807,17 @@ def balance(a):
     margin = hull.exterior.distance(c) if hull.geom_type == "Polygon" else 0.0
     a.ctx.metrics["arch_com_margin_mm"] = margin if inside else -margin
     m = f"Centre of mass ({com[0]:.1f}, {com[1]:.1f}) is {'inside' if inside else 'outside'} the floor contact polygon by {margin:.1f} mm."
-    if not inside or hull.geom_type != "Polygon":
+    rest = None
+    if not inside:
+        rest = resting_pose(np.vstack([b.mesh.vertices for b in a.solids]), com)
+    if rest is not None:
+        deg, g, hull = rest
+        margin = hull.exterior.distance(Point(g[0], g[1]))
+        a.ctx.metrics["arch_com_margin_mm"], a.ctx.metrics["rest_pitch_deg"] = margin, deg
+        out.append(ok("arch.com_support", G, "Robot rests leaning on a second contact",
+                      f"The centre of mass is outside the level contacts, so the robot leans {deg:.1f} deg until another part "
+                      f"touches the floor, and stands there with {margin:.1f} mm to spare."))
+    elif not inside or hull.geom_type != "Polygon":
         out.append(fail("arch.com_support", G, BLOCKER, "Robot tips over at rest", m).here(com)
                    .fix("Move the battery/motors so the centre of mass is between the wheels and the skids."))
     else:
@@ -2018,6 +2083,42 @@ def _base_of(shape):
     return shape
 
 
+def _seam_carries(mates, mate_voids, b, cc, ax, u, r, lim, piece):
+    """True when the material this piece lacks around the hole is supplied across the assembly.
+
+    Samples the ring at radius r + lim (where web material is required): points inside this piece are fine; every point
+    outside it must land inside the part itself (another lobe), a mating structural solid, or material a declared cut
+    opened out of a mating part (the clamshell split-plane bore continues into the mating half's own bore, a pocket or
+    a slot - intentional openings, not breakouts). Otherwise the hole genuinely breaks out of the assembly.
+    """
+    v = np.cross(ax, u)
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    pts2 = np.stack([np.cos(ang), np.sin(ang)], axis=-1) * (r + lim)
+    inside = [piece.buffer(1e-6).contains(Point(p)) for p in pts2]
+    need = pts2[~np.array(inside, bool)]
+    if not len(need):
+        return True
+    pts3 = cc + np.outer(need[:, 0], u) + np.outer(need[:, 1], v)
+    pts3 = pts3[~b.inside(pts3)]
+    if not len(pts3):
+        return True
+    o = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)]) * 0.05
+    for m in mates:
+        hit = m.inside(pts3)
+        rest = np.atleast_2d(pts3[~hit])
+        if len(rest):
+            skin = (rest[:, None, :] + o[None, :, :]).reshape(-1, 3)
+            hit[np.flatnonzero(~hit)] = m.inside(skin).reshape(len(rest), -1).any(axis=1)
+        pts3 = pts3[~hit]
+        if not len(pts3):
+            return True
+    for m, mb in mate_voids:
+        pts3 = pts3[~(mb.inside(pts3) & ~m.inside(pts3))]
+        if not len(pts3):
+            return True
+    return False
+
+
 def cut_breakout(a):
     from .. import geom as geom_mod
 
@@ -2044,6 +2145,20 @@ def cut_breakout(a):
         wall = mat.min_wall_mm if mat else 0.9
         # An elastomer (TPU) web stretches instead of cracking out: 1 mm holds a screw or a standoff bore (RVRN wedglet).
         lim = 1.0 if (mat is not None and mat.cls == "elastomer") else max(1.0, 1.5 * wall)
+        mates = [s for s in a.solids if s is not b and s.kind in STRUCT and measure.aabb_overlap(s.aabb, b.aabb, 2.0)]
+        mate_voids = []
+        for m in mates:
+            mp = a.r.parts[m.part_idx] if m.part_idx is not None else None
+            if mp is None or not isinstance(mp.shape, dict):
+                continue
+            try:
+                mbg = geom_mod.geom_for(_base_of(mp.shape), a.spec.base_dir, geom_mod.FAST)
+            except Exception:  # noqa: BLE001
+                continue
+            mb = m.placed(m.M)
+            mb.geom = mbg
+            mb._mesh = None
+            mate_voids.append((m, mb))
         for Mc, r, hgt in cuts:
             W = b.M @ Mc
             c, ax = W[:3, 3], _unit(W[:3, 2])
@@ -2066,9 +2181,12 @@ def cut_breakout(a):
                     continue
                 hole = Point(0, 0).buffer(r, 32)
                 if not piece.buffer(1e-6).contains(hole):
-                    web = 0.0
-                    break
-                web = min(web, float(piece.boundary.distance(Point(0, 0))) - r)
+                    w = 0.0
+                else:
+                    w = float(piece.boundary.distance(Point(0, 0))) - r
+                if w < lim and _seam_carries(mates, mate_voids, b, cc, ax, u, r, lim, piece):
+                    continue
+                web = min(web, w)
             if web >= 1e8:
                 continue
             if web < lim:
