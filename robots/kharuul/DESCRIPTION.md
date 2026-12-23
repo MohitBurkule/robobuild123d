@@ -1,5 +1,15 @@
 # Kharuul: full rebuild description from reference photos
 
+> **Corrected 2026-12-23 by the camera solve** (`tools/photo_cal.py`, `pose/photo_cal.json`, about 5 px rms). Where the text below
+> differs, this list wins:
+> - The front faces the camera, so the image's right side is the robot's **left**, not its right.
+> - Scale: the wheels look like Pololu 32 x 7 mm wheels (ribbed tyre, five spokes, hub boss outboard). At R = 16 the shell comes
+>   out 101.5 mm wide over the flaps, the old 4 inch limit, which supports the scale. The sizes below (24 mm wheels, 84 mm wide) are too small.
+> - Deck 32.7 mm high, 75.4 mm wide between the notches; wheelbase 65.6 mm; front slope 35 degrees; length 145 mm.
+> - The green strip in front is most likely a **clear flexible lip** with the green floor showing through: the edge of a clear film runs
+>   from the plate straight on to the strip's outline, and the same green shows in the gaps beside the wheels.
+> - The plate's purple tint reads as titanium. Everything under the shell is our own design; no photo shows it.
+
 Source photo (cut out onto white by the AWS wiki):
 - `robots/kharuul/reference/kharuul.aws67.webp`: AWS 67, native 1892 × 1600 px. **Front, slightly right, high**: the camera is about 40° above the floor and about 15–20° to the robot's right of straight-on, fairly close. Visible: the whole front wedge (metal plate + green strip), the carbon-fibre shell's front slope and top with the team sticker, the right side with both right wheels and the side flap between them, the tops/outer faces of both left wheels. Not visible: the rear, the underside, the left side flap.
 

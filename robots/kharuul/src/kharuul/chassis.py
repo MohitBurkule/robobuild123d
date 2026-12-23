@@ -95,7 +95,8 @@ def build_tray():
             t -= both(c)
     hx, hz = P.SW_BODY[0] / 2 + P.SW_GAP[0], P.SW_BODY[1] / 2 + P.SW_GAP[1]
     window = bx(-hx, hx, -P.TRAY_HY - P.EPS, ear + P.EPS, P.SW_Z - hz, P.SW_Z + hz)
-    t -= bd.fillet(window.edges().filter_by(bd.Axis.Y), 1)
+    t -= bd.fillet(window.edges().filter_by(bd.Axis.Y), P.SOFT_R)
+    t -= bx(-hx, hx, -P.IN_Y, ear + P.EPS, P.SW_Z, P.LID_TOP)  # no bridge over the switch body
     return solid(F.cut("tray", ease(solid(t), P.EASE, _seat)))
 
 

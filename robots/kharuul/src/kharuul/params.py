@@ -126,7 +126,7 @@ SW_FLANGE_T = 0.5
 SW_Y = -TRAY_HY + SW_FLANGE  # local +z points to the rear
 SW_GAP = (0.5, 0.2)
 SW_BOSS_X = POCKET_X - SLIP  # the bosses stop short of the motor pockets
-SW_BOSS_HZ, SW_BOSS_L = 3.4, 6.5
+SW_BOSS_HZ, SW_BOSS_L = 4.4, 7.3
 SW_SCREW_L = 6.0
 
 # ---- nose: open tray under the slope, its rib tops carry shell, lip and plate
