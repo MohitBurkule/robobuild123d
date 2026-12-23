@@ -1,0 +1,158 @@
+{
+ "spec": "/home/user/robobuild123d/robots/divebomb/spec.json",
+ "rendered_at": 1798063555.037529,
+ "bodies": [
+  "tub",
+  "top_plate",
+  "strip_l",
+  "strip_m",
+  "strip_r",
+  "arm",
+  "pinion",
+  "pivot_pin",
+  "wm_stator",
+  "blade",
+  "wm_bell",
+  "blade_lock",
+  "motor_l",
+  "hub_front_l",
+  "tyre_front_l",
+  "hub_rear_l",
+  "tyre_rear_l",
+  "idler_l",
+  "axle_idler_l",
+  "motor_r",
+  "hub_front_r",
+  "tyre_front_r",
+  "hub_rear_r",
+  "tyre_rear_r",
+  "idler_r",
+  "axle_idler_r",
+  "axle_front_r",
+  "axle_rear_l",
+  "servo",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "f_plate_1",
+  "f_plate_2",
+  "f_plate_3",
+  "f_plate_4",
+  "f_fork_l1",
+  "f_fork_l2",
+  "f_fork_l3",
+  "f_fork_r1",
+  "f_fork_r2",
+  "f_fork_r3",
+  "f_fork_m1",
+  "f_fork_m2",
+  "f_fork_m3",
+  "f_switch_1",
+  "f_switch_2",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_stator_4",
+  "f_blade_1",
+  "f_blade_2"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -16.4,
+    24.05,
+    12.5
+   ],
+   "to": [
+    33.4,
+    6.0,
+    9.45
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    33.4,
+    9.0,
+    9.45
+   ],
+   "to": [
+    21.099999999999998,
+    -11.1,
+    6.599999999999998
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    33.4,
+    9.0,
+    9.45
+   ],
+   "to": [
+    -36.8,
+    -7.3,
+    6.199999999999999
+   ]
+  },
+  "w_ml": {
+   "from": [
+    21.099999999999998,
+    -11.1,
+    14.599999999999998
+   ],
+   "to": [
+    -20.75,
+    13.999999999999998,
+    12.5
+   ]
+  },
+  "w_mr": {
+   "from": [
+    21.099999999999998,
+    11.9,
+    14.599999999999998
+   ],
+   "to": [
+    20.75,
+    -22.0,
+    12.5
+   ]
+  },
+  "w_weapon": {
+   "from": [
+    -14.8,
+    -4.3,
+    6.199999999999999
+   ],
+   "to": [
+    -10.8,
+    -1.7999999999999998,
+    68.9
+   ]
+  },
+  "w_servo": {
+   "from": [
+    21.099999999999998,
+    11.9,
+    6.599999999999998
+   ],
+   "to": [
+    5.349999999999999,
+    22.41429205785459,
+    12.5
+   ]
+  },
+  "w_sig_wesc": {
+   "from": [
+    21.099999999999998,
+    11.9,
+    6.599999999999998
+   ],
+   "to": [
+    -36.8,
+    -1.2999999999999998,
+    6.199999999999999
+   ]
+  }
+ }
+}

@@ -1,0 +1,1990 @@
+{
+ "name": "Vampire",
+ "profile": "aws2025",
+ "robot_type": "horizontal_spinner",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Vampire",
+  "source": "AWS fan wiki photos aws71, aws74, aws76"
+ },
+ "proven_design": {
+  "robot": "Vampire",
+  "source": "AWS fan wiki photos aws71, aws74, aws76"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "3 mm pit pin through the bar's locating hole into a bell window; a pit tool, removed before the fight"
+ },
+ "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/vampire.aws71.webp",
+   "mask": "reference/vampire.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/vampire.aws74.webp",
+   "mask": "reference/vampire.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/vampire.aws76.webp",
+   "mask": "reference/vampire.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "cf_plate",
+   "process": "laser",
+   "color": "#23272a",
+   "label": "1 mm carbon base plate, bat-wing front edge",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "base"
+    }
+   }
+  },
+  {
+   "id": "wall",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#aebfb8",
+   "label": "1 mm aluminium wall, one strip with six creases and four feet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "wall"
+    }
+   }
+  },
+  {
+   "id": "plate",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "sheet_bent",
+   "color": "#b7c6c3",
+   "serviceable": true,
+   "label": "1 mm clear polycarbonate top with two folded legs",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "plate"
+    }
+   }
+  },
+  {
+   "id": "cradle",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#17181a",
+   "label": "printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "cradle"
+    }
+   }
+  },
+  {
+   "id": "standoff_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "turned",
+   "secondary_ops": [
+    "drilled",
+    "tap M3"
+   ],
+   "color": "#98a39f",
+   "label": "M3 tapped standoff between carbon and clear plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "standoff_r"
+    }
+   }
+  },
+  {
+   "id": "nut_front_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    39.8,
+    29.2,
+    7.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "standoff_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "turned",
+   "secondary_ops": [
+    "drilled",
+    "tap M3"
+   ],
+   "color": "#98a39f",
+   "label": "M3 tapped standoff between carbon and clear plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "standoff_l"
+    }
+   }
+  },
+  {
+   "id": "nut_front_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -39.8,
+    29.2,
+    7.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    25.5,
+    8.35,
+    11.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "bracket_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#17181a",
+   "label": "gearmotor bracket, two nuts on its ears",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "bracket_r"
+    }
+   }
+  },
+  {
+   "id": "nut_br_rf",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    32.825,
+    19.7,
+    10.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_br_rb",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    32.825,
+    -3.0,
+    10.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    44.6,
+    8.35,
+    11.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#17181a",
+   "rotates_with": "hub_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     44.6,
+     8.35,
+     11.8
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2a29",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "fine-ribbed rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -25.5,
+    8.35,
+    11.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "bracket_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#17181a",
+   "label": "gearmotor bracket, two nuts on its ears",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "bracket_l"
+    }
+   }
+  },
+  {
+   "id": "nut_br_lf",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -32.825,
+    19.7,
+    10.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_br_lb",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -32.825,
+    -3.0,
+    10.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -44.6,
+    8.35,
+    11.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#17181a",
+   "rotates_with": "hub_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -44.6,
+     8.35,
+     11.8
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2a29",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "fine-ribbed rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "emax_eco2207_1900kv__fixed",
+   "at": [
+    0.0,
+    24.7,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "the real robot's outrunner stands in the open front (all three photos)",
+   "label": "22xx outrunner, 4 x M3 up through the carbon"
+  },
+  {
+   "id": "bar",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    24.7,
+    27.6
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "titanium",
+   "process": "laser",
+   "color": "#98a39f",
+   "rotates_with": "bar",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pivot": [
+     0.0,
+     24.7,
+     27.6
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 109.7
+   },
+   "weapon": {
+    "kind": "bar",
+    "motor": "weapon_motor_stator",
+    "cells": 2,
+    "reduction": 1.0,
+    "spin_axis": [
+     0,
+     0,
+     1
+    ],
+    "spin_dir": "ccw",
+    "supported_both_ends": false,
+    "teeth": 1
+   },
+   "label": "2 mm grade 5 titanium bar: one long striking arm, short paddle as counterweight",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "bar"
+    }
+   }
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "emax_eco2207_1900kv__bell",
+   "at": [
+    0.0,
+    0.0,
+    -10.6
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "exposed": true,
+   "parent": "bar",
+   "rotates_with": "bar",
+   "role": "rotor",
+   "exposed_reason": "the real robot's bell is in the open (all three photos)",
+   "label": "outrunner bell, drilled and tapped 4 x M2 for the bar"
+  },
+  {
+   "id": "shim",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    -0.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "brass",
+   "process": "laser",
+   "color": "#98a39f",
+   "parent": "bar",
+   "rotates_with": "bar",
+   "label": "0.3 mm brass shim: keeps the bar screws out of the windings",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "shim"
+    }
+   }
+  },
+  {
+   "id": "shaft",
+   "kind": "shaft",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "turned",
+   "color": "#98a39f",
+   "parent": "bar",
+   "rotates_with": "bar",
+   "shaft_of": "weapon_motor_can",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "label": "the motor's own hollow 5 mm shaft, cut flush with the bar",
+   "shape": {
+    "type": "model",
+    "file": "src/build_vampire.py",
+    "params": {
+     "part": "shaft"
+    }
+   }
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "at": [
+    0.0,
+    -31.0,
+    12.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "posts on all four sides, carbon below, four pads of the screwed cradle above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -12.5,
+    -7.5,
+    9.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "posts of the cradle on all four sides, pads above"
+  },
+  {
+   "id": "weapon_esc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    13.5,
+    -5.0,
+    8.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "posts of the cradle on all four sides, pads above"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    24.2,
+    -24.8,
+    8.95
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "nut_sw_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    24.2,
+    -17.3,
+    8.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_sw_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    24.2,
+    -32.3,
+    8.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_top_r",
+   "designation": "M3x6",
+   "material": "steel",
+   "at": [
+    30.8,
+    -20.6,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "standoff_r",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.0,
+    "pilot_d": 2.5
+   },
+   "access_before": [
+    "bar"
+   ]
+  },
+  {
+   "id": "scr_rear_r",
+   "designation": "M3x8",
+   "material": "steel",
+   "at": [
+    30.8,
+    -20.6,
+    4.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "wall",
+    "base"
+   ],
+   "threads_into": "standoff_r",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.0,
+    "pilot_d": 2.5
+   }
+  },
+  {
+   "id": "scr_front_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    39.8,
+    29.2,
+    4.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "wall",
+    "base"
+   ],
+   "threads_into": "nut_front_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.0,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_top_l",
+   "designation": "M3x6",
+   "material": "steel",
+   "at": [
+    -30.8,
+    -20.6,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "standoff_l",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.0,
+    "pilot_d": 2.5
+   },
+   "access_before": [
+    "bar"
+   ]
+  },
+  {
+   "id": "scr_rear_l",
+   "designation": "M3x8",
+   "material": "steel",
+   "at": [
+    -30.8,
+    -20.6,
+    4.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "wall",
+    "base"
+   ],
+   "threads_into": "standoff_l",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.0,
+    "pilot_d": 2.5
+   }
+  },
+  {
+   "id": "scr_front_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -39.8,
+    29.2,
+    4.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "wall",
+    "base"
+   ],
+   "threads_into": "nut_front_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.0,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_face_r0",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    38.1,
+    12.85,
+    11.8
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r"
+   ],
+   "threads_into": "motor_r",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_r",
+    "wheel_r",
+    "wall"
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
+  },
+  {
+   "id": "scr_face_r1",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    38.1,
+    3.85,
+    11.8
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r"
+   ],
+   "threads_into": "motor_r",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_r",
+    "wheel_r",
+    "wall"
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
+  },
+  {
+   "id": "scr_br_rf",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    32.825,
+    19.7,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base",
+    "bracket_r"
+   ],
+   "threads_into": "nut_br_rf",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 4.0,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "motor_r"
+   ]
+  },
+  {
+   "id": "scr_br_rb",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    32.825,
+    -3.0,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base",
+    "bracket_r"
+   ],
+   "threads_into": "nut_br_rb",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 4.0,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "motor_r"
+   ]
+  },
+  {
+   "id": "scr_face_l0",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    -38.1,
+    12.85,
+    11.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_l"
+   ],
+   "threads_into": "motor_l",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_l",
+    "wheel_l",
+    "wall"
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
+  },
+  {
+   "id": "scr_face_l1",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    -38.1,
+    3.85,
+    11.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_l"
+   ],
+   "threads_into": "motor_l",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_l",
+    "wheel_l",
+    "wall"
+   ],
+   "reason": "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
+  },
+  {
+   "id": "scr_br_lf",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -32.825,
+    19.7,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base",
+    "bracket_l"
+   ],
+   "threads_into": "nut_br_lf",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 4.0,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "motor_l"
+   ]
+  },
+  {
+   "id": "scr_br_lb",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -32.825,
+    -3.0,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base",
+    "bracket_l"
+   ],
+   "threads_into": "nut_br_lb",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 4.0,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "motor_l"
+   ]
+  },
+  {
+   "id": "scr_wm_0",
+   "designation": "M3x4",
+   "material": "steel",
+   "at": [
+    8.0,
+    32.7,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_wm_1",
+   "designation": "M3x4",
+   "material": "steel",
+   "at": [
+    8.0,
+    16.7,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_wm_2",
+   "designation": "M3x4",
+   "material": "steel",
+   "at": [
+    -8.0,
+    32.7,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_wm_3",
+   "designation": "M3x4",
+   "material": "steel",
+   "at": [
+    -8.0,
+    16.7,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_bar_0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -4.2193,
+    26.6944,
+    29.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bar",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "grip": 2.3
+   }
+  },
+  {
+   "id": "scr_bar_1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    1.9944,
+    28.9193,
+    29.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bar",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "grip": 2.3
+   }
+  },
+  {
+   "id": "scr_bar_2",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -1.9944,
+    20.4807,
+    29.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bar",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "grip": 2.3
+   }
+  },
+  {
+   "id": "scr_bar_3",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    4.2193,
+    22.7056,
+    29.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bar",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "grip": 2.3
+   }
+  },
+  {
+   "id": "scr_sw_0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    24.2,
+    -17.3,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base",
+    "switch"
+   ],
+   "threads_into": "nut_sw_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 1.5,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "standoff_r",
+    "wall",
+    "cradle",
+    "battery",
+    "weapon_esc"
+   ]
+  },
+  {
+   "id": "scr_sw_1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    24.2,
+    -32.3,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base",
+    "switch"
+   ],
+   "threads_into": "nut_sw_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 1.5,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "standoff_r",
+    "wall",
+    "cradle",
+    "battery",
+    "weapon_esc"
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_rcy",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "weapon_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_rx_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_rx_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     -10.55,
+     1.85,
+     11.8
+    ],
+    [
+     -10.55,
+     4.8,
+     11.8
+    ]
+   ]
+  },
+  {
+   "id": "w_rx_wesc",
+   "from": "rx_esc.wpn",
+   "to": "weapon_esc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_wesc_m",
+   "from": "weapon_esc.motor",
+   "to": "weapon_motor_stator.phases",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     0.8,
+     -5.0,
+     8.7
+    ],
+    [
+     0.0,
+     7.2,
+     8.7
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "cradle",
+   "b": "base",
+   "method": "interlock",
+   "reason": "posts stand on the carbon with 0.05 mm play and the screwed clear plate closes the top",
+   "mechanical_key": true
+  },
+  {
+   "a": "cradle",
+   "b": "plate",
+   "method": "interlock",
+   "reason": "the frame lies flat under the clear plate, which two M3 screws pull down on the standoffs",
+   "mechanical_key": true
+  },
+  {
+   "a": "cradle",
+   "b": "standoff_r",
+   "method": "interlock",
+   "reason": "collar round the standoff with 0.15 mm play locates the frame in X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "nut_front_r",
+   "b": "base",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "cradle",
+   "b": "standoff_l",
+   "method": "interlock",
+   "reason": "collar round the standoff with 0.15 mm play locates the frame in X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "nut_front_l",
+   "b": "base",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "motor_r",
+   "b": "bracket_r",
+   "method": "screw",
+   "reason": "two M1.6 screws through the bracket's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
+  },
+  {
+   "a": "nut_br_rf",
+   "b": "bracket_r",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_br_rb",
+   "b": "bracket_r",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and bonded with contact glue",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "bracket_l",
+   "method": "screw",
+   "reason": "two M1.6 screws through the bracket's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
+  },
+  {
+   "a": "nut_br_lf",
+   "b": "bracket_l",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_br_lb",
+   "b": "bracket_l",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and bonded with contact glue",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "bar",
+   "b": "weapon_motor_can",
+   "method": "screw",
+   "reason": "four M2 cap screws through bar and shim into the tapped bell cap, as in the photos"
+  },
+  {
+   "a": "bar",
+   "b": "shaft",
+   "method": "shaft",
+   "reason": "the bar's centre hole pilots on the motor shaft; the four screws carry the torque"
+  },
+  {
+   "a": "shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the motor maker presses the shaft into the bell; it runs in the stator's two bearings",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "shaft",
+   "b": "weapon_motor_stator",
+   "method": "shaft",
+   "reason": "motor shaft runs in the outrunner's own two bearings inside the stator"
+  },
+  {
+   "a": "battery",
+   "b": "cradle",
+   "method": "interlock",
+   "reason": "posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "base",
+   "method": "interlock",
+   "reason": "lies flat on the carbon plate, which carries its weight and every landing load",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "cradle",
+   "method": "interlock",
+   "reason": "posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "base",
+   "method": "interlock",
+   "reason": "lies flat on the carbon plate, which carries its weight and every landing load",
+   "mechanical_key": true
+  },
+  {
+   "a": "weapon_esc",
+   "b": "cradle",
+   "method": "interlock",
+   "reason": "posts locate it in X and Y, pads 0.15 mm above it stop it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "weapon_esc",
+   "b": "base",
+   "method": "interlock",
+   "reason": "lies flat on the carbon plate, which carries its weight and every landing load",
+   "mechanical_key": true
+  },
+  {
+   "a": "nut_sw_0",
+   "b": "switch",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_sw_1",
+   "b": "switch",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  }
+ ]
+}

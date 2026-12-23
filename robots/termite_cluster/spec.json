@@ -1,0 +1,1187 @@
+{
+ "teardown": [
+  {
+   "parts": [
+    "motor_rf",
+    "hub_rf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_rb",
+    "hub_rb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_lf",
+    "hub_lf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_lb",
+    "hub_lb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "lip_front"
+   ],
+   "dir": [
+    0.0,
+    0.9738,
+    -0.2272
+   ]
+  },
+  {
+   "parts": [
+    "lip_rear"
+   ],
+   "dir": [
+    0.0,
+    -0.9495,
+    0.3137
+   ]
+  }
+ ],
+ "name": "Termite Cluster (Defiant)",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "cluster": 2,
+ "generator": "make_spec.py",
+ "can_run_inverted": true,
+ "reference_copy": {
+  "robot": "Termite Cluster, bot Defiant",
+  "source": "AWS fan wiki photos aws68, aws69"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": false,
+  "radio": "2.4 GHz",
+  "cells": 1
+ },
+ "reference": [
+  {
+   "image": "reference/termite_cluster.aws68_defiant.png",
+   "mask": "reference/termite_cluster.aws68_defiant_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/termite_cluster.aws69.webp",
+   "mask": "reference/termite_cluster.aws69_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "half of the 150 g cluster limit",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 75.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#26272a",
+   "label": "H-shaped tub with both wheel frames, one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "chassis"
+    }
+   }
+  },
+  {
+   "id": "lid",
+   "kind": "plate",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#9fb3a6",
+   "serviceable": true,
+   "label": "0.5 mm clear polycarbonate lid, 2 x M2",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "lid"
+    }
+   }
+  },
+  {
+   "id": "lip_front",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#c3e3cd",
+   "label": "0.5 mm clear polycarbonate lip, rests on the floor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "lip_front"
+    }
+   }
+  },
+  {
+   "id": "lip_rear",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#c3e3cd",
+   "label": "0.5 mm clear polycarbonate lip, rests on the floor when inverted",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "lip_rear"
+    }
+   }
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_1s_300",
+   "at": [
+    -5.0,
+    0.0,
+    1.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "four corner posts, supports below and the screwed lid above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    15.3,
+    0.0,
+    3.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "four corner posts, supports below and the screwed lid above"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -21.9,
+    11.0,
+    3.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    1,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "printed pocket on the left wall, the screwed lid closes it"
+  },
+  {
+   "id": "hub_rf",
+   "kind": "pulley",
+   "at": [
+    32.4,
+    34.6,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#ececea",
+   "rotates_with": "hub_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     32.4,
+     34.6,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "white printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#4f8fae",
+   "tyre_of": "hub_rf",
+   "parent": "hub_rf",
+   "rotates_with": "hub_rf",
+   "label": "blue ten-block tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rf",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    15.45,
+    34.6,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops between two ribs, the can butts on a post; the screwed lid presses on it",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_rb",
+   "kind": "pulley",
+   "at": [
+    32.4,
+    -34.6,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#ececea",
+   "rotates_with": "hub_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     32.4,
+     -34.6,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "white printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#4f8fae",
+   "tyre_of": "hub_rb",
+   "parent": "hub_rb",
+   "rotates_with": "hub_rb",
+   "label": "blue ten-block tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rb",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    15.45,
+    -34.6,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops between two ribs, the can butts on a post; the screwed lid presses on it",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_lf",
+   "kind": "pulley",
+   "at": [
+    -32.4,
+    34.6,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#ececea",
+   "rotates_with": "hub_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -32.4,
+     34.6,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "white printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#4f8fae",
+   "tyre_of": "hub_lf",
+   "parent": "hub_lf",
+   "rotates_with": "hub_lf",
+   "label": "blue ten-block tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lf",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -15.45,
+    34.6,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops between two ribs, the can butts on a post; the screwed lid presses on it",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_lb",
+   "kind": "pulley",
+   "at": [
+    -32.4,
+    -34.6,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#ececea",
+   "rotates_with": "hub_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -32.4,
+     -34.6,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "white printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#4f8fae",
+   "tyre_of": "hub_lb",
+   "parent": "hub_lb",
+   "rotates_with": "hub_lb",
+   "label": "blue ten-block tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lb",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -15.45,
+    -34.6,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops between two ribs, the can butts on a post; the screwed lid presses on it",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "pin_front_r",
+   "kind": "pin",
+   "at": [
+    20.0,
+    48.4199,
+    -3.1899
+   ],
+   "rot": [
+    -13.134,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "pin_front_l",
+   "kind": "pin",
+   "at": [
+    -20.0,
+    48.4199,
+    -3.1899
+   ],
+   "rot": [
+    -13.134,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "pin_rear_r",
+   "kind": "pin",
+   "at": [
+    -20.0,
+    -54.8135,
+    2.2881
+   ],
+   "rot": [
+    -18.2854,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "pin_rear_l",
+   "kind": "pin",
+   "at": [
+    20.0,
+    -54.8135,
+    2.2881
+   ],
+   "rot": [
+    -18.2854,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9bcc0",
+   "label": "2 x 5 mm steel pin through the lip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_lid_f",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    0.0,
+    37.25,
+    5.65
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_b",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    0.0,
+    -37.25,
+    5.65
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 5.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 5.0,
+   "via": [
+    [
+     -13.5,
+     22.3,
+     0.0
+    ],
+    [
+     1.5,
+     22.3,
+     0.0
+    ]
+   ]
+  },
+  {
+   "id": "w_m_rb",
+   "from": "rx_esc.m1",
+   "to": "motor_rb.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 5.0
+  },
+  {
+   "id": "w_m_lf",
+   "from": "rx_esc.m2",
+   "to": "motor_lf.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 5.0
+  },
+  {
+   "id": "w_m_rf",
+   "from": "rx_esc.m1",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 5.0,
+   "via": [
+    [
+     15.3,
+     -22.3,
+     1.3
+    ],
+    [
+     15.3,
+     22.3,
+     1.3
+    ]
+   ]
+  },
+  {
+   "id": "w_m_lb",
+   "from": "rx_esc.m2",
+   "to": "motor_lb.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 5.0,
+   "via": [
+    [
+     15.3,
+     22.3,
+     1.3
+    ],
+    [
+     15.3,
+     -22.3,
+     1.3
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "motor_rf",
+   "b": "chassis",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a post behind the can, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_rf",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above gearbox and can and is screwed down, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_rf",
+   "b": "hub_rf",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "TPU tyre stretched over the drum between the hub's two rim rings, which stop it walking off"
+  },
+  {
+   "a": "motor_rb",
+   "b": "chassis",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a post behind the can, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_rb",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above gearbox and can and is screwed down, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_rb",
+   "b": "hub_rb",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "TPU tyre stretched over the drum between the hub's two rim rings, which stop it walking off"
+  },
+  {
+   "a": "motor_lf",
+   "b": "chassis",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a post behind the can, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_lf",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above gearbox and can and is screwed down, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_lf",
+   "b": "hub_lf",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "TPU tyre stretched over the drum between the hub's two rim rings, which stop it walking off"
+  },
+  {
+   "a": "motor_lb",
+   "b": "chassis",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "gearbox sits between two ribs, the side wall and a post behind the can, so the tub takes the drive torque"
+  },
+  {
+   "a": "motor_lb",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid sits 0.15 mm above gearbox and can and is screwed down, so the motor cannot lift out"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_lb",
+   "b": "hub_lb",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "TPU tyre stretched over the drum between the hub's two rim rings, which stop it walking off"
+  },
+  {
+   "a": "pin_front_r",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_front",
+   "b": "pin_front_r",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "pin_front_l",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_front",
+   "b": "pin_front_l",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "pin_rear_r",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_rear",
+   "b": "pin_rear_r",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "pin_rear_l",
+   "b": "chassis",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "steel pin pressed from below into the printed block, above and below the slot, so it is loaded in double shear"
+  },
+  {
+   "a": "lip_rear",
+   "b": "pin_rear_l",
+   "method": "pin",
+   "mechanical_key": true,
+   "reason": "the pin passes through the sheet's tongue inside the slot and stops the lip pulling out"
+  },
+  {
+   "a": "lip_front",
+   "b": "chassis",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "sheet tongue sits deep in the bar's slot, which takes the lifting load; two steel pins through it stop it pulling out"
+  },
+  {
+   "a": "lip_rear",
+   "b": "chassis",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "sheet tongue sits deep in the bar's slot, which takes the lifting load; two steel pins through it stop it pulling out"
+  },
+  {
+   "a": "lid",
+   "b": "chassis",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "lid drops into a rebate in the tub walls that locates it on four sides; two M2 screws hold it down"
+  },
+  {
+   "a": "battery",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "pack stands between four corner posts with 0.15 mm clearance and rests on ledges between them"
+  },
+  {
+   "a": "battery",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "the screwed lid sits 0.1 mm above it and keeps it seated"
+  },
+  {
+   "a": "rx_esc",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "board stands between four corner posts with 0.15 mm clearance and rests on ledges between them"
+  },
+  {
+   "a": "rx_esc",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "the screwed lid sits 0.1 mm above it and keeps it seated"
+  },
+  {
+   "a": "switch",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "switch case sits in a printed pocket with 0.15 mm clearance and rests on ledges between them"
+  },
+  {
+   "a": "switch",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "the screwed lid sits 0.1 mm above it and keeps it seated"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "pin_front_r",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  },
+  {
+   "a": "pin_front_l",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  },
+  {
+   "a": "pin_rear_r",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  },
+  {
+   "a": "pin_rear_l",
+   "b": "chassis",
+   "max_depth_mm": 0.15,
+   "reason": "2 mm pin pressed into its 1.9 mm bore"
+  }
+ ]
+}
