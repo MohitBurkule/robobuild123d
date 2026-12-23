@@ -1,0 +1,190 @@
+{
+ "spec": "/home/user/robobuild123d/robots/ablation/spec.json",
+ "rendered_at": 1798063898.465501,
+ "bodies": [
+  "tub",
+  "lid_r",
+  "lid_l",
+  "hub_plate",
+  "arm",
+  "arm_gear",
+  "pinion",
+  "servo",
+  "battery",
+  "wesc",
+  "rxesc",
+  "switch",
+  "motor_r",
+  "pulley_fr",
+  "hub_fr",
+  "wheel_fr",
+  "pulley_rr",
+  "hub_rr",
+  "wheel_rr",
+  "belt_r",
+  "wedge_r",
+  "eye_r",
+  "fork_ro",
+  "fork_ri",
+  "ins_r0",
+  "ins_r1",
+  "motor_l",
+  "pulley_fl",
+  "hub_fl",
+  "wheel_fl",
+  "pulley_rl",
+  "hub_rl",
+  "wheel_rl",
+  "belt_l",
+  "wedge_l",
+  "eye_l",
+  "fork_lo",
+  "fork_li",
+  "ins_l0",
+  "ins_l1",
+  "wmotor",
+  "cup",
+  "disc",
+  "head_plate",
+  "nut_head0",
+  "nut_head1",
+  "nut_pivot",
+  "nut_disc0",
+  "nut_disc1",
+  "nut_disc2",
+  "nut_disc3",
+  "s_lid_r0",
+  "s_lid_r1",
+  "s_lid_l0",
+  "s_lid_l1",
+  "s_hub_plate0",
+  "s_hub_plate1",
+  "s_hub_plate2",
+  "s_hub_plate3",
+  "s_sw0",
+  "s_sw1",
+  "s_axle_r",
+  "s_wedge_r0",
+  "s_wedge_r1",
+  "s_fork_ro",
+  "s_fork_ri",
+  "s_axle_l",
+  "s_wedge_l0",
+  "s_wedge_l1",
+  "s_fork_lo",
+  "s_fork_li",
+  "s_pivot",
+  "s_base0",
+  "s_base1",
+  "s_base2",
+  "s_base3",
+  "s_head0",
+  "s_head1",
+  "s_cup0",
+  "s_cup1",
+  "s_cup2",
+  "s_cup3",
+  "s_disc0",
+  "s_disc1",
+  "s_disc2",
+  "s_disc3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    24.1,
+    8.6,
+    8.8
+   ],
+   "to": [
+    25.4,
+    -1.7,
+    16.85
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    25.4,
+    1.3,
+    16.85
+   ],
+   "to": [
+    -10.0,
+    23.5,
+    7.800000000000001
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    25.4,
+    1.3,
+    16.85
+   ],
+   "to": [
+    -25.2,
+    5.0,
+    5.3
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    -3.1999999999999993,
+    8.0,
+    5.3
+   ],
+   "to": [
+    1.3000000000000007,
+    -42.062,
+    30.9808
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    -10.0,
+    23.5,
+    15.8
+   ],
+   "to": [
+    10.399999999999999,
+    -12.6,
+    12.0
+   ]
+  },
+  "w_rx_ml": {
+   "from": [
+    -33.0,
+    23.5,
+    15.8
+   ],
+   "to": [
+    -10.399999999999999,
+    -18.6,
+    12.0
+   ]
+  },
+  "w_rx_servo": {
+   "from": [
+    -33.0,
+    23.5,
+    7.800000000000001
+   ],
+   "to": [
+    -13.95,
+    -2.5999999999999996,
+    15.225
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -33.0,
+    23.5,
+    7.800000000000001
+   ],
+   "to": [
+    -25.2,
+    11.0,
+    5.3
+   ]
+  }
+ }
+}
