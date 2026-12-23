@@ -54,7 +54,7 @@ parts = [
     made("horn_pin", "other", "steel", "cots", STEEL, "M2 pin, horn to link", stock="2 mm rod", parent="horn", rotates_with="horn"),
     *[made(f"pivot_pin_{s}", "pin", "steel", "cots", STEEL, "3 mm dowel the lift arm turns on", stock="3 mm rod") for s, _ in SIDES],
     *[bought(f"motor_{s}", "motor", P.MOTOR_ID, (k * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), [0, 0, 0 if k > 0 else 180],
-             "N20 gearmotor", exposed=True, exposed_reason="as on the real robot: the gearbox end shows in the wheel well, "
+             "N20 gearmotor", ports={"terminals": list(P.MOTOR_TAB)}, exposed=True, exposed_reason="as on the real robot: the gearbox end shows in the wheel well, "
              "between the lift arm, the wheel and the clear guard") for s, k in SIDES],
     *[bought(f"wheel_{s}", "wheel", P.WHEEL_ID, (k * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z), [90, 0, 0 if k > 0 else 180],
              "ribbed 25 mm wheel") for s, k in SIDES],

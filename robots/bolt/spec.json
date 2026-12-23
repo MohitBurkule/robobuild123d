@@ -506,6 +506,13 @@
     180
    ],
    "label": "N20 gearmotor",
+   "ports": {
+    "terminals": [
+     -13.4,
+     -3.0,
+     0.0
+    ]
+   },
    "exposed": true,
    "exposed_reason": "as on the real robot: the gearbox end shows in the wheel well, between the lift arm, the wheel and the clear guard"
   },
@@ -524,6 +531,13 @@
     0
    ],
    "label": "N20 gearmotor",
+   "ports": {
+    "terminals": [
+     -13.4,
+     -3.0,
+     0.0
+    ]
+   },
    "exposed": true,
    "exposed_reason": "as on the real robot: the gearbox end shows in the wheel well, between the lift arm, the wheel and the clear guard"
   },

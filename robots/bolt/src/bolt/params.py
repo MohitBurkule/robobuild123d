@@ -52,6 +52,7 @@ LIP_T = 1.2
 LIP_X1 = WHEEL_X - WHEEL_W / 2 - WHEEL_BOSS - RUN   # outboard stop in front of the gearbox face
 MOTOR_X = LIP_X1 - LIP_T - FIT / 2 - MOTOR_L / 2
 SHAFT_CLEAR_D = 5.0
+MOTOR_TAB = (-13.4, -3.0, 0.0)                 # solder tab in the motor's own frame (catalogue shape)
 
 # --- lifter frame (arms, rear plate, scoop) -----------------------------------------------------
 ARM_X, ARM_W = 29.0, 7.5
@@ -127,6 +128,7 @@ PANEL_REAR_CH = 3.5
 CHANNEL_X0, CHANNEL_X1 = 5.6, 11.6             # half width of the open channel, rear and front
 CHANNEL_Y0, CHANNEL_Y1 = 31.0, 38.0            # where it widens
 PANEL_OUT_X0, PANEL_OUT_X1 = 46.5, 40.5        # outer edge at the wheel well and at the front
+PANEL_GAP = ROOT_R + FIT / 2                   # seam along the outer edge, seen in the photos: clears the corner fillet
 PANEL_FRONT_IN_Y, PANEL_FRONT_OUT_Y = 65.5, 66.5
 PANEL_SCREWS = ((15.7, 5.6), (37.8, WELL_Y1 + BOSS_D / 2))
 

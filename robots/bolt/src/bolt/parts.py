@@ -51,9 +51,9 @@ def on_scoop(s, x):
     return bd.Pos(x, y, z) * bd.Rot(-SCOOP_DEG, 0, 0)
 
 
-def insert_bore():
-    """Heat-set bore with a lead-in cone and a rounded end, mouth at the origin, opening along +z."""
-    depth = INSERT_L + RUN
+def insert_bore(tail=RUN):
+    """Heat-set bore, `tail` deeper than the insert, with a lead-in cone and a rounded end; mouth at the origin, opening along +z."""
+    depth = INSERT_L + tail
     bore = bd.Pos(0, 0, (EPS - depth) / 2) * bd.Cylinder(INSERT_BORE / 2, depth + EPS)
     lead_in = bd.Pos(0, 0, -INSERT_LEAD / 2) * bd.Cone(INSERT_BORE / 2, (INSERT_BORE + INSERT_LEAD) / 2, INSERT_LEAD)
     return bd.fillet(bore.edges().sort_by(bd.Axis.Z)[0], INSERT_BORE / 2 - FIT / 2) + lead_in
@@ -108,7 +108,7 @@ def _walls():
     parts += span(x_in - WALL, x_in, 0, LUG_WALL_Y + WALL, FLOOR_Z, top)                    # inner pivot ear
     parts += span(x_in - WALL, LIP_X1, LUG_WALL_Y, LUG_WALL_Y + WALL, FLOOR_Z, top)     # lug well front
     parts += span(LIP_X1 - LIP_T, LIP_X1, POD_Y1 - WALL, WELL_Y1, FLOOR_Z, AXLE_Z - SHAFT_CLEAR_D / 2)   # ties pod to body
-    parts += span(SLOT_X1, SLOT_X1 + WALL, POD_Y1 - WALL, LUG_WALL_Y + WALL, FLOOR_Z, PIVOT_Z + LUG_R)        # outer pivot ear
+    parts += span(SLOT_X1, LIP_X1, POD_Y1 - WALL, LUG_WALL_Y + WALL, FLOOR_Z, DECK_Z)       # outer pivot ear, solid to the pod
     parts += span(LIP_X1 - LIP_T, PANEL_OUT_X0, WELL_Y1, WELL_Y1 + WALL, FLOOR_Z, top)     # wheel well front
     parts += span(0, panel_out_x(FRONT_Y), FRONT_Y - WALL, FRONT_Y, FLOOR_Z, top)          # front bulkhead
     return parts
@@ -130,7 +130,7 @@ def _arm_shelf():
 def _panel_rebate():
     """Step in the side wall that the outer edge of the panel sits in."""
     y1 = PANEL_FRONT_OUT_Y + FIT
-    return plan([(0, WELL_Y1 - EPS), (PANEL_OUT_X0 + FIT, WELL_Y1 - EPS), (panel_out_x(y1) + FIT, y1), (0, y1)],
+    return plan([(0, WELL_Y1 - EPS), (PANEL_OUT_X0 + PANEL_GAP, WELL_Y1 - EPS), (panel_out_x(y1) + PANEL_GAP, y1), (0, y1)],
                 LEDGE_Z, DECK_Z + EPS)
 
 
@@ -145,7 +145,8 @@ def _root_edges(body):
     x, y = PANEL_SCREWS[1]
     y1 = y + BOSS_D / 2 + WALL / 2
     mid = LEDGE_Z / 2
-    spots = [(SLOT_X1, 0, BASE_Z + FLOOR_T / 2), (SLOT_X1, LUG_WALL_Y / 2, FLOOR_Z), (LIP_X1, WELL_Y1, FLOOR_Z), (LIP_X1, POD_Y1, FLOOR_Z), (SLOT_X1 + WALL, POD_Y1, PIVOT_Z),
+    spots = [(SLOT_X1, 0, BASE_Z + FLOOR_T / 2), (SLOT_X1, LUG_WALL_Y / 2, FLOOR_Z), (SLOT_X1, LUG_WALL_Y, PIVOT_Z / 2),
+             (LIP_X1, WELL_Y1, FLOOR_Z), (LIP_X1, POD_Y1, FLOOR_Z), 
              (x - BOSS_D / 2, WELL_Y1 + WALL, mid),
              (panel_out_x(y1) - WALL, y1, mid)]
     lines = body.edges().filter_by(bd.GeomType.LINE)
@@ -158,7 +159,7 @@ def _right_half():
     body = (body - above) + shelf
     body -= _panel_rebate()
     y = (WELL_Y1 + PANEL_FRONT_OUT_Y) / 2
-    body = bd.fillet(body.edges().sort_by_distance((panel_out_x(y) + FIT, y, LEDGE_Z))[0], ROOT_R)
+    body = bd.fillet(body.edges().sort_by_distance((panel_out_x(y) + PANEL_GAP, y, LEDGE_Z))[0], ROOT_R)
     body = bd.fillet(_root_edges(body), ROOT_R)
     for x, y in PANEL_SCREWS:
         body += z_cyl(BOSS_D, FLOOR_Z, LEDGE_Z, x, y)
@@ -167,6 +168,8 @@ def _right_half():
         for z in GUARD_SCREW_Z:
             body -= bd.Pos(HALF_W, y, z) * bd.Rot(0, 90, 0) * insert_bore()
     body -= x_cyl(PIVOT_D, SLOT_X0 - WALL - EPS, HALF_W + EPS, PIVOT_Y, PIVOT_Z)    # runs out through the pod: the pin's way out
+    deburr = bd.Cone((PIVOT_D + INSERT_LEAD) / 2, PIVOT_D / 2, INSERT_LEAD)
+    body -= bd.Pos(SLOT_X1 + INSERT_LEAD / 2, PIVOT_Y, PIVOT_Z) * bd.Rot(0, 90, 0) * deburr      # ear mouth facing the lug
     return body
 
 
@@ -223,8 +226,6 @@ def _panel_outline():
 
 def _panel():
     plate = plan(_panel_outline(), LEDGE_Z, DECK_Z)
-    y = (WELL_Y1 + PANEL_FRONT_OUT_Y) / 2
-    plate = bd.chamfer(plate.edges().sort_by_distance((panel_out_x(y), y, LEDGE_Z))[0], ROOT_R)    # clears the fillet in the rebate
     rib_x = MOTOR_X - MOTOR_L / 2 + CAN_L / 2
     plate += span(rib_x - WALL, rib_x, AXLE_Y - MOTOR_W / 2, AXLE_Y + MOTOR_W / 2, AXLE_Z + MOTOR_H / 2 + FIT / 2, LEDGE_Z)
     for x, y in PANEL_SCREWS:
@@ -276,7 +277,7 @@ def arm_r():
     arm = bd.fillet(arm.edges().sort_by_distance((ARM_X, LUG_Y1, ARM_BOT_Z))[0], ROOT_R) + x_cyl(2 * LUG_R, x0, x1, PIVOT_Y, PIVOT_Z)
     arm -= x_cyl(PIVOT_D + FIT, x0 - EPS, x1 + EPS, PIVOT_Y, PIVOT_Z)
     for z in PLATE_SCREW_Z:
-        arm -= bd.Pos(ARM_X, ARM_Y0, z) * bd.Rot(90, 0, 0) * insert_bore()
+        arm -= bd.Pos(ARM_X, ARM_Y0, z) * bd.Rot(90, 0, 0) * insert_bore(tail=2 * RUN)      # the M2x8 reaches past the insert
     for s in SCOOP_SCREW_S:
         arm -= on_scoop(s, ARM_X) * bd.Pos(0, 0, -SCOOP_T) * insert_bore()
     return arm
