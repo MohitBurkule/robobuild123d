@@ -26,7 +26,7 @@ import trimesh
 from shapely import affinity
 from shapely.geometry import MultiPoint, Point
 
-from .. import catalog, measure
+from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
 from . import _physics as ph
 
@@ -1747,6 +1747,36 @@ def symmetry(a):
 
 # --------------------------------------------------------------------------------------------------------------- balance
 
+REST_PITCH_MAX = 8.0  # deg a robot may lean at rest before we call it tipped over
+FLOOR_BAND_MM = 0.6   # parts this close to the floor touch it
+
+
+def resting_pose(V, com):
+    """(angle deg, centre of mass, floor contacts) of the pose the robot settles in when its centre of mass lies outside its
+    level contacts: it leans that way until something else touches. None when nothing does within REST_PITCH_MAX."""
+    from shapely.geometry import MultiPoint, Point
+    from shapely.ops import nearest_points
+
+    fz = V[:, 2].min()
+    hull = MultiPoint(V[V[:, 2] <= fz + FLOOR_BAND_MM][:, :2]).convex_hull
+    c = Point(com[0], com[1])
+    foot = np.array(nearest_points(hull, c)[0].coords[0])
+    d = np.append(np.array(com[:2]) - foot, 0.0)
+    if np.linalg.norm(d) < 1e-9:
+        return None
+    axis = np.cross([0, 0, 1.0], d / np.linalg.norm(d))   # turning about it lowers the side the mass is on
+    o = np.append(foot, fz)
+    for deg in np.arange(0.2, REST_PITCH_MAX + 1e-9, 0.2):
+        R = xform.axis_angle(axis, deg)
+        Q = (V - o) @ R.T
+        P = Q[Q[:, 2] <= Q[:, 2].min() + FLOOR_BAND_MM][:, :2]
+        g = (np.asarray(com) - o) @ R.T
+        hull = MultiPoint(P).convex_hull
+        if hull.geom_type == "Polygon" and hull.contains(Point(g[0], g[1])):
+            return float(deg), g, hull
+    return None
+
+
 def balance(a):
     out = []
     tot, com = 0.0, np.zeros(3)
@@ -1777,7 +1807,17 @@ def balance(a):
     margin = hull.exterior.distance(c) if hull.geom_type == "Polygon" else 0.0
     a.ctx.metrics["arch_com_margin_mm"] = margin if inside else -margin
     m = f"Centre of mass ({com[0]:.1f}, {com[1]:.1f}) is {'inside' if inside else 'outside'} the floor contact polygon by {margin:.1f} mm."
-    if not inside or hull.geom_type != "Polygon":
+    rest = None
+    if not inside:
+        rest = resting_pose(np.vstack([b.mesh.vertices for b in a.solids]), com)
+    if rest is not None:
+        deg, g, hull = rest
+        margin = hull.exterior.distance(Point(g[0], g[1]))
+        a.ctx.metrics["arch_com_margin_mm"], a.ctx.metrics["rest_pitch_deg"] = margin, deg
+        out.append(ok("arch.com_support", G, "Robot rests leaning on a second contact",
+                      f"The centre of mass is outside the level contacts, so the robot leans {deg:.1f} deg until another part "
+                      f"touches the floor, and stands there with {margin:.1f} mm to spare."))
+    elif not inside or hull.geom_type != "Polygon":
         out.append(fail("arch.com_support", G, BLOCKER, "Robot tips over at rest", m).here(com)
                    .fix("Move the battery/motors so the centre of mass is between the wheels and the skids."))
     else:
