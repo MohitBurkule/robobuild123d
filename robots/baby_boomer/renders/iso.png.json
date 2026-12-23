@@ -1,0 +1,142 @@
+{
+ "spec": "/home/user/robobuild123d/robots/baby_boomer/spec.json",
+ "rendered_at": 1798059567.523432,
+ "bodies": [
+  "tub",
+  "lid",
+  "leaf_rear",
+  "hinge_pin",
+  "flap",
+  "ramp_tip",
+  "leaf_front",
+  "striker",
+  "horn",
+  "side_block",
+  "ins_hinge_rb",
+  "ins_hinge_rf",
+  "ins_hinge_lb",
+  "ins_hinge_lf",
+  "ins_flap",
+  "block_r",
+  "fork_r",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "block_l",
+  "fork_l",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_lid_rf",
+  "scr_lid_rb",
+  "scr_hinge_rb",
+  "scr_hinge_rf",
+  "scr_lid_lf",
+  "scr_lid_lb",
+  "scr_hinge_lb",
+  "scr_hinge_lf",
+  "scr_flap",
+  "scr_block_r0",
+  "scr_block_r1",
+  "scr_block_l0",
+  "scr_block_l1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    33.1,
+    -3.099999999999999,
+    9.2
+   ],
+   "to": [
+    39.4,
+    -4.3,
+    13.95
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    39.4,
+    -1.3,
+    13.95
+   ],
+   "to": [
+    -21.85,
+    -7.9,
+    14.8
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    -29.85,
+    15.1,
+    14.8
+   ],
+   "to": [
+    -9.850000000000001,
+    23.6,
+    14.3
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    -29.85,
+    15.1,
+    14.8
+   ],
+   "to": [
+    -9.850000000000001,
+    -29.8,
+    14.3
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    -29.85,
+    -7.9,
+    14.8
+   ],
+   "to": [
+    9.850000000000001,
+    23.6,
+    14.3
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    -29.85,
+    -7.9,
+    14.8
+   ],
+   "to": [
+    9.850000000000001,
+    -29.8,
+    14.3
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -21.85,
+    15.1,
+    14.8
+   ],
+   "to": [
+    -6.000000000000001,
+    -19.0,
+    10.2
+   ]
+  }
+ }
+}
