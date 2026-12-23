@@ -1,4 +1,5 @@
 """Fills the inside corners next to the screws: a sharp one there is where a print cracks."""
+import math
 from collections import Counter, defaultdict
 
 import build123d as bd
@@ -6,26 +7,49 @@ import build123d as bd
 EPS = 0.03           # probe step off an edge
 SHORTEST = 0.5       # mm, edges below this are left alone
 SLOP = 5e-3          # mm3
-OPEN = (40, 165)     # degrees of air for a corner worth filling
+OPEN = (30, 150)     # degrees of air for a corner worth filling
+FLAT, CURVE_SINK, CURVE_MAX = 1e-4, 0.05, 0.6     # wall offset that counts as curved, landing depth in it, largest curve
 ENDS = (0.05, 0.5, 0.95)      # where along an edge its walls are probed
 MESH_MM, MESH_RAD = 0.02, 0.2
 
 
-def soften(part, segments, leg, reach, holes, keep=None):
-    """Put a 45 degree gusset, `leg` wide on each wall, in every concave edge closer than `reach` to a screw axis.
-    `holes` stay open. A gusset that would grow into the neighbour `keep` or break the solid is left out."""
+def soften(part, segments, r, reach, holes, keep=None):
+    """Fill every concave edge closer than `reach` to a screw axis with a gusset that stands in for a fillet of radius
+    `r`. `holes` stay open. A gusset that would grow into the neighbour `keep` or break the solid is left out."""
     solid = part.solids()[0] if len(part.solids()) == 1 else part
     faces = _touching(solid)
     strips = []
     for e in solid.edges():
         if e.length > SHORTEST and e.geom_type == bd.GeomType.LINE and _near(e, segments, reach):
             along = _corner(solid, e, faces[_key(e)])
-            strip = along and _backed(solid, e, leg, along) and _strip(e, leg, along)
+            strip = along and _strip(solid, e, r, along, faces[_key(e)])
             if strip and (keep is None or _overlap(strip, keep) <= SLOP):
                 for h in holes:
                     strip = strip - h if _overlap(strip, h) > 0 else strip
                 strips += strip.solids()
-    return bd.Part() + _join(solid, strips)
+    solid = _join(solid, strips)
+    for key in [_key(e) for e in _rings(solid, segments, reach, holes)]:
+        edge = next((e for e in solid.edges() if _key(e) == key), None)
+        new = edge and _ring(solid, edge, r)
+        if new and _sound(new) and (keep is None or _overlap(new - solid, keep) <= SLOP):
+            solid = new.solids()[0]
+    return bd.Part() + solid
+
+
+def _rings(solid, segments, reach, bores):
+    """Concave circular edges at the foot of bosses and rims, not the ones that belong to a screw hole."""
+    faces = _touching(solid)
+    for e in solid.edges():
+        if e.geom_type == bd.GeomType.CIRCLE and e.length > 1 and _near(e, segments, reach):
+            if _corner(solid, e, faces[_key(e)]) and all(e.distance_to(h) > EPS for h in bores):
+                yield e
+
+
+def _ring(solid, edge, r):
+    try:
+        return solid.chamfer(r, None, [edge])
+    except (ValueError, RuntimeError):
+        return None
 
 
 def _touching(solid):
@@ -65,18 +89,30 @@ def _join(solid, strips):
     return _join(_join(solid, strips[:half]), strips[half:])
 
 
-def _backed(solid, edge, leg, along):
-    """Both walls are as wide as the gusset, all along it: otherwise it would stick out as a knife edge."""
-    out = (along[0] + along[1]).normalized() * EPS
-    return all(solid.is_inside(edge @ u + t * leg - out) and not solid.is_inside(edge @ u + t * leg + out)
-               for t in along for u in ENDS)
-
-
-def _strip(edge, leg, along):
-    """Three-sided bar that fills the corner; its flat face leans evenly on both walls."""
-    root = edge @ 0
-    face = bd.make_face(bd.Polyline(root, root + along[0] * leg, root + along[1] * leg, close=True))
+def _strip(solid, edge, r, along, faces):
+    """Bar that fills the corner with flats between points of the fillet arc, or None where a wall is too narrow for it."""
+    half = math.radians(along[0].get_angle(along[1])) / 2
+    root, leg = edge @ 0, r / math.tan(half)
+    tips = [_foot(solid, edge, t * leg, f) for t, f in zip(along, faces)]
+    if None in tips:
+        return None
+    out = (along[0] + along[1]).normalized()
+    top = [root + out * r * (1 / math.sin(half) - 1)] if half < math.pi / 4 - EPS else []     # tight corner: two flats
+    face = bd.make_face(bd.Polyline(root - out * EPS, tips[0], *top, tips[1], close=True))
     return bd.Solid.extrude(face.faces()[0], edge @ 1 - root)
+
+
+def _foot(solid, edge, step, face):
+    """Where the gusset lands on a wall, drawn at the start of the edge; None if the wall ends before that."""
+    feet = []
+    for u in ENDS:
+        gap, _, on = bd.Vertex(*(edge @ u + step)).distance_to_with_closest_points(face)
+        n = face.normal_at(on)
+        sink = CURVE_SINK if gap > FLAT else 0
+        if gap > CURVE_MAX or not solid.is_inside(on - n * EPS) or solid.is_inside(on + n * EPS):
+            return None
+        feet.append(on - n * sink - (edge @ u - edge @ 0))
+    return feet[0] if (feet[-1] - feet[0]).length < FLAT else None
 
 
 def _near(edge, segments, reach):

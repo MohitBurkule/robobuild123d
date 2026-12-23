@@ -7,6 +7,7 @@ from robot.cad import fastener_catalog as fc
 from robot.cad import holes
 
 from . import params as P
+from .shapes import spot
 from .soften import soften
 
 fc.INSERT[2.0] = (3.2, P.INSERT_L)   # the 3 mm M2 heat-set (catalog heatset_m2)
@@ -30,8 +31,11 @@ class Screw:
     def tool(self):
         kw = {"cbore": self.recess} if self.recess else {}
         top = tuple(a - d * self.recess for a, d in zip(self.at, self.axis))
-        return holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
-                               head_clear=self.head_clear, **kw)
+        cutter = holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
+                                 head_clear=self.head_clear, **kw)[0]
+        if self.head_clear > P.HEAD_OPEN:      # head sits in a deep bore
+            cutter += spot(self.at, self.axis, P.HEAD_R, self.head_clear, P.SOFT_R)
+        return cutter
 
     def line(self):
         """Screw axis from the head face to the end of the insert."""
@@ -87,7 +91,7 @@ def cut(part, pid, keep=None):
     global TABLE
     TABLE = TABLE or table()
     mine = [s for s in TABLE if pid in s.through or pid == s.into]
-    holes = [s.tool()[0] for s in mine]
+    holes = [s.tool() for s in mine]
     for h in holes:
         part = part - h
     return soften(part, [s.line() for s in mine], P.SOFT_R, P.SOFT_REACH, holes, keep)

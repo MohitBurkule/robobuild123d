@@ -1,6 +1,7 @@
 """Small drawing helpers shared by the part files (all in the body frame)."""
 import build123d as bd
 
+SPOT_LEAN = 1.05      # wall run per rise of an open spot face: the corner turns less than 45 degrees
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
@@ -33,6 +34,16 @@ def ycyl(r, y0, y1, x, z):
 
 def zcyl(r, z0, z1, x, y):
     return bd.Pos(x, y, z0) * bd.Cylinder(r, z1 - z0, align=MIN)
+
+
+def spot(at, axis, r, up, leg=None):
+    """Cutter for a level seat of radius `r` at `at`, open against `axis` for `up` mm. Its floor corner is a 45 degree
+    chamfer `leg` wide; without `leg` the wall leans out all the way, just flat enough not to notch."""
+    lean = leg if leg else up * SPOT_LEAN
+    rise = leg if leg else up
+    points = [(0, 0), (r, 0), (r + lean, rise), (r + lean, up), (0, up)]
+    face = bd.Plane.XZ * _face([p for i, p in enumerate(points) if i == 0 or p != points[i - 1]])
+    return bd.Plane(at, z_dir=tuple(-a for a in axis)) * bd.revolve(face, bd.Axis.Z)
 
 
 def hull_yz(circles, x0, x1):

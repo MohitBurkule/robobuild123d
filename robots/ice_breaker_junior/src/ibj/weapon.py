@@ -5,7 +5,7 @@ import build123d as bd
 
 from . import params as P
 from .screws import cut
-from .shapes import box, hull_yz, side, xcyl, xy, yz, zcyl
+from .shapes import box, hull_yz, side, spot, xcyl, xy, yz, zcyl
 
 
 def _hump(drop=0.0, rear=P.ARM_REAR, front=P.ARM_FRONT, z0=P.ARM_Z0):
@@ -29,8 +29,7 @@ def core():
         s += box(sg * x, sg * (x - P.HOOK_W - P.FIT), y0, y0 + P.CORE_WALL_Y + 1, zl, zl + P.LEDGE_T)
         s += box(sg * x, sg * (x - P.CORE_WALL_T), y0 + P.CORE_WALL_Y, y1 - P.CORE_END, z0, P.CORE_TOP)
         for y, z in P.ARM_SCREWS:
-            s += xcyl(P.BOSS_R, sg * x, sg * (x - P.INSERT_L - 0.2), y, z)
-            s += box(sg * x, sg * (x - P.INSERT_L - 0.2), y - P.WEB_HW, y + P.WEB_HW, z0, z)
+            s += box(sg * x, sg * (x - P.INSERT_L - 0.2), y - P.BOSS_R, y + P.BOSS_R, z0, z + P.BOSS_R)
     s -= xcyl(P.DISC_R + P.DISC_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
     s -= xcyl(P.POD_R + P.FIT, -P.FAR, P.FAR, P.AXLE_Y, P.AXLE_Z)
     keep = box(x, P.FAR, -P.FAR, P.FAR, 0, P.FAR) + box(-P.FAR, -x, -P.FAR, P.FAR, 0, P.FAR)
@@ -56,18 +55,20 @@ def arm(sgn):
     s = plate + pod + _beak()
     if sgn > 0:       # flat rim round the bore of the lowest motor screw
         s += xcyl(P.COLLAR_R, P.POD_WALL_X0, P.POD_WALL_X1 + P.WM_RECESS[2], *P.polar(P.WM_BOLT_R, P.WM_BOLT_DEG[2]))
-    s -= xcyl(P.POD_R - P.POD_RIM, -P.FAR, P.POD_WALL_X0, ay, az)
+    s -= spot((P.POD_WALL_X0, ay, az), (1, 0, 0), P.POD_R - P.POD_RIM - P.SOFT_R, P.FAR, P.SOFT_R)
     s -= box(P.POD_WALL_X1 + P.BITE, P.FAR, -P.FAR, P.LID_FRONT + P.FIT, 0, P.ARM_Z0)      # the beak stops above the lid
-    bosses = None
-    for y, z in P.HORN_SCREWS:
-        b = xcyl(P.BOSS_R, P.ARM_X1 - P.FIT, P.ARM_X1 - P.INSERT_L - P.FIT, y, z)
-        bosses = b if bosses is None else bosses + b
+    # one flat-sided block round both horn inserts
+    (ya, za), (yb, zb) = P.HORN_SCREWS
+    r, k = P.BOSS_R, P.BOSS_R * math.tan(math.pi / 8)
+    bosses = yz([(yb - r, za), (yb - r, zb - k), (yb - k, zb - r), (yb + k, zb - r), (ya + r, za - k), (ya + r, za + k), (ya + k, za + r),
+                 (ya - k, za + r)], P.ARM_X1 - P.INSERT_L - P.FIT, P.ARM_X1 - P.FIT)
     x, y = P.HT_SCREW
     top = P.hump_top(y) - P.COVER_T
     ht = box(P.HT_IN, P.ARM_X1, y - P.HT_HL, y + P.HT_HL, top - P.INSERT_L - P.HT_DROP, top + 2) & yz(
         _hump(P.COVER_T), 0, P.FAR)
-    s -= zcyl(P.HT_SPOT_R, top, P.FAR, x, y)
-    s += (bosses & yz(_hump(P.COVER_T), 0, P.FAR)) + (ht - zcyl(P.HT_SPOT_R, top, P.FAR, x, y))
+    level = spot((x, y, top), (0, 0, -1), P.HT_SPOT_R, 2 * P.HT_SPOT_R)
+    s -= level
+    s += (bosses & yz(_hump(P.COVER_T), 0, P.FAR)) + (ht - level)
     if sgn < 0:
         s += xcyl(P.BRG_R + P.BRG_WALL, -P.BRG_X1, P.POD_WALL_X0 + P.SKIN, ay, az)
     s = side(s, sgn)
