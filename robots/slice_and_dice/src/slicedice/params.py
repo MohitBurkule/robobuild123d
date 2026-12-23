@@ -31,8 +31,8 @@ FLOOR_TOP = CLEAR + FLOOR_T
 ARM_Z = PLATE_TOP - ARM_T
 FRONT_LEAN = 0.13     # the tub's front wall leans forward towards the floor
 LEAN = 0.49           # its sides lean out from the floor edge until they meet the plate's edge
-STRUT_W, STRUT_T = 4.3, 2.6
-SKID_R, SKID_Z = 3.0, 0.15
+STRUT_W, STRUT_T = 4.3, 2.3
+SKID_Z = 0.3                                   # the tongue under the weapon is the front skid
 
 # --- plate screws (x, y); mirrored left and right
 REAR_SCREW = (38.2, -28.1)
@@ -62,7 +62,7 @@ FOAM_L, FOAM_W = 14.0, 8.0
 # --- slide switch under its slot in the plate
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
 SW_X, SW_Y, SW_DEG = 24.2, 2.85, -39.3
-SW_TAB_W = 2.0
+SW_TAB_W, SW_TAB_L = 2.0, 1.2
 SW_FRAME_H = 3.0
 
 # --- weapon: outrunner hung under the nose, bar below its bell
@@ -74,11 +74,12 @@ WM_SHAFT_R = 0.75
 WM_PCD, BELL_PCD = 9.0, 5.0
 WM_Z = ARM_Z - WM_HALF
 BELL_Z = WM_Z - WM_HALF
-BAR_T = 2.5
+BAR_T = 3.0
 BAR_Z = BELL_Z - BAR_T
 PILOT_R, PILOT_FLAT = 4.5, 3.8                 # hub through the bar, half width across its two drive flats
 PILOT_SHY = 0.1                                # the pilot stops short, so the hub's flange really clamps the bar
-HUB_R, HUB_T = 6.5, 1.3
+HUB_R, HUB_T = 5.6, 1.1
+TONGUE_HOLE_R = HUB_R + 1.0                    # the hub's two screws are reached through it from below
 HUB_Z = BAR_Z - HUB_T
 BAR_R = 22.4
 BOSS_BAR_R = 7.5
@@ -90,11 +91,11 @@ COL = {"aws72": dict(body="#232527", hub="#1f3f9e", tyre="#26282a", cap="#2a35c8
 BUILDS = {
     "aws72": dict(axis_y=40.0, side_slope=-0.62, floor_x=38.5, floor_y=-0.8, floor_slope=-0.87, front_y=14.0,
                   window=((16.4, 14.6), (9.4, 28.3)), tongue_r=8.6, cap=True, wheel_r=12.0, wheel_w=3.0, wheel_x=45.7,
-                  tip_half=7.8, waist=4.4, bar_deg=98.0, slot_l=12.0,
-                  eyes=((8.7, -1.5), (-11.4, -0.6)), eye_r=6.0, pupils=((7.0, 1.6), (-11.6, 2.0)), pupil_r=3.9),
+                  tip_half=7.8, waist=4.4, bar_deg=98.0,
+                  eyes=((8.7, -1.5), (-11.4, -0.6)), eye_r=6.0, pupils=((8.0, 1.0), (-11.6, 1.6)), pupil_r=3.9),
     "aws64": dict(axis_y=50.2, side_slope=-0.522, floor_x=37.0, floor_y=0.4, floor_slope=-0.58, front_y=16.6,
                   window=((17.0, 17.2), (5.0, 39.5)), tongue_r=8.0, cap=False, wheel_r=13.0, wheel_w=9.0, wheel_x=43.4,
-                  tip_half=6.5, waist=4.4, bar_deg=165.0, slot_l=5.4,
+                  tip_half=6.5, waist=4.4, bar_deg=165.0,
                   eyes=((14.4, 4.0), (-16.1, 3.7)), eye_r=6.2, pupils=((12.0, 5.0), (-15.0, 6.0)), pupil_r=3.6),
 }
 

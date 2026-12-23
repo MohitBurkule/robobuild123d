@@ -69,9 +69,10 @@ def struts(d):
     y0, y1 = d.front_y - P.BOSS_R, d.axis_y
     right = poly((d.floor_line(y0), y0), (d.floor_line(y1), y1), (d.floor_line(y1) - P.STRUT_W * k, y1),
                  (d.floor_line(y0) - P.STRUT_W * k, y0))
-    s = both(right) + bd.Pos(*d.axis) * bd.Circle(d.tongue_r)
-    s = round_notches(s & bd.Pos(0, d.axis_y) * bd.Rectangle(4 * P.HALF_W, 2 * (d.axis_y - y0)), P.BLEND)
-    return slab(s, P.CLEAR, P.CLEAR + P.STRUT_T) + rod_z(*d.axis, P.SKID_Z, P.FLOOR_TOP, P.SKID_R)
+    hole = bd.Pos(*d.axis) * bd.Circle(P.TONGUE_HOLE_R)
+    disc = bd.Pos(*d.axis) * bd.Circle(d.tongue_r)
+    s = round_notches((both(right) + disc) & bd.Pos(0, d.axis_y) * bd.Rectangle(4 * P.HALF_W, 2 * (d.axis_y - y0)), P.BLEND)
+    return slab(s - hole, P.CLEAR, P.CLEAR + P.STRUT_T) + slab(disc - hole, P.SKID_Z, P.CLEAR + P.STRUT_T)
 
 
 def cradle(d):
@@ -135,6 +136,9 @@ def tub(d):
 
 
 # ------------------------------------------------------------------------------------------------ plate
+ARM_RAMP = 2.0
+
+
 def nose(d):
     """Plan of the plate: the outline, its rounded end under the motor and the window in front of the tub."""
     s = plan(d, d.nose_y)
@@ -145,34 +149,38 @@ def nose(d):
     return s - bd.fillet(win.vertices(), P.BLEND)
 
 
-def eyes(d, z0, z1, radius_white=None, radius_pupil=None):
-    """Printed eye whites and pupils, flush with the plate's top."""
-    whites = [rod_z(x, y, z0, z1, d.eye_r) for x, y in d.eyes]
-    pupils = [rod_z(x, y, z0, z1, d.pupil_r) & w for (x, y), w in zip(d.pupils, whites)]
-    return whites, pupils
+INK_W, INK_LAP, HORN_R = 1.1, 0.1, 0.5       # black ring round each eye, side overlap that fuses two colours, blunt horn tips
 
 
-EYE_T = 0.6
+def eye_plan(d, i):
+    """(white crescent, black ring with the pupil) of eye i."""
+    at, disc = bd.Pos(*d.eyes[i]), bd.Circle(d.eye_r)
+    white = at * disc - bd.Pos(*d.pupils[i]) * bd.Circle(d.pupil_r)
+    white = max(white.faces(), key=lambda f: f.area)
+    white = bd.fillet(white.vertices(), HORN_R) if white.vertices() and not white.inner_wires() else white
+    return white, at * bd.Circle(d.eye_r + INK_W) - white
 
 
-def eye(d, i, pupil):
-    w, p = eyes(d, P.PLATE_TOP - EYE_T, P.PLATE_TOP)
-    return p[i] if pupil else w[i] - p[i]
+def eye(d, i, ink):
+    """One colour of an eye, printed through the full plate; each colour laps a little into its neighbour."""
+    white, black = eye_plan(d, i)
+    s = black if ink else bd.offset(white, INK_LAP)
+    return slab(bd.Sketch() + s, P.TUB_TOP, P.PLATE_TOP)
 
 
-def battery_posts():
-    """Two posts under the plate that keep the battery down."""
-    y = P.BAT_Y
-    return [box(x - P.RIB, x + P.RIB, y - P.POST, y + P.POST, P.BAT_Z + P.BAT_H + P.SNUG / 2, P.TUB_TOP + P.PLATE_T / 2)
-            for x in (-P.BAT_L / 4, P.BAT_L / 4)]
+def hold_downs(d):
+    """Posts under the plate that keep the battery and both gearmotors down."""
+    low = {P.BAT_L / 4: (P.BAT_Y, P.BAT_Z + P.BAT_H), P.MOTOR_X: (P.WHEEL_Y, d.axle_z + P.MOTOR_H / 2)}
+    return [box(s * x - P.RIB, s * x + P.RIB, y - P.POST, y + P.POST, z + P.SNUG / 2, P.TUB_TOP + P.PLATE_T / 2)
+            for x, (y, z) in low.items() for s in (1, -1)]
 
 
-def switch_mount(d):
-    """(frame that boxes the switch under the plate, slot for its slider)"""
+def switch_mount():
+    """(frame that boxes the switch under the plate, slot for its slider with a tab at each end that holds the body down)"""
     hole = bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
     grow = 2 * (P.SNUG + P.RIB)
     frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
-    slot = bd.SlotOverall(min(d.slot_l, P.SW_L - P.SW_TAB_W), P.SW_W - P.RIB)
+    slot = hole - bd.Rectangle(2 * P.SW_L, P.SW_TAB_W) + bd.Rectangle(P.SW_L - 2 * P.SW_TAB_L, P.SW_W)
     z0 = P.TUB_TOP - P.SW_FRAME_H
     return (at_switch(slab(frame, z0, P.TUB_TOP + P.PLATE_T / 2)), at_switch(slab(slot, z0, 2 * P.PLATE_TOP)))
 
@@ -180,12 +188,13 @@ def switch_mount(d):
 def top_plate(d):
     flat = nose(d)
     p = slab(flat, P.TUB_TOP, P.PLATE_TOP)
-    ahead = bd.Pos(0, d.front_y + P.SNUG + FAR / 2) * bd.Rectangle(FAR, FAR)
-    p = p + slab(flat & ahead, P.ARM_Z, P.PLATE_TOP)
-    frame, slot = switch_mount(d)
-    p = ease(p + frame + battery_posts(), (P.BLEND / 2,), keep=lambda e: e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
-    whites, _ = eyes(d, P.PLATE_TOP - EYE_T, 2 * P.PLATE_TOP)
-    return p - slot - whites - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)
+    y0 = d.window[0][1]                      # in front of the tub the plate thickens over a short ramp
+    p = p + (slab(flat, P.ARM_Z, P.PLATE_TOP) & side([(y0, P.PLATE_TOP), (y0, P.TUB_TOP), (y0 + ARM_RAMP, P.ARM_Z), (FAR, P.ARM_Z),
+                                                      (FAR, P.PLATE_TOP)], -FAR, FAR))
+    frame, slot = switch_mount()
+    p = ease(p + frame + hold_downs(d), (P.BLEND / 2,), keep=lambda e: e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
+    holes = [bd.Pos(*c) * bd.Circle(d.eye_r + INK_W - INK_LAP) for c in d.eyes]
+    return p - slot - slab(bd.Sketch() + holes, 0, 2 * P.PLATE_TOP) - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)
 
 
 # ------------------------------------------------------------------------------------------------ blue motor cap (aws72)
@@ -200,5 +209,5 @@ def motor_cap(d):
     front = bd.Pos(*d.axis) * bd.Circle(CAP_R)
     top = front + (bd.Pos(*d.axis) * bd.Circle(CAP_BACK_R) - ahead)
     skirt = (front - bd.Pos(*d.axis) * bd.Circle(CAP_IN_R)) & ahead
-    c = slab(top, P.PLATE_TOP, z1) + slab(skirt, P.BELL_Z + P.RUN, z1)
+    c = slab(top, P.PLATE_TOP, z1) + slab(skirt, P.BELL_Z + P.RUN + P.SNUG, z1)
     return c - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)

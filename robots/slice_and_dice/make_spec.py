@@ -45,9 +45,8 @@ class Bot:
         if d.cap:
             out.append(self.printed("motor_cap", "armor", c["cap"], "-z", "blue motor cap", material="tpu"))
         for side, i in (("r", 0), ("l", 1)):
-            fused = {"fused_with": "top_plate"}
-            out += [self.printed(f"eye_{side}", "other", WHITE, "-z", "eye white, printed into the plate", **fused),
-                    self.printed(f"pupil_{side}", "other", INK, "-z", "pupil, printed into the plate", **fused)]
+            out += [self.printed(f"ink_{side}", "other", INK, "-z", "eye ring and pupil, printed into the plate", fused_with="top_plate"),
+                    self.printed(f"eye_{side}", "other", WHITE, "-z", "eye white, printed into the plate", fused_with=f"ink_{side}")]
         return out
 
     def rotor(self):
@@ -114,6 +113,7 @@ class Bot:
             w("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28),
             w("w_signal", "rx_esc.wpn", "weapon_esc.rx", "signal", 28),
             w("w_phases", "weapon_esc.motor", "weapon_motor_stator.phases", "motor", 24, arm,
+              external=True, exposed_reason="the photos show the three leads leave the tub's front wall and run bare under the left arm, taped to it",
               rotor_ok="the motor's own leads: they leave the fixed stator base above its bell and run along the arm, taped to it as in both photos"),
         ]
 

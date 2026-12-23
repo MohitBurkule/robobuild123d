@@ -4,7 +4,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import box, rod_z
+from .shapes import box, rod_z, round_notches
 
 DRIVE_FIT = 0.1
 WAIST_U = 10.5
@@ -22,10 +22,11 @@ def bar(d):
     arc = bd.ThreePointArc((tip, d.tip_half), (P.BAR_R, 0), (tip, -d.tip_half))
     end = bd.make_face(bd.Curve() + [flank, arc, bd.mirror(flank, bd.Plane.XZ), bd.Line((WAIST_U, d.waist), (WAIST_U, -d.waist))])
     s = end + bd.mirror(end, bd.Plane.YZ) + bd.Rectangle(2 * WAIST_U, 2 * d.waist) + bd.Circle(P.BOSS_BAR_R)
+    s = round_notches(s, P.BLEND)
     s = s - bd.fillet(pilot(DRIVE_FIT).vertices(), P.BLEND / 2)
     for u in (-P.BAR_HOLE_U, P.BAR_HOLE_U):
         s = s - bd.Pos(u, 0) * bd.Circle(P.BAR_HOLE_R)
-    return bd.extrude(bd.Rot(0, 0, 0) * s, P.BAR_T)
+    return bd.extrude(s, P.BAR_T)
 
 
 def bar_hub(d):

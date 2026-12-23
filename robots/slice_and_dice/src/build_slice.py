@@ -15,7 +15,7 @@ from slicedice import drive, fasteners, params as P, tub, weapon  # noqa: E402
 PARTS = {
     "tub": tub.tub, "top_plate": tub.top_plate, "motor_cap": tub.motor_cap,
     "eye_r": lambda d: tub.eye(d, 0, False), "eye_l": lambda d: tub.eye(d, 1, False),
-    "pupil_r": lambda d: tub.eye(d, 0, True), "pupil_l": lambda d: tub.eye(d, 1, True),
+    "ink_r": lambda d: tub.eye(d, 0, True), "ink_l": lambda d: tub.eye(d, 1, True),
     "foam_block": weapon.foam_block,
     "hub_r": drive.hub, "hub_l": drive.left(drive.hub), "wheel_r": drive.tyre, "wheel_l": drive.left(drive.tyre),
 }

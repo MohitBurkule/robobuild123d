@@ -43,7 +43,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 12123.9,
+   "volume_mm3": 11692.7,
    "at": [
     0,
     0,
@@ -71,7 +71,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 6588.7,
+   "volume_mm3": 6280.2,
    "at": [
     0,
     0,
@@ -99,7 +99,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 1163.4,
+   "volume_mm3": 1153.4,
    "at": [
     0,
     0,
@@ -111,6 +111,35 @@
     0
    ],
    "print_orientation": "-z"
+  },
+  {
+   "id": "ink_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#101112",
+   "label": "eye ring and pupil, printed into the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "ink_r",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 129.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "top_plate"
   },
   {
    "id": "eye_r",
@@ -127,7 +156,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 44.2,
+   "volume_mm3": 98.1,
    "at": [
     0,
     0,
@@ -139,24 +168,24 @@
     0
    ],
    "print_orientation": "-z",
-   "fused_with": "top_plate"
+   "fused_with": "ink_r"
   },
   {
-   "id": "pupil_r",
+   "id": "ink_l",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
    "color": "#101112",
-   "label": "pupil, printed into the plate",
+   "label": "eye ring and pupil, printed into the plate",
    "shape": {
     "type": "model",
     "file": "src/build_slice.py",
     "params": {
-     "part": "pupil_r",
+     "part": "ink_l",
      "version": "aws72"
     }
    },
-   "volume_mm3": 23.7,
+   "volume_mm3": 133.2,
    "at": [
     0,
     0,
@@ -185,7 +214,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 40.4,
+   "volume_mm3": 94.8,
    "at": [
     0,
     0,
@@ -197,36 +226,7 @@
     0
    ],
    "print_orientation": "-z",
-   "fused_with": "top_plate"
-  },
-  {
-   "id": "pupil_l",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "color": "#101112",
-   "label": "pupil, printed into the plate",
-   "shape": {
-    "type": "model",
-    "file": "src/build_slice.py",
-    "params": {
-     "part": "pupil_l",
-     "version": "aws72"
-    }
-   },
-   "volume_mm3": 27.4,
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "print_orientation": "-z",
-   "fused_with": "top_plate"
+   "fused_with": "ink_l"
   },
   {
    "id": "weapon",
@@ -243,11 +243,11 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 1059.8,
+   "volume_mm3": 1272.2,
    "at": [
     0.0,
     40.0,
-    5.0
+    4.5
    ],
    "rot": [
     0,
@@ -264,7 +264,7 @@
     "pivot": [
      0.0,
      40.0,
-     5.0
+     4.5
     ],
     "min": 0,
     "max": 360,
@@ -300,7 +300,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 276.8,
+   "volume_mm3": 238.4,
    "at": [
     0,
     0,
@@ -333,7 +333,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 22.8,
+   "volume_mm3": 23.7,
    "at": [
     0,
     0,
@@ -375,7 +375,7 @@
    "at": [
     0,
     0,
-    8.5
+    9.0
    ],
    "rot": [
     0,
@@ -642,7 +642,7 @@
  "fasteners": [
   {
    "id": "f_plate_rear_r",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     38.2,
     -28.1,
@@ -660,7 +660,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -672,14 +672,14 @@
     "cbore_depth": 0.0,
     "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 5.1
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_plate_rear_l",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -38.2,
     -28.1,
@@ -697,7 +697,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -709,14 +709,14 @@
     "cbore_depth": 0.0,
     "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 5.1
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_plate_side_r",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     37.8,
     -5.8,
@@ -734,7 +734,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -746,14 +746,14 @@
     "cbore_depth": 0.0,
     "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 5.1
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_plate_side_l",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -37.8,
     -5.8,
@@ -771,7 +771,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -783,14 +783,14 @@
     "cbore_depth": 0.0,
     "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 5.1
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_plate_front_r",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     4.2,
     12.0,
@@ -808,7 +808,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -820,14 +820,14 @@
     "cbore_depth": 0.0,
     "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 5.1
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_plate_front_l",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -4.2,
     12.0,
@@ -845,7 +845,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -857,7 +857,7 @@
     "cbore_depth": 0.0,
     "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 5.1
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -1024,7 +1024,7 @@
    "at": [
     -2.4757,
     39.6521,
-    3.7
+    3.4
    ],
    "dir": [
     0.0,
@@ -1032,7 +1032,8 @@
     1.0
    ],
    "through": [
-    "bar_hub"
+    "bar_hub",
+    "weapon"
    ],
    "threads_into": "weapon_motor_can",
    "head": "button",
@@ -1048,9 +1049,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.8,
+    "grip": 4.1,
     "tap_d": 1.6,
-    "thread_depth": 2.7
+    "thread_depth": 2.4
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1066,7 +1067,7 @@
    "at": [
     2.4757,
     40.3479,
-    3.7
+    3.4
    ],
    "dir": [
     0.0,
@@ -1074,7 +1075,8 @@
     1.0
    ],
    "through": [
-    "bar_hub"
+    "bar_hub",
+    "weapon"
    ],
    "threads_into": "weapon_motor_can",
    "head": "button",
@@ -1090,9 +1092,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.8,
+    "grip": 4.1,
     "tap_d": 1.6,
-    "thread_depth": 2.7
+    "thread_depth": 2.4
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1166,6 +1168,8 @@
      15.6
     ]
    ],
+   "external": true,
+   "exposed_reason": "the photos show the three leads leave the tub's front wall and run bare under the left arm, taped to it",
    "rotor_ok": "the motor's own leads: they leave the fixed stator base above its bell and run along the arm, taped to it as in both photos"
   }
  ],
