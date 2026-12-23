@@ -10,27 +10,30 @@ PULLEY = (P.PULLEY_X0 - P.WHEEL_X, -P.WHEEL_W / 2)        # inner and outer face
 BELT_X = P.BELT_X - P.WHEEL_X
 
 
+CROWN, CROWN_SOFT = 1.6, (0.4, 0.3)       # rounded tread corner: size, and where its middle point lies
+SEAT = 0.05                               # hub is this much proud of the tyre's bore
+FLANGE, GROOVE_W, GROOVE_R = 1.0, 1.2, 0.55
+FLAT_GAP, SHAFT_ROOM, PIN_GAP, THRUST_R = 0.03, 0.4, 0.1, 2.6
+
+
 def tyre():
-    r, h, w, c = P.WHEEL_R, P.HUB_R, P.WHEEL_W / 2, 1.6
-    pts = [(-w, h), (w, h), (w, r - c), (w - c * 0.4, r - c * 0.3), (w - c, r), (-w + c, r), (-w + c * 0.4, r - c * 0.3), (-w, r - c)]
+    r, h, w, c = P.WHEEL_R, P.HUB_R, P.WHEEL_W / 2, CROWN
+    a, b = (c * v for v in CROWN_SOFT)
+    pts = [(-w, h), (w, h), (w, r - c), (w - a, r - b), (w - c, r), (-w + c, r), (-w + a, r - b), (-w, r - c)]
     return one(bd.revolve(bd.Plane.XY * bd.make_face(bd.Polyline(*pts, close=True)), bd.Axis.X))
 
 
 def hub(rear, flat=-1):
     """Hub and belt pulley in one print: D bore on the motor shaft (rear) or a plain bore on the 2 mm axle pin (front).
     `flat` is the Y side of the motor shaft's flat."""
-    r = P.pulley_r()
-    body = rod_x(P.HUB_R + 0.05, -P.WHEEL_W / 2, P.WHEEL_W / 2) + rod_x(r + 1.0, *PULLEY)
-    groove = rod_x(20, BELT_X - 0.6, BELT_X + 0.6) - rod_x(r, BELT_X - 1, BELT_X + 1) + bd.Pos(BELT_X, 0, 0) * bd.Rot(0, 90, 0) * bd.Torus(r, 0.55)
-    body -= groove
+    r, w = P.pulley_r(), GROOVE_W / 2
+    body = rod_x(P.HUB_R + SEAT, -P.WHEEL_W / 2, P.WHEEL_W / 2) + rod_x(r + FLANGE, *PULLEY)
+    body -= rod_x(P.BIG, BELT_X - w, BELT_X + w) - rod_x(r, *PULLEY) + bd.Pos(BELT_X, 0, 0) * bd.Rot(0, 90, 0) * bd.Torus(r, GROOVE_R)
     if rear:
-        depth = P.SHAFT_END + motor_x_local() + 0.4
-        bore = rod_x(P.SHAFT_R, PULLEY[0] - 1, depth) - span(-50, 50, *sorted((flat * (P.SHAFT_FLAT + 0.03), flat * 5)), -5, 5)
-        body -= bore
-    else:
-        body += rod_x(2.6, P.WHEEL_W / 2, P.TRAY_IN - P.RUN - P.WHEEL_X)
-        body -= rod_x(P.PIN_R + 0.1, -50, 50)
-    return one(body)
+        depth = P.SHAFT_END + motor_x_local() + SHAFT_ROOM
+        edge = sorted((flat * (P.SHAFT_FLAT + FLAT_GAP), flat * P.HUB_R))
+        return one(body - (rod_x(P.SHAFT_R, PULLEY[0] - 1, depth) - span(-P.BIG, P.BIG, *edge, -P.HUB_R, P.HUB_R)))
+    return one(body + rod_x(THRUST_R, P.WHEEL_W / 2, P.TRAY_IN - P.RUN - P.WHEEL_X) - rod_x(P.PIN_R + PIN_GAP, -P.BIG, P.BIG))
 
 
 def motor_x_local():

@@ -6,8 +6,11 @@ across (AWS 76 robots had to fit the old 4 inch cube). Inside sizes are ours: th
 import math
 
 FIT, RUN, SLIDE = 0.1, 0.4, 0.2         # touching, running and drop-in gaps
-WALL, FLOOR_T, WALL_OUT = 1.6, 1.4, 1.8
-BLEND, BLEND_UP = 0.4, 0.6
+WALL, FLOOR_T, WALL_OUT = 1.6, 1.3, 1.8
+BLEND_UP, BLEND, BLEND_MIN = 1.2, 1.05, 0.35      # inside corners: upright, other, where nothing larger fits
+ROOM = 0.35                             # gap of a square bought part to a rounded inside corner
+BIG = 80.0                              # past every face of the robot
+EPS = 0.01
 
 # ---------------------------------------------------------------- drive
 WHEEL_R, WHEEL_W, HUB_R = 8.4, 8.8, 5.4
@@ -24,7 +27,7 @@ PIN_R = 1.0
 BELT_ID, BELT_CS, BELT_STRETCH = 26.0, 1.0, 1.02
 
 # ---------------------------------------------------------------- tub
-GROUND = 1.9
+GROUND = 1.7
 FLOOR = GROUND + FLOOR_T
 OUT_X, BODY_X = 50.0, 30.5
 BAY_X = BODY_X - WALL
@@ -35,7 +38,9 @@ TRAY_IN = OUT_X - WALL_OUT
 NOSE_Y = 24.9                            # the trays' 45 degree front corners start here
 STEP_Y, STEP_Z, STEP_END_Z = 19.6, 17.8, 14.5
 REAR_TOP_X = 35.7                        # tray rear wall: full height out to here, then sloping to the rim
-REAR_CHAMFER = 4.0
+REAR_CHAMFER = 2.0
+WHEEL_SIDE, WHEEL_REACH, PULLEY_REACH = 0.9, 0.8, 6.4      # tyre openings in the tray floor
+BELT_SLOT = 0.9
 BIG_HOLE = (-0.4, 7.9, 2.3)              # y, z, radius: the open hole between the wheels
 RIB_Y, RIB_Z, RIB_X = -0.4, 9.6, 36.2
 
@@ -56,11 +61,12 @@ LINK_R = 2.1
 ARM_X = (-3.2, -0.6)
 ARM_R, PIN_BOSS = 3.6, 2.6
 LUG_A, LUG_A_THIN = (-2.4, 2.1), (-0.2, 2.1)     # by the link, by the arm
-LUG_R, LUG_E = (5.9, 7.7), (-7.9, -3.6)
+LUG_R, LUG_E = (5.9, 7.7), (-6.6, -3.6)
 LUG_B_R = 3.0
 ELBOW, ELBOW_R = (14.5, 15.0), 2.3         # rear lug E runs D - elbow - web, under the battery's corner
-NUT_IN = {"lid": 0.5, "link": 0.35, "arm": 0.0}      # how deep each pivot nut sits below its lug's face
-RIB_HALF, RIB_DEPTH, RIB_V = 2.7, 5.5, (30.0, 52.4)
+TAIL_BEVEL = 1.8                          # underside of the plate's rear edge, over the battery
+LIP_T = 1.0                                # blunt front edge
+RIB_HALF, RIB_DEPTH, RIB_V = 2.7, 5.5, (30.0, 50.9)
 WEB_V, WEB_T = (28.5, 34.4), 4.0
 
 # ---------------------------------------------------------------- servo, battery, electronics
@@ -71,13 +77,17 @@ SERVO_FRONT_X = 2.85
 SERVO_X = SERVO_FRONT_X + SERVO_H / 2
 SERVO_Y = C[0] + SHAFT_OFF - SERVO_L / 2
 EAR_X = SERVO_X - EAR_LOCAL
+SPLINE_GAP, HORN_CBORE = 0.08, 1.5         # the arm's hub sits on the output spline, a hair off the case
 BATTERY, BATTERY_SIZE = "lipo_2s_180", (18.0, 28.0, 10.0)
-BATTERY_AT = (-16.2, -13.4, 19.8)
+BATTERY_AT = (-16.2, -13.2, 19.7)
 ESC, ESC_SIZE = "malenki_nano", (23.0, 16.0, 5.0)
-ESC_AT = (-0.5, 18.6, FLOOR + 2.55)
+ESC_AT = (-0.5, 18.6, FLOOR + 2.65)
 SWITCH, SWITCH_AT = "switch_slide_12x4", (-14.0, REAR + 2.0, 8.0)
-TRAY_T, TRAY_LIP = 1.0, 3.0
-FIN_X, FIN_Y = 6.4, (-20.0, -11.0)
+TRAY_T = 0.9
+FIN_X, FIN_Y, FIN_BAR = 6.6, (-20.0, -11.0), 7.0       # the bars are low: leads pass over them
+CRADLE_X, CRADLE_UP = 9.0, 0.6
+ESC_RAIL_T, ESC_RAIL_H, ESC_OPEN = 1.2, 2.0, 1.0
+SWITCH_SIZE = (11.9, 3.9)
 
 # ---------------------------------------------------------------- lid
 LID_T = 1.8
@@ -89,8 +99,17 @@ KNUCKLE_R = 3.2
 NOTCH_Y = -9.4
 LID_SCREW = (27.4, -11.5)
 SIDE_SCREW = (-25.4, 22.4)               # y, z of the button screw high in the right wheel tray (photo)
-SIDE_SCREW_L = (-24.2, 22.4)             # left one: a heat-set insert, the battery leaves no depth for a plastic thread
-NUT_T, INSERT_L, INSERT_R = 1.6, 3.0, 1.6
+BOSS_HALF, BOSS_Z, BOSS_IN = 2.6, 18.0, 1.8       # lid screw boss: half length, bottom, material inboard of the screw
+SIDE_BOSS = (6.6, 2.0)                   # side screw boss: depth along the screw, material round it
+TIER_COVE = 1.05                         # step round the lid's top edge
+HOLD_DOWN = (-18.0, -10.5)               # y range of the ribs under the lid that press on servo and battery
+
+# ---------------------------------------------------------------- pivot screws (M2 pan heads, ISO 7045)
+M2_R, M2_PILOT, M2_RUN = 1.0, 0.8, 1.1
+M2_HEAD_R, M2_HEAD_H = 2.0, 1.6
+CROSS_W, CROSS_L, CROSS_H = 0.5, 2.0, 1.0
+# name -> (head-side face x, length, axis, part it is threaded into)
+PIVOTS = {"lid": (KNUCKLES[0][1], 16.0, A, "lid"), "link": (LUG_R[1], 10.0, B, "bracket"), "arm": (LUG_A_THIN[1], 8.0, D, "bracket")}
 
 
 def under(y, gap=0.0):

@@ -279,6 +279,8 @@
     -90
    ],
    "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "the photo shows the blue servo through the open slot round the lime link; the plate and the lid leave it open",
    "retained_reason": "both ears sit in slotted posts, two ribs under the lid hold the case down"
   },
   {
@@ -737,8 +739,8 @@
    "catalog": "lipo_2s_180",
    "at": [
     -16.2,
-    -13.4,
-    19.8
+    -13.2,
+    19.7
    ],
    "rot": [
     0,
@@ -755,7 +757,7 @@
    "at": [
     -0.5,
     18.6,
-    5.85
+    5.65
    ],
    "rot": [
     0,
@@ -791,76 +793,83 @@
    "retained_reason": "body pressed into the rear wall window, glue fillet behind it"
   },
   {
-   "id": "insert_lid",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "parent": "lid",
-   "rot": [
+   "id": "pivot_lid",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "at": [
     0,
-    90,
+    0,
     0
    ],
-   "retained": "press_fit",
-   "at": [
-    -27.2,
-    -24.2,
-    22.4
-   ]
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "M2x16 pan head screw used as hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "pivot_lid"
+    }
+   },
+   "parent": "lid"
   },
   {
-   "id": "nut_lid",
-   "kind": "nut",
-   "catalog": "nut_m2",
+   "id": "pivot_link",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
    "at": [
-    -3.2,
-    -6.0,
-    33.3
+    0,
+    0,
+    0
    ],
    "rot": [
     0,
-    90,
-    0
-   ],
-   "parent": "lid",
-   "retained": "press_fit",
-   "retained_reason": "pressed into a hex pocket"
-  },
-  {
-   "id": "nut_link",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    -1.25,
-    13.0,
-    17.6
-   ],
-   "rot": [
     0,
-    90,
     0
    ],
+   "color": "#202226",
+   "label": "M2x10 pan head screw used as hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "pivot_link"
+    }
+   },
    "parent": "bracket",
-   "retained": "press_fit",
-   "retained_reason": "pressed into a hex pocket",
    "rotates_with": "flipper"
   },
   {
-   "id": "nut_arm",
-   "kind": "nut",
-   "catalog": "nut_m2",
+   "id": "pivot_arm",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
    "at": [
-    -7.1,
-    2.0,
-    6.3
+    0,
+    0,
+    0
    ],
    "rot": [
     0,
-    90,
+    0,
     0
    ],
+   "color": "#202226",
+   "label": "M2x8 pan head screw used as hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "pivot_arm"
+    }
+   },
    "parent": "bracket",
-   "retained": "press_fit",
-   "retained_reason": "pressed into a hex pocket",
    "rotates_with": "flipper"
   }
  ],
@@ -1129,198 +1138,8 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "steel"
-  },
-  {
-   "id": "lid_side_l",
-   "designation": "M2x5",
-   "at": [
-    -30.5,
-    -24.2,
-    22.4
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "tub"
-   ],
-   "threads_into": "insert_lid",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.8,
-    "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "material": "steel"
-  },
-  {
-   "id": "pivot_lid",
-   "designation": "M2x16",
-   "at": [
-    12.0,
-    -6.0,
-    33.3
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "lid",
-    "link"
-   ],
-   "threads_into": "nut_lid",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 16.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 14.4,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 14.4,
-    "nut_fit": "press",
-    "nut_entry": "axial"
-   },
-   "tool": "hex1.3",
-   "removable": true,
    "material": "steel",
-   "reason": "hinge pin of the four-bar: the link turns on it, its nut is pressed into the far clevis ear"
-  },
-  {
-   "id": "pivot_link",
-   "designation": "M2x10",
-   "at": [
-    7.7,
-    13.0,
-    17.6
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "bracket",
-    "link"
-   ],
-   "threads_into": "nut_link",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 8.15,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 8.15,
-    "nut_fit": "press",
-    "nut_entry": "axial"
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "material": "steel",
-   "access_before": [
-    "tub",
-    "battery",
-    "tray",
-    "flipper",
-    "lid"
-   ],
-   "reason": "hinge pin of the four-bar: the link turns on it, its nut is pressed into the far lug"
-  },
-  {
-   "id": "pivot_arm",
-   "designation": "M2x10",
-   "at": [
-    2.1,
-    2.0,
-    6.3
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "bracket",
-    "arm"
-   ],
-   "threads_into": "nut_arm",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 10.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 8.4,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 8.4,
-    "nut_fit": "press",
-    "nut_entry": "axial"
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "material": "steel",
-   "access_before": [
-    "tub",
-    "battery",
-    "tray",
-    "flipper",
-    "lid"
-   ],
-   "reason": "hinge pin of the four-bar: the arm turns on it, its nut is pressed into the far lug"
+   "reason": "side screw as in the photo: a shear pin that locks the lid against lifting; two upright screws clamp the lid's seam"
   },
   {
    "id": "horn_screw",
@@ -1385,21 +1204,42 @@
   },
   {
    "a": "arm",
-   "b": "bracket",
+   "b": "pivot_arm",
    "method": "shaft",
-   "reason": "arm turns on the M2 pivot screw between the bracket's two rear lugs"
+   "reason": "arm turns on the plain part of the M2 pivot screw between the bracket's two rear lugs"
   },
   {
    "a": "link",
-   "b": "bracket",
+   "b": "pivot_link",
    "method": "shaft",
    "reason": "link turns on the M2 pivot screw between the bracket's two front lugs"
   },
   {
    "a": "link",
-   "b": "lid",
+   "b": "pivot_lid",
    "method": "shaft",
    "reason": "link turns on the M2 screw through the lid clevis, as in the photo"
+  },
+  {
+   "a": "pivot_lid",
+   "b": "lid",
+   "method": "press_fit",
+   "reason": "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "pivot_link",
+   "b": "bracket",
+   "method": "press_fit",
+   "reason": "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "pivot_arm",
+   "b": "bracket",
+   "method": "press_fit",
+   "reason": "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug",
+   "interference_mm": 0.2
   },
   {
    "a": "tray",
@@ -1540,37 +1380,67 @@
    "a": "flipper",
    "b": "link",
    "max_depth_mm": 6.0,
-   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
   },
   {
    "a": "bracket",
    "b": "link",
    "max_depth_mm": 6.0,
-   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
   },
   {
    "a": "bracket",
    "b": "arm",
    "max_depth_mm": 6.0,
-   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
   },
   {
    "a": "flipper",
    "b": "arm",
    "max_depth_mm": 6.0,
-   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
   },
   {
-   "a": "nut_link",
-   "b": "arm",
+   "a": "pivot_link",
+   "b": "link",
    "max_depth_mm": 6.0,
-   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
   },
   {
-   "a": "nut_arm",
+   "a": "pivot_arm",
    "b": "arm",
    "max_depth_mm": 6.0,
-   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "pivot_lid",
+   "b": "lid",
+   "max_depth_mm": 0.30000000000000004,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "pivot_link",
+   "b": "bracket",
+   "max_depth_mm": 0.30000000000000004,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "pivot_arm",
+   "b": "bracket",
+   "max_depth_mm": 0.30000000000000004,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "motor_r",
+   "max_depth_mm": 0.3,
+   "reason": "the D shaft turns with the hub; the catalogue motor's shaft stands still in the sweep"
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "motor_l",
+   "max_depth_mm": 0.3,
+   "reason": "the D shaft turns with the hub; the catalogue motor's shaft stands still in the sweep"
   }
  ],
  "wires": [
@@ -1588,7 +1458,29 @@
    "to": "rx_esc.bat",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 10
+   "slack_mm": 10,
+   "via": [
+    [
+     -4.5,
+     -22.5,
+     11.5
+    ],
+    [
+     -5.5,
+     -10.0,
+     11.5
+    ],
+    [
+     -11.0,
+     -4.5,
+     8.0
+    ],
+    [
+     -12.5,
+     6.0,
+     7.0
+    ]
+   ]
   },
   {
    "id": "w_m_l",
@@ -1633,15 +1525,47 @@
    "parts": [
     "servo",
     "arm",
-    "bracket",
-    "link",
-    "nut_link",
-    "nut_arm"
+    "flipper",
+    "link"
    ],
    "dir": [
     0,
     0,
     1
+   ]
+  },
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "path": [
+    [
+     -10.0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "path": [
+    [
+     10.0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
    ]
   }
  ],
@@ -1651,10 +1575,8 @@
    "root": "servo",
    "parts": [
     "arm",
-    "bracket",
-    "link",
-    "nut_link",
-    "nut_arm"
+    "flipper",
+    "link"
    ]
   }
  ],

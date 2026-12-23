@@ -67,7 +67,10 @@ def plate_point(x, v, w=0.0):
     return p.X, p.Y, p.Z
 
 
-def concave(solid, eps=0.02):
+PROBE, SAME, PARALLEL = 0.02, 0.9, 0.95      # test step, how far an edge middle may move in a blend, cosine of "one flat face"
+
+
+def concave(solid):
     """Straight inside edges: the solid fills 270 degrees round them."""
     out, owner = [], {}
     for f in solid.faces():
@@ -79,28 +82,43 @@ def concave(solid, eps=0.02):
             continue
         p = e @ 0.5
         n1, n2 = (f.normal_at(p) for f in faces)
-        if abs(n1.dot(n2)) < 0.95 and solid.is_inside(p + n1 * eps - n2 * eps / 3):
+        if abs(n1.dot(n2)) < PARALLEL and solid.is_inside(p + n1 * PROBE - n2 * PROBE / 3):
             out.append(e)
     return out
 
 
-def soften(shape, upright=P.BLEND_UP, rest=P.BLEND):
-    """Fillet the inside edges, upright ones first. A set the kernel refuses is halved until only the bad edges are left sharp."""
-    solid = one(shape)
-    for r, pick in ((upright, lambda e: abs(e.tangent_at(0.5).Z) > 0.99), (rest, lambda e: True)):
-        todo = [[e @ 0.5 for e in concave(solid) if pick(e)]]
-        while todo:
-            mids = todo.pop()
-            pool = solid.edges().filter_by(bd.GeomType.LINE)
-            edges = [e for e in pool if any((e @ 0.5 - m).length < 0.9 for m in mids)] if mids else []
-            if not edges:
-                continue
-            try:
-                trial = solid.fillet(r, edges)
-                if not trial.is_valid or len(trial.solids()) != 1:
-                    raise ValueError("bad blend")
-                solid = trial.solids()[0]
-            except Exception:  # noqa: BLE001 - kernel errors have no common type
-                if len(mids) > 1:
-                    todo += [mids[len(mids) // 2:], mids[:len(mids) // 2]]
-    return solid
+def upright(e):
+    return abs(e.tangent_at(0.5).Z) > PARALLEL
+
+
+def blend(solid, r, mids):
+    """Fillet the edges that have these middles. Returns (solid, middles the kernel refused); a refused set is halved."""
+    todo, refused = [mids], []
+    while todo:
+        part = todo.pop()
+        pool = solid.edges().filter_by(bd.GeomType.LINE)
+        edges = [e for e in pool if any((e @ 0.5 - m).length < SAME for m in part)]
+        if not edges:
+            continue
+        try:
+            trial = solid.fillet(r, edges)
+            if not trial.is_valid or len(trial.solids()) != 1:
+                raise ValueError("bad blend")
+            solid = trial.solids()[0]
+        except Exception:  # noqa: BLE001 - kernel errors have no common type
+            if len(part) > 1:
+                todo += [part[len(part) // 2:], part[:len(part) // 2]]
+            else:
+                refused += part
+    return solid, refused
+
+
+def soften(shape, tight=lambda p: False):
+    """Round the inside edges, upright ones first. Edges where `tight(middle)` holds, or that refuse, get the small radius."""
+    solid, small = one(shape), []
+    for r, pick in ((P.BLEND_UP, upright), (P.BLEND, lambda e: not upright(e))):
+        mids = [e @ 0.5 for e in concave(solid) if pick(e)]
+        small += [m for m in mids if tight(m)]
+        solid, refused = blend(solid, r, [m for m in mids if not tight(m)])
+        small += refused
+    return blend(solid, P.BLEND_MIN, small)[0] if small else solid

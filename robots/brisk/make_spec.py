@@ -12,6 +12,8 @@ from brisk import drive, params as P, screws  # noqa: E402
 
 ORANGE, GREY, LIME, BLACK, DARK, STEEL = "#e8872e", "#4d6f8f", "#b9e34a", "#202226", "#3b3f46", "#9a9da1"
 SIDES = (("r", 1), ("l", -1))
+THREAD, LOOP_DEPTH = 0.2, 6.0
+SW_ESC = [[-4.5, -22.5, 11.5], [-5.5, -10.0, 11.5], [-11.0, -4.5, 8.0], [-12.5, 6.0, 7.0]]     # over the low fin bars, past the arm
 
 
 def r3(v):
@@ -40,7 +42,8 @@ def lift_parts():
         made("arm", "other", "nylon", LIME, "servo arm: lower link of the four-bar", up="-x", joint=hinge(P.C, 0, servo_turn), rotates_with="arm", actuated_by="servo"),
         made("link", "other", "nylon", LIME, "upper link of the four-bar, from the lid clevis to the bracket", up="+x", joint=hinge(P.A, 0, P.link_turn()),
              rotates_with="link"),
-        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.C[1])), "rot": [90, 0, -90], "retained": "clamp",
+        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.C[1])), "rot": [90, 0, -90], "retained": "clamp", "exposed": True,
+         "exposed_reason": "the photo shows the blue servo through the open slot round the lime link; the plate and the lid leave it open",
          "retained_reason": "both ears sit in slotted posts, two ribs under the lid hold the case down"},
     ]
 
@@ -52,6 +55,15 @@ def body_parts():
         made("tray", "structure", "petg", DARK, "battery shelf; its fin keeps the two motors apart", retained="captive",
              retained_reason="stands on the tub floor between the motors, held down by the battery and the lid ribs"),
     ]
+
+
+def pivots():
+    """The three M2 button screws the linkage turns on. Each rides with the part it is threaded into, so it is a part, not a clamping fastener."""
+    out = []
+    for k, (*_, host) in P.PIVOTS.items():
+        out.append(made(f"pivot_{k}", "other", "steel", BLACK, f"M2x{P.PIVOTS[k][1]:g} pan head screw used as hinge pin", process="cots", parent=host)
+                   | ({"rotates_with": "flipper"} if host == "bracket" else {}))
+    return out
 
 
 def drive_parts():
@@ -86,26 +98,14 @@ def electronics():
 def fasteners():
     recs, out = screws.cutters(), []
     why = {"horn_screw": "centre screw supplied with the servo, into its own output shaft: the catalogue solid has no bore there",
-           "pivot_lid": "hinge pin of the four-bar: the link turns on it, its nut is pressed into the far clevis ear",
-           "pivot_link": "hinge pin of the four-bar: the link turns on it, its nut is pressed into the far lug",
-           "pivot_arm": "hinge pin of the four-bar: the arm turns on it, its nut is pressed into the far lug"}
+           "lid_side_r": "side screw as in the photo: a shear pin that locks the lid against lifting; two upright screws clamp the lid's seam"}
     for k, (*_, through, into, _) in screws.table().items():
         f = recs[k][1].to_spec(k, through=through, threads_into=into, tool="hex1.3", removable=True, material="steel")
-        if k in ("horn_screw", "pivot_arm", "pivot_link"):       # the linkage is screwed to the servo on the bench, then dropped in as one unit
-            f["access_before"] = ["tub", "battery", "tray", "flipper", "lid"] + (["bracket"] if k == "horn_screw" else [])
+        if k == "horn_screw":                                    # driven on the bench, before the linkage goes on the servo
+            f["access_before"] = ["tub", "battery", "tray", "flipper", "lid", "bracket"]
         if k in why:
             f["reason"] = why[k]
         out.append(f)
-    return out
-
-
-def hardware():
-    out = [{"id": "insert_lid", "kind": "insert", "catalog": "heatset_m2", "parent": "lid", "rot": [0, 90, 0], "retained": "press_fit",
-            "at": r3((-P.BAY_X + P.SLIDE + P.INSERT_L / 2, *P.SIDE_SCREW_L))}]
-    for k, x, yz, host in (("lid", P.KNUCKLES[1][0], P.A, "lid"), ("link", P.LUG_A[0], P.B, "bracket"), ("arm", P.LUG_E[0], P.D, "bracket")):
-        nut = {"id": f"nut_{k}", "kind": "nut", "catalog": "nut_m2", "at": r3((x + P.NUT_IN[k] + P.NUT_T / 2, *yz)), "rot": [0, 90, 0], "parent": host, "retained": "press_fit",
-               "retained_reason": "pressed into a hex pocket"}
-        out.append(nut | ({"rotates_with": "flipper"} if host == "bracket" else {}))
     return out
 
 
@@ -117,9 +117,11 @@ def connections():
     out = [
         join("servo", "tub", "interlock", "ears drop into two slotted posts that take the lift reaction; the screwed lid holds the servo down", mechanical_key=True),
         join("arm", "servo", "shaft", "splined hub on the servo output, held by the servo's centre screw", mechanical_key=True),
-        join("arm", "bracket", "shaft", "arm turns on the M2 pivot screw between the bracket's two rear lugs"),
-        join("link", "bracket", "shaft", "link turns on the M2 pivot screw between the bracket's two front lugs"),
-        join("link", "lid", "shaft", "link turns on the M2 screw through the lid clevis, as in the photo"),
+        join("arm", "pivot_arm", "shaft", "arm turns on the plain part of the M2 pivot screw between the bracket's two rear lugs"),
+        join("link", "pivot_link", "shaft", "link turns on the M2 pivot screw between the bracket's two front lugs"),
+        join("link", "pivot_lid", "shaft", "link turns on the M2 screw through the lid clevis, as in the photo"),
+        *(join(f"pivot_{k}", host, "press_fit", "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug", interference_mm=THREAD)
+          for k, (*_, host) in P.PIVOTS.items()),
         join("tray", "tub", "interlock", "shelf stands on its fin between the motors and spans to the bay wall; battery and lid ribs hold it down"),
         join("battery", "tray", "interlock", "lipped shelf round the pack, lid ribs above it"),
         join("rx_esc", "tub", "tape", "foam pad on the tub floor inside a printed rail frame; 3.5 g board", mechanical_key=True),
@@ -139,15 +141,20 @@ def connections():
 
 
 def allow_overlap():
-    four_bar = "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
-    pairs = [("flipper", "link"), ("bracket", "link"), ("bracket", "arm"), ("flipper", "arm"), ("nut_link", "arm"), ("nut_arm", "arm")]
-    return [{"a": a, "b": b, "max_depth_mm": 6.0, "reason": four_bar} for a, b in pairs]
+    loop = "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. " \
+           "check_linkage.py moves all of it together and measures the real clearances"
+    pairs = [("flipper", "link"), ("bracket", "link"), ("bracket", "arm"), ("flipper", "arm"), ("pivot_link", "link"), ("pivot_arm", "arm")]
+    out = [{"a": a, "b": b, "max_depth_mm": LOOP_DEPTH, "reason": loop} for a, b in pairs]
+    out += [{"a": f"pivot_{k}", "b": host, "max_depth_mm": THREAD + 0.1, "reason": "thread cut into a smaller bore"} for k, (*_, host) in P.PIVOTS.items()]
+    out += [{"a": f"hub_rear_{n}", "b": f"motor_{n}", "max_depth_mm": 0.3, "reason": "the D shaft turns with the hub; the catalogue motor's shaft stands still in the sweep"}
+            for n, _ in SIDES]
+    return out
 
 
 def wires():
     return [
         {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 10},
-        {"id": "w_sw_esc", "from": "switch.out", "to": "rx_esc.bat", "awg": 22, "kind": "power", "slack_mm": 10},
+        {"id": "w_sw_esc", "from": "switch.out", "to": "rx_esc.bat", "awg": 22, "kind": "power", "slack_mm": 10, "via": SW_ESC},
         {"id": "w_m_l", "from": "rx_esc.m2", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8,
          "via": [[-13.5, 2.0, 5.5], [-10.5, -5.5, 5.5]]},
         {"id": "w_m_r", "from": "rx_esc.m1", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8},
@@ -155,17 +162,22 @@ def wires():
     ]
 
 
+def teardown():
+    """Order of taking it apart after the screws: lid, battery, the whole lift, tray, motors inwards and up."""
+    out_x = P.SHAFT_END - P.MOTOR_FACE + 1
+    moves = [{"parts": ["servo", "arm", "flipper", "link"], "dir": [0, 0, 1]}]
+    moves += [{"parts": [f"motor_{n}"], "path": [[-s * out_x, 0, 0], [0, 0, 1]]} for n, s in SIDES]
+    return moves
+
+
 def build():
-    lift_module = ["servo", "arm", "bracket", "link"]
-    lift_unit = lift_module + ["nut_link", "nut_arm"]
     return {
         "name": "Brisk", "generator": "make_spec.py", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller", "ground_z": 0.0,
         "proven_design": {"robot": "Brisk (AWS 76, AWS 78)", "source": "https://aws.fandom.com/wiki/Brisk"},
         "reference_copy": {"robot": "Brisk", "source": "AWS wiki photos aws76 and aws78"},
-        "parts": body_parts() + lift_parts() + drive_parts() + electronics() + hardware(),
+        "parts": body_parts() + lift_parts() + drive_parts() + electronics() + pivots(),
         "fasteners": fasteners(), "connections": connections(), "allow_overlap": allow_overlap(), "wires": wires(),
-        "teardown": [{"parts": lift_unit, "dir": [0, 0, 1]}],
-        "modules": [{"id": "lift", "root": "servo", "parts": lift_module[1:] + ["nut_link", "nut_arm"]}],
+        "teardown": teardown(), "modules": [{"id": "lift", "root": "servo", "parts": ["arm", "flipper", "link"]}],
         "weapon_lock": {"type": "external_pin", "note": "plate rests shut under gravity and stores no energy; the switch isolates the servo"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": "reference/brisk.aws76.webp", "mask": "reference/brisk.aws76_mask.png", "view": "iso", "approximate": True}],

@@ -1,92 +1,114 @@
 """Lid, flipper plate and the four-bar that lifts it."""
+import math
+
 import build123d as bd
 
 from . import params as P
-from .screws import drill
-from .shapes import bar, both, front, on_plate, one, plate_point, rod_x, side, slope, soften, span
+from .screws import bores, drill
+from .shapes import bar, blend, both, front, on_plate, one, plate_point, rod_x, side, slope, soften, span
 
-BIG = 80.0
+BIG = P.BIG
+BACK = P.REAR + P.WALL + P.ROOM          # lid parts that hang into the bay start here
+FALL = (P.LID_TOP - P.LID_REAR_Z) / (P.LID_FLAT_Y - P.LID_Y[0])
+ROOF = P.LID_TOP - P.LID_T
+EAR_FOOT = 1.5                           # clevis ears spread this much over the deck
+RIB_T, RIB_IN = 1.6, 0.5                 # hold-down ribs: thickness, how far they run into the roof
+SERVO_RIBS, PACK_RIBS = (14.0, 20.0), (-12.0, -20.0)      # left faces
+LIP_W, LIP_H, EXIT_W, EXIT_Z = 1.0, 3.0, 5.0, 0.8          # battery shelf
+
+
+def roof(y):
+    """Height of the lid's underside."""
+    return ROOF - FALL * max(P.LID_FLAT_Y - y, 0)
+
+
+def shell():
+    """Lid deck with a coved step round its sides, open below."""
+    (y0, y1), half, z0, c = P.LID_Y, P.LID_X, P.DECK_Z + P.FIT, P.TIER_COVE
+    outer = side([(y0, z0), (y1, z0), (y1, P.LID_TOP), (P.LID_FLAT_Y, P.LID_TOP), (y0, P.LID_REAR_Z)], -half, half)
+    x, z = half - c, P.LID_TIER
+    step = span(x, BIG, -BIG, BIG, z + c, BIG) + span(half, BIG, -BIG, BIG, z, BIG) + bd.Pos(half, 0, z + c) * bd.Rot(90, 0, 0) * bd.Cylinder(c, 2 * BIG)
+    x, y = P.BAY_X - P.ROOM, y1 - P.LID_T
+    inner = side([(BACK, 0), (y, 0), (y, ROOF), (P.LID_FLAT_Y, ROOF), (BACK, roof(BACK))], -x, x)
+    return outer - both(step) - inner
+
+
+def ears():
+    """Clevis for the link, blended down into the deck."""
+    (y, z), r, y1, low, top = P.A, P.KNUCKLE_R, P.LID_Y[1], P.DECK_Z + 1, P.LID_TOP - 1
+    foot = y - r - EAR_FOOT
+    out = [rod_x(r, *x, y, z) + side([(y - r, z), (y + r, z), (y1, top), (y1, low), (foot, low), (foot, top)], *x) for x in P.KNUCKLES]
+    return out[0] + out[1]
+
+
+def hold_downs():
+    """Side screw boss, and ribs that hold the servo and the battery down."""
+    depth, wall = P.SIDE_BOSS
+    y, z = P.SIDE_SCREW
+    out = span(P.BAY_X - depth, P.BAY_X - P.SLIDE, BACK, y + wall, z - wall, roof(BACK) + RIB_IN)
+    servo_top, pack_top = P.C[1] + P.SERVO_WID / 2 + P.FIT, P.BATTERY_AT[2] + P.BATTERY_SIZE[2] / 2 + P.FIT
+    for xs, low in ((SERVO_RIBS, servo_top), (PACK_RIBS, pack_top)):
+        for x in xs:
+            out += span(x, x + RIB_T, *P.HOLD_DOWN, low, ROOF + RIB_IN)
+    return out
 
 
 def lid():
-    y0, y1 = P.LID_Y
-    half = P.LID_X
-    outer = side([(y0, P.DECK_Z + P.FIT), (y1, P.DECK_Z + P.FIT), (y1, P.LID_TOP), (P.LID_FLAT_Y, P.LID_TOP), (y0, P.LID_REAR_Z)], -half, half)
-    step = P.LID_TOP - P.LID_TIER
-    outer -= both(front([(P.LID_TOP_X, BIG), (P.LID_TOP_X, P.LID_TOP), (P.LID_TOP_X + 0.6, P.LID_TIER), (half + 1, P.LID_TIER), (half + 1, BIG)], y0 - 1, y1 + 1))
-    t, x = P.LID_T, P.BAY_X - 0.3
-    drop = (P.LID_TOP - P.LID_REAR_Z) / (P.LID_FLAT_Y - y0)
-    inner = side([(P.REAR + P.WALL + 0.3, 0), (y1 - 1.5, 0), (y1 - 1.5, P.LID_TOP - t), (P.LID_FLAT_Y, P.LID_TOP - t),
-                  (P.REAR + P.WALL + 0.3, P.LID_TOP - t - drop * (P.LID_FLAT_Y - P.REAR - P.WALL - 0.3))], -x, x)
-    body = outer - inner
-    ky, kz = P.A
-    for x0, x1 in P.KNUCKLES:                                      # clevis ears blended down into the deck
-        body += rod_x(P.KNUCKLE_R, x0, x1, ky, kz) + side([(ky - P.KNUCKLE_R, kz), (ky + P.KNUCKLE_R, kz), (y1, P.LID_TOP - 1), (y1, P.DECK_Z + 1),
-                                                         (ky - P.KNUCKLE_R - 1.5, P.DECK_Z + 1), (ky - P.KNUCKLE_R - 1.5, P.LID_TOP - 1)], x0, x1)
-    body -= span(P.KNUCKLES[1][1], P.KNUCKLES[0][0], P.NOTCH_Y, y1 + 1, 0, BIG)
-    back = P.REAR + P.WALL + 0.3
-    roof = P.LID_TOP - t - drop * (P.LID_FLAT_Y - back) + 0.6
-    body += span(P.BAY_X - 6.6, P.BAY_X - P.SLIDE, back, P.SIDE_SCREW[0] + 1.6, P.SIDE_SCREW[1] - 2.4, roof)
-    y, z = P.SIDE_SCREW_L
-    body += span(-P.BAY_X + P.SLIDE, -P.BAY_X + P.SLIDE + P.INSERT_L + 0.2, y - 3.0, y + 3.0, z - 2.8, roof)
-    top = P.LID_TOP - t + 0.5
-    servo_top, pack_top = P.C[1] + P.SERVO_WID / 2 + P.FIT, P.BATTERY_AT[2] + P.BATTERY_SIZE[2] / 2 + P.FIT
-    for x0, x1, z in ((14.0, 15.6, servo_top), (20.0, 21.6, servo_top), (-12.0, -10.4, pack_top), (-20.0, -18.4, pack_top)):
-        body += span(x0, x1, -18.0, -10.5, z, top)                 # ribs that hold the servo and the battery down
-    return one(drill(soften(body), "lid"))
+    body = shell() + ears() + hold_downs()
+    body -= span(P.KNUCKLES[1][1], P.KNUCKLES[0][0], P.NOTCH_Y, BIG, 0, BIG)
+    return one(drill(soften(body), "lid") - bores("lid", P.KNUCKLES[1][1]))
 
 
 def flipper():
-    w, l, cu, cv = P.PLATE_W / 2, P.PLATE_L, P.CORNER_U, P.CORNER_V
+    w, l, cu, cv, t = P.PLATE_W / 2, P.PLATE_L, P.CORNER_U, P.CORNER_V, P.PLATE_T
     a, b, d, x = P.SLOT_W / 2, P.SLOT_W_IN / 2, l - P.SLOT_L, -P.SLOT_X
     pts = [(-w, 0), (w, 0), (w, l - cv), (w - cu, l), (x + a, l), (x + b, d), (x - b, d), (x - a, l), (-w + cu, l), (-w, l - cv)]
-    sheet = bd.Pos(0, 0, -P.PLATE_T) * bd.extrude(bd.make_face(bd.Polyline(*pts, close=True)), P.PLATE_T)
-    plate = slope() * sheet
-    plate = one(plate & span(-BIG, BIG, -BIG, BIG, P.LIP, BIG))
-    corners = [e for e in plate.edges().filter_by(bd.GeomType.LINE)
-               if abs(abs(e.tangent_at(0.5).dot(bd.Vector(0, P.SIN, P.COS))) - 1) < 1e-3 and abs((e @ 0.5).X - P.SLOT_X) < b + 0.5 and e.center().Y > 15]
-    if corners:
-        plate = plate.fillet(P.BLEND, corners)
-    return one(drill(plate, "flipper"))
+    plate = slope() * bd.Pos(0, 0, -t) * bd.extrude(bd.make_face(bd.Polyline(*pts, close=True)), t)
+    plate = one(plate & span(-BIG, BIG, -BIG, P.PLATE_FRONT - (P.LIP + P.LIP_T) / P.TAN, P.LIP, BIG))
+    c = P.TAIL_BEVEL
+    tail = bd.Rot(0, 90, 0) * bd.extrude(bd.Rectangle(c * math.sqrt(2), c * math.sqrt(2), rotation=45), BIG, both=True)
+    plate -= slope() * bd.Pos(0, l, -t) * tail
+    corners = [bd.Vector(*plate_point(P.SLOT_X + s * b, d, -t / 2)) for s in (-1, 1)]
+    return one(drill(blend(one(plate), P.BLEND, corners)[0], "flipper"))
 
 
 def bracket():
     """Printed frame under the plate: two screw ribs, a web in front of the slot, three pin lugs."""
-    t = P.PLATE_T
-    x = P.PLATE_SCREWS[0][0]
-    body = both(on_plate(x - P.RIB_HALF, x + P.RIB_HALF, *P.RIB_V, -t - P.RIB_DEPTH, -t))
+    t, x, half = P.PLATE_T, P.PLATE_SCREWS[0][0], P.RIB_HALF
     v0, v1 = P.WEB_V
-    body += on_plate(-x - P.RIB_HALF, x + P.RIB_HALF, v0, v1, -t - P.WEB_T, -t)
-    root = plate_point(0, (v0 + v1) / 2, -t - P.WEB_T / 2)[1:]
-    lugs = bar(P.B, P.LUG_B_R, root, P.WEB_T / 2, *P.LUG_A) + bar(P.B, P.LUG_B_R, root, P.WEB_T / 2, *P.LUG_R)
-    lugs += bar(P.B, P.LUG_B_R, P.D, P.PIN_BOSS, *P.LUG_A_THIN)
-    lugs += bar(P.D, P.PIN_BOSS, P.ELBOW, P.ELBOW_R, *P.LUG_E) + bar(P.ELBOW, P.ELBOW_R, root, P.WEB_T / 2, *P.LUG_E)
-    body += lugs - on_plate(-BIG, BIG, -BIG, BIG, -t, BIG)
-    return one(drill(one(body), "bracket"))
+    body = both(on_plate(x - half, x + half, *P.RIB_V, -t - P.RIB_DEPTH, -t)) + on_plate(-x - half, x + half, v0, v1, -t - P.WEB_T, -t)
+    root, rr = plate_point(0, (v0 + v1) / 2, -t - P.WEB_T / 2)[1:], P.WEB_T / 2
+    lugs = bar(P.B, P.LUG_B_R, root, rr, *P.LUG_A) + bar(P.B, P.LUG_B_R, root, rr, *P.LUG_R) + bar(P.B, P.LUG_B_R, P.D, P.PIN_BOSS, *P.LUG_A_THIN)
+    lugs += bar(P.D, P.PIN_BOSS, P.ELBOW, P.ELBOW_R, *P.LUG_E) + bar(P.ELBOW, P.ELBOW_R, root, rr, *P.LUG_E)
+    body = soften(body + (lugs - on_plate(-BIG, BIG, -BIG, BIG, -t, BIG)))
+    return one(drill(body, "bracket") - bores("link", P.LUG_A[1]) - bores("arm", P.LUG_E[1]))
 
 
 def link():
-    return one(drill(bar(P.A, P.LINK_R, P.B, P.LINK_R, *P.LINK_X), "link"))
+    return one(bar(P.A, P.LINK_R, P.B, P.LINK_R, *P.LINK_X) - bores("lid", 0) - bores("link", 0))
 
 
 def arm():
-    """Servo arm with its splined hub."""
-    body = bar(P.C, P.ARM_R, P.D, P.PIN_BOSS, *P.ARM_X) + rod_x(P.ARM_R, P.ARM_X[0], P.SERVO_FRONT_X - 0.3, *P.C)
-    return one(drill(body, "arm"))
+    """Servo arm: the hub sits on the servo spline and flares into the bar with a cove."""
+    (x0, x1), c, r, hub = P.ARM_X, P.BLEND, P.ARM_R, P.SERVO_FRONT_X - P.SPLINE_GAP
+    turned = bd.make_face([bd.Polyline((x0, 0), (x0, r), (x1, r)), bd.Line((x1, r), (x1, r + c)), bd.RadiusArc((x1, r + c), (x1 + c, r), c),
+                           bd.Line((x1 + c, r), (hub, r)), bd.Line((hub, r), (hub, 0)), bd.Line((hub, 0), (x0, 0))])
+    turned = bd.Pos(0, *P.C) * bd.revolve(turned, bd.Axis.X)
+    body = bar(P.C, r + c, P.D, P.PIN_BOSS, x0, x1) + turned
+    return one(drill(body, "arm") - bores("arm", x0))
 
 
 def tray():
     """Battery shelf over the left motor; its fin stands between the two motors and stops them sliding inwards."""
     bx, by, bz = P.BATTERY_AT
-    hx, hy = P.BATTERY_SIZE[0] / 2 + P.SLIDE, P.BATTERY_SIZE[1] / 2 + P.SLIDE
-    z1 = bz - P.BATTERY_SIZE[2] / 2 - P.FIT
-    z0 = z1 - P.TRAY_T
-    lip = 1.0
-    shelf = span(-P.BAY_X + P.SLIDE, bx + hx + lip, P.BAY_Y[0] + P.SLIDE, by + hy + lip, z0, z1)
-    walls = span(bx - hx - lip, bx + hx + lip, P.BAY_Y[0] + P.SLIDE, by + hy + lip, z0, z1 + P.TRAY_LIP) - span(bx - hx, bx + hx, by - hy - 1, by + hy, z1, BIG)
-    walls -= span(0, bx, by - 5, by + 5, z1 + 0.8, BIG)            # lead exit
-    y0, y1 = P.FIN_Y                                                # H plan: the bars meet the motor tails, clear of their leads
-    low, high, w = P.FLOOR + P.FIT, P.C[1] - P.SERVO_WID / 2 - P.FIT - 0.2, P.WALL
-    fin = span(-w / 2, w / 2, y0, y1, low, high) + span(-P.FIN_X, P.FIN_X, y0, y0 + w, low, high) + span(-P.FIN_X, P.FIN_X, y1 - w, y1, low, high)
-    fin += span(bx, w / 2, y0, y1, z0, z1) + span(-w / 2, w / 2, y0, y1, high - 1, z1)
-    return one(soften(shelf + walls + fin))
+    hx, hy, w = P.BATTERY_SIZE[0] / 2 + P.ROOM, P.BATTERY_SIZE[1] / 2 + P.ROOM, P.WALL
+    z1 = bz - P.BATTERY_SIZE[2] / 2 - P.ROOM
+    z0, x0, y0, y1 = z1 - P.TRAY_T, -P.BAY_X + P.ROOM, BACK, by + hy + LIP_W
+    shelf = span(x0, bx + hx + LIP_W, y0, y1, z0, z1 + LIP_H) - span(-BIG, bx + hx, -BIG, by + hy, z1, BIG)
+    shelf -= span(bx, BIG, by - EXIT_W, by + EXIT_W, z1 + EXIT_Z, BIG)            # lead exit
+    f0, f1 = P.FIN_Y                                                # H plan: the low bars meet the motor tails, leads pass above them
+    low, bar_top = P.FLOOR + P.FIT, P.FLOOR + P.FIN_BAR
+    fin = span(-w / 2, w / 2, f0, f1, low, z1) + span(bx, w / 2, f0, f1, z0, z1)
+    for y in (f0, f1 - w):
+        fin += span(-P.FIN_X, P.FIN_X, y, y + w, low, bar_top)
+    return one(soften(shelf + fin))
