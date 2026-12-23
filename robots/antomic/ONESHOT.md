@@ -1,5 +1,7 @@
 # antomic: looks-first build notes
 
+> Log of the first one-shot draft (November). The robot was rebuilt from the photos in December by `make_spec.py`; the `kit.json` and `verify_r*.txt` named here are in git history.
+
 Built from `kit.json` (`robot kit`, plus the `extras`/`colors`/`ref` keys a small generator turns into patched parts, REFERENCE.json and masks).
 
 ## Round 1 (one-shot)

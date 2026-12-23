@@ -1676,7 +1676,7 @@
    "kind": "armor",
    "material": "petg",
    "process": "fdm",
-   "print_orientation": "+z",
+   "print_orientation": "-z",
    "color": "#f2dc3a",
    "at": [
     0,
@@ -3285,7 +3285,7 @@
   {
    "id": "rear_plate",
    "kind": "other",
-   "print_orientation": "+z",
+   "print_orientation": "-z",
    "shape": {
     "type": "subtract",
     "base": {
@@ -4050,7 +4050,7 @@
     "lid"
    ],
    "threads_into": "insert_0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4089,7 +4089,7 @@
     "lid"
    ],
    "threads_into": "insert_1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4128,7 +4128,7 @@
     "lid"
    ],
    "threads_into": "insert_2",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4167,7 +4167,7 @@
     "lid"
    ],
    "threads_into": "insert_3",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4206,7 +4206,7 @@
     "hatch"
    ],
    "threads_into": "tub",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "countersunk",
    "hole": {
@@ -4246,7 +4246,7 @@
     "hatch"
    ],
    "threads_into": "tub",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "countersunk",
    "hole": {
@@ -4286,7 +4286,7 @@
     "hatch"
    ],
    "threads_into": "tub",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "countersunk",
    "hole": {
@@ -4326,7 +4326,7 @@
     "hatch"
    ],
    "threads_into": "tub",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "countersunk",
    "hole": {
@@ -4366,7 +4366,7 @@
     "lifter"
    ],
    "threads_into": "rail_l",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4404,7 +4404,7 @@
     "lifter"
    ],
    "threads_into": "rail_l",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4442,7 +4442,7 @@
     "rear_plate"
    ],
    "threads_into": "rail_l",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4480,7 +4480,7 @@
     "rear_plate"
    ],
    "threads_into": "rail_l",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4518,7 +4518,7 @@
     "lifter"
    ],
    "threads_into": "rail_r",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4556,7 +4556,7 @@
     "lifter"
    ],
    "threads_into": "rail_r",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4594,7 +4594,7 @@
     "rear_plate"
    ],
    "threads_into": "rail_r",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4632,7 +4632,7 @@
     "rear_plate"
    ],
    "threads_into": "rail_r",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -4670,7 +4670,7 @@
     "rear_plate"
    ],
    "threads_into": "horn",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "color": "#202226",
@@ -4709,7 +4709,7 @@
     "rear_plate"
    ],
    "threads_into": "horn",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "color": "#202226",

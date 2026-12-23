@@ -1,6 +1,7 @@
-"""Antomic (AWS lifter) as a buildable spec: yellow printed tub + lid, red printed lifter (side arms + front scoop)
-hinged at the rear, driven directly by a CS07 servo through a printed coupler on the right, steel pivot pin on the
-left; 2 x N10 drive, 2S 180 LiPo, Malenki Nano, BBB switch. Run: python3 robots/antomic/make_spec.py"""
+"""Antomic (AWS 65-68 lifter) as a buildable spec, shaped from the reference photos: yellow chamfered tub with a 45 deg
+nose, lift-out lid, belly hatch under the motors, and a red lifter (scoop, two rails, screwed rear plate, servo horn) hinged
+at the rear on two steel pins, coaxial with a CS07 servo. 2 x N10 drive, 2S 180 LiPo, Malenki Nano, BBB switch.
+Run: python3 robots/antomic/make_spec.py, then: python3 -m robot fasteners robots/antomic/spec.json --fill"""
 import json
 import math
 import os
@@ -280,7 +281,7 @@ parts = [
     {"id": "tub", "kind": "structure", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
      "at": [0, 0, 0], "rot": [0, 0, 0], "shape": tub_shape,
      "sharp_corners_ok": "the flagged corners are pocket corners that seat square-edged bought parts (LiPo, N10, CS07, switch) with 0.15-0.2 mm clearance, and seams where low locating walls and screw bosses root into the floor and shell; one FDM print, walls loaded in bearing only", "label": "yellow printed tub: chamfered sides, 45 deg nose, wheel wells, hinge bosses, battery cradle, servo saddle"},
-    {"id": "lid", "kind": "armor", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
+    {"id": "lid", "kind": "armor", "material": "petg", "process": "fdm", "print_orientation": "-z", "color": Y,
      "at": [0, 0, 0], "rot": [0, 0, 0], "shape": lid_shape, "label": "yellow deck, 4 x M2 into heat-sets, slots for the rails and the servo horn"},
     {"id": "hatch", "kind": "structure", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
      "at": [0, 0, 0], "rot": [0, 0, 0], "shape": hatch_shape,
@@ -290,7 +291,7 @@ parts = [
      "weapon": {"kind": "lifter", "motor": "servo"}, "label": "red printed scoop: 45 deg face with two folded cheeks, 4 screws into the rails"},
     {"id": "rail_l", "kind": "other", "print_orientation": "+x", "shape": rail(1), "label": "left lifter rail, hinge eye to scoop", **MOVES},
     {"id": "rail_r", "kind": "other", "print_orientation": "+x", "shape": rail(-1), "label": "right lifter rail, hinge eye to scoop", **MOVES},
-    {"id": "rear_plate", "kind": "other", "print_orientation": "+z", "shape": plate_shape, "sharp_corners_ok": "the lip corner seats the square top edge of the rail; the lip bears sideways on the rail flank, a radius there would lift the plate off the rail", "label": "red rear plate, 4 silver screws to the rails, 2 black screws to the servo horn", **MOVES},
+    {"id": "rear_plate", "kind": "other", "print_orientation": "-z", "shape": plate_shape, "sharp_corners_ok": "the lip corner seats the square top edge of the rail; the lip bears sideways on the rail flank, a radius there would lift the plate off the rail", "label": "red rear plate, 4 silver screws to the rails, 2 black screws to the servo horn", **MOVES},
     {"id": "horn", "kind": "other", "print_orientation": "+x", "shape": horn_shape, "label": "red servo horn: hub on the output spline, up through the deck slot to the rear plate", **MOVES},
 ] + [
     {"id": f"pivot_pin_{n}", "kind": "pin", "material": "steel", "process": "cots", "stock": "M3 x 14 dowel", "color": "#9aa3a8",
@@ -330,14 +331,14 @@ for i, (bx, by) in enumerate(BOSS):
     inserts.append({"id": f"insert_{i}", "kind": "insert", "catalog": "heatset_m2", "at": [bx, by, ZT - 1.5], "rot": [0, 0, 0]})
     conns.append({"a": f"insert_{i}", "b": "tub", "method": "press_fit", "interference_mm": 0.0, "reason": "M2 brass heat-set insert melted into the printed corner boss bore; carries the lid screw clamp load"})
     fasteners.append({"id": f"bolt_{i}", "designation": "M2x5", "material": "steel", "at": [bx, by, ZT + T], "dir": [0, 0, -1],
-                      "through": ["lid"], "threads_into": f"insert_{i}", "tool": "hex1.5", "removable": True, "head": "button",
+                      "through": ["lid"], "threads_into": f"insert_{i}", "tool": "hex1.3", "removable": True, "head": "button",
                       "hole": {"d": 2.0, "length": 5.0, "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "clearance_d": 2.4, "into": "insert", "side": "both", "cbore_d": 3.9, "cbore_depth": 0.0, "grip": 1.6, "insert_d": 3.2, "insert_len": 3.0, "insert_depth": 3.3}})
 parts += inserts
 
 
 def screw(i, at, d, through, into, length, black=False, head="button"):
     fasteners.append({"id": i, "designation": f"M2x{length}", "material": "steel", "at": at, "dir": d, "through": [through], "threads_into": into,
-                      "tool": "hex1.5", "removable": True, "head": head, **({"color": "#202226"} if black else {})})
+                      "tool": "hex1.3", "removable": True, "head": head, **({"color": "#202226"} if black else {})})
 
 
 for k, (hx, hy) in enumerate(HSCREW):
