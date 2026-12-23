@@ -1,0 +1,147 @@
+{
+ "spec": "/home/user/robobuild123d/robots/dragoon/spec.json",
+ "rendered_at": 1798059216.6038237,
+ "bodies": [
+  "tub",
+  "lid",
+  "motor_pod",
+  "cheek",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "wshaft",
+  "ring",
+  "wbearing",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "motor_l",
+  "wheel_l",
+  "front_pod_l",
+  "guard_l",
+  "tip_l0",
+  "nut_l0",
+  "tip_l1",
+  "nut_l1",
+  "motor_r",
+  "wheel_r",
+  "front_pod_r",
+  "guard_r",
+  "tip_r0",
+  "nut_r0",
+  "tip_r1",
+  "nut_r1",
+  "f_lid_l",
+  "f_pod_l_in",
+  "f_pod_l_out",
+  "f_foot_l",
+  "f_sw_l",
+  "f_guard_l0",
+  "f_guard_l1",
+  "f_tip_l0",
+  "f_tip_l1",
+  "f_lid_r",
+  "f_pod_r_in",
+  "f_pod_r_out",
+  "f_foot_r",
+  "f_sw_r",
+  "f_guard_r0",
+  "f_guard_r1",
+  "f_tip_r0",
+  "f_tip_r1",
+  "f_lid_rear",
+  "f_motor_0",
+  "f_motor_1",
+  "f_motor_2",
+  "f_disc_0",
+  "f_disc_1",
+  "f_disc_2",
+  "f_disc_3"
+ ],
+ "wires": {
+  "w_bat": {
+   "from": [
+    24.799999999999997,
+    -13.9,
+    12.2
+   ],
+   "to": [
+    -3.0,
+    -30.25,
+    14.0
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    0.0,
+    -30.25,
+    14.0
+   ],
+   "to": [
+    -11.0,
+    0.8000000000000007,
+    8.2
+   ]
+  },
+  "w_phase": {
+   "from": [
+    -11.0,
+    -21.2,
+    11.2
+   ],
+   "to": [
+    -19.950000000000003,
+    6.9,
+    45.5
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    0.0,
+    -30.25,
+    14.0
+   ],
+   "to": [
+    -17.5,
+    -21.7,
+    9.7
+   ]
+  },
+  "w_ml": {
+   "from": [
+    -17.5,
+    -21.7,
+    17.7
+   ],
+   "to": [
+    -10.199999999999998,
+    -30.0,
+    15.0
+   ]
+  },
+  "w_mr": {
+   "from": [
+    -17.5,
+    1.3000000000000007,
+    17.7
+   ],
+   "to": [
+    10.199999999999998,
+    -30.0,
+    15.0
+   ]
+  },
+  "w_sig": {
+   "from": [
+    -17.5,
+    1.3000000000000007,
+    9.7
+   ],
+   "to": [
+    -11.0,
+    0.8000000000000007,
+    14.2
+   ]
+  }
+ }
+}

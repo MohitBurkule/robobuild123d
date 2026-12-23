@@ -35,9 +35,9 @@ def screws():
         lx, ly = P.LID_SIDE
         out += [
             Screw(f"f_lid_{n}", "M2x8", (s * lx, ly, P.DECK_Z), (0, 0, -1), ("lid",), "tub", P.LID_T),
-            Screw(f"f_pod_{n}_in", "M2x10", (px - s * P.SCREW_SPLIT, P.PLATE_Y1, P.POD_SCREW_Z), (0, -1, 0), (pod, "tub"), post, P.PLATE_T + P.WALL + P.FIT),
+            Screw(f"f_pod_{n}_in", "M2x10", (px + P.SCREW_SPLIT, P.PLATE_Y1, P.POD_SCREW_Z), (0, -1, 0), (pod, "tub"), post, P.PLATE_T + P.WALL + P.FIT),
             Screw(f"f_pod_{n}_out", "M2x10", (s * P.POD_SCREW_X, P.PLATE_Y1, P.POD_SCREW_Z), (0, -1, 0), (pod,), "tub", P.PLATE_T),
-            Screw(f"f_foot_{n}", "M2x10", (px + s * P.SCREW_SPLIT, P.FOOT_Y, P.FLOOR_Z), (0, 0, 1), ("tub",), post, P.POST_Z0 - P.FLOOR_Z, head="csk",
+            Screw(f"f_foot_{n}", "M2x10", (px - P.SCREW_SPLIT, P.FOOT_Y, P.FLOOR_Z), (0, 0, 1), ("tub",), post, P.POST_Z0 - P.FLOOR_Z, head="csk",
                   reason="pulls the post down on the socket floor; the socket walls, not this screw, carry the weapon side loads"),
             Screw(f"f_sw_{n}", "M2x6", (s * P.SWITCH_EAR, P.REAR_Y - P.SWITCH_FLANGE_T, P.SWITCH_Z), (0, 1, 0), ("switch",), "tub",
                   P.SWITCH_FLANGE_T, reason="screws clamp the switch ears flat on the rear wall"),

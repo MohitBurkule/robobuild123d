@@ -12,6 +12,8 @@ WORLD = {
     "motor_pod": weapon.build_pod_motor,
     "cheek": weapon.build_cheek,
 }
+PILOT_FLOORS = ("the socket key carries the load; what stays square are the floors of the blind pilot holes and the corners "
+                "where the round head meets the straight post")
 ROUNDED = ("lid", "front_pod_l", "front_pod_r")
 KEYED = ("motor_pod", "cheek")                          # posts deep in close tub sockets
 LOCAL = {"ring": weapon.build_disc, "wshaft": weapon.build_shaft, "wbearing": weapon.build_bearing,
@@ -52,8 +54,10 @@ def _parts():
               sharp_corners_ok="shell, slot and post sockets are rounded in the CAD; what stays square are the small fences and saddles "
                                "that locate the square boards, pack and gearmotors, which carry no weapon load"),
         _made("lid", "plate", "nylon", "fdm", P.BLUE, "flat blue lid with posts that hold the motors and boards down", print_orientation="-z"),
-        _made("motor_pod", "structure", "pa_cf", "fdm", P.BLACK, "black weapon-motor sleeve, end cap and leg in one print", print_orientation="+x"),
-        _made("cheek", "structure", "pa_cf", "fdm", P.BLACK, "black cheek arm carrying the far end of the weapon shaft", print_orientation="+x"),
+        _made("motor_pod", "structure", "pa_cf", "fdm", P.BLACK, "black weapon-motor sleeve, end cap and leg in one print", print_orientation="+x",
+              sharp_corners_ok=PILOT_FLOORS),
+        _made("cheek", "structure", "pa_cf", "fdm", P.BLACK, "black cheek arm carrying the far end of the weapon shaft", print_orientation="+x",
+              sharp_corners_ok=PILOT_FLOORS),
         _bought("weapon_motor_stator", "weapon_motor", "gr1507", axle, (-90, 0, 0), **shown),
         _bought("weapon_motor_can", "other", "gr1507_can", axle, rotates_with="ring", **shown),
         _made("wshaft", "shaft", "steel", "cots", P.STEEL, "GR1507 5 mm shaft (its mass is in the motor)", (P.WMOTOR_X - P.DISC_X, 0, 0),
@@ -76,7 +80,8 @@ def _parts():
             _bought(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, turn)),
             _made(f"wheel_{n}", "wheel", "tpu", "fdm", P.BLACK, "ribbed black wheel, D bore on the gearmotor shaft",
                   (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), rot=[0, 0, turn], print_orientation="+x"),
-            _made(f"front_pod_{n}", "wedge", "nylon", "fdm", P.BLACK, "black front pod with two tines", print_orientation="-y"),
+            _made(f"front_pod_{n}", "wedge", "nylon", "fdm", P.BLACK, "black front pod with two tines", print_orientation="-y",
+                  sharp_corners_ok="every inner corner is rounded in the CAD except the hex nut pockets, whose flats must hold the nut"),
             _made(f"guard_{n}", "armor", "pc", "laser", P.CLEAR, "clear polycarbonate side plate over the bay window and wheel"),
         ]
         for k, x in enumerate(P.TINE_X):

@@ -125,7 +125,8 @@
     0,
     0
    ],
-   "print_orientation": "+x"
+   "print_orientation": "+x",
+   "sharp_corners_ok": "the socket key carries the load; what stays square are the floors of the blind pilot holes and the corners where the round head meets the straight post"
   },
   {
    "id": "cheek",
@@ -151,7 +152,8 @@
     0,
     0
    ],
-   "print_orientation": "+x"
+   "print_orientation": "+x",
+   "sharp_corners_ok": "the socket key carries the load; what stays square are the floors of the blind pilot holes and the corners where the round head meets the straight post"
   },
   {
    "id": "weapon_motor_stator",
@@ -436,7 +438,8 @@
     0,
     0
    ],
-   "print_orientation": "-y"
+   "print_orientation": "-y",
+   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets, whose flats must hold the nut"
   },
   {
    "id": "guard_l",
@@ -493,6 +496,21 @@
    ]
   },
   {
+   "id": "nut_l0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -20.7,
+    42.46709623134523,
+    1.8922764832319081
+   ],
+   "rot": [
+    -30.0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "tip_l1",
    "kind": "fork",
    "material": "steel",
@@ -519,6 +537,21 @@
    "secondary_ops": [
     "chamfer",
     "countersink"
+   ]
+  },
+  {
+   "id": "nut_l1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -42.25,
+    42.46709623134523,
+    1.8922764832319081
+   ],
+   "rot": [
+    -30.0,
+    0,
+    0
    ]
   },
   {
@@ -586,7 +619,8 @@
     0,
     0
    ],
-   "print_orientation": "-y"
+   "print_orientation": "-y",
+   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets, whose flats must hold the nut"
   },
   {
    "id": "guard_r",
@@ -643,6 +677,21 @@
    ]
   },
   {
+   "id": "nut_r0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    20.7,
+    42.46709623134523,
+    1.8922764832319081
+   ],
+   "rot": [
+    -30.0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "tip_r1",
    "kind": "fork",
    "material": "steel",
@@ -669,6 +718,21 @@
    "secondary_ops": [
     "chamfer",
     "countersink"
+   ]
+  },
+  {
+   "id": "nut_r1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    42.25,
+    42.46709623134523,
+    1.8922764832319081
+   ],
+   "rot": [
+    -30.0,
+    0,
+    0
    ]
   }
  ],
@@ -703,18 +767,18 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 6.5
+    "thread_depth": 6.9
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_pod_l_in",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
-    -13.5,
+    -12.0,
     23.2,
     11.0
    ],
@@ -731,7 +795,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -743,7 +807,7 @@
     "cbore_depth": 0.0,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -752,7 +816,7 @@
    "id": "f_pod_l_out",
    "designation": "M2x10",
    "at": [
-    -35.0,
+    -33.6,
     23.2,
     11.0
    ],
@@ -789,8 +853,8 @@
    "id": "f_foot_l",
    "designation": "M2x10",
    "at": [
-    -13.5,
-    12.0,
+    -15.0,
+    14.2,
     4.0
    ],
    "dir": [
@@ -951,9 +1015,10 @@
     -0.866025
    ],
    "through": [
-    "tip_l0"
+    "tip_l0",
+    "front_pod_l"
    ],
-   "threads_into": "front_pod_l",
+   "threads_into": "nut_l0",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -963,15 +1028,13 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 4.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -990,9 +1053,10 @@
     -0.866025
    ],
    "through": [
-    "tip_l1"
+    "tip_l1",
+    "front_pod_l"
    ],
-   "threads_into": "front_pod_l",
+   "threads_into": "nut_l1",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1002,15 +1066,13 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 4.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -1045,18 +1107,18 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 6.5
+    "thread_depth": 6.9
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_pod_r_in",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
-    7.9,
+    9.6,
     23.2,
     11.0
    ],
@@ -1073,7 +1135,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1085,7 +1147,7 @@
     "cbore_depth": 0.0,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1094,7 +1156,7 @@
    "id": "f_pod_r_out",
    "designation": "M2x10",
    "at": [
-    35.0,
+    33.6,
     23.2,
     11.0
    ],
@@ -1131,8 +1193,8 @@
    "id": "f_foot_r",
    "designation": "M2x10",
    "at": [
-    7.9,
-    12.0,
+    6.6,
+    14.2,
     4.0
    ],
    "dir": [
@@ -1293,9 +1355,10 @@
     -0.866025
    ],
    "through": [
-    "tip_r0"
+    "tip_r0",
+    "front_pod_r"
    ],
-   "threads_into": "front_pod_r",
+   "threads_into": "nut_r0",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1305,15 +1368,13 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 4.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -1332,9 +1393,10 @@
     -0.866025
    ],
    "through": [
-    "tip_r1"
+    "tip_r1",
+    "front_pod_r"
    ],
-   "threads_into": "front_pod_r",
+   "threads_into": "nut_r1",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1344,15 +1406,13 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 4.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -1387,9 +1447,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 6.5
+    "thread_depth": 6.9
    },
    "tool": "hex1.3",
    "removable": true
@@ -1711,8 +1771,8 @@
    "to": "weapon_motor_stator.phases",
    "via": [
     [
-     -27.0,
-     -6.0,
+     -29.0,
+     -4.0,
      30.0
     ],
     [
@@ -1843,11 +1903,23 @@
    "reason": "two screws into side bosses keep the plate over bay and wheel"
   },
   {
+   "a": "nut_l0",
+   "b": "front_pod_l",
+   "method": "interlock",
+   "reason": "hex pocket keys the nut and the screw pulls it home"
+  },
+  {
    "a": "tip_l0",
    "b": "front_pod_l",
    "method": "screw",
    "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust",
    "mechanical_key": true
+  },
+  {
+   "a": "nut_l1",
+   "b": "front_pod_l",
+   "method": "interlock",
+   "reason": "hex pocket keys the nut and the screw pulls it home"
   },
   {
    "a": "tip_l1",
@@ -1882,11 +1954,23 @@
    "reason": "two screws into side bosses keep the plate over bay and wheel"
   },
   {
+   "a": "nut_r0",
+   "b": "front_pod_r",
+   "method": "interlock",
+   "reason": "hex pocket keys the nut and the screw pulls it home"
+  },
+  {
    "a": "tip_r0",
    "b": "front_pod_r",
    "method": "screw",
    "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust",
    "mechanical_key": true
+  },
+  {
+   "a": "nut_r1",
+   "b": "front_pod_r",
+   "method": "interlock",
+   "reason": "hex pocket keys the nut and the screw pulls it home"
   },
   {
    "a": "tip_r1",

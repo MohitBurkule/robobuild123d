@@ -93,9 +93,9 @@ def turning_edges(solid, wanted, min_turn=45.0):
 
 
 def round_void(void, radius):
-    """Round the upright outer corners of a cutter, so that the pocket it leaves has round inner corners."""
+    """Round the long upright outer corners of a cutter, so that the pocket it leaves has round inner corners."""
     def upright(e, n1, n2):
         mid = e.position_at(0.5)
-        return abs(e.tangent_at(0.5).Z) > 1 - 1e-6 and not void.is_inside(mid + (n1 - n2) * 0.02)
+        return e.length > 3 * radius and abs(e.tangent_at(0.5).Z) > 1 - 1e-6 and not void.is_inside(mid + (n1 - n2) * 0.02)
 
     return blend(void, [e.position_at(0.5) for e in turning_edges(void, upright)], radius)

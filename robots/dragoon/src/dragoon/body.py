@@ -39,8 +39,8 @@ def _cavity():
     """Inside of the shell: everything but walls, floor and bevel skin."""
     w = P.WALL
     y0, y1 = P.REAR_Y + w, P.FRONT_Y - w
-    side = ((y0, P.FLOOR_TOP), (y1, P.FLOOR_TOP), (y1, P.bevel_z(y1, w)), (P.BREAK_Y, P.bevel_z(P.BREAK_Y, w)),
-            (P.LID_Y1, P.bevel_z(P.BREAK_Y, w)),
+    side = ((y0, P.FLOOR_TOP), (y1, P.FLOOR_TOP), (y1, P.bevel_z(y1, w)), (P.BREAK_Y, P.bevel_z(P.BREAK_Y, 1.5 * w)),
+            (P.LID_Y1, P.bevel_z(P.BREAK_Y, 1.5 * w)),
             (P.LID_Y1, P.DECK_Z), (y0, P.DECK_Z))
     room = slab(side, -P.BODY_HW + w, P.BODY_HW - w)
     lean = (P.BODY_HW - P.DECK_HW) / (P.DECK_Z - P.SHOULDER_Z)
@@ -48,6 +48,10 @@ def _cavity():
     xz = ((-P.BODY_HW + w, 0), (P.BODY_HW - w, 0), (P.BODY_HW - w, P.SHOULDER_Z - w / 2), (top, P.DECK_Z), (-top, P.DECK_Z),
           (-P.BODY_HW + w, P.SHOULDER_Z - w / 2))
     section = bd.Plane.XZ.offset(-P.FRONT_Y) * bd.Polygon(*xz, align=None)
+    knee = P.SHOULDER_Z - w / 2
+    rim_z = P.TUB_TOP - P.RIM_EDGE
+    rim = top + (P.BODY_HW - w - top) * (P.DECK_Z - rim_z) / (P.DECK_Z - knee)
+    section += bd.Plane.XZ.offset(-P.FRONT_Y) * bd.Polygon((-rim, rim_z), (rim, rim_z), (rim, P.DECK_Z), (-rim, P.DECK_Z), align=None)
     room = room & bd.extrude(section, P.FRONT_Y - P.REAR_Y, dir=(0, -1, 0))
     room = one(room.cut(_wells(w), _slot(w)))
     return round_void(room, P.ROUND)
@@ -101,10 +105,10 @@ def _bosses():
     rx, ry = P.LID_REAR
     out.append(box(rx - r, rx + r, P.REAR_Y + w - P.EPS, ry + r, P.TUB_TOP - 2 * r - w, P.TUB_TOP))
     for s in SIDES:
-        out.append(box(s * (P.POD_SCREW_X - r), s * (P.POD_SCREW_X + r), P.FRONT_Y - w - 2 * r, P.FRONT_Y - w + P.EPS,
+        out.append(box(s * (P.POD_SCREW_X - r), s * (P.POD_SCREW_X + r), P.FRONT_Y - w - 2.5 * r, P.FRONT_Y - w + P.EPS,
                        P.FLOOR_TOP - P.EPS, P.POD_SCREW_Z + r))
         for y, z in P.GUARD_SCREWS:
-            out.append(rod((s * (P.BODY_HW - w + P.EPS), y, z), (-s, 0, 0), P.GUARD_BOSS_R, 2 * r))
+            out.append(rod((s * (P.BODY_HW - w + P.EPS), y, z), (-s, 0, 0), P.GUARD_BOSS_R, 2 * r + P.RUN))
         out.append(box(s * (P.SWITCH_EAR - P.SWITCH_BOSS + P.FIT), s * (P.SWITCH_EAR + P.SWITCH_BOSS), P.REAR_Y + w - P.EPS, P.REAR_Y + w + r,
                        P.SWITCH_Z - r, P.SWITCH_Z + r))
     return out
@@ -115,7 +119,8 @@ def _socket(x0, x1):
     f, w = P.FIT, P.WALL
     block = box(x0 - f - w, x1 + f + w, P.POST_Y0 - f - w, P.FRONT_Y, P.FLOOR_Z, P.DECK_Z)
     hole = round_void(box(x0 - f, x1 + f, P.POST_Y0 - f, P.POST_Y1 + f, P.POST_Z0, P.DECK_Z + P.RUN), P.ROUND)
-    return block, hole
+    lip = box(x0 - f, x1 + f, P.POST_Y1 + f - P.ROUND, P.FRONT_Y + P.RUN, P.BEVEL_Z, P.DECK_Z)  # flat front edge instead of a bevelled sliver
+    return block, hole.fuse(lip)
 
 
 def _battery_window():
@@ -150,7 +155,7 @@ def build_lid():
     plate = box(-hw, hw, P.REAR_Y, P.LID_Y1 - P.FIT / 2, P.TUB_TOP, P.DECK_Z)
     lid = (plate & _envelope()).cut(_wells(), _slot())
     lx, ly = P.LEAD_HOLE
-    lid = lid.cut(box(lx - P.LEAD_W, lx + P.LEAD_W, ly - P.LEAD_W / 2, ly + P.LEAD_W / 2, P.TUB_TOP - P.RUN, P.DECK_Z + P.RUN))
+    lid = lid.cut(box(lx - P.LEAD_SLOT[0] / 2, lx + P.LEAD_SLOT[0] / 2, ly - P.LEAD_SLOT[1] / 2, ly + P.LEAD_SLOT[1] / 2, P.TUB_TOP - P.RUN, P.DECK_Z + P.RUN))
     h, top = P.HOLD_W / 2, P.TUB_TOP + P.EPS
     gap = P.FIT / 2
     posts = [(s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R + P.MOTOR_H / 2 + gap) for s in SIDES]

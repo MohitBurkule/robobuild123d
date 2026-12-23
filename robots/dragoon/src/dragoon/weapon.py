@@ -65,22 +65,17 @@ def bell_holes():
 def _ease_key(post, x0, x1):
     """Bevel the upright corners of a post where it sits in its socket, whose corners are rounded."""
     y0, y1, z0, c = P.POST_Y0, P.POST_Y1, P.POST_Z0, P.POST_EASE
-    for y, inward, top in ((y0, c, P.DECK_Z), (y1, -c, P.POST_SHOULDER_Z - P.WALL)):
+    for y, inward in ((y0, c), (y1, -c)):
         for x, turn in ((x0, c), (x1, -c)):
             corner = bd.Pos(0, 0, z0) * bd.Polygon((x, y), (x + turn, y), (x, y + inward), align=None)
-            post = post.cut(bd.extrude(corner, top - z0, dir=(0, 0, 1)).solid())
+            post = post.cut(bd.extrude(corner, P.DECK_Z - z0, dir=(0, 0, 1)).solid())
     return one(post)
 
 
 def _post(x0, x1, r):
-    """Post from the socket up to a round head of radius r on the axle."""
-    y0, y1, z0, zs = P.POST_Y0, P.POST_Y1, P.POST_Z0, P.POST_SHOULDER_Z
-    d, up = P.AXLE_Y - y0, P.AXLE_Z - zs
-    ang = math.atan2(up, d) + math.acos(r / math.hypot(d, up))  # tangent from the rear shoulder to the head
-    ty, tz = P.AXLE_Y - r * math.cos(math.pi - ang - 0) * -1, P.AXLE_Z + r * math.sin(ang)
-    front = min(P.AXLE_Y + r, y1 + r / 2)
-    yz = ((y0, z0), (y1, z0), (y1, zs - P.WALL), (front, P.AXLE_Z), (P.AXLE_Y, P.AXLE_Z), (min(ty, P.AXLE_Y - r / 2), tz), (y0, zs))
-    post = _ease_key(slab(yz, x0, x1), x0, x1)
+    """Post from the socket straight up to a round head of radius r on the axle."""
+    outline = ((P.POST_Y0, P.POST_Z0), (P.POST_Y1, P.POST_Z0), (P.POST_Y1, P.AXLE_Z), (P.POST_Y0, P.AXLE_Z))
+    post = _ease_key(slab(outline, x0, x1), x0, x1)
     return post.fuse(rod((min(x0, x1), P.AXLE_Y, P.AXLE_Z), (1, 0, 0), r, abs(x1 - x0)))
 
 
