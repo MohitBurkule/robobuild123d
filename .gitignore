@@ -72,3 +72,6 @@ prof/
 # agent worktrees must never be committed (a stray gitlink breaks actions/checkout)
 .claude/worktrees/
 out/
+
+# robot verify writes these auto-fix hints next to --json reports
+robots/pyro/*.fixes.json
