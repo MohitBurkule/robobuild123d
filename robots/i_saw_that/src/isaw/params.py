@@ -1,0 +1,156 @@
+"""Master dimensions of I SAW that!
+
+Frame: +x = robot's right, +y = forward, +z = up, floor z = 0, y = 0 is the seam between the blue box and the black jaw.
+The photo shows the robot's LEFT side (-x).
+
+Outside sizes come from a pinhole camera solve of reference/i_saw_that_.aws76.webp (pose/camera.json), scaled by the saw:
+its label reads 50 x 10 mm. Sizes marked (choice) cannot be seen in the photo.
+"""
+
+from __future__ import annotations
+
+import math
+
+LIMIT = 150.0                             # antweight rules: grams, and mm square
+FIT = 0.45                                # room round bought parts, per side (corner blends sit in it)
+SEAT = 0.2                                # and under them
+RUN = 0.12                                # radial running clearance of a bore on its pin
+TOUCH = 0.05                              # parts that rest on each other
+FAR = 200.0                               # past every face of the robot
+ROOT_R = 1.05                             # blend of inside corners
+
+# --- Blue box --------------------------------------------------------------------------------------------------------
+HALF_W = 56.5
+Y_REAR = -44.7
+WALL = 1.4                                # (choice)
+FLOOR = 1.2                               # (choice)
+Z_BELLY = 2.5
+Z_FLOOR = Z_BELLY + FLOOR
+Z_RIM = 27.6
+LID_T = 1.5
+Z_LID = Z_RIM + LID_T
+IN_X, IN_REAR, IN_FRONT = HALF_W - WALL, Y_REAR + WALL, -WALL
+FOOT_Z = 0.3                              # jaw and front corners reach the floor (photo)
+FOOT_L, FOOT_FLAT, FOOT_W = 4.0, 1.5, 3.5
+
+# --- Drive: one N10 per rear wheel -----------------------------------------------------------------------------------
+WHEEL_R, WHEEL_X0, WHEEL_X1 = 15.7, 57.6, 65.3
+MOTOR_HALF_Y, MOTOR_HALF_Z, MOTOR_L = 5.0, 6.0, 10.55       # catalog n10_2200rpm_6v
+AXLE_Y = IN_REAR + FIT + MOTOR_HALF_Y
+MOTOR_X = IN_X - SEAT - MOTOR_L
+SHAFT_SLOT = 1.9
+MOTOR_RIB_T = 1.0
+MOTOR_RIB_X = (36.0, 49.0)                # floor ribs under the motor
+MOTOR_FRONT_Z = 17.0                      # front stop
+MOTOR_TAIL_T, MOTOR_TAIL_OPEN = 1.4, 2.6  # stops behind it, either side of its solder tabs
+RIM_R = 12.9                              # tyre seat on the hub
+LIP_R, LIP_T = 13.9, 0.9
+TREAD_H, TREAD_N = 0.9, 40
+RIM_T, WEB_T, HUB_BOSS_R = 1.8, 1.8, 3.6
+SHAFT_R, D_FLAT, SHAFT_END = 1.5, 1.0, MOTOR_X + 19.75
+LENS_R, LENS_L, LENS_W, LENS_AT = 9.4, 13.0, 4.6, (80.0, 200.0, 320.0)      # three swept windows (photo)
+
+# --- Arm pivot, driven straight off the servo ------------------------------------------------------------------------
+PIVOT_Y, PIVOT_Z = -12.9, 17.0            # (choice) behind the slot in the front wall
+ARM_X0, ARM_X1 = -3.9, 4.6
+HUB_R = 6.0
+SERVO_FACE_X = -4.9
+ARM_HUB_X0 = SERVO_FACE_X + TOUCH
+SERVO_HALF_L, SERVO_HALF_T, SERVO_HALF_H = 11.5, 6.0, 11.35                 # catalog servo_cs07
+SERVO_EAR, SERVO_EAR_Z0, SERVO_EAR_Z1, SERVO_EAR_HOLE = 16.0, 5.65, 8.15, 13.75
+SERVO_SHAFT_OFF = 5.5                     # output shaft, off its body centre
+SERVO_X, SERVO_Y = SERVO_FACE_X - SERVO_HALF_H, PIVOT_Y - SERVO_SHAFT_OFF
+SERVO_POST_L = 7.0
+SPLINE_SCREW_R = 1.1
+SPLINE_BORE_END = -0.8
+PIN_R, PIN_X0, PIN_X1 = 1.5, -0.3, 11.0   # 3 mm pin, other end of the pivot
+PIN_POST_X, PIN_POST_HALF = (5.6, 10.0), 4.6
+SWING = 52.0                              # degrees forward from the parked pose
+
+# --- Saw head --------------------------------------------------------------------------------------------------------
+HEAD_Y, HEAD_Z, HEAD_R = 13.4, 83.3, 8.6
+HEAD_X0, HEAD_X1 = -6.0, 0.0              # motor pad; screws go in from the open side
+MOTOR_BASE = 6.0                          # catalog tc1404: base face / bell face from its origin
+WM_X = HEAD_X0 - MOTOR_BASE
+DISC_X1 = WM_X - MOTOR_BASE - 0.03
+DISC_T, DISC_R, DISC_BORE = 1.0, 25.0, 5.0        # Bosch Carbide Multi Wheel 50 x 10
+DISC_X0 = DISC_X1 - DISC_T
+SLOTS, SLOT_PHASE, SLOT_W, KEY_R, KEY_AT = 6, -5.5, 1.9, 1.75, 18.5
+CLAMP_R, CLAMP_T, CLAMP_EDGE = 10.6, 3.3, 0.6
+CLAMP_X0 = DISC_X0 - CLAMP_T
+SPIGOT_R, SPIGOT_GAP = DISC_BORE - 0.05, 0.1
+STATOR_BC_R, BELL_BC_R, SCREW_PHASE = 4.5, 2.5, 38.0        # tc1404 drawing
+MOTOR_TAIL_R = 2.2
+LOCK_ANGLE = SLOT_PHASE - 120.0           # the keyhole beside the arm takes the lock pin
+LOCK_Y = HEAD_Y + KEY_AT * math.cos(math.radians(LOCK_ANGLE))
+LOCK_Z = HEAD_Z + KEY_AT * math.sin(math.radians(LOCK_ANGLE))
+LOCK_R, LOCK_EAR_R, LOCK_EAR_X0 = 1.55, 3.6, -1.0
+LOCK_KNOB_R, LOCK_KNOB_T, LOCK_OUT = 3.4, 2.5, 1.0
+
+# --- Arm outline (y, z) in the parked pose; the visible part is traced from the photo ----------------------------------
+ARM_FRONT = [(-6.6, 18.0), (-3.0, 27.6), (-1.2, 29.6), (0.8, 38.1), (3.6, 47.0), (7.4, 60.0), (13.0, 73.0), (20.0, 79.0)]
+ARM_BACK = [(8.0, 82.0), (4.6, 70.0), (1.6, 58.0), (-1.1, 50.4), (-3.5, 43.9), (-6.2, 35.2), (-9.4, 27.0), (-17.6, 19.0)]
+ARM_EDGE_R = 1.5
+
+# --- Black jaw -------------------------------------------------------------------------------------------------------
+JAW_HALF = 57.0
+JAW_T = 3.4                               # side walls
+JAW_FRONT_T, JAW_FRONT_Z = 2.3, 24.9
+JAW_FLOOR_T, JAW_FLOOR_Y, JAW_FLOOR_X = 1.4, 26.7, 47.0
+POST_X, POST_Y, POST_Z, POST_CHAMFER = 49.5, 8.0, 25.7, 3.4
+SLOT_X, SLOT_Z = (-5.0, 5.7), 15.4        # opening for the arm
+# side wall outline (y, z): flat, slope, five rip teeth, toe
+JAW_SIDE = [(0, FOOT_Z), (66.4, FOOT_Z), (67.4, 1.2), (64.6, 1.9), (51.3, 6.9), (50.2, 6.9), (50.2, 5.3), (46.6, 9.0), (45.6, 9.0),
+            (45.6, 6.7), (41.0, 11.0), (39.9, 11.0), (39.9, 8.4), (33.9, 13.9), (32.8, 13.9), (32.8, 10.6), (25.8, 17.0), (24.7, 17.0),
+            (24.7, 10.8), (9.6, 21.6), (8.0, 22.2), (0, 22.2)]
+# --- Barbed steel forks (standing strips) ----------------------------------------------------------------------------
+FORK_T = 1.2
+FORK_X1 = 50.0
+FORK_X0 = FORK_X1 - FORK_T
+FORK_BOTTOM = 0.3
+FORK = [(69.6, FORK_BOTTOM), (54.0, 10.0), (54.0, 6.3), (25.6, 5.2), (17.0, 13.0), (7.4, 13.0), (7.4, 4.6), (20.0, 4.6), (24.5, FORK_BOTTOM)]
+FORK_SCREW = (13.8, 8.7)
+BLOCK_X0, BLOCK_Y, BLOCK_Z = 43.4, (6.6, 16.0), 12.9
+FORK_HEAD_SINK = 1.5                      # its screw head sits in the wall
+
+# --- Lid -------------------------------------------------------------------------------------------------------------
+LID_SCREWS = [(-51.2, -4.0), (51.2, -4.0), (-30.6, -17.0), (-7.0, -41.4)]
+LID_SLOT_X, LID_SLOT_Y0 = (-5.6, 6.0), -14.5
+WINDOW_X, WINDOW_Y = (-4.6, 8.3), (-30.5, -14.0)
+TRI_ROWS = [(-5.9, -1), (-11.0, 1), (-18.6, -1), (-25.2, 1), (-32.9, -1), (-39.3, 1)]        # row y, apex direction
+TRI_X = [-45.3, -37.5, -29.5, -21.7, -13.9, 17.4, 25.4, 33.4, 41.4, 49.0]
+TRI_W, TRI_H, TRI_R = 5.0, 4.4, 0.4
+TRI_KEEP = 4.6                            # no window this close to a screw or a pad
+CLIP_X, CLIP_Y, CLIP_H, CLIP_HOLE = (-11.0, -5.6), (-10.2, -4.2), 6.4, 1.7
+MOTOR_PAD_X, MOTOR_PAD_Y = (37.0, 50.5), (AXLE_Y - 3.6, AXLE_Y + 3.6)
+PAD_T = 1.6
+
+# --- Electronics -----------------------------------------------------------------------------------------------------
+BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180
+BATTERY_AT = [20.7, IN_FRONT - FIT - BATTERY_HALF[0], Z_FLOOR + SEAT + BATTERY_HALF[2]]     # long side along y
+RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, long side along y
+RX_AT = [-44.4, -19.5, Z_FLOOR + SEAT + RX_HALF[2]]
+ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, long side along y
+ESC_AT = [39.6, -19.3, Z_FLOOR + SEAT + ESC_HALF[2]]
+SWITCH_AT = [12.3, -34.4, Z_LID + 2.0]     # stands on the lid (photo)
+SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP, SWITCH_POST = 7.5, 1.75, 2.25, (5.6, 9.9)
+TIE_HALF, TIE_T, TIE_OUT = 1.6, 1.4, 0.4
+
+# --- Screws ----------------------------------------------------------------------------------------------------------
+JAW_SCREWS = [(46.4, 19.2), (39.4, 6.6)]
+CORNER_X, CORNER_Y = 43.0, -7.6           # corner columns of the box
+LOW_BOSS_X, LOW_BOSS_Z = 36.2, 10.0
+BOSS_HALF = 2.9
+
+BLUE, SAW_BLUE, BLACK, DARK, STEEL = "#1668c4", "#2733a8", "#16201d", "#1b1c1f", "#8c9096"
+
+
+def at_head(radius, deg):
+    a = math.radians(deg)
+    return HEAD_Y + radius * math.cos(a), HEAD_Z + radius * math.sin(a)
+
+
+# --- Wires -----------------------------------------------------------------------------------------------------------
+SWITCH_WIRE = {"external": True, "exposed_reason": "the last few millimetres run up through the lid to the switch pins, as on the real robot"}
+LEAD_BACK_Y = LOCK_Y - LOCK_EAR_R - 1.4   # behind the arm and its lock pin
+LEAD_VIA = [[30.0, -34.6, 7.0], [8.0, -34.6, 9.0], [3.0, -27.0, 16.0], [2.0, -23.5, Z_LID + 2.0], [0.4, -9.6, 41.0], [0.4, LEAD_BACK_Y, 56.0], [WM_X, LEAD_BACK_Y, LOCK_Z]]
