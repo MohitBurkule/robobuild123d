@@ -9,6 +9,93 @@
   "robot": "Boss Baby",
   "source": "https://aws.fandom.com/wiki/Boss_Baby"
  },
+ "reference_copy": {
+  "robot": "Boss Baby",
+  "source": "https://aws.fandom.com/wiki/Boss_Baby (photos aws72, aws73)"
+ },
+ "modules": [
+  {
+   "name": "weapon",
+   "root": "upright_r",
+   "parts": [
+    "upright_r",
+    "ins_plate0",
+    "ins_plate1",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing",
+    "upright_l"
+   ]
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "lid_r",
+    "lead_wire",
+    "lead_sleeve",
+    "lead_plug"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "the battery lead is tied to the lid and lifts off with it"
+  },
+  {
+   "parts": [
+    "motor_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel is pressed on the shaft; both drop into the open pod together"
+  },
+  {
+   "parts": [
+    "motor_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel is pressed on the shaft; both drop into the open pod together"
+  },
+  {
+   "parts": [
+    "wesc"
+   ],
+   "dir": [
+    -1,
+    0,
+    1
+   ],
+   "reason": "peeled off its tape and tilted past the lid screw boss once the receiver is out"
+  },
+  {
+   "parts": [
+    "upright_r",
+    "ins_plate0",
+    "ins_plate1",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing",
+    "upright_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "both uprights with motor, disc and bearing lift out as one unit after 2 plate and 2 foot screws"
+  }
+ ],
  "parts": [
   {
    "id": "chassis",
@@ -185,28 +272,12 @@
    }
   },
   {
-   "id": "ins_fork_r0",
+   "id": "ins_fork_r",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
     33.8,
-    36.6,
-    -4.0
-   ],
-   "rot": [
-    0.0,
-    90.0,
-    0.0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_fork_r1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    33.8,
-    41.0,
+    39.0,
     -4.0
    ],
    "rot": [
@@ -365,28 +436,12 @@
    }
   },
   {
-   "id": "ins_fork_l0",
+   "id": "ins_fork_l",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
     -33.8,
-    36.6,
-    -4.0
-   ],
-   "rot": [
-    0.0,
-    90.0,
-    0.0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_fork_l1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -33.8,
-    41.0,
+    39.0,
     -4.0
    ],
    "rot": [
@@ -401,7 +456,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180_turnabot",
    "at": [
-    -36.75,
+    -38.7,
     13.9,
     -0.95
    ],
@@ -425,7 +480,7 @@
    "kind": "esc",
    "catalog": "c_malenki_nano_antweight_esc_receiver",
    "at": [
-    35.0,
+    36.0,
     12.0,
     -5.3
    ],
@@ -572,7 +627,7 @@
    }
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "repeat_2004_stator",
    "at": [
@@ -638,7 +693,7 @@
    },
    "weapon": {
     "kind": "disc",
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -660,7 +715,7 @@
    }
   },
   {
-   "id": "weapon_bell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "catalog": "repeat_2004_can",
    "at": [
@@ -1083,12 +1138,12 @@
    "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
   },
   {
-   "id": "scr_fork_r0",
+   "id": "scr_fork_r",
    "designation": "M2x16",
    "material": "steel",
    "at": [
     48.25,
-    36.6,
+    39.0,
     -4.0
    ],
    "dir": [
@@ -1101,7 +1156,7 @@
     "tine_r1",
     "tine_r0"
    ],
-   "threads_into": "ins_fork_r0",
+   "threads_into": "ins_fork_r",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
@@ -1115,49 +1170,7 @@
     "side": "head",
     "clearance_d": 2.4,
     "into": "insert",
-    "grip": 12.9,
-    "cbore_d": 4.2,
-    "cbore_depth": 2.3,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.1
-   },
-   "reason": "cross bolt through both lugs and both tines, along the hinge line of the real forks"
-  },
-  {
-   "id": "scr_fork_r1",
-   "designation": "M2x16",
-   "material": "steel",
-   "at": [
-    48.25,
-    41.0,
-    -4.0
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "bracket_r",
-    "tine_r1",
-    "tine_r0"
-   ],
-   "threads_into": "ins_fork_r1",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 16.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "side": "head",
-    "clearance_d": 2.4,
-    "into": "insert",
-    "grip": 12.9,
+    "grip": 15.2,
     "cbore_d": 4.2,
     "cbore_depth": 2.3,
     "insert_d": 3.2,
@@ -1395,12 +1408,12 @@
    "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
   },
   {
-   "id": "scr_fork_l0",
+   "id": "scr_fork_l",
    "designation": "M2x16",
    "material": "steel",
    "at": [
     -48.25,
-    36.6,
+    39.0,
     -4.0
    ],
    "dir": [
@@ -1413,7 +1426,7 @@
     "tine_l1",
     "tine_l0"
    ],
-   "threads_into": "ins_fork_l0",
+   "threads_into": "ins_fork_l",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
@@ -1427,49 +1440,7 @@
     "side": "head",
     "clearance_d": 2.4,
     "into": "insert",
-    "grip": 12.9,
-    "cbore_d": 4.2,
-    "cbore_depth": 2.3,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.1
-   },
-   "reason": "cross bolt through both lugs and both tines, along the hinge line of the real forks"
-  },
-  {
-   "id": "scr_fork_l1",
-   "designation": "M2x16",
-   "material": "steel",
-   "at": [
-    -48.25,
-    41.0,
-    -4.0
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "bracket_l",
-    "tine_l1",
-    "tine_l0"
-   ],
-   "threads_into": "ins_fork_l1",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 16.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "side": "head",
-    "clearance_d": 2.4,
-    "into": "insert",
-    "grip": 12.9,
+    "grip": 15.2,
     "cbore_d": 4.2,
     "cbore_depth": 2.3,
     "insert_d": 3.2,
@@ -1480,7 +1451,7 @@
   },
   {
    "id": "scr_stator0",
-   "designation": "M2.5x8",
+   "designation": "M3x8",
    "material": "steel",
    "at": [
     14.4,
@@ -1495,19 +1466,19 @@
    "through": [
     "upright_r"
    ],
-   "threads_into": "weapon_motor",
-   "tool": "hex2",
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2.5",
    "removable": true,
    "head": "socket",
    "hole": {
-    "d": 2.5,
+    "d": 3.0,
     "length": 8.0,
     "head": "cap",
     "head_std": "ISO 4762",
-    "head_dk": 4.5,
-    "head_k": 2.5,
+    "head_dk": 5.5,
+    "head_k": 3.0,
     "side": "head",
-    "clearance_d": 2.9,
+    "clearance_d": 3.4,
     "into": "tapped",
     "grip": 5.0,
     "cbore_d": 0,
@@ -1517,7 +1488,7 @@
   },
   {
    "id": "scr_stator1",
-   "designation": "M2.5x8",
+   "designation": "M3x8",
    "material": "steel",
    "at": [
     14.4,
@@ -1532,19 +1503,19 @@
    "through": [
     "upright_r"
    ],
-   "threads_into": "weapon_motor",
-   "tool": "hex2",
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2.5",
    "removable": true,
    "head": "socket",
    "hole": {
-    "d": 2.5,
+    "d": 3.0,
     "length": 8.0,
     "head": "cap",
     "head_std": "ISO 4762",
-    "head_dk": 4.5,
-    "head_k": 2.5,
+    "head_dk": 5.5,
+    "head_k": 3.0,
     "side": "head",
-    "clearance_d": 2.9,
+    "clearance_d": 3.4,
     "into": "tapped",
     "grip": 5.0,
     "cbore_d": 0,
@@ -1554,7 +1525,7 @@
   },
   {
    "id": "scr_stator2",
-   "designation": "M2.5x8",
+   "designation": "M3x8",
    "material": "steel",
    "at": [
     14.4,
@@ -1569,19 +1540,19 @@
    "through": [
     "upright_r"
    ],
-   "threads_into": "weapon_motor",
-   "tool": "hex2",
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex2.5",
    "removable": true,
    "head": "socket",
    "hole": {
-    "d": 2.5,
+    "d": 3.0,
     "length": 8.0,
     "head": "cap",
     "head_std": "ISO 4762",
-    "head_dk": 4.5,
-    "head_k": 2.5,
+    "head_dk": 5.5,
+    "head_k": 3.0,
     "side": "head",
-    "clearance_d": 2.9,
+    "clearance_d": 3.4,
     "into": "tapped",
     "grip": 5.0,
     "cbore_d": 0,
@@ -1607,7 +1578,7 @@
     "weapon",
     "whub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex2",
    "removable": true,
    "head": "countersunk",
@@ -1647,7 +1618,7 @@
     "weapon",
     "whub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex2",
    "removable": true,
    "head": "countersunk",
@@ -1687,7 +1658,7 @@
     "weapon",
     "whub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "tool": "hex2",
    "removable": true,
    "head": "countersunk",
@@ -1934,10 +1905,11 @@
   {
    "id": "w_wesc_m",
    "from": "wesc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
    "awg": 24,
    "kind": "motor",
-   "slack_mm": 6.0
+   "slack_mm": 6.0,
+   "connector": "2 mm bullets"
   },
   {
    "id": "w_rx_wesc",
@@ -1958,18 +1930,32 @@
    "mechanical_key": true
   },
   {
-   "a": "ins_fork_r0",
+   "a": "ins_fork_r",
    "b": "bracket_r",
    "method": "press_fit",
    "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
    "interference_mm": 0.15
   },
   {
-   "a": "ins_fork_r1",
+   "a": "tine_r0",
    "b": "bracket_r",
-   "method": "press_fit",
-   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
-   "interference_mm": 0.15
+   "method": "interlock",
+   "reason": "the tine's tongue sits in a slot of the bracket flange, so a load on the tip bears on the slot and the lugs; the cross bolt keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "tine_r1",
+   "b": "bracket_r",
+   "method": "interlock",
+   "reason": "the tine's tongue sits in a slot of the bracket flange, so a load on the tip bears on the slot and the lugs; the cross bolt keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearmotor boxed in by the printed cradle on four sides and by the lid rails on top",
+   "mechanical_key": true
   },
   {
    "a": "motor_l",
@@ -1980,18 +1966,44 @@
    "mechanical_key": true
   },
   {
-   "a": "ins_fork_l0",
+   "a": "ins_fork_l",
    "b": "bracket_l",
    "method": "press_fit",
    "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
    "interference_mm": 0.15
   },
   {
-   "a": "ins_fork_l1",
+   "a": "tine_l0",
    "b": "bracket_l",
-   "method": "press_fit",
-   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
-   "interference_mm": 0.15
+   "method": "interlock",
+   "reason": "the tine's tongue sits in a slot of the bracket flange, so a load on the tip bears on the slot and the lugs; the cross bolt keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "tine_l1",
+   "b": "bracket_l",
+   "method": "interlock",
+   "reason": "the tine's tongue sits in a slot of the bracket flange, so a load on the tip bears on the slot and the lugs; the cross bolt keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearmotor boxed in by the printed cradle on four sides and by the lid rails on top",
+   "mechanical_key": true
+  },
+  {
+   "a": "esc",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "1 mm foam tape under the whole board, the way these boards are fitted on the real robot"
+  },
+  {
+   "a": "wesc",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "1 mm foam tape under the whole board, the way these boards are fitted on the real robot"
   },
   {
    "a": "ins_plate0",
@@ -2008,20 +2020,20 @@
    "interference_mm": 0.15
   },
   {
-   "a": "weapon_motor",
+   "a": "weapon_motor_stator",
    "b": "upright_r",
    "method": "screw",
    "reason": "stator base on the plate with the motor's three screws"
   },
   {
    "a": "weapon",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "screw",
    "reason": "disc and spacer clamped on the bell face by three M3 screws"
   },
   {
    "a": "whub",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "screw",
    "reason": "spacer clamped between the bell and the disc by the same three M3 screws"
   },
@@ -2035,7 +2047,7 @@
   },
   {
    "a": "wbearing",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "shaft",
    "reason": "inner race on the 3 mm motor shaft's end: the rotor's second support beside the disc"
   },

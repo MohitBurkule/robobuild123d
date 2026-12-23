@@ -36,8 +36,7 @@ def allow(a, b, depth, reason):
 
 
 HEADS = {("M2", "socket"): ("cap", "ISO 4762", 3.8, 2.0, "hex1.5"), ("M2", "button"): ("button", "ISO 7380-1", 3.5, 1.3, "hex1.3"),
-         ("M2.5", "socket"): ("cap", "ISO 4762", 4.5, 2.5, "hex2"),
-         ("M3", "countersunk"): ("csk", "DIN 7991", 6.0, 1.7, "hex2")}
+         ("M3", "socket"): ("cap", "ISO 4762", 5.5, 3.0, "hex2.5"), ("M3", "countersunk"): ("csk", "DIN 7991", 6.0, 1.7, "hex2")}
 
 
 def screw(sid, size, length, head, at, direction, through, into, kind, grip, reason=None, **hole):
@@ -46,7 +45,7 @@ def screw(sid, size, length, head, at, direction, through, into, kind, grip, rea
     f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction), "through": through,
          "threads_into": into, "tool": tool, "removable": True, "head": head,
          "hole": {"d": d, "length": float(length), "head": style, "head_std": std, "head_dk": dk, "head_k": k, "side": "head",
-                  "clearance_d": {"M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR, "M3": P.M3_CLEAR}[size], "into": kind, "grip": round(grip, 3), **hole}}
+                  "clearance_d": {"M2": P.M2_CLEAR, "M3": P.M3_CLEAR}[size], "into": kind, "grip": round(grip, 3), **hole}}
     if reason:
         f["reason"] = reason
     fasteners.append(f)
@@ -84,12 +83,14 @@ for s, sx, name in (("r", 1, "right"), ("l", -1, "left")):
         made(f"tine_{s}{i}", "fork", material="steel", process="laser", color=P.STEEL, label="1.5 mm steel fork tine")
     head_x = P.TINE_X[1] + P.TINE_T / 2 + P.LUG_T - P.LUG_CBORE
     lug_x = P.TINE_X[0] - P.TINE_T / 2 - P.LUG_T
-    for i, y in enumerate(P.PIVOT_Y):
-        n = f"ins_fork_{s}{i}"
-        insert(n, b, [sx * (lug_x + 1.55), y, P.PIVOT_Z], [0, 90, 0])
-        screw(f"scr_fork_{s}{i}", "M2", 16, "socket", [sx * head_x, y, P.PIVOT_Z], [-sx, 0, 0], [b, t1, t0], n, "insert",
-              head_x - lug_x - 3.1, "cross bolt through both lugs and both tines, along the hinge line of the real forks",
-              cbore_d=4.2, cbore_depth=P.LUG_CBORE, insert_d=3.2, insert_len=3.0, insert_depth=3.1)
+    insert(f"ins_fork_{s}", b, [sx * (lug_x + P.INSERT_L / 2), P.PIVOT_Y, P.PIVOT_Z], [0, 90, 0])
+    screw(f"scr_fork_{s}", "M2", 16, "socket", [sx * head_x, P.PIVOT_Y, P.PIVOT_Z], [-sx, 0, 0], [b, t1, t0], f"ins_fork_{s}", "insert",
+          head_x + P.LUG_CBORE - lug_x - P.INSERT_L, "cross bolt through both lugs and both tines, along the hinge line of the real forks",
+          cbore_d=2 * P.LUG_CBORE_R, cbore_depth=P.LUG_CBORE, insert_d=2 * P.INSERT_R, insert_len=3.0, insert_depth=P.INSERT_L)
+    for t in (t0, t1):
+        join(t, b, "interlock", "the tine's tongue sits in a slot of the bracket flange, so a load on the tip bears on the slot and the lugs; "
+             "the cross bolt keeps it in", mechanical_key=True)
+    join(f"motor_{s}", "chassis", "interlock", "gearmotor boxed in by the printed cradle on four sides and by the lid rails on top", mechanical_key=True)
 
 # ------------------------------------------------------------------------------------------------ electronics
 cots("battery", "battery", "lipo_2s_180_turnabot", [P.BAT_X, P.BAT_Y, P.BAT_Z], retained="pocket",
@@ -101,32 +102,35 @@ cots("wesc", "esc", "c_bbb_antweight_spinner_brushless_esc", [P.WESC_X, P.WESC_Y
 cots("power_switch", "switch", "switch_slide_12x4", [P.SW_X, P.SW_Y, P.SW_Z], label="ON/OFF", marked=True, tool_free=True, retained="adhesive",
      off_dir=[0, -1, 0])
 
+for e in ("esc", "wesc"):
+    join(e, "chassis", "tape", "1 mm foam tape under the whole board, the way these boards are fitted on the real robot")
+
 # ------------------------------------------------------------------------------------------------ weapon
 # whole motor 15.8 g without wires (palmbeachbots.com, repeat-2004-brushless-150g-fairyweight-motor) + 0.4 g of short leads, half per part
 VENDOR = "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor"
 AXIS = [P.AXIS_Y, P.AXIS_Z]
 made("upright_r", "structure", **SOLID, print_orientation="+x", label="stator plate on the right pod's inner wall")
 made("upright_l", "structure", **NYLON, solid_fraction=0.7, print_orientation="+x", label="bearing upright in the left pod's inner wall")
-cots("weapon_motor", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [0, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="+x",
+cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [0, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="+x",
      exposed=True, exposed_reason="open between the pods on the real robot (photos)", ports={"phases": [-6.9, P.PHASE_Y - P.AXIS_Y, P.AXIS_Z - P.PHASE_Z]},
      label="2004 outrunner, stator on the right pod")
 made("weapon", "weapon", at=[P.DISC_X, *AXIS], material="titanium", process="laser", secondary_ops=["countersink"], color=P.GREY,
      rotates_with="weapon", joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.DISC_X, *AXIS], "min": 0, "max": 360, "default": 0},
-     weapon={"kind": "disc", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
+     weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
              "supported_both_ends": True, "teeth": P.TEETH}, label="3 mm Ti disc, 56 mm, 2 teeth, 2 crescent windows")
 parts[-1]["rot"] = [0.0, 90.0, 0.0]
-cots("weapon_bell", "other", "repeat_2004_can", [0, 0, P.WMOTOR_X - P.DISC_X], [0, 90, 0], **ROTOR, role="rotor", scale_mass_g=8.1, mass_source=VENDOR, color=P.RED,
+cots("weapon_motor_can", "other", "repeat_2004_can", [0, 0, P.WMOTOR_X - P.DISC_X], [0, 90, 0], **ROTOR, role="rotor", scale_mass_g=8.1, mass_source=VENDOR, color=P.RED,
      exposed=True, exposed_reason="open between the pods on the real robot (photos)", label="red motor bell, carries the disc")
 made("whub", "other", **SOLID, **ROTOR, print_orientation="+z", label="black spacer between bell and disc")
 made("wbearing", "bearing", material="steel", process="cots", stock="F683ZZ", designation="F683ZZ", color="#555555", rotates_with="fixed",
      label="683ZZ in the left upright")
 for i, a in enumerate(P.STATOR_ANG):
     y, z = P.on_axis(P.BOLT_R, a)
-    screw(f"scr_stator{i}", "M2.5", 8, "socket", [P.POD_X0, y, z], [-1, 0, 0], ["upright_r"], "weapon_motor", "tapped", P.PLATE_T,
+    screw(f"scr_stator{i}", "M3", 8, "socket", [P.POD_X0, y, z], [-1, 0, 0], ["upright_r"], "weapon_motor_stator", "tapped", P.PLATE_T,
           "the motor's own three taps on a 15 mm circle", cbore_d=0, cbore_depth=0)
 for i, a in enumerate(P.BELL_ANG):
     y, z = P.on_axis(P.BOLT_R, a)
-    screw(f"scr_disc{i}", "M3", 10, "countersunk", [P.DISC_X - P.DISC_T / 2, y, z], [1, 0, 0], ["weapon", "whub"], "weapon_bell", "tapped",
+    screw(f"scr_disc{i}", "M3", 10, "countersunk", [P.DISC_X - P.DISC_T / 2, y, z], [1, 0, 0], ["weapon", "whub"], "weapon_motor_can", "tapped",
           P.DISC_T + P.HUB_T, "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod", csk_d=2 * P.CSK_R)
     fasteners[-1]["access_before"] = ["upright_l"]
 for i, y in enumerate(P.PLATE_BOLT_Y):
@@ -138,11 +142,11 @@ for i, y in enumerate(P.FOOT_BOLT_Y):
     screw(f"scr_foot{i}", "M2", 8, "button", [x, y, P.BELLY_Z], [0, 0, 1], ["chassis"], "upright_l", "tapped", P.WALL,
           "the upright stands on the pod floor; the wall gap round it takes the side load; over 3 diameters of thread", pilot_d=P.M2_TAP,
           cbore_d=0, cbore_depth=0)
-join("weapon_motor", "upright_r", "screw", "stator base on the plate with the motor's three screws")
-join("weapon", "weapon_bell", "screw", "disc and spacer clamped on the bell face by three M3 screws")
-join("whub", "weapon_bell", "screw", "spacer clamped between the bell and the disc by the same three M3 screws")
+join("weapon_motor_stator", "upright_r", "screw", "stator base on the plate with the motor's three screws")
+join("weapon", "weapon_motor_can", "screw", "disc and spacer clamped on the bell face by three M3 screws")
+join("whub", "weapon_motor_can", "screw", "spacer clamped between the bell and the disc by the same three M3 screws")
 join("wbearing", "upright_l", "press_fit", "683ZZ pressed into the upright against its shoulder", interference_mm=0.05, mechanical_key=True)
-join("wbearing", "weapon_bell", "shaft", "inner race on the 3 mm motor shaft's end: the rotor's second support beside the disc")
+join("wbearing", "weapon_motor_can", "shaft", "inner race on the 3 mm motor shaft's end: the rotor's second support beside the disc")
 for s in "rl":
     allow(f"motor_{s}", f"wheel_{s}", 0.6, "round catalog shaft in the hub's D bore")
 
@@ -168,13 +172,25 @@ wire("w_sw_esc", "power_switch.out", "esc.bat", 26, "power", 8.0)
 wire("w_sw_wesc", "power_switch.out", "wesc.bat", 22, "power", 8.0)
 wire("w_esc_ml", "esc.m2", "motor_l.terminals", 26, "motor", 6.0, via=[BEAM])
 wire("w_esc_mr", "esc.m1", "motor_r.terminals", 26, "motor", 6.0)
-wire("w_wesc_m", "wesc.motor", "weapon_motor.phases", 24, "motor", 6.0)
+wire("w_wesc_m", "wesc.motor", "weapon_motor_stator.phases", 24, "motor", 6.0, connector="2 mm bullets")
 wire("w_rx_wesc", "esc.wpn", "wesc.rx", 30, "signal", 6.0)
+
+WEAPON_MODULE = ["upright_r", "ins_plate0", "ins_plate1", "weapon_motor_stator", "weapon", "wbearing", "upright_l"]
+TEARDOWN = [
+    {"parts": ["lid_r", "lead_wire", "lead_sleeve", "lead_plug"], "dir": [0, 0, 1], "reason": "the battery lead is tied to the lid and lifts off with it"},
+    {"parts": ["motor_r", "wheel_r"], "dir": [0, 0, 1], "reason": "wheel is pressed on the shaft; both drop into the open pod together"},
+    {"parts": ["motor_l", "wheel_l"], "dir": [0, 0, 1], "reason": "wheel is pressed on the shaft; both drop into the open pod together"},
+    {"parts": ["wesc"], "dir": [-1, 0, 1], "reason": "peeled off its tape and tilted past the lid screw boss once the receiver is out"},
+    {"parts": WEAPON_MODULE, "dir": [0, 0, 1], "reason": "both uprights with motor, disc and bearing lift out as one unit after 2 plate and 2 foot screws"},
+]
 
 spec = {
     "name": "boss baby", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
     "archetype": "vertical_spinner_forks", "can_run_inverted": False,
     "proven_design": {"robot": "Boss Baby", "source": "https://aws.fandom.com/wiki/Boss_Baby"},
+    "reference_copy": {"robot": "Boss Baby", "source": "https://aws.fandom.com/wiki/Boss_Baby (photos aws72, aws73)"},
+    "modules": [{"name": "weapon", "root": "upright_r", "parts": WEAPON_MODULE}],
+    "teardown": TEARDOWN,
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "claims": [{"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},

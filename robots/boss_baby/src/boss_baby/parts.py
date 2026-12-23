@@ -5,6 +5,7 @@ import math
 import build123d as bd
 
 from . import params as P
+from .blend import soften
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -53,12 +54,10 @@ def pod_block(inset, z0, z1, big):
     """Right pod outline, `inset` inside the outer skin; `big` rounds the rear outer corner more."""
     x0, x1, y = P.POD_X0 + inset, P.POD_X1 - inset, P.POD_Y - inset
     block = span(x0, x1, -y, y, z0, z1)
-    rear = [e for e in block.edges().filter_by(bd.Axis.Z) if e.center().X > P.WHEEL_X and e.center().Y < 0]
-    front = [e for e in block.edges().filter_by(bd.Axis.Z) if e.center().X > P.WHEEL_X and e.center().Y > 0]
-    block = bd.fillet(front, max(P.CORNER_R - inset, 0.5))
-    rear = [e for e in block.edges().filter_by(bd.Axis.Z) if e.center().X > P.WHEEL_X and e.center().Y < 0 and e.center().X > P.POD_X1 - 6]
-    rear = sorted(rear, key=lambda e: e.center().Y)[:1]
-    return bd.fillet(rear, max((P.CORNER_R_BIG if big else P.CORNER_R) - inset, 0.5))
+    for side, r in ((1, P.CORNER_R), (-1, P.CORNER_R_BIG if big else P.CORNER_R)):
+        edge = [e for e in block.edges().filter_by(bd.Axis.Z) if (e.center() - bd.Vector(x1, side * y, e.center().Z)).length < P.FIT]
+        block = bd.fillet(edge, max(r - inset, P.SOFT_R))
+    return block
 
 
 # ------------------------------------------------------------------------------------------------ pods
@@ -67,16 +66,25 @@ def wheel_slot():
                 P.BELLY_Z - 1, P.TOP_Z + 1)
 
 
-def motor_cradle():
-    """Walled pocket round the gearmotor, open at the top, notch for the terminals."""
+def motor_box(top):
+    """Room for one gearmotor, open up to `top`, with the slots for its terminals and its shaft."""
     hx, hy = P.MOTOR_LEN / 2 + P.FIT, P.MOTOR_W / 2 + P.FIT
-    t, top = P.WALL, P.LID_Z0 - 1.0
-    x0, x1 = P.MOTOR_X - hx, P.MOTOR_X + hx
-    cradle = span(x0 - t, x1 + t, P.WHEEL_Y - hy - t, P.WHEEL_Y + hy + t, P.FLOOR_Z, top)
-    cradle -= span(x0, x1, P.WHEEL_Y - hy, P.WHEEL_Y + hy, -P.MOTOR_H / 2 - P.FIT, top + 1)
-    cradle -= span(x0 - t - 1, x0 + 1, P.WHEEL_Y - 3.5, P.WHEEL_Y + 3.5, -3.0, top + 1)
-    cradle -= span(x1 - 1, x1 + t + 1, P.WHEEL_Y - 2.2, P.WHEEL_Y + 2.2, -2.2, top + 1)   # shaft drops in from above
-    return cradle
+    x0, x1, y, t = P.MOTOR_X - hx, P.MOTOR_X + hx, P.WHEEL_Y, P.WALL + 1
+    return (span(x0, x1, y - hy, y + hy, -P.MOTOR_H / 2 - P.FIT, top)
+            + span(x0 - t, x0 + 1, y - P.TERMINAL_W, y + P.TERMINAL_W, P.TERMINAL_Z, top)
+            + span(x1 - 1, x1 + t, y - P.SHAFT_GAP, y + P.SHAFT_GAP, -P.SHAFT_GAP, top))
+
+
+def motor_cradle():
+    """Block round the gearmotor, open at the top (`motor_box` is cut out of it)."""
+    hx, hy = P.MOTOR_LEN / 2 + P.FIT + P.WALL, P.MOTOR_W / 2 + P.FIT + P.WALL
+    return span(P.MOTOR_X - hx, P.MOTOR_X + hx, P.WHEEL_Y - hy, P.WHEEL_Y + hy, P.FLOOR_Z, P.LID_Z0 - P.CRADLE_DROP)
+
+
+def wheel_screens():
+    """Two thin walls that close the electronics bay off from the open wheel well."""
+    x, y, t, top = P.WELL_X, P.WELL_Y, P.WELL_T, P.LID_Z0
+    return span(x - t, P.POD_X1 - P.WALL / 2, y, y + t, P.FLOOR_Z, top) + span(x - t, x, P.WELL_Y0, y + t, P.FLOOR_Z, top)
 
 
 def screw_column(x, y):
@@ -89,87 +97,109 @@ def screw_column(x, y):
 
 
 def pod(big):
-    """Right pod tub: skin, floor, motor cradle, screw bosses, drilled for lid and bracket screws."""
+    """Right pod tub: skin, floor, motor cradle, screw bosses."""
     body = pod_block(0, P.BELLY_Z, P.LID_Z0, big) - pod_block(P.WALL, P.FLOOR_Z, P.LID_Z0 + 1, big)
     body += span(P.POD_X0, P.POD_X0 + P.WALL, -P.POD_Y, P.POD_Y, P.LID_Z0 - 1, P.TOP_Z)
-    body += motor_cradle()
+    body += (motor_cradle() - motor_box(P.TOP_Z)) + wheel_screens()
     inside = pod_block(P.WALL / 2, P.FLOOR_Z, P.LID_Z0, big)
     for x, y in P.LID_SCREWS:
         body += screw_column(x, y) & inside
     for x in P.BR_SCREW_X:
-        body += rod_y(3.0, P.POD_Y - 6.6, P.POD_Y - 0.5, x, P.BR_SCREW_Z)
+        body += rod_y(P.BR_BOSS_R, P.POD_Y - P.BR_TAP_L - P.WALL / 2, P.POD_Y - P.WALL / 2, x, P.BR_SCREW_Z)
+    return body
+
+
+def pod_holes():
+    """Everything drilled or cut after the corners are rounded."""
+    cut = wheel_slot() + motor_box(P.TOP_Z)
     for x, y in P.LID_SCREWS:
-        body -= rod_z(P.M2_TAP / 2, P.LID_Z0 - P.BOSS_L + 0.8, P.LID_Z0 + 1, x, y)
+        cut += rod_z(P.M2_TAP / 2, P.LID_Z0 - P.BOSS_L + P.BOSS_SKIN, P.TOP_Z, x, y)
     for x in P.BR_SCREW_X:
-        body -= rod_y(P.M2_TAP / 2, P.POD_Y - 6.0, P.POD_Y + 1, x, P.BR_SCREW_Z)
-    return body - wheel_slot()
+        cut += rod_y(P.M2_TAP / 2, P.POD_Y - P.BR_TAP_L, P.POD_Y + 1, x, P.BR_SCREW_Z)
+    return cut
+
+
+def battery_ribs():
+    """One rib behind the battery, one in front, one at its outer end."""
+    (lx, ly, _), t, f = P.BAT, P.RIB_T, P.FIT
+    x0, y0, y1 = P.BAT_X - lx / 2, P.BAT_Y - ly / 2 - f, P.BAT_Y + ly / 2 + f
+    back, front = P.RIB_BACK, P.RIB_FRONT
+    return [span(x0 - f - t, x0 - f, y0 + P.RIB_END, y1 - P.RIB_END, P.FLOOR_Z, P.RIB_TOP),
+            span(x0 + back[0], x0 + back[1], y0 - t, y0, P.FLOOR_Z, P.RIB_TOP),
+            span(x0 + front[0], x0 + front[1], y1, y1 + t, P.FLOOR_Z, P.RIB_TOP)]
 
 
 def chassis():
     right, left = pod(False), pod(True)
-    # stator plate: bolted to the inner wall, phase leads and the lowest stator screw head pass through it
     wall = (P.POD_X0 - 1, P.POD_X0 + P.WALL + 1)
-    for y in P.PLATE_BOLT_Y:
-        right -= rod_x(P.M2_CLEAR / 2, *wall, y, P.PLATE_BOLT_Z)
-    right -= rod_x(P.PHASE_R, *wall, P.PHASE_Y, P.PHASE_Z)
-    y, z = P.on_axis(P.BOLT_R, P.STATOR_ANG[2])
-    right -= rod_x(P.M25_HEAD_R + 0.6, *wall, y, z)
-    # ledge under the cut-back front corner of the right lid (photo)
-    right += lid_corner(1.4, P.LID_Z0 - 1.4, P.LID_Z0) & pod_block(P.WALL / 2, P.FLOOR_Z, P.TOP_Z, False)
-    # left upright stands in a gap of the inner wall, bolted from below
-    half = P.PLATE_HALF + 0.1
-    left -= span(P.POD_X0 - 1, P.POD_X0 + P.WALL + 0.01, P.AXIS_Y - half, P.AXIS_Y + half, P.FLOOR_Z, P.TOP_Z + 1)
-    for y in P.FOOT_BOLT_Y:
-        left -= rod_z(P.M2_CLEAR / 2, P.BELLY_Z - 1, P.FLOOR_Z + 1, P.POD_X0 + P.UPRIGHT_T / 2, y)
+    right += lid_corner(P.WALL, P.LID_Z0 - P.WALL, P.LID_Z0) & pod_block(P.WALL / 2, P.FLOOR_Z, P.TOP_Z, False)
     left = flip(left)
-    # battery ribs: behind it and at its outer end
-    bx0, by0, by1 = P.BAT_X - P.BAT[0] / 2, P.BAT_Y - P.BAT[1] / 2, P.BAT_Y + P.BAT[1] / 2
-    ribs = [span(bx0 - P.FIT - 1.2, bx0 - P.FIT, by0 + 6, by1 - 6, P.FLOOR_Z, 2.0) if bx0 - P.FIT - 1.2 > -P.POD_X1 + P.WALL else None,
-            span(bx0 + 8, bx0 + 28, by0 - P.FIT - 1.2, by0 - P.FIT, P.FLOOR_Z, 2.0),
-            span(bx0 + 18, bx0 + 34, by1 + P.FIT, by1 + P.FIT + 1.2, P.FLOOR_Z, 2.0)]
-    for r in filter(None, ribs):
-        left += r
-    beam = span(-P.POD_X0 - 0.5, P.POD_X0 + 0.5, -P.POD_Y, P.BEAM_Y, P.BELLY_Z, P.TOP_Z)
-    duct = span(-P.POD_X0 - 3, P.POD_X0 + 3, -P.POD_Y + P.WALL, P.BEAM_Y - P.WALL, P.FLOOR_Z, P.LID_Z0 - 1.5)
-    # the duct stops short of the lid screw columns beside it
-    body = right + left + (beam - span(-P.POD_X0 - 3, P.POD_X0 + 3, -P.POD_Y + P.WALL, P.BEAM_Y - P.WALL, P.FLOOR_Z, P.TOP_Z - P.WALL))
-    body -= duct & span(-P.POD_X0 - P.WALL - 0.01, P.POD_X0 + P.WALL + 0.01, -P.POD_Y, P.POD_Y, P.BELLY_Z, P.LID_Z0)
-    body -= span(P.SW_X - 6.15, P.SW_X + 6.15, -P.POD_Y - 1, P.SW_Y + 2.15, P.SW_Z - 2.25, P.SW_Z + 2.25)
+    for rib in battery_ribs():
+        left += rib
+    beam = span(-P.POD_X0 - P.WALL / 2, P.POD_X0 + P.WALL / 2, -P.POD_Y, P.BEAM_Y, P.BELLY_Z, P.TOP_Z)
+    y0, y1, x = -P.POD_Y + P.WALL, P.BEAM_Y - P.WALL, P.POD_X0 + P.WALL + P.FIT
+    # wires run through the beam; the duct is lower where it passes the inner walls
+    body = right + left + beam - span(-P.POD_X0, P.POD_X0, y0, y1, P.FLOOR_Z, P.TOP_Z - P.WALL) - span(-x, x, y0, y1, P.FLOOR_Z, P.LID_Z0 - P.DUCT_DROP)
+    body = soften(one(body), P.SOFT_R)
+    body -= pod_holes() + flip(pod_holes())
+    # stator plate: bolted to the inner wall, phase leads and the lowest stator screw head pass through it
+    for y in P.PLATE_BOLT_Y:
+        body -= rod_x(P.M2_CLEAR / 2, *wall, y, P.PLATE_BOLT_Z)
+    body -= rod_x(P.PHASE_R, *wall, P.PHASE_Y, P.PHASE_Z)
+    y, z = P.on_axis(P.BOLT_R, P.STATOR_ANG[2])
+    body -= rod_x(P.M3_HEAD_R + P.FIT, *wall, y, z)
+    # ledge under the cut-back front corner of the right lid (photo)
+    # left upright stands in a gap of the inner wall, bolted from below
+    half = P.PLATE_HALF + P.LOOSE
+    foot = span(P.POD_X0 - 1, P.POD_X0 + P.UPRIGHT_T + P.FIT, P.AXIS_Y - half, P.AXIS_Y + half, P.FLOOR_Z, P.TOP_Z + 1)
+    for y in P.FOOT_BOLT_Y:
+        foot += rod_z(P.M2_CLEAR / 2, P.BELLY_Z - 1, P.FLOOR_Z + 1, P.POD_X0 + P.UPRIGHT_T / 2, y)
+    lx, ly, lz = P.SW_POCKET
+    body -= flip(foot) + span(P.SW_X - lx / 2, P.SW_X + lx / 2, -P.POD_Y - 1, P.SW_Y + ly / 2, P.SW_Z - lz / 2, P.SW_Z + lz / 2)
     return one(body)
 
 
 def lid_corner(grow, z0, z1):
     """Front inner corner the right lid leaves open (photo: the edge runs back from the front to the motor)."""
-    x, y, g = P.POD_X0, P.POD_Y, grow
-    return extrude_xy([(x, y), (x + 11 + g, y), (x + 5 + g, y - 4 - g), (x + 3.4 + g, 13 - g), (x, 13 - g)], z0, z1)
+    pts = [(P.POD_X0 + x + grow, P.POD_Y + y - (grow if y else 0)) for x, y in P.CORNER]
+    return extrude_xy([(P.POD_X0, P.POD_Y), *pts, (P.POD_X0, pts[-1][1])], z0, z1)
 
 
 def lid(big):
-    """Right top plate: wheel slot, screw counterbores, two rails that hold the gearmotor down."""
-    plate = pod_block(0, P.LID_Z0, P.TOP_Z, big) & span(P.POD_X0 + P.WALL + 0.1, P.POD_X1, -P.POD_Y, P.POD_Y, P.LID_Z0, P.TOP_Z)
-    for y in (P.WHEEL_Y - 3.6, P.WHEEL_Y + 3.6):
-        plate += span(P.MOTOR_X - 9, P.MOTOR_X + 9, y - 0.8, y + 0.8, P.MOTOR_H / 2 + P.FIT, P.LID_Z0 + 0.5)
+    """Right top plate with two rails that hold the gearmotor down."""
+    plate = pod_block(0, P.LID_Z0, P.TOP_Z, big) & span(P.POD_X0 + P.WALL + P.LOOSE, P.POD_X1, -P.POD_Y, P.POD_Y, P.LID_Z0, P.TOP_Z)
+    for side in (-1, 1):
+        plate += rail(P.MOTOR_X, P.WHEEL_Y + side * P.RAIL_Y, P.RAIL_L, P.RAIL_T, P.MOTOR_H / 2 + P.FIT)
+    return plate
+
+
+def rail(x, y, lx, ly, z0):
+    """Rib under a lid, down to `z0`."""
+    return span(x - lx / 2, x + lx / 2, y - ly / 2, y + ly / 2, z0, P.LID_Z0 + 0.5)
+
+
+def lid_holes():
+    """Wheel slot and lid screws with their counterbores."""
+    cut = wheel_slot()
     for x, y in P.LID_SCREWS:
-        plate -= rod_z(P.M2_CLEAR / 2, P.LID_Z0 - 1, P.TOP_Z + 1, x, y)
-        plate -= rod_z(P.LID_HEAD_R, P.TOP_Z - P.LID_HEAD_D, P.TOP_Z + 1, x, y)
-    return plate - wheel_slot()
+        cut += rod_z(P.M2_CLEAR / 2, P.LID_Z0 - 1, P.TOP_Z + 1, x, y) + rod_z(P.LID_HEAD_R, P.TOP_Z - P.LID_HEAD_D, P.TOP_Z + 1, x, y)
+    return cut
 
 
 def lid_r():
     y, _ = P.on_axis(P.BOLT_R, P.STATOR_ANG[2])
-    plate = lid(False) - lid_corner(0, P.LID_Z0 - 1, P.TOP_Z + 1)
-    plate -= span(P.POD_X0, P.POD_X0 + 5.6, y - 9.0, y + 3.6, P.LID_Z0 - 1, P.TOP_Z + 1)      # notch at the stator (photo)
-    return one(plate - rod_z(P.LEAD_R + 0.2, P.LID_Z0 - 1, P.TOP_Z + 1, P.LEAD_X, P.LEAD_Y))
+    plate = soften(one(lid(False) - lid_corner(0, P.LID_Z0 - 1, P.TOP_Z + 1)), P.SOFT_R)
+    # shallow notch for the lowest stator screw head (photo); it stays closed over the receiver
+    plate -= span(P.POD_X0, P.POD_X0 + P.NOTCH_X, y + P.NOTCH_Y[0], y + P.NOTCH_Y[1], P.TOP_Z - P.NOTCH_D, P.TOP_Z + 1)
+    return one(plate - lid_holes() - rod_z(P.LEAD_R + P.LOOSE, P.LID_Z0 - 1, P.TOP_Z + 1, P.LEAD_X, P.LEAD_Y))
 
 
 def lid_l():
-    half = P.PLATE_HALF + 0.3
-    plate = lid(True) - span(P.POD_X0, P.POD_X0 + P.UPRIGHT_T + 0.3, P.AXIS_Y - half, P.AXIS_Y + half, P.LID_Z0 - 1, P.TOP_Z + 1)
-    plate = flip(plate)
-    y0, y1 = P.BAT_Y - 5, P.BAT_Y + 5
-    for x in (P.BAT_X - 14, P.BAT_X + 14):                                                    # rails over the battery
-        plate += span(x - 0.8, x + 0.8, y0, y1, P.BAT_Z + P.BAT[2] / 2 + P.FIT, P.LID_Z0 + 0.5)
-    return one(plate)
+    half = P.PLATE_HALF + P.FIT
+    plate = flip(lid(True) - span(P.POD_X0, P.POD_X0 + P.UPRIGHT_T + P.FIT, P.AXIS_Y - half, P.AXIS_Y + half, P.LID_Z0 - 1, P.TOP_Z + 1))
+    for side in (-1, 1):
+        plate += rail(P.BAT_X + side * P.BAT_RAIL_X, P.BAT_Y, P.RAIL_T, P.BAT_RAIL_L, P.BAT_Z + P.BAT[2] / 2 + P.FIT)
+    return one(soften(one(plate), P.SOFT_R) - flip(lid_holes()))
 
 
 # ------------------------------------------------------------------------------------------------ weapon supports
@@ -177,7 +207,7 @@ def upright_outline(z0, top_r):
     """(y, z) face: straight foot, round top about the weapon axis, ear round the lock pin."""
     foot = bd.Pos(P.AXIS_Y, (z0 + P.AXIS_Z) / 2) * bd.Rectangle(2 * P.PLATE_HALF, P.AXIS_Z - z0)
     ring = bd.Pos(P.AXIS_Y, P.AXIS_Z) * bd.Circle(top_r)
-    ear = bd.make_hull((bd.Pos(P.PIN_Y, P.PIN_Z) * bd.Circle(P.PIN_R + 1.8)).edges() + (bd.Pos(P.AXIS_Y, P.AXIS_Z) * bd.Circle(6)).edges())
+    ear = bd.make_hull((bd.Pos(P.PIN_Y, P.PIN_Z) * bd.Circle(P.PIN_R + P.EAR_R)).edges() + (bd.Pos(P.AXIS_Y, P.AXIS_Z) * bd.Circle(P.NECK_R)).edges())
     return bd.Plane.YZ * (foot + ring + ear)
 
 
@@ -185,12 +215,12 @@ def upright_r():
     x0, x1 = P.PLATE_X, P.POD_X0
     plate = bd.Pos(x0, 0, 0) * bd.extrude(upright_outline(P.BELLY_Z, P.CUP_R), x1 - x0)
     cut = (x0 - 1, x1 + 1)
-    plate -= rod_x(2.8, *cut, P.AXIS_Y, P.AXIS_Z) + rod_x(P.PIN_R + 0.1, *cut, P.PIN_Y, P.PIN_Z)
+    plate -= rod_x(P.STATOR_BORE, *cut, P.AXIS_Y, P.AXIS_Z) + rod_x(P.PIN_R + P.LOOSE, *cut, P.PIN_Y, P.PIN_Z)
     plate -= rod_x(P.PHASE_R, *cut, P.PHASE_Y, P.PHASE_Z)
     for a in P.STATOR_ANG:
-        plate -= rod_x(P.M25_CLEAR / 2, *cut, *P.on_axis(P.BOLT_R, a))
+        plate -= rod_x(P.M3_CLEAR / 2, *cut, *P.on_axis(P.BOLT_R, a))
     for y in P.PLATE_BOLT_Y:
-        plate -= rod_x(1.6, x1 - 3.1, x1 + 1, y, P.PLATE_BOLT_Z) + rod_x(1.1, x0 - 1, x1, y, P.PLATE_BOLT_Z)
+        plate -= rod_x(P.INSERT_R, x1 - P.INSERT_L, x1 + 1, y, P.PLATE_BOLT_Z) + rod_x(P.M2_CLEAR / 2, x0 - 1, x1, y, P.PLATE_BOLT_Z)
     return one(plate)
 
 
@@ -198,14 +228,16 @@ def upright_l():
     x0, x1 = -P.POD_X0 - P.UPRIGHT_T, -P.POD_X0
     plate = bd.Pos(x0, 0, 0) * bd.extrude(upright_outline(P.FLOOR_Z, P.PLATE_HALF), x1 - x0)
     cut = (x0 - 1, x1 + 1)
-    plate -= rod_x(P.BEAR_R, x1 - P.BEAR_T, x1 + 1, P.AXIS_Y, P.AXIS_Z) + rod_x(P.MSHAFT_R + 1.1, *cut, P.AXIS_Y, P.AXIS_Z)
-    plate -= rod_x(P.PIN_R + 0.1, *cut, P.PIN_Y, P.PIN_Z)
+    plate -= rod_x(P.BEAR_R, x1 - P.BEAR_T, x1 + 1, P.AXIS_Y, P.AXIS_Z) + rod_x(P.MSHAFT_R + P.SHOULDER, *cut, P.AXIS_Y, P.AXIS_Z)
+    plate -= rod_x(P.PIN_R + P.LOOSE, *cut, P.PIN_Y, P.PIN_Z)
     for y in P.FOOT_BOLT_Y:
-        plate -= rod_z(P.M2_TAP / 2, P.FLOOR_Z - 1, P.FLOOR_Z + 7.4, (x0 + x1) / 2, y)
+        plate -= rod_z(P.M2_TAP / 2, P.FLOOR_Z - 1, P.FLOOR_Z + P.FOOT_TAP_L, (x0 + x1) / 2, y)
     # hidden below the lid: only the two feet and a web between them carry load
-    z0, z1 = P.FLOOR_Z + 2.0, P.LID_Z0 - 1.0
-    window = span(*cut, P.AXIS_Y - 5.0, P.AXIS_Y + 5.0, z0, z1)
-    plate -= bd.fillet(window.edges().filter_by(bd.Axis.X), 2.5)
+    half, foot, r = P.WINDOW
+    window = span(*cut, P.AXIS_Y - half, P.AXIS_Y + half, P.FLOOR_Z + foot, P.LID_Z0 - 1)
+    plate -= bd.fillet(window.edges().filter_by(bd.Axis.X), r)
+    for side in (-1, 1):                                       # nubs keep the battery off the motor shaft
+        plate += rod_x(P.NUB_R, x0 - P.BAT_STOP, x0 + 1, P.AXIS_Y + side * (half + P.NUB_R), P.BAT_Z)
     return one(plate)
 
 
@@ -223,16 +255,16 @@ def disc_xy(world_deg, r):
 
 def weapon():
     """Laser cut disc: two spiral flanks with a tooth step between them, two crescent windows."""
-    n, edges = 24, []
+    n, edges = P.FLANK_PTS, []
     pts = lambda k: [bd.Vector(r * math.cos(a), r * math.sin(a)) for a, r in (  # noqa: E731
-        (2 * math.pi / P.TEETH * (k + i / n), P.DISC_R - P.TOOTH * i / n) for i in range(n + 1))]
+        (2 * math.pi / P.TEETH * (k + i / n), P.DISC_R - P.TOOTH * (1 - i / n)) for i in range(n + 1))]
     flanks = [pts(k) for k in range(P.TEETH)]
     for k, f in enumerate(flanks):
         edges += [bd.Spline(*f), bd.Line(f[-1], flanks[(k + 1) % P.TEETH][0])]
     face = bd.make_face(bd.Wire(edges))
-    roots = [v for v in face.vertices() if abs(math.hypot(v.X, v.Y) - (P.DISC_R - P.TOOTH)) < 0.05]
-    face = bd.fillet(roots, 0.8)
-    web = math.degrees(math.atan2(*reversed(disc_xy(135, 1))))   # the web carries the lock pin hole
+    roots = [v for v in face.vertices() if abs(math.hypot(v.X, v.Y) - (P.DISC_R - P.TOOTH)) < P.LOOSE]
+    face = bd.fillet(roots, P.TOOTH_R)
+    web = math.degrees(math.atan2(*reversed(disc_xy(P.PIN_DEG, 1))))   # the web carries the lock pin hole
     for a in (web + 90, web - 90):
         s, m = P.WIN_HALF, math.radians(a)
         arc = lambda r, d0, d1: bd.CenterArc((0, 0), r, d0, d1 - d0)  # noqa: E731
@@ -240,84 +272,89 @@ def weapon():
         win = bd.make_face(bd.Wire([o, bd.Line(o @ 1, i @ 1), i, bd.Line(i @ 0, o @ 0)]))
         face -= bd.fillet(win.vertices(), P.WIN_BLEND)
     disc = bd.Pos(0, 0, -P.DISC_T / 2) * bd.extrude(face, P.DISC_T)
-    disc -= rod_z(P.MSHAFT_R + 0.02, -5, 5) + rod_z(P.PIN_R + 0.1, -5, 5, *disc_xy(135, P.PIN_OFF * math.sqrt(2)))
+    disc -= rod_z(P.MSHAFT_R + P.SLIP, -P.THRU, P.THRU) + rod_z(P.PIN_R + P.LOOSE, -P.THRU, P.THRU, *disc_xy(P.PIN_DEG, P.PIN_OFF * math.sqrt(2)))
     for a in P.BELL_ANG:
         x, y = disc_xy(a, P.BOLT_R)
-        disc -= rod_z(P.M3_CLEAR / 2, -5, 5, x, y)
-        disc -= bd.Pos(x, y, -P.DISC_T / 2 + (P.CSK_K + P.CSK_GAP) / 2) * bd.Cone(P.CSK_R + P.CSK_GAP, 1.5 + P.CSK_GAP, P.CSK_K + P.CSK_GAP)
+        disc -= rod_z(P.M3_CLEAR / 2, -P.THRU, P.THRU, x, y)
+        disc -= bd.Pos(x, y, -P.DISC_T / 2 + (P.CSK_K + P.CSK_GAP) / 2) * bd.Cone(P.CSK_R + P.CSK_GAP, P.M3_CLEAR / 2, P.CSK_K + P.CSK_GAP)
     return one(disc)
 
 
 def whub():
     """Black printed spacer between the bell and the disc."""
     z0, z1 = P.DISC_T / 2, P.DISC_T / 2 + P.HUB_T
-    hub = rod_z(P.WHUB_R, z0, z1) - rod_z(P.MSHAFT_R + 0.02, 0, 20)
+    hub = rod_z(P.WHUB_R, z0, z1) - rod_z(P.MSHAFT_R + P.SLIP, 0, P.THRU)
     for a in P.BELL_ANG:
-        hub -= rod_z(P.M3_CLEAR / 2, 0, 20, *disc_xy(a, P.BOLT_R))
+        hub -= rod_z(P.M3_CLEAR / 2, 0, P.THRU, *disc_xy(a, P.BOLT_R))
     return one(hub)
 
 
 # ------------------------------------------------------------------------------------------------ forks
 def bracket_r():
-    """Fork bracket: flange on the pod's front wall, two lugs outside the tines, a spacer between them."""
+    """Fork bracket: flange on the pod's front wall, two lugs outside the tines, a spacer between them; the tines' tongues
+    sit in slots of the flange, so one cross bolt only has to hold them in."""
     y0, y1 = P.POD_Y, P.POD_Y + P.LUG_L
     part = span(P.BR_X0, P.BR_X1, y0, y0 + P.BR_T, P.BR_Z0, P.BR_Z1)
-    part = bd.fillet(part.edges().filter_by(bd.Axis.Y), 1.8)
-    a, b = P.TINE_X[0] - P.TINE_T / 2, P.TINE_X[1] + P.TINE_T / 2
+    part = bd.fillet(part.edges().filter_by(bd.Axis.Y), P.BR_CORNER_R)
+    half = P.TINE_T / 2
+    a, b = P.TINE_X[0] - half, P.TINE_X[1] + half
     for x0, x1 in ((a - P.LUG_T, a), (b, b + P.LUG_T)):
         lug = span(x0, x1, y0, y1, P.LUG_Z0, P.LUG_Z1)
-        part += bd.fillet([e for e in lug.edges().filter_by(bd.Axis.X) if e.center().Y > y0 + 1], 3.0)
-    part += span(a + P.TINE_T, b - P.TINE_T, y0, y1 - 0.4, P.PIVOT_Z - 2.6, P.PIVOT_Z + 2.6)
-    for y in P.PIVOT_Y:
-        part -= rod_x(P.M2_CLEAR / 2, a - 9, b + 9, y, P.PIVOT_Z)
-        part -= rod_x(2.1, b + P.LUG_T - P.LUG_CBORE, b + 9, y, P.PIVOT_Z)
-        part -= rod_x(1.6, a - P.LUG_T - 1, a - P.LUG_T + 3.1, y, P.PIVOT_Z)          # heat-set insert, bolt tension seats it
+        part += bd.fillet([e for e in lug.edges().filter_by(bd.Axis.X) if e.center().Y > y0 + 1], P.LUG_CORNER_R)
+    part += span(a + P.TINE_T, b - P.TINE_T, y0, y1, P.PIVOT_Z - P.SPACER_H / 2, P.PIVOT_Z + P.SPACER_H / 2)
+    part = soften(one(part), P.SOFT_R, "Y")
+    for x in P.TINE_X:
+        part -= span(x - half, x + half, y0 + P.BR_T, y1 + 1, P.LUG_Z0 - 1, P.BR_Z1 + 1)
+        part -= span(x - half - P.TINE_FIT, x + half + P.TINE_FIT, y0 - 1, y1, P.TONGUE_Z0 - P.TINE_FIT, P.TONGUE_Z1 + P.TINE_FIT)
+    bolt = rod_x(P.M2_CLEAR / 2, a - P.LUG_T, b + P.LUG_T, P.PIVOT_Y, P.PIVOT_Z)
+    bolt += rod_x(P.LUG_CBORE_R, b + P.LUG_T - P.LUG_CBORE, b + P.THRU, P.PIVOT_Y, P.PIVOT_Z)
+    bolt += rod_x(P.INSERT_R, a - P.LUG_T - 1, a - P.LUG_T + P.INSERT_L, P.PIVOT_Y, P.PIVOT_Z)     # heat-set insert, bolt tension seats it
     for x in P.BR_SCREW_X:
-        part -= rod_y(P.M2_CLEAR / 2, y0 - 1, y0 + 9, x, P.BR_SCREW_Z)
-    return one(part)
+        bolt += rod_y(P.M2_CLEAR / 2, y0 - 1, y1, x, P.BR_SCREW_Z)
+    return one(part - bolt)
 
 
 def tine(x):
-    """Laser cut steel tine: deep root between the lugs, slim nose with the photo's step."""
+    """Laser cut steel tine: tongue into the bracket, deep root between the lugs, slim nose with the photo's step."""
     lerp = lambda t: P.TINE_ROOT_Y1 + t * (P.TIP_Y - P.TINE_ROOT_Y1)  # noqa: E731
-    z_hi, z_lo = P.PIVOT_Z + 2.8, P.PIVOT_Z - 3.2
-    top = lambda t: z_hi + t * (P.TIP_Z + 1.2 + P.STEP_D - z_hi)  # noqa: E731
-    low = lambda t: z_lo + t * (P.TIP_Z - z_lo)  # noqa: E731
-    s = P.STEP_AT
-    pts = [(P.TINE_ROOT_Y0, z_lo), (P.TINE_ROOT_Y1, z_lo), (lerp(1), low(1)), (lerp(1), top(1) - P.STEP_D),
-           (lerp(s + 0.03), top(s + 0.03) - P.STEP_D), (lerp(s), top(s)), (P.TINE_ROOT_Y1, z_hi), (P.TINE_ROOT_Y0, z_hi)]
+    z_hi, z_lo = P.PIVOT_Z + P.TINE_HI, P.PIVOT_Z + P.TINE_LO
+    top = lambda t: z_hi + t * (P.TIP_Z + P.NOSE_H + P.STEP_D - z_hi)  # noqa: E731
+    s, e, t0, t1 = P.STEP_AT, P.STEP_AT + P.STEP_L, P.TONGUE_Z0, min(P.TONGUE_Z1, z_hi)
+    pts = [(P.TONGUE_Y, t0), (P.TINE_ROOT_Y0, t0), (P.TINE_ROOT_Y0, z_lo), (P.TINE_ROOT_Y1, z_lo), (lerp(1), P.TIP_Z), (lerp(1), top(1) - P.STEP_D),
+           (lerp(e), top(e) - P.STEP_D), (lerp(s), top(s)), (P.TINE_ROOT_Y1, z_hi), (P.TONGUE_Y, z_hi)]
     part = extrude_yz(pts, x - P.TINE_T / 2, x + P.TINE_T / 2)
-    inner = [e for e in part.edges().filter_by(bd.Axis.X) if abs(e.center().Y - lerp(s + 0.03)) < 0.01]
-    part = bd.fillet(inner, 0.6)
-    for y in P.PIVOT_Y:
-        part -= rod_x(1.1, x - 5, x + 5, y, P.PIVOT_Z)
-    return one(part)
+    inner = [k for k in part.edges().filter_by(bd.Axis.X)
+             if min((k.center() - bd.Vector(x, *c)).length for c in ((lerp(e), top(e) - P.STEP_D), (P.TINE_ROOT_Y0, t0))) < P.LOOSE]
+    return one(bd.fillet(inner, P.STEP_R) - rod_x(P.M2_BOLT / 2, x - P.TINE_T, x + P.TINE_T, P.PIVOT_Y, P.PIVOT_Z))
 
 
 # ------------------------------------------------------------------------------------------------ wheels, lead
 def wheel():
     """22 mm wheel, ribbed tyre, printed hub with a D bore (axle frame, axis = X)."""
     w = P.WHEEL_W / 2
-    bore = rod_x(P.SHAFT_R, -w - 1, w + 1) & span(-9, 9, -2, 2, -1.6, 1.0)
+    bore = rod_x(P.SHAFT_R, -w - 1, w + 1) & span(-P.THRU, P.THRU, -2, 2, -P.SHAFT_R - P.BORE_SQUEEZE, P.SHAFT_FLAT)
     body = rod_x(P.WHEEL_R, -w, w)
     for side in (-1, 1):                                        # lightened: rim, 3 mm web, hub
         x0, x1 = sorted((side * P.WEB_T / 2, side * (w + 1)))
         body -= rod_x(P.RIM_R, x0, x1) - rod_x(P.HUB_R, x0, x1)
-    for k in range(30):
-        body -= bd.Rot(12 * k, 0, 0) * bd.Pos(0, 0, P.WHEEL_R) * bd.Box(2 * w + 1, 1.1, 1.2)
+    for k in range(P.TREADS):
+        body -= bd.Rot(360 / P.TREADS * k, 0, 0) * bd.Pos(0, 0, P.WHEEL_R) * bd.Box(P.THRU, P.TREAD_W, 2 * P.TREAD_D)
     return one(body - bore)
 
 
 def lead_wire():
     """Lead pair with a knot (cable tie) under the lid, so a tug never reaches the solder joints."""
     x, y, z = P.LEAD_BASE
-    wire = rod(P.LEAD_R, (x, y, P.LID_Z0 - 2.4), (x, y, z + 1.5)) + rod(P.LEAD_R, (x, y, z + 1.5), P.SLEEVE_A)
-    wire += bd.Pos(x, y, z + 1.5) * bd.Sphere(P.LEAD_R)
-    return one(wire + rod_z(2.6, P.LID_Z0 - 2.4, P.LID_Z0 - 0.1, x, y))
+    knot, bend = P.LID_Z0 - P.LOOSE, z + P.LEAD_BEND
+    wire = rod(P.LEAD_R, (x, y, knot - P.KNOT_L), (x, y, bend)) + rod(P.LEAD_R, (x, y, bend), P.SLEEVE_A)
+    return one(wire + bd.Pos(x, y, bend) * bd.Sphere(P.LEAD_R) + rod_z(P.KNOT_R, knot - P.KNOT_L, knot, x, y))
 
 
 def lead_sleeve():
-    return one(rod(P.SLEEVE_R, P.SLEEVE_A, P.SLEEVE_B) - bd.extrude(bd.Plane(P.SLEEVE_A, z_dir=bd.Vector(*P.SLEEVE_A) - bd.Vector(P.LEAD_X, P.LEAD_Y, P.TOP_Z + 1.5)) * bd.Circle(P.LEAD_R), 3, both=True))
+    """Heat-shrink from the wires to the plug, hollow only where the drawn wire end reaches into it."""
+    a = bd.Vector(*P.SLEEVE_A)
+    wire = bd.Plane(a, z_dir=a - bd.Vector(P.LEAD_X, P.LEAD_Y, P.TOP_Z + P.LEAD_BEND)) * bd.Circle(P.LEAD_R)
+    return one(rod(P.SLEEVE_R, P.SLEEVE_A, P.SLEEVE_B) - bd.extrude(wire, P.LEAD_BEND, both=True))
 
 
 def lead_plug():
