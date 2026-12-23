@@ -1,3606 +1,53 @@
 {
- "name": "flik",
+ "name": "Flik",
  "profile": "aws2025",
  "robot_type": "flipper",
- "locomotion": "roller",
- "kit_draft": true,
+ "locomotion": "wheeled",
+ "reference_copy": {
+  "robot": "Flik",
+  "source": "AWS wiki photos, AWS 70, 73 and 74"
+ },
+ "proven_design": {
+  "robot": "Flik",
+  "source": "AWS wiki photos, AWS 70, 73 and 74"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  },
+  {
+   "id": "c_size",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150
+  }
+ ],
  "parts": [
   {
-   "id": "chassis",
+   "id": "tub",
    "kind": "structure",
    "material": "nylon",
    "process": "fdm",
+   "color": "#17211f",
+   "label": "black tub: narrow between the wheels, sloped nose with a recess for the arm",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "subtract",
-        "base": {
-         "type": "union",
-         "items": [
-          {
-           "type": "subtract",
-           "base": {
-            "type": "union",
-            "items": [
-             {
-              "type": "subtract",
-              "base": {
-               "type": "union",
-               "items": [
-                {
-                 "type": "subtract",
-                 "base": {
-                  "type": "union",
-                  "items": [
-                   {
-                    "type": "subtract",
-                    "base": {
-                     "type": "subtract",
-                     "base": {
-                      "type": "subtract",
-                      "base": {
-                       "type": "place",
-                       "shape": {
-                        "type": "prism",
-                        "points": [
-                         [
-                          -35,
-                          -9.0
-                         ],
-                         [
-                          45,
-                          -9.0
-                         ],
-                         [
-                          45,
-                          -5.0
-                         ],
-                         [
-                          8,
-                          29.0
-                         ],
-                         [
-                          -35,
-                          29.0
-                         ]
-                        ],
-                        "height": 76.0
-                       },
-                       "at": [
-                        0.0,
-                        0,
-                        0
-                       ],
-                       "rot": [
-                        90,
-                        0,
-                        90
-                       ]
-                      },
-                      "cut": [
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "union",
-                         "items": [
-                          {
-                           "type": "place",
-                           "shape": {
-                            "type": "box",
-                            "size": [
-                             32.25,
-                             12.5,
-                             10.5
-                            ]
-                           },
-                           "at": [
-                            -2.4,
-                            0.0,
-                            0.0
-                           ],
-                           "rot": [
-                            0.0,
-                            0.0,
-                            0.0
-                           ]
-                          },
-                          {
-                           "type": "place",
-                           "shape": {
-                            "type": "cylinder",
-                            "radius": 2.3,
-                            "height": 12.0
-                           },
-                           "at": [
-                            17.5,
-                            0.0,
-                            0.0
-                           ],
-                           "rot": [
-                            0.0,
-                            90.0,
-                            0.0
-                           ]
-                          }
-                         ]
-                        },
-                        "at": [
-                         14.85,
-                         -20.0,
-                         0.0
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "union",
-                         "items": [
-                          {
-                           "type": "place",
-                           "shape": {
-                            "type": "box",
-                            "size": [
-                             32.25,
-                             12.5,
-                             10.5
-                            ]
-                           },
-                           "at": [
-                            -2.4,
-                            0.0,
-                            0.0
-                           ],
-                           "rot": [
-                            0.0,
-                            0.0,
-                            0.0
-                           ]
-                          },
-                          {
-                           "type": "place",
-                           "shape": {
-                            "type": "cylinder",
-                            "radius": 2.3,
-                            "height": 12.0
-                           },
-                           "at": [
-                            17.5,
-                            0.0,
-                            0.0
-                           ],
-                           "rot": [
-                            0.0,
-                            90.0,
-                            0.0
-                           ]
-                          }
-                         ]
-                        },
-                        "at": [
-                         -14.85,
-                         -20.0,
-                         0.0
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         180.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "box",
-                         "size": [
-                          28.5,
-                          18.5,
-                          10.5
-                         ]
-                        },
-                        "at": [
-                         0.013,
-                         5.017,
-                         -1.989
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "box",
-                         "size": [
-                          23.5,
-                          16.5,
-                          5.5
-                         ]
-                        },
-                        "at": [
-                         -0.487,
-                         5.017,
-                         7.511
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "box",
-                         "size": [
-                          32.5,
-                          23.2,
-                          12.500000000000002
-                         ]
-                        },
-                        "at": [
-                         0.013,
-                         -1.483,
-                         18.011
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "box",
-                         "size": [
-                          12.0,
-                          4.0,
-                          4.2
-                         ]
-                        },
-                        "at": [
-                         -0.0,
-                         -31.0,
-                         -5.5
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "box",
-                         "size": [
-                          8.0,
-                          4.0,
-                          4.5
-                         ]
-                        },
-                        "at": [
-                         -2.1,
-                         -31.0,
-                         -7.75
-                        ],
-                        "rot": [
-                         0.0,
-                         0.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "cylinder",
-                         "radius": 12.5,
-                         "height": 13.800000000000004
-                        },
-                        "at": [
-                         33.5,
-                         -20.0,
-                         0.0
-                        ],
-                        "rot": [
-                         0.0,
-                         90.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "place",
-                        "shape": {
-                         "type": "cylinder",
-                         "radius": 12.5,
-                         "height": 13.799999999999994
-                        },
-                        "at": [
-                         -33.5,
-                         -20.0,
-                         0.0
-                        ],
-                        "rot": [
-                         0.0,
-                         90.0,
-                         0.0
-                        ]
-                       },
-                       {
-                        "type": "union",
-                        "items": [
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           0.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           3.3333333333333335,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           6.666666666666667,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           10.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           13.333333333333334,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           16.666666666666668,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           20.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           23.333333333333336,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           26.666666666666668,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           30.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           33.333333333333336,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           36.66666666666667,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           40.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           43.333333333333336,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           46.66666666666667,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           50.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           53.333333333333336,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           56.66666666666667,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           60.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           63.333333333333336,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           66.66666666666667,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           70.0,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           73.33333333333334,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           76.66666666666667,
-                           0,
-                           0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "place",
-                            "shape": {
-                             "type": "place",
-                             "shape": {
-                              "type": "prism",
-                              "points": [
-                               [
-                                51,
-                                -10.5
-                               ],
-                               [
-                                53,
-                                -9.0
-                               ],
-                               [
-                                4,
-                                34.0
-                               ],
-                               [
-                                2,
-                                32.5
-                               ]
-                              ],
-                              "height": 92
-                             },
-                             "at": [
-                              0.0,
-                              0,
-                              0
-                             ],
-                             "rot": [
-                              90,
-                              0,
-                              90
-                             ]
-                            },
-                            "at": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ],
-                            "rot": [
-                             0.0,
-                             0.0,
-                             0.0
-                            ]
-                           },
-                           "at": [
-                            -0.0,
-                            -3.0,
-                            -33.0
-                           ],
-                           "rot": [
-                            0,
-                            0,
-                            0
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           3.0,
-                           33.0
-                          ],
-                          "rot": [
-                           80.0,
-                           0,
-                           0
-                          ]
-                         }
-                        ]
-                       }
-                      ]
-                     },
-                     "cut": [
-                      {
-                       "type": "subtract",
-                       "base": {
-                        "type": "intersect",
-                        "items": [
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "prism",
-                            "points": [
-                             [
-                              -35,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -5.0
-                             ],
-                             [
-                              8,
-                              29.0
-                             ],
-                             [
-                              -35,
-                              29.0
-                             ]
-                            ],
-                            "height": 76.0
-                           },
-                           "at": [
-                            0.0,
-                            0,
-                            0
-                           ],
-                           "rot": [
-                            90,
-                            0,
-                            90
-                           ]
-                          },
-                          "at": [
-                           2.5,
-                           0.0,
-                           0.0
-                          ],
-                          "rot": [
-                           0.0,
-                           0.0,
-                           0.0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "prism",
-                            "points": [
-                             [
-                              -35,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -5.0
-                             ],
-                             [
-                              8,
-                              29.0
-                             ],
-                             [
-                              -35,
-                              29.0
-                             ]
-                            ],
-                            "height": 76.0
-                           },
-                           "at": [
-                            0.0,
-                            0,
-                            0
-                           ],
-                           "rot": [
-                            90,
-                            0,
-                            90
-                           ]
-                          },
-                          "at": [
-                           -2.5,
-                           0.0,
-                           0.0
-                          ],
-                          "rot": [
-                           0.0,
-                           0.0,
-                           0.0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "prism",
-                            "points": [
-                             [
-                              -35,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -5.0
-                             ],
-                             [
-                              8,
-                              29.0
-                             ],
-                             [
-                              -35,
-                              29.0
-                             ]
-                            ],
-                            "height": 76.0
-                           },
-                           "at": [
-                            0.0,
-                            0,
-                            0
-                           ],
-                           "rot": [
-                            90,
-                            0,
-                            90
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           2.5,
-                           0.0
-                          ],
-                          "rot": [
-                           0.0,
-                           0.0,
-                           0.0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "prism",
-                            "points": [
-                             [
-                              -35,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -5.0
-                             ],
-                             [
-                              8,
-                              29.0
-                             ],
-                             [
-                              -35,
-                              29.0
-                             ]
-                            ],
-                            "height": 76.0
-                           },
-                           "at": [
-                            0.0,
-                            0,
-                            0
-                           ],
-                           "rot": [
-                            90,
-                            0,
-                            90
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           -2.5,
-                           0.0
-                          ],
-                          "rot": [
-                           0.0,
-                           0.0,
-                           0.0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "prism",
-                            "points": [
-                             [
-                              -35,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -5.0
-                             ],
-                             [
-                              8,
-                              29.0
-                             ],
-                             [
-                              -35,
-                              29.0
-                             ]
-                            ],
-                            "height": 76.0
-                           },
-                           "at": [
-                            0.0,
-                            0,
-                            0
-                           ],
-                           "rot": [
-                            90,
-                            0,
-                            90
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           0.0,
-                           2.5
-                          ],
-                          "rot": [
-                           0.0,
-                           0.0,
-                           0.0
-                          ]
-                         },
-                         {
-                          "type": "place",
-                          "shape": {
-                           "type": "place",
-                           "shape": {
-                            "type": "prism",
-                            "points": [
-                             [
-                              -35,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -9.0
-                             ],
-                             [
-                              45,
-                              -5.0
-                             ],
-                             [
-                              8,
-                              29.0
-                             ],
-                             [
-                              -35,
-                              29.0
-                             ]
-                            ],
-                            "height": 76.0
-                           },
-                           "at": [
-                            0.0,
-                            0,
-                            0
-                           ],
-                           "rot": [
-                            90,
-                            0,
-                            90
-                           ]
-                          },
-                          "at": [
-                           0.0,
-                           0.0,
-                           -2.5
-                          ],
-                          "rot": [
-                           0.0,
-                           0.0,
-                           0.0
-                          ]
-                         }
-                        ]
-                       },
-                       "cut": [
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           47.025000000000006,
-                           17.5,
-                           15.5
-                          ]
-                         },
-                         "at": [
-                          17.337,
-                          -20.0,
-                          0.0
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           47.025000000000006,
-                           17.5,
-                           15.5
-                          ]
-                         },
-                         "at": [
-                          -17.337,
-                          -20.0,
-                          0.0
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           33.5,
-                           23.5,
-                           15.5
-                          ]
-                         },
-                         "at": [
-                          0.013,
-                          5.017,
-                          -1.989
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           28.5,
-                           21.5,
-                           10.5
-                          ]
-                         },
-                         "at": [
-                          -0.487,
-                          5.017,
-                          7.511
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           37.5,
-                           28.2,
-                           17.500000000000004
-                          ]
-                         },
-                         "at": [
-                          0.013,
-                          -1.483,
-                          18.011
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           17.0,
-                           9.0,
-                           9.2
-                          ]
-                         },
-                         "at": [
-                          0.0,
-                          -31.0,
-                          -5.5
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           13.0,
-                           9.0,
-                           9.5
-                          ]
-                         },
-                         "at": [
-                          -2.1,
-                          -31.0,
-                          -7.75
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           18.800000000000008,
-                           29.930094929529503,
-                           30.0
-                          ]
-                         },
-                         "at": [
-                          33.5,
-                          -20.0,
-                          0.0
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           18.799999999999994,
-                           29.930094929529503,
-                           30.0
-                          ]
-                         },
-                         "at": [
-                          -33.5,
-                          -20.0,
-                          0.0
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        },
-                        {
-                         "type": "place",
-                         "shape": {
-                          "type": "box",
-                          "size": [
-                           97.0,
-                           71.29930176278356,
-                           90.44716418859933
-                          ]
-                         },
-                         "at": [
-                          0.0,
-                          35.15,
-                          32.224
-                         ],
-                         "rot": [
-                          0.0,
-                          0.0,
-                          0.0
-                         ]
-                        }
-                       ]
-                      }
-                     ]
-                    },
-                    "cut": [
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 2.413,
-                       "height": 13.82775425099138
-                      },
-                      "at": [
-                       0.026,
-                       -9.496,
-                       2.52
-                      ],
-                      "rot": [
-                       0.0,
-                       37.879,
-                       -89.998
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.4259999999999997,
-                       "height": 18.451999999999998
-                      },
-                      "at": [
-                       0.039,
-                       -20.509,
-                       7.029
-                      ],
-                      "rot": [
-                       0.0,
-                       90.008,
-                       -89.996
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.039,
-                       "height": 12.243151389911679
-                      },
-                      "at": [
-                       -1.948,
-                       -29.022,
-                       3.038
-                      ],
-                      "rot": [
-                       0.0,
-                       150.806,
-                       -153.428
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 2.052,
-                       "height": 4.357570278469251
-                      },
-                      "at": [
-                       -3.942,
-                       -30.544,
-                       -1.958
-                      ],
-                      "rot": [
-                       0.0,
-                       153.188,
-                       -90.724
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 2.065,
-                       "height": 4.383570278469251
-                      },
-                      "at": [
-                       4.071,
-                       -30.557,
-                       -1.949
-                      ],
-                      "rot": [
-                       0.0,
-                       26.849,
-                       89.279
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.078,
-                       "height": 12.642832980505139
-                      },
-                      "at": [
-                       4.091,
-                       -28.561,
-                       3.566
-                      ],
-                      "rot": [
-                       0.0,
-                       18.459,
-                       90.013
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.491,
-                       "height": 32.78816373302047
-                      },
-                      "at": [
-                       -4.896,
-                       -15.574,
-                       8.075
-                      ],
-                      "rot": [
-                       0.0,
-                       90.028,
-                       128.063
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.413,
-                       "height": 8.426
-                      },
-                      "at": [
-                       -13.974,
-                       -1.496,
-                       8.02
-                      ],
-                      "rot": [
-                       0.0,
-                       90.004,
-                       90.002
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.4259999999999997,
-                       "height": 5.513552812808843
-                      },
-                      "at": [
-                       -12.961,
-                       0.991,
-                       7.779
-                      ],
-                      "rot": [
-                       0.0,
-                       104.044,
-                       0.004
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 2.439,
-                       "height": 4.539552812808815
-                      },
-                      "at": [
-                       12.052,
-                       8.978,
-                       7.788
-                      ],
-                      "rot": [
-                       0.0,
-                       75.976,
-                       0.007
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.452,
-                       "height": 32.53846228191595
-                      },
-                      "at": [
-                       12.565,
-                       -5.535,
-                       7.547
-                      ],
-                      "rot": [
-                       0.0,
-                       91.99,
-                       -91.966
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.465,
-                       "height": 14.530000000000001
-                      },
-                      "at": [
-                       6.578,
-                       -20.048,
-                       7.056
-                      ],
-                      "rot": [
-                       0.0,
-                       90.02,
-                       180.011
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.4779999999999998,
-                       "height": 10.579174424717072
-                      },
-                      "at": [
-                       0.884,
-                       -20.07,
-                       3.56
-                      ],
-                      "rot": [
-                       0.0,
-                       176.65,
-                       -177.63
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 2.491,
-                       "height": 4.643552812808844
-                      },
-                      "at": [
-                       -12.896,
-                       8.926,
-                       7.825
-                      ],
-                      "rot": [
-                       0.0,
-                       75.992,
-                       -179.985
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.413,
-                       "height": 32.46046228191595
-                      },
-                      "at": [
-                       -13.474,
-                       -5.496,
-                       7.52
-                      ],
-                      "rot": [
-                       0.0,
-                       91.978,
-                       -88.023
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.4259999999999997,
-                       "height": 15.452
-                      },
-                      "at": [
-                       -6.961,
-                       -20.009,
-                       7.029
-                      ],
-                      "rot": [
-                       0.0,
-                       90.008,
-                       0.004
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.439,
-                       "height": 10.499693456709712
-                      },
-                      "at": [
-                       -0.755,
-                       -20.031,
-                       3.533
-                      ],
-                      "rot": [
-                       0.0,
-                       176.85,
-                       -2.509
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.452,
-                       "height": 5.565552812808815
-                      },
-                      "at": [
-                       12.065,
-                       0.965,
-                       7.797
-                      ],
-                      "rot": [
-                       0.0,
-                       75.98,
-                       0.009
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.465,
-                       "height": 9.85455532033676
-                      },
-                      "at": [
-                       13.078,
-                       -2.048,
-                       9.056
-                      ],
-                      "rot": [
-                       0.0,
-                       71.585,
-                       -89.989
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.4779999999999998,
-                       "height": 34.556
-                      },
-                      "at": [
-                       -2.409,
-                       -5.061,
-                       10.066
-                      ],
-                      "rot": [
-                       0.0,
-                       90.024,
-                       180.013
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 3.491,
-                       "height": 12.526271909999162
-                      },
-                      "at": [
-                       -17.896,
-                       -3.074,
-                       14.075
-                      ],
-                      "rot": [
-                       0.0,
-                       26.593,
-                       90.015
-                      ]
-                     },
-                     {
-                      "type": "place",
-                      "shape": {
-                       "type": "cylinder",
-                       "radius": 2.413,
-                       "height": 8.94520240520266
-                      },
-                      "at": [
-                       -14.724,
-                       -1.246,
-                       18.02
-                      ],
-                      "rot": [
-                       0.0,
-                       90.004,
-                       -4.396
-                      ]
-                     }
-                    ]
-                   },
-                   {
-                    "type": "place",
-                    "shape": {
-                     "type": "cylinder",
-                     "radius": 3.0,
-                     "height": 8.05
-                    },
-                    "at": [
-                     -32.0,
-                     -30.0,
-                     22.825
-                    ],
-                    "rot": [
-                     0.0,
-                     180.0,
-                     0.0
-                    ]
-                   }
-                  ]
-                 },
-                 "cut": [
-                  {
-                   "type": "place",
-                   "shape": {
-                    "type": "cylinder",
-                    "radius": 0.8,
-                    "height": 7.65
-                   },
-                   "at": [
-                    -32.0,
-                    -30.0,
-                    25.125
-                   ],
-                   "rot": [
-                    0.0,
-                    180.0,
-                    0.0
-                   ]
-                  }
-                 ]
-                },
-                {
-                 "type": "place",
-                 "shape": {
-                  "type": "cylinder",
-                  "radius": 3.0,
-                  "height": 8.05
-                 },
-                 "at": [
-                  -32.0,
-                  -4.0,
-                  22.825
-                 ],
-                 "rot": [
-                  0.0,
-                  180.0,
-                  0.0
-                 ]
-                }
-               ]
-              },
-              "cut": [
-               {
-                "type": "place",
-                "shape": {
-                 "type": "cylinder",
-                 "radius": 0.8,
-                 "height": 7.65
-                },
-                "at": [
-                 -32.0,
-                 -4.0,
-                 25.125
-                ],
-                "rot": [
-                 0.0,
-                 180.0,
-                 0.0
-                ]
-               }
-              ]
-             },
-             {
-              "type": "place",
-              "shape": {
-               "type": "cylinder",
-               "radius": 3.0,
-               "height": 8.05
-              },
-              "at": [
-               32.0,
-               -30.0,
-               22.825
-              ],
-              "rot": [
-               0.0,
-               180.0,
-               0.0
-              ]
-             }
-            ]
-           },
-           "cut": [
-            {
-             "type": "place",
-             "shape": {
-              "type": "cylinder",
-              "radius": 0.8,
-              "height": 7.65
-             },
-             "at": [
-              32.0,
-              -30.0,
-              25.125
-             ],
-             "rot": [
-              0.0,
-              180.0,
-              0.0
-             ]
-            }
-           ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 3.0,
-            "height": 8.05
-           },
-           "at": [
-            32.0,
-            -4.0,
-            22.825
-           ],
-           "rot": [
-            0.0,
-            180.0,
-            0.0
-           ]
-          }
-         ]
-        },
-        "cut": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 0.8,
-           "height": 7.65
-          },
-          "at": [
-           32.0,
-           -4.0,
-           25.125
-          ],
-          "rot": [
-           0.0,
-           180.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           71.0,
-           5.75,
-           18.5
-          ]
-         },
-         "at": [
-          0.0,
-          -9.125,
-          1.75
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           19.200000000000003,
-           22.55,
-           18.5
-          ]
-         },
-         "at": [
-          25.9,
-          5.025,
-          1.75
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           19.200000000000003,
-           22.55,
-           18.5
-          ]
-         },
-         "at": [
-          -25.9,
-          5.025,
-          1.75
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           18.0,
-           18,
-           15
-          ]
-         },
-         "at": [
-          26.5,
-          -3,
-          18.5
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           18.0,
-           18,
-           15
-          ]
-         },
-         "at": [
-          -26.5,
-          -3,
-          18.5
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           71.0,
-           19,
-           18
-          ]
-         },
-         "at": [
-          0.0,
-          -23.5,
-          17
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "prism",
-          "points": [
-           [
-            16.3,
-            -7.5
-           ],
-           [
-            40,
-            -7.5
-           ],
-           [
-            16.3,
-            15.7
-           ]
-          ],
-          "height": 71
-         },
-         "at": [
-          -35.5,
-          0,
-          0
-         ],
-         "rot": [
-          90,
-          0,
-          90
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 3.2,
-        "height": 5
-       },
-       "at": [
-        33.5,
-        -30,
-        16
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 3.2,
-        "height": 5
-       },
-       "at": [
-        33.5,
-        0,
-        -3
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 3.2,
-        "height": 5
-       },
-       "at": [
-        -33.5,
-        -30,
-        16
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 3.2,
-        "height": 5
-       },
-       "at": [
-        -33.5,
-        0,
-        -3
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7
-      },
-      "at": [
-       34.5,
-       -30,
-       16
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7
-      },
-      "at": [
-       34.5,
-       0,
-       -3
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7
-      },
-      "at": [
-       -34.5,
-       -30,
-       16
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7
-      },
-      "at": [
-       -34.5,
-       0,
-       -3
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "tub",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -3612,280 +59,49 @@
     0,
     0
    ],
-   "color": "#26282c",
    "print_orientation": "+z"
   },
   {
-   "id": "wheel_l0",
-   "kind": "wheel",
-   "material": "tpu",
+   "id": "deck",
+   "kind": "structure",
+   "material": "nylon",
    "process": "fdm",
+   "color": "#17211f",
+   "label": "black deck with the four hinge lugs, the switch window and the slot for the servo link",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "cylinder",
-      "radius": 11.0,
-      "height": 8.0
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      0,
-      90,
-      0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "place",
-       "shape": {
-        "type": "union",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 5.72,
-           "height": 9.2
-          },
-          "at": [
-           33.5,
-           -20.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 2.6,
-            "height": 1.6
-           },
-           "at": [
-            38.9,
-            -20.0,
-            0.0
-           ],
-           "rot": [
-            0.0,
-            90.0,
-            0.0
-           ]
-          },
-          "at": [
-           0.0,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           0.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        0.0,
-        0.0
-       ]
-      },
-      "at": [
-       -33.5,
-       20.0,
-       -0.0
-      ],
-      "rot": [
-       0.0,
-       0.0,
-       0.0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "deck",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
-    33.5,
-    -20.0,
-    0.0
+    0,
+    0,
+    0
    ],
    "rot": [
     0,
     0,
     0
    ],
-   "color": "#202226",
-   "tyre_of": "dt_hub_wheel_l0",
-   "print_orientation": "+z",
-   "volume_mm3": 2210.0
+   "print_orientation": "+z"
   },
   {
-   "id": "wheel_r0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "cylinder",
-      "radius": 11.0,
-      "height": 8.0
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      0,
-      90,
-      0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "place",
-       "shape": {
-        "type": "union",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 5.72,
-           "height": 9.2
-          },
-          "at": [
-           -33.5,
-           -20.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 2.6,
-            "height": 1.6
-           },
-           "at": [
-            -38.9,
-            -20.0,
-            0.0
-           ],
-           "rot": [
-            0.0,
-            90.0,
-            0.0
-           ]
-          },
-          "at": [
-           0.0,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           0.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        0.0,
-        0.0
-       ]
-      },
-      "at": [
-       33.5,
-       20.0,
-       -0.0
-      ],
-      "rot": [
-       0.0,
-       0.0,
-       0.0
-      ]
-     }
-    ]
-   },
-   "at": [
-    -33.5,
-    -20.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226",
-   "tyre_of": "dt_hub_wheel_r0",
-   "print_orientation": "+z",
-   "volume_mm3": 2210.0
-  },
-  {
-   "id": "flipper",
+   "id": "arm",
    "kind": "weapon",
-   "material": "polycarbonate",
-   "process": "laser",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17211f",
+   "label": "hollow arm under the yellow lid, hinged at the rear; its sloped front carries the flipper plate",
    "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      100.0,
-      66.11,
-      1.5
-     ]
-    },
-    "at": [
-     0,
-     27.163552600152464,
-     12.064078150465274
-    ],
-    "rot": [
-     -40.8598054317002,
-     0,
-     0
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "arm",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -3897,10 +113,9 @@
     0,
     0
    ],
-   "color": "#e8e01c",
    "weapon": {
     "kind": "flipper",
-    "motor": "el_servo_flipper"
+    "motor": "servo"
    },
    "joint": {
     "kind": "revolute",
@@ -3910,117 +125,31 @@
      0
     ],
     "pivot": [
-     0,
-     3,
-     33.0
+     0.0,
+     0.0,
+     20.0
     ],
     "min": 0,
-    "max": 80,
+    "max": 60.0,
     "default": 0
-   }
+   },
+   "rotates_with": "arm",
+   "print_orientation": "-z"
   },
   {
-   "id": "side_panel_l",
+   "id": "flipper",
    "kind": "other",
-   "material": "polycarbonate",
+   "material": "fr4",
    "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow sheet flipper plate",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        -35,
-        -9
-       ],
-       [
-        46.5,
-        -9
-       ],
-       [
-        8,
-        24.3
-       ],
-       [
-        4,
-        29
-       ],
-       [
-        -35,
-        29
-       ]
-      ],
-      "height": 1.5
-     },
-     "at": [
-      38.75,
-      0,
-      0
-     ],
-     "rot": [
-      90,
-      0,
-      90
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 3.0,
-       "height": 4
-      },
-      "at": [
-       39,
-       -20,
-       0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 3
-      },
-      "at": [
-       38.75,
-       -30,
-       16
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 3
-      },
-      "at": [
-       38.75,
-       0,
-       -3
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "flipper",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -4032,110 +161,23 @@
     0,
     0
    ],
-   "color": "#e8e01c"
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
-   "id": "side_panel_r",
+   "id": "lid",
    "kind": "other",
-   "material": "polycarbonate",
+   "material": "fr4",
    "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow sheet lid on the arm",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        -35,
-        -9
-       ],
-       [
-        46.5,
-        -9
-       ],
-       [
-        8,
-        24.3
-       ],
-       [
-        4,
-        29
-       ],
-       [
-        -35,
-        29
-       ]
-      ],
-      "height": 1.5
-     },
-     "at": [
-      -38.75,
-      0,
-      0
-     ],
-     "rot": [
-      90,
-      0,
-      90
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 3.0,
-       "height": 4
-      },
-      "at": [
-       -39,
-       -20,
-       0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 3
-      },
-      "at": [
-       -38.75,
-       -30,
-       16
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 3
-      },
-      "at": [
-       -38.75,
-       0,
-       -3
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "lid",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -4147,110 +189,23 @@
     0,
     0
    ],
-   "color": "#e8e01c"
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
-   "id": "top_plate",
-   "kind": "other",
-   "material": "polycarbonate",
+   "id": "side_r",
+   "kind": "armor",
+   "material": "fr4",
    "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow side panel, also the wheel guard",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "box",
-      "size": [
-       72,
-       34,
-       1.5
-      ]
-     },
-     "at": [
-      0,
-      -17,
-      29.75
-     ],
-     "rot": [
-      0,
-      0,
-      0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       -32.0,
-       -30.0,
-       30
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       -32.0,
-       -4.0,
-       30
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       32.0,
-       -30.0,
-       30
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       32.0,
-       -4.0,
-       30
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "side_r",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -4261,103 +216,74 @@
     0,
     0,
     0
-   ],
-   "color": "#e8e01c"
+   ]
   },
   {
-   "id": "dt_hub_wheel_l0",
+   "id": "side_l",
+   "kind": "armor",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow side panel, also the wheel guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "side_l",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rear",
+   "kind": "armor",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow rear panel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "rear",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "link",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
+   "color": "#17211f",
+   "label": "link from the servo horn to the pin in the arm",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 5.72,
-        "height": 9.2
-       },
-       "at": [
-        33.5,
-        -20.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        90.0,
-        0.0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 2.6,
-         "height": 1.6
-        },
-        "at": [
-         38.9,
-         -20.0,
-         0.0
-        ],
-        "rot": [
-         0.0,
-         90.0,
-         0.0
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        0.0,
-        0.0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.55,
-        "height": 12.0
-       },
-       "at": [
-        17.5,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        90.0,
-        0.0
-       ]
-      },
-      "at": [
-       14.85,
-       -20.0,
-       0.0
-      ],
-      "rot": [
-       0.0,
-       0.0,
-       0.0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "link",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -4369,104 +295,22 @@
     0,
     0
    ],
-   "color": "#9a9b9d",
-   "print_orientation": "+z",
-   "volume_mm3": 905.0
+   "print_orientation": "+x"
   },
   {
-   "id": "dt_hub_wheel_r0",
+   "id": "horn",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
+   "color": "#17211f",
+   "label": "servo horn",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 5.72,
-        "height": 9.2
-       },
-       "at": [
-        -33.5,
-        -20.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        90.0,
-        0.0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 2.6,
-         "height": 1.6
-        },
-        "at": [
-         -38.9,
-         -20.0,
-         0.0
-        ],
-        "rot": [
-         0.0,
-         90.0,
-         0.0
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        0.0,
-        0.0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.55,
-        "height": 12.0
-       },
-       "at": [
-        17.5,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        90.0,
-        0.0
-       ]
-      },
-      "at": [
-       -14.85,
-       -20.0,
-       0.0
-      ],
-      "rot": [
-       0.0,
-       0.0,
-       180.0
-      ]
-     }
-    ]
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "horn",
+     "rev": "3d364cd9ab"
+    }
    },
    "at": [
     0,
@@ -4478,16 +322,104 @@
     0,
     0
    ],
-   "color": "#9a9b9d",
-   "print_orientation": "+z",
-   "volume_mm3": 905.0
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     24.5,
+     6.7
+    ],
+    "min": -125.0,
+    "max": 0,
+    "default": 0
+   },
+   "rotates_with": "horn",
+   "print_orientation": "+x"
   },
   {
-   "id": "dm_wheel_l0",
+   "id": "link_pin",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b9bec4",
+   "label": "M2 screw used as crank pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "link_pin",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "horn",
+   "rotates_with": "horn"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d1f",
+   "label": "smooth black wheel, tyre and hub in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "wheel_r",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "wheel_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     35.8,
+     4.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_r",
    "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
    "at": [
-    14.85,
-    -20.0,
+    21.95,
+    4.0,
     0.0
    ],
    "rot": [
@@ -4495,19 +427,59 @@
     0,
     0
    ],
-   "catalog": "bbb_n20_600rpm",
-   "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
+   "retained": "interlock"
   },
   {
-   "id": "dm_wheel_r0",
-   "kind": "motor",
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d1f",
+   "label": "smooth black wheel, tyre and hub in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "wheel_l",
+     "rev": "3d364cd9ab"
+    }
+   },
    "at": [
-    -14.85,
-    -20.0,
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "wheel_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "pivot": [
+     -35.8,
+     4.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -21.95,
+    4.0,
     0.0
    ],
    "rot": [
@@ -4515,367 +487,1065 @@
     0,
     180
    ],
-   "catalog": "bbb_n20_600rpm",
-   "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
+   "retained": "interlock"
   },
   {
-   "id": "el_battery",
-   "kind": "battery",
-   "at": [
-    0.013,
-    5.017,
-    -1.989
-   ],
-   "rot": [
-    0,
-    0,
-    180
-   ],
-   "catalog": "lipo_2s_180",
-   "retained": "velcro",
-   "retained_reason": "velcro pad on the pocket floor; the closed pocket (0.25 mm per side) stops it moving"
-  },
-  {
-   "id": "el_rx_esc",
-   "kind": "esc",
-   "at": [
-    -0.487,
-    5.017,
-    7.511
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "catalog": "malenki_nano",
-   "retained": "pocket",
-   "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side)"
-  },
-  {
-   "id": "el_servo_flipper",
+   "id": "servo",
    "kind": "servo",
+   "catalog": "servo_cs07",
    "at": [
-    0.013,
-    -1.483,
-    18.011
+    12.0,
+    30.0,
+    6.7
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "retained": "interlock"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -27.0,
+    29.4,
+    -3.85
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "velcro"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0.0,
+    56.0,
+    -7.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "interlock"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -27.9,
+    18.5,
+    10.65
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "tool_free": true,
+   "marked": true
+  },
+  {
+   "id": "ins_deck0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    42.4,
+    41.4,
+    11.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_deck1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -42.4,
+    41.4,
+    11.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_deck2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -1.9,
+    11.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.2,
+    27.7,
+    4.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.2,
+    59.1,
+    3.5
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    20.0,
+    -4.2,
+    9.2
    ],
    "rot": [
     90,
     0,
     0
    ],
-   "catalog": "servo_cs07",
-   "retained": "adhesive",
-   "retained_reason": "servo body captured in a closed printed pocket (0.25 mm per side); its ears sit on the pocket ledge"
+   "retained": "press_fit"
   },
   {
-   "id": "el_switch",
-   "kind": "switch",
+   "id": "ins_lid_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
    "at": [
-    -0.0,
-    -31.0,
-    -5.5
+    18.1,
+    33.1,
+    21.7
    ],
    "rot": [
-    180,
+    0,
     0,
     0
    ],
-   "catalog": "switch_slide_12x4",
-   "tool_free": true,
-   "marked": true,
-   "label": "POWER ON/OFF",
-   "off_dir": [
-    -1,
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_plate_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    18.1,
+    61.5364,
+    6.7968
+   ],
+   "rot": [
+    -44.39371808448264,
     0,
     0
    ],
-   "retained": "pocket",
-   "retained_reason": "switch body sits in a 0.1 mm-per-side printed pocket above the belly skin; the pocket walls capture it"
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "nut_hinge_r",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "at": [
+    8.0,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_sw_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -27.9,
+    26.0,
+    11.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_side_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.2,
+    27.7,
+    4.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.2,
+    59.1,
+    3.5
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.0,
+    -4.2,
+    9.2
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -18.1,
+    33.1,
+    21.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_plate_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -18.1,
+    61.5364,
+    6.7968
+   ],
+   "rot": [
+    -44.39371808448264,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "nut_hinge_l",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "at": [
+    -8.0,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_sw_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -27.9,
+    11.0,
+    11.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
   }
  ],
  "fasteners": [
   {
-   "id": "fs_look_top_plate_0",
-   "designation": "M2x8",
+   "id": "s_deck0",
+   "designation": "M2x6",
    "at": [
-    -32.0,
-    -30.0,
-    30.5
+    42.4,
+    41.4,
+    14.5
    ],
    "dir": [
-    -0.0,
-    -0.0,
+    0.0,
+    0.0,
     -1.0
    ],
    "through": [
-    "top_plate"
+    "deck"
    ],
-   "threads_into": "chassis",
+   "threads_into": "ins_deck0",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.6,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
    }
   },
   {
-   "id": "fs_look_top_plate_1",
-   "designation": "M2x8",
+   "id": "s_deck1",
+   "designation": "M2x6",
    "at": [
-    -32.0,
-    -4.0,
-    30.5
+    -42.4,
+    41.4,
+    14.5
    ],
    "dir": [
-    -0.0,
-    -0.0,
+    0.0,
+    0.0,
     -1.0
    ],
    "through": [
-    "top_plate"
+    "deck"
    ],
-   "threads_into": "chassis",
+   "threads_into": "ins_deck1",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.6,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
    }
   },
   {
-   "id": "fs_look_top_plate_2",
-   "designation": "M2x8",
+   "id": "s_deck2",
+   "designation": "M2x6",
    "at": [
-    32.0,
-    -30.0,
-    30.5
+    0.0,
+    -1.9,
+    14.5
    ],
    "dir": [
-    -0.0,
-    -0.0,
+    0.0,
+    0.0,
     -1.0
    ],
    "through": [
-    "top_plate"
+    "deck"
    ],
-   "threads_into": "chassis",
+   "threads_into": "ins_deck2",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.6,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
    }
   },
   {
-   "id": "fs_look_top_plate_3",
-   "designation": "M2x8",
+   "id": "s_side_r0",
+   "designation": "M2x6",
    "at": [
-    32.0,
-    -4.0,
-    30.5
+    47.2,
+    27.7,
+    4.4
    ],
    "dir": [
-    -0.0,
-    -0.0,
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "ins_side_r0",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_side_r1",
+   "designation": "M2x6",
+   "at": [
+    47.2,
+    59.1,
+    3.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "ins_side_r1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_rear_r",
+   "designation": "M2x6",
+   "at": [
+    20.0,
+    -7.2,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "rear"
+   ],
+   "threads_into": "ins_rear_r",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_lid_r",
+   "designation": "M2x6",
+   "at": [
+    18.1,
+    33.1,
+    24.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
     -1.0
    ],
    "through": [
-    "top_plate"
+    "lid"
    ],
-   "threads_into": "chassis",
+   "threads_into": "ins_lid_r",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, seated on the lid; clamps `top_plate` to `chassis`",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
     "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
    }
   },
   {
-   "id": "fs_panel_l0",
-   "designation": "M2x8",
+   "id": "s_plate_r",
+   "designation": "M2x5",
    "at": [
-    39.5,
-    -30,
-    16
+    18.1,
+    63.6352,
+    8.9404
    ],
    "dir": [
-    -1,
-    0,
-    0
+    0.0,
+    -0.6996,
+    -0.7145
    ],
    "through": [
-    "side_panel_l"
+    "flipper"
    ],
-   "threads_into": "chassis",
+   "threads_into": "ins_plate_r",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
     "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
    }
   },
   {
-   "id": "fs_panel_l1",
-   "designation": "M2x8",
+   "id": "s_hinge_r",
+   "designation": "M3x20",
    "at": [
-    39.5,
-    0,
-    -3
+    27.2,
+    0.0,
+    20.0
    ],
    "dir": [
-    -1,
-    0,
-    0
+    -1.0,
+    0.0,
+    0.0
    ],
    "through": [
-    "side_panel_l"
+    "deck",
+    "arm"
    ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
+   "threads_into": "nut_hinge_r",
+   "head": "socket",
+   "tool": "hex2.5",
    "removable": true,
-   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "material": "steel",
    "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
+    "d": 3.0,
+    "length": 20.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 5.5,
+    "head_k": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
     "side": "both",
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
+    "cbore_d": 5.9,
+    "cbore_depth": 0.0,
+    "grip": 18.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 2.4,
+    "nut_pocket_af": 5.55,
+    "nut_z": 18.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
    }
   },
   {
-   "id": "fs_panel_r0",
-   "designation": "M2x8",
+   "id": "s_sw_r",
+   "designation": "M2x6",
    "at": [
-    -39.5,
-    -30,
-    16
+    -27.9,
+    26.0,
+    14.5
    ],
    "dir": [
-    1,
-    0,
-    0
+    0.0,
+    0.0,
+    -1.0
    ],
    "through": [
-    "side_panel_r"
+    "deck",
+    "switch"
    ],
-   "threads_into": "chassis",
+   "threads_into": "nut_sw_r",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "nut",
     "side": "both",
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.1,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 2.1,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
    }
   },
   {
-   "id": "fs_panel_r1",
-   "designation": "M2x8",
+   "id": "s_side_l0",
+   "designation": "M2x6",
    "at": [
-    -39.5,
-    0,
-    -3
+    -47.2,
+    27.7,
+    4.4
    ],
    "dir": [
-    1,
-    0,
-    0
+    1.0,
+    0.0,
+    0.0
    ],
    "through": [
-    "side_panel_r"
+    "side_l"
    ],
-   "threads_into": "chassis",
+   "threads_into": "ins_side_l0",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw clamping the side panel to the printed chassis wall",
+   "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_side_l1",
+   "designation": "M2x6",
+   "at": [
+    -47.2,
+    59.1,
+    3.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "ins_side_l1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_rear_l",
+   "designation": "M2x6",
+   "at": [
+    -20.0,
+    -7.2,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "rear"
+   ],
+   "threads_into": "ins_rear_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_lid_l",
+   "designation": "M2x6",
+   "at": [
+    -18.1,
+    33.1,
+    24.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_plate_l",
+   "designation": "M2x5",
+   "at": [
+    -18.1,
+    63.6352,
+    8.9404
+   ],
+   "dir": [
+    0.0,
+    -0.6996,
+    -0.7145
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "ins_plate_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_hinge_l",
+   "designation": "M3x20",
+   "at": [
+    -27.2,
+    0.0,
+    20.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "deck",
+    "arm"
+   ],
+   "threads_into": "nut_hinge_l",
+   "head": "socket",
+   "tool": "hex2.5",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 3.0,
+    "length": 20.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 5.5,
+    "head_k": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 5.9,
+    "cbore_depth": 0.0,
+    "grip": 18.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 2.4,
+    "nut_pocket_af": 5.55,
+    "nut_z": 18.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "s_sw_l",
+   "designation": "M2x6",
+   "at": [
+    -27.9,
+    11.0,
+    14.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck",
+    "switch"
+   ],
+   "threads_into": "nut_sw_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.1,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 2.1,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "s_pin",
+   "designation": "M2x25",
+   "at": [
+    -21.0,
+    16.2,
+    18.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm",
+    "link"
+   ],
+   "threads_into": "arm",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "reason": "link pin: a shear pin across the arm's two ribs",
+   "parent": "arm",
+   "hole": {
+    "d": 2.0,
+    "length": 25.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -4883,126 +1553,363 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "grip": 1.5,
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
     "tap_d": 1.6,
-    "thread_depth": 6.5
+    "thread_depth": 25.5
    }
-  }
- ],
- "wires": [
-  {
-   "id": "w_bat_sw",
-   "from": "el_battery.xt30",
-   "to": "el_switch.in",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_sw_esc",
-   "from": "el_switch.out",
-   "to": "el_rx_esc.bat",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_m1",
-   "from": "el_rx_esc.m1",
-   "to": "dm_wheel_l0.terminals",
-   "kind": "motor",
-   "awg": 26,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_m2",
-   "from": "el_rx_esc.m2",
-   "to": "dm_wheel_r0.terminals",
-   "kind": "motor",
-   "awg": 26,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_sig_flipper",
-   "from": "el_rx_esc.wpn",
-   "to": "el_servo_flipper.signal",
-   "kind": "signal",
-   "awg": 28,
-   "slack_mm": 10
   }
  ],
  "connections": [
   {
-   "a": "dm_wheel_l0",
-   "b": "chassis",
+   "a": "link_pin",
+   "b": "horn",
    "method": "press_fit",
-   "reason": "N20 gearbox pressed into a 0.25 mm-per-side printed pocket in the side wall; the pocket closes round it on every face",
-   "interference_mm": 0.1
+   "reason": "M2 screw threaded into the 1.6 mm bore of the horn",
+   "interference_mm": 0.2
   },
   {
-   "a": "dm_wheel_r0",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "N20 gearbox pressed into a 0.25 mm-per-side printed pocket in the side wall; the pocket closes round it on every face",
-   "interference_mm": 0.1
+   "a": "link",
+   "b": "link_pin",
+   "method": "shaft",
+   "reason": "the link turns on the plain part of the M2 crank pin, the screw head keeps it on"
   },
   {
-   "a": "el_battery",
-   "b": "chassis",
+   "a": "link",
+   "b": "arm",
+   "method": "shaft",
+   "reason": "the link eye turns on the M2 pin screw between two ribs of the arm"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "method": "press_fit",
+   "reason": "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque and the TPU grips the shaft",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits in a printed cradle between the side wall, two notched ribs and an end stop; a rib of the screwed deck closes it from above",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "method": "press_fit",
+   "reason": "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque and the TPU grips the shaft",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits in a printed cradle between the side wall, two notched ribs and an end stop; a rib of the screwed deck closes it from above",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "both mounting ears drop into slotted printed posts that take the flip reaction; the screwed deck holds the servo down",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "horn",
+   "method": "shaft",
+   "reason": "horn hub on the servo output spline, held by the servo's own centre screw",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
    "method": "velcro",
-   "reason": "battery held by a velcro pad on the floor of its closed printed pocket, 0.25 mm per side"
+   "reason": "pack sits between four corner rails on a velcro strip on the tub floor, a deck rib holds it down"
   },
   {
-   "a": "el_rx_esc",
-   "b": "chassis",
+   "a": "esc",
+   "b": "tub",
    "method": "interlock",
-   "reason": "board captured in a closed printed pocket with 0.25 mm per side; the pocket walls stop it in every direction"
+   "reason": "board drops between printed rails and a rib of the screwed deck keeps it down",
+   "mechanical_key": true
   },
   {
-   "a": "el_servo_flipper",
-   "b": "chassis",
-   "method": "interlock",
-   "reason": "micro servo captured in a closed printed pocket (0.25 mm per side) in the chassis"
-  },
-  {
-   "a": "el_switch",
-   "b": "chassis",
-   "method": "interlock",
-   "reason": "slide switch sits in a printed pocket 1.5 mm above the belly skin, reached through an 8 x 4 mm slot; the pocket walls hold it on every side"
-  },
-  {
-   "a": "wheel_l0",
-   "b": "dt_hub_wheel_l0",
+   "a": "ins_deck0",
+   "b": "tub",
    "method": "press_fit",
-   "reason": "TPU tyre stretched over the printed hub rim, 0.1 mm interference; the hub flanges stop it walking off",
-   "interference_mm": 0.1
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
   },
   {
-   "a": "wheel_r0",
-   "b": "dt_hub_wheel_r0",
+   "a": "ins_deck1",
+   "b": "tub",
    "method": "press_fit",
-   "reason": "TPU tyre stretched over the printed hub rim, 0.1 mm interference; the hub flanges stop it walking off",
-   "interference_mm": 0.1
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
   },
   {
-   "a": "flipper",
-   "b": "chassis",
-   "method": "pin",
-   "reason": "arm pivots on a 3 mm steel hinge pin through the chassis lugs and the arm boss"
-  },
-  {
-   "a": "dt_hub_wheel_l0",
-   "b": "dm_wheel_l0",
+   "a": "ins_deck2",
+   "b": "tub",
    "method": "press_fit",
-   "reason": "hub D-bore pressed on the 3 mm N20 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
-   "interference_mm": 0.1
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
   },
   {
-   "a": "dt_hub_wheel_r0",
-   "b": "dm_wheel_r0",
+   "a": "ins_side_r0",
+   "b": "tub",
    "method": "press_fit",
-   "reason": "hub D-bore pressed on the 3 mm N20 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
-   "interference_mm": 0.1
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_rear_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_r",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_r",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_rear_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_l",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_l",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "deck",
+   "b": "arm",
+   "method": "shaft",
+   "reason": "the arm turns on two M3 bolts, each through a deck lug, an arm knuckle and a second deck lug"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "link_pin",
+   "b": "horn",
+   "max_depth_mm": 0.3,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "horn",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "link_pin",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "arm",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "s_pin",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "horn",
+   "b": "arm",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "link_pin",
+   "b": "arm",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "max_depth_mm": 0.6,
+   "reason": "D-bore pressed on the D-shaft"
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "max_depth_mm": 0.6,
+   "reason": "D-bore pressed on the D-shaft"
+  },
+  {
+   "a": "ins_deck0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_deck1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_deck2",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_rear_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_lid_r",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_plate_r",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_rear_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_lid_l",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_plate_l",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_sw",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_mr",
+   "from": "esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_ml",
+   "from": "esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_servo",
+   "from": "esc.wpn",
+   "to": "servo.signal",
+   "awg": 28,
+   "kind": "signal",
+   "slack_mm": 5
   }
  ],
  "reference": [
@@ -5018,11 +1925,5 @@
    "view": "iso",
    "approximate": true
   }
- ],
- "electronics": {
-  "failsafe": true,
-  "weapon_remote_disable": true,
-  "radio": "2.4 GHz",
-  "cells": 2
- }
+ ]
 }

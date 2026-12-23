@@ -1,0 +1,1985 @@
+{
+ "name": "Flik",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "wheeled",
+ "reference_copy": {
+  "robot": "Flik",
+  "source": "AWS wiki photos, AWS 70, 73 and 74"
+ },
+ "proven_design": {
+  "robot": "Flik",
+  "source": "AWS wiki photos, AWS 70, 73 and 74"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  },
+  {
+   "id": "c_size",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17211f",
+   "label": "black tub: narrow between the wheels, sloped nose with a recess for the arm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "tub",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "deck",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17211f",
+   "label": "black deck with the four hinge lugs, the switch window and the slot for the servo link",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "deck",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "arm",
+   "kind": "weapon",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17211f",
+   "label": "hollow arm under the yellow lid, hinged at the rear; its sloped front carries the flipper plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "arm",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     20.0
+    ],
+    "min": 0,
+    "max": 60.0,
+    "default": 0
+   },
+   "rotates_with": "arm",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "flipper",
+   "kind": "other",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow sheet flipper plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "flipper",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "lid",
+   "kind": "other",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow sheet lid on the arm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "lid",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "side_r",
+   "kind": "armor",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow side panel, also the wheel guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "side_r",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "side_l",
+   "kind": "armor",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow side panel, also the wheel guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "side_l",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rear",
+   "kind": "armor",
+   "material": "fr4",
+   "process": "laser",
+   "color": "#e6d411",
+   "label": "yellow rear panel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "rear",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "link",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17211f",
+   "label": "link from the servo horn to the pin in the arm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "link",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17211f",
+   "label": "servo horn",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "horn",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     24.5,
+     6.7
+    ],
+    "min": -125.0,
+    "max": 0,
+    "default": 0
+   },
+   "rotates_with": "horn",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "link_pin",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b9bec4",
+   "label": "M2 screw used as crank pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "link_pin",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "horn",
+   "rotates_with": "horn"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d1f",
+   "label": "smooth black wheel, tyre and hub in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "wheel_r",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "wheel_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     35.8,
+     4.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    21.95,
+    4.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "interlock"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d1f",
+   "label": "smooth black wheel, tyre and hub in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "wheel_l",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "wheel_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "pivot": [
+     -35.8,
+     4.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -21.95,
+    4.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "interlock"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    12.0,
+    30.0,
+    6.7
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "retained": "interlock"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -27.0,
+    29.4,
+    -3.85
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "velcro"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0.0,
+    56.0,
+    -7.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "interlock"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -27.9,
+    18.5,
+    10.65
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "tool_free": true,
+   "marked": true
+  },
+  {
+   "id": "ins_deck0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    42.4,
+    41.4,
+    11.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "tab_r",
+   "kind": "other",
+   "material": "polycarbonate",
+   "process": "laser",
+   "color": "#cfe3ea",
+   "label": "clear tab against landing on the side (AWS 73 and 74)",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "tab_r",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "alpha": 0.5
+  },
+  {
+   "id": "ins_deck1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -42.4,
+    41.4,
+    11.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "tab_l",
+   "kind": "other",
+   "material": "polycarbonate",
+   "process": "laser",
+   "color": "#cfe3ea",
+   "label": "clear tab against landing on the side (AWS 73 and 74)",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "tab_l",
+     "rev": "3d364cd9ab"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "alpha": 0.5
+  },
+  {
+   "id": "ins_deck2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -1.9,
+    11.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.2,
+    27.7,
+    4.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.2,
+    59.1,
+    3.5
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    20.0,
+    -4.2,
+    9.2
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    18.1,
+    33.1,
+    21.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_plate_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    18.1,
+    61.5364,
+    6.7968
+   ],
+   "rot": [
+    -44.39371808448264,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "nut_hinge_r",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "at": [
+    8.0,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_sw_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -27.9,
+    26.0,
+    11.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ins_side_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.2,
+    27.7,
+    4.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.2,
+    59.1,
+    3.5
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.0,
+    -4.2,
+    9.2
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -18.1,
+    33.1,
+    21.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_plate_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -18.1,
+    61.5364,
+    6.7968
+   ],
+   "rot": [
+    -44.39371808448264,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "nut_hinge_l",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "at": [
+    -8.0,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_sw_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -27.9,
+    11.0,
+    11.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_deck0",
+   "designation": "M2x8",
+   "at": [
+    42.4,
+    41.4,
+    15.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "tab_r",
+    "deck"
+   ],
+   "threads_into": "ins_deck0",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.6,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_deck1",
+   "designation": "M2x8",
+   "at": [
+    -42.4,
+    41.4,
+    15.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "tab_l",
+    "deck"
+   ],
+   "threads_into": "ins_deck1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.6,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_deck2",
+   "designation": "M2x6",
+   "at": [
+    0.0,
+    -1.9,
+    14.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "ins_deck2",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.6,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_side_r0",
+   "designation": "M2x6",
+   "at": [
+    47.2,
+    27.7,
+    4.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "ins_side_r0",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_side_r1",
+   "designation": "M2x6",
+   "at": [
+    47.2,
+    59.1,
+    3.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "ins_side_r1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_rear_r",
+   "designation": "M2x6",
+   "at": [
+    20.0,
+    -7.2,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "rear"
+   ],
+   "threads_into": "ins_rear_r",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_lid_r",
+   "designation": "M2x6",
+   "at": [
+    18.1,
+    33.1,
+    24.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_plate_r",
+   "designation": "M2x5",
+   "at": [
+    18.1,
+    63.6352,
+    8.9404
+   ],
+   "dir": [
+    0.0,
+    -0.6996,
+    -0.7145
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "ins_plate_r",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_hinge_r",
+   "designation": "M3x20",
+   "at": [
+    27.2,
+    0.0,
+    20.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "deck",
+    "arm"
+   ],
+   "threads_into": "nut_hinge_r",
+   "head": "socket",
+   "tool": "hex2.5",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 3.0,
+    "length": 20.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 5.5,
+    "head_k": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 5.9,
+    "cbore_depth": 0.0,
+    "grip": 18.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 2.4,
+    "nut_pocket_af": 5.55,
+    "nut_z": 18.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "s_sw_r",
+   "designation": "M2x6",
+   "at": [
+    -27.9,
+    26.0,
+    14.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck",
+    "switch"
+   ],
+   "threads_into": "nut_sw_r",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.1,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 2.1,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "s_side_l0",
+   "designation": "M2x6",
+   "at": [
+    -47.2,
+    27.7,
+    4.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "ins_side_l0",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_side_l1",
+   "designation": "M2x6",
+   "at": [
+    -47.2,
+    59.1,
+    3.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "ins_side_l1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_rear_l",
+   "designation": "M2x6",
+   "at": [
+    -20.0,
+    -7.2,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "rear"
+   ],
+   "threads_into": "ins_rear_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_lid_l",
+   "designation": "M2x6",
+   "at": [
+    -18.1,
+    33.1,
+    24.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_plate_l",
+   "designation": "M2x5",
+   "at": [
+    -18.1,
+    63.6352,
+    8.9404
+   ],
+   "dir": [
+    0.0,
+    -0.6996,
+    -0.7145
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "ins_plate_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "s_hinge_l",
+   "designation": "M3x20",
+   "at": [
+    -27.2,
+    0.0,
+    20.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "deck",
+    "arm"
+   ],
+   "threads_into": "nut_hinge_l",
+   "head": "socket",
+   "tool": "hex2.5",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 3.0,
+    "length": 20.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 5.5,
+    "head_k": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 5.9,
+    "cbore_depth": 0.0,
+    "grip": 18.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 2.4,
+    "nut_pocket_af": 5.55,
+    "nut_z": 18.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "s_sw_l",
+   "designation": "M2x6",
+   "at": [
+    -27.9,
+    11.0,
+    14.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck",
+    "switch"
+   ],
+   "threads_into": "nut_sw_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.1,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 2.1,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "s_pin",
+   "designation": "M2x25",
+   "at": [
+    -21.0,
+    16.2,
+    18.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm",
+    "link"
+   ],
+   "threads_into": "arm",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "reason": "link pin: a shear pin across the arm's two ribs",
+   "parent": "arm",
+   "hole": {
+    "d": 2.0,
+    "length": 25.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 1.6,
+    "thread_depth": 25.5
+   }
+  }
+ ],
+ "connections": [
+  {
+   "a": "link_pin",
+   "b": "horn",
+   "method": "press_fit",
+   "reason": "M2 screw threaded into the 1.6 mm bore of the horn",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "link",
+   "b": "link_pin",
+   "method": "shaft",
+   "reason": "the link turns on the plain part of the M2 crank pin, the screw head keeps it on"
+  },
+  {
+   "a": "link",
+   "b": "arm",
+   "method": "shaft",
+   "reason": "the link eye turns on the M2 pin screw between two ribs of the arm"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "method": "press_fit",
+   "reason": "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque and the TPU grips the shaft",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits in a printed cradle between the side wall, two notched ribs and an end stop; a rib of the screwed deck closes it from above",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "method": "press_fit",
+   "reason": "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque and the TPU grips the shaft",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits in a printed cradle between the side wall, two notched ribs and an end stop; a rib of the screwed deck closes it from above",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "both mounting ears drop into slotted printed posts that take the flip reaction; the screwed deck holds the servo down",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "horn",
+   "method": "shaft",
+   "reason": "horn hub on the servo output spline, held by the servo's own centre screw",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "velcro",
+   "reason": "pack sits between four corner rails on a velcro strip on the tub floor, a deck rib holds it down"
+  },
+  {
+   "a": "esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board drops between printed rails and a rib of the screwed deck keeps it down",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_deck0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_deck1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_deck2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_rear_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_r",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_r",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_rear_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_l",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_l",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "deck",
+   "b": "arm",
+   "method": "shaft",
+   "reason": "the arm turns on two M3 bolts, each through a deck lug, an arm knuckle and a second deck lug"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "link_pin",
+   "b": "horn",
+   "max_depth_mm": 0.3,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "horn",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "link_pin",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "arm",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "s_pin",
+   "b": "link",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "horn",
+   "b": "arm",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "link_pin",
+   "b": "arm",
+   "max_depth_mm": 8,
+   "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "max_depth_mm": 0.6,
+   "reason": "D-bore pressed on the D-shaft"
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "max_depth_mm": 0.6,
+   "reason": "D-bore pressed on the D-shaft"
+  },
+  {
+   "a": "ins_deck0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_deck1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_deck2",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_rear_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_lid_r",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_plate_r",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_side_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_rear_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_lid_l",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  },
+  {
+   "a": "ins_plate_l",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "knurled insert melted into a smaller bore"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_sw",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_mr",
+   "from": "esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_ml",
+   "from": "esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 5
+  },
+  {
+   "id": "w_servo",
+   "from": "esc.wpn",
+   "to": "servo.signal",
+   "awg": 28,
+   "kind": "signal",
+   "slack_mm": 5
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/flik.aws70.webp",
+   "mask": "reference/flik.aws70_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/flik.aws74.webp",
+   "mask": "reference/flik.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ]
+}
