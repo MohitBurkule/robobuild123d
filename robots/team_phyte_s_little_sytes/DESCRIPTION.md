@@ -9,6 +9,9 @@ Everything stated as fact is read from these photos. Anything inferred is marked
 
 Unless noted, the description is of **one robot**. Section 16 lists the differences between the two robots and between events.
 
+
+**Read `MEASURED.md` first.** This text was written by eye, before the 3D camera solve. Where the two disagree, the solve and `src/little_sytes/params.py` win (for example wheel 30 mm, not 24 mm; wedge slope 17.8 degrees).
+
 ---
 
 ## 0. Coordinate system and naming

@@ -76,3 +76,12 @@ Tried 140x114 plan, zb/zt +-8: likeness 0.75/0.83/0.81 (2 blockers) but verify g
 
 ## Round 3
 Applied Haiku list items 1,2,11 (small wheels r8 raised 14 mm at rear corners, mk.py regenerates spec from kit.json). Not done: flared end walls, V rear profile, front lip, screws, switch strip (kit has no wing/detail parts). Likeness still FAIL (2 blockers); aws74 ~0.72, aws77 ~0.80.
+
+## Rebuild from the photo camera solve (current model)
+
+The earlier generated model was dropped. This one is parametric code in `src/little_sytes/`, with shape from `MEASURED.md`.
+
+- Mass is the tight limit: the pair shares 150 g, so one robot gets 75 g and this one is estimated at 74.7 g. The estimate range is 63 to 86 g, so weigh the real parts.
+- Equal radii where a vertical and a floor fillet meet gave zero-size triangles and an "open shell" blocker. The vertical one is now larger.
+- `hole()` cut on both sides leaves a 0.01 mm ring in the threaded part. Cutting the threaded part with `side="thread"` avoids it.
+- `mfg.sharp_internal_corner` reads r 0 on real 1.2 mm fillets when a convex corner is the next vertex, and flags M2 thread bores. Reported to the verify thread, not waived here.

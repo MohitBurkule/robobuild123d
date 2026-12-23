@@ -2,7 +2,7 @@
 
 from math import cos, sin
 
-from build123d import Align, Axis, Box, Circle, Cylinder, Plane, Polyline, Pos, Rot, extrude, fillet, make_face, mirror
+from build123d import Align, Axis, Box, Circle, Cylinder, Plane, Polyline, Pos, extrude, fillet, make_face, mirror
 
 from . import params as P
 
@@ -31,8 +31,6 @@ STRAP_W, STRAP_T = 5.0, 1.8
 STRAP_X = P.MOTOR_X + CAN_X
 STRAP_SCREW_Y = MOTOR_HALF_Y + P.FIT + 3.2
 POST_R = 3.2
-PILOT_R = 1.05  # below the thread
-THREAD_L = 6.4
 ARCH_W, ARCH_Z = 8.0, 5.8  # opening through the cradle ribs, under the motor
 
 # electronics
@@ -62,7 +60,7 @@ def _slab(lo, hi):
     return Plane(origin=(0, *P.on_plate(P.WALL_S, lo)), x_dir=(1, 0, 0), z_dir=NORMAL).location * Box(FAR, FAR, hi - lo, align=UP)
 
 
-WEB_HALF = P.BOSS_R + 1.6  # boss-to-guard web, wide enough to keep its corners away from the screw
+BOSS_HALF = P.BOSS_R + 0.4  # half the pad's length along the guard
 ABOVE_SEAT = (-P.PLATE_T - SEAT_GAP, FAR)  # the wedge's space: the floor and bosses stay out of it
 
 
@@ -89,11 +87,12 @@ def boss_frame():
 
 
 def _boss():
-    at, d = boss_frame()
-    frame = Plane(origin=at, x_dir=(1, 0, 0), z_dir=d).location
-    post = frame * Cylinder(P.BOSS_R, FAR, align=UP)
-    web = frame * Box(P.GUARD_IN + 1 - P.SCREW_X, 2 * WEB_HALF, FAR, align=(Align.MIN, Align.CENTER, Align.MIN))  # to the guard
-    return ((post + web) & block(0, P.GUARD_IN + 1, 0, FAR, P.CLEAR, FAR)) - _slab(*ABOVE_SEAT)
+    """Pad for the right front screw: round towards the middle of the robot, joined to the guard on the other side."""
+    (x, y, z), d = boss_frame()
+    y += d[1] * (z - P.FLOOR_Z) / 2  # the screw leans, so centre the pad on the middle of its length
+    pad = block(x - P.BOSS_R, P.GUARD_IN + 1, y - BOSS_HALF, y + BOSS_HALF, P.CLEAR, FAR)
+    pad = fillet(pad.edges().filter_by(Axis.Z).group_by(Axis.X)[0], P.BOSS_R)
+    return pad - _slab(*ABOVE_SEAT)
 
 
 def _cradle():
@@ -148,18 +147,28 @@ def _floor():
     return out - window - mirror(window, Plane.YZ) - _slab(*ABOVE_SEAT)
 
 
-def _root_fillet():
-    """Rounded inside corner where the right guard meets the floor, next to the wedge screw."""
-    x, z, r = P.GUARD_IN, P.FLOOR_Z, P.FILLET
-    y0, y1 = P.WHEEL_R + P.RUN_GAP, P.TOE_FRONT
-    bar = block(x - r, x, y0, y1, z, z + r)
-    bar -= Pos(x - r, y0, z + r) * Rot(-90, 0, 0) * Cylinder(r, y1 - y0, align=UP)
-    return bar - _slab(*ABOVE_SEAT)
+def _front():
+    """Right guard and screw pad standing on the floor, with every inside corner between them rounded."""
+    x, y0, tiny = P.GUARD_IN, P.WHEEL_R + P.RUN_GAP, P.FIT / 10
+    body = _floor() + _guard() + _boss()
+
+    def pad_side(e):
+        c = e.center()
+        return abs(c.X - x) < tiny and c.Z > P.FLOOR_Z and c.Y > WINDOW_Y[1] and c.Y < P.TOE_FRONT - P.FIT
+    body = fillet(body.edges().filter_by(Axis.Z).filter_by(pad_side), 1.5 * P.FILLET)  # larger than the floor fillet it meets
+
+    def root(e):
+        c = e.center()
+        flat = all(abs(v.Z - P.FLOOR_Z) < tiny for v in e.vertices())
+        on_guard = abs(c.X - x) < tiny
+        on_pad = P.SCREW_X - 1.1 * P.BOSS_R < c.X < x and c.Y > WINDOW_Y[1] + tiny
+        return flat and (on_guard or on_pad) and y0 < c.Y < P.TOE_FRONT - P.FIT
+    return fillet(body.edges().filter_by(root), P.FILLET)
 
 
 def chassis():
-    half = _guard() + _lug() + _boss() + _cradle() + _root_fillet()
-    body = _floor() + half + mirror(half, Plane.YZ)
+    half = _front() + _lug() + _cradle()
+    body = half + mirror(half, Plane.YZ)
     return body + _rear_wall() + _fence(BAT_Y, BAT, BAT_FENCE) + _fence(ESC_Y, ESC, ESC_FENCE)
 
 
@@ -169,11 +178,6 @@ def strap():
     w = STRAP_W / 2
     bar = block(STRAP_X - w, STRAP_X + w, P.REAR_Y, y1, MOTOR_TOP, MOTOR_TOP + STRAP_T)
     return fillet(bar.edges().filter_by(Axis.Z).group_by(Axis.Y)[-1], w - P.FIT)
-
-
-def strap_drain():
-    """The strap screw's pilot runs right through the post, so it has no blind corner and can be cleaned out."""
-    return Pos(STRAP_X, STRAP_SCREW_Y, 0) * Cylinder(PILOT_R, MOTOR_TOP - THREAD_L, align=UP)
 
 
 def strap_screw():

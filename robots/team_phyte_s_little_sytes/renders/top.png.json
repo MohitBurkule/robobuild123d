@@ -1,71 +1,76 @@
 {
- "spec": "/tmp/work10_team_phyte_s_little_sytes/robots/team_phyte_s_little_sytes/spec.json",
- "rendered_at": 1795052824.626195,
+ "spec": "/home/user/robobuild123d/robots/team_phyte_s_little_sytes/spec.json",
+ "rendered_at": 1798057184.9659784,
  "bodies": [
   "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "fin_l",
-  "fin_r",
-  "lip",
-  "electronics_tray",
-  "ear_l",
-  "ear_r",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_switch"
+  "wedge",
+  "motor_r",
+  "hub_r",
+  "tyre_r",
+  "strap_r",
+  "insert_r",
+  "motor_l",
+  "hub_l",
+  "tyre_l",
+  "strap_l",
+  "insert_l",
+  "battery",
+  "esc",
+  "switch",
+  "screw_r",
+  "screw_l",
+  "screw_sw_r",
+  "screw_sw_l",
+  "screw_strap_r",
+  "screw_strap_l"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -0.5,
-    -8.0,
-    -3.5
+    0.0,
+    35.0,
+    7.7
    ],
    "to": [
     -3.5,
-    -6.5,
-    -2.0
+    7.3,
+    17.05
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.5,
-    -6.5,
-    -2.0
+    -0.5,
+    7.3,
+    17.05
    ],
    "to": [
-    16.5,
-    -13.5,
-    -5.5
+    -16.0,
+    38.1,
+    3.95
    ]
   },
-  "w_m1": {
+  "w_ml": {
    "from": [
-    48.5,
-    -1.5,
-    -5.5
+    -16.0,
+    50.1,
+    3.95
    ],
    "to": [
-    11.5,
-    -34.0,
-    0.0
+    -10.850000000000001,
+    -1.5614246689128753e-15,
+    15.0
    ]
   },
-  "w_m2": {
+  "w_mr": {
    "from": [
-    16.5,
-    -1.5,
-    -5.5
+    16.0,
+    50.1,
+    3.95
    ],
    "to": [
-    -11.5,
-    -34.0,
-    0.0
+    10.850000000000001,
+    0.0,
+    15.0
    ]
   }
  }

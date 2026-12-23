@@ -4,7 +4,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from build123d import Plane, mirror
+from build123d import Cylinder, Plane, mirror
 
 from robot.cad.holes import hole
 
@@ -24,6 +24,15 @@ def _screw_at(side):
     return (SIDES[side] * x, y, z), d
 
 
+def _threaded(part, at, d, into, fastener, head, grip):
+    """The hole on the thread side, starting at the joint face. The bore runs right through, one diameter all the way: no
+    blind corner to crack from, and swarf or molten plastic can leave."""
+    joint = tuple(a + grip * v for a, v in zip(at, d))
+    part, rec = hole(part, joint, d, side="thread", fastener=fastener, head=head, into=into)
+    bore = rec.hole["insert_d" if into == "insert" else "tap_d"] / 2
+    return part - Plane(origin=joint, z_dir=d).location * Cylinder(bore, ch.FAR, align=ch.UP)
+
+
 @lru_cache
 def _screwed():
     """Wedge and chassis with their screw holes cut, plus the fastener records."""
@@ -32,7 +41,7 @@ def _screwed():
     for side in SIDES:
         at, d = _screw_at(side)
         w, recs[side] = hole(w, at, d, into="insert", **FRONT)
-        c, _ = hole(c, at, d, into="insert", **FRONT)
+        c = _threaded(c, at, d, "insert", **FRONT)
     for name, at in we.switch_screws().items():
         w, recs[name] = hole(w, at, (0, 0, -1), grip=we.SW_EAR_T, **SW_SCREW)
     sr = ch.strap()
@@ -40,8 +49,7 @@ def _screwed():
         x, y, z = ch.strap_screw()
         cut, recs[f"strap_{side}"] = hole(sr, (s * x, y, z), (0, 0, -1), **STRAP)
         sr = cut if s > 0 else sr
-        c, _ = hole(c, (s * x, y, z), (0, 0, -1), **STRAP)
-        c -= ch.strap_drain() if s > 0 else mirror(ch.strap_drain(), Plane.YZ)
+        c = _threaded(c, (s * x, y, z), (0, 0, -1), **STRAP)
     return {"wedge": we.PRINT_POSE.inverse() * w, "chassis": c, "strap_r": sr, "strap_l": mirror(sr, Plane.YZ)}, recs
 
 
