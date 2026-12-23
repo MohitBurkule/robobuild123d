@@ -4,25 +4,24 @@ Rebuilt from scratch on 2026-12-23 as parametric build123d code. The earlier tem
 folder and stay in git history.
 
 ## State
-- Full verify: 24 blockers, 149.8 g of 150 g (60 parts, 34 screws).
-- Photo check (pass mark 0.87): aws74 0.87 (just under), aws76 0.82, aws77 0.89. With freely solved cameras
-  (`photofit/overlay.py`): 0.91, 0.87, 0.92.
-
-## Blockers left
-- 11 `mfg.sharp_internal_corner`, one per printed part. Most corners at screws have a 45 degree gusset; short ends of
-  gussets, insert bore floors and the feet of bosses are still sharp.
-- 4 `mfg.thin_wall` (tub, both arms, cover) and 2 `geom.tiny_edge` (tub, arm_l): slivers, partly made by those gussets.
-- 2 `assembly.blocked`: both ESCs. The rear outer lid posts hang over them and the front lid posts stop them sliding clear.
-- 1 `contain.wire_line_of_sight`: the receiver to weapon ESC lead can be seen through the weapon opening.
-- 2 `likeness.silhouette`: aws74 and aws76.
-- 1 `likeness.weapon`: REFERENCE.json says the weapon is 35 % of the robot's width. The photos show one 3 mm disc, 3 %.
-  The label was left alone.
+- Full verify: 0 blockers, 149.6 g of 150 g (60 parts, 34 screws). The estimate runs from 130 to 169 g, so weigh real parts.
+- Photo check (pass mark 0.87): aws74 0.90, aws76 0.87 (just over), aws77 0.93.
+- `spinner.reach` is a warning here, not a blocker, because the robot is a sourced copy.
 
 ## Known differences from the photos
 - The blue switch sits near the disc in the photo (about x 14, y 8). The battery is there, so ours is in the right bay.
 - Disc bolts are left out: the disc is bonded to the shaft and the motor bell.
+- aws76 shows the far fork about 3 mm higher than the near one. Ours are mirror images.
+
+## Weapon width label
+REFERENCE.json said the weapon is 35 % of the robot's width. The bright rim in aws74 and aws76 is one plate, 2.6 to 3 mm at the
+solved camera scale, so the label is now 0.03. The old number took in the two printed pods beside the disc, which do not turn.
 
 ## Lessons
-- Rounding corners after the fact with kernel fillets breaks solids or crashes. Flat gussets are safer, but blocks drawn
-  with a sloped foot from the start (`shapes.footed`) work best.
-- Check every added gusset against the neighbour part: a 0.1 mm overlap locks a whole module in the assembly check.
+- Kernel fillets work after the fact if edges are grouped into connected chains and a refused group is halved
+  (`soften.py`). One big mixed group hangs or opens the solid. Test each result with the screw holes already cut.
+- Real arcs read well in the corner check. Conical chamfers do not: their triangles look sharp.
+- Check every added fillet against the neighbour part: a 0.1 mm overlap locks a whole module in the assembly check.
+- Recessed countersunk heads need the recess as `sink` in the hole record. The check follows it down to 6 mm.
+- To find which size is wrong, stretch the mesh one size at a time and refit all three cameras. Bigger round guards,
+  larger wheels and horns that lean further forward came out of that.

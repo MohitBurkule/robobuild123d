@@ -13,7 +13,7 @@ No drawing exists, so sizes come from the photos. `photofit/landmarks.json` mark
 `python3 photofit/overlay.py` redraws the model over the photos. Main numbers in `src/ibj/params.py`:
 
 - tub 76 mm wide in front, 50 mm long, lids at 24.4 mm
-- wheels 30 mm across, one per side at the rear, inside round guards
+- wheels 31 mm across, one per side at the rear, inside round guards
 - disc 36 mm across, 3 mm steel, axle 30 mm above the tub's datum
 - fork tips 66 mm ahead of the datum; the body rests 4.3 degrees nose down on them
 
