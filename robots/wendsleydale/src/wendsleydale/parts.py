@@ -8,6 +8,8 @@ from OCP.TopAbs import TopAbs_IN
 from .params import *  # noqa: F401,F403
 
 EPS = 1e-3
+QUARTER = 90.0
+UNDER = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
@@ -29,10 +31,19 @@ def rod_x(r, x0, x1, y, z):
     return bd.Pos((x0 + x1) / 2, y, z) * bd.Cylinder(r, x1 - x0, rotation=(0, 90, 0))
 
 
+def on_lid(x, y, up=0.0):
+    """Location `up` above the lid surface at (x, y), z square to the surface."""
+    return bd.Pos(x, y, lid_top(y)) * bd.Rot(-lid_slope(y), 0, 0) * bd.Pos(0, 0, up)
+
+
 def normal_rod(r, x, y, up, down):
     """Cylinder square to the lid surface at (x, y): from `up` above to `down` below its top face."""
-    return bd.Pos(x, y, lid_top(y)) * bd.Rot(-lid_slope(y), 0, 0) * bd.Pos(0, 0, (up - down) / 2) * \
-        bd.Cylinder(r, up + down)
+    return on_lid(x, y, (up - down) / 2) * bd.Cylinder(r, up + down)
+
+
+def pilot_x(x0, x1, y, z):
+    """Screw pilot along x, open at x1, ball end at x0."""
+    return rod_x(SCREW_PILOT / 2, x0, x1, y, z) + bd.Pos(x0, y, z) * bd.Sphere(SCREW_PILOT / 2)
 
 
 def sector(r0, r1, a0, a1, x0, x1):
@@ -60,8 +71,8 @@ def round_edges(s, r, pick):
     return bd.fillet(e, r) if e else s
 
 
-def notches(body):
-    """(edge, n1, n2) of the straight inside corners that turn more than NOTCH_TURN; n1, n2 are the face normals."""
+def corners(body):
+    """(edge, n1, n2, inside?) of the straight edges that turn more than NOTCH_TURN; n1, n2 are the face normals."""
     faces = {}
     for f in body.faces():
         for e in f.edges():
@@ -75,26 +86,73 @@ def notches(body):
         u = n1.cross(e.tangent_at(0.5))
         if not f1.is_inside(p + u * EPS, EPS / 10):
             u = u * -1
-        if u.dot(n2) > EPS:
-            yield e, n1, n2
+        yield e, n1, n2, u.dot(n2) > EPS
 
 
-def cove(e, n1, n2, r, inside):
+def notches(body):
+    return [c[:3] for c in corners(body) if c[3]]
+
+
+def round_posts(body):
+    """Round the upright outside corners that stand on the tub floor."""
+    solid = body.solids()[0]
+    posts = [e for e, _, _, notch in corners(solid) if not notch and along_z(e)
+             and abs(min(e.position_at(0).Z, e.position_at(1).Z) - FLOOR_Z) < EPS]
+    return solid.fillet(POST_R, posts)
+
+
+def cove(e, n1, n2, r, inside, extra=0.0):
     """Round filler of radius r along a straight inside corner, None where a face is too narrow to carry it."""
-    a, b = e.position_at(0), e.position_at(1)
+    a, b = sorted((e.position_at(0), e.position_at(1)), key=lambda p: p.Z)
     t1, t2 = (n2 - n1 * n1.dot(n2)).normalized(), (n1 - n2 * n1.dot(n2)).normalized()
     reach = r / math.tan(math.radians(t1.get_angle(t2) / 2))
     for t in (NOTCH_END, 0.5, 1 - NOTCH_END):
         if not all(inside(e.position_at(t) + d * reach - n * (10 * EPS)) for d, n in ((t1, n1), (t2, n2))):
             return None
+    b = b + (b - a).normalized() * extra
     c = a + t1 * reach + n1 * r
     f = bd.make_face(bd.Polyline(a, a + t1 * reach, c, a + t2 * reach, close=True)).face()
     rod = bd.Solid.make_cylinder(r, (b - a).length, bd.Plane(origin=c, z_dir=b - a))
     return bd.Solid.extrude(f, b - a) - rod
 
 
-def soften(body, keep_out=(), r=NOTCH_R):
-    """Round every straight inside corner of a print, except where the filler would touch a bought part."""
+def corner_plug(v, normals, r):
+    """Ball-rounded filler where three square inside corners meet at v."""
+    n1, n2, n3 = normals
+    c = v + (n1 + n2 + n3) * r
+    cube = bd.Plane(origin=v + (n1 + n2 + n3) * (r / 2), x_dir=n1, z_dir=n3).location * bd.Box(r, r, r)
+    return cube - bd.Pos(*c) * bd.Sphere(r)
+
+
+def corner_plugs(coved, r):
+    """Fillers for the vertices shared by three rounded edges on square faces."""
+    at = {}
+    for e, n1, n2 in coved:
+        for v in (e.position_at(0), e.position_at(1)):
+            at.setdefault(tuple(round(q, 2) for q in v), (v, []))[1].extend((n1, n2))
+    for v, normals in at.values():
+        own = []
+        for n in normals:
+            if all(abs(n.dot(m)) < EPS for m in own):
+                own.append(n)
+        if len(own) == 3 and len(normals) >= 2 * len(own):
+            yield corner_plug(v, own, r)
+
+
+def post_foot(e, z, r):
+    """Round filler round the foot of a rounded upright: e is the arc where it meets the floor at height z."""
+    c, big = e.arc_center, e.radius
+    q = r * (1 - math.sqrt(0.5))
+    foot, rim, head = bd.Vector(big, 0, 0), bd.Vector(big + r, 0, 0), bd.Vector(big, 0, r)
+    f = bd.make_face(bd.Wire([bd.Line(foot, rim), bd.ThreePointArc(rim, (big + q, 0, q), head), bd.Line(head, foot)]))
+    p, m = e.position_at(0), e.position_at(0.5)
+    x_dir = (p - c) if (p - c).cross(m - c).Z > 0 else (e.position_at(1) - c)
+    return bd.Plane(origin=(c.X, c.Y, z), x_dir=x_dir, z_dir=(0, 0, 1)).location * bd.revolve(f, bd.Axis.Z, QUARTER)
+
+
+def soften(body, keep_out=(), r=NOTCH_R, trimmed=lambda e: False):
+    """Round every straight inside corner of a print, except where the filler would touch a bought part.
+    Corners that `trimmed` picks run on by r at their top, for a later cut to finish."""
     solid = body.solids()[0]
     probe = BRepClass3d_SolidClassifier(solid.wrapped)
 
@@ -103,8 +161,19 @@ def soften(body, keep_out=(), r=NOTCH_R):
         return probe.State() == TopAbs_IN
 
     boxes = [(k, k.bounding_box()) for k in keep_out]
-    fill = [q for q in (cove(*n, r, inside) for n in notches(solid)) if q is not None]
-    fill = [q for q in fill if not any(q.bounding_box().overlaps(b) and (q & k).volume > EPS for k, b in boxes)]
+
+    def clear(q):
+        return not any(q.bounding_box().overlaps(b) and (q & k).volume > EPS for k, b in boxes)
+
+    fill, coved = [], []
+    for n in notches(solid):
+        q = cove(*n, r, inside, r if trimmed(n[0]) else 0.0)
+        if q is not None and clear(q):
+            fill.append(q)
+            coved.append(n)
+    feet = [post_foot(e, FLOOR_Z, r) for e in solid.edges().filter_by(bd.GeomType.CIRCLE)
+            if abs(e.radius - POST_R) < EPS and abs(e.center().Z - FLOOR_Z) < EPS]
+    fill += [q for q in (*corner_plugs(coved, r), *feet) if clear(q)]
     return solid.fuse(*fill).clean()
 
 
@@ -142,56 +211,70 @@ def _half_tub():
     bay = _under_lid(bay - room - channel - neck)
 
     house = _house_profile(0, HOUSE_X) - channel
-    house -= slab(-FIT, EAR_X0, HOUSE_REAR - WALL, HOUSE_REAR + 2 * WALL, WINDOW_Z, CUT)
+    house -= slab(-FIT, BAY_X, HOUSE_REAR - WALL, HOUSE_REAR + 2 * WALL, WINDOW_Z, CUT)
 
     # motor pocket block, open below: the motor goes in from underneath, the can back butts on a stop with a wire slot
     x0, x1 = MOTOR_X - MOTOR_BACK - FIT, MOTOR_X + MOTOR_FACE
     hw, hh = MOTOR_W / 2 + MOTOR_WALL, MOTOR_H / 2 + MOTOR_WALL
-    block = slab(x0 - MOTOR_WALL, HOUSE_X + MOTOR_WALL, AXLE_Y - hw, AXLE_Y + hw, HOUSE_Z0, AXLE_Z + hh)
-    lug = CLAMP_SCREW_DY + CLAMP_LUG_W / 2 + WALL
-    block += slab(BAY_X, HOUSE_X, AXLE_Y, AXLE_Y + lug, HOUSE_Z0, CLAMP_BOSS_Z)
+    xb = x0 - WALL - FIT - WALL       # leaves a full wall beside the clamp recess
+    block = slab(xb, HOUSE_X, AXLE_Y - hw, AXLE_Y + hw, HOUSE_Z0, AXLE_Z + hh)
+    block += slab(xb, HOUSE_X, AXLE_Y, AXLE_Y + CLAMP_HALF_Y + WALL, HOUSE_Z0, AXLE_Z + hh)
     ramp = poly_yz([(HOUSE_REAR + WALL / 2, WINDOW_Z), (HOUSE_REAR + WALL + RAMP, WINDOW_Z - RAMP),
-                    (HOUSE_REAR + WALL / 2, WINDOW_Z - 2 * RAMP)], 0, BAY_X)
+                    (HOUSE_REAR + WALL + RAMP, FLOOR_Z - WALL / 2), (HOUSE_REAR + WALL / 2, FLOOR_Z)], 0, BAY_X)
     s = bay + house + block + ramp
-    pw = MOTOR_W / 2 + PACK_FIT
-    s -= slab(x0, x1, AXLE_Y - pw, AXLE_Y + pw, 0, AXLE_Z + MOTOR_H / 2 + FIT) + _clamp_blank(FIT)
-    s -= slab(x0 - 2 * MOTOR_WALL, x0 + WALL, AXLE_Y - MOTOR_W / 3, AXLE_Y + MOTOR_W / 3, AXLE_Z - MOTOR_H / 3, CUT)
-    # the flipper's hinge hub and the horn turn right above the motor can
-    s -= slab(0, EAR_X0, HINGE_Y - HUB_R_ARM - RUN, EAR_FRONT + 2 * WALL, AXLE_Z + MOTOR_H / 2, CUT)
+    pw, roof = MOTOR_W / 2 + FIT / 2, AXLE_Z + MOTOR_H / 2 + FIT / 3
+    s -= slab(x0, x1, AXLE_Y - pw, AXLE_Y + pw, 0, roof) + _clamp_blank(FIT)
+    ease = NOTCH_R * math.sqrt(0.5)             # rounds that pass through the corners, the motor's own are square
+    for side in (-1, 1):
+        y = AXLE_Y + side * (pw - ease)
+        s -= rod_x(NOTCH_R, BAY_X - 2 * NOTCH_R, x1, y, roof - ease)
+        x = x0 + math.sqrt(NOTCH_R ** 2 - CORNER_IN ** 2)
+        s -= bd.Pos(x, AXLE_Y + side * (pw - CORNER_IN), roof) * bd.Cylinder(NOTCH_R, roof - CLAMP_TOP + WALL, align=UNDER)
+    s -= slab(xb - WALL, x0 + WALL, AXLE_Y - TAB_SLOT_Y, AXLE_Y + TAB_SLOT_Y, AXLE_Z - TAB_SLOT_Z, CUT)
+    # the servo, the flipper's hinge hub and the horn sit right above the motor can
+    s -= slab(0, BAY_X, HOUSE_REAR + WALL + RAMP, WELL_Y, SERVO_BOT - FIT, CUT)
     for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY):
-        s -= bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, CLAMP_TOP) * bd.Cylinder(SCREW_PILOT / 2, 2 * SCREW_L - CLAMP_TOP)
+        tip = bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, HOUSE_Z0 + CLAMP_SINK + CLAMP_SCREW_L)
+        s -= tip * bd.Cylinder(SCREW_PILOT / 2, CLAMP_SCREW_L + WALL, align=UNDER) + tip * bd.Sphere(SCREW_PILOT / 2)
     return s
 
 
 def _clamp_blank(grow=0.0):
-    """Outline of the plate that closes the motor pocket from below: a full-width bar with a lug fore and aft."""
-    x0 = MOTOR_X - MOTOR_BACK - FIT - MOTOR_WALL - grow
-    hw, lug = MOTOR_W / 2 - FIT / 2 + grow, CLAMP_SCREW_DY + CLAMP_LUG_W / 2 + grow
-    hx = CLAMP_LUG_W / 2 + grow
-    s = slab(x0, HOUSE_X + (CUT if grow else 0), AXLE_Y - hw, AXLE_Y + hw, HOUSE_Z0 - grow, AXLE_Z - MOTOR_H / 2 - FIT / 2 + grow)
-    return s + slab(CLAMP_SCREW_X - hx, CLAMP_SCREW_X + hx, AXLE_Y - lug, AXLE_Y + lug, HOUSE_Z0 - grow, CLAMP_TOP + grow)
+    """Outline of the flat plate that closes the motor pocket from below, open to the rear and outboard."""
+    x0 = MOTOR_X - MOTOR_BACK - FIT - WALL - grow
+    x1, y0 = (HOUSE_X + WALL, HOUSE_REAR - WALL) if grow else (HOUSE_X, HOUSE_REAR)
+    y1 = AXLE_Y + CLAMP_HALF_Y + grow
+    s = slab(x0, x1, y0, y1, HOUSE_Z0 - grow, CLAMP_TOP)
+    return s if grow else round_edges(s, CLAMP_R, lambda e: along_z(e) and e.center().X < x0 + FIT and e.center().Y > AXLE_Y)
 
 
 def motor_clamp_r():
-    s = _clamp_blank() & _house_profile(-CUT, CUT) + slab(0, HOUSE_X, AXLE_Y, 0, HOUSE_Z0, CUT)
+    """Belly plate under one gearmotor; its rear end carries on the round of the housing."""
+    s = round_edges(_clamp_blank(), CLAMP_EASE, lambda e: abs(e.center().Z - CLAMP_TOP) < EPS
+                    and e.center().X < HOUSE_X - FIT and e.center().Y > HOUSE_REAR + FIT)
+    s &= _house_profile(-CUT, CUT) + slab(0, HOUSE_X, AXLE_Y, 0, HOUSE_Z0, CUT)
     for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY):
         s -= bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, 0) * bd.Cylinder(SCREW_CLR / 2, CUT)
-        s -= bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, 0) * bd.Cylinder(HEAD_CLR_R, 2 * (HOUSE_Z0 + CLAMP_SINK))
+        sink = bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, HOUSE_Z0 + CLAMP_SINK) * bd.Cylinder(SINK_R, 2 * CLAMP_SINK, align=UNDER)
+        s -= bd.fillet(sink.edges().group_by(bd.Axis.Z)[-1], NOTCH_R - EPS)
     return s
 
 
 def _half_bosses(s):
     """Screw bosses and pilots of the lids and the side plate."""
     bay = slab(0, SIDE_X, WELL_Y, TUB_FRONT, HOUSE_Z0, CUT)
+    h = BOSS_OD / 2
     side, top = (*PLATE_SCREWS, *GUARD_SCREWS), (*LID_SCREWS, *PAD_SCREWS)
     for y, z in side:
-        s += _under_lid(rod_x(BOSS_OD / 2, SIDE_X - SCREW_L, SIDE_X, y, z)) & bay
+        s += _under_lid(slab(SIDE_X - SCREW_L, SIDE_X, y - h, y + h, HOUSE_Z0, CUT)) & bay
     for x, y in top:
-        s += _under_lid(normal_rod(BOSS_OD / 2, x, y, 0, SCREW_L + WALL)) & bay
+        lean = SCREW_L * math.sin(math.radians(lid_slope(y)))       # the screws lean back with the lid
+        s += _under_lid(slab(x - h, x + h, y - h - lean, TUB_FRONT if (x, y) in PAD_SCREWS else y + h, HOUSE_Z0, CUT)) & bay
     for y, z in side:
-        s -= rod_x(SCREW_PILOT / 2, SIDE_X - SCREW_L + WALL / 2, SIDE_X + WALL, y, z)
+        s -= pilot_x(SIDE_X - SCREW_L + WALL, SIDE_X + WALL, y, z)
     for x, y in top:
         s -= normal_rod(SCREW_PILOT / 2, x, y, SKIN, SCREW_L + FIT)
+        s -= on_lid(x, y, -SCREW_L - FIT) * bd.Sphere(SCREW_PILOT / 2)
     return s
 
 
@@ -203,15 +286,20 @@ def _half_ear(s):
     return s - slab(BAY_X - WALL, BAY_X + 2 * WALL, y - HEAD_CLR_R, y + HEAD_CLR_R, HINGE_Z - HEAD_CLR_R, CUT)
 
 
-def _fence(at, length, width):
-    """Low printed frame round a pack lying lengthwise on the floor, notched at both ends for its leads."""
-    x, y, _ = at
-    hx, hy = width / 2 + PACK_FIT, length / 2 + PACK_FIT
-    t, z0 = FENCE_T, FLOOR_Z - FLOOR_T / 2
-    s = slab(x - hx - t, x + hx + t, y - hy - t, y + hy + t, z0, FLOOR_Z + FENCE_H)
-    s -= slab(x - hx, x + hx, y - hy, y + hy, FLOOR_Z, CUT)
-    s -= slab(x - width / 4, x + width / 4, -CUT, CUT, FLOOR_Z, CUT)
-    return s & slab(-SIDE_X, SIDE_X, WELL_Y, TUB_FRONT, HOUSE_Z0, CUT)
+def _at_lid(e):
+    """An upright corner that ends under a lid."""
+    top = max((e.position_at(0), e.position_at(1)), key=lambda p: p.Z)
+    return EAR_FRONT - EPS < top.Y < TUB_FRONT and lid_top(top.Y) - top.Z < SKIN + WALL / 2
+
+
+def _battery_walls():
+    """Two low walls on the battery's open sides: one along it, one in front of it."""
+    x = BAT[0] + BAT_W / 2 + PACK_GAP
+    y = BAT[1] + BAT_L / 2 + PACK_GAP
+    z0, z1 = FLOOR_Z - FLOOR_T / 2, FLOOR_Z + PACK_WALL_H
+    y0, y1 = LID_REAR_Y + BOSS_OD / 2 + PACK_WALL_GAP, y - PACK_WALL_GAP
+    x1 = -(INNER_X + BOSS_OD / 2 + PACK_WALL_GAP)
+    return slab(x, x + PACK_WALL_T, y0, y1, z0, z1) + slab(-SIDE_X + WALL / 2, x1, y, y + PACK_WALL_T, z0, z1)
 
 
 def _bought():
@@ -224,28 +312,39 @@ def _bought():
     screws = [bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, 0) * bd.Cylinder(SCREW_PILOT / 2, SCREW_L * 3)
               for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY)]
     clamp = motor_clamp_r()
-    return [pack(BAT, BAT_L, BAT_W, BAT_H), pack(ESC, ESC_L, ESC_W, ESC_H), motor, mirror_x(motor), case, ears,
+    # the mouth of the motor pocket: a filler would end in a feather edge there
+    mouth = slab(BAY_X - NOTCH_R, BAY_X, AXLE_Y - MOTOR_W / 2 - WALL, AXLE_Y + MOTOR_W / 2 + WALL, SERVO_BOT, SERVO_TOP)
+    return [mouth, mirror_x(mouth), pack(BAT, BAT_L, BAT_W, BAT_H), pack(ESC, ESC_L, ESC_W, ESC_H), motor, mirror_x(motor), case, ears,
             clamp, mirror_x(clamp), *screws, *(mirror_x(q) for q in screws)]
 
 
 def chassis():
     half = _half_ear(_half_bosses(_half_tub()))
-    half -= slab(0, SERVO_H / 2 - SERVO_X + 2 * FIT, HOUSE_REAR + WALL, WELL_Y, SERVO_BOT - FIT, SERVO_TOP)
     s = half + mirror_x(half)
     # servo cradle: a rib under the case and a post behind the front mounting ear
     x1 = TAB_X
-    x0 = x1 - SCREW_L + TAB_T - WALL / 2
+    x0 = x1 - SCREW_L + TAB_T - WALL
     y1 = SERVO_Y + SERVO_L / 2
     z0 = FLOOR_Z - FLOOR_T / 2
     s += slab(-WALL, WALL, HOUSE_REAR + WALL / 2, y1, z0, SERVO_BOT)
+    s -= slab(-2 * WALL, 2 * WALL, *CRADLE_GAP_Y, FLOOR_Z, SERVO_BOT - 2 * WALL)      # wires pass under the servo
     s += slab(x0, x1, y1 + FIT, SERVO_Y + TAB_HALF, z0, SERVO_TOP - WALL)
-    s -= rod_x(SCREW_PILOT / 2, x0 + WALL / 2, x1 + WALL, SERVO_Y + TAB_HOLE, HINGE_Z)
-    s += _fence(BAT, BAT_L, BAT_W) + _fence(ESC, ESC_L, ESC_W)
+    s -= pilot_x(x0 + BOSS_OD / 2, x1 + WALL, SERVO_Y + TAB_HOLE, HINGE_Z)
+    s += _battery_walls()
     # the front wall and the bay walls stay clear of the arm's ribs
     gap = [(y, z - RUN) for y, z in ARM_UNDER[:4]]
     s -= poly_yz([*gap, (gap[-1][0], CUT), (gap[0][0], CUT)], -BAY_X, BAY_X)
     # wires cross the channel through the bay walls
-    return soften(s - slab(-BAY_X - 2 * WALL, BAY_X + 2 * WALL, WIRE_Y0, WIRE_Y1, FLOOR_Z + WALL, WIRE_Z1), _bought())
+    s -= slab(-BAY_X - 2 * WALL, BAY_X + 2 * WALL, WIRE_Y0, WIRE_Y1, FLOOR_Z + WALL, WIRE_Z1)
+    s = soften(round_posts(s), _bought(), trimmed=lambda e: along_z(e) and _at_lid(e))
+    line = lid_line(SKIN, EAR_FRONT, TUB_FRONT + WALL)        # corner fillers stop under the lids
+    over = poly_yz([*line, (line[-1][0], CUT), (line[0][0], CUT)], LID_X0, CUT)
+    s -= over + mirror_x(over)
+    # the front posts end in an acute rim against the steep front of the lids: blunt it
+    y0 = PLATE_SCREWS[0][0] - BOSS_OD / 2
+    s = s.solids()[0]
+    rims = [e for e in s.edges() if along_x(e) and abs(e.center().Y - y0) < EPS and e.center().Z > FLOOR_Z + NOTCH_R + EPS]
+    return s.chamfer(RIM_CUT, None, rims) if rims else s
 
 
 # ------------------------------------------------------------------------------------------------------- flipper

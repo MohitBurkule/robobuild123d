@@ -32,14 +32,14 @@ def bought(pid, kind, catalog, at, rot, **kw):
     parts.append({"id": pid, "kind": kind, "catalog": catalog, "at": r4(at), "rot": r4(rot), **kw})
 
 
-def screw(fid, size, at, dir_, through, into, grip, head="button", **kw):
+def screw(fid, size, at, dir_, through, into, grip, head="button", sink=0.0, **kw):
     length = float(size.split("x")[1])
     fasteners.append({
         "id": fid, "designation": size, "material": "steel", "at": r4(at), "dir": r4(dir_), "through": through,
         "threads_into": into, "tool": "hex1.3" if head == "button" else "hex1.5", "removable": True, "head": head,
         "hole": {"d": 2.0, "length": length, "head": head, "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3,
-                 "clearance_d": P.SCREW_CLR, "into": "tapped", "side": "both", "cbore_d": 3.9, "cbore_depth": 0.0,
-                 "grip": round(grip, 3), "tap_d": P.SCREW_PILOT, "thread_depth": round(length - grip, 3)}, **kw})
+                 "clearance_d": P.SCREW_CLR, "into": "tapped", "side": "both", "cbore_d": 2 * (P.SINK_R if sink else P.HEAD_CLR_R), "cbore_depth": sink,
+                 "grip": round(grip + sink, 3), "tap_d": P.SCREW_PILOT, "thread_depth": round(length - grip, 3)}, **kw})
 
 
 def join(a, b, method, reason, **kw):
@@ -79,13 +79,13 @@ for s, t in SIDES:
     made(f"tyre_{t}", "wheel", "rubber", "cots", BLACK, f"grooved black tyre ({t})", parent=f"hub_{t}",
          tyre_of=f"hub_{t}", rotates_with=f"wheel_{t}", stock="27 x 12.5 mm rubber tyre, 19.8 mm seat")
     bought(f"motor_{t}", "motor", P.MOTOR_ID, (s * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180),
-           retained="pocket")
+           retained="press_fit")
     made(f"motor_clamp_{t}", "structure", PETG, "fdm", BLUE, f"belly plate that clamps the gearmotor in its pocket ({t})",
          print_orientation="-z")
-    join(f"motor_{t}", "chassis", "interlock", "Gearmotor lies in a box pocket with an end stop; the pocket walls take the drive "
+    join(f"motor_{t}", "chassis", "interlock", "Gearmotor lies in a box pocket; the pocket walls take the drive "
          "torque", mechanical_key=True)
-    join(f"motor_{t}", f"motor_clamp_{t}", "interlock", "Belly plate with two M2 screws holds the gearmotor up in its pocket",
-         mechanical_key=True)
+    join(f"motor_{t}", f"motor_clamp_{t}", "press_fit", "Two M2 screws squeeze the gearmotor between the belly plate and the pocket "
+         "roof", interference_mm=0.05, mechanical_key=True)
     join(f"hub_{t}", f"motor_{t}", "press_fit", "D-bore of the hub pressed on the motor's 3 mm D-shaft; the flat carries "
          "the drive torque", interference_mm=0.05, mechanical_key=True)
     join(f"tyre_{t}", f"hub_{t}", "press_fit", "Rubber tyre stretched over the hub ring", interference_mm=0.2,
@@ -117,26 +117,28 @@ for s, t in SIDES:
               P.PLATE_T)
     for i, dy in enumerate((-P.CLAMP_SCREW_DY, P.CLAMP_SCREW_DY)):
         z = P.HOUSE_Z0 + P.CLAMP_SINK
-        screw(f"s_clamp_{t}{i}", "M2x8", (s * P.CLAMP_SCREW_X, P.AXLE_Y + dy, z), (0, 0, 1), [f"motor_clamp_{t}"], "chassis",
-              P.CLAMP_TOP - z)
+        screw(f"s_clamp_{t}{i}", f"M2x{P.CLAMP_SCREW_L:.0f}", (s * P.CLAMP_SCREW_X, P.AXLE_Y + dy, z), (0, 0, 1), [f"motor_clamp_{t}"], "chassis",
+              P.CLAMP_TOP - z, sink=P.CLAMP_SINK)
 
 # --------------------------------------------------------------------------------------------------- bought-in parts
 bought("servo", "servo", P.SERVO_ID, (P.SERVO_X, P.SERVO_Y, P.HINGE_Z), (90, 0, 90), exposed=True,
        exposed_reason="AWS 65 shows the servo through the open rear window of the housing; the replica keeps it")
 screw("s_servo", "M2x8", (P.TAB_X + P.TAB_T, P.SERVO_Y + P.TAB_HOLE, P.HINGE_Z), (-1, 0, 0), ["servo"], "chassis", P.TAB_T,
-      access_before=["flipper", "lid_r"])
+      access_before=["flipper", "lid_r"],
+      reason="the ears of an SG90-class servo take screws along its output shaft only; the cradle under the case carries the "
+             "lift reaction, the screw only keeps the ear on its post")
 join("servo", "chassis", "screw", "Front ear is screwed to its post, the cradle rib carries the case, and the horn on the hinge axis "
      "holds the rear", mechanical_key=True)
 bought("battery", "battery", P.BATTERY_ID, P.BAT, (0, 0, 90), retained="pocket")
-bought("esc", "esc", P.ESC_ID, P.ESC, (0, 0, 90), retained="pocket")
+bought("esc", "esc", P.ESC_ID, P.ESC, (0, 0, 90), retained="tape")
 sw = PP.switch_pose()
 bought("switch", "switch", P.SWITCH_ID, tuple(sw.position), tuple(sw.orientation), retained="press_fit", tool_free=True,
        marked=True, off_dir=[-1, 0, 0])
 join("switch", "lid_r", "press_fit", "Flange pressed into a printed socket under the lid, lever comes up through a slot",
      interference_mm=0.05, mechanical_key=True)
-join("battery", "chassis", "interlock", "Pack stands in a printed fence; a rib under the lid holds it down",
-     mechanical_key=True)
-join("esc", "chassis", "interlock", "Board lies in a printed fence; a rib under the lid holds it down", mechanical_key=True)
+join("battery", "chassis", "interlock", "Pack stands in a box of low walls, screw posts and the outer wall; a rib under the lid "
+     "holds it down", mechanical_key=True)
+join("esc", "chassis", "tape", "Double-sided foam tape on the bay floor; a rib under the lid holds the board down")
 
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 24, "kind": "power", "slack_mm": 8.0,
@@ -158,7 +160,9 @@ spec = {
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "reference": [{"image": f"reference/wendsleydale.aws{n}.webp", "mask": f"reference/wendsleydale.aws{n}_mask.png",
                    "view": "iso", "approximate": True} for n in (65, 68)],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "sim": SIM, "modules": [{"id": "lid_switch", "root": "lid_r", "parts": ["switch"],
+    "parts": parts, "fasteners": fasteners, "wires": wires, "sim": SIM, "teardown": [
+        {"parts": ["lid_r", "switch"], "dir": [0, 0, 1], "reason": "the switch is pressed into the lid and lifts off with it"}],
+    "modules": [{"id": "lid_switch", "root": "lid_r", "parts": ["switch"],
                                   "note": "the power switch stays pressed in its lid"}],
     "connections": connections, "allow_overlap": overlaps,
 }

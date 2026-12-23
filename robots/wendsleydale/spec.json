@@ -371,7 +371,7 @@
     0.0,
     0.0
    ],
-   "retained": "pocket"
+   "retained": "press_fit"
   },
   {
    "id": "motor_clamp_r",
@@ -640,7 +640,7 @@
     0.0,
     180.0
    ],
-   "retained": "pocket"
+   "retained": "press_fit"
   },
   {
    "id": "motor_clamp_l",
@@ -690,9 +690,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -33.8,
-    2.2,
-    8.55
+    -34.98,
+    2.52,
+    8.65
    ],
    "rot": [
     0.0,
@@ -707,15 +707,15 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     33.8,
-    4.4,
-    4.8
+    6.5,
+    4.9
    ],
    "rot": [
     0.0,
     0.0,
     90.0
    ],
-   "retained": "pocket"
+   "retained": "tape"
   },
   {
    "id": "switch",
@@ -747,9 +747,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    27.5,
-    -15.5,
-    26.9894
+    28.6,
+    -14.9,
+    26.8617
    ],
    "dir": [
     -0.0,
@@ -773,7 +773,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
@@ -785,9 +785,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    36.0,
-    -15.5,
-    26.9894
+    37.2,
+    -14.9,
+    26.8617
    ],
    "dir": [
     -0.0,
@@ -811,7 +811,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
@@ -824,8 +824,8 @@
    "material": "steel",
    "at": [
     20.5,
-    21.0,
-    17.0021
+    22.8,
+    15.9528
    ],
    "dir": [
     -0.0,
@@ -849,7 +849,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
@@ -861,9 +861,9 @@
    "designation": "M2x10",
    "material": "steel",
    "at": [
-    21.0,
-    33.8095,
-    12.544
+    20.5,
+    32.5095,
+    13.3019
    ],
    "dir": [
     -0.0,
@@ -888,7 +888,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.6,
     "tap_d": 1.6,
@@ -900,9 +900,9 @@
    "designation": "M2x10",
    "material": "steel",
    "at": [
-    33.0,
-    33.8095,
-    12.544
+    32.5,
+    32.5095,
+    13.3019
    ],
    "dir": [
     -0.0,
@@ -927,7 +927,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.6,
     "tap_d": 1.6,
@@ -940,7 +940,7 @@
    "material": "steel",
    "at": [
     47.5,
-    32.0,
+    33.2,
     5.4
    ],
    "dir": [
@@ -965,7 +965,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 1.5,
     "tap_d": 1.6,
@@ -1004,7 +1004,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.3,
     "tap_d": 1.6,
@@ -1043,7 +1043,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.3,
     "tap_d": 1.6,
@@ -1081,7 +1081,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 1.5,
     "tap_d": 1.6,
@@ -1090,12 +1090,12 @@
   },
   {
    "id": "s_clamp_r0",
-   "designation": "M2x8",
+   "designation": "M2x12",
    "material": "steel",
    "at": [
     21.5,
-    -42.7,
-    3.5
+    -41.9,
+    5.6
    ],
    "dir": [
     0.0,
@@ -1111,7 +1111,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1119,21 +1119,21 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 9.1
    }
   },
   {
    "id": "s_clamp_r1",
-   "designation": "M2x8",
+   "designation": "M2x12",
    "material": "steel",
    "at": [
     21.5,
-    -25.3,
-    3.5
+    -26.1,
+    5.6
    ],
    "dir": [
     0.0,
@@ -1149,7 +1149,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1157,11 +1157,11 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 9.1
    }
   },
   {
@@ -1169,9 +1169,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -27.5,
-    -15.5,
-    26.9894
+    -28.6,
+    -14.9,
+    26.8617
    ],
    "dir": [
     -0.0,
@@ -1195,7 +1195,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
@@ -1207,9 +1207,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -36.0,
-    -15.5,
-    26.9894
+    -37.2,
+    -14.9,
+    26.8617
    ],
    "dir": [
     -0.0,
@@ -1233,7 +1233,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
@@ -1246,8 +1246,8 @@
    "material": "steel",
    "at": [
     -20.5,
-    21.0,
-    17.0021
+    22.8,
+    15.9528
    ],
    "dir": [
     -0.0,
@@ -1271,7 +1271,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
@@ -1283,9 +1283,9 @@
    "designation": "M2x10",
    "material": "steel",
    "at": [
-    -21.0,
-    33.8095,
-    12.544
+    -20.5,
+    32.5095,
+    13.3019
    ],
    "dir": [
     -0.0,
@@ -1310,7 +1310,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.6,
     "tap_d": 1.6,
@@ -1322,9 +1322,9 @@
    "designation": "M2x10",
    "material": "steel",
    "at": [
-    -33.0,
-    33.8095,
-    12.544
+    -32.5,
+    32.5095,
+    13.3019
    ],
    "dir": [
     -0.0,
@@ -1349,7 +1349,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.6,
     "tap_d": 1.6,
@@ -1362,7 +1362,7 @@
    "material": "steel",
    "at": [
     -47.5,
-    32.0,
+    33.2,
     5.4
    ],
    "dir": [
@@ -1387,7 +1387,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 1.5,
     "tap_d": 1.6,
@@ -1426,7 +1426,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.3,
     "tap_d": 1.6,
@@ -1465,7 +1465,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 4.3,
     "tap_d": 1.6,
@@ -1503,7 +1503,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 1.5,
     "tap_d": 1.6,
@@ -1512,12 +1512,12 @@
   },
   {
    "id": "s_clamp_l0",
-   "designation": "M2x8",
+   "designation": "M2x12",
    "material": "steel",
    "at": [
     -21.5,
-    -42.7,
-    3.5
+    -41.9,
+    5.6
    ],
    "dir": [
     0.0,
@@ -1533,7 +1533,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1541,21 +1541,21 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 9.1
    }
   },
   {
    "id": "s_clamp_l1",
-   "designation": "M2x8",
+   "designation": "M2x12",
    "material": "steel",
    "at": [
     -21.5,
-    -25.3,
-    3.5
+    -26.1,
+    5.6
    ],
    "dir": [
     0.0,
@@ -1571,7 +1571,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1579,11 +1579,11 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 9.1
    }
   },
   {
@@ -1617,7 +1617,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 4.4,
     "cbore_depth": 0.0,
     "grip": 2.5,
     "tap_d": 1.6,
@@ -1626,7 +1626,8 @@
    "access_before": [
     "flipper",
     "lid_r"
-   ]
+   ],
+   "reason": "the ears of an SG90-class servo take screws along its output shaft only; the cradle under the case carries the lift reaction, the screw only keeps the ear on its post"
   }
  ],
  "wires": [
@@ -1705,6 +1706,20 @@
    "r_int_ohm": 0.08
   }
  },
+ "teardown": [
+  {
+   "parts": [
+    "lid_r",
+    "switch"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "the switch is pressed into the lid and lifts off with it"
+  }
+ ],
  "modules": [
   {
    "id": "lid_switch",
@@ -1734,14 +1749,15 @@
    "a": "motor_r",
    "b": "chassis",
    "method": "interlock",
-   "reason": "Gearmotor lies in a box pocket with an end stop; the pocket walls take the drive torque",
+   "reason": "Gearmotor lies in a box pocket; the pocket walls take the drive torque",
    "mechanical_key": true
   },
   {
    "a": "motor_r",
    "b": "motor_clamp_r",
-   "method": "interlock",
-   "reason": "Belly plate with two M2 screws holds the gearmotor up in its pocket",
+   "method": "press_fit",
+   "reason": "Two M2 screws squeeze the gearmotor between the belly plate and the pocket roof",
+   "interference_mm": 0.05,
    "mechanical_key": true
   },
   {
@@ -1786,14 +1802,15 @@
    "a": "motor_l",
    "b": "chassis",
    "method": "interlock",
-   "reason": "Gearmotor lies in a box pocket with an end stop; the pocket walls take the drive torque",
+   "reason": "Gearmotor lies in a box pocket; the pocket walls take the drive torque",
    "mechanical_key": true
   },
   {
    "a": "motor_l",
    "b": "motor_clamp_l",
-   "method": "interlock",
-   "reason": "Belly plate with two M2 screws holds the gearmotor up in its pocket",
+   "method": "press_fit",
+   "reason": "Two M2 screws squeeze the gearmotor between the belly plate and the pocket roof",
+   "interference_mm": 0.05,
    "mechanical_key": true
   },
   {
@@ -1853,15 +1870,14 @@
    "a": "battery",
    "b": "chassis",
    "method": "interlock",
-   "reason": "Pack stands in a printed fence; a rib under the lid holds it down",
+   "reason": "Pack stands in a box of low walls, screw posts and the outer wall; a rib under the lid holds it down",
    "mechanical_key": true
   },
   {
    "a": "esc",
    "b": "chassis",
-   "method": "interlock",
-   "reason": "Board lies in a printed fence; a rib under the lid holds it down",
-   "mechanical_key": true
+   "method": "tape",
+   "reason": "Double-sided foam tape on the bay floor; a rib under the lid holds the board down"
   }
  ],
  "allow_overlap": [

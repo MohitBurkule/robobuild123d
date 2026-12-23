@@ -23,6 +23,8 @@ CUT = 100.0         # "through everything" length for cutting tools
 R_IN = 1.2          # inside corner fillet
 NOTCH_R = 1.05      # rounding of every inside corner of the tub
 NOTCH_END = 0.05    # share of an edge skipped at each end when its faces are probed
+RIM_CUT = 0.5       # blunts acute rims
+POST_R = 0.6        # outside corners of the uprights on the tub floor
 NOTCH_TURN = 25.0   # deg, edges that turn less are left alone
 
 # -------------------------------------------------------------------------------------------------- side plates
@@ -68,25 +70,32 @@ SHAFT_FLAT = 1.0    # axis to the D flat
 MOTOR_WALL = 1.2
 DRIVE_RAD_S = 104.7 # 1000 rpm
 DRIVE_NM = 0.02     # stall torque at the wheel, estimate for a 10 mm gearmotor
-CLAMP_TOP = 6.5     # clamp plate lugs, screwed up into the housing from below
+CLAMP_TOP = AXLE_Z - MOTOR_H / 2   # belly plate under the gearmotor, screwed up into the housing
 CLAMP_SCREW_X = 21.5
-CLAMP_SCREW_DY = 8.7
-CLAMP_LUG_W = 7.0
-CLAMP_SINK = 1.5    # screw heads sit this deep in the belly
+CLAMP_SCREW_DY = 7.9
+CLAMP_HALF_Y = 11.7
+CLAMP_SCREW_L = 12.0
+CLAMP_SINK = 3.6    # screw heads sit this deep in the belly
+CLAMP_R = 2.0       # corner radius of the plate
+TAB_SLOT_Y, TAB_SLOT_Z = MOTOR_W / 3, MOTOR_H / 3     # half size of the wire slot in the stop behind the can
+CORNER_IN = 0.3     # how far the upright corner reliefs sit inside the pocket walls
+CLAMP_EASE = 1.4    # rounded top rim, clears the rounded corner of its recess
 HEAD_CLR_R = 2.2
-CLAMP_BOSS_Z = 13.0
+SINK_R = 2.8        # sunk head bore, wide enough for a rounded floor corner
 
 # ------------------------------------------------------------------------------------------------- rear housing
-HOUSE_X = 26.0
+HOUSE_X = 27.2
 HOUSE_REAR = -47.0
 HOUSE_Z0 = 2.0
 HOUSE_TOP = 32.6
 EAR_X0 = 16.8       # ears either side of the flipper root
 EAR_FRONT = -27.6
-HOUSE_R_LOW = 8.0
+HOUSE_R_LOW = 3.5
 HOUSE_R_TOP = 7.0
-WINDOW_Z = 18.0     # sill of the rear window the flipper root swings into
-RAMP = 5.0          # ledge inside the sill, falls 45 deg toward the servo
+WINDOW_Z = 18.9     # sill of the rear window the flipper root swings into
+RAMP = AXLE_Y - MOTOR_W / 2 - MOTOR_WALL - HOUSE_REAR - WALL    # ledge inside the sill, falls 45 deg, ends at the motor pockets
+
+CRADLE_GAP_Y = (-32.0, -22.0)   # wire doorway in the rib under the servo
 
 # ----------------------------------------------------------------------------------------- hinge, servo, flipper
 HINGE_Y = -34.0
@@ -201,11 +210,14 @@ def lid_slope(y):
 
 
 # Lid screws (x, y): two at the rear, one at the inner front corner, two in the orange pad (AWS 68)
-LID_SCREWS = ((27.5, -15.5), (36.0, -15.5), (20.5, 21.0))
-PAD_SCREWS = ((21.0, 32.5), (33.0, 32.5))
+INNER_X = 20.5                          # front screws beside the arm
+PAD_SCREWS = ((INNER_X, 31.2), (32.5, 31.2))
+# (the lid screws follow the guard screws below)
 # Side plate screws (y, z) besides the two through the guard and the one into the fender
-PLATE_SCREWS = ((32.0, 5.4),)
+PLATE_SCREWS = ((33.2, 5.4),)
 GUARD_SCREWS = tuple(on_circle(AXLE_Y, AXLE_Z, GUARD_R, s * GUARD_A) for s in (1, -1))
+LID_REAR_Y = GUARD_SCREWS[0][0]         # rear lid screws share their columns with the guard screws
+LID_SCREWS = ((HOUSE_X - WALL + BOSS_OD / 2, LID_REAR_Y), (37.2, LID_REAR_Y), (INNER_X, 22.8))
 FEND_SCREWS = (on_circle(AXLE_Y, AXLE_Z, (FEND_R0 + FEND_R1) / 2, FEND_SCREW_A),)
 FEND_PEG = on_circle(AXLE_Y, AXLE_Z, (FEND_R0 + FEND_R1) / 2, FEND_PEG_A)
 
@@ -221,12 +233,14 @@ TEE_HOLLOW = ((TEE_Y0 + SKIN, 0.0), (TEE_Y1 - SKIN * 2, 0.0), (TEE_Y0 + SKIN, TE
 # --------------------------------------------------------------------------------------------------- electronics
 BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
 ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
-FENCE_H = 5.0                            # printed fence that locates the battery and the ESC on the floor
-FENCE_T = 1.2
-PACK_FIT = 0.4                           # side gap round the packs, so their square corners clear the rounded fence
-PACK_LIFT = 0.15                         # the packs sit on tape
-BAT = (-33.8, 2.2, FLOOR_Z + PACK_LIFT + BAT_H / 2)
-ESC = (33.8, 4.4, FLOOR_Z + PACK_LIFT + ESC_H / 2)
+PACK_LIFT = 0.25                         # the packs sit on double-sided foam tape
+PACK_GAP = 0.42                          # clears the rounded feet of the walls round it
+PACK_WALL_H = 6.0                        # low walls that box the battery against the rear posts and the outer wall
+PACK_WALL_T = 1.6
+PACK_WALL_GAP = 2.6                      # free space between those walls and the posts beside them
+BAT = (-(SIDE_X - WALL - PACK_GAP - BAT_W / 2), LID_REAR_Y + BOSS_OD / 2 + PACK_GAP + BAT_L / 2,
+       FLOOR_Z + PACK_LIFT + BAT_H / 2)
+ESC = (33.8, 6.5, FLOOR_Z + PACK_LIFT + ESC_H / 2)
 KEEP_T = 1.8                             # ribs under the lids that hold them down
 KEEP_L = 12.0
 KEEP_Y = 9.0
