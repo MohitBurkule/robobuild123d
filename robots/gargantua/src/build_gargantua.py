@@ -7,6 +7,8 @@ Proportions are read off the AWS 65 top photo with the body width as the scale (
 import math
 
 import build123d as bd
+from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+from OCP.TopAbs import TopAbs_IN
 
 from robot.cad.holes import hole_tool
 from robot.shapes import round_inside
@@ -98,7 +100,7 @@ SHELF_T = 1.15
 WIRE_GAP = 2.4               # half width of the lead channel between the gearmotor backs
 RIB_REAR = 13.5             # rear rib from the can back; the corner screw column is the other stop
 SHELF_REAR = 7.0             # shelf stops this far behind the axle
-BACK_STOP_W, BACK_STOP_H = 6.0, 5.0   # block between the two can backs: they cannot slide inboard
+BACK_STOP_W, BACK_STOP_H = 6.0, 3.5   # block between the two can backs, below their lead stubs
 RX_NOTCH = (3.4, -50.3, 1.2)  # room for the receiver leads: beside the board, rear end, roof left above
 RX_Y = AXLE_Y - 2.4
 RX_Z = AXLE_Z + N20_H / 2 + CORNER_GAP + SHELF_T + SNUG + RX[2] / 2
@@ -108,18 +110,24 @@ SW_AT = (0.0, -17.0, Z_TOP - SW_SINK - SW[2] / 2)
 SW_RECESS = (18.0, 8.0)
 
 # ---------------------------------------------------------------- hatch and screws
-HATCH_X, HATCH_Y0, HATCH_Y1 = 26.0, -56.0, -28.0
+HATCH_X, HATCH_Y0, HATCH_Y1 = 26.0, -56.0, -28.8
 HATCH_H = 2.0
-HATCH_FINGER = (4.5, 7.5)    # x range of the two ribs that hold the receiver down and back
-HATCH_SKIN = 1.4
+HATCH_FINGER = (4.0, 8.0)    # x range of the two ribs that hold the receiver back; the hatch itself holds it down
+FINGER_GAP = 0.6             # room for the round at the finger root
 HATCH_LUG_R = 2.6
 HATCH_LUG_H = 0.8
+HATCH_LUG_OUT = 1.8          # screw axis outside the plate edge
+HATCH_BLEND = 1.4            # lug to plate corner, in plan
+HATCH_HEAD_ROOM = 2.05       # flat round the screw axis for the head
 OPEN_X, OPEN_Y0, OPEN_Y1 = 23.6, BODY_REAR + WALL + 1.4, -32.6
-HATCH_SCREWS = ((HATCH_X / 2 + 1.6, -53.6), (-HATCH_X / 2 - 1.6, -53.6), (0.0, HATCH_Y1 + 1.4))
+HATCH_SCREWS = ((HATCH_X / 2 + HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R), (-HATCH_X / 2 - HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R),
+                (0.0, HATCH_Y1 + HATCH_LUG_OUT))
 SCREW, SHORT_SCREW = "M2x6", "M2x4"
 INSERT_L = 3.0
+INSERT_HOLE_R = 1.6
 BOSS_R = 3.2
 BOSS_H = INSERT_L + 1.8
+HATCH_BOSS_H = INSERT_L + 0.7   # shorter than the hole: open below, so no thin floor and no blind corner
 BASE_SCREW_REAR, BASE_SCREW_FRONT = (26.7, -52.4), (24.5, 1.7)   # the front pair is reached through the ring's windows
 BASE_SCREWS = tuple((sx * x, y) for x, y in (BASE_SCREW_REAR, BASE_SCREW_FRONT) for sx in (1, -1))
 
@@ -165,27 +173,43 @@ def one(shape):
     return shape.solids().sort_by(bd.SortBy.VOLUME)[-1]
 
 
-def is_inside_corner(solid, edge, probe=0.2):
-    """More than half of a small circle round the middle of the edge is material."""
-    m, t = edge.position_at(0.5), edge.tangent_at(0.5)
-    ring = bd.Plane(origin=m, z_dir=t) * bd.PolarLocations(probe, RING_PROBES, start_angle=7)
-    return sum(solid.is_inside(p.position) for p in ring) > RING_PROBES * 0.6
+def inside_corners(solid, probe=0.2):
+    """Edges with more than half of a small circle round their middle in material."""
+    probe_solid = BRepClass3d_SolidClassifier(solid.wrapped)   # one classifier for all probes: building it is the slow part
+
+    def filled(p):
+        probe_solid.Perform(p.to_pnt(), 1e-6)
+        return probe_solid.State() == TopAbs_IN
+
+    def is_corner(e):
+        ring = bd.Plane(origin=e.position_at(0.5), z_dir=e.tangent_at(0.5)) * bd.PolarLocations(probe, RING_PROBES, start_angle=7)
+        return sum(filled(p.position) for p in ring) > RING_PROBES * 0.6
+
+    return [e for e in solid.edges() if is_corner(e)]
 
 
 def soften(solid, keep=lambda e: True):
-    """Round every inside corner to FILLET_R where the neighbouring faces leave room for it."""
-    todo = [e for e in solid.edges() if e.length > FILLET_R and keep(e) and is_inside_corner(solid, e)]
-    for e in todo:
-        for r in (FILLET_R, FILLET_R / 2):
-            near = [x for x in solid.edges() if (x.position_at(0.5) - e.position_at(0.5)).length < 1e-3]
-            try:
-                out = solid.fillet(r, near) if near else solid
-            except Exception:  # OCC refuses some corners where three ribs meet
-                continue
+    """Round every inside corner to FILLET_R where the neighbouring faces leave room for it.
+
+    One kernel call for all of them; when it refuses, the set is halved until only the impossible corners are left out.
+    """
+    def round_set(s, marks):
+        near = [e for e in s.edges() if min((e.position_at(0.5) - m).length for m in marks) < 1e-3]
+        if not near:
+            return s
+        try:
+            out = s.fillet(FILLET_R, near)
             if out.is_valid and len(out.solids()) == 1:
-                solid = one(out)
-                break
-    return solid
+                return one(out)
+        except Exception:  # OCC refuses some corners where three ribs meet
+            pass
+        if len(marks) == 1:
+            return s
+        half = len(marks) // 2
+        return round_set(round_set(s, marks[:half]), marks[half:])
+
+    marks = [e.position_at(0.5) for e in inside_corners(solid) if e.length > FILLET_R and keep(e)]
+    return round_set(solid, marks) if marks else solid
 
 
 # ---------------------------------------------------------------- screws: (id, at, axis, through, threads_into, head, kwargs)
@@ -225,14 +249,30 @@ def shell():
 def motor_cradles():
     """Per side: a shelf over the gearmotors (it also carries the receiver) and the partition ahead of them."""
     top = AXLE_Z + N20_H / 2 + CORNER_GAP
-    y0, y1 = BODY_REAR + WALL, PART_Y + RIB / 2
+    y1 = PART_Y + RIB / 2
     half = BODY_W / 2 - WALL
     x_in = N20_X - N20_BACK
     shelf = span(x_in + WIRE_GAP, half, AXLE_Y - SHELF_REAR, y1, top, top + SHELF_T)
     wall = span(x_in + WIRE_GAP, half, PART_Y - RIB / 2, y1, RIB_Z, top + SHELF_T)
-    x = x_in + RIB_REAR
-    stops = span(x, x + RIB, y0, AXLE_Y - N20_W / 2 - CORNER_GAP, RIB_Z, top + SHELF_T)
-    s = shelf + wall + stops
+    s = shelf + wall
+    return s + s.mirror(bd.Plane.YZ)
+
+
+def flared(width, reach):
+    """Rib outline from inside the rear wall to y = reach, rounded out into the wall's inner face."""
+    face, foot = BODY_REAR + WALL, width + 4 * FILLET_R
+    root = bd.Pos(0, face - WALL / 4) * bd.Rectangle(foot, WALL / 2)
+    s = root + bd.Pos(0, (face + reach) / 2) * bd.Rectangle(width, reach - face + SNUG, align=(MID, MID))
+    corner = [v for v in s.vertices() if abs(v.Y - face) < SNUG and abs(v.X) < foot / 2 - SNUG]
+    return bd.fillet(corner, FILLET_R)
+
+
+def rear_stops():
+    """Per side: the rib that keeps the gearmotor from sliding back, rooted in the rear wall and the shelf."""
+    x, top = N20_X - N20_BACK + RIB_REAR, AXLE_Z + N20_H / 2 + CORNER_GAP + SHELF_T / 2
+    reach = AXLE_Y - N20_W / 2 - CORNER_GAP
+    plan, side = flared(RIB, reach), flared(top - RIB_Z, reach)
+    s = bd.Pos(x + RIB / 2, 0, 0) * bd.extrude(plan, Z_TOP) & bd.Pos(0, 0, (top + RIB_Z) / 2) * bd.Rot(0, -90, 0) * bd.extrude(side, BODY_W, both=True)
     return s + s.mirror(bd.Plane.YZ)
 
 
@@ -281,6 +321,13 @@ def rx_notches():
     return n + n.mirror(bd.Plane.YZ)
 
 
+def ball_end(at):
+    """Round end of the insert bore, in place of a sharp shoulder; the screw tip runs free in it."""
+    hole = next(c for i, _, c, _, _ in fasteners() if i == f"base{BASE_SCREWS.index(at)}")
+    bore = next(f for f in hole.faces() if f.geom_type == bd.GeomType.CYLINDER and abs(f.radius - INSERT_HOLE_R) < SNUG)
+    return bd.Pos(*at, bore.bounding_box().max.Z) * bd.Sphere(INSERT_HOLE_R)
+
+
 def column(at):
     """Screw column for the belly plate, grown out to the two walls of its corner so no sliver gap is left."""
     x, y = abs(at[0]), at[1]
@@ -290,12 +337,17 @@ def column(at):
     return c if at[0] > 0 else c.mirror(bd.Plane.YZ)
 
 
+def motor_pad():
+    """Thick spot under the weapon motor that runs into the thinner roof with a FILLET_R round."""
+    z, step = Z_TOP - MOTOR_PAD, MOTOR_PAD - (Z_TOP - Z_ROOF)
+    r = WM_BOLT_X + WIRE_GAP + math.sqrt(FILLET_R ** 2 - (FILLET_R - step) ** 2)
+    return post(r, (0, 0), z, Z_TOP - EDGE_R) - bd.Pos(0, 0, Z_ROOF - FILLET_R) * bd.Torus(r, FILLET_R)
+
+
 def frame():
     """Shell with everything a screw or bearing sits in; rounded first, while its corners are still simple."""
-    shelf_top = AXLE_Z + N20_H / 2 + CORNER_GAP + SHELF_T
-    bosses = [post(BOSS_R, p, shelf_top if p[1] < AXLE_Y else Z_TOP - BOSS_H, Z_TOP - EDGE_R) for p in HATCH_SCREWS]
-    pad = post(WM_BOLT_X + WIRE_GAP, (0, 0), Z_TOP - MOTOR_PAD, Z_TOP - EDGE_R)
-    inner = bd.Part() + [pad, *bosses, *[column(p) for p in BASE_SCREWS]]
+    bosses = [post(BOSS_R, p, Z_TOP - HATCH_BOSS_H, Z_TOP - EDGE_R) for p in HATCH_SCREWS]
+    inner = bd.Part() + [motor_pad(), rear_stops(), *bosses, *[column(p) for p in BASE_SCREWS]]
     s = shell() + (inner & prism(outline(WALL / 2), Z_FLOOR, Z_TOP))
     return soften(round_inside(one(s), FILLET_R))
 
@@ -308,8 +360,8 @@ def opening():
 def tub():
     ribs = bd.Part() + [motor_cradles(), battery_pocket(), esc_pocket(), switch_boss()]
     s = frame() + (ribs & prism(outline(WALL / 2), Z_FLOOR, Z_TOP))
-    s = one(s)
-    s -= [opening(), axle_slots(), *switch_cut(), rx_notches(), bearing_seat(), lock_hole()]
+    s = soften(one(s), lambda e: abs(e.position_at(0.5).Z - Z_ROOF) < SNUG)
+    s -= [*[ball_end(p) for p in BASE_SCREWS], opening(), axle_slots(), *switch_cut(), rx_notches(), bearing_seat(), lock_hole()]
     return one(drill(s, "hatch", "base", "wm"))
 
 
@@ -321,17 +373,38 @@ def base_plate():
     return one(drill(soften(one(s)) + stop - lock_hole(), "base"))
 
 
+def hatch_plan(y, ly):
+    """Plate and three screw lugs in one outline, with the corners between them rounded."""
+    plate = bd.Pos(0, y) * bd.Rectangle(HATCH_X, ly)
+    plan = plate
+    for x, yl in HATCH_SCREWS:
+        # a finger with a round end, running from inside the plate out to the screw
+        root = (0, yl) if x else (0, y)
+        length, turn = math.hypot(x - root[0], yl - root[1]), 0 if x else 90
+        plan += bd.Pos((x + root[0]) / 2, (yl + root[1]) / 2, 0) * bd.Rot(0, 0, turn) * bd.SlotCenterToCenter(length, 2 * HATCH_LUG_R)
+    plan = plan.clean()
+    side, front = (HATCH_X / 2, HATCH_Y0 + 2 * HATCH_LUG_R), (HATCH_LUG_R, HATCH_Y1)
+    inner = [v for v in plan.vertices() if any(math.dist((abs(v.X), v.Y), c) < SNUG for c in (side, front))]
+    return bd.fillet(inner, HATCH_BLEND)
+
+
+def hatch_panel():
+    """The raised middle: it stops short of the three screw heads, rounded where it meets the rim."""
+    x, y1 = HATCH_SCREWS[0][0] - HATCH_HEAD_ROOM - FILLET_R, HATCH_SCREWS[-1][1] - HATCH_HEAD_ROOM - FILLET_R
+    p = span(-x, x, HATCH_Y0, y1, Z_TOP, Z_TOP + HATCH_H)
+    return bd.fillet(p.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], HATCH_LUG_R)
+
+
 def hatch():
     y, ly = (HATCH_Y0 + HATCH_Y1) / 2, HATCH_Y1 - HATCH_Y0
-    under = Z_TOP + HATCH_H - HATCH_SKIN
-    s = slab((HATCH_X, ly, HATCH_H), (0, y), Z_TOP)
-    s += [post(HATCH_LUG_R, p, Z_TOP, Z_TOP + HATCH_LUG_H) for p in HATCH_SCREWS]
-    s = soften(one(s))
-    s -= span(-OPEN_X / 2, OPEN_X / 2, OPEN_Y0, OPEN_Y1, Z_BASE, under)
-    x0, x1 = HATCH_FINGER
-    top, front = RX_Z + RX[2] / 2 + SNUG, RX_Y + RX[1] / 2 + SNUG
-    finger = span(x0, x1, front, OPEN_Y1 - SNUG, RX_Z, under) + span(x0, x1, OPEN_Y0 + SNUG, front, top, under)
-    return one(drill(s + finger + finger.mirror(bd.Plane.YZ), "hatch"))
+    rim = Z_TOP + HATCH_LUG_H
+    s = one(prism(hatch_plan(y, ly), Z_TOP, rim) + hatch_panel())
+    foot = [e for e in inside_corners(s) if abs(e.position_at(0.5).Z - rim) < SNUG]
+    s = s.fillet(FILLET_R, foot)
+    front = RX_Y + RX[1] / 2 + FINGER_GAP
+    finger = span(*HATCH_FINGER, front, OPEN_Y1 - SNUG - FILLET_R, RX_Z, Z_TOP)
+    s = soften(one(s + finger + finger.mirror(bd.Plane.YZ)), lambda e: abs(e.position_at(0.5).Z - Z_TOP) < SNUG)
+    return one(drill(s, "hatch"))
 
 
 # ---------------------------------------------------------------- weapon
