@@ -61,7 +61,7 @@ def ask(png: bytes) -> str | None:
 
 def main(spec_path, out_dir=None):
     from . import render as R, spec as spec_mod, world as world_mod
-    from .checks import likeness as L, photocam as pc, reference as ref
+    from .checks import likeness as L, photobuild, photocam as pc, reference as ref
     s = spec_mod.load(spec_path)
     base = Path(s.base_dir)
     r = world_mod.resolve(s, fast=True)
@@ -75,9 +75,10 @@ def main(spec_path, out_dir=None):
         return 1
     for e in ents:
         mask = ref.load_mask(base / e["mask"])
-        S = pc.Search(T, mask)
+        shown = photobuild.world_of(s, w, L._refjson(s), Path(e["image"]).name)
+        S = pc.Search(T if shown is w else pc.triangles(shown), mask)
         cam = pc.best(S, pc.windows(*L.photo_view(L._refjson(s), e))).cam
-        png = R.render_png(w, R.View("diff", *pc.axes(cam), None, 700, 0.0))  # flat projection, from the photo's direction
+        png = R.render_png(shown, R.View("diff", *pc.axes(cam), None, 700, 0.0))  # flat projection, from the photo's direction
         _, a, bm = S.compare(cam)
         sh = sheet(base / e["image"], png, ref.overlay_png(a, bm), label=f"camera: {pc.cam_name(cam)}")
         p = od / f"diff_{Path(e['image']).stem}.png"
