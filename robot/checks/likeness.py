@@ -21,6 +21,7 @@ collected the photos, NOT by the builder). All findings are blockers:
 - likeness.build           a photo that REFERENCE.json `build` {photo: {spec, why}} assigns to another build of this robot
                            (`photobuild`) names a spec that is missing, gives no reason or is not the same robot; or no
                            photo is left that shows this spec.
+- likeness.pose            REFERENCE.json `pose` {photo: {part: angle}} turns a joint the spec does not have, or past its min..max.
 - likeness.type            spec robot_type / wheel count differ from REFERENCE.json.
 - REFERENCE.json may also carry `photos` [usable photo file names; each needs an entry] and `mask_thr` {photo: thr}
   (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"|"cut"}
@@ -228,7 +229,7 @@ def photos(ctx):
                         "REFERENCE.json `build` assigns every compared photo to another spec.")
                    .fix("Compare at least one photo that shows this spec."))
     for e in ents:
-        T, build = T_own, ""
+        shown, build = (r, w), ""
         if e not in own:
             alt = photobuild.other(ctx, rj, Path(e["image"]).name)
             if alt.problems:
@@ -237,8 +238,15 @@ def photos(ctx):
                            .fix("Model the build the photo shows as a sibling spec that shares the robot's parts, and say "
                                 "in `why` what differs."))
                 continue
-            T = photocam.triangles(alt.world)
+            shown = (alt.r, alt.world)
             build = f" Scored on build `{alt.file}` ({alt.why or 'main build'}); parts that differ: {', '.join(alt.diff) or 'none'}."
+        pw, note, wrong = photobuild.posed(*shown, rj, Path(e["image"]).name)
+        if wrong:
+            out.append(fail("likeness.pose", G, BLOCKER, "Joint pose of a photo does not count", f"`{e['image']}`: {wrong}.")
+                       .fix("Use a joint of the spec and an angle inside its min..max."))
+            continue
+        T = T_own if pw is w else photocam.triangles(pw)
+        build += note
         mask = ref.load_mask(base / e["mask"])
         crop = (rj.get("crop") or {}).get(Path(e["image"]).name)
         mode = (rj.get("mask_mode") or {}).get(Path(e["image"]).name, "plain")
