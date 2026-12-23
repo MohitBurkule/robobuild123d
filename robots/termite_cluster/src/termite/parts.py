@@ -48,32 +48,35 @@ def lip_reach(front):
 def lip(front=True):
     """Tongue in the slot, then the full-width sheet, slightly flared towards its edge."""
     reach, edge = lip_reach(front), P.LIP_X + P.LIP_FLARE
+    inside, hole = P.lip_in(front)
     tongue = P.RAIL_X - P.FIT
-    half = [(0, -P.LIP_IN), (tongue, -P.LIP_IN), (tongue, P.LIP_T), (P.LIP_X, P.LIP_T), (edge, reach), (0, reach)]
+    half = [(0, -inside), (tongue, -inside), (tongue, P.LIP_T), (P.LIP_X, P.LIP_T), (edge, reach), (0, reach)]
     outline = Polygon(*half, align=None)
     sheet = extrude(outline + mirror(outline, Plane.YZ), P.LIP_T / 2, both=True)
-    sheet -= both(Pos(P.LIP_SCREW_X, -P.LIP_SCREW_IN, 0) * Cylinder(P.M2_CLEAR / 2, 4 * P.LIP_T))
+    corners = [e for e in sheet.edges().filter_by(Axis.Z) if abs(abs(e.center().X) - tongue) < P.SLOT_GAP and e.center().Y > 0]
+    sheet = fillet(corners, P.LIP_T / 2)
+    sheet -= both(Pos(P.LIP_SCREW_X, -hole, 0) * Cylinder(P.M2_CLEAR / 2, 4 * P.LIP_T))
     return lip_frame(front) * sheet
 
 
 def lip_slot(front):
     w, t = 2 * P.RAIL_X, P.LIP_T + 2 * P.SLOT_GAP
-    depth = P.LIP_IN + P.FIT
-    return lip_frame(front) * Pos(0, -depth / 2 + P.LIP_IN / 2, 0) * Box(w, depth + P.LIP_IN, t)
+    inside, _ = P.lip_in(front)
+    return lip_frame(front) * Pos(0, -P.FIT / 2, 0) * Box(w, 2 * inside + P.FIT, t)
 
 
 # ---------------------------------------------------------------- chassis
 def front_bar():
     top, tip = (P.F_TOP_Y, P.F_TOP_Z), (P.F_TIP_Y, P.F_TIP_Z1)
     skin = P.SKIN
-    outer = side_prism([(P.BODY_Y - skin, P.F_TOP_Z), top, tip, (P.F_TIP_Y, P.F_TIP_Z0), (P.F_LOW_Y, P.F_TIP_Z0 + skin),
+    outer = side_prism([(P.BODY_Y - 2 * skin, P.F_TOP_Z), top, tip, (P.F_TIP_Y, P.F_TIP_Z0), (P.F_LOW_Y, P.F_TIP_Z0 + skin),
                         (P.F_LOW_Y, P.F_TIP_Z0 + 2 * skin), (P.F_TIP_Y - 3 * skin, P.F_TIP_Z1 + skin / 2),
-                        (P.F_TOP_Y - skin / 2, P.F_TOP_Z - skin), (P.BODY_Y - skin, P.F_TOP_Z - skin)], -P.RAIL_X, P.RAIL_X)
+                        (P.F_TOP_Y - skin / 2, P.F_TOP_Z - skin), (P.BODY_Y - 2 * skin, P.F_TOP_Z - skin)], -P.RAIL_X, P.RAIL_X)
     return outer
 
 
 def front_rail():
-    prof = [(P.F_END_Y, P.F_END_Z0), (P.F_END_Y, P.F_END_Z1), (P.F_TOP_Y, P.F_TOP_Z), (P.F_TIP_Y, P.F_TIP_Z1),
+    prof = [(P.F_END_Y, P.F_END_Z0), (P.F_END_Y, P.F_END_Z1), (P.BODY_Y, P.F_TOP_Z), (P.F_TOP_Y, P.F_TOP_Z), (P.F_TIP_Y, P.F_TIP_Z1),
             (P.F_TIP_Y, P.F_TIP_Z0), (P.F_LOW_Y, P.F_TIP_Z0 + P.SKIN)]
     return side_prism(prof, P.RAIL_X, P.FRAME_X) + cross(P.F_END_Y, P.F_END_Z0, P.F_END_Z1)
 
@@ -81,7 +84,7 @@ def front_rail():
 def rear_bar():
     skin = P.SKIN
     prof = [(-P.R_PANEL_Y, P.R_PANEL_Z), (-P.R_TIP_Y, P.R_TIP_Z1), (-P.R_TIP_Y, P.R_TIP_Z0), (-P.R_LOW_Y, P.R_LOW_Z),
-            (-P.R_LOW_Y, P.R_LOW_Z + 1.5 * skin), (-P.R_TIP_Y + 5 * skin, P.R_PANEL_Z - 2 * skin), (-P.R_PANEL_Y, P.R_PANEL_Z - 2 * skin)]
+            (-P.R_LOW_Y, P.R_LOW_Z + 1.25 * skin), (-P.R_TIP_Y + 4 * skin, P.R_PANEL_Z - skin), (-P.R_PANEL_Y, P.R_PANEL_Z - skin)]
     return side_prism(prof, -P.RAIL_X, P.RAIL_X)
 
 
@@ -100,7 +103,7 @@ def cross(y0, z0, z1):
 
 def lip_bosses(front):
     """Solid columns through the bar at the lip screws; trimmed to the bar's own outline by the caller."""
-    col = Pos(P.LIP_SCREW_X, -P.LIP_SCREW_IN, 0) * Cylinder(P.BOSS_R, P.WHEEL_R)
+    col = Pos(P.LIP_SCREW_X, -P.lip_in(front)[1], 0) * Cylinder(P.BOSS_R, P.WHEEL_R)
     return lip_frame(front) * both(col)
 
 
@@ -114,9 +117,9 @@ def bar_envelope(front):
 
 def lip_screw_holes(front):
     """Driven from below at both ends: the heads never show in the top view."""
-    hole = Pos(P.LIP_SCREW_X, -P.LIP_SCREW_IN, 0) * Cylinder(P.M2_PILOT / 2, P.WHEEL_R)
     low = P.lip_head_z(front)
-    head = Pos(P.LIP_SCREW_X, -P.LIP_SCREW_IN, low) * Cylinder(P.M2_HEAD_D / 2 + 0.2, P.WHEEL_R, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    hole = Pos(P.LIP_SCREW_X, -P.lip_in(front)[1], low) * Cylinder(P.M2_PILOT / 2, P.LIP_SCREW_L + P.FIT, align=LOW)
+    head = Pos(P.LIP_SCREW_X, -P.lip_in(front)[1], low) * Cylinder(P.M2_HEAD_D / 2 + 0.2, P.WHEEL_R, align=(Align.CENTER, Align.CENTER, Align.MAX))
     return lip_frame(front) * both(hole + head)
 
 
@@ -125,10 +128,11 @@ def motor_mounts():
     rib0, rib1 = P.MOTOR_Y - P.GEARBOX_W / 2 - P.FIT, P.MOTOR_Y + P.GEARBOX_W / 2 + P.FIT
     gx1 = P.BODY_X - P.WALL
     gx0 = gx1 - P.GEARBOX_L + 1
-    top = P.LID_Z - P.FIT
+    top = P.LID_Z
     can = P.MOTOR_X - P.MOTOR_BACK - P.FIT
     part = span(gx0, gx1, rib0 - P.POST_T, rib0, P.DECK_Z, top) + span(gx0, gx1, rib1, P.BODY_Y - P.WALL, P.DECK_Z, top)
-    part += span(can - P.WALL, can, P.MOTOR_Y - P.CAN_STOP / 2, P.MOTOR_Y + P.CAN_STOP / 2, P.DECK_Z, 0) + span(0, can, P.MOTOR_Y - P.WALL / 2, P.MOTOR_Y + P.WALL / 2, P.DECK_Z, 0)
+    part += span(0, can, P.MOTOR_Y - P.CAN_STOP - P.WALL / 2, P.MOTOR_Y - P.CAN_STOP + P.WALL / 2, P.DECK_Z, P.WALL)
+    part += span(0, can, P.MOTOR_Y + P.CAN_STOP - P.WALL / 2, P.MOTOR_Y + P.CAN_STOP + P.WALL / 2, P.DECK_Z, P.WALL)
     part += span(0, P.BOSS_R, P.LID_SCREW_Y - P.BOSS_R, P.BODY_Y - P.WALL, P.LID_Z - P.LID_SCREW_L - 1, P.LID_Z)
     return part
 
@@ -138,7 +142,7 @@ def bays():
     t, f = P.POST_T, P.FIT
     out = None
     for x, y, w, l, z0 in ((P.BAT_X, P.BAT_Y, P.BAT_W, P.BAT_L, P.BAT_Z - P.BAT_H / 2), (P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.ESC_Z - P.ESC_H / 2)):
-        top = z0 + 3 * t
+        top = min(z0 + 3 * t, P.LID_Z)
         dx, dy = w / 2 + f, l / 2 + f
         leg = 4 * t
         for sx in (1, -1):
@@ -159,13 +163,17 @@ def bays():
 
 
 def floor_windows():
-    """Weight windows under the battery and the receiver, the parts stay on their own supports."""
-    out = None
-    for x in (P.BAT_X, P.ESC_X):
-        w = P.BAT_W - 2 * P.POST_T if x == P.BAT_X else P.ESC_W - 4 * P.POST_T
-        win = rounded(Pos(x, 0, P.BODY_Z0) * Box(w, P.WINDOW_L, 4 * P.FLOOR), Axis.Z, P.WINDOW_R)
-        out = win if out is None else out + win
-    return out
+    """Weight windows under the battery and the motors: each part still rests on its supports or the window's rim."""
+    mx, my = P.MOTOR_WINDOW
+    pack = Pos(P.BAT_X, P.BAT_Y, P.BODY_Z0) * Box(P.BAT_W - 2 * P.POST_T, P.WINDOW_L, 4 * P.FLOOR)
+    motor = Pos(P.MOTOR_X, P.MOTOR_Y, P.BODY_Z0) * Box(mx, my, 4 * P.FLOOR)
+    return rounded(pack, Axis.Z, P.WINDOW_R) + four(rounded(motor, Axis.Z, P.WINDOW_R))
+
+
+def wheel_wells():
+    r = P.WHEEL_R + P.RUN_GAP
+    return four(Pos((P.BODY_X + P.RAIL_X) / 2, P.MOTOR_Y, 0) * UPX * Cylinder(r, P.RAIL_X - P.BODY_X)) - span(
+        -P.BODY_X, P.BODY_X, -P.BODY_Y, P.BODY_Y, -r, r)
 
 
 def chassis():
@@ -178,9 +186,11 @@ def chassis():
     part = body + (frames - span(-P.BODY_X + 0.1, P.BODY_X - 0.1, -P.BODY_Y + 0.1, P.BODY_Y - 0.1, P.BODY_Z0 - 9, P.BODY_Z1 + 9))
     part -= rounded(cavity, Axis.Z, P.FILLET)
     part += (four(motor_mounts()) + bays()) & span(-P.BODY_X + 0.1, P.BODY_X - 0.1, -P.BODY_Y + 0.1, P.BODY_Y - 0.1, P.BODY_Z0 + 0.1, P.BODY_Z1)
+    rim = P.BODY_X - P.WALL / 2, P.MOTOR_Y - P.GEARBOX_W / 2 - P.FIT          # closes the gap beside the lid, open over the gearboxes
+    part += span(-rim[0], rim[0], -rim[1], rim[1], P.LID_Z, P.BODY_Z1) - span(-P.LID_X, P.LID_X, -P.BODY_Y, P.BODY_Y, P.DECK_Z, 2 * P.BODY_Z1)
     part -= rounded(seat, Axis.Z, P.FILLET)
     part -= four(Pos(P.BODY_X, P.MOTOR_Y, 0) * UPX * Cylinder(P.BOSS_D / 2 + 0.3, 4 * P.WALL))
-    part -= floor_windows()
+    part -= floor_windows() + wheel_wells()
     pilot = P.LID_SCREW_L - P.LID_T + 0.4
     hole = Pos(0, P.LID_SCREW_Y, P.LID_Z) * Cylinder(P.M2_PILOT / 2, pilot, align=(Align.CENTER, Align.CENTER, Align.MAX))
     part -= hole + mirror(hole, Plane.XZ)
@@ -194,7 +204,7 @@ def lid():
     sheet = rounded(Pos(0, 0, P.LID_Z) * Box(2 * P.LID_X, 2 * P.LID_Y, P.LID_T, align=LOW), Axis.Z, P.FILLET)
     for sy in (1, -1):
         sheet -= Pos(0, sy * P.LID_SCREW_Y, P.LID_Z) * Cylinder(P.M2_CLEAR / 2, 4 * P.LID_T)
-    slot = Pos(P.SW_X, P.SW_Y, P.LID_Z) * Box(P.SW_HOLE_W, P.SW_HOLE_L, 4 * P.LID_T)
+    slot = Pos(P.SW_X, P.SW_Y + P.SW_HOLE_DY, P.LID_Z) * Box(P.SW_HOLE_W, P.SW_HOLE_L, 4 * P.LID_T)
     return sheet - rounded(slot, Axis.Z, P.FILLET)
 
 

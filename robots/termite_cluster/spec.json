@@ -60,7 +60,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "print_orientation": "+z",
    "color": "#26272a",
@@ -90,7 +90,7 @@
    "process": "laser",
    "color": "#9fb3a6",
    "serviceable": true,
-   "label": "0.8 mm clear polycarbonate lid, 2 x M2",
+   "label": "0.5 mm clear polycarbonate lid, 2 x M2",
    "shape": {
     "type": "model",
     "file": "src/build_termite.py",
@@ -154,7 +154,7 @@
    "kind": "battery",
    "catalog": "lipo_1s_300",
    "at": [
-    -2.0,
+    -5.0,
     0.0,
     1.05
    ],
@@ -171,14 +171,14 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    16.65,
+    14.35,
     0.0,
     3.8
    ],
    "rot": [
     0.0,
     0.0,
-    90.0
+    -90.0
    ],
    "retained": "pocket",
    "retained_reason": "four corner posts, supports below and the screwed lid above"
@@ -221,7 +221,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "print_orientation": "-x",
    "color": "#ececea",
@@ -311,7 +311,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "print_orientation": "-x",
    "color": "#ececea",
@@ -401,7 +401,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "print_orientation": "+x",
    "color": "#ececea",
@@ -491,7 +491,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "print_orientation": "+x",
    "color": "#ececea",
@@ -576,8 +576,8 @@
    "material": "steel",
    "at": [
     0.0,
-    39.9,
-    5.95
+    39.85,
+    5.65
    ],
    "dir": [
     0.0,
@@ -602,7 +602,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 0.8,
+    "grip": 0.5,
     "pilot_d": 1.6
    }
   },
@@ -612,8 +612,8 @@
    "material": "steel",
    "at": [
     0.0,
-    -39.9,
-    5.95
+    -39.85,
+    5.65
    ],
    "dir": [
     0.0,
@@ -638,7 +638,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 0.8,
+    "grip": 0.5,
     "pilot_d": 1.6
    }
   },
@@ -648,13 +648,13 @@
    "material": "steel",
    "at": [
     27.0,
-    49.3613,
-    -5.6337
+    48.4795,
+    -4.8198
    ],
    "dir": [
     0.0,
-    0.1985,
-    0.9801
+    0.2225,
+    0.9749
    ],
    "through": [
     "lip_front"
@@ -663,7 +663,7 @@
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "thread-forming screw into the print, as on the real robot",
+   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
@@ -674,7 +674,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.4,
+    "grip": 0.0,
     "pilot_d": 1.6
    }
   },
@@ -684,13 +684,13 @@
    "material": "steel",
    "at": [
     -27.0,
-    49.3613,
-    -5.6337
+    48.4795,
+    -4.8198
    ],
    "dir": [
     0.0,
-    0.1985,
-    0.9801
+    0.2225,
+    0.9749
    ],
    "through": [
     "lip_front"
@@ -699,7 +699,7 @@
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "thread-forming screw into the print, as on the real robot",
+   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
@@ -710,7 +710,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.4,
+    "grip": 0.0,
     "pilot_d": 1.6
    }
   },
@@ -720,13 +720,13 @@
    "material": "steel",
    "at": [
     -27.0,
-    -58.1686,
-    2.7764
+    -54.864,
+    0.1873
    ],
    "dir": [
     0.0,
-    0.2987,
-    0.9543
+    0.3212,
+    0.947
    ],
    "through": [
     "lip_rear"
@@ -735,7 +735,7 @@
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "thread-forming screw into the print, as on the real robot",
+   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
@@ -746,7 +746,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.8,
+    "grip": 0.0,
     "pilot_d": 1.6
    }
   },
@@ -756,13 +756,13 @@
    "material": "steel",
    "at": [
     27.0,
-    -58.1686,
-    2.7764
+    -54.864,
+    0.1873
    ],
    "dir": [
     0.0,
-    0.2987,
-    0.9543
+    0.3212,
+    0.947
    ],
    "through": [
     "lip_rear"
@@ -771,7 +771,7 @@
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
-   "reason": "thread-forming screw into the print, as on the real robot",
+   "reason": "thread-forming screw bites the print on both sides of the slot and pins the sheet between them",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
@@ -782,7 +782,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.8,
+    "grip": 0.0,
     "pilot_d": 1.6
    }
   }
@@ -802,15 +802,19 @@
    "to": "rx_esc.bat",
    "kind": "power",
    "awg": 24,
-   "slack_mm": 5.0
-  },
-  {
-   "id": "w_m_rf",
-   "from": "rx_esc.m1",
-   "to": "motor_rf.terminals",
-   "kind": "motor",
-   "awg": 28,
-   "slack_mm": 5.0
+   "slack_mm": 5.0,
+   "via": [
+    [
+     -13.5,
+     22.3,
+     0.0
+    ],
+    [
+     1.5,
+     22.3,
+     0.0
+    ]
+   ]
   },
   {
    "id": "w_m_rb",
@@ -829,12 +833,44 @@
    "slack_mm": 5.0
   },
   {
+   "id": "w_m_rf",
+   "from": "rx_esc.m1",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 5.0,
+   "via": [
+    [
+     14.35,
+     -22.3,
+     1.3
+    ],
+    [
+     14.35,
+     22.3,
+     1.3
+    ]
+   ]
+  },
+  {
    "id": "w_m_lb",
    "from": "rx_esc.m2",
    "to": "motor_lb.terminals",
    "kind": "motor",
    "awg": 28,
-   "slack_mm": 5.0
+   "slack_mm": 5.0,
+   "via": [
+    [
+     14.35,
+     22.3,
+     1.3
+    ],
+    [
+     14.35,
+     -22.3,
+     1.3
+    ]
+   ]
   }
  ],
  "connections": [

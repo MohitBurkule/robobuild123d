@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from termite import params as P  # noqa: E402
 
-NYLON = {"material": "nylon", "process": "fdm"}
+ABS = {"material": "abs", "process": "fdm"}
 PC = {"material": "pc", "process": "laser"}
 BLACK, WHITE, BLUE, CLEAR, LIPGREEN = "#26272a", "#ececea", "#4f8fae", "#9fb3a6", "#c3e3cd"
 O = [0.0, 0.0, 0.0]
@@ -28,13 +28,13 @@ def cots(pid, kind, cid, at, rot, **kw):
 
 
 parts = [
-    made("chassis", "structure", **NYLON, print_orientation="+z", color=BLACK, label="H-shaped tub with both wheel frames, one print"),
-    made("lid", "plate", **PC, color=CLEAR, serviceable=True, label="0.8 mm clear polycarbonate lid, 2 x M2"),
+    made("chassis", "structure", **ABS, print_orientation="+z", color=BLACK, label="H-shaped tub with both wheel frames, one print"),
+    made("lid", "plate", **PC, color=CLEAR, serviceable=True, label="0.5 mm clear polycarbonate lid, 2 x M2"),
     made("lip_front", "wedge", **PC, color=LIPGREEN, label="0.5 mm clear polycarbonate lip, rests on the floor"),
     made("lip_rear", "wedge", **PC, color=LIPGREEN, label="0.5 mm clear polycarbonate lip, rests on the floor when inverted"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 90], retained="pocket",
          retained_reason="four corner posts, supports below and the screwed lid above"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 90], retained="pocket",
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, -90], retained="pocket",
          retained_reason="four corner posts, supports below and the screwed lid above"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [0, 0, 90], tool_free=True, marked=True,
          label="POWER ON/OFF", off_dir=[0, 1, 0], retained="pocket", retained_reason="printed pocket on the left wall, the screwed lid closes it"),
@@ -58,7 +58,7 @@ for s, sx in (("r", 1), ("l", -1)):
         w, h, m = f"wheel_{s}{e}", f"hub_{s}{e}", f"motor_{s}{e}"
         at = [sx * P.WHEEL_X, sy * P.MOTOR_Y, 0]
         parts += [
-            made(h, "pulley", f"hub_{s}", at, **NYLON, print_orientation="-x" if sx > 0 else "+x", color=WHITE, rotates_with=h,
+            made(h, "pulley", f"hub_{s}", at, **ABS, print_orientation="-x" if sx > 0 else "+x", color=WHITE, rotates_with=h,
                  joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
                  label="white printed hub, D bore"),
             made(w, "wheel", "tyre", material="tpu", process="fdm", print_orientation="+x", color=BLUE, tyre_of=h, parent=h, rotates_with=h,
@@ -92,7 +92,8 @@ for name, front in (("front", True), ("rear", False)):
     a, b = lip_point(front, 0, 0, 0), lip_point(front, 0, 0, 1)
     normal = [v - u for u, v in zip(a, b)]
     for s, sx in (("r", 1), ("l", -1)):
-        screw(f"scr_lip_{name}_{s}", P.LIP_SCREW_L, lip_point(front, sx * P.LIP_SCREW_X, -P.LIP_SCREW_IN, low), normal, [f"lip_{name}"], -low + P.LIP_T / 2)
+        screw(f"scr_lip_{name}_{s}", P.LIP_SCREW_L, lip_point(front, sx * P.LIP_SCREW_X, -P.lip_in(front)[1], low), normal, [f"lip_{name}"], 0.0)
+        fasteners[-1]["reason"] = "thread-forming screw bites the print on both sides of the slot and pins the sheet between them"
 
 connections += [
     {"a": "lip_front", "b": "chassis", "method": "screw", "mechanical_key": True,
@@ -113,10 +114,14 @@ def wire(wid, a, b, kind, awg, via=()):
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
-for s, ch in (("r", "m1"), ("l", "m2")):
-    for e in "fb":
-        wire(f"w_m_{s}{e}", f"rx_esc.{ch}", f"motor_{s}{e}.terminals", "motor", 28)
+LANE_Y = (P.ESC_L / 2 + P.MOTOR_Y - P.GEARBOX_W / 2) / 2              # free strip between the boards and the front motors
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24, [[P.BAT_X - P.BAT_W / 2 - 2.0, LANE_Y, 0], [P.BAT_X + P.BAT_W / 2, LANE_Y, 0]])
+UNDER = P.ESC_Z - P.ESC_H                            # wires cross to the other end below the receiver
+wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 28)
+wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 28)
+cross = [[P.ESC_X, sy * LANE_Y, UNDER] for sy in (-1, 1)]
+wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 28, cross)
+wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 28, cross[::-1])
 
 spec = {
     "name": "Termite Cluster (Defiant)", "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "cluster": 2,
