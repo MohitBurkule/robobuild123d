@@ -1,378 +1,333 @@
-"""build123d part builders for Steve (Stewie)."""
+"""Stewie's manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
-from build123d import (
-    Align,
-    Axis,
-    Box,
-    Cone,
-    BuildLine,
-    BuildSketch,
-    Cylinder,
-    Line,
-    Locations,
-    Mode,
-    Plane,
-    Polygon,
-    Spline,
-    ThreePointArc,
-    extrude,
-    make_face,
-)
+
+import build123d as bd
+
 from . import params as P
+from .soften import soften
+
+BIG = 200.0
+UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
-def build_tub():
-    """Main dark-green 3D-printed chassis tub with smooth curved top arch and curved front slope."""
-    half_w = P.TUB_W / 2.0
-    # Smoothly curved top profile in YZ plane (matching Steve's arched green shell)
-    curve_pts = [
-        (P.TUB_REAR_Y, P.TUB_TOP_Z - 3.0),
-        (-22.0, P.TUB_TOP_Z - 0.3),
-        (-4.0, P.TUB_TOP_Z),
-        (14.0, P.TUB_TOP_Z - 2.2),
-        (26.0, P.TUB_TOP_Z - 9.0),
-        (P.TUB_FRONT_Y, 8.0),
-    ]
-    with BuildSketch(Plane.YZ) as sk:
-        with BuildLine():
-            Line((P.TUB_REAR_Y, P.GROUND_CLEARANCE), (P.TUB_FRONT_Y, P.GROUND_CLEARANCE))
-            Line((P.TUB_FRONT_Y, P.GROUND_CLEARANCE), (P.TUB_FRONT_Y, 8.0))
-            Spline(*reversed(curve_pts))
-            Line((P.TUB_REAR_Y, P.TUB_TOP_Z - 3.0), (P.TUB_REAR_Y, P.GROUND_CLEARANCE))
-        make_face()
-    outer = extrude(sk.sketch, amount=half_w, both=True)
-    tub = outer
-
-    # Central flipper slot (open to the floor top and the deck)
-    slot_len = (P.TUB_FRONT_Y + 2.0) - P.SLOT_REAR_Y
-    slot_yc = (P.SLOT_REAR_Y + P.TUB_FRONT_Y + 2.0) / 2.0
-    tub = tub - Box(P.SLOT_W, slot_len, 40.0).translate((0.0, slot_yc, P.FLOOR_TOP + 20.0))
-
-    # Left & right bays, open at the top under the bolted lids
-    bay_w = P.BAY_OUT_X - P.BAY_IN_X
-    bay_len = P.BAY_FRONT_Y - P.BAY_REAR_Y
-    bay_yc = (P.BAY_FRONT_Y + P.BAY_REAR_Y) / 2.0
-    for s in (-1.0, 1.0):
-        bx = s * (P.BAY_IN_X + bay_w / 2.0)
-        tub = tub - Box(bay_w, bay_len, 40.0).translate((bx, bay_yc, P.FLOOR_TOP + 20.0))
-
-    # Internal features, clipped to the outer shell
-    feats = None
-
-    def add(f):
-        nonlocal feats
-        feats = f if feats is None else feats + f
-
-    for s in (-1.0, 1.0):
-        # lid screw pillars (heat-set inserts), fused to the side and end walls
-        for py in P.PILLAR_YS:
-            add(Cylinder(radius=P.PILLAR_R if py < 0 else P.PILLAR_R - 0.25, height=40.0).translate((s * P.PILLAR_X, py, P.FLOOR_TOP + 20.0)))
-        # N10 gearbox cradle against the side wall
-        gx0 = P.MOTOR_X + P.MOTOR_BODY_L / 2.0 - 9.1 - 0.25
-        cw = P.BAY_OUT_X - gx0
-        add(Box(cw, 12.5, P.AXLE_Z + 6.0 - P.FLOOR_TOP).translate(
-            (s * (gx0 + cw / 2.0), P.WHEEL_Y, (P.FLOOR_TOP + P.AXLE_Z + 6.0) / 2.0)))
-        # end stop under the motor can (keeps the gearmotor from sliding inboard; terminals stay clear above)
-        se = P.MOTOR_X - P.MOTOR_BODY_L / 2.0 - 0.25
-        add(Box(se - P.BAY_IN_X + 0.5, 6.0, P.AXLE_Z - 3.0 - P.FLOOR_TOP).translate(
-            (s * (P.BAY_IN_X - 0.5 + (se - P.BAY_IN_X + 0.5) / 2.0), P.WHEEL_Y, (P.FLOOR_TOP + P.AXLE_Z - 3.0) / 2.0)))
-    # servo ear posts on the right slot wall
-    for ey in (P.SERVO_Y - 13.75, P.SERVO_Y + 13.75):
-        add(Box(3.5, 3.0, P.SERVO_Z + 6.0 - P.FLOOR_TOP).translate(
-            (-(P.BAY_IN_X + 1.75 - 0.25), ey, (P.FLOOR_TOP + P.SERVO_Z + 6.0) / 2.0)))
-    tub = tub + (feats & outer)
-
-    # hollow the solid nose pods under the front deck (closed cavity, 2.2 mm skin)
-    for s in (-1.0, 1.0):
-        cav = Box(P.BAY_OUT_X - P.BAY_IN_X, P.TUB_FRONT_Y - 2.2 - (P.BAY_FRONT_Y + 2.0), 30.0).translate(
-            (s * (P.BAY_IN_X + P.BAY_OUT_X) / 2.0, (P.TUB_FRONT_Y - 2.2 + P.BAY_FRONT_Y + 2.0) / 2.0, P.FLOOR_TOP + 15.0))
-        prof = extrude(_profile_face(), amount=40.0, both=True).translate((0, -2.2, -2.2))
-        tub = tub - (cav & prof)
-
-    # Wheel-guard standoffs outside the tyre (>= 1 mm clear of the tread)
-    boss_r = 2.75
-    boss_len = P.GUARD_X - half_w + 0.25
-    boss_xc = half_w - 0.25 + boss_len / 2.0
-    for s in (-1.0, 1.0):
-        for dz in (-10.0, 10.0):
-            tub = tub + (Cylinder(radius=boss_r, height=boss_len).rotate(Axis.Y, 90)
-                         .translate((s * boss_xc, P.WHEEL_Y - 15.0, P.AXLE_Z + dz)))
-
-    # gearbox pockets (0.25 mm per side), open at the top
-    for s in (-1.0, 1.0):
-        gx0 = P.MOTOR_X + P.MOTOR_BODY_L / 2.0 - 9.1 - 0.25
-        gw = P.BAY_OUT_X - gx0 + 0.01
-        tub = tub - Box(gw, 10.5, 20.0).translate((s * (gx0 + gw / 2.0), P.WHEEL_Y, P.AXLE_Z - 6.25 + 10.0))
-    # hinge pin: 0.02 mm press fit in the slot walls
-    tub = tub - (Cylinder(radius=P.HINGE_PIN_D / 2.0 - 0.025, height=P.TUB_W + 2.0)
-                 .rotate(Axis.Y, 90).translate((0.0, P.HINGE_Y, P.HINGE_Z)))
-    # motor shaft bores through the side walls
-    tub = tub - (Cylinder(radius=1.8, height=P.TUB_W + 2.0).rotate(Axis.Y, 90)
-                 .translate((0.0, P.WHEEL_Y, P.AXLE_Z)))
-    # servo output spline through the right slot wall
-    tub = tub - (Cylinder(radius=3.4, height=4.0).rotate(Axis.Y, 90)
-                 .translate((-(P.SLOT_W / 2.0 + P.WALL_T / 2.0), P.HORN_Y, P.HORN_Z)))
-    # switch lever slot through the floor (3 mm lever travel)
-    tub = tub - Box(6.5, 3.6, 5.0).translate((P.SWITCH_X + 1.75, P.SWITCH_Y, P.FLOOR_TOP - 2.0))
-    # heat-set insert bores (3.5 mm insert) in the pillar tops
-    for s in (-1.0, 1.0):
-        for py in P.PILLAR_YS:
-            tub = tub - Cylinder(radius=1.7, height=10.5).translate(
-                (s * P.PILLAR_X, py, pillar_top(py) - 7.5 + 10.5 / 2.0))
-    # M2 pilot holes (1.6 mm) for the self-tapping screws: guard standoffs, servo ears, switch flange
-    for s in (-1.0, 1.0):
-        for dz in (-10.0, 10.0):
-            tub = tub - (Cylinder(radius=0.8, height=9.0).rotate(Axis.Y, 90)
-                         .translate((s * (P.GUARD_X - 4.5), P.WHEEL_Y - 15.0, P.AXLE_Z + dz)))
-    for ey in (P.SERVO_Y - 13.75, P.SERVO_Y + 13.75):
-        tub = tub - (Cylinder(radius=0.8, height=5.6).rotate(Axis.Y, 90)
-                     .translate((-(P.BAY_IN_X + 3.25 - 2.8), ey, P.SERVO_Z)))
-    for dx in (-7.5, 7.5):
-        tub = tub - Cylinder(radius=1.1, height=P.FLOOR_T + 0.2).translate(
-            (P.SWITCH_X + dx, P.SWITCH_Y, P.FLOOR_TOP - P.FLOOR_T / 2.0))
-        tub = tub - Cone(1.9, 0.99, 0.9, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
-            (P.SWITCH_X + dx, P.SWITCH_Y, P.GROUND_CLEARANCE - 0.001))
-    # wire channel under the rear of the slot: left bay <-> right bay
-    tub = tub - Box(2.0 * P.BAY_IN_X + 1.0, 2.0, 5.0).translate((0.0, P.BAY_REAR_Y + 1.0, P.FLOOR_TOP + 2.5))
-    return tub
+# ------------------------------------------------------------------------------------------------------- helpers
+def prism(yz, x0, x1):
+    """Solid between x0 and x1 with the given (y, z) outline."""
+    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
+    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
 
 
-def pillar_top(y):
-    """Z of the deck surface at a given Y (where the lid seats), measured from the profile."""
-    return _pillar_top_cached(round(y, 3))
+def box(x0, x1, y0, y1, z0, z1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), y1 - y0, z1 - z0)
 
 
-_PT = {}
+def both(part):
+    return part + bd.mirror(part, bd.Plane.YZ)
 
 
-def _pillar_top_cached(y):
-    if y not in _PT:
-        prof = _profile_solid()
-        probe = Box(0.2, 0.2, 60.0).translate((0.0, y, 30.0))
-        _PT[y] = (prof & probe).bounding_box().max.Z
-    return _PT[y]
+def rod(at, direction, r, length, back=0.0):
+    """Cylinder starting `back` before the point `at` and running `length` along `direction`."""
+    d = bd.Vector(*direction)
+    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=UP)
 
 
-def _profile_face():
-    curve_pts = [
-        (P.TUB_REAR_Y, P.TUB_TOP_Z - 3.0),
-        (-22.0, P.TUB_TOP_Z - 0.3),
-        (-4.0, P.TUB_TOP_Z),
-        (14.0, P.TUB_TOP_Z - 2.2),
-        (26.0, P.TUB_TOP_Z - 9.0),
-        (P.TUB_FRONT_Y, 8.0),
-    ]
-    with BuildSketch(Plane.YZ) as sk:
-        with BuildLine():
-            Line((P.TUB_REAR_Y, P.GROUND_CLEARANCE), (P.TUB_FRONT_Y, P.GROUND_CLEARANCE))
-            Line((P.TUB_FRONT_Y, P.GROUND_CLEARANCE), (P.TUB_FRONT_Y, 8.0))
-            Spline(*reversed(curve_pts))
-            Line((P.TUB_REAR_Y, P.TUB_TOP_Z - 3.0), (P.TUB_REAR_Y, P.GROUND_CLEARANCE))
-        make_face()
-    return sk.sketch
+def x_rod(x0, x1, yz, r):
+    return rod((x0, *yz), (1, 0, 0), r, x1 - x0)
 
 
-def _profile_solid():
-    return extrude(_profile_face(), amount=1.0, both=True)
+def bore(at, direction, depth=P.INSERT_L + P.SCREW_ROOM):
+    """Insert bore, its blind end rounded so that it is no notch."""
+    b = bd.Cylinder(P.BORE_D / 2, depth + 1, align=UP)
+    b = bd.fillet(b.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
+    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * b
 
 
-def build_lid(side: int = 1):
-    """Curved dark-green top deck lid (+1 = left/+X, -1 = right/-X) following the chassis arch with 2 screws."""
-    lid_w = (P.TUB_W / 2.0) - (P.SLOT_W / 2.0) - 0.5
-    lid_yc = (P.TUB_REAR_Y + P.TUB_DECK_END_Y) / 2.0
-    lid_zc = P.LID_Z + P.LID_T / 2.0
-    pts_bot = [
-        (P.TUB_REAR_Y - lid_yc, P.TUB_TOP_Z - 3.0 - lid_zc),
-        (-22.0 - lid_yc, P.TUB_TOP_Z - 0.3 - lid_zc),
-        (-4.0 - lid_yc, P.TUB_TOP_Z - lid_zc),
-        (14.0 - lid_yc, P.TUB_TOP_Z - 2.2 - lid_zc),
-        (P.TUB_DECK_END_Y - lid_yc, P.TUB_TOP_Z - 5.2 - lid_zc),
-    ]
-    pts_top = [(y, z + P.LID_T) for (y, z) in pts_bot]
-    with BuildSketch(Plane.YZ) as sk:
-        with BuildLine():
-            Line(pts_bot[0], pts_top[0])
-            Spline(*pts_top)
-            Line(pts_top[-1], pts_bot[-1])
-            Spline(*reversed(pts_bot))
-        make_face()
-    lid = extrude(sk.sketch, amount=lid_w / 2.0, both=True)
-    # 2.2 mm clearance holes over the pillar inserts (real M2 button-head screws in `fasteners`)
-    lid_xc = (P.SLOT_W / 2.0 + P.TUB_W / 2.0) / 2.0
-    for py in P.PILLAR_YS:
-        lid = lid - Cylinder(radius=1.1, height=20.0).translate((side * (P.PILLAR_X - lid_xc), py - lid_yc, 0.0))
-    return lid
+def under_arch(v, x=BIG):
+    """Everything below the plate top shifted by v."""
+    return x_rod(-x, x, P.ARCH_C, P.ARCH_R + v)
 
 
-def build_guard():
-    """Outboard wheel guard plate in local YZ-aligned frame (curved front edge, flat rear edge)."""
-    hw = P.GUARD_L / 2.0
-    hh = P.GUARD_H / 2.0
-    pts_curve = [
-        (-hw + 3.0, hh),
-        (2.0, hh),
-        (hw - 2.0, hh - 5.0),
-        (hw, 0.0),
-        (hw - 3.0, -hh + 5.0),
-        (0.0, -hh),
-        (-hw + 3.0, -hh),
-    ]
-    with BuildSketch(Plane.YZ) as sk:
-        with BuildLine():
-            Spline(*pts_curve)
-            Line((-hw + 3.0, -hh), (-hw, -hh))
-            Line((-hw, -hh), (-hw, hh))
-            Line((-hw, hh), (-hw + 3.0, hh))
-        make_face()
-    plate = extrude(sk.sketch, amount=P.GUARD_T / 2.0, both=True)
-    for dz in (-10.0, 10.0):   # M2 clearance holes over the two rear standoffs
-        plate = plate - Cylinder(radius=1.1, height=4.0).rotate(Axis.Y, 90).translate((0.0, -15.0, dz))
-    return plate
+# --------------------------------------------------------------------------------------------------------- tub
+def outer():
+    """Body outline without the plate: flat belly, arch, 40 deg nose."""
+    top = P.arch_z(P.PLATE_Y1)
+    y0, y1 = P.PLATE_Y1 + P.SEAM, P.NOSE[0]
+    slope = (top - P.NOSE[1]) / (y1 - P.PLATE_Y1)
+    start = top - P.SEAM * slope
+    body = prism([(P.REAR_Y, P.BELLY_Z), (y0, P.BELLY_Z), (y0, P.TALL), (P.REAR_Y, P.TALL)], -P.HALF_W, P.HALF_W) & under_arch(-P.SEAT)
+    nose = prism([(y0 - P.WALL, P.BELLY_Z), (y1, P.BELLY_Z), P.NOSE, (y0 + P.NOSE_LAND, start - P.NOSE_LAND * slope),
+                  (y0, start - P.NOSE_LAND * slope), (y0, P.arch_z(y0, -P.SEAT)), (y0 - P.WALL, P.arch_z(y0 - P.WALL, -P.SEAT))], -P.HALF_W, P.HALF_W)
+    return body + nose
 
 
-def build_wheel():
-    """Ø28 x 8 mm wheel with circumferential tread grooves, axis along X."""
-    r = P.WHEEL_D / 2.0
-    w = P.WHEEL_W
-    wheel = Cylinder(radius=r, height=w).rotate(Axis.Y, 90)
-    for dx in (-2.2, 0.0, 2.2):
-        groove_outer = Cylinder(radius=r + 0.5, height=0.8).rotate(Axis.Y, 90).translate((dx, 0, 0))
-        groove_inner = Cylinder(radius=r - 0.8, height=1.0).rotate(Axis.Y, 90).translate((dx, 0, 0))
-        wheel = wheel - (groove_outer - groove_inner)
-    # 3 mm D-bore for the N10 D-shaft (flat 1.0 mm from the axis carries the torque)
-    bore = Cylinder(radius=1.5, height=w + 2.0).rotate(Axis.Y, 90) - Box(w + 4.0, 3.2, 2.0).translate((0, 0, 2.0))
-    wheel = wheel - bore
-    return wheel
+def cavity():
+    y0, y1, roof = P.PLATE_Y1 - P.WALL, P.NOSE[0] - P.WALL, P.WALL * math.sqrt(2)
+    slope = (P.arch_z(P.PLATE_Y1) - P.NOSE[1]) / (P.NOSE[0] - P.PLATE_Y1)
+    main = box(-P.IN_X, P.IN_X, P.REAR_Y + P.WALL, y0, P.FLOOR_Z, P.TALL)
+    z1 = P.NOSE[1] + P.WALL * slope - roof
+    front = prism([(y0 - 1, P.FLOOR_Z), (y1, P.FLOOR_Z), (y1, z1), (y0 + 1, z1 + (y1 - y0 - 1) * slope),
+                   (y0 - 1, z1 + (y1 - y0 - 1) * slope)], -P.IN_X, P.IN_X)
+    return main + front
 
 
-def build_flipper():
-    return _finish_arm(_arm_blank())
+def brackets():
+    """Wheel-guard carriers: block ahead of the wheel, arm with a 45 deg underside behind it."""
+    x0, x1 = P.HALF_W - P.FUSE, P.GUARD_X
+    front = box(x0, x1, *P.FRONT_BR_Y, P.BELLY_Z, P.FRONT_BR_Z)
+    y0, y1, (z0, z1) = P.REAR_Y, P.REAR_BR_Y1, P.REAR_BR_Z
+    reach = P.GUARD_X - P.HALF_W
+    rib_y = P.WHEEL_Y - P.AXLE_Z - P.RUN
+    head = prism([(y0, z0 - 1), (rib_y, z0 - 1), (rib_y, z0), (y1, z0 + P.STEEP * (y1 - rib_y)), (y1, z1), (y0, z1)], x0, x1)
+    face = bd.make_face(bd.Polyline((x0, y0, z0 - reach - P.FUSE), (x1, y0, z0), (x1, y0, z0 + 1), (x0, y0, z0 + 1), close=True))
+    return front + head + bd.extrude(face, amount=rib_y - y0, dir=(0, 1, 0))
 
 
-def _arm_blank():
-    """Black 3D-printed central flipper arm in local frame (hinge at origin (0,0,0))."""
-    top_pts = [
-        (-3.0, 3.0),
-        (12.0, 7.2),
-        (30.0, 7.5),
-        (46.0, 3.5),
-        (54.0, -1.8),
-        (65.0, -6.5),
-    ]
-    bot_pts = [
-        (65.0, -11.0),
-        (50.0, -4.5),
-        (26.0, 1.0),
-        (-3.0, -3.5),
-    ]
-    with BuildSketch(Plane.YZ) as sk:
-        with BuildLine():
-            Spline(*top_pts)
-            Line(top_pts[-1], bot_pts[0])
-            Spline(*bot_pts)
-            Line(bot_pts[-1], top_pts[0])
-        make_face()
-    arm = extrude(sk.sketch, amount=P.ARM_W / 2.0, both=True)
-    bore = Cylinder(radius=P.HINGE_PIN_D / 2.0 + 0.1, height=P.ARM_W + 2.0).rotate(Axis.Y, 90)
-    return arm - bore
+def bosses():
+    """Columns for the plate screws, tied into the walls."""
+    r, out = P.BOSS_D / 2, None
+    for x, y in P.PLATE_SCREWS:
+        rear = y < 0
+        ys = (P.REAR_Y + 1, y + r) if rear else (y - r, P.NOSE[0] - 1)
+        b = box(x - r, P.IN_X + P.FUSE, *ys, P.FLOOR_Z - P.FUSE, P.TALL) if x > 0 else box(-P.IN_X - P.FUSE, x + r, *ys, P.FLOOR_Z - P.FUSE, P.TALL)
+        out = b if out is None else out + b
+    return out & under_arch(-P.SEAT)
 
 
-def _finish_arm(arm):
-    # side lug the servo horn pushes up on (0.5 mm above the horn at rest)
-    lug_z0 = (P.HORN_Z + 1.5 + 0.5) - P.HINGE_Z
-    lug = Box(2.4, 4.0, -3.0 - lug_z0).translate(
-        (-(P.ARM_W / 2.0 + 1.2 - 0.5), P.HORN_Y + 10.0 - P.HINGE_Y, (lug_z0 - 3.0) / 2.0))
-    arm = arm + lug
-    zb = scoop_seat_local()
-    for bx, by in P.SCOOP_BOLTS:   # bosses up to the scoop flange, heat-set insert bores in them
-        ly = by - P.HINGE_Y
-        za = _arm_top_local(arm, bx, ly) - 1.0
-        arm = arm + Cylinder(radius=2.6, height=zb - za, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((bx, ly, za))
-        arm = arm - Cylinder(radius=1.7, height=4.5).translate((bx, ly, zb - 2.25 + 0.01))
-    return arm
+def cradle():
+    """Motor cradle: front and rear walls, two saddles, end stop below the solder tabs."""
+    z0, rib = P.FLOOR_Z - P.FUSE, P.RIB
+    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP
+    back, face, bed = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.IN_X + P.FUSE, P.AXLE_Z - P.MOTOR_H / 2 - P.CRADLE_GAP
+    c = box(back - rib, face, y1, y1 + rib, z0, P.HINGE_Z - P.SERVO_W / 2 - P.GAP) + box(back - rib, face, y0 - rib, y0, z0, P.AXLE_Z - 1)
+    for x in (back + 3, P.IN_X - 6):
+        c += box(x, x + rib, y0 - P.FUSE, y1 + P.FUSE, z0, bed)
+    return c + box(back - rib, back, y0 - P.FUSE, y1 + P.FUSE, z0, P.AXLE_Z - P.CRADLE_LOW)
 
 
-def scoop_seat_local():
-    """Underside of the scoop's flat flange, in the flipper-hinge frame."""
-    return P.SCOOP_TOP_Z - P.HINGE_Z - P.SCOOP_T
+def wire_hood():
+    """Shelf between the motor stops: the wires under the open rear end of the arm slot stay covered."""
+    x, top, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP - P.RIB / 2, P.AXLE_Z - P.CRADLE_LOW, P.MOTOR_W / 2 + P.GAP
+    return box(-x, x, P.WHEEL_Y - y, P.WHEEL_Y + y, top - P.HOOD_T, top)
 
 
-def _arm_top_local(arm, x, ly):
-    return (arm & Box(0.3, 0.3, 200.0).translate((x, ly, 0.0))).bounding_box().max.Z
+def idler_post():
+    """Post with an open-topped seat: the hinge dowel clicks in from above together with the arm."""
+    x1, x0 = P.IDLER_X
+    y, z, r = P.HINGE_Y, P.HINGE_Z, P.IDLER_R
+    post = box(x0, x1, y - r, y + r, P.FLOOR_Z - P.FUSE, z + P.IDLER_HORN)
+    post -= x_rod(x0 - 1, x1 + 1, (y, z), P.IDLER_D / 2 + P.HOLD_CLEAR)
+    return post - box(x0 - 1, x1 + 1, y - P.IDLER_NECK / 2, y + P.IDLER_NECK / 2, z, z + r + P.IDLER_HORN)
 
 
-def arm_top(y_world, x=0.0):
-    """World Z of the arm's top surface (rest pose) at a world Y, before the insert bores."""
-    return _arm_top_local(_arm_blank(), x, y_world - P.HINGE_Y) + P.HINGE_Z
+def servo_posts():
+    """Posts behind the two servo ears."""
+    h = P.SERVO_L / 2 + P.GAP
+    rear, front = P.SERVO_Y - h, P.SERVO_Y + h
+    z = P.HINGE_Z + P.SERVO_W / 2 - 1
+    x0, x1 = P.EAR_FACE + P.HOLD_CLEAR / 2, P.EAR_FACE + P.POST_W
+    return box(x0, x1, rear - P.POST_T, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
 
 
-def build_scoop():
-    """Bent aluminium scoop (flat top flange, one 45 deg bend, sloped blade), in the flipper-hinge local frame.
-
-    Made from one flat blank: a trapezoid cut, then a single bend with an inside radius above 1 x thickness.
-    """
-    t = P.SCOOP_T
-    y0 = P.SCOOP_TOP_Y - P.HINGE_Y
-    z0 = P.SCOOP_TOP_Z - P.HINGE_Z
-    z_tip = P.SCOOP_TIP_Z - P.HINGE_Z
-    flat = 10.0
-    r_in = 2.5                      # inside bend radius (lower face)
-    ro = r_in + t
-    a2 = math.radians(45.0)
-    p0 = (y0, z0)
-    p1 = (y0 + flat, z0)
-    c = (p1[0], p1[1] - ro)         # bend centre below the sheet
-    p2 = (c[0] + ro * math.sin(a2), c[1] + ro * math.cos(a2))
-    pm = (c[0] + ro * math.sin(a2 / 2), c[1] + ro * math.cos(a2 / 2))
-    d2 = (math.cos(a2), -math.sin(a2))
-    n2 = (-math.sin(a2), -math.cos(a2))
-    l2 = (p2[1] - z_tip) / math.sin(a2)
-    p3 = (p2[0] + d2[0] * l2, p2[1] + d2[1] * l2)
-    q0 = (p0[0], p0[1] - t)
-    q1 = (p1[0], p1[1] - t)
-    q2 = (c[0] + r_in * math.sin(a2), c[1] + r_in * math.cos(a2))
-    qm = (c[0] + r_in * math.sin(a2 / 2), c[1] + r_in * math.cos(a2 / 2))
-    q3 = (p3[0] + n2[0] * t, p3[1] + n2[1] * t)
-    with BuildSketch(Plane.YZ) as sk_yz:
-        with BuildLine():
-            Line(p0, p1)
-            ThreePointArc(p1, pm, p2)
-            Line(p2, p3)
-            Line(p3, q3)
-            Line(q3, q2)
-            ThreePointArc(q2, qm, q1)
-            Line(q1, q0)
-            Line(q0, p0)
-        make_face()
-    raw_sheet = extrude(sk_yz.sketch, amount=P.SCOOP_BOT_W / 2.0, both=True)
-
-    # Trapezoidal blank: narrow at the flange, wide at the lip
-    hw_bot = P.SCOOP_BOT_W / 2.0
-    hw_top = P.SCOOP_TOP_W / 2.0
-    for s in (-1.0, 1.0):
-        cut_pts = [
-            (s * hw_top, y0 - 5.0),
-            (s * (hw_bot + 15.0), y0 - 5.0),
-            (s * (hw_bot + 15.0), p3[0] + 5.0),
-            (s * hw_bot, p3[0] + 5.0),
-        ]
-        with BuildSketch(Plane.XY) as sk_cut:
-            Polygon(*cut_pts, align=None)
-        cutter = extrude(sk_cut.sketch, amount=40.0, both=True)
-        raw_sheet = raw_sheet - cutter
-
-    # 2 x M2 clearance holes in the flat flange (the real bolts are in `fasteners`)
-    for bx, by in P.SCOOP_BOLTS:
-        raw_sheet = raw_sheet - Cylinder(radius=1.1, height=40.0).translate((bx, by - P.HINGE_Y, 0.0))
-    return raw_sheet
+def fence(x, y, sx, sy, h=P.FENCE_H):
+    """Low rib frame on the floor round a flat component."""
+    inner = (sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP)
+    frame = bd.Rectangle(inner[0] + 2 * P.FENCE_T, inner[1] + 2 * P.FENCE_T) - bd.Rectangle(*inner)
+    return bd.extrude(bd.Pos(x, y, P.FLOOR_Z - P.FUSE) * frame, amount=h + P.FUSE)
 
 
-def build_hinge_pin():
-    """Steel hinge pin along X."""
-    return Cylinder(radius=P.HINGE_PIN_D / 2.0, height=P.SLOT_W + 2.0 * P.WALL_T).rotate(Axis.Y, 90)
+def switch_seat():
+    """Raised pad under the switch and the belly window that shows its slider."""
+    l, w = P.SW_L / 2, P.SW_W / 2
+    top = P.FLOOR_Z + P.SW_LIFT
+    pad = box(-l - 1, l + 1, -w - 1, w + 1, P.FLOOR_Z - P.FUSE, top)
+    window = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, top + 1)
+    m = P.SW_RELIEF[1]
+    window += box(l + m - P.SW_RELIEF[0], l + m, -w - m, w + m, 0, top + 1)
+    here = bd.Pos(P.SW_X, P.SW_Y, 0)
+    return here * pad, here * window
 
 
-def build_horn():
-    """Printed servo horn."""
-    hub = Cylinder(radius=3.0, height=1.5).rotate(Axis.Y, 90)
-    return hub + Box(1.5, 12.0, 3.0).translate((0.0, 6.0, 0.0))
+def tub():
+    t = outer() - cavity() + (bosses() & outer()) + both(brackets())
+    # the arm leaves through the nose
+    t -= box(-P.SLOT_HALF, P.SLOT_HALF, P.PLATE_Y1 - P.TALL / 2, P.NOSE[0] + 1, P.BELLY_Z + P.WALL * 2, P.TALL) - box(-BIG, BIG, -BIG, P.PLATE_Y1 - P.WALL, -1, BIG)
+    t = soften(t + servo_posts(), P.FIL)
+    t += both(cradle()) + idler_post() + wire_hood()
+    slot = P.SHAFT_D / 2 + P.SHAFT_CLEAR
+    t -= both(x_rod(P.IN_X - 1, P.HALF_W + 1, (P.WHEEL_Y, P.AXLE_Z), slot)
+              + box(P.IN_X - 1, P.HALF_W + 1, P.WHEEL_Y - slot, P.WHEEL_Y + slot, P.AXLE_Z, P.TALL))
+    for y in P.SERVO_SCREWS:
+        t -= x_rod(P.EAR_FACE - 1, P.EAR_FACE + P.POST_W + 1, (y, P.HINGE_Z), P.TAP_D / 2)
+    for x, y in P.PLATE_SCREWS:
+        t -= bore((x, *P.arch(y, -P.SEAT)), P.neg(P.arch_normal(y)))
+    for y, z in P.GUARD_SCREWS:
+        t -= both(bore((P.GUARD_X, y, z), (-1, 0, 0)))
+    pad, window = switch_seat()
+    t += fence(P.BAT_X, P.BAT_Y, P.BAT_W, P.BAT_L) + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.SW_LIFT + 2) + pad
+    return t - window
+
+
+# --------------------------------------------------------------------------------------------------------- plate
+def hold_down(x0, x1, y0, y1, z):
+    return box(x0, x1, y0, y1, z, P.TALL) & under_arch(-P.FUSE)
+
+
+def plate(ink=True):
+    """Green arched top plate with the arm slot; ribs under it clamp motors and battery."""
+    shell = under_arch(0) - under_arch(-P.PLATE_T)
+    p = shell & box(-P.HALF_W, P.HALF_W, P.REAR_Y, P.PLATE_Y1, 0, P.TALL)
+    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 4, P.WHEEL_Y + P.MOTOR_W / 4
+    x0 = P.MOTOR_X
+    p += both(hold_down(x0, x0 + P.HOLD_W, y0, y1, P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR))
+    r = P.BAT_L / 4
+    p += hold_down(P.BAT_X, P.BAT_X + P.HOLD_W, P.BAT_Y - r, P.BAT_Y + r, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR)
+    p = soften(p, P.FIL)
+    slot = bd.fillet(bd.Rectangle(2 * P.SLOT_HALF, P.TALL + P.PLATE_Y1 - P.SLOT_Y0).vertices(), P.FIL)
+    p -= bd.extrude(bd.Pos(0, (P.TALL + P.PLATE_Y1 + P.SLOT_Y0) / 2, 0) * slot, amount=P.TALL)
+    for x, y in P.PLATE_SCREWS:
+        p -= rod((x, *P.arch(y)), P.neg(P.arch_normal(y)), P.CLEAR_D / 2, P.BOSS_D, back=1)
+    if ink:
+        for name in INKS:
+            p -= sticker(name, 0)
+    return p
+
+
+# param: organic devil sticker drawn by eye from the photo: (x, y) round its middle, forward is down
+def _sticker_shapes():
+    red = bd.Pos(1.0, 3.0) * bd.Ellipse(5.4, 4.2) + bd.Pos(-0.8, -3.0) * bd.Ellipse(3.0, 3.4)
+    red = bd.fillet([v for v in red.vertices() if -2 < v.Y < 1], 1.5)
+    yellow = bd.offset(red, 1.8) - red
+    eyes = bd.Pos(-1.2, 2.6) * bd.Circle(1.0) + bd.Pos(3.2, 2.6) * bd.Circle(1.0)
+    return {"yellow": yellow, "red": red - eyes, "white": eyes}
+# param: end
+
+
+INKS = ("yellow", "red", "white")
+
+
+def sticker(name, key=P.KEY):
+    """One colour of the sticker, inlaid flush in the plate and keyed a little into it."""
+    here = bd.Pos(*P.STICKER, 0)
+
+    def layer(shape, v0, v1):
+        return bd.extrude(here * shape, amount=P.TALL) & (under_arch(-v0) - under_arch(-v1))
+    if name != "white":
+        return layer(_sticker_shapes()[name], 0, P.INK + key)
+    # the two eyes hang together under the red so they print as one body
+    ink = layer(_sticker_shapes()[name], 0, P.INK + key)
+    return ink + layer(bd.Pos(*P.EYE_TIE_AT) * bd.Rectangle(*P.EYE_TIE), P.INK, P.INK + key) if key else ink
+
+
+# --------------------------------------------------------------------------------------------------------- flipper
+def arm_outline(inset=0.0):
+    """Side view of the arm: hugs the plate arch, widens round the hinge, ends in a pad under the scoop."""
+    y0, sink = P.ARM_REAR
+    n, y1 = P.ARM_POINTS, P.ARM_TOP_Y1
+    step = (y1 - y0 - inset) / n
+    top = [P.arch(y1 - k * step, -sink - inset) for k in range(n + 1)]
+    end, face, back = P.SCOOP_L - P.PAD_L + inset, -P.SHEET_T - inset, -P.SHEET_T - P.PAD_T + inset
+    pad = [P.scoop(end, back), P.scoop(end, face), P.scoop(P.SCOOP_L, face)]
+    r, mid = P.HUB_R - inset, P.HINGE_Y + P.ARM_WAIST
+    return [*pad, *top, (y0 + inset, P.arch_z(y0) - P.ARM_TAIL + inset), (P.HINGE_Y - r, P.HINGE_Z), (P.HINGE_Y, P.HINGE_Z - r),
+            (mid, P.arch_z(mid) - P.ARM_DEPTH + inset), P.scoop(P.SCOOP_L - 2, back)]
+
+
+def arm():
+    h = P.ARM_HALF
+    axis = (P.HINGE_Y, P.HINGE_Z)
+
+    # C section: web on the idler side, solid only at the hub and under the scoop
+    pocket = prism(arm_outline(P.ARM_SKIN), P.ARM_WEB - h, h + 1)
+    d0, d1, v = -P.TALL, P.SCOOP_L + 1, P.TALL
+    keep = x_rod(-h, h + 1, axis, P.HUB_R) + prism([P.scoop(d0, -v), P.scoop(d1, -v), P.scoop(d1, v), P.scoop(d0, v)], -h, h + 1)
+    a = prism(arm_outline(), -h, h) - (pocket - keep) + x_rod(-h, h, axis, P.HUB_R)
+    a = soften(a, P.FIL)
+    a -= x_rod(-h - 1, 0, axis, P.IDLER_D / 2 - P.SHAFT_FIT)
+    for x, d in P.SCOOP_SCREWS:
+        a -= bore((x, *P.scoop(d, -P.SHEET_T)), P.neg(P.SCOOP_N))
+    return a
+
+
+def idler_pin():
+    return x_rod(P.IDLER_X[1], -P.ARM_HALF + 6, (P.HINGE_Y, P.HINGE_Z), P.IDLER_D / 2)
+
+
+def _clip(corners, line_at, inward, setback, normal):
+    """Sheet panel: polygon with everything closer than `setback` to the fold line removed, thickness against `normal`."""
+    face = bd.make_face(bd.Polyline(*corners, close=True))
+    slab = bd.extrude(face, amount=P.SHEET_T, dir=-normal)
+    keep = bd.Plane(origin=line_at + inward * (setback + BIG / 2), z_dir=inward) * bd.Box(BIG, BIG, BIG)
+    return slab & keep
+
+
+def scoop_sheet():
+    """Aluminium scoop: flat hexagon with a wing folded down along each side edge."""
+    V = bd.Vector
+    lip, sh, top = V(P.LIP_HALF, *P.scoop(0)), V(P.SHOULDER_HALF, *P.scoop(P.SHOULDER_D)), V(P.TOP_HALF, *P.scoop(P.SCOOP_L))
+    wing, n1 = V(*P.WING), V(*P.SCOOP_N)
+    e = (sh - lip).normalized()
+    n2 = (sh - lip).cross(wing - lip).normalized()
+    n2 = n2 if n2.X > 0 else -n2
+    m1, m2 = n1.cross(e), n2.cross(e)
+    m1 = m1 if m1.X < 0 else -m1
+    m2 = m2 if m2.dot(wing - lip) > 0 else -m2
+    fold, ro = math.acos(n1.dot(n2)), P.BEND_R + P.SHEET_T
+    back = ro * math.tan(fold / 2)
+    mir = [V(-p.X, p.Y, p.Z) for p in (top, sh, lip)]
+    sheet = _clip([lip, sh, top, *mir], lip, m1, back, n1)
+    sheet &= bd.mirror(sheet, bd.Plane.YZ)
+    w = _clip([lip, sh, wing], lip, m2, back, n2)
+    # the fold runs only where the wing is wide enough to meet it
+    ends = sorted((v.center() - lip).dot(e) for v in w.vertices() if abs((v.center() - lip).dot(m2) - back) < P.SHAFT_FIT)
+    face_top = max((v.center() - lip).dot(e) for v in sheet.vertices() if abs((v.center() - lip).dot(m1) - back) < P.SHAFT_FIT)
+    a, b = ends[0], min(ends[-1], face_top)
+    mid = lip + m1 * back - n1 * ro + e * a
+    far = 2 * ro
+    ring = bd.Plane(origin=mid, x_dir=n1, z_dir=n1.cross(n2).normalized())
+    sector = bd.make_face(bd.Polyline((0, 0), (far, 0), (far, far * math.tan(fold / 2)),
+                                      (far * math.cos(fold), far * math.sin(fold)), close=True))
+    band = (bd.Circle(ro) - bd.Circle(P.BEND_R)) & sector
+    along = 1 if ring.z_dir.dot(e) > 0 else -1
+    sheet += both(w + bd.extrude(ring * band, amount=along * (b - a)))
+    for x, d in P.SCOOP_SCREWS:
+        sheet -= rod((x, *P.scoop(d)), P.neg(P.SCOOP_N), P.CLEAR_D / 2, P.BOSS_D, back=1)
+    return sheet
+
+
+# ------------------------------------------------------------------------------------------------- wheels, guards
+def wheel(side):
+    """One-piece TPU wheel, five rings cut into the tread, D-bore on the 3 mm shaft."""
+    r, d, w = P.WHEEL_D / 2, P.SHAFT_D, P.WHEEL_W
+    sk = bd.Circle(r) - bd.PolarLocations(P.WHEEL_HOLE_PCR, P.WHEEL_HOLES) * bd.Circle(P.WHEEL_HOLE_R)
+    sk -= bd.Circle(d / 2 + P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
+    solid = bd.extrude(bd.Plane.YZ * sk, amount=w)
+    pitch = w / (P.GROOVES + 1)
+    for i in range(P.GROOVES):
+        x = (i + 1) * pitch - P.GROOVE_W / 2
+        solid -= x_rod(x, x + P.GROOVE_W, (0, 0), r + 1) - x_rod(x, x + P.GROOVE_W, (0, 0), r - P.GROOVE_D)
+    return bd.Pos(side * P.WHEEL_X - w / 2, P.WHEEL_Y, P.AXLE_Z) * solid
+
+
+def guard(side):
+    """Wheel guard sheet: straight front edge, arched top, round lower rear."""
+    low, high = P.GUARD_FRONT
+    plane = bd.Plane.YZ.offset(P.GUARD_X)
+    with bd.BuildPart() as g:
+        with bd.BuildSketch(plane):
+            with bd.BuildLine():
+                bd.Line(low, high)
+                bd.ThreePointArc(high, P.GUARD_TOP, P.GUARD_REAR)
+                bd.ThreePointArc(P.GUARD_REAR, P.GUARD_LOW, low)
+            bd.make_face()
+        bd.extrude(amount=P.GUARD_T)
+    s = bd.fillet(g.part.edges().filter_by(bd.Axis.X), 1.0)
+    for yz in P.GUARD_SCREWS:
+        s -= x_rod(P.GUARD_X - 1, P.GUARD_OUT + 1, yz, P.CLEAR_D / 2)
+    return s if side > 0 else bd.mirror(s, bd.Plane.YZ)
+
+
+PARTS = {
+    "tub": tub, "plate": plate, "arm": arm, "scoop": scoop_sheet, "idler_pin": idler_pin,
+    "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1), "guard_r": lambda: guard(1), "guard_l": lambda: guard(-1),
+    **{f"ink_{n}": (lambda n=n: sticker(n)) for n in INKS},
+}

@@ -1,101 +1,177 @@
-"""Parametric dimensions for Steve (Stewie) — UK 150g rear-hinged flipper.
+"""Stewie dimensions. MASTERS come from the photo, the catalogue or the rules; RELATIONS follow from them.
 
-Frame convention (robot/GUIDE.md):
-  +X : Left
-  +Y : Forward
-  +Z : Up (floor at Z = 0)
+Frame: +X robot right, +Y forward, +Z up, floor at Z = 0. Millimetres, degrees.
+PHOTO values come from a one-photo camera solve (reference/cameras.json): 27 marked corners, left/right symmetry, lip on the
+floor. One photo leaves the scale free; it is set so that the wheel guards are 100 mm apart (old 4 inch cube rule).
 """
 import math
 
-# ---- Overall envelope & stance ---------------------------------------------------------------
-GROUND_CLEARANCE = 2.0       # mm under chassis floor
-WHEEL_D = 28.0               # mm tyre OD
-WHEEL_W = 8.0                # mm tyre width
-AXLE_Z = WHEEL_D / 2.0       # 14.0 mm -> tyres sit on Z = 0
-WHEEL_Y = -20.0              # mm rear axle Y
-WHEEL_X = 43.5               # mm wheel centre |X|
+from robot import catalog
+from robot.cad import fastener_catalog as fc
 
-# ---- Chassis (tub) ---------------------------------------------------------------------------
-TUB_W = 76.0                 # mm main body width (X in [-38, +38])
-TUB_REAR_Y = -42.0           # mm rear face
-TUB_DECK_END_Y = 22.0        # mm where flat top deck transitions to front wedge
-TUB_FRONT_Y = 34.0           # mm front nose of chassis side pods
-TUB_TOP_Z = 30.0             # mm top of chassis walls (below 1.5 mm lids -> 31.5 mm total)
-TUB_FRONT_Z = 18.0           # mm height of front nose of side pods
-WALL_T = 2.5                 # mm side/rear wall thickness
-FLOOR_T = 2.0                # mm bottom floor thickness
+# ================================================================================================= MASTERS
+BODY_W = 72.0           # PHOTO: body and top plate width
+REAR_Y = -22.8          # PHOTO: rear face
+PLATE_Y1 = 47.6         # PHOTO: front edge of the green top plate
+ARCH = ((PLATE_Y1, 20.8), (14.0, 29.3), (REAR_Y, 33.3))     # PHOTO: arched top of the plate, (y, z)
+NOSE = (60.0, 9.7)      # PHOTO: the black nose falls off at 40 deg in front of the plate; its end is hidden by the scoop
+SLOT_HALF = 7.4         # PHOTO: slot in the plate
+SLOT_Y0 = -9.6          # PHOTO: closed rear end of the slot
+ARM_HALF = 6.5          # PHOTO: arm fills the slot
+ARM_REAR = (-0.6, 0.4)  # PHOTO: rear end of the arm (y), depth of its top under the plate top
+SCOOP_LIP = (86.3, 1.4)         # PHOTO: lip (y, z of the top face)
+SCOOP_TOP = (47.8, 21.9)        # PHOTO: narrow top edge
+LIP_HALF, SHOULDER_HALF, TOP_HALF = 36.2, 38.2, 6.2     # PHOTO: half widths of the scoop at lip, shoulders, top edge
+SHOULDER_Y = 60.9       # PHOTO
+WING = (47.1, 53.1, 1.0)        # PHOTO: rear lower corner of the side wing
+WHEEL_D, WHEEL_W = 29.0, 8.8    # PHOTO
+WHEEL_Y = -4.5          # PHOTO
+GUARD_X = 48.4          # PHOTO: inner face of the wheel guard
+GUARD_T = 1.5
+GUARD_FRONT = ((17.6, 5.6), (18.4, 19.6))               # PHOTO: straight front edge, bottom and top
+GUARD_TOP = (3.0, 27.4)         # PHOTO: point on the top arc
+GUARD_REAR = (-23.0, 30.2)      # top rear corner over the rear bracket
+GUARD_LOW = (-13.6, 9.6)       # PHOTO: point on the round lower rear edge
 
-# Central flipper slot in chassis
-SLOT_W = 15.0                # mm central channel width (X in [-7.5, +7.5])
-SLOT_REAR_Y = -36.6          # mm rear of central slot
+MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
+BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
 
-# Wheel well & outboard wheel guard
-WELL_Y_MIN = WHEEL_Y - WHEEL_D / 2.0 - 2.5   # -36.5
-WELL_Y_MAX = WHEEL_Y + WHEEL_D / 2.0 + 2.5   # -3.5
-GUARD_X = WHEEL_X + WHEEL_W / 2.0 + 2.0      # 49.5 mm inner face of wheel guard
-GUARD_T = 1.5                                # mm wheel guard plate thickness
-GUARD_H = 26.0                               # mm wheel guard height
-GUARD_L = 32.0                               # mm wheel guard length
+BELLY_Z = 2.0           # PHOTO: belly line
+FLOOR_T = 1.5
+WALL = 2.0
+RIB = 1.6
+PLATE_T = 2.0
+SHEET_T = 1.2           # aluminium scoop
+GAP = 0.3               # printed slip gap per side
+RUN = 1.1               # running clearance
+FLIP_MAX_DEG = 45.0
+HINGE_Y, HINGE_Z = 12.5, 16.4       # servo axis: the arm's rear end then sweeps just clear of the slot end
 
-# ---- Top lids (split left & right) -----------------------------------------------------------
-LID_T = 1.5                  # mm polycarbonate/printed top lid thickness
-LID_Z = TUB_TOP_Z            # 30.0 mm bottom of lids
+# =============================================================================================== RELATIONS
+HALF_W = BODY_W / 2
+IN_X = HALF_W - WALL
+FLOOR_Z = BELLY_Z + FLOOR_T
 
-# ---- Rear-hinged central flipper arm ---------------------------------------------------------
-HINGE_Y = -32.0              # mm rear hinge axis Y
-HINGE_Z = 25.0               # mm rear hinge axis Z
-HINGE_PIN_D = 2.0            # mm steel hinge pin diameter
-ARM_W = 10.0                 # mm flipper arm width (2.5 mm per side in the 15 mm slot: servo horn runs beside it)
-ARM_FRONT_Y = 34.0           # mm front tip of printed flipper arm
-ARM_FRONT_Z = 20.0           # mm height of printed arm at front
-FLIP_OPEN_DEG = 38.0         # deg upward travel
 
-# ---- Curved front metal flipper scoop --------------------------------------------------------
-SCOOP_T = 1.5                # mm brushed aluminium/titanium sheet scoop
-SCOOP_TOP_W = 48.0           # mm width at top edge (Y = 22)
-SCOOP_BOT_W = 78.0           # mm width at front leading edge (Y = 54)
-SCOOP_TOP_Y = 22.5           # mm top edge world Y
-SCOOP_TOP_Z = 25.5          # mm top edge world Z (just above front of black arm)
-SCOOP_TIP_Y = 54.0           # mm front leading edge world Y
-SCOOP_TIP_Z = 0.5            # mm front leading edge world Z clearance above floor
+def _circle(p, q, r):
+    """Centre and radius of the circle through three points."""
+    a = 2 * (q[0] - p[0]), 2 * (q[1] - p[1]), q[0]**2 + q[1]**2 - p[0]**2 - p[1]**2
+    b = 2 * (r[0] - p[0]), 2 * (r[1] - p[1]), r[0]**2 + r[1]**2 - p[0]**2 - p[1]**2
+    det = a[0] * b[1] - a[1] * b[0]
+    c = (a[2] * b[1] - a[1] * b[2]) / det, (a[0] * b[2] - a[2] * b[0]) / det
+    return c, math.dist(c, p)
 
-# ---- Fasteners -------------------------------------------------------------------------------
-M2_CLEAR_D = 2.2
-M2_HEAD_D = 3.8
-M2_HEAD_H = 1.6
-M2_INSERT_D = 3.2
-M2_INSERT_L = 3.5
 
-# ---- Electronics & drive ---------------------------------------------------------------------
-FLOOR_TOP = GROUND_CLEARANCE + FLOOR_T          # 4.0 mm top of the floor
-BAY_IN_X = SLOT_W / 2.0 + WALL_T                # 10.0 inner (slot side) face of each bay
-BAY_OUT_X = TUB_W / 2.0 - WALL_T                # 35.5 outer wall inner face
-BAY_REAR_Y = TUB_REAR_Y + WALL_T                # -39.5
-BAY_FRONT_Y = TUB_DECK_END_Y - 3.0              # 19.0
-# N10 gearmotor (catalog n10_300rpm_6v): body 21.1 long, gearbox 9.1 at the shaft end, 9 mm D-shaft.
-MOTOR_BODY_L = 21.1
-MOTOR_X = BAY_OUT_X - 0.25 - MOTOR_BODY_L / 2.0   # 24.7: gearbox face 0.25 mm off the side wall
-# Lid screw pillars (heat-set M2 inserts) in the bay corners
-PILLAR_R = 3.0
-PILLAR_X = BAY_OUT_X - PILLAR_R + 0.5           # 33.0 (0.5 mm into the side wall)
-PILLAR_YS = (BAY_REAR_Y + PILLAR_R - 0.5, BAY_FRONT_Y - 0.5)   # -37.0, 18.5
-INSERT_L = 4.0
-# Flipper servo (CS07 / SG90 class) lies in the right bay, output shaft through the slot wall
-SERVO_X = -(BAY_IN_X + 0.3 + 22.7 / 2.0)        # -21.65
-SERVO_Y = 1.5
-SERVO_Z = FLOOR_TOP + 0.5 + 6.0                 # 10.5
-SERVO_SHAFT_DY = 5.5                            # SG90 output spline sits 5.5 mm off the body centre
-HORN_X = -(SLOT_W / 2.0 - 1.25)                 # -6.25: 1.5 mm horn between arm and slot wall
-HORN_Y = SERVO_Y + SERVO_SHAFT_DY
-HORN_Z = SERVO_Z
-# Battery + Malenki Nano stack in the left bay
-BATT_X = BAY_IN_X + 0.5 + 9.0                   # 19.5
-BATT_Y = 2.5
-BATT_Z = FLOOR_TOP + 0.3 + 5.0
-ESC_Z = BATT_Z + 5.0 + 0.3 + 2.5
-# Power switch upside down on the left-bay floor, lever through a floor slot
-SWITCH_X = 22.75
-SWITCH_Y = -30.0
-SWITCH_Z = FLOOR_TOP + 2.25
-# Scoop bolts: 4 x M2 through the scoop into the arm nose (world X, Y)
-SCOOP_BOLTS = [(-3.0, 25.5), (3.0, 25.5)]
+ARCH_C, ARCH_R = _circle(*ARCH)
+
+
+def arch_z(y, v=0.0):
+    """Height at y of the arched plate top shifted by v along its normal."""
+    return ARCH_C[1] + math.sqrt((ARCH_R + v)**2 - (y - ARCH_C[0])**2)
+
+
+def arch(y, v=0.0):
+    """(y, z) of the point v above the plate-top point at y, along the normal."""
+    n = arch_normal(y)
+    return (y + v * n[1], arch_z(y) + v * n[2])
+
+
+def arch_normal(y):
+    return (0.0, (y - ARCH_C[0]) / ARCH_R, (arch_z(y) - ARCH_C[1]) / ARCH_R)
+
+
+def neg(d):
+    return tuple(-c for c in d)
+
+
+# --- scoop plane: d runs from the lip up the slope, v out of the top face
+S = math.atan2(SCOOP_TOP[1] - SCOOP_LIP[1], SCOOP_LIP[0] - SCOOP_TOP[0])
+SCOOP_L = math.dist(SCOOP_TOP, SCOOP_LIP)
+SHOULDER_D = (SCOOP_LIP[0] - SHOULDER_Y) / math.cos(S)
+SCOOP_N = (0.0, math.sin(S), math.cos(S))
+
+
+def scoop(d, v=0.0):
+    return (SCOOP_LIP[0] - d * math.cos(S) + v * math.sin(S), SCOOP_LIP[1] + d * math.sin(S) + v * math.cos(S))
+
+
+BEND_R = 2.0            # inside bend radius of the wings
+SCOOP_SCREWS = [(x, SCOOP_L - d) for d in (3.4, 11.6) for x in (-3.1, 3.1)]      # PHOTO: four in a square at the top
+
+# --- bought parts
+MOTOR = catalog.find(MOTOR_ID)
+SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
+MOTOR_W, MOTOR_H, MOTOR_BACK, MOTOR_TAIL = 12.0, 10.0, 11.25, 13.0      # CAT
+SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7            # CAT: body
+SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                   # output axis one half width in from the body end
+EAR_PITCH, EAR_X0, EAR_X1 = 13.75, 5.65, 8.15           # CAT: hole from centre, ear slab along the output axis
+BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
+SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
+
+M2, CLEAR_D, TAP_D = 2.0, 2.4, 1.7
+BTN_D, BTN_H = fc.head(M2, "button")
+INSERT_D, INSERT_L = 3.2, 3.0                           # CAT heatset_m2
+BORE_D, BOSS_D = INSERT_D - 0.2, 2 * INSERT_D
+SCREW_ROOM = 1.6                                        # bore below an insert
+WASHER_T = 0.3
+
+# --- wheels, motors, guards
+AXLE_Z = WHEEL_D / 2
+WHEEL_X = HALF_W + RUN + WHEEL_W / 2
+MOTOR_X = IN_X - GAP - SHAFT_ROOT
+GUARD_OUT = GUARD_X + GUARD_T
+FRONT_BR_Y = (WHEEL_Y + AXLE_Z + RUN + 0.2, 17.6)       # front bracket ahead of the wheel
+FRONT_BR_Z = 19.0                                       # PHOTO: its flat top
+REAR_BR_Y1 = -16.2
+REAR_BR_Z = (22.8, 29.6)
+GUARD_SCREWS = ((14.3, 8.4), (14.3, 15.6), (-19.4, 26.2))       # PHOTO: two in front, one at the rear top
+
+# --- servo and arm
+SERVO_X = ARM_HALF + 0.25 + SERVO_H / 2
+SERVO_Y = HINGE_Y + SERVO_OUT
+EAR_FACE = SERVO_X - EAR_X0                             # mounting face of the ears, away from the arm
+EAR_HEAD = SERVO_X - EAR_X1
+POST_W, POST_T = 7.0, 4.6
+SERVO_SCREWS = tuple(SERVO_Y + s * EAR_PITCH for s in (-1, 1))
+HUB_R = 6.0
+IDLER_D = 3.0
+IDLER_X = (-ARM_HALF - 0.6, -ARM_HALF - 5.0)            # post, inner and outer face
+IDLER_NECK, IDLER_HORN, IDLER_R = 2.8, 2.8, 3.8
+
+# --- electronics
+BAT_X, BAT_Y = -(IN_X - 0.6 - BAT_W / 2), WHEEL_Y + MOTOR_W / 2 + RIB + 1.0 + BAT_L / 2
+ESC_X, ESC_Y = 14.6, SERVO_Y
+SW_X, SW_Y, SW_LIFT = -21.0, 42.0, 1.0
+
+# --- top plate screws
+PLATE_SCREWS = [(s * (IN_X - BOSS_D / 2 + 0.6), y) for s in (-1, 1) for y in (REAR_Y + 5.6, PLATE_Y1 - 4.8)]     # PHOTO
+
+# ---------------------------------------------------------------------------------------------- printed details
+FUSE = 0.5
+TALL = 60.0
+FIL = 1.1
+SEAM = 0.25             # plate to nose
+CRADLE_GAP, CRADLE_LOW = 0.15, 1.5
+SHAFT_CLEAR = 0.85
+HOLD_CLEAR = 0.1
+HOLD_W = 3.0
+FENCE_T, FENCE_GAP, FENCE_H = 1.2, 0.25, 3.0
+SW_SLOT = (8.0, 2.8)
+SW_RELIEF = (2.4, 0.4)
+ARM_SKIN, ARM_WEB = 2.4, 2.4
+ARM_DEPTH = 9.0         # arm depth under its top ahead of the hinge
+ARM_TAIL = 7.0          # ... and at its rear end
+ARM_WAIST = 14.0        # ahead of the hinge
+ARM_POINTS, ARM_TOP_Y1 = 6, PLATE_Y1 - 4.0
+PAD_L, PAD_T = 17.0, 7.0        # solid pad under the scoop, for the four inserts
+HOOD_T = 1.4
+STEEP = 1.15            # a little steeper than 45 deg
+NOSE_LAND = 1.0         # flat on the nose ridge behind which the plate butts
+SEAT = PLATE_T + 0.12   # plate underside to tub rim
+GROOVES, GROOVE_W, GROOVE_D = 5, 0.6, 0.6               # PHOTO: rings in the tyre
+WHEEL_HOLES, WHEEL_HOLE_PCR, WHEEL_HOLE_R = 6, 8.2, 3.0
+SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
+INK, KEY = 0.95, 0.2           # inlay depth, extra key into the plate
+STICKER = (-21.0, 12.0)         # PHOTO: devil sticker on the robot's left half
+EYE_TIE_AT, EYE_TIE = (1.0, 2.6), (4.4, 1.2)
