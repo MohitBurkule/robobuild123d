@@ -39,7 +39,7 @@ WHEEL_R, WHEEL_W = 16.0, 7.0
 WHEEL_Y = -42.0
 WHEEL_X = 38.6             # mid plane
 TYRE_T = 2.6
-MOUNT_X = 33.2             # outboard face of the motor wall
+MOUNT_X = 33.8             # outboard face of the motor wall
 N10_FACE = 11.25           # catalogue: gearbox face from the motor origin
 N10_BACK = 11.25
 N10_W, N10_H = 12.0, 10.0
@@ -53,11 +53,11 @@ XBAR_Y, XBAR_L, XBAR_T = 12.0, 10.0, 5.0
 ARM_OPEN = 95.0
 
 # ---- arm shaft, gears and arm motor ----
-SHAFT_Y, SHAFT_Z, SHAFT_D = -24.9, 36.4, 3.0
+SHAFT_Y, SHAFT_Z, SHAFT_D = -25.9, 36.4, 3.0
 SHAFT_X0, SHAFT_X1 = -30.0, 35.0
 GEAR_M, GEAR_N, PINION_N = 0.5, 28, 20
 GEAR_X0, GEAR_T = ARM_X + ARM_W / 2 + GAP, 3.0
-ARM_MOTOR_DZ = -11.0
+ARM_MOTOR_DZ = -11.4
 BOSS_R, BOSS_L = 4.1, 5.0
 
 # ---- forks (one laser-cut blade each, seen edge on) ----
@@ -72,11 +72,11 @@ FORK_BOLT = (-17.5, 11.5)
 FORK_TAB = 3.4             # half height of the bolted tab
 
 # ---- corner feet ----
-FOOT_X0, FOOT_X1 = 36.5, SIDE_X
+FOOT_X0, FOOT_X1 = 36.1, SIDE_X
 FOOT_TIP_Y, FOOT_TIP_Z = 19.2, 0.5
 FOOT_S = 13.0              # reach up the plate
 FOOT_PAD_X, FOOT_PAD_T = 30.8, 2.4
-FOOT_SCREWS = ((34.0, 7.2), (34.0, 11.8), (39.2, 9.0))     # (x, s): three bolts in a triangle
+FOOT_SCREWS = ((33.4, 7.2), (33.4, 11.8), (39.35, 9.0))     # (x, s): three bolts in a triangle
 FOOT_RIM = 2.4
 FOOT_BLUNT, FORK_BLUNT = 1.0, 0.5
 FORK_HEEL_Y = -8.0         # the belly plate is slotted for the fork heel in front of this
@@ -87,8 +87,8 @@ LID_X = 28.2
 LID_Y0 = -45.5
 LID_TOP = 37.6
 SWITCH_SKIN = 1.35         # lid left over the switch; its body then stands on the deck
-LID_PROFILE = ((LID_Y0, 34.0), (-48.2, LID_TOP), (REAR_Y + 3.5, LID_TOP + 0.1), (REAR_Y, 33.0))
-LID_SCREW_X, LID_SCREW_Y = 24.5, -51.6
+LID_PROFILE = ((LID_Y0, 34.0), (-48.2, LID_TOP), (REAR_Y + 2.9, LID_TOP + 0.1), (REAR_Y, 33.0))
+LID_SCREW_X, LID_SCREW_Y = 24.5, -51.3
 
 # ---- electronics ----
 BAT = (18.0, 28.0, 10.0)
@@ -111,6 +111,7 @@ def on_plate(s, out=0.0):
 PLATE_N = (0.0, cos(A), sin(A))         # outward normal
 BASE_Z1 = BASE_Z0 + BASE_T
 BASE_S = (BASE_Z1 - PLATE_Z0) / cos(A)     # where the plate face crosses the top of the belly plate
+DECK_Y1 = on_plate((DECK_Z - PLATE_Z0 + PLATE_T * sin(A)) / cos(A), -PLATE_T)[0]     # front edge of the deck
 AXLE_Z = WHEEL_R
 MOTOR_X = MOUNT_X - WALL - POCKET_EASE - N10_FACE
 GEAR_CD = GEAR_M * (GEAR_N + PINION_N) / 2
@@ -142,15 +143,22 @@ HUB_R, SPOKES = 4.0, 5
 N10_SHAFT_D, D_FLAT = 3.0, 1.0
 HEAD_D = 4.2
 LID_SEAT = 1.8
-CSK_D, CSK_K = 4.1, 0.9
-CSK_DRAFT = 5.0            # deg, opens the well above a sunk lid screw
-CBORE_D = 5.6              # flat seat for a button head plus the rounded corner
+CSK_D, CSK_K = 4.4, 1.05
+CSK_DRAFT = 2.0            # deg, opens the well above a sunk lid screw
 GEAR_ADD, GEAR_DED = 1.0, 1.25
 TOOTH_ROOT, TOOTH_TIP = 0.36, 0.11     # half widths as a fraction of the pitch
 
 
 def plate_holes():
     return [(s * x, h) for s in (-1, 1) for x, h in ((PLATE_SCREW_X, PLATE_SCREW_S), *FOOT_SCREWS)]
+
+
+def foot_height(s):
+    """How far the foot's top face stands off the plate, `s` up the plate (top edge PAD_T, down to the tip)."""
+    (y0, z0), (y1, z1) = on_plate(FOOT_S, FOOT_PAD_T), (FOOT_TIP_Y, FOOT_TIP_Z + FOOT_BLUNT)
+    y, z = on_plate(s)
+    n = (cos(A), sin(A))
+    return ((y0 - y) * (z1 - z0) - (z0 - z) * (y1 - y0)) / (n[0] * (z1 - z0) - n[1] * (y1 - y0))
 
 
 def lid_screws():

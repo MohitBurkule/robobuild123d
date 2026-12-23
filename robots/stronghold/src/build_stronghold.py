@@ -44,11 +44,13 @@ def bore(p, d, r, depth, lead=1.0):
     return cyl(tuple(p - axis * lead), tuple(axis), r, depth - r + lead) + b.Pos(*end) * b.Sphere(r)
 
 
-def counterbore(p, d, length):
-    """Well for a button head, its floor corner rounded; opens along d."""
-    well = cyl(p, d, P.CBORE_D / 2, length)
-    floor = min(well.edges().filter_by(b.GeomType.CIRCLE), key=lambda e: (e.arc_center - b.Vector(*p)).length)
-    return b.fillet([floor], P.NOTCH_R)
+def sunk(p, d):
+    """Countersunk seat for an M2 whose head top is flush at p, under a slightly drafted well; opens along d."""
+    axis, p = b.Vector(*d).normalized(), b.Vector(*p)
+    seat = b.Plane(origin=p - axis * P.CSK_K, z_dir=axis)
+    r0, rise = P.CSK_D / 2, 2 * P.BOSS_D
+    return (seat * b.Pos(0, 0, P.CSK_K / 2) * b.Cone(P.M2_CLEAR / 2, r0, P.CSK_K)
+            + seat * b.Pos(0, 0, P.CSK_K + rise / 2) * b.Cone(r0, r0 + rise * tan(radians(P.CSK_DRAFT)), rise))
 
 
 def both(shape):
@@ -85,15 +87,14 @@ def notches(body):
 
 def soften(body):
     """Round every inside corner of a print in one kernel call, leaving out the few edges it refuses together."""
-    def rounded(edges):
+    def rounded(group):
         try:
-            new = body.fillet(P.NOTCH_R, edges)
+            new = body.fillet(P.NOTCH_R, group)
         except Exception:  # noqa: BLE001 - the kernel refuses some sets of corners
             return None
         return new if new.is_valid and len(new.solids()) == 1 else None
 
-    best, taken = body, []
-    queue = [notches(body)]
+    best, taken, queue = body, [], [notches(body)]
     while queue:
         group = queue.pop(0)
         new = rounded(taken + group) if group else None
@@ -177,7 +178,8 @@ def foot(side=1):
     body = soften(wedge + pad)
     for x, s in P.FOOT_SCREWS:
         body -= cyl(plate_pt(x, s, P.FOOT_PAD_T * 2), [-c for c in P.PLATE_N], P.M2_CLEAR / 2, P.FOOT_S)
-        body -= counterbore(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N, P.FOOT_S)
+        if x > P.FOOT_X0:
+            body -= sunk(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N)
     return body if side > 0 else body.mirror(b.Plane.YZ)
 
 
@@ -280,9 +282,7 @@ def lid():
     body -= around(P.SWITCH_AT, P.SWITCH, P.EASE, 0, BIG) - tabs
     for x, y in P.lid_screws():
         body -= cyl((x, y, 0), (0, 0, 1), P.M2_CLEAR / 2, BIG)
-        seat, rise = P.DECK_Z + P.LID_SEAT, P.BOSS_D
-        body -= b.Pos(x, y, seat + P.CSK_K / 2) * b.Cone(P.M2_CLEAR / 2, P.CSK_D / 2, P.CSK_K)
-        body -= b.Pos(x, y, seat + P.CSK_K + rise / 2) * b.Cone(P.CSK_D / 2, P.CSK_D / 2 + rise * tan(radians(P.CSK_DRAFT)), rise)
+        body -= sunk((x, y, P.DECK_Z + P.LID_SEAT + P.CSK_K), (0, 0, 1))
     return body
 
 
@@ -359,7 +359,7 @@ def drive_pocket():
     walls = bx(room.min.X - t, P.MOUNT_X - 1, room.min.Y - t, room.max.Y + t, pocket_low(), P.DECK_Z - P.SKIN)
     walls -= bx(room.min.X - t - 1, P.MOUNT_X, room.min.Y, room.max.Y, top, P.DECK_Z)
     walls -= bx(P.GEAR_X0 - P.GAP, P.MOUNT_X, room.max.Y, 0, 0, P.DECK_Z)     # the pinion turns here
-    return walls - bx(room.min.X - t - 1, room.min.X + 1, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, 0, room.max.Z)
+    return walls - bx(room.min.X - t - 1, room.min.X + 1, P.WHEEL_Y - P.POST, room.max.Y, 0, room.max.Z)
 
 
 def arm_pocket():
@@ -394,7 +394,8 @@ def insert_blocks():
     half += bx(lx - g, P.MOUNT_X - 1, P.REAR_Y + 1, drive_room().bounding_box().min.Y, P.DECK_Z - deep, P.DECK_Z - 1)
     half += bx(P.MOUNT_X - P.WALL, wall, y1 + 1, 0, P.HEAD_Z0, P.DECK_Z - 1)
     by, bz = P.FORK_BOLT
-    half += bx(P.RIB_X0, P.FORK_X, by - g, 0, bz - g, bz + g) + bx(P.FORK_X, P.CORNER_X0 + 1, sy + g, 0, z0, P.HEAD_Z0 + P.POST)
+    top = bz + P.FORK_TAB + P.NOTCH_R + P.EASE + P.WALL       # a roof over the fork slot
+    half += bx(P.RIB_X0, P.FORK_X, by - g, 0, bz - g, top) + bx(P.FORK_X, P.CORNER_X0 + 1, sy + g, 0, z0, P.HEAD_Z0 + P.POST)
     return both(half)
 
 
@@ -419,7 +420,7 @@ def chassis():
     bay_y = P.WHEEL_Y + P.WHEEL_R + P.WHEEL_GAP
     roof = P.DECK_Z - P.SKIN
     outer = prism(body_profile(), -x, x) + bx(-P.MOUNT_X, P.MOUNT_X, y0, P.PANEL_Y1 + 1, P.BASE_Z1, P.DECK_Z)
-    w, end = P.PLATE_W / 2 + P.EASE, P.PLATE_LEN + P.EASE
+    end = 2 * P.PLATE_LEN      # open above: the deck starts behind the plate
     behind = back_of_plate(P.PLATE_T + P.FRONT_WALL)
     room = both(bx(0, x - P.PANEL_T, bay_y + t, 0, -1, roof)) + bx(-P.MOUNT_X + t, P.MOUNT_X - t, y0 + t, bay_y + t + 1, -1, roof)
     solids = both(drive_pocket()) + arm_pocket() + insert_blocks()
@@ -429,10 +430,8 @@ def chassis():
     body += both(bx(x - P.PANEL_T, P.GUARD_X, y0 - P.TAIL, P.PANEL_Y1 + 1, P.BASE_Z1, P.GUARD_Z))
     body = soften(solid(body + bosses() - bx(-BIG, BIG, -BIG, BIG, -BIG, P.BASE_Z1)))
     # front plate seat, forks, inserts
-    toe = bx(-w, w, -P.TOE, 1, 0, BIG)
-    toe = b.fillet(toe.edges().filter_by(b.Axis.Z).group_by(b.Axis.Y)[0], P.NOTCH_R)
     seat = [P.on_plate(-P.SLOT_W, 1), P.on_plate(end, 1), P.on_plate(end, -P.PLATE_T), P.on_plate(-P.SLOT_W, -P.PLATE_T)]
-    body -= prism(seat, -w, w) + toe + bx(-x, x, -P.TOE / 2, 1, 0, BIG)
+    body -= (prism(seat, -x, x) & bx(-x, x, -BIG, BIG, -BIG, P.DECK_Z)) + bx(-x, x, P.DECK_Y1, BIG, P.DECK_Z, BIG) + bx(-x, x, -P.TOE, 1, 0, BIG)
     body -= fork_slot() + bores()
     # drive shafts, gear slot, switch and its wires
     y, z, r = P.WHEEL_Y, P.AXLE_Z, P.BUSH_R

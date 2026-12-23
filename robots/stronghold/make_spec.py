@@ -81,12 +81,12 @@ CSK = {"csk_angle": 90.0, "csk_d": P.CSK_D, "csk_depth": P.CSK_K, "sink": 0.0}
 HEADS = {"button": ("ISO 7380-1", 3.5, 1.3), "countersunk": ("ISO 14581", 3.8, 1.2)}
 
 
-def screw(fid, length, at, d, through, insert, grip, head="button"):
+def screw(fid, length, at, d, through, insert, grip, head="button", sink=0.0):
     std, dk, k = HEADS[head]
     fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": r3(d), "through": through,
                       "threads_into": insert, "tool": "hex1.3", "removable": True, "head": head,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
-                               "head": "csk" if head == "countersunk" else head, "head_std": std, "head_dk": dk, "head_k": k, **(CSK if head == "countersunk" else {}), "grip": round(grip, 3)}})
+                               "head": "csk" if head == "countersunk" else head, "head_std": std, "head_dk": dk, "head_k": k, **(CSK | {"sink": round(sink, 3)} if head == "countersunk" else {}), "grip": round(grip + sink, 3)}})
 
 
 IN = [-c for c in P.PLATE_N]
@@ -102,7 +102,9 @@ for x, s in P.plate_holes():
     n = (f"foot{P.FOOT_SCREWS.index((abs(x), s))}_" if foot else "plate_") + tag
     heatset(f"ins_{n}", on_plate(x, s, -P.PLATE_T), IN, "chassis")
     if foot:
-        screw(f"scr_{n}", 8, on_plate(x, s, P.FOOT_PAD_T), IN, [f"foot_{tag}", "front_plate"], f"ins_{n}", P.FOOT_PAD_T + P.PLATE_T)
+        deep = abs(x) > P.FOOT_X0       # this one sits in a well through the wedge
+        screw(f"scr_{n}", 8, on_plate(x, s, P.FOOT_PAD_T), IN, [f"foot_{tag}", "front_plate"], f"ins_{n}", P.FOOT_PAD_T + P.PLATE_T,
+              "countersunk" if deep else "button", P.foot_height(s) - P.FOOT_PAD_T if deep else 0.0)
     else:
         screw(f"scr_{n}", 6, on_plate(x, s), IN, ["front_plate"], f"ins_{n}", P.PLATE_T)
 for i, (x, y) in enumerate(P.base_screws()):
@@ -110,7 +112,7 @@ for i, (x, y) in enumerate(P.base_screws()):
     screw(f"scr_base{i}", 6, (x, y, P.BASE_Z0), (0, 0, 1), ["baseplate"], f"ins_base{i}", P.BASE_T, "countersunk")
 for i, (x, y) in enumerate(P.lid_screws()):
     heatset(f"ins_lid{i}", (x, y, P.DECK_Z), (0, 0, -1), "chassis")
-    screw(f"scr_lid{i}", 6, (x, y, P.DECK_Z + P.LID_SEAT + P.CSK_K), (0, 0, -1), ["lid"], f"ins_lid{i}", P.LID_SEAT + P.CSK_K, "countersunk")
+    screw(f"scr_lid{i}", 6, (x, y, P.DECK_Z + P.LID_SEAT + P.CSK_K), (0, 0, -1), ["lid"], f"ins_lid{i}", P.LID_SEAT + P.CSK_K, "countersunk", P.LID_TOP - P.DECK_Z - P.LID_SEAT - P.CSK_K)
 for s, tag in ((1, "r"), (-1, "l")):
     face = s * (P.FORK_X - P.FORK_T / 2 - P.EASE)
     heatset(f"ins_fork_{tag}", (face, *P.FORK_BOLT), (-s, 0, 0), "chassis")
