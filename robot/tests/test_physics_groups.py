@@ -133,6 +133,23 @@ def test_bolt_pullout_shallow_thread():
     assert not f.passed
 
 
+def test_bolt_pullout_reads_the_thread_beside_a_modelled_pilot_hole():
+    import numpy as np
+
+    from robot.checks import strength
+
+    def depth(pilot_r):
+        d = wedge_bot()
+        d["fasteners"] = [{"id": "f1", "designation": "M2x6", "at": [0, 0, 8.0], "dir": [0, 0, -1],
+                           "threads_into": "chassis", "through": ["bat"]}]
+        d["parts"][0]["shape"] = {"type": "subtract", "base": BOX(40, 60, 12), "cut": [CYL(pilot_r, 30)]}
+        d["parts"][4]["at"] = [0, 0, 20]
+        return run(d).metrics.get("bolt_pullout_margin.f1", 0.0)
+
+    assert np.isclose(depth(0.8), depth(0.1), rtol=0.05) and depth(0.8) > 0   # pilot hole or solid: the same thread
+    assert depth(1.1) == 0.0                                                  # a clearance hole holds nothing
+
+
 def test_overhang_and_bridge_analysis():
     import trimesh
 
