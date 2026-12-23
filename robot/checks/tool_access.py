@@ -22,7 +22,7 @@ import numpy as np
 from .. import catalog
 from ..cad import fastener_catalog
 from ..finding import BLOCKER, fail, ok
-from .fasteners import _first_inside, perp, tool_radius
+from .fasteners import _first_inside, fitted_later, perp, tool_radius
 
 G = "tool_access"
 
@@ -75,7 +75,8 @@ def run(ctx):
         at = np.asarray(f.at, float)
         own = w.body(f.id)
         joint = set(f.through or []) | ({f.threads_into} if f.threads_into else set())
-        skip = lambda b: b is own or b.is_wire or b.id in joint  # noqa: E731
+        later = fitted_later(r.spec, f)[0]   # not on the robot yet when this joint is tightened
+        skip = lambda b: b is own or b.is_wire or b.id in joint or b.id in later  # noqa: E731
         n += 1
         if not f.tool:
             key = fastener_catalog.drive_key(d, f.head if f.head in ("countersunk", "button") else None)[0]
@@ -95,7 +96,7 @@ def run(ctx):
             if nb is None:
                 ctx.not_checked.append(f"Tool access: nut `{tid}` of `{f.id}` is not a body, wrench clearance not checked")
                 continue
-            bid = nut_ring_blocked(w, f, dr, nb, r.profile.driver_access_radius_mm, joint | {f.id, tid})
+            bid = nut_ring_blocked(w, f, dr, nb, r.profile.driver_access_radius_mm, joint | later | {f.id, tid})
             if bid is not None:
                 out.append(fail("tool_access.nut_blocked", G, BLOCKER, "Wrench cannot reach the nut",
                                 f"`{tid}` (the nut of `{f.id}`) is boxed in by `{bid}`: no spanner or socket fits around it, "
