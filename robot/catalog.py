@@ -834,4 +834,6 @@ MOTOR_FACES = {
     "bl_1806_stator": {"stator_face": "-x", "depth_mm": 2.0},
     "be1806_bbb": {"stator_face": "-x", "depth_mm": 3.5},
     "gr1507": {"stator_face": "-x", "depth_mm": 2.0},
+    "dys_be1104_4000kv": {"stator_face": "-x", "depth_mm": 3.5},
+    "dys_be1104_4000kv__fixed": {"stator_face": "-x", "depth_mm": 3.5},
 }
