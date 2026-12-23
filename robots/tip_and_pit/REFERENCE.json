@@ -3,18 +3,29 @@
  "wheels": 2,
  "weapon": {
   "kind": "none",
-  "note": "passive flap: a bent sheet (clear plastic on TIP, aluminium on PIT) taped along the front edge; AWS63 shows it hanging free, no actuator visible"
+  "note": "passive flap hinged low on the front (clear plastic on TIP, aluminium on PIT); no actuator visible, and the wiki lists the weapon as a wedge"
  },
  "photos": [
-  "tip_pit.aws63.webp"
+  "tip_pit.aws62.webp"
  ],
+ "crop": {
+  "tip_pit.aws62.webp": [0.47, 0.02, 0.955, 0.74]
+ },
  "mask_mode": {
-  "tip_pit.aws63.webp": "textured"
+  "tip_pit.aws62.webp": "cut"
  },
  "view": {
-  "tip_pit.aws63.webp": "front"
+  "tip_pit.aws62.webp": "front",
+  "tip_pit.aws63.webp": "rear_left_iso"
+ },
+ "view_source": {
+  "tip_pit.aws62.webp": "Pit from the front: the flap on the floor points at the camera and P-I-T reads upright. Camera solve on 4 lid screws, lid corners, wheel rims and flap corner: azimuth 103-108, elevation 49-51",
+  "tip_pit.aws63.webp": "was `front`. Pit (near robot) seen from behind: P-I-T is upside down, the black end is on the image left (image right in aws62) and the flap stands up on the far side. Camera solve: azimuth 212-216, elevation 52"
  },
  "elevation": {
-  "tip_pit.aws63.webp": 45
+  "tip_pit.aws62.webp": 50
+ },
+ "unused": {
+  "tip_pit.aws63.webp": "no usable outline: white robot in a white tub in front of its twin. The best `robot mask` of 90 crop and mode settings matches a hand trace at IoU 0.67; the old mask covered two half robots"
  }
 }
