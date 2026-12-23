@@ -160,3 +160,15 @@ def test_floor_of_a_screw_pilot_is_not_a_corner_but_the_same_pocket_without_a_sc
     assert not in_pilot([], "deck", floor) and not in_pilot([screw], "tub", floor)
     assert not in_pilot([screw], "deck", [1.6, 0, 3.0])    # beside the hole
     assert not in_pilot([screw], "deck", [0.8, 0, -1.0])   # far below it
+
+
+def test_triangles_near_a_point_are_the_same_as_by_testing_them_all():
+    """TriBoxes looks triangles up by cell; it must find exactly those whose box comes within the window."""
+    m = trimesh.creation.icosphere(subdivisions=3, radius=9.0)
+    boxes = S.tri_boxes(m)
+    T = np.asarray(m.triangles)
+    lo, hi = T.min(axis=1), T.max(axis=1)
+    for p in np.random.default_rng(1).uniform(-11, 11, (60, 3)):
+        for w in (1.0, 3.0):
+            want = T[((lo <= p + w) & (hi >= p - w)).all(axis=1)]
+            assert np.array_equal(boxes.near(p, w), want)

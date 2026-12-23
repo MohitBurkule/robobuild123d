@@ -6,9 +6,9 @@ import numpy as np
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
+from .arm_sweep import SPIN_WEAPONS as SPINS
 
 G = "legal"
-SPINS = ("spinner", "drum", "disc", "bar")
 
 
 def footprint_mm(world) -> float:

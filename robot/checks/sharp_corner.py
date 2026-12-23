@@ -94,9 +94,37 @@ def _frame(t):
     return u, np.cross(t, u)
 
 
+CELL_MM = 4.0
+
+
+class TriBoxes:
+    """The triangles of a mesh with their boxes, and which of them are near a point. Samples come thousands per part and
+    in clumps, so the triangles round each CELL_MM cell are looked up once and only those are tested per sample."""
+
+    def __init__(self, m):
+        self.T = np.asarray(m.triangles)
+        self.lo, self.hi = self.T.min(axis=1), self.T.max(axis=1)
+        self._cells = {}
+
+    @staticmethod
+    def _touch(lo, hi, a, b):
+        x = (lo <= b) & (hi >= a)
+        return np.flatnonzero(x[:, 0] & x[:, 1] & x[:, 2])
+
+    def near(self, p, window):
+        """The triangles whose box comes within `window` of p, in mesh order."""
+        c = np.floor(p / CELL_MM)
+        key = (*c.tolist(), window)
+        cell = self._cells.get(key)
+        if cell is None:
+            i = self._touch(self.lo, self.hi, c * CELL_MM - window, (c + 1) * CELL_MM + window)
+            cell = self._cells[key] = (self.lo[i], self.hi[i], self.T[i])
+        lo, hi, T = cell
+        return T[self._touch(lo, hi, p - window, p + window)]
+
+
 def tri_boxes(m):
-    T = m.triangles
-    return T.min(axis=1), T.max(axis=1)
+    return TriBoxes(m)
 
 
 def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
@@ -123,11 +151,10 @@ def section_near(m, p, t, window=None, boxes=None):
 
     src = m
     if window is not None:
-        lo, hi = boxes
-        idx = np.nonzero((lo <= p + window).all(axis=1) & (hi >= p - window).all(axis=1))[0]
-        if not len(idx):
+        T = boxes.near(p, window)
+        if not len(T):
             return np.zeros((0, 2, 2))
-        src = _Tris(m.triangles[idx])
+        src = _Tris(T)
     segs = trimesh.intersections.mesh_plane(src, t, p)
     if len(segs) == 0:
         return np.zeros((0, 2, 2))
