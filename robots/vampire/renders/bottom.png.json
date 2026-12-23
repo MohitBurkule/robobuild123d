@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/vampire/spec.json",
- "rendered_at": 1798062852.7613802,
+ "rendered_at": 1798063832.1747818,
  "bodies": [
   "base",
   "wall",
@@ -22,9 +22,9 @@
   "nut_br_lb",
   "hub_l",
   "wheel_l",
-  "weapon_motor",
+  "weapon_motor_stator",
   "bar",
-  "weapon_bell",
+  "weapon_motor_can",
   "shim",
   "shaft",
   "battery",
@@ -79,14 +79,14 @@
    ],
    "to": [
     24.5,
-    -5.000000000000002,
+    -2.0000000000000013,
     8.7
    ]
   },
   "w_wesc_m": {
    "from": [
     2.5,
-    -7.999999999999998,
+    -4.999999999999998,
     8.7
    ],
    "to": [
@@ -139,7 +139,7 @@
    ],
    "to": [
     24.5,
-    -11.000000000000002,
+    -8.000000000000002,
     8.7
    ]
   }
