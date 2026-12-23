@@ -9,6 +9,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src"))
 from tiger import params as P  # noqa: E402
 
+if sys.argv[1:] == ["seats"]:                                     # after the hole records are filled in
+    for path in (HERE / "spec.json", HERE / "spec_wedges.json"):
+        raw = json.loads(path.read_text())
+        for f in raw["fasteners"]:
+            if f.pop("nut_on_face", None):
+                f["hole"] = {k: v for k, v in f["hole"].items() if not k.startswith("nut")} | {"into": "through"}
+        path.write_text(json.dumps(raw, indent=1) + "\n")
+    sys.exit()
+
 REV = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((HERE / "src").rglob("*.py")))).hexdigest()[:10]
 YELLOW, RED, BLACK, STEEL = "#e0a010", "#b5382a", "#1c1d1f", "#b9bec4"
 SIDES = (("r", 1), ("l", -1))
@@ -41,7 +50,7 @@ def screw(sid, size, at, d, through, into, head="button", tool="ph1", **kw):
 
 
 # These nuts sit on the outside of the wall: there is no pocket to measure, only a clearance bore.
-OUTSIDE_NUT = {"hole": {"into": "through", "head": "button"}}
+OUTSIDE_NUT = {"nut_on_face": True}
 
 
 def join(a, b, method, reason, **kw):
@@ -59,7 +68,6 @@ ARM_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.PIVOT]), 
 HORN_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.SERVO_YZ_OUT]), "min": 0, "max": P.ARM_MAX,
               "default": 0}
 
-LINK_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.TUBE_R_YZ]), "min": -P.ARM_MAX, "max": 0, "default": 0}
 
 # ---- printed and cut parts
 made("body", "structure", "nylon", YELLOW, "yellow tub with the block between the wheels")
@@ -69,14 +77,13 @@ made(NOSE, "structure", "nylon", YELLOW, NOSE_LABEL[VARIANT] + "; the noses swap
 made("arm", "weapon", "nylon", RED, "lifting arm: two rails, legs and scoop base in one print", orient="+x",
      weapon={"kind": "lifter", "motor": "servo"}, joint=ARM_JOINT, rotates_with="arm")
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
-made("scoop_plate", "plate", "fr4", "#c0564a", "1 mm sheet scoop, backed by the arm almost to its tip", process="laser", **ON_ARM)
+made("scoop_plate", "other", "fr4", "#c0564a", "1 mm sheet scoop, backed by the arm almost to its tip", process="laser", **ON_ARM)
 made("clamp_strip", "other", "nylon", RED, "ribbed strip that clamps the scoop sheet", **ON_ARM)
 for t in ("tube_front", "tube_rear_r", "tube_rear_l"):
     made(t, "other", "nylon", YELLOW, "yellow spacer between the arm rails", orient="+x", **ON_ARM)
-made("link", "other", "nylon", RED, "cranked link from the servo horn to the rear tube bolt", orient="+x", joint=LINK_JOINT,
-     parent="arm", rotates_with="link")
+made("link", "other", "nylon", RED, "cranked link from the servo horn to the rear tube bolt", orient="+x", **ON_ARM)
 made("horn", "other", "nylon", RED, "servo horn", orient="+x", joint=HORN_JOINT, rotates_with="horn")
-made("link_pin", "pin", "steel", STEEL, "M2 screw used as crank pin", process="cots", parent="horn", rotates_with="horn")
+made("link_pin", "other", "steel", STEEL, "M2 screw used as crank pin", process="cots", parent="horn", rotates_with="horn")
 join("link_pin", "horn", "press_fit", "M2x8 thread cut into the 1.6 mm bore of the horn", interference_mm=0.2)
 join("link", "link_pin", "shaft", "the link turns on the plain part of the M2 crank pin, the screw head keeps it on")
 join("link", "arm", "shaft", "the link eye turns on the sleeve of the right rear spacer, trapped between both spacers")
@@ -126,7 +133,7 @@ for n, s in SIDES:
         screw(f"s_fork_{n}", "M2x14", (s * P.LUG_OUT, y, z), (-s, 0, 0), [NOSE, f"fork_{n}"], f"nut_fork_{n}", **OUTSIDE_NUT)
         join(f"fork_{n}", NOSE, "interlock", "the fork tail fills a slot in the nose that stops it turning on its bolt",
              mechanical_key=True)
-    screw(f"s_sw_{n}", "M2x6", (s * P.SWITCH_EAR, P.BODY_Y0, P.SWITCH_AT[2]), (0, 1, 0), ["switch"], "body",
+    screw(f"s_sw_{n}", "M2x6", (s * P.SWITCH_EAR, P.BODY_Y0 - P.SWITCH_FLANGE, P.SWITCH_AT[2]), (0, 1, 0), ["switch"], "body",
           reason="the screws run square through the switch flange, which is the face that seats on the rear wall")
 for i, (x, d) in enumerate(P.SCOOP_SCREWS):
     down = [a - b for a, b in zip(P.slope(0, 0), P.slope(0, 1))]

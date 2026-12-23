@@ -1,10 +1,11 @@
 """Printed / cut parts of Burning Tiger, each built in the robot frame (assembled position). Sizes live in params.py."""
 from math import cos, pi, sin
 
-from build123d import (Align, Axis, Box, Circle, Cylinder, Plane, Polygon, Pos, Rectangle, Rot, Sketch, SlotCenterToCenter,
+from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, Polygon, Pos, Rectangle, Rot, Sketch, SlotCenterToCenter, chamfer,
                        extrude, fillet, make_hull)
 
 from . import params as P
+from .ease import ease
 
 MIN3 = (Align.MIN,) * 3
 SIDES = (1, -1)
@@ -46,6 +47,12 @@ def drill_x(r, y, z):
     return cyl_x(r, -P.THRU, P.THRU, y, z)
 
 
+def round_box(*sizes):
+    """Pocket cutter with every edge below its top rounded, so the pocket has no sharp inside corner."""
+    b = box(*sizes)
+    return fillet(b.edges() - b.edges().group_by(Axis.Z)[-1], P.EASE[0])
+
+
 def total(items):
     items = list(items)
     out = items[0]
@@ -68,7 +75,15 @@ def body():
         b += both(lambda s: _motor_cradle(s, ay))
         b -= both(lambda s: _shaft_slot(s, ay))
     b += _servo_mount() + _battery_rails() + _esc_rails()
-    return _switch_seat(_nose_seat(b))
+    return ease(_switch_seat(_nose_seat(b)), _loads(), P.EASE_REACH, P.EASE)
+
+
+def _loads():
+    """Where screws pull on the body: under every lid screw and along both nose screws."""
+    lid = [(x, y, P.LID_Z - P.POST_H / 2) for x, y in P.LID_SCREWS]
+    lid += [(P.LID_SCREWS[-1][0], P.BODY_Y0 + P.WALL, z) for z in (P.LID_Z, P.LID_Z - P.POST_H)]
+    lid += [(s * P.SWITCH_EAR, P.BODY_Y0 + P.WALL, P.SWITCH_AT[2] + e * P.SWITCH_BLOCK[2]) for s in SIDES for e in SIDES]
+    return lid + [(s * P.BIG_X, y, P.BIG_Z) for s in SIDES for y in (P.BIG_BOSS_Y, -P.WALL)]
 
 
 def _shell():
@@ -76,20 +91,21 @@ def _shell():
     b = box(-P.BODY_X, P.BODY_X, P.BODY_Y0, P.BODY_Y1, P.BODY_Z0, P.RIM_Z)
     b = fillet(b.edges().filter_by(Axis.Z).group_by(Axis.Y)[0], P.REAR_ROUND)
     b += both(lambda s: box(s * P.IN_X, s * P.POD_X, *P.POD_Y, P.BODY_Z0, P.POD_Z1))
-    b -= box(-P.IN_X, P.IN_X, y0, y1, P.FLOOR_Z, P.THRU)
+    b -= round_box(-P.IN_X, P.IN_X, y0, y1, P.FLOOR_Z, P.THRU)
     b -= both(lambda s: box(s * (P.IN_X - 1), s * (P.POD_X - P.WALL), P.POD_Y[0] + P.WALL, P.POD_Y[1] - P.WALL, P.FLOOR_Z,
                             P.POD_Z1 - P.WALL))
     # lid seat: the front wall and the middle of the rear wall stop under the lid, the side rims stand round its edge
-    b -= box(-P.LID_X - P.FIT, P.LID_X + P.FIT, P.LID_Y0 - P.FIT, P.THRU, P.LID_Z, P.THRU)
+    seat = box(-P.LID_X - P.FIT, P.LID_X + P.FIT, P.LID_Y0 - P.FIT, P.THRU, P.LID_Z, P.THRU)
+    b -= fillet(seat.edges().filter_by(Axis.Y).group_by(Axis.Z)[0], P.EASE[0])
     return b - box(-P.LUG_X[1] - P.FIT, P.LUG_X[1] + P.FIT, -P.THRU * 2, y0 + 1, P.LID_Z, P.THRU)
 
 
 def _lid_post(b, x, y):
-    """Insert post tied to the nearest wall by a rib."""
-    z0, h = P.LID_Z - P.POST_H, P.RIB / 2
-    b += cyl_z(P.POST_R, z0, P.LID_Z, x, y)
+    """Insert post grown out of the nearest wall."""
+    z0, h = P.LID_Z - P.POST_H, P.POST_R
+    b += cyl_z(h, z0, P.LID_Z, x, y)
     if abs(x) > P.LUG_X[1]:
-        b += box(x, (1 if x > 0 else -1) * P.IN_X, y - h, y + h, z0, P.LID_Z)
+        b += box(x, (1 if x > 0 else -1) * P.IN_X, y - h, min(y + h, -P.WALL), z0, P.LID_Z)
     else:
         b += box(x - h, x + h, P.BODY_Y0 + P.WALL, y, z0, P.LID_Z)
     return b - cyl_z(P.INSERT_R, P.LID_Z - P.INSERT_BORE, P.THRU, x, y)
@@ -158,8 +174,8 @@ def _switch_seat(b):
     _, _, z = P.SWITCH_AT
     y, (bx, by, bz), hz = P.BODY_Y0, P.SWITCH_BLOCK, P.SWITCH_HZ
     b += box(-bx, bx, y + P.WALL / 2, y + by, z - bz, z + bz)
-    b -= box(-P.SWITCH_HX, P.SWITCH_HX, y - 1, y + P.SWITCH_FLANGE, z - hz, z + hz)
-    b -= box(-P.SWITCH_HOLE_HX, P.SWITCH_HOLE_HX, y - 1, y + by + 1, z - hz, z + hz)
+    hole = box(-P.SWITCH_HOLE_HX, P.SWITCH_HOLE_HX, y - 1, y + by + 1, z - hz, z + hz)
+    b -= fillet(hole.edges().filter_by(Axis.Y), P.EASE[0])
     return b - both(lambda s: cyl_y(P.M2_TAP_R, y, y + by + 1, s * P.SWITCH_EAR, z))
 
 
@@ -167,14 +183,16 @@ def _switch_seat(b):
 def lid():
     z0, z1 = P.LID_Z, P.LID_TOP
     p = box(-P.LID_X, P.LID_X, P.LID_Y0, 0, z0, z1)
+    under = p.faces().sort_by(Axis.Z)[0]
+    p = chamfer(under.edges().filter_by(Axis.Y), P.EASE[0], P.LID_RELIEF, reference=under)            # clears the round corner of the ledge
     p += box(-P.LUG_X[1], P.LUG_X[1], P.BODY_Y0 + P.FIT, P.LID_Y0 + 1, z0, z1)
     p += both(_pivot_lug)
-    p += box(-P.LUG_X[0], P.LUG_X[0], P.BODY_Y0 + P.FIT, P.BODY_Y0 + P.FIT + P.LUG_WEB, z0, P.PIVOT[1])   # ties the lugs
     p = _window(p)
     p += total(_slot_tongue(s, ay) for s in SIDES for ay in (P.AXLE_F, P.AXLE_R))
     p += total(_battery_foot(x) for x in P.FOOT_X)
     p -= drill_x(P.M3_CLEAR_R, *P.PIVOT)
-    return p - total(cyl_z(P.M2_CLEAR_R, z0 - 1, z1 + 1, x, y) for x, y in P.LID_SCREWS)
+    p -= total(cyl_z(P.M2_CLEAR_R, z0 - 1, z1 + 1, x, y) for x, y in P.LID_SCREWS)
+    return ease(p, [(s * x, *P.PIVOT) for s in SIDES for x in P.LUG_X], P.EASE_REACH * 2, P.EASE)
 
 
 def _window(p):
@@ -205,24 +223,30 @@ def _nose_solid(x=P.NOSE_X):
     return yz([(0, P.BODY_Z0), *P.NOSE_TOP, (P.NOSE_Y1, P.BODY_Z0)], -x, x)
 
 
+def _nose_pocket(x0, x1):
+    """Hollow with round corners; the nose stays solid round the M3 screws and the fork lugs."""
+    p = yz(P.NOSE_IN, x0, x1)
+    return fillet(p.edges() - p.edges().group_by(Axis.Y)[0], P.EASE[0])
+
+
 def _nose_shell():
-    x, gx, gy = P.NOSE_X, P.WHEEL_GAP_X, P.WHEEL_GAP_Y
+    gx, gy = P.WHEEL_GAP_X, P.WHEEL_GAP_Y
     solid = _nose_solid()
-    n = solid - yz(P.NOSE_IN, -x + P.WALL, x - P.WALL)
-    for s in SIDES:
-        n += cyl_y(P.BIG_R, 0, P.NOSE_Y1, s * P.BIG_X, P.BIG_Z) & solid
-        # corner cut back for the front wheel, closed again by a small step in the wall
-        n += box(s * (gx - P.RIB), s * x, 0, gy + P.RIB, P.BODY_Z0, P.THRU) & solid
+    n = solid - _nose_pocket(P.BIG_R - P.BIG_X, P.BIG_X - P.BIG_R) - both(lambda s: _nose_pocket(s * P.LUG_OUT, s * (gx - P.RIB)))
+    for s in SIDES:                                                # corner cut back for the front wheel
         n -= box(s * gx, s * P.THRU, -1, gy, -P.THRU, P.THRU)
     return n
 
 
 def _nose_holes(n):
-    return n - both(lambda s: cyl_y(P.M3_CLEAR_R, -1, P.THRU, s * P.BIG_X, P.BIG_Z))
+    n -= both(lambda s: cyl_y(P.M3_CLEAR_R, -1, P.THRU, s * P.BIG_X, P.BIG_Z))
+    ends = (0, P.NOSE_Y1 / 2, P.NOSE_Y1)
+    n = ease(n, [(s * x, y, z) for s in SIDES for x, z in ((P.BIG_X, P.BIG_Z), (P.NOSE_X, P.BODY_Z0)) for y in ends], P.EASE_REACH, P.EASE)
+    return ease(n, [(s * x, P.NOSE_Y1, P.FORK_BOLT[1]) for s in SIDES for x in (P.LUG_IN, P.LUG_OUT)], P.LUG_REACH, P.EASE)
 
 
 def nose_fork():
-    return _nose_holes(total([_nose_shell()]) + both(_fork_lug) - both(_fork_slot))
+    return _nose_holes(_nose_shell() + both(_fork_lug) - both(_fork_slot))
 
 
 def _fork_lug(s):
@@ -235,12 +259,14 @@ def _fork_lug(s):
 
 def _fork_slot(s):
     half = P.FORK_T / 2 + P.SNUG
-    return box(s * P.FORK_X - half, s * P.FORK_X + half, P.SLOT_Y, P.THRU, -P.THRU, P.THRU) + \
-        cyl_x(P.M2_CLEAR_R, s * P.LUG_IN - s, s * P.LUG_OUT + s, *P.FORK_BOLT)
+    slot = box(s * P.FORK_X - half, s * P.FORK_X + half, P.SLOT_Y, P.THRU, -P.THRU, P.THRU)
+    return fillet(slot.edges().filter_by(Axis.Z).group_by(Axis.Y)[0], P.SLOT_ROUND) + \
+        cyl_x(P.M2_CLEAR_R, s * P.LUG_IN - s, s * P.LUG_OUT + s, *P.FORK_BOLT) + \
+        cyl_x(P.SEAT_NUT_R, s * (P.LUG_IN - P.SEAT_H), s * P.LUG_IN, *P.FORK_BOLT)
 
 
 def nose_wedge():
-    return _nose_holes(_nose_shell() + both(_ramp))
+    return _nose_holes(_nose_shell()) + both(_ramp)
 
 
 def _ramp(s):
@@ -287,7 +313,7 @@ def _scoop_holes(r, n0, n1):
 
 
 def _scoop_base():
-    """Wedge under the sheet: hollow from below, with a boss for each insert."""
+    """Wedge under the sheet: hollow from below, solid under the inserts."""
     t, g, (leg0, leg1) = -P.PLATE_T, P.GROUND + P.BASE_GAP, P.LEG_Y
     top, tip = P.slope(0, t)[1:], P.slope(P.BASE_LEN, t)[1:]
     blk = yz([(leg0, P.LEG_FOOT_Z), (leg1, P.LEG_FOOT_Z), top, tip, (tip[0], g), (leg1, g), (leg0, P.LEG_FOOT_Z * 2 - 1)],
@@ -295,12 +321,21 @@ def _scoop_base():
     skin = t - P.BASE_SKIN
     far = next(d / 2 for d in range(int(2 * P.BASE_LEN), 0, -1) if P.slope(d / 2, skin)[2] > g)
     cav = yz([(P.CAV_Y, g - 1), P.slope(2, skin)[1:], P.slope(far, skin)[1:], (P.slope(far, skin)[1], g - 1)],
-             -P.SCOOP_X + P.BASE_SIDE, P.SCOOP_X - P.BASE_SIDE)
-    return blk - (cav - _scoop_holes(P.BOSS_R, -P.BOSS_DEEP, 1))
+             -P.CAV_X, P.CAV_X)
+    return blk - fillet(cav.edges() - cav.edges().group_by(Axis.Z)[0], P.EASE[0])
+
+
+def _sheet_seat():
+    """Room for the sheet and the strip, with a round back edge."""
+    seat = _sloped(-P.SEAT_BACK, P.SCOOP_LEN, -P.PLATE_T, P.STRIP_T)
+    back = seat.edges().filter_by(Axis.X).group_by(Axis.Y)[0] + seat.edges().filter_by(Axis.X).group_by(Axis.Y)[1]
+    return fillet(back, P.EASE[0])
 
 
 def arm():
-    return both(_rail) + _scoop_base() - _scoop_holes(P.INSERT_R, -P.PLATE_T - P.INSERT_L - 1, 1)
+    a = both(_rail) + _scoop_base() - _scoop_holes(P.INSERT_R, -P.PLATE_T - P.INSERT_L - 1, 1)
+    spots = [P.slope(d, -P.BOSS_DEEP / 2, x) for x, d in P.SCOOP_SCREWS] + [(s * P.RAIL_OUT, *P.PIVOT) for s in SIDES]
+    return ease(a, spots, P.EASE_REACH * 2, P.EASE) - _sheet_seat()
 
 
 def scoop_plate():
@@ -326,15 +361,19 @@ def tube_rear_l():
 
 def tube_rear_r():
     """Right spacer with a thin sleeve the link eye turns on."""
-    return _tube(P.TUBE_R_YZ, P.LINK_X[1] + P.FIT, P.RAIL_IN) + \
+    t = _tube(P.TUBE_R_YZ, P.LINK_X[1] + P.FIT, P.RAIL_IN) + \
         _tube(P.TUBE_R_YZ, P.LINK_X[0] - P.FIT, P.LINK_X[1] + 1, P.SLEEVE_R)
+    return ease(t, [(P.LINK_X[1], *P.TUBE_R_YZ)], P.EASE_REACH, P.EASE)
 
 
 def link():
     """Bent bar from the rear spacer to the horn pin; cranked upward so it clears the lid behind the window."""
     knee = (*P.LINK_KNEE, P.LINK_KNEE_R)
     b = hull_yz([(*P.TUBE_R_YZ, P.EYE_R), knee], *P.LINK_X) + hull_yz([knee, (*P.HORN_PIN, P.PIN_EYE_R)], *P.LINK_X)
-    return b - drill_x(P.EYE_BORE, *P.TUBE_R_YZ) - drill_x(P.PIN_R + P.FIT / 2, *P.HORN_PIN)
+    b -= drill_x(P.EYE_BORE, *P.TUBE_R_YZ)
+    # the eye clears the rounded shoulder of the spacer
+    b -= Pos(P.LINK_X[1] - P.EASE[0] / 2, *P.TUBE_R_YZ) * Rot(0, 90, 0) * Cone(P.EYE_BORE, P.EYE_BORE + P.EASE[0], P.EASE[0])
+    return b - drill_x(P.PIN_R + P.FIT / 2, *P.HORN_PIN)
 
 
 def horn():

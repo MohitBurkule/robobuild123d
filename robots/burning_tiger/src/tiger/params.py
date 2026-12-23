@@ -44,7 +44,7 @@ BIG_X, BIG_Z = 21.6, 1.4            # the two silver M3 pan screws holding the n
 # ---- forks (2 mm aluminium)
 FORK_X, FORK_T = 29.8, 2.0
 FORK_BOLT = (14.6, -5.2)             # (y, z)
-LUG_R, LUG_IN, LUG_OUT = 5.4, 24.6, 35.6
+LUG_R, LUG_IN, LUG_OUT = 5.4, 25.8, 35.6
 FORK = [(10.2, 4.0), (13.4, 3.7), (17.0, 1.2), (19.4, -2.6), (18.9, -11.9), (37.0, -13.0), (39.6, -6.4), (40.8, -6.6),
         (60.4, -15.4), (60.4, -16.2), (24.5, -16.2), (12.6, -14.6), (12.6, -9.5), (10.2, -5.0)]
 
@@ -67,8 +67,8 @@ SCOOP_BACK, SCOOP_TIP = (18.6, -4.2), (50.6, GROUND + 1.05)     # top face line 
 SCOOP_LEN = hypot(SCOOP_TIP[0] - SCOOP_BACK[0], SCOOP_TIP[1] - SCOOP_BACK[1])
 SCOOP_DEG = degrees(atan2(SCOOP_TIP[1] - SCOOP_BACK[1], SCOOP_TIP[0] - SCOOP_BACK[0]))
 PLATE_T, STRIP_T, STRIP_L = 1.0, 1.6, 12.0
-BASE_LEN = SCOOP_LEN - 3.0           # the arm's scoop base backs the sheet almost to its tip
-BASE_GAP, BASE_SKIN, BASE_SIDE = 0.9, 2.0, 1.6    # floor gap, wall under the sheet, side wall
+BASE_LEN = SCOOP_LEN - 3.6           # the arm's scoop base backs the sheet almost to its tip
+BASE_GAP, BASE_SKIN = 0.4, 2.0       # floor gap, wall under the sheet
 SCOOP_SCREWS = [(s * 11.4, d) for s in (1, -1) for d in (3.4, 8.8)]   # (x, distance down the slope)
 
 # ---- servo (output along +X) and linkage
@@ -84,7 +84,6 @@ WINDOW = (-2.2, 10.2, -51.0, -25.4)   # x0, x1, y0, y1
 LUG_X = (6.6, 9.9)
 LUG_TOP_R, LUG_TOE_R = 2.95, 0.5
 LUG_REAR_Y, LUG_FRONT_Y = BODY_Y0 + 0.8, -66.0
-LUG_WEB = 1.6
 
 # ---- bought parts
 MOTOR = "bbb_n10_1000rpm"
@@ -93,15 +92,16 @@ MOTOR_CX = IN_X - 0.1 - MOTOR_FACE
 MOTOR_LEN_IN = 12.75                 # behind the catalog origin
 BATTERY_AT = (22.6, -38.5, FLOOR_Z + 5.05)
 ESC_AT = (-22.2, -41.5, FLOOR_Z + 1.8)
-SWITCH_AT = (0.0, BODY_Y0 + 2.25, -4.0)
+SWITCH_FLANGE = 0.6                  # the flange sits on the outside of the rear wall
+SWITCH_AT = (0.0, BODY_Y0 + 2.25 - SWITCH_FLANGE, -4.0)
 ESC_PAD = 0.55
 
 RIB = 1.2                            # thickness of every printed rib and rail
 
 # ---- cradle, posts and rails (body)
 REAR_ROUND, SLOT_R = 2.0, 2.3        # rear corner radius, motor boss slot
-MOTOR_HX, MOTOR_HY, MOTOR_HZ = MOTOR_LEN_IN, 6.0, 5.0
-CRADLE_X = (IN_X - 6.0, MOTOR_CX - MOTOR_LEN_IN + 10.0)          # the two cross ribs
+MOTOR_HX, MOTOR_HY, MOTOR_HZ = MOTOR_LEN_IN - 1.5, 6.0, 5.0       # can end; the solder tabs stand 1.5 out above the stop
+CRADLE_X = (IN_X - 9.4, MOTOR_CX - MOTOR_LEN_IN + 10.0)          # the two cross ribs
 CHEEK_Z, STOP_Z, STOP_HY = 1.5, -0.8, 5.0                         # tops of the cheeks and of the end stop
 POST_H, INSERT_BORE = 6.0, 5.0
 M2_CLEAR_R, M3_CLEAR_R, M2_TAP_R, M3_TAP_R = 1.15, 1.65, 0.8, 1.25
@@ -111,31 +111,34 @@ EAR_POST, EAR_POST_Y, EAR_POST_Z = 1.6, 17.6, 3.0
 BATTERY_HX, BATTERY_HY, BATTERY_HZ, RAIL_H, CORNER = 9.0, 14.0, 5.0, 4.0, 4.0
 ESC_HX, ESC_HY, ESC_RAIL_H, ESC_RAIL = 9.5, 16.0, 3.2, 5.0
 BIG_R, BIG_BOSS, BIG_BOSS_Y = 3.0, 3.2, -7.9                      # M3 screw column in the nose, thread boss in the body
-SWITCH_HX, SWITCH_HZ, SWITCH_HOLE_HX = 10.2, 3.1, 5.45
-SWITCH_BLOCK, SWITCH_FLANGE, SWITCH_EAR = (11.0, 6.4, 4.0), 0.6, 7.5
+SWITCH_HZ, SWITCH_HOLE_HX = 3.4, 5.75
+SWITCH_BLOCK, SWITCH_EAR = (11.0, 6.0, 4.8), 7.5
 
 # ---- lid details
 WINDOW_R = 1.0
+LID_RELIEF = 0.65                    # height of the bevel under the side edges
 TONGUE_HY, TONGUE_Z = 2.1, 2.3       # closes the motor boss slot in the side wall
 FOOT_X = (BATTERY_AT[0] - 5.0, BATTERY_AT[0] + 5.0)               # feet that hold the battery down
 FOOT_HY = 6.0
 
 # ---- nose details
-NOSE_IN = [(-1.0, BODY_Z0 + FLOOR), (-1.0, 4.7), (5.0, 4.4), (9.6, 3.9), (NOSE_Y1 - WALL, 3.4), (NOSE_Y1 - WALL, BODY_Z0 + FLOOR)]
+NOSE_IN = [(-3.0, BODY_Z0 + FLOOR), (-3.0, 4.7), (5.0, 4.4), (9.6, 3.9), (NOSE_Y1 - WALL, 3.4), (NOSE_Y1 - WALL, BODY_Z0 + FLOOR)]
 WHEEL_GAP_X, WHEEL_GAP_Y = WHEEL_IN - 1.0, 3.2                     # nose corner cut back for the front wheel
 LUG_BACK = [(5.0, FORK_BOLT[1] + 2.5), (5.0, BODY_Z0 + 3.5)]      # rear circles of the fork lug outline
 LUG_BACK_R = 3.5
-SLOT_Y, SLOT_BACK = 9.9, 1.3
+SLOT_Y, SLOT_BACK, SLOT_ROUND = 9.0, 1.3, 1.04          # slot with a round back end behind the square fork tail
+LUG_REACH = 6.5
 FORK_ROUNDS, FORK_ROUND = ((18.9, -11.9), (37.0, -13.0), (12.6, -9.5)), 0.6
 RAMP_REAR_CUT, RAMP_RIB_X = 1.6, 45.2
 
 # ---- arm, link, horn
-RAIL_SIDE = [(-80.3, 14.0), (-77.4, 23.6), (-75.0, 25.6), (-69.6, 25.7), (-56.0, 14.2), (3.0, 16.4), (7.6, 14.0), (17.4, 7.2),
+RAIL_SIDE = [(-79.5, 14.0), (-77.4, 23.6), (-75.0, 25.6), (-69.6, 25.7), (-56.0, 14.2), (3.0, 16.4), (7.6, 14.0), (17.4, 7.2),
              (17.4, -4.6), (13.4, -6.0), (13.4, 6.2), (6.4, 9.6), (3.0, 9.0), (-57.0, 7.7), (-70.0, 7.8)]
 HUMP = [(*PIVOT, 3.5), (PIVOT[0] + 1.5, PIVOT[1] + 6.0, 4.4), (PIVOT[0] + 9.0, PIVOT[1] + 1.0, 4.1)]   # round rear end
 LEG_FOOT_Z, CAV_Y = -4.0, 19.4
-BOSS_R, BOSS_DEEP = 2.9, 8.0
-SLEEVE_R, EYE_BORE, EYE_R = 2.3, 2.5, 4.1          # the right rear spacer runs through the link eye
+SEAT_BACK = 1.3                      # round back end of the sheet's seat
+CAV_X, BOSS_DEEP = 7.0, 8.0            # hollow between the two rows of inserts
+SLEEVE_R, EYE_BORE, EYE_R = 2.3, 2.5, 4.65          # the right rear spacer runs through the link eye
 LINK_KNEE, LINK_KNEE_R, PIN_EYE_R = (TUBE_R_YZ[0] + 13.5, TUBE_R_YZ[1] - 5.4), 2.4, 2.9
 HUB_R, HUB_X, HORN_SCREW_R = 3.6, 2.75, 1.1
 PIN_R, PIN_HEAD_R, PIN_HEAD, PIN_LEN = 1.0, 1.9, 1.3, 7.8
@@ -145,6 +148,11 @@ TOOTH_SHAPE = ((0, 0), (0.12, 1), (0.61, 1), (0.73, 0))           # (share of th
 RIM, HUB_WALL_R, WEB = 1.5, 3.4, 1.8
 WINDOW_AT, WINDOW_LEN, WINDOW_W = 9.0, 4.6, 4.6
 BORE_R, FLAT = 1.45, 1.1
+
+# ---- inside corners
+EASE, EASE_REACH = (1.15, 0.6), 5.0  # radii tried on inside corners, distance from a screw that counts as loaded
+
+SEAT_NUT_R, SEAT_H = 2.55, 3.0       # room kept free for the fork nuts
 
 
 def slope(d, n=0.0, x=0.0):
