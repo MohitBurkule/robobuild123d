@@ -25,7 +25,7 @@ def size(cid):
 
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
-MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n20_600rpm", "servo_cs07", "lipo_2s_180"
+MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_hpn20_1000rpm", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
 
 # ------------------------------------------------------------------------------------------------ hull corners seen in the photos (right side)
@@ -80,16 +80,16 @@ SEAM_END_Y = HIP[1] + (SEAM_Z - BED_Z) / SEAM_DROP
 
 # ------------------------------------------------------------------------------------------------ drive
 WHEEL_D, WHEEL_W = 22.0, 6.5
-AXLE_Y, AXLE_Z = -15.0, WHEEL_D / 2
+AXLE_Y, AXLE_Z = -5.0, WHEEL_D / 2
 MOTOR = find(MOTOR_ID)
 SHAFT = MOTOR.shaft
 MOTOR_LEN, MOTOR_W, MOTOR_H = size(MOTOR_ID)
 GEARBOX_W, GEARBOX_H = 12.0, 10.0        # CAT; the wide side stands upright
-FACE = 12.75                             # CAT: gearbox front face, motor frame
+FACE = 12.25                             # CAT: gearbox front face, motor frame
 FACE_SCREW = 4.5                         # CAT: M1.6 face holes either side of the shaft
 COLLAR_R = 2.0
 BULK_T = 1.8                             # wall the gearbox is screwed to
-BULK_X = 33.4                            # its inner face
+BULK_X = 35.0                            # its inner face
 MOTOR_X = BULK_X - FACE
 MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
 SHAFT_TIP = MOTOR_X + SHAFT["at"][0] + SHAFT["len"]
@@ -106,14 +106,14 @@ FACE_SCREW_L = 4.0
 MODULE, ARM_TEETH, SERVO_TEETH = 0.8, 12, 16
 SERVO_AXIS_Z = PIVOT_Z - MODULE * (ARM_TEETH + SERVO_TEETH) / 2
 GEAR_R = MODULE * SERVO_TEETH / 2 + MODULE
-TRAVEL = 170.0
+TRAVEL = 164.0
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)
 SERVO_CASE, SERVO_EAR_Z, SERVO_EAR_T, SERVO_HOLE = 23.0, 6.9, 2.5, 13.75    # CAT, servo frame
 SERVO_TOP_Z = 11.35                      # CAT: output face of the case, servo frame
 PIN_R, PIN_BORE = 1.5, 1.65
 POST_R = 5.0
 POST_IN = ARM_HW + 0.6
-POST_OUT = SLOT_HW
+POST_OUT = SLOT_HW - 1.4                 # clear of the right motor's back
 CHEEK_T = 5.0                            # plate the servo ears are screwed to
 CHEEK_IN = SLOT_HW - GAP                 # its face next to the gears
 CHEEK_OUT = CHEEK_IN + CHEEK_T
@@ -131,14 +131,14 @@ BLADE_U = (BLADE_U0 + BLADE_U1) / 2
 
 # ------------------------------------------------------------------------------------------------ electronics
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-BAT_X, BAT_Y = 0.0, 20.5
+BAT_X, BAT_Y = 0.0, 19.5
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
 ESC_X, ESC_Y = 6.5, -31.0
 ESC_Z = DECK_Z + LIFT + ESC_H / 2
 RIB, RIB_UP = 1.4, 3.5                   # walls round battery and ESC
 SW_L, SW_W, _ = size(SWITCH_ID)
-SW_X, SW_Y = 26.0, 16.0
+SW_X, SW_Y = 28.6, 12.6
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_BODY_L, SW_HOLE = 1.75, 0.5, 5.45, 10.6, 7.5    # CAT
 SW_Z = BELLY_Z + 0.6 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
@@ -147,10 +147,10 @@ SW_WALL = 1.8
 # ------------------------------------------------------------------------------------------------ fasteners
 M16_CLEAR, M2_CLEAR, M25_CLEAR = 1.8, 2.4, 2.9
 M2_TAP, M25_TAP = 1.6, 2.05
-CSK_M16, CSK_M2, CSK_M25 = 3.0, 3.8, 4.7
+CSK_M16, CSK_M2, CSK_M25 = 3.3, 3.8, 5.1
 INSERT_R, INSERT_L = 1.45, 3.0
-SHELL_SCREW_L, SCOOP_SCREW_L, SWITCH_SCREW_L, SERVO_SCREW_L, BLADE_SCREW_L = 10.0, 10.0, 6.0, 6.0, 10.0
-SHELL_GRIP = 4.0
+SHELL_SCREW_L, SCOOP_SCREW_L, SWITCH_SCREW_L, SERVO_SCREW_L, BLADE_SCREW_L = 10.0, 10.0, 6.0, 8.0, 10.0
+SHELL_GRIP = 3.7
 SHELL_SCREWS = ((20.0, 33.0), (26.0, -32.0))
 SCOOP_SCREWS = ((33.0, 47.0), (40.0, 41.0))
 COLUMN_R = 3.4

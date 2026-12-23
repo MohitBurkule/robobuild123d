@@ -27,9 +27,9 @@ def level(p, q):
 
 
 def meet(*planes):
-    """The point on all the planes (least squares for more than three)."""
-    n, d = np.array([p[0] for p in planes]), np.array([p[1] for p in planes])
-    return tuple(np.linalg.lstsq(n, d, rcond=None)[0])
+    """The point on the first three planes; any further one passes through it on the outside, and nearly so on an offset copy."""
+    n, d = np.array([p[0] for p in planes[:3]]), np.array([p[1] for p in planes[:3]])
+    return tuple(np.linalg.solve(n, d))
 
 
 def hull_planes():
@@ -64,9 +64,9 @@ def polyhedron(corners, faces):
 
 # corner name -> planes that meet there (right half)
 CORNERS = {"tower_rear": ("top", "rear", "side", "quarter"), "crown": ("top", "bevel", "side"), "tower_front": ("top", "second", "bevel"),
-           "brow": ("second", "third", "bevel"), "cheek": ("third", "slope", "bevel", "side", "fore"),
+           "brow": ("second", "third", "bevel"), "cheek": ("slope", "fore", "third", "bevel", "side"),
            "elbow": ("side", "shelf", "fore", "gusset"), "outer": ("shelf", "flank", "gusset"),
-           "shelf_rear": ("shelf", "flank", "haunch"), "shelf_top": ("side", "shelf", "quarter", "haunch", "corner"),
+           "shelf_rear": ("shelf", "flank", "haunch"), "shelf_top": ("side", "shelf", "haunch", "quarter", "corner"),
            "hip": ("floor", "flank", "fore", "gusset"), "tail": ("floor", "flank", "haunch", "corner"),
            "stern": ("floor", "rear", "quarter", "corner"), "nose": ("floor", "slope", "fore")}
 SIDE_FACES = [("crown", "tower_front", "brow", "cheek"), ("tower_rear", "crown", "cheek", "elbow", "shelf_top"),

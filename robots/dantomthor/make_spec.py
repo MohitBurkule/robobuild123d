@@ -78,6 +78,7 @@ for s, sx in (("r", 1), ("l", -1)):
                       retained_reason="gearbox face bolted to the bulkhead with its two M1.6 screws, standing on a pad", rotates_with="fixed"))
     for i, dz in enumerate((P.FACE_SCREW, -P.FACE_SCREW)):
         screw(f"scr_motor_{s}{i}", "M1.6", P.FACE_SCREW_L, [sx * (P.BULK_X + P.BULK_T), P.AXLE_Y, P.AXLE_Z + dz], [-sx, 0, 0], ["base"], m, P.BULK_T, "hex0.9", "csk")
+        fasteners[-1]["access_before"] = [h, w]   # the wheel goes on after the motor is bolted in
     connections += [
         {"a": h, "b": m, "method": "press_fit", "interference_mm": 0.1, "mechanical_key": True,
          "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"},
@@ -89,11 +90,11 @@ parts += [
     cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_AXIS_Z], [90, 0, 90], retained="screws", retained_reason="both ears screwed to the left upright"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], O, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
     cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], O, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
-    cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[0, 1, 0], retained="screws"),
+    cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
 ]
 for i, s in enumerate((1, -1)):
     screw(f"scr_servo_{i}", "M2", P.SERVO_SCREW_L, [-P.CHEEK_OUT - P.SERVO_EAR_T, P.SERVO_Y + s * P.SERVO_HOLE, P.SERVO_AXIS_Z], [1, 0, 0], ["servo"], "yoke_l", P.SERVO_EAR_T, "hex1.3", "button", P.M2_TAP)
-    screw(f"scr_switch_{i}", "M2", P.SWITCH_SCREW_L, [P.SW_X, P.SW_Y + s * P.SW_HOLE, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"], "base", P.SW_FLANGE_T, "hex1.3", "button", P.M2_TAP,
+    screw(f"scr_switch_{i}", "M2", P.SWITCH_SCREW_L, [P.SW_X + s * P.SW_HOLE, P.SW_Y, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"], "base", P.SW_FLANGE_T, "hex1.3", "button", P.M2_TAP,
           "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only")
 screw("scr_blade", "M2", P.BLADE_SCREW_L, [P.ARM_HW, *P.arm_point(P.BLADE_U)], [-1, 0, 0], ["arm", "blade"], "nut_blade", 2 * P.ARM_HW, "hex1.3", "button")
 fasteners[-1]["hole"].update({"into": "nut", "nut_fit": "surface"})

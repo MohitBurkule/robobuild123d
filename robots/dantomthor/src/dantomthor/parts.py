@@ -99,16 +99,17 @@ def uprights():
 
 
 def switch_pod():
-    hx, hy = P.SW_W / 2 + P.POCKET + P.SW_WALL, P.SW_L / 2 + P.POCKET + P.SW_WALL
+    hx, hy = P.SW_L / 2 + P.POCKET + P.SW_WALL, P.SW_W / 2 + P.POCKET + P.SW_WALL
     return span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, P.BELLY_Z, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP + 1.0)
 
 
 def switch_cut():
-    hx, x, y = P.SW_W / 2 + P.POCKET, P.SW_X, P.SW_Y
-    out = span(x - hx, x + hx, y - P.SW_L / 2 - P.POCKET, y + P.SW_L / 2 + P.POCKET, 0, P.SW_SEAT)
-    out += span(x - hx, x + hx, y - P.SW_BODY_L / 2 - P.POCKET, y + P.SW_BODY_L / 2 + P.POCKET, 0, B.BIG)
+    """Flange seat open downwards, room for the case and pins open upwards; the lever slides sideways."""
+    hy, x, y = P.SW_W / 2 + P.POCKET, P.SW_X, P.SW_Y
+    flange, case = P.SW_L / 2 + P.POCKET, P.SW_BODY_L / 2 + P.POCKET
+    out = span(x - flange, x + flange, y - hy, y + hy, 0, P.SW_SEAT) + span(x - case, x + case, y - hy, y + hy, 0, B.BIG)
     for s in (1, -1):
-        out += rod_z(P.M2_TAP / 2, 0, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP, x, y + s * P.SW_HOLE)
+        out += rod_z(P.M2_TAP / 2, 0, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP, x + s * P.SW_HOLE, y)
     return out
 
 
@@ -132,7 +133,7 @@ def both_ends(c, d, fn):
 def base_body():
     """Black tub: floor, low walls, scoop bed, motor bulkheads, hammer uprights, switch pod, screw posts."""
     tub = B.base_block() - bd.extrude(bd.Pos(0, 0, P.DECK_Z) * B.base_ring(P.WALL), P.SEAM_Z)
-    y0 = P.SEAM_END_Y - 2 * P.WALL
+    y0 = P.SEAM_END_Y - P.WALL - P.FIT
     tub += span(-P.BED_HW, P.BED_HW, y0, P.BED_Y1, P.BELLY_Z, P.BED_Z) - outside_scoop()
     tub += both(bulkhead()) + uprights() + switch_pod()
     x, y = P.SHELL_SCREWS[1]
@@ -161,6 +162,11 @@ def yoke(right):
 
 
 # ------------------------------------------------------------------------------------------------ shell
+def inner_zone():
+    """In front of the arm pivot: the rear wall of the shell stays whole."""
+    return span(-B.BIG, B.BIG, P.PIVOT_Y - 2 * P.POST_R, B.BIG, 0, B.BIG)
+
+
 def shell():
     """Red faceted cover: 1.5 mm skin, arm slot, pocket in front of the arm, screw columns, ribs that hold the battery and ESC down."""
     y0, y1 = P.POCKET_Y0, P.TOWER_REAR[1] - B.BIG
@@ -174,8 +180,11 @@ def shell():
     for x, y in P.SHELL_SCREWS:
         skin += both(rod_z(P.COLUMN_R, 0, B.BIG, x, y)) & inside
     skin += span(-P.BAT_L / 4, P.BAT_L / 4, P.BAT_Y - P.RIB / 2, P.BAT_Y + P.RIB / 2, P.BAT_Z + P.BAT_H / 2 + P.FIT, P.POCKET_Z - P.FIT)
-    skin += span(P.ESC_X - P.ESC_L / 4, P.ESC_X + P.ESC_L / 4, P.ESC_Y - P.RIB / 2, P.ESC_Y + P.RIB / 2, P.ESC_Z + P.ESC_H / 2 + P.FIT, B.BIG) & outer
+    skin += span(P.ESC_X - P.ESC_L / 4, P.ESC_X + P.ESC_L / 4, P.ESC_Y - P.RIB / 2, P.ESC_Y + P.RIB / 2, P.ESC_Z + P.ESC_H / 2 + P.FIT, B.BIG) & (outer + B.base_block())
     skin -= pocket + slot
+    # room for the servo plate and the gear beside the arm
+    skin -= span(-P.CHEEK_OUT - P.GAP, -P.CHEEK_IN + P.GAP, -B.BIG, P.CHEEK_Y1 + P.GAP, 0, P.SERVO_AXIS_Z + P.SERVO_W / 2 + 2.0 + P.GAP) & inner_zone()
+    skin -= span(-P.CHEEK_IN, P.GEAR_X1 + P.GAP, P.PIVOT_Y, P.PIVOT_Y + P.GEAR_R + P.RUN, 0, P.PIVOT_Z)
     for (x, y), z0 in zip(P.SHELL_SCREWS, (P.BED_Z, P.SEAM_Z)):
         tip = z0 - (P.BED_T if z0 == P.BED_Z else P.SHELL_GRIP) + P.SHELL_SCREW_L
         skin -= both(rod_z(P.M25_TAP / 2, z0 - P.EPS, tip + P.CHIP, x, y))

@@ -1,81 +1,105 @@
 {
- "spec": "/tmp/agentR/dantomthor/robots/dantomthor/spec.json",
- "rendered_at": 1797507961.2745516,
+ "spec": "/home/user/robobuild123d/robots/dantomthor/spec.json",
+ "rendered_at": 1798064677.7916243,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "hammer_arm",
-  "hammer_head",
-  "skirt",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_servo_hammer_arm",
-  "el_switch"
+  "base",
+  "yoke_r",
+  "yoke_l",
+  "shell",
+  "scoop",
+  "scoop_lip",
+  "arm",
+  "blade",
+  "servo_gear",
+  "pin",
+  "nut_blade",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_shell_rf",
+  "scr_shell_rb",
+  "scr_scoop_r0",
+  "scr_scoop_r1",
+  "scr_motor_r0",
+  "scr_motor_r1",
+  "scr_shell_lf",
+  "scr_shell_lb",
+  "scr_scoop_l0",
+  "scr_scoop_l1",
+  "scr_motor_l0",
+  "scr_motor_l1",
+  "scr_servo_0",
+  "scr_switch_0",
+  "scr_servo_1",
+  "scr_switch_1",
+  "scr_blade"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    12.013000000000002,
-    11.517,
-    -1.989
+    0.0,
+    30.5,
+    8.8
    ],
    "to": [
-    -19.0,
-    -37.75,
-    -3.0
+    25.6,
+    12.6,
+    13.55
    ]
   },
   "w_sw_esc": {
    "from": [
-    -11.0,
-    -37.75,
-    -3.0
+    28.6,
+    12.6,
+    13.55
    ],
    "to": [
-    -37.986999999999995,
-    1.5170000000000003,
-    -4.489
+    -5.0,
+    -35.0,
+    6.3
    ]
   },
-  "w_m1": {
+  "w_m_l": {
    "from": [
-    -14.986999999999998,
-    9.517,
-    -4.489
+    18.0,
+    -27.0,
+    6.3
    ],
    "to": [
-    8.600000000000001,
-    -20.0,
-    0.0
+    -9.0,
+    -5.000000000000002,
+    14.0
    ]
   },
-  "w_m2": {
+  "w_m_r": {
    "from": [
-    -37.986999999999995,
-    9.517,
-    -4.489
+    -5.0,
+    -27.0,
+    6.3
    ],
    "to": [
-    -8.600000000000001,
-    -20.0,
-    0.0
+    9.0,
+    -5.0,
+    14.0
    ]
   },
-  "w_sig_hammer_arm": {
+  "w_servo": {
    "from": [
-    -14.986999999999998,
-    1.5170000000000003,
-    -4.489
+    18.0,
+    -35.0,
+    6.3
    ],
    "to": [
-    -12.987,
-    -6.983,
-    11.511
+    -21.373,
+    -20.861,
+    23.978
    ]
   }
  }

@@ -249,7 +249,7 @@
      35.178
     ],
     "min": 0.0,
-    "max": 170.0,
+    "max": 164.0,
     "default": 0.0
    },
    "rotates_with": "arm",
@@ -327,7 +327,7 @@
      23.978
     ],
     "min": 0.0,
-    "max": 127.5,
+    "max": 123.0,
     "default": 0.0
    },
    "label": "gear on the servo spline",
@@ -386,8 +386,8 @@
    "id": "hub_r",
    "kind": "pulley",
    "at": [
-    39.45,
-    -15.0,
+    41.05,
+    -5.0,
     11.0
    ],
    "rot": [
@@ -410,8 +410,8 @@
      0.0
     ],
     "pivot": [
-     39.45,
-     -15.0,
+     41.05,
+     -5.0,
      11.0
     ],
     "min": 0,
@@ -457,10 +457,10 @@
   {
    "id": "motor_r",
    "kind": "motor",
-   "catalog": "bbb_n20_600rpm",
+   "catalog": "bbb_hpn20_1000rpm",
    "at": [
-    20.65,
-    -15.0,
+    22.75,
+    -5.0,
     11.0
    ],
    "rot": [
@@ -476,8 +476,8 @@
    "id": "hub_l",
    "kind": "pulley",
    "at": [
-    -39.45,
-    -15.0,
+    -41.05,
+    -5.0,
     11.0
    ],
    "rot": [
@@ -500,8 +500,8 @@
      0.0
     ],
     "pivot": [
-     -39.45,
-     -15.0,
+     -41.05,
+     -5.0,
      11.0
     ],
     "min": 0,
@@ -547,10 +547,10 @@
   {
    "id": "motor_l",
    "kind": "motor",
-   "catalog": "bbb_n20_600rpm",
+   "catalog": "bbb_hpn20_1000rpm",
    "at": [
-    -20.65,
-    -15.0,
+    -22.75,
+    -5.0,
     11.0
    ],
    "rot": [
@@ -585,7 +585,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     0.0,
-    20.5,
+    19.5,
     8.8
    ],
    "rot": [
@@ -618,21 +618,21 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    26.0,
-    16.0,
+    28.6,
+    12.6,
     8.05
    ],
    "rot": [
     180.0,
     0.0,
-    90.0
+    0.0
    ],
    "tool_free": true,
    "marked": true,
    "label": "POWER ON/OFF",
    "off_dir": [
-    0,
     1,
+    0,
     0
    ],
    "retained": "screws"
@@ -682,7 +682,7 @@
    "at": [
     26.0,
     -32.0,
-    8.298
+    8.598
    ],
    "dir": [
     0.0,
@@ -706,7 +706,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
     "head_k": 1.5,
-    "grip": 4.0,
+    "grip": 3.7,
     "pilot_d": 2.05
    },
    "reason": "thread-forming screw into the print, over 2.5 diameters deep"
@@ -788,8 +788,8 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    35.2,
-    -15.0,
+    36.8,
+    -5.0,
     15.5
    ],
    "dir": [
@@ -815,15 +815,19 @@
     "head_dk": 3.0,
     "head_k": 0.96,
     "grip": 1.8
-   }
+   },
+   "access_before": [
+    "hub_r",
+    "wheel_r"
+   ]
   },
   {
    "id": "scr_motor_r1",
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    35.2,
-    -15.0,
+    36.8,
+    -5.0,
     6.5
    ],
    "dir": [
@@ -849,7 +853,11 @@
     "head_dk": 3.0,
     "head_k": 0.96,
     "grip": 1.8
-   }
+   },
+   "access_before": [
+    "hub_r",
+    "wheel_r"
+   ]
   },
   {
    "id": "scr_shell_lf",
@@ -894,7 +902,7 @@
    "at": [
     -26.0,
     -32.0,
-    8.298
+    8.598
    ],
    "dir": [
     0.0,
@@ -918,7 +926,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
     "head_k": 1.5,
-    "grip": 4.0,
+    "grip": 3.7,
     "pilot_d": 2.05
    },
    "reason": "thread-forming screw into the print, over 2.5 diameters deep"
@@ -1000,8 +1008,8 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    -35.2,
-    -15.0,
+    -36.8,
+    -5.0,
     15.5
    ],
    "dir": [
@@ -1027,15 +1035,19 @@
     "head_dk": 3.0,
     "head_k": 0.96,
     "grip": 1.8
-   }
+   },
+   "access_before": [
+    "hub_l",
+    "wheel_l"
+   ]
   },
   {
    "id": "scr_motor_l1",
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    -35.2,
-    -15.0,
+    -36.8,
+    -5.0,
     6.5
    ],
    "dir": [
@@ -1061,11 +1073,15 @@
     "head_dk": 3.0,
     "head_k": 0.96,
     "grip": 1.8
-   }
+   },
+   "access_before": [
+    "hub_l",
+    "wheel_l"
+   ]
   },
   {
    "id": "scr_servo_0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "material": "steel",
    "at": [
     -15.723,
@@ -1089,7 +1105,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1104,8 +1120,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    26.0,
-    23.5,
+    36.1,
+    12.6,
     5.8
    ],
    "dir": [
@@ -1137,7 +1153,7 @@
   },
   {
    "id": "scr_servo_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "material": "steel",
    "at": [
     -15.723,
@@ -1161,7 +1177,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1176,8 +1192,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    26.0,
-    8.5,
+    21.1,
+    12.6,
     5.8
    ],
    "dir": [
