@@ -23,7 +23,7 @@ from ..spec import Spec
 
 # Bumped whenever a check is added or changed. 7 = the Rust crate's revision; 8 adds belt/fork tension (python port); 9 adds
 # wheel running clearance, wheel exposure, targets, fused/key/tape/press-fit evidence, stall-current battery peak.
-CHECKS_REVISION = 34  # 34: solids measured correctly under manifold3d 4 (status text, seam merge); 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
+CHECKS_REVISION = 34  # 34: combat and coverage groups registered again and spinner.reach blocks again (lost in robot PRs on 2026-11-19), solids measured correctly under manifold3d 4; 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
 # material may fall into material one of its declared cuts removed (a split-plane shaft bore opening into the tyre
 # slot or the motor pocket was misread as a breakout); declared voids now carry the ring too, real free-edge breakouts
 # still fail
