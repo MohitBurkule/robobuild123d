@@ -1,0 +1,101 @@
+{
+ "photo": "queen_sarah_denning.aws71.webp",
+ "evidence": [
+  "photo mask",
+  "monocular depth (Depth Anything V2 small)"
+ ],
+ "declared_view": "front",
+ "camera": {
+  "azimuth": 88.26,
+  "elevation": 24.87,
+  "roll": -0.69,
+  "distance_mm": 298.1,
+  "intrinsics_px": {
+   "fx": 4563.1,
+   "fy": 4563.1,
+   "cx": 823.6,
+   "cy": 644.3,
+   "width": 1617,
+   "height": 1527,
+   "fov_deg_long_side": 20.1
+  },
+  "camera_position_mm": [
+   8.2,
+   270.3,
+   125.4
+  ],
+  "robot_in_camera_4x4": [
+   [
+    -0.99931,
+    0.0354,
+    -0.01087,
+    -0.0
+   ],
+   [
+    0.02474,
+    0.41999,
+    -0.90719,
+    -0.0
+   ],
+   [
+    -0.02755,
+    -0.90684,
+    -0.42058,
+    298.07276
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "view_string": "88,25!"
+ },
+ "scores": {
+  "iou": 0.977,
+  "depth_corr": 0.974
+ },
+ "confidence": "high",
+ "runner_up_loss_gap": 0.132,
+ "alternatives": [
+  {
+   "azimuth": 0.0,
+   "elevation": 49.0,
+   "loss": 0.164,
+   "iou": 0.848,
+   "depth_corr": 0.968
+  },
+  {
+   "azimuth": 172.4,
+   "elevation": 48.6,
+   "loss": 0.185,
+   "iou": 0.833,
+   "depth_corr": 0.957
+  },
+  {
+   "azimuth": 348.8,
+   "elevation": 60.6,
+   "loss": 0.186,
+   "iou": 0.847,
+   "depth_corr": 0.907
+  },
+  {
+   "azimuth": 223.5,
+   "elevation": 40.6,
+   "loss": 0.215,
+   "iou": 0.803,
+   "depth_corr": 0.949
+  }
+ ],
+ "model_bbox_centre_mm": [
+  0.0,
+  -1.8,
+  11.5
+ ],
+ "assumptions": [
+  "robot flat on floor",
+  "square pixels",
+  "spec articulation as built"
+ ]
+}

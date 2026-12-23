@@ -1,0 +1,100 @@
+{
+ "spec": "/home/user/robobuild123d/robots/unorthodox/spec.json",
+ "rendered_at": 1798066301.534047,
+ "bodies": [
+  "tub",
+  "lid",
+  "bracket",
+  "scoop",
+  "scoop_lip",
+  "horn",
+  "bush",
+  "ins_arm_0",
+  "ins_arm_1",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_lid_0",
+  "scr_lid_1",
+  "scr_lid_2",
+  "scr_lid_3",
+  "scr_foot_0",
+  "scr_foot_1",
+  "scr_foot_2",
+  "scr_pivot",
+  "scr_horn",
+  "scr_arm_0",
+  "scr_arm_1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -5.3884459162483544e-15,
+    -44.3602,
+    9.6
+   ],
+   "to": [
+    44.4,
+    -12.6,
+    11.55
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    44.4,
+    -9.6,
+    11.55
+   ],
+   "to": [
+    -11.5,
+    -21.3602,
+    13.25
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    11.5,
+    -13.360199999999999,
+    13.25
+   ],
+   "to": [
+    10.0,
+    -31.0,
+    10.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -11.5,
+    -13.360199999999999,
+    13.25
+   ],
+   "to": [
+    -10.0,
+    -37.0,
+    10.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    11.5,
+    -21.3602,
+    13.25
+   ],
+   "to": [
+    8.850000000000001,
+    -42.3,
+    26.0
+   ]
+  }
+ }
+}

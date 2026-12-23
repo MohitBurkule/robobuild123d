@@ -148,3 +148,27 @@ def test_disc_supported_missing_side_fails(make):
     part(d, "upl")["at"] = [16, 0, AXZ + 40]
     part(d, "brg")["at"] = [16, 0, AXZ + 40]
     assert failed(run(d, ARC), "archetype.disc_supported")
+
+
+def stub(screws=4, journal=True, off=0.0):
+    """The motor shaft ends in the disc; a flanged stub axle bolted to the disc runs in the far bearing."""
+    d = split()
+    part(d, "shaft").update(at=[0, 0, -9.75], shape=cyl(2.5, 22))
+    axle = {"type": "union", "items": [cyl(7, 1.5), {"type": "place", "shape": cyl(2.5, 11.5 if journal else 3), "at": [0, 0, 5.0 if journal else 1], "rot": [0, 0, 0]}]}
+    d["parts"].append({"id": "stub", "kind": "shaft", "material": "steel", "process": "turned", "parent": "disc", "rotates_with": "disc",
+                       "at": [off, 0, 4.5], "shape": axle})
+    d["connections"] = [c for c in d["connections"] if {c["a"], c["b"]} != {"brg", "shaft"}]
+    d["connections"] += [{"a": "stub", "b": "disc", "method": "screw", "reason": "flange bolted flat on the disc"},
+                         {"a": "brg", "b": "stub", "method": "shaft", "reason": "inner race on the stub journal"}]
+    d["fasteners"] = [{"id": f"s{i}", "designation": "M2x6", "at": [8, 5 * (i % 2) - 5 * (i // 2 % 2), AXZ], "dir": [-1, 0, 0],
+                       "through": ["stub"], "threads_into": "disc"} for i in range(screws)]
+    return d
+
+
+def test_bolted_stub_axle_counts_as_the_second_support():
+    assert passed(run(stub(), GROUPS), "spinner.bearing")
+
+
+@pytest.mark.parametrize("bad", [dict(screws=1), dict(journal=False), dict(off=0.5)])
+def test_loose_short_or_eccentric_stub_axle_does_not(bad):
+    assert failed(run(stub(**bad), GROUPS), "spinner.bearing")

@@ -92,6 +92,18 @@ def test_switch_direction():
     assert f and f.passed
 
 
+def test_slide_switch_flat_in_a_wall_may_throw_sideways():
+    d = base()
+    d["parts"].append({"id": "sw", "kind": "switch", "catalog": "switch_slide_12x4", "at": [0, -18, 6], "off_dir": [-1, 0, 0]})
+    f = run(d).get("electrical.switch_direction")
+    assert f and f.passed and "-y" in f.message
+    d["parts"][-1]["off_dir"] = [0, 1, 0]                      # pushed into the robot
+    assert run(d).failed("electrical.switch_direction")
+    other = {k: v for k, v in d["parts"][-1].items() if k != "catalog"}   # not known to be a slide switch
+    d["parts"][-1] = {**other, "off_dir": [-1, 0, 0], "shape": {"type": "box", "size": [12, 4, 4]}}
+    assert run(d).failed("electrical.switch_direction")
+
+
 def test_switch_direction_deck_mount():
     # deck-mounted in the middle of the lid, reached from +z: the lever slides in the deck plane, declared throw accepted
     d = base()
