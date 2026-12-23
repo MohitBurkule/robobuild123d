@@ -1,0 +1,130 @@
+{
+ "spec": "/home/user/robobuild123d/robots/pantherk/spec.json",
+ "rendered_at": 1798056278.7470033,
+ "bodies": [
+  "tub",
+  "lid",
+  "picture",
+  "front",
+  "blade",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_lid5",
+  "ins_lid6",
+  "ins_front0",
+  "ins_front1",
+  "ins_front2",
+  "ins_blade0",
+  "ins_blade1",
+  "motor_fr",
+  "wheel_fr",
+  "motor_fl",
+  "wheel_fl",
+  "motor_rr",
+  "wheel_rr",
+  "motor_rl",
+  "wheel_rl",
+  "battery",
+  "esc",
+  "switch",
+  "lip_r",
+  "ins_lip_r0",
+  "ins_lip_r1",
+  "lip_l",
+  "ins_lip_l0",
+  "ins_lip_l1",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_lid3",
+  "s_lid4",
+  "s_lid5",
+  "s_lid6",
+  "s_front0",
+  "s_front1",
+  "s_front2",
+  "s_blade0",
+  "s_blade1",
+  "s_lip_r0",
+  "s_lip_r1",
+  "s_lip_l0",
+  "s_lip_l1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    9.7,
+    6.735557395310443e-16,
+    -4.4
+   ],
+   "to": [
+    -29.4,
+    -10.0,
+    3.9000000000000004
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -29.4,
+    -2.0,
+    3.9000000000000004
+   ],
+   "to": [
+    -16.0,
+    -11.5,
+    -6.9
+   ]
+  },
+  "w_m_fr": {
+   "from": [
+    -24.0,
+    -11.5,
+    -6.9
+   ],
+   "to": [
+    11.499999999999998,
+    21.5,
+    0.0
+   ]
+  },
+  "w_m_rr": {
+   "from": [
+    -24.0,
+    -11.5,
+    -6.9
+   ],
+   "to": [
+    11.499999999999998,
+    -21.5,
+    0.0
+   ]
+  },
+  "w_m_fl": {
+   "from": [
+    -24.0,
+    11.5,
+    -6.9
+   ],
+   "to": [
+    -11.499999999999998,
+    21.5,
+    0.0
+   ]
+  },
+  "w_m_rl": {
+   "from": [
+    -24.0,
+    11.5,
+    -6.9
+   ],
+   "to": [
+    -11.499999999999998,
+    -21.5,
+    0.0
+   ]
+  }
+ }
+}

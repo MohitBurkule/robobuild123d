@@ -1,0 +1,135 @@
+"""Pantherk II master dimensions (mm). Frame: +X robot right, +Y forward, +Z up, z = 0 on the wheel axles.
+
+Built to the AWS 67 photo (blue robot, one side blade on the robot's right); the clear tape lips that run ahead of the
+prongs are from AWS 68. No photo has a scale: width comes from the 4 inch cube the robot was built for, the rest are
+ratios read from the photos.
+"""
+from robot import catalog
+
+# ---- bought parts -------------------------------------------------------------------------------------------
+MOTOR_ID = "n10_2200rpm_6v"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "malenki_nano"
+SWITCH_ID = "switch_slide_12x4"
+INSERT_ID = "heatset_m2"
+MOTOR_SHAFT = catalog.find(MOTOR_ID).shaft
+MOTOR_BACK = 11.55                 # catalogue: motor origin to the rear face of the can
+MOTOR_HY, MOTOR_HZ = 5.0, 6.0      # catalogue: half width (Y) and half height (Z)
+BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
+SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
+INSERT_R, INSERT_L = 1.6, 3.0
+
+# ---- fits ---------------------------------------------------------------------------------------------------
+FIT = 0.1                          # snug pocket, per side
+CLEAR = 0.2                        # sliding fit, per side
+RUN = 1.2                          # running clearance beside a tyre
+PRESS = 0.1                        # heat-set bore undersize, per side
+BORE_R = INSERT_R - PRESS
+BOSS_R = 2 * INSERT_R
+HEAD_R, HEAD_H, HEAD_CLEAR = 1.75, 1.3, 0.25   # M2 ISO 7380 button head
+SCREW_R = 1.2                      # M2 clearance hole
+
+# ---- wheels -------------------------------------------------------------------------------------------------
+WHEEL_R = 14.0
+WHEEL_W = 8.2
+WHEELBASE = 43.0
+AXLE_Y = WHEELBASE / 2
+BORE_HALF = 3.0
+SHAFT_GAP = -0.1                   # TPU bore is undersize and grips the shaft
+TREAD_N, TREAD_D = 36, 0.9
+HUB_R, RIM_R = 4.4, 10.6           # the three kidney openings lie between hub and rim
+SPOKES, SPOKE_W = 3, 3.0
+WINDOW_DEPTH = 4.0
+BORE_FLAT = 0.95                   # D flat of the bore; the shaft flat sits at 1.0
+FLOOR_Z = -WHEEL_R
+
+# ---- tub ----------------------------------------------------------------------------------------------------
+TUB_HX = 34.5
+TUB_HY = 34.6
+WALL = 2.0
+FLOOR_T = 1.6
+TUB_Z0, TUB_Z1 = -11.0, 10.5
+IN_X, IN_Y = TUB_HX - WALL, TUB_HY - WALL
+IN_Z = TUB_Z0 + FLOOR_T
+WHEEL_X = TUB_HX + RUN + WHEEL_W / 2
+WHEEL_OUT_X = WHEEL_X + WHEEL_W / 2
+MOTOR_X = IN_X - MOTOR_SHAFT["at"][0]          # gearbox face against the inside of the side wall
+MOTOR_IN_X = MOTOR_X - MOTOR_BACK
+RIB = 1.4                          # motor cradle ribs
+RIB_TOP = 2.0
+
+# ---- lid ----------------------------------------------------------------------------------------------------
+LID_T = 2.0
+LID_Z0 = TUB_Z1 - LID_T
+LID_HX, LID_HY = IN_X - CLEAR, IN_Y - CLEAR
+TAB_X, TAB_W = 22.5, 10.0          # the two black tabs that run forward over the front block
+TAB_OVER = 4.6
+PIC_HX, PIC_Y0, PIC_Y1, PIC_T = 26.0, -26.0, 21.0, 0.6
+PAD_WALL = 1.2                     # hollow hold-down pads under the lid
+
+PAD_L = 10.0
+BAT_PAD_W, MOTOR_PAD_W, MOTOR_PAD_L = 8.0, 12.0, 6.0
+SHAFT_SLOT_R = 2.0                 # U-slot in the side wall; a tongue on the lid fills it above the shaft
+TONGUE_Z = SHAFT_SLOT_R + 0.7
+ROUND = 1.1                        # inside corners in the load paths
+LID_CORNER_R = 1.4
+LID_CHAMFER = 1.0                  # underside edge, clears the fillet where the bosses meet the walls
+PIC_SLOPE = 60.0                   # sloped edge of the colour panel, degrees from upright
+
+# ---- lid screws: four corners, rear middle, one per side --------------------------------------------------------
+LID_BX = IN_X - BOSS_R
+LID_BY = IN_Y - INSERT_R - 1.2
+SIDE_SCREW_Y = 6.5
+LID_SCREWS = [(-LID_BX, -LID_BY), (LID_BX, -LID_BY), (-LID_BX, LID_BY), (LID_BX, LID_BY), (0.0, -LID_BY),
+              (LID_BX, SIDE_SCREW_Y), (-LID_BX, SIDE_SCREW_Y)]
+
+# ---- side pods and side guard -----------------------------------------------------------------------------------------
+POD_HY = AXLE_Y - WHEEL_R - RUN
+POD_Z1 = 7.0
+GUARD_T = 2.5
+GUARD_X0 = WHEEL_OUT_X + 1.6
+POD_R_X = GUARD_X0
+POD_L_X = WHEEL_OUT_X
+GUARD_SCREWS = [(0.0, -6.6), (0.0, 2.6), (49.2, -7.6)]     # (y, z): two in the side pod, one in the prong lug
+LUG = (-11.4, -3.8)                # z range of the lug that carries the guard at the front
+LUG_Y1 = 53.0
+GUARD_YZ = [(-32.0, -10.0), (-29.0, -12.8), (50.0, -12.8), (53.0, -9.0), (48.0, 1.0), (32.0, 8.5), (-32.0, 8.5)]
+
+# ---- front block and prongs ----------------------------------------------------------------------------------------
+BLOCK_T = 4.0
+FRONT_Y0 = TUB_HY
+FRONT_Y1 = FRONT_Y0 + BLOCK_T
+PRONG_OUT, PRONG_W = 41.6, 24.4
+PRONG_IN = PRONG_OUT - PRONG_W
+PRONG_Y = 62.0
+FRONT_Z0 = FLOOR_Z + 0.8
+TIP_T = 1.0
+FRONT_SIDE_Y = FRONT_Y0 + 1.3      # the outer corner flares at 45 deg from here, clear of the front tyre
+RAMP = [(40.6, TUB_Z1), (45.5, 3.0), (52.0, -5.0), (PRONG_Y, FRONT_Z0 + TIP_T)]
+BEVEL = 5.0                        # bevel along the outer top edge of each prong
+SHELL = 2.0
+CAV_Z1 = LID_Z0 - 2 * SHELL + 1.4
+LOAD_REACH = 4.5                   # inside corners this close to a screw are rounded
+NOSE_IN, NOSE_BACK = 4.0, 6.0       # plan chamfer at the outer corner of each tip
+FRONT_SCREW_X = (-13.0, 0.0, 13.0)
+FRONT_SCREW_Z = 0.0
+
+# ---- clear lips: the photo's packing tape, built as bolted 0.5 mm polycarbonate so a hit cannot peel it off ------------
+LIP_T = 0.5
+LIP_W = 20.0
+LIP_OVER = 11.0
+LIP_Z = FLOOR_Z + 0.2              # underside of the flat run
+LIP_BEND = 1.5                     # bend radius on the outline
+LIP_HOLD = 0.9                     # share of the middle ramp face the lip lies on
+LIP_SCREW_DX = 6.0
+LIP_SCREW_F = 0.45                 # screw position along the middle ramp face
+
+# ---- electronics ------------------------------------------------------------------------------------------------------
+BAT_X = 16.4                       # clear of the lid boss above, so the pack lifts straight out
+FENCE_T, FENCE_H = 1.2, 3.0      # low rings that stop the battery and ESC sliding
+ESC_X = -17.2                      # clear of the switch tray
+SW_X, SW_Y = -29.4, -6.0
+SW_Z = LID_Z0 - CLEAR / 2 - SW_H / 2
+SLOT_X = (SW_X - 1.2, SW_X + 2.2)          # opening shows the slider and one end of the body, the rim holds the rest
+SLOT_Y = (SW_Y - 3.0, SW_Y + 6.2)
