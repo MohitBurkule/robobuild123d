@@ -17,6 +17,7 @@ import numpy as np
 
 from .. import catalog, measure
 from ..finding import WARNING, fail, ok
+from . import gears
 
 G = "coverage"
 UNIVERSAL = {"validity", "mass", "interference", "internal", "connections", "material", "plausibility"}
@@ -58,7 +59,7 @@ def _related(r, a, b, captive):
             return True
     if any({c.a, c.b} == {a, b} for c in sp.connections) or any({x.a, x.b} == {a, b} for x in sp.allow_overlap):
         return True
-    if b in captive.get(a, ()) or a in captive.get(b, ()):
+    if b in captive.get(a, ()) or a in captive.get(b, ()) or frozenset((a, b)) in gears.meshed(sp):
         return True
     for p, q in ((pa, pb), (pb, pa)):
         if p.belt is not None and q.id in (p.belt.pulleys or []):

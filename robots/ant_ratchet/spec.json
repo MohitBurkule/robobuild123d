@@ -1,0 +1,2114 @@
+{
+ "name": "Ant Ratchet",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "wheeled",
+ "proven_design": {
+  "robot": "Ant Ratchet",
+  "source": "AWS 63, 72 and 76 entrant photos in reference/"
+ },
+ "reference": [
+  {
+   "image": "reference/ant_ratchet.aws72.webp",
+   "mask": "reference/ant_ratchet.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/ant_ratchet.aws76.webp",
+   "mask": "reference/ant_ratchet.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "can_run_inverted": false,
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "chassis"
+    }
+   },
+   "print_orientation": "+z",
+   "color": "#b3261e",
+   "label": "one-piece red body: ribbed cheeks, side pods, floor, closed drive motor pockets"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "print_orientation": "-z",
+   "color": "#b3261e",
+   "label": "flush rear lid with switch slot and LED hole, five countersunk M2"
+  },
+  {
+   "id": "lifter_plate",
+   "kind": "weapon",
+   "material": "pc",
+   "process": "sheet_bent",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "lifter",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "lifter_plate"
+    }
+   },
+   "color": "#c8574c",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "lift_motor"
+   },
+   "actuated_by": "lift_motor",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     23.7965
+    ],
+    "min": 0,
+    "max": 45.0,
+    "default": 0
+   },
+   "label": "1 mm clear polycarbonate lifter face over the art print, lower edge bent flatter as the lip"
+  },
+  {
+   "id": "lifter",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "lifter",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "lifter"
+    }
+   },
+   "print_orientation": "+x",
+   "color": "#b3261e",
+   "parent": "lifter_plate",
+   "label": "printed lifter frame: top bar, plate backing, side rails, motor box on the pivot axis"
+  },
+  {
+   "id": "pivot_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "turned",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "pivot_pin"
+    }
+   },
+   "color": "#b9bec4",
+   "retained": "press_fit",
+   "label": "turned 4 mm pivot pin with washer and nut face, pressed in the cheek"
+  },
+  {
+   "id": "anchor_hub",
+   "kind": "shaft",
+   "material": "aluminium",
+   "process": "turned",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "anchor_hub"
+    }
+   },
+   "secondary_ops": [
+    "flat",
+    "keyway"
+   ],
+   "color": "#b9bec4",
+   "retained": "press_fit",
+   "label": "fixed journal: keyed in the cheek, holds the lifter motor's D-shaft"
+  },
+  {
+   "id": "guard_l",
+   "kind": "armor",
+   "material": "pc",
+   "process": "sheet_bent",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "guard_l"
+    }
+   },
+   "color": "#c9d6d2",
+   "secondary_ops": [
+    "chamfer"
+   ],
+   "label": "1.5 mm clear polycarbonate wheel guard, one 16 degree bend"
+  },
+  {
+   "id": "skid_l",
+   "kind": "armor",
+   "material": "tpu",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "skid_l"
+    }
+   },
+   "print_orientation": "+z",
+   "color": "#17181a",
+   "label": "black TPU corner skid, two recessed screws"
+  },
+  {
+   "id": "whub_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    42.45,
+    -15.3,
+    14.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "whub_l",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "whub_l"
+    }
+   },
+   "print_orientation": "-x",
+   "color": "#b3261e",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0,
+     0
+    ],
+    "pivot": [
+     42.45,
+     -15.3,
+     14.8
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed wheel with D-bore on the N10 shaft"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "whub_l",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "print_orientation": "+x",
+   "color": "#e6b9b4",
+   "parent": "whub_l",
+   "tyre_of": "whub_l",
+   "label": "pale pink TPU gear-tread tyre"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.95,
+    -15.3,
+    14.8
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "N10 drive gearmotor in its closed pocket"
+  },
+  {
+   "id": "guard_r",
+   "kind": "armor",
+   "material": "pc",
+   "process": "sheet_bent",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "guard_r"
+    }
+   },
+   "color": "#c9d6d2",
+   "secondary_ops": [
+    "chamfer"
+   ],
+   "label": "1.5 mm clear polycarbonate wheel guard, one 16 degree bend"
+  },
+  {
+   "id": "skid_r",
+   "kind": "armor",
+   "material": "tpu",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "skid_r"
+    }
+   },
+   "print_orientation": "+z",
+   "color": "#17181a",
+   "label": "black TPU corner skid, two recessed screws"
+  },
+  {
+   "id": "whub_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    -42.45,
+    -15.3,
+    14.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "whub_r",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "whub_r"
+    }
+   },
+   "print_orientation": "+x",
+   "color": "#b3261e",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0,
+     0
+    ],
+    "pivot": [
+     -42.45,
+     -15.3,
+     14.8
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed wheel with D-bore on the N10 shaft"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "whub_r",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ant_ratchet.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "print_orientation": "+x",
+   "color": "#e6b9b4",
+   "parent": "whub_r",
+   "tyre_of": "whub_r",
+   "label": "pale pink TPU gear-tread tyre"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.95,
+    -15.3,
+    14.8
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "N10 drive gearmotor in its closed pocket"
+  },
+  {
+   "id": "lift_motor",
+   "kind": "motor",
+   "catalog": "n10_300rpm_6v",
+   "at": [
+    10.0,
+    0.0,
+    23.7965
+   ],
+   "rot": [
+    82.5885,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "parent": "lifter_plate",
+   "retained": "press_fit",
+   "label": "N10 300 rpm gearmotor inside the lifter; its shaft is held by the fixed hub"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0.0,
+    17.1,
+    8.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "tape",
+   "label": "2S 180 mAh LiPo between ribs on the floor"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0.0,
+    -25.65,
+    12.5
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "tape",
+   "label": "Malenki-Nano: receiver and three brushed channels"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -16.3,
+    -18.1,
+    29.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "tool_free": true,
+   "marked": true,
+   "actuation": [
+    1,
+    0,
+    0
+   ],
+   "label": "slide switch in the lid slot, marked ON / OFF"
+  },
+  {
+   "id": "ins_lid0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    32.4,
+    -11.5,
+    28.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for lid0"
+  },
+  {
+   "id": "ins_lid1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    32.4,
+    -23.7,
+    28.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for lid1"
+  },
+  {
+   "id": "ins_lid2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -32.4,
+    -11.5,
+    28.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for lid2"
+  },
+  {
+   "id": "ins_lid3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -32.4,
+    -23.7,
+    28.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for lid3"
+  },
+  {
+   "id": "ins_lid4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -3.9,
+    -16.8,
+    28.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for lid4"
+  },
+  {
+   "id": "ins_plate0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    24.0,
+    17.1642,
+    24.7168
+   ],
+   "rot": [
+    -39.0064,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "retained": "press_fit",
+   "label": "M2 heat-set for plate0",
+   "parent": "lifter_plate"
+  },
+  {
+   "id": "ins_plate1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    24.0,
+    27.6547,
+    16.2198
+   ],
+   "rot": [
+    -39.0064,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "retained": "press_fit",
+   "label": "M2 heat-set for plate1",
+   "parent": "lifter_plate"
+  },
+  {
+   "id": "ins_plate2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    24.0,
+    37.3682,
+    8.3522
+   ],
+   "rot": [
+    -39.0064,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "retained": "press_fit",
+   "label": "M2 heat-set for plate2",
+   "parent": "lifter_plate"
+  },
+  {
+   "id": "ins_plate3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -24.0,
+    17.1642,
+    24.7168
+   ],
+   "rot": [
+    -39.0064,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "retained": "press_fit",
+   "label": "M2 heat-set for plate3",
+   "parent": "lifter_plate"
+  },
+  {
+   "id": "ins_plate4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -24.0,
+    27.6547,
+    16.2198
+   ],
+   "rot": [
+    -39.0064,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "retained": "press_fit",
+   "label": "M2 heat-set for plate4",
+   "parent": "lifter_plate"
+  },
+  {
+   "id": "ins_plate5",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -24.0,
+    37.3682,
+    8.3522
+   ],
+   "rot": [
+    -39.0064,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "lifter",
+   "retained": "press_fit",
+   "label": "M2 heat-set for plate5",
+   "parent": "lifter_plate"
+  },
+  {
+   "id": "ins_guard_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    47.7,
+    4.15,
+    6.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for guard_l0"
+  },
+  {
+   "id": "ins_guard_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    47.7,
+    4.15,
+    14.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for guard_l1"
+  },
+  {
+   "id": "ins_guard_l2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    46.2717,
+    13.4455,
+    10.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    16.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for guard_l2"
+  },
+  {
+   "id": "ins_skid_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    39.0859,
+    25.1293,
+    16.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    16.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for skid_l0"
+  },
+  {
+   "id": "ins_skid_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    38.283,
+    27.9293,
+    11.3
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    16.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for skid_l1"
+  },
+  {
+   "id": "ins_guard_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -47.7,
+    4.15,
+    6.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for guard_r0"
+  },
+  {
+   "id": "ins_guard_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -47.7,
+    4.15,
+    14.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for guard_r1"
+  },
+  {
+   "id": "ins_guard_r2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -46.2717,
+    13.4455,
+    10.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    -16.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for guard_r2"
+  },
+  {
+   "id": "ins_skid_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -39.0859,
+    25.1293,
+    16.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    -16.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for skid_r0"
+  },
+  {
+   "id": "ins_skid_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -38.283,
+    27.9293,
+    11.3
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    -16.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit",
+   "label": "M2 heat-set for skid_r1"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "lid0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    32.4,
+    -11.5,
+    31.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "lid1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    32.4,
+    -23.7,
+    31.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "lid2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -32.4,
+    -11.5,
+    31.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "lid3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -32.4,
+    -23.7,
+    31.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "lid4",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -3.9,
+    -16.8,
+    31.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid4",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "plate0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    24.0,
+    18.7377,
+    26.6594
+   ],
+   "dir": [
+    0.0,
+    -0.6294,
+    -0.7771
+   ],
+   "through": [
+    "lifter_plate"
+   ],
+   "threads_into": "ins_plate0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "plate1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    24.0,
+    29.2282,
+    18.1625
+   ],
+   "dir": [
+    0.0,
+    -0.6294,
+    -0.7771
+   ],
+   "through": [
+    "lifter_plate"
+   ],
+   "threads_into": "ins_plate1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "plate2",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    24.0,
+    38.9417,
+    10.2949
+   ],
+   "dir": [
+    0.0,
+    -0.6294,
+    -0.7771
+   ],
+   "through": [
+    "lifter_plate"
+   ],
+   "threads_into": "ins_plate2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "plate3",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -24.0,
+    18.7377,
+    26.6594
+   ],
+   "dir": [
+    0.0,
+    -0.6294,
+    -0.7771
+   ],
+   "through": [
+    "lifter_plate"
+   ],
+   "threads_into": "ins_plate3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "plate4",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -24.0,
+    29.2282,
+    18.1625
+   ],
+   "dir": [
+    0.0,
+    -0.6294,
+    -0.7771
+   ],
+   "through": [
+    "lifter_plate"
+   ],
+   "threads_into": "ins_plate4",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "plate5",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -24.0,
+    38.9417,
+    10.2949
+   ],
+   "dir": [
+    0.0,
+    -0.6294,
+    -0.7771
+   ],
+   "through": [
+    "lifter_plate"
+   ],
+   "threads_into": "ins_plate5",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "guard_l0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    50.8,
+    4.15,
+    6.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "guard_l1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    50.8,
+    4.15,
+    14.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "guard_l2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    49.2516,
+    14.3,
+    10.6
+   ],
+   "dir": [
+    -0.9613,
+    -0.2756,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "skid_l0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    43.2068,
+    26.3109,
+    16.6
+   ],
+   "dir": [
+    -0.9613,
+    -0.2756,
+    0.0
+   ],
+   "through": [
+    "skid_l"
+   ],
+   "threads_into": "ins_skid_l0",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.7869,
+    "cbore_d": 4.2,
+    "cbore_depth": 2.5
+   }
+  },
+  {
+   "id": "skid_l1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    42.4039,
+    29.1109,
+    11.3
+   ],
+   "dir": [
+    -0.9613,
+    -0.2756,
+    0.0
+   ],
+   "through": [
+    "skid_l"
+   ],
+   "threads_into": "ins_skid_l1",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.7869,
+    "cbore_d": 4.2,
+    "cbore_depth": 2.5
+   }
+  },
+  {
+   "id": "guard_r0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -50.8,
+    4.15,
+    6.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "ins_guard_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "guard_r1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -50.8,
+    4.15,
+    14.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "ins_guard_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "guard_r2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -49.2516,
+    14.3,
+    10.6
+   ],
+   "dir": [
+    0.9613,
+    -0.2756,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "ins_guard_r2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "skid_r0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -43.2068,
+    26.3109,
+    16.6
+   ],
+   "dir": [
+    0.9613,
+    -0.2756,
+    0.0
+   ],
+   "through": [
+    "skid_r"
+   ],
+   "threads_into": "ins_skid_r0",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.7869,
+    "cbore_d": 4.2,
+    "cbore_depth": 2.5
+   }
+  },
+  {
+   "id": "skid_r1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -42.4039,
+    29.1109,
+    11.3
+   ],
+   "dir": [
+    0.9613,
+    -0.2756,
+    0.0
+   ],
+   "through": [
+    "skid_r"
+   ],
+   "threads_into": "ins_skid_r1",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "grip": 2.7869,
+    "cbore_d": 4.2,
+    "cbore_depth": 2.5
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation",
+   "via": [
+    [
+     2,
+     -1,
+     6
+    ],
+    [
+     2,
+     -14,
+     6.5
+    ],
+    [
+     1.5,
+     -21.5,
+     11
+    ],
+    [
+     -6,
+     -22,
+     23
+    ],
+    [
+     -13,
+     -20.5,
+     25
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation"
+  },
+  {
+   "id": "w_esc_ml",
+   "from": "esc.m1",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation"
+  },
+  {
+   "id": "w_esc_mr",
+   "from": "esc.wpn",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation"
+  },
+  {
+   "id": "w_esc_lift",
+   "from": "esc.m2",
+   "to": "lift_motor.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 24.0,
+   "strain_relief": "hot glue over both solder joints holds the insulation",
+   "rotor_ok": "the lead ends on the lifter's own motor, so its last 15 mm moves with the lifter"
+  }
+ ],
+ "connections": [
+  {
+   "a": "whub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D-bore on the 3 mm D-shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "whub_l",
+   "method": "press_fit",
+   "reason": "TPU ring stretched and bonded over the printed rim",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed pocket closed on five sides; it cannot walk out because the wheel on its shaft meets the bolted wheel guard after 1.4 mm",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "a dab of E6000 at the pocket mouth stops the 1 mm slide outwards"
+  },
+  {
+   "a": "skid_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "besides its two screws the skid hooks round the front of the cheek toe, so knocks on its nose bear on the cheek",
+   "mechanical_key": true
+  },
+  {
+   "a": "whub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D-bore on the 3 mm D-shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "whub_r",
+   "method": "press_fit",
+   "reason": "TPU ring stretched and bonded over the printed rim",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed pocket closed on five sides; it cannot walk out because the wheel on its shaft meets the bolted wheel guard after 1.4 mm",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "a dab of E6000 at the pocket mouth stops the 1 mm slide outwards"
+  },
+  {
+   "a": "skid_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "besides its two screws the skid hooks round the front of the cheek toe, so knocks on its nose bear on the cheek",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_lid0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid2",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid3",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid4",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_plate0",
+   "b": "lifter",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_plate1",
+   "b": "lifter",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_plate2",
+   "b": "lifter",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_plate3",
+   "b": "lifter",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_plate4",
+   "b": "lifter",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_plate5",
+   "b": "lifter",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_guard_l0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_guard_l1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_guard_l2",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_skid_l0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_skid_l1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_guard_r0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_guard_r1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_guard_r2",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_skid_r0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_skid_r1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set pressed hot into a printed 3.1 mm bore",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "lifter",
+   "b": "pivot_pin",
+   "method": "shaft",
+   "reason": "the lifter's side flange turns on the 4 mm steel pin, 0.15 mm radial clearance",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "lifter",
+   "b": "anchor_hub",
+   "method": "shaft",
+   "reason": "the lifter's other flange turns on the 8 mm aluminium journal, so hits on the plate go into the cheek and not the gearbox",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "lift_motor",
+   "b": "anchor_hub",
+   "method": "shaft",
+   "reason": "the D-shaft is held still in the hub's D-bore, so the motor body turns the lifter",
+   "mechanical_key": true,
+   "clearance_mm": 0.05
+  },
+  {
+   "a": "lift_motor",
+   "b": "lifter",
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed box against its end flange; the box walls take the torque, a dab of E6000 on the open end keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "pivot_pin",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "4 mm pin pressed through the 5.5 mm cheek against its washer face",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "anchor_hub",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "milled flats key the hub flange in the cheek and take the lift torque; pressed in from outside",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "double-sided foam tape under the pack, printed ribs on all four sides take side loads"
+  },
+  {
+   "a": "esc",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "foam tape between the board and the rear wall, its lower edge stands on the floor"
+  },
+  {
+   "a": "switch",
+   "b": "lid",
+   "method": "press_fit",
+   "reason": "switch body pushed into its snug slot and skirt in the lid, epoxy fillet below",
+   "interference_mm": 0.05
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "whub_l",
+   "b": "motor_l",
+   "max_depth_mm": 0.6,
+   "reason": "the wheel's D flat sits on the shaft flat; the catalogue shaft is drawn round there"
+  },
+  {
+   "a": "whub_r",
+   "b": "motor_r",
+   "max_depth_mm": 0.6,
+   "reason": "the wheel's D flat sits on the shaft flat; the catalogue shaft is drawn round there"
+  },
+  {
+   "a": "lift_motor",
+   "b": "anchor_hub",
+   "max_depth_mm": 0.6,
+   "reason": "the shaft flat sits on the hub's D flat and stays still with the hub; the catalogue motor is one solid, so its shaft wrongly turns with the body when the lifter is swept"
+  }
+ ],
+ "notes": "Generated by make_spec.py from src/ant_ratchet/params.py; do not edit by hand."
+}

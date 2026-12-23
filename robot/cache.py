@@ -171,7 +171,7 @@ def source_hash(*files) -> str:
     return h(*out)
 
 
-_LIBS = ("manifold3d", "trimesh", "numpy", "scipy", "shapely")
+_LIBS = ("manifold3d", "libigl", "trimesh", "numpy", "scipy", "shapely")
 _LIBV = None
 
 

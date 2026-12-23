@@ -1,0 +1,39 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "wedge"
+ },
+ "photos": [
+  "team_phyte_s_little_sytes.aws74.webp",
+  "team_phyte_s_little_sytes.aws76.webp",
+  "team_phyte_s_little_sytes.aws77.webp"
+ ],
+ "crop": {
+  "team_phyte_s_little_sytes.aws74.webp": [
+   0.01,
+   0.02,
+   0.485,
+   0.95
+  ],
+  "team_phyte_s_little_sytes.aws76.webp": [
+   0.04,
+   0.05,
+   0.47,
+   0.508
+  ],
+  "team_phyte_s_little_sytes.aws77.webp": [
+   0.01,
+   0.02,
+   0.5,
+   0.96
+  ]
+ },
+ "crop_source": "clusterbot: every photo shows both identical robots, so the LEFT robot is kept in each (user 2026-11-18: 'crop photos to one'). Same choice as the crop table of commit ea149c75, which was lost in a rewrite of this file; boxes tightened.",
+ "view": {
+  "team_phyte_s_little_sytes.aws76.webp": "front_left_iso"
+ },
+ "view_source": {
+  "team_phyte_s_little_sytes.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ }
+}
