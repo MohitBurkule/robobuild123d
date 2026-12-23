@@ -1,6 +1,6 @@
 {
  "robot_type": "flipper",
- "wheels": 2,
+ "wheels": 4,
  "weapon": {
   "kind": "flipper",
   "axis": "x"
