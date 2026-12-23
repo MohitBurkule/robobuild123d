@@ -130,7 +130,8 @@ def _servo_cuts():
     under_x = P.BOX_X0 + w, P.BOX_X1 - w
     low, high = body_y[0] + P.SERVO_LEDGE, body_y[1] - P.SERVO_LEDGE
     y0, y1, z0, z1 = P.LEAD_HOLE
-    return [box(back + P.EAR_BOSS, under_x[1], P.BOX_Y0 + w, P.BOX_Y1 - w, P.Z_DECK, P.BOX_Z1 - w),
+    room = box(back + P.EAR_BOSS, under_x[1], P.BOX_Y0 + w, P.BOX_Y1 - w, P.Z_DECK, P.BOX_Z1 - w)
+    return [room.fillet(P.ROUND, room.edges()),
             box(*under_x, low, high, P.Z_DECK, sz),
             box(*under_x, low, P.BAT_AT[1] - P.BAT[1] / 2, P.Z_RIM - 1, P.Z_DECK + 1),
             box(P.BOX_X0 - 1, under_x[0] + 1, y0, y1, z0, z1),
@@ -162,7 +163,7 @@ def deck():
     s = one(s.fuse(_servo_box()))
     foot = [e for e in s.edges() if abs(e.center().Z - P.Z_DECK) < EPS and abs(e.center().X) < P.X_WELL - 1
             and P.Y_REAR + 1 < e.center().Y < P.Y_FRONT - EPS]
-    s = s.fillet(P.ROUND, foot).cut(*_servo_cuts())
+    s = s.fillet(P.BOX_FOOT_R, foot).cut(*_servo_cuts())
     at = P.PIVOT_Y, P.PIVOT_Z
     s = s.fuse(cyl_x(P.IDLER_R, P.BOX_X1 - P.BOX_WALL - P.PIN_DEPTH, P.ARM_IN - P.SLOT_BACK, *at))
     s = s.cut(cyl_x(P.PIN_R - P.PIN_PRESS, 0, P.FAR, *at))

@@ -41,8 +41,8 @@ def table():
             out.append(Screw(f"f_head_{s}{n}", "M2x8", (sx * (P.ARM_IN + P.ARM_T), P.PIVOT_Y + r, P.PIVOT_Z + h), (-sx, 0, 0),
                              (f"arm_{s}",), "head",
                              P.ARM_T - P.HEAD_SEAT))
-        out.append(Screw(f"f_sw_{s}", "M2x5", (sx * P.SWITCH_SCREW_X, P.Y_REAR - P.SWITCH_FLANGE, P.SWITCH_Z), (0, 1, 0), ("switch",), "tub",
-                         P.SWITCH_FLANGE))
+        out.append(Screw(f"f_sw_{s}", "M2x6", (sx * P.SWITCH_SCREW_X, P.Y_REAR - P.SWITCH_FLANGE, P.SWITCH_Z), (0, 1, 0), ("switch",), "tub",
+                         P.SWITCH_FLANGE, reason="Clamps the ears flat on the rear wall; the body only passes through a hole with clearance"))
         out.append(Screw(f"f_servo_{s}", "M2x8", (P.EAR_X - P.EAR_T / 2, P.SERVO_Y + sx * P.EAR_PITCH / 2, P.PIVOT_Z),
                          (1, 0, 0), ("servo",), "deck", P.EAR_T,
                          reason="Servo hangs in its ears: these screws only stop it sliding out, the pocket walls carry the arm torque"))

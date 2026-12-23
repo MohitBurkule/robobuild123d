@@ -66,7 +66,7 @@ def parts():
                     "max": P.ARM_MAX, "default": 0}),
         made("arm_r", "plate", "pc", "cnc", P.PLATE, label="Right arm plate, on the idler pin", **on_arm),
         made("horn", "other", "nylon", "molded", "#e8e8e4", label="Servo horn, supplied with the CS07", **on_arm),
-        made("head", "plate", "nylon", "fdm", P.MINT, print_orientation="-z", solid_fraction=P.SOLID_HEAD, label="Motor plate", **on_arm),
+        made("head", "structure", "nylon", "fdm", P.MINT, print_orientation="-z", solid_fraction=P.SOLID_HEAD, label="Motor plate", **on_arm),
         bought("motor", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", motor_at, (0, 90, 0), exposed=True,
                exposed_reason="The real robot carries its 1404 motor bare at the arm tip (AWS 69, 72 and 73 photos)", **on_arm),
         made("bit", "weapon", "steel", "turned", P.BLACK, label="Spinning bit on the motor shaft",

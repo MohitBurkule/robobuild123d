@@ -1,0 +1,155 @@
+{
+ "spec": "/home/user/robobuild123d/robots/auger_the_top/spec.json",
+ "rendered_at": 1798058554.3539448,
+ "bodies": [
+  "tub",
+  "deck",
+  "arm_l",
+  "arm_r",
+  "horn",
+  "head",
+  "motor",
+  "bit",
+  "bell",
+  "tie_0",
+  "tie_1",
+  "idler_pin",
+  "servo",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "switch",
+  "gearmotor_r",
+  "wheel_r",
+  "fork_r0",
+  "nut_r0",
+  "fork_r1",
+  "nut_r1",
+  "gearmotor_l",
+  "wheel_l",
+  "fork_l0",
+  "nut_l0",
+  "fork_l1",
+  "nut_l1",
+  "f_deck_r0",
+  "f_deck_r1",
+  "f_fork_r0",
+  "f_fork_r1",
+  "f_head_r0",
+  "f_head_r1",
+  "f_sw_r",
+  "f_servo_r",
+  "f_deck_l0",
+  "f_deck_l1",
+  "f_fork_l0",
+  "f_fork_l1",
+  "f_head_l0",
+  "f_head_l1",
+  "f_sw_l",
+  "f_servo_l",
+  "f_horn_0",
+  "f_horn_1",
+  "f_motor_0",
+  "f_motor_1",
+  "f_motor_2",
+  "f_motor_3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.2858791391047208e-15,
+    -5.85,
+    9.6
+   ],
+   "to": [
+    -3.0,
+    -23.75,
+    13.0
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    0.0,
+    -23.75,
+    13.0
+   ],
+   "to": [
+    -11.5,
+    1.25,
+    17.9
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    0.0,
+    -23.75,
+    13.0
+   ],
+   "to": [
+    -22.0,
+    -12.4,
+    6.1
+   ]
+  },
+  "w_esc_motor": {
+   "from": [
+    -25.0,
+    9.6,
+    6.1
+   ],
+   "to": [
+    -3.061616997868383e-16,
+    56.0,
+    90.0
+   ]
+  },
+  "w_rx_ml": {
+   "from": [
+    -11.5,
+    9.25,
+    17.9
+   ],
+   "to": [
+    -9.3,
+    -11.800000000000002,
+    15.0
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    11.5,
+    9.25,
+    17.9
+   ],
+   "to": [
+    9.3,
+    -11.8,
+    15.0
+   ]
+  },
+  "w_rx_servo": {
+   "from": [
+    11.5,
+    1.25,
+    17.9
+   ],
+   "to": [
+    -2.650000000000001,
+    7.5,
+    40.0
+   ]
+  },
+  "w_rx_esc": {
+   "from": [
+    11.5,
+    1.25,
+    17.9
+   ],
+   "to": [
+    -28.0,
+    -12.4,
+    6.1
+   ]
+  }
+ }
+}

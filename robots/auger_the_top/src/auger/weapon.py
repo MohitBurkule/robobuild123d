@@ -21,8 +21,9 @@ def _along(d, across=0.0):
 def _flange(side, x0, x1, grow=0.0):
     """Side flange of the motor plate between two distances from the middle."""
     low = P.PIVOT_Z + P.HEAD_SCREWS[0][1] - P.HEAD_FLANGE_LOW
-    return box(side * x0, side * x1, P.PIVOT_Y + P.HEAD_BACK - grow, P.PIVOT_Y + P.HEAD_FRONT + grow, low - grow,
-               P.PIVOT_Z + P.HEAD_TOP + (P.FAR if grow else 0))
+    past = P.FAR if grow else 0                                          # a seat runs out of the plate's front and top
+    return box(side * x0, side * x1, P.PIVOT_Y + P.HEAD_BACK - grow, P.PIVOT_Y + P.HEAD_FRONT + past, low - grow,
+               P.PIVOT_Z + P.HEAD_TOP + past)
 
 
 def arm_plate(side):
@@ -81,7 +82,7 @@ def head():
 def tie(i):
     """Yellow tie round the left plate, holding the phase leads to its inner face."""
     inner = P.ARM_T + P.TIE_LEAD
-    y, z = _along(P.TIES[i])
+    y, z = _along(P.TIES[i], P.TIE_UP)
     pl = bd.Plane(origin=(-(P.ARM_IN + P.ARM_T - inner / 2), y, z), x_dir=(1, 0, 0), z_dir=(0, *P.HORN_DIR))
     with bd.BuildPart() as ring:
         with bd.BuildSketch(pl):

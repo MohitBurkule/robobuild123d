@@ -162,7 +162,7 @@
   },
   {
    "id": "head",
-   "kind": "plate",
+   "kind": "structure",
    "material": "nylon",
    "process": "fdm",
    "color": "#8cf29a",
@@ -381,7 +381,7 @@
    "catalog": "lipo_2s_350",
    "at": [
     0.0,
-    4.65,
+    4.75,
     9.6
    ],
    "rot": [
@@ -397,7 +397,7 @@
    "catalog": "malenki_nano",
    "at": [
     0.0,
-    5.25,
+    5.35,
     17.9
    ],
    "rot": [
@@ -451,7 +451,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    22.05,
+    22.15,
     -11.8,
     15.0
    ],
@@ -561,7 +561,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -22.05,
+    -22.15,
     -11.8,
     15.0
    ],
@@ -890,7 +890,7 @@
   },
   {
    "id": "f_sw_r",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     7.5,
     -31.5,
@@ -908,7 +908,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -920,10 +920,11 @@
     "cbore_depth": 0.0,
     "grip": 0.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 6.0
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "Clamps the ears flat on the rear wall; the body only passes through a hole with clearance"
   },
   {
    "id": "f_servo_r",
@@ -1185,7 +1186,7 @@
   },
   {
    "id": "f_sw_l",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     -7.5,
     -31.5,
@@ -1203,7 +1204,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1215,10 +1216,11 @@
     "cbore_depth": 0.0,
     "grip": 0.5,
     "tap_d": 1.6,
-    "thread_depth": 5.0
+    "thread_depth": 6.0
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "Clamps the ears flat on the rear wall; the body only passes through a hole with clearance"
   },
   {
    "id": "f_servo_l",
@@ -1700,32 +1702,37 @@
      28.5
     ],
     [
-     -17.0,
+     -16.0,
      -2.0,
      34.0
     ],
     [
-     -17.0,
+     -16.0,
      4.73,
      44.17
     ],
     [
-     -17.0,
-     12.43,
-     50.56
+     -16.0,
+     8.58,
+     47.36
     ],
     [
-     -17.0,
+     -16.0,
+     10.45,
+     52.94
+    ],
+    [
+     -16.0,
      16.16,
      61.71
     ],
     [
-     -17.0,
+     -16.0,
      23.86,
      68.1
     ],
     [
-     -17.0,
+     -16.0,
      37.71,
      79.59
     ],

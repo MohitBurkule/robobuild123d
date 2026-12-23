@@ -7,7 +7,6 @@ from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN
 from OCP.TopExp import TopExp
 
 EPS = 0.02                              # probe distance beside an edge
-SINK = 0.05                             # how deep a filler reaches into the walls it joins
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -104,7 +103,7 @@ def _cove(edge, n1, n2, r):
     a, b = edge.position_at(0), edge.position_at(1)
     plane = bd.Plane(origin=a, x_dir=n1, z_dir=(b - a))
     turn = 1 if plane.y_dir.dot(n2) > 0 else -1      # the box stops where the round runs out into each face
-    square = bd.Solid.make_box(r + SINK, r + SINK, (b - a).length).moved(bd.Location((-SINK, -SINK if turn > 0 else -r, 0)))
+    square = bd.Solid.make_box(r, r, (b - a).length).moved(bd.Location((0, 0 if turn > 0 else -r, 0)))
     round_ = bd.Solid.make_cylinder(r, (b - a).length).moved(bd.Location((r, turn * r, 0)))
     return square.cut(round_).moved(plane.location).solids()
 
@@ -124,5 +123,5 @@ def round_inside(solid, r, wanted=lambda edge: True, clear=()):
         if not all(inside(p + n * r - m * EPS) for p in ends for n, m in ((n1, n2), (n2, n1))):
             continue
         pieces = _cove(edge, n1, n2, r)
-        fill += [q for q in pieces if not any(q.distance_to(c) < SINK for c in near)]
+        fill += [q for q in pieces if not any(q.distance_to(c) < EPS for c in near)]
     return one(solid.fuse(*fill)) if fill else solid
