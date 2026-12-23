@@ -33,7 +33,7 @@
     0
    ],
    "print_orientation": "+z",
-   "solid_fraction": 0.73,
+   "solid_fraction": 0.77,
    "label": "Body, wheel guards and fork bosses in one print"
   },
   {
@@ -451,7 +451,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    24.25,
+    24.85,
     -11.8,
     15.0
    ],
@@ -466,7 +466,7 @@
    "kind": "wheel",
    "catalog": "wheel_30x8",
    "at": [
-    42.0,
+    42.6,
     -11.8,
     15.0
    ],
@@ -506,7 +506,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    34.0,
+    37.1,
     22.5,
     13.6
    ],
@@ -546,7 +546,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    26.3,
+    25.05,
     22.5,
     13.6
    ],
@@ -561,7 +561,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -24.25,
+    -24.85,
     -11.8,
     15.0
    ],
@@ -576,7 +576,7 @@
    "kind": "wheel",
    "catalog": "wheel_30x8",
    "at": [
-    -42.0,
+    -42.6,
     -11.8,
     15.0
    ],
@@ -616,7 +616,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -34.0,
+    -37.1,
     22.5,
     13.6
    ],
@@ -656,7 +656,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -26.3,
+    -25.05,
     22.5,
     13.6
    ],
@@ -674,7 +674,7 @@
    "at": [
     32.6,
     12.6,
-    24.0
+    23.4
    ],
    "dir": [
     0.0,
@@ -711,7 +711,7 @@
    "at": [
     31.0,
     -27.6,
-    24.0
+    23.4
    ],
    "dir": [
     0.0,
@@ -746,7 +746,7 @@
    "id": "f_fork_r0",
    "designation": "M2x16",
    "at": [
-    48.8,
+    49.4,
     22.5,
     13.6
    ],
@@ -773,7 +773,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 14.0
+    "grip": 11.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -782,7 +782,7 @@
    "id": "f_fork_r1",
    "designation": "M2x16",
    "at": [
-    11.5,
+    12.75,
     22.5,
     13.6
    ],
@@ -809,7 +809,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 14.0
+    "grip": 11.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -970,7 +970,7 @@
    "at": [
     -32.6,
     12.6,
-    24.0
+    23.4
    ],
    "dir": [
     0.0,
@@ -1007,7 +1007,7 @@
    "at": [
     -31.0,
     -27.6,
-    24.0
+    23.4
    ],
    "dir": [
     0.0,
@@ -1042,7 +1042,7 @@
    "id": "f_fork_l0",
    "designation": "M2x16",
    "at": [
-    -48.8,
+    -49.4,
     22.5,
     13.6
    ],
@@ -1069,7 +1069,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 14.0
+    "grip": 11.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1078,7 +1078,7 @@
    "id": "f_fork_l1",
    "designation": "M2x16",
    "at": [
-    -11.5,
+    -12.75,
     22.5,
     13.6
    ],
@@ -1105,7 +1105,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 14.0
+    "grip": 11.5
    },
    "tool": "hex1.3",
    "removable": true

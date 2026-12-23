@@ -14,13 +14,13 @@ GM_Y, GM_Z = 12.0, 10.0                 # gearmotor section
 
 # --- printing: 3 perimeters (1.2 mm) and 20 % infill; share of each part's volume that is plastic, measured on a 0.3 mm
 # voxel model (everything deeper than 1.2 mm under a face is infill) ------------------------------------------------
-SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.73, 0.90, 0.77
+SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.77, 0.90, 0.77
 
 # --- tub ----------------------------------------------------------------------------------------------------------
 WALL, FLOOR, DECK = 1.4, 1.0, 1.4
-Z_BOT, Z_DECK = 3.0, 24.0               # belly and top of the deck
+Z_BOT, Z_DECK = 3.0, 23.4               # belly and top of the deck
 Y_REAR, Y_FRONT = -31.0, 15.0
-X_WELL = 37.0  # inner wall of the wheel pocket (wheel side)
+X_WELL = 37.6  # inner wall of the wheel pocket (wheel side)
 X_WHEEL = X_WELL + WHEEL_GAP + WHEEL_W / 2
 X_CAP_IN = X_WHEEL + WHEEL_W / 2 + WHEEL_GAP
 CAP_T = 1.8
@@ -45,7 +45,7 @@ MOTOR_X = X_WELL - WALL - GM_FACE - 0.1
 BOSS_R = 10.6
 BOSS_Z = Z_BOT + BOSS_R
 BOSS_Y = 22.5                           # clamp bolt of the forks
-BOSS_W = 14.0
+BOSS_W = 11.5
 NUT_T = 1.6
 BOSS_ROOT_Y = Y_FRONT - 4.0             # rear end centre of a boss, buried in the front wall
 RIM_STEP = 2.4                          # the rim runs this far past the deck before a boss may rise
@@ -56,7 +56,7 @@ FORK_X = (X_CAP - BOSS_W / 2, 18.5)  # outer, inner fork plane
 
 # --- forks --------------------------------------------------------------------------------------------------------
 FORK_T = 1.5
-FORK_TIP_Y, FORK_BARB_Y = 72.0, 57.0
+FORK_TIP_Y, FORK_BARB_Y = 73.5, 58.3
 FORK_SHANK, FORK_BARB = 3.2, 6.0
 FORK_SLOT_ROOF = BOSS_Z + 4.0
 FORK_SIDE = 0.1
@@ -110,7 +110,7 @@ FIN_HOLE = ((49.7, 44.5), (50.1, 56.0), (58.0, 48.0))
 HEAD_SCREWS = ((63.7, 44.4), (70.2, 44.4))
 HORN_SCREWS = (7.5, 16.0)               # along the plate from the pivot
 HEAD_BACK, HEAD_FRONT = 60.2, 74.2  # side flanges of the motor plate, ahead of the pivot
-HEAD_NOSE_R = 11.0
+HEAD_NOSE_R = 12.3
 HEAD_FLANGE_T, HEAD_FLANGE_LOW = 5.0, 3.2   # flange thickness, its edge below the screws
 HEAD_SEAT = 0.7                         # each flange sits this deep in a pocket of the arm plate
 SEAT_GAP = 0.1

@@ -5,7 +5,9 @@ Source photos:
 - `robots/auger_the_top/reference/auger_the_top.aws69.webp`: AWS 69, an older version, photographed on a white table at home (not cut out). **Front-left, low** (about 15° elevation). Same green chassis, but the arm is a **translucent yellow printed bent beam**, the motor (blue, labelled "1404 … MADE IN …") carries a **gold titanium-coated drill bit**. Forks are bare steel with harpoon barbs.
 - `robots/auger_the_top/reference/auger_the_top.aws73.webp`: AWS 73, in the pits on a yellow robot-box lid. **Front view from above, rotated** (forks point to the image bottom-right; the robot's right end is at the image left). Forks are capped with **green printed cone safety covers**. Motor labelled "SKYSTARS". The arm head is now over the robot's **left** forks. A darker green under-body block is visible.
 
-`REFERENCE.json`: `other`, 2 wheels, weapon `axe`, axis x. (See §13: the photos suggest the arm swings **sideways**, so the axis label may be wrong.)
+`REFERENCE.json`: `other`, 2 wheels, weapon `axe`, axis x. AWS72 supports it: the servo's output screw faces the robot's side and a plate sits on each side of the servo box, so the arm swings **fore-aft about a sideways (X) axis**.
+
+> The numbers below are first estimates. The CAD uses the camera fit: see `src/auger/params.py`.
 
 Pixel coordinates refer to copies scaled to **1200 px on the long side** (AWS72 → 1200 × 1200, AWS69 → 1148 × 1200 native-ish, AWS73 → 709 × 457 native), ±10 px. Dimensions are estimates from the AWS 150 g / 101.6 mm cube limit and from known parts (a **1404 brushless motor is Ø 18 mm × ~12 mm**). Ratios use **W = chassis width (wheel end-cap to end-cap) ≈ 96 mm**.
 
@@ -15,7 +17,7 @@ Pixel coordinates refer to copies scaled to **1200 px on the long side** (AWS72 
 
 - **+X** = robot right, **+Y** = forward (toward the fork tips), **+Z** = up. **Origin O** = floor point under the centre of the green chassis footprint (excluding forks).
 - The robot is **wider than it is long**: the two wheels are at the extreme X ends, and the forks project forward along +Y from the long front edge.
-- Arm swing angle **ψ** is measured in the **XZ plane** about the servo axis (along Y): ψ = 0° when the arm points straight up, positive toward +X (robot right). In AWS72/69 the arm lies to the right (ψ ≈ +60° to +70°); in AWS73 it lies to the left (ψ ≈ −60°).
+- Arm angle is measured in the **YZ plane** about the servo axis (along X).
 
 | ID | Part |
 |---|---|
@@ -47,7 +49,7 @@ Pixel coordinates refer to copies scaled to **1200 px on the long side** (AWS72 
 
 ## 1. Overall description in one paragraph
 
-Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" weapon**. Its bright green chassis is a low slab about 96 mm wide, 46 mm deep and 20 mm tall, with **rounded end caps** at each side that wrap around the two small rubber-tyred wheels like mudguards. Along the front lower edge four **rounded bosses** clamp four **long steel forks** that stick out about 42 mm forward and end in **harpoon/arrow barbs** with sharp chisel points. On top, a **raised servo box** in the middle holds a **servo whose output faces forward**. Bolted to its horn, an **arm** (two black carbon-fibre plates with tall triangular fins in AWS72; a yellow printed beam in AWS69) runs **sideways and upward**, then to a **pale green motor mount** that holds a **blue 1404 brushless motor upside down**. The motor spins a **thin vertical bit** (a drill bit in AWS69) pointing at the floor, just above the forks. In use the servo swings the arm over the top from one side to the other, driving the spinning bit down into whatever is lying on the forks like an auger or a spinning top.
+Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" weapon**. Its bright green chassis is a low slab about 96 mm wide, 46 mm deep and 20 mm tall, with **rounded end caps** at each side that wrap around the two small rubber-tyred wheels like mudguards. Along the front lower edge four **rounded bosses** clamp four **long steel forks** that stick out about 42 mm forward and end in **harpoon/arrow barbs** with sharp chisel points. On top, a **raised servo box** in the middle holds a **servo whose output faces left**. Bolted to its horn, an **arm** (two black carbon-fibre plates with tall triangular fins in AWS72; a yellow printed beam in AWS69) runs **forward and upward**, then to a **pale green motor mount** that holds a **blue 1404 brushless motor upside down**. The motor spins a **thin vertical bit** (a drill bit in AWS69) pointing at the floor, just above the forks. In use the servo swings the arm down from upright, driving the spinning bit down into whatever is lying on the forks like an auger or a spinning top.
 
 ---
 
@@ -203,8 +205,7 @@ Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" 
 
 1. **Drive**: two wheels at the ends of a wide body, skid steer; the forks/bosses at the front and the under-block (or the rear edge) carry the rest of the weight. Short wheelbase → very quick turning.
 2. **Weapon spin**: the 1404 outrunner spins the bit at high speed (at 2S and ~4000 KV, ~30 000 rpm no load). The bit is small: it **drills/grinds** rather than storing energy.
-3. **Weapon swing**: the servo (axis along Y) swings the arm through the **XZ plane**: from resting on one side (ψ ≈ ±65°, bit over the outer fork) over the top to the other side, a total sweep of ≈ 130°. The bit tip traces a circle of radius ≈ (arm length + mount offset) ≈ **60 mm** about the servo axis at (x +8, z 30): it reaches z ≈ 0–5 over x ≈ ±40, i.e. **it can come down onto the outer forks on either side**. An opponent caught on the forks is hit from above by the spinning bit.
-4. **Interpretation alternative (json says axis x)**: the arm could instead pivot about X and swing fore-aft; the photos showing the head on the right (AWS69/72) and on the left (AWS73) favour the sideways swing (or a re-mount between events). Confidence for the sideways swing: **medium**.
+3. **Weapon swing**: the arm swings **fore-aft about a sideways (X) axis**, from bit tip down on the forks to arm upright. An opponent caught on the forks is hit from above by the spinning bit.
 
 ---
 
@@ -224,7 +225,7 @@ Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" 
 ---
 
 ## 8. Hidden / uncertain list
-- Swing plane of the arm (XZ preferred) and servo orientation.
+- Swing plane of the arm: YZ (servo output faces left).
 - What the AWS73 green sleeve on the motor is.
 - Under-block purpose; switch location.
 - Fork material (hacksaw/spring steel) and section.
@@ -234,7 +235,7 @@ Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" 
 ---
 
 ## 9. Coordinate frame (restated)
-- Origin O on the floor under the chassis centre. +X right, +Y forward, +Z up, mm. ψ: arm angle in the XZ plane from +Z, positive toward +X.
+- Origin O on the floor under the chassis centre. +X right, +Y forward, +Z up, mm. Arm angle about X.
 - Body x ∈ [−48, +48], y ∈ [−23, +23], z ∈ [2, 20]; servo box to z 38; bosses to y +33; fork tips at y +75.
 
 ## 10. Profiles as math
@@ -247,7 +248,7 @@ Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" 
 
 **10.4 Arm plate (in its own plane, s along the arm from the hub, t perpendicular).** Bar: s ∈ [0, 75], t ∈ [−5, +5], hub end semicircle r 5 at s = 0. Fin: triangle (s 45, t 5), (s 70, t 5), (s 70, t 33); hole: triangle (s 54, t 10), (s 66, t 10), (s 66, t 25).
 
-**10.5 Arm pose.** Hub H = (x 8, y 12, z 30). Arm direction in XZ: u(ψ) = (sin ψ, 0, cos ψ). Arm end E = H + 70·u(ψ). Motor axis M = E + (0, +20, −8) (the mount offsets the motor forward and down). Bit tip T = M − (0, 0, 6 + 25). Rest ψ = +62°: E = (69.8, 12, 62.9)… then the head would be outside the body; with the photos' head just over the outer fork (x ≈ 34), the effective arm length is **shorter, ~35 mm in plan** → use |HE| = 45 and ψ = +55°: E = (44.9, 12, 55.8), M = (44.9, 32, 47.8), T = (44.9, 32, 16.8). Raise this into a consistent pose in §13.
+**10.5 Arm pose.** See `ARM_OUTLINE`, `MOTOR_R` and `HEAD_TOP` in `src/auger/params.py`.
 
 **10.6 Motor mount outline (plan, in MP frame centred on the motor axis).** Circle r = 15 on the outer side joined by two tangents to a 14 mm wide straight edge 18 mm from the axis (guitar-pick). Screw holes: 4 × Ø 2.2 at r = 6, φ = 45°, 135°, 225°, 315°.
 
@@ -274,8 +275,8 @@ Auger the Top is a **wide, flat, two-wheeled fork robot with a swinging "drill" 
 ## 13. Consistency check
 
 1. **Box fit**: depth 46 + 10 (bosses) + 42 (forks) = 98 ≤ 101.6 ✓. Width 96 ✓. Height: arm vertical (ψ 0) → hub z 30 + arm 55 + mount 6 ≈ 91 ✓.
-2. **Arm geometry**: the head sits over the outer fork (x ≈ ±34, y ≈ +35). From the hub at (x 8, y 12, z 30), the in-plan distance to the head is √(26² + 23²) ≈ 35 mm. So the arm both swings sideways **and** the mount offsets the motor forward by ~23 mm. With ψ = ±50° and an arm of 40 mm, E = (8 + 30.6, 12, 30 + 25.7) = (38.6, 12, 55.7); the motor axis offset forward 23 mm and down 10 → M = (38.6, 35, 45.7); bit tip T = M − (0, 0, 6 + 25 + 12) = (38.6, 35, 2.7): **just above the fork (z 3)** ✓. Reconciled: **arm 40 mm hub-to-mount pivot + 23 mm forward offset, ψ_rest = ±50°**. The CF plates (75 mm) include the fin/mount overlap.
-3. **Head side differs between photos**: AWS72/69 right, AWS73 left. A sideways swinging arm explains this. If the arm instead swung fore-aft (json axis x), the head would always be on the same side. **Reconciled: sideways swing (axis Y), medium confidence.**
+2. **Arm geometry**: the head sits ahead of the forks’ roots on the centre line, carried by one plate each side of the servo box.
+3. **Head side in AWS73**: the head looks nearer the left forks there. Not explained; the CAD follows AWS72.
 4. **Weight**: CF arm (6 g) + 1404 (9 g) + mount (3 g) + bit (1 g) + servo (9–12 g) is a light weapon, leaving ~110 g for chassis, forks (4 × 4 g steel) and drive — plausible.
 
 ---
