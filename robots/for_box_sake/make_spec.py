@@ -10,6 +10,7 @@ from for_box_sake import params as P  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 TPU = {"material": "tpu", "process": "fdm", "print_orientation": "+z", "solid_fraction": 0.4, "color": P.FOAM, "retained": "adhesive"}
+EXPOSED = {"exposed": True, "exposed_reason": "only the output shaft and the wheel on it stand outside the box behind the side block, as on the real robot"}
 O = [0.0, 0.0, 0.0]
 DOWN = [0, 0, -1]
 PHOTO = "for_box_sake.aws71.webp"
@@ -34,11 +35,12 @@ def join(a, b, method, reason, **kw):
     connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
 
 
-def screw(sid, d, length, at, through, into, grip, clear, dk, k, std, tool, **kw):
+def screw(sid, d, length, at, through, into, grip, clear, dk, k, std, tool, sink=0.0, **kw):
     fasteners.append({"id": sid, "designation": f"M{d:g}x{length:g}", "material": "steel", "at": r3(at), "dir": DOWN, "through": through,
-                      "threads_into": into, "tool": tool, "removable": True, "head": "button",
-                      "hole": {"d": float(d), "clearance_d": clear, "into": "through", "side": "head", "length": float(length), "head": "button",
-                               "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3)}, **kw})
+                      "threads_into": into, "tool": tool, "removable": True, "head": "countersunk" if sink else "button",
+                      "hole": {"d": float(d), "clearance_d": clear, "into": "through", "side": "head", "length": float(length), "head": "csk" if sink else "button",
+                               "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3),
+                               **({"csk_angle": 90.0, "csk_d": 2 * P.HOLE_R, "csk_depth": P.CSK_K, "sink": round(sink, 3)} if sink else {})}, **kw})
 
 
 def m2(sid, length, at, through, into, grip, **kw):
@@ -68,8 +70,9 @@ for s, sx in (("l", 1), ("r", -1)):
            P.TOP_Z + P.WASHER_T - P.DOME_BOSS_Z, washer=True,
            reason="dome heads stand proud on the top as on the real robot: they are low, round and nothing can hook them")
     insert(f"ins_front_{s}", "base", [sx * P.HOLE_X, P.HOLE_Y, P.FRONT_BOSS_Z - P.INSERT_L / 2])
-    m2(f"scr_front_{s}", P.FRONT_L, [sx * P.HOLE_X, P.HOLE_Y, P.FRONT_HEAD_Z], ["shell"], f"ins_front_{s}", P.SEAT_T,
-       reason="sunk deep in the hole of the slope, driven straight down like the four dome screws")
+    screw(f"scr_front_{s}", 2, P.FRONT_L, [sx * P.HOLE_X, P.HOLE_Y, P.FRONT_HEAD_Z], ["shell"], f"ins_front_{s}", P.SEAT_T, P.M2_CLEAR,
+          2 * P.CSK_R, P.CSK_K, "ISO 14581", "hex1.3", sink=P.TOP_Z - (P.HOLE_Y - P.CREASE_Y) * P.SLOPE - P.FRONT_HEAD_Z,
+          reason="sunk deep in the hole of the slope, driven straight down like the four dome screws")
 
     # -------------------------------------------------------------------------------------------- drive
     for end, y in zip("fb", P.AXLES):
@@ -79,12 +82,14 @@ for s, sx in (("l", 1), ("r", -1)):
         made(h, "pulley", f"hub_{s}", at, [90 * sx, 0, 0], **PRINT, print_orientation="+x" if sx > 0 else "-x", color=P.RIM, rotates_with=h,
              joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
              label="printed ring hub, D bore")
-        made(w, "wheel", "tyre", material="rubber", process="molded", color=P.FOAM, tyre_of=h, parent=h, rotates_with=h,
+        made(w, "wheel", "tyre", material="rubber", process="molded", color=P.FOAM, tyre_of=h, parent=h, rotates_with=h, retained="press_fit",
+             retained_reason="tyre stretched on the hub rim, hub pressed on the shaft of the clamped gearbox",
              label="black foam rubber tyre")
         cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], [90, 0, 0 if sx > 0 else 180], retained="clamp",
-             retained_reason="gearbox drops into a cradle on the floor; the screwed shell closes it from above", rotates_with="fixed")
+             retained_reason="gearbox drops into a cradle on the floor; the screwed shell closes it from above", rotates_with="fixed",
+             **(EXPOSED if end == "b" else {}))
         join(m, "base", "interlock", "gearbox sits in a close cradle of the floor, which takes the drive torque and side loads", mechanical_key=True)
-        join(m, "shell", "interlock", "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out", mechanical_key=True)
+        join(m, "shell", "interlock", "the thick top sits on the gearbox; the dome screws press it down into its cradle", mechanical_key=True)
         join(h, m, "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.1, mechanical_key=True)
         join(w, h, "press_fit", "foam rubber ring stretched over the hub rim and glued, as on the real wheels", interference_mm=0.2,
              mechanical_key=True)
@@ -122,6 +127,7 @@ for k, port in (("lf", "m1"), ("lb", "m1"), ("rf", "m2"), ("rb", "m2")):
 spec = {
     "name": "For Box Sake", "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "generator": "make_spec.py",
     "reference_copy": {"robot": "For Box Sake", "source": "AWS fan wiki photo aws71"},
+    "proven_design": {"robot": "For Box Sake", "source": "AWS 71 competitor photo (reference/)"},
     "electronics": {"failsafe": True, "radio": "2.4 GHz", "cells": 2},
     "can_run_inverted": True,
     "reference": [{"image": f"reference/{PHOTO}", "mask": f"reference/{PHOTO.replace('.webp', '_mask.png')}", "view": "front", "approximate": True}],

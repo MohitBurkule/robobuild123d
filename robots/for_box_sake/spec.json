@@ -8,6 +8,10 @@
   "robot": "For Box Sake",
   "source": "AWS fan wiki photo aws71"
  },
+ "proven_design": {
+  "robot": "For Box Sake",
+  "source": "AWS 71 competitor photo (reference/)"
+ },
  "electronics": {
   "failsafe": true,
   "radio": "2.4 GHz",
@@ -99,7 +103,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    31.4,
+    30.4,
     -14.35,
     6.7
    ],
@@ -114,7 +118,7 @@
    "id": "washer_lf",
    "kind": "other",
    "at": [
-    31.4,
+    30.4,
     -14.35,
     16.5
    ],
@@ -140,7 +144,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    31.4,
+    30.4,
     -29.55,
     6.7
    ],
@@ -155,7 +159,7 @@
    "id": "washer_lb",
    "kind": "other",
    "at": [
-    31.4,
+    30.4,
     -29.55,
     16.5
    ],
@@ -182,7 +186,7 @@
    "catalog": "heatset_m2",
    "at": [
     19.6,
-    4.75,
+    5.25,
     4.1
    ],
    "rot": [
@@ -255,6 +259,8 @@
    "tyre_of": "hub_lf",
    "parent": "hub_lf",
    "rotates_with": "hub_lf",
+   "retained": "press_fit",
+   "retained_reason": "tyre stretched on the hub rim, hub pressed on the shaft of the clamped gearbox",
    "label": "black foam rubber tyre",
    "shape": {
     "type": "model",
@@ -269,7 +275,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    23.05,
+    22.7,
     -5.0,
     9.5
    ],
@@ -345,6 +351,8 @@
    "tyre_of": "hub_lb",
    "parent": "hub_lb",
    "rotates_with": "hub_lb",
+   "retained": "press_fit",
+   "retained_reason": "tyre stretched on the hub rim, hub pressed on the shaft of the clamped gearbox",
    "label": "black foam rubber tyre",
    "shape": {
     "type": "model",
@@ -359,7 +367,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    23.05,
+    22.7,
     -38.9,
     9.5
    ],
@@ -370,14 +378,16 @@
    ],
    "retained": "clamp",
    "retained_reason": "gearbox drops into a cradle on the floor; the screwed shell closes it from above",
-   "rotates_with": "fixed"
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "only the output shaft and the wheel on it stand outside the box behind the side block, as on the real robot"
   },
   {
    "id": "ins_dome_rf",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -31.4,
+    -30.4,
     -14.35,
     6.7
    ],
@@ -392,7 +402,7 @@
    "id": "washer_rf",
    "kind": "other",
    "at": [
-    -31.4,
+    -30.4,
     -14.35,
     16.5
    ],
@@ -418,7 +428,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -31.4,
+    -30.4,
     -29.55,
     6.7
    ],
@@ -433,7 +443,7 @@
    "id": "washer_rb",
    "kind": "other",
    "at": [
-    -31.4,
+    -30.4,
     -29.55,
     16.5
    ],
@@ -460,7 +470,7 @@
    "catalog": "heatset_m2",
    "at": [
     -19.6,
-    4.75,
+    5.25,
     4.1
    ],
    "rot": [
@@ -533,6 +543,8 @@
    "tyre_of": "hub_rf",
    "parent": "hub_rf",
    "rotates_with": "hub_rf",
+   "retained": "press_fit",
+   "retained_reason": "tyre stretched on the hub rim, hub pressed on the shaft of the clamped gearbox",
    "label": "black foam rubber tyre",
    "shape": {
     "type": "model",
@@ -547,7 +559,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -23.05,
+    -22.7,
     -5.0,
     9.5
    ],
@@ -623,6 +635,8 @@
    "tyre_of": "hub_rb",
    "parent": "hub_rb",
    "rotates_with": "hub_rb",
+   "retained": "press_fit",
+   "retained_reason": "tyre stretched on the hub rim, hub pressed on the shaft of the clamped gearbox",
    "label": "black foam rubber tyre",
    "shape": {
     "type": "model",
@@ -637,7 +651,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -23.05,
+    -22.7,
     -38.9,
     9.5
    ],
@@ -648,16 +662,18 @@
    ],
    "retained": "clamp",
    "retained_reason": "gearbox drops into a cradle on the floor; the screwed shell closes it from above",
-   "rotates_with": "fixed"
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "only the output shaft and the wheel on it stand outside the box behind the side block, as on the real robot"
   },
   {
    "id": "battery",
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -14.05,
+    -13.05,
     -21.95,
-    8.7
+    8.35
    ],
    "rot": [
     0.0,
@@ -672,9 +688,9 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    16.55,
+    15.55,
     -21.95,
-    6.2
+    5.85
    ],
    "rot": [
     0.0,
@@ -691,7 +707,7 @@
    "at": [
     0.0,
     -1.4,
-    7.45
+    7.15
    ],
    "rot": [
     180.0,
@@ -715,7 +731,7 @@
    "at": [
     0.0,
     6.1,
-    3.7
+    3.4
    ],
    "rot": [
     0.0,
@@ -731,7 +747,7 @@
    "at": [
     0.0,
     -8.9,
-    3.7
+    3.4
    ],
    "rot": [
     0.0,
@@ -803,7 +819,7 @@
    "designation": "M2x12",
    "material": "steel",
    "at": [
-    31.4,
+    30.4,
     -14.35,
     17.0
    ],
@@ -840,7 +856,7 @@
    "designation": "M2x12",
    "material": "steel",
    "at": [
-    31.4,
+    30.4,
     -29.55,
     17.0
    ],
@@ -874,12 +890,12 @@
   },
   {
    "id": "scr_front_l",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     19.6,
-    4.75,
-    7.0
+    5.25,
+    8.1
    ],
    "dir": [
     0,
@@ -892,18 +908,22 @@
    "threads_into": "ins_front_l",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 1.4
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 1.2,
+    "sink": 5.578
    },
    "reason": "sunk deep in the hole of the slope, driven straight down like the four dome screws"
   },
@@ -912,7 +932,7 @@
    "designation": "M2x12",
    "material": "steel",
    "at": [
-    -31.4,
+    -30.4,
     -14.35,
     17.0
    ],
@@ -949,7 +969,7 @@
    "designation": "M2x12",
    "material": "steel",
    "at": [
-    -31.4,
+    -30.4,
     -29.55,
     17.0
    ],
@@ -983,12 +1003,12 @@
   },
   {
    "id": "scr_front_r",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -19.6,
-    4.75,
-    7.0
+    5.25,
+    8.1
    ],
    "dir": [
     0,
@@ -1001,18 +1021,22 @@
    "threads_into": "ins_front_r",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 1.4
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 1.2,
+    "sink": 5.578
    },
    "reason": "sunk deep in the hole of the slope, driven straight down like the four dome screws"
   },
@@ -1023,7 +1047,7 @@
    "at": [
     0.0,
     6.1,
-    5.7
+    5.4
    ],
    "dir": [
     0,
@@ -1061,7 +1085,7 @@
    "at": [
     0.0,
     -8.9,
-    5.7
+    5.4
    ],
    "dir": [
     0,
@@ -1197,7 +1221,7 @@
    "a": "motor_lf",
    "b": "shell",
    "method": "interlock",
-   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "reason": "the thick top sits on the gearbox; the dome screws press it down into its cradle",
    "mechanical_key": true
   },
   {
@@ -1227,7 +1251,7 @@
    "a": "motor_lb",
    "b": "shell",
    "method": "interlock",
-   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "reason": "the thick top sits on the gearbox; the dome screws press it down into its cradle",
    "mechanical_key": true
   },
   {
@@ -1292,7 +1316,7 @@
    "a": "motor_rf",
    "b": "shell",
    "method": "interlock",
-   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "reason": "the thick top sits on the gearbox; the dome screws press it down into its cradle",
    "mechanical_key": true
   },
   {
@@ -1322,7 +1346,7 @@
    "a": "motor_rb",
    "b": "shell",
    "method": "interlock",
-   "reason": "pad 0.2 mm above the gearbox, held by the dome screws, stops it lifting out",
+   "reason": "the thick top sits on the gearbox; the dome screws press it down into its cradle",
    "mechanical_key": true
   },
   {
