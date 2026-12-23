@@ -58,7 +58,7 @@ def one(shape):
 
 
 def inside_corners(solid, axis):
-    """Straight concave edges along `axis`: the outward normals of the two faces point back into the part."""
+    """Straight concave edges along `axis`: the part fills both sides next to the two faces."""
     owners = {}
     for f in solid.faces():
         for e in f.edges().filter_by(axis):
@@ -70,17 +70,16 @@ def inside_corners(solid, axis):
             e, m = pair[0][0], pair[0][0] @ 0.5
             n = [f.normal_at(m) for _, f in pair]
             if n[0].dot(n[1]) < 0.95:
-                probe = m + (n[0] + n[1]).normalized() * 0.03
-                if not solid.is_inside(probe) or solid.is_inside(m - (n[0] + n[1]).normalized() * 0.03) is False:
-                    continue
-                out.append(e)
+                d = (n[0] - n[1]).normalized() * 0.03
+                if solid.is_inside(m + d) and solid.is_inside(m - d):
+                    out.append(e)
     return out
 
 
-def soften(solid, axis, r=P.BLEND):
+def soften(solid, axis, r=P.BLEND, only=None):
     """Round the inside corners along `axis`; a group that refuses is split until the odd edge is alone."""
     def attempt(solid, mids, r):
-        edges = [e for e in inside_corners(solid, axis) if any((e @ 0.5 - m).length < 0.6 for m in mids)]
+        edges = [e for e in solid.edges().filter_by(axis) if any((e @ 0.5 - m).length < 0.02 for m in mids)]
         if not edges:
             return solid
         try:
@@ -93,7 +92,7 @@ def soften(solid, axis, r=P.BLEND):
             return attempt(solid, mids, r / 2) if r > P.BLEND / 3 else solid
         k = len(mids) // 2
         return attempt(attempt(solid, mids[:k], r), mids[k:], r)
-    return attempt(solid, [e @ 0.5 for e in inside_corners(solid, axis)], r)
+    return attempt(solid, [e @ 0.5 for e in inside_corners(solid, axis)] if only is None else only, r)
 
 
 # ------------------------------------------------------------------------------------------------ slope frame
@@ -148,6 +147,18 @@ def side_clear(gap):
     return pl * bd.Pos(P.FOLD_X, 0, 0) * box
 
 
+def pocket(at, size, gap=P.FIT):
+    """Clearance box round a square bought part, up through the open top."""
+    (x, y, z), (l, w, h) = at, size
+    return span(x - l / 2 - gap, x + l / 2 + gap, y - w / 2 - gap, y + w / 2 + gap, z - h / 2 - 0.05, P.PLATE_Z0 + 1)
+
+
+def bought_pockets():
+    return [pocket((P.SERVO_X, P.SERVO_Y, P.SERVO_Z), (P.SERVO_H, P.SERVO_CASE, P.SERVO_W)),
+            pocket((P.BAT_X, P.BAT_Y, P.BAT_Z), (P.BAT_L, P.BAT_W, P.BAT_H)),
+            pocket((P.ESC_X, P.ESC_Y, P.ESC_Z), (P.ESC_L, P.ESC_W, P.ESC_H))]
+
+
 def tub():
     hull = slab(halves(tub_plan()), P.BELLY_Z, P.PLATE_Z0)
     body = hull - slab(halves(cavity_plan()), P.DECK_Z, P.PLATE_Z0 + 1)
@@ -198,8 +209,7 @@ def tub():
     by0, by1 = P.BAT_Y - P.BAT_W / 2 - P.FIT, P.BAT_Y + P.BAT_W / 2 + P.FIT
     bz = P.BAT_Z - P.BAT_H / 2
     for x in (bx0 + 5, bx1 - 5):
-        solid_adds.append(span(x - 0.8, x + 0.8, by0, P.FRONT_WALL - 1, P.DECK_Z - 0.5, bz - 0.05))
-        solid_adds.append(span(x - 0.8, x + 0.8, by1, P.FRONT_WALL - 1, P.DECK_Z - 0.5, P.PLATE_Z0 - 1.5))
+        solid_adds.append(span(x - 0.8, x + 0.8, by1, P.FRONT_WALL - 1, P.DECK_Z - 0.5, bz + 8))
         solid_adds.append(span(x - 2.0, x + 2.0, by0 - P.WALL, by0, P.DECK_Z - 0.5, bz + 4))
     solid_adds.append(span(bx0 - P.WALL, bx0, by0, P.FRONT_WALL - 1, P.DECK_Z - 0.5, bz + 6))
     solid_adds.append(span(bx1, bx1 + P.WALL, by0, by0 + 7, P.DECK_Z - 0.5, bz + 6))
@@ -208,16 +218,18 @@ def tub():
         for sy in (1, -1):
             x, y = P.ESC_X + sx * (P.ESC_L / 2 - 2.5), P.ESC_Y + sy * (P.ESC_W / 2 + P.FIT)
             solid_adds.append(span(x - 1.5, x + 1.5, y, y + sy * P.WALL, P.DECK_Z - 0.5, P.ESC_Z + P.ESC_H / 2))
-    # switch: pocket in the rear wall, lever level with the guard
-    hx, hz = P.SW_FLANGE_L / 2 + 0.3, P.SW_FLANGE_H / 2 + 0.25
-    solid_adds.append(span(P.SW_X - hx - 1.4, P.SW_X + hx + 1.4, P.TUB_REAR + 0.5, P.SW_SEAT + 1.4, P.DECK_Z - 0.5, P.SW_Z + hz + 1.4))
+    # switch: pocket in the belly, flange up against its roof, screws from below
+    hx, hy = P.SW_FLANGE_L / 2 + P.SW_ROOM, P.SW_FLANGE_W / 2 + P.SW_ROOM
+    roof = P.SW_SEAT + P.FLOOR_T
+    solid_adds.append(span(P.SW_X - hx - P.WALL, P.SW_X + hx + P.WALL, P.SW_Y - hy - P.WALL, P.SW_Y + hy + P.WALL, P.DECK_Z - 0.5, roof))
     for sx in (1, -1):
-        solid_adds.append(span(P.SW_X + sx * P.SW_HOLE - 2.9, P.SW_X + sx * P.SW_HOLE + 2.9, P.SW_SEAT, P.SW_SEAT + 4.0,
-                               P.DECK_Z - 0.5, P.SW_Z + 2.9))
-        cuts.append(rod_y(P.INSERT_R, P.SW_SEAT - 1, P.SW_SEAT + 3.4, P.SW_X + sx * P.SW_HOLE, P.SW_Z))
-    cuts.append(span(P.SW_X - hx, P.SW_X + hx, P.TUB_REAR - 1, P.SW_SEAT, P.SW_Z - hz, P.SW_Z + hz))
-    cuts.append(span(P.SW_X - P.SW_BODY_L / 2 - FITS, P.SW_X + P.SW_BODY_L / 2 + FITS, P.TUB_REAR, P.SW_SEAT + 6,
-                     P.SW_Z - P.SW_BODY_H / 2 - FITS, P.SW_Z + P.SW_BODY_H / 2 + FITS))
+        x = P.SW_X + sx * P.SW_HOLE
+        solid_adds.append(span(x - 1.9 - (sx < 0), x + 1.9 + (sx > 0), P.SW_Y - 2.9, P.SW_Y + 2.9, P.SW_SEAT, P.SW_SEAT + 4.2))
+        cuts.append(rod_z(P.INSERT_R, P.SW_SEAT - 1, P.SW_SEAT + 3.6, x, P.SW_Y))
+    cuts.append(span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, P.BELLY_Z - 1, P.SW_SEAT))
+    bx, by = P.SW_BODY_L / 2 + P.FIT, P.SW_BODY_W / 2 + P.FIT
+    cuts.append(span(P.SW_X - bx, P.SW_X + bx, P.SW_Y - by, P.SW_Y + by, P.SW_SEAT - 1, P.SW_SEAT + 6))
+    cuts += bought_pockets()
     for a in solid_adds:
         body += a
     body = body & hull + rod_x(P.WALL, -P.NOSE_X, P.NOSE_X, P.NOSE_Y - P.WALL, P.BELLY_Z + P.WALL)
@@ -227,10 +239,15 @@ def tub():
     body -= span(P.LEVER_X0 - 0.6, P.LEVER_X1 + 0.6, 24.0, P.FRONT_WALL + 1, P.LEVER_Z - 0.6, P.PLATE_Z0 + 1)
     body -= rod_x(P.PIN_R + 0.02, -P.LUG_X1 - 0.1, P.TUB_HW, P.PIVOT_Y, P.PIVOT_Z)
     body -= both(side_clear(0.4))
-    return one(soften(one(body), bd.Axis.Z))
-
-
-FITS = 0.15
+    body -= slope_plane(P.PLOUGH_T + 0.4) * bd.Pos(0, -20, 0) * bd.Box(4 * P.BODY_HW, 40, 4 * P.BODY_HW)
+    body = one(body)
+    boxes = bought_pockets() + [span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, 0, 9)]
+    boxes += [s * span(gb0, P.WAIST_HW, y_in, y_out, 0, 9) for s in (bd.Pos(0, 0, 0), bd.Pos(-gb0 - P.WAIST_HW, 0, 0))]
+    tight = [b.bounding_box() for b in boxes]
+    snug = [e @ 0.5 for e in inside_corners(body, bd.Axis.Z)
+            if any(b.min.X - 0.1 < (e @ 0.5).X < b.max.X + 0.1 and b.min.Y - 0.1 < (e @ 0.5).Y < b.max.Y + 0.1 for b in tight)]
+    rest = [e @ 0.5 for e in inside_corners(body, bd.Axis.Z) if all((e @ 0.5 - m).length > 0.01 for m in snug)]
+    return one(soften(soften(body, bd.Axis.Z, P.POCKET_R, snug), bd.Axis.Z, P.BLEND, rest))
 
 
 # ------------------------------------------------------------------------------------------------ clear plate, caps, guard
@@ -248,6 +265,11 @@ def plate():
     for x, y in P.PLATE_SCREWS + P.CAP_SCREWS:
         body -= both(rod_z(P.M2_CLEAR / 2, z0, z1, x, y))
     return one(soften(one(body), bd.Axis.Z))
+
+
+def bat_pad():
+    l, w = P.BAT_PAD
+    return bd.Pos(P.BAT_X, P.BAT_Y, (P.BAT_Z + P.BAT_H / 2 + 0.1 + P.PLATE_Z0) / 2) * bd.Box(l, w, P.PLATE_Z0 - P.BAT_Z - P.BAT_H / 2 - 0.1)
 
 
 def cap_r():
@@ -276,9 +298,7 @@ def guard():
     body -= both(rod_x(P.M2_CLEAR / 2, w - 3, w + 1, gy, gz))
     gx, gz = P.GUARD_REAR
     body -= both(rod_y(P.M2_CLEAR / 2, y0 - 1, y0 + 2, gx, gz))
-    hx, hz = P.SW_FLANGE_L / 2 + 0.6, P.SW_FLANGE_H / 2 + 0.4
-    win = bd.Pos(P.SW_X, y0, 0) * bd.Rot(90, 0, 0) * bd.extrude(bd.Pos(0, P.SW_Z - 5) * bd.RectangleRounded(2 * hx, 2 * hz + 10, 1.0), 4, both=True)
-    return one(body - win)
+    return one(body)
 
 
 # ------------------------------------------------------------------------------------------------ flipper arm
@@ -389,6 +409,6 @@ def tyre():
     return one(band - rod_x(P.HUB_R, -half - 1, half + 1))
 
 
-PARTS = {"tub": tub, "plate": plate, "cap_r": cap_r, "cap_l": lambda: one(mirrored(cap_r())), "guard": guard, "arm": arm,
+PARTS = {"tub": tub, "plate": plate, "cap_r": cap_r, "cap_l": lambda: one(mirrored(cap_r())), "guard": guard, "bat_pad": bat_pad, "arm": arm,
          "hinge_pin": hinge_pin, "horn": horn, "plough": plough, "fork_r": fork_r, "fork_l": lambda: one(mirrored(fork_r())),
          "top_sheet": top_sheet, "hub_r": hub_r, "hub_l": lambda: one(mirrored(hub_r())), "tyre": tyre}

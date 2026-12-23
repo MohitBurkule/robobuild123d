@@ -26,13 +26,14 @@ RUN = 0.8                       # moving next to fixed
 BLEND = 1.0
 M2_CLEAR, M2_HEAD = 2.4, 3.5
 INSERT_R, INSERT_L, BOSS_R = 1.45, 3.0, 3.2
-SCREW_L, SCREW_LONG = 4.0, 5.0
+SCREW_L, SCREW_LONG, SCREW_CAP = 4.0, 5.0, 6.0
+POCKET_R = 0.6                  # corner radius of a pocket round a square bought part, clears its corner at FIT
 
 # ---------------------------------------------------------------------------------------- body (PHOTO)
 BODY_HW, REAR_Y = 50.0, -24.7   # over the clear guard
 SHOULDER_Y = 12.3               # the side turns into the front chamfer
 NOSE_X, NOSE_Y = 28.5, 39.0     # low front edge of the tub
-BELLY_Z, PLATE_Z1 = 1.0, 15.5
+BELLY_Z, PLATE_Z1 = 1.5, 15.9
 PLATE_T, GUARD_T = 1.0, 1.0     # clear polycarbonate
 PLATE_Z0 = PLATE_Z1 - PLATE_T
 DECK_Z = BELLY_Z + FLOOR_T
@@ -48,7 +49,7 @@ def chamfer_x(y, inset=0.0):
 
 # ---------------------------------------------------------------------------------------- wheels and motors
 WHEEL_R, WHEEL_W = 12.0, 7.6                                    # PHOTO
-AXLE_Y, AXLE_Z = -10.8, WHEEL_R                                 # PHOTO (-9 +- 2)
+AXLE_Y, AXLE_Z = -10.6, WHEEL_R                                 # PHOTO (-9 +- 2)
 WHEEL_X0 = 39.2                                                 # PHOTO, inner face
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
 HUB_R, RIM_T, HUB_BOSS_R, WEB_T = 8.0, 1.6, 3.4, 2.0
@@ -68,8 +69,8 @@ CAP_SCREW_YF, CAP_SCREW_YR = MOTOR_Y1 + 0.3 + BOSS_R, MOTOR_Y0 - 0.3 - BOSS_R
 # ---------------------------------------------------------------------------------------- flipper arm (PHOTO)
 RAIL_X0, RAIL_X1 = 7.6, 21.2
 RAIL_X = (RAIL_X0 + RAIL_X1) / 2
-RAIL_TOP, RAIL_FRONT, RAIL_KINK = 20.4, 27.0, -18.0
-TAIL_Y, TAIL_TOP = -22.5, 24.2
+RAIL_TOP, RAIL_FRONT, RAIL_KINK = 20.7, 27.0, -18.0
+TAIL_Y, TAIL_TOP = -22.5, 24.4
 RAIL_Z0 = PLATE_Z1 + 0.1                                        # the shut arm rests on the plate
 SHEET_ROW_X, SHEET_ROW_Y = 16.9, (14.5, 2.2, -10.2)
 HOLE_ROW_X = 10.7                                               # spare inner hole row
@@ -78,7 +79,7 @@ PIN_R, BARREL_R = 1.0, 3.4
 PIN_X = 26.5
 ARM_TRAVEL = 33.0
 FRONT_Y, FRONT_Z = 30.8, 19.6                                   # top edge of the plough
-TIP_Y, TIP_GAP = 60.0, 0.4
+TIP_GAP = 0.65
 PLOUGH_T, BEND_R = 1.0, 2.5
 SLOPE = math.radians(32.0)
 SY, SZ = math.cos(SLOPE), -math.sin(SLOPE)                      # down the slope
@@ -108,7 +109,7 @@ SERVO_Z = DECK_Z + 0.1 + SERVO_W / 2
 SHAFT_Y = SERVO_Y + (SERVO_CASE - SERVO_W) / 2                  # CAT: output axis 5.5 off centre
 EAR_X = SERVO_X + EAR_Z
 LEVER_X0, LEVER_X1 = -RAIL_X0, -4.4                             # fin under the left rail that the horn lifts
-LEVER_Z, LEVER_REAR = 13.4, 1.0
+LEVER_Z, LEVER_REAR = 13.8, 1.0
 HORN_X0, HORN_X1 = SERVO_FACE + 0.2, LEVER_X1
 HORN_R, HORN_ROLL, HORN_HUB_R = 12.5, 1.7, 3.2
 HORN_REST = math.degrees(math.asin((LEVER_Z - 0.1 - HORN_ROLL - SERVO_Z) / HORN_R))
@@ -125,16 +126,17 @@ HORN_TRAVEL = next(a for a in range(20, 130) if lift_at(HORN_REST + a) >= ARM_TR
 
 # ---------------------------------------------------------------------------------------- electronics
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-BAT_X, BAT_Y = 23.2, 13.1
-BAT_Z1 = PLATE_Z0 - 0.2
-BAT_Z = BAT_Z1 - BAT_H / 2
+BAT_X, BAT_Y = 22.5, 12.6
+BAT_Z = DECK_Z + 0.1 + BAT_H / 2                                 # low: 3 mm under the moving arm
+BAT_PAD = 16.0, 10.0                                            # foam block between the pack and the plate
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
 ESC_X, ESC_Y, ESC_Z = 0.0, -13.6, DECK_Z + 0.1 + ESC_H / 2
-SW_X, SW_Z = 25.0, 5.2
-SW_FLANGE_L, SW_FLANGE_H, SW_FLANGE_Z = 20.0, 5.8, 1.75         # CAT
-SW_BODY_L, SW_BODY_H, SW_HOLE = 10.6, 5.8, 7.5                  # CAT
-SW_SEAT = TUB_REAR + 2.6
-SW_Y = SW_SEAT + SW_FLANGE_Z
+SW_FLANGE_L, SW_FLANGE_W, SW_FLANGE_Z = 20.0, 5.8, 1.75         # CAT
+SW_BODY_L, SW_BODY_W, SW_HOLE, SW_LEVER = 10.6, 5.8, 7.5, 5.45  # CAT
+SW_X, SW_Y = 20.6, -1.4                                         # behind the battery, reached through the belly
+SW_SEAT = BELLY_Z + 0.5 + SW_LEVER - SW_FLANGE_Z                # lever tip stays 0.5 mm inside the belly
+SW_Z = SW_SEAT + SW_FLANGE_Z
+SW_ROOM = 0.3
 
 # ---------------------------------------------------------------------------------------- screws in the tub
 PLATE_SCREWS = [(34.2, 24.6), (45.0, 8.4)]

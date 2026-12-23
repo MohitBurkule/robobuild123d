@@ -157,7 +157,7 @@
    "at": [
     34.2,
     24.6,
-    13.0
+    13.4
    ],
    "rot": [
     0.0,
@@ -173,7 +173,7 @@
    "at": [
     45.0,
     8.4,
-    13.0
+    13.4
    ],
    "rot": [
     0.0,
@@ -188,8 +188,8 @@
    "catalog": "heatset_m2",
    "at": [
     34.4,
-    -1.3,
-    13.0
+    -1.1,
+    13.4
    ],
    "rot": [
     0.0,
@@ -204,8 +204,8 @@
    "catalog": "heatset_m2",
    "at": [
     34.4,
-    -20.3,
-    13.0
+    -20.1,
+    13.4
    ],
    "rot": [
     0.0,
@@ -251,7 +251,7 @@
    "kind": "pulley",
    "at": [
     43.0,
-    -10.8,
+    -10.6,
     12.0
    ],
    "rot": [
@@ -274,7 +274,7 @@
     ],
     "pivot": [
      43.0,
-     -10.8,
+     -10.6,
      12.0
     ],
     "min": 0,
@@ -324,7 +324,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     25.15,
-    -10.8,
+    -10.6,
     12.0
    ],
    "rot": [
@@ -371,7 +371,7 @@
    "at": [
     -34.2,
     24.6,
-    13.0
+    13.4
    ],
    "rot": [
     0.0,
@@ -387,7 +387,7 @@
    "at": [
     -45.0,
     8.4,
-    13.0
+    13.4
    ],
    "rot": [
     0.0,
@@ -402,8 +402,8 @@
    "catalog": "heatset_m2",
    "at": [
     -34.4,
-    -1.3,
-    13.0
+    -1.1,
+    13.4
    ],
    "rot": [
     0.0,
@@ -418,8 +418,8 @@
    "catalog": "heatset_m2",
    "at": [
     -34.4,
-    -20.3,
-    13.0
+    -20.1,
+    13.4
    ],
    "rot": [
     0.0,
@@ -465,7 +465,7 @@
    "kind": "pulley",
    "at": [
     -43.0,
-    -10.8,
+    -10.6,
     12.0
    ],
    "rot": [
@@ -488,7 +488,7 @@
     ],
     "pivot": [
      -43.0,
-     -10.8,
+     -10.6,
      12.0
     ],
     "min": 0,
@@ -538,7 +538,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     -25.15,
-    -10.8,
+    -10.6,
     12.0
    ],
    "rot": [
@@ -617,6 +617,7 @@
    "stock": "2 mm steel rod",
    "color": "#9a9da0",
    "label": "hinge pin, 2 mm rod",
+   "retained": "press_fit",
    "shape": {
     "type": "model",
     "file": "src/build_runtime_exception.py",
@@ -655,7 +656,7 @@
     "pivot": [
      -8.8,
      17.4,
-     8.3
+     8.8
     ],
     "min": 0.0,
     "max": 91.0,
@@ -712,7 +713,7 @@
    "at": [
     16.9,
     14.5,
-    18.9
+    19.2
    ],
    "rot": [
     0.0,
@@ -730,7 +731,7 @@
    "at": [
     16.9,
     2.2,
-    18.9
+    19.2
    ],
    "rot": [
     0.0,
@@ -748,7 +749,7 @@
    "at": [
     16.9,
     -10.2,
-    18.9
+    19.2
    ],
    "rot": [
     0.0,
@@ -802,7 +803,7 @@
    "at": [
     -16.9,
     14.5,
-    18.9
+    19.2
    ],
    "rot": [
     0.0,
@@ -820,7 +821,7 @@
    "at": [
     -16.9,
     2.2,
-    18.9
+    19.2
    ],
    "rot": [
     0.0,
@@ -838,7 +839,7 @@
    "at": [
     -16.9,
     -10.2,
-    18.9
+    19.2
    ],
    "rot": [
     0.0,
@@ -910,7 +911,7 @@
    "at": [
     -20.35,
     11.9,
-    8.3
+    8.8
    ],
    "rot": [
     90.0,
@@ -925,17 +926,17 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    23.2,
-    13.1,
-    9.3
+    22.5,
+    12.6,
+    7.8
    ],
    "rot": [
     0.0,
     0.0,
-    180.0
+    0.0
    ],
    "retained": "pocket",
-   "retained_reason": "ribs on four sides, the screwed plate 0.2 mm above it"
+   "retained_reason": "ribs on four sides, soft TPU block under the screwed plate presses on it"
   },
   {
    "id": "rx_esc",
@@ -944,7 +945,7 @@
    "at": [
     0.0,
     -13.6,
-    4.8
+    5.3
    ],
    "rot": [
     0.0,
@@ -958,14 +959,14 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    25.0,
-    -19.35,
-    5.2
+    20.6,
+    -1.4,
+    7.45
    ],
    "rot": [
-    90.0,
+    180.0,
     0.0,
-    0.0
+    180.0
    ],
    "tool_free": true,
    "marked": true,
@@ -982,12 +983,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    32.5,
-    -19.6,
-    5.2
+    28.1,
+    -1.4,
+    7.2
    ],
    "rot": [
-    90.0,
+    0.0,
     0.0,
     0.0
    ],
@@ -998,16 +999,44 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    17.5,
-    -19.6,
-    5.2
+    13.1,
+    -1.4,
+    7.2
    ],
    "rot": [
-    90.0,
+    0.0,
     0.0,
     0.0
    ],
    "retained": "press_fit"
+  },
+  {
+   "id": "bat_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "solid_fraction": 0.4,
+   "color": "#6a625b",
+   "retained": "adhesive",
+   "label": "soft TPU block under the plate, presses on the pack",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "bat_pad"
+    }
+   }
   }
  ],
  "fasteners": [
@@ -1018,7 +1047,7 @@
    "at": [
     34.2,
     24.6,
-    15.5
+    15.9
    ],
    "dir": [
     0.0,
@@ -1043,7 +1072,10 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.0
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_plate_r1",
@@ -1052,7 +1084,7 @@
    "at": [
     45.0,
     8.4,
-    15.5
+    15.9
    ],
    "dir": [
     0.0,
@@ -1077,16 +1109,19 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.0
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_cap_r0",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     34.4,
-    -1.3,
-    16.7
+    -1.1,
+    17.1
    ],
    "dir": [
     0.0,
@@ -1106,22 +1141,25 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 2.2
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_cap_r1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     34.4,
-    -20.3,
-    16.7
+    -20.1,
+    17.1
    ],
    "dir": [
     0.0,
@@ -1141,13 +1179,16 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 2.2
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_side_r",
@@ -1224,7 +1265,7 @@
    "at": [
     -34.2,
     24.6,
-    15.5
+    15.9
    ],
    "dir": [
     0.0,
@@ -1249,7 +1290,10 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.0
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_plate_l1",
@@ -1258,7 +1302,7 @@
    "at": [
     -45.0,
     8.4,
-    15.5
+    15.9
    ],
    "dir": [
     0.0,
@@ -1283,16 +1327,19 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.0
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_cap_l0",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -34.4,
-    -1.3,
-    16.7
+    -1.1,
+    17.1
    ],
    "dir": [
     0.0,
@@ -1312,22 +1359,25 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 2.2
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_cap_l1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -34.4,
-    -20.3,
-    16.7
+    -20.1,
+    17.1
    ],
    "dir": [
     0.0,
@@ -1347,13 +1397,16 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 2.2
-   }
+   },
+   "access_before": [
+    "top_sheet"
+   ]
   },
   {
    "id": "scr_side_l",
@@ -1498,7 +1551,7 @@
    "at": [
     16.9,
     14.5,
-    21.2
+    21.5
    ],
    "dir": [
     0.0,
@@ -1532,7 +1585,7 @@
    "at": [
     16.9,
     2.2,
-    21.2
+    21.5
    ],
    "dir": [
     0.0,
@@ -1566,7 +1619,7 @@
    "at": [
     16.9,
     -10.2,
-    21.2
+    21.5
    ],
    "dir": [
     0.0,
@@ -1668,7 +1721,7 @@
    "at": [
     -16.9,
     14.5,
-    21.2
+    21.5
    ],
    "dir": [
     0.0,
@@ -1702,7 +1755,7 @@
    "at": [
     -16.9,
     2.2,
-    21.2
+    21.5
    ],
    "dir": [
     0.0,
@@ -1736,7 +1789,7 @@
    "at": [
     -16.9,
     -10.2,
-    21.2
+    21.5
    ],
    "dir": [
     0.0,
@@ -1768,14 +1821,14 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    32.5,
-    -21.6,
+    28.1,
+    -1.4,
     5.2
    ],
    "dir": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    1.0
    ],
    "through": [
     "switch"
@@ -1802,14 +1855,14 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    17.5,
-    -21.6,
+    13.1,
+    -1.4,
     5.2
    ],
    "dir": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    1.0
    ],
    "through": [
     "switch"
@@ -2125,6 +2178,12 @@
    "interference_mm": 0.15
   },
   {
+   "a": "bat_pad",
+   "b": "plate",
+   "method": "glue",
+   "reason": "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled"
+  },
+  {
    "a": "servo",
    "b": "tub",
    "method": "interlock",
@@ -2148,7 +2207,7 @@
    "a": "battery",
    "b": "plate",
    "method": "interlock",
-   "reason": "the screwed plate sits 0.2 mm above the pack and keeps it in its ribs"
+   "reason": "the soft TPU block under the screwed plate presses on the pack and keeps it in its ribs"
   },
   {
    "a": "rx_esc",
@@ -2247,6 +2306,12 @@
    "b": "arm",
    "max_depth_mm": 14.0,
    "reason": "the horn lifts the arm: it only turns while the arm rises, but the sweep turns the horn with the arm held shut"
+  },
+  {
+   "a": "horn",
+   "b": "top_sheet",
+   "max_depth_mm": 14.0,
+   "reason": "same coupled motion: the arm and the sheet on it are always lifted by the horn before it reaches this height"
   },
   {
    "a": "ins_front_r0",
