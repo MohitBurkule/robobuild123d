@@ -90,7 +90,7 @@ for s, t in SIDES:
              label="1.5 mm clear polycarbonate wheel guard, one 16 degree bend"),
         made(f"skid_{t}", "armor", "tpu", "fdm", print_orientation="+z", color=BLACK,
              label="black TPU corner skid, two recessed screws"),
-        made(hub, "other", "petg", "fdm", print_orientation="+x" if s > 0 else "-x", at=axle, color=RED,
+        made(hub, "other", "petg", "fdm", print_orientation="-x" if s > 0 else "+x", at=axle, color=RED,
              rotates_with=hub,
              joint={"kind": "revolute", "axis": [float(s), 0, 0], "pivot": axle, "min": 0, "max": 360, "default": 0},
              label="printed wheel with D-bore on the N10 shaft"),
@@ -167,7 +167,8 @@ for id, a, b, awg, kind in (("w_bat_sw", "battery.xt30", "switch.in", 22, "power
                             ("w_esc_ml", "esc.m1", "motor_l.terminals", 26, "motor"),
                             ("w_esc_mr", "esc.wpn", "motor_r.terminals", 26, "motor"),
                             ("w_esc_lift", "esc.m2", "lift_motor.terminals", 26, "motor")):
-    wires.append({"id": id, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8.0,
+    wires.append({"id": id, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 24.0 if b.startswith("lift_motor") else 8.0,
+                  "strain_relief": "hot glue over both solder joints holds the insulation",
                   **({"via": WIRES[id]} if WIRES.get(id) else {}),
                   **({"rotor_ok": "the lead ends on the lifter's own motor, so its last 15 mm moves with the lifter"}
                      if b.startswith("lift_motor") else {})})
