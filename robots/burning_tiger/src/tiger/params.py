@@ -43,8 +43,8 @@ BIG_X, BIG_Z = 21.6, 1.4            # the two silver M3 pan screws holding the n
 
 # ---- forks (2 mm aluminium)
 FORK_X, FORK_T = 29.8, 2.0
-FORK_BOLT = (14.6, -5.2)             # (y, z)
-LUG_R, LUG_IN, LUG_OUT = 5.4, 25.8, 35.6
+FORK_BOLT = (15.3, -5.2)             # (y, z)
+LUG_R, LUG_IN, LUG_OUT = 5.4, 26.3, 35.6
 FORK = [(10.2, 4.0), (13.4, 3.7), (17.0, 1.2), (19.4, -2.6), (18.9, -11.9), (37.0, -13.0), (39.6, -6.4), (40.8, -6.6),
         (60.4, -15.4), (60.4, -16.2), (24.5, -16.2), (12.6, -14.6), (12.6, -9.5), (10.2, -5.0)]
 
@@ -83,7 +83,7 @@ WINDOW = (-2.2, 10.2, -51.0, -25.4)   # x0, x1, y0, y1
 # ---- pivot lugs on the lid
 LUG_X = (6.6, 9.9)
 LUG_TOP_R, LUG_TOE_R = 2.95, 0.5
-LUG_REAR_Y, LUG_FRONT_Y = BODY_Y0 + 0.8, -66.0
+LUG_REAR_Y, LUG_FRONT_Y = BODY_Y0 + 1.2, -66.0
 
 # ---- bought parts
 MOTOR = "bbb_n10_1000rpm"
@@ -112,7 +112,7 @@ BATTERY_HX, BATTERY_HY, BATTERY_HZ, RAIL_H, CORNER = 9.0, 14.0, 5.0, 4.0, 4.0
 ESC_HX, ESC_HY, ESC_RAIL_H, ESC_RAIL = 9.5, 16.0, 3.2, 5.0
 BIG_R, BIG_BOSS, BIG_BOSS_Y = 3.0, 3.2, -7.9                      # M3 screw column in the nose, thread boss in the body
 SWITCH_HZ, SWITCH_HOLE_HX = 3.4, 5.75
-SWITCH_BLOCK, SWITCH_EAR = (11.0, 6.0, 4.8), 7.5
+SWITCH_BLOCK, SWITCH_EAR = (LUG_X[1] + FIT, 6.0), 7.5
 
 # ---- lid details
 WINDOW_R = 1.0
@@ -122,18 +122,18 @@ FOOT_X = (BATTERY_AT[0] - 5.0, BATTERY_AT[0] + 5.0)               # feet that ho
 FOOT_HY = 6.0
 
 # ---- nose details
-NOSE_IN = [(-3.0, BODY_Z0 + FLOOR), (-3.0, 4.7), (5.0, 4.4), (9.6, 3.9), (NOSE_Y1 - WALL, 3.4), (NOSE_Y1 - WALL, BODY_Z0 + FLOOR)]
+NOSE_IN = [(-3.0, BODY_Z0 + FLOOR), (-3.0, 4.7), (NOSE_Y1 - WALL, 3.6), (NOSE_Y1 - WALL, BODY_Z0 + FLOOR)]
 WHEEL_GAP_X, WHEEL_GAP_Y = WHEEL_IN - 1.0, 3.2                     # nose corner cut back for the front wheel
 LUG_BACK = [(5.0, FORK_BOLT[1] + 2.5), (5.0, BODY_Z0 + 3.5)]      # rear circles of the fork lug outline
 LUG_BACK_R = 3.5
-SLOT_Y, SLOT_BACK, SLOT_ROUND = 9.0, 1.3, 1.04          # slot with a round back end behind the square fork tail
+SLOT_Y, SLOT_BACK, SLOT_ROUND = 9.0, 1.3, 1.0          # slot with a round back end behind the square fork tail
 LUG_REACH = 6.5
 FORK_ROUNDS, FORK_ROUND = ((18.9, -11.9), (37.0, -13.0), (12.6, -9.5)), 0.6
 RAMP_REAR_CUT, RAMP_RIB_X = 1.6, 45.2
 
 # ---- arm, link, horn
 RAIL_SIDE = [(-79.5, 14.0), (-77.4, 23.6), (-75.0, 25.6), (-69.6, 25.7), (-56.0, 14.2), (3.0, 16.4), (7.6, 14.0), (17.4, 7.2),
-             (17.4, -4.6), (13.4, -6.0), (13.4, 6.2), (6.4, 9.6), (3.0, 9.0), (-57.0, 7.7), (-70.0, 7.8)]
+             (17.4, -4.6), (13.4, -6.0), (13.4, 6.2), (6.4, 9.6), (3.0, 9.0), (-57.0, 7.7), (-70.0, 8.6)]
 HUMP = [(*PIVOT, 3.5), (PIVOT[0] + 1.5, PIVOT[1] + 6.0, 4.4), (PIVOT[0] + 9.0, PIVOT[1] + 1.0, 4.1)]   # round rear end
 LEG_FOOT_Z, CAV_Y = -4.0, 19.4
 SEAT_BACK = 1.3                      # round back end of the sheet's seat
@@ -141,7 +141,7 @@ CAV_X, BOSS_DEEP = 7.0, 8.0            # hollow between the two rows of inserts
 SLEEVE_R, EYE_BORE, EYE_R = 2.3, 2.5, 4.65          # the right rear spacer runs through the link eye
 LINK_KNEE, LINK_KNEE_R, PIN_EYE_R = (TUBE_R_YZ[0] + 13.5, TUBE_R_YZ[1] - 5.4), 2.4, 2.9
 HUB_R, HUB_X, HORN_SCREW_R = 3.6, 2.75, 1.1
-PIN_R, PIN_HEAD_R, PIN_HEAD, PIN_LEN = 1.0, 1.9, 1.3, 7.8
+PIN_R, PIN_HEAD_R, PIN_HEAD, PIN_LEN = 1.0, 2.0, 1.3, 7.8
 
 # ---- wheel details
 TOOTH_SHAPE = ((0, 0), (0.12, 1), (0.61, 1), (0.73, 0))           # (share of the pitch, share of the tooth height)
@@ -150,9 +150,10 @@ WINDOW_AT, WINDOW_LEN, WINDOW_W = 9.0, 4.6, 4.6
 BORE_R, FLAT = 1.45, 1.1
 
 # ---- inside corners
+CAV_CORNER_R = 1.3
+CORNER_R = 1.6                       # upright corners of a pocket
 EASE, EASE_REACH = (1.15, 0.6), 5.0  # radii tried on inside corners, distance from a screw that counts as loaded
 
-SEAT_NUT_R, SEAT_H = 2.55, 3.0       # room kept free for the fork nuts
 
 
 def slope(d, n=0.0, x=0.0):

@@ -2,6 +2,8 @@
 from build123d import Vector
 
 PROBE = 0.05        # how far beside an edge to look for material
+SLIVER = 0.06       # an edge shorter than this is a leftover no slicer or mesher handles well
+UPRIGHT = 1.15      # upright corners get a little more, so no three equal fillets meet in a sphere (those mesh badly)
 ROUNDS = 4          # neighbouring edges change after each fillet: look again
 
 
@@ -24,19 +26,24 @@ def inside_edges(solid, spots, reach):
         for e in f.edges():
             owners.setdefault(e, []).append(f)
     near = [e for e in owners if any(_reach(e, s) < reach for s in spots)]
-    return [e for e in near if _concave(solid, e, owners[e])]
+    return sorted((e for e in near if _concave(solid, e, owners[e])), key=lambda e: -abs(e.tangent_at(0.5).Z))   # upright first
 
 
 def ease(solid, spots, reach, radii):
-    """Fillet every inside edge near the spots with the first radius that gives a valid solid; leave the rest alone."""
+    """Fillet every inside edge near the spots with the first radius that gives a clean solid; leave the rest alone."""
     solid = solid.solids()[0]
     for _ in range(ROUNDS):
         start = solid
         for e in inside_edges(solid, spots, reach):
-            solid = _one(solid, e, radii)
+            upright = abs(e.tangent_at(0.5).Z) > 1 - PROBE
+            solid = _one(solid, e, [r * UPRIGHT if upright else r for r in radii])
         if solid is start:
             break
     return solid
+
+
+def _slivers(solid):
+    return sum(e.length < SLIVER for e in solid.edges())
 
 
 def _one(solid, edge, radii):
@@ -45,6 +52,6 @@ def _one(solid, edge, radii):
             new = solid.fillet(r, [edge])
         except Exception:  # noqa: BLE001 - OpenCascade refuses edges that ended or moved with an earlier fillet
             continue
-        if new.is_valid and len(new.solids()) == 1:
+        if new.is_valid and len(new.solids()) == 1 and _slivers(new) <= _slivers(solid):
             return new.solids()[0]
     return solid

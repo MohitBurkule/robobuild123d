@@ -27,7 +27,7 @@ def yz(points, x0, x1):
 def hull_yz(circles, x0, x1):
     """Convex outline round (y, z, r) circles, extruded from x0 to x1."""
     x0, x1 = sorted((x0, x1))
-    sk = Sketch() + [Pos(y, z) * Circle(r) for y, z, r in circles]
+    sk = Sketch() + [Pos(y, z) * Rot(0, 0, 200) * Circle(r) for y, z, r in circles]      # seam away from the tangent points
     return Pos(x0, 0, 0) * extrude(Plane.YZ * make_hull(sk.edges()), x1 - x0, dir=(1, 0, 0))
 
 
@@ -47,10 +47,15 @@ def drill_x(r, y, z):
     return cyl_x(r, -P.THRU, P.THRU, y, z)
 
 
-def round_box(*sizes):
-    """Pocket cutter with every edge below its top rounded, so the pocket has no sharp inside corner."""
-    b = box(*sizes)
-    return fillet(b.edges() - b.edges().group_by(Axis.Z)[-1], P.EASE[0])
+def round_pocket(cutter, axis, mouth, corner=P.CORNER_R):
+    """Rounds a pocket cutter except at its open side: the edges along `axis` first with a larger radius, so that no
+    three equal fillets meet in a sphere corner (those mesh badly)."""
+    openings = [e.center() for e in mouth.edges()]
+    keep = lambda e: all((e.center() - c).length > P.SNUG for c in openings)  # noqa: E731
+    c = fillet([e for e in cutter.edges().filter_by(axis) if keep(e)], corner)
+    ends = c.faces().filter_by(axis)
+    ring = [e for e in (ends.edges() if axis != Axis.Z else c.faces().sort_by(Axis.Z)[0].edges()) if keep(e)]
+    return fillet(ring, P.EASE[0])
 
 
 def total(items):
@@ -69,8 +74,8 @@ def both(fn):
 # ------------------------------------------------------------------------------------------------ body
 def body():
     b = _shell()
-    for x, y in P.LID_SCREWS:
-        b = _lid_post(b, x, y)
+    b = _lid_seat(b + total(_lid_post(x, y) for x, y in P.LID_SCREWS))
+    b -= total(cyl_z(P.INSERT_R, P.LID_Z - P.INSERT_BORE, P.THRU, x, y) for x, y in P.LID_SCREWS)
     for ay in (P.AXLE_F, P.AXLE_R):
         b += both(lambda s: _motor_cradle(s, ay))
         b -= both(lambda s: _shaft_slot(s, ay))
@@ -82,8 +87,15 @@ def _loads():
     """Where screws pull on the body: under every lid screw and along both nose screws."""
     lid = [(x, y, P.LID_Z - P.POST_H / 2) for x, y in P.LID_SCREWS]
     lid += [(P.LID_SCREWS[-1][0], P.BODY_Y0 + P.WALL, z) for z in (P.LID_Z, P.LID_Z - P.POST_H)]
-    lid += [(s * P.SWITCH_EAR, P.BODY_Y0 + P.WALL, P.SWITCH_AT[2] + e * P.SWITCH_BLOCK[2]) for s in SIDES for e in SIDES]
+    lid += [(s * P.SWITCH_BLOCK[0], P.BODY_Y0 + P.WALL, P.SWITCH_AT[2]) for s in SIDES]
     return lid + [(s * P.BIG_X, y, P.BIG_Z) for s in SIDES for y in (P.BIG_BOSS_Y, -P.WALL)]
+
+
+def _wall_blocks():
+    """Full-height blocks on the end walls that the nose screws and the switch screws bite into."""
+    (bx, by), h, y = P.SWITCH_BLOCK, P.BIG_BOSS, P.BODY_Y0
+    return box(-bx, bx, y, y + by, -P.THRU, P.THRU) + \
+        both(lambda s: box(s * P.BIG_X - h, s * P.BIG_X + h, P.BIG_BOSS_Y, 0, -P.THRU, P.THRU))
 
 
 def _shell():
@@ -91,24 +103,29 @@ def _shell():
     b = box(-P.BODY_X, P.BODY_X, P.BODY_Y0, P.BODY_Y1, P.BODY_Z0, P.RIM_Z)
     b = fillet(b.edges().filter_by(Axis.Z).group_by(Axis.Y)[0], P.REAR_ROUND)
     b += both(lambda s: box(s * P.IN_X, s * P.POD_X, *P.POD_Y, P.BODY_Z0, P.POD_Z1))
-    b -= round_box(-P.IN_X, P.IN_X, y0, y1, P.FLOOR_Z, P.THRU)
-    b -= both(lambda s: box(s * (P.IN_X - 1), s * (P.POD_X - P.WALL), P.POD_Y[0] + P.WALL, P.POD_Y[1] - P.WALL, P.FLOOR_Z,
+    pocket = box(-P.IN_X, P.IN_X, y0, y1, P.FLOOR_Z, P.THRU) - _wall_blocks()
+    b -= round_pocket(pocket, Axis.Z, pocket.faces().sort_by(Axis.Z)[-1])
+    b -= both(lambda s: box(s * (P.IN_X - 2), s * (P.POD_X - P.WALL), P.POD_Y[0] + P.WALL, P.POD_Y[1] - P.WALL, P.FLOOR_Z,
                             P.POD_Z1 - P.WALL))
+    return b
+
+
+def _lid_seat(b):
+    """Cuts the seat after the posts are in, so its round corner runs over their tops too."""
+    y0 = P.BODY_Y0 + P.WALL
     # lid seat: the front wall and the middle of the rear wall stop under the lid, the side rims stand round its edge
     seat = box(-P.LID_X - P.FIT, P.LID_X + P.FIT, P.LID_Y0 - P.FIT, P.THRU, P.LID_Z, P.THRU)
-    b -= fillet(seat.edges().filter_by(Axis.Y).group_by(Axis.Z)[0], P.EASE[0])
+    b -= fillet(seat.edges().filter_by(Axis.Y).group_by(Axis.Z)[0], P.CAV_CORNER_R)
     return b - box(-P.LUG_X[1] - P.FIT, P.LUG_X[1] + P.FIT, -P.THRU * 2, y0 + 1, P.LID_Z, P.THRU)
 
 
-def _lid_post(b, x, y):
+def _lid_post(x, y):
     """Insert post grown out of the nearest wall."""
-    z0, h = P.LID_Z - P.POST_H, P.POST_R
-    b += cyl_z(h, z0, P.LID_Z, x, y)
+    z0, z1, h = P.LID_Z - P.POST_H, P.LID_Z + 1, P.POST_R
+    post = cyl_z(h, z0, z1, x, y)
     if abs(x) > P.LUG_X[1]:
-        b += box(x, (1 if x > 0 else -1) * P.IN_X, y - h, min(y + h, -P.WALL), z0, P.LID_Z)
-    else:
-        b += box(x - h, x + h, P.BODY_Y0 + P.WALL, y, z0, P.LID_Z)
-    return b - cyl_z(P.INSERT_R, P.LID_Z - P.INSERT_BORE, P.THRU, x, y)
+        return post + box(x, (1 if x > 0 else -1) * P.IN_X, y - h, min(y + h, -P.WALL / 2), z0, z1)
+    return post + box(x - h, x + h, P.BODY_Y0 + P.WALL, y, z0, z1)
 
 
 def _motor_cradle(s, ay):
@@ -161,19 +178,13 @@ def _esc_rails():
 
 
 def _nose_seat(b):
-    """Bosses behind the front wall that the two M3 nose screws cut their thread in."""
-    for s in SIDES:
-        x, h = s * P.BIG_X, P.BIG_BOSS
-        b += box(x - h, x + h, P.BIG_BOSS_Y, -P.WALL / 2, P.BIG_Z - h, P.LID_Z)
-        b += box(x - P.RIB / 2, x + P.RIB / 2, P.BIG_BOSS_Y, -P.WALL / 2, P.FLOOR_Z, P.BIG_Z - h)
-        b -= cyl_y(P.M3_TAP_R, -P.THRU / 2, 1, x, P.BIG_Z)
-    return b
+    """Thread bores of the two M3 nose screws."""
+    return b - both(lambda s: cyl_y(P.M3_TAP_R, -P.THRU / 2, 1, s * P.BIG_X, P.BIG_Z))
 
 
 def _switch_seat(b):
     _, _, z = P.SWITCH_AT
-    y, (bx, by, bz), hz = P.BODY_Y0, P.SWITCH_BLOCK, P.SWITCH_HZ
-    b += box(-bx, bx, y + P.WALL / 2, y + by, z - bz, z + bz)
+    y, (_, by), hz = P.BODY_Y0, P.SWITCH_BLOCK, P.SWITCH_HZ
     hole = box(-P.SWITCH_HOLE_HX, P.SWITCH_HOLE_HX, y - 1, y + by + 1, z - hz, z + hz)
     b -= fillet(hole.edges().filter_by(Axis.Y), P.EASE[0])
     return b - both(lambda s: cyl_y(P.M2_TAP_R, y, y + by + 1, s * P.SWITCH_EAR, z))
@@ -226,13 +237,14 @@ def _nose_solid(x=P.NOSE_X):
 def _nose_pocket(x0, x1):
     """Hollow with round corners; the nose stays solid round the M3 screws and the fork lugs."""
     p = yz(P.NOSE_IN, x0, x1)
-    return fillet(p.edges() - p.edges().group_by(Axis.Y)[0], P.EASE[0])
+    return round_pocket(p, Axis.X, p.faces().sort_by(Axis.Y)[0])
 
 
-def _nose_shell():
+def _nose_shell(solid_to):
+    """Solid from the M3 screws out to |x| = solid_to, hollow elsewhere."""
     gx, gy = P.WHEEL_GAP_X, P.WHEEL_GAP_Y
     solid = _nose_solid()
-    n = solid - _nose_pocket(P.BIG_R - P.BIG_X, P.BIG_X - P.BIG_R) - both(lambda s: _nose_pocket(s * P.LUG_OUT, s * (gx - P.RIB)))
+    n = solid - _nose_pocket(P.BIG_R - P.BIG_X, P.BIG_X - P.BIG_R) - both(lambda s: _nose_pocket(s * solid_to, s * (gx - P.RIB)))
     for s in SIDES:                                                # corner cut back for the front wheel
         n -= box(s * gx, s * P.THRU, -1, gy, -P.THRU, P.THRU)
     return n
@@ -246,7 +258,7 @@ def _nose_holes(n):
 
 
 def nose_fork():
-    return _nose_holes(_nose_shell() + both(_fork_lug) - both(_fork_slot))
+    return _nose_holes(_nose_shell(P.LUG_OUT) + both(_fork_lug) - both(_fork_slot))
 
 
 def _fork_lug(s):
@@ -261,12 +273,11 @@ def _fork_slot(s):
     half = P.FORK_T / 2 + P.SNUG
     slot = box(s * P.FORK_X - half, s * P.FORK_X + half, P.SLOT_Y, P.THRU, -P.THRU, P.THRU)
     return fillet(slot.edges().filter_by(Axis.Z).group_by(Axis.Y)[0], P.SLOT_ROUND) + \
-        cyl_x(P.M2_CLEAR_R, s * P.LUG_IN - s, s * P.LUG_OUT + s, *P.FORK_BOLT) + \
-        cyl_x(P.SEAT_NUT_R, s * (P.LUG_IN - P.SEAT_H), s * P.LUG_IN, *P.FORK_BOLT)
+        cyl_x(P.M2_CLEAR_R, s * P.LUG_IN - s, s * P.LUG_OUT + s, *P.FORK_BOLT)
 
 
 def nose_wedge():
-    return _nose_holes(_nose_shell()) + both(_ramp)
+    return _nose_holes(_nose_shell(P.BIG_X + P.BIG_R)) + both(_ramp)
 
 
 def _ramp(s):
@@ -322,7 +333,7 @@ def _scoop_base():
     far = next(d / 2 for d in range(int(2 * P.BASE_LEN), 0, -1) if P.slope(d / 2, skin)[2] > g)
     cav = yz([(P.CAV_Y, g - 1), P.slope(2, skin)[1:], P.slope(far, skin)[1:], (P.slope(far, skin)[1], g - 1)],
              -P.CAV_X, P.CAV_X)
-    return blk - fillet(cav.edges() - cav.edges().group_by(Axis.Z)[0], P.EASE[0])
+    return blk - round_pocket(cav, Axis.X, cav.faces().sort_by(Axis.Z)[0], P.CAV_CORNER_R)
 
 
 def _sheet_seat():
