@@ -10,6 +10,9 @@ Weapon carried by its motor (BELL_IDS): many real antweights screw the rotor str
 motor's own two bearings, with no second support. We do not design that (a side hit bends the motor shaft), but a copy of a
 robot that has it may keep it, as a warning, when `reference_copy.source` says where it is documented and the rotor really is
 joined to the bell of a catalogue weapon motor.
+
+Tilted weapon (TILT_MAX_DEG): some real robots lean their rotor (RBMK's bars, 14 deg). A sourced copy may lean it that far
+from the axis its type implies, as a warning; every clearance and load check already uses the real axis.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ COMBAT_IDS = ("spinner.reach", "spinner.mass_share", "shape.weapon_leads", "arch
               "archetype.wedgelets_flank")
 COMBAT_GROUPS = ("combat", "coverage")
 BELL_IDS = ("spinner.bearing", "kin.bearing_count", "arch.weapon_supports")
+TILT_MAX_DEG = 20.0
 NEVER = {"assembly", "interference", "reference_cad"}
 
 
@@ -29,6 +33,15 @@ def declared(spec) -> dict | None:
     if not d:
         return None
     return d if isinstance(d, dict) else {"robot": str(d)}
+
+
+def sourced(spec) -> bool:
+    return bool(str((declared(spec) or {}).get("source") or "").strip())
+
+
+def tilt_severity(spec, tilt_deg):
+    """Severity of a weapon axis `tilt_deg` away from the one its robot type implies."""
+    return WARNING if sourced(spec) and tilt_deg <= TILT_MAX_DEG else BLOCKER
 
 
 def _combat(fd) -> bool:
@@ -60,7 +73,7 @@ def apply(spec, findings) -> list:
     if d is None:
         return []
     used = []
-    on_motor = bool(str(d.get("source") or "").strip()) and _runs_on_motor(spec)
+    on_motor = sourced(spec) and _runs_on_motor(spec)
     for fd in findings:
         if fd.passed or fd.severity != BLOCKER or not (_combat(fd) or (on_motor and fd.id in BELL_IDS)):
             continue
