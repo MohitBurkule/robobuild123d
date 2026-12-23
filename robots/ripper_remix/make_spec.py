@@ -73,10 +73,10 @@ made("flipper", "weapon", "printed flipper plate with the engraved name", "+z", 
      weapon={"kind": "flipper", "motor": "servo"}, joint=joint(HINGE, P.FLIP_MAX))
 made("hinge_pin", "pin", "3 mm steel hinge pin, ends stick out of both knuckles", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
      retained="press_fit")
-made("lug_pin", "pin", "2 mm steel dowel across the flipper ears", None, SILVER, "steel", "cots", stock="2 mm dowel pin",
+made("lug_pin", "other", "2 mm steel dowel across the flipper ears", None, SILVER, "steel", "cots", stock="2 mm dowel pin",
      retained="press_fit", parent="flipper")
 made("horn", "other", "servo horn", "+x", BLACK, "nylon", joint=joint(OUTPUT, P.FLIP_MAX), rotates_with="horn")
-made("crank_pin", "pin", "2 mm steel dowel in the horn", None, SILVER, "steel", "cots", stock="2 mm dowel pin",
+made("crank_pin", "other", "2 mm steel dowel in the horn", None, SILVER, "steel", "cots", stock="2 mm dowel pin",
      retained="press_fit", parent="horn", rotates_with="horn")
 made("link", "other", "clip-on link from horn to flipper", "+x", BLACK, "nylon", parent="flipper", rotates_with="flipper")
 
@@ -94,7 +94,7 @@ for side, tag in ((1, "r"), (-1, "l")):
     connect(m, "floor", "interlock", "gearmotor drops into a cradle that boxes it in on five sides; the post under the rail of the "
             "screwed shell closes the top", mechanical_key=True)
 bought("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [180, -90, 0], "9 g metal servo, drives the flipper through horn and link")
-bought("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.FLOOR_Z + P.BAT_H / 2], [0, 0, 0], "2S 180 mAh LiPo", retained="pocket")
+bought("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.FLOOR_Z + P.BAT_H / 2], [0, 0, 180], "2S 180 mAh LiPo", retained="pocket")
 bought("esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.FLOOR_Z + P.ESC_H / 2], [0, 0, 0], "Malenki Nano receiver + ESC", retained="adhesive")
 bought("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.FLOOR_Z + 2.0 + P.SW_LIFT], [180, 0, 0], "slide switch, worked through the belly",
        tool_free=True, marked=True, off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
@@ -109,7 +109,7 @@ for host, xys in (("shell", G.shell_screws()), ("scoop", G.scoop_screws())):
         overlap(pid, host, 0.15, "heat-set OD 3.2 melted into the 3.0 mm printed bore")
         screw(f"bolt_{host}{i}", (x, y, P.BELLY_Z), (0, 0, 1), ["floor"], pid, 5, P.FLOOR_T, "csk")
 for i, at in enumerate(G.servo_screws()):
-    screw(f"bolt_servo{i}", at, (-1.0, 0.0, 0.0), ["servo"], "floor", 8, P.EAR_X1 - P.EAR_X0, "button",
+    screw(f"bolt_servo{i}", at, (-1.0, 0.0, 0.0), ["servo"], "floor", 8, P.EAR_X1 - P.EAR_X0, "button", access_before=["flipper", "link", "lug_pin", "hinge_pin", "shell"],
           reason="servo ear screw: self-tapped along the layers into a 7 mm deep frame, only undone to change the servo")
 
 # ----------------------------------------------------------------------------------------------- connections

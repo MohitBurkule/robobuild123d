@@ -99,7 +99,7 @@ def vents():
     cut = None
     for i in range(P.VENT_N):
         pl = bd.Plane(origin=(mid_x, P.VENT_Y - i * P.VENT_PITCH, mid_z), x_dir=(n.Z, 0, -n.X), z_dir=n)
-        s = bd.extrude(pl * bd.SlotOverall(P.VENT_L, P.VENT_W), amount=2 * P.SKIN, both=True)
+        s = bd.extrude(pl * bd.SlotOverall(P.VENT_L, P.VENT_W), amount=P.VENT_THROUGH, both=True)
         cut = s if cut is None else cut + s
     return both(cut)
 
@@ -110,32 +110,34 @@ def shell_screws():
 
 
 def scoop_screws():
-    return [P.SCOOP_BOSS[0], *(side(P.SCOOP_BOSS[1], s) for s in (1, -1))]
+    return [(x * P.SCOOP_BOSS_X, P.SCOOP_BOSS_Y) for x in (0, 1, -1)]
 
 
 def insert_bore(xy):
     """Heat-set bore from below with a rounded blind end."""
-    bore = bd.Cylinder(P.BORE_D / 2, P.INSERT_L + 2.5, align=MIN)
+    bore = bd.Cylinder(P.BORE_D / 2, P.INSERT_L + P.BORE_ROOM + P.CROSS, align=MIN)
     bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
-    return bd.Pos(*xy, P.FLOOR_Z - 1) * bore
+    return bd.Pos(*xy, P.FLOOR_Z - P.CROSS) * bore
 
 
 def shell():
     """One printed shell: faceted pods, two rails with the hinge knuckles, rear and front wall; open below and over the bay."""
     y0, y1 = P.CORE_REAR, P.CORE_FRONT
-    rail = prism(rail_profile(y0, y1), 0, P.RAIL_OUT) + x_rod(0, P.RAIL_OUT, (P.PIN_Y, P.PIN_Z), P.HINGE_R + 0.1)
+    rail = prism(rail_profile(y0, y1), 0, P.RAIL_OUT) + x_rod(0, P.RAIL_OUT, (P.PIN_Y, P.PIN_Z), P.HINGE_R + P.KNUCKLE)
     s = pods() + both(rail)
     # hollow: pods, room under the rails, and the open bay between them
     room = pods(P.SKIN, tail=False)
     w = P.RAIL_OUT - P.SKIN
-    room += box(-w, w, y0 + P.SKIN, P.WHEEL_Y, 0, P.PD_TOP - P.SKIN - 3)
+    room += box(-w, w, y0 + P.SKIN, P.WHEEL_Y, 0, P.PD_TOP - P.SKIN - P.ROOF_DROP)
     s -= room
     s -= prism([(y0 + P.SKIN, -1), (y0 + P.SKIN, P.PIN_Z - P.HINGE_R - P.RUN), (y0 - P.TALL, P.PIN_Z - P.HINGE_R - P.RUN),
-                (y0 - P.TALL, P.TALL), (y1 + P.TALL, P.TALL), (y1 + P.TALL, P.flip_z(y1, P.FL_T + P.GAP)),
-                (y1 - P.SKIN, P.flip_z(y1 - P.SKIN, P.FL_T + P.GAP)), (y1 - P.SKIN, -1)], -P.BAY, P.BAY)
+                (y0 - P.TALL, P.TALL), (y1 + P.TALL, P.TALL), (y1 + P.TALL, P.flip_z(y1, P.FL_T + 2 * P.GAP)),
+                (y1 - P.SKIN, P.flip_z(y1 - P.SKIN, P.FL_T + 2 * P.GAP)), (y1 - P.SKIN, -1)], -P.BAY, P.BAY)
     s -= below(P.BELLY_Z)
     # walls stand on the floor plate where it runs out under them
-    s -= box(-P.TONGUE_X - P.GAP, P.TONGUE_X + P.GAP, y1 - P.SKIN - 1, y1 + 1, 0, P.FLOOR_Z)
+    sill = y1 - P.SKIN - P.PIN_RUN
+    s -= prism([(sill - P.SILL_RUN, 0), (sill, P.FLOOR_Z), (y1 + P.CROSS, P.FLOOR_Z), (y1 + P.CROSS, 0)], -BIG, BIG)
+    s -= box(-P.RAIL_OUT - P.CROSS, P.RAIL_OUT + P.CROSS, -BIG, P.PD_REAR + P.SKIN, 0, P.FLOOR_Z)
     # screw posts, hold-downs on the motors, strap over the battery
     inner = pods() + both(rail)
     add = None
@@ -143,34 +145,33 @@ def shell():
         q = post(xy, r, P.FLOOR_Z, P.TALL)
         add = q if add is None else add + q
     xr, yr = P.REAR_BOSS
-    add += box(xr - P.BOSS_R, P.RAIL_OUT, y0, yr + P.BOSS_R, P.FLOOR_Z, P.FLOOR_Z + 6.5)
-    xm, ym = P.MID_BOSS
-    hold = P.AXLE_Z + P.MOTOR_H / 2 + 0.1
-    add += box(P.BAY + P.FUSE, P.RAIL_OUT - P.FUSE, P.WHEEL_Y - 3, P.WHEEL_Y + 3, hold, P.PD_TOP)
-    add = add & inner
+    add += box(xr - P.BOSS_R, P.RAIL_OUT, y0, yr + P.BOSS_R, P.FLOOR_Z, P.FLOOR_Z + P.REAR_BLOCK_H)
+    hold = P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR
+    add += box(P.BAY + P.FUSE, P.RAIL_OUT - P.FUSE, P.WHEEL_Y - P.HOLD_L / 2, P.WHEEL_Y + P.HOLD_L / 2, hold, P.PD_TOP)
+    # strap over the battery, hung from the rails
     xf, yf = P.FRONT_BOSS
-    s += both(add) + box(-xf, xf, P.BAT_Y - P.STRAP_W / 2, P.BAT_Y + P.STRAP_W / 2, P.STRAP_Z, P.STRAP_Z + P.STRAP_T)
-    s += both(box(xf - P.STRAP_T, xf + P.STRAP_T, P.BAT_Y - P.STRAP_W / 2, yf, P.STRAP_Z, P.TALL) & inner)
+    add += box(xf - P.STRAP_T, xf + P.STRAP_T, P.BAT_Y - P.STRAP_W / 2, yf, P.STRAP_Z, P.TALL)
+    add += box(-P.FUSE, xf, P.BAT_Y - P.STRAP_W / 2, P.BAT_Y + P.STRAP_W / 2, P.STRAP_Z, P.STRAP_Z + P.STRAP_T)
+    s += both(add & inner)
     s = soften(s, P.FIL)
     for xy in shell_screws():
         s -= insert_bore(xy)
-    s -= x_rod(-BIG / 2, BIG / 2, (P.PIN_Y, P.PIN_Z), P.HINGE_D / 2 - 0.05)
+    s -= x_rod(-BIG / 2, BIG / 2, (P.PIN_Y, P.PIN_Z), P.HINGE_D / 2 - P.PIN_PRESS)
     return s - vents()
 
 
 # --------------------------------------------------------------------------------------------------------- floor
 def servo_frame():
     """Window frame the servo slides into along X; both ears screw on to its face."""
-    x1 = P.SERVO_X + P.EAR_X0 - 0.05
-    x0 = x1 - 7.0
-    y0, y1 = P.SERVO_Y - P.SERVO_W / 2 - P.GAP, P.SERVO_Y + P.SERVO_W / 2 + P.GAP
-    top = P.SERVO_Z + P.EAR_L / 2
-    z0, z1 = P.SERVO_Z - P.SERVO_L / 2 - 0.2, P.SERVO_Z + P.SERVO_L / 2 + 0.2
-    f = box(x0, x1, y0 - 2.2, y1 + 3.2, P.FLOOR_Z - P.FUSE, top)
-    f -= box(x0 - 1, x1 + 1, y0, y1, z0, z1)
-    # the flipper's hinge bar and plate pass over the frame
-    f -= x_rod(x0 - 1, x1 + 1, (P.PIN_Y, P.PIN_Z), P.HINGE_R + P.RUN)
-    return f
+    x1 = P.SERVO_X + P.EAR_X0 - P.PIN_PRESS
+    x0 = x1 - P.FRAME_T
+    y0, y1 = P.SERVO_Y - P.SERVO_W / 2 - P.FRAME_GAP, P.SERVO_Y + P.SERVO_W / 2 + P.FRAME_GAP
+    half = P.SERVO_L / 2 + P.FRAME_GAP
+    f = box(x0, x1, y0 - P.FRAME_REAR, y1 + P.FRAME_FRONT, P.FLOOR_Z - P.FUSE, P.SERVO_Z + P.EAR_L / 2)
+    window = box(x0 - P.CROSS, x1 + P.CROSS, y0, y1, P.SERVO_Z - half, P.SERVO_Z + half)
+    f -= bd.fillet(window.edges().filter_by(bd.Axis.X), P.FRAME_FIL)
+    # the flipper's hinge bar passes over the frame
+    return f - x_rod(x0 - P.CROSS, x1 + P.CROSS, (P.PIN_Y, P.PIN_Z), P.HINGE_R + P.RUN)
 
 
 def servo_screws():
@@ -180,44 +181,56 @@ def servo_screws():
 def cradle():
     """Right gearmotor cradle: two side walls, shaft-end wall, tail stop; open on top."""
     w, x, y = P.CRADLE_T, P.MOTOR_X, P.WHEEL_Y
-    a, b = x - P.MOTOR_BACK - P.GAP, x + P.MOTOR_FACE + 0.15
-    half = P.MOTOR_W / 2 + 0.25
-    z0, z1 = P.FLOOR_Z - P.FUSE, P.AXLE_Z + 1.5
-    bed = P.AXLE_Z - P.MOTOR_H / 2
-    c = box(b - 9, b + w, y - half - w, y + half + w, z0, z1)
+    a, b = x - P.MOTOR_BACK - P.PIN_RUN, x + P.MOTOR_FACE + P.PIN_RUN
+    half = P.MOTOR_W / 2 + P.POCKET_GAP
+    z0, bed = P.FLOOR_Z - P.FUSE, P.AXLE_Z - P.MOTOR_H / 2
+    c = box(b - P.CRADLE_BLOCK, b + w, y - half - w, y + half + w, z0, P.AXLE_Z + P.CRADLE_RISE)
     c += box(a - w, b, y - half - w, y + half + w, z0, bed)
-    c += box(a - w, a, y - half, y + half, z0, P.AXLE_Z - 1.5)
+    c += box(a - w, a, y - half, y + half, z0, P.AXLE_Z - P.TAIL_DROP)
     c -= box(a, b, y - half, y + half, bed, P.TALL)
-    c -= box(a + 3, b - 4, y - half + 2.5, y + half - 2.5, P.FLOOR_Z, bed + 1)
-    neck = 2.0 + 0.35
-    c -= x_rod(b - 1, b + w + 1, (y, P.AXLE_Z), neck) + box(b - 1, b + w + 1, y - neck, y + neck, P.AXLE_Z, P.TALL)
-    return c
+    tail, face, edge = P.SADDLE
+    c -= box(a + tail, b - face, y - half + edge, y + half - edge, P.FLOOR_Z, P.AXLE_Z)
+    end = b + w + P.CROSS
+    return c - x_rod(b - P.CROSS, end, (y, P.AXLE_Z), P.NECK) - box(b - P.CROSS, end, y - P.NECK, y + P.NECK, P.AXLE_Z, P.TALL)
 
 
 def pockets():
     """Rooms of the bought parts: no fillet may reach into them."""
-    g = 0.6
+    g = P.POCKET_KEEP
     out = [(s * P.MOTOR_X, P.WHEEL_Y, 2 * P.MOTOR_TAIL, P.MOTOR_W, g) for s in (1, -1)]
-    return out + [(0, P.BAT_Y, P.BAT_L, P.BAT_W, g), (0, P.ESC_Y, P.ESC_L, P.ESC_W, P.FENCE_T + 2), (P.SW_X, P.SW_Y, P.SW_L, P.SW_W, g),
-                  (P.SERVO_X, P.SERVO_Y, P.SERVO_H, P.SERVO_W, g)]
+    return out + [(0, P.BAT_Y, P.BAT_L, P.BAT_W, g), (0, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_KEEP), (P.SW_X, P.SW_Y, P.SW_L, P.SW_W, g)]
 
 
 def clear_of_pockets(p):
     return not any(abs(p.X - x) < lx / 2 + g and abs(p.Y - y) < ly / 2 + g for x, y, lx, ly, g in pockets())
 
 
-def fence(x, y, lx, ly, h, gap=0.25, open_x=0.0):
-    t = P.FENCE_T
-    f = box(x - lx / 2 - gap - t, x + lx / 2 + gap + t, y - ly / 2 - gap - t, y + ly / 2 + gap + t, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + h)
-    f -= box(x - lx / 2 - gap, x + lx / 2 + gap, y - ly / 2 - gap, y + ly / 2 + gap, 0, P.TALL)
-    if open_x:
-        f -= box(x - open_x / 2, x + open_x / 2, -BIG, BIG, P.FLOOR_Z, P.TALL)
-    return f
+def fence(x, y, lx, ly, size):
+    """Low wall round a bought part; `size` = height, width of the gap for wires in the two long walls."""
+    h, gap = size
+    ax, ay = lx / 2 + P.FENCE_GAP, ly / 2 + P.FENCE_GAP
+    f = box(x - ax - P.FENCE_T, x + ax + P.FENCE_T, y - ay - P.FENCE_T, y + ay + P.FENCE_T, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + h)
+    f -= box(x - ax, x + ax, y - ay, y + ay, 0, P.TALL)
+    return f - box(x - gap / 2, x + gap / 2, -BIG, BIG, P.FLOOR_Z, P.TALL) if gap else f
+
+
+def battery_rails():
+    """Side walls of the pack; the ESC fence stops its rear, the shell's front wall its front."""
+    x0, y0 = P.BAT_L / 2 + P.FENCE_GAP, P.BAT_Y - P.BAT_W / 2 - P.FENCE_GAP - P.FENCE_T
+    return both(box(x0, x0 + P.FENCE_T, y0, y0 + P.BAT_FENCE_L, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.BAT_FENCE))
+
+
+def switch_window():
+    """Slot for the slider and thumbnail relief at the switch end."""
+    end, back, m = P.SW_X + P.SW_L / 2, *P.SW_RELIEF
+    slot = bd.Pos(P.SW_X, P.SW_Y, 0) * bd.extrude(bd.Rectangle(*P.SW_SLOT), amount=P.TALL)
+    half = P.SW_W / 2 + m
+    return slot + box(end + m - back, end + m, P.SW_Y - half, P.SW_Y + half, 0, P.TALL)
 
 
 def csk(xy):
     r0, r1 = P.CSK_SEAT_D / 2, P.CLEAR_D / 2
-    over = 0.4
+    over = P.CSK_OVER
     cone = bd.Cone(r0 + over, r1, r0 - r1 + over, align=MIN)
     return bd.Pos(*xy, P.BELLY_Z - over) * cone + post(xy, r1, 0, P.TALL / 2)
 
@@ -228,23 +241,23 @@ def floor():
     w = P.RAIL_OUT - P.SKIN - P.GAP
     plan = pods(P.SKIN + P.GAP) & slab
     plan -= box(-BIG, BIG, -BIG, P.WHEEL_Y, 0, P.TALL)
-    plan += box(-w, w, P.CORE_REAR + P.SKIN + P.GAP, P.WHEEL_Y + 1, P.BELLY_Z, P.FLOOR_Z)
-    plan += box(-P.TONGUE_X, P.TONGUE_X, P.CORE_FRONT - 5, P.TONGUE_Y, P.BELLY_Z, P.FLOOR_Z)
-    half = P.MOTOR_W / 2 + 0.25 + P.CRADLE_T
-    x_end = P.MOTOR_X + P.MOTOR_FACE + 0.15 + P.CRADLE_T
-    plan += both(box(w - 1, x_end, P.WHEEL_Y - half, P.WHEEL_Y + half, P.BELLY_Z, P.FLOOR_Z))
+    plan += box(-w, w, P.CORE_REAR + P.SKIN + P.GAP, P.WHEEL_Y + P.CROSS, P.BELLY_Z, P.FLOOR_Z)
+    plan += box(-P.RAIL_OUT, P.RAIL_OUT, P.CORE_REAR, P.PD_REAR + P.SKIN - P.GAP, P.BELLY_Z, P.FLOOR_Z)
+    plan += box(-P.PAD_X, P.PAD_X, P.PAD_Y, P.TONGUE_Y, P.BELLY_Z, P.FLOOR_Z)
+    plan += box(-P.TONGUE_X, P.TONGUE_X, P.CORE_FRONT - P.BAT_W / 2, P.TONGUE_Y, P.BELLY_Z, P.FLOOR_Z)
+    c, z1 = P.PAD_BEVEL, P.FLOOR_Z
+    plan -= prism([(P.TONGUE_Y - c, z1), (P.TONGUE_Y + c, z1 + c), (P.TONGUE_Y + c, z1 - c), (P.TONGUE_Y, z1 - c)], -BIG, BIG)
+    half = P.MOTOR_W / 2 + P.POCKET_GAP + P.CRADLE_T
+    x_end = P.MOTOR_X + P.MOTOR_FACE + P.PIN_RUN + P.CRADLE_T
+    plan += both(box(w - P.CROSS, x_end, P.WHEEL_Y - half, P.WHEEL_Y + half, P.BELLY_Z, P.FLOOR_Z))
     r = P.WHEEL_D / 2 + P.RUN
     plan -= both(box(x_end, BIG / 2, P.WHEEL_Y - r, P.WHEEL_Y + r, 0, P.TALL))
-    f = plan + both(cradle()) + servo_frame()
-    f += fence(0, P.BAT_Y, P.BAT_L, P.BAT_W, 4.0, open_x=16.0) + fence(0, P.ESC_Y, P.ESC_L, P.ESC_W, 2.0, open_x=26.0)
-    f += fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, 3.0)
+    f = plan + both(cradle()) + servo_frame() + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.SW_FENCE)
+    f += battery_rails() + fence(0, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE)
     f += box(P.SW_X - P.SW_L / 2, P.SW_X + P.SW_L / 2, P.SW_Y - P.SW_W / 2, P.SW_Y + P.SW_W / 2, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.SW_LIFT)
-    f = soften(f, P.FIL, clear_of_pockets)
-    f -= bd.Pos(P.SW_X, P.SW_Y, 0) * bd.extrude(bd.SlotOverall(8.0, 2.8), amount=P.TALL)
-    # thumbnail relief at the switch end
-    f -= box(P.SW_X + P.SW_L / 2 - 1.2, P.SW_X + P.SW_L / 2 + 1.2, P.SW_Y - P.SW_W / 2 - 0.4, P.SW_Y + P.SW_W / 2 + 0.4, 0, P.TALL)
+    f = soften(f, P.FIL, clear_of_pockets) - switch_window()
     for x, y, z in servo_screws():
-        f -= rod((x, y, z), (-1, 0, 0), P.TAP_D / 2, 14.0)
+        f -= rod((x, y, z), (-1, 0, 0), P.TAP_D / 2, P.TAP_DEEP)
     for xy in shell_screws() + scoop_screws():
         f -= csk(xy)
     return f
@@ -254,28 +267,27 @@ def floor():
 def scoop():
     """Full-width hollow scoop: ramp, steeper-lit lip, angled ends (photos AWS70 / 72 / 77)."""
     t, uu, v, c, b = P.SC_T, P.SC_U, P.SC_V, P.SC_C, P.SC_B
-    planes = [plane3(t, (0, *t[1:]), c), plane3(c, (0, *c[1:]), b), plane3(t, uu, v),
-              ((uu[0], 0, 0), (1, 0, 0)), ((0, t[1], 0), (0, -1, 0))]
-    planes[-1] = (bd.Vector(*planes[-1][0]), bd.Vector(*planes[-1][1]))
-    outer = both(convex(planes))
-    s = outer - both(convex(planes, P.SKIN))
-    s -= box(-P.TONGUE_X - P.GAP, P.TONGUE_X + P.GAP, -BIG, P.TONGUE_Y + P.GAP, -1, P.FLOOR_Z)
-    s = s - below(P.LIP_GROUND)
-    bosses = None
-    for xy in scoop_screws():
-        q = post(xy, P.BOSS_R, P.FLOOR_Z, P.TALL) + box(xy[0] - 0.8, xy[0] + 0.8, t[1], xy[1], P.FLOOR_Z, P.TALL)
-        bosses = q if bosses is None else bosses + q
-    s += bosses & outer
-    # rib tops first: the kernel crashes when they are rounded in one call with the end corners
-    s = soften(s, P.FIL, lambda p: abs(p.X) < P.TONGUE_X and p.Z > P.PD_TOP / 4)
-    s = soften(s, P.FIL, lambda p: abs(p.X) >= P.TONGUE_X or p.Z <= P.PD_TOP / 4)
+    along = bd.Vector(*b) - bd.Vector(*v)
+    flank = bd.Vector(-along.Y, along.X, 0).normalized()
+    flank = flank if flank.X > 0 else -flank
+    ends = [plane3(t, uu, v), (bd.Vector(*v) - flank * P.END_BLUNT, flank), ((uu[0], 0, 0), bd.Vector(1, 0, 0)), ((0, 0, 0), bd.Vector(0, 1, 0)), ((0, t[1], 0), bd.Vector(0, -1, 0)),
+            ((0, 0, t[2] - P.EDGE_BLUNT), bd.Vector(0, 0, 1))]
+    ramp, lip = plane3(t, (0, *t[1:]), c), plane3(c, (0, *c[1:]), b)
+    # the lip is flatter than the ramp, so the crease between them is an inside corner: two convex bodies
+    outer = both(convex([ramp, *ends])) + both(convex([lip, *ends])) - below(P.LIP_GROUND)
+    hollow = both(convex([ramp, *ends], P.SCOOP_SKIN)) & box(-BIG, BIG, -BIG, P.NOSE_Y, -P.CROSS, P.TALL)
+    for x, y in scoop_screws():     # broad webs from the rear wall to the solid nose carry the screws
+        hollow -= box(x - P.BOSS_R, x + P.BOSS_R, -BIG, P.NOSE_Y + P.CROSS, P.FLOOR_Z, P.TALL)
+    neck = P.TONGUE_X + P.GAP + P.FIL
+    hollow += box(-neck, neck, t[1] - P.CROSS, P.NOSE_Y, -P.CROSS, P.FLOOR_Z)
+    s = soften(outer - hollow, P.FIL)
     for xy in scoop_screws():
         s -= insert_bore(xy)
     return s
 
 
 # ------------------------------------------------------------------------------------------------------- flipper
-# strokes of the stencil lettering on a 4 x 5 grid, traced from photo AWS70
+# param: organic stencil lettering traced from photo AWS70, strokes on a 4 x 5 grid
 GLYPHS = {
     "R": [((0, 5), (3.4, 5)), ((3.4, 5), (3.4, 2.8)), ((3.4, 2.6), (0, 2.6)), ((0, 2.6), (0, 0)), ((2.0, 2.6), (3.6, 0))],
     "I": [((0, 5), (0, 0))],
@@ -284,11 +296,12 @@ GLYPHS = {
     "M": [((0, 0), (0, 5)), ((0, 5), (1.8, 2)), ((1.8, 2), (3.6, 5)), ((3.6, 5), (3.6, 0))],
     "X": [((0, 5), (3.4, 0)), ((3.4, 5), (0, 0))],
 }
+# param: end
 
 
-def lettering(text, x0, y0, h, stroke):
+def lettering(text, x0, y0, h, stroke, gap):
     """Rounded strokes in the plane of the lower panel, reading left to right for someone in front of the robot."""
-    k, x, out = h / 5, x0, None
+    k, x, out = h / P.GLYPH_H, x0, None
     for ch in text:
         for a, b in GLYPHS[ch]:
             pa, pb = ((x + q[0] * k, y0 + q[1] * k) for q in (a, b))
@@ -296,38 +309,35 @@ def lettering(text, x0, y0, h, stroke):
             ang = math.degrees(math.atan2(pb[1] - pa[1], pb[0] - pa[0]))
             s = bd.Pos(*mid) * bd.Rot(0, 0, ang) * bd.SlotCenterToCenter(math.dist(pa, pb), stroke)
             out = s if out is None else out + s
-        x += (max(q[0] for st in GLYPHS[ch] for q in st) + 1.6) * k
+        x += (max(q[0] for st in GLYPHS[ch] for q in st) + gap) * k
     return out
 
 
 def flipper():
-    y0, y1, t = P.PIN_Y, P.CORE_FRONT - P.GAP, P.FL_T
+    y0, y1, t, half = P.PIN_Y, P.CORE_FRONT - P.FLIP_SHORT, P.FL_T, P.FL_HALF
     top = [(y, P.flip_z(y)) for y in (y0, P.FL_CREASE, y1)]
-    bottom = [(y, P.flip_z(y, t)) for y in (y1, P.FL_CREASE - 0.6, y0)]
-    f = prism(top + bottom, -P.FL_HALF, P.FL_HALF)
-    f += x_rod(-P.FL_HALF, P.FL_HALF, (P.PIN_Y, P.PIN_Z), P.HINGE_R)
+    bottom = [(y, P.flip_z(y, t)) for y in (y1, P.FL_CREASE - P.CREASE_SHIFT, y0)]
+    hinge, lug = (P.PIN_Y, P.PIN_Z), (P.PIN_Y + P.CRANK[0], P.PIN_Z + P.CRANK[1])
+    f = prism(top + bottom, -half, half) + x_rod(-half, half, hinge, P.HINGE_R)
     # two ears that carry the link pin
-    ly, lz = P.PIN_Y + P.CRANK[0], P.PIN_Z + P.CRANK[1]
-    x0, x1 = P.LINK_X - 0.4, P.LINK_X + P.LINK_T + 0.4
+    x0, x1 = P.LINK_X - P.LUG_GAP, P.LINK_X + P.LINK_T + P.LUG_GAP
     for a, b in ((x0 - P.LUG_T, x0), (x1, x1 + P.LUG_T)):
-        f += x_rod(a, b, (ly, lz), P.EYE_R) + box(a, b, ly - P.EYE_R, ly + P.EYE_R, lz, P.FL_TOP - 1)
+        f += x_rod(a, b, lug, P.EYE_R) + box(a, b, lug[0] - P.EYE_R, lug[0] + P.EYE_R, lug[1], P.FL_TOP - t / 2)
     f = soften(f, P.FIL)
-    f -= x_rod(-BIG / 2, BIG / 2, (P.PIN_Y, P.PIN_Z), P.HINGE_D / 2 + 0.1)
-    f -= x_rod(x0 - P.LUG_T - 1, x1 + P.LUG_T + 1, (ly, lz), P.LUG_D / 2 - 0.05)
-    f -= bd.Pos(0, y0 + P.HINGE_R + 1.6, P.FL_TOP) * bd.extrude(bd.SlotOverall(P.GRIP_W, 2.2), amount=-1.2)
+    f -= x_rod(-half - P.CROSS, half + P.CROSS, hinge, P.HINGE_D / 2 + P.PIN_RUN)
+    f -= x_rod(x0 - P.LUG_T - P.CROSS, x1 + P.LUG_T + P.CROSS, lug, P.LUG_D / 2 - P.PIN_PRESS)
+    f -= bd.Pos(0, y0 + P.HINGE_R + P.GRIP_BACK, P.FL_TOP) * bd.extrude(bd.SlotOverall(P.GRIP_W, P.GRIP_SLOT), amount=-P.GRIP_DEPTH)
     # engraved name; letters read from the front, so the drawing's x runs towards robot left
-    n = bd.Vector(0, P.FL_SLOPE, 1).normalized()
-    ym = P.u(-55.0)
-    pl = bd.Plane(origin=(0, ym, P.flip_z(ym)), x_dir=(-1, 0, 0), z_dir=n)
-    name = lettering("RIPPER", -P.u(15.6), 0.0, P.u(5.2), 0.9) + lettering("REMIX", P.u(0.6), -P.u(4.6), P.u(3.0), 0.7)
-    return f - bd.extrude(pl * name, amount=-0.8)
+    face = bd.Plane(origin=(0, P.TEXT_Y, P.flip_z(P.TEXT_Y)), x_dir=(-1, 0, 0), z_dir=bd.Vector(0, P.FL_SLOPE, 1).normalized())
+    for word in P.WORDS:
+        f -= bd.extrude(face * lettering(*word), amount=-P.TEXT_DEPTH)
+    return f
 
 
 def horn():
     a, b = (P.SERVO_Y, P.OUT_Z), (P.SERVO_Y + P.CRANK[0], P.OUT_Z + P.CRANK[1])
     x0, x1 = P.HORN_X, P.HORN_X + P.HORN_T
-    h = bar(a, b, 3.6, P.EYE_R - 0.3, x0, x1)
-    return h - x_rod(x0 - 1, x1 + 1, b, P.CRANK_D / 2 - 0.05)
+    return bar(a, b, P.HORN_HUB, P.HORN_TIP, x0, x1) - x_rod(x0 - P.CROSS, x1 + P.CROSS, b, P.CRANK_D / 2 - P.PIN_PRESS)
 
 
 def bar(a, b, ra, rb, x0, x1):
@@ -343,10 +353,12 @@ def link():
     a = (P.SERVO_Y + P.CRANK[0], P.OUT_Z + P.CRANK[1])
     b = (P.PIN_Y + P.CRANK[0], P.PIN_Z + P.CRANK[1])
     x0, x1 = P.LINK_X, P.LINK_X + P.LINK_T
-    k = bar(a, b, 2.6, 2.6, x0, x1)
-    k -= x_rod(x0 - 1, x1 + 1, a, P.CRANK_D / 2 + 0.1) + x_rod(x0 - 1, x1 + 1, b, P.LUG_D / 2 + 0.1)
-    neck = P.LUG_D / 2 - 0.1
-    return k - box(x0 - 1, x1 + 1, b[0] - neck, b[0] + neck, b[1], P.TALL)
+    c0, c1 = x0 - P.CROSS, x1 + P.CROSS
+    k = bar(a, b, P.LINK_R, P.LINK_R, x0, x1)
+    k -= x_rod(c0, c1, a, P.CRANK_D / 2 + P.PIN_RUN) + x_rod(c0, c1, b, P.LUG_D / 2 + P.PIN_RUN)
+    neck = P.LUG_D / 2 - P.LINK_NECK
+    # lips cut flat above the pin so they keep their thickness
+    return k - box(c0, c1, b[0] - neck, b[0] + neck, b[1], P.TALL) - box(c0, c1, -BIG, BIG, b[1] + P.LINK_LIP, P.TALL)
 
 
 def hinge_pin():
@@ -354,17 +366,17 @@ def hinge_pin():
 
 
 def crank_pin():
-    return x_rod(P.HORN_X, P.LINK_X + P.LINK_T + 0.3, (P.SERVO_Y + P.CRANK[0], P.OUT_Z + P.CRANK[1]), P.CRANK_D / 2)
+    return x_rod(P.HORN_X, P.LINK_X + P.LINK_T + P.LINK_END, (P.SERVO_Y + P.CRANK[0], P.OUT_Z + P.CRANK[1]), P.CRANK_D / 2)
 
 
 def lug_pin():
-    return x_rod(P.LINK_X - 0.4 - P.LUG_T, P.LINK_X + P.LINK_T + 0.4 + P.LUG_T, (P.PIN_Y + P.CRANK[0], P.PIN_Z + P.CRANK[1]), P.LUG_D / 2)
+    return x_rod(P.LINK_X - P.LUG_GAP - P.LUG_T, P.LINK_X + P.LINK_T + P.LUG_GAP + P.LUG_T, (P.PIN_Y + P.CRANK[0], P.PIN_Z + P.CRANK[1]), P.LUG_D / 2)
 
 
 def wheel(s):
     r, d = P.WHEEL_D / 2, P.SHAFT_D
-    sk = bd.Circle(r) - bd.PolarLocations(7.0, 6) * bd.Circle(2.2)
-    sk -= bd.Circle(d / 2 + 0.05) & bd.Pos(0, -0.5) * bd.Rectangle(2 * d, d)
+    sk = bd.Circle(r) - bd.PolarLocations(P.SPOKE_PCR, P.SPOKE_HOLES) * bd.Circle(P.SPOKE_R)
+    sk -= bd.Circle(d / 2 + P.PIN_PRESS) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
     x0 = P.WHEEL_X0 if s > 0 else -P.WHEEL_X1
     return bd.Pos(x0, P.WHEEL_Y, P.AXLE_Z) * bd.extrude(bd.Plane.YZ * sk, amount=P.WHEEL_W)
 

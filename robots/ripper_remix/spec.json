@@ -198,7 +198,7 @@
   },
   {
    "id": "lug_pin",
-   "kind": "pin",
+   "kind": "other",
    "material": "steel",
    "process": "cots",
    "shape": {
@@ -257,8 +257,8 @@
     ],
     "pivot": [
      0.0,
-     -107.356,
-     25.1
+     -103.356,
+     26.3
     ],
     "min": 0.0,
     "max": 65.0,
@@ -269,7 +269,7 @@
   },
   {
    "id": "crank_pin",
-   "kind": "pin",
+   "kind": "other",
    "material": "steel",
    "process": "cots",
    "shape": {
@@ -330,7 +330,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     23.944,
-    -85.32,
+    -88.344,
     11.5
    ],
    "rot": [
@@ -373,7 +373,7 @@
     ],
     "pivot": [
      41.694,
-     -85.32,
+     -88.344,
      11.5
     ],
     "min": 0.0,
@@ -388,7 +388,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     -23.944,
-    -85.32,
+    -88.344,
     11.5
    ],
    "rot": [
@@ -431,7 +431,7 @@
     ],
     "pivot": [
      -41.694,
-     -85.32,
+     -88.344,
      11.5
     ],
     "min": 0.0,
@@ -446,8 +446,8 @@
    "catalog": "servo_cs07",
    "at": [
     -7.5,
-    -107.356,
-    19.6
+    -103.356,
+    20.8
    ],
    "rot": [
     180.0,
@@ -462,13 +462,13 @@
    "catalog": "lipo_2s_180",
    "at": [
     0.0,
-    -49.22,
+    -47.82,
     8.4
    ],
    "rot": [
     0.0,
     0.0,
-    0.0
+    180.0
    ],
    "label": "2S 180 mAh LiPo",
    "retained": "pocket"
@@ -479,7 +479,7 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     0.0,
-    -68.92,
+    -68.02,
     4.65
    ],
    "rot": [
@@ -495,8 +495,8 @@
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    34.0,
-    -64.92,
+    31.5,
+    -59.5,
     5.8
    ],
    "rot": [
@@ -558,8 +558,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    23.408,
-    -73.12,
+    28.0,
+    -69.444,
     4.9
    ],
    "rot": [
@@ -575,8 +575,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -23.408,
-    -73.12,
+    -28.0,
+    -69.444,
     4.9
    ],
    "rot": [
@@ -593,7 +593,7 @@
    "catalog": "heatset_m2",
    "at": [
     23.308,
-    -113.756,
+    -112.356,
     4.9
    ],
    "rot": [
@@ -610,7 +610,7 @@
    "catalog": "heatset_m2",
    "at": [
     -23.308,
-    -113.756,
+    -112.356,
     4.9
    ],
    "rot": [
@@ -627,7 +627,7 @@
    "catalog": "heatset_m2",
    "at": [
     0.0,
-    -30.32,
+    -23.5,
     4.9
    ],
    "rot": [
@@ -643,8 +643,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    24.0,
-    -30.32,
+    27.0,
+    -23.5,
     4.9
    ],
    "rot": [
@@ -660,8 +660,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -24.0,
-    -30.32,
+    -27.0,
+    -23.5,
     4.9
    ],
    "rot": [
@@ -755,8 +755,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    23.408,
-    -73.12,
+    28.0,
+    -69.444,
     1.6
    ],
    "dir": [
@@ -793,8 +793,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -23.408,
-    -73.12,
+    -28.0,
+    -69.444,
     1.6
    ],
    "dir": [
@@ -832,7 +832,7 @@
    "material": "steel",
    "at": [
     23.308,
-    -113.756,
+    -112.356,
     1.6
    ],
    "dir": [
@@ -870,7 +870,7 @@
    "material": "steel",
    "at": [
     -23.308,
-    -113.756,
+    -112.356,
     1.6
    ],
    "dir": [
@@ -908,7 +908,7 @@
    "material": "steel",
    "at": [
     0.0,
-    -30.32,
+    -23.5,
     1.6
    ],
    "dir": [
@@ -945,8 +945,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    24.0,
-    -30.32,
+    27.0,
+    -23.5,
     1.6
    ],
    "dir": [
@@ -983,8 +983,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -24.0,
-    -30.32,
+    -27.0,
+    -23.5,
     1.6
    ],
    "dir": [
@@ -1022,8 +1022,8 @@
    "material": "steel",
    "at": [
     0.65,
-    -107.356,
-    33.35
+    -103.356,
+    34.55
    ],
    "dir": [
     -1.0,
@@ -1049,6 +1049,13 @@
     "head_k": 1.3,
     "grip": 2.5
    },
+   "access_before": [
+    "flipper",
+    "link",
+    "lug_pin",
+    "hinge_pin",
+    "shell"
+   ],
    "reason": "servo ear screw: self-tapped along the layers into a 7 mm deep frame, only undone to change the servo"
   },
   {
@@ -1057,8 +1064,8 @@
    "material": "steel",
    "at": [
     0.65,
-    -107.356,
-    5.85
+    -103.356,
+    7.05
    ],
    "dir": [
     -1.0,
@@ -1084,6 +1091,13 @@
     "head_k": 1.3,
     "grip": 2.5
    },
+   "access_before": [
+    "flipper",
+    "link",
+    "lug_pin",
+    "hinge_pin",
+    "shell"
+   ],
    "reason": "servo ear screw: self-tapped along the layers into a 7 mm deep frame, only undone to change the servo"
   }
  ],
