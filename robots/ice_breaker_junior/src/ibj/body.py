@@ -17,10 +17,7 @@ def _outline(inset=0.0):
 
 
 def _cavity():
-    """Inside of the tub, with a 45 degree gusset all round the floor."""
-    z = P.FLOOR + P.SOFT_R
-    rings = [bd.Pos(0, 0, h) * bd.make_face(bd.Polyline(*_outline(i), close=True)) for h, i in ((P.FLOOR, P.WALL + P.SOFT_R), (z, P.WALL))]
-    return xy(_outline(P.WALL), z, TOP + 1) + bd.loft(rings)
+    return xy(_outline(P.WALL), P.FLOOR, TOP + 1)
 
 
 def _post(x, y, z0=P.FLOOR - P.BITE):
@@ -49,7 +46,7 @@ def tub():
     inner = xy(_outline(P.SKIN), P.TUB_Z0, TOP)
     add = []
     w, wr = P.WELL_X, P.WELL_REAR
-    add.append(box(-w - P.WALL, w + P.WALL, wr, wr + P.WALL, P.FLOOR - P.BITE, TOP))
+    add.append(box(-w - P.WALL, w + P.WALL, wr, wr + P.WELL_BACK_T, P.FLOOR - P.BITE, TOP))
     for s in (1, -1):
         add.append(box(s * w, s * (w + P.WALL), wr, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
         # motor cradle: floor pads and the two cheeks that hold the gearbox fore and aft
@@ -69,9 +66,9 @@ def tub():
         x, y = P.LID_FI
         add.append(box(s * (x - P.BOSS_R), s * (x + P.BOSS_R), y - P.BOSS_R, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
         # insert bosses in the walls
-        y, z = P.SS_SCREW
-        add.append(box(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * (P.TUB_HALF_W - P.INSERT_L - P.INSERT_BACK), y - P.BOSS_R, y + P.BOSS_R, P.FLOOR - P.BITE,
-                       TOP - P.INSERT_L - P.INSERT_BACK - P.FIT))      # up to the pocket above it
+        y, z = P.SS_SCREW      # full height: it is the inner wall of the corner pocket too
+        xi = P.LID_FO[0] - P.BOSS_R - P.FIT - P.CORNER - P.POCKET_WALL
+        add.append(box(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * xi, y - P.BOSS_R, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
         x, z = P.FS_SCREW
         add.append(box(s * x - P.BOSS_R, s * x + P.BOSS_R, P.LID_FI[1] - P.BOSS_R, P.TUB_FRONT - P.WALL + P.BITE, z - P.BOSS_R, P.FAR))
         ys, zs = zip(*P.GUARD_SCREWS)
@@ -80,6 +77,8 @@ def tub():
     for x, y in P.CORE_SCREWS[:2]:
         add.append(_hanger(x, y))
     add += _battery_stops()
+    y1, yw = P.LID_FI[1] - P.BOSS_R + P.BITE, w + P.WALL
+    add.append(box(yw - P.BITE, yw + P.SWITCH_PAD, wr, y1, P.FLOOR - P.BITE, TOP))
     body = inner
     solid = shell
     for a in add:
@@ -95,9 +94,9 @@ def tub():
         # the corner under the lid's front screw belongs to the fork module
         solid = solid - side(room, s)
     # weapon well: open front, the disc's own trench, the core's front screw post
-    solid = solid - box(-w, w, wr + P.WALL, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR)
+    solid = solid - box(-w, w, wr + P.WELL_BACK_T, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR)
     x, y = P.CORE_SCREWS[2]
-    solid = solid + box(P.DISC_X1, x + P.BOSS_R, wr, y + P.BOSS_R, P.FLOOR - P.BITE, TOP)
+    solid = solid + box(x - P.BOSS_R, x + P.BOSS_R, wr, y + P.BOSS_R, P.FLOOR - P.BITE, TOP)
     solid = solid - xcyl(P.DISC_R + P.TRENCH_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
     solid = solid - _wire_ports()
     # lip that runs forward under the disc
@@ -111,7 +110,8 @@ def tub():
         motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
                     P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
         keep = motor if keep is None else keep + motor
-    return cut(solid, "tub", keep)
+    slot = [(ex, wr + P.WALL, z) for ex in (P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN) for z in (TOP, P.SHELF_Z)]
+    return cut(solid, "tub", keep, slot)
 
 
 def _battery_stops():
@@ -155,7 +155,7 @@ def _corner_pocket():
     x0, y0, z0 = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT
     room = box(x0, P.FAR, y0, P.FAR, z0, P.FAR)
     inner = [e for e in room.edges() if sum(abs(a - b) < P.BITE for a, b in zip(e @ 0.5, (x0, y0, z0))) == 2]
-    return bd.chamfer(inner, P.SOFT_R)      # the module's block is chamfered to match
+    return bd.fillet(inner, P.SOFT_R)      # the module's block is chamfered to match
 
 
 def _tub_corner():

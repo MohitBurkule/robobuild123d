@@ -129,7 +129,7 @@ FORK_IN = 18.6
 FORK_SIDE_Y0 = 16.0
 FORK_Z0, FORK_Z1 = 7.2, TUB_TOP
 FS_SCREW = (23.6, 17.6)      # (x, z)
-SS_SCREW = (22.0, 14.3)      # (y, z)
+SS_SCREW = (22.0, 14.0)      # (y, z)
 
 # lids (screws, right side)
 LID_FO = (35.6, 24.6)
@@ -146,7 +146,8 @@ BATTERY = (1.15, -0.7, FLOOR + 6.6)
 BATTERY_L, BATTERY_W = 36.0, 20.0
 RXESC = (-25.95, 6.9, FLOOR + 3.0)
 WESC = (27.6, 6.9, FLOOR + 2.4)
-SWITCH = (WELL_X + WALL + 1.9, 12.3, LID_TOP - 3.2)     # stands along the well wall, glued to it
+SWITCH_PAD = 0.8              # pad on the well wall, holds the switch clear of the battery
+SWITCH = (WELL_X + WALL + SWITCH_PAD + 1.9, 12.3, LID_TOP - 3.2)     # stands along the well wall, glued to it
 SWITCH_L, SWITCH_W = 11.8, 3.8
 
 
@@ -218,7 +219,9 @@ CRADLE_L = 13.0              # motor cradle: floor pad length
 STOP_T, STOP_HW, STOP_Z = 1.4, 4.0, 12.6         # floor stop behind the can, below the solder tabs
 RELIEF_HOLE_R = 2.4          # gearbox bushing hole
 BAT_RIB_T, BAT_RIB_HW, BAT_RIB_H = 1.0, 6.0, 5.0
+POCKET_WALL = 1.0            # inner wall of the corner pocket, beside its chamfered mouth
 LEAD_X, LEAD_ROOM, LEAD_Z = 8.0, 1.4, 11.5     # signal lead: low behind the battery, out of sight
+WELL_BACK_T = 1.2            # back wall of the well: thin enough to stay out of the disc's trench
 SHELF_Z = 15.0               # wire ports start here
 TRENCH_RUN = 1.6       # disc clearance inside the tub
 LIP_ROOT, LIP_T = 14.0, 2.0
