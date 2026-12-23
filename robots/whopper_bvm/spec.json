@@ -1,1019 +1,24 @@
 {
- "name": "whopper bvm",
+ "name": "Whopper BVM",
  "profile": "aws2025",
  "robot_type": "lifter",
  "locomotion": "roller",
- "kit_draft": true,
- "parts": [
-  {
-   "id": "chassis",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "prism",
-     "points": [
-      [
-       -30.0,
-       0.0
-      ],
-      [
-       30.0,
-       0.0
-      ],
-      [
-       30.0,
-       1.5
-      ],
-      [
-       30.0,
-       26.0
-      ],
-      [
-       -30.0,
-       26.0
-      ]
-     ],
-     "height": 112.0
-    },
-    "at": [
-     0.0,
-     0.0,
-     -9.0
-    ],
-    "rot": [
-     90.0,
-     0.0,
-     90.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1d20",
-   "print_orientation": "+z"
-  },
-  {
-   "id": "wheel_l0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 11.0,
-     "height": 8.0
-    },
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     90,
-     0
-    ]
-   },
-   "at": [
-    51.5,
-    -12.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226"
-  },
-  {
-   "id": "wheel_r0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 11.0,
-     "height": 8.0
-    },
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     90,
-     0
-    ]
-   },
-   "at": [
-    -51.5,
-    -12.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226"
-  },
-  {
-   "id": "fork_0",
-   "kind": "wedge",
-   "material": "titanium",
-   "process": "laser",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        -3.0,
-        0
-       ],
-       [
-        3.0,
-        0
-       ],
-       [
-        0.75,
-        34.0
-       ],
-       [
-        -0.75,
-        34.0
-       ]
-      ],
-      "height": 2.5
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      -14.0,
-      0,
-      0
-     ]
-    },
-    "at": [
-     -13.0,
-     27.0,
-     -1.2246555496112972
-    ],
-    "rot": [
-     0,
-     0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "fork_1",
-   "kind": "wedge",
-   "material": "titanium",
-   "process": "laser",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        -3.0,
-        0
-       ],
-       [
-        3.0,
-        0
-       ],
-       [
-        0.75,
-        34.0
-       ],
-       [
-        -0.75,
-        34.0
-       ]
-      ],
-      "height": 2.5
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      -14.0,
-      0,
-      0
-     ]
-    },
-    "at": [
-     13.0,
-     27.0,
-     -1.2246555496112972
-    ],
-    "rot": [
-     0,
-     0,
-     -0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "arm",
-   "kind": "weapon",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      30,
-      40,
-      8
-     ]
-    },
-    "at": [
-     0,
-     5,
-     19.0
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1d20",
-   "weapon": {
-    "kind": "lifter"
-   },
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     -15,
-     17.0
-    ],
-    "min": 0,
-    "max": 80,
-    "default": 0
-   }
-  },
-  {
-   "id": "side_fin",
-   "kind": "armor",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "prism",
-     "points": [
-      [
-       -30,
-       -9.0
-      ],
-      [
-       62,
-       -9.0
-      ],
-      [
-       40,
-       3.0
-      ],
-      [
-       10,
-       31.0
-      ],
-      [
-       -30,
-       31.0
-      ]
-     ],
-     "height": 4
-    },
-    "at": [
-     58.0,
-     0,
-     0
-    ],
-    "rot": [
-     90,
-     0,
-     90
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1d20"
-  },
-  {
-   "id": "outer_fork_l",
-   "kind": "wedge",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "prism",
-     "points": [
-      [
-       42,
-       20
-      ],
-      [
-       58,
-       20
-      ],
-      [
-       64,
-       72
-      ],
-      [
-       58,
-       74
-      ]
-     ],
-     "height": 10
-    },
-    "at": [
-     0,
-     0,
-     -6.0
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1d20"
-  },
-  {
-   "id": "outer_fork_r",
-   "kind": "wedge",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "prism",
-     "points": [
-      [
-       -58,
-       74
-      ],
-      [
-       -64,
-       72
-      ],
-      [
-       -58,
-       20
-      ],
-      [
-       -42,
-       20
-      ]
-     ],
-     "height": 10
-    },
-    "at": [
-     0,
-     0,
-     -6.0
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1d20"
-  },
-  {
-   "id": "dt_hub_wheel_l0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 5.72,
-     "height": 9.2
-    },
-    "at": [
-     51.5,
-     -12.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9a9b9d"
-  },
-  {
-   "id": "dt_axle_wheel_l0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 18.6
-    },
-    "at": [
-     47.8,
-     -12.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9aa3a8"
-  },
-  {
-   "id": "dt_nut_wheel_l0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 2.6,
-     "height": 1.6
-    },
-    "at": [
-     56.9,
-     -12.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#70767c"
-  },
-  {
-   "id": "dt_hub_wheel_r0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 5.72,
-     "height": 9.2
-    },
-    "at": [
-     -51.5,
-     -12.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9a9b9d"
-  },
-  {
-   "id": "dt_axle_wheel_r0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 18.6
-    },
-    "at": [
-     -47.8,
-     -12.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     180.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#9aa3a8"
-  },
-  {
-   "id": "dt_nut_wheel_r0",
-   "kind": "other",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 2.6,
-     "height": 1.6
-    },
-    "at": [
-     -56.9,
-     -12.0,
-     0.0
-    ],
-    "rot": [
-     0.0,
-     90.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#70767c"
-  },
-  {
-   "id": "dt_screw_0",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     -49.0,
-     -23.0,
-     17.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "dt_screw_1",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     49.0,
-     -23.0,
-     17.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "dt_screw_2",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     -49.0,
-     23.0,
-     17.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "dt_screw_3",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     49.0,
-     23.0,
-     17.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "dt_screw_4",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.9,
-     "height": 1.4
-    },
-    "at": [
-     0.0,
-     -23.0,
-     17.3
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "dt_mount_fork_0",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      10.0,
-      9,
-      8.0
-     ]
-    },
-    "at": [
-     -13.0,
-     24.0,
-     -1.22
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#17181b"
-  },
-  {
-   "id": "dt_bolt_fork_0",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.7,
-     "height": 1.4
-    },
-    "at": [
-     -13.0,
-     24.0,
-     3.28
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  },
-  {
-   "id": "dt_mount_fork_1",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "box",
-     "size": [
-      10.0,
-      9,
-      8.0
-     ]
-    },
-    "at": [
-     13.0,
-     24.0,
-     -1.22
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#17181b"
-  },
-  {
-   "id": "dt_bolt_fork_1",
-   "kind": "fastener_head",
-   "material": "steel",
-   "process": "cots",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.7,
-     "height": 1.4
-    },
-    "at": [
-     13.0,
-     24.0,
-     3.28
-    ],
-    "rot": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9cdd3"
-  }
- ],
- "fasteners": [],
- "wires": [],
- "connections": [],
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Whopper BVM",
+  "source": "AWS fan wiki photo aws76"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "arm rests down under gravity and stores no energy; the switch isolates the servo"
+ },
+ "can_run_inverted": true,
  "reference": [
   {
    "image": "reference/whopper.aws76.webp",
@@ -1022,81 +27,1660 @@
    "approximate": true
   }
  ],
- "_dt_connections": [
-  [
-   "dt_hub_wheel_l0",
-   "wheel_l0",
-   "press_fit"
-  ],
-  [
-   "dt_axle_wheel_l0",
-   "wheel_l0",
-   "shaft"
-  ],
-  [
-   "dt_nut_wheel_l0",
-   "dt_axle_wheel_l0",
-   "screw"
-  ],
-  [
-   "dt_hub_wheel_r0",
-   "wheel_r0",
-   "press_fit"
-  ],
-  [
-   "dt_axle_wheel_r0",
-   "wheel_r0",
-   "shaft"
-  ],
-  [
-   "dt_nut_wheel_r0",
-   "dt_axle_wheel_r0",
-   "screw"
-  ],
-  [
-   "dt_screw_0",
-   "chassis",
-   "screw"
-  ],
-  [
-   "dt_screw_1",
-   "chassis",
-   "screw"
-  ],
-  [
-   "dt_screw_2",
-   "chassis",
-   "screw"
-  ],
-  [
-   "dt_screw_3",
-   "chassis",
-   "screw"
-  ],
-  [
-   "dt_screw_4",
-   "chassis",
-   "screw"
-  ],
-  [
-   "dt_mount_fork_0",
-   "fork_0",
-   "screw"
-  ],
-  [
-   "dt_bolt_fork_0",
-   "dt_mount_fork_0",
-   "screw"
-  ],
-  [
-   "dt_mount_fork_1",
-   "fork_1",
-   "screw"
-  ],
-  [
-   "dt_bolt_fork_1",
-   "dt_mount_fork_1",
-   "screw"
-  ]
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "label": "printed bar: floor, walls, hinge towers",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "lid_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "serviceable": true,
+   "label": "right lid with switch housing",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "lid_r"
+    }
+   }
+  },
+  {
+   "id": "lid_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "serviceable": true,
+   "label": "left lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "lid_l"
+    }
+   }
+  },
+  {
+   "id": "arm",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#35393c",
+   "rotates_with": "arm",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -43.88,
+     21.62
+    ],
+    "min": 0.0,
+    "max": 21.0,
+    "default": 0.0
+   },
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "lifter arm: servo cover, tines and scoop, one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "arm"
+    }
+   }
+  },
+  {
+   "id": "plate",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+y",
+   "color": "#3b3632",
+   "parent": "arm",
+   "rotates_with": "arm",
+   "label": "chevron plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "plate"
+    }
+   }
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#c9cac6",
+   "label": "arm hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#1b1e1d",
+   "rotates_with": "horn",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     9.05,
+     -23.5,
+     9.1
+    ],
+    "min": 0.0,
+    "max": 68.0,
+    "default": 0.0
+   },
+   "label": "servo horn, its round end slides under the arm's leg",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -3.0,
+    -29.0,
+    9.1
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "ears sit in slotted posts and are strapped down"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    35.96,
+    -22.66,
+    7.95
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "walled bay, the screwed lid closes it from above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -36.46,
+    -19.0,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "sits on two end posts with lips, the lid closes it from above"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    43.46,
+    -46.45,
+    15.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "ramp_r",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.6,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "fused_with": "tub",
+   "label": "side ramp, same print as the tub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "ramp_r"
+    }
+   }
+  },
+  {
+   "id": "hook_r",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "label": "hook bracket on the front corner",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "hook_r"
+    }
+   }
+  },
+  {
+   "id": "fork_r",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9cac6",
+   "label": "3 mm steel fork",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "fork_r"
+    }
+   }
+  },
+  {
+   "id": "carrier_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.6,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "label": "fork carrier",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "carrier_r"
+    }
+   }
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    66.78,
+    -38.16,
+    8.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#1b1e1d",
+   "rotates_with": "hub_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     66.78,
+     -38.16,
+     8.4
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed 3-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#8f9391",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "ribbed grey tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    48.34,
+    -38.16,
+    8.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between the tub's ribs; the screwed lid presses on it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "ramp_l",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.6,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "fused_with": "tub",
+   "label": "side ramp, same print as the tub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "ramp_l"
+    }
+   }
+  },
+  {
+   "id": "hook_l",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "label": "hook bracket on the front corner",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "hook_l"
+    }
+   }
+  },
+  {
+   "id": "fork_l",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9cac6",
+   "label": "3 mm steel fork",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "fork_l"
+    }
+   }
+  },
+  {
+   "id": "carrier_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.6,
+   "print_orientation": "+z",
+   "color": "#1b1e1d",
+   "label": "fork carrier",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "carrier_l"
+    }
+   }
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -66.78,
+    -38.16,
+    8.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#1b1e1d",
+   "rotates_with": "hub_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -66.78,
+     -38.16,
+     8.4
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed 3-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#8f9391",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "ribbed grey tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_whopper_bvm.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -48.34,
+    -38.16,
+    8.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between the tub's ribs; the screwed lid presses on it from above",
+   "rotates_with": "fixed"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_plate_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    11.13,
+    -0.5185,
+    17.81
+   ],
+   "dir": [
+    0.0,
+    -0.7982,
+    -0.6024
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "arm",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    50.96,
+    -46.45,
+    17.55
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_plate_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -11.13,
+    -0.5185,
+    17.81
+   ],
+   "dir": [
+    0.0,
+    -0.7982,
+    -0.6024
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "arm",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    35.96,
+    -46.45,
+    17.55
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_rri",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    29.79,
+    -47.7,
+    14.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_rro",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    56.18,
+    -47.49,
+    14.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_rf",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    66.67,
+    -22.79,
+    14.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hook_ri",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    38.8,
+    -10.92,
+    16.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hook_r",
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.8,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hook_ro",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    53.95,
+    -1.7,
+    14.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hook_r"
+   ],
+   "threads_into": "ramp_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lug_r",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    32.33,
+    -2.76,
+    9.75
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "carrier_r"
+   ],
+   "threads_into": "tub",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 4.66,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_fork_r0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    23.01,
+    19.08,
+    3.07
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "carrier_r",
+    "fork_r"
+   ],
+   "threads_into": "carrier_r",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 5.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_fork_r1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    23.01,
+    26.08,
+    3.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "carrier_r",
+    "fork_r"
+   ],
+   "threads_into": "carrier_r",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 5.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_lri",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -29.79,
+    -47.7,
+    14.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_lro",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -56.18,
+    -47.49,
+    14.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lid_lf",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -66.67,
+    -22.79,
+    14.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hook_li",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -38.8,
+    -10.92,
+    16.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hook_l",
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.8,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hook_lo",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -53.95,
+    -1.7,
+    14.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hook_l"
+   ],
+   "threads_into": "ramp_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_lug_l",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -32.33,
+    -2.76,
+    9.75
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "carrier_l"
+   ],
+   "threads_into": "tub",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 4.66,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_fork_l0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -23.01,
+    19.08,
+    3.07
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "carrier_l",
+    "fork_l"
+   ],
+   "threads_into": "carrier_l",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 5.2,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_fork_l1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -23.01,
+    26.08,
+    3.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "carrier_l",
+    "fork_l"
+   ],
+   "threads_into": "carrier_l",
+   "tool": "ph1",
+   "removable": true,
+   "head": "pan",
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "pan",
+    "head_std": "ISO 7045",
+    "head_dk": 4.0,
+    "head_k": 1.6,
+    "grip": 5.2,
+    "pilot_d": 1.6
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "hinge_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "2 mm pin pressed through both hinge towers, which carry the lifting load on two sides",
+   "interference_mm": 0.06,
+   "mechanical_key": true
+  },
+  {
+   "a": "arm",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "the arm's two ears turn on the pin with 0.12 mm clearance per side"
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn hub on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "both servo ears drop into slotted posts that take the push along X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack sits between the centre wall, the front wall bosses, the gearbox and the stop wall"
+  },
+  {
+   "a": "battery",
+   "b": "lid_r",
+   "method": "interlock",
+   "reason": "the screwed lid sits 0.2 mm above the pack and keeps it down"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board rests on two end posts whose lips locate it in X and Y"
+  },
+  {
+   "a": "rx_esc",
+   "b": "lid_l",
+   "method": "interlock",
+   "reason": "the screwed lid sits 0.15 mm above the board and keeps it on its posts"
+  },
+  {
+   "a": "carrier_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "a key on the carrier's back sits in a slot of the bar's front face, so the single screw only clamps",
+   "mechanical_key": true
+  },
+  {
+   "a": "fork_r",
+   "b": "carrier_r",
+   "method": "interlock",
+   "reason": "fork is clamped between the carrier's two cheeks by two cross screws through its own holes",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the wheel-well wall, a rear post, a front wall and an end stop",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "lid_r",
+   "method": "interlock",
+   "reason": "the lid sits 0.15 mm above the gearbox and is held by four M2 screws, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "carrier_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "a key on the carrier's back sits in a slot of the bar's front face, so the single screw only clamps",
+   "mechanical_key": true
+  },
+  {
+   "a": "fork_l",
+   "b": "carrier_l",
+   "method": "interlock",
+   "reason": "fork is clamped between the carrier's two cheeks by two cross screws through its own holes",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the wheel-well wall, a rear post, a front wall and an end stop",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "lid_l",
+   "method": "interlock",
+   "reason": "the lid sits 0.15 mm above the gearbox and is held by four M2 screws, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "horn",
+   "b": "arm",
+   "max_depth_mm": 14.0,
+   "reason": "the horn pushes the arm's leg: it only turns while it lifts the arm, but the sweep turns the horn with the arm held down"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hinge_pin",
+   "b": "tub",
+   "max_depth_mm": 0.1,
+   "reason": "pin pressed into the towers"
+  }
  ]
 }
