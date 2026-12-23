@@ -10,6 +10,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
         sys.path.insert(0, _p)
 
 from griffin import params as P  # noqa: E402
+from griffin.parts import host  # noqa: E402
 from griffin.screws import SIDES, table, tool  # noqa: E402
 
 WHITE, FROST, ORANGE, BLACK, STEEL, PURPLE, RED = "#ece6ee", "#f4f4ee", "#f58220", "#1c1d20", "#a9b0b2", "#b0309c", "#c22536"
@@ -48,14 +49,18 @@ AXLE = (0, P.AXIS_Y, P.AXIS_Z)
 ROTOR = {"rotates_with": "beater", "parent": "beater"}      # rotor parts are drawn in the beater's own frame
 
 # ---- body and pods
-made("body", "structure", "nylon", "fdm", WHITE, "one-piece white tub; its side walls run forward as the two weapon cheeks", print_orientation="+z")
-made("lid", "armor", "nylon", "fdm", FROST, "white lid, four socket screws, hole for the red power link", print_orientation="+z", solid_fraction=1.0)
+made("body", "structure", "asa", "fdm", WHITE, "white tub: floor and walls, open slots for the gearmotors", print_orientation="+z")
 for s, n in SIDES:
-    made(f"pod_{n}", "armor", "nylon", "fdm", ORANGE, "orange wheel guard and cheek armour, hollow from below, skid leg at the nose", print_orientation="-z")
+    made(f"cheek_{n}", "structure", "asa", "fdm", WHITE, "white weapon cheek, printed flat; its tongue runs through the front wall and bolts inside the tub",
+         print_orientation="+x" if s > 0 else "-x", solid_fraction=1.0)
+    connect(f"cheek_{n}", "body", "interlock", "tongue slides through a slot in the front wall and lies flat on the tub's side wall, three screws clamp it")
+made("lid", "structure", "asa", "fdm", FROST, "white lid with a sloped tail over the back, four socket screws, hole for the red power link, two shutter tabs over the motor slots", print_orientation="-z", solid_fraction=1.0)
+for s, n in SIDES:
+    made(f"pod_{n}", "armor", "asa", "fdm", ORANGE, "orange wheel guard and cheek armour, hollow from below, skid leg at the nose", print_orientation="+y")
 
 # ---- weapon
-made("beater", "weapon", "steel", "waterjet", STEEL, "two-bar beater cut from one 7.6 mm steel plate: two striking bars, two cross webs, one window",
-     secondary_ops=["chamfer", "drilled"], at=r4(AXLE), rot=[P.BEATER_POSE, 0, 0], rotates_with="beater",
+made("beater", "weapon", "steel", "cnc", STEEL, "two-bar beater milled from one steel block: two striking bars, two cross webs, one window",
+     at=r4(AXLE), rot=[P.BEATER_POSE, 0, 0], rotates_with="beater",
      weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator",
              "supported_both_ends": True},
      joint=spin("beater", AXLE))
@@ -64,43 +69,44 @@ for id, kind, color, label, stock in (
         ("spacer", "other", BLACK, "black collar between the beater and the bearing's inner race", None)):
     made(id, kind, "steel" if kind == "shaft" else "aluminium", "turned", color, label)
     parts[-1].update(ROTOR)
-made("bearing", "bearing", "steel", "cots", STEEL, "684 ball bearing pressed in the left cheek", stock="684ZZ 4 x 9 x 4", designation="684ZZ")
+parts[-1]["volume_mm3"] = round(math.pi * (P.SPACER_R ** 2 - (P.AXLE_R + P.GAP) ** 2) * (P.BEATER_X0 + P.CHEEK_IN - 2 * P.GAP), 1)
+made("bearing", "bearing", "steel", "cots", STEEL, "MR84 ball bearing pressed in the left cheek", stock="MR84 4 x 8 x 3", designation="MR84")
 cots("wmotor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", (P.WMOTOR_X, *AXLE[1:]), (0, 180, 0), color=PURPLE, exposed=True, exposed_reason=SEEN)
 cots("wmotor_bell", "other", "bbb_be1806_2300kv__bell", (P.WMOTOR_X, 0, 0), (45, 180, 0), color=PURPLE, role="rotor", exposed=True, exposed_reason=SEEN)
 parts[-1].update(ROTOR)
+connect("beater", "wmotor_bell", "screw", "two M2 screws clamp the near web flat on the bell's end face")
 connect("axle", "beater", "press_fit", "stub's end is threaded into the web and locked with Loctite 638", interference_mm=0.05)
 connect("axle", "spacer", "press_fit", "collar clamped between the web and the bearing's inner race by the stub", interference_mm=0.05)
 connect("axle", "bearing", "shaft", "4 mm journal in the inner race, held by the stub's head outside and the collar inside")
-connect("bearing", "body", "press_fit", "outer race pressed in the left cheek from outside, the pod behind it", interference_mm=0.05)
+connect("bearing", "cheek_l", "press_fit", "outer race pressed into the left cheek from the weapon side against a lip; the collar on the stub keeps it in", interference_mm=0.05)
 
 # ---- drive
 for s, n in SIDES:
     turn = (0, 0, 0 if s > 0 else 180)
     cots(f"drive_{n}", "motor", "bbb_n10_1000rpm", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), turn)
-    made(f"hub_{n}", "wheel", "nylon", "fdm", ORANGE, "printed wheel hub, D-bore", print_orientation="+x", rotates_with=f"hub_{n}",
+    made(f"hub_{n}", "other", "asa", "fdm", ORANGE, "printed wheel hub, D-bore", print_orientation="+x", rotates_with=f"hub_{n}", role="hub",
          joint=spin(f"hub_{n}", (0, P.WHEEL_Y, P.WHEEL_R)))
-    made(f"tyre_{n}", "tyre", "rubber", "molded", BLACK, "ribbed rubber tyre (timing belt turned inside out)", tyre_of=f"hub_{n}", parent=f"hub_{n}")
+    made(f"wheel_{n}", "wheel", "tpu", "fdm", BLACK, "ribbed soft tyre stretched over the hub", print_orientation="+x", tyre_of=f"hub_{n}",
+         parent=f"hub_{n}", solid_fraction=1.0)
     parts[-1]["rotates_with"] = f"hub_{n}"
     connect(f"hub_{n}", f"drive_{n}", "press_fit", "D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
             interference_mm=0.05, mechanical_key=True)
-    connect(f"tyre_{n}", f"hub_{n}", "glue", "rubber belt bonded round the rim with contact adhesive over its whole width")
-    overlap(f"drive_{n}", f"hub_{n}", 0.4, "the catalogue draws the motor's D-shaft fixed; it turns with the hub")
+    connect(f"wheel_{n}", f"hub_{n}", "press_fit", "tyre printed 1 mm undersize and stretched over the rim, bonded with contact adhesive", interference_mm=0.3)
+    overlap(f"drive_{n}", f"hub_{n}", 0.6, "the catalogue draws the motor's D-shaft fixed; it turns with the hub")
 
 # ---- electronics
-cots("battery", "battery", "tattu_2s_300_75c_hv", (*P.BAT["at"], P.IN_Z + P.BAT["size"][2] / 2), retained="strap",
+cots("battery", "battery", "tattu_2s_300_75c_hv", (*P.BAT["at"], P.IN_Z + P.PAD + P.BAT["size"][2] / 2), retained="strap",
      retained_reason="hook-and-loop strap round the pack through the floor ribs" + EXPIRES)
 connect("battery", "body", "velcro", "hook-and-loop patch under the pack, printed ribs on all sides take the side loads", mechanical_key=True)
-cots("rx", "esc", "bbb_malenki_nano", (*P.RX["at"], P.IN_Z + P.RX["size"][2] / 2), retained="adhesive",
+cots("rx", "esc", "bbb_malenki_nano", (*P.RX["at"], P.IN_Z + P.PAD + P.RX["size"][2] / 2), retained="adhesive",
      retained_reason="bonded flat to the floor with neutral-cure silicone" + EXPIRES)
 connect("rx", "body", "tape", "foam pad on the floor between printed ribs; the board weighs 2.3 g", mechanical_key=True)
-cots("wesc", "esc", "bbb_ant_esc", (*P.WESC["at"], P.IN_Z + P.WESC["size"][2] / 2), retained="adhesive",
+cots("wesc", "esc", "bbb_ant_esc", (*P.WESC["at"], P.IN_Z + P.PAD + P.WESC["size"][2] / 2), retained="adhesive",
      retained_reason="bonded flat to the floor with neutral-cure silicone" + EXPIRES)
 connect("wesc", "body", "tape", "foam pad on the floor between printed ribs; the board weighs 3 g", mechanical_key=True)
-lx, ly = P.LINK["at"]
-lz = P.LINK["z0"]
-made("link", "switch", "abs", "molded", RED, "ON / OFF removable power link: red JST-RCY pair through the lid, pull to switch off", tool_free=True, marked=True,
-     off_dir=[0, 0, 1], retained="press_fit", ports={"in": [lx, ly - 2, lz - 0.5], "out": [lx, ly + 2, lz - 0.5]})
-connect("link", "lid", "glue", "socket half bonded in the lid's hole with hot glue; only the plug half pulls out", mechanical_key=True)
+cots("link", "switch", "link_jst_rcy", (*P.LINK["at"], P.LINK["z"]), tool_free=True, marked=True, off_dir=[0, 0, 1], retained="press_fit",
+     label="ON / OFF removable power link in the lid, pull the red plug to switch off")
+connect("link", "lid", "press_fit", "socket half pushed into the lid's hole and sealed with hot glue; only the plug half pulls out", interference_mm=0.05)
 
 fasteners = []
 for fid, f in table().items():
@@ -110,9 +116,12 @@ for fid, f in table().items():
         d = f["axis"]
         at = [a + v * (f["grip"] + rec.hole["insert_len"] / 2) for a, v in zip(f["at"], d)]
         cots(f["thread"], "insert", "heatset_m2", at, (0, math.degrees(math.atan2(d[0], d[2])), 0), retained="press_fit")
+        connect(f["thread"], host(f["thread"]), "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
 
 yb = P.AXIS_Y - P.WMOTOR_LEAD
-xo = P.BODY_X - P.LEAD_D / 2
+zl = P.LEAD_Z
+xo = (P.CHEEK_IN + P.LEAD_SKIN + P.TONGUE_X1) / 2
+yw = sum(P.LEAD_IN_Y) / 2
 PHASE_OK = "the motor's own leads leave its base behind the bell skirt, as sold, and turn at once into the slot through the cheek" + EXPIRES
 wires = [
     ("w_bat_link", "battery.jst_ph", "link.in", 22, "power", {}),
@@ -122,14 +131,13 @@ wires = [
     ("w_m_r", "rx.m1", "drive_r.terminals", 28, "motor", {}),
     ("w_m_l", "rx.m2", "drive_l.terminals", 28, "motor", {}),
     ("w_phase", "wesc.motor", "wmotor_stator.phases", 24, "motor",
-     {"count": 3, "rotor_ok": PHASE_OK, "via": [r4((P.IN_X - 2, P.LEAD_IN_Y + P.LEAD_H / 2, P.LEAD_Z)), r4((xo, P.LEAD_IN_Y + P.LEAD_H / 2, P.LEAD_Z)),
-                                               r4((xo, yb - P.LEAD_H / 2, P.LEAD_Z))]}),
+     {"count": 3, "rotor_ok": PHASE_OK, "via": [r4((P.CHEEK_IN - 2, yw, zl)), r4((xo, yw, zl)), r4((xo, yb - P.LEAD_H / 2, zl))]}),
 ]
 wires = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 10, **kw} for i, a, b, g, k, kw in wires]
 
 spec = {
     "name": "beater griffin", "profile": "aws2025", "robot_type": "drum", "locomotion": "roller", "generator": "make_spec.py",
-    "can_run_inverted": True,
+    "can_run_inverted": False,
     "proven_design": {"robot": "Beater Griffin (AWS 67, AWS 70)", "source": "AWS wiki photos, reference/"},
     "reference_copy": {"robot": "Beater Griffin", "source": "AWS wiki photos aws67 and aws70"},
     "reference": [{"image": "reference/beater_griffin.aws67.webp", "mask": "reference/beater_griffin.aws67_mask.png", "view": "iso", "approximate": True}],
