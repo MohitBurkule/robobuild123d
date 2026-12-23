@@ -92,7 +92,7 @@ for name, front in (("front", True), ("rear", False)):
     a, b = lip_point(front, 0, 0, 0), lip_point(front, 0, 0, 1)
     normal = [v - u for u, v in zip(a, b)]
     for s, sx in (("r", 1), ("l", -1)):
-        screw(f"scr_lip_{name}_{s}", P.LIP_SCREW_L, lip_point(front, sx * P.LIP_SCREW_X, -P.lip_in(front)[1], low), normal, [f"lip_{name}"], 0.0)
+        screw(f"scr_lip_{name}_{s}", P.LIP_SCREW_L, lip_point(front, sx * P.LIP_SCREW_X, -P.lip_in(front)[1], low), normal, ["chassis", f"lip_{name}"], 0.0)
         fasteners[-1]["reason"] = "thread-forming screw bites the print on both sides of the slot and pins the sheet between them"
 
 connections += [
@@ -123,7 +123,13 @@ cross = [[P.ESC_X, sy * LANE_Y, UNDER] for sy in (-1, 1)]
 wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 28, cross)
 wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 28, cross[::-1])
 
+teardown = [{"parts": [f"motor_{s}{e}", f"hub_{s}{e}"], "dir": [0, 0, 1]} for s in "rl" for e in "fb"]      # motor lifts out with its wheel
+for name, front in (("front", True), ("rear", False)):
+    a, b = lip_point(front, 0, 0, 0), lip_point(front, 0, 1, 0)
+    teardown.append({"parts": [f"lip_{name}"], "dir": r3(v - u for u, v in zip(a, b))})             # out along its slot
+
 spec = {
+    "teardown": teardown,
     "name": "Termite Cluster (Defiant)", "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "cluster": 2,
     "generator": "make_spec.py", "can_run_inverted": True,
     "reference_copy": {"robot": "Termite Cluster, bot Defiant", "source": "AWS fan wiki photos aws68, aws69"},
