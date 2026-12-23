@@ -37,8 +37,10 @@ def pocket():
     rib = span(P.RIB_X, x1 + 1, P.RIB_Y - P.WALL / 2, P.RIB_Y + P.WALL / 2, P.GROUND, P.RIB_Z)
     half_w, reach = P.WHEEL_W / 2 + 0.9, P.WHEEL_R + 0.8
     for y in (P.REAR_Y, P.FRONT_Y):
+        room += span(x0, P.WHEEL_X, y - 6.4, y + 6.4, 0, P.FLOOR + 1)            # belt pulley
         room += span(P.WHEEL_X - half_w, P.WHEEL_X + half_w, y - reach, y + reach, 0, P.FLOOR + 1)
-    return room - rib
+    room -= rib
+    return room + span(P.BELT_X - 0.9, P.BELT_X + 0.9, P.REAR_Y, P.FRONT_Y, P.FLOOR - 0.5, P.FLOOR + 1)       # lower belt run
 
 
 def servo_posts():
@@ -49,8 +51,8 @@ def servo_posts():
     seat = P.C[1] - P.SERVO_WID / 2 - P.FIT
     x0, x1 = ear0 - P.WALL, ear1 + P.WALL
     low = P.A[1] - (end1 + P.WALL - P.A[0]) * (P.A[1] - P.B[1]) / (P.B[0] - P.A[0]) - P.LINK_R - 1.6   # under the link bar
-    rear = span(x0, x1, P.REAR + 0.5, case0, P.GROUND, TOP - 0.8)
-    fore = span(x0, x1, case1, end1 + P.WALL, P.GROUND, TOP - 2.2)
+    rear = span(x0, x1, P.REAR + P.WALL - 0.3, case0, P.FLOOR - 0.3, TOP - 0.8)
+    fore = span(x0, x1, case1, end1 + P.WALL, P.FLOOR - 0.3, TOP - 2.2)
     slot = span(ear0, ear1, end0, end1, seat, BIG)
     link_room = span(0, P.LINK_X[1] + 0.8, case1 - 1, BIG, low, BIG)
     return rear + fore, slot + link_room

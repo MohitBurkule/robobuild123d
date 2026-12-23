@@ -7,13 +7,15 @@ import math
 
 FIT, RUN, SLIDE = 0.1, 0.4, 0.2         # touching, running and drop-in gaps
 WALL, FLOOR_T, WALL_OUT = 1.6, 1.4, 1.8
-BLEND, BLEND_UP = 0.6, 0.8
+BLEND, BLEND_UP = 0.4, 0.6
 
 # ---------------------------------------------------------------- drive
 WHEEL_R, WHEEL_W, HUB_R = 8.4, 8.8, 5.4
 AXLE_Z = WHEEL_R
 REAR_Y, FRONT_Y = -15.0, 13.7
 WHEEL_X = 40.2
+PULLEY_X0 = 31.1                         # inner face of the belt pulley
+BELT_X = (PULLEY_X0 + WHEEL_X - WHEEL_W / 2) / 2
 MOTOR = "n10_2200rpm_6v"
 MOTOR_FACE, MOTOR_TAIL, SHAFT_END = 10.55, -11.55, 19.55      # along the motor's own axis
 MOTOR_HALF_Y, MOTOR_HALF_Z = 6.0, 5.0
@@ -46,17 +48,19 @@ PLATE_SCREWS = ((25.6, 48.2), (25.6, 35.1))      # x, distance up the slope; mir
 TAN, COS, SIN = (f(math.radians(PLATE_DEG)) for f in (math.tan, math.cos, math.sin))
 
 # ---------------------------------------------------------------- four-bar lift: lid pivot A, servo axis C, bracket pins B, D
-A, B = (-6.0, 33.0), (13.0, 17.5)
+A, B = (-6.0, 33.3), (13.0, 17.6)
 C, D = (-6.0, 19.6), (2.0, 6.3)
 ARM_RANGE = 50.0
 LINK_X = (2.5, 5.5)
-LINK_R, LINK_HALF = 2.6, 2.1
+LINK_R = 2.1
 ARM_X = (-3.2, -0.6)
 ARM_R, PIN_BOSS = 3.6, 2.6
-LUG_A, LUG_A_THIN = (-2.2, 2.1), (-0.2, 2.1)     # by the link, by the arm
-LUG_R, LUG_E = (5.9, 8.2), (-7.9, -3.6)
+LUG_A, LUG_A_THIN = (-2.4, 2.1), (-0.2, 2.1)     # by the link, by the arm
+LUG_R, LUG_E = (5.9, 7.7), (-7.9, -3.6)
 LUG_B_R = 3.0
-RIB_HALF, RIB_DEPTH, RIB_V = 2.9, 5.5, (30.0, 52.4)
+ELBOW, ELBOW_R = (14.5, 15.0), 2.3         # rear lug E runs D - elbow - web, under the battery's corner
+NUT_IN = {"lid": 0.5, "link": 0.35, "arm": 0.0}      # how deep each pivot nut sits below its lug's face
+RIB_HALF, RIB_DEPTH, RIB_V = 2.7, 5.5, (30.0, 52.4)
 WEB_V, WEB_T = (28.5, 34.4), 4.0
 
 # ---------------------------------------------------------------- servo, battery, electronics
@@ -68,12 +72,12 @@ SERVO_X = SERVO_FRONT_X + SERVO_H / 2
 SERVO_Y = C[0] + SHAFT_OFF - SERVO_L / 2
 EAR_X = SERVO_X - EAR_LOCAL
 BATTERY, BATTERY_SIZE = "lipo_2s_180", (18.0, 28.0, 10.0)
-BATTERY_AT = (-15.4, -12.2, 19.8)
+BATTERY_AT = (-16.2, -13.4, 19.8)
 ESC, ESC_SIZE = "malenki_nano", (23.0, 16.0, 5.0)
-ESC_AT = (-0.5, 17.6, FLOOR + 2.55)
+ESC_AT = (-0.5, 18.6, FLOOR + 2.55)
 SWITCH, SWITCH_AT = "switch_slide_12x4", (-14.0, REAR + 2.0, 8.0)
 TRAY_T, TRAY_LIP = 1.0, 3.0
-FIN_X, FIN_Y = 5.4, (-20.0, -11.0)
+FIN_X, FIN_Y = 6.4, (-20.0, -11.0)
 
 # ---------------------------------------------------------------- lid
 LID_T = 1.8
@@ -84,7 +88,9 @@ KNUCKLES = ((8.5, 12.0), (-4.5, -1.0))
 KNUCKLE_R = 3.2
 NOTCH_Y = -9.4
 LID_SCREW = (27.4, -11.5)
-SIDE_SCREW = (-25.4, 22.4)               # y, z of the button screw high in each wheel tray
+SIDE_SCREW = (-25.4, 22.4)               # y, z of the button screw high in the right wheel tray (photo)
+SIDE_SCREW_L = (-24.2, 22.4)             # left one: a heat-set insert, the battery leaves no depth for a plastic thread
+NUT_T, INSERT_L, INSERT_R = 1.6, 3.0, 1.6
 
 
 def under(y, gap=0.0):

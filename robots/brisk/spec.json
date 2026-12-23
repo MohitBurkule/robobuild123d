@@ -132,11 +132,11 @@
     ],
     "pivot": [
      0.0,
-     -60.0821,
-     56.0417
+     -63.6405,
+     58.4394
     ],
     "min": 0,
-    "max": 9.46,
+    "max": 8.98,
     "default": 0
    },
    "rotates_with": "flipper",
@@ -144,7 +144,7 @@
    "weapon": {
     "kind": "flipper",
     "motor": "servo",
-    "reduction": 5.29
+    "reduction": 5.57
    }
   },
   {
@@ -171,7 +171,7 @@
      "part": "bracket"
     }
    },
-   "print_orientation": "+x",
+   "print_orientation": "-z",
    "solid_fraction": 1.0,
    "parent": "flipper"
   },
@@ -256,10 +256,10 @@
     "pivot": [
      0.0,
      -6.0,
-     33.0
+     33.3
     ],
     "min": 0,
-    "max": 32.26,
+    "max": 32.01,
     "default": 0
    },
    "rotates_with": "link"
@@ -502,7 +502,7 @@
      "id_mm": 26.0,
      "cs_mm": 1.0
     },
-    "length_mm": 86.52,
+    "length_mm": 81.68,
     "width_mm": 1.0
    }
   },
@@ -727,7 +727,7 @@
      "id_mm": 26.0,
      "cs_mm": 1.0
     },
-    "length_mm": 86.52,
+    "length_mm": 81.68,
     "width_mm": 1.0
    }
   },
@@ -736,8 +736,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -15.4,
-    -12.2,
+    -16.2,
+    -13.4,
     19.8
    ],
    "rot": [
@@ -754,7 +754,7 @@
    "catalog": "malenki_nano",
    "at": [
     -0.5,
-    17.6,
+    18.6,
     5.85
    ],
    "rot": [
@@ -783,12 +783,85 @@
    "marked": true,
    "label": "POWER ON/OFF",
    "off_dir": [
-    -1,
     0,
+    -1,
     0
    ],
    "retained": "press_fit",
    "retained_reason": "body pressed into the rear wall window, glue fillet behind it"
+  },
+  {
+   "id": "insert_lid",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "parent": "lid",
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "press_fit",
+   "at": [
+    -27.2,
+    -24.2,
+    22.4
+   ]
+  },
+  {
+   "id": "nut_lid",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -3.2,
+    -6.0,
+    33.3
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "lid",
+   "retained": "press_fit",
+   "retained_reason": "pressed into a hex pocket"
+  },
+  {
+   "id": "nut_link",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -1.25,
+    13.0,
+    17.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "bracket",
+   "retained": "press_fit",
+   "retained_reason": "pressed into a hex pocket",
+   "rotates_with": "flipper"
+  },
+  {
+   "id": "nut_arm",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -7.1,
+    2.0,
+    6.3
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "bracket",
+   "retained": "press_fit",
+   "retained_reason": "pressed into a hex pocket",
+   "rotates_with": "flipper"
   }
  ],
  "fasteners": [
@@ -983,44 +1056,6 @@
    "material": "steel"
   },
   {
-   "id": "lid_side_r",
-   "designation": "M2x6",
-   "at": [
-    30.5,
-    -25.4,
-    22.4
-   ],
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "tub"
-   ],
-   "threads_into": "lid",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.8,
-    "tap_d": 1.6,
-    "thread_depth": 4.7
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "material": "steel"
-  },
-  {
    "id": "lid_l",
    "designation": "M2x8",
    "at": [
@@ -1059,15 +1094,15 @@
    "material": "steel"
   },
   {
-   "id": "lid_side_l",
-   "designation": "M2x6",
+   "id": "lid_side_r",
+   "designation": "M2x8",
    "at": [
-    -30.5,
+    30.5,
     -25.4,
     22.4
    ],
    "dir": [
-    1.0,
+    -1.0,
     0.0,
     0.0
    ],
@@ -1078,7 +1113,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1090,7 +1125,46 @@
     "cbore_depth": 0.0,
     "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 4.7
+    "thread_depth": 6.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "lid_side_l",
+   "designation": "M2x5",
+   "at": [
+    -30.5,
+    -24.2,
+    22.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "insert_lid",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1102,7 +1176,7 @@
    "at": [
     12.0,
     -6.0,
-    33.0
+    33.3
    ],
    "dir": [
     -1.0,
@@ -1113,7 +1187,7 @@
     "lid",
     "link"
    ],
-   "threads_into": "lid",
+   "threads_into": "nut_lid",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1123,26 +1197,32 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "nut",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 13.0,
-    "tap_d": 1.6,
-    "thread_depth": 3.5
+    "grip": 14.4,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 14.4,
+    "nut_fit": "press",
+    "nut_entry": "axial"
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "steel",
-   "reason": "hinge pin of the four-bar: the link turns on it, the thread is in the far clevis ear"
+   "reason": "hinge pin of the four-bar: the link turns on it, its nut is pressed into the far clevis ear"
   },
   {
    "id": "pivot_link",
    "designation": "M2x10",
    "at": [
-    8.2,
+    7.7,
     13.0,
-    17.5
+    17.6
    ],
    "dir": [
     -1.0,
@@ -1153,7 +1233,7 @@
     "bracket",
     "link"
    ],
-   "threads_into": "bracket",
+   "threads_into": "nut_link",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1163,18 +1243,31 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "nut",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 6.1,
-    "tap_d": 1.6,
-    "thread_depth": 4.4
+    "grip": 8.15,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 8.15,
+    "nut_fit": "press",
+    "nut_entry": "axial"
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "steel",
-   "reason": "hinge pin of the four-bar: the link turns on it, the thread is in the far lug"
+   "access_before": [
+    "tub",
+    "battery",
+    "tray",
+    "flipper",
+    "lid"
+   ],
+   "reason": "hinge pin of the four-bar: the link turns on it, its nut is pressed into the far lug"
   },
   {
    "id": "pivot_arm",
@@ -1193,7 +1286,7 @@
     "bracket",
     "arm"
    ],
-   "threads_into": "bracket",
+   "threads_into": "nut_arm",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1203,18 +1296,31 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "nut",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.7,
-    "tap_d": 1.6,
-    "thread_depth": 4.8
+    "grip": 8.4,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_pocket_af": 4.05,
+    "nut_z": 8.4,
+    "nut_fit": "press",
+    "nut_entry": "axial"
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "steel",
-   "reason": "hinge pin of the four-bar: the arm turns on it, the thread is in the far lug"
+   "access_before": [
+    "tub",
+    "battery",
+    "tray",
+    "flipper",
+    "lid"
+   ],
+   "reason": "hinge pin of the four-bar: the arm turns on it, its nut is pressed into the far lug"
   },
   {
    "id": "horn_screw",
@@ -1251,6 +1357,14 @@
    "tool": "hex1.3",
    "removable": true,
    "material": "steel",
+   "access_before": [
+    "tub",
+    "battery",
+    "tray",
+    "flipper",
+    "lid",
+    "bracket"
+   ],
    "reason": "centre screw supplied with the servo, into its own output shaft: the catalogue solid has no bore there"
   }
  ],
@@ -1445,6 +1559,18 @@
    "b": "arm",
    "max_depth_mm": 6.0,
    "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+  },
+  {
+   "a": "nut_link",
+   "b": "arm",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
+  },
+  {
+   "a": "nut_arm",
+   "b": "arm",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: both parts move together about the shared pivot screw; the sweep turns one with the other held still"
   }
  ],
  "wires": [
@@ -1470,7 +1596,19 @@
    "to": "motor_l.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -13.5,
+     2.0,
+     5.5
+    ],
+    [
+     -10.5,
+     -5.5,
+     5.5
+    ]
+   ]
   },
   {
    "id": "w_m_r",
@@ -1486,7 +1624,8 @@
    "to": "servo.signal",
    "awg": 28,
    "kind": "signal",
-   "slack_mm": 10
+   "slack_mm": 10,
+   "connector": "3-pin servo plug"
   }
  ],
  "teardown": [
@@ -1495,12 +1634,27 @@
     "servo",
     "arm",
     "bracket",
-    "link"
+    "link",
+    "nut_link",
+    "nut_arm"
    ],
    "dir": [
     0,
     0,
     1
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "lift",
+   "root": "servo",
+   "parts": [
+    "arm",
+    "bracket",
+    "link",
+    "nut_link",
+    "nut_arm"
    ]
   }
  ],

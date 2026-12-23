@@ -6,8 +6,8 @@ import build123d as bd
 from . import params as P
 from .shapes import one, rod_x, span
 
-PULLEY = (P.BODY_X + 0.6 - P.WHEEL_X, -P.WHEEL_W / 2)     # inner and outer face of the pulley flange
-BELT_X = sum(PULLEY) / 2
+PULLEY = (P.PULLEY_X0 - P.WHEEL_X, -P.WHEEL_W / 2)        # inner and outer face of the pulley flange
+BELT_X = P.BELT_X - P.WHEEL_X
 
 
 def tyre():
@@ -16,15 +16,16 @@ def tyre():
     return one(bd.revolve(bd.Plane.XY * bd.make_face(bd.Polyline(*pts, close=True)), bd.Axis.X))
 
 
-def hub(rear):
-    """Hub and belt pulley in one print: D bore on the motor shaft (rear) or a plain bore on the 2 mm axle pin (front)."""
+def hub(rear, flat=-1):
+    """Hub and belt pulley in one print: D bore on the motor shaft (rear) or a plain bore on the 2 mm axle pin (front).
+    `flat` is the Y side of the motor shaft's flat."""
     r = P.pulley_r()
     body = rod_x(P.HUB_R + 0.05, -P.WHEEL_W / 2, P.WHEEL_W / 2) + rod_x(r + 1.0, *PULLEY)
     groove = rod_x(20, BELT_X - 0.6, BELT_X + 0.6) - rod_x(r, BELT_X - 1, BELT_X + 1) + bd.Pos(BELT_X, 0, 0) * bd.Rot(0, 90, 0) * bd.Torus(r, 0.55)
     body -= groove
     if rear:
         depth = P.SHAFT_END + motor_x_local() + 0.4
-        bore = rod_x(P.SHAFT_R - 0.02, PULLEY[0] - 1, depth) - span(-50, 50, P.SHAFT_FLAT - 0.02, 5, -5, 5)
+        bore = rod_x(P.SHAFT_R, PULLEY[0] - 1, depth) - span(-50, 50, *sorted((flat * (P.SHAFT_FLAT + 0.03), flat * 5)), -5, 5)
         body -= bore
     else:
         body += rod_x(2.6, P.WHEEL_W / 2, P.TRAY_IN - P.RUN - P.WHEEL_X)

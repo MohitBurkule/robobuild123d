@@ -3,7 +3,7 @@ import build123d as bd
 
 from . import params as P
 from .screws import drill
-from .shapes import bar, both, front, on_plate, one, rod_x, side, slope, soften, span
+from .shapes import bar, both, front, on_plate, one, plate_point, rod_x, side, slope, soften, span
 
 BIG = 80.0
 
@@ -24,9 +24,11 @@ def lid():
         body += rod_x(P.KNUCKLE_R, x0, x1, ky, kz) + side([(ky - P.KNUCKLE_R, kz), (ky + P.KNUCKLE_R, kz), (y1, P.LID_TOP - 1), (y1, P.DECK_Z + 1),
                                                          (ky - P.KNUCKLE_R - 1.5, P.DECK_Z + 1), (ky - P.KNUCKLE_R - 1.5, P.LID_TOP - 1)], x0, x1)
     body -= span(P.KNUCKLES[1][1], P.KNUCKLES[0][0], P.NOTCH_Y, y1 + 1, 0, BIG)
-    lug_y = (P.REAR + P.WALL + 0.3, P.SIDE_SCREW[0] + 1.9)
-    roof = P.LID_TOP - t - drop * (P.LID_FLAT_Y - lug_y[0]) + 0.6
-    body += both(span(P.BAY_X - 4.6, P.BAY_X - P.SLIDE, *lug_y, P.SIDE_SCREW[1] - 2.4, roof))
+    back = P.REAR + P.WALL + 0.3
+    roof = P.LID_TOP - t - drop * (P.LID_FLAT_Y - back) + 0.6
+    body += span(P.BAY_X - 6.6, P.BAY_X - P.SLIDE, back, P.SIDE_SCREW[0] + 1.6, P.SIDE_SCREW[1] - 2.4, roof)
+    y, z = P.SIDE_SCREW_L
+    body += span(-P.BAY_X + P.SLIDE, -P.BAY_X + P.SLIDE + P.INSERT_L + 0.2, y - 3.0, y + 3.0, z - 2.8, roof)
     top = P.LID_TOP - t + 0.5
     servo_top, pack_top = P.C[1] + P.SERVO_WID / 2 + P.FIT, P.BATTERY_AT[2] + P.BATTERY_SIZE[2] / 2 + P.FIT
     for x0, x1, z in ((14.0, 15.6, servo_top), (20.0, 21.6, servo_top), (-12.0, -10.4, pack_top), (-20.0, -18.4, pack_top)):
@@ -55,11 +57,10 @@ def bracket():
     body = both(on_plate(x - P.RIB_HALF, x + P.RIB_HALF, *P.RIB_V, -t - P.RIB_DEPTH, -t))
     v0, v1 = P.WEB_V
     body += on_plate(-x - P.RIB_HALF, x + P.RIB_HALF, v0, v1, -t - P.WEB_T, -t)
-    root = (P.PLATE_FRONT - (v0 + v1) / 2 * P.COS - (t + P.WEB_T / 2) * P.SIN + 0.0, (v0 + v1) / 2 * P.SIN - (t + P.WEB_T / 2) * P.COS)
-    root = (P.PLATE_FRONT - (v0 + v1) / 2 * P.COS - (t + P.WEB_T / 2) * -P.SIN * -1, root[1])
+    root = plate_point(0, (v0 + v1) / 2, -t - P.WEB_T / 2)[1:]
     lugs = bar(P.B, P.LUG_B_R, root, P.WEB_T / 2, *P.LUG_A) + bar(P.B, P.LUG_B_R, root, P.WEB_T / 2, *P.LUG_R)
-    lugs += bar(P.B, P.LUG_B_R, root, P.WEB_T / 2, *P.LUG_E)
-    lugs += bar(P.B, P.LUG_B_R, P.D, P.PIN_BOSS, *P.LUG_A_THIN) + bar(P.B, P.LUG_B_R, P.D, P.PIN_BOSS, *P.LUG_E)
+    lugs += bar(P.B, P.LUG_B_R, P.D, P.PIN_BOSS, *P.LUG_A_THIN)
+    lugs += bar(P.D, P.PIN_BOSS, P.ELBOW, P.ELBOW_R, *P.LUG_E) + bar(P.ELBOW, P.ELBOW_R, root, P.WEB_T / 2, *P.LUG_E)
     body += lugs - on_plate(-BIG, BIG, -BIG, BIG, -t, BIG)
     return one(drill(one(body), "bracket"))
 
@@ -81,10 +82,11 @@ def tray():
     z1 = bz - P.BATTERY_SIZE[2] / 2 - P.FIT
     z0 = z1 - P.TRAY_T
     lip = 1.0
-    shelf = span(-P.BAY_X + P.SLIDE, bx + hx + lip, by - hy - 0.4, by + hy + lip, z0, z1)
-    walls = span(bx - hx - lip, bx + hx + lip, by - hy - 0.4, by + hy + lip, z0, z1 + P.TRAY_LIP) - span(bx - hx, bx + hx, by - hy - 1, by + hy, z1, BIG)
+    shelf = span(-P.BAY_X + P.SLIDE, bx + hx + lip, P.BAY_Y[0] + P.SLIDE, by + hy + lip, z0, z1)
+    walls = span(bx - hx - lip, bx + hx + lip, P.BAY_Y[0] + P.SLIDE, by + hy + lip, z0, z1 + P.TRAY_LIP) - span(bx - hx, bx + hx, by - hy - 1, by + hy, z1, BIG)
     walls -= span(0, bx, by - 5, by + 5, z1 + 0.8, BIG)            # lead exit
-    y0, y1 = P.FIN_Y
-    fin = span(-P.FIN_X, P.FIN_X, y0, y1, P.FLOOR + P.FIT, z1) - span(-P.FIN_X + 1.4, P.FIN_X - 1.4, y0 - 1, y1 + 1, -1, z0)
-    fin += span(bx, P.FIN_X, y0, y1, z0, z1)
+    y0, y1 = P.FIN_Y                                                # H plan: the bars meet the motor tails, clear of their leads
+    low, high, w = P.FLOOR + P.FIT, P.C[1] - P.SERVO_WID / 2 - P.FIT - 0.2, P.WALL
+    fin = span(-w / 2, w / 2, y0, y1, low, high) + span(-P.FIN_X, P.FIN_X, y0, y0 + w, low, high) + span(-P.FIN_X, P.FIN_X, y1 - w, y1, low, high)
+    fin += span(bx, w / 2, y0, y1, z0, z1) + span(-w / 2, w / 2, y0, y1, high - 1, z1)
     return one(soften(shelf + walls + fin))
