@@ -10,7 +10,7 @@ from robot import shapes
 from robot.catalog import find
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
-MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_sb2272mg", "lipo_2s_300_tattu"
+MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_sb2272mg", "tattu_2s_300_75c_hv"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
 
 
@@ -59,7 +59,9 @@ MOTOR_L, MOTOR_W, MOTOR_H = size(MOTOR_ID)
 MOTOR_TOP = AXLE_Z + MOTOR_H / 2
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)            # case length, thickness (stands on this face), height over the spline
 SPLINE_L = find(SERVO_ID).shaft["len"]
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
+_BAT_BOX = shapes.to_solid(find(BATTERY_ID).shape).bounding_box()
+BAT_L, BAT_W, BAT_H = _BAT_BOX.size.X, -2 * _BAT_BOX.min.Y, _BAT_BOX.size.Z    # pouch alone; its lead and plug leave the +Y side
+PLUG_HW, PLUG_Z0 = 4.4, DECK_Z                          # opening for the battery's plug, which points to the rear under the servo
 SERVO_Z0 = DECK_Z + BAT_H + 2 * FIT                   # the servo lies over the battery's rear half and the drive motors
 SERVO_Z = SERVO_Z0 + SERVO_W / 2
 SERVO_TOP = SERVO_Z0 + SERVO_W
@@ -130,7 +132,7 @@ SCOOP_CHEEK = (61.0, 8.5)                             # (half width, z) where th
 
 # ------------------------------------------------------------------------------------------------ body
 FRONT_Y = PIVOT_Y + math.sqrt((SCOOP_R - RUN) ** 2 - (PIVOT_Z - TOP_Z) ** 2)   # lid corner inside the scoop's circle
-SLOT_X0, SLOT_X1, SLOT_Y0 = HORN_X0 - 1.6, ARM_R_X1 + 2.4, SERVO_Y0 - 2.6     # opening of the lid
+SLOT_X0, SLOT_X1, SLOT_Y0 = HORN_X0 - 1.6, ARM_R_X1 + 2.4, SERVO_Y0 - RIB - 3 * FIT     # opening of the lid
 WINDOW_Z = 14.0                                       # front wall height between the arms
 MOTOR_FACE_X = 34.0
 MOTOR_X = MOTOR_FACE_X - find(MOTOR_ID).shaft["at"][0]

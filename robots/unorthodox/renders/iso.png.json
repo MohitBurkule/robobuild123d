@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/unorthodox/spec.json",
- "rendered_at": 1798063331.7226524,
+ "rendered_at": 1798066297.9953194,
  "bodies": [
   "tub",
   "lid",
@@ -38,8 +38,8 @@
  "wires": {
   "w_bat_sw": {
    "from": [
-    -1.2246467991473533e-15,
-    -10.3602,
+    -5.3884459162483544e-15,
+    -44.3602,
     9.6
    ],
    "to": [

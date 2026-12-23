@@ -1,0 +1,1757 @@
+{
+ "name": "Pantherk II",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "wheeled",
+ "can_run_inverted": true,
+ "proven_design": {
+  "robot": "Pantherk II",
+  "source": "AWS 66-68 photos, https://aws.fandom.com/wiki/Pantherk"
+ },
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "pusher"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/pantherk_ii.aws66.webp",
+   "mask": "reference/pantherk_ii.aws66_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/pantherk_ii.aws67.webp",
+   "mask": "reference/pantherk_ii.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/pantherk_ii.aws68.webp",
+   "mask": "reference/pantherk_ii.aws68_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1f78d8",
+   "label": "blue PETG tub: motor cradles, side pods, screw bosses, switch tray",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "lid",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1c1d20",
+   "label": "black lid: motor / battery / ESC hold-down pads, switch slot, two front tabs",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "picture",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "picture"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7d5650",
+   "label": "panther-man picture panel, colour change in the lid print",
+   "fused_with": "lid",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "wedgelets",
+   "kind": "wedge",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "wedgelets"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1f78d8",
+   "label": "screw-on front block with two hollow ramp prongs",
+   "print_orientation": "+y"
+  },
+  {
+   "id": "side_guard",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "side_guard"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1f78d8",
+   "label": "side guard outside the right wheels, bolted to the side pod and the prong lug",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "ins_lid0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.3,
+    -29.8,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.3,
+    -29.8,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.3,
+    29.8,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.3,
+    29.8,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -29.8,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid5",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.3,
+    6.5,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid6",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.3,
+    6.5,
+    7.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set in the lid screw",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_front0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -13.0,
+    33.1,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the front wall",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_front1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    33.1,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the front wall",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_front2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    13.0,
+    33.1,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the front wall",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.0,
+    0.0,
+    -6.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "label": "M2 heat-set in the side pod",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.0,
+    0.0,
+    2.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "label": "M2 heat-set in the side pod",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    44.0,
+    49.2,
+    -7.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "label": "M2 heat-set in the front block lug",
+   "retained": "press_fit"
+  },
+  {
+   "id": "motor_fr",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    21.95,
+    21.5,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "N10 gearmotor in its printed cradle, clamped by the lid pad",
+   "retained": "press_fit"
+  },
+  {
+   "id": "wheel_fr",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "at": [
+    39.8,
+    21.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26272a",
+   "label": "one-piece TPU gear-tread wheel, D bore",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_fl",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -21.95,
+    21.5,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "label": "N10 gearmotor in its printed cradle, clamped by the lid pad",
+   "retained": "press_fit"
+  },
+  {
+   "id": "wheel_fl",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "at": [
+    -39.8,
+    21.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26272a",
+   "label": "one-piece TPU gear-tread wheel, D bore",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_rr",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    21.95,
+    -21.5,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "N10 gearmotor in its printed cradle, clamped by the lid pad",
+   "retained": "press_fit"
+  },
+  {
+   "id": "wheel_rr",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "at": [
+    39.8,
+    -21.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26272a",
+   "label": "one-piece TPU gear-tread wheel, D bore",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_rl",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -21.95,
+    -21.5,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "label": "N10 gearmotor in its printed cradle, clamped by the lid pad",
+   "retained": "press_fit"
+  },
+  {
+   "id": "wheel_rl",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "at": [
+    -39.8,
+    -21.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26272a",
+   "label": "one-piece TPU gear-tread wheel, D bore",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    16.4,
+    0.0,
+    -4.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "label": "2S 180 mAh LiPo between the axles, under the lid pad",
+   "retained": "pocket"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -17.2,
+    0.0,
+    -6.9
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "label": "Malenki Nano receiver + dual ESC, under the lid pad",
+   "retained": "pocket"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -29.4,
+    -6.0,
+    6.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "label": "slide switch in its tray under the lid slot, marked ON / OFF",
+   "retained": "press_fit",
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "lip_r",
+   "kind": "wedge",
+   "material": "pc",
+   "process": "sheet_bent",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "lip_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#dfe8f5",
+   "label": "clear 0.5 mm lip where the photo has clear tape"
+  },
+  {
+   "id": "ins_lip_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    22.4,
+    47.2608,
+    -1.5459
+   ],
+   "rot": [
+    -50.9061411137705,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the prong",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lip_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    34.4,
+    47.2608,
+    -1.5459
+   ],
+   "rot": [
+    -50.9061411137705,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the prong",
+   "retained": "press_fit"
+  },
+  {
+   "id": "lip_l",
+   "kind": "wedge",
+   "material": "pc",
+   "process": "sheet_bent",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "lip_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#dfe8f5",
+   "label": "clear 0.5 mm lip where the photo has clear tape"
+  },
+  {
+   "id": "ins_lip_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -22.4,
+    47.2608,
+    -1.5459
+   ],
+   "rot": [
+    -50.9061411137705,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the prong",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lip_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -34.4,
+    47.2608,
+    -1.5459
+   ],
+   "rot": [
+    -50.9061411137705,
+    0,
+    0
+   ],
+   "label": "M2 heat-set in the prong",
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_lid0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -29.3,
+    -29.8,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lid1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    29.3,
+    -29.8,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lid2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -29.3,
+    29.8,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lid3",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    29.3,
+    29.8,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lid4",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    0.0,
+    -29.8,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid4",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lid5",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    29.3,
+    6.5,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid5",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lid6",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -29.3,
+    6.5,
+    10.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid6",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_front0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -13.0,
+    38.6,
+    0.0
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "through": [
+    "wedgelets"
+   ],
+   "threads_into": "ins_front0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_front1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    0.0,
+    38.6,
+    0.0
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "through": [
+    "wedgelets"
+   ],
+   "threads_into": "ins_front1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_front2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    13.0,
+    38.6,
+    0.0
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "through": [
+    "wedgelets"
+   ],
+   "threads_into": "ins_front2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_guard0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    46.7,
+    0.0,
+    -6.6
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_guard"
+   ],
+   "threads_into": "ins_guard0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_guard1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    46.7,
+    0.0,
+    2.6
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_guard"
+   ],
+   "threads_into": "ins_guard1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_guard2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    46.7,
+    49.2,
+    -7.6
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_guard"
+   ],
+   "threads_into": "ins_guard2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lip_r0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    22.4,
+    48.8131,
+    -0.2847
+   ],
+   "dir": [
+    0.0,
+    -0.7761,
+    -0.6306
+   ],
+   "through": [
+    "lip_r"
+   ],
+   "threads_into": "ins_lip_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lip_r1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    34.4,
+    48.8131,
+    -0.2847
+   ],
+   "dir": [
+    0.0,
+    -0.7761,
+    -0.6306
+   ],
+   "through": [
+    "lip_r"
+   ],
+   "threads_into": "ins_lip_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lip_l0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -22.4,
+    48.8131,
+    -0.2847
+   ],
+   "dir": [
+    0.0,
+    -0.7761,
+    -0.6306
+   ],
+   "through": [
+    "lip_l"
+   ],
+   "threads_into": "ins_lip_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_lip_l1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -34.4,
+    48.8131,
+    -0.2847
+   ],
+   "dir": [
+    0.0,
+    -0.7761,
+    -0.6306
+   ],
+   "through": [
+    "lip_l"
+   ],
+   "threads_into": "ins_lip_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_fr",
+   "from": "esc.m2",
+   "to": "motor_fr.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_m_rr",
+   "from": "esc.m2",
+   "to": "motor_rr.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_m_fl",
+   "from": "esc.m1",
+   "to": "motor_fl.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_m_rl",
+   "from": "esc.m1",
+   "to": "motor_rl.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_lid0",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lid1",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lid2",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lid3",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lid4",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lid5",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lid6",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its lid screw boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_front0",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its front wall boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_front1",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its front wall boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_front2",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its front wall boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_guard0",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its side pod boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_guard1",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its side pod boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_guard2",
+   "b": "wedgelets",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its front block lug boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "motor_fr",
+   "b": "wheel_fr",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU D bore stretched over the 3 mm D shaft: the flat carries the drive torque and the grip keeps the wheel on"
+  },
+  {
+   "a": "motor_fr",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "cradle ribs, rails and rear stop hold the motor on five sides, the screwed lid's pad closes the top"
+  },
+  {
+   "a": "motor_fl",
+   "b": "wheel_fl",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU D bore stretched over the 3 mm D shaft: the flat carries the drive torque and the grip keeps the wheel on"
+  },
+  {
+   "a": "motor_fl",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "cradle ribs, rails and rear stop hold the motor on five sides, the screwed lid's pad closes the top"
+  },
+  {
+   "a": "motor_rr",
+   "b": "wheel_rr",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU D bore stretched over the 3 mm D shaft: the flat carries the drive torque and the grip keeps the wheel on"
+  },
+  {
+   "a": "motor_rr",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "cradle ribs, rails and rear stop hold the motor on five sides, the screwed lid's pad closes the top"
+  },
+  {
+   "a": "motor_rl",
+   "b": "wheel_rl",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "TPU D bore stretched over the 3 mm D shaft: the flat carries the drive torque and the grip keeps the wheel on"
+  },
+  {
+   "a": "motor_rl",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "cradle ribs, rails and rear stop hold the motor on five sides, the screwed lid's pad closes the top"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "drops into a printed ring on the floor; the pad under the screwed lid closes it from above"
+  },
+  {
+   "a": "esc",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "drops into a printed ring on the floor; the pad under the screwed lid closes it from above"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "reason": "switch body pushed into its snug printed tray and shut in by the screwed lid"
+  },
+  {
+   "a": "ins_lip_r0",
+   "b": "wedgelets",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its prong boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lip_r1",
+   "b": "wedgelets",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its prong boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lip_l0",
+   "b": "wedgelets",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its prong boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_lip_l1",
+   "b": "wedgelets",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its prong boss; knurls key it against pull-out and spin"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_lid0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid0 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_lid1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid1 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_lid2",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid2 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_lid3",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid3 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_lid4",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid4 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_lid5",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid5 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_lid6",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lid6 sink into its undersize lid screw bore"
+  },
+  {
+   "a": "ins_front0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_front0 sink into its undersize front wall bore"
+  },
+  {
+   "a": "ins_front1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_front1 sink into its undersize front wall bore"
+  },
+  {
+   "a": "ins_front2",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_front2 sink into its undersize front wall bore"
+  },
+  {
+   "a": "ins_guard0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_guard0 sink into its undersize side pod bore"
+  },
+  {
+   "a": "ins_guard1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_guard1 sink into its undersize side pod bore"
+  },
+  {
+   "a": "ins_guard2",
+   "b": "wedgelets",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_guard2 sink into its undersize front block lug bore"
+  },
+  {
+   "a": "motor_fr",
+   "b": "wheel_fr",
+   "max_depth_mm": 0.6,
+   "reason": "wheel_fr turns with the shaft of motor_fr: a full-turn sweep of the D bore crosses the standing D shaft model"
+  },
+  {
+   "a": "motor_fl",
+   "b": "wheel_fl",
+   "max_depth_mm": 0.6,
+   "reason": "wheel_fl turns with the shaft of motor_fl: a full-turn sweep of the D bore crosses the standing D shaft model"
+  },
+  {
+   "a": "motor_rr",
+   "b": "wheel_rr",
+   "max_depth_mm": 0.6,
+   "reason": "wheel_rr turns with the shaft of motor_rr: a full-turn sweep of the D bore crosses the standing D shaft model"
+  },
+  {
+   "a": "motor_rl",
+   "b": "wheel_rl",
+   "max_depth_mm": 0.6,
+   "reason": "wheel_rl turns with the shaft of motor_rl: a full-turn sweep of the D bore crosses the standing D shaft model"
+  },
+  {
+   "a": "ins_lip_r0",
+   "b": "wedgelets",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lip_r0 sink into its undersize prong bore"
+  },
+  {
+   "a": "ins_lip_r1",
+   "b": "wedgelets",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lip_r1 sink into its undersize prong bore"
+  },
+  {
+   "a": "ins_lip_l0",
+   "b": "wedgelets",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lip_l0 sink into its undersize prong bore"
+  },
+  {
+   "a": "ins_lip_l1",
+   "b": "wedgelets",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_lip_l1 sink into its undersize prong bore"
+  }
+ ],
+ "notes": "Generated by make_spec.py from src/pantherk/params.py; edit those, not this file."
+}

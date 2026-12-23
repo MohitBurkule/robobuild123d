@@ -7,6 +7,7 @@ import pytest
 
 import test_architecture as ta
 import test_kinematics as tk
+import test_revron_fixes as hub
 from test_kin_split_motor import _Tube
 
 TURN = [0, 90, 0]
@@ -101,3 +102,26 @@ def test_spacer_tube_on_the_still_shaft_may_run_close():
                          ids=["not on the shaft", "not a spacer", "rubs", "runs into the hub"])
 def test_other_tubes_still_fail(kw, cid):
     assert cid in kin(**kw)
+
+
+# a motor shaft in one piece with a thicker prop thread ----------------------------------------------------------------
+MOTOR_FRONT_X, HALF = 3.0, 18.0  # drisk(): the motor ends at x = 3 and its 5 mm shaft runs x = -18..18
+
+
+def nosed(step_x, r_in=2.5, r_out=3.2):
+    """drisk() with a declared motor shaft turned r_in up to `step_x` and r_out beyond it."""
+    d = hub.drisk()
+    hub.part(d, "shaft")["shape"] = {"type": "revolve", "angle": 360.0, "profile": [
+        [0.0, -HALF], [r_in, -HALF], [r_in, step_x], [r_out, step_x], [r_out, HALF], [0.0, HALF]]}
+    return hub.run(d, ("mass", "power", "kinematics"))
+
+
+def test_thicker_prop_thread_outside_the_motor_is_its_own_shaft():
+    rep = nosed(MOTOR_FRONT_X + 0.1)
+    assert hub.passed(rep, "kin.shaft_through_stator") and hub.passed(rep, "kin.double_bearing"), hub.dump(rep)
+
+
+@pytest.mark.parametrize("step_x", [-5.0, -HALF + 0.5])
+def test_shaft_too_thick_inside_the_motor_still_fails(step_x):
+    rep = nosed(step_x)
+    assert hub.failed(rep, "kin.shaft_through_stator"), hub.dump(rep)

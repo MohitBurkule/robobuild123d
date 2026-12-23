@@ -5,6 +5,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
+from robot.catalog import find  # noqa: E402
 from unorthodox import params as P  # noqa: E402
 from unorthodox.parts import horn_line  # noqa: E402
 
@@ -137,7 +138,11 @@ def wire(wid, a, b, kind, awg, via=()):
     wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
 
 
-wire("w_bat_sw", "battery.jst", "switch.in", "power", 22)
+low, plug_y = P.DECK_Z + P.RIB, P.BAT_Y - find(P.BATTERY_ID).ports["jst_ph"][1]
+roof_y = P.FOOT_SCREWS[2][1] + P.COL_R + P.RUN + P.FIT           # under the bracket's side foot
+wire("w_bat_sw", "battery.jst_ph", "switch.in", "power", 22,     # turns back under its own plug, then along the floor clear of the scoop
+     via=[[0, plug_y - 2 * P.RIB, P.AXLE_Z - 2 * P.RIB], [0, plug_y + 2 * P.RIB, low], [0, P.AXLE_Y + P.SPACER_W, low],
+          [P.SERVO_BASE_X, roof_y, low], [P.SLOT_X1 + P.RIB, roof_y, low]])
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)

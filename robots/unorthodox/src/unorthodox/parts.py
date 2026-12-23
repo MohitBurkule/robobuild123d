@@ -135,8 +135,12 @@ def motor_stop():
     """Upright between the backs of the two drive motors, under the servo; takes their inward thrust."""
     half, y = P.MOTOR_BACK - P.SEAT, P.AXLE_Y
     out = post(-half, half, y - P.SPACER_W / 2, y + P.SPACER_W / 2, P.SERVO_Z0 - P.FIT)
-    hole = bd.Pos(0, y, P.AXLE_Z) * bd.Rot(90, 0, 0) * bd.extrude(bd.RectangleRounded(2 * half - 2 * P.SPACER_W, P.AXLE_Z - P.SPACER_W, P.RUN), P.SPACER_W, both=True)
-    return out - hole
+    return out - plug_way(y + P.SPACER_W)
+
+
+def plug_way(y1):
+    """Path of the battery's plug, open at the top so the pack lifts out with its lead."""
+    return span(-P.PLUG_HW, P.PLUG_HW, P.REAR_TOP_Y, y1, P.PLUG_Z0, P.SERVO_TOP + P.RIM_T)
 
 
 def lead_box(grow=0.0):
@@ -165,6 +169,7 @@ def servo_seat():
     out += span(x0, x1, y - P.EPS, P.SERVO_Y0 + P.LIP_REACH, P.SERVO_TOP + P.FIT, P.SERVO_TOP + P.FIT + P.LIP)
     out += post(x0, x1, y - P.EPS, P.SERVO_Y0 + P.RIB, P.SERVO_Z0)
     out -= span(x0 + P.COL_R, x1 - P.COL_R, y - 2 * P.RIB, y + P.EPS / 5, P.SERVO_Z0 + P.RUN, P.SERVO_TOP - 2 * P.RIB)
+    out -= plug_way(P.SERVO_Y0 + 2 * P.RIB)
     edge = P.SERVO_FACE_X - P.FIT
     out += post(edge - P.RIB, edge, P.ESC_Y - P.BAT_H / 2, P.ESC_Y + P.BAT_H / 2, P.ARM_LOW_Z - P.RUN)
     out += post(edge - P.EPS, edge + P.RIB, P.ESC_Y - P.BAT_H / 2, P.ESC_Y + P.BAT_H / 2, P.SERVO_Z0)
@@ -316,9 +321,9 @@ def bracket():
     window = polygon((fy + P.FOOT_HY, P.SERVO_Z0 + 2 * P.FOOT_T), (P.SERVO_Y1 - P.FOOT_HY, P.SERVO_Z0 + 2 * P.FOOT_T),
                      (P.SERVO_Y1 - P.FOOT_HY, P.PIVOT_Z - P.FOOT_T), (fy + P.FOOT_HY, P.PIVOT_Z + P.RUN))
     out -= along_x(bd.offset(window, -P.RUN / 2), P.BRACKET_X0 - P.EPS, P.BRACKET_X1 + P.EPS)
-    out += span(P.BRACKET_X0, fx + P.FOOT_HY - P.FIT, fy - P.FOOT_HY, fy + P.FOOT_HY, P.FOOT_Z0, P.FOOT_Z0 + P.FOOT_T)
+    out += span(P.BRACKET_X0, fx + P.FOOT_HY - P.FIT, fy - P.FOOT_HY, fy + P.FOOT_HY + P.RIB, P.FOOT_Z0, P.FOOT_Z0 + P.FOOT_T)     # also roofs the battery wire
     out -= span(P.BRACKET_X0 - 2 * P.EPS, P.BRACKET_X0, fy - 2 * P.FOOT_HY, fy + 2 * P.FOOT_HY, 0, top)
-    root = [e for e in one(out).edges() if abs(e.center().X - P.BRACKET_X1) < P.TINY and abs(e.center().Y - fy) < P.FOOT_HY + P.TINY
+    root = [e for e in one(out).edges() if abs(e.center().X - P.BRACKET_X1) < P.TINY and -P.TINY < e.center().Y - fy + P.FOOT_HY < 2 * P.FOOT_HY + P.RIB + 2 * P.TINY
             and P.FOOT_Z0 + P.TINY < e.center().Z < P.FOOT_Z0 + P.FOOT_T + P.TINY]
     out = soften(one(out), root)
     out += rod_x(P.BOSS_R, P.BRACKET_X1 - P.EPS, P.ARM_R_X0 - P.FIT, P.PIVOT_Y, P.PIVOT_Z)

@@ -96,3 +96,27 @@ def test_sheet_body_is_compared_at_its_own_thickness(width, lo, hi):
         return r, world_mod.World.build(r)
 
     assert lo <= _body_overlap(*build(80), *build(width)) <= hi
+
+
+def test_photo_with_a_joint_moved(robot):
+    """The mast is hinged and lies flat in spec.json; the photo shows it up."""
+    raw = json.loads((robot / "spec_tall.json").read_text())
+    mast = raw["parts"][-1]
+    mast.update(at=[0, 0, 0], joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 25], "min": 0, "max": 90, "default": 0},
+                shape={"type": "box", "size": [60, 90, 8]})
+    mast["shape"] = {"type": "place", "shape": mast["shape"], "at": [0, 50, 0]}
+    (robot / "spec.json").write_text(json.dumps(raw))
+    up = json.loads(json.dumps(raw))
+    up["start_pose"] = {"mast": 80}
+    (robot / "spec_tall.json").write_text(json.dumps(up))
+    raw["reference"] = [_shoot(robot, "mast", "spec_tall.json")]
+    (robot / "spec.json").write_text(json.dumps(raw))
+
+    def fails(pose):
+        (robot / "REFERENCE.json").write_text(json.dumps({"photos": ["mast.png"], "pose": {"mast.png": pose} if pose else {}}))
+        return {f.id for f in _verify(robot / "spec.json").findings
+                if not f.passed and f.id in ("likeness.silhouette", "likeness.pose", "likeness.build")}
+
+    assert fails(None) == {"likeness.silhouette"}
+    assert fails({"mast": 80}) == set()
+    assert fails({"mast": 120}) == fails({"base": 10}) == fails(80) == {"likeness.pose"}

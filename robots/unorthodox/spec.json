@@ -510,7 +510,7 @@
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "lipo_2s_300_tattu",
+   "catalog": "tattu_2s_300_75c_hv",
    "at": [
     0.0,
     -0.3602,
@@ -1065,11 +1065,38 @@
  "wires": [
   {
    "id": "w_bat_sw",
-   "from": "battery.jst",
+   "from": "battery.jst_ph",
    "to": "switch.in",
    "kind": "power",
    "awg": 22,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     0.0,
+     -47.1602,
+     7.2
+    ],
+    [
+     0.0,
+     -41.5602,
+     5.0
+    ],
+    [
+     0.0,
+     -31.0,
+     5.0
+    ],
+    [
+     15.2,
+     -18.45,
+     5.0
+    ],
+    [
+     28.1,
+     -18.45,
+     5.0
+    ]
+   ]
   },
   {
    "id": "w_sw_esc",

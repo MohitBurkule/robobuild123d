@@ -23,7 +23,7 @@ SCHEMA = Schema("revron", [
             doc="weapon style. Only drisk is built: any other value fails the build with the reason (WeaponTypeError)"),
     Setting("weapon.motor", "choice", "gr1507", env="REVRON_WEAPON_MOTOR",
             choices=("gr1507", "gr1507_step", "bbb_be1806_2300kv", "brotherhobby_tc1404_3800kv", "brotherhobby_tc1404_4600kv", "repeat_2004_1400kv", "repeat_2004_2800kv",
-                     "emax_eco2207_1900kv", "bl_1806_2300kv", "bl_2306_1400kv", "be1806_bbb", "c_bbb_be1806_2300kv", "c_repeat_2004_antweight_spinner_motor"),
+                     "emax_eco2207_1900kv", "dys_be1104_4000kv", "bl_1806_2300kv", "bl_2306_1400kv", "be1806_bbb", "c_bbb_be1806_2300kv", "c_repeat_2004_antweight_spinner_motor"),
             doc="catalog id of the weapon motor: stator, bell, shaft, mount bores and spider screws come from that entry; a motor that does not fit fails the build with the reason"),
     Setting("weapon.motor_variant", "choice", "datasheet", env="REVRON_MOTOR_VARIANT", choices=("datasheet", "step"),
             doc="model of the GR1507 (only when weapon.motor is gr1507): datasheet = the real motor, step = the simplified RVRN 2.0 STEP motor"),

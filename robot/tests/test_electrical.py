@@ -143,3 +143,10 @@ def test_weapon_slab_centred_on_weapon(monkeypatch):
     monkeypatch.setattr(el, "rim_radius", lambda b, o, a: 10.0)
     _, o, a, R, half = el._weapon(ctx)
     assert abs(o[0] + 6.7) < 1e-6 and abs(half - 1.5) < 1e-6
+
+
+def test_drive_motor_without_a_known_current_is_not_judged():
+    from robot.checks.electrical import r_esc_drive_current
+
+    ok_, why = r_esc_drive_current({"escs": {"esc": dict(ESC, loads_drive={"m1": None, "m2": 1.0})}})
+    assert ok_ is None and "unknown" in why
