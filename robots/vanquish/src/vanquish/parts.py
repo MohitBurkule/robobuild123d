@@ -1,4 +1,5 @@
-"""Vanquish parts, one function per made part. Halves and lids are drawn outboard = +X and mirrored for the left side."""
+"""Vanquish parts, one function per made part. Halves and lids are drawn outboard = +X and mirrored for the left side.
+Rotor parts are drawn about the weapon axis, everything else in world coordinates."""
 import math
 
 import build123d as bd
@@ -102,59 +103,129 @@ def fork_boss():
     return span(P.FORK_FACE - P.WALL - P.INSERT_L, P.FORK_FACE, y0, y1, P.DECK_Z, P.LID_Z0)
 
 
+def lid_points(key):
+    return P.LID_FRONT[key], P.LID_REAR, P.LID_IN
+
+
 def columns(key):
-    """Lid screw bosses: front, rear ear, inboard."""
-    fx, fy = P.LID_FRONT[key]
-    low = P.LID_Z0 - P.INSERT_L - P.WALL
-    front = rod_z(P.BOSS, P.DECK_Z if key == "r" else low, P.LID_Z0, fx, fy)
-    front += span(fx - P.BOSS, fx + P.BOSS, fy, P.FRONT_Y - P.WALL / 2, low, P.LID_Z0) if key == "l" else span(fx, P.FORK_FACE, fy - P.BOSS, fy, P.DECK_Z, P.LID_Z0)
-    rx, ry = P.LID_REAR
-    rear = rod_z(P.BOSS, P.BELLY_Z, P.LID_Z0, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.WALL / 2, P.BELLY_Z, P.LID_Z0)
-    ix, iy = P.LID_IN
-    return front + rear + rod_z(P.BOSS, P.DECK_Z, P.LID_Z0, ix, iy) + span(ix - P.BOSS, ix + P.BOSS, P.REAR_Y + P.WALL / 2, iy, P.DECK_Z, P.LID_Z0)
+    """Lid screw bosses: front corner, rear ear, inboard behind the front wall."""
+    (fx, fy), (rx, ry), (ix, iy) = lid_points(key)
+    b, low = P.BOSS, P.LID_Z0 - P.LID_SCREW_L - P.WALL
+    if key == "r":
+        front = rod_z(b, P.DECK_Z, P.LID_Z0, fx, fy) + span(fx, P.FORK_FACE, fy - b, fy, P.DECK_Z, P.LID_Z0)
+    else:
+        front = rod_z(b, low, P.LID_Z0, fx, fy) + span(fx - b, fx + b, fy, P.FRONT_Y - P.WALL / 2, low, P.LID_Z0)
+    rear = rod_z(b, P.BELLY_Z, P.LID_Z0, rx, ry) + span(rx - b, rx + b, ry, P.REAR_Y + P.WALL / 2, P.BELLY_Z, P.LID_Z0)
+    return front + rear + rod_z(b, P.DECK_Z, P.LID_Z0, ix, iy)
 
 
 def cradle():
-    """Motor: pads under it, a front rib, a stop behind it."""
+    """Motor: pads under it, ribs before and behind it, a stop at its back that also ends the battery box."""
     z = P.AXLE_Z - P.MOTOR_HH - P.FIT
     x0, x1 = P.MOTOR_BACK, P.WHEEL_FACE - P.WALL
-    front = P.AXLE_Y + P.MOTOR_HW + P.FIT
-    pads = span(x1 - 6 * P.WALL, x1 - 3 * P.WALL, P.REAR_Y + P.WALL, front, P.DECK_Z, z) + \
-        span(x0 + 2 * P.WALL, x0 + 5 * P.WALL, P.REAR_Y + P.WALL, front, P.DECK_Z, z)
-    rib = span(x0 + 2 * P.WALL, x1, front, front + 1.0, P.DECK_Z, P.AXLE_Z + 1.0)
-    stop = span(x0 - P.FIT - 2 * P.WALL, x0 - P.FIT, P.REAR_Y + P.WALL, P.AXLE_Y - 1.0, P.DECK_Z, P.AXLE_Z + 2.0)
-    return pads + rib + stop
+    front, rear = P.AXLE_Y + P.MOTOR_HW + P.FIT, P.AXLE_Y - P.MOTOR_HW - P.FIT
+    pads = None
+    for x in (x1 - 5 * P.WALL, x0 + 4 * P.WALL):
+        pad = span(x - P.WALL, x + P.WALL, P.REAR_Y + P.WALL / 2, front + P.EPS, P.DECK_Z - P.EPS, z)
+        pads = pad if pads is None else pads + pad
+    ribs = span(x0 + 3 * P.WALL, x1 + P.EPS, front, front + P.WALL, P.DECK_Z - P.EPS, P.AXLE_Z + 1.0) + \
+        span(x0 + 3 * P.WALL, x1 + P.EPS, P.REAR_Y + P.EPS, rear, P.DECK_Z - P.EPS, P.AXLE_Z + 1.0)
+    stop = span(P.BAT_HX, x0 - P.FIT, P.AXLE_Y - P.MOTOR_HW, P.AXLE_Y + 1.0, P.BELLY_Z, P.AXLE_Z + 2.0)
+    return pads + ribs + stop
+
+
+def box_room(z0, z1):
+    """Inside of the battery box and its wire lane."""
+    room = span(-2 * P.BAT_HX, P.BAT_HX, P.BAT_Y1 - P.BAT_W - P.FIT, P.BAT_Y1 + P.FIT, z0, z1)
+    return room + span(-2 * P.BAT_HX, P.BAT_HX, P.BOX_Y0 + P.WALL, P.BAT_Y, z0, z1)
+
+
+def lane_ribs(z0, z1):
+    """Stubs behind the pack; wires pass over or under them."""
+    y1 = P.BAT_Y1 - P.BAT_W - P.FIT
+    return [span(s * P.LANE_RIB_X - P.WALL / 2, s * P.LANE_RIB_X + P.WALL / 2, P.BOX_Y0 + P.WALL / 2, y1, z0, z1) for s in (1, -1)]
+
+
+def box_part(lower, inner):
+    """This half's layer of the battery box, reaching right through the other half (at negative x)."""
+    z0, z1 = (P.BELLY_Z, P.LAP_Z - P.LAP_GAP / 2) if lower else (P.LAP_Z + P.LAP_GAP / 2, P.ROOF_Z1)
+    r0, r1 = (P.DECK_Z, P.LAP_Z + P.EPS) if lower else (P.LAP_Z - P.EPS, P.ROOF_Z0)
+    far = -(P.BAT_HX - P.FIT)
+    body = span(far, inner, P.BOX_Y0, P.BOX_Y1, z0, z1) - box_room(r0, r1)
+    rib_z = (P.DECK_Z - P.EPS, P.DECK_Z + P.LANE_T) if lower else (P.ROOF_Z0 - P.LANE_T / 2, P.ROOF_Z0 + P.EPS)
+    for rib in lane_ribs(*rib_z):
+        body += rib
+    f0, f1 = (P.BELLY_Z, P.BELLY_Z + P.FLAP_T) if lower else (P.ROOF_Z0, P.ROOF_Z1)
+    body += span(far, -P.FLAP_X0, P.BOX_Y1 - P.WALL / 2, P.FLAP_Y, f0, f1)
+    for x, y in P.FLAP_SCREWS:
+        body -= rod_z(P.M2_CLEAR / 2, f0 - P.EPS, f1 + P.EPS, -x, y)
+        if lower:
+            body -= rod_z(P.HEAD_ROOM_R, f0 - P.EPS, f0 + P.HEAD_ROOM_T, -x, y)
+    return body - rod_x(P.SWEEP_R, -P.X0_R - P.RUN / 2, P.X0_R, P.AXIS_Y, P.AXIS_Z)
+
+
+def box_gap(lower):
+    """Room for the other half's layer, in this half's frame."""
+    g = P.LAP_GAP / 2
+    z0, z1 = (P.LAP_Z - g, P.TOP_Z + P.EPS) if lower else (0, P.LAP_Z + g)
+    f0, f1 = (P.ROOF_Z0 - P.FIT / 3, P.TOP_Z + P.EPS) if lower else (0, P.BELLY_Z + P.FLAP_T + P.FIT / 3)
+    return span(0, P.BAT_HX, P.BOX_Y0 - 1, P.BOX_Y1 + P.FIT, z0, z1) + span(P.FLAP_X0 - P.FIT, P.BAT_HX, P.BOX_Y1, P.FLAP_Y + P.FIT, f0, f1)
+
+
+def flap_posts(lower):
+    """Insert posts the other half's flange screws into: hung from the slot wall, faced by the flange."""
+    z0, z1 = (P.ROOF_Z0 - P.FIT / 3 - P.LID_SCREW_L - P.WALL, P.ROOF_Z0 - P.FIT / 3) if lower else \
+        (P.BELLY_Z + P.FLAP_T + P.FIT / 3, P.BELLY_Z + P.FLAP_T + P.LID_SCREW_L + P.WALL)
+    y0, y1 = P.BOX_Y1 - P.WALL, P.FLAP_Y
+    post = span(P.X0_R + P.EPS, P.FLAP_X1, y0, y1, z0, z1)
+    for x, y in P.FLAP_SCREWS:
+        post -= rod_z(P.INSERT_R, z0 + P.WALL if lower else z0 - P.EPS, z1 + P.EPS if lower else z1 - P.WALL, x, y)
+    return post
+
+
+def pod(key):
+    """Closed walls and floor of one pod, with the roof strip beside the upright."""
+    shell = plan(outline(), P.BELLY_Z, P.LID_Z0) + gusset(P.BELLY_Z, P.LID_Z0)
+    shell -= plan(outline(P.WALL), P.DECK_Z, P.TOP_Z) + gusset(P.DECK_Z, P.LID_Z0 + P.EPS / 5, P.WALL)
+    shell += columns(key) + cradle()
+    shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
+    shell += plan(lid_front(P.X0_R, P.BAT_HX, P.BOX_Y0), P.ROOF_Z0, P.ROOF_Z1)
+    return shell
+
+
+def rail_back(x):
+    """Rear face of the swept rail at outboard x."""
+    return P.UP_KNEE[0] + (P.FRONT_Y - P.UP_KNEE[0]) * (x - P.X0_R) / (P.GUSSET_X - P.X0_R) - P.RAIL_T
+
+
+def lid_front(x0, x1, y0, g=0.0):
+    return [(x0, y0), (x0, rail_back(x0) - g), (x1, rail_back(x1) - g), (x1, y0)]
 
 
 def half(key):
-    x0 = P.X0_R if key == "r" else P.X0_L
-    head = x0 + P.HEAD_R_T if key == "r" else P.HEAD_L_OUT
-    shell = plan(outline(), P.BELLY_Z, P.LID_Z0) + gusset(P.BELLY_Z, P.LID_Z0)
-    room = plan(outline(P.WALL), P.DECK_Z, P.TOP_Z) + gusset(P.DECK_Z, P.LID_Z0 + P.EPS / 5, P.WALL)
-    body = shell - room
-    body += columns(key) + cradle()
-    body += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
-    body += span(P.X0_R, P.STRIP_X, P.REAR_Y, P.UP_KNEE[0] - P.RAIL_T, P.LID_Z0, P.TOP_Z)
-    body += rail() + upright(P.X0_R, P.STRIP_X, head) + lugs()
-    body += fork_boss()
+    lower = key == "l"
+    x0 = P.X0_L if lower else P.X0_R
+    head = P.HEAD_L_OUT if lower else x0 + P.HEAD_R_T
+    body = pod(key) + rail() + upright(P.X0_R, P.STRIP_X, head) + lugs() + fork_boss()
+    if key == "r":
+        body = switch_seat(body) - rod_x(P.PHASE_R, 0, 2 * P.STRIP_X, *P.PHASE_HOLE)
+    body -= box_gap(lower) + box_room(P.DECK_Z, P.ROOF_Z0)
+    body += flap_posts(lower)
     body -= bore(key, head)
     # wheel shaft drops in from the top
-    body -= rod_x(P.SLOT_HW, P.WHEEL_FACE - 2 * P.WALL, P.WHEEL_FACE + P.EPS, P.AXLE_Y, P.AXLE_Z)
-    body -= span(P.WHEEL_FACE - 2 * P.WALL, P.WHEEL_FACE + P.EPS, P.AXLE_Y - P.SLOT_HW, P.AXLE_Y + P.SLOT_HW, P.AXLE_Z, P.TOP_Z + P.EPS)
+    x_in, x_out = P.WHEEL_FACE - 2 * P.WALL, P.WHEEL_FACE + P.EPS
+    body -= rod_x(P.SLOT_HW, x_in, x_out, P.AXLE_Y, P.AXLE_Z)
+    body -= span(x_in, x_out, P.AXLE_Y - P.SLOT_HW, P.AXLE_Y + P.SLOT_HW, P.AXLE_Z, P.TOP_Z + P.EPS)
     for y, z in P.FORK_SCREWS:
-        body -= rod_x(P.INSERT_R, P.FORK_FACE - P.FORK_SCREW_L, P.FORK_FACE + P.EPS, y, z)
-    for x, y in (P.LID_FRONT[key], P.LID_REAR, P.LID_IN):
+        body -= rod_x(P.INSERT_R, P.FORK_FACE - P.INSERT_L - 1.0, P.FORK_FACE + P.EPS, y, z)
+    for x, y in lid_points(key):
         body -= rod_z(P.INSERT_R, P.LID_Z0 - P.LID_SCREW_L, P.LID_Z0 + P.EPS, x, y)
     for x in P.LUG_X:
         body -= rod_x(P.LUG_HOLE, x - P.LUG_T, x + P.LUG_T, P.LUG_Y, P.LUG_Z)
     body -= rod_x(P.PIN_R, 0, 2 * P.STRIP_X, *P.EAR)
-    body -= span(0, P.X0_R + 2 * P.WALL, P.CHAN_Y0, P.CHAN_Y1, P.DECK_Z, P.CHAN_Z1)         # wires to the beam
-    if key == "l":
+    if lower:
         body -= span(0, x0, -2 * P.FORK_TIP_Y, 2 * P.FORK_TIP_Y, 0, 2 * P.AXIS_Z)
-        body = switch_seat(body)
-    else:
-        body -= rod_x(P.PHASE_R, 0, 2 * P.STRIP_X, *P.PHASE_HOLE)
-    return beam(body, key, x0)
+    return one(body + box_part(lower, x0 + P.WALL if lower else P.BAT_HX))
 
 
 def bore(key, head):
@@ -162,67 +233,43 @@ def bore(key, head):
     if key == "r":
         cut = rod_x(P.SHAFT_R, 0, head + P.EPS, y, z)
         for by, bz in base_holes():
-            cut += rod_x(P.M2_CLEAR / 2, 0, head + P.EPS, by, bz)
-            cut += rod_x(P.M2_CLEAR - P.FIT, head - 2.0, head + P.EPS, by, bz)
+            cut += rod_x(P.M2_CLEAR / 2, 0, head + P.EPS, by, bz) + rod_x(P.HEAD_ROOM_R, head - P.HEAD_ROOM_T, head + P.EPS, by, bz)
         return cut
-    return (rod_x(P.FLANGE_R + P.FLANGE_ROOM, 0, P.BODY_HALF + P.FLANGE_T + P.GAP, y, z) + rod_x(P.LIP_R, 0, P.HEAD_L_OUT, y, z)
-            + rod_x(P.BEARING_R, P.BEAR_IN, P.HEAD_L_OUT + P.EPS, y, z) + rod_x(P.NUT_ROOM_R, P.BEAR_OUT, P.HEAD_L_OUT + P.EPS, y, z))
+    return (rod_x(P.LIP_R, 0, P.HEAD_L_OUT, y, z) + rod_x(P.BEARING_R, P.BEAR_IN, P.HEAD_L_OUT + P.EPS, y, z)
+            + rod_x(P.NUT_ROOM_R, P.BEAR_OUT, P.HEAD_L_OUT + P.EPS, y, z))
 
 
 def base_holes():
-    """Motor base screws, motor rolled so its leads leave downwards: the 12 mm pair stands upright, the 16 mm pair lies level."""
-    a, b = (d / 2 for d in P.BASE_PCD)
-    return [(P.AXIS_Y, P.AXIS_Z + a), (P.AXIS_Y, P.AXIS_Z - a), (P.AXIS_Y + b, P.AXIS_Z), (P.AXIS_Y - b, P.AXIS_Z)]
+    """Motor base screws on the 12 mm circle; the motor is rolled so its leads leave downwards."""
+    r = P.BASE_PCD / 2
+    return [(P.AXIS_Y, P.AXIS_Z + r), (P.AXIS_Y, P.AXIS_Z - r)]
 
 
 def switch_seat(body):
     """Pocket open through the belly: the flange screws up against its roof, the lever hangs inside it."""
-    hx, hy = P.SW_W / 2 + P.GAP, P.SW_L / 2 + P.GAP
-    x, y = P.SW_X, P.SW_Y
-    roof = P.SW_SEAT + 2 * P.WALL
-    body += span(x - hx - P.WALL, x + hx + P.WALL, y - hy - P.WALL, y + hy + P.WALL, P.BELLY_Z, roof)
-    body -= span(x - hx, x + hx, y - hy, y + hy, 0, P.SW_SEAT)
-    body -= span(x - hx, x + hx, y - P.SW_BODY_L / 2 - P.GAP, y + P.SW_BODY_L / 2 + P.GAP, 0, P.LID_Z0)
+    hx, hy, by = P.SW_W / 2 + P.GAP, P.SW_L / 2 + P.GAP, P.SW_BODY_L / 2 + P.GAP
+    x, y, w, roof = P.SW_X, P.SW_Y, P.WALL, P.SW_SEAT + 2 * P.WALL
+    body += span(x - hx - w, x + hx + w, y - hy - w, y + hy + w, P.BELLY_Z, P.SW_SEAT + w)
+    body += span(x - hx - w, x + hx + w, y - hy - w, y + hy + w, P.BELLY_Z, roof)
+    body -= span(x - hx, x + hx, y - hy, y + hy, 0, P.SW_SEAT) + span(x - hx, x + hx, y - by, y + by, 0, roof + P.EPS)
     for s in (1, -1):
         body -= rod_z(P.M2_TAP / 2, 0, roof + P.EPS, x, y + s * P.SW_HOLE)
     return body
 
 
-def beam(body, key, x0):
-    """Rear lap joint: the left half carries the lower layer, the right half the upper one, wires run between them."""
-    end = -(P.X0_L if key == "r" else P.X0_R) + P.FIT
-    if key == "l":
-        low = span(end, x0 + P.EPS, P.REAR_Y, P.BEAM_Y1, P.BELLY_Z, P.LAP_Z)
-        low -= span(end - P.EPS, x0 + P.WALL, P.CHAN_Y0, P.CHAN_Y1, P.DECK_Z, P.LAP_Z + P.EPS)
-        for s in (1, -1):
-            low -= rod_z(P.M25_TAP / 2, P.BELLY_Z + P.WALL / 2, P.LAP_Z + P.EPS, s * P.BEAM_SCREW_X, P.BEAM_SCREW_Y)
-        return one(body + low)
-    top = span(end, x0 + P.EPS, P.REAR_Y, P.BEAM_Y1, P.LAP_Z + P.FIT / 3, P.LID_Z0)
-    top -= span(end - P.EPS, x0 + P.WALL, P.CHAN_Y0, P.CHAN_Y1, P.LAP_Z, P.CHAN_Z1)
-    for s in (1, -1):
-        top -= rod_z(P.M25_CLEAR / 2, P.LAP_Z, P.TOP_Z, s * P.BEAM_SCREW_X, P.BEAM_SCREW_Y)
-    return one(body + top)
-
-
 def lid(key):
-    g = P.FIT
-    mx, _ = P.RAIL_MID
-    back = lambda x: P.UP_KNEE[0] + (P.FRONT_Y - P.UP_KNEE[0]) * (x - P.X0_R) / (P.GUSSET_X - P.X0_R) - P.RAIL_T - g  # noqa: E731
     x, y = P.CORNER
-    pts = [(P.STRIP_X + g, P.REAR_Y), (P.STRIP_X + g, back(P.STRIP_X)), (P.GUSSET_X + g, back(P.GUSSET_X)), (P.GUSSET_X + g, P.FRONT_Y),
-           (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0), (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
+    a, b = P.BAT_HX + P.FIT, P.GUSSET_X + P.FIT
+    pts = [(a, P.REAR_Y), *lid_front(a, b, P.REAR_Y, P.FIT)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
+           (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
     body = plan(pts, P.LID_Z0, P.TOP_Z)
     rx, ry = P.LID_REAR
     body += rod_z(P.BOSS, P.LID_Z0, P.TOP_Z, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.EPS, P.LID_Z0, P.TOP_Z)
-    if key == "r":      # ribs hold the pack down
+    if key == "l":      # ribs hold the receiver down
         for s in (1, -1):
-            c = P.BAT_X + s * P.BAT_L / 4
-            body += span(c - P.WALL / 2, c + P.WALL / 2, P.BAT_Y - P.BAT_W / 3, P.BAT_Y + P.BAT_W / 3, P.BAT_Z + P.BAT_H / 2 + P.FIT, P.LID_Z0)
-    else:
-        c = P.RX_X
-        for s in (1, -1):
-            body += span(c + s * P.RX_L / 4 - P.WALL / 2, c + s * P.RX_L / 4 + P.WALL / 2, P.RX_Y - P.RX_W / 3, P.RX_Y + P.RX_W / 6, P.RX_Z + P.RX_H / 2 + P.FIT, P.LID_Z0)
-    for sx, sy in (P.LID_FRONT[key], P.LID_REAR, P.LID_IN):
+            c = P.RX_X + s * P.RX_L / 4
+            body += span(c - P.WALL / 2, c + P.WALL / 2, P.RX_Y - P.RX_W / 3, P.RX_Y, P.RX_Z + P.RX_H / 2 + P.FIT, P.LID_Z0 + P.EPS)
+    for sx, sy in lid_points(key):
         body -= rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z + P.EPS, sx, sy)
     return one(body)
 
@@ -233,25 +280,15 @@ def blade():
     v = [[bd.Vector(y, z) for y, z in pts] for pts in (P.EDGE[1:], P.BELLY, P.HEEL, P.NAPE, P.TIP)]
     edges = [bd.Line(bd.Vector(*P.EDGE[0]), v[0][0])] + [bd.Spline(*pts) for pts in v]
     face = bd.make_face(edges)
-    body = bd.Pos(P.BLADE_X0, P.AXIS_Y, P.AXIS_Z) * bd.extrude(bd.Plane.YZ * face, P.BLADE_T)
-    return one(body - rod_x(P.BELL_R, P.BLADE_X0 - 1, P.BLADE_X1 + 1, P.AXIS_Y, P.AXIS_Z))
-
-
-def bell_holes():
-    return [P.polar(P.BELL_PCD / 2, 45 + 90 * k) for k in range(4)]
+    body = bd.Pos(P.BLADE_X0, 0, 0) * bd.extrude(bd.Plane.YZ * face, P.BLADE_T)
+    return one(body - rod_x(P.BELL_R, P.BLADE_X0 - 1, P.BLADE_X1 + 1))
 
 
 def prop_shaft():
-    """M5 prop shaft with a flange that bolts to the bell face."""
-    y, z, x = P.AXIS_Y, P.AXIS_Z, -P.BODY_HALF
-    body = rod_x(P.FLANGE_R, x, x - P.FLANGE_T, y, z) + rod_x(P.SHOULDER_R, x, x - P.FLANGE_T - P.SHOULDER_T, y, z)
-    body += rod_x(P.SHAFT_R, x, -P.SHAFT_OUT, y, z)
-    body -= rod_x(1.05, x + P.EPS, -P.SHAFT_OUT - P.EPS, y, z)
-    for dy, dz in bell_holes():
-        body -= rod_x(P.M2_CLEAR / 2, x + P.EPS, x - P.FLANGE_T - P.EPS, y + dy, z + dz)
-        cone = bd.Pos(x - P.FLANGE_T + 0.55, y + dy, z + dz) * bd.Rot(0, 90, 0) * bd.Cone(2.05, 0.95, 1.1)
-        body -= cone + rod_x(2.05, x - P.FLANGE_T, x - 2 * P.FLANGE_T - P.SHOULDER_T, y + dy, z + dz)
-    return one(body)
+    """The motor's shaft in one piece: 2 mm through the stator, shoulder on the bell face, hollow M5 thread outside."""
+    x = -P.BODY_HALF
+    body = rod_x(P.CORE_R, P.BODY_HALF, x) + rod_x(P.SHOULDER_R, x, x - P.SHOULDER_T) + rod_x(P.SHAFT_R, x - P.SHOULDER_T, -P.SHAFT_OUT)
+    return one(body - rod_x(P.CORE_R, -P.BEAR_OUT, -P.SHAFT_OUT - P.EPS))
 
 
 def bearing():
@@ -261,8 +298,7 @@ def bearing():
 
 def nut():
     hexa = bd.RegularPolygon(P.NUT_AF / math.sqrt(3), 6)
-    body = bd.Pos(-P.BEAR_OUT, P.AXIS_Y, P.AXIS_Z) * bd.Rot(0, -90, 0) * bd.extrude(hexa, P.NUT_H)
-    return one(body - rod_x(P.SHAFT_R, 0, -P.SHAFT_OUT, P.AXIS_Y, P.AXIS_Z))
+    return one(bd.Pos(-P.BEAR_OUT, 0, 0) * bd.Rot(0, -90, 0) * bd.extrude(hexa, P.NUT_H) - rod_x(P.SHAFT_R, 0, -P.SHAFT_OUT))
 
 
 # ------------------------------------------------------------------------------------------------ forks and wheels
