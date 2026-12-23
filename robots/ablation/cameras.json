@@ -1,0 +1,30 @@
+{
+ "frame": "az from +x (90 = front), el above the floor, roll about the view axis (deg); pinhole at dist_mm from the centre of the model's bounding box (robot/checks/photocam.py)",
+ "solved_by": "silhouette IoU of reference.compare at 400 px, Nelder-Mead over az/el/roll/dist",
+ "cameras": {
+  "reference/ablation.aws72.webp": {
+   "spec": "spec.json",
+   "az": 39.6,
+   "el": 28.0,
+   "roll": 0.3,
+   "dist_mm": 372,
+   "iou": 0.92
+  },
+  "reference/ablation.aws74.webp": {
+   "spec": "spec.json",
+   "az": 47.4,
+   "el": 25.9,
+   "roll": 0.0,
+   "dist_mm": 344,
+   "iou": 0.902
+  },
+  "reference/ablation.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "az": 155.9,
+   "el": 23.2,
+   "roll": 3.2,
+   "dist_mm": 289,
+   "iou": 0.896
+  }
+ }
+}

@@ -36,17 +36,14 @@ def edge_samples(m, grid=GRID_MM, min_deg=0.5):
         return []
     E = m.face_adjacency_edges[k]
     F = m.face_adjacency[k]
-    N = m.face_normals
+    N, V = np.asarray(m.face_normals), np.asarray(m.vertices)
+    A, D = V[E[:, 0]], V[E[:, 1]] - V[E[:, 0]]
+    X = np.cross(N[F[:, 0]], N[F[:, 1]])
+    length, size = np.linalg.norm(D, axis=1), np.linalg.norm(X, axis=1)
+    along = np.abs(np.einsum("ij,ij->i", X, D)) >= 0.9 * size * length
     out, seen = [], set()
-    for (i, j), (fa, fb) in zip(E, F):
-        pa, pb = m.vertices[i], m.vertices[j]
-        e = pb - pa
-        L = float(np.linalg.norm(e))
-        if L < 1e-6:
-            continue
-        ax = np.cross(N[fa], N[fb])
-        if np.linalg.norm(ax) < 1e-6 or abs(float(_unit(ax) @ (e / L))) < 0.9:
-            continue
+    for i in np.flatnonzero((length >= 1e-6) & (size >= 1e-6) & along):
+        pa, e, L, ax = A[i], D[i], float(length[i]), X[i]
         for s in (np.linspace(0, 1, int(L / grid) + 2)[1:-1] if L > grid else (0.5,)):
             p = pa + s * e
             key = tuple(np.floor(p / grid).astype(int))

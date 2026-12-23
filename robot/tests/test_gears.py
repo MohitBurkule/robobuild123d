@@ -149,3 +149,41 @@ def test_reduction_must_match_the_teeth(base):
 def test_pitch_angles_add_up_to_the_shaft_angle():
     assert cad.pitch_height(M, ZA, ZB) > M * ZB / 2  # the root circle lies beyond the pitch circle
     assert cad.pitch_angle(ZA, ZB) + cad.pitch_angle(ZB, ZA) == pytest.approx(1.5707963, abs=1e-6)
+
+
+def _limited(lo, hi, **kw):
+    """The pair with the big gear's joint limited to lo..hi."""
+    d = spur_pair(**kw)
+    d["parts"][1]["joint"].update(min=lo, max=hi, default=0)
+    return d
+
+
+def test_travel_limits_the_poses():
+    ctx_span = gears.pair_travel(None, (-32.0, 53.0), -7 / 18)
+    assert ctx_span == pytest.approx((-53 * 18 / 7, 32 * 18 / 7))
+    turns = gears.poses(7, ctx_span)
+    assert min(turns) == pytest.approx(ctx_span[0]) and max(turns) == pytest.approx(ctx_span[1])
+    assert gears.pair_travel(None, None, 1.0) is None and gears.poses(7) == gears.poses(7, None)
+    assert gears.pair_travel((0.0, 10.0), (20.0, 30.0), 1.0) == (20.0, 10.0)   # nothing in common
+
+
+def test_a_limited_pair_is_still_judged(base):
+    bad, seen = ids(_limited(-30, 50), base)
+    assert not bad and "gear.mesh" in seen
+    assert "gear.clash" in ids(_limited(-30, 50, gap=False), base)[0]                         # tooth on tooth
+    assert "gear.clash" in ids(_limited(-60, 60, teeth_b=ZB - 1, module=None), base)[0]       # drifts within the travel
+
+
+@pytest.mark.parametrize("deg, hits", [(180, False), (15, True)])
+def test_rest_of_a_geared_arm_sweeps_only_its_range(base, deg, hits):
+    """An arm fixed to the big gear, reaching over the small gear's axis, `deg` away from it; the joint turns +-30."""
+    import math
+    d = _limited(-30, 30)
+    c, s = math.cos(math.radians(180 - deg)), math.sin(math.radians(180 - deg))
+    d["parts"].append({"id": "arm", "kind": "other", **PLA, "parent": "gb", "rotates_with": "gb",
+                       "at": [17 * c, 17 * s, 0], "rot": [0, 0, 0], "shape": {"type": "box", "size": [4, 4, 4]}})
+    d["parts"][1]["rot"] = [0, 0, 0]
+    d["parts"][1]["shape"] = {"type": "place", "rot": [0, 0, 180], "shape": d["parts"][1]["shape"]}
+    d["parts"][0]["id"], d["gears"][0]["a"] = "zz_pinion", "zz_pinion"   # the arm's group is swept first, by name and order
+    d["parts"].append(d["parts"].pop(0))
+    assert ("kin.sweep_rotating" in ids(d, base, ("kinematics",))[0]) is hits
