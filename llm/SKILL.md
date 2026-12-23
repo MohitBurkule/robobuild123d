@@ -151,6 +151,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `archetype` | full |
 | `architecture` | full |
 | `electrical` | inner |
+| `combat` | inner |
 | `physics` | inner | - closed-form weapon/drive/power physics (robot/checks/physics), UNTESTED
 | `thermal` | inner | - thermal.*: pack sag / brownout at peak current (robot/checks/thermal)
 | `impact` | inner | - impact.*: gyro wheel-lift, hop, spin-out yaw from the weapon metrics
@@ -166,6 +167,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `fit` | inner |
 | `contain` | full |
 | `disasm` | full |
+| `coverage` | full |
 | `bom` | inner | - lock part, O-ring stock, wire cut, switch; its reference.* findings are parity
 | `support` | full |
 | `threat` | full |
