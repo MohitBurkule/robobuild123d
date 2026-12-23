@@ -33,9 +33,10 @@ def hinge(axis, y, z, travel):
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
 parts = [
     made("base", "structure", **PRINT, print_orientation="+z", color=P.BLACK, label="black printed tub"),
-    made("yoke_r", "structure", **PRINT, print_orientation="+z", color=P.GREY, fused_with="base", label="right hammer upright, same print as the base"),
-    made("yoke_l", "structure", **PRINT, print_orientation="+z", color=P.GREY, fused_with="base", label="left hammer upright and servo plate, same print as the base"),
+    made("mount", "structure", **PRINT, print_orientation="+z", color=P.GREY, label="grey hammer mount: pin posts and servo plate"),
     made("shell", "structure", **PRINT, print_orientation="+z", color=P.RED, serviceable=True, label="red faceted shell"),
+    *(made(f"skirt_{s}", "structure", **PRINT, print_orientation="+z", color=P.BLACK, fused_with="shell", label="black panel beside the wheel, same print as the shell")
+      for s in "rl"),
     made("scoop", "wedge", **PRINT, print_orientation="+z", color=P.RED, label="removable front scoop"),
     made("scoop_lip", "wedge", **PRINT, print_orientation="+z", color=P.PINK, fused_with="scoop", label="pale front band of the scoop"),
     made("arm", "weapon", **PRINT, print_orientation="+x", color=P.GREY, joint=hinge(-1, P.PIVOT_Y, P.PIVOT_Z, P.TRAVEL), rotates_with="arm",
@@ -74,11 +75,11 @@ for s, sx in (("r", 1), ("l", -1)):
     parts.append(made(h, "pulley", h, at, **PRINT, print_orientation="+x", color=P.GREY, rotates_with=h, label="printed hub, D bore",
                       joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}))
     parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.TYRE, tyre_of=h, parent=h, rotates_with=h, label="ribbed rubber tyre"))
-    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [90, 0, 0] if sx > 0 else [90, 0, 180], retained="screws",
-                      retained_reason="gearbox face bolted to the bulkhead with its two M1.6 screws, standing on a pad", rotates_with="fixed"))
-    for i, dz in enumerate((P.FACE_SCREW, -P.FACE_SCREW)):
-        screw(f"scr_motor_{s}{i}", "M1.6", P.FACE_SCREW_L, [sx * (P.BULK_X + P.BULK_T), P.AXLE_Y, P.AXLE_Z + dz], [-sx, 0, 0], ["base"], m, P.BULK_T, "hex0.9", "csk")
-        fasteners[-1]["access_before"] = [h, w]   # the wheel goes on after the motor is bolted in
+    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180], retained="screws",
+                      retained_reason="gearbox face bolted to the bulkhead with its two M1.6 screws", rotates_with="fixed"))
+    for i, dy in enumerate((P.FACE_SCREW, -P.FACE_SCREW)):
+        screw(f"scr_motor_{s}{i}", "M1.6", P.FACE_SCREW_L, [sx * (P.BULK_X + P.BULK_T), P.AXLE_Y + dy, P.AXLE_Z], [-sx, 0, 0], ["base"], m, P.BULK_T, "hex0.9", "csk")
+        fasteners[-1]["access_before"] = [h, w, "shell", f"skirt_{s}"]   # wheel and shell go on after the motor is bolted in
     connections += [
         {"a": h, "b": m, "method": "press_fit", "interference_mm": 0.1, "mechanical_key": True,
          "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"},
@@ -87,22 +88,23 @@ for s, sx in (("r", 1), ("l", -1)):
     overlaps.append({"a": h, "b": m, "max_depth_mm": 2.0, "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 parts += [
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_AXIS_Z], [90, 0, 90], retained="screws", retained_reason="both ears screwed to the left upright"),
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_AXIS_Z], [90, 0, 90], retained="screws", retained_reason="both ears screwed to the hammer mount"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], O, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], O, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 90], retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
 ]
 for i, s in enumerate((1, -1)):
-    screw(f"scr_servo_{i}", "M2", P.SERVO_SCREW_L, [-P.CHEEK_OUT - P.SERVO_EAR_T, P.SERVO_Y + s * P.SERVO_HOLE, P.SERVO_AXIS_Z], [1, 0, 0], ["servo"], "yoke_l", P.SERVO_EAR_T, "hex1.3", "button", P.M2_TAP)
+    screw(f"scr_servo_{i}", "M2", P.SERVO_SCREW_L, [-P.CHEEK_OUT - P.SERVO_EAR_T, P.SERVO_Y + s * P.SERVO_HOLE, P.SERVO_AXIS_Z], [1, 0, 0], ["servo"], "mount", P.SERVO_EAR_T, "hex1.3", "button", P.M2_TAP)
     screw(f"scr_switch_{i}", "M2", P.SWITCH_SCREW_L, [P.SW_X + s * P.SW_HOLE, P.SW_Y, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"], "base", P.SW_FLANGE_T, "hex1.3", "button", P.M2_TAP,
           "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only")
+for i, (x, y) in enumerate(P.MOUNT_SCREWS):
+    screw(f"scr_mount_{i}", "M2.5", P.MOUNT_SCREW_L, [x, y, P.BELLY_Z], UP, ["base"], "mount", P.BED_T, "hex1.5", "csk", P.M25_TAP)
 screw("scr_blade", "M2", P.BLADE_SCREW_L, [P.ARM_HW, *P.arm_point(P.BLADE_U)], [-1, 0, 0], ["arm", "blade"], "nut_blade", 2 * P.ARM_HW, "hex1.3", "button")
-fasteners[-1]["hole"].update({"into": "nut", "nut_fit": "surface"})
+fasteners[-1]["hole"].update({"into": "nut", "nut_fit": "surface", "nut_z": 2 * P.ARM_HW})
 fasteners[-1].update(ON_ARM)
 
 connections += [
-    {"a": "pin", "b": "yoke_r", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True, "reason": "3 mm steel pin pressed through the right upright"},
-    {"a": "pin", "b": "yoke_l", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True, "reason": "pin's far end pressed into the blind hole of the left upright"},
+    {"a": "pin", "b": "mount", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True, "reason": "3 mm steel pin pressed through the right post into the blind hole of the servo plate"},
     {"a": "arm", "b": "pin", "method": "shaft", "clearance_mm": 0.15, "reason": "arm turns on the 3 mm steel pin between the two uprights"},
     {"a": "servo_gear", "b": "servo", "method": "shaft", "mechanical_key": True, "reason": "gear hub pressed on the servo's splined output and held by its centre screw"},
     {"a": "battery", "b": "base", "method": "interlock", "reason": "walled bay on all four sides, 0.3 mm clearance"},
@@ -116,11 +118,20 @@ def wire(wid, a, b, kind, awg, via=()):
     wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
 
 
+over_motor = P.AXLE_Z + P.GEARBOX_H / 2 + 2 * P.RUN
+lane = P.SLOT_HW + 2 * P.WALL + P.RUN
+behind = P.AXLE_Y - P.MOTOR_ROOM - P.RUN
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
-wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26)
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [(P.SW_X, P.AXLE_Y + P.MOTOR_ROOM, over_motor), (P.SW_X, behind, over_motor)])
+wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26, [(0, behind, P.AXLE_Z)])
 wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
+# arm swung upright by hand: the blade comes out, then the shell lifts off over the bare arm
+UPRIGHT = 90 - P.REST
+service = [{"parts": ["arm", "blade", "nut_blade", "scr_blade"], "axis_at": r3([0, P.PIVOT_Y, P.PIVOT_Z]), "axis_dir": [-1, 0, 0], "deg": UPRIGHT,
+            "reason": "the hammer is swung upright by hand before the shell comes off"},
+           {"parts": ["servo_gear"], "axis_at": r3([0, P.PIVOT_Y, P.SERVO_AXIS_Z]), "axis_dir": [1, 0, 0], "deg": UPRIGHT * P.ARM_TEETH / P.SERVO_TEETH,
+            "reason": "turns with the arm"}]
 
 spec = {
     "name": "DanTomThor", "profile": "aws2025", "robot_type": "other", "locomotion": "roller", "generator": "make_spec.py",
@@ -131,7 +142,7 @@ spec = {
     "reference": [{"image": "reference/dantomthor.aws72.webp", "mask": "reference/dantomthor.aws72_mask.png", "view": "iso", "approximate": True}],
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "service_pose": service, "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)

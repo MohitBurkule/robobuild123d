@@ -6,6 +6,7 @@ import build123d as bd
 from robot.cad import gears
 
 from . import body as B
+from . import corners
 from . import params as P
 
 
@@ -47,60 +48,94 @@ def csk_from_below(x, y, clear, head_d, grip):
     return rod_z(clear / 2, P.BELLY_Z - P.EPS, P.BELLY_Z + grip + P.EPS, x, y) + cone
 
 
+def blend(part):
+    """Round every inside corner; edges the kernel refuses together are tried in halves."""
+    return corners.soften(one(part), P.BLEND)
+
+
 def on_floor(x0, x1, y0, y1, z1):
     return span(x0, x1, y0, y1, P.DECK_Z - P.EPS, z1)
 
 
 # ------------------------------------------------------------------------------------------------ base
 def bulkhead():
-    """Right side: wall the gearbox is screwed to, and the pads the motor stands on."""
-    half, top = P.GEARBOX_H / 2 + 2.5, P.AXLE_Z + P.GEARBOX_W / 2 + 1.5
-    wall = on_floor(P.BULK_X, P.BULK_X + P.BULK_T, P.AXLE_Y - half, P.AXLE_Y + half, top)
-    wall += on_floor(P.BULK_X - 5.0, P.BULK_X + P.EPS, P.AXLE_Y - 3.0, P.AXLE_Y + 3.0, P.AXLE_Z - P.GEARBOX_W / 2 - P.FIT / 3)
-    return wall
+    """Right side: wall the gearbox is screwed to; the floor stays clear of the motor."""
+    return on_floor(P.BULK_X, P.BULK_X + P.BULK_T, P.AXLE_Y - P.BULK_HW, P.AXLE_Y + P.BULK_HW, P.BULK_TOP)
+
+
+def shaft_slot(r, x0, x1):
+    """U-slot open at the top: the motor drops in with its shaft."""
+    return rod_x(r, x0, x1, P.AXLE_Y, P.AXLE_Z) + span(x0, x1, P.AXLE_Y - r, P.AXLE_Y + r, P.AXLE_Z, P.BULK_TOP + P.EPS)
 
 
 def bulkhead_holes():
     x0, x1 = P.BULK_X - P.EPS, P.BULK_X + P.BULK_T
-    out = rod_x(P.COLLAR_R + P.POCKET, x0, x1 + P.EPS, P.AXLE_Y, P.AXLE_Z)
+    out = shaft_slot(P.COLLAR_R + P.POCKET, x0, P.BULK_X + P.COLLAR_L + P.FIT) + shaft_slot(P.SHAFT_R + P.POCKET, x0, x1 + P.EPS)
     k = (P.CSK_M16 - P.M16_CLEAR) / 2
-    for s in (1, -1):
-        z = P.AXLE_Z + s * P.FACE_SCREW
-        out += rod_x(P.M16_CLEAR / 2, x0, x1 + P.EPS, P.AXLE_Y, z)
-        out += bd.Pos(x1 - k / 2, P.AXLE_Y, z) * bd.Rot(0, 90, 0) * bd.Cone(P.CSK_M16 / 2 - k, P.CSK_M16 / 2, k)
-    # the lower screw is reached through a hole in the side wall, like the small holes in the real base
-    return out + rod_x(P.CSK_M2 / 2, P.WHEEL_OUT, B.BIG, P.AXLE_Y, P.AXLE_Z - P.FACE_SCREW)
-
-
-def wheel_slot():
-    half = P.WHEEL_D / 2 + P.WHEEL_ROOM
-    return span(P.WHEEL_IN - P.RUN + P.FIT, P.WHEEL_OUT + P.RUN, P.AXLE_Y - half, P.AXLE_Y + half, 0, P.DECK_Z + P.EPS)
-
-
-def upright(y0, y1, z1, x0, x1):
-    """Plate across X that carries the hammer pin in its rounded top."""
-    top = on_floor(x0, x1, P.PIVOT_Y - P.POST_R, P.PIVOT_Y + P.POST_R, P.PIVOT_Z) + rod_x(P.POST_R, x0, x1, P.PIVOT_Y, P.PIVOT_Z)
-    return top + on_floor(x0, x1, y0, y1, z1)
-
-
-def uprights():
-    """Right post, and on the left the plate the servo is screwed to; the pin runs through both."""
-    right = upright(P.PIVOT_Y - P.POST_R, P.PIVOT_Y + P.POST_R, P.PIVOT_Z, P.POST_IN, P.POST_OUT)
-    left = upright(P.CHEEK_Y0, P.CHEEK_Y1, P.SERVO_AXIS_Z + P.SERVO_W / 2 + 2.0, -P.CHEEK_OUT, -P.CHEEK_IN)
-    out, x0, x1 = right + left, -P.CHEEK_OUT - P.EPS, -P.CHEEK_IN + P.EPS
-    hl, hw = P.SERVO_CASE / 2 + P.POCKET, P.SERVO_W / 2 + P.POCKET
-    out -= span(x0, x1, P.SERVO_Y - hl, P.SERVO_Y + hl, P.SERVO_AXIS_Z - hw, P.SERVO_AXIS_Z + hw)
-    hm = P.GEARBOX_H / 2 + 2 * P.POCKET
-    out -= span(x0, x1, P.AXLE_Y - hm, P.AXLE_Y + hm, P.DECK_Z, P.SERVO_AXIS_Z)
-    for s in (1, -1):
-        out -= rod_x(P.M2_TAP / 2, x0, x1, P.SERVO_Y + s * P.SERVO_HOLE, P.SERVO_AXIS_Z)
-    out -= rod_x(P.PIN_R + 0.02, x0 + P.EPS + P.RUN, P.POST_OUT + P.EPS, P.PIVOT_Y, P.PIVOT_Z)
+    for y in (P.AXLE_Y + P.FACE_SCREW, P.AXLE_Y - P.FACE_SCREW):
+        out += rod_x(P.M16_CLEAR / 2, x0, x1 + P.EPS, y, P.AXLE_Z)
+        out += bd.Pos(x1 - k / 2, y, P.AXLE_Z) * bd.Rot(0, 90, 0) * bd.Cone(P.CSK_M16 / 2 - k, P.CSK_M16 / 2, k)
     return out
 
 
+def wheel_slot():
+    """The wheel's bay is open to the side: the shell's skirt closes it."""
+    return span(P.BULK_X + P.BULK_T, B.BIG, P.AXLE_Y - P.SKIRT_HY, P.AXLE_Y + P.SKIRT_HY, 0, B.BIG)
+
+
+# ------------------------------------------------------------------------------------------------ hammer mount
+def plate(points):
+    """Flat outline, drawn as (y, z) on XY and stood up by `slab_x`."""
+    return bd.make_face(bd.Polyline(*points, close=True))
+
+
+def panel(y0, y1, z0, z1):
+    return plate([(y0, z0), (y1, z0), (y1, z1), (y0, z1)])
+
+
+def disc(r, y, z):
+    return bd.Pos(y, z) * bd.Circle(r)
+
+
+def upright():
+    """Outline that carries the hammer pin in its rounded top."""
+    return panel(P.PIVOT_Y - P.POST_R, P.PIVOT_Y + P.POST_R, P.MOUNT_Z, P.PIVOT_Z) + disc(P.POST_R, P.PIVOT_Y, P.PIVOT_Z)
+
+
+def cheek():
+    """Outline of the servo plate, open below where the left motor sits."""
+    hl, hw, hm = P.SERVO_CASE / 2 + P.POCKET, P.SERVO_W / 2 + P.POCKET, P.MOTOR_ROOM
+    out = upright() + panel(P.CHEEK_Y0, P.CHEEK_Y1, P.MOUNT_Z, P.SERVO_AXIS_Z + hw + P.MOUNT_BEAM)
+    out -= panel(P.SERVO_Y - hl, P.SERVO_Y + hl, P.SERVO_AXIS_Z - hw, P.SERVO_AXIS_Z + hw)
+    return corners.soften_plan(out - panel(P.AXLE_Y - hm, P.SERVO_Y + hl, 0, P.SERVO_AXIS_Z), P.BLEND)
+
+
+def slab_x(outline, x0, x1):
+    return bd.Plane.YZ.offset(x0) * bd.extrude(outline, x1 - x0)
+
+
+def mount():
+    """Grey hammer mount bolted to the base from below: right post, left plate with the servo's ears, foot plate; the pin runs through both."""
+    x0, x1, hm, top = -P.CHEEK_OUT, -P.CHEEK_IN, P.MOTOR_ROOM, P.BELLY_Z + P.MOUNT_SCREW_L + P.RUN + P.CHIP
+    x, y = P.MOUNT_SCREWS[-1]
+    out = span(x0, P.POST_OUT, P.AXLE_Y - hm - 2 * P.POST_R, P.CHEEK_Y1, P.MOUNT_Z, P.MOUNT_Z + P.MOUNT_T)
+    out -= span(-B.BIG, P.GAP - P.MOTOR_BACK, P.AXLE_Y - hm, P.AXLE_Y + hm, 0, B.BIG)
+    out += slab_x(upright(), P.POST_IN, P.POST_OUT) + slab_x(cheek(), x0, x1)
+    out += span(x - P.MOUNT_BOSS_R, P.POST_OUT, y - P.MOUNT_BOSS_R, P.CHEEK_Y1, P.MOUNT_Z, top)
+    out = blend(out)
+    for s in (1, -1):
+        out -= rod_x(P.M2_TAP / 2, x0, x1, P.SERVO_Y + s * P.SERVO_HOLE, P.SERVO_AXIS_Z)
+    for x, y in P.MOUNT_SCREWS:
+        out -= rod_z(P.M25_TAP / 2, 0, P.BELLY_Z + P.MOUNT_SCREW_L + P.CHIP, x, y)
+    return one(out - rod_x(P.PIN_R + P.PRESS, x0 + P.RUN, P.POST_OUT + P.EPS, P.PIVOT_Y, P.PIVOT_Z))
+
+
+# ------------------------------------------------------------------------------------------------ base again
 def switch_pod():
+    """Block round the switch; it also closes the battery's right side and runs to the edge of the wheel bay."""
     hx, hy = P.SW_L / 2 + P.POCKET + P.SW_WALL, P.SW_W / 2 + P.POCKET + P.SW_WALL
-    return span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, P.BELLY_Z, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP + 1.0)
+    pod = span(P.BAT_X + P.BAT_L / 2 + P.POCKET, P.SW_X + hx, P.AXLE_Y + P.SKIRT_HY, P.SW_Y + hy, P.BELLY_Z, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP + P.RUN)
+    return pod - (pod - B.seam_cut() - B.hull(P.WALL + P.POCKET))
 
 
 def switch_cut():
@@ -108,9 +143,11 @@ def switch_cut():
     hy, x, y = P.SW_W / 2 + P.POCKET, P.SW_X, P.SW_Y
     flange, case = P.SW_L / 2 + P.POCKET, P.SW_BODY_L / 2 + P.POCKET
     out = span(x - flange, x + flange, y - hy, y + hy, 0, P.SW_SEAT) + span(x - case, x + case, y - hy, y + hy, 0, B.BIG)
-    for s in (1, -1):
-        out += rod_z(P.M2_TAP / 2, 0, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP, x + s * P.SW_HOLE, y)
     return out
+
+
+def switch_holes():
+    return both_ends(P.SW_X, P.SW_HOLE, lambda x: rod_z(P.M2_TAP / 2, 0, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP, x, P.SW_Y))
 
 
 def bay(x, y, length, width):
@@ -121,74 +158,88 @@ def bay(x, y, length, width):
     return out + on_floor(x + a, x + a + t, y - b / 2, y + b / 2, z) + on_floor(x - a - t, x - a, y - b / 2, y + b / 2, z)
 
 
-def pads(x, y, length, width):
-    e = P.RIB / 2
-    return both_ends(x, length / 4, lambda c: on_floor(c - e, c + e, y - width / 4, y + width / 4, P.DECK_Z + P.LIFT))
-
-
 def both_ends(c, d, fn):
     return fn(c - d) + fn(c + d)
 
 
-def base_body():
-    """Black tub: floor, low walls, scoop bed, motor bulkheads, hammer uprights, switch pod, screw posts."""
-    tub = B.base_block() - bd.extrude(bd.Pos(0, 0, P.DECK_Z) * B.base_ring(P.WALL), P.SEAM_Z)
-    y0 = P.SEAM_END_Y - P.WALL - P.FIT
-    tub += span(-P.BED_HW, P.BED_HW, y0, P.BED_Y1, P.BELLY_Z, P.BED_Z) - outside_scoop()
-    tub += both(bulkhead()) + uprights() + switch_pod()
-    x, y = P.SHELL_SCREWS[1]
-    tub += both(rod_z(P.COLUMN_R, P.BELLY_Z, P.SEAM_Z, x, y))
-    tub += bay(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W) + pads(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W)
-    tub += bay(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W) + pads(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W)
-    tub -= both(bulkhead_holes()) + both(wheel_slot()) + switch_cut()
-    tub -= both(rod_z(P.CSK_M25 / 2 + P.FIT, 0, P.SEAM_Z - P.SHELL_GRIP, x, y) + rod_z(P.M25_CLEAR / 2, 0, B.BIG, x, y))
-    for x, y in (P.SHELL_SCREWS[0], *P.SCOOP_SCREWS):
-        tub -= both(csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.BED_T))
-    return tub
-
-
-def yoke_zone(seam=0.0):
-    return span(-P.CHEEK_OUT - P.EPS, P.POST_OUT + P.EPS, P.CHEEK_Y0 - P.EPS, P.CHEEK_Y1 + P.EPS, P.YOKE_Z + 5.0 - seam, B.BIG)
+def corner_block(x, y):
+    """Ties a rear screw column to the wall beside it."""
+    r = P.COLUMN_R
+    return (span(x, B.BIG, y - r, y + r, P.BELLY_Z, P.SEAM_Z) + span(x - r, x + r, -B.BIG, y, P.BELLY_Z, P.SEAM_Z)) & B.base_block(P.FIT)
 
 
 def base():
-    return one(base_body() - yoke_zone())
-
-
-def yoke(right):
-    """Grey top of an upright, printed in one piece with the base in a second colour."""
-    side = span(0, B.BIG, -B.BIG, B.BIG, 0, B.BIG) if right else span(-B.BIG, 0, -B.BIG, B.BIG, 0, B.BIG)
-    return one(uprights() & yoke_zone(P.SEAM) & side)
+    """Black tub: floor, low walls, scoop bed, motor bulkheads, patch under the hammer mount, switch pod, screw posts."""
+    tub = B.base_block() - bd.extrude(bd.Pos(0, 0, P.DECK_Z) * B.base_ring(P.WALL), P.SEAM_Z)
+    y0 = P.BAT_Y + P.BAT_W / 2 + P.POCKET
+    tub += span(-P.BED_HW, P.BED_HW, y0, P.BED_Y1, P.BELLY_Z, P.BED_Z) - outside_scoop()
+    tub += both(bulkhead()) + switch_pod()
+    tub += on_floor(-P.CHEEK_OUT - P.RUN, P.ESC_X - P.ESC_W / 2 - P.POCKET, P.CHEEK_Y0 - P.RUN, P.BAT_Y - P.BAT_W / 2 - P.POCKET, P.MOUNT_Z)
+    x, y = P.SHELL_SCREWS[1]
+    tub += both(rod_z(P.COLUMN_R, P.BELLY_Z, P.SEAM_Z, x, y) + corner_block(x, y))
+    tub += bay(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W)
+    tub += bay(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L)
+    tub = blend(tub - both(wheel_slot()) - switch_cut()) - both(bulkhead_holes()) - switch_holes()
+    tub -= both(rod_z(P.CSK_M25 / 2 + P.FIT, 0, P.SEAM_Z - P.SHELL_GRIP, x, y) + rod_z(P.M25_CLEAR / 2, 0, B.BIG, x, y))
+    for x, y in (P.SHELL_SCREWS[0], *P.SCOOP_SCREWS):
+        tub -= both(csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.BED_T))
+    for x, y in P.MOUNT_SCREWS:
+        tub -= csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.MOUNT_Z - P.BELLY_Z)
+    return one(tub)
 
 
 # ------------------------------------------------------------------------------------------------ shell
-def inner_zone():
-    """In front of the arm pivot: the rear wall of the shell stays whole."""
-    return span(-B.BIG, B.BIG, P.PIVOT_Y - 2 * P.POST_R, B.BIG, 0, B.BIG)
+def arm_slot():
+    """Cut for the arm: slot through the towers, shallower at the rear wall, and the flat pocket in front."""
+    y0, y1 = P.POCKET_Y0, P.TOWER_REAR[1] - B.BIG
+    out = span(-P.POCKET_HW, P.POCKET_HW, y0, B.BIG, P.POCKET_Z, B.BIG)
+    out += span(-P.SLOT_HW, P.SLOT_HW, y1, y0 + P.EPS, P.arm_point(-P.TOWER_REAR[1])[1] - P.ARM_HT - P.WALL, B.BIG)
+    return out + span(-P.SLOT_HW, P.SLOT_HW, P.PIVOT_Y - 3 * P.POST_R, y0, P.POCKET_Z, B.BIG)
+
+
+def slot_liner():
+    """Walls down both sides of the arm slot and a floor under the resting arm: nothing inside can be seen past them."""
+    w, y1 = P.WALL, P.POCKET_Y0 + P.WALL
+    wall = span(P.SLOT_HW, P.SLOT_HW + w, -B.BIG, y1, P.LINER_Z, B.BIG)
+    return both(wall) + span(-P.SLOT_HW - w, P.SLOT_HW + w, -B.BIG, P.LINER_Y, P.POCKET_Z - w, P.POCKET_Z)
+
+
+def mount_room():
+    """What the shell leaves free round the servo plate, its rounded top and the gear."""
+    x0, x1 = -P.CHEEK_OUT - P.GAP, P.GAP - P.CHEEK_IN
+    top = P.SERVO_AXIS_Z + P.SERVO_W / 2 + P.MOUNT_BEAM + P.RUN
+    out = span(x0, x1, P.CHEEK_Y0 - P.GAP, P.CHEEK_Y1 + P.GAP, 0, top)
+    r = P.POST_R + P.GAP
+    out += rod_x(r, x0, x1, P.PIVOT_Y, P.PIVOT_Z) + span(x0, x1, P.PIVOT_Y - r, P.PIVOT_Y + r, 0, P.PIVOT_Z)
+    return out + span(-P.CHEEK_IN, P.GEAR_X1 + P.GAP, P.PIVOT_Y, P.PIVOT_Y + P.GEAR_R + P.RUN, 0, P.PIVOT_Z)
+
+
+def hold_downs():
+    """Ribs that stop just over the battery and the ESC."""
+    bat = span(-P.BAT_L / 4, P.BAT_L / 4, P.BAT_Y - P.RIB / 2, P.BAT_Y + P.RIB / 2, P.BAT_Z + P.BAT_H / 2 + P.FIT, P.POCKET_Z - P.FIT)
+    return bat + span(P.SLOT_HW, P.ESC_X, P.ESC_Y - P.RIB / 2, P.ESC_Y + P.RIB / 2, P.ESC_Z + P.ESC_H / 2 + P.FIT, P.POCKET_Z)
 
 
 def shell():
-    """Red faceted cover: 1.5 mm skin, arm slot, pocket in front of the arm, screw columns, ribs that hold the battery and ESC down."""
-    y0, y1 = P.POCKET_Y0, P.TOWER_REAR[1] - B.BIG
-    pocket = span(-P.POCKET_HW, P.POCKET_HW, y0, B.BIG, P.POCKET_Z, B.BIG)
-    slot = span(-P.SLOT_HW, P.SLOT_HW, y1, y0 + P.EPS, P.arm_point(-P.TOWER_REAR[1])[1] - P.ARM_HT - P.WALL, B.BIG)
-    slot += span(-P.SLOT_HW, P.SLOT_HW, P.PIVOT_Y - 3 * P.POST_R, y0, P.POCKET_Z, B.BIG)
+    """Red faceted cover: 1.5 mm skin, lined arm slot, pocket in front of the arm, screw columns, hold-down ribs."""
     outer, w = B.hull(), P.WALL
-    room = B.hull(w) - span(-P.POCKET_HW - w, P.POCKET_HW + w, y0, B.BIG, P.POCKET_Z - w, B.BIG)
+    room = B.hull(w) - span(-P.POCKET_HW - w, P.POCKET_HW + w, P.POCKET_Y0, B.BIG, P.POCKET_Z - w, B.BIG)
     skin = outer - room
-    inside = outer & B.hull(-P.FIT)
     for x, y in P.SHELL_SCREWS:
-        skin += both(rod_z(P.COLUMN_R, 0, B.BIG, x, y)) & inside
-    skin += span(-P.BAT_L / 4, P.BAT_L / 4, P.BAT_Y - P.RIB / 2, P.BAT_Y + P.RIB / 2, P.BAT_Z + P.BAT_H / 2 + P.FIT, P.POCKET_Z - P.FIT)
-    skin += span(P.ESC_X - P.ESC_L / 4, P.ESC_X + P.ESC_L / 4, P.ESC_Y - P.RIB / 2, P.ESC_Y + P.RIB / 2, P.ESC_Z + P.ESC_H / 2 + P.FIT, B.BIG) & (outer + B.base_block())
-    skin -= pocket + slot
-    # room for the servo plate and the gear beside the arm
-    skin -= span(-P.CHEEK_OUT - P.GAP, -P.CHEEK_IN + P.GAP, -B.BIG, P.CHEEK_Y1 + P.GAP, 0, P.SERVO_AXIS_Z + P.SERVO_W / 2 + 2.0 + P.GAP) & inner_zone()
-    skin -= span(-P.CHEEK_IN, P.GEAR_X1 + P.GAP, P.PIVOT_Y, P.PIVOT_Y + P.GEAR_R + P.RUN, 0, P.PIVOT_Z)
-    for (x, y), z0 in zip(P.SHELL_SCREWS, (P.BED_Z, P.SEAM_Z)):
-        tip = z0 - (P.BED_T if z0 == P.BED_Z else P.SHELL_GRIP) + P.SHELL_SCREW_L
-        skin -= both(rod_z(P.M25_TAP / 2, z0 - P.EPS, tip + P.CHIP, x, y))
+        skin += both(rod_z(P.COLUMN_R, 0, B.BIG, x, y)) & outer
+    skin += (slot_liner() + hold_downs()) & (outer + B.base_block(w + P.POCKET))
+    skin -= arm_slot() + mount_room() + span(-B.BIG, B.BIG, P.TOE_Y, B.BIG, 0, B.BIG)
+    skin = blend(one(skin))
+    for (x, y), z0, grip in zip(P.SHELL_SCREWS, (P.BED_Z, P.SEAM_Z), (P.BED_T, P.SHELL_GRIP)):
+        skin -= both(rod_z(P.M25_TAP / 2, z0 - P.EPS, z0 - grip + P.SHELL_SCREW_L + P.CHIP, x, y))
     return one(skin)
+
+
+def skirt():
+    """Black panel beside the right wheel, one print with the shell: off with the shell, the wheels pull straight off."""
+    half = P.SKIRT_HY - P.FIT
+    side = span(P.WHEEL_OUT, B.BIG, P.AXLE_Y - half, P.AXLE_Y + half, 0, P.SEAM_Z - P.SEAM)
+    return one((B.base_block() - B.base_block(P.WALL, 0)) & side)
 
 
 # ------------------------------------------------------------------------------------------------ scoop
@@ -209,10 +260,10 @@ def scoop_block(inset=0.0):
     if inset:
         plan = bd.offset(plan, -inset, kind=bd.Kind.INTERSECTION)
         plan += bd.Pos(0, P.WING[1]) * bd.Rectangle(2 * (P.WING[0] - inset), 4 * P.WALL + P.EPS)
-    block = bd.extrude(bd.Pos(0, 0, -P.EPS if inset else P.LIFT) * plan, B.BIG)
+    block = bd.extrude(bd.Pos(0, 0, -P.EPS if inset else P.RIDE) * plan, B.BIG)
     for n, d in scoop_planes():
         block -= B.half_space((n, d - inset))
-    return block
+    return block - span(-B.BIG, B.BIG, -B.BIG, B.BIG, P.SCOOP_TOP[2] - P.SCOOP_FLAT, B.BIG)
 
 
 def outside_scoop():
@@ -226,19 +277,21 @@ def scoop_body():
     for x, y in P.SCOOP_SCREWS:
         skin += both(rod_z(P.COLUMN_R, P.BED_Z, B.BIG, x, y)) & solid
     notch = [(-P.NOTCH_TOP, P.SCOOP_TOP[2]), (-P.NOTCH_LOW, P.NOTCH_Z), (P.NOTCH_LOW, P.NOTCH_Z), (P.NOTCH_TOP, P.SCOOP_TOP[2]), (P.NOTCH_TOP, B.BIG), (-P.NOTCH_TOP, B.BIG)]
-    skin -= bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(*notch, close=True)), B.BIG, both=True)
+    skin = blend(one(skin - bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(*notch, close=True)), B.BIG, both=True)))
     for x, y in P.SCOOP_SCREWS:
         skin -= both(rod_z(P.M25_TAP / 2, P.BED_Z - P.EPS, P.BELLY_Z + P.SCOOP_SCREW_L + P.CHIP, x, y))
     return skin
 
 
 def tape_zone(seam=0.0):
-    """Front band of the central face: scuffed pale tape in the photos, printed here in a second colour."""
-    (x0, y0), (x1, y1) = P.SCOOP_TOP[:2], P.TIP[:2]
-    grow = (x1 - x0) / (y1 - y0)
-    far = y1 + P.RUN
-    right = [(x0 + (y - y0) * grow, y) for y in (P.TAPE_Y - seam, far)]
-    return bd.Pos(0, 0, -P.RUN) * bd.extrude(bd.make_face(bd.Polyline(*right, *(B.flip(p) for p in reversed(right)), close=True)), B.BIG)
+    """Front band of the central face: scuffed pale tape in the photos, printed here in a second colour. Its rear edge is square to the face."""
+    (x0, y0, z0), (x1, y1, z1) = P.SCOOP_TOP, P.TIP
+    grow, fall = (x1 - x0) / (y1 - y0), (z0 - z1) / (y1 - y0)
+    right = [(x0 + (y - y0) * grow, y) for y in (y0, y1 + P.RUN)]
+    band = bd.Pos(0, 0, -P.RUN) * bd.extrude(bd.make_face(bd.Polyline(*right, *(B.flip(p) for p in reversed(right)), close=True)), B.BIG)
+    at = (0.0, P.TAPE_Y - seam, z0 - (P.TAPE_Y - y0) * fall)
+    n = bd.Vector(0, -1, fall).normalized()
+    return band - B.half_space((tuple(n), n.dot(bd.Vector(*at))))
 
 
 def scoop():
@@ -260,22 +313,27 @@ def flat_box(u0, u1, v0, v1, half):
     return bd.Pos((u0 + u1) / 2, (v0 + v1) / 2) * bd.Box(u1 - u0, v1 - v0, 2 * half)
 
 
+def short_teeth(teeth, width, gap=False):
+    """Spur gear with its tooth tips turned down to a printable width."""
+    return gears.spur(P.MODULE, teeth, width, backlash=P.BACKLASH, gap=gap) & bd.Cylinder(P.MODULE * teeth / 2 + P.TIP_H, width)
+
+
 def arm():
-    """Grey printed arm: rounded root on the pin, 12 tooth gear on its left cheek, slot for the blade."""
+    """Grey printed arm: rounded root on the pin, 10 tooth gear on its left cheek, slot for the blade."""
     bar = flat_box(0, P.ARM_LEN, -P.ARM_HT, P.ARM_HT, P.ARM_HW) + bd.Cylinder(P.ARM_HT, 2 * P.ARM_HW)
     f = P.BLADE_FIT
     bar -= flat_box(P.BLADE_U0 - f, P.BLADE_U1 + f, -P.BLADE_V, P.BLADE_V, P.BLADE_T / 2 + f)
     bar -= bd.Pos(P.BLADE_U, 0) * bd.Cylinder(P.M2_CLEAR / 2, 4 * P.ARM_HW)
     width = -P.ARM_HW - P.ARM_GEAR_X + P.EPS
-    wheel = gears.spur(P.MODULE, P.ARM_TEETH, width)
+    wheel = short_teeth(P.ARM_TEETH, width)
     wheel = bd.Plane(origin=(P.ARM_GEAR_X + width / 2, P.PIVOT_Y, P.PIVOT_Z), x_dir=(0, 0, -1), z_dir=(1, 0, 0)) * wheel
     return one(on_arm(bar) + wheel - rod_x(P.PIN_BORE, -B.BIG, B.BIG, P.PIVOT_Y, P.PIVOT_Z))
 
 
 def servo_gear():
-    """16 tooth gear on the servo spline, hub through the servo window."""
+    """13 tooth gear on the servo spline, hub through the servo window."""
     x0, x1 = P.ARM_GEAR_X, P.GEAR_X1
-    wheel = gears.spur(P.MODULE, P.SERVO_TEETH, x1 - x0, gap=True)
+    wheel = short_teeth(P.SERVO_TEETH, x1 - x0, gap=True)
     wheel = bd.Plane(origin=((x0 + x1) / 2, P.PIVOT_Y, P.SERVO_AXIS_Z), x_dir=(0, 0, 1), z_dir=(1, 0, 0)) * wheel
     return one(wheel + rod_x(P.POST_R, P.GEAR_X0, x0 + P.EPS, P.PIVOT_Y, P.SERVO_AXIS_Z))
 
@@ -303,7 +361,7 @@ def hub_r():
         body += bd.Rot(360 * k / P.SPOKES, 0, 0) * spoke
     r = P.SHAFT_R + P.BORE_FIT
     bore = rod_x(r, -half - P.EPS, half + P.EPS) & span(-half - P.EPS, half + P.EPS, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
-    return one(body - bore)
+    return one(blend(body) - bore)
 
 
 def tyre():
@@ -322,6 +380,6 @@ def mirrored(fn):
 
 
 PARTS = {
-    "base": base, "yoke_r": lambda: yoke(True), "yoke_l": lambda: yoke(False), "shell": shell, "scoop": scoop, "scoop_lip": scoop_lip,
+    "base": base, "mount": mount, "shell": shell, "skirt_r": skirt, "skirt_l": mirrored(skirt), "scoop": scoop, "scoop_lip": scoop_lip,
     "arm": arm, "servo_gear": servo_gear, "blade": blade, "pin": pin, "hub_r": hub_r, "hub_l": mirrored(hub_r), "tyre": tyre,
 }

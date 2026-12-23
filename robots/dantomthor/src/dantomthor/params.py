@@ -69,12 +69,13 @@ EPS = 0.5
 BLEND = 1.06
 BELLY_Z = 2.0
 DECK_Z = BELLY_Z + FLOOR_T
-LIFT = 0.3
+LIFT = 0.15
+RIDE = 0.3                               # scoop over the floor
 
 # ------------------------------------------------------------------------------------------------ seam between shell and base
 SEAM_Z = HIP[2]
 SEAM_DROP = (SEAM_Z - SEAM_FRONT[1]) / (SEAM_FRONT[0] - HIP[1])
-BED_T = 2.4                              # front of the base: plate that carries the scoop
+BED_T = 2.7                              # front of the base: plate that carries the scoop
 BED_Z = BELLY_Z + BED_T
 SEAM_END_Y = HIP[1] + (SEAM_Z - BED_Z) / SEAM_DROP
 
@@ -84,14 +85,17 @@ AXLE_Y, AXLE_Z = -5.0, WHEEL_D / 2
 MOTOR = find(MOTOR_ID)
 SHAFT = MOTOR.shaft
 MOTOR_LEN, MOTOR_W, MOTOR_H = size(MOTOR_ID)
-GEARBOX_W, GEARBOX_H = 12.0, 10.0        # CAT; the wide side stands upright
+GEARBOX_W, GEARBOX_H = 12.0, 10.0        # CAT; lies on its wide side
 FACE = 12.25                             # CAT: gearbox front face, motor frame
 FACE_SCREW = 4.5                         # CAT: M1.6 face holes either side of the shaft
-COLLAR_R = 2.0
+COLLAR_R, COLLAR_L = 2.0, 0.75            # CAT: round step on the gearbox face
 BULK_T = 1.8                             # wall the gearbox is screwed to
-BULK_X = 35.0                            # its inner face
+BULK_X = 34.6                            # its inner face
 MOTOR_X = BULK_X - FACE
-MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
+MOTOR_BACK = MOTOR_X + MOTOR.ports["terminals"][0]
+MOTOR_ROOM = GEARBOX_W / 2 + 2 * POCKET   # half width kept free over each motor, so it lifts straight out
+BULK_HW = FACE_SCREW + 3.2               # half width of that wall
+BULK_TOP = AXLE_Z + 3.2
 SHAFT_TIP = MOTOR_X + SHAFT["at"][0] + SHAFT["len"]
 WHEEL_IN = BULK_X + BULK_T + RUN
 WHEEL_X = WHEEL_IN + WHEEL_W / 2
@@ -103,18 +107,19 @@ SHAFT_R, FLAT_Z, BORE_FIT = SHAFT["dia"] / 2, 1.0, -0.02
 FACE_SCREW_L = 4.0
 
 # ------------------------------------------------------------------------------------------------ hammer drive: servo under the pivot, one gear pair
-MODULE, ARM_TEETH, SERVO_TEETH = 0.8, 12, 16
+MODULE, ARM_TEETH, SERVO_TEETH = 1.0, 10, 13
+TIP_H, BACKLASH = 0.7 * MODULE, 0.06    # teeth cut short: the tip stays over two nozzle lines wide
 SERVO_AXIS_Z = PIVOT_Z - MODULE * (ARM_TEETH + SERVO_TEETH) / 2
-GEAR_R = MODULE * SERVO_TEETH / 2 + MODULE
+GEAR_R = MODULE * SERVO_TEETH / 2 + TIP_H
 TRAVEL = 164.0
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)
 SERVO_CASE, SERVO_EAR_Z, SERVO_EAR_T, SERVO_HOLE = 23.0, 6.9, 2.5, 13.75    # CAT, servo frame
 SERVO_TOP_Z = 11.35                      # CAT: output face of the case, servo frame
-PIN_R, PIN_BORE = 1.5, 1.65
-POST_R = 5.0
+PIN_R, PIN_BORE, PRESS = 1.5, 1.65, 0.02
+POST_R = 4.6
 POST_IN = ARM_HW + 0.6
 POST_OUT = SLOT_HW - 1.4                 # clear of the right motor's back
-CHEEK_T = 5.0                            # plate the servo ears are screwed to
+CHEEK_T = 5.6                            # plate the servo ears are screwed to
 CHEEK_IN = SLOT_HW - GAP                 # its face next to the gears
 CHEEK_OUT = CHEEK_IN + CHEEK_T
 SERVO_X = -(CHEEK_OUT + SERVO_EAR_Z + SERVO_EAR_T / 2)
@@ -123,7 +128,11 @@ SERVO_Y = PIVOT_Y - (SERVO_CASE - SERVO_W) / 2
 CHEEK_Y0, CHEEK_Y1 = SERVO_Y - SERVO_HOLE - 3.6, SERVO_Y + SERVO_HOLE + 3.6
 GEAR_X0, GEAR_X1 = SERVO_FACE + 0.2, -(ARM_HW + 0.35)
 ARM_GEAR_X = -(CHEEK_IN - GAP)
-YOKE_Z = 15.0                            # the grey uprights start here (colour change)
+MOUNT_Z = BELLY_Z + BED_T                 # hammer mount stands on a thicker patch of floor
+MOUNT_T = 2.4
+MOUNT_BEAM = 2.0                         # over the servo
+MOUNT_SCREWS = ((-(CHEEK_IN + CHEEK_T / 2), -19.0), (-(CHEEK_IN + CHEEK_T / 2), 4.9), (3.6, 5.0))
+MOUNT_BOSS_R = 3.3
 
 # ------------------------------------------------------------------------------------------------ blade
 BLADE_T, BLADE_FIT = 1.6, 0.1
@@ -134,7 +143,7 @@ BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
 BAT_X, BAT_Y = 0.0, 19.5
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
-ESC_X, ESC_Y = 6.5, -31.0
+ESC_X, ESC_Y = 18.9, -27.0                # under the right tower, turned a quarter
 ESC_Z = DECK_Z + LIFT + ESC_H / 2
 RIB, RIB_UP = 1.4, 3.5                   # walls round battery and ESC
 SW_L, SW_W, _ = size(SWITCH_ID)
@@ -147,18 +156,28 @@ SW_WALL = 1.8
 # ------------------------------------------------------------------------------------------------ fasteners
 M16_CLEAR, M2_CLEAR, M25_CLEAR = 1.8, 2.4, 2.9
 M2_TAP, M25_TAP = 1.6, 2.05
-CSK_M16, CSK_M2, CSK_M25 = 3.3, 3.8, 5.1
+CSK_M16, CSK_M2, CSK_M25 = 3.3, 3.8, 5.4
 INSERT_R, INSERT_L = 1.45, 3.0
+MOUNT_SCREW_L = 10.0
 SHELL_SCREW_L, SCOOP_SCREW_L, SWITCH_SCREW_L, SERVO_SCREW_L, BLADE_SCREW_L = 10.0, 10.0, 6.0, 8.0, 10.0
 SHELL_GRIP = 3.7
-SHELL_SCREWS = ((20.0, 33.0), (26.0, -32.0))
+SHELL_SCREWS = ((20.0, 33.0), (34.2, -27.5))
 SCOOP_SCREWS = ((33.0, 47.0), (40.0, 41.0))
 COLUMN_R = 3.4
 CHIP = 0.4
 BED_HW, BED_Y1 = 44.5, 51.0
 
 RED, BLACK, GREY, GREEN, STEEL, PINK, TYRE = "#a3152c", "#1b1a1c", "#8f939a", "#1d7a4c", "#8d8a80", "#d98a98", "#17181a"
-SEAM = 0.3
+SEAM = 0.3                               # drawn gap between two colours of one print
+
+
+# ------------------------------------------------------------------------------------------------ blunt edges and slot lining
+TOE_T = 1.3                              # height of the shell's front edge
+TOE_Y = CHEEK[1] + (CHEEK[2] - BED_Z - TOE_T) * (NOSE[1] - CHEEK[1]) / (CHEEK[2] - NOSE[2])
+SCOOP_FLAT = 1.0                         # taken off the scoop's sharp upper edge
+LINER_Z = AXLE_Z + GEARBOX_H / 2 + RUN   # walls beside the arm slot end just over the motors
+LINER_Y = PIVOT_Y - GEAR_R - RUN - GAP   # front edge of the floor under the resting arm
+SKIRT_HY = WHEEL_D / 2 + WHEEL_ROOM
 
 
 def arm_point(u, v=0.0):
