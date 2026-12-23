@@ -402,5 +402,10 @@
     ]
    }
   ]
+ },
+ "pose": {
+  "bzwroink.aws68.webp": {
+   "lip": -50
+  }
  }
 }
