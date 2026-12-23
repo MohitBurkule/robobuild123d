@@ -254,6 +254,7 @@ def tub():
     """Printed tub: floor, walls, hinge towers, wheel wells, cradles."""
     far, b = P.FAR, P.BOSS_R2
     body = outer() + both(arch()) - span(-far, far, -far, far, P.TOP_Z, far) - span(-far, far, -far, P.FRONT_Y + P.LID_GROOVE, P.LID_Z0, far)
+    body -= span(-P.STEP_X, P.STEP_X, -far, far, P.LID_Z0, far)   # no feather edge where the step runs out
     cavity = plan(bar_outline(-P.EPS, P.WALL), P.DECK_Z, far) & span(-P.EPS, far, -far, P.INNER_FRONT, 0, far)
     low = plan(bar_outline(-P.EPS, P.WALL), P.DECK_Z, P.LOW_TOP) & span(P.TOWER_X1, P.ARCH_HIGH[0][0], -far, P.LOW_FRONT, 0, far)
     body -= both(cavity)
@@ -381,8 +382,8 @@ def lid_r():
     body = blend(lid_plate() + side([(r, base), (r, P.BUMP_TOP), (crest, P.BUMP_TOP), (P.BUMP_Y1, base)], x - h, x + h))
     lx, ly = P.SW_ROOM
     bx = P.SW_BODY_L / 2 + P.POCKET
-    pocket = round_slot(span(x - lx, x + lx, y - ly, y + ly, P.SW_SEAT - P.SW_PAD, far))
-    pocket = pocket.fillet(P.BLEND, pocket.faces().sort_by(bd.Axis.Z)[0].edges())
+    pocket = round_slot(span(x - lx, x + lx, y - ly, y + ly, P.SW_SEAT - P.SW_PAD, far), P.SW_CORNER + P.FIT)
+    pocket = pocket.fillet(P.SW_CORNER, pocket.faces().sort_by(bd.Axis.Z)[0].edges())
     for s in (1, -1):
         pocket -= cone(x + s * P.SW_HOLE, y, P.SW_SEAT, P.SW_PAD)
     cut = pocket + round_slot(span(x - bx, x + bx, y - ly, y + ly, 0, far))

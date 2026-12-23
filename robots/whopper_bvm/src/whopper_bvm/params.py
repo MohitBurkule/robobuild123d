@@ -61,7 +61,7 @@ FORK_TIP_Y = ph(48.5)
 FORK_SCREWS = [ph(17.4, 4.4), ph(23.4, 4.0)]
 LUG_SCREW = ph(30.5, 9.2)                # (x, z) of the screw that holds the fork carrier to the front face
 LUG_FACE = ph(-2.6)
-SCREW_REAR_IN, SCREW_REAR_OUT, SCREW_FRONT = ph(25.1, -45.0), ph(54.25, -44.8), ph(62.9, -21.5)  # lid screws
+SCREW_REAR_IN, SCREW_REAR_OUT, SCREW_FRONT = ph(25.1, -45.0), ph(54.62, -44.8), ph(62.9, -21.5)  # lid screws
 HOOK_SCREW_IN, HOOK_SCREW_OUT = ph(37.2, -10.3), ph(50.6, -2.4)
 HOOK_X, HOOK_TIP = ph(45.4), ph(0.6, 26.8)
 HOOK_W, HOOK_TIP_T, HOOK_ROOT = 4.4, 2.4, ph(2.7)         # horn width, thickness at the tip, reach of its root
@@ -146,7 +146,7 @@ TAIL_Y1 = ARM_TOP_R[0] - 1.8
 TAIL_SCREW = (11.5, REAR_Y + 3.9)
 TAIL_FOOT = 2.0                          # foot past the screw
 TAIL_SEAT = LID_Z0 + 2.2                 # counterbore floor
-TAIL_BOSS_Z = (2.3, 8.4)                 # its underside climbs away from the rear wall
+TAIL_BOSS_Z = (2.3, 7.4)                 # its underside climbs away from the rear wall
 
 # ------------------------------------------------------------------------------------------------ side bays
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
@@ -162,7 +162,7 @@ ESC_Z = LID_Z0 - FIT - ESC_H / 2
 # ------------------------------------------------------------------------------------------------ switch in the lid
 SW_L, SW_W, _ = size(SWITCH_ID)
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_HOLE, SW_BODY_L = 1.75, 0.5, 5.45, 7.5, 10.6  # CAT
-SWITCH_Y = INNER_REAR + POCKET + SW_W / 2
+SWITCH_Y = INNER_REAR + POCKET + SW_W / 2 + 0.2
 
 # ------------------------------------------------------------------------------------------------ fasteners
 M2_CLEAR, M2_TAP = 2.4, 1.6
@@ -198,12 +198,14 @@ STRIKER_Z = ROLL_Z + ROLL_R + STRIKER_GAP
 # the switch hangs in the lid bump, its body clear of the motor below
 SW_SEAT = MOTOR_TOP + 3.5 + FIT
 SW_PAD = 0.75                             # pads under the switch flange clear the pocket's rounded floor
+SW_CORNER = 1.2                          # radius along the pocket's floor
 SW_Z = SW_SEAT - SW_FLANGE_Z
-SW_ROOM = (SW_L / 2 + 1.5, SW_W / 2 + 0.9)  # half size of the pocket, room for rounded corners
+SW_ROOM = (SW_L / 2 + 1.9, SW_W / 2 + 1.1)  # half size of the pocket, room for rounded corners
 BUMP_HX = SW_ROOM[0] + 0.95
 BUMP_Y1 = ph(-37.0)
 HOOK_T = 1.6
 RAMP_FLAT = 3.2                          # level strip where the ramp leaves the lid
+STEP_X = ph(42.8)                        # the raised step beside the lid starts here
 LID_GROOVE = 1.35                        # gap ahead of the lid, room for the tub's inside corner
 FIN_BLUNT = 1.2
 KEY_SLOPE = 1.25                         # its sides lean, so neither part has a sharp notch
