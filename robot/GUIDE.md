@@ -210,8 +210,17 @@ build --hypothesis` that matches the weapon, `robot mask reference/<p> reference
 REFERENCE.json (collector only): {robot_type, wheels, weapon: {kind disc|drum|bar|lifter|flipper|wedge, axis x|y|z,
 position front|middle|rear, width_frac, teeth}, photos: [usable files], mask_thr: {file: thr}, crop: {file: [x0,y0,x1,y1] 0..1}}. Use the
 `robot mask ... --thr T --crop x0,y0,x1,y1` the file gives. Busy floor: `--textured` (wood, carpet) or `--cut` (glossy wood,
-glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A black robot on a black table has no outline to
+glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. When another object touches the robot
+(a neighbour robot, a box), name it: `not_robot` {file: [{"what": "neighbour robot", "poly": [[x, y], ...]}]}, a rough polygon in
+fractions 0..1 of the whole photo, then `robot mask --cut`. Draw it round the other object only: `likeness.not_robot` blocks a polygon
+that cuts through the robot. When a wheel sits near the photo's edge or the floor has the robot's colours, name the floor all round
+the robot too, a little way off it. When the photo shows a joint moved, turn it for that photo: `pose` {file: {"flipper": 68}}, an angle inside
+the joint's min..max. A black robot on a black table has no outline to
 read: leave that photo out of `photos`.
+PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
+sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
+Another weapon goes in the same entry, `"weapon": {kind, axis, ...}`. Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
+parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
@@ -422,6 +431,13 @@ probe tests the function (robot/checks/intent.py has the keys). BLOCKER unless `
   `service.max_removals` (default 8, `disasm.service_depth`). O-rings/elastic belts are not "trapped" when they can be
   stretched over the largest flange within the material limit (nitrile 50 %, viton 30 %; `disasm.elastic_stretch`);
   installed tension is `tension.belt_stretch`.
+- **Gear pairs** (`gear.*`): meshing gears always "collide" when one is turned and the other held, so declare the pair:
+  `"gears": [{"a": "pinion", "b": "wheel", "teeth_a": 12, "teeth_b": 24, "module": 1.0}]`, spur (parallel shafts) or bevel
+  (crossing shafts). Only those two parts leave the one-at-a-time sweeps; the `gears` group turns them together at the tooth
+  ratio instead and blocks on a wrong centre distance (`gear.axes`), clashing teeth or ratio (`gear.clash`), teeth that do
+  not reach (`gear.engage`), and a weapon `reduction` that is not driven / driving teeth (`gear.ratio`). A declared pair also
+  carries torque from motor to weapon (`kin.torque_path`). Build the teeth with `robot.cad.gears.spur` / `bevel`: one member
+  with a tooth on its local +x axis, the other with `gap=True`.
 - **Coverage** (`coverage.uncovered`, WARNING): lists any part kind only generic checks touch, made parts with no
   material/process, rotating parts of a kind no balance/clearance check knows, and part pairs within 0.5 mm with no
   declared relation (screw, connection, allow_overlap, parent/fused/cover, captive pocket, belt/pulley, tyre/rotating group).
@@ -594,7 +610,8 @@ the part hammers). Joints and tensioned belts are left to `kinematics.*`/`tensio
 (head proud or clashing), counterbores the wrong depth, tap holes at clearance size and nut pockets that fall out.
 `part, rec = hole(part, at, axis, "M2x6", head="csk"|"button"|"cap", into="through"|"tapped"|"insert"|"nut", grip=...)`
 cuts ISO 273 clearance, tap drill, heat-set insert bore, ISO 10642/14581 90 deg countersink, ISO 7380/4762
-counterbore (cap: flush by default) and ISO 4032/4035 hex pockets (`nut_fit="press"` +0.05 AF, `"drop"` +0.3).
+counterbore (cap: flush by default) and ISO 4032/4035 hex pockets (`nut_fit="press"` +0.05 AF, `"drop"` +0.3). Nut on the outside
+of a wall with no pocket: `"nut_fit": "surface"` in the `hole` record; the wall under the nut is probed instead.
 `at` is the surface point, `axis` points head -> tip; `side="head"|"thread"` cuts one part of a two-part joint.
 `rec.to_spec(id, through=[...], threads_into=..., M=part_to_world)` gives the `fasteners[]` entry, including a
 `hole` record. The `fastener_seat.*` group then probes the real geometry: csk flush (+-0.25 mm), counterbore floor
@@ -692,7 +709,7 @@ the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, ne
 Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal_v - I_peak * R_pack`
 (`internal_resistance_mohm` from the catalogue battery; `I_peak` from the power group's `peak_current_a` metric, else the
 sum of the motors' rated max current - stated as a lower bound in the finding). `thermal.brownout` (BLOCKER): loaded
-cell voltage under 3.3 V - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
+cell voltage under 2.75 V (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
 under 3.5 V/cell - margin is thin, a fresher charge or a higher-C pack helps. `thermal.ok` (pass): loaded voltage with
 the numbers stated. `thermal.esc_overcurrent` (WARNING): the peak current exceeds the ESC's rating. A spec without a
 catalogue battery, or missing cells / internal resistance / any current number, is NOT CHECKED, never a pass.
@@ -892,6 +909,8 @@ A copy must look and work like the original, so our own combat-effectiveness tas
 floor, weapon must lead), `spinner.mass_share`, `shape.weapon_leads`, `archetype.blade_lead`, `archetype.wedgelets_flank` and the
 `combat`/`coverage` groups then drop from BLOCKER to WARNING and are listed under `copy_mode` in the report. Buildability
 (interference, assembly, mass, fit, fasteners, wiring) is never relaxed. Our own robots (no `reference_copy`) keep every rule.
+With a `source`, a weapon axis leaning up to 20 deg from the one its robot type implies (`kin.weapon_axis_orientation`) is a
+warning too: model the real lean, never straighten it.
 Code: `robot/checks/copymode.py`.
 
 ## Photo pose (`robot pose-photo SPEC`)

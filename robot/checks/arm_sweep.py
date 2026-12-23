@@ -31,6 +31,10 @@ def is_arm(weapon) -> bool:
     return weapon is not None and str(getattr(weapon, "kind", "") or "").lower() in ARM_KINDS
 
 
+# Weapon kinds that turn without end; every check that singles out spinners reads this one list.
+SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater", "ring")
+
+
 def is_spinner(weapon) -> bool:
     return weapon is not None and not is_arm(weapon)
 

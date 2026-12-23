@@ -149,7 +149,17 @@ def tessellate(solid, tess: Tess):
     v, f = solid.tessellate(tess.lin, tess.ang)
     V = np.array([[p.X, p.Y, p.Z] for p in v], float).reshape(-1, 3)
     F = np.array(f, np.int64).reshape(-1, 3)
-    return V, F
+    return V, drop_collapsed(V, F)
+
+
+def drop_collapsed(V, F, tol=1e-7):
+    """Triangles without two corners on the same point. OCC closes a spherical fillet patch with one at the sphere's
+    pole; it bounds nothing, but welded by position it reads as an open shell of its own."""
+    if not len(F):
+        return F
+    P = V[F]
+    side = np.linalg.norm(P - np.roll(P, 1, axis=1), axis=2)
+    return F[side.min(axis=1) > tol]
 
 
 _MEM: dict[str, PartGeom] = {}
