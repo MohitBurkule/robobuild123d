@@ -1123,7 +1123,7 @@
    "b": "hinge_pin",
    "method": "shaft",
    "reason": "two lip knuckles turn on the pin between the three knuckles of the body, so the edge follows the floor",
-   "clearance_mm": 0.30000000000000004
+   "clearance_mm": 0.3
   },
   {
    "a": "battery",
@@ -1291,7 +1291,7 @@
    "b": "motor_fr",
    "method": "press_fit",
    "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
-   "interference_mm": 0.05
+   "interference_mm": 0.008
   },
   {
    "a": "tyre_fr",
@@ -1310,7 +1310,7 @@
    "b": "motor_rr",
    "method": "press_fit",
    "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
-   "interference_mm": 0.05
+   "interference_mm": 0.008
   },
   {
    "a": "tyre_rr",
@@ -1329,7 +1329,7 @@
    "b": "motor_fl",
    "method": "press_fit",
    "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
-   "interference_mm": 0.05
+   "interference_mm": 0.008
   },
   {
    "a": "tyre_fl",
@@ -1348,7 +1348,7 @@
    "b": "motor_rl",
    "method": "press_fit",
    "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
-   "interference_mm": 0.05
+   "interference_mm": 0.008
   },
   {
    "a": "tyre_rl",
