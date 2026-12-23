@@ -1,4 +1,5 @@
 """Writes spec.json from src/sh_params.py and src/build_stronghold.py (run from the repo root)."""
+import copy
 import json
 import math
 import sys
@@ -151,4 +152,23 @@ spec = {"name": "stronghold", "profile": "aws2025", "robot_type": "wedge", "loco
         "reference": photos, "teardown": [{"parts": [f"drive_{t}", f"hub_{t}", f"wheel_{t}"], "dir": [0, 0, -1], "reason": "motor with its wheel drops out of the open belly"}
                      for t in "rl"] + [{"parts": ["arm_motor", "pinion"], "dir": [0, 0, -1], "reason": "arm motor with its pinion drops out of the open belly"}], "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}
 (HERE / "spec.json").write_text(json.dumps(spec, indent=1))
+
+
+# ---- the build in photo aws72: nose bar under the plate, arms lifted ----
+def aws72(base):
+    v = copy.deepcopy(base)
+    for p in v["parts"]:
+        prm = p.get("shape", {}).get("params", {})
+        if prm.get("part") in ("arms", "gear", "pinion"):
+            prm["swing_deg"] = P.AWS72_SWING
+        if prm.get("part") == "baseplate":
+            prm["nose"] = True
+        if p["id"] == "arms":
+            p["joint"]["max"] -= P.AWS72_SWING
+        if p["id"] == "pinion":
+            p["joint"]["min"] += P.AWS72_SWING * P.GEAR_N / P.PINION_N
+    return v
+
+
+(HERE / "spec_aws72.json").write_text(json.dumps(aws72(spec), indent=1))
 print(len(parts), "parts", len(fasteners), "screws")

@@ -14,5 +14,11 @@
  },
  "view_source": {
   "stronghold.aws72.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "stronghold.aws72.webp": {
+   "spec": "spec_aws72.json",
+   "why": "arms lifted about 30 degrees and a printed nose bar under the plate; aws74 and aws76 show the arms down and no bar"
+  }
  }
 }

@@ -35,9 +35,9 @@ GUARD_X, GUARD_Z = SIDE_X, 16.0
 GUARD_LAP = 5.0
 
 # ---- wheels and drive ----
-WHEEL_R, WHEEL_W = 16.0, 7.0
+WHEEL_R, WHEEL_W = 17.0, 7.0
 WHEEL_Y = -42.0
-WHEEL_X = 38.6             # mid plane
+WHEEL_X = 39.0             # mid plane
 TYRE_T = 2.6
 MOUNT_X = 33.8             # outboard face of the motor wall
 N10_FACE = 11.25           # catalogue: gearbox face from the motor origin
@@ -73,7 +73,7 @@ FORK_TAB = 3.4             # half height of the bolted tab
 
 # ---- corner feet ----
 FOOT_X0, FOOT_X1 = 36.1, SIDE_X
-FOOT_TIP_Y, FOOT_TIP_Z = 19.2, 0.5
+FOOT_TIP_Y, FOOT_TIP_Z = 18.4, 0.5
 FOOT_S = 13.0              # reach up the plate
 FOOT_PAD_X, FOOT_PAD_T = 30.8, 2.4
 FOOT_SCREWS = ((33.4, 7.2), (33.4, 11.8), (39.35, 9.0))     # (x, s): three bolts in a triangle
@@ -81,6 +81,10 @@ FOOT_RIM = 2.4
 FOOT_BLUNT, FORK_BLUNT = 1.0, 0.5
 FORK_HEEL_Y = -8.0         # the belly plate is slotted for the fork heel in front of this
 TOE = 3.0
+
+# ---- the aws72 build: nose bar on the belly plate, arms lifted ----
+NOSE_Y, NOSE_SLANT, NOSE_RAMP = 3.4, 0.8, 40.0
+AWS72_SWING = 30.0
 
 # ---- lid ----
 LID_X = 28.2
@@ -138,7 +142,7 @@ STOP_T = 1.4
 KNUCKLE_FOOT = 3.6
 PANEL_T = 1.6
 FRONT_WALL = 1.8
-WHEEL_GAP = 1.5
+WHEEL_GAP = 1.0
 HUB_R, SPOKES = 4.0, 5
 N10_SHAFT_D, D_FLAT = 3.0, 1.0
 HEAD_D = 4.2

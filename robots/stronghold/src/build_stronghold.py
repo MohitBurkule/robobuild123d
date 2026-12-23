@@ -303,10 +303,26 @@ def esc_stops(gap=0.0):
     return both(half)
 
 
-def baseplate():
+def nose_bar(body):
+    """The aws72 build carries a printed bar under the plate's lower edge, between the feet."""
+    z0, back = P.BASE_Z0, -P.PLATE_T - P.EASE
+    low = P.PLATE_Z0 - P.PLATE_T * P.PLATE_N[-1] - P.EASE     # just below the plate's lower back edge
+    ramp = (P.BASE_Z1 - low) / tan(radians(P.NOSE_RAMP))
+    clear = prism([(back - ramp, P.BASE_Z1), (back - ramp, BIG), (BIG, BIG), (BIG, low), (back, low)], -BIG, BIG)
+    w = P.FOOT_X0 - P.GAP
+    return body + prism([(back - 1, z0), (P.NOSE_Y, z0), (P.NOSE_Y - P.NOSE_SLANT, low), (back - 1, low)], -w, w) - clear
+
+
+def swing(body, deg):
+    return body.rotate(b.Axis((0, P.SHAFT_Y, P.SHAFT_Z), (1, 0, 0)), deg)
+
+
+def baseplate(nose=False):
     """Belly plate with the posts that carry the battery, the ESC and the three motors."""
     x, z0, z1 = P.SIDE_X, P.BASE_Z0, P.BASE_Z1
     body = bx(-x, x, P.REAR_Y, -P.PLATE_T - P.EASE, z0, z1) - both(wheel_well())
+    if nose:
+        body = nose_bar(body)
     bxh, byh = P.BAT[0] / 2 + P.EASE, P.BAT[1] / 2 + P.EASE
     esc_z = P.ESC_AT[2] - P.ESC[2] / 2 - P.EASE / 2
     ey = P.ESC[1] / 2 - P.POST
@@ -321,7 +337,7 @@ def baseplate():
         body += both(bx(px - P.STOP_T / 2, px + P.STOP_T / 2, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, z0, under))
     gx = P.ARM_MOTOR_X + P.N10_FACE
     body += bx(gx - P.POST, gx - P.STOP_T, P.ARM_MOTOR_Y - P.POST, P.ARM_MOTOR_Y + P.POST, z0, P.ARM_MOTOR_Z - P.N10_H / 2 - P.EASE)
-    slot = bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, 1, 0, z1 + 1)
+    slot = bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, P.NOSE_Y + 1, 0, z1 + 1)
     body -= both(b.fillet(slot.edges().filter_by(b.Axis.Z).group_by(b.Axis.Y)[0], P.NOTCH_R))
     for px, py in P.base_screws():
         body -= cyl((px, py, 0), (0, 0, 1), P.M2_CLEAR / 2, z1 * 2)
@@ -444,8 +460,14 @@ def chassis():
     return body - around(P.SWITCH_AT, P.SWITCH, -P.SWITCH_LIP, roof - 1, BIG)
 
 
-def build(part="chassis", side=1):
+def build(part="chassis", side=1, swing_deg=0.0, nose=False):
+    """`swing_deg` lifts the arms with their shaft and gear (the pinion follows); `nose` adds the aws72 nose bar."""
     made = {"plate": plate, "arms": arms, "shaft": shaft, "gear": gear, "pinion": pinion, "lid": lid,
-            "baseplate": baseplate, "chassis": chassis}
+            "baseplate": lambda: baseplate(nose), "chassis": chassis}
     sided = {"fork": fork, "foot": foot, "hub": hub, "tyre": tyre}
-    return solid(b.Part() + (sided[part](side) if part in sided else made[part]()))
+    body = b.Part() + (sided[part](side) if part in sided else made[part]())
+    if swing_deg and part in ("arms", "gear"):
+        body = swing(body, swing_deg)
+    elif swing_deg and part == "pinion":
+        body = body.rotate(b.Axis((0, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z), (1, 0, 0)), -swing_deg * P.GEAR_N / P.PINION_N)
+    return solid(body)
