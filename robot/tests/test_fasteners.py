@@ -69,3 +69,18 @@ def test_drive_check_good_and_bad():
                          "cut": [{"type": "cylinder", "radius": 1.0, "height": 3.0}]}, "at": [20, 20, 10]}
     assert run(F, [nut_bad]).failed("fastener.nut_hex")
     assert run(dict(F, tool="hex2")).failed("fastener.drive_key")  # M2 cap has a 1.5 socket
+
+
+def test_motor_bell_half_uses_the_motor_tap_limit():
+    """The bell of a split catalog outrunner has the maker's shallow taps: 0.8 d is enough there, less is not, and a bell
+    that is no half of a motor entry keeps the full rule."""
+    def bell(length, cat="repeat_2004_2800kv__bell"):
+        from robot import catalog
+        top = float(catalog.find("repeat_2004_2800kv__bell").shaft["at"][0])
+        b = {"id": "bell", "kind": "other", "at": [0, 0, -2 - top], "rot": [0, -90, 0]}
+        b |= {"catalog": cat} if cat else {"material": "steel", "process": "turned",
+                                           "shape": {"type": "place", "shape": {"type": "cylinder", "radius": 11.0, "height": 8.0}, "at": [top - 4, 0, 0], "rot": [0, 90, 0]}}
+        return run(dict(F, designation=f"M2x{length}", at=[7.0, 0, 0], threads_into="bell"), [b])
+    assert not bell(4).failed("fastener.engagement")    # 2 mm in the bell: 1.0 d
+    assert bell(3).failed("fastener.engagement")        # 1 mm: 0.5 d
+    assert bell(4, None).failed("fastener.engagement")  # a home-made hub keeps 1.5 d
