@@ -25,6 +25,10 @@ collected the photos, NOT by the builder). All findings are blockers:
 - REFERENCE.json may also carry `photos` [usable photo file names; each needs an entry] and `mask_thr` {photo: thr}
   (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"|"cut"}
   (keep one robot when the photo shows two).
+- likeness.not_robot       REFERENCE.json `not_robot` {photo: [{what, poly: [[x, y], ...] 0..1}]} names other objects in
+                           the photo (mask mode "cut": their pixels are background). Blocks when an entry does not say
+                           what it is, or when over DRAWN_MAX of the outline follows a polygon where the photo shows no
+                           edge: the polygon then cuts through the robot.
 - likeness.weapon          REFERENCE.json `weapon` {kind, axis, position, width_frac, teeth}: weapon part missing, wrong
                            kind, wrong axis, wrong place, wrong width (+-25 %), wrong tooth count.
 """
@@ -48,6 +52,7 @@ SIL_STRONG = 0.90  # no stock template gets this close to a photo of another rob
 VIEW_MARGIN = 0.06
 SIL_MARGIN = 0.0  # at least as close to the photo as the closest stock template (copies are caught by template_copy)
 MASK_MIN = 0.85
+DRAWN_MAX = 0.05  # polygons round the real neighbours of robot IO give 0.02, ones laid across the robot 0.10 to 0.15
 VOX = 2.0
 IMG = (".png", ".jpg", ".jpeg", ".webp")
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -171,6 +176,27 @@ def _jaxis(j):
     return j.get("axis") if isinstance(j, dict) else getattr(j, "axis", None)
 
 
+def _others(rj, path, crop, mode):
+    """(polygons, problem or None) of the other objects REFERENCE.json `not_robot` names in a photo."""
+    from ..mask import load, photo_mask
+    from ..maskcut import drawn_edge
+
+    named = (rj.get("not_robot") or {}).get(path.name) or []
+    if not named:
+        return [], None
+    if any(len(str(o.get("what") or "").strip()) < 3 or len(o.get("poly") or []) < 3 for o in named):
+        return [], "every entry needs `what` (the object) and `poly` (3 or more [x, y] fractions of the photo)"
+    if mode != "cut":
+        return [], 'polygons only count with `mask_mode` "cut"'
+    polys = [o["poly"] for o in named]
+    a, other = load(path, crop=crop, others=polys)
+    share = drawn_edge(a, photo_mask(path, crop=crop, mode=mode, others=polys), other)
+    if share > DRAWN_MAX:
+        return polys, (f"{share:.0%} of the robot's outline runs along a polygon where the photo shows no edge (limit "
+                       f"{DRAWN_MAX:.0%}): a polygon cuts through the robot")
+    return polys, None
+
+
 def photos(ctx):
     from . import reference as ref
     from ..mask import photo_mask
@@ -216,7 +242,13 @@ def photos(ctx):
         mask = ref.load_mask(base / e["mask"])
         crop = (rj.get("crop") or {}).get(Path(e["image"]).name)
         mode = (rj.get("mask_mode") or {}).get(Path(e["image"]).name, "plain")
-        auto = photo_mask(base / e["image"], float(thr.get(Path(e["image"]).name, THR)), crop=crop, mode=mode)
+        others, wrong = _others(rj, base / e["image"], crop, mode)
+        if wrong:
+            out.append(fail("likeness.not_robot", G, BLOCKER, "Object polygon in a photo does not count",
+                            f"`{e['image']}`: {wrong}.")
+                       .fix("Draw each polygon round the other object only, up to where the photo shows the robot begin."))
+            continue
+        auto = photo_mask(base / e["image"], float(thr.get(Path(e["image"]).name, THR)), crop=crop, mode=mode, others=others)
         mj = ref.compare(auto, mask)[0]["iou"]
         if mj < MASK_MIN:
             t = thr.get(Path(e["image"]).name, THR)
