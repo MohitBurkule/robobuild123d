@@ -5,2550 +5,436 @@
  "locomotion": "roller",
  "archetype": "vertical_spinner_forks",
  "can_run_inverted": false,
+ "proven_design": {
+  "robot": "Boss Baby",
+  "source": "https://aws.fandom.com/wiki/Boss_Baby"
+ },
  "parts": [
   {
    "id": "chassis",
    "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "print_orientation": "+z",
-   "color": "#1c1d20",
-   "label": "twin-pod tub: two 56 x 60 mm pods, hollow rear bridge, stator and bearing uprights, fork clevises, one print",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "union",
-        "items": [
-         {
-          "type": "subtract",
-          "base": {
-           "type": "union",
-           "items": [
-            {
-             "type": "subtract",
-             "base": {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                56.0,
-                60.0,
-                21.5
-               ]
-              },
-              "at": [
-               41.0,
-               0.0,
-               1.75
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             },
-             "cut": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "box",
-                "size": [
-                 53.199999999999996,
-                 57.2,
-                 21.1
-                ]
-               },
-               "at": [
-                41.0,
-                0.0,
-                2.95
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            {
-             "type": "subtract",
-             "base": {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                24.39999999999999,
-                13.299999999999999,
-                20.2
-               ]
-              },
-              "at": [
-               45.0,
-               -12.0,
-               2.4000000000000004
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             },
-             "cut": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "box",
-                "size": [
-                 21.599999999999994,
-                 10.5,
-                 19.75
-                ]
-               },
-               "at": [
-                45.0,
-                -12.0,
-                3.625
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "cylinder",
-                "radius": 2.2,
-                "height": 6
-               },
-               "at": [
-                57.05,
-                -12.0,
-                0
-               ],
-               "rot": [
-                0,
-                90,
-                0
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "box",
-                "size": [
-                 2.0,
-                 7.0,
-                 16.5
-                ]
-               },
-               "at": [
-                33.300000000000004,
-                -12.0,
-                5.25
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               1.4000000000000004,
-               60.0,
-               2.01
-              ]
-             },
-             "at": [
-              13.7,
-              0.0,
-              13.495000000000001
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               5.499999999999998,
-               4.199999999999999,
-               10.5
-              ]
-             },
-             "at": [
-              17.15,
-              -26.5,
-              7.25
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               5.499999999999998,
-               4.199999999999999,
-               10.5
-              ]
-             },
-             "at": [
-              17.15,
-              26.5,
-              7.25
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               5.5,
-               4.199999999999999,
-               10.5
-              ]
-             },
-             "at": [
-              64.85,
-              -26.5,
-              7.25
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               5.5,
-               4.199999999999999,
-               10.5
-              ]
-             },
-             "at": [
-              64.85,
-              26.5,
-              7.25
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            }
-           ]
-          },
-          "cut": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              10.400000000000006,
-              25.0,
-              23.5
-             ]
-            },
-            "at": [
-             62.0,
-             -12.0,
-             1.75
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           }
-          ]
-         },
-         {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              1.9999999999999964,
-              12.0,
-              10.0
-             ]
-            },
-            "at": [
-             32.05,
-             35.0,
-             -3.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              4.5,
-              12.0,
-              10.0
-             ]
-            },
-            "at": [
-             37.2,
-             35.0,
-             -3.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           }
-          ]
-         },
-         {
-          "type": "union",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              2.0,
-              12.0,
-              10.0
-             ]
-            },
-            "at": [
-             47.95,
-             35.0,
-             -3.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              4.5,
-              12.0,
-              10.0
-             ]
-            },
-            "at": [
-             42.8,
-             35.0,
-             -3.0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           }
-          ]
-         }
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.2,
-          "height": 2.2
-         },
-         "at": [
-          32.05,
-          33.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.6,
-          "height": 3.2
-         },
-         "at": [
-          36.5,
-          33.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.1,
-          "height": 5.0
-         },
-         "at": [
-          37.45,
-          33.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.2,
-          "height": 2.2
-         },
-         "at": [
-          32.05,
-          39.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.6,
-          "height": 3.2
-         },
-         "at": [
-          36.5,
-          39.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.1,
-          "height": 5.0
-         },
-         "at": [
-          37.45,
-          39.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.2,
-          "height": 2.2
-         },
-         "at": [
-          47.95,
-          33.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.6,
-          "height": 3.2
-         },
-         "at": [
-          43.5,
-          33.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.1,
-          "height": 5.0
-         },
-         "at": [
-          42.55,
-          33.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.2,
-          "height": 2.2
-         },
-         "at": [
-          47.95,
-          39.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.6,
-          "height": 3.2
-         },
-         "at": [
-          43.5,
-          39.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 1.1,
-          "height": 5.0
-         },
-         "at": [
-          42.55,
-          39.0,
-          -3.0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "mirror",
-       "shape": {
-        "type": "subtract",
-        "base": {
-         "type": "union",
-         "items": [
-          {
-           "type": "subtract",
-           "base": {
-            "type": "union",
-            "items": [
-             {
-              "type": "subtract",
-              "base": {
-               "type": "place",
-               "shape": {
-                "type": "box",
-                "size": [
-                 56.0,
-                 60.0,
-                 21.5
-                ]
-               },
-               "at": [
-                41.0,
-                0.0,
-                1.75
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              },
-              "cut": [
-               {
-                "type": "place",
-                "shape": {
-                 "type": "box",
-                 "size": [
-                  53.199999999999996,
-                  57.2,
-                  21.1
-                 ]
-                },
-                "at": [
-                 41.0,
-                 0.0,
-                 2.95
-                ],
-                "rot": [
-                 0,
-                 0,
-                 0
-                ]
-               }
-              ]
-             },
-             {
-              "type": "subtract",
-              "base": {
-               "type": "place",
-               "shape": {
-                "type": "box",
-                "size": [
-                 24.39999999999999,
-                 13.299999999999999,
-                 20.2
-                ]
-               },
-               "at": [
-                45.0,
-                -12.0,
-                2.4000000000000004
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              },
-              "cut": [
-               {
-                "type": "place",
-                "shape": {
-                 "type": "box",
-                 "size": [
-                  21.599999999999994,
-                  10.5,
-                  19.75
-                 ]
-                },
-                "at": [
-                 45.0,
-                 -12.0,
-                 3.625
-                ],
-                "rot": [
-                 0,
-                 0,
-                 0
-                ]
-               },
-               {
-                "type": "place",
-                "shape": {
-                 "type": "cylinder",
-                 "radius": 2.2,
-                 "height": 6
-                },
-                "at": [
-                 57.05,
-                 -12.0,
-                 0
-                ],
-                "rot": [
-                 0,
-                 90,
-                 0
-                ]
-               },
-               {
-                "type": "place",
-                "shape": {
-                 "type": "box",
-                 "size": [
-                  2.0,
-                  7.0,
-                  16.5
-                 ]
-                },
-                "at": [
-                 33.300000000000004,
-                 -12.0,
-                 5.25
-                ],
-                "rot": [
-                 0,
-                 0,
-                 0
-                ]
-               }
-              ]
-             },
-             {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                1.4000000000000004,
-                60.0,
-                2.01
-               ]
-              },
-              "at": [
-               13.7,
-               0.0,
-               13.495000000000001
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             },
-             {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                5.499999999999998,
-                4.199999999999999,
-                10.5
-               ]
-              },
-              "at": [
-               17.15,
-               -26.5,
-               7.25
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             },
-             {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                5.499999999999998,
-                4.199999999999999,
-                10.5
-               ]
-              },
-              "at": [
-               17.15,
-               26.5,
-               7.25
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             },
-             {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                5.5,
-                4.199999999999999,
-                10.5
-               ]
-              },
-              "at": [
-               64.85,
-               -26.5,
-               7.25
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             },
-             {
-              "type": "place",
-              "shape": {
-               "type": "box",
-               "size": [
-                5.5,
-                4.199999999999999,
-                10.5
-               ]
-              },
-              "at": [
-               64.85,
-               26.5,
-               7.25
-              ],
-              "rot": [
-               0,
-               0,
-               0
-              ]
-             }
-            ]
-           },
-           "cut": [
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               10.400000000000006,
-               25.0,
-               23.5
-              ]
-             },
-             "at": [
-              62.0,
-              -12.0,
-              1.75
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            }
-           ]
-          },
-          {
-           "type": "union",
-           "items": [
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               1.9999999999999964,
-               12.0,
-               10.0
-              ]
-             },
-             "at": [
-              32.05,
-              35.0,
-              -3.0
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               4.5,
-               12.0,
-               10.0
-              ]
-             },
-             "at": [
-              37.2,
-              35.0,
-              -3.0
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            }
-           ]
-          },
-          {
-           "type": "union",
-           "items": [
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               2.0,
-               12.0,
-               10.0
-              ]
-             },
-             "at": [
-              47.95,
-              35.0,
-              -3.0
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            },
-            {
-             "type": "place",
-             "shape": {
-              "type": "box",
-              "size": [
-               4.5,
-               12.0,
-               10.0
-              ]
-             },
-             "at": [
-              42.8,
-              35.0,
-              -3.0
-             ],
-             "rot": [
-              0,
-              0,
-              0
-             ]
-            }
-           ]
-          }
-         ]
-        },
-        "cut": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.2,
-           "height": 2.2
-          },
-          "at": [
-           32.05,
-           33.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.6,
-           "height": 3.2
-          },
-          "at": [
-           36.5,
-           33.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.1,
-           "height": 5.0
-          },
-          "at": [
-           37.45,
-           33.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.2,
-           "height": 2.2
-          },
-          "at": [
-           32.05,
-           39.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.6,
-           "height": 3.2
-          },
-          "at": [
-           36.5,
-           39.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.1,
-           "height": 5.0
-          },
-          "at": [
-           37.45,
-           39.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.2,
-           "height": 2.2
-          },
-          "at": [
-           47.95,
-           33.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.6,
-           "height": 3.2
-          },
-          "at": [
-           43.5,
-           33.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.1,
-           "height": 5.0
-          },
-          "at": [
-           42.55,
-           33.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.2,
-           "height": 2.2
-          },
-          "at": [
-           47.95,
-           39.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.6,
-           "height": 3.2
-          },
-          "at": [
-           43.5,
-           39.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.1,
-           "height": 5.0
-          },
-          "at": [
-           42.55,
-           39.0,
-           -3.0
-          ],
-          "rot": [
-           0,
-           90,
-           0
-          ]
-         }
-        ]
-       },
-       "axis": "x"
-      },
-      {
-       "type": "subtract",
-       "base": {
-        "type": "place",
-        "shape": {
-         "type": "box",
-         "size": [
-          28.8,
-          8.5,
-          23.5
-         ]
-        },
-        "at": [
-         0.0,
-         -25.75,
-         2.75
-        ],
-        "rot": [
-         0,
-         0,
-         0
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           29.8,
-           5.700000000000003,
-           20.7
-          ]
-         },
-         "at": [
-          0.0,
-          -25.75,
-          2.75
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         1.3999999999999986,
-         40.0,
-         9.7
-        ]
-       },
-       "at": [
-        -19.05,
-        0.0,
-        -2.8499999999999996
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         1.3999999999999986,
-         23.0,
-         9.7
-        ]
-       },
-       "at": [
-        -32.95,
-        8.5,
-        -2.8499999999999996
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         11.0,
-         1.3999999999999986,
-         9.7
-        ]
-       },
-       "at": [
-        -26.0,
-        26.95,
-        -2.8499999999999996
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         11.0,
-         1.3999999999999986,
-         9.7
-        ]
-       },
-       "at": [
-        -26.0,
-        -26.95,
-        -2.8499999999999996
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        3.4000000000000004,
-        4.700000000000003,
-        18.1
-       ]
-      },
-      "at": [
-       13.7,
-       -25.75,
-       1.9500000000000002
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        3.4000000000000004,
-        4.700000000000003,
-        18.1
-       ]
-      },
-      "at": [
-       -13.7,
-       -25.75,
-       1.9500000000000002
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 2.2,
-       "height": 6
-      },
-      "at": [
-       13.7,
-       8.0,
-       11.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       13.7,
-       0.0,
-       7.5
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       13.7,
-       16.0,
-       7.5
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       -13.7,
-       0.0,
-       7.5
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 4
-      },
-      "at": [
-       -13.7,
-       16.0,
-       7.5
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        12.299999999999997,
-        4.550000000000001,
-        4.5
-       ]
-      },
-      "at": [
-       42.0,
-       -28.225,
-       2.0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       17.9,
-       -26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       17.9,
-       26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       65.5,
-       -26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       65.5,
-       26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       -65.5,
-       -26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       -65.5,
-       26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       -17.9,
-       -26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.8,
-       "height": 7.65
-      },
-      "at": [
-       -17.9,
-       26.5,
-       8.625
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     }
-    ]
-   },
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
-    0,
-    0,
-    0
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "print_orientation": "+z",
+   "label": "twin-pod tub: two 55 x 60 mm pods joined by a hollow rear beam, one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "chassis"
+    }
+   }
   },
   {
    "id": "lid_r",
    "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "print_orientation": "-z",
-   "color": "#1c1d20",
-   "label": "right pod top plate (wheel window), screwed down",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "place",
-        "shape": {
-         "type": "box",
-         "size": [
-          54.6,
-          60.0,
-          2.0
-         ]
-        },
-        "at": [
-         41.7,
-         0.0,
-         13.5
-        ],
-        "rot": [
-         0,
-         0,
-         0
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           10.0,
-           25.0,
-           4.0
-          ]
-         },
-         "at": [
-          62.0,
-          -12.0,
-          13.5
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         20.099999999999994,
-         2.0,
-         6.26
-        ]
-       },
-       "at": [
-        44.5,
-        -16.25,
-        9.379999999999999
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         20.099999999999994,
-         2.0,
-         6.26
-        ]
-       },
-       "at": [
-        44.5,
-        -7.75,
-        9.379999999999999
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       17.9,
-       -26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       17.9,
-       -26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       17.9,
-       26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       17.9,
-       26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       65.5,
-       -26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       65.5,
-       -26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       65.5,
-       26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       65.5,
-       26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     }
-    ]
-   },
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "lid_l",
-   "kind": "structure",
+    0.0,
+    0.0,
+    0.0
+   ],
    "material": "nylon",
    "process": "fdm",
-   "print_orientation": "-z",
    "color": "#1c1d20",
-   "label": "left pod top plate (wheel window), screwed down",
+   "print_orientation": "-z",
+   "serviceable": true,
+   "label": "right pod top plate, 4 screws",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "mirror",
-       "shape": {
-        "type": "union",
-        "items": [
-         {
-          "type": "subtract",
-          "base": {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             54.6,
-             60.0,
-             2.0
-            ]
-           },
-           "at": [
-            41.7,
-            0.0,
-            13.5
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          },
-          "cut": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "box",
-             "size": [
-              10.0,
-              25.0,
-              4.0
-             ]
-            },
-            "at": [
-             62.0,
-             -12.0,
-             13.5
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           }
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "box",
-           "size": [
-            20.099999999999994,
-            2.0,
-            6.26
-           ]
-          },
-          "at": [
-           44.5,
-           -16.25,
-           9.379999999999999
-          ],
-          "rot": [
-           0,
-           0,
-           0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "box",
-           "size": [
-            20.099999999999994,
-            2.0,
-            6.26
-           ]
-          },
-          "at": [
-           44.5,
-           -7.75,
-           9.379999999999999
-          ],
-          "rot": [
-           0,
-           0,
-           0
-          ]
-         }
-        ]
-       },
-       "axis": "x"
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         9.0,
-         7.0,
-         7.859999999999999
-        ]
-       },
-       "at": [
-        -26.0,
-        -21.5,
-        8.58
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "box",
-        "size": [
-         9.0,
-         5.0,
-         7.859999999999999
-        ]
-       },
-       "at": [
-        -26.0,
-        21.5,
-        8.58
-       ],
-       "rot": [
-        0,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       -65.5,
-       -26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       -65.5,
-       -26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       -65.5,
-       26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       -65.5,
-       26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       -17.9,
-       -26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       -17.9,
-       -26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.95,
-       "height": 1.8
-      },
-      "at": [
-       -17.9,
-       26.5,
-       14.0
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 0.65
-      },
-      "at": [
-       -17.9,
-       26.5,
-       12.825
-      ],
-      "rot": [
-       0.0,
-       180.0,
-       0.0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "lid_r"
+    }
+   }
   },
   {
    "id": "motor_r",
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    45.0,
-    -12.0,
+    40.05,
+    -14.0,
     0.0
    ],
    "rot": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
-   "label": "right drive"
+   "retained": "pocket",
+   "label": "right drive",
+   "retained_reason": "cradle on four sides, two lid rails hold it down"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    57.0,
+    -14.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pla",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#2a2b2e",
+   "label": "22 x 8 mm wheel inside the pod, printed D-bore hub, ribbed silicone tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "wheel"
+    }
+   }
+  },
+  {
+   "id": "bracket_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "solid_fraction": 1.0,
+   "print_orientation": "-y",
+   "label": "right fork bracket, replaceable",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "bracket_r"
+    }
+   }
+  },
+  {
+   "id": "tine_r0",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9cdd3",
+   "label": "1.5 mm steel fork tine",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "tine_r0"
+    }
+   }
+  },
+  {
+   "id": "tine_r1",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9cdd3",
+   "label": "1.5 mm steel fork tine",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "tine_r1"
+    }
+   }
+  },
+  {
+   "id": "ins_fork_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    33.8,
+    36.6,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    33.8,
+    41.0,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "lid_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "print_orientation": "-z",
+   "serviceable": true,
+   "label": "left pod top plate, 4 screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "lid_l"
+    }
+   }
   },
   {
    "id": "motor_l",
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -45.0,
-    -12.0,
+    -40.05,
+    -14.0,
     0.0
    ],
    "rot": [
-    0,
-    0,
-    180
+    0.0,
+    0.0,
+    180.0
    ],
-   "label": "left drive"
-  },
-  {
-   "id": "wheel_r",
-   "kind": "wheel",
-   "material": "pla",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 11.0,
-         "height": 8.0
-        },
-        "at": [
-         0,
-         0,
-         0
-        ],
-        "rot": [
-         0,
-         90,
-         0
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 6.0,
-          "height": 10.0
-         },
-         "at": [
-          0,
-          0,
-          0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 6.5,
-        "height": 8.0
-       },
-       "at": [
-        0,
-        0,
-        0
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "intersect",
-      "items": [
-       {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 1.5,
-         "height": 10
-        },
-        "at": [
-         0,
-         0,
-         0
-        ],
-        "rot": [
-         0,
-         90,
-         0
-        ]
-       },
-       {
-        "type": "place",
-        "shape": {
-         "type": "box",
-         "size": [
-          10,
-          3.2,
-          2.6
-         ]
-        },
-        "at": [
-         0,
-         0,
-         -0.3
-        ],
-        "rot": [
-         0,
-         0,
-         0
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "at": [
-    62.0,
-    -12.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "print_orientation": "+x",
-   "mass_g": 2.2,
-   "color": "#2a2b2e",
-   "label": "22 x 8 mm wheel inside the pod, printed hub with 3 mm D-bore, silicone tyre"
+   "retained": "pocket",
+   "label": "left drive",
+   "retained_reason": "cradle on four sides, two lid rails hold it down"
   },
   {
    "id": "wheel_l",
    "kind": "wheel",
-   "material": "pla",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 11.0,
-         "height": 8.0
-        },
-        "at": [
-         0,
-         0,
-         0
-        ],
-        "rot": [
-         0,
-         90,
-         0
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 6.0,
-          "height": 10.0
-         },
-         "at": [
-          0,
-          0,
-          0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 6.5,
-        "height": 8.0
-       },
-       "at": [
-        0,
-        0,
-        0
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "intersect",
-      "items": [
-       {
-        "type": "place",
-        "shape": {
-         "type": "cylinder",
-         "radius": 1.5,
-         "height": 10
-        },
-        "at": [
-         0,
-         0,
-         0
-        ],
-        "rot": [
-         0,
-         90,
-         0
-        ]
-       },
-       {
-        "type": "place",
-        "shape": {
-         "type": "box",
-         "size": [
-          10,
-          3.2,
-          2.6
-         ]
-        },
-        "at": [
-         0,
-         0,
-         -0.3
-        ],
-        "rot": [
-         0,
-         0,
-         0
-        ]
-       }
-      ]
-     }
-    ]
-   },
    "at": [
-    -62.0,
-    -12.0,
+    -57.0,
+    -14.0,
     0.0
    ],
    "rot": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
+   "material": "pla",
+   "process": "fdm",
    "print_orientation": "+x",
-   "mass_g": 2.2,
    "color": "#2a2b2e",
-   "label": "22 x 8 mm wheel inside the pod, printed hub with 3 mm D-bore, silicone tyre"
+   "label": "22 x 8 mm wheel inside the pod, printed D-bore hub, ribbed silicone tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "wheel"
+    }
+   }
+  },
+  {
+   "id": "bracket_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "solid_fraction": 1.0,
+   "print_orientation": "-y",
+   "label": "left fork bracket, replaceable",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "bracket_l"
+    }
+   }
+  },
+  {
+   "id": "tine_l0",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9cdd3",
+   "label": "1.5 mm steel fork tine",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "tine_l0"
+    }
+   }
+  },
+  {
+   "id": "tine_l1",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#c9cdd3",
+   "label": "1.5 mm steel fork tine",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "tine_l1"
+    }
+   }
+  },
+  {
+   "id": "ins_fork_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -33.8,
+    36.6,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -33.8,
+    41.0,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
   },
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
+   "catalog": "lipo_2s_180_turnabot",
    "at": [
-    -26.0,
-    0.0,
-    -1.5499999999999998
+    -36.75,
+    13.9,
+    -0.95
    ],
    "rot": [
-    0,
-    0,
-    90
+    0.0,
+    0.0,
+    0.0
    ],
    "retained": "pocket",
-   "label": "2S 300 LiPo along y in the left pod: ribs each side and at the ends, lid rails on top"
+   "ports": {
+    "jst_rcy": [
+     14.0,
+     -11.0,
+     2.0
+    ]
+   },
+   "label": "2S 180 LiPo in the left pod, ribs round it, lid rails on top"
   },
   {
    "id": "esc",
    "kind": "esc",
    "catalog": "c_malenki_nano_antweight_esc_receiver",
    "at": [
-    36.0,
-    15.0,
-    -6.3
+    35.0,
+    12.0,
+    -5.3
    ],
    "rot": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
+   "retained": "velcro",
    "ports": {
     "bat": [
      -16.0,
@@ -2571,22 +457,23 @@
      0.0
     ]
    },
-   "retained": "velcro"
+   "label": "receiver and drive ESC"
   },
   {
    "id": "wesc",
    "kind": "esc",
    "catalog": "c_bbb_antweight_spinner_brushless_esc",
    "at": [
-    60.5,
-    12.5,
-    -5.55
+    58.6,
+    11.3,
+    -4.55
    ],
    "rot": [
-    0,
-    0,
-    -90
+    0.0,
+    0.0,
+    -90.0
    ],
+   "retained": "velcro",
    "ports": {
     "bat": [
      -11.5,
@@ -2604,443 +491,134 @@
      0.0
     ]
    },
-   "retained": "velcro"
+   "label": "weapon ESC"
   },
   {
    "id": "power_switch",
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    42.0,
+    29.0,
     -28.1,
-    2.0
+    1.0
    ],
    "rot": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "label": "ON/OFF",
    "marked": true,
    "tool_free": true,
-   "retained": "adhesive"
-  },
-  {
-   "id": "weapon_motor",
-   "kind": "weapon_motor",
-   "catalog": "brotherhobby_tc1404_3800kv",
-   "at": [
-    3.0,
-    8.0,
-    18.0
-   ],
-   "rot": [
+   "retained": "adhesive",
+   "off_dir": [
     0,
-    0,
-    180
-   ],
-   "rotates_with": "fixed",
-   "motor_shaft_extended": true,
-   "ports": {
-    "phases": [
-     -5.0,
-     0.0,
-     -7.0
-    ]
-   },
-   "exposed": true,
-   "color": "#c8202c",
-   "exposed_reason": "motor-as-hub: the bell is the disc's hub between the pods, shielded by the disc and the uprights",
-   "label": "1404 outrunner (red bell) = weapon hub: stator on the right upright, own shaft replaced by a 3 mm rod into a 683 in the left upright"
+    -1,
+    0
+   ]
   },
   {
    "id": "upright_r",
    "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "print_orientation": "+x",
-   "solid_fraction": 0.9,
-   "color": "#1c1d20",
-   "label": "4 mm printed stator upright (spin axis = build direction) on the right pod's inner wall, 2 M2 into inserts",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "subtract",
-     "base": {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        4.0,
-        24.0,
-        27.5
-       ]
-      },
-      "at": [
-       11.0,
-       8.0,
-       17.25
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     "cut": [
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.6,
-        "height": 40
-       },
-       "at": [
-        0,
-        -1.1999999999999993,
-        27.2
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.6,
-        "height": 3.2
-       },
-       "at": [
-        11.45,
-        0.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.0,
-        "height": 5.0
-       },
-       "at": [
-        10.0,
-        0.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.6,
-        "height": 3.2
-       },
-       "at": [
-        11.45,
-        16.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.0,
-        "height": 5.0
-       },
-       "at": [
-        10.0,
-        16.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 2.2,
-       "height": 12
-      },
-      "at": [
-       13.0,
-       8.0,
-       11.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 10
-      },
-      "at": [
-       13.0,
-       4.818,
-       21.182
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 10
-      },
-      "at": [
-       13.0,
-       11.182,
-       21.182
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
    "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "upright_l",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "print_orientation": "+x",
-   "solid_fraction": 0.9,
-   "color": "#1c1d20",
-   "label": "5 mm printed bearing upright (spin axis = build direction) on the left pod's inner wall, 2 M2 into inserts",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "subtract",
-     "base": {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        5.0,
-        24.0,
-        27.5
-       ]
-      },
-      "at": [
-       -10.5,
-       8.0,
-       17.25
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     "cut": [
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.6,
-        "height": 40
-       },
-       "at": [
-        0,
-        -1.1999999999999993,
-        27.2
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.6,
-        "height": 3.2
-       },
-       "at": [
-        -11.45,
-        0.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.0,
-        "height": 5.0
-       },
-       "at": [
-        -10.0,
-        0.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.6,
-        "height": 3.2
-       },
-       "at": [
-        -11.45,
-        16.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "cylinder",
-        "radius": 1.0,
-        "height": 5.0
-       },
-       "at": [
-        -10.0,
-        16.0,
-        7.5
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 3.5,
-       "height": 3.01
-      },
-      "at": [
-       -9.5,
-       8.0,
-       18.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.7,
-       "height": 6
-      },
-      "at": [
-       -13.0,
-       8.0,
-       18.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "weapon",
-   "kind": "weapon",
-   "material": "titanium",
-   "process": "laser",
-   "parent": "weapon_motor",
-   "at": [
-    7.5,
+    0.0,
     0.0,
     0.0
    ],
    "rot": [
-    0,
-    90,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "label": "stator plate on the right pod's inner wall",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "upright_r"
+    }
+   }
+  },
+  {
+   "id": "upright_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "solid_fraction": 0.7,
+   "print_orientation": "+x",
+   "label": "bearing upright in the left pod's inner wall",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "upright_l"
+    }
+   }
+  },
+  {
+   "id": "weapon_motor",
+   "kind": "weapon_motor",
+   "catalog": "repeat_2004_stator",
+   "at": [
+    2.0,
+    8.0,
+    18.5
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "scale_mass_g": 8.1,
+   "mass_source": "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor",
+   "rotates_with": "fixed",
+   "stator_face": "+x",
+   "exposed": true,
+   "exposed_reason": "open between the pods on the real robot (photos)",
+   "ports": {
+    "phases": [
+     -6.9,
+     4.6,
+     14.9
+    ]
+   },
+   "label": "2004 outrunner, stator on the right pod"
+  },
+  {
+   "id": "weapon",
+   "kind": "weapon",
+   "at": [
+    -11.4,
+    8.0,
+    18.5
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "material": "titanium",
+   "process": "laser",
+   "secondary_ops": [
+    "countersink"
+   ],
+   "color": "#8d9096",
    "rotates_with": "weapon",
    "joint": {
     "kind": "revolute",
@@ -3050,16 +628,14 @@
      0
     ],
     "pivot": [
-     7.5,
-     0.0,
-     0.0
+     -11.4,
+     8.0,
+     18.5
     ],
     "min": 0,
     "max": 360,
     "default": 0
    },
-   "color": "#c9cdd3",
-   "organic": true,
    "weapon": {
     "kind": "disc",
     "motor": "weapon_motor",
@@ -3074,1843 +650,1086 @@
     "supported_both_ends": true,
     "teeth": 2
    },
-   "label": "3 mm Ti ring disc, 54 mm, 2 teeth in the outline, 4 windows, bolted to the bell, laser cut",
+   "label": "3 mm Ti disc, 56 mm, 2 teeth, 2 crescent windows",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "spline_prism",
-     "points": [
-      [
-       27.0,
-       0.0
-      ],
-      [
-       26.828,
-       2.347
-      ],
-      [
-       26.453,
-       4.664
-      ],
-      [
-       25.879,
-       6.934
-      ],
-      [
-       25.111,
-       9.14
-      ],
-      [
-       24.156,
-       11.264
-      ],
-      [
-       23.022,
-       13.292
-      ],
-      [
-       21.719,
-       15.208
-      ],
-      [
-       20.258,
-       16.998
-      ],
-      [
-       18.65,
-       18.65
-      ],
-      [
-       16.909,
-       20.151
-      ],
-      [
-       15.048,
-       21.491
-      ],
-      [
-       13.083,
-       22.661
-      ],
-      [
-       11.029,
-       23.652
-      ],
-      [
-       8.902,
-       24.458
-      ],
-      [
-       6.719,
-       25.074
-      ],
-      [
-       4.496,
-       25.496
-      ],
-      [
-       2.25,
-       25.721
-      ],
-      [
-       0.0,
-       25.75
-      ],
-      [
-       -2.238,
-       25.583
-      ],
-      [
-       -4.447,
-       25.222
-      ],
-      [
-       -6.611,
-       24.671
-      ],
-      [
-       -8.712,
-       23.936
-      ],
-      [
-       -10.736,
-       23.023
-      ],
-      [
-       -12.667,
-       21.939
-      ],
-      [
-       -14.491,
-       20.695
-      ],
-      [
-       -16.195,
-       19.3
-      ],
-      [
-       -17.766,
-       17.766
-      ],
-      [
-       -19.194,
-       16.105
-      ],
-      [
-       -20.467,
-       14.331
-      ],
-      [
-       -21.578,
-       12.458
-      ],
-      [
-       -22.519,
-       10.501
-      ],
-      [
-       -23.283,
-       8.474
-      ],
-      [
-       -23.866,
-       6.395
-      ],
-      [
-       -24.265,
-       4.278
-      ],
-      [
-       -24.476,
-       2.141
-      ],
-      [
-       -27.0,
-       0.0
-      ],
-      [
-       -26.828,
-       -2.347
-      ],
-      [
-       -26.453,
-       -4.664
-      ],
-      [
-       -25.879,
-       -6.934
-      ],
-      [
-       -25.111,
-       -9.14
-      ],
-      [
-       -24.156,
-       -11.264
-      ],
-      [
-       -23.022,
-       -13.292
-      ],
-      [
-       -21.719,
-       -15.208
-      ],
-      [
-       -20.258,
-       -16.998
-      ],
-      [
-       -18.65,
-       -18.65
-      ],
-      [
-       -16.909,
-       -20.151
-      ],
-      [
-       -15.048,
-       -21.491
-      ],
-      [
-       -13.083,
-       -22.661
-      ],
-      [
-       -11.029,
-       -23.652
-      ],
-      [
-       -8.902,
-       -24.458
-      ],
-      [
-       -6.719,
-       -25.074
-      ],
-      [
-       -4.496,
-       -25.496
-      ],
-      [
-       -2.25,
-       -25.721
-      ],
-      [
-       -0.0,
-       -25.75
-      ],
-      [
-       2.238,
-       -25.583
-      ],
-      [
-       4.447,
-       -25.222
-      ],
-      [
-       6.611,
-       -24.671
-      ],
-      [
-       8.712,
-       -23.936
-      ],
-      [
-       10.736,
-       -23.023
-      ],
-      [
-       12.667,
-       -21.939
-      ],
-      [
-       14.491,
-       -20.695
-      ],
-      [
-       16.195,
-       -19.3
-      ],
-      [
-       17.766,
-       -17.766
-      ],
-      [
-       19.194,
-       -16.105
-      ],
-      [
-       20.467,
-       -14.331
-      ],
-      [
-       21.578,
-       -12.458
-      ],
-      [
-       22.519,
-       -10.501
-      ],
-      [
-       23.283,
-       -8.474
-      ],
-      [
-       23.866,
-       -6.395
-      ],
-      [
-       24.265,
-       -4.278
-      ],
-      [
-       24.476,
-       -2.141
-      ]
-     ],
-     "height": 3.0
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.55,
-       "height": 6
-      },
-      "at": [
-       0,
-       0,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.6,
-       "height": 6
-      },
-      "at": [
-       -9.2,
-       9.2,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "spline_prism",
-      "points": [
-       [
-        -17.905,
-        12.783
-       ],
-       [
-        -19.664,
-        9.865
-       ],
-       [
-        -20.951,
-        6.711
-       ],
-       [
-        -21.736,
-        3.396
-       ],
-       [
-        -22.0,
-        0.0
-       ],
-       [
-        -21.736,
-        -3.396
-       ],
-       [
-        -20.951,
-        -6.711
-       ],
-       [
-        -19.664,
-        -9.865
-       ],
-       [
-        -17.905,
-        -12.783
-       ],
-       [
-        -13.836,
-        -9.878
-       ],
-       [
-        -15.195,
-        -7.623
-       ],
-       [
-        -16.19,
-        -5.186
-       ],
-       [
-        -16.796,
-        -2.624
-       ],
-       [
-        -17.0,
-        0.0
-       ],
-       [
-        -16.796,
-        2.624
-       ],
-       [
-        -16.19,
-        5.186
-       ],
-       [
-        -15.195,
-        7.623
-       ],
-       [
-        -13.836,
-        9.878
-       ]
-      ],
-      "height": 5.0
-     },
-     {
-      "type": "spline_prism",
-      "points": [
-       [
-        -12.783,
-        -17.905
-       ],
-       [
-        -9.865,
-        -19.664
-       ],
-       [
-        -6.711,
-        -20.951
-       ],
-       [
-        -3.396,
-        -21.736
-       ],
-       [
-        -0.0,
-        -22.0
-       ],
-       [
-        3.396,
-        -21.736
-       ],
-       [
-        6.711,
-        -20.951
-       ],
-       [
-        9.865,
-        -19.664
-       ],
-       [
-        12.783,
-        -17.905
-       ],
-       [
-        9.878,
-        -13.836
-       ],
-       [
-        7.623,
-        -15.195
-       ],
-       [
-        5.186,
-        -16.19
-       ],
-       [
-        2.624,
-        -16.796
-       ],
-       [
-        -0.0,
-        -17.0
-       ],
-       [
-        -2.624,
-        -16.796
-       ],
-       [
-        -5.186,
-        -16.19
-       ],
-       [
-        -7.623,
-        -15.195
-       ],
-       [
-        -9.878,
-        -13.836
-       ]
-      ],
-      "height": 5.0
-     },
-     {
-      "type": "spline_prism",
-      "points": [
-       [
-        17.905,
-        -12.783
-       ],
-       [
-        19.664,
-        -9.865
-       ],
-       [
-        20.951,
-        -6.711
-       ],
-       [
-        21.736,
-        -3.396
-       ],
-       [
-        22.0,
-        -0.0
-       ],
-       [
-        21.736,
-        3.396
-       ],
-       [
-        20.951,
-        6.711
-       ],
-       [
-        19.664,
-        9.865
-       ],
-       [
-        17.905,
-        12.783
-       ],
-       [
-        13.836,
-        9.878
-       ],
-       [
-        15.195,
-        7.623
-       ],
-       [
-        16.19,
-        5.186
-       ],
-       [
-        16.796,
-        2.624
-       ],
-       [
-        17.0,
-        -0.0
-       ],
-       [
-        16.796,
-        -2.624
-       ],
-       [
-        16.19,
-        -5.186
-       ],
-       [
-        15.195,
-        -7.623
-       ],
-       [
-        13.836,
-        -9.878
-       ]
-      ],
-      "height": 5.0
-     },
-     {
-      "type": "spline_prism",
-      "points": [
-       [
-        12.783,
-        17.905
-       ],
-       [
-        9.865,
-        19.664
-       ],
-       [
-        6.711,
-        20.951
-       ],
-       [
-        3.396,
-        21.736
-       ],
-       [
-        0.0,
-        22.0
-       ],
-       [
-        -3.396,
-        21.736
-       ],
-       [
-        -6.711,
-        20.951
-       ],
-       [
-        -9.865,
-        19.664
-       ],
-       [
-        -12.783,
-        17.905
-       ],
-       [
-        -9.878,
-        13.836
-       ],
-       [
-        -7.623,
-        15.195
-       ],
-       [
-        -5.186,
-        16.19
-       ],
-       [
-        -2.624,
-        16.796
-       ],
-       [
-        0.0,
-        17.0
-       ],
-       [
-        2.624,
-        16.796
-       ],
-       [
-        5.186,
-        16.19
-       ],
-       [
-        7.623,
-        15.195
-       ],
-       [
-        9.878,
-        13.836
-       ]
-      ],
-      "height": 5.0
-     }
-    ]
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "weapon"
+    }
    }
   },
   {
-   "id": "wshaft",
-   "kind": "shaft",
-   "material": "titanium",
-   "process": "cots",
-   "stock": "3 mm Ti-6Al-4V rod",
-   "shaft_of": "weapon_motor",
-   "rotates_with": "weapon",
-   "color": "#777777",
-   "parent": "weapon",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 1.5,
-     "height": 16.0
-    },
-    "at": [
-     0,
-     0,
-     0.5
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
+   "id": "weapon_bell",
+   "kind": "other",
+   "catalog": "repeat_2004_can",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    13.4
    ],
    "rot": [
-    0,
-    0,
-    0
+    0.0,
+    90.0,
+    0.0
    ],
-   "label": "motor rotor shaft replaced by a 3 mm Ti rod, lengthened into the 683 (circlip at the stator)"
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "role": "rotor",
+   "scale_mass_g": 8.1,
+   "mass_source": "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor",
+   "color": "#c8202c",
+   "exposed": true,
+   "exposed_reason": "open between the pods on the real robot (photos)",
+   "label": "red motor bell, carries the disc"
+  },
+  {
+   "id": "whub",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "solid_fraction": 1.0,
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "print_orientation": "+z",
+   "label": "black spacer between bell and disc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "whub"
+    }
+   }
   },
   {
    "id": "wbearing",
    "kind": "bearing",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
    "material": "steel",
    "process": "cots",
-   "stock": "683ZZ",
-   "rotates_with": "fixed",
+   "stock": "F683ZZ",
+   "designation": "F683ZZ",
    "color": "#555555",
+   "rotates_with": "fixed",
+   "label": "683ZZ in the left upright",
    "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "cylinder",
-      "radius": 3.5,
-      "height": 3.0
-     },
-     "at": [
-      -9.5,
-      8.0,
-      18.0
-     ],
-     "rot": [
-      0,
-      90,
-      0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.5,
-       "height": 5
-      },
-      "at": [
-       -9.5,
-       8.0,
-       18.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "label": "F683ZZ 3x7x3 flanged bearing in the left upright"
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "wbearing"
+    }
+   }
   },
   {
-   "id": "fork_r0",
-   "kind": "fork",
-   "material": "steel",
-   "process": "laser",
-   "color": "#c9cdd3",
-   "label": "1.5 mm spring-steel fork tine in a printed clevis, 2 M2 into inserts",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        30.0,
-        0.0
-       ],
-       [
-        41.0,
-        0.0
-       ],
-       [
-        74.12,
-        -9.3
-       ],
-       [
-        74.12,
-        -10.4
-       ],
-       [
-        41.0,
-        -6.0
-       ],
-       [
-        30.0,
-        -6.0
-       ]
-      ],
-      "height": 1.5
-     },
-     "at": [
-      34.0,
-      0,
-      0
-     ],
-     "rot": [
-      90,
-      0,
-      90
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       34.0,
-       33.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       34.0,
-       39.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "ins_r00",
+   "id": "ins_plate0",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    36.5,
-    33.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_r01",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    36.5,
-    39.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "fork_r1",
-   "kind": "fork",
-   "material": "steel",
-   "process": "laser",
-   "color": "#c9cdd3",
-   "label": "1.5 mm spring-steel fork tine in a printed clevis, 2 M2 into inserts",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        30.0,
-        0.0
-       ],
-       [
-        41.0,
-        0.0
-       ],
-       [
-        74.12,
-        -9.3
-       ],
-       [
-        74.12,
-        -10.4
-       ],
-       [
-        41.0,
-        -6.0
-       ],
-       [
-        30.0,
-        -6.0
-       ]
-      ],
-      "height": 1.5
-     },
-     "at": [
-      46.0,
-      0,
-      0
-     ],
-     "rot": [
-      90,
-      0,
-      90
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       46.0,
-       33.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       46.0,
-       39.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "ins_r10",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    43.5,
-    33.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_r11",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    43.5,
-    39.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "fork_l0",
-   "kind": "fork",
-   "material": "steel",
-   "process": "laser",
-   "color": "#c9cdd3",
-   "label": "1.5 mm spring-steel fork tine in a printed clevis, 2 M2 into inserts",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        30.0,
-        0.0
-       ],
-       [
-        41.0,
-        0.0
-       ],
-       [
-        74.12,
-        -9.3
-       ],
-       [
-        74.12,
-        -10.4
-       ],
-       [
-        41.0,
-        -6.0
-       ],
-       [
-        30.0,
-        -6.0
-       ]
-      ],
-      "height": 1.5
-     },
-     "at": [
-      -34.0,
-      0,
-      0
-     ],
-     "rot": [
-      90,
-      0,
-      90
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       -34.0,
-       33.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       -34.0,
-       39.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "ins_l00",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -36.5,
-    33.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_l01",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -36.5,
-    39.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "fork_l1",
-   "kind": "fork",
-   "material": "steel",
-   "process": "laser",
-   "color": "#c9cdd3",
-   "label": "1.5 mm spring-steel fork tine in a printed clevis, 2 M2 into inserts",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "prism",
-      "points": [
-       [
-        30.0,
-        0.0
-       ],
-       [
-        41.0,
-        0.0
-       ],
-       [
-        74.12,
-        -9.3
-       ],
-       [
-        74.12,
-        -10.4
-       ],
-       [
-        41.0,
-        -6.0
-       ],
-       [
-        30.0,
-        -6.0
-       ]
-      ],
-      "height": 1.5
-     },
-     "at": [
-      -46.0,
-      0,
-      0
-     ],
-     "rot": [
-      90,
-      0,
-      90
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       -46.0,
-       33.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.1,
-       "height": 4
-      },
-      "at": [
-       -46.0,
-       39.0,
-       -3.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "ins_l10",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -43.5,
-    33.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_l11",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -43.5,
-    39.0,
-    -3.0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_upr0",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    11.45,
+    12.85,
     0.0,
-    7.5
+    0.5
    ],
    "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_upr1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    11.45,
-    16.0,
-    7.5
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_upl0",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -11.45,
     0.0,
-    7.5
-   ],
-   "rot": [
-    0,
-    90,
-    0
+    90.0,
+    0.0
    ],
    "retained": "press_fit"
   },
   {
-   "id": "ins_upl1",
+   "id": "ins_plate1",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -11.45,
-    16.0,
-    7.5
+    12.85,
+    17.2,
+    0.5
    ],
    "rot": [
-    0,
-    90,
-    0
+    0.0,
+    90.0,
+    0.0
    ],
    "retained": "press_fit"
+  },
+  {
+   "id": "lead_wire",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "color": "#c8202c",
+   "process": "molded",
+   "retained": "press_fit",
+   "label": "battery lead out of the right lid (photo)",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "lead_wire"
+    }
+   }
+  },
+  {
+   "id": "lead_sleeve",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "solid_fraction": 0.5,
+   "color": "#16201c",
+   "process": "molded",
+   "retained": "press_fit",
+   "label": "heat-shrink sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "lead_sleeve"
+    }
+   }
+  },
+  {
+   "id": "lead_plug",
+   "kind": "connector",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "solid_fraction": 0.6,
+   "color": "#c8202c",
+   "process": "molded",
+   "retained": "press_fit",
+   "label": "red JST-RCY plug of the lead",
+   "shape": {
+    "type": "model",
+    "file": "src/build_boss_baby.py",
+    "params": {
+     "part": "lead_plug"
+    }
+   }
   }
  ],
  "fasteners": [
   {
-   "id": "bolt_r00",
+   "id": "scr_lid_r0",
    "designation": "M2x8",
+   "material": "steel",
    "at": [
-    31.05,
-    33.0,
-    -3.0
+    45.5,
+    -26.6,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_lid_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    18.8,
+    -26.6,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_lid_r2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    65.6,
+    0.9,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_lid_r3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    45.5,
+    26.6,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_bracket_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    27.8,
+    32.4,
+    -1.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 2.4,
+    "pilot_d": 1.6,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_bracket_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    55.4,
+    32.4,
+    -1.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 2.4,
+    "pilot_d": 1.6,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_fork_r0",
+   "designation": "M2x16",
+   "material": "steel",
+   "at": [
+    48.25,
+    36.6,
+    -4.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r",
+    "tine_r1",
+    "tine_r0"
+   ],
+   "threads_into": "ins_fork_r0",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "length": 16.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "insert",
+    "grip": 12.9,
+    "cbore_d": 4.2,
+    "cbore_depth": 2.3,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.1
+   },
+   "reason": "cross bolt through both lugs and both tines, along the hinge line of the real forks"
+  },
+  {
+   "id": "scr_fork_r1",
+   "designation": "M2x16",
+   "material": "steel",
+   "at": [
+    48.25,
+    41.0,
+    -4.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r",
+    "tine_r1",
+    "tine_r0"
+   ],
+   "threads_into": "ins_fork_r1",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 2.0,
+    "length": 16.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "insert",
+    "grip": 12.9,
+    "cbore_d": 4.2,
+    "cbore_depth": 2.3,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.1
+   },
+   "reason": "cross bolt through both lugs and both tines, along the hinge line of the real forks"
+  },
+  {
+   "id": "scr_lid_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -45.5,
+    -26.6,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_lid_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -18.8,
+    -26.6,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_lid_l2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -65.6,
+    0.9,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_lid_l3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -45.5,
+    26.6,
+    9.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 0.7,
+    "pilot_d": 1.6,
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_bracket_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -27.8,
+    32.4,
+    -1.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "bracket_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 2.4,
+    "pilot_d": 1.6,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_bracket_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -55.4,
+    32.4,
+    -1.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "bracket_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "side": "head",
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "grip": 2.4,
+    "pilot_d": 1.6,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
+  },
+  {
+   "id": "scr_fork_l0",
+   "designation": "M2x16",
+   "material": "steel",
+   "at": [
+    -48.25,
+    36.6,
+    -4.0
    ],
    "dir": [
     1.0,
-    0,
-    0
+    0.0,
+    0.0
    ],
    "through": [
-    "chassis",
-    "fork_r0"
+    "bracket_l",
+    "tine_l1",
+    "tine_l0"
    ],
-   "threads_into": "ins_r00",
+   "threads_into": "ins_fork_l0",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 16.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
     "head_k": 2.0,
+    "side": "head",
     "clearance_d": 2.4,
     "into": "insert",
-    "side": "both",
+    "grip": 12.9,
     "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
+    "cbore_depth": 2.3,
     "insert_d": 3.2,
     "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
+    "insert_depth": 3.1
+   },
+   "reason": "cross bolt through both lugs and both tines, along the hinge line of the real forks"
   },
   {
-   "id": "bolt_r01",
-   "designation": "M2x8",
+   "id": "scr_fork_l1",
+   "designation": "M2x16",
+   "material": "steel",
    "at": [
-    31.05,
-    39.0,
-    -3.0
+    -48.25,
+    41.0,
+    -4.0
    ],
    "dir": [
     1.0,
-    0,
-    0
+    0.0,
+    0.0
    ],
    "through": [
-    "chassis",
-    "fork_r0"
+    "bracket_l",
+    "tine_l1",
+    "tine_l0"
    ],
-   "threads_into": "ins_r01",
+   "threads_into": "ins_fork_l1",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 16.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
     "head_k": 2.0,
+    "side": "head",
     "clearance_d": 2.4,
     "into": "insert",
-    "side": "both",
+    "grip": 12.9,
     "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
+    "cbore_depth": 2.3,
     "insert_d": 3.2,
     "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
+    "insert_depth": 3.1
+   },
+   "reason": "cross bolt through both lugs and both tines, along the hinge line of the real forks"
   },
   {
-   "id": "bolt_r10",
-   "designation": "M2x8",
+   "id": "scr_stator0",
+   "designation": "M2.5x8",
+   "material": "steel",
    "at": [
-    48.95,
-    33.0,
-    -3.0
+    14.4,
+    9.9411,
+    25.7444
    ],
    "dir": [
     -1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis",
-    "fork_r1"
-   ],
-   "threads_into": "ins_r10",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_r11",
-   "designation": "M2x8",
-   "at": [
-    48.95,
-    39.0,
-    -3.0
-   ],
-   "dir": [
-    -1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis",
-    "fork_r1"
-   ],
-   "threads_into": "ins_r11",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_l00",
-   "designation": "M2x8",
-   "at": [
-    -31.05,
-    33.0,
-    -3.0
-   ],
-   "dir": [
-    -1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis",
-    "fork_l0"
-   ],
-   "threads_into": "ins_l00",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_l01",
-   "designation": "M2x8",
-   "at": [
-    -31.05,
-    39.0,
-    -3.0
-   ],
-   "dir": [
-    -1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis",
-    "fork_l0"
-   ],
-   "threads_into": "ins_l01",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_l10",
-   "designation": "M2x8",
-   "at": [
-    -48.95,
-    33.0,
-    -3.0
-   ],
-   "dir": [
-    1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis",
-    "fork_l1"
-   ],
-   "threads_into": "ins_l10",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_l11",
-   "designation": "M2x8",
-   "at": [
-    -48.95,
-    39.0,
-    -3.0
-   ],
-   "dir": [
-    1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis",
-    "fork_l1"
-   ],
-   "threads_into": "ins_l11",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 3.95,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_wm0",
-   "designation": "M2x6",
-   "at": [
-    13.0,
-    4.818,
-    21.182
-   ],
-   "dir": [
-    -1.0,
-    0,
-    0
+    0.0,
+    0.0
    ],
    "through": [
     "upright_r"
    ],
    "threads_into": "weapon_motor",
-   "tool": "hex1.5",
+   "tool": "hex2",
    "removable": true,
    "head": "socket",
    "hole": {
-    "d": 2.0,
-    "length": 6.0,
+    "d": 2.5,
+    "length": 8.0,
     "head": "cap",
     "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
+    "head_dk": 4.5,
+    "head_k": 2.5,
+    "side": "head",
+    "clearance_d": 2.9,
     "into": "tapped",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 2.5
-   }
+    "grip": 5.0,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "the motor's own three taps on a 15 mm circle"
   },
   {
-   "id": "bolt_wm1",
-   "designation": "M2x6",
+   "id": "scr_stator1",
+   "designation": "M2.5x8",
+   "material": "steel",
    "at": [
-    13.0,
-    11.182,
-    21.182
+    14.4,
+    0.7556,
+    16.5589
    ],
    "dir": [
     -1.0,
-    0,
-    0
+    0.0,
+    0.0
    ],
    "through": [
     "upright_r"
    ],
    "threads_into": "weapon_motor",
-   "tool": "hex1.5",
+   "tool": "hex2",
    "removable": true,
    "head": "socket",
    "hole": {
-    "d": 2.0,
-    "length": 6.0,
+    "d": 2.5,
+    "length": 8.0,
     "head": "cap",
     "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
+    "head_dk": 4.5,
+    "head_k": 2.5,
+    "side": "head",
+    "clearance_d": 2.9,
     "into": "tapped",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 4.0,
-    "tap_d": 1.6,
-    "thread_depth": 2.5
-   }
+    "grip": 5.0,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "the motor's own three taps on a 15 mm circle"
   },
   {
-   "id": "bolt_upr0",
-   "designation": "M2x5",
+   "id": "scr_stator2",
+   "designation": "M2.5x8",
+   "material": "steel",
    "at": [
     14.4,
-    0.0,
-    7.5
+    13.3033,
+    13.1967
    ],
    "dir": [
     -1.0,
-    0,
-    0
+    0.0,
+    0.0
    ],
    "through": [
-    "chassis"
+    "upright_r"
    ],
-   "threads_into": "ins_upr0",
-   "tool": "hex1.5",
+   "threads_into": "weapon_motor",
+   "tool": "hex2",
    "removable": true,
    "head": "socket",
-   "reason": "upright bolted sideways through the pod's inner wall it sits on (screw along the mating-face normal), driven from inside the pod",
    "hole": {
-    "d": 2.0,
-    "length": 5.0,
+    "d": 2.5,
+    "length": 8.0,
     "head": "cap",
     "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
+    "head_dk": 4.5,
+    "head_k": 2.5,
+    "side": "head",
+    "clearance_d": 2.9,
+    "into": "tapped",
+    "grip": 5.0,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "the motor's own three taps on a 15 mm circle"
   },
   {
-   "id": "bolt_upr1",
-   "designation": "M2x5",
+   "id": "scr_disc0",
+   "designation": "M3x10",
+   "material": "steel",
    "at": [
-    14.4,
-    16.0,
-    7.5
+    -12.9,
+    9.9411,
+    25.7444
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "weapon",
+    "whub"
+   ],
+   "threads_into": "weapon_bell",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "DIN 7991",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "side": "head",
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "grip": 7.5,
+    "csk_d": 6.0
+   },
+   "reason": "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod",
+   "access_before": [
+    "upright_l"
+   ]
+  },
+  {
+   "id": "scr_disc1",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -12.9,
+    0.7556,
+    16.5589
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "weapon",
+    "whub"
+   ],
+   "threads_into": "weapon_bell",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "DIN 7991",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "side": "head",
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "grip": 7.5,
+    "csk_d": 6.0
+   },
+   "reason": "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod",
+   "access_before": [
+    "upright_l"
+   ]
+  },
+  {
+   "id": "scr_disc2",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -12.9,
+    13.3033,
+    13.1967
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "weapon",
+    "whub"
+   ],
+   "threads_into": "weapon_bell",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "DIN 7991",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "side": "head",
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "grip": 7.5,
+    "csk_d": 6.0
+   },
+   "reason": "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod",
+   "access_before": [
+    "upright_l"
+   ]
+  },
+  {
+   "id": "scr_plate0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    15.8,
+    0.0,
+    0.5
    ],
    "dir": [
     -1.0,
-    0,
-    0
-   ],
-   "through": [
-    "chassis"
-   ],
-   "threads_into": "ins_upr1",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "reason": "upright bolted sideways through the pod's inner wall it sits on (screw along the mating-face normal), driven from inside the pod",
-   "hole": {
-    "d": 2.0,
-    "length": 5.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_upl0",
-   "designation": "M2x5",
-   "at": [
-    -14.4,
     0.0,
-    7.5
-   ],
-   "dir": [
-    1.0,
-    0,
-    0
+    0.0
    ],
    "through": [
     "chassis"
    ],
-   "threads_into": "ins_upl0",
+   "threads_into": "ins_plate0",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
-   "reason": "upright bolted sideways through the pod's inner wall it sits on (screw along the mating-face normal), driven from inside the pod",
    "hole": {
     "d": 2.0,
     "length": 5.0,
@@ -4918,38 +1737,39 @@
     "head_std": "ISO 4762",
     "head_dk": 3.8,
     "head_k": 2.0,
+    "side": "head",
     "clearance_d": 2.4,
     "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
     "grip": 1.4,
     "insert_d": 3.2,
     "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
+    "insert_depth": 3.1,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "driven from inside the pod, along the face the plate sits on"
   },
   {
-   "id": "bolt_upl1",
+   "id": "scr_plate1",
    "designation": "M2x5",
+   "material": "steel",
    "at": [
-    -14.4,
-    16.0,
-    7.5
+    15.8,
+    17.2,
+    0.5
    ],
    "dir": [
-    1.0,
-    0,
-    0
+    -1.0,
+    0.0,
+    0.0
    ],
    "through": [
     "chassis"
    ],
-   "threads_into": "ins_upl1",
+   "threads_into": "ins_plate1",
    "tool": "hex1.5",
    "removable": true,
    "head": "socket",
-   "reason": "upright bolted sideways through the pod's inner wall it sits on (screw along the mating-face normal), driven from inside the pod",
    "hole": {
     "d": 2.0,
     "length": 5.0,
@@ -4957,38 +1777,39 @@
     "head_std": "ISO 4762",
     "head_dk": 3.8,
     "head_k": 2.0,
+    "side": "head",
     "clearance_d": 2.4,
     "into": "insert",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
     "grip": 1.4,
     "insert_d": 3.2,
     "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
+    "insert_depth": 3.1,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "driven from inside the pod, along the face the plate sits on"
   },
   {
-   "id": "fs_look_lid_r_14",
+   "id": "scr_foot0",
    "designation": "M2x8",
+   "material": "steel",
    "at": [
-    17.9,
-    -26.5,
-    13.1
+    -16.4,
+    0.0,
+    -8.0
    ],
    "dir": [
-    -0.0,
-    -0.0,
-    -1.0
+    0.0,
+    0.0,
+    1.0
    ],
    "through": [
-    "lid_r"
+    "chassis"
    ],
-   "threads_into": "chassis",
-   "head": "button",
+   "threads_into": "upright_l",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_r` to `chassis`",
+   "head": "button",
    "hole": {
     "d": 2.0,
     "length": 8.0,
@@ -4996,37 +1817,37 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
+    "side": "head",
     "clearance_d": 2.4,
     "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
+    "grip": 1.4,
+    "pilot_d": 1.6,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "the upright stands on the pod floor; the wall gap round it takes the side load; over 3 diameters of thread"
   },
   {
-   "id": "fs_look_lid_r_15",
+   "id": "scr_foot1",
    "designation": "M2x8",
+   "material": "steel",
    "at": [
-    17.9,
-    26.5,
-    13.1
+    -16.4,
+    16.0,
+    -8.0
    ],
    "dir": [
-    -0.0,
-    -0.0,
-    -1.0
+    0.0,
+    0.0,
+    1.0
    ],
    "through": [
-    "lid_r"
+    "chassis"
    ],
-   "threads_into": "chassis",
-   "head": "button",
+   "threads_into": "upright_l",
    "tool": "hex1.3",
    "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_r` to `chassis`",
+   "head": "button",
    "hole": {
     "d": 2.0,
     "length": 8.0,
@@ -5034,260 +1855,42 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
+    "side": "head",
     "clearance_d": 2.4,
     "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
-  },
-  {
-   "id": "fs_look_lid_r_16",
-   "designation": "M2x8",
-   "at": [
-    65.5,
-    -26.5,
-    13.1
-   ],
-   "dir": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_r"
-   ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_r` to `chassis`",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
-  },
-  {
-   "id": "fs_look_lid_r_17",
-   "designation": "M2x8",
-   "at": [
-    65.5,
-    26.5,
-    13.1
-   ],
-   "dir": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_r"
-   ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_r` to `chassis`",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
-  },
-  {
-   "id": "fs_look_lid_l_18",
-   "designation": "M2x8",
-   "at": [
-    -65.5,
-    -26.5,
-    13.1
-   ],
-   "dir": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_l"
-   ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_l` to `chassis`",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
-  },
-  {
-   "id": "fs_look_lid_l_19",
-   "designation": "M2x8",
-   "at": [
-    -65.5,
-    26.5,
-    13.1
-   ],
-   "dir": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_l"
-   ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_l` to `chassis`",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
-  },
-  {
-   "id": "fs_look_lid_l_20",
-   "designation": "M2x8",
-   "at": [
-    -17.9,
-    -26.5,
-    13.1
-   ],
-   "dir": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_l"
-   ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_l` to `chassis`",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
-  },
-  {
-   "id": "fs_look_lid_l_21",
-   "designation": "M2x8",
-   "at": [
-    -17.9,
-    26.5,
-    13.1
-   ],
-   "dir": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "through": [
-    "lid_l"
-   ],
-   "threads_into": "chassis",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "reason": "M2 button-head screw where the photo shows a screw head, flush in a counterbore; clamps `lid_l` to `chassis`",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 7.9
-   }
+    "grip": 1.4,
+    "pilot_d": 1.6,
+    "cbore_d": 0,
+    "cbore_depth": 0
+   },
+   "reason": "the upright stands on the pod floor; the wall gap round it takes the side load; over 3 diameters of thread"
   }
  ],
  "wires": [
   {
    "id": "w_bat_sw",
-   "from": "battery.xt30",
+   "from": "battery.jst_rcy",
    "to": "power_switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0,
    "via": [
+    [
+     -25.0,
+     -9.0,
+     4.0
+    ],
+    [
+     -24.0,
+     -25.75,
+     1.0
+    ],
     [
      0.0,
      -25.75,
-     2.0
+     0.0
     ]
-   ],
-   "awg": 22,
-   "kind": "power",
-   "slack_mm": 8.0
+   ]
   },
   {
    "id": "w_sw_esc",
@@ -5298,19 +1901,27 @@
    "slack_mm": 8.0
   },
   {
+   "id": "w_sw_wesc",
+   "from": "power_switch.out",
+   "to": "wesc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
    "id": "w_esc_ml",
    "from": "esc.m2",
    "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0,
    "via": [
     [
      0.0,
      -25.75,
-     2.0
+     0.0
     ]
-   ],
-   "awg": 26,
-   "kind": "motor",
-   "slack_mm": 6.0
+   ]
   },
   {
    "id": "w_esc_mr",
@@ -5319,14 +1930,6 @@
    "awg": 26,
    "kind": "motor",
    "slack_mm": 6.0
-  },
-  {
-   "id": "w_sw_wesc",
-   "from": "power_switch.out",
-   "to": "wesc.bat",
-   "awg": 22,
-   "kind": "power",
-   "slack_mm": 8.0
   },
   {
    "id": "w_wesc_m",
@@ -5347,140 +1950,115 @@
  ],
  "connections": [
   {
-   "a": "ins_r00",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_r01",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_r10",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_r11",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_l00",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_l01",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_l10",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_l11",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_upr0",
-   "b": "upright_r",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_upr1",
-   "b": "upright_r",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_upl0",
-   "b": "upright_l",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_upl1",
-   "b": "upright_l",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its bore",
-   "interference_mm": 0.15
-  },
-  {
    "a": "motor_r",
    "b": "wheel_r",
    "method": "press_fit",
-   "reason": "Printed hub with a D-bore matching the flat of the 3 mm gearmotor D-shaft: the flat carries drive torque, the 0.1 mm interference only stops the hub walking off axially",
+   "reason": "D bore pressed on the 3 mm D shaft: the flat carries the drive torque, the interference stops the hub walking off",
    "interference_mm": 0.1,
    "mechanical_key": true
+  },
+  {
+   "a": "ins_fork_r0",
+   "b": "bracket_r",
+   "method": "press_fit",
+   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_fork_r1",
+   "b": "bracket_r",
+   "method": "press_fit",
+   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
   },
   {
    "a": "motor_l",
    "b": "wheel_l",
    "method": "press_fit",
-   "reason": "Printed hub with a D-bore matching the flat of the 3 mm gearmotor D-shaft: the flat carries drive torque, the 0.1 mm interference only stops the hub walking off axially",
+   "reason": "D bore pressed on the 3 mm D shaft: the flat carries the drive torque, the interference stops the hub walking off",
    "interference_mm": 0.1,
    "mechanical_key": true
+  },
+  {
+   "a": "ins_fork_l0",
+   "b": "bracket_l",
+   "method": "press_fit",
+   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_fork_l1",
+   "b": "bracket_l",
+   "method": "press_fit",
+   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate0",
+   "b": "upright_r",
+   "method": "press_fit",
+   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate1",
+   "b": "upright_r",
+   "method": "press_fit",
+   "reason": "M2 heat-set insert melted into its bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
   },
   {
    "a": "weapon_motor",
    "b": "upright_r",
    "method": "screw",
-   "reason": "Stator base bolted to the right upright with 2 M2 along the motor axis"
+   "reason": "stator base on the plate with the motor's three screws"
   },
   {
    "a": "weapon",
-   "b": "weapon_motor",
-   "method": "press_fit",
-   "interference_mm": 0.05,
-   "mechanical_key": true,
-   "reason": "Disc bore on the 3 mm shaft, clamped to the bell face by the 4 M2 bell screws through a black printed hub ring (photo), circlip outboard; the shaft flat keys it"
+   "b": "weapon_bell",
+   "method": "screw",
+   "reason": "disc and spacer clamped on the bell face by three M3 screws"
   },
   {
-   "a": "wshaft",
-   "b": "weapon_motor",
-   "method": "press_fit",
-   "interference_mm": 0.05,
-   "mechanical_key": true,
-   "reason": "The motor's own rotor shaft, lengthened, pressed in the bell and held by its circlip at the stator"
+   "a": "whub",
+   "b": "weapon_bell",
+   "method": "screw",
+   "reason": "spacer clamped between the bell and the disc by the same three M3 screws"
   },
   {
    "a": "wbearing",
    "b": "upright_l",
    "method": "press_fit",
+   "reason": "683ZZ pressed into the upright against its shoulder",
    "interference_mm": 0.05,
-   "mechanical_key": true,
-   "reason": "683ZZ flanged bearing pressed into the left upright, flange against the inner face (shoulder)"
+   "mechanical_key": true
   },
   {
    "a": "wbearing",
-   "b": "wshaft",
+   "b": "weapon_bell",
    "method": "shaft",
-   "reason": "683ZZ inner race on the shaft end: the second support of the rotor, located by a shoulder and circlip"
+   "reason": "inner race on the 3 mm motor shaft's end: the rotor's second support beside the disc"
+  },
+  {
+   "a": "lead_wire",
+   "b": "lid_r",
+   "method": "interlock",
+   "reason": "cable tie round the lead under the lid: a pull stops on the lid, not on the solder joints",
+   "mechanical_key": true
+  },
+  {
+   "a": "lead_wire",
+   "b": "lead_sleeve",
+   "method": "press_fit",
+   "reason": "glue-lined heat-shrink shrunk on the silicone wires carries the plug's weight and any tug on it",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "lead_sleeve",
+   "b": "lead_plug",
+   "method": "press_fit",
+   "reason": "the same heat-shrink shrunk over the plug's crimp end, so a pull on the plug goes into the wires",
+   "interference_mm": 0.2
   }
  ],
  "allow_overlap": [
@@ -5488,25 +2066,13 @@
    "a": "motor_r",
    "b": "wheel_r",
    "max_depth_mm": 0.6,
-   "reason": "The catalog shaft is modelled round; the real shaft has a D-flat 1.0 mm from the axis that the wheel's D-bore keys onto, so the flat of the bore overlaps the round stand-in by up to 0.5 mm"
+   "reason": "round catalog shaft in the hub's D bore"
   },
   {
    "a": "motor_l",
    "b": "wheel_l",
    "max_depth_mm": 0.6,
-   "reason": "The catalog shaft is modelled round; the real shaft has a D-flat 1.0 mm from the axis that the wheel's D-bore keys onto, so the flat of the bore overlaps the round stand-in by up to 0.5 mm"
-  },
-  {
-   "a": "weapon_motor",
-   "b": "wshaft",
-   "max_depth_mm": 2.6,
-   "reason": "the motor's own shaft inside its stator bore and shaft boss (catalog motor drawn solid)"
-  },
-  {
-   "a": "weapon",
-   "b": "wshaft",
-   "max_depth_mm": 0.2,
-   "reason": "3 mm shaft in the disc's reamed 3.1 mm bore (secondary op)"
+   "reason": "round catalog shaft in the hub's D bore"
   }
  ],
  "electronics": {
@@ -5541,8 +2107,8 @@
   ],
   "at": [
    0.0,
-   -1.1999999999999993,
-   27.2
+   -0.9000000000000004,
+   27.4
   ],
   "holes": [
    "upright_r",
