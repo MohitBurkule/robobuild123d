@@ -369,7 +369,7 @@ def facts(ctx):
         n = sum(1 for q in raw.get("parts") or [] if q.get("kind") == "wheel")
         if n != int(wheels):
             out.append(fail("likeness.type", G, BLOCKER, "Wrong wheel count", f"Photos show {wheels} wheels; spec has {n}."))
-    w = ref.get("weapon")
+    w = photobuild.weapon(spec, ref)
     if isinstance(w, dict):
         out += weapon_facts(ctx, w)
     return out
