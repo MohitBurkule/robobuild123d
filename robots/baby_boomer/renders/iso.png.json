@@ -1,111 +1,143 @@
 {
- "spec": "/tmp/w_baby_boomer/robots/baby_boomer/spec.json",
- "rendered_at": 1797514607.1773708,
+ "spec": "/home/user/robobuild123d/robots/baby_boomer/spec.json",
+ "rendered_at": 1798057068.2645342,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "fork_0",
-  "fork_1",
-  "flipper",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_rx_esc",
-  "el_switch",
-  "wa_act"
+  "tub",
+  "lid",
+  "leaf_rear",
+  "hinge_pin",
+  "flap",
+  "ramp_tip",
+  "leaf_front",
+  "striker",
+  "horn",
+  "side_block",
+  "ins_hinge_rb",
+  "ins_hinge_rf",
+  "ins_hinge_lb",
+  "ins_hinge_lf",
+  "ins_flap",
+  "block_r",
+  "fork_r",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "block_l",
+  "fork_l",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "ins_switch_0",
+  "ins_switch_1",
+  "scr_lid_rf",
+  "scr_lid_rb",
+  "scr_hinge_rb",
+  "scr_hinge_rf",
+  "scr_lid_lf",
+  "scr_lid_lb",
+  "scr_hinge_lb",
+  "scr_hinge_lf",
+  "scr_flap",
+  "scr_block_r0",
+  "scr_block_r1",
+  "scr_block_l0",
+  "scr_block_l1",
+  "scr_switch_0",
+  "scr_switch_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    17.013,
-    0.017000000000000674,
-    -1.989
+    30.8,
+    -3.099999999999999,
+    9.3
    ],
    "to": [
-    -4.0,
-    -21.6,
-    -3.0
+    39.3,
+    -6.4,
+    13.95
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.0,
-    -21.6,
-    -3.0
+    39.3,
+    -3.4,
+    13.95
    ],
    "to": [
-    -23.987,
-    -11.983,
-    -4.489
+    -22.05,
+    -7.9,
+    14.8
    ]
   },
-  "w_m1": {
+  "w_m_lf": {
    "from": [
-    -31.987,
-    11.017,
-    -4.489
+    -30.05,
+    15.1,
+    14.8
    ],
    "to": [
-    13.600000000000001,
-    -26.0,
-    0.0
+    -10.05,
+    23.6,
+    11.3
    ]
   },
-  "w_m2": {
+  "w_m_lb": {
    "from": [
-    -31.987,
-    -11.983,
-    -4.489
+    -30.05,
+    15.1,
+    14.8
    ],
    "to": [
-    -13.600000000000001,
-    -26.0,
-    0.0
+    -10.05,
+    -29.8,
+    11.3
    ]
   },
-  "w_m3": {
+  "w_m_rf": {
    "from": [
-    -31.987,
-    11.017,
-    -4.489
+    -30.05,
+    -7.9,
+    14.8
    ],
    "to": [
-    13.600000000000001,
-    26.0,
-    0.0
+    10.05,
+    23.6,
+    11.3
    ]
   },
-  "w_m4": {
+  "w_m_rb": {
    "from": [
-    -31.987,
-    -11.983,
-    -4.489
+    -30.05,
+    -7.9,
+    14.8
    ],
    "to": [
-    -13.600000000000001,
-    26.0,
-    0.0
+    10.05,
+    -29.8,
+    11.3
    ]
   },
-  "w_wpn": {
+  "w_servo": {
    "from": [
-    -23.987,
-    11.017,
-    -4.489
+    -22.05,
+    15.1,
+    14.8
    ],
    "to": [
-    5.850000000000001,
-    -1.3287417770748784e-15,
-    7.0
+    -6.200000000000001,
+    -19.0,
+    10.3
    ]
   }
  }
