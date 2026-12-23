@@ -82,3 +82,17 @@ def test_a_build_may_carry_another_weapon():
     assert weapon(NS(path="r/spec_axe.json"), rj) == {"kind": "lifter"}
     assert weapon(NS(path="r/spec.json"), rj) == {"kind": "disc"}         # the main build cannot be re-declared
     assert weapon(NS(path="r/spec_other.json"), rj) == {"kind": "disc"}
+
+
+@pytest.mark.parametrize("width, lo, hi", [(80, 0.99, 1.0), (72, 0.85, 0.95), (30, 0.3, 0.45)])
+def test_sheet_body_is_compared_at_its_own_thickness(width, lo, hi):
+    """A 1 mm carbon plate has no cell on the usual 2 mm grid: identical plates used to overlap 0."""
+    from robot.checks.photobuild import _body_overlap
+    from robot.spec import Spec
+
+    def build(w):
+        r = world_mod.resolve(Spec({"name": "p", "parts": [{"id": "plate", "kind": "structure", "at": [0, 0, 3], "shape":
+                                    {"type": "box", "size": [w, 60, 1]}}]}), fast=True)
+        return r, world_mod.World.build(r)
+
+    assert lo <= _body_overlap(*build(80), *build(width)) <= hi
