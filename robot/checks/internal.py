@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import catalog, measure
+from .. import catalog, geom, measure
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "internal"
@@ -30,11 +30,10 @@ def _broken(b) -> str | None:
     """Why a body's solid cannot be measured (non-manifold, empty or inside-out), None when it is fine."""
     try:
         m = b.manifold
-        st = m.status()
-        if str(st).split(".")[-1] != "NoError":
-            return f"manifold status {st}"
+        if not geom.manifold_ok(m):
+            return f"manifold status {m.status()}"
         if m.volume() <= 1e-6:
-            return "empty solid"
+            return "not a manifold, or empty"
     except Exception as e:  # noqa: BLE001
         return f"{type(e).__name__}: {e}"
     if b.mesh.volume < 0:
