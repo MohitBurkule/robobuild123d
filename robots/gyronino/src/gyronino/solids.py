@@ -9,6 +9,11 @@ def prism(outline, x0, x1):
     return bd.Plane.YZ.offset(x0) * bd.extrude(sk, x1 - x0)
 
 
+def rounded(sk, r):
+    """The sketch with its outer corners rounded: a window cut with it has no sharp inside corner."""
+    return bd.offset(bd.offset(sk, -r, kind=bd.Kind.INTERSECTION), r, kind=bd.Kind.ARC)
+
+
 def rod(r, x0, x1, y, z):
     return prism(bd.Sketch() + bd.Pos(y, z) * bd.Circle(r), x0, x1)
 

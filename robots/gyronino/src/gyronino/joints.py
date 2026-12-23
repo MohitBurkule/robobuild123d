@@ -45,7 +45,7 @@ def _polar(r, deg):
 def end_plate():
     e = P.INSERT_BOSS_R + P.WALL / 2
     x = P.X_R + P.END_T
-    spots = ((e, P.Z0 + e), (P.DEPTH - e, P.Z0 + e), (P.DEPTH - e, P.Z1 - e), (P.CHAMFER_Y + 1, P.Z1 - e))
+    spots = ((P.BATTERY_AT[1] + 8.5 + P.INSERT_BOSS_R + P.SLIDE * 6, P.Z0 + e), (P.DEPTH - e, P.Z0 + e), (P.DEPTH - e, P.Z1 - e), (P.CHAMFER_Y + 1, P.Z1 - e))
     return [Screw(f"s_end{i}", (x, y, z), LEFT, "M2x6", "button", "end_plate", P.END_T, "body") for i, (y, z) in enumerate(spots)]
 
 
@@ -97,7 +97,7 @@ def weapons():
 
 def switch():
     x, y = P.SWITCH_AT
-    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x5", "button", "switch", P.SWITCH_FLANGE, "body")
+    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x5", "button", "switch", P.SWITCH_FLANGE, "body", insert=False)
             for i, s in enumerate((-1, 1))]
 
 
@@ -110,8 +110,8 @@ def _tool(s, side):
     kw = {} if s.cbore is None else {"cbore": s.cbore}
     grip = s.grip if side == "head" else None
     size = s.size if side == "head" else s.size
-    into = "insert" if s.insert else "tapped"
-    if side == "thread":
+    into = "insert" if s.insert else "through" if s.into == "motor" else "tapped"
+    if side == "thread" and into != "through":
         kw = {"engage": _length(s) - (s.grip - (s.cbore or 0.0))}
     return hole_tool(at, s.axis, size, s.head, into, grip=grip, side=side, **kw)
 

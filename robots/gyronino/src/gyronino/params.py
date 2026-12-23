@@ -43,7 +43,7 @@ HUB_R = 11.6                         # screw circle + edge
 HUB_BOLT_R, HUB_BOLTS = 8.6, 4       # M2 through the sheet into the gear
 ARM_R_X = RING_X + SHEET / 2 + RUB + 0.5           # inner faces of the two arms
 ARM_L_X = BAR_X - SHEET / 2 - RUB - 0.5
-BOSS_HALF = GEAR_FRONT - RUB                       # housing boss between the gears
+BOSS_HALF = GEAR_FRONT - gears.ROOT_LAP - RUB - 0.1                       # housing boss between the gears
 
 # ---------------------------------------------------------------- body
 WALL = 1.8
@@ -64,7 +64,7 @@ FLANGE_T, FLANGE_X1 = 3.4, 21.0      # right arm root flange on the front of the
 
 # ---------------------------------------------------------------- floor, motor, housing
 FLOOR_Z, FLOOR_T = 4.5, 2.0          # floor plate under motor and housing; the right foot runs below it
-FLOOR_X = (-26.5, -5.0)              # as wide as the housing base
+FLOOR_X = (MOTOR_X - 14.0, MOTOR_X + 14.0)         # as wide as the housing base
 FLOOR_Y = (22.0, SHAFT_Y + 11.0)     # its rear end laps under the box, in a step of the box floor
 SKID_X, SKID = (-46.0, 17.0), 6.0    # two pads under the rear of the box
 MOTOR_L, MOTOR_BASE = 18.5, 9.25     # [part] bbb_be1806: base face to bell cap, base to its own origin
@@ -98,32 +98,36 @@ INSERT_L, INSERT_BOSS_R = 4.0, 3.6   # [part] M2 x 4 heat-set insert and the bos
 REAR_SCREW_X = (X_L + 8.0, X_R - 9.0)
 HORN_BASE, HORN_BOLT = 2.0, 4.2
 FLOOR_BOLTS = ((-22.5, 27.5), (-9.0, 27.5))
-HOUSE_BASE_X, HOUSE_BASE_H, HOUSE_BOLT = 10.0, 15.0, 6.2             # half width and height of the wide foot of the housing
-ARM_BOLTS = ((13.5, 10.5), (13.5, 31.5), (18.5, 21.0))
+HOUSE_BASE_X, HOUSE_BASE_H, HOUSE_BOLT = 13.6, 15.0, 9.8             # half width and height of the wide foot of the housing
+ARM_BOLTS = tuple((x, z) for x in (12.0, 18.0) for z in (Z0 + 7.0, Z1 - 7.0))      # the ESC slides out between the rows
 ARM_TOE = (10.6, 8.0)               # [photo] low front corner of the right arm: length, top above the box bottom
 FOOT_L_BOLTS = tuple((DEPTH + d, Z0 + FOOT_L_H / 2) for d in (6.0, 15.0))
 SWITCH_AT, SWITCH_BOLT = (13.0, 20.0), 7.5                           # [part] ears on 15 mm
 SWITCH_FLANGE, SWITCH_FLANGE_Z = 0.5, 1.75                            # [part] flange thickness, its underside above the origin
-SWITCH_BODY, SWITCH_DEPTH = (11.2, 6.4), 6.0                                            # [part] body + 0.3 all round
+SWITCH_BODY, SWITCH_DEPTH = (11.4, 6.6), 6.0                                            # [part] body + 0.4 all round
 SWITCH_TOP = Z1 + SWITCH_FLANGE
 
 # ---------------------------------------------------------------- small details
+CORNER_R = 1.1                       # inside corners of the prints
 BACKLASH, SLIDE = 0.2, 0.05
 SPOKE_W, LUG_W = 4.0, 5.0            # [photo]
 SPACER_R = 3.2                       # 5 x 6.4 tube: rides the MR85 inner race, clear of its shield
 PINION_HUB_R, SHAFT_FLAT = 5.0, 0.6  # flat of the motor shaft, from its axis
 PINION_TOP_Z = SHAFT_Z - GEAR_R * _TOE
 PINION_TOP = SHAFT_Z - GEAR_R * _TOE + MODULE                        # clear space the pinion needs under the shaft
+HOUSE_RIM = 3.0                      # frame left round the window
 HOUSE_WINDOW, HOUSE_SPOKE = (5.5, 14.0), 5.0
 LIP, LIP_T = 6.0, 2.0                # right arm hooks over the top edge of the box: locates it, takes the up load
-LEADS_X, LEADS_Z = (-19.0, -12.5), (9.0, 14.0)                        # motor leads through the front wall
+LEADS_W, LEADS_H = 10.0, 7.0         # channel of the motor leads: under the housing foot, then through the front wall
+LEADS_X = (MOTOR_X - LEADS_W / 2, MOTOR_X + LEADS_W / 2)
+LEADS_Z = (FLOOR_Z + FLOOR_T + WALL + 0.4, FLOOR_Z + FLOOR_T + LEADS_H)
 MOTOR_HUB_R = 3.0                    # [part] relief for the shaft end and circlip under the motor
 FLOOR_WINDOWS = (((-21.0, -10.5), (37.0, 46.0)),)
 
 # ---------------------------------------------------------------- bought parts in the box (their own origins)
-BATTERY_AT = (-30.5, 11.5, Z0 + WALL + 5.6)                          # [part] 36 x 17 x 11, on the box floor
-ESC_AT = (-20.0, DEPTH - WALL - 2.1, 22.0)                           # [part] 23 x 12 x 4, flat on the front wall
-RX_X, RX_HALF = -15.0, 1.25          # [part] Malenki 32 x 19 x 2.5, flat under the rear chamfer
+BATTERY_AT = (-30.5, WALL + 8.8, Z0 + WALL + 5.6)                          # [part] 36 x 17 x 11, on the box floor
+ESC_AT = (-20.0, DEPTH - WALL - 2.1, (Z0 + Z1) / 2)                           # [part] 23 x 12 x 4, flat on the front wall
+RX_AT = (-15.0, WALL + 13.0, BATTERY_AT[2] + 5.6 + 2.0)               # [part] Malenki 32 x 19 x 2.5, on foam on top of the battery
 
 
 def origin(part):

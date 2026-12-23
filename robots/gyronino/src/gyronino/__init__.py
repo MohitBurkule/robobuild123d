@@ -11,10 +11,16 @@ moved so their origin lies on their own axis (params.origin); make_spec.py puts 
 import build123d as bd
 
 
+PRINT_UP = {"body": "X", "arm_r": "X", "housing": "X", "floor": "Z", "horns": "Z", "foot_r": "Z", "foot_l": "Z"}   # parts with inside corners
+
+
 def build(part="body", **options):
-    from . import frame, housing, joints, weapons
+    from . import blend, frame, housing, joints, weapons
 
     from . import params as P
 
     parts = {**frame.PARTS, **weapons.PARTS, **housing.PARTS}
-    return bd.Pos(*[-c for c in P.origin(part)]) * joints.cut(parts[part](**options), part)
+    solid = parts[part](**options)
+    if part in PRINT_UP:
+        solid = blend.soften(solid.solids()[0], P.CORNER_R, PRINT_UP[part])
+    return bd.Pos(*[-c for c in P.origin(part)]) * joints.cut(solid, part)

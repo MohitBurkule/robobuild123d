@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import joints, params as P
-from .solids import block, post, prism, rod
+from .solids import block, post, prism, rod, rounded
 
 BIG = 200.0
 
@@ -24,8 +24,17 @@ def _bosses(host):
     out = []
     for s in joints.all_screws():
         if s.into == host and s.insert:
-            out.append(post(P.INSERT_BOSS_R, s.face, s.axis, P.INSERT_L + 1.0))
+            corner = _corner_boss(s) if s.clamps == "end_plate" else None
+            out.append(corner or post(P.INSERT_BOSS_R, s.face, s.axis, P.INSERT_L + 1.0))
     return out
+
+
+def _corner_boss(s):
+    """Boss of an end plate screw: a block that runs into the walls beside it, so no thin gap is left behind it."""
+    x, y, z = s.face
+    r = P.INSERT_BOSS_R
+    front, top = y + 2 * r > P.DEPTH, z > (P.Z0 + P.Z1) / 2
+    return block((x - P.INSERT_L - 1.0, x), (y - r, BIG if front else y + r), (z - r, BIG) if top else (0, z + r))
 
 
 def _arm_outline(root):
@@ -38,7 +47,7 @@ def _arm_outline(root):
 def _arm_window(outline, rim):
     """Weight window: the gusset less a rim, kept clear of the tip."""
     keep = bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(P.ARM_TIP_R + rim)
-    return bd.offset(outline, -rim) - keep
+    return rounded(bd.offset(outline, -rim) - keep, P.CORNER_R)
 
 
 def body():
@@ -64,7 +73,7 @@ def body():
 
 def arm_r():
     x0, x1 = P.ARM_R_X, P.ARM_R_X + P.ARM_T
-    outline = _arm_outline((P.Z0, P.Z1))
+    outline = _arm_outline((P.Z0 + 0.5, P.Z1))
     plate = prism(outline - _arm_window(outline, 5.0), x0, x1) - block((-BIG, BIG), (-BIG, P.DEPTH), (0, BIG))
     flange = block((x0, P.FLANGE_X1), (P.DEPTH, P.DEPTH + P.FLANGE_T), (P.Z0 + 0.5, P.Z1))
     lip = block((x0, P.FLANGE_X1), (P.DEPTH - P.LIP, P.DEPTH + P.FLANGE_T), (P.Z1, P.Z1 + P.LIP_T))

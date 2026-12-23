@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import params as P
-from .solids import block, prism, rod
+from .solids import block, prism, rod, rounded
 
 TOP_Z = P.SHAFT_Z + P.HOUSE_TOP
 SEAT_Z = P.FLOOR_Z + P.FLOOR_T
@@ -20,12 +20,13 @@ def housing():
     web = prism(outline, P.MOTOR_X - half, P.MOTOR_X + half)
     window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
     window -= [bd.Rot(0, 0, a) * bd.Pos(leg1 / 2, 0) * bd.Rectangle(leg1, P.HOUSE_SPOKE) for a in (90, 210, 330)]
-    web -= prism(bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * window, P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
+    web -= prism(rounded((bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * window) & bd.offset(outline, -P.HOUSE_RIM), P.CORNER_R), P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
     base = block((P.MOTOR_X - P.HOUSE_BASE_X, P.MOTOR_X + P.HOUSE_BASE_X), (P.SHAFT_Y - leg1, P.SHAFT_Y - leg0 / 2), (SEAT_Z, SEAT_Z + P.HOUSE_BASE_H))
+    leads = block(P.LEADS_X, (0, y), (0, SEAT_Z + P.LEADS_H))
     bell = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(leg0, 2 * P.PINION_TOP)
     boss = rod(P.HOUSE_WINDOW[0], P.MOTOR_X - P.BOSS_HALF, P.MOTOR_X + P.BOSS_HALF, P.SHAFT_Y, P.SHAFT_Z)
     bore = rod(P.SHAFT_D / 2 + P.SLIDE, P.X_L, P.X_R, P.SHAFT_Y, P.SHAFT_Z)
-    return web + base - bell + boss - bore
+    return web + base - bell - leads + boss - bore
 
 
 def shaft():
