@@ -1,5 +1,6 @@
 """Regenerates spec.json from src/boss_baby/params.py. Run from the repo root: python3 robots/boss_baby/make_spec.py"""
 import json
+import math
 import os
 import sys
 
@@ -103,23 +104,25 @@ cots("power_switch", "switch", "switch_slide_12x4", [P.SW_X, P.SW_Y, P.SW_Z], la
      off_dir=[0, -1, 0])
 
 for e in ("esc", "wesc"):
-    join(e, "chassis", "tape", "1 mm foam tape under the whole board, the way these boards are fitted on the real robot")
+    join(e, "chassis", "tape", "1 mm foam tape under the whole board, and four stops round it; two pegs under the lid press it down", mechanical_key=True)
 
 # ------------------------------------------------------------------------------------------------ weapon
 # whole motor 15.8 g without wires (palmbeachbots.com, repeat-2004-brushless-150g-fairyweight-motor) + 0.4 g of short leads, half per part
 VENDOR = "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor"
 AXIS = [P.AXIS_Y, P.AXIS_Z]
+roll, dy, dz = math.radians(P.STATOR_ROLL), P.PHASE_Y - P.AXIS_Y, P.PHASE_Z - P.AXIS_Z
+PHASES = r3([-6.9, dy * math.cos(roll) + dz * math.sin(roll), dy * math.sin(roll) - dz * math.cos(roll)])   # lead exit in the motor's own frame
 made("upright_r", "structure", **SOLID, print_orientation="+x", label="stator plate on the right pod's inner wall")
 made("upright_l", "structure", **NYLON, solid_fraction=0.7, print_orientation="+x", label="bearing upright in the left pod's inner wall")
-cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [0, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="+x",
-     exposed=True, exposed_reason="open between the pods on the real robot (photos)", ports={"phases": [-6.9, P.PHASE_Y - P.AXIS_Y, P.AXIS_Z - P.PHASE_Z]},
+cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [P.STATOR_ROLL, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, rotates_with="fixed", stator_face="-x",
+     exposed=True, exposed_reason="open between the pods on the real robot (photos)", ports={"phases": PHASES},
      label="2004 outrunner, stator on the right pod")
 made("weapon", "weapon", at=[P.DISC_X, *AXIS], material="titanium", process="laser", secondary_ops=["countersink"], color=P.GREY,
      rotates_with="weapon", joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.DISC_X, *AXIS], "min": 0, "max": 360, "default": 0},
      weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
              "supported_both_ends": True, "teeth": P.TEETH}, label="3 mm Ti disc, 56 mm, 2 teeth, 2 crescent windows")
 parts[-1]["rot"] = [0.0, 90.0, 0.0]
-cots("weapon_motor_can", "other", "repeat_2004_can", [0, 0, P.WMOTOR_X - P.DISC_X], [0, 90, 0], **ROTOR, role="rotor", scale_mass_g=8.1, mass_source=VENDOR, color=P.RED,
+cots("weapon_motor_can", "other", "repeat_2004_can", [0, 0, P.WMOTOR_X - P.DISC_X], [0, 90, 0], **ROTOR, role="rotor", drive="motor_is_hub", scale_mass_g=8.1, mass_source=VENDOR, color=P.RED,
      exposed=True, exposed_reason="open between the pods on the real robot (photos)", label="red motor bell, carries the disc")
 made("whub", "other", **SOLID, **ROTOR, print_orientation="+z", label="black spacer between bell and disc")
 made("wbearing", "bearing", material="steel", process="cots", stock="F683ZZ", designation="F683ZZ", color="#555555", rotates_with="fixed",
@@ -149,6 +152,8 @@ join("wbearing", "upright_l", "press_fit", "683ZZ pressed into the upright again
 join("wbearing", "weapon_motor_can", "shaft", "inner race on the 3 mm motor shaft's end: the rotor's second support beside the disc")
 for s in "rl":
     allow(f"motor_{s}", f"wheel_{s}", 0.6, "round catalog shaft in the hub's D bore")
+
+allow("wbearing", "weapon_motor_can", 0.15, "running fit: the 3 mm shaft in the bearing's 3 mm bore; the catalog draws the shaft 3.2 mm thick")
 
 # ------------------------------------------------------------------------------------------------ battery lead on the lid (photo)
 LEAD = {"process": "molded", "retained": "press_fit"}

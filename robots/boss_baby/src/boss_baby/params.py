@@ -11,37 +11,37 @@ TOP_Z, BELLY_Z = 11.0, -8.0          # lid top, underside (photo)
 WALL, LID_T = 1.4, 2.0
 FLOOR_Z = BELLY_Z + WALL
 LID_Z0 = TOP_Z - LID_T
-CORNER_R, CORNER_R_BIG = 1.5, 4.5    # pod corners; the left pod's rear outer corner is rounder (photo)
+CORNER_R, CORNER_R_BIG = 1.5, 8.0    # pod corners; the left pod's rear outer corner is rounder (photo)
 FIT = 0.25                           # per side round bought parts
 
 # ---- drive
 WHEEL_R, WHEEL_W = 11.0, 8.0
 FLOOR = -WHEEL_R
 WHEEL_X, WHEEL_Y = 57.0, -14.0       # (photo)
-SLOT_W, SLOT_L = WHEEL_W + 2.4, 2 * WHEEL_R + 2.6
+SLOT_W, SLOT_L, SLOT_R = WHEEL_W + 2.4, 2 * WHEEL_R + 2.6, 1.2
 HUB_R, RIM_R, WEB_T = 4.0, 8.0, 3.0   # wheel: hub, inside of the rim, web
 MOTOR_LEN, MOTOR_W, MOTOR_H = 21.1, 10.0, 12.0
 SHAFT_R, SHAFT_FLAT, BORE_SQUEEZE = 1.5, 1.0, 0.1   # gearmotor shaft: radius, axis to flat; press fit of the hub
 TREADS, TREAD_W, TREAD_D = 30, 1.1, 0.6             # tyre ribs
-CRADLE_DROP = 1.0                    # cradle rim below the lid
 TERMINAL_W, TERMINAL_Z, SHAFT_GAP = 3.5, -3.0, 2.2
 MOTOR_X = WHEEL_X - WHEEL_W / 2 - 2.4 - MOTOR_LEN / 2
 
 # ---- weapon: stator on the right pod, bell to the left, disc on the bell
 AXIS_Y, AXIS_Z = 8.0, 18.5           # (photo)
 DISC_R, TOOTH, DISC_T, TEETH = 28.0, 3.2, 3.0, 2
-WIN_R0, WIN_R1, WIN_HALF = 13.0, 22.8, 68.0   # two crescent windows (photo aws73): radii and half angle
+WIN_R0, WIN_R1, WIN_HALF = 13.0, 22.0, 68.0   # two crescent windows (photo aws73): radii and half angle
 WIN_BLEND, TOOTH_R = 2.0, 0.8
-PLATE_T = 5.0
+PLATE_T = 5.4
 PLATE_X = POD_X0 - PLATE_T           # stator seat
 MOTOR_HALF = 7.4
 WMOTOR_X = PLATE_X - MOTOR_HALF
 BELL_X = WMOTOR_X - MOTOR_HALF       # bell face
 MOTOR_R = 12.35
-HUB_T, WHUB_R = 4.5, 10.5
+HUB_T, WHUB_R = 4.1, 10.5
 DISC_X = BELL_X - HUB_T - DISC_T / 2
 BOLT_R = 7.5
-STATOR_ANG = (75.0, 195.0, 315.0)    # motor taps, angle from +Y towards +Z
+STATOR_ROLL = 15.0                   # motor turned on its mount: every stator screw head stays above the lid
+STATOR_ANG = (90.0, 210.0, 330.0)    # motor taps, angle from +Y towards +Z
 BELL_ANG = (75.0, 195.0, 315.0)
 M3_CLEAR, M3_HEAD_R = 3.4, 2.75
 CSK_R = 3.0
@@ -56,7 +56,7 @@ THRU = 40.0                          # any cutter that goes right through
 STATOR_BORE = 2.8                    # clears the shaft end and circlip behind the stator
 INSERT_R, INSERT_L = 1.6, 3.1        # M2 heat-set insert bore
 EAR_R, NECK_R = 1.8, 6.0             # lock pin ear: wall round the pin, hull circle on the axis
-FOOT_TAP_L = 7.4
+FOOT_TAP_L, FOOT_R = 7.4, 1.3
 WINDOW = (5.0, 2.0, 2.5)             # opening in the left upright: half width, foot height, corner radius
 PLATE_HALF = 12.0                    # half width of both uprights
 UPRIGHT_T = 4.0
@@ -71,7 +71,7 @@ FOOT_BOLT_Y = (0.0, 16.0)            # left upright, from below
 BEAM_Y = -21.5
 
 # ---- inside the pods
-RIB_TOP, NUB_R = 2.0, 2.0            # battery ribs; nubs on the left upright
+RIB_TOP = 2.0
 RIB_BACK, RIB_FRONT, RIB_END = (8.0, 28.0), (18.0, 34.0), 6.0     # battery ribs, from the battery's outer end
 WELL_T = 1.2                         # screens between the wheel well and the electronics
 WELL_X, WELL_Y0 = WHEEL_X - SLOT_W / 2, WHEEL_Y + 5.5
@@ -79,12 +79,12 @@ WELL_Y = WHEEL_Y + SLOT_L / 2
 DUCT_DROP = 1.5                      # solid over the wire duct at the inner walls
 SW_POCKET = (12.3, 4.15, 4.5)
 
-# ---- front inner corner the right lid leaves open, and the notch at the stator (photo)
+# ---- front inner corner the right lid leaves open (photo)
 CORNER = ((11.0, 0.0), (5.0, -4.0), (3.4, -17.0))   # x from the inner wall, y from the front
-NOTCH_X, NOTCH_Y, NOTCH_D = 5.6, (-9.0, 3.6), 1.0
+BEVEL = 1.3                          # lid bevel over the corner radius it clears
 
 # ---- lid screws, right pod; the left pod mirrors them (photo)
-LID_SCREWS = ((45.5, -26.6), (18.8, -26.6), (65.6, 0.9), (45.5, 26.6))
+LID_SCREWS = ((45.5, -26.6), (19.6, -26.6), (65.6, 0.9), (45.5, 26.6))
 M2_CLEAR, M2_TAP, M2_BOLT = 2.4, 1.6, 2.2
 LID_HEAD_R, LID_HEAD_D = 1.95, 1.3
 BOSS_R, BOSS_L = 2.5, 7.5
@@ -92,7 +92,7 @@ BOSS_SKIN = 0.8                      # solid under the pilot hole
 RIB_T = 1.2
 RAIL_L, RAIL_Y, RAIL_T = 18.0, 3.6, 1.6   # lid rails over a gearmotor
 BAT_RAIL_X, BAT_RAIL_L = 14.0, 10.0        # lid rails over the battery
-SOFT_R = 1.0                         # inside corners of the prints
+SOFT_R = 1.05                        # inside corners of the prints
 
 # ---- fork bracket and tines
 TINE_X, TINE_T = (37.4, 45.4), 1.5   # (photo)
@@ -105,26 +105,32 @@ PIVOT_Y, PIVOT_Z = POD_Y + 9.0, -4.0
 BR_CORNER_R, BR_BOSS_R, BR_TAP_L = 1.8, 3.0, 6.0
 LUG_CORNER_R, LUG_CBORE_R, SPACER_H = 3.0, 2.1, 5.2
 TINE_HI, TINE_LO = 2.8, -3.2         # tine root above and below the pivot
-TONGUE_Y, TONGUE_Z0, TONGUE_Z1 = POD_Y + 0.4, -3.2, 0.8   # tine tongue seated in a slot of the flange
+TONGUE_Y, TONGUE_Z1 = POD_Y + 0.4, 0.3    # tine tongue seated in a slot of the flange
 LUG_CBORE = 2.3
+ROOT = 1.6                           # flange beside the lugs
 TINE_ROOT_Y0, TINE_ROOT_Y1 = POD_Y + BR_T + 0.3, POD_Y + LUG_L
 TINE_FIT = 0.1
 TIP_Y, TIP_Z = 74.0, FLOOR + 0.5     # (photo)
 STEP_AT, STEP_L, STEP_D, STEP_R, NOSE_H = 0.72, 0.03, 0.9, 0.6, 1.2          # notch along the tine (photo)
 
 # ---- electronics
-BAT_STOP = 1.8                       # nubs on the left upright between the battery and the motor shaft end
+BAT_STOP = 2.7                       # room for the lid rib between the battery and the motor shaft end
 BAT = (36.0, 18.0, 11.0)
-BAT_X, BAT_Y = -(POD_X0 + UPRIGHT_T + BAT_STOP + 2 * FIT + BAT[0] / 2), 13.9
+BAT_X, BAT_Y = -(POD_X0 + UPRIGHT_T + BAT_STOP + LOOSE + BAT[0] / 2), 13.9
 BAT_Z = FLOOR_Z + 0.15 + BAT[2] / 2
-RX_X, RX_Y, RX_Z = 36.0, 12.0, FLOOR_Z + 1.3
-WESC_X, WESC_Y, WESC_Z = 58.6, 11.3, FLOOR_Z + 2.05
+RX_X, RX_Y, RX_Z = 36.0, 12.0, FLOOR_Z + 1.55
+WESC_X, WESC_Y, WESC_Z = 58.6, 11.3, FLOOR_Z + 2.3
 SW_X, SW_Y, SW_Z = 29.0, -28.1, 1.0
+
+# boards: foam taped to the floor, short stops round them, two pegs under the lid on each
+STOP_TOP = FLOOR_Z + 2.0
+STOP_L, STOP_T, STOP_GAP, PEG_R, PEG_SPLIT = 7.0, 1.2, 0.15, 1.5, 7.0
+RX_SIZE, WESC_SIZE = (32.0, 19.0, 2.5), (12.0, 23.0, 4.0)
 
 # ---- battery lead on the right lid (photo)
 LEAD_X, LEAD_Y = 36.0, -25.0
 LEAD_BASE = (LEAD_X, LEAD_Y, TOP_Z)
-SLEEVE_A, SLEEVE_B, PLUG_B = (45.2, -18.0, 26.0), (51.9, -19.0, 43.0), (59.1, -20.0, 60.0)
+SLEEVE_A, SLEEVE_B, PLUG_B = (46.0, -18.0, 26.5), (53.4, -19.0, 44.0), (61.2, -20.0, 61.2)
 LEAD_R, SLEEVE_R, PLUG_W, PLUG_H = 1.5, 3.9, 7.6, 5.6
 LEAD_BEND, KNOT_R, KNOT_L = 1.5, 2.6, 2.3    # bend above the lid; cable tie under it
 

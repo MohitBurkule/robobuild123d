@@ -56,14 +56,14 @@ def pod_block(inset, z0, z1, big):
     block = span(x0, x1, -y, y, z0, z1)
     for side, r in ((1, P.CORNER_R), (-1, P.CORNER_R_BIG if big else P.CORNER_R)):
         edge = [e for e in block.edges().filter_by(bd.Axis.Z) if (e.center() - bd.Vector(x1, side * y, e.center().Z)).length < P.FIT]
-        block = bd.fillet(edge, max(r - inset, P.SOFT_R))
+        block = bd.fillet(edge, max(r - inset, P.SOFT_R * P.BEVEL))
     return block
 
 
 # ------------------------------------------------------------------------------------------------ pods
 def wheel_slot():
-    return span(P.WHEEL_X - P.SLOT_W / 2, P.WHEEL_X + P.SLOT_W / 2, P.WHEEL_Y - P.SLOT_L / 2, P.WHEEL_Y + P.SLOT_L / 2,
-                P.BELLY_Z - 1, P.TOP_Z + 1)
+    slot = span(P.WHEEL_X - P.SLOT_W / 2, P.WHEEL_X + P.SLOT_W / 2, P.WHEEL_Y - P.SLOT_L / 2, P.WHEEL_Y + P.SLOT_L / 2, P.BELLY_Z - 1, P.TOP_Z + 1)
+    return bd.fillet(slot.edges().filter_by(bd.Axis.Z), P.SLOT_R)
 
 
 def motor_box(top):
@@ -78,13 +78,32 @@ def motor_box(top):
 def motor_cradle():
     """Block round the gearmotor, open at the top (`motor_box` is cut out of it)."""
     hx, hy = P.MOTOR_LEN / 2 + P.FIT + P.WALL, P.MOTOR_W / 2 + P.FIT + P.WALL
-    return span(P.MOTOR_X - hx, P.MOTOR_X + hx, P.WHEEL_Y - hy, P.WHEEL_Y + hy, P.FLOOR_Z, P.LID_Z0 - P.CRADLE_DROP)
+    return span(P.MOTOR_X - hx, P.MOTOR_X + hx, P.WHEEL_Y - hy, P.WHEEL_Y + hy, P.FLOOR_Z, P.LID_Z0)
 
 
 def wheel_screens():
     """Two thin walls that close the electronics bay off from the open wheel well."""
-    x, y, t, top = P.WELL_X, P.WELL_Y, P.WELL_T, P.LID_Z0
-    return span(x - t, P.POD_X1 - P.WALL / 2, y, y + t, P.FLOOR_Z, top) + span(x - t, x, P.WELL_Y0, y + t, P.FLOOR_Z, top)
+    x, y, t, r, top = P.WELL_X, P.WELL_Y, P.WELL_T, P.SLOT_R, P.LID_Z0       # `r` over the slot: cutting it leaves a round corner
+    return span(x - t, P.POD_X1 - P.WALL / 2, y - r, y + t, P.FLOOR_Z, top) + span(x - t, x + r, P.WELL_Y0, y + t, P.FLOOR_Z, top)
+
+
+def board_stops():
+    """Short stops on the floor round the receiver and the weapon ESC (right pod)."""
+    (rx, ry), (wx, wy) = [(n[0] / 2 + P.STOP_GAP, n[1] / 2 + P.STOP_GAP) for n in (P.RX_SIZE, P.WESC_SIZE)]
+    half, t = P.STOP_L / 2, P.STOP_T
+    x, y = P.RX_X, P.RX_Y
+    stops = [span(x - rx - t, x - rx, y - half, y + half, P.FLOOR_Z, P.STOP_TOP)]
+    for side in (-1, 1):
+        stops.append(span(x - half, x + half, *sorted((y + side * ry, y + side * (ry + t))), P.FLOOR_Z, P.STOP_TOP))
+    stops.append(span(P.WESC_X + wx, P.WESC_X + wx + t, P.WESC_Y, P.WESC_Y + P.STOP_L, P.FLOOR_Z, P.STOP_TOP))
+    return stops + [span(P.WESC_X - half, P.WESC_X + half, P.WESC_Y + wy, P.WESC_Y + wy + t, P.FLOOR_Z, P.STOP_TOP)]
+
+
+def board_pegs():
+    """Pegs under the right lid that press both boards onto their foam."""
+    top = [(P.RX_X + k * P.PEG_SPLIT, P.RX_Y, P.RX_Z + P.RX_SIZE[2] / 2) for k in (-1, 1)]
+    top += [(P.WESC_X, P.WESC_Y + k * P.PEG_SPLIT, P.WESC_Z + P.WESC_SIZE[2] / 2) for k in (-1, 1)]
+    return [rod_z(P.PEG_R, z + P.LOOSE, P.LID_Z0 + 0.5, x, y) for x, y, z in top]
 
 
 def screw_column(x, y):
@@ -96,14 +115,26 @@ def screw_column(x, y):
     return bd.Pos(x, y, 0) * bd.Rot(0, 0, -90 if side else (180 if y < 0 else 0)) * ramp
 
 
+def cavity(big):
+    """Inside of the pod, rounded before it is cut out: upright corners first, then the floor edge."""
+    room = pod_block(P.WALL, P.FLOOR_Z, P.LID_Z0 + 1, big)
+    inner = [e for e in room.edges().filter_by(bd.Axis.Z) if e.center().X < P.POD_X0 + 2]
+    room = bd.fillet(inner, P.SOFT_R * P.BEVEL)
+    return bd.fillet(room.edges().group_by(bd.Axis.Z)[0], P.SOFT_R)
+
+
 def pod(big):
     """Right pod tub: skin, floor, motor cradle, screw bosses."""
-    body = pod_block(0, P.BELLY_Z, P.LID_Z0, big) - pod_block(P.WALL, P.FLOOR_Z, P.LID_Z0 + 1, big)
+    body = pod_block(0, P.BELLY_Z, P.LID_Z0, big) - cavity(big)
     body += span(P.POD_X0, P.POD_X0 + P.WALL, -P.POD_Y, P.POD_Y, P.LID_Z0 - 1, P.TOP_Z)
+    if not big:                                                # ledge under the cut-back front corner of the right lid
+        body = soften(one(body + (lid_corner(P.WALL, P.LID_Z0 - P.WALL, P.LID_Z0) & pod_block(P.WALL / 2, P.FLOOR_Z, P.TOP_Z, False))), P.SOFT_R)
     body += (motor_cradle() - motor_box(P.TOP_Z)) + wheel_screens()
     inside = pod_block(P.WALL / 2, P.FLOOR_Z, P.LID_Z0, big)
     for x, y in P.LID_SCREWS:
         body += screw_column(x, y) & inside
+        if x - P.POD_X0 < P.BOSS_L:                                # beside the inner wall: no slit left between them
+            body += screw_column(x - P.BOSS_R + 0.5, y) & inside
     for x in P.BR_SCREW_X:
         body += rod_y(P.BR_BOSS_R, P.POD_Y - P.BR_TAP_L - P.WALL / 2, P.POD_Y - P.WALL / 2, x, P.BR_SCREW_Z)
     return body
@@ -129,29 +160,30 @@ def battery_ribs():
             span(x0 + front[0], x0 + front[1], y1, y1 + t, P.FLOOR_Z, P.RIB_TOP)]
 
 
+def duct(x, top):
+    """Wire way through the rear beam, its long edges round."""
+    way = span(-x, x, -P.POD_Y + P.WALL, P.BEAM_Y - P.WALL, P.FLOOR_Z, top)
+    return bd.fillet(way.edges().filter_by(bd.Axis.X), P.SOFT_R)
+
+
 def chassis():
     right, left = pod(False), pod(True)
     wall = (P.POD_X0 - 1, P.POD_X0 + P.WALL + 1)
-    right += lid_corner(P.WALL, P.LID_Z0 - P.WALL, P.LID_Z0) & pod_block(P.WALL / 2, P.FLOOR_Z, P.TOP_Z, False)
-    left = flip(left)
-    for rib in battery_ribs():
-        left += rib
+    right, left = soften(one(right), P.SOFT_R), flip(soften(one(left), P.SOFT_R))
     beam = span(-P.POD_X0 - P.WALL / 2, P.POD_X0 + P.WALL / 2, -P.POD_Y, P.BEAM_Y, P.BELLY_Z, P.TOP_Z)
-    y0, y1, x = -P.POD_Y + P.WALL, P.BEAM_Y - P.WALL, P.POD_X0 + P.WALL + P.FIT
     # wires run through the beam; the duct is lower where it passes the inner walls
-    body = right + left + beam - span(-P.POD_X0, P.POD_X0, y0, y1, P.FLOOR_Z, P.TOP_Z - P.WALL) - span(-x, x, y0, y1, P.FLOOR_Z, P.LID_Z0 - P.DUCT_DROP)
-    body = soften(one(body), P.SOFT_R)
+    body = right + left + beam - duct(P.POD_X0, P.TOP_Z - P.WALL) - duct(P.POD_X0 + 2 * P.WALL, P.LID_Z0 - P.DUCT_DROP)
     body -= pod_holes() + flip(pod_holes())
-    # stator plate: bolted to the inner wall, phase leads and the lowest stator screw head pass through it
+    for rib in battery_ribs() + board_stops():                  # square: the bought parts sit right against them
+        body += rib
+    # stator plate: bolted to the inner wall and the phase leads pass through it
     for y in P.PLATE_BOLT_Y:
         body -= rod_x(P.M2_CLEAR / 2, *wall, y, P.PLATE_BOLT_Z)
     body -= rod_x(P.PHASE_R, *wall, P.PHASE_Y, P.PHASE_Z)
-    y, z = P.on_axis(P.BOLT_R, P.STATOR_ANG[2])
-    body -= rod_x(P.M3_HEAD_R + P.FIT, *wall, y, z)
-    # ledge under the cut-back front corner of the right lid (photo)
     # left upright stands in a gap of the inner wall, bolted from below
     half = P.PLATE_HALF + P.LOOSE
     foot = span(P.POD_X0 - 1, P.POD_X0 + P.UPRIGHT_T + P.FIT, P.AXIS_Y - half, P.AXIS_Y + half, P.FLOOR_Z, P.TOP_Z + 1)
+    foot = bd.fillet(foot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0], P.FOOT_R - P.LOOSE)
     for y in P.FOOT_BOLT_Y:
         foot += rod_z(P.M2_CLEAR / 2, P.BELLY_Z - 1, P.FLOOR_Z + 1, P.POD_X0 + P.UPRIGHT_T / 2, y)
     lx, ly, lz = P.SW_POCKET
@@ -170,7 +202,9 @@ def lid(big):
     plate = pod_block(0, P.LID_Z0, P.TOP_Z, big) & span(P.POD_X0 + P.WALL + P.LOOSE, P.POD_X1, -P.POD_Y, P.POD_Y, P.LID_Z0, P.TOP_Z)
     for side in (-1, 1):
         plate += rail(P.MOTOR_X, P.WHEEL_Y + side * P.RAIL_Y, P.RAIL_L, P.RAIL_T, P.MOTOR_H / 2 + P.FIT)
-    return plate
+    # the tub's inner wall is rounded into its rim, so the lid's lower inner edge is bevelled
+    inner = [e for e in plate.edges().filter_by(bd.Axis.Y) if e.center().X < P.POD_X0 + 2 and abs(e.center().Z - P.LID_Z0) < P.LOOSE]
+    return bd.chamfer(inner, P.SOFT_R * P.BEVEL)
 
 
 def rail(x, y, lx, ly, z0):
@@ -187,18 +221,21 @@ def lid_holes():
 
 
 def lid_r():
-    y, _ = P.on_axis(P.BOLT_R, P.STATOR_ANG[2])
-    plate = soften(one(lid(False) - lid_corner(0, P.LID_Z0 - 1, P.TOP_Z + 1)), P.SOFT_R)
-    # shallow notch for the lowest stator screw head (photo); it stays closed over the receiver
-    plate -= span(P.POD_X0, P.POD_X0 + P.NOTCH_X, y + P.NOTCH_Y[0], y + P.NOTCH_Y[1], P.TOP_Z - P.NOTCH_D, P.TOP_Z + 1)
+    plate = lid(False) - lid_corner(0, P.LID_Z0 - 1, P.TOP_Z + 1)
+    for peg in board_pegs():
+        plate += peg
+    plate = soften(one(plate), P.SOFT_R)
     return one(plate - lid_holes() - rod_z(P.LEAD_R + P.LOOSE, P.LID_Z0 - 1, P.TOP_Z + 1, P.LEAD_X, P.LEAD_Y))
 
 
 def lid_l():
     half = P.PLATE_HALF + P.FIT
+    y0, y1 = P.BAT_Y - P.BAT_RAIL_L / 2, P.BAT_Y + P.BAT_RAIL_L / 2
     plate = flip(lid(True) - span(P.POD_X0, P.POD_X0 + P.UPRIGHT_T + P.FIT, P.AXIS_Y - half, P.AXIS_Y + half, P.LID_Z0 - 1, P.TOP_Z + 1))
     for side in (-1, 1):
         plate += rail(P.BAT_X + side * P.BAT_RAIL_X, P.BAT_Y, P.RAIL_T, P.BAT_RAIL_L, P.BAT_Z + P.BAT[2] / 2 + P.FIT)
+    edge = -P.POD_X0 - P.UPRIGHT_T - P.BAT_STOP                 # rib that keeps the battery off the motor shaft
+    plate += span(edge, edge + P.RIB_T, y0, y1, P.BAT_Z, P.LID_Z0 + 0.5)
     return one(soften(one(plate), P.SOFT_R) - flip(lid_holes()))
 
 
@@ -220,7 +257,7 @@ def upright_r():
     for a in P.STATOR_ANG:
         plate -= rod_x(P.M3_CLEAR / 2, *cut, *P.on_axis(P.BOLT_R, a))
     for y in P.PLATE_BOLT_Y:
-        plate -= rod_x(P.INSERT_R, x1 - P.INSERT_L, x1 + 1, y, P.PLATE_BOLT_Z) + rod_x(P.M2_CLEAR / 2, x0 - 1, x1, y, P.PLATE_BOLT_Z)
+        plate -= rod_x(P.INSERT_R, *cut, y, P.PLATE_BOLT_Z)
     return one(plate)
 
 
@@ -236,8 +273,7 @@ def upright_l():
     half, foot, r = P.WINDOW
     window = span(*cut, P.AXIS_Y - half, P.AXIS_Y + half, P.FLOOR_Z + foot, P.LID_Z0 - 1)
     plate -= bd.fillet(window.edges().filter_by(bd.Axis.X), r)
-    for side in (-1, 1):                                       # nubs keep the battery off the motor shaft
-        plate += rod_x(P.NUB_R, x0 - P.BAT_STOP, x0 + 1, P.AXIS_Y + side * (half + P.NUB_R), P.BAT_Z)
+    plate = bd.fillet(plate.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0], P.FOOT_R)
     return one(plate)
 
 
@@ -301,11 +337,14 @@ def bracket_r():
     for x0, x1 in ((a - P.LUG_T, a), (b, b + P.LUG_T)):
         lug = span(x0, x1, y0, y1, P.LUG_Z0, P.LUG_Z1)
         part += bd.fillet([e for e in lug.edges().filter_by(bd.Axis.X) if e.center().Y > y0 + 1], P.LUG_CORNER_R)
-    part += span(a + P.TINE_T, b - P.TINE_T, y0, y1, P.PIVOT_Z - P.SPACER_H / 2, P.PIVOT_Z + P.SPACER_H / 2)
-    part = soften(one(part), P.SOFT_R, "Y")
+    part += span(a, b, y0, y1, P.PIVOT_Z - P.SPACER_H / 2, P.PIVOT_Z + P.SPACER_H / 2)
+    # the flange reaches down behind the lugs, so their roots are rounded all the way
+    part += span(a - P.LUG_T - P.ROOT, b + P.LUG_T + P.ROOT, y0, y0 + P.BR_T, P.LUG_Z0, P.BR_Z1 - P.BR_CORNER_R)
+    part = soften(one(part), P.SOFT_R)
     for x in P.TINE_X:
         part -= span(x - half, x + half, y0 + P.BR_T, y1 + 1, P.LUG_Z0 - 1, P.BR_Z1 + 1)
-        part -= span(x - half - P.TINE_FIT, x + half + P.TINE_FIT, y0 - 1, y1, P.TONGUE_Z0 - P.TINE_FIT, P.TONGUE_Z1 + P.TINE_FIT)
+        gap = half + P.TINE_FIT                                # tongue slot, open below, its end drilled round
+        part -= span(x - gap, x + gap, y0 - 1, y0 + P.BR_T + 1, P.LUG_Z0 - 1, P.TONGUE_Z1) + rod_y(P.SOFT_R, y0 - 1, y0 + P.BR_T + 1, x, P.TONGUE_Z1 + P.TINE_FIT - half)
     bolt = rod_x(P.M2_CLEAR / 2, a - P.LUG_T, b + P.LUG_T, P.PIVOT_Y, P.PIVOT_Z)
     bolt += rod_x(P.LUG_CBORE_R, b + P.LUG_T - P.LUG_CBORE, b + P.THRU, P.PIVOT_Y, P.PIVOT_Z)
     bolt += rod_x(P.INSERT_R, a - P.LUG_T - 1, a - P.LUG_T + P.INSERT_L, P.PIVOT_Y, P.PIVOT_Z)     # heat-set insert, bolt tension seats it
@@ -319,12 +358,12 @@ def tine(x):
     lerp = lambda t: P.TINE_ROOT_Y1 + t * (P.TIP_Y - P.TINE_ROOT_Y1)  # noqa: E731
     z_hi, z_lo = P.PIVOT_Z + P.TINE_HI, P.PIVOT_Z + P.TINE_LO
     top = lambda t: z_hi + t * (P.TIP_Z + P.NOSE_H + P.STEP_D - z_hi)  # noqa: E731
-    s, e, t0, t1 = P.STEP_AT, P.STEP_AT + P.STEP_L, P.TONGUE_Z0, min(P.TONGUE_Z1, z_hi)
-    pts = [(P.TONGUE_Y, t0), (P.TINE_ROOT_Y0, t0), (P.TINE_ROOT_Y0, z_lo), (P.TINE_ROOT_Y1, z_lo), (lerp(1), P.TIP_Z), (lerp(1), top(1) - P.STEP_D),
-           (lerp(e), top(e) - P.STEP_D), (lerp(s), top(s)), (P.TINE_ROOT_Y1, z_hi), (P.TONGUE_Y, z_hi)]
+    s, e = P.STEP_AT, P.STEP_AT + P.STEP_L
+    pts = [(P.TONGUE_Y, z_lo), (P.TINE_ROOT_Y1, z_lo), (lerp(1), P.TIP_Z), (lerp(1), top(1) - P.STEP_D),
+           (lerp(e), top(e) - P.STEP_D), (lerp(s), top(s)), (P.TINE_ROOT_Y1, z_hi), (P.TINE_ROOT_Y0, z_hi), (P.TINE_ROOT_Y0, P.TONGUE_Z1), (P.TONGUE_Y, P.TONGUE_Z1)]
     part = extrude_yz(pts, x - P.TINE_T / 2, x + P.TINE_T / 2)
     inner = [k for k in part.edges().filter_by(bd.Axis.X)
-             if min((k.center() - bd.Vector(x, *c)).length for c in ((lerp(e), top(e) - P.STEP_D), (P.TINE_ROOT_Y0, t0))) < P.LOOSE]
+             if min((k.center() - bd.Vector(x, *c)).length for c in ((lerp(e), top(e) - P.STEP_D), (P.TINE_ROOT_Y0, z_hi))) < P.LOOSE]
     return one(bd.fillet(inner, P.STEP_R) - rod_x(P.M2_BOLT / 2, x - P.TINE_T, x + P.TINE_T, P.PIVOT_Y, P.PIVOT_Z))
 
 

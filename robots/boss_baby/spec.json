@@ -456,7 +456,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180_turnabot",
    "at": [
-    -38.7,
+    -39.2,
     13.9,
     -0.95
    ],
@@ -482,7 +482,7 @@
    "at": [
     36.0,
     12.0,
-    -5.3
+    -5.05
    ],
    "rot": [
     0.0,
@@ -521,7 +521,7 @@
    "at": [
     58.6,
     11.3,
-    -4.55
+    -4.3
    ],
    "rot": [
     0.0,
@@ -631,26 +631,26 @@
    "kind": "weapon_motor",
    "catalog": "repeat_2004_stator",
    "at": [
-    2.0,
+    1.6,
     8.0,
     18.5
    ],
    "rot": [
-    0.0,
+    15.0,
     180.0,
     0.0
    ],
    "scale_mass_g": 8.1,
    "mass_source": "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor",
    "rotates_with": "fixed",
-   "stator_face": "+x",
+   "stator_face": "-x",
    "exposed": true,
    "exposed_reason": "open between the pods on the real robot (photos)",
    "ports": {
     "phases": [
      -6.9,
-     4.6,
-     14.9
+     0.5869,
+     15.5829
     ]
    },
    "label": "2004 outrunner, stator on the right pod"
@@ -721,7 +721,7 @@
    "at": [
     0.0,
     0.0,
-    13.4
+    13.0
    ],
    "rot": [
     0.0,
@@ -731,6 +731,7 @@
    "parent": "weapon",
    "rotates_with": "weapon",
    "role": "rotor",
+   "drive": "motor_is_hub",
    "scale_mass_g": 8.1,
    "mass_source": "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor",
    "color": "#c8202c",
@@ -952,7 +953,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    18.8,
+    19.6,
     -26.6,
     9.7
    ],
@@ -1222,7 +1223,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -18.8,
+    -19.6,
     -26.6,
     9.7
    ],
@@ -1455,8 +1456,8 @@
    "material": "steel",
    "at": [
     14.4,
-    9.9411,
-    25.7444
+    8.0,
+    26.0
    ],
    "dir": [
     -1.0,
@@ -1480,7 +1481,7 @@
     "side": "head",
     "clearance_d": 3.4,
     "into": "tapped",
-    "grip": 5.0,
+    "grip": 5.4,
     "cbore_d": 0,
     "cbore_depth": 0
    },
@@ -1492,8 +1493,8 @@
    "material": "steel",
    "at": [
     14.4,
-    0.7556,
-    16.5589
+    1.5048,
+    14.75
    ],
    "dir": [
     -1.0,
@@ -1517,7 +1518,7 @@
     "side": "head",
     "clearance_d": 3.4,
     "into": "tapped",
-    "grip": 5.0,
+    "grip": 5.4,
     "cbore_d": 0,
     "cbore_depth": 0
    },
@@ -1529,8 +1530,8 @@
    "material": "steel",
    "at": [
     14.4,
-    13.3033,
-    13.1967
+    14.4952,
+    14.75
    ],
    "dir": [
     -1.0,
@@ -1554,7 +1555,7 @@
     "side": "head",
     "clearance_d": 3.4,
     "into": "tapped",
-    "grip": 5.0,
+    "grip": 5.4,
     "cbore_d": 0,
     "cbore_depth": 0
    },
@@ -1592,7 +1593,7 @@
     "side": "head",
     "clearance_d": 3.4,
     "into": "tapped",
-    "grip": 7.5,
+    "grip": 7.1,
     "csk_d": 6.0
    },
    "reason": "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod",
@@ -1632,7 +1633,7 @@
     "side": "head",
     "clearance_d": 3.4,
     "into": "tapped",
-    "grip": 7.5,
+    "grip": 7.1,
     "csk_d": 6.0
    },
    "reason": "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod",
@@ -1672,7 +1673,7 @@
     "side": "head",
     "clearance_d": 3.4,
     "into": "tapped",
-    "grip": 7.5,
+    "grip": 7.1,
     "csk_d": 6.0
    },
    "reason": "the bell's own three M3 taps; flat heads because the disc runs 1.6 mm from the pod",
@@ -1997,13 +1998,15 @@
    "a": "esc",
    "b": "chassis",
    "method": "tape",
-   "reason": "1 mm foam tape under the whole board, the way these boards are fitted on the real robot"
+   "reason": "1 mm foam tape under the whole board, and four stops round it; two pegs under the lid press it down",
+   "mechanical_key": true
   },
   {
    "a": "wesc",
    "b": "chassis",
    "method": "tape",
-   "reason": "1 mm foam tape under the whole board, the way these boards are fitted on the real robot"
+   "reason": "1 mm foam tape under the whole board, and four stops round it; two pegs under the lid press it down",
+   "mechanical_key": true
   },
   {
    "a": "ins_plate0",
@@ -2085,6 +2088,12 @@
    "b": "wheel_l",
    "max_depth_mm": 0.6,
    "reason": "round catalog shaft in the hub's D bore"
+  },
+  {
+   "a": "wbearing",
+   "b": "weapon_motor_can",
+   "max_depth_mm": 0.15,
+   "reason": "running fit: the 3 mm shaft in the bearing's 3 mm bore; the catalog draws the shaft 3.2 mm thick"
   }
  ],
  "electronics": {
