@@ -11,6 +11,7 @@ from .. import catalog, geom
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import _physics as ph
 from .ground import hull
+from .ground import spinning
 
 G = "dynamics"
 CONTACT_MM = 2.0  # (same as ground.stance) a non-wheel point this close to the floor carries load
@@ -50,7 +51,7 @@ def _contacts(ctx, wheels, floor):
         if len(low):
             pts.append((b, low))
     for b in ph.solids(ctx.world):
-        if b.kind in ("wheel", "tyre", "weapon", "hub", "weapon_motor") or b.fastener:
+        if b.kind in ("wheel", "tyre") or b.fastener or spinning(ctx, b):
             continue  # a spinning weapon near the floor is not a support (it skims, it does not carry load)
         v = b.mesh.vertices
         low = v[v[:, 2] <= floor + CONTACT_MM]

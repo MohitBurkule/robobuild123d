@@ -143,6 +143,22 @@ WHEEL_EXPOSED_FRAC = 0.05  # share of a wheel's side and upward rays (above the 
 
 
 SPINNING_KINDS = ("weapon", "hub", "weapon_motor")  # rotating with the weapon: must never be the rest contact
+
+
+def spinning(ctx, b):
+    """`b` turns with a spinning weapon. A lifter, scoop or axe on a hinge does not: resting on it is how such a robot stands."""
+    from .arm_sweep import is_spinner
+    if b.kind not in SPINNING_KINDS:
+        return False
+    spec = getattr(getattr(ctx, "r", None), "spec", None)
+    if spec is None:
+        return True
+    weapons = {p.id: p.weapon for p in spec.parts if p.weapon is not None}
+    if b.id in weapons:
+        return is_spinner(weapons[b.id])
+    return any(is_spinner(w) for w in weapons.values())
+
+
 REST_OK_KINDS = ("skid", "caster", "wedge", "fork")  # made to touch the floor
 CASTER_MARGIN_MM = 0.5  # the skid must touch this much before the weapon would
 
@@ -191,7 +207,7 @@ def pitch_rest(ctx, lows, floor, com):
     ctx.metrics["pitch_rest_deg"] = ang
     ctx.metrics["pitch_rest_part"] = b.id
     import math as _m
-    if b.kind in SPINNING_KINDS:
+    if spinning(ctx, b):
         need = sd * _m.tan(_m.radians(ang))
         return [fail("ground.pitch_rest", G, BLOCKER, "Robot tips onto its spinning weapon",
                      f"With only the wheels down, the centre of mass pulls the robot forward {ang:.1f} deg until `{b.id}` "
@@ -200,7 +216,7 @@ def pitch_rest(ctx, lows, floor, com):
                 .fix(f"Add a skid or ball caster (kind `skid`/`caster`) on the centre-of-mass side: at s mm ahead of the "
                      f"wheel line its bottom must be <= s x {_m.tan(_m.radians(ang)):.3f} - {CASTER_MARGIN_MM} mm above the "
                      f"floor (e.g. at {sd:.0f} mm: <= {max(need - CASTER_MARGIN_MM, 0):.1f} mm). Or move the battery behind the axle.")]
-    if b.kind not in REST_OK_KINDS:
+    if b.kind not in (*REST_OK_KINDS, "weapon"):
         return [fail("ground.pitch_rest", G, WARNING, "Robot rests on its body",
                      f"The robot pitches {ang:.1f} deg forward onto `{b.id}` ({b.kind}); it drags and wears.")
                 .on(b.id).fix("Add a skid or ball caster (kind `skid`/`caster`) where it lands, or move mass behind the axle.")]

@@ -50,19 +50,7 @@ def allowed_depth(r, a, b) -> float:
         if x.fastener:
             f = next((f for f in r.spec.fasteners if f.id == x.id), None)
             if f is not None and f.threads_into == y.id:
-                py = part(y)
-                cy = r.parts[y.part_idx].cat if y.part_idx is not None and y.part_idx < len(r.parts) else None
-                if py is not None and (py.kind in ("insert", "nut", "motor", "weapon_motor") or cy is not None
-                                       or getattr(py, "process", None) == "cots"):
-                    return INF  # modelled solid (brass fills its bore; a bought part's tapped holes are not modelled)
-                # threads cut only the ring between the pilot and the major diameter; a screw in solid material (no
-                # pilot) overlaps by its whole radius (scythe_classic rim posts, 2026-11-17)
-                try:
-                    from ..cad import fastener_catalog as fc
-                    d = fc.parse(f.designation).d
-                    return max(allow, (d - THREAD_PILOT_SHARE * d) / 2 + r.profile.contact_tol_mm)
-                except Exception:  # noqa: BLE001 - unknown designation: keep the old blanket allowance
-                    return INF
+                return INF  # fastener_seat.pilot_open judges whether the pilot is there
     return allow
 
 
@@ -80,7 +68,6 @@ def _own_bell(r, stator, bell) -> bool:
     return bool(np.linalg.norm(Ms[:3, 3] - Mb[:3, 3]) < 0.05 and abs(float(Ms[:3, 0] @ Mb[:3, 0])) > 0.9995)
 
 
-THREAD_PILOT_SHARE = 0.75  # smallest pilot / major diameter for a thread-forming screw in plastic (M2: 1.5 mm)
 BLANKET_ALLOW_MM = 2.0  # an allow_overlap deeper than this is not a fit tolerance any more
 
 

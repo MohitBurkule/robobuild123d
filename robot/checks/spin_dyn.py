@@ -19,7 +19,7 @@ import numpy as np
 from .. import catalog, geom
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import _physics as ph
-from .ground import SPINNING_KINDS, first_contact
+from .ground import SPINNING_KINDS, first_contact, spinning
 
 G = "dynamics"
 MU_TYRE = 1.0  # rubber/silicone on steel arena floor: braking/accel up to ~1 g
@@ -63,7 +63,7 @@ def brake_dive(ctx, floor, com):
             continue
         b, ang, sd = fc
         ctx.metrics[f"{name}_rest_part"] = b.id
-        if b.kind in SPINNING_KINDS:
+        if spinning(ctx, b):
             out.append(fail("dynamics.brake_dive", G, BLOCKER, f"Weapon hits the floor when {name}",
                             f"{name.capitalize()} at {MU_TYRE:.1f} g throws the centre of mass {h * MU_TYRE:.1f} mm "
                             f"{'forward' if sgn > 0 else 'back'} (it is {h:.1f} mm up); the robot pitches {ang:.1f} deg onto "

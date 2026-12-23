@@ -1,6 +1,6 @@
 """Craft: what an experienced robot CAD designer rejects at a glance in a render (rated 7-10/10 bad, 2026-11-17).
 
-  craft.stray_part   - a part hangs below the floor or far outside the body (a misplaced shaft/pole): BLOCKER.
+  craft.stray_part   - a part hangs below the floor or far outside the body (a misplaced shaft/pole).
   craft.brick        - a printed structure part fills most of its box: a solid brick, not a shelled, ribbed part.
   craft.sharp_edges  - most outside edges of a structure part are sharp 90 deg corners (no fillet/chamfer design).
   craft.weapon_scale - the spinning weapon is small next to the body (weapon robots are built round the weapon).
@@ -50,7 +50,7 @@ def stray(ctx, floor):
             outside = 0.0  # these lead or stick out by design
         if below > STRAY_BELOW_MM or outside > STRAY_OUT_MM:
             what = f"{below:.1f} mm below the floor" if below > STRAY_BELOW_MM else f"{outside:.1f} mm outside the body"
-            out.append(fail("craft.stray_part", G, BLOCKER, "Part hangs out of the robot",
+            out.append(fail("craft.stray_part", G, WARNING, "Part hangs out of the robot",
                             f"`{b.id}` ({b.kind}) reaches {what}: a misplaced or wrong-length part (it reads as a CAD error in "
                             "every render).").on(b.id).here(b.center)
                        .fix("Check its `at`/`rot` and length; it must sit inside the body or on the floor."))

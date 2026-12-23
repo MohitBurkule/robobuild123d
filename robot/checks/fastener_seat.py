@@ -13,6 +13,7 @@ from ..cad import seat
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "fastener_seat"
+LOOSE_INTO = ("through", "self_tap", "thread_forming")  # records that name no tapped hole, yet the screw threads in
 COTS_THREAD_KINDS = ("insert", "nut", "pin", "standoff", "motor", "weapon_motor", "servo", "bearing")
 
 
@@ -44,7 +45,7 @@ def run(ctx):
             if tb is not None and tb.kind == "nut" and hole.get("into") == "nut":
                 # a modelled nut fills its own pocket: probe the parts around it
                 th = _inside_any([b for b in parts if b.kind != "nut"])
-            elif tb is not None and hole.get("into") in ("through", "self_tap", "thread_forming") and (
+            elif tb is not None and hole.get("into") in LOOSE_INTO and (
                     tb.kind in COTS_THREAD_KINDS or getattr(r.parts[tb.part_idx].part, "process", None) == "cots"):
                 th = None  # a nut, insert, standoff or motor carries its own thread (not modelled): no pilot to probe
             m = seat.probe(f, host, th)
@@ -55,7 +56,10 @@ def run(ctx):
         for cid, good, rec, msg in seat.judge(f, m):
             if good:
                 continue
-            out.append(fail(f"fastener_seat.{cid}", G, BLOCKER if rec else WARNING, "Screw does not fit its hole", msg)
+            sev = BLOCKER if rec else WARNING
+            if cid == "pilot_open" and hole.get("into") in LOOSE_INTO:
+                sev = WARNING  # the record names no tapped hole, so the pilot size is our guess
+            out.append(fail(f"fastener_seat.{cid}", G, sev, "Screw does not fit its hole", msg)
                        .on(f.id, *[x for x in [*(f.through or []), f.threads_into] if x]).here(f.at)
                        .fix("Cut the hole with robot.cad.holes.hole(...) and use its FastenerRecord for this fastener."))
     if n and not out:

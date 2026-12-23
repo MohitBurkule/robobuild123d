@@ -59,6 +59,11 @@ def _exposed_ok(spec, p) -> bool:
     return p.kind not in MOTOR_KINDS or proven(spec)
 
 
+def _exposed_severity(spec, p):
+    """A motor declared `exposed` without a proven original is a warning (armour it, or name the original); undeclared blocks."""
+    return WARNING if p._extra.get("exposed") else BLOCKER
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out = []
@@ -81,7 +86,7 @@ def run(ctx):
             o[o] = ~measure.inside_any(driven, P[o])  # a shaft inside its own wheel/hub/weapon is fine
         if o.any():
             bad += 1
-            out.append(fail("contain.electronics_exposed", G, BLOCKER, "Electronics outside the armour",
+            out.append(fail("contain.electronics_exposed", G, _exposed_severity(r.spec, p), "Electronics outside the armour",
                             f"`{p.id}` has {o.mean() * 100:.0f} % of its surface outside the chassis envelope; a hit lands on it directly.")
                        .on(p.id).here(P[o][0])
                        .fix("Move it inside the chassis/armour. `exposed: true` is accepted for a motor only on a replica of a robot that "
@@ -294,7 +299,7 @@ def line_of_sight(ctx):
         frac, d, fd = _seen(shield_for({b.id}), P, dirs)
         if fd > SIGHT_FRAC:
             bad += 1
-            out.append(fail("contain.line_of_sight", G, BLOCKER, "Electronics visible through an opening",
+            out.append(fail("contain.line_of_sight", G, _exposed_severity(r.spec, p), "Electronics visible through an opening",
                             f"`{b.id}`: {fd * 100:.0f} % of its surface has a clear straight line out along "
                             f"({d[0]:+.1f}, {d[1]:+.1f}, {d[2]:+.1f}) ({frac * 100:.0f} % from some direction); nothing "
                             f"armours it there.").on(b.id).here(P[0])
