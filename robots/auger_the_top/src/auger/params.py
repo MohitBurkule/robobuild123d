@@ -20,7 +20,7 @@ SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.73, 0.90, 0.77
 WALL, FLOOR, DECK = 1.5, 1.0, 1.5
 Z_BOT, Z_DECK = 3.0, 24.0               # belly and top of the deck
 Y_REAR, Y_FRONT = -31.0, 15.0
-X_WELL = 35.0                           # inner wall of the wheel pocket (wheel side)
+X_WELL = 37.0  # inner wall of the wheel pocket (wheel side)
 X_WHEEL = X_WELL + WHEEL_GAP + WHEEL_W / 2
 X_CAP_IN = X_WHEEL + WHEEL_W / 2 + WHEEL_GAP
 CAP_T = 2.0
@@ -52,11 +52,11 @@ RIM_STEP = 2.4                          # the rim runs this far past the deck be
 CAP_EDGE_R = 1.2                        # outer edge of the end caps
 SLOT_BACK = 0.4                         # fork slot ends this far ahead of the front wall
 CAP_Y0 = -31.5
-FORK_X = (X_CAP - BOSS_W / 2, 17.5)     # outer, inner fork plane
+FORK_X = (X_CAP - BOSS_W / 2, 18.5)  # outer, inner fork plane
 
 # --- forks --------------------------------------------------------------------------------------------------------
 FORK_T = 1.5
-FORK_TIP_Y, FORK_BARB_Y = 67.0, 53.5
+FORK_TIP_Y, FORK_BARB_Y = 72.0, 57.0
 FORK_SHANK, FORK_BARB = 3.6, 6.0
 FORK_SLOT_ROOF = BOSS_Z + 4.0
 FORK_SIDE = 0.1
@@ -69,7 +69,7 @@ FORK_HEEL = (7.5, 7.0)                  # heel heights
 FORK_CORNER_R = 0.4
 
 # --- servo and arm pivot ------------------------------------------------------------------------------------------
-PIVOT_Y, PIVOT_Z = -10.0, 40.0
+PIVOT_Y, PIVOT_Z = -7.0, 38.5
 SPLINE_OFF = 6.0                        # output spline from the middle of the 23 mm servo body (SG90 class)
 SERVO_FACE_X = -14.0                    # output face, looking at the robot's left
 SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
@@ -102,21 +102,21 @@ SERVO_ACCESS_R = 2.6                    # hole over the horn's centre screw
 HORN_T, HORN_HUB_R, HORN_W = 3.6, 3.6, 6.0
 HORN_TIP = 0.5                          # tip centre past the last horn screw
 HORN_BORE_R = 1.1
-MOTOR_R = 75.0                          # motor axis ahead of the pivot
-HEAD_TOP, HEAD_T = 55.0, 4.0            # motor plate: top face above the pivot, thickness
-ARM_OUTLINE = ((-1.5, -8.0), (57.5, 41.0), (72.5, 44.5), (72.5, 54.0), (69.0, 56.5), (59.0, 55.5),
-               (47.0, 66.5), (43.0, 66.0), (43.5, 54.0), (40.5, 46.0), (-6.0, 4.0))
-FIN_HOLE = ((47.0, 48.0), (47.0, 60.0), (55.5, 52.0))
-HEAD_SCREWS = ((61.5, 48.5), (68.0, 48.5))
+MOTOR_R = 73.8  # motor axis ahead of the pivot
+HEAD_TOP, HEAD_T = 50.3, 4.0  # motor plate: top face above the pivot, thickness
+ARM_OUTLINE = ((-1.7, -7.6), (56.5, 37.4), (71.0, 40.3), (71.4, 49.4), (68.1, 51.9), (58.5, 51.3),
+               (47.3, 62.2), (43.5, 61.9), (43.5, 50.4), (40.4, 42.8), (-5.6, 4.0))
+FIN_HOLE = ((46.7, 44.5), (47.1, 56.0), (55.0, 48.0))
+HEAD_SCREWS = ((60.7, 44.4), (67.2, 44.4))
 HORN_SCREWS = (7.5, 16.0)               # along the plate from the pivot
-HEAD_BACK, HEAD_FRONT = 58.0, 72.0      # side flanges of the motor plate, ahead of the pivot
+HEAD_BACK, HEAD_FRONT = 57.2, 71.2  # side flanges of the motor plate, ahead of the pivot
 HEAD_NOSE_R = 11.0
 HEAD_FLANGE_T, HEAD_FLANGE_LOW = 5.0, 3.2   # flange thickness, its edge below the screws
 HEAD_SEAT = 0.7                         # each flange sits this deep in a pocket of the arm plate
 SEAT_GAP = 0.1
 LEAD_GROOVE = (3.2, 2.4)                # width, depth
-HORN_DIR = (0.7695, 0.6386)               # unit vector along the plate
-TIES = (24.0, 44.0)                     # yellow ties, distance along the plate
+HORN_DIR = (0.7913, 0.6114)  # unit vector along the plate
+TIES = (23.0, 42.0)  # yellow ties, distance along the plate
 TIE_LEAD, TIE_T, TIE_W, TIE_L = 6.0, 1.0, 3.0, 14.8   # room for the leads, strap thickness and width, inner length
 TIE_UP = 1.8                            # middle of the plate above the pivot line
 LEAD_LOW = -6.2                         # leads pass below the horn, inside the first tie
