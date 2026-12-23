@@ -47,8 +47,10 @@ def bore(at, direction, depth, r=BORE_R):
 
 
 def rounded(cutter, r=ROUND):
-    """Cutter with every edge rounded, so the pocket it leaves has no sharp inside corner."""
-    return cutter.fillet(r, cutter.edges())
+    """X-extruded cutter with every edge rounded, so the pocket it leaves has no sharp inside corner."""
+    cutter = cutter.fillet(r, cutter.edges().filter_by(bd.Axis.X))
+    ends = cutter.edges().group_by(bd.Axis.X)
+    return cutter.fillet(r - END_STEP, ends[0] + ends[-1])
 
 
 def _corner_fill(solid, edge, faces, r, eps=0.05):
@@ -147,7 +149,8 @@ def _fence(x, w, l, gap):
 def _inside(z):
     """The space between the walls above height z, with rounded corners."""
     room = span(-IN_X, IN_X, -IN_Y, IN_Y, z, TUB_Z1 + 2 * WALL)
-    return room.fillet(ROUND, room.edges().filter_by(bd.Axis.Z) + room.edges().group_by(bd.Axis.Z)[0])
+    room = room.fillet(SEAT_R, room.edges().filter_by(bd.Axis.Z))
+    return room.fillet(ROUND, room.edges().group_by(bd.Axis.Z)[0])
 
 
 def tub():
@@ -204,9 +207,9 @@ def _pad(x, y, w, l, z):
     return outer - inner
 
 
-def picture():
-    """Colour panel printed into the top of the lid."""
-    return span(-PIC_HX, PIC_HX, PIC_Y0, PIC_Y1, TUB_Z1 - PIC_T, TUB_Z1)
+def picture(root=True):
+    """Colour panel printed into the top of the lid, sunk one layer into it so both colours fuse."""
+    return span(-PIC_HX, PIC_HX, PIC_Y0, PIC_Y1, TUB_Z1 - PIC_T - (LAYER if root else 0), TUB_Z1)
 
 
 def lid():
@@ -224,7 +227,7 @@ def lid():
     plate += quad + bd.mirror(quad, bd.Plane.XZ)
     plate += _pad(BAT_X, 0, BAT_PAD_W, PAD_L, IN_Z + BAT_H + 1.5 * FIT)
     plate += _pad(ESC_X, 0, BAT_PAD_W, PAD_L, IN_Z + ESC_H + 1.5 * FIT)
-    plate -= picture()
+    plate -= picture(root=False)
     plate -= span(*SLOT_X, *SLOT_Y, LID_Z0 - 1, TUB_Z1 + 1)
     for x, y in LID_SCREWS:
         plate -= rod("z", SCREW_R, (x, y, LID_Z0 - 1), LID_T + 2)

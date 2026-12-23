@@ -74,6 +74,9 @@ SHAFT_SLOT_R = 2.0                 # U-slot in the side wall; a tongue on the li
 TONGUE_Z = SHAFT_SLOT_R + 0.7
 ROUND = 1.1                        # inside corners in the load paths
 LID_CORNER_R = 2.0
+SEAT_R = 1.5                       # upright inside corners of the tub
+END_STEP = 0.08                    # end radius of a rounded pocket is a touch smaller, so corners stay clean faces
+LAYER = 0.25
 LID_EDGE_R = ROUND + 0.3           # underside edge, clears the rounded corner of the boss seats
 
 # ---- lid screws: four corners, rear middle, one per side --------------------------------------------------------
@@ -118,7 +121,7 @@ FRONT_SCREW_Z = 0.0
 LIP_T = 0.5
 LIP_W = 20.0
 LIP_OVER = 11.0
-LIP_Z = FLOOR_Z + 0.2              # underside of the flat run
+LIP_Z = FLOOR_Z + 0.25              # underside of the flat run
 LIP_BEND = 1.5                     # bend radius on the outline
 LIP_HOLD = 0.9                     # share of the middle ramp face the lip lies on
 LIP_SCREW_DX = 6.0

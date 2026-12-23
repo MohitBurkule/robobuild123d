@@ -1,12 +1,12 @@
 {
  "spec": "/home/user/robobuild123d/robots/pantherk/spec.json",
- "rendered_at": 1798056283.0613601,
+ "rendered_at": 1798059229.4155226,
  "bodies": [
   "tub",
   "lid",
   "picture",
-  "front",
-  "blade",
+  "wedgelets",
+  "side_guard",
   "ins_lid0",
   "ins_lid1",
   "ins_lid2",
@@ -17,8 +17,9 @@
   "ins_front0",
   "ins_front1",
   "ins_front2",
-  "ins_blade0",
-  "ins_blade1",
+  "ins_guard0",
+  "ins_guard1",
+  "ins_guard2",
   "motor_fr",
   "wheel_fr",
   "motor_fl",
@@ -46,8 +47,9 @@
   "s_front0",
   "s_front1",
   "s_front2",
-  "s_blade0",
-  "s_blade1",
+  "s_guard0",
+  "s_guard1",
+  "s_guard2",
   "s_lip_r0",
   "s_lip_r1",
   "s_lip_l0",
@@ -56,7 +58,7 @@
  "wires": {
   "w_bat_sw": {
    "from": [
-    9.7,
+    5.399999999999999,
     6.735557395310443e-16,
     -4.4
    ],
@@ -73,14 +75,14 @@
     3.9000000000000004
    ],
    "to": [
-    -16.0,
+    -13.2,
     -11.5,
     -6.9
    ]
   },
   "w_m_fr": {
    "from": [
-    -24.0,
+    -21.2,
     -11.5,
     -6.9
    ],
@@ -92,7 +94,7 @@
   },
   "w_m_rr": {
    "from": [
-    -24.0,
+    -21.2,
     -11.5,
     -6.9
    ],
@@ -104,7 +106,7 @@
   },
   "w_m_fl": {
    "from": [
-    -24.0,
+    -21.2,
     11.5,
     -6.9
    ],
@@ -116,7 +118,7 @@
   },
   "w_m_rl": {
    "from": [
-    -24.0,
+    -21.2,
     11.5,
     -6.9
    ],
