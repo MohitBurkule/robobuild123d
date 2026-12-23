@@ -30,13 +30,13 @@ POD_X = 40.5             # pod outside, beside the wheels
 Y_REAR, Y_FRONT = -44.0, 35.0
 CHANNEL_X = 8.9          # half width of the front channel, between the ears
 SLOT_X = 11.2            # half width of the rear slot the blade hangs in
-STEP_Y = -4.0             # the pods widen toward the channel from here forward
-CROSS_Y = (-12.0, 6.2)   # cross box that joins the pods
+STEP_Y = -3.1             # the pods widen toward the channel from here forward
+CROSS_Y = (-13.4, 6.2)   # cross box that joins the pods
 IN_X = POD_X - WALL
 IN_REAR, IN_FRONT = Y_REAR + WALL, Y_FRONT - WALL
 TUNNEL = ((-6.7, CROSS_Y[1] - WALL), (Z_FLOOR, 14.5))      # wires cross from pod to pod in it
 
-TUNNEL_LOW = ((CROSS_Y[0] + WALL, 0.0), (Z_FLOOR, 8.0))      # lower lane under the rear lid posts
+TUNNEL_LOW = ((CROSS_Y[0] + WALL, -5.9), (Z_FLOOR, 8.0))      # lower lane under the rear lid posts
 
 # side bulges between the wheels
 BULGE_X, BULGE_TOP_X = 48.0, 43.2
@@ -179,7 +179,7 @@ LOCK_GAP, LOCK_OUT = 0.8, 0.6
 # --- Print and fit details ------------------------------------------------------------------------------------------------
 BED_TOP = 3.0            # motor cradle walls reach this far above the shaft
 TERMINAL_GAP, TAIL_STOP = 4.0, 2.5
-POST_DROP = 0.4          # servo posts stop short of the lid
+POST_DROP = 0.0          # servo posts end level with the rim, the lid closes their slots
 SERVO_RIBS = (SERVO_X - 3.0, SERVO_X + 7.0)
 SERVO_BACK_TRIM = 5.0
 FENCE_TRIM, FENCE_Z = 2.5, 8.2
@@ -191,7 +191,7 @@ BOSS_L = 9.8
 LUG_L = 12.0
 NECK_GAP = 1.0
 LEAD_HOLE = (-5.0, 11.0)                  # (x, z) hole in the front of the cross box for the weapon leads
-LEAD_R = 1.7
+LEAD_R = 2.0
 LID_INSET, LID_CORNER_R = 0.4, 1.05
 PAD_T, PAD_HALF = 1.4, 3.5
 MOTOR_PADS, SERVO_PADS = (-6.0, 5.0), (-4.0, 7.0)
@@ -204,13 +204,16 @@ TAB_PEG = (2.0, 1.5)                      # half sizes of its peg in the lid
 STATOR_SCREWS, BELL_SCREWS = 4, 2       # four button heads would touch on the bell
 PILOT_SPARE = 0.3                         # pilots run on past the screw tip
 PLOUGH_MATERIAL = "titanium"
-LEAD_VIA = [[LEAD_HOLE[0], CROSS_Y[1] - 0.5, LEAD_HOLE[1]], [-4.0, 16.0, 33.0], [-1.2, -4.0, 34.0], [ARM_X[0] + 3.0, *ARM_LEAD[1]], [ARM_X[0] + 3.0, -26.0, 38.0]]
+LEAD_VIA = [[SLOT_X, -7.4, 6.0], [LEAD_HOLE[0], CROSS_Y[1] - 3.0, LEAD_HOLE[1]], [LEAD_HOLE[0], CROSS_Y[1] + 1.0, LEAD_HOLE[1]], [-4.0, 16.0, 33.0], [-1.2, -4.0, 34.0], [ARM_X[0] + 3.0, *ARM_LEAD[1]], [ARM_X[0] + 3.0, -26.0, 38.0]]
 EAR_LEDGE_Z = SERVO_Z + SERVO_HALF_T + 2 * FIT      # the ear overhangs the servo from here up
 BLADE_TOOTH = 12                          # index of the hooked spur in the outline
 BLADE_TAB_GUESS = (7.0, 0.5)              # half-width mm, direction rad
 BLADE_TAB_RANGE = ([6.0, -1.5], [16.0, 1.5])
 BLADE_BALANCE = 0.01                      # mm the mass centre may miss the axis
 BLADE_TOL = 0.01
-CROSS_VIA = [[SLOT_X, -6.5, 5.8], [-SLOT_X, -6.5, 5.8]]
+# (y, z) of each wire where it passes the windows between the pods
+LANES = {"w_sw_wesc": (-10.8, 5.6), "w_sw_rx": (-8.9, 5.2), "w_ml": (-9.0, 6.9)}
 CORBEL_Z = 12.5                           # the lid posts inside the pods start here at their tip and lean on the wall below
+WEB_R = 1.2                               # corner radius of the rooms beside the web
+WEB_X = POD_X - 0.55                      # the web stops here so the saw ESC lifts past it
 WEB_Z = 10.5                              # underside of the web that holds the outer lid screw

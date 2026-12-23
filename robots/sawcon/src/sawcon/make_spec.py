@@ -136,11 +136,14 @@ SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the weapon leads need a l
 def _wires():
     def w(wid, a, b, kind, slack=SLACK, **kw):
         return {"id": wid, "from": a, "to": b, "kind": kind, "slack_mm": slack, **{"awg": AWG[kind], **kw}}
+
+    def lane(wid, first):
+        return {"via": [[s * P.SLOT_X, *P.LANES[wid]] for s in (first, -first)]}
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", "power"),
-        w("w_sw_rx", "switch.out", "rx.bat", "power", awg=AWG["motor"]),
-        w("w_sw_wesc", "switch.out", "wesc.bat", "power"),
-        w("w_ml", "rx.m2", "motor_l.terminals", "motor", via=P.CROSS_VIA),
+        w("w_sw_rx", "switch.out", "rx.bat", "power", awg=AWG["motor"], **lane("w_sw_rx", -1)),
+        w("w_sw_wesc", "switch.out", "wesc.bat", "power", **lane("w_sw_wesc", -1)),
+        w("w_ml", "rx.m2", "motor_l.terminals", "motor", **lane("w_ml", 1)),
         w("w_mr", "rx.m1", "motor_r.terminals", "motor"),
         w("w_servo", "rx.wpn", "servo.signal", "signal"),
         w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal"),

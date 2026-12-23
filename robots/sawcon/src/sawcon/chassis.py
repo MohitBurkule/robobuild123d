@@ -44,7 +44,8 @@ def _bulge_rooms(side):
     y = next(y for x, y in P.LID_SCREWS if y > P.REAR_Y and x > P.POD_X / 2)
     r, far = P.POST_R, P.FAR
     for ys, z1 in (((-far, y - r), far), ((y + r, far), far), ((y - 2 * r, y + 2 * r), P.WEB_Z)):
-        yield rounded(whole & span((-far, far), ys, (0, z1)), P.ROOT_R, skip_top=z1 == far)
+        yield rounded(whole & span((-far, far), ys, (0, z1)), P.WEB_R, skip_top=z1 == far)
+    yield span(_sx(side, P.IN_X - P.WALL, P.WEB_X), (y - r - P.RUN, y + r + P.RUN), (P.Z_FLOOR, P.Z_DECK + 1))
 
 
 def _corbel(side, x, y):
@@ -91,11 +92,19 @@ def _servo_bed():
     y0, y1 = P.SERVO_Y - P.SERVO_HALF_L, P.SERVO_Y + P.SERVO_HALF_L
     e0, e1 = P.SERVO_Y - P.SERVO_EAR, P.SERVO_Y + P.SERVO_EAR
     bottom, top = P.SERVO_Z - P.SERVO_HALF_T - P.SEAT_GAP, P.Z_DECK - P.POST_DROP
+    # roomy on the pod-wall side, so its corners can be round; the wall itself and the back stop hold the servo sideways
+    slot = span((ear0 - f - P.ROOT_R, ear1 + f), (e0 - f, e1 + f), (bottom, P.Z_DECK + 1))
+    low = slot.edges().group_by(bd.Axis.X)[0]
+    slot = slot.fillet(P.ROOT_R, [e for e in low if e.center().Z < P.Z_DECK])
     out = None
-    for a, b in ((e0 - f - w, y0 - f), (y1 + f, e1 + f + w)):
-        post = span((P.CHANNEL_X + w - f, ear1 + f + w), (a, b), (P.Z_FLOOR, top))
-        post = post - span((ear0 - f, ear1 + f), (e0 - f, e1 + f), (bottom, P.Z_DECK + 1))
+    for start, a, b in ((P.SLOT_X + f, e0 - f - w, P.STEP_Y + w), (P.CHANNEL_X + w - f, y1 + f, e1 + f + w)):
+        post = span((start, ear1 + f + w), (a, b), (P.Z_FLOOR, top))
+        post = post - slot
         out = post if out is None else out + post
+    # round feet where the posts meet the floor
+    r, z = P.ROOT_R, P.Z_FLOOR
+    for y, way in ((e0 - f - w, -1), (P.STEP_Y + w, 1), (y1 + f, -1), (e1 + f + w, 1)):
+        out = out + (span((P.SLOT_X + f, ear1 + f + w), (y, y + way * r), (z, z + r)) - rod_x(r, 0, P.FAR, y + way * r, z + r))
     for x in P.SERVO_RIBS:
         out = out + span((x, x + w), (y0, y1), (P.Z_FLOOR, bottom))
     back = P.SERVO_X + P.SERVO_HALF_H + f
@@ -203,8 +212,9 @@ def build_tub():
         tub = tub - rod_x(P.SHAFT_R, s * (P.AXLE_IN + P.AXLE_STEP), s * P.FAR, P.FRONT_Y, P.WHEEL_R)
     tub = tub + _ears()
     tub = tub - rod_x(P.PIN_R, -P.FAR, P.FAR, P.PIVOT_Y, P.PIVOT_Z)
-    for lane in (P.TUNNEL, P.TUNNEL_LOW):
-        tub = tub - rounded(span((-P.SLOT_X - P.WALL - 1, P.SLOT_X + P.WALL + 1), *lane), P.ROOT_R)
+    # only the low lane opens into the pods; the upper one hollows the box
+    for lane, half in ((P.TUNNEL, P.CHANNEL_X), (P.TUNNEL_LOW, P.SLOT_X + P.WALL + 1)):
+        tub = tub - rounded(span((-half, half), *lane), P.ROOT_R)
     tub = tub - rod_x(P.PINION_NECK_R + P.NECK_GAP, P.CHANNEL_X - 1, P.CHANNEL_X + P.WALL + 1, P.PINION_Y, P.SERVO_Z)
     tub = tub - span((P.CHANNEL_X - 1, P.CHANNEL_X + P.WALL + 1), [P.PINION_Y + s * (P.PINION_NECK_R + P.NECK_GAP) for s in SIDES], (P.SERVO_Z, P.Z_DECK + 1))
     hx, hz = P.LEAD_HOLE
