@@ -68,7 +68,7 @@ TIP_DEG = -17.0
 BELL_R = 12.35
 BRG = dict(x0=-10.4, w=4.0, r=5.0, bore=1.55)
 MOUNT_R, MOUNT_L = (16.5, 18.5), (-8.6, -6.4)     # weapon module plates
-MOUNT_Y = (-34.3, -11.4)
+MOUNT_Y = (-34.3, -10.0)
 TABS = ((-33.0, -27.0), (-19.0, -13.0))           # tabs into the floor and the lid
 PIN = (-17.6, TOP + 4.6)      # lock pin through the guard fins (y, z)
 TAPS = 7.5                    # radius of the 2004's M3 tap circle
@@ -77,7 +77,7 @@ TAP_DEG = (75.0, 195.0, 315.0)
 # ---------------------------------------------------------------- lid
 WIN_X, WIN_Y = (21.8, 47.6), (-61.8, -30.2)
 FIN_H = 20.4
-FIN = [(-3.5, 0.0), (-13.0, FIN_H), (-20.0, FIN_H), (-24.0, 14.8), (-29.0, 9.4), (-35.0, 5.4), (-43.0, 2.2), (SLOT_END, 0.0)]
+FIN = [(0.0, 1.4), (-3.2, 1.4), (-13.0, FIN_H), (-20.0, FIN_H), (-24.0, 14.8), (-29.0, 9.4), (-35.0, 5.4), (-43.0, 2.2), (SLOT_END, 1.4)]
 SCREW_R, HEAD_R, PILOT_R, BOSS_R = 1.0, 1.9, 0.85, 3.0
 LID_SCREWS = [(9.4, -6.0), (47.2, -7.0), (47.2, -67.4), (23.0, -66.2)]
 PORT = (31.0, -9.6)           # charge lead socket in the right lid
@@ -96,7 +96,7 @@ SNUG = 0.2
 # ---------------------------------------------------------------- skirts
 SKIRT_X = (3.6, HALF_W)
 SKIRT_T = 1.2
-FLANGE = 11.0                 # plate / skirt tab folded under the floor
+FLANGE = 9.4                 # plate / skirt tab folded under the floor
 SKIRT_TIP_Y = 8.6
 
 BLUE, WHITE, GREEN, GREY, CLEAR = "#1f6fc4", "#f1f1ee", "#35d6a0", "#6f7a76", "#c9d3d6"
@@ -191,6 +191,13 @@ BIG = 200.0
 FOOT_REACH = FOOT_HALF + 6.6  # half length of the floor window: sole swing at floor level
 
 
+def board_seats():
+    """The two boards' own space, cut again after rounding."""
+    rx, esc = -LENGTH + WALL + TAPE, SLOT_END - WALL - TAPE
+    return [span((-16.1, 16.1), (rx - 0.1, rx + RX_T + 0.1), (RX_Z - 9.6, RX_Z + 9.6)),
+            span((-6.1, 6.1), (esc - WESC_T - 0.1, esc + 0.1), (WESC_Z - 11.6, WESC_Z + 9.6))]
+
+
 def camshaft_way():
     return both(cyl("x", SHAFT_R + RUN, RIB[0] - 1, RIB[1] + 1, (AXLE_Y, 0)), cyl("x", CAP_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, 0)),
                 span((RIB[0] - 1, SIDE_IN), (AXLE_Y - SHAFT_R - RUN, AXLE_Y + SHAFT_R + RUN), (0, BIG)))
@@ -210,17 +217,17 @@ def tub():
     adds = []
     for x, y in LID_SCREWS:
         z = front_boss if y > -20 else boss_z
-        inner = span((WEB - 0.1, x), (y - BOSS_R, y + BOSS_R), z) if x < 20 else (
-            span((x, SIDE_IN + 0.1), (y - BOSS_R, y + BOSS_R), z) if x > 40 else
-            span((x - BOSS_R, x + BOSS_R), (y, -LENGTH + WALL - 0.1), z))
-        adds += both(union(cyl("z", BOSS_R, *z, (x, y)), inner))
+        # square bosses, each grown into the nearest walls
+        bx = (WEB - 0.1, x + BOSS_R) if x < 20 else (x - BOSS_R, SIDE_IN + 0.1) if x > 40 else (RIB[1] - 0.1, x + BOSS_R)
+        by = (y - BOSS_R, y + BOSS_R) if y > -20 else (-LENGTH + WALL - 0.1, y + BOSS_R)
+        adds += both(span(bx, by, z))
     for x, z in BOX_SCREWS:
         adds += both(cyl("y", BOSS_R, -LENGTH + WALL - 0.1, -LENGTH + 6.6, (x, z)))
     # skirt / plate screw bosses on the floor
     for x in SKIRT_SCREWS_X:
-        adds += both(cyl("z", BOSS_R, FLOOR_IN - 0.1, BOTTOM + 7.0, (x, SKIRT_SCREW_Y)))
+        adds += both(cyl("z", BOSS_R - 0.4, FLOOR_IN - 0.1, BOTTOM + 7.0, (x, SKIRT_SCREW_Y)))
     # drive ribs: inner camshaft bearing and guide rod seat; they stop where the weapon module's plate starts
-    adds += both(span(RIB, (-LENGTH + WALL - 0.1, MOUNT_Y[0] - 0.2), (FLOOR_IN - 0.1, DECK)),
+    adds += both(span(RIB, (-LENGTH + WALL - 0.1, MOUNT_Y[0] - ROUND - 0.3), (FLOOR_IN - 0.1, DECK)),
                  cyl("x", CAP_R + 2.0, 48.2, SIDE_IN + 0.1, (AXLE_Y, 0)),
                  # gearmotor cradle: two saddles off the floor, open at the top
                  *[span((x, x + 1.8), (MOTOR_Y - 5 - SNUG - 1.2, MOTOR_Y + 5 + SNUG + 1.2), (FLOOR_IN - 0.1, MOTOR_Z + 3.0)) for x in (26.6, 43.0)],
@@ -229,11 +236,15 @@ def tub():
     # rear centre bay: receiver on the rear wall, weapon ESC on the slot's end wall, both between printed fingers
     rear, front = -LENGTH + WALL, SLOT_END - WALL
     for sx in (-1, 1):
-        adds += [finger(sx * 9.0, rear + RX_T + 2 * SNUG, 1, 9.0 + LIFT), finger(sx * 3.2, front - WESC_T - 2 * SNUG, -1, WESC_FOOT + 7.0),
-                 span((sx * 11, sx * 14), (rear + FREE, rear + SNUG + RX_T), (FLOOR_IN - 0.1, FLOOR_IN + LIFT - 0.1)),
-                 span((sx * 3.6, sx * 6.0), (front - WESC_T - SNUG, front - FREE), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
-                 span((sx * (16 + SNUG), sx * (16 + SNUG + 1.2)), (rear + FREE, rear + FREE + 3.0), (FLOOR_IN - 0.1, FLOOR_IN + 8.0 + LIFT)),
-                 span((sx * (6 + SNUG), sx * (6 + SNUG + 1.2)), (front - FREE - 3.0, front - FREE), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0))]
+        # each side is one block: a sill the board stands on, a post at its end, a finger behind it
+        block = (rear + FREE, rear + TAPE + RX_T + SNUG + 1.4)
+        adds += [span((sx * 7.5, sx * (RIB[0] + 0.1)), block, (FLOOR_IN - 0.1, FLOOR_IN + LIFT - 0.1)),
+                 span((sx * (16 + SNUG), sx * (RIB[0] + 0.1)), block, (FLOOR_IN - 0.1, FLOOR_IN + 8.0 + LIFT)),
+                 span((sx * 7.5, sx * 10.5), (rear + TAPE + RX_T + SNUG, block[1]), (FLOOR_IN - 0.1, FLOOR_IN + 9.0 + LIFT))]
+        block = (front - FREE, front - TAPE - WESC_T - SNUG - 1.4)
+        adds += [span((sx * 1.7, sx * (7.4 + SNUG)), block, (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
+                 span((sx * (6 + SNUG), sx * (7.4 + SNUG)), block, (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0)),
+                 span((sx * 1.7, sx * 4.7), (front - TAPE - WESC_T - SNUG, block[1]), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0))]
     cuts = [
         # windows for the feet in the floor
         *both(span((FOOT_X0 - 1.2, FOOT_X0 + 3 * FOOT_W + 2 * FOOT_GAP + 1.0), (AXLE_Y - FOOT_REACH, AXLE_Y + FOOT_REACH), (BOTTOM - 1, FLOOR_IN + 0.01))),
@@ -253,7 +264,7 @@ def tub():
         cyl("x", 8.6, -WEB - 0.1, -SLOT + 0.1, (DISC_Y, DISC_Z)),
         *tab_slots(BOTTOM - 1, FLOOR_IN + 0.01),
         # plate flange recess
-        *both(span((WEB - WALL - 0.1, HALF_W + 1), (-FLANGE - ROUND - 0.2, BIG), (DECK - PLATE_T, BIG))),
+        *both(yz([(-FLANGE - ROUND - 0.3, DECK - PLATE_T), (BIG, DECK - PLATE_T), (BIG, BIG), (-FLANGE - ROUND - 0.3 - 3 * PLATE_T, DECK + PLATE_T / 2)], WEB - WALL - 0.1, HALF_W + 1)),
         yz([(-PLATE_T, DECK - 2.2 * PLATE_T), (0, DECK - 2.2 * PLATE_T), (0, BIG), (-2.2 * PLATE_T, DECK - PLATE_T)], -HALF_W - 1, HALF_W + 1),
         # battery lead through the rear wall, looms through the ribs
         cyl("y", 3.0, -LENGTH - 1, -LENGTH + WALL + 1, (BAT_X, 13.6)),
@@ -270,14 +281,10 @@ def tub():
 
 RX_T, WESC_T = 2.5, 4.0       # board thicknesses
 WESC_FOOT = 6.0               # weapon ESC stands this high: its phase leads leave at the bottom
-LIFT, FREE = 1.4, 1.3         # receiver off the floor fillet; posts stand this far off the walls
+LIFT, FREE = 1.4, 2.4         # receiver off the floor fillet; posts stand this far off the walls
+TAPE = 1.4                    # foam tape between a board and its wall
 RX_Z, WESC_Z = FLOOR_IN + LIFT + 9.5, FLOOR_IN + WESC_FOOT + 11.5
 LOOM_Y, LOOM_Z = -66.6, -4.0  # drive motor leads through the ribs, behind the feet
-
-
-def finger(x, y, into, h):
-    """Post off the floor that keeps a board against the wall; `into` is the side the post stands on."""
-    return span((x - 1.5, x + 1.5), (y, y + into * 1.4), (FLOOR_IN - 0.1, FLOOR_IN + h))
 
 
 def tab_slots(z0, z1):
@@ -297,7 +304,8 @@ def tab_relief():
 
 def mount_plate(x, y, *extra):
     """Weapon module plate: stands in floor and lid slots, printed flat so the hit load runs in the layers."""
-    return union(span(x, y, (FLOOR_IN + 0.05, DECK - 0.05)), *[span(x, t, (BOTTOM + 0.05, TOP - 0.05)) for t in TABS], *extra)
+    nose = yz([(y[1] + 1, FLOOR_IN - 1), (y[1] + 1, FLOOR_IN + 6), (y[1], FLOOR_IN + 6), (y[1] - 2.0, FLOOR_IN), (y[1] - 2.0, FLOOR_IN - 1)], x[0] - 1, x[1] + 1)   # clears the undercut front plate
+    return union(cut(span(x, y, (FLOOR_IN + 0.05, DECK - 0.05)), nose), *[span(x, t, (BOTTOM + 0.05, TOP - 0.05)) for t in TABS], *extra)
 
 
 def mount_right():
@@ -318,11 +326,11 @@ def bearing_seat():
 
 def mount_left():
     hub = cyl("x", BRG["r"] + 2.0, BRG["x0"] - 0.8, MOUNT_L[1], (DISC_Y, DISC_Z))
-    return cut(mount_plate(MOUNT_L, (-34.3, -11.4), hub), *tab_relief(), bearing_seat(),
+    return cut(mount_plate(MOUNT_L, MOUNT_Y, hub), *tab_relief(), bearing_seat(),
                cyl("x", 3.4, -30, 0, (DISC_Y, DISC_Z)), span((-30, 0), (-29.5, -16.5), (-19.0, -3.0)))
 
 
-SKIRT_SCREWS_X = (12.0, 43.0)
+SKIRT_SCREWS_X = (12.5, 36.0)
 SKIRT_SCREW_Y = -17.0
 STATOR_DEG = (135.0, 15.0, 255.0)  # the stator ring's M2.5 taps, seen from the rib
 
@@ -332,13 +340,23 @@ def port_seat():
     return span((PORT[0] - 2.25 - 0.1, PORT[0] + 2.25 + 0.1), (PORT[1] - 2.9 - 0.1, PORT[1] + 2.9 + 0.1), (PORT_Z - 3.0, TOP + 1))
 
 
+def switch_seat():
+    """Pocket for the slide switch, open below, with round reliefs in its corners."""
+    hx, hy, k = 5.9 + SNUG, 1.9 + SNUG, 0.6
+    reliefs = [cyl("z", ROUND, 0, DECK, (a * (hx - k), SWITCH_Y + b * (hy - k))) for a in (-1, 1) for b in (-1, 1)]
+    reliefs += [cyl("x", ROUND, -hx, hx, (SWITCH_Y + b * (hy - k), DECK - k)) for b in (-1, 1)]
+    reliefs += [cyl("y", ROUND, SWITCH_Y - hy, SWITCH_Y + hy, (a * (hx - k), DECK - k)) for a in (-1, 1)]
+    return union(span((-hx, hx), (SWITCH_Y - hy, SWITCH_Y + hy), (0, DECK)), *reliefs)
+
+
 def lid():
     plate = span((-HALF_W, HALF_W), (-LENGTH, 0), (DECK, TOP))
     fin = yz([(y, TOP + h) for y, h in FIN] + [(SLOT_END, DECK + 0.1), (FIN[0][0], DECK + 0.1)], SLOT, WEB)
+    bridge = span((-WEB, WEB), (SLOT_END - WALL, SLOT_END), (DECK + 0.1, TOP + FIN[-1][1]))   # joins the fins behind the slot
     # legs that hold the two boards down, sleeve round the charge socket
     rear, front = -LENGTH + WALL, SLOT_END - WALL
-    legs = [span((sx * 12.5, sx * 14.5), (rear + FREE, rear + SNUG + RX_T), (RX_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
-    legs += [span((sx * 4.0, sx * 5.8), (front - SNUG - WESC_T, front - SNUG - 1.5), (WESC_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
+    legs = [span((sx * 12.5, sx * 14.5), (rear + TAPE, rear + TAPE + RX_T), (RX_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
+    legs += [span((sx * 4.0, sx * 5.8), (front - TAPE - WESC_T, front - TAPE - 1.5), (WESC_Z + 9.5 + 0.1, DECK + 0.1)) for sx in (-1, 1)]
     sleeve = span((PORT[0] - 3.4, PORT[0] + 3.4), (PORT[1] - 3.65, PORT[1] + 3.65), (PORT_Z - 4.2, DECK + 0.1))
     # switch cradle: the switch clips in from below
     cradle = span((-7.6, 7.6), (rear + FREE, SWITCH_Y + 3.4), (DECK - 4.6, DECK + 0.1))
@@ -346,7 +364,7 @@ def lid():
     legs += both(cut(union(span(RIB, (AXLE_Y - TONGUE, AXLE_Y + TONGUE), (4.0 + ROUND, DECK + 0.1))), span((0, 60), (AXLE_Y - ROD_R - 0.05, AXLE_Y + ROD_R + 0.05), (0, GUIDE + ROD_R + 0.1))),
                  span((30.0, 33.0), (MOTOR_Y - 3, MOTOR_Y + 3), (MOTOR_Z + 6.1, DECK + 0.1)),
                  span((23.4, 47.0), (WIN_Y[1] + 1.5, WIN_Y[1] + 2.5), (-16.0, DECK + 0.1)))
-    cuts = [span((-5.9 - SNUG, 5.9 + SNUG), (SWITCH_Y - 1.9 - SNUG, SWITCH_Y + 1.9 + SNUG), (0, DECK)),
+    cuts = [switch_seat(),
             span((-SLOT, SLOT), (SLOT_END, 1), (DECK - 1, TOP + 1)),
             *both(span(WIN_X, WIN_Y, (DECK - 1, TOP + 1))),
             cyl("x", 1.5 + 0.15, -WEB - 1, WEB + 1, PIN),
@@ -355,7 +373,7 @@ def lid():
             span((-4.0, 4.0), (SWITCH_Y - 1.4, SWITCH_Y + 1.4), (DECK - 1, TOP + 1))]
     for x, y in LID_SCREWS:
         cuts += both(cyl("z", SCREW_R + 0.2, DECK - 1, TOP + 1, (x, y)))
-    return cut(union(plate, *both(fin), *legs, sleeve, cradle), *cuts)
+    return cut(union(plate, *both(fin), *legs, sleeve, cradle, bridge), *cuts)
 
 
 # ---------------------------------------------------------------- front plates and skirts
@@ -524,10 +542,10 @@ def disc_shape():
 
 
 # ---------------------------------------------------------------- spec
-def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", keep=(), **kw):
+def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", keep=(), within=None, **kw):
     """`keep`: seats cut again after the corners are rounded."""
     if kind == "structure":
-        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND, "keep": list(keep)}}
+        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND, "keep": list(keep), "chains": pid == "lid", "within": within}}
     return {"id": pid, "kind": kind, "material": mat, "process": "fdm", "shape": shape, "at": [0, 0, 0],
             "print_orientation": up, "color": color, **kw}
 
@@ -590,7 +608,7 @@ def drive(side):
 
 
 def build():
-    parts = [printed("tub", tub(), "+z", keep=camshaft_way()), printed("lid", lid(), "+z", color="#2a80d6", keep=[port_seat()]),
+    parts = [printed("tub", tub(), "+z", keep=[*camshaft_way(), *board_seats()], within=yz(cut_corners(side_profile(), BEND_R), -HALF_W, HALF_W)), printed("lid", lid(), "+z", color="#2a80d6", keep=[port_seat(), switch_seat()]),
              printed("battery_box", battery_box(), "+y", color="#2473c2")]
     for side in "rl":
         f = (lambda q: q) if side == "r" else mirror
@@ -620,8 +638,8 @@ def build():
         {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "stock": "3 mm steel rod", "tethered": True, "role": "transport lock, out for the fight",
          "shape": place({"type": "cylinder", "radius": 1.5, "height": 17.0}, rot=[0, 90, 0]), "at": [0, *PIN], "color": "#d23a2a"},
         {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_450", "at": [BAT_X, r4(-LENGTH - SNUG - BAT[1] / 2), BAT_Z], "rot": [90, 0, 0], "retained": "pocket"},
-        {"id": "el_rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0, r4(-LENGTH + WALL + SNUG + RX_T / 2), RX_Z], "rot": [90, 0, 0]},
-        {"id": "el_wesc", "kind": "esc", "catalog": "bbb_brushless_esc_20a", "at": [0, r4(SLOT_END - WALL - SNUG - WESC_T / 2), WESC_Z], "rot": [90, 90, 0]},
+        {"id": "el_rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0, r4(-LENGTH + WALL + TAPE + RX_T / 2), RX_Z], "rot": [90, 0, 0]},
+        {"id": "el_wesc", "kind": "esc", "catalog": "bbb_brushless_esc_20a", "at": [0, r4(SLOT_END - WALL - TAPE - WESC_T / 2), WESC_Z], "rot": [90, 90, 0]},
         {"id": "el_switch", "kind": "switch", "catalog": "switch_slide_12x4", "at": [0, SWITCH_Y, r4(DECK - 2.2)], "tool_free": True, "marked": True},
         {"id": "charge_port", "kind": "connector", "catalog": "jst_phr2", "at": [*PORT, PORT_Z], "rot": [90, -90, 0], "color": "#d02a2a"},
     ]
@@ -653,17 +671,17 @@ def build():
         wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, "via": [[r4(v) for v in p] for p in via], **kw})
 
     wires = []
-    aisle = SLOT_END - WALL - WESC_T - 4.0      # free lane between the two boards
+    aisle = SLOT_END - WALL - TAPE - WESC_T - 2.8      # free lane between the two boards
     low = FLOOR_IN + 3.2
     wire("w_bat_sw", "el_battery.xt30", "el_switch.in", 20, "power", 15, (BAT_X, -LENGTH + WALL / 2, 13.6))
     wire("w_sw_rx", "el_switch.out", "el_rx.bat", 22, "power", 10, (-10, aisle, 9), (-14, aisle, -13))
     wire("w_sw_wesc", "el_switch.out", "el_wesc.bat", 20, "power", 10)
     for sd, s, port in (("l", -1, "m2"), ("r", 1, "m1")):    # behind the feet, then along the side wall under the axle
         wire(f"w_m_{sd}", f"el_rx.{port}", f"drive_{sd}.terminals", 26, "motor", 10, (s * RIB[0], LOOM_Y, LOOM_Z), (s * 30, LOOM_Y, LOOM_Z),
-             (s * 48.3, LOOM_Y - 0.6, LOOM_Z - 1), (s * 49.4, LOOM_Y + 1.5, LOOM_Z - 2), (s * 49.4, LOOM_Y + 8, MOTOR_Z - 1), (s * 49.3, -34, MOTOR_Z - 1), connector="jst_ph")
+             (s * 48.3, LOOM_Y - 0.6, LOOM_Z - 1), (s * 49.4, LOOM_Y + 1.5, LOOM_Z - 2), (s * 49.4, LOOM_Y + 8, MOTOR_Z - 1), (s * 49.3, -34, MOTOR_Z - 1), connector="bullet2")
     wire("w_sig", "el_rx.wpn", "el_wesc.rx", 28, "signal", 10, (13, aisle, -14), (9, aisle, 8))
     wire("w_wm", "el_wesc.motor", "weapon_motor_stator.phases", 22, "motor", 8, (0, aisle, low), (10.5, aisle, low), (10.5, -30, low),
-         (15.1, -12, -9), (17.2, -10, 2.9), (17.4, -15.4, 4.4), connector="bullet2")
+         (15.1, -12, -9), (16.7, -8.8, 2.6), (16.8, -13, 3.7), connector="bullet2")
     wire("w_chg", "charge_port.wire", "el_battery.xt30", 26, "power", 10, (31, -8, 14), (15, -7, 9), (10, -6.5, -8), (12, -14, -15), (12, aisle, -14),
          (10, aisle, 9), (BAT_X, -LENGTH + WALL / 2, 13.6))
     con = []
@@ -694,8 +712,8 @@ def build():
     join("weapon_shaft", "weapon_motor_can", "press_fit", "the 2004's own rotor shaft, pressed in the bell; the motor's circlip behind the stator retains it axially", interference_mm=0.02, mechanical_key=True)
     join("weapon_shaft", "weapon_bearing", "shaft", "the 2004's own 3 mm rotor shaft runs through the inner race with a slide fit", clearance_mm=0.05)
     join("el_battery", "battery_box", "interlock", "pack fills the ribbed cell of the box and the tub's rear wall closes it")
-    join("el_rx", "tub", "interlock", "board stands on the floor between the rear wall and two printed fingers; two lid legs hold it down")
-    join("el_wesc", "tub", "interlock", "board stands on the floor between the slot end wall and two printed fingers; two lid legs hold it down")
+    join("el_rx", "tub", "tape", "foam tape to the rear wall, board stands on a sill in front of two printed fingers; two lid legs hold it down")
+    join("el_wesc", "tub", "tape", "foam tape to the slot end wall, board stands on a sill in front of two printed fingers; two lid legs hold it down")
     join("el_switch", "lid", "snap", "slide switch clipped from below into the lid's cradle, slider reached through the lid slot", mechanical_key=True)
     join("charge_port", "lid", "snap", "socket snaps into the lid's printed sleeve and rests on its floor; the mating plug is only in place on the bench", mechanical_key=True)
     overlap = [{"a": f"cam_{s}{i}", "b": f"foot_{s}{i}", "max_depth_mm": 4.2,
