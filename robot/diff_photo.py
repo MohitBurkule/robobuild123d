@@ -61,13 +61,12 @@ def ask(png: bytes) -> str | None:
 
 def main(spec_path, out_dir=None):
     from . import render as R, spec as spec_mod, world as world_mod
-    from .checks import likeness as L, reference as ref
+    from .checks import likeness as L, photocam as pc, reference as ref
     s = spec_mod.load(spec_path)
     base = Path(s.base_dir)
     r = world_mod.resolve(s, fast=True)
     w = world_mod.World.start(r)
-    sils = L._sils(w)
-    dirs = L._dirs()
+    T = pc.triangles(w)
     od = Path(out_dir or base / "renders")
     od.mkdir(parents=True, exist_ok=True)
     ents = [e for e in ref.entries(s) if e.get("mask") and e.get("image")]
@@ -76,24 +75,14 @@ def main(spec_path, out_dir=None):
         return 1
     for e in ents:
         mask = ref.load_mask(base / e["mask"])
-        ci = L.best_match(sils, mask, L.allowed(*L.photo_view(L._refjson(s), e)))[2]
-        if ci < 0:
-            print(f"== {e['image']}: no camera allowed for its declared view")
-            continue
-        k, mir = divmod(ci, 2)
-        d = np.asarray(dirs[k], float)
-        up = np.array([0, 1.0, 0]) if abs(d[2]) > 0.99 else np.array([0, 0, 1.0])
-        png = R.render_png(w, R.View("diff", d, up, None, 700, 0.0))
-        if mir:
-            from PIL import Image, ImageOps
-            b = io.BytesIO()
-            ImageOps.mirror(Image.open(io.BytesIO(png))).save(b, format="PNG")
-            png = b.getvalue()
-        _, a, bm = ref.compare(sils[ci], mask)
-        sh = sheet(base / e["image"], png, ref.overlay_png(a, bm), label=f"camera: {L.cam_name(ci)}")
+        S = pc.Search(T, mask)
+        cam = pc.best(S, pc.windows(*L.photo_view(L._refjson(s), e))).cam
+        png = R.render_png(w, R.View("diff", *pc.axes(cam), None, 700, 0.0))  # flat projection, from the photo's direction
+        _, a, bm = S.compare(cam)
+        sh = sheet(base / e["image"], png, ref.overlay_png(a, bm), label=f"camera: {pc.cam_name(cam)}")
         p = od / f"diff_{Path(e['image']).stem}.png"
         p.write_bytes(sh)
-        print(f"== {e['image']}: sheet {p} (camera {L.cam_name(ci)})")
+        print(f"== {e['image']}: sheet {p} (camera {pc.cam_name(cam)})")
         txt = ask(sh)
         print(txt if txt else "   (no ANTHROPIC_API_KEY: open the sheet and list the differences yourself)")
     return 0
