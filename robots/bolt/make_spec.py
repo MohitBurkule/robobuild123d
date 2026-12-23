@@ -156,6 +156,7 @@ wires = [
 spec = {
     "name": "Bolt", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller", "generator": "make_spec.py", "ground_z": 0.0,
     "proven_design": {"robot": "Bolt", "source": "https://aws.fandom.com/wiki/Bolt"},
+    "reference_copy": {"robot": "Bolt", "source": "AWS wiki photos aws57, aws60, aws63"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "can_run_inverted": False,
     "claims": [{"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},

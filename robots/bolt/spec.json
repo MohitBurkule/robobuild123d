@@ -9,6 +9,10 @@
   "robot": "Bolt",
   "source": "https://aws.fandom.com/wiki/Bolt"
  },
+ "reference_copy": {
+  "robot": "Bolt",
+  "source": "AWS wiki photos aws57, aws60, aws63"
+ },
  "electronics": {
   "failsafe": true,
   "weapon_remote_disable": true,

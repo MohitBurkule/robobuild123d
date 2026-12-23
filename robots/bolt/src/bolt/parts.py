@@ -61,11 +61,8 @@ def insert_bore(tail=RUN):
 
 # ------------------------------------------------------------------------------------------- body
 def _pod():
-    """Rear corner pod: carries the guard screws and the outer end of the pivot pin."""
-    x0 = SLOT_X1
-    shell = span(x0, HALF_W, POD_Y0, POD_Y1, BASE_Z, DECK_Z)
-    room = span(x0 + WALL, HALF_W - INSERT_L - 2 * RUN, POD_Y0 + WALL, POD_Y1 - WALL, FLOOR_Z, DECK_Z - FLOOR_T)
-    return shell - room
+    """Rear corner pod: carries the guard screws and the outer end of the pivot pin. Solid: the slicer's infill lightens it."""
+    return span(SLOT_X1, HALF_W, POD_Y0, POD_Y1, BASE_Z, DECK_Z)
 
 
 def _side():
