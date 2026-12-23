@@ -1,1 +1,1 @@
-"""GNC 150 g UK antweight robot."""
+"""GNC: twin-pod grabber antweight."""

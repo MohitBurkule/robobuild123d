@@ -1,300 +1,420 @@
-"""GNC manufactured parts, one function per part, each in its own local frame (the spec places it with at/rot).
-
-  tub          world frame: both drive pods, the centre bridge (servo cradle + rear cross member), nose fork seats
-  lid_l/lid_r  plate centre
-  fork_l/_r    fork frame (origin at the tine root on its top face, tine along +Y, top face z = 0)
-  arm          pivot frame (origin on the servo output axis at x = 0, arm along +Y, rotated to rest by the spec)
-  wheel_*      axle frame (axis along X)
-"""
+"""GNC manufactured parts, built in world coordinates in the pose of the photo (floor Z = 0)."""
 import math
 
 import build123d as bd
 
-from robot import catalog
+from . import params as P
+from .soften import soften
 
-from .params import *  # noqa: F401,F403
-from .params import hw
+BIG = 200.0
+MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def x_cyl(r, length):
-    return bd.Rot(0, 90, 0) * bd.Cylinder(r, length)
+def prism(yz, x0, x1):
+    """Solid between x0 and x1 with the given (y, z) outline."""
+    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
+    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
 
 
-def box_between(x0, x1, y0, y1, z0, z1):
-    """Axis-aligned box from two corners."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+def box(x0, x1, y0, y1, z0, z1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), y1 - y0, z1 - z0)
 
 
-def yz_prism(points, x0, x1):
-    """Polygon drawn in the YZ plane (as (y, z) pairs) extruded from x0 to x1."""
-    face = bd.Plane.YZ * bd.Polygon(*points, align=None)
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0)
-
-
-def mirror_x(part):
+def flip(part):
     return bd.mirror(part, bd.Plane.YZ)
 
 
-def fork_frame():
-    """World Location of the fork frame for the left (+X) tine."""
-    return bd.Pos(FORK_X, FORK_ROOT_Y, FORK_ROOT_Z) * bd.Rot(-FORK_DEG, 0, 0)
+def x_rod(x0, x1, yz, r):
+    return bd.Plane(origin=(x0, *yz), z_dir=(1, 0, 0)) * bd.Cylinder(r, x1 - x0, align=MIN)
 
 
-def motor_pose(side, y):
-    return bd.Pos(side * MOTOR_ROOT_X, y, AXLE_Z) * bd.Rot(0, 0, 90 * (1 - side)) * bd.Pos(-MOTOR_SHAFT["at"][0], 0, 0)
+def bore(at, direction, r, length, back=P.OVER):
+    """Round cutter from `back` before the point, `length` deep, with a rounded blind end."""
+    c = bd.Cylinder(r, length + back, align=MIN)
+    c = bd.fillet(c.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
+    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -back) * c
 
 
-def servo_pose():
-    return bd.Pos(SERVO_X, SERVO_Y, SERVO_Z) * bd.Rot(0, 0, 90) * bd.Rot(90, 0, 0)
+def drill(at, direction, r):
+    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -P.OVER) * bd.Cylinder(r, P.TALL / 2, align=MIN)
 
 
-# --------------------------------------------------------------------------------------------------------- tub
-def _inner_slope_z(y):
-    """Underside of the sloped nose skin at y."""
-    return TUB_Z1 - NOSE_WALL_DY - (y - NOSE_Y0) * NOSE_DROP / NOSE_RUN
+DOWN, BACK = (0, 0, -1), (0, -1, 0)
 
 
-def _pod_left():
-    """Left (+X) pod shell: side profile extruded across the pod, hollowed with an open top under the lid, plus front plow bumper."""
-    outer = yz_prism([(POD_Y0, BELLY_Z), (POD_Y1, BELLY_Z), (PLOW_Y1, PLOW_TIP_Z0), (PLOW_Y1, PLOW_TIP_Z1),
-                      (PLOW_STEP_Y, PLOW_STEP_Z), (POD_Y1, PLOW_STEP_Z), (POD_Y1, NOSE_Z), (NOSE_Y0, TUB_Z1), (POD_Y0, TUB_Z1)],
-                     POD_XI, POD_XO)
-    ys = CAV_FRONT_Y                         # solid nose block ahead of here (fork seat)
-    y_roof = NOSE_Y0 - WALL                  # keep >= 2.0 mm solid top rim behind the nose slope corner
-    cav = yz_prism([(POD_Y0 + WALL, FLOOR_Z), (ys, FLOOR_Z), (ys, _inner_slope_z(ys)),
-                    (y_roof, _inner_slope_z(NOSE_Y0)), (y_roof, TUB_Z1 + EPS), (POD_Y0 + WALL, TUB_Z1 + EPS)],
-                   POD_IN_XI, POD_IN_XO)
-    return outer - cav
+# ------------------------------------------------------------------------------------------------------- the pods
+def outline(inset=0.0):
+    """Plan of the right pod between rear wall and nose, moved inwards by `inset`."""
+    x0, x1, xw = P.POD_X0 + inset, P.POD_X1 - inset, P.POD_XW - inset
+    y0, y1, a, b = P.REAR_Y + inset, P.NOSE_Y1 - inset, P.WIDE_Y0 + inset, P.WIDE_Y1 - inset
+    return [(x0, y0), (x1, y0), (x1, a), (xw, a), (xw, b), (x1, b), (x1, y1), (x0, y1)]
 
 
-def _housing(side, y):
-    """Motor housing block with a closed top, open outboard face, open wire tunnel below Z = 6.95 on the inner side, and a lead slot."""
-    s = side
-    x_step = HOUSE_X0 + HOUSE_UNDER_W
-    block_main = box_between(s * x_step, s * POD_IN_XO, y - HOUSE_HALF_Y, y + HOUSE_HALF_Y, FLOOR_Z - EPS, TUB_Z1)
-    block_inner = box_between(s * HOUSE_X0, s * (x_step + EPS), y - HOUSE_HALF_Y, y + HOUSE_HALF_Y,
-                              AXLE_Z - POCKET_HALF_Z, TUB_Z1)
-    pocket = box_between(s * (MOTOR_INNER_X - MOTOR_FIT), s * (POD_XO + EPS), y - POCKET_HALF_Y, y + POCKET_HALF_Y,
-                         AXLE_Z - POCKET_HALF_Z, AXLE_Z + POCKET_HALF_Z)
-    slot = box_between(s * (HOUSE_X0 - EPS), s * (MOTOR_INNER_X + WALL), y - TERM_SLOT_W / 2, y + TERM_SLOT_W / 2,
-                       AXLE_Z - POCKET_HALF_Z - EPS, AXLE_Z + TERM_SLOT_H / 2)
-    return block_main + block_inner, pocket + slot
+def plan(points, z0, z1, fil=0.0, y_max=BIG):
+    sk = bd.make_face(bd.Polyline(*points, close=True))
+    if fil:
+        sk = bd.fillet([v for v in sk.vertices() if v.Y < y_max], fil)
+    return bd.extrude(bd.Pos(0, 0, z0) * sk, amount=z1 - z0)
 
 
-def _lid_pads(side):
-    pads, bores = [], []
-    bore_d = INSERT_L + LID_BORE_EXTRA
-    for y in LID_SCREWS_Y:
-        pads.append(box_between(side * (POD_IN_XI - EPS), side * (LID_PAD_X + LID_PAD_D / 2),
-                                y - LID_PAD_D / 2, y + LID_PAD_D / 2, TUB_Z1 - LID_PAD_H, TUB_Z1))
-        bores.append(bd.Pos(side * LID_PAD_X, y, TUB_Z1 - bore_d / 2 + EPS / 2) *
-                     bd.Cylinder(INSERT_OD / 2 - CLEAR / 2, bore_d + EPS))
-    return pads, bores
+def under_lid():
+    """Everything above the lid's underside."""
+    y0 = P.SLOPE_Y0
+    knee = y0 + (P.slope_z(y0, P.SLOPE_T) - P.RIM_Z) / math.tan(P.SLOPE)
+    return prism([(-BIG, P.RIM_Z), (knee, P.RIM_Z), (BIG, P.slope_z(BIG, P.SLOPE_T)), (BIG, BIG), (-BIG, BIG)], -BIG, BIG)
 
 
-def _fork_seat_cuts(side):
-    """Enclosed slot in the outer-lower corner of the nose plow for the tine, blind heat-set bores, driver counterbores, and two plow face recesses."""
-    f = fork_frame()
-    if side < 0:
-        f = bd.Pos(-2 * FORK_X, 0, 0) * f
-    # slot for the tine + deep counterbores straight above the two M2 button heads so a hex driver and heat-set insert have full access
-    chan = f * bd.Pos(0, FORK_LEN / 2, FORK_CHAN_Z_OFF) * bd.Box(FORK_W + 2 * CLEAR, FORK_LEN + FORK_CHAN_EXTRA_L, FORK_CHAN_H)
-    head_pockets = [f * bd.Pos(0, s, FORK_CBORE_Z) * bd.Cylinder(FORK_CBORE_R, FORK_CBORE_H) for s in FORK_BOLT_S]
-    bores = [f * bd.Pos(0, s, -FORK_T - FORK_BORE_DEPTH / 2 + EPS) * bd.Cylinder(INSERT_OD / 2 - CLEAR / 2, FORK_BORE_DEPTH)
-             for s in FORK_BOLT_S]
-    # two rectangular bolt-access pockets on the sloped front plow face (visible in ref.png)
-    pockets = [
-        box_between(side * (POD_XC + dx - PLOW_POCKET_HW), side * (POD_XC + dx + PLOW_POCKET_HW),
-                    PLOW_POCKET_Y0, PLOW_POCKET_Y1, PLOW_POCKET_Z0, PLOW_POCKET_Z1)
-        for dx in PLOW_POCKET_DX
-    ]
-    return chan, head_pockets + bores + pockets
+def shell():
+    """Right pod: floor, walls and the solid nose that carries the wedge screws."""
+    pod = plan(outline(), P.BELLY_Z, P.TOP_Z)
+    inner = outline(P.WALL)
+    cavity = [(x, min(y, P.NOSE_Y0)) for x, y in inner]
+    pod -= plan(cavity, P.FLOOR_Z, P.TALL, P.FIL)
+    pod += box(P.POD_X1 - 1, P.HALF_W - P.FUSE, P.FLANGE_Y0, P.NOSE_Y1, P.BELLY_Z, P.TOP_Z)
+    pod -= under_lid()
+    return pod - box(0, BIG, P.NOSE_Y0 - P.OVER / 2, BIG, P.NOSE_TOP, BIG)
 
 
-def _bridge():
-    """Floor plate between the pods, the hollow rear cross member and the servo cradle end walls."""
-    floor = box_between(-POD_XI - EPS, POD_XI + EPS, BRIDGE_Y0, BRIDGE_Y1, BELLY_Z, FLOOR_Z)
-    xbar = box_between(-POD_XI - EPS, POD_XI + EPS, POD_Y0, XBAR_Y1, BELLY_Z, XBAR_Z1)
-    chan = box_between(-POD_IN_XO + WALL, POD_IN_XO - WALL, POD_Y0 + WALL + CHAN_Y_INSET, POD_Y0 + WALL + CHAN_Y_INSET + CHAN_W,
-                       CHAN_Z0, CHAN_Z0 + CHAN_H)
-    yb0 = SERVO_Y - SERVO_BODY_L / 2 - CLEAR
-    yb1 = SERVO_Y + SERVO_BODY_L / 2 + CLEAR
-    walls = (box_between(-POD_XI - EPS, CRADLE_X1, yb0 - CRADLE_WALL, yb0, FLOOR_Z - EPS, CRADLE_Z1) +
-             box_between(-POD_XI - EPS, CRADLE_X1, yb1, yb1 + CRADLE_WALL, FLOOR_Z - EPS, CRADLE_Z1))
-    # lead slot for the servo cable through the right pod inner wall, beside the cradle
-    lead = box_between(-POD_IN_XI - EPS, -POD_XI + EPS, SERVO_Y - SERVO_BODY_L / 2 - CHAN_W, SERVO_Y - SERVO_BODY_L / 2,
-                       SERVO_Z - CHAN_H / 2, SERVO_Z + CHAN_H / 2)
-    return floor + xbar + walls, chan, lead
+def motor_envelope(front, gap=P.FIT):
+    """Block that the motor needs, open to the top."""
+    y = P.AXLE_FRONT if front else P.AXLE_REAR
+    hy, hz = (P.FRONT_HALF_Y, P.FRONT_HALF_Z) if front else (P.REAR_HALF_Y, P.REAR_HALF_Z)
+    return y, hy + gap, hz + gap
 
 
-def _switch_tray():
-    z_bot = SW_Z + SW_BB.min.Z
-    return box_between(SW_X - SW_W / 2, SW_X + SW_W / 2, SW_Y - SW_TRAY_HALF_Y, SW_Y + SW_TRAY_HALF_Y,
-                       FLOOR_Z - EPS, z_bot)
+def cradles():
+    """Two forks under each motor and a stop behind its can."""
+    out = None
+    for front in (True, False):
+        y, hy, hz = motor_envelope(front)
+        for x in P.CRADLE_X:
+            lo, hi = y - hy - P.RIB, y + hy + P.RIB
+            f = box(x - P.CRADLE_T / 2, x + P.CRADLE_T / 2, lo, hi, P.FLOOR_Z - P.FUSE, P.AXLE_Z + 1)
+            f -= box(x - 2 * P.CRADLE_T, x + 2 * P.CRADLE_T, y - hy, y + hy, P.AXLE_Z - hz, BIG)
+            out = f if out is None else out + f
+        x0, x1 = P.IN_X0 - P.FUSE, P.STOP_X
+        if front:                       # solder tabs lie flat at axle height: stop below them
+            out += box(x0, x1, y - hy, y + hy, P.FLOOR_Z - P.FUSE, P.AXLE_Z - 1.2)
+        else:                           # tabs above and below the axle: a stop on either side, over the duct window
+            for a, b in ((y - hy, y - hy + 3), (y + hy - 3, y + hy)):
+                out += prism([(a, P.AXLE_Z - 2.6), (b, P.AXLE_Z - 2.6), (b, P.AXLE_Z + 1.4), (a, P.AXLE_Z + 1.4)], x0, x1)
+    return out
 
 
-def _bay_walls(x, y, l_y, w_x):
-    """Low locating rim round a flat pack lying on the pod floor (open at the rear -Y end for the XT30 wire lead)."""
-    o = box_between(POD_IN_XI - EPS, x + w_x / 2 + BAY_FIT + WALL, y - l_y / 2 + BAT_RIM_REAR_TRIM,
-                    y + l_y / 2 + BAY_FIT + WALL, FLOOR_Z - EPS, FLOOR_Z + BAY_WALL_H)
-    i = box_between(POD_IN_XI, x + w_x / 2 + BAY_FIT, y - l_y / 2 + BAT_RIM_REAR_TRIM - EPS,
-                    y + l_y / 2 + BAY_FIT, FLOOR_Z - EPS, FLOOR_Z + BAY_WALL_H + EPS)
-    return o, i
+def shaft_slots():
+    r = P.SLOT_W / 2
+    out = None
+    for y in (P.AXLE_REAR, P.AXLE_FRONT):
+        s = x_rod(P.IN_X1 - 1, P.POD_X1 + 1, (y, P.AXLE_Z), r) + box(P.IN_X1 - 1, P.POD_X1 + 1, y - r, y + r, P.AXLE_Z, BIG)
+        out = s if out is None else out + s
+    return out
+
+
+def wall_boss(x, y):
+    """Lid screw boss on the outer wall, tapering into it below."""
+    r, wall = P.BOSS_D / 2, P.IN_X1 + P.FUSE
+    prof = [(x - r, P.TALL), (x - r, P.CORBEL_Z + 2 * r), (wall, P.CORBEL_Z + 2 * r - (wall - x + r)), (wall, P.TALL)]
+    face = bd.make_face(bd.Polyline(*[(px, y - r, z) for px, z in prof], close=True))
+    return bd.extrude(face, amount=2 * r, dir=(0, 1, 0))
+
+
+def battery_posts():
+    """Four corner posts: ledge under the pack, upstand around it."""
+    xi, yi, g = P.BAT_W / 2 + P.FIT, P.BAT_L / 2 + P.FIT, P.GUARD
+    out = None
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            xo = P.BAT_X + sx * (xi + g) if sx > 0 else P.IN_X0 - P.FUSE
+            xa = P.BAT_X + sx * (xi - P.SHELF)
+            ya, yo = P.BAT_Y + sy * (yi - P.SHELF), P.BAT_Y + sy * (yi + g)
+            b = box(min(xa, xo), max(xa, xo), min(ya, yo), max(ya, yo), P.FLOOR_Z - P.FUSE, P.BAT_Z0 + P.GUARD_H)
+            out = b if out is None else out + b
+    return out - box(P.BAT_X - xi, P.BAT_X + xi, P.BAT_Y - yi, P.BAT_Y + yi, P.BAT_Z0, BIG)
+
+
+def esc_fence():
+    x, y, g = P.ESC_W / 2 + P.FIT, P.ESC_L / 2 + P.FIT, P.RIB
+    f = box(P.ESC_X + x, P.ESC_X + x + g, P.ESC_Y - y / 2, P.ESC_Y + y / 2, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + 2)
+    return f
+
+
+def servo_posts():
+    """Two posts whose slots take the servo's ears, and a pad under the far end of its body (left pod)."""
+    x0, x1 = P.POST_X[0], P.POST_X[1] - P.FUSE * -1
+    z0, half = P.FLOOR_Z - P.FUSE, P.SERVO_L / 2 + P.FIT
+    ear = P.EAR_L / 2 + P.FIT
+    out = box(*P.SERVO_PAD_X, P.SERVO_Y - half + 3, P.SERVO_Y + half - 3, z0, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2)
+    for s in (-1, 1):
+        a, b = P.SERVO_Y + s * half, P.SERVO_Y + s * (ear + P.POST_CAP)
+        post = box(x0, x1, min(a, b), max(a, b), z0, P.POST_TOP)
+        e0, e1 = P.SERVO_Y + s * (half - 1), P.SERVO_Y + s * ear
+        post -= box(P.SERVO_X + P.EAR_X0 - P.FIT, P.SERVO_X + P.EAR_X1 + P.FIT, min(e0, e1), max(e0, e1),
+                    P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2, BIG)
+        out += post
+    return out
+
+
+def left_columns():
+    """Lid screw columns beside the servo posts, tied to them."""
+    r, z0 = P.BOSS_D / 2, P.FLOOR_Z - P.FUSE
+    out = None
+    for (x, y), s in zip(P.LID_SCREWS_L, (-1, 1)):
+        c = box(x - r, x + r, y - r, y + r, z0, BIG / 2)
+        tie_y = P.SERVO_Y + s * (P.EAR_L / 2 + P.FIT + P.POST_CAP)
+        if s > 0:
+            c += box(x, P.POST_X[0] + 1, tie_y - P.POST_CAP, tie_y, z0, P.POST_TOP)
+        out = c if out is None else out + c
+    return out
+
+
+def bridge():
+    """Floor, rear wall and wire duct between the pods."""
+    x = P.POD_X0 + P.FUSE
+    b = box(-x, x, P.REAR_Y, P.BRIDGE_Y1, P.BELLY_Z, P.FLOOR_Z)
+    b += box(-x, x, P.REAR_Y, P.REAR_Y + P.WALL, P.BELLY_Z, P.REAR_WALL_Z)
+    b += box(-x, x, P.REAR_Y, P.DUCT_Y1, P.DUCT_TOP - P.RIB, P.DUCT_TOP)
+    return b + box(-x, x, P.DUCT_Y1 - P.RIB, P.DUCT_Y1, P.BELLY_Z, P.DUCT_TOP)
+
+
+def lid_bores(side):
+    return P.LID_SCREWS_R if side > 0 else P.LID_SCREWS_L
+
+
+def wedge_screws(side):
+    return [(side * x, P.WEDGE_SEAT_Y, P.WEDGE_SCREW_Z) for x in P.WEDGE_SCREW_X]
 
 
 def tub():
-    left = _pod_left()
-    body = left + mirror_x(left)
-    adds, cuts = [], []
-    for s in (1, -1):
-        for y in (WHEEL_YR, WHEEL_YF):
-            b, c = _housing(s, y)
-            adds.append(b)
-            cuts.append(c)
-        pads, bores = _lid_pads(s)
-        adds += pads
-        cuts += bores
-        chan, fbores = _fork_seat_cuts(s)
-        cuts += [chan] + fbores
-    bridge, chan, lead = _bridge()
-    adds.append(bridge)
-    adds.append(_switch_tray())
-    bo, bi = _bay_walls(BAT_X, BAT_Y, BAT_L, BAT_W)
-    adds += [bo]
-    cuts += [bi, chan, lead]
-    for a in adds:
-        body = body + a
-    for c in cuts:
-        body = body - c
-    return body
+    right = shell() + cradles()
+    left = flip(right)
+    for x, y in P.LID_SCREWS_R:
+        right += wall_boss(x, y) - under_lid()
+    right += battery_posts() + esc_fence()
+    left += servo_posts() + (left_columns() - under_lid())
+    t = right + left + bridge()
+    y0, y1, top = P.DUCT_WIN
+    t -= box(-P.IN_X0 - P.OVER / 2, P.IN_X0 + P.OVER / 2, y0, y1, P.FLOOR_Z, top)
+    s = P.SERVO_L / 2 + P.FIT
+    t -= box(-P.IN_X0 - P.FUSE, 1 - P.POD_X0, P.SERVO_Y - s, P.SERVO_Y + s, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2, BIG)
+    #SOFT t = soften(t, P.FIL)
+    t -= shaft_slots() + flip(shaft_slots())
+    for side in (-1, 1):
+        for x, y in lid_bores(side):
+            t -= bore((x, y, P.RIM_Z), DOWN, P.BORE_D / 2, P.INSERT_L + P.SCREW_ROOM)
+        for x, _, z in wedge_screws(side):
+            t -= bore((x, P.NOSE_Y1, z), BACK, P.BORE_D / 2, P.INSERT_L + P.SCREW_ROOM)
+    return bd.Part([max(t.solids(), key=lambda q: q.volume)])
 
 
 # --------------------------------------------------------------------------------------------------------- lids
-def lid_left():
-    plate = bd.Box(POD_W, LID_Y1 - LID_Y0, LID_T)
-    cx, cy = POD_XC, (LID_Y0 + LID_Y1) / 2
-    for y in LID_SCREWS_Y:
-        plate = plate - bd.Pos(LID_PAD_X - cx, y - cy, 0) * bd.Cylinder(SCREW_CLEAR_D / 2, LID_T + 2 * EPS)
-    return plate
+def lid(side):
+    """Top plate and sloped front in one print, ribs underneath hold motors, battery and servo down."""
+    pod = plan(outline(), P.FOOT_Z - 1, P.TOP_Z)
+    pod -= prism([(P.SLOPE_Y0, P.TOP_Z), (BIG, P.slope_z(BIG)), (BIG, BIG), (P.SLOPE_Y0, BIG)], -BIG, BIG)
+    skin = pod & under_lid()
+    skin -= box(0, BIG, P.SLOPE_Y1 + P.OVER, BIG, -BIG, BIG) + box(0, BIG, -BIG, BIG, -BIG, P.NOSE_TOP + 0.05)
+    ribs, cap = None, under_lid()
+    for front in (True, False):
+        y, hy, hz = motor_envelope(front, 0.08)
+        for x in P.CRADLE_X:
+            r = box(x - P.RIB / 2, x + P.RIB / 2, y - hy + 1.5, y + hy - 1.5, P.AXLE_Z + hz, P.TOP_Z) - cap
+            ribs = r if ribs is None else ribs + r
+    if side > 0:
+        top = P.BAT_Z0 + P.BAT_H + 0.08
+        for x in (P.BAT_X - 5, P.BAT_X + 5):
+            ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.BAT_Y - 9, P.BAT_Y + 9, top, P.RIM_Z)
+        g = P.RIB + 0.1
+        frame = box(P.SW_X - P.SW_L / 2 - g, P.SW_X + P.SW_L / 2 + g, P.SW_Y - P.SW_W / 2 - g, P.SW_Y + P.SW_W / 2 + g,
+                    P.RIM_Z - P.SW_FRAME_H, P.RIM_Z)
+        part = skin + ribs + frame
+        part = part - box(P.SW_X - P.SW_L / 2 - 0.1, P.SW_X + P.SW_L / 2 + 0.1, P.SW_Y - P.SW_W / 2 - 0.1,
+                          P.SW_Y + P.SW_W / 2 + 0.1, 0, BIG)
+    else:
+        top, half = P.PIVOT_Z + P.SERVO_W / 2 + 0.08, P.SERVO_L / 2
+        for x in (-P.SERVO_PAD_X[0] - P.RIB, -P.SERVO_X + 1):
+            ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.SERVO_Y - half + 2, P.SERVO_Y + half - 2, top, P.RIM_Z)
+        ribs += box(P.POD_X0 + 0.2, P.IN_X0, P.SERVO_Y - half + 0.2, P.SERVO_Y + half - 0.2, top, P.RIM_Z)
+        part = skin + ribs
+    if side < 0:
+        part = flip(part)
+    for x, y in lid_bores(side):
+        part -= drill((x, y, P.TOP_Z), DOWN, P.CLEAR_D / 2)
+    return bd.Part([max(part.solids(), key=lambda q: q.volume)])
 
 
-def lid_right():
-    plate = mirror_x(lid_left())
-    cx, cy = -POD_XC, (LID_Y0 + LID_Y1) / 2
-    slot_2d = bd.Pos(SW_X - cx, SW_Y - cy) * bd.RectangleRounded(SW_W + 2 * CLEAR, SW_L + 2 * CLEAR, LID_SLOT_R)
-    slot = bd.extrude(slot_2d, amount=LID_T / 2 + EPS, both=True)
-    return plate - slot
+# ------------------------------------------------------------------------------------------------- wedge and fork
+def fork_profile():
+    c, r = (P.FORK_PIN_Y, P.FORK_PIN_Z), P.FORK_KNUCKLE_R
+    low, up = P.FORK_UNDER, P.FORK_UNDER + P.FORK_BAR_H
+    knuckle = bd.Pos(*c) * bd.Circle(r)
+    heel = c[0] + r + 2
+    blade = [(c[0], c[1] - r), (heel, low), (P.FORK_TIP_Y, low), (P.FORK_TIP_Y, low + P.FORK_TIP_T), (P.FORK_PEAK_Y, P.FORK_PEAK_Z),
+             (P.FORK_STEP_Y, up), (heel + 2, up), (c[0], c[1] + r)]
+    sk = knuckle + bd.make_face(bd.Polyline(*blade, close=True))
+    corner = [v for v in sk.vertices() if math.hypot(v.X - P.FORK_STEP_Y, v.Y - up) < P.FIT]
+    return bd.fillet(corner, P.FIL)
 
 
-def lid_at(side):
-    return (side * POD_XC, (LID_Y0 + LID_Y1) / 2, TUB_Z1 + LID_T / 2)
+def fork(side):
+    sk = fork_profile() - bd.Pos(P.FORK_PIN_Y, P.FORK_PIN_Z) * bd.Circle(P.PIN_D / 2 + 0.1)
+    x = side * P.FORK_X - P.FORK_T / 2
+    return bd.extrude(bd.Plane(origin=(x, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * sk, amount=P.FORK_T)
 
 
-# --------------------------------------------------------------------------------------------------------- forks
-def fork():
-    """Tine in its fork frame: narrow strip along +Y with an upturned beveled front wedge tip, top face z = 0, two bolt holes."""
-    shaft_l = FORK_LEN - FORK_TIP_L
-    h = FORK_W / 2
-    plate = box_between(-h, h, 0, FORK_LEN, -FORK_T, 0)
-    # upturned triangular wedge fin on the front tip (matching the angled tip wedge in ref.png)
-    tip_wedge = yz_prism([(shaft_l, 0), (FORK_LEN, 0), (shaft_l + FORK_TIP_PEAK_DY, FORK_TIP_PEAK_Z)], -h, h)
-    plate = plate + tip_wedge
-    for s in FORK_BOLT_S:
-        plate = plate - bd.Pos(0, s, -FORK_T / 2) * bd.Cylinder(SCREW_CLEAR_D / 2, FORK_T + 2 * EPS)
-    return plate
+def fork_pin(side):
+    x0, x1 = sorted(side * x for x in P.PIN_X)
+    return x_rod(x0, x1, (P.FORK_PIN_Y, P.FORK_PIN_Z), P.PIN_D / 2)
 
 
-# ----------------------------------------------------------------------------------------------------------- arm
-def _ring_face():
-    """Hook ring profile in the local YZ plane (y along the arm), centred at (0, 0) relative to (ARM_L, HEAD_DZ)."""
-    ring = bd.Circle(HEAD_RO) - bd.Circle(HEAD_RI)
-    a0, a1 = (math.radians(a) for a in HEAD_GAP_DEG)
-    big = 3 * HEAD_RO
-    mid = (a0 + a1) / 2
-    wedge = bd.Polygon(
-        (0, 0),
-        (big * math.cos(a0), big * math.sin(a0)),
-        (big * math.cos(mid), big * math.sin(mid)),
-        (big * math.cos(a1), big * math.sin(a1)),
-        align=None,
-    )
-    face = ring - wedge
-    # smooth S-curved lower-rear tail + crossbar hub base at the bottom-rear of the ring
-    a_t0, a_t1 = math.radians(TAIL_ANG0), math.radians(TAIL_ANG1)
-    tail = bd.Polygon(
-        (HEAD_RO * math.cos(a_t0), HEAD_RO * math.sin(a_t0)),
-        *TAIL_PTS,
-        (HEAD_RI * math.cos(a_t1), HEAD_RI * math.sin(a_t1)),
-        (HEAD_RI * math.cos(a_t0), HEAD_RI * math.sin(a_t0)),
-        align=None,
-    )
-    return face + tail
+def wedge(side):
+    """Printed wedge block, two screws from the front, slot and pin bore for its fork."""
+    prof = [(P.WEDGE_Y0, P.WEDGE_TOP_Z), (P.WEDGE_TOP_Y, P.WEDGE_TOP_Z), (P.WEDGE_TIP_Y, P.WEDGE_LOW + P.WEDGE_EDGE),
+            (P.WEDGE_TIP_Y, P.WEDGE_LOW), *P.WEDGE_HEEL]
+    w = prism(prof, P.POD_X0, P.HALF_W)
+    c, r = (P.FORK_PIN_Y, P.FORK_PIN_Z), P.FORK_KNUCKLE_R + P.FORK_GAP
+    hx = P.FORK_T / 2 + P.FORK_GAP
+    x0, x1 = P.FORK_X - hx, P.FORK_X + hx
+    rise = math.tan(math.radians(P.FORK_LIFT_DEG))
+    w -= x_rod(x0, x1, c, r) + prism([(c[0] - r, 0), (BIG, 0), (BIG, c[1] + r + (BIG - c[0]) * rise), (c[0], c[1] + r), (c[0] - r, c[1])], x0, x1)
+    w -= x_rod(P.PIN_X[0], P.HALF_W + 1, c, P.PIN_D / 2 - 0.05)
+    a, h = P.WEDGE_POCKET
+    for x, _, z in wedge_screws(1):
+        w -= box(x - a / 2, x + a / 2, P.WEDGE_SEAT_Y, BIG, z - h / 2, z + h / 2 + 3)
+        w -= drill((x, P.WEDGE_SEAT_Y + 1, z), BACK, P.CLEAR_D / 2)
+    return w if side > 0 else flip(w)
+
+
+# ---------------------------------------------------------------------------------------------------------- arm
+# param: organic side view of the rake traced from the photo through the solved camera
+def rake_section():
+    """Side view (y, z): scoop lip, back, hook."""
+    tip, lip = (45.6, 91.6), (-27.8, 43.6)
+    back = bd.Spline(lip, (-13.4, 50.3), (-5.0, 60.8), (-3.7, 68.5), (-3.9, 76.7), (-2.5, 84.4), (2.2, 92.2), (8.8, 98.0),
+                     (17.1, 101.9), (25.8, 103.6), (33.9, 102.8), (40.6, 100.2), (46.4, 96.0))
+    front = bd.Spline(tip, (39.2, 95.6), (32.5, 98.3), (25.4, 99.0), (18.7, 97.3), (11.7, 93.0), (6.3, 87.2), (3.0, 80.8),
+                      (2.0, 75.2), (2.9, 68.6), (5.9, 62.2))
+    under = bd.Spline((-4.0, 49.2), (-8.5, 46.0), (-14.5, 43.7), (-21.4, 42.6), (-27.6, 42.8))
+    edges = [back, bd.Line((46.4, 96.0), tip), front, bd.Line((5.9, 62.2), (-4.0, 49.2)), under, bd.Line((-27.6, 42.8), lip)]
+    return bd.make_face(edges)
+
+
+def yz_extrude(sketch, x0, x1):
+    return bd.extrude(bd.Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * sketch, amount=x1 - x0)
+
+
+def stem_point(along, square):
+    """(y, z) from the servo axis: `along` up the stem, `square` towards the front."""
+    c, s = math.cos(P.STEM_A), math.sin(P.STEM_A)
+    return (P.PIVOT_Y - along * c + square * s, P.PIVOT_Z + along * s + square * c)
+
+
+def stem_front():
+    """Distance of the stem's front face from the servo axis."""
+    return (P.STEM_C - P.STEM_K * P.PIVOT_Y - P.PIVOT_Z) / math.hypot(1, P.STEM_K)
 
 
 def arm():
-    """Arm + rake head in the pivot frame (rest pose applied by the spec rotation)."""
-    prof = bd.Plane.YZ * bd.Pos(ARM_L, HEAD_DZ) * _ring_face()
-    head = bd.extrude(prof, amount=HEAD_W / 2, both=True)
-    # slots between the 5 tines: cut everything EXCEPT the horizontal crossbar where the straight arm bar meets the tine bases
-    pitch = (HEAD_W - TINE_T) / (TINES - 1)
-    slot_w = pitch - TINE_T
-    big = 4 * HEAD_RO
-    spine_y0 = ARM_L + SPINE_DY0
-    spine_y1 = ARM_L + SPINE_DY1
-    spine_z0 = HEAD_DZ + SPINE_DZ0
-    spine_z1 = HEAD_DZ + SPINE_DZ1
-    for i in range(TINES - 1):
-        xc = SPINE_X0 + TINE_T + slot_w / 2 + i * pitch
-        slot_all = box_between(xc - slot_w / 2, xc + slot_w / 2, ARM_L - big, ARM_L + big, -big, big)
-        spine_keep = box_between(xc - slot_w / 2 - EPS, xc + slot_w / 2 + EPS, spine_y0, spine_y1, spine_z0, spine_z1)
-        head = head - (slot_all - spine_keep)
-    # central arm bar from pivot hub straight along +Y up to the spine crossbar (spanning X in [HUB_X0, ARM_BAR_X1])
-    bar_y1 = spine_y1
-    arm_prof = bd.Plane.YZ * bd.Polygon(
-        (0, -ARM_ROOT_W / 2),
-        (0, ARM_ROOT_W / 2),
-        (bar_y1, spine_z1),
-        (bar_y1, spine_z0),
-        align=None,
-    )
-    bar_w = ARM_BAR_X1 - HUB_X0
-    bar = bd.Pos((HUB_X0 + ARM_BAR_X1) / 2, 0, 0) * bd.extrude(arm_prof, amount=bar_w / 2, both=True)
-    hub = bd.Pos(ARM_X, 0, 0) * x_cyl(HUB_R_ARM, ARM_T)
-    spline = bd.Pos(ARM_X, 0, 0) * x_cyl(HUB_R_ARM / 2, ARM_T + 2 * EPS)
-    return (head + bar + hub) - spline
+    half = P.HEAD_W / 2
+    a = yz_extrude(rake_section(), -half, half)
+    pitch = (P.HEAD_W - P.TINE_W) / (P.TINES - 1)
+    gap = pitch - P.TINE_W
+    for i in range(P.TINES - 1):
+        x = -half + P.TINE_W + gap / 2 + i * pitch
+        end = bd.Pos(0, 0, P.SLOT_Z + gap / 2)
+        slot = box(x - gap / 2, x + gap / 2, -BIG, BIG, P.SLOT_Z + gap / 2, BIG)
+        slot += end * bd.Pos(x, 0, 0) * bd.Rot(90, 0, 0) * bd.Cylinder(gap / 2, BIG)
+        slot += box(x - gap / 2, x + gap / 2, -BIG, P.LIP_CUT_Y, 0, P.SLOT_Z - 3 * gap)
+        a -= slot
+    f, t = stem_front(), P.STEM_T
+    up = (P.SLOT_Z - 1.5 - P.PIVOT_Z) / math.sin(P.STEM_A)
+    low = P.STEM_FOOT_R
+    stem = prism([stem_point(0, f), stem_point(up, f), stem_point(up, f - t), stem_point(0, f - t)], -P.STEM_W / 2, P.STEM_W / 2)
+    stem += x_rod(-P.STEM_W / 2, P.STEM_W / 2, stem_point(0, f - low), low)
+    a += stem - box(-BIG, BIG, -BIG, BIG, P.SLOT_Z - 1.5, BIG)
+    a = soften(a, P.STEM_FIL, lambda p: abs(p.X) > P.STEM_W / 2 - 1 and abs(p.X) < P.STEM_W / 2 + 1)
+    for d in P.HORN_SCREWS:
+        a -= bore((P.HORN_X, *stem_point(d, f - t / 2)), (1, 0, 0), P.BORE_D / 2, P.INSERT_L + P.SCREW_ROOM)
+    return bd.Part([max(a.solids(), key=lambda q: q.volume)])
+
+
+def horn():
+    """White servo horn: hub on the output, lever screwed to the stem's left face."""
+    x1, x0, mid = P.HORN_X, P.HORN_X - P.HORN_T, stem_front() - P.STEM_T / 2
+    end = stem_point(P.HORN_L, mid)
+    a, b = (P.PIVOT_Y, P.PIVOT_Z), end
+    d = bd.Vector(b[0] - a[0], b[1] - a[1])
+    n = bd.Vector(-d.Y, d.X).normalized()
+    r0, r1 = P.HORN_R0, P.HORN_R1
+    lever = bd.Pos(*a) * bd.Circle(r0) + bd.Pos(*b) * bd.Circle(r1)
+    lever += bd.make_face(bd.Polyline(*[(a[0] + n.X * r0, a[1] + n.Y * r0), (b[0] + n.X * r1, b[1] + n.Y * r1),
+                                        (b[0] - n.X * r1, b[1] - n.Y * r1), (a[0] - n.X * r0, a[1] - n.Y * r0)], close=True))
+    h = yz_extrude(lever, x0, x1) + x_rod(P.SERVO_FACE_X + 0.1, x0 + P.FUSE, a, r0 - 0.4)
+    for s in P.HORN_SCREWS:
+        h -= drill((x0, *stem_point(s, mid)), (1, 0, 0), P.CLEAR_D / 2)
+    return h
 
 
 # ------------------------------------------------------------------------------------------------------- wheels
-def wheel():
-    """Left wheel in the axle frame: knurled tread ring + 3-spoke web + hub with the N10 D-bore."""
-    ro, ri = WHEEL_D / 2, WHEEL_D / 2 - TYRE_T
-    tyre = x_cyl(ro, WHEEL_W) - x_cyl(ri, WHEEL_W + 2 * EPS)
-    for i in range(KNURL_N):
-        a = 360.0 * i / KNURL_N
-        tyre = tyre - bd.Rot(a, 0, 0) * bd.Pos(0, 0, ro) * bd.Box(WHEEL_W + 2 * EPS, KNURL_W, 2 * KNURL_D)
-    web = x_cyl(ri + EPS, WEB_T)
-    # 3 sector/triangular window cutouts in the wheel face matching ref.png
-    w_in = HUB_R + WHEEL_WIN_IN_PAD
-    w_out = ri - WHEEL_WIN_OUT_PAD
-    ai, ao = math.radians(WHEEL_WIN_ANG_IN), math.radians(WHEEL_WIN_ANG_OUT)
-    window_2d = bd.Polygon(
-        (w_in * math.cos(-ai), w_in * math.sin(-ai)),
-        (w_out * math.cos(-ao), w_out * math.sin(-ao)),
-        (w_out, 0),
-        (w_out * math.cos(ao), w_out * math.sin(ao)),
-        (w_in * math.cos(ai), w_in * math.sin(ai)),
-        align=None,
-    )
-    win_solid = bd.extrude(bd.Plane.YZ * window_2d, amount=WEB_T + 2 * EPS, both=True)
-    for i in range(WHEEL_SPOKES):
-        web = web - bd.Rot(360.0 * i / WHEEL_SPOKES + WHEEL_SPOKE_PHASE, 0, 0) * win_solid
-    hub = x_cyl(HUB_R, WHEEL_W)
-    bore_r = MOTOR_SHAFT["dia"] / 2 + CLEAR / 3
-    bore = x_cyl(bore_r, WHEEL_W + 2 * EPS) & \
-        bd.Pos(0, 0, BORE_FLAT_Z - BORE_BOX_Z_OFF) * bd.Box(WHEEL_W + 2 * EPS, BORE_FLAT_W, BORE_BOX_H)
-    return tyre + web + hub - bore
+def wheel(side, y):
+    """One-piece TPU wheel: ribbed rim, outer disc with four leaf windows, D-bore hub."""
+    r, d = P.WHEEL_D / 2, P.SHAFT_D
+    rim = bd.Circle(r) - bd.PolarLocations(r, P.RIBS) * bd.Rectangle(2 * P.RIB_D, P.RIB_GAP) - bd.Circle(r - P.RIM_T)
+    lens = bd.Pos(P.LEAF_R - 1.7, 0) * bd.Circle(P.LEAF_R) & bd.Pos(1.7 - P.LEAF_R, 0) * bd.Circle(P.LEAF_R)
+    disc = bd.Circle(r - P.RIM_T + P.FUSE) - bd.PolarLocations(P.LEAF_PCR, P.LEAVES) * lens
+    shaft = bd.Circle(d / 2 + P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
+    w = bd.extrude(rim, amount=P.WHEEL_W) + bd.extrude(bd.Circle(P.HUB_R), amount=P.WHEEL_W)
+    w += bd.Pos(0, 0, P.WHEEL_W - P.DISC_T) * bd.extrude(disc, amount=P.DISC_T)
+    w -= bd.extrude(shaft, amount=P.WHEEL_W - 0.9)
+    w = bd.Plane(origin=(P.WHEEL_X - P.WHEEL_W / 2, y, P.AXLE_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * w
+    return w if side > 0 else flip(w)
 
 
-def wheel_right():
-    return mirror_x(wheel())
+# ------------------------------------------------------------------------------------------------- eye stickers
+def sticker_plane(side, out):
+    """Sketch plane on a slope: local x = robot right from the eye's centre line, local y = down the slope."""
+    return bd.Plane(origin=(side * P.EYE_X, *P.on_slope(0, out)), x_dir=(1, 0, 0),
+                    z_dir=(0, math.sin(P.SLOPE), math.cos(P.SLOPE)))
+
+
+def _polar(r, deg):
+    a = math.radians(deg)
+    return P.EYE_BALL[0] + r * math.sin(a), P.EYE_BALL[1] - r * math.cos(a)
+
+
+def lash_angles():
+    return [P.LASH_MID + (i - (P.LASHES - 1) / 2) * -P.LASH_STEP for i in range(P.LASHES)]
+
+
+def eye(side):
+    fan = [_polar(P.LID_FAN_R, a) for a in range(-66, 51, 9)]
+    ball = bd.Pos(*P.EYE_BALL) * bd.Circle(P.EYE_BALL_R)
+    white = ball + bd.make_face(bd.Polyline(P.EYE_BALL, *fan, close=True))
+    return bd.extrude(sticker_plane(side, 0.0) * white, amount=P.EYE_T)
+
+
+def ink(side):
+    """Black print: ring, pupil and lashes."""
+    b = bd.Pos(*P.EYE_BALL)
+    sk = b * bd.Circle(P.EYE_RING_R) - b * bd.Circle(P.EYE_IRIS_R) + (bd.Pos(*P.PUPIL) * bd.Circle(P.PUPIL_R) & b * bd.Circle(P.EYE_RING_R))
+    for a in lash_angles():
+        p, q = _polar(P.LASH_R[0], a), _polar(P.LASH_R[1], a)
+        t = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+        sk += bd.Pos((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) * bd.Rot(0, 0, t) * bd.Rectangle(P.LASH_R[1] - P.LASH_R[0], P.LASH_W)
+    return bd.extrude(sticker_plane(side, P.EYE_T) * sk, amount=P.INK_T)
+
+
+# Parts drawn in a tilted frame are handed to the spec in that frame (so they cut flat).
+TILT = {n: -P.SLOPE_DEG for n in ("eye_r", "eye_l", "ink_r", "ink_l")}
+
+
+def local(name):
+    """The part in its own sheet frame; the spec turns it back by TILT about X."""
+    return bd.Rot(-TILT.get(name, 0.0), 0, 0) * PARTS[name]()
+
+
+PARTS = {"tub": tub, "arm": arm, "horn": horn}
+for _s, _t in ((1, "r"), (-1, "l")):
+    PARTS |= {f"lid_{_t}": lambda s=_s: lid(s), f"wedge_{_t}": lambda s=_s: wedge(s), f"fork_{_t}": lambda s=_s: fork(s),
+              f"pin_{_t}": lambda s=_s: fork_pin(s), f"eye_{_t}": lambda s=_s: eye(s), f"ink_{_t}": lambda s=_s: ink(s),
+              f"wheel_f{_t}": lambda s=_s: wheel(s, P.AXLE_FRONT), f"wheel_r{_t}": lambda s=_s: wheel(s, P.AXLE_REAR)}

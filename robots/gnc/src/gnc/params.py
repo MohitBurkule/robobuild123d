@@ -1,289 +1,179 @@
-"""GNC parametric dimensions (masters + relations).
+"""GNC dimensions. MASTERS come from the photo, the catalogue or the rules; RELATIONS follow from them.
 
-GNC is a 150 g UK antweight: two separate black printed drive pods (two N10 gearmotors and two outboard wheels each,
-sloped wedge nose and a green FR4 fork tine on each nose) joined by a low centre bridge that carries a micro servo
-lying on its side. The servo swings a yellow printed arm with a wide slotted hook "rake" head (5 hooked tines).
-
-Frame: +X left, +Y forward (forks), +Z up, floor at Z = 0.
+Frame: +X robot right, +Y forward, +Z up, floor at Z = 0. Millimetres, degrees.
+PHOTO values come from a camera solve on the AWS photo (pose/camera.json), scaled so that the wedge blocks span 101.6 mm.
 """
-import importlib.util
 import math
-import os
 
 from robot import catalog
-from robot.cad import bay as bay_lib
 from robot.cad import fastener_catalog as fc
 
-_HW_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "..", "revron", "src", "revron", "hw.py")
-_spec = importlib.util.spec_from_file_location("revron_hw", os.path.abspath(_HW_PATH))
-hw = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(hw)
+# ================================================================================================= MASTERS
+HALF_W = 50.8           # SCALE: half of the 4 inch width, over the wedge blocks
+POD_X0 = 12.3           # PHOTO: inner face of a pod (half the channel between the pods)
+POD_X1 = 40.0           # PHOTO: outer face beside the wheels
+POD_XW = 48.1           # PHOTO: outer face between the wheels
+REAR_Y = -9.3           # PHOTO: rear face
+WIDE_Y0, WIDE_Y1 = 13.6, 34.4        # PHOTO: the wide middle of a pod
+SLOPE_Y0 = 49.6         # PHOTO: top edge of the sloped face
+SLOPE_Y1 = 64.0         # PHOTO: its foot
+TOP_Z = 27.0            # PHOTO: lid top
+FOOT_Z = 11.4           # PHOTO: height of the slope's foot
+BELLY_Z = 4.1           # PHOTO
+WHEEL_D = 27.4          # PHOTO
+WHEEL_W = 8.2           # PHOTO
+AXLE_REAR, AXLE_FRONT = -2.6, 49.0   # PHOTO: wheel centres
+BRIDGE_Y1 = 44.0        # PHOTO: front edge of the floor between the pods
+PIVOT_Y, PIVOT_Z = 28.6, 17.5        # PHOTO: servo output
+HEAD_W = 76.0           # PHOTO: rake width
+TINES, TINE_W = 5, 10.0 # PHOTO
+STEM_W = 16.0           # PHOTO
+FORK_X = 43.5           # PHOTO: fork centre plane
+FORK_TIP_Y = 119.5      # PHOTO
+FORK_PIN_Y, FORK_PIN_Z = 70.4, 4.4   # PHOTO: hole in the side of the wedge block
+FORK_T = 3.0            # PHOTO: sheet thickness
 
-# =================================================================================================== MASTERS
-FOOTPRINT_SQUARE = 150.0      # RULE aws2025
-MASS_LIMIT_G = 150.0          # RULE antweight
+MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
+BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "malenki_nano", "switch_slide_12x4"
 
-DRIVE_MOTOR_ID = "n10_300rpm_6v"
-SERVO_ID = "servo_cs07"
-BATTERY_ID = "lipo_2s_180"
-ESC_ID = "malenki_nano"
-SWITCH_ID = "switch_bbb_ant_rvrn2"
-INSERT_ID = "heatset_m2"
-
-PRINT_MAT = "pla"             # PHOTO: black printed pods
-ARM_MAT = "petg"              # PHOTO: yellow printed arm (tough, not brittle)
-SHEET_MAT = "pc"              # lids
-FORK_MAT = "petg"             # PHOTO: green fork tines with 3D beveled tip wedge
-
-WALL = bay_lib.DEFAULT_WALL
-CLEAR = bay_lib.PRINTED_FIT_CLEARANCE
-RUN_CLEAR = bay_lib.RUNNING_CLEARANCE
-EPS = bay_lib.CUT_OVERSHOOT
-
-WHEEL_D = 26.0                # PHOTO: knurled black wheels
-WHEEL_W = 9.0
-TYRE_T = 3.0                  # tread ring radial thickness
-WEB_T = 2.0                   # hub web thickness
-HUB_R = 3.5                   # hub boss radius
-KNURL_N = 24                  # tread grooves (photo: knurled tread)
-KNURL_W = 1.0
-KNURL_D = 0.6
-
-BELLY_Z = 2.5                 # underside of the pods off the floor
-TUB_Z1 = 22.0                 # top rim of the pods (lid seat)
+FLOOR_T = 1.3
+WALL = 1.4
+RIB = 1.2
 LID_T = 1.5
-GAP_HALF = 16.0               # half width of the open channel between the pods (servo + arm lane)
-POD_W = 28.0
-POD_Y0 = -40.0                # rear face
-POD_Y1 = 40.0                 # nose front face
-NOSE_Y0 = 26.0                # start of the sloped nose top
-NOSE_Z = 12.0                 # nose front-face top height
-WHEEL_YR = -30.0
-WHEEL_YF = 12.5
+SLOPE_T = 1.5           # lid's sloped front, measured square to it
+FIT = 0.15              # printed fit per side
+FUSE = 0.4              # overlap that joins two features of one part
+FIL = 1.1               # corner radius in load paths
+TALL = 80.0
+OVER = 1.0              # cutters start this far outside
 
-MOTOR_ROOT_INSET = 0.8
-MOTOR_FIT = 0.05
-MOTOR_ENV_Y = 5.0
-MOTOR_ENV_Z = 6.0
-SHAFT_HOLE_FIT = 0.05
-SHAFT_HOLE_OUT = 1.5
-BORE_FLAT_Z = 1.0
-BORE_FLAT_W = 3.6
-BORE_BOX_Z_OFF = 1.5
-BORE_BOX_H = 3.0
-
-SCREW_D = 2.0
-SCREW_HEAD = "button"
-
-# =================================================================================================== RELATIONS
-MOTOR_SHAFT = catalog.find(DRIVE_MOTOR_ID).shaft
-MOTOR_L = MOTOR_SHAFT["at"][0] - hw.reach(DRIVE_MOTOR_ID)["x0"]
-SERVO_BB = hw._solid(SERVO_ID).bounding_box()
-SERVO_L = SERVO_BB.max.X - SERVO_BB.min.X           # 32 incl. ears
-SERVO_BODY_L = 23.0                                  # CAT: body box length (ears excluded)
-SERVO_T = SERVO_BB.max.Y - SERVO_BB.min.Y            # 12
-SERVO_H = SERVO_BB.max.Z - SERVO_BB.min.Z            # 22.7
-SERVO_EAR_Z0 = 5.65                                  # CAT: ear flange underside in servo frame (+Z = output)
-BAT_L, BAT_W, BAT_H = hw.size(BATTERY_ID)
-ESC_L, ESC_W, ESC_H = hw.size(ESC_ID)
-SW_L, SW_W, SW_H = hw.size(SWITCH_ID)
-SW_BB = hw._solid(SWITCH_ID).bounding_box()
-
-SCREW_CLEAR_D = fc.clearance(SCREW_D)
-INSERT_OD, INSERT_L = fc.insert(SCREW_D)
-INSERT_HALF_L = INSERT_L / 2
-
-# --- heights
+# =============================================================================================== RELATIONS
+FLOOR_Z = BELLY_Z + FLOOR_T
+RIM_Z = TOP_Z - LID_T                  # lid underside
+IN_X0, IN_X1, IN_XW = POD_X0 + WALL, POD_X1 - WALL, POD_XW - WALL
+SLOPE = math.atan2(TOP_Z - FOOT_Z, SLOPE_Y1 - SLOPE_Y0)
+SLOPE_DEG = math.degrees(SLOPE)
 AXLE_Z = WHEEL_D / 2
-FLOOR_Z = BELLY_Z + WALL                  # top of the pod floor
-LID_Z1 = TUB_Z1 + LID_T
-TUB_H = TUB_Z1 - BELLY_Z
-
-# --- widths
-POD_XI = GAP_HALF                         # inner face of a pod
-POD_XO = GAP_HALF + POD_W                 # outer face
-POD_XC = (POD_XI + POD_XO) / 2
-WHEEL_X = POD_XO + RUN_CLEAR + WHEEL_W / 2
-OVERALL_W = 2 * (WHEEL_X + WHEEL_W / 2)
-MOTOR_ROOT_X = POD_XO - MOTOR_ROOT_INSET
-MOTOR_INNER_X = MOTOR_ROOT_X - MOTOR_L
-MOTOR_AT_X = MOTOR_ROOT_X - MOTOR_SHAFT["at"][0]
-POD_IN_XI = POD_XI + WALL                 # inner cavity faces of a pod (|x|)
-POD_IN_XO = POD_XO - WALL
-POD_L = POD_Y1 - POD_Y0
-POD_YC = (POD_Y0 + POD_Y1) / 2
-
-# --- motor housings (closed top, open outboard face for axial insertion, open under-tunnel for wiring)
-HOUSE_HALF_Y = MOTOR_ENV_Y + MOTOR_FIT + WALL
-HOUSE_X0 = MOTOR_INNER_X - WALL            # inner end wall of the housing (|x| = 20.05 mm)
-POCKET_HALF_Y = MOTOR_ENV_Y + MOTOR_FIT
-POCKET_HALF_Z = MOTOR_ENV_Z + MOTOR_FIT
-TERM_SLOT_H = 5.0                          # slot in the housing end wall for the motor leads
-TERM_SLOT_W = 5.5
-
-# --- nose + front plow bumper
-NOSE_RUN = POD_Y1 - NOSE_Y0
-NOSE_DROP = TUB_Z1 - NOSE_Z
-NOSE_DEG = math.degrees(math.atan2(NOSE_DROP, NOSE_RUN))
-NOSE_WALL_DY = WALL / math.cos(math.radians(NOSE_DEG))  # vertical thickness of the sloped top skin
-PLOW_Y1 = POD_Y1 + 10.5
-PLOW_TIP_Z0 = 1.0
-PLOW_TIP_Z1 = 2.3
-PLOW_STEP_Y = POD_Y1 + 3.0
-PLOW_STEP_Z = 11.8
-CAV_FRONT_Y = POD_Y1 - 6.0                 # solid nose block ahead of here (fork seat)
-PLOW_POCKET_DX = (-4.2, 3.2)               # two bolt-access pockets on the sloped front plow face
-PLOW_POCKET_HW = 1.8
-PLOW_POCKET_Y0 = POD_Y1 + 1.8
-PLOW_POCKET_Y1 = POD_Y1 + 4.4
-PLOW_POCKET_Z0 = 4.0
-PLOW_POCKET_Z1 = 9.0
-
-# --- forks (tines emerging from the outer-lower corner of the front plow blocks)
-FORK_T = 1.6
-FORK_W = 4.2                               # 4.2 mm wide so 2.2 mm M2 clearance holes leave >= 1.0 mm wall on each side
-FORK_TIP_W = 5.0
-FORK_TIP_L = 9.0
-FORK_TIP_PEAK_DY = 1.2
-FORK_TIP_PEAK_Z = 3.2
-FORK_TIP_GAP = 0.6                         # tine tip above the floor
-FORK_RUN = 36.0                            # horizontal reach ahead of the front plow
-FORK_DEG = 14.0                            # tine slope
-FORK_SEAT_L = 11.0                         # length of the sloped seat inside the front plow block
-FORK_BOLT_S = (3.2, 7.6)                   # bolt stations along the tine from its root (4.4 mm apart, >= 3.2 mm from root)
-FORK_X = POD_XO - 4.5                      # PHOTO: forks emerge near the outer edge of each front plow block
-FORK_LEN = FORK_RUN / math.cos(math.radians(FORK_DEG)) + FORK_SEAT_L
-# the tine top surface passes through the tip point; root station s = 0 at the back of the seat
-_FS, _FC = math.sin(math.radians(FORK_DEG)), math.cos(math.radians(FORK_DEG))
-FORK_TIP_Y = POD_Y1 + 1.0 + FORK_RUN
-FORK_TIP_Z = FORK_TIP_GAP + FORK_T / _FC   # top surface height at the tip
-FORK_ROOT_Y = FORK_TIP_Y - FORK_LEN * _FC
-FORK_ROOT_Z = FORK_TIP_Z + FORK_LEN * _FS
-FORK_SEAT_BELLY = BELLY_Z                  # seat underside never below the belly line
-FORK_BORE_DEPTH = 5.2
-FORK_CHAN_Z_OFF = 8.0 - FORK_T - 0.1
-FORK_CHAN_H = 16.0
-FORK_CHAN_EXTRA_L = 1.0
-FORK_CBORE_R = 2.1
-FORK_CBORE_Z = 8.0
-FORK_CBORE_H = 16.0
 
 
-def fork_point(s, h=0.0):
-    """World (y, z) of a point at station s along the tine top surface (root at s = 0), offset h along local +Z."""
-    return (FORK_ROOT_Y + s * _FC + h * _FS, FORK_ROOT_Z - s * _FS + h * _FC)
+def slope_z(y, depth=0.0):
+    """Height of the sloped face at y, `depth` below its surface (square to it)."""
+    return TOP_Z - (y - SLOPE_Y0) * math.tan(SLOPE) - depth / math.cos(SLOPE)
 
 
-# --- centre bridge: floor plate under the servo + rear hollow cross member with a wire channel
-BRIDGE_Y0 = POD_Y0
-BRIDGE_Y1 = 2.0
-XBAR_Y1 = POD_Y0 + 9.0                     # rear cross member front face
-XBAR_Z1 = 14.0                             # cross member top
-CHAN_W = 5.5                               # wire channel (Y) through the cross member
-CHAN_H = 6.0
-CHAN_Z0 = FLOOR_Z + 0.5
-CHAN_Y_INSET = 1.0
-HOUSE_UNDER_W = 5.5
-
-# --- servo lying on its side against the right pod, output axis along +X
-SERVO_X = -POD_XI + CLEAR + SERVO_H / 2
-SERVO_FACE_X = SERVO_X + SERVO_H / 2
-SERVO_Z = FLOOR_Z + SERVO_T / 2 + MOTOR_FIT
-SERVO_Y = -12.0
-SERVO_OUT_DY = (SERVO_L - SERVO_T) / 2     # output spline one half-width in from the front end
-PIVOT_Y = SERVO_Y + SERVO_OUT_DY
-PIVOT_Z = SERVO_Z
-CRADLE_WALL = WALL
-CRADLE_X1 = SERVO_X + SERVO_EAR_Z0 - CLEAR  # cradle end walls stop under the ear flange
-CRADLE_Z1 = SERVO_Z + SERVO_T / 2 - 2.0     # cradle walls rise to 2 mm below the servo top
-
-# --- arm + rake head (built in the pivot frame: arm along local +Y, rotated to ARM_REST_DEG about X)
-# Under Rot(110, 0, 0): local +Y points UP (+Z) and slightly BACK (-Y); local -Z points FORWARD (+Y) and slightly DOWN (-Z);
-# local +Z points BACKWARD (-Y) and slightly UP (+Z).
-ARM_REST_DEG = 125.0                        # PHOTO: arm bar leans back ~35 deg from vertical
-ARM_MIN_DEG = -80.0                         # swing forward (hammer / grab stroke)
-HUB_R_ARM = 4.6
-HUB_X0 = SERVO_FACE_X + 0.3
-HUB_X1 = POD_XI - 1.2
-ARM_X = (HUB_X0 + HUB_X1) / 2
-ARM_T = HUB_X1 - HUB_X0                     # arm hub width along X
-ARM_BAR_X1 = HUB_X1                         # PHOTO: the arm post is a wide plate, as wide as the hub
-ARM_L = 64.0                                # pivot to ring centre along local +Y
-ARM_W = 9.2                                 # PHOTO: thick sturdy arm bar in side view
-ARM_ROOT_W = 8.4
-HEAD_W = 76.0                               # PHOTO: 5-tine rake width spanning across the pods
-HEAD_RO = 20.5
-HEAD_RI = 15.0
-HEAD_DZ = -4.5                              # ring centre slightly forward of the arm bar axis so the arm bar joins the bottom-rear of the C-arch
-HEAD_GAP_DEG = (-225.0, -45.0)              # 180 deg open front-bottom mouth (-225 deg = +135 deg around to -45 deg through -135 deg)
-TINES = 5
-TINE_T = 8.0
-SPINE_DEPTH = 4.0                           # spine depth near the arm junction
-SPINE_DY0 = -19.5
-SPINE_DY1 = -13.5
-SPINE_DZ0 = 1.0
-SPINE_DZ1 = 9.0
-TAIL_ANG0 = 105.0
-TAIL_ANG1 = 135.0
-TAIL_PTS = (
-    (-11.5, 19.5),
-    (-16.0, 22.8),
-    (-19.5, 26.2),
-    (-21.2, 28.0),
-    (-22.2, 26.5),
-    (-20.5, 16.5),
-    (-19.5, 1.0),
-    (-13.5, 1.0),
-)
-TAIL_L = 13.0                               # PHOTO: curved lower rear tail on each tine
-TAIL_TIP_W = 1.2
-SPINE_X0 = -HEAD_W / 2
-
-# --- wheel spoke cutouts
-WHEEL_SPOKES = 3
-WHEEL_SPOKE_PHASE = 30.0
-WHEEL_WIN_IN_PAD = 0.8
-WHEEL_WIN_OUT_PAD = 0.8
-WHEEL_WIN_ANG_IN = 34.0
-WHEEL_WIN_ANG_OUT = 38.0
-
-# --- electronics
-BAT_X = POD_XC
-BAT_Y = (WHEEL_YR + HOUSE_HALF_Y + WHEEL_YF - HOUSE_HALF_Y) / 2
-BAT_Z = FLOOR_Z + BAT_H / 2
-BAT_RIM_REAR_TRIM = 4.5
-ESC_X = -(POD_IN_XO - CLEAR - ESC_W / 2)
-ESC_Y = BAT_Y
-ESC_Z = FLOOR_Z + ESC_H / 2
-SW_X = -(POD_IN_XI + CLEAR + SW_W / 2)
-SW_Y = BAT_Y
-SW_TRAY_HALF_Y = 1.2
-SWITCH_POKE_Z = 0.5
-SW_Z = LID_Z1 + SWITCH_POKE_Z - SW_BB.max.Z
-BAY_WALL_H = 2.5                            # low locating walls round the battery (top at 6.0 mm, below motor wire tunnel at 6.95 mm)
-BAY_FIT = 0.25
-
-# --- lids + inserts (PHOTO: button-head lid screws sit near the INNER edge of each pod lid)
-LID_INSET = 4.0
-LID_PAD_X = POD_XI + LID_INSET
-LID_PAD_D = 6.5
-LID_PAD_H = 6.0
-LID_BORE_EXTRA = 2.2
-LID_SCREWS_Y = (POD_Y0 + 6.0, NOSE_Y0 - 5.0)
-LID_Y0, LID_Y1 = POD_Y0, NOSE_Y0
-LID_SLOT_R = 0.5
-
-OVERALL_L = FORK_TIP_Y
+def on_slope(d, out=0.0):
+    """World (y, z), d down the slope from its top edge, `out` above the surface."""
+    return (SLOPE_Y0 + d * math.cos(SLOPE) + out * math.sin(SLOPE), TOP_Z - d * math.sin(SLOPE) + out * math.cos(SLOPE))
 
 
-def check():
-    problems = []
-    if MOTOR_INNER_X < POD_IN_XI + WALL:
-        problems.append("motor does not fit across the pod")
-    if BAT_L + 2 * CLEAR > (WHEEL_YF - HOUSE_HALF_Y) - (WHEEL_YR + HOUSE_HALF_Y):
-        problems.append("battery does not fit between the motor housings")
-    if MOTOR_SHAFT["len"] < RUN_CLEAR + WHEEL_W * 0.6:
-        problems.append("motor shaft too short")
-    if HUB_X1 - HUB_X0 < 4:
-        problems.append("no room for the arm hub")
-    return problems
+# --- screws and inserts
+M2, CLEAR_D = 2.0, 2.4
+BTN_D, BTN_H = fc.head(M2, "button")
+INSERT_D, INSERT_L = 3.2, 3.0                         # CAT heatset_m2
+BORE_D = INSERT_D - 0.2
+BOSS_D = 2 * INSERT_D
+SCREW_ROOM = 1.6                                      # bore below an insert
+
+# --- drive motors
+MOTOR = catalog.find(MOTOR_ID)
+SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
+MOTOR_W, MOTOR_H = 12.0, 10.0                         # CAT: gearbox section
+MOTOR_CAN = 11.25                                     # CAT: can back face behind the origin
+MOTOR_FACE_X = IN_X1 - 0.05
+MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
+FRONT_HALF_Y, FRONT_HALF_Z = MOTOR_W / 2, MOTOR_H / 2            # front motor lies flat under the slope
+REAR_HALF_Y, REAR_HALF_Z = MOTOR_H / 2, MOTOR_W / 2              # rear motor stands on edge
+SLOT_W = 4.6                                          # passes the 4 mm boss on the gearbox face
+CRADLE_X = (17.5, 33.0)                               # ribs under can and gearbox
+CRADLE_T = 2.4
+STOP_X = MOTOR_X - MOTOR_CAN - FIT                    # motor back stop
+WHEEL_X = POD_X1 + 1.1 + WHEEL_W / 2
+
+# --- lid screws: PHOTO positions (x, y) in the right and the left pod
+LID_SCREWS_R = ((35.4, 6.8), (35.4, 38.4))
+LID_SCREWS_L = ((-29.6, 7.9), (-25.4, 38.6))
+CORBEL_Z = 15.0                                       # wall bosses taper off to here
+
+# --- servo: lies in the left pod, output through the inner wall
+SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7          # CAT: body
+SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                 # output axis one half width in from the body end
+EAR_L, EAR_X0, EAR_X1 = 32.0, 5.65, 8.15              # CAT: ear slab along the output axis
+SERVO_FACE_X = -(POD_X0 + 0.2)
+SERVO_X = SERVO_FACE_X - SERVO_H / 2
+SERVO_Y = PIVOT_Y - SERVO_OUT
+POST_X = (-21.0, -IN_X0)                              # ear posts
+POST_TOP = PIVOT_Z + SERVO_W / 2 - 1.0
+POST_CAP = 1.3                                        # post end wall behind the ear tips
+SERVO_PAD_X = (-34.4, -32.0)
+
+# --- electronics, right pod: ESC on the floor, battery on four posts above it
+BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
+BAT_X, BAT_Y = IN_X0 + 0.5 + BAT_W / 2, 24.7
+ESC_X, ESC_Y = BAT_X, BAT_Y
+BAT_Z0 = FLOOR_Z + ESC_H + 0.6
+SHELF, GUARD, GUARD_H = 2.4, 1.3, 4.0                 # battery posts: ledge, upstand, its height
+SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
+SW_X, SW_Y = 23.6, 6.9                                # PHOTO: white socket in the right lid
+SW_Z = TOP_Z - SW_H / 2 - 0.2
+SW_FRAME_H = 2.2
+
+# --- wire duct across the rear of the channel
+DUCT_Y1, DUCT_TOP = 5.4, 11.4
+DUCT_WIN = (REAR_Y + WALL + 1.2, DUCT_Y1 - RIB - 0.5, 9.9)      # window through the pods' inner walls: y0, y1, top
+REAR_WALL_Z = RIM_Z                                   # PHOTO: wall between the pods
+
+# --- nose and wedge blocks
+NOSE_Y0, NOSE_Y1 = 60.6, 66.0
+NOSE_TOP = FOOT_Z - SLOPE_T / math.cos(SLOPE) - 0.1 + 1.3
+FLANGE_Y0 = 64.2
+WEDGE_Y0 = NOSE_Y1
+WEDGE_TOP_Y, WEDGE_TOP_Z = 68.3, 10.4                 # PHOTO
+WEDGE_TIP_Y, WEDGE_LOW = 81.0, 1.1                    # PHOTO tip; lowest edge clears the floor
+WEDGE_EDGE = 1.2                                      # blunt front edge
+WEDGE_HEEL = ((71.3, WEDGE_LOW), (67.8, 3.3), (WEDGE_Y0, 5.6))   # PHOTO
+WEDGE_SCREW_X, WEDGE_SCREW_Z = (17.6, 30.0), 7.3      # PHOTO
+WEDGE_SEAT_Y = 69.0
+WEDGE_POCKET = (5.0, 4.6)
+
+# --- forks: 3 mm sheet, hinged on a steel pin
+FORK_GAP = 0.3
+FORK_KNUCKLE_R = 2.9
+FORK_UNDER = 0.35                                     # tip just off the floor
+FORK_BAR_H = 3.0                                      # PHOTO
+FORK_STEP_Y, FORK_PEAK_Y, FORK_PEAK_Z = 102.8, 106.0, 7.1        # PHOTO
+FORK_TIP_T = 0.8
+FORK_LIFT_DEG = 12.0
+PIN_D = 2.0
+PIN_X = (38.2, HALF_W - 0.3)
+
+# --- arm: pose of the photo
+STEM_K, STEM_C = 1.69, 72.2                           # PHOTO: front face z = C - K * y
+STEM_T = 6.4
+STEM_A = math.atan2(STEM_K, 1.0)                      # slope of the stem to the horizontal
+STEM_FOOT_R = 4.2
+ARM_FWD_DEG, ARM_BACK_DEG = 86.0, 12.0
+STEM_FIL = 4.0                                        # PHOTO: big radius where stem meets rake
+SLOT_Z = 68.2                                         # PHOTO: slots between the tines end here
+LIP_CUT_Y = -5.0                                      # PHOTO: rear scoops start behind this
+HORN_T, HORN_L = 2.4, 20.0                            # PHOTO: white servo horn on the stem's left face
+HORN_R0, HORN_R1 = 4.2, 3.0
+HORN_X = -STEM_W / 2
+HORN_SCREWS = (9.5, 16.5)
+
+# --- wheels (one piece TPU, ribbed tread, four leaf-shaped windows)
+RIBS, RIB_GAP, RIB_D = 30, 1.2, 0.7
+RIM_T, DISC_T, HUB_R = 2.4, 2.2, 3.4
+LEAVES, LEAF_PCR, LEAF_L, LEAF_R = 4, 7.0, 7.6, 5.2
+SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
+
+# --- eye stickers on the slopes (x across, d down the slope): PHOTO
+EYE_T, INK_T = 0.2, 0.15
+EYE_X = 25.4
+EYE_BALL, EYE_BALL_R = (0.4, 11.6), 7.6
+EYE_RING_R, EYE_IRIS_R = 5.9, 5.2
+PUPIL, PUPIL_R = (-1.4, 13.9), 2.9
+LID_FAN_R, LID_FAN_IN = 11.6, 7.6                     # lashes on a fan around the ball
+LASHES, LASH_STEP, LASH_W = 5, 23.0, 0.9
+LASH_R = (7.4, 10.0)
+LASH_MID = -8.0

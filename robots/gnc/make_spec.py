@@ -1,6 +1,6 @@
-"""Emit robots/gnc/spec.json from src/gnc/params.py and src/gnc/parts.py.
+"""Write robots/gnc/spec.json from src/gnc/params.py. Run from the repo root: python robots/gnc/make_spec.py
 
-Run from repo root: python3 robots/gnc/make_spec.py
+Made parts are built in world coordinates in the pose of the photo, so they sit at the origin; moving ones carry a joint.
 """
 import json
 import math
@@ -8,447 +8,149 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-SRC = os.path.join(HERE, "src")
-for _p in (ROOT, SRC):
+for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "src")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 from gnc import params as P  # noqa: E402
-from gnc import parts as PP  # noqa: E402
+from gnc import parts as G  # noqa: E402
+
+BLACK, YELLOW, WHITE, INK, GREEN, SILVER = "#1b1f1d", "#e2ee12", "#f3f4f2", "#101211", "#2f6b46", "#c9cdd3"
+PLASTIC = "abs"
+SIDES = ((1, "r"), (-1, "l"))
+ENDS = (("f", P.AXLE_FRONT), ("r", P.AXLE_REAR))
+EXPIRES = "[expires 2028-12-31]"
+parts, fasteners, connections, overlaps = [], [], [], []
 
 
-def model(part):
-    return {"type": "model", "file": "src/build_gnc.py", "params": {"part": part}}
+def r4(p):
+    return [round(float(v), 4) for v in p]
 
 
-def r3(p):
-    return [r3(v) if isinstance(v, (list, tuple)) else round(float(v), 4) for v in p]
+def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", **kw):
+    p = {"id": pid, "kind": kind, "material": material, "process": process,
+         "shape": {"type": "model", "file": "src/build_gnc.py", "params": {"part": pid}},
+         "at": [0.0, 0.0, 0.0], "rot": r4([G.TILT.get(pid, 0.0), 0.0, 0.0]), "color": color, "label": label, **kw}
+    if process == "fdm":
+        p["print_orientation"] = orient
+    parts.append(p)
 
 
-def fork_at(s, side, h=0.0):
-    wy, wz = P.fork_point(s, h)
-    return r3([side * P.FORK_X, wy, wz])
+def bought(pid, kind, cid, at, rot, label, **kw):
+    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), "label": label, **kw})
 
 
-def fork_dir_z():
-    a = math.radians(P.FORK_DEG)
-    return r3([0.0, -math.sin(a), -math.cos(a)])
+def connect(a, b, method, reason, **kw):
+    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
 
 
-parts = [
-    {
-        "id": "tub",
-        "kind": "structure",
-        "material": P.PRINT_MAT,
-        "process": "fdm",
-        "print_orientation": "+z",
-        "color": "#1e1e1e",
-        "shape": model("tub"),
-        "at": [0.0, 0.0, 0.0],
-        "rot": [0.0, 0.0, 0.0],
-        "rotates_with": "fixed",
-        "sharp_corners_ok": "internal corners are seams where printed bay walls, lid pads, and bridge meet the pod walls [expires 2027-12-31]",
-        "label": "black FDM PLA twin-pod chassis with centre bridge, servo cradle, and sloped nose fork seats",
-    },
-    {
-        "id": "lid_l",
-        "kind": "armor",
-        "material": P.SHEET_MAT,
-        "process": "laser",
-        "color": "#1e1e1e",
-        "shape": model("lid_l"),
-        "at": r3(PP.lid_at(1)),
-        "rot": [0.0, 0.0, 0.0],
-        "rotates_with": "fixed",
-        "label": "1.5 mm left pod top lid",
-    },
-    {
-        "id": "lid_r",
-        "kind": "armor",
-        "material": P.SHEET_MAT,
-        "process": "laser",
-        "color": "#1e1e1e",
-        "shape": model("lid_r"),
-        "at": r3(PP.lid_at(-1)),
-        "rot": [0.0, 0.0, 0.0],
-        "rotates_with": "fixed",
-        "label": "1.5 mm right pod top lid with switch cutout",
-    },
-    {
-        "id": "fork_l",
-        "kind": "fork",
-        "material": P.FORK_MAT,
-        "process": "fdm",
-        "print_orientation": "+x",
-        "color": "#2f6b3c",
-        "shape": model("fork_l"),
-        "at": fork_at(0.0, 1),
-        "rot": [-P.FORK_DEG, 0.0, 0.0],
-        "rotates_with": "fixed",
-        "label": "left front fork tine with beveled wedge tip",
-    },
-    {
-        "id": "fork_r",
-        "kind": "fork",
-        "material": P.FORK_MAT,
-        "process": "fdm",
-        "print_orientation": "+x",
-        "color": "#2f6b3c",
-        "shape": model("fork_r"),
-        "at": fork_at(0.0, -1),
-        "rot": [-P.FORK_DEG, 0.0, 0.0],
-        "rotates_with": "fixed",
-        "label": "right front fork tine with beveled wedge tip",
-    },
-    {
-        "id": "arm",
-        "kind": "weapon",
-        "weapon": {"kind": "lifter", "motor": "servo"},
-        "material": P.ARM_MAT,
-        "process": "fdm",
-        "print_orientation": "+x",
-        "color": "#d9f018",
-        "shape": model("arm"),
-        "at": r3([0.0, P.PIVOT_Y, P.PIVOT_Z]),
-        "rot": [P.ARM_REST_DEG, 0.0, 0.0],
-        "rotates_with": "arm",
-        "actuated_by": "servo",
-        "joint": {
-            "kind": "revolute",
-            "axis": [1.0, 0.0, 0.0],
-            "pivot": r3([0.0, P.PIVOT_Y, P.PIVOT_Z]),
-            "min": P.ARM_MIN_DEG,
-            "max": 0.0,
-            "default": 0.0,
-        },
-        "label": "yellow FDM PETG overhead rake arm with 5 hooked tines",
-    },
-]
+def overlap(a, b, depth, reason):
+    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": f"{reason} {EXPIRES}"})
 
-for side, stag in ((1, "l"), (-1, "r")):
-    for y, ftag in ((P.WHEEL_YF, "f"), (P.WHEEL_YR, "r")):
-        tag = f"{ftag}{stag}"
-        parts.append({
-            "id": f"wheel_{tag}",
-            "kind": "wheel",
-            "material": "tpu",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": "#181818",
-            "shape": model(f"wheel_{tag}"),
-            "at": r3([side * P.WHEEL_X, y, P.AXLE_Z]),
-            "rot": [0.0, 0.0, 0.0],
-            "rotates_with": f"wheel_{tag}",
-            "joint": {
-                "kind": "revolute",
-                "axis": [float(side), 0.0, 0.0],
-                "pivot": r3([side * P.WHEEL_X, y, P.AXLE_Z]),
-                "min": 0.0,
-                "max": 360.0,
-                "default": 0.0,
-            },
-            "label": f"26 mm knurled TPU wheel ({tag}) on N10 D-shaft",
-        })
-        parts.append({
-            "id": f"motor_{tag}",
-            "kind": "motor",
-            "catalog": P.DRIVE_MOTOR_ID,
-            "retained": "press_fit",
-            "exposed": "outboard N10 gearbox face sits in the axial motor insertion pocket behind the wheel web, shielded in combat by the 26 mm TPU wheel [expires 2027-12-31]",
-            "at": r3([side * P.MOTOR_AT_X, y, P.AXLE_Z]),
-            "rot": [0.0, 0.0, 90.0 * (1 - side)],
-            "rotates_with": "fixed",
-            "label": f"N10 gearmotor ({tag}) in closed-top pod pocket",
-        })
 
-parts += [
-    {
-        "id": "servo",
-        "kind": "servo",
-        "catalog": P.SERVO_ID,
-        "retained": "press_fit",
-        "exposed": "as shown in the reference photo, the CS07 micro servo sits openly in the central channel cradle between the twin pods under the overhead rake arm [expires 2027-12-31]",
-        "at": r3([P.SERVO_X, P.SERVO_Y, P.SERVO_Z]),
-        "rot": [90.0, 0.0, 90.0],
-        "rotates_with": "fixed",
-        "label": "CS07 micro servo lying on its side in centre cradle",
-    },
-    {
-        "id": "battery",
-        "kind": "battery",
-        "catalog": P.BATTERY_ID,
-        "retained": "tape",
-        "at": r3([P.BAT_X, P.BAT_Y, P.BAT_Z]),
-        "rot": [0.0, 0.0, 90.0],
-        "rotates_with": "fixed",
-        "label": "2S 180 mAh LiPo in left pod",
-    },
-    {
-        "id": "esc",
-        "kind": "esc",
-        "catalog": P.ESC_ID,
-        "retained": "tape",
-        "at": r3([P.ESC_X, P.ESC_Y, P.ESC_Z]),
-        "rot": [0.0, 0.0, 90.0],
-        "rotates_with": "fixed",
-        "label": "Malenki Nano combined ESC and receiver in right pod",
-    },
-    {
-        "id": "switch",
-        "kind": "switch",
-        "catalog": P.SWITCH_ID,
-        "tool_free": True,
-        "marked": True,
-        "at": r3([P.SW_X, P.SW_Y, P.SW_Z]),
-        "rot": [0.0, 0.0, 90.0],
-        "rotates_with": "fixed",
-        "label": "BBB ant switch in right pod",
-    },
-]
+def hinge(y, z, lo, hi):
+    return {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, y, z]), "min": lo, "max": hi, "default": 0.0}
 
-# Inserts & fasteners
-HOLE_M2 = {"d": 2.0, "clearance_d": P.SCREW_CLEAR_D, "into": "through", "side": "head"}
-fasteners = []
 
-for side, stag in ((1, "l"), (-1, "r")):
-    for i, y in enumerate(P.LID_SCREWS_Y):
-        parts.append({
-            "id": f"insert_lid_{stag}{i}",
-            "kind": "insert",
-            "catalog": P.INSERT_ID,
-            "at": r3([side * P.LID_PAD_X, y, P.TUB_Z1 - P.INSERT_HALF_L]),
-            "rot": [0.0, 0.0, 0.0],
-            "rotates_with": "fixed",
-            "retained": "press_fit",
-        })
-        fasteners.append({
-            "id": f"bolt_lid_{stag}{i}",
-            "designation": "M2x6",
-            "material": "steel",
-            "at": r3([side * P.LID_PAD_X, y, P.LID_Z1]),
-            "dir": [0.0, 0.0, -1.0],
-            "through": [f"lid_{stag}"],
-            "threads_into": f"insert_lid_{stag}{i}",
-            "tool": "hex1.5",
-            "removable": True,
-            "head": "button",
-            "hole": {**HOLE_M2, "length": 6.0, "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "grip": P.LID_T},
-        })
+def screw(fid, at, direction, through, into, length, grip, **kw):
+    hole = {"d": P.M2, "clearance_d": P.CLEAR_D, "into": "through", "side": "head", "length": length, "head": "button",
+            "head_std": "ISO 7380-1", "head_dk": P.BTN_D, "head_k": P.BTN_H, "grip": round(grip, 3)}
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction),
+                      "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button", "hole": hole, **kw})
 
-    for i, s in enumerate(P.FORK_BOLT_S):
-        parts.append({
-            "id": f"insert_fork_{stag}{i}",
-            "kind": "insert",
-            "catalog": P.INSERT_ID,
-            "at": fork_at(s, side, -P.FORK_T - P.INSERT_HALF_L),
-            "rot": [-P.FORK_DEG, 0.0, 0.0],
-            "rotates_with": "fixed",
-            "retained": "press_fit",
-        })
-        fasteners.append({
-            "id": f"bolt_fork_{stag}{i}",
-            "designation": "M2x6",
-            "material": "steel",
-            "at": fork_at(s, side, 0.0),
-            "dir": fork_dir_z(),
-            "through": [f"fork_{stag}"],
-            "threads_into": f"insert_fork_{stag}{i}",
-            "tool": "hex1.5",
-            "removable": True,
-            "head": "button",
-            "hole": {**HOLE_M2, "length": 6.0, "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "grip": P.FORK_T},
-        })
 
-connections = []
-allow_overlap = []
-for side, stag in ((1, "l"), (-1, "r")):
-    connections.append({
-        "a": f"fork_{stag}",
-        "b": "tub",
-        "method": "interlock",
-        "mechanical_key": True,
-        "reason": "fork root sits inside the 11 mm long close-fitting sloped channel in the front PLA plow block so bending and side loads bear directly on the printed slot walls",
-    })
-    for ftag in ("f", "r"):
-        tag = f"{ftag}{stag}"
-        connections.append({
-            "a": f"motor_{tag}",
-            "b": f"wheel_{tag}",
-            "method": "press_fit",
-            "interference_mm": 0.1,
-            "mechanical_key": True,
-            "reason": "printed TPU wheel D-bore slides onto the N10 3 mm steel D-shaft with a 0.1 mm interference press fit that keys drive torque and resists axial walk",
-        })
-        connections.append({
-            "a": f"motor_{tag}",
-            "b": "tub",
-            "method": "interlock",
-            "mechanical_key": True,
-            "reason": "N10 rectangular gearbox slides axially from the outboard side into a snug closed-top PLA pocket in the pod wall that reacts drive torque and radial wheel loads",
-        })
-        allow_overlap.append({
-            "a": f"motor_{tag}",
-            "b": f"wheel_{tag}",
-            "max_depth_mm": 2.0,
-            "reason": "wheel D-bore flat overlaps the round cylinder stand-in of the N10 3 mm shaft across full rotation",
-        })
-    for i in range(len(P.LID_SCREWS_Y)):
-        connections.append({
-            "a": f"insert_lid_{stag}{i}",
-            "b": "tub",
-            "method": "press_fit",
-            "interference_mm": 0.15,
-            "reason": "knurled brass M2 heat-set insert is heat-pressed into the 3.0 mm PLA lid pad boss to carry M2x6 lid screw preload",
-        })
-        allow_overlap.append({
-            "a": f"insert_lid_{stag}{i}",
-            "b": "tub",
-            "max_depth_mm": 0.15,
-            "reason": "heat-set OD 3.2 pressed into 3.0 mm bore",
-        })
-    for i in range(len(P.FORK_BOLT_S)):
-        connections.append({
-            "a": f"insert_fork_{stag}{i}",
-            "b": "tub",
-            "method": "press_fit",
-            "interference_mm": 0.15,
-            "reason": "knurled brass M2 heat-set insert is heat-pressed into the 3.0 mm PLA nose plow seat bore to react front fork impact and M2x6 clamp load",
-        })
-        allow_overlap.append({
-            "a": f"insert_fork_{stag}{i}",
-            "b": "tub",
-            "max_depth_mm": 0.25,
-            "reason": "heat-set OD 3.2 pressed into 3.0 mm bore",
-        })
+def insert(pid, top, direction, rot, host, **kw):
+    """Heat-set insert whose open end is flush at `top`, bore running along `direction`."""
+    bought(pid, "insert", "heatset_m2", [top[i] + direction[i] * P.INSERT_L / 2 for i in range(3)], rot,
+           f"M2 heat-set insert in {host}", retained="press_fit", **kw)
+    connect(pid, host, "press_fit", "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+            interference_mm=0.1)
+    overlap(pid, host, 0.15, "heat-set OD 3.2 melted into the 3.0 mm printed bore")
 
-connections += [
-    {
-        "a": "servo",
-        "b": "tub",
-        "method": "press_fit",
-        "interference_mm": 0.05,
-        "reason": "CS07 micro servo body is pressed sideways into the printed PLA centre cradle between the fore/aft retaining walls and ear flange stops, reacting rake arm torque into the bridge",
-    },
-    {
-        "a": "servo",
-        "b": "arm",
-        "method": "shaft",
-        "clearance_mm": 0.05,
-        "mechanical_key": True,
-        "reason": "PETG arm hub bore presses onto the toothed CS07 servo output spline to transmit lifting and grappling torque",
-    },
-    {
-        "a": "battery",
-        "b": "tub",
-        "method": "tape",
-        "reason": "180 mAh 2S LiPo pack sits inside the low printed locating rim on the left pod floor and is held down by double-sided foam tape under the polycarbonate lid",
-    },
-    {
-        "a": "esc",
-        "b": "tub",
-        "method": "tape",
-        "reason": "lightweight Malenki Nano PCB is adhered to the flat PLA floor of the right pod cavity with double-sided foam tape under the top lid",
-    },
-    {
-        "a": "switch",
-        "b": "tub",
-        "method": "press_fit",
-        "reason": "BBB ant switch body is pressed into the printed PLA tray pocket in the right pod and captured vertically by the slotted top lid",
-    },
-]
 
-ROTOR_OK = "wires run entirely inside the enclosed left/right pod cavities and rear cross-member wire channel, never entering the centre channel where the overhead arm swings [expires 2027-12-31]"
+# ------------------------------------------------------------------------------------------------ made parts
+made("tub", "structure", "black printed twin-pod tub with the bridge and wire duct between the pods", "+z", BLACK)
+for s, t in SIDES:
+    made(f"lid_{t}", "armor", "printed lid: flat top and sloped front in one piece, hold-down ribs inside", "-z", BLACK)
+    made(f"wedge_{t}", "wedge", "printed wedge block on two screws, carries the fork hinge", "-y", BLACK)
+    made(f"fork_{t}", "other", "3 mm titanium fork with raised wedge tip, painted green", None, GREEN, "titanium", "waterjet",
+         role="fork", joint=hinge(P.FORK_PIN_Y, P.FORK_PIN_Z, 0.0, P.FORK_LIFT_DEG - 2))
+    made(f"pin_{t}", "pin", "2 mm steel dowel, fork hinge", None, SILVER, "steel", "cots", stock="2 mm dowel pin", retained="press_fit")
+    made(f"eye_{t}", "other", "white vinyl eye sticker", None, WHITE, "tape", "laser", retained="adhesive")
+    made(f"ink_{t}", "other", "black print of the eye sticker", None, INK, "tape", "laser", retained="adhesive",
+         solids=len(G.PARTS[f"ink_{t}"]().solids()), solids_reason="separate printed strokes of one sticker, carried by its white backing")
+made("arm", "weapon", "yellow printed five-tine rake arm, swings over the front and clamps on the forks", "+x", YELLOW,
+     solid_fraction=0.6, actuated_by="servo", weapon={"kind": "lifter", "motor": "servo"},
+     joint=hinge(P.PIVOT_Y, P.PIVOT_Z, -P.ARM_FWD_DEG, P.ARM_BACK_DEG))
+made("horn", "other", "white nylon servo horn, screwed to the arm", "+x", WHITE, "nylon", parent="arm")
+
+# ---------------------------------------------------------------------------------------------- bought parts
+for s, t in SIDES:
+    for e, y in ENDS:
+        m, w = f"motor_{e}{t}", f"wheel_{e}{t}"
+        bought(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, y, P.AXLE_Z], [90 if e == "r" else 0, 0, 90 * (1 - s)],
+               "N10 1000 rpm gearmotor, lies in a cradle, held down by the lid")
+        made(w, "wheel", "printed TPU wheel, ribbed tread", "-x" if s > 0 else "+x", BLACK, "tpu", joint=hinge(y, P.AXLE_Z, 0.0, 360.0))
+        connect(m, w, "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft over 7 mm and carries the drive torque",
+                interference_mm=0.1, mechanical_key=True)
+        overlap(m, w, 0.6, "D-shaft pressed into the TPU D-bore")
+        connect(m, "tub", "interlock", "gearmotor drops into a cradle that boxes it in on five sides; the ribs of the screwed lid close the top",
+                mechanical_key=True)
+bought("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], [90, 0, 90], "9 g metal-gear servo lying in the left pod, output is the arm's axis")
+bought("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z0 + P.BAT_H / 2], [0, 0, -90], "2S 180 mAh LiPo on four corner posts", retained="pocket")
+bought("esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.FLOOR_Z + P.ESC_H / 2], [0, 0, 90], "Malenki Nano receiver + ESC under the battery", retained="adhesive")
+bought("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [0, 0, 0], "slide switch, worked through the right lid", color=WHITE,
+       tool_free=True, marked=True, off_dir=[1, 0, 0], actuation=[-1, 0, 0], retained="adhesive")
+
+# ------------------------------------------------------------------------------------------ screws and inserts
+for s, t in SIDES:
+    for i, (x, y) in enumerate(G.lid_bores(s)):
+        screw(f"bolt_lid_{t}{i}", (x, y, P.TOP_Z), G.DOWN, [f"lid_{t}"], f"insert_lid_{t}{i}", 5, P.LID_T)
+        insert(f"insert_lid_{t}{i}", (x, y, P.RIM_Z), G.DOWN, [0, 0, 0], "tub")
+    for i, (x, y, z) in enumerate(G.wedge_screws(s)):
+        screw(f"bolt_wedge_{t}{i}", (x, y, z), G.BACK, [f"wedge_{t}"], f"insert_wedge_{t}{i}", 6, P.WEDGE_SEAT_Y - P.NOSE_Y1)
+        insert(f"insert_wedge_{t}{i}", (x, P.NOSE_Y1, z), G.BACK, [90, 0, 0], "tub")
+for i, d in enumerate(P.HORN_SCREWS):
+    yz = G.stem_point(d, G.stem_front() - P.STEM_T / 2)
+    screw(f"bolt_horn{i}", (P.HORN_X - P.HORN_T, *yz), (1, 0, 0), ["horn"], f"insert_horn{i}", 5, P.HORN_T)
+    insert(f"insert_horn{i}", (P.HORN_X, *yz), (1, 0, 0), [0, 90, 0], "arm", parent="arm")
+
+# ----------------------------------------------------------------------------------------------- connections
+connect("horn", "servo", "shaft", "splined horn hub on the servo output with its centre screw: output axis is the arm's axis and carries the clamp torque",
+        clearance_mm=0.05, mechanical_key=True)
+connect("servo", "tub", "interlock", "the servo's ears drop into slots of two posts that take torque and side load; the ribs of the screwed lid hold it down",
+        mechanical_key=True)
+connect("battery", "tub", "interlock", "four corner posts carry and locate the pack and two lid ribs hold it down once the lid is screwed on", mechanical_key=True)
+connect("esc", "tub", "glue", "receiver / ESC board bonded to the pod floor with silicone, so shocks go into the soft bond")
+connect("switch", "lid_r", "glue", "switch body bonded with epoxy inside its printed frame, slider through the lid")
+for s, t in SIDES:
+    connect(f"pin_{t}", f"wedge_{t}", "press_fit", "2 mm steel dowel pressed through both cheeks of the wedge block", interference_mm=0.1, mechanical_key=True)
+    overlap(f"pin_{t}", f"wedge_{t}", 0.15, "dowel pressed into its 1.9 mm bore")
+    connect(f"fork_{t}", f"pin_{t}", "shaft", "the fork turns on the steel dowel and drops onto the floor by its own weight", clearance_mm=0.1)
+    connect(f"eye_{t}", f"lid_{t}", "glue", "self-adhesive vinyl sticker, stuck flat on the slope over its whole face")
+    connect(f"ink_{t}", f"eye_{t}", "glue", "printed ink layer of the vinyl sticker; decoration, carries no load")
 
 wires = [
-    {
-        "id": "w_bat_sw",
-        "from": "battery.xt30",
-        "to": "switch.in",
-        "awg": 22,
-        "kind": "power",
-        "slack_mm": 8.0,
-        "rotor_ok": ROTOR_OK,
-        "via": r3([[23.0, -23.0, 6.5], [23.0, P.POD_Y0 + 5.5, 6.5], [-21.0, P.POD_Y0 + 5.5, 6.5]]),
-    },
-    {
-        "id": "w_sw_esc",
-        "from": "switch.out",
-        "to": "esc.bat",
-        "awg": 26,
-        "kind": "power",
-        "slack_mm": 6.0,
-        "rotor_ok": ROTOR_OK,
-    },
-    {
-        "id": "w_esc_mfl",
-        "from": "esc.m1",
-        "to": "motor_fl.terminals",
-        "awg": 26,
-        "kind": "motor",
-        "slack_mm": 8.0,
-        "rotor_ok": ROTOR_OK,
-        "via": r3([[-21.0, P.POD_Y0 + 5.0, 9.5], [21.0, P.POD_Y0 + 5.0, 9.5], [23.0, P.WHEEL_YF, 6.5]]),
-    },
-    {
-        "id": "w_mfl_mrl",
-        "from": "esc.m1",
-        "to": "motor_rl.terminals",
-        "awg": 26,
-        "kind": "motor",
-        "slack_mm": 6.0,
-        "rotor_ok": ROTOR_OK,
-        "via": r3([[-21.0, P.POD_Y0 + 6.5, 9.5], [20.5, P.POD_Y0 + 6.5, 9.5], [20.5, P.WHEEL_YR, 13.0]]),
-    },
-    {
-        "id": "w_esc_mfr",
-        "from": "esc.m2",
-        "to": "motor_fr.terminals",
-        "awg": 26,
-        "kind": "motor",
-        "slack_mm": 6.0,
-        "rotor_ok": ROTOR_OK,
-    },
-    {
-        "id": "w_mfr_mrr",
-        "from": "esc.m2",
-        "to": "motor_rr.terminals",
-        "awg": 26,
-        "kind": "motor",
-        "slack_mm": 6.0,
-        "rotor_ok": ROTOR_OK,
-    },
-    {
-        "id": "w_esc_servo",
-        "from": "esc.wpn",
-        "to": "servo.signal",
-        "awg": 26,
-        "kind": "signal",
-        "slack_mm": 6.0,
-        "rotor_ok": ROTOR_OK,
-        "external": "as visible in the reference photo, the servo signal lead exits the right pod inner wall slot into the central channel to plug into the exposed CS07 servo [expires 2027-12-31]",
-    },
+    {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 10.0},
+    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 10.0},
+    *({"id": f"w_esc_{e}{t}", "from": f"esc.m{1 if s > 0 else 2}", "to": f"motor_{e}{t}.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0}
+      for s, t in SIDES for e, _ in ENDS),
+    {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0},
 ]
 
 spec = {
-    "name": "GNC",
-    "profile": "aws2025",
-    "robot_type": "lifter",
-    "locomotion": "wheeled",
+    "name": "gnc", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller",
+    "reference_copy": {"robot": "GNC", "source": "AWS wiki photo (reference/ref.png)"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
-    "can_run_inverted": False,
-    "reference": [{"image": "reference/ref.png", "mask": "reference/ref_mask.png", "view": "iso", "approximate": True}],
     "claims": [
         {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
-        {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0},
-    ],
-    "parts": parts,
-    "fasteners": fasteners,
-    "wires": wires,
-    "connections": connections,
-    "allow_overlap": allow_overlap,
+        {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
+    "reference": [{"image": "reference/ref.png", "mask": "reference/ref_mask.png", "view": "iso", "approximate": True}],
+    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "teardown": [{"parts": [f"motor_{e}{t}", f"wheel_{e}{t}"], "dir": [0, 0, 1],
+                  "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"} for _, t in SIDES for e, _ in ENDS],
+    "notes": "Generated by robots/gnc/make_spec.py from src/gnc/params.py.",
 }
-
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)
-print(f"wrote robots/gnc/spec.json: {len(parts)} parts, {len(fasteners)} fasteners")
+print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections")
