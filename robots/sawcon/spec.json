@@ -146,7 +146,7 @@
     ],
     "pivot": [
      0,
-     26.0,
+     25.6,
      27.3
     ],
     "min": -145.0,
@@ -190,7 +190,7 @@
     ],
     "pivot": [
      0,
-     16.661370550235972,
+     16.261370550235974,
      12.5
     ],
     "min": 0,
@@ -230,7 +230,7 @@
    "catalog": "nut_m3_alu",
    "at": [
     -14.55,
-    26.0,
+    25.6,
     27.3
    ],
    "rot": [
@@ -245,7 +245,7 @@
    "catalog": "nut_m3_alu",
    "at": [
     14.55,
-    26.0,
+    25.6,
     27.3
    ],
    "rot": [
@@ -420,7 +420,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -28.400000000000002,
+    -28.250000000000004,
     -37.2,
     12.0
    ],
@@ -568,7 +568,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    28.400000000000002,
+    28.250000000000004,
     -37.2,
     12.0
    ],
@@ -717,7 +717,7 @@
    "catalog": "servo_cs07",
    "at": [
     21.75,
-    11.161370550235972,
+    10.761370550235974,
     12.5
    ],
    "rot": [
@@ -732,7 +732,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -22.0,
+    -27.0,
     -16.0,
     9.25
    ],
@@ -749,7 +749,7 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    24.6,
+    25.5,
     -22.4,
     6.75
    ],
@@ -766,8 +766,8 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    28.5,
-    -8.4,
+    29.4,
+    -7.3,
     6.25
    ],
    "rot": [
@@ -979,11 +979,11 @@
   },
   {
    "id": "f_plough_l",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "at": [
     -21.6,
-    48.8565,
-    6.4
+    48.3841,
+    7.2
    ],
    "dir": [
     -0.0,
@@ -997,7 +997,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1009,7 +1009,7 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 2.5,
-    "thread_depth": 7.5
+    "thread_depth": 9.5
    },
    "tool": "hex2",
    "removable": true
@@ -1164,11 +1164,11 @@
   },
   {
    "id": "f_plough_r",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "at": [
     21.6,
-    48.8565,
-    6.4
+    48.3841,
+    7.2
    ],
    "dir": [
     -0.0,
@@ -1182,7 +1182,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1194,7 +1194,7 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 2.5,
-    "thread_depth": 7.5
+    "thread_depth": 9.5
    },
    "tool": "hex2",
    "removable": true
@@ -1417,9 +1417,9 @@
   },
   {
    "id": "f_blade_1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
-    -10.23,
+    -9.23,
     -42.2322,
     39.7678
    ],
@@ -1436,7 +1436,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1446,52 +1446,16 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.0
+    "grip": 4.0
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_blade_2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
-    -10.23,
-    -45.7678,
-    39.7678
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "blade_cap",
-    "blade"
-   ],
-   "threads_into": "wm_bell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 5.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "f_blade_3",
-   "designation": "M2x8",
-   "at": [
-    -10.23,
+    -9.23,
     -45.7678,
     36.2322
    ],
@@ -1508,7 +1472,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1518,43 +1482,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.0
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "f_blade_4",
-   "designation": "M2x8",
-   "at": [
-    -10.23,
-    -42.2322,
-    36.2322
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "blade_cap",
-    "blade"
-   ],
-   "threads_into": "wm_bell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 5.0
+    "grip": 4.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1591,7 +1519,19 @@
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     11.0,
+     1.5,
+     9.0
+    ],
+    [
+     -11.0,
+     1.5,
+     9.0
+    ]
+   ]
   },
   {
    "id": "w_mr",
@@ -1762,8 +1702,8 @@
   {
    "a": "nut_l",
    "b": "pivot_stud",
-   "method": "screw",
-   "reason": "nut threaded on the end of the pivot stud, clamps against the ear"
+   "method": "interlock",
+   "reason": "nut threaded on the end of the pivot stud and locked with thread glue, clamps against the ear"
   },
   {
    "a": "motor_l",
@@ -1814,8 +1754,8 @@
   {
    "a": "nut_r",
    "b": "pivot_stud",
-   "method": "screw",
-   "reason": "nut threaded on the end of the pivot stud, clamps against the ear"
+   "method": "interlock",
+   "reason": "nut threaded on the end of the pivot stud and locked with thread glue, clamps against the ear"
   },
   {
    "a": "motor_r",
@@ -1863,7 +1803,7 @@
    "part": "arm",
    "near": [
     4.25,
-    22.97062324335306,
+    22.57062324335306,
     19.895752808942206
    ],
    "r_mm": 2.5,
@@ -1873,7 +1813,7 @@
    "part": "arm",
    "near": [
     4.25,
-    25.68571870170279,
+    25.28571870170279,
     19.306175679592364
    ],
    "r_mm": 2.5,
@@ -1883,7 +1823,7 @@
    "part": "arm",
    "near": [
     4.25,
-    28.438721122925134,
+    28.038721122925136,
     19.680771739565827
    ],
    "r_mm": 2.5,
@@ -1893,7 +1833,7 @@
    "part": "arm",
    "near": [
     4.25,
-    30.897577785032155,
+    30.497577785032156,
     20.974359175580744
    ],
    "r_mm": 2.5,
@@ -1903,7 +1843,7 @@
    "part": "arm",
    "near": [
     4.25,
-    32.76571428571428,
+    32.36571428571429,
     23.030912251536442
    ],
    "r_mm": 2.5,
@@ -1913,7 +1853,7 @@
    "part": "arm",
    "near": [
     4.25,
-    33.81780579223088,
+    33.41780579223088,
     25.60238031498179
    ],
    "r_mm": 2.5,
@@ -1923,7 +1863,7 @@
    "part": "arm",
    "near": [
     4.25,
-    33.926954541679095,
+    33.526954541679096,
     28.37860636663854
    ],
    "r_mm": 2.5,
@@ -1933,7 +1873,7 @@
    "part": "arm",
    "near": [
     4.25,
-    33.07999558401149,
+    32.67999558401149,
     31.02473657194408
    ],
    "r_mm": 2.5,
@@ -1943,7 +1883,7 @@
    "part": "arm",
    "near": [
     4.25,
-    31.379084669305747,
+    30.97908466930575,
     33.221608575415964
    ],
    "r_mm": 2.5,
@@ -1953,7 +1893,7 @@
    "part": "arm",
    "near": [
     4.25,
-    29.02937675664694,
+    28.62937675664694,
     34.704247191057796
    ],
    "r_mm": 2.5,
@@ -1963,7 +1903,7 @@
    "part": "arm",
    "near": [
     4.25,
-    26.31428129829721,
+    25.91428129829721,
     35.29382432040764
    ],
    "r_mm": 2.5,
@@ -1973,7 +1913,7 @@
    "part": "arm",
    "near": [
     4.25,
-    23.561278877074866,
+    23.161278877074867,
     34.919228260434174
    ],
    "r_mm": 2.5,
@@ -1983,7 +1923,7 @@
    "part": "arm",
    "near": [
     4.25,
-    21.102422214967845,
+    20.702422214967847,
     33.62564082441926
    ],
    "r_mm": 2.5,
@@ -1993,7 +1933,7 @@
    "part": "arm",
    "near": [
     4.25,
-    19.234285714285715,
+    18.834285714285716,
     31.56908774846356
    ],
    "r_mm": 2.5,
@@ -2003,7 +1943,7 @@
    "part": "arm",
    "near": [
     4.25,
-    18.182194207769122,
+    17.782194207769123,
     28.99761968501821
    ],
    "r_mm": 2.5,
@@ -2013,7 +1953,7 @@
    "part": "arm",
    "near": [
     4.25,
-    18.073045458320905,
+    17.673045458320907,
     26.221393633361462
    ],
    "r_mm": 2.5,
@@ -2023,7 +1963,7 @@
    "part": "arm",
    "near": [
     4.25,
-    18.920004415988505,
+    18.520004415988506,
     23.57526342805592
    ],
    "r_mm": 2.5,
@@ -2033,7 +1973,7 @@
    "part": "arm",
    "near": [
     4.25,
-    20.620915330694256,
+    20.220915330694258,
     21.378391424584034
    ],
    "r_mm": 2.5,

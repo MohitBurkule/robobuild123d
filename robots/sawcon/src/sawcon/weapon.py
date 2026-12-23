@@ -29,7 +29,7 @@ def build_arm():
     x0, x1 = P.ARM_X
     py, pz, hy, hz = P.PIVOT_Y, P.PIVOT_Z, P.HUB_Y, P.HUB_Z
     root = P.GEAR_M * P.ARM_TEETH / 2 - 1.25 * P.GEAR_M
-    beam = slab_x(P.ARM_TOP + [(py, pz + root)] + [(py, pz - root)] + P.ARM_BOTTOM, x0, x1)
+    beam = slab_x(P.ARM_TOP + [(py, pz + root), (py, pz), (py - root / 2, pz - root / 2)] + P.ARM_BOTTOM, x0, x1)
     arm = beam + rod_x(P.HEAD_R, x0, P.HEAD_X1, hy, hz)
     arm = blend(arm, 3.0, lambda c: math.hypot(c.Y - hy, c.Z - hz) < P.HEAD_R + 1 and c.X < x1)
     window = slab_x(P.ARM_WINDOW, x0 - 1, x1 - P.ARM_WEB, fillet=P.ROOT_R)
@@ -51,22 +51,43 @@ def build_stud():
     return rod_x(P.PIN_R, -P.PIN_END, P.PIN_END, P.PIVOT_Y, P.PIVOT_Z)
 
 
+def blade_plan():
+    """Blade outline round the spin axis: the photo's loop with a tab from its front rim to the hub.
+
+    The tab's half-width and direction are solved so the mass centre lands on the spin axis."""
+    from scipy.optimize import least_squares
+    from shapely.geometry import LineString, Point, Polygon, box
+
+    pts = [(a + P.BLADE_SHIFT[0], b + P.BLADE_SHIFT[1]) for a, b in P.BLADE_OUT]
+    raw = Polygon(pts)
+    out = raw.buffer(-P.BLADE_ROUND).buffer(P.BLADE_ROUND) | (raw & Point(pts[P.BLADE_TOOTH]).buffer(P.BLADE_RIM))
+    rear = box(-P.FAR, -P.FAR, P.BLADE_REAR_Y, P.FAR)
+    window = out.buffer(-P.BLADE_RIM) | (out.buffer(-P.BLADE_RIM_REAR) & rear)
+
+    def plan(v):
+        half, ang = v
+        tab = LineString([(0, 0), (P.FAR * math.cos(ang), P.FAR * math.sin(ang))]).buffer(half)
+        return out - (window - tab).buffer(-P.BLADE_BLEND).buffer(P.BLADE_BLEND)
+
+    def off(v):
+        c = plan(v).centroid
+        return c.x, c.y
+    fit = least_squares(off, P.BLADE_TAB_GUESS, bounds=P.BLADE_TAB_RANGE, diff_step=1e-3)
+    if math.hypot(*fit.fun) > P.BLADE_BALANCE:
+        raise ValueError(f"blade does not balance: mass centre {math.hypot(*fit.fun):.3f} mm off the axis")
+    return plan(fit.x), fit.x
+
+
 def build_blade():
-    """Loop of 3 mm steel; built with its origin on the spin axis."""
-    from shapely.geometry import LineString, Point, Polygon
+    """3 mm steel plate; built with its origin on the spin axis, then moved there."""
+    shape, _ = blade_plan()
+    shape = shape.simplify(P.BLADE_TOL)
 
-    out = Polygon(P.BLADE_OUT).buffer(-P.BLADE_ROUND).buffer(P.BLADE_ROUND)
-    tooth = Polygon(P.BLADE_OUT) & Point(P.BLADE_OUT[12]).buffer(P.BLADE_RIM)
-    ring = (out | tooth) - out.buffer(-P.BLADE_RIM)
-    tab = LineString([(0, 0), P.BLADE_TAB]).buffer(P.CAP_R) & out
-    shape = (ring | tab).buffer(P.BLADE_BLEND).buffer(-2 * P.BLADE_BLEND + P.BLADE_BLEND) | tooth
-    shape = shape.simplify(P.SEAT_GAP)
-
-    def face(ring_):
-        return bd.Face(bd.Wire.make_polygon([bd.Vector(0, a, b) for a, b in list(ring_.coords)[:-1]], close=True))
+    def face(ring):
+        return bd.Face(bd.Wire.make_polygon([bd.Vector(0, a, b) for a, b in list(ring.coords)[:-1]], close=True))
     body = bd.Solid.extrude(face(shape.exterior), bd.Vector(P.BLADE_T, 0, 0))
-    for hole in shape.interiors:
-        body = body - bd.Solid.extrude(face(hole), bd.Vector(P.BLADE_T, 0, 0))
+    for window in shape.interiors:
+        body = body - bd.Solid.extrude(face(window), bd.Vector(P.BLADE_T, 0, 0))
     return solid(body - rod_x(P.WM_SHAFT_R, -1, P.BLADE_T + 1, 0, 0)).moved(bd.Location((P.BLADE_X0, P.HUB_Y, P.HUB_Z)))
 
 

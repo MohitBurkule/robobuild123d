@@ -37,7 +37,8 @@ def _room(side):
     room = span(_sx(side, P.SLOT_X + P.WALL, P.IN_X), (P.IN_REAR, P.IN_FRONT), up)
     room = room + span(_sx(side, P.CHANNEL_X + P.WALL, P.SLOT_X + P.WALL + 1), (P.CROSS_Y[0] + P.WALL, P.IN_FRONT), up)
     for x, y in P.LID_SCREWS:
-        room = room - _post(side, x, y, P.Z_FLOOR, P.Z_DECK + 1)
+        if y > P.REAR_Y:                     # the rear posts stand outside the back wall
+            room = room - _post(side, x, y, P.Z_FLOOR, P.Z_DECK + 1)
     return room
 
 
@@ -137,7 +138,8 @@ def _ears():
     out = None
     for s in SIDES:
         x = _sx(s, P.CHANNEL_X, P.CHANNEL_X + P.EAR_T)
-        ear = rod_x(P.EAR_R, *x, P.PIVOT_Y, P.PIVOT_Z) + span(x, (P.PIVOT_Y - P.EAR_R, P.Y_FRONT), (P.Z_DECK - P.EAR_FOOT, P.PIVOT_Z - P.EAR_R / 2))
+        ear = rod_x(P.EAR_R, *x, P.PIVOT_Y, P.PIVOT_Z) + span(x, (P.PIVOT_Y - P.EAR_R, P.Y_FRONT), (P.EAR_LEDGE_Z, P.PIVOT_Z - P.EAR_R / 2))
+        ear = ear & span((-P.FAR, P.FAR), (0, P.Y_FRONT), (P.EAR_LEDGE_Z, P.FAR))
         out = ear if out is None else out + ear
     return out
 
@@ -213,6 +215,8 @@ def build_lid(side):
         lid = lid + rod_z(P.LUG_R, side * x, y, P.Z_DECK, P.Z_TOP)
     if side < 0:
         lid = lid - span(*P.LINK_SLOT, (0, P.FAR))
+        for s in SIDES:
+            lid = lid - rod_z(P.DRIVER_R, P.SWITCH_AT[0], P.SWITCH_AT[1] + s * P.SWITCH_PITCH, 0, P.FAR)
     lid = round_inside_corners(solid(lid), P.LID_CORNER_R)
     for s, x, y, z in _pads():
         if s == side:
@@ -278,8 +282,8 @@ def _with_wings(plate, pts, n):
          start + out2 * (reach - P.PLOUGH_TIP_CUT) + along * cut(flat + reach - P.PLOUGH_TIP_CUT)[0]]
     wing = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(p, close=True)), n2 * -t)
     # trim the bend to the sloping edges
-    far = P.FAR
-    keep_pts = [a + along * lo0, b, b + (along * (hi1 - hi0) + out * flat), a + along * lo1 + out * flat]
+    far, run = P.FAR, arc * math.sin(ang)
+    keep_pts = [a + along * lo0, b, b + (along * (hi1 - hi0) + out * run), a + along * lo1 + out * run]
     prism = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon([q + n * far for q in keep_pts], close=True)), n * (-2 * far))
     wing = wing + (bend & prism)
     whole = plate + wing + wing.mirror(bd.Plane.YZ)

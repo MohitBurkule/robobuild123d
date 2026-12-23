@@ -119,7 +119,7 @@ def _connections():
     ]
     for s in SIDE:
         c += [(f"lid_{s}", "tub", "screw", "four M2 screws clamp the lid on the pod rim; its ribs press the parts below down"),
-              (f"nut_{s}", "pivot_stud", "screw", "nut threaded on the end of the pivot stud, clamps against the ear"),
+              (f"nut_{s}", "pivot_stud", "interlock", "nut threaded on the end of the pivot stud and locked with thread glue, clamps against the ear"),
               (f"motor_{s}", "tub", "interlock", "gearmotor drops into a snug cradle and is pressed down by two lid ribs"),
               (f"hub_rear_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque"),
               (f"hub_front_{s}", f"axle_{s}", "shaft", "front hub turns free on its headed axle"),
@@ -140,7 +140,7 @@ def _wires():
         w("w_bat_sw", "battery.xt30", "switch.in", "power"),
         w("w_sw_rx", "switch.out", "rx.bat", "power"),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power"),
-        w("w_ml", "rx.m2", "motor_l.terminals", "motor"),
+        w("w_ml", "rx.m2", "motor_l.terminals", "motor", via=P.CROSS_VIA),
         w("w_mr", "rx.m1", "motor_r.terminals", "motor"),
         w("w_servo", "rx.wpn", "servo.signal", "signal"),
         w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal"),

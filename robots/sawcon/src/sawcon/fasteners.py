@@ -37,7 +37,7 @@ def table():
         out += [Screw(f"f_lid_{tag}{i}", "M2x8", (s * x, y, P.Z_TOP), (0, 0, -1), (f"lid_{tag}",), "tub", P.LID_T)
                 for i, (x, y) in enumerate(P.LID_SCREWS, 1)]
         x, z = P.PLOUGH_SCREW
-        out.append(Screw(f"f_plough_{tag}", "M3x8", (s * x, P.plough_y(z), z), tuple(-v for v in P.PLOUGH_N), ("plough",), "tub", P.PLOUGH_T, "hex2"))
+        out.append(Screw(f"f_plough_{tag}", "M3x10", (s * x, P.plough_y(z), z), tuple(-v for v in P.PLOUGH_N), ("plough",), "tub", P.PLOUGH_T, "hex2"))
     x, y, z = P.SWITCH_AT
     out += [Screw(f"f_switch_{i}", "M2x6", (x, y + d, z + P.SWITCH_EAR_Z), (0, 0, -1), ("switch",), "tub", P.SWITCH_EAR_T,
                   reason="both ears lie flat on their posts under the heads; the side faces only locate the switch")
