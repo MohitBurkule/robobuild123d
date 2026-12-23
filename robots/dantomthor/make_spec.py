@@ -96,6 +96,7 @@ parts += [
 ]
 for i, s in enumerate((1, -1)):
     screw(f"scr_servo_{i}", "M2", P.SERVO_SCREW_L, [-P.CHEEK_OUT - P.SERVO_EAR_T, P.SERVO_Y + s * P.SERVO_HOLE, P.SERVO_AXIS_Z], [1, 0, 0], ["servo"], "mount", P.SERVO_EAR_T, "hex1.3", "button", P.M2_TAP)
+    fasteners[-1]["access_before"] = ["shell"]   # the servo is only reached with the shell off
     screw(f"scr_switch_{i}", "M2", P.SWITCH_SCREW_L, [P.SW_X + s * P.SW_HOLE, P.SW_Y, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"], "base", P.SW_FLANGE_T, "hex1.3", "button", P.M2_TAP,
           "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only")
 for i, (x, y) in enumerate(P.MOUNT_SCREWS):

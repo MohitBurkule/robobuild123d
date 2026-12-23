@@ -1191,7 +1191,10 @@
     "grip": 2.5,
     "pilot_d": 1.6
    },
-   "reason": "thread-forming screw into the print, at least two diameters deep"
+   "reason": "thread-forming screw into the print, at least two diameters deep",
+   "access_before": [
+    "shell"
+   ]
   },
   {
    "id": "scr_switch_0",
@@ -1263,7 +1266,10 @@
     "grip": 2.5,
     "pilot_d": 1.6
    },
-   "reason": "thread-forming screw into the print, at least two diameters deep"
+   "reason": "thread-forming screw into the print, at least two diameters deep",
+   "access_before": [
+    "shell"
+   ]
   },
   {
    "id": "scr_switch_1",
