@@ -45,33 +45,6 @@
  ],
  "parts": [
   {
-   "id": "shell",
-   "kind": "structure",
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "material": "petg",
-   "process": "fdm",
-   "solid_fraction": 1.0,
-   "print_orientation": "+y",
-   "color": "#8f9196",
-   "label": "silver body, rounded cone sides and rolled heel, printed standing on the heel",
-   "shape": {
-    "type": "model",
-    "file": "src/build_slipper.py",
-    "params": {
-     "part": "shell"
-    }
-   }
-  },
-  {
    "id": "tray",
    "kind": "structure",
    "at": [
@@ -95,6 +68,33 @@
     "file": "src/build_slipper.py",
     "params": {
      "part": "tray"
+    }
+   }
+  },
+  {
+   "id": "shell",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+y",
+   "color": "#8f9196",
+   "label": "silver body, rounded cone sides and rolled heel, printed standing on the heel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "shell"
     }
    }
   },
@@ -169,10 +169,10 @@
    "material": "petg",
    "process": "fdm",
    "solid_fraction": 1.0,
-   "print_orientation": "-z",
+   "print_orientation": "-x",
    "color": "#ecebe4",
    "serviceable": true,
-   "label": "white cover over motors, battery and ESC",
+   "label": "white cover over motors, battery, ESC and switch",
    "shape": {
     "type": "model",
     "file": "src/build_slipper.py",
@@ -390,16 +390,16 @@
    "kind": "nut",
    "catalog": "nut_m3_thin",
    "at": [
-    13.0,
+    12.4,
     32.722,
     5.656
    ],
    "rot": [
-    -25.91975190374735,
-    0.0,
-    0.0
+    -22.82565831702669,
+    12.624230325950546,
+    27.441631800888164
    ],
-   "retained": "press_fit",
+   "retained": "adhesive",
    "parent": "flap",
    "rotates_with": "flap"
   },
@@ -408,16 +408,16 @@
    "kind": "nut",
    "catalog": "nut_m3_thin",
    "at": [
-    -13.0,
+    -12.4,
     32.722,
     5.656
    ],
    "rot": [
-    -25.91975190374735,
-    0.0,
-    0.0
+    -22.82565831702669,
+    12.624230325950546,
+    27.441631800888164
    ],
-   "retained": "press_fit",
+   "retained": "adhesive",
    "parent": "flap",
    "rotates_with": "flap"
   },
@@ -656,8 +656,8 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    9.0,
-    12.65,
+    7.5,
+    13.35,
     7.65
    ],
    "rot": [
@@ -721,8 +721,8 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    27.0,
-    12.0,
+    25.4,
+    14.6,
     1.8
    ],
    "dir": [
@@ -760,8 +760,8 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    25.5,
-    24.0,
+    25.4,
+    24.2,
     1.8
    ],
    "dir": [
@@ -877,8 +877,8 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -27.0,
-    12.0,
+    -25.4,
+    14.6,
     1.8
    ],
    "dir": [
@@ -916,8 +916,8 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -25.5,
-    24.0,
+    -25.4,
+    24.2,
     1.8
    ],
    "dir": [
@@ -1073,7 +1073,7 @@
    "material": "steel",
    "at": [
     19.0,
-    -28.5,
+    -28.55,
     1.8
    ],
    "dir": [
@@ -1237,7 +1237,7 @@
    "material": "steel",
    "at": [
     19.0,
-    -28.5,
+    -28.55,
     22.5
    ],
    "dir": [
@@ -1357,9 +1357,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    18.4,
-    31.4663,
-    9.9354
+    18.1,
+    32.0059,
+    9.6731
    ],
    "dir": [
     0.0,
@@ -1396,9 +1396,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -18.4,
-    31.4663,
-    9.9354
+    -18.1,
+    32.0059,
+    9.6731
    ],
    "dir": [
     0.0,
@@ -1435,7 +1435,7 @@
    "designation": "M3x4",
    "material": "steel",
    "at": [
-    13.0,
+    12.4,
     34.1645,
     8.6241
    ],
@@ -1481,7 +1481,7 @@
    "designation": "M3x4",
    "material": "steel",
    "at": [
-    -13.0,
+    -12.4,
     34.1645,
     8.6241
    ],
@@ -1599,8 +1599,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    16.5,
-    12.65,
+    15.0,
+    13.35,
     5.4
    ],
    "dir": [
@@ -1635,8 +1635,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    1.5,
-    12.65,
+    0.0,
+    13.35,
     5.4
    ],
    "dir": [
@@ -1719,12 +1719,12 @@
    "via": [
     [
      21.0,
-     -4.0,
+     5.8,
      17.75
     ],
     [
      2.2,
-     -4.0,
+     5.8,
      17.75
     ],
     [
@@ -1769,16 +1769,14 @@
   {
    "a": "nut_big_r",
    "b": "strip",
-   "method": "press_fit",
-   "reason": "hex nut pressed into its pocket in the strip and pulled in by the screw",
-   "interference_mm": 0.05
+   "method": "glue",
+   "reason": "nut tacked to its flat seat with epoxy and clamped by the screw, thread locked"
   },
   {
    "a": "nut_big_l",
    "b": "strip",
-   "method": "press_fit",
-   "reason": "hex nut pressed into its pocket in the strip and pulled in by the screw",
-   "interference_mm": 0.05
+   "method": "glue",
+   "reason": "nut tacked to its flat seat with epoxy and clamped by the screw, thread locked"
   },
   {
    "a": "hinge_pin",

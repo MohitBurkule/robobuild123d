@@ -3,6 +3,8 @@ import json
 import os
 import sys
 
+from scipy.spatial.transform import Rotation
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from slipper import params as P  # noqa: E402
@@ -13,6 +15,8 @@ SHEET = {"material": "aluminium", "process": "laser", "secondary_ops": ["counter
 O = [0.0, 0.0, 0.0]
 AXIS_X = [1.0, 0.0, 0.0]
 FLAP_DOWN = [0.0, *(P.on_flap(0, -1)[i] - P.on_flap(0, 0)[i] for i in (0, 1))]
+# a corner of the nut points up the flap, so its flats stand beside the walls of its seat
+NUT_ROT = Rotation.from_euler("zx", [30.0, -P.SLOPE], degrees=True).as_euler("xyz", degrees=True)
 FLAP = {"parent": "flap", "rotates_with": "flap"}
 
 
@@ -60,12 +64,12 @@ UP, DOWN = [0, 0, 1], [0, 0, -1]
 
 # ------------------------------------------------------------------------------------------------ body
 parts += [
+    made("tray", "structure", **PRINT, print_orientation="+z", color=P.WHITE, label="white block inside: motors, battery, ESC, servo, switch"),
     made("shell", "structure", **PRINT, print_orientation="+y", color=P.SILVER,
          label="silver body, rounded cone sides and rolled heel, printed standing on the heel"),
-    made("tray", "structure", **PRINT, print_orientation="+z", color=P.WHITE, label="white block inside: motors, battery, ESC, servo, switch"),
     made("floor", "structure", "floor_plate", **SHEET, color=P.ALU, label="1.5 mm perforated aluminium floor"),
     made("toe", "wedge", **PRINT, print_orientation="+z", color=P.SILVER, label="toe: front edge that slides on the arena floor"),
-    made("strap", "structure", **PRINT, print_orientation="-z", color=P.WHITE, serviceable=True, label="white cover over motors, battery and ESC"),
+    made("strap", "structure", **PRINT, print_orientation="-x", color=P.WHITE, serviceable=True, label="white cover over motors, battery, ESC and switch"),
     made("foam", "other", material="rubber", process="molded", color=P.BLACK, label="black foam rubber bar on the heel"),
     made("hinge_pin", "pin", "pin", material="steel", process="cots", stock="2 mm steel rod", color=P.STEEL, retained="press_fit", label="hinge pin"),
     made("flap", "weapon", **SHEET, color=P.GREY, joint=hinge([0, P.PIN_Y, P.PIN_Z], P.FLAP_TRAVEL), rotates_with="flap",
@@ -99,8 +103,8 @@ for x, u, _, clear in G.flap_screws():
     size, n, cid, length = "M3", "big", "nut_m3_thin", P.BIG_L
     af, m = G.NUT[clear]
     nut_n = -P.FLAP_T - P.STRIP_T + m / 2
-    parts.append(cots(f"nut_{n}_{s}", "nut", cid, [x, *P.on_flap(u, nut_n)], [-P.SLOPE, 0, 0], retained="press_fit", **FLAP))
-    hold(f"nut_{n}_{s}", "strip", "press_fit", "hex nut pressed into its pocket in the strip and pulled in by the screw", interference_mm=0.05)
+    parts.append(cots(f"nut_{n}_{s}", "nut", cid, [x, *P.on_flap(u, nut_n)], NUT_ROT, retained="adhesive", **FLAP))
+    hold(f"nut_{n}_{s}", "strip", "glue", "nut tacked to its flat seat with epoxy and clamped by the screw, thread locked")
     screw(f"scr_{n}_{s}", size, length, at, FLAP_DOWN, ["flap", "strip"], f"nut_{n}_{s}", P.FLAP_T + P.STRIP_T - m,
           tool="hex2", thread_lock="loctite 243",
           access_before=["shell", "toe", "floor", "tray", "strap"])
@@ -165,7 +169,7 @@ wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
 to_motors = [[P.BAT_X + P.BAT_W / 3, BACK, OVER], [P.BAT_X0 + 2.0, BACK, OVER], [2.0, P.MOTOR_FRONT + 1.0, OVER - 1.0]]
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26, to_motors)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26,
-     [[P.BAT_X + P.BAT_W / 3, P.STRAP_END_Y, OVER], [MID, P.STRAP_END_Y, OVER], [MID, BACK, OVER - 1.0], [0.0, P.MOTOR_FRONT + 1.0, OVER - 1.0]])
+     [[P.BAT_X + P.BAT_W / 3, P.BAT_Y + P.BAT_L / 2, OVER], [MID, P.BAT_Y + P.BAT_L / 2, OVER], [MID, BACK, OVER - 1.0], [0.0, P.MOTOR_FRONT + 1.0, OVER - 1.0]])
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [to_motors[0], [MID, P.WHEEL_CLEAR_Y - 1.0, OVER + 1.0], [0.0, P.MOTOR_FRONT + 1.2, P.STRAP_Z + 2.5]])
 
 old = json.load(open(os.path.join(HERE, "spec.json")))

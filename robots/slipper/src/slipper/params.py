@@ -28,15 +28,16 @@ TOE_HW, HEEL_HW = 27.0, 39.5       # half width in plan: the body tapers to the 
 TOE_Z = 1.9                        # top of the toe edge
 SLOPE = math.degrees(math.atan(0.486))
 HEEL_R = 16.0                      # radius of the rounded shoulders at the heel, shrinks to nothing at the toe
-HEEL_Y, HEEL_BACK_Z = -40.0, 30.0  # the slope rolls over into the heel here; top of the flat rear face
+ROLL_HEEL = 9.0                    # radius of the rolled heel in side view
 FLAP_HW = 21.0
 FLAP_END_Y = 41.0                  # front edge of the flap
 WIN_X, WIN_PITCH = (6.8, 15.3), 12.6  # window columns either side of the centre strip, row pitch
 WIN_W, WIN_L, WIN_R = 4.4, 8.4, 0.4
 WIN_ROWS, WIN_FIRST = 5, 17.0      # rows, front edge of the flap to the first row
-BIG_X, BIG_U = 13.0, 7.6           # two large slotted screws, distance from the front edge
-SMALL_X, SMALL_U = 18.4, 10.6      # two small screws
-FOAM_R, FOAM_HW = 5.2, 32.0        # black foam bar behind the hinge
+BIG_X, BIG_U = 12.4, 7.6           # two large slotted screws, distance from the front edge
+SMALL_X, SMALL_U = 18.1, 10.0      # two small screws
+FOAM_R, FOAM_HW, FOAM_Y = 5.2, 32.0, -45.0  # black foam bar behind the hinge
+FOAM_RISE = 0.6                    # its axis over the crown of the heel
 
 # ------------------------------------------------------------------------------------------------ walls and fits
 WALL = 1.8
@@ -64,6 +65,10 @@ def half_width(y):
     return HEEL_HW + (TOE_HW - HEEL_HW) * (y - REAR_Y) / LENGTH
 
 
+HEEL_CY = REAR_Y + ROLL_HEEL       # axis of the rolled heel: it touches the slope and the rear face
+HEEL_CZ = top(HEEL_CY) - ROLL_HEEL / math.cos(math.radians(SLOPE))
+FOAM_BOTTOM = HEEL_CZ + math.sqrt(ROLL_HEEL ** 2 - (FOAM_Y - FOAM_R - HEEL_CY) ** 2) + 1.8   # no feather edge at the back
+
 HINGE_Y = -36.0                    # hinge line, measured on the top face
 
 
@@ -74,13 +79,14 @@ def on_flap(u, n=0.0):
 
 
 FLAP_END = (FLAP_END_Y - HINGE_Y) / math.cos(math.radians(SLOPE))
-FLAP_START = -2.0
+FLAP_START = -1.4
 SLOT_HW = FLAP_HW + 1.2
-SLOT_BACK = FLAP_START - 1.6
+SLOT_BACK = FLAP_START - 2.8
+SLOT_R = 0.6                       # rounded rear corners of the slot, clear of the hinge bar
 
 # ------------------------------------------------------------------------------------------------ hinge
 PIN_R, PIN_N = 1.0, -3.9           # steel pin, depth under the flap's top face
-HINGE_BLOCK = (-1.6, 8.2)          # printed hinge bar along the flap
+HINGE_BLOCK = (-3.0, 8.2)          # printed hinge bar along the flap
 HINGE_BLOCK_T = 5.4
 HINGE_SCREW_X, HINGE_SCREW_U = 15.0, 5.0
 LUG_T = 4.0                        # shell rib that carries the pin
@@ -119,6 +125,9 @@ WHEEL_GAP = 1.6                    # floor slot round the wheel
 BASE_T = 1.0
 BASE_Z = FLOOR_Z + BASE_T
 RIB = 1.4
+SIDE_RIB = 1.2                     # wall outside the ESC
+TWO_FEET = 2 * BLEND + 0.1          # gap between two walls with a fillet at each foot
+TOE_ROOM = 1.15                    # base left in front of a wall, for the fillet at its foot
 POST = 6.2                         # square screw posts
 STRAP_T = 1.6
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
@@ -132,10 +141,15 @@ ESC_STOP = 3.0                     # low stop behind the ESC, under its wires
 ESC_X, ESC_Y, ESC_Z = ESC_X0 + ESC_H / 2, BAT_Y0 + ESC_L / 2, BASE_Z + LIFT + ESC_W / 2
 ESC_TOP = ESC_Z + ESC_W / 2
 STRAP_Z = ESC_TOP + FIT
-STRAP_END_Y = -4.0
-STRAP_SCREWS = ((19.0, -46.6), (-19.0, -46.6), (19.0, -28.5))
+WING_X = -5.0                      # left edge of the cover ahead of the horn
+COVER_N = -FLAP_T - 0.9            # top of the sloped cover under the flap
+COVER_END_Y = 15.6
 STRAP_REAR = -49.8
 MOTOR_FRONT, MOTOR_REAR = AXLE_Y + MOTOR_W / 2 + POCKET, AXLE_Y - MOTOR_W / 2 - POCKET
+ESC_PAD = ESC_H - 2 * BLEND        # pad under the ESC, clear of the rounded corners
+STRAP_POST_Z = STRAP_Z - FIT / 3   # posts end a hair under the strap, so its screws pull it down
+POST_X = 19.0
+STRAP_SCREWS = ((POST_X, -46.6), (-POST_X, -46.6), (POST_X, MOTOR_FRONT + POST / 2))
 
 # ------------------------------------------------------------------------------------------------ servo and horn
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)     # L includes the ears
@@ -168,10 +182,11 @@ FLAP_TRAVEL = float(math.floor(flap_angle(HORN_TRAVEL) - flap_angle(0)))
 ROLL_Y, ROLL_Z = on_flap(AXIS_U + HORN_R * math.cos(math.radians(HORN_REST)), AXIS_N + HORN_R * math.sin(math.radians(HORN_REST)))
 
 # ------------------------------------------------------------------------------------------------ switch
+CRADLE_Z = AXLE_Z + MOTOR_H / 4     # cradles hold the motors to above mid height
 SW_L, SW_W, _ = size(SWITCH_ID)
-SW_X = 9.0
+SW_X = 7.5
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS, SW_BODY_L, SW_HOLE = 1.75, 0.5, 5.45, 5.75, 10.6, 7.5   # CAT
-SW_CLEAR = 0.4
+SW_CLEAR = 1.1                     # round the flange: leaves room for the rounded corner of its seat
 SW_Y = BAT_Y + BAT_L / 2 + POCKET + RIB + WALL + SW_CLEAR + SW_W / 2       # its block shares the battery's front wall
 SW_Z = FLOOR_Z0 + 0.4 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
@@ -181,19 +196,22 @@ SW_BLOCK_Z = SW_SEAT + 7.2
 M2_CLEAR, M2_TAP = 2.4, 1.6
 CSK_R = 2.3                       # M2 countersunk head
 M3_CLEAR, M3_CSK_R = 3.4, 3.2
-TRAY_SCREWS = ((19.0, -46.6), (-19.0, -46.6), (19.0, -28.5),
-               (EAR_X0 - EAR_POST_T / 2, on_flap(SERVO_U + SERVO_HOLE, AXIS_N)[0]))   # the last one under the front servo post
+M2_SHEET, M3_SHEET = 3.6, 5.4      # wider holes in the 1 mm flap, so its countersinks keep a flat rim
+TRAY_SCREWS = (*STRAP_SCREWS, (EAR_X0 - EAR_POST_T / 2, on_flap(SERVO_U + SERVO_HOLE, AXIS_N)[0]))   # the last one under the front servo post
 SHELL_REAR = 8.0, -47.2            # columns on the rear wall
-SHELL_MID_Y, SHELL_FRONT_Y = 12.0, 24.0
+SHELL_MID_Y = 14.6
 COLUMN = 6.4
 COLUMN_TOP = FLOOR_Z + 8.6
 TOE_BACK = 27.4                    # joint between shell and toe
+SHELL_FRONT_Y = TOE_BACK - COLUMN / 2
+ARM_X = SLOT_HW + COLUMN / 2       # screw line in the shell's arms
 TOE_SCREWS = (24.6, 31.4)
 FLOOR_SCREW_L = 8.0
 
 STRIP_U = (FLAP_END - 13.4, FLAP_END - 3.9)   # white strip under the front of the flap
 STRIP_T, STRIP_HW = 3.2, 20.6     # thickness at the big screws, head side to nut face
 STRIP_ROOM = 1.0
+NUT_ROOM = BLEND + FIT / 3          # flat seat round the nut
 STRIP_Z = FLOOR_Z + 0.4             # flat underside of the strip
 
 SILVER, ALU, WHITE, BLACK, STEEL, GREY = "#8f9196", "#b4b6ba", "#ecebe4", "#1b1b1d", "#8a8c90", "#77797e"

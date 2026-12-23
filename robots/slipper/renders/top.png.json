@@ -1,9 +1,9 @@
 {
  "spec": "/home/user/robobuild123d/robots/slipper/spec.json",
- "rendered_at": 1798063422.2688081,
+ "rendered_at": 1798066441.9489007,
  "bodies": [
-  "shell",
   "tray",
+  "shell",
   "floor",
   "toe",
   "strap",
@@ -59,15 +59,15 @@
     9.75
    ],
    "to": [
-    6.0,
-    12.65,
+    4.5,
+    13.35,
     13.15
    ]
   },
   "w_sw_esc": {
    "from": [
-    9.0,
-    12.65,
+    7.5,
+    13.35,
     13.15
    ],
    "to": [
