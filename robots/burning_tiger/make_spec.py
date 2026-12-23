@@ -40,6 +40,10 @@ def screw(sid, size, at, d, through, into, head="button", tool="ph1", **kw):
                    "head": head, "tool": tool, "removable": True, "material": "steel", **kw})
 
 
+# These nuts sit on the outside of the wall: there is no pocket to measure, only a clearance bore.
+OUTSIDE_NUT = {"hole": {"into": "through", "head": "button"}}
+
+
 def join(a, b, method, reason, **kw):
     links.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
 
@@ -55,6 +59,8 @@ ARM_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.PIVOT]), 
 HORN_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.SERVO_YZ_OUT]), "min": 0, "max": P.ARM_MAX,
               "default": 0}
 
+LINK_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.TUBE_R_YZ]), "min": -P.ARM_MAX, "max": 0, "default": 0}
+
 # ---- printed and cut parts
 made("body", "structure", "nylon", YELLOW, "yellow tub with the block between the wheels")
 made("lid", "armor", "nylon", RED, "red lid with the linkage window and the two pivot lugs")
@@ -63,20 +69,28 @@ made(NOSE, "structure", "nylon", YELLOW, NOSE_LABEL[VARIANT] + "; the noses swap
 made("arm", "weapon", "nylon", RED, "lifting arm: two rails, legs and scoop base in one print", orient="+x",
      weapon={"kind": "lifter", "motor": "servo"}, joint=ARM_JOINT, rotates_with="arm")
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
-made("scoop_plate", "wedge", "pc", "#c0564a", "1 mm sheet scoop", process="laser", **ON_ARM)
+made("scoop_plate", "plate", "fr4", "#c0564a", "1 mm sheet scoop, backed by the arm almost to its tip", process="laser", **ON_ARM)
 made("clamp_strip", "other", "nylon", RED, "ribbed strip that clamps the scoop sheet", **ON_ARM)
 for t in ("tube_front", "tube_rear_r", "tube_rear_l"):
     made(t, "other", "nylon", YELLOW, "yellow spacer between the arm rails", orient="+x", **ON_ARM)
-made("link", "other", "nylon", RED, "cranked link from the servo horn to the rear tube bolt", orient="+x", **ON_ARM)
+made("link", "other", "nylon", RED, "cranked link from the servo horn to the rear tube bolt", orient="+x", joint=LINK_JOINT,
+     parent="arm", rotates_with="link")
 made("horn", "other", "nylon", RED, "servo horn", orient="+x", joint=HORN_JOINT, rotates_with="horn")
+made("link_pin", "pin", "steel", STEEL, "M2 screw used as crank pin", process="cots", parent="horn", rotates_with="horn")
+join("link_pin", "horn", "press_fit", "M2x8 thread cut into the 1.6 mm bore of the horn", interference_mm=0.2)
+join("link", "link_pin", "shaft", "the link turns on the plain part of the M2 crank pin, the screw head keeps it on")
+join("link", "arm", "shaft", "the link eye turns on the sleeve of the right rear spacer, trapped between both spacers")
+overlaps.append({"a": "link_pin", "b": "horn", "max_depth_mm": 0.3, "reason": "thread cut into a smaller bore"})
 for n, s in SIDES if VARIANT == "fork" else ():
     made(f"fork_{n}", "fork", "aluminium", "#8fd8b8", "2 mm barbed fork", process="waterjet")
+
+TEETH_WHY = "tread teeth: the photo shows about 56 square teeth, so each is under 1.2 mm wide; they are solid TPU ribs on a rim"
 
 # ---- drive: a gearmotor in every wheel
 for a, ay in (("f", P.AXLE_F), ("r", P.AXLE_R)):
     for n, s in SIDES:
         w, m = f"wheel_{a}{n}", f"motor_{a}{n}"
-        made(w, "wheel", "tpu", BLACK, "toothed wheel", orient="+x" if s < 0 else "-x", rotates_with=w,
+        made(w, "wheel", "tpu", BLACK, "toothed wheel", thin_wall_deviation=TEETH_WHY, orient="+x" if s < 0 else "-x", rotates_with=w,
              joint={"kind": "revolute", "axis": [s, 0, 0], "pivot": r4([s * P.WHEEL_IN, ay, 0]), "min": 0, "max": 360,
                     "default": 0})
         bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, 0), (0, 0, 0 if s > 0 else 180), retained="interlock")
@@ -109,22 +123,23 @@ for n, s in SIDES:
     if VARIANT == "fork":
         y, z = P.FORK_BOLT
         bought(f"nut_fork_{n}", "nut", "nut_m2", (s * (P.LUG_IN - .8), y, z), (0, 90, 0))
-        screw(f"s_fork_{n}", "M2x14", (s * P.LUG_OUT, y, z), (-s, 0, 0), [NOSE, f"fork_{n}"], f"nut_fork_{n}")
-    insert(f"ins_sw_{n}", "body", (s * 7.5, P.BODY_Y0 + .6 + 1.5, P.SWITCH_AT[2]), (90, 0, 0))
-    screw(f"s_sw_{n}", "M2x4", (s * 7.5, P.BODY_Y0, P.SWITCH_AT[2]), (0, 1, 0), ["switch"], f"ins_sw_{n}")
+        screw(f"s_fork_{n}", "M2x14", (s * P.LUG_OUT, y, z), (-s, 0, 0), [NOSE, f"fork_{n}"], f"nut_fork_{n}", **OUTSIDE_NUT)
+        join(f"fork_{n}", NOSE, "interlock", "the fork tail fills a slot in the nose that stops it turning on its bolt",
+             mechanical_key=True)
+    screw(f"s_sw_{n}", "M2x6", (s * P.SWITCH_EAR, P.BODY_Y0, P.SWITCH_AT[2]), (0, 1, 0), ["switch"], "body",
+          reason="the screws run square through the switch flange, which is the face that seats on the rear wall")
 for i, (x, d) in enumerate(P.SCOOP_SCREWS):
     down = [a - b for a, b in zip(P.slope(0, 0), P.slope(0, 1))]
     insert(f"ins_sc{i}", "arm", P.slope(d, -P.PLATE_T - P.INSERT_L / 2, x), (P.SCOOP_DEG, 0, 0), **ON_ARM)
     screw(f"s_sc{i}", "M2x6", P.slope(d, P.STRIP_T, x), down, ["clamp_strip", "scoop_plate"], f"ins_sc{i}")
 X0 = P.RAIL_OUT
 bought("nut_pivot", "nut", "nut_m3_alu", (-X0 - 1.2, *P.PIVOT), (0, 90, 0), **ON_ARM)
-screw("s_pivot", "M3x35", (X0, *P.PIVOT), (-1, 0, 0), ["arm", "lid"], "nut_pivot", tool="ph2")
+screw("s_pivot", "M3x35", (X0, *P.PIVOT), (-1, 0, 0), ["arm"], "nut_pivot", tool="ph2", **OUTSIDE_NUT)
 bought("nut_rear", "nut", "nut_m2", (-X0 - .8, *P.TUBE_R_YZ), (0, 90, 0), **ON_ARM)
-screw("s_rear", "M2x35", (X0, *P.TUBE_R_YZ), (-1, 0, 0), ["arm", "tube_rear_r", "link", "tube_rear_l"], "nut_rear")
+screw("s_rear", "M2x35", (X0, *P.TUBE_R_YZ), (-1, 0, 0), ["arm", "tube_rear_r", "tube_rear_l"], "nut_rear", **OUTSIDE_NUT)
 bought("nut_front", "nut", "nut_m2", (-X0 - .8, *P.TUBE_F_YZ), (0, 90, 0), **ON_ARM)
-screw("s_front", "M2x35", (X0, *P.TUBE_F_YZ), (-1, 0, 0), ["arm", "tube_front"], "nut_front")
-screw("s_horn", "M2x8", (P.LINK_X[0], *P.HORN_PIN), (1, 0, 0), ["link"], "horn", access_before=["arm"])
-for a in ("s_horn", "horn"):
+screw("s_front", "M2x35", (X0, *P.TUBE_F_YZ), (-1, 0, 0), ["arm", "tube_front"], "nut_front", **OUTSIDE_NUT)
+for a in ("link_pin", "horn"):
     overlaps.append({"a": a, "b": "link", "max_depth_mm": 6, "reason": "horn, link and arm are one parallelogram loop: the link is "
                      "pinned to the horn and follows it. Sweeping the horn alone breaks the loop; tests/test_linkage.py "
                      "moves all of it together and measures the clearances"})

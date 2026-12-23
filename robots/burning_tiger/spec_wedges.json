@@ -46,7 +46,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "body",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -73,7 +73,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "lid",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -100,7 +100,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "nose_wedge",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -127,7 +127,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "arm",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -165,17 +165,17 @@
   },
   {
    "id": "scoop_plate",
-   "kind": "wedge",
-   "material": "pc",
+   "kind": "plate",
+   "material": "fr4",
    "process": "laser",
    "color": "#c0564a",
-   "label": "1 mm sheet scoop",
+   "label": "1 mm sheet scoop, backed by the arm almost to its tip",
    "shape": {
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
      "part": "scoop_plate",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -203,7 +203,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "clamp_strip",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -232,7 +232,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "tube_front",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -261,7 +261,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "tube_rear_r",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -290,7 +290,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "tube_rear_l",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -319,7 +319,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "link",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -332,8 +332,24 @@
     0,
     0
    ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -72.3632,
+     21.4144
+    ],
+    "min": -50.0,
+    "max": 0,
+    "default": 0
+   },
    "parent": "arm",
-   "rotates_with": "arm",
+   "rotates_with": "link",
    "print_orientation": "+x"
   },
   {
@@ -348,7 +364,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "horn",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -381,18 +397,18 @@
    "print_orientation": "+x"
   },
   {
-   "id": "wheel_fr",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "color": "#1c1d1f",
-   "label": "toothed wheel",
+   "id": "link_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b9bec4",
+   "label": "M2 screw used as crank pin",
    "shape": {
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "wheel_fr",
-     "rev": "6aba0a375b"
+     "part": "link_pin",
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -405,6 +421,35 @@
     0,
     0
    ],
+   "parent": "horn",
+   "rotates_with": "horn"
+  },
+  {
+   "id": "wheel_fr",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d1f",
+   "label": "toothed wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tiger.py",
+    "params": {
+     "part": "wheel_fr",
+     "rev": "4800614acc"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "thin_wall_deviation": "tread teeth: the photo shows about 56 square teeth, so each is under 1.2 mm wide; they are solid TPU ribs on a rim",
    "rotates_with": "wheel_fr",
    "joint": {
     "kind": "revolute",
@@ -452,7 +497,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "wheel_fl",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -465,6 +510,7 @@
     0,
     0
    ],
+   "thin_wall_deviation": "tread teeth: the photo shows about 56 square teeth, so each is under 1.2 mm wide; they are solid TPU ribs on a rim",
    "rotates_with": "wheel_fl",
    "joint": {
     "kind": "revolute",
@@ -512,7 +558,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "wheel_rr",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -525,6 +571,7 @@
     0,
     0
    ],
+   "thin_wall_deviation": "tread teeth: the photo shows about 56 square teeth, so each is under 1.2 mm wide; they are solid TPU ribs on a rim",
    "rotates_with": "wheel_rr",
    "joint": {
     "kind": "revolute",
@@ -572,7 +619,7 @@
     "file": "src/build_tiger.py",
     "params": {
      "part": "wheel_rl",
-     "rev": "6aba0a375b"
+     "rev": "4800614acc"
     }
    },
    "at": [
@@ -585,6 +632,7 @@
     0,
     0
    ],
+   "thin_wall_deviation": "tread teeth: the photo shows about 56 square teeth, so each is under 1.2 mm wide; they are solid TPU ribs on a rim",
    "rotates_with": "wheel_rl",
    "joint": {
     "kind": "revolute",
@@ -645,7 +693,7 @@
    "at": [
     22.6,
     -38.5,
-    -5.1
+    -5.15
    ],
    "rot": [
     0,
@@ -661,7 +709,7 @@
    "at": [
     -22.2,
     -41.5,
-    -8.8
+    -8.4
    ],
    "rot": [
     0,
@@ -794,38 +842,6 @@
    ],
    "rot": [
     0,
-    0,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_sw_r",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    7.5,
-    -77.9,
-    -4.0
-   ],
-   "rot": [
-    90,
-    0,
-    0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_sw_l",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -7.5,
-    -77.9,
-    -4.0
-   ],
-   "rot": [
-    90,
     0,
     0
    ],
@@ -1242,7 +1258,7 @@
    "at": [
     21.6,
     12.2,
-    1.9
+    1.4
    ],
    "dir": [
     0.0,
@@ -1276,7 +1292,7 @@
   },
   {
    "id": "s_sw_r",
-   "designation": "M2x4",
+   "designation": "M2x6",
    "at": [
     7.5,
     -80.0,
@@ -1290,27 +1306,27 @@
    "through": [
     "switch"
    ],
-   "threads_into": "ins_sw_r",
+   "threads_into": "body",
    "head": "button",
    "tool": "ph1",
    "removable": true,
    "material": "steel",
+   "reason": "the screws run square through the switch flange, which is the face that seats on the rear wall",
    "hole": {
     "d": 2.0,
-    "length": 4.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "insert",
+    "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
     "grip": 0.5,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
+    "tap_d": 1.6,
+    "thread_depth": 6.0
    }
   },
   {
@@ -1319,7 +1335,7 @@
    "at": [
     -21.6,
     12.2,
-    1.9
+    1.4
    ],
    "dir": [
     0.0,
@@ -1353,7 +1369,7 @@
   },
   {
    "id": "s_sw_l",
-   "designation": "M2x4",
+   "designation": "M2x6",
    "at": [
     -7.5,
     -80.0,
@@ -1367,27 +1383,27 @@
    "through": [
     "switch"
    ],
-   "threads_into": "ins_sw_l",
+   "threads_into": "body",
    "head": "button",
    "tool": "ph1",
    "removable": true,
    "material": "steel",
+   "reason": "the screws run square through the switch flange, which is the face that seats on the rear wall",
    "hole": {
     "d": 2.0,
-    "length": 4.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "insert",
+    "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
     "grip": 0.5,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
+    "tap_d": 1.6,
+    "thread_depth": 6.0
    }
   },
   {
@@ -1564,8 +1580,7 @@
     0.0
    ],
    "through": [
-    "arm",
-    "lid"
+    "arm"
    ],
    "threads_into": "nut_pivot",
    "head": "button",
@@ -1611,7 +1626,6 @@
    "through": [
     "arm",
     "tube_rear_r",
-    "link",
     "tube_rear_l"
    ],
    "threads_into": "nut_rear",
@@ -1686,50 +1700,28 @@
     "nut_fit": "press",
     "nut_entry": "axial"
    }
-  },
-  {
-   "id": "s_horn",
-   "designation": "M2x8",
-   "at": [
-    1.6,
-    -36.3632,
-    9.4144
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "link"
-   ],
-   "threads_into": "horn",
-   "head": "button",
-   "tool": "ph1",
-   "removable": true,
-   "material": "steel",
-   "access_before": [
-    "arm"
-   ],
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
-    "tap_d": 1.6,
-    "thread_depth": 5.5
-   }
   }
  ],
  "connections": [
+  {
+   "a": "link_pin",
+   "b": "horn",
+   "method": "press_fit",
+   "reason": "M2x8 thread cut into the 1.6 mm bore of the horn",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "link",
+   "b": "link_pin",
+   "method": "shaft",
+   "reason": "the link turns on the plain part of the M2 crank pin, the screw head keeps it on"
+  },
+  {
+   "a": "link",
+   "b": "arm",
+   "method": "shaft",
+   "reason": "the link eye turns on the sleeve of the right rear spacer, trapped between both spacers"
+  },
   {
    "a": "motor_fr",
    "b": "wheel_fr",
@@ -1867,20 +1859,6 @@
    "interference_mm": 0.15
   },
   {
-   "a": "ins_sw_r",
-   "b": "body",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
-   "interference_mm": 0.15
-  },
-  {
-   "a": "ins_sw_l",
-   "b": "body",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
-   "interference_mm": 0.15
-  },
-  {
    "a": "ins_sc0",
    "b": "arm",
    "method": "press_fit",
@@ -1916,6 +1894,12 @@
   }
  ],
  "allow_overlap": [
+  {
+   "a": "link_pin",
+   "b": "horn",
+   "max_depth_mm": 0.3,
+   "reason": "thread cut into a smaller bore"
+  },
   {
    "a": "motor_fr",
    "b": "wheel_fr",
@@ -1983,18 +1967,6 @@
    "reason": "knurled insert melted into a smaller bore"
   },
   {
-   "a": "ins_sw_r",
-   "b": "body",
-   "max_depth_mm": 0.2,
-   "reason": "knurled insert melted into a smaller bore"
-  },
-  {
-   "a": "ins_sw_l",
-   "b": "body",
-   "max_depth_mm": 0.2,
-   "reason": "knurled insert melted into a smaller bore"
-  },
-  {
    "a": "ins_sc0",
    "b": "arm",
    "max_depth_mm": 0.2,
@@ -2019,7 +1991,7 @@
    "reason": "knurled insert melted into a smaller bore"
   },
   {
-   "a": "s_horn",
+   "a": "link_pin",
    "b": "link",
    "max_depth_mm": 6,
    "reason": "horn, link and arm are one parallelogram loop: the link is pinned to the horn and follows it. Sweeping the horn alone breaks the loop; tests/test_linkage.py moves all of it together and measures the clearances"

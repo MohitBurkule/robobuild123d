@@ -39,16 +39,19 @@ def draw(tris, cols, cam, size):
     w, h = [int(s * SS) for s in size]
     img, sil = Image.new("RGB", (w, h), "white"), Image.new("L", (w, h))
     d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sil)
+    seen = ((np.array(cam["pos"]) * P.SCALE + [0, 0, P.LID_TOP] - tris[:, 0]) * n).sum(1) > 0     # front faces only
     for i in np.argsort(-z):
+        if not seen[i]:
+            continue
         t = [tuple(p) for p in uv[i]]
         d.polygon(t, fill=tuple(int(c * shade[i]) for c in cols[i]))
         ds.polygon(t, fill=255)
     return img, np.array(sil) > 0
 
 
-def subdivide(t, c, lim=9.0):
+def subdivide(t, c, lim=4.0):
     """Split long triangles so the painter's sort by centre depth holds."""
-    for _ in range(5):
+    for _ in range(9):
         e = np.linalg.norm(t - np.roll(t, -1, 1), axis=2)
         big = e.max(1) > lim
         if not big.any():
