@@ -20,13 +20,16 @@ def housing():
     web = prism(outline, P.MOTOR_X - half, P.MOTOR_X + half)
     window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
     window -= [bd.Rot(0, 0, a) * bd.Pos(leg1 / 2, 0) * bd.Rectangle(leg1, P.HOUSE_SPOKE) for a in (90, 210, 330)]
-    web -= prism(rounded((bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * window) & bd.offset(outline, -P.HOUSE_RIM), P.CORNER_R), P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
+    clear = bd.Pos(y, P.PINION_TOP + P.HOUSE_RIM + P.DEPTH) * bd.Rectangle(2 * P.DEPTH, 2 * P.DEPTH)  # above the pinion
+    web -= prism(rounded((bd.Pos(y, z) * window) & bd.offset(outline, -P.HOUSE_RIM) & clear, P.CORNER_R), P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
     base = block((P.MOTOR_X - P.HOUSE_BASE_X, P.MOTOR_X + P.HOUSE_BASE_X), (P.SHAFT_Y - leg1, P.SHAFT_Y - leg0 / 2), (SEAT_Z, SEAT_Z + P.HOUSE_BASE_H))
+    tunnel = (P.LEADS_X[0] - P.WALL, P.LEADS_X[1] + P.WALL)
+    roof = block(tunnel, (P.DEPTH + P.SLIDE * 6, y - leg0), (SEAT_Z, SEAT_Z + P.LEADS_H + P.WALL))
     leads = block(P.LEADS_X, (0, y), (0, SEAT_Z + P.LEADS_H))
     bell = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(leg0, 2 * P.PINION_TOP)
+    bell = bd.fillet(bell.edges().group_by(bd.Axis.Z)[-1], P.CORNER_R)
     boss = rod(P.HOUSE_WINDOW[0], P.MOTOR_X - P.BOSS_HALF, P.MOTOR_X + P.BOSS_HALF, P.SHAFT_Y, P.SHAFT_Z)
-    bore = rod(P.SHAFT_D / 2 + P.SLIDE, P.X_L, P.X_R, P.SHAFT_Y, P.SHAFT_Z)
-    return web + base - bell - leads + boss - bore
+    return web + base + roof - bell - leads + boss
 
 
 def shaft():

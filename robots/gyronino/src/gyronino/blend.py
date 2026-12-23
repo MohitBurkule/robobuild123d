@@ -96,7 +96,8 @@ def blend(solid, radius, axis):
     for r, wanted in ((UPRIGHT * radius, lambda e: along(e, axis)), (radius, lambda e: True)):
         edges = [e for e in solid.edges() if wanted(e) and concave(solid, e)]
         if edges:
-            solid = halving(solid, [p for chain in chains(edges) for p in chain], r)
+            for chain in chains(edges):  # edges that meet go together: half a closed loop cannot be rounded
+                solid = halving(solid, chain, r)
     return solid
 
 

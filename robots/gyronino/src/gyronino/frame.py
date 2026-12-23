@@ -20,21 +20,35 @@ def _slot(extra=0.0):
 
 
 def _bosses(host):
-    """Insert posts on the inside of `host` for every screw that ends in it."""
+    """Insert posts and thread posts on the inside of `host` for every screw that ends in it."""
+    deep = P.INSERT_L + 1.0
     out = []
     for s in joints.all_screws():
-        if s.into == host and s.insert:
-            corner = _corner_boss(s) if s.clamps == "end_plate" else None
-            out.append(corner or post(P.INSERT_BOSS_R, s.face, s.axis, P.INSERT_L + 1.0))
+        if s.into != host:
+            continue
+        if s.clamps in WALLED:
+            out.append(_walled_boss(s, deep))
+        elif s.clamps == "switch":
+            out.append(post(P.SWITCH_POST_R, s.face, s.axis, float(s.size.split("x")[1])))
+        elif s.insert:
+            out.append(post(P.INSERT_BOSS_R, s.face, s.axis, deep))
     return out
 
 
-def _corner_boss(s):
-    """Boss of an end plate screw: a block that runs into the walls beside it, so no thin gap is left behind it."""
+WALLED = ("end_plate", "arm_r")
+
+
+def _walled_boss(s, deep):
+    """Boss near a corner of the box: a block that runs into the floor or roof and the wall beside it. A round post there
+    leaves gaps too narrow to print or to round."""
     x, y, z = s.face
     r = P.INSERT_BOSS_R
-    front, top = y + 2 * r > P.DEPTH, z > (P.Z0 + P.Z1) / 2
-    return block((x - P.INSERT_L - 1.0, x), (y - r, BIG if front else y + r), (z - r, BIG) if top else (0, z + r))
+    high = z > (P.Z0 + P.Z1) / 2
+    height = (z - r, BIG) if high else (0, z + r)
+    if s.clamps == "arm_r":
+        return block((x - r, x + r), (y - deep, y), height)
+    front = y + 2 * r > P.DEPTH
+    return block((x - deep, x), (-BIG if high and not front else y - r, BIG if front else y + r), height)
 
 
 def _arm_outline(root):
@@ -55,20 +69,21 @@ def body():
     cavity = prism(_profile(P.WALL), P.X_L + P.WALL, P.X_R) - _slot(P.WALL)
     x0, x1 = P.FLOOR_X
     y, z = (P.FLOOR_Y[0], P.DEPTH), P.FLOOR_Z + P.FLOOR_T
-    step = block((x0 - P.SLIDE, x1 + P.SLIDE), (y[0] - P.SLIDE, BIG), (0, z))
-    lid = block((x0 - P.WALL, x1 + P.WALL), (y[0] - P.WALL, y[1]), (P.Z0, z + P.WALL))
+    step = block((x0 - P.FLOOR_GAP, x1 + P.FLOOR_GAP), (y[0] - P.FLOOR_GAP, BIG), (0, z))
+    lid = block((P.SLOT_X[1], x1 + P.FLOOR_GAP + P.WALL), (y[0] - P.FLOOR_GAP - P.WALL, y[1]), (P.Z0, z + P.WALL))
     skids = [block((x - P.SKID / 2, x + P.SKID / 2), (0, P.SKID), (0, P.Z0)) for x in P.SKID_X]
     shell = outer - (cavity - lid) - step + skids + [b & outer for b in _bosses("body")]
     outline = _arm_outline((P.Z0, P.Z1))
     foot_pad = [(P.DEPTH - P.WALL, P.Z0), (P.FOOT_L_Y[1], P.Z0), (P.FOOT_L_Y[1], P.Z0 + P.FOOT_L_H), (P.DEPTH - P.WALL, P.Z0 + P.FOOT_L_H + 6)]
     arm = prism(outline - _arm_window(outline, 5.0), P.X_L, P.X_L + P.ARM_L_T) + prism(foot_pad, P.X_L, P.X_L + P.ARM_L_T)
     tip = rod(P.CAP_R, P.X_L, P.ARM_L_X, P.SHAFT_Y, P.SHAFT_Z)
-    shaft = rod(P.SHAFT_D / 2, P.SHAFT_X[0], 0, P.SHAFT_Y, P.SHAFT_Z)
     sx, sy = P.SWITCH_AT
+    e = 1.4 * P.CORNER_R                                # bevel under the rounded inside corner of the right arm
     w, d = P.SWITCH_BODY
     switch = block((sx - w / 2, sx + w / 2), (sy - d / 2, sy + d / 2), (P.Z1 - P.SWITCH_DEPTH, BIG))
     leads = block(P.LEADS_X, (P.DEPTH - P.WALL - 1, P.DEPTH + 1), P.LEADS_Z)
-    return shell + arm + tip - shaft - switch - leads
+    relief = prism([(P.DEPTH - e, P.Z1), (P.DEPTH, P.Z1 - e), (BIG, P.Z1 - e), (BIG, BIG), (P.DEPTH - e, BIG)], P.X_L, P.X_R)
+    return shell - relief + arm + tip - switch - leads
 
 
 def arm_r():
@@ -79,7 +94,7 @@ def arm_r():
     lip = block((x0, P.FLANGE_X1), (P.DEPTH - P.LIP, P.DEPTH + P.FLANGE_T), (P.Z1, P.Z1 + P.LIP_T))
     toe_l, toe_h = P.ARM_TOE
     toe = prism([(P.DEPTH, P.Z0 + 0.5), (P.DEPTH + toe_l, P.Z0 + toe_h / 2), (P.DEPTH + toe_l, P.Z0 + toe_h), (P.DEPTH, P.Z0 + toe_h)], x0, x1)
-    return plate + flange + toe + lip - rod(P.SHAFT_D / 2, -BIG, P.SHAFT_X[1], P.SHAFT_Y, P.SHAFT_Z)
+    return plate + flange + toe + lip
 
 
 def end_plate():
@@ -107,7 +122,7 @@ def floor():
 
 def horns():
     x = [P.HORN_X[1] - P.HORN_W, P.HORN_X[0] + P.HORN_W]
-    base = block(x, P.HORN_Y, (P.Z1, P.Z1 + P.HORN_BASE))
+    base = block(x, (P.HORN_Y[0], P.HORN_Y[1] + 2 * P.CORNER_R), (P.Z1, P.Z1 + P.HORN_BASE))
     y0, y1 = P.HORN_Y
     for hx in P.HORN_X:
         base += prism([(y0, P.Z1), (y1, P.Z1), ((y0 + y1) / 2 + 1, P.HORN_Z), (y0, P.HORN_Z)], hx - P.HORN_W / 2, hx + P.HORN_W / 2)
@@ -125,7 +140,7 @@ def _foot(root_x, root_y, tip, z0, sole=None, block_w=None, blade_w=P.FOOT_W, h=
 
 
 def foot_r():
-    return _foot(P.MOTOR_X, P.FOOT_R_Y, P.FOOT_R_TIP, P.FLOOR_Z - P.FOOT_R_T, P.FOOT_R_T, P.FOOT_R_ROOT, P.FOOT_R_W)
+    return _foot(P.MOTOR_X, P.FOOT_R_Y, P.FOOT_R_TIP, P.FLOOR_Z - P.FOOT_R_T, P.FOOT_R_T, P.FOOT_R_ROOT, P.FOOT_R_W, h=P.FOOT_R_T)
 
 
 def foot_l():

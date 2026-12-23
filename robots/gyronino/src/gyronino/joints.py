@@ -2,6 +2,8 @@
 import math
 from dataclasses import dataclass
 
+import build123d as bd
+
 from robot.cad.holes import hole_tool
 
 from . import params as P
@@ -70,9 +72,9 @@ def floor():
             dx, dy = _polar(r, a + 180 * k)
             out.append(Screw(f"s_motor{2 * i + k}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.FLOOR_Z - P.FOOT_R_T), UP, "M2x8", "csk",
                              "foot_r", P.FLOOR_T + P.FOOT_R_T, "motor", insert=False, also="floor"))
-    leg = sum(P.LEG_Y) / 2
-    out += [Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y - leg, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "housing")
-            for i, sx in enumerate((-1, 1))]
+    spots = [(sx, back) for back in P.HOUSE_BOLT_Y for sx in (-1, 1)]
+    out += [Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y - back, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "housing")
+            for i, (sx, back) in enumerate(spots)]
     return out
 
 
@@ -97,7 +99,7 @@ def weapons():
 
 def switch():
     x, y = P.SWITCH_AT
-    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x5", "button", "switch", P.SWITCH_FLANGE, "body", insert=False)
+    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x6", "button", "switch", P.SWITCH_FLANGE, "body", insert=False)
             for i, s in enumerate((-1, 1))]
 
 
@@ -113,7 +115,11 @@ def _tool(s, side):
     into = "insert" if s.insert else "through" if s.into == "motor" else "tapped"
     if side == "thread" and into != "through":
         kw = {"engage": _length(s) - (s.grip - (s.cbore or 0.0))}
-    return hole_tool(at, s.axis, size, s.head, into, grip=grip, side=side, **kw)
+    cutter, rec = hole_tool(at, s.axis, size, s.head, into, grip=grip, side=side, **kw)
+    if side == "thread" and s.insert:  # round end: a flat one is a sharp inside corner
+        end = rec.hole["insert_depth"]
+        cutter += bd.Pos(*[a + d * end for a, d in zip(at, s.axis)]) * bd.Sphere(rec.hole["insert_d"] / 2)
+    return cutter, rec
 
 
 def _length(s):

@@ -854,7 +854,7 @@
    "catalog": "lipo_2s_350",
    "at": [
     -30.5,
-    10.600000000000001,
+    11.620000000000001,
     10.899999999999999
    ],
    "rot": [
@@ -885,11 +885,11 @@
   {
    "id": "rx",
    "kind": "receiver",
-   "catalog": "bbb_malenki_nano",
+   "catalog": "malenki_nano",
    "at": [
-    -15.0,
-    14.8,
-    18.5
+    14.0,
+    11.920000000000002,
+    7.85
    ],
    "rot": [
     0,
@@ -924,7 +924,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     28.0,
-    23.000000000000004,
+    24.020000000000003,
     8.0
    ],
    "rot": [
@@ -1060,7 +1060,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     -22.5,
-    27.5,
+    29.3,
     8.5
    ],
    "rot": [
@@ -1077,7 +1077,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     -9.0,
-    27.5,
+    29.3,
     8.5
    ],
    "rot": [
@@ -1094,7 +1094,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     -24.61161307657226,
-    54.2,
+    57.00000000000001,
     8.5
    ],
    "rot": [
@@ -1111,7 +1111,41 @@
    "catalog": "heatset_m2_4",
    "at": [
     -5.011613076572258,
-    54.2,
+    57.00000000000001,
+    8.5
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    0
+   ],
+   "label": "M2 insert",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "i_house2",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
+   "at": [
+    -24.61161307657226,
+    51.00000000000001,
+    8.5
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    0
+   ],
+   "label": "M2 insert",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "i_house3",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
+   "at": [
+    -5.011613076572258,
+    51.00000000000001,
     8.5
    ],
    "rot": [
@@ -1375,7 +1409,7 @@
    "designation": "M2x6",
    "at": [
     32.4,
-    23.0,
+    24.02,
     8.0
    ],
    "dir": [
@@ -1663,7 +1697,7 @@
    "designation": "M2x6",
    "at": [
     -22.5,
-    27.5,
+    29.3,
     4.5
    ],
    "dir": [
@@ -1701,7 +1735,7 @@
    "designation": "M2x6",
    "at": [
     -9.0,
-    27.5,
+    29.3,
     4.5
    ],
    "dir": [
@@ -1895,7 +1929,7 @@
    "designation": "M2x6",
    "at": [
     -24.6116,
-    54.2,
+    57.0,
     4.5
    ],
    "dir": [
@@ -1933,7 +1967,7 @@
    "designation": "M2x6",
    "at": [
     -5.0116,
-    54.2,
+    57.0,
     4.5
    ],
    "dir": [
@@ -1945,6 +1979,82 @@
     "floor"
    ],
    "threads_into": "i_house1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0
+   },
+   "tool": "hex1.3",
+   "material": "steel",
+   "removable": true
+  },
+  {
+   "id": "s_house2",
+   "designation": "M2x6",
+   "at": [
+    -24.6116,
+    51.0,
+    4.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "i_house2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0
+   },
+   "tool": "hex1.3",
+   "material": "steel",
+   "removable": true
+  },
+  {
+   "id": "s_house3",
+   "designation": "M2x6",
+   "at": [
+    -5.0116,
+    51.0,
+    4.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "i_house3",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -2630,7 +2740,7 @@
   },
   {
    "id": "s_switch0",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     5.5,
     20.0,
@@ -2648,7 +2758,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2666,7 +2776,7 @@
   },
   {
    "id": "s_switch1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
     20.5,
     20.0,
@@ -2684,7 +2794,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2724,7 +2834,7 @@
    "a": "switch",
    "b": "body",
    "method": "screw",
-   "reason": "2x M2x5 button screws clamp switch to body"
+   "reason": "2x M2x6 button screws clamp switch to body"
   },
   {
    "a": "i_end0",
@@ -2805,6 +2915,20 @@
   },
   {
    "a": "i_house1",
+   "b": "housing",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its boss in the print",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "i_house2",
+   "b": "housing",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its boss in the print",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "i_house3",
    "b": "housing",
    "method": "press_fit",
    "reason": "heat-set insert melted into its boss in the print",
@@ -3052,9 +3176,9 @@
   },
   {
    "a": "rx",
-   "b": "battery",
+   "b": "body",
    "method": "tape",
-   "reason": "receiver on foam tape on top of the battery, no load but its own weight"
+   "reason": "receiver on foam tape on the box floor, no load but its own weight"
   }
  ],
  "gears": [

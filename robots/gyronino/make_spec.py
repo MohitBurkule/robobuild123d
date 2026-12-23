@@ -90,7 +90,7 @@ def bought_parts():
              shaft_of="motor", secondary_ops=["flat"], **riding("motor_shaft"), rot=FROM_MOTOR),
         bought("battery", "battery", "lipo_2s_350", P.BATTERY_AT, "2S 350 mAh pack, lengthwise in the bottom of the box", retained="strap"),
         bought("weapon_esc", "esc", "bbb_brushless_esc_20a", P.ESC_AT, "20 A brushless ESC on foam tape", (90, 0, 0), retained="adhesive"),
-        bought("rx", "receiver", "bbb_malenki_nano", P.RX_AT, "Malenki Nano, used as the receiver", retained="adhesive"),
+        bought("rx", "receiver", "malenki_nano", P.RX_AT, "Malenki Nano, used as the receiver", retained="adhesive"),
         bought("switch", "switch", "switch_bbb_ant_rvrn2", (sx, sy, P.Z1 - P.SWITCH_FLANGE_Z), "power switch in the top of the right pod",
                retained="screws", marked=True, tool_free=True),
     ]
@@ -134,7 +134,7 @@ def write(name, turned):
              interference_mm=0.05, mechanical_key=True),
         link("battery", "body", "velcro", "the pack lies on a velcro strip on the box floor, foam above and the end plate beside it stop it sliding"),
         link("weapon_esc", "body", "tape", "ESC on foam tape on the front wall of the box, no load but its own weight"),
-        link("rx", "battery", "tape", "receiver on foam tape on top of the battery, no load but its own weight"),
+        link("rx", "body", "tape", "receiver on foam tape on the box floor, no load but its own weight"),
     ]
     wire = lambda i, a, b, awg, kind, **kw: {"id": i, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 10, **kw}  # noqa: E731
     spec = {
