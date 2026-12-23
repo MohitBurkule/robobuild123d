@@ -20,6 +20,7 @@ from .. import catalog, measure, xform
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
 from . import gears
 from .arm_sweep import is_arm
+from .copymode import tilt_severity
 
 G = "kinematics"
 SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater")
@@ -1403,10 +1404,12 @@ def weapon_checks(k):
             vert = spec.robot_type in ("vertical_spinner", "drum")
             horiz = spec.robot_type == "horizontal_spinner"
             if vert and (abs(a[2]) > 0.05 or abs(a[1]) > 0.1):
-                k.bad("kin.weapon_axis_orientation", BLOCKER, "Vertical spinner axis is not horizontal and sideways",
+                tilt = float(np.degrees(np.arccos(min(abs(a[0]), 1.0))))
+                k.bad("kin.weapon_axis_orientation", tilt_severity(spec, tilt), "Vertical spinner axis is not horizontal and sideways",
                       f"`{g.weapon}` spins about {np.round(a, 3).tolist()}; a {spec.robot_type} needs +/-X.", (g.weapon,))
             if horiz and abs(a[2]) < 0.995:
-                k.bad("kin.weapon_axis_orientation", BLOCKER, "Horizontal spinner axis is not vertical",
+                tilt = float(np.degrees(np.arccos(min(abs(a[2]), 1.0))))
+                k.bad("kin.weapon_axis_orientation", tilt_severity(spec, tilt), "Horizontal spinner axis is not vertical",
                       f"`{g.weapon}` spins about {np.round(a, 3).tolist()}.", (g.weapon,))
         # spin direction and teeth
         k.check("kin.spin_dir", "Weapon spins the right way", "Declared spin direction strikes upward at the front (vertical/drum).")
