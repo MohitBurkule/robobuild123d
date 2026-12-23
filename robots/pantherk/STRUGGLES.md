@@ -94,3 +94,12 @@ Switched to `robot kit` (robots/pantherk/kit.json, twin_pods, 4 wheels). Likenes
 
 ## Round 3
 Applied Haiku list (smaller wheels, narrower body, shallower notch, thin forks). Smaller wheels + forks + taller body dropped aws67 to 0.71 (forks are far too short to match the photo's long side plates), so kept wheels r12, body 86x102x22, no forks. Final likeness FAIL: aws67 0.79, aws66 0.74. Still different: tread on wheels, chamfered block faces, raised top plate/image panel, nameplate face, long thin side plates (kit has no such part).
+
+## Rebuild from scratch (Dec 23)
+The kit/patch pipeline (`intent.json`, `patch.py`, `kit.json`) is gone. The robot is now parametric build123d code: `src/pantherk/params.py`, `src/pantherk/parts.py`, `make_spec.py`.
+Result: `spec.json` (blue/purple build) and `spec_nameplate.json` (white AWS 66 build) both have 0 blockers in the full verify. Photo match 0.94 / 0.89 / 0.88.
+- Deviations from the photos: the packing tape lips are bolted 0.5 mm polycarbonate; the side guard is only on the right (as on AWS 67; AWS 66 and 68 have one on each side); the picture is a plain colour panel; AWS 66 shows no lid tabs.
+- Masks for AWS 66 and 68 are redone with `robot mask --cut`: the old AWS 66 mask was mostly cardboard box. AWS 66 elevation is 65, the user's own pick; 45 was the old camera grid's limit.
+- Fusing quarter-round fillers into inside corners (`soften`) works where OCC fillets fail. Pockets are made by filleting the cutter. Equal radii meeting at a corner make a ball patch that tessellates with stray faces; use slightly different radii.
+- The catalogue N10 motor body ends 10.55 mm behind its origin; measure the mesh before placing a rear stop.
+- Open warnings: no indicator LED, screw heads stand proud, exposed wheels, no wire clips.

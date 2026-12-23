@@ -246,6 +246,38 @@ def _lug():
     return soften(prong + lug, along([(GUARD_X0, y, z)], (-1, 0, 0)), 2 * LOAD_REACH)
 
 
+def _front_pocket(ramp_pts):
+    """Cavity of the right half of a front block, open at the back where the tub closes it; prints on its back face."""
+    ramp = [(y - SHELL, z - SHELL) for y, z in ramp_pts[:-1]]
+    zc = FRONT_Z0 + SHELL
+    ramp = [p for p in ramp if zc < p[1] < CAV_Z1]
+    (yt, zt), (yu, zu) = ramp_pts[0], ramp_pts[1]
+    ramp.insert(0, (yt - SHELL + (zt - SHELL - CAV_Z1) * (yu - yt) / (zt - zu), CAV_Z1))
+    (ya, za), (yb, zb) = ramp[-1], (ramp_pts[-1][0] - SHELL, ramp_pts[-1][1] - SHELL)
+    y_end = ya + (za - zc) * (yb - ya) / (za - zb)
+    return prism_x([(FRONT_Y0 - 2 * SHELL, zc), (FRONT_Y0 - 2 * SHELL, CAV_Z1), *ramp, (y_end, zc)],
+                  PRONG_IN + SHELL, TUB_HX - SHELL)
+
+
+def nameplate_wedgelet():
+    """Front of the AWS 66 build: one full-width wedge with the name on its face, on the same three screws."""
+    half = prism_z([(0, FRONT_Y0), (TUB_HX, FRONT_Y0), (TUB_HX, FRONT_SIDE_Y), (PRONG_OUT, FRONT_SIDE_Y + PRONG_OUT - TUB_HX),
+                    (PRONG_OUT, NAME_RAMP[-1][0]), (0, NAME_RAMP[-1][0])], FRONT_Z0, TUB_Z1)
+    side = prism_x([(FRONT_Y0 - 1, FRONT_Z0), (FRONT_Y0 - 1, TUB_Z1), *NAME_RAMP, (NAME_RAMP[-1][0], FRONT_Z0)], -1, GUARD_X0)
+    half = (half & side) - rounded(_front_pocket(NAME_RAMP))
+    half -= span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, FRONT_Y0 - 1, FRONT_Y0 + TAB_OVER - 2 * CLEAR,
+                 LID_Z0 - CLEAR / 2, TUB_Z1 + 1)
+    whole = both(half) + (_lug() & side & span(PRONG_OUT - 1, GUARD_X0, FRONT_Y0, LUG_Y1 + ROUND, FRONT_Z0, TUB_Z1))
+    for x in FRONT_SCREW_X:
+        whole -= rod("y", SCREW_R, (x, FRONT_Y0 - 1, FRONT_SCREW_Z), BLOCK_T + 2)
+        well = NAME_RAMP[-1][0] - FRONT_Y1
+        whole -= bore((x, NAME_RAMP[-1][0], FRONT_SCREW_Z), (0, -1, 0), well, NAME_WELL_R)
+        flare = bd.Cone(NAME_WELL_R, NAME_WELL_R + (well - ROUND) * math.tan(math.radians(NAME_FLARE)), well - ROUND, align=UP)
+        whole -= bd.Plane(origin=(x, FRONT_Y1 + ROUND, FRONT_SCREW_Z), z_dir=(0, 1, 0)) * flare
+    y, z = GUARD_SCREWS[2]
+    return (whole - bore((GUARD_X0, y, z), (-1, 0, 0), INSERT_L + ROUND)).solid()
+
+
 def wedgelets():
     hx, z0, z1 = TUB_HX, FRONT_Z0, TUB_Z1
     flare = PRONG_OUT - hx
@@ -256,17 +288,7 @@ def wedgelets():
     half &= prism_x(side, -1, PRONG_OUT + 1)
     half -= prism_y([(PRONG_OUT + 1, z1 + 1), (PRONG_OUT - BEVEL - 1, z1 + 1), (PRONG_OUT + 1, z1 - BEVEL - 1)],
                     FRONT_Y0 - 1, PRONG_Y + 1)
-    # hollow prong, open at the back where the tub closes it; prints standing on its back face
-    ramp = [(y - SHELL, z - SHELL) for y, z in RAMP[:-1]]
-    zc = z0 + SHELL
-    ramp = [p for p in ramp if zc < p[1] < CAV_Z1]
-    (yt, zt), (yu, zu) = RAMP[0], RAMP[1]
-    ramp.insert(0, (yt - SHELL + (zt - SHELL - CAV_Z1) * (yu - yt) / (zt - zu), CAV_Z1))
-    (ya, za), (yb, zb) = ramp[-1], (RAMP[-1][0] - SHELL, RAMP[-1][1] - SHELL)
-    y_end = ya + (za - zc) * (yb - ya) / (za - zb)
-    cav = prism_x([(FRONT_Y0 - 2 * SHELL, zc), (FRONT_Y0 - 2 * SHELL, CAV_Z1), *ramp, (y_end, zc)],
-                  PRONG_IN + SHELL, hx - SHELL)
-    pocket = cav - _lip_bar()
+    pocket = _front_pocket(RAMP) - _lip_bar()
     half -= rounded(max(pocket.solids(), key=lambda b: b.volume))
     half -= _lip_cut(BORE_R, INSERT_L + ROUND)
     half -= span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, FRONT_Y0 - 1, FRONT_Y0 + TAB_OVER - 2 * CLEAR,
@@ -351,7 +373,7 @@ def wheel(side):
 
 
 PARTS = {
-    "tub": tub, "lid": lid, "picture": picture, "wedgelets": wedgelets, "side_guard": side_guard,
+    "tub": tub, "lid": lid, "picture": picture, "wedgelets": wedgelets, "nameplate_wedgelet": nameplate_wedgelet, "side_guard": side_guard,
     "lip_r": lambda: lip(1), "lip_l": lambda: lip(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
 }

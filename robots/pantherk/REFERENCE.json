@@ -21,5 +21,11 @@
  "mask_mode": {
   "pantherk_ii.aws66.webp": "cut",
   "pantherk_ii.aws68.webp": "cut"
+ },
+ "build": {
+  "pantherk_ii.aws66.webp": {
+   "spec": "spec_nameplate.json",
+   "why": "AWS 66 white build: one full-width name-plate wedge in front, no prongs"
+  }
  }
 }

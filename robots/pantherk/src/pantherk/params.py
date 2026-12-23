@@ -114,6 +114,9 @@ SHELL = 2.0
 CAV_Z1 = LID_Z0 - 2 * SHELL + 1.4
 LOAD_REACH = 4.5                   # inside corners this close to a screw are rounded
 NOSE_IN, NOSE_BACK = 4.0, 5.0       # plan chamfer at the outer corner of each tip
+NAME_RAMP = [(FRONT_Y0 + 6.0, TUB_Z1), (53.0, -3.0), (54.0, FRONT_Z0 + TIP_T)]      # AWS 66 build: full-width name-plate wedge
+NAME_WELL_R = HEAD_R + ROUND + HEAD_CLEAR
+NAME_FLARE = 12.0                  # screw wells open outward (deg) so they leave no knife edge in the ramp
 FRONT_SCREW_X = (-13.0, 0.0, 13.0)
 FRONT_SCREW_Z = 0.0
 

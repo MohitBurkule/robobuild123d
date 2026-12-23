@@ -407,7 +407,7 @@
     90,
     0
    ],
-   "label": "M2 heat-set in the prong lug",
+   "label": "M2 heat-set in the front block lug",
    "retained": "press_fit"
   },
   {
@@ -1513,7 +1513,7 @@
    "b": "wedgelets",
    "method": "press_fit",
    "interference_mm": 0.1,
-   "reason": "brass heat-set melted into its prong lug boss; knurls key it against pull-out and spin"
+   "reason": "brass heat-set melted into its front block lug boss; knurls key it against pull-out and spin"
   },
   {
    "a": "motor_fr",
@@ -1702,7 +1702,7 @@
    "a": "ins_guard2",
    "b": "wedgelets",
    "max_depth_mm": 0.2,
-   "reason": "knurls of ins_guard2 sink into its undersize prong lug bore"
+   "reason": "knurls of ins_guard2 sink into its undersize front block lug bore"
   },
   {
    "a": "motor_fr",
