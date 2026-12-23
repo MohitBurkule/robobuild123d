@@ -5,8 +5,10 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import build123d as bd
 import numpy as np
 
+from robot.cad.fastener_catalog import tap_drill
 from robot.cad.holes import hole_tool
 
 from . import params as P
@@ -25,6 +27,7 @@ class Screw:
     mode: str = "tapped"
     reason: str | None = None
     before: tuple = ()     # parts fitted after this screw
+    open_end: bool = False # the thread hole runs out of the end of its boss
     clear: float = 10.0    # straight driver path cut over the head
 
 
@@ -32,33 +35,35 @@ def screws():
     out = []
     for s, t in ((1, "r"), (-1, "l")):
         for k, (x, z) in enumerate(P.WEDGE_SCREWS):
-            out.append(Screw(f"f_wedge_{t}{k}", "M2x6", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (f"wedge_{t}",), "tub", P.WEDGE_GRIP, clear=40.0))
-        for k, (y, z) in enumerate(P.PLATE_SCREWS):
-            out.append(Screw(f"f_plate_{t}{k}", "M2x6", (s * P.HALF_W, y, z), (-s, 0, 0), (f"side_plate_{t}",), "tub", P.PLATE_T))
+            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (f"wedge_{t}",), "tub", P.WEDGE_GRIP, clear=40.0, open_end=True))
+        for k, (y, z) in enumerate(P.PLATE_SCREWS[s]):
+            out.append(Screw(f"f_plate_{t}{k}", "M2x8", (s * P.HALF_W, y, z), (-s, 0, 0), (f"side_plate_{t}",), "tub", P.PLATE_T))
     for k, (x, y) in enumerate(P.LID_SCREWS):
-        out.append(Screw(f"f_lid_{k}", "M2x6", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T))
-    for k, dy in enumerate(P.FOOT_DY):
-        for part, x in (("tower", P.TOWER_X0 + P.FOOT / 2), ("post", P.POST_X0 + P.FOOT / 2)):
-            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk"))
+        out.append(Screw(f"f_lid_{k}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T))
+    for part, x, dys in (("tower", P.TOWER_X0 + P.FOOT / 2, P.TOWER_FOOT_DY), ("post", P.POST_X0 + P.FOOT / 2, P.POST_FOOT_DY)):
+        for k, dy in enumerate(dys):
+            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk",
+                             reason="the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"))
     x, y, z = P.SWITCH_AT
     for k, dy in enumerate((-P.SWITCH_EAR, P.SWITCH_EAR)):
-        out.append(Screw(f"f_switch_{k}", "M2x6", (x, y + dy, z + 2.25), (0, 0, -1), ("switch",), "tub", 0.5))
+        out.append(Screw(f"f_switch_{k}", "M2x6", (x, y + dy, z + 2.25), (0, 0, -1), ("switch",), "lid", 0.5,
+                         reason="the ears lie on top of the two bosses under the lid and are clamped straight down"))
     # stator: two pairs on 16 and 12 mm, rolled 45 degrees as in the photo
     c = math.sqrt(0.5)
     for k, (r, sy, sz) in enumerate(((8, -1, 1), (8, 1, -1), (6, 1, 1), (6, -1, -1))):
         out.append(Screw(f"f_stator_{k}", "M2x5", (P.TOWER_X0, P.AXLE_Y + sy * r * c, P.AXLE_Z + sz * r * c), (1, 0, 0), ("tower",),
-                         "weapon_motor", P.TOWER_T, mode="through"))
+                         "weapon_motor_stator", P.TOWER_T, mode="through"))
     a = math.radians(P.WM_ROLL)
     for k, (u, v) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
         y0, z0 = u * P.BELL_HOLE, v * P.BELL_HOLE
         y, z = y0 * math.cos(a) - z0 * math.sin(a), y0 * math.sin(a) + z0 * math.cos(a)
-        out.append(Screw(f"f_bell_{k}", "M2x6", (P.HUB_X1, P.AXLE_Y + y, P.AXLE_Z + z), (-1, 0, 0), ("hub",), "weapon_bell", P.HUB_T, mode="through", before=("post", "bearing"),
+        out.append(Screw(f"f_bell_{k}", "M2x5", (P.HUB_X1, P.AXLE_Y + y, P.AXLE_Z + z), (-1, 0, 0), ("hub",), "weapon_motor_can", P.HUB_T, mode="through", before=("post", "bearing"),
                          reason="hub goes on the bell before the bearing post is slid over the shaft"))
     from .weapon import lug_points
 
     for k, (y, z) in enumerate(lug_points()):
         out.append(Screw(f"f_disc_{k}", "M2x8", (P.HUB_X1, P.AXLE_Y + y, P.AXLE_Z + z), (-1, 0, 0), ("hub", "disc"), f"nut_{k}",
-                         P.HUB_T + P.DISC_T, mode="through", before=("post", "bearing")))
+                         P.HUB_T + P.DISC_T, mode="through", before=("post", "bearing", "lid")))
     return out
 
 
@@ -75,6 +80,11 @@ def drill(part_id, solid):
         elif part_id == s.into and s.mode == "tapped":
             engage = float(s.size.split("x")[1]) - s.grip
             tool, _ = hole_tool(tuple(at + s.grip * ax - off), s.axis, s.size, s.head, "tapped", side="thread", engage=engage)
+            # pointed pilot end: prints without a bridge and leaves no square corner at the bottom
+            tip = at + (s.grip + engage + 0.5) * ax - off
+            r = tap_drill(2.0) / 2
+            end = bd.Cylinder(r, 1.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) if s.open_end else bd.Cone(r, 0.05, r / math.tan(math.radians(40)), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+            tool += bd.Plane(origin=tuple(tip - 0.02 * ax), z_dir=s.axis) * end
         else:
             continue
         solid = solid - tool
@@ -84,7 +94,7 @@ def drill(part_id, solid):
 def records():
     out = []
     for s in screws():
-        _, rec = hole_tool(s.at, s.axis, s.size, s.head, "tapped" if s.mode == "tapped" else "nut" if s.into.startswith("nut") else "through", grip=s.grip)
+        _, rec = hole_tool(s.at, s.axis, s.size, s.head, "tapped" if s.mode == "tapped" else "through", grip=s.grip)
         d = rec.to_spec(s.id, through=list(s.through), threads_into=s.into, tool="hex1.3", removable=True, material="titanium")
         if s.before:
             d["access_before"] = list(s.before)

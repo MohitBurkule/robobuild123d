@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from . import body, front, weapon
-from .cad import one
+from .cad import flip, one
 from .fasteners import drill
+from .soften import soften
 
 
 def _tub():
@@ -25,16 +26,21 @@ SHAPES = {
     "bearing": weapon.build_bearing,
     "wedge_r": lambda: front.build_wedge(1),
     "wedge_l": lambda: front.build_wedge(-1),
-    "fork_r0": lambda: front.build_fork(1, 0),
-    "fork_r1": lambda: front.build_fork(1, 1),
-    "fork_l0": lambda: front.build_fork(-1, 0),
-    "fork_l1": lambda: front.build_fork(-1, 1),
+    "fork": front.build_fork,
     "eye_r": lambda: front.eye_inlay(1, front.EYE_BOND),
     "eye_l": lambda: front.eye_inlay(-1, front.EYE_BOND),
 }
 
 
+PRINTED_LOADED = ("tub", "lid", "tower", "post", "hub")
+
+
 def build(part: str):
     if part not in SHAPES:
         raise ValueError(f"unknown part `{part}`; one of {', '.join(SHAPES)}")
-    return one(drill(part, SHAPES[part]()))
+    if part == "wedge_l":   # mirror image, screws included
+        return one(flip(build(part[:-1] + "r")))
+    solid = one(SHAPES[part]())
+    if part in PRINTED_LOADED:
+        solid = soften(part, solid)
+    return one(drill(part, solid))

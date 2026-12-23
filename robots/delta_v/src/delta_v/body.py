@@ -10,9 +10,11 @@ from . import params as P
 from .cad import box, circ, cyl, flip, rect, rounded, yz, yz_sketch
 
 S2 = 2 ** 0.5
-WT = 1.2                           # ribs round the parts
+WT = 1.0                           # ribs round the parts
 PAD = P.FOOT / 2 + 0.2
 BIG = 60.0
+COL_Z = 6.5                        # where the lid screw columns leave the wall
+SEAT_R = 1.05
 PIN_R = 1.25                       # hole for the 2.4 mm pit pin
 
 
@@ -51,7 +53,9 @@ def _inner_profile():
 def build_tub():
     lip = P.Y_CREST - P.WALL
     side = [(0, P.Z_BOT), (0, P.Z_KNEE), (P.Y_CREST, P.Z_TOP), (lip, P.Z_TOP), (lip, P.Z_LID), (P.Y_REAR, P.Z_LID), (P.Y_REAR, P.Z_BOT)]
-    tub = yz(side, -P.TUB_HALF_W, P.TUB_HALF_W)
+    seat = bd.make_face(bd.Polyline(*side, close=True))   # the lid's seat under the facet lip has a round corner
+    corner = [v for v in seat.vertices() if abs(v.X - lip) < 1e-6 and abs(v.Y - P.Z_LID) < 1e-6]
+    tub = yz_sketch(bd.fillet(corner, SEAT_R), -P.TUB_HALF_W, P.TUB_HALF_W)
     for s in (-1, 1):
         tub -= box(s * P.WELL_X, s * BIG, P.WELL_Y, -BIG * 2, 0, BIG)
     # bays: left, right and the rear one behind the slanted slot wall
@@ -61,15 +65,23 @@ def build_tub():
         cav += bd.extrude(bd.Plane.XY.offset(P.Z_FLOOR) * _bay_plan(s), 30)
     xi = P.SLOT_HALF + P.WALL + P.CORNER_R
     cav += box(-xi, xi, P.Y_REAR + P.WALL, 0, P.Z_FLOOR, 30) - _slot(P.WALL, z0=P.Z_FLOOR - 3)
-    tub -= cav & inner
+    tub -= _round_floor(cav & inner)
+    tub -= _under_lid_columns()
     tub += _supports() & yz(side, -P.TUB_HALF_W, P.TUB_HALF_W)
     tub -= _slot()
+    # lighter side wall where the side plate covers it anyway
+    for y0, y1, s in ((-28.0, -20.0, -1),):
+        tub -= box(s * (P.TUB_HALF_W - P.WALL - 0.1), s * BIG, y0, y1, 4.5, 13.0)
+    # battery hatch: with the right side plate off the pack slides out sideways
+    _, by, bz = P.BAT_AT
+    hy, hz = P.BAT[0] / 2 + P.FIT, P.BAT[2] / 2 + P.FIT
+    tub -= box(P.TUB_HALF_W - P.WALL - 0.1, BIG, P.WELL_Y + P.WALL, by + hy, P.Z_FLOOR, bz + hz)
     # weapon uprights drop in from above, through the facet on the left
-    f = 2 * P.FIT
-    ty0, ty1 = P.AXLE_Y - P.TOWER_R - f, P.AXLE_Y + P.TOWER_R + f
-    tub -= box(P.TOWER_X0 - f, P.TOWER_X1 + f, ty0, ty1, P.Z_PAD, BIG)
-    tub -= box(P.TOWER_X1, -(P.SLOT_HALF + P.WALL), ty0, ty1, P.TOWER_RIM_Z - f, BIG)
-    tub -= box(P.POST_X0 - 0.1, P.POST_X0 + P.POST_T + f, P.AXLE_Y - P.POST_HALF_Y - f, P.AXLE_Y + P.POST_HALF_Y + f, P.Z_PAD, BIG)
+    f = 2 * P.FIT + 0.1
+    ty0 = P.AXLE_Y - P.TOWER_R - f
+    tub -= _opening(P.TOWER_X0 - f, P.TOWER_X1 + f, ty0, 5, P.TOWER_WAIST_Z - f)
+    tub -= _opening(P.TOWER_X1 - 2, -P.SLOT_HALF, ty0, 5, P.TOWER_WAIST_Z - f)
+    tub -= _opening(P.SLOT_HALF, P.BEARING_X0 + P.BEARING_W + 1.0 + f, P.AXLE_Y - P.POST_HALF_Y - f, P.AXLE_Y + P.POST_HALF_Y + f, P.TOWER_WAIST_Z)
     # motor shafts drop in through slots in the wheel-well walls
     for s in (-1, 1):
         x0, x1 = s * (P.WELL_X - P.WELL_WALL - 1), s * (P.WELL_X + 1)
@@ -92,19 +104,40 @@ def _edge_board(at, size, zf):
     return out
 
 
+def _opening(x0, x1, y0, y1, z0):
+    """Cutter for an upright's way in: bottom edges round, so the skin it cuts has no sharp notch."""
+    b = box(x0, x1, y0, y1, z0, BIG)
+    return b.fillet(SEAT_R, [e for e in b.edges() if all(abs(v.Z - z0) < 1e-6 for v in e.vertices()) and abs(e.tangent_at(0.5).Y) > 0.9])
+
+
+def _pad(x0, x1, y0, y1):
+    """Floor pad with 40 degree flanks: no notch where it meets the floor."""
+    h = P.Z_PAD - P.Z_FLOOR + 0.4
+    grow = h / math.tan(math.radians(40))
+    low, top = bd.Plane.XY.offset(P.Z_PAD - h), bd.Plane.XY.offset(P.Z_PAD)
+    return bd.loft([low * rect(x0 - grow, x1 + grow, y0 - grow, y1 + grow), top * rect(x0, x1, y0, y1)])
+
+
 def _supports():
     """Everything that stands on the floor inside: screw bosses, ribs round the parts."""
     zf, out = P.Z_FLOOR - 0.5, bd.Part()
     # wedge screw bosses behind the front wall, side plate bosses behind the side walls
     for s in (-1, 1):
         for x, z in P.WEDGE_SCREWS:
-            out += cyl(2.9, (s * x, 0, z), (s * x, -4.6, z))
-        for y, z in P.PLATE_SCREWS:
-            out += cyl(2.9, (s * P.TUB_HALF_W, y, z), (s * (P.TUB_HALF_W - 5.3), y, z))
-    # floor pads: the countersunk screws of the two uprights need more than the bare floor
-    for x in (P.TOWER_X0 + P.FOOT / 2, P.POST_X0 + P.FOOT / 2):
-        for dy in P.FOOT_DY:
-            out += box(x - PAD, x + PAD, P.AXLE_Y + dy - PAD, P.AXLE_Y + dy + PAD, zf, P.Z_PAD)
+            out += cyl(P.BOSS_R, (s * x, 0, z), (s * x, -5.6, z))
+        for y, z in P.PLATE_SCREWS[s]:
+            x0, x1 = s * P.TUB_HALF_W, s * (P.TUB_HALF_W - 7.2)
+            if z > P.WHEEL_R:      # hangs from the top edge of the wall; the rear one grows out of the wheel well too
+                y0 = P.WELL_Y if y < -30 else y - P.BOSS_R
+                out += box(x0, x1, y0, y + P.BOSS_R, z - P.BOSS_R, P.Z_LID)
+            else:
+                out += cyl(P.BOSS_R, (x0, y, z), (x1, y, z))
+    # floor pads under the uprights: their countersunk screws need more than the bare floor
+    c = 0.3
+    for x0, t, dys in ((P.TOWER_X0, P.TOWER_T, P.TOWER_FOOT_DY), (P.POST_X0, P.POST_T, P.POST_FOOT_DY)):
+        out += _pad(x0 - c, x0 + t + c, P.AXLE_Y + dys[0] - 3 - c, P.AXLE_Y + dys[1] + 3 + c)
+        for dy in dys:
+            out += _pad(x0 - c, x0 + P.FOOT + c, P.AXLE_Y + dy - 3 - c, P.AXLE_Y + dy + 3 + c)
     # motor cradles
     zm0 = P.WHEEL_R - P.MOTOR_HALF_Z
     yf, yb = P.WHEEL_Y + P.MOTOR_HALF_Y + P.FIT, P.WHEEL_Y - P.MOTOR_HALF_Y - P.FIT
@@ -116,25 +149,35 @@ def _supports():
         xb = P.MOTOR_X - P.MOTOR_BACK - 0.1
         out += box(s * (xb - WT), s * xb, yb - WT, P.WHEEL_Y - 1.8, zf, P.WHEEL_R + 2)
         out += box(s * (xb - WT), s * (xb + 3), yb - WT, yb, zf, P.WHEEL_R + 2)
-    # battery: stops behind and on both sides, the screw bosses of the wedge stop it in front
+    # battery: slides in from the right; inner stops here, the side plate closes the hatch
     bx, by, _ = P.BAT_AT
     hx, hy = P.BAT[1] / 2 + P.FIT, P.BAT[0] / 2 + P.FIT
-    for x in (bx - 5.5, bx + 1.5):
-        out += box(x - 1.5, x + 1.5, by - hy - WT, by - hy, zf, 9.0)
-    for y in (by - 10, by + 10):
-        out += box(bx + hx, P.TUB_HALF_W, y - 0.6, y + 0.6, zf, 9.0)
-    out += box(bx - hx - 1.0, bx - hx, by - 1.5, by + 1.5, zf, 9.0)
+    for y in (by - 13, by + 13):
+        out += box(bx - hx - WT, bx - hx, y - 1.5, y + 1.5, zf, 11.0)
+    out += box(bx - 6, bx - 3, by - hy - WT, by - hy, zf, 9.0)
     # boards on edge: receiver against the left wall, weapon ESC between the motors
     out += _edge_board(P.RX_AT, P.RX, zf) + _edge_board(P.ESC_AT, P.ESC, zf)
     for dy in (-7, 7):
         out += box(-P.TUB_HALF_W, P.RX_AT[0] - P.RX[2] / 2 - P.FIT, P.RX_AT[1] + dy - 1.5, P.RX_AT[1] + dy + 1.5, zf, 11.0)
-    # switch columns
-    x, y, z = P.SWITCH_AT
-    for dy in (-P.SWITCH_EAR, P.SWITCH_EAR):
-        o = 0.4 if dy > 0 else -0.4
-        out += box(x - 2.9, x + 2.9, y + dy - 2.1 + o, y + dy + 2.1 + o, zf, z + 1.75)
     return out
 
+
+
+def _round_floor(cavity):
+    """Inside corner between the floor and every wall."""
+    rim = [e for e in cavity.edges() if all(abs(v.Z - P.Z_FLOOR) < 1e-4 for v in e.vertices())]
+    return cavity.fillet(P.CORNER_R - 0.1, rim)
+
+
+def _under_lid_columns():
+    """The lid screw columns start above the floor, on 45 degree undersides that lean on the wall behind them."""
+    c, out = 2 * P.LID_BOSS, bd.Part()
+    for x, y in P.LID_SCREWS:
+        front = y > P.WHEEL_Y
+        y_wall, y_free = (P.WELL_Y, y - P.LID_BOSS) if front else (P.Y_REAR + P.WALL, y + P.LID_BOSS)
+        pts = [(y_wall, P.Z_FLOOR + 1.2), (y_wall, COL_Z), (y_free, COL_Z + c), (y_free, P.Z_FLOOR + 1.2)]
+        out += yz(pts, x - P.LID_BOSS, x + P.LID_BOSS)
+    return out
 
 
 def build_lid():
@@ -144,10 +187,17 @@ def build_lid():
     f = 2 * P.FIT
     sk -= rect(-P.SLOT_HALF, P.SLOT_HALF, P.SLOT_REAR_TOP, 5)
     sk -= rect(P.TOWER_X0 - f, 0, P.AXLE_Y - P.TOWER_R - f, 5)
-    sk -= rect(0, P.POST_X0 + P.POST_T + f, P.AXLE_Y - P.POST_HALF_Y - f, 5)
+    sk -= rect(0, P.BEARING_X0 + P.BEARING_W + 1.0 + f, P.AXLE_Y - P.POST_HALF_Y - f, 5)
     x, y, _ = P.SWITCH_AT
-    sk -= rect(x - 3.2, x + 3.2, y - 10.3, y + 10.3)
     lid = bd.extrude(bd.Plane.XY.offset(P.Z_LID) * sk, P.LID_T)
+    b = P.LID_T - 0.1              # front edge bevelled to clear the round corner of its seat
+    lid -= yz([(lip + 1, P.Z_LID - 1), (lip - b, P.Z_LID - 0.001), (lip + 0.001, P.Z_LID + b), (lip + 1, P.Z_LID + b)], -BIG, BIG)
+    # switch: body through the lid, ears let in flush on two bosses
+    z_ear = P.SWITCH_AT[2] + 1.75
+    for dy in (-P.SWITCH_EAR, P.SWITCH_EAR):
+        lid += box(x - 2.4, x + 2.4, y + dy - 2.0, y + dy + 2.6 * (1 if dy > 0 else 0.77), z_ear - 7.5, P.Z_LID + 0.1)
+    lid -= box(x - 3.1, x + 3.1, y - 5.45, y + 5.45, 0, BIG)
+    lid -= box(x - 3.1, x + 3.1, y - 10.2, y + 10.2, z_ear, BIG)
     z = P.Z_LID + 0.3
 
     def rib(x0, x1, y0, y1, z0):

@@ -7,10 +7,12 @@ import math
 import build123d as bd
 
 from . import params as P
-from .cad import box, circ, cyl, flip, rect, rounded, yz, yz_sketch
+from .cad import box, circ, cyl, flip, rect, yz, yz_sketch
 
 X0, X1 = P.SLOT_HALF, P.HALF_W
-FORK_BOX = 2.0                     # half width of the solid block round a fork
+FORK_BOX = 1.75                    # half width of the solid block round a fork
+POCKET_R = 1.95                    # M2 button head and driver
+ROOM_R = 1.12                      # inside corners of the pod
 FORK_FILLET = 0.3                  # inside corners of the cut strip
 
 
@@ -24,33 +26,43 @@ def _profile(e=0.0):
 
 
 def fork_outline():
-    """Laser-cut strip: T tail behind the wedge ribs, shank, barbed chisel tip on the floor."""
-    a, b, t = P.FORK_Z0, P.FORK_Z1, P.FORK_TIP_Y
-    out = P.WEDGE_L + 0.5
-    return [(0.1, a), (out, a), (t - 8, 0.8), (t, 0.35), (t - 0.4, 1.0), (t - 7.6, 5.0), (t - 8.2, 2.9), (out, b), (3.0, b), (3.0, b + 3.5), (0.1, b + 3.5)]
+    """Laser-cut strip in its own frame (y along the strip, z up): T tail, shank, barbed chisel tip."""
+    n, h, b = P.FORK_LEN, P.FORK_SHANK, P.FORK_BARB
+    return [(0, 0), (n, 0), (n, 0.5), (n - 7.4, b), (n - 8.2, h - 0.7), (P.WEDGE_L + 1, h), (P.FORK_TAIL_L, h), (P.FORK_TAIL_L, P.FORK_TAIL), (0, P.FORK_TAIL)]
 
 
-def build_fork(sign, i):
-    x = P.FORK_X[i]
+def build_fork():
     sk = bd.make_face(bd.Polyline(*fork_outline(), close=True))
-    f = yz_sketch(rounded(sk, FORK_FILLET), x - P.FORK_T / 2, x + P.FORK_T / 2)
-    return f if sign > 0 else flip(f)
+    sk = bd.offset(bd.offset(sk, FORK_FILLET, kind=bd.Kind.INTERSECTION), -FORK_FILLET, kind=bd.Kind.ARC)
+    return yz_sketch(sk, -P.FORK_T / 2, P.FORK_T / 2)
+
+
+def _fork_slot(x, g=0.12):
+    """Way in for a fork from behind: the barb's full height, stepped up for the tail, open to the floor in front."""
+    h, y0, y1 = P.FORK_T / 2 + g, -1.0, 40.0
+    slot = box(-h, h, y0, y1, -g, P.FORK_BARB + g) + box(-h, h, y0, P.FORK_TAIL_L + g, -g, P.FORK_TAIL + g)
+    return bd.Pos(x, *P.FORK_AT) * bd.Rot(-P.FORK_PITCH, 0, 0) * slot + box(x - h, x + h, 8.0, y1, 0, 2.5)
 
 
 def build_wedge(sign):
+    """Pod printed on its back: 3 mm screw plate, thin ramp, solid cheeks that hold the forks."""
     w = P.WEDGE_WALL
-    cav = yz(_profile(w), X0 + w, X1 - w)
+    x0, x1 = P.FORK_X[0] + FORK_BOX, P.FORK_X[1] - FORK_BOX
+    # one plain room between the cheeks, every inside corner rounded
+    room = yz(_profile(w), x0, x1) & box(x0, x1, P.WEDGE_GRIP, P.WEDGE_L, 0, P.Z_TOP)
+    room = bd.fillet(room.edges().filter_by(bd.Axis.X), ROOM_R + 0.15)
+    room = bd.fillet(room.edges().filter_by(bd.Axis.X, reverse=True), ROOM_R)
+    part = yz(_profile(), X0, X1) - room
+    for x in P.FORK_X:
+        part -= _fork_slot(x)
+    # the screwdriver reaches the plate through slots with upright walls, so the ramp has no feather edges
     for x, z in P.WEDGE_SCREWS:
-        cav -= cyl(3.2, (x, -2, z), (x, 40, z))
-    for x in P.FORK_X:
-        cav -= box(x - FORK_BOX, x + FORK_BOX, 3.1, 40, 0, P.FORK_Z1 + 1.5)
-        cav -= box(x - FORK_BOX, x + FORK_BOX, 3.1, 5.0, 0, 40)
-    part = yz(_profile(), X0, X1) - cav
-    g = 0.12
-    for x in P.FORK_X:
-        h = P.FORK_T / 2 + g
-        part -= box(x - h, x + h, -1, 40, P.FORK_Z0 - g, P.FORK_Z1 + g)
-        part -= box(x - h, x + h, -1, 3.1, P.FORK_Z0 - g, P.FORK_Z1 + 3.5 + g)
+        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z + POCKET_R + w), min(P.ramp_y(z - POCKET_R), P.WEDGE_L - w - 1.5), z - POCKET_R, P.Z_TOP)
+    # open underside between the forks: weight, and the inside prints without support
+    part -= box(x0 + 1, x1 - 1, P.WEDGE_GRIP + 2.5, P.WEDGE_L - 3.5, 0, P.Z_BOT + w + 0.1)
+    # groove from below beside the inner fork, up to a 1.2 mm roof
+    roof = [(y, P.Z_KNEE - (P.Z_KNEE - P.NOSE_Z) / P.WEDGE_L * y - 1.3) for y in (1.2, 16.0)]
+    part -= yz([(1.2, 0), roof[0], roof[1], (16.0, 0)], X0 + 1.2, P.FORK_X[0] - 1.9)
     return part if sign > 0 else flip(part)
 
 
@@ -62,7 +74,7 @@ def _facet_plane(sign):
 
 
 EYE_T = 0.5
-EYE_BOND = 0.25                    # the inlay is printed this much into the black skin
+EYE_BOND = 0.45                    # the inlay is printed this much into the black skin
 
 
 def eye_sketch():
@@ -79,4 +91,4 @@ def eye_inlay(sign, grow=0.0):
     pl = _facet_plane(sign)
     d = EYE_T + grow
     top = bd.extrude(pl.offset(-d) * eye_sketch(), d)
-    return top + bd.extrude(pl.offset(-d) * rect(2.6, 3.8, -1, 1), 0.25 + grow)
+    return top + bd.extrude(pl.offset(-d) * rect(2.6, 3.8, -1, 1), 0.3 + grow)

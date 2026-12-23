@@ -236,19 +236,20 @@
     "type": "model",
     "file": "src/build_delta_v.py",
     "params": {
-     "part": "fork_r0"
+     "part": "fork"
     }
    },
    "at": [
-    0.0,
-    0.0,
-    0.0
+    11.4,
+    0.1,
+    2.6632492659381173
    ],
    "rot": [
-    0,
+    -3.0,
     0,
     0
-   ]
+   ],
+   "parent": "wedge_r"
   },
   {
    "id": "fork_r1",
@@ -261,19 +262,20 @@
     "type": "model",
     "file": "src/build_delta_v.py",
     "params": {
-     "part": "fork_r1"
+     "part": "fork"
     }
    },
    "at": [
-    0.0,
-    0.0,
-    0.0
+    38.4,
+    0.1,
+    2.6632492659381173
    ],
    "rot": [
-    0,
+    -3.0,
     0,
     0
-   ]
+   ],
+   "parent": "wedge_r"
   },
   {
    "id": "motor_r",
@@ -300,27 +302,11 @@
     12.5
    ],
    "rot": [
-    180,
+    90,
     0,
     180
    ],
-   "color": "#d8b469",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     34.2,
-     -57.5,
-     12.5
-    ],
-    "min": 0,
-    "max": 360,
-    "default": 0
-   }
+   "color": "#d8b469"
   },
   {
    "id": "side_plate_l",
@@ -412,19 +398,20 @@
     "type": "model",
     "file": "src/build_delta_v.py",
     "params": {
-     "part": "fork_l0"
+     "part": "fork"
     }
    },
    "at": [
-    0.0,
-    0.0,
-    0.0
+    -11.4,
+    0.1,
+    2.6632492659381173
    ],
    "rot": [
-    0,
+    -3.0,
     0,
     0
-   ]
+   ],
+   "parent": "wedge_l"
   },
   {
    "id": "fork_l1",
@@ -437,19 +424,20 @@
     "type": "model",
     "file": "src/build_delta_v.py",
     "params": {
-     "part": "fork_l1"
+     "part": "fork"
     }
    },
    "at": [
-    0.0,
-    0.0,
-    0.0
+    -38.4,
+    0.1,
+    2.6632492659381173
    ],
    "rot": [
-    0,
+    -3.0,
     0,
     0
-   ]
+   ],
+   "parent": "wedge_l"
   },
   {
    "id": "motor_l",
@@ -476,30 +464,14 @@
     12.5
    ],
    "rot": [
-    180,
+    90,
     0,
     0
    ],
-   "color": "#d8b469",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     -34.2,
-     -57.5,
-     12.5
-    ],
-    "min": 0,
-    "max": 360,
-    "default": 0
-   }
+   "color": "#d8b469"
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "bbb_be1806_2300kv__fixed",
    "at": [
@@ -562,7 +534,7 @@
    },
    "weapon": {
     "kind": "disc",
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -574,7 +546,7 @@
    }
   },
   {
-   "id": "weapon_bell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "catalog": "bbb_be1806_2300kv__bell",
    "at": [
@@ -626,7 +598,7 @@
    "material": "titanium",
    "process": "turned",
    "color": "#c9ccd1",
-   "label": "5 mm shaft, 2 mm pilot through the motor bore",
+   "label": "5 mm shaft, 4 mm hub seat, 2 mm pilot through the motor bore",
    "shape": {
     "type": "model",
     "file": "src/build_delta_v.py",
@@ -645,7 +617,7 @@
     0
    ],
    "parent": "disc",
-   "shaft_of": "weapon_bell",
+   "shaft_of": "weapon_motor_can",
    "exposed": true,
    "exposed_reason": "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)",
    "rotates_with": "disc"
@@ -682,14 +654,14 @@
    "kind": "battery",
    "catalog": "lipo_2s_450",
    "at": [
-    24.9,
+    30.599999999999994,
     -23.9,
-    8.75
+    8.7
    ],
    "rot": [
     0,
     0,
-    -90
+    90
    ],
    "retained": "pocket"
   },
@@ -700,7 +672,7 @@
    "at": [
     -36.5,
     -24.0,
-    10.25
+    10.05
    ],
    "rot": [
     90,
@@ -716,7 +688,7 @@
    "at": [
     0.0,
     -55.4,
-    7.75
+    7.55
    ],
    "rot": [
     90,
@@ -755,8 +727,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    -13.816394323818168,
-    10.411399900530434
+    -12.232947314527271,
+    12.232947314527273
    ],
    "rot": [
     0,
@@ -772,8 +744,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    -10.411399900530435,
-    -13.816394323818166
+    -12.232947314527275,
+    -12.232947314527271
    ],
    "rot": [
     0,
@@ -789,8 +761,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    13.816394323818166,
-    -10.411399900530435
+    12.23294731452727,
+    -12.232947314527275
    ],
    "rot": [
     0,
@@ -806,8 +778,8 @@
    "catalog": "nut_m2",
    "at": [
     -2.3,
-    10.411399900530437,
-    13.816394323818166
+    12.232947314527275,
+    12.23294731452727
    ],
    "rot": [
     0,
@@ -821,11 +793,11 @@
  "fasteners": [
   {
    "id": "f_wedge_r0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    15.2,
+    15.4,
     3.0,
-    9.6
+    9.2
    ],
    "dir": [
     0.0,
@@ -839,7 +811,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -851,7 +823,7 @@
     "cbore_depth": 0.0,
     "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -859,11 +831,11 @@
   },
   {
    "id": "f_wedge_r1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     32.0,
     3.0,
-    9.6
+    9.2
    ],
    "dir": [
     0.0,
@@ -877,7 +849,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -889,7 +861,7 @@
     "cbore_depth": 0.0,
     "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -897,11 +869,11 @@
   },
   {
    "id": "f_wedge_r2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     24.5,
     3.0,
-    6.2
+    8.3
    ],
    "dir": [
     0.0,
@@ -915,7 +887,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -927,7 +899,7 @@
     "cbore_depth": 0.0,
     "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -935,11 +907,11 @@
   },
   {
    "id": "f_plate_r0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     42.0,
-    -5.6,
-    5.4
+    -14.5,
+    18.4
    ],
    "dir": [
     -1.0,
@@ -953,7 +925,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -965,7 +937,7 @@
     "cbore_depth": 0.0,
     "grip": 1.2,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -973,11 +945,11 @@
   },
   {
    "id": "f_plate_r1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     42.0,
-    -39.6,
-    8.0
+    -39.9,
+    18.4
    ],
    "dir": [
     -1.0,
@@ -991,7 +963,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1003,7 +975,7 @@
     "cbore_depth": 0.0,
     "grip": 1.2,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1011,11 +983,11 @@
   },
   {
    "id": "f_wedge_l0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -15.2,
+    -15.4,
     3.0,
-    9.6
+    9.2
    ],
    "dir": [
     0.0,
@@ -1029,7 +1001,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1041,7 +1013,7 @@
     "cbore_depth": 0.0,
     "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1049,11 +1021,11 @@
   },
   {
    "id": "f_wedge_l1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -32.0,
     3.0,
-    9.6
+    9.2
    ],
    "dir": [
     0.0,
@@ -1067,7 +1039,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1079,7 +1051,7 @@
     "cbore_depth": 0.0,
     "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1087,11 +1059,11 @@
   },
   {
    "id": "f_wedge_l2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -24.5,
     3.0,
-    6.2
+    8.3
    ],
    "dir": [
     0.0,
@@ -1105,7 +1077,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1117,7 +1089,7 @@
     "cbore_depth": 0.0,
     "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1125,11 +1097,11 @@
   },
   {
    "id": "f_plate_l0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -42.0,
-    -5.6,
-    5.4
+    -8.0,
+    6.0
    ],
    "dir": [
     1.0,
@@ -1143,7 +1115,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1155,7 +1127,7 @@
     "cbore_depth": 0.0,
     "grip": 1.2,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1163,11 +1135,11 @@
   },
   {
    "id": "f_plate_l1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -42.0,
-    -39.6,
-    8.0
+    -39.9,
+    18.4
    ],
    "dir": [
     1.0,
@@ -1181,7 +1153,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1193,7 +1165,7 @@
     "cbore_depth": 0.0,
     "grip": 1.2,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1201,10 +1173,10 @@
   },
   {
    "id": "f_lid_0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    26.3,
-    -46.2,
+    26.7,
+    -45.8,
     22.8
    ],
    "dir": [
@@ -1219,7 +1191,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1229,9 +1201,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 1.1,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.4
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1239,10 +1211,10 @@
   },
   {
    "id": "f_lid_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -26.3,
-    -46.2,
+    -26.7,
+    -45.8,
     22.8
    ],
    "dir": [
@@ -1257,7 +1229,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1267,9 +1239,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 1.1,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.4
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1277,7 +1249,7 @@
   },
   {
    "id": "f_lid_2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     22.0,
     -66.2,
@@ -1295,7 +1267,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1305,9 +1277,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 1.1,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.4
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1315,7 +1287,7 @@
   },
   {
    "id": "f_lid_3",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -22.0,
     -66.2,
@@ -1333,7 +1305,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1343,9 +1315,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 1.1,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 7.4
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1355,8 +1327,8 @@
    "id": "f_tower_0",
    "designation": "M2x8",
    "at": [
-    -17.3,
-    -28.6,
+    -17.5,
+    -32.1,
     1.0
    ],
    "dir": [
@@ -1389,14 +1361,56 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "titanium"
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
+  },
+  {
+   "id": "f_tower_1",
+   "designation": "M2x8",
+   "at": [
+    -17.5,
+    -13.6,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "tower",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
   },
   {
    "id": "f_post_0",
    "designation": "M2x8",
    "at": [
     11.0,
-    -28.6,
+    -29.6,
     1.0
    ],
    "dir": [
@@ -1429,54 +1443,15 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "titanium"
-  },
-  {
-   "id": "f_tower_1",
-   "designation": "M2x8",
-   "at": [
-    -17.3,
-    -11.1,
-    1.0
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "tub"
-   ],
-   "threads_into": "tower",
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 2.2,
-    "tap_d": 1.6,
-    "thread_depth": 6.3
-   },
-   "tool": "hex1.3",
-   "removable": true,
-   "material": "titanium"
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
   },
   {
    "id": "f_post_1",
    "designation": "M2x8",
    "at": [
     11.0,
-    -11.1,
+    -13.6,
     1.0
    ],
    "dir": [
@@ -1509,7 +1484,8 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "titanium"
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
   },
   {
    "id": "f_switch_0",
@@ -1527,7 +1503,7 @@
    "through": [
     "switch"
    ],
-   "threads_into": "tub",
+   "threads_into": "lid",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1547,7 +1523,8 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "titanium"
+   "material": "titanium",
+   "reason": "the ears lie on top of the two bosses under the lid and are clamped straight down"
   },
   {
    "id": "f_switch_1",
@@ -1565,7 +1542,7 @@
    "through": [
     "switch"
    ],
-   "threads_into": "tub",
+   "threads_into": "lid",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1585,13 +1562,14 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "material": "titanium"
+   "material": "titanium",
+   "reason": "the ears lie on top of the two bosses under the lid and are clamped straight down"
   },
   {
    "id": "f_stator_0",
    "designation": "M2x5",
    "at": [
-    -20.3,
+    -20.5,
     -23.2569,
     41.3569
    ],
@@ -1603,7 +1581,7 @@
    "through": [
     "tower"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1617,7 +1595,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8
+    "grip": 3.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1627,7 +1605,7 @@
    "id": "f_stator_1",
    "designation": "M2x5",
    "at": [
-    -20.3,
+    -20.5,
     -11.9431,
     30.0431
    ],
@@ -1639,7 +1617,7 @@
    "through": [
     "tower"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1653,7 +1631,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8
+    "grip": 3.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1663,7 +1641,7 @@
    "id": "f_stator_2",
    "designation": "M2x5",
    "at": [
-    -20.3,
+    -20.5,
     -13.3574,
     39.9426
    ],
@@ -1675,7 +1653,7 @@
    "through": [
     "tower"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1689,7 +1667,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8
+    "grip": 3.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1699,7 +1677,7 @@
    "id": "f_stator_3",
    "designation": "M2x5",
    "at": [
-    -20.3,
+    -20.5,
     -21.8426,
     31.4574
    ],
@@ -1711,7 +1689,7 @@
    "through": [
     "tower"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1725,7 +1703,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8
+    "grip": 3.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1733,7 +1711,7 @@
   },
   {
    "id": "f_bell_0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     4.0,
     -17.6,
@@ -1747,11 +1725,11 @@
    "through": [
     "hub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1774,7 +1752,7 @@
   },
   {
    "id": "f_bell_1",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     4.0,
     -13.1028,
@@ -1788,11 +1766,11 @@
    "through": [
     "hub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1815,7 +1793,7 @@
   },
   {
    "id": "f_bell_2",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     4.0,
     -22.0972,
@@ -1829,11 +1807,11 @@
    "through": [
     "hub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1856,7 +1834,7 @@
   },
   {
    "id": "f_bell_3",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     4.0,
     -17.6,
@@ -1870,11 +1848,11 @@
    "through": [
     "hub"
    ],
-   "threads_into": "weapon_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1900,8 +1878,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -31.4164,
-    46.1114
+    -29.8329,
+    47.9329
    ],
    "dir": [
     -1.0,
@@ -1922,26 +1900,19 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 5.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "titanium",
    "access_before": [
     "post",
-    "bearing"
+    "bearing",
+    "lid"
    ]
   },
   {
@@ -1949,8 +1920,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -28.0114,
-    21.8836
+    -29.8329,
+    23.4671
    ],
    "dir": [
     -1.0,
@@ -1971,26 +1942,19 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 5.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "titanium",
    "access_before": [
     "post",
-    "bearing"
+    "bearing",
+    "lid"
    ]
   },
   {
@@ -1998,8 +1962,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -3.7836,
-    25.2886
+    -5.3671,
+    23.4671
    ],
    "dir": [
     -1.0,
@@ -2020,26 +1984,19 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 5.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "titanium",
    "access_before": [
     "post",
-    "bearing"
+    "bearing",
+    "lid"
    ]
   },
   {
@@ -2047,8 +2004,8 @@
    "designation": "M2x8",
    "at": [
     4.0,
-    -7.1886,
-    49.5164
+    -5.3671,
+    47.9329
    ],
    "dir": [
     -1.0,
@@ -2069,26 +2026,19 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.5,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 5.5,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 5.5
    },
    "tool": "hex1.3",
    "removable": true,
    "material": "titanium",
    "access_before": [
     "post",
-    "bearing"
+    "bearing",
+    "lid"
    ]
   }
  ],
@@ -2112,20 +2062,20 @@
    "reason": "Two M2 up through the floor pads carry the bearing load into the tub floor"
   },
   {
-   "a": "weapon_motor",
+   "a": "weapon_motor_stator",
    "b": "tower",
    "method": "screw",
-   "reason": "Four M2 on the BE1806 16 and 12 mm pattern through the 2.8 mm motor plate"
+   "reason": "Four M2 on the BE1806 16 and 12 mm pattern through the motor plate"
   },
   {
-   "a": "weapon_bell",
-   "b": "weapon_motor",
+   "a": "weapon_motor_can",
+   "b": "weapon_motor_stator",
    "method": "shaft",
    "reason": "The bell turns on the motor's own bearings round the fixed stator"
   },
   {
    "a": "hub",
-   "b": "weapon_bell",
+   "b": "weapon_motor_can",
    "method": "screw",
    "reason": "Four M2 into the 9 mm pattern of the bell face carry the drive torque"
   },
@@ -2144,15 +2094,21 @@
   },
   {
    "a": "weapon_shaft",
+   "b": "tower",
+   "method": "shaft",
+   "reason": "The 2 mm pilot runs through the motor and in a plain nylon bore in the tower, so both ends are carried"
+  },
+  {
+   "a": "weapon_shaft",
    "b": "bearing",
    "method": "shaft",
    "reason": "The 5 mm shaft end runs in the bearing's inner race"
   },
   {
    "a": "switch",
-   "b": "tub",
+   "b": "lid",
    "method": "screw",
-   "reason": "Two M2 through the switch ears into the printed columns"
+   "reason": "Two M2 through the switch ears into the bosses under the lid"
   },
   {
    "a": "weapon_shaft",
@@ -2160,7 +2116,7 @@
    "method": "press_fit",
    "interference_mm": 0.04,
    "mechanical_key": true,
-   "reason": "5 mm shaft pressed into the hub bore, a flat keys it so it turns with the disc"
+   "reason": "4 mm seat of the shaft pressed into the hub bore, a flat keys it so it turns with the disc"
   },
   {
    "a": "wedge_r",
@@ -2242,7 +2198,7 @@
    "a": "battery",
    "b": "tub",
    "method": "snap",
-   "reason": "Pack stands between floor stops, the lid ribs hold it down"
+   "reason": "Pack slides in through the side hatch between inner stops and the screwed side plate, the lid ribs hold it down"
   },
   {
    "a": "rx_esc",
@@ -2264,7 +2220,24 @@
    "to": "switch.in",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     17.0,
+     -44.0,
+     14.0
+    ],
+    [
+     6.0,
+     -49.6,
+     16.2
+    ],
+    [
+     -11.0,
+     -47.0,
+     16.0
+    ]
+   ]
   },
   {
    "id": "w_sw_wesc",
@@ -2284,15 +2257,27 @@
   },
   {
    "id": "w_rx_mr",
-   "from": "rx_esc.m1",
+   "from": "rx_esc.m2",
    "to": "motor_r.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -9.0,
+     -47.0,
+     14.2
+    ],
+    [
+     3.0,
+     -49.6,
+     14.4
+    ]
+   ]
   },
   {
    "id": "w_rx_ml",
-   "from": "rx_esc.m2",
+   "from": "rx_esc.m1",
    "to": "motor_l.terminals",
    "awg": 26,
    "kind": "motor",
@@ -2309,10 +2294,23 @@
   {
    "id": "w_wesc_wm",
    "from": "weapon_esc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
    "awg": 22,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -10.0,
+     -41.0,
+     8.0
+    ],
+    [
+     -24.0,
+     -30.0,
+     14.0
+    ]
+   ],
+   "rotor_ok": "the motor's own leads: they leave the fixed stator base next to the bell and are tied to the tower plate"
   }
  ],
  "electronics": {

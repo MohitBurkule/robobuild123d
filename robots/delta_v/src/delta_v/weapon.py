@@ -13,8 +13,7 @@ from .cad import box, circ, cyl, rect, yz_sketch
 # Tooth outline in the disc frame (tooth centre line along +u, hook side at +v), from the photo rays: straight tangent
 # back from the rim to the tip, 10 mm wide tip land, concave hook back into the rim.
 TIP_BACK, TIP_HOOK = -8.5, 8.5        # polar angle of the two tip corners, degrees
-HOOK_ROOT = 52.0                       # where the hook runs out into the rim
-HOOK_IN = (19.2, 21.0)                 # (u offset of the hook arc's middle, polar angle)
+HOOK_ROOT = 42.0                       # where the hook runs out into the rim
 WINDOW = ((28.6, -4.5), (28.4, 2.5), (22.2, 5.0), (21.2, -8.0))  # (r, deg)
 
 
@@ -34,7 +33,7 @@ def _outline(c):
     tan = (c[0] + P.DISC_R * math.cos(t), c[1] + P.DISC_R * math.sin(t))
     ra = math.radians(HOOK_ROOT)
     root = (c[0] + P.DISC_R * math.cos(ra), c[1] + P.DISC_R * math.sin(ra))
-    mid = _pol(22.6, 17.5)
+    mid = _pol(23.6, 16.0)
     lines = [bd.Line(c, tan), bd.Line(tan, a), bd.ThreePointArc(a, (P.TIP_R, 0), b), bd.ThreePointArc(b, mid, root), bd.Line(root, c)]
     sk = rim + bd.make_face(lines)
     sk -= circ(0, 0, P.SLEEVE_R + 0.1)
@@ -74,28 +73,19 @@ def build_hub():
         sk += circ(y, z, P.LUG_R) + bd.Rot(0, 0, a) * rect(0, P.LUG_PCD_R, -P.LUG_R, P.LUG_R)
     hub = yz_sketch(sk, P.DISC_X1, P.HUB_X1)
     hub += yz_sketch(circ(0, 0, P.SLEEVE_R) - circ(0, 0, P.BELL_R + 0.15), P.DISC_X0 + 0.1, P.DISC_X1 + 0.01)
-    return hub - cyl(P.SHAFT_D / 2, (-5, 0, 0), (20, 0, 0))
+    return hub - cyl(P.HUB_BORE / 2, (-5, 0, 0), (20, 0, 0))
 
 
 def build_shaft():
-    """Turned 5 mm stub: pilot through the motor bore, body through hub and bearing."""
+    """Turned 5 mm stub: pilot through the motor bore, 4 mm seat in the hub, body through hub and bearing."""
     end = P.BEARING_X0 + P.BEARING_W + 2.5
-    body = cyl(P.SHAFT_D / 2, (P.DISC_X1 + 0.05, 0, 0), (end, 0, 0))
-    return body + cyl(P.PILOT_D / 2, (P.TOWER_X0 + 0.5, 0, 0), (P.DISC_X1 + 0.1, 0, 0))
+    body = cyl(P.HUB_BORE / 2, (P.DISC_X1 + 0.05, 0, 0), (P.HUB_X1 + 0.2, 0, 0)) + cyl(P.SHAFT_D / 2, (P.HUB_X1 + 0.1, 0, 0), (end, 0, 0))
+    return body + cyl(P.PILOT_D / 2, (P.TOWER_X0 + 0.1, 0, 0), (P.DISC_X1 + 0.1, 0, 0))
 
 
 def build_bearing():
     x0, x1 = P.BEARING_X0, P.BEARING_X0 + P.BEARING_W
     return cyl(P.BEARING_D / 2, (x0, 0, 0), (x1, 0, 0)) - cyl(P.SHAFT_D / 2, (x0 - 1, 0, 0), (x1 + 1, 0, 0))
-
-
-def _foot_reliefs(x0):
-    """Air for the floor pads the feet stand on."""
-    out = bd.Part()
-    for dy in P.FOOT_DY:
-        y = P.AXLE_Y + dy
-        out += box(x0 - 1, x0 + P.FOOT + 1, y - 3.4, y + 3.4, 0, P.Z_PAD)
-    return out
 
 
 def _d_shape(r, z_low):
@@ -105,35 +95,35 @@ def _d_shape(r, z_low):
 
 def build_tower():
     """Motor plate, drum rim round the bell and two screw feet on the tub floor."""
-    z0 = P.Z_FLOOR
+    z0 = P.Z_PAD
     y0, y1 = P.AXLE_Y - P.TOWER_R, P.AXLE_Y + P.TOWER_R
     outer, inner = _d_shape(P.TOWER_R, z0), _d_shape(P.TOWER_R - P.TOWER_WALL, z0 - 5)
-    part = yz_sketch(outer, P.TOWER_X0, P.TOWER_X1)
+    waist = rect(P.AXLE_Y + P.TOWER_FOOT_DY[0] - 3, P.AXLE_Y + P.TOWER_FOOT_DY[1] + 3, z0, P.TOWER_WAIST_Z + 1)
+    part = yz_sketch((outer & rect(-90, 10, P.TOWER_WAIST_Z, 90)) + waist, P.TOWER_X0, P.TOWER_X1)
     rim = yz_sketch(outer - inner, P.TOWER_X1 - 0.01, P.TOWER_RIM_X)
     rim -= box(P.TOWER_X1 - 1, 0, y0 - 1, y1 + 1, 0, P.TOWER_RIM_Z)
     rim -= box(-(P.SLOT_HALF + P.WALL + 0.2), 0, y0 - 1, y1 + 1, 0, P.Z_TOP + 0.3)
     part += rim
     # window in the lower plate: weight, and the way through for the phase leads
-    part -= yz_sketch(bd.fillet(rect(P.AXLE_Y - 7, P.AXLE_Y + 7, z0 + 3.5, P.AXLE_Z - 14).vertices(), 2.0), P.TOWER_X0 - 1, P.TOWER_X1 + 1)
-    for dy in P.FOOT_DY:
-        part += box(P.TOWER_X0, P.TOWER_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, z0 + P.FOOT_H)
-    part -= _foot_reliefs(P.TOWER_X0)
-    return part - cyl(3.0, (-30, P.AXLE_Y, P.AXLE_Z), (0, P.AXLE_Y, P.AXLE_Z))
+    part -= yz_sketch(bd.fillet(rect(P.AXLE_Y - 9.5, P.AXLE_Y + 9.5, z0 + 3.5, P.AXLE_Z - 13.5).vertices(), 2.0), P.TOWER_X0 - 1, P.TOWER_X1 + 1)
+    for dy in P.TOWER_FOOT_DY:
+        part += box(P.TOWER_X0, P.TOWER_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, P.Z_FLOOR + P.FOOT_H)
+    c = (P.AXLE_Y, P.AXLE_Z)
+    return part - cyl(P.STEADY_R, (-30, *c), (0, *c))
 
 
 def build_post():
     """Outboard bearing carrier: housing on a tapered arm down to the tub floor."""
-    z0, hx = P.Z_FLOOR, P.BEARING_X0 + P.BEARING_W + 1.0
+    z0, hx = P.Z_PAD, P.BEARING_X0 + P.BEARING_W + 1.0
     y0, y1 = P.AXLE_Y - P.POST_HALF_Y, P.AXLE_Y + P.POST_HALF_Y
-    yf0, yf1 = P.AXLE_Y + P.FOOT_DY[0] - 3, P.AXLE_Y + P.FOOT_DY[1] + 3
+    yf0, yf1 = P.AXLE_Y + P.POST_FOOT_DY[0] - 3, P.AXLE_Y + P.POST_FOOT_DY[1] + 3
     arm = rect(y0, y1, z0, P.Z_TOP + 1) + bd.make_face(bd.Polyline(
         (y0, P.Z_TOP + 1), (y1, P.Z_TOP + 1), (P.AXLE_Y + 5.5, P.AXLE_Z), (P.AXLE_Y - 5.5, P.AXLE_Z), close=True))
-    arm += rect(yf0, yf1, z0, z0 + P.FOOT_H)
+    arm += rect(yf0, yf1, z0, P.Z_FLOOR + P.FOOT_H)
     post = yz_sketch(arm, P.POST_X0, P.POST_X0 + P.POST_T)
     post -= yz_sketch(bd.fillet(rect(y0 + 3, y1 - 3, z0 + 4, P.Z_TOP - 3).vertices(), 2.0), 0, 30)
-    for dy in P.FOOT_DY:
-        post += box(P.POST_X0, P.POST_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, z0 + P.FOOT_H)
-    post -= _foot_reliefs(P.POST_X0)
+    for dy in P.POST_FOOT_DY:
+        post += box(P.POST_X0, P.POST_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, P.Z_FLOOR + P.FOOT_H)
     c = (P.AXLE_Y, P.AXLE_Z)
     post += cyl(P.HOUSING_R, (P.POST_X0, *c), (hx, *c))
     post -= cyl(P.BEARING_D / 2, (P.BEARING_X0, *c), (hx + 1, *c))
