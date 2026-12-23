@@ -16,19 +16,23 @@ def _tooth():
 
 
 def _web(cy, cz):
-    """Rim centred on (cy, cz), S web through the hub at the origin, one hook tooth."""
+    """Rim centred on (cy, cz), S web through the hub at the origin, one tooth, with a window if it is tall."""
     c = bd.Pos(cy, cz)
     pts = _tooth()
     tooth = c * bd.Polygon((0, 0), *pts, align=None)
     disc = c * bd.Circle(P.RING_R) + tooth
-    y, z = P.neck_foot()                               # round the corner where the hook leaves the rim
-    disc = bd.fillet(disc.vertices().sort_by_distance(bd.Vector(cy + y, cz + z))[0], P.RUN)
+    # round the corner where the tooth leaves the rim, on a tall one also the corner under its hook
+    corners = [bd.Vector(cy + y, cz + z) for y, z in (P.neck_foot(), P.TOOTH[1])[:2 if P.TOOTH_RIB else 1]]
+    disc = bd.fillet([disc.vertices().sort_by_distance(q)[0] for q in corners], P.SPOKE_ROUND if P.TOOTH_RIB else P.RUN)
     web = bd.Circle(P.HUB_R) + (c * (bd.Circle(P.RING_R) - bd.Circle(P.RING_IN)))
     half = P.RING_IN / 2 + P.SPOKE_SHIFT
     for s in (-1, 1):
         web += bd.Rot(0, 0, P.SPOKE_TILT) * bd.Pos(-s * P.SPOKE_SHIFT, s * half) * bd.Rectangle(P.SPOKE_W, 2 * half)
     windows = c * bd.Circle(P.RING_IN) - web
     holes = [bd.fillet(windows.vertices(), P.SPOKE_ROUND)]
+    if P.TOOTH_RIB:
+        inner = bd.offset(bd.Polygon(*pts, align=None), -P.TOOTH_RIB) - bd.Circle(P.RING_R + P.RUN)
+        holes += [c * bd.fillet(f.vertices(), P.RUN) for f in inner.faces() if f.area > P.HUB_R]
     for h in holes:
         disc -= h
     return disc
@@ -48,6 +52,9 @@ def build_disc():
         y, z = _centroid(sk)
         cy, cz = cy - y, cz - z
     sk = bd.Rot(0, 0, P.REST_DEG) * sk
+    reach = max(math.hypot(v.X, v.Y) for v in sk.vertices())
+    if reach > P.SWEEP_R:
+        raise ValueError(f"tooth reaches {reach:.2f} mm, the slot is cut for {P.SWEEP_R}")
     solid = fuse(*bd.extrude(bd.Plane.YZ.offset(-P.DISC_T / 2) * sk, P.DISC_T, dir=(1, 0, 0)).solids())
     solid = solid.cut(rod((-P.DISC_T, 0, 0), (1, 0, 0), P.SHAFT_R + P.FIT / 2, 2 * P.DISC_T))
     for y, z in bell_holes():

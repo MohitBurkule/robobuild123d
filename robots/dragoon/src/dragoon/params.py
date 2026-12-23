@@ -61,16 +61,13 @@ BELL_R = 9.8
 DISC_T = 3.0
 DISC_X = CAP_X + DISC_T / 2
 RING_R = 26.0
-RING_IN = 20.8
 HUB_R = 8.0
-SPOKE_W = 8.5
-SPOKE_SHIFT = 3.0
 SPOKE_ROUND = 2.0
 SPOKE_TILT = -12.0            # degrees from vertical
-# hook tooth of the AWS72/AWS74 ring, axle at (0, 0), tooth up: root, tip, blunt end (then tangent to the rim)
-TOOTH = ((0.0, 22.0), (0.0, 32.5), (1.5, 32.5))
-REST_DEG = -80.0              # the ring is parked as in the AWS72 photo: tooth to the front
-SWEEP_R = math.hypot(*TOOTH[2])
+# teeth, axle at (0, 0), tooth up: points from the root over the tip; the last one runs tangent to the rim
+HOOK = ((0.0, 22.0), (0.0, 32.5), (1.5, 32.5))                                # AWS72, AWS74
+TALL = ((-17.5, 16.0), (-18.0, 30.5), (-24.0, 36.5), (-12.0, 42.0))           # AWS76
+SWEEP_R = 39.0                # reach of the tallest tooth from the axle once balanced; one tub takes every weapon
 TOP_HOLE_R = 4.5              # GR1507 bell: 4 x M2 on 9 mm
 TOP_HOLE_PHASE = -54.889
 BASE_HOLE_R = 6.0             # GR1507 base: 4 x M2 on 12 mm
@@ -80,7 +77,7 @@ M2_CLEAR_R = 1.15
 SLOT_L = -7.2
 SLOT_R = 2.7
 SLOT_REAR = AXLE_Y - math.sqrt(SWEEP_R**2 - (AXLE_Z - DECK_Z)**2) - RUN
-SLOT_FLOOR_Y = 4.0            # the floor bridges the slot up to here
+SLOT_FLOOR_Y = AXLE_Y - math.sqrt((SWEEP_R + RUN)**2 - (AXLE_Z - FLOOR_TOP)**2) - RUN / 2   # the floor bridges the slot up to here
 
 # --- motor pod (robot left) and cheek (robot right)
 POD_CAP_T = 3.0
@@ -89,7 +86,7 @@ POD_BORE = BELL_R + 1.8 * RUN  # the bell may wobble on a hard hit
 POD_X0 = STATOR_X - POD_CAP_T
 POD_X1 = CAP_X - 1.8
 LEG_X1 = SLOT_L - WALL - FIT
-LEG_X0 = LEG_X1 - 9.0
+LEG_X0 = LEG_X1 - 9.7
 CHEEK_X0 = SLOT_R + WALL + FIT
 CHEEK_X1 = CHEEK_X0 + 7.2
 CHEEK_R = 6.2
@@ -121,6 +118,18 @@ TIP_EASE = 0.7
 TIP_NUT_GRIP = 1.6            # tine plastic between tip and captive nut
 NUT_M2_H = 1.6
 TIP_LAND = 0.35               # blunt edge left by the grind
+
+# --- front pods with one laser-cut blade each, standing on edge in a printed slot (AWS74, AWS76)
+FORK_T = 1.5
+FORK_LAND = 0.6              # blunt edge at the point
+RIB_T = 1.7                   # printed cheek on each side of the blade
+RIB_GRIP = 0.9                # share of the blade height the ribs cover
+FORK_HOLE_Z = 2.35            # screw height above the tang's lower edge
+DRIVER_R = 1.3                # hole in the outer web of a wedge pod for the hex key
+FORK_ROUND = 0.5              # inner corners of the laser cut
+FORK_GRIP = FORK_T + FIT + 2 * RIB_T
+LEDGE_T = 1.2
+LEDGE_Z = 0.8
 
 # --- clear side plates
 GUARD_T = 1.5
@@ -191,3 +200,26 @@ def neck_foot():
     a, b, c = ey * ey + ez * ez, y0 * ey + z0 * ez, y0 * y0 + z0 * z0 - RING_R**2
     t = (-b + math.sqrt(b * b - a * c)) / a
     return y0 + t * ey, z0 + t * ez
+
+
+# --- the three fights the robot was photographed at: same body, other front and weapon
+BUILDS = {
+    # four tines with bolted steel tips, hook ring parked tooth forward
+    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.3, "REST_DEG": -80.0},
+    # flat ledges, zig-zag blades, hook ring parked tooth to the rear top
+    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.3, "REST_DEG": 35.0,
+              "NOSE_L": 24.0, "NOSE_CUT": 8.0, "NOSE_HW": 43.0, "FORK_X": 22.0, "FORK_H": 4.5, "FORK_SCREWS": (26.2, 36.0), "TANG": (39.0, 6.1),
+              "FORK": ((FRONT_Y + FIT, 11.0), (27.0, 11.0), (32.0, 6.5), (37.0, 6.5), (52.0, 0.3), (60.0, 0.3))},
+    # hollow wedges, long bowed prongs on a deep tang, tall tooth with a window
+    "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 7.0, "SPOKE_SHIFT": 3.5, "RING_IN": 22.2, "REST_DEG": -8.0,
+              "NOSE_L": 14.0, "NOSE_CUT": 0.0, "NOSE_HW": 41.0, "FORK_X": 26.0, "FORK_H": 3.2, "FORK_SCREWS": (25.8, 30.6), "TANG": (33.5, 3.5),
+              "FORK": ((FRONT_Y + FIT, 12.5), (27.0, 11.5), (35.0, 7.6), (45.0, 4.3), (55.0, 2.0), (65.0, 0.3))},
+}
+
+
+def use(build):
+    """Make `build` the current one: its front and weapon dimensions join the shared ones above."""
+    globals().update(BUILDS[build], BUILD=build)
+
+
+use("aws72")

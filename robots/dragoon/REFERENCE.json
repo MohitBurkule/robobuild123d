@@ -21,5 +21,15 @@
   "dragoon.aws74.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
   "dragoon.aws76.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
   "dragoon.aws72.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "dragoon.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "flat ledges with zig-zag blades on the same pod screws, ring parked tooth to the rear"
+  },
+  "dragoon.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "why": "hollow wedge pods with long bowed prongs, S-web disc with a tall windowed tooth on the same motor bell"
+  }
  }
 }

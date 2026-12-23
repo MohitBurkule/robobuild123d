@@ -1,11 +1,11 @@
-"""Black front pods with two tines each, their steel chisel tips, and the clear side plates."""
+"""Black front pods (tines, ledge or hollow wedge), their steel tips or blades, and the clear side plates."""
 
 import math
 
 import build123d as bd
 
 from . import params as P
-from .geo import box, flip, one, slab
+from .geo import blend, box, flip, inner_edges, one, slab
 
 INNER_X = {1.0: P.SLOT_R, -1.0: P.SLOT_L}
 
@@ -48,7 +48,77 @@ def _tine(x):
 
 def build_pod(side):
     plate = box(INNER_X[side], side * P.PLATE_HW, P.FRONT_Y, P.PLATE_Y1, P.PLATE_Z0, P.PLATE_Z1)
-    return one(plate.fuse(*(_tine(side * x) for x in P.TINE_X)))
+    if P.FRONT == "tines":
+        return one(plate.fuse(*(_tine(side * x) for x in P.TINE_X)))
+    return one(plate.fuse(_nose_floor(side), *_nose_webs(side)))
+
+
+def cut_slot(pod, side):
+    """The fork's slot, open on top. Below the fork the two ribs stay joined."""
+    if P.FRONT == "tines":
+        return pod
+    x, half = side * P.FORK_X, P.FORK_T / 2 + P.FIT / 2
+    low = [(y, z - P.FIT / 2) for y, z in _fork_low()]
+    low[0] = (P.FRONT_Y - P.RUN, low[0][1])
+    yz = low + [(low[-1][0], P.DECK_Z), (low[0][0], P.DECK_Z)]
+    return one(pod.cut(slab(yz, x - half, x + half)))
+
+
+def _fork_line(lift):
+    """Points of the band's lower edge, raised by `lift`."""
+    return [(y, z + lift) for y, z in P.FORK]
+
+
+def _fork_low():
+    """Lower outline of the fork: a deep tang for the screws, then the band."""
+    y, z = P.TANG
+    return [(P.FORK[0][0], z), (y, z), *(q for q in P.FORK if q[0] > y)]
+
+
+def _nose_end():
+    return P.PLATE_Y1 + P.NOSE_L
+
+
+def _nose_floor(side):
+    """Flat slab just off the floor, its front corners cut on the ledge pods."""
+    x0, x1, c = INNER_X[side], side * P.NOSE_HW, P.NOSE_CUT
+    y0, y1 = P.PLATE_Y1 - P.PLATE_T, _nose_end()
+    pts = ((x0, y0), (x1, y0), (x1, y1 - c), (x1 - side * c, y1), (x0 + side * c, y1), (x0, y1 - c)) if c else \
+        ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+    return bd.extrude(bd.Pos(0, 0, P.LEDGE_Z) * bd.Polygon(*pts, align=None), P.LEDGE_T, dir=(0, 0, 1)).solid()
+
+
+def _nose_webs(side):
+    """The two ribs that hold the blade, and on a wedge the sloped webs at both ends of the pod."""
+    x, half, y1 = side * P.FORK_X, P.FORK_T / 2 + P.FIT / 2 + P.RIB_T, _nose_end()
+    low = P.LEDGE_Z + P.LEDGE_T / 2
+    behind = P.FRONT_Y + P.PLATE_T / 2
+    if P.FRONT == "wedge":
+        yz = ((behind, low), (y1, low), (y1, P.LEDGE_Z + P.LEDGE_T), (P.PLATE_Y1, P.PLATE_Z1), (behind, P.PLATE_Z1))
+        inner, outer = INNER_X[side], side * P.NOSE_HW
+        spans = ((x - half, x + half), (inner, inner + side * P.RIB_T), (outer - side * P.RIB_T, outer))
+        return [slab(yz, *s) for s in spans]
+    top = [(y, z) for y, z in _fork_line(P.FORK_H * P.RIB_GRIP) if behind < y < y1]
+    first, last = top[0], P.LEDGE_Z + P.LEDGE_T
+    return [slab(((behind, low), (y1, low), (y1, last), *top[::-1], (behind, first[1])), x - half, x + half)]
+
+
+def fork_screws(side):
+    """Head-side points and drive direction of the two cross screws, from the outside of the robot inwards."""
+    x = side * (P.FORK_X + P.FORK_T / 2 + P.FIT / 2 + P.RIB_T)
+    out = [(x, y, P.TANG[1] + P.FORK_HOLE_Z) for y in P.FORK_SCREWS]
+    return out, (-side, 0, 0)
+
+
+def build_fork(side):
+    """Laser-cut steel fork standing on edge, ground to a chisel point."""
+    high = _fork_line(P.FORK_H)
+    y, z = P.FORK[-1]
+    high[-1] = (y - P.FORK_H, z + P.FORK_H) if P.FRONT == "ledge" else high[-1]
+    yz = _fork_low() + [(y, z + P.FORK_LAND)] + high[::-1]
+    x = side * P.FORK_X
+    fork = slab(yz, x - P.FORK_T / 2, x + P.FORK_T / 2)
+    return blend(fork, [e.position_at(0.5) for e in inner_edges(fork, 10.0)], P.FORK_ROUND)
 
 
 def build_guard(side):

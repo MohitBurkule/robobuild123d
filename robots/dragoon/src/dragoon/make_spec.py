@@ -6,6 +6,7 @@ from pathlib import Path
 from . import body, front, geo, params as P, screws, weapon
 
 MODEL = "src/build_dragoon.py"
+MAIN = "aws72"
 WORLD = {
     "tub": body.build_tub,
     "lid": body.build_lid,
@@ -20,25 +21,39 @@ LOCAL = {"ring": weapon.build_disc, "wshaft": weapon.build_shaft, "wbearing": we
          "wheel_l": body.build_wheel, "wheel_r": body.build_wheel}
 for _n, _s in (("l", -1.0), ("r", 1.0)):
     WORLD[f"front_pod_{_n}"] = lambda s=_s: front.build_pod(s)
+    WORLD[f"fork_{_n}"] = lambda s=_s: front.build_fork(s)
     WORLD[f"guard_{_n}"] = lambda s=_s: front.build_guard(s)
     for _k, _x in enumerate(P.TINE_X):
         WORLD[f"tip_{_n}{_k}"] = lambda x=_s * _x: front.build_tip(x)
 
 
-def build(part):
+FITTED = ("ring", "front_pod_", "fork_")               # what a build swaps; everything else is the same part
+
+
+def build(part, build="aws72"):
+    P.use(build)
     if part in LOCAL:
         return LOCAL[part]()
     solid = WORLD[part]()
     if part in ROUNDED:
         solid = geo.soften(solid, P.ROUND)
+    if part.startswith("front_pod_"):
+        solid = front.cut_slot(solid, -1.0 if part.endswith("l") else 1.0)
     return screws.drill(part, solid)
+
+
+HOOK_RING = "titanium ring with one hook tooth on an S web, rim off-centre so it balances"
+WEAPON_LABEL = {"aws72": HOOK_RING, "aws74": HOOK_RING, "aws76": "titanium S-web disc with one tall windowed tooth"}
+POD_LABEL = {"tines": "black front pod with two tines", "ledge": "black front pod with a flat ledge and a blade slot",
+             "wedge": "black hollow wedge pod with a blade slot"}
 
 
 def _made(pid, kind, material, process, color, label, at=(0, 0, 0), **extra):
     if process == "fdm":
         extra.setdefault("print_orientation", "+z")
+    params = {"part": pid, **({"build": P.BUILD} if P.BUILD != MAIN and pid.startswith(FITTED) else {})}
     return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-            "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": list(at), **{"rot": [0, 0, 0], **extra}}
+            "shape": {"type": "model", "file": MODEL, "params": params}, "at": list(at), **{"rot": [0, 0, 0], **extra}}
 
 
 def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
@@ -62,7 +77,7 @@ def _parts():
         _bought("weapon_motor_can", "other", "gr1507_can", axle, rotates_with="ring", **shown),
         _made("wshaft", "shaft", "steel", "cots", P.STEEL, "GR1507 5 mm shaft (its mass is in the motor)", (P.WMOTOR_X - P.DISC_X, 0, 0),
               solid_fraction=0.01, shaft_of="weapon_motor_can", rotates_with="ring", parent="ring", **shown),
-        _made("ring", "weapon", "titanium", "waterjet", P.RUST, "titanium ring with one hook tooth on an S web, rim off-centre so it balances (AWS72)",
+        _made("ring", "weapon", "titanium", "waterjet", P.RUST, WEAPON_LABEL[P.BUILD],
               ring_at, rotates_with="ring", secondary_ops=["drilled"], min_web_mm=0.75, min_web_reason="GR1507 9 mm bolt circle round its 5 mm shaft",
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": list(ring_at), "min": 0, "max": 360, "default": 0},
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0],
@@ -80,10 +95,18 @@ def _parts():
             _bought(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, turn)),
             _made(f"wheel_{n}", "wheel", "tpu", "fdm", P.BLACK, "ribbed black wheel, D bore on the gearmotor shaft",
                   (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), rot=[0, 0, turn], print_orientation="+x"),
-            _made(f"front_pod_{n}", "wedge", "nylon", "fdm", P.BLACK, "black front pod with two tines", print_orientation="-y",
-                  sharp_corners_ok="every inner corner is rounded in the CAD except the hex nut pockets, whose flats must hold the nut"),
+            _made(f"front_pod_{n}", "wedge", "nylon", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
+                  sharp_corners_ok="every inner corner is rounded in the CAD except the hex nut pockets and the fork slot, which must hold the nut and the fork"),
             _made(f"guard_{n}", "armor", "pc", "laser", P.CLEAR, "clear polycarbonate side plate over the bay window and wheel"),
         ]
+        if P.FRONT != "tines":
+            parts.append(_made(f"fork_{n}", "fork", "steel", "laser", P.STEEL, "steel fork blade on edge in the pod slot",
+                               secondary_ops=["drilled", "ground"]))
+            heads, axis = front.fork_screws(s)
+            for k, at in enumerate(heads):
+                x = at[0] + axis[0] * (P.FORK_GRIP + P.NUT_M2_H / 2)
+                parts.append(_bought(f"nut_{n}{k}", "nut", "nut_m2", (x, *at[1:]), (0, 90, 0)))
+            continue
         for k, x in enumerate(P.TINE_X):
             parts.append(_made(f"tip_{n}{k}", "fork", "steel", "laser", P.STEEL, "steel chisel tip", secondary_ops=["chamfer", "countersink"]))
             at, axis = front.tip_screw(s * x)
@@ -116,13 +139,17 @@ def _connections(parts):
         for k in range(len(P.TINE_X)):
             why[f"nut_{n}{k}"] = (f"front_pod_{n}", "interlock", "hex pocket keys the nut and the screw pulls it home")
             why[f"tip_{n}{k}"] = (f"front_pod_{n}", "screw", "countersunk screw clamps the tip on its seat; the printed lip takes the thrust")
+        if P.FRONT != "tines":
+            why[f"fork_{n}"] = (f"front_pod_{n}", "screw", "fork stands in a close slot against the nose wall, two cross screws keep it in")
+            for k in range(len(P.FORK_SCREWS)):
+                why[f"nut_{n}{k}"] = (f"front_pod_{n}", "screw", "the cross screw pulls the nut against the rib")
     out = []
     ids = {p["id"] for p in parts}
     for a, (b, method, reason) in why.items():
         a = a.strip()                                  # "wshaft " is the shaft's second joint
         if a in ids:
             c = {"a": a, "b": b, "method": method, "reason": reason}
-            if a in KEYED or a.startswith("tip_"):
+            if a in KEYED or a.startswith(("tip_", "fork_")):
                 c["mechanical_key"] = True
             if method == "press_fit":
                 c["interference_mm"] = 0.05
@@ -153,7 +180,7 @@ def _wires():
 
 def make_spec():
     parts = _parts()
-    photos = [("aws72", "iso"), ("aws74", "iso"), ("aws76", "iso")]
+    photos = [(n, "iso") for n in P.BUILDS]
     return {
         "name": "dragoon",
         "profile": "aws2025",
@@ -174,6 +201,9 @@ def make_spec():
 
 
 def main():
-    out = Path(__file__).resolve().parents[2] / "spec.json"
-    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print(f"wrote {out}")
+    for name in P.BUILDS:
+        P.use(name)
+        out = Path(__file__).resolve().parents[2] / ("spec.json" if name == MAIN else f"spec_{name}.json")
+        out.write_text(json.dumps(make_spec(), indent=1) + "\n")
+        print(f"wrote {out}")
+    P.use(MAIN)

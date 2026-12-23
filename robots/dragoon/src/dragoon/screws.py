@@ -8,7 +8,7 @@ import numpy as np
 from robot.cad.holes import hole
 
 from . import params as P
-from .front import tip_screw
+from .front import fork_screws, tip_screw
 from .weapon import bell_holes
 
 
@@ -44,6 +44,11 @@ def screws():
         ]
         for k, (y, z) in enumerate(P.GUARD_SCREWS):
             out.append(Screw(f"f_guard_{n}{k}", "M2x8", (s * (P.GUARD_X0 + P.GUARD_T), y, z), (-s, 0, 0), (guard,), "tub", P.GUARD_T))
+        if P.FRONT != "tines":
+            heads, ax = fork_screws(s)
+            out += [Screw(f"f_fork_{n}{k}", "M2x8", at, ax, (pod, f"fork_{n}"), f"nut_{n}{k}", P.FORK_GRIP, kind="cross")
+                    for k, at in enumerate(heads)]
+            continue
         for k, x in enumerate(P.TINE_X):
             at, ax = tip_screw(s * x)
             out.append(Screw(f"f_tip_{n}{k}", "M2x5", at, ax, (f"tip_{n}{k}", pod), f"nut_{n}{k}", P.TIP_T + P.TIP_NUT_GRIP,
@@ -70,6 +75,12 @@ def drill(part, solid):
     for s in screws():
         ax, start = np.asarray(s.axis, float), np.asarray(s.at, float)
         kw = dict(axis=s.axis, fastener=s.size, head=s.head)
+        if s.kind == "cross":                          # one straight bore through rib, fork and rib
+            if part in s.through:
+                solid = solid.cut(bd.Solid.make_cylinder(P.M2_CLEAR_R + P.FIT / 4, s.grip + 2 * P.EPS, bd.Plane(origin=tuple(start - ax * P.EPS), z_dir=s.axis)))
+            if part == s.through[0] and P.FRONT == "wedge":        # the key reaches the head through the outer web
+                solid = solid.cut(bd.Solid.make_cylinder(P.DRIVER_R, P.PLATE_HW, bd.Plane(origin=tuple(start - ax * P.RUN), z_dir=tuple(-ax))))
+            continue
         depth = 0.0
         for q, t in _stack(s):
             at = tuple(start + ax * (depth - (P.EPS if depth else 0.0)))
@@ -91,7 +102,9 @@ def records():
     blank = bd.Solid.make_box(1, 1, 1)
     out = []
     for s in screws():
-        _, rec = hole(blank, at=s.at, axis=s.axis, fastener=s.size, head=s.head, into="through" if s.kind == "nut" else s.kind, grip=s.grip, csk_clear=P.CSK_CLEAR)
+        _, rec = hole(blank, at=s.at, axis=s.axis, fastener=s.size, head=s.head, into="through" if s.kind in ("nut", "cross") else s.kind, grip=s.grip, csk_clear=P.CSK_CLEAR)
+        if s.kind == "cross":
+            rec.hole["nut_fit"] = "surface"            # nut on the outside of the rib, no pocket
         d = rec.to_spec(s.id, through=list(s.through), threads_into=s.into, tool="hex1.3", removable=True)
         if s.before:
             d["access_before"] = list(s.before)

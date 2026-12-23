@@ -227,7 +227,7 @@
    "material": "titanium",
    "process": "waterjet",
    "color": "#7d6a5c",
-   "label": "titanium ring with one hook tooth on an S web, rim off-centre so it balances (AWS72)",
+   "label": "titanium ring with one hook tooth on an S web, rim off-centre so it balances",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -439,7 +439,7 @@
     0
    ],
    "print_orientation": "-y",
-   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets, whose flats must hold the nut"
+   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets and the fork slot, which must hold the nut and the fork"
   },
   {
    "id": "guard_l",
@@ -620,7 +620,7 @@
     0
    ],
    "print_orientation": "-y",
-   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets, whose flats must hold the nut"
+   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets and the fork slot, which must hold the nut and the fork"
   },
   {
    "id": "guard_r",
@@ -778,7 +778,7 @@
    "id": "f_pod_l_in",
    "designation": "M2x10",
    "at": [
-    -12.0,
+    -12.35,
     23.2,
     11.0
    ],
@@ -853,7 +853,7 @@
    "id": "f_foot_l",
    "designation": "M2x10",
    "at": [
-    -15.0,
+    -15.35,
     14.2,
     4.0
    ],
