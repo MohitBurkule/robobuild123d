@@ -7,16 +7,9 @@
   "position": "front"
  },
  "photos": [
-  "slice_and_dice.aws64.webp",
   "slice_and_dice.aws72.webp"
  ],
  "crop": {
-  "slice_and_dice.aws64.webp": [
-   0.5,
-   0,
-   1,
-   1
-  ],
   "slice_and_dice.aws72.webp": [
    0,
    0,
@@ -25,15 +18,12 @@
   ]
  },
  "view": {
-  "slice_and_dice.aws64.webp": "front_right_iso",
   "slice_and_dice.aws72.webp": "front_right_iso"
  },
  "elevation": {
-  "slice_and_dice.aws64.webp": 45,
   "slice_and_dice.aws72.webp": 35
  },
  "view_source": {
-  "slice_and_dice.aws64.webp": "Corrected from the photo: the crop is now the right half (the blue triangular horizontal spinner, TB; the left half is the other cluster bot). Its apex and spinner point to the image lower right, so the camera sees its right side from high above: front_right_iso, elevation 45. robot_type/weapon fixed to horizontal_spinner/bar to match the photographed bot (the old lifter label described neither robot).",
   "slice_and_dice.aws72.webp": "Corrected from the photo: left half is the black triangular horizontal spinner (TB). Apex with the blue motor cap points toward the camera and slightly right, about 35 deg down: front_right_iso, elevation 35."
  }
 }

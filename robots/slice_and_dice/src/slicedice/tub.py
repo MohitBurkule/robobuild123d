@@ -1,0 +1,204 @@
+"""The printed tub with its two struts and the tongue under the weapon, and the top plate."""
+import math
+
+import build123d as bd
+
+from . import params as P
+from .shapes import box, ease, mirror_x, rod_x, rod_z, round_notches, side
+
+FAR = 200.0
+
+
+def slab(sketch, z0, z1):
+    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
+
+
+def poly(*pts):
+    return bd.make_face(bd.Polyline(*pts, close=True))
+
+
+def both(sketch):
+    return sketch + bd.mirror(sketch, bd.Plane.YZ)
+
+
+def plan(d, front, inset=0.0):
+    """Plate outline up to y = front: parallel sides beside the wheels, then straight in to the nose."""
+    x, y0, slope = P.HALF_W - inset, P.REAR_Y + inset, math.hypot(1, d.side_slope)
+    nose = d.side_x(front) - inset * slope
+    turn = P.SHOULDER_Y + inset * (1 - slope) / d.side_slope
+    right = [(x, y0), (x, turn), (nose, front)]
+    return poly(*right, *[(-a, b) for a, b in reversed(right)])
+
+
+def side_cut(d, inset=0.0):
+    """Everything outside the right side wall, which leans out from the edge of the underside."""
+    ang = math.degrees(math.atan2(1, d.floor_slope))
+    run = lambda z: (z - P.CLEAR) * P.LEAN - inset * math.hypot(1, P.LEAN)       # noqa: E731
+    prof = [(run(-P.PLATE_TOP), -P.PLATE_TOP), (run(FAR), FAR), (FAR, FAR), (FAR, -P.PLATE_TOP)]
+    frame = bd.Plane(origin=(d.floor_x, d.floor_y, 0), x_dir=bd.Vector(1, 0, 0).rotate(bd.Axis.Z, ang - 90),
+                     z_dir=bd.Vector(0, -1, 0).rotate(bd.Axis.Z, ang - 90))
+    return bd.extrude(frame * poly(*prof), FAR, both=True)
+
+
+def shell(d, z0, z1, inset=0.0):
+    """The tub's outside (or, inset by a wall, its inside)."""
+    run = lambda z: d.front_y - inset + (P.TUB_TOP - z) * P.FRONT_LEAN           # noqa: E731
+    s = slab(plan(d, d.front_y + P.BAT_H, inset), z0, z1)
+    cut = side_cut(d, inset)
+    keep = side([(-FAR, z0), (run(z0), z0), (run(z1), z1), (-FAR, z1)], -FAR, FAR)
+    return (s - cut - mirror_x(cut)) & keep
+
+
+def bosses():
+    pts = (P.REAR_SCREW, P.SIDE_SCREW, P.FRONT_SCREW)
+    return [(s * x, y) for x, y in pts for s in (1, -1)]
+
+
+def fillers():
+    """Plan of the material that joins the right-hand bosses to the walls beside them."""
+    r = P.BOSS_R
+    (rx, ry), (sx, sy), (fx, fy) = P.REAR_SCREW, P.SIDE_SCREW, P.FRONT_SCREW
+    rows = [(rx - r, P.HALF_W, P.REAR_Y, ry + r), (sx, P.HALF_W, sy - r, sy + r), (fx - r, fx + r, fy, fy + 2 * r)]
+    s = [bd.Pos((a + b) / 2, (c + e) / 2) * bd.Rectangle(b - a, e - c) for a, b, c, e in rows]
+    return bd.Sketch() + s + [bd.Pos(x, y) * bd.Circle(r) for x, y in bosses() if x > 0]
+
+
+def struts(d):
+    """The band that runs from the floor along both sides to the tongue under the bar."""
+    k = math.hypot(1, d.floor_slope)
+    y0, y1 = d.front_y - P.BOSS_R, d.axis_y
+    right = poly((d.floor_line(y0), y0), (d.floor_line(y1), y1), (d.floor_line(y1) - P.STRUT_W * k, y1),
+                 (d.floor_line(y0) - P.STRUT_W * k, y0))
+    s = both(right) + bd.Pos(*d.axis) * bd.Circle(d.tongue_r)
+    s = round_notches(s & bd.Pos(0, d.axis_y) * bd.Rectangle(4 * P.HALF_W, 2 * (d.axis_y - y0)), P.BLEND)
+    return slab(s, P.CLEAR, P.CLEAR + P.STRUT_T) + rod_z(*d.axis, P.SKID_Z, P.FLOOR_TOP, P.SKID_R)
+
+
+def cradle(d):
+    """Right half of the inside: motor bed, stop between motor and battery, battery and board supports."""
+    z, x_in = P.FLOOR_TOP - P.SNUG, P.MOTOR_X - P.MOTOR_FACE_X - P.SNUG
+    m0, m1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.SNUG, P.WHEEL_Y + P.MOTOR_W / 2 + P.SNUG
+    quarter, wall = P.MOTOR_FACE_X / 2, P.HALF_W - P.WALL / 2
+    bat_x, bat_y1 = P.BAT_L / 2 + P.SNUG, P.BAT_Y + P.BAT_W / 2 + P.SNUG
+    out = [box(x, x + P.RIB, m0 - P.RIB, m1 + P.RIB, z, d.pad_top) for x in (P.MOTOR_X - quarter, P.MOTOR_X + quarter)]
+    out += [box(P.MOTOR_X - quarter, P.MOTOR_X + quarter + P.RIB, a, a + P.RIB, z, d.axle_z) for a in (m0 - P.RIB, m1)]
+    out += [box(bat_x, x_in, m0, P.WHEEL_Y - P.POST, z, d.axle_z)]
+    out += [box(bat_x - 2 * P.POST, bat_x, bat_y1, bat_y1 + P.RIB, z, P.BAT_Z + P.BAT_H / 2)]
+    out += [box(P.BAT_L / 4, P.BAT_L / 4 + P.RIB, P.REAR_Y + P.WALL / 2, bat_y1, z, P.BAT_Z)]
+    del wall
+    return out
+
+
+def board_pads():
+    y0, y1 = P.RX_Y - P.RX_W / 2, P.RX_Y + P.RX_W / 2
+    return [box(x, x + P.RIB, y0, y1, P.FLOOR_TOP - P.SNUG, P.RX_Z) for x in (P.RX_X - P.RX_L / 4, P.RX_X + P.RX_L / 4)]
+
+
+def at_switch(shape):
+    return bd.Pos(P.SW_X, P.SW_Y, 0) * bd.Rot(0, 0, P.SW_DEG) * shape
+
+
+def switch_post():
+    return at_switch(box(-P.RIB, P.RIB, -P.SW_W / 2, P.SW_W / 2, P.FLOOR_TOP - P.SNUG, P.TUB_TOP - P.SW_H - P.SNUG / 2))
+
+
+def shaft_slot(d):
+    """U slot in the side wall: the gearmotor drops in from above with its shaft on."""
+    x0, x1, r = P.HALF_W - 2 * P.WALL, P.HALF_W + P.WALL, P.SHAFT_HOLE_R
+    return rod_x(x0, x1, P.WHEEL_Y, d.axle_z, r) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, d.axle_z, P.PLATE_TOP)
+
+
+def rounded(room):
+    """The cutter for the inside, with every corner of the bay rounded except round the open top."""
+    low = [e for e in room.edges() if e.position_at(0.5).Z < P.PLATE_TOP - P.SNUG]
+    for r in (P.BLEND, 0.8 * P.BLEND):
+        try:
+            return room.fillet(r, low)
+        except Exception:  # noqa: BLE001 - OCC refuses some radii where three blends meet
+            continue
+    return ease(room, (P.BLEND,))
+
+
+LEAD_X, LEAD_Z, LEAD_R = -12.0, 15.6, 2.3     # hole in the front wall for the three weapon motor leads (seen in both photos)
+
+
+def tub(d):
+    room = shell(d, P.FLOOR_TOP, P.PLATE_TOP, P.WALL)
+    room = room - slab(both(fillers()), 0, 2 * P.PLATE_TOP)
+    room = rounded(max(room.solids(), key=lambda s: s.volume))
+    body = shell(d, P.CLEAR, P.TUB_TOP) - room + struts(d)
+    half = cradle(d)
+    body = body + half + [mirror_x(b) for b in half] + board_pads() + [switch_post()]
+    cut = shaft_slot(d)
+    lead = bd.Pos(LEAD_X, d.front_y, LEAD_Z) * bd.Rot(90, 0, 0) * bd.Cylinder(LEAD_R, 4 * P.POST)
+    return body - cut - mirror_x(cut) - lead
+
+
+# ------------------------------------------------------------------------------------------------ plate
+def nose(d):
+    """Plan of the plate: the outline, its rounded end under the motor and the window in front of the tub."""
+    s = plan(d, d.nose_y)
+    if d.cap:
+        s = s + bd.Pos(*d.axis) * bd.Circle(CAP_IN_R - P.SNUG)
+    (bx, by), (fx, fy) = d.window
+    win = poly((bx, by), (fx, fy), (-fx, fy), (-bx, by))
+    return s - bd.fillet(win.vertices(), P.BLEND)
+
+
+def eyes(d, z0, z1, radius_white=None, radius_pupil=None):
+    """Printed eye whites and pupils, flush with the plate's top."""
+    whites = [rod_z(x, y, z0, z1, d.eye_r) for x, y in d.eyes]
+    pupils = [rod_z(x, y, z0, z1, d.pupil_r) & w for (x, y), w in zip(d.pupils, whites)]
+    return whites, pupils
+
+
+EYE_T = 0.6
+
+
+def eye(d, i, pupil):
+    w, p = eyes(d, P.PLATE_TOP - EYE_T, P.PLATE_TOP)
+    return p[i] if pupil else w[i] - p[i]
+
+
+def battery_posts():
+    """Two posts under the plate that keep the battery down."""
+    y = P.BAT_Y
+    return [box(x - P.RIB, x + P.RIB, y - P.POST, y + P.POST, P.BAT_Z + P.BAT_H + P.SNUG / 2, P.TUB_TOP + P.PLATE_T / 2)
+            for x in (-P.BAT_L / 4, P.BAT_L / 4)]
+
+
+def switch_mount(d):
+    """(frame that boxes the switch under the plate, slot for its slider)"""
+    hole = bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
+    grow = 2 * (P.SNUG + P.RIB)
+    frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
+    slot = bd.SlotOverall(min(d.slot_l, P.SW_L - P.SW_TAB_W), P.SW_W - P.RIB)
+    z0 = P.TUB_TOP - P.SW_FRAME_H
+    return (at_switch(slab(frame, z0, P.TUB_TOP + P.PLATE_T / 2)), at_switch(slab(slot, z0, 2 * P.PLATE_TOP)))
+
+
+def top_plate(d):
+    flat = nose(d)
+    p = slab(flat, P.TUB_TOP, P.PLATE_TOP)
+    ahead = bd.Pos(0, d.front_y + P.SNUG + FAR / 2) * bd.Rectangle(FAR, FAR)
+    p = p + slab(flat & ahead, P.ARM_Z, P.PLATE_TOP)
+    frame, slot = switch_mount(d)
+    p = ease(p + frame + battery_posts(), (P.BLEND / 2,), keep=lambda e: e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
+    whites, _ = eyes(d, P.PLATE_TOP - EYE_T, 2 * P.PLATE_TOP)
+    return p - slot - whites - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)
+
+
+# ------------------------------------------------------------------------------------------------ blue motor cap (aws72)
+CAP_R, CAP_BACK_R, CAP_T = 11.5, 12.6, 1.2
+CAP_IN_R = P.WM_R + P.RUN + 0.1
+
+
+def motor_cap(d):
+    """Blue cap clamped on the nose by the four motor screws; its skirt guards the bell."""
+    z1 = P.PLATE_TOP + CAP_T
+    ahead = bd.Pos(0, d.nose_y + P.SNUG + FAR / 2) * bd.Rectangle(FAR, FAR)
+    front = bd.Pos(*d.axis) * bd.Circle(CAP_R)
+    top = front + (bd.Pos(*d.axis) * bd.Circle(CAP_BACK_R) - ahead)
+    skirt = (front - bd.Pos(*d.axis) * bd.Circle(CAP_IN_R)) & ahead
+    c = slab(top, P.PLATE_TOP, z1) + slab(skirt, P.BELL_Z + P.RUN, z1)
+    return c - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)

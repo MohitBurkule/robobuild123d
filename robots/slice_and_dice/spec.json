@@ -1,3092 +1,25 @@
 {
- "name": "slice and dice",
+ "name": "Slice and Dice, triangular spinner (AWS72)",
  "profile": "aws2025",
  "robot_type": "horizontal_spinner",
  "locomotion": "roller",
- "parts": [
-  {
-   "id": "chassis",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "intersect",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "prism",
-           "points": [
-            [
-             -35,
-             0
-            ],
-            [
-             14,
-             0
-            ],
-            [
-             14,
-             15.4
-            ],
-            [
-             -35,
-             15.4
-            ]
-           ],
-           "height": 84.0
-          },
-          "at": [
-           0,
-           0,
-           -7.0
-          ],
-          "rot": [
-           90,
-           0,
-           90
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "prism",
-           "points": [
-            [
-             -42,
-             -35
-            ],
-            [
-             42,
-             -35
-            ],
-            [
-             15,
-             33.0
-            ],
-            [
-             -15,
-             33.0
-            ]
-           ],
-           "height": 42.0
-          },
-          "at": [
-           0,
-           0,
-           2
-          ],
-          "rot": [
-           0,
-           0,
-           0
-          ]
-         }
-        ]
-       },
-       "cut": [
-        {
-         "type": "subtract",
-         "base": {
-          "type": "intersect",
-          "items": [
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             1.2,
-             0,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             -1.2,
-             0,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             0,
-             1.2,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             0,
-             -1.2,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             0,
-             0,
-             1.2
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             0,
-             0,
-             -1.2
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             1.2,
-             1.2,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             1.2,
-             -1.2,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             -1.2,
-             1.2,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           },
-           {
-            "type": "place",
-            "shape": {
-             "type": "intersect",
-             "items": [
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -35,
-                  0
-                 ],
-                 [
-                  14,
-                  0
-                 ],
-                 [
-                  14,
-                  15.4
-                 ],
-                 [
-                  -35,
-                  15.4
-                 ]
-                ],
-                "height": 84.0
-               },
-               "at": [
-                0,
-                0,
-                -7.0
-               ],
-               "rot": [
-                90,
-                0,
-                90
-               ]
-              },
-              {
-               "type": "place",
-               "shape": {
-                "type": "prism",
-                "points": [
-                 [
-                  -42,
-                  -35
-                 ],
-                 [
-                  42,
-                  -35
-                 ],
-                 [
-                  15,
-                  33.0
-                 ],
-                 [
-                  -15,
-                  33.0
-                 ]
-                ],
-                "height": 42.0
-               },
-               "at": [
-                0,
-                0,
-                2
-               ],
-               "rot": [
-                0,
-                0,
-                0
-               ]
-              }
-             ]
-            },
-            "at": [
-             -1.2,
-             -1.2,
-             0
-            ],
-            "rot": [
-             0,
-             0,
-             0
-            ]
-           }
-          ]
-         },
-         "cut": [
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             31.65,
-             14.9,
-             12.9
-            ]
-           },
-           "at": [
-            26.95,
-            -24,
-            0
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             31.65,
-             14.9,
-             12.9
-            ]
-           },
-           "at": [
-            -26.95,
-            -24,
-            0
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             32.9,
-             15.9,
-             10.9
-            ]
-           },
-           "at": [
-            0,
-            -8,
-            -1.5
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             34.9,
-             21.9,
-             5.4
-            ]
-           },
-           "at": [
-            0,
-            -8,
-            4.25
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             24.9,
-             13.9,
-             6.9
-            ]
-           },
-           "at": [
-            0,
-            7,
-            -2.0
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          },
-          {
-           "type": "place",
-           "shape": {
-            "type": "box",
-            "size": [
-             14.4,
-             6.4,
-             6.6
-            ]
-           },
-           "at": [
-            0,
-            -21,
-            -4.6
-           ],
-           "rot": [
-            0,
-            0,
-            0
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "type": "union",
-       "items": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "prism",
-          "points": [
-           [
-            -24,
-            12
-           ],
-           [
-            24,
-            12
-           ],
-           [
-            15,
-            33.0
-           ],
-           [
-            11,
-            40.0
-           ],
-           [
-            -11,
-            40.0
-           ],
-           [
-            -15,
-            33.0
-           ]
-          ],
-          "height": 2.0
-         },
-         "at": [
-          0,
-          0,
-          7.4
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 11,
-          "height": 2.0
-         },
-         "at": [
-          0,
-          47.0,
-          7.4
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           3,
-           26.0,
-           3
-          ]
-         },
-         "at": [
-          9.5,
-          25.0,
-          4.9
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           3,
-           26.0,
-           3
-          ]
-         },
-         "at": [
-          -9.5,
-          25.0,
-          4.9
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        }
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "union",
-       "items": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           29.25,
-           12.5,
-           10.5
-          ]
-         },
-         "at": [
-          -0.9,
-          0,
-          0
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 2.3,
-          "height": 12.0
-         },
-         "at": [
-          17.5,
-          0,
-          0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        }
-       ]
-      },
-      "at": [
-       27.85,
-       -24,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "union",
-       "items": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "box",
-          "size": [
-           29.25,
-           12.5,
-           10.5
-          ]
-         },
-         "at": [
-          -0.9,
-          0,
-          0
-         ],
-         "rot": [
-          0,
-          0,
-          0
-         ]
-        },
-        {
-         "type": "place",
-         "shape": {
-          "type": "cylinder",
-          "radius": 2.3,
-          "height": 12.0
-         },
-         "at": [
-          17.5,
-          0,
-          0
-         ],
-         "rot": [
-          0,
-          90,
-          0
-         ]
-        }
-       ]
-      },
-      "at": [
-       -27.85,
-       -24,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       180
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        30.5,
-        13.5,
-        8.5
-       ]
-      },
-      "at": [
-       0,
-       -8,
-       -1.5
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        32.5,
-        19.5,
-        3.0
-       ]
-      },
-      "at": [
-       0,
-       -8,
-       4.25
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        22.5,
-        11.5,
-        4.5
-       ]
-      },
-      "at": [
-       0,
-       7,
-       -2.0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        12.0,
-        4.0,
-        4.2
-       ]
-      },
-      "at": [
-       0,
-       -21,
-       -4.6
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        8.0,
-        4.0,
-        4.5
-       ]
-      },
-      "at": [
-       -2.1,
-       -21,
-       -7.75
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 12.5,
-       "height": 13.8
-      },
-      "at": [
-       46.5,
-       -24,
-       0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 12.5,
-       "height": 13.8
-      },
-      "at": [
-       -46.5,
-       -24,
-       0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.15,
-       "height": 10
-      },
-      "at": [
-       0,
-       28.0,
-       7.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 6
-      },
-      "at": [
-       3.1819805153394642,
-       50.18198051533946,
-       8.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 6
-      },
-      "at": [
-       -3.181980515339464,
-       50.18198051533946,
-       8.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 6
-      },
-      "at": [
-       -3.1819805153394647,
-       43.81801948466054,
-       8.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.2,
-       "height": 6
-      },
-      "at": [
-       3.181980515339463,
-       43.81801948466054,
-       8.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        42,
-        22,
-        9.5
-       ]
-      },
-      "at": [
-       0,
-       -11,
-       0.75
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        4,
-        7,
-        4
-       ]
-      },
-      "at": [
-       -10,
-       2.5,
-       -2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "box",
-       "size": [
-        4,
-        9,
-        4
-       ]
-      },
-      "at": [
-       11,
-       10.5,
-       -1
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 6.6,
-       "height": 0.8
-      },
-      "at": [
-       -9,
-       4,
-       8.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 6.6,
-       "height": 0.8
-      },
-      "at": [
-       10,
-       6,
-       8.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2a2a34",
-   "print_orientation": "+z",
-   "label": "TB triangular tub: 1.5 mm printed shell, top tongue carries the weapon motor"
-  },
-  {
-   "id": "wheel_l0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "cylinder",
-      "radius": 11.0,
-      "height": 8.0
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      0,
-      90,
-      0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "place",
-       "shape": {
-        "type": "union",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 5.72,
-           "height": 9.2
-          },
-          "at": [
-           46.5,
-           -24.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 2.6,
-            "height": 1.6
-           },
-           "at": [
-            51.9,
-            -24.0,
-            0.0
-           ],
-           "rot": [
-            0.0,
-            90.0,
-            0.0
-           ]
-          },
-          "at": [
-           0.0,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           0.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        0.0,
-        0.0
-       ]
-      },
-      "at": [
-       -46.5,
-       24.0,
-       -0.0
-      ],
-      "rot": [
-       0.0,
-       0.0,
-       0.0
-      ]
-     }
-    ]
-   },
-   "at": [
-    46.5,
-    -24.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1c1f",
-   "tyre_of": "dt_hub_wheel_l0",
-   "print_orientation": "+z",
-   "volume_mm3": 2210.0
-  },
-  {
-   "id": "wheel_r0",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "place",
-     "shape": {
-      "type": "cylinder",
-      "radius": 11.0,
-      "height": 8.0
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      0,
-      90,
-      0
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "place",
-       "shape": {
-        "type": "union",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 5.72,
-           "height": 9.2
-          },
-          "at": [
-           -46.5,
-           -24.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 2.6,
-            "height": 1.6
-           },
-           "at": [
-            -51.9,
-            -24.0,
-            0.0
-           ],
-           "rot": [
-            0.0,
-            90.0,
-            0.0
-           ]
-          },
-          "at": [
-           0.0,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           0.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "at": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "rot": [
-        0.0,
-        0.0,
-        0.0
-       ]
-      },
-      "at": [
-       46.5,
-       24.0,
-       -0.0
-      ],
-      "rot": [
-       0.0,
-       0.0,
-       0.0
-      ]
-     }
-    ]
-   },
-   "at": [
-    -46.5,
-    -24.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#1c1c1f",
-   "tyre_of": "dt_hub_wheel_r0",
-   "print_orientation": "+z",
-   "volume_mm3": 2210.0
-  },
-  {
-   "id": "eye_l",
-   "kind": "other",
-   "material": "pla",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 6.5,
-     "height": 0.8
-    },
-    "at": [
-     -9,
-     4,
-     8.4
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#f4f4f4",
-   "print_orientation": "+z",
-   "retained": "adhesive",
-   "label": "googly-eye sticker",
-   "retained_reason": "self-adhesive googly-eye sticker on the top plate"
-  },
-  {
-   "id": "eye_r",
-   "kind": "other",
-   "material": "pla",
-   "process": "fdm",
-   "shape": {
-    "type": "place",
-    "shape": {
-     "type": "cylinder",
-     "radius": 6.5,
-     "height": 0.8
-    },
-    "at": [
-     10,
-     6,
-     8.4
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#f4f4f4",
-   "print_orientation": "+z",
-   "retained": "adhesive",
-   "label": "googly-eye sticker",
-   "retained_reason": "self-adhesive googly-eye sticker on the top plate"
-  },
-  {
-   "id": "dt_hub_wheel_l0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "union",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 5.72,
-           "height": 9.2
-          },
-          "at": [
-           46.5,
-           -24.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 2.6,
-            "height": 1.6
-           },
-           "at": [
-            51.9,
-            -24.0,
-            0.0
-           ],
-           "rot": [
-            0.0,
-            90.0,
-            0.0
-           ]
-          },
-          "at": [
-           0.0,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           0.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.55,
-           "height": 12.0
-          },
-          "at": [
-           17.5,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         "at": [
-          27.85,
-          -24.0,
-          0.0
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          0.0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "subtract",
-        "base": {
-         "type": "cylinder",
-         "radius": 5.32,
-         "height": 1.3
-        },
-        "cut": [
-         {
-          "type": "cylinder",
-          "radius": 2.9,
-          "height": 2.2
-         }
-        ]
-       },
-       "at": [
-        51.65,
-        -24.0,
-        0.0
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       51.95,
-       -19.89,
-       0.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       51.95,
-       -22.73,
-       3.909
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       51.95,
-       -27.325,
-       2.416
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       51.95,
-       -27.325,
-       -2.416
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       51.95,
-       -22.73,
-       -3.909
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#98989a",
-   "print_orientation": "+z",
-   "volume_mm3": 976.7
-  },
-  {
-   "id": "dt_hub_wheel_r0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "union",
-     "items": [
-      {
-       "type": "subtract",
-       "base": {
-        "type": "union",
-        "items": [
-         {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 5.72,
-           "height": 9.2
-          },
-          "at": [
-           -46.5,
-           -24.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         {
-          "type": "place",
-          "shape": {
-           "type": "place",
-           "shape": {
-            "type": "cylinder",
-            "radius": 2.6,
-            "height": 1.6
-           },
-           "at": [
-            -51.9,
-            -24.0,
-            0.0
-           ],
-           "rot": [
-            0.0,
-            90.0,
-            0.0
-           ]
-          },
-          "at": [
-           0.0,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           0.0,
-           0.0
-          ]
-         }
-        ]
-       },
-       "cut": [
-        {
-         "type": "place",
-         "shape": {
-          "type": "place",
-          "shape": {
-           "type": "cylinder",
-           "radius": 1.55,
-           "height": 12.0
-          },
-          "at": [
-           17.5,
-           0.0,
-           0.0
-          ],
-          "rot": [
-           0.0,
-           90.0,
-           0.0
-          ]
-         },
-         "at": [
-          -27.85,
-          -24.0,
-          0.0
-         ],
-         "rot": [
-          0.0,
-          0.0,
-          180.0
-         ]
-        }
-       ]
-      },
-      {
-       "type": "place",
-       "shape": {
-        "type": "subtract",
-        "base": {
-         "type": "cylinder",
-         "radius": 5.32,
-         "height": 1.3
-        },
-        "cut": [
-         {
-          "type": "cylinder",
-          "radius": 2.9,
-          "height": 2.2
-         }
-        ]
-       },
-       "at": [
-        -51.65,
-        -24.0,
-        0.0
-       ],
-       "rot": [
-        0,
-        90,
-        0
-       ]
-      }
-     ]
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       -51.95,
-       -19.89,
-       0.0
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       -51.95,
-       -22.73,
-       3.909
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       -51.95,
-       -27.325,
-       2.416
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       -51.95,
-       -27.325,
-       -2.416
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 0.726,
-       "height": 0.9
-      },
-      "at": [
-       -51.95,
-       -22.73,
-       -3.909
-      ],
-      "rot": [
-       0,
-       90,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#98989a",
-   "print_orientation": "+z",
-   "volume_mm3": 976.7
-  },
-  {
-   "id": "dm_wheel_l0",
-   "kind": "motor",
-   "at": [
-    29.35,
-    -24.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "catalog": "bbb_n10_600rpm",
-   "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
-  },
-  {
-   "id": "dm_wheel_r0",
-   "kind": "motor",
-   "at": [
-    -29.35,
-    -24.0,
-    0.0
-   ],
-   "rot": [
-    0,
-    0,
-    180
-   ],
-   "catalog": "bbb_n10_600rpm",
-   "retained": "press_fit",
-   "retained_reason": "gearbox is a snug 0.25 mm pocket fit in the printed side wall and clamped by the pocket on all sides",
-   "ratings": {
-    "stall_current_a": 1.6
-   }
-  },
-  {
-   "id": "el_battery",
-   "kind": "battery",
-   "at": [
-    0,
-    -8,
-    -1.5
-   ],
-   "rot": [
-    0,
-    0,
-    180
-   ],
-   "catalog": "lipo_1s_300",
-   "retained": "velcro",
-   "retained_reason": "velcro pad on the tub floor in the wiring bay; the pocket ends and the board above stop it moving",
-   "volume_mm3": 3120.0
-  },
-  {
-   "id": "el_rx_esc",
-   "kind": "esc",
-   "at": [
-    0,
-    -8,
-    4.25
-   ],
-   "rot": [
-    180,
-    0,
-    0
-   ],
-   "catalog": "bbb_malenki_nano",
-   "retained": "velcro",
-   "retained_reason": "velcro pad on its ledge in the wiring bay; the roof 1.2 mm above and the bay walls stop it moving"
-  },
-  {
-   "id": "el_switch",
-   "kind": "switch",
-   "at": [
-    0,
-    -21,
-    -4.6
-   ],
-   "rot": [
-    180,
-    0,
-    0
-   ],
-   "catalog": "switch_slide_12x4",
-   "tool_free": true,
-   "marked": true,
-   "label": "POWER ON/OFF",
-   "off_dir": [
-    -1,
-    0,
-    0
-   ],
-   "retained": "pocket",
-   "retained_reason": "switch body sits in a 0.1 mm-per-side printed pocket above the belly skin; the pocket walls capture it"
-  },
-  {
-   "id": "el_wesc",
-   "kind": "esc",
-   "catalog": "bbb_ant_esc",
-   "at": [
-    0,
-    7,
-    -2.0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "retained": "pocket",
-   "retained_reason": "captured on all six faces by its printed pocket (0.25 mm per side) at the front of the tub"
-  },
-  {
-   "id": "weapon_motor",
-   "kind": "weapon_motor",
-   "catalog": "brotherhobby_tc1404_3800kv",
-   "at": [
-    0,
-    47.0,
-    0.40000000000000036
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "rotates_with": "fixed",
-   "label": "TC1404 outrunner hung bell-down under the top tongue (stator base screwed up into the tongue)"
-  },
-  {
-   "id": "weapon",
-   "kind": "weapon",
-   "material": "steel",
-   "process": "laser",
-   "shape": {
-    "type": "subtract",
-    "base": {
-     "type": "prism",
-     "points": [
-      [
-       -3.5,
-       -22
-      ],
-      [
-       -1.5,
-       -24
-      ],
-      [
-       3.5,
-       -24
-      ],
-      [
-       3.5,
-       22
-      ],
-      [
-       1.5,
-       24
-      ],
-      [
-       -3.5,
-       24
-      ]
-     ],
-     "height": 1.5
-    },
-    "cut": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.15,
-       "height": 4
-      },
-      "at": [
-       0,
-       -19.0,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     }
-    ]
-   },
-   "parent": "weapon_motor",
-   "at": [
-    6.75,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    90,
-    0
-   ],
-   "rotates_with": "weapon",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     6.75,
-     0,
-     0
-    ],
-    "min": 0,
-    "max": 360,
-    "default": 0
-   },
-   "color": "#c9cdd3",
-   "weapon": {
-    "kind": "bar",
-    "motor": "weapon_motor",
-    "cells": 1,
-    "reduction": 1.0,
-    "spin_axis": [
-     0,
-     0,
-     1
-    ],
-    "spin_dir": "ccw",
-    "supported_both_ends": false,
-    "teeth": 2,
-    "locking_bar": "lock_pin"
-   },
-   "label": "2 mm steel bar, 48 mm tip to tip, bolted to the bell face, sweeps 4-6 mm above the floor"
-  },
-  {
-   "id": "lock_pin",
-   "kind": "locking_bar",
-   "material": "steel",
-   "process": "cots",
-   "stock": "2 mm steel pin with a 4 mm head",
-   "shape": {
-    "type": "union",
-    "items": [
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 1.0,
-       "height": 16.0
-      },
-      "at": [
-       0,
-       28.0,
-       0.40000000000000036
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "type": "place",
-      "shape": {
-       "type": "cylinder",
-       "radius": 2.0,
-       "height": 1.0
-      },
-      "at": [
-       0,
-       28.0,
-       8.9
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ]
-     }
-    ]
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "rotates_with": "fixed",
-   "color": "#e63946",
-   "retained": "press_fit",
-   "label": "weapon lock: pin dropped through the front shelf into the bar's lock hole; removed before the fight"
-  }
- ],
- "fasteners": [
-  {
-   "id": "bolt_wm0",
-   "designation": "M2x4",
-   "at": [
-    3.182,
-    50.182,
-    8.4
-   ],
-   "dir": [
-    0,
-    0,
-    -1
-   ],
-   "through": [
-    "chassis"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
-  },
-  {
-   "id": "bolt_wm1",
-   "designation": "M2x4",
-   "at": [
-    -3.182,
-    50.182,
-    8.4
-   ],
-   "dir": [
-    0,
-    0,
-    -1
-   ],
-   "through": [
-    "chassis"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
-  },
-  {
-   "id": "bolt_wm2",
-   "designation": "M2x4",
-   "at": [
-    -3.182,
-    43.818,
-    8.4
-   ],
-   "dir": [
-    0,
-    0,
-    -1
-   ],
-   "through": [
-    "chassis"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
-  },
-  {
-   "id": "bolt_wm3",
-   "designation": "M2x4",
-   "at": [
-    3.182,
-    43.818,
-    8.4
-   ],
-   "dir": [
-    0,
-    0,
-    -1
-   ],
-   "through": [
-    "chassis"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "socket",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "cap",
-    "head_std": "ISO 4762",
-    "head_dk": 3.8,
-    "head_k": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "both",
-    "cbore_d": 4.2,
-    "cbore_depth": 0.0,
-    "grip": 2.0
-   }
-  }
- ],
- "wires": [
-  {
-   "id": "w_bat_sw",
-   "from": "el_battery.xt30",
-   "to": "el_switch.in",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_sw_esc",
-   "from": "el_switch.out",
-   "to": "el_rx_esc.bat",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_m1",
-   "from": "el_rx_esc.m1",
-   "to": "dm_wheel_l0.terminals",
-   "kind": "motor",
-   "awg": 26,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_m2",
-   "from": "el_rx_esc.m2",
-   "to": "dm_wheel_r0.terminals",
-   "kind": "motor",
-   "awg": 26,
-   "slack_mm": 10
-  },
-  {
-   "id": "w_wesc_bat",
-   "from": "el_switch.out",
-   "to": "el_wesc.bat",
-   "awg": 24,
-   "kind": "power"
-  },
-  {
-   "id": "w_wesc_sig",
-   "from": "el_rx_esc.wpn",
-   "to": "el_wesc.rx",
-   "awg": 30,
-   "kind": "signal"
-  },
-  {
-   "id": "w_wesc_m",
-   "from": "el_wesc.motor",
-   "to": "weapon_motor.phases",
-   "awg": 28,
-   "kind": "motor"
-  }
- ],
- "connections": [
-  {
-   "a": "dm_wheel_l0",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "N10 gearbox pressed into a 0.25 mm-per-side printed pocket in the side wall; the pocket closes round it on every face",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "dm_wheel_r0",
-   "b": "chassis",
-   "method": "press_fit",
-   "reason": "N10 gearbox pressed into a 0.25 mm-per-side printed pocket in the side wall; the pocket closes round it on every face",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "el_battery",
-   "b": "chassis",
-   "method": "velcro",
-   "reason": "battery held by a velcro pad on the tub floor; the bay walls and the board above stop it sliding"
-  },
-  {
-   "a": "el_rx_esc",
-   "b": "chassis",
-   "method": "velcro",
-   "reason": "receiver/ESC board held by a velcro pad on its ledge over the battery; the roof and bay walls limit travel"
-  },
-  {
-   "a": "el_switch",
-   "b": "chassis",
-   "method": "interlock",
-   "reason": "slide switch sits in a printed pocket 1.5 mm above the belly skin, reached through an 8 x 4 mm slot; the pocket walls hold it on every side"
-  },
-  {
-   "a": "wheel_l0",
-   "b": "dt_hub_wheel_l0",
-   "method": "press_fit",
-   "reason": "TPU tyre stretched over the printed hub rim, 0.1 mm interference; the hub flanges stop it walking off",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "wheel_r0",
-   "b": "dt_hub_wheel_r0",
-   "method": "press_fit",
-   "reason": "TPU tyre stretched over the printed hub rim, 0.1 mm interference; the hub flanges stop it walking off",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "dt_hub_wheel_l0",
-   "b": "dm_wheel_l0",
-   "method": "press_fit",
-   "reason": "hub D-bore pressed on the 3 mm N10 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "dt_hub_wheel_r0",
-   "b": "dm_wheel_r0",
-   "method": "press_fit",
-   "reason": "hub D-bore pressed on the 3 mm N10 D-shaft; the flat carries the torque, 0.1 mm interference holds it axially",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "el_wesc",
-   "b": "chassis",
-   "method": "interlock",
-   "reason": "brushless ESC captured in a closed printed pocket in the front shelf, 0.25 mm per side"
-  },
-  {
-   "a": "weapon_motor",
-   "b": "chassis",
-   "method": "screw",
-   "reason": "stator base screwed up against the underside of the top tongue with 4 M2 from above"
-  },
-  {
-   "a": "weapon",
-   "b": "weapon_motor",
-   "method": "press_fit",
-   "interference_mm": 0.05,
-   "mechanical_key": true,
-   "reason": "bar's reamed 1.5 mm bore pressed over the motor's shaft stub and clamped flat to the bell face by 2 M2 into the bell's tapped 5 mm pattern, so drive torque goes through the clamp face, not the thin shaft"
-  },
-  {
-   "a": "lock_pin",
-   "b": "chassis",
-   "method": "pin",
-   "reason": "pin slides through a 2.3 mm hole in the front shelf"
-  },
-  {
-   "a": "eye_l",
-   "b": "chassis",
-   "method": "glue",
-   "mechanical_key": true,
-   "reason": "self-adhesive googly-eye sticker: carries only its own 0.1 g, the acrylic adhesive sits in a 0.4 mm printed recess that keys it sideways, peeled off and replaced when a hit tears it"
-  },
-  {
-   "a": "eye_r",
-   "b": "chassis",
-   "method": "glue",
-   "mechanical_key": true,
-   "reason": "self-adhesive googly-eye sticker: carries only its own 0.1 g, the acrylic adhesive sits in a 0.4 mm printed recess that keys it sideways, peeled off and replaced when a hit tears it"
-  }
- ],
  "cluster": 2,
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Slice and Dice",
+  "source": "AWS wiki photo, AWS72 build"
+ },
+ "proven_design": {
+  "robot": "Slice and Dice",
+  "source": "AWS fan wiki photos aws64, aws72"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
  "reference": [
-  {
-   "image": "reference/slice_and_dice.aws64.webp",
-   "mask": "reference/slice_and_dice.aws64_mask.png",
-   "view": "iso",
-   "approximate": true
-  },
   {
    "image": "reference/slice_and_dice.aws72.webp",
    "mask": "reference/slice_and_dice.aws72_mask.png",
@@ -3094,18 +27,1259 @@
    "approximate": true
   }
  ],
- "electronics": {
-  "failsafe": true,
-  "weapon_remote_disable": true,
-  "radio": "2.4 GHz",
-  "cells": 1
- },
- "allow_overlap": [
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232527",
+   "label": "tub: open triangle with two struts and the tongue under the bar in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "tub",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 12123.9,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "top_plate",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232527",
+   "label": "top plate: lid of the tub, two arms and the motor plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "top_plate",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 6588.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z"
+  },
+  {
+   "id": "motor_cap",
+   "kind": "armor",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2a35c8",
+   "label": "blue motor cap",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "motor_cap",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 1163.4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z"
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f4f4f2",
+   "label": "eye white, printed into the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "eye_r",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 44.2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "top_plate"
+  },
+  {
+   "id": "pupil_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#101112",
+   "label": "pupil, printed into the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "pupil_r",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 23.7,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "top_plate"
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f4f4f2",
+   "label": "eye white, printed into the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "eye_l",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 40.4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "top_plate"
+  },
+  {
+   "id": "pupil_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#101112",
+   "label": "pupil, printed into the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "pupil_l",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 27.4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "top_plate"
+  },
+  {
+   "id": "weapon",
+   "kind": "weapon",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#8e8784",
+   "label": "two-ended bar",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "weapon",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 1059.8,
+   "at": [
+    0.0,
+    40.0,
+    5.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "pivot": [
+     0.0,
+     40.0,
+     5.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 98.0
+   },
+   "weapon": {
+    "kind": "bar",
+    "spin_axis": [
+     0,
+     0,
+     1
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "weapon_motor_stator",
+    "supported_both_ends": false
+   },
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "bar_hub",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#b9bdc0",
+   "label": "hub under the bar, screwed into the bell",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "bar_hub",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 276.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "secondary_ops": [
+    "flat",
+    "drilled"
+   ],
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#c9ced2",
+   "label": "the outrunner's own 1.5 mm shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "weapon_shaft",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 22.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "1.5 mm silver steel",
+   "shaft_of": "weapon_motor_can",
+   "parent": "weapon",
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "brotherhobby_tc1404_3800kv__fixed",
+   "at": [
+    0.0,
+    40.0,
+    13.5
+   ],
+   "rot": [
+    0,
+    90,
+    -45
+   ],
+   "rotates_with": "fixed",
+   "volume_mm3": 1100,
+   "exposed": true,
+   "exposed_reason": "the real robot's outrunner hangs under the open nose in both photos"
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "at": [
+    0,
+    0,
+    8.5
+   ],
+   "rot": [
+    0,
+    90,
+    45
+   ],
+   "parent": "weapon",
+   "exposed": true,
+   "exposed_reason": "the real robot's outrunner hangs under the open nose in both photos",
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    29.25,
+    -16.5,
+    12.0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1f3f9e",
+   "label": "wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "hub_r",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 757.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282a",
+   "label": "rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "wheel_r",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 337.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_r"
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -29.25,
+    -16.5,
+    12.0
+   ],
+   "rot": [
+    90,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1f3f9e",
+   "label": "wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "hub_l",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 757.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282a",
+   "label": "rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "wheel_l",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 337.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_l"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0,
+    -20.8,
+    8.2
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "stops on every side, two posts of the screwed top plate 0.1 mm above it"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    -6.0,
+    -0.4,
+    4.45
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed on the tub's pads by the foam block when the top plate goes on"
+  },
+  {
+   "id": "weapon_esc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    -6.0,
+    -0.4,
+    18.1
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed against the top plate by the foam block that stands on the receiver board"
+  },
+  {
+   "id": "foam_block",
+   "kind": "other",
+   "material": "foam_tape",
+   "process": "sheet_cut",
+   "color": "#3a3a3a",
+   "label": "foam block between the receiver board and the ESC",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slice.py",
+    "params": {
+     "part": "foam_block",
+     "version": "aws72"
+    }
+   },
+   "volume_mm3": 1164.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "squeezed between the board and the ESC by the closed top plate"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    24.2,
+    2.85,
+    18.1
+   ],
+   "rot": [
+    0,
+    0,
+    -39.3
+   ],
+   "retained": "pocket",
+   "retained_reason": "boxed by a frame under the plate, a tub post presses it up against the plate",
+   "tool_free": true,
+   "marked": true,
+   "label": "ON OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_plate_rear_r",
+   "designation": "M2x6",
+   "at": [
+    38.2,
+    -28.1,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 5.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_rear_l",
+   "designation": "M2x6",
+   "at": [
+    -38.2,
+    -28.1,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 5.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_side_r",
+   "designation": "M2x6",
+   "at": [
+    37.8,
+    -5.8,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 5.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_side_l",
+   "designation": "M2x6",
+   "at": [
+    -37.8,
+    -5.8,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 5.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_front_r",
+   "designation": "M2x6",
+   "at": [
+    4.2,
+    12.0,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 5.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_front_l",
+   "designation": "M2x6",
+   "at": [
+    -4.2,
+    12.0,
+    21.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 5.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_motor_0",
+   "designation": "M2x5",
+   "at": [
+    4.5,
+    40.0,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_cap",
+    "top_plate"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_motor_1",
+   "designation": "M2x5",
+   "at": [
+    0.0,
+    44.5,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_cap",
+    "top_plate"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_motor_2",
+   "designation": "M2x5",
+   "at": [
+    -4.5,
+    40.0,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_cap",
+    "top_plate"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_motor_3",
+   "designation": "M2x5",
+   "at": [
+    -0.0,
+    35.5,
+    22.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_cap",
+    "top_plate"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_bar_0",
+   "designation": "M2x6",
+   "at": [
+    -2.4757,
+    39.6521,
+    3.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "bar_hub"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.8,
+    "tap_d": 1.6,
+    "thread_depth": 2.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "rotates_with": "weapon",
+   "access_before": [
+    "tub"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_bar_1",
+   "designation": "M2x6",
+   "at": [
+    2.4757,
+    40.3479,
+    3.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "bar_hub"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.8,
+    "tap_d": 1.6,
+    "thread_depth": 2.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "rotates_with": "weapon",
+   "access_before": [
+    "tub"
+   ],
+   "lock": "threadlock"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "weapon_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_l",
+   "from": "rx_esc.m1",
+   "to": "drive_l.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_r",
+   "from": "rx_esc.m2",
+   "to": "drive_r.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_signal",
+   "from": "rx_esc.wpn",
+   "to": "weapon_esc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_phases",
+   "from": "weapon_esc.motor",
+   "to": "weapon_motor_stator.phases",
+   "kind": "motor",
+   "awg": 24,
+   "slack_mm": 10,
+   "via": [
+    [
+     -14.0,
+     16.6,
+     15.6
+    ]
+   ],
+   "rotor_ok": "the motor's own leads: they leave the fixed stator base above its bell and run along the arm, taped to it as in both photos"
+  }
+ ],
+ "connections": [
+  {
+   "a": "top_plate",
+   "b": "tub",
+   "method": "screw",
+   "reason": "plate held by six M2 screws into bosses that stand on the tub floor; the wall tops carry it"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "top_plate",
+   "method": "screw",
+   "reason": "motor hangs from the nose of the plate on four M2 screws on its 9 mm circle, as in both photos"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "weapon_motor_can",
+   "method": "shaft",
+   "reason": "the outrunner's own bearings carry its bell on the 1.5 mm shaft"
+  },
+  {
+   "a": "bar_hub",
+   "b": "weapon_motor_can",
+   "method": "screw",
+   "reason": "two M2 screws pull the hub up against the bell face"
+  },
   {
    "a": "weapon",
-   "b": "weapon_motor",
-   "max_depth_mm": 1.0,
-   "reason": "the motor's 1.5 mm shaft stub passes through the bar's reamed centre bore (bar drawn solid there, bore drilled after laser cutting)"
+   "b": "bar_hub",
+   "method": "interlock",
+   "reason": "two flats on the hub's pilot drive the bar, the flange clamps it against the bell"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the motor's own shaft, supplied pressed in the bell",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "switch",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "printed frame under the plate boxes the switch, the tub post closes it from below"
+  },
+  {
+   "a": "weapon_esc",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the closed plate squeezes a foam block that presses the 3 g ESC up against it"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "the same foam block presses the 2.3 g board down on the tub's pads, between walls and bosses"
+  },
+  {
+   "a": "foam_block",
+   "b": "rx_esc",
+   "method": "interlock",
+   "reason": "foam squeezed between the board and the ESC, friction keeps it in place"
+  },
+  {
+   "a": "motor_cap",
+   "b": "top_plate",
+   "method": "screw",
+   "reason": "cap clamped on the plate by the four motor screws"
+  },
+  {
+   "a": "drive_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the side wall, ribs, floor pads and the plate above"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "drive_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the side wall, ribs, floor pads and the plate above"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.1
   }
- ]
+ ],
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "3 mm pit pin down through the bar's end hole and past the strut; pulled before the fight"
+ }
 }

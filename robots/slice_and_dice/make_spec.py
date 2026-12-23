@@ -1,110 +1,164 @@
-import json, copy, sys, math, os
-src = json.load(open(sys.argv[1])); out = sys.argv[2]
-s = copy.deepcopy(src)
-P = lambda shape, at, rot=(0,0,0): {"type":"place","shape":shape,"at":list(at),"rot":list(rot)}
-box = lambda x,y,z: {"type":"box","size":[x,y,z]}
-cyl = lambda r,h: {"type":"cylinder","radius":r,"height":h}
-W = 1.2
-FY = float(os.environ.get("FY","33"))
-ZB, ZT = -7.0, 8.4
-prof = P({"type":"prism","points":[[-35,0],[14,0],[14,ZT-ZB],[-35,ZT-ZB]],"height":84.0},(0,0,ZB),(90,0,90))
-plan = P({"type":"prism","points":[[-42,-35],[42,-35],[15,FY],[-15,FY]],"height":42.0},(0,0,2))
-body = {"type":"intersect","items":[prof,plan]}
-YW = float(os.environ.get("YW","47"))
-PT = 2.0
-fplan = P({"type":"prism","points":[[-24,12],[24,12],[15,FY],[11,FY+7],[-11,FY+7],[-15,FY]],"height":PT},(0,0,ZT-PT/2))
-tongue = {"type":"union","items":[fplan, P(cyl(11,PT),(0,YW,ZT-PT/2)),
-   P(box(3,FY-7,3),(9.5,12+(FY-7)/2,ZT-PT-1.5)), P(box(3,FY-7,3),(-9.5,12+(FY-7)/2,ZT-PT-1.5))]}
-pockets = {
- "bat": ([30.5,13.5,8.5],(0,-8,-1.5)),
- "rx": ([32.5,19.5,3.0],(0,-8,4.25)),
- "wesc": ([22.5,11.5,4.5],(0,7,-2.0)),
- "sw": ([12.0,4.0,4.2],(0,-21,-4.6)),
- "swslot": ([8.0,4.0,4.5],(-2.1,-21,-7.75)),
-}
-def mpocket(xa, rz):
-    return P({"type":"union","items":[P(box(29.25,12.5,10.5),(-0.9,0,0)), P(cyl(2.3,12.0),(17.5,0,0),(0,90,0))]},(xa,-24,0),(0,0,rz))
-cuts = [mpocket(27.85,0), mpocket(-27.85,180)]
-cuts += [P(box(*sz),at) for sz,at in pockets.values()]
-cuts += [P(cyl(12.5,13.8),(46.5,-24,0),(0,90,0)), P(cyl(12.5,13.8),(-46.5,-24,0),(0,90,0))]
-LOCK = (0,YW-19)
-cuts.append(P(cyl(1.15,10),(LOCK[0],LOCK[1],ZT-PT/2)))
-holes = [(4.5*math.cos(math.radians(a)), YW+4.5*math.sin(math.radians(a))) for a in (45,135,225,315)]
-cuts += [P(cyl(1.2,6),(hx,hy,ZT)) for hx,hy in holes]
-cuts += [P(box(42,22,9.5),(0,-11,0.75)), P(box(4,7,4),(-10,2.5,-2)), P(box(4,9,4),(11,10.5,-1))]
-cuts += [P(cyl(6.6,0.8),(-9,4,ZT)), P(cyl(6.6,0.8),(10,6,ZT))]
-shifts = [(W,0,0),(-W,0,0),(0,W,0),(0,-W,0),(0,0,W),(0,0,-W),(W,W,0),(W,-W,0),(-W,W,0),(-W,-W,0)]
-inner = {"type":"intersect","items":[P(body,sh) for sh in shifts]}
-keep = [P(box(29.25+2*W,12.5+2*W,10.5+2*W),(26.95,-24,0)), P(box(29.25+2*W,12.5+2*W,10.5+2*W),(-26.95,-24,0))]
-keep += [P(box(sz[0]+2*W,sz[1]+2*W,sz[2]+2*W),at) for k,(sz,at) in pockets.items() if k!="swslot"]
-cavity = {"type":"subtract","base":inner,"cut":keep}
-chassis_shape = {"type":"subtract","base":{"type":"union","items":[{"type":"subtract","base":body,"cut":[cavity]}, tongue]},"cut":cuts}
-parts = {p["id"]:p for p in s["parts"]}
-ch = parts["chassis"]; ch["shape"] = chassis_shape; ch.pop("volume_mm3", None)
-ch["label"] = "TB triangular tub: 1.5 mm printed shell, top tongue carries the weapon motor"
-for i,(x,y) in (("eye_l",(-9,4)),("eye_r",(9,6))):
-    pass
-def eye(pid,x,y):
-    e = parts[pid]; e["shape"] = P(cyl(6.5,0.8),(x,y,ZT)); e["material"]="pla"; e["process"]="fdm"
-    e.pop("fused_with",None); e["retained"]="adhesive"; e["label"]="googly-eye sticker"
-    e["retained_reason"]="self-adhesive googly-eye sticker on the top plate"
-eye("eye_l",-9,4); eye("eye_r",10,6)
-for pid in ("clamp","el_act_clamp","el_lesc"): parts.pop(pid)
-for pid,x,rz in (("dm_wheel_l0",29.35,0),("dm_wheel_r0",-29.35,180)):
-    m = parts[pid]; m["catalog"]="bbb_n10_600rpm"; m["at"]=[x,-24.0,0.0]
-parts["el_battery"].update(at=[0,-8,-1.5],rot=[0,0,180],catalog="lipo_1s_300")
-parts["el_switch"]["at"]=[0,-21,-4.6]
-parts["el_rx_esc"].update(at=[0,-8,4.25],rot=[180,0,0],catalog="bbb_malenki_nano",retained="velcro",retained_reason="velcro pad on its ledge in the wiring bay; the roof 1.2 mm above and the bay walls stop it moving")
-parts["el_battery"]["retained_reason"]="velcro pad on the tub floor in the wiring bay; the pocket ends and the board above stop it moving"
-parts["el_wesc"] = {"id":"el_wesc","kind":"esc","catalog":"bbb_ant_esc","at":[0,7,-2.0],"rot":[0,0,0],
-  "retained":"pocket","retained_reason":"captured on all six faces by its printed pocket (0.25 mm per side) at the front of the tub"}
-parts["weapon_motor"] = {"id":"weapon_motor","kind":"weapon_motor","catalog":"brotherhobby_tc1404_3800kv",
-  "at":[0,YW,ZT-PT-6.0],"rot":[0,90,0],"rotates_with":"fixed",
-  "label":"TC1404 outrunner hung bell-down under the top tongue (stator base screwed up into the tongue)"}
-bar_pts = [[-3.5,-24],[3.5,-24],[3.5,-6],[3.5,6],[1.5,24],[-3.5,24],[-3.5,6],[-3.5,-6]]
-bar_pts = [[-3.5,-22],[-1.5,-24],[3.5,-24],[3.5,22],[1.5,24],[-3.5,24]]
-parts["weapon"] = {"id":"weapon","kind":"weapon","material":"steel","process":"laser",
-  "shape":{"type":"subtract","base":{"type":"prism","points":bar_pts,"height":1.5},
-           "cut":[P(cyl(1.15,4),(0,-(YW-LOCK[1]),0))]},
-  "parent":"weapon_motor","at":[6.75,0,0],"rot":[0,90,0],"rotates_with":"weapon",
-  "joint":{"kind":"revolute","axis":[1,0,0],"pivot":[6.75,0,0],"min":0,"max":360,"default":0},
-  "color":"#c9cdd3",
-  "weapon":{"kind":"bar","motor":"weapon_motor","cells":1,"reduction":1.0,"spin_axis":[0,0,1],"spin_dir":"ccw",
-            "supported_both_ends":False,"teeth":2,"locking_bar":"lock_pin"},
-  "label":"2 mm steel bar, 48 mm tip to tip, bolted to the bell face, sweeps 4-6 mm above the floor"}
-parts["lock_pin"] = {"id":"lock_pin","kind":"locking_bar","material":"steel","process":"cots",
-  "stock":"2 mm steel pin with a 4 mm head",
-  "shape":{"type":"union","items":[P(cyl(1.0,16.0),(LOCK[0],LOCK[1],ZT-8.0)), P(cyl(2.0,1.0),(LOCK[0],LOCK[1],ZT+0.5))]},
-  "at":[0,0,0],"rot":[0,0,0],"rotates_with":"fixed","color":"#e63946","retained":"press_fit",
-  "label":"weapon lock: pin dropped through the front shelf into the bar's lock hole; removed before the fight"}
-s["parts"] = list(parts.values())
-s["robot_type"] = "horizontal_spinner"; s["electronics"]["cells"]=1; s.pop("kit_draft",None)
-fast = []
-for i,(hx,hy) in enumerate(holes):
-    fast.append({"id":f"bolt_wm{i}","designation":"M2x4","at":[round(hx,3),round(hy,3),ZT],"dir":[0,0,-1],
-      "through":["chassis"],"threads_into":"weapon_motor","tool":"hex1.5","removable":True,"head":"socket"})
-s["fasteners"] = fast
-s["wires"] = [w for w in s["wires"] if w["id"] in ("w_bat_sw","w_sw_esc","w_m1","w_m2")]
-s["wires"] += [{"id":"w_wesc_bat","from":"el_switch.out","to":"el_wesc.bat","awg":24,"kind":"power"},
-               {"id":"w_wesc_sig","from":"el_rx_esc.wpn","to":"el_wesc.rx","awg":30,"kind":"signal"},
-               {"id":"w_wesc_m","from":"el_wesc.motor","to":"weapon_motor.phases","awg":28,"kind":"motor"}]
-for w in s["wires"]:
-    w.pop("route",None)
-    if w["from"]=="el_battery.xt30": w["from"]="el_battery.xt30"
-keepc = [c for c in s["connections"] if c["a"] not in ("clamp","el_lesc","el_act_clamp")]
-for c in keepc:
-    c["reason"] = c["reason"].replace("N20","N10")
-    if c["a"]=="el_rx_esc":
-        c["method"]="velcro"; c["reason"]="receiver/ESC board held by a velcro pad on its ledge over the battery; the roof and bay walls limit travel"
-    if c["a"]=="el_battery":
-        c["reason"]="battery held by a velcro pad on the tub floor; the bay walls and the board above stop it sliding"
-s["connections"] = keepc + [
- {"a":"el_wesc","b":"chassis","method":"interlock","reason":"brushless ESC captured in a closed printed pocket in the front shelf, 0.25 mm per side"},
- {"a":"weapon_motor","b":"chassis","method":"screw","reason":"stator base screwed up against the underside of the top tongue with 4 M2 from above"},
- {"a":"weapon","b":"weapon_motor","method":"press_fit","interference_mm":0.05,"mechanical_key":True,"reason":"bar's reamed 1.5 mm bore pressed over the motor's shaft stub and clamped flat to the bell face by 2 M2 into the bell's tapped 5 mm pattern, so drive torque goes through the clamp face, not the thin shaft"},
- {"a":"lock_pin","b":"chassis","method":"pin","reason":"pin slides through a 2.3 mm hole in the front shelf"},
- {"a":"eye_l","b":"chassis","method":"glue","mechanical_key":True,"reason":"self-adhesive googly-eye sticker: carries only its own 0.1 g, the acrylic adhesive sits in a 0.4 mm printed recess that keys it sideways, peeled off and replaced when a hit tears it"},
- {"a":"eye_r","b":"chassis","method":"glue","mechanical_key":True,"reason":"self-adhesive googly-eye sticker: carries only its own 0.1 g, the acrylic adhesive sits in a 0.4 mm printed recess that keys it sideways, peeled off and replaced when a hit tears it"}]
-s["allow_overlap"] = [
- {"a":"weapon","b":"weapon_motor","max_depth_mm":1.0,"reason":"the motor's 1.5 mm shaft stub passes through the bar's reamed centre bore (bar drawn solid there, bore drilled after laser cutting)"}]
-json.dump(s, open(out,"w"), indent=1)
+"""Writes spec.json (AWS72 build) here and in ../slice_and_dice_aws64 (AWS64 build) from src/slicedice/params.py.
+Run from anywhere: python3 robots/slice_and_dice/make_spec.py"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "src"))
+import build_slice  # noqa: E402
+from slicedice import fasteners, params as P, tub  # noqa: E402
+
+ORIGIN = {"at": [0, 0, 0], "rot": [0, 0, 0]}
+ROTOR = {"rotates_with": "weapon"}
+OPEN = {"exposed": True, "exposed_reason": "the real robot's outrunner hangs under the open nose in both photos"}
+FOLDER = {"aws72": HERE, "aws64": os.path.join(HERE, "..", "slice_and_dice_aws64")}
+WM_FIXED_MM3 = 1100                    # base, stator and leads without the bell
+WHITE, INK = "#f4f4f2", "#101112"
+
+
+class Bot:
+    def __init__(self, build):
+        self.d = P.dims(build)
+        self.build = build
+
+    def made(self, pid, kind, material, process, color, label, **extra):
+        """A part we make: drawn in place, except the rotor, which is drawn round its own axis."""
+        vol = build_slice.build(pid, self.build).volume
+        return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
+                "shape": {"type": "model", "file": "src/build_slice.py", "params": {"part": pid, "version": self.build}},
+                "volume_mm3": round(vol, 1), **{**ORIGIN, **extra}}
+
+    def printed(self, pid, kind, color, up, label, material="nylon", **extra):
+        return self.made(pid, kind, material, "fdm", color, label, print_orientation=up, **extra)
+
+    @staticmethod
+    def bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
+        return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 3) for v in at], "rot": list(rot), **extra}
+
+    def nose_parts(self):
+        d, c = self.d, self.d.col
+        out = [
+            self.printed("tub", "structure", c["body"], "+z", "tub: open triangle with two struts and the tongue under the bar in one print"),
+            self.printed("top_plate", "structure", c["body"], "-z", "top plate: lid of the tub, two arms and the motor plate"),
+        ]
+        if d.cap:
+            out.append(self.printed("motor_cap", "armor", c["cap"], "-z", "blue motor cap", material="tpu"))
+        for side, i in (("r", 0), ("l", 1)):
+            fused = {"fused_with": "top_plate"}
+            out += [self.printed(f"eye_{side}", "other", WHITE, "-z", "eye white, printed into the plate", **fused),
+                    self.printed(f"pupil_{side}", "other", INK, "-z", "pupil, printed into the plate", **fused)]
+        return out
+
+    def rotor(self):
+        d, c = self.d, self.d.col
+        at = [*d.axis, P.BAR_Z]
+        motor = (*d.axis, P.WM_Z)
+        return [
+            self.made("weapon", "weapon", "titanium", "waterjet", c["bar"], "two-ended bar",
+                      joint={"kind": "revolute", "axis": [0, 0, 1], "pivot": at, "min": 0, "max": 360, "default": d.bar_deg},
+                      weapon={"kind": "bar", "spin_axis": [0, 0, 1], "teeth": 2, "cells": 2, "reduction": 1.0,
+                              "motor": "weapon_motor_stator", "supported_both_ends": False}, **{**ROTOR, "at": at}),
+            self.made("bar_hub", "other", "aluminium", "turned", "#b9bdc0", "hub under the bar, screwed into the bell", parent="weapon",
+                      secondary_ops=["flat", "drilled"], **ROTOR),
+            self.made("weapon_shaft", "shaft", "steel", "cots", "#c9ced2", "the outrunner's own 1.5 mm shaft",
+                      stock="1.5 mm silver steel", shaft_of="weapon_motor_can", parent="weapon", **ROTOR),
+            self.bought("weapon_motor_stator", "weapon_motor", P.WM_ID + "__fixed", motor, (0, 90, -45), rotates_with="fixed",
+                        volume_mm3=WM_FIXED_MM3, **OPEN),
+            self.bought("weapon_motor_can", "other", P.WM_ID + "__bell", (0, 0, P.WM_Z - P.BAR_Z), (0, 90, 45), parent="weapon", **OPEN, **ROTOR),
+        ]
+
+    def drive(self):
+        d, c, out = self.d, self.d.col, []
+        for side, s in (("r", 1), ("l", -1)):
+            up = "+x" if s > 0 else "-x"
+            out += [
+                self.bought(f"drive_{side}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, d.axle_z), (-90 * s, 0, 0 if s > 0 else 180),
+                            exposed=True, exposed_reason="only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"),
+                self.printed(f"hub_{side}", "other", c["hub"], up, "wheel hub"),
+                self.made(f"wheel_{side}", "wheel", "rubber", "molded", c["tyre"], "rubber tyre", tyre_of=f"hub_{side}"),
+            ]
+        return out
+
+    def electronics(self):
+        return [
+            self.bought("battery", "battery", "lipo_2s_180", (0, P.BAT_Y, P.BAT_Z + P.BAT_H / 2), retained="pocket",
+                        retained_reason="stops on every side, two posts of the screwed top plate 0.1 mm above it"),
+            self.bought("rx_esc", "esc", "bbb_malenki_nano", (P.RX_X, P.RX_Y, P.RX_Z + P.RX_H / 2), (0, 0, 180), retained="clamp",
+                        retained_reason="pressed on the tub's pads by the foam block when the top plate goes on"),
+            self.bought("weapon_esc", "esc", "bbb_ant_esc", (P.RX_X, P.RX_Y, P.TUB_TOP - P.ESC_T / 2), (0, 0, 180), retained="clamp",
+                        retained_reason="pressed against the top plate by the foam block that stands on the receiver board"),
+            self.made("foam_block", "other", "foam_tape", "sheet_cut", "#3a3a3a", "foam block between the receiver board and the ESC",
+                      retained="clamp", retained_reason="squeezed between the board and the ESC by the closed top plate"),
+            self.bought("switch", "switch", "switch_slide_12x4", (P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_H / 2), (0, 0, P.SW_DEG), retained="pocket",
+                        retained_reason="boxed by a frame under the plate, a tub post presses it up against the plate", tool_free=True,
+                        marked=True, label="ON OFF", off_dir=[1, 0, 0]),
+        ]
+
+    def parts(self):
+        return self.nose_parts() + self.rotor() + self.drive() + self.electronics()
+
+    def wires(self):
+        d = self.d
+
+        def w(wid, a, b, kind, awg, *via, **extra):
+            return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10,
+                    **({"via": [[round(c, 2) for c in p] for p in via]} if via else {}), **extra}
+
+        arm = [tub.LEAD_X - P.POST, d.window[0][1] + P.POST, tub.LEAD_Z]
+        return [
+            w("w_bat_sw", "battery.xt30", "switch.in", "power", 22),
+            w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26),
+            w("w_sw_wesc", "switch.out", "weapon_esc.bat", "power", 22),
+            w("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28),
+            w("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28),
+            w("w_signal", "rx_esc.wpn", "weapon_esc.rx", "signal", 28),
+            w("w_phases", "weapon_esc.motor", "weapon_motor_stator.phases", "motor", 24, arm,
+              rotor_ok="the motor's own leads: they leave the fixed stator base above its bell and run along the arm, taped to it as in both photos"),
+        ]
+
+    def connections(self):
+        def c(a, b, method, reason, **extra):
+            return {"a": a, "b": b, "method": method, "reason": reason, **extra}
+
+        out = [
+            c("top_plate", "tub", "screw", "plate held by six M2 screws into bosses that stand on the tub floor; the wall tops carry it"),
+            c("weapon_motor_stator", "top_plate", "screw", "motor hangs from the nose of the plate on four M2 screws on its 9 mm circle, as in both photos"),
+            c("weapon_motor_stator", "weapon_motor_can", "shaft", "the outrunner's own bearings carry its bell on the 1.5 mm shaft"),
+            c("bar_hub", "weapon_motor_can", "screw", "two M2 screws pull the hub up against the bell face"),
+            c("weapon", "bar_hub", "interlock", "two flats on the hub's pilot drive the bar, the flange clamps it against the bell"),
+            c("weapon_shaft", "weapon_motor_can", "press_fit", "the motor's own shaft, supplied pressed in the bell", interference_mm=0.05),
+            c("switch", "top_plate", "interlock", "printed frame under the plate boxes the switch, the tub post closes it from below"),
+            c("weapon_esc", "top_plate", "interlock", "the closed plate squeezes a foam block that presses the 3 g ESC up against it"),
+            c("rx_esc", "tub", "interlock", "the same foam block presses the 2.3 g board down on the tub's pads, between walls and bosses"),
+            c("foam_block", "rx_esc", "interlock", "foam squeezed between the board and the ESC, friction keeps it in place"),
+        ]
+        if self.d.cap:
+            out.append(c("motor_cap", "top_plate", "screw", "cap clamped on the plate by the four motor screws"))
+        for s in "rl":
+            out += [
+                c(f"drive_{s}", "tub", "interlock", "gearbox boxed in by the side wall, ribs, floor pads and the plate above"),
+                c(f"hub_{s}", f"drive_{s}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.1),
+                c(f"wheel_{s}", f"hub_{s}", "press_fit", "rubber tyre stretched over the hub rim and glued", interference_mm=0.1),
+            ]
+        return out
+
+    def spec(self):
+        photo = f"slice_and_dice.{self.build}"
+        return {
+            "name": f"Slice and Dice, triangular spinner ({self.build.upper()})", "profile": "aws2025", "robot_type": "horizontal_spinner",
+            "locomotion": "roller", "cluster": 2, "generator": "make_spec.py",
+            "reference_copy": {"robot": "Slice and Dice", "source": f"AWS wiki photo, {self.build.upper()} build"},
+            "proven_design": {"robot": "Slice and Dice", "source": "AWS fan wiki photos aws64, aws72"},
+            "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
+            "reference": [{"image": f"reference/{photo}.webp", "mask": f"reference/{photo}_mask.png", "view": "iso", "approximate": True}],
+            "parts": self.parts(), "fasteners": fasteners.spec_entries(self.d), "wires": self.wires(), "connections": self.connections(),
+            "weapon_lock": {"type": "external_pin", "note": "3 mm pit pin down through the bar's end hole and past the strut; pulled before the fight"},
+        }
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or [b for b, f in FOLDER.items() if os.path.isdir(f)]:
+        with open(os.path.join(FOLDER[name], "spec.json"), "w") as f:
+            json.dump(Bot(name).spec(), f, indent=1)
+            f.write("\n")
