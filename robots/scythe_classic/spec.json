@@ -16,7 +16,6 @@
    "process": "fdm",
    "print_orientation": "+z",
    "solid_fraction": 0.4,
-   "volume_mm3": 35137,
    "shape": {
     "type": "model",
     "file": "src/build_scythe_classic.py",

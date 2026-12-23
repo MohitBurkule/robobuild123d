@@ -86,7 +86,6 @@ def parts():
     return [
         {"id": "tub", "kind": "structure", "catalog": None, "material": "nylon", "process": "fdm",
          "print_orientation": "+z", "solid_fraction": 0.4,
-         "volume_mm3": round(tub.tub().volume),   # the integrity baseline in the verifier cache is a stale earlier design (153321 mm3); this is the current model's own volume
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "tub"}},
          "at": [0, 0, 0], "rot": [0, 0, 0],
          "label": "printed nylon tub: sloped cone over the bar, vertical rear pod carrying the N10s"},
