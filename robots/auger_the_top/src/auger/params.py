@@ -69,7 +69,7 @@ FORK_HEEL = (7.5, 7.0)                  # heel heights
 FORK_CORNER_R = 0.4
 
 # --- servo and arm pivot ------------------------------------------------------------------------------------------
-PIVOT_Y, PIVOT_Z = -7.0, 38.5
+PIVOT_Y, PIVOT_Z = -10.0, 38.5
 SPLINE_OFF = 6.0                        # output spline from the middle of the 23 mm servo body (SG90 class)
 SERVO_FACE_X = -14.0                    # output face, looking at the robot's left
 SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
@@ -102,28 +102,28 @@ SERVO_ACCESS_R = 2.6                    # hole over the horn's centre screw
 HORN_T, HORN_HUB_R, HORN_W = 3.6, 3.6, 6.0
 HORN_TIP = 0.5                          # tip centre past the last horn screw
 HORN_BORE_R = 1.1
-MOTOR_R = 73.8  # motor axis ahead of the pivot
+MOTOR_R = 76.8  # motor axis ahead of the pivot
 HEAD_TOP, HEAD_T = 50.3, 4.0  # motor plate: top face above the pivot, thickness
-ARM_OUTLINE = ((-1.7, -7.6), (56.5, 37.4), (71.0, 40.3), (71.4, 49.4), (68.1, 51.9), (58.5, 51.3),
-               (47.3, 62.2), (43.5, 61.9), (43.5, 50.4), (40.4, 42.8), (-5.6, 4.0))
-FIN_HOLE = ((46.7, 44.5), (47.1, 56.0), (55.0, 48.0))
-HEAD_SCREWS = ((60.7, 44.4), (67.2, 44.4))
+ARM_OUTLINE = ((-1.7, -7.6), (59.5, 37.4), (74.0, 40.3), (74.4, 49.4), (71.1, 51.9), (61.5, 51.3),
+               (50.3, 62.2), (46.5, 61.9), (46.5, 50.4), (43.4, 42.8), (-5.6, 4.0))
+FIN_HOLE = ((49.7, 44.5), (50.1, 56.0), (58.0, 48.0))
+HEAD_SCREWS = ((63.7, 44.4), (70.2, 44.4))
 HORN_SCREWS = (7.5, 16.0)               # along the plate from the pivot
-HEAD_BACK, HEAD_FRONT = 57.2, 71.2  # side flanges of the motor plate, ahead of the pivot
+HEAD_BACK, HEAD_FRONT = 60.2, 74.2  # side flanges of the motor plate, ahead of the pivot
 HEAD_NOSE_R = 11.0
 HEAD_FLANGE_T, HEAD_FLANGE_LOW = 5.0, 3.2   # flange thickness, its edge below the screws
 HEAD_SEAT = 0.7                         # each flange sits this deep in a pocket of the arm plate
 SEAT_GAP = 0.1
 LEAD_GROOVE = (3.2, 2.4)                # width, depth
-HORN_DIR = (0.7913, 0.6114)  # unit vector along the plate
+HORN_DIR = (0.7965, 0.6046)  # unit vector along the plate
 TIES = (23.0, 42.0)  # yellow ties, distance along the plate
 TIE_LEAD, TIE_T, TIE_W, TIE_L = 6.0, 1.0, 3.0, 14.8   # room for the leads, strap thickness and width, inner length
 TIE_UP = 1.8                            # middle of the plate above the pivot line
 LEAD_LOW = -6.2                         # leads pass below the horn, inside the first tie
 LEAD_X = -ARM_IN + 3.5                  # nearer the tie than the plate
-LEAD_EXIT = ((-10.5, -9.0, 28.5), (LEAD_X, -2.0, 34.0))
+LEAD_EXIT = ((-10.5, PIVOT_Y + 1.0, PIVOT_Z - 11.0), (LEAD_X, PIVOT_Y + 8.0, PIVOT_Z - 6.0))
 LEAD_RUN = ((14.0, LEAD_LOW), (19.0, LEAD_LOW), (24.0, LEAD_LOW / 2), (34.0, 0.0), (44.0, 0.0), (62.0, 0.0))   # (along, across) the plate
-LEAD_HOLE = (-13.5, -4.5, 25.2, 32.0)    # y0, y1, z0, z1: weapon leads leave the servo box under the servo
+LEAD_HOLE = (PIVOT_Y - 3.5, PIVOT_Y + 5.5, Z_DECK + 1.2, PIVOT_Z - 8.0)    # y0, y1, z0, z1: weapon leads leave the servo box under the servo
 ARM_MIN, ARM_MAX = -34.0, 90.0          # joint travel about +x: bit tip on the forks .. arm upright
 
 # --- motor and bit ------------------------------------------------------------------------------------------------
