@@ -390,7 +390,7 @@ def builtin() -> list[CatalogEntry]:
         CatalogEntry("bl_1806_stator", "weapon_motor", "1806 2300 kV outrunner, fixed half: r9.5 base flange with 4 M2 on 16 mm, 12-slot wound 18 mm stator, 3 phase leads (bell is `bl_1806_can`)", 6.5, "estimate",
                      minus(union([_bl1806_stator(), _bl1806_leads()]), [at(cyl_x(1.55, 30.0), 0.0, 0, 0)]),
                      {"phases": [-7.0, 0.0, 0.0]}, {"at": [7.0, 0.0, 0.0], "dir": [1.0, 0.0, 0.0], "len": 14.0, "dia": 3.0},
-                     {"kv": 2300, "max_current_a": 15.0, "typ_current_a": 8.0, "bell_mass_frac": 0.0, "rotor_part": "bl_1806_can"}, "#3a3d42"),
+                     {"kv": 2300, "max_current_a": 15.0, "typ_current_a": 8.0, "bell_mass_frac": 0.0, "rotor_part": "bl_1806_can", "half_of": "bl_1806_2300kv"}, "#3a3d42"),
         CatalogEntry("bl_1806_can", "other", "1806 2300 kV outrunner, rotating half: 21 mm bell (r9.2-10.5 magnet wall, closed cap), solid r4 rotor core bored for the 3 mm shaft", 11.0, "estimate",
                      _bl1806_bell(),
                      {}, None, {"half_of": "bl_1806_2300kv"}, "#3a3d42"),
