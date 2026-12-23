@@ -870,7 +870,8 @@
     0.0
    ],
    "parent": "arm_l",
-   "rotates_with": "arm_l"
+   "rotates_with": "arm_l",
+   "color": "#141416"
   },
   {
    "id": "nut_bar_r",
@@ -887,7 +888,8 @@
     0.0
    ],
    "parent": "arm_l",
-   "rotates_with": "arm_l"
+   "rotates_with": "arm_l",
+   "color": "#141416"
   },
   {
    "id": "nut_horn_0",

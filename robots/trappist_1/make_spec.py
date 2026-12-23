@@ -155,14 +155,14 @@ wire("w_m_rb", "rx_esc.m2", "motor_rb.terminals", "motor", 26, window=False)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
 
 # cross-bar bolts (nylon, heads inside, nuts outside) and horn screws (flush in the strip, nuts inside)
-def nut(nid, cid, at, holder, why):
-    parts.append(cots(nid, "nut", cid, at, [0, 90, 0], **ARM))
+def nut(nid, cid, at, holder, why, **kw):
+    parts.append(cots(nid, "nut", cid, at, [0, 90, 0], **ARM, **kw))
     join(nid, holder, "pin", why)
 
 
 for s, x, sx in (("l", P.ARM_L_X, -1), ("r", P.ARM_R_X, 1)):
     n = f"nut_bar_{s}"
-    nut(n, "nut_m3_alu", leaned(x + sx * (P.STRIP_T / 2 + P.NUT_M3 / 2), P.BOLT_S), f"arm_{s}", "nut run up on the cross-bar bolt against the outside of the strip")
+    nut(n, "nut_m3_alu", leaned(x + sx * (P.STRIP_T / 2 + P.NUT_M3 / 2), P.BOLT_S), f"arm_{s}", "nut run up on the cross-bar bolt against the outside of the strip", color=P.BLACK)
     screw(f"scr_bar_{s}", "M3", P.BAR_SCREW_L, leaned(x - sx * (P.STRIP_T / 2 + P.BAR_T), P.BOLT_S), [sx, 0, 0], ["cross_bar", f"arm_{s}"], n,
           P.STRIP_T + P.BAR_T, "hex2", rotates_with="arm_l", parent="arm_l")
     fasteners[-1]["material"] = "nylon"

@@ -1,0 +1,142 @@
+{
+ "spec": "/home/user/robobuild123d/robots/trappist_1/spec.json",
+ "rendered_at": 1798069420.9010906,
+ "bodies": [
+  "tub",
+  "top_plate",
+  "deck",
+  "rear_panel",
+  "corner_pad",
+  "wedge",
+  "arm_l",
+  "arm_r",
+  "horn",
+  "cross_bar",
+  "idler_pin",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "tip_l",
+  "tip_r",
+  "nut_bar_l",
+  "nut_bar_r",
+  "nut_horn_0",
+  "nut_horn_1",
+  "scr_plate_r_in",
+  "scr_plate_r_f",
+  "scr_plate_r_b",
+  "scr_panel_r",
+  "scr_floor_r",
+  "scr_plate_l_in",
+  "scr_plate_l_f",
+  "scr_plate_l_b",
+  "scr_panel_l",
+  "scr_floor_l",
+  "scr_wedge_0",
+  "scr_wedge_1",
+  "scr_wedge_2",
+  "scr_bar_l",
+  "scr_bar_r",
+  "scr_horn_0",
+  "scr_horn_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -19.2,
+    -1.9499999999999993,
+    7.7
+   ],
+   "to": [
+    -4.0,
+    25.6,
+    7.2
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    25.6,
+    7.2
+   ],
+   "to": [
+    35.199999999999996,
+    -13.85,
+    5.2
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    27.2,
+    9.15,
+    5.2
+   ],
+   "to": [
+    -8.940000000000001,
+    22.6,
+    7.7
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    27.2,
+    9.15,
+    5.2
+   ],
+   "to": [
+    -8.940000000000001,
+    -28.6,
+    7.7
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    27.2,
+    -13.85,
+    5.2
+   ],
+   "to": [
+    8.940000000000001,
+    28.6,
+    7.7
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    27.2,
+    -13.85,
+    5.2
+   ],
+   "to": [
+    8.940000000000001,
+    -22.6,
+    7.7
+   ]
+  },
+  "w_servo": {
+   "from": [
+    35.2,
+    9.15,
+    5.2
+   ],
+   "to": [
+    0.5999999999999993,
+    -9.8,
+    10.0
+   ]
+  }
+ }
+}
