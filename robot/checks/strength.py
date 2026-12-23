@@ -217,6 +217,9 @@ def upright(ctx, host, c, axis, load, basis):
     return out
 
 
+THREAD_AT = 0.95  # of the major radius
+
+
 def bolt_pullout(ctx, F, basis):
     out = []
     w, spec = ctx.world, ctx.r.spec
@@ -251,7 +254,10 @@ def bolt_pullout(ctx, F, basis):
                 area, what, holder = math.pi * od * ln, f"insert `{tgt.id}` (Ø{od:.1f} x {ln:.1f} mm)", host
             else:
                 ts = np.arange(0.0, dl[1], 0.2)
-                eng = float(tgt.inside(at + np.outer(ts, ax)).sum()) * 0.2
+                # sampled just inside the thread's major radius: on the axis a modelled pilot hole is air
+                u = _perp(ax)
+                ring = [u, np.cross(ax, u), -u, -np.cross(ax, u)]
+                eng = float(np.mean([tgt.inside(at + np.outer(ts, ax) + THREAD_AT * dmaj / 2 * v) for v in ring])) * len(ts) * 0.2
                 area, what, holder = math.pi * dmaj * eng * THREAD_SHEAR_FACTOR, f"{eng:.1f} mm of thread in `{tgt.id}`", tgt
             mp = catalog.mech(ph.material_of(ctx, holder))
             if mp is None:
