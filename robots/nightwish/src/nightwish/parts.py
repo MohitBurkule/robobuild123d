@@ -92,11 +92,17 @@ def rounded(sketch, r):
     return bd.fillet(sketch.vertices(), r)
 
 
-def relief(x, y, sx, sy, z0):
+def bore(z0, z1, r=INSERT_BORE / 2):
+    """Blind insert bore along z with a round bottom (a flat one is a notch at the root of the thread)."""
+    hole = zcyl(0, 0, r, z0, z1).solid()
+    return hole.fillet(SOFT_R, [e for e in hole.edges() if at_z(z0)(e)])
+
+
+def relief(x, y, sx, sy, z0, z1=TUB_TOP + EPS):
     """Rounded corner of a pocket that holds a square part: the round is cut into the walls, not into the pocket.
     (x, y) is the corner, (sx, sy) points from the pocket into the walls."""
     inset = SOFT_R * math.sqrt(0.5)
-    return zcyl(x - sx * inset, y - sy * inset, SOFT_R + PRESS, z0, TUB_TOP + EPS)
+    return zcyl(x - sx * inset, y - sy * inset, SOFT_R + PRESS, z0, z1)
 
 
 # ---- tub
@@ -133,17 +139,14 @@ def ramp_frame(x, s, lift=0.0):
 
 
 def _fork():
-    """Right wedge: open-topped tray closed by the aluminium plate, with two insert columns down to the bed."""
+    """Right wedge: open-topped tray closed by the aluminium plate, solid at the nose round the two inserts."""
     shell = _wedge(FORK_IN, FORK_OUT)
-    y1 = ramp_point(PLATE_SCREWS[1], -PLATE_T - INSERT_L / 2)[0] - BOSS_R  # solid nose ahead of the lower screw
+    y1 = ramp_point(PLATE_SCREWS[0], -PLATE_T - INSERT_L / 2)[0] - BOSS_R  # solid nose round both screws
     tray = bd.Rectangle(PLATE_W - 2 * WALL, y1 - FRONT_Y)
     tray = plan(bd.Pos(PLATE_X, (y1 + FRONT_Y) / 2) * rounded(tray, CORNER_R), FLOOR, LID_TOP)
-    y, _ = ramp_point(PLATE_SCREWS[0], -PLATE_T - INSERT_L / 2)
-    cols = box(FORK_IN + EPS, FORK_OUT - EPS, y - BOSS_R, y + BOSS_R, BELLY, TUB_TOP)
-    part = shell - tray + (cols & shell)
+    part = shell - tray
     for s in PLATE_SCREWS:
-        depth = INSERT_L + BORE_EXTRA
-        part -= ramp_frame(PLATE_X, s, -PLATE_T - depth / 2 + EPS / 2) * bd.Cylinder(INSERT_BORE / 2, depth + EPS)
+        part -= ramp_frame(PLATE_X, s, -PLATE_T) * bore(-INSERT_L - BORE_EXTRA, EPS)
     return part
 
 
@@ -165,7 +168,7 @@ def _motor_bay():
     x_can = MOTOR_X - MOTOR_TAIL + CAN_RIB
     x_step = MOTOR_X + MOTOR_FACE - GEARBOX_L - FIT - RIB
     ribs = box(x_can, x_can + RIB, y0, y1, BELLY, AXLE_Z)
-    ribs += box(x_step, x_step + RIB, y0, y1, BELLY, AXLE_Z + MOTOR_H / 2)
+    ribs += box(x_step, x_step + RIB, y0, WHEEL_Y, BELLY, AXLE_Z) + box(x_step, x_step + RIB, WHEEL_Y, y1, BELLY, AXLE_Z + MOTOR_H / 2)
     ribs += box(REAR_HALF_W - WALL - FACE_RIB, REAR_HALF_W - WALL / 2, y0, y1, BELLY, AXLE_Z)
     ribs += box(x_can, REAR_HALF_W - WALL / 2, MOTOR_Y1 + FIT, y1, BELLY, AXLE_Z + MOTOR_H / 2)
     up = motor_envelope(1, FIT)
@@ -179,7 +182,9 @@ def pocket_corners():
     """(x, y, sx, sy, floor z) of every inside corner that a square bought part sits in."""
     def ring(x0, x1, y0, y1, z):
         return [(x, y, sx, sy, z) for x, sx in ((x0, -1), (x1, 1)) for y, sy in ((y0, -1), (y1, 1))]
-    servo = ring(SERVO_X - SERVO_D / 2 - FIT, WELL_X0, SERVO_Y - SERVO_W / 2 - FIT, FRONT_Y - WALL, FLOOR)
+    sy0, sy1, ear = SERVO_Y - SERVO_W / 2 - FIT, FRONT_Y - WALL, EAR_T / 2 + FIT
+    servo = [c for c in ring(SERVO_X - SERVO_D / 2 - FIT, WELL_X0, sy0, sy1, SERVO_Z - SERVO_L / 2) if c[2] < 0]
+    ears = ring(SERVO_X + EAR_Z - ear, SERVO_X + EAR_Z + ear, sy0, sy1, FLOOR)
     h = BAT_L / 2 + FIT
     battery = ring(-h, h, BAT_Y - BAT_T / 2 - FIT, BAT_Y + BAT_T / 2 + FIT, FLOOR)
     board = [c for c in ring(ESC_X - ESC_T / 2 - FIT, ESC_X + ESC_T / 2 + FIT, ESC_Y - ESC_L / 2 - FIT,
@@ -190,8 +195,8 @@ def pocket_corners():
     face = MOTOR_X + MOTOR_FACE + g
     step = MOTOR_X + MOTOR_FACE - GEARBOX_L - FIT
     motors = [(s * x, y, s * sx, sy, FLOOR) for s in (1, -1) for x, sx in ((face, 1), (step, -1))
-              for y, sy in ((MOTOR_Y0 - FIT, -1), (MOTOR_Y1 + FIT, 1))]
-    return servo + battery + board + switch + motors
+              for y, sy in ((MOTOR_Y0 - FIT, -1), (MOTOR_Y1 + FIT, 1)) if sx > 0 or sy > 0]
+    return servo + ears + battery + board + switch + motors
 
 
 def tub():
@@ -241,7 +246,7 @@ def tub():
         front = y > ARCH_Y
         y0, y1 = (y - BOSS_R, FRONT_Y - WALL / 2) if front else (REAR_Y + WALL / 2, MOTOR_Y0 - FIT)
         body += both(box(x - BOSS_R, (HALF_W if front else REAR_HALF_W) - WALL / 2, y0, y1, BELLY, TUB_TOP))
-        body -= both(zcyl(x, y, INSERT_BORE / 2, TUB_TOP - INSERT_L - BORE_EXTRA, TUB_TOP + EPS))
+        body -= both(bd.Pos(x, y, TUB_TOP) * bore(-INSERT_L - BORE_EXTRA, EPS))
 
     # servo lead channel, and room for the lid's screw bosses
     body -= box(sx0 - RIB - EPS, sx0 + RIB + EPS, SERVO_Y - LEAD_W / 2, SERVO_Y + LEAD_W / 2, FLOOR, TUB_TOP + EPS)
@@ -255,7 +260,8 @@ def tub():
     for s in (1, -1):
         x0, x1 = sorted((s * (REAR_HALF_W - WALL - 1), s * (REAR_HALF_W + EPS)))
         body -= xcyl(WHEEL_Y, AXLE_Z, slot, x0, x1) + box(x0, x1, WHEEL_Y - slot, WHEEL_Y + slot, AXLE_Z, TUB_TOP + EPS)
-        body -= motor_envelope(s, FIT)
+        x0, x1 = sorted((s * (MOTOR_X - MOTOR_TAIL - TERMINALS), s * (MOTOR_X + MOTOR_FACE + FIT / 2)))
+        body -= motor_envelope(s, FIT) + box(x0, x1, MOTOR_Y0 - FIT, MOTOR_Y1 + FIT, AXLE_Z, TUB_TOP + EPS)
     corners = pocket_corners()
     body = soften(body, SOFT_R, lambda e: upright(e) and all(
         math.hypot(e.center().X - x, e.center().Y - y) > FIT for x, y, *_ in corners))
@@ -271,7 +277,8 @@ def lid_bosses():
 
 def _lead_channel(z1):
     x1 = SERVO_X - SERVO_D / 2 - FIT
-    return box(x1 - LEAD_GAP, x1 + EPS, SERVO_Y - LEAD_W / 2, SERVO_Y + LEAD_W / 2, 0, z1)
+    slot = box(x1 - LEAD_GAP, x1 + EPS, SERVO_Y - LEAD_W / 2, SERVO_Y + LEAD_W / 2, 0, z1).solid()
+    return slot.fillet(SOFT_R, [e for e in slot.edges() if upright(e) and e.center().X < x1])
 
 
 def lid():
@@ -283,16 +290,24 @@ def lid():
     def pad(x, y, size, z):
         return box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z + SNUG, TUB_TOP + EPS)
     part += both(pad(MOTOR_X + MOTOR_FACE - GEARBOX_L / 2, WHEEL_Y, PAD_MOTOR, AXLE_Z + MOTOR_H / 2))
-    part += both(pad(PAD_BAT_X, BAT_Y, PAD_BAT, BAT_Z + BAT_H / 2))
+    for x, y in COWL_SCREWS:  # these two bosses run on down to hold the battery
+        part += zcyl(x, y, BOSS_R, BAT_Z + BAT_H / 2 + SNUG, TUB_TOP + EPS)
     part += pad(ESC_X, ESC_Y + PAD_ESC_Y, PAD_ESC, ESC_Z + ESC_H / 2)
     # openings: servo top under the cowl, arm well
     part -= box(COWL_X0 + LEAD_GAP + COWL_T, WELL_X1, COWL_Y0 + COWL_T, FRONT_Y - WALL, 0, LID_TOP + EPS)
     part -= box(WELL_X0, WELL_X1, COWL_Y0 + COWL_T, FRONT_Y + EPS, 0, LID_TOP + EPS)
     part -= _lead_channel(LID_TOP + EPS)
-    part = soften(part)
+    x0, y0, y1 = COWL_X0 + LEAD_GAP + COWL_T, COWL_Y0 + COWL_T, FRONT_Y - WALL
+    corners = [(x0, y0, -1, -1), (x0, y1, -1, 1)]  # the servo's square corners pass through here
+    part = soften(part, SOFT_R, lambda e: all(math.hypot(e.center().X - x, e.center().Y - y) > FIT for x, y, *_ in corners))
+    for c in corners:
+        part -= relief(*c, 0, LID_TOP + EPS)
     # switch: lever slot, widened at the ON end so a fingertip or tweezers reach the slider
-    part -= box(SW_X - SW_LEVER_W / 2, SW_X + SW_LEVER_W / 2, SW_Y - SW_THROW / 2, SW_Y + SW_THROW / 2, 0, LID_TOP + EPS)
-    part -= box(SW_X - SW_LEVER_W / 2, SW_X + SW_W / 2 + FIT, SW_Y + SW_THROW / 4, SW_Y + SW_L / 2 + FIT, 0, LID_TOP + EPS)
+    x0, x1 = SW_X - SW_LEVER_W / 2, SW_X + SW_W / 2 + FIT
+    for w, y0, y1 in ((SW_LEVER_W, SW_Y - SW_THROW / 2, SW_Y + SW_THROW / 2),
+                      (x1 - x0, SW_Y + SW_THROW / 4, SW_Y + SW_L / 2 + FIT)):
+        hole = bd.Pos(x0 + w / 2, (y0 + y1) / 2) * rounded(bd.Rectangle(w, y1 - y0), SW_SLOT_R)
+        part -= plan(hole, 0, LID_TOP + EPS)
     for x, y in bosses:
         part -= zcyl(x, y, INSERT_BORE / 2, 0, LID_TOP + EPS)
     for x, y in LID_SCREWS:
@@ -304,14 +319,15 @@ def cowl():
     """Five-sided cover over the servo's upper end; its roof holds the servo down."""
     def rect(x0, x1, y0, y1):
         return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-    (xa, ya), (xb, yb) = COWL_SCREWS
-    foot = rect(COWL_X0, COWL_X1, COWL_Y0, COWL_Y1) + rect(xa - BOSS_R, COWL_X0 + EPS, ya - BOSS_R, ya + BOSS_R) \
-        + rect(xb - BOSS_R, xb + BOSS_R, yb - BOSS_R, COWL_Y0 + EPS)
+    (xa, ya), (xb, _) = COWL_SCREWS
+    foot = rect(COWL_X0, COWL_X1, COWL_Y0, COWL_Y1) + rect(xa - BOSS_R, xb + BOSS_R, ya - BOSS_R, COWL_Y0 + EPS)
     part = box(COWL_X0, COWL_X1, COWL_Y0, COWL_Y1, LID_TOP, COWL_TOP) + plan(foot, LID_TOP, LID_TOP + COWL_T)
     part = soften(part)
     part -= box(COWL_X0 + LEAD_GAP + COWL_T, COWL_X1 - COWL_T, COWL_Y0 + COWL_T, FRONT_Y - WALL, 0, COWL_TOP - COWL_T)
     part -= _lead_channel(COWL_TOP - COWL_T)
     ear1 = SERVO_X + EAR_Z + EAR_T / 2 + FIT
+    for y, sy in ((COWL_Y0 + COWL_T, -1), (FRONT_Y - WALL, 1)):
+        part -= relief(COWL_X0 + LEAD_GAP + COWL_T, y, -1, sy, 0, COWL_TOP - COWL_T)
     part -= box(ear1 - EPS, COWL_X1 + EPS, COWL_Y0 + COWL_T, FRONT_Y - WALL, 0, SERVO_Z + SERVO_L / 2 + FIT)
     for x, y in COWL_SCREWS:
         part -= zcyl(x, y, SCREW_HOLE / 2, 0, LID_TOP + COWL_T + EPS)

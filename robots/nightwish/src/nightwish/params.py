@@ -53,7 +53,7 @@ TUB_TOP = LID_TOP - LID_T
 REAR_HALF_W = WHEEL_OUT - WHEEL_W - RUN  # the rear narrows between the wheels
 ARCH_Y = WHEEL_Y + WHEEL_D / 2 + 1.5  # front of the wheel arch
 RIB = 1.6
-SOFT_R = 1.0  # fillet of every inside corner that sees load
+SOFT_R = 1.1  # fillet of every inside corner that sees load
 CORNER_R = 1.5
 
 # ---- fork wedges and their bent aluminium faces
@@ -112,7 +112,7 @@ LEAD_W, LEAD_GAP = 4.0, 1.8  # channel for the servo lead down the servo's left 
 COWL_TOP = SERVO_Z + EAR_L / 2 + SNUG + COWL_T
 COWL_X0, COWL_X1 = SERVO_X - SERVO_D / 2 - FIT - LEAD_GAP - COWL_T, SERVO_X + EAR_Z + EAR_T / 2 + FIT + COWL_T
 COWL_Y0, COWL_Y1 = SERVO_Y - SERVO_W / 2 - FIT - COWL_T, FRONT_Y
-COWL_SCREWS = ((COWL_X0 - 3.0, SERVO_Y + 1.5), (SERVO_X - 1.0, COWL_Y0 - 3.0))
+COWL_SCREWS = ((-6.2, COWL_Y0 - 5.0), (6.2, COWL_Y0 - 5.0))  # between the wing roots, clear of the servo wall
 
 # ---- electronics
 BAT_Y = SERVO_Y - SERVO_W / 2 - RIB - 2 * FIT - BAT_T / 2  # its front face leans on the servo wall
@@ -121,7 +121,7 @@ ESC_X = WELL_X1 + RIB + FIT + ESC_T / 2
 ESC_WIRE = 3.6  # room for the leads ahead of the board
 ESC_Y = FRONT_Y - WALL - ESC_WIRE - ESC_L / 2
 ESC_Z = FLOOR + ESC_H / 2
-SW_X, SW_Y = -25.5, -5.4
+SW_X, SW_Y = -24.5, -5.4
 SW_Z = TUB_TOP - SNUG - SW_H / 2
 
 # ---- bat wings
@@ -129,7 +129,7 @@ WING_T = 2.0
 WING_BOSS_R = 2.5
 WING_GAP = 2.3  # stand-offs lift the wing clear of the tyre
 WING_Z = LID_TOP + WING_GAP
-WING_SCREWS = ((14.5, -18.4), (23.0, -17.0))  # [photo] two holes, moved up to 3 mm so the bosses fit at the root
+WING_SCREWS = ((14.5, -18.4), (23.0, -17.5))  # [photo] two holes, moved up to 3 mm so the bosses fit at the root
 WING_ROOT = ((8.0, -16.8), (24.0, -12.4))  # [photo] inner and outer root corners
 WING_EDGE = ((31.0, -16.0), (36.0, -26.0), (38.0, -38.0))  # [photo] smooth outer edge
 WING_CLAWS = ((36.0, -47.0), (22.5, -40.5), (11.5, -36.5), (8.0, -27.0))  # [photo] tips, rear to root
@@ -165,10 +165,11 @@ CAN_RIB = 3.0  # can rib in from the motor tail
 FACE_RIB = 3.0  # pad under the gearbox, off the face wall
 MOTOR_BOSS_D = 4.0
 RAIL = 6.0  # length of the battery's corner rails
-ESC_LIP = 1.0  # the board's end stops hold its outer edge only
+ESC_LIP = 0.0  # from the board's mid plane outward: the board's end stops hold its outer edge only
 SW_LIP, SW_LEVER_W, SW_THROW = 0.8, 2.2, 8.0
-PAD_MOTOR, PAD_BAT, PAD_ESC = (5.0, 7.0), (5.0, 6.0), (3.0, 5.0)  # hold-down pads under the lid, x by y
-PAD_BAT_X, PAD_ESC_Y = 6.5, 6.5
+PAD_MOTOR, PAD_ESC = (5.0, 7.0), (3.0, 5.0)  # hold-down pads under the lid, x by y
+PAD_ESC_Y = 6.5
+SW_SLOT_R = 1.05  # slot corners; just under half the slot's width
 HUB_DISH, HUB_BOSS_R, RIM_T, SHAFT_END = 4.0, 4.0, 2.0, 0.4
 TREAD_LAND, TREAD_GAP = 1.0, 0.4  # centre rib half width; gap share of the pitch
 SPLINE_DEPTH = 3.2
