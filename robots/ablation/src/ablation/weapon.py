@@ -37,7 +37,8 @@ def _tilt(s):
     return s.rotate(b.Axis.X, -P.ARM_DEG).moved(b.Location((0, P.ARM_Y, P.ARM_Z)))
 
 
-def arm():
+def arm(wrap=0.0):
+    """Printed hammer arm; `wrap` adds the tape over the lead bundle that the later build has on its beam."""
     h, x0, x1 = P.ARM_H / 2, P.ARM_X0, P.ARM_X1
     end = -(P.ARM_L - P.HEAD_REACH)
     beam = box(x0, x1, end, -P.BEAR_R - P.RIB / 2, -h, h)
@@ -47,7 +48,10 @@ def arm():
     neck = box(-w, w, -tip - P.RIB, 0, -h, h)
     half = P.TONGUE_H / 2 + P.FIT / 2
     pocket = box(P.HEAD_X0, x1 + 1, end - 1, end + P.TONGUE_L + P.SEAM, -half, half)
-    s = _tilt(fuse(cut(beam, pocket), neck))
+    parts = [cut(beam, pocket), neck]
+    if wrap:
+        parts.append(box(x0 + P.ARM_EDGE, P.HEAD_X0, end, -tip - P.RIB + P.FUSE, h - P.FUSE, h + wrap))
+    s = _tilt(fuse(*parts))
     s = fuse(s, rod(P.GEAR_ROOT, (-hub, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * hub))
     # room for the tooth ring, which prints with the arm but is its own part (arm_gear)
     core = rod(P.GEAR_BORE_R + P.FUSE, (-gw, P.ARM_Y, P.ARM_Z), (1, 0, 0), P.GEAR_W)
@@ -72,8 +76,8 @@ def head_plate(foot=0.0):
     if foot:
         low, hw = P.HEAD_R + foot, P.FOOT_W / 2
         shape = [(hw, 0), (hw, -low), (-hw - P.FOOT_TOE, -low), (-hw - P.FOOT_TOE, P.FLANGE_LIP - low), (-hw, P.FLANGE_LIP - low), (-hw, 0)]
-        shank = yz([(y - P.ARM_L, z) for y, z in shape], x0, x0 + t)
-        inner = [e for e in shank.edges().filter_by(b.Axis.X) if (e.center() - b.Vector(e.center().X, -hw - P.ARM_L, P.FLANGE_LIP - low)).length < P.SEAM]
+        shank = yz([(y - P.ARM_L + P.FOOT_Y, z) for y, z in shape], x0, x0 + t)
+        inner = [e for e in shank.edges().filter_by(b.Axis.X) if (e.center() - b.Vector(e.center().X, -hw - P.ARM_L + P.FOOT_Y, P.FLANGE_LIP - low)).length < P.SEAM]
         s = fuse(s, _tilt(shank.fillet(P.TONGUE_R, inner)))
     return cut(s, rod(P.LOCK_PIN_R, (0, *P.on_arm(P.LOCK_R)), (1, 0, 0), FAR), rod(P.BASE_BORE_R, (0, *P.WPN[1:]), (1, 0, 0), FAR))
 

@@ -20,7 +20,7 @@ def build(part, build="main"):
     side = SIDES.get(part.split("_")[-1][:1], 1) if "_" in part else 1
     makers = {
         "tub": body.tub, "hub_plate": body.hub_plate, "lid_r": lambda: body.lid(1), "lid_l": lambda: body.lid(-1),
-        "arm": weapon.arm, "arm_gear": weapon.arm_gear, "head_plate": lambda: weapon.head_plate(n.foot), "pinion": weapon.pinion, "disc": weapon.disc, "cup": weapon.cup,
+        "arm": lambda: weapon.arm(n.wrap), "arm_gear": weapon.arm_gear, "head_plate": lambda: weapon.head_plate(n.foot), "pinion": weapon.pinion, "disc": weapon.disc, "cup": weapon.cup,
     }
     if part in makers:
         s = one(drill(part, makers[part](), n))

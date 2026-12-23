@@ -142,6 +142,7 @@ class Build:
     fork_tip: tuple     # y of the ground tips
     outer_fork: tuple
     foot: float                  # rest foot below the motor plate, mm under the plate rim
+    wrap: float                  # taped lead bundle on top of the arm, mm
     arm_pose: float              # joint angles in the photo, deg
     hook_pose: float
 
@@ -154,13 +155,13 @@ class Build:
         return self.cheek[0] + FORK_SEAT
 
 
-PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 100.0   # tine thicknesses, y of the long fork tip
+PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 97.7   # tine thicknesses, y of the long fork tip
 # AWS 72 and 74 show the first; at AWS 76 it had wider wedges, long printed outer forks and a rest foot on the motor plate
 BUILDS = {"main": Build(hw=45.2, cheek=(10.5, 7.1), fork_x=(41.9, 14.5), fork_t=(PLATE_FORK, PLATE_FORK), fork_tip=(81.0, 81.0),
-                        outer_fork=("steel", "laser"), foot=0.0, arm_pose=0.0, hook_pose=0.0),
-          "aws76": Build(hw=56.7, cheek=(8.9, 5.5), fork_x=(53.2, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.5),
-                         outer_fork=("nylon", "fdm"), foot=15.5, arm_pose=-15.0, hook_pose=74.5)}
-FOOT_W, FOOT_TOE = 7.0, 8.0        # shank width, toe length
+                        outer_fork=("steel", "laser"), foot=0.0, wrap=0.0, arm_pose=0.0, hook_pose=0.0),
+          "aws76": Build(hw=56.7, cheek=(8.9, 5.5), fork_x=(53.2, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
+                         outer_fork=("nylon", "fdm"), foot=15.5, wrap=3.0, arm_pose=-14.7, hook_pose=79.0)}
+FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 9.0, 2.4        # shank width, toe length, shank forward of the weapon axis
 
 
 # --- electronics

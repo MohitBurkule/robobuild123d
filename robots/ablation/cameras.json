@@ -20,11 +20,11 @@
   },
   "reference/ablation.aws76.webp": {
    "spec": "spec_aws76.json",
-   "az": 156.7,
-   "el": 24.3,
-   "roll": 3.1,
-   "dist_mm": 299,
-   "iou": 0.88
+   "az": 155.9,
+   "el": 23.2,
+   "roll": 3.2,
+   "dist_mm": 289,
+   "iou": 0.896
   }
  }
 }
