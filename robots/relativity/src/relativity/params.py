@@ -93,7 +93,7 @@ FOOT_N = 3
 FOOT_T = 3.0
 FOOT_GAP = 0.15
 GEAR_FACE_X = 25.5
-SLOT_CLR, SLOT_R = 0.42, 1.02            # side play and corner round of the gearbox slot (the round clears the box corner)
+SLOT_CLR, SLOT_R = 0.42, 1.01            # side play and corner round of the gearbox slot (the round clears the box corner)
 GEAR_BOX = (9.0, 12.0, 10.0)             # N10 gearbox: length, width, height
 PRESS = 0.2                              # snug slot clearance under and over the gearbox
 CAM_X0 = GEAR_FACE_X + 0.8               # first eccentric, just off the gearbox boss
@@ -102,8 +102,7 @@ CAM_X1 = CAM_X0 + FOOT_N * FOOT_PITCH
 SHAFT_D_R = 1.5                          # the N10's 3 mm shaft
 SHAFT_FLAT = 1.0                         # axis to the D's flat
 MOTOR_X = GEAR_FACE_X - 11.25            # catalogue frame: gearbox face at x 11.25
-MOTOR_BLOCK_X = 11.0
-MOTOR_SILL = 1.3
+MOTOR_TAIL_X = MOTOR_X - 11.25            # rear face of the can
 MOTOR_SHAFT_END = GEAR_FACE_X + 9.0
 RING_R = 8.2
 RING_CLR = 0.2
@@ -115,7 +114,7 @@ SOLE_R = GUIDE_Z - ECC                   # the lowest foot just touches z = 0
 SOLE_HALF_DEG = 27.0
 BOSS_R = 4.0
 BOSS_X = CAM_X1 + 0.35       # guard boss: thrust face for the stack
-GUIDE_SEAT_X = 25.2          # inner end of the guide screw: tapped boss on the bay wall
+GUIDE_SEAT_X = 25.2          # outer face of the drive rib: gearbox cradle and thread of the guide screw
 AXLE_SCREW = "M3x12"
 GUIDE_SCREW = "M3x30"
 M3_TAP_R, M3_CLEAR_R = 1.25, 1.7
@@ -128,14 +127,15 @@ SERVO_SIZE = (23.0, 12.0, 22.7)
 SERVO_EAR = (32.0, 2.5, 6.9)             # span, thickness, height of the ear plane over the servo centre
 SERVO_EAR_PITCH = 27.5
 SERVO_SHAFT_OFF = 5.5
-SERVO_Y, SERVO_Z = -75.6, 23.5
+SERVO_Y, SERVO_Z = -75.6, 22.7
 ARM_PIVOT = (SERVO_Y - SERVO_SHAFT_OFF, SERVO_Z)
 SERVO_X = -(REAR_X - WALL - 0.5) + SERVO_SIZE[2] / 2
 ARM_X = (-REAR_X - 6.2, -REAR_X - 1.4)   # side arm, outboard to inboard
 ARM_H = 5.0
 HORN_GAP = 0.1        # horn to servo face
 HORN_W = 5.0          # square horn shank; its end sits in an upright slot in the arm, which lifts straight off
-KEY_H, KEY_R = 1.8, 1.0
+KEY_H, KEY_R = 1.8, 1.05
+KEY_EDGE_R = 1.4      # long edges: larger than the end round that runs over them
 ARM_PATH = (ARM_PIVOT, (-77.5, 47.6), (-46.0, 44.0), (LID_Y0 - 0.4, 37.0))   # (y, z) centre line
 ARM_BAR_X = 21.0      # free right-hand end of the front bar
 ARM_MAX_DEG = 110.0
@@ -237,15 +237,20 @@ def foot_x(i):
     return CAM_X0 + i * FOOT_PITCH + FOOT_GAP / 2
 
 
-def guard_face_x(y):
-    """Outer face of the guard: circle through the three plan stations."""
+def guard_circle():
+    """(centre x, centre y, radius) of the bowed outer face: circle through the three plan stations."""
     (y1, x1), (y2, x2), (y3, x3) = GUARD_X
     a = [[2 * (y2 - y1), 2 * (x2 - x1)], [2 * (y3 - y1), 2 * (x3 - x1)]]
     b = [y2 ** 2 - y1 ** 2 + x2 ** 2 - x1 ** 2, y3 ** 2 - y1 ** 2 + x3 ** 2 - x1 ** 2]
     det = a[0][0] * a[1][1] - a[0][1] * a[1][0]
     cy = (b[0] * a[1][1] - a[0][1] * b[1]) / det
     cx = (a[0][0] * b[1] - b[0] * a[1][0]) / det
-    r = math.hypot(y1 - cy, x1 - cx)
+    return cx, cy, math.hypot(y1 - cy, x1 - cx)
+
+
+def guard_face_x(y):
+    """Outer face of the guard at y."""
+    cx, cy, r = guard_circle()
     return cx + math.sqrt(r * r - (y - cy) ** 2)
 
 

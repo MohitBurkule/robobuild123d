@@ -50,7 +50,9 @@ def _rear_wall_line():
     x1 = P.guard_face_x(P.CORNER_Y) + 1
     lo, hi = P.lid_top(P.REAR_Y) - P.LID_T, P.GUARD_SIDE[1][1]
     front = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
-    return bd.extrude(front * poly([(0, 0), (x1, 0), (x1, -hi), (P.REAR_X, -lo), (0, -lo)]), -TOP * 2)
+    flat = bd.extrude(front * poly([(0, 0), (x1, 0), (x1, -hi), (P.REAR_X, -lo), (0, -lo)]), -TOP * 2)
+    hinge = bd.Pos(0, P.REAR_Y, lo)
+    return hinge * bd.Rot(P.lid_slope(P.REAR_Y + P.WALL), 0, 0) * hinge.inverse() * flat
 
 
 def _well_rear_wall():
@@ -68,22 +70,10 @@ def _guard_bosses():
 
 
 def _motor_slot():
-    """Gearbox slot through the right wall, open at the top so the whole drive drops in."""
+    """Gearbox slot through the right wall and drive rib, open at the top so the whole drive drops in."""
     half, z0, _ = P.motor_box()
-    step = P.GEAR_FACE_X - P.GEAR_BOX[0] - P.SLOT_CLR   # the round can sits in a round groove; its corners stop the gearbox
-    gear = box(step, P.GEAR_FACE_X + 1, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
-    floor_and_back = gear.faces().sort_by(bd.Axis.Z)[0].edges() + gear.faces().sort_by(bd.Axis.X)[0].edges()
-    keep = [e for e in floor_and_back if e.center().X < P.GEAR_FACE_X and e.center().Z < TOP - 1]
-    gear = bd.fillet(keep, P.SLOT_R)
-    can = cyl_x(half, P.CAM_Y, P.CAM_Z, P.MOTOR_BLOCK_X - 1, step)
-    can &= box(P.MOTOR_BLOCK_X - 1, step, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
-    return gear + can + box(P.MOTOR_BLOCK_X - 1, step, P.CAM_Y - half, P.CAM_Y + half, P.CAM_Z, TOP)
-
-
-def _motor_block():
-    """Thickened wall round the right gearbox: sill below, cheeks each side, open at the top under the lid."""
-    half, z0, _ = P.motor_box()
-    return box(P.MOTOR_BLOCK_X, P.REAR_X, P.CAM_Y - half - P.WALL, P.CAM_Y + half + P.WALL, z0 - P.MOTOR_SILL, TOP)
+    slot = box(P.REAR_X - 2 * P.WALL, P.GEAR_FACE_X + 1, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
+    return bd.fillet(slot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0], P.SLOT_R)
 
 
 def _nose():
@@ -161,9 +151,16 @@ def _cavity():
     step = room.faces().filter_by(bd.Plane.XY).filter_by(lambda f: abs(f.center().Z - servo_top) < P.PRESS)
     if step:
         room = bd.fillet(step.edges(), P.SKIN)
-    room -= box(-TOP, TOP, P.LID_Y0, 0, P.NOSE_TOP - P.WALL, 2 * TOP)      # closed roof ahead of the lid
+    room -= box(-TOP, TOP, P.LID_Y0, 0, 0, 2 * TOP)
     jamb = [e for e in room.edges().filter_by(bd.Axis.Z) if abs(e.center().Y - P.LID_Y0) < P.PRESS]
-    return bd.fillet(jamb, ROUND) if jamb else room
+    return bd.fillet(jamb, ROUND) + _nose_room(posts)
+
+
+def _nose_room(posts):
+    """Closed end of the bay under the nose roof, ahead of the lid; it runs back into the open bay."""
+    plan = _room_plan(posts) & (bd.Pos(0, P.LID_Y0) * bd.Rectangle(4 * P.FLANK_X, 4 * P.WALL + 2 * abs(P.LID_Y0)))
+    low = bd.Pos(0, 0, P.FLOOR_IN) * bd.extrude(plan, P.NOSE_TOP - P.WALL - P.FLOOR_IN)
+    return bd.fillet(low.edges().filter_by(bd.Plane.XY), ROUND)
 
 
 def _shell():
@@ -178,49 +175,65 @@ def _wall_piece(feature, x0, x1, y0, y1, z0, z1):
     return soften(box(x0, x1, y0, y1, z0, z1) + feature)
 
 
-def _motor_seat():
-    """Right gearbox block on its stretch of (slanting) bay wall."""
+def _belly_plan():
+    """Footprint of the right side at belly height, corner webs included."""
+    plan = _body_plan() + _guard_plan() + _rear_wall_plan() + _drive_rib_plan()
+    return bd.offset(bd.offset(plan, ROUND), -ROUND)
+
+
+def _cove(at, r=ROUND):
+    """Quarter-round section in the xz plane, in the corner under the belly: x from `at` outwards, z downwards."""
+    x, z = at
+    face = bd.make_face(bd.Polyline((x, z), (x + r, z))
+                        + bd.RadiusArc((x + r, z), (x, z - r), -r) + bd.Line((x, z - r), (x, z)))
+    return bd.Plane.XZ * face
+
+
+def _guard_coves():
+    """Rounds where the guard drops below the belly: along its inner face, and round its front edge under the flank."""
+    cx, cy, radius = P.guard_circle()
+    inner = radius - P.GUARD_T
+    ring = bd.Pos(cx, cy) * bd.revolve(bd.mirror(_cove((-inner, P.BELLY_Z)), about=bd.Plane.YZ), bd.Axis.Z)
+    ring &= box(0, TOP, P.REAR_Y, P.GUARD_Y0, 0, TOP)
+    corner = P.guard_face_x(P.GUARD_Y0) - P.GUARD_T
+    trumpet = bd.Pos(corner, P.GUARD_Y0) * bd.revolve(_cove((0, P.BELLY_Z)), bd.Axis.Z)
+    front = bd.Pos(corner, P.GUARD_Y0) * bd.Rot(0, 0, 90) * bd.extrude(_cove((0, P.BELLY_Z)), -2 * P.GUARD_T, both=True)
+    front &= box(corner, TOP, P.GUARD_Y0, 0, 0, TOP)
+    return (ring + trumpet + front) & bd.extrude(_belly_plan(), TOP)
+
+
+def _drive_rib_plan():
+    """Upright rib on the outside of the bay wall: gearbox cradle on top, thread of the guide screw below."""
     half, _, _ = P.motor_box()
-    y0, y1 = P.CAM_Y - 2 * half, P.CAM_Y + 2 * half
-    wall = bd.extrude(_body_plan() - _body_plan(P.WALL), P.CAM_Z + half) & box(0, TOP, y0, y1, P.FLOOR_IN, TOP)
-    block = _motor_block() & bd.extrude(_body_plan(), TOP)
-    return soften(wall + block) & _under_lid()
-
-
-def _guide_rib_plan():
-    """Upright rib on the bay wall that takes the guide screw's thread, up to the gearbox sill."""
     x0 = P.REAR_X - P.WALL / 2
-    return bd.Pos((x0 + P.GUIDE_SEAT_X) / 2, P.CAM_Y) * bd.Rectangle(P.GUIDE_SEAT_X - x0, 2 * P.BOSS_R)
+    return bd.Pos((x0 + P.GUIDE_SEAT_X) / 2, P.CAM_Y) * bd.Rectangle(P.GUIDE_SEAT_X - x0, 2 * (half + P.WALL))
 
 
-def _guide_rib():
-    return bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_guide_rib_plan(), P.motor_box()[1] - P.BELLY_Z)
+def _drive_rib():
+    return bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_drive_rib_plan(), P.motor_box()[2] - P.BELLY_Z) & _under_lid()
 
 
 def _corner_webs():
     """Rounds in the upright corners where guard, flank and well walls meet."""
-    plan = _body_plan() + _guard_plan() + _rear_wall_plan() + _guide_rib_plan()
-    webs = bd.offset(bd.offset(plan, ROUND), -ROUND) - plan
-    sliver = 0.1     # mm2: offset noise along flush walls
+    webs = _belly_plan() - (_body_plan() + _guard_plan() + _rear_wall_plan() + _drive_rib_plan())
+    sliver = 0.02    # mm2: offset noise along flush walls
     s = None
     for f in [f for f in webs.faces() if f.area > sliver]:
         web = bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(f, TOP)
         at = f.center()
-        if at.Y < P.CREASE_Y - P.BOSS_R:
+        if at.Y < P.CAM_Y - 3 * P.BOSS_R:
             web &= _rear_wall_line()
-        elif at.Y < P.CAM_Y + 2 * P.BOSS_R:
-            web &= box(0, TOP, P.REAR_Y, 0, 0, P.motor_box()[1])
         else:
-            web &= _under_lid()
+            web &= _under_lid() & box(0, TOP, P.REAR_Y, 0, 0, TOP if at.Y > P.GUARD_Y0 - 2 * P.WALL else P.motor_box()[2])
         s = web if s is None else s + web
     return s
 
 
 def tub():
     s = _shell()
-    s += both(_motor_seat() + _guide_rib())
+    s += both(_drive_rib())
     s += both(_guard_with_bosses() + _well_rear_wall())
-    s += both(_corner_webs())
+    s += both(_corner_webs() + _guard_coves())
     s += _servo_mount()
     s += _floor_ribs()
     s -= _nose_cuts() + _arm_slots()

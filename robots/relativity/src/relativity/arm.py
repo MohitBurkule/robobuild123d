@@ -39,8 +39,8 @@ def _shank(width, x0, x1, z0, z1):
     """Upright bar on the servo axis, rounded over its outboard end and its top corners."""
     y, _ = P.ARM_PIVOT
     bar = box(x0, x1, y - width / 2, y + width / 2, z0, z1)
-    tip = bar.faces().sort_by(bd.Axis.X)[0].edges()
-    return bd.fillet(tip + bar.edges().filter_by(bd.Axis.X), P.KEY_R)
+    bar = bd.fillet(bar.edges().filter_by(bd.Axis.X), P.KEY_EDGE_R)
+    return bd.fillet(bar.faces().sort_by(bd.Axis.X)[0].edges(), P.KEY_R)
 
 
 def horn():

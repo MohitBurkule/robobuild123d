@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import params as P
-from .shapes import both, poly, prism_x, prism_z, soften
+from .shapes import both, box, poly, prism_x, prism_z, soften
 
 
 def outline_half():
@@ -30,6 +30,13 @@ def on_lid(x, y, shape):
     return bd.Pos(x, y, P.lid_top(y)) * bd.Rot(P.lid_slope(y), 0, 0) * shape
 
 
+def _motor_stop():
+    """Block under the lid between the two motor tails, above their terminals: keeps both drives pushed outboard."""
+    length, bite = 8.0, 3.2
+    half = P.MOTOR_TAIL_X - P.CLR
+    return box(-half, half, P.CAM_Y - length / 2, P.CAM_Y + length / 2, P.motor_box()[2] - bite, 2 * P.CAM_Z)
+
+
 def switch_window():
     w, h = (v + 2 * P.CLR for v in P.SWITCH_BODY)
     corner = 0.6
@@ -47,6 +54,7 @@ def lid():
     s = plan & sheet(0, -P.LID_T)
     for x, y in screw_sites():
         s -= on_lid(x, y, bd.Cylinder(P.M2_CLEAR_R, 4 * P.LID_T))
+    s += _motor_stop() & prism_x([(y, 0) for y in (P.REAR_Y, P.LID_Y0)] + [(y, P.lid_top(y) - P.LID_T / 2) for y in sorted(P.LID_Z, reverse=True)], -P.FLANK_X, P.FLANK_X)
     return soften(s) - switch_window()
 
 
