@@ -31,6 +31,9 @@ def hold_mm(w, shaft, weapon, origin, axis, half, sign, extra=(), ring=None, bea
     d = half + np.arange(0, 160) * 0.25
     P = origin + np.outer(sign * d, axis)
     in_shaft = w.bodies[shaft].inside(P)
+    if ring:  # a shaft with a tapped end is hollow on its axis there: its wall counts
+        s = np.cross(axis, [1.0, 0.0, 0.0] if abs(axis[0]) < 0.9 else [0.0, 1.0, 0.0])
+        in_shaft |= w.bodies[shaft].inside(P + (ring - 0.2) * s / np.linalg.norm(s))
     sup = [b for j, b in enumerate(w.bodies) if j not in (weapon, shaft) and not b.fastener
            and (b.kind in SUPPORT or b.kind == "bearing" or j in extra)]
     held = measure.inside_any(sup, P)
