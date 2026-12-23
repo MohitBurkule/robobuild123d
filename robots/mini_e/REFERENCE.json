@@ -1,0 +1,22 @@
+{
+ "robot_type": "other",
+ "wheels": 2,
+ "weapon": {
+  "kind": "wedge"
+ },
+ "photos": [
+  "mini_e.aws72.webp",
+  "mini_e.aws76.webp"
+ ],
+ "view": {
+  "mini_e.aws72.webp": "front_right_iso",
+  "mini_e.aws76.webp": "front_left_iso"
+ },
+ "elevation": {
+  "mini_e.aws76.webp": 35
+ },
+ "view_source": {
+  "mini_e.aws72.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
+  "mini_e.aws76.webp": "photo read: orange wedge (front) points to the image lower LEFT and the near side face with the screws is the robot's left (handedness rule), so front-left; top visible but foreshortened as much as the side: elevation 35, not 45"
+ }
+}
