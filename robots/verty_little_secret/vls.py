@@ -33,7 +33,7 @@ SLOT_Y1 = 54.4          # front end of the slot's recessed walls
 BAY_Y1 = 23.8           # front of the centre battery bay
 
 # drive: N10 gearmotor 12 x 10 x 22.5, dropped in from the top with its wheel on
-AXLE_Y, AXLE_Z = 11.1, 10.1
+AXLE_Y, AXLE_Z = 11.1, 11.0       # the gearbox top sits in a pocket under the lid, MOTOR_POCKET deep
 WHEEL_R, WHEEL_W = 14.6, 9.0
 WHEEL_X = 56.0
 WELL_X = 48.6           # tub side wall, outer face
@@ -43,6 +43,7 @@ N10_BOSS_R, N10_SHAFT_R, N10_FLAT = 2.0, 1.5, 1.0
 MOTOR_FACE_X = 47.0
 MOTOR_X = MOTOR_FACE_X - N10_L / 2
 FLOOR_Z = AXLE_Z - WHEEL_R
+MOTOR_POCKET = 0.6
 CRADLE_T = 1.4          # cradle rib thickness
 STOP_Y, STOP_W = 5.8, 3.0   # end stops either side of the solder tabs
 
@@ -101,8 +102,8 @@ FORK_BOLTS = (FORK_X - 7.5, FORK_X + 7.5)
 FORK_BOLT_Z = 10.4
 FORK_TAB_T = 2.5
 FORK_TAB_X = (14.6, 45.0)
-TIP_Y = 95.0
-FORK_LIP_Z = FLOOR_Z + 0.3
+TIP_Y = 96.5
+FORK_LIP_Z = 2.4       # measured: the robot rests pitched about 4 deg nose-down, on its wheels and the fork tips, nose just clear
 # prong side view (y, z)
 PRONG = ((Y_NOSE - 1, ZT), (Y_NOSE + 2, ZT), (TIP_Y - 1.0, FORK_LIP_Z + 3), (TIP_Y, FORK_LIP_Z + 1.0), (TIP_Y, FORK_LIP_Z),
          (TIP_Y - 5.0, FORK_LIP_Z), (Y_NOSE - 1, 0))
@@ -115,7 +116,7 @@ CLAMP_X, CLAMP_T, CLAMP_RIB_T = 17.6, 1.3, 1.2
 
 # upright outline (y, z), traced from the photos
 HORN_HEEL_Y = 7.6
-HORN = dict(back=(7.7, 26.0), belly=(5.6, 32.6), tip=(1.6, 37.6), tip2=(3.2, 38.5), neck=(12.6, 33.6), saddle=(18.6, 24.4))
+HORN = dict(back=(7.7, 26.0), belly=(5.6, 32.2), tip=(2.2, 36.6), tip2=(3.3, 37.3), neck=(11.0, 32.2), saddle=(17.0, 24.2))
 HORN_TANGENTS = (((0, 1), (-0.65, 0.76)), ((1, -0.18), (0.42, -0.9)))
 UPRIGHT_R, UPRIGHT_ARC = 12.5, (125.0, 50.0, -20.0)
 SKIRT_FRONT = ((54.1, 16.0), (52.8, SKIRT_Z0 + 5.0), (49.0, SKIRT_Z0))
@@ -314,8 +315,9 @@ def lid_blank(x1):
     foot = Polygon((x1 - SNUG, ZT + 0.5), (x1 + FOOT, ZT + 0.5), (x1 + FOOT, ZT + LID_T), (x1 - SNUG, ZT + LID_T + FOOT), align=None)
     y0, y1 = HORN_HEEL_Y + 0.5, SKIRT_FRONT[1][0] + 0.5
     s += extrude(Plane((0, y0, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * foot, y1 - y0, dir=(0, 1, 0))
-    # pad that holds the gearmotor down in its cradle
-    s += bx(MOTOR_X, WELL_X - WALL - 0.5, AXLE_Y - N10_W / 3, AXLE_Y + N10_W / 3, ZT - SNUG, ZT + 0.5)
+    # pocket that holds the gearmotor down in its cradle
+    half = N10_W / 2 + CLEAR
+    s -= bx(MOTOR_X - N10_L / 2 - CLEAR, MOTOR_FACE_X + CLEAR, AXLE_Y - half, AXLE_Y + half, ZT - 1, ZT + MOTOR_POCKET)
     for x, y in LID_SCREWS:
         s += cz(LID_WASHER_R, x, y, ZT, ZT + LID_T)
         s -= cz(M2_CLR, x, y, ZT - 1, ZT + RIB_H)

@@ -17,7 +17,8 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
+import vls  # noqa: E402
 from robot import render, spec as spec_mod, world as world_mod  # noqa: E402
 
 PANEL_W = 700
@@ -31,7 +32,7 @@ def draw(world, view):
     w, h = view["size"]
     k = PANEL_W / w
     W, H = PANEL_W, round(h * k)
-    R, eye, f = np.array(view["R"]), np.array(view["position"]), view["focal_px"] * k
+    R, eye, f = np.array(view["R"]), np.array(view["position"]) - [0, 0, vls.AXLE_Z], view["focal_px"] * k
     img = np.full((H, W, 3), 255, np.uint8)
     zbuf = np.full((H, W), np.inf)
     for b in world.bodies:
