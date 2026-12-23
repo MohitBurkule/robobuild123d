@@ -42,8 +42,7 @@ TAIL = ph(31.8, -17.8, 8.6)              # rear corner on the seam
 NOSE = ph(19.0, 27.2, 8.7)               # front slope's outer edge, lower down (under the scoop)
 SEAM_FRONT = ph(18.6, 4.16)              # (y, z) of the seam where the scoop hides it
 STERN = ph(20.0, -29.0)                  # (x, y) of the rear face at the seam; not in any photo
-SLOT_HW = ph(6.1)                        # arm slot half width
-POCKET_HW, POCKET_Y0, POCKET_Z = ph(6.5, 1.5, 17.1)  # flat pocket in front of the arm: half width, rear sill, floor
+SLOT_HW, POCKET_Y0, POCKET_Z = ph(6.3, 1.5, 17.1)    # arm slot and the flat pocket in front of it: half width, rear sill, floor
 # scoop
 TIP = ph(32.0, 48.5, 0.0)
 SCOOP_TOP = ph(22.8, 23.6, 17.2)
@@ -108,7 +107,7 @@ FACE_SCREW_L = 4.0
 
 # ------------------------------------------------------------------------------------------------ hammer drive: servo under the pivot, one gear pair
 MODULE, ARM_TEETH, SERVO_TEETH = 1.0, 10, 13
-TIP_H, BACKLASH = 0.7 * MODULE, 0.06    # teeth cut short: the tip stays over two nozzle lines wide
+TIP_H, BACKLASH = 0.73 * MODULE, 0.04    # teeth cut short: the tip stays over two nozzle lines wide
 SERVO_AXIS_Z = PIVOT_Z - MODULE * (ARM_TEETH + SERVO_TEETH) / 2
 GEAR_R = MODULE * SERVO_TEETH / 2 + TIP_H
 TRAVEL = 164.0
@@ -116,10 +115,10 @@ SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)
 SERVO_CASE, SERVO_EAR_Z, SERVO_EAR_T, SERVO_HOLE = 23.0, 6.9, 2.5, 13.75    # CAT, servo frame
 SERVO_TOP_Z = 11.35                      # CAT: output face of the case, servo frame
 PIN_R, PIN_BORE, PRESS = 1.5, 1.65, 0.02
-POST_R = 4.6
+POST_R = 4.0
 POST_IN = ARM_HW + 0.6
 POST_OUT = SLOT_HW - 1.4                 # clear of the right motor's back
-CHEEK_T = 5.6                            # plate the servo ears are screwed to
+CHEEK_T = 5.8                            # plate the servo ears are screwed to
 CHEEK_IN = SLOT_HW - GAP                 # its face next to the gears
 CHEEK_OUT = CHEEK_IN + CHEEK_T
 SERVO_X = -(CHEEK_OUT + SERVO_EAR_Z + SERVO_EAR_T / 2)
@@ -127,7 +126,7 @@ SERVO_FACE = SERVO_X + SERVO_TOP_Z
 SERVO_Y = PIVOT_Y - (SERVO_CASE - SERVO_W) / 2
 CHEEK_Y0, CHEEK_Y1 = SERVO_Y - SERVO_HOLE - 3.6, SERVO_Y + SERVO_HOLE + 3.6
 GEAR_X0, GEAR_X1 = SERVO_FACE + 0.2, -(ARM_HW + 0.35)
-ARM_GEAR_X = -(CHEEK_IN - GAP)
+ARM_GEAR_X = -(CHEEK_IN - 4 * GAP)     # clear of the servo screws' tips
 MOUNT_Z = BELLY_Z + BED_T                 # hammer mount stands on a thicker patch of floor
 MOUNT_T = 2.4
 MOUNT_BEAM = 2.0                         # over the servo
@@ -140,18 +139,19 @@ BLADE_U = (BLADE_U0 + BLADE_U1) / 2
 
 # ------------------------------------------------------------------------------------------------ electronics
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-BAT_X, BAT_Y = 0.0, 19.5
+BAT_X, BAT_Y = 0.0, 19.7
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
-ESC_X, ESC_Y = 18.9, -27.0                # under the right tower, turned a quarter
+ESC_X, ESC_Y = 19.2, -26.0                # under the right tower, turned a quarter
 ESC_Z = DECK_Z + LIFT + ESC_H / 2
 RIB, RIB_UP = 1.4, 3.5                   # walls round battery and ESC
 SW_L, SW_W, _ = size(SWITCH_ID)
-SW_X, SW_Y = 28.6, 12.6
+SW_X, SW_Y = 28.6, 13.4
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_BODY_L, SW_HOLE = 1.75, 0.5, 5.45, 10.6, 7.5    # CAT
 SW_Z = BELLY_Z + 0.6 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
 SW_WALL = 1.8
+SW_ROOM = BLEND + FIT                    # round the flange, so the rounded corners stay clear of it
 
 # ------------------------------------------------------------------------------------------------ fasteners
 M16_CLEAR, M2_CLEAR, M25_CLEAR = 1.8, 2.4, 2.9
@@ -159,21 +159,21 @@ M2_TAP, M25_TAP = 1.6, 2.05
 CSK_M16, CSK_M2, CSK_M25 = 3.3, 3.8, 5.4
 INSERT_R, INSERT_L = 1.45, 3.0
 MOUNT_SCREW_L = 10.0
-SHELL_SCREW_L, SCOOP_SCREW_L, SWITCH_SCREW_L, SERVO_SCREW_L, BLADE_SCREW_L = 10.0, 10.0, 6.0, 8.0, 10.0
-SHELL_GRIP = 3.7
-SHELL_SCREWS = ((20.0, 33.0), (34.2, -27.5))
-SCOOP_SCREWS = ((33.0, 47.0), (40.0, 41.0))
+SHELL_SCREW_LS = 10.0, 16.0              # front, rear
+SCOOP_SCREW_L, SWITCH_SCREW_L, SERVO_SCREW_L, BLADE_SCREW_L = 10.0, 6.0, 8.0, 10.0
+SHELL_SCREWS = ((20.0, 33.0), (37.0, -27.5))
+SCOOP_SCREWS = ((33.0, 47.0), (41.5, 41.0))
 COLUMN_R = 3.4
+CORNER_LEAN = 8.0                        # deg
 CHIP = 0.4
-BED_HW, BED_Y1 = 44.5, 51.0
+BED_HW, BED_Y1 = 46.5, 51.0
 
 RED, BLACK, GREY, GREEN, STEEL, PINK, TYRE = "#a3152c", "#1b1a1c", "#8f939a", "#1d7a4c", "#8d8a80", "#d98a98", "#17181a"
 SEAM = 0.3                               # drawn gap between two colours of one print
 
 
 # ------------------------------------------------------------------------------------------------ blunt edges and slot lining
-TOE_T = 1.3                              # height of the shell's front edge
-TOE_Y = CHEEK[1] + (CHEEK[2] - BED_Z - TOE_T) * (NOSE[1] - CHEEK[1]) / (CHEEK[2] - NOSE[2])
+TOE_T = 1.3                              # height of the shell's and scoop's lower edges
 SCOOP_FLAT = 1.0                         # taken off the scoop's sharp upper edge
 LINER_Z = AXLE_Z + GEARBOX_H / 2 + RUN   # walls beside the arm slot end just over the motors
 LINER_Y = PIVOT_Y - GEAR_R - RUN - GAP   # front edge of the floor under the resting arm

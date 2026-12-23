@@ -60,14 +60,14 @@ def screw(sid, size, length, at, direction, through, into, grip, tool, head, pil
          "hole": {"d": d, "clearance_d": clear, "into": "through", "side": "head", "length": float(length), "head": head,
                   "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3), **({"pilot_d": pilot} if pilot else {})}}
     if pilot:
-        f["reason"] = reason or "thread-forming screw into the print, over 2.5 diameters deep"
+        f["reason"] = reason or "thread-forming screw into the print, at least two diameters deep"
     fasteners.append(f)
 
 
 for s, sx in (("r", 1), ("l", -1)):
     (fx, fy), (rx, ry) = P.SHELL_SCREWS
-    screw(f"scr_shell_{s}f", "M2.5", P.SHELL_SCREW_L, [sx * fx, fy, P.BELLY_Z], UP, ["base"], "shell", P.BED_T, "hex1.5", "csk", P.M25_TAP)
-    screw(f"scr_shell_{s}b", "M2.5", P.SHELL_SCREW_L, [sx * rx, ry, P.SEAM_Z - P.SHELL_GRIP], UP, ["base"], "shell", P.SHELL_GRIP, "hex1.5", "button", P.M25_TAP)
+    screw(f"scr_shell_{s}f", "M2.5", P.SHELL_SCREW_LS[0], [sx * fx, fy, P.BELLY_Z], UP, ["base"], "shell", P.BED_T, "hex1.5", "csk", P.M25_TAP)
+    screw(f"scr_shell_{s}b", "M2.5", P.SHELL_SCREW_LS[1], [sx * rx, ry, P.BELLY_Z], UP, ["base"], "shell", P.SEAM_Z - P.BELLY_Z, "hex1.5", "csk", P.M25_TAP)
     for i, (x, y) in enumerate(P.SCOOP_SCREWS):
         screw(f"scr_scoop_{s}{i}", "M2.5", P.SCOOP_SCREW_L, [sx * x, y, P.BELLY_Z], UP, ["base"], "scoop", P.BED_T, "hex1.5", "csk", P.M25_TAP)
     w, h, m = f"wheel_{s}", f"hub_{s}", f"motor_{s}"
@@ -79,6 +79,7 @@ for s, sx in (("r", 1), ("l", -1)):
                       retained_reason="gearbox face bolted to the bulkhead with its two M1.6 screws", rotates_with="fixed"))
     for i, dy in enumerate((P.FACE_SCREW, -P.FACE_SCREW)):
         screw(f"scr_motor_{s}{i}", "M1.6", P.FACE_SCREW_L, [sx * (P.BULK_X + P.BULK_T), P.AXLE_Y + dy, P.AXLE_Z], [-sx, 0, 0], ["base"], m, P.BULK_T, "hex0.9", "csk")
+        fasteners[-1]["reason"] = "the gearbox face on the bulkhead is the joint; the floor 2.5 mm under the motor does not touch it"
         fasteners[-1]["access_before"] = [h, w, "shell", f"skirt_{s}"]   # wheel and shell go on after the motor is bolted in
     connections += [
         {"a": h, "b": m, "method": "press_fit", "interference_mm": 0.1, "mechanical_key": True,
@@ -90,7 +91,7 @@ for s, sx in (("r", 1), ("l", -1)):
 parts += [
     cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_AXIS_Z], [90, 0, 90], retained="screws", retained_reason="both ears screwed to the hammer mount"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], O, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 90], retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, -90], retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
 ]
 for i, s in enumerate((1, -1)):
@@ -119,11 +120,10 @@ def wire(wid, a, b, kind, awg, via=()):
 
 
 over_motor = P.AXLE_Z + P.GEARBOX_H / 2 + 2 * P.RUN
-lane = P.SLOT_HW + 2 * P.WALL + P.RUN
 behind = P.AXLE_Y - P.MOTOR_ROOM - P.RUN
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [(P.SW_X, P.AXLE_Y + P.MOTOR_ROOM, over_motor), (P.SW_X, behind, over_motor)])
-wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26, [(0, behind, P.AXLE_Z)])
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [(P.SW_X, P.AXLE_Y + P.MOTOR_ROOM, over_motor), (P.SW_X, P.AXLE_Y - P.MOTOR_ROOM, over_motor)])
+wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26, [(0, P.CHEEK_Y0, P.ESC_Z + P.RUN), (0, behind, P.ESC_Z + P.RUN)])
 wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
 # arm swung upright by hand: the blade comes out, then the shell lifts off over the bare arm

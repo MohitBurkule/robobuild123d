@@ -2,11 +2,23 @@
 import math
 
 import build123d as bd
+import trimesh
+
+from robot import geom
 
 EPS = 0.02
-TURN = math.cos(math.radians(12))        # faces that turn less than this are one surface
-RING = [math.radians(7 + 15 * k) for k in range(24)]
+DIGITS = 3
+NUDGES = 1.0, 1.07, 1.2
+TURN = math.cos(math.radians(44))        # gentler bends than this are no notch
+TURNS = 24
+RING = [2 * math.pi * (k + 0.5) / TURNS for k in range(TURNS)]
 FULL = 0.6                               # share of a full turn filled with material at an inside corner
+
+
+def key(edge):
+    """The same for one edge seen from either of its faces."""
+    box = edge.bounding_box()
+    return tuple(round(c, DIGITS) for c in (*(edge @ 0.5), *box.min, *box.max))
 
 
 def inside(solid):
@@ -14,27 +26,41 @@ def inside(solid):
     owner, out = {}, []
     for f in solid.faces():
         for e in f.edges():
-            owner.setdefault(tuple(round(c, 3) for c in (*(e @ 0.5), *(e @ 0.25 + e @ 0.75), e.length)), (e, []))[1].append(f)
+            owner.setdefault(key(e), (e, []))[1].append(f)
     for e, faces in owner.values():
         if len(faces) != 2 or e.length < EPS:
             continue
         p = e @ 0.5
         n1, n2 = (f.normal_at(p) for f in faces)
-        if n1.dot(n2) < TURN and solid.is_inside(p + n1 * EPS - n2 * EPS / 3) and solid.is_inside(p + n2 * EPS - n1 * EPS / 3):
+        turn = n1.dot(n2)
+        # a point in front of one face and behind the other: solid only at an inside corner
+        if turn < TURN and solid.is_inside(p + (n1 - n2 * (1 + turn) / 2) * EPS):
             out.append(e)
     return out
 
 
+def closed(solid):
+    """The mesh has no open slivers where roundings meet."""
+    return trimesh.Trimesh(*geom.tessellate(solid, geom.FINE)).is_watertight
+
+
 def attempt(solid, mids, r):
-    """`solid` with the inside edges at `mids` rounded, or None."""
+    """`solid` with the inside edges at `mids` rounded, or None. A single edge is also tried a little rounder."""
     edges = solid.edges()
     pick = [min(edges, key=lambda e, m=m: (e @ 0.5 - m).length) for m in mids]
     pick = [e for e, m in zip(pick, mids) if (e @ 0.5 - m).length < r]
-    try:
-        new = solid.fillet(r, pick)
-    except Exception:  # noqa: BLE001 - the kernel refuses some sets of corners
-        return None
-    return new.solids()[0] if new.is_valid and len(new.solids()) == 1 else None
+    for grow in NUDGES if len(mids) == 1 else NUDGES[:1]:
+        try:
+            new = solid.fillet(r * grow, pick)
+        except Exception:  # noqa: BLE001 - the kernel refuses some sets of corners
+            continue
+        if new.is_valid and len(new.solids()) == 1 and closed(new):
+            return new.solids()[0]
+    return None
+
+
+def spot(point):
+    return tuple(round(c, 1) for c in point)
 
 
 def clusters(edges):
@@ -48,20 +74,26 @@ def clusters(edges):
     return [g[1] for g in groups]
 
 
-def soften(solid, r, rounds=3):
+def soften(solid, r, where=None, rounds=3):
     """Each connected set of inside corners in one call; a refused set is split in two. Repeated, since corners change with
-    their neighbours."""
-    solid = bd.Solid(solid.wrapped)
+    their neighbours. `where` picks the edges."""
+    solid, refused = bd.Solid(solid.wrapped), set()
     for _ in range(rounds):
-        before, queue = solid, clusters(inside(solid))
+        failed = set(refused)
+        before, queue = solid, clusters([e for e in inside(solid) if where is None or where(e)])
         while queue:
             mids = queue.pop(0)
+            if {spot(m) for m in mids} <= refused:
+                continue
             new = attempt(solid, mids, r)
             if new is not None:
                 solid = new
             elif len(mids) > 1:
                 half = len(mids) // 2
                 queue[:0] = [mids[:half], mids[half:]]
+            else:
+                failed.add(spot(mids[0]))
+        refused = failed
         if solid is before:
             break
     return solid

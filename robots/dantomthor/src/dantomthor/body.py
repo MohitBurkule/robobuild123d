@@ -95,10 +95,11 @@ def prism_z(points, z0, z1):
 def apron(inset=0.0):
     """Front of the shell below the level seam: the long slope and its two flanks carried on down to the scoop bed."""
     planes = hull_planes()
-    n, d = planes["fore"]
-    slab = bd.Pos(0, P.HIP[1] - inset + BIG / 2, (P.BED_Z + P.SEAM_Z) / 2) * bd.Box(BIG, BIG, P.SEAM_Z - P.BED_Z + (P.RUN if inset else 0.0) * 2)
-    for m in ((n, d), ((-n[0], n[1], n[2]), d), planes["slope"]):
-        slab -= half_space((m[0], m[1] - inset))
+    low, top = (P.BED_Z - P.RUN, P.SEAM_Z - P.RUN / 2) if inset else (P.BED_Z, P.SEAM_Z)
+    slab = bd.Pos(0, P.HIP[1] - 3 * inset + BIG / 2, (low + top) / 2) * bd.Box(BIG, BIG, top - low)
+    for n, d in (planes["fore"], planes["flank"], planes["gusset"]):
+        slab -= half_space((n, d - inset)) + half_space(((-n[0], n[1], n[2]), d - inset))
+    slab -= half_space((planes["slope"][0], planes["slope"][1] - inset))
     return slab
 
 
