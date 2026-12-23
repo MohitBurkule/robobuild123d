@@ -118,14 +118,14 @@ made("bar", "weapon", "titanium", "laser", at=[0, P.MOTOR_Y, P.BAR_Z], color=STE
      label="2 mm grade 5 titanium bar: one long striking arm, short paddle as counterweight")
 cots("weapon_bell", "other", P.WMOTOR_ID + "__bell", [0, 0, P.WMOTOR_Z - P.BAR_Z], [0, -90, 0], exposed=True, **SPIN,
      exposed_reason="the real robot's bell is in the open (all three photos)", label="outrunner bell, drilled and tapped 4 x M2 for the bar")
-made("shim", "other", "spring_steel", "laser", at=[0, 0, -P.SHIM_T], color=STEEL, **SPIN, label="0.3 mm shim: keeps the bar screws out of the windings")
+made("shim", "other", "brass", "laser", at=[0, 0, -P.SHIM_T], color=STEEL, **SPIN, label="0.3 mm brass shim: keeps the bar screws out of the windings")
 made("shaft", "shaft", "steel", "turned", at=O, color=STEEL, **SPIN, shaft_of="weapon_bell", secondary_ops=["drilled"],
      label="the motor's own hollow 5 mm shaft, cut flush with the bar")
 for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
     screw(f"scr_bar_{i}", "M2", 4, on_bar(a * P.BAR_SCREW, b * P.BAR_SCREW, P.ANGLES["aws71"]), DOWN, ["bar", "shim"], "weapon_bell", P.BAR_T + P.SHIM_T, "cap")
 join("bar", "weapon_bell", "screw", "four M2 cap screws through bar and shim into the tapped bell cap, as in the photos")
 join("bar", "shaft", "shaft", "the bar's centre hole pilots on the motor shaft; the four screws carry the torque")
-join("shaft", "weapon_bell", "press_fit", "the motor maker presses the shaft into the bell; it runs in the stator's two bearings", interference_mm=0.02, mechanical_key=True)
+join("shaft", "weapon_bell", "press_fit", "the motor maker presses the shaft into the bell; it runs in the stator's two bearings", interference_mm=0.05, mechanical_key=True)
 join("shaft", "weapon_motor", "shaft", "motor shaft runs in the outrunner's own two bearings inside the stator")
 
 # ------------------------------------------------------------------------------------------------ electronics
@@ -143,7 +143,8 @@ cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], to
 for i, sy in enumerate((1, -1)):
     y = P.SW_Y + sy * P.SW_HOLE
     nut(f"nut_sw_{i}", P.SW_X, y, P.BASE_Z1 + P.SW_FLANGE_T, "switch")
-    screw(f"scr_sw_{i}", "M2", 4, [P.SW_X, y, P.BASE_Z0], UP, ["base", "switch"], f"nut_sw_{i}", P.BASE_T + P.SW_FLANGE_T, nut_fit="surface")
+    screw(f"scr_sw_{i}", "M2", 4, [P.SW_X, y, P.BASE_Z0], UP, ["base", "switch"], f"nut_sw_{i}", P.BASE_T + P.SW_FLANGE_T, nut_fit="surface",
+          later=["standoff_r", "wall", "cradle", "battery", "weapon_esc"])
 
 
 def wire(wid, a, b, kind, awg, via=()):
@@ -156,7 +157,8 @@ wire("w_sw_rx", "switch.out", "rx_esc.bat", "power", 24)
 wire("w_rx_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_rx_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 wire("w_rx_wesc", "rx_esc.wpn", "weapon_esc.rx", "signal", 28)
-wire("w_wesc_m", "weapon_esc.motor", "weapon_motor.phases", "power", 22)
+wire("w_wesc_m", "weapon_esc.motor", "weapon_motor.phases", "power", 22,
+     via=[[P.ESC_X - P.ESC[0] / 2 - 1.7, P.ESC_Y, P.LEAD_Z], [0, P.ESC_Y + P.ESC[1], P.LEAD_Z]])
 
 REF = {k: {"image": f"reference/vampire.{k}.webp", "mask": f"reference/vampire.{k}_mask.png", "view": "iso", "approximate": True} for k in P.ANGLES}
 spec = {

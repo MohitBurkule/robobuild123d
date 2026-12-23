@@ -649,12 +649,12 @@
     0.0,
     0.0
    ],
-   "material": "spring_steel",
+   "material": "brass",
    "process": "laser",
    "color": "#98a39f",
    "parent": "bar",
    "rotates_with": "bar",
-   "label": "0.3 mm shim: keeps the bar screws out of the windings",
+   "label": "0.3 mm brass shim: keeps the bar screws out of the windings",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",
@@ -1643,7 +1643,14 @@
     "head_k": 1.1,
     "grip": 1.5,
     "nut_fit": "surface"
-   }
+   },
+   "access_before": [
+    "standoff_r",
+    "wall",
+    "cradle",
+    "battery",
+    "weapon_esc"
+   ]
   },
   {
    "id": "scr_sw_1",
@@ -1679,7 +1686,14 @@
     "head_k": 1.1,
     "grip": 1.5,
     "nut_fit": "surface"
-   }
+   },
+   "access_before": [
+    "standoff_r",
+    "wall",
+    "cradle",
+    "battery",
+    "weapon_esc"
+   ]
   }
  ],
  "wires": [
@@ -1737,7 +1751,19 @@
    "to": "weapon_motor.phases",
    "kind": "power",
    "awg": 22,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     0.8,
+     -8.0,
+     8.7
+    ],
+    [
+     0.0,
+     3.0,
+     8.7
+    ]
+   ]
   }
  ],
  "connections": [
@@ -1866,7 +1892,7 @@
    "b": "weapon_bell",
    "method": "press_fit",
    "reason": "the motor maker presses the shaft into the bell; it runs in the stator's two bearings",
-   "interference_mm": 0.02,
+   "interference_mm": 0.05,
    "mechanical_key": true
   },
   {
