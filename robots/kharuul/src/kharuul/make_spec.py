@@ -7,7 +7,9 @@ from pathlib import Path
 
 import build123d as bd
 
-from . import chassis, fasteners as F, params as P, shell, wheels
+from . import chassis, shell, wheels
+from . import fasteners as F
+from . import params as P
 
 SPEC = Path(__file__).resolve().parents[2] / "spec.json"
 MODEL = "src/build_kharuul.py"

@@ -2,7 +2,8 @@
 
 import build123d as bd
 
-from . import fasteners as F, params as P
+from . import fasteners as F
+from . import params as P
 from .ease import ease
 from .geo import both, bx, cyl_x, cyl_z, solid
 from .shell import under

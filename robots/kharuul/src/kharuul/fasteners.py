@@ -3,11 +3,9 @@
 from dataclasses import dataclass
 
 import build123d as bd
-
 from robot.cad.holes import hole_tool
 
 from . import params as P
-
 
 WHY_TOP = (
     "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
