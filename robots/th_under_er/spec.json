@@ -43,9 +43,9 @@
      "holes": [
       [
        [
-        42.8,
-        -8.6,
-        6.800000000000001
+        42.0,
+        -8.05,
+        5.200000000000001
        ],
        [
         0,
@@ -56,14 +56,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "side": "thread",
+        "engage": 6.4
        }
       ],
       [
        [
-        42.8,
-        8.6,
-        6.800000000000001
+        42.0,
+        8.05,
+        5.200000000000001
        ],
        [
         0,
@@ -74,14 +75,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "side": "thread",
+        "engage": 6.4
        }
       ],
       [
        [
-        19.6,
+        18.7,
         -6.0,
-        6.800000000000001
+        5.200000000000001
        ],
        [
         0,
@@ -92,13 +94,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "side": "thread",
+        "engage": 6.4
        }
       ],
       [
        [
         44.0,
-        -22.3,
+        -15.5,
         3.0
        ],
        [
@@ -110,13 +113,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "side": "thread",
+        "engage": 5.199999999999999
        }
       ],
       [
        [
         44.0,
-        -22.3,
+        -15.5,
         -3.0
        ],
        [
@@ -128,14 +132,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "side": "thread",
+        "engage": 5.199999999999999
        }
       ],
       [
        [
         44.0,
-        21.6,
-        0
+        15.5,
+        -3.4
        ],
        [
         0,
@@ -146,14 +151,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.100000000000001
+        "side": "thread",
+        "engage": 5.899999999999999
        }
       ],
       [
        [
-        -42.8,
-        -8.6,
-        6.800000000000001
+        -42.0,
+        -8.05,
+        5.200000000000001
        ],
        [
         0,
@@ -164,14 +170,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "side": "thread",
+        "engage": 6.4
        }
       ],
       [
        [
-        -42.8,
-        8.6,
-        6.800000000000001
+        -42.0,
+        8.05,
+        5.200000000000001
        ],
        [
         0,
@@ -182,14 +189,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "side": "thread",
+        "engage": 6.4
        }
       ],
       [
        [
-        -19.6,
+        -18.7,
         -6.0,
-        6.800000000000001
+        5.200000000000001
        ],
        [
         0,
@@ -200,13 +208,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "side": "thread",
+        "engage": 6.4
        }
       ],
       [
        [
         -44.0,
-        -22.3,
+        -15.5,
         3.0
        ],
        [
@@ -218,13 +227,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "side": "thread",
+        "engage": 5.199999999999999
        }
       ],
       [
        [
         -44.0,
-        -22.3,
+        -15.5,
         -3.0
        ],
        [
@@ -236,14 +246,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "side": "thread",
+        "engage": 5.199999999999999
        }
       ],
       [
        [
         -44.0,
-        21.6,
-        0
+        15.5,
+        -3.4
        ],
        [
         0,
@@ -254,14 +265,34 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.100000000000001
+        "side": "thread",
+        "engage": 5.899999999999999
+       }
+      ],
+      [
+       [
+        0,
+        64.6,
+        -17.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M3x30",
+       {
+        "head": "button",
+        "into": "through",
+        "grip": 24.400000000000002,
+        "cbore": 2.2
        }
       ],
       [
        [
         9.246083333562517e-16,
         15.1,
-        9.5
+        5.199999999999999
        ],
        [
         0,
@@ -272,14 +303,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "side": "thread",
+        "engage": 5.699999999999999
        }
       ],
       [
        [
         -14.097064440107745,
         -5.411356038134037,
-        9.5
+        5.199999999999999
        ],
        [
         0,
@@ -290,14 +322,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "side": "thread",
+        "engage": 5.699999999999999
        }
       ],
       [
        [
         14.097064440107742,
         -5.411356038134041,
-        9.5
+        5.199999999999999
        ],
        [
         0,
@@ -308,7 +341,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "side": "thread",
+        "engage": 5.699999999999999
        }
       ]
      ]
@@ -342,8 +376,8 @@
      "holes": [
       [
        [
-        42.8,
-        -8.6,
+        42.0,
+        -8.05,
         6.800000000000001
        ],
        [
@@ -355,13 +389,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "grip": 1.6,
+        "side": "head"
        }
       ],
       [
        [
-        42.8,
-        8.6,
+        42.0,
+        8.05,
         6.800000000000001
        ],
        [
@@ -373,12 +408,13 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "grip": 1.6,
+        "side": "head"
        }
       ],
       [
        [
-        19.6,
+        18.7,
         -6.0,
         6.800000000000001
        ],
@@ -391,13 +427,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "grip": 1.6,
+        "side": "head"
        }
       ],
       [
        [
-        -42.8,
-        -8.6,
+        -42.0,
+        -8.05,
         6.800000000000001
        ],
        [
@@ -409,13 +446,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "grip": 1.6,
+        "side": "head"
        }
       ],
       [
        [
-        -42.8,
-        8.6,
+        -42.0,
+        8.05,
         6.800000000000001
        ],
        [
@@ -427,12 +465,13 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "grip": 1.6,
+        "side": "head"
        }
       ],
       [
        [
-        -19.6,
+        -18.7,
         -6.0,
         6.800000000000001
        ],
@@ -445,7 +484,27 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 1.6
+        "grip": 1.6,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        0,
+        64.6,
+        -17.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M3x30",
+       {
+        "head": "button",
+        "into": "through",
+        "grip": 24.400000000000002,
+        "cbore": 2.2
        }
       ],
       [
@@ -463,7 +522,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "grip": 4.300000000000001,
+        "side": "head"
        }
       ],
       [
@@ -481,7 +541,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "grip": 4.300000000000001,
+        "side": "head"
        }
       ],
       [
@@ -499,7 +560,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "grip": 4.300000000000001,
+        "side": "head"
        }
       ]
      ]
@@ -546,7 +608,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "grip": 4.300000000000001,
+        "side": "head"
        }
       ],
       [
@@ -564,7 +627,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "grip": 4.300000000000001,
+        "side": "head"
        }
       ],
       [
@@ -582,7 +646,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 4.300000000000001
+        "grip": 4.300000000000001,
+        "side": "head"
        }
       ],
       [
@@ -600,7 +665,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.7
+        "grip": 2.7,
+        "side": "head"
        }
       ],
       [
@@ -618,7 +684,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.7
+        "grip": 2.7,
+        "side": "head"
        }
       ],
       [
@@ -636,7 +703,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.7
+        "grip": 2.7,
+        "side": "head"
        }
       ],
       [
@@ -654,7 +722,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.7
+        "grip": 2.7,
+        "side": "head"
        }
       ]
      ]
@@ -701,7 +770,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "grip": 6.800000000000001,
+        "side": "head"
        }
       ],
       [
@@ -719,14 +789,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "grip": 6.800000000000001,
+        "side": "head"
        }
       ],
       [
        [
         44.0,
         21.6,
-        0
+        -3.4
        ],
        [
         0,
@@ -737,7 +808,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.100000000000001
+        "grip": 6.100000000000001,
+        "side": "head"
        }
       ]
      ]
@@ -757,8 +829,8 @@
    "label": "blue wheel pod"
   },
   {
-   "id": "wheel_r",
-   "kind": "wheel",
+   "id": "hub_r",
+   "kind": "hub",
    "material": "petg",
    "process": "fdm",
    "color": "#3b28c4",
@@ -785,8 +857,8 @@
    "label": "printed dished hub, D bore"
   },
   {
-   "id": "tyre_r",
-   "kind": "tyre",
+   "id": "wheel_r",
+   "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
    "color": "#9aa3dc",
@@ -809,7 +881,7 @@
     0
    ],
    "print_orientation": "+x",
-   "tyre_of": "wheel_r",
+   "tyre_of": "hub_r",
    "rotates_with": "wheel_r",
    "label": "ribbed TPU tyre"
   },
@@ -857,7 +929,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "grip": 6.800000000000001,
+        "side": "head"
        }
       ],
       [
@@ -875,14 +948,15 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.800000000000001
+        "grip": 6.800000000000001,
+        "side": "head"
        }
       ],
       [
        [
         -44.0,
         21.6,
-        0
+        -3.4
        ],
        [
         0,
@@ -893,7 +967,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 6.100000000000001
+        "grip": 6.100000000000001,
+        "side": "head"
        }
       ]
      ]
@@ -913,8 +988,8 @@
    "label": "blue wheel pod"
   },
   {
-   "id": "wheel_l",
-   "kind": "wheel",
+   "id": "hub_l",
+   "kind": "hub",
    "material": "petg",
    "process": "fdm",
    "color": "#3b28c4",
@@ -941,8 +1016,8 @@
    "label": "printed dished hub, D bore"
   },
   {
-   "id": "tyre_l",
-   "kind": "tyre",
+   "id": "wheel_l",
+   "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
    "color": "#9aa3dc",
@@ -965,7 +1040,7 @@
     0
    ],
    "print_orientation": "+x",
-   "tyre_of": "wheel_l",
+   "tyre_of": "hub_l",
    "rotates_with": "wheel_l",
    "label": "ribbed TPU tyre"
   },
@@ -1002,9 +1077,9 @@
    "rotates_with": "fixed",
    "ports": {
     "phases": [
-     -7.0,
-     -8.174593080251336,
-     -7.360436669947441
+     -8.45,
+     -9.214995835919689,
+     -8.297219518849843
     ]
    },
    "label": "BE1806, base up under the cap, bell down"
@@ -1016,15 +1091,16 @@
    "at": [
     0,
     0,
-    -2.4499999999999993
+    10.5
    ],
    "rot": [
     0,
     90,
     180
    ],
-   "rotates_with": "blade",
-   "role": "rotor"
+   "parent": "blade",
+   "role": "rotor",
+   "label": "BE1806 bell, turns with the blade"
   },
   {
    "id": "blade",
@@ -1041,8 +1117,8 @@
      "holes": [
       [
        [
-        3.1819805153394642,
-        3.181980515339464,
+        4.466457682385949,
+        0.5484120453231637,
         -14.2
        ],
        [
@@ -1054,13 +1130,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.5
+        "grip": 2.5,
+        "side": "head"
        }
       ],
       [
        [
-        -3.181980515339464,
-        3.1819805153394642,
+        -0.5484120453231631,
+        4.46645768238595,
         -14.2
        ],
        [
@@ -1072,13 +1149,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.5
+        "grip": 2.5,
+        "side": "head"
        }
       ],
       [
        [
-        -3.1819805153394647,
-        -3.181980515339464,
+        -4.46645768238595,
+        -0.5484120453231629,
         -14.2
        ],
        [
@@ -1090,13 +1168,14 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.5
+        "grip": 2.5,
+        "side": "head"
        }
       ],
       [
        [
-        3.181980515339463,
-        -3.1819805153394647,
+        0.5484120453231646,
+        -4.466457682385949,
         -14.2
        ],
        [
@@ -1108,7 +1187,8 @@
        {
         "head": "button",
         "into": "tapped",
-        "grip": 2.5
+        "grip": 2.5,
+        "side": "head"
        }
       ]
      ]
@@ -1213,7 +1293,7 @@
    "at": [
     -32.9,
     15.4,
-    3.1500000000000004
+    4.4
    ],
    "rot": [
     0,
@@ -1252,8 +1332,8 @@
    "id": "s_deck_r0",
    "designation": "M2x8",
    "at": [
-    42.8,
-    -8.6,
+    42.0,
+    -8.05,
     6.8
    ],
    "dir": [
@@ -1289,8 +1369,8 @@
    "id": "s_deck_r1",
    "designation": "M2x8",
    "at": [
-    42.8,
-    8.6,
+    42.0,
+    8.05,
     6.8
    ],
    "dir": [
@@ -1326,7 +1406,7 @@
    "id": "s_deck_r2",
    "designation": "M2x8",
    "at": [
-    19.6,
+    18.7,
     -6.0,
     6.8
    ],
@@ -1441,7 +1521,7 @@
    "at": [
     44.0,
     21.6,
-    0.0
+    -3.4
    ],
    "dir": [
     0.0,
@@ -1476,8 +1556,8 @@
    "id": "s_deck_l0",
    "designation": "M2x8",
    "at": [
-    -42.8,
-    -8.6,
+    -42.0,
+    -8.05,
     6.8
    ],
    "dir": [
@@ -1513,8 +1593,8 @@
    "id": "s_deck_l1",
    "designation": "M2x8",
    "at": [
-    -42.8,
-    8.6,
+    -42.0,
+    8.05,
     6.8
    ],
    "dir": [
@@ -1550,7 +1630,7 @@
    "id": "s_deck_l2",
    "designation": "M2x8",
    "at": [
-    -19.6,
+    -18.7,
     -6.0,
     6.8
    ],
@@ -1665,7 +1745,7 @@
    "at": [
     -44.0,
     21.6,
-    0.0
+    -3.4
    ],
    "dir": [
     0.0,
@@ -1700,23 +1780,38 @@
    "id": "stud",
    "designation": "M3x30",
    "at": [
-    0,
+    0.0,
     64.6,
-    -15.950000000000001
+    -15.4
    ],
    "dir": [
-    0,
-    0,
-    1
+    0.0,
+    0.0,
+    1.0
    ],
    "through": [
+    "tub",
     "deck"
    ],
-   "threads_into": "tub",
+   "threads_into": "stud_nut",
    "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 30.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 2.2,
+    "grip": 24.4
+   },
    "tool": "hex2",
    "removable": true,
-   "reason": "height-adjustable rear skid: the low-friction dome head slides on the floor and the nut on the deck locks the height"
+   "reason": "clamps skid foot, tub tail and deck; the head sits inside the foot so it never touches the arena"
   },
   {
    "id": "s_cap_0",
@@ -1984,8 +2079,8 @@
    "id": "s_blade_0",
    "designation": "M2x4",
    "at": [
-    3.182,
-    3.182,
+    4.4665,
+    0.5484,
     -14.2
    ],
    "dir": [
@@ -2021,8 +2116,8 @@
    "id": "s_blade_1",
    "designation": "M2x4",
    "at": [
-    -3.182,
-    3.182,
+    -0.5484,
+    4.4665,
     -14.2
    ],
    "dir": [
@@ -2058,8 +2153,8 @@
    "id": "s_blade_2",
    "designation": "M2x4",
    "at": [
-    -3.182,
-    -3.182,
+    -4.4665,
+    -0.5484,
     -14.2
    ],
    "dir": [
@@ -2095,8 +2190,8 @@
    "id": "s_blade_3",
    "designation": "M2x4",
    "at": [
-    3.182,
-    -3.182,
+    0.5484,
+    -4.4665,
     -14.2
    ],
    "dir": [
@@ -2132,10 +2227,10 @@
  "connections": [
   {
    "a": "motor_r",
-   "b": "wheel_r",
+   "b": "hub_r",
    "method": "press_fit",
    "reason": "hub D bore pressed on the 3 mm gearmotor D shaft: the flat carries the torque, the interference holds the hub axially",
-   "interference_mm": 0.1,
+   "interference_mm": 0.06,
    "mechanical_key": true
   },
   {
@@ -2145,8 +2240,8 @@
    "reason": "gearmotor drops into a printed pocket closed on all sides; the deck closes the top"
   },
   {
-   "a": "tyre_r",
-   "b": "wheel_r",
+   "a": "wheel_r",
+   "b": "hub_r",
    "method": "press_fit",
    "reason": "TPU tyre stretched over the rim and trapped between two 0.8 mm lips",
    "interference_mm": 0.1,
@@ -2154,10 +2249,10 @@
   },
   {
    "a": "motor_l",
-   "b": "wheel_l",
+   "b": "hub_l",
    "method": "press_fit",
    "reason": "hub D bore pressed on the 3 mm gearmotor D shaft: the flat carries the torque, the interference holds the hub axially",
-   "interference_mm": 0.1,
+   "interference_mm": 0.06,
    "mechanical_key": true
   },
   {
@@ -2167,8 +2262,8 @@
    "reason": "gearmotor drops into a printed pocket closed on all sides; the deck closes the top"
   },
   {
-   "a": "tyre_l",
-   "b": "wheel_l",
+   "a": "wheel_l",
+   "b": "hub_l",
    "method": "press_fit",
    "reason": "TPU tyre stretched over the rim and trapped between two 0.8 mm lips",
    "interference_mm": 0.1,
@@ -2197,12 +2292,6 @@
    "b": "tub",
    "method": "interlock",
    "reason": "pack fills the bay height between tub floor and deck, printed ribs hold all four sides"
-  },
-  {
-   "a": "stud_nut",
-   "b": "deck",
-   "method": "screw",
-   "reason": "lock nut tightened down the M3 skid screw onto the deck; it clamps the deck tail to the tub"
   }
  ],
  "wires": [
@@ -2277,7 +2366,20 @@
   "cells": 2
  },
  "can_run_inverted": false,
- "allow_overlap": [],
+ "allow_overlap": [
+  {
+   "a": "motor_r",
+   "b": "hub_r",
+   "max_depth_mm": 0.12,
+   "reason": "deliberate press fit of the hub D bore on the 3 mm D shaft (0.06 mm on diameter)"
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_l",
+   "max_depth_mm": 0.12,
+   "reason": "deliberate press fit of the hub D bore on the 3 mm D shaft (0.06 mm on diameter)"
+  }
+ ],
  "claims": [
   {
    "id": "c_mass",

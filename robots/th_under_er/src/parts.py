@@ -42,6 +42,49 @@ def one(shape):
     return max(s, key=lambda q: q.volume)
 
 
+def pocket_box(x0, x1, y0, y1, z0, z1):
+    """A pocket for a square part: round reliefs in the four corners, so the part seats and no corner is sharp."""
+    s = box(x0, x1, y0, y1, z0, z1)
+    dx, dy = (P.INNER_R - v for v in P.RELIEF)
+    for x in (x0 + dx, x1 - dx):
+        for y in (y0 + dy, y1 - dy):
+            s += cyl(P.INNER_R, z0, z1, x, y)
+    return s
+
+
+def _is_inside_corner(shape, edge, eps=0.05, n=8):
+    """True when more than half of a small circle round the edge's middle lies in the material."""
+    p, t = edge.position_at(0.5), edge.tangent_at(0.5)
+    ring = bd.Plane(origin=p, z_dir=t)
+    pts = (ring.from_local_coords(bd.Vector(*polar(eps, 360 * (k + 0.5) / n))) for k in range(n))
+    return sum(shape.is_inside(q) for q in pts) > n / 2 + 1
+
+
+def round_inside(shape, pick, radius=P.INNER_R):
+    """Fillet the inside corners `pick(edge)` accepts: all at once, else halve the set until the edges OpenCascade cannot
+    round are alone; those try half the radius, then stay sharp and the verifier names them."""
+    mids = [e.position_at(0.5) for e in shape.edges() if e.length > 4 * EPS and pick(e) and _is_inside_corner(shape, e)]
+
+    def go(s, mids, r):
+        edges = [min(s.edges(), key=lambda q: (q.position_at(0.5) - m).length) for m in mids]
+        try:
+            new = one(bd.fillet(edges, r))
+            if new.is_valid:
+                return new
+        except (ValueError, RuntimeError):
+            pass
+        if len(mids) > 1:
+            half = len(mids) // 2
+            return go(go(s, mids[:half], r), mids[half:], r)
+        return go(s, mids, r / 2) if r == radius else s
+
+    return go(shape, mids, radius) if mids else shape
+
+
+def is_upright(e):
+    return e.geom_type == bd.GeomType.LINE and abs(e.tangent_at(0.5).Z) > 0.99
+
+
 # ------------------------------------------------------------------ body outline
 def outline(inset=0.0):
     right = [(P.JOG_X[0], P.NOSE_Y), (P.JOG_X[1], -P.END_Y), (P.END_X, -P.END_Y), (P.END_X, P.END_Y), *P.FLANK]
@@ -80,52 +123,73 @@ def bay_ribs(at, size, sides="xy"):
     return bd.Pos(*at, 0) * ring
 
 
+def rect(x0, x1, y0, y1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(abs(x1 - x0), abs(y1 - y0))
+
+
+def disc(r, x=0.0, y=0.0):
+    return bd.Pos(x, y) * bd.Circle(r)
+
+
+def close_corners(sketch, r=P.INNER_R):
+    """Round every inside corner of a plan: grow by r, shrink by r."""
+    return bd.offset(bd.offset(sketch, r, kind=bd.Kind.ARC), -r, kind=bd.Kind.ARC)
+
+
+def tub_walls():
+    """Plan of everything that stands floor to deck: outer wall, weapon bay ring, motor blocks, screw bosses."""
+    hw = P.GM_HALF_W + P.GM_GAP
+    stop = P.GM_X - P.GM_BACK - P.GM_GAP
+    side = rect(stop - P.GM_STOP_T, P.END_X, P.NOSE_Y, hw + P.WALL)
+    side += rect(P.JOG_X[1] + P.WALL, P.END_X, -P.END_Y, P.END_Y) + disc(P.BOSS_R, *P.NOSE_SCREW)
+    walls = (outline() - outline(P.WALL)) + side + bd.mirror(side, about=bd.Plane.YZ)
+    walls += (disc(P.BULGE_R) & rect(-BIG, BIG, -BIG, 0)) + disc(P.RING_R) + disc(P.STUD_BOSS_R, 0, P.STUD_Y)
+    for x, y in lug_points():
+        walls += disc(P.BOSS_R, x, y)
+    return close_corners(walls & outline()) & outline()
+
+
 def tub():
     out = outline()
-    body = plate(out, P.BODY_BOT, P.CAV_TOP)
-    cavity = plate(outline(P.WALL), P.CAV_BOT, P.CAV_TOP + 1)
-    keep = cyl(P.BULGE_R, P.CAV_BOT - EPS, P.CAV_TOP) & box(-BIG, BIG, -BIG, 0, -BIG, BIG)
-    keep += cyl(P.RING_R, P.CAV_BOT - EPS, P.CAV_TOP)
     hw = P.GM_HALF_W + P.GM_GAP
-    side = box(P.GM_X - P.GM_BACK, P.END_X, P.NOSE_Y, hw + P.WALL, P.CAV_BOT - EPS, P.CAV_TOP)
-    side += box(P.JOG_X[1] + P.WALL, P.END_X, -P.END_Y, P.END_Y, P.CAV_BOT - EPS, P.CAV_TOP)
     stop = P.GM_X - P.GM_BACK - P.GM_GAP
-    side += box(stop - P.GM_STOP_T, stop, -hw, hw + P.WALL, P.CAV_BOT - EPS, P.CAV_TOP)
-    side += cyl(P.BOSS_R, P.CAV_BOT - EPS, P.CAV_TOP, *P.NOSE_SCREW)
-    keep += both(side)
-    for x, y in lug_points():
-        keep += cyl(P.BOSS_R, P.CAV_BOT - EPS, P.CAV_TOP, x, y)
-    keep += cyl(P.STUD_BOSS_R, P.CAV_BOT - EPS, P.CAV_TOP, 0, P.STUD_Y)
     lx, ly = lock_point()
-    keep += cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
-    keep += bay_ribs(P.BAT_AT, P.BAT_SIZE) + bay_ribs(P.MAL_AT, P.MAL_SIZE) + bay_ribs(P.WESC_AT, P.WESC_SIZE)
-    keep += bay_ribs(P.SWITCH_AT, P.SWITCH_SIZE)
-    body = body - cavity + (keep & plate(out, P.BODY_BOT, P.CAV_TOP))
-    pocket = box(stop, P.END_X - P.WALL, -hw, hw, P.CAV_BOT, P.CAV_TOP + 1)
-    pocket += box(stop - P.GM_STOP_T - 1, stop + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2, P.CAV_BOT, P.CAV_TOP + 1)
+    body = plate(out, P.BODY_BOT, P.CAV_BOT) + plate(tub_walls(), P.CAV_BOT - EPS, P.CAV_TOP)
+    ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
+    ribs += bay_ribs(P.BAT_AT, P.BAT_SIZE) + bay_ribs(P.MAL_AT, P.MAL_SIZE) + bay_ribs(P.WESC_AT, P.WESC_SIZE)
+    body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
+    pocket = pocket_box(stop, P.END_X - P.WALL, -hw, hw, P.CAV_BOT, P.CAV_TOP + 1)
+    pocket += box(stop - P.GM_STOP_T - 1, stop + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2, P.GM_SLOT_Z, P.CAV_TOP + 1)
     pocket += cylx(P.GM_BOSS_R, P.END_X - P.WALL - 1, P.END_X + 1)
+    pocket += box(P.END_X - P.WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
     body -= both(pocket)
-    body += cyl(P.SKIRT_R, P.SKIRT_BOT, P.BODY_BOT + EPS)
+    skirt = close_corners(outline() + disc(P.SKIRT_R)) & disc(P.SKIRT_R)
+    body += plate(skirt, P.SKIRT_BOT, P.BODY_BOT + EPS) + cyl(P.FOOT_R, P.FLOOR_Z, P.BODY_BOT + EPS, 0, P.STUD_Y)
     body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
-    body -= cyl(P.STUD_TAP_R, P.BODY_BOT - 1, P.CAV_TOP + 1, 0, P.STUD_Y)
     body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP, lx, ly)
-    return one(body)
+
+    def corner(e):
+        q = e.position_at(0.5)
+        foot = e.geom_type == bd.GeomType.CIRCLE and abs(q.Z - P.BODY_BOT) < EPS and q.Y > P.STUD_Y - 2 * P.FOOT_R
+        return foot or (e.geom_type == bd.GeomType.LINE and abs(q.Z - P.LEAD_Z) < EPS)
+
+    return round_inside(one(body), corner)
 
 
 def deck():
     s = plate(outline(), P.CAV_TOP, P.DECK_TOP) - cyl(P.BAY_R, 0, BIG)
-    s -= cyl(P.STUD_CLEAR_R, 0, BIG, 0, P.STUD_Y)
     x, y = P.SWITCH_AT
-    s -= bd.Pos(x, y, 0) * box(-P.SLOT_W / 2, P.SLOT_W / 2, -P.SLOT_L / 2, P.SLOT_L / 2, 0, BIG)
+    hx, hy = (v / 2 + P.SWITCH_FIT for v in P.SWITCH_SIZE)
+    s -= pocket_box(x - hx, x + hx, y - hy, y + hy, 0, BIG)
     vent = box(P.VENT_PCR - P.VENT_W / 2, P.VENT_PCR + P.VENT_W / 2, -P.VENT_L / 2, P.VENT_L / 2, 0, BIG)
-    return one(s - bd.Rot(0, 0, P.LEAD_ANGLE) * vent)
+    return round_inside(one(s - bd.Rot(0, 0, P.LEAD_ANGLE) * vent), is_upright)
 
 
 def cap():
     sk = bd.Sketch() + bd.Circle(P.CAP_R)
     for x, y in lug_points():
         sk += bd.Pos(x, y) * bd.Circle(P.LUG_R)
-    return one(plate(sk, P.DECK_TOP, P.DECK_TOP + P.CAP_T))
+    return round_inside(one(plate(sk, P.DECK_TOP, P.DECK_TOP + P.CAP_T)), is_upright)
 
 
 def _soften(face, sharp, radii):
@@ -150,7 +214,7 @@ def blade():
     f = f + bd.Rot(0, 0, 180) * f + bd.Circle(P.BLADE_HUB_R)
     f = _soften(f, [tip, (-tip[0], -tip[1])], P.BLADE_FILLETS)
     f -= bd.Circle(P.SHAFT_CLEAR_R)
-    f -= bd.PolarLocations(P.BLADE_BOLT_PCR, 4, start_angle=45 - P.BLADE_REST) * bd.Circle(P.BLADE_BOLT_HOLE / 2)
+    f -= bd.PolarLocations(P.BLADE_BOLT_PCR, 4, start_angle=45) * bd.Circle(P.BLADE_BOLT_HOLE / 2)
     f -= bd.PolarLocations(P.BLADE_HOLE_PCR, 2) * bd.Circle(P.BLADE_HOLE_R)
     return one(plate(f, -P.BLADE_T / 2, P.BLADE_T / 2))
 
@@ -203,6 +267,9 @@ def pod():
     room = pod_envelope(-P.POD_WALL) & box(P.POD_CAVITY_IN, BIG, P.POD_FRONT + P.POD_WALL, P.POD_REAR - P.POD_WALL, -BIG, BIG)
     wheel = cylx(P.TYRE_CLEAR_R, P.POD_CAVITY_IN, P.POD_CAVITY_OUT)
     s -= wheel
+    zt = P.POD_TOP - P.PLATE_EDGE_T
+    s -= box(P.POD_CAVITY_IN, P.POD_CAVITY_OUT, -math.sqrt(P.TYRE_CLEAR_R ** 2 - zt ** 2), 0, zt, BIG)
+    s -= pod_envelope(-P.POD_WALL) & box(P.POD_CAVITY_IN, BIG, P.POD_REAR - 2 * P.POD_WALL, BIG, -BIG, P.POD_REAR_BOT)
     s -= room - box(0, BIG, -BIG, P.PLATE_Y, P.POD_SCREW_Z, BIG)
     s -= box(0, P.POD_CAVITY_IN + EPS, -P.END_Y, P.END_Y, -BIG, BIG)                      # tub end sits here
     s -= box(0, P.POD_CAVITY_OUT, -P.END_Y, P.END_Y, -BIG, -P.POD_SCREW_Z)
@@ -214,11 +281,11 @@ def pod():
             (P.FOOT_IN, -BIG), (0, -BIG)]
     cut = bd.extrude(bd.make_face(bd.Plane.XZ * bd.Polyline(*prof, close=True)), amount=BIG, both=True)
     s -= cut
-    s -= box(0, P.END_X, 0, BIG, P.ARM_Z[1], BIG)
+    s -= box(0, P.POD_CAVITY_IN, 0, BIG, P.ARM_Z[1], BIG) + box(0, P.POD_CAVITY_IN, 0, BIG, -BIG, P.ARM_Z[0])
     x0, x1, y = P.TONGUE
     fin = bd.make_face(bd.Plane.YZ * bd.Polyline((y, P.POD_TOP), (P.POD_FRONT + EPS, P.POD_TOP), (P.POD_FRONT + EPS, P.POD_BOT), (y, P.TONGUE_BEND), close=True))
     s += bd.Pos(x0, 0, 0) * bd.extrude(fin, dir=(1, 0, 0), amount=x1 - x0)
-    return one(s)
+    return round_inside(one(s), lambda e: True)
 
 
 PARTS = {"tub": tub, "deck": deck, "cap": cap, "blade": blade, "hub": hub, "tyre": tyre, "pod": pod}

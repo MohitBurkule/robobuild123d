@@ -18,7 +18,7 @@ HUB_IN = 46.7                   # hub boss starts just outside the tub wall
 SPOKES, SPOKE_HOLE_R, SPOKE_PCD_R = 5, 3.3, 8.2
 RIBS, RIB_R = 26, 0.8
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0  # 3 mm D shaft: flat 1.0 mm from the axis
-BORE_FIT = 0.05
+BORE_FIT = 0.03
 FLOOR_Z = -WHEEL_R
 
 # --- body heights
@@ -37,6 +37,8 @@ SHOULDER_X = 36.8
 FLANK = ((SHOULDER_X, END_Y), (SHOULDER_X, 32.8), (26.5, 45.2), (19.8, 54.0), (18.2, 61.6), (13.2, 64.2), (5.6, 62.8),
          (4.6, 67.4))
 OUTLINE_FILLET = 1.0
+RELIEF = (0.1, 0.65)            # how far a pocket's corner relief cuts into the x and y walls
+INNER_R = 1.05                  # inside corners of printed parts: no sharp notches
 
 # --- weapon motor bay
 BELL_R, BELL_GAP = 11.5, 1.2
@@ -47,7 +49,8 @@ SKIRT_R, SKIRT_BOT = 16.6, BODY_BOT - 2.4     # ring under the bulge that shield
 MOTOR_HALF = 9.25               # BE1806 body half length (base face to bell face)
 MOTOR_Z = DECK_TOP - MOTOR_HALF
 BELL_FACE = DECK_TOP - 2 * MOTOR_HALF
-LEAD_ANGLE, LEAD_W, LEAD_Z = 48.0, 7.0, 1.0   # phase leads leave the bay here, under the photo's deck slot
+LEAD_ANGLE, LEAD_W, LEAD_Z = 48.0, 7.0, 4.4   # phase leads leave the bay here, above the bell and under the photo's deck slot
+LEAD_R, LEAD_UP = 12.4, 8.45     # where the leads leave the stator base: radius, and height above the motor's middle
 
 # --- motor cap
 CAP_T = 2.7
@@ -58,21 +61,21 @@ STATOR_X, STATOR_Y = 8.0, 6.0   # BE1806 base cross: M2 on 16 and 12 mm
 
 # --- drive motors (BBB N10)
 GM_FACE = 11.25                 # gearbox face from the motor origin
-GM_BACK = 11.75                 # can back from the origin
+GM_BACK = 11.25                 # can back from the origin
 GM_HALF_W = 6.0
 GM_GAP = 0.15
 GM_X = END_X - WALL - GM_FACE - GM_GAP
 GM_BOSS_R = 2.3
-GM_STOP_T, GM_SLOT_W = 1.3, 8.4
+GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.5, 8.4, -1.0   # stop wall behind the can; the slot in it clears the solder tabs
 
 # --- screws
 M2_SELFTAP_LEN = 7.0            # depth of the M2 thread holes in the tub
 BOSS_R = 2.8
-DECK_X, DECK_Y = 42.8, 8.6      # screws at the four deck corners
-NOSE_SCREW = (19.6, -6.0)
+DECK_X, DECK_Y = 42.0, 8.05      # screws at the four deck corners
+NOSE_SCREW = (18.7, -6.0)
 STUD_Y, STUD_BOSS_R = 64.6, 3.8
-STUD_TAP_R, STUD_CLEAR_R = 1.25, 1.7
-STUD_LEN, STUD_HEAD_K, SKID_GAP, NUT_T = 30, 1.65, 0.0, 1.8
+STUD_LEN, STUD_SINK, NUT_T = 30, 2.2, 1.8     # M3 screw up through the rear skid foot; its head sits STUD_SINK inside the foot
+FOOT_R = 4.6                    # rear skid foot (hidden under the tail in every photo, so its shape is our choice)
 
 # --- electronics bays: centre x, y and size x, y
 BAT_AT, BAT_SIZE = (0.0, 49.4), (28.0, 18.0)
@@ -80,7 +83,7 @@ MAL_AT, MAL_SIZE = (16.0, 28.6), (23.0, 16.0)
 WESC_AT, WESC_SIZE = (-12.0, 26.0), (22.0, 11.0)
 SWITCH_AT, SWITCH_SIZE = (-32.9, 14.8 + 0.6), (3.8, 11.8)
 BAY_GAP, RIB_T, RIB_H = 0.2, 1.2, 3.0
-SLOT_L, SLOT_W = 7.4, 2.6       # switch slot in the deck
+SWITCH_FIT, SWITCH_SINK = 0.2, 0.4            # the switch body fills its deck slot, lever just below the deck face
 VENT_L, VENT_W, VENT_PCR = 6.0, 3.0, 16.2
 
 # --- blade
@@ -90,7 +93,7 @@ BLADE_HUB_R = 11.0
 BLADE_TOP = BELL_FACE
 BLADE_Z = BLADE_TOP - BLADE_T / 2
 BLADE_BOLT_PCR, BLADE_BOLT_HOLE = 4.5, 2.5
-SHAFT_CLEAR_R = 1.5
+SHAFT_CLEAR_R = 1.3
 BLADE_HOLE_PCR, BLADE_HOLE_R = 25.0, 2.8
 BLADE_FILLETS = (6.0, 4.0, 2.5, 1.5, 0.8)
 BLADE_REST = -38.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
@@ -106,7 +109,9 @@ POD_TOP, POD_BOT = 11.4, FLOOR_Z + 0.8
 POD_IN = 41.3
 POD_FRONT, POD_REAR = -22.3, 21.6
 POD_WALL = 1.8
+POD_REAR_BOT = -5.4             # square bottom edge of the rear wall
 POD_CLEAR = 1.0
+PLATE_EDGE_T = 1.2              # the top plate ends in a square edge this thick over the tyre
 TYRE_CLEAR_R = WHEEL_R + POD_CLEAR
 POD_CAVITY_IN, POD_CAVITY_OUT = END_X + 0.4, WHEEL_OUT + POD_CLEAR
 FOOT_IN = 44.6                  # pod foot below the blade notch
@@ -118,7 +123,8 @@ CREASE = ((61.8, -14.0, -1.5), (63.4, POD_REAR, 0.0))
 TOP_EDGE = (59.0, PLATE_Y, POD_TOP)
 LOW_EDGE = (60.0, -15.2, POD_BOT)
 CORNER = ((56.4, POD_FRONT), (58.7, -20.8), (60.0, -15.2))
-SIDE = ((POD_FRONT, POD_BOT), (POD_FRONT, POD_TOP), (6.0, POD_TOP), (POD_REAR, 5.6), (POD_REAR, -5.0), (13.0, -10.5),
+SIDE = ((POD_FRONT, POD_BOT), (POD_FRONT, POD_TOP), (6.0, POD_TOP), (POD_REAR, 5.6), (POD_REAR, POD_REAR_BOT), (13.0, -10.5),
         (-2.0, POD_BOT))         # side profile (y, z)
 POD_SCREW_X, POD_SCREW_Z = 44.0, 3.0
+ARM_SCREW_Z = -3.4              # passes under the deck screw
 ARM_Z = (-6.4, 5.6)
