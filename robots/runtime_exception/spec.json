@@ -852,7 +852,7 @@
   },
   {
    "id": "plough",
-   "kind": "wedge",
+   "kind": "other",
    "at": [
     0.0,
     0.0,
@@ -879,7 +879,7 @@
   },
   {
    "id": "top_sheet",
-   "kind": "armor",
+   "kind": "other",
    "at": [
     0.0,
     0.0,
@@ -952,7 +952,8 @@
     0.0,
     0.0
    ],
-   "retained": "velcro"
+   "retained": "pocket",
+   "retained_reason": "posts on four sides, soft block under the screwed plate presses on it"
   },
   {
    "id": "switch",
@@ -1035,6 +1036,34 @@
     "file": "src/build_runtime_exception.py",
     "params": {
      "part": "bat_pad"
+    }
+   }
+  },
+  {
+   "id": "esc_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "solid_fraction": 0.4,
+   "color": "#6a625b",
+   "retained": "adhesive",
+   "label": "soft TPU block under the plate, presses on the board",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "esc_pad"
     }
    }
   }
@@ -1222,7 +1251,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.0
-   }
+   },
+   "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
   },
   {
    "id": "scr_rear_r",
@@ -1440,7 +1470,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.0
-   }
+   },
+   "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
   },
   {
    "id": "scr_rear_l",
@@ -1848,7 +1879,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.5
-   }
+   },
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
   },
   {
    "id": "scr_switch_1",
@@ -1882,7 +1914,8 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.5
-   }
+   },
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
   }
  ],
  "wires": [
@@ -1892,7 +1925,24 @@
    "to": "switch.in",
    "kind": "power",
    "awg": 22,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     4.5,
+     23.6,
+     7.8
+    ],
+    [
+     4.0,
+     12.6,
+     7.8
+    ],
+    [
+     4.0,
+     0.6,
+     7.8
+    ]
+   ]
   },
   {
    "id": "w_sw_esc",
@@ -2184,6 +2234,18 @@
    "reason": "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled"
   },
   {
+   "a": "esc_pad",
+   "b": "plate",
+   "method": "glue",
+   "reason": "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled"
+  },
+  {
+   "a": "rx_esc",
+   "b": "plate",
+   "method": "interlock",
+   "reason": "the soft block under the screwed plate presses the board down between its posts"
+  },
+  {
    "a": "servo",
    "b": "tub",
    "method": "interlock",
@@ -2212,8 +2274,8 @@
   {
    "a": "rx_esc",
    "b": "tub",
-   "method": "velcro",
-   "reason": "3.5 g board on a hook-and-loop pad between four posts, as the pads in the photos"
+   "method": "interlock",
+   "reason": "board sits between four corner posts with 0.2 mm clearance on each side"
   }
  ],
  "allow_overlap": [

@@ -64,7 +64,8 @@ def build(setup):
                   P.PLATE_T + P.CAP_T, **later)
         gy, gz = P.GUARD_SIDE
         insert(f"ins_side_{s}", "tub", [sx * (P.TUB_HW - P.INSERT_L / 2), gy, gz], [0, 90, 0])
-        screw(f"scr_side_{s}", P.SCREW_L, [sx * P.BODY_HW, gy, gz], [-sx, 0, 0], ["guard"], f"ins_side_{s}", P.GUARD_T)
+        screw(f"scr_side_{s}", P.SCREW_L, [sx * P.BODY_HW, gy, gz], [-sx, 0, 0], ["guard"], f"ins_side_{s}", P.GUARD_T,
+              reason="the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face")
         gx, gz = P.GUARD_REAR
         insert(f"ins_rear_{s}", "tub", [sx * gx, P.TUB_REAR + P.INSERT_L / 2, gz], [90, 0, 0])
         screw(f"scr_rear_{s}", P.SCREW_L, [sx * gx, P.REAR_Y, gz], [0, 1, 0], ["guard"], f"ins_rear_{s}", P.GUARD_T)
@@ -121,11 +122,11 @@ def build(setup):
                 screw(f"scr_sheet_{s}{i}", P.SCREW_L, [sx * P.SHEET_ROW_X, y, P.RAIL_TOP + P.SHEET_T], DOWN, ["top_sheet"],
                       f"ins_sheet_{s}{i}", P.SHEET_T)
         if forks:
-            made(f"fork_{s}", "fork", **PC, process="laser", color=P.CLEAR, **moves, label="clear polycarbonate fork")
+            made(f"fork_{s}", "other", **PC, process="laser", color=P.CLEAR, **moves, label="clear polycarbonate fork")
     if not forks:
-        made("plough", "wedge", material="titanium", process="sheet_bent", color=P.METAL, **moves,
+        made("plough", "other", material="titanium", process="sheet_bent", color=P.METAL, **moves,
              label="1 mm titanium plough, two folds, 4 screws")
-        made("top_sheet", "armor", material="titanium", process="laser", color=P.METAL, **moves,
+        made("top_sheet", "other", material="titanium", process="laser", color=P.METAL, **moves,
              label="0.8 mm titanium sheet on the rails, 6 screws")
 
     # -------------------------------------------------------------------------------------------- bought parts
@@ -133,26 +134,34 @@ def build(setup):
          retained_reason="both ears sit in slotted posts, the screwed plate holds the case down")
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
          retained_reason="ribs on four sides, soft TPU block under the screwed plate presses on it")
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="velcro")
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
+         retained_reason="posts on four sides, soft block under the screwed plate presses on it")
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 180], tool_free=True, marked=True, label="POWER ON/OFF",
          off_dir=[-1, 0, 0], retained="screws")
     for i, sx in enumerate((1, -1)):
         x = P.SW_X + sx * P.SW_HOLE
         insert(f"ins_switch_{i}", "tub", [x, P.SW_Y, P.SW_SEAT + P.INSERT_L / 2])
-        screw(f"scr_switch_{i}", P.SCREW_L, [x, P.SW_Y, P.SW_SEAT - 0.5], UP, ["switch"], f"ins_switch_{i}", 0.5)
+        screw(f"scr_switch_{i}", P.SCREW_L, [x, P.SW_Y, P.SW_SEAT - 0.5], UP, ["switch"], f"ins_switch_{i}", 0.5,
+              reason="the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only")
     made("bat_pad", "other", material="tpu", process="fdm", print_orientation="+z", solid_fraction=0.4, color=P.FOAM, retained="adhesive",
          label="soft TPU block under the plate, presses on the pack")
     join("bat_pad", "plate", "glue", "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled")
+    made("esc_pad", "other", material="tpu", process="fdm", print_orientation="+z", solid_fraction=0.4, color=P.FOAM, retained="adhesive",
+         label="soft TPU block under the plate, presses on the board")
+    join("esc_pad", "plate", "glue", "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled")
+    join("rx_esc", "plate", "interlock", "the soft block under the screwed plate presses the board down between its posts")
     join("servo", "tub", "interlock", "both servo ears drop into slotted posts that take the push along X and Y", mechanical_key=True)
     join("servo", "plate", "interlock", "the screwed plate sits 0.2 mm over the servo case and stops it lifting", mechanical_key=True)
     join("battery", "tub", "interlock", "ribs on all four sides with 0.2 mm clearance hold the pack in X and Y")
     join("battery", "plate", "interlock", "the soft TPU block under the screwed plate presses on the pack and keeps it in its ribs")
-    join("rx_esc", "tub", "velcro", "3.5 g board on a hook-and-loop pad between four posts, as the pads in the photos")
+    join("rx_esc", "tub", "interlock", "board sits between four corner posts with 0.2 mm clearance on each side")
+
+    LANE, LANE_X = P.BAT_Z, P.BAT_X - P.BAT_L / 2 - 4.5            # lane between the battery wall and the horn
 
     def wire(wid, a, b, kind, awg, via=()):
         wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
 
-    wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
+    wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[P.BAT_X - P.BAT_L / 2 - 4, P.BAT_Y + P.BAT_W / 2 + 2, LANE], [LANE_X, P.BAT_Y, LANE], [LANE_X, P.SW_Y + 2, LANE]])
     wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
     wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
     wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
