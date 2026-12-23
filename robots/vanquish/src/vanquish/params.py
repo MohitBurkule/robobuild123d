@@ -23,7 +23,7 @@ AXIS_Y, AXIS_Z = 14.6, 41.0
 BELL_R = 11.5
 BODY_HALF = 9.25                  # CAT: motor face to face / 2
 BASE_T = 3.5                      # CAT: stator base
-BLADE_T = 4.0
+BLADE_T = 3.2                     # 1/8 in sheet; the photo gives 3 to 4
 BLADE_X0 = -BODY_HALF + 2.0       # bell stands 2 mm proud of the blade
 BLADE_X1 = BLADE_X0 + BLADE_T
 BASE_PCD = 12.0
@@ -80,12 +80,12 @@ MSHAFT = find(MOTOR_ID).shaft
 DSHAFT_R, FLAT_Z = MSHAFT["dia"] / 2, 1.0
 MOTOR_X = WHEEL_FACE - WALL - FIT - MSHAFT["at"][0]
 MOTOR_BACK = MOTOR_X - 12.75
-SLOT_HW = 1.9
+SLOT_HW = 2.2
 
 # ------------------------------------------------------------------------------------------------ rear beam: battery box, lap joint of the halves
 BAT_L, BAT_W, BAT_H = 36.0, 17.0, 11.0
 BAT_HX = BAT_L / 2 + FIT                          # end stops
-BAT_Y1 = -15.1                                    # front face of the pack, 3 mm behind the blade circle
+BAT_Y1 = -15.6                                    # front face of the pack, 3 mm behind the blade circle
 BAT_Y, BAT_Z = BAT_Y1 - BAT_W / 2, DECK_Z + FIT + BAT_H / 2
 LANE_T = 3.4                                      # wire lane behind the pack
 BOX_Y1 = BAT_Y1 + FIT + WALL
@@ -95,6 +95,8 @@ ROOF_Z1 = ROOF_Z0 + WALL
 LAP_Z = 8.8                                       # left half below, right half above
 LAP_GAP = 0.1
 LANE_RIB_X = 12.0
+LANE_X1 = 23.0                                    # the lane runs past the pack so wires can turn into the pods
+STOP_TOP = 8.0                                    # end stop between pack and motor; wires cross over it
 FLAP_Y = 0.6                                      # the two screw flanges reach forward to here
 FLAP_X0, FLAP_X1 = STRIP_X + GAP, BAT_HX
 FLAP_T = 2.8                                      # lower flange, heads sunk
@@ -103,16 +105,19 @@ SWEEP_R = 38.2                                    # blade circle plus running cl
 
 # ------------------------------------------------------------------------------------------------ right pod: weapon ESC, switch
 ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
-ESC_X, ESC_Y, ESC_Z = 31.2, -8.0, LID_Z0 - FIT - ESC_H / 2
-SW_X, SW_Y = 31.0, -7.6
+SW_X, SW_Y = 33.6, -11.0                          # lies along X behind the ESC
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS = 1.75, 0.5, 5.45, 5.75      # CAT, switch frame
 SW_L, SW_W, SW_BODY_L, SW_HOLE = 20.0, 5.8, 10.6, 7.5
 SW_Z = BELLY_Z + 0.6 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
+SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL           # front face of the switch pocket: the ESC stands against it
+ESC_X, ESC_Y, ESC_Z = 31.0, SW_FRONT + FIT + ESC_H / 2, DECK_Z + FIT + ESC_W / 2
+ESC_RIB_Z = 9.0
+STOP_RISE = 1.6                                   # low end stops, under the wire ends
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
-RX_X, RX_Y, RX_Z = 32.3, -6.6, DECK_Z + FIT + RX_H / 2
+RX_X, RX_Y, RX_Z = 31.2, -6.6, DECK_Z + FIT + RX_H / 2
 
 # ------------------------------------------------------------------------------------------------ fork plates
 FORK_T = 3.0
@@ -133,22 +138,23 @@ INSERT_R, INSERT_L = 1.45, 3.0
 BOSS = 3.0
 LID_FRONT = {"r": (47.3, -0.4), "l": (35.6, -0.4)}  # as in the photo, not mirrored
 LID_REAR = (33.0, REAR_Y - 2.4)
-LID_IN = (21.6, -11.4)
+LID_IN = (21.4, -11.4)
 HEAD_ROOM_R, HEAD_ROOM_T = 2.1, 1.5
-LID_SCREW_L, FORK_SCREW_L, BASE_SCREW_L, SWITCH_SCREW_L = 5.0, 7.0, 6.0, 6.0
-PHASE_HOLE = (8.6, 20.8)          # (y, z) where the weapon leads enter the right pod
+BASE_SINK = 2.0                   # cap heads sit flush in the motor mount
+LID_SCREW_L, FORK_SCREW_L, BASE_SCREW_L, SWITCH_SCREW_L = 5.0, 6.0, 6.0, 6.0
+PHASE_HOLE = (4.0, 10.5)          # (y, z) where the weapon leads enter the right pod
 PHASE_R = 2.2
 
 BLACK, STEEL, BRIGHT, WHITE, DARK = "#17191a", "#55595c", "#b9bec2", "#eef0ea", "#26292b"
 
 # ------------------------------------------------------------------------------------------------ blade outline
 # param: organic outline of the real blade traced through the solved camera, (y, z) from the axle; `HEEL` is hidden in the
-# photo and set so the blade balances
-EDGE = [(-10.6, 34.2), (5.8, 17.6), (10.4, 12.6), (13.5, 7.0), (14.5, 2.0), (14.0, -3.5), (15.0, -8.0), (19.4, -14.2)]
-BELLY = [(19.4, -14.2), (14.3, -20.0), (7.5, -23.6), (0.6, -25.0)]
-HEEL = [(0.6, -25.0), (-6.0, -21.5), (-11.6, -15.5), (-15.4, -8.0), (-16.6, 0.0), (-15.8, 6.0)]
-NAPE = [(-15.8, 6.0), (-13.4, 10.6), (-9.9, 15.0), (-9.6, 19.5), (-12.0, 24.6), (-16.4, 28.8)]
-TIP = [(-16.4, 28.8), (-17.6, 31.0), (-16.6, 33.0), (-13.7, 34.6), (-10.6, 34.2)]
+# photo and set, with a 0.56 mm shift of the trace, so the blade balances
+EDGE = [(-10.04, 34.2), (6.36, 17.6), (10.96, 12.6), (14.06, 7.0), (15.06, 2.0), (14.56, -3.5), (15.56, -8.0), (19.96, -14.2)]
+BELLY = [(19.96, -14.2), (14.86, -20.0), (8.06, -23.6), (1.16, -25.0)]
+HEEL = [(1.16, -25.0), (-6.61, -24.67), (-12.26, -15.7), (-12.74, -6.49), (-14.29, -0.5), (-12.94, 6.0)]
+NAPE = [(-12.94, 6.0), (-12.84, 10.6), (-9.34, 15.0), (-9.04, 19.5), (-11.44, 24.6), (-15.84, 28.8)]
+TIP = [(-15.84, 28.8), (-17.04, 31.0), (-16.04, 33.0), (-13.14, 34.6), (-10.04, 34.2)]
 # param: end
 
 
