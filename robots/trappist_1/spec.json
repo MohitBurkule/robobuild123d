@@ -441,7 +441,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    21.97,
+    21.69,
     25.6,
     7.7
    ],
@@ -531,7 +531,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    21.97,
+    21.69,
     -25.6,
     7.7
    ],
@@ -621,7 +621,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -21.97,
+    -21.69,
     25.6,
     7.7
    ],
@@ -711,7 +711,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -21.97,
+    -21.69,
     -25.6,
     7.7
    ],
@@ -748,8 +748,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -29.75,
-    -2.05,
+    -30.2,
+    -1.95,
     7.7
    ],
    "rot": [
@@ -765,8 +765,8 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    30.78,
-    -4.32,
+    31.2,
+    -2.35,
     5.2
    ],
    "rot": [
@@ -1039,7 +1039,7 @@
    "material": "steel",
    "at": [
     4.6,
-    -35.18,
+    -35.26,
     7.0
    ],
    "dir": [
@@ -1219,7 +1219,7 @@
    "material": "steel",
    "at": [
     -4.6,
-    -35.18,
+    -35.26,
     7.0
    ],
    "dir": [
@@ -1553,7 +1553,26 @@
    "to": "switch.in",
    "kind": "power",
    "awg": 22,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window",
+   "via": [
+    [
+     -18.1,
+     3.0,
+     3.6
+    ],
+    [
+     -18.1,
+     12.0,
+     3.6
+    ],
+    [
+     -9.0,
+     17.8,
+     4.5
+    ]
+   ]
   },
   {
    "id": "w_sw_esc",
@@ -1561,7 +1580,31 @@
    "to": "rx_esc.bat",
    "kind": "power",
    "awg": 22,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window",
+   "via": [
+    [
+     13.0,
+     17.4,
+     6.0
+    ],
+    [
+     21.0,
+     14.5,
+     8.8
+    ],
+    [
+     28.0,
+     9.0,
+     10.4
+    ],
+    [
+     31.0,
+     -9.0,
+     10.4
+    ]
+   ]
   },
   {
    "id": "w_m_lf",
@@ -1569,7 +1612,9 @@
    "to": "motor_lf.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window"
   },
   {
    "id": "w_m_lb",
@@ -1585,7 +1630,26 @@
    "to": "motor_rf.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window",
+   "via": [
+    [
+     24.5,
+     -8.0,
+     10.2
+    ],
+    [
+     23.0,
+     11.0,
+     10.2
+    ],
+    [
+     13.5,
+     17.6,
+     7.0
+    ]
+   ]
   },
   {
    "id": "w_m_rb",
@@ -1601,7 +1665,9 @@
    "to": "servo.signal",
    "kind": "signal",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window"
   }
  ],
  "connections": [

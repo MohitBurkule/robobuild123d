@@ -251,12 +251,15 @@ def bays():
     ex0, ex1 = P.ESC_X - P.ESC_W / 2 - P.POCKET, P.ESC_X + P.ESC_W / 2 + P.POCKET
     ey1 = P.ESC_Y + P.ESC_L / 2 + P.POCKET
     clip = P.ESC_Z + P.ESC_H / 2
-    out += post(ex0 - P.SKIN, ex0, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, clip)
-    out += post(P.ESC_X, ex1 + P.EPS, ey1, ey1 + P.SKIN, P.REST_Z)     # full height: shades the board from the wheel notch
+    out += post(ex0 - P.SKIN, ex0, P.ESC_Y, P.ESC_Y + P.ESC_L / 2 + P.POCKET, clip)
+    out += post(ex1 - P.WALL, ex1 + P.EPS, ey1, ey1 + P.SKIN, P.REST_Z)     # full height: shades the board from the wheel notch
     out += post(P.POST_X0, P.POST_X1 - P.FIT, P.PIVOT_Y - P.POST_HY, P.PIVOT_Y + P.POST_HY, P.REST_Z)
     sy = P.SW_W / 2 + P.POCKET                          # (the front motors' stops close the switch cradle left and right)
     for s in (1, -1):
         out += post(P.SW_X - P.SKIN, P.SW_X + P.SKIN, P.SW_Y + s * sy, P.SW_Y + s * (sy + P.SKIN), P.SW_Z)
+    out += post(ex1 - P.WALL, ex1 + P.EPS, P.BAY_Y0, P.BAY_Y0 + P.SKIN, P.REST_Z)          # and the same behind it
+    # sills between the rear motors' ribs and the rear columns: no way in for a tooth from the wheel wells
+    out += both(span(P.BULK_X1 - P.EPS, ex1 + P.EPS, P.BAY_Y0 - P.FLOOR_T, P.BAY_Y0, P.BELLY_Z, P.DECK_Z + P.WALL))
     return out
 
 
@@ -277,7 +280,7 @@ def tub():
     body = floor() + both(half) + servo_seat() + bays()
     fx, fy = P.FLOOR_SCREW
     body += both(post(fx - P.PAD_HW, fx + P.PAD_HW, P.END_Y, P.PAD_Y1, P.LIP_TOP))
-    body += post(-P.BULK_X1, P.BULK_X1, P.END_Y, P.FRONT_Y, P.REST_Z)
+    body += post(-P.BULK_X1, P.BULK_X1, P.END_Y, P.FRONT_Y, P.REST_Z - P.BLEND_UP)    # clear of the rounded corner under the deck
     body += post(-P.BULK_X1, P.BULK_X1, -P.END_Y, P.REAR_Y, P.REST_Z)
     hw, deep = P.PANEL_POST
     body += post(-hw, hw, P.REAR_Y, P.REAR_Y + deep, P.PLATE_Z0 - P.TONGUE_T - 2 * P.FIT)
@@ -313,8 +316,8 @@ def deck():
     """Black print: front bar behind the wedge, infill of the plate's cut-out round the servo, strap over the servo."""
     g = P.DECK_FIT
     flare = P.CUT_HW + P.HORN_FRONT + g - P.CUT_F
-    right = [(P.CUT_HW - g, P.CUT_R + g), (P.CUT_HW - g, P.CUT_F + g / 2), (flare - g, P.HORN_FRONT + g), (P.BAR_HW, P.HORN_FRONT + g),
-             (P.BAR_HW, P.BAR_Y0 + 2 * P.SKIN)]
+    right = [(P.CUT_HW - g, P.CUT_R + P.TONGUE_FIT + P.SKIN), (P.CUT_HW - g, P.CUT_F + g / 2), (flare - g, P.HORN_FRONT + g), (P.DECK_HW, P.HORN_FRONT + g),
+             (P.DECK_HW, P.END_Y - g), (P.BAR_HW, P.RED_Y - g), (P.BAR_HW, P.BAR_Y0 + 2 * P.SKIN)]
     body = outline(flip(right), P.PLATE_Z0 + P.FIT / 2, P.TOP_Z)
     body -= span(P.OPEN_X0, P.OPEN_X1, P.OPEN_Y0, P.OPEN_Y1, 0, P.TOP_Z + P.EPS)
     # strap over the rear of the servo, standing on the rear of the deck
@@ -324,14 +327,14 @@ def deck():
     # tongue under the carbon plate
     z1 = P.PLATE_Z0 - P.FIT
     body += span(-P.TONGUE_HW, P.TONGUE_HW, P.TONGUE_Y, P.CUT_R + P.WALL, z1 - P.TONGUE_T, z1)
-    body += span(-P.TONGUE_HW, P.TONGUE_HW, P.CUT_R + g, P.CUT_R + P.WALL, z1 - P.TONGUE_T, P.TOP_Z)
+    body += span(-P.TONGUE_HW, P.TONGUE_HW, P.CUT_R + P.TONGUE_FIT, P.CUT_R + P.WALL, z1 - P.TONGUE_T, P.TOP_Z)
     # front bar: hollow from below between the screw bosses
     z0 = P.DECK_Z + P.FIT / 3
     bar = under_wedge(P.BAR_NOSE, -P.BAR_HW, P.BAR_HW, z0=z0, y0=P.BAR_Y0)
-    foot = [e for e in bar.edges() if abs(e.center().Z - z0) < P.FIT and e.center().Y < P.BAR_NOSE - P.FIT]
+    foot = [e for e in bar.edges() if (abs(e.center().Z - z0) < P.FIT or upright(e)) and e.center().Y < P.BAR_NOSE - P.FIT]
     bar = bar.solids()[0].chamfer(P.BLEND_UP, None, foot)   # clears the rounded corners of the tub
     fx, room = P.FLOOR_SCREW[0], P.BLEND_UP
-    sink = span(fx - P.PAD_HW - room, fx + P.PAD_HW + room, P.FRONT_Y - P.WALL, P.PAD_Y1 + room, 0, P.LIP_TOP + P.FIT / 3)
+    sink = span(fx - P.PAD_HW - room, fx + P.PAD_HW + room, P.FRONT_Y - P.WALL, P.PAD_Y1 + room, 0, P.LIP_TOP + P.DECK_FIT)
     y0, y1, y2 = P.BAR_Y0 + P.BAR_SKIN, P.SLOPE_Y + P.BAR_SKIN / 2, P.BAR_NOSE - P.BAR_SKIN
     z1, z2 = (slope - P.BAR_SKIN / P.C for slope in (P.slope_z(y1), P.slope_z(y2)))
     cell = side_profile([(y0, 0), (y0, z1), (y1, z1), (y2, z2), (y2, 0)], P.BOSS_R, fx - P.BOSS_R)
@@ -465,7 +468,7 @@ def tyre():
 def corner_pad():
     """Soft L-shaped pad over the pack's front corner, where the carbon's wheel notch would leave it open."""
     y1, z0 = P.BAT_Y + P.BAT_L / 2 + P.FIT, P.BAT_Z + P.BAT_H / 2 + P.FIT / 3
-    top = span(P.PAD_X0, P.PAD_X1, P.WING_F + P.FIT, y1 + P.PAD_T, z0, z0 + P.PAD_T)
+    top = span(P.PAD_X0, P.PAD_X1, P.WING_F + P.GAP, y1 + P.PAD_T, z0, z0 + P.PAD_T)
     body = one(top + span(P.PAD_X0, P.PAD_X1, y1, y1 + P.PAD_T, P.AXLE_Z, z0 + P.PAD_T))
     return one(body.fillet(P.BLEND_LOW, concave(body)[1]))
 
