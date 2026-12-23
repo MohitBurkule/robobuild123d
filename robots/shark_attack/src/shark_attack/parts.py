@@ -100,11 +100,18 @@ def seat_depth(i):
     return P.STACK if i % 2 else P.PLATE_T
 
 
-def nose_boss(i, x, z):
-    """Boss behind the plate for one plate screw."""
-    d = seat_depth(i)
-    boss = rod((x, *P.plate(z, d)), P.PLATE_IN, P.BOSS_R if i % 2 else P.UPPER_PAD_R, P.INSERT_L + P.BOSS_END)
-    return boss if i % 2 else boss + (rod((x, *P.plate(z, P.STACK)), P.PLATE_IN, P.BOSS_R, P.INSERT_L + P.BOSS_END - P.COMB_T))
+def nose_blocks():
+    """One block behind the nose wall on each side that takes both plate screws' inserts."""
+    x, (upper, lower), r = P.PLATE_SCREWS[0][0], [z for _, z in P.PLATE_SCREWS], P.BOSS_R
+    d0, d1 = P.STACK, P.STACK + P.INSERT_L + P.BOSS_END
+    top = upper + r * math.sin(P.SLOPE)
+    return both(prism([P.plate(-P.BIG_Z, d0), P.plate(top, d0), P.plate(top, d1), P.plate(-P.BIG_Z, d1)], x - r, x + r))
+
+
+def nose_pads():
+    """Pads through the comb's layer under the upper plate screws."""
+    x, z = P.PLATE_SCREWS[0]
+    return both(rod((x, *P.plate(z, P.PLATE_T)), P.PLATE_IN, P.UPPER_PAD_R, P.COMB_T + P.FUSE))
 
 
 def posts():
@@ -116,11 +123,11 @@ def posts():
         t += box(x - r, x + r, y - r, y + r, z0, P.DECK_Z)
     for _, y, z in panel_screws(1):
         t += both(box(P.TUB_X - P.WALL - P.INSERT_L - P.TIP_WALL, P.TUB_X, y - r, y + r, z0, z + r))
-    ex = P.SERVO_X + P.EAR_X0
-    for (_, zz), s, length in zip(servo_screws(), (-1, 1), P.EAR_POST_L):
+    ex, length = P.SERVO_X + P.EAR_X1, P.EAR_POST_L
+    for (_, zz), s in zip(servo_screws(), (-1, 1)):
         face = P.SERVO_Y + s * (P.SERVO_L / 2 + P.GAP / 2)
-        y0, y1 = sorted((face, face + s * length))
-        t += box(ex - P.EAR_POST, ex, y0, y1, z0, zz + P.SERVO_W / 2)
+        y0, y1 = (face, BIG) if s > 0 else (face - length, face)      # the front one grows out of the nose wall
+        t += box(ex, ex + P.EAR_POST, y0, y1, z0, zz + P.BOSS_R)
     return t
 
 
@@ -138,7 +145,7 @@ def cradle():
     back, face = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.MOTOR_FACE_X
     y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP / 2, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP / 2
     end = face + P.SNUG + P.NECK_T
-    c = box(back, end, y0 - P.RIB, y0, zb, zt)
+    c = box(back - P.RIB / 2, end, y0 - P.RIB, y0, zb, zt)
     c += box(face - P.CRADLE_FRONT, end, y1, y1 + P.CRADLE_RIB, zb, zt)
     c += box(face + P.SNUG, end, y0 - P.FUSE, y1 + P.FUSE, zb, zt - P.SHAFT_D)
     for x in P.SADDLES:
@@ -151,8 +158,9 @@ def servo_room():
     l, w, g = P.SERVO_L / 2, P.SERVO_W / 2, P.GAP / 2
     y, z = P.SERVO_Y, P.AXIS_Z
     room = box(P.SERVO_X - P.SERVO_H / 2 - g, P.SERVO_TOP_X, y - l - g, y + l + g, P.FLOOR_Z, z + w + g)
-    ears = P.EAR_PITCH + P.EAR_POST_L[0] / 2 + g
-    return room + box(P.SERVO_X + P.EAR_X0, P.SERVO_X + P.EAR_X1 + P.RUN, y - ears, y + ears, P.FLOOR_Z, z + w + g)
+    ears = P.EAR_PITCH + P.EAR_POST_L / 2 + g
+    slot = box(P.SERVO_X + P.EAR_X0 - P.RUN, P.SERVO_X + P.EAR_X1, y - ears, y + ears, P.FLOOR_Z, z + w + g + P.FIL)
+    return room + bd.fillet(slot.edges().filter_by(bd.Axis.X), P.FIL)
 
 
 def battery_fence():
@@ -164,39 +172,46 @@ def battery_fence():
     return f + box(x1, x1 + g, P.FENCE_Y0, y1, zb, zt) + box(x0 - g, x1 + g, y1, y1 + g, zb, zt)
 
 
+def level(z, depth):
+    """Point `depth` behind the plate face at world height z."""
+    return P.plate(z - depth * P.PLATE_IN[2], depth)
+
+
 def tang(grow=0.0):
     """Tail of a barbed fork behind the plate: taller than the plate's slot, so the plate locks it in."""
     d0, d1, t = P.PLATE_T + P.SNUG - grow, P.PLATE_T + P.TANG_D + grow, P.BARB_T / 2 + grow
     z0, z1 = P.TANG_Z[0] - grow, P.TANG_Z[1] + grow
-    return prism([P.plate(z1, d0), P.plate(z0, d0), P.plate(z0, d1), P.plate(z1, d1)], P.BARB_X - t, P.BARB_X + t)
+    return prism([P.plate(z1, d0), level(z0, d0), level(z0, d1), P.plate(z1, d1)], P.BARB_X - t, P.BARB_X + t)
 
 
 def tub():
     z0, zf, top = P.BELLY_Z, P.FLOOR_Z, P.TUB_TOP
-    t = hull(z0, top) & behind_nose(P.STACK)
+    t = hull(z0, top, level(z0, P.STACK)[0] - P.BLUNT) & behind_nose(P.STACK)
     t -= plan(outline(P.WALL), zf, top + 1) & behind_nose(P.STACK + P.NOSE_T)
     inside = plan(outline(P.WALL / 2), z0, top) & behind_nose(P.STACK + P.NOSE_T / 2)
-    t += posts() & inside
+    t += (posts() + nose_blocks()) & inside
     # notch at the front, arm channel at the rear
     t -= box(-P.NOTCH[1], P.NOTCH[1], P.AXIS_Y - P.KNUCKLE_R, BIG, P.NOTCH[2], BIG)
     slack = P.CHANNEL_X + P.HUMP_T
-    t -= box(-slack, slack, -BIG, P.BRIDGE[1], P.BRIDGE[2], BIG)
+    t -= box(-slack, slack, -BIG, P.BRIDGE[0] + P.GAP, P.BRIDGE[1] - P.GAP, BIG)
     t = soften(t + arm_post(), P.FIL)
     t += both(cradle()) + battery_fence()
+    y = P.DECK_SCREWS[0][1] + P.BOSS_R
+    t = soften(t, P.FIL, lambda p: p.Y < y + P.SNUG and p.Z > zf + P.SNUG)        # rear posts against the cradles
     l, w = P.SW_L / 2 + P.SNUG, P.SW_W / 2 + P.SNUG
     pad = box(-l - 1, l + 1, -w - 1, w + 1, zf - P.FUSE, zf + P.SW_LIFT + 2) - box(-l, l, -w, w, zf + P.SW_LIFT, BIG)
     slot = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, zf + P.SW_LIFT + 1)
+    slot += [bd.Pos(s * (P.SW_L - P.SW_END[0]) / 2, 0) * box(-P.SW_END[0] / 2 - P.SNUG, P.SW_END[0] / 2 + P.SNUG, -P.SW_END[1] / 2, P.SW_END[1] / 2, 0, zf + P.SW_LIFT + 1) for s in (1, -1)]
     here = bd.Pos(P.SW_X, P.SW_Y, 0)
     t = t + here * pad - here * slot
-    for i, (x, (_, z)) in enumerate(plate_screws()):
-        t += nose_boss(i, x, z)
+    t += nose_pads()
     # pockets for the barbed forks' tangs
     t += both(tang(P.RIB)) & behind_nose(P.STACK) & plan(outline(), z0, top)
     t -= both(tang(P.SNUG))
     # openings: wheels, servo and its gear sector
     half = P.WHEEL_W / 2 + P.RUN
     t -= both(box(P.WHEEL_X - half, P.WHEEL_X + half, P.WHEEL_Y - P.WELL, P.WHEEL_Y + P.WELL, 0, zf + P.FUSE))
-    t -= x_rod(P.SERVO_TOP_X, P.ARM_MID_X - P.POST_W / 2, (P.AXIS_Y, P.AXIS_Z), P.MODULE * (P.Z_SERVO / 2 + 1) + P.RUN) & box(-BIG, BIG, -BIG, BIG, zf, BIG)
+    t -= x_rod(P.SECTOR_X[0] - P.RUN / 2, P.ARM_MID_X - P.POST_W / 2, (P.AXIS_Y, P.AXIS_Z), P.MODULE * (P.Z_SERVO / 2 + 1) + P.RUN) & box(-BIG, BIG, -BIG, BIG, zf, BIG)
     t -= servo_room()
     for i, (x, yz) in enumerate(plate_screws()):
         t -= bore((x, *P.plate(yz[1], seat_depth(i))), P.PLATE_IN)
@@ -206,9 +221,10 @@ def tub():
         t -= bore((x, y, P.DECK_Z), DOWN)
     for _, y, z in panel_screws(1):
         t -= both(bore((P.TUB_X, y, z), (-1, 0, 0)))
-    ex = P.SERVO_X + P.EAR_X0
+    ex = P.SERVO_X + P.EAR_X1
     for yz in servo_screws():
-        t -= x_rod(ex - P.EAR_POST - 1, ex + 1, yz, P.TAP_D / 2)
+        t -= x_rod(ex - 1, ex + P.EAR_POST + 1, yz, P.TAP_D / 2)
+    t -= x_rod(P.SERVO_TOP_X, P.FOOT_X + 1, (P.AXIS_Y, P.AXIS_Z), P.DRIVER_R)
     return t - x_rod(P.ARM_MID_X - P.POST_W, P.ARM_MID_X + P.POST_W, P.HINGE, P.PIN_D / 2 - P.PRESS)
 
 
@@ -217,16 +233,20 @@ def deck():
     z0, z1, r = P.DECK_Z, P.DECK_Z + P.DECK_T, P.BOSS_R
     reach, half = P.MOTOR_FACE_X - 1, P.MOTOR_W / 2
     rear = P.WHEEL_Y - half + 1
-    d = box(-reach, reach, rear, P.WHEEL_Y + half, z0, z1)
-    d += box(-P.DECK_NECK, P.DECK_NECK, rear, P.DECK_SCREWS[2][1] + r, z0, z1)
+    d = box(-reach, reach, rear, P.WHEEL_Y + half + 1, z0, z1)
     for x, y in P.DECK_SCREWS[:2]:
         d += box(x - r, x + r, y - r, rear + 1, z0, z1)
-    x, y = P.DECK_SCREWS[3]
-    x0, x1 = P.BAT_X - P.BAT_W / 3, P.BAT_X + P.BAT_W / 4
-    d += box(x0, x1, rear, y + r, z0, z1) + box(x0, x + r, y - r, y + r, z0, z1)
+    (lx, ly), (rx, ry) = P.DECK_SCREWS[2:]
+    # left: carries the ESC, with a wall towards the open side of the hump; right: covers the battery
+    front = P.ESC_Y + P.ESC_L / 2 + 1
+    d += box(lx + r, -P.CURTAIN_X, rear, front, z0, z1) + box(lx - r, lx + r + 1, ly - r, ly + r, z0, z1)
+    d += box(-P.CURTAIN_X - P.CURTAIN_T, -P.CURTAIN_X, rear, front, z0, P.CURTAIN_Z)
+    d += box(P.DECK_RIGHT_X, rx - r, rear, P.DECK_RIGHT_Y, z0, z1) + box(rx - r - 1, rx + r, ry - r, ry + r, z0, z1)
     d = soften(d, P.FIL)
-    for yy in (P.BAT_Y - P.BAT_L / 4, y):          # pads that reach down to the pack
-        d += box(x0 + 1, x1 - 1, yy - 1, yy + 1, P.FLOOR_Z + P.BAT_H + P.SNUG, z0 + P.FUSE)
+    for yy in (P.BAT_Y - P.BAT_L / 4, P.BAT_Y + P.BAT_L / 4):          # pads that reach down to the pack
+        d += box(P.BAT_X - P.BAT_W / 4, P.BAT_X + P.BAT_W / 3, yy - 1, yy + 1, P.FLOOR_Z + P.BAT_H + P.SNUG, z0 + P.FUSE)
+    top = P.AXLE_Z + P.MOTOR_H / 2 + P.SNUG
+    d += both(box(P.MOTOR_X, reach, -half / 2, half / 2, top, z0 + P.FUSE))          # and onto the gearboxes
     for x, y in P.DECK_SCREWS:
         d -= rod((x, y, z1), DOWN, P.CLEAR_D / 2, P.DECK_T + 1, back=1)
     return d
@@ -253,9 +273,10 @@ def lid():
     hollow = hump(t) - box(0, BIG, -BIG, BIG, roof, BIG)
     solid -= both(hollow + box(xi - 1, xi + 1, P.HUMP_Y[1] + t, P.HUMP_Y[2] - t, z0 - 1, roof))
     # strip under the arm joins the two halves and is the arm's rest
-    y0, y1, b0, b1 = P.BRIDGE
+    y0, (y1, b0, b1) = -BIG, P.BRIDGE
     join = box(-xi, xi, y0, y1, b0, b1) + both(box(xi - t, xi, y0, y1, b0, z1) + box(xi - P.FUSE, xi + t, y0, y1, z0, z1))
     join += box(P.ARM_MID_X - P.REST_W, P.ARM_MID_X + P.REST_W, y0, y1, b1 - P.FUSE, P.CHEEK_LOW - P.SNUG)
+    join -= box(P.ARM_MID_X - P.SLOT_W, P.ARM_MID_X + P.SLOT_W, y0 - 1, y1 + 1, b1, BIG)     # the blade reaches below the arm
     solid += join & plan(outline(), 0, BIG)
     solid = soften(solid, P.FIL)
     for x, y, z in lid_screws():
@@ -264,23 +285,31 @@ def lid():
 
 
 # ------------------------------------------------------------------------------------------------- front plate
+def slot(x, w, z, r):
+    """Cutter for a slot of width w from the plate's lower edge up to height z on its face, square to the plate."""
+    sk = bd.Pos(x, 0) * bd.Rectangle(w, BIG, align=(C, bd.Align.MAX))
+    sk = bd.fillet(sk.vertices().group_by(bd.Axis.Y)[-1], r)
+    return bd.Plane(origin=(0, *P.plate(z)), x_dir=(1, 0, 0), z_dir=P.PLATE_IN) * bd.extrude(sk, amount=P.STACK, both=True)
+
+
 def plate(barbs=False):
     (xb, _, zb), (xt, _, zt) = P.PLATE_BOT, P.PLATE_TOP
     thick = P.PLATE_T / math.sin(P.SLOPE)
-    (yb, _), (yt, _) = P.plate(zb), P.plate(zt)
-    band = prism([(yb, zb), (yt, zt), (yt - thick, zt), (yb - thick, zb)], -BIG, BIG)
+    (yb, _), (yt, _), c = P.plate(zb), P.plate(zt), P.BLUNT
+    rise = c * math.tan(P.SLOPE)
+    band = prism([(yb - c, zb), (yb - c, zb + rise), (yt, zt), (yt - thick + c, zt), (yt - thick + c, zt - rise), (yb - thick, zb)], -BIG, BIG)
     wt, wb, zn = P.NOTCH
     right = [(xb, zb), (xt, zt), (wt, zt), (wb, zn)]
     front = bd.Plane.XZ * bd.make_face(bd.Polyline(*right, *[(-x, z) for x, z in reversed(right)], close=True))
     p = band & bd.extrude(front, amount=BIG, both=True)
     if barbs:
         t = P.BARB_T / 2 + P.SNUG
-        p -= both(box(P.BARB_X - t, P.BARB_X + t, 0, BIG, -1, P.BARB_SLOT_Z))
+        p -= both(slot(P.BARB_X, 2 * t, P.BARB_SLOT_Z, t - P.SNUG / 10))
         pads = [(q, P.BOSS_R - P.GAP) for q in plate_screws()[1::2]]    # stand-offs take the place of the comb sheet
     else:
         w = P.TINE_W / 2 + P.GAP
         for x in P.TINE_X:
-            p -= both(box(x - w, x + w, 0, BIG, -1, P.TINE_SLOT_Z))
+            p -= both(slot(x, 2 * w, P.TINE_SLOT_Z, P.FIL))
         pads = []
     for (x, (_, z)), r in pads:
         p += rod((x, *P.plate(z, P.PLATE_T - P.FUSE)), P.PLATE_IN, r, P.COMB_T + P.FUSE)
@@ -308,15 +337,15 @@ def comb():
     knee = (y, tip[1] + tine * (tip[0] - y))
     face = sheet([(0, *top), (0, *knee), (0, *tip)], P.COMB_T, P.BEND_R, (0, 0, 0))
     solid = bd.extrude(face, amount=BIG / 2, dir=(1, 0, 0), both=True)
-    half, edge = P.TINE_X[1] + P.TINE_W / 2 - P.FUSE, knee[0] - P.BAND_BACK
-    band = edge - P.COMB_BAND * math.cos(P.SLOPE)
-    sk = bd.Pos(0, (edge + band) / 2) * bd.Rectangle(2 * half, edge - band)
+    half, edge, band = P.TINE_X[1] + P.TINE_W / 2 - P.FUSE, P.BAND_BACK, P.BAND_BACK + P.COMB_BAND
+    # outline of the band, drawn in the plane of the plate with its origin on the knee
+    sk = bd.Pos(0, (edge + band) / 2) * bd.Rectangle(2 * half, band - edge)
     for x in (*P.TINE_X, *(-a for a in P.TINE_X)):
-        sk += bd.Pos(x, band + 1) * bd.Rectangle(P.TINE_W - 2 * P.SNUG, BIG, align=(C, LOW))
+        sk += bd.Pos(x, edge + 1) * bd.Rectangle(P.TINE_W - 2 * P.SNUG, BIG, align=(C, bd.Align.MAX))
     for s in (1, -1):
-        sk += bd.Pos(s * P.PLATE_SCREWS[1][0], band + 1) * bd.Rectangle(P.COMB_TAB_W, BIG, align=(C, bd.Align.MAX))
+        sk += bd.Pos(s * P.PLATE_SCREWS[1][0], band - 1) * bd.Rectangle(P.COMB_TAB_W, BIG, align=(C, LOW))
     corners = [v for v in sk.vertices() if min(abs(v.Y - edge), abs(v.Y - band)) < P.SNUG and abs(v.X) < half - 1]
-    solid &= bd.extrude(bd.fillet(corners, P.COMB_FIL), amount=BIG, both=True)
+    solid &= bd.Plane(origin=(0, *knee), x_dir=(1, 0, 0), z_dir=P.PLATE_IN) * bd.extrude(bd.fillet(corners, P.COMB_FIL), amount=BIG, both=True)
     for x, yz in plate_screws()[1::2]:
         solid -= rod((x, *yz), P.PLATE_IN, P.CLEAR_D / 2, P.STACK + 1, back=1)
     return solid
@@ -334,7 +363,7 @@ def barb(side):
     x0, x1 = P.BARB_X - t, P.BARB_X + t
     foot = P.BARB_FOOT_Z
     b = prism(barb_outline(), x0, x1) + tang()
-    b += prism([P.plate(slot), P.plate(high[1] + 1), high, low, P.plate(foot), P.plate(foot, back), P.plate(slot, back)], x0, x1)
+    b += prism([P.plate(slot), P.plate(high[1] + 1), high, low, P.plate(foot), level(foot, back), P.plate(slot, back)], x0, x1)
     b = soften(b, P.BARB_FIL)
     return b if side > 0 else bd.mirror(b, bd.Plane.YZ)
 
@@ -372,16 +401,16 @@ def servo_gear():
     n, (d0, d1) = P.Z_SERVO, P.SECTOR_DEG
     turns = [math.radians(up + d0 + (d1 - d0) * i / n) for i in range(n + 1)]
     fan = prism([yz] + [(yz[0] + P.FAN_R * math.cos(a), yz[1] + P.FAN_R * math.sin(a)) for a in turns], x0, x1)
-    g = (x_gear(n, x0, x1, yz, up) & fan) + x_rod(x0, x1, yz, P.HUB_R)
-    g += x_rod(P.SERVO_TOP_X + P.SHAFT_FIT, x0 + P.FUSE, yz, P.HUB_R)
+    web = fan & x_rod(x0, x1, yz, P.MODULE * (n / 2 - gears.DEDENDUM))
+    g = soften(web + x_rod(P.SERVO_TOP_X + P.SHAFT_FIT, x1, yz, P.HUB_R), P.FIL) + (x_gear(n, x0, x1, yz, up) & fan)
     g -= x_rod(x1 - P.HEAD_SINK, x1 + 1, yz, P.BTN_D / 2 + P.HEAD_ROOM / 2)
     return g - x_rod(P.SERVO_TOP_X - 1, x1 + 1, yz, P.CLEAR_D / 2)
 
 
 def arm():
     (hy, hz), (my, _), (ry, _), x, k = P.HINGE, P.MID, P.REAR, P.ARM_X, P.KNUCKLE_R
-    a = prism([(hy, hz + k - P.SNUG), (hy - k, P.ARM_TOP), (my + P.MID_R, P.ARM_TOP), (my, P.CHEEK_TOP), (ry, P.CHEEK_TOP),
-               (ry, P.CHEEK_LOW), (my, P.CHEEK_LOW), (my + P.MID_R, P.ARM_LOW), (hy - k, P.ARM_LOW), (hy, hz - P.WEB)], -x, x)
+    a = prism([(hy, hz + k - P.SNUG), (hy - k, P.ARM_TOP), (my, P.ARM_TOP), (my, P.CHEEK_TOP), (ry, P.CHEEK_TOP),
+               (ry, P.CHEEK_LOW), (my, P.CHEEK_LOW), (my, P.ARM_LOW), (hy - k, P.ARM_LOW), (hy, hz - P.WEB)], -x, x)
     a += x_rod(-x, x, P.MID, P.MID_R) + x_rod(-x, x, P.REAR, P.REAR_R) + x_rod(-x, x, P.HINGE, k)
     w = P.POST_W / 2 + P.SIDE_PLAY
     a -= x_rod(-w, w, P.HINGE, k + P.RUN)
@@ -393,6 +422,8 @@ def arm():
     a -= box(-x - 1, -w + P.SNUG, hy - P.GEAR_FACE, hy + BIG, 0, BIG) - x_rod(-x - 1, 0, P.HINGE, root)
     a = soften(a, P.FIL)
     a += x_gear(P.Z_ARM, -x, -w, P.HINGE, mesh_deg(), gap=True)
+    # behind the pivot no tooth ever meshes: solid up to the tooth tips
+    a += x_rod(-x, -w, P.HINGE, P.MODULE * (P.Z_ARM / 2 + 1)) & box(-BIG, BIG, 0, hy - P.GEAR_FACE + P.SNUG, 0, BIG)
     a -= x_rod(-x - 1, x + 1, P.HINGE, P.PIN_D / 2 + P.PIN_PLAY)
     for yz in (P.MID, P.REAR):
         a -= x_rod(0, x + 1, yz, P.CLEAR_D / 2) + x_rod(-x - 1, 0, yz, P.BORE_D / 2)
@@ -403,10 +434,10 @@ def arm():
 def blade():
     """Fin blade: clear polycarbonate (aws72 / aws74) or a blue print (aws76), same outline."""
     back = [(-28.2, 40.4), (-31.6, 38.9), (-34.4, 35.2), (-35.4, 30.5), (-34.6, 25.5), (-31.4, 21.6)]
-    front = [(-24.0, 24.2), (-0.2, 24.2), (-0.2, 26.6), (-3.6, 28.2), (-9.0, 27.0), (-13.5, 28.3), (-20.0, 27.6), (-25.4, 28.6), (-26.6, 40.2)]
+    front = [(-21.0, 22.0), (-0.2, 22.2), (-0.2, 28.2), (-3.6, 29.3), (-7.0, 28.6), (-9.0, 27.0), (-13.5, 28.3), (-20.0, 27.6), (-25.4, 28.6), (-26.6, 40.2)]
     wire = bd.Spline(*[(0, *p) for p in back]) + bd.Polyline((0, *back[-1]), *[(0, *p) for p in front], (0, *back[0]))
     face = bd.make_face(wire)
-    dips = [front[i] for i in (0, 4, 6, 7)]
+    dips = [front[i] for i in (5, 7, 8)]
     bends = [v for v in face.vertices() if any((bd.Vector(v) - bd.Vector(0, *q)).length < P.SNUG for q in dips)]
     face = bd.fillet(bends, P.FIL)
     b = bd.extrude(face, amount=P.BLADE_T / 2, dir=(1, 0, 0), both=True)
