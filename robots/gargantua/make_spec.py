@@ -9,8 +9,6 @@ sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 import build_gargantua as g  # noqa: E402
 
 SOURCE = "AWS wiki photos aws65, aws66, aws67 (https://aws.fandom.com/wiki/Gargantua)"
-# `--disc` writes spec_disc.json: same robot, ring labelled as a disc, because verify skips the spinner checks on a ring
-KIND = "disc" if "--disc" in sys.argv else "ring"
 BLACK, TEAL, STEEL = "#1f2226", "#3fa8b8", "#c9cdd3"
 
 
@@ -41,7 +39,7 @@ parts = [
     made("hatch", "structure", "nylon", "fdm", "raised hatch over the receiver, three screws", color=BLACK, print_orientation="-z"),
     made("ring", "weapon", "steel", "laser", "1.5 mm hardened steel ring: three spokes, one tooth, flat-sided counterweight window",
          color=STEEL, rotates_with="weapon", joint=spin([0, 0, 1], PIVOT),
-         weapon={"kind": KIND, "spin_axis": [0, 0, 1], "teeth": 1, "cells": 2, "reduction": 1.0, "motor": "wm"}),
+         weapon={"kind": "ring", "spin_axis": [0, 0, 1], "teeth": 1, "cells": 2, "reduction": 1.0, "motor": "wm"}),
     made("shaft", "shaft", "steel", "turned", "turned spindle: 5 mm in the motor bell, 3 mm journal in the roof bearing, "
          "domed skid button that carries the nose", color=STEEL, parent="ring", rotates_with="weapon", shaft_of="wm"),
     made("bearing", "bearing", "steel", "bought", "MR63ZZ 3 x 6 x 2.5 bearing in the lobe roof", color=STEEL, stock="MR63ZZ"),
@@ -102,8 +100,12 @@ join("wesc", "tub", "interlock", "board on edge between side wall, ribs and end 
 join("switch", "tub", "press_fit", "switch body pressed line-to-line into its printed pocket under the roof", interference_mm=0.05)
 
 
-def wire(id, a, b, kind, awg, slack=10):
-    return {"id": id, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack}
+def wire(id, a, b, kind, awg, slack=10, **kw):
+    return {"id": id, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+
+
+# the receiver's supply lead lies along the outer side of the bay, so the right motor's lead has the gap beside the receiver
+SUPPLY_LANE = [[round(-g.OPEN_X / 2 - g.RX_NOTCH[0], 2), round(y, 2), round(g.Z_ROOF - 1.6, 2)] for y in (g.PART_Y, g.AXLE_Y - g.SHELF_REAR / 2)]
 
 
 spec = {
@@ -115,7 +117,7 @@ spec = {
                     "note": "2 mm pit pin down through the lobe deck, the ring window beside the tooth spoke and the belly plate"},
     "parts": [{k: v for k, v in p.items() if v is not None} for p in parts], "fasteners": fasteners,
     "wires": [
-        wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22), wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22),
+        wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22), wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, via=SUPPLY_LANE),
         wire("w_m1", "rx_esc.m1", "dm_l.terminals", "motor", 26), wire("w_m2", "rx_esc.m2", "dm_r.terminals", "motor", 26),
         wire("w_sw_wesc", "switch.out", "wesc.bat", "power", 20), wire("w_wesc_sig", "rx_esc.wpn", "wesc.rx", "signal", 28),
         wire("w_wesc_wm", "wesc.motor", "wm.phases", "motor", 22, 15)],
@@ -123,4 +125,4 @@ spec = {
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "reference": [{"image": "reference/gargantua.aws67.webp", "mask": "reference/gargantua.aws67_mask.png", "view": "iso", "approximate": True}],
 }
-(HERE / ("spec_disc.json" if KIND == "disc" else "spec.json")).write_text(json.dumps(spec, indent=1) + "\n")
+(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")

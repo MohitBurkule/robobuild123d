@@ -1,109 +1,130 @@
 {
- "spec": "/tmp/pr_162/robots/gargantua/spec.json",
- "rendered_at": 1797516638.8127367,
+ "spec": "/home/user/robobuild123d/robots/gargantua/spec.json",
+ "rendered_at": 1798065818.0907235,
  "bodies": [
-  "chassis",
-  "weapon",
-  "wheel_l0",
-  "wheel_r0",
-  "lid",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_wesc",
-  "el_switch",
+  "tub",
+  "base_plate",
+  "hatch",
+  "ring",
+  "shaft",
+  "bearing",
   "wm",
-  "bolt_wm0",
-  "bolt_wm1",
-  "bolt_wm2",
-  "bolt_wm3"
+  "battery",
+  "rx_esc",
+  "wesc",
+  "switch",
+  "dm_l",
+  "wheel_l",
+  "hub_l",
+  "dm_r",
+  "wheel_r",
+  "hub_r",
+  "ins_hatch0",
+  "ins_hatch1",
+  "ins_hatch2",
+  "ins_base0",
+  "ins_base1",
+  "ins_base2",
+  "ins_base3",
+  "hatch0",
+  "hatch1",
+  "hatch2",
+  "base0",
+  "base1",
+  "base2",
+  "base3",
+  "wm0",
+  "wm1",
+  "wm2",
+  "wm3",
+  "ring0",
+  "ring1",
+  "ring2",
+  "ring3"
  ],
  "wires": {
   "w_sw_wesc": {
    "from": [
     4.0,
-    9.0,
-    9.5
+    -17.0,
+    20.8
    ],
    "to": [
-    -11.987,
-    -22.483,
-    -8.989
+    -26.9,
+    -28.0,
+    12.3
    ]
   },
   "w_bat_sw": {
    "from": [
-    0.013,
-    10.017,
-    -0.9889999999999999
+    0.0,
+    -16.2,
+    14.8
    ],
    "to": [
     -4.0,
-    9.0,
-    9.5
+    -17.0,
+    20.8
    ]
   },
   "w_sw_esc": {
    "from": [
     4.0,
-    9.0,
-    9.5
+    -17.0,
+    20.8
    ],
    "to": [
-    -11.987,
-    14.017,
-    -2.989
+    -11.5,
+    -49.9,
+    23.1
    ]
   },
   "w_wesc_wm": {
    "from": [
-    11.013,
-    -19.483,
-    -8.989
+    -26.9,
+    -5.0,
+    15.3
    ],
    "to": [
     -15.0,
-    40.0,
-    7.249999999999999
+    0.0,
+    20.4
    ]
   },
   "w_m1": {
    "from": [
-    11.013,
-    22.017,
-    -2.989
+    11.5,
+    -41.9,
+    23.1
    ],
    "to": [
-    3.6000000000000014,
-    -26.0,
-    0.0
+    1.8999999999999986,
+    -40.0,
+    14.0
    ]
   },
   "w_m2": {
    "from": [
-    -11.987,
-    22.017,
-    -2.989
+    -11.5,
+    -41.9,
+    23.1
    ],
    "to": [
-    -3.6000000000000014,
-    -26.0,
-    0.0
+    -1.8999999999999986,
+    -46.0,
+    14.0
    ]
   },
   "w_wesc_sig": {
    "from": [
-    11.013,
-    14.017,
-    -2.989
+    11.5,
+    -49.9,
+    23.1
    ],
    "to": [
-    -11.987,
-    -16.483,
-    -8.989
+    -26.9,
+    -28.0,
+    18.3
    ]
   }
  }

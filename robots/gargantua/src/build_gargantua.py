@@ -49,11 +49,11 @@ RIM_R1 = 45.5               # tooth tip
 RIM_IN = 34.2
 TOOTH_ROOT_R = 1.5
 SPOKE_W = 4.6
-# ring angles measured in the AWS 65 top photo (deg from robot left, counter-clockwise from above)
+# ring angles measured in the AWS 65 top photo (as seen from below; ring() turns it over)
 TOOTH_ANGLE = 36.0
 SPOKE_TOOTH, SPOKE_FRONT = 32.0, 111.0
 SPOKE_HIDDEN = 201.1328        # under the body in every photo: solved for balance, see balance()
-RING_TURN = 34.0            # start pose: the ring as it stood in the AWS 67 photo
+RING_TURN = 24.0            # start pose: the ring as it stood in the AWS 67 photo
 SLOT_R = 2.0
 CHORD, CHORD_ANGLE = 25.9587, 159.0   # flat inner edge of the counterweight window (distance solved for balance)
 SPIRAL_N = 73
@@ -102,7 +102,7 @@ RIB_REAR = 13.5             # rear rib from the can back; the corner screw colum
 SHELF_REAR = 7.0             # shelf stops this far behind the axle
 BACK_STOP_W, BACK_STOP_H = 6.0, 3.5   # block between the two can backs, below their lead stubs
 RX_NOTCH = (3.4, -50.3, 1.2)  # room for the receiver leads: beside the board, rear end, roof left above
-RX_Y = AXLE_Y - 2.4
+RX_Y = AXLE_Y - 2.9
 RX_Z = AXLE_Z + N20_H / 2 + CORNER_GAP + SHELF_T + SNUG + RX[2] / 2
 SW = (11.8, 3.8, 4.0)
 SW_SINK = 0.5                # slider below the deck, inside a finger recess
@@ -113,13 +113,14 @@ SW_RECESS = (18.0, 8.0)
 HATCH_X, HATCH_Y0, HATCH_Y1 = 26.0, -56.0, -28.8
 HATCH_H = 2.0
 HATCH_FINGER = (4.0, 8.0)    # x range of the two ribs that hold the receiver back; the hatch itself holds it down
+FINGER_T = 1.6               # leaves the way past it free for the motor leads
 FINGER_GAP = 0.6             # room for the round at the finger root
 HATCH_LUG_R = 2.6
 HATCH_LUG_H = 0.8
 HATCH_LUG_OUT = 1.8          # screw axis outside the plate edge
 HATCH_BLEND = 1.4            # lug to plate corner, in plan
 HATCH_HEAD_ROOM = 2.05       # flat round the screw axis for the head
-OPEN_X, OPEN_Y0, OPEN_Y1 = 23.6, BODY_REAR + WALL + 1.4, -32.6
+OPEN_X, OPEN_Y0, OPEN_Y1 = 23.6, BODY_REAR + WALL + 0.9, -32.6
 HATCH_SCREWS = ((HATCH_X / 2 + HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R), (-HATCH_X / 2 - HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R),
                 (0.0, HATCH_Y1 + HATCH_LUG_OUT))
 SCREW, SHORT_SCREW = "M2x6", "M2x4"
@@ -228,7 +229,7 @@ def fasteners():
         add(f"base{n}", (x, y, Z_BASE), UP, SCREW, ["base_plate"], f"ins_base{n}", head="csk", into="insert", grip=BASE_T)
     for n, (x, y) in enumerate(((WM_BOLT_X, 0), (-WM_BOLT_X, 0), (0, WM_BOLT_Y), (0, -WM_BOLT_Y))):
         add(f"wm{n}", (x, y, Z_TOP), DOWN, SCREW, ["tub"], "wm", head="button", into="through", grip=MOTOR_PAD)
-    for n, p in enumerate(bd.PolarLocations(RING_BOLT_R, RING_BOLTS, start_angle=45 + RING_TURN)):
+    for n, p in enumerate(bd.PolarLocations(RING_BOLT_R, RING_BOLTS, start_angle=45 - RING_TURN)):
         x, y, _ = p.position
         add(f"ring{n}", (x, y, RING_Z - RING_T / 2), UP, SHORT_SCREW, ["ring"], "wm", head="cap", into="through", grip=RING_T, cbore=0)
     return out
@@ -402,7 +403,7 @@ def hatch():
     foot = [e for e in inside_corners(s) if abs(e.position_at(0.5).Z - rim) < SNUG]
     s = s.fillet(FILLET_R, foot)
     front = RX_Y + RX[1] / 2 + FINGER_GAP
-    finger = span(*HATCH_FINGER, front, OPEN_Y1 - SNUG - FILLET_R, RX_Z, Z_TOP)
+    finger = span(*HATCH_FINGER, front, front + FINGER_T, RX_Z, Z_TOP)
     s = soften(one(s + finger + finger.mirror(bd.Plane.YZ)), lambda e: abs(e.position_at(0.5).Z - Z_TOP) < SNUG)
     return one(drill(s, "hatch"))
 
@@ -442,7 +443,9 @@ def ring_sketch(chord=CHORD, hidden=SPOKE_HIDDEN):
 
 
 def ring():
-    s = bd.Pos(0, 0, RING_Z - RING_T / 2) * bd.Rot(0, 0, RING_TURN) * bd.extrude(ring_sketch(), RING_T)
+    # the sketch is drawn as seen from below, so it is turned over: from above the rim grows clockwise up to the tooth, as in the photos
+    seen_from_below = bd.Rot(0, 0, RING_TURN) * bd.extrude(ring_sketch(), RING_T)
+    s = bd.Pos(0, 0, RING_Z - RING_T / 2) * seen_from_below.mirror(bd.Plane.YZ)
     return one(drill(s, "ring"))
 
 
