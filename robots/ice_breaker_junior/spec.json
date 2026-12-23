@@ -13,7 +13,7 @@
  },
  "weapon_lock": {
   "type": "external_pin",
-  "dia_mm": 3.0,
+  "dia_mm": 2.9,
   "axis": [
    1,
    0,
@@ -21,8 +21,8 @@
   ],
   "at": [
    0,
-   37.6412,
-   36.5194
+   38.1736,
+   37.245
   ],
   "holes": [
    "arm_r",
@@ -1635,8 +1635,8 @@
    "catalog": "lipo_2s_450",
    "at": [
     2.2,
-    -0.6708,
-    14.7846
+    -0.6857,
+    14.5852
    ],
    "rot": [
     4.26628,
@@ -1652,8 +1652,8 @@
    "catalog": "malenki_nano",
    "at": [
     -25.9,
-    2.9209,
-    10.5056
+    2.9357,
+    10.705
    ],
    "rot": [
     -0.0,
@@ -1669,8 +1669,8 @@
    "catalog": "bbb_brushless_esc_20a",
    "at": [
     27.6,
-    4.2798,
-    9.9028
+    4.2872,
+    10.0026
    ],
    "rot": [
     -0.0,
@@ -1791,8 +1791,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    19.3587,
-    13.0899
+    19.2694,
+    11.8932
    ],
    "rot": [
     0.0,
@@ -1807,8 +1807,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    2.635,
-    14.7386
+    2.6498,
+    14.938
    ],
    "rot": [
     0.0,
@@ -1839,8 +1839,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    8.2255,
-    11.7143
+    8.2329,
+    11.814
    ],
    "rot": [
     0.0,
@@ -1887,8 +1887,8 @@
    "catalog": "heatset_m2",
    "at": [
     8.3,
-    17.0496,
-    33.2175
+    16.6507,
+    33.2472
    ],
    "rot": [
     0.0,
@@ -1903,8 +1903,8 @@
    "catalog": "heatset_m2",
    "at": [
     8.3,
-    14.957,
-    29.3625
+    14.7576,
+    29.3773
    ],
    "rot": [
     0.0,
@@ -1918,9 +1918,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    6.8,
-    11.0335,
-    33.225
+    7.25,
+    9.4078,
+    32.9403
    ],
    "rot": [
     -4.26628,
@@ -2015,8 +2015,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    19.3587,
-    13.0899
+    19.2694,
+    11.8932
    ],
    "rot": [
     0.0,
@@ -2031,8 +2031,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    2.635,
-    14.7386
+    2.6498,
+    14.938
    ],
    "rot": [
     0.0,
@@ -2063,8 +2063,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    8.2255,
-    11.7143
+    8.2329,
+    11.814
    ],
    "rot": [
     0.0,
@@ -2111,8 +2111,8 @@
    "catalog": "heatset_m2",
    "at": [
     -8.3,
-    17.0496,
-    33.2175
+    16.6507,
+    33.2472
    ],
    "rot": [
     0.0,
@@ -2127,8 +2127,8 @@
    "catalog": "heatset_m2",
    "at": [
     -8.3,
-    14.957,
-    29.3625
+    14.7576,
+    29.3773
    ],
    "rot": [
     0.0,
@@ -2142,9 +2142,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -6.8,
-    11.0335,
-    33.225
+    -7.25,
+    9.4078,
+    32.9403
    ],
    "rot": [
     -4.26628,
@@ -2191,8 +2191,8 @@
    "catalog": "heatset_m2",
    "at": [
     3.3,
-    13.7696,
-    18.8216
+    14.5673,
+    18.7621
    ],
    "rot": [
     -4.26628,
@@ -2398,8 +2398,8 @@
    "designation": "M2x5",
    "at": [
     39.8,
-    19.3587,
-    13.0899
+    19.2694,
+    11.8932
    ],
    "dir": [
     -1,
@@ -2434,11 +2434,11 @@
   },
   {
    "id": "bolt_guard_r_0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    40.4,
-    2.635,
-    14.7386
+    42.4,
+    2.6498,
+    14.938
    ],
    "dir": [
     -1,
@@ -2454,7 +2454,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2463,8 +2463,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 5.7638,
-    "grip": 8.1638,
+    "cbore_depth": 5.6851,
+    "grip": 10.0851,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2472,9 +2472,9 @@
   },
   {
    "id": "bolt_guard_r_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    40.4,
+    42.4,
     2.2481,
     9.553
    ],
@@ -2492,7 +2492,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2501,8 +2501,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 5.7638,
-    "grip": 8.1638,
+    "cbore_depth": 5.6851,
+    "grip": 10.0851,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2513,8 +2513,8 @@
    "designation": "M2x6",
    "at": [
     40.4,
-    8.2255,
-    11.7143
+    8.2329,
+    11.814
    ],
    "dir": [
     -1,
@@ -2539,8 +2539,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.4574,
-    "grip": 2.8574,
+    "cbore_depth": 2.3787,
+    "grip": 4.7787,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2629,8 +2629,8 @@
    "designation": "M2x5",
    "at": [
     11.8,
-    17.0496,
-    33.2175
+    16.6507,
+    33.2472
    ],
    "dir": [
     -1,
@@ -2667,8 +2667,8 @@
    "designation": "M2x5",
    "at": [
     11.8,
-    14.957,
-    29.3625
+    14.7576,
+    29.3773
    ],
    "dir": [
     -1,
@@ -2702,11 +2702,11 @@
   },
   {
    "id": "bolt_cover_r",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
-    6.8,
-    11.2641,
-    36.3164
+    7.25,
+    9.6836,
+    36.6373
    ],
    "dir": [
     0,
@@ -2722,7 +2722,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2732,7 +2732,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.6,
+    "grip": 2.2073,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2933,8 +2933,8 @@
    "designation": "M2x5",
    "at": [
     -39.8,
-    19.3587,
-    13.0899
+    19.2694,
+    11.8932
    ],
    "dir": [
     1,
@@ -2969,11 +2969,11 @@
   },
   {
    "id": "bolt_guard_l_0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -40.4,
-    2.635,
-    14.7386
+    -42.4,
+    2.6498,
+    14.938
    ],
    "dir": [
     1,
@@ -2989,7 +2989,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2998,8 +2998,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 5.7638,
-    "grip": 8.1638,
+    "cbore_depth": 5.6851,
+    "grip": 10.0851,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -3007,9 +3007,9 @@
   },
   {
    "id": "bolt_guard_l_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
-    -40.4,
+    -42.4,
     2.2481,
     9.553
    ],
@@ -3027,7 +3027,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -3036,8 +3036,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 5.7638,
-    "grip": 8.1638,
+    "cbore_depth": 5.6851,
+    "grip": 10.0851,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -3048,8 +3048,8 @@
    "designation": "M2x6",
    "at": [
     -40.4,
-    8.2255,
-    11.7143
+    8.2329,
+    11.814
    ],
    "dir": [
     1,
@@ -3074,8 +3074,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.4574,
-    "grip": 2.8574,
+    "cbore_depth": 2.3787,
+    "grip": 4.7787,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -3162,8 +3162,8 @@
    "designation": "M2x5",
    "at": [
     -11.8,
-    17.0496,
-    33.2175
+    16.6507,
+    33.2472
    ],
    "dir": [
     1,
@@ -3200,8 +3200,8 @@
    "designation": "M2x5",
    "at": [
     -11.8,
-    14.957,
-    29.3625
+    14.7576,
+    29.3773
    ],
    "dir": [
     1,
@@ -3235,11 +3235,11 @@
   },
   {
    "id": "bolt_cover_l",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "at": [
-    -6.8,
-    11.2641,
-    36.3164
+    -7.25,
+    9.6836,
+    36.6373
    ],
    "dir": [
     0,
@@ -3255,7 +3255,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -3265,7 +3265,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.6,
+    "grip": 2.2073,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -3358,8 +3358,8 @@
    "designation": "M2x5",
    "at": [
     3.3,
-    14.0299,
-    22.3119
+    14.8277,
+    22.2524
    ],
    "dir": [
     0,

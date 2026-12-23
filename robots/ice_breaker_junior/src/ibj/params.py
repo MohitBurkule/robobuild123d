@@ -9,7 +9,7 @@ import math
 
 # clearances and walls
 FIT = 0.2            # printed locating fit, per side
-DISC_RUN = 1.15      # beside and around the disc
+DISC_RUN = 1.1      # beside and around the disc
 RUN = 1.0            # running clearance around anything that turns
 WALL = 1.8           # four perimeters
 FLOOR_T = 1.2
@@ -71,7 +71,7 @@ DISC_X0 = DISC_X1 - DISC_T
 DISC_X = (DISC_X0 + DISC_X1) / 2
 WM_BOLT_R = 8.0
 WM_BOLT_DEG = (45.0, 135.0, 315.0)
-LOCK_R, LOCK_DEG, LOCK_D = 14.2, 58.0, 3.2
+LOCK_R, LOCK_DEG, LOCK_D = 13.9, 58.0, 3.05
 BRG_R, BRG_T = 4.0, 3.0
 BRG_X1 = -9.0
 BRG_X = BRG_X1 - BRG_T / 2
@@ -186,9 +186,9 @@ TREAD_N, TREAD_R, TREAD_D = 32, 1.3, 0.7
 HOOK_W, HOOK_L, HOOK_T = 2.2, 1.4, 1.4      # tongues at the back of the cover, under ledges of the core
 LEDGE_T = 1.4
 EDGE = 1.2                   # blunt edge of the beak
-HT_SPOT_R = 1.9              # level spot on the arm over the cover insert
+HT_SPOT_R = 1.65             # level spot on the arm over the cover insert
 CORNER = 1.2                 # chamfer on outside corners that sit in a rounded inside corner
-BRG_RELIEF_R = 2.7
+BRG_RELIEF_R, BRG_RELIEF_L = 2.7, 1.2
 # parts drawn about their own centre: the ones that sit on the weapon axle
 ORIGIN = {"weapon": (DISC_X, AXLE_Y, AXLE_Z), "wshaft": ((WSHAFT_X0 + WSHAFT_X1) / 2, AXLE_Y, AXLE_Z),
           "wbearing": (BRG_X, AXLE_Y, AXLE_Z)}
@@ -200,11 +200,11 @@ FAR = 60.0                   # cutter size, beyond every part
 INSERT_BACK = 1.7            # plastic behind an insert
 PAD_DEEP = INSERT_L + 0.2    # pad inside the side wall for the guard's inserts
 WM_RECESS = (0.0, 0.0, 3.95)                     # the lowest motor screw is reached through the beak
-SOFT_R, SOFT_REACH = 1.05, 3.6                   # inside corners this close to a screw are rounded
+SOFT_R, SOFT_REACH = 1.05, 5.4                   # inside corners this close to a screw are rounded
 RO_DROP = 4.5                # height of the corbelled lid post beside the wheel
 HANG_DROP = 4.8              # height of the core's hanging rear posts
 HANG_W = 3.0                 # width of the 45 degree beam that carries each of them
-CRADLE_L, CHEEK_L, CHEEK_UP = 13.0, 8.0, 3.4     # motor cradle: floor pad length, cheek length, cheek top above the axle
+CRADLE_L, CHEEK_L, CHEEK_UP = 13.0, 4.5, 3.4     # motor cradle: floor pad length, cheek length, cheek top above the axle
 STOP_T, STOP_HW, STOP_Z = 1.4, 4.0, 12.6         # floor stop behind the can, below the solder tabs
 RELIEF_HOLE_R = 2.4          # gearbox bushing hole
 BAT_RIB_T, BAT_RIB_HW, BAT_RIB_H = 1.0, 6.0, 5.0
@@ -229,9 +229,11 @@ CORE_END = 3.6               # flanks stop short of the front edge
 WEB_HW = 1.0
 LUG_R = 3.2
 HT_DROP = 0.2                # cover screw block below its insert: the bore stays open
+HT_PAD_SINK = 0.3
+HT_RAMP = 3.4
 HT_PAD_R = 2.4               # level seat under the head on the sloping roof
 BRG_WALL = 1.8
-PHASE_PORT = (4.0, 7.0, 11.5, 5.5)               # phase lead slot: length in x, y and z offsets behind the axle
+PHASE_PORT_W, PHASE_PORT_L, PHASE_PORT_DEG = 4.6, 4.0, 38.0     # lead slot in the pod rim, degrees below level at the back
 COVER_DISC_RUN = 1.6
 HORN_WAIST = 2.05
 HORN_RISE, HORN_HOLE_R, HORN_HOLE_Z = 6.3, 1.1, 9.3

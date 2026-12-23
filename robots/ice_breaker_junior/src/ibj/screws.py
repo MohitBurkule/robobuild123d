@@ -82,12 +82,12 @@ def table():
 TABLE = None
 
 
-def cut(part, pid):
-    """Cut every hole of the table that belongs to part `pid`."""
+def cut(part, pid, keep=None):
+    """Round the inside corners at the screws (staying out of the neighbour `keep`), then cut every hole of `pid`."""
     global TABLE
     TABLE = TABLE or table()
     mine = [s for s in TABLE if pid in s.through or pid == s.into]
-    part = soften(part, [s.line() for s in mine], P.SOFT_R, P.SOFT_REACH)
+    part = soften(part, [s.line() for s in mine], P.SOFT_R, P.SOFT_REACH, keep)
     for s in mine:
         part = part - s.tool()[0]
     return part

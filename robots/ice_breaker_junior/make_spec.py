@@ -184,7 +184,7 @@ spec = {
     "name": "Ice Breaker Junior", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
     "generator": "make_spec.py", "can_run_inverted": False,
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
-    "weapon_lock": {"type": "external_pin", "dia_mm": 3.0, "axis": [1, 0, 0], "at": world((0, ly, lz)),
+    "weapon_lock": {"type": "external_pin", "dia_mm": 2.9, "axis": [1, 0, 0], "at": world((0, ly, lz)),
                     "holes": ["arm_r", "weapon", "arm_l"],
                     "note": "3 mm remove-before-fight pin through the lugs on both pods and one of the disc's three holes"},
     "reference_copy": {"robot": "Ice Breaker Junior", "source": "AWS wiki photos aws74, aws76, aws77"},

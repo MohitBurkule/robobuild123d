@@ -16,6 +16,14 @@ def _outline(inset=0.0):
     return half + [(-x, y) for x, y in reversed(half)]
 
 
+def _cavity():
+    """Inside of the tub, rounded along the floor and up the corners."""
+    s = xy(_outline(P.WALL), P.FLOOR, TOP + 1)
+    top = s.faces().sort_by(bd.Axis.Z)[-1]
+    rim = {tuple(round(c, 3) for c in e @ 0.5) for e in top.edges()}
+    return bd.fillet([e for e in s.edges() if tuple(round(c, 3) for c in e @ 0.5) not in rim], P.SOFT_R)
+
+
 def _post(x, y, z0=P.FLOOR - P.BITE):
     return zcyl(P.BOSS_R, z0, TOP, x, y)
 
@@ -42,7 +50,7 @@ def _hanger(x, y):
 
 
 def tub():
-    shell = xy(_outline(), P.TUB_Z0, TOP) - xy(_outline(P.WALL), P.FLOOR, TOP + 1)
+    shell = xy(_outline(), P.TUB_Z0, TOP) - _cavity()
     inner = xy(_outline(P.SKIN), P.TUB_Z0, TOP)
     add = []
     w, wr = P.WELL_X, P.WELL_REAR
@@ -89,9 +97,7 @@ def tub():
         solid = solid - box(s * (P.MOTOR_WALL_X - 1), s * P.FAR, P.WHEEL_Y - P.RELIEF_HOLE_R, P.WHEEL_Y + P.RELIEF_HOLE_R,
                             P.WHEEL_Z, P.FAR)
         # the corner under the lid's front screw belongs to the fork module
-        solid = solid - box(s * (P.LID_FO[0] - P.BOSS_R - P.FIT), s * P.FAR, P.LID_FO[1] - P.BOSS_R - P.FIT,
-                            P.FAR, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT, P.FAR)
-        # phase wires / signal pass from the well to the side bays
+        solid = solid - side(_corner_pocket(), s)
     # weapon well: open front, the disc's own trench, the core's front screw post
     solid = solid - box(-w, w, wr + P.WALL, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR)
     solid = solid + _post(*P.CORE_SCREWS[2])
@@ -100,7 +106,12 @@ def tub():
     # lip that runs forward under the disc
     solid = solid + xy([(-P.LIP_ROOT, P.TUB_FRONT - 1), (P.LIP_ROOT, P.TUB_FRONT - 1), (P.LIP_X, P.LIP_Y), (-P.LIP_X, P.LIP_Y)],
                        P.TUB_Z0, P.TUB_Z0 + P.LIP_T)
-    return cut(solid, "tub")
+    keep = None
+    for s in (1, -1):
+        motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
+                    P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
+        keep = motor if keep is None else keep + motor
+    return cut(solid, "tub", keep)
 
 
 def _battery_stops():
@@ -134,10 +145,28 @@ def lid(sgn):
         x, y, _ = P.SWITCH
         hl, hw = P.SWITCH_L / 2 + P.SLOT_FIT, P.SWITCH_W / 2 + P.SLOT_FIT
         s = s - box(x - hl, x + hl, y - hw, y + hw, 0, P.FAR)
-    return cut(side(s, sgn), "lid_r" if sgn > 0 else "lid_l")
+    keep = box(-P.FAR, P.ARM_X1 + P.FIT, -P.FAR, P.FAR, 0, P.FAR) + box(-P.FAR, P.FAR, P.LID_RI[1] - P.BOSS_R, P.FAR, 0, P.TUB_TOP)
+    return cut(side(s, sgn), "lid_r" if sgn > 0 else "lid_l", side(keep, sgn))
 
 
-def fork(sgn):
+def _corner_pocket():
+    """Room in the tub's front corner for the screw block of the fork module."""
+    x, y = P.LID_FO
+    x0, y0, z0, f, c = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT, P.TUB_FRONT, P.CORNER
+    room = box(x0, P.FAR, y0, P.FAR, z0, P.FAR)
+    # its mouth is chamfered: the module's inside corners are rounded there
+    room += xy([(x0 - c, f), (x0, f - c), (x0 + 1, f - c), (x0 + 1, f + 1), (x0 - c, f + 1)], z0, P.FAR)
+    room += yz([(f, z0 - c), (f - c, z0), (f - c, z0 + 1), (f + 1, z0 + 1), (f + 1, z0 - c)], x0 - c, P.FAR)
+    w = P.TUB_HALF_W
+    return room + bd.extrude(bd.Plane.XZ.offset(-P.FAR) * bd.make_face(bd.Polyline(
+        (w, z0 - c), (w - c, z0), (w - c, z0 + 1), (w + 1, z0 + 1), (w + 1, z0 - c), close=True)), P.FAR - y0)
+
+
+def _tub_corner():
+    return xy(_outline(), P.TUB_Z0, TOP) - _corner_pocket()
+
+
+def _fork_body():
     """Corner module: front plate, side wrap, screw block, buttress and the fork itself, one print."""
     f = P.FORK_FACE
     solid = box(P.FORK_IN, P.FORK_SIDE, P.TUB_FRONT, f, P.FORK_Z0, P.FORK_Z1)
@@ -159,7 +188,11 @@ def fork(sgn):
     rib2 = yz([(f - 0.5, 18.6), (31.0, 14.6), (34.0, 9.0), (f - 0.5, 9.0)], 28.0, 30.4)
     # param: end
     solid = solid + blade + root + rib + rib2
-    return cut(side(solid, sgn), "fork_r" if sgn > 0 else "fork_l")
+    return solid
+
+
+def fork(sgn):
+    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn))
 
 
 def guard(sgn):
@@ -176,4 +209,5 @@ def guard(sgn):
     foot = yz([(-13.0, 3.2), (-6.0, 3.2), (-2.0, z0 + 0.5), (-14, z0 + 4)], x0, x1)
     # param: end
     collars = [xcyl(P.COLLAR_R, P.TUB_HALF_W, P.guard_face(y), y, z) for y, z in P.GUARD_SCREWS]
-    return cut(side(arm + cover + foot + collars, sgn), "guard_r" if sgn > 0 else "guard_l")
+    return cut(side(arm + cover + foot + collars, sgn), "guard_r" if sgn > 0 else "guard_l",
+               side(box(0, P.TUB_HALF_W, -P.FAR, P.FAR, 0, P.FAR) + xcyl(P.WHEEL_R + P.RUN, 0, x0, P.WHEEL_Y, P.WHEEL_Z), sgn))
