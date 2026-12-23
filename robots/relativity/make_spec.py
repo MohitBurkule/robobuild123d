@@ -192,10 +192,11 @@ def connections():
 
 
 def allow_overlap():
-    out = []
+    out = [{"a": "arm", "b": "horn", "max_depth_mm": 0.5,
+            "reason": "the servo turns arm and horn together; a sweep that moves the arm alone reads their corner clearance"}]
     for s, _ in SIDES:
         for i in range(P.FOOT_N):
-            out.append({"a": f"cam_{s}{i}", "b": f"drive_{s}", "max_depth_mm": 0.5,
+            out.append({"a": f"cam_{s}{i}", "b": f"drive_{s}", "max_depth_mm": 0.3,
                         "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"})
             out.append({"a": f"foot_{s}{i}", "b": f"cam_{s}{i}", "max_depth_mm": 2 * P.ECC,
                         "reason": "foot and eccentric move together (the ring rides the disc); a sweep that moves only one of them reads up to twice the 2 mm throw"})
@@ -208,7 +209,7 @@ def wires():
         {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 24, "kind": "power", "slack_mm": 10},
-        {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 6,
+        {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 6, "rotor_ok": "leads leave the stator base sideways, 1.1 mm above the can skirt, and run in the slot through the nose ring",
          "via": [r3((q, -q, P.NOSE_TOP - P.NOSE_T - 1.7)) for q in (11.0, 13.5)] + [r3((14.5, -19.0, 22.0))]},
         {"id": "w_rx_ml", "from": "drive_rx.m1", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "1.5 mm bullet pair"},
         {"id": "w_rx_mr", "from": "drive_rx.m2", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "1.5 mm bullet pair"},

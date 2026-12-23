@@ -840,7 +840,7 @@
    "catalog": "bbb_brushless_esc_20a",
    "at": [
     0.0,
-    -24.0,
+    -25.2,
     14.7
    ],
    "rot": [
@@ -882,10 +882,10 @@
    "at": [
     0.0,
     -44.0,
-    39.2048
+    39.1952
    ],
    "rot": [
-    -14.7615,
+    -15.1011,
     0.0,
     0.0
    ],
@@ -900,12 +900,12 @@
    "at": [
     38.0,
     -43.0,
-    40.1413
+    40.1254
    ],
    "dir": [
     0.0,
-    -0.254795,
-    -0.966995
+    -0.260523,
+    -0.965468
    ],
    "through": [
     "lid"
@@ -936,12 +936,12 @@
    "at": [
     -38.0,
     -43.0,
-    40.1413
+    40.1254
    ],
    "dir": [
     0.0,
-    -0.254795,
-    -0.966995
+    -0.260523,
+    -0.965468
    ],
    "through": [
     "lid"
@@ -1759,9 +1759,15 @@
  ],
  "allow_overlap": [
   {
+   "a": "arm",
+   "b": "horn",
+   "max_depth_mm": 0.5,
+   "reason": "the servo turns arm and horn together; a sweep that moves the arm alone reads their corner clearance"
+  },
+  {
    "a": "cam_r0",
    "b": "drive_r",
-   "max_depth_mm": 0.5,
+   "max_depth_mm": 0.3,
    "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
@@ -1773,7 +1779,7 @@
   {
    "a": "cam_r1",
    "b": "drive_r",
-   "max_depth_mm": 0.5,
+   "max_depth_mm": 0.3,
    "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
@@ -1785,7 +1791,7 @@
   {
    "a": "cam_r2",
    "b": "drive_r",
-   "max_depth_mm": 0.5,
+   "max_depth_mm": 0.3,
    "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
@@ -1797,7 +1803,7 @@
   {
    "a": "cam_l0",
    "b": "drive_l",
-   "max_depth_mm": 0.5,
+   "max_depth_mm": 0.3,
    "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
@@ -1809,7 +1815,7 @@
   {
    "a": "cam_l1",
    "b": "drive_l",
-   "max_depth_mm": 0.5,
+   "max_depth_mm": 0.3,
    "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
@@ -1821,7 +1827,7 @@
   {
    "a": "cam_l2",
    "b": "drive_l",
-   "max_depth_mm": 0.5,
+   "max_depth_mm": 0.3,
    "reason": "the N10's D-shaft turns with the eccentrics; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
@@ -1863,6 +1869,7 @@
    "awg": 22,
    "kind": "motor",
    "slack_mm": 6,
+   "rotor_ok": "leads leave the stator base sideways, 1.1 mm above the can skirt, and run in the slot through the nose ring",
    "via": [
     [
      11.0,

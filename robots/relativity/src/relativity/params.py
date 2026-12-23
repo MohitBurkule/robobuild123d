@@ -76,7 +76,7 @@ REAR_Y = -94.0
 
 # side heights
 LID_T = 1.8
-LID_Z = {LID_Y0: 32.5, GUARD_Y0: 40.8, CREASE_Y: 44.0, REAR_Y: 44.6}   # lid top face
+LID_Z = {LID_Y0: NOSE_TOP + LID_T, GUARD_Y0: 40.8, CREASE_Y: 44.0, REAR_Y: 44.6}   # lid top face
 
 # ------------------------------------------------------------------ guards
 GUARD_T = 2.4
@@ -93,8 +93,9 @@ FOOT_N = 3
 FOOT_T = 3.0
 FOOT_GAP = 0.15
 GEAR_FACE_X = 25.5
+SLOT_CLR, SLOT_R = 0.42, 1.02            # side play and corner round of the gearbox slot (the round clears the box corner)
 GEAR_BOX = (9.0, 12.0, 10.0)             # N10 gearbox: length, width, height
-PRESS = 0.15                             # snug slot clearance under and over the gearbox
+PRESS = 0.2                              # snug slot clearance under and over the gearbox
 CAM_X0 = GEAR_FACE_X + 0.8               # first eccentric, just off the gearbox boss
 FOOT_PITCH = FOOT_T + FOOT_GAP           # one eccentric per foot, all three keyed on the D-shaft
 CAM_X1 = CAM_X0 + FOOT_N * FOOT_PITCH
@@ -141,12 +142,12 @@ ARM_MAX_DEG = 110.0
 
 # ------------------------------------------------------------------ electronics
 BATTERY_SIZE = (36.0, 20.0, 13.0)
-BATTERY_AT = (0.0, -42.3, FLOOR_IN + 0.2 + BATTERY_SIZE[2] / 2)
+BATTERY_AT = (0.0, -42.9, FLOOR_IN + 0.2 + BATTERY_SIZE[2] / 2)
 ESC_SIZE = (23.0, 12.0, 4.0)
 RX_SIZE = (19.0, 32.0, 2.5)          # as turned in the robot
 FENCE_CLR = 0.45      # leaves room for the rounded rib roots
 FENCE_T, FENCE_H = 1.2, 1.4             # low printed ribs that key the boards and the pack on the floor
-ESC_AT = (0.0, -24.0, FLOOR_IN + 0.2 + 2.0)
+ESC_AT = (0.0, -24.6, FLOOR_IN + 0.2 + 2.0)
 RX_AT = (0.0, -73.0, FLOOR_IN + 0.2 + 1.2)
 SWITCH_Y = -44.0
 EYE_AT, EYE_SIZE = (9.0, -29.5), (4.6, 6.0)   # sticker eyes: centre, half axes
@@ -214,7 +215,7 @@ def foot_pose(i):
 def motor_box():
     """Gearbox section with pocket clearance: half width along y, bottom z, top z."""
     _, width, height = GEAR_BOX
-    return width / 2 + CLR, CAM_Z - height / 2 - PRESS, CAM_Z + height / 2 + PRESS
+    return width / 2 + SLOT_CLR, CAM_Z - height / 2 - PRESS, CAM_Z + height / 2 + PRESS
 
 
 def servo_pad_x():
