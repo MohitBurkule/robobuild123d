@@ -1,16 +1,11 @@
 {
- "spec": "/tmp/work10_rbmk/robots/rbmk/spec.json",
- "rendered_at": 1795089965.7451384,
+ "spec": "/home/user/robobuild123d/robots/rbmk/spec.json",
+ "rendered_at": 1798058700.9580388,
  "bodies": [
   "chassis",
   "base_plate",
   "lid",
-  "weapon_motor_r",
-  "weapon_r",
-  "lock_pin_r",
-  "weapon_motor_l",
-  "weapon_l",
-  "lock_pin_l",
+  "holddown",
   "ins_t0",
   "ins_b0",
   "ins_t1",
@@ -19,13 +14,33 @@
   "ins_b2",
   "ins_t3",
   "ins_b3",
-  "roller_axle",
+  "nut_sw0",
+  "nut_sw1",
+  "weapon_motor_r_stator",
+  "weapon_r",
+  "weapon_motor_r_can",
+  "weapon_shaft_r",
+  "lock_pin_r",
+  "bracket_r",
+  "roller_plate_r",
   "roller_r",
+  "ins_fr0",
+  "ins_fr1",
+  "el_wesc_r",
+  "weapon_motor_l_stator",
+  "weapon_l",
+  "weapon_motor_l_can",
+  "weapon_shaft_l",
+  "lock_pin_l",
+  "bracket_l",
+  "roller_plate_l",
   "roller_l",
+  "ins_fl0",
+  "ins_fl1",
+  "el_wesc_l",
+  "roller_axle",
   "el_battery",
   "el_rx",
-  "el_wesc_r",
-  "el_wesc_l",
   "el_switch",
   "lid_s0",
   "base_s0",
@@ -37,82 +52,106 @@
   "base_s3",
   "sw_s0",
   "sw_s1",
+  "bar_r0",
+  "bar_r1",
+  "bar_r2",
+  "bar_r3",
   "mot_r0",
   "mot_r1",
+  "front_r0",
+  "front_r1",
+  "bar_l0",
+  "bar_l1",
+  "bar_l2",
+  "bar_l3",
   "mot_l0",
-  "mot_l1"
+  "mot_l1",
+  "front_l0",
+  "front_l1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    0.0,
-    1.0,
-    11.3
+    -8.55,
+    5.6000000000000005,
+    11.6
    ],
    "to": [
     -3.0,
-    -25.0,
-    8.85
+    -15.25,
+    12.4
    ]
   },
   "w_sw_wesc_r": {
    "from": [
     0.0,
-    -25.0,
-    8.85
+    -15.25,
+    12.4
    ],
    "to": [
-    18.9,
-    -0.1999999999999993,
-    8.35
+    19.2,
+    -4.0,
+    8.1
+   ]
+  },
+  "w_sw_wesc_l": {
+   "from": [
+    0.0,
+    -15.25,
+    12.4
+   ],
+   "to": [
+    19.2,
+    -4.0,
+    12.1
    ]
   },
   "w_ph_r": {
    "from": [
-    15.9,
-    21.8,
-    8.35
+    16.2,
+    18.0,
+    8.1
    ],
    "to": [
-    31.3379275059167,
-    12.0,
-    10.000254223357919
+    26.58743409983148,
+    21.628044078198435,
+    6.758339378191762
    ]
   },
   "w_ph_l": {
    "from": [
-    -15.9,
-    21.8,
-    8.35
+    16.2,
+    18.0,
+    12.1
    ],
    "to": [
-    -31.337927505916703,
-    12.0,
-    10.000254223357917
+    -26.58743409983148,
+    21.628044078198432,
+    6.758339378191762
    ]
   },
   "w_rx_wesc_r": {
    "from": [
-    0.0,
-    27.3,
-    8.35
+    -7.95,
+    6.0,
+    8.1
    ],
    "to": [
-    12.899999999999999,
-    -0.1999999999999993,
-    8.35
+    13.2,
+    -4.0,
+    8.1
    ]
   },
   "w_rx_wesc_l": {
    "from": [
-    -5.0,
-    27.3,
-    8.35
+    -7.95,
+    11.0,
+    8.1
    ],
    "to": [
-    -18.900000000000002,
-    -0.1999999999999993,
-    8.35
+    13.2,
+    -4.0,
+    12.1
    ]
   }
  }

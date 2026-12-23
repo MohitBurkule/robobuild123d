@@ -72,16 +72,16 @@ HALF_BOTTOM, HALF_TOP = 26.5, 23.2     # box half width at the floor and at the 
 Y_REAR, Y_FRONT = -23.0, 30.0
 PLATE_TOP = 4.9                        # top of the base sheet
 TUB_TOP = 18.5
-LID = 1.0
+LID = 0.75                             # stock polycarbonate 
 SCREW_X, SCREW_YF, SCREW_YR = 19.0, 26.0, -10.9     # lid screw pattern
 WING_DEG = 14.0
-WING = [(0, -19.0), (1.5, -19.0), (8.8, 1.0), (23.0, 0.0), (23.0, 43.0), (4.5, 42.5), (0, 30.0)]   # (out along wing, y)
+WING = [(0, -19.0), (1.5, -19.0), (8.8, 1.0), (22.0, 0.0), (22.0, 43.0), (4.5, 42.5), (0, 30.0)]   # (out along wing, y)
 WING_Y0 = -19.0
 REAR_SHOULDER, REAR_TOP, REAR_TIP_HALF = 21.2, 28.7, 4.2
-MOTOR_U, MOTOR_Y = 11.5, 22.5          # motor axis on the wing
+MOTOR_U, MOTOR_Y = 11.25, 22.5          # motor axis on the wing
 BAR_T, T_REACH, T_HALF, T_DEPTH, TAIL = 2.5, 24.4, 11.0, 6.0, 35.0
 BAR_YAW = 94.0                         # rest direction of the T end in the wing plane, from outboard toward the front
-ROLLER_R, ROLLER_Y = 6.5, 47.5
+ROLLER_R, ROLLER_Y, ROLLER_Z = 6.5, 47.5, 7.1           # the rollers hang clear of the floor, the robot stands on its wings
 
 # ------------------------------------------------------------------ inside dimensions
 WALL, FLOOR = 1.6, 1.2                 # front and rear wall, floor (the side walls slope: 1.3 at the lid, thicker below)
@@ -184,6 +184,7 @@ SW_LEVER_TRAVEL = 3.0
 REAR_FACE = Y_REAR - SHEET
 SW_FLANGE = (10.0, 2.9, 0.5)                             # half length, half height, thickness
 SW_X = 0.0
+NUT_ACCESS = 5.9                                         # M2 nut across corners / 2 plus the socket wall
 NUT_ROT = euler(np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float))   # flats toward the switch body
 
 
@@ -248,7 +249,7 @@ ribs = [rib_y(BAT["y0"] - G, -1, -5, 5), rib_y(BAT["y1"] + G, 1, -5, 8), box(RX[
         rib_x(BAT["x1"] + G, 19.5, 22.5), rib_x(BAT["x1"] + G, -10.5, -8.0), rib_x(BAT["x0"] - G, 18.0, 22.5), rib_x(BAT["x0"] - G, -10.5, -8.0),
         rib_y(RX["y0"] - G, -1, -20, -11), rib_y(RX["y1"] + G, 1, -20, -11),
         rib_y(ESC["y0"] - G, -1, 14.3, 16.9, STACK_H), rib_y(ESC["y1"] + G, 1, 10.6, 13.0, STACK_H)]
-FRONT_SCREWS = [(6.0, 14.2), (11.6, 14.2)]                # (x, z) of the bracket screws: above the rollers, so a driver reaches them
+FRONT_SCREWS = [(6.0, 15.0), (11.6, 15.0)]                # (x, z) of the bracket screws: above the rollers, so a driver reaches them
 INSERT_PAD = 3.4                                          # thickness added behind the front wall for its inserts
 PAD_Y = Y_FRONT - WALL - INSERT_PAD
 CORNER_R = 1.2                                            # inside corners of the cavity
@@ -262,21 +263,22 @@ pockets = [[BAT["x0"] - G, BAT["x1"] + G, BAT["y0"] - G, BAT["y1"] + G], [RX["x0
            [ESC["x0"] - G, ESC["x1"] + G, ESC["y0"] - G, ESC["y1"] + G]]
 lead = motor_c + rot_m(euler(motor_frame(1))) @ np.array([-7.5, -12.5, 0])
 LEAD_R = 1.5
-lead_hole = cyl(LEAD_R, 8, (HALF_BOTTOM - 1.5, lead[1], DECK + LEAD_R + 0.3), ALONG_X)
+lead_y = min(lead[1], PAD_Y - 2.2 * CORNER_R - CORNER_R - LEAD_R)  # clear of the corner pillar
+lead_hole = cyl(LEAD_R, 8, (HALF_BOTTOM - 1.5, lead_y, DECK + LEAD_R + 0.3), ALONG_X)
 heel = prism([(Y_REAR - 1, PLATE_TOP - 1), (Y_REAR + 2, PLATE_TOP - 1), (Y_REAR - 1, PLATE_TOP + 2)], 2 * HALF_BOTTOM + 2, (0, 0, 0), YZ)
 
 
-def rounded_window(half_x, half_z, rad):
-    """Opening through the rear wall round the switch flange, with rounded corners."""
-    y0, y1 = Y_REAR - 1, Y_REAR + WALL + 1
-    return union(box(-half_x, half_x, y0, y1, SW_Z - half_z + rad, SW_Z + half_z - rad), box(-half_x + rad, half_x - rad, y0, y1, SW_Z - half_z, SW_Z + half_z),
-                 *[cyl(rad, y1 - y0, (a * (half_x - rad), (y0 + y1) / 2, SW_Z + b * (half_z - rad)), ALONG_Y) for a in (1, -1) for b in (1, -1)])
+def switch_notch(half_x, z0, rad):
+    """Opening in the rear wall behind the switch, up to the lid: a socket reaches the nuts and the rear plate closes it."""
+    y0, y1, top = Y_REAR - 1, Y_REAR + WALL + 1, TUB_TOP + 1
+    return union(box(-half_x, half_x, y0, y1, z0 + rad, top), box(-half_x + rad, half_x - rad, y0, y1, z0, top),
+                 *[cyl(rad, y1 - y0, (a * (half_x - rad), (y0 + y1) / 2, z0 + rad), ALONG_Y) for a in (1, -1)])
 
 
 tub_cuts = [heel, *both(lead_hole),
                 *[cyl(INSERT_R, 2 * TUB_TOP, (x, y, TUB_TOP)) for x, y in corners],      # through bores: no notch at a blind end
                 *[q for x, z in FRONT_SCREWS for q in both(cyl(INSERT_R, 12, (x, Y_FRONT, z), ALONG_Y))],
-                rounded_window(SW_FLANGE[0] + 0.9, SW_FLANGE[1] + 0.6, 1.2),
+                switch_notch(SW_EARS[-1] + NUT_ACCESS, SW_Z - NUT_ACCESS, CORNER_R),
                 ]
 
 lid_shape = cut(box(-HALF_TOP, HALF_TOP, Y_REAR, Y_FRONT, TUB_TOP, TUB_TOP + LID),
@@ -285,12 +287,12 @@ lid_shape = cut(box(-HALF_TOP, HALF_TOP, Y_REAR, Y_FRONT, TUB_TOP, TUB_TOP + LID
 # ------------------------------------------------------------------ TPU hold-down: one web under the lid with a foot on each board
 web_z = (BAT["z1"] + G, TUB_TOP - 0.05)
 esc_top = ESC_Z[1] + 2
-web_y = (Y_REAR + WALL + G, Y_FRONT - WALL - INSERT_PAD - G)
+web_y = (Y_REAR + G, Y_FRONT - WALL - INSERT_PAD - G)
 clamp_shape = union(box(room[0] + G, room[1] - G, 3, 9, *web_z), box(-2.2, 2.2, *web_y, *web_z), box(-7, 7, web_y[1] - 5, web_y[1], *web_z),
                     box(-18, -13, 3, 9, RX["z1"] + G, web_z[1]), box(13, 18, 3, 9, esc_top + G, web_z[1]))
 
 # ------------------------------------------------------------------ front roller block
-axle_z = FLOOR_Z + ROLLER_R + 0.15
+axle_z = ROLLER_Z
 DIV0 = 0.5                                                # divider inner face off the centre plane
 br = 1.0                                                  # bracket inside bend radius
 fy = Y_FRONT + SHEET
@@ -403,8 +405,9 @@ for i in range(len(corners)):
     for q in "tb":
         join(f"ins_{q}{i}", "chassis", "press_fit", "heat-set insert melted into its corner boss", interference_mm=0.1)
 
-part("roller_axle", "shaft", (0, ROLLER_Y, axle_z), material="steel", process="cots", stock="3 mm silver steel rod",
-     shape=cyl(1.5, 2 * (D_X + SHEET) + 1, rot=ALONG_X), color=STEEL, label="3 mm roller axle")
+AXLE_L = 2 * (D_X + SHEET) + 1
+part("roller_axle", "shaft", (0, ROLLER_Y, axle_z), material="steel", process="cots", stock="3 x 0.5 mm stainless tube",
+     shape=cut(cyl(1.5, AXLE_L, rot=ALONG_X), cyl(1.0, AXLE_L + 2, rot=ALONG_X)), color=STEEL, label="3 mm roller axle, tube")
 part("el_battery", "battery", ((BAT["x0"] + BAT["x1"]) / 2, (BAT["y0"] + BAT["y1"]) / 2, DECK + 5.5), (0, 0, 90), catalog="lipo_2s_350", retained="pocket")
 part("el_rx", "receiver", ((RX["x0"] + RX["x1"]) / 2, (RX["y0"] + RX["y1"]) / 2, DECK + 2), (0, 0, -90), catalog="rx_fs_ia6_decased", retained="pocket")
 sw_m = np.column_stack([[1, 0, 0], [0, 0, 1], [0, -1, 0]])
@@ -426,6 +429,7 @@ wires = [dict(id=i, **{"from": a, "to": b}, kind=k, awg=g, slack_mm=10) for i, a
 spec = {
     "name": "rbmk", "profile": "aws2025", "robot_type": "horizontal_spinner", "locomotion": "shuffler",
     "proven_design": {"robot": "RBMK", "source": "AWS 71, 74 and 76 photos (aws.fandom.com/wiki/RBMK)"},
+    "reference_copy": {"robot": "RBMK", "source": "AWS wiki photos aws71, aws74, aws76"},
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conn, "reference": old.get("reference"),
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "claims": [{"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
