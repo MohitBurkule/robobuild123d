@@ -11,6 +11,20 @@
   "robot": "Elevron Red",
   "source": "https://aws.fandom.com/wiki/Elevron_Red"
  },
+ "teardown": [
+  {
+   "parts": [
+    "lid",
+    "el_switch"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "the switch hangs in hooks under the lid and comes off with it"
+  }
+ ],
  "parts": [
   {
    "id": "chassis",
@@ -187,7 +201,7 @@
    "fused_with": "arm"
   },
   {
-   "id": "mark_01",
+   "id": "mark_0",
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
@@ -195,7 +209,33 @@
     "type": "model",
     "file": "src/elevron_red/parts.py",
     "params": {
-     "part": "mark_01"
+     "part": "mark_0"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+z",
+   "fused_with": "cover_r"
+  },
+  {
+   "id": "mark_1",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "mark_1"
     }
    },
    "at": [
@@ -240,8 +280,8 @@
   {
    "id": "pushrod",
    "kind": "other",
-   "material": "steel",
-   "process": "bought",
+   "material": "nylon",
+   "process": "fdm",
    "shape": {
     "type": "model",
     "file": "src/elevron_red/parts.py",
@@ -259,7 +299,8 @@
     0,
     0
    ],
-   "color": "#c9ccd0"
+   "color": "#c9ccd0",
+   "print_orientation": "-x"
   },
   {
    "id": "pivot_cap",
@@ -408,7 +449,7 @@
     0
    ],
    "retained": "press_fit",
-   "retained_reason": "drops into an open-top cradle in the tub, 0.25 mm per side; a pad under the screwed lid clamps it"
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
   },
   {
    "id": "wheel_r1",
@@ -480,7 +521,7 @@
     0
    ],
    "retained": "press_fit",
-   "retained_reason": "drops into an open-top cradle in the tub, 0.25 mm per side; a pad under the screwed lid clamps it"
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
   },
   {
    "id": "wheel_l0",
@@ -552,7 +593,7 @@
     180
    ],
    "retained": "press_fit",
-   "retained_reason": "drops into an open-top cradle in the tub, 0.25 mm per side; a pad under the screwed lid clamps it"
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
   },
   {
    "id": "wheel_l1",
@@ -624,7 +665,7 @@
     180
    ],
    "retained": "press_fit",
-   "retained_reason": "drops into an open-top cradle in the tub, 0.25 mm per side; a pad under the screwed lid clamps it"
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
   },
   {
    "id": "servo",
@@ -633,7 +674,7 @@
    "at": [
     -0.05,
     0.0,
-    -1.0
+    -0.87
    ],
    "rot": [
     90,
@@ -641,16 +682,16 @@
     90
    ],
    "retained": "pocket",
-   "retained_reason": "body and ear plate drop between posts in the tub, 0.25 mm per side; the screwed lid closes it"
+   "retained_reason": "body and ear plate drop between posts in the tub, 0.33 mm per side; the screwed lid closes it"
   },
   {
    "id": "el_battery",
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -21.3,
+    -21.22,
     0.0,
-    -2.075
+    -1.25
    ],
    "rot": [
     0,
@@ -658,16 +699,16 @@
     90
    ],
    "retained": "pocket",
-   "retained_reason": "ribs round the pack, 0.25 mm per side; two lid posts hold it down"
+   "retained_reason": "ribs round the pack, 0.33 mm per side; two lid posts hold it down"
   },
   {
    "id": "el_rx_esc",
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    22.6,
+    22.22,
     0.0,
-    -4.575
+    -3.75
    ],
    "rot": [
     0,
@@ -675,16 +716,16 @@
     90
    ],
    "retained": "pocket",
-   "retained_reason": "corner stops, 0.25 mm per side; two lid posts hold it down"
+   "retained_reason": "corner stops, 0.33 mm per side; two lid posts hold it down"
   },
   {
    "id": "el_switch",
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    26.0,
+    28.32,
     -1.0,
-    3.4
+    3.07
    ],
    "rot": [
     0,
@@ -692,7 +733,7 @@
     90
    ],
    "retained": "pocket",
-   "retained_reason": "sits on two ledges of the tub wall in a 0.25 mm pocket; the lid closes on its ends, the lever stands in the lid slot",
+   "retained_reason": "hangs in two hooks under the lid, 0.33 mm play; it slides in from the outside and the tub wall stops it there; the lever stands in the lid slot",
    "tool_free": true,
    "marked": true,
    "label": "POWER ON/OFF",
@@ -741,9 +782,9 @@
    "kind": "nut",
    "catalog": "nut_m3_thin",
    "at": [
-    -10.4,
-    21.4,
-    14.4
+    -9.2,
+    22.4,
+    15.2
    ],
    "rot": [
     0,
@@ -751,7 +792,7 @@
     0
    ],
    "retained": "fastener",
-   "retained_reason": "on the arm's cross bolt, outside the left cheek",
+   "retained_reason": "on the arm's cross bolt, against the left cheek",
    "parent": "arm"
   },
   {
@@ -769,7 +810,7 @@
     0
    ],
    "retained": "fastener",
-   "retained_reason": "on the arm's cross bolt, outside the left cheek",
+   "retained_reason": "on the arm's cross bolt, against the left cheek",
    "parent": "arm"
   }
  ],
@@ -813,10 +854,10 @@
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
-    "nut_m": 2.4,
+    "nut_m": 1.8,
     "nut_pocket_af": 5.55,
     "nut_z": 27.0,
-    "nut_fit": "press",
+    "nut_fit": "surface",
     "nut_entry": "axial"
    }
   },
@@ -841,7 +882,10 @@
    "head": "countersunk",
    "tool": "hex2",
    "removable": true,
-   "reason": "photo: threaded end and nut at the rear of the cover; ties the right lug to the cover wall",
+   "reason": "photo: threaded end and nut at the rear of the cover; ties the right lug to the cover wall; done up before the arm goes in",
+   "access_before": [
+    "arm"
+   ],
    "hole": {
     "d": 3.0,
     "length": 12.0,
@@ -860,20 +904,20 @@
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
-    "nut_m": 2.4,
+    "nut_m": 1.8,
     "nut_pocket_af": 5.55,
     "nut_z": 6.0,
-    "nut_fit": "press",
+    "nut_fit": "surface",
     "nut_entry": "axial"
    }
   },
   {
    "id": "fs_arm0",
-   "designation": "M3x25",
+   "designation": "M3x20",
    "at": [
     9.5,
-    21.4,
-    14.4
+    22.4,
+    15.2
    ],
    "dir": [
     -1,
@@ -888,9 +932,13 @@
    "tool": "hex2",
    "removable": true,
    "reason": "photo: red button heads low on the arm; they tie the two cheeks together against side hits",
+   "access_before": [
+    "side_r",
+    "side_l"
+   ],
    "hole": {
     "d": 3.0,
-    "length": 25.0,
+    "length": 20.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -900,14 +948,14 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 19.0,
+    "grip": 17.8,
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
-    "nut_m": 2.4,
+    "nut_m": 1.8,
     "nut_pocket_af": 5.55,
-    "nut_z": 19.0,
-    "nut_fit": "press",
+    "nut_z": 17.8,
+    "nut_fit": "surface",
     "nut_entry": "axial"
    }
   },
@@ -932,6 +980,10 @@
    "tool": "hex2",
    "removable": true,
    "reason": "photo: red button heads low on the arm; they tie the two cheeks together against side hits",
+   "access_before": [
+    "side_r",
+    "side_l"
+   ],
    "hole": {
     "d": 3.0,
     "length": 25.0,
@@ -948,10 +1000,10 @@
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
-    "nut_m": 2.4,
+    "nut_m": 1.8,
     "nut_pocket_af": 5.55,
     "nut_z": 19.0,
-    "nut_fit": "press",
+    "nut_fit": "surface",
     "nut_entry": "axial"
    }
   },
@@ -959,9 +1011,9 @@
    "id": "fs_cover_r0",
    "designation": "M2x12",
    "at": [
-    26.6,
+    25.3,
     -17.0,
-    9.6
+    8.2
    ],
    "dir": [
     0,
@@ -988,19 +1040,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 5.6,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
     "tap_d": 1.6,
-    "thread_depth": 8.3
+    "thread_depth": 9.7
    }
   },
   {
    "id": "fs_cover_r1",
    "designation": "M2x12",
    "at": [
-    26.6,
+    25.3,
     17.0,
-    9.6
+    8.2
    ],
    "dir": [
     0,
@@ -1027,19 +1079,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 5.6,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
     "tap_d": 1.6,
-    "thread_depth": 8.3
+    "thread_depth": 9.7
    }
   },
   {
    "id": "fs_side_r0",
    "designation": "M2x8",
    "at": [
-    38.6,
+    38.7,
     -6.6,
-    -0.5
+    -1.4
    ],
    "dir": [
     -1,
@@ -1065,19 +1117,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.55,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
     "tap_d": 1.6,
-    "thread_depth": 7.35
+    "thread_depth": 7.15
    }
   },
   {
    "id": "fs_side_r1",
    "designation": "M2x8",
    "at": [
-    38.6,
+    38.7,
     6.4,
-    -0.5
+    -1.4
    ],
    "dir": [
     -1,
@@ -1103,19 +1155,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.55,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
     "tap_d": 1.6,
-    "thread_depth": 7.35
+    "thread_depth": 7.15
    }
   },
   {
    "id": "fs_cover_l0",
    "designation": "M2x12",
    "at": [
-    -26.6,
+    -25.3,
     -17.0,
-    9.6
+    8.2
    ],
    "dir": [
     0,
@@ -1142,19 +1194,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 5.6,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
     "tap_d": 1.6,
-    "thread_depth": 8.3
+    "thread_depth": 9.7
    }
   },
   {
    "id": "fs_cover_l1",
    "designation": "M2x12",
    "at": [
-    -26.6,
+    -25.3,
     17.0,
-    9.6
+    8.2
    ],
    "dir": [
     0,
@@ -1181,19 +1233,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 5.6,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
     "tap_d": 1.6,
-    "thread_depth": 8.3
+    "thread_depth": 9.7
    }
   },
   {
    "id": "fs_side_l0",
    "designation": "M2x8",
    "at": [
-    -38.6,
+    -38.7,
     -6.6,
-    -0.5
+    -1.4
    ],
    "dir": [
     1,
@@ -1219,19 +1271,19 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.55,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
     "tap_d": 1.6,
-    "thread_depth": 7.35
+    "thread_depth": 7.15
    }
   },
   {
    "id": "fs_side_l1",
    "designation": "M2x8",
    "at": [
-    -38.6,
+    -38.7,
     6.4,
-    -0.5
+    -1.4
    ],
    "dir": [
     1,
@@ -1257,10 +1309,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.55,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
     "tap_d": 1.6,
-    "thread_depth": 7.35
+    "thread_depth": 7.15
    }
   }
  ],
@@ -1449,19 +1501,19 @@
    "a": "el_battery",
    "b": "chassis",
    "method": "interlock",
-   "reason": "ribs, 0.25 mm per side; lid posts on top"
+   "reason": "ribs, 0.33 mm per side; lid posts on top"
   },
   {
    "a": "el_rx_esc",
    "b": "chassis",
    "method": "interlock",
-   "reason": "corner stops, 0.25 mm per side; lid posts on top"
+   "reason": "corner stops, 0.33 mm per side; lid posts on top"
   },
   {
    "a": "el_switch",
-   "b": "chassis",
+   "b": "lid",
    "method": "interlock",
-   "reason": "end pocket on two ledges; lid on top"
+   "reason": "two hooks under the lid; the tub wall closes their open side"
   },
   {
    "a": "horn",
@@ -1474,13 +1526,13 @@
    "a": "pushrod",
    "b": "horn",
    "method": "pin",
-   "reason": "bent end through the horn's hole"
+   "reason": "moulded pin through the horn's hole; the cover's wall stands 0.2 mm beside it"
   },
   {
    "a": "pushrod",
    "b": "arm",
-   "method": "interlock",
-   "reason": "bent end in the notch of the arm's hook; the rod pushes, the arm's weight brings it back"
+   "method": "shaft",
+   "reason": "pin in the notch of the arm's hook; the rod pushes, the arm's weight brings it back"
   },
   {
    "a": "arm",
