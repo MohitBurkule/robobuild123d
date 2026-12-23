@@ -7,14 +7,17 @@
   "width_frac": 0.5,
   "teeth": 2
  },
- "wheels": 2,
+ "wheels": 0,
  "source": "read from photos",
  "view": {
   "relativity.aws72.webp": "front_right_iso",
-  "relativity.aws76.webp": "front_left_iso"
+  "relativity.aws76.webp": "front_left_iso",
+  "relativity.aws74.webp": "front_right_iso"
  },
  "view_source": {
   "relativity.aws72.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label",
-  "relativity.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
- }
+  "relativity.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
+  "relativity.aws74.webp": "same flank and guard as AWS 72 is towards the camera; solved camera azimuth 34, elevation 27"
+ },
+ "wheels_source": "AWS wiki page text: 'an undercutter bar-using shufflebot'; page category Walkerbots. The black round parts in the rear wells of all three photos are stacked cam-driven feet, not tyres. Replaces the automatic label 2."
 }
