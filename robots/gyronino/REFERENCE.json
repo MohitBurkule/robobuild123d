@@ -2,7 +2,7 @@
  "robot_type": "vertical_spinner",
  "weapon": {
   "kind": "bar",
-  "axis": "y"
+  "axis": "x"
  },
  "photos": [
   "gyronino.aws72.webp",
@@ -12,11 +12,11 @@
  "view": {
   "gyronino.aws72.webp": "front_right_iso",
   "gyronino.aws74.webp": "front_right_iso",
-  "gyronino.aws76.webp": "rear_right_iso"
+  "gyronino.aws76.webp": "front_right_iso"
  },
  "elevation": {
   "gyronino.aws72.webp": 25,
   "gyronino.aws74.webp": 25,
-  "gyronino.aws76.webp": 45
+  "gyronino.aws76.webp": 25
  }
 }
