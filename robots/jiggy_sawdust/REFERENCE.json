@@ -6,13 +6,17 @@
   "axis": "x"
  },
  "photos": [
-  "jiggy_sawdust.aws63.webp"
+  "jiggy_sawdust.aws62.webp"
  ],
- "mask_mode": {},
+ "mask_mode": {
+  "jiggy_sawdust.aws62.webp": "cut"
+ },
  "view": {
-  "jiggy_sawdust.aws63.webp": "front_right_iso"
+  "jiggy_sawdust.aws62.webp": "front",
+  "jiggy_sawdust.aws63.webp": "front_left_iso"
  },
  "elevation": {
-  "jiggy_sawdust.aws63.webp": 45
+  "jiggy_sawdust.aws62.webp": 41,
+  "jiggy_sawdust.aws63.webp": 35
  }
 }
