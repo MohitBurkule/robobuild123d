@@ -5,6 +5,7 @@ import build123d as bd
 
 from .params import *  # noqa: F401,F403
 
+STEPS = 20                         # samples along an edge when a corner filler is fitted
 UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
@@ -54,18 +55,20 @@ def _corner_fill(solid, edge, faces, r, eps=0.05):
     """Quarter-round filler for a straight 90 degree inside corner between two flat faces, or None."""
     if edge.geom_type != bd.GeomType.LINE or len(faces) != 2 or any(f.geom_type != bd.GeomType.PLANE for f in faces):
         return None
-    a, b = edge @ 0, edge @ 1
     mid, (u, v) = edge @ 0.5, [f.normal_at(f.center()) for f in faces]
     if abs(u.dot(v)) > eps or solid.is_inside(mid + (u + v) * eps):
         return None
     if not solid.is_inside(mid + u * eps - v * eps) or not solid.is_inside(mid + v * eps - u * eps):
         return None
-    lands = [mid + u * (r - eps) - v * eps, mid + v * (r - eps) - u * eps]
-    if not all(solid.is_inside(p) for p in lands):
+    lands = [u * (r - eps) - v * eps, v * (r - eps) - u * eps]
+    run = [t / STEPS for t in range(STEPS + 1) if all(solid.is_inside(edge @ min(max(t / STEPS, eps / STEPS), 1 - eps / STEPS) + p)
+                                                      for p in lands)]
+    if len(run) < 2:
         return None                                  # a face narrower than the radius
+    a, b = edge @ run[0], edge @ run[-1]             # stop where a face gets narrower than the radius
     pl = bd.Plane(origin=a, x_dir=u, z_dir=b - a)
     side = 1 if pl.y_dir.dot(v) > 0 else -1
-    size, length = r + eps, edge.length
+    size, length = r + eps, (b - a).length
     block = bd.Pos(size / 2 - eps, side * (size / 2 - eps), length / 2) * bd.Box(size, size, length)
     return pl * (block - bd.Pos(r, side * r, -1) * bd.Cylinder(r, length + 2, align=UP))
 
@@ -127,7 +130,7 @@ def _pod(x_out):
     hy = POD_HY - WALL
     z_eave = POD_Z1 - WALL - hy
     cav = prism_x([(-hy, IN_Z), (hy, IN_Z), (hy, z_eave), (0, POD_Z1 - WALL), (-hy, z_eave)],
-                  IN_X - 2 * WALL, x_out - INSERT_L - WALL)
+                  IN_X - 2 * WALL, x_out - INSERT_L - ROUND - WALL)
     return body, rounded(cav)
 
 
@@ -158,7 +161,7 @@ def tub():
     shell += quarter + bd.mirror(quarter, bd.Plane.XZ)
     for x, y in LID_SCREWS:
         shell += _lid_boss(x, y)
-    boss_in = FRONT_Y0 - INSERT_L - GUARD_T + 1
+    boss_in = FRONT_Y0 - INSERT_L - ROUND - 1
     for x in FRONT_SCREW_X:
         shell += span(x - BOSS_R, x + BOSS_R, boss_in, IN_Y + 1, FRONT_SCREW_Z - BOSS_R, FRONT_SCREW_Z + BOSS_R)
     # switch tray on the left wall: floor, ends and inner cheek; the lid closes it
@@ -188,7 +191,7 @@ def tub():
     for x in FRONT_SCREW_X:
         shell -= bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
     for y, z in GUARD_SCREWS[:2]:
-        shell -= bore((POD_R_X, y, z), (-1, 0, 0), INSERT_L + 1.5 * ROUND)
+        shell -= bore((POD_R_X, y, z), (-1, 0, 0), INSERT_L + ROUND)
     shell -= both(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
     return shell.solid()
 
@@ -201,16 +204,9 @@ def _pad(x, y, w, l, z):
     return outer - inner
 
 
-def picture(root=True):
-    """Colour panel with sloped edges (no sharp corner in the lid pocket). The panel print has a root that sinks
-    slightly into the lid so both colours fuse."""
-    face = bd.Plane.XY.offset(TUB_Z1) * bd.Rectangle(2 * PIC_HX, PIC_Y1 - PIC_Y0)
-    face = bd.Pos(0, (PIC_Y0 + PIC_Y1) / 2, 0) * face
-    panel = bd.extrude(face, PIC_T, dir=(0, 0, -1), taper=PIC_SLOPE)
-    if root:
-        inset = PIC_T * math.tan(math.radians(PIC_SLOPE)) + 1
-        panel += span(-PIC_HX + inset, PIC_HX - inset, PIC_Y0 + inset, PIC_Y1 - inset, TUB_Z1 - PIC_T - HEAD_CLEAR, TUB_Z1)
-    return panel
+def picture():
+    """Colour panel printed into the top of the lid."""
+    return span(-PIC_HX, PIC_HX, PIC_Y0, PIC_Y1, TUB_Z1 - PIC_T, TUB_Z1)
 
 
 def lid():
@@ -228,7 +224,7 @@ def lid():
     plate += quad + bd.mirror(quad, bd.Plane.XZ)
     plate += _pad(BAT_X, 0, BAT_PAD_W, PAD_L, IN_Z + BAT_H + 1.5 * FIT)
     plate += _pad(ESC_X, 0, BAT_PAD_W, PAD_L, IN_Z + ESC_H + 1.5 * FIT)
-    plate -= picture(root=False)
+    plate -= picture()
     plate -= span(*SLOT_X, *SLOT_Y, LID_Z0 - 1, TUB_Z1 + 1)
     for x, y in LID_SCREWS:
         plate -= rod("z", SCREW_R, (x, y, LID_Z0 - 1), LID_T + 2)
@@ -236,6 +232,15 @@ def lid():
 
 
 # ---------------------------------------------------------------------------------------------------------- front
+
+
+def _lug():
+    """Lug on the right prong that carries the front end of the side guard, its roots rounded into the prong side."""
+    reach, y0 = GUARD_X0 - PRONG_OUT, FRONT_SIDE_Y + PRONG_OUT - TUB_HX
+    lug = prism_z([(PRONG_OUT - 1, y0 - 1), (GUARD_X0, y0 + reach), (GUARD_X0, LUG_Y1), (PRONG_OUT - 1, LUG_Y1)], *LUG)
+    prong = span(PRONG_OUT - WALL, PRONG_OUT, y0, PRONG_Y - NOSE_BACK, FRONT_Z0, TUB_Z1)
+    y, z = GUARD_SCREWS[2]
+    return soften(prong + lug, along([(GUARD_X0, y, z)], (-1, 0, 0)), 2 * LOAD_REACH)
 
 
 def wedgelets():
@@ -260,26 +265,19 @@ def wedgelets():
                   PRONG_IN + SHELL, hx - SHELL)
     pocket = cav - _lip_bar()
     half -= rounded(max(pocket.solids(), key=lambda b: b.volume))
-    half -= _lip_cut(BORE_R, INSERT_L + 1.5 * ROUND)
+    half -= _lip_cut(BORE_R, INSERT_L + ROUND)
     half -= span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, FRONT_Y0 - 1, FRONT_Y0 + TAB_OVER - 2 * CLEAR,
                  LID_Z0 - CLEAR / 2, z1 + 1)
-    whole = both(half)
+    whole = both(half) + (_lug() & prism_x(side, PRONG_OUT - 1, GUARD_X0))
     for x in FRONT_SCREW_X:
         whole -= rod("y", SCREW_R, (x, FRONT_Y0 - 1, FRONT_SCREW_Z), BLOCK_T + 2)
-    # lug on the right prong that carries the front end of the side guard
-    reach = GUARD_X0 - PRONG_OUT
-    y_flare = FRONT_SIDE_Y + flare
-    lug = prism_z([(PRONG_OUT - 1, y_flare - 1), (GUARD_X0, y_flare + reach), (GUARD_X0, LUG_Y1), (PRONG_OUT - 1, LUG_Y1)],
-                  *LUG)
-    whole += lug & prism_x(side, PRONG_OUT - 1, GUARD_X0)
     gy, gz = GUARD_SCREWS[2]
     (ly, lz), (dy, dz) = lip_screw()
     cx = PRONG_IN + (PRONG_W - NOSE_IN) / 2
     loads = along([(s * (cx + d), ly, lz) for s in (-1, 1) for d in (-LIP_SCREW_DX, LIP_SCREW_DX)], (0, dy, dz))
     loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
-    loads += along([(GUARD_X0 + GUARD_T, gy, gz)], (-1, 0, 0))
     whole = soften(whole, loads, LOAD_REACH)
-    return (whole - bore((GUARD_X0, gy, gz), (-1, 0, 0), INSERT_L + 1.5 * ROUND)).solid()
+    return (whole - bore((GUARD_X0, gy, gz), (-1, 0, 0), INSERT_L + ROUND)).solid()
 
 
 def lip_screw():

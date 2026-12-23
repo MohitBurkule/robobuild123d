@@ -13,7 +13,7 @@ ESC_ID = "malenki_nano"
 SWITCH_ID = "switch_slide_12x4"
 INSERT_ID = "heatset_m2"
 MOTOR_SHAFT = catalog.find(MOTOR_ID).shaft
-MOTOR_BACK = 11.55                 # catalogue: motor origin to the rear face of the can
+MOTOR_BACK = 10.55                 # catalogue: motor origin to the rear face of the can
 MOTOR_HY, MOTOR_HZ = 5.0, 6.0      # catalogue: half width (Y) and half height (Z)
 BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
 ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
@@ -63,9 +63,9 @@ RIB_TOP = 2.0
 LID_T = 2.0
 LID_Z0 = TUB_Z1 - LID_T
 LID_HX, LID_HY = IN_X - CLEAR, IN_Y - CLEAR
-TAB_X, TAB_W = 21.3, 8.0          # the two black tabs that run forward over the front block
+TAB_X, TAB_W = 21.1, 7.6          # the two black tabs that run forward over the front block
 TAB_OVER = 4.6
-PIC_HX, PIC_Y0, PIC_Y1, PIC_T = 26.0, -26.0, 21.0, 0.6
+PIC_HX, PIC_Y0, PIC_Y1, PIC_T = 24.2, -24.6, 21.0, 0.9   # edges 3 mm clear of the screw heads
 PAD_WALL = 1.2                     # hollow hold-down pads under the lid
 
 PAD_L = 10.0
@@ -75,7 +75,6 @@ TONGUE_Z = SHAFT_SLOT_R + 0.7
 ROUND = 1.1                        # inside corners in the load paths
 LID_CORNER_R = 2.0
 LID_EDGE_R = ROUND + 0.3           # underside edge, clears the rounded corner of the boss seats
-PIC_SLOPE = 60.0                   # sloped edge of the colour panel, degrees from upright
 
 # ---- lid screws: four corners, rear middle, one per side --------------------------------------------------------
 LID_BX = IN_X - BOSS_R
