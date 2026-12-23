@@ -17,11 +17,11 @@
   "mutant.aws76.webp": "front_left_iso"
  },
  "elevation": {
-  "mutant.aws74.webp": 45,
+  "mutant.aws74.webp": 25,
   "mutant.aws76.webp": 25
  },
  "view_source": {
-  "mutant.aws74.webp": "camera audit 2026-11: front_left_iso, el 45 (az about 120), read from the photo (see CAMERA_AUDIT.md), not from likeness score",
+  "mutant.aws74.webp": "corrected 2026-12-23 from 45 (read by eye): camera solve on 41 named points says az 138, el 27 at 8 px rms, pinning el 45 gives 40 px (MEASURED.md); the depth-based pose fit says el 35. 25 is the ring nearest the solve.",
   "mutant.aws76.webp": "camera audit 2026-11: front_left_iso, el 25 (az about 115-120), read from the photo (see CAMERA_AUDIT.md), not from likeness score"
  }
 }

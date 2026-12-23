@@ -3,9 +3,9 @@
 `python3 robots/mutant/make_spec.py` writes `spec.json` next to this file. Units mm.
 x = robot's right, y = forward (y 0 is the outer face of the front plates), z = up (z 0 is the camshaft axis).
 
-The proportions come from a camera + box fit of both photos (22 named points each, 7.7 px rms, see MEASURED.md).
+The proportions come from a camera + box fit of both photos (41 named points, 7.7 px rms, see MEASURED.md).
 
-Shuffle drive, one per pod: N20 -> 22:43 spur gears -> 3 mm camshaft with three eccentric cams 120 deg apart. Every cam
+Shuffle drive, one per pod: N20 -> 28:37 spur gears -> 3 mm camshaft with three eccentric cams 120 deg apart. Every cam
 turns inside one foot; a fixed guide rod above the axle runs in the foot's slot, so the foot cannot spin and its sole
 walks an ellipse. `gait_check.py` turns the whole coupled linkage through a revolution and measures the clearances.
 """
@@ -221,9 +221,10 @@ def tub():
     # rear centre bay: receiver on the rear wall, weapon ESC on the slot's end wall, both between printed fingers
     rear, front = -LENGTH + WALL, SLOT_END - WALL
     for sx in (-1, 1):
-        adds += [finger(sx * 9.0, rear + RX_T + 2 * SNUG, 1, 9.0), finger(sx * 3.2, front - WESC_T - 2 * SNUG, -1, 6.0),
+        adds += [finger(sx * 9.0, rear + RX_T + 2 * SNUG, 1, 9.0), finger(sx * 3.2, front - WESC_T - 2 * SNUG, -1, WESC_FOOT + 7.0),
+                 span((sx * 3.6, sx * 6.0), (front - WESC_T - SNUG, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
                  span((sx * (16 + SNUG), sx * (16 + SNUG + 1.2)), (rear - 0.1, rear + 3.0), (FLOOR_IN - 0.1, FLOOR_IN + 8.0)),
-                 span((sx * (6 + SNUG), sx * (6 + SNUG + 1.2)), (front - 3.5, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + 8.0))]
+                 span((sx * (6 + SNUG), sx * (6 + SNUG + 1.2)), (front - 3.5, front + 0.1), (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0))]
     adds += [span((-7.6, 7.6), (rear - 0.1, SWITCH_Y + 3.4), (DECK - 6.6, DECK - 0.4))]
     cuts = [
         # windows for the feet in the floor
@@ -257,7 +258,8 @@ def tub():
 
 
 RX_T, WESC_T = 2.5, 4.0       # board thicknesses
-RX_Z, WESC_Z = FLOOR_IN + 9.5, FLOOR_IN + 11.5
+WESC_FOOT = 6.0               # weapon ESC stands this high: its phase leads leave at the bottom
+RX_Z, WESC_Z = FLOOR_IN + 9.5, FLOOR_IN + WESC_FOOT + 11.5
 LOOM_Y, LOOM_Z = -66.6, -4.0  # drive motor leads through the ribs, behind the feet
 
 
@@ -279,7 +281,10 @@ def mount_plate(x, y, *extra):
 def mount_right():
     csk = [place({"type": "revolve", "profile": [[0, 0], [2.6, 0], [1.4, -1.35], [1.4, -9], [0, -9]]},
                  (MOUNT_R[1], *polar(TAPS, a, (DISC_Y, DISC_Z))), [0, 90, 0]) for a in STATOR_DEG]
-    return cut(mount_plate(MOUNT_R, MOUNT_Y), *csk, cyl("x", 3.6, 0, 30, (DISC_Y, DISC_Z)),
+    # way out for the phase leads, just under the forward motor screw
+    lead = [polar(8.2, -8, (DISC_Y, DISC_Z)), (MOUNT_Y[1] + 1, DISC_Z - 3.4)]
+    exit_ = yz([(lead[0][0], lead[0][1] - 1.2), (lead[1][0], lead[1][1] - 1.2), (lead[1][0], lead[1][1] + 1.2), (lead[0][0], lead[0][1] + 1.2)], 0, 30)
+    return cut(mount_plate(MOUNT_R, MOUNT_Y), *csk, exit_, cyl("x", 1.2, 0, 30, lead[0]), cyl("x", 3.6, 0, 30, (DISC_Y, DISC_Z)),
                # open slot: the plate drops in over the gearmotor's shaft
                cyl("x", SHAFT_R + 0.5, 0, 30, (MOTOR_Y, MOTOR_Z)),
                span((0, 30), (MOTOR_Y - SHAFT_R - 0.5, MOTOR_Y + SHAFT_R + 0.5), (-BIG, MOTOR_Z)))
@@ -598,16 +603,23 @@ def build():
         y, z = polar(TAPS, a, (DISC_Y, DISC_Z))
         screw(f"fs_motor_{i}", "M2.5x5", (MOUNT_R[1], y, z), [-1, 0, 0], ["mount_r"], "weapon_motor_stator", "motor base on the module plate, the 2004's own M2.5 tap circle",
               head="countersunk", tool="hex1.5", access_before=["tub", "lid", "pinion_r", "gear_r", "drive_r", "camshaft_r"])
-    wires = [
-        {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 20, "kind": "power", "slack_mm": 15},
-        {"id": "w_sw_rx", "from": "el_switch.out", "to": "el_rx.bat", "awg": 22, "kind": "power", "slack_mm": 10},
-        {"id": "w_sw_wesc", "from": "el_switch.out", "to": "el_wesc.bat", "awg": 20, "kind": "power", "slack_mm": 10},
-        {"id": "w_m_l", "from": "el_rx.m2", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 10},
-        {"id": "w_m_r", "from": "el_rx.m1", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 10},
-        {"id": "w_sig", "from": "el_rx.wpn", "to": "el_wesc.rx", "awg": 28, "kind": "signal", "slack_mm": 10},
-        {"id": "w_wm", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 8},
-        {"id": "w_chg", "from": "charge_port.wire", "to": "el_battery.xt30", "awg": 26, "kind": "power", "slack_mm": 10},
-    ]
+    def wire(wid, a, b, awg, kind, slack, *via):
+        wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, "via": [[r4(v) for v in p] for p in via]})
+
+    wires = []
+    aisle = SLOT_END - WALL - WESC_T - 4.0      # free lane between the two boards
+    low = FLOOR_IN + 3.2
+    wire("w_bat_sw", "el_battery.xt30", "el_switch.in", 20, "power", 15, (BAT_X, -LENGTH + WALL / 2, 13.6))
+    wire("w_sw_rx", "el_switch.out", "el_rx.bat", 22, "power", 10, (-10, aisle, 9), (-14, aisle, -13))
+    wire("w_sw_wesc", "el_switch.out", "el_wesc.bat", 20, "power", 10)
+    for sd, s, port in (("l", -1, "m2"), ("r", 1, "m1")):    # behind the feet, then along the side wall under the axle
+        wire(f"w_m_{sd}", f"el_rx.{port}", f"drive_{sd}.terminals", 26, "motor", 10, (s * RIB[0], LOOM_Y, LOOM_Z), (s * 30, LOOM_Y, LOOM_Z),
+             (s * 48.3, LOOM_Y - 0.6, LOOM_Z - 1), (s * 49.4, LOOM_Y + 1.5, LOOM_Z - 2), (s * 49.4, LOOM_Y + 8, MOTOR_Z - 1), (s * 49.3, -34, MOTOR_Z - 1))
+    wire("w_sig", "el_rx.wpn", "el_wesc.rx", 28, "signal", 10, (13, aisle, -14), (9, aisle, 8))
+    wire("w_wm", "el_wesc.motor", "weapon_motor_stator.phases", 22, "motor", 8, (0, aisle, low), (10.5, aisle, low), (10.5, -30, low),
+         (15.1, -12, -9), (17.2, -10, 3.5), (17.4, -14.5, 6.0))
+    wire("w_chg", "charge_port.wire", "el_battery.xt30", 26, "power", 10, (31, -8, 14), (15, -7, 9), (10, -6.5, -8), (12, -14, -15), (12, aisle, -14),
+         (10, aisle, 9), (BAT_X, -LENGTH + WALL / 2, 13.6))
     con = []
 
     def join(a, b, method, reason, **kw):
@@ -650,9 +662,9 @@ def build():
     return {"name": "mutant", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "walker",
             "ground_z": r4(GROUND), "parts": parts, "fasteners": screws, "wires": wires, "connections": con, "allow_overlap": overlap,
             "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
-            "reference_copy": {"robot": "Mutant", "source": "AWS wiki photos aws72, aws74, aws76"},
+            "reference_copy": {"robot": "Mutant", "source": "AWS wiki photos aws72, aws74 (blue build)"},
             "reference": [{"image": f"reference/mutant.aws{n}.webp", "mask": f"reference/mutant.aws{n}_mask.png", "view": "iso", "approximate": True}
-                          for n in (72, 74, 76)]}
+                          for n in (72, 74)]}   # aws76 is the white build, a different robot body: background only, see MEASURED.md
 
 
 if __name__ == "__main__":
