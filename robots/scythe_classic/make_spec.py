@@ -22,6 +22,8 @@ from scythe_classic._reuse import hw, weapon_motor  # noqa: E402
 PARAMS_PATH = "src/scythe_classic/params.py"
 
 # Hand-placed electronics (x, y, z) in mm, rear pod and cone interior. Checked with `robot verify`.
+GEARBOX_EFF = 0.6      # N10 gearbox efficiency (estimate, spur stages)
+SPEED_LOAD_FRAC = 0.85   # weapon speed under load over no-load
 TAPE_T = 0.2   # mm foam-tape layer under the taped parts (the verifier counts contact within 0.5 mm)
 FLOOR_IN = P.tub_floor_z() + P.TUB_FLOOR_T   # z of the pod cavity floor (inside the tub): electronics sit on it
 COLUMN_CLR = tub.mount_r_out() + tub.FILLET_R + 0.3   # mm from the weapon axis to the nearest electronics: past the stator column and its foot fillet
@@ -53,7 +55,7 @@ def _hole(d, length, head, dk=None):
 
 def _screw(fid, designation, at, direction, through, threads_into, head, hole):
     return {"id": fid, "designation": designation, "material": "steel", "at": _fmt(at), "dir": list(direction),
-            "through": through, "threads_into": threads_into, "tool": "hex1.3" if head != "csk" else "hex2.5",
+            "through": through, "threads_into": threads_into, "tool": "hex1.3" if head != "csk" else "hex2",
             "hole": hole, "head": "countersunk" if head == "csk" else "button", "removable": True}
 
 
@@ -72,7 +74,7 @@ def fasteners():
                           "button", _hole(d, stator_l, "button")))
     for i, sign in enumerate((-1, 1)):
         out.append(_screw(f"bar_{i}", "M3x8", (sign * P.BAR_BOLT_PCD / 2, P.WPN_AXIS_Y, P.BAR_Z0), (0, 0, 1),
-                          ["bar"], "weapon_hub", "csk", _hole(3.0, 8.0, "csk", P.CSK_D)))
+                          ["bar"], "weapon_hub", "csk", _hole(3.0, 8.0, "csk", P.CSK_D)) | {"lock": "threadlock (medium)"})
     for i, (sx, sy) in enumerate(skids.ARM_SCREWS):   # skid arm riser: M2 from the pod cavity down through the tub floor into the arm
         out.append(_screw(f"arm_{i}", "M2x8", (sx, sy, FLOOR_IN), (0, 0, -1), ["tub"], "skid_arm",
                           "button", _hole(2.0, 8.0, "button")))
@@ -89,17 +91,17 @@ def parts():
          "at": [0, 0, 0], "rot": [0, 0, 0],
          "label": "printed nylon tub: sloped cone over the bar, vertical rear pod carrying the N10s"},
         {"id": "top_panel", "kind": "structure", "catalog": None, "material": "pa_cf", "process": "fdm",
-         "print_orientation": "+z",
+         "print_orientation": "-z",
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "top_panel"}},
-         "at": [0, 0, 0], "rot": [0, 0, 0], "label": "1 mm PA-CF top skin, M2 button screws"},
+         "at": [0, 0, 0], "rot": [0, 0, 0], "label": "1 mm PA-CF top skin, M2 button screws, two posts underneath hold the N10s down; printed outside face down"},
         {"id": "bar", "kind": "weapon", "catalog": None, "material": "steel", "process": "sheet_cut",
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "bar"}},
          "at": [0, f"P.WPN_AXIS_Y", "P.BAR_Z0"], "rot": [0, 0, 0], "rotates_with": "weapon",
          "joint": {"kind": "revolute", "axis": [0.0, 0.0, 1.0], "pivot": [0.0, P.WPN_AXIS_Y, 0.0], "min": 0, "max": 360, "default": 0},
          "weapon": {"kind": "bar", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1],
                     "spin_dir": "ccw", "teeth": 2, "locking_bar": "lock_pin"},
-         "secondary_ops": ["countersink"],
-         "label": "3 mm steel two-tooth bar, 116 mm, horizontal under the tub"},
+         "secondary_ops": ["countersink"], "hardened": True,
+         "label": "2.5 mm O1 tool steel two-tooth bar, 116 mm, waterjet cut, hardened and tempered, horizontal under the tub"},
         {"id": "weapon_hub", "kind": "hub", "catalog": None, "material": "aluminium", "process": "turned",
          "secondary_ops": ["drilled"],
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "weapon_hub"}},
@@ -114,7 +116,7 @@ def parts():
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "bearing_caster"}},
          "at": [0, 0, 0], "rot": [0, 0, 0], "label": "MR85ZZ bearing: inner ring on the shaft, outer ring in the caster puck"},
         {"id": "lock_pin", "kind": "locking_bar", "catalog": None, "material": "steel", "process": "turned", "tethered": True,
-         "color": [255, 90, 0], "retained": "pin",
+         "color": "#ff5a00", "retained": "pin",
          "shape": {"type": "model", "file": "src/build_scythe_classic.py", "params": {"part": "lock_pin"}},
          "at": [0, 0, 0], "rot": [0, 0, 0],
          "label": "rule 5f lock: removable 3 mm steel pin through the bar's lock hole into the tub floor (orange, tethered)"},
@@ -149,7 +151,8 @@ def parts():
         {"id": "drive_rx", "kind": "esc", "catalog": P.DRIVE_RX, "retained": "adhesive",
          "retained_reason": "VHB pad under the board onto the pod floor; 2.3 g, bonded face 19 x 32 mm",
          "at": _fmt(RX_AT), "rot": [0, 0, 90]},
-        {"id": "switch", "kind": "switch", "catalog": P.SWITCH, "retained": "velcro", "tool_free": True, "marked": True,
+        {"id": "switch", "kind": "switch", "catalog": P.SWITCH, "retained": "velcro", "tool_free": True, "marked": True, "off_dir": [0, -1, 0],   # OFF is rearward: a head-on hit throws the slider forward, to ON
+        
          "label": "power switch ON/OFF, reached through the top-panel key hole",
          "at": ["P.SWITCH_XY[0] + 1.2", "P.SWITCH_XY[1]", FLOOR_IN + 3.175], "rot": [0, 0, 90]},
         {"id": "xt30", "kind": "connector", "catalog": P.CONNECTOR,
@@ -162,18 +165,18 @@ def connections():
         {"a": "top_panel", "b": "tub", "method": "screw", "reason": "4x M2 rim screws into the cone wall top"},
         {"a": "bar", "b": "weapon_hub", "method": "screw", "reason": "2x M3 countersunk bolts through the bar into the tapped hub"},
         {"a": "weapon_hub", "b": "weapon_motor_can", "method": "press_fit", "mechanical_key": True,
-         "reason": "hub clamped to the bell top by the bell screws (key: flats on the shaft)"},
+         "interference_mm": 0.05, "reason": "hub clamped to the bell top by the bell screws (key: flats on the shaft)"},
         {"a": "weapon_shaft", "b": "weapon_hub", "method": "press_fit", "mechanical_key": True,
-         "reason": "shaft pressed into the hub bore, grub screw on the flat"},
-        {"a": "weapon_shaft", "b": "bearing_caster", "method": "press_fit", "reason": "MR85 inner ring pressed on the 5 mm shaft"},
-        {"a": "bearing_caster", "b": "skid_arm", "method": "press_fit", "reason": "MR85 outer ring pressed in the skid arm's puck bore"},
+         "interference_mm": 0.01, "reason": "shaft pressed into the hub bore, grub screw on the flat"},
+        {"a": "weapon_shaft", "b": "bearing_caster", "method": "press_fit", "interference_mm": 0.005, "reason": "MR85 inner ring pressed on the 5 mm shaft"},
+        {"a": "bearing_caster", "b": "skid_arm", "method": "press_fit", "interference_mm": 0.05, "reason": "MR85 outer ring pressed in the skid arm's puck bore"},
         {"a": "skid_arm", "b": "tub", "method": "screw", "reason": "2x M2 from the pod cavity through the tub floor into the arm riser"},
-        {"a": "lock_pin", "b": "tub", "method": "pin", "reason": "pin seats in a socket in the tub floor underside; tethered to the tub"},
+        {"a": "lock_pin", "b": "tub", "method": "pin", "reason": "pin passes the bar and a hole in the tub floor; tethered to the tub"},
         {"a": "switch", "b": "tub", "method": "snap", "reason": "snaps into a moulded cradle on the tub floor"},
         {"a": "xt30", "b": "tub", "method": "snap", "reason": "XT30 clips into a moulded holder on the pod floor"},
         {"a": "skid_dome", "b": "top_panel", "method": "snap", "reason": "the dome's 2.9 mm stem snaps into a 3 mm top-panel hole; a hit on the dome presses it onto the panel"},
-        {"a": "wheel_r", "b": "drive_motor_r", "method": "press_fit", "mechanical_key": True, "reason": "N10 D-shaft bore, grub screw on the flat"},
-        {"a": "wheel_l", "b": "drive_motor_l", "method": "press_fit", "mechanical_key": True, "reason": "N10 D-shaft bore, grub screw on the flat"},
+        {"a": "wheel_r", "b": "drive_motor_r", "method": "press_fit", "mechanical_key": True, "interference_mm": 0.05, "reason": "N10 D-shaft bore, grub screw on the flat"},
+        {"a": "wheel_l", "b": "drive_motor_l", "method": "press_fit", "mechanical_key": True, "interference_mm": 0.05, "reason": "N10 D-shaft bore, grub screw on the flat"},
         {"a": "drive_motor_r", "b": "tub", "method": "interlock", "reason": "N10 body seats in the pod wall"},
         {"a": "drive_motor_l", "b": "tub", "method": "interlock", "reason": "N10 body seats in the pod wall"},
         {"a": "weapon_motor_stator", "b": "top_panel", "method": "screw", "reason": "4x M2x3 from the top panel into the stator base"},
@@ -184,16 +187,29 @@ def connections():
 
 def wires():
     return [
-        {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 24, "kind": "power", "slack_mm": 8,
+        {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8,
          "via": [[BATTERY_AT[0] - BAT_WIRE_DX - 4.1, 20.0, 16.5], [BATTERY_AT[0] - BAT_WIRE_DX - 3.1, 34.5, 17.0], [-14.0, 34.5, 19.0], [2.0, 33.0, 19.0], [14.0, 35.0, 15.0]]},   # out of the xt30 end, down the pack's -x side 2.7 mm off it (probe --at), round its +y end and the back of the bell
-        {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 24, "kind": "power", "slack_mm": 8},
-        {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 24, "kind": "power", "slack_mm": 8, "via": [[16.0, 36.0, 18.0], [18.0, -2.0, 18.0]]},
+        {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 22, "kind": "power", "slack_mm": 8},
+        {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 22, "kind": "power", "slack_mm": 8, "via": [[16.0, 36.0, 18.0], [18.0, -2.0, 18.0]]},
         {"id": "w_esc_wpn", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "power", "slack_mm": 6,
          "via": WPN_WIRE_VIA},   # up the -x side outside the seat, then in through the pocket ring's slot to the -x phase port
         {"id": "w_rx_m1", "from": "drive_rx.m1", "to": "drive_motor_r.terminals", "awg": 26, "kind": "signal", "slack_mm": 4, "via": [[24.0, 8.0, 14.0]]},
         {"id": "w_rx_m2", "from": "drive_rx.m2", "to": "drive_motor_l.terminals", "awg": 26, "kind": "signal", "slack_mm": 4},
         {"id": "w_rx_wpn", "from": "drive_rx.wpn", "to": "weapon_esc.rx", "awg": 26, "kind": "signal", "slack_mm": 4, "via": [[22.0, -2.0, 18.0]]},
     ]
+
+
+def sim():
+    """Fight-sim block (robot/docs/FIGHT.md), from the catalogue: N10 no-load speed and stall torque at pack voltage, weapon torque
+    at the ESC's current limit."""
+    drive, wpn, pack, esc = (P.cots(i).props for i in (P.DRIVE_MOTOR, P.WEAPON_MOTOR, P.BATTERY, P.WEAPON_ESC))
+    rad_s = 2 * math.pi / 60
+    volts = pack["nominal_v"]
+    ke = drive["nominal_v"] / (drive["rpm_nominal"] * rad_s)   # V s/rad at the output shaft
+    return {"forward": [0, 1], "strategy": "spinner",
+            "drive": {"max_rad_s": round(volts / ke, 1), "torque_Nm": round(ke * drive["stall_current_a"] * GEARBOX_EFF, 4)},
+            "weapon": {"rpm": round(wpn["kv"] * volts * SPEED_LOAD_FRAC), "torque_Nm": round(esc["cont_current_a"] / (wpn["kv"] * rad_s), 4), "spin": 1},
+            "danger": [{"deg": 0, "half_deg": 110, "reach_mm": P.bar_sweep_r() + P.WPN_AXIS_Y}]}
 
 
 def build():
@@ -208,6 +224,7 @@ def build():
         "fasteners": fasteners(),
         "connections": connections(),
         "wires": wires(),
+        "sim": sim(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "notes": "Generated by make_spec.py from scythe_classic.params. Do not edit by hand.",
     }

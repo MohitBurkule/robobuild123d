@@ -109,7 +109,8 @@ STEEL_DENSITY = 7.85e-3                      # g/mm^3, Hardox 500 / EN45 spring 
 BAR_T = 2.5                                  # mm sheet stock (laser cut, Hardox as supplied)
 BAR_W_ROOT = 16.0                            # mm width at the hub (bending section: max moment there)
 BAR_W_TIP = 10.0                             # mm width at the tooth
-BAR_TOOTH_STEP = 4.0                         # mm radial depth of the bite step on each leading edge
+BAR_TOOTH_STEP = 2.5                         # mm the tooth's radial face stands ahead of the arm's leading edge
+BAR_TOOTH_ROOT_R = 1.0                       # mm inside radius behind the tooth (crack starter otherwise)
 BAR_TOOTH_LEN = 10.0                         # mm along the bar from the tip where the step starts
 BAR_CORNER_R = 1.0                           # mm laser-cut corner round on non-cutting corners
 BAR_Z0 = 5.0                                 # mm underside above floor: 0.5 tyre squash + 58 mm x tan 3 deg seam = 3.6 (dynamics.floor_margin)
@@ -120,7 +121,9 @@ CSK_DEPTH = 1.75                             # mm: the countersink cone depth; t
 BAR_BOLT_N = 2                               # 2x M3 through bar into hub, PolarLocations
 BAR_BOLT_PCD = 15.0                          # mm (was 11: a 1.3 mm web to the bore failed the sheet-cut rule)
 BAR_BORE_CLR = 0.1                           # mm radial on the shaft pilot (centres the bar on the shaft)
-LOCK_PIN_R = 20.0                            # mm radius of the rule 5f lock pin hole in the +X arm (clear of the hub, inside the arm)
+LOCK_PIN_R = 20.0                            # mm radius of the rule 5f lock pin holes, one per arm so the bar stays balanced (clear of the hub)
+LOCK_PIN_CLR = 0.1                           # mm radial, pin in the bar and in the tub floor
+LOCK_PIN_OUT = 3.0                           # mm the pin hangs below the bar to be pulled (clear of the floor)
 LOCK_PIN_D = 3.0                             # mm steel lock pin (removable, tethered; pulled before a fight)
 BAR_R_STEP = 0.5                             # mm search step of bar_r_geom()
 
@@ -151,6 +154,9 @@ POD_L = 24.0                                 # mm rear pod length behind the axl
 TOP_PANEL_T = 1.0                            # mm top panel (Revron panel_top style)
 PANEL_SCREW = "M2"                           # Revron fastening: M2 button into heat-sets
 PANEL_SCREW_N = 6
+MOTOR_SEAT_GAP = 0.1                         # mm print clearance over and under the N10 (tub shelf below, panel post above)
+HOLD_POST_R = 2.5                            # mm radius of the panel's posts that hold the N10s down
+HOLD_POST_FILLET = 1.5                       # mm fillet where a post meets the panel
 
 # ---- drive / skids ----
 BAR_TYRE_CLR = 3.0                           # mm plan clearance bar sweep -> nearest tyre point at bar-top height
@@ -182,9 +188,9 @@ def tyre_half_chord(z):
 
 
 def _bar_area(L):
-    """Plan area of the tapered two-arm bar minus bore, bolt holes and the two bite steps (mm^2)."""
+    """Plan area of the tapered two-arm bar minus bore, bolt holes and what the leading edges give up behind the teeth (mm^2)."""
     holes = math.pi * ((SHAFT_D / 2) ** 2 + BAR_BOLT_N * (BAR_BOLT_D / 2) ** 2)
-    steps = BAR_TOOTH_STEP * BAR_TOOTH_LEN
+    steps = BAR_TOOTH_STEP * (L / 2 - BAR_TOOTH_LEN)   # two triangles, BAR_TOOTH_STEP deep where the tooth starts
     return (BAR_W_ROOT + BAR_W_TIP) / 2 * L - holes - steps
 
 

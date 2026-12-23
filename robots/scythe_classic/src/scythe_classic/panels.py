@@ -32,6 +32,21 @@ def seat(i):
     return hole_tool((x, y, P.TUB_TOP_Z), (0, 0, -1), "M2x6", head="button", into="through", side="head", grip=P.TOP_PANEL_T, cbore=0)
 
 
+def hold_post():
+    """Right side: a round post under the panel down to the top of the N10's gearbox, filleted into the panel. With the panel screwed
+    on, the motor (and the wheel on its shaft) cannot lift out of the open axle slot."""
+    z_top, z_lo = P.TUB_TOP_Z - P.TOP_PANEL_T, P.WHEEL_CZ + tub.MOTOR_HALF_H + P.MOTOR_SEAT_GAP
+    r, f = P.HOLD_POST_R, P.HOLD_POST_FILLET
+    k = f * (1 - math.sqrt(0.5))
+    with bd.BuildSketch(bd.Plane.XZ) as sk:
+        with bd.BuildLine():
+            bd.Polyline((0, z_lo), (r, z_lo), (r, z_top - f))
+            bd.ThreePointArc((r, z_top - f), (r + k, z_top - k), (r + f, z_top))
+            bd.Polyline((r + f, z_top), (r + f, z_top + P.TOP_PANEL_T / 2), (0, z_top + P.TOP_PANEL_T / 2), (0, z_lo))
+        bd.make_face()
+    return bd.Pos(P.motor_x(), P.wheel_y(), 0) * bd.revolve(sk.sketch, bd.Axis.Z)
+
+
 def top_panel():
     inset = tub._slope_inset(tub.height())
     face = tub.top_outline(inset).faces()[0]
@@ -42,4 +57,5 @@ def top_panel():
         face -= bd.Pos(x, y) * bd.Circle(RIM_CLR_R)
     face -= bd.Pos(P.SWITCH_XY[0] + SWITCH_OFF_X, P.SWITCH_XY[1]) * bd.Circle(SWITCH_HOLE_D / 2)   # over the actuator (the switch sits 1.2 mm off SWITCH_XY)
     face -= bd.Pos(0, P.WPN_AXIS_Y) * bd.Circle(skids.DOME_STEM_R + STEM_CLR)   # the dome's stem plugs in here (snap)
-    return bd.Pos(0, 0, P.TUB_TOP_Z - P.TOP_PANEL_T) * bd.extrude(face, P.TOP_PANEL_T)
+    post = hold_post()
+    return bd.Pos(0, 0, P.TUB_TOP_Z - P.TOP_PANEL_T) * bd.extrude(face, P.TOP_PANEL_T) + post + bd.mirror(post, bd.Plane.YZ)

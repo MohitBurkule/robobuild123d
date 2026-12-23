@@ -18,7 +18,7 @@ from ._reuse import hw, weapon_motor
 
 SKIRT_INSET = 2.0   # mm the base circle sits inside TUB_R: gives the pod front corners an edge long enough to take the fillet
 SLOPE_STEPS = 6   # ruled-loft sections up the sloped wall (each step turns the wall by well under the 45 deg sharp-corner threshold)
-POD_CORNER_R = P.TUB_WALL + 1.1   # mm pod plan corner radius: the cavity corner (wall inside it) is then 1.3 mm
+POD_CORNER_R = P.TUB_WALL / math.cos(math.radians(P.TUB_SLOPE_DEG)) + 1.3   # mm pod plan corner radius: the cavity corner inside the thickest wall band is then 1.3 mm
 JOINT_R = 1.3   # mm inside radius where the pod front face meets the cone (outside) and at the top panel plan
 CAVITY_EXTRA = 6.0   # mm the offset body is taller than the tub
 SKIRT_H = 2.0   # mm vertical band at the cone base: a sloped wall running into the floor underside leaves a knife edge
@@ -210,6 +210,7 @@ def shell():
     return outer_body() - cavity()
 
 
+LIP_CHAMFER_DEG = 45.0    # deg of the chamfer under the stator lip (prints without support)
 STATOR_POCKET_CLR = 0.5   # mm radial gap of the stator's base flange in its pocket (the rule: only the stator's back face may touch structure, with a 0.5 mm gap round the bell)
 WIRE_SLOT_W = 4.0         # mm slot in the column: three 22 AWG phase wires side by side
 WIRE_SLOT_DEG = 135.0     # deg round the weapon axis: between the stator flange's -x and +y arms, so the wire reaches the -x port from the side, clear of the arms
@@ -249,11 +250,17 @@ def stator_mount():
     z_start = z0() + P.TUB_FLOOR_T / 2   # into the floor: the join is one body
     c = (r_out + f, z_floor + f)
     mid = (c[0] - f * math.cos(math.radians(45)), c[1] - f * math.sin(math.radians(45)))
+    # the bore turns into the lip's chamfer on an arc of FILLET_R, centred FILLET_R in from the bore wall
+    t = math.radians(LIP_CHAMFER_DEG)
+    z_turn = z_lo_base - (r_in - f * (1 - math.cos(t)) - r_lip) / math.tan(t)   # where the arc hands over to the chamfer
+    arc = lambda deg: (r_in - f + f * math.cos(math.radians(deg)), z_turn - f * math.sin(t) + f * math.sin(math.radians(deg)))
     with bd.BuildSketch(bd.Plane.XZ) as sk:
         with bd.BuildLine():
             bd.Polyline((r_in, z_start), (r_out + f, z_start), (r_out + f, z_floor))
             bd.ThreePointArc((r_out + f, z_floor), mid, (r_out, z_floor + f))
-            bd.Polyline((r_out, z_floor + f), (r_out, z_back), (r_lip, z_back), (r_lip, z_lo_base), (r_in, z_lo_base - (r_in - r_lip)), (r_in, z_start))
+            bd.Polyline((r_out, z_floor + f), (r_out, z_back), (r_lip, z_back), (r_lip, z_lo_base), arc(LIP_CHAMFER_DEG))
+            bd.ThreePointArc(arc(LIP_CHAMFER_DEG), arc(LIP_CHAMFER_DEG / 2), arc(0))
+            bd.Line(arc(0), (r_in, z_start))
         bd.make_face()
     column = bd.Pos(0, P.WPN_AXIS_Y, 0) * bd.revolve(sk.sketch, bd.Axis.Z)
     r_a, r_b = r_lip - 0.5, r_out + 1.0
@@ -277,7 +284,7 @@ RING_LEN = 1.8      # mm the axle ring stands off the pod wall: its end stays 0.
 GUARD_TAPER = 8.0   # mm the wheel-guard wing at each rear pod corner tapers back along the wall (a 13 deg turn, not a sharp corner)
 RING_FLARE_R = 1.2  # mm fillet radius where the axle ring meets the wall
 RING_OUT_R = 6.0    # mm axle ring outer radius
-RING_BORE_R = P.WHEEL_HUB_R + 0.2   # mm the wheel hub boss turns in the ring bore (0.2 running clearance)
+RING_BORE_R = P.WHEEL_HUB_R + 1.0   # mm the wheel hub boss turns in the ring bore (1 mm running clearance: flex and grit)
 AXLE_SLOT_R = 2.3   # mm half width of the axle slot (shaft collar 2 mm radius, shaft 1.5 mm)
 RIB_T = 1.2         # mm cradle rib thickness (nozzle multiple)
 RIB_GAP = 0.45       # mm print clearance between the N10 flats and the ribs
@@ -348,6 +355,42 @@ def cradle():
     return bd.fillet(edges, FILLET_R)
 
 
+SHELF_OFF_JOINT = 4.0   # mm the motor shelf's step keeps off the skid arm's bolted joint (a step there would start a crack)
+
+
+def motor_shelf():
+    """What the N10 stands on (right side): the bay between the ribs is raised to the motor's flat underside, so a landing on the
+    wheel presses the gearbox onto the shelf instead of prying the axle out of its slot."""
+    from . import skids
+    x0, x1 = skids.RISER_W / 2 + SHELF_OFF_JOINT, P.motor_x() + P.DRIVE_MOTOR_FACE_X + PAD_GAP
+    z_fl, z_hi, r = z0() + P.TUB_FLOOR_T, P.WHEEL_CZ - MOTOR_HALF_H - P.MOTOR_SEAT_GAP, FILLET_R
+    z_lo = z_fl - P.TUB_FLOOR_T / 2
+    k = r * (1 - math.sqrt(0.5))
+    with bd.BuildSketch(bd.Plane.XZ) as sk:   # its inboard edge runs into the floor on a fillet
+        with bd.BuildLine():
+            bd.Polyline((x0, z_fl + r), (x0, z_hi), (x1, z_hi), (x1, z_lo), (x0 - r, z_lo), (x0 - r, z_fl))
+            bd.ThreePointArc((x0 - r, z_fl), (x0 - k, z_fl + k), (x0, z_fl + r))
+        bd.make_face()
+    return bd.Pos(0, P.wheel_y(), 0) * bd.extrude(sk.sketch, MOTOR_HALF_W + RIB_GAP, both=True)
+
+
+def pad_wall_fillet():
+    """The concave fillet between the cradle pad's top face and the pod wall above it, over the pad's length (right side): the wall is
+    a load path (a wheel hit bends it at the pad's top edge). The wall's inner face steps in by its slope factor below the top band,
+    so the fillet runs PAD_INTO_WALL into the wall and is never short of it."""
+    r = FILLET_R
+    half = MOTOR_HALF_W + RIB_GAP + RIB_T
+    x_w, z_t = P.POD_W / 2 - P.TUB_WALL / math.cos(math.radians(P.TUB_SLOPE_DEG)), P.WHEEL_CZ + MOTOR_HALF_H
+    root = P.TUB_WALL / 2
+    mid = 1 - math.sqrt(0.5)
+    with bd.BuildSketch(bd.Plane.XZ) as sk:
+        with bd.BuildLine():
+            bd.Polyline((x_w, z_t + r), (x_w + root, z_t + r), (x_w + root, z_t - root), (x_w - r, z_t - root), (x_w - r, z_t))
+            bd.ThreePointArc((x_w - r, z_t), (x_w - r * mid, z_t + r * mid), (x_w, z_t + r))
+        bd.make_face()
+    return bd.Pos(0, P.wheel_y(), 0) * bd.extrude(sk.sketch, half, both=True)
+
+
 def axle_ring():
     """One axle ring, x-axis frame at the wall's outer face: a cylinder RING_OUT_R out to RING_LEN (and 0.2 into the wall) with a
     RING_FLARE_R fillet at its foot, made as a revolved profile."""
@@ -368,7 +411,8 @@ def guard_wing():
     hull out over the shaft tip), tapering back to the wall over GUARD_TAPER."""
     wall_o = P.POD_W / 2
     r = pod_rear_y()
-    poly = bd.Polygon((wall_o - 3.0, r), (wall_o + RING_LEN, r), (wall_o, r + GUARD_TAPER), (wall_o - 3.0, r + GUARD_TAPER), align=None)
+    x_in = wall_o - POD_CORNER_R   # where the pod's corner round starts: the wing leaves the rear face tangent to it
+    poly = bd.Polygon((x_in, r), (wall_o + RING_LEN, r), (wall_o, r + GUARD_TAPER), (x_in, r + GUARD_TAPER), align=None)
     plan = poly.faces()[0] - top_outline(SKIRT_INSET).faces()[0]
     return bd.Pos(0, 0, z0()) * bd.extrude(plan.faces()[0], height())
 
@@ -380,7 +424,7 @@ def drive_bays():
     the shaft up and out when the motor is lifted (the wheel leaves sideways first). The wing at the rear pod corner carries the
     hull out over the shaft tip."""
     wall_o = P.POD_W / 2
-    out = cradle()
+    out = cradle() + motor_shelf() + pad_wall_fillet()
     out += bd.Pos(wall_o, P.wheel_y(), P.WHEEL_CZ) * axle_ring()
     out += guard_wing()
     return out + bd.mirror(out, bd.Plane.YZ)
@@ -410,6 +454,11 @@ def arm_holes():
     return out
 
 
+def lock_hole():
+    """The rule 5f lock pin's hole through the tub floor, over the bar's lock hole."""
+    return bd.Pos(P.LOCK_PIN_R, P.WPN_AXIS_Y, z0() + P.TUB_FLOOR_T / 2) * bd.Cylinder(P.LOCK_PIN_D / 2 + P.LOCK_PIN_CLR, P.TUB_FLOOR_T + 1.0)
+
+
 PILOT_R = 0.85      # mm M2 thread-forming pilot in printed nylon (1.7 drill, as Revron TOP_SCREW_WEB)
 RIM_SCREW_L = 6.0   # mm M2x6 rim screw (make_spec fasteners)
 
@@ -426,4 +475,4 @@ def rim_pilots():
 
 
 def tub():
-    return shell() + stator_mount() + drive_bays() - bell_bore() - axle_holes() - arm_holes() - rim_pilots()
+    return shell() + stator_mount() + drive_bays() - bell_bore() - axle_holes() - arm_holes() - rim_pilots() - lock_hole()

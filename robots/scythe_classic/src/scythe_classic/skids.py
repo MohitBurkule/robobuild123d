@@ -110,6 +110,7 @@ def shaft():
     return rod
 
 
+PIN_TIP_GAP = 0.1      # mm the lock pin's tip stops short of the tub floor's top face (electronics sit above)
 DOME_STEM_R = 1.45     # mm: the dome's stem plugs into a 3 mm hole in the top panel (snap; no screw, the axis is the shaft's)
 
 
@@ -121,10 +122,11 @@ def dome():
 
 
 def lock_pin():
-    """Rule 5f lock: a steel pin dropped down through the bar's lock hole into the tub floor's underside (removable,
-    tethered; pulled before a fight). It sits off the axis, so the hub and shaft are not involved."""
+    """Rule 5f lock: a steel pin pushed up through the bar's lock hole and through the tub floor (removable, tethered; pulled
+    before a fight). It hangs LOCK_PIN_OUT below the bar to be gripped and stays off the arena floor. It sits off the axis, so the hub and shaft are not involved."""
     from . import tub
-    return bd.Pos(P.LOCK_PIN_R, P.WPN_AXIS_Y, 0) * _z_cyl(P.LOCK_PIN_D / 2, tub.z0())
+    lo, hi = P.BAR_Z0 - P.LOCK_PIN_OUT, tub.z0() + P.TUB_FLOOR_T - PIN_TIP_GAP
+    return bd.Pos(P.LOCK_PIN_R, P.WPN_AXIS_Y, lo) * _z_cyl(P.LOCK_PIN_D / 2, hi - lo)
 
 
 def parts():
