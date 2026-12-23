@@ -70,7 +70,7 @@ SKID_T = 5.5           # PHOTO: black skid thickness (along X)
 # param: organic side outline of the black skid, traced from the AWS 76 photo
 SKID_YZ = ((22.4, 22.3), (30.5, 20.3), (44.5, 11.0), (51.0, 3.0), (49.5, 0.3), (40.0, 0.3), (38.7, 2.6), (23.4, 10.4))
 # param: end
-SKID_SCREWS = ((26.0, 16.6), (28.8, 9.2))   # PHOTO: (y, z)
+SKID_SCREWS = ((27.0, 16.6), (29.6, 10.9))   # PHOTO: (y, z); the lower one sits 1.8 mm higher for a 1.4 mm edge
 SKID_HEAD_DEPTH = 2.5  # PHOTO: recessed heads
 
 DRIVE_ID = "bbb_n10_1000rpm"    # GUESS: hidden
@@ -145,7 +145,8 @@ BOSS_D = 2 * INSERT_OD
 CLEAR_D = 2.4
 CSK_D, CBORE_D = 4.1, 4.2
 CSK_CONE = 0.85
-BORE_EXTRA = 1.6                           # screw tip room behind an insert
+BORE_STEP = 0.7                            # tapered step from the insert bore to the tip room
+BORE_EXTRA = 2.0                           # screw tip room behind an insert
 
 # --- drive
 _drive = catalog.find(DRIVE_ID)
@@ -163,6 +164,7 @@ RIM_T = 1.4
 DISC_T = 2.0
 WHUB_R = 4.0
 WHUB_L = DRIVE_FACE_X + DRIVE_SHAFT_L - (WHEEL_X - WHEEL_W / 2) + 0.4
+WHUB_COLLAR = WHEEL_X - WHEEL_W / 2 - DRIVE_FACE_X - 0.4  # hub boss reaches in to 0.4 mm off the gearbox face
 FLAT = 0.95                                # shaft centre to the D flat
 
 # --- side pods, guards, skids
@@ -172,6 +174,7 @@ BEND_IN_Y = BEND_Y - GUARD_T * math.tan(math.radians(FLARE_DEG / 2))
 FL_N = (math.cos(math.radians(FLARE_DEG)), math.sin(math.radians(FLARE_DEG)))   # outward normal of the taper (x, y)
 SEAT = 0.1                                 # pod face set back under the guard's bend radius
 SKID_REAR_GAP = 0.3
+HOOK_Z = 5.4                               # skid hook round the cheek toe: flat top, no feather edge
 SKID_Y0 = min(y for y, _z in SKID_YZ) - SKID_REAR_GAP
 
 
@@ -196,9 +199,17 @@ BAT_REAR_Y = 8.1                           # clears the lifter's motor box by 3 
 BAT_Y = BAT_REAR_Y + BAT_SIZE[1] / 2
 ESC_SIZE = (19.0, 32.0, 2.5)               # CAT, turned lengthwise between the drive pods
 RIB_T, RIB_H = 1.2, 4.0
+BULKHEAD_Z = 10.8                          # wall ahead of the battery, against hits from low in front
 ESC_Y = BAT_REAR_Y - 2.0 - ESC_SIZE[1] / 2
 FLOOR_FRONT_Y = BAT_Y + BAT_SIZE[1] / 2 + 0.2 + 2 * RIB_T
 POST_Z0, POST_ARM_Z1 = 17.0, 25.0                             # the middle lid post hangs above the ESC, off the drive pod
 SWITCH_SIZE = (11.8, 3.8, 4.0)             # CAT
 SWITCH_Z = BODY_H - 0.4 - SWITCH_SIZE[2] / 2
 SWITCH_LIP = 1.4
+
+# --- inside corners next to screws
+NOTCH_R = 1.05                             # RULE: loaded printed inside corners r >= 1
+NOTCH_REACH = 3.6                          # corners this near a screw are rounded
+SCREW_REACH = 7.0
+MIN_TURN_DEG = 20.0
+PROBE = 0.05

@@ -44,7 +44,50 @@ def drill(at, d, r, z0, z1):
 
 def insert_bore(at, d):
     """Heat-set bore entering at the joint face `at` along d, with room for the screw tip."""
-    return drill(at, d, INSERT_BORE / 2, -EPS, INSERT_L) + drill(at, d, CLEAR_D / 2, 0, INSERT_L + BORE_EXTRA)
+    return drill(at, d, INSERT_BORE / 2, -EPS, INSERT_L) + _tip_room(at, d, INSERT_L + BORE_EXTRA)
+
+
+def _tip_room(at, d, depth):
+    """Screw tip room behind an insert: tapered step and round end, so no notch sits next to a loaded screw."""
+    pl, r = bd.Plane(origin=at, z_dir=d), CLEAR_D / 2
+    step = bd.Pos(0, 0, INSERT_L) * bd.Cone(INSERT_BORE / 2, r, BORE_STEP, align=(CENTER, CENTER, MIN))
+    return drill(at, d, r, 0, depth - r) + pl * step + pl * bd.Pos(0, 0, depth - r) * bd.Sphere(r)
+
+
+def _into(face, edge, p, n):
+    """Unit direction from the middle `p` of `edge` into `face` (normal n)."""
+    t = n.cross(edge.tangent_at(0.5)).normalized()
+    return t if face.distance_to(p + t * PROBE) < face.distance_to(p - t * PROBE) else -t
+
+
+def _concave(p, edge):
+    faces = [f for f in p.faces() if any(edge.is_same(e) for e in f.edges())]
+    if len(faces) != 2:
+        return False
+    mid = edge.position_at(0.5)
+    n1, n2 = (f.normal_at(mid) for f in faces)
+    return _into(faces[0], edge, mid, n1).dot(n2) > math.sin(math.radians(MIN_TURN_DEG))
+
+
+def soften(p, screws, r=NOTCH_R):
+    """Round every straight inside corner that passes within NOTCH_REACH of a screw [(head point, direction, length)]."""
+    lines = [bd.Edge.make_line(at, along(at, d, n)) for at, d, n in screws]
+    done = set()
+    while True:
+        e = next((e for e in p.edges().filter_by(bd.GeomType.LINE)
+                  if _key(e) not in done and min(e.distance_to(k) for k in lines) < NOTCH_REACH and _concave(p, e)), None)
+        if e is None:
+            return p
+        done.add(_key(e))
+        try:
+            q = p.fillet(r, [e])
+        except Exception:  # noqa: BLE001  OCC cannot round this one; the verifier reports it if it matters
+            continue
+        p = q if q.is_valid else p
+
+
+def _key(e):
+    return tuple(round(v, 2) for q in sorted([tuple(e.position_at(0)), tuple(e.position_at(1))]) for v in q)
 
 
 def mirror_x(p):
@@ -174,11 +217,15 @@ def chassis():
     body += box(mx - BOSS_D / 2, mx + BOSS_D / 2, y0, y1, POST_Z0, LID_Z0)
     body += box(-reach, mx, y0, y1, POST_Z0, POST_ARM_Z1) - _drive_window(-1)
     body += _frame(BAT_SIZE, BAT_Y, RIB_H)
+    body += box(-IN_X, IN_X, FLOOR_FRONT_Y - RIB_T, FLOOR_FRONT_Y, FLOOR_Z1 - WALL / 2, BULKHEAD_Z)
     for x, y in lid_screws():
         body -= insert_bore((x, y, LID_Z0), (0, 0, -1))
     for c in _pivot_cuts():
         body -= c
-    return one(body)
+    screws = [((x, y, BODY_H), (0, 0, -1), SCREW_REACH) for x, y in lid_screws()]
+    side = [(at, d, SCREW_REACH) for at, d in guard_screws()] + [(at, d, SKID_T + SCREW_REACH) for at, d in skid_screws()]
+    screws += side + [((-at[0], *at[1:]), (-d[0], *d[1:]), n) for at, d, n in side]
+    return one(soften(one(body), screws))
 
 
 # ---------------------------------------------------------------------------------------------------- lid
@@ -190,6 +237,10 @@ def lid():
     p += box(sx - lx - SWITCH_LIP, sx + lx + SWITCH_LIP, sy - ly - SWITCH_LIP, sy + ly + SWITCH_LIP, z0, LID_Z0 + EPS)
     p -= box(sx - lx, sx + lx, sy - ly, sy + ly, z0 - EPS, BODY_H + EPS)
     p -= bd.Pos(*LED_XY, BODY_H) * bd.Cylinder(LED_D / 2, BIG)
+    skirt = [e for e in p.edges().filter_by_position(bd.Axis.Z, LID_Z0, LID_Z0)
+             if abs(e.center().X - sx) < lx + 2 * SWITCH_LIP and abs(e.center().Y - sy) < ly + 2 * SWITCH_LIP
+             and _concave(p, e)]
+    p = p.fillet(NOTCH_R, skirt)
     for x, y in lid_screws():
         p -= bd.Pos(x, y, BODY_H) * bd.Cylinder(CLEAR_D / 2, BIG)
         p -= bd.Pos(x, y, BODY_H - CSK_CONE) * bd.Cone(CLEAR_D / 2, CSK_D / 2, CSK_CONE, align=(CENTER, CENTER, MIN))
@@ -229,7 +280,7 @@ def lifter():
         p += drill(at, PLATE_IN, BOSS_D / 2, SKIN_T / 2, INSERT_L + SKIN_T)
     for at in plate_screws():
         p -= drill(at, PLATE_IN, INSERT_BORE / 2, -EPS, INSERT_L) + drill(at, PLATE_IN, CLEAR_D / 2, 0, BIG)
-    return one(p)
+    return one(soften(one(p), [(at, PLATE_IN, SCREW_REACH) for at in plate_screws()]))
 
 
 def lifter_plate():
@@ -256,9 +307,9 @@ def pivot_pin():
     return one(p + xcyl(NUT_D / 2, x - RECESS, x - WASHER_T, 0, PIV_Z))
 
 
-def _d_bore(x0, x1, z=0.0, y=0.0):
+def _d_bore(x0, x1, z=0.0, turn=0.0):
     r = SHAFT_D / 2 + FIT
-    return xcyl(r, x0, x1, y, z) & box(x0, x1, y - r, y + r, z - r, z + FLAT + FIT)
+    return bd.Pos(0, 0, z) * bd.Rot(turn, 0, 0) * (xcyl(r, x0, x1) & box(x0, x1, -r, r, -r, FLAT + FIT))
 
 
 def anchor_hub():
@@ -267,7 +318,7 @@ def anchor_hub():
     p = xcyl(HUB_D / 2, HUB_X0, HALF_W, 0, PIV_Z)
     p += xcyl(HUB_KEY_D / 2, key_x0 + FIT, HALF_W, 0, PIV_Z) & \
         box(0, BIG, -BIG, BIG, PIV_Z - HUB_KEY_AF / 2, PIV_Z + HUB_KEY_AF / 2)
-    return one(p - _d_bore(HUB_X0 - EPS, LIFTER_X + RUN, PIV_Z))
+    return one(p - _d_bore(HUB_X0 - EPS, LIFTER_X + RUN, PIV_Z, 90 - DIP))
 
 
 # ---------------------------------------------------------------------------------------- guards and skids
@@ -294,7 +345,8 @@ def skid():
     y0, y1 = min(y for y, _z in SKID_YZ), max(y for y, _z in SKID_YZ)
     plan = xy([(skid_in_x(y0), y0), (outer_x(y0), y0), (outer_x(y1), y1), (skid_in_x(y1), y1)], 0, BIG)
     keep = box(HALF_W + SKID_REAR_GAP, BIG, 0, TOE[0] + SKID_REAR_GAP, 0, BIG) + \
-        box(IN_X, BIG, TOE[0] + SKID_REAR_GAP, BIG, 0, BIG)
+        box(IN_X, BIG, TOE[0] + SKID_REAR_GAP, BIG, 0, HOOK_Z) + \
+        box(HALF_W + SKID_REAR_GAP, BIG, TOE[0], BIG, 0, BIG)
     p = plan & yz(SKID_YZ, 0, BIG) & keep
     for at, d in skid_screws():
         p -= drill(at, d, CLEAR_D / 2, 0, 2 * SKID_T) + drill(at, d, CBORE_D / 2, -2 * SKID_T, SKID_HEAD_DEPTH)
@@ -306,8 +358,8 @@ def wheel_hub():
     """+X printed wheel: hub with D-bore, inboard disc, rim."""
     h = WHEEL_W / 2
     p = xcyl(RIM_R, -h, h) - xcyl(RIM_R - RIM_T, -h + DISC_T, h + EPS)
-    p += xcyl(WHUB_R, -h, -h + WHUB_L)
-    return one(p - _d_bore(-h - EPS, -h + WHUB_L + EPS))
+    p += xcyl(WHUB_R, -h - WHUB_COLLAR, -h + WHUB_L)     # the collar hides the shaft and runs up to the gearbox
+    return one(p - _d_bore(-h - WHUB_COLLAR - EPS, -h + WHUB_L + EPS))
 
 
 def tyre():

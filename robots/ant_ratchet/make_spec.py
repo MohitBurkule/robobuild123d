@@ -50,7 +50,7 @@ def screw(id, length, head, at, d, through, host, grip, insert_rot, tool="hex1.3
     part = cots(ins, "insert", P.INSERT_ID, pos, insert_rot, retained="press_fit",
                 label=f"M2 heat-set for {id}")
     if parent:
-        part.update(rotates_with=parent)
+        part.update(rotates_with="lifter")
         part["at"] = r3(pos)
         part["parent"] = parent
     parts.append(part)
@@ -71,11 +71,11 @@ parts += [
     made("lid", "structure", "petg", "fdm", print_orientation="-z", color=RED,
          label="flush rear lid with switch slot and LED hole, five countersunk M2"),
     made("lifter_plate", "weapon", "pc", "sheet_bent", color="#c8574c", rotates_with="lifter",
-         weapon={"kind": "lifter", "motor": "lift_motor"}, actuated_by="lift_motor",
-         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": pivot, "min": 0, "max": P.LIFT_DEG, "default": 0},
+         parent="lifter", weapon={"kind": "lifter", "motor": "lift_motor"},
          label="1 mm clear polycarbonate lifter face over the art print, lower edge bent flatter as the lip"),
-    made("lifter", "other", "petg", "fdm", print_orientation="+x", color=RED, parent="lifter_plate",
+    made("lifter", "armor", "petg", "fdm", print_orientation="+x", color=RED, actuated_by="lift_motor",
          rotates_with="lifter",
+         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": pivot, "min": 0, "max": P.LIFT_DEG, "default": 0},
          label="printed lifter frame: top bar, plate backing, side rails, motor box on the pivot axis"),
     made("pivot_pin", "pin", "steel", "turned", color=STEEL, retained="press_fit",
          label="turned 4 mm pivot pin with washer and nut face, pressed in the cheek"),
@@ -103,11 +103,13 @@ for s, t in SIDES:
             interference_mm=0.05, mechanical_key=True)
     overlap(hub, f"motor_{t}", 0.6, "the wheel's D flat sits on the shaft flat; the catalogue shaft is drawn round there")
     connect(ty, hub, "press_fit", "TPU ring stretched and bonded over the printed rim", interference_mm=0.1)
-    connect(f"motor_{t}", "chassis", "press_fit", "gearmotor pushed into a snug printed pocket closed on five sides; "
-            "the wheel hub stops it from the outside", interference_mm=0.05, mechanical_key=True)
+    connect(f"motor_{t}", "chassis", "interlock", "gearmotor in a snug printed pocket closed on five sides; it cannot walk "
+            "out because the wheel on its shaft meets the bolted wheel guard after 1.4 mm", mechanical_key=True)
+    connect(f"skid_{t}", "chassis", "interlock", "besides its two screws the skid hooks round the front of the cheek toe, "
+            "so knocks on its nose bear on the cheek", mechanical_key=True)
 
 parts += [
-    cots("lift_motor", "motor", P.LIFT_ID, [P.LIFT_AT_X, 0, P.PIV_Z], [90 - P.DIP, 0, 0], parent="lifter_plate",
+    cots("lift_motor", "motor", P.LIFT_ID, [P.LIFT_AT_X, 0, P.PIV_Z], [90 - P.DIP, 0, 0], parent="lifter",
          retained="press_fit", label="N10 300 rpm gearmotor inside the lifter; its shaft is held by the fixed hub"),
     cots("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.FLOOR_Z1 + P.BAT_SIZE[2] / 2], [0, 0, 180],
          retained="tape", label="2S 180 mAh LiPo between ribs on the floor"),
@@ -124,7 +126,7 @@ for i, (x, y) in enumerate(G.lid_screws()):
           hole={"csk_angle": 90.0, "csk_d": P.CSK_D, "csk_depth": P.CSK_CONE, "sink": 0.0})
 for i, at in enumerate(G.plate_screws()):
     screw(f"plate{i}", 4, "button", G.along(at, G.PLATE_IN, -P.PLATE_T), G.PLATE_IN, "lifter_plate", "lifter",
-          P.PLATE_T, [-P.SLOPE, 0, 0], parent="lifter_plate")
+          P.PLATE_T, [-P.SLOPE, 0, 0], parent="lifter")
 SKID_T = P.SKID_T * P.FL_N[0]
 for s, t in SIDES:
     def flip(v):
@@ -138,14 +140,14 @@ for s, t in SIDES:
               hole={"cbore_d": P.CBORE_D, "cbore_depth": P.SKID_HEAD_DEPTH})
 
 # ------------------------------------------------------------------------------------------------- connections
-connect("lifter", "pivot_pin", "pin", "the lifter's side flange turns on the 4 mm steel pin, 0.15 mm radial clearance",
+connect("lifter", "pivot_pin", "shaft", "the lifter's side flange turns on the 4 mm steel pin, 0.15 mm radial clearance",
         clearance_mm=0.15)
 connect("lifter", "anchor_hub", "shaft", "the lifter's other flange turns on the 8 mm aluminium journal, so hits on "
         "the plate go into the cheek and not the gearbox", clearance_mm=0.15)
 connect("lift_motor", "anchor_hub", "shaft", "the D-shaft is held still in the hub's D-bore, so the motor body turns "
         "the lifter", mechanical_key=True, clearance_mm=0.05)
-connect("lift_motor", "lifter", "press_fit", "gearmotor pushed into a snug printed box against its end flange; the box "
-        "walls take the torque", interference_mm=0.05, mechanical_key=True)
+connect("lift_motor", "lifter", "interlock", "gearmotor in a snug printed box against its end flange; the box walls take "
+        "the torque, a dab of E6000 on the open end keeps it in", mechanical_key=True)
 connect("pivot_pin", "chassis", "press_fit", "4 mm pin pressed through the 5.5 mm cheek against its washer face",
         interference_mm=0.05)
 connect("anchor_hub", "chassis", "press_fit", "milled flats key the hub flange in the cheek and take the lift torque; "
@@ -154,8 +156,6 @@ connect("battery", "chassis", "tape", "double-sided foam tape under the pack, pr
 connect("esc", "chassis", "tape", "foam tape under the board, the drive pods either side take side loads")
 connect("switch", "lid", "press_fit", "switch body pushed into its snug slot and skirt in the lid, epoxy fillet below",
         interference_mm=0.05)
-overlap("lift_motor", "anchor_hub", 0.6, "the shaft flat sits on the hub's D flat; motor output and body turn relative "
-        "to each other, the catalogue solid does not")
 
 # ------------------------------------------------------------------------------------------------- wires
 WIRES = json.load(open(os.path.join(HERE, "src", "wire_paths.json")))

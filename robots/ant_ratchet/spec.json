@@ -123,32 +123,16 @@
     }
    },
    "color": "#c8574c",
+   "parent": "lifter",
    "weapon": {
     "kind": "lifter",
     "motor": "lift_motor"
-   },
-   "actuated_by": "lift_motor",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0.0,
-     0.0,
-     23.7965
-    ],
-    "min": 0,
-    "max": 45.0,
-    "default": 0
    },
    "label": "1 mm clear polycarbonate lifter face over the art print, lower edge bent flatter as the lip"
   },
   {
    "id": "lifter",
-   "kind": "other",
+   "kind": "armor",
    "material": "petg",
    "process": "fdm",
    "at": [
@@ -171,7 +155,23 @@
    },
    "print_orientation": "+x",
    "color": "#b3261e",
-   "parent": "lifter_plate",
+   "actuated_by": "lift_motor",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     23.7965
+    ],
+    "min": 0,
+    "max": 45.0,
+    "default": 0
+   },
    "label": "printed lifter frame: top bar, plate backing, side rails, motor box on the pivot axis"
   },
   {
@@ -539,7 +539,7 @@
     0.0
    ],
    "rotates_with": "lifter",
-   "parent": "lifter_plate",
+   "parent": "lifter",
    "retained": "press_fit",
    "label": "N10 300 rpm gearmotor inside the lifter; its shaft is held by the fixed hub"
   },
@@ -708,10 +708,10 @@
     0.0,
     0.0
    ],
-   "rotates_with": "lifter_plate",
+   "rotates_with": "lifter",
    "retained": "press_fit",
    "label": "M2 heat-set for plate0",
-   "parent": "lifter_plate"
+   "parent": "lifter"
   },
   {
    "id": "ins_plate1",
@@ -727,10 +727,10 @@
     0.0,
     0.0
    ],
-   "rotates_with": "lifter_plate",
+   "rotates_with": "lifter",
    "retained": "press_fit",
    "label": "M2 heat-set for plate1",
-   "parent": "lifter_plate"
+   "parent": "lifter"
   },
   {
    "id": "ins_plate2",
@@ -746,10 +746,10 @@
     0.0,
     0.0
    ],
-   "rotates_with": "lifter_plate",
+   "rotates_with": "lifter",
    "retained": "press_fit",
    "label": "M2 heat-set for plate2",
-   "parent": "lifter_plate"
+   "parent": "lifter"
   },
   {
    "id": "ins_plate3",
@@ -765,10 +765,10 @@
     0.0,
     0.0
    ],
-   "rotates_with": "lifter_plate",
+   "rotates_with": "lifter",
    "retained": "press_fit",
    "label": "M2 heat-set for plate3",
-   "parent": "lifter_plate"
+   "parent": "lifter"
   },
   {
    "id": "ins_plate4",
@@ -784,10 +784,10 @@
     0.0,
     0.0
    ],
-   "rotates_with": "lifter_plate",
+   "rotates_with": "lifter",
    "retained": "press_fit",
    "label": "M2 heat-set for plate4",
-   "parent": "lifter_plate"
+   "parent": "lifter"
   },
   {
    "id": "ins_plate5",
@@ -803,10 +803,10 @@
     0.0,
     0.0
    ],
-   "rotates_with": "lifter_plate",
+   "rotates_with": "lifter",
    "retained": "press_fit",
    "label": "M2 heat-set for plate5",
-   "parent": "lifter_plate"
+   "parent": "lifter"
   },
   {
    "id": "ins_guard_l0",
@@ -885,9 +885,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    38.5697,
-    26.9293,
-    9.2
+    38.3403,
+    27.7293,
+    10.9
    ],
    "rot": [
     0.0,
@@ -975,9 +975,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -38.5697,
-    26.9293,
-    9.2
+    -38.3403,
+    27.7293,
+    10.9
    ],
    "rot": [
     0.0,
@@ -1527,9 +1527,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    42.6906,
-    28.1109,
-    9.2
+    42.4612,
+    28.9109,
+    10.9
    ],
    "dir": [
     -0.9613,
@@ -1701,9 +1701,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -42.6906,
-    28.1109,
-    9.2
+    -42.4612,
+    28.9109,
+    10.9
    ],
    "dir": [
     0.9613,
@@ -1890,9 +1890,15 @@
   {
    "a": "motor_l",
    "b": "chassis",
-   "method": "press_fit",
-   "reason": "gearmotor pushed into a snug printed pocket closed on five sides; the wheel hub stops it from the outside",
-   "interference_mm": 0.05,
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed pocket closed on five sides; it cannot walk out because the wheel on its shaft meets the bolted wheel guard after 1.4 mm",
+   "mechanical_key": true
+  },
+  {
+   "a": "skid_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "besides its two screws the skid hooks round the front of the cheek toe, so knocks on its nose bear on the cheek",
    "mechanical_key": true
   },
   {
@@ -1913,9 +1919,15 @@
   {
    "a": "motor_r",
    "b": "chassis",
-   "method": "press_fit",
-   "reason": "gearmotor pushed into a snug printed pocket closed on five sides; the wheel hub stops it from the outside",
-   "interference_mm": 0.05,
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed pocket closed on five sides; it cannot walk out because the wheel on its shaft meets the bolted wheel guard after 1.4 mm",
+   "mechanical_key": true
+  },
+  {
+   "a": "skid_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "besides its two screws the skid hooks round the front of the cheek toe, so knocks on its nose bear on the cheek",
    "mechanical_key": true
   },
   {
@@ -2068,7 +2080,7 @@
   {
    "a": "lifter",
    "b": "pivot_pin",
-   "method": "pin",
+   "method": "shaft",
    "reason": "the lifter's side flange turns on the 4 mm steel pin, 0.15 mm radial clearance",
    "clearance_mm": 0.15
   },
@@ -2090,9 +2102,8 @@
   {
    "a": "lift_motor",
    "b": "lifter",
-   "method": "press_fit",
-   "reason": "gearmotor pushed into a snug printed box against its end flange; the box walls take the torque",
-   "interference_mm": 0.05,
+   "method": "interlock",
+   "reason": "gearmotor in a snug printed box against its end flange; the box walls take the torque, a dab of E6000 on the open end keeps it in",
    "mechanical_key": true
   },
   {
@@ -2142,12 +2153,6 @@
    "b": "motor_r",
    "max_depth_mm": 0.6,
    "reason": "the wheel's D flat sits on the shaft flat; the catalogue shaft is drawn round there"
-  },
-  {
-   "a": "lift_motor",
-   "b": "anchor_hub",
-   "max_depth_mm": 0.6,
-   "reason": "the shaft flat sits on the hub's D flat; motor output and body turn relative to each other, the catalogue solid does not"
   }
  ],
  "notes": "Generated by make_spec.py from src/ant_ratchet/params.py; do not edit by hand."
