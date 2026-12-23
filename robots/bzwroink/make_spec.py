@@ -81,7 +81,8 @@ for n, sx, sy in WHEELS:
 
 
 def connection(a, b, method, reason):
-    fit = {"press_fit": {"interference_mm": 0.05}, "shaft": {"clearance_mm": P.PIN_FREE - P.PIN_D}}
+    press = P.HUB_PRESS if a.startswith("hub") else P.PIN_D - P.PIN_BORE
+    fit = {"press_fit": {"interference_mm": round(press, 4)}, "shaft": {"clearance_mm": round(P.PIN_FREE - P.PIN_D, 4)}}
     return {"a": a, "b": b, "method": method, "reason": reason, **fit.get(method, {})}
 
 
