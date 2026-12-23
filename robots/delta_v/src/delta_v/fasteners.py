@@ -14,6 +14,7 @@ from . import params as P
 from .cad import cyl
 
 
+CSK_SINK = 0.2                     # countersunk heads sit this deep, so they never stand proud
 DRIVER_LONG = 40.0                 # driver path over the wedge screws, out through the ramp
 STATOR_BOLTS = ((8, -1, 1), (8, 1, -1), (6, 1, 1), (6, -1, -1))    # BE1806: 16 and 12 mm pairs, (radius, sign y, sign z)
 FOOT_RUN_OUT = 0.5                 # the feet are deeper than their screws
@@ -63,7 +64,7 @@ def screws():
         from .front import blade_screws
 
         for k, (at, axis) in enumerate(blade_screws()):
-            out.append(Screw(f"f_blade_{k}", "M2x6", at, axis, ("blade",), "wedge", P.BLADE_T, head="csk", run_out=0.0))
+            out.append(Screw(f"f_blade_{k}", "M2x8", at, axis, ("blade",), "wedge", P.BLADE_T, head="csk"))
     # stator: two pairs on 16 and 12 mm, rolled 45 degrees as in the photo
     c = math.sqrt(0.5)
     for k, (r, sy, sz) in enumerate(STATOR_BOLTS):
@@ -93,7 +94,8 @@ def drill(part_id, solid):
     for s in screws():
         at, ax = np.asarray(s.at, float), np.asarray(s.axis, float)
         if part_id in s.through:
-            tool, _ = hole_tool(tuple(at - off), s.axis, s.size, s.head, "through", side="head", head_clear=s.clear, **({"cbore": 0.0} if s.head != "csk" else {}))
+            sink = CSK_SINK * ax if s.head == "csk" else 0 * ax
+            tool, _ = hole_tool(tuple(at + sink - off), s.axis, s.size, s.head, "through", side="head", head_clear=s.clear, **({"cbore": 0.0} if s.head != "csk" else {}))
         elif part_id == s.into and s.mode == "tapped":
             engage = float(s.size.split("x")[1]) - s.grip
             tool, _ = hole_tool(tuple(at + s.grip * ax - off), s.axis, s.size, s.head, "tapped", side="thread", engage=engage)

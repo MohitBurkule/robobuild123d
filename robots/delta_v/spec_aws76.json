@@ -1490,11 +1490,11 @@
   },
   {
    "id": "f_blade_0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     12.2,
-    18.0,
-    6.7
+    14.4,
+    8.46
    ],
    "dir": [
     0.0,
@@ -1508,7 +1508,7 @@
    "head": "countersunk",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
@@ -1520,9 +1520,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
-    "thread_depth": 4.5
+    "thread_depth": 7.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1530,11 +1530,11 @@
   },
   {
    "id": "f_blade_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     37.6,
-    18.0,
-    6.7
+    14.4,
+    8.46
    ],
    "dir": [
     0.0,
@@ -1548,7 +1548,7 @@
    "head": "countersunk",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
@@ -1560,9 +1560,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
-    "thread_depth": 4.5
+    "thread_depth": 7.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1570,11 +1570,11 @@
   },
   {
    "id": "f_blade_2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -12.2,
-    18.0,
-    6.7
+    14.4,
+    8.46
    ],
    "dir": [
     0.0,
@@ -1588,7 +1588,7 @@
    "head": "countersunk",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
@@ -1600,9 +1600,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
-    "thread_depth": 4.5
+    "thread_depth": 7.0
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1610,11 +1610,11 @@
   },
   {
    "id": "f_blade_3",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -37.6,
-    18.0,
-    6.7
+    14.4,
+    8.46
    ],
    "dir": [
     0.0,
@@ -1628,7 +1628,7 @@
    "head": "countersunk",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
@@ -1640,9 +1640,9 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 1.5,
     "tap_d": 1.6,
-    "thread_depth": 4.5
+    "thread_depth": 7.0
    },
    "tool": "hex1.3",
    "removable": true,

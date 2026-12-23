@@ -46,7 +46,7 @@ def parts():
             _made(f"eye_{t}", "other", "tape", "laser", WHITE, "Sleepy eye, printed vinyl sticker", volume_mm3=round(eye_sketch().area * EYE_T, 2), retained="adhesive", retained_reason="printed vinyl sticker on the facet"),
         ]
         if P.FRONT != "aws76":
-            out.append(_made(front_part(t), "wedge", "nylon", label={"aws72": "Bolt-on wedge pod", "aws74": "Bolt-on fork horn"}[P.FRONT], print_orientation="+y", **fdm))
+            out.append(_made(front_part(t), {"aws72": "wedge", "aws74": "structure"}[P.FRONT], "nylon", label={"aws72": "Bolt-on wedge pod", "aws74": "Bolt-on fork horn"}[P.FRONT], print_orientation="+y", **fdm))
         out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between its holder and the tub", shape="fork",
                       at=(s * x, *P.FORK_AT), rot=[-P.FORK_PITCH, 0, 0], parent=front_part(t)) for i, x in enumerate(P.FORK_X)]
         out += [

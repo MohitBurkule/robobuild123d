@@ -23,8 +23,14 @@ SLOT_STOP = 1.5                    # driver slots end this far behind the nose
 HORN_ROOT_R = 3.0
 SCOOP_Z, SCOOP_X = 5.3, 34.6       # floor and outer side of the scoop for the two outer screws
 TOL = 0.01
-BLADE_LAND, BLADE_GAP = 0.5, 0.05
+BLADE_CORNER = 3.0                 # front corners of the blade: a square corner chips on the first hit
+BLADE_LAND, BLADE_GAP = 1.2, 0.05
+WIDE_ROOF_R = 1.05                 # room corner over the screw heads of the wide wedge, stays clear of the driver
+BOSS_HALF = 2.9                    # solid block round a blade screw
+POCKET_END = 18.3                  # the wide wedge is hollow from below up to here
+STEP_R, STEP_BEVEL = 1.08, 0.75    # round corner of the blade step, bevel of the blade that clears it
 NOSE_MIN = 1.0                     # blunt nose of the wide wedge under the blade
+TOE_Z, TOE_Y = 0.4, 17.0           # the nose dips this low from here on, so it backs the blade almost to its tip
 UNDER_REAR, UNDER_FRONT = 2.5, 3.5 # solid ends of the pod's floor
 GROOVE_Y, GROOVE_SKIN = (1.2, 16.0), 1.3
 EYE_T = 0.2                        # printed vinyl
@@ -61,14 +67,14 @@ def _fork_slot(x, g=FORK_G):
     return bd.Pos(x, *P.FORK_AT) * bd.Rot(-P.FORK_PITCH, 0, 0) * slot + box(x - h, x + h, ye, y1, 0, ze)
 
 
-def _driver_slots(part, sign):
+def _driver_slots(part, sign, cut_from=math.inf):
     """The screwdriver reaches the plate through slots with upright walls, so the ramp has no feather edges."""
     w = P.WEDGE_WALL
     for x, z in P.WEDGE_SCREWS:
         x *= sign
         z0, y1 = z - POCKET_R, min(P.ramp_y(z - POCKET_R), P.WEDGE_L - w - SLOT_STOP)
         part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z + POCKET_R + w), y1, z0, P.Z_TOP)
-        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z0 + SKIN_CUT * w), y1, z0 - SKIN_CUT * w, z0 + w)   # right through the skin in front
+        part -= box(x - POCKET_R, x + POCKET_R, min(cut_from, P.ramp_y(z0 + SKIN_CUT * w)), y1, z0 - SKIN_CUT * w, z0 + w)   # right through the skin in front
     return part
 
 
@@ -98,29 +104,48 @@ def _blade_y(z, drop=0.0):
     return (P.Z_KNEE - drop * math.hypot(1, slope) - z) / slope
 
 
+def _notch(y0, y1, r):
+    """Disc slot through wedge and blade, front corners round."""
+    n = box(-X0, X0, y0, y1, 0, P.Z_TOP)
+    return n.fillet(r, n.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1])
+
+
 def build_wide_wedge():
     """AWS76: one wedge over the full width, notched for the disc, with a step in the ramp for the blade."""
-    w, t, yb = P.SKIN, P.BLADE_T, P.BLADE_Y
-    ye = _blade_y(P.Z_BOT + NOSE_MIN, t)
-    part = yz([(0, P.Z_BOT), (0, P.Z_KNEE), (yb, _blade_line(yb)), (yb, _blade_line(yb, t)), (ye, P.Z_BOT + NOSE_MIN), (ye, P.Z_BOT)], -X1, X1)
-    part -= box(-X0, X0, -1, P.SLOT_END, 0, P.Z_TOP)
-    g, yr = P.WEDGE_GRIP, yb - w
-    roof = bd.make_face(bd.Polyline((g, 0), (g, _blade_line(g, w)), (yr, _blade_line(yr, w)), (yr, 0), close=True))
-    roof = bd.fillet([v for v in roof.vertices() if v.Y > TOL], ROOM_R + P.FIT)
-    room = rect(-X1 + w, X1 - w, g, yr) - rect(-X0 - w, X0 + w, g - 1, P.WEDGE_L)
-    room = bd.extrude(bd.Plane.XY * rounded(room, ROOM_R), P.Z_TOP) & yz_sketch(roof, -X1, X1)
-    part -= room
+    t, yb = P.BLADE_T, P.BLADE_Y
+    ye = _blade_y(TOE_Z + NOSE_MIN, t)
+    side = bd.make_face(bd.Polyline((0, P.Z_BOT), (0, P.Z_KNEE), (yb, _blade_line(yb)), (yb, _blade_line(yb, t)), (ye, TOE_Z + NOSE_MIN), (ye, TOE_Z), (TOE_Y, TOE_Z), (TOE_Y - TOE_Z, P.Z_BOT), close=True))
+    step = [v for v in side.vertices() if abs(v.X - yb) < TOL and abs(v.Y - _blade_line(yb, t)) < TOL]
+    part = yz_sketch(bd.fillet(step, STEP_R), -X1, X1) - _notch(-1, P.SLOT_END, ROOM_R)
+    # hollow from below: under the ramp, and right up to the blade between its screws
+    g, w = P.WEDGE_GRIP, P.WEDGE_WALL
+    roof = bd.make_face(bd.Polyline((g, 0), (g, _blade_line(g, w)), (POCKET_END, _blade_line(POCKET_END, w)), (POCKET_END, 0), close=True))
+    xa, xb = P.BLADE_SCREWS
+    room = rect(X0 + w, X1 - w, g, yb - BOSS_HALF) + rect(xa + BOSS_HALF, xb - BOSS_HALF, g, POCKET_END)
+    room = bd.extrude(bd.Plane.XY * rounded(room, ROOM_R), P.Z_TOP) & yz_sketch(roof, 0, X1)
+    room = room.fillet(WIDE_ROOF_R, [e for e in room.edges() if abs(e.center().Z - _blade_line(e.center().Y, w)) < TOL])
+    part -= room + flip(room)
+    middle = rounded(rect(BOSS_HALF - xa, xa - BOSS_HALF, P.SLOT_END + P.SKIN, POCKET_END), ROOM_R)
+    part -= bd.extrude(bd.Plane.XY * middle, P.Z_TOP)
     for s in (-1, 1):
-        part = _driver_slots(part, s)
+        part = _driver_slots(part, s, yb - w - t)
     return part
 
 
 def build_blade():
-    """Polycarbonate strip along the ramp, ground flat where it meets the floor, notched for the screwdriver."""
+    """Polycarbonate strip along the ramp, ground flat where it meets the floor, notched for disc and screwdriver."""
     y0, t, z = P.BLADE_Y + BLADE_GAP, P.BLADE_T, P.BLADE_TIP_Z
-    blade = yz([(y0, _blade_line(y0)), (_blade_y(z + BLADE_LAND), z + BLADE_LAND), (_blade_y(z + BLADE_LAND), z), (_blade_y(z, t), z), (y0, _blade_line(y0, t))], -X1, X1)
+    low = _blade_line(y0, t)
+    blade = yz([(y0, _blade_line(y0)), (_blade_y(z + BLADE_LAND), z + BLADE_LAND), (_blade_y(z + BLADE_LAND), z), (_blade_y(z, t), z),
+                (y0 + STEP_BEVEL, _blade_line(y0 + STEP_BEVEL, t)), (y0, low + STEP_BEVEL)], -X1, X1)
+    outline = rect(-X1, X1, 0, _blade_y(z + BLADE_LAND))
+    outline = bd.fillet(outline.vertices().group_by(bd.Axis.Y)[-1], BLADE_CORNER)
+    blade &= bd.extrude(bd.Plane.XY * outline, P.Z_TOP)
+    blade -= _notch(0, P.SLOT_END, ROOM_R)
     for s in (-1, 1):
-        blade = _driver_slots(blade, s)
+        for x, zs in P.WEDGE_SCREWS:
+            slot = box(s * x - POCKET_R, s * x + POCKET_R, 0, min(P.ramp_y(zs - POCKET_R), P.WEDGE_L - P.WEDGE_WALL - SLOT_STOP), 0, P.Z_TOP)
+            blade -= slot.fillet(ROOM_R, slot.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1])
     return blade
 
 

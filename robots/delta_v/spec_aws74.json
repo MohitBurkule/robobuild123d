@@ -221,7 +221,7 @@
   },
   {
    "id": "horn_r",
-   "kind": "wedge",
+   "kind": "structure",
    "material": "nylon",
    "process": "fdm",
    "color": "#232427",
@@ -360,7 +360,7 @@
   },
   {
    "id": "horn_l",
-   "kind": "wedge",
+   "kind": "structure",
    "material": "nylon",
    "process": "fdm",
    "color": "#232427",
