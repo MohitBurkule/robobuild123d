@@ -30,7 +30,7 @@ def on_lid(x, y, shape):
 
 
 def switch_window():
-    body = (11.8 + 2 * 0.15, 3.8 + 2 * 0.15)
+    body = (11.8 + 2 * 0.25, 3.8 + 2 * 0.25)
     return on_lid(0, P.SWITCH_Y, bd.Box(*body, 4 * P.LID_T))
 
 

@@ -38,7 +38,7 @@ def _well_rear_wall():
     x0 = P.REAR_X - P.WALL / 2
     y0, y1 = P.REAR_Y, P.CORNER_Y
     plan = prism_z([(x0, y0), (x1, y1), (x1, y1 + P.WALL), (x0, y0 + P.WALL)], P.BELLY_Z, TOP)
-    lo, hi = P.lid_top(P.REAR_Y) - P.LID_T, P.GUARD_SIDE[1][1]
+    lo, hi = P.lid_top(P.REAR_Y) - P.LID_T - P.CLR, P.GUARD_SIDE[1][1]
     front = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
     slope = bd.extrude(front * poly([(0, 0), (x1 + 1, 0), (x1 + 1, -hi), (x0, -lo), (0, -lo)]), -TOP * 2)
     return plan & slope
@@ -55,7 +55,12 @@ def _guard_bosses():
 def _motor_slot():
     """Gearbox slot through the right wall, open at the top so the whole drive drops in."""
     half, z0, _ = P.motor_box()
-    return box(P.MOTOR_BLOCK_X - 1, P.GEAR_FACE_X + 1, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
+    gear_len = 9.0
+    step = P.GEAR_FACE_X - gear_len - P.CLR / 2   # the round can sits in a round groove; its corners stop the gearbox
+    gear = box(step, P.GEAR_FACE_X + 1, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
+    can = cyl_x(half, P.CAM_Y, P.CAM_Z, P.MOTOR_BLOCK_X - 1, step)
+    can &= box(P.MOTOR_BLOCK_X - 1, step, P.CAM_Y - half, P.CAM_Y + half, z0, TOP)
+    return gear + can + box(P.MOTOR_BLOCK_X - 1, step, P.CAM_Y - half, P.CAM_Y + half, P.CAM_Z, TOP)
 
 
 def _motor_block():
@@ -101,6 +106,14 @@ def _servo_mount():
     return s
 
 
+def _fence(at, size):
+    """Low rib frame on the floor that keys a board or the pack in place."""
+    x, y, _ = at
+    hx, hy = size[0] / 2 + P.CLR, size[1] / 2 + P.CLR
+    z0, z1, t = P.BELLY_Z + P.FLOOR_T / 2, P.FLOOR_IN + P.FENCE_H, P.FENCE_T
+    return (box(x - hx - t, x + hx + t, y - hy - t, y + hy + t, z0, z1) - box(x - hx, x + hx, y - hy, y + hy, P.FLOOR_IN, z1))
+
+
 def tub():
     clip = _under_lid()
     outer = bd.extrude(_body_plan(), TOP) & clip & box(-TOP, TOP, P.REAR_Y, 0, P.BELLY_Z, TOP)
@@ -112,6 +125,9 @@ def tub():
     s -= both(_motor_slot())
     s += both(_guard() + _well_rear_wall() + _guard_bosses())
     s += _servo_mount()
+    room = bd.extrude(_body_plan(P.WALL / 2), TOP)
+    for at, size in ((P.BATTERY_AT, P.BATTERY_SIZE), (P.ESC_AT, P.ESC_SIZE), (P.RX_AT, P.RX_SIZE)):
+        s += _fence(at, size) & room
     s -= _nose_cuts()
     pilot = 1.25
     x_out = P.guard_face_x(P.CAM_Y) + 1

@@ -35,7 +35,6 @@ def body_parts():
         printed("tub", "structure", solid_fraction=1.0,
                 label="one-piece printed tub: nose, electronics bay, foot wells and wheel-arch guards"),
         printed("lid", "structure", solid_fraction=1.0, color=DARK, label="screwed lid with the switch window"),
-        *[printed(f"{n}_{s}", "decal", "pla", c, fused_with=None) for s, _ in SIDES for n, c in ()],
     ]
 
 
@@ -59,17 +58,15 @@ def weapon_parts():
          "at": [0, 0, round(P.MOTOR_Z - P.BLADE_Z, 4)], "rot": [0, 90, 0]},
         {"id": "weapon_motor", "kind": "weapon_motor", "catalog": P.WEAPON_MOTOR, "at": [0, 0, P.MOTOR_Z],
          "rot": motor_rot()},
-        {"id": "nose_bearing", "kind": "bearing", "material": "steel", "process": "cots", "designation": "MR52ZZ",
-         "stock": "MR52ZZ 2 x 5 x 2.5", "shape": model("nose_bearing"), "at": [0, 0, 0], "rot": [0, 0, 0],
+        {"id": "nose_bearing", "kind": "bearing", "material": "steel", "process": "cots",
+         "stock": "MR52ZZ 2 x 5 x 2.5", "designation": "MR52ZZ", "shape": model("nose_bearing"), "at": [0, 0, 0], "rot": [0, 0, 0],
          "rotates_with": "fixed", "label": "upper shaft bearing pressed into the nose plate"},
     ]
 
 
 def motor_rot():
     """Shaft down (local x to -z) with the phase leads (local -y) pointing along P.motor_port_deg()."""
-    from build123d import Rot
-    q = Rot(0, 0, P.motor_port_deg() + 90.0) * Rot(0, 90, 0)
-    return r3(tuple(q.orientation))
+    return [0, 90, round(P.motor_port_deg() + 90.0, 3)]
 
 
 def drive_parts():
@@ -98,8 +95,6 @@ def arm_parts():
     return [
         printed("arm", "other", orient="-x", joint=joint, actuated_by="servo", rotates_with="arm",
                 label="self-righting arm, stowed over the lid"),
-        {"id": "horn", "kind": "other", "material": "nylon", "process": "cots", "stock": "CS07 nylon servo horn boss",
-         "shape": model("horn"), "at": [0, 0, 0], "rot": [0, 0, 0], "color": WHITE, "parent": "arm", "rotates_with": "arm"},
         {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.SERVO_Z)),
          "rot": servo_rot(), "label": "srimech servo, output through the left wall"},
     ]
@@ -107,8 +102,7 @@ def arm_parts():
 
 def servo_rot():
     """Ears across the robot's length (local x to -y), output face to the left (local z to -x)."""
-    from build123d import Plane
-    return r3(tuple(Plane(origin=(0, 0, 0), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)).location.orientation))
+    return [90, 0, -90]
 
 
 def electronics():
@@ -146,8 +140,8 @@ def fasteners():
     for i in range(4):
         a = math.radians(P.BLADE_YAW + 45 + 90 * i)
         rr = P.BELL_PCD / 2
-        out.append(screw(f"blade_{i}", "M2x8", (rr * math.cos(a), rr * math.sin(a), P.BLADE_Z - 2.5), (0, 0, 1),
-                         ["hub", ROTOR], "weapon_bell", head="cap", grip=2.5 + P.BLADE_T, tool="hex1.5"))
+        out.append(screw(f"blade_{i}", f"M2x{P.BLADE_SCREW_LEN:g}", (rr * math.cos(a), rr * math.sin(a), P.BLADE_Z - P.HUB_GRIP), (0, 0, 1),
+                         ["hub", ROTOR], "weapon_bell", head="cap", grip=P.HUB_GRIP + P.BLADE_T, tool="hex1.5"))
     face = P.guard_face_x(P.CAM_Y)
     for s, sd in SIDES:
         out.append(screw(f"axle_{s}", P.AXLE_SCREW, (sd * face, P.CAM_Y, P.CAM_Z), (-sd, 0, 0), [], "tub", head="cap",
@@ -158,7 +152,7 @@ def fasteners():
     for i, sy in enumerate((1, -1)):
         out.append(screw(f"servo_{i}", "M2x8", (ear, P.SERVO_Y + sy * P.SERVO_EAR_PITCH / 2, P.SERVO_Z), (-1, 0, 0), ["servo"],
                          "tub", grip=P.SERVO_EAR[1]))
-    out.append(screw("horn_screw", "M2x8", (P.ARM_X[0], *P.ARM_PIVOT), (1, 0, 0), ["arm"], "horn", grip=2.0))
+    out.append(screw("horn_screw", "M2x12", (P.ARM_X[0], *P.ARM_PIVOT), (1, 0, 0), ["arm"], "servo", grip=P.SERVO_X - P.SERVO_SIZE[2] / 2 - P.ARM_X[0]))
     return out
 
 
@@ -173,10 +167,10 @@ def connections():
         link("weapon_shaft", "nose_bearing", "press_fit", "2 mm shaft end runs in the MR52 inner race above the motor"),
         link("nose_bearing", "tub", "press_fit", "MR52 outer race pressed into the nose plate, trapped by the motor base"),
         link("switch", "lid", "press_fit", "switch body pressed into the lid window, glue fillet behind it"),
-        link("battery", "tub", "strap", "hook-and-loop strap through the tub floor slots"),
-        link("weapon_esc", "tub", "tape", "foam pad on the tub floor; 5 g board"),
-        link("drive_rx", "tub", "tape", "foam pad on the tub floor; 2.3 g board"),
-        link("horn", "servo", "shaft", "splined horn boss on the servo output"),
+        link("battery", "tub", "velcro", "hook-and-loop strap through the tub floor slots"),
+        link("weapon_esc", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 5 g board", mechanical_key=True),
+        link("drive_rx", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 2.3 g board", mechanical_key=True),
+        link("arm", "servo", "shaft", "splined boss of the arm on the servo output, M2 horn screw through it", mechanical_key=True),
     ]
     for s, _ in SIDES:
         out.append(link(f"camshaft_{s}", f"drive_{s}", "press_fit", "D-bore pressed on the N10's D-shaft; the flat carries the torque",
@@ -190,6 +184,8 @@ def connections():
 def allow_overlap():
     out = []
     for s, _ in SIDES:
+        out.append({"a": f"camshaft_{s}", "b": f"drive_{s}", "max_depth_mm": 0.5,
+                    "reason": "the N10's D-shaft turns with the camshaft; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"})
         for i in range(P.FOOT_N):
             out.append({"a": f"foot_{s}{i}", "b": f"camshaft_{s}", "max_depth_mm": 2 * P.ECC,
                         "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"})

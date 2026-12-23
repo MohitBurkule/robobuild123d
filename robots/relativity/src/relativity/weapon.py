@@ -30,11 +30,14 @@ def _crescent(hole_r):
     outer = bd.ThreePointArc((tx, ty), (P.CRES_R, 0), (tx, -ty))
     body = bd.make_face(bd.Line((0, neck), root) + side + outer + bd.mirror(side, about=bd.Plane.XZ)
                         + bd.Line((neck, -neck), (0, -neck)) + bd.Line((0, -neck), (0, neck)))
-    return bd.Rot(0, 0, 180) * (body - bd.Pos(P.CRES_HOLE_X, 0) * bd.Circle(hole_r))
+    return bd.Rot(0, 0, 180) * (body - bd.Pos(P.CRES_HOLE_X, 0) * bd.Circle(hole_r) if hole_r else body)
 
 
 def _profile(hole_r):
-    face = _long_arm() + _crescent(hole_r) + bd.Circle(P.BLADE_NECK / 2)
+    outline = _long_arm() + _crescent(0) + bd.Circle(P.BLADE_NECK / 2)
+    inner_r = 1.0   # laser-friendly inside corners: grow then shrink rounds only the concave ones
+    face = bd.offset(bd.offset(outline, inner_r), -inner_r)
+    face -= bd.Pos(-P.CRES_HOLE_X, 0) * bd.Circle(hole_r)
     for r in P.ARM_HOLES:
         face -= bd.Pos(r, 0) * bd.Circle(P.ARM_HOLE_D / 2)
     return face - _bell_holes(1.1) - bd.Circle(P.SHAFT_R + 0.1)
@@ -64,9 +67,8 @@ def hub():
     edge = 1.0
     disc = bd.Pos(0, 0, -P.HUB_H / 2) * bd.Cylinder(P.HUB_R, P.HUB_H)
     disc = bd.chamfer(disc.edges().group_by(bd.Axis.Z)[0], edge)
-    grip = 2.5   # material under each screw head
     holes = bd.extrude(_bell_holes(1.1), -P.HUB_H)
-    heads = bd.extrude(bd.Pos(0, 0, -grip) * _bell_holes(2.1), -P.HUB_H)
+    heads = bd.extrude(bd.Pos(0, 0, -P.HUB_GRIP) * _bell_holes(2.1), -P.HUB_H)
     return disc - holes - heads
 
 

@@ -206,9 +206,9 @@
     17.75
    ],
    "rot": [
-    -90.0,
-    45.0,
-    90.0
+    0,
+    90,
+    45.0
    ]
   },
   {
@@ -216,8 +216,8 @@
    "kind": "bearing",
    "material": "steel",
    "process": "cots",
-   "designation": "MR52ZZ",
    "stock": "MR52ZZ 2 x 5 x 2.5",
+   "designation": "MR52ZZ",
    "shape": {
     "type": "model",
     "file": "src/build_relativity.py",
@@ -659,33 +659,6 @@
    "label": "self-righting arm, stowed over the lid"
   },
   {
-   "id": "horn",
-   "kind": "other",
-   "material": "nylon",
-   "process": "cots",
-   "stock": "CS07 nylon servo horn boss",
-   "shape": {
-    "type": "model",
-    "file": "src/build_relativity.py",
-    "params": {
-     "part": "horn"
-    }
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#f2f2f0",
-   "parent": "arm",
-   "rotates_with": "arm"
-  },
-  {
    "id": "servo",
    "kind": "servo",
    "catalog": "servo_cs07",
@@ -695,20 +668,20 @@
     23.5
    ],
    "rot": [
-    -0.0,
-    -90.0,
-    -90.0
+    90,
+    0,
+    -90
    ],
    "label": "srimech servo, output through the left wall"
   },
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "lipo_2s_350",
+   "catalog": "lipo_2s_450",
    "at": [
     0.0,
-    -36.5,
-    18.2
+    -42.3,
+    19.2
    ],
    "rot": [
     0,
@@ -724,7 +697,7 @@
    "catalog": "bbb_brushless_esc_20a",
    "at": [
     0.0,
-    -21.8,
+    -24.0,
     14.7
    ],
    "rot": [
@@ -1072,11 +1045,11 @@
   },
   {
    "id": "blade_0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -4.489,
     -0.3139,
-    3.0
+    4.1
    ],
    "dir": [
     0.0,
@@ -1091,7 +1064,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1101,7 +1074,7 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 5.5
+    "grip": 4.4
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1109,11 +1082,11 @@
   },
   {
    "id": "blade_1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     0.3139,
     -4.489,
-    3.0
+    4.1
    ],
    "dir": [
     0.0,
@@ -1128,7 +1101,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1138,7 +1111,7 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 5.5
+    "grip": 4.4
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1146,11 +1119,11 @@
   },
   {
    "id": "blade_2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     4.489,
     0.3139,
-    3.0
+    4.1
    ],
    "dir": [
     0.0,
@@ -1165,7 +1138,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1175,7 +1148,7 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 5.5
+    "grip": 4.4
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1183,11 +1156,11 @@
   },
   {
    "id": "blade_3",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -0.3139,
     4.489,
-    3.0
+    4.1
    ],
    "dir": [
     0.0,
@@ -1202,7 +1175,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1212,7 +1185,7 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 5.5
+    "grip": 4.4
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1440,9 +1413,9 @@
   },
   {
    "id": "horn_screw",
-   "designation": "M2x8",
+   "designation": "M2x12",
    "at": [
-    -26.1,
+    -25.9,
     -81.1,
     23.5
    ],
@@ -1454,11 +1427,11 @@
    "through": [
     "arm"
    ],
-   "threads_into": "horn",
+   "threads_into": "servo",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 12.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1468,7 +1441,7 @@
     "side": "head",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0
+    "grip": 8.7
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1504,26 +1477,29 @@
   {
    "a": "battery",
    "b": "tub",
-   "method": "strap",
+   "method": "velcro",
    "reason": "hook-and-loop strap through the tub floor slots"
   },
   {
    "a": "weapon_esc",
    "b": "tub",
    "method": "tape",
-   "reason": "foam pad on the tub floor; 5 g board"
+   "reason": "foam pad on the tub floor inside a printed rib frame; 5 g board",
+   "mechanical_key": true
   },
   {
    "a": "drive_rx",
    "b": "tub",
    "method": "tape",
-   "reason": "foam pad on the tub floor; 2.3 g board"
+   "reason": "foam pad on the tub floor inside a printed rib frame; 2.3 g board",
+   "mechanical_key": true
   },
   {
-   "a": "horn",
+   "a": "arm",
    "b": "servo",
    "method": "shaft",
-   "reason": "splined horn boss on the servo output"
+   "reason": "splined boss of the arm on the servo output, M2 horn screw through it",
+   "mechanical_key": true
   },
   {
    "a": "camshaft_r",
@@ -1592,6 +1568,12 @@
  ],
  "allow_overlap": [
   {
+   "a": "camshaft_r",
+   "b": "drive_r",
+   "max_depth_mm": 0.5,
+   "reason": "the N10's D-shaft turns with the camshaft; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
+  },
+  {
    "a": "foot_r0",
    "b": "camshaft_r",
    "max_depth_mm": 4.0,
@@ -1608,6 +1590,12 @@
    "b": "camshaft_r",
    "max_depth_mm": 4.0,
    "reason": "foot and cam move together (the ring rides the eccentric); a sweep that moves only one of them reads up to twice the 2 mm throw"
+  },
+  {
+   "a": "camshaft_l",
+   "b": "drive_l",
+   "max_depth_mm": 0.5,
+   "reason": "the N10's D-shaft turns with the camshaft; the catalogue draws it fixed to the gearbox, so a sweep turns the flat past it"
   },
   {
    "a": "foot_l0",

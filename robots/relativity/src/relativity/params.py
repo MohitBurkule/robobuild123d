@@ -11,7 +11,7 @@ WEAPON_MOTOR = "bbb_be1806_2300kv__fixed"
 WEAPON_BELL = "bbb_be1806_2300kv__bell"
 DRIVE_MOTOR = "bbb_n10_1000rpm"
 SERVO = "servo_cs07"
-BATTERY = "lipo_2s_350"
+BATTERY = "lipo_2s_450"
 WEAPON_ESC = "bbb_brushless_esc_20a"
 DRIVE_RX = "bbb_malenki_nano"
 SWITCH = "switch_slide_12x4"
@@ -56,10 +56,13 @@ BLADE_NECK = 15.0
 BLADE_YAW = 139.0     # long arm direction at rest, as stopped in the AWS 72 photo
 TIP_R = math.hypot(ARM_R, FISH_W / 2)
 BELL_PCD = 9.0
+BELL_BITE = 1.6       # thread used in the bell cap: 0.8 d, short of the stator behind it
 
 HUB_R = 14.0
 HUB_Z0 = 0.6          # the disc doubles as the front skid
 HUB_H = BLADE_Z - HUB_Z0
+BLADE_SCREW_LEN = 6.0
+HUB_GRIP = BLADE_SCREW_LEN - BELL_BITE - BLADE_T   # hub left under each screw head
 
 # ------------------------------------------------------------------ plan outline (right half)
 LID_Y0 = -14.0        # front edge of the lid
@@ -120,16 +123,21 @@ SERVO_SHAFT_OFF = 5.5
 SERVO_Y, SERVO_Z = -75.6, 23.5
 ARM_PIVOT = (SERVO_Y - SERVO_SHAFT_OFF, SERVO_Z)
 SERVO_X = -(REAR_X - WALL - 0.5) + SERVO_SIZE[2] / 2
-ARM_X = (-REAR_X - 6.4, -REAR_X - 1.4)   # side arm, outboard to inboard
+ARM_X = (-REAR_X - 6.2, -REAR_X - 1.4)   # side arm, outboard to inboard
 ARM_H = 5.0
+HORN_GAP = 0.1        # arm boss to servo face
+HORN_BORE_R = 1.1     # M2 horn screw
 ARM_PATH = (ARM_PIVOT, (-77.5, 47.6), (-46.0, 44.0), (LID_Y0 - 0.4, 37.0))   # (y, z) centre line
 ARM_BAR_X = 21.0      # free right-hand end of the front bar
 ARM_MAX_DEG = 110.0
 
 # ------------------------------------------------------------------ electronics
-BATTERY_SIZE = (36.0, 17.0, 11.0)
-BATTERY_AT = (0.0, -36.5, FLOOR_IN + 0.2 + BATTERY_SIZE[2] / 2)
-ESC_AT = (0.0, -21.8, FLOOR_IN + 0.2 + 2.0)
+BATTERY_SIZE = (36.0, 20.0, 13.0)
+BATTERY_AT = (0.0, -42.3, FLOOR_IN + 0.2 + BATTERY_SIZE[2] / 2)
+ESC_SIZE = (23.0, 12.0, 4.0)
+RX_SIZE = (19.0, 32.0, 2.5)          # as turned in the robot
+FENCE_T, FENCE_H = 1.2, 1.4             # low printed ribs that key the boards and the pack on the floor
+ESC_AT = (0.0, -24.0, FLOOR_IN + 0.2 + 2.0)
 RX_AT = (0.0, -73.0, FLOOR_IN + 0.2 + 1.2)
 SWITCH_Y = -44.0
 
