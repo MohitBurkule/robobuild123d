@@ -94,7 +94,7 @@
    "print_orientation": "+z",
    "color": "#0a66ab",
    "serviceable": true,
-   "label": "belly plate, 7 x M2 countersunk",
+   "label": "belly plate, 6 x M2 countersunk",
    "shape": {
     "type": "model",
     "file": "src/build_breakfast.py",
@@ -758,9 +758,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    46.1,
-    0.0,
-    -8.3
+    46.0,
+    37.05,
+    -7.7
    ],
    "rot": [
     0.0,
@@ -774,9 +774,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -46.1,
     0.0,
-    -8.3
+    37.05,
+    -7.7
    ],
    "rot": [
     0.0,
@@ -790,9 +790,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    46.0,
+    -46.0,
     37.05,
-    -8.3
+    -7.7
    ],
    "rot": [
     0.0,
@@ -806,9 +806,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -46.0,
-    37.05,
-    -8.3
+    27.0,
+    -25.85,
+    -7.7
    ],
    "rot": [
     0.0,
@@ -823,8 +823,8 @@
    "catalog": "heatset_m2",
    "at": [
     0.0,
-    37.05,
-    -8.3
+    -25.85,
+    -7.7
    ],
    "rot": [
     0.0,
@@ -838,25 +838,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    15.0,
+    -27.0,
     -25.85,
-    -8.3
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_base_6",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -15.0,
-    -25.85,
-    -8.3
+    -7.7
    ],
    "rot": [
     0.0,
@@ -872,7 +856,7 @@
    "at": [
     0.0,
     0.0,
-    -4.15
+    -3.55
    ],
    "rot": [
     0.0,
@@ -889,7 +873,7 @@
    "at": [
     0.0,
     0.0,
-    2.75
+    3.35
    ],
    "rot": [
     0.0,
@@ -1248,8 +1232,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    46.1,
-    0.0,
+    46.0,
+    37.05,
     -11.2
    ],
    "dir": [
@@ -1272,9 +1256,9 @@
     "length": 6.0,
     "head": "countersunk",
     "head_std": "ISO 10642",
-    "head_dk": 4.0,
+    "head_dk": 4.4,
     "head_k": 1.2,
-    "grip": 1.4
+    "grip": 2.0
    }
   },
   {
@@ -1282,8 +1266,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -46.1,
     0.0,
+    37.05,
     -11.2
    ],
    "dir": [
@@ -1306,9 +1290,9 @@
     "length": 6.0,
     "head": "countersunk",
     "head_std": "ISO 10642",
-    "head_dk": 4.0,
+    "head_dk": 4.4,
     "head_k": 1.2,
-    "grip": 1.4
+    "grip": 2.0
    }
   },
   {
@@ -1316,7 +1300,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    46.0,
+    -46.0,
     37.05,
     -11.2
    ],
@@ -1340,9 +1324,9 @@
     "length": 6.0,
     "head": "countersunk",
     "head_std": "ISO 10642",
-    "head_dk": 4.0,
+    "head_dk": 4.4,
     "head_k": 1.2,
-    "grip": 1.4
+    "grip": 2.0
    }
   },
   {
@@ -1350,8 +1334,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -46.0,
-    37.05,
+    27.0,
+    -25.85,
     -11.2
    ],
    "dir": [
@@ -1374,9 +1358,9 @@
     "length": 6.0,
     "head": "countersunk",
     "head_std": "ISO 10642",
-    "head_dk": 4.0,
+    "head_dk": 4.4,
     "head_k": 1.2,
-    "grip": 1.4
+    "grip": 2.0
    }
   },
   {
@@ -1385,7 +1369,7 @@
    "material": "steel",
    "at": [
     0.0,
-    37.05,
+    -25.85,
     -11.2
    ],
    "dir": [
@@ -1408,9 +1392,9 @@
     "length": 6.0,
     "head": "countersunk",
     "head_std": "ISO 10642",
-    "head_dk": 4.0,
+    "head_dk": 4.4,
     "head_k": 1.2,
-    "grip": 1.4
+    "grip": 2.0
    }
   },
   {
@@ -1418,7 +1402,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    15.0,
+    -27.0,
     -25.85,
     -11.2
    ],
@@ -1442,43 +1426,9 @@
     "length": 6.0,
     "head": "countersunk",
     "head_std": "ISO 10642",
-    "head_dk": 4.0,
+    "head_dk": 4.4,
     "head_k": 1.2,
-    "grip": 1.4
-   }
-  },
-  {
-   "id": "scr_base_6",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    -15.0,
-    -25.85,
-    -11.2
-   ],
-   "dir": [
-    0,
-    0,
-    1
-   ],
-   "through": [
-    "base"
-   ],
-   "threads_into": "ins_base_6",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "countersunk",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6.0,
-    "head": "countersunk",
-    "head_std": "ISO 10642",
-    "head_dk": 4.0,
-    "head_k": 1.2,
-    "grip": 1.4
+    "grip": 2.0
    }
   },
   {
@@ -1832,13 +1782,6 @@
    "interference_mm": 0.15
   },
   {
-   "a": "ins_base_6",
-   "b": "body",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
-   "interference_mm": 0.15
-  },
-  {
    "a": "battery",
    "b": "base",
    "method": "interlock",
@@ -1968,12 +1911,6 @@
   },
   {
    "a": "ins_base_5",
-   "b": "body",
-   "max_depth_mm": 0.2,
-   "reason": "3.2 mm insert melted into its 2.9 mm bore"
-  },
-  {
-   "a": "ins_base_6",
    "b": "body",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"

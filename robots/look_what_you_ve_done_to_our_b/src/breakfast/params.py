@@ -31,18 +31,24 @@ SWITCH_X, SWITCH_Y = 18.9, 26.4
 SKIN_X, SKIN_TOP = 49.6, 0.13                  # clear ramp skin: half width, start as a share of the slope
 
 # ------------------------------------------------------------------------------------------------ walls and fits
-DECK_T, WALL, RAMP_T, BASE_T = 1.6, 1.5, 1.8, 1.4
+DECK_T, WALL, RAMP_T, BASE_T = 1.6, 1.5, 1.8, 2.0
 FIT, RUN, EPS = 0.15, 1.2, 0.5
 BLEND = 1.06                                   # radius of inside corners
+BLEND_UP = 1.3 * BLEND                         # upright ones: larger, so the deck fillet can roll round them
+NUDGES = (1.0, 1.04, 1.1, 0.96)                  # tried in turn: some radii leave slivers where fillets meet
+EDGE_MATCH = 0.02                              # how close two points count as the same edge
+SMOOTH = 0.95                                  # cosine between two faces that already run into each other
+LIP = 1.0                                      # height of the blunt front lip
 BLUNT = 1.0                                    # flat on the outer corners of the end blocks: no knife edge
 RIB = 1.6
 NOTCH_Y = AXLE_Y + WHEEL_R + RUN               # face of the end blocks behind and ahead of the wheels
 DECK_Z = HALF_H - DECK_T                       # underside of the deck
+REAR_IN = BLOCK_LOW[2][1] - 2 * RAMP_T - 2 * WALL           # end of the room in the rear block
 BASE_Z = -HALF_H + BASE_T                      # inside of the base plate
 
 # ------------------------------------------------------------------------------------------------ fasteners (M2)
 M2_CLEAR, HEAD_D, HEAD_K = 2.4, 3.5, 1.3
-CSK_D = 4.0
+CSK_D, CSK_K = 4.4, 1.2
 INSERT_R, INSERT_L = 1.45, 3.0
 NUT_H = find("nut_m2").shape["height"] if "height" in find("nut_m2").shape else 1.6
 BOSS_R = 2 * 1.6                               # twice the insert radius
@@ -83,12 +89,11 @@ SW_SEAT = SW_Z + SW_FLANGE_Z
 SW_SLOT = (8.6, 4.2)
 
 # ------------------------------------------------------------------------------------------------ base plate
-BASE_INSET = 4.0                                       # plate edge behind the outer belly outline
+BASE_INSET = 4.8                                       # plate edge behind the outer belly outline
 NOTCH_IN = NOTCH_Y - RAMP_T                              # rear edge of the plate
 PLATE_CORNER = 3.2                                     # cut off the plate's pointed corners
-_corner = WAIST - WALL - BOSS_R + EPS
-BASE_SCREWS = [(_corner, 0.0), (-_corner, 0.0), (46.0, NOTCH_Y + 6.2), (-46.0, NOTCH_Y + 6.2),
-               (0.0, NOTCH_Y + 6.2), (15.0, -NOTCH_Y + RAMP_T + BOSS_R), (-15.0, -NOTCH_Y + RAMP_T + BOSS_R)]
+_front, _rear = NOTCH_Y + 6.2, -NOTCH_Y + RAMP_T + BOSS_R
+BASE_SCREWS = [(46.0, _front), (0.0, _front), (-46.0, _front), (27.0, _rear), (0.0, _rear), (-27.0, _rear)]
 
 BLUE, BLACK, RED, CLEAR = "#0a66ab", "#33342f", "#a32b2a", "#8fa6c4"
 

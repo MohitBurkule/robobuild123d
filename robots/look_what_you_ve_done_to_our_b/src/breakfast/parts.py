@@ -3,7 +3,10 @@ import math
 
 import build123d as bd
 import numpy as np
+import trimesh
 from scipy.spatial import ConvexHull
+
+from robot import geom
 
 from . import params as P
 
@@ -38,8 +41,9 @@ def rounded(r, z0, z1, x, y):
     return rod.solids()[0].fillet(P.BLEND, rod.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[-1:])
 
 
-def concave(solid, eps=0.02):
+def concave(solid):
     """Straight and curved inside edges of a solid."""
+    eps = P.EDGE_MATCH
     owner = {}
     for f in solid.faces():
         for e in f.edges():
@@ -50,7 +54,9 @@ def concave(solid, eps=0.02):
         if len(faces) == 2:
             p = e @ 0.5
             n1, n2 = (f.normal_at(p) for f in faces)
-            if n1.dot(n2) < 0.95 and solid.is_inside(p + n1 * eps - n2 * eps / 3):
+            c = n1.dot(n2)
+            # a point just ahead of the first face and just behind the second: in the material only at an inside corner
+            if c < P.SMOOTH and solid.is_inside(p + (n1 - n2 * (c + (1 - P.SMOOTH) * 2)) * eps):
                 out.append(e)
     return out
 
@@ -66,22 +72,34 @@ def chains(edges):
     return [g[1] for g in out]
 
 
+def closed(solid):
+    """True when the verifier's mesh of the solid has no open edge."""
+    return trimesh.Trimesh(*geom.tessellate(solid, geom.FINE), process=True).is_watertight
+
+
+def filleted(solid, mids, r):
+    """The solid with its edges at `mids` rounded, or None when the kernel or the mesh refuses every radius near r."""
+    edges = [e for e in solid.edges() if any((e @ 0.5 - m).length < P.EDGE_MATCH for m in mids)]
+    for nudge in P.NUDGES if edges else ():
+        try:
+            out = solid.fillet(r * nudge, edges)
+        except Exception:  # noqa: BLE001 - the kernel gives no reason
+            continue
+        if out.is_valid and len(out.solids()) == 1 and closed(out.solids()[0]):
+            return out.solids()[0]
+    return None
+
+
 def blend(solid, pick, r=None):
-    """Round the inside edges that `pick` accepts: chain by chain, then edge by edge where the kernel refuses a chain."""
+    """Round the inside edges that `pick` accepts: chain by chain, halving a chain the kernel refuses."""
     todo = [[e @ 0.5 for e in c] for c in chains([e for e in concave(solid) if pick(e)])]
     while todo:
         mids = todo.pop(0)
-        edges = [e for e in solid.edges() if any((e @ 0.5 - m).length < 0.02 for m in mids)]
-        if not edges:
-            continue
-        try:
-            out = solid.fillet(r or P.BLEND, edges)
-            if not out.is_valid or len(out.solids()) != 1:
-                raise ValueError("invalid fillet")
-            solid = out.solids()[0]
-        except Exception:  # noqa: BLE001 - the kernel gives no reason
-            if len(mids) > 1:
-                todo += [[m] for m in mids]
+        out = filleted(solid, mids, r or P.BLEND)
+        if out is not None:
+            solid = out
+        elif len(mids) > 1:
+            todo += [mids[:len(mids) // 2], mids[len(mids) // 2:]]
     return solid
 
 
@@ -118,7 +136,12 @@ def block_points():
     low_x, mid, tip = P.BLOCK_LOW
     h = P.HALF_H
     ys = (P.NOTCH_Y, P.NOTCH_Y + P.BLUNT)
-    right = [(out_x, y, h) for y in ys] + [(low_x, y, -h) for y in ys] + [(front_x, front_y, h), (*mid, -h), (*tip, -h)]
+    right = [(out_x, y, h) for y in ys] + [(low_x, y, -h) for y in ys] + [(front_x, front_y, h), (*mid, -h)]
+    # the lip: the ramp ends in a small upright face, not a knife edge
+    y0, z0 = P.ramp(1 - P.LIP / (2 * h))
+    edge = (y0 - tip[1]) / (mid[1] - tip[1])
+    x0 = tip[0] + (mid[0] - tip[0]) * edge
+    right += [(x0, y0, -h), (tip[0] + (front_x - tip[0]) * P.LIP / (2 * h), y0, z0)]
     return right + [(-x, y, z) for x, y, z in right]
 
 
@@ -163,7 +186,8 @@ def rear_cavity():
         if n[2] < -0.9:                      # becomes the deck
             return P.DECK_T
         return P.WALL if n[2] > 0.9 else P.RAMP_T if is_ramp(n) else P.WALL
-    return turned(convex(inset(planes_of(block_points()), gaps)))
+    blunt = (0, 1, 0, -P.REAR_IN)             # cuts the sharp corner between deck and ramp square, so it can be rounded
+    return turned(convex(inset(planes_of(block_points()), gaps) + [blunt]))
 
 
 def waist_cavity():
@@ -190,7 +214,7 @@ def motor_seats():
     top, seat = P.DECK_Z + P.EPS, P.MOTOR_H / 2 + P.FIT
     out = None
     for y in (P.AXLE_Y, -P.AXLE_Y):
-        for x in (P.MOTOR_BACK + P.STOP_W, P.WAIST - P.WALL - P.STOP_W):
+        for x in (P.MOTOR_BACK + 2.75 * P.STOP_W, P.DECK_SCREW_X):          # the outer one joins the two screw bosses
             rib = span(x - P.RIB / 2, x + P.RIB / 2, y - P.MOTOR_W / 2, y + P.MOTOR_W / 2, seat, top)
             out = rib if out is None else out + rib
         x1 = P.MOTOR_BACK - P.FIT
@@ -216,7 +240,7 @@ def body():
     shell = one(outer() - end_cavity() - rear_cavity() - waist_cavity())
     # the wheel notches, and room for the rounded inside corners of the belly plate
     shell = blend(shell, upright)
-    corner = rod_z(P.BLEND + P.FIT, -P.HALF_H - P.EPS, P.BASE_Z + P.FIT, P.WAIST - P.WALL, P.NOTCH_Y + P.WALL)
+    corner = rounded(P.BLEND + P.FIT, -P.HALF_H - P.EPS, P.BASE_Z + P.FIT + P.BLEND, P.WAIST - P.WALL, P.NOTCH_Y + P.WALL)
     shell = one(shell - both(corner))
     room = P.DECK_Z + P.EPS
     inner = both(motor_seats()) + esc_rack()
@@ -225,9 +249,9 @@ def body():
     for x, y in P.BASE_SCREWS:
         inner += rod_z(P.BOSS_R, P.BASE_Z, room, x, y)
     half = P.SW_L / 2 + P.EPS
-    inner += span(P.SWITCH_X - half, P.SWITCH_X + half, P.SWITCH_Y - P.SW_W / 2 - P.EPS, P.SWITCH_Y + P.SW_W / 2 + P.EPS, P.SW_SEAT, room)
+    inner += span(P.SWITCH_X - half, P.SWITCH_X + half, P.SWITCH_Y - P.SW_W / 2 - P.EPS, P.BLOCK_TOP[2], P.SW_SEAT, room)
     shell = one(shell + (inner & outer()))
-    shell = blend(shell, upright)
+    shell = blend(shell, upright, P.BLEND_UP)
     shell = blend(shell, lambda e: abs((e @ 0.5).Z - P.DECK_Z) < P.FIT)
     slot = bd.Pos(P.SWITCH_X, P.SWITCH_Y, 0) * bd.extrude(bd.RectangleRounded(*P.SW_SLOT, 1.0), P.HALF_H + P.EPS)
     shell -= slot

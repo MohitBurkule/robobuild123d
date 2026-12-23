@@ -33,7 +33,7 @@ def link(a, b, method, reason, **kw):
 
 
 def screw(sid, length, at, direction, through, into, grip, head="button"):
-    dk, k = {"button": (P.HEAD_D, P.HEAD_K), "countersunk": (P.CSK_D, 1.2)}[head]
+    dk, k = {"button": (P.HEAD_D, P.HEAD_K), "countersunk": (P.CSK_D, P.CSK_K)}[head]
     fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": direction,
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": head,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
@@ -53,7 +53,7 @@ def insert(pid, host, at):
 fasteners, connections, wires, overlaps = [], [], [], []
 parts = [
     made("body", "structure", **ABS, print_orientation="-z", color=P.BLUE, label="body in one print: deck, walls, both end wedges"),
-    made("base", "structure", **ABS, print_orientation="+z", color=P.BLUE, serviceable=True, label="belly plate, 7 x M2 countersunk"),
+    made("base", "structure", **ABS, print_orientation="+z", color=P.BLUE, serviceable=True, label="belly plate, 6 x M2 countersunk"),
     made("ramp_skin", "other", material="pc", process="laser", color=P.CLEAR, retained="adhesive",
          label="clear polycarbonate skin on the front ramp"),
 ]
