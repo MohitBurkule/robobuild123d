@@ -5,26 +5,27 @@
   "kind": "wedge"
  },
  "photos": [
-  "termite_cluster.aws68.webp",
+  "termite_cluster.aws68_defiant.png",
   "termite_cluster.aws69.webp"
  ],
  "crop": {
-  "termite_cluster.aws68.webp": [
-   0,
-   0,
-   0.55,
-   0.74
-  ],
   "termite_cluster.aws69.webp": [
-   0,
-   0,
    0.5,
+   0,
+   1,
    1
+  ],
+  "termite_cluster.aws68_defiant.png": [
+   0,
+   0,
+   0.65,
+   0.75
   ]
  },
  "view": {
   "termite_cluster.aws65.webp": "top",
-  "termite_cluster.aws68.webp": "front_left_iso",
-  "termite_cluster.aws69.webp": "front"
+  "termite_cluster.aws68.webp": "rear_right_iso",
+  "termite_cluster.aws69.webp": "front",
+  "termite_cluster.aws68_defiant.png": "rear_right_iso"
  }
 }
