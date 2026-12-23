@@ -10,6 +10,8 @@ from sfm.screws import table, tool  # noqa: E402
 
 ORANGE, CLEAR, BLACK, STEEL, BLUE, RED = "#f58212", "#d9d6d2", "#1b1b1d", "#55534f", "#1d3fae", "#a5121f"
 PETG = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
+# printed with 3 walls, 4-5 closed layers and 40 % infill: share of each part's volume that is plastic, from a 0.25 mm voxel count
+SOLID = {"chassis": 0.89, "arm": 0.71, "hub": 0.90}
 WMOTOR = "emax_rs1106_4500kv"
 parts, conns, overlaps, wires = [], [], [], []
 
@@ -35,9 +37,9 @@ def spin(pivot):
     return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(pivot), "min": 0, "max": 360, "default": 0}
 
 
-made("chassis", "structure", "one-piece printed H chassis: two pods and the spine", **PETG, print_orientation="+z", color=ORANGE)
-made("arm_r", "structure", "weapon motor arm, printed flat so hits load its layers in plane", **PETG, print_orientation="-x", color=ORANGE)
-made("arm_l", "structure", "rod support arm, printed flat so hits load its layers in plane", **PETG, print_orientation="+x", color=ORANGE)
+made("chassis", "structure", "one-piece printed H chassis: two pods and the spine", **{**PETG, "solid_fraction": SOLID["chassis"]}, print_orientation="+z", color=ORANGE)
+made("arm_r", "structure", "weapon motor arm, printed flat so hits load its layers in plane", **{**PETG, "solid_fraction": SOLID["arm"]}, print_orientation="-x", color=ORANGE)
+made("arm_l", "structure", "rod support arm, printed flat so hits load its layers in plane", **{**PETG, "solid_fraction": SOLID["arm"]}, print_orientation="+x", color=ORANGE)
 TWO_LIDS = "the real robot has two separate pod lids, kept apart by the weapon arms and the spine (reference photo)"
 for n, name in (("r", "right"), ("l", "left")):
     made(f"lid_{n}", "armor", f"{name} pod lid, natural PETG", **PETG, print_orientation="+z", color=CLEAR, split_cover_deviation=TWO_LIDS)
@@ -84,7 +86,7 @@ for s, n in ((1, "r"), (-1, "l")):
              exposed_reason="only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
              retained_reason="lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it")
         at = (s * P.WHEEL_X0, y, 0)
-        made(h, "pulley", "printed hub with three holes, D bore", f"hub_{n}", at, **PETG, print_orientation="+x", color=ORANGE, joint=spin(at))
+        made(h, "pulley", "printed hub with three holes, D bore", f"hub_{n}", at, **{**PETG, "solid_fraction": SOLID["hub"]}, print_orientation="+x", color=ORANGE, joint=spin(at))
         made(w, "wheel", "ribbed TPU tyre", f"tyre_{n}", material="tpu", process="fdm", print_orientation="+x", color=BLACK, tyre_of=h, parent=h)
         for p in parts[-2:]:
             p["rotates_with"] = h
@@ -96,20 +98,21 @@ for s, n in ((1, "r"), (-1, "l")):
                          "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 # ---- electronics
-low = P.Z_FLOOR + P.FIT / 2
+low, rx_low = P.Z_FLOOR + P.FIT / 2, P.RX_FLOOR + P.FIT / 2
 cots("battery", "battery", "lipo_2s_350", (*P.BAT_AT, low + P.BAT_SIZE[2] / 2), (0, 0, -90), retained="pocket",
      retained_reason="between the bay ribs, the pod wall bosses and the arm; the screwed lid sits on top")
 connect("battery", "chassis", "interlock", "pack drops between the two bay ribs, the screw bosses and the arm base")
 connect("battery", "lid_l", "interlock", "the screwed lid sits just above the pack and keeps it down")
-cots("rx", "esc", "bbb_malenki_nano", (*P.RX_AT, low + P.RX_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
+cots("rx", "esc", "bbb_malenki_nano", (*P.RX_AT, rx_low + P.RX_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
      retained_reason="bonded flat to the pod floor with neutral-cure silicone")
 connect("rx", "chassis", "glue", "receiver and drive ESC bonded flat to the PETG floor with neutral-cure silicone; it carries only its own 2.3 g")
-cots("wesc", "esc", "bbb_ant_esc", (*P.WESC_AT, low + P.RX_SIZE[2] + P.FIT + P.WESC_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
+cots("wesc", "esc", "bbb_ant_esc", (*P.WESC_AT, rx_low + P.RX_SIZE[2] + P.FIT + P.WESC_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
      retained_reason="stuck on top of the receiver with thin foam tape, under the wires and the lid")
 connect("wesc", "rx", "tape", "weapon ESC stuck flat on the receiver, which is bonded to the pod floor; it carries only its own 3 g")
 cots("switch", "switch", "switch_bbb_ant_rvrn2", (*P.SWITCH_AT, P.SWITCH_SEAT_Z + P.SWITCH_EAR_T - 2.25), retained="screws", color=RED, marked=True,
      tool_free=True, off_dir=[-1, 0, 0], label="ON / OFF slide switch in the window of the right lid")
 
+overlaps.append({"a": "rod", "b": "bearing", "max_depth_mm": 0.1, "reason": "the rod runs in the bearing's 1.5 mm inner ring (nominal size on size)"})
 fasteners = []
 for fid, f in table().items():
     rec = tool(f)[1]

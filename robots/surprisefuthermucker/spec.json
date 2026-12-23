@@ -124,7 +124,7 @@
    "label": "one-piece printed H chassis: two pods and the spine",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.89,
    "print_orientation": "+z",
    "color": "#f58212"
   },
@@ -152,7 +152,7 @@
    "label": "weapon motor arm, printed flat so hits load its layers in plane",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.71,
    "print_orientation": "-x",
    "color": "#f58212"
   },
@@ -180,7 +180,7 @@
    "label": "rod support arm, printed flat so hits load its layers in plane",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.71,
    "print_orientation": "+x",
    "color": "#f58212"
   },
@@ -510,7 +510,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    26.35,
+    26.02,
     25.5,
     0.0
    ],
@@ -549,7 +549,7 @@
    "label": "printed hub with three holes, D bore",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.9,
    "print_orientation": "+x",
    "color": "#f58212",
    "joint": {
@@ -603,7 +603,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    26.35,
+    26.02,
     -24.7,
     0.0
    ],
@@ -642,7 +642,7 @@
    "label": "printed hub with three holes, D bore",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.9,
    "print_orientation": "+x",
    "color": "#f58212",
    "joint": {
@@ -696,7 +696,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -26.35,
+    -26.02,
     25.5,
     0.0
    ],
@@ -735,7 +735,7 @@
    "label": "printed hub with three holes, D bore",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.9,
    "print_orientation": "+x",
    "color": "#f58212",
    "joint": {
@@ -789,7 +789,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -26.35,
+    -26.02,
     -24.7,
     0.0
    ],
@@ -828,7 +828,7 @@
    "label": "printed hub with three holes, D bore",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.9,
    "print_orientation": "+x",
    "color": "#f58212",
    "joint": {
@@ -882,9 +882,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_350",
    "at": [
-    -22.9,
-    0.35,
-    0.55
+    -23.6,
+    0.4,
+    0.4
    ],
    "rot": [
     0,
@@ -902,7 +902,7 @@
    "at": [
     23.9,
     3.35,
-    -3.7
+    -2.7
    ],
    "rot": [
     0,
@@ -919,8 +919,8 @@
    "catalog": "bbb_ant_esc",
    "at": [
     20.1,
-    0.4,
-    -0.35
+    7.5,
+    0.65
    ],
    "rot": [
     0,
@@ -963,7 +963,7 @@
    "catalog": "heatset_m2",
    "at": [
     11.35,
-    -1.0,
+    5.0,
     -2.0
    ],
    "rot": [
@@ -980,7 +980,7 @@
    "catalog": "heatset_m2",
    "at": [
     11.35,
-    10.0,
+    16.0,
     -2.0
    ],
    "rot": [
@@ -1014,7 +1014,7 @@
    "catalog": "heatset_m2",
    "at": [
     -11.35,
-    -1.0,
+    5.0,
     -2.0
    ],
    "rot": [
@@ -1031,7 +1031,7 @@
    "catalog": "heatset_m2",
    "at": [
     -11.35,
-    10.0,
+    16.0,
     -2.0
    ],
    "rot": [
@@ -1064,7 +1064,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    12.4,
+    13.0,
     -21.0,
     3.15
    ],
@@ -1115,7 +1115,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -12.4,
+    -13.0,
     -21.0,
     3.15
    ],
@@ -1398,7 +1398,8 @@
    "removable": true,
    "lock": "threadlock",
    "access_before": [
-    "arm_l"
+    "arm_l",
+    "bearing"
    ]
   },
   {
@@ -1442,7 +1443,8 @@
    "removable": true,
    "lock": "threadlock",
    "access_before": [
-    "arm_l"
+    "arm_l",
+    "bearing"
    ]
   },
   {
@@ -1450,8 +1452,8 @@
    "designation": "M2x6",
    "at": [
     11.35,
-    -1.0,
-    -6.0
+    5.0,
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1477,7 +1479,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 2.1,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1490,8 +1492,8 @@
    "designation": "M2x6",
    "at": [
     11.35,
-    10.0,
-    -6.0
+    16.0,
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1517,7 +1519,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 2.1,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1531,7 +1533,7 @@
    "at": [
     11.35,
     29.5,
-    -6.0
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1557,7 +1559,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 2.1,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1570,8 +1572,8 @@
    "designation": "M2x6",
    "at": [
     -11.35,
-    -1.0,
-    -6.0
+    5.0,
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1597,7 +1599,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 2.1,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1610,8 +1612,8 @@
    "designation": "M2x6",
    "at": [
     -11.35,
-    10.0,
-    -6.0
+    16.0,
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1637,7 +1639,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 2.1,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1651,7 +1653,7 @@
    "at": [
     -11.35,
     29.5,
-    -6.0
+    -6.1
    ],
    "dir": [
     0.0,
@@ -1677,7 +1679,7 @@
     "csk_d": 4.1,
     "csk_depth": 0.85,
     "sink": 0.0,
-    "grip": 2.0,
+    "grip": 2.1,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1689,7 +1691,7 @@
    "id": "s_lid_r0",
    "designation": "M2x6",
    "at": [
-    12.4,
+    13.0,
     -21.0,
     7.1
    ],
@@ -1803,7 +1805,7 @@
    "id": "s_lid_l0",
    "designation": "M2x6",
    "at": [
-    -12.4,
+    -13.0,
     -21.0,
     7.1
    ],
@@ -1952,7 +1954,8 @@
    "removable": true,
    "access_before": [
     "lid_r"
-   ]
+   ],
+   "axis_reason": "the switch hangs between two posts by its two ears; the screws clamp the ears on the post tops, the body sides carry nothing"
   },
   {
    "id": "s_sw_1",
@@ -1993,7 +1996,8 @@
    "removable": true,
    "access_before": [
     "lid_r"
-   ]
+   ],
+   "axis_reason": "the switch hangs between two posts by its two ears; the screws clamp the ears on the post tops, the body sides carry nothing"
   }
  ],
  "wires": [
@@ -2274,6 +2278,12 @@
    "b": "motor_lb",
    "max_depth_mm": 2.0,
    "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "rod",
+   "b": "bearing",
+   "max_depth_mm": 0.1,
+   "reason": "the rod runs in the bearing's 1.5 mm inner ring (nominal size on size)"
   }
  ]
 }

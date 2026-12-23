@@ -1,5 +1,4 @@
-"""Rounds the inside corners of printed parts by fusing quarter-round fillers in (the kernel's own fillet fails on whole
-bodies). Same method as robots/auger_the_top/src/auger/geo.py."""
+"""Rounds the inside corners of printed parts."""
 import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.collections import IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher as EdgeFaces
@@ -43,30 +42,31 @@ def _corner_edges(solid, inside):
             yield edge, n1, n2
 
 
-def _cove(edge, n1, n2, r):
-    """Quarter-round filler along a straight edge between two square faces."""
-    a, b = edge.position_at(0), edge.position_at(1)
-    plane = bd.Plane(origin=a, x_dir=n1, z_dir=(b - a))
-    turn = 1 if plane.y_dir.dot(n2) > 0 else -1      # the box stops where the round runs out into each face
-    square = bd.Solid.make_box(r, r, (b - a).length).moved(bd.Location((0, 0 if turn > 0 else -r, 0)))
-    round_ = bd.Solid.make_cylinder(r, (b - a).length).moved(bd.Location((r, turn * r, 0)))
-    return square.cut(round_).moved(plane.location).solids()
+GROW = 2 ** 0.5 - 1                     # a square corner clears a round of radius r once it stands GROW * r off the edge
+REFUSED = []                            # inside corners the kernel would not round, for inspection
 
 
-def round_inside(solid, r, wanted=lambda edge: True, clear=()):
-    """Quarter-round of radius r in every straight square inside corner that `wanted` picks, except where it would
-    grow into a body of `clear` (a bought part) or hang over the end of a narrow face."""
-    fill, inside = [], _probe(solid)
-    limits = [c.bounding_box() for c in clear]
-    for edge, n1, n2 in _corner_edges(solid, inside):
-        if edge.geom_type != bd.GeomType.LINE or abs(n1.dot(n2)) > EPS or not wanted(edge):
-            continue
-        a, b = edge.position_at(0), edge.position_at(1)
-        near = [c for c, k in zip(clear, limits)
-                if all(max(u, v) + r > lo and min(u, v) - r < hi for u, v, lo, hi in zip(a, b, k.min, k.max))]
-        ends = [edge.position_at(t) for t in (0.1, 0.5, 0.9)]
-        if not all(inside(p + n * r - m * EPS) for p in ends for n, m in ((n1, n2), (n2, n1))):
-            continue
-        pieces = _cove(edge, n1, n2, r)
-        fill += [q for q in pieces if not any(q.distance_to(c) < EPS for c in near)]
-    return one(solid.fuse(*fill)) if fill else solid
+def round_inside(solid, r, clear=()):
+    """Fillet every inside corner at r, except those a body of `clear` sits in. A set the kernel refuses is halved and
+    tried again (method of robots/nightwish)."""
+    def key(edge):
+        return tuple(edge @ 0.5)
+
+    def run(body, keys):
+        now = [e for e in body.edges() if any(abs(bd.Vector(*key(e)) - bd.Vector(*k)) < EPS for k in keys)]
+        if not now:
+            return body
+        try:
+            out = body.fillet(r, now)
+            if out.is_valid and len(out.solids()) == 1:
+                return out.solids()[0]
+        except Exception:  # noqa: BLE001 - kernel refusal: split the set
+            pass
+        if len(keys) == 1:
+            REFUSED.append(keys[0])
+            return body
+        half = len(keys) // 2
+        return run(run(body, keys[:half]), keys[half:])
+
+    free = [key(e) for e, _, _ in _corner_edges(solid, _probe(solid)) if not any(e.distance_to(c) < GROW * r for c in clear)]
+    return run(solid, free)
