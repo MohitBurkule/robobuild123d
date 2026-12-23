@@ -19,7 +19,7 @@ import os
 import numpy as np
 import trimesh
 
-from . import cache, catalog, geom, profile, shapes, xform
+from . import cache, catalog, geom, meshq, profile, shapes, xform
 from .cad import fastener_catalog
 from .spec import Spec
 
@@ -187,7 +187,11 @@ def _contains(mesh, Q):
     """mesh.contains with a fixed seed: trimesh re-casts ambiguous rays along *random* directions, so without this the
     answer depends on whatever ran before and cached and uncached runs could differ. Older trimesh draws from the
     global numpy RNG; trimesh >= 4.6 draws from `trimesh.util.random_generator()`, a shared Generator seeded from OS
-    entropy (not reproducible even between two runs), so both are pinned here."""
+    entropy (not reproducible even between two runs), so both are pinned in `_contains_rays`."""
+    return meshq.contains(mesh, Q, _contains_rays)
+
+
+def _contains_rays(mesh, Q):
     import trimesh.util as tu
 
     st = np.random.get_state()
@@ -295,7 +299,7 @@ class Body:
     def distance(self, P) -> np.ndarray:
         P = np.atleast_2d(np.asarray(P, float))
         return cache.memo("distance", ("dist", cache.body_sig(self), P),
-                          lambda: trimesh.proximity.closest_point(self.mesh, P)[1])
+                          lambda: meshq.distance(self.mesh, P))
 
     def sdf(self, P) -> np.ndarray:
         d = self.distance(P)
