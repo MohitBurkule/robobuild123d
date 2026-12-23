@@ -23,6 +23,7 @@ MAIN = "spec.json"
 SHARED_MIN = 0.6
 BODY_MIN = 0.7
 SAME_MM = 0.1
+MIN_VOX = 0.4
 
 
 def declared(rj, name) -> tuple[str, str]:
@@ -82,13 +83,19 @@ def _same(a, b) -> bool:
 
 def _body_overlap(r, w, r2, w2) -> float:
     """Voxel IoU of the biggest made part of `w` with its namesake in `w2` (0 when that part is missing)."""
-    from .likeness import _jac, _made, _vox
+    from .likeness import VOX, _jac, _made, _vox
     made = [b for b in _made(w, r) if b.kind == "structure"] or _made(w, r)
     if not made:
         return 1.0
     big = max(made, key=lambda b: abs(b.mesh.volume))
     twin = next((b for b in _made(w2, r2) if b.id == big.id), None)
-    return _jac(_vox([big]), _vox([twin])) if twin is not None else 0.0
+    if twin is None:
+        return 0.0
+    if _same(big, twin):
+        return 1.0
+    # a carbon plate is thinner than the usual grid: two cells through the thinner side, but no finer than MIN_VOX
+    pitch = float(np.clip(min(np.ptp(b.aabb, axis=0).min() for b in (big, twin)) / 2, MIN_VOX, VOX))
+    return _jac(_vox([big], pitch), _vox([twin], pitch))
 
 
 def compare(r, w, r2, w2) -> tuple[list, list]:
