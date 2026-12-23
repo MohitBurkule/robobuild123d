@@ -1,146 +1,146 @@
 {
- "spec": "/tmp/work10_boss_baby/robots/boss_baby/spec.json",
- "rendered_at": 1795089134.833462,
+ "spec": "/home/user/robobuild123d/robots/boss_baby/spec.json",
+ "rendered_at": 1798065284.8954751,
  "bodies": [
   "chassis",
   "lid_r",
-  "lid_l",
   "motor_r",
-  "motor_l",
   "wheel_r",
+  "bracket_r",
+  "tine_r0",
+  "tine_r1",
+  "ins_fork_r",
+  "lid_l",
+  "motor_l",
   "wheel_l",
+  "bracket_l",
+  "tine_l0",
+  "tine_l1",
+  "ins_fork_l",
   "battery",
   "esc",
   "wesc",
   "power_switch",
-  "weapon_motor",
   "upright_r",
   "upright_l",
+  "weapon_motor_stator",
   "weapon",
-  "wshaft",
+  "weapon_motor_can",
+  "whub",
   "wbearing",
-  "fork_r0",
-  "ins_r00",
-  "ins_r01",
-  "fork_r1",
-  "ins_r10",
-  "ins_r11",
-  "fork_l0",
-  "ins_l00",
-  "ins_l01",
-  "fork_l1",
-  "ins_l10",
-  "ins_l11",
-  "ins_upr0",
-  "ins_upr1",
-  "ins_upl0",
-  "ins_upl1",
-  "bolt_r00",
-  "bolt_r01",
-  "bolt_r10",
-  "bolt_r11",
-  "bolt_l00",
-  "bolt_l01",
-  "bolt_l10",
-  "bolt_l11",
-  "bolt_wm0",
-  "bolt_wm1",
-  "bolt_upr0",
-  "bolt_upr1",
-  "bolt_upl0",
-  "bolt_upl1",
-  "fs_look_lid_r_14",
-  "fs_look_lid_r_15",
-  "fs_look_lid_r_16",
-  "fs_look_lid_r_17",
-  "fs_look_lid_l_18",
-  "fs_look_lid_l_19",
-  "fs_look_lid_l_20",
-  "fs_look_lid_l_21"
+  "ins_plate0",
+  "ins_plate1",
+  "lead_wire",
+  "lead_sleeve",
+  "lead_plug",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_lid_r2",
+  "scr_lid_r3",
+  "scr_bracket_r0",
+  "scr_bracket_r1",
+  "scr_fork_r",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_lid_l2",
+  "scr_lid_l3",
+  "scr_bracket_l0",
+  "scr_bracket_l1",
+  "scr_fork_l",
+  "scr_stator0",
+  "scr_stator1",
+  "scr_stator2",
+  "scr_disc0",
+  "scr_disc1",
+  "scr_disc2",
+  "scr_plate0",
+  "scr_plate1",
+  "scr_foot0",
+  "scr_foot1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -34.0,
-    4.898587196589413e-16,
-    -1.5499999999999998
+    -25.200000000000003,
+    2.9000000000000004,
+    1.05
    ],
    "to": [
-    38.0,
+    26.6,
     -28.1,
-    -0.5
+    -1.5
    ]
   },
   "w_sw_wesc": {
    "from": [
-    46.0,
+    34.6,
     -28.1,
-    -0.5
+    -1.5
    ],
    "to": [
-    57.5,
-    24.0,
-    -5.55
+    55.15,
+    23.15,
+    -4.45
    ]
   },
   "w_wesc_m": {
    "from": [
-    63.5,
-    24.0,
-    -5.55
+    61.15,
+    23.15,
+    -4.45
    ],
    "to": [
-    8.0,
-    7.999999999999999,
-    11.0
+    8.500000000000002,
+    12.599999402903375,
+    3.600003028876454
    ]
   },
   "w_sw_esc": {
    "from": [
-    46.0,
+    34.6,
     -28.1,
-    -0.5
+    -1.5
    ],
    "to": [
     20.0,
-    11.0,
-    -6.3
+    8.0,
+    -5.25
    ]
   },
   "w_esc_ml": {
    "from": [
     20.0,
-    19.0,
-    -6.3
+    16.0,
+    -5.25
    ],
    "to": [
-    -34.15,
-    -12.000000000000002,
+    -29.099999999999994,
+    -14.000000000000002,
     0.0
    ]
   },
   "w_esc_mr": {
    "from": [
     52.0,
-    19.0,
-    -6.3
+    16.0,
+    -5.25
    ],
    "to": [
-    34.15,
-    -12.0,
+    29.099999999999994,
+    -14.0,
     0.0
    ]
   },
   "w_rx_wesc": {
    "from": [
     52.0,
-    11.0,
-    -6.3
+    8.0,
+    -5.25
    ],
    "to": [
-    60.5,
-    1.0,
-    -5.55
+    58.15,
+    0.15000000000000036,
+    -4.45
    ]
   }
  }

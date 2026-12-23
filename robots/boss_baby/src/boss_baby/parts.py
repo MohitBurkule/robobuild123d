@@ -350,19 +350,18 @@ def bracket_r():
     part = bd.fillet(part.edges().filter_by(bd.Axis.Y), P.BR_CORNER_R)
     half = P.TINE_T / 2
     a, b = P.TINE_X[0] - half, P.TINE_X[1] + half
-    for x0, x1 in ((a - P.LUG_T, a), (b, b + P.LUG_T)):
+    for x0, x1 in ((a - P.LUG_T, a), (b, b + P.LUG_HEAD)):
         lug = span(x0, x1, y0, y1, P.LUG_Z0, P.LUG_Z1)
         part += bd.fillet([e for e in lug.edges().filter_by(bd.Axis.X) if e.center().Y > y0 + 1], P.LUG_CORNER_R)
     part += span(a, b, y0, y1, P.PIVOT_Z - P.SPACER_H / 2, P.PIVOT_Z + P.SPACER_H / 2)
     # the flange reaches down behind the lugs, so their roots are rounded all the way
-    part += span(a - P.LUG_T - P.ROOT, b + P.LUG_T + P.ROOT, y0, y0 + P.BR_T, P.LUG_Z0, P.BR_Z1 - P.BR_CORNER_R)
+    part += span(a - P.LUG_T - P.ROOT, b + P.LUG_HEAD + P.ROOT, y0, y0 + P.BR_T, P.LUG_Z0, P.BR_Z1 - P.BR_CORNER_R)
     part = soften(one(part), P.SOFT_R)
     for x in P.TINE_X:
         gap = half + P.TINE_FIT                                # tongue slot, open below, its end drilled round
         part -= span(x - gap, x + gap, y0 + P.BR_T, y1 + 1, P.LUG_Z0 - 1, P.BR_Z1)
         part -= span(x - gap, x + gap, y0 - 1, y0 + P.BR_T + 1, P.LUG_Z0 - 1, P.TONGUE_Z1 - half) + rod_y(P.SOFT_R, y0 - 1, y0 + P.BR_T + 1, x, P.TONGUE_Z1 - half)
-    bolt = rod_x(P.M2_CLEAR / 2, a - P.LUG_T, b + P.LUG_T, P.PIVOT_Y, P.PIVOT_Z)
-    bolt += rod_x(P.LUG_CBORE_R, b + P.LUG_T - P.LUG_CBORE, b + P.THRU, P.PIVOT_Y, P.PIVOT_Z)
+    bolt = rod_x(P.M2_CLEAR / 2, a - P.LUG_T, b + P.LUG_HEAD, P.PIVOT_Y, P.PIVOT_Z)
     bolt += rod_x(P.INSERT_R, a - P.LUG_T - 1, a - P.LUG_T + P.INSERT_L, P.PIVOT_Y, P.PIVOT_Z)     # heat-set insert, bolt tension seats it
     cone = bd.Cone(P.INSERT_R, P.M2_CLEAR / 2, P.INSERT_CONE)
     bolt += bd.Pos(a - P.LUG_T + P.INSERT_L + P.INSERT_CONE / 2, P.PIVOT_Y, P.PIVOT_Z) * bd.Rot(0, 90, 0) * cone

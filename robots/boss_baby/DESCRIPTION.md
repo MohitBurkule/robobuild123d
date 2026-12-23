@@ -1,5 +1,19 @@
 # Boss Baby: full reference description
 
+## Measured sizes (2026-12-23, these win over the estimates below)
+From a pinhole camera solve on 25 marked points of aws72 (1 to 2 mm residual), then checked against the silhouette. Used in `src/boss_baby/params.py`.
+
+| Item | Below says | Measured |
+|---|---|---|
+| Pod height, floor plate to lid top | about 24 mm | 19 mm (z -8 to +11) |
+| Width over both pods | 135 to 145 mm | 135.6 mm, slot 28.8 mm |
+| Pod depth | 58 to 60 mm | 60 mm |
+| Weapon axis | a few mm above the lid | 8.3 mm above the lid, 8 mm ahead of centre |
+| Disc | r 28 | r 29, 3 mm thick, two teeth, two crescent windows |
+| Camera | azimuth 60 | azimuth 67 to 72, elevation about 35 |
+
+Guesses, not visible in a photo: motor make (a Repeat 2004 fits the size), left bearing, rear beam joining the pods, everything inside the pods.
+
 This description is written so the robot can be rebuilt from the text alone. Every number is an estimate scaled from the photos.
 - **(seen)**: visible in at least one photo.
 - **(guess)**: inferred; it cannot be seen.

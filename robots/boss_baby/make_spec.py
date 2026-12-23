@@ -82,12 +82,12 @@ for s, sx, name in (("r", 1, "right"), ("l", -1, "left")):
               SELF_TAP, pilot_d=P.M2_TAP, cbore_d=0, cbore_depth=0)
     for i, x in enumerate(P.TINE_X):
         made(f"tine_{s}{i}", "fork", material="steel", process="laser", color=P.STEEL, label="1.5 mm steel fork tine")
-    head_x = P.TINE_X[1] + P.TINE_T / 2 + P.LUG_T - P.LUG_CBORE
+    head_x = P.TINE_X[1] + P.TINE_T / 2 + P.LUG_HEAD
     lug_x = P.TINE_X[0] - P.TINE_T / 2 - P.LUG_T
     insert(f"ins_fork_{s}", b, [sx * (lug_x + P.INSERT_L / 2), P.PIVOT_Y, P.PIVOT_Z], [0, 90, 0])
     screw(f"scr_fork_{s}", "M2", 16, "socket", [sx * head_x, P.PIVOT_Y, P.PIVOT_Z], [-sx, 0, 0], [b, t1, t0], f"ins_fork_{s}", "insert",
-          head_x + P.LUG_CBORE - lug_x - P.INSERT_L, "cross bolt through both lugs and both tines, along the hinge line of the real forks",
-          cbore_d=2 * P.LUG_CBORE_R, cbore_depth=P.LUG_CBORE, insert_d=2 * P.INSERT_R, insert_len=3.0, insert_depth=P.INSERT_L)
+          head_x - lug_x - P.INSERT_L, "cross bolt through both lugs and both tines, along the hinge line of the real forks",
+          cbore_d=0, cbore_depth=0, insert_d=2 * P.INSERT_R, insert_len=3.0, insert_depth=P.INSERT_L)
     for t in (t0, t1):
         join(t, b, "interlock", "the tine's tongue sits in a slot of the bracket flange, so a load on the tip bears on the slot and the lugs; "
              "the cross bolt keeps it in", mechanical_key=True)

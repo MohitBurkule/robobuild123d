@@ -1,11 +1,11 @@
 """Boss Baby dimensions, mm. X = robot right, Y = forward, Z = up, Z 0 = wheel axle.
 
 The sizes marked (photo) come from a pinhole camera solve on 25 marked points of reference/boss_baby.aws72.webp
-(residual 1 to 2 mm); scale from the 138 mm overall width."""
+(residual 1 to 2 mm); scale from the 136 mm overall width."""
 import math
 
 # ---- pods
-POD_X0, POD_X1 = 14.4, 69.0          # inner and outer side (photo)
+POD_X0, POD_X1 = 14.4, 67.8          # inner and outer side (photo)
 POD_Y = 30.0                         # half depth (photo: 59 deep)
 TOP_Z, BELLY_Z = 11.0, -8.0          # lid top, underside (photo)
 WALL, LID_T = 1.4, 2.0
@@ -84,7 +84,7 @@ CORNER = ((11.0, 0.0), (5.0, -4.0), (3.4, -17.0))   # x from the inner wall, y f
 BEVEL = 1.3                          # lid bevel over the corner radius it clears
 
 # ---- lid screws, right pod; the left pod mirrors them (photo)
-LID_SCREWS = ((45.5, -26.6), (20.7, -26.6), (65.6, 0.9), (45.5, 26.6))
+LID_SCREWS = ((45.5, -26.6), (20.7, -26.6), (64.4, 0.9), (45.5, 26.6))
 M2_CLEAR, M2_TAP, M2_BOLT = 2.4, 1.6, 2.2
 LID_HEAD_R, LID_HEAD_D = 1.95, 1.3
 BOSS_R, BOSS_L = 2.5, 7.5
@@ -105,10 +105,10 @@ LUG_T, LUG_L = 4.7, 13.8
 LUG_Z0, LUG_Z1 = -8.4, -0.1
 PIVOT_Y, PIVOT_Z = POD_Y + 9.0, -4.0
 BR_CORNER_R, BR_BOSS_R, BR_TAP_L = 1.8, 3.0, 6.0
-LUG_CORNER_R, LUG_CBORE_R, SPACER_H = 3.0, 2.1, 5.2
-TINE_HI, TINE_LO = 2.8, -3.2         # tine root above and below the pivot
+LUG_CORNER_R, SPACER_H = 3.0, 5.2
+TINE_HI, TINE_LO = 2.8, -4.0         # tine root above and below the pivot
 TONGUE_Y, TONGUE_Z1 = POD_Y + 0.4, 1.15   # tine tongue seated in a slot of the flange
-LUG_CBORE = 2.3
+LUG_HEAD = 1.8                       # lug under the bolt head: the head stands outside it
 ROOT = 1.6                           # flange beside the lugs
 TINE_ROOT_Y0, TINE_ROOT_Y1 = POD_Y + BR_T + 0.3, POD_Y + LUG_L
 TINE_FIT = 0.1
@@ -122,7 +122,7 @@ BAT_X, BAT_Y = -(POD_X0 + UPRIGHT_T + BAT_STOP + LOOSE + BAT[0] / 2), 13.9
 BAT_Z = FLOOR_Z + 0.15 + BAT[2] / 2
 RX_X, RX_Y, RX_Z = 36.0, 12.0, FLOOR_Z + 1.35
 WESC_X, WESC_Y, WESC_Z = 58.15, 11.65, FLOOR_Z + 2.15
-SW_X, SW_Y, SW_Z = 29.0, -28.1, 1.0
+SW_X, SW_Y, SW_Z = 30.6, -28.1, 1.0
 
 # boards: on the floor between short stops, two pegs under the lid on each
 STOP_TOP = FLOOR_Z + 2.0
@@ -132,7 +132,7 @@ RX_SIZE, WESC_SIZE = (32.0, 19.0, 2.5), (12.0, 23.0, 4.0)
 # ---- battery lead on the right lid (photo)
 LEAD_X, LEAD_Y = 36.0, -25.0
 LEAD_BASE = (LEAD_X, LEAD_Y, TOP_Z)
-SLEEVE_A, SLEEVE_B, PLUG_B = (45.4, -18.0, 26.3), (52.4, -19.0, 43.6), (60.4, -20.0, 61.0)
+SLEEVE_A, SLEEVE_B, PLUG_B = (44.4, -18.0, 26.3), (51.4, -19.0, 43.6), (59.4, -20.0, 61.0)
 LEAD_R, SLEEVE_R, PLUG_W, PLUG_H = 1.5, 4.7, 7.6, 5.6
 LEAD_BEND, KNOT_R, KNOT_L = 1.5, 2.6, 2.3    # bend above the lid; cable tie under it
 
