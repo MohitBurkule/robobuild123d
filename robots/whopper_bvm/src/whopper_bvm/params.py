@@ -37,7 +37,7 @@ LID_FRONT_Y = ph(-9.6)                   # front edge of the flat top
 LID_LIP_Y = LID_FRONT_Y + 1.0            # lid edge; the tub carries the bevel from there
 LID_TAB = (31.5, 36.5, 60.0)       # x of the tab that reaches the front face under the hook bracket
 BEVEL_DROP = 2.4
-BEVEL_Y = ph(-27.0)                      # outer corner: the plan cut from the ramp top to the side face
+BEVEL_Y = ph(-26.3)                      # outer corner: the plan cut from the ramp top to the side face
 RAMP_IN, RAMP_OUT = ph(51.5, 58.7)       # ramp strip where it meets the lid
 RAMP_TIP_IN, RAMP_TIP_OUT = ph(64.6, 69.6)
 RAMP_TIP_Y = ph(43.0)
@@ -106,9 +106,9 @@ WHEEL_W = WHEEL_OUT - WHEEL_IN
 WHEEL_X = (WHEEL_IN + WHEEL_OUT) / 2
 WELL_X1 = WHEEL_IN - RUN                 # inner wall of the wheel well
 WELL_X0 = WELL_X1 - WALL
-WELL_R = WHEEL_D / 2 + RUN + 0.1
-OPEN_R = WELL_R - 1.0                    # opening in the floor
-CAN_STEP = 0.5                           # CAT: the can starts ahead of the solder tabs
+WELL_R = WHEEL_D / 2 + RUN - 0.2
+OPEN_R = WELL_R - 0.7                    # opening in the floor
+CAN_STEP = 1.5                           # CAT: the can starts ahead of the solder tabs
 MOTOR_X = WELL_X0 - MOTOR_FIT - SHAFT["at"][0]
 MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0] + CAN_STEP
 SHAFT_SLOT = 4.6
@@ -147,7 +147,7 @@ TAIL_Y1 = ARM_TOP_R[0] - 1.8
 TAIL_SCREW = (11.5, REAR_Y + 3.9)
 TAIL_FOOT = 2.0                          # foot past the screw
 TAIL_SEAT = LID_Z0 + 2.2                 # counterbore floor
-TAIL_BOSS_Z = 6.0
+TAIL_BOSS_Z = (2.3, 8.4)                 # its underside climbs away from the rear wall
 
 # ------------------------------------------------------------------------------------------------ side bays
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
@@ -199,6 +199,7 @@ STRIKER_Z = ROLL_Z + ROLL_R + STRIKER_GAP
 
 # the switch hangs in the lid bump, its body clear of the motor below
 SW_SEAT = MOTOR_TOP + 3.5 + FIT
+SW_PAD = 1.1                             # pads under the switch flange clear the pocket's rounded floor
 SW_Z = SW_SEAT - SW_FLANGE_Z
 BUMP_HX = SW_L / 2 + POCKET / 2 + RIB
 BUMP_Y1 = ph(-37.0)
@@ -206,7 +207,8 @@ HOOK_T = 1.6
 LID_GROOVE = 1.35                        # gap ahead of the lid, room for the tub's inside corner
 FIN_BLUNT = 1.2
 KEY_SLOPE = 1.25                         # its sides lean, so neither part has a sharp notch
-CARRIER_KEY, KEY_Z = 0.8, (-4.2, -3.6)   # key on the fork carrier: depth, height band under the screw
+CARRIER_KEY, KEY_HALF = 0.8, (1.9, 0.9)  # key on the fork carrier: depth, half size at its end
+KEY_DROP, KEY_CORNER = 3.0, 0.7          # its place under the screw, cut corners
 RELIEF_R, RELIEF_IN = 1.2, 0.7           # corner relief of the motor pocket
 
 # chevron plate frame: origin at the middle of its bottom edge, x across, `up` along the plate, `out` its normal
@@ -240,7 +242,8 @@ FIN_T = 1.6
 TINE_BACK = FRONT_Y + 3.4
 WEB_T = 1.8
 ROOT_H = 1.5
-PLATE_BOSS = (2.6, 5.8, -1.0)            # half width, depth behind the plate, start along the plate
+PLATE_BOSS = (2.6, 5.0, -1.0)            # above the screw, depth behind the plate, start along the plate
+BOSS_RISE = 4.8                          # its top leans up to the plate
 PIN_PRESS, PIN_RUN = 0.03, 0.12
 STRIKER_L = (12.5, 2.0)                  # leg behind and ahead of the roller
 SKIRT = 3.2                              # height of the arm's upright side over the lid, at the front

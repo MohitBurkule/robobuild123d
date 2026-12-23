@@ -130,18 +130,23 @@ def ramp_hull():
 
 
 def front_bevel():
-    """Material removed from the bar's top front edge, below the lid."""
-    y, z, d = P.FRONT_Y, P.LID_Z0, P.BEVEL_DROP
-    return side([(P.LID_LIP_Y, z), (y, z - d), (y + P.RUN, z - d), (y + P.RUN, z + d), (P.LID_LIP_Y, z + d)], -P.FAR, P.FAR)
+    """Material removed from the bar's top front edge, below the lid; it fades out before the hook brackets."""
+    y0, y, z, d, far = P.LID_LIP_Y, P.FRONT_Y, P.LID_Z0, P.BEVEL_DROP, P.FAR
+    a, b, _ = P.LID_TAB
+    foot = (a + b) / 2 - P.RUN
+    pts = [(b, y, z), (b, far, z), (foot, y, z - d), (foot, far, z - d)] + [(a, y0, z), (a, y0, far), (b, y, far), (b, far, far)]
+    return hull([(s * x, yy, zz) for x, yy, zz in pts for s in (1, -1)])
 
 
 def arch():
-    """The front face sweeping forward into the ramp; its foot sits further back than its top."""
+    """The front face sweeping forward into the ramp; its foot sits further back than its top, which dips into the ramp."""
     back = P.FRONT_Y - 2 * P.WALL
-    pts = []
-    for ((xa, ya), (xb, yb)), zs in ((P.ARCH_LOW, (P.BELLY_Z,)), (P.ARCH_HIGH, (P.LOW_TOP, P.TOP_Z))):
-        pts += [(x, y, z) for z in zs for x, y in ((xa, ya), (xb, yb), (xa, back), (xb, back))]
-    return hull(pts)
+    (xa, ya), (xb, yb) = P.ARCH_LOW
+    pts = [(x, y, P.BELLY_Z) for x, y in ((xa, ya), (xb, yb), (xa, back), (xb, back))]
+    (xa, ya), (xb, yb) = P.ARCH_HIGH
+    flat = P.HOOK_SCREW_OUT[1] + P.HEAD_R + 1
+    pts += [(xa, ya, z) for z in (P.LOW_TOP, P.TOP_Z)] + [(x, y, z) for x, y in ((xa, back), (xb, back), (xb, flat)) for z in (P.LOW_TOP, P.TOP_Z)]
+    return hull(pts + [(xb, yb, P.LOW_TOP), (xb, yb, P.LOW_TOP + P.RUN)])
 
 
 # ------------------------------------------------------------------------------------------------ tub
@@ -177,8 +182,8 @@ def side_bay():
     out += post(x - b, x + b, y1, y2, P.LID_Z0)
     x, z = P.LUG_SCREW
     out += span(x - b, x + b, y1, y2, z - b, P.LID_Z0)
-    for y in (P.BAT_Y - P.BAT_W / 4, P.BAT_Y + P.BAT_W / 4):  # battery stops on the centre wall; leads pass below
-        out += span(P.TOWER_X1 - P.EPS, P.BAT_X - P.BAT_L / 2 - P.POCKET, y - P.RIB, y + P.RIB, P.LOW_TOP, P.LID_Z0 - P.RUN - P.POCKET)
+    x, y = P.SCREW_FRONT                                      # solid corner round the outer front screw
+    out += plan(bar_outline(x - b, P.EPS), P.DECK_Z - P.EPS, P.LID_Z0) & span(0, P.FAR, front, y + b, 0, P.FAR)
     return out
 
 
@@ -189,6 +194,18 @@ def tower():
     web = [(P.INNER_REAR - P.EPS, P.DECK_Z - P.EPS), (P.INNER_REAR - P.EPS, P.LID_Z0), (P.INNER_REAR + P.RUN, P.LID_Z0),
            (y - r, z), (y, z + r), (y + r, z + r / 2), (P.INNER_FRONT - P.RUN, P.LID_Z0), (P.INNER_FRONT + P.EPS, P.LID_Z0), (P.INNER_FRONT + P.EPS, P.DECK_Z - P.EPS)]
     return side(web, P.TOWER_X0, P.TOWER_X1) + rod(r, (P.TOWER_X0, y, z), (P.TOWER_X1, y, z))
+
+
+def battery_stops():
+    """Wedges on the centre wall; leads pass below."""
+    x0, x1, low = P.TOWER_X1, P.BAT_X - P.BAT_L / 2 - P.POCKET, P.LOW_TOP - P.RUN
+    top = P.LID_Z0 - P.RUN
+    k = P.PAD_SLOPE * (x1 - x0)
+    out = None
+    for y in (P.BAT_Y - P.BAT_W / 4, P.BAT_Y + P.BAT_W / 4):
+        w = hull([(x0 - P.EPS, y + s * (P.RIB + k), z) for s in (1, -1) for z in (low - k, top)] + [(x1, y + s * P.RIB, z) for s in (1, -1) for z in (low, top - k)])
+        out = w if out is None else out + w
+    return out
 
 
 def servo_cradle():
@@ -206,24 +223,25 @@ def servo_cradle():
 
 def esc_shelf():
     """Two shelf posts with lips on the board's long sides, a stop at each end; the leads leave beside the stops."""
-    shelf, lip, h = P.ESC_Z - P.ESC_H / 2 - P.FIT, P.LID_Z0 - P.GAP, P.WALL
+    shelf, lip, h, b, x = P.ESC_Z - P.ESC_H / 2 - P.FIT, P.LID_Z0 - P.GAP, P.WALL, P.BOSS_R2, -P.HOOK_SCREW_IN[0]
     out = None
     for s in (1, -1):
         edge, end = P.ESC_Y + s * P.ESC_W / 2, P.ESC_X + s * (P.ESC_L / 2 + P.FIT)
-        a = post(P.ESC_X - h, P.ESC_X + h, edge - s * h, edge + s * h, shelf)
-        a += post(P.ESC_X - h, P.ESC_X + h, edge + s * P.POCKET, edge + s * h, lip)
+        a = post(x - b, x + b, edge - s * h, edge + s * h, shelf)   # the front one lines up with a screw column
+        a += post(x - b, x + b, edge + s * P.POCKET, edge + s * h, lip)
         a += post(end, end + s * P.RIB, P.ESC_Y - h, P.ESC_Y + h, P.ESC_Z)
         out = a if out is None else out + a
     return out
 
 
 def lug_box(grow=0.0):
-    """Key on the back of the fork carrier, sunk in the bar's front face."""
+    """Key on the back of the fork carrier, sunk in the bar's front face: a flat eight-sided cone."""
     x, z = P.LUG_SCREW
-    lo, hi = P.KEY_Z
+    (kx, kz), c = P.KEY_HALF, P.KEY_CORNER
     pts = []
     for y, k in ((P.FRONT_Y - P.CARRIER_KEY - grow, grow), (P.FRONT_Y + P.EPS, grow + P.KEY_SLOPE * (P.CARRIER_KEY + P.EPS))):
-        pts += [(x + s * (P.LUG_R + k), y, zz) for s in (1, -1) for zz in (z + lo - k, z + hi + k)]
+        a, b = kx + k, kz + k
+        pts += [(x + s * u, y, z - P.KEY_DROP + t * v) for s in (1, -1) for t in (1, -1) for u, v in ((a, b - c), (a - c, b))]
     return hull(pts)
 
 
@@ -241,12 +259,14 @@ def tub():
     body -= both(cavity)
     body -= both(low)
     body += both(side_bay()) + both(tower()) + servo_cradle() + esc_shelf()
-    body -= span(-P.TOWER_X0, P.TOWER_X0, P.INNER_FRONT - P.EPS, 0, P.CENTRE_TOP, far)
     sx, sy = P.TAIL_SCREW
-    body += both(span(sx - b, sx + b, P.INNER_REAR - P.EPS, sy + b, P.TAIL_BOSS_Z, P.LID_Z0))
+    body += both(side([(P.INNER_REAR, P.TAIL_BOSS_Z[0]), (sy + b, P.TAIL_BOSS_Z[1]), (sy + b, P.LID_Z0), (P.INNER_REAR - P.EPS, P.LID_Z0), (P.INNER_REAR - P.EPS, P.TAIL_BOSS_Z[0])], sx - b, sx + b))
+    body -= front_bevel()
     for y in (P.AXLE_Y - P.MOTOR_W / 2, P.AXLE_Y + P.MOTOR_W / 2):  # rounded relief where the gearbox corners sit
         body -= both(rod(P.RELIEF_R, (P.WELL_X0 - P.RELIEF_IN, y, P.DECK_Z), (P.WELL_X0 - P.RELIEF_IN, y, far)))
-    body = blend(body) + pads()
+    body = blend(body) + pads() + battery_stops()
+    x, k = P.TOWER_X0, P.PAD_SLOPE * (P.LID_Z0 - P.CENTRE_TOP)
+    body -= hull([(s * (x + dx), y, z) for s in (1, -1) for y in (P.INNER_FRONT - P.EPS, 0) for dx, z in ((-k, P.CENTRE_TOP), (0, P.LID_Z0), (0, P.TOP_Z))])
     cut = pilot(sx, sy, P.LID_Z0, P.LID_SCREW_L + P.LID_Z0 - P.TAIL_SEAT)
     for x, y in lid_bosses():
         cut += pilot(x, y, P.LID_Z0, P.LID_SCREW_L - P.LID_T)
@@ -305,10 +325,10 @@ def truss():
         u = (q - p).normalized()
         n = bd.Vector(-u.Y, u.X)
         w = P.TRUSS_W / 2
-        ends = [(v + n * s, s) for v in (p, q) for s in (w, -w)]
         foot = P.PAD_SLOPE * (P.TRUSS_H + P.TRUSS_H)
-        bar = hull([(v.X, v.Y, P.TOP_Z + P.TRUSS_H) for v, _ in ends]
-                   + [(o.X, o.Y, P.TOP_Z - P.TRUSS_H) for v, s in ends for o in [v + n * math.copysign(foot, s)]])
+        pts = [(v + n * s * (w + k) + u * e * k, z) for k, z in ((0, P.TOP_Z + P.TRUSS_H), (foot, P.TOP_Z - P.TRUSS_H))
+               for v, e in ((p, -1), (q, 1)) for s in (1, -1)]
+        bar = hull([(v.X, v.Y, z) for v, z in pts])
         out = bar if out is None else out + bar
     return out
 
@@ -318,6 +338,12 @@ def pad(x0, x1, y0, y1, top):
     z = P.DECK_Z - P.EPS
     k = P.PAD_SLOPE * (top - z)
     return hull([(x, y, top) for x in (x0, x1) for y in (y0, y1)] + [(x, y, z) for x in (x0 - k, x1 + k) for y in (y0 - k, y1 + k)])
+
+
+def cone(x, y, top, height):
+    """Low round pad with a leaning side."""
+    k = P.PAD_SLOPE * height
+    return bd.Pos(x, y, top - height / 2) * bd.Cone(P.HEAD_R + k, P.HEAD_R, height)
 
 
 def pads():
@@ -354,7 +380,11 @@ def lid_r():
     body = blend(lid_plate() + side([(r, base), (r, P.BUMP_TOP), (crest, P.BUMP_TOP), (P.BUMP_Y1, base)], x - h, x + h))
     lx, ly = P.SW_L / 2 + P.POCKET / 2, P.SW_W / 2 + P.POCKET
     bx = P.SW_BODY_L / 2 + P.POCKET
-    cut = round_slot(span(x - lx, x + lx, y - ly, y + ly, P.SW_SEAT, far)) + round_slot(span(x - bx, x + bx, y - ly, y + ly, 0, far))
+    pocket = round_slot(span(x - lx, x + lx, y - ly, y + ly, P.SW_SEAT - P.SW_PAD, far))
+    pocket = pocket.fillet(P.BLEND, pocket.faces().sort_by(bd.Axis.Z)[0].edges())
+    for s in (1, -1):
+        pocket -= cone(x + s * P.SW_HOLE, y, P.SW_SEAT, P.SW_PAD)
+    cut = pocket + round_slot(span(x - bx, x + bx, y - ly, y + ly, 0, far))
     for s in (1, -1):
         cut += rod(P.M2_TAP / 2, (x + s * P.SW_HOLE, y, 0), (x + s * P.SW_HOLE, y, far))
     ribs = truss() - span(x - h - P.WALL, P.FAR, r, P.BUMP_Y1 + P.WALL, 0, far)
@@ -407,7 +437,7 @@ def carrier_r():
     lug = span(x - r, x + r, f, face, z - P.LUG_LOW, z) + rod(r, (x, f, z), (x, face, z))
     back = tail - P.CLAMP_BACK
     clamp = side([(back, z0), (back, z1), (tail, z1), (end - 2, zs + rise), (end, zs + nose), (end, z0)], x0, x1)
-    neck = hull([(a, face - 2, b) for a in (x - r, x + r) for b in (z - P.LUG_LOW, z - P.NECK_LOW)] + [(a, back, b) for a in (x0, x1) for b in (z0, z1)])
+    neck = hull([(a, f, b) for a in (x - r, x + r) for b in (z - P.LUG_LOW, z - P.NECK_LOW)] + [(a, back, b) for a in (x0, x1) for b in (z0, z1)])
     slot = span(fx0, fx1, tail, P.FAR, 0, P.FAR)
     body = blend(lug + neck + clamp - slot) + lug_box()
     cut = rod(P.M2_CLEAR / 2, (x, -P.FAR, z), (x, face, z)) + rod(P.HEAD_R + P.HEAD_ROOM, (x, face, z), (x, P.FAR, z))
@@ -440,7 +470,7 @@ def arm_hull(inset=0.0):
 def tines():
     """Two tapering tines with the scoop between them, and the root block that ties them to the cover."""
     (ry, rz), (wy, wz), y0, t = P.TINE_ROOT, P.WEB_END, P.TINE_BACK, P.WEB_T
-    prof = [(y0, P.TIP_Z), (y0, rz), (ry, rz), (P.TINE_TIP_Y, P.TIP_Z + P.BLUNT), (P.TINE_TIP_Y, P.TIP_Z)]
+    prof = [(y0, P.TIP_Z), (y0, rz), (ry, rz), (P.TINE_TIP_Y, P.TIP_Z + P.RAMP_BLUNT), (P.TINE_TIP_Y, P.TIP_Z)]
     out = both(side(prof, P.TINE_IN, P.TINE_OUT))
     web = [(y0, rz - 2 * t), (y0, rz), (ry - 1, rz), (wy, wz), (wy - t, wz - t / 2), (ry - 1, rz - 2 * t)]
     out += side(web, -P.TINE_IN - P.EPS, P.TINE_IN + P.EPS)
@@ -475,10 +505,10 @@ def arm():
     low = span(P.HORN_X0, P.HORN_X1, P.ROLL_Y - behind, P.ROLL_Y + ahead, P.STRIKER_Z, P.ARM_LOW + 1)
     high = span(P.HORN_X0, P.HORN_X1, P.ROLL_Y - behind, P.ROLL_Y + ahead, P.ARM_LOW, P.FAR) & arm_hull(P.ARM_WALL / 2)
     half, depth, start = P.PLATE_BOSS
-    wide = P.ARM_HW - P.ARM_WALL / 2
     v = P.PLATE_SCREW_V
-    body += low + high + (behind_plate(depth, -wide, wide, start, v + half) & arm_hull(P.ARM_WALL / 2))
-    body = blend(body - plate_sheet(P.FIT))
+    boss = hull([on_plate(x, h, P.PLATE_T + d) for x in (P.ARM_HW, -P.ARM_HW) for h, d in ((start, 0), (start, depth), (v + half, depth), (v + half + P.BOSS_RISE, 0))])
+    body += low + high + (boss & arm_hull())
+    body = blend(body - plate_sheet(P.FIT)) - plate_sheet(P.FIT)
     body -= both(rod(P.M2_TAP / 2, on_plate(P.PLATE_SCREW_X, v), on_plate(P.PLATE_SCREW_X, v, P.FAR / 2)) & behind_plate(depth + P.EPS))
     return one(body - rod(P.PIN_R + P.PIN_RUN, (-P.FAR, y, z), (P.FAR, y, z)))
 
