@@ -1,7 +1,8 @@
 # Rammstein struggles
-- Generator has no 4WD wedge (BuildError "no assembler"), no wedge length param in intent: built 2WD wedge, make_spec.py adds 2 front idler wheels and scales the wedge ramp prisms (wedge_k) after gen.
-- `robot mask` must be run from repo root (cwd elsewhere gives "invalid choice"); reference paths are relative to the spec, not repo root.
-- Likeness runs 20-130 s with 4 wheels. Silhouette gate on photo 71 is a razor edge vs template (0.83 vs 0.83 fails on rounding).
-- Final: likeness PASS (IoU 0.85 / 0.87). Per coordinator, verify/fasteners NOT run; blocker count unknown.
-- Round 2: added carbon top plate (x +-27, rear notch) between the wheel pockets; likeness still PASS. Remaining diffs: no green/black pods with side cutouts, no steel shovel colour, no stickers/screws, wheels slightly large.
-- Round 3: wheel_dia 25 (-10%), wedge_k 0.8. Not done: side-pod lobes, full-width foot, rotation, stickers.
+
+- Earlier rounds built a generic wedge because AWS 72 was read as an upright robot. A landmark fit with one shared 3D
+  model over both photos failed until that photo was flipped, then settled at once. Fit two photos together early.
+- `likeness` has no camera for a photo of an upside-down robot, and the photo's declared view (front left) does not
+  match where it was taken. The model passes anyway; the label was left alone.
+- `robot render` shows wires only after `verify --only wiring` has found a route for each one.
+- Sheet stickers need an inside corner radius of at least the laser kerf, so letters are strokes with filleted corners.

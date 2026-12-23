@@ -1,5 +1,8 @@
 # Rammstein: full rebuild description from reference photos
 
+> **Correction, 2026-12-23:** AWS 72 shows the robot upside down. Everything below that reads that photo as right way up
+> (rear ramps, green flap, "no switch slot") describes the underside. See `README.md`.
+
 Source photos (in `robots/rammstein/reference/`):
 - `rammstein.aws70.png` (855 × 681 px): a **pit-table snapshot**, not cut out. The robot is the **black version**, seen from the **front-left, about 35–40° above horizontal**, with the front pointing to the image left/bottom-left. A greyish-tan sheet-metal wedge fills the lower left. The photo is slightly soft. **Other robots also appear in this photo**: the black curved shell with a silver screw and a slot at the bottom right, and the black parts with stickers at the top right, are neighbouring robots, **not** Rammstein **(high confidence: the shell's curvature and slot match nothing on the other two photos)**. The robot sits on a clear plastic box with a green and red card under its wedge.
 - `rammstein.aws71.png` (1114 × 1296 px): **black version**, cut out onto white. A **high view from the front, about 50° above horizontal**. The front wedge is nearest the camera (image bottom) and the rear notch is at the image top. This is the best plan-view photo.
