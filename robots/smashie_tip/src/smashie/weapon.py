@@ -12,9 +12,9 @@ HOOK_R = 1.2            # inside radius at the root of the hook
 TOOTH_REST_DEG = -50.0  # the front tooth parks low, as in the AWS74 photo
 SLOT_R = 10.0           # lightening slots: mid radius, half width, half length in degrees
 SLOT_W = 4.6
-SLOT_DEG = 20.0
+SLOT_DEG = 22.0
 N_SLOTS = 4
-SCREW_WEB = 0.1
+PILOT_FIT = 0.1
 
 
 def disc_outline():
@@ -42,11 +42,16 @@ def flat_turn(sketch):
     return bd.Rot(0, 0, -45) * sketch
 
 
+def lock_angle():
+    """One slot faces the pit pin when the disc is parked."""
+    return math.degrees(math.atan2(P.LOCK_Z - P.AXIS_Z, P.LOCK_Y - P.AXIS_Y))
+
+
 def disc():
-    s = disc_outline() - flat_turn(bd.fillet(pilot(SCREW_WEB).vertices(), P.BLEND / 2))
+    s = disc_outline() - flat_turn(bd.fillet(pilot(PILOT_FIT).vertices(), P.BLEND / 2))
     arc = bd.CenterArc((0, 0), SLOT_R, -SLOT_DEG, 2 * SLOT_DEG)
     slot = bd.SlotArc(arc, SLOT_W)
-    for h in bd.PolarLocations(0, N_SLOTS, 45 + TOOTH_REST_DEG):
+    for h in bd.PolarLocations(0, N_SLOTS, lock_angle()):
         s = s - h * slot
     return sheet_yz(s, -P.DISC_T / 2, P.DISC_T / 2, P.AXIS_Y, P.AXIS_Z)
 
@@ -54,7 +59,7 @@ def disc():
 def disc_hub():
     """Turned hub: flange on the bell, pilot with two flats through the disc."""
     h = rod_x(P.BELL_X, -P.DISC_T / 2, P.AXIS_Y, P.AXIS_Z, P.HUB_R)
-    h = h + sheet_yz(flat_turn(pilot()), -P.DISC_T / 2, P.DISC_T / 2 - SCREW_WEB, P.AXIS_Y, P.AXIS_Z)
+    h = h + sheet_yz(flat_turn(pilot()), -P.DISC_T / 2, P.DISC_T / 2 - P.PILOT_SHY, P.AXIS_Y, P.AXIS_Z)
     return h - rod_x(P.BELL_X - 1, P.DISC_T, P.AXIS_Y, P.AXIS_Z, P.WM_SHAFT_R + P.SNUG / 4)
 
 
@@ -77,7 +82,8 @@ def motor_bracket():
     front = box(P.BR_X0, P.BR_X1, P.BR_FRONT_Y0, y1, z0, P.BR_FRONT_TOP) + box(P.BR_X0, P.BR_X1, P.FRONT_Y, y1, P.BR_SKIRT_Z, z0)
     rear = box(P.BR_X0, P.WM_X, y0, y0 + P.WALL, z0, P.BR_FRONT_TOP)
     pillar = rod_z(P.PILLAR_X, P.PILLAR_Y, z0, z0 + P.PILLAR_H, P.PILLAR_R)
-    b = foot + wall + front + rear + pillar
+    b = foot + wall + front + rear + pillar + rod_x(P.LOCK_X0, P.BR_X1, P.LOCK_Y, P.LOCK_Z, P.LOCK_BOSS_R)
+    b = b - rod_x(P.LOCK_X0 - 1, P.BR_X1 + 1, P.LOCK_Y, P.LOCK_Z, P.LOCK_PIN_R)
     b = b - rod_x(P.WM_BASE_X, P.BR_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.WM_BELL_R + P.RUN)
     return b - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, z0 - 1, z0 + P.SLAB_T + 1, P.LEAD_HOLE_R)
 
@@ -93,9 +99,6 @@ def bearing_block():
             box(P.BB_X0, x, y - P.BOSS_R, y + P.BOSS_R, z0, z0 + P.BB_FOOT_T) for x, y in P.BLOCK_SCREWS]
     b = plate + pads
     b = b - rod_x(P.BB_X0 + P.LIP_T, P.BB_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.CARRIER_R)
-    a = math.radians(P.LOCK_DEG)
-    pin = (P.AXIS_Y + P.LOCK_R * math.cos(a), P.AXIS_Z + P.LOCK_R * math.sin(a))
-    b = b - rod_x(P.BB_X0 - 1, P.BB_X1 + 1, *pin, P.LOCK_PIN_R)
     return b - rod_x(P.BB_X0 - 1, P.BB_X1, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R - P.SNUG)
 
 
@@ -108,7 +111,3 @@ def bearing_carrier():
         c = c - rod_x(x1 - P.BRG_T, x1 + 1, P.AXIS_Y, P.AXIS_Z + s * P.CARRIER_R / 2, 1)
     return c
 
-
-def bearing():
-    x0 = P.BB_X0 + P.LIP_T
-    return rod_x(x0, x0 + P.BRG_T, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R) - rod_x(x0 - 1, x0 + P.BB_T, P.AXIS_Y, P.AXIS_Z, P.WM_SHAFT_R)

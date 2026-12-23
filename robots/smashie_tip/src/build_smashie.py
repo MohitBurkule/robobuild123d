@@ -15,7 +15,7 @@ from smashie import drive, fasteners, tub, weapon  # noqa: E402
 PARTS = {
     "tub": tub.tub, "top_plate": tub.top_plate,
     "motor_bracket": weapon.motor_bracket, "bearing_block": weapon.bearing_block,
-    "bearing_carrier": weapon.bearing_carrier, "weapon_bearing": weapon.bearing,
+    "bearing_carrier": weapon.bearing_carrier,
     "weapon": weapon.disc, "disc_hub": weapon.disc_hub, "disc_collar": weapon.disc_collar,
     "weapon_shaft": weapon.weapon_shaft,
     "hub_r": drive.hub_right, "hub_l": drive.hub_left, "wheel_r": drive.tyre_right, "wheel_l": drive.tyre_left,

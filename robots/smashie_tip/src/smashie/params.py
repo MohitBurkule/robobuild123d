@@ -18,6 +18,7 @@ HALF_W = 44.0         # front bay half width
 HALF_WR = 33.7        # rear bay half width (the wheels sit in the notches outside it)
 FRONT_Y = 5.0         # front face
 CORNER_R = 3.5        # rounded plate / tub corners
+REAR_CORNER_R = 1.8   # tighter at the back: the gearmotor corners sit right behind it
 CLEAR_Z = 2.5         # tub underside above the floor
 WHEEL_R = 10.0
 WHEEL_Y = -32.0
@@ -36,7 +37,7 @@ WM_HALF = 6.25                    # BE1104 outrunner: base face to bell face is 
 WM_BELL_R = 7.0
 WM_BASE_R = 6.0
 WM_SHAFT_R = 0.75
-WM_BASE_PCD, WM_BELL_PCD = 9.0, 5.0
+WM_BASE_PCD = 9.0
 
 # --- heights
 FLOOR_TOP = CLEAR_Z + FLOOR_T
@@ -44,7 +45,6 @@ AXLE_Z = WHEEL_R
 PAD_TOP = AXLE_Z - MOTOR_H / 2                 # ribs under the motors and the battery
 TUB_TOP = AXLE_Z + MOTOR_H / 2 + SNUG / 2
 PLATE_TOP = TUB_TOP + PLATE_T
-ESC_PAD = TUB_TOP - SNUG / 2 - ESC_W           # ESC stands on edge
 
 # --- weapon: disc in the centre slot
 DISC_T = 2.0
@@ -58,13 +58,14 @@ SLOT_XL = -4.2
 SCOOP_R = TIP_R + 1.3
 PILOT_R = 4.5
 PILOT_FLAT = 4.0                               # half width across the drive flats
+PILOT_SHY = 0.1                                # the pilot stops short of the disc face, so the collar really clamps it
 HUB_R = 5.6
+HUB_PCD = 5.0
 HUB_FLANGE_T = 2.0
 COLLAR_T = 2.0
 BELL_X = -DISC_T / 2 - HUB_FLANGE_T
 WM_X = BELL_X - WM_HALF
 WM_BASE_X = WM_X - WM_HALF
-LOCK_R, LOCK_DEG, LOCK_PIN_R = 10.0, 250.0, 1.1   # pit pin through the block and a disc slot
 
 # --- weapon motor bracket (blue, left of the slot)
 SLAB_T = 1.2
@@ -74,11 +75,14 @@ BR_X1 = SLOT_XL - 0.3
 BR_FRONT_Y0 = AXIS_Y + WM_BELL_R + RUN
 BR_FRONT_Y1 = FRONT_Y + 2.6
 BR_REAR_Y = AXIS_Y - WM_BELL_R - RUN
+LOCK_PIN_R, LOCK_BOSS_R = 1.25, 2.2           # pit pin along the front wall into a disc slot
+LOCK_Y, LOCK_Z = BR_FRONT_Y0 + LOCK_BOSS_R, AXIS_Z - 4.0
 BR_RING_R = 7.6
 BR_FRONT_TOP = AXIS_Z - 3.0
-BR_SKIRT_Z = 7.5
-PILLAR_X, PILLAR_Y, PILLAR_R = -17.0, 3.0, 2.4    # its screw head sits 10 mm above the lid in all three photos
+BR_SKIRT_Z = AXLE_Z - BLEND + SNUG             # just above the guard root
+PILLAR_X, PILLAR_Y, PILLAR_R = -17.6, 3.4, 2.4    # its screw head sits 10 mm above the lid in all three photos
 PILLAR_H = 10.0
+LOCK_X0 = PILLAR_X - PILLAR_R
 LEAD_HOLE_R = 2.6
 
 # --- bearing block (white, right of the slot)
@@ -93,7 +97,7 @@ CARRIER_PROUD = 1.6
 LIP_T = 0.6
 
 # --- drive
-MOTOR_X = HALF_WR - WALL - MOTOR_FACE_X
+MOTOR_X = HALF_WR - WALL - SNUG - MOTOR_FACE_X
 MOTOR_Y0 = WHEEL_Y - MOTOR_W / 2 - SNUG        # rear and front of the motor pocket
 MOTOR_Y1 = WHEEL_Y + MOTOR_W / 2 + SNUG
 REAR_Y = MOTOR_Y0 - WALL
@@ -107,18 +111,19 @@ SHAFT_FLAT = 1.0                               # D flat from the axis
 SHAFT_END_X = MOTOR_X + MOTOR_TIP_X
 
 # --- bays
-BAT_X = HALF_W - WALL - 3 * SNUG - BAT_L / 2
-BAT_Y = STEP_Y + WALL + SNUG + BAT_W / 2
+BAT_GAP = 1.0                                  # LiPo swell and dent room
+BAT_X = HALF_W - WALL - BAT_GAP - BAT_L / 2
+BAT_Y = STEP_Y + WALL + BAT_GAP / 2 + BAT_W / 2
 RX_X, RX_Y = -26.4, STEP_Y + WALL + SNUG + RX_W / 2
-ESC_X, ESC_Y = 25.3, FRONT_Y - WALL - SNUG - ESC_T / 2
-SW_X, SW_Y = -21.0, -21.6
-SW_LEVER_L, SW_LEVER_W = 7.6, 2.6
+ESC_X, ESC_Y = -29.5, -9.5                     # flat under the lid, above the receiver board
+SW_X, SW_Y = -20.2, -21.6
+SW_TAB_W, SW_TAB_L = 2.0, 1.2                  # end tabs that keep the switch from coming up through its window
 SW_FRAME_H = 3.0
 
 # --- plate screws, triangulated from the photos (x, y); moved 1 to 3 mm to clear the packs
 BOSS_R = 2.4
 CORNER_SCREW = (40.0, 1.9)
-STEP_SCREW = (30.2, -22.4)
+STEP_SCREW = (30.6, -22.6)
 REAR_SCREW = (0.0, -35.0)
 DECK_SCREW = (14.0, -22.6)
 BLOCK_SCREWS = ((10.8, -1.0), (8.4, -17.2))

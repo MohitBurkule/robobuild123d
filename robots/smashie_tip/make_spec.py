@@ -11,8 +11,9 @@ from smashie import fasteners, params as P  # noqa: E402
 ORIGIN = {"at": [0, 0, 0], "rot": [0, 0, 0]}
 ROTOR = {"rotates_with": "weapon"}
 WEAPON_MOTOR = "dys_be1104_4000kv"      # black bell on a purple base, as in the photos
+WM_FIXED_MM3 = 904                      # base, stator and leads without the bell
 OPEN = {"exposed": True, "exposed_reason": "the real Smashie runs its outrunner open on top of the lid, inside the blue bracket"}
-PHOTOS = ("smashie_1.aws73", "smashie_1.aws74", "smashie_1.aws76")
+PHOTOS = ("smashie_1.aws74", "smashie_1.aws76")      # aws73: see photos_not_clean in REFERENCE.json
 
 
 def made(pid, kind, material, process, color, label, **extra):
@@ -39,8 +40,8 @@ def parts():
         printed("motor_bracket", "structure", P.COL_TUB, "+x", "weapon motor bracket"),
         printed("bearing_block", "structure", P.COL_BLOCK, "+x", "white outboard bearing block"),
         printed("bearing_carrier", "structure", P.COL_BLACK, "-x", "black bearing carrier, two pin-wrench holes"),
-        made("weapon_bearing", "bearing", "steel", "cots", "#b8bcc0", "681X 1.5x4x2 ball bearing", stock="681X 1.5x4x2",
-             designation="681X", rotates_with="fixed"),
+        bought("weapon_bearing", "bearing", "bearing_681xzz", (P.BB_X0 + P.LIP_T + P.BRG_T / 2, P.AXIS_Y, P.AXIS_Z), rotates_with="fixed",
+               label="681XZZ 1.5x4x2 ball bearing"),
         made("weapon", "weapon", "titanium", "waterjet", P.COL_DISC, "two-tooth disc",
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": axis, "min": 0, "max": 360, "default": 0},
              weapon={"kind": "disc", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0,
@@ -51,7 +52,8 @@ def parts():
              secondary_ops=["drilled"], **ROTOR),
         made("weapon_shaft", "shaft", "steel", "cots", "#c9ced2", "the outrunner's own 1.5 mm shaft, long version",
              stock="1.5 mm silver steel", shaft_of="motor_bell", parent="weapon", **ROTOR),
-        bought("weapon_motor", "weapon_motor", WEAPON_MOTOR + "__fixed", (P.WM_X, P.AXIS_Y, P.AXIS_Z), (90, 0, 0), rotates_with="fixed", **OPEN),
+        bought("weapon_motor", "weapon_motor", WEAPON_MOTOR + "__fixed", (P.WM_X, P.AXIS_Y, P.AXIS_Z), (90, 0, 0), rotates_with="fixed",
+               volume_mm3=WM_FIXED_MM3, **OPEN),
         bought("motor_bell", "other", WEAPON_MOTOR + "__bell", (P.WM_X, 0, 0), parent="weapon", **OPEN, **ROTOR),
     ]
     for side, s in (("r", 1), ("l", -1)):
@@ -67,8 +69,8 @@ def parts():
                retained_reason="ribs on every side, the lid 0.1 mm above it"),
         bought("rx_esc", "esc", "bbb_malenki_nano", (P.RX_X, P.RX_Y, P.FLOOR_TOP + P.RX_H / 2), retained="velcro",
                retained_reason="velcro pad on the tub floor"),
-        bought("weapon_esc", "esc", "bbb_ant_esc", (P.ESC_X, P.ESC_Y, P.ESC_PAD + P.ESC_W / 2), (90, 0, 180), retained="pocket",
-               retained_reason="stands on edge between ribs and the front wall, the lid 0.1 mm above it"),
+        bought("weapon_esc", "esc", "bbb_ant_esc", (P.ESC_X, P.ESC_Y, P.TUB_TOP - P.ESC_T / 2), retained="velcro",
+               retained_reason="velcro pad under the lid, above the receiver board"),
         bought("switch", "switch", "switch_slide_12x4", (P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_H / 2), retained="pocket",
                retained_reason="boxed by a frame under the lid, a tub post presses it up against the lid", tool_free=True, marked=True, label="ON OFF",
                off_dir=[1, 0, 0]),
@@ -93,7 +95,8 @@ def wires():
         w("w_drive_r", "rx_esc.m1", "drive_r.terminals", "motor", 28),
         w("w_drive_l", "rx_esc.m2", "drive_l.terminals", "motor", 28),
         w("w_signal", "rx_esc.wpn", "weapon_esc.rx", "signal", 28),
-        w("w_phases", "weapon_esc.motor", "weapon_motor.phases", "motor", 24),
+        w("w_phases", "weapon_esc.motor", "weapon_motor.phases", "motor", 24,
+          rotor_ok="the motor's own leads: they leave the fixed stator base beside its bell, as on every outrunner, and drop straight through the lid"),
     ]
 
 
@@ -105,8 +108,8 @@ def connections():
         c("top_plate", "tub", "screw", "lid held by M2 screws into bosses that stand on the tub floor; the wall tops carry it"),
         c("motor_bracket", "tub", "screw", "bracket screwed down through the lid into a floor boss and back into the front wall"),
         c("bearing_block", "tub", "screw", "bearing block foot held by two M2 screws through the lid into floor bosses"),
-        c("weapon_motor", "motor_bracket", "screw", "stator base on the bracket wall with four M2 screws on the 9 mm circle"),
-        c("disc_hub", "motor_bell", "screw", "hub bolted to the bell by two M2 screws on the 5 mm circle"),
+        c("weapon_motor", "motor_bracket", "screw", "stator base on the bracket wall with two M2 screws on the 9 mm circle"),
+        c("disc_hub", "motor_bell", "glue", "hub flange bonded to the bell face with high strength retaining compound, bored on the motor shaft so it stays centred; the 90 mm2 joint holds many times the motor torque"),
         c("disc_collar", "disc_hub", "screw", "collar clamps the disc against the hub flange with the same two M2 screws"),
         c("weapon", "disc_hub", "interlock", "two flats on the hub pilot drive the disc, the collar clamps it to the flange"),
         c("weapon_shaft", "motor_bell", "press_fit", "the motor's own shaft, supplied pressed in the bell", interference_mm=0.05),
@@ -114,6 +117,7 @@ def connections():
         c("weapon_bearing", "bearing_carrier", "press_fit", "681X outer race pressed in the carrier", interference_mm=0.05),
         c("weapon_shaft", "weapon_bearing", "shaft", "motor shaft end runs in the 681X inner race, coaxial with the motor"),
         c("switch", "top_plate", "interlock", "printed frame under the lid boxes the switch, the tub post closes it from below"),
+        c("weapon_esc", "top_plate", "velcro", "3 g ESC on a velcro pad covering its whole top"),
         c("rx_esc", "tub", "velcro", "2.3 g board on a velcro pad covering its whole underside"),
     ]
     for s in "rl":
@@ -135,8 +139,8 @@ def spec():
         "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True}
                       for p in PHOTOS],
         "parts": parts(), "fasteners": fasteners.spec_entries(), "wires": wires(), "connections": connections(),
-        "weapon_lock": {"type": "removable_pin", "holes": ["weapon", "bearing_block"],
-                        "note": "2 mm pit pin pushed through the bearing block into a disc slot, pulled before the fight"},
+        "weapon_lock": {"type": "removable_pin", "holes": ["weapon", "motor_bracket"],
+                        "note": "2 mm pit pin pushed along the bracket front wall into a disc slot, pulled before the fight"},
     }
 
 

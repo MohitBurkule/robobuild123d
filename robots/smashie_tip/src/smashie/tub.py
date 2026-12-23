@@ -11,10 +11,9 @@ def outline(inset=0.0):
     rear_y1 = P.STEP_Y + inset + P.WALL
     rear = bd.Pos(0, (rear_y1 + P.REAR_Y + inset) / 2) * bd.Rectangle(2 * (P.HALF_WR - inset), rear_y1 - P.REAR_Y - inset)
     s = front + rear
-    r = P.CORNER_R - inset
-    inner = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG and v.Y > P.REAR_Y + P.WALL + inset]
-    outer = [v for v in s.vertices() if v not in inner]
-    s = bd.fillet(outer, r)
+    narrow = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG]
+    s = bd.fillet([v for v in s.vertices() if v not in narrow], P.CORNER_R - inset)
+    s = bd.fillet([v for v in s.vertices() if v.Y < P.REAR_Y + inset + P.SNUG], P.REAR_CORNER_R - inset)
     inner = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG and abs(v.Y - P.STEP_Y - inset) < P.SNUG]
     return bd.fillet(inner, P.BLEND) if inner else s
 
@@ -76,18 +75,8 @@ def battery_cradle():
     pads = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in (P.BAT_X - P.BAT_L / 4, P.BAT_X + P.BAT_L / 4)]
     end = [box(x0 - P.RIB, x0, y0 + P.BAT_W / 4, y1 - P.BAT_W / 4, z, P.AXLE_Z)]
     rear = [box(x0 + P.BAT_L / 4, P.HALF_WR - P.WALL, y0 - P.RIB, y0, z, P.AXLE_Z)]
-    # one rib splits the bay: battery behind it, weapon ESC in front
-    split = [box(x0 + P.BAT_L / 4, x1 - P.BAT_L / 4, y1, P.ESC_Y - P.ESC_T / 2 - P.SNUG, z, P.AXLE_Z)]
-    return pads + end + rear + split
-
-
-def esc_cradle():
-    """The weapon ESC stands on edge against the front wall."""
-    y0, y1 = P.ESC_Y - P.ESC_T / 2 - P.SNUG, P.FRONT_Y - P.WALL / 2
-    z = P.FLOOR_TOP - P.SNUG
-    out = [box(x - P.RIB, x + P.RIB, y0 - P.SNUG, y1, z, P.ESC_PAD) for x in (P.ESC_X - P.ESC_L / 4, P.ESC_X + P.ESC_L / 4)]
-    x = P.ESC_X + P.ESC_L / 2 + P.SNUG
-    return out + [box(x, x + P.RIB, y1 - P.RIB - P.WALL, y1, z, P.AXLE_Z)]
+    front = [box(x, x + P.RIB, y1, P.FRONT_Y - P.WALL / 2, z, P.AXLE_Z) for x in (P.BAT_X - P.BAT_L / 4, P.BAT_X + P.BAT_L / 4)]
+    return pads + end + rear + front
 
 
 def switch_post():
@@ -99,7 +88,7 @@ def tub():
     shell = slab(outline(), P.CLEAR_Z, P.TUB_TOP) - slab(outline(P.WALL), P.FLOOR_TOP, P.PLATE_TOP)
     room = slab(outline(P.WALL / 2), P.CLEAR_Z, P.TUB_TOP)
     half = motor_cradle()
-    inner = half + [mirror_x(b) for b in half] + battery_cradle() + esc_cradle() + bosses() + [switch_post()]
+    inner = half + [mirror_x(b) for b in half] + battery_cradle() + bosses() + [switch_post()]
     wall_r, wall_l = P.SLOT_XR + P.RIB, P.SLOT_XL - P.RIB
     cheeks = scoop(P.SCOOP_R + P.RIB, wall_l, wall_r) + box(wall_l, wall_r, P.AXIS_Y, P.FRONT_Y, P.CLEAR_Z, P.TUB_TOP)
     inner.append(cheeks)
@@ -115,8 +104,10 @@ def top_plate():
     p = slab(outline(), P.TUB_TOP, P.PLATE_TOP)
     p = p - scoop(P.SCOOP_R, P.SLOT_XL, P.SLOT_XR)
     p = p - box(P.SLOT_XL, P.SLOT_XR, P.AXIS_Y, P.FRONT_Y + P.BLEND, P.CLEAR_Z, P.AXIS_Z)
-    p = p - bd.Pos(P.SW_X, P.SW_Y, P.PLATE_TOP) * bd.extrude(bd.SlotOverall(P.SW_LEVER_L, P.SW_LEVER_W), P.PLATE_T, both=True)
+    hole = bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
+    window = hole - bd.Rectangle(P.SW_L + 2, P.SW_TAB_W) + bd.Rectangle(P.SW_L - 2 * P.SW_TAB_L, P.SW_W)
+    p = p - bd.Pos(P.SW_X, P.SW_Y, P.PLATE_TOP) * bd.extrude(window, P.PLATE_T, both=True)
     grow = 2 * (P.SNUG + P.RIB)
-    frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
+    frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
     p = p + bd.Pos(P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_FRAME_H) * bd.extrude(frame, P.SW_FRAME_H + P.PLATE_T / 2)
     return p - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_HOLE_R)

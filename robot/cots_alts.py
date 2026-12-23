@@ -249,6 +249,12 @@ SWITCHES = {
 
 # ============================================================================================ WHEELS AND TYRES
 # Fully parametric: tyre(od, tyre_t, width, tread) + hub(rim, width, bore, d_flat, boss, spokes); wheel() = both.
+# metric miniature bearings the outrunner shafts need (designation, bore x od x width)
+STEEL_G_MM3 = 0.0078
+BALL_BEARINGS = {
+    "bearing_681xzz": dict(name="681XZZ shielded ball bearing 1.5 x 4 x 2", designation="681XZZ", bore=1.5, od=4.0, width=2.0),
+}
+
 WHEEL_DEFAULTS = dict(od=34.0, width=6.5, tyre_t=3.25, bore=3.0, d_flat=2.5, hub_boss_d=7.0, boss_len=2.0, web_t=1.5,
                       spokes=3, spoke_w=2.0, tread="smooth", tread_n=0, tread_depth=0.0, tread_w=1.0, mass_g=None)
 WHEELS = {
@@ -492,8 +498,17 @@ def entries() -> list[CatalogEntry]:
     out += [esc(k, s) for k, s in ESCS.items()]
     out += [connector(k, s) for k, s in CONNECTORS.items()]
     out += [power_switch(k, s) for k, s in SWITCHES.items()]
+    out += [ball_bearing(k, s) for k, s in BALL_BEARINGS.items()]
     out += [wheel(k, **{kk: vv for kk, vv in s.items() if kk != "name"}, name=s["name"]) for k, s in _resolve(WHEELS).items()]
     return out
+
+
+def ball_bearing(cid, s) -> CatalogEntry:
+    """Plain shielded ball bearing, axis along X; the balls and shields are filled in."""
+    r_out, r_in, length = s["od"] / 2, s["bore"] / 2, s["width"]
+    mass = math.pi * (r_out ** 2 - r_in ** 2) * length * STEEL_G_MM3
+    return CatalogEntry(cid, "bearing", s["name"], round(mass, 2), "estimate", minus(cyl_x(r_out, length), [cyl_x(r_in, length + 2 * EPS)]),
+                        {}, None, {"designation": s["designation"]}, "#b8bcc0")
 
 
 def sources() -> dict:

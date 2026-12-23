@@ -39,8 +39,8 @@ def _screws():
         add(f"f_motor_{i}", "M2x6", (P.BR_X0, y, z), RIGHT, ["motor_bracket"], "weapon_motor", P.BR_WALL_T, **metal)
     later = ["bearing_block", "bearing_carrier", "weapon_bearing"]
     face = P.DISC_T / 2 + P.COLLAR_T
-    for i, (y, z) in enumerate(_ring(P.WM_BELL_PCD, 2, 45)):
-        add(f"f_disc_{i}", "M2x6", (face, y, z), LEFT, ["disc_collar", "disc_hub"], "motor_bell", face - P.BELL_X,
+    for i, (y, z) in enumerate(_ring(P.HUB_PCD, 2, 45)):
+        add(f"f_disc_{i}", "M2x4", (face, y, z), LEFT, ["disc_collar", "weapon"], "disc_hub", P.COLLAR_T + P.PILOT_SHY,
             cbore=HEAD_SINK, access_before=later, rotates_with="weapon", **metal)
     return out
 

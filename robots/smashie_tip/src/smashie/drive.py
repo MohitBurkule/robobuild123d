@@ -23,7 +23,7 @@ def hub_right():
     for i in range(SPOKES):
         h = h + bd.Pos(0, P.WHEEL_Y, P.AXLE_Z) * bd.Rot(360 / SPOKES * i, 0, 0) * spoke
     bore = rod_x(P.WHEEL_X0 - 1, P.SHAFT_END_X + P.SNUG, P.WHEEL_Y, P.AXLE_Z, P.SHAFT_R)
-    flat = box(P.WHEEL_X0 - 1, P.WHEEL_X1, P.WHEEL_Y - P.WHEEL_R, P.WHEEL_Y - P.SHAFT_FLAT, P.AXLE_Z - P.WALL, P.AXLE_Z + P.WALL)
+    flat = box(P.WHEEL_X0 - 1, P.WHEEL_X1, P.WHEEL_Y + P.SHAFT_FLAT, P.WHEEL_Y + P.WHEEL_R, P.AXLE_Z - P.WALL, P.AXLE_Z + P.WALL)
     return h - (bore - flat)
 
 
