@@ -6,4 +6,5 @@ Source: AWS (Antweight World Series) fan wiki page `The Underminer` (https://aws
 - `reference/the_underminer.aws66.webp` — wiki file `File:The Underminer.aws66.jpg`
 - `reference/the_underminer.aws67.webp` — wiki file `File:The Underminer.aws67.jpg`
 
-TODO for next agent: build `robots/the_underminer/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+Model: `src/build_the_underminer.py` (sizes in `src/the_underminer/params.py`); `make_spec.py` writes `spec.json`.
+It copies the AWS 67 build. AWS 64 and AWS 66 show other fronts (brass plate, silver wedge block), used for body shape only.

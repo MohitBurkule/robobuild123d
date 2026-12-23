@@ -1,5 +1,11 @@
 # The Underminer: full rebuild description from reference photos
 
+> **Corrected 2026-12-23.** A camera fit on the AWS 64 and AWS 67 photos (scale: 23 mm servo case) replaces the sizes and
+> the left/right below. AWS 67 is taken from the front, so image left is the robot's **right**: the servo and the lettering
+> are on the right, the raised battery cover on the left. Body about 77 x 102 mm (not 80 x 72), axles at y +-41, wheels
+> 21.8 mm, wheel outside 98.6 mm, deck at z 17.5, scoop tip at y 84, side wedge tips at y 78. The model in
+> `src/the_underminer/` uses these; internals (motor cradles, battery bay, wiring) are our own design, not seen in photos.
+
 Source photos:
 - `robots/the_underminer/reference/the_underminer.aws67.webp` (1352 × 1228 px, the best photo, cut out onto white). AWS 67. Seen from **above and in front**, at about **60–65° down**, front toward the bottom of the image. It shows the whole top deck, all four wheels, the KST servo, the central lifter arm and the **orange three-piece front** (a centre scoop flanked by two side wedges, all faced with fibre tape).
 - `robots/the_underminer/reference/the_underminer.aws64.webp` (603 × 531 px, pit table photo on a wooden bench). AWS 64. Seen from the **rear-left, about 45° down**, front toward the lower right. It shows the **left side wall**, the white servo horn/bracket, the arm with its slot, raised **"UnderMiner" lettering** on the right lid, and a **brass/gold hexagonal front plate**. Wheels: grey tyres at the rear, blue at the front.

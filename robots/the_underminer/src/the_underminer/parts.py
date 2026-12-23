@@ -74,6 +74,12 @@ def concave(solid, eps=0.02):
     return out
 
 
+def lost(before, after):
+    """Volume of `before` that `after` no longer has."""
+    gone = before - after
+    return gone.volume if gone else 0.0
+
+
 def try_fillet(solid, points, r):
     """The solid with the edges at `points` rounded, or None where the kernel finds no room."""
     edges = [e for e in solid.edges().filter_by(bd.GeomType.LINE) if near(e @ 0.5, points, P.FIT / 10)]
@@ -83,7 +89,8 @@ def try_fillet(solid, points, r):
         trial = one(solid.fillet(r, edges))
     except Exception:
         return None
-    return trial if trial.is_valid else None
+    # rounding an inside corner only adds material: less means the kernel dropped a nearby feature
+    return trial if trial.is_valid and lost(solid, trial) < P.FIT ** 3 else None
 
 
 def fillet_groups(solid, points, r):
