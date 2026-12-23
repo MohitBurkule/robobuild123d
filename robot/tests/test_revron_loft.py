@@ -38,8 +38,9 @@ def test_contains_chunked_matches_whole(monkeypatch):
     import numpy as np
     import trimesh
 
-    from robot import world
+    from robot import meshq, world
 
+    monkeypatch.setattr(meshq, "igl", None)  # the trimesh path is the one that needs blocks
     m = trimesh.creation.icosphere(subdivisions=3, radius=5.0)
     Q = np.random.default_rng(0).uniform(-6, 6, (1000, 3))
     whole = m.contains(Q)
