@@ -14,7 +14,7 @@ tests `robot/tests/test_realworld.py`). OPEN = no check yet, reason given.
 | wire leaves the body (tube incl. insulation, below floor, no reason) | NEW wire.outside |
 | wire visible through an opening | OK contain.wire_line_of_sight |
 | wire in weapon / wheel sweep | OK wire.rotor_clearance, wire.rotating_clearance, spinner.wire_exposed |
-| wire from static part to spinning part (winds up) | NEW wire.spans_rotation |
+| wire from static part to spinning part (winds up); to a hinged part without slack for its travel | NEW wire.spans_rotation |
 | wire too thin for current (melts, sags voltage) | NEW wire.gauge_current |
 | solder joint with no strain relief (cracks after hits) | NEW wire.strain_relief (warning) |
 | no room for wire / kinks | OK wiring.route, wiring.bend |
