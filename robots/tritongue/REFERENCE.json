@@ -1,19 +1,15 @@
 {
- "robot_type": "lifter",
+ "robot_type": "drum",
  "wheels": 2,
  "weapon": {
-  "kind": "lifter",
+  "kind": "drum",
   "axis": "x"
  },
  "photos": [
   "tritongue.aws71.webp"
  ],
  "view": {
-  "tritongue.aws71.webp": "front_left_iso",
-  "tritongue.aws73.webp": "left"
- },
- "elevation": {
-  "tritongue.aws71.webp": 45,
-  "tritongue.aws73.webp": 45
+  "tritongue.aws71.webp": "front_right_iso",
+  "tritongue.aws73.webp": "right"
  }
 }
