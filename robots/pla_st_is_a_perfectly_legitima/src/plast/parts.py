@@ -2,10 +2,10 @@
 from math import sqrt
 
 from build123d import (Align, Axis, Box, Circle, Cylinder, Edge, Face, Plane, PolarLocations, Polygon, Polyline, Pos, Rectangle,
-                       Rot, Side, Sketch, Spline, Vector, Wire, extrude, fillet, make_face, make_hull, offset, revolve)
+                       Rot, Side, Sketch, Spline, Vector, Wire, chamfer, extrude, fillet, make_face, make_hull, offset, revolve)
 
 from . import params as P
-from .ease import ease
+from .ease import ease, ease_many
 
 MIN3 = (Align.MIN,) * 3
 SIDES = (1, -1)
@@ -93,13 +93,13 @@ def _motor_seat(ay):
     """Per motor: a cradle outside the box under the gearbox with a face plate, a rib under the can and an end stop."""
     h, z = P.MOTOR_HY + P.SNUG, P.MOTOR_Z0
     top = P.AXLE_Z - 2 * P.RIB
-    tail = P.MOTOR_CX - P.MOTOR_TAIL - P.SNUG
+    tail, can = P.MOTOR_CX - P.MOTOR_TAIL - P.SNUG, P.MOTOR_CX - P.MOTOR_CAN - P.SNUG
 
     def one(s):
         out = box(s * (P.BOX_X - 1), s * (P.FACE_X + P.SNUG + P.RIB), ay - h - P.RIB, ay + h + P.RIB, P.FLOOR_Z0, top)
         out -= box(s * (P.BOX_X - P.WALL), s * (P.FACE_X - P.RIB * 2), ay - h + 1, ay + h - 1, P.IN_Z, z - P.RIB)
         rib = box(s * (tail + 2 * P.RIB), s * (tail + P.RIB * 3), ay - P.MOTOR_HZ + 4, ay + h + P.RIB, P.IN_Z, z)
-        rib += box(s * (tail - P.RIB), s * tail, ay - 1, ay + h + P.RIB, P.IN_Z, P.AXLE_Z)
+        rib += box(s * (can - P.RIB), s * can, ay, ay + P.TAB_GAP, P.IN_Z, P.AXLE_Z)             # stops the can between its two solder tabs
         return out + rib
     return both(one)
 
@@ -115,6 +115,8 @@ def _lid_post(x, y, top):
     post = cyl_z(r, top - h, top, x, y)
     if abs(x) < r:
         return post + box(x - r, x + r, y, P.FRONT_Y - P.WALL / 2, top - h, top) + _taper(x - r, x + r, y - r, P.FRONT_Y - P.WALL / 2, top - h)
+    if (x, y) == P.TOWER_INNER_SCREW:
+        return post + box(x - r, x + r, y, P.TOWER_Y[1] - P.WALL / 2, top - h, top) + _taper(x - r, x + r, y - r, P.TOWER_Y[1] - P.WALL / 2, top - h)
     wall = s * ((P.TOWER_X if abs(x) > P.TOWER_IN + r else P.BOX_X) - P.WALL / 2)
     post += box(x, wall, y - r, y + r, top - h, top)
     drop = abs(wall - x) + r
@@ -130,6 +132,7 @@ def lid_screws():
     """Every lid screw as (lid part, x, y, top of the printed post)."""
     out = [("lid_front", x, y, P.BOX_TOP) for x, y in P.FRONT_LID_SCREWS]
     out += [("lid_rear", x, y, P.BOX_TOP) for x, y in P.REAR_LID_SCREWS]
+    out += [("lid_tower_r", *P.TOWER_INNER_SCREW, P.TOWER_TOP)]
     return out + [(f"lid_tower_{n}", s * P.TOWER_SCREW_X, y, P.TOWER_TOP) for n, s in (("r", 1), ("l", -1)) for y in P.TOWER_SCREW_Y]
 
 
@@ -139,11 +142,11 @@ def _servo_seat():
     y0, y1 = P.SERVO_AT[1] - P.SERVO_W / 2 - g, P.SERVO_AT[1] + P.SERVO_W / 2 + g
     x0, x1, wall = P.SERVO_X0 - g, P.SERVO_FACE + g, P.TOWER_X - P.WALL / 2
     w0, w1 = P.TOWER_Y[0] + P.WALL / 2, P.TOWER_Y[1] - P.WALL / 2
-    tall = P.SERVO_AT[2] + 5
-    s = total(box(x, x + P.RIB, w0, w1, P.IN_Z, z0) for x in (x0 + P.RIB, x1 - 5 * P.RIB))           # feet
+    tall = P.SERVO_AT[2] + P.SERVO_RIB_UP
+    s = total(box(x, x + P.RIB, w0, w1, P.IN_Z, z0) for x in (x0 + P.RIB, P.SERVO_AT[0] + P.SERVO_RIB_UP))           # feet
     s += total(box(x, x + P.RIB, y1, w1, P.IN_Z, tall) for x in (x0 + P.RIB, -P.TOWER_IN - P.RIB))   # front cheeks
     s += total(box(x, x + P.RIB, w0, y0, P.IN_Z, tall) for x in (x0 + P.RIB, -P.TOWER_IN - P.RIB))
-    s += box(-wall, x0, y0 + 4, y0 + 4 + P.RIB, P.IN_Z, tall)                                         # behind the servo
+    s += box(-wall, x0, P.SERVO_AT[1] - P.RIB, P.SERVO_AT[1], P.IN_Z, tall)                                         # behind the servo
     return s + box(x1, x1 + P.RIB, y0, y1, P.IN_Z, P.SERVO_OUT[1] - P.HUB_R - 1)
 
 
@@ -162,10 +165,11 @@ def _esc_seat():
     x, y, z = P.ESC_AT
     hx, hy, g = P.ESC[0] / 2 + P.FIT / 2, P.ESC[1] / 2 + P.FIT / 2, P.RIB
     z0 = z - P.ESC[2] / 2 - P.SNUG
-    pads = both(lambda s: box(x + s * (hx - 3), x + s * (hx + g), y - 2, y + 2, P.IN_Z, z0))
-    ends = both(lambda s: box(x + s * hx, x + s * (hx + g), y - 2, y + 2, P.IN_Z, z + 1))
-    rear = box(x - 3, x + 3, y - hy - g, y - hy, P.IN_Z, z + 1) + box(x - 3, x + 3, y - hy - g, y - hy + 3, P.IN_Z, z0)
-    front = both(lambda s: box(x + s * 13, x + s * (13 + g), y + hy, P.AXLE_F + P.MOTOR_HY, P.IN_Z, z + 1))
+    tab, grip, top = P.ESC_TAB, P.ESC_GRIP, z + P.ESC[2] / 2 - P.SNUG
+    pads = both(lambda s: box(x + s * (hx - grip), x + s * (hx + g), y - tab, y + tab, P.IN_Z, z0))
+    ends = both(lambda s: box(x + s * hx, x + s * (hx + g), y - tab, y + tab, P.IN_Z, top))
+    rear = box(x - grip, x + grip, y - hy - g, y - hy, P.IN_Z, top) + box(x - grip, x + grip, y - hy - g, y - hy + grip, P.IN_Z, z0)
+    front = both(lambda s: box(x + s * P.ESC_FRONT_X, x + s * (P.ESC_FRONT_X + g), y + hy, P.AXLE_F + P.MOTOR_HY, P.IN_Z, top))
     return pads + ends + rear + front
 
 
@@ -198,7 +202,7 @@ def body():
     b -= cyl_x(P.M3_CLEAR_R, -P.THRU, P.THRU, *P.PIVOT)
     b -= total(cyl_z(P.INSERT_R, top - P.POST_H + 1, P.THRU, x, y) for _, x, y, top in lid_screws())
     b -= both(lambda s: total(cyl_x(P.M2_TAP_R, s * (P.TOWER_X - P.SKIRT_BOSS - 1), s * P.THRU, y, z) for y, z in P.SKIRT_SCREWS))
-    return b
+    return ease_many(b, _loads(), P.EASE_REACH, P.EASE)
 
 
 def _loads():
@@ -282,20 +286,26 @@ def _facets():
     return [(a, n0), (a, n1), (Vector(-a.X, a.Y, a.Z), Vector(-n1.X, n1.Y, n1.Z))]
 
 
+_HALF = Box(P.THRU * 6, P.THRU * 6, P.THRU * 4, align=(Align.CENTER, Align.CENTER, Align.MIN))       # everything above a plane
+
+
 def _behind(depth, r):
     """Solid behind the three facets, moved back by `depth`, with the two folds rounded."""
-    out = box(-P.THRU, P.THRU, -P.THRU, P.THRU, -P.THRU, P.THRU)
+    t = P.THRU
+    out = box(-t, t, -t, t, -t, t)
     for p, n in _facets():
-        pl = Plane(origin=p - n * depth, z_dir=n)
-        out -= pl * Pos(0, 0, P.THRU * 2) * Box(P.THRU * 6, P.THRU * 6, P.THRU * 4)
+        out -= Plane(origin=p - n * depth, z_dir=n) * _HALF
     folds = [e for e in out.edges() if abs(abs(e.position_at(.5).X) - P.FOLD_X) < P.WALL * 2 and abs(e.tangent_at(.5).Z) > .5
-             and e.position_at(.5).Y > -P.THRU / 1.2]
+             and e.position_at(.5).Y > P.REAR_Y / 2]
     return fillet(folds, r)
 
 
 def wedge():
     w = _behind(0, P.BEND_R + P.WEDGE_T) - _behind(P.WEDGE_T, P.BEND_R)
     w &= box(-P.THRU, P.THRU, -P.THRU, P.THRU, P.WEDGE_GAP, P.THRU)
+    (bx, by), f, e = P.OUT_FLOOR, P.FOLD_X, P.WEDGE_LAND
+    far = 2 * P.REAR_Y
+    w &= extrude(Polygon((-bx, by - e), (-f, -e), (f, -e), (bx, by - e), (bx, far), (-bx, far), align=None), P.THRU, dir=(0, 0, 1))
     w = _trim(w)
     holes = [(x, d, P.M2_CLEAR_R) for x, d in P.WEDGE_SCREWS] + [(x, d, P.WEDGE_HOLE_R) for x, d in P.WEDGE_HOLES]
     return w - total(_slope_cyl(x, d, r, -P.THRU / 8, P.THRU / 8) for x, d, r in holes)
@@ -345,12 +355,13 @@ def wedge_mount():
     under = P.CROSS_N - P.CROSS_T - P.SNUG
     m = _slope_block(-x, x, *P.MOUNT_D, -t - P.SNUG / 2, -t - P.MOUNT_T)
     m += _slope_block(-x, x, *P.TONGUE_D, under, under - P.TONGUE_T)
+    m += _slope_block(-x, x, P.TONGUE_D[0], P.CROSS_D[0] - P.FIT, -t - P.RIB, under)       # step from the plate down to the tongue
     w0 = P.WINDOW_D[0]
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, w0, P.TONGUE_D[1] + 1, 1, -P.THRU)
-    m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, P.MOUNT_D[0] + 3, w0 - 3, -t - P.RIB, -P.THRU)
-    m -= total(_slope_cyl(a, d, P.INSERT_R, 0, -P.THRU / 4) for a, d in P.WEDGE_SCREWS)
+    m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, P.MOUNT_D[0] + P.WINDOW_RIM, w0 - P.WINDOW_RIM, -t - P.RIB, -P.THRU)
+    m -= total(_slope_cyl(a, d, P.INSERT_R, 0, -P.WEDGE_LEN) for a, d in P.WEDGE_SCREWS)
     sx, sd = P.ARM_SCREW
-    m -= both(lambda s: _slope_cyl(s * sx, sd, P.INSERT_R, 0, -P.THRU / 4))
+    m -= both(lambda s: _slope_cyl(s * sx, sd, P.INSERT_R, 0, -P.WEDGE_LEN))
     spots = [P.slope(d, -t - P.MOUNT_T / 2, a) for a, d in P.WEDGE_SCREWS] + [P.slope(sd, under - P.TONGUE_T / 2, s * sx) for s in SIDES]
     return ease(m, spots, P.EASE_REACH, P.EASE)
 
@@ -362,12 +373,15 @@ def _rail(s):
     front = [P.slope(P.CROSS_D[1], n0)[1:], P.slope(d, n0)[1:], P.slope(d, n1 - P.TONGUE_T)[1:]]
     py, pz = P.PIVOT
     side = [*reversed(front), *P.RAIL_TOP, (py - P.BOSS_R, pz), (py + P.BOSS_R, pz), *P.RAIL_BOTTOM]
-    r = yz(side, s * P.RAIL_IN, s * P.RAIL_OUT) + cyl_x(P.BOSS_R, s * P.RAIL_IN, s * P.BOSS_OUT, py, pz)
+    r = yz(side, s * P.RAIL_IN, s * P.RAIL_OUT) + cyl_x(P.HEEL_R, s * P.RAIL_IN, s * P.RAIL_OUT, py, pz)
+    r += cyl_x(P.BOSS_R, s * P.RAIL_IN, s * P.BOSS_OUT, py, pz)
     return r - total(cyl_z(P.RAIL_HOLE_R, z - P.RAIL_HOLE_DEEP, z + 2, s * P.RAIL_MID, y) for y, z in P.RAIL_HOLES)
 
 
 def arm():
     a = both(_rail) + _slope_block(-P.MOUNT_X, P.MOUNT_X, *P.CROSS_D, P.CROSS_N, P.CROSS_N - P.CROSS_T)
+    low = Vector(*P.slope(P.CROSS_D[0], P.CROSS_N - P.CROSS_T, 0))
+    a = chamfer(min(a.edges(), key=lambda e: e.distance_to(low)), P.CROSS_BREAK)
     a -= cyl_x(P.M3_CLEAR_R, 0, P.THRU, *P.PIVOT) + cyl_x(P.M3_TAP_R, -P.THRU, 0, *P.PIVOT)      # threads into the left boss
     a -= cyl_x(P.M2_CLEAR_R, -P.THRU, P.THRU, *P.ARM_PIN)
     sx, sd = P.ARM_SCREW
@@ -379,7 +393,8 @@ def arm():
 def link():
     b = hull_yz([(*P.ARM_PIN, P.BAR_R), (*P.HORN_PIN, P.BAR_R)], *P.LINK_X)
     b += cyl_x(P.EYE_R, -P.EYE_X, P.EYE_X, *P.ARM_PIN) + cyl_x(P.PIN_EYE_R, *P.LINK_X, *P.HORN_PIN)
-    return b - cyl_x(P.M2_CLEAR_R, -P.THRU, P.THRU, *P.ARM_PIN) - cyl_x(P.PIN_R + P.FIT / 2, -P.THRU, P.THRU, *P.HORN_PIN)
+    b -= cyl_x(P.M2_CLEAR_R, -P.THRU, P.THRU, *P.ARM_PIN) + cyl_x(P.PIN_R + P.FIT / 2, -P.THRU, P.THRU, *P.HORN_PIN)
+    return ease(b, [(P.LINK_X[0], *P.ARM_PIN)], P.EASE_REACH, P.EASE)
 
 
 def horn():
@@ -397,12 +412,17 @@ def link_pin():
 def saddle():
     """Open frame on the pack: two end plates with windows and two side rails, clamped by the clear lid."""
     x0, x1 = P.SADDLE_X
-    y0, y1 = P.TOWER_Y[0] + P.WALL + P.SNUG * 2, P.TOWER_Y[1] - P.WALL - P.SNUG * 2
+    y0, y1 = P.TOWER_Y[0] + P.WALL + P.SNUG * 2, P.TOWER_Y[1] - P.WALL - P.CORNER_R
     z0, t, r = P.IN_Z + P.BATTERY[1] + P.SNUG, P.SADDLE_T, P.SADDLE_RAIL
     z1 = P.TOWER_TOP - P.SNUG
     ends = box(x0, x1, y0, y1, z0, z1) - box(x0 + t, x1 - t, y0 - 1, y1 + 1, z0 - 1, z1 + 1)
     ends -= box(x0 - 1, x1 + 1, y0 + r, y1 - r, z0 + r, z1 - P.SADDLE_T)
-    return ends + box(x0, x1, y0, y0 + t, z0, z0 + r) + box(x0, x1, y1 - t, y1, z0, z0 + r)
+    frame = ends + box(x0, x1, y0, y0 + t, z0, z1) + box(x0, x1, y1 - t, y1, z0, z0 + r)      # closed at the back: the pack does not show there
+    # a fork round the post of the inner lid screw keeps the frame from sliding along the pack
+    x, y = P.TOWER_INNER_SCREW
+    post = P.POST_R + P.SNUG
+    frame += box(x - post - t, x + post + t, y - post - t, y1, z0, z0 + r)
+    return frame - box(x - post, x + post, y - post, y1 + 1, z0 - 1, z1 + 1)
 
 
 # ------------------------------------------------------------------------------------------------ mecanum wheels
@@ -427,14 +447,15 @@ def _star():
     """Plate with one lobe per roller."""
     s = Circle(P.STAR_ROOT)
     for i in range(P.ROLLERS):
-        lobe = make_hull((Pos(P.LOBE_R - 1.6, 0) * Rot(0, 0, 180) * Circle(1.6) + Pos(P.STAR_ROOT - 3.2, 0) * Circle(2.4)).edges())
+        lobe = make_hull((Pos(P.LOBE_R - P.LOBE_TIP, 0) * Rot(0, 0, 180) * Circle(P.LOBE_TIP)      # seam inwards
+                          + Pos(P.STAR_ROOT - P.LOBE_FOOT_IN, 0) * Circle(P.LOBE_FOOT)).edges())
         s += Rot(0, 0, (i + .5) * 360 / P.ROLLERS) * lobe
     return s
 
 
 def _place(s, ay, w):
     mid = (P.WHEEL_IN + P.WHEEL_OUT) / 2
-    return Pos(s * mid, ay, P.AXLE_Z) * Rot(0, 90, 0) * Rot(0, 0, 0) * (w if s > 0 else Rot(180, 0, 0) * w)
+    return Pos(s * mid, ay, P.AXLE_Z) * Rot(0, 90, 0) * (w if s > 0 else Rot(180, 0, 0) * w)
 
 
 def wheel(s, ay, hand):
@@ -454,9 +475,9 @@ def hub(s, ay):
     h = Pos(0, 0, half - P.STAR_T) * extrude(_star(), P.STAR_T) + drum
     h += Pos(0, 0, P.RING_W / 2) * extrude(Circle(P.DRUM_R) - Circle(P.HUB_CORE_R), half - P.STAR_T - P.RING_W / 2)
     h += extrude(Circle(P.HUB_CORE_R), half - P.STAR_T, both=True) + Pos(0, 0, -half) * extrude(Circle(P.HUB_CORE_R), P.STAR_T)
-    window = Pos(5.4, 0, P.RING_W / 2 - 1) * extrude(Circle(1.4), P.THRU)
-    h -= total(loc * window for loc in PolarLocations(0, 6))
-    bore = Circle(P.BORE_R) - Pos(0, P.FLAT + P.BORE_R) * Rectangle(4 * P.BORE_R, 2 * P.BORE_R)
+    window = Pos(P.VENT_AT, 0, P.RING_W / 2 - 1) * extrude(Circle(P.VENT_R), P.THRU)
+    h -= total(loc * window for loc in PolarLocations(0, P.VENTS))
+    bore = Circle(P.BORE_R) - Pos(0, P.FLAT + P.BORE_R) * Rectangle(P.THRU, 2 * P.BORE_R)
     return _place(s, ay, h - Pos(0, 0, -half) * extrude(bore, P.BORE_LEN))
 
 

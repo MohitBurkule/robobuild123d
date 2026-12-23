@@ -31,7 +31,10 @@ def inside_edges(solid, spots, reach):
 
 def ease(solid, spots, reach, radii):
     """Fillet every inside edge near the spots with the first radius that gives a clean solid; leave the rest alone."""
-    solid = solid.solids()[0]
+    solids = solid.solids()
+    if len(solids) != 1:
+        raise ValueError(f"a printed part must be one solid, got {len(solids)}")
+    solid = solids[0]
     for _ in range(ROUNDS):
         start = solid
         for e in inside_edges(solid, spots, reach):
@@ -55,3 +58,35 @@ def _one(solid, edge, radii):
         if new.is_valid and len(new.solids()) == 1 and _slivers(new) <= _slivers(solid):
             return new.solids()[0]
     return solid
+
+
+def ease_many(solid, spots, reach, radii):
+    """Like ease(), for parts with a hundred inside edges: fillets whole groups at once and halves a group that fails."""
+    solid = solid.solids()[0]
+    for r in radii:
+        solid = _group(solid, inside_edges(solid, spots, reach), r)
+    return solid
+
+
+def _group(solid, edges, r):
+    if not edges:
+        return solid
+    now = {_key(e): e for e in solid.edges()}
+    here = [now[k] for k in map(_key, edges) if k in now]
+    if here:
+        try:
+            new = solid.fillet(r, here)
+            if new.is_valid and len(new.solids()) == 1 and _slivers(new) <= _slivers(solid):
+                return new.solids()[0]
+        except Exception:  # noqa: BLE001 - one edge in the group does not take the radius
+            pass
+    if len(edges) == 1:
+        return solid
+    half = len(edges) // 2
+    return _group(_group(solid, edges[:half], r), edges[half:], r)
+
+
+def _key(edge):
+    """Middle of an edge, to find it again after a fillet somewhere else on the part."""
+    m = edge.position_at(0.5)
+    return tuple(round(v, 2) for v in m)

@@ -15,6 +15,8 @@ if sys.argv[1:] == ["seats"]:                                     # after the ho
     for f in raw["fasteners"]:
         if depth := f.pop("nut_on_face", None):
             f["hole"] |= {"into": "nut", "nut_fit": "surface", "nut_z": depth}
+        if f["id"] == "s_pivot":                                  # clear through the right boss and the lug, thread in the left boss
+            f["hole"] |= {"grip": P.BOSS_OUT + P.RAIL_IN}
     OUT.write_text(json.dumps(raw, indent=1) + "\n")
     sys.exit()
 
@@ -102,7 +104,8 @@ for k, (s, ay, hand) in WHEELS.items():
          joint={"kind": "revolute", "axis": [s, 0, 0], "pivot": r4([s * P.WHEEL_IN, ay, P.AXLE_Z]), "min": 0, "max": 360, "default": 0})
     made(h, "other", "pla_st", SLATE, "mecanum hub: star plate with 8 lobes and D-bore", orient="+x" if s < 0 else "-x", parent=w,
          rotates_with=w)
-    bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), retained="interlock")
+    bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), retained="interlock", exposed=True,
+           exposed_reason="the gearbox stands between the open box corner and its wheel, bare on the real robot (all photos)")
     join(m, h, "press_fit", "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque", interference_mm=0.1,
          mechanical_key=True)
     join(w, h, "press_fit", "roller core ring pressed on the hub drum and keyed by the star lobes", interference_mm=0.05, mechanical_key=True)
@@ -149,13 +152,20 @@ bought("nut_link", "nut", "nut_m2", (X1 + .8, *P.ARM_PIN), (0, 90, 0), **ON_ARM)
 screw("s_link", "M2x22", (-X1, *P.ARM_PIN), (1, 0, 0), ["arm"], "nut_link", **on_face(2 * X1))
 
 # ---- wires
-LANE = [r4([P.WIRE_LANE, y, z]) for y, z in ((P.TOWER_Y[0] - 5, P.IN_Z + 2), (P.TOWER_Y[1] + 3, P.IN_Z + 2))]   # past the horn
-VIA = {"w_sw": LANE, "w_mrl": [r4([P.WIRE_LANE, y, z + 2]) for _, y, z in reversed(LANE)], "w_mrr": [r4([P.WIRE_LANE + 1.4, y, z + 2]) for _, y, z in reversed(LANE)]}
+def lane(x, dz, back=False):
+    """Two waypoints that take a wire past the servo horn, in the gap between the link and the battery."""
+    pts = [r4([x, y, P.IN_Z + dz]) for y in (P.TOWER_Y[0] - 5, P.TOWER_Y[1] + 3)]
+    return pts[::-1] if back else pts
+
+
+OPEN = {"external": True, "exposed_reason": "crosses the open gap between the lids where link and arm move; leads lie bare there on the real robot too (AWS 67)"}
+VIA = {"w_sw": lane(P.WIRE_LANE[1], 2), "w_mrl": lane(P.WIRE_LANE[0], 4, True), "w_mrr": lane(P.WIRE_LANE[1], 4, True)}
 for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
                              ("w_mfr", "esc.m1", "motor_fr.terminals", 28, "motor"), ("w_mrr", "esc.m1", "motor_rr.terminals", 28, "motor"),
                              ("w_mfl", "esc.m2", "motor_fl.terminals", 28, "motor"), ("w_mrl", "esc.m2", "motor_rl.terminals", 28, "motor"),
                              ("w_servo", "esc.wpn", "servo.signal", 28, "signal")):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5, **({"via": VIA[wid]} if wid in VIA else {})})
+    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5, **({"via": VIA[wid]} if wid in VIA else {}),
+                  **(OPEN if wid in ("w_servo", "w_mrr") else {})})
 
 NAME = "PLA-ST is a Perfectly Legitimate Choice of Material"
 SOURCE = "AWS wiki photos, AWS 63, 65 and 67"
