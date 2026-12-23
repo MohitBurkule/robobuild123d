@@ -144,14 +144,15 @@ def run(ctx, parts=None):
             exp["previous"] = float(prev[pid])
         if exp:
             rel = {k: (vol - v) / v for k, v in exp.items() if v > 0}
-            txt = ", ".join(f"{k} {exp[k]:.0f} ({rel[k]:+.0%})" for k in rel)
+            txt = ", ".join(f"{k} {exp[k]:.0f} ({(r if abs(r) >= 5e-3 else 0.0):+.0%})" for k, r in rel.items())
             msg = f"`{pid}` volume {vol:.0f} mm3 vs {txt}"
             if any(abs(r) <= p["tol"] for r in rel.values()):
                 out.append(ok("integrity.volume", G, "Part volume as expected", msg).on(pid))
             elif rel and all(vol < p["collapse"] * exp[k] for k in rel):
                 blocked = True
                 out.append(fail("integrity.volume", G, BLOCKER, "Part volume collapsed", msg).on(pid)
-                           .fix("The solid lost most of its material: check the last boolean/fillet."))
+                           .fix("The solid lost most of its material: check the last boolean/fillet. If the change is intended (e.g. a "
+                                "thinner plate), set `volume_mm3` on the part to the new volume."))
             else:
                 out.append(fail("integrity.volume", G, WARNING, "Part volume changed more than "
                                 f"{p['tol']:.0%}", msg).on(pid)
