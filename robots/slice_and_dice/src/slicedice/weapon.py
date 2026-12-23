@@ -8,6 +8,7 @@ from .shapes import box, rod_z, round_notches
 
 DRIVE_FIT = 0.1
 WAIST_U = 10.5
+TIP_DISH, TIP_BLUNT = 2.4, 0.6
 
 
 def pilot(clear=0.0):
@@ -19,12 +20,14 @@ def bar(d):
     tip = math.sqrt(P.BAR_R ** 2 - d.tip_half ** 2)
     flank = bd.Spline((WAIST_U, d.waist), ((WAIST_U + tip) / 2, (2 * d.waist + d.tip_half) / 3), (tip, d.tip_half),
                       tangents=((1, 0), (1, 1)))
-    arc = bd.ThreePointArc((tip, d.tip_half), (P.BAR_R, 0), (tip, -d.tip_half))
+    middle = P.BAR_R if d.cap else tip - TIP_DISH               # aws72 ends in an arc, aws64 in a dished fishtail
+    arc = bd.ThreePointArc((tip, d.tip_half), (middle, 0), (tip, -d.tip_half))
     end = bd.make_face(bd.Curve() + [flank, arc, bd.mirror(flank, bd.Plane.XZ), bd.Line((WAIST_U, d.waist), (WAIST_U, -d.waist))])
     s = end + bd.mirror(end, bd.Plane.YZ) + bd.Rectangle(2 * WAIST_U, 2 * d.waist) + bd.Circle(P.BOSS_BAR_R)
     s = round_notches(s, P.BLEND)
+    s = s if d.cap else round_notches(s, TIP_BLUNT, notch=False)
     s = s - bd.fillet(pilot(DRIVE_FIT).vertices(), P.BLEND / 2)
-    for u in (-P.BAR_HOLE_U, P.BAR_HOLE_U):
+    for u in (-P.BAR_HOLE_U, P.BAR_HOLE_U) if d.bar_holes else ():
         s = s - bd.Pos(u, 0) * bd.Circle(P.BAR_HOLE_R)
     return bd.extrude(s, P.BAR_T)
 

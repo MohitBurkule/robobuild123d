@@ -43,7 +43,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 11692.7,
+   "volume_mm3": 11089.7,
    "at": [
     0,
     0,
@@ -71,7 +71,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 6280.2,
+   "volume_mm3": 5432.3,
    "at": [
     0,
     0,
@@ -99,7 +99,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 1153.4,
+   "volume_mm3": 1087.3,
    "at": [
     0,
     0,
@@ -127,7 +127,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 129.7,
+   "volume_mm3": 106.5,
    "at": [
     0,
     0,
@@ -156,7 +156,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 98.1,
+   "volume_mm3": 80.6,
    "at": [
     0,
     0,
@@ -185,7 +185,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 133.2,
+   "volume_mm3": 109.4,
    "at": [
     0,
     0,
@@ -214,7 +214,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 94.8,
+   "volume_mm3": 77.9,
    "at": [
     0,
     0,
@@ -392,7 +392,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    29.25,
+    29.35,
     -16.5,
     12.0
    ],
@@ -419,7 +419,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 757.8,
+   "volume_mm3": 539.6,
    "at": [
     0,
     0,
@@ -465,7 +465,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -29.25,
+    -29.35,
     -16.5,
     12.0
    ],
@@ -492,7 +492,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 757.8,
+   "volume_mm3": 539.6,
    "at": [
     0,
     0,
@@ -539,8 +539,8 @@
    "catalog": "lipo_2s_180",
    "at": [
     0,
-    -20.8,
-    8.2
+    -20.9,
+    8.4
    ],
    "rot": [
     0,
@@ -557,7 +557,7 @@
    "at": [
     -6.0,
     -0.4,
-    4.45
+    4.65
    ],
    "rot": [
     0,
@@ -574,7 +574,7 @@
    "at": [
     -6.0,
     -0.4,
-    18.1
+    18.35
    ],
    "rot": [
     0,
@@ -599,7 +599,7 @@
      "version": "aws72"
     }
    },
-   "volume_mm3": 1164.8,
+   "volume_mm3": 512.1,
    "at": [
     0,
     0,
@@ -620,7 +620,7 @@
    "at": [
     24.2,
     2.85,
-    18.1
+    18.35
    ],
    "rot": [
     0,
@@ -670,9 +670,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.15,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.35
    },
    "tool": "hex1.3",
    "removable": true
@@ -707,9 +707,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.15,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.35
    },
    "tool": "hex1.3",
    "removable": true
@@ -744,9 +744,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.15,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.35
    },
    "tool": "hex1.3",
    "removable": true
@@ -781,9 +781,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.15,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.35
    },
    "tool": "hex1.3",
    "removable": true
@@ -818,9 +818,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.15,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.35
    },
    "tool": "hex1.3",
    "removable": true
@@ -855,9 +855,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.15,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.35
    },
    "tool": "hex1.3",
    "removable": true
@@ -1165,7 +1165,7 @@
     [
      -14.0,
      16.6,
-     15.6
+     16.4
     ]
    ],
    "external": true,

@@ -13,6 +13,8 @@ ORIGIN = {"at": [0, 0, 0], "rot": [0, 0, 0]}
 ROTOR = {"rotates_with": "weapon"}
 OPEN = {"exposed": True, "exposed_reason": "the real robot's outrunner hangs under the open nose in both photos"}
 FOLDER = {"aws72": HERE, "aws64": os.path.join(HERE, "..", "slice_and_dice_aws64")}
+SOURCE = {"aws72": "src/build_slice.py", "aws64": "../slice_and_dice/src/build_slice.py"}      # seen from each spec's folder
+LOCK = {"aws72": "the bar's end hole and past the strut", "aws64": "the plate's window, between the bar and the tub's front wall"}
 WM_FIXED_MM3 = 1100                    # base, stator and leads without the bell
 WHITE, INK = "#f4f4f2", "#101112"
 
@@ -26,7 +28,7 @@ class Bot:
         """A part we make: drawn in place, except the rotor, which is drawn round its own axis."""
         vol = build_slice.build(pid, self.build).volume
         return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-                "shape": {"type": "model", "file": "src/build_slice.py", "params": {"part": pid, "version": self.build}},
+                "shape": {"type": "model", "file": SOURCE[self.build], "params": {"part": pid, "version": self.build}},
                 "volume_mm3": round(vol, 1), **{**ORIGIN, **extra}}
 
     def printed(self, pid, kind, color, up, label, material="nylon", **extra):
@@ -89,7 +91,7 @@ class Bot:
                         retained_reason="pressed against the top plate by the foam block that stands on the receiver board"),
             self.made("foam_block", "other", "foam_tape", "sheet_cut", "#3a3a3a", "foam block between the receiver board and the ESC",
                       retained="clamp", retained_reason="squeezed between the board and the ESC by the closed top plate"),
-            self.bought("switch", "switch", "switch_slide_12x4", (P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_H / 2), (0, 0, P.SW_DEG), retained="pocket",
+            self.bought("switch", "switch", "switch_slide_12x4", (*self.d.switch[:2], P.TUB_TOP - P.SW_H / 2), (0, 0, self.d.switch[2]), retained="pocket",
                         retained_reason="boxed by a frame under the plate, a tub post presses it up against the plate", tool_free=True,
                         marked=True, label="ON OFF", off_dir=[1, 0, 0]),
         ]
@@ -153,7 +155,7 @@ class Bot:
             "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
             "reference": [{"image": f"reference/{photo}.webp", "mask": f"reference/{photo}_mask.png", "view": "iso", "approximate": True}],
             "parts": self.parts(), "fasteners": fasteners.spec_entries(self.d), "wires": self.wires(), "connections": self.connections(),
-            "weapon_lock": {"type": "external_pin", "note": "3 mm pit pin down through the bar's end hole and past the strut; pulled before the fight"},
+            "weapon_lock": {"type": "external_pin", "note": f"3 mm pit pin down through {LOCK[self.build]}; pulled before the fight"},
         }
 
 

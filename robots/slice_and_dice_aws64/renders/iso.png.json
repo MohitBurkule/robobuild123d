@@ -1,0 +1,126 @@
+{
+ "spec": "/home/user/robobuild123d/robots/slice_and_dice_aws64/spec.json",
+ "rendered_at": 1798068913.042175,
+ "bodies": [
+  "tub",
+  "top_plate",
+  "ink_r",
+  "eye_r",
+  "ink_l",
+  "eye_l",
+  "weapon",
+  "bar_hub",
+  "weapon_shaft",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "foam_block",
+  "switch",
+  "f_plate_rear_r",
+  "f_plate_rear_l",
+  "f_plate_side_r",
+  "f_plate_side_l",
+  "f_plate_front_r",
+  "f_plate_front_l",
+  "f_motor_0",
+  "f_motor_1",
+  "f_motor_2",
+  "f_motor_3",
+  "f_bar_0",
+  "f_bar_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -9.899999999999999,
+    8.4
+   ],
+   "to": [
+    23.728849561253842,
+    8.964177772475912,
+    15.850000000000001
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    28.87115043874616,
+    2.8358222275240883,
+    15.850000000000001
+   ],
+   "to": [
+    5.0,
+    2.5999999999999988,
+    18.35
+   ]
+  },
+  "w_phases": {
+   "from": [
+    -17.0,
+    -0.3999999999999987,
+    18.35
+   ],
+   "to": [
+    -6.363961030678928,
+    43.83603896932107,
+    18.5
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    28.87115043874616,
+    2.8358222275240883,
+    15.850000000000001
+   ],
+   "to": [
+    10.0,
+    5.599999999999998,
+    4.65
+   ]
+  },
+  "w_drive_l": {
+   "from": [
+    -22.0,
+    -6.399999999999999,
+    4.65
+   ],
+   "to": [
+    -18.9,
+    -16.5,
+    13.0
+   ]
+  },
+  "w_drive_r": {
+   "from": [
+    10.0,
+    -6.400000000000002,
+    4.65
+   ],
+   "to": [
+    18.9,
+    -16.5,
+    13.0
+   ]
+  },
+  "w_signal": {
+   "from": [
+    -22.0,
+    5.600000000000001,
+    4.65
+   ],
+   "to": [
+    5.0,
+    -3.4000000000000012,
+    18.35
+   ]
+  }
+ }
+}

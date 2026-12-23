@@ -9,7 +9,7 @@ METAL = {"lock": "threadlock"}
 
 def screws(d):
     out = []
-    for name, (x, y) in (("rear", P.REAR_SCREW), ("side", P.SIDE_SCREW), ("front", P.FRONT_SCREW)):
+    for name, (x, y) in (("rear", P.REAR_SCREW), ("side", d.side_screw), ("front", P.FRONT_SCREW)):
         for s, tag in ((1, "r"), (-1, "l")):
             out.append(S.screw(f"f_plate_{name}_{tag}", "M2x8", (s * x, y, P.PLATE_TOP), DOWN, ["top_plate"], "tub", P.PLATE_T))
     cap = CAP_T if d.cap else 0.0

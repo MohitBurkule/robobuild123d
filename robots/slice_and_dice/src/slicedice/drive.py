@@ -6,10 +6,10 @@ import build123d as bd
 from . import params as P
 from .shapes import box, mirror_x, rod_x
 
-BOSS_R = 3.4
-TYRE_T = {"aws72": 1.6, "aws64": 2.2}
-RIBS, RIB_DEPTH, RIB_W = 40, 0.5, 0.9       # aws64: fine straight knurl
-WEB_T = 2.0
+BOSS_R, BOSS_L = 3.0, 5.0
+TYRE_T = 1.6
+RIBS, RIB_DEPTH, RIB_W = 32, 0.4, 0.9       # aws64: fine straight knurl
+WEB_T = 1.2
 
 
 def _tube(d, r0, r1, x0, x1):
@@ -17,13 +17,13 @@ def _tube(d, r0, r1, x0, x1):
 
 
 def rim_r(d):
-    return d.wheel_r - TYRE_T[d.name]
+    return d.wheel_r - TYRE_T
 
 
 def hub(d):
     x0, x1 = d.wheel_x, d.wheel_x + d.wheel_w
     face = rod_x(x1 - WEB_T, x1, P.WHEEL_Y, d.axle_z, rim_r(d) - P.RIB / 2)
-    h = _tube(d, rim_r(d) - P.RIB, rim_r(d), x0, x1) + face + rod_x(x0, x1, P.WHEEL_Y, d.axle_z, BOSS_R)
+    h = _tube(d, rim_r(d) - P.RIB, rim_r(d), x0, x1) + face + rod_x(x1 - min(BOSS_L, d.wheel_w), x1, P.WHEEL_Y, d.axle_z, BOSS_R)
     fit = P.SNUG / 4
     bore = rod_x(x0 - 1, x1 + 1, P.WHEEL_Y, d.axle_z, P.SHAFT_R + fit)
     flat = box(x0 - 1, x1 + 1, P.WHEEL_Y + P.SHAFT_FLAT + fit, P.WHEEL_Y + d.wheel_r, d.axle_z - P.POST, d.axle_z + P.POST)
