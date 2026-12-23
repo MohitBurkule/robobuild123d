@@ -17,6 +17,9 @@ HOOK_ROOT = 42.0                       # where the hook runs out into the rim
 WINDOW = ((28.6, -4.5), (28.4, 2.5), (22.2, 5.0), (21.2, -8.0))  # (r, deg)
 
 
+RIM_ROOT_R = 1.12
+
+
 def _pol(r, deg):
     a = math.radians(deg)
     return (r * math.cos(a), r * math.sin(a))
@@ -62,7 +65,10 @@ def lug_points():
 
 
 def build_disc():
-    return _place(_outline(rim_centre()), P.DISC_X0, P.DISC_X1)
+    """Laser-cut plate; the bore is countersunk on the hub side to clear the round root of the hub's sleeve."""
+    disc = _place(_outline(rim_centre()), P.DISC_X0, P.DISC_X1)
+    r = P.SLEEVE_R + 0.1
+    return disc - bd.Pos(P.DISC_X1, 0, 0) * bd.Rot(0, 90, 0) * bd.Cone(r - 0.1, r + 0.9, 1.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX))
 
 
 def build_hub():
@@ -80,7 +86,7 @@ def build_shaft():
     """Turned 5 mm stub: pilot through the motor bore, 4 mm seat in the hub, body through hub and bearing."""
     end = P.BEARING_X0 + P.BEARING_W + 2.5
     body = cyl(P.HUB_BORE / 2, (P.DISC_X1 + 0.05, 0, 0), (P.HUB_X1 + 0.2, 0, 0)) + cyl(P.SHAFT_D / 2, (P.HUB_X1 + 0.1, 0, 0), (end, 0, 0))
-    return body + cyl(P.PILOT_D / 2, (P.TOWER_X0 + 0.1, 0, 0), (P.DISC_X1 + 0.1, 0, 0))
+    return body + cyl(P.PILOT_D / 2, (P.TOWER_X0 - 0.4, 0, 0), (P.DISC_X1 + 0.1, 0, 0))
 
 
 def build_bearing():
@@ -97,15 +103,17 @@ def build_tower():
     """Motor plate, drum rim round the bell and two screw feet on the tub floor."""
     z0 = P.Z_PAD
     y0, y1 = P.AXLE_Y - P.TOWER_R, P.AXLE_Y + P.TOWER_R
-    outer, inner = _d_shape(P.TOWER_R, z0), _d_shape(P.TOWER_R - P.TOWER_WALL, z0 - 5)
+    outer = _d_shape(P.TOWER_R, z0)
+    drum = yz_sketch(_d_shape(P.TOWER_R - P.TOWER_WALL, z0 - 5), P.TOWER_X1, P.TOWER_RIM_X + 1)   # room for the bell, round where it meets the plate
+    drum = drum.fillet(RIM_ROOT_R, [e for e in drum.edges() if all(abs(v.X - P.TOWER_X1) < 1e-6 for v in e.vertices())])
     waist = rect(P.AXLE_Y + P.TOWER_FOOT_DY[0] - 3, P.AXLE_Y + P.TOWER_FOOT_DY[1] + 3, z0, P.TOWER_WAIST_Z + 1)
     part = yz_sketch((outer & rect(-90, 10, P.TOWER_WAIST_Z, 90)) + waist, P.TOWER_X0, P.TOWER_X1)
-    rim = yz_sketch(outer - inner, P.TOWER_X1 - 0.01, P.TOWER_RIM_X)
+    rim = yz_sketch(outer, P.TOWER_X1 - 0.01, P.TOWER_RIM_X) - drum
     rim -= box(P.TOWER_X1 - 1, 0, y0 - 1, y1 + 1, 0, P.TOWER_RIM_Z)
     rim -= box(-(P.SLOT_HALF + P.WALL + 0.2), 0, y0 - 1, y1 + 1, 0, P.Z_TOP + 0.3)
     part += rim
     # window in the lower plate: weight, and the way through for the phase leads
-    part -= yz_sketch(bd.fillet(rect(P.AXLE_Y - 9.5, P.AXLE_Y + 9.5, z0 + 3.5, P.AXLE_Z - 11.8).vertices(), 2.0), P.TOWER_X0 - 1, P.TOWER_X1 + 1)
+    part -= yz_sketch(bd.fillet(rect(P.AXLE_Y + P.TOWER_FOOT_DY[0] + 3, P.AXLE_Y + P.TOWER_FOOT_DY[1] - 3, z0 + 3.5, P.AXLE_Z - 11.8).vertices(), 2.0), P.TOWER_X0 - 1, P.TOWER_X1 + 1)
     for dy in P.TOWER_FOOT_DY:
         part += box(P.TOWER_X0, P.TOWER_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, P.Z_FLOOR + P.FOOT_H)
     c = (P.AXLE_Y, P.AXLE_Z)
@@ -126,7 +134,7 @@ def build_post():
         post += box(P.POST_X0, P.POST_X0 + P.FOOT, P.AXLE_Y + dy - 3, P.AXLE_Y + dy + 3, z0, P.Z_FLOOR + P.FOOT_H)
     # bevel under the inner edge: clears the cove at the foot of the slot wall
     e = 1.35
-    post -= bd.extrude(bd.Plane.XZ.offset(-yf1 - 1) * bd.make_face(bd.Polyline((P.POST_X0 - 1, z0 - 1), (P.POST_X0 + e + 1, z0 - 1), (P.POST_X0 - 1, z0 + e + 1), close=True)), yf1 - yf0 + 2)
+    post -= bd.extrude(bd.Plane.XZ.offset(-y1 - 1) * bd.make_face(bd.Polyline((P.POST_X0 - 1, z0 - 1), (P.POST_X0 + e + 1, z0 - 1), (P.POST_X0 - 1, z0 + e + 1), close=True)), y1 - yf0 + 2)
     c = (P.AXLE_Y, P.AXLE_Z)
     post += cyl(P.HOUSING_R, (P.POST_X0, *c), (hx, *c))
     post -= cyl(P.BEARING_D / 2, (P.BEARING_X0, *c), (hx + 1, *c))

@@ -51,7 +51,7 @@ def parts():
     why = "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)"
     out += [
         _bought("weapon_motor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", motor, (P.WM_ROLL, 0, 0), exposed=True, exposed_reason=why),
-        _made("disc", "weapon", "steel", "laser", YELLOW, "2.5 mm steel single hooked tooth disc", AXLE, rotates_with="disc", stock="2.5 mm steel sheet", secondary_ops=["drilled"],
+        _made("disc", "weapon", "steel", "laser", YELLOW, "2.5 mm steel single hooked tooth disc", AXLE, rotates_with="disc", stock="2.5 mm steel sheet", secondary_ops=["drilled", "countersink"],
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": AXLE, "min": 0, "max": 360, "default": 0},
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
         _bought("weapon_motor_can", "other", "bbb_be1806_2300kv__bell", child, (P.WM_ROLL, 0, 0), parent="disc", exposed=True, exposed_reason=why, **spin),
@@ -131,9 +131,12 @@ def make_spec():
         "name": "Delta V", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
         "generator": "src/delta_v/make_spec.py",
         "proven_design": {"robot": "Delta V", "source": "https://aws.fandom.com/wiki/Delta_V"},
+        "reference_copy": {"robot": "Delta V", "source": "AWS wiki photos aws72, aws74, aws76"},
         "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["tub"], "at": [0.0, *P.LOCK_PIN],
                         "note": "2.4 mm steel pin pushed in from one side plate through both slot walls, stops the tooth in the slot"},
         "reference": reference(),
+        "teardown": [{"parts": ["tower", "weapon_motor_stator", "disc"], "dir": [0, 0, 1],
+                      "note": "with the post off, the tower lifts out as one module with motor and disc"}],
         "parts": parts(), "fasteners": records(), "connections": connections(), "wires": wires(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano built-in)", "cells": 2},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},

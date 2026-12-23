@@ -84,9 +84,10 @@ def eye_sketch():
     ring = circ(0, 0, r - 0.4)
     upper = ring & rect(-r, r, 0.35, r)
     lower = (ring - circ(0, -0.35, 2.0)) & rect(-r, r, -r, -0.35)
-    return upper + lower
+    eye = upper + lower + rect(2.6, 3.8, -1, 1)      # a narrow bridge under the lid line keeps it one piece
+    return bd.fillet(eye.vertices(), 0.15)
 
 
 def eye_sticker(sign):
-    """Vinyl eye on the facet; a narrow bridge under the lid line keeps it one piece."""
-    return bd.extrude(_facet_plane(sign) * (eye_sketch() + rect(2.6, 3.8, -1, 1)), EYE_T)
+    """Vinyl eye on the facet."""
+    return bd.extrude(_facet_plane(sign) * eye_sketch(), EYE_T)

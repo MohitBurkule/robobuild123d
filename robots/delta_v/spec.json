@@ -8,6 +8,10 @@
   "robot": "Delta V",
   "source": "https://aws.fandom.com/wiki/Delta_V"
  },
+ "reference_copy": {
+  "robot": "Delta V",
+  "source": "AWS wiki photos aws72, aws74, aws76"
+ },
  "weapon_lock": {
   "type": "removable_pin",
   "mode": "tooth_stop",
@@ -39,6 +43,21 @@
    "mask": "reference/delta_v.aws76_mask.png",
    "view": "iso",
    "approximate": true
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "tower",
+    "weapon_motor_stator",
+    "disc"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "note": "with the post off, the tower lifts out as one module with motor and disc"
   }
  ],
  "parts": [
@@ -514,7 +533,8 @@
    "rotates_with": "disc",
    "stock": "2.5 mm steel sheet",
    "secondary_ops": [
-    "drilled"
+    "drilled",
+    "countersink"
    ],
    "joint": {
     "kind": "revolute",
@@ -671,7 +691,7 @@
    "catalog": "malenki_nano",
    "at": [
     -36.5,
-    -25.2,
+    -25.8,
     10.05
    ],
    "rot": [
@@ -686,8 +706,8 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    0.0,
-    -55.4,
+    -28.4,
+    -24.0,
     7.55
    ],
    "rot": [
@@ -1327,7 +1347,7 @@
    "id": "f_tower_0",
    "designation": "M2x8",
    "at": [
-    -16.6,
+    -16.7,
     -32.1,
     1.0
    ],
@@ -1368,7 +1388,7 @@
    "id": "f_tower_1",
    "designation": "M2x8",
    "at": [
-    -16.6,
+    -16.7,
     -13.6,
     1.0
    ],
@@ -1451,7 +1471,7 @@
    "designation": "M2x8",
    "at": [
     11.9,
-    -13.6,
+    -13.1,
     1.0
    ],
    "dir": [
@@ -1569,7 +1589,7 @@
    "id": "f_stator_0",
    "designation": "M2x5",
    "at": [
-    -20.5,
+    -20.6,
     -23.2569,
     41.3569
    ],
@@ -1595,7 +1615,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1605,7 +1625,7 @@
    "id": "f_stator_1",
    "designation": "M2x5",
    "at": [
-    -20.5,
+    -20.6,
     -11.9431,
     30.0431
    ],
@@ -1631,7 +1651,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1641,7 +1661,7 @@
    "id": "f_stator_2",
    "designation": "M2x5",
    "at": [
-    -20.5,
+    -20.6,
     -13.3574,
     39.9426
    ],
@@ -1667,7 +1687,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1677,7 +1697,7 @@
    "id": "f_stator_3",
    "designation": "M2x5",
    "at": [
-    -20.5,
+    -20.6,
     -21.8426,
     31.4574
    ],
@@ -1703,7 +1723,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0
+    "grip": 3.1
    },
    "tool": "hex1.3",
    "removable": true,

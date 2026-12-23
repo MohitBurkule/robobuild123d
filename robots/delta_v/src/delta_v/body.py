@@ -82,7 +82,7 @@ def build_tub():
         cav += bd.extrude(bd.Plane.XY.offset(P.Z_FLOOR) * _bay_plan(s), 30)
     xi = P.SLOT_HALF + P.WALL + P.CORNER_R
     cav += box(-xi, xi, P.Y_REAR + P.WALL, P.slot_rear_y(P.Z_FLOOR, P.WALL), P.Z_FLOOR, 30) - _slot(P.WALL, z0=P.Z_FLOOR - 3)
-    tub -= _round_floor(_low_plate_block(cav & inner))
+    tub -= _round_floor(_round_roof(_low_plate_block(cav & inner)))
     tub -= _under_lid_columns()
     tub += _supports() & yz(side, -P.TUB_HALF_W, P.TUB_HALF_W)
     tub -= _round_slot(_slot())
@@ -99,7 +99,8 @@ def build_tub():
     tub -= _opening(P.TOWER_X0 - f, P.TOWER_X1 + f, ty0, 5, P.TOWER_WAIST_Z - f)
     z0 = P.TOWER_WAIST_Z - f      # where the opening runs out of the sloped facet its front end is upright, not a feather edge
     y1 = P.Y_CREST * (z0 - P.Z_KNEE) / (P.Z_TOP - P.Z_KNEE)
-    tub -= box(P.TOWER_X0 - f, -P.SLOT_HALF + 1.5, y1 - 1.4 * P.SKIN, y1, z0 - 1.7 * P.SKIN, z0 + 1)
+    step = box(P.TOWER_X0 - f, -P.SLOT_HALF - P.WALL, y1 - 3 * P.SKIN, y1, z0 - 3 * P.SKIN, z0 + OPEN_R + 0.2)
+    tub -= step.fillet(OPEN_R, step.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1])
     tub -= _opening(P.TOWER_X1 - 2, -P.SLOT_HALF + 1.5, ty0, 5, P.TOWER_WAIST_Z - f)
     tub -= _opening(P.SLOT_HALF - 1.5, P.BEARING_X0 + P.BEARING_W + 1.0 + f, P.AXLE_Y - P.POST_HALF_Y - f, P.AXLE_Y + P.POST_HALF_Y + 3.2, P.TOWER_WAIST_Z)
     # motor shafts drop in through slots in the wheel-well walls
@@ -136,6 +137,11 @@ def _pad(x0, x1, y0, y1):
     grow = h / math.tan(math.radians(40))
     low, top = bd.Plane.XY.offset(P.Z_PAD - h), bd.Plane.XY.offset(P.Z_PAD)
     return bd.loft([low * rect(x0 - grow, x1 + grow, y0 - grow, y1 + grow), top * rect(x0, x1, y0, y1)])
+
+
+def _flare(sketch, z0, z1):
+    """Extrusion that widens upwards by 40 degrees, for a soft foot under the lid."""
+    return bd.extrude(bd.Plane.XY.offset(z0) * sketch, z1 - z0, taper=-40)
 
 
 def _supports():
@@ -192,6 +198,14 @@ def _low_plate_block(cavity):
     return cavity.fillet(P.CORNER_R, up)
 
 
+def _round_roof(cavity):
+    """Inside corner between the slot walls and the underside of the facet skin."""
+    wall = P.SLOT_HALF + P.WALL
+    rim = [e for e in cavity.edges() if all(abs(abs(v.X) - wall) < 1e-4 for v in e.vertices()) and min(abs(e.tangent_at(0.5).Y), abs(e.tangent_at(0.5).Z)) > 0.1
+           and e.center().Y > P.Y_CREST - P.WALL and e.center().Z > P.Z_KNEE - 3]
+    return cavity.fillet(OPEN_R, rim)
+
+
 def _round_floor(cavity):
     """Inside corner between the floor and every wall."""
     rim = [e for e in cavity.edges() if all(abs(v.Z - P.Z_FLOOR) < 1e-4 for v in e.vertices())]
@@ -227,10 +241,12 @@ def build_lid():
     lid = lid.chamfer(0.25, None, low)
     # switch: body through the lid, ears let in flush on two bosses
     z_ear = P.SWITCH_AT[2] + 1.75
-    lid += box(x - 5.6, x + 5.6, y - P.SWITCH_EAR - 4.2, y + P.SWITCH_EAR + 4.2, z_ear - 1.2, P.Z_LID + 0.1)
+    lid += _flare(rounded(rect(x - 5.0, x + 5.0, y - P.SWITCH_EAR - 4.2, y + P.SWITCH_EAR + 4.2), P.CORNER_R), z_ear - 1.2, P.Z_LID + 0.1)
     for s in (-1, 1):
-        lid += box(x - P.BOSS_R, x + P.BOSS_R, *sorted(y + s * (P.SWITCH_EAR + d) for d in (-1.7, P.BOSS_R)), z_ear - 6.6, P.Z_LID)
-    lid -= box(x - 3.6, x + 3.6, y - 5.8, y + 5.8, 0, BIG)
+        yb = y + s * P.SWITCH_EAR
+        lid += cyl(P.BOSS_R, (x, yb, z_ear - 6.6), (x, yb, P.Z_LID)) + _flare(circ(x, yb, P.BOSS_R), z_ear - 2.2, z_ear - 1.1)
+    hole = box(x - 3.6, x + 3.6, y - 5.8, y + 5.8, 0, BIG)
+    lid -= hole.fillet(P.CORNER_R, hole.edges().filter_by(bd.Axis.Z))
     g = 1.55                # room round the ears for a round corner in the recess
     ears = box(x - 2.9 - g, x + 2.9 + g, y - 10 - g, y + 10 + g, z_ear, BIG)
     ears = ears.fillet(1.9, ears.edges().filter_by(bd.Axis.Z))
@@ -247,8 +263,8 @@ def build_lid():
     bx, by, bz = P.BAT_AT
     for dy in (-9.5, 3.5):
         lid += rib(bx - 4, bx + 4, by + dy, by + dy + 1.4, bz + P.BAT[2] / 2 + 0.1)
-    for (x, y, zc), h in ((P.RX_AT, P.RX[1] / 2), (P.ESC_AT, P.ESC[1] / 2)):
-        for dy in (-7.0, 4.0):
+    for (x, y, zc), h, dys in ((P.RX_AT, P.RX[1] / 2, (-7.0, 4.0)), (P.ESC_AT, P.ESC[1] / 2, (9.4,))):   # the switch sits over the ESC
+        for dy in dys:
             lid += rib(x - 2.0, x + 2.0, y + dy - 0.7, y + dy + 0.7, zc + h + 0.1)
     return lid
 

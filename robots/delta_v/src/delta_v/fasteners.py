@@ -39,10 +39,10 @@ def screws():
         for k, (y, z) in enumerate(P.PLATE_SCREWS[s]):
             out.append(Screw(f"f_plate_{t}{k}", "M2x8", (s * P.HALF_W, y, z), (-s, 0, 0), (f"side_plate_{t}",), "tub", P.PLATE_T))
     for k, (x, y) in enumerate(P.LID_SCREWS):
-        out.append(Screw(f"f_lid_{k}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T, run_out=7.0))
+        out.append(Screw(f"f_lid_{k}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T))
     for part, x, dys in (("tower", P.TOWER_X0 + P.FOOT_SCREW, P.TOWER_FOOT_DY), ("post", P.POST_X0 + P.FOOT_SCREW, P.POST_FOOT_DY)):
         for k, dy in enumerate(dys):
-            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk", run_out=2.5,
+            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk", run_out=0.5,
                              reason="the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"))
     x, y, z = P.SWITCH_AT
     for k, dy in enumerate((-P.SWITCH_EAR, P.SWITCH_EAR)):
