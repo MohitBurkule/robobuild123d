@@ -67,21 +67,23 @@ def _parts():
         {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "arm",
          "rotates_with": "fixed", "at": [P.WM_X, *head], "rot": [0, 0, 0], "exposed": True,
          "exposed_reason": "hammer-saw motor sits bare on the arm tip, as on the real robot"},
-        {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", "parent": "arm", "rotates_with": "blade",
-         "at": [P.WM_X, *head], "rot": [0, 0, 0], "exposed": True, "exposed_reason": "outrunner bell drives the blade directly"},
         _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 3 mm steel", parent="arm",
               rotates_with="blade", at=[P.BLADE_X0, *head], secondary_ops=["drilled"], min_web_mm=0.4,
               min_web_reason="the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1,
                       "locking_bar": "blade_lock"},
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.BLADE_X0, *head], "min": 0, "max": 360, "default": 0}),
+        {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", "parent": "blade",
+         "rotates_with": "blade", "at": [P.WM_X - P.BLADE_X0, 0, 0], "rot": [0, 0, 0], "exposed": True,
+         "exposed_reason": "outrunner bell drives the blade directly"},
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock, removed before a fight", print_orientation="-x",
               parent="arm", tethered=True),
     ]
     for s, v in SIDE.items():
         flip = [0, 0, 0] if v > 0 else [0, 0, 180]
         parts.append({"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.MOTOR_Y[v], P.WHEEL_R],
-                      "rot": flip, "retained": "pocket"})
+                      "rot": flip, "retained": "pocket", "exposed": True,
+                      "exposed_reason": "gearbox end shows through the lid notch beside the wheel, as on the real robot"})
         for e in ("front", "rear"):
             parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.DARK, "Wheel hub with drive gear",
                                print_orientation="+x" if (v > 0) == (e == "front") else "-x"))
@@ -96,8 +98,8 @@ def _parts():
         {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": [P.SERVO_X, P.SERVO_Y, P.SERVO_Z_AXIS], "rot": [90, 0, -90],
          "retained": "pocket"},
         {"id": "battery", "kind": "battery", "catalog": "tattu_2s_300_75c_hv", "at": P.BATTERY_AT, "rot": [0, 0, 0], "retained": "pocket"},
-        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [0, 0, 90], "retained": "velcro",
-         "retained_reason": "velcro pad on the tub floor"},
+        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [90, 0, 90], "retained": "clamp",
+         "retained_reason": "stands in a printed slot, the lid presses on its top edge"},
         {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, 0], "retained": "strap",
          "retained_reason": "cable tie through two floor slots"},
         {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": P.SWITCH_AT, "rot": [0, 0, 90], "tool_free": True,
@@ -111,22 +113,22 @@ def _connections():
         ("top_plate", "tub", "screw", "four M2 screws clamp the lid on the tub rim; it also closes the motor, servo and battery pockets"),
         ("arm", "pivot_pin", "shaft", "arm hub turns on the 3 mm steel pin between the two pivot blocks"),
         ("pivot_pin", "tub", "press_fit", "pin pressed through both printed pivot blocks, which carry the strike load in double shear"),
-        ("pinion", "servo", "interlock", "gear pushed on the servo spline and held by the servo's own output screw"),
+        ("pinion", "servo", "press_fit", "gear pressed on the servo spline and held by the servo's own output screw"),
         ("wm_stator", "arm", "screw", "motor base bolted flat to the arm head with its four M2 base screws"),
         ("wm_bell", "wm_stator", "shaft", "outrunner bell turns on the stator bearings"),
         ("blade", "wm_bell", "screw", "blade bolted flat to the bell face with two M2 screws in the bell holes"),
         ("blade_lock", "arm", "pin", "lock post slides through the arm and its finger sits in a blade window so the blade cannot turn"),
         ("servo", "tub", "interlock", "servo ears drop into two slotted posts and the lid closes the slots, so it cannot turn or lift"),
         ("battery", "tub", "interlock", "pack sits between end stops, rear wall and two front stops on cross rails, clamped down by the lid"),
-        ("rx", "tub", "velcro", "3.5 g board on a velcro pad on the tub floor"),
+        ("rx", "tub", "interlock", "board stands in a slot between the servo wall and two posts, held down by the lid"),
         ("wesc", "tub", "interlock", "board strapped to the tub floor with a cable tie through two floor slots"),
         ("switch", "tub", "screw", "both switch ears screwed down on printed posts"),
     ]
     for t in ("l", "m", "r"):
-        c.append((f"strip_{t}", "tub", "screw", "strip lies on the printed ramp and is clamped by two M2 screws through it"))
+        c.append((f"strip_{t}", "tub", "screw", "strip lies on the printed ramp and is clamped by three M2 screws through it"))
     c += [("hub_front_r", "axle_front_r", "shaft", "front hub turns on its headed axle, driven by the idler gear"),
           ("axle_front_r", "tub", "press_fit", "3 mm shank pressed 6 mm deep into a printed wall boss"),
-          ("hub_rear_l", "axle_rear_l", "press_fit", "blind hub bore pressed 9 mm onto the 3 mm axle, driven by the idler gear"),
+          ("hub_rear_l", "axle_rear_l", "press_fit", "blind hub bore pressed 7 mm onto the 3 mm axle, driven by the idler gear"),
           ("axle_rear_l", "tub", "shaft", "axle turns in a plain bore in the wall boss; its inside head and the hub stop it sliding")]
     for s in SIDE:
         c += [(f"motor_{s}", "tub", "interlock", "gearmotor drops into a snug cradle and is clamped down by the lid"),
@@ -172,6 +174,8 @@ def make_spec():
         ],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": "reference/divebomb.aws67.webp", "mask": "reference/divebomb.aws67_mask.png", "view": "iso", "approximate": True}],
+        "reference_copy": {"robot": "DiveBomb", "source": "AWS wiki photo aws67"},
+        "proven_design": {"robot": "DiveBomb", "source": "https://aws.fandom.com/wiki/DiveBomb"},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_size", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     }

@@ -23,13 +23,14 @@ class Screw:
     into: str
     grip: float
     thread: str = "tapped"
+    reason: str = ""
 
 
 def _strip(tag, x, tip, k, ys):
     n = 1 / math.hypot(1, k)
-    for i, y in enumerate(ys, 1):
+    for i, (y, size) in enumerate(zip(ys, P.STRIP_SCREWS), 1):
         at = (x, y + P.STRIP_T * k * n, P.ramp(y, tip, k) + P.STRIP_T * n)
-        yield Screw(f"f_fork_{tag}{i}", "M2x8", at, (0, -k * n, -n), f"strip_{tag}", "tub", P.STRIP_T)
+        yield Screw(f"f_fork_{tag}{i}", size, at, (0, -k * n, -n), f"strip_{tag}", "tub", P.STRIP_T)
 
 
 def _ring(r, n, phase):
@@ -44,11 +45,12 @@ def table():
     out += _strip("r", mid, P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_SCREWS)
     out += _strip("m", sum(P.MID_FORK_X) / 2, P.MID_TIP_Y, P.MID_K, P.MID_SCREWS)
     x, y, z = P.SWITCH_AT
-    out += [Screw(f"f_switch_{i}", "M2x6", (x, y + d, z + P.SWITCH_EAR_Z), (0, 0, -1), "switch", "tub", P.SWITCH_EAR_T)
+    out += [Screw(f"f_switch_{i}", "M2x6", (x, y + d, z + P.SWITCH_EAR_Z), (0, 0, -1), "switch", "tub", P.SWITCH_EAR_T,
+                  reason="both ears lie flat on their posts under the heads; the side faces only locate the switch")
             for i, d in enumerate((-P.SWITCH_PITCH, P.SWITCH_PITCH), 1)]
-    out += [Screw(f"f_stator_{i}", "M2x6", (P.ARM_X0 + P.STATOR_SINK, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), "arm", "wm_stator",
-                  P.ARM_X1 - P.ARM_X0 - P.STATOR_SINK, "through") for i, (a, b) in enumerate(_ring(P.STATOR_BC_R, P.STATOR_SCREWS, P.SCREW_PHASE), 1)]
-    out += [Screw(f"f_blade_{i}", "M2x6", (P.BLADE_X1, P.HEAD_Y + a, P.HEAD_Z + b), (-1, 0, 0), "blade", "wm_bell",
+    out += [Screw(f"f_stator_{i}", P.STATOR_LEN, (P.ARM_X0, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), "arm", "wm_stator",
+                  P.STATOR_GRIP, "through") for i, (a, b) in enumerate(_ring(P.STATOR_BC_R, P.STATOR_SCREWS, P.SCREW_PHASE), 1)]
+    out += [Screw(f"f_blade_{i}", P.BLADE_LEN, (P.BLADE_X1, P.HEAD_Y + a, P.HEAD_Z + b), (-1, 0, 0), "blade", "wm_bell",
                   P.BLADE_T, "through") for i, (a, b) in enumerate(_ring(P.BELL_BC_R, P.BELL_SCREWS, P.SCREW_PHASE), 1)]
     return out
 
@@ -60,7 +62,7 @@ def cut(part_id, solid):
         elif part_id == f.into:
             at = tuple(np.asarray(f.at, float) + f.grip * np.asarray(f.axis, float))
             solid, _ = hole(solid, at=at, axis=f.axis, fastener=f.size, head="button", into=f.thread, side="thread",
-                            engage=float(f.size.split("x")[1]) - f.grip)
+                            engage=P.PILOT_L if f.into == "tub" else float(f.size.split("x")[1]) - f.grip)
     return solid
 
 
@@ -68,5 +70,6 @@ def records():
     out = []
     for f in table():
         _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
-        out.append(rec.to_spec(f.id, through=[f.through], threads_into=f.into, tool="hex1.3", removable=True))
+        why = {"reason": f.reason} if f.reason else {}
+        out.append({**rec.to_spec(f.id, through=[f.through], threads_into=f.into, tool="hex1.3", removable=True), **why})
     return out

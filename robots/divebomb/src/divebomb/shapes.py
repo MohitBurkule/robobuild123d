@@ -100,6 +100,45 @@ def hull(points, wall=0.0, open_down=0.0):
     return _poly(HalfspaceIntersection(np.unique(np.round(eq, 6), axis=0), inside).intersections)
 
 
+def blend(part, radius, where):
+    """Fillet every inside edge whose centre satisfies `where`, one at a time (each cut renames the others)."""
+    done = set()
+    while True:
+        for e in part.edges():
+            c = e.center()
+            key = (round(c.X, 1), round(c.Y, 1), round(c.Z, 1))
+            if key in done or e.length < 2 * radius or not where(c):
+                continue
+            done.add(key)
+            if not _inside_corner(part, e):
+                continue
+            try:
+                new = part.fillet(radius, [e])
+            except Exception:  # noqa: BLE001  the kernel refuses some short edges; the corner check still sees them
+                continue
+            if new.is_valid and len(new.solids()) == 1:
+                part = new.solids()[0]
+                break
+        else:
+            return part
+
+
+def rounded(solid, radius, skip_top=False):
+    """A cutter with all its edges rounded, so the pocket it leaves has no sharp inside corner."""
+    top = solid.bounding_box().max.Z
+    edges = [e for e in solid.edges() if not (skip_top and min(v.Z for v in e.vertices()) > top - PROBE_R)]
+    return solid.fillet(radius, edges)
+
+
+def _inside_corner(part, edge):
+    """More than half of a small ring round the edge is material."""
+    p, t = edge @ 0.5, edge % 0.5
+    n = t.cross(bd.Vector(0, 0, 1) if abs(t.Z) < abs(t.X) + abs(t.Y) else bd.Vector(1, 0, 0)).normalized()
+    b = t.cross(n)
+    ring = PROBE_PHASE + 2 * math.pi * np.arange(PROBES) / PROBES
+    return 2 * sum(part.is_inside(p + n * (PROBE_R * math.cos(a)) + b * (PROBE_R * math.sin(a))) for a in ring) > PROBES + 2
+
+
 def round_inside_corners(plate, radius):
     """Round every inside corner of a flat z-extruded plate (a laser or router leaves one anyway)."""
     done = set()

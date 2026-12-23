@@ -22,7 +22,8 @@ def build_hub(front, side):
     x0, x1 = P.GEAR_X0, P.WHEEL_X1
     h = gear_x(x0, P.GEAR_X1, y, z, P.DRIVE_Z, P.GEAR_M, 0.0)
     h = h + rod_x(r, P.GEAR_X1, x1, y, z) + rod_x(P.LIP_R, x1 - P.LIP_T, x1, y, z)
-    boss, rim = P.HUB_BOSS_R, r - P.RIM_T
+    rim = r - P.RIM_T
+    boss = P.AXLE_HUB_BOSS_R if front and not driven(front, side) else P.HUB_BOSS_R
     if front:    # spoked, pockets open outward
         ring = rod_x(rim, x0 + P.WEB_T, x1 + 1, y, z) - rod_x(boss, x0, x1 + 1, y, z)
         for k in range(P.SPOKES):
@@ -34,13 +35,15 @@ def build_hub(front, side):
             ring = ring - spoke
         h = h - ring
     else:        # closed face, pocket open inward
-        h = h - (rod_x(rim - 0.6, x0 - 1, x1 - P.WEB_T, y, z) - rod_x(boss, x0 - 1, x1, y, z))
+        h = h - (rod_x(rim, x0 - 1, x1 - P.WEB_T, y, z) - rod_x(boss, x0 - 1, x1, y, z))
+    if not driven(front, side):
+        h = h + rod_x(boss, x0 - P.HUB_SPACER, x0, y, z)
     if driven(front, side):    # catalog shaft: 3 mm round with a flat 1.0 mm above the axis
         h = h - (rod_x(P.AXLE_D / 2, x0 - 1, P.SHAFT_END, y, z) & span((0, P.FAR), (y - r, y + r), (z - r, z + P.D_FLAT)))
     elif front:                # turns on a fixed axle headed outside
-        h = h - rod_x(P.AXLE_D / 2 + P.RUN, x0 - 1, x1 + 1, y, z) - rod_x(P.AXLE_HEAD_POCKET_R, x1 - P.AXLE_HEAD_POCKET, x1 + 1, y, z)
+        h = h - rod_x(P.AXLE_D / 2 + P.RUN, x0 - 2, x1 + 1, y, z) - rod_x(P.AXLE_HEAD_POCKET_R, x1 - P.AXLE_HEAD_POCKET, x1 + 1, y, z)
     else:                      # pressed on an axle that turns in the tub and is headed inside
-        h = h - rod_x(P.AXLE_D / 2, x0 - 1, x1 - 2.4, y, z)
+        h = h - rod_x(P.AXLE_D / 2, x0 - 2, P.LIVE_AXLE_END + P.SEAT_GAP, y, z)
     return _mirror(solid(h), side)
 
 
@@ -62,7 +65,9 @@ def build_idler(side):
     # gaps (not teeth) face both wheels, whose teeth point along +-y
     g = gear_x(P.GEAR_X0, P.GEAR_X1, P.IDLER_Y, P.WHEEL_R, P.DRIVE_Z, P.GEAR_M, 180 / P.DRIVE_Z, bore=P.AXLE_D / 2 + P.RUN)
     ring = rod_x(P.IDLER_POCKET_R, P.GEAR_X0 + P.IDLER_WEB, P.GEAR_X1 + 1, P.IDLER_Y, P.WHEEL_R) - rod_x(P.HUB_BOSS_R, P.GEAR_X0, P.GEAR_X1 + 1, P.IDLER_Y, P.WHEEL_R)
-    return _mirror(solid(g - ring), side)
+    spacer = rod_x(P.HUB_BOSS_R, P.GEAR_X0 - P.HUB_SPACER, P.GEAR_X0, P.IDLER_Y, P.WHEEL_R)
+    bore = rod_x(P.AXLE_D / 2 + P.RUN, P.GEAR_X0 - 2, P.GEAR_X1, P.IDLER_Y, P.WHEEL_R)
+    return _mirror(solid(g - ring + spacer - bore), side)
 
 
 def build_live_axle(side):

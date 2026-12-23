@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import hull, round_inside_corners, rod_x, rod_z, slab_x, solid, span
+from .shapes import blend, hull, round_inside_corners, rod_x, rod_z, rounded, slab_x, solid, span
 
 SIDES = (-1, 1)
 
@@ -87,6 +87,17 @@ def _servo_cradle():
     return out + span((back, back + w), (y0 + P.SERVO_BACK_TRIM[0], y1 - P.SERVO_BACK_TRIM[1]), (P.Z_FLOOR, P.Z_DECK - P.SERVO_BACK_DROP))
 
 
+def _rx_slot():
+    """Posts and end stops that stand the receiver on edge against the servo's back wall; the lid holds it down."""
+    x0, x1 = P.SERVO_BACK_X, P.RX_POST_X + P.WALL
+    y0, y1 = (P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES)
+    z = (P.Z_FLOOR, P.RX_AT[2])
+    out = span((x0, x1), (y0 - P.WALL, y0), z) + span((x0, x1), (y1, y1 + P.WALL), z)
+    for y in P.RX_POST_Y:
+        out = out + span((P.RX_POST_X, x1), (y, y + P.RX_POST_L), z)
+    return out
+
+
 def _battery_rails():
     """Cross rails under the pack, two stops in front of it and one at each end; the lid holds it down."""
     (x, y, _), (hx, hy, _), f, w = P.BATTERY_AT, P.BATTERY_HALF, P.FIT, P.WALL
@@ -99,19 +110,17 @@ def _battery_rails():
     right = x + hx + f
     out = out + span((right, right + w), (P.IN_REAR, y + 2), (P.Z_FLOOR, top))
     for y0 in (P.IN_REAR, y + hy - P.BATTERY_END_BACK):    # left end stops, either side of the live axle head
-        out = out + span((-P.IN_X, x - hx - f), (y0, y0 + P.BATTERY_END_L), (P.Z_FLOOR, top))
+        out = out + span((-P.IN_X, x - hx - f), (y0, y0 + P.BATTERY_END_L), (P.Z_FLOOR, P.Z_DECK))
     return out
 
 
 def _switch_posts():
     x, y, _ = P.SWITCH_AT
-    h, web = P.SWITCH_POST_HALF, P.SWITCH_WEB_HALF
+    h = P.SWITCH_POST_HALF
     out = None
     for s in SIDES:
         yp = y + s * P.SWITCH_PITCH
-        post = span((x - h, x + h), (yp - s * P.SWITCH_POST_IN, yp + s * h), P.SWITCH_POST_Z)
-        # carry it out to the side wall
-        post = post + span((x + P.SWITCH_POST_IN, P.IN_X), (yp - web, yp + web), P.SWITCH_POST_Z)
+        post = span((x - h, P.IN_X), (yp - s * P.SWITCH_POST_IN, yp + s * h), P.SWITCH_POST_Z)
         out = post if out is None else out + post
     return out
 
@@ -124,9 +133,24 @@ def _pivot_block(x, foot_z, back):
     return slab_x(pts, *x)
 
 
+def _at_root(c):
+    """Where the forks, cheeks and lid bosses join the walls; pockets that seat a bought part stay square."""
+    outside = c.Y > P.Y_FRONT - P.WALL and abs(c.X) > P.SIDE_FORK_X[0] - P.SEAT_GAP and c.Z < P.Z_DECK
+    bx, by = P.PLATE_SCREWS[0]
+    rear_boss = math.hypot(c.X - bx, c.Y - by) < P.PLATE_BOSS_R + 1 and P.Z_FLOOR < c.Z < P.Z_DECK
+    return outside or rear_boss
+
+
+def _at_blocks(c):
+    """Foot of each pivot block: on the tub rim, and where the centre ramp runs into the right block."""
+    on_rim = P.Y_FRONT - P.WALL < c.Y < P.Y_FRONT and abs(c.Z - P.Z_DECK) < P.RUN and P.BLOCK_L_X[0] - 1 < c.X < P.BLOCK_R_X[1] + 1
+    on_ramp = abs(c.Y - P.BLOCK_Y1) < P.RUN and P.BLOCK_R_X[0] < c.X < P.BLOCK_R_X[1] and c.Z < P.Z_DECK
+    return on_rim or on_ramp
+
+
 def build_tub():
     tub = span((-P.HALF_W, P.HALF_W), (P.Y_REAR, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK))
-    tub = tub - span((-P.IN_X, P.IN_X), (P.IN_REAR, P.IN_FRONT), (P.Z_FLOOR, P.Z_DECK + 1))
+    tub = tub - rounded(span((-P.IN_X, P.IN_X), (P.IN_REAR, P.IN_FRONT), (P.Z_FLOOR, P.Z_DECK + 1)), P.ROOT_R, skip_top=True)
 
     for s in SIDES:
         tub = tub + _motor_cradle(s)
@@ -134,32 +158,31 @@ def build_tub():
         ym = P.MOTOR_Y[s]
         tub = tub - span(_sx(s, P.IN_X - 1, P.HALF_W + 1), (ym - P.SHAFT_SLOT, ym + P.SHAFT_SLOT), (P.WHEEL_R - P.SHAFT_SLOT, P.Z_DECK + 1))
         for y, x_in, _ in _axle_bores(s):
-            tub = tub + rod_x(P.AXLE_BOSS_R, s * x_in, s * (P.GEAR_X0 - P.SLACK), y, P.WHEEL_R)
+            tub = tub + rod_x(P.AXLE_BOSS_R, s * x_in, s * P.HALF_W, y, P.WHEEL_R)
         tub = tub + span(_sx(s, *P.CLIP_X), P.CLIP_Y, (P.Z_DECK - P.CLIP_DROP, P.CLIP_Z))
     inside = span((-P.IN_X, P.IN_X), (P.IN_REAR, P.IN_FRONT), (0, P.FAR))
     for i, (x, y) in enumerate(P.PLATE_SCREWS):
         r = P.PLATE_BOSS_R if i else min(P.PLATE_BOSS_R, abs(x) - P.PLATE_BOSS_KEEP_X)
         tub = tub + (rod_z(r, x, y, P.Z_FLOOR, P.Z_DECK) & inside)
-    tub = tub + _servo_cradle() + _battery_rails() + _switch_posts()
+    tub = tub + _servo_cradle() + _rx_slot() + _battery_rails() + _switch_posts()
 
     for s in SIDES:
+        tub = tub + fork(_sx(s, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + hull(cheek_points(s))
+    tub = blend(tub, P.ROOT_R, _at_root)
+    for s in SIDES:
         x = _sx(s, *P.SIDE_FORK_X)
-        tub = tub + fork(x, P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y)
         for ys in P.SIDE_POCKETS:
             tub = tub - fork_pocket(x, P.SIDE_TIP_Y, P.SIDE_K, *ys)
-        pts = cheek_points(s)
-        tub = tub + hull(pts)
-        cav = hull(pts, wall=P.WALL, open_down=1) & span(_sx(s, P.SIDE_FORK_X[1], P.FAR), (0, P.FAR), (0, P.FAR))
-        tub = tub - cav
+        tub = tub - rounded(hull(cheek_points(s), wall=P.WALL, open_down=2), P.ROOT_R)
     tub = tub + fork(P.MID_FORK_X, P.MID_TIP_Y, P.MID_K, P.MID_TOE_Y)
-    tub = tub - fork_pocket(P.MID_FORK_X, P.MID_TIP_Y, P.MID_K, *P.MID_POCKET)
 
     # pivot blocks in front of the front wall; the right one is hollowed from the front as in the photo
     tub = tub + _pivot_block(P.BLOCK_R_X, P.Z_BELLY, False) + _pivot_block(P.BLOCK_L_X, P.Z_BELLY + P.BLOCK_L_LIFT, True)
     px, py, top = P.BLOCK_R_POCKET
     tub = tub - span(px, py, (P.ramp(P.BLOCK_R_POCKET_Y, P.MID_TIP_Y, P.MID_K) + P.SLACK, top))
+    tub = blend(tub, P.ROOT_R, _at_blocks)
     # slot for the arm gear sector through the front wall
-    tub = tub - (rod_x(P.ARM_GEAR_CLEAR_R, P.ARM_GEAR_X0 - P.GEAR_RUN, P.BLOCK_R_X[0], P.PIVOT_Y, P.PIVOT_Z)
+    tub = tub - (rounded(rod_x(P.ARM_GEAR_CLEAR_R, P.ARM_GEAR_X0 - P.GEAR_RUN, P.BLOCK_R_X[0], P.PIVOT_Y, P.PIVOT_Z), P.ROOT_R)
                  & span((-P.FAR, 0), (P.IN_FRONT - 1, P.Y_FRONT + 0.01), (0, P.FAR)))
     # bores
     tub = tub - rod_x(P.AXLE_D / 2, P.PIN_X0, P.PIN_X1, P.PIVOT_Y, P.PIVOT_Z)
@@ -185,7 +208,7 @@ def build_top_plate():
             rod_z(P.LID_DRIVER_R, P.SWITCH_AT[0], P.SWITCH_AT[1] - P.SWITCH_PITCH, 0, P.FAR),
             rect((P.ARM_GEAR_X0 - P.GEAR_RUN, P.SERVO_FACE_X + P.SLACK), (P.LID_GEAR_SLOT_Y0, P.FAR)),
             rect(P.LEAD_HOLE[:2], P.LEAD_HOLE[2:])]
-    cuts += [rect((b[0] - P.FIT, b[1] + P.FIT), (P.IN_FRONT - P.FIT, P.FAR)) for b in (P.BLOCK_L_X, P.BLOCK_R_X)]
+    cuts += [rect((b[0] - P.LID_BLOCK_GAP, b[1] + P.LID_BLOCK_GAP), (P.IN_FRONT - P.FIT, P.FAR)) for b in (P.BLOCK_L_X, P.BLOCK_R_X)]
     cuts += [rect(_sx(s, P.CLIP_X[0] - P.FIT, P.FAR), (P.CLIP_Y[0] - P.FIT, P.FAR)) for s in SIDES]
     for c in cuts:
         p = p - c

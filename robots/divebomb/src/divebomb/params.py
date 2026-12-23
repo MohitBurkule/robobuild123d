@@ -10,6 +10,13 @@ from __future__ import annotations
 
 import math
 
+# --- Shared fits ----------------------------------------------------------------------------------------------------
+RUN = 0.12               # radial running clearance of a bore on its axle
+SEAT_GAP = 0.05          # a seat stops this far short of the part it carries
+SLACK = 0.4              # loose clearance round things that only pass through
+ROOT_R = 1.05                             # blend where forks, cheeks and bosses meet the walls
+GEAR_RUN = 0.8           # gear teeth to a fixed wall, along the axle
+
 # --- Chassis tub -----------------------------------------------------------------------------------------------------
 HALF_W = 43.5            # plate / tub half width
 Y_REAR, Y_FRONT = -29.6, 28.9
@@ -59,7 +66,9 @@ CLIP_X, CLIP_Y, CLIP_Z = (41.4, 44.6), (24.9, 28.9), 21.2      # raised corner b
 # --- Arm pivot, swing and gear pair ---------------------------------------------------------------------------------
 PIVOT_Y, PIVOT_Z = 32.5, 26.0
 PIN_X0, PIN_X1 = -30.0, 7.0
-ARM_X0, ARM_X1 = -18.0, -13.0             # arm slab
+STATOR_GRIP = 4.4                         # arm slab: M2x6 through it leaves 1.6 mm in the motor base
+ARM_X1 = -13.0
+ARM_X0 = ARM_X1 - STATOR_GRIP
 ARM_GEAR_X0, ARM_GEAR_X1 = -10.9, -7.0    # gear sector beside it
 SERVO_Z_AXIS = Z_DECK - FIT - 6.0         # servo lies on its 12 mm side, clamped by the plate
 SERVO_TEETH, ARM_TEETH = 17, 25
@@ -75,7 +84,7 @@ SERVO_X = SERVO_FACE_X + SERVO_HALF_H
 SWING = 112.0                             # degrees forward from the parked pose
 HUB_R = 7.0
 BLOCK_R_X = (-6.2, 4.8)                   # right pivot block, standing on the centre fork root
-BLOCK_L_X = (-24.2, -18.6)
+BLOCK_L_X = (-24.2, -18.0)
 BLOCK_Y1 = PIVOT_Y + 5.0
 BLOCK_Z1 = PIVOT_Z + 5.0
 
@@ -97,34 +106,33 @@ SIDE_TIP_Y, MID_TIP_Y = 77.0, 66.0
 SIDE_K, MID_K = 0.40, 0.56                # ramp slopes
 TIP_Z = 0.15
 SIDE_TOE_Y, MID_TOE_Y = 70.0, 61.0
-SIDE_SCREWS, MID_SCREWS = (36.5, 45.0), (41.8, 48.0)
+SIDE_SCREWS, MID_SCREWS = (36.5, 45.0, 56.0), (41.8, 48.0, 55.5)     # the lowest one is under the felt pad in the photo
+STRIP_SCREWS = ("M2x8", "M2x8", "M2x6")   # the ramp is thin at the lowest one
 SIDE_STRIP_Y0, MID_STRIP_Y0 = 33.5, 38.6
 
 # --- Electronics ----------------------------------------------------------------------------------------------------
 BATTERY_AT = [-16.4, IN_REAR + 0.2 + 8.0, Z_DECK - FIT - 6.0]      # tattu 2S 300 mAh, 45 x 16 x 12, leads forward
 BATTERY_HALF = (22.5, 8.0, 6.0)
-RX_AT = [28.4, 0.4, Z_FLOOR + 2.5]
-ESC_AT = [-29.0, -4.6, Z_FLOOR + 2.0]
+SERVO_BACK_X = SERVO_X + SERVO_HALF_H + FIT + WALL      # far face of the wall behind the servo
+RX_HALF = (8.0, 11.5, 2.5)                # Malenki Nano, standing on its long edge against that wall
+RX_AT = [SERVO_BACK_X + FIT + RX_HALF[2], 0.4, Z_DECK - SEAT_GAP - RX_HALF[0]]
+ESC_AT = [-25.8, -4.3, Z_FLOOR + 2.0]
 SWITCH_AT = [33.4, 9.0, Z_DECK - 1.45 - 2.25]     # screw heads stay under the plate
-LEAD_HOLE = (-25.5, -19.6, 0.6, 6.8)              # x0, x1, y0, y1: motor leads through the plate
+LEAD_HOLE = (-24.4, -20.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads through the plate
 
-# --- Shared fits ----------------------------------------------------------------------------------------------------
-RUN = 0.12               # radial running clearance of a bore on its axle
-SEAT_GAP = 0.05          # a seat stops this far short of the part it carries
-SLACK = 0.4              # loose clearance round things that only pass through
-GEAR_RUN = 0.8           # gear teeth to a fixed wall, along the axle
+ARM_PITCH = 360.0 / ARM_TEETH
 
 # --- Wheel details --------------------------------------------------------------------------------------------------
 LIP_R, LIP_T = RIM_R + 1.3, 0.9           # outer lip that keeps the tyre on
-HUB_BOSS_R = 3.3
-RIM_T = 1.8                               # rim under the tyre
+HUB_BOSS_R, AXLE_HUB_BOSS_R = 3.3, 4.1     # the second carries the sunk axle head
+RIM_T = 2.4                               # rim under the tyre
 WEB_T = 1.6                               # disc behind the spokes, and the closed face
 SPOKES, SPOKE_HALF_W, SPOKE_T = 5, 1.0, 3.0
 D_FLAT, SHAFT_END = 1.0, MOTOR_X + 19.75  # N10 shaft: flat above the axis, end of the bore
 AXLE_HEAD_R, AXLE_HEAD_T, AXLE_HEAD_SINK = 2.6, 1.2, 0.45
 AXLE_HEAD_POCKET_R, AXLE_HEAD_POCKET = 3.1, 0.6
 AXLE_BORE_STEP = 0.8                      # the axle bore starts this far inside its boss
-LIVE_HEAD_R, LIVE_HEAD_T, LIVE_AXLE_END = 2.4, 1.0, WHEEL_X1 - 2.5
+LIVE_HEAD_R, LIVE_HEAD_T, LIVE_AXLE_END = 2.4, 1.0, WHEEL_X1 - 5.1     # short enough to draw out into the tub
 TYRE_X0 = GEAR_X1 + 1.2
 TREAD_FILL, TREAD_DRAFT = 0.27, 0.03      # half tooth width and its taper, share of the pitch
 IDLER_POCKET_R, IDLER_WEB = 6.6, 1.4
@@ -144,13 +152,14 @@ SERVO_BOTTOM = SERVO_Z_AXIS - SERVO_HALF_T - SEAT_GAP
 SERVO_POST_T, SERVO_POST_TRIM = 2.4, 0.6
 SERVO_RIB_X = (SERVO_FACE_X + 3.6, SERVO_X + SERVO_HALF_H + FIT - 5.0)
 SERVO_RIB_TRIM, SERVO_BACK_TRIM, SERVO_BACK_DROP = (3.0, 1.0), (5.0, 3.0), 4.0
+RX_POST_L, RX_POST_X = 3.0, RX_AT[0] + RX_HALF[2] + FIT      # two posts keep the board against the wall
+RX_POST_Y = (-8.0, 5.0)
 BATTERY_SEAT = BATTERY_AT[2] - BATTERY_HALF[2] - SEAT_GAP
 BATTERY_STOP_Z = BATTERY_AT[2] + 2.0
 BATTERY_RAILS = (-13.0, 11.4)             # rail x from the pack centre
 BATTERY_END_L, BATTERY_END_BACK = 2.4, 3.2
 SWITCH_PITCH = 7.5                        # ear holes, each way from the slider centre
-SWITCH_POST_HALF, SWITCH_POST_IN = 2.6, 2.0       # outside, and toward the switch body
-SWITCH_WEB_HALF = 1.2
+SWITCH_POST_HALF, SWITCH_POST_IN = 2.6, 1.8       # outside, and toward the switch body
 SWITCH_EAR_Z = 2.25                       # top of the ears above the switch origin
 SWITCH_POST_Z = (SWITCH_AT[2] - 6.5, SWITCH_AT[2] + 1.7)
 BLOCK_CHAMFER, BLOCK_FOOT, BLOCK_UNDERCUT = 2.5, 7.0, 3.5
@@ -159,10 +168,12 @@ BLOCK_R_POCKET = ((BLOCK_R_X[0] + WALL + 1, BLOCK_R_X[1] - WALL - 1), (IN_FRONT 
 BLOCK_R_POCKET_Y = 37.5                   # the pocket floor follows the ramp from here
 PLATE_BOSS_R, PLATE_BOSS_KEEP_X = 2.7, 39.0       # the first boss is trimmed at this x to clear the pack
 CLIP_DROP = 4.0                           # how far the lid clips root into the wall
-SIDE_POCKETS, MID_POCKET = ((49.0, 57.0), (58.6, 65.5)), (51.0, 58.0)     # y ranges under the strips
+SIDE_POCKETS = ((48.2, 52.8), (59.2, 65.5))        # y ranges under the strips
 ARM_GEAR_CLEAR_R = GEAR_M * ARM_TEETH / 2 + 1.6
 TIE_SLOT_HALF, TIE_SLOT_Y = 1.5, (6.4, 8.0)       # cable tie round the weapon ESC
 FAR = 90.0                                # past every face of the robot
+
+LID_BLOCK_GAP = FIT + ROOT_R             # clears the blend at the foot of the pivot blocks
 
 # --- Lid cut-outs (photo) -------------------------------------------------------------------------------------------
 LID_FRONT_GAP, LID_TAB_OUT, LID_TAB_Y0 = 0.7, 1.0, 20.0
@@ -172,6 +183,7 @@ LID_SWITCH_NOTCH = ((SWITCH_AT[0] - 2.4, FAR), (5.2, 18.6))       # lever, and o
 LID_DRIVER_R = 2.1                        # reaches the other switch screw
 LID_GEAR_SLOT_Y0 = SERVO_Y_AXIS - 8.4
 LID_CORNER_R = 0.6
+HUB_SPACER = 1.0                          # step on loose gears that keeps the teeth off the wall
 STRIP_INSET = 0.5
 
 # --- Arm outline, traced from the photo -------------------------------------------------------------------------------
@@ -180,8 +192,9 @@ ARM_OUTLINE = [(HEAD_Y + 8.2, HEAD_Z + 3.4), (14.4, 56.0), (14.6, 46.0), (31.0, 
                (PIVOT_Y, PIVOT_Z - 4.0), (PIVOT_Y - 6.4, PIVOT_Z - 2.2), (21.0, 29.4), (4.6, 37.6), (0.9, 44.0),
                (0.4, 56.0), (HEAD_Y - 8.4, HEAD_Z - 3.0)]
 ARM_EDGE_R = 1.2
-ARM_SLOT = ((4.4, 10.6), (42.5, 53.0))    # lightening slot in the neck
-ARM_SECTOR_EXTRA = 14.0                   # degrees of teeth past each end of the swing
+ARM_SLOT = ((4.4, 10.6), (42.5, 51.9))    # lightening slot in the neck
+ARM_SECTOR = (-1.5 * ARM_PITCH, (round(SWING / ARM_PITCH) + 0.5) * ARM_PITCH)       # cut in the gaps, no split teeth
+ARM_ROOT_R = 1.02                         # blends that just fit between slab and gear
 ARM_SECTOR_ROOT_R = HUB_R + 0.9
 MOTOR_SHAFT_R = 1.6                       # clearance for the motor's rear shaft end
 LOCK_POST = (9.6, 54.6)
@@ -192,8 +205,9 @@ LOCK_X = BLADE_X1 + 0.8                   # link plate, clear of the blade
 STATOR_BC_R, BELL_BC_R = 4.5, 2.5         # tc1404 drawing: 4 x M2 on 9 mm (base) and on 5 mm (bell)
 STATOR_SCREWS, BELL_SCREWS = 4, 2         # four button heads would touch on the bell
 SCREW_PHASE = 45.0
-STATOR_SINK = 0.6                         # screw heads sunk into the arm
+STATOR_LEN, BLADE_LEN = "M2x6", "M2x5"
 SWITCH_EAR_T = 0.5
+PILOT_L = 25.0                            # pilots in the tub run right through, so chips fall out and no blind end is left
 
 # --- Weapon leads ---------------------------------------------------------------------------------------------------
 LEAD_AT = (sum(LEAD_HOLE[:2]) / 2, sum(LEAD_HOLE[2:]) / 2)
