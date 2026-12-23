@@ -129,6 +129,7 @@ DRIVER_R = 1.3                # hole in the outer web of a wedge pod for the hex
 FORK_ROUND = 0.5              # inner corners of the laser cut
 FORK_GRIP = FORK_T + FIT + 2 * RIB_T
 LEDGE_T = 1.2
+SKIRT_T = 1.2                 # wall that ties the pod floor to the plate over its full width
 LEDGE_Z = 0.8
 
 # --- clear side plates
@@ -205,13 +206,13 @@ def neck_foot():
 # --- the three fights the robot was photographed at: same body, other front and weapon
 BUILDS = {
     # four tines with bolted steel tips, hook ring parked tooth forward
-    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.3, "REST_DEG": -80.0},
+    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.5, "REST_DEG": -80.0},
     # flat ledges, zig-zag blades, hook ring parked tooth to the rear top
-    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.3, "REST_DEG": 35.0,
+    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.5, "REST_DEG": 35.0,
               "NOSE_L": 24.0, "NOSE_CUT": 8.0, "NOSE_HW": 43.0, "FORK_X": 22.0, "FORK_H": 4.5, "FORK_SCREWS": (26.2, 36.0), "TANG": (39.0, 6.1),
               "FORK": ((FRONT_Y + FIT, 11.0), (27.0, 11.0), (32.0, 6.5), (37.0, 6.5), (52.0, 0.3), (60.0, 0.3))},
     # hollow wedges, long bowed prongs on a deep tang, tall tooth with a window
-    "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 7.0, "SPOKE_SHIFT": 3.5, "RING_IN": 22.2, "REST_DEG": -8.0,
+    "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 6.6, "SPOKE_SHIFT": 3.5, "RING_IN": 22.4, "REST_DEG": -8.0,
               "NOSE_L": 14.0, "NOSE_CUT": 0.0, "NOSE_HW": 41.0, "FORK_X": 26.0, "FORK_H": 3.2, "FORK_SCREWS": (25.8, 30.6), "TANG": (33.5, 3.5),
               "FORK": ((FRONT_Y + FIT, 12.5), (27.0, 11.5), (35.0, 7.6), (45.0, 4.3), (55.0, 2.0), (65.0, 0.3))},
 }

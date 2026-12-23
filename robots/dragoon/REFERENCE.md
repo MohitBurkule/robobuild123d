@@ -6,4 +6,4 @@ Source: AWS (Antweight World Series) fan wiki page `Dragoon` (https://aws.fandom
 - `reference/dragoon.aws74.webp` — wiki file `File:Dragoon.aws74.jpg`
 - `reference/dragoon.aws76.webp` — wiki file `File:Dragoon.aws76.jpg`
 
-TODO for next agent: build `robots/dragoon/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+Three builds: `spec.json` (AWS72), `spec_aws74.json`, `spec_aws76.json`, all written by `src/build_dragoon.py`.

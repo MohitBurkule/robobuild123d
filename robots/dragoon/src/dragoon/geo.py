@@ -63,7 +63,9 @@ def blend(s, picks, radius):
 
 def soften(solid, radius):
     """Round every inner (concave) edge, where a crack would start."""
-    return blend(solid, [e.position_at(0.5) for e in inner_edges(solid)], radius)
+    for r in (radius, radius, radius / 2):  # a blend can fail next to an edge that is still sharp: go over what is left
+        solid = blend(solid, [e.position_at(0.5) for e in inner_edges(solid)], r)
+    return solid
 
 
 def inner_edges(solid, min_turn=45.0):

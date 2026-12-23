@@ -50,7 +50,8 @@ def build_pod(side):
     plate = box(INNER_X[side], side * P.PLATE_HW, P.FRONT_Y, P.PLATE_Y1, P.PLATE_Z0, P.PLATE_Z1)
     if P.FRONT == "tines":
         return one(plate.fuse(*(_tine(side * x) for x in P.TINE_X)))
-    return one(plate.fuse(_nose_floor(side), *_nose_webs(side)))
+    skirt = box(INNER_X[side], side * P.NOSE_HW, P.PLATE_Y1 - P.SKIRT_T, P.PLATE_Y1, P.LEDGE_Z, P.PLATE_Z0 + P.SKIRT_T)
+    return one(plate.fuse(skirt, _nose_floor(side), *_nose_webs(side)))
 
 
 def cut_slot(pod, side):

@@ -441,7 +441,7 @@
     0
    ],
    "print_orientation": "-y",
-   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets and the fork slot, which must hold the nut and the fork"
+   "sharp_corners_ok": "ribs and webs are rounded in the CAD; what stays square are the hex nut pockets, the fork slot and a few short corners where the thin floor wall meets the plate"
   },
   {
    "id": "guard_l",
@@ -595,7 +595,7 @@
     0
    ],
    "print_orientation": "-y",
-   "sharp_corners_ok": "every inner corner is rounded in the CAD except the hex nut pockets and the fork slot, which must hold the nut and the fork"
+   "sharp_corners_ok": "ribs and webs are rounded in the CAD; what stays square are the hex nut pockets, the fork slot and a few short corners where the thin floor wall meets the plate"
   },
   {
    "id": "guard_r",
