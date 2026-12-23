@@ -104,7 +104,10 @@ def arm(sgn):
     keep += box(P.ARM_X1, P.FAR, -P.FAR, P.LID_POD_Y, 0, P.ARM_Z0)
     bell = (sgn * (P.ARM_X1 - P.INSERT_L - P.FIT), P.HORN_SCREWS[0][0] + P.BOSS_R, P.HORN_SCREWS[0][1])
     under = (sgn * P.ARM_X1, P.LID_POD_Y + P.POD_RIM * 2, P.ARM_Z0)
-    return cut(s, pid, side(keep, sgn), [under, bell, (sgn * P.POD_WALL_X1, P.AXLE_Y, P.ARM_Z0)]) - side(level, sgn) - side(rim, sgn)
+    keep = side(keep, sgn)
+    if sgn < 0:
+        keep += xcyl(P.BRG_R, P.BRG_X1 - P.BRG_T, P.BRG_X1, ay, az)
+    return cut(s, pid, keep, [under, bell, (sgn * P.POD_WALL_X1, P.AXLE_Y, P.ARM_Z0)]) - side(level, sgn) - side(rim, sgn)
 
 
 def _phase_port():

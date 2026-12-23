@@ -169,7 +169,8 @@ wires = [
     {"id": "w_sw_wesc", "from": "switch.out", "to": "wesc.bat", "awg": 22, "kind": W, "slack_mm": 8.0},
     {"id": "w_rx_ml", "from": "rxesc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_rx_mr", "from": "rxesc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
-    {"id": "w_rx_wesc", "from": "rxesc.wpn", "to": "wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 6.0},
+    {"id": "w_rx_wesc", "from": "rxesc.wpn", "to": "wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 6.0,
+     "via": [world((x, P.BATTERY[1] - P.BATTERY_W / 2 - P.LEAD_ROOM, P.LEAD_Z)) for x in (-P.LEAD_X, P.LEAD_X)]},
     {"id": "w_wesc_m", "from": "wesc.motor", "to": "weapon_motor_stator.phases", "connector": "bullets", "awg": 24, "kind": "motor", "slack_mm": 6.0},
 ]
 UP, FRONT = [round(v, 5) for v in vec((0, 0, 1))], [round(v, 5) for v in vec((0, 1, 0))]

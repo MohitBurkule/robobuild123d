@@ -142,11 +142,11 @@ WELL_X = 15.9                # half width of the open weapon well between the po
 WELL_REAR = 9.6
 
 # electronics (centres, body frame)
-BATTERY = (2.2, -0.7, FLOOR + 6.6)
+BATTERY = (1.15, -0.7, FLOOR + 6.6)
 BATTERY_L, BATTERY_W = 36.0, 20.0
 RXESC = (-25.95, 6.9, FLOOR + 3.0)
 WESC = (27.6, 6.9, FLOOR + 2.4)
-SWITCH = (WELL_X + WALL + 1.9, 12.6, LID_TOP - 3.2)     # stands along the well wall, glued to it
+SWITCH = (WELL_X + WALL + 1.9, 12.3, LID_TOP - 3.2)     # stands along the well wall, glued to it
 SWITCH_L, SWITCH_W = 11.8, 3.8
 
 
@@ -207,7 +207,7 @@ FAR = 60.0                   # cutter size, beyond every part
 INSERT_BACK = 2.25           # plastic behind an insert
 PAD_REAR = -4.7              # that pad runs back to the rear lid post
 PAD_FRONT = 12.2
-PAD_DEEP = INSERT_L + 0.6    # pad inside the side wall for the guard's inserts
+PAD_DEEP = INSERT_L + 0.2    # pad inside the side wall for the guard's inserts
 SOFT_R, SOFT_REACH = 1.1, 5.4                   # inside corners this close to a screw get a gusset
 FOOT = SOFT_R + BITE         # the same gusset drawn from inside the wall it stands on
 DISH = 8.0                   # wall height of a dished screw seat: open to the top for the driver
@@ -218,6 +218,7 @@ CRADLE_L = 13.0              # motor cradle: floor pad length
 STOP_T, STOP_HW, STOP_Z = 1.4, 4.0, 12.6         # floor stop behind the can, below the solder tabs
 RELIEF_HOLE_R = 2.4          # gearbox bushing hole
 BAT_RIB_T, BAT_RIB_HW, BAT_RIB_H = 1.0, 6.0, 5.0
+LEAD_X, LEAD_ROOM, LEAD_Z = 8.0, 1.4, 11.5     # signal lead: low behind the battery, out of sight
 SHELF_Z = 15.0               # wire ports start here
 TRENCH_RUN = 1.6       # disc clearance inside the tub
 LIP_ROOT, LIP_T = 14.0, 2.0
