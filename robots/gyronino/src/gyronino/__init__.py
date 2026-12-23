@@ -5,12 +5,16 @@ joints.py   every screw of the robot, once: where it sits, what it clamps, what 
 frame.py    body, right arm, end plate, rear plate, floor, horns, feet (printed)
 weapons.py  ring, bar (cut steel), bevel gears and pinion (printed)
 housing.py  the orange bridge over the motor, the shaft and its spacers
-Solids are built in world coordinates; joints.cut() then drills each part for the screws that touch it.
+Solids are built in world coordinates; joints.cut() then drills each part for the screws that touch it. Parts that turn are
+moved so their origin lies on their own axis (params.origin); make_spec.py puts them back at that point.
 """
+import build123d as bd
 
 
 def build(part="body"):
     from . import frame, housing, joints, weapons
 
+    from . import params as P
+
     parts = {**frame.PARTS, **weapons.PARTS, **housing.PARTS}
-    return joints.cut(parts[part](), part)
+    return bd.Pos(*[-c for c in P.origin(part)]) * joints.cut(parts[part](), part)

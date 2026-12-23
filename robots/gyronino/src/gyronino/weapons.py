@@ -1,6 +1,4 @@
 """The two weapons and their bevel drive. Ring and bar are flat laser-cut steel; gears are printed around the same cone."""
-import math
-
 import build123d as bd
 
 from robot.cad import gears
@@ -23,21 +21,24 @@ def _sheet(sk, x, turn):
     return prism(_at_shaft(sk - bore, turn), x - P.SHEET / 2, x + P.SHEET / 2)
 
 
+def _rounded(shapes):
+    """Union with every inside corner rounded, as a laser cuts it: grow with round corners, then shrink back."""
+    r = P.SHEET / 4
+    return bd.offset(bd.offset(bd.Sketch() + shapes, r, kind=bd.Kind.ARC), -r, kind=bd.Kind.ARC)
+
+
 def ring():
     rim = bd.Circle(P.RING_R) - bd.Circle(P.RING_IN)
     spokes = [bd.Rot(0, 0, a) * bd.Rectangle(2 * P.RING_IN + P.SHEET, P.SPOKE_W) for a in (0, 90)]
     lugs = [bd.Pos(0, s * (P.RING_R + P.RING_LUG / 2 - 0.5)) * bd.Rectangle(P.LUG_W, P.RING_LUG + 1) for s in (-1, 1)]
-    sk = bd.Sketch() + [rim, *spokes, *lugs, bd.Circle(P.HUB_R)]
-    inner = [v for v in sk.vertices() if P.HUB_R - 1 < math.hypot(v.X, v.Y) < P.RING_IN + 1]
-    return _sheet(bd.fillet(inner, P.SHEET / 4), P.RING_X, P.RING_PHASE)
+    return _sheet(_rounded([rim, *spokes, *lugs, bd.Circle(P.HUB_R)]), P.RING_X, P.RING_PHASE)
 
 
 def bar():
     tail = bd.make_face(bd.Polyline(*[(u * P.TAIL_R, v * P.TAIL_R) for u, v in TAIL], close=True))
     pts = [(u * P.CLAW_R, v * P.CLAW_R) for u, v in CLAW]
     claw = bd.make_face(bd.Spline(*pts) + bd.Line(pts[-1], pts[0]))
-    sk = bd.Sketch() + [tail, claw, bd.Circle(P.HUB_R)]
-    return _sheet(sk, P.BAR_X, P.BAR_PHASE)
+    return _sheet(_rounded([tail, claw, bd.Circle(P.HUB_R)]), P.BAR_X, P.BAR_PHASE)
 
 
 def _bevel(z, mate, **kw):
@@ -75,7 +76,16 @@ def pinion():
     solid = bd.Pos(P.MOTOR_X, P.SHAFT_Y, P.SHAFT_Z) * bd.Rot(180, 0, 0) * _bevel(P.Z_PINION, P.Z_GEAR)
     heel = P.SHAFT_Z - gears.pitch_height(P.MODULE, P.Z_PINION, P.Z_GEAR) - P.WEB
     solid += bd.Pos(P.MOTOR_X, P.SHAFT_Y, (P.BELL_TOP + heel + 1) / 2) * bd.Cylinder(P.PINION_HUB_R, heel + 1 - P.BELL_TOP)
-    return solid - bd.Pos(P.MOTOR_X, P.SHAFT_Y, P.SHAFT_Z) * bd.Cylinder(P.PINION_BORE_R, P.SHAFT_Z)
+    return solid - motor_shaft()
 
 
-PARTS = {f.__name__: f for f in (ring, bar, gear_ring, gear_bar, pinion)}
+def motor_shaft():
+    """The motor's own 2 mm shaft, long enough to carry the pinion, with a flat that drives it."""
+    r = P.MOTOR_SHAFT_D / 2
+    z0 = P.MOTOR_Z - P.MOTOR_BASE
+    rod_z = bd.Pos(P.MOTOR_X, P.SHAFT_Y, (z0 + P.PINION_TOP_Z) / 2) * bd.Cylinder(r, P.PINION_TOP_Z - z0)
+    flat = bd.Pos(P.MOTOR_X + r + P.SHAFT_FLAT, P.SHAFT_Y, P.BELL_TOP + P.SHAFT_Z / 2) * bd.Box(2 * r, 2 * r, P.SHAFT_Z)
+    return rod_z - flat
+
+
+PARTS = {f.__name__: f for f in (ring, bar, gear_ring, gear_bar, pinion, motor_shaft)}

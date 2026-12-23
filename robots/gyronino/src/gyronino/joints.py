@@ -6,6 +6,7 @@ from robot.cad.holes import hole_tool
 
 from . import params as P
 
+ROTOR = "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
 DOWN, UP, LEFT, RIGHT, BACK = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, -1, 0)
 
 
@@ -21,6 +22,7 @@ class Screw:
     into: str            # part that holds the thread
     insert: bool = True  # brass insert in a print; False: tapped metal
     why: str = ""        # reason when the screw is off the usual pattern
+    bench: str = ""      # set when the joint is closed on the bench, before the part goes in the robot
     cbore: float | None = None
 
     @property
@@ -78,7 +80,7 @@ def floor():
 
 def arms():
     y = P.DEPTH + P.FLANGE_T
-    out = [Screw(f"s_arm{i}", (x, y, z), BACK, "M2x6", "button", "arm_r", P.FLANGE_T, "body") for i, (x, z) in enumerate(P.ARM_BOLTS)]
+    out = [Screw(f"s_arm{i}", (x, y, z), BACK, "M2x8", "button", "arm_r", P.FLANGE_T, "body") for i, (x, z) in enumerate(P.ARM_BOLTS)]
     out += [Screw(f"s_foot_l{i}", (P.X_L, y, z), RIGHT, "M2x8", "csk", "body", P.ARM_L_T, "foot_l") for i, (y, z) in enumerate(P.FOOT_L_BOLTS)]
     ends = (("s_shaft_r", P.ARM_R_X + P.ARM_T, LEFT, "arm_r", 0.0), ("s_shaft_l", P.X_L, RIGHT, "body", P.M3_K))
     return out + [Screw(i, (x, P.SHAFT_Y, P.SHAFT_Z), d, "M3x8", "cap", part, cb + P.SCREW_FLOOR, "shaft", insert=False, cbore=cb,
@@ -90,11 +92,8 @@ def weapons():
     out = []
     for i in range(P.HUB_BOLTS):
         dy, dz = _polar(P.HUB_BOLT_R, 360 / P.HUB_BOLTS * i + P.RING_PHASE)
-        out.append(Screw(f"s_ring{i}", (P.RING_X + P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), LEFT, "M2x6", "csk", "ring", P.SHEET, "gear_ring"))
-        out.append(Screw(f"s_bar{i}", (P.BAR_X - P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), RIGHT, "M2x6", "csk", "bar", P.SHEET, "gear_bar"))
-        dx, dy = _polar(P.BELL_BOLT_R, 360 / P.HUB_BOLTS * i)
-        out.append(Screw(f"s_pinion{i}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.BELL_TOP + P.PINION_GRIP), DOWN, "M2x4", "button", "pinion",
-                         P.PINION_GRIP, "motor_bell", insert=False))
+        out.append(Screw(f"s_ring{i}", (P.RING_X + P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), LEFT, "M2x6", "csk", "ring", P.SHEET, "gear_ring", bench=ROTOR))
+        out.append(Screw(f"s_bar{i}", (P.BAR_X - P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), RIGHT, "M2x6", "csk", "bar", P.SHEET, "gear_bar", bench=ROTOR))
     return out
 
 
@@ -142,11 +141,14 @@ def spec():
     for s in all_screws():
         _, rec = _tool(s, "head")
         extra = {"reason": s.why} if s.why else {}
+        if s.bench:
+            extra["waive"] = {"fastener.access": s.bench, "tool_access.driver": s.bench}
         key = {"M2": "hex1.3" if s.head != "cap" else "hex1.5", "M3": "hex2.5"}[s.size[:2]]
         fasteners.append(rec.to_spec(s.id, through=[s.clamps], threads_into=insert_id(s) if s.insert else s.into, tool=key,
                                      material="steel", removable=True, **extra))
         if s.insert:
             mid = [f + a * P.INSERT_L / 2 for f, a in zip(s.face, s.axis)]
             inserts.append((insert_id(s), s.into, mid, s.axis))
-        links.setdefault((s.clamps, s.into), []).append(s)
+        else:
+            links.setdefault((s.clamps, s.into), []).append(s)
     return fasteners, inserts, links

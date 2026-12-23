@@ -31,9 +31,9 @@
    "color": "#e9ece6",
    "label": "white body: two pods round an open bay with the left arm, printed on its left side",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -58,9 +58,9 @@
    "color": "#e9ece6",
    "label": "right arm: gusset from the front of the box to the shaft, hooked over its top edge",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -85,9 +85,9 @@
    "color": "#e0713a",
    "label": "orange end plate: closes the right pod",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -112,9 +112,9 @@
    "color": "#e0713a",
    "label": "orange rear plate on the cut rear corner",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -129,7 +129,6 @@
     }
    },
    "print_orientation": "+z",
-   "print_tilt_ok": true,
    "rotates_with": "fixed"
   },
   {
@@ -140,9 +139,9 @@
    "color": "#e9ece6",
    "label": "floor plate: carries motor, housing and right foot, slides on two rear pads",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -167,9 +166,9 @@
    "color": "#e0713a",
    "label": "orange bridge over the motor: holds the middle of the shaft between the two gears",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -194,9 +193,9 @@
    "color": "#bfe6cf",
    "label": "two horns: with the ring they carry the robot when it is upside down",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -221,9 +220,9 @@
    "color": "#1f4e8c",
    "label": "right foot",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -248,9 +247,9 @@
    "color": "#1f4e8c",
    "label": "left foot",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -275,9 +274,9 @@
    "color": "#b9bec4",
    "label": "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    68.0,
+    46.0
    ],
    "rot": [
     0,
@@ -334,9 +333,9 @@
    "color": "#b9bec4",
    "label": "bar weapon: claw at one end, fishtail at the other, one 3 mm sheet",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    68.0,
+    46.0
    ],
    "rot": [
     0,
@@ -410,6 +409,7 @@
     }
    },
    "print_orientation": "-x",
+   "parent": "ring",
    "rotates_with": "ring"
   },
   {
@@ -437,6 +437,7 @@
     }
    },
    "print_orientation": "+x",
+   "parent": "bar",
    "rotates_with": "bar"
   },
   {
@@ -445,7 +446,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#24262a",
-   "label": "bevel pinion 14T on the motor bell",
+   "label": "bevel pinion 14T on the motor shaft",
    "at": [
     0,
     0,
@@ -453,7 +454,7 @@
    ],
    "rot": [
     0,
-    0,
+    90,
     0
    ],
    "shape": {
@@ -464,6 +465,7 @@
     }
    },
    "print_orientation": "+z",
+   "parent": "motor_bell",
    "rotates_with": "motor_bell"
   },
   {
@@ -474,9 +476,9 @@
    "color": "#b9bec4",
    "label": "5 mm silver steel cross shaft, stands still, M3 tapped in both ends",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -505,9 +507,9 @@
    "color": "#777777",
    "label": "MR85ZZ 5x8x2.5",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -532,9 +534,9 @@
    "color": "#777777",
    "label": "MR85ZZ 5x8x2.5",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -559,9 +561,9 @@
    "color": "#777777",
    "label": "MR85ZZ 5x8x2.5",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -586,9 +588,9 @@
    "color": "#777777",
    "label": "MR85ZZ 5x8x2.5",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -613,9 +615,9 @@
    "color": "#b9bec4",
    "label": "spacer tube 5 x 6.4 on the shaft",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -639,9 +641,9 @@
    "color": "#b9bec4",
    "label": "spacer tube 5 x 6.4 on the shaft",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -665,9 +667,9 @@
    "color": "#b9bec4",
    "label": "spacer tube 5 x 6.4 on the shaft",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -691,9 +693,9 @@
    "color": "#b9bec4",
    "label": "spacer tube 5 x 6.4 on the shaft",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -717,9 +719,9 @@
    "color": "#b9bec4",
    "label": "spacer tube 5 x 6.4 on the shaft",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -743,9 +745,9 @@
    "color": "#b9bec4",
    "label": "spacer tube 5 x 6.4 on the shaft",
    "at": [
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
     0,
@@ -817,36 +819,43 @@
   {
    "id": "motor_shaft",
    "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b9bec4",
+   "label": "the motor's own 2 mm shaft, long version with a flat",
    "at": [
-    -15.619585439184567,
-    68.0,
-    14.25
-   ],
-   "rot": [
     0,
     0,
     0
    ],
-   "label": "the motor's own 2 mm shaft",
-   "rotates_with": "motor_bell",
-   "shaft_of": "motor",
-   "material": "steel",
-   "process": "cots",
-   "stock": "2 mm rod",
+   "rot": [
+    0,
+    90,
+    0
+   ],
    "shape": {
-    "type": "cylinder",
-    "radius": 1.0,
-    "height": 18.5
-   }
+    "type": "model",
+    "file": "src/build_gyronino.py",
+    "params": {
+     "part": "motor_shaft"
+    }
+   },
+   "stock": "2 mm silver steel rod",
+   "shaft_of": "motor",
+   "secondary_ops": [
+    "flat"
+   ],
+   "parent": "motor_bell",
+   "rotates_with": "motor_bell"
   },
   {
    "id": "battery",
    "kind": "battery",
    "catalog": "lipo_2s_350",
    "at": [
-    -28.0,
+    -30.5,
     11.5,
-    12.8
+    12.399999999999999
    ],
    "rot": [
     0,
@@ -854,19 +863,19 @@
     0
    ],
    "label": "2S 350 mAh pack, lengthwise in the bottom of the box",
-   "retained": "velcro"
+   "retained": "strap"
   },
   {
    "id": "weapon_esc",
    "kind": "esc",
    "catalog": "bbb_brushless_esc_20a",
    "at": [
-    -16.0,
-    20.0,
-    29.0
+    -20.0,
+    30.1,
+    22.0
    ],
    "rot": [
-    0,
+    90,
     0,
     0
    ],
@@ -878,13 +887,13 @@
    "kind": "receiver",
    "catalog": "bbb_malenki_nano",
    "at": [
-    -14.0,
-    19.0,
-    23.0
+    -15.0,
+    8.905953400360422,
+    27.045162862207157
    ],
    "rot": [
-    0,
-    0,
+    50.9061,
+    0.0,
     0
    ],
    "label": "Malenki Nano, used as the receiver",
@@ -1051,7 +1060,7 @@
    "catalog": "heatset_m2_4",
    "at": [
     -28.0,
-    12.0,
+    27.0,
     7.0
    ],
    "rot": [
@@ -1067,8 +1076,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -28.0,
-    28.0,
+    -6.0,
+    6.5,
     7.0
    ],
    "rot": [
@@ -1084,8 +1093,8 @@
    "kind": "insert",
    "catalog": "heatset_m2_4",
    "at": [
-    -2.0,
-    28.0,
+    -3.0,
+    27.5,
     7.0
    ],
    "rot": [
@@ -1306,8 +1315,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -3.5,
-    76.08135653875881,
-    48.94137323260075
+    8.081356538758811,
+    2.9413732326007533
    ],
    "rot": [
     -0.0,
@@ -1315,7 +1324,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "ring"
+   "rotates_with": "ring",
+   "parent": "ring"
   },
   {
    "id": "i_bar0",
@@ -1323,8 +1333,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -34.23917087836914,
-    76.08135653875881,
-    48.94137323260075
+    8.081356538758811,
+    2.9413732326007533
    ],
    "rot": [
     -0.0,
@@ -1332,7 +1342,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "bar"
+   "rotates_with": "bar",
+   "parent": "bar"
   },
   {
    "id": "i_ring1",
@@ -1340,8 +1351,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -3.5,
-    65.05862676739925,
-    54.08135653875881
+    -2.9413732326007533,
+    8.081356538758811
    ],
    "rot": [
     -0.0,
@@ -1349,7 +1360,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "ring"
+   "rotates_with": "ring",
+   "parent": "ring"
   },
   {
    "id": "i_bar1",
@@ -1357,8 +1369,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -34.23917087836914,
-    65.05862676739925,
-    54.08135653875881
+    -2.9413732326007533,
+    8.081356538758811
    ],
    "rot": [
     -0.0,
@@ -1366,7 +1378,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "bar"
+   "rotates_with": "bar",
+   "parent": "bar"
   },
   {
    "id": "i_ring2",
@@ -1374,8 +1387,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -3.5,
-    59.91864346124119,
-    43.05862676739925
+    -8.081356538758811,
+    -2.9413732326007533
    ],
    "rot": [
     -0.0,
@@ -1383,7 +1396,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "ring"
+   "rotates_with": "ring",
+   "parent": "ring"
   },
   {
    "id": "i_bar2",
@@ -1391,8 +1405,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -34.23917087836914,
-    59.91864346124119,
-    43.05862676739925
+    -8.081356538758811,
+    -2.9413732326007533
    ],
    "rot": [
     -0.0,
@@ -1400,7 +1414,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "bar"
+   "rotates_with": "bar",
+   "parent": "bar"
   },
   {
    "id": "i_ring3",
@@ -1408,8 +1423,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -3.5,
-    70.94137323260075,
-    37.91864346124119
+    2.9413732326007533,
+    -8.081356538758811
    ],
    "rot": [
     -0.0,
@@ -1417,7 +1432,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "ring"
+   "rotates_with": "ring",
+   "parent": "ring"
   },
   {
    "id": "i_bar3",
@@ -1425,8 +1441,8 @@
    "catalog": "heatset_m2_4",
    "at": [
     -34.23917087836914,
-    70.94137323260075,
-    37.91864346124119
+    2.9413732326007533,
+    -8.081356538758811
    ],
    "rot": [
     -0.0,
@@ -1434,7 +1450,8 @@
     0
    ],
    "label": "M2 insert",
-   "rotates_with": "bar"
+   "rotates_with": "bar",
+   "parent": "bar"
   },
   {
    "id": "i_switch0",
@@ -1765,7 +1782,7 @@
    "designation": "M2x6",
    "at": [
     -28.0,
-    12.0,
+    27.0,
     2.0
    ],
    "dir": [
@@ -1802,8 +1819,8 @@
    "id": "s_floor1",
    "designation": "M2x6",
    "at": [
-    -28.0,
-    28.0,
+    -6.0,
+    6.5,
     2.0
    ],
    "dir": [
@@ -1840,8 +1857,8 @@
    "id": "s_floor2",
    "designation": "M2x6",
    "at": [
-    -2.0,
-    28.0,
+    -3.0,
+    27.5,
     2.0
    ],
    "dir": [
@@ -2294,7 +2311,7 @@
   },
   {
    "id": "s_arm0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     13.5,
     37.4,
@@ -2312,7 +2329,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2330,7 +2347,7 @@
   },
   {
    "id": "s_arm1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     13.5,
     37.4,
@@ -2348,7 +2365,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2366,7 +2383,7 @@
   },
   {
    "id": "s_arm2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     18.5,
     37.4,
@@ -2384,7 +2401,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2586,7 +2603,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_bar0",
@@ -2624,43 +2645,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_pinion0",
-   "designation": "M2x4",
-   "at": [
-    -11.1196,
-    68.0,
-    25.1
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "pinion"
-   ],
-   "threads_into": "motor_bell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "head",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_ring1",
@@ -2698,7 +2687,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_bar1",
@@ -2736,43 +2729,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_pinion1",
-   "designation": "M2x4",
-   "at": [
-    -15.6196,
-    72.5,
-    25.1
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "pinion"
-   ],
-   "threads_into": "motor_bell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "head",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_ring2",
@@ -2810,7 +2771,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_bar2",
@@ -2848,43 +2813,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_pinion2",
-   "designation": "M2x4",
-   "at": [
-    -20.1196,
-    68.0,
-    25.1
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "pinion"
-   ],
-   "threads_into": "motor_bell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "head",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_ring3",
@@ -2922,7 +2855,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_bar3",
@@ -2960,43 +2897,11 @@
    },
    "tool": "hex1.3",
    "material": "steel",
-   "removable": true
-  },
-  {
-   "id": "s_pinion3",
-   "designation": "M2x4",
-   "at": [
-    -15.6196,
-    63.5,
-    25.1
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "pinion"
-   ],
-   "threads_into": "motor_bell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 4.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "head",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.6
-   },
-   "tool": "hex1.3",
-   "material": "steel",
-   "removable": true
+   "removable": true,
+   "waive": {
+    "fastener.access": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open",
+    "tool_access.driver": "the sheet is screwed to its gear on the bench, before the rotor goes on the shaft; off the robot the head is in the open"
+   }
   },
   {
    "id": "s_switch0",
@@ -3073,58 +2978,10 @@
  ],
  "connections": [
   {
-   "a": "end_plate",
-   "b": "body",
-   "method": "screw",
-   "reason": "4x M2x6 button screws clamp end_plate to body"
-  },
-  {
-   "a": "rear_plate",
-   "b": "body",
-   "method": "screw",
-   "reason": "2x M2x6 button screws clamp rear_plate to body"
-  },
-  {
-   "a": "horns",
-   "b": "body",
-   "method": "screw",
-   "reason": "2x M2x6 button screws clamp horns to body"
-  },
-  {
-   "a": "floor",
-   "b": "body",
-   "method": "screw",
-   "reason": "4x M2x6 csk screws clamp floor to body"
-  },
-  {
    "a": "floor",
    "b": "motor",
    "method": "screw",
    "reason": "4x M2x5 csk screws clamp floor to motor"
-  },
-  {
-   "a": "floor",
-   "b": "housing",
-   "method": "screw",
-   "reason": "4x M2x6 csk screws clamp floor to housing"
-  },
-  {
-   "a": "floor",
-   "b": "foot_r",
-   "method": "screw",
-   "reason": "2x M2x6 csk screws clamp floor to foot_r"
-  },
-  {
-   "a": "arm_r",
-   "b": "body",
-   "method": "screw",
-   "reason": "3x M2x6 button screws clamp arm_r to body"
-  },
-  {
-   "a": "body",
-   "b": "foot_l",
-   "method": "screw",
-   "reason": "2x M2x8 csk screws clamp body to foot_l"
   },
   {
    "a": "arm_r",
@@ -3137,30 +2994,6 @@
    "b": "shaft",
    "method": "screw",
    "reason": "1x M3x8 cap screws clamp body to shaft"
-  },
-  {
-   "a": "ring",
-   "b": "gear_ring",
-   "method": "screw",
-   "reason": "4x M2x6 csk screws clamp ring to gear_ring"
-  },
-  {
-   "a": "bar",
-   "b": "gear_bar",
-   "method": "screw",
-   "reason": "4x M2x6 csk screws clamp bar to gear_bar"
-  },
-  {
-   "a": "pinion",
-   "b": "motor_bell",
-   "method": "screw",
-   "reason": "4x M2x4 button screws clamp pinion to motor_bell"
-  },
-  {
-   "a": "switch",
-   "b": "body",
-   "method": "screw",
-   "reason": "2x M2x5 button screws clamp switch to body"
   },
   {
    "a": "i_end0",
@@ -3505,7 +3338,7 @@
    "a": "motor_shaft",
    "b": "motor_bell",
    "method": "press_fit",
-   "reason": "the motor's own shaft, pressed in its bell with a circlip below",
+   "reason": "the motor's own shaft, pressed in its bell with a circlip below the base",
    "interference_mm": 0.05,
    "mechanical_key": true
   },
@@ -3514,6 +3347,14 @@
    "b": "motor",
    "method": "shaft",
    "reason": "the motor's own shaft in its two internal bearings, circlip at the base"
+  },
+  {
+   "a": "pinion",
+   "b": "motor_shaft",
+   "method": "press_fit",
+   "reason": "pinion pressed on the flat of the motor shaft, down on the bell: the flat carries the torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
   },
   {
    "a": "battery",

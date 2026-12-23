@@ -20,6 +20,7 @@ FACE, WEB = 5.0, 2.0                 # tooth length along the cone, solid web be
 SHAFT_D = 5.0                        # [part] MR85ZZ bore
 BRG_OD, BRG_W = 8.0, 2.5             # [part] MR85ZZ
 BRG = "MR85ZZ 5x8x2.5"
+MOTOR_SHAFT_D = 2.0                  # [part] bbb_be1806
 
 GEAR_R, PINION_R = MODULE * Z_GEAR / 2, MODULE * Z_PINION / 2
 GEAR_HEEL = gears.pitch_height(MODULE, Z_GEAR, Z_PINION)              # tooth root plane at the heel, from the crossing point
@@ -57,12 +58,12 @@ FLANGE_T, FLANGE_X1 = 3.4, 21.0      # right arm root flange on the front of the
 # ---------------------------------------------------------------- floor, motor, housing
 FLOOR_Z, FLOOR_T = 2.0, 3.0          # floor plate; it rides on the feet tips and two rear skids
 FLOOR_X = (SLOT_X[1] + 0.5, 5.0)     # beside the bar slot; under the ring the plate stays low
+FLOOR_X1 = -4.2                      # the plate narrows ahead of the right foot root
 FLOOR_Y1 = SHAFT_Y + 21.0
 SKID_X, SKID = (-29.0, 17.0), 6.0    # two pads under the rear of the box
 MOTOR_L, MOTOR_BASE = 18.5, 9.25     # [part] bbb_be1806: base face to bell cap, base to its own origin
 MOTOR_BASE_R, BELL_R = 9.5, 11.5     # [part]
 MOTOR_BOLTS = ((6.0, 0.0), (8.0, 90.0))            # [part] M2 base taps: radius, angle (two each, 180 deg apart)
-BELL_BOLT_R = 4.5                    # [part] 4x M2 on 9 mm in the bell cap
 MOTOR_Z = FLOOR_Z + FLOOR_T + MOTOR_BASE
 BELL_TOP = MOTOR_Z - MOTOR_BASE + MOTOR_L
 LEG_Y = (BELL_R + RUB + 0.3, 20.5)   # housing legs, measured from the shaft, either side of the bell
@@ -86,22 +87,22 @@ INSERT_L, INSERT_BOSS_R = 4.0, 3.6   # [part] M2 x 4 heat-set insert and the bos
 # ---------------------------------------------------------------- where the screws go
 REAR_SCREW_X = (X_L + 8.0, X_R - 9.0)
 HORN_BASE, HORN_BOLT = 2.0, 3.6
-FLOOR_BOLTS = ((-28.0, 12.0), (-28.0, 28.0), (-2.0, 28.0), (17.0, 14.0))
+FLOOR_BOLTS = ((-28.0, 27.0), (-6.0, 6.5), (-3.0, 27.5), (17.0, 14.0))
 HOUSE_BASE_X, HOUSE_BASE_H, HOUSE_BOLT = 10.0, 17.0, 6.0             # half width and height of the wide foot of the housing
 FOOT_R_BOLTS = (56.0, 68.0)
 ARM_BOLTS = ((13.5, 10.5), (13.5, 31.5), (18.5, 21.0))
 FOOT_L_BOLTS = ((40.0, 9.0), (49.0, 9.0))
-PINION_GRIP = 1.6
 SWITCH_AT, SWITCH_BOLT = (13.0, 20.0), 7.5                           # [part] ears on 15 mm
 SWITCH_FLANGE, SWITCH_FLANGE_Z = 0.5, 1.75                            # [part] flange thickness, its underside above the origin
-SWITCH_BODY = (11.2, 6.4)                                            # [part] body + 0.3 all round
+SWITCH_BODY, SWITCH_DEPTH = (11.2, 6.4), 6.0                                            # [part] body + 0.3 all round
 SWITCH_TOP = Z1 + SWITCH_FLANGE
 
 # ---------------------------------------------------------------- small details
 BACKLASH, SLIDE = 0.2, 0.05
 SPOKE_W, LUG_W = 4.0, 5.0            # [photo]
 SPACER_R = 3.2                       # 5 x 6.4 tube: rides the MR85 inner race, clear of its shield
-PINION_HUB_R, PINION_BORE_R = 7.0, 1.6
+PINION_HUB_R, SHAFT_FLAT = 5.0, 0.6  # flat of the motor shaft, from its axis
+PINION_TOP_Z = SHAFT_Z - GEAR_R * _TOE
 PINION_TOP = SHAFT_Z - GEAR_R * _TOE + MODULE                        # clear space the pinion needs under the shaft
 HOUSE_WINDOW, HOUSE_SPOKE = (5.5, 14.0), 5.0
 LIP, LIP_T = 6.0, 2.0                # right arm hooks over the top edge of the box: locates it, takes the up load
@@ -110,7 +111,13 @@ MOTOR_HUB_R = 3.0                    # [part] relief for the shaft end and circl
 FLOOR_WINDOWS = (((-22.0, -8.0), (6.0, 26.0)), ((-22.0, -8.0), (38.0, 45.0)))
 
 # ---------------------------------------------------------------- bought parts in the box (their own origins)
-MOTOR_SHAFT_D = 2.0                  # [part]
-BATTERY_AT = (-28.0, 11.5, Z0 + WALL + 6.0)                          # [part] 36 x 17 x 11
-RX_AT = (-14.0, 19.0, 23.0)          # [part] 32 x 19 x 2.5
-ESC_AT = (-16.0, 20.0, 29.0)         # [part] 23 x 12 x 4
+BATTERY_AT = (-30.5, 11.5, Z0 + WALL + 5.6)                          # [part] 36 x 17 x 11, on the box floor
+ESC_AT = (-20.0, DEPTH - WALL - 2.1, 22.0)                           # [part] 23 x 12 x 4, flat on the front wall
+RX_X, RX_HALF = -15.0, 1.25          # [part] Malenki 32 x 19 x 2.5, flat under the rear chamfer
+
+
+def origin(part):
+    """World point a part is drawn from: on the axis for what turns, the world origin for what stands still."""
+    if part in ("ring", "bar", "gear_ring", "gear_bar"):
+        return (0.0, SHAFT_Y, SHAFT_Z)
+    return (MOTOR_X, SHAFT_Y, MOTOR_Z) if part in ("pinion", "motor_shaft") else (0.0, 0.0, 0.0)

@@ -52,7 +52,7 @@ def body():
     shaft = rod(P.SHAFT_D / 2, P.SHAFT_X[0], 0, P.SHAFT_Y, P.SHAFT_Z)
     sx, sy = P.SWITCH_AT
     w, d = P.SWITCH_BODY
-    switch = block((sx - w / 2, sx + w / 2), (sy - d / 2, sy + d / 2), (P.Z1 - P.WALL - 1, BIG))
+    switch = block((sx - w / 2, sx + w / 2), (sy - d / 2, sy + d / 2), (P.Z1 - P.SWITCH_DEPTH, BIG))
     leads = block(P.LEADS_X, (P.DEPTH - P.WALL - 1, P.DEPTH + 1), P.LEADS_Z)
     return shell + arm + tip - shaft - switch - leads
 
@@ -80,7 +80,7 @@ def rear_plate():
 def floor():
     z = (P.FLOOR_Z, P.FLOOR_Z + P.FLOOR_T)
     x0, x1 = P.FLOOR_X
-    plate = block((x0, x1), (0, P.FLOOR_Y1), z) + block((x0, P.X_R - P.WALL), (0, P.DEPTH), z)
+    plate = block((x0, P.FLOOR_X1), (0, P.FLOOR_Y1), z) + block((x0, x1), (0, P.FOOT_R_Y[1]), z) + block((x0, P.X_R - P.WALL), (0, P.DEPTH), z)
     for x in P.SKID_X:
         plate += block((x - P.SKID / 2, x + P.SKID / 2), (0, P.SKID), (0, P.FLOOR_Z))
     hub = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(P.MOTOR_HUB_R, BIG)
