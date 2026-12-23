@@ -1,4 +1,6 @@
 """Rounds the inside corners of printed parts."""
+import os
+
 import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.collections import IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher as EdgeFaces
@@ -46,6 +48,22 @@ GROW = 2 ** 0.5 - 1                     # a square corner clears a round of radi
 REFUSED = []                            # inside corners the kernel would not round, for inspection
 
 
+def _survives(body, r, edges):
+    """Try the fillet in a child process first: on some corner sets the kernel does not refuse, it crashes."""
+    pid = os.fork()
+    if pid == 0:
+        code = 1
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
+            out = body.fillet(r, edges)
+            code = 0 if out.is_valid and len(out.solids()) == 1 else 1
+        except Exception:  # noqa: BLE001 - kernel refusal
+            pass
+        finally:
+            os._exit(code)
+    return os.waitpid(pid, 0)[1] == 0
+
+
 def round_inside(solid, r, clear=()):
     """Fillet every inside corner at r, except those a body of `clear` sits in. A set the kernel refuses is halved and
     tried again (method of robots/nightwish)."""
@@ -53,20 +71,19 @@ def round_inside(solid, r, clear=()):
         return tuple(edge @ 0.5)
 
     def run(body, keys):
-        now = [e for e in body.edges() if any(abs(bd.Vector(*key(e)) - bd.Vector(*k)) < EPS for k in keys)]
+        now = [e for e in body.edges() if any(e.distance_to(bd.Vector(*k)) < EPS / 4 for k in keys)]
         if not now:
             return body
-        try:
-            out = body.fillet(r, now)
-            if out.is_valid and len(out.solids()) == 1:
-                return out.solids()[0]
-        except Exception:  # noqa: BLE001 - kernel refusal: split the set
-            pass
+        if _survives(body, r, now):
+            return body.fillet(r, now).solids()[0]
         if len(keys) == 1:
             REFUSED.append(keys[0])
             return body
         half = len(keys) // 2
         return run(run(body, keys[:half]), keys[half:])
 
-    free = [key(e) for e, _, _ in _corner_edges(solid, _probe(solid)) if not any(e.distance_to(c) < GROW * r for c in clear)]
-    return run(solid, free)
+    for upright in (True, False):       # wall corners first, then along the floors: the kernel copes better that way round
+        free = [key(e) for e, _, _ in _corner_edges(solid, _probe(solid))
+                if (abs((e % 0.5).Z) > 1 - EPS) == upright and not any(e.distance_to(c) < GROW * r for c in clear)]
+        solid = run(solid, free)
+    return solid

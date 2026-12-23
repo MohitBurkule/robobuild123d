@@ -64,5 +64,5 @@ def insert_bore(f):
 
     d = bd.Vector(*f["axis"])
     r = tool(f)[1].hole["insert_d"] / 2
-    length = float(f["size"].split("x")[1]) - f["grip"] + P.BORE_PAST
+    length = max(P.BORE_MIN, float(f["size"].split("x")[1]) - f["grip"] + P.BORE_PAST)
     return bd.Plane(origin=bd.Vector(*f["at"]) + d * (f["grip"] + length / 2), z_dir=d) * rounded_end(bd.Cylinder(r, length))

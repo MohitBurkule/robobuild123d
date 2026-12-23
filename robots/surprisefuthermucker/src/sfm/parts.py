@@ -50,7 +50,7 @@ def bought():
     turned = lambda s: (s[1], s[0], s[2])
     out = [box((s * P.MOTOR_X, y), motor, -P.MOTOR_HALF_H) for s in (1, -1) for y in (P.WHEEL_YF, P.WHEEL_YR)]
     low = P.Z_FLOOR + P.FIT / 2
-    return [b.solid() for b in [*out, box(P.BAT_AT, turned(P.BAT_SIZE), low), box(P.RX_AT, turned(P.RX_SIZE), P.RX_FLOOR + P.FIT / 2)]]
+    return [b.solid() for b in [*out, box(P.BAT_AT, turned(P.BAT_SIZE), low), box(P.RX_AT, (P.RX_SIZE[1] - 2 * P.FILLET, P.RX_SIZE[0], P.RX_SIZE[2]), low)]]
 
 
 def upright(part, limits=None):
@@ -73,10 +73,12 @@ def pod_outline():
 def body():
     """Pods, spine and bulges, solid."""
     pod = prism(pod_outline(), P.Z_BOT, P.Z_TOP)
-    bulge = prism([(P.POD_X1 - 1, -P.BULGE_Y1), (P.POD_X1, -P.BULGE_Y1), (P.BULGE_X, -P.BULGE_Y0), (P.BULGE_X, P.BULGE_Y0),
-                   (P.POD_X1, P.BULGE_Y1), (P.POD_X1 - 1, P.BULGE_Y1)], P.Z_BOT, P.LID_BOT)
-    top = bulge.faces().sort_by(bd.Axis.Z)[-1]
-    bulge = bd.chamfer(top.edges().filter_by(lambda e: e.center().X > P.POD_X1 + EPS), P.BULGE_EDGE)
+    x0, x1 = P.POD_X1 - 1, P.BULGE_X
+    bulge = prism([(x0, -P.BULGE_Y1), (P.POD_X1, -P.BULGE_Y1), (x1, -P.BULGE_Y0), (x1, P.BULGE_Y0), (P.POD_X1, P.BULGE_Y1), (x0, P.BULGE_Y1)],
+                  P.Z_BOT, P.LID_BOT)
+    slope = bd.Plane.XZ * bd.make_face(bd.Polyline((x0, P.Z_BOT), (x1, P.Z_BOT), (x1, P.LID_BOT - x1 + P.POD_X1), (P.POD_X1, P.LID_BOT),
+                                                   (x0, P.LID_BOT), close=True))
+    bulge &= bd.extrude(slope, P.BULGE_Y1, both=True)          # its top slopes from the lid's edge down to the outer face
     pod = bd.chamfer(pod.edges().filter_by(lambda e: e.center().Y > P.FRONT_Y_IN + EPS and e.center().Z > P.Z_TOP - EPS
                                            and e.center().X < P.POD_X1 - EPS), P.FRONT_EDGE)
     foot = span(P.ARM_X0, P.POD_X0 + EPS, P.SPINE_FRONT_Y - EPS, P.FRONT_Y_IN, P.Z_BOT, P.ARM_FOOT_Z)
@@ -110,25 +112,22 @@ def rounded(box, axis, r=P.FILLET, side=None):
     return bd.fillet(edges if side is None else edges.group_by(side[0])[side[1]], r)
 
 
-def lead_chute():
-    """(y, z) outline of the way down for the phase leads: a slot under the motor's base rim, then straight down to the lane."""
-    a, half, lo, hi = P.rad(P.LEAD_DEG), P.LEAD_SPREAD, P.BELL_R, P.BELL_R + 2 * P.LEAD_R
+def motor_room():
+    """Round room for the motor in the arm's inner face, with the groove for its leads: out under the base rim, then straight
+    down to the wire lane."""
+    a, half, r = P.rad(P.LEAD_DEG), P.LEAD_SPREAD, P.BELL_R + 2 * P.LEAD_R
     at = lambda r, t: (P.AXIS_Y - r * math.sin(a) - t * math.cos(a), P.AXIS_Z - r * math.cos(a) + t * math.sin(a))
-    front, back = at(hi, -half), at(hi, half)
-    z = P.LANE_Z[0] + P.FILLET
-    return [at(lo, half), at(lo, -half), front, (front[0], z), (back[0], z), back]
+    front, back = at(r, -half), at(r, half)
+    low = P.LANE_Z[0] + P.FILLET
+    groove = [at(0, half), at(0, -half), front, (front[0], low), (back[0], low), back]
+    room = side_profile(groove, P.ARM_X0 - 1, P.MOTOR_BASE_X) + rod_x(P.BELL_R + P.BELL_GAP, P.ARM_X0 - 1, P.MOTOR_BASE_X, P.AXIS_Y, P.AXIS_Z)
+    return bd.fillet(room.faces().sort_by(bd.Axis.X)[-1].edges(), P.COVE), back[0]
 
 
 def arm_r():
-    """Motor arm: the three phase leads leave the motor down and back, drop through the arm and turn into the pod."""
-    chute = lead_chute()
-    x0, x1 = P.LEAD_X - P.LEAD_R, P.LEAD_X + P.LEAD_R
-    cut = side_profile(chute, P.ARM_X0 - 1, x1)
-    cut = bd.fillet(cut.faces().sort_by(bd.Axis.X)[-1].edges(), P.COVE) - span(P.ARM_X0 - 2, x0, -P.FAR, P.FAR, -P.FAR, chute[2][1])
-    cut += sunk(span(x0, P.ARM_X1 + 2, chute[4][0], P.LANE_Y1, *P.LANE_Z))
-    cut += wire_lane(P.LANE_R_Y0)
-    room = rod_x(P.BELL_R + P.BELL_GAP, P.ARM_X0 - 1, P.MOTOR_BASE_X, P.AXIS_Y, P.AXIS_Z)
-    cut += bd.fillet(room.faces().sort_by(bd.Axis.X)[-1].edges(), P.COVE)
+    """Motor arm: the three phase leads leave the motor down and back, drop down a groove and turn into the pod."""
+    room, y0 = motor_room()
+    cut = room + sunk(span(P.LEAD_X - P.LEAD_R, P.ARM_X1 + 2, y0, P.LANE_Y1, *P.LANE_Z)) + wire_lane(P.LANE_R_Y0, "motor")
     return drill(rounded_inside(arm() - cut), "arm_r", hosts=inserts("ins_arm_r"))
 
 
@@ -137,16 +136,17 @@ def sunk(box):
     return bd.fillet([e for g in box.edges().group_by(bd.Axis.X)[:-1] for e in g], P.COVE)
 
 
-def wire_lane(y0):
-    """Groove for motor leads in the arm's outer face, inside corners rounded."""
-    return sunk(span(P.LANE_X, P.ARM_X1 + 2, y0, P.LANE_Y1, *P.LANE_Z))
+def wire_lane(y0, *low):
+    """Groove for leads in the arm's outer face, deeper at the `low` places."""
+    lane = span(P.LANE_X, P.ARM_X1 + 2, y0, P.LANE_Y1, *P.LANE_Z)
+    return sunk(sum_of([lane, *[span(P.LANE_X, P.ARM_X1 + 2, *P.LANE_LOW_Y[n], P.LANE_LOW_Z, P.LANE_Z[1]) for n in low]]).clean())
 
 
 def arm_l():
     x, at = -P.BEARING_X, (P.AXIS_Y, P.AXIS_Z)
     a = arm() - rod_x(P.BEARING_RELIEF_R, 0, x + P.BEARING_RELIEF, *at) - rod_x(P.BEARING_OD / 2, 0, x + P.BEARING_W, *at)
     a -= rod_x(P.BEARING_LIP_R, 0, P.FAR, *at)
-    a -= wire_lane(P.SPINE_FRONT_Y - 2) + sunk(span(P.LANE_X, P.ARM_X1 + 2, *P.LANE_LOW_Y, P.LANE_LOW_Z, P.LANE_Z[1]))
+    a -= wire_lane(P.SPINE_FRONT_Y - 2, "battery", "motor")
     return drill(bd.mirror(rounded_inside(a), bd.Plane.YZ), "arm_l", hosts=inserts("ins_arm_l"))
 
 
@@ -156,22 +156,16 @@ FRONT_BAY = P.WHEEL_YF - P.MOTOR_HALF_W - P.MOTOR_SIDE        # bay limits betwe
 REAR_BAY = P.WHEEL_YR + P.MOTOR_HALF_W + P.MOTOR_SIDE
 
 
-def pod_cavity(side):
-    """Room inside a pod (drawn on the right): motors front and rear, the bay between them, the leads' way behind each motor."""
+def pod_cavity():
+    """Room inside the right pod: motors front and rear, the bay between them, the leads' way behind each motor."""
     x1, z1, half = P.MOTOR_FACE_X + P.MOTOR_SIDE, P.Z_TOP + 1, P.MOTOR_HALF_W + P.MOTOR_SIDE
     zm = P.Z_FLOOR
     cav = sum_of([span(MOTOR_BACK, x1, y - half, y + half, zm, z1) for y in (P.WHEEL_YF, P.WHEEL_YR)])
-    cav += span(P.POD_X0 - 1, MOTOR_BACK + 1, P.WHEEL_YF - half, P.WHEEL_YF + half, P.ARM_FOOT_Z, z1)
-    if side > 0:
-        cav += span(P.POD_X0 - 1, x1, REAR_BAY - EPS, FRONT_BAY + EPS, P.RX_FLOOR, z1)
-        cav += span(P.POD_X0 - 1, x1, REAR_BAY - EPS, P.RX_FLOOR_Y, P.Z_FLOOR, z1)
-        cav += span(P.POD_X1 - 2, P.BULGE_X - 2 * P.WALL, -P.BULGE_Y0, P.BULGE_Y0, P.RX_FLOOR, P.LID_BOT)
-    else:
-        cav += span(P.POD_X0 - 1, x1, REAR_BAY - EPS, FRONT_BAY + EPS, P.Z_FLOOR, z1)
-        cav += span(P.POD_X1 - 2, P.BULGE_X - 2 * P.WALL, -P.BULGE_Y0, P.BULGE_Y0, P.Z_FLOOR, P.LID_BOT)
-    cav += span(P.LEAD_BAY_X, MOTOR_BACK + 1, P.WHEEL_YR - P.LEAD_BAY_Y, P.LEAD_BAY_TOP, P.Z_FLOOR, P.LID_BOT)
-    cav -= span(0, P.POD_X0, P.SPINE_FRONT_Y - 1, P.FAR, -P.FAR, P.ARM_FOOT_Z)
-    return cav if side > 0 else bd.mirror(cav, bd.Plane.YZ)
+    cav += span(P.FOOT_X1, MOTOR_BACK + 1, P.WHEEL_YF - half, P.WHEEL_YF + half, zm, z1)
+    cav += span(P.FOOT_X1, x1, REAR_BAY - EPS, FRONT_BAY + EPS, P.Z_FLOOR, z1)
+    cav += span(P.POD_X1 - 2, P.BULGE_X - 2 * P.WALL, -P.BLOCK_Y, P.BLOCK_Y, P.Z_FLOOR, P.LID_BOT)
+    cav += span(P.LEAD_BAY_X, MOTOR_BACK + 1, P.WHEEL_YR - P.LEAD_BAY_Y, REAR_BAY + EPS, P.Z_FLOOR, P.LID_BOT)
+    return cav
 
 
 def lid_plan(gap=0.0):
@@ -210,24 +204,19 @@ def pod_fittings():
     out = []
     for _, y in outer:
         far = FRONT_BAY if y > 0 else REAR_BAY
-        out.append(span(P.BLOCK_X, x1, y - math.copysign(P.BLOCK_L / 2, y), far, P.Z_FLOOR - EPS, P.LID_BOT))
-    boss = rod_z(P.BOSS, P.LID_BOSS_Z, P.LID_BOT, *inner) & prism(pod_outline(), P.Z_BOT, P.LID_BOT)
+        out.append(span(P.BLOCK_X, x1, math.copysign(P.BLOCK_Y, y), far, P.Z_FLOOR - EPS, P.LID_BOT))
+    boss = span(*P.BOSS_X, inner[1] - P.BOSS_L / 2, REAR_BAY, P.LID_BOSS_Z, P.LID_BOT)
     return sum_of([boss, *out])
 
 
 def chassis():
-    b = body() - pod_cavity(1) - pod_cavity(-1)
-    y0, y1 = P.SPINE_CAVITY
-    b -= span(-P.POD_X0, P.POD_X0, y0, y1, P.RX_FLOOR, P.SPINE_ROOF)
+    b = body() - both(pod_cavity())
+    b -= span(-P.POD_X0, P.POD_X0, REAR_BAY, P.SPINE_WALL_Y, P.Z_FLOOR, P.SPINE_ROOF)
     b -= span(-P.POD_X0, -P.LANE_X, P.EAR_TOP_Y + 1, P.SPINE_FRONT_Y + 1, *P.LANE_Z)       # lane on into the left arm
     lids = lid_block(0.0, P.LID_BOT, P.Z_TOP + 1)
     b -= both(lids)
     _, ear = lid_plan()[4:6]
     b -= both(prism([ear, (ear[0], ear[1] + P.EAR_TRIM), (ear[0] - P.EAR_TRIM, ear[1] + P.EAR_TRIM)], P.LID_BOT, P.Z_TOP + 1))
-    _, ear = lid_plan()[4:6]
-    b -= both(prism([ear, (ear[0], ear[1] + P.EAR_TRIM), (ear[0] - P.EAR_TRIM, ear[1] + P.EAR_TRIM)], P.LID_BOT, P.Z_TOP + 1))
-    slot = span(P.POD_X1 - 1, P.POD_X1 + P.LID_GAP, -P.BULGE_Y1, P.BULGE_Y1, P.LID_BOT, P.Z_TOP + 1)
-    slot += span(P.POD_X1, P.FAR, -P.FAR, -P.BULGE_Y0, P.LID_BOT, P.FAR) + span(P.POD_X1, P.FAR, P.BULGE_Y0, P.FAR, P.LID_BOT, P.FAR)
     b += both(pod_fittings())
     for y in (P.WHEEL_YF - P.MOTOR_HALF_W - P.SLIP - P.RIB_T, P.WHEEL_YR + P.MOTOR_HALF_W + P.SLIP):      # battery stops, left pod
         b += span(-P.MOTOR_X - 5, -P.MOTOR_X + 6, y, y + P.RIB_T, P.Z_FLOOR - EPS, P.Z_FLOOR + P.RIB_H_LOW)
@@ -236,11 +225,9 @@ def chassis():
                       P.Z_FLOOR - EPS, P.Z_FLOOR + P.RIB_H_LOW) for s in (1, -1)])
     for s in (1, -1):
         x, y = P.SWITCH_AT
-        post = rod_z(P.POST_R, P.Z_BOT, P.SWITCH_SEAT_Z, x + s * P.SWITCH_HOLE, y)
-        post += span(x, P.POD_X1 - 1, REAR_BAY, P.POST_FRONT, P.Z_BOT, P.SWITCH_SEAT_Z) if s > 0 else post
-        b += post & span(-P.FAR, P.FAR, REAR_BAY, P.POST_FRONT, P.Z_BOT, P.Z_TOP)
+        far = P.POD_X1 - 1 if s > 0 else x - P.SWITCH_HOLE - P.POST_X
+        b += span(x + s * (P.SWITCH_HOLE - P.POST_X), far, REAR_BAY, P.POST_FRONT, P.Z_BOT, P.SWITCH_SEAT_Z)
     (x, y), (w, d) = P.SWITCH_AT, P.SWITCH_BODY
-    b -= span(x - P.SWITCH_PINS[0], x + P.SWITCH_PINS[0], REAR_BAY, P.POST_FRONT + 1, P.Z_FLOOR, P.SWITCH_PINS[1])
     w, d = w / 2 + P.SWITCH_SLIP, d / 2 + P.SWITCH_SLIP
     b -= span(x - w, x + w, y - d, y + d, P.Z_FLOOR, P.SWITCH_SEAT_Z + 1)
     r = P.SHAFT_R + P.RUN
