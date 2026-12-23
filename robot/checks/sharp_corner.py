@@ -153,15 +153,22 @@ def radius_in(S, window, bounded=False):
     L = np.linalg.norm(d, axis=1)
     th = np.arctan2(d[:, 1], d[:, 0])
     turn = (np.diff(th) + np.pi) % (2 * np.pi) - np.pi           # turn at vertex i+1
-    # the vertex nearest p, or its neighbour with the largest turn (p may sit on a fillet facet)
-    cand = [j for j in (i0 - 1, i0, i0 + 1) if 1 <= j <= len(P) - 2]
+    step = 1.5   # longest facet of a tessellated fillet
+    straight = math.radians(0.5)
+    # the vertex nearest p, or its neighbour with the largest turn (p may sit on a fillet facet). A neighbour counts
+    # only on the same bend: at most a facet away and turning the same way. Past a short wall the next vertex is the
+    # pocket's convex rim, and taking that one read a good fillet as "r 0, turn 90".
+    t0 = turn[i0 - 1]
+
+    def same_bend(j):
+        return j == i0 or (L[min(i0, j)] <= step and (abs(t0) <= straight or t0 * turn[j - 1] > 0))
+
+    cand = [j for j in (i0 - 1, i0, i0 + 1) if 1 <= j <= len(P) - 2 and same_bend(j)]
     c = max(cand, key=lambda j: abs(turn[j - 1]))
     sg = np.sign(turn[c - 1])
     if sg == 0:
         return None
     lo = hi = c
-    step = 1.5   # longest facet of a tessellated fillet
-    straight = math.radians(0.5)
 
     def kv(j):   # curvature at vertex j (1..len-2)
         return abs(turn[j - 1]) / max(1e-9, min(L[j - 1], L[j]))   # a tangent vertex (half turn, one flat side) reads ~0.5
@@ -259,6 +266,9 @@ def _chain(S, tol=1e-4):
     return [np.asarray(pts[k], float) for k in uniq if pts.get(k) is not None]
 
 
+RING_TURN = 270.0  # an arc turning this far is a round hole (a thread pilot), not the corner between two walls
+
+
 def scan(m, min_r, window=4.0, grid=1.5, min_turn=45.0):
     """[(point, dir, radius, turn deg)] of concave corners on mesh m whose local radius is below min_r."""
     boxes = tri_boxes(m)
@@ -268,7 +278,7 @@ def scan(m, min_r, window=4.0, grid=1.5, min_turn=45.0):
         if r is None:
             continue
         rad, turn = r
-        if turn >= min_turn and rad < min_r:
+        if min_turn <= turn < RING_TURN and rad < min_r:
             out.append((p, t, rad, turn))
     return out
 
