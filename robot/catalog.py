@@ -504,31 +504,27 @@ def builtin() -> list[CatalogEntry]:
 
 
 def pneumatics() -> list[CatalogEntry]:
-    """Small-robot pneumatics (CO2 flipper/lifter train). Axis along +x; masses are as-bought (gas included)."""
+    """Low pressure air parts of a pneumatic flipper. Axis along +x; masses and sizes are estimates unless noted."""
+    ram_pin = at(rot(cyl(1.1, 4.0), [90.0, 0.0, 0.0]), -10.5, 0, 0)
     return [
-        CatalogEntry("co2_8g_threaded", "gas_tank", "8 g threaded CO2 cartridge (3/8-24 UNF neck), 16.5 OD x 64, full",
-                     26.0, "estimate", union([at(cyl_x(8.25, 52.0), -6.0, 0, 0), at(cyl_x(4.75, 12.0), 26.0, 0, 0)]),
-                     {"neck": [32.0, 0, 0]}, None,
-                     {"gas": "co2", "gas_g": 8.0, "pressure_bar": 58.0, "empty_mass_g": 18.0}, "#c0c4c8"),
-        CatalogEntry("co2_micro_regulator", "regulator",
-                     "Inline micro CO2 regulator, 3/8-24 inlet, output set to 10 bar (14 OD x 18 body + 14 AF hex)",
-                     16.0, "estimate", union([cyl_x(7.0, 18.0), at(cyl_x(8.0, 5.0), -4.0, 0, 0)]),
-                     {"in": [-9.0, 0, 0], "out": [9.0, 0, 0]}, None, {"out_bar": 10.0, "in_max_bar": 70.0}, "#1e88e5"),
-        CatalogEntry("valve_10mm_2way_6v", "valve",
-                     "10 mm 2-way normally-closed solenoid valve, 6 V (Clippard EV-2-6 class) with 2 barb fittings",
-                     12.0, "estimate", union([box(30.0, 10.0, 10.0), at(cyl_x(2.0, 5.0), 17.5, 0, 0)]),
-                     {"coil": [-15.0, 0, 0], "in": [20.0, 0, 0], "out": [15.0, 0, 5.0]}, None,
-                     {"nominal_v": 6.0, "coil_current_a": 0.11, "max_bar": 7.0}, "#263238"),
-        CatalogEntry("ram_8bore_8stroke", "ram",
-                     "Single-acting spring-return mini cylinder, 8 mm bore, 8 mm stroke, rear clevis (SMC CJ1/Clippard SM-3 class)",
+        CatalogEntry("air_tank_26x50", "gas_tank", "Aluminium buffer tank 26 OD x 50, 0.5 mm wall, 25 ml, filled to 5 bar",
+                     9.0, "estimate", cyl_x(13.0, 50.0), {"out": [10.0, 13.0, 0], "fill": [22.3, 5.0, 12.0]}, None,
+                     {"gas": "air", "volume_ml": 25.0, "pressure_bar": 5.0}, "#c0c4c8"),
+        CatalogEntry("air_fill_valve_m7", "fill_valve", "Aluminium fill valve, 7 mm threaded body, 11 AF hex head, one-way seal",
+                     2.5, "estimate", union([cyl_x(3.5, 11.0), at(rot({"type": "prism", "points": [
+                         [round(6.35 * math.cos(math.radians(60 * k + 30)), 3), round(6.35 * math.sin(math.radians(60 * k + 30)), 3)]
+                         for k in range(6)], "height": 3.0}, [0.0, 90.0, 0.0]), 6.0, 0, 0)]),
+                     {"out": [-5.5, 0, 0]}, None, {"max_bar": 10.0}, "#1aa0c8"),
+        CatalogEntry("valve_3way_7mm", "valve", "7 mm 3-port direct solenoid valve (SMC S070 class, 0.5 W type: 5 bar max)",
+                     5.0, "estimate", box(28.0, 12.0, 7.0), {"coil": [-14.0, 3.0, 0], "in": [-7.7, -6.0, 0], "out": [-13.2, -3.6, 3.5]}, None,
+                     {"power_w": 0.5, "max_bar": 5.0}, "#d8dade",
+                     "https://my.misumi-ec.com/vona2/detail/221300030124/"),
+        CatalogEntry("ram_8bore_8stroke", "ram", "Single-acting spring-return mini cylinder, 8 mm bore, 8 mm stroke, rear clevis",
                      9.0, "estimate",
-                     union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(3.0, 6.0, 6.0), -10.5, 0, 0)]),
-                     {"port": [-6.0, 0, 5.5], "rod": [15.0, 0, 0]}, None,
+                     {"type": "subtract", "base": union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(3.0, 3.0, 6.0), -10.5, 0, 0)]),
+                      "cut": [ram_pin]},
+                     {"port": [-6.0, 5.5, 0], "rod": [15.0, 0, 0]}, None,
                      {"bore_mm": 8.0, "stroke_mm": 8.0, "max_bar": 10.0}, "#1565c0"),
-        CatalogEntry("rc_switch_mosfet", "driver", "Pololu RC switch with small MOSFET (15 x 10 x 3), switches the valve coil",
-                     0.6, "estimate", box(15.0, 10.0, 3.0),
-                     {"sig": [-7.5, 0, 0], "bat": [7.5, -3.0, 0], "out": [7.5, 3.0, 0]}, None,
-                     {"cont_current_a": 3.0}, "#2e7d32"),
     ]
 
 

@@ -1,12 +1,12 @@
 {
- "schema_version": "0.1",
  "name": "antic",
- "description": "AntiC - 150 g antweight CO2 pneumatic flipper: 8 g CO2 + micro regulator (10 bar) + 6 V solenoid valve + 8 mm single-acting ram under a rear-hinged polycarbonate plate; 2 x N10 rear drive.",
  "profile": "aws2025",
  "robot_type": "flipper",
  "locomotion": "roller",
- "units": "mm",
- "ground_z": 0.0,
+ "reference_copy": {
+  "robot": "AntiC",
+  "source": "three photos supplied with PR #107 (black competition build and its white prototype)"
+ },
  "electronics": {
   "failsafe": true,
   "weapon_remote_disable": true,
@@ -19,184 +19,14 @@
    "text": "weighs 150 g or less",
    "metric": "mass_total_g",
    "op": "<=",
-   "value": 150
+   "value": 150.0
   },
   {
    "id": "c_fit",
    "text": "fits the 150 mm square",
    "metric": "footprint_mm",
    "op": "<=",
-   "value": 150
-  }
- ],
- "sim": {
-  "forward": [
-   0,
-   1
-  ],
-  "strategy": "lifter",
-  "drive": {
-   "max_rad_s": 230,
-   "torque_Nm": 0.02
-  },
-  "lifter": {
-   "group": "plate",
-   "up_rad": 0.524,
-   "down_rad": 0,
-   "torque_Nm": 0.85,
-   "lock": []
-  },
-  "danger": [
-   {
-    "deg": 0,
-    "half_deg": 35,
-    "reach_mm": 60
-   }
-  ]
- },
- "wires": [
-  {
-   "id": "w_bat_sw",
-   "from": "battery.xt30",
-   "to": "switch.in",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 10,
-   "via": [
-    [
-     -28.0,
-     14.0,
-     14.0
-    ],
-    [
-     -28.0,
-     -34.0,
-     13.0
-    ]
-   ]
-  },
-  {
-   "id": "w_sw_esc",
-   "from": "switch.out",
-   "to": "esc_rx.bat",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 10,
-   "via": [
-    [
-     -12.0,
-     -41.0,
-     11.0
-    ],
-    [
-     4.0,
-     -41.0,
-     8.0
-    ]
-   ]
-  },
-  {
-   "id": "w_sw_drv",
-   "from": "switch.out",
-   "to": "valve_driver.bat",
-   "kind": "power",
-   "awg": 24,
-   "slack_mm": 10,
-   "via": [
-    [
-     -20.0,
-     -33.0,
-     12.0
-    ],
-    [
-     9.0,
-     -14.0,
-     12.0
-    ],
-    [
-     24.0,
-     -1.0,
-     8.0
-    ]
-   ]
-  },
-  {
-   "id": "w_m1",
-   "from": "esc_rx.m1",
-   "to": "motor_r.terminals",
-   "kind": "motor",
-   "awg": 26,
-   "slack_mm": 10,
-   "via": [
-    [
-     -4.0,
-     -13.0,
-     10.0
-    ],
-    [
-     9.0,
-     -14.0,
-     12.0
-    ],
-    [
-     9.0,
-     -42.0,
-     12.0
-    ]
-   ]
-  },
-  {
-   "id": "w_m2",
-   "from": "esc_rx.m2",
-   "to": "motor_l.terminals",
-   "kind": "motor",
-   "awg": 26,
-   "slack_mm": 10,
-   "via": [
-    [
-     -4.0,
-     -41.0,
-     8.0
-    ],
-    [
-     -8.0,
-     -44.0,
-     12.0
-    ]
-   ]
-  },
-  {
-   "id": "w_wpn",
-   "from": "esc_rx.wpn",
-   "to": "valve_driver.sig",
-   "kind": "signal",
-   "awg": 28,
-   "slack_mm": 10,
-   "via": [
-    [
-     4.0,
-     -13.0,
-     10.0
-    ],
-    [
-     16.0,
-     -20.0,
-     9.0
-    ],
-    [
-     23.0,
-     -20.0,
-     6.0
-    ]
-   ]
-  },
-  {
-   "id": "w_coil",
-   "from": "valve_driver.out",
-   "to": "valve.coil",
-   "kind": "power",
-   "awg": 26,
-   "slack_mm": 10
+   "value": 150.0
   }
  ],
  "reference": [
@@ -207,46 +37,12 @@
    "approximate": true
   }
  ],
- "allow_overlap": [
-  {
-   "a": "motor_l",
-   "b": "wheel_l",
-   "max_depth_mm": 0.6,
-   "reason": "the catalog N10 shaft is drawn round; the l hub's D-bore flat sits on the real shaft flat"
-  },
-  {
-   "a": "motor_r",
-   "b": "wheel_r",
-   "max_depth_mm": 0.6,
-   "reason": "the catalog N10 shaft is drawn round; the r hub's D-bore flat sits on the real shaft flat"
-  },
-  {
-   "a": "hinge_pin",
-   "b": "tub",
-   "max_depth_mm": 0.1,
-   "reason": "3 mm pin pressed into 2.95 mm wall bores"
-  },
-  {
-   "a": "ins_k0",
-   "b": "knuckle",
-   "max_depth_mm": 0.2,
-   "reason": "heat-set insert ins_k0: 3.5 mm knurl melted into a 3.4 mm bore"
-  },
-  {
-   "a": "ins_k1",
-   "b": "knuckle",
-   "max_depth_mm": 0.2,
-   "reason": "heat-set insert ins_k1: 3.5 mm knurl melted into a 3.4 mm bore"
-  }
- ],
  "parts": [
   {
    "id": "tub",
    "kind": "structure",
    "material": "asa",
    "process": "fdm",
-   "print_orientation": "+z",
-   "color": "#2b2b2b",
    "shape": {
     "type": "model",
     "file": "src/build_antic.py",
@@ -255,42 +51,123 @@
     }
    },
    "at": [
-    0,
-    0,
-    0
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "black printed tub: ring walls round the tank, motor cradles, front pods",
+   "print_orientation": "+z"
   },
   {
-   "id": "hinge_pin",
-   "kind": "pin",
-   "material": "aluminium",
-   "process": "cots",
-   "color": "#9aa0a6",
-   "volume_mm3": 596.6,
+   "id": "deck",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
    "shape": {
     "type": "model",
     "file": "src/build_antic.py",
     "params": {
-     "part": "pin"
+     "part": "deck"
     }
    },
    "at": [
     0.0,
     0.0,
-    40.0
-   ]
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "black printed deck: battery bay, hinge cheeks, legs that clamp the motors",
+   "print_orientation": "+z"
   },
   {
-   "id": "plate",
+   "id": "flap",
+   "kind": "armor",
+   "material": "asa",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "flap"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "sloping rear plate, four screws",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "arms",
    "kind": "weapon",
-   "material": "polycarbonate",
-   "process": "router_sheet",
-   "color": "#1f1f1f",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "arms"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "two hinge arms and the cross bar the ram pushes",
+   "actuated_by": "ram",
    "weapon": {
     "kind": "flipper",
     "motor": "ram"
    },
-   "rotates_with": "plate",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -8.6,
+     39.0
+    ],
+    "min": 0.0,
+    "max": 65.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "plate",
+   "kind": "plate",
+   "material": "asa",
+   "process": "fdm",
    "shape": {
     "type": "model",
     "file": "src/build_antic.py",
@@ -301,53 +178,24 @@
    "at": [
     0.0,
     0.0,
-    40.0
+    0.0
    ],
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0.0,
-     0.0,
-     40.0
-    ],
-    "min": 0,
-    "max": 30.0,
-    "default": 0
-   }
-  },
-  {
-   "id": "knuckle",
-   "kind": "structure",
-   "material": "nylon",
-   "process": "fdm",
-   "print_orientation": "+x",
-   "color": "#2b2b2b",
-   "shape": {
-    "type": "model",
-    "file": "src/build_antic.py",
-    "params": {
-     "part": "knuckle"
-    }
-   },
-   "parent": "plate",
-   "rotates_with": "plate",
-   "at": [
-    0,
-    0,
-    0
-   ]
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3a3c40",
+   "label": "black printed flipper plate, four screws",
+   "parent": "arms",
+   "rotates_with": "arms",
+   "print_orientation": "+z"
   },
   {
    "id": "tip",
    "kind": "wedge",
-   "material": "aluminium",
+   "material": "titanium",
    "process": "laser",
-   "color": "#c0567a",
    "shape": {
     "type": "model",
     "file": "src/build_antic.py",
@@ -355,122 +203,1038 @@
      "part": "tip"
     }
    },
-   "parent": "plate",
-   "rotates_with": "plate",
    "at": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "wheel_l",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "print_orientation": "+x",
-   "color": "#8b3a3a",
-   "shape": {
-    "type": "model",
-    "file": "src/build_antic.py",
-    "params": {
-     "part": "wheel"
-    }
-   },
-   "at": [
-    -47.2,
-    -48.0,
-    12.5
-   ]
-  },
-  {
-   "id": "wheel_r",
-   "kind": "wheel",
-   "material": "tpu",
-   "process": "fdm",
-   "print_orientation": "+x",
-   "color": "#8b3a3a",
-   "shape": {
-    "type": "model",
-    "file": "src/build_antic.py",
-    "params": {
-     "part": "wheel"
-    }
-   },
-   "at": [
-    47.2,
-    -48.0,
-    12.5
-   ]
-  },
-  {
-   "id": "motor_l",
-   "kind": "motor",
-   "catalog": "n10_2200rpm_6v",
-   "at": [
-    -30.2,
-    -48.0,
-    12.5
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
-    0,
-    0,
-    180
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c67aa8",
+   "label": "0.8 mm titanium flipper front",
+   "parent": "arms",
+   "rotates_with": "arms"
+  },
+  {
+   "id": "skirt",
+   "kind": "wedge",
+   "material": "uhmw",
+   "process": "sheet_bent",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "skirt"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#dfe3e6",
+   "label": "1 mm UHMW skirt, bent once, drags on the floor",
+   "parent": "arms",
+   "rotates_with": "arms"
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "material": "aluminium",
+   "process": "cots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c0c4c8",
+   "label": "3 mm aluminium hinge pin",
+   "stock": "3 mm round bar",
+   "retained": "press_fit"
+  },
+  {
+   "id": "rail_r",
+   "kind": "armor",
+   "material": "titanium",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "rail_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4f7a4a",
+   "label": "1 mm titanium side rail; ties the outer axle ends together"
   },
   {
    "id": "motor_r",
    "kind": "motor",
-   "catalog": "n10_2200rpm_6v",
+   "catalog": "bbb_n10_1000rpm",
    "at": [
-    30.2,
-    -48.0,
-    12.5
+    16.75,
+    5.0,
+    10.9
    ],
    "rot": [
-    0,
-    0,
-    0
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "N10 1000 rpm gearmotor on the front axle"
   },
   {
-   "id": "co2",
-   "kind": "other",
-   "catalog": "co2_8g_threaded",
-   "retained": "strap",
-   "retained_reason": "sits in two printed saddles; a velcro strap through slots in the saddles holds it down, the regulator through the side wall stops it sliding",
+   "id": "hub_front_r",
+   "kind": "wheel",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "hub_front_r"
+    }
+   },
    "at": [
-    -8.7,
-    -28.0,
-    24.0
-   ]
-  },
-  {
-   "id": "regulator",
-   "kind": "other",
-   "catalog": "co2_micro_regulator",
-   "at": [
-    32.3,
-    -28.0,
-    24.0
-   ]
-  },
-  {
-   "id": "valve",
-   "kind": "other",
-   "catalog": "valve_10mm_2way_6v",
-   "retained": "strap",
-   "retained_reason": "cable-tied to the floor through two slots (the EV-2 body has no flat big enough for tape)",
-   "at": [
-    16.0,
-    15.5,
-    8.5
+    0.0,
+    0.0,
+    0.0
    ],
    "rot": [
-    0,
-    0,
-    90
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "printed hub with its gear",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     40.0,
+     5.0,
+     10.9
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "tyre_front_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "tyre_front_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#a8485a",
+   "label": "saw-tooth ribbed TPU tyre",
+   "tyre_of": "hub_front_r",
+   "parent": "hub_front_r",
+   "rotates_with": "hub_front_r",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hub_rear_r",
+   "kind": "wheel",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "hub_rear_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "printed hub with its gear",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     40.0,
+     -25.4,
+     10.9
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "tyre_rear_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "tyre_rear_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#a8485a",
+   "label": "saw-tooth ribbed TPU tyre",
+   "tyre_of": "hub_rear_r",
+   "parent": "hub_rear_r",
+   "rotates_with": "hub_rear_r",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "idler_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "idler_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "idler gear between the wheels, as in the photos",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     40.0,
+     -10.2,
+     10.9
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "axle_rear_r",
+   "kind": "shaft",
+   "material": "aluminium",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "axle_rear_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c0c4c8",
+   "label": "4 x 2.2 aluminium tube axle"
+  },
+  {
+   "id": "insert_rear_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.5,
+    -25.4,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "axle_idler_r",
+   "kind": "shaft",
+   "material": "aluminium",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "axle_idler_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c0c4c8",
+   "label": "4 x 2.2 aluminium tube axle"
+  },
+  {
+   "id": "insert_idler_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.5,
+    -10.2,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_rail0_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    43.5,
+    20.7,
+    10.8
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_rail1_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    43.5,
+    40.0,
+    5.5
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_foot_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    24.4,
+    15.4,
+    14.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_back_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    11.0,
+    -31.5,
+    9.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "rail_l",
+   "kind": "armor",
+   "material": "titanium",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "rail_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4f7a4a",
+   "label": "1 mm titanium side rail; ties the outer axle ends together"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -16.75,
+    5.0,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "label": "N10 1000 rpm gearmotor on the front axle"
+  },
+  {
+   "id": "hub_front_l",
+   "kind": "wheel",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "hub_front_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "printed hub with its gear",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -40.0,
+     5.0,
+     10.9
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "tyre_front_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "tyre_front_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#a8485a",
+   "label": "saw-tooth ribbed TPU tyre",
+   "tyre_of": "hub_front_l",
+   "parent": "hub_front_l",
+   "rotates_with": "hub_front_l",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hub_rear_l",
+   "kind": "wheel",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "hub_rear_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "printed hub with its gear",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -40.0,
+     -25.4,
+     10.9
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "tyre_rear_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "tyre_rear_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#a8485a",
+   "label": "saw-tooth ribbed TPU tyre",
+   "tyre_of": "hub_rear_l",
+   "parent": "hub_rear_l",
+   "rotates_with": "hub_rear_l",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "idler_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "idler_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "idler gear between the wheels, as in the photos",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -40.0,
+     -10.2,
+     10.9
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "axle_rear_l",
+   "kind": "shaft",
+   "material": "aluminium",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "axle_rear_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c0c4c8",
+   "label": "4 x 2.2 aluminium tube axle"
+  },
+  {
+   "id": "insert_rear_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.5,
+    -25.4,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "axle_idler_l",
+   "kind": "shaft",
+   "material": "aluminium",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "axle_idler_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c0c4c8",
+   "label": "4 x 2.2 aluminium tube axle"
+  },
+  {
+   "id": "insert_idler_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.5,
+    -10.2,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_rail0_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -43.5,
+    20.7,
+    10.8
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_rail1_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -43.5,
+    40.0,
+    5.5
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_foot_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -24.4,
+    15.4,
+    14.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_back_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -11.0,
+    -31.5,
+    9.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_plate0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    15.6,
+    7.1383,
+    32.3371
+   ],
+   "rot": [
+    -36.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in arms",
+   "retained": "press_fit",
+   "parent": "arms"
+  },
+  {
+   "id": "insert_plate1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    15.6,
+    22.7523,
+    20.9929
+   ],
+   "rot": [
+    -36.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in arms",
+   "retained": "press_fit",
+   "parent": "arms"
+  },
+  {
+   "id": "insert_plate2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -15.6,
+    7.1383,
+    32.3371
+   ],
+   "rot": [
+    -36.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in arms",
+   "retained": "press_fit",
+   "parent": "arms"
+  },
+  {
+   "id": "insert_plate3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -15.6,
+    22.7523,
+    20.9929
+   ],
+   "rot": [
+    -36.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in arms",
+   "retained": "press_fit",
+   "parent": "arms"
+  },
+  {
+   "id": "insert_tip0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    15.6,
+    30.5935,
+    13.071
+   ],
+   "rot": [
+    -36.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in arms",
+   "retained": "press_fit",
+   "parent": "arms"
+  },
+  {
+   "id": "insert_tip1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -15.6,
+    30.5935,
+    13.071
+   ],
+   "rot": [
+    -36.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in arms",
+   "retained": "press_fit",
+   "parent": "arms"
+  },
+  {
+   "id": "insert_flap0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    13.0,
+    -33.5034,
+    33.4353
+   ],
+   "rot": [
+    69.2136,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_flap1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    13.0,
+    -37.1096,
+    23.9353
+   ],
+   "rot": [
+    69.2136,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_flap2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -13.0,
+    -33.5034,
+    33.4353
+   ],
+   "rot": [
+    69.2136,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_flap3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -13.0,
+    -37.1096,
+    23.9353
+   ],
+   "rot": [
+    69.2136,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "tank",
+   "kind": "other",
+   "catalog": "air_tank_26x50",
+   "at": [
+    0.0,
+    -17.0,
+    19.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "aluminium air tank across the robot",
+   "retained": "pocket"
+  },
+  {
+   "id": "fill_valve",
+   "kind": "other",
+   "catalog": "air_fill_valve_m7",
+   "at": [
+    29.5,
+    -0.3,
+    27.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue fill valve in the ring wall",
+   "retained": "adhesive"
   },
   {
    "id": "ram",
@@ -478,271 +1242,663 @@
    "catalog": "ram_8bore_8stroke",
    "at": [
     0.0,
-    14.0,
-    15.7
+    13.7968,
+    20.101
    ],
    "rot": [
-    0,
-    -90,
-    0
-   ]
+    -24.0,
+    0.0,
+    90.0
+   ],
+   "label": "8 mm bore spring-return ram",
+   "retained": "screws"
+  },
+  {
+   "id": "insert_ram",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -3.6,
+    4.2046,
+    24.3718
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in deck",
+   "retained": "press_fit"
+  },
+  {
+   "id": "valve",
+   "kind": "other",
+   "catalog": "valve_3way_7mm",
+   "at": [
+    22.2,
+    24.6,
+    7.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "3-way air valve",
+   "retained": "adhesive"
   },
   {
    "id": "battery",
    "kind": "battery",
    "catalog": "lipo_2s_180",
-   "retained": "strap",
-   "retained_reason": "velcro strap round the pack through two floor slots; the plate closes over it",
-   "at": [
-    -16.0,
-    16.0,
-    8.5
-   ],
-   "rot": [
-    0,
-    0,
-    90
-   ]
-  },
-  {
-   "id": "esc_rx",
-   "kind": "esc",
-   "catalog": "malenki_nano",
-   "retained": "tape",
-   "retained_reason": "double-sided foam tape to the floor (3.5 g on 3.7 cm2)",
    "at": [
     0.0,
-    -27.5,
-    6.0
+    -21.7,
+    37.45
    ],
    "rot": [
-    0,
-    0,
-    90
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "2S 180 mAh LiPo",
+   "retained": "strap",
+   "retained_reason": "hook and loop strap round pack and tank through the open deck"
   },
   {
-   "id": "valve_driver",
-   "kind": "other",
-   "catalog": "rc_switch_mosfet",
-   "retained": "tape",
-   "retained_reason": "heat-shrunk board on double-sided foam tape to the floor (0.6 g)",
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
    "at": [
-    23.0,
-    -10.5,
-    5.0
+    -20.6,
+    30.4,
+    5.15
    ],
    "rot": [
-    0,
-    0,
-    90
-   ]
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "Malenki Nano: receiver, two drive outputs, valve output",
+   "retained": "adhesive"
   },
   {
    "id": "switch",
    "kind": "switch",
-   "catalog": "switch_bbb_ant_rvrn2",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    16.0,
+    34.4,
+    5.85
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "slide switch, worked through the belly",
    "tool_free": true,
    "marked": true,
-   "label": "ON/OFF",
    "off_dir": [
-    0,
-    0,
-    -1
-   ],
-   "at": [
-    -20.0,
-    -38.0,
-    5.45
-   ],
-   "rot": [
-    180,
+    -1,
     0,
     0
-   ]
-  },
-  {
-   "id": "ins_k0",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "parent": "plate",
-   "rotates_with": "plate",
-   "retained": "press_fit",
-   "retained_reason": "brass heat-set insert melted into a 3.4 mm bore; the knurl locks it",
-   "at": [
-    -15.0,
-    3.3916,
-    -1.4028
    ],
-   "rot": [
-    -32.63184496680475,
+   "actuation": [
+    1,
     0,
     0
-   ]
-  },
-  {
-   "id": "ins_k1",
-   "kind": "insert",
-   "catalog": "heatset_m2_4",
-   "parent": "plate",
-   "rotates_with": "plate",
-   "retained": "press_fit",
-   "retained_reason": "brass heat-set insert melted into a 3.4 mm bore; the knurl locks it",
-   "at": [
-    15.0,
-    3.3916,
-    -1.4028
    ],
-   "rot": [
-    -32.63184496680475,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "nut_tip0",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "parent": "plate",
-   "rotates_with": "plate",
-   "at": [
-    -20.0,
-    56.0309,
-    -34.3364
-   ],
-   "rot": [
-    -32.63184496680475,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "nut_tip1",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "parent": "plate",
-   "rotates_with": "plate",
-   "at": [
-    20.0,
-    56.0309,
-    -34.3364
-   ],
-   "rot": [
-    -32.63184496680475,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "nut_switch0",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    -27.5,
-    -38.0,
-    4.5
-   ],
-   "rot": [
-    0,
-    0,
-    30
-   ]
-  },
-  {
-   "id": "nut_switch1",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    -12.5,
-    -38.0,
-    4.5
-   ],
-   "rot": [
-    0,
-    0,
-    30
-   ]
+   "retained": "adhesive"
   }
  ],
  "fasteners": [
   {
-   "id": "bolt_k0",
-   "designation": "M2x6",
+   "id": "bolt_rear_r",
+   "designation": "M2x20",
    "material": "steel",
    "at": [
-    -15.0,
-    5.4407,
-    41.7974
+    46.0,
+    -25.4,
+    10.9
    ],
    "dir": [
+    -1.0,
     0.0,
-    -0.5392,
-    -0.8422
+    0.0
    ],
    "through": [
-    "plate",
-    "knuckle"
+    "rail_r",
+    "axle_rear_r"
    ],
-   "threads_into": "ins_k0",
-   "head": "button",
+   "threads_into": "insert_rear_r",
    "tool": "hex1.3",
    "removable": true,
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 20,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
+    "head_dk": 3.8,
     "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "grip": 15.0
    }
   },
   {
-   "id": "bolt_k1",
+   "id": "bolt_idler_r",
+   "designation": "M2x20",
+   "material": "steel",
+   "at": [
+    46.0,
+    -10.2,
+    10.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_r",
+    "axle_idler_r"
+   ],
+   "threads_into": "insert_idler_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 20,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 15.0
+   }
+  },
+  {
+   "id": "bolt_rail0_r",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    46.0,
+    20.7,
+    10.8
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_r"
+   ],
+   "threads_into": "insert_rail0_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 4,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "bolt_rail1_r",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    46.0,
+    40.0,
+    5.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_r"
+   ],
+   "threads_into": "insert_rail1_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 4,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "bolt_foot_r",
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    15.0,
-    5.4407,
-    41.7974
+    24.4,
+    15.4,
+    18.0
    ],
    "dir": [
     0.0,
-    -0.5392,
-    -0.8422
+    0.0,
+    -1.0
    ],
    "through": [
-    "plate",
-    "knuckle"
+    "deck"
    ],
-   "threads_into": "ins_k1",
-   "head": "button",
+   "threads_into": "insert_foot_r",
    "tool": "hex1.3",
    "removable": true,
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
+    "head_dk": 3.8,
     "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "bolt_back_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    11.0,
+    -35.0,
+    9.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "insert_back_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "bolt_rear_l",
+   "designation": "M2x20",
+   "material": "steel",
+   "at": [
+    -46.0,
+    -25.4,
+    10.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_l",
+    "axle_rear_l"
+   ],
+   "threads_into": "insert_rear_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 20,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 15.0
+   }
+  },
+  {
+   "id": "bolt_idler_l",
+   "designation": "M2x20",
+   "material": "steel",
+   "at": [
+    -46.0,
+    -10.2,
+    10.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_l",
+    "axle_idler_l"
+   ],
+   "threads_into": "insert_idler_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 20,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 15.0
+   }
+  },
+  {
+   "id": "bolt_rail0_l",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -46.0,
+    20.7,
+    10.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_l"
+   ],
+   "threads_into": "insert_rail0_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 4,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "bolt_rail1_l",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -46.0,
+    40.0,
+    5.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rail_l"
+   ],
+   "threads_into": "insert_rail1_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 4,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "bolt_foot_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -24.4,
+    15.4,
+    18.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "insert_foot_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 6,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "bolt_back_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -11.0,
+    -35.0,
+    9.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "insert_back_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "bolt_plate0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    15.6,
+    9.078,
+    35.0069
+   ],
+   "dir": [
+    0.0,
+    -0.5878,
+    -0.809
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "insert_plate0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "bolt_plate1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    15.6,
+    24.692,
+    23.6626
+   ],
+   "dir": [
+    0.0,
+    -0.5878,
+    -0.809
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "insert_plate1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "bolt_plate2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -15.6,
+    9.078,
+    35.0069
+   ],
+   "dir": [
+    0.0,
+    -0.5878,
+    -0.809
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "insert_plate2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "bolt_plate3",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -15.6,
+    24.692,
+    23.6626
+   ],
+   "dir": [
+    0.0,
+    -0.5878,
+    -0.809
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "insert_plate3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.8
    }
   },
   {
@@ -750,44 +1906,34 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -20.0,
-    57.7295,
-    8.3164
+    15.6,
+    32.5332,
+    15.7408
    ],
    "dir": [
     0.0,
-    -0.5392,
-    -0.8422
+    -0.5878,
+    -0.809
    ],
    "through": [
-    "plate",
-    "tip"
+    "tip",
+    "skirt"
    ],
-   "threads_into": "nut_tip0",
-   "head": "button",
+   "threads_into": "insert_tip0",
    "tool": "hex1.3",
    "removable": true,
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
+    "head_dk": 3.8,
     "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.3,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 2.3,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 1.8
    }
   },
   {
@@ -795,194 +1941,763 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    20.0,
-    57.7295,
-    8.3164
+    -15.6,
+    32.5332,
+    15.7408
    ],
    "dir": [
     0.0,
-    -0.5392,
-    -0.8422
+    -0.5878,
+    -0.809
    ],
    "through": [
-    "plate",
-    "tip"
+    "tip",
+    "skirt"
    ],
-   "threads_into": "nut_tip1",
-   "head": "button",
+   "threads_into": "insert_tip1",
    "tool": "hex1.3",
    "removable": true,
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
+    "head_dk": 3.8,
     "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.3,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 2.3,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "grip": 1.8
    }
   },
   {
-   "id": "screw_switch0",
+   "id": "bolt_flap0",
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -27.5,
-    -38.0,
-    2.0
+    13.0,
+    -36.3082,
+    34.5
    ],
    "dir": [
     0.0,
-    0.0,
-    1.0
+    0.9349,
+    -0.3549
    ],
    "through": [
-    "tub",
-    "switch"
+    "flap"
    ],
-   "threads_into": "nut_switch0",
-   "head": "csk",
-   "tool": "hex1.5",
+   "threads_into": "insert_flap0",
+   "tool": "hex1.3",
    "removable": true,
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
     "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 1.7,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 1.7,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "head_k": 1.3,
+    "grip": 1.5
    }
   },
   {
-   "id": "screw_switch1",
+   "id": "bolt_flap1",
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -12.5,
-    -38.0,
-    2.0
+    13.0,
+    -39.9143,
+    25.0
    ],
    "dir": [
     0.0,
-    0.0,
-    1.0
+    0.9349,
+    -0.3549
    ],
    "through": [
-    "tub",
-    "switch"
+    "flap"
    ],
-   "threads_into": "nut_switch1",
-   "head": "csk",
-   "tool": "hex1.5",
+   "threads_into": "insert_flap1",
+   "tool": "hex1.3",
    "removable": true,
+   "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
     "head_dk": 3.8,
-    "head_k": 1.2,
-    "clearance_d": 2.4,
-    "into": "nut",
-    "side": "both",
-    "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
-    "sink": 0.0,
-    "grip": 1.7,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.05,
-    "nut_z": 1.7,
-    "nut_fit": "press",
-    "nut_entry": "axial"
+    "head_k": 1.3,
+    "grip": 1.5
    }
+  },
+  {
+   "id": "bolt_flap2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -13.0,
+    -36.3082,
+    34.5
+   ],
+   "dir": [
+    0.0,
+    0.9349,
+    -0.3549
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "insert_flap2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.5
+   }
+  },
+  {
+   "id": "bolt_flap3",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -13.0,
+    -39.9143,
+    25.0
+   ],
+   "dir": [
+    0.0,
+    0.9349,
+    -0.3549
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "insert_flap3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 1.5
+   }
+  },
+  {
+   "id": "bolt_ram",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    4.4,
+    4.2046,
+    24.3718
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "deck",
+    "ram"
+   ],
+   "threads_into": "insert_ram",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 10,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.3,
+    "grip": 6.5
+   },
+   "reason": "cross pin of the ram's rear clevis"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_esc_mr",
+   "from": "esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_esc_ml",
+   "from": "esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_esc_valve",
+   "from": "esc.wpn",
+   "to": "valve.coil",
+   "awg": 26,
+   "kind": "signal",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "hose_fill",
+   "from": "fill_valve.out",
+   "to": "tank.fill",
+   "awg": 18,
+   "kind": "signal",
+   "slack_mm": 2.0
+  },
+  {
+   "id": "hose_supply",
+   "from": "tank.out",
+   "to": "valve.in",
+   "awg": 18,
+   "kind": "signal",
+   "slack_mm": 2.0
+  },
+  {
+   "id": "hose_ram",
+   "from": "valve.out",
+   "to": "ram.port",
+   "awg": 18,
+   "kind": "signal",
+   "slack_mm": 2.0
   }
  ],
  "connections": [
   {
-   "a": "motor_l",
-   "b": "tub",
-   "method": "interlock",
-   "reason": "N10 gearbox drops into a 0.25 mm-per-side printed cradle against the side wall; an end stop under the can stops it sliding inboard"
+   "a": "hinge_pin",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "3 mm pin pressed through both hinge cheeks of the deck",
+   "interference_mm": 0.05
   },
   {
-   "a": "wheel_l",
-   "b": "motor_l",
-   "method": "press_fit",
-   "interference_mm": 0.1,
-   "mechanical_key": true,
-   "reason": "TPU hub with a 3 mm D-bore pressed on the N10 D-shaft: the flat carries torque"
+   "a": "arms",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "both hinge eyes turn on the pin between the deck cheeks and carry the flip load",
+   "clearance_mm": 0.1
   },
   {
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
-   "reason": "N10 gearbox drops into a 0.25 mm-per-side printed cradle against the side wall; an end stop under the can stops it sliding inboard"
+   "reason": "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and its stop behind the can takes the thrust",
+   "mechanical_key": true
   },
   {
-   "a": "wheel_r",
-   "b": "motor_r",
-   "method": "press_fit",
-   "interference_mm": 0.1,
-   "mechanical_key": true,
-   "reason": "TPU hub with a 3 mm D-bore pressed on the N10 D-shaft: the flat carries torque"
+   "a": "tyre_front_r",
+   "b": "hub_front_r",
+   "method": "glue",
+   "reason": "TPU tyre stretched over the hub barrel against the gear face and bonded with flexible CA",
+   "mechanical_key": true
   },
+  {
+   "a": "tyre_rear_r",
+   "b": "hub_rear_r",
+   "method": "glue",
+   "reason": "TPU tyre stretched over the hub barrel against the gear face and bonded with flexible CA",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "hub_front_r",
+   "method": "press_fit",
+   "reason": "D-bore of the nylon hub pressed on the flat of the 3 mm motor shaft carries the drive torque; the rail 2 mm outboard stops it walking off",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "axle_rear_r",
+   "method": "shaft",
+   "reason": "nylon bore runs on the clamped aluminium tube, held sideways by the wall and the rail",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "insert_rear_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "idler_r",
+   "b": "axle_idler_r",
+   "method": "shaft",
+   "reason": "nylon bore runs on the clamped aluminium tube, held sideways by the wall and the rail",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "insert_idler_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_rail0_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_rail1_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_foot_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_back_r",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and its stop behind the can takes the thrust",
+   "mechanical_key": true
+  },
+  {
+   "a": "tyre_front_l",
+   "b": "hub_front_l",
+   "method": "glue",
+   "reason": "TPU tyre stretched over the hub barrel against the gear face and bonded with flexible CA",
+   "mechanical_key": true
+  },
+  {
+   "a": "tyre_rear_l",
+   "b": "hub_rear_l",
+   "method": "glue",
+   "reason": "TPU tyre stretched over the hub barrel against the gear face and bonded with flexible CA",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_front_l",
+   "method": "press_fit",
+   "reason": "D-bore of the nylon hub pressed on the flat of the 3 mm motor shaft carries the drive torque; the rail 2 mm outboard stops it walking off",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "axle_rear_l",
+   "method": "shaft",
+   "reason": "nylon bore runs on the clamped aluminium tube, held sideways by the wall and the rail",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "insert_rear_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "idler_l",
+   "b": "axle_idler_l",
+   "method": "shaft",
+   "reason": "nylon bore runs on the clamped aluminium tube, held sideways by the wall and the rail",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "insert_idler_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_rail0_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_rail1_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_foot_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_back_l",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_plate0",
+   "b": "arms",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_plate1",
+   "b": "arms",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_plate2",
+   "b": "arms",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_plate3",
+   "b": "arms",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_tip0",
+   "b": "arms",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_tip1",
+   "b": "arms",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_flap0",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_flap1",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_flap2",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_flap3",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "tank",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "collars on both side walls hold the tank ends, the deck closes the top",
+   "mechanical_key": true
+  },
+  {
+   "a": "fill_valve",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "threaded body screwed through the lobe of the ring wall up to its hex head",
+   "mechanical_key": true
+  },
+  {
+   "a": "insert_ram",
+   "b": "deck",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "battery",
+   "b": "deck",
+   "method": "strap",
+   "reason": "hook and loop strap round the pack and the tank below it; the ledges and corner posts locate the pack"
+  },
+  {
+   "a": "valve",
+   "b": "tub",
+   "method": "glue",
+   "reason": "valve body bonded to the floor with silicone inside its printed fence"
+  },
+  {
+   "a": "esc",
+   "b": "tub",
+   "method": "glue",
+   "reason": "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "glue",
+   "reason": "switch body bonded with epoxy inside its printed fence, slider through the belly slot"
+  }
+ ],
+ "allow_overlap": [
   {
    "a": "hinge_pin",
+   "b": "deck",
+   "max_depth_mm": 0.1,
+   "reason": "3 mm pin pressed into 2.96 mm bores [expires 2028-12-31]"
+  },
+  {
+   "a": "motor_r",
+   "b": "hub_front_r",
+   "max_depth_mm": 0.6,
+   "reason": "D shaft pressed into the D-bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_rear_r",
    "b": "tub",
-   "method": "press_fit",
-   "interference_mm": 0.05,
-   "reason": "3 mm aluminium pin pressed through both side-wall hinge cheeks"
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
   },
   {
-   "a": "knuckle",
-   "b": "hinge_pin",
-   "method": "pin",
-   "reason": "printed hinge bar turns on the pin in a 3.2 mm bore"
-  },
-  {
-   "a": "regulator",
-   "b": "co2",
-   "method": "interlock",
-   "reason": "regulator screwed onto the cartridge's 3/8-24 UNF neck (pierces the seal); its body runs through the right wall"
-  },
-  {
-   "a": "ram",
+   "a": "insert_idler_r",
    "b": "tub",
-   "method": "pin",
-   "reason": "rear clevis on an M2 pin between the two printed floor cheeks"
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_rail0_r",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_rail1_r",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_foot_r",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_back_r",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_front_l",
+   "max_depth_mm": 0.6,
+   "reason": "D shaft pressed into the D-bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_rear_l",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_idler_l",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_rail0_l",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_rail1_l",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_foot_l",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_back_l",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_plate0",
+   "b": "arms",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_plate1",
+   "b": "arms",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_plate2",
+   "b": "arms",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_plate3",
+   "b": "arms",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_tip0",
+   "b": "arms",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_tip1",
+   "b": "arms",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_flap0",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_flap1",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_flap2",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_flap3",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_ram",
+   "b": "deck",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
   }
- ]
+ ],
+ "gears": [
+  {
+   "a": "hub_front_r",
+   "b": "idler_r",
+   "teeth_a": 18,
+   "teeth_b": 20,
+   "module": 0.8
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "idler_r",
+   "teeth_a": 18,
+   "teeth_b": 20,
+   "module": 0.8
+  },
+  {
+   "a": "hub_front_l",
+   "b": "idler_l",
+   "teeth_a": 18,
+   "teeth_b": 20,
+   "module": 0.8
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "idler_l",
+   "teeth_a": 18,
+   "teeth_b": 20,
+   "module": 0.8
+  }
+ ],
+ "notes": "Generated by robots/antic/make_spec.py from src/antic/params.py."
 }

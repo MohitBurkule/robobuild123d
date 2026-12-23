@@ -1,173 +1,171 @@
-"""Emit robots/antic/spec.json from src/antic/params.py (then run `robot fasteners --fill`)."""
+"""Write robots/antic/spec.json from src/antic/params.py. Run from the repo root: python robots/antic/make_spec.py
+
+Made parts are built in world coordinates at rest, so they sit at the origin; moving ones carry a joint.
+"""
 import json
 import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "src")
-sys.path.insert(0, SRC)
+for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "src")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from antic import params as P  # noqa: E402
-from antic import parts as PP  # noqa: E402
+from antic import parts as G  # noqa: E402
 
-A = P.PLATE_ANG
-AD = math.degrees(A)
-HINGE = (0.0, P.HINGE_Y, P.HINGE_Z)
-
-
-def model(part):
-    return {"type": "model", "file": "src/build_antic.py", "params": {"part": part}}
+BLACK, SHEET, PINK, GREEN = "#24262a", "#3a3c40", "#c67aa8", "#4f7a4a"
+MILK, RED, SILVER = "#dfe3e6", "#a8485a", "#c0c4c8"
+AT0 = {"at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0]}
+parts, fasteners, connections, overlaps, gears, teardown = [], [], [], [], [], []
+EXPIRES = "[expires 2028-12-31]"
 
 
-def r3(v):
-    return [round(float(c), 4) for c in v]
+def r4(p):
+    return [round(float(v), 4) for v in p]
 
 
-def world(p):
-    return [p[0] + HINGE[0], p[1] + HINGE[1], p[2] + HINGE[2]]
+def made(pid, kind, label, orient, color, material="asa", process="fdm", **kw):
+    p = {"id": pid, "kind": kind, "material": material, "process": process,
+         "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": pid}}, **AT0, "color": color, "label": label, **kw}
+    if process == "fdm":
+        p["print_orientation"] = orient
+    parts.append(p)
 
 
-NORMAL_DOWN = [0.0, -math.sin(A), -math.cos(A)]   # into the plate, from its top face
-MOTOR = "n10_2200rpm_6v"
-HEATSET = {"retained": "press_fit", "retained_reason": "brass heat-set insert melted into a 3.4 mm bore; the knurl locks it"}
+def bought(pid, kind, cid, at, rot, label, **kw):
+    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), "label": label, **kw})
 
-parts = [
-    {"id": "tub", "kind": "structure", "material": "asa", "process": "fdm", "print_orientation": "+z",
-     "color": "#2b2b2b", "shape": model("tub"), "at": [0, 0, 0]},
-    {"id": "hinge_pin", "kind": "pin", "material": "aluminium", "process": "cots", "color": "#9aa0a6",
-     "volume_mm3": round(PP.build_pin().volume, 1), "shape": model("pin"), "at": r3(HINGE)},
-    {"id": "plate", "kind": "weapon", "material": "polycarbonate", "process": "router_sheet", "color": "#1f1f1f",
-     "weapon": {"kind": "flipper", "motor": "ram"}, "rotates_with": "plate",
-     "shape": model("plate"), "at": r3(HINGE),
-     "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": r3(HINGE), "min": 0, "max": P.FLIP_DEG, "default": 0}},
-    {"id": "knuckle", "kind": "structure", "material": "nylon", "process": "fdm", "print_orientation": "+x",
-     "color": "#2b2b2b", "shape": model("knuckle"), "parent": "plate", "rotates_with": "plate", "at": [0, 0, 0]},
-    {"id": "tip", "kind": "wedge", "material": "aluminium", "process": "laser", "color": "#c0567a",
-     "shape": model("tip"), "parent": "plate", "rotates_with": "plate", "at": [0, 0, 0]},
-    {"id": "wheel_l", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x", "color": "#8b3a3a",
-     "shape": model("wheel"), "at": r3([-P.WHEEL_X, P.AXLE_Y, P.AXLE_Z])},
-    {"id": "wheel_r", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x", "color": "#8b3a3a",
-     "shape": model("wheel"), "at": r3([P.WHEEL_X, P.AXLE_Y, P.AXLE_Z])},
-    {"id": "motor_l", "kind": "motor", "catalog": MOTOR, "at": r3([-P.MOTOR_X, P.AXLE_Y, P.AXLE_Z]), "rot": [0, 0, 180]},
-    {"id": "motor_r", "kind": "motor", "catalog": MOTOR, "at": r3([P.MOTOR_X, P.AXLE_Y, P.AXLE_Z]), "rot": [0, 0, 0]},
-    {"id": "co2", "kind": "other", "catalog": "co2_8g_threaded", "retained": "strap",
-     "retained_reason": "sits in two printed saddles; a velcro strap through slots in the saddles holds it down, the regulator through the side wall stops it sliding",
-     "at": r3([P.TANK_X, P.TANK_Y, P.TANK_Z])},
-    {"id": "regulator", "kind": "other", "catalog": "co2_micro_regulator",
-     "at": r3([P.REG_X, P.TANK_Y, P.TANK_Z])},
-    {"id": "valve", "kind": "other", "catalog": "valve_10mm_2way_6v", "retained": "strap",
-     "retained_reason": "cable-tied to the floor through two slots (the EV-2 body has no flat big enough for tape)",
-     "at": r3([P.VALVE_X, P.VALVE_Y, P.VALVE_Z]), "rot": [0, 0, 90]},
-    {"id": "ram", "kind": "other", "catalog": "ram_8bore_8stroke",
-     "at": r3([P.RAM_X, P.RAM_Y, P.FLOOR_TOP + 0.5 + 12.0]), "rot": [0, -90, 0]},
-    {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "retained": "strap",
-     "retained_reason": "velcro strap round the pack through two floor slots; the plate closes over it",
-     "at": r3([P.BATT_X, P.BATT_Y, P.BATT_Z]), "rot": [0, 0, 90]},
-    {"id": "esc_rx", "kind": "esc", "catalog": "malenki_nano", "retained": "tape",
-     "retained_reason": "double-sided foam tape to the floor (3.5 g on 3.7 cm2)",
-     "at": r3([P.ESC_X, P.ESC_Y, P.ESC_Z]), "rot": [0, 0, 90]},
-    {"id": "valve_driver", "kind": "other", "catalog": "rc_switch_mosfet", "retained": "tape",
-     "retained_reason": "heat-shrunk board on double-sided foam tape to the floor (0.6 g)",
-     "at": r3([P.RCSW_X, P.RCSW_Y, P.RCSW_Z]), "rot": [0, 0, 90]},
-    {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "tool_free": True, "marked": True,
-     "label": "ON/OFF", "off_dir": [0, 0, -1], "at": r3([P.SWITCH_X, P.SWITCH_Y, P.SWITCH_Z]), "rot": [180, 0, 0]},
+
+def connect(a, b, method, reason, **kw):
+    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+
+
+def screw(fid, at, direction, through, into, length, grip, **kw):
+    hole = {"d": P.M2, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": length, "head": "button",
+            "head_std": "ISO 7380-1", "head_dk": P.BTN_D, "head_k": P.BTN_H, "grip": round(grip, 3)}
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction), "through": through,
+                      "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button", "hole": hole, **kw})
+
+
+def insert(pid, top, direction, host, **kw):
+    """Heat-set insert whose open end is flush at `top`, bore running along `direction`."""
+    at = [t + d * P.INSERT_L / 2 for t, d in zip(top, direction)]
+    dx, dy, dz = direction
+    rot = [0.0, 90.0, 0.0] if abs(dx) > 0.5 else [math.degrees(math.atan2(dy, -dz)), 0.0, 0.0]
+    bought(pid, "insert", "heatset_m2", at, rot, f"M2 heat-set insert in {host}", retained="press_fit", **kw)
+    connect(pid, host, "press_fit", "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+            interference_mm=0.1)
+    overlaps.append({"a": pid, "b": host, "max_depth_mm": 0.15, "reason": f"heat-set OD 3.2 melted into the 3.0 mm printed bore {EXPIRES}"})
+
+
+def bolt(name, seat, direction, through, host, length, grip, **kw):
+    """Button screw and its insert: head on `seat`, `grip` of clamped parts, then the insert in `host`."""
+    top = [s + d * grip for s, d in zip(seat, direction)]
+    parent = {k: kw.pop(k) for k in ("parent",) if k in kw}
+    insert(f"insert_{name}", top, direction, host, **parent)
+    screw(f"bolt_{name}", seat, direction, through, f"insert_{name}", length, grip, **kw)
+
+
+# ------------------------------------------------------------------------------------------------ made parts
+made("tub", "structure", "black printed tub: ring walls round the tank, motor cradles, front pods", "+z", BLACK)
+made("deck", "structure", "black printed deck: battery bay, hinge cheeks, legs that clamp the motors", "+z", BLACK)
+made("flap", "armor", "sloping rear plate, four screws", "+z", BLACK)
+made("arms", "weapon", "two hinge arms and the cross bar the ram pushes", "+x", BLACK, material="nylon", actuated_by="ram",
+     weapon={"kind": "flipper", "motor": "ram"},
+     joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": [0.0, P.HINGE_Y, P.HINGE_Z], "min": 0.0, "max": P.FLIP_DEG, "default": 0.0})
+made("plate", "plate", "black printed flipper plate, four screws", "+z", SHEET, parent="arms", rotates_with="arms")
+made("tip", "wedge", "0.8 mm titanium flipper front", None, PINK, "titanium", "laser", parent="arms", rotates_with="arms")
+made("skirt", "wedge", "1 mm UHMW skirt, bent once, drags on the floor", None, MILK, "uhmw", "sheet_bent", parent="arms", rotates_with="arms")
+made("hinge_pin", "pin", "3 mm aluminium hinge pin", None, SILVER, "aluminium", "cots", stock="3 mm round bar", retained="press_fit")
+connect("hinge_pin", "deck", "press_fit", "3 mm pin pressed through both hinge cheeks of the deck", interference_mm=0.05)
+connect("arms", "hinge_pin", "shaft", "both hinge eyes turn on the pin between the deck cheeks and carry the flip load", clearance_mm=0.1)
+overlaps.append({"a": "hinge_pin", "b": "deck", "max_depth_mm": 0.1, "reason": f"3 mm pin pressed into 2.96 mm bores {EXPIRES}"})
+
+for s, tag in ((1, "r"), (-1, "l")):
+    out, inn = (s, 0.0, 0.0), (-s, 0.0, 0.0)
+    made(f"rail_{tag}", "armor", "1 mm titanium side rail; ties the outer axle ends together", None, GREEN, "titanium", "laser")
+    bought(f"motor_{tag}", "motor", "bbb_n10_1000rpm", [s * P.MOTOR_X, P.FRONT_Y, P.AXLE_Z], [0, 0, 90 * (1 - s)], "N10 1000 rpm gearmotor on the front axle")
+    connect(f"motor_{tag}", "tub", "interlock", "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and "
+            "its stop behind the can takes the thrust", mechanical_key=True)
+    for end in ("front", "rear"):
+        y = P.FRONT_Y if end == "front" else P.REAR_Y
+        joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([s * 40.0, y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0}
+        hub, tyre = f"hub_{end}_{tag}", f"tyre_{end}_{tag}"
+        made(hub, "wheel", "printed hub with its gear", "+x", BLACK, material="nylon", joint=joint)
+        made(tyre, "wheel", "saw-tooth ribbed TPU tyre", "+x", RED, material="tpu", tyre_of=hub, parent=hub, rotates_with=hub)
+        connect(tyre, hub, "glue", "TPU tyre stretched over the hub barrel against the gear face and bonded with flexible CA", mechanical_key=True)
+        gears.append({"a": hub, "b": f"idler_{tag}", "teeth_a": P.HUB_Z, "teeth_b": P.IDLER_Z, "module": P.MODULE})
+    connect(f"motor_{tag}", f"hub_front_{tag}", "press_fit", "D-bore of the nylon hub pressed on the flat of the 3 mm motor shaft carries the drive "
+            "torque; the rail 2 mm outboard stops it walking off", interference_mm=0.05, mechanical_key=True)
+    overlaps.append({"a": f"motor_{tag}", "b": f"hub_front_{tag}", "max_depth_mm": 0.6, "reason": f"D shaft pressed into the D-bore {EXPIRES}"})
+    joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([s * 40.0, P.IDLER_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0}
+    made(f"idler_{tag}", "other", "idler gear between the wheels, as in the photos", "+x", BLACK, material="nylon", joint=joint)
+    for ax, y, rotor in (("rear", P.REAR_Y, f"hub_rear_{tag}"), ("idler", P.IDLER_Y, f"idler_{tag}")):
+        made(f"axle_{ax}_{tag}", "shaft", "4 x 2.2 aluminium tube axle", None, SILVER, "aluminium", "turned")
+        connect(rotor, f"axle_{ax}_{tag}", "shaft", "nylon bore runs on the clamped aluminium tube, held sideways by the wall and the rail", clearance_mm=0.1)
+        bolt(f"{ax}_{tag}", (s * (P.RAIL_X + P.RAIL_T), y, P.AXLE_Z), inn, [f"rail_{tag}", f"axle_{ax}_{tag}"], "tub", 20, P.RAIL_X + P.RAIL_T - P.WALL_X)
+    for i, (y, z) in enumerate(P.RAIL_POD_SCREWS):
+        bolt(f"rail{i}_{tag}", (s * (P.RAIL_X + P.RAIL_T), y, z), inn, [f"rail_{tag}"], "tub", 4, P.RAIL_T)
+    bolt(f"foot_{tag}", (s * P.POST_X, P.POST_Y, P.POST_Z + P.FOOT_T), (0.0, 0.0, -1.0), ["deck"], "tub", 6, P.FOOT_T)
+    bolt(f"back_{tag}", (s * P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0.0, 1.0, 0.0), ["tub"], "deck", 5, P.WALL + P.FIT)
+
+# ----------------------------------------------------------------------------------------------- flipper and flap screws
+for i, (x, u) in enumerate(G.plate_screws()):
+    bolt(f"plate{i}", (x, *P.slope(u)), G.DOWN, ["plate"], "arms", 5, P.PLATE_T, parent="arms")
+for i, (x, u) in enumerate(G.tip_screws()):
+    bolt(f"tip{i}", (x, *P.slope(u, -P.PLATE_T)), G.DOWN, ["tip", "skirt"], "arms", 5, P.TIP_T + P.SKIRT_T, parent="arms")
+for i, (x, z) in enumerate(G.flap_screws()):
+    bolt(f"flap{i}", (x, *G.flap_pt(z)), G.FLAP_IN, ["flap"], "deck", 5, P.FLAP_T)
+
+# ---------------------------------------------------------------------------------------------- bought parts
+bought("tank", "other", "air_tank_26x50", [0.0, P.TANK_Y, P.TANK_Z], [0, 0, 0], "aluminium air tank across the robot", retained="pocket")
+connect("tank", "tub", "interlock", "collars on both side walls hold the tank ends, the deck closes the top", mechanical_key=True)
+bought("fill_valve", "other", "air_fill_valve_m7", [P.FILL_X0 + 5.5, P.FILL_Y, P.FILL_Z], [0, 0, 0], "blue fill valve in the ring wall", retained="adhesive")
+connect("fill_valve", "tub", "interlock", "threaded body screwed through the lobe of the ring wall up to its hex head", mechanical_key=True)
+bought("ram", "other", "ram_8bore_8stroke", [0.0, *P.ram(0)], [-P.RAM_DEG, 0, 90], "8 mm bore spring-return ram", retained="screws")
+py, pz = P.ram(-P.RAM_PIN)
+insert("insert_ram", (-P.EAR_NUT + P.INSERT_L, py, pz), (-1.0, 0.0, 0.0), "deck")
+screw("bolt_ram", (P.EAR_HEAD, py, pz), (-1.0, 0.0, 0.0), ["deck", "ram"], "insert_ram", 10, P.EAR_HEAD + P.EAR_NUT - P.INSERT_L,
+      reason="cross pin of the ram's rear clevis")
+bought("valve", "other", "valve_3way_7mm", [P.VALVE_X, P.VALVE_Y, P.FLOOR + P.VALVE[2] / 2 + 0.1], [0, 0, 0], "3-way air valve", retained="adhesive")
+bought("battery", "battery", "lipo_2s_180", [0.0, P.BAT_Y, P.BAT_Z + P.BAT[2] / 2 + 0.05], [0, 0, 0], "2S 180 mAh LiPo", retained="strap",
+       retained_reason="hook and loop strap round pack and tank through the open deck")
+bought("esc", "esc", "bbb_malenki_nano", [P.ESC_X, P.ESC_Y, P.FLOOR + P.ESC[2] / 2 + 0.1], [0, 0, 0], "Malenki Nano: receiver, two drive outputs, valve output",
+       retained="adhesive")
+bought("switch", "switch", "switch_slide_12x4", [P.SWITCH_X, P.SWITCH_Y, P.FLOOR + P.SWITCH[2] / 2 + 0.05], [180, 0, 0], "slide switch, worked through the belly",
+       tool_free=True, marked=True, off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
+connect("battery", "deck", "strap", "hook and loop strap round the pack and the tank below it; the ledges and corner posts locate the pack")
+connect("valve", "tub", "glue", "valve body bonded to the floor with silicone inside its printed fence")
+connect("esc", "tub", "glue", "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond")
+connect("switch", "tub", "glue", "switch body bonded with epoxy inside its printed fence, slider through the belly slot")
+
+wires = [
+    {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0},
+    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 8.0},
+    {"id": "w_esc_mr", "from": "esc.m1", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
+    {"id": "w_esc_ml", "from": "esc.m2", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
+    {"id": "w_esc_valve", "from": "esc.wpn", "to": "valve.coil", "awg": 26, "kind": "signal", "slack_mm": 6.0},
+    # 2 mm polyurethane air hoses, routed like wires (14 AWG has the same outside diameter)
+    {"id": "hose_fill", "from": "fill_valve.out", "to": "tank.fill", "awg": 18, "kind": "signal", "slack_mm": 2.0},
+    {"id": "hose_supply", "from": "tank.out", "to": "valve.in", "awg": 18, "kind": "signal", "slack_mm": 2.0},
+    {"id": "hose_ram", "from": "valve.out", "to": "ram.port", "awg": 18, "kind": "signal", "slack_mm": 2.0},
 ]
 
-fasteners = []
-holes = PP._plate_holes()
-for i, (x, d) in enumerate(holes[:2]):
-    iid = f"ins_k{i}"
-    parts.append({"id": iid, "kind": "insert", "catalog": "heatset_m2_4", "parent": "plate", "rotates_with": "plate",
-                  **HEATSET, "at": r3(PP._on_plate(x, d, -2.3)), "rot": [-AD, 0, 0]})
-    fasteners.append({"id": f"bolt_k{i}", "designation": "M2x6", "material": "steel",
-                      "at": r3(world(PP._on_plate(x, d, P.PLATE_T))), "dir": r3(NORMAL_DOWN),
-                      "through": ["plate", "knuckle"], "threads_into": iid, "head": "button", "tool": "hex1.3",
-                      "removable": True})
-for i, (x, d) in enumerate(holes[2:]):
-    nid = f"nut_tip{i}"
-    parts.append({"id": nid, "kind": "nut", "catalog": "nut_m2", "parent": "plate", "rotates_with": "plate",
-                  "at": r3(PP._on_plate(x, d, -P.TIP_T - 0.85)), "rot": [-AD, 0, 0]})
-    fasteners.append({"id": f"bolt_tip{i}", "designation": "M2x5", "material": "steel",
-                      "at": r3(world(PP._on_plate(x, d, P.PLATE_T))), "dir": r3(NORMAL_DOWN),
-                      "through": ["plate", "tip"], "threads_into": nid, "head": "button", "tool": "hex1.3",
-                      "removable": True})
-for i, dx in enumerate((-7.5, 7.5)):
-    nid = f"nut_switch{i}"
-    parts.append({"id": nid, "kind": "nut", "catalog": "nut_m2",
-                  "at": r3([P.SWITCH_X + dx, P.SWITCH_Y, P.SWITCH_Z - 2.0 + 0.25 + 0.8]), "rot": [0, 0, 30]})
-    fasteners.append({"id": f"screw_switch{i}", "designation": "M2x5", "material": "steel",
-                      "at": r3([P.SWITCH_X + dx, P.SWITCH_Y, P.GROUND_CLEARANCE]), "dir": [0.0, 0.0, 1.0],
-                      "through": ["tub", "switch"], "threads_into": nid, "head": "csk", "tool": "hex1.5",
-                      "removable": True})
-
-conn = []
-for sd in ("l", "r"):
-    conn += [
-        {"a": f"motor_{sd}", "b": "tub", "method": "interlock",
-         "reason": "N10 gearbox drops into a 0.25 mm-per-side printed cradle against the side wall; an end stop under the can stops it sliding inboard"},
-        {"a": f"wheel_{sd}", "b": f"motor_{sd}", "method": "press_fit", "interference_mm": 0.1, "mechanical_key": True,
-         "reason": "TPU hub with a 3 mm D-bore pressed on the N10 D-shaft: the flat carries torque"},
-    ]
-conn += [
-    {"a": "hinge_pin", "b": "tub", "method": "press_fit", "interference_mm": 0.05,
-     "reason": "3 mm aluminium pin pressed through both side-wall hinge cheeks"},
-    {"a": "knuckle", "b": "hinge_pin", "method": "pin", "reason": "printed hinge bar turns on the pin in a 3.2 mm bore"},
-    {"a": "regulator", "b": "co2", "method": "interlock",
-     "reason": "regulator screwed onto the cartridge's 3/8-24 UNF neck (pierces the seal); its body runs through the right wall"},
-    {"a": "ram", "b": "tub", "method": "pin", "reason": "rear clevis on an M2 pin between the two printed floor cheeks"},
-]
-
-ins = [p["id"] for p in parts if p.get("kind") == "insert"]
-allow = [{"a": f"motor_{sd}", "b": f"wheel_{sd}", "max_depth_mm": 0.6,
-          "reason": f"the catalog N10 shaft is drawn round; the {sd} hub's D-bore flat sits on the real shaft flat"} for sd in ("l", "r")]
-allow += [{"a": "hinge_pin", "b": "tub", "max_depth_mm": 0.1, "reason": "3 mm pin pressed into 2.95 mm wall bores"}]
-allow += [{"a": i, "b": "knuckle", "max_depth_mm": 0.2, "reason": f"heat-set insert {i}: 3.5 mm knurl melted into a 3.4 mm bore"} for i in ins]
-
-stroke_force = math.pi * 4.0 ** 2 * 10 * 0.1
 spec = {
-    "schema_version": "0.1",
-    "name": "antic",
-    "description": "AntiC - 150 g antweight CO2 pneumatic flipper: 8 g CO2 + micro regulator (10 bar) + 6 V solenoid valve "
-                   "+ 8 mm single-acting ram under a rear-hinged polycarbonate plate; 2 x N10 rear drive.",
-    "profile": "aws2025",
-    "robot_type": "flipper",
-    "locomotion": "roller",
-    "units": "mm",
-    "ground_z": 0.0,
+    "name": "antic", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",
+    "reference_copy": {"robot": "AntiC", "source": "three photos supplied with PR #107 (black competition build and its white prototype)"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "claims": [
-        {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150},
-        {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150},
-    ],
-    "sim": {"forward": [0, 1], "strategy": "lifter",
-            "drive": {"max_rad_s": 230, "torque_Nm": 0.02},
-            "lifter": {"group": "plate", "up_rad": round(math.radians(P.FLIP_DEG), 3), "down_rad": 0,
-                       "torque_Nm": round(stroke_force * 0.017, 2), "lock": []},
-            "danger": [{"deg": 0, "half_deg": 35, "reach_mm": 60}]},
-    "wires": [
-        {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "kind": "power", "awg": 22, "slack_mm": 10,
-         "via": [[-28.0, 14.0, 14.0], [-28.0, -34.0, 13.0]]},
-        {"id": "w_sw_esc", "from": "switch.out", "to": "esc_rx.bat", "kind": "power", "awg": 22, "slack_mm": 10,
-         "via": [[-12.0, -41.0, 11.0], [4.0, -41.0, 8.0]]},
-        {"id": "w_sw_drv", "from": "switch.out", "to": "valve_driver.bat", "kind": "power", "awg": 24, "slack_mm": 10,
-         "via": [[-20.0, -33.0, 12.0], [9.0, -14.0, 12.0], [24.0, -1.0, 8.0]]},
-        {"id": "w_m1", "from": "esc_rx.m1", "to": "motor_r.terminals", "kind": "motor", "awg": 26, "slack_mm": 10,
-         "via": [[-4.0, -13.0, 10.0], [9.0, -14.0, 12.0], [9.0, -42.0, 12.0]]},
-        {"id": "w_m2", "from": "esc_rx.m2", "to": "motor_l.terminals", "kind": "motor", "awg": 26, "slack_mm": 10,
-         "via": [[-4.0, -41.0, 8.0], [-8.0, -44.0, 12.0]]},
-        {"id": "w_wpn", "from": "esc_rx.wpn", "to": "valve_driver.sig", "kind": "signal", "awg": 28, "slack_mm": 10,
-         "via": [[4.0, -13.0, 10.0], [16.0, -20.0, 9.0], [23.0, -20.0, 6.0]]},
-        {"id": "w_coil", "from": "valve_driver.out", "to": "valve.coil", "kind": "power", "awg": 26, "slack_mm": 10},
-    ],
-    "reference": [{"image": "reference/antic_ref.png", "mask": "reference/antic_ref_mask.png", "view": "iso",
-                   "approximate": True}],
-    "allow_overlap": allow,
-    "parts": parts,
-    "fasteners": fasteners,
-    "connections": conn,
+        {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
+        {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
+    "reference": [{"image": "reference/antic_ref.png", "mask": "reference/antic_ref_mask.png", "view": "iso", "approximate": True}],
+    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps, "gears": gears,
+    "notes": "Generated by robots/antic/make_spec.py from src/antic/params.py.",
 }
-
-with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as f:
+if teardown:
+    spec["teardown"] = teardown
+with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)
-print("wrote spec.json")
+print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections")
