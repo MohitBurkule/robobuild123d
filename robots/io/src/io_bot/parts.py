@@ -238,27 +238,22 @@ def fence(x, y, lx, ly, h, skip=()):
 
 
 def switch_block():
-    hx, hy = P.SW_L / 2 + P.SW_POCKET + P.SW_WALL, P.SW_W / 2 + P.SW_POCKET + P.SW_WALL
-    return span(P.SW_X - hx, P.SW_X + hx, P.BAY_Y0 - P.BAY_T, P.SW_Y + hy, P.BELLY_Z, P.SW_DECK)
+    """Low block the switch flange is screwed on from inside."""
+    hx, hy = P.SW_HOLE + P.INSERT_R + P.SW_WALL, P.SW_SLOT[1] + P.SW_WALL
+    return span(P.SIDE_T - P.HALF_W - P.EPS, P.SW_X + hx, P.BAY_Y0 - P.BAY_T, P.SW_Y + hy, P.BELLY_Z, P.SW_SEAT)
 
 
 def switch_cut():
-    """Pocket from below with a rounded ceiling; two soft pads in it carry the switch flange. Lever case and screws go through."""
-    hx, hy, roof = P.SW_L / 2 + P.SW_POCKET, P.SW_W / 2 + P.SW_POCKET, P.SW_SEAT + P.SW_STEP
-    pocket = upright(span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, 0, roof).solids()[0], P.ROOT_UP)
-    pocket = pocket.fillet(P.ROOT_R, [e for e in pocket.edges() if abs(e.center().Z - roof) < P.FIT / 3])
-    hy, case = P.SW_W / 2 + P.POCKET, P.SW_BODY_L / 2 + P.SW_POCKET
+    """Slot for the lever, reached from below, and the bores of two heat-set inserts."""
+    hx, hy = P.SW_SLOT
+    out = upright(span(P.SW_X - hx, P.SW_X + hx, P.SW_Y - hy, P.SW_Y + hy, 0, P.SW_SEAT + P.EPS).solids()[0], P.ROOT_UP)
     for s in (1, -1):
-        x = P.SW_X + s * P.SW_HOLE
-        pocket -= soft_pad(x - P.SW_PAD, x + P.SW_PAD, P.SW_Y - P.SW_PAD, P.SW_Y + P.SW_PAD, roof + P.FIT, P.SW_SEAT)
-        pocket += rod_z(P.M2_TAP / 2, P.SW_SEAT - P.EPS, P.SW_DECK + P.EPS, x, P.SW_Y)
-    return pocket + upright(span(P.SW_X - case, P.SW_X + case, P.BAY_Y0, P.SW_Y + hy, 0, P.SW_DECK + P.EPS).solids()[0], P.ROOT_UP)
+        out += rod_z(P.INSERT_R, 0, P.SW_SEAT + P.EPS, P.SW_X + s * P.SW_HOLE, P.SW_Y)
+    return out
 
 
 def bears_load(p):
-    """Inside corners worth rounding: behind the front bar, above the belly, not in front of the switch block where the ESC lies."""
-    if abs(p.X - P.ESC_X) < P.ESC_L / 2 + P.RUN and abs(p.Y - P.SW_Y) < P.SW_W and p.Y > P.SW_Y and p.Z < P.DECK_Z + P.RUN:
-        return False
+    """Inside corners worth rounding: behind the front bar, above the belly."""
     return p.Y < P.BAR_Y - P.RUN * 2 and p.Z > P.BELLY_Z + P.FIT
 
 

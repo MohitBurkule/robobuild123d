@@ -74,14 +74,18 @@ def screw(sid, size, length, at, direction, through, into, grip, pilot=None, kin
     fasteners.append(f)
 
 
+def insert(pid, host, at):
+    parts.append(cots(pid, "insert", "heatset_m2", at, [0, 0, 0], retained="press_fit"))
+    link(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
+    overlap(pid, host, 0.2, "3.2 mm insert melted into its 2.9 mm bore")
+
+
 def cap_screws(host, spots):
     """M2 screws from below through a floor pad into a heat-set insert in the cap's boss."""
     seat = P.BELLY_Z + P.HEAD2_H + P.FIT
     for i, (x, y) in enumerate(spots):
         ins = f"ins_{host}_{i}"
-        parts.append(cots(ins, "insert", "heatset_m2", [x, y, P.CAP_BOSS_Z + P.INSERT_L / 2 + 0.05], [0, 0, 0], retained="press_fit"))
-        link(ins, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
-        overlap(ins, host, 0.2, "3.2 mm insert melted into its 2.9 mm bore")
+        insert(ins, host, [x, y, P.CAP_BOSS_Z + P.INSERT_L / 2 + 0.05])
         screw(f"scr_{host}_{i}", "M2", P.M2_LID, [x, y, seat], UP, ["tub"], ins, P.CAP_BOSS_Z - seat, kind="insert")
 
 
@@ -134,7 +138,10 @@ parts += [
          label="POWER ON/OFF", off_dir=[-1, 0, 0], retained="screws"),
 ]
 for i, sx in enumerate((1, -1)):
-    screw(f"scr_switch_{i}", "M2", 6.0, [P.SW_X + sx * P.SW_HOLE, P.SW_Y, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"], "tub", P.SW_FLANGE_T, P.M2_TAP)
+    x = P.SW_X + sx * P.SW_HOLE
+    insert(f"ins_switch_{i}", "tub", [x, P.SW_Y, P.SW_SEAT - P.INSERT_L / 2 - 0.05])
+    screw(f"scr_switch_{i}", "M2", P.M2_SWITCH, [x, P.SW_Y, P.SW_SEAT + P.SW_FLANGE_T], DOWN, ["switch"], f"ins_switch_{i}", P.SW_FLANGE_T, kind="insert")
+    fasteners[-1]["access_before"] = ["lid_left"]                                                    # the lid goes on after the electronics
 
 for cap, end in (("rear_cap", "rear"), ("front_cap", "front")):
     link("servo", cap, "interlock", f"a strap of the screwed cap lies 0.1 mm over the {end} servo ear", mechanical_key=True)
@@ -160,8 +167,7 @@ AHEAD = (P.SERVO_Y + P.SERVO_L / 2 + P.AXLE_F - P.MOTOR_L / 2) / 2      # lane b
 TUCK = (P.HORN_X0 + P.CAP_SCREWS[2][0] + P.BOSS_R) / 2                  # between the horn and the left cap bosses
 OVER = -P.LID_IN - 3.4                                                  # lane over the ESC's inner end, under the left lid
 HIGH = P.LID_Z0 - 2.0
-TURN = P.SW_Y - 1.5                                                     # where the rear leads leave the lid's cover
-FRONT_Y, REAR_Y = -3.0, P.SW_Y + 3.0                                    # ends of that lane
+FRONT_Y, REAR_Y = -3.0, P.GUARD_Y[1] + P.GUARD_T                                    # ends of that lane
 BEHIND = P.CAP_SCREWS[2][1] + P.BOSS_R + 0.8                            # behind the horn's hub, under the rear cap
 EDGE = P.CAP_SCREWS[2][0] + P.BOSS_R + 1.0                              # past the left cap boss
 UNDER = (P.HORN_X0 + P.HORN_X1) / 2                                     # below the horn at rest
