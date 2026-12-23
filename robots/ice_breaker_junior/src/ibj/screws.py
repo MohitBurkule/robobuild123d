@@ -1,10 +1,13 @@
 """Every screw of the robot in one table: parts cut their holes from it and make_spec.py writes the same records."""
 from dataclasses import dataclass
 
+import build123d as bd
+
 from robot.cad import fastener_catalog as fc
 from robot.cad import holes
 
 from . import params as P
+from .soften import soften
 
 fc.INSERT[2.0] = (3.2, P.INSERT_L)   # the 3 mm M2 heat-set (catalog heatset_m2)
 
@@ -20,14 +23,19 @@ class Screw:
     grip: float
     head: str = "button"
     thread: str = "insert"
-    cbore: float = None
     head_clear: float = 3.0
+    recess: float = 0.0        # depth of the bearing face below the surface around it
     note: str = ""
 
     def tool(self):
-        kw = {"cbore": self.cbore} if self.cbore is not None else {}
-        return holes.hole_tool(self.at, self.axis, self.size, self.head, self.thread, grip=self.grip,
+        kw = {"cbore": self.recess} if self.recess else {}
+        top = tuple(a - d * self.recess for a, d in zip(self.at, self.axis))
+        return holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
                                head_clear=self.head_clear, **kw)
+
+    def line(self):
+        """Screw axis from the head face to the end of the insert."""
+        return bd.Edge.make_line(self.at, tuple(a + d * (self.grip + P.INSERT_L) for a, d in zip(self.at, self.axis)))
 
     def insert_centre(self):
         return tuple(a + d * (self.grip + P.INSERT_L / 2) for a, d in zip(self.at, self.axis))
@@ -47,8 +55,10 @@ def table():
         y, z = P.SS_SCREW
         out.append(Screw(f"fork_{n}_side", "M2x5", (s * P.FORK_SIDE, y, z), (-s, 0, 0), [fork], "tub", P.PLATE))
         for i, (y, z) in enumerate(P.GUARD_SCREWS):
-            out.append(Screw(f"guard_{n}_{i}", "M2x6", (s * (P.TUB_HALF_W + P.GUARD_FOOT), y, z), (-s, 0, 0), [guard],
-                             "tub", P.GUARD_FOOT, head_clear=14.0))
+            seat = P.GUARD_SEAT[i]
+            face = P.TUB_HALF_W + seat
+            out.append(Screw(f"guard_{n}_{i}", "M2x8" if seat > P.GUARD_FOOT else "M2x6", (s * face, y, z), (-s, 0, 0),
+                             [guard], "tub", seat, head_clear=14.0, recess=P.guard_face(y) - face))
         strap = P.STRAP_T if s > 0 else 0.0
         for i, (y, z) in enumerate(P.ARM_SCREWS):
             out.append(Screw(f"arm_{n}_{i}", "M2x6" if s > 0 else "M2x5", (s * (P.ARM_X1 + strap), y, z), (-s, 0, 0),
@@ -57,18 +67,15 @@ def table():
             out.append(Screw(f"horn_{n}_{i}", "M2x5", (s * (P.ARM_X1 + P.HORN_T), y, z), (-s, 0, 0), [horn], arm,
                              P.HORN_T))
         x, y = P.HT_SCREW
-        out.append(Screw(f"cover_{n}", "M2x5", (s * x, y, P.hump_top(y)), down, ["cover"], arm, P.COVER_T))
+        out.append(Screw(f"cover_{n}", "M2x6", (s * x, y, P.cover_seat()), down, ["cover"], arm,
+                         P.cover_seat() - P.hump_top(y) + P.COVER_T))
     for i, (x, y) in enumerate(P.CORE_SCREWS):
         out.append(Screw(f"core_{i}", "M2x5", (x, y, P.CORE_Z0 + P.CORE_FLOOR_T), (0, 0, -1), ["core"], "tub",
                          P.CORE_FLOOR_T))
     for i, a in enumerate(P.WM_BOLT_DEG):
         y, z = P.polar(P.WM_BOLT_R, a)
-        out.append(Screw(f"wmotor_{i}", "M2x5", (P.POD_WALL_X1, y, z), (-1, 0, 0), ["arm_r"], "weapon_motor", P.PLATE,
-                         thread="tapped", head_clear=14.0))
-    for i, a in enumerate(P.DISC_BOLT_DEG):
-        y, z = P.polar(P.DISC_BOLT_R, a)
-        out.append(Screw(f"disc_{i}", "M2.5x6", (P.DISC_X0, y, z), (1, 0, 0), ["weapon"], "weapon_motor", P.DISC_T,
-                         thread="tapped"))
+        out.append(Screw(f"wmotor_{i}", "M2x5", (P.POD_WALL_X1, y, z), (-1, 0, 0), ["arm_r"], "weapon_motor_stator", P.PLATE,
+                         thread="tapped", head_clear=14.0, recess=P.WM_RECESS[i]))
     return out
 
 
@@ -79,7 +86,8 @@ def cut(part, pid):
     """Cut every hole of the table that belongs to part `pid`."""
     global TABLE
     TABLE = TABLE or table()
-    for s in TABLE:
-        if pid in s.through or pid == s.into:
-            part = part - s.tool()[0]
+    mine = [s for s in TABLE if pid in s.through or pid == s.into]
+    part = soften(part, [s.line() for s in mine], P.SOFT_R, P.SOFT_REACH)
+    for s in mine:
+        part = part - s.tool()[0]
     return part

@@ -21,8 +21,8 @@
   ],
   "at": [
    0,
-   37.6803,
-   36.4198
+   37.6412,
+   36.5194
   ],
   "holes": [
    "arm_r",
@@ -30,6 +30,10 @@
    "arm_l"
   ],
   "note": "3 mm remove-before-fight pin through the lugs on both pods and one of the disc's three holes"
+ },
+ "reference_copy": {
+  "robot": "Ice Breaker Junior",
+  "source": "AWS wiki photos aws74, aws76, aws77"
  },
  "proven_design": {
   "robot": "Ice Breaker Junior",
@@ -71,6 +75,896 @@
    "approximate": true
   }
  ],
+ "teardown": [
+  {
+   "parts": [
+    "ins_lid_r_fo"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ro"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ri"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_fi"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_front"
+   ],
+   "dir": [
+    0,
+    0.997229,
+    -0.074392
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_side"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_2"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_r"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fo"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ro"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ri"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fi"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_front"
+   ],
+   "dir": [
+    0,
+    0.997229,
+    -0.074392
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_side"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_2"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_l"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_0"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_1"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_2"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "cover"
+   ],
+   "dir": [
+    0,
+    -0.99723,
+    0.07439
+   ]
+  },
+  {
+   "parts": [
+    "core",
+    "arm_r",
+    "arm_l",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_r"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_l"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "battery"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "rxesc"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "wesc"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "fork_r"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07439
+   ]
+  },
+  {
+   "parts": [
+    "fork_l"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07439
+   ]
+  }
+ ],
+ "module_teardown": [
+  {
+   "parts": [
+    "ins_lid_r_fo"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ro"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ri"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_fi"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_front"
+   ],
+   "dir": [
+    0,
+    0.997229,
+    -0.074392
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_side"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_2"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_r"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fo"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ro"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ri"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fi"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_front"
+   ],
+   "dir": [
+    0,
+    0.997229,
+    -0.074392
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_side"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_2"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_l"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_0"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_1"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_2"
+   ],
+   "dir": [
+    0,
+    0.074392,
+    0.997229
+   ]
+  },
+  {
+   "parts": [
+    "cover"
+   ],
+   "dir": [
+    0,
+    -0.99723,
+    0.07439
+   ]
+  },
+  {
+   "parts": [
+    "core",
+    "arm_r",
+    "arm_l",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_r"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_l"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "battery"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "rxesc"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "wesc"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "dir": [
+    0,
+    0.07439,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "fork_r"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07439
+   ]
+  },
+  {
+   "parts": [
+    "fork_l"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07439
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "root": "core",
+   "parts": [
+    "core",
+    "arm_r",
+    "arm_l",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing",
+    "strap",
+    "horn_r",
+    "horn_l"
+   ]
+  }
+ ],
  "parts": [
   {
    "id": "tub",
@@ -86,11 +980,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -112,11 +1006,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -127,7 +1021,7 @@
   {
    "id": "arm_r",
    "kind": "structure",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "shape": {
     "type": "model",
@@ -138,11 +1032,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -153,7 +1047,7 @@
   {
    "id": "arm_l",
    "kind": "structure",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "shape": {
     "type": "model",
@@ -164,11 +1058,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -190,11 +1084,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -216,11 +1110,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -242,11 +1136,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -268,11 +1162,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -294,11 +1188,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -320,11 +1214,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -342,7 +1236,7 @@
     15.0
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     -0.0,
     0.0
    ],
@@ -362,11 +1256,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -388,11 +1282,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -415,11 +1309,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -441,11 +1335,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -467,11 +1361,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -493,11 +1387,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -515,7 +1409,7 @@
     15.0
    ],
    "rot": [
-    4.37066,
+    4.26628,
     0.0,
     180.0
    ],
@@ -535,11 +1429,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -561,11 +1455,11 @@
    },
    "at": [
     0,
-    -1.1926,
-    -1.2519
+    -1.163,
+    -1.2231
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -575,27 +1469,27 @@
    "tyre_of": "whub_l"
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
-   "catalog": "bl_1806_2300kv",
+   "catalog": "bl_1806_stator",
    "at": [
     5.7,
-    29.9713,
-    25.9522
+    29.9512,
+    26.0378
    ],
    "rot": [
-    4.37066,
-    0.0,
+    -40.73372,
+    -0.0,
     180.0
    ],
-   "label": "1806 outrunner, stator on the right pod, bell carries the disc",
+   "label": "1806 outrunner stator, bolted to the right pod",
    "rotates_with": "fixed",
    "motor_shaft_extended": true,
    "ports": {
     "phases": [
      -6.0,
-     8.6,
-     -4.0
+     9.2,
+     -3.2
     ]
    },
    "exposed": true,
@@ -615,11 +1509,11 @@
    },
    "at": [
     -2.8,
-    29.9713,
-    25.9522
+    29.9512,
+    26.0378
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -639,8 +1533,8 @@
     ],
     "pivot": [
      -2.8,
-     29.9713,
-     25.9522
+     29.9512,
+     26.0378
     ],
     "min": 0,
     "max": 360,
@@ -648,7 +1542,7 @@
    },
    "weapon": {
     "kind": "disc",
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -660,6 +1554,24 @@
     "supported_both_ends": true,
     "teeth": 3
    }
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "bl_1806_can",
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "at": [
+    8.5,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "label": "1806 bell, carries the disc"
   },
   {
    "id": "wshaft",
@@ -674,7 +1586,7 @@
     }
    },
    "at": [
-    -3.85,
+    2.65,
     0.0,
     0.0
    ],
@@ -686,7 +1598,7 @@
    "color": "#777777",
    "label": "motor shaft lengthened into the left bearing",
    "stock": "3 mm Ti-6Al-4V rod",
-   "shaft_of": "weapon_motor",
+   "shaft_of": "weapon_motor_stator",
    "rotates_with": "weapon",
    "parent": "weapon"
   },
@@ -704,11 +1616,11 @@
    },
    "at": [
     -10.5,
-    29.9713,
-    25.9522
+    29.9512,
+    26.0378
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0.0,
     0.0
    ],
@@ -723,11 +1635,11 @@
    "catalog": "lipo_2s_450",
    "at": [
     2.2,
-    -0.6712,
-    14.7549
+    -0.6708,
+    14.7846
    ],
    "rot": [
-    4.37066,
+    4.26628,
     0.0,
     180.0
    ],
@@ -740,16 +1652,16 @@
    "catalog": "malenki_nano",
    "at": [
     -25.9,
-    2.9126,
-    10.4693
+    2.9209,
+    10.5056
    ],
    "rot": [
     -0.0,
-    4.37066,
+    4.26628,
     90.0
    ],
    "label": "receiver + drive ESC",
-   "retained": "velcro"
+   "retained": "adhesive"
   },
   {
    "id": "wesc",
@@ -757,16 +1669,16 @@
    "catalog": "bbb_brushless_esc_20a",
    "at": [
     27.6,
-    4.2705,
-    9.8641
+    4.2798,
+    9.9028
    ],
    "rot": [
     -0.0,
-    4.37066,
+    4.26628,
     90.0
    ],
    "label": "weapon ESC",
-   "retained": "velcro"
+   "retained": "adhesive"
   },
   {
    "id": "switch",
@@ -774,11 +1686,11 @@
    "catalog": "switch_slide_12x4",
    "at": [
     27.4,
-    8.7986,
-    19.2463
+    8.7908,
+    19.2933
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     -0.0,
     0.0
    ],
@@ -799,11 +1711,11 @@
    "catalog": "heatset_m2",
    "at": [
     35.6,
-    24.9439,
-    17.912
+    24.9385,
+    17.9884
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -815,11 +1727,11 @@
    "catalog": "heatset_m2",
    "at": [
     33.6,
-    -5.966,
-    20.2745
+    -5.9756,
+    20.2945
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -831,11 +1743,11 @@
    "catalog": "heatset_m2",
    "at": [
     6.4,
-    -20.9223,
-    21.4176
+    -20.934,
+    21.4104
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -847,11 +1759,11 @@
    "catalog": "heatset_m2",
    "at": [
     18.8,
-    19.5596,
-    18.3235
+    19.5535,
+    18.3901
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -863,11 +1775,11 @@
    "catalog": "heatset_m2",
    "at": [
     23.6,
-    23.5804,
-    14.506
+    23.5812,
+    14.5799
    ],
    "rot": [
-    85.62934,
+    85.73372,
     0,
     0.0
    ],
@@ -879,8 +1791,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    19.3551,
-    13.0237
+    19.3587,
+    13.0899
    ],
    "rot": [
     0.0,
@@ -895,8 +1807,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    2.7259,
-    15.8993
+    2.635,
+    14.7386
    ],
    "rot": [
     0.0,
@@ -911,8 +1823,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    2.2839,
-    10.1162
+    2.2481,
+    9.553
    ],
    "rot": [
     0.0,
@@ -927,8 +1839,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    8.509,
-    15.4573
+    8.2255,
+    11.7143
    ],
    "rot": [
     0.0,
@@ -943,8 +1855,8 @@
    "catalog": "heatset_m2",
    "at": [
     6.5,
-    -9.9963,
-    27.9038
+    -10.0198,
+    27.9165
    ],
    "rot": [
     0.0,
@@ -959,8 +1871,8 @@
    "catalog": "heatset_m2",
    "at": [
     6.5,
-    -0.2248,
-    27.1569
+    -0.2469,
+    27.1875
    ],
    "rot": [
     0.0,
@@ -975,8 +1887,8 @@
    "catalog": "heatset_m2",
    "at": [
     8.3,
-    17.9795,
-    34.3907
+    17.0496,
+    33.2175
    ],
    "rot": [
     0.0,
@@ -991,8 +1903,8 @@
    "catalog": "heatset_m2",
    "at": [
     8.3,
-    15.8799,
-    30.5395
+    14.957,
+    29.3625
    ],
    "rot": [
     0.0,
@@ -1006,12 +1918,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    7.9,
-    12.8961,
-    33.4909
+    6.8,
+    11.0335,
+    33.225
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1023,11 +1935,11 @@
    "catalog": "heatset_m2",
    "at": [
     -35.6,
-    24.9439,
-    17.912
+    24.9385,
+    17.9884
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1039,11 +1951,11 @@
    "catalog": "heatset_m2",
    "at": [
     -33.6,
-    -5.966,
-    20.2745
+    -5.9756,
+    20.2945
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1055,11 +1967,11 @@
    "catalog": "heatset_m2",
    "at": [
     -6.4,
-    -20.9223,
-    21.4176
+    -20.934,
+    21.4104
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1071,11 +1983,11 @@
    "catalog": "heatset_m2",
    "at": [
     -18.8,
-    19.5596,
-    18.3235
+    19.5535,
+    18.3901
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1087,11 +1999,11 @@
    "catalog": "heatset_m2",
    "at": [
     -23.6,
-    23.5804,
-    14.506
+    23.5812,
+    14.5799
    ],
    "rot": [
-    85.62934,
+    85.73372,
     0,
     0.0
    ],
@@ -1103,8 +2015,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    19.3551,
-    13.0237
+    19.3587,
+    13.0899
    ],
    "rot": [
     0.0,
@@ -1119,8 +2031,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    2.7259,
-    15.8993
+    2.635,
+    14.7386
    ],
    "rot": [
     0.0,
@@ -1135,8 +2047,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    2.2839,
-    10.1162
+    2.2481,
+    9.553
    ],
    "rot": [
     0.0,
@@ -1151,8 +2063,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    8.509,
-    15.4573
+    8.2255,
+    11.7143
    ],
    "rot": [
     0.0,
@@ -1167,8 +2079,8 @@
    "catalog": "heatset_m2",
    "at": [
     -6.5,
-    -9.9963,
-    27.9038
+    -10.0198,
+    27.9165
    ],
    "rot": [
     0.0,
@@ -1183,8 +2095,8 @@
    "catalog": "heatset_m2",
    "at": [
     -6.5,
-    -0.2248,
-    27.1569
+    -0.2469,
+    27.1875
    ],
    "rot": [
     0.0,
@@ -1199,8 +2111,8 @@
    "catalog": "heatset_m2",
    "at": [
     -8.3,
-    17.9795,
-    34.3907
+    17.0496,
+    33.2175
    ],
    "rot": [
     0.0,
@@ -1215,8 +2127,8 @@
    "catalog": "heatset_m2",
    "at": [
     -8.3,
-    15.8799,
-    30.5395
+    14.957,
+    29.3625
    ],
    "rot": [
     0.0,
@@ -1230,12 +2142,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -7.9,
-    12.8961,
-    33.4909
+    -6.8,
+    11.0335,
+    33.225
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1246,12 +2158,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -3.3,
-    -13.6436,
-    20.8613
+    -2.6,
+    -13.6542,
+    20.8674
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1262,12 +2174,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    3.3,
-    -13.6436,
-    20.8613
+    2.6,
+    -13.6542,
+    20.8674
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1278,12 +2190,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    3.9,
-    13.7765,
-    18.7655
+    3.3,
+    13.7696,
+    18.8216
    ],
    "rot": [
-    -4.37066,
+    -4.26628,
     0,
     0.0
    ],
@@ -1296,13 +2208,13 @@
    "designation": "M2x5",
    "at": [
     35.6,
-    25.1954,
-    21.2024
+    25.184,
+    21.2793
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_r"
@@ -1334,13 +2246,13 @@
    "designation": "M2x5",
    "at": [
     33.6,
-    -5.7145,
-    23.5649
+    -5.7301,
+    23.5854
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_r"
@@ -1372,13 +2284,13 @@
    "designation": "M2x5",
    "at": [
     6.4,
-    -20.6708,
-    24.708
+    -20.6885,
+    24.7013
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_r"
@@ -1410,13 +2322,13 @@
    "designation": "M2x5",
    "at": [
     18.8,
-    19.8111,
-    21.6139
+    19.799,
+    21.681
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_r"
@@ -1448,13 +2360,13 @@
    "designation": "M2x6",
    "at": [
     23.6,
-    28.0673,
-    14.1631
+    28.0687,
+    14.2452
    ],
    "dir": [
     0,
-    -0.997092,
-    0.076208
+    -0.997229,
+    0.074392
    ],
    "through": [
     "fork_r"
@@ -1486,8 +2398,8 @@
    "designation": "M2x5",
    "at": [
     39.8,
-    19.3551,
-    13.0237
+    19.3587,
+    13.0899
    ],
    "dir": [
     -1,
@@ -1498,6 +2410,7 @@
     "fork_r"
    ],
    "threads_into": "ins_fork_r_side",
+   "reason": "second screw of the L-shaped corner block, through its side leg as on the real robot (aws74, aws77): it stops the block peeling off the front wall when a fork is levered",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1523,9 +2436,9 @@
    "id": "bolt_guard_r_0",
    "designation": "M2x6",
    "at": [
-    41.0,
-    2.7259,
-    15.8993
+    40.4,
+    2.635,
+    14.7386
    ],
    "dir": [
     -1,
@@ -1550,8 +2463,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 5.7638,
+    "grip": 8.1638,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1561,9 +2474,9 @@
    "id": "bolt_guard_r_1",
    "designation": "M2x6",
    "at": [
-    41.0,
-    2.2839,
-    10.1162
+    40.4,
+    2.2481,
+    9.553
    ],
    "dir": [
     -1,
@@ -1588,8 +2501,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 5.7638,
+    "grip": 8.1638,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1599,9 +2512,9 @@
    "id": "bolt_guard_r_2",
    "designation": "M2x6",
    "at": [
-    41.0,
-    8.509,
-    15.4573
+    40.4,
+    8.2255,
+    11.7143
    ],
    "dir": [
     -1,
@@ -1626,8 +2539,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 0.4574,
+    "grip": 2.8574,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1638,8 +2551,8 @@
    "designation": "M2x6",
    "at": [
     11.0,
-    -9.9963,
-    27.9038
+    -10.0198,
+    27.9165
    ],
    "dir": [
     -1,
@@ -1677,8 +2590,8 @@
    "designation": "M2x6",
    "at": [
     11.0,
-    -0.2248,
-    27.1569
+    -0.2469,
+    27.1875
    ],
    "dir": [
     -1,
@@ -1716,8 +2629,8 @@
    "designation": "M2x5",
    "at": [
     11.8,
-    17.9795,
-    34.3907
+    17.0496,
+    33.2175
    ],
    "dir": [
     -1,
@@ -1754,8 +2667,8 @@
    "designation": "M2x5",
    "at": [
     11.8,
-    15.8799,
-    30.5395
+    14.957,
+    29.3625
    ],
    "dir": [
     -1,
@@ -1791,14 +2704,14 @@
    "id": "bolt_cover_r",
    "designation": "M2x5",
    "at": [
-    7.9,
-    13.1324,
-    36.5819
+    6.8,
+    11.2641,
+    36.3164
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "cover"
@@ -1830,13 +2743,13 @@
    "designation": "M2x5",
    "at": [
     -35.6,
-    25.1954,
-    21.2024
+    25.184,
+    21.2793
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_l"
@@ -1868,13 +2781,13 @@
    "designation": "M2x5",
    "at": [
     -33.6,
-    -5.7145,
-    23.5649
+    -5.7301,
+    23.5854
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_l"
@@ -1906,13 +2819,13 @@
    "designation": "M2x5",
    "at": [
     -6.4,
-    -20.6708,
-    24.708
+    -20.6885,
+    24.7013
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_l"
@@ -1944,13 +2857,13 @@
    "designation": "M2x5",
    "at": [
     -18.8,
-    19.8111,
-    21.6139
+    19.799,
+    21.681
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "lid_l"
@@ -1982,13 +2895,13 @@
    "designation": "M2x6",
    "at": [
     -23.6,
-    28.0673,
-    14.1631
+    28.0687,
+    14.2452
    ],
    "dir": [
     0,
-    -0.997092,
-    0.076208
+    -0.997229,
+    0.074392
    ],
    "through": [
     "fork_l"
@@ -2020,8 +2933,8 @@
    "designation": "M2x5",
    "at": [
     -39.8,
-    19.3551,
-    13.0237
+    19.3587,
+    13.0899
    ],
    "dir": [
     1,
@@ -2032,6 +2945,7 @@
     "fork_l"
    ],
    "threads_into": "ins_fork_l_side",
+   "reason": "second screw of the L-shaped corner block, through its side leg as on the real robot (aws74, aws77): it stops the block peeling off the front wall when a fork is levered",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2057,9 +2971,9 @@
    "id": "bolt_guard_l_0",
    "designation": "M2x6",
    "at": [
-    -41.0,
-    2.7259,
-    15.8993
+    -40.4,
+    2.635,
+    14.7386
    ],
    "dir": [
     1,
@@ -2084,8 +2998,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 5.7638,
+    "grip": 8.1638,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2095,9 +3009,9 @@
    "id": "bolt_guard_l_1",
    "designation": "M2x6",
    "at": [
-    -41.0,
-    2.2839,
-    10.1162
+    -40.4,
+    2.2481,
+    9.553
    ],
    "dir": [
     1,
@@ -2122,8 +3036,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 5.7638,
+    "grip": 8.1638,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2133,9 +3047,9 @@
    "id": "bolt_guard_l_2",
    "designation": "M2x6",
    "at": [
-    -41.0,
-    8.509,
-    15.4573
+    -40.4,
+    8.2255,
+    11.7143
    ],
    "dir": [
     1,
@@ -2160,8 +3074,8 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
+    "cbore_depth": 0.4574,
+    "grip": 2.8574,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2172,8 +3086,8 @@
    "designation": "M2x5",
    "at": [
     -9.8,
-    -9.9963,
-    27.9038
+    -10.0198,
+    27.9165
    ],
    "dir": [
     1,
@@ -2210,8 +3124,8 @@
    "designation": "M2x5",
    "at": [
     -9.8,
-    -0.2248,
-    27.1569
+    -0.2469,
+    27.1875
    ],
    "dir": [
     1,
@@ -2248,8 +3162,8 @@
    "designation": "M2x5",
    "at": [
     -11.8,
-    17.9795,
-    34.3907
+    17.0496,
+    33.2175
    ],
    "dir": [
     1,
@@ -2286,8 +3200,8 @@
    "designation": "M2x5",
    "at": [
     -11.8,
-    15.8799,
-    30.5395
+    14.957,
+    29.3625
    ],
    "dir": [
     1,
@@ -2323,14 +3237,14 @@
    "id": "bolt_cover_l",
    "designation": "M2x5",
    "at": [
-    -7.9,
-    13.1324,
-    36.5819
+    -6.8,
+    11.2641,
+    36.3164
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "cover"
@@ -2361,14 +3275,14 @@
    "id": "bolt_core_0",
    "designation": "M2x5",
    "at": [
-    -3.3,
-    -13.3768,
-    24.3511
+    -2.6,
+    -13.3939,
+    24.3577
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "core"
@@ -2402,14 +3316,14 @@
    "id": "bolt_core_1",
    "designation": "M2x5",
    "at": [
-    3.3,
-    -13.3768,
-    24.3511
+    2.6,
+    -13.3939,
+    24.3577
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "core"
@@ -2443,14 +3357,14 @@
    "id": "bolt_core_2",
    "designation": "M2x5",
    "at": [
-    3.9,
-    14.0432,
-    22.2553
+    3.3,
+    14.0299,
+    22.3119
    ],
    "dir": [
     0,
-    -0.076208,
-    -0.997092
+    -0.074392,
+    -0.997229
    ],
    "through": [
     "core"
@@ -2485,8 +3399,8 @@
    "designation": "M2x5",
    "at": [
     14.5,
-    36.0428,
-    31.1616
+    36.0133,
+    31.2582
    ],
    "dir": [
     -1,
@@ -2496,7 +3410,7 @@
    "through": [
     "arm_r"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2522,8 +3436,8 @@
    "designation": "M2x5",
    "at": [
     14.5,
-    24.7619,
-    32.0238
+    24.7308,
+    32.0998
    ],
    "dir": [
     -1,
@@ -2533,7 +3447,7 @@
    "through": [
     "arm_r"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2559,8 +3473,8 @@
    "designation": "M2x5",
    "at": [
     14.5,
-    35.1806,
-    19.8807
+    35.1716,
+    19.9757
    ],
    "dir": [
     -1,
@@ -2570,7 +3484,7 @@
    "through": [
     "arm_r"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2585,121 +3499,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.8,
+    "cbore_depth": 3.95,
+    "grip": 5.75,
     "tap_d": 1.6,
     "thread_depth": 3.7
-   }
-  },
-  {
-   "id": "bolt_disc_0",
-   "designation": "M2.5x6",
-   "at": [
-    -4.3,
-    30.5428,
-    33.4304
-   ],
-   "dir": [
-    1,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "weapon"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.5,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 4.7,
-    "head_k": 1.5,
-    "clearance_d": 2.9,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 5.1,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
-    "tap_d": 2.05,
-    "thread_depth": 3.5
-   }
-  },
-  {
-   "id": "bolt_disc_1",
-   "designation": "M2.5x6",
-   "at": [
-    -4.3,
-    23.2092,
-    22.7081
-   ],
-   "dir": [
-    1,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "weapon"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.5,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 4.7,
-    "head_k": 1.5,
-    "clearance_d": 2.9,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 5.1,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
-    "tap_d": 2.05,
-    "thread_depth": 3.5
-   }
-  },
-  {
-   "id": "bolt_disc_2",
-   "designation": "M2.5x6",
-   "at": [
-    -4.3,
-    36.1618,
-    21.7182
-   ],
-   "dir": [
-    1,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "weapon"
-   ],
-   "threads_into": "weapon_motor",
-   "tool": "hex1.5",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.5,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 4.7,
-    "head_k": 1.5,
-    "clearance_d": 2.9,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 5.1,
-    "cbore_depth": 0.0,
-    "grip": 3.0,
-    "tap_d": 2.05,
-    "thread_depth": 3.5
    }
   }
  ],
@@ -2755,7 +3558,8 @@
   {
    "id": "w_wesc_m",
    "from": "wesc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
+   "connector": "bullets",
    "awg": 24,
    "kind": "motor",
    "slack_mm": 6.0
@@ -2964,6 +3768,12 @@
    "interference_mm": 0.3
   },
   {
+   "a": "horn_r",
+   "b": "arm_r",
+   "method": "interlock",
+   "reason": "the horn's root nests against the round shoulder of the pod, so fore and aft loads bear on the pod and not on the two screws"
+  },
+  {
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
@@ -2985,6 +3795,12 @@
    "interference_mm": 0.3
   },
   {
+   "a": "horn_l",
+   "b": "arm_l",
+   "method": "interlock",
+   "reason": "the horn's root nests against the round shoulder of the pod, so fore and aft loads bear on the pod and not on the two screws"
+  },
+  {
    "a": "motor_l",
    "b": "tub",
    "method": "interlock",
@@ -2992,15 +3808,15 @@
   },
   {
    "a": "weapon",
-   "b": "weapon_motor",
+   "b": "weapon_motor_can",
    "method": "press_fit",
    "interference_mm": 0.05,
    "mechanical_key": true,
-   "reason": "disc bore pilots on the bell's 5 mm boss, three M2.5 screws clamp it to the bell face and carry the torque"
+   "reason": "disc pressed on the 3 mm shaft and bonded to the flat bell face with retaining compound over its full 21 mm; the face joint carries the torque"
   },
   {
    "a": "wshaft",
-   "b": "weapon_motor",
+   "b": "weapon_motor_can",
    "method": "press_fit",
    "interference_mm": 0.05,
    "mechanical_key": true,
@@ -3023,10 +3839,10 @@
  ],
  "allow_overlap": [
   {
-   "a": "weapon_motor",
+   "a": "weapon_motor_can",
    "b": "wshaft",
-   "max_depth_mm": 1.6,
-   "reason": "the motor's own shaft inside its bore (catalog motor drawn solid)"
+   "max_depth_mm": 0.15,
+   "reason": "press fit of the shaft in the bell core (bore 2.9, shaft 3.0)"
   },
   {
    "a": "motor_r",

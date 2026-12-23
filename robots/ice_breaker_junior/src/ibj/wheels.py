@@ -12,9 +12,10 @@ Y, Z = P.WHEEL_Y, P.WHEEL_Z
 
 def hub(sgn):
     s = xcyl(P.HUB_R, X0, X1, Y, Z)
-    s -= xcyl(P.HUB_R - 1.8, X0 + 1.8, X1 + 1, Y, Z)
-    s += xcyl(3.6, X0, X1 - 0.4, Y, Z)
-    bore = xcyl(P.SHAFT_R + 0.02, X0 - 1, X1 + 1, Y, Z) & box(X0 - 2, X1 + 2, Y - 3, Y + 3, Z - 3, Z + 1.0)
+    s -= xcyl(P.HUB_R - P.HUB_WALL, X0 + P.HUB_WALL, X1 + 1, Y, Z)
+    s += xcyl(P.HUB_CORE_R, X0, X1 - P.HUB_CORE_IN, Y, Z)
+    r = P.SHAFT_R + 0.02
+    bore = xcyl(r, X0 - 1, X1 + 1, Y, Z) & box(X0 - 2, X1 + 2, Y - 2 * r, Y + 2 * r, Z - 2 * r, Z + P.SHAFT_FLAT)
     return side(s - bore, sgn)
 
 
