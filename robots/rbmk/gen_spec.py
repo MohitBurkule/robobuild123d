@@ -68,17 +68,17 @@ def euler(m):
 
 # ------------------------------------------------------------------ outside dimensions (photo solve)
 SHEET = 1.0
-HALF_BOTTOM, HALF_TOP = 27.7, 25.1     # box half width at the floor and at the lid
+HALF_BOTTOM, HALF_TOP = 26.6, 25.0     # box half width at the floor and at the lid
 Y_REAR, Y_FRONT = -26.0, 31.3
 PLATE_TOP = 3.1                        # top of the base sheet
 TUB_TOP = 19.05
 LID = 0.75                             # stock polycarbonate 
 SCREW_X, SCREW_YF, SCREW_YR = 20.8, 27.6, -12.9     # lid screw pattern
 WING_DEG = 14.5
-WING = [(0, -19.0), (1.5, -19.0), (9.5, 0.5), (22.6, -1.4), (22.6, 45.0), (5.8, 44.0), (0, Y_FRONT)]   # (out along wing, y)
+WING = [(0, -19.0), (1.5, -19.0), (10.8, 0.4), (22.6, -1.7), (22.6, 45.4), (7.1, 44.7), (0, Y_FRONT)]   # (out along wing, y)
 WING_Y0 = -19.0
 REAR_SHOULDER, REAR_TOP, REAR_TIP_HALF = 22.5, 30.6, 4.5
-MOTOR_U, MOTOR_Y = 11.4, 24.4          # motor axis on the wing
+MOTOR_U, MOTOR_Y = 11.4, 24.6          # motor axis on the wing
 BAR_T, T_REACH, T_HALF, T_DEPTH, TAIL = 2.5, 26.4, 11.7, 6.0, 38.2
 BAR_YAW = 65.0                          # parked direction of the T end in the wing plane, from outboard toward the front: as in photo aws71
 LEAD_DIR = 190.0                        # direction the motor leads leave, same sense: at the box, clear of its corner pillar
@@ -162,7 +162,7 @@ def bar_shape():
     hub, hub_y = 7.4, 4.2                                 # flat-sided hub: one wall outside the bell screws
     right = [(tip, -TAIL), (arm, -hub_y - 2.5), (arm, -hub_y - 1), (hub - 1, -hub_y - 1), (hub, -hub_y), (hub, hub_y),
              (hub - 1, hub_y + 1), (arm, hub_y + 1), (arm, T_REACH - T_DEPTH),
-             (T_HALF, T_REACH - T_DEPTH), (T_HALF, T_REACH - 1.5), (T_HALF - 3, T_REACH)]
+             (T_HALF, T_REACH - T_DEPTH), (T_HALF, T_REACH - 1.5), (T_HALF - 3, T_REACH), (T_HALF - 7, T_REACH + 0.9)]    # the striking face is bowed
     edge = right + [(-x, y) for x, y in reversed(right)]
     holes = [(0, 0, 1.05)] + [(a * TOP_HOLE, b * TOP_HOLE, 1.1) for a in (1, -1) for b in (1, -1)]
     body = Polygon(edge).difference(rect(-slot, T_SLOT[0], slot, T_SLOT[1]))
@@ -199,7 +199,7 @@ def sw_cut(y0, y1, grow):
 # ------------------------------------------------------------------ base sheet
 corners = [(sx * SCREW_X, y) for sx in (1, -1) for y in (SCREW_YR, SCREW_YF)]
 REAR_BEND_Y = Y_REAR + BEND_R                             # bend tangent, so the upright plate lies on the rear wall
-rear_half = 25.6
+rear_half = 27.4
 LIGHT_X, LIGHT_Y, LIGHT_R, LIGHT_MID = 17.0, 20.5, 3.0, 3.0   # half sizes, corner radius, y of the middle
 centre = union(box(-HALF_BOTTOM, HALF_BOTTOM, WING_Y0, Y_FRONT, PLATE_TOP - SHEET, PLATE_TOP),
                box(-rear_half, rear_half, REAR_BEND_Y, WING_Y0, PLATE_TOP - SHEET, PLATE_TOP))
@@ -320,7 +320,7 @@ bracket_shape = cut(union(face_plate, bend_b, divider), cyl(1.5, 6, (DIV0, ROLLE
                     *[cyl(CLEAR, 4, (x, Y_FRONT, z), ALONG_Y) for x, z in FRONT_SCREWS])
 D_X = 13.0
 d_prof = [(ROLLER_Y - 11, axle_z + 2), (ROLLER_Y - 9.5, axle_z + 6.5), (ROLLER_Y - 3, axle_z + 7), (ROLLER_Y + 3.5, axle_z + 5),
-          (ROLLER_Y + 5.5, axle_z), (ROLLER_Y + 4, axle_z - 4.5), (ROLLER_Y, axle_z - 6.4), (ROLLER_Y - 6, axle_z - 5), (ROLLER_Y - 8, axle_z - 2)]
+          (ROLLER_Y + 5.5, axle_z), (ROLLER_Y + 4, axle_z - 5.5), (ROLLER_Y, axle_z - 7.8), (ROLLER_Y - 6, axle_z - 6.5), (ROLLER_Y - 8, axle_z - 2)]
 d_shape = cut(prism(d_prof, SHEET, (D_X + SHEET / 2, 0, 0), YZ), cyl(1.5, 4, (D_X, ROLLER_Y, axle_z), ALONG_X))
 rw = (D_X - 0.35 - DIV0 - SHEET - 0.35) / 2
 roller = place({"type": "revolve", "profile": [[1.6, -rw], [ROLLER_R - 0.9, -rw], [ROLLER_R, -rw + 0.9], [ROLLER_R, rw - 0.9], [ROLLER_R - 0.9, rw], [1.6, rw]]},
@@ -401,7 +401,7 @@ for name, s in (("r", 1), ("l", -1)):
     mir = (lambda sh: sh) if s > 0 else (lambda sh: {"type": "mirror", "shape": sh, "axis": "x"})
     part(f"bracket_{name}", "plate", material="aluminium", process="sheet_bent", shape=mir(bracket_shape), color=ALU,
          label=f"{word} folded aluminium roller bracket")
-    part(f"roller_plate_{name}", "plate", material="steel", process="laser", shape=mir(d_shape), color="#3a3c3f", label="outer steel roller plate")
+    part(f"roller_plate_{name}", "plate", material="aluminium", process="laser", shape=mir(d_shape), color="#3a3c3f", label="outer roller plate, black anodised aluminium")
     part(f"roller_{name}", "other", (roller_x * s, ROLLER_Y, axle_z), material="tpu", process="fdm", print_orientation="+x", shape=roller,
          color="#2b8bd8", label="blue nose roller, passive")
     for j, (x, z) in enumerate(FRONT_SCREWS):

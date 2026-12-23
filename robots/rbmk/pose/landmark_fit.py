@@ -18,7 +18,8 @@ CAMERA = ("azimuth_deg", "elevation_deg", "roll_deg", "distance_mm", "shift_x_mm
 DIMS, PHOTOS, SIDES = list(DATA["dims_mm"]), list(DATA["photos"]), (("R", 1), ("L", -1))
 BELL_R = 11.5
 MOTOR_TOP = 18.5 + 2.5                                    # BE1806 body plus the bar: the photos alone leave the height +-2 mm open
-MOTOR_OUT = 10.7                                          # least wing overhang at which the bell clears the sloped wall
+MOTOR_OUT = 11.9                                          # least wing overhang at which the bell and its leads clear the sloped wall
+WING_FOLD = 14.5                                          # least fold (deg) that lifts the motor screw heads 1 mm off the floor; photos alone: 12-14
 RIGID = 300
 SOFT_PX, BELL_WEIGHT, DIM_PRIOR, FOCAL_PRIOR = 8, 2, 3, (3000, 300)
 CIRCLE = np.linspace(0, 2 * np.pi, 48, endpoint=False)
@@ -111,7 +112,7 @@ def refit(x0):
     def cost(x):
         dims, cams, _ = unpack(x)
         g = dict(zip(DIMS, dims))                         # the wing is one bent sheet: it starts at the box's bottom edge
-        known = RIGID * np.array([g["mh"] - MOTOR_TOP, g["mu"] - MOTOR_OUT, g["wz"] - g["zb"] + 0.05])
+        known = RIGID * np.array([g["mh"] - MOTOR_TOP, g["mu"] - MOTOR_OUT, g["wz"] - g["zb"] + 0.05, g["wa"] - WING_FOLD])
         return np.r_[pixel_errors(x), known, DIM_PRIOR * (dims - dims0) / width, (cams[:, 6] - FOCAL_PRIOR[0]) / FOCAL_PRIOR[1], 2 * cams[:, 2]]
 
     scale = np.r_[np.full(len(DIMS), 3), np.tile([5, 5, 2, 30, 5, 5, 300], len(PHOTOS)), np.full(2 * len(PHOTOS), 20)]
