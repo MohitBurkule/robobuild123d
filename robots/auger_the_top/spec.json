@@ -381,7 +381,7 @@
    "catalog": "lipo_2s_350",
    "at": [
     0.0,
-    4.75,
+    4.85,
     9.6
    ],
    "rot": [
@@ -397,7 +397,7 @@
    "catalog": "malenki_nano",
    "at": [
     0.0,
-    5.35,
+    5.45,
     17.9
    ],
    "rot": [
@@ -451,7 +451,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    24.15,
+    24.25,
     -11.8,
     15.0
    ],
@@ -506,7 +506,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    34.2,
+    34.0,
     22.5,
     13.6
    ],
@@ -561,7 +561,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -24.15,
+    -24.25,
     -11.8,
     15.0
    ],
@@ -616,7 +616,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -34.2,
+    -34.0,
     22.5,
     13.6
    ],
@@ -698,9 +698,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 7.0
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -735,9 +735,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 7.0
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -746,7 +746,7 @@
    "id": "f_fork_r0",
    "designation": "M2x16",
    "at": [
-    49.0,
+    48.8,
     22.5,
     13.6
    ],
@@ -994,9 +994,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 7.0
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -1031,9 +1031,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.5,
+    "grip": 1.4,
     "tap_d": 1.6,
-    "thread_depth": 7.0
+    "thread_depth": 7.1
    },
    "tool": "hex1.3",
    "removable": true
@@ -1042,7 +1042,7 @@
    "id": "f_fork_l0",
    "designation": "M2x16",
    "at": [
-    -49.0,
+    -48.8,
     22.5,
     13.6
    ],

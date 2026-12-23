@@ -75,7 +75,9 @@ def head():
     s = s.fuse(*[_flange(side, P.ARM_IN - P.HEAD_FLANGE_T, w) for side in (1, -1)])
     # groove that lifts the phase leads clear of the spinning bell
     width, depth = P.LEAD_GROOVE
-    s = s.cut(box(*span(0, width), back - 1, P.MOTOR_Y - P.HEAD_NOSE_R / 2, z0 - 1, z0 + depth))
+    end, roof = P.MOTOR_Y - P.HEAD_NOSE_R / 2, z0 + depth - width / 2     # round roof and end: no sharp corner to print
+    s = s.cut(box(*span(0, width), back - 1, end, z0 - 1, roof), cyl(width / 2, end - back + 1, (0, back - 1, roof), (0, 1, 0)),
+              cyl(width / 2, roof - z0 + 1, (0, end, z0 - 1), (0, 0, 1)), bd.Solid.make_sphere(width / 2, bd.Plane((0, end, roof)), -90, 90))
     return one(s.cut(cyl(width / 2, P.FAR, (0, P.MOTOR_Y, z0 - 1), (0, 0, 1))))
 
 

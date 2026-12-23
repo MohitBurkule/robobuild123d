@@ -17,13 +17,13 @@ GM_Y, GM_Z = 12.0, 10.0                 # gearmotor section
 SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.73, 0.90, 0.77
 
 # --- tub ----------------------------------------------------------------------------------------------------------
-WALL, FLOOR, DECK = 1.5, 1.0, 1.5
+WALL, FLOOR, DECK = 1.4, 1.0, 1.4
 Z_BOT, Z_DECK = 3.0, 24.0               # belly and top of the deck
 Y_REAR, Y_FRONT = -31.0, 15.0
 X_WELL = 37.0  # inner wall of the wheel pocket (wheel side)
 X_WHEEL = X_WELL + WHEEL_GAP + WHEEL_W / 2
 X_CAP_IN = X_WHEEL + WHEEL_W / 2 + WHEEL_GAP
-CAP_T = 2.0
+CAP_T = 1.8
 SHAFT_SLOT_R = 2.0                      # open-top slot for the 3 mm gearmotor shaft
 SADDLE_W = 2.0                          # saddle ribs under the gearmotor
 SADDLE_BACK, SADDLE_FRONT = 5.0, 2.4    # rear saddle ahead of the can's end, front one behind the wheel wall
@@ -57,7 +57,7 @@ FORK_X = (X_CAP - BOSS_W / 2, 18.5)  # outer, inner fork plane
 # --- forks --------------------------------------------------------------------------------------------------------
 FORK_T = 1.5
 FORK_TIP_Y, FORK_BARB_Y = 72.0, 57.0
-FORK_SHANK, FORK_BARB = 3.6, 6.0
+FORK_SHANK, FORK_BARB = 3.2, 6.0
 FORK_SLOT_ROOF = BOSS_Z + 4.0
 FORK_SIDE = 0.1
 FORK_GROUND, FORK_RISE = 0.2, 3.2       # tip clearance, how much the shank climbs to the boss
