@@ -39,6 +39,10 @@ def run(ctx):
                 # a modelled heat-set insert: the bore and its wall are in the part that holds the insert, not in the
                 # brass itself (which fills the bore)
                 th = _inside_any([b for b in parts if b is not tb and b.kind != "insert"])
+            hole = getattr(f, "hole", None) or (getattr(f, "_extra", None) or {}).get("hole") or {}
+            if tb is not None and tb.kind == "nut" and hole.get("into") == "nut":
+                # a modelled nut fills its own pocket: probe the parts around it
+                th = _inside_any([b for b in parts if b.kind != "nut"])
             m = seat.probe(f, host, th)
         except ValueError as e:
             ctx.not_checked.append(f"Fastener `{f.id}` seat: {e}")
