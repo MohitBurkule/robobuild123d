@@ -35,6 +35,15 @@
   "radio": "2.4 GHz",
   "cells": 2
  },
+ "gears": [
+  {
+   "a": "pinion",
+   "b": "arm",
+   "teeth_a": 7,
+   "teeth_b": 18,
+   "module": 1.9
+  }
+ ],
  "parts": [
   {
    "id": "chassis",
@@ -5088,16 +5097,108 @@
           9.3477
          ],
          [
-          -28.103,
-          4.0309
+          -43.1534,
+          8.546
          ],
          [
-          -28.0154,
-          3.9902
+          -43.0638,
+          8.5045
          ],
          [
-          -28.0164,
-          3.8937
+          -43.036,
+          8.4097
+         ],
+         [
+          -42.9256,
+          7.6934
+         ],
+         [
+          -42.7467,
+          6.9655
+         ],
+         [
+          -42.4551,
+          6.1176
+         ],
+         [
+          -42.0819,
+          5.3023
+         ],
+         [
+          -41.5492,
+          4.4049
+         ],
+         [
+          -41.0125,
+          3.6866
+         ],
+         [
+          -40.4079,
+          3.0245
+         ],
+         [
+          -39.7413,
+          2.4248
+         ],
+         [
+          -39.0191,
+          1.8934
+         ],
+         [
+          -38.3779,
+          1.5052
+         ],
+         [
+          -37.4364,
+          1.0549
+         ],
+         [
+          -36.5911,
+          0.7559
+         ],
+         [
+          -35.8648,
+          0.5706
+         ],
+         [
+          -34.9796,
+          0.4281
+         ],
+         [
+          -33.9374,
+          0.3723
+         ],
+         [
+          -33.042,
+          0.4196
+         ],
+         [
+          -32.3001,
+          0.5264
+         ],
+         [
+          -31.4277,
+          0.7334
+         ],
+         [
+          -30.5798,
+          1.025
+         ],
+         [
+          -29.8503,
+          1.3576
+         ],
+         [
+          -28.9286,
+          1.7312
+         ],
+         [
+          -28.4215,
+          1.9064
+         ],
+         [
+          -28.3295,
+          1.9242
          ],
          [
           -29.9846,
@@ -5198,7 +5299,8 @@
    "solid_fraction": 0.6,
    "weapon": {
     "kind": "axe",
-    "motor": "servo"
+    "motor": "servo",
+    "reduction": 2.571
    },
    "joint": {
     "kind": "revolute",
@@ -5999,6 +6101,24 @@
     ]
    },
    "label": "7 tooth pinion on the servo spline",
+   "rotates_with": "pinion",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     8.377,
+     -1.6
+    ],
+    "min": -82.3,
+    "max": 136.3,
+    "default": 0
+   },
+   "actuated_by": "servo",
    "sharp_corners_ok": "step between hub and teeth and the counterbore floor of the M2 screw; the screw keeps the step in compression",
    "print_orientation": "+x"
   },
@@ -8461,6 +8581,7 @@
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
+   "rotates_with": "pinion",
    "hole": {
     "d": 2.0,
     "length": 16.0,
@@ -8607,7 +8728,7 @@
   {
    "a": "pinion",
    "b": "servo",
-   "method": "press_fit",
+   "method": "shaft",
    "reason": "pinion hub on the servo spline with its M2 centre screw; carries the arm torque",
    "mechanical_key": true,
    "interference_mm": 0.05

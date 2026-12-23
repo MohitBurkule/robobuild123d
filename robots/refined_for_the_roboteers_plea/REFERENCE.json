@@ -26,7 +26,11 @@
  "build": {
   "refined_for_the_roboteers_pleasure.aws76.webp": {
    "spec": "spec_axe.json",
-   "why": "at AWS 76 it ran a plain white arm with a flat steel axe on two screws, shown swung forward, in place of the saw head and its motor"
+   "why": "at AWS 76 it ran a plain white arm with a flat steel axe on two screws, shown swung forward, in place of the saw head and its motor",
+   "weapon": {
+    "kind": "axe",
+    "axis": "x"
+   }
   }
  }
 }

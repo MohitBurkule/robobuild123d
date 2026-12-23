@@ -9,6 +9,7 @@ import math
 import sys
 from pathlib import Path
 
+from shapely.affinity import rotate
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
@@ -436,7 +437,10 @@ def ring(pcd, n=4, phase=45):
 def axe_arm():
     a = math.radians(AXE_SWING)
     teeth, _ = gear(ZG, -SHIFT, phases()[0] - a, 1.1)
-    bar = side(ring_pts(soft(Polygon(AXE_ARM), 1.5)), (-ARM_T / 2, ARM_T / 2))
+    # the root is relieved where the pinion passes as the arm comes down, so only gear teeth reach it
+    tip = Point(PIN_Y, PIN_Z).buffer(gear(ZP, SHIFT, 0, 0.8)[1] + RUN)
+    swept = unary_union([rotate(tip, d, origin=(AX_Y, AX_Z)) for d in range(0, int(ARM_MAX - AXE_SWING) + 4, 2)])
+    bar = side(ring_pts(soft(Polygon(AXE_ARM).difference(swept), 1.5)), (-ARM_T / 2, ARM_T / 2))
     face = -ARM_T / 2
     return cut(union(side([(AX_Y + y, AX_Z + z) for y, z in teeth], (-GEAR_W / 2, GEAR_W / 2)), bar,
                      rod_x(4.5, (-CHEEK_IN + .08, CHEEK_IN - .08), AX_Y, AX_Z)),
@@ -542,14 +546,14 @@ def spec(swinging=False, axe=False):
     made("fork", "other", fork(), hull, "+y", "U fork the arm is strapped into for transport; flange clamped under the top plate")
     if axe:
         made("arm", "weapon", axe_arm(), WHITE, "+x", "plain white arm printed in one piece with its 18 tooth gear", solid_fraction=0.6,
-             weapon={"kind": "axe", "motor": "servo"}, **turns(swing))
+             weapon={"kind": "axe", "motor": "servo", "reduction": round(ZG / ZP, 3)}, **turns(swing))
         made("blade", "other", blade(), "#3a3d41", None, "ground steel pick, two M2 screws", material="steel", process="laser", parent="arm")
     else:
         made("arm", "structure", arm(), WHITE, "+x", "white arm printed in one piece with its 18 tooth gear",
              solid_fraction=0.6, **turns(swing))
-    made("pinion", "other", pinion(start), "#2a2b2e", "+x", "7 tooth pinion on the servo spline", **({"rotates_with": "pinion"} if swinging and not axe else {}),
-         **(turns({"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, round(PIN_Y, 4), round(PIN_Z + G, 4)], "min": round(-start * ZG / ZP, 1),
-                "max": round((ARM_MAX - start) * ZG / ZP, 1), "default": 0}) if not axe else {}))
+    made("pinion", "other", pinion(start), "#2a2b2e", "+x", "7 tooth pinion on the servo spline", **({"rotates_with": "pinion"} if swinging else {}),
+         **turns({"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, round(PIN_Y, 4), round(PIN_Z + G, 4)], "min": round(-start * ZG / ZP, 1),
+                "max": round((ARM_MAX - start) * ZG / ZP, 1), "default": 0}))
     made("sleeve", "other", sleeve(), "#101113", "+z", "heat-shrink sleeve holding the motor leads on the arm", material="tpu", parent="arm")
     made("saw", "weapon", saw(), "#23272a", None, "1.5 mm steel saw: one long beak and five hook teeth", material="steel", process="laser",
          at=(SAW_X, SAW_Y, SAW_Z), rot=[0, 90, 0], parent="arm", rotates_with="saw",
@@ -599,7 +603,7 @@ def spec(swinging=False, axe=False):
         buy(f"ins_axe{k}", "insert", "heatset_m2", (-ARM_T / 2 + INS_L / 2, y, z), (0, 90, 0), retained="press_fit", parent="arm")
         screw(f"bolt_axe{k}", "M2x5", (-ARM_T / 2 - AXE_T, y, z), [1, 0, 0], ["blade", "arm"], f"ins_axe{k}", AXE_T, lock="threadlock",
               reason="two screws clamp the pick flat on the arm's side, as in photo aws76")
-    screw("bolt_pinion", "M2x16", (GEAR_W / 2 - 3, PIN_Y, PIN_Z), [-1, 0, 0], ["pinion"], "servo", 12.5, **({"rotates_with": "pinion"} if swinging and not axe else {}))
+    screw("bolt_pinion", "M2x16", (GEAR_W / 2 - 3, PIN_Y, PIN_Z), [-1, 0, 0], ["pinion"], "servo", 12.5, **({"rotates_with": "pinion"} if swinging else {}))
 
     wires = [("w_bat_sw", "battery.xt30", "switch.in", 22, "power"), ("w_sw_rx", "switch.out", "rx_esc.bat", 24, "power"),
              ("w_sw_saw", "switch.out", "saw_esc.bat", 22, "power"), ("w_dr", "rx_esc.m1", "drive_r.terminals", 26, "motor"),
@@ -608,7 +612,7 @@ def spec(swinging=False, axe=False):
     W = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 15, **WIRE_KW.get(i, {})} for i, a, b, g, k in wires]
     con = lambda a, b, m, r, **kw: {"a": a, "b": b, "method": m, "reason": r, **kw}
     C = [con("servo", "chassis", "interlock", "servo lies in a printed cradle that traps its ears front, rear and sideways; the plate's rib holds it down, so arm torque goes into the tub"),
-         con("pinion", "servo", "press_fit", "pinion hub on the servo spline with its M2 centre screw; carries the arm torque", mechanical_key=True, interference_mm=0.05),
+         con("pinion", "servo", "shaft" if axe else "press_fit", "pinion hub on the servo spline with its M2 centre screw; carries the arm torque", mechanical_key=True, interference_mm=0.05),
          con("arm", "chassis", "shaft" if axe else "pin", "arm root turns on an M3 bolt in a slot between two cheeks; its thrust boss bears on both, so side loads go into the cheeks and the bolt takes the rest", mechanical_key=True),
          con("saw_motor", "arm", "screw", "TC1404 base bolted to the arm head with 4 x M2; carries the saw's reaction torque"),
          con("saw", "saw_motor", "screw", "saw clamped to the bell by 4 x M2 on the 5 mm bell pattern, centred on the motor shaft"),
@@ -643,6 +647,7 @@ def spec(swinging=False, axe=False):
     return {"name": "refined for the roboteers plea", "profile": "aws2025", "robot_type": "other", "locomotion": "roller",
             "generator": "src/build_refined.py", "reference_copy": {"robot": "Refined for the Roboteers Pleasure", "source": "AWS 73, 74 and 76 event photos in reference/"}, "proven_design": {"robot": "Refined for the Roboteers Pleasure", "source": "AWS 73, 74 and 76 event photos in reference/"},
             "reference": ref, **({"renders": {"dir": "renders_axe"}} if axe else {}), "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
+            **({"gears": [{"a": "pinion", "b": "arm", "teeth_a": ZP, "teeth_b": ZG, "module": MOD}]} if axe else {}),
             "parts": P, "fasteners": F, "wires": W, "connections": C, "allow_overlap": ov,
             "claims": [{"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0}]}
 
