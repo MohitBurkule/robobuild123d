@@ -46,7 +46,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "body",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -73,7 +73,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_front",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -100,7 +100,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_rear",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -127,7 +127,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_tower_r",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -154,7 +154,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_tower_l",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -181,7 +181,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "skirt_r",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -207,7 +207,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "skirt_l",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -233,7 +233,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "arm",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -281,7 +281,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wedge_mount",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -310,7 +310,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wedge",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -338,7 +338,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "link",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -367,7 +367,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "horn",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -411,7 +411,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "link_pin",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -439,7 +439,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "saddle",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -466,7 +466,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_fr",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -511,7 +511,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_fr",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -558,7 +558,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_fl",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -603,7 +603,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_fl",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -650,7 +650,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_rr",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -695,7 +695,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_rr",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -742,7 +742,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_rl",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -787,7 +787,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_rl",
-     "rev": "f41824b2d0"
+     "rev": "77fb9fb1c8"
     }
    },
    "at": [
@@ -847,7 +847,7 @@
    "at": [
     24.5,
     -88.7,
-    12.2
+    12.0
    ],
    "rot": [
     90.0,
@@ -974,8 +974,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    20.8,
-    -125.4,
+    20.2,
+    -125.0,
     19.05
    ],
    "rot": [
@@ -990,8 +990,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -20.8,
-    -125.4,
+    -20.2,
+    -125.0,
     19.05
    ],
    "rot": [
@@ -1006,7 +1006,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    25.4,
+    29.0,
     -80.4,
     26.7
    ],
@@ -1411,8 +1411,8 @@
    "id": "s_lid5",
    "designation": "M2x4",
    "at": [
-    20.8,
-    -125.4,
+    20.2,
+    -125.0,
     21.3
    ],
    "dir": [
@@ -1450,8 +1450,8 @@
    "id": "s_lid6",
    "designation": "M2x4",
    "at": [
-    -20.8,
-    -125.4,
+    -20.2,
+    -125.0,
     21.3
    ],
    "dir": [
@@ -1489,7 +1489,7 @@
    "id": "s_lid7",
    "designation": "M2x4",
    "at": [
-    25.4,
+    29.0,
     -80.4,
     28.95
    ],
@@ -1920,7 +1920,7 @@
    "at": [
     46.75,
     -95.6,
-    16.6
+    17.0
    ],
    "dir": [
     -1.0,
@@ -1958,7 +1958,7 @@
    "at": [
     46.75,
     -79.6,
-    11.8
+    12.4
    ],
    "dir": [
     -1.0,
@@ -2074,7 +2074,7 @@
    "at": [
     -46.75,
     -95.6,
-    16.6
+    17.0
    ],
    "dir": [
     1.0,
@@ -2112,7 +2112,7 @@
    "at": [
     -46.75,
     -79.6,
-    11.8
+    12.4
    ],
    "dir": [
     1.0,
@@ -2148,7 +2148,7 @@
    "id": "s_pivot",
    "designation": "M3x25",
    "at": [
-    13.6,
+    13.0,
     -133.6,
     21.6
    ],
@@ -2178,7 +2178,7 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 18.0,
+    "grip": 17.4,
     "tap_d": 2.5,
     "thread_depth": 25.5
    }
@@ -2680,12 +2680,12 @@
     [
      8.2,
      -103.2,
-     5.2
+     5.0
     ],
     [
      8.2,
      -74.4,
-     5.2
+     5.0
     ]
    ]
   },
@@ -2708,14 +2708,16 @@
     [
      8.2,
      -74.4,
-     7.2
+     7.0
     ],
     [
      8.2,
      -103.2,
-     7.2
+     7.0
     ]
-   ]
+   ],
+   "external": true,
+   "exposed_reason": "crosses the open gap between the lids where link and arm move; leads lie bare there on the real robot too (AWS 67)"
   },
   {
    "id": "w_mfl",
@@ -2736,12 +2738,12 @@
     [
      6.6,
      -74.4,
-     7.2
+     7.0
     ],
     [
      6.6,
      -103.2,
-     7.2
+     7.0
     ]
    ]
   },
@@ -2751,7 +2753,9 @@
    "to": "servo.signal",
    "awg": 28,
    "kind": "signal",
-   "slack_mm": 5
+   "slack_mm": 5,
+   "external": true,
+   "exposed_reason": "crosses the open gap between the lids where link and arm move; leads lie bare there on the real robot too (AWS 67)"
   }
  ],
  "reference": [

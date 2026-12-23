@@ -57,19 +57,47 @@ def both(fn):
 
 # ------------------------------------------------------------------------------------------------ chassis
 def _outer():
-    """Front box, cross box and rear box as solid blocks."""
-    z = P.FLOOR_Z0
-    b = box(-P.BOX_X, P.BOX_X, P.REAR_Y, P.FRONT_Y, z, P.BOX_TOP)
-    b += box(-P.TOWER_X, P.TOWER_X, *P.TOWER_Y, z, P.BOX_TOP)
-    return b + both(lambda s: box(s * P.TOWER_IN, s * P.TOWER_X, *P.TOWER_Y, z, P.TOWER_TOP))
+    """Front box, cross box and rear box as solid blocks, their inner corners rounded."""
+    z, y0, y1 = P.FLOOR_Z0, *P.TOWER_Y
+    plan = _rect(-P.BOX_X, P.BOX_X, P.REAR_Y, P.FRONT_Y) + _rect(-P.TOWER_X, P.TOWER_X, y0, y1)
+    plan = _round(plan, [v for v in plan.vertices() if abs(abs(v.X) - P.BOX_X) < P.SNUG and y0 - 1 < v.Y < y1 + 1])
+    b = Pos(0, 0, z) * extrude(plan, P.BOX_TOP - z)
+    return b + both(lambda s: box(s * P.BOX_X, s * P.TOWER_X, y0, y1, z, P.TOWER_TOP))
 
 
 def _inner():
-    """Room inside the three boxes, one open space with round upright corners."""
+    """Room inside the three boxes: one open space around the screw posts, which stand on the floor. Every upright corner is round."""
     w = P.WALL
-    c = box(w - P.BOX_X, P.BOX_X - w, P.REAR_Y + w, P.FRONT_Y - w, P.IN_Z, P.THRU)
-    c += box(w - P.TOWER_X, P.TOWER_X - w, P.TOWER_Y[0] + w, P.TOWER_Y[1] - w, P.IN_Z, P.THRU)
-    return fillet(c.edges().filter_by(Axis.Z), P.CORNER_R)
+    c = _rect(w - P.BOX_X, P.BOX_X - w, P.REAR_Y + w, P.FRONT_Y - w)
+    c += _rect(w - P.TOWER_X, P.TOWER_X - w, P.TOWER_Y[0] + w, P.TOWER_Y[1] - w)
+    c -= total(_post_plan(x, y) for _, x, y, _ in lid_screws())
+    return Pos(0, 0, P.IN_Z) * extrude(_round(c, c.vertices()), P.THRU)
+
+
+def _round(plan, corners):
+    """Rounds the corners of an outline one by one, each with the largest radius of the list that fits."""
+    for v in sorted((v.X, v.Y) for v in corners):
+        for r in (P.CORNER_R, *P.EASE):
+            here = min(plan.vertices(), key=lambda q: (q.X - v[0]) ** 2 + (q.Y - v[1]) ** 2)  # noqa: B023
+            try:
+                new = fillet(here, r)
+            except Exception:  # noqa: BLE001,S112 - the sides here are too short for this radius
+                continue
+            if new.is_valid:
+                plan = new
+                break
+    return plan
+
+
+def _post_plan(x, y):
+    """Block round one insert, run into the nearest walls."""
+    r, s = P.POST_R, 1 if x > 0 else -1
+    front, back = P.TOWER_Y[1] if abs(x) > P.BOX_X else P.FRONT_Y, P.TOWER_Y[0] if abs(x) > P.BOX_X else P.REAR_Y
+    side = P.TOWER_X if abs(x) > P.BOX_X else P.BOX_X
+    y0, y1 = (y - r, front) if front - y < P.POST_NEAR else (back, y + r) if y - back < P.POST_NEAR else (y - r, y + r)
+    if side - abs(x) > P.POST_NEAR:                                     # stands on the front wall only
+        return _rect(x - r, x + r, y0, y1)
+    return _rect(x - s * r, s * side, y0, y1)
 
 
 def _rear_step(b):
@@ -78,7 +106,7 @@ def _rear_step(b):
     b -= box(-x, x, -P.THRU * 2, P.NOTCH_Y, z, P.THRU) + box(-P.THRU, P.THRU, -P.THRU * 2, P.POCKET_Y, z, P.THRU)
     b += box(-x, x, y0, P.NOTCH_Y, z - w, z) + box(-P.BOX_X, P.BOX_X, y0, P.POCKET_Y, z - w, z)
     b += both(lambda s: box(s * x, s * P.BOX_X, P.POCKET_Y, P.POCKET_Y + w, z - w, P.BOX_TOP))
-    return b + both(lambda s: box(s * x, s * (x + w), P.POCKET_Y, P.NOTCH_Y, z - w, P.BOX_TOP))
+    return b + both(lambda s: box(s * x, s * (x + w), P.POCKET_Y, P.REAR_LID_SCREWS[-1][1], z - w, P.BOX_TOP))
 
 
 def _pivot_lug():
@@ -109,25 +137,6 @@ def _motor_room(ay):
     return both(lambda s: box(s * P.TOWER_IN / 2, s * (P.FACE_X + P.SNUG), ay - h, ay + h, z, P.THRU))
 
 
-def _lid_post(x, y, top):
-    """Insert post in a corner: a block to the nearest walls that tapers into them, so it prints without support."""
-    r, h, s = P.POST_R, P.POST_H, 1 if x > 0 else -1
-    post = cyl_z(r, top - h, top, x, y)
-    if abs(x) < r:
-        return post + box(x - r, x + r, y, P.FRONT_Y - P.WALL / 2, top - h, top) + _taper(x - r, x + r, y - r, P.FRONT_Y - P.WALL / 2, top - h)
-    if (x, y) == P.TOWER_INNER_SCREW:
-        return post + box(x - r, x + r, y, P.TOWER_Y[1] - P.WALL / 2, top - h, top) + _taper(x - r, x + r, y - r, P.TOWER_Y[1] - P.WALL / 2, top - h)
-    wall = s * ((P.TOWER_X if abs(x) > P.TOWER_IN + r else P.BOX_X) - P.WALL / 2)
-    post += box(x, wall, y - r, y + r, top - h, top)
-    drop = abs(wall - x) + r
-    prism = extrude(Plane.XZ * Polygon((x - s * r, top - h), (wall, top - h), (wall, top - h - drop), align=None), 2 * r)
-    return post + Pos(0, y - r - prism.bounding_box().min.Y, 0) * prism
-
-
-def _taper(x0, x1, y0, y1, z):
-    return yz([(y0, z), (y1, z), (y1, z - abs(y1 - y0))], x0, x1)
-
-
 def lid_screws():
     """Every lid screw as (lid part, x, y, top of the printed post)."""
     out = [("lid_front", x, y, P.BOX_TOP) for x, y in P.FRONT_LID_SCREWS]
@@ -154,7 +163,7 @@ def _battery_stop():
     x, y, _ = P.BATTERY_AT
     hx, hy, t = P.BATTERY[0] / 2 + P.FIT / 2, P.BATTERY[2] / 2 + P.FIT / 2, P.RIB
     top, w0, w1 = P.BATTERY_AT[2] + 2, P.TOWER_Y[0] + P.WALL / 2, P.TOWER_Y[1] - P.WALL / 2
-    ends = both(lambda s: box(x + s * hx, x + s * (hx + t), y - hy - t, y + hy + t, P.IN_Z, top))
+    ends = box(x - hx, x - hx - t, y - hy - t, y + hy + t, P.IN_Z, top)              # the outer end stops at the screw posts
     ends -= box(-P.THRU, P.THRU, y - 2, y + 2, P.IN_Z, P.THRU)
     sides = [box(x + s * 8, x + s * (8 + t), *span, P.IN_Z, top) for s in SIDES for span in ((w0, y - hy), (y + hy, w1))]
     return ends + total(sides)
@@ -173,19 +182,12 @@ def _esc_seat():
     return pads + ends + rear + front
 
 
-def _skirt_boss():
-    """Thread depth for the skirt screws in the tower side walls."""
-    r = P.POST_R
-    return both(lambda s: total(cyl_x(r, s * (P.TOWER_X - P.SKIRT_BOSS), s * P.TOWER_X, y, z)
-                                + box(s * (P.TOWER_X - P.SKIRT_BOSS), s * P.TOWER_X, y, P.TOWER_Y[0 if y < P.BATTERY_AT[1] else 1], z - r, z + r)
-                                for y, z in P.SKIRT_SCREWS))
-
-
 def _switch_seat(b):
     x, z, y = P.SWITCH_X, P.SWITCH_Z, P.REAR_Y
     hx, hz = P.SWITCH_HOLE
     r = P.POST_R
-    b += both(lambda s: box(x + s * P.SWITCH_EAR - r + .4, x + s * P.SWITCH_EAR + r - .4, y, y + P.SWITCH_BLOCK, P.IN_Z, z + r))
+    b += both(lambda s: box(x + s * P.SWITCH_EAR - r + .4, min(x + s * P.SWITCH_EAR + r - .4, P.BOX_X), y, y + P.SWITCH_BLOCK, P.IN_Z, P.NOTCH_Z - P.WALL / 2))      # up into the roof
+    b += box(P.LUG_X - 1, x - P.SWITCH_EAR, y, y + P.SWITCH_BLOCK, P.IN_Z, P.NOTCH_Z - P.WALL / 2)      # no slit beside the pivot lug
     hole = box(x - hx, x + hx, y - 1, y + P.SWITCH_BLOCK + 1, z - hz, z + hz)
     b -= fillet(hole.edges().filter_by(Axis.Y), P.EASE[0])
     return b - both(lambda s: cyl_y(P.M2_TAP_R, y - 1, y + P.SWITCH_BLOCK + 1, x + s * P.SWITCH_EAR, z))
@@ -194,13 +196,13 @@ def _switch_seat(b):
 def body():
     b = _outer() - _inner()
     b = _rear_step(b) + _pivot_lug()
-    b += total(_lid_post(x, y, top) for _, x, y, top in lid_screws())
     b += _motor_seat(P.AXLE_F) + _motor_seat(P.AXLE_R)
-    b += _servo_seat() + _battery_stop() + _esc_seat() + _skirt_boss()
+    b += _servo_seat() + _battery_stop() + _esc_seat()
     b -= _motor_room(P.AXLE_F) + _motor_room(P.AXLE_R)
     b = _switch_seat(b)
     b -= cyl_x(P.M3_CLEAR_R, -P.THRU, P.THRU, *P.PIVOT)
     b -= total(cyl_z(P.INSERT_R, top - P.POST_H + 1, P.THRU, x, y) for _, x, y, top in lid_screws())
+    b -= total(cyl_z(P.CORE_R, -1, top - P.POST_H - P.WALL, x, y) for _, x, y, top in lid_screws() if abs(x) < P.TOWER_SCREW_X)   # hollow from below
     b -= both(lambda s: total(cyl_x(P.M2_TAP_R, s * (P.TOWER_X - P.SKIRT_BOSS - 1), s * P.THRU, y, z) for y, z in P.SKIRT_SCREWS))
     return ease_many(b, _loads(), P.EASE_REACH, P.EASE)
 
@@ -355,7 +357,7 @@ def wedge_mount():
     under = P.CROSS_N - P.CROSS_T - P.SNUG
     m = _slope_block(-x, x, *P.MOUNT_D, -t - P.SNUG / 2, -t - P.MOUNT_T)
     m += _slope_block(-x, x, *P.TONGUE_D, under, under - P.TONGUE_T)
-    m += _slope_block(-x, x, P.TONGUE_D[0], P.CROSS_D[0] - P.FIT, -t - P.RIB, under)       # step from the plate down to the tongue
+    m += _slope_block(-x, x, P.TONGUE_D[0], P.CROSS_D[0] - P.CROSS_BREAK / 2, -t - P.RIB, under)       # step from the plate down to the tongue
     w0 = P.WINDOW_D[0]
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, w0, P.TONGUE_D[1] + 1, 1, -P.THRU)
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, P.MOUNT_D[0] + P.WINDOW_RIM, w0 - P.WINDOW_RIM, -t - P.RIB, -P.THRU)
@@ -369,10 +371,10 @@ def wedge_mount():
 # ------------------------------------------------------------------------------------------------ arm
 def _rail(s):
     n0, n1 = P.CROSS_N, P.CROSS_N - P.CROSS_T
-    d = P.TONGUE_D[1] + 2 * P.FIT
+    d = P.TONGUE_D[1] + P.LEG_GAP
     front = [P.slope(P.CROSS_D[1], n0)[1:], P.slope(d, n0)[1:], P.slope(d, n1 - P.TONGUE_T)[1:]]
     py, pz = P.PIVOT
-    side = [*reversed(front), *P.RAIL_TOP, (py - P.BOSS_R, pz), (py + P.BOSS_R, pz), *P.RAIL_BOTTOM]
+    side = [*reversed(front), *P.RAIL_TOP, (py - P.HEEL_R, pz), (py + P.HEEL_R, pz), *P.RAIL_BOTTOM]
     r = yz(side, s * P.RAIL_IN, s * P.RAIL_OUT) + cyl_x(P.HEEL_R, s * P.RAIL_IN, s * P.RAIL_OUT, py, pz)
     r += cyl_x(P.BOSS_R, s * P.RAIL_IN, s * P.BOSS_OUT, py, pz)
     return r - total(cyl_z(P.RAIL_HOLE_R, z - P.RAIL_HOLE_DEEP, z + 2, s * P.RAIL_MID, y) for y, z in P.RAIL_HOLES)
