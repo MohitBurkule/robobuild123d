@@ -1,0 +1,154 @@
+{
+ "spec": "/home/user/robobuild123d/robots/delta_v/spec_aws74.json",
+ "rendered_at": 1798064554.0570095,
+ "bodies": [
+  "tub",
+  "lid",
+  "tower",
+  "post",
+  "side_plate_r",
+  "eye_r",
+  "horn_r",
+  "fork_r0",
+  "motor_r",
+  "wheel_r",
+  "side_plate_l",
+  "eye_l",
+  "horn_l",
+  "fork_l0",
+  "motor_l",
+  "wheel_l",
+  "weapon_motor_stator",
+  "disc",
+  "weapon_motor_can",
+  "hub",
+  "weapon_shaft",
+  "bearing",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "switch",
+  "nut_0",
+  "nut_1",
+  "nut_2",
+  "nut_3",
+  "f_wedge_r0",
+  "f_wedge_r1",
+  "f_wedge_r2",
+  "f_plate_r0",
+  "f_plate_r1",
+  "f_wedge_l0",
+  "f_wedge_l1",
+  "f_wedge_l2",
+  "f_plate_l0",
+  "f_plate_l1",
+  "f_lid_0",
+  "f_lid_1",
+  "f_lid_2",
+  "f_lid_3",
+  "f_tower_0",
+  "f_tower_1",
+  "f_post_0",
+  "f_post_1",
+  "f_switch_0",
+  "f_switch_1",
+  "f_stator_0",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_bell_0",
+  "f_bell_1",
+  "f_bell_2",
+  "f_bell_3",
+  "f_disc_0",
+  "f_disc_1",
+  "f_disc_2",
+  "f_disc_3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    18.599999999999994,
+    -23.5,
+    8.7
+   ],
+   "to": [
+    -28.0,
+    -32.5,
+    14.850000000000001
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -28.0,
+    -29.5,
+    14.850000000000001
+   ],
+   "to": [
+    -28.4,
+    -35.0,
+    4.55
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    -28.4,
+    -13.0,
+    7.55
+   ],
+   "to": [
+    -15.75,
+    -26.438834764831846,
+    26.86116523516816
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -28.0,
+    -29.5,
+    14.850000000000001
+   ],
+   "to": [
+    -36.5,
+    -14.3,
+    6.050000000000001
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    -36.5,
+    -14.3,
+    14.05
+   ],
+   "to": [
+    7.899999999999997,
+    -57.5,
+    12.5
+   ]
+  },
+  "w_rx_ml": {
+   "from": [
+    -36.5,
+    -37.3,
+    14.05
+   ],
+   "to": [
+    -7.899999999999997,
+    -57.5,
+    12.5
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -36.5,
+    -37.3,
+    6.050000000000001
+   ],
+   "to": [
+    -28.4,
+    -35.0,
+    10.55
+   ]
+  }
+ }
+}
