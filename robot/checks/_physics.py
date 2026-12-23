@@ -9,11 +9,11 @@ from __future__ import annotations
 import numpy as np
 
 from .. import catalog
+from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
 
 FRONT = np.array([0.0, 1.0, 0.0])
 G0 = 9.81
-SPINS = ("spinner", "drum", "disc", "bar")
 SUPPORT = ("structure", "plate", "fork", "armor")
 # Design impact: the whole robot decelerated at this many g (a big hit from an antweight spinner is 50 to 200 g).
 IMPACT_G = 100.0
@@ -29,6 +29,11 @@ BEARINGS = {
     (8, 12): ("678", 560, 270), (8, 16): ("688", 1610, 710), (8, 22): ("608", 3300, 1370), (10, 15): ("6700", 855, 435),
     (10, 26): ("6000", 4550, 1960),
 }
+
+
+def _is_roller(spec):
+    from .mass import is_roller
+    return is_roller(spec)
 
 
 def floor_z(ctx):
@@ -66,7 +71,7 @@ def mass_g(ctx, b):
 
 
 def robot_mass_g(ctx):
-    return float(ctx.metrics.get("mass_total_g", ctx.r.profile.mass_limit(ctx.r.spec.locomotion == "roller")))
+    return float(ctx.metrics.get("mass_total_g", ctx.r.profile.mass_limit(_is_roller(ctx.r.spec))))
 
 
 def impact_n(ctx):

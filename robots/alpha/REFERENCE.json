@@ -1,0 +1,20 @@
+{
+ "robot_type": "lifter",
+ "wheels": 2,
+ "weapon": {
+  "kind": "lifter",
+  "axis": "x"
+ },
+ "photos": [
+  "alpha.aws72.webp"
+ ],
+ "view": {
+  "alpha.aws72.webp": "front"
+ },
+ "view_source": {
+  "alpha.aws72.webp": "read from the photo: the face plate looks straight at the camera (both wheel pods equally visible, almost no flank), so front (azimuth 90), not front_left_iso; user camera pick was azimuth 105 / elevation 45, closer to 90 than the 120 front_left camera in what it shows"
+ },
+ "elevation": {
+  "alpha.aws72.webp": 45
+ }
+}

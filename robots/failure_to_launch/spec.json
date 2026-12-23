@@ -1,0 +1,1159 @@
+{
+ "name": "Failure to Launch",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Failure to Launch",
+  "source": "AWS fan wiki photos Ftl.jpg and aws63"
+ },
+ "proven_design": {
+  "robot": "Failure to Launch",
+  "source": "AWS fan wiki photos Ftl.jpg and aws63"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "flipper rests shut under gravity and stores no energy; the switch isolates the servo"
+ },
+ "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/ftl.webp",
+   "mask": "reference/ftl_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 0.56,
+   "print_orientation": "+z",
+   "color": "#f3d90b",
+   "label": "yellow print: motor block, hinge wall, front plate, two wedge prongs",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "chassis"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#16171b",
+   "rotates_with": "horn",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -11.95,
+     10.9,
+     9.0
+    ],
+    "min": 0.0,
+    "max": 100.45,
+    "default": 100.45
+   },
+   "label": "servo horn, its round nose slides on the flipper's fin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "flipper",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    -21.4,
+    36.0
+   ],
+   "rot": [
+    -19.3511,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#16171b",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -21.4,
+     36.0
+    ],
+    "min": 0.0,
+    "max": 40.0,
+    "default": 40.0
+   },
+   "rotates_with": "flipper",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "black T-shaped flipper; the pose is the one in the photo, rest is 0 deg",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "flipper"
+    }
+   }
+  },
+  {
+   "id": "flip_tip",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#6d7278",
+   "fused_with": "flipper",
+   "parent": "flipper",
+   "rotates_with": "flipper",
+   "label": "end of the stem, same print, wrapped in grey cloth tape",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "flip_tip"
+    }
+   }
+  },
+  {
+   "id": "plug",
+   "kind": "other",
+   "at": [
+    21.5,
+    -4.5,
+    23.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "molded",
+   "color": "#c9281e",
+   "label": "red battery plug beside the right wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "plug"
+    }
+   }
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "at": [
+    21.5,
+    22.0,
+    3.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "molded",
+   "color": "#e9eef2",
+   "parent": "flipper",
+   "rotates_with": "flipper",
+   "label": "googly eye",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "eye"
+    }
+   }
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "at": [
+    -21.5,
+    22.0,
+    3.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "molded",
+   "color": "#e9eef2",
+   "parent": "flipper",
+   "rotates_with": "flipper",
+   "label": "googly eye",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "eye"
+    }
+   }
+  },
+  {
+   "id": "hinge_nut",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    17.4,
+    -21.4,
+    36.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_600rpm",
+   "at": [
+    16.35,
+    -7.6,
+    13.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "lies in the pod tunnel, the screwed belly cover presses on it from below",
+   "rotates_with": "fixed",
+   "exposed": true
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    32.5,
+    -7.6,
+    13.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#16171b",
+   "rotates_with": "hub_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     32.5,
+     -7.6,
+     13.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0.0
+   },
+   "label": "wheel disc, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "hub"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#16171b",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "ribbed tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_600rpm",
+   "at": [
+    -16.35,
+    -7.6,
+    13.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "lies in the pod tunnel, the screwed belly cover presses on it from below",
+   "rotates_with": "fixed",
+   "exposed": true
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -32.5,
+    -7.6,
+    13.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#16171b",
+   "rotates_with": "hub_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -32.5,
+     -7.6,
+     13.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0.0
+   },
+   "label": "wheel disc, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "hub"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#16171b",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "ribbed tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    1.6,
+    16.4,
+    9.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "both ears stand in slots, case bonded to the deck",
+   "exposed": true
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0.0,
+    -20.07,
+    13.15
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "walled bay behind the motors, closed from below by the screwed hatch"
+  },
+  {
+   "id": "hatch",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#f3d90b",
+   "serviceable": true,
+   "label": "belly cover under motors and battery, 4 x M2",
+   "shape": {
+    "type": "model",
+    "file": "src/build_failure_to_launch.py",
+    "params": {
+     "part": "hatch"
+    }
+   }
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -13.1,
+    -4.24,
+    22.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "adhesive",
+   "retained_reason": "lies on the pod against a rib, bonded to it",
+   "exposed": true,
+   "exposed_reason": "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    23.0,
+    15.9,
+    7.55
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    1,
+    0
+   ],
+   "retained": "screws"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "hinge_bolt",
+   "designation": "M3x35",
+   "material": "steel",
+   "at": [
+    -16.5,
+    -21.4,
+    36.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "chassis"
+   ],
+   "threads_into": "hinge_nut",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "reason": "hinge axle: the flipper's knuckle turns on it, the nut only stops it sliding out",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "nut_fit": "surface",
+    "side": "head",
+    "length": 35.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 33.0,
+    "nut_z": 33.0
+   }
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    23.0,
+    23.4,
+    5.3
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    23.0,
+    8.4,
+    5.3
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hatch_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    19.0,
+    -20.2,
+    1.5
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "reason": "thread-forming screw into the print; engagement is over 2.5 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "csk_angle": 90,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hatch_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -19.0,
+    -20.2,
+    1.5
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "reason": "thread-forming screw into the print; engagement is over 2.5 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "csk_angle": 90,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hatch_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    14.0,
+    0.3,
+    1.5
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "reason": "thread-forming screw into the print; engagement is over 2.5 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "csk_angle": 90,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   }
+  },
+  {
+   "id": "scr_hatch_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -14.0,
+    0.3,
+    1.5
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "reason": "thread-forming screw into the print; engagement is over 2.5 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "csk_angle": 90,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper",
+   "via": [
+    [
+     8.0,
+     -14.75,
+     25.2
+    ],
+    [
+     12.0,
+     -7.6,
+     21.8
+    ],
+    [
+     15.95,
+     5.2,
+     21.8
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper",
+   "via": [
+    [
+     16.95,
+     5.2,
+     21.8
+    ],
+    [
+     6.0,
+     1.7,
+     21.8
+    ]
+   ]
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m2",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper",
+   "via": [
+    [
+     0.0,
+     -7.6,
+     20.0
+    ]
+   ]
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m1",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper",
+   "via": [
+    [
+     -18.85,
+     -20.07,
+     25.2
+    ],
+    [
+     -5.0,
+     -14.75,
+     25.2
+    ],
+    [
+     0.0,
+     -7.6,
+     20.0
+    ]
+   ]
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper",
+   "via": [
+    [
+     -18.85,
+     -20.07,
+     25.2
+    ],
+    [
+     5.0,
+     -20.07,
+     25.2
+    ],
+    [
+     9.0,
+     -7.6,
+     21.8
+    ],
+    [
+     14.95,
+     5.7,
+     20.0
+    ],
+    [
+     14.95,
+     16.4,
+     15.8
+    ],
+    [
+     14.95,
+     22.4,
+     14.3
+    ],
+    [
+     14.95,
+     26.4,
+     12.0
+    ],
+    [
+     14.95,
+     30.1,
+     11.0
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "plug",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "battery plug housing bonded to the pod top so it cannot flap about; carries only its own weight"
+  },
+  {
+   "a": "eye_r",
+   "b": "flipper",
+   "method": "press_fit",
+   "reason": "4 mm peg on the back of the eye pressed through the plate; decoration, carries only its own weight",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "eye_l",
+   "b": "flipper",
+   "method": "press_fit",
+   "reason": "4 mm peg on the back of the eye pressed through the plate; decoration, carries only its own weight",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "flipper",
+   "b": "hinge_nut",
+   "method": "shaft",
+   "reason": "flipper knuckle turns on the hinge bolt that this nut holds"
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearbox sits in the pod tunnel, whose walls and roof take the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "hatch",
+   "method": "press_fit",
+   "reason": "block on the belly cover squeezes the gearbox against the tunnel roof when its four M2 screws close",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "wheel disc's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "tyre stretched over the wheel disc and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearbox sits in the pod tunnel, whose walls and roof take the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "hatch",
+   "method": "press_fit",
+   "reason": "block on the belly cover squeezes the gearbox against the tunnel roof when its four M2 screws close",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "wheel disc's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "tyre stretched over the wheel disc and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "case bonded to the deck; its ears sit in two slots that take the push along X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "walled bay on four sides and a roof, 0.15 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "hatch",
+   "method": "interlock",
+   "reason": "the screwed hatch closes the bay 0.15 mm under the pack"
+  },
+  {
+   "a": "rx_esc",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "board lies between a rib and the bay wall and is bonded to the pod top; carries only its own weight",
+   "mechanical_key": true
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "eye_r",
+   "b": "flipper",
+   "max_depth_mm": 0.15,
+   "reason": "peg pressed into its hole"
+  },
+  {
+   "a": "eye_l",
+   "b": "flipper",
+   "max_depth_mm": 0.15,
+   "reason": "peg pressed into its hole"
+  },
+  {
+   "a": "motor_r",
+   "b": "hatch",
+   "max_depth_mm": 0.1,
+   "reason": "the cover squeezes the gearbox by 0.05 mm"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning disc's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "motor_l",
+   "b": "hatch",
+   "max_depth_mm": 0.1,
+   "reason": "the cover squeezes the gearbox by 0.05 mm"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning disc's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "horn",
+   "b": "flipper",
+   "max_depth_mm": 25.0,
+   "reason": "the horn pushes the fin: it only turns while it lifts the flipper, but the sweep turns each of them alone"
+  }
+ ]
+}
