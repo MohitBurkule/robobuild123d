@@ -128,7 +128,7 @@ def simulate(model, prof: Profile, p: dict, spin_s=1.2, timestep=5e-5):
             "chassis_vib_g": round(float(max(acc or [0])) / 9.81, 1), "imbalance_gmm": round(w.mass * 1e3 * p["imbalance_mm"], 3)}
 
 
-def clearance(world, model, deflect_mm, tilt_deg, h=1.5, n_ang=8, couple_mm=0.6):
+def clearance(world, model, deflect_mm, tilt_deg, h=1.5, n_ang=8, couple_mm=0.6, mesh=frozenset()):
     """Static parts the real weapon meshes touch when the weapon is shifted `deflect_mm` (8 radial directions) and tilted
     `tilt_deg`, at n_ang spin angles. Parts already touching the weapon at rest (stator, bearings, shaft seat) are judged
     by the static interference check and skipped here. Returns {part id: points inside}."""
@@ -148,6 +148,9 @@ def clearance(world, model, deflect_mm, tilt_deg, h=1.5, n_ang=8, couple_mm=0.6)
     dil = pts + couple_mm * nrm
     touching0 = {b.id for b in near if b.inside(pts).any() or b.inside(dil).any()}
     near = [b for b in near if b.id not in touching0]
+    turning = {b.id for b in wb}
+    # a gear in mesh rides on its partner's teeth; the gears group judges that pair
+    near = [b for b in near if not any(frozenset((b.id, t)) in mesh for t in turning)]
     hits = {}
     t = math.radians(tilt_deg)
     for k in range(n_ang):
