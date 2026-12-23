@@ -18,6 +18,9 @@ collected the photos, NOT by the builder). All findings are blockers:
                            [photos]).
 - likeness.view            a declared view whose camera matches clearly worse (VIEW_MARGIN) than a camera in another
                            sector: the model faces the wrong way (built backwards / mirrored) or the view is wrong.
+- likeness.build           a photo that REFERENCE.json `build` {photo: {spec, why}} assigns to another build of this robot
+                           (`photobuild`) names a spec that is missing, gives no reason or is not the same robot; or no
+                           photo is left that shows this spec.
 - likeness.type            spec robot_type / wheel count differ from REFERENCE.json.
 - REFERENCE.json may also carry `photos` [usable photo file names; each needs an entry] and `mask_thr` {photo: thr}
   (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"|"cut"}
@@ -34,7 +37,7 @@ from pathlib import Path
 import numpy as np
 
 from ..finding import BLOCKER, fail, ok
-from . import photocam
+from . import photobuild, photocam
 
 G = "likeness"
 COPY_IOU = 0.80
@@ -65,6 +68,8 @@ def folder_key(spec) -> str:
     h = hashlib.sha256()
     b = _base(spec)
     files = [b / "REFERENCE.json", *sorted((b / "reference").glob("*"))]
+    if photobuild.builds(_refjson(spec)):  # photos of other builds: their specs and model code count too
+        files += [*sorted(b.glob("*.json")), *sorted(b.rglob("*.py"))]
     if b.parent.name == "robots":
         files += [p for p in sorted(b.parent.glob("*/spec.json")) if p.parent.resolve() != b.resolve()]
     for p in files:
@@ -190,8 +195,24 @@ def photos(ctx):
                 .fix('Run `robot mask reference/<photo> reference/<photo>_mask.png`, then add "reference": [{"image": '
                      '"reference/<photo>", "mask": "reference/<photo>_mask.png", "view": "iso", "approximate": true}].')]
     out = out0
-    T = photocam.triangles(w)
+    T_own = photocam.triangles(w)
+    own = [e for e in ents if photobuild.is_own(r.spec, rj, Path(e["image"]).name)]
+    if not own:
+        out.append(fail("likeness.build", G, BLOCKER, "No photo shows this build",
+                        "REFERENCE.json `build` assigns every compared photo to another spec.")
+                   .fix("Compare at least one photo that shows this spec."))
     for e in ents:
+        T, build = T_own, ""
+        if e not in own:
+            alt = photobuild.other(ctx, rj, Path(e["image"]).name)
+            if alt.problems:
+                out.append(fail("likeness.build", G, BLOCKER, "Photo assigned to a build that does not count",
+                                f"`{e['image']}` is declared as build `{alt.file}`, but {'; '.join(alt.problems)}.")
+                           .fix("Model the build the photo shows as a sibling spec that shares the robot's parts, and say "
+                                "in `why` what differs."))
+                continue
+            T = photocam.triangles(alt.world)
+            build = f" Scored on build `{alt.file}` ({alt.why or 'main build'}); parts that differ: {', '.join(alt.diff) or 'none'}."
         mask = ref.load_mask(base / e["mask"])
         crop = (rj.get("crop") or {}).get(Path(e["image"]).name)
         mode = (rj.get("mask_mode") or {}).get(Path(e["image"]).name, "plain")
@@ -231,6 +252,7 @@ def photos(ctx):
             msg += (f" Regions (photo frame, left third first) {reg['front']:.2f} / {reg['middle']:.2f} / {reg['rear']:.2f}:"
                     f" worst = {worst} third. Height/length {st['aspect_model']:.2f} model vs {st['aspect_ref']:.2f} photo"
                     f" ({'too tall: lower it or lengthen it' if st['aspect_model'] > st['aspect_ref'] + 0.05 else 'too flat: raise it or shorten it' if st['aspect_model'] < st['aspect_ref'] - 0.05 else 'proportions ok'}).")
+        msg += build
         if view and elev:
             other = photocam.best(S, photocam.windows(view, None, rear_ok))
             if other.iou > iou + 0.04:
@@ -464,7 +486,8 @@ def cli_main(path, out_dir=None):
         if not e.get("mask") or not e.get("image"):
             continue
         mask = ref.load_mask(_base(s) / e["mask"])
-        S = photocam.Search(T, mask)
+        shown = photobuild.world_of(s, w, rj, Path(e["image"]).name)
+        S = photocam.Search(T if shown is w else photocam.triangles(shown), mask)
         cam = photocam.best(S, photocam.windows(*photo_view(rj, e))).cam
         if cam is not None:
             _, a, b = S.compare(cam)
