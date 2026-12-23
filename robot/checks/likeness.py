@@ -9,16 +9,21 @@ collected the photos, NOT by the builder). All findings are blockers:
 - likeness.no_reference    no `reference` entry with a photo from reference/ and a mask.
 - likeness.mask_source     the mask is not the photo's own silhouette (`robot mask` of that photo, IoU < 0.85), so it
                            was drawn to fit the model.
-- likeness.silhouette      best IoU of the model's silhouette with the photo mask is below 0.80, or not better than the
-                           stock template's. Cameras: never mirrored (a photo is not a mirror image). With REFERENCE.json
-                           `view` {photo: top|front|rear|left|right|front_left_iso|front_right_iso|rear_left_iso|
-                           rear_right_iso|bottom} (+ optional `elevation` {photo: 25|45}) ONLY that camera; else any
-                           front or side camera (rear only with `rear_ok` [photos]).
-- likeness.view            a declared view whose camera matches clearly worse (-0.08) than another camera: the model
-                           faces the wrong way (built backwards / mirrored) or the declared view is wrong.
+- likeness.silhouette      IoU of the model's silhouette with the photo mask, from the best pinhole camera (`photocam`:
+                           azimuth, elevation, roll and distance are searched), is below SIL_MIN, or not better than the
+                           stock template's through the same search. Never mirrored (a photo is not a mirror image).
+                           With REFERENCE.json `view` {photo: top|front|rear|left|right|front_left_iso|front_right_iso|
+                           rear_left_iso|rear_right_iso|bottom} only cameras within 15 deg of that sector (+ optional
+                           `elevation` {photo: deg}, +-15 deg); else any front or side camera (rear only with `rear_ok`
+                           [photos]).
+- likeness.view            a declared view whose camera matches clearly worse (VIEW_MARGIN) than a camera in another
+                           sector: the model faces the wrong way (built backwards / mirrored) or the view is wrong.
+- likeness.build           a photo that REFERENCE.json `build` {photo: {spec, why}} assigns to another build of this robot
+                           (`photobuild`) names a spec that is missing, gives no reason or is not the same robot; or no
+                           photo is left that shows this spec.
 - likeness.type            spec robot_type / wheel count differ from REFERENCE.json.
 - REFERENCE.json may also carry `photos` [usable photo file names; each needs an entry] and `mask_thr` {photo: thr}
-  (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"}
+  (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"|"cut"}
   (keep one robot when the photo shows two).
 - likeness.weapon          REFERENCE.json `weapon` {kind, axis, position, width_frac, teeth}: weapon part missing, wrong
                            kind, wrong axis, wrong place, wrong width (+-25 %), wrong tooth count.
@@ -32,11 +37,15 @@ from pathlib import Path
 import numpy as np
 
 from ..finding import BLOCKER, fail, ok
+from . import photobuild, photocam
 
 G = "likeness"
 COPY_IOU = 0.80
-SIL_MIN = 0.80  # absolute floor (stock templates already reach 0.69-0.81 on iso photos, so 0.70 let blobs pass)
-SIL_STRONG = 0.85
+# Pass mark for the fitted camera, set by scoring 21 robots against each other's photos (187 wrong pairs, 2026-12-23):
+# 0.87 lets 21 % of wrong robots through; 0.80 with the old flat cameras let 25 % (0.80 here would let 70 %).
+SIL_MIN = 0.87
+SIL_STRONG = 0.90  # no stock template gets this close to a photo of another robot (best 0.892)
+VIEW_MARGIN = 0.06
 SIL_MARGIN = 0.0  # at least as close to the photo as the closest stock template (copies are caught by template_copy)
 MASK_MIN = 0.85
 VOX = 2.0
@@ -59,6 +68,8 @@ def folder_key(spec) -> str:
     h = hashlib.sha256()
     b = _base(spec)
     files = [b / "REFERENCE.json", *sorted((b / "reference").glob("*"))]
+    if photobuild.builds(_refjson(spec)):  # photos of other builds: their specs and model code count too
+        files += [*sorted(b.glob("*.json")), *sorted(b.rglob("*.py"))]
     if b.parent.name == "robots":
         files += [p for p in sorted(b.parent.glob("*/spec.json")) if p.parent.resolve() != b.resolve()]
     for p in files:
@@ -144,106 +155,15 @@ def copies(ctx, tws=None):
     return out
 
 
-def _dirs():
-    out = []
-    for el in (25, 45):
-        for az in range(0, 360, 30):
-            e, a = np.radians(el), np.radians(az)
-            out.append((-np.cos(e) * np.cos(a), -np.cos(e) * np.sin(a), -np.sin(e)))
-    return out + [(1.0, 0, 0), (0, -1.0, 0), (0, 0, -1.0)]
-
-
-def _sils(world):
-    from . import reference as ref
-    out = []
-    for d in _dirs():
-        up = (0, 1.0, 0) if abs(d[2]) > 0.99 else (0, 0, 1.0)
-        m, _ = ref.silhouette(world, d, up, px_mm=0.6)
-        if m is not None and m.any():
-            out += [m, m[:, ::-1]]
-        else:  # keep indices aligned with _dirs() (cam_name / allowed rely on it)
-            out += [None, None]
-    return out
-
-
-VIEWS = ("top", "front", "rear", "left", "right", "front_left_iso", "front_right_iso", "rear_left_iso",
-         "rear_right_iso", "bottom")
-
-
-def _cam(k):
-    """(elevation, azimuth of the camera position; 0 = robot's right (+x), 90 = front (+y)) for _dirs()[k]."""
-    if k < 24:
-        return (25, 45)[k // 12], (k % 12) * 30
-    return {24: (0, 180), 25: (0, 90), 26: (90, None)}[k]
-
-
-def allowed(view=None, elevation=None, rear_ok=False):
-    """Indices into _sils() (2 per camera: plain, mirrored) usable for a photo. Mirrored only for `bottom` (= top seen
-    from below)."""
-    out = []
-    for k in range(len(_dirs())):
-        el, az = _cam(k)
-        if elevation and el not in (elevation, 0, 90):
-            continue
-        if view in (None, ""):
-            ok_ = az is None or (rear_ok or not (180 < az < 360))
-        elif view == "top":
-            ok_ = az is None
-        elif view == "bottom":
-            if az is None:
-                out.append(2 * k + 1)
-            continue
-        else:
-            ranges = {"front": (90, 90), "rear": (270, 270), "right": (0, 0), "left": (180, 180),
-                      "front_right_iso": (30, 60), "front_left_iso": (120, 150), "rear_left_iso": (210, 240),
-                      "rear_right_iso": (300, 330)}
-            lo, hi = ranges[view]
-            ok_ = az is not None and lo <= az <= hi
-        if ok_:
-            out.append(2 * k)
-    return out
-
-
 def photo_view(rj, entry):
     """(view, elevation, rear_ok) for a reference entry from REFERENCE.json (`view`, `elevation`, `rear_ok`), falling
-    back to the entry's own `view` when it is one of VIEWS."""
+    back to the entry's own `view` when it is one of photocam.VIEWS."""
     n = Path(entry["image"]).name
-    v = (rj.get("view") or {}).get(n) or (entry.get("view") if entry.get("view") in VIEWS else None)
-    if v and v not in VIEWS:
+    v = (rj.get("view") or {}).get(n) or (entry.get("view") if entry.get("view") in photocam.VIEWS else None)
+    if v and v not in photocam.VIEWS:
         v = None
     return v, (rj.get("elevation") or {}).get(n), n in (rj.get("rear_ok") or []) or v in ("rear", "rear_left_iso",
                                                                                            "rear_right_iso")
-
-
-def best_match(sils, mask, allow=None):
-    """(iou, stats, index) of the silhouette that best matches the mask, over the `allow` indices (default: all
-    non-mirrored front / side / top cameras)."""
-    from . import reference as ref
-    best = (0.0, None, -1)
-    allow = set(allowed() if allow is None else allow)
-    for i, s in enumerate(sils):
-        if i not in allow or s is None:
-            continue
-        st = ref.compare(s, mask)[0]
-        if st["iou"] > best[0]:
-            best = (st["iou"], st, i)
-    return best
-
-
-def best_iou(sils, mask):
-    return best_match(sils, mask)[0]
-
-
-def cam_name(i):
-    if i < 0:
-        return "none"
-    k, mir = divmod(i, 2)
-    el, az = _cam(k)
-    if az is None:
-        return "bottom" if mir else "top"
-    side = {0: "right", 30: "front_right", 60: "front_right", 90: "front", 120: "front_left", 150: "front_left",
-            180: "left", 210: "rear_left", 240: "rear_left", 270: "rear", 300: "rear_right", 330: "rear_right"}[az]
-    return f"{side}{'_iso' if az % 90 else ''} (elevation {el}, azimuth {az})"
 
 
 def _jaxis(j):
@@ -275,9 +195,24 @@ def photos(ctx):
                 .fix('Run `robot mask reference/<photo> reference/<photo>_mask.png`, then add "reference": [{"image": '
                      '"reference/<photo>", "mask": "reference/<photo>_mask.png", "view": "iso", "approximate": true}].')]
     out = out0
-    sils = _sils(w)
-    tsils = None
+    T_own = photocam.triangles(w)
+    own = [e for e in ents if photobuild.is_own(r.spec, rj, Path(e["image"]).name)]
+    if not own:
+        out.append(fail("likeness.build", G, BLOCKER, "No photo shows this build",
+                        "REFERENCE.json `build` assigns every compared photo to another spec.")
+                   .fix("Compare at least one photo that shows this spec."))
     for e in ents:
+        T, build = T_own, ""
+        if e not in own:
+            alt = photobuild.other(ctx, rj, Path(e["image"]).name)
+            if alt.problems:
+                out.append(fail("likeness.build", G, BLOCKER, "Photo assigned to a build that does not count",
+                                f"`{e['image']}` is declared as build `{alt.file}`, but {'; '.join(alt.problems)}.")
+                           .fix("Model the build the photo shows as a sibling spec that shares the robot's parts, and say "
+                                "in `why` what differs."))
+                continue
+            T = photocam.triangles(alt.world)
+            build = f" Scored on build `{alt.file}` ({alt.why or 'main build'}); parts that differ: {', '.join(alt.diff) or 'none'}."
         mask = ref.load_mask(base / e["mask"])
         crop = (rj.get("crop") or {}).get(Path(e["image"]).name)
         mode = (rj.get("mask_mode") or {}).get(Path(e["image"]).name, "plain")
@@ -285,27 +220,31 @@ def photos(ctx):
         mj = ref.compare(auto, mask)[0]["iou"]
         if mj < MASK_MIN:
             t = thr.get(Path(e["image"]).name, THR)
-            cs = (f" --crop {','.join(f'{v:g}' for v in crop)}" if crop else "") + (" --textured" if mode == "textured" else "")
+            cs = (f" --crop {','.join(f'{v:g}' for v in crop)}" if crop else "") + (f" --{mode}" if mode in ("textured", "cut") else "")
             out.append(fail("likeness.mask_source", G, BLOCKER, "Mask is not the photo's outline",
                             f"`{e['mask']}` matches `robot mask {e['image']} --thr {t:g}{cs}` at IoU {mj:.2f} (need {MASK_MIN}): "
                             "it was not taken from the photo.").fix(f"Regenerate it: `robot mask {e['image']} {e['mask']} --thr {t:g}{cs}`."))
             continue
         view, elev, rear_ok = photo_view(rj, e)
-        allow = allowed(view, elev, rear_ok)
-        iou, st, ci = best_match(sils, mask, allow)
+        S = photocam.Search(T, mask)
+        fit = photocam.best(S, photocam.windows(view, elev, rear_ok))
+        st = S.compare(fit.cam)[0] if fit.cam else None
+        iou = st["iou"] if st else 0.0
         if view:
-            free = best_match(sils, mask, allowed(None, None, True))
-            if free[0] > iou + 0.08:
+            # only a camera in ANOTHER view sector means the model faces the wrong way; the same sector at another
+            # elevation only says the declared elevation is off (the silhouette check below still judges the match)
+            free = photocam.best(S, photocam.other_views(view))
+            if free.iou > iou + VIEW_MARGIN:
                 out.append(fail("likeness.view", G, BLOCKER, "Model faces the wrong way",
                                 f"`{e['image']}` is declared `{view}` (IoU {iou:.2f} there) but the model matches it "
-                                f"better from {cam_name(free[2])} (IoU {free[0]:.2f}).")
+                                f"better from {photocam.cam_name(free.cam)} (IoU {free.iou:.2f}).")
                            .fix("Turn the model so its front is +y and its right is +x (weapon / wedge at the front), or "
                                 "correct the photo's `view` in REFERENCE.json if the declared view is wrong."))
-        tiou, tname = _template_iou(base / e["mask"], mask, allow)
+        tiou, tname = _template_iou(base / e["mask"], mask, (view, elev, rear_ok))
         # beat the closest template only while the match is mediocre; a strong match (>= SIL_STRONG) stands on its own
         # (literal copies are already caught by template_copy)
         need = SIL_MIN if iou >= SIL_STRONG else max(SIL_MIN, tiou + SIL_MARGIN)
-        msg = (f"`{e['image']}`: best silhouette IoU {iou:.2f} at camera {cam_name(ci)} (need {need:.2f}: >= {SIL_MIN} "
+        msg = (f"`{e['image']}`: silhouette IoU {iou:.2f} from the best camera, {photocam.cam_name(fit.cam)} (need {need:.2f}: >= {SIL_MIN} "
                f"and no worse than the closest stock template `{tname}` at {tiou:.2f}).")
         if st:
             reg = st["regions"]
@@ -313,6 +252,13 @@ def photos(ctx):
             msg += (f" Regions (photo frame, left third first) {reg['front']:.2f} / {reg['middle']:.2f} / {reg['rear']:.2f}:"
                     f" worst = {worst} third. Height/length {st['aspect_model']:.2f} model vs {st['aspect_ref']:.2f} photo"
                     f" ({'too tall: lower it or lengthen it' if st['aspect_model'] > st['aspect_ref'] + 0.05 else 'too flat: raise it or shorten it' if st['aspect_model'] < st['aspect_ref'] - 0.05 else 'proportions ok'}).")
+        msg += build
+        if view and elev:
+            other = photocam.best(S, photocam.windows(view, None, rear_ok))
+            if other.iou > iou + 0.04:
+                msg += (f" The same view at another elevation scores {other.iou:.2f} ({photocam.cam_name(other.cam)}): the "
+                        f"declared elevation {elev} (REFERENCE.json, photo collector) may be off; reshape for the declared "
+                        "camera.")
         if iou < need:
             out.append(fail("likeness.silhouette", G, BLOCKER, "Does not look like the photo", msg)
                        .fix("Reshape the outline (chassis plan, wedge/fork length, weapon size and height) toward the photo; "
@@ -325,7 +271,7 @@ def photos(ctx):
 _TW = None
 
 
-DATA = TEMPLATES / "likeness_data.npz"  # shipped: per template voxels + silhouettes (rebuild: python -m robot.checks.likeness)
+DATA = TEMPLATES / "likeness_data.npz"  # shipped: per template voxels + triangles (rebuild: python -m robot.checks.likeness)
 _TD = None
 
 
@@ -340,11 +286,11 @@ def _compute_template(name):
     r = world_mod.resolve(s, fast=True)
     w = world_mod.World.build(r)
     v = np.array(sorted(_vox(_made(w, r))), int).reshape(-1, 3)
-    return v, _sils(w)
+    return v, photocam.coarse(photocam.triangles(w))
 
 
 def template_data(rebuild=False):
-    """{name: (voxel set, [silhouettes])} for every bundled template, from the shipped npz when its hash matches."""
+    """{name: (voxel set, triangles)} for every bundled template, from the shipped npz when its hash matches."""
     global _TD
     if _TD is not None and not rebuild:
         return _TD
@@ -354,19 +300,17 @@ def template_data(rebuild=False):
         have = z["data"].item()
     out, changed = {}, False
     for p in sorted(TEMPLATES.glob("*.json")):
-        h = _thash(p)
+        h = f"{_thash(p)}-t{photocam.COARSE_MM:g}"  # the triangles' grid is part of the data
         if p.stem in have and have[p.stem]["hash"] == h:
             d = have[p.stem]
         else:
             try:
-                v, sl = _compute_template(p.stem)
+                v, tri = _compute_template(p.stem)
             except Exception:  # noqa: BLE001 - a template that does not build cannot be copied either
                 continue
-            sl = [np.zeros((1, 1), bool) if x is None else x for x in sl]
-            d = {"hash": h, "vox": v, "sils": [np.packbits(x, axis=None) for x in sl], "shapes": [x.shape for x in sl]}
+            d = {"hash": h, "vox": v, "tri": np.round(tri / photocam.COARSE_MM).astype(np.int16)}
             have[p.stem], changed = d, True
-        sils = [np.unpackbits(b)[: sh[0] * sh[1]].reshape(sh).astype(bool) for b, sh in zip(d["sils"], d["shapes"])]
-        out[p.stem] = (set(map(tuple, d["vox"])), sils)
+        out[p.stem] = (set(map(tuple, d["vox"])), d["tri"] * photocam.COARSE_MM)
     if changed and rebuild:
         try:
             np.savez_compressed(DATA, data=np.array(have, dtype=object))
@@ -376,23 +320,24 @@ def template_data(rebuild=False):
     return out
 
 
-def _template_iou(path, mask, allow=None):
-    """(best IoU, template name) over the stock templates' silhouettes, same cameras as the model (cached per mask +
-    cameras + template set)."""
+TEMPLATES_REFINED = 2  # the closest stock templates on the start cameras get the full camera search
+
+
+def _template_iou(path, mask, seen):
+    """(best IoU, template name) over the stock templates, through the same cameras as the model; seen = (view,
+    elevation, rear_ok). Cached per mask + view + template set."""
     from .. import cache
-    allow = sorted(allowed() if allow is None else allow)
-    key = ("likeness_tpl4", Path(path).read_bytes(), tuple(allow),  # not the code hash: data only changes with templates
+    key = ("likeness_tpl6", Path(path).read_bytes(), tuple(map(str, seen)), photocam.key(),
            *[_thash(p) for p in sorted(TEMPLATES.glob("*.json"))])
-    return tuple(cache.memo("likeness", key, lambda: _template_iou_raw(mask, allow)))
+    return tuple(cache.memo("likeness", key, lambda: _template_iou_raw(mask, seen)))
 
 
-def _template_iou_raw(mask, allow=None):
-    best = (0.0, None)
-    for name, (_, sils) in template_data().items():
-        i = best_match(sils, mask, allow)[0]
-        if i > best[0]:
-            best = (i, name)
-    return best
+def _template_iou_raw(mask, seen):
+    wins = photocam.windows(*seen)
+    S = {n: photocam.Search(tri, mask) for n, (_, tri) in template_data().items()}
+    first = {n: max(s.score((*c, 0.0, 0.0)) for w in wins for c in w[0]) for n, s in S.items()}
+    top = sorted(first, key=first.get, reverse=True)[:TEMPLATES_REFINED]
+    return max(((photocam.best(S[n], wins).iou, n) for n in top), default=(0.0, None))
 
 
 def _refjson(spec) -> dict:
@@ -487,10 +432,14 @@ def weapon_facts(ctx, want):
                        .on(p.id).here(b.center))
     wf = want.get("width_frac")
     if wf:
-        got = (b.aabb[1][0] - b.aabb[0][0]) / max(hi[0] - lo[0], 1e-6)
+        from .archetype import rotor_set
+        rotor = rotor_set(r.spec, p.id)   # a rotor built from several parts is as wide as all of them, its axle aside
+        seen = [q for q in w.bodies if q.part_idx is not None and r.parts[q.part_idx].part.id in rotor
+                and r.parts[q.part_idx].part.kind in ("weapon", "hub")] or [b]
+        got = (max(q.aabb[1][0] for q in seen) - min(q.aabb[0][0] for q in seen)) / max(hi[0] - lo[0], 1e-6)
         if abs(got - float(wf)) > 0.25 * float(wf):
             out.append(fail("likeness.weapon", G, BLOCKER, "Weapon the wrong size",
-                            f"Photos: weapon spans {float(wf):.0%} of the robot width; `{p.id}` spans {got:.0%} (tolerance 25 %).")
+                            f"Photos: weapon spans {float(wf):.0%} of the robot width; `{p.id}` with the hubs and weapon parts turning with it spans {got:.0%} (tolerance 25 %).")
                        .on(p.id))
     nt = want.get("teeth")
     if nt and spinner:
@@ -531,18 +480,20 @@ def cli_main(path, out_dir=None):
     out = facts(ctx) + copies(ctx) + photos(ctx)
     od = Path(out_dir or (_base(s) / "renders"))
     od.mkdir(parents=True, exist_ok=True)
-    sils = _sils(w)
+    T = photocam.triangles(w)
     rj = _refjson(s)
     for e in ref.entries(s):
         if not e.get("mask") or not e.get("image"):
             continue
         mask = ref.load_mask(_base(s) / e["mask"])
-        _, _, ci = best_match(sils, mask, allowed(*photo_view(rj, e)))
-        if ci >= 0:
-            _, a, b = ref.compare(sils[ci], mask)
+        shown = photobuild.world_of(s, w, rj, Path(e["image"]).name)
+        S = photocam.Search(T if shown is w else photocam.triangles(shown), mask)
+        cam = photocam.best(S, photocam.windows(*photo_view(rj, e))).cam
+        if cam is not None:
+            _, a, b = S.compare(cam)
             png = od / f"likeness_{Path(e['mask']).stem}.png"
             png.write_bytes(ref.overlay_png(a, b))
-            print(f"overlay {png} camera {cam_name(ci)} (red = model only, blue = photo only, purple = both)")
+            print(f"overlay {png} camera {photocam.cam_name(cam)} (red = model only, blue = photo only, purple = both)")
     bad = [f for f in out if not f.passed]
     for f in out:
         print(f"[{'FAIL' if not f.passed else 'ok'}] {f.id}: {f.message}")

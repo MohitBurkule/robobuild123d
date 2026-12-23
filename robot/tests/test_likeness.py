@@ -46,6 +46,28 @@ def test_weapon_facts(tmp_path):
     assert not [f for f in _verify(d / "spec.json").findings if f.id == "likeness.weapon" and not f.passed]
 
 
+def test_weapon_width_covers_every_part_of_the_rotor(tmp_path):
+    d = tmp_path / "robots" / "w"
+    (d / "reference").mkdir(parents=True)
+    raw = json.loads((TPL.parent / "vspin_drisk.json").read_text())
+    (d / "REFERENCE.json").write_text(json.dumps({"weapon": {"kind": "disc", "axis": "x", "width_frac": 0.6}}))
+    wpn = next(p for p in raw["parts"] if p["kind"] == "weapon")
+
+    def wrong():
+        (d / "spec.json").write_text(json.dumps(raw))
+        return [f for f in _verify(d / "spec.json").findings if f.id == "likeness.weapon" and not f.passed]
+
+    assert wrong()   # one thin disc
+    raw["parts"] += [{"id": f"side{k}", "kind": "weapon", "parent": wpn["id"], "material": "steel",
+                      "shape": {"type": "box", "size": [4, 10, 10]}, "at": at}
+                     for k in (0, 1) for at in [[0, 0, 0]]]
+    n = len(raw["parts"])
+    width = 0.6 * 86 / 2   # the stock robot is 86 mm wide
+    ax = np.array([0, 0, 1.0])   # the disc lies on its side: its own z is the robot's x
+    raw["parts"][n - 2]["at"], raw["parts"][n - 1]["at"] = (ax * width).tolist(), (-ax * width).tolist()
+    assert not wrong()
+
+
 def test_textured_mask(tmp_path):
     import numpy as np
     from PIL import Image
@@ -64,6 +86,26 @@ def test_textured_mask(tmp_path):
     assert (f & gt).sum() / (f | gt).sum() > 0.75
 
 
+def test_cut_mask_on_glossy_wood(tmp_path):
+    """Grain from dark to glare in one floor, a robot with parts as dark as the grain: only the graph cut gets it."""
+    from robot.mask import photo_mask
+    rng = np.random.default_rng(0)
+    H, W = 300, 400
+    y, x = np.mgrid[:H, :W]
+    wood = np.array([150, 85, 45]) * (0.75 + 0.35 * np.sin(x / 9.0 + np.sin(y / 40.0)))[..., None]
+    a = wood + 70 * np.exp(-((x - 60) ** 2 + (y - 5) ** 2) / 6000.0)[..., None] + rng.normal(0, 5, (H, W, 1))
+    gt = np.zeros((H, W), bool)
+    gt[90:210, 130:290] = True
+    a[90:210, 130:290] = [90, 190, 215]
+    a[150:210, 130:170] = [35, 35, 38]   # wheel
+    a[90:120, 230:290] = [225, 130, 40]  # orange block
+    p = tmp_path / "wood.png"
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(p)
+    iou = lambda m: (m & gt).sum() / (m | gt).sum()  # noqa: E731
+    assert iou(photo_mask(p, mode="cut")) > 0.93 > iou(photo_mask(p))
+    assert (photo_mask(p, mode="cut") == photo_mask(p, mode="cut")).all()   # the gate re-runs it
+
+
 def test_joint_axis_obj():
     from robot.checks.likeness import _jaxis
     from robot.spec import Joint
@@ -71,16 +113,54 @@ def test_joint_axis_obj():
     assert _jaxis({"axis": [1, 0, 0]}) == [1, 0, 0]
 
 
-def test_camera_views():
+def test_declared_view():
     from robot.checks import likeness as L
-    assert all(i % 2 == 0 for i in L.allowed())  # never mirrored by default
-    assert not any("rear" in L.cam_name(i) for i in L.allowed())
-    assert any("rear" in L.cam_name(i) for i in L.allowed(rear_ok=True))
-    assert [L.cam_name(i) for i in L.allowed("top")] == ["top"]
-    assert [L.cam_name(i) for i in L.allowed("bottom")] == ["bottom"]
-    assert all(L.cam_name(i).startswith("front_left_iso") for i in L.allowed("front_left_iso"))
-    assert all("elevation 45" in L.cam_name(i) for i in L.allowed("front_left_iso", 45))
-    assert all(L.cam_name(i).startswith("front") for i in L.allowed("front"))
-    rj = {"view": {"a.jpg": "rear"}}
-    assert L.photo_view(rj, {"image": "reference/a.jpg"})[0] == "rear"
-    assert L.photo_view({}, {"image": "reference/b.jpg", "view": "iso"})[0] is None
+    rj = {"view": {"a.jpg": "rear"}, "elevation": {"a.jpg": 35}}
+    assert L.photo_view(rj, {"image": "reference/a.jpg"}) == ("rear", 35, True)
+    assert L.photo_view({}, {"image": "reference/b.jpg", "view": "iso"}) == (None, None, False)
+
+
+def _photographed(tmp_path, cam, shape=None):
+    """A robot folder whose one photo shows the stock wedge (or `shape` triangles) from the pinhole camera `cam`."""
+    from robot.checks import photocam as pc
+    d = tmp_path / "robots" / "z"
+    (d / "reference").mkdir(parents=True)
+    spec = json.loads(TPL.read_text())
+    spec["reference"] = [{"image": "reference/p.png", "mask": "reference/p_mask.png", "view": "iso", "approximate": True}]
+    (d / "spec.json").write_text(json.dumps(spec))
+    T = shape
+    if T is None:
+        T = pc.triangles(world_mod.World.build(world_mod.resolve(spec_mod.load(TPL), fast=True)))
+    m = np.pad(pc.Search(T, np.ones((4, 4), bool)).mask(cam, 300), 40)
+    Image.fromarray(np.where(m, 20, 255).astype(np.uint8)).convert("RGB").save(d / "reference" / "p.png")
+    Image.fromarray((m * 255).astype(np.uint8)).save(d / "reference" / "p_mask.png")
+    return d
+
+
+def _failed(d, view):
+    (d / "REFERENCE.json").write_text(json.dumps({"view": {"p.png": view}}))
+    return {f.id: f.message for f in _verify(d / "spec.json").findings if not f.passed}
+
+
+def test_close_up_photo_of_the_same_robot_passes_and_a_wrong_view_does_not(tmp_path):
+    d = _photographed(tmp_path, (52.0, 33.0, 4.0, 0.3))
+    ids = _failed(d, "front_right_iso")
+    assert "likeness.silhouette" not in ids and "likeness.view" not in ids and "likeness.mask_source" not in ids
+    ids = _failed(d, "rear_left_iso")
+    assert {"likeness.silhouette", "likeness.view"} & set(ids)
+
+
+def test_photo_of_another_shape_fails(tmp_path):
+    import trimesh
+    tall = trimesh.util.concatenate([trimesh.creation.box((60, 60, 20)),
+                                     trimesh.creation.box((12, 12, 90)).apply_translation((0, 0, 50))])
+    ids = _failed(_photographed(tmp_path, (52.0, 33.0, 0.0, 0.2), tall.triangles), "front_right_iso")
+    assert "likeness.silhouette" in ids
+
+
+def test_shipped_template_data_is_current():
+    """A template edited without `python -m robot.checks.likeness --rebuild` would be built in every verify."""
+    from robot.checks import likeness as L, photocam as pc
+    have = np.load(L.DATA, allow_pickle=True)["data"].item()
+    for p in L.TEMPLATES.glob("*.json"):
+        assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}", p.stem
