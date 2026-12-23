@@ -43,6 +43,7 @@ MOTOR_FACE = 11.25         # catalogue N10: gearbox face from its origin
 MOTOR_SIZE = (24.0, 12.0, 10.0)
 MOTOR_SCREW_Y = 4.5
 MOTOR_X = IN_X - GAP - MOTOR_FACE
+REAR_LAND = 0.85           # of the rear wall's top left sloped under the lid's tail
 SHUTTER_Z = WHEEL_R + 2.6  # a tab on the lid shuts the motor slot down to here
 BUSH_R = 2.4               # hole round the gearbox nose
 

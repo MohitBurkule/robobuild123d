@@ -111,6 +111,12 @@ def back_y(depth, z):
     return P.REAR_Y + (z - line(P.REAR_Y)) / (line(1) - line(0))
 
 
+def back_normal():
+    """Unit (y, z) square to the sloped back, pointing into the robot."""
+    ys, zs = P.LID_Y0 - P.REAR_Y, P.BODY_TOP - P.REAR_TOP_Z
+    return zs / math.hypot(ys, zs), -ys / math.hypot(ys, zs)
+
+
 def body_profile():
     """Side view of the tub; its walls stop under the lid and its tail."""
     d = P.LID_T + P.GAP
@@ -119,10 +125,10 @@ def body_profile():
 
 
 def lid_profile():
-    """Side view of the lid: flat plate, then the tail that follows the back; its foot fills the gap above the rear wall."""
-    z0, foot, y = P.BODY_TOP + P.GAP, body_profile()[-1][1] + P.GAP, P.REAR_Y + P.BODY_WALL + P.FIT
+    """Side view of the lid: flat plate, then the tail that follows the back, cut off square."""
+    z0, (ny, nz) = P.BODY_TOP + P.GAP, back_normal()
     return [(P.LID_Y1, z0), (P.LID_Y1, P.LID_TOP), (P.LID_Y0, P.LID_TOP), (P.LID_Y0, P.BODY_TOP), (P.REAR_Y, P.REAR_TOP_Z),
-            (P.REAR_Y, foot), (y, foot), (y, back_line(P.LID_T)(y)), (back_y(P.LID_T, z0), z0)]
+            (P.REAR_Y + P.LID_T * ny, P.REAR_TOP_Z + P.LID_T * nz), (back_y(P.LID_T, z0), z0)]
 
 
 def cheek_face():
@@ -184,8 +190,9 @@ def body():
     b = bd.fillet(knee, P.UPRIGHT_R + P.FIT)      # clears the rounded inside of the lid's bend
     b = b \
         - cbox(-P.IN_X, P.IN_X, P.REAR_Y + P.BODY_WALL, P.FRONT_Y - P.BODY_WALL, P.IN_Z, P.FAR)
-    back = P.REAR_Y + P.BODY_WALL      # square top on the rear wall, tucked behind the lid's tail
-    b -= cbox(-P.IN_X, P.IN_X, P.REAR_Y - 1, back + P.EPS, body_profile()[-1][1], P.FAR)
+    y, (ny, nz) = P.REAR_Y + P.REAR_LAND, back_normal()      # blunt the thin inner edge of the rear wall's sloped top
+    z = back_line(P.LID_T + P.GAP)(y)
+    b -= side_plate([(y, z), (y + 2 * P.BODY_WALL * ny, z + 2 * P.BODY_WALL * nz), (y + 2 * P.BODY_WALL * ny, P.BODY_TOP)], -P.IN_X, P.IN_X)
     for r in ribs():
         b += r
     y = P.LID_SCREW_Y[1]
@@ -209,9 +216,6 @@ def body():
 
 def lid():
     l = side_plate(lid_profile(), -P.LID_X, P.LID_X)
-    wall_top = [(P.REAR_Y - 1, 0), (P.FRONT_Y, 0), (P.FRONT_Y, P.BODY_TOP), body_profile()[3], body_profile()[4], (P.REAR_Y - 1, body_profile()[4][1])]
-    for s in (1, -1):
-        l -= side_plate(wall_top, s * (P.IN_X - P.WALL_STEP), s * P.FAR)
     x, z, w = P.BODY_X - P.BODY_WALL, P.SHUTTER_Z, P.BUSH_R - P.FIT
     for s in (1, -1):              # shutters: close the slots the gearmotors drop in through and hold the motors down
         l += cbox(s * x, s * P.BODY_X, P.WHEEL_Y - w, P.WHEEL_Y + w, z, P.LID_TOP)
