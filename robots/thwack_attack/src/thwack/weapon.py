@@ -7,9 +7,10 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+from shapely.geometry import Point, Polygon
 
 from . import params as P
-from .shapes import blend, gear_x, rod_x, slab_x, solid, span
+from .shapes import blend, floor_round, gear_x, rod_x, slab_x, solid, span
 
 
 def _stowed(s):
@@ -23,7 +24,13 @@ def build_arm():
     arm = arm + gear_x(*x, y, z, P.ARM_TEETH, P.GEAR_M, P.CONTACT, sector=P.SECTOR, root_r=P.HUB_R)
     arm = blend(solid(arm), P.ROOT_R, lambda c: P.HUB_R - 1 < math.hypot(c.Y - y, c.Z - z) < P.HUB_R + 2 and c.Y < y - P.HUB_R / 2)
     arm = arm - rod_x(P.PIN_D / 2 + P.RUN, *(v for v in (P.ARM_X0 - 1, P.ARM_X1 + 1)), y, z)
-    arm = arm - rod_x(P.LOCK_R + P.FIT, P.ARM_X0 - 1, P.ARM_X1 + 1, *P.LOCK_AT)
+    # hollowed from the blade side, solid round the hub and the plate screws
+    room = Polygon(P.ARM_OUTLINE).buffer(-P.ARM_RIM) - Point(y, z).buffer(P.GEAR_M * P.ARM_TEETH / 2)
+    for q in P.HP_SCREWS:
+        room = room - Point(q).buffer(P.ARM_BOSS_R)
+    room = room.buffer(-P.ARM_EDGE_R).buffer(P.ARM_EDGE_R).simplify(P.SEAT_GAP)
+    for g in getattr(room, "geoms", [room]):
+        arm = arm - floor_round(slab_x(list(g.exterior.coords)[:-1], P.ARM_X0 - 2, P.ARM_X1 - P.ARM_WEB), P.ROOT_R)
     return _stowed(solid(arm))
 
 
@@ -37,7 +44,8 @@ def build_hammer():
 
 def build_pinion():
     x0, y, z = P.ARM_X0, P.AM_Y, P.AM_Z
-    g = gear_x(x0, P.ARM_X1, y, z, P.PINION_TEETH, P.GEAR_M, P.CONTACT + 180 + 180 / P.PINION_TEETH) + rod_x(P.PINION_HUB_R, P.ARM_X1, P.PINION_X1, y, z)
+    g = gear_x(x0, P.ARM_X1, y, z, P.PINION_TEETH, P.GEAR_M, P.CONTACT + 180)     # half the arm's pitch fits a quarter turn: teeth and gaps swap between the poses
+    g = g + rod_x(P.PINION_HUB_R, P.ARM_X1, P.PINION_X1, y, z)
     tip = P.AM_FACE_X - P.N10_SHAFT - 2 * P.FIT
     flat = span((-P.FAR, P.FAR), (y - z, y + z), (0, z + P.D_FLAT))
     return solid(g - (rod_x(P.AXLE_D / 2, tip, P.FAR, y, z) & flat))
@@ -48,7 +56,7 @@ def build_pin():
 
 
 def ears():
-    """(y, z) of the four cap screws about the spin axis, photo pose."""
+    """(y, z) of the four cap pegs about the spin axis, photo pose."""
     return [(P.EAR_R * math.cos(a), P.EAR_R * math.sin(a)) for a in (math.radians(P.EAR_PHASE + 360 * i / P.EAR_N) for i in range(P.EAR_N))]
 
 
@@ -63,22 +71,30 @@ def build_blade():
     b = slab_x([(y * k, z * k), *P.BLADE_OUTLINE[1:]], 0, P.BLADE_T, fillet=P.BLADE_EDGE_R)
     for q in ears():
         b = b + rod_x(P.EAR_BOSS_R, 0, P.BLADE_T, *q)
-    b = b - slab_x(P.BLADE_WINDOW, -1, P.BLADE_T + 1, fillet=P.WINDOW_EDGE_R) - rod_x(P.MOTOR_SHAFT_R / 2 + P.FIT, -1, P.BLADE_T + 1, 0, 0)
+    for mid, r1 in P.BLADE_WINDOWS:
+        turn = [math.radians(mid + P.WINDOW_HALF * (2 * i / P.WINDOW_N - 1)) for i in range(P.WINDOW_N + 1)]
+        ring = [(r * math.cos(a), r * math.sin(a)) for r, seq in ((r1, turn), (P.WINDOW_R0, turn[::-1])) for a in seq]
+        b = b - slab_x(ring, -1, P.BLADE_T + 1, fillet=P.WINDOW_EDGE_R)
+    b = b - rod_x(P.MOTOR_SHAFT_R / 2 + P.FIT, -1, P.BLADE_T + 1, 0, 0)
+    for q in ears():
+        b = b - rod_x(P.PEG[0] + P.PEG[1], -1, P.BLADE_T + 1, *q)
     return _at_axis(solid(b))
 
 
 def build_cap():
-    """Printed four-eared cap that backs the blade."""
+    """Printed four-eared cap that backs the blade; a peg in each ear shares the drive torque."""
     c = rod_x(P.CAP_R, 0, P.CAP_T, 0, 0)
     for q in ears():
         n = P.EAR_BOSS_R / P.EAR_R
         c = c + rod_x(P.EAR_BOSS_R, 0, P.CAP_T, *q) + slab_x([(-q[1] * n, q[0] * n), (q[0] - q[1] * n, q[1] + q[0] * n), (q[0] + q[1] * n, q[1] - q[0] * n), (q[1] * n, -q[0] * n)], 0, P.CAP_T)
     c = blend(solid(c), P.ROOT_R, lambda e: P.CAP_R / 2 < math.hypot(e.Y, e.Z) < P.EAR_R)
+    for q in ears():
+        c = c + rod_x(P.PEG[0], 0, P.CAP_T + P.BLADE_T - P.PEG[2], *q)
     return _at_axis(solid(c - rod_x(P.MOTOR_SHAFT_R / 2 + P.FIT, -1, P.CAP_T + 1, 0, 0)))
 
 
 def build_lock():
     """Pin through plate, arm and blade window."""
     head = P.HP_X[1] + P.FIT
-    s = rod_x(P.LOCK_R, P.BLADE_X0 - P.CAP_T - 1, head, *P.LOCK_AT) + rod_x(P.LOCK_HEAD_R, head, head + P.LOCK_HEAD_T, *P.LOCK_AT)
+    s = rod_x(P.LOCK_R, P.BLADE_X0 + P.FIT, head, *P.LOCK_AT) + rod_x(P.LOCK_HEAD_R, head, head + P.LOCK_HEAD_T, *P.LOCK_AT)
     return _stowed(solid(s))

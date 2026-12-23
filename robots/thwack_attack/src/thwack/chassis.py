@@ -45,16 +45,16 @@ def _arm_motor_block():
 
 
 def _arm_motor_pocket():
-    over, tail = P.Z_DECK + 1, P.AM_X + P.N10_TAIL
-    return [span((P.AM_FACE_X - P.FIT, tail + P.FIT), ARM_MOTOR_Y, (P.Z_FLOOR, over)),
-            span((tail, tail + P.TERMINAL_L), [P.AM_Y + s * P.TERMINAL_HALF_W for s in P.SIDES], (P.Z_FLOOR, over)),
+    over, tail, floor = P.Z_DECK + 1, P.AM_X + P.N10_TAIL, P.Z_FLOOR + P.AM_LIFT
+    return [span((P.AM_FACE_X - P.FIT, tail + P.FIT), ARM_MOTOR_Y, (floor, over)),
+            span((tail, tail + P.TERMINAL_L), [P.AM_Y + s * P.TERMINAL_HALF_W for s in P.SIDES], (floor, over)),
             span((P.CHEEK_R_X[1] - 1, P.AM_FACE_X), [P.AM_Y + s * P.SHAFT_SLOT for s in P.SIDES], (P.AM_Z - P.SHAFT_SLOT, over))]
 
 
 def _battery_blocks():
     x, y, _ = P.BATTERY_AT
     hl, hw, _ = P.BATTERY_HALF
-    inner, back = x + hw + P.FIT, y - hl - P.FIT
+    inner, back = x + hw + P.BATTERY_FIT, y - hl - P.BATTERY_FIT
     fence = ((inner, inner + P.WALL), (back - P.WALL, P.IN_FRONT))
     stop = ((-P.IN_X, inner + P.WALL), (back - P.WALL, back))
     return [fence, stop]
@@ -63,7 +63,7 @@ def _battery_blocks():
 def _battery_rails():
     x, y, z = P.BATTERY_AT
     hl, hw, hh = P.BATTERY_HALF
-    return [span((x - hw - P.FIT, x + hw + P.FIT + 1), (y - hl + a, y - hl + a + P.WALL), (P.Z_FLOOR - 1, z - hh)) for a in P.BATTERY_RAILS]
+    return [span((x - hw - P.BATTERY_FIT, x + hw + P.BATTERY_FIT + 1), (y - hl + a, y - hl + a + P.WALL), (P.Z_FLOOR - 1, z - hh)) for a in P.BATTERY_RAILS]
 
 
 def _switch_blocks():
@@ -95,10 +95,10 @@ def build_tub():
     # tower cheeks and the crest between them
     outline = _tower_outline()
     tub = tub + slab_x(outline, *P.CHEEK_L_X) + (slab_x(outline, *P.CHEEK_R_X) & span(P.CHEEK_R_X, (0, P.CHEEK_R_Y1), (0, P.FAR)))
-    tub = tub + span(P.CREST_X, (P.IN_FRONT, P.Y_FRONT), (P.Z_FLOOR, P.CREST_Z))
+    tub = tub + span(P.CREST_X, (P.IN_FRONT, P.CREST_Y1), (P.Z_BELLY, P.CREST_Z))
     # arm channel, open at the back, and the gear pit
     over = (P.Z_FLOOR, P.FAR)
-    pit = span((P.CHEEK_L_X[1], P.CHEEK_R_X[0]), (P.CHEEK_Y0 - 1, P.IN_FRONT), over) + span((P.CHEEK_L_X[1], P.CHEEK_R_X[1]), (P.CHEEK_R_Y1, P.IN_FRONT), over)
+    pit = span((P.CHEEK_L_X[1], P.CHEEK_R_X[0]), (P.CHEEK_Y0 - 1, P.PIT_Y1), over) + span((P.CHEEK_L_X[1], P.CHEEK_R_X[1]), (P.CHEEK_R_Y1, P.PIT_Y1), over)
     tub = tub - rounded(solid(span(P.CHANNEL_X, (-P.FAR, P.CHEEK_Y0), over) + pit), P.ROOT_R, skip_top=True)
     for s in P.SIDES:
         for c in _drive_pocket(s):
@@ -116,6 +116,8 @@ def build_tub():
     for x, y in _switch_blocks():
         tub = tub - span(x, y, (P.SWITCH_AT[2] + P.SWITCH_EAR_Z - P.SWITCH_EAR_T, P.Z_DECK))
     block = _mount_block()
+    px, py, pz = P.BLOCK_POCKET
+    block = solid(block - rounded(span(px, py, pz), P.ROOT_R))
     tub = tub + block + block.mirror(bd.Plane.YZ)
     tub = blend(tub, P.ROOT_R, lambda c: abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(abs(c.X) - x) for x in P.BLOCK_X) < P.RUN)
     # bores

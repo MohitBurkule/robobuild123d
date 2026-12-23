@@ -57,9 +57,9 @@ def _weapon_parts():
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.AM_Y, P.AM_Z], "min": -P.STOW * P.ARM_TEETH / P.PINION_TEETH,
                      "max": P.STRIKE * P.ARM_TEETH / P.PINION_TEETH, "default": 0}),
         _made("pivot_pin", "pin", "steel", "cots", P.STEEL, "3 mm silver steel pivot pin", stock="3 mm silver steel rod"),
-        {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "arm", "rotates_with": "fixed",
+        {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "hammer", "rotates_with": "fixed",
          "at": [P.WM_X, hy, hz], "rot": [180, 0, 180], "exposed": True, "exposed_reason": "blade motor sits bare on the arm head, as on the real robot"},
-        _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 2.5 mm steel", parent="arm", rotates_with="blade", drive="motor_is_hub",
+        _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 2 mm steel", parent="hammer", rotates_with="blade", drive="motor_is_hub",
               at=[P.BLADE_X0, hy, hz], secondary_ops=["drilled"], min_web_mm=0.4,
               min_web_reason="the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1, "locking_bar": "blade_lock"},
@@ -67,31 +67,28 @@ def _weapon_parts():
         {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", **spin, "at": [P.WM_X - P.BLADE_X0, 0, 0],
          "rot": [180, 0, 180], "exposed": True, "exposed_reason": "outrunner bell drives the blade directly"},
         _made("cap", "other", "nylon", "fdm", P.BLACK, "Four-eared blade cap", print_orientation="-x", at=[-P.CAP_T, 0, 0], **spin),
-        _made("blade_lock", "locking_bar", "steel", "turned", "#d23a2a", "Blade lock pin, removed before a fight", parent="arm", tethered=True),
+        _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="hammer", tethered=True),
     ]
-    for i, q in enumerate(weapon.ears(), 1):
-        y, z = P.stow(P.HEAD_Y + q[0], P.HEAD_Z + q[1])
-        parts.append({"id": f"nut_{i}", "kind": "nut", "catalog": "nut_m2", **spin, "at": [P.BLADE_T + 0.8, y - hy, z - hz], "rot": [0, 90, 0]})
     return parts
 
 
 def _parts():
     parts = [
         _made("tub", "structure", "nylon", "fdm", P.BLUE, "Tub, gear tower and wedge mounts in one print", print_orientation="+z"),
-        _made("lid_l", "armor", "petg", "fdm", P.ORANGE, "Left lid, switch side", print_orientation="+z"),
-        _made("lid_r", "armor", "petg", "fdm", P.ORANGE, "Right lid with the lead guard fin", print_orientation="+z"),
+        _made("lid_l", "armor", "nylon", "fdm", P.ORANGE, "Left lid, switch side", print_orientation="+z"),
+        _made("lid_r", "armor", "nylon", "fdm", P.ORANGE, "Right lid with the lead guard fin", print_orientation="+z"),
         _made("wedge", "wedge", "aluminium", "sheet_bent", P.GREY, "Front plate, 1 mm aluminium, ends folded back"),
     ] + _weapon_parts()
     for s, v in SIDE.items():
         parts += [
-            _made(f"side_{s}", "armor", "petg", "fdm", P.RED, "Wheel guard", print_orientation="-x" if v > 0 else "+x"),
-            _made(f"fork_{s}", "fork", "steel", "laser", P.STEEL, "Barbed fork, 2 mm steel on edge"),
+            _made(f"side_{s}", "armor", "nylon", "fdm", P.RED, "Wheel guard", print_orientation="-x" if v > 0 else "+x"),
+            _made(f"fork_{s}", "fork", "titanium", "laser", P.STEEL, "Barbed fork, 2 mm titanium on edge"),
             _made(f"axle_{s}", "shaft", "steel", "turned", P.STEEL, "Headed front axle"),
             _made(f"belt_{s}", "belt", "rubber", "cots", P.BLACK, "O-ring, rear wheel to front wheel",
                   belt={"pulleys": [f"hub_rear_{s}", f"hub_front_{s}"], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
                         "length_mm": round(3.14159 * P.BELT_ID, 1), "width_mm": P.BELT_CS}),
             {"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R],
-             "rot": [90, 0, 0] if v > 0 else [90, 0, 180], "retained": "pocket"},
+             "rot": [90, 0, 0] if v > 0 else [-90, 0, 180], "retained": "pocket"},
         ]
         for e in ("front", "rear"):
             parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.PURPLE, "Wheel hub with belt pulley", print_orientation="-x" if v > 0 else "+x"))
@@ -116,19 +113,18 @@ def _connections():
         ("arm", "pivot_pin", "shaft", "arm hub turns on the 3 mm steel pin between the two tower cheeks"),
         ("pivot_pin", "tub", "press_fit", "pin pressed through both printed cheeks, which carry the strike load in double shear"),
         ("hammer", "arm", "screw", "three M2 screws clamp the plate flat on the side of the printed arm"),
-        ("pinion", "arm_motor", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the swing torque"),
+        ("pinion", "arm_motor", "shaft", "D-bore pressed on the 3 mm D-shaft; the flat carries the swing torque"),
         ("arm_motor", "tub", "interlock", "gearmotor drops into a snug cradle and two lid ribs clamp it down"),
         ("wm_stator", "hammer", "screw", "motor base bolted flat to the hammer plate with its four M2 base screws"),
         ("wm_bell", "wm_stator", "shaft", "outrunner bell turns on the stator bearings"),
         ("blade", "wm_bell", "screw", "two M2 screws in the bell holes clamp cap and blade to the bell face"),
-        ("cap", "blade", "screw", "four M2 screws and nuts join the cap ears to the blade, so blade torque is shared by six screws"),
-        ("blade_lock", "arm", "pin", "steel pin slides through plate and arm and sits in the blade window so the blade cannot turn"),
+        ("cap", "wm_bell", "screw", "the two bell screws clamp the cap on the blade; its four pegs sit in blade holes and share the drive torque"),
+        ("blade_lock", "hammer", "pin", "pin slides through the hammer plate and sits in the blade window so the blade cannot turn"),
         ("battery", "tub", "interlock", "pack sits between front wall, fence and stops on two rails, clamped down by the lid"),
         ("rx", "tub", "interlock", "board strapped to the tub floor with a cable tie through two floor slots"),
         ("wesc", "tub", "interlock", "board strapped to the tub floor with a cable tie through two floor slots"),
         ("switch", "tub", "screw", "both switch ears screwed down on printed posts"),
     ]
-    c += [(f"nut_{i}", "cap", "screw", "nut on the cap screw, tight against the back of the blade") for i in range(1, P.EAR_N + 1)]
     for s in SIDE:
         c += [(f"side_{s}", "tub", "screw", "two M2 screws pull the plate's pegs onto the tub's posts"),
               (f"fork_{s}", "tub", "screw", "two M2 screws clamp the fork tail flat on the side of its mount block"),

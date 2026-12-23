@@ -18,14 +18,14 @@ SEAT_GAP = 0.05
 RUN = 0.12               # radial running clearance
 SLACK = 0.4
 ROOT_R = 1.05            # inside corner radius of the prints
-WALL = 1.6               # (choice) 4 perimeters
+WALL = 1.4               # (choice) 3 perimeters
 FAR = 90.0
 
 # --- Tub ----------------------------------------------------------------------------------------------------------
 HALF_W = 40.6
 Y_REAR, Y_FRONT = -36.0, 39.0
 Z_BELLY = 2.0            # (choice)
-FLOOR = 1.2              # (choice)
+FLOOR = 1.0              # (choice)
 Z_FLOOR = Z_BELLY + FLOOR
 WHEEL_R = 13.1
 N10_HALF_T, N10_HALF_W = 5.0, 6.0                    # gearmotor section
@@ -46,12 +46,14 @@ TOWER_FOOT_Y, TOWER_FOOT_Z = Y_FRONT - 0.5, 19.5
 TOWER_ARC_N = 10
 CHEEK_R_Y1 = 25.4                                    # the pinion drops in ahead of the right cheek
 CREST_X, CREST_Z = (CHEEK_L_X[0], CHEEK_R_X[1]), 20.6
+PIT_Y1, CREST_Y1 = 38.6, 40.0                         # the pinion reaches into the front wall, which bulges round it
 
 # --- Gears --------------------------------------------------------------------------------------------------------------
 GEAR_M = 1.0
 ARM_TEETH, PINION_TEETH = 26, 10
 GEAR_C = GEAR_M * (ARM_TEETH + PINION_TEETH) / 2
-AM_Z = Z_FLOOR + SEAT_GAP + N10_HALF_W               # arm motor axis, standing on the floor
+AM_LIFT = 0.8                                        # keeps the pinion off the floor
+AM_Z = Z_FLOOR + AM_LIFT + SEAT_GAP + N10_HALF_W
 AM_Y = PIVOT_Y + math.sqrt(GEAR_C ** 2 - (PIVOT_Z - AM_Z) ** 2)
 CONTACT = math.degrees(math.atan2(AM_Z - PIVOT_Z, AM_Y - PIVOT_Y))
 N10_NOSE, N10_TAIL, N10_SHAFT = 10.55, 10.55, 9.0
@@ -94,7 +96,7 @@ AXLE_HEAD_R, AXLE_HEAD_T = 2.6, 1.2
 HUB_SPACER = 1.0
 
 # --- Side plates -----------------------------------------------------------------------------------------------------------
-PLATE_X = (55.3, 57.5)
+PLATE_X = (55.3, 57.2)
 HUMP_R, HUMP_Z = 13.0, 10.6
 PLATE_TOP, PLATE_BOTTOM, PLATE_FOOT = 19.4, 1.2, 4.0
 HUMP_STEPS = 14
@@ -117,8 +119,9 @@ SCREW_BLOCKS_R = (((35.0, IN_X), (31.9, IN_FRONT)), ((33.8, IN_X), (-2.0, 3.2)),
                   ((CHEEK_R_X[1], 12.6), (IN_REAR, -29.8)))
 
 # --- Electronics ----------------------------------------------------------------------------------------------------------------
+BATTERY_FIT = 0.34                                   # room for the rounded pocket corners
 BATTERY_HALF = (18.0, 9.0, 5.5)                      # Turnabot 2S 180 mAh, long side along y
-BATTERY_AT = [-33.8 + FIT + 9.0, IN_FRONT - FIT - 18.0, Z_DECK - SEAT_GAP - 5.5]
+BATTERY_AT = [-33.8 + BATTERY_FIT + 9.0, IN_FRONT - BATTERY_FIT - 18.0, Z_DECK - SEAT_GAP - 5.5]
 BATTERY_FENCE_TOP = 13.0
 BATTERY_RAILS = (6.0, 30.0)
 RX_AT = [22.0, 13.6, Z_FLOOR + 2.5 + SEAT_GAP]
@@ -146,10 +149,10 @@ WP_NOTCHES = ((-32.2, 2.2, 1.8), (0.0, 1.8, 1.6), (32.2, 2.2, 1.8))      # x, ha
 WP_SCREWS = ((21.3, 2.9), (23.1, 10.9))              # x, down from the top edge
 BLOCK_X = (18.6, 31.2)
 BLOCK_TOP = 16.6
-BLOCK_POCKET_X, BLOCK_POCKET_Y1 = (26.0, 26.8), 46.0
+BLOCK_POCKET = ((20.2, 29.6), (40.6, 45.2), (0.0, 14.6))          # open below
 
 # --- Forks ----------------------------------------------------------------------------------------------------------------------------
-FORK_T = 2.0
+FORK_T = 2.0                                         # titanium (choice: steel would put it over 150 g)
 FORK_X = (BLOCK_X[1], BLOCK_X[1] + FORK_T)
 FORK_Z0, FORK_Z1 = 0.8, 3.2
 FORK_TIP_Y, BARB_Y, BARB_Z = 102.9, 88.8, 5.2
@@ -168,27 +171,32 @@ HP_OUTLINE = ((-106.0, 2.4), (-97.0, 1.2), (-52.0, 6.4), (-39.4, 8.2), (-38.0, 1
               (-61.4, 25.0), (-61.4, 34.0), (-84.2, 34.0), (-82.4, 25.0), (-81.6, 16.0), (-83.6, 10.6), (-96.0, 7.2))
 ARM_EDGE_R = 1.2
 HP_SCREWS = ((-42.4, 12.4), (-62.0, 9.6), (-82.6, 7.8))
-ARM_POCKETS = (((-34.0, -14.0), (12.8, 18.6)),)
-LOCK_AT = (HEAD_Y, HEAD_Z - 14.4)
+ARM_RIM, ARM_WEB = 1.8, 1.2                          # the beam is a one-sided channel: rim and web
+ARM_BOSS_R = 3.2
+LOCK_DEG, LOCK_AXIS_R = 220.0, 11.2                  # through the hammer plate, past the motor, into a blade window
+LOCK_AT = (HEAD_Y + LOCK_AXIS_R * math.cos(math.radians(LOCK_DEG)), HEAD_Z + LOCK_AXIS_R * math.sin(math.radians(LOCK_DEG)))
 LOCK_R, LOCK_HEAD_R, LOCK_HEAD_T = 1.5, 3.0, 2.0
 
 # --- Weapon motor (BrotherHobby TC1404), blade, cap ---------------------------------------------------------------------------------------
 MOTOR_HALF = 6.0
 WM_X = ARM_X1 - MOTOR_HALF
-BLADE_T = 2.5
+BLADE_T = 2.0
 BLADE_X1 = WM_X - MOTOR_HALF - 0.03
 BLADE_X0 = BLADE_X1 - BLADE_T
 CAP_T = 1.6
 STATOR_BC_R, BELL_BC_R = 4.5, 2.5
 MOTOR_SHAFT_R = 1.6
-EAR_R, EAR_BOSS_R, EAR_N, EAR_PHASE = 12.1, 3.0, 4, 20.0
+EAR_R, EAR_BOSS_R, EAR_N, EAR_PHASE = 12.1, 2.6, 4, -5.0
+PEG = (1.3, 0.1, 0.2)                                # cap pegs in the blade: radius, radial fit, short of the far face
 CAP_R = 9.0
 BLADE_REACH = 30.4
-# outline about the spin axis (y, z), arm in the photo pose; traced from AWS76
-BLADE_OUTLINE = ((13.6, 27.2), (9.2, 28.4), (3.0, 24.6), (-11.0, 9.8), (-13.4, 3.0), (-11.6, -4.0), (-10.8, -11.8), (-7.0, -15.6), (0.4, -18.6),
-                 (8.0, -18.6), (15.4, -14.6), (18.4, -4.0), (17.4, 5.0), (13.2, 12.4), (11.4, 19.0), (11.6, 23.4))
+# outline about the spin axis (y, z), arm in the photo pose, traced from AWS76; the hidden parts (behind the cap) and the
+# windows were fitted so the mass centre lies on the axis
+BLADE_OUTLINE = ((14.63, 26.65), (9.78, 28.2), (3.0, 22.4), (-9.6, 7.4), (-13.6, 3.0), (-16.73, -4.0), (-14.53, -14.93), (-6.0, -18.93),
+                 (0.4, -18.6), (8.0, -18.4), (10.91, -14.4), (13.51, -6.0), (13.71, 2.6), (11.71, 9.0), (8.11, 15.4), (10.8, 20.4), (11.6, 24.0))
 BLADE_EDGE_R = 0.8
-BLADE_WINDOW = ((-6.6, -10.6), (-5.6, -13.0), (0.6, -15.6), (7.4, -15.4), (11.2, -13.2), (9.0, -11.0), (0.6, -9.6))
+BLADE_WINDOWS = ((40.0, 14.47), (310.0, 13.25), (220.0, 13.08), (130.0, 11.72))      # direction, outer radius
+WINDOW_R0, WINDOW_HALF, WINDOW_N = 5.6, 27.0, 6
 WINDOW_EDGE_R = 0.6
 
 BLUE, PURPLE, ORANGE, RED, BLACK = "#1f5fd0", "#3a22b0", "#ff9a5a", "#f4522a", "#1c1d21"

@@ -173,3 +173,13 @@ def round_inside_corners(plate, radius):
             return plate
         done.add(todo[0])
         plate = plate.fillet(radius, [todo[1]])
+
+
+def floor_round(tool, radius):
+    """An x-extruded cutter with its inner (+x) end rounded, so the pocket floor meets the walls in a blend."""
+    end = tool.bounding_box().max.X
+    edges = [e for e in tool.edges() if min(v.X for v in e.vertices()) > end - PROBE_R]
+    try:
+        return tool.fillet(radius, edges)
+    except ValueError:
+        return tool

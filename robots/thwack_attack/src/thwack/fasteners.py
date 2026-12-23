@@ -10,7 +10,7 @@ import numpy as np
 
 from robot.cad.holes import hole
 
-from . import params as P, weapon
+from . import params as P
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,7 @@ class Screw:
     grip: float
     thread: str = "tapped"
     reason: str = ""
+    before: tuple = ()  # parts fitted after this screw
 
 
 def _ring(r, n, phase=45.0):
@@ -41,7 +42,7 @@ def table():
         out += [Screw(f"f_wedge_{tag}{i}", "M2x8", (s * x, *P.on_plate(d)), (0, P.WP_DZ, -P.WP_DY), ("wedge",), "tub", P.WP_T) for i, (x, d) in enumerate(P.WP_SCREWS, 1)]
     x, y, z = P.SWITCH_AT
     out += [Screw(f"f_switch_{i}", "M2x6", (x + s * P.SWITCH_PITCH, y, z + P.SWITCH_EAR_Z), down, ("switch",), "tub", P.SWITCH_EAR_T,
-                  reason="both ears lie flat on their posts under the heads; the side faces only locate the switch") for i, s in enumerate(P.SIDES, 1)]
+                  before=("lid_l",), reason="both ears lie flat on their posts under the heads; the side faces only locate the switch") for i, s in enumerate(P.SIDES, 1)]
     left = (-1, 0, 0)
     out += [Screw(f"f_hammer_{i}", "M2x6", (P.HP_X[1], *P.stow(*q)), left, ("hammer",), "arm", P.HP_T) for i, q in enumerate(P.HP_SCREWS, 1)]
     hy, hz = P.HEAD_S
@@ -49,8 +50,6 @@ def table():
     face = P.BLADE_X0 - P.CAP_T
     out += [Screw(f"f_bell_{i}", "M2x6", (face, hy + a, hz + b), (1, 0, 0), ("cap", "blade"), "wm_bell", P.CAP_T + P.BLADE_T, "through")
             for i, (a, b) in enumerate(_ring(P.BELL_BC_R, 2), 1)]
-    out += [Screw(f"f_ear_{i}", "M2x6", (face, *P.stow(P.HEAD_Y + a, P.HEAD_Z + b)), (1, 0, 0), ("cap", "blade"), f"nut_{i}", P.CAP_T + P.BLADE_T, "nut")
-            for i, (a, b) in enumerate(weapon.ears(), 1)]
     return out
 
 
@@ -70,9 +69,9 @@ def records():
     for f in table():
         _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
         d = rec.to_spec(f.id, through=list(f.through), threads_into=f.into, tool="hex1.3", removable=True)
-        if f.thread == "nut":
-            d["hole"]["nut_fit"] = "surface"
         if f.reason:
             d["reason"] = f.reason
+        if f.before:
+            d["access_before"] = list(f.before)
         out.append(d)
     return out
