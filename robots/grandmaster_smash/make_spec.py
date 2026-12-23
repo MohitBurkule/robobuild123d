@@ -43,8 +43,8 @@ SIDE_T = 2.4
 FACE_X = SIDE_X - SIDE_T                    # gearbox face
 FLOOR_Z = -WHEEL_R
 
-DRUM_Y, DRUM_Z, DRUM_R = 23.4, 2.6, 16.5
-DRUM_X0, DRUM_X1 = 9.0, 27.2                # green drum: inner end, open face
+DRUM_Y, DRUM_Z, DRUM_R = 23.6, 2.6, 16.5
+DRUM_X0, DRUM_X1 = 9.0, 27.1                # green drum: inner end, open face
 NECK_R, RING_X0, RING_T = 15.5, 1.0, 3.0
 RING_X1 = RING_X0 + RING_T
 RING_R, RING_BORE, TOOTH = 17.1, 10.3, 0.9
@@ -54,40 +54,46 @@ BELL_TOP, BASE_BACK, BELL_R, SHAFT_TIP = MOTOR_X + 6.7, MOTOR_X - 10.4, 9.8, MOT
 BELL_SCREW_R, BELL_PHASE = 4.5, 45.0   # GR1507 bell taps; all four clear the upright
 PLATE_T = 3.0
 PLATE_X1, PLATE_X0 = BASE_BACK, BASE_BACK - PLATE_T
-FRONT_DRUM = 2.8                            # front face of the tub behind the rotor
-FRONT_BAY = 15.0                            # front face of the left bay, beside the motor plate
+FRONT_DRUM = 3.2                            # front face of the tub behind the rotor
+FRONT_BAY = 11.0                            # front face of the left bay, beside the motor plate
 
 UP_T, FORK_T = 3.0, 1.5
 LUG_IN = 36.5                               # inner face of the front lugs; fork, then upright, stack inboard of it
 FORK_X0, UP_X0 = LUG_IN - FORK_T, LUG_IN - FORK_T - UP_T
-UP_Y, UP_W, UP_TOP, UP_BOT = 14.8, 7.4, 23.0, FLOOR_Z + 1.2
+UP_Y, UP_W, UP_TOP, UP_BOT = 14.6, 7.4, 23.0, FLOOR_Z + 1.2
 BOLT_Z = 3.2
 BOLT_HOLE = 1.6                             # close-fit M3
-NUT_T, NUT_AF, NUT_SEAT = 1.8, 5.5, 2.2     # nut held in a hex pocket in the wheel well
+M3_PILOT = 1.3                              # M3 bolts cut their thread in the printed lug, 7.5 mm deep
+CORNER_R = 1.25                             # every loaded inside corner of the print
+REAR_EAR_X = 46.0                           # the lid runs this far out over the rear bar
+RELIEF_R = 1.2                              # round relief so the fork seats square against lug and rib
+RIB_T = 1.4                                 # rib on the lug behind fork and upright, takes frontal hits
 FORK_LEN, FORK_W = 44.0, 4.4
 
 BAT = (28.0, 18.0, 10.0)
-BAT_AT = (0.4, -16.2, FLOOR_IN + BAT[2] / 2 + 0.1)
+BAT_AT = (1.4, -16.2, FLOOR_IN + BAT[2] / 2 + 0.1)
 RX = (23.0, 16.0, 5.0)
 RX_AT = (-26.7, -17.35, FLOOR_IN + RX[2] / 2 + 0.1)
 ESC = (22.0, 11.0, 4.0)
-ESC_AT = (27.1, -18.6, FLOOR_IN + ESC[2] / 2 + 0.1)
+ESC_AT = (28.1, -15.8, FLOOR_IN + ESC[2] / 2 + 0.1)
 SWITCH = (11.8, 3.8, 4.0)
 SWITCH_AT = (1.0, -3.3, ZT - 0.3 - SWITCH[2] / 2)   # in the deck window behind the drum (aws72)
 FIT = 0.25
 POST_R = 2.7
 REAR_POSTS = [(-41.0, -23.2), (41.0, -23.2)]
 FRONT_POSTS = [(-40.2, 7.4), (40.2, 7.4)]
-EAR_Y1 = 10.8                               # front edge of the lid ears on the lugs
+EAR_Y1 = Y_FRONT                            # the lid ears cover the lugs
 LID_GAP = 0.15
 GEAR_W, GEAR_H = 10.0, 12.0                 # N10 gearbox in y and z
-MOTOR_BACK = FACE_X - 23.0                  # back of its can
+MOTOR_BACK = FACE_X - 22.5                  # back of its can
+M2_PILOT = 0.8                              # M2 thread-forming into a print, 5 mm deep
 INSERT_R, INSERT_L = 1.6, 3.0               # catalogue heatset_m2
-PLATE_BOLTS = [(7.4, -2.6), (7.4, 4.2), (13.2, -2.6)]
-PLATE_TOP = 8.6
+PLATE_BOLTS = [(5.0, -2.6), (5.0, 3.1)]     # clear of the ring, so the plate comes off with the drum on
+PLATE_Y0, PLATE_TOP = 0.8, 6.0              # root of the plate, let into a slot in the tub front
+PLATE_SLOT = 0.15
 LEAD_Y, LEAD_R = 19.4, 1.9                  # hole that takes the three phase leads through the plate
-LUG_T = 5.0                                 # depth of the plate lug behind the plate
-BAY_X = -17.5                               # left face of the bay: leaves a straight driver path to the left bolts
+LUG_T = 4.2                                 # depth of the plate lug behind the plate
+BAY_X = -21.0                               # left face of the bay
 LEAD_X = (BAY_X + WALL + PLATE_X0 - LUG_T) / 2
 
 GREEN, YELLOW, BLACK, CLEAR, GOLD, STEEL = "#2fd13a", "#c5e02a", "#26282b", "#cfe6e2", "#c9a23a", "#a9afb5"
@@ -165,25 +171,35 @@ def plan(inset=0.0):
 
 def end_frame():
     """Right-hand wheel frame: rear bar, outer bar, front pad, all one print with the tub."""
-    return [block(SIDE_X, HALF_W, Y_REAR, WHEEL_Y - WHEEL_R - RUN, ZB, ZT),
+    y1 = WHEEL_Y - WHEEL_R - RUN
+    return [block(SIDE_X, HALF_W, Y_REAR, y1, ZB, LID_Z), block(REAR_EAR_X, HALF_W, Y_REAR, y1, ZB, ZT),
             block(HALF_W - END_BAR, HALF_W, Y_REAR, Y_FRONT, ZB, ZT),
-            block(LUG_IN, HALF_W, WHEEL_Y + WHEEL_R + RUN, Y_FRONT, ZB, ZT),
-            block(LUG_IN, SIDE_X, EAR_Y1 + LID_GAP, Y_FRONT, ZB, ZT),
+            block(SIDE_X, HALF_W, WHEEL_Y + WHEEL_R + RUN, Y_FRONT, ZB, ZT),
             block(LUG_IN, SIDE_X, FRONT_DRUM - WALL, Y_FRONT, ZB, LID_Z)]
 
 
-def nut_pocket(s, y, z):
-    """Hex pocket for a captive M3 nut, open to the wheel well."""
-    r = (NUT_AF / 2 + 0.1) / math.cos(math.radians(30))
-    hexagon = [(y + a, z + b) for a, b in polar(6, r, 90)]
-    return prism_yz(hexagon, *sorted((s * (SIDE_X - NUT_SEAT), s * (SIDE_X + EPS))))
-
-
 def motor_seat():
-    """Right-hand gearmotor cradle: a rib behind the gearbox and a stop behind the can (the lid pad closes the top)."""
-    y0, y1 = WHEEL_Y - GEAR_W / 2, WHEEL_Y + GEAR_W / 2
-    return [block(FACE_X - 3.0, FACE_X, y0 - 1.5, y0 - 0.1, FLOOR_IN - EPS, 2.0),
-            block(MOTOR_BACK - 1.6, MOTOR_BACK - 0.1, y0, y1, FLOOR_IN - EPS, -1.2)]
+    """Right-hand rib behind the gearbox; the lid's tongue stops the can and its key closes the shaft slot."""
+    y0 = WHEEL_Y - GEAR_W / 2
+    return [block(FACE_X - 2.3, FACE_X - 1.1, y0 - 1.5, y0 - 0.1, FLOOR_IN - EPS, 2.0)]
+
+
+def floor_fillet(x0, x1, y):
+    """Fillet between the floor and the front wall (wall face at y, floor in front of it), along x."""
+    r = CORNER_R
+    return cut(block(x0, x1, y - r, y + EPS, FLOOR_IN - EPS, FLOOR_IN + r), cyl_x(r, x0 - EPS, x1 + EPS, y - r, FLOOR_IN + r))
+
+
+def lug_fillet(x, y0, y1):
+    """Fillet between the floor and the bay side of the plate lug (lug face at x), along y."""
+    r = CORNER_R
+    rod = place({"type": "cylinder", "radius": r, "height": y1 - y0 + 2 * EPS}, (x - r, (y0 + y1) / 2, FLOOR_IN + r), (90, 0, 0))
+    return cut(block(x - r, x + EPS, y0, y1, FLOOR_IN - EPS, FLOOR_IN + r), rod)
+
+
+def lug_rib():
+    y1 = UP_Y - UP_W / 2 - 0.1
+    return block(UP_X0 + 0.5, LUG_IN + EPS, y1 - RIB_T, y1, ZB, LID_Z)
 
 
 def tub():
@@ -196,57 +212,74 @@ def tub():
         *both(block(FACE_X, SIDE_X, Y_REAR, FRONT_DRUM, ZB, LID_Z)),                       # thicker gearbox walls
         block(lug_x0, PLATE_X0, FRONT_DRUM - WALL, FRONT_BAY, ZB, LID_Z),                     # motor plate lug
         *[cyl_z(POST_R, ZB, LID_Z, x, y) for x, y in REAR_POSTS],
-        *[block(*sorted((bx + s * (BAT[0] / 2 + FIT), bx + s * (BAT[0] / 2 + FIT + 1.2))), front - 6.0, front, FLOOR_IN - EPS, 1.0)
+        *both(block(REAR_POSTS[1][0] - POST_R, SIDE_X, Y_REAR, REAR_POSTS[1][1], ZB, LID_Z)),
+        *[block(*sorted((bx + s * (BAT[0] / 2 + FIT), bx + s * (BAT[0] / 2 + FIT + 1.2))), by - 3.0, by + 0.8, FLOOR_IN - EPS, 1.0)
           for s in (-1, 1)],                                                                  # battery side stops
-        block(bx - 10.0, bx + 10.0, front, front + 1.2, FLOOR_IN - EPS, -1.0))                # battery front stop
+        block(bx - 9.0, bx + 9.0, front, front + 1.2, FLOOR_IN - EPS, -1.0))                # battery front stop
     cuts = [cyl_z(INSERT_R - 0.05, LID_Z - INSERT_L - 3.0, LID_Z + EPS, x, y) for x, y in REAR_POSTS + FRONT_POSTS]
     cuts.append(place({"type": "cylinder", "radius": LEAD_R, "height": 2 * WALL + 2 * EPS}, (LEAD_X, FRONT_BAY, DRUM_Z - 0.6), (90, 0, 0)))
-    cuts += [cyl_x(INSERT_R - 0.05, PLATE_X0 - INSERT_L - 1.5, PLATE_X0 + EPS, y, z) for y, z in PLATE_BOLTS]
+    cuts += [cyl_x(INSERT_R - 0.05, PLATE_X0 - LUG_T - EPS, PLATE_X0 + EPS, y, z) for y, z in PLATE_BOLTS]
     for s in (1, -1):
         wall = sorted((s * (FACE_X - EPS), s * (SIDE_X + EPS)))
         cuts += [cyl_x(2.15, *wall, WHEEL_Y, 0),                                               # gearbox boss + shaft
                  block(*wall, WHEEL_Y - 2.15, WHEEL_Y + 2.15, 0, LID_Z + EPS)]                 # drop-in slot
-        for z in (-BOLT_Z, BOLT_Z):
-            cuts += [cyl_x(BOLT_HOLE, *sorted((s * (LUG_IN - EPS), s * (SIDE_X + EPS))), UP_Y, z), nut_pocket(s, UP_Y, z)]
-    return cut(solid, *cuts)
+        cuts += [cyl_x(M3_PILOT, *sorted((s * (LUG_IN - EPS), s * (SIDE_X + 3.6))), UP_Y, z)
+                 for z in (-BOLT_Z, BOLT_Z)]
+    r = CORNER_R                                                                              # floor slot, round-ended past the root
+    cuts.append(plate_slot(FLOOR_IN - EPS))
+    w = (PLATE_X0, PLATE_X1 + PLATE_SLOT)
+    floor_y = PLATE_Y0 - r - 0.2
+    cuts += [block(*w, floor_y + r, FRONT_DRUM + 1.5, ZB - EPS, FLOOR_IN + EPS), block(w[0] + r, w[1] - r, floor_y, floor_y + r + EPS, ZB - EPS, FLOOR_IN + EPS),
+             *[cyl_z(r, ZB - EPS, FLOOR_IN + EPS, x, floor_y + r) for x in (w[0] + r, w[1] - r)]]
+    body = union({"type": "round_inside", "shape": solid, "radius": CORNER_R, "axis": "z"}, *both(lug_rib()),
+                 floor_fillet(lug_x0 - 0.2, PLATE_X1 + 5.0, FRONT_DRUM - WALL), lug_fillet(lug_x0, FRONT_DRUM - WALL - 0.2, FRONT_BAY - WALL + 0.2))
+    corner = cyl_z(RELIEF_R, ZB - EPS, ZT + EPS, LUG_IN - 0.3, UP_Y - UP_W / 2 + 0.2)
+    return cut(body, *cuts, *both(corner))
+
+
+def plate_slot(z0):
+    """Slot in the tub front (and lid edge) that the motor plate's root drops into."""
+    return block(PLATE_X0, PLATE_X1 + PLATE_SLOT, PLATE_Y0 - PLATE_SLOT, FRONT_DRUM + 1.5, z0, ZT + EPS)
 
 
 def lid():
     sx, sy, sz = SWITCH_AT
     hx, hy = SWITCH[0] / 2 + 0.15, SWITCH[1] / 2 + 0.15
     ears = both(block(LUG_IN, SIDE_X - LID_GAP, FRONT_DRUM - EPS, EAR_Y1, LID_Z, ZT))
+    ears += both(block(SIDE_X - 2.0, REAR_EAR_X - LID_GAP, Y_REAR + LID_GAP, WHEEL_Y - WHEEL_R - RUN, LID_Z, ZT))
     pads = [block(BAT_AT[0] + s * 9 - 1, BAT_AT[0] + s * 9 + 1, BAT_AT[1] - 6, BAT_AT[1] + 6, BAT_AT[2] + BAT[2] / 2 + 0.05,
                   LID_Z + EPS) for s in (-1, 1)]                                              # hold the pack down
     pads += [block(s * 34 - 5, s * 34 + 5, WHEEL_Y - 1, WHEEL_Y + 1, GEAR_H / 2 + 0.03, LID_Z + EPS) for s in (-1, 1)]
+    for s in (-1, 1):
+        pads += [block(*sorted((s * (MOTOR_BACK - 1.7), s * (MOTOR_BACK - 0.1))), WHEEL_Y - 3, WHEEL_Y + 3, 4.0, LID_Z + EPS),
+                 block(*sorted((s * (FACE_X + 0.1), s * (SIDE_X - LID_GAP))), WHEEL_Y - 2.0, WHEEL_Y + 2.0, 2.3, LID_Z + EPS)]
     holder = block(sx - hx - 1.2, sx + hx + 1.2, sy - hy - 1.2, sy + hy + 1.2, sz - SWITCH[2] / 2, LID_Z + EPS)
     under = sz - SWITCH[2] / 2 - 0.05
     lips = [block(sx - 2, sx + 2, *sorted((sy + s * (hy - 0.5), sy + s * (hy + 1.2))), under - 0.8, under) for s in (-1, 1)]
     lips += [block(sx - 2, sx + 2, *sorted((sy + s * hy, sy + s * (hy + 1.2))), under - 0.8, under + 1) for s in (-1, 1)]
     collar = cut(holder, block(sx - hx, sx + hx, sy - hy, sy + hy, sz - SWITCH[2], ZT + EPS))
     window = block(sx - hx, sx + hx, sy - hy, sy + hy, LID_Z - EPS, ZT + EPS)
-    return cut(union(cut(prism_xy(plan(LID_GAP), LID_Z, ZT), window), *ears, *pads, collar, *lips),
+    deck = {"type": "round_inside", "shape": union(cut(prism_xy(plan(LID_GAP), LID_Z, ZT), window), *ears), "radius": CORNER_R, "axis": "z"}
+    return cut(union(deck, *pads, collar, *lips), plate_slot(LID_Z - EPS),
                *[cyl_z(1.2, LID_Z - EPS, ZT + EPS, x, y) for x, y in REAR_POSTS + FRONT_POSTS])
 
 
 # ---------------------------------------------------------------- weapon (local frame: origin on the axis, x = world x)
 def drum():
     f = 3.0
-    prof = [(0, RING_X1), (NECK_R, RING_X1), (NECK_R, DRUM_X0), (DRUM_R, DRUM_X0), (DRUM_R, DRUM_X1 - f)]
+    prof = [(0, RING_X1), (NECK_R, RING_X1), (NECK_R, DRUM_X0 - 1.0), (DRUM_R, DRUM_X0), (DRUM_R, DRUM_X1 - f)]
     prof += [(DRUM_R - f + f * math.cos(math.radians(a)), DRUM_X1 - f + f * math.sin(math.radians(a)))
              for a in (18, 36, 54, 72, 90)] + [(0, DRUM_X1)]
     body = place({"type": "revolve", "profile": [[r4(r), r4(x)] for r, x in prof]}, (0, 0, 0), (0, 90, 0))
-    bosses = [{"type": "intersect", "items": [cyl_x(INSERT_R + 1.2, RING_X1, DRUM_X0 + EPS, y, z),
-                                              cyl_x(DRUM_R, RING_X1, DRUM_X0 + EPS, 0, 0)]} for y, z in ring_screws()]
-    body = union(body, *bosses)
-    cuts = [cyl_x(BELL_R + 0.6, RING_X1 - EPS, BELL_TOP, 0, 0), cyl_x(2.6, BELL_TOP - EPS, DRUM_X1 + EPS, 0, 0)]
+    cuts = [cyl_x(BELL_R + 0.6, RING_X1 - EPS, BELL_TOP, 0, 0), cyl_x(2.5, BELL_TOP - EPS, DRUM_X1 + EPS, 0, 0)]
     for y, z in bell_screws():
-        cuts += [cyl_x(1.1, BELL_TOP - EPS, DRUM_X1 + EPS, y, z), cyl_x(2.1, SCREW_SEAT, DRUM_X1 + EPS, y, z)]
+        cuts.append(cyl_x(1.1, BELL_TOP - EPS, DRUM_X1 + EPS, y, z))
     for y, z in ring_screws():
-        cuts.append(cyl_x(INSERT_R - 0.05, RING_X1 - EPS, RING_X1 + INSERT_L + 1.0, y, z))
+        cuts.append(cyl_x(M2_PILOT, RING_X1 - EPS, RING_X1 + 8.4, y, z))
     return cut(body, *cuts)
 
 
-SCREW_SEAT = 23.1                           # bearing face of the four long bell screws
+SCREW_SEAT = DRUM_X1                        # the four long bell screws sit on the open face (aws72)
 
 
 def bell_screws():
@@ -274,12 +307,22 @@ def ring():
 
 
 def motor_plate():
-    """Clear plate: 4-arm motor cross at the front, three M2 screws into the tub lug at the back, one lead hole."""
-    outline = arc(DRUM_Y, DRUM_Z, 10.5, 95, -95, 24)
-    outline += [(FRONT_DRUM + 0.4, ZB + 0.3), (FRONT_DRUM + 0.4, PLATE_TOP)]
+    """Clear plate: 4-arm motor cross at the front, root let into the tub and two M2 screws into its lug, one lead hole."""
+    outline = arc(DRUM_Y, DRUM_Z, 10.5, 100, -92, 24) + [(PLATE_Y0, ZB + 0.3), (PLATE_Y0, PLATE_TOP)]
     holes = [cyl_x(1.15, PLATE_X0 - EPS, PLATE_X1 + EPS, DRUM_Y + y, DRUM_Z + z) for y, z in stator_screws()]
     holes += [cyl_x(1.15, PLATE_X0 - EPS, PLATE_X1 + EPS, y, z) for y, z in PLATE_BOLTS]
     return cut(prism_yz(outline, PLATE_X0, PLATE_X1), *holes, cyl_x(LEAD_R, PLATE_X0 - EPS, PLATE_X1 + EPS, LEAD_Y, DRUM_Z))
+
+
+def motor_shaft():
+    """The GR1507's 5 mm shaft with its M5 x 0.8 thread over the last 8 mm."""
+    r, root, pitch, tip = 2.5, 2.1, 0.8, SHAFT_TIP
+    prof = [(0, MOTOR_X - 8.4), (r, MOTOR_X - 8.4)]
+    for k in range(10):
+        x = tip - 8.0 + pitch * k
+        prof += [(r, x - 0.2), (root, x), (r, x + 0.2)]
+    prof += [(r, tip), (0, tip)]
+    return place({"type": "revolve", "profile": [[r4(a), r4(b)] for a, b in prof]}, (0, 0, 0), (0, 90, 0))
 
 
 def stator_screws():
@@ -314,7 +357,7 @@ def upright():
 def fork():
     """Steel strip: a two-bolt tab, a straight arm to the floor, a barbed chisel tip."""
     py, pz = UP_Y, -BOLT_Z
-    tz = FLOOR_Z + 0.3
+    tz = FLOOR_Z + 0.9
     ty = py + math.sqrt(FORK_LEN ** 2 - (tz - pz) ** 2)
     ux, uz = (ty - py) / FORK_LEN, (tz - pz) / FORK_LEN
     def on(s, h):
@@ -322,9 +365,9 @@ def fork():
     h = FORK_W / 2
     arm = [on(0, -h), on(FORK_LEN - 5, -h), (ty, tz), on(FORK_LEN - 0.6, 0.7), on(FORK_LEN - 13, h + 2.0),
            on(FORK_LEN - 13.8, h), on(0, h)]
-    tab = [(UP_Y - 3.6, ZB + 0.3), (UP_Y + 3.6, ZB + 0.3), (UP_Y + 3.6, ZT - 0.2), (UP_Y - 3.6, ZT - 0.2)]
+    tab = [(UP_Y - UP_W / 2, ZB + 0.9), (UP_Y + UP_W / 2, ZB + 0.9), (UP_Y + UP_W / 2, ZT - 0.2), (UP_Y - UP_W / 2, ZT - 0.2)]
     strip = union(prism_yz(tab, FORK_X0, LUG_IN), prism_yz(arm, FORK_X0, LUG_IN))
-    return cut({"type": "round_inside", "shape": strip, "radius": 0.5, "axis": "x"},
+    return cut({"type": "round_inside", "shape": strip, "radius": 0.2, "axis": "x"},
                *[cyl_x(BOLT_HOLE, FORK_X0 - EPS, LUG_IN + EPS, UP_Y, z) for z in (-BOLT_Z, BOLT_Z)])
 
 
@@ -354,7 +397,7 @@ def build():
          "rot": [-90, 0, 0], **spin},
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "solid_fraction": 0.05,
          "stock": "GR1507 5 mm shaft (part of the motor)", "label": "GR1507's own 5 mm shaft (its mass is in the motor)",
-         "shape": cyl_x(2.5, MOTOR_X - 8.4, SHAFT_TIP, 0, 0), "at": [0, 0, 0], "shaft_of": "weapon_motor_can",
+         "shape": motor_shaft(), "at": [0, 0, 0], "shaft_of": "weapon_motor_can",
          "color": "#777777", **spin},
         {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_180", "at": list(BAT_AT), "rot": [0, 0, 0],
          "retained": "press_fit"},
@@ -365,10 +408,13 @@ def build():
          "tool_free": True, "marked": True, "off_dir": [-1, 0, 0]},
     ]
     fasteners, conns, overlap = [], [], []
+    module = ["motor_plate", "weapon_motor_stator", "weapon_motor_can", "weapon", "ring"]
 
     def insert(i, at, rot, host):
         parts.append({"id": i, "kind": "insert", "catalog": "heatset_m2", "at": [r4(v) for v in at], "rot": rot,
                       **(spin if host == "weapon" else {})})
+        conns.append({"a": i, "b": host, "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
+                      "reason": "knurled brass insert melted into its printed bore"})
         overlap.append({"a": i, "b": host, "max_depth_mm": 0.2, "reason": "heat-set insert: 3.2 OD melted into a 3.1 bore"})
 
     def screw(i, d, at, direction, through, into, why, head="button", tool="hex1.3", before=()):
@@ -377,24 +423,23 @@ def build():
                           **({"access_before": list(before)} if before else {})})
 
     # Build order: uprights, motor plate, motor, then the drum with its ring already on.
-    rotor = ["weapon", "ring", "weapon_motor_can", "weapon_shaft", *[f"ins_ring{k}" for k in range(4)]]
+    rotor = ["weapon", "ring", "weapon_motor_can", "weapon_shaft"] 
     motor = ["weapon_motor_stator", *rotor]
     for k, (x, y) in enumerate(REAR_POSTS + FRONT_POSTS):
         insert(f"ins_lid{k}", (x, y, LID_Z - INSERT_L / 2), [0, 0, 0], "chassis")
         screw(f"fs_lid{k}", "M2x6", (x, y, ZT), [0, 0, -1], ["lid"], f"ins_lid{k}", "lid and battery cover to the tub")
     for k, (y, z) in enumerate(PLATE_BOLTS):
         insert(f"ins_plate{k}", (PLATE_X0 - INSERT_L / 2, y, z), [0, 90, 0], "chassis")
-        screw(f"fs_plate{k}", "M2x8", (PLATE_X1, y, z), [-1, 0, 0], ["motor_plate"], f"ins_plate{k}",
+        screw(f"fs_plate{k}", "M2x6", (PLATE_X1, y, z), [-1, 0, 0], ["motor_plate"], f"ins_plate{k}",
               "motor plate on the tub lug: carries the weapon reaction", before=motor)
     for k, (y, z) in enumerate(stator_screws()):
-        screw(f"fs_wm{k}", "M2x6", (PLATE_X0, DRUM_Y + y, DRUM_Z + z), [1, 0, 0], ["motor_plate"], "weapon_motor_stator",
+        screw(f"fs_wm{k}", "M2x5", (PLATE_X0, DRUM_Y + y, DRUM_Z + z), [1, 0, 0], ["motor_plate"], "weapon_motor_stator",
               "stator cross to the motor plate")
     for k, (y, z) in enumerate(bell_screws()):
-        screw(f"fs_drum{k}", "M2x12", (SCREW_SEAT, DRUM_Y + y, DRUM_Z + z), [-1, 0, 0], ["weapon"], "weapon_motor_can",
-              "drum to the bell: the four screws in the photo's drum face", "socket", "hex1.5")
+        screw(f"fs_drum{k}", "M2x16", (SCREW_SEAT, DRUM_Y + y, DRUM_Z + z), [-1, 0, 0], ["weapon"], "weapon_motor_can",
+              "drum to the bell: the four screws in the photo's drum face")
     for k, (y, z) in enumerate(ring_screws()):
-        insert(f"ins_ring{k}", (RING_X1 + INSERT_L / 2, y, z), [0, 90, 0], "weapon")
-        screw(f"fs_ring{k}", "M2x6", (RING_X0, DRUM_Y + y, DRUM_Z + z), [1, 0, 0], ["ring"], f"ins_ring{k}",
+        screw(f"fs_ring{k}", "M2x8", (RING_X0, DRUM_Y + y, DRUM_Z + z), [1, 0, 0], ["ring"], "weapon",
               "tooth ring to the drum neck",
               before=["motor_plate", "chassis", "weapon_motor_stator"])
     for n, s in (("r", 1), ("l", -1)):
@@ -417,28 +462,31 @@ def build():
              "shape": flip(fork()), "at": [0, 0, 0], "stock": "1.5 mm sheet"},
         ]
         for k, z in enumerate((-BOLT_Z, BOLT_Z)):
-            parts.append({"id": f"nut_{n}{k}", "kind": "nut", "catalog": "nut_m3_thin",
-                          "at": [r4(s * (SIDE_X - NUT_SEAT + NUT_T / 2)), UP_Y, z], "rot": [0, 90, 0]})
-            screw(f"fs_up_{n}{k}", "M3x12", (s * UP_X0, UP_Y, z), [s, 0, 0], [f"upright_{n}", f"fork_{n}", "chassis"],
-                  f"nut_{n}{k}", "fork and upright to the front lug", "button", "hex2", motor if s > 0 else ())
+            screw(f"fs_up_{n}{k}", "M3x12", (s * UP_X0, UP_Y, z), [s, 0, 0], [f"upright_{n}", f"fork_{n}"],
+                  "chassis", "fork and upright to the front lug", "button", "hex2", motor if s > 0 else ())
         conns += [
-            {"a": f"motor_{n}", "b": "chassis", "method": "interlock", "reason": "gearbox boss sits in the side wall keyhole, cradle rib and can stop hold it, lid pad closes the top"},
+            {"a": f"motor_{n}", "b": "chassis", "method": "interlock", "reason": "gearbox boss sits in the side wall keyhole, cradle rib and the lid tongue behind the can hold it, lid pad closes the top"},
             {"a": f"hub_{n}", "b": f"motor_{n}", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
              "reason": "D-bore pressed on the 3 mm D-shaft of the gearmotor, the flat carries the torque"},
             {"a": f"wheel_{n}", "b": f"hub_{n}", "method": "press_fit", "interference_mm": 0.3,
              "reason": "TPU tyre stretched over the printed hub rim, 0.3 mm on the diameter"},
-            {"a": f"upright_{n}", "b": f"fork_{n}", "method": "screw", "reason": "two M3 bolts through lug, fork and upright"},
-            {"a": f"fork_{n}", "b": "chassis", "method": "screw", "reason": "clamped by the same two M3 bolts, cannot turn"}]
+            {"a": f"upright_{n}", "b": "chassis", "method": "screw", "mechanical_key": True,
+             "reason": "two M3 bolts threaded 7.5 mm into the lug, its back edge bears on the lug rib"},
+            {"a": f"fork_{n}", "b": "chassis", "method": "screw", "mechanical_key": True,
+             "reason": "clamped by the same two M3 bolts, its tab bears on the lug rib"}]
         overlap.append({"a": f"wheel_{n}", "b": f"hub_{n}", "max_depth_mm": 0.3, "reason": "stretched TPU tyre on its hub"})
         overlap.append({"a": f"motor_{n}", "b": f"hub_{n}", "max_depth_mm": 0.4, "reason": "the hub's D-flat sits pressed on the shaft's flat"})
     conns += [
         {"a": "lid", "b": "ins_lid0", "method": "screw", "reason": "four M2 screws into heat-set inserts in the tub"},
-        {"a": "motor_plate", "b": "ins_plate0", "method": "screw", "reason": "three M2 screws into heat-set inserts in the lug"},
+        {"a": "motor_plate", "b": "ins_plate0", "method": "screw", "mechanical_key": True,
+         "reason": "root slotted into the tub front and two M2 screws into heat-set inserts in the lug"},
         {"a": "weapon_motor_stator", "b": "motor_plate", "method": "screw", "reason": "three M2 screws into the stator cross"},
         {"a": "weapon", "b": "weapon_motor_can", "method": "screw", "mechanical_key": True,
          "reason": "four M2 screws into the bell's own taps, bore centred on the motor shaft"},
-        {"a": "ring", "b": "ins_ring0", "method": "screw", "mechanical_key": True,
-         "reason": "four M2 screws into heat-set inserts in the drum neck"},
+        {"a": "ring", "b": "weapon", "method": "screw", "mechanical_key": True,
+         "reason": "four M2 screws threaded 5 mm into the drum neck"},
+        {"a": "weapon_motor_can", "b": "weapon_motor_stator", "method": "shaft",
+         "reason": "the motor's own shaft runs in its two ball bearings, held by the factory circlip at the base"},
         {"a": "weapon_shaft", "b": "weapon_motor_can", "method": "press_fit", "interference_mm": 0.02, "mechanical_key": True,
          "reason": "the GR1507's own shaft, pressed into its bell at the factory"},
         {"a": "el_battery", "b": "chassis", "method": "interlock", "reason": "pack boxed in by the tub ribs, lid pads close the top"},
@@ -470,6 +518,11 @@ def build():
                    {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
         "reference": [{"image": "reference/grandmaster_smash.aws72.webp", "mask": "reference/grandmaster_smash.aws72_mask.png",
                        "view": "iso", "approximate": True}],
+        "modules": [{"id": "weapon_module", "root": "motor_plate", "parts": module}],
+        "teardown": [{"parts": module, "dir": [0, 0, 1], "why": "two plate screws free the bench-built weapon module"},
+                     {"parts": module[1:], "dir": [0, 1, 0], "why": "motor and rotor leave together once the plate is off"},
+                     *[{"parts": [f"motor_{n}", f"hub_{n}"], "dir": [0, 0, 1],
+                        "why": "hub is pressed on the motor on the bench, the pair drops into the open-topped slot"} for n in "rl"]],
         "parts": parts, "fasteners": fasteners, "connections": conns, "allow_overlap": overlap, "wires": wires}
 
 

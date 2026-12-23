@@ -7,17 +7,20 @@
   "teeth": 2
  },
  "photos": [
-  "grandmaster_smash.aws72.webp",
-  "grandmaster_smash.aws73.webp"
+  "grandmaster_smash.aws72.webp"
  ],
  "view": {
   "grandmaster_smash.aws72.webp": "front_right_iso",
-  "grandmaster_smash.aws73.webp": "front_left_iso"
+  "grandmaster_smash.aws73.webp": "front_right_iso"
  },
  "elevation": {
   "grandmaster_smash.aws73.webp": 45
  },
  "view_source": {
-  "grandmaster_smash.aws72.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label"
+  "grandmaster_smash.aws72.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label",
+  "grandmaster_smash.aws73.webp": "corrected from front_left_iso: the four-screw drum face points at the camera with the gold ring and motor behind it, exactly as in aws72, so both photos are taken from the robot's right"
+ },
+ "not_compared": {
+  "grandmaster_smash.aws73.webp": "robot stands on a green stand over a yellow tray, so the mask fills almost the whole frame; its forks also wear printed feet. Used for sizes only (two-photo camera solve, REFERENCE.md)"
  }
 }
