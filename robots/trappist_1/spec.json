@@ -18,7 +18,7 @@
   "type": "external_pin",
   "note": "servo arm: stores no energy, the switch isolates the servo"
  },
- "can_run_inverted": true,
+ "can_run_inverted": false,
  "reference": [
   {
    "image": "reference/trappist_1.aws63.webp",
@@ -143,7 +143,7 @@
    "secondary_ops": [
     "countersink"
    ],
-   "label": "1.5 mm carbon rear panel, 2 x M3 countersunk",
+   "label": "2 mm carbon rear panel, 2 x M3 countersunk",
    "shape": {
     "type": "model",
     "file": "src/build_trappist_1.py",
@@ -190,9 +190,9 @@
     0.0,
     0.0
    ],
-   "material": "cf_plate",
+   "material": "aluminium",
    "process": "waterjet",
-   "color": "#26282b",
+   "color": "#232326",
    "secondary_ops": [
     "countersink"
    ],
@@ -218,7 +218,7 @@
     "motor": "servo"
    },
    "actuated_by": "servo",
-   "label": "left carbon strip, on the servo horn",
+   "label": "left black strip, on the servo horn",
    "shape": {
     "type": "model",
     "file": "src/build_trappist_1.py",
@@ -240,12 +240,12 @@
     0.0,
     0.0
    ],
-   "material": "cf_plate",
+   "material": "aluminium",
    "process": "waterjet",
-   "color": "#26282b",
+   "color": "#232326",
    "parent": "arm_l",
    "rotates_with": "arm_l",
-   "label": "right carbon strip, turns on the idler pin",
+   "label": "right black strip, turns on the idler pin",
    "shape": {
     "type": "model",
     "file": "src/build_trappist_1.py",
@@ -413,7 +413,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    23.0,
+    23.17,
     25.6,
     7.7
    ],
@@ -503,7 +503,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    23.0,
+    23.17,
     -25.6,
     7.7
    ],
@@ -593,7 +593,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -23.0,
+    -23.17,
     25.6,
     7.7
    ],
@@ -683,7 +683,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -23.0,
+    -23.17,
     -25.6,
     7.7
    ],
@@ -711,15 +711,17 @@
     90.0
    ],
    "retained": "clamp",
-   "retained_reason": "ears sit in slotted posts, the strap of the black deck holds the case down"
+   "retained_reason": "ears sit in slotted posts, the strap of the black deck holds the case down",
+   "exposed": true,
+   "exposed_reason": "copy of a real robot: photo aws63 shows the front half of the servo open to the top"
   },
   {
    "id": "battery",
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -31.4,
-    -3.7,
+    -29.9,
+    -2.22,
     7.7
    ],
    "rot": [
@@ -735,8 +737,8 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    30.75,
-    -3.55,
+    30.78,
+    -3.52,
     5.2
    ],
    "rot": [
@@ -754,7 +756,7 @@
    "at": [
     0.0,
     25.6,
-    4.4
+    4.7
    ],
    "rot": [
     180.0,
@@ -837,7 +839,7 @@
    "rot": [
     0.0,
     90.0,
-    -15.0
+    0.0
    ],
    "parent": "arm_l",
    "rotates_with": "arm_l"
@@ -854,7 +856,7 @@
    "rot": [
     0.0,
     90.0,
-    -15.0
+    0.0
    ],
    "parent": "arm_l",
    "rotates_with": "arm_l"
@@ -871,7 +873,7 @@
    "rot": [
     0.0,
     90.0,
-    -15.0
+    0.0
    ],
    "parent": "arm_l",
    "rotates_with": "arm_l"
@@ -882,13 +884,13 @@
    "catalog": "nut_m2",
    "at": [
     -12.45,
-    10.5646,
-    22.557
+    11.3411,
+    25.4548
    ],
    "rot": [
     0.0,
     90.0,
-    -15.0
+    0.0
    ],
    "parent": "arm_l",
    "rotates_with": "arm_l"
@@ -897,12 +899,12 @@
  "fasteners": [
   {
    "id": "scr_plate_r_in",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     30.8,
-    14.6,
-    14.35
+    15.4,
+    14.38
    ],
    "dir": [
     0.0,
@@ -921,7 +923,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -933,12 +935,12 @@
   },
   {
    "id": "scr_plate_r_f",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     44.2,
     4.3,
-    14.35
+    14.38
    ],
    "dir": [
     0.0,
@@ -957,7 +959,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -969,12 +971,12 @@
   },
   {
    "id": "scr_plate_r_b",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     44.2,
     -12.9,
-    14.35
+    14.38
    ],
    "dir": [
     0.0,
@@ -993,7 +995,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1005,11 +1007,11 @@
   },
   {
    "id": "scr_panel_r",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     4.6,
-    -34.65,
+    -35.18,
     7.0
    ],
    "dir": [
@@ -1023,18 +1025,18 @@
    "threads_into": "tub",
    "tool": "hex2",
    "removable": true,
-   "head": "csk",
+   "head": "countersunk",
    "hole": {
     "d": 3.0,
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "csk",
     "head_std": "ISO 10642",
     "head_dk": 6.0,
     "head_k": 1.7,
-    "grip": 1.5,
+    "grip": 2.0,
     "pilot_d": 2.5
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
@@ -1046,7 +1048,7 @@
    "at": [
     21.5,
     37.4,
-    1.2
+    2.65
    ],
    "dir": [
     0.0,
@@ -1070,19 +1072,19 @@
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
     "head_k": 1.5,
-    "grip": 1.2,
+    "grip": 1.45,
     "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
   },
   {
    "id": "scr_plate_l_in",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     -30.8,
-    14.6,
-    14.35
+    15.4,
+    14.38
    ],
    "dir": [
     0.0,
@@ -1101,7 +1103,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1113,12 +1115,12 @@
   },
   {
    "id": "scr_plate_l_f",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     -44.2,
     4.3,
-    14.35
+    14.38
    ],
    "dir": [
     0.0,
@@ -1137,7 +1139,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1149,12 +1151,12 @@
   },
   {
    "id": "scr_plate_l_b",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     -44.2,
     -12.9,
-    14.35
+    14.38
    ],
    "dir": [
     0.0,
@@ -1173,7 +1175,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1185,11 +1187,11 @@
   },
   {
    "id": "scr_panel_l",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     -4.6,
-    -34.65,
+    -35.18,
     7.0
    ],
    "dir": [
@@ -1203,18 +1205,18 @@
    "threads_into": "tub",
    "tool": "hex2",
    "removable": true,
-   "head": "csk",
+   "head": "countersunk",
    "hole": {
     "d": 3.0,
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "csk",
     "head_std": "ISO 10642",
     "head_dk": 6.0,
     "head_k": 1.7,
-    "grip": 1.5,
+    "grip": 2.0,
     "pilot_d": 2.5
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
@@ -1226,7 +1228,7 @@
    "at": [
     -21.5,
     37.4,
-    1.2
+    2.65
    ],
    "dir": [
     0.0,
@@ -1250,19 +1252,19 @@
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
     "head_k": 1.5,
-    "grip": 1.2,
+    "grip": 1.45,
     "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
   },
   {
    "id": "scr_wedge_0",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     -29.1,
-    41.0493,
-    11.5423
+    40.7475,
+    11.8347
    ],
    "dir": [
     0.0,
@@ -1281,7 +1283,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1293,12 +1295,12 @@
   },
   {
    "id": "scr_wedge_1",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     0.0,
-    41.0493,
-    11.5423
+    40.7475,
+    11.8347
    ],
    "dir": [
     0.0,
@@ -1317,7 +1319,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1329,12 +1331,12 @@
   },
   {
    "id": "scr_wedge_2",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     29.1,
-    41.0493,
-    11.5423
+    40.7475,
+    11.8347
    ],
    "dir": [
     0.0,
@@ -1353,7 +1355,7 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1460,7 +1462,7 @@
    "threads_into": "nut_horn_0",
    "tool": "hex1.3",
    "removable": true,
-   "head": "csk",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
@@ -1483,8 +1485,8 @@
    "material": "steel",
    "at": [
     -16.95,
-    10.5646,
-    22.557
+    11.3411,
+    25.4548
    ],
    "dir": [
     1.0,
@@ -1498,7 +1500,7 @@
    "threads_into": "nut_horn_1",
    "tool": "hex1.3",
    "removable": true,
-   "head": "csk",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
@@ -1698,15 +1700,17 @@
   {
    "a": "tip_l",
    "b": "arm_l",
-   "method": "interlock",
+   "method": "press_fit",
    "reason": "blob cast right round the strip's end and through its key hole, so it cannot slide off",
+   "interference_mm": 0.1,
    "mechanical_key": true
   },
   {
    "a": "tip_r",
    "b": "arm_r",
-   "method": "interlock",
+   "method": "press_fit",
    "reason": "blob cast right round the strip's end and through its key hole, so it cannot slide off",
+   "interference_mm": 0.1,
    "mechanical_key": true
   },
   {
@@ -1749,6 +1753,13 @@
    "b": "top_plate",
    "method": "interlock",
    "reason": "the deck's tongue sits under the screwed carbon plate, so its rear end cannot lift",
+   "mechanical_key": true
+  },
+  {
+   "a": "rear_panel",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "panel lies flat on the full width of the tub's rear wall, under the overhang of the carbon top plate",
    "mechanical_key": true
   },
   {

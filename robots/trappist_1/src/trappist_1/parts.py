@@ -1,7 +1,12 @@
 """Trappist 1 parts, one function per made part, in world coordinates at rest (wheels: axle frame)."""
+import functools
 import math
 
 import build123d as bd
+import numpy as np
+import trimesh
+
+from robot import geom
 
 from . import params as P
 
@@ -57,33 +62,83 @@ def one(shape):
     return s[0]
 
 
-def concave_upright(solid, eps=0.02):
-    """Upright inside edges: the solid fills 270 degrees round them."""
+def concave(solid, eps=0.02):
+    """Inside edges that are straight: the solid fills 270 degrees round them. Upright ones first."""
     owner, out = {}, []
     for f in solid.faces():
-        for e in f.edges().filter_by(Z):
+        for e in f.edges().filter_by(bd.GeomType.LINE):
             key = tuple(round(c, 3) for c in (*(e @ 0.5), e.length))
             owner.setdefault(key, (e, []))[1].append(f)
     for e, faces in owner.values():
-        if len(faces) == 2:
-            p = e @ 0.5
+        if len(faces) == 2 and all(f.bounding_box().size.Z > P.BLEND_LOW or abs(f.normal_at().Z) > 0.5 for f in faces):
+            p = e @ 0.5                                 # (the soft step of a thin pad is left alone)
             n1, n2 = (f.normal_at(p) for f in faces)
-            if abs(n1.dot(n2)) < 0.5 and solid.is_inside(p + n1 * eps - n2 * eps / 3):
+            if abs(n1.dot(n2)) < math.cos(math.radians(P.WEDGE_SLOPE)) and solid.is_inside(p + n1 * eps - n2 * (n1.dot(n2) + 1 / 3) * eps):
                 out.append(e)
+    return [e for e in out if upright(e)], [e for e in out if not upright(e)]
+
+
+def upright(e):
+    return abs(e.tangent_at(0.5).Z) > 1 - P.FIT
+
+
+def closed(solid):
+    """True when the solid is valid and its triangles close up."""
+    if not solid.is_valid:
+        return False
+    mesh = trimesh.Trimesh(*geom.tessellate(solid, geom.FAST), process=False)
+    mesh.merge_vertices()
+    return bool(mesh.is_watertight)
+
+
+@functools.lru_cache(maxsize=4)
+def straight_edges(solid):
+    """Straight edges of a solid and their midpoints."""
+    pool = solid.edges().filter_by(bd.GeomType.LINE)
+    return pool, np.array([tuple(e @ 0.5) for e in pool])
+
+
+def chains(edges, reach=2.5):
+    """Groups of edges whose ends lie within `reach`: they meet in one corner, so they are rounded together."""
+    left, out = list(edges), []
+    while left:
+        group, grown = [left.pop()], True
+        while grown:
+            near = [e for e in left if any(((e @ i) - (g @ j)).length < reach for g in group for i in (0, 1) for j in (0, 1))]
+            left = [e for e in left if not any(e is n for n in near)]
+            group, grown = group + near, bool(near)
+        out.append(group)
     return out
 
 
-def blend(part, r=P.BLEND):
-    """Round every sharp upright inside corner; a corner too tight for `r` gets half of it."""
+def rounded(solid, edges, radii):
+    """Fillet `edges` in one go; where the kernel refuses or leaves a leak, try smaller radii, then halve the group."""
+    pool, mids = straight_edges(solid)
+    now = []
+    for e in edges:
+        i = int(((mids - tuple(e @ 0.5)) ** 2).sum(axis=1).argmin())
+        if ((pool[i] @ 0.5) - (e @ 0.5)).length < P.WALL and abs(pool[i].tangent_at(0.5).dot(e.tangent_at(0.5))) > 1 - P.FIT:
+            now.append(pool[i])
+    for radius in radii if now else ():
+        try:
+            new = solid.fillet(radius, now).solids()[0]
+            if closed(new):
+                return new
+        except Exception:  # noqa: BLE001 - the kernel refuses this group
+            continue
+    if len(edges) > 1:
+        half = len(edges) // 2
+        return rounded(rounded(solid, edges[:half], radii), edges[half:], radii)
+    return solid
+
+
+def blend(part, everywhere=False):
+    """Round the sharp inside corners: upright ones, and with `everywhere` also those along floors and ceilings."""
     solid = one(part)
-    for e in concave_upright(solid):
-        for radius in (r, r / 2):
-            try:
-                near = min(solid.edges().filter_by(Z), key=lambda k: ((k @ 0.5) - (e @ 0.5)).length)
-                solid = one(solid.fillet(radius, [near]))
-                break
-            except Exception:  # noqa: BLE001 - kernel refuses a fillet wider than its faces
-                continue
+    solid = rounded(solid, concave(solid)[0], (P.BLEND_UP,))
+    if everywhere:
+        for group in chains(concave(solid)[1]):
+            solid = rounded(solid, group, (P.BLEND, P.BLEND_LOW))
     return solid
 
 
@@ -107,7 +162,7 @@ def rear_panel():
     """Upright carbon strip across the back, two countersunk screws, four small open holes."""
     body = span(-P.PLATE_IN, P.PLATE_IN, P.PANEL_Y, P.REAR_Y, P.DECK_Z, P.PLATE_Z0 - P.FIT)
     for x in P.PANEL_HOLES:
-        body -= both(rod_y(P.RUN, P.PANEL_Y - P.EPS, P.REAR_Y + P.EPS, x, P.PANEL_SCREW_Z + P.WALL))
+        body -= both(rod_y(P.RUN, P.PANEL_Y - P.EPS, P.REAR_Y + P.EPS, x, P.PANEL_SCREW_Z + P.PANEL_T))
     csk = 6.0 / 2                                       # head of an M3 countersunk screw
     cone = bd.Pos(P.PANEL_SCREW_X, P.PANEL_Y, P.PANEL_SCREW_Z) * bd.Rot(-90, 0, 0) * bd.Cone(csk, 0, csk, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     hole = rod_y(P.M3_CLEAR / 2, P.PANEL_Y - P.EPS, P.REAR_Y + P.EPS, P.PANEL_SCREW_X, P.PANEL_SCREW_Z)
@@ -144,14 +199,13 @@ def floor():
 
 
 def motor_pocket(front):
-    """Right-hand pocket: gearbox bulkhead with a shaft slot, inboard rib, end stop, pads."""
+    """Right-hand pocket: gearbox bulkhead with a shaft slot, inboard rib, end stop."""
     s = 1 if front else -1
     x0 = P.MOTOR_X
     out = post(P.BULK_X0, P.BULK_X1, s * (P.RIB_Y - P.SKIN), s * (P.END_Y + P.SKIN), P.PLATE_Z0 - P.FIT)
     out += post(x0, P.BULK_X1, s * (P.RIB_Y - P.SKIN), s * P.RIB_Y, P.PLATE_Z0 - P.FIT)
-    x1 = P.MOTOR_BACK - P.POCKET + P.FIT
+    x1 = P.MOTOR_X - P.CAN_END - P.SNUG
     out += post(x1 - P.SKIN, x1, s * P.AXLE_Y - P.STOP_W / 2, s * P.AXLE_Y + P.STOP_W / 2, P.DECK_Z + P.STOP_H)
-    out += post(x0, P.BULK_X0 - P.WALL, s * P.AXLE_Y - P.STOP_W, s * P.AXLE_Y + P.STOP_W, P.DECK_Z + P.LIFT - P.FIT / 2)
     return out
 
 
@@ -185,25 +239,35 @@ def bays():
     """Low walls round battery (left) and ESC (right), idler post for the right strip, switch cradle."""
     bx = P.BAT_X + P.BAT_W / 2 + P.POCKET
     y_end = P.BAT_Y + P.BAT_L / 2 + P.POCKET
-    out = post(bx - P.BAT_W / 2, P.BAT_X - P.STOP_H, y_end, y_end + P.SKIN, P.BAT_Z)
+    out = post(bx, P.BAT_X, y_end, y_end + P.SKIN, P.BAT_Z)
     for y in (P.BAT_Y - P.BAT_L / 4, P.BAT_Y + P.BAT_L / 4):
         out += post(bx, bx + P.SKIN, y - P.STOP_W, y + P.STOP_W, P.BAT_Z)
         lx = P.BAT_X - P.BAT_W / 2 - P.POCKET
         out += post(lx - P.SKIN, lx, y - P.SKIN, y + P.SKIN, P.BAT_Z)
-        out += post(P.BAT_X - P.STOP_H, P.BAT_X + P.STOP_H, y - P.SKIN, y + P.SKIN, P.DECK_Z + P.LIFT)
+    y0 = P.BAT_Y - P.BAT_L / 2 - P.FIT                  # stop between the rear motor's rib and the pack
+    out += post(P.BAT_X - P.STOP_H, P.BAT_X + P.STOP_H, P.BAY_Y0 - P.SKIN / 2, y0, P.BAT_Z)
     ex0, ex1 = P.ESC_X - P.ESC_W / 2 - P.POCKET, P.ESC_X + P.ESC_W / 2 + P.POCKET
     ey0, ey1 = P.ESC_Y - P.ESC_L / 2 - P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET
     clip = P.ESC_Z + P.ESC_H / 2
     out += post(ex0 - P.SKIN, ex0, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, clip) + post(ex1, ex1 + P.SKIN, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, clip)
     for y0, y1 in ((ey0 - P.SKIN, ey0), (ey1, ey1 + P.SKIN)):
         out += post(P.ESC_X - P.SKIN, P.ESC_X + P.SKIN, y0, y1, clip)
-    out += post(P.ESC_X - P.STOP_H, P.ESC_X + P.STOP_H, P.ESC_Y - P.STOP_H, P.ESC_Y + P.STOP_H, P.DECK_Z + P.LIFT)
     out += post(P.POST_X0, P.POST_X1 - P.FIT, P.PIVOT_Y - P.POST_HY, P.PIVOT_Y + P.POST_HY, P.PLATE_Z0 - P.FIT)
-    sx, sy = P.SW_L / 2 + P.FIT, P.SW_W / 2 + P.FIT
+    sx, sy = P.SW_L / 2 + P.POCKET, P.SW_W / 2 + P.POCKET
     for s in (1, -1):
         out += post(P.SW_X + s * sx, P.SW_X + s * (sx + P.SKIN), P.SW_Y - sy, P.SW_Y + sy, P.SW_Z)
         out += post(P.SW_X - P.SKIN, P.SW_X + P.SKIN, P.SW_Y + s * sy, P.SW_Y + s * (sy + P.SKIN), P.SW_Z)
     return out
+
+
+def pads():
+    """Low pads that carry motors, battery, ESC and switch clear of the floor's rounded corners."""
+    z = P.DECK_Z + P.LIFT
+    out = both(sum((post(P.MOTOR_X, P.BULK_X0 - P.WALL, y - P.STOP_W, y + P.STOP_W, z - P.FIT / 3) for y in (P.AXLE_Y, -P.AXLE_Y)), bd.Part()))
+    for y in (P.BAT_Y - P.BAT_L / 4, P.BAT_Y + P.BAT_L / 4):
+        out += post(P.BAT_X - P.STOP_H, P.BAT_X + P.STOP_H, y - P.SKIN, y + P.SKIN, z)
+    out += post(P.ESC_X - P.STOP_H, P.ESC_X + P.STOP_H, P.ESC_Y - P.STOP_H, P.ESC_Y + P.STOP_H, z)
+    return out + post(P.SW_X - P.SW_L / 2 + P.FIT, P.SW_X - P.SW_L / 2 + P.RUN, P.SW_Y - P.RUN, P.SW_Y + P.RUN, z)
 
 
 def tub():
@@ -212,22 +276,24 @@ def tub():
     half = side_wall() + motor_pocket(True) + motor_pocket(False) + screw_columns()
     half += under_wedge(P.RED_Y + 2 * P.SKIN, P.BULK_X1, P.WALL_IN + P.EPS, y0=P.RED_Y)
     body = floor() + both(half) + servo_seat() + bays()
+    body += both(rod_z(P.PAD_R, P.BELLY_Z, P.LIP_TOP, *P.FLOOR_SCREW))
     body += post(-P.BULK_X1, P.BULK_X1, P.END_Y, P.FRONT_Y, wall_z)
     body += post(-P.BULK_X1, P.BULK_X1, -P.END_Y, P.REAR_Y, wall_z)
     hw, deep = P.PANEL_POST
     body += post(-hw, hw, P.REAR_Y, P.REAR_Y + deep, P.PLATE_Z0 - P.TONGUE_T - 2 * P.FIT)
     # the front bar's floor lip ends under the wedge
     body -= under_wedge_cut()
-    body = blend(body)
+    body = blend(body, everywhere=True) + pads()
     for y in (P.AXLE_Y, -P.AXLE_Y):
         body -= both(shaft_slot(y))
     for x, y in plate_screws():
         body -= rod_z(P.M3_TAP / 2, P.PLATE_Z0 - P.PLATE_SCREW_L, P.PLATE_Z0 + P.EPS, x, y)
     body -= both(rod_y(P.M3_TAP / 2, P.PANEL_Y, P.PANEL_Y + P.PANEL_SCREW_L + P.EPS, P.PANEL_SCREW_X, P.PANEL_SCREW_Z))
     fx, fy = P.FLOOR_SCREW
-    body -= both(rod_z(P.M25_CLEAR / 2, 0, P.DECK_Z + P.EPS, fx, fy))
+    body -= both(rod_z(P.M25_CLEAR / 2, 0, P.LIP_TOP + P.EPS, fx, fy) + rod_z(P.CBORE_R, 0, P.FLOOR_SEAT, fx, fy))
     body -= rod_x(P.PIN_R, P.POST_X0 - P.EPS, P.POST_X1 + P.EPS, P.PIVOT_Y, P.SERVO_Z)
-    slot = bd.Pos(P.SW_X, P.SW_Y, 0) * bd.extrude(bd.SlotOverall(P.SLOT_L, P.SLOT_W), P.DECK_Z + P.EPS)
+    # finger slot under the switch, shifted so that one corner of the body stays on the floor
+    slot = bd.Pos(P.SW_X + P.SLOT_DX, P.SW_Y + P.SLOT_DY, 0) * bd.extrude(bd.SlotOverall(P.SLOT_L, P.SLOT_W), P.DECK_Z + P.LIFT + P.FIT)
     return one(body - slot)
 
 
@@ -261,15 +327,19 @@ def deck():
     body += span(-P.TONGUE_HW, P.TONGUE_HW, P.TONGUE_Y, P.CUT_R + P.WALL, z1 - P.TONGUE_T, z1)
     body += span(-P.TONGUE_HW, P.TONGUE_HW, P.CUT_R + g, P.CUT_R + P.WALL, z1 - P.TONGUE_T, P.TOP_Z)
     # front bar: hollow from below between the screw bosses
-    bar = under_wedge(P.BAR_NOSE, -P.BAR_HW, P.BAR_HW, z0=P.DECK_Z + P.FIT / 3, y0=P.BAR_Y0)
+    z0 = P.DECK_Z + P.FIT / 3
+    bar = under_wedge(P.BAR_NOSE, -P.BAR_HW, P.BAR_HW, z0=z0, y0=P.BAR_Y0)
+    foot = [e for e in bar.edges() if abs(e.center().Z - z0) < P.FIT and e.center().Y < P.BAR_NOSE - P.FIT]
+    bar = bar.solids()[0].chamfer(P.BLEND_UP, None, foot)   # clears the rounded corners of the tub
+    bar -= both(rod_z(P.PAD_R + P.BLEND_UP, 0, P.LIP_TOP + P.FIT / 3, *P.FLOOR_SCREW))
     fx = P.FLOOR_SCREW[0]
     cell = under_wedge(P.BAR_NOSE - P.BAR_SKIN, P.BOSS_R, fx - P.BOSS_R, z0=0, y0=P.BAR_Y0 + P.BAR_SKIN, drop=P.BAR_SKIN / P.C)
-    body = blend(body + (bar - both(cell)))
+    body = blend(body + (bar - both(cell)), everywhere=True)
     fr = wedge_frame()
     for x in (-P.WEDGE_SCREW_X, 0, P.WEDGE_SCREW_X):
         depth = P.WEDGE_SCREW_L - P.WEDGE_T + P.EPS
         body -= fr * bd.Pos(x, P.WEDGE_SCREW_S, -depth / 2) * bd.Cylinder(P.M3_TAP / 2, depth)
-    body -= both(rod_z(P.M25_TAP / 2, 0, P.BELLY_Z + P.FLOOR_SCREW_L + P.EPS, *P.FLOOR_SCREW))
+    body -= both(rod_z(P.M25_TAP / 2, 0, P.FLOOR_SEAT + P.FLOOR_SCREW_L + P.EPS, *P.FLOOR_SCREW))
     return one(body)
 
 
@@ -284,7 +354,7 @@ def cheek():
     body = bd.extrude(fold, length, both=False)
     if body.bounding_box().max.Y < P.EPS:
         body = bd.Pos(0, length, 0) * body
-    tri = bd.make_face(bd.Polyline((0, 0), (P.CHEEK_W * 0.45, 0), (P.CHEEK_W, length * 0.45), (P.CHEEK_W * 0.9, length * 0.62), (0, length), close=True))
+    tri = bd.make_face(bd.Polyline((0, 0), *[(u * P.CHEEK_W, v * length) for u, v in P.CHEEK_SHAPE], (0, length), close=True))
     flange = bd.Pos(0, 0, -r) * bd.Rot(0, P.CHEEK_FOLD, 0) * bd.Pos(0, 0, r) * bd.extrude(tri, t)
     return body + flange
 
@@ -296,9 +366,9 @@ def wedge():
     lean = math.degrees(math.atan2(top - low, length))
     side = bd.Pos(top, 0, 0) * bd.Rot(0, 0, lean) * cheek()
     body = sheet + both(side)
-    body -= span(-2 * top, 2 * top, length, 2 * length, -length, length) + span(-2 * top, 2 * top, -length, 0, -length, length)
+    body = body & span(-2 * top, 2 * top, 0, length, -length, length)
     for x in (-P.WEDGE_SCREW_X, 0, P.WEDGE_SCREW_X):
-        body -= bd.Pos(x, P.WEDGE_SCREW_S, 0) * bd.Cylinder(P.M3_CLEAR / 2, 4 * t)
+        body -= bd.Pos(x, P.WEDGE_SCREW_S, 0) * bd.Cylinder(P.M3_CLEAR / 2, P.WALL)
     under = span(-2 * top, 2 * top, 0, 2 * P.BAR_NOSE, -length, P.FLOOR_GAP)
     return one(wedge_frame() * body - under)
 
@@ -311,10 +381,10 @@ def lean(part):
 def strip(x, pivot_r, screws):
     """Flat carbon strip with a round lower end; `screws`: (s, hole radius)."""
     x0, x1 = x - P.STRIP_T / 2, x + P.STRIP_T / 2
-    w = P.STRIP_W / 2
-    body = rod_x(P.STRIP_END_R, x0, x1) + span(x0, x1, -w, w, 0, P.ARM_LEN)
+    w = P.STRIP_W / 2                                   # the lower end is a half round about the pivot
+    body = rod_x(w, x0, x1) + span(x0, x1, -w, w, 0, P.ARM_LEN)
     ends = [e for e in body.edges().filter_by(X) if abs(e.center().Z - P.ARM_LEN) < P.FIT]
-    body = body.solids()[0].fillet(w * 0.8, ends)
+    body = body.solids()[0].fillet(P.TIP_R, ends)
     if pivot_r:
         body -= rod_x(pivot_r, x0 - 1, x1 + 1)
     for s, r in [*screws, (P.BOLT_S, P.M3_CLEAR / 2), (P.BLOB_S, P.KEY_R)]:
@@ -338,9 +408,11 @@ def arm_r():
 
 def horn():
     """White servo horn: hub on the servo output, flat arm along the left strip."""
-    w = P.STRIP_W / 2
+    w = P.HORN_W / 2
     x1 = P.HORN_X0 + P.HORN_ARM_T
     body = rod_x(P.HORN_R, P.HORN_X0, P.HORN_X1) + span(P.HORN_X0, x1, -w, w, 0, P.HORN_LEN)
+    root = [e for e in body.edges() if x1 - P.FIT < e.center().X < x1 + P.FIT and P.HORN_R / 2 < e.center().Z <= P.HORN_R]
+    body = one(body).fillet(P.BLEND_LOW, root)
     for s in P.HORN_BOLTS:
         body -= rod_x(P.M2_CLEAR / 2, P.HORN_X0 - 1, x1 + 1, 0, s)
     return one(lean(body))
@@ -350,7 +422,7 @@ def cross_bar():
     """Bent aluminium U between the strips, its web on the pivot side of the bolts."""
     x0, x1 = P.ARM_L_X + P.STRIP_T / 2, P.ARM_R_X - P.STRIP_T / 2
     s0, s1 = P.BOLT_S - P.BAR_DROP, P.BOLT_S + P.BAR_LEG
-    w = P.STRIP_W / 2
+    w = P.BAR_W / 2
     outer, inner = span(x0, x1, -w, w, s0, s1), span(x0 + P.BAR_T, x1 - P.BAR_T, -w - 1, w + 1, s0 + P.BAR_T, s1 + 1)
     low = lambda b: b.edges().filter_by(bd.Axis.Y).group_by(Z)[0]  # noqa: E731
     body = outer.solids()[0].fillet(P.BAR_R + P.BAR_T, low(outer)) - inner.solids()[0].fillet(P.BAR_R, low(inner))
@@ -361,7 +433,8 @@ def cross_bar():
 def tip(x):
     """Clear blob cast round the strip's end and through its key hole."""
     a, b, c = P.BLOB
-    blob = bd.Pos(x, 0, P.BLOB_S) * bd.scale(bd.Sphere(1), (a, b, c))
+    blob = bd.Pos(x, 0, P.BLOB_S) * bd.Box(2 * a, 2 * b, 2 * c)
+    blob = blob.solids()[0].fillet(P.BLOB_R, blob.edges())
     keep = strip(x, 0, [])
     return one(lean(blob - keep))
 
