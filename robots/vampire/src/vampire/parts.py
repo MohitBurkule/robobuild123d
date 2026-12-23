@@ -29,6 +29,49 @@ def both(part):
     return part + bd.mirror(part, bd.Plane.YZ)
 
 
+def notches(body):
+    """Edges where the material folds inward by a right angle or so."""
+    faces = {}
+    for f in body.faces():
+        for e in f.edges():
+            faces.setdefault(e, []).append(f)
+    out = []
+    for e, fs in faces.items():
+        if len(fs) != 2:
+            continue
+        p = e.position_at(0.5)
+        n1, n2 = (f.normal_at(p) for f in fs)
+        if n1.get_angle(n2) < P.NOTCH_TURN:
+            continue
+        u = n1.cross(e.tangent_at(0.5))
+        if not fs[0].is_inside(p + u * P.EPS, P.EPS / 10):
+            u = u * -1
+        if u.dot(n2) > P.EPS:
+            out.append(e)
+    return out
+
+
+def soften(body, r=P.SOFT_R):
+    """Round every inside corner of a print in one kernel call, leaving out the few edges it refuses together."""
+    def rounded(group):
+        try:
+            new = body.fillet(r, group)
+        except Exception:  # noqa: BLE001 - the kernel refuses some sets of corners
+            return None
+        return new if new.is_valid and len(new.solids()) == 1 else None
+
+    best, taken, queue = body, [], [notches(body)]
+    while queue:
+        group = queue.pop(0)
+        new = rounded(taken + group) if group else None
+        if new is not None:
+            best, taken = new, taken + group
+        elif len(group) > 1:
+            half = len(group) // 2
+            queue[:0] = [group[:half], group[half:]]
+    return best
+
+
 def mirrored_outline(right):
     """Closed outline from its right half, listed front to rear or rear to front."""
     return right + [(-x, y) for x, y in reversed(right) if abs(x) > 1e-9]
@@ -124,7 +167,7 @@ def base():
         p -= both(rod_z(P.M2_CLEAR / 2, *z, P.EAR_X, P.AXLE_Y + sy * P.EAR_PITCH / 2))
         p -= both(rod_z(P.M3_CLEAR / 2, *z, P.WMOTOR_HOLE, P.MOTOR_Y + sy * P.WMOTOR_HOLE))
         p -= rod_z(P.M2_CLEAR / 2, *z, P.SW_X, P.SW_Y + sy * P.SW_HOLE)
-    p -= rod_z(P.WMOTOR_SHAFT_R + 0.5, *z, 0, P.MOTOR_Y)
+    p -= rod_z(P.WMOTOR_SHAFT_R + P.SHAFT_AIR, *z, 0, P.MOTOR_Y)
     lever = bd.Pos(P.SW_X, P.SW_Y, z[0]) * bd.extrude(bd.RectangleRounded(P.LEVER[1], P.LEVER[0], P.CUT_R), z[1] - z[0])
     return one(p - lever)
 
@@ -143,10 +186,11 @@ def plate():
     t, ri = P.PLATE_T, P.PLATE_R
     cz = P.PLATE_Z0 - ri
     a = math.radians(P.LEG_DEG)
-    ring = rod_x(ri + t, P.LEG_X0, P.LEG_X1, P.LEG_Y, cz) - rod_x(ri, P.LEG_X0 - 1, P.LEG_X1 + 1, P.LEG_Y, cz)
+    ring = rod_x(ri + t, P.LEG_X0, P.LEG_X1, P.LEG_Y, cz) - rod_x(ri, 0, 2 * P.LEG_X1, P.LEG_Y, cz)
+    far = 2 * (ri + t)
     wedge = bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(
-        (P.LEG_Y, cz), (P.LEG_Y, cz + 9), (P.LEG_Y + 9 * math.tan(a / 2), cz + 9),
-        (P.LEG_Y + 9 * math.sin(a), cz + 9 * math.cos(a)), close=True)), 60)
+        (P.LEG_Y, cz), (P.LEG_Y, cz + far), (P.LEG_Y + far * math.tan(a / 2), cz + far),
+        (P.LEG_Y + far * math.sin(a), cz + far * math.cos(a)), close=True)), 2 * P.LEG_X1)
     start = cz + ri * math.cos(a)
     length = (start - P.LEG_END_Z) / math.sin(a)
     strip = span(P.LEG_X0, P.LEG_X1, 0, length, ri, ri + t)
@@ -185,8 +229,8 @@ def shaft():
 
 # ------------------------------------------------------------------------------------------------ drive
 def bracket():
-    """Moulded gearmotor bracket: arch over the gearbox, its face screwed to the outboard cheek, two ears."""
-    w = P.GB_W / 2 + P.GAP + P.BR_WALL
+    """Printed gearmotor bracket: outboard cheek for the gearbox face, an arch over the gearbox, two ears."""
+    w = P.GB_W / 2 + P.BR_AIR + P.BR_WALL
     z0, z1 = P.BASE_Z1, P.BASE_Z1 + P.BR_H
     y = P.AXLE_Y
     b = span(P.BR_X0, P.BR_X1, y - w, y + w, z0, z1)
@@ -195,8 +239,9 @@ def bracket():
         ey = y + s * P.EAR_PITCH / 2
         b += rod_z(P.EAR_R, z0, z0 + P.EAR_T, P.EAR_X, ey) + span(P.EAR_X - P.EAR_R, P.EAR_X + P.EAR_R, y, ey, z0, z0 + P.EAR_T)
     gx1 = P.MOTOR_X + P.GB_FACE + P.EPS
-    half, top = P.GB_W / 2 + P.GAP, P.AXLE_Z + P.GB_H / 2 + P.GAP
+    half, top = P.GB_W / 2 + P.BR_AIR, P.AXLE_Z + P.GB_H / 2 + P.BR_AIR
     b -= span(P.BR_X0 - 1, gx1, y - half, y + half, z0 - 1, top)
+    b = soften(one(b))
     b -= rod_x(P.BUSH_R + P.FIT, gx1 - 1, P.BR_X1 + 1, y, P.AXLE_Z)
     for s in (1, -1):
         b -= rod_x(P.FACE_CLEAR / 2, gx1 - 1, P.BR_X1 + 1, y + s * P.FACE_SCREW, P.AXLE_Z)
@@ -232,53 +277,67 @@ def standoff():
     return one(rod_z(P.STANDOFF_R, *z, *P.STANDOFF) - rod_z(P.M3_TAP / 2, z[0] - 1, z[1] + 1, *P.STANDOFF))
 
 
-def corners(cx, cy, size, legs, hold, skip=()):
-    """Four L posts from the deck to the carbon round a box part, and `hold` = [(x, y)] pads that press on its top."""
-    hx, hy, t = size[0] / 2 + P.GAP, size[1] / 2 + P.GAP, P.POST_T
-    z = (P.BASE_Z1 + 0.05, P.DECK_Z1)
-    posts = None
-    for sx in (1, -1):
-        for sy in (1, -1):
-            if (sx, sy) in skip:
-                continue
-            p = span(cx + sx * hx, cx + sx * (hx + t), cy + sy * (hy + t), cy + sy * (hy - legs), *z)
-            p += span(cx + sx * (hx - legs), cx + sx * (hx + t), cy + sy * hy, cy + sy * (hy + t), *z)
-            posts = p if posts is None else posts + p
-    for x, y in hold:
-        posts += rod_z(P.POST_T, P.BASE_Z1 + size[2] + P.GAP, P.DECK_Z1, x, y)
-    return posts
+def rect(x0, x1, y0, y1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(abs(x1 - x0), abs(y1 - y0))
 
 
-def frame(x0, x1, y0, y1, w=P.RAIL_W):
-    z = (P.DECK_Z0, P.DECK_Z1)
-    return span(x0, x1, y0, y1, *z) - span(x0 + w, x1 - w, y0 + w, y1 - w, z[0] - 1, z[1] + 1)
+def beside_x(size, cx, side, y, w=P.POST_W):
+    """Footprint of a post against the X side of a boxed part, centred at `y`."""
+    x = P.outer(size, cx, 0, side)
+    return rect(x - side * P.POST_T, x, y - w / 2, y + w / 2)
+
+
+def beside_y(size, cy, side, x, w=P.POST_W):
+    y = P.outer(size, cy, 1, side)
+    return rect(x - w / 2, x + w / 2, y - side * P.POST_T, y)
+
+
+def on_deck(feet, deck, z0):
+    """Posts from the deck down to z0, each flared into the deck; the flares are trimmed to the deck's outline."""
+    top = bd.Pos(0, 0, P.DECK_Z0) * bd.extrude(bd.Rectangle(4 * P.A[0], 4 * P.A[0]), P.DECK_T, dir=(0, 0, 1))
+    body = top + bd.Pos(0, 0, z0) * bd.extrude(bd.Sketch() + feet, P.DECK_Z0 - z0, dir=(0, 0, 1))
+    body = one(body)
+    return soften(body) & bd.Pos(0, 0, z0) * bd.extrude(deck, P.DECK_Z1 - z0, dir=(0, 0, 1))
 
 
 def cradle():
-    """Printed cradle: a flat frame against the clear plate, corner posts and pads round battery, receiver and ESC."""
-    t = P.POST_T + P.GAP
-    bx, by = P.BAT[0] / 2 + t, P.BAT[1] / 2 + t
-    c = frame(-bx, bx, P.BAT_Y - by, P.BAT_Y + by)
-    ry0 = P.BAT_Y + by - P.RAIL_W
-    ry1 = P.RX_Y + P.RX[1] / 2 + t
-    c += frame(P.RX_X - P.RX[0] / 2 - t, P.ESC_X + P.ESC[0] / 2 + t, ry0, ry1)
-    rail = P.RAIL_W / 2
-    mid = (P.RX_X + P.RX[0] / 2 + P.ESC_X - P.ESC[0] / 2) / 2
-    c += span(mid - 2 * rail, mid + 2 * rail, ry0, ry1, P.DECK_Z0, P.DECK_Z1)
-    e = P.POST_T
-    c += corners(0, P.BAT_Y, P.BAT, P.POST_LEG, [(s * (P.BAT[0] / 2 - e), P.BAT_Y + v * (P.BAT[1] / 2 - e)) for s in (1, -1) for v in (1, -1)])
-    c += corners(P.RX_X, P.RX_Y, P.RX, P.POST_LEG / 2, [(P.RX_X + s * (P.RX[0] / 2 - e), P.RX_Y + P.RX[1] / 2 - e) for s in (1, -1)]
-                 + [(P.RX_X + P.RX[0] / 2 - e, P.RX_Y - P.RX[1] / 2 + e)])
-    c += corners(P.ESC_X, P.ESC_Y, P.ESC, P.POST_LEG / 2, [(P.ESC_X + s * (P.ESC[0] / 2 - e), P.ESC_Y + P.ESC[1] / 2 - e)  for s in (1, -1)], skip=((1, -1),))
-    stop = P.ESC_X + P.ESC[0] / 2 + P.GAP
-    c += span(stop, stop + e, P.ESC_Y - e, P.ESC_Y + e, P.BASE_Z1 + 0.05, P.DECK_Z1)   # stop between the ESC's bat and signal leads
-    # collars on the two standoffs locate it
-    x, y = P.STANDOFF
-    r = P.STANDOFF_R + P.GAP
-    arm = span(0, x, y - rail, y + rail, P.DECK_Z0, P.DECK_Z1) - span(0, bx - P.RAIL_W, y - 9, y + 9, 0, 99)
-    collar = rod_z(r + P.COLLAR_W, P.DECK_Z1 - 3, P.DECK_Z1, x, y)
-    c += both(arm + collar)
-    c -= both(rod_z(r, 0, 99, x, y))
+    """Printed cradle: flat frame against the clear plate, posts and pads round battery, receiver and ESC, and a curtain
+    behind the weapon motor that hides them from the open front."""
+    rw, rail = P.RAIL_W, P.RAIL_W / 2
+    bx, by0, by1 = P.outer(P.BAT, 0, 0, 1), P.outer(P.BAT, P.BAT_Y, 1, -1), P.outer(P.BAT, P.BAT_Y, 1, 1)
+    x0, x1 = P.outer(P.RX, P.RX_X, 0, -1), P.outer(P.ESC, P.ESC_X, 0, 1)
+    front, back, esc_back = P.outer(P.RX, P.RX_Y, 1, 1), P.outer(P.RX, P.RX_Y, 1, -1), P.outer(P.ESC, P.ESC_Y, 1, -1)
+    s0, s1 = P.outer(P.RX, P.RX_X, 0, 1) - P.POST_T, P.outer(P.ESC, P.ESC_X, 0, -1) + P.POST_T   # gap between receiver and ESC
+    w, y1 = P.CURTAIN_W2, P.CURTAIN_Y1
+    so, collar = P.STANDOFF, P.STANDOFF_R + P.GAP + P.COLLAR_W
+    ends = bd.Sketch() + [bd.Pos(s * so[0], so[1]) * bd.Circle(collar) for s in (1, -1)]
+    deck = rect(-bx, bx, by0, by1) - rect(rw - bx, bx - rw, by0 + rw, by1 - rw)
+    deck += rect(x0, x1, by1 - rw, front) - rect(x0 + rw, x1 - rw, by1, front - rw)
+    deck += rect(x0, x1, back, esc_back + rw) + rect(s0 - rail, s1 + rail, back, front)
+    deck += rect(x1 - rw, P.SHIELD_X1, front - rw, front) + rect(-so[0], so[0], by1 - rw, by1) + ends
+    deck += rect(-w, rw - w, front - rw, y1) + rect(w - rw, w, front - rw, y1) + rect(-w, w, y1 - P.POST_T, y1)
+    # one block between receiver and ESC; every other post stands between the leads
+    feet = [rect(s0, s1, P.RX_ESC_STOP - P.STOP_W / 2, P.RX_ESC_STOP + P.STOP_W / 2),
+            beside_x(P.RX, P.RX_X, -1, P.RX_Y), beside_x(P.ESC, P.ESC_X, 1, P.ESC_Y, P.STOP_W), beside_y(P.ESC, P.ESC_Y, 1, P.ESC_X - P.ESC_POST_X),
+            rect(P.ESC_X + P.ESC_POST_X, P.SHIELD_X1, front - P.POST_T, front), rect(-w, w, y1 - P.POST_T, y1)]
+    bat_pads = []
+    for s in (1, -1):
+        feet += [beside_x(P.BAT, 0, s, P.BAT_Y), beside_y(P.ESC, P.ESC_Y, -1, P.ESC_X + s * P.ESC_POST_X)]
+        for v in (1, -1):
+            feet += [beside_y(P.BAT, P.BAT_Y, v, s * P.BAT_POST_X), beside_y(P.RX, P.RX_Y, v, P.RX_X + s * P.RX_POST_X)]
+            bat_pads.append(bd.Pos(s * (bx - rail), P.BAT_Y + v * P.BAT_PAD_Y) * bd.Rectangle(rw, rw))
+    deck = one(bd.extrude(deck, P.DECK_T, dir=(0, 0, 1)))
+    deck = soften(deck).faces().sort_by(bd.Axis.Z)[0]
+    deck = bd.Pos(0, 0, -deck.center().Z) * deck
+    c = on_deck(feet, deck, P.BASE_Z1 + P.FOOT_GAP) + on_deck(bat_pads, deck, P.BASE_Z1 + P.BAT[2] + P.GAP)
+    c += on_deck([ends], deck, P.DECK_Z1 - P.COLLAR_H)
+    for size, x, ys in ((P.RX, P.RX_X, (front - rail, back + rail)), (P.ESC, P.ESC_X, (front - rail, esc_back + rail))):
+        c += on_deck([bd.Pos(x, y) * bd.Rectangle(rw, rw) for y in ys], deck, P.BASE_Z1 + size[2] + P.GAP)
+    # gate for the motor leads, bores for the standoffs
+    gw, gh = P.WIRE_GATE
+    gate = bd.Pos(0, y1, P.BASE_Z1) * bd.Rot(90, 0, 0) * bd.extrude(bd.RectangleRounded(2 * gw, 2 * gh, P.SOFT_R), 2 * P.POST_T, both=True)
+    c -= gate
+    c -= both(rod_z(P.STANDOFF_R + P.GAP, 0, 2 * P.DECK_Z1, *so))
     return one(c)
 
 

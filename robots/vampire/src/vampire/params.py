@@ -21,6 +21,9 @@ AXLE_Y = 8.35
 WHEEL_X0, WHEEL_W = 41.2, 6.8
 WHEEL_D = 23.6
 
+# ---- hardware
+M2_NUT_H, M2_NUT_AF = 1.6, 4.0
+
 # ---- sheet stock and bends
 WALL_T = 1.0                # aluminium
 BASE_T = 1.0                # carbon
@@ -59,12 +62,18 @@ HUB_R = WHEEL_D / 2 - TYRE_T
 RIM_T, BOSS_R, WEB_T = 1.5, 4.0, 1.6
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
 
-# ---- gearmotor bracket (the usual moulded micro metal one: two ears, 18 mm apart)
+# ---- prints
+NOTCH_TURN = 30.0           # degrees: a fold this sharp is a corner
+SOFT_R = 1.05               # every inside corner of a print
+
+# ---- gearmotor bracket: gearbox screwed by its face to the cheek, an arch over it, an ear with a nut at each end
 BR_X1 = 38.1                # outboard face
 CHEEK_T = 1.3
 BR_WALL = 0.95
 BR_H = 12.4
-EAR_PITCH, EAR_T, EAR_R = 18.0, 3.0, 3.5
+BR_AIR = SOFT_R + EPS       # room round the gearbox for the rounded inside corners
+EAR_T, EAR_R = 3.0, 3.5
+EAR_PITCH = 2 * (GB_W / 2 + BR_AIR + BR_WALL + SOFT_R + EPS + M2_NUT_AF / 2)
 MOTOR_X = BR_X1 - CHEEK_T - GB_FACE - EPS
 BR_X0 = MOTOR_X + GB_FACE - GB_L - FIT
 FACE_SCREW, FACE_CLEAR = 4.5, 1.8   # M1.6 screws into the gearbox face, either side of the shaft
@@ -82,7 +91,7 @@ PLATE_GAP = 0.4
 NOTCH_Y0, NOTCH_X, BLOCK_Y = -1.6, 39.0, 11.4
 LEG_X0, LEG_X1, LEG_Y = 17.8, 27.7, 17.9
 LEG_DEG, LEG_END_Z = 75.0, 4.4 - 1.8 + BASE_Z1
-MOTOR_EDGE = (12.0, 10.0)   # plate edge behind the motor
+MOTOR_EDGE = (12.0, 9.8)   # plate edge behind the motor
 
 # ---- weapon
 WMOTOR_ID = "emax_eco2207_1900kv"
@@ -99,6 +108,7 @@ BAR_SCREW = 3.3                             # half side of the four-screw square
 LOCATE_U, LOCATE_R = 6.0, 1.6
 STUB_R = 1.5                # shaft end seen in the bar
 SHAFT_ID = 3.4
+SHAFT_AIR = 1.1             # carbon clear of the turning shaft
 SHIM_R = 8.5
 ANGLES = {"aws71": 118.0, "aws74": 84.0, "aws76": 109.7}   # long arm in each photo, degrees from +X
 
@@ -111,7 +121,8 @@ RX = (23.0, 16.0, 5.0)
 RX_X, RX_Y = -12.5, -7.5
 ESC_ID = "bbb_ant_esc"
 ESC = (22.0, 11.0, 4.0)
-ESC_X, ESC_Y = 13.5, -8.0
+ESC_X = 13.5
+ESC_Y = RX_Y + RX[1] / 2 - ESC[1] / 2     # front edges in line
 LEAD_Z = BASE_Z1 + 2.0       # ESC leads run at its mid height
 SWITCH_ID = "switch_bbb_ant_rvrn2"
 SW_X, SW_Y = 24.2, -24.8
@@ -119,18 +130,27 @@ SW_FACE, SW_HOLE, SW_FLANGE_T = 2.25, 7.5, 0.5
 SW_Z = BASE_Z1 + SW_FACE
 LEVER = (7.0, 4.2)          # slot in the carbon
 
-# ---- printed cradle: a frame under the clear plate with corner posts round the electronics
+# ---- printed cradle: a frame under the clear plate; posts reach the carbon round each part, pads sit above it
 DECK_T = 1.2
 DECK_Z1 = PLATE_Z0 - 0.1
 DECK_Z0 = DECK_Z1 - DECK_T
-POST_T, POST_LEG = 1.2, 4.0
+POST_T, POST_W, STOP_W = 1.2, 3.0, 2.2      # posts beside a part: thickness, width; narrow stops between two leads
 RAIL_W = 3.0
-COLLAR_W = 1.4
+COLLAR_W, COLLAR_H = 1.4, 3.0
+FOOT_GAP = 0.05             # posts above the carbon
+STEP = POST_T + GAP         # outer face of a post from its part
+BAT_POST_X = 12.0           # posts either side of the battery's plug
+BAT_PAD_Y = 6.0
+RX_POST_X = 7.5
+ESC_POST_X = 6.0
+RX_ESC_STOP = RX_Y - 0.4    # between the weapon signal lead and the motor leads
+SHIELD_X1 = 28.4            # the ESC's front post runs on to here and hides it from the wheel opening
+CURTAIN_Y1, CURTAIN_W2 = MOTOR_EDGE[1] - 0.2, 11.0   # wall behind the weapon motor: no straight view of the electronics
+WIRE_GATE = (5.0, 4.5)      # half width and height of its opening for the three motor leads
 
 # ---- fasteners
 STANDOFF_R = 2.9
 M2_CLEAR, M3_CLEAR, M3_TAP = 2.2, 3.2, 2.5
-M2_NUT_H = 1.6
 
 
 def unit(p, q):
@@ -146,3 +166,8 @@ def inward(p, q):
 
 HOLES = {FRONT_NUT: M2_CLEAR, STANDOFF: M3_CLEAR}   # screws through the wall's feet and the carbon
 CREASE_FLAT = 2.0           # the front facet stays full height this far past the crease
+
+
+def outer(size, centre, axis, side):
+    """Outer face of a post on that side of a boxed part."""
+    return centre + side * (size[axis] / 2 + STEP)

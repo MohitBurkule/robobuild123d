@@ -69,8 +69,8 @@ made("base", "structure", "cf_plate", "laser", color=CARBON, label="1 mm carbon 
 made("wall", "structure", "aluminium", "sheet_bent", color=ALU, label="1 mm aluminium wall, one strip with six creases and four feet")
 made("plate", "structure", "pc", "sheet_bent", color=CLEAR, serviceable=True, label="1 mm clear polycarbonate top with two folded legs")
 made("cradle", "structure", "petg", "fdm", solid_fraction=1.0, print_orientation="-z", color=BLACK,
-     label="printed frame under the clear top: corner posts and pads hold battery, receiver and ESC")
-join("cradle", "base", "interlock", "corner posts stand on the carbon with 0.05 mm play and the screwed clear plate closes the top", mechanical_key=True)
+     label="printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front")
+join("cradle", "base", "interlock", "posts stand on the carbon with 0.05 mm play and the screwed clear plate closes the top", mechanical_key=True)
 join("cradle", "plate", "interlock", "the frame lies flat under the clear plate, which two M3 screws pull down on the standoffs", mechanical_key=True)
 for s, sx in SIDES:
     x, y = sx * P.STANDOFF[0], P.STANDOFF[1]
@@ -87,11 +87,12 @@ for s, sx in SIDES:
 for s, sx in SIDES:
     m, br, h, w = f"motor_{s}", f"bracket_{s}", f"hub_{s}", f"wheel_{s}"
     cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], rotates_with="fixed")
-    made(br, "structure", "nylon", "fdm", solid_fraction=1.0, print_orientation="+z", color=BLACK, label="micro metal gearmotor bracket, two nuts on its ears")
-    join(m, br, "screw", "two M1.6 screws through the bracket's cheek into the gearbox face; the arch over the gearbox takes the drive torque")
+    made(br, "structure", "nylon", "fdm", solid_fraction=1.0, print_orientation="+z", color=BLACK, label="gearmotor bracket, two nuts on its ears")
+    join(m, br, "screw", "two M1.6 screws through the bracket's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor")
     for i, sy in enumerate((1, -1)):
         screw(f"scr_face_{s}{i}", "M1.6", 3, [sx * P.BR_X1, P.AXLE_Y + sy * P.FACE_SCREW, P.AXLE_Z], [-sx, 0, 0], [br], m, P.CHEEK_T, "cap",
               later=[f"hub_{s}", f"wheel_{s}", "wall"])
+        fasteners[-1]["reason"] = "face mount: the screws clamp the gearbox face to the cheek; the arch beside it has 1 mm of air and carries nothing"
     for e, sy in (("f", 1), ("b", -1)):
         x, y = sx * P.EAR_X, P.AXLE_Y + sy * P.EAR_PITCH / 2
         nut(f"nut_br_{s}{e}", x, y, P.BASE_Z1 + P.EAR_T, br)
@@ -107,36 +108,36 @@ for s, sx in SIDES:
 
 # ------------------------------------------------------------------------------------------------ weapon
 SPIN = {"parent": "bar", "rotates_with": "bar"}
-cots("weapon_motor", "weapon_motor", P.WMOTOR_ID + "__fixed", [0, P.MOTOR_Y, P.WMOTOR_Z], [0, -90, 0], rotates_with="fixed", exposed=True,
+cots("weapon_motor_stator", "weapon_motor", P.WMOTOR_ID + "__fixed", [0, P.MOTOR_Y, P.WMOTOR_Z], [0, -90, 0], rotates_with="fixed", exposed=True,
      exposed_reason="the real robot's outrunner stands in the open front (all three photos)", label="22xx outrunner, 4 x M3 up through the carbon")
 for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-    screw(f"scr_wm_{i}", "M3", 4, [a * P.WMOTOR_HOLE, P.MOTOR_Y + b * P.WMOTOR_HOLE, P.BASE_Z0], UP, ["base"], "weapon_motor", P.BASE_T)
+    screw(f"scr_wm_{i}", "M3", 4, [a * P.WMOTOR_HOLE, P.MOTOR_Y + b * P.WMOTOR_HOLE, P.BASE_Z0], UP, ["base"], "weapon_motor_stator", P.BASE_T)
 made("bar", "weapon", "titanium", "laser", at=[0, P.MOTOR_Y, P.BAR_Z], color=STEEL, rotates_with="bar",
      joint={"kind": "revolute", "axis": [0.0, 0.0, 1.0], "pivot": r3([0, P.MOTOR_Y, P.BAR_Z]), "min": 0, "max": 360, "default": P.ANGLES["aws71"]},
-     weapon={"kind": "bar", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
+     weapon={"kind": "bar", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
              "supported_both_ends": False, "teeth": 1},
      label="2 mm grade 5 titanium bar: one long striking arm, short paddle as counterweight")
-cots("weapon_bell", "other", P.WMOTOR_ID + "__bell", [0, 0, P.WMOTOR_Z - P.BAR_Z], [0, -90, 0], exposed=True, **SPIN,
+cots("weapon_motor_can", "other", P.WMOTOR_ID + "__bell", [0, 0, P.WMOTOR_Z - P.BAR_Z], [0, -90, 0], exposed=True, **SPIN, role="rotor",
      exposed_reason="the real robot's bell is in the open (all three photos)", label="outrunner bell, drilled and tapped 4 x M2 for the bar")
 made("shim", "other", "brass", "laser", at=[0, 0, -P.SHIM_T], color=STEEL, **SPIN, label="0.3 mm brass shim: keeps the bar screws out of the windings")
-made("shaft", "shaft", "steel", "turned", at=O, color=STEEL, **SPIN, shaft_of="weapon_bell", secondary_ops=["drilled"],
+made("shaft", "shaft", "steel", "turned", at=O, color=STEEL, **SPIN, shaft_of="weapon_motor_can", secondary_ops=["drilled"],
      label="the motor's own hollow 5 mm shaft, cut flush with the bar")
 for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-    screw(f"scr_bar_{i}", "M2", 4, on_bar(a * P.BAR_SCREW, b * P.BAR_SCREW, P.ANGLES["aws71"]), DOWN, ["bar", "shim"], "weapon_bell", P.BAR_T + P.SHIM_T, "cap")
-join("bar", "weapon_bell", "screw", "four M2 cap screws through bar and shim into the tapped bell cap, as in the photos")
+    screw(f"scr_bar_{i}", "M2", 4, on_bar(a * P.BAR_SCREW, b * P.BAR_SCREW, P.ANGLES["aws71"]), DOWN, ["bar", "shim"], "weapon_motor_can", P.BAR_T + P.SHIM_T, "cap")
+join("bar", "weapon_motor_can", "screw", "four M2 cap screws through bar and shim into the tapped bell cap, as in the photos")
 join("bar", "shaft", "shaft", "the bar's centre hole pilots on the motor shaft; the four screws carry the torque")
-join("shaft", "weapon_bell", "press_fit", "the motor maker presses the shaft into the bell; it runs in the stator's two bearings", interference_mm=0.05, mechanical_key=True)
-join("shaft", "weapon_motor", "shaft", "motor shaft runs in the outrunner's own two bearings inside the stator")
+join("shaft", "weapon_motor_can", "press_fit", "the motor maker presses the shaft into the bell; it runs in the stator's two bearings", interference_mm=0.05, mechanical_key=True)
+join("shaft", "weapon_motor_stator", "shaft", "motor shaft runs in the outrunner's own two bearings inside the stator")
 
 # ------------------------------------------------------------------------------------------------ electronics
 cots("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.BASE_Z1 + P.BAT[2] / 2], retained="pocket",
-     retained_reason="four corner posts, carbon below, four pads of the screwed cradle above")
+     retained_reason="posts on all four sides, carbon below, four pads of the screwed cradle above")
 cots("rx_esc", "esc", P.RX_ID, [P.RX_X, P.RX_Y, P.BASE_Z1 + P.RX[2] / 2], retained="pocket",
-     retained_reason="four corner posts and pads of the cradle")
+     retained_reason="posts of the cradle on all four sides, pads above")
 cots("weapon_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.BASE_Z1 + P.ESC[2] / 2], [0, 0, 180], retained="pocket",
-     retained_reason="four corner posts and pads of the cradle")
+     retained_reason="posts of the cradle on all four sides, pads above")
 for a in ("battery", "rx_esc", "weapon_esc"):
-    join(a, "cradle", "interlock", "corner posts locate it in X and Y, pads 0.15 mm above it stop it lifting", mechanical_key=True)
+    join(a, "cradle", "interlock", "posts locate it in X and Y, pads 0.15 mm above it stop it lifting", mechanical_key=True)
     join(a, "base", "interlock", "lies flat on the carbon plate, which carries its weight and every landing load", mechanical_key=True)
 cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
      off_dir=[0, -1, 0], retained="screws")
@@ -157,8 +158,8 @@ wire("w_sw_rx", "switch.out", "rx_esc.bat", "power", 24)
 wire("w_rx_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_rx_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 wire("w_rx_wesc", "rx_esc.wpn", "weapon_esc.rx", "signal", 28)
-wire("w_wesc_m", "weapon_esc.motor", "weapon_motor.phases", "power", 22,
-     via=[[P.ESC_X - P.ESC[0] / 2 - 1.7, P.ESC_Y, P.LEAD_Z], [0, P.ESC_Y + P.ESC[1], P.LEAD_Z]])
+wire("w_wesc_m", "weapon_esc.motor", "weapon_motor_stator.phases", "power", 22,
+     via=[[P.ESC_X - P.ESC[0] / 2 - 1.7, P.ESC_Y, P.LEAD_Z], [0, P.CURTAIN_Y1 - 2 * P.POST_T, P.LEAD_Z]])
 
 REF = {k: {"image": f"reference/vampire.{k}.webp", "mask": f"reference/vampire.{k}_mask.png", "view": "iso", "approximate": True} for k in P.ANGLES}
 spec = {
