@@ -4,6 +4,7 @@ import functools
 import math
 
 import build123d as bd
+from OCP.ShapeFix import ShapeFix_Shape, ShapeFix_Wireframe
 from scipy.spatial import ConvexHull
 
 from . import params as P
@@ -52,9 +53,12 @@ def skin(*sections):
 
 
 def pit(r, depth, at, axis):
-    """Blind bore from `at` along `axis`, `depth` of full diameter with a ball end."""
-    plane = bd.Plane(origin=at, z_dir=axis)
-    return plane * (bd.Pos(0, 0, (depth - P.EPS) / 2) * bd.Cylinder(r, depth + P.EPS)) + plane * (bd.Pos(0, 0, depth) * bd.Sphere(r))
+    """Blind bore from `at` along `axis`, `depth` of full diameter with a shallow domed end."""
+    cap = P.PIT_CAP * r
+    dome = (r * r + cap * cap) / (2 * cap)
+    pin = bd.make_face(bd.Line((0, -P.EPS), (r, -P.EPS)) + bd.Line((r, -P.EPS), (r, depth))
+                       + bd.RadiusArc((r, depth), (0, depth + cap), -dome) + bd.Line((0, depth + cap), (0, -P.EPS)))
+    return bd.Plane(origin=at, z_dir=axis) * bd.Rot(90, 0, 0) * bd.revolve(pin, bd.Axis.Y)
 
 
 def one(shape):
@@ -91,19 +95,34 @@ def rounded(body, edges, r):
         new = body.fillet(r, edges)
     except Exception:  # noqa: BLE001
         return None
-    return new if new.is_valid and len(new.solids()) == 1 else None
+    return new if new.is_valid and new.is_manifold and len(new.solids()) == 1 else None
 
 
-def carved(body, tool):
-    """body - tool, or None where the kernel's answer does not add up: what is gone must be what the two share."""
-    shared = body & tool
-    share = shared.volume if shared else 0.0
-    pieces = sorted((body - tool).solids(), key=lambda s: s.volume)
-    if not pieces or not pieces[-1].is_valid:
+def carved(body, tools):
+    """body minus the cutters, or None where the kernel's answer does not add up."""
+    pieces = sorted(body.cut(*tools).solids(), key=lambda s: s.volume)
+    if not pieces or not (pieces[-1].is_valid and pieces[-1].is_manifold):
         return None
-    gone = body.volume - pieces[-1].volume
-    crumbs = sum(s.volume for s in pieces[:-1])
-    return pieces[-1] if 0 < share < tool.volume and abs(gone - crumbs - share) < TINY and crumbs < 1 else None
+    crumbs = sum(s.volume for s in pieces[:-1])      # splinters left between two grooves
+    gone = body.volume - pieces[-1].volume - crumbs
+    return pieces[-1] if 0 < gone < sum(t.volume for t in tools) and crumbs < 1 else None
+
+
+def tidy(body):
+    """Merge away the hair-short edges left where cutters nearly touch."""
+    for reach in (0.05, 0.03, 0.02):
+        wires = ShapeFix_Wireframe(body.wrapped)
+        wires.SetPrecision(reach)
+        wires.SetMaxTolerance(reach)
+        wires.ModeDropSmallEdges = True
+        wires.FixSmallEdges()
+        wires.FixWireGaps()
+        fix = ShapeFix_Shape(wires.Shape())
+        fix.Perform()
+        solids = bd.Compound(fix.Shape()).solids()
+        if len(solids) == 1 and solids[0].is_valid and solids[0].is_manifold and abs(solids[0].volume - body.volume) < 1:
+            return solids[0]
+    return body
 
 
 def soften(body, loads, tight=(), r=P.NOTCH_R):
@@ -128,36 +147,68 @@ def soften(body, loads, tight=(), r=P.NOTCH_R):
             grooves.append(edges[0])
         elif edges:
             REFUSED.append(edges[0])
-    for e in grooves:
-        for nudge in (1.0, 1.02, 0.98, 1.05):      # the kernel sometimes trips over a tangent touch: try a hair wider or narrower
-            tool = relief(body, e, P.GROOVE_R * nudge)
-            if tool is None:
-                break
-            new = carved(best, tool)
-            if new is not None:
-                best = new
-                break
-        else:
-            REFUSED.append(e)
+    queue = [relief(body, grooves, P.GROOVE_R)]
+    while queue:
+        tools = queue.pop(0)
+        new = carved(best, tools) if tools else None
+        if new is not None:
+            best = new
+        elif len(tools) > 1:
+            queue[:0] = [tools[:len(tools) // 2], tools[len(tools) // 2:]]
+        elif tools:
+            REFUSED.append(tools[0])
     return one(best)
 
 
-def relief(body, edge, r):
-    """Ball-ended groove along a sharp corner, sunk RELIEF deep into both walls."""
-    t = edge.tangent_at(0)
-    out, half_angle = corner(edge, [f for f in body.faces() if any(edge.is_same(x) for x in f.edges())])
-    a = edge.position_at(0) + out * ((r - P.RELIEF) / math.sin(half_angle))
-    ends = []
-    for s, end in ((1, edge.position_at(0)), (-1, edge.position_at(1))):
-        walled = body.is_inside(end - t * s * P.FIT + out * P.EPS)
-        ends.append(r - P.RELIEF if walled else 0.0)
-    run = edge.length - sum(ends)
-    if run < P.EPS:
-        return None
-    pin = bd.make_face(bd.Line((0, -r), (0, run + r)) + bd.Line((r, 0), (r, run))
-                       + bd.RadiusArc((0, -r), (r, 0), -r) + bd.RadiusArc((r, run), (0, run + r), -r))
-    body = bd.revolve(pin, bd.Axis.Y)
-    return bd.Plane(origin=a + t * ends[0], x_dir=out, z_dir=out.cross(t)) * body
+def relief(body, edges, r):
+    """Cutters for grooves along sharp corners, sunk RELIEF deep into both walls: a straight bar per run and a ball at
+    each end. The balls are a hair bigger than the bars, so no two cutters share a surface."""
+    deep = r - P.RELIEF
+    runs, balls = [], []
+    faces = body.faces()
+    for e in edges:
+        t = e.tangent_at(0)
+        out, half_angle = corner(e, [f for f in faces if any(e.is_same(x) for x in f.edges())])
+        aside = out * min(deep / math.sin(half_angle), P.BITE * r)
+        ends = []
+        for s, tip in ((1, e.position_at(0)), (-1, e.position_at(1))):
+            walled = body.is_inside(tip - t * s * P.FIT + out * P.EPS)
+            ends.append(tip + aside + t * s * (deep if walled else 0.0))
+        balls += ends
+        if (ends[1] - ends[0]).dot(t) > P.FIT:
+            runs.append(ends)
+    runs = joined(runs)
+    apart = []
+    for c in balls:
+        if all((c - o).length > P.FIT for o in apart) and not any(midway(c, *run) for run in runs):
+            apart.append(c)
+    return [bd.Solid.make_cylinder(r, (b - a).length, bd.Plane(origin=a, z_dir=b - a)) for a, b in runs] + \
+        [bd.Pos(*c) * bd.Sphere(r * (1 + P.BALL_MORE * (1 + k % 3 / 2))) for k, c in enumerate(apart)]
+
+
+def midway(c, a, b):
+    """Point c lies on the run from a to b, away from its ends."""
+    t = (b - a).normalized()
+    s = (c - a).dot(t)
+    return P.FIT < s < (b - a).length - P.FIT and (c - a - t * s).length < P.FIT
+
+
+def joined(runs):
+    """Runs on one line that touch become one run."""
+    out = []
+    for a, b in runs:
+        for run in out:
+            t = (run[1] - run[0]).normalized()
+            lo, hi = sorted(((a - run[0]).dot(t), (b - run[0]).dot(t)))
+            off = max(((q - run[0]) - t * (q - run[0]).dot(t)).length for q in (a, b))
+            if off < TINY and lo < (run[1] - run[0]).length + P.FIT and hi > -P.FIT:
+                a0 = run[0]
+                run[1] = a0 + t * max(hi, (run[1] - a0).length)
+                run[0] = a0 + t * min(lo, 0.0)
+                break
+        else:
+            out.append([a, b])
+    return out
 
 
 REFUSED = []
@@ -211,7 +262,8 @@ def rail():
 
 
 def upright(x0, web_out, head_out, ear_r=P.EAR_R):
-    pts = [P.UP_TOE, P.UP_KNEE, P.UP_NECK, (P.AXIS_Y, P.AXIS_Z), (P.AXIS_Y - P.HEAD_R / 2, P.AXIS_Z + P.HEAD_R * math.cos(math.radians(30))),
+    inside = P.HEAD_R - P.GAP          # the web ends inside the round head, so the two clearly cross
+    pts = [P.UP_TOE, P.UP_KNEE, P.UP_NECK, P.UP_THROAT, (P.AXIS_Y, P.AXIS_Z), (P.AXIS_Y - inside / 2, P.AXIS_Z + inside * math.cos(math.radians(30))),
            P.UP_BACK, P.UP_HEEL, (P.UP_HEEL[0], P.UP_TOE[1])]
     web = side(pts, x0, web_out)
     ear_foot = side([(P.EAR[0], P.EAR[1] + P.EAR_R), (P.EAR[0] + P.HEAD_R, P.EAR[1] + P.EAR_R), P.UP_BACK, (P.EAR[0] - P.EAR_R, P.EAR[1])], x0, web_out)
@@ -232,7 +284,7 @@ def lugs():
 
 def fork_boss():
     """Solid nose block: fork inserts from the side, front lid insert from above."""
-    x0 = P.FORK_FACE - P.INSERT_L - P.INSERT_R - P.INSERT_WALL
+    x0 = P.SW_X + P.SW_L / 2 + P.GAP + P.WALL        # flush with the end of the switch pocket
     return span(x0, P.FORK_FACE, P.FIN_Y1 + P.WALL - P.EPS, P.FRONT_Y, P.DECK_Z - P.EPS, P.LID_Z0) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
 
 
@@ -243,14 +295,13 @@ def lid_points(key):
 def columns(key):
     """Lid screw bosses: rear ear and inboard; the front one is in the nose block."""
     _, (rx, ry), (ix, iy) = lid_points(key)
-    b, low = P.BOSS, P.LID_Z0 - P.LID_SCREW_L - P.WALL
+    b, c, low = P.BOSS, P.INSERT_R + P.INSERT_WALL, P.LID_Z0 - P.LID_SCREW_L - P.WALL
     rear = rod_z(b, P.BELLY_Z, P.LID_Z0, rx, ry) + span(rx - b, rx + b, ry, P.REAR_Y + P.WALL / 2, P.BELLY_Z, P.LID_Z0)
-    rear_face = iy - P.INSERT_R - P.INSERT_WALL       # flat, wires pass behind it
+    rear_face = iy - c       # flat, wires pass behind it
     if key == "r":
-        inner = span(P.POST_X1 - P.EPS, ix + b, rear_face, iy + b, P.DECK_Z, P.LID_Z0)
+        inner = span(P.FLAP_X1, ix + c, rear_face, iy + b, P.DECK_Z, P.LID_Z0)
     else:
-        c = P.INSERT_R + P.INSERT_WALL
-        inner = rod_z(c, low, P.LID_Z0, ix, iy) + span(P.STRIP_X, ix, P.FLAP_Y - P.WALL, iy + c, low, P.LID_Z0) + span(ix - c, ix + c, iy, iy + b, low, P.LID_Z0)
+        inner = span(P.X0_R, ix + c, P.FLAP_Y - P.WALL, P.UP_NECK[0], low, P.LID_Z0) & gusset(P.BELLY_Z, P.LID_Z0)     # fills up to the front wall
     return rear + inner
 
 
@@ -315,7 +366,7 @@ def box_gap(lower):
     y0 = P.BOX_Y0 - P.EPS
     seam = P.SEAM if lower else 0.0
     return span(0, P.BAT_HX + seam, y0, P.BOX_Y1 + P.FIT, z0, z1) + span(0, P.BAT_HX + P.SEAM, y0, P.BOX_Y0 + P.WALL + P.FIT, z0, z1) + \
-        span(P.FLAP_X0 - P.FIT, P.FLAP_X1, P.BOX_Y1 - P.WALL / 2 - P.FIT, P.FLAP_Y + P.FIT, f0, f1)
+        span(P.STRIP_X, P.FLAP_X1, P.BOX_Y1 - P.WALL / 2 - P.FIT, P.FLAP_Y + P.FIT, f0, f1)
 
 
 def web_foot(gap):
@@ -324,13 +375,17 @@ def web_foot(gap):
 
 
 def flap_posts(lower):
-    """Insert posts the other half's flange screws into: hung from the slot wall, faced by the flange."""
-    z0, z1 = (P.ROOF_Z0 - P.FIT / 3 - P.LID_SCREW_L - P.WALL, P.ROOF_Z0 - P.FIT / 3) if lower else \
-        (P.BELLY_Z + P.FLAP_T + P.FIT / 3, P.BELLY_Z + P.FLAP_T + P.LID_SCREW_L + P.WALL)
+    """Insert posts the other half's flange screws into, held by the upright and faced by the flange."""
+    tall = P.INSERT_L + P.PIT_CAP * P.INSERT_R + P.INSERT_WALL
+    seat = P.ROOF_Z0 - P.FIT / 3 if lower else P.BELLY_Z + P.FLAP_T + P.FIT / 3
+    z0, z1 = (seat - tall, seat) if lower else (seat, seat + tall)
     y0, y1 = P.BOX_Y1 + P.FIT, P.FLAP_Y
-    post = span(P.X0_R + P.EPS, P.POST_X1, y0, y1, z0, z1)
+    if lower:
+        post = span(P.X0_R + P.EPS, P.FLAP_X1, y0, y1, z0, z1)
+    else:                       # a groove outboard still leaves a full wall round the inserts
+        post = span(P.X0_R + P.EPS, P.FLAP_X1 + P.RELIEF, y0, y1, z0, z1) + span(P.FLAP_X1 + P.FIT, P.POST_X1, y0, y1, P.DECK_Z - P.EPS, P.POST_FOOT_Z)
     for x, y in P.FLAP_SCREWS:
-        post -= rod_z(P.INSERT_R, z0 + P.WALL if lower else z0 - P.EPS, z1 + P.EPS if lower else z1 - P.WALL, x, y)
+        post -= pit(P.INSERT_R, P.INSERT_L, (x, y, seat), (0, 0, -1 if lower else 1))
     return post
 
 
@@ -415,7 +470,7 @@ def half(key):
     body -= bore(key, head)
     if not lower:
         for s in (1, -1):
-            body -= rod_z(P.M2_TAP / 2, 0, P.SW_SEAT + P.SWITCH_SCREW_L, P.SW_X + s * P.SW_HOLE, P.SW_Y)
+            body -= pit(P.M2_TAP / 2, P.SWITCH_SCREW_L, (P.SW_X + s * P.SW_HOLE, P.SW_Y, P.SW_SEAT), (0, 0, 1))
     # wheel shaft drops in from the top
     x_in, x_out = P.WHEEL_FACE - 2 * P.WALL, P.WHEEL_FACE + P.EPS
     body -= rod_x(P.SLOT_HW, x_in, x_out, P.AXLE_Y, P.AXLE_Z)
@@ -427,7 +482,7 @@ def half(key):
     for x in P.LUG_X:
         body -= rod_x(P.LUG_HOLE, x - P.LUG_T, x + P.LUG_T, P.LUG_Y, P.LUG_Z)
     body -= rod_x(P.PIN_R, 0, 2 * P.STRIP_X, *P.EAR)
-    return one(body)
+    return tidy(one(body))
 
 
 def bore(key, head):
@@ -560,7 +615,7 @@ def tyre():
 
 
 def mirrored(fn, *a):
-    return lambda: one(flip(fn(*a)))
+    return lambda: flip(fn(*a)).solids()[0]
 
 
 PARTS = {
