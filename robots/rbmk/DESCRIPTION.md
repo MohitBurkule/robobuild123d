@@ -1,5 +1,11 @@
 # RBMK: full reference description (rebuild-from-text)
 
+> **Measured sizes win over this text.** The numbers below were read off one photo by eye. The camera solve in
+> `pose/landmark_fit.py` (all three photos, 8 px rms of 1300) replaces them: box 53 wide at the floor and 46 at the lid, 53 long,
+> 13.6 high with sloped side walls; wings folded 14 deg; T-bars 59.4 long, 22 across the T; rear plate upright, 28.7 high.
+> The user confirmed the blue rollers are passive and there are no drive wheels. aws76 is taken from the robot's front right
+> (azimuth 39, elevation 23), not front left.
+
 ## Sources
 
 All three photos are in `robots/rbmk/reference/`.
@@ -8,7 +14,7 @@ All three photos are in `robots/rbmk/reference/`.
 |---|---|---|---|
 | `rbmk.aws71.webp` | front-right three-quarter | about 35 deg up | 2938 x 1761 px, the most detailed |
 | `rbmk.aws74.webp` | straight front | about 20-25 deg up | 1678 x 721 px |
-| `rbmk.aws76.webp` | front-left three-quarter | about 40-45 deg up | 1330 x 886 px |
+| `rbmk.aws76.webp` | front-right three-quarter | 23 deg up (solved) | 1330 x 886 px |
 
 - All three photos have the background cut out. The green halo on every edge comes from the masking and colour cast, not paint.
 - It is the same machine in all three. Only the angles of the two spinning bars differ between photos.

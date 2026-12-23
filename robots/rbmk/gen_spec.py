@@ -81,7 +81,7 @@ REAR_SHOULDER, REAR_TOP, REAR_TIP_HALF = 21.2, 28.7, 4.2
 MOTOR_U, MOTOR_Y = 11.25, 22.5          # motor axis on the wing
 BAR_T, T_REACH, T_HALF, T_DEPTH, TAIL = 2.5, 24.4, 11.0, 6.0, 35.0
 BAR_YAW = 94.0                         # rest direction of the T end in the wing plane, from outboard toward the front
-ROLLER_R, ROLLER_Y, ROLLER_Z = 6.5, 47.5, 7.1           # the rollers hang clear of the floor, the robot stands on its wings
+ROLLER_R, ROLLER_Y, ROLLER_Z = 6.3, 45.5, 7.2           # the rollers hang clear of the floor, the robot stands on its wings
 
 # ------------------------------------------------------------------ inside dimensions
 WALL, FLOOR = 1.6, 1.2                 # front and rear wall, floor (the side walls slope: 1.3 at the lid, thicker below)
@@ -297,7 +297,7 @@ DIV0 = 0.5                                                # divider inner face o
 br = 1.0                                                  # bracket inside bend radius
 fy = Y_FRONT + SHEET
 prof = [(fy + br, 6.0), (fy + br, 17.0), (Y_FRONT + 8, 17.0), (ROLLER_Y + 1, axle_z + 6.6), (ROLLER_Y + 5.5, axle_z + 2),
-        (ROLLER_Y + 5.5, axle_z - 5.5), (ROLLER_Y - 1, axle_z - 4.5)]
+        (ROLLER_Y + 5.5, axle_z - 4), (ROLLER_Y + 3, axle_z - 6), (ROLLER_Y - 1, axle_z - 4.5)]
 divider = prism(prof, SHEET, (DIV0 + SHEET / 2, 0, 0), YZ)
 bx, by = DIV0 + SHEET + br, fy + br
 bend_ring = cut(cyl(br + SHEET, 11.0, (bx, by, 11.5)), cyl(br, 12, (bx, by, 11.5)))
@@ -305,7 +305,7 @@ bend_b = {"type": "intersect", "items": [bend_ring, box(DIV0, bx, Y_FRONT, by, 6
 face_plate = box(bx, 14.0, Y_FRONT, fy, 6.0, 17.0)
 bracket_shape = cut(union(face_plate, bend_b, divider), cyl(1.5, 6, (DIV0, ROLLER_Y, axle_z), ALONG_X),
                     *[cyl(CLEAR, 4, (x, Y_FRONT, z), ALONG_Y) for x, z in FRONT_SCREWS])
-D_X = 14.0
+D_X = 13.0
 d_prof = [(ROLLER_Y - 11, axle_z + 2), (ROLLER_Y - 9.5, axle_z + 6.5), (ROLLER_Y - 3, axle_z + 7), (ROLLER_Y + 3.5, axle_z + 5),
           (ROLLER_Y + 5.5, axle_z), (ROLLER_Y + 4, axle_z - 4.5), (ROLLER_Y, axle_z - 6.4), (ROLLER_Y - 6, axle_z - 5), (ROLLER_Y - 8, axle_z - 2)]
 d_shape = cut(prism(d_prof, SHEET, (D_X + SHEET / 2, 0, 0), YZ), cyl(1.5, 4, (D_X, ROLLER_Y, axle_z), ALONG_X))
@@ -337,7 +337,7 @@ part("chassis", "structure", material="nylon", process="fdm", print_orientation=
      label="box body (printed here; the real robot's box is folded aluminium)")
 part("base_plate", "plate", material="aluminium", process="sheet_bent", shape=base_shape, color=ALU,
      label=f"1 mm aluminium base: motor wings folded down {WING_DEG:g} deg, rear plate folded up 90 deg")
-part("lid", "plate", material="pc", process="laser", shape=lid_shape, color="#d4e6ea", label="1 mm clear polycarbonate lid")
+part("lid", "plate", material="pc", process="laser", shape=lid_shape, color="#d4e6ea", label=f"{LID:g} mm clear polycarbonate lid")
 part("holddown", "other", material="tpu", process="fdm", print_orientation="-z", shape=clamp_shape, color="#d9dde0", solid_fraction=0.5,
      label="TPU web clamped under the lid: presses on the battery, receiver and ESC stack")
 

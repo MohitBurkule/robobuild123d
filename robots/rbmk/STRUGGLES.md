@@ -11,3 +11,13 @@ RBMK has NO wheels and NO legs. It moves only by the gyroscopic effect and vibra
 3. Fight sim: no model where translation comes from spinner speed difference and floor friction on skids; the robot is simulated as a static box with weapons.
 4. Wanted check instead: with both spinners at speed, net yaw torque from the speed difference must exceed skid friction torque; and the robot must still be controllable when one weapon stalls.
 5. Two weapons: the kit takes one `weapon`; the second is a hand-added part. Wanted: `weapons: [...]`.
+
+## Rebuild from solved cameras (2026-12-23)
+The kit draft (pentagon box, two wheels) was thrown away: `gen_spec.py` and `tub.py` build the robot from the sizes in `pose/`.
+
+- Eyeballed sizes were up to 20 % off, because the photos are taken 164-300 mm away. Landmarks in three photos, one shared robot and
+  a pinhole camera each settled the sizes in one go. Overlay the CAD with `pose/landmark_fit.py --score` after each change.
+- The bars spin freely, so they sit at different angles in each photo. No single rest pose can match all three outlines.
+- Known differences from the photos: bar 1.5 mm higher (catalogue BE1806 is taller than the motor in the photos), wings 3.6 mm
+  wider (the motor screw heads must stay clear of the floor), motors 2.5 mm further out (bell clearance to the sloped wall).
+- Edge-by-edge fillets on the tub gave open shells. Filleting the cavity outline in 2D and extruding it is fast and valid.
