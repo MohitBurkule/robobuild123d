@@ -1,0 +1,46 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 2,
+ "weapon": {
+  "kind": "disc",
+  "axis": "x",
+  "teeth": 2
+ },
+ "photos": [
+  "smashie_1.aws74.webp",
+  "smashie_1.aws76.webp"
+ ],
+ "crop": {
+  "smashie_1.aws73.webp": [
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "smashie_1.aws74.webp": [
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "smashie_1.aws76.webp": [
+   0.5,
+   0,
+   1,
+   1
+  ]
+ },
+ "view": {
+  "smashie_1.aws73.webp": "front_right_iso",
+  "smashie_1.aws74.webp": "front_right_iso",
+  "smashie_1.aws76.webp": "front"
+ },
+ "photos_not_clean": {
+  "smashie_1.aws73.webp": "The robot stands on a blue pad on a cluttered table and the photo is rolled about 15 degrees. `robot mask` cannot separate the pad (also blue) or the clear box from the robot, so its outline is not the robot's. A hand traced outline scores 0.90 against the CAD (elevation 45, azimuth 60, roll 15) and 0.86 without roll."
+ },
+ "view_source": {
+  "smashie_1.aws73.webp": "front_right_iso, was rear_right_iso: the skids, the U guard and the weapon slot face the camera side, the wheels are behind. Landmark fit: azimuth 40 to 50, elevation 45.",
+  "smashie_1.aws74.webp": "front_right_iso, was rear_right_iso: same evidence. Landmark fit (19 points): azimuth 65, elevation 35 to 40.",
+  "smashie_1.aws76.webp": "front, was front_right_iso; crop was the left half, which is Tip, Smashie is the right half. Landmark fit: azimuth 95, elevation 30."
+ }
+}
