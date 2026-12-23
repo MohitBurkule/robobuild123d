@@ -1,9 +1,10 @@
 {
- "robot_type": "lifter",
+ "robot_type": "grabber",
  "wheels": 2,
  "weapon": {
-  "kind": "lifter",
-  "axis": "x"
+  "kind": "grabber",
+  "axis": "z",
+  "position": "front"
  },
  "photos": [
   "time_for_crab_.aws67.webp",
@@ -15,10 +16,13 @@
   "time_for_crab_.aws73.webp": "rear"
  },
  "elevation": {
-  "time_for_crab_.aws71.webp": 45,
   "time_for_crab_.aws73.webp": 45
  },
  "view_source": {
   "time_for_crab_.aws67.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label"
+ },
+ "weapon_source": "was lifter about x (automatic label). The arms swing sideways about vertical screws: aws71 shows the brass M5 leadscrew thread between the gearbox and the right tube, the arms stand 3 to 9 degrees further open in aws71 than in aws67 and aws73 against the same lid edge, and the claw height never changes. The builder calls it a robot built round 'an N20 motor with a leadscrew' whose 'floating gearbox that's prevented from turning by the chassis ... drives the claws' (forum.bristolbotbuilders.com/t/211).",
+ "elevation_source": {
+  "time_for_crab_.aws71.webp": "45 removed: a pinhole solve on 13 landmarks of this photo, shared with the two other photos (lid corners, screws, hatch, claw edges, 0.5 mm error), gives azimuth 77, elevation 31. tools/photo_solve.py"
  }
 }
