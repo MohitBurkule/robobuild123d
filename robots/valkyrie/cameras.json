@@ -1,0 +1,101 @@
+{
+ "about": "Cameras solved from 21 landmarks (shell corners, lid notch and fold, clip tabs, cheek screws, foot, drum teeth) seen in three photos, mean error about 5 px. World frame here: x robot right, y forward, z up with z = 0 at the shell's top edge, shell 104 mm wide. Pixel = centre + focal_px * (R X + t)[:2] / (R X + t)[2]; image y points down.",
+ "cameras": {
+  "valkyrie.aws71.webp": {
+   "R": [
+    [
+     -0.81338,
+     0.57766,
+     0.06868
+    ],
+    [
+     0.32642,
+     0.55094,
+     -0.76806
+    ],
+    [
+     -0.48152,
+     -0.6023,
+     -0.63668
+    ]
+   ],
+   "t_mm": [
+    1.02,
+    -14.99,
+    214.6
+   ],
+   "centre_px": [
+    961,
+    701
+   ],
+   "focal_px": 3125.3,
+   "azimuth_deg": 51.5,
+   "elevation_deg": 35.5,
+   "distance_mm": 215.1
+  },
+  "valkyrie.aws74.webp": {
+   "R": [
+    [
+     -0.63273,
+     0.77413,
+     0.01938
+    ],
+    [
+     0.39206,
+     0.34183,
+     -0.85407
+    ],
+    [
+     -0.66779,
+     -0.5328,
+     -0.5198
+    ]
+   ],
+   "t_mm": [
+    4.6,
+    -15.46,
+    273.03
+   ],
+   "centre_px": [
+    554,
+    403
+   ],
+   "focal_px": 2239.4,
+   "azimuth_deg": 37.6,
+   "elevation_deg": 28.1,
+   "distance_mm": 273.5
+  },
+  "valkyrie.aws70.webp": {
+   "R": [
+    [
+     -0.91369,
+     0.391,
+     -0.11087
+    ],
+    [
+     0.38681,
+     0.75295,
+     -0.53239
+    ],
+    [
+     -0.12469,
+     -0.52933,
+     -0.8392
+    ]
+   ],
+   "t_mm": [
+    -4.29,
+    -6.15,
+    453.57
+   ],
+   "centre_px": [
+    211,
+    180
+   ],
+   "focal_px": 1442.2,
+   "azimuth_deg": 77.4,
+   "elevation_deg": 56.2,
+   "distance_mm": 453.6
+  }
+ }
+}

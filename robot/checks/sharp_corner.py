@@ -94,9 +94,37 @@ def _frame(t):
     return u, np.cross(t, u)
 
 
+CELL_MM = 4.0
+
+
+class TriBoxes:
+    """The triangles of a mesh with their boxes, and which of them are near a point. Samples come thousands per part and
+    in clumps, so the triangles round each CELL_MM cell are looked up once and only those are tested per sample."""
+
+    def __init__(self, m):
+        self.T = np.asarray(m.triangles)
+        self.lo, self.hi = self.T.min(axis=1), self.T.max(axis=1)
+        self._cells = {}
+
+    @staticmethod
+    def _touch(lo, hi, a, b):
+        x = (lo <= b) & (hi >= a)
+        return np.flatnonzero(x[:, 0] & x[:, 1] & x[:, 2])
+
+    def near(self, p, window):
+        """The triangles whose box comes within `window` of p, in mesh order."""
+        c = np.floor(p / CELL_MM)
+        key = (*c.tolist(), window)
+        cell = self._cells.get(key)
+        if cell is None:
+            i = self._touch(self.lo, self.hi, c * CELL_MM - window, (c + 1) * CELL_MM + window)
+            cell = self._cells[key] = (self.lo[i], self.hi[i], self.T[i])
+        lo, hi, T = cell
+        return T[self._touch(lo, hi, p - window, p + window)]
+
+
 def tri_boxes(m):
-    T = m.triangles
-    return T.min(axis=1), T.max(axis=1)
+    return TriBoxes(m)
 
 
 def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
@@ -104,21 +132,40 @@ def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
     None when the section has no outline there. bounded: the arc must end in straight tangent runs inside the window
     on both sides (a real fillet / corner between faces); an arc that runs out of the window or is cut short by a long
     facet still turning (a bore, a cylinder face, a coarse large-R surface) is not a blend: None."""
+    p, t = np.asarray(p, float), _unit(t)
+    return radius_in(section_near(m, p, t, window if boxes is not None else None, boxes), window, bounded)
+
+
+class _Tris:
+    """The two arrays trimesh's plane section reads, for a few triangles of a part: no submesh object per sample."""
+
+    def __init__(self, T):
+        self.vertices = T.reshape(-1, 3)
+        self.faces = np.arange(len(self.vertices)).reshape(-1, 3)
+
+
+def section_near(m, p, t, window=None, boxes=None):
+    """(n, 2, 2) section segments of m in the plane through p normal to t, in that plane's own frame about p; only
+    from the triangles within `window` of p when given (a section of the whole part per sample is slow)."""
     import trimesh
 
-    p, t = np.asarray(p, float), _unit(t)
-    if boxes is not None:   # only the triangles near p: a section of the whole part per sample is slow
-        idx = np.nonzero(np.all(boxes[0] <= p + window, axis=1) & np.all(boxes[1] >= p - window, axis=1))[0]
-        if not len(idx):
-            return None
-        sub = m.submesh([idx], append=True)
-    else:
-        sub = m
-    segs = trimesh.intersections.mesh_plane(sub, t, p)
+    src = m
+    if window is not None:
+        T = boxes.near(p, window)
+        if not len(T):
+            return np.zeros((0, 2, 2))
+        src = _Tris(T)
+    segs = trimesh.intersections.mesh_plane(src, t, p)
     if len(segs) == 0:
-        return None
+        return np.zeros((0, 2, 2))
     u, v = _frame(t)
-    S = np.stack([(segs - p) @ u, (segs - p) @ v], axis=-1)       # (n, 2, 2)
+    return np.stack([(segs - p) @ u, (segs - p) @ v], axis=-1)
+
+
+def radius_in(S, window, bounded=False):
+    """`local_radius` on section segments already cut (`section_near`): several windows can share one section."""
+    if len(S) == 0:
+        return None
     S = S[np.minimum(np.linalg.norm(S[:, 0], axis=1), np.linalg.norm(S[:, 1], axis=1)) < window]
     chain = _chain(S)
     if chain is None or len(chain) < 3:
@@ -133,15 +180,22 @@ def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
     L = np.linalg.norm(d, axis=1)
     th = np.arctan2(d[:, 1], d[:, 0])
     turn = (np.diff(th) + np.pi) % (2 * np.pi) - np.pi           # turn at vertex i+1
-    # the vertex nearest p, or its neighbour with the largest turn (p may sit on a fillet facet)
-    cand = [j for j in (i0 - 1, i0, i0 + 1) if 1 <= j <= len(P) - 2]
+    step = 1.5   # longest facet of a tessellated fillet
+    straight = math.radians(0.5)
+    # the vertex nearest p, or its neighbour with the largest turn (p may sit on a fillet facet). A neighbour counts
+    # only on the same bend: at most a facet away and turning the same way. Past a short wall the next vertex is the
+    # pocket's convex rim, and taking that one read a good fillet as "r 0, turn 90".
+    t0 = turn[i0 - 1]
+
+    def same_bend(j):
+        return j == i0 or (L[min(i0, j)] <= step and (abs(t0) <= straight or t0 * turn[j - 1] > 0))
+
+    cand = [j for j in (i0 - 1, i0, i0 + 1) if 1 <= j <= len(P) - 2 and same_bend(j)]
     c = max(cand, key=lambda j: abs(turn[j - 1]))
     sg = np.sign(turn[c - 1])
     if sg == 0:
         return None
     lo = hi = c
-    step = 1.5   # longest facet of a tessellated fillet
-    straight = math.radians(0.5)
 
     def kv(j):   # curvature at vertex j (1..len-2)
         return abs(turn[j - 1]) / max(1e-9, min(L[j - 1], L[j]))   # a tangent vertex (half turn, one flat side) reads ~0.5
@@ -183,13 +237,13 @@ def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
 
 def _simplify(P, deg=0.1):
     """Drop collinear vertices (a section cuts each quad's two triangles, splitting straight runs)."""
-    keep = [0]
+    keep, lim, X = [0], math.radians(deg), P.tolist()
     for i in range(1, len(P) - 1):
-        a, b = P[i] - P[keep[-1]], P[i + 1] - P[i]
-        na, nb = np.linalg.norm(a), np.linalg.norm(b)
-        if na < 1e-6:
+        (x0, y0), (x1, y1), (x2, y2) = X[keep[-1]], X[i], X[i + 1]
+        ax, ay, bx, by = x1 - x0, y1 - y0, x2 - x1, y2 - y1
+        if math.hypot(ax, ay) < 1e-6:
             continue
-        if nb < 1e-6 or abs(math.atan2(a[0] * b[1] - a[1] * b[0], a @ b)) > math.radians(deg):
+        if math.hypot(bx, by) < 1e-6 or abs(math.atan2(ax * by - ay * bx, ax * bx + ay * by)) > lim:
             keep.append(i)
     keep.append(len(P) - 1)
     return P[keep]
@@ -201,7 +255,7 @@ def _chain(S, tol=1e-4):
         return None
     key = lambda q: (round(q[0] / tol), round(q[1] / tol))
     adj = {}
-    for a, b in S:
+    for a, b in S.tolist():   # plain floats: thousands of tiny sections, numpy scalars cost more than the maths
         ka, kb = key(a), key(b)
         if ka == kb:
             continue
@@ -210,7 +264,7 @@ def _chain(S, tol=1e-4):
     if not adj:
         return None
     mid = np.linalg.norm(S.mean(axis=1), axis=1)
-    a0 = S[int(np.argmin(mid))][0]
+    a0 = S[int(np.argmin(mid))][0].tolist()
     start = key(a0)
     pts = {kk: q for lst in adj.values() for kk, q in lst}
     pts[start] = a0
@@ -239,6 +293,9 @@ def _chain(S, tol=1e-4):
     return [np.asarray(pts[k], float) for k in uniq if pts.get(k) is not None]
 
 
+RING_TURN = 270.0  # an arc turning this far is a round hole (a thread pilot), not the corner between two walls
+
+
 def scan(m, min_r, window=4.0, grid=1.5, min_turn=45.0):
     """[(point, dir, radius, turn deg)] of concave corners on mesh m whose local radius is below min_r."""
     boxes = tri_boxes(m)
@@ -248,7 +305,7 @@ def scan(m, min_r, window=4.0, grid=1.5, min_turn=45.0):
         if r is None:
             continue
         rad, turn = r
-        if turn >= min_turn and rad < min_r:
+        if min_turn <= turn < RING_TURN and rad < min_r:
             out.append((p, t, rad, turn))
     return out
 
@@ -372,6 +429,24 @@ def _on_intent(lines, p, tol=1.5, window=INTENT_WINDOW_MM):
     return False
 
 
+PILOT_EXTRA_MM = 2.0  # a pilot is drilled this much deeper than the screw reaches
+
+
+def in_pilot(fasteners, pid, p):
+    """True on the wall or floor of the pilot hole a screw cuts its thread into: that corner is the hole's own, and the
+    thread's notches beside it are sharper than any floor."""
+    for f in fasteners:
+        dl = catalog.parse_designation(f.designation)
+        if f.threads_into != pid or not dl:
+            continue
+        ax = _unit(f.dir)
+        q = np.asarray(p, float) - np.asarray(f.at, float)
+        h = float(q @ ax)
+        if 0.0 < h <= dl[1] + PILOT_EXTRA_MM and np.linalg.norm(q - h * ax) <= dl[0] / 2:
+            return True
+    return False
+
+
 def _ref_meshes(ctx):
     from .reference_cad import _cfg
 
@@ -397,6 +472,30 @@ def _load_ref(entry):
     return ref_in_world(trimesh.load(path, force="mesh"), e, cfg)
 
 
+def passes_by(spec, a, b) -> bool:
+    """Parts `a` and `b` turn with different groups (a lifter beside the chassis) and no screw or declared connection
+    joins them: they run past each other with clearance, so being near is not a joint."""
+    def group(pid):
+        seen = set()
+        while pid and pid not in seen:
+            seen.add(pid)
+            p = spec.part(pid)
+            if p is None:
+                return None
+            if p.rotates_with is not None:
+                return None if p.rotates_with == "fixed" else p.rotates_with
+            if p.joint is not None and p.joint.kind == "revolute":
+                return pid
+            pid = p.parent
+        return None
+
+    if group(a) == group(b):
+        return False
+    joined = any({a, b} <= {*(f.through or []), f.threads_into} for f in spec.fasteners) or \
+        any({a, b} == {c.a, c.b} for c in spec.connections)
+    return not joined
+
+
 def load_zones(ctx, body, prm):
     """[(label, fn(point) -> bool)] for the load path of one part (world frame)."""
     from scipy.spatial import cKDTree
@@ -414,7 +513,7 @@ def load_zones(ctx, body, prm):
         rp = next((x for x in ctx.r.parts if x.part.id == b.id), None)
         if b.fastener:
             label = f"fastener `{b.id}`"
-        elif rp is not None and rp.part.kind in LOAD_KINDS and body.kind in LOAD_KINDS:
+        elif rp is not None and rp.part.kind in LOAD_KINDS and body.kind in LOAD_KINDS and not passes_by(ctx.r.spec, body.id, b.id):
             label = f"joint with `{b.id}`"
         else:
             continue
@@ -456,7 +555,8 @@ def run(ctx):
             out.append(fail(CID, G, WARNING, "Sharp-corner scan could not run", f"`{p.id}`: {type(ex).__name__}: {ex}").on(p.id))
             ctx.not_checked.append(f"Sharp internal corners of `{p.id}`")
             continue
-        hits = [h for h in hits if not _on_intent(lines.get(p.id, []), h[0])]
+        hits = [h for h in hits if not _on_intent(lines.get(p.id, []), h[0])
+                and not in_pilot(getattr(ctx.r.spec, "fasteners", ()), p.id, h[0])]
         zones = load_zones(ctx, body, prm) if hits else []
         ref = None
         sev_groups = {BLOCKER: [], WARNING: [], INFO: []}
