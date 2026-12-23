@@ -181,7 +181,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     31.35,
-    22.6,
+    22.4,
     17.0
    ],
    "rot": [
@@ -253,7 +253,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     -31.35,
-    22.6,
+    22.4,
     17.0
    ],
    "rot": [
@@ -454,6 +454,9 @@
     0,
     90
    ],
+   "ratings": {
+    "current_a": 3.0
+   },
    "tool_free": true,
    "marked": true,
    "color": "#d8322f",
@@ -653,10 +656,10 @@
   },
   {
    "id": "f_module_0",
-   "designation": "M3x12",
+   "designation": "M3x16",
    "at": [
     -22.8,
-    45.2,
+    46.2,
     16.5
    ],
    "dir": [
@@ -671,7 +674,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 12.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -680,20 +683,20 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 1.0,
+    "cbore_depth": 0.0,
     "grip": 5.2,
     "tap_d": 2.5,
-    "thread_depth": 8.3
+    "thread_depth": 11.3
    },
    "tool": "hex2",
    "removable": true
   },
   {
    "id": "f_module_1",
-   "designation": "M3x12",
+   "designation": "M3x16",
    "at": [
     0.0,
-    45.2,
+    46.2,
     16.5
    ],
    "dir": [
@@ -708,7 +711,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 12.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -717,20 +720,20 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 1.0,
+    "cbore_depth": 0.0,
     "grip": 5.2,
     "tap_d": 2.5,
-    "thread_depth": 8.3
+    "thread_depth": 11.3
    },
    "tool": "hex2",
    "removable": true
   },
   {
    "id": "f_module_2",
-   "designation": "M3x12",
+   "designation": "M3x16",
    "at": [
     22.8,
-    45.2,
+    46.2,
     16.5
    ],
    "dir": [
@@ -745,7 +748,7 @@
    "head": "button",
    "hole": {
     "d": 3.0,
-    "length": 12.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -754,10 +757,10 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 6.1,
-    "cbore_depth": 1.0,
+    "cbore_depth": 0.0,
     "grip": 5.2,
     "tap_d": 2.5,
-    "thread_depth": 8.3
+    "thread_depth": 11.3
    },
    "tool": "hex2",
    "removable": true

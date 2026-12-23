@@ -11,19 +11,16 @@ from . import params as P
 class Screw:
     id: str
     size: str
-    at: tuple  # outer surface where the head sits (or where the counterbore starts)
+    at: tuple  # outer surface where the head sits
     axis: tuple
     through: tuple
     host: str
     grip: float  # surface -> joint face of the threaded part
-    cbore: float = 0.0
     tool: str = "hex2"
 
     def tool_and_record(self, lap=0.0):
         """Cutter and record; `lap` ends the clearance hole just short of the joint so no sliver step is left."""
         kw = {"head": "button", "into": "tapped", "grip": self.grip - lap}
-        if self.cbore:
-            kw["cbore"] = self.cbore
         return hole_tool(self.at, self.axis, self.size, **kw)
 
 
@@ -41,7 +38,6 @@ def screws():
             ("module",),
             "tub",
             P.WALL_Y - P.BODY_Y1,
-            cbore=P.MOD_CBORE,
         )
         for i, x in enumerate(P.MOD_SCREWS)
     ]

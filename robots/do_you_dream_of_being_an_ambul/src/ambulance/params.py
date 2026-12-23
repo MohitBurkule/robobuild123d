@@ -14,12 +14,12 @@ WHEEL_R = 17.0
 WHEEL_W = 6.5
 WHEEL_OUT = 55.0  # outer face |x|
 WHEEL_IN = WHEEL_OUT - WHEEL_W
-FRONT_Y, REAR_Y = 22.6, -35.4
+FRONT_Y, REAR_Y = 22.4, -35.4
 AXLES = {"f": FRONT_Y, "r": REAR_Y}
 TEETH = 44
 TOOTH_H = 0.8
 TOOTH_FRAC = 0.5  # tooth width / pitch
-TYRE_T = 2.9  # tooth tip to rim
+TYRE_T = 3.1  # tooth tip to rim
 RIM_R = WHEEL_R - TYRE_T
 RIM_T = 1.6
 FACE_IN = 0.8  # hub face sits this far inside the tyre edge
@@ -83,27 +83,30 @@ LINK_X, LINK_Y = 6.6, -4.4
 LINK_TOP = TOP - 1.6  # sunk below the lid face
 WIN_X, WIN_Y = (0.9, 14.0), (-20.0, 10.0)  # photo: opening in the lid
 RAIL_T, RAIL_H = 1.2, 5.0
+BAT_RIB_L, ESC_RIB_L = 10.0, 5.0  # lid ribs that press the pack and the board down
 CLIP_T = 1.2
 CLIP_L = 7.0
-CLIP_LIP = 0.6
+CLIP_FRAC = 0.7  # the clips grip this much of the plug height
+WELL_DROP = 0.8  # end blocks stop this far below the lid
+LEAD_HW = 1.7  # half width of the lead tunnels
 
 # ---- front module (photo): one side profile for beam and prongs, open in the middle
-MOD_Z0 = 0.5
+MOD_Z0 = 0.4
 PEAK_Z = 25.3
+PEAK_FLAT = 1.2  # blunt strip along the top edge, so it prints as a real wall
 WALL_Y = 46.2  # front face of the beam
-PROFILE = [(68.0, 6.0), (72.3, 5.5), (75.8, 1.0)]  # knee, end of the flat step, tip
+PROFILE = [(68.0, 6.0), (72.3, 5.5), (75.8, 1.5)]  # knee, end of the flat step, tip
 RIDGE_OUT, RIDGE_IN = 50.6, 34.0  # prong top edges
 FOOT_OUT, FOOT_IN = 54.0, 31.6  # prong sides at the bottom
 FACET_H = 13.0  # height of the sloping side facets
 RECESS_R = 1.5
 
 # ---- module screws (photo): three M3 heads in a row
-MOD_SCREW = "M3x12"
+MOD_SCREW = "M3x16"
 MOD_SX, MOD_SZ = 22.8, 16.5
 MOD_SCREWS = [-MOD_SX, 0.0, MOD_SX]
-MOD_CBORE = 1.0
 MOD_BOSS_HX = 3.4
-MOD_BOSS_L = 9.0  # tub boss length behind the joint
+MOD_BOSS_L = 12.6  # tub boss length behind the joint
 KEY_X, KEY_HX, KEY_Z, KEY_HZ, KEY_L = 34.0, 3.0, 11.0, 2.5, 1.4  # locating keys on the back of the module
 
 # ---- torn clear tape (photo): a U round the rear lid screw, (x, y) on the lid
@@ -111,5 +114,6 @@ TAPE_T = 0.1
 TAPE_X = (7.5, -7.5)
 TAPE_Y = (-45.0, -29.0)
 TAPE_W = 2.6
+TAPE_R = 0.5
 
 COL_PURPLE, COL_BLACK, COL_LID, COL_RED, COL_TYRE, COL_TAPE = "#7a3fb0", "#1d2322", "#20302f", "#d8322f", "#2b3330", "#c9d3d2"

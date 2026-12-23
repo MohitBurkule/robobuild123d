@@ -91,7 +91,9 @@ def parts():
             m = s < 0
             up = "+x" if m else "-x"  # outer face down on the bed
             out += [
-                _made(f"hub_{a}{side}", f"hub_{a}", "other", "nylon", P.COL_BLACK, up, m, label="Hub, three lens windows, D-bore"),
+                _made(
+                    f"hub_{a}{side}", f"hub_{a}", "other", "nylon", P.COL_BLACK, up, m, label="Hub, three lens windows, D-bore"
+                ),
                 _made(
                     f"wheel_{a}{side}",
                     f"tyre_{a}",
@@ -138,6 +140,7 @@ def parts():
             P.LINK_ID,
             (P.LINK_X, P.LINK_Y, P.LINK_TOP - P.LINK[2] / 2),
             (0, 0, 90),
+            ratings={"current_a": 3.0},
             tool_free=True,
             marked=True,
             color=P.COL_RED,

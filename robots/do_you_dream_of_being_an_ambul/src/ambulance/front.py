@@ -6,10 +6,15 @@ from . import fasteners as F, params as P
 from .geo import both, bx, solid, yz_face
 
 
+def _slope():
+    """Fall of the main ramp per mm forward."""
+    y1, z1 = P.PROFILE[0]
+    return (P.PEAK_Z - z1) / (y1 - P.BODY_Y1)
+
+
 def _facet(ridge, foot):
     """Wedge that takes a prong side from its foot in to its ridge along the main slope (+x side, x > 0)."""
-    (y1, z1) = P.PROFILE[0]
-    slope = (P.PEAK_Z - z1) / (y1 - P.BODY_Y1)
+    slope = _slope()
     out = 1 if foot > ridge else -1
     k = (P.FACET_H + P.EPS * 10) / P.FACET_H  # run the plane past the ridge
     y0, far = P.BODY_Y1 - P.EPS, P.PROFILE[-1][0] + P.EPS
@@ -29,7 +34,14 @@ def _facet(ridge, foot):
 
 
 def build():
-    pts = [(P.BODY_Y1, P.MOD_Z0), (P.BODY_Y1, P.PEAK_Z), *P.PROFILE, (P.PROFILE[-1][0], P.MOD_Z0)]
+    blunt = P.PEAK_Z - _slope() * P.PEAK_FLAT
+    pts = [
+        (P.BODY_Y1, P.MOD_Z0),
+        (P.BODY_Y1, blunt),
+        (P.BODY_Y1 + P.PEAK_FLAT, blunt),
+        *P.PROFILE,
+        (P.PROFILE[-1][0], P.MOD_Z0),
+    ]
     m = bd.extrude(yz_face(bd.Polyline(*pts, close=True)), P.FOOT_OUT, both=True)
     recess = bx(-P.FOOT_IN, P.FOOT_IN, P.WALL_Y, P.PROFILE[-1][0] + P.EPS * 10, P.MOD_Z0 - P.EPS, P.PEAK_Z + P.EPS)
     recess = bd.fillet(recess.edges().filter_by(bd.Axis.Z), P.RECESS_R)

@@ -36,24 +36,25 @@ def _rails(cx, cy, size):
     return out
 
 
-def _plug_cradle():
-    """Two pairs of springy walls that grip the plug pair, standing on a rib so it sits just under the lid."""
+def _plug_well():
+    """Box under the lid window: springy walls grip the plug pair, end blocks stop it and hide its leads."""
     x, y = P.LINK_X, P.LINK_Y
+    hx, hy = P.LINK[0] / 2, P.LINK[1] / 2
     bottom = P.LINK_TOP - P.LINK[2]
-    hx = P.LINK[0] / 2
-    dy = P.LINK[1] / 2 - P.CLIP_L / 2 - P.CLIP_T
+    (x0, x1), (y0, y1) = P.WIN_X, P.WIN_Y
+    t, top = P.CLIP_T, P.SEAT_Z - P.GAP
+    walls = [bx(x0 - t, x0, y0 - t, y1 + t, P.FLOOR_Z, top), bx(x1, x1 + t, y0 - t, y1 + t, P.FLOOR_Z, top)]
     out = []
-    for s in (-1, 1):
-        c = y + s * dy
-        out.append(bx(x - hx - P.CLIP_T, x + hx + P.CLIP_T, c - P.CLIP_L / 2, c + P.CLIP_L / 2, P.FLOOR_Z, bottom))
-        out += [
-            bx(x + t * hx, x + t * (hx + P.CLIP_T), c - P.CLIP_L / 2, c + P.CLIP_L / 2, P.FLOOR_Z, bottom + P.LINK[2] * 0.7)
-            for t in (-1, 1)
-        ]
-        end = y + s * (P.LINK[1] / 2 + P.SLIP)
-        out.append(bx(x - hx - P.CLIP_T, x + hx + P.CLIP_T, end, end + s * P.CLIP_T, P.FLOOR_Z, bottom + 1.5))
-        out.append(bx(x - hx - P.CLIP_T, x + hx + P.CLIP_T, c, end + s * P.CLIP_T, P.FLOOR_Z, bottom))
-    return out
+    for s, end in ((-1, y0 - t), (1, y1 + t)):
+        stop = y + s * (hy + P.SLIP)
+        block = bx(x0 - t, x1 + t, stop, end, P.FLOOR_Z, top - P.WELL_DROP)
+        lead = bx(x - P.LEAD_HW, x + P.LEAD_HW, stop - s, end + s, bottom, P.LINK_TOP - P.WELL_DROP - t)
+        out.append(block - lead)
+        c = y + s * (hy - P.CLIP_L / 2 - t)
+        out.append(bx(x - hx - t, x + hx + t, c - P.CLIP_L / 2, c + P.CLIP_L / 2, P.FLOOR_Z, bottom))
+        grip = bottom + P.LINK[2] * P.CLIP_FRAC
+        out += [bx(x + k * hx, x + k * (hx + t), c - P.CLIP_L / 2, c + P.CLIP_L / 2, P.FLOOR_Z, grip) for k in (-1, 1)]
+    return walls + out
 
 
 def build_tub():
@@ -74,7 +75,7 @@ def build_tub():
             add.append(bx(sx - side * h, side * (P.IN_X + 0.5), sy - h, sy + h, P.FLOOR_Z, P.SEAT_Z))
         else:
             add.append(bx(sx - h, sx + h, y0 + P.WALL / 2, sy + h, P.FLOOR_Z, P.SEAT_Z))
-    add += _rails(P.BAT_X, P.BAT_Y, P.BAT) + _rails(P.ESC_X, P.ESC_Y, P.ESC) + _plug_cradle()
+    add += _rails(P.BAT_X, P.BAT_Y, P.BAT) + _rails(P.ESC_X, P.ESC_Y, P.ESC) + _plug_well()
     for sx in P.MOD_SCREWS:
         r = P.MOD_BOSS_HX
         back = y1 - P.MOD_BOSS_L
@@ -100,11 +101,19 @@ def _motor_clamp(y):
     return [finger, tab]
 
 
-def _press(cx, cy, size, x_off, y_len):
+def _press(cx, cy, size, y_len):
     """Two lid ribs that hold a box down on the floor."""
     z = P.FLOOR_Z + size[2] + P.SLIP
+    x_off = size[0] / 4
     return [
-        bx(cx + s * x_off - P.RAIL_T / 2, cx + s * x_off + P.RAIL_T / 2, cy - y_len / 2, cy + y_len / 2, z, P.SEAT_Z + P.LID_T / 2)
+        bx(
+            cx + s * x_off - P.RAIL_T / 2,
+            cx + s * x_off + P.RAIL_T / 2,
+            cy - y_len / 2,
+            cy + y_len / 2,
+            z,
+            P.SEAT_Z + P.LID_T / 2,
+        )
         for s in (-1, 1)
     ]
 
@@ -116,7 +125,7 @@ def build_lid():
     for y in P.AXLES.values():
         for c in _motor_clamp(y):
             add += both(c)
-    add += _press(P.BAT_X, P.BAT_Y, P.BAT, P.BAT[0] / 4, 10.0) + _press(P.ESC_X, P.ESC_Y, P.ESC, P.ESC[0] / 4, 5.0)
+    add += _press(P.BAT_X, P.BAT_Y, P.BAT, P.BAT_RIB_L) + _press(P.ESC_X, P.ESC_Y, P.ESC, P.ESC_RIB_L)
     lid += add
     win = bx(*P.WIN_X, *P.WIN_Y, P.FLOOR_Z, P.TOP + P.EPS)
     lid -= bd.fillet(win.edges().filter_by(bd.Axis.Z), P.CORNER_R)
@@ -130,4 +139,5 @@ def build_tape():
     (x0, x1), (y0, y1), w = P.TAPE_X, P.TAPE_Y, P.TAPE_W
     z = P.TOP, P.TOP + P.TAPE_T
     legs = bx(x0, x0 - w, y0, y1, *z) + bx(x1, x1 + w, y0, y1 + w, *z) + bx(x0, x1, y0, y0 + w, *z)
-    return solid(legs)
+    inner = legs.edges().filter_by(bd.Axis.Z).filter_by(lambda e: e.center().Y == y0 + w)
+    return solid(bd.fillet(inner, P.TAPE_R))
