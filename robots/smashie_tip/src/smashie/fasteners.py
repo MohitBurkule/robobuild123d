@@ -5,7 +5,7 @@ from robot.cad.holes import hole_tool
 
 from . import params as P
 
-DOWN, BACK, RIGHT, LEFT = (0, 0, -1), (0, -1, 0), (1, 0, 0), (-1, 0, 0)
+DOWN, RIGHT, LEFT = (0, 0, -1), (1, 0, 0), (-1, 0, 0)
 HEX = "hex1.3"
 HEAD_SINK = 1.6
 
@@ -31,12 +31,11 @@ def _screws():
             P.PLATE_T + P.BB_FOOT_T)
     add("f_bracket_pillar", "M2x16", (P.PILLAR_X, P.PILLAR_Y, P.PLATE_TOP + P.PILLAR_H), DOWN, ["motor_bracket", "top_plate"],
         "tub", P.PLATE_T + P.PILLAR_H)
-    skirt = P.BR_FRONT_Y1 - P.FRONT_Y
-    add("f_bracket_skirt", "M2x8", (P.SKIRT_SCREW_X, P.BR_FRONT_Y1, P.SKIRT_SCREW_Z), BACK, ["motor_bracket"], "tub",
-        skirt, cbore=skirt / 2)
+    add("f_bracket_lug", "M2x8", (P.LUG_X, P.LUG_Y, P.PLATE_TOP + P.LUG_T), DOWN, ["motor_bracket", "top_plate"], "tub",
+        P.PLATE_T + P.LUG_T)
     metal = {"lock": "threadlock"}
-    for i, (y, z) in enumerate(_ring(P.WM_BASE_PCD, 2, 135)):
-        add(f"f_motor_{i}", "M2x6", (P.BR_X0, y, z), RIGHT, ["motor_bracket"], "weapon_motor", P.BR_WALL_T, **metal)
+    for i, (y, z) in enumerate(_ring(P.WM_BASE_PCD, 2, 45)):
+        add(f"f_motor_{i}", "M2x5", (P.BR_X0, y, z), RIGHT, ["motor_bracket"], "weapon_motor_stator", P.BR_WALL_T, **metal)
     later = ["bearing_block", "bearing_carrier", "weapon_bearing"]
     face = P.DISC_T / 2 + P.COLLAR_T
     for i, (y, z) in enumerate(_ring(P.HUB_PCD, 2, 45)):

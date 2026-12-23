@@ -55,12 +55,13 @@ AXIS_Z = PLATE_TOP + 11.0                      # photos: 10 to 12.7 above the li
 AXIS = (0, AXIS_Y, AXIS_Z)
 SLOT_XR = 3.0                                  # slot edges, from the photos
 SLOT_XL = -4.2
+SLOT_Y = -20.8                                 # rear end of the slot in the lid
 SCOOP_R = TIP_R + 1.3
-PILOT_R = 4.5
-PILOT_FLAT = 4.0                               # half width across the drive flats
+PILOT_R = 5.5
+PILOT_FLAT = 4.8                               # half width across the drive flats
 PILOT_SHY = 0.1                                # the pilot stops short of the disc face, so the collar really clamps it
-HUB_R = 5.6
-HUB_PCD = 5.0
+HUB_R = 6.4
+HUB_PCD = 7.0
 HUB_FLANGE_T = 2.0
 COLLAR_T = 2.0
 BELL_X = -DISC_T / 2 - HUB_FLANGE_T
@@ -73,20 +74,20 @@ BR_WALL_T = 3.0
 BR_X0 = WM_BASE_X - BR_WALL_T
 BR_X1 = SLOT_XL - 0.3
 BR_FRONT_Y0 = AXIS_Y + WM_BELL_R + RUN
-BR_FRONT_Y1 = FRONT_Y + 2.6
+BR_FRONT_Y1 = BR_FRONT_Y0 + 1.6
 BR_REAR_Y = AXIS_Y - WM_BELL_R - RUN
-LOCK_PIN_R, LOCK_BOSS_R = 1.25, 2.2           # pit pin along the front wall into a disc slot
-LOCK_Y, LOCK_Z = BR_FRONT_Y0 + LOCK_BOSS_R, AXIS_Z - 4.0
+BR_REAR_T = 1.4
 BR_RING_R = 7.6
-BR_FRONT_TOP = AXIS_Z - 3.0
-BR_SKIRT_Z = AXLE_Z - BLEND + SNUG             # just above the guard root
-PILLAR_X, PILLAR_Y, PILLAR_R = -17.6, 3.4, 2.4    # its screw head sits 10 mm above the lid in all three photos
+BR_FRONT_TOP = AXIS_Z - 2.0
+PILLAR_X, PILLAR_Y, PILLAR_R = -17.6, 3.4, 2.6    # its screw head sits 10 mm above the lid in all three photos
 PILLAR_H = 10.0
-LOCK_X0 = PILLAR_X - PILLAR_R
+LOCK_PIN_R, LOCK_BOSS_R = 1.25, 2.2               # pit pin along the rear wall into a disc slot
+LOCK_Y, LOCK_Z = BR_REAR_Y - LOCK_BOSS_R, AXIS_Z - 4.0
+LUG_X, LUG_Y, LUG_T = -7.6, -17.7, 2.0            # rear screw, hidden behind the disc and the motor in every photo
 LEAD_HOLE_R = 2.6
 
 # --- bearing block (white, right of the slot)
-BB_X0 = DISC_T / 2 + COLLAR_T + 1.0
+BB_X0 = DISC_T / 2 + COLLAR_T + 1.2
 BB_T = 4.0
 BB_X1 = BB_X0 + BB_T
 BB_R = 7.4
@@ -94,7 +95,9 @@ BB_FOOT_T = 2.0
 BRG_OD_R, BRG_T = 2.0, 2.0                     # 681X: 1.5 x 4 x 2
 CARRIER_R = 5.5
 CARRIER_PROUD = 1.6
-LIP_T = 0.6
+LIP_T = 1.0
+RELIEF_R, RELIEF_T = 1.4, 1.2                   # room for the shaft end behind the bearing
+SHAFT_PAST = 0.4
 
 # --- drive
 MOTOR_X = HALF_WR - WALL - SNUG - MOTOR_FACE_X
@@ -116,7 +119,7 @@ BAT_X = HALF_W - WALL - BAT_GAP - BAT_L / 2
 BAT_Y = STEP_Y + WALL + BAT_GAP / 2 + BAT_W / 2
 RX_X, RX_Y = -26.4, STEP_Y + WALL + SNUG + RX_W / 2
 ESC_X, ESC_Y = -29.5, -9.5                     # flat under the lid, above the receiver board
-SW_X, SW_Y = -20.2, -21.6
+SW_X, SW_Y = -19.7, -21.6
 SW_TAB_W, SW_TAB_L = 2.0, 1.2                  # end tabs that keep the switch from coming up through its window
 SW_FRAME_H = 3.0
 
@@ -126,14 +129,14 @@ CORNER_SCREW = (40.0, 1.9)
 STEP_SCREW = (30.6, -22.6)
 REAR_SCREW = (0.0, -35.0)
 DECK_SCREW = (14.0, -22.6)
-BLOCK_SCREWS = ((10.8, -1.0), (8.4, -17.2))
-SKIRT_SCREW_X, SKIRT_SCREW_Z = -8.0, 11.5
+BLOCK_SCREWS = ((10.8, -1.0), (8.4, -15.4))
 
 # --- skids and the U guard
-FOOT_X, FOOT_W, FOOT_TIP_Y = 37.4, 5.5, 17.0
+FOOT_X, FOOT_W, FOOT_TIP_Y = 36.4, 5.5, 17.0
 GUARD_XR, GUARD_XL = 5.8, -7.0
 GUARD_TIP_Y, GUARD_IN_Y = 19.0, 12.6
 GUARD_Z = 0.8
+TOE_T = 1.2           # blunt end of the skids and the guard
 SKID_Z = 0.3
 
 COL_TUB, COL_PLATE, COL_TYRE, COL_BLOCK = "#2b2a8c", "#f58a3c", "#8f93b8", "#dfe6e4"

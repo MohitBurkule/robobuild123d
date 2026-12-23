@@ -1,6 +1,9 @@
 """Small drawing helpers: boxes by limits, side profiles, discs across the robot."""
 import build123d as bd
 
+NOTCH_DEG = 40.0   # shallower bends are not notches
+NEAR = 2.0         # an edge shortened by a neighbour's fillet still counts as the same edge
+
 
 def box(x0, x1, y0, y1, z0, z1):
     return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
@@ -28,6 +31,40 @@ def mirror_x(solid):
     return bd.mirror(solid, bd.Plane.YZ)
 
 
-def rounded(sketch, radius, where=None):
-    vs = sketch.vertices() if where is None else sketch.vertices().filter_by(where)
-    return bd.fillet(vs, radius) if len(vs) else sketch
+
+def _concave(solid, edge, faces, probe=0.02):
+    """True for an edge where two faces meet in a notch: stepping out of one and into the other lands in material."""
+    p = edge.position_at(0.5)
+    a, b = (f.normal_at(p) for f in faces)
+    return a.get_angle(b) > NOTCH_DEG and solid.is_inside(p + (a - b) * probe)
+
+
+def concave_edges(solid):
+    owners = {}
+    for f in solid.faces():
+        for e in f.edges():
+            owners.setdefault(e, []).append(f)
+    return [e for e, fs in owners.items() if len(fs) == 2 and _concave(solid, e, fs)]
+
+
+def ease(solid, radii, keep=lambda p: False):
+    """Round the notches of a printed part with the first radius that builds; an edge OCC cannot round, or one `keep`
+    names, stays as it is."""
+    for p in [e.position_at(0.5) for e in concave_edges(solid)]:
+        if keep(p):
+            continue
+        for r in radii:
+            edge = min(solid.edges(), key=lambda e: (e.position_at(0.5) - p).length)
+            out = _try_fillet(solid, edge, r) if (edge.position_at(0.5) - p).length < NEAR else None
+            if out is not None:
+                solid = out
+                break
+    return solid
+
+
+def _try_fillet(solid, edge, r):
+    try:
+        out = solid.fillet(r, [edge])
+    except Exception:  # noqa: BLE001 - OCC refuses fillets that run into a neighbour
+        return None
+    return out if out.is_valid and len(out.solids()) == 1 else None

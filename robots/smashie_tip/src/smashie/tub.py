@@ -1,8 +1,10 @@
 """The purple-blue tub and the orange top plate."""
+import math
+
 import build123d as bd
 
 from . import params as P
-from .shapes import box, mirror_x, rod_x, rod_z, side
+from .shapes import box, ease, mirror_x, rod_x, rod_z, side
 
 
 def outline(inset=0.0):
@@ -31,7 +33,7 @@ def scoop(r, x0, x1):
 def feet():
     root = P.FRONT_Y - P.WALL
     pts = [(root, P.CLEAR_Z), (root, P.AXLE_Z - P.BLEND), (P.FRONT_Y, P.AXLE_Z - P.BLEND),
-           (P.FOOT_TIP_Y - P.BLEND, P.CLEAR_Z), (P.FOOT_TIP_Y, P.SKID_Z), (P.FOOT_TIP_Y - P.FOOT_W, P.SKID_Z)]
+           (P.FOOT_TIP_Y, P.SKID_Z + P.TOE_T), (P.FOOT_TIP_Y, P.SKID_Z), (P.FOOT_TIP_Y - P.FOOT_W, P.SKID_Z), (P.FRONT_Y, P.CLEAR_Z)]
     f = side(pts, P.FOOT_X - P.FOOT_W / 2, P.FOOT_X + P.FOOT_W / 2)
     return f + mirror_x(f)
 
@@ -42,18 +44,19 @@ def guard():
     lip = P.GUARD_TIP_Y - P.FOOT_W / 2
     top = P.AXLE_Z - P.BLEND
     pts = [(root, P.CLEAR_Z), (root, top), (P.FRONT_Y, top), (P.GUARD_IN_Y, P.PAD_TOP + P.BLEND), (lip, P.PAD_TOP),
-           (P.GUARD_TIP_Y, P.GUARD_Z), (P.GUARD_IN_Y, P.GUARD_Z)]
+           (P.GUARD_TIP_Y, P.GUARD_Z + P.TOE_T), (P.GUARD_TIP_Y, P.GUARD_Z), (P.GUARD_IN_Y, P.GUARD_Z), (P.FRONT_Y, P.CLEAR_Z)]
     g = side(pts, P.GUARD_XL, P.GUARD_XR)
     return g - box(P.SLOT_XL, P.SLOT_XR, 0, P.GUARD_IN_Y, 0, P.TUB_TOP)
 
 
-def bosses():
+def boss_points():
     pts = [P.CORNER_SCREW, P.STEP_SCREW]
-    pts += [(-x, y) for x, y in pts] + [P.REAR_SCREW, P.DECK_SCREW, (P.PILLAR_X, P.PILLAR_Y), *P.BLOCK_SCREWS]
-    out = [rod_z(x, y, P.CLEAR_Z, P.TUB_TOP, P.BOSS_R) for x, y in pts]
-    r = P.BOSS_R
-    out.append(box(P.SKIRT_SCREW_X - r, P.SKIRT_SCREW_X + r, P.FRONT_Y - 3 * r, P.FRONT_Y - P.WALL / 2, P.CLEAR_Z, P.TUB_TOP))
-    return out
+    pts += [(-x, y) for x, y in pts] + [P.REAR_SCREW, P.DECK_SCREW, (P.PILLAR_X, P.PILLAR_Y), (P.LUG_X, P.LUG_Y), *P.BLOCK_SCREWS]
+    return pts
+
+
+def bosses():
+    return [rod_z(x, y, P.CLEAR_Z, P.TUB_TOP, P.BOSS_R) for x, y in boss_points()]
 
 
 def motor_cradle():
@@ -72,10 +75,12 @@ def battery_cradle():
     x0, x1 = P.BAT_X - P.BAT_L / 2 - P.SNUG, P.HALF_W - P.WALL
     y0, y1 = P.BAT_Y - P.BAT_W / 2 - P.SNUG, P.BAT_Y + P.BAT_W / 2 + P.SNUG
     z = P.FLOOR_TOP - P.SNUG
-    pads = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in (P.BAT_X - P.BAT_L / 4, P.BAT_X + P.BAT_L / 4)]
-    end = [box(x0 - P.RIB, x0, y0 + P.BAT_W / 4, y1 - P.BAT_W / 4, z, P.AXLE_Z)]
-    rear = [box(x0 + P.BAT_L / 4, P.HALF_WR - P.WALL, y0 - P.RIB, y0, z, P.AXLE_Z)]
-    front = [box(x, x + P.RIB, y1, P.FRONT_Y - P.WALL / 2, z, P.AXLE_Z) for x in (P.BAT_X - P.BAT_L / 4, P.BAT_X + P.BAT_L / 4)]
+    quarter = P.BAT_L / 4
+    rows = (P.BAT_X - quarter, P.BAT_X + quarter)
+    pads = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in rows]
+    end = [box(x0 - P.RIB, x0, P.BAT_Y - quarter / 2, P.BAT_Y + quarter / 2, z, P.AXLE_Z)]
+    rear = [box(x0 + quarter, P.HALF_WR - P.WALL, y0 - P.RIB, y0, z, P.AXLE_Z)]
+    front = [box(x, x + P.RIB, y1, P.FRONT_Y - P.WALL / 2, z, P.AXLE_Z) for x in rows]
     return pads + end + rear + front
 
 
@@ -93,21 +98,40 @@ def tub():
     cheeks = scoop(P.SCOOP_R + P.RIB, wall_l, wall_r) + box(wall_l, wall_r, P.AXIS_Y, P.FRONT_Y, P.CLEAR_Z, P.TUB_TOP)
     inner.append(cheeks)
     body = shell + [b & room for b in inner] + feet() + guard()
-    front = box(P.SLOT_XL, P.SLOT_XR, P.AXIS_Y, P.FRONT_Y + P.BLEND, P.FLOOR_TOP, P.PLATE_TOP)
+    front = box(P.SLOT_XL, P.SLOT_XR, P.AXIS_Y, P.FRONT_Y, 0, P.PLATE_TOP)        # open below too: the photos show daylight there
     body = body - scoop(P.SCOOP_R, P.SLOT_XL, P.SLOT_XR) - front
-    for s in (-1, 1):
-        body = body - rod_x(*sorted((s * (P.HALF_WR - 2 * P.WALL), s * (P.HALF_WR + P.WALL))), P.WHEEL_Y, P.AXLE_Z, P.SHAFT_HOLE_R)
-    return body
+    body = ease(body, (P.BLEND + P.SNUG, P.BLEND), keep=lambda p: pocket(p) or not loaded(p))
+    slot = shaft_slot()
+    return body - slot - mirror_x(slot)
+
+
+def shaft_slot():
+    """U slot in the side wall: the gearmotor drops in from above with its shaft on."""
+    x0, x1, r = P.HALF_WR - 2 * P.WALL, P.HALF_WR + P.WALL, P.SHAFT_HOLE_R
+    return rod_x(x0, x1, P.WHEEL_Y, P.AXLE_Z, r) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.PLATE_TOP)
+
+
+def loaded(p):
+    """Corners a screw or the lid pulls on, and the roots of the skids and the guard."""
+    near_screw = min(math.hypot(p.X - x, p.Y - y) for x, y in boss_points()) < 3 * P.BOSS_R
+    return near_screw or p.Z > P.TUB_TOP - 2 * P.BOSS_R or p.Y > P.FRONT_Y - P.SNUG
+
+
+def pocket(p):
+    """Corners that stay square: the pockets a gearmotor or the battery drops into."""
+    motor = P.MOTOR_Y0 - P.RIB < p.Y < P.MOTOR_Y1 + P.SNUG and p.Z > P.PAD_TOP - P.RIB
+    battery = p.X > P.BAT_X - P.BAT_L / 2 - P.RIB and abs(p.Y - P.BAT_Y) < P.BAT_W / 2 + P.SNUG and p.Z > P.PAD_TOP - P.RIB
+    return motor or battery
 
 
 def top_plate():
     p = slab(outline(), P.TUB_TOP, P.PLATE_TOP)
-    p = p - scoop(P.SCOOP_R, P.SLOT_XL, P.SLOT_XR)
-    p = p - box(P.SLOT_XL, P.SLOT_XR, P.AXIS_Y, P.FRONT_Y + P.BLEND, P.CLEAR_Z, P.AXIS_Z)
+    p = p - box(P.SLOT_XL, P.SLOT_XR, P.SLOT_Y, P.FRONT_Y + P.BLEND, P.CLEAR_Z, P.AXIS_Z)
     hole = bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
     window = hole - bd.Rectangle(P.SW_L + 2, P.SW_TAB_W) + bd.Rectangle(P.SW_L - 2 * P.SW_TAB_L, P.SW_W)
     p = p - bd.Pos(P.SW_X, P.SW_Y, P.PLATE_TOP) * bd.extrude(window, P.PLATE_T, both=True)
     grow = 2 * (P.SNUG + P.RIB)
     frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
     p = p + bd.Pos(P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_FRAME_H) * bd.extrude(frame, P.SW_FRAME_H + P.PLATE_T / 2)
+    p = ease(p, (P.BLEND + P.SNUG, P.BLEND), keep=lambda q: q.Z < P.TUB_TOP - P.SNUG)
     return p - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_HOLE_R)

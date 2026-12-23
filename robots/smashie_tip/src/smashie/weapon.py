@@ -4,17 +4,16 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import box, rod_x, rod_z, sheet_yz, side
+from .shapes import box, ease, rod_x, rod_z, sheet_yz
 
 TEETH = 2
 SPIRAL_STEPS = 24
 HOOK_R = 1.2            # inside radius at the root of the hook
 TOOTH_REST_DEG = -50.0  # the front tooth parks low, as in the AWS74 photo
-SLOT_R = 10.0           # lightening slots: mid radius, half width, half length in degrees
-SLOT_W = 4.6
-SLOT_DEG = 22.0
-N_SLOTS = 4
+HOLE_R = 2.4            # four round holes: one takes the pit pin, all of them save weight
+N_HOLES = 4
 PILOT_FIT = 0.1
+WRENCH_AT, WRENCH_R = 0.6, 0.8   # pin-wrench holes in the carrier: place along its radius, hole radius
 
 
 def disc_outline():
@@ -43,16 +42,15 @@ def flat_turn(sketch):
 
 
 def lock_angle():
-    """One slot faces the pit pin when the disc is parked."""
+    """One hole faces the pit pin when the disc is parked."""
     return math.degrees(math.atan2(P.LOCK_Z - P.AXIS_Z, P.LOCK_Y - P.AXIS_Y))
 
 
 def disc():
     s = disc_outline() - flat_turn(bd.fillet(pilot(PILOT_FIT).vertices(), P.BLEND / 2))
-    arc = bd.CenterArc((0, 0), SLOT_R, -SLOT_DEG, 2 * SLOT_DEG)
-    slot = bd.SlotArc(arc, SLOT_W)
-    for h in bd.PolarLocations(0, N_SLOTS, lock_angle()):
-        s = s - h * slot
+    reach = math.hypot(P.LOCK_Z - P.AXIS_Z, P.LOCK_Y - P.AXIS_Y)
+    for h in bd.PolarLocations(reach, N_HOLES, lock_angle()):
+        s = s - h * bd.Circle(HOLE_R)
     return sheet_yz(s, -P.DISC_T / 2, P.DISC_T / 2, P.AXIS_Y, P.AXIS_Z)
 
 
@@ -70,21 +68,36 @@ def disc_collar():
 
 
 def weapon_shaft():
-    return rod_x(P.WM_BASE_X + P.WALL, P.BB_X0 + P.LIP_T + P.BRG_T, P.AXIS_Y, P.AXIS_Z, P.WM_SHAFT_R)
+    end = P.BB_X0 + P.LIP_T + P.BRG_T + P.SHAFT_PAST
+    return rod_x(P.WM_BASE_X + P.WALL, end, P.AXIS_Y, P.AXIS_Z, P.WM_SHAFT_R)
+
+
+def _cup():
+    """Side view of the bracket's cup round the bell: foot, front wall, rear wall with the pit pin boss."""
+    z0 = P.PLATE_TOP - P.AXIS_Z
+
+    def bar(y0, y1, z1):
+        return bd.Pos((y0 + y1) / 2 - P.AXIS_Y, (z0 + z1) / 2) * bd.Rectangle(y1 - y0, z1 - z0)
+
+    pin = bd.Pos(P.LOCK_Y - P.AXIS_Y, P.LOCK_Z - P.AXIS_Z)
+    s = bar(P.BR_REAR_Y - P.BR_REAR_T, P.BR_FRONT_Y1, z0 + P.SLAB_T)
+    s = s + bar(P.BR_FRONT_Y0, P.BR_FRONT_Y1, P.BR_FRONT_TOP - P.AXIS_Z)
+    s = s + bar(P.BR_REAR_Y - P.BR_REAR_T, P.BR_REAR_Y, P.LOCK_Z - P.AXIS_Z) + pin * bd.Circle(P.LOCK_BOSS_R)
+    return s - pin * bd.Circle(P.LOCK_PIN_R) - bd.Circle(P.WM_BELL_R + P.RUN)
 
 
 def motor_bracket():
-    y0, y1, z0 = P.BR_REAR_Y - P.WALL, P.BR_FRONT_Y1, P.PLATE_TOP
-    foot = box(P.BR_X0, P.BR_X1, y0, y1, z0, z0 + P.SLAB_T)
+    z0, top = P.PLATE_TOP, P.PLATE_TOP + P.PILLAR_H
     # motor wall: ring round the motor base, straight sides down to the foot
     ring = bd.Circle(P.BR_RING_R) + bd.Pos(0, (z0 - P.AXIS_Z) / 2) * bd.Rectangle(2 * P.BR_RING_R, P.AXIS_Z - z0)
-    wall = sheet_yz(ring, P.BR_X0, P.WM_BASE_X, P.AXIS_Y, P.AXIS_Z)
-    front = box(P.BR_X0, P.BR_X1, P.BR_FRONT_Y0, y1, z0, P.BR_FRONT_TOP) + box(P.BR_X0, P.BR_X1, P.FRONT_Y, y1, P.BR_SKIRT_Z, z0)
-    rear = box(P.BR_X0, P.WM_X, y0, y0 + P.WALL, z0, P.BR_FRONT_TOP)
-    pillar = rod_z(P.PILLAR_X, P.PILLAR_Y, z0, z0 + P.PILLAR_H, P.PILLAR_R)
-    b = foot + wall + front + rear + pillar + rod_x(P.LOCK_X0, P.BR_X1, P.LOCK_Y, P.LOCK_Z, P.LOCK_BOSS_R)
-    b = b - rod_x(P.LOCK_X0 - 1, P.BR_X1 + 1, P.LOCK_Y, P.LOCK_Z, P.LOCK_PIN_R)
-    b = b - rod_x(P.WM_BASE_X, P.BR_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.WM_BELL_R + P.RUN)
+    b = sheet_yz(ring, P.BR_X0, P.WM_BASE_X, P.AXIS_Y, P.AXIS_Z) + sheet_yz(_cup(), P.BR_X0, P.BR_X1, P.AXIS_Y, P.AXIS_Z)
+    r = P.PILLAR_R
+    b = b + box(P.PILLAR_X - r, P.WM_BASE_X, P.PILLAR_Y - r, P.BR_FRONT_Y1, z0, top)
+    b = b - rod_z(P.PILLAR_X, P.PILLAR_Y, top, P.AXIS_Z + P.BR_RING_R, r)          # room for the screw head
+    lug = rod_z(P.LUG_X, P.LUG_Y, z0, z0 + P.LUG_T, r)
+    b = b + lug + box(P.LUG_X - r, P.LUG_X + r, P.LUG_Y, P.BR_REAR_Y, z0, z0 + P.LUG_T)
+    b = ease(b, (P.BLEND + P.SNUG, P.BLEND))
+    b = b - rod_x(P.PILLAR_X - 2 * r, P.BR_X1 + 1, P.LOCK_Y, P.LOCK_Z, P.LOCK_PIN_R)
     return b - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, z0 - 1, z0 + P.SLAB_T + 1, P.LEAD_HOLE_R)
 
 
@@ -95,9 +108,10 @@ def bearing_block():
     base = bd.make_face(bd.Polyline((y0 - P.AXIS_Y, z0 - P.AXIS_Z), (y1 - P.AXIS_Y, z0 - P.AXIS_Z), (P.BB_R, 0),
                                     (-P.BB_R, 0), close=True))
     plate = sheet_yz(web + base, P.BB_X0, P.BB_X1, P.AXIS_Y, P.AXIS_Z)
-    pads = [rod_z(x, y, z0, z0 + P.BB_FOOT_T, P.BOSS_R + P.WALL / 2) +
-            box(P.BB_X0, x, y - P.BOSS_R, y + P.BOSS_R, z0, z0 + P.BB_FOOT_T) for x, y in P.BLOCK_SCREWS]
-    b = plate + pads
+    r = P.BOSS_R + P.WALL / 2
+    pads = [rod_z(x, y, z0, z0 + P.BB_FOOT_T, r) + box(P.BB_X0, x, y - r, y + r, z0, z0 + P.BB_FOOT_T)
+            for x, y in P.BLOCK_SCREWS]
+    b = ease(plate + pads, (P.BLEND + P.SNUG, P.BLEND))
     b = b - rod_x(P.BB_X0 + P.LIP_T, P.BB_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.CARRIER_R)
     return b - rod_x(P.BB_X0 - 1, P.BB_X1, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R - P.SNUG)
 
@@ -107,7 +121,7 @@ def bearing_carrier():
     x0, x1 = P.BB_X0 + P.LIP_T, P.BB_X1 + P.CARRIER_PROUD
     c = rod_x(x0, x1, P.AXIS_Y, P.AXIS_Z, P.CARRIER_R)
     c = c - rod_x(x0 - 1, x0 + P.BRG_T, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R)
+    c = c - rod_x(x0, x0 + P.BRG_T + P.RELIEF_T, P.AXIS_Y, P.AXIS_Z, P.RELIEF_R)
     for s in (-1, 1):
-        c = c - rod_x(x1 - P.BRG_T, x1 + 1, P.AXIS_Y, P.AXIS_Z + s * P.CARRIER_R / 2, 1)
+        c = c - rod_x(x1 - P.WALL, x1 + 1, P.AXIS_Y, P.AXIS_Z + s * WRENCH_AT * P.CARRIER_R, WRENCH_R)
     return c
-
