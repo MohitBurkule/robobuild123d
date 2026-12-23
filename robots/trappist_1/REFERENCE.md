@@ -4,4 +4,4 @@ Source: AWS (Antweight World Series) fan wiki page `Trappist 1` (https://aws.fan
 
 - `reference/trappist_1.aws63.webp` — wiki file `File:Trappist 1.aws63.jpg`
 
-TODO for next agent: build `robots/trappist_1/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+CAD: see STRUGGLES.md for what is read from the photo and what is guessed.
