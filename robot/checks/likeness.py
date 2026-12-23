@@ -90,17 +90,17 @@ def _made(world, r):
     return out
 
 
-def _vox(bodies):
+def _vox(bodies, pitch=VOX):
     from .. import cache
     pts = []
     for b in bodies:
         lo, hi = b.aabb
-        g = [np.arange(lo[i] + VOX / 2, hi[i], VOX) for i in range(3)]
+        g = [np.arange(lo[i] + pitch / 2, hi[i], pitch) for i in range(3)]
         if any(len(x) == 0 for x in g):
             continue
         P = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
         P = P[b.inside(P)]
-        pts.append(np.round(P / VOX).astype(int))
+        pts.append(np.round(P / pitch).astype(int))
     if not pts:
         return set()
     return set(map(tuple, np.concatenate(pts)))
