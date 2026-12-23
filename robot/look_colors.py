@@ -33,22 +33,23 @@ MIN_IOU = 0.6  # below this the model is too far from the photo for per-part pix
 ERODE = 2
 
 
-def _id_image(world, d, up, width=900):
-    """(H, W) int array: 0 = background, i + 1 = world.bodies[i] (visible faces only)."""
+def _id_image(world, cam, width=900):
+    """(H, W) int array: 0 = background, i + 1 = world.bodies[i] (visible faces only), through the photo camera `cam`."""
     from . import render as R
+    from .checks import photocam as pc
 
     bodies = [(i, b) for i, b in enumerate(world.bodies)
               if not getattr(b, "is_wire", False) and b.mesh is not None]
     if not bodies:
         return None
-    lo, hi = world.bounds(skip_wires=True)
-    cam = R._Cam(lo - 1.0, hi + 1.0, R.View("ids", np.asarray(d, float), np.asarray(up, float), None, width, 0.0))
+    view = pc.Warp(pc.triangles(world), cam)  # after the warp a flat view along -z is the photo's perspective
+    tris = [(i, view(b.mesh.triangles)) for i, b in bodies if len(b.mesh.triangles)]
+    P = np.concatenate([T.reshape(-1, 3) for _, T in tris])
+    flat = R.View("ids", np.array([0, 0, -1.0]), np.array([0, 1.0, 0]), None, width, 0.0)
+    cam = R._Cam(P.min(0) - 1.0, P.max(0) + 1.0, flat)
     img = np.zeros((cam.h, cam.w, 3), np.uint8)
     zbuf = np.full((cam.h, cam.w), np.inf)
-    for i, b in bodies:
-        T = b.mesh.triangles
-        if not len(T):
-            continue
+    for i, T in tris:
         n = i + 1
         cols = np.tile(np.array([(n >> 16) & 255, (n >> 8) & 255, n & 255], np.uint8), (len(T), 1))
         S = cam.project(T.reshape(-1, 3)).reshape(-1, 3, 3)
@@ -71,14 +72,14 @@ def sample(spec_path, min_frac=0.03, parts=None, debug=None):
     from . import spec as spec_mod
     from . import world as world_mod
     from .checks import likeness as L
+    from .checks import photocam as pc
     from .checks import reference as ref
 
     s = spec_mod.load(spec_path)
     base = Path(s.base_dir)
     r = world_mod.resolve(s, fast=True)
     w = world_mod.World.start(r)
-    sils = L._sils(w)
-    dirs = L._dirs()
+    T = pc.triangles(w)
     raw = json.loads(Path(spec_path).read_text())
     fast_ids = {f.get("id") for f in raw.get("fasteners") or []}
     skip_ids = {q["id"] for q in raw.get("parts") or [] if q.get("catalog") or q.get("kind") in SKIP_KINDS}
@@ -87,21 +88,13 @@ def sample(spec_path, min_frac=0.03, parts=None, debug=None):
         if not (e.get("mask") and e.get("image")):
             continue
         mask = ref.load_mask(base / e["mask"])
-        iou, _, ci = L.best_match(sils, mask, L.allowed(*L.photo_view(L._refjson(s), e)))
-        if ci < 0:
-            notes.append(f"{e['image']}: no allowed camera")
-            continue
+        iou, cam = pc.best(pc.Search(T, mask), pc.windows(*L.photo_view(L._refjson(s), e)))
         if iou < MIN_IOU:
             notes.append(f"{e['image']}: skipped, silhouette IoU {iou:.2f} < {MIN_IOU} (parts would land on the wrong pixels)")
             continue
-        k, mir = divmod(ci, 2)
-        d = np.asarray(dirs[k], float)
-        up = np.array([0, 1.0, 0]) if abs(d[2]) > 0.99 else np.array([0, 0, 1.0])
-        ids = _id_image(w, d, up)
+        ids = _id_image(w, cam)
         if ids is None or not (ids > 0).any():
             continue
-        if mir:
-            ids = ids[:, ::-1]
         photo = np.asarray(Image.open(base / e["image"]).convert("RGB").resize(mask.shape[::-1]), float)
         my0, my1, mx0, mx1 = _bbox(ids > 0)
         py0, py1, px0, px1 = _bbox(mask)
@@ -134,7 +127,7 @@ def sample(spec_path, min_frac=0.03, parts=None, debug=None):
             if sel.sum() < 30:
                 continue
             acc.setdefault(b.id, []).append(pix[sel])
-        notes.append(f"{e['image']}: camera {L.cam_name(ci)}")
+        notes.append(f"{e['image']}: camera {pc.cam_name(cam)}")
     out = {}
     for pid, chunks in acc.items():
         P = np.concatenate(chunks)
