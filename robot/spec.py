@@ -134,7 +134,8 @@ class Spec:
         self.calibration = dict(d.get("calibration") or {})
         self.sim = dict(d.get("sim") or {})  # fight-sim description (robot/fight/profile.py)
         # declared teardown moves: [{"parts": [ids], "dir": [x, y, z], "reason": ...}] - parts that come off together
-        # (a fork pinned in a wedgelet slot) in the real service order; the assembly check tries them as one move
+        # (a fork pinned in a wedgelet slot) in the real service order; the assembly check tries them as one move.
+        # "path": [[dx, dy, dz] mm, ..., [x, y, z] way out] instead of "dir" for a part that leaves in several straight moves
         self.teardown = [dict(t) for t in (d.get("teardown") or [])]
 
     def part(self, pid):

@@ -1,0 +1,101 @@
+{
+ "photo": "immovable_object.aws69.webp",
+ "evidence": [
+  "photo mask",
+  "monocular depth (Depth Anything V2 small)"
+ ],
+ "declared_view": "front_left_iso",
+ "camera": {
+  "azimuth": 133.72,
+  "elevation": 37.05,
+  "roll": 0.72,
+  "distance_mm": 300.7,
+  "intrinsics_px": {
+   "fx": 2956.8,
+   "fy": 2956.8,
+   "cx": 716.1,
+   "cy": 463.2,
+   "width": 1419,
+   "height": 1132,
+   "fov_deg_long_side": 27.0
+  },
+  "camera_position_mm": [
+   -165.9,
+   173.4,
+   181.1
+  ],
+  "robot_in_camera_4x4": [
+   [
+    -0.71746,
+    -0.69653,
+    0.00998,
+    -0.0
+   ],
+   [
+    -0.42538,
+    0.42673,
+    -0.79809,
+    -0.0
+   ],
+   [
+    0.55163,
+    -0.57685,
+    -0.60246,
+    300.68024
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "view_string": "134,37!"
+ },
+ "scores": {
+  "iou": 0.895,
+  "depth_corr": 0.898
+ },
+ "confidence": "high",
+ "runner_up_loss_gap": 0.124,
+ "alternatives": [
+  {
+   "azimuth": 225.3,
+   "elevation": 40.7,
+   "loss": 0.265,
+   "iou": 0.84,
+   "depth_corr": 0.702
+  },
+  {
+   "azimuth": 225.9,
+   "elevation": 40.4,
+   "loss": 0.276,
+   "iou": 0.823,
+   "depth_corr": 0.719
+  },
+  {
+   "azimuth": 314.3,
+   "elevation": 36.8,
+   "loss": 0.294,
+   "iou": 0.807,
+   "depth_corr": 0.714
+  },
+  {
+   "azimuth": 308.4,
+   "elevation": 34.0,
+   "loss": 0.304,
+   "iou": 0.801,
+   "depth_corr": 0.701
+  }
+ ],
+ "model_bbox_centre_mm": [
+  0.0,
+  19.0,
+  20.2
+ ],
+ "assumptions": [
+  "robot flat on floor",
+  "square pixels",
+  "spec articulation as built"
+ ]
+}

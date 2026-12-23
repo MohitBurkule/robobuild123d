@@ -1,0 +1,154 @@
+{
+ "spec": "/home/user/robobuild123d/robots/burning_tiger/spec.json",
+ "rendered_at": 1798061113.8334656,
+ "bodies": [
+  "body",
+  "lid",
+  "nose_fork",
+  "arm",
+  "scoop_plate",
+  "clamp_strip",
+  "tube_front",
+  "tube_rear_r",
+  "tube_rear_l",
+  "link",
+  "horn",
+  "link_pin",
+  "fork_r",
+  "fork_l",
+  "wheel_fr",
+  "motor_fr",
+  "wheel_fl",
+  "motor_fl",
+  "wheel_rr",
+  "motor_rr",
+  "wheel_rl",
+  "motor_rl",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_lid5",
+  "ins_lid6",
+  "nut_fork_r",
+  "nut_fork_l",
+  "ins_sc0",
+  "ins_sc1",
+  "ins_sc2",
+  "ins_sc3",
+  "nut_pivot",
+  "nut_rear",
+  "nut_front",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_lid3",
+  "s_lid4",
+  "s_lid5",
+  "s_lid6",
+  "s_nose_r",
+  "s_fork_r",
+  "s_sw_r",
+  "s_nose_l",
+  "s_fork_l",
+  "s_sw_l",
+  "s_sc0",
+  "s_sc1",
+  "s_sc2",
+  "s_sc3",
+  "s_pivot",
+  "s_rear",
+  "s_front"
+ ],
+ "wires": {
+  "w_bat": {
+   "from": [
+    33.6,
+    -38.5,
+    -5.15
+   ],
+   "to": [
+    -3.0,
+    -72.85,
+    -4.0
+   ]
+  },
+  "w_sw": {
+   "from": [
+    0.0,
+    -72.85,
+    -4.0
+   ],
+   "to": [
+    -16.2,
+    -57.5,
+    -8.4
+   ]
+  },
+  "w_mfr": {
+   "from": [
+    -28.2,
+    -25.5,
+    -8.4
+   ],
+   "to": [
+    16.9,
+    -11.4,
+    0.0
+   ]
+  },
+  "w_mrr": {
+   "from": [
+    -28.2,
+    -25.5,
+    -8.4
+   ],
+   "to": [
+    16.9,
+    -64.4,
+    0.0
+   ]
+  },
+  "w_mfl": {
+   "from": [
+    -28.2,
+    -57.5,
+    -8.4
+   ],
+   "to": [
+    -16.9,
+    -17.400000000000002,
+    0.0
+   ]
+  },
+  "w_mrl": {
+   "from": [
+    -28.2,
+    -57.5,
+    -8.4
+   ],
+   "to": [
+    -16.9,
+    -70.4,
+    0.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -16.2,
+    -25.5,
+    -8.4
+   ],
+   "to": [
+    -8.9,
+    -47.0,
+    -1.0
+   ]
+  }
+ }
+}
