@@ -1,0 +1,2233 @@
+{
+ "name": "Runtime Exception (forks)",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Runtime Exception",
+  "source": "AWS fan wiki photos aws69, aws70, aws72, aws74"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "the arm rests shut under gravity and stores no energy; the switch isolates the servo"
+ },
+ "can_run_inverted": true,
+ "reference": [
+  {
+   "image": "reference/runtime_exception.aws74.webp",
+   "mask": "reference/runtime_exception.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/runtime_exception.aws72.webp",
+   "mask": "reference/runtime_exception.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#26282b",
+   "label": "printed tub, one piece",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "plate",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#a9d3bd",
+   "serviceable": true,
+   "label": "clear polycarbonate cover, 8 screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "plate"
+    }
+   }
+  },
+  {
+   "id": "guard",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "sheet_bent",
+   "color": "#a9d3bd",
+   "label": "clear strip bent round the wheels and the rear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "guard"
+    }
+   }
+  },
+  {
+   "id": "cap_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#26282b",
+   "serviceable": true,
+   "label": "motor strap, also clamps the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "cap_r"
+    }
+   }
+  },
+  {
+   "id": "ins_plate_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    35.4,
+    25.1,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_plate_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    45.0,
+    8.4,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cap_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    35.3,
+    -0.08,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cap_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    35.3,
+    -21.12,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    47.5,
+    8.4,
+    6.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    25.0,
+    -22.2,
+    11.2
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    43.0,
+    -10.6,
+    12.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#26282b",
+   "rotates_with": "hub_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     43.0,
+     -10.6,
+     12.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed ring hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#6a625b",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    25.15,
+    -10.6,
+    12.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops into a cradle on four sides; the screwed strap closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "cap_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#26282b",
+   "serviceable": true,
+   "label": "motor strap, also clamps the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "cap_l"
+    }
+   }
+  },
+  {
+   "id": "ins_plate_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.4,
+    25.1,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_plate_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -45.0,
+    8.4,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cap_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.3,
+    -0.08,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cap_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.3,
+    -21.12,
+    13.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -47.5,
+    8.4,
+    6.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -25.0,
+    -22.2,
+    11.2
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -43.0,
+    -10.6,
+    12.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#26282b",
+   "rotates_with": "hub_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -43.0,
+     -10.6,
+     12.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed ring hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#6a625b",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -25.15,
+    -10.6,
+    12.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox drops into a cradle on four sides; the screwed strap closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "arm",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#26282b",
+   "rotates_with": "arm",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "front-hinged flipper arm: two rails with tails",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     33.0,
+     8.0
+    ],
+    "min": 0.0,
+    "max": 33.0,
+    "default": 0.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "arm"
+    }
+   }
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#9a9da0",
+   "label": "hinge pin, 2 mm rod",
+   "retained": "press_fit",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#26282b",
+   "rotates_with": "horn",
+   "label": "servo horn, its round end slides under the lever fin of the arm",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -8.8,
+     17.1,
+     8.92
+    ],
+    "min": 0.0,
+    "max": 93.0,
+    "default": 0.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "ins_front_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    10.6,
+    36.7684,
+    12.9226
+   ],
+   "rot": [
+    -32.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_front_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    16.9,
+    36.7684,
+    12.9226
+   ],
+   "rot": [
+    -32.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_sheet_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    16.9,
+    14.5,
+    19.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_sheet_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    16.9,
+    2.2,
+    19.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_sheet_r2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    16.9,
+    -10.2,
+    19.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "fork_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#a9d3bd",
+   "parent": "arm",
+   "rotates_with": "arm",
+   "label": "clear polycarbonate fork",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "fork_r"
+    }
+   }
+  },
+  {
+   "id": "ins_front_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -10.6,
+    36.7684,
+    12.9226
+   ],
+   "rot": [
+    -32.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_front_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -16.9,
+    36.7684,
+    12.9226
+   ],
+   "rot": [
+    -32.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_sheet_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -16.9,
+    14.5,
+    19.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_sheet_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -16.9,
+    2.2,
+    19.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "ins_sheet_l2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -16.9,
+    -10.2,
+    19.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "fork_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#a9d3bd",
+   "parent": "arm",
+   "rotates_with": "arm",
+   "label": "clear polycarbonate fork",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "fork_l"
+    }
+   }
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -20.35,
+    11.6,
+    8.92
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "both ears sit in slotted posts, the screwed plate holds the case down"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    22.5,
+    12.3,
+    7.92
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs on four sides, soft TPU block under the screwed plate presses on it"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    0.0,
+    -13.6,
+    5.42
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "posts on four sides, soft block under the screwed plate presses on it"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    14.1,
+    -1.15,
+    7.45
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    180.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "ins_switch_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    21.6,
+    -1.15,
+    3.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_switch_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    6.6,
+    -1.15,
+    3.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "bat_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "solid_fraction": 0.4,
+   "color": "#6a625b",
+   "retained": "adhesive",
+   "label": "soft TPU block under the plate, presses on the pack",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "bat_pad"
+    }
+   }
+  },
+  {
+   "id": "esc_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "solid_fraction": 0.4,
+   "color": "#6a625b",
+   "retained": "adhesive",
+   "label": "soft TPU block under the plate, presses on the board",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "esc_pad"
+    }
+   }
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_plate_r0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    35.4,
+    25.1,
+    15.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_plate_r1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    45.0,
+    8.4,
+    15.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_cap_r0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    35.3,
+    -0.08,
+    17.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cap_r",
+    "plate"
+   ],
+   "threads_into": "ins_cap_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.2
+   }
+  },
+  {
+   "id": "scr_cap_r1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    35.3,
+    -21.12,
+    17.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cap_r",
+    "plate"
+   ],
+   "threads_into": "ins_cap_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.2
+   }
+  },
+  {
+   "id": "scr_side_r",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    50.0,
+    8.4,
+    6.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard"
+   ],
+   "threads_into": "ins_side_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   },
+   "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
+  },
+  {
+   "id": "scr_rear_r",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    25.0,
+    -24.7,
+    11.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "guard"
+   ],
+   "threads_into": "ins_rear_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_plate_l0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -35.4,
+    25.1,
+    15.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_plate_l1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -45.0,
+    8.4,
+    15.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_cap_l0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -35.3,
+    -0.08,
+    17.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cap_l",
+    "plate"
+   ],
+   "threads_into": "ins_cap_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.2
+   }
+  },
+  {
+   "id": "scr_cap_l1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -35.3,
+    -21.12,
+    17.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cap_l",
+    "plate"
+   ],
+   "threads_into": "ins_cap_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.2
+   }
+  },
+  {
+   "id": "scr_side_l",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -50.0,
+    8.4,
+    6.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard"
+   ],
+   "threads_into": "ins_side_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   },
+   "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
+  },
+  {
+   "id": "scr_rear_l",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    -25.0,
+    -24.7,
+    11.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "guard"
+   ],
+   "threads_into": "ins_rear_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "scr_front_r0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    10.6,
+    38.6231,
+    15.8907
+   ],
+   "dir": [
+    0.0,
+    -0.5299,
+    -0.848
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "ins_front_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_front_r1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    16.9,
+    38.6231,
+    15.8907
+   ],
+   "dir": [
+    0.0,
+    -0.5299,
+    -0.848
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "ins_front_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_front_l0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -10.6,
+    38.6231,
+    15.8907
+   ],
+   "dir": [
+    0.0,
+    -0.5299,
+    -0.848
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "ins_front_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_front_l1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -16.9,
+    38.6231,
+    15.8907
+   ],
+   "dir": [
+    0.0,
+    -0.5299,
+    -0.848
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "ins_front_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    21.6,
+    -1.15,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_switch_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "access_before": [
+    "plate",
+    "cap_r",
+    "arm"
+   ],
+   "reason": "the screws pull the switch flange flat onto its seat; nothing else touches the case"
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    6.6,
+    -1.15,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_switch_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "access_before": [
+    "plate",
+    "cap_r",
+    "arm"
+   ],
+   "reason": "the screws pull the switch flange flat onto its seat; nothing else touches the case"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     4.5,
+     23.3,
+     7.92
+    ],
+    [
+     4.0,
+     12.3,
+     7.92
+    ],
+    [
+     4.0,
+     0.85,
+     7.92
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_plate_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cap_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cap_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_rear_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits in a close cradle of the tub, which takes the drive torque and side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "cap_r",
+   "method": "interlock",
+   "reason": "strap 0.1 mm above the gearbox, held by two M2 screws, stops it lifting out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub rim and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_plate_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cap_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cap_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_rear_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits in a close cradle of the tub, which takes the drive torque and side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "cap_l",
+   "method": "interlock",
+   "reason": "strap 0.1 mm above the gearbox, held by two M2 screws, stops it lifting out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub rim and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hinge_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "2 mm rod pressed through both hinge lugs, carries the whole flipping load in shear",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "arm",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "full-width barrel of the arm turns on the pin between the two lugs"
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn hub on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_front_r0",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_front_r1",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_sheet_r0",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_sheet_r1",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_sheet_r2",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_front_l0",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_front_l1",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_sheet_l0",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_sheet_l1",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_sheet_l2",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_switch_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_switch_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "bat_pad",
+   "b": "plate",
+   "method": "glue",
+   "reason": "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled"
+  },
+  {
+   "a": "esc_pad",
+   "b": "plate",
+   "method": "glue",
+   "reason": "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled"
+  },
+  {
+   "a": "rx_esc",
+   "b": "plate",
+   "method": "interlock",
+   "reason": "the soft block under the screwed plate presses the board down between its posts"
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "both servo ears drop into slotted posts that take the push along X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "plate",
+   "method": "interlock",
+   "reason": "the screwed plate sits 0.2 mm over the servo case and stops it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "ribs on all four sides with 0.2 mm clearance hold the pack in X and Y"
+  },
+  {
+   "a": "battery",
+   "b": "plate",
+   "method": "interlock",
+   "reason": "the soft TPU block under the screwed plate presses on the pack and keeps it in its ribs"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board sits between four corner posts with 0.2 mm clearance on each side"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_plate_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_plate_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cap_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cap_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_side_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_rear_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_plate_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_plate_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cap_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cap_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_side_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_rear_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "horn",
+   "b": "arm",
+   "max_depth_mm": 14.0,
+   "reason": "the horn lifts the arm: it only turns while the arm rises, but the sweep turns the horn with the arm held shut"
+  },
+  {
+   "a": "ins_front_r0",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_front_r1",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_sheet_r0",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_sheet_r1",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_sheet_r2",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_front_l0",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_front_l1",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_sheet_l0",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_sheet_l1",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_sheet_l2",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_switch_0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_switch_1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  }
+ ]
+}
