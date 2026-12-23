@@ -146,11 +146,11 @@ def wire(wid, a, b, kind, awg, via=(), window=True):
     wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **seen, **({"via": [r3(v) for v in via]} if via else {})})
 
 
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[-18.1, 3, 3.6], [-18.1, 12, 3.6], [-9, 17.8, 4.5]])
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[-18.1, 3, 3.6], [-18.1, 12, 3.6]])
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[13, 17.4, 6], [21, 14.5, 8.8], [28, 9, 10.4], [31, -9, 10.4]])
 wire("w_m_lf", "rx_esc.m1", "motor_lf.terminals", "motor", 26)
-wire("w_m_lb", "rx_esc.m1", "motor_lb.terminals", "motor", 26, window=False)
-wire("w_m_rf", "rx_esc.m2", "motor_rf.terminals", "motor", 26, [[24.5, -8, 10.2], [23, 11, 10.2], [13.5, 17.6, 7]])
+wire("w_m_lb", "rx_esc.m1", "motor_lb.terminals", "motor", 26, [[20, -13, 8.3], [10, -18.3, 8.3]], window=False)
+wire("w_m_rf", "rx_esc.m2", "motor_rf.terminals", "motor", 26, [[24.5, -8, 10.2], [23, 12, 10.2], [18.5, 16.8, 9], [13, 18.4, 7]])
 wire("w_m_rb", "rx_esc.m2", "motor_rb.terminals", "motor", 26, window=False)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
 

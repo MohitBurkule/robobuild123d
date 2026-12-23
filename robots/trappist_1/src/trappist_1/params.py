@@ -37,9 +37,9 @@ PANEL_SCREW_X, PANEL_SCREW_Z = 4.6, 7.0               # the two countersunk scre
 PANEL_HOLES = (18.0, 31.0)                            # small open holes in the rear panel
 WEDGE_SCREW_X = 29.1
 PIVOT_Y = 7.2
-ARM_L_X, ARM_R_X = -16.2, 14.1                        # mid planes of the two strips
+ARM_L_X, ARM_R_X = -16.7, 14.5                        # mid planes of the two strips (the real ones splay: 15.9 to 18.0 and 14.0 to 15.2)
 ARM_LEAN = 15.0                                       # strips lean forward in the photo
-ARM_LEN, BOLT_S = 85.0, 42.0                          # pivot to tip, pivot to cross-bar bolts
+ARM_LEN, BOLT_S = 84.0, 42.0                          # pivot to tip, pivot to cross-bar bolts
 WEDGE_SLOPE = 41.0
 
 # ------------------------------------------------------------------------------------------------ walls and fits
@@ -123,9 +123,9 @@ BAR_T = 1.0                                           # bent cross-bar
 BAR_DROP = 6.4                                        # web below the bolts, toward the pivot
 BAR_LEG = 3.6                                         # leg past the bolts
 BAR_R = 1.0
-BLOB = 3.4, 5.4, 5.8                                  # half sizes of the clear tips (x, across the strip, along it)
-BLOB_R = 2.6
-BLOB_S = ARM_LEN - 4.0
+BLOB = 3.0, 4.8, 4.6                                  # half sizes of the clear tips (x, across the strip, along it)
+BLOB_R = 2.0
+BLOB_S = ARM_LEN - BLOB[2] + 1.4                       # 1.4 mm of rubber over the strip's end
 M2_CLEAR, M3_CLEAR, M25_CLEAR = 2.4, 3.4, 2.9
 M3_TAP, M25_TAP = 2.5, 2.1
 NUT_M3, NUT_M2 = size("nut_m3_alu")[2], size("nut_m2")[2]
@@ -135,7 +135,7 @@ KEY_R = 1.0                                           # hole in each strip that 
 # ------------------------------------------------------------------------------------------------ black deck
 DECK_HW = PLATE_IN + CASE_GAP                          # the deck also covers the shaft slots of the front motors
 DECK_FIT, TONGUE_FIT = 0.4, 0.7                       # gap to the carbon round the deck, and where the rounded tongue root is
-OPEN_X0, OPEN_X1 = -18.4, 16.2                        # opening round servo and strips
+OPEN_X0, OPEN_X1 = -18.8, 16.6                        # opening round servo and strips
 OPEN_Y0, OPEN_Y1 = -16.0, 22.0
 STRAP_X0, STRAP_X1 = SERVO_X - SERVO_H / 2 + 0.4, SERVO_X + SERVO_H / 2
 STRAP_Y1 = 2.4
@@ -148,13 +148,13 @@ FRONT_Y = END_Y + SKIN                                # tub bulkhead ahead of th
 BAR_Y0 = FRONT_Y + 2 * FIT
 BAR_HW = BULK_X0 - GAP
 WEDGE_T = 0.8                                         # stainless sheet
-SLOPE_Y = 36.6                                        # where the wedge's underside meets the plate's top face
+SLOPE_Y = 37.6                                        # where the wedge's underside meets the plate's top face
 S, C, TAN = (f(math.radians(WEDGE_SLOPE)) for f in (math.sin, math.cos, math.tan))
 FLOOR_GAP = 0.3                                       # wedge edge over the floor
 WEDGE_L = (TOP_Z - FLOOR_GAP) / S
 WEDGE_TOP_HW, WEDGE_LOW_HW = 53.2, 51.0               # fold lines of the corner cheeks
 CHEEK_FOLD, CHEEK_W = 62.0, 11.0
-WEDGE_SCREW_S = 5.8                                   # down the slope from the top edge
+WEDGE_SCREW_S = 5.2                                   # down the slope from the top edge
 WEDGE_SCREW_L = 10.0
 BOSS_R = 3.6
 LIP_TOP = DECK_Z + 2.0                                # round pads that sink the floor screws
@@ -168,6 +168,7 @@ FLOOR_SCREW = 21.5, 37.4
 FLOOR_SCREW_L = 8.0
 BAR_SKIN = 1.6
 RED_Y = AXLE_Y + WELL_Y                         # red cross pieces ahead of the front wheels
+RED_Y1 = RED_Y + 1.8                                  # their front face, clear of the edge where the wedge's slope starts
 
 
 def slope_z(y):

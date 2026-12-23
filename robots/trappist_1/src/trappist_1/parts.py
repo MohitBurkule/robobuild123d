@@ -122,7 +122,7 @@ def rounded(solid, edges, radii):
     for radius in radii if now else ():
         try:
             new = solid.fillet(radius, now).solids()[0]
-            if closed(new):
+            if new.volume > solid.volume and closed(new):      # (rounding an inside edge only ever adds material)
                 return new
         except Exception:  # noqa: BLE001 - the kernel refuses this group
             continue
@@ -186,6 +186,8 @@ def under_wedge(y_front, x0, x1, z0=P.BELLY_Z, y0=0.0, drop=0.0):
     """Side outline kept behind and below the wedge sheet, cut off at y_front."""
     top = P.TOP_Z - drop
     knee = P.SLOPE_Y - P.FIT / P.TAN
+    if y_front <= knee:
+        return span(x0, x1, y0, y_front, z0, top)
     return side_profile([(y0, z0), (y0, top), (knee, top), (y_front, top - (y_front - knee) * P.TAN), (y_front, z0)], x0, x1)
 
 
@@ -208,7 +210,7 @@ def floor():
 def motor_pocket(front):
     """Right-hand pocket: gearbox bulkhead with a shaft slot, inboard rib, end stop."""
     s = 1 if front else -1
-    end = P.RED_Y + 2 * P.SKIN if front else P.END_Y + P.SKIN
+    end = P.RED_Y1 if front else P.END_Y + P.SKIN
     out = post(P.BULK_X0, P.BULK_X1, s * (P.AXLE_Y - P.WELL_Y), s * end, P.REST_Z)
     out += post(P.MOTOR_X, P.BULK_X1, s * (P.AXLE_Y - P.WELL_Y), s * P.RIB_Y, P.REST_Z)
     # stop under the motor's terminals, run into the switch cradle in front and into the panel post behind
@@ -251,7 +253,7 @@ def bays():
     ex0, ex1 = P.ESC_X - P.ESC_W / 2 - P.POCKET, P.ESC_X + P.ESC_W / 2 + P.POCKET
     ey1 = P.ESC_Y + P.ESC_L / 2 + P.POCKET
     clip = P.ESC_Z + P.ESC_H / 2
-    out += post(ex0 - P.SKIN, ex0, P.ESC_Y, P.ESC_Y + P.ESC_L / 2 + P.POCKET, clip)
+    out += post(ex0 - P.SKIN, ex0, P.ESC_Y, P.ESC_Y + P.ESC_L / 2 + P.WALL, clip)
     out += post(ex1 - P.WALL, ex1 + P.EPS, ey1, ey1 + P.SKIN, P.REST_Z)     # full height: shades the board from the wheel notch
     out += post(P.POST_X0, P.POST_X1 - P.FIT, P.PIVOT_Y - P.POST_HY, P.PIVOT_Y + P.POST_HY, P.REST_Z)
     sy = P.SW_W / 2 + P.POCKET                          # (the front motors' stops close the switch cradle left and right)
@@ -276,7 +278,7 @@ def pads():
 def tub():
     """Red print: floor, side walls, motor pockets, screw columns, bays."""
     half = side_wall() + motor_pocket(True) + motor_pocket(False) + screw_columns()
-    half += under_wedge(P.RED_Y + 2 * P.SKIN, P.BULK_X0, P.WALL_IN + P.EPS, y0=P.RED_Y)
+    half += under_wedge(P.RED_Y1, P.BULK_X0, P.WALL_IN + P.EPS, y0=P.RED_Y)
     body = floor() + both(half) + servo_seat() + bays()
     fx, fy = P.FLOOR_SCREW
     body += both(post(fx - P.PAD_HW, fx + P.PAD_HW, P.END_Y, P.PAD_Y1, P.LIP_TOP))
@@ -335,14 +337,14 @@ def deck():
     bar = bar.solids()[0].chamfer(P.BLEND_UP, None, foot)   # clears the rounded corners of the tub
     fx, room = P.FLOOR_SCREW[0], P.BLEND_UP
     sink = span(fx - P.PAD_HW - room, fx + P.PAD_HW + room, P.FRONT_Y - P.WALL, P.PAD_Y1 + room, 0, P.LIP_TOP + P.DECK_FIT)
-    y0, y1, y2 = P.BAR_Y0 + P.BAR_SKIN, P.SLOPE_Y + P.BAR_SKIN / 2, P.BAR_NOSE - P.BAR_SKIN
+    y0, y1, y2 = P.BAR_Y0 + P.BLEND_UP + P.RUN, P.SLOPE_Y + P.BAR_SKIN / 2, P.BAR_NOSE - P.BAR_SKIN
     z1, z2 = (slope - P.BAR_SKIN / P.C for slope in (P.slope_z(y1), P.slope_z(y2)))
     cell = side_profile([(y0, 0), (y0, z1), (y1, z1), (y2, z2), (y2, 0)], P.BOSS_R, fx - P.BOSS_R)
     bar -= both(soft(sink) + soft(cell))
     body = blend(body + bar, everywhere=True)
     fr = wedge_frame()
     for x in (-P.WEDGE_SCREW_X, 0, P.WEDGE_SCREW_X):
-        depth = P.WEDGE_SCREW_L - P.WEDGE_T + P.EPS
+        depth = P.WEDGE_SCREW_L - P.WEDGE_T + P.FIT
         body -= fr * bd.Pos(x, P.WEDGE_SCREW_S, -depth / 2) * bd.Cylinder(P.M3_TAP / 2, depth)
     body -= both(rod_z(P.M25_TAP / 2, 0, P.FLOOR_SEAT + P.FLOOR_SCREW_L + P.EPS, *P.FLOOR_SCREW))
     return one(body)
@@ -417,7 +419,7 @@ def horn():
     x1 = P.HORN_X0 + P.HORN_ARM_T
     body = rod_x(P.HORN_R, P.HORN_X0, P.HORN_X1) + span(P.HORN_X0, x1, -w, w, 0, P.HORN_LEN)
     root = [e for e in body.edges() if x1 - P.FIT < e.center().X < x1 + P.FIT and P.HORN_R / 2 < e.center().Z <= P.HORN_R]
-    body = one(body).fillet(P.BLEND_LOW, root)
+    body = one(body).fillet(P.BLEND, root)
     for s in P.HORN_BOLTS:
         body -= rod_x(P.M2_CLEAR / 2, P.HORN_X0 - 1, x1 + 1, 0, s)
     return one(lean(body))
@@ -439,7 +441,8 @@ def tip(x):
     """Clear blob cast round the strip's end and through its key hole."""
     a, b, c = P.BLOB
     blob = bd.Pos(x, 0, P.BLOB_S) * bd.Box(2 * a, 2 * b, 2 * c)
-    blob = blob.solids()[0].fillet(P.BLOB_R, blob.edges())
+    low = blob.edges().group_by(Z)[0]                   # square lower lip: no feather edge along the strip
+    blob = blob.solids()[0].fillet(P.BLOB_R, [e for e in blob.edges() if e not in low])
     keep = strip(x, 0, [])
     return one(lean(blob - keep))
 
