@@ -1027,10 +1027,33 @@ def chain(k, a, b):
 HUB_COAX_MM = 0.05  # motor-as-hub: the extra bearing / extended shaft must be this coaxial with the motor shaft
 
 
+def radius_inside(mesh, o, a, lo, hi, step=0.5, end=0.1):
+    """Largest distance from the axis (o, a) of `mesh` between axial stations lo and hi, read from cross-sections, since
+    a plain cylinder has no vertices along its length. None when the mesh does not reach in there."""
+    inner = np.arange(lo + end, hi - end + 1e-9, step)
+    best = None
+    for t in np.append(inner, hi - end) if len(inner) else [(lo + hi) / 2]:
+        sec = mesh.section(plane_origin=o + t * a, plane_normal=a)
+        if sec is not None and len(sec.vertices):
+            best = max(best or 0.0, float(np.max(radial(sec.vertices, o, a)[1])))
+    return best
+
+
+def shaft_radius_in_motor(k, sb, m, rotors, o, a):
+    """Radius of shaft `sb` inside motor `m` (stator and bell together); its overall radius when they do not overlap."""
+    whole = float(np.max(radial(sb.mesh.vertices, o, a)[1]))
+    spans = [radial(b.mesh.vertices, o, a)[0] for b in map(k.body, rotors | {m}) if b is not None]
+    if not spans:
+        return whole
+    inside = radius_inside(sb.mesh, o, a, min(float(x.min()) for x in spans), max(float(x.max()) for x in spans))
+    return whole if inside is None else inside
+
+
 def motor_own_shaft(k, sid, m):
     """(bool, why): `sid` is motor `m`'s own shaft (motor-as-hub, the shaft extended through the bell), not a separate shaft
     pushed through the stator. Declared by `shaft_of: <motor>` on the shaft or `motor_shaft_extended: true` on the motor,
-    or inferred when the shaft is coaxial with the motor (<0.05 mm) and no fatter than the catalog shaft."""
+    or inferred when the shaft is coaxial with the motor (<0.05 mm) and no fatter than the catalog shaft. A declared shaft
+    is measured inside the motor only: a prop thread in one piece with it may be thicker outside the bell."""
     mi = k.motor_info(m)
     sb = k.body(sid)
     if mi is None or sb is None:
@@ -1043,6 +1066,8 @@ def motor_own_shaft(k, sid, m):
     sp, mp = k.parts[sid].part, k.parts[m].part
     rotors = {m} | {c for c, st in getattr(k, "rotor_of", {}).items() if st == m}
     declared = getattr(sp, "_extra", {}).get("shaft_of") in rotors or bool(getattr(mp, "_extra", {}).get("motor_shaft_extended"))
+    if declared:
+        rad = shaft_radius_in_motor(k, sb, m, rotors, ra[0], ra[1])
     fits = rad <= mi["dia"] / 2 + HUB_COAX_MM
     if declared and ang <= COAX_DEG and dist <= COAX_MM and fits:
         return True, f"`{sid}` is declared the motor's own shaft"
