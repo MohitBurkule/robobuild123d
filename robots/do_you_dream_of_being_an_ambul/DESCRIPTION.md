@@ -1,5 +1,11 @@
 # Do You Dream of Being an Ambulance: full rebuild description from reference photo
 
+> **Corrected by the 2026-12-23 rebuild** (camera and sizes solved together from the photo, `tools/photo_cal.py`; scale = 34 mm
+> wheel). Where the text below differs, these win: wheels 34 x 6.5 mm at y +22.4 / -35.4, 110 mm over the wheels; tub 87 x 89 mm,
+> z 4.5 to 23.7; prongs reach y +75.8 and are about 20 mm wide with sloped side facets; the front module is one side profile with
+> a 5 mm beam; five M3 lid screws (four corners, one behind the tape). The lid window and the red plug pair run front to back,
+> not across. The red part measures about 27 mm in the photo; the modelled mated JST RCY pair is 23.3 mm.
+
 Source photo (one only, cut out onto white):
 - `robots/do_you_dream_of_being_an_ambul/reference/do_you_dream_of_being_an_ambulance.aws71.webp`: AWS 71. **Front-left three-quarter from above**, camera about 40° above the floor and about 45° to the robot's left of the nose (`REFERENCE.json`: front-left iso). The two-pronged purple front is at the image left; the robot's **left** side with two wheels runs along the image bottom-right; the dark lid with a **red link** is in the middle.
 
