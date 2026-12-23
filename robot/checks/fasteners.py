@@ -97,6 +97,36 @@ def drive_findings(ctx):
     return out
 
 
+def motor_half(part) -> bool:
+    """True for one half (the rotating bell) of a split catalog outrunner: its taps are the motor maker's, like the stator's."""
+    cat = catalog.find(part.catalog) if part.catalog else None
+    whole = catalog.find((cat.props or {}).get("half_of") or "") if cat is not None else None
+    return whole is not None and whole.kind == "weapon_motor"
+
+
+def fitted_later(spec, f):
+    """(parts fitted after this screw is driven, wrong entries) from its `access_before`. The first is empty when any entry
+    is wrong: a part the screw clamps or threads into, or one that does not exist."""
+    listed = set((getattr(f, "_extra", None) or {}).get("access_before") or [])
+    clamped = {*(f.through or []), f.threads_into}
+    bad = [x for x in listed if x in clamped or spec.part(x) is None]
+    return (set() if bad else listed), bad
+
+
+CONE_GAP = 0.3  # mm: how far off a countersunk head's flank its seat may be (cut clearance plus print tolerance)
+
+
+def seat_ring(d, head, dk):
+    """(depth below `at`, radius) of the ring where material must carry the head: just under a flat head, just outside
+    the flank of a countersunk one at half its height (its cone is inside the part, so nothing is under the face)."""
+    if head == "countersunk":
+        from ..world import csk_dims
+
+        dk, k = csk_dims(d)
+        return k / 2, (dk + d) / 4 + CONE_GAP
+    return 0.15, dk * 0.36
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out, good = [], 0
@@ -114,13 +144,11 @@ def run(ctx):
         dr = dr / np.linalg.norm(dr)
         at = np.asarray(f.at, float)
         own = w.body(f.id)
-        before = set(getattr(f, "_extra", {}).get("access_before") or [])
-        bad_before = [x for x in before if x in set(f.through or []) | ({f.threads_into} if f.threads_into else set()) or r.spec.part(x) is None]
+        before, bad_before = fitted_later(r.spec, f)
         if bad_before:
             out.append(fail("fastener.access_order", G, BLOCKER, "Screw driven before parts it passes through",
                             f"`{f.id}` declares `access_before` {sorted(bad_before)}, but it passes through / threads into them (or they do not exist).")
                        .on(f.id, *[x for x in bad_before if r.spec.part(x) is not None]))
-            before = set()
         elif before:
             out.append(ok("fastener.access_order", G, "Screw driven before later parts",
                           f"`{f.id}` is driven before {', '.join(sorted(before))} are fitted (declared order); those parts do not block its driver."))
@@ -171,7 +199,7 @@ def run(ctx):
                 # A standard hex nut (height m ~ 0.8 d) is sized to strip after the bolt breaks: the whole nut is the
                 # engagement. 1.5 d is for threads cut or inserted into the parent material.
                 need = min(need, NUT_ENGAGEMENT_D * d, (phi - plo) - 0.05)   # a thin nut (DIN 439, 0.5 d) is fully engaged at its height
-            if tp is not None and tp.kind in ("motor", "weapon_motor"):
+            if tp is not None and (tp.kind in ("motor", "weapon_motor") or motor_half(tp)):
                 # Face screws into a motor's own threaded holes: the hole depth is set by the motor maker, so
                 # arch.motor_face_bolts judges them (>= 0.8 d, <= the usable depth); 1.5 d would run into the windings.
                 need = min(need, 0.8 * d)
@@ -189,8 +217,8 @@ def run(ctx):
                             f"`{f.id}` has neither `threads_into` nor two `through` parts.").on(f.id))
         elif f.threads_into:
             ctx.not_checked.append(f"Fastener `{f.id}`: thread engagement not checked, `{f.threads_into}` is not a body")
-        ring = np.array([at + dr * 0.15 + u * (dk * 0.36 * np.cos(a * np.pi / 4)) + v * (dk * 0.36 * np.sin(a * np.pi / 4))
-                         for a in range(8)])
+        depth, rad = seat_ring(d, f.head, dk)
+        ring = np.array([at + dr * depth + u * (rad * np.cos(a * np.pi / 4)) + v * (rad * np.sin(a * np.pi / 4)) for a in range(8)])
         if _first_inside(w.bodies, ring, skip) is None:
             bad = True
             out.append(fail("fastener.head_seat", G, WARNING, "Screw head sits on nothing",

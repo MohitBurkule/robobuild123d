@@ -1,0 +1,130 @@
+{
+ "spec": "/home/user/robobuild123d/robots/ant_ratchet/spec.json",
+ "rendered_at": 1798061550.7450967,
+ "bodies": [
+  "chassis",
+  "lid",
+  "lifter_plate",
+  "lifter",
+  "pivot_pin",
+  "anchor_hub",
+  "guard_l",
+  "skid_l",
+  "whub_l",
+  "wheel_l",
+  "motor_l",
+  "guard_r",
+  "skid_r",
+  "whub_r",
+  "wheel_r",
+  "motor_r",
+  "lift_motor",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_plate0",
+  "ins_plate1",
+  "ins_plate2",
+  "ins_plate3",
+  "ins_plate4",
+  "ins_plate5",
+  "ins_guard_l0",
+  "ins_guard_l1",
+  "ins_guard_l2",
+  "ins_skid_l0",
+  "ins_skid_l1",
+  "ins_guard_r0",
+  "ins_guard_r1",
+  "ins_guard_r2",
+  "ins_skid_r0",
+  "ins_skid_r1",
+  "lid0",
+  "lid1",
+  "lid2",
+  "lid3",
+  "lid4",
+  "plate0",
+  "plate1",
+  "plate2",
+  "plate3",
+  "plate4",
+  "plate5",
+  "guard_l0",
+  "guard_l1",
+  "guard_l2",
+  "skid_l0",
+  "skid_l1",
+  "guard_r0",
+  "guard_r1",
+  "guard_r2",
+  "skid_r0",
+  "skid_r1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    6.100000000000001,
+    8.0
+   ],
+   "to": [
+    -20.3,
+    -18.1,
+    26.7
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -12.3,
+    -18.1,
+    26.7
+   ],
+   "to": [
+    -16.0,
+    -25.65,
+    18.5
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    16.0,
+    -25.65,
+    6.5
+   ],
+   "to": [
+    11.2,
+    -15.3,
+    17.8
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    16.0,
+    -25.65,
+    18.5
+   ],
+   "to": [
+    -11.2,
+    -15.300000000000002,
+    17.8
+   ]
+  },
+  "w_esc_lift": {
+   "from": [
+    -16.0,
+    -25.65,
+    6.5
+   ],
+   "to": [
+    -0.45000000000000107,
+    0.0,
+    23.7965
+   ]
+  }
+ }
+}

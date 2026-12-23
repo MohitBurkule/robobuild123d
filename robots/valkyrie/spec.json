@@ -1,0 +1,2822 @@
+{
+ "name": "valkyrie",
+ "profile": "aws2025",
+ "robot_type": "drum",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "can_run_inverted": false,
+ "reference_copy": {
+  "robot": "Valkyrie",
+  "source": "AWS wiki photos aws70, aws71, aws74"
+ },
+ "reference": [
+  {
+   "image": "reference/valkyrie.aws71.webp",
+   "mask": "reference/valkyrie.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/valkyrie.aws74.webp",
+   "mask": "reference/valkyrie.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2,
+  "indicator": "status LED of the Malenki Nano receiver, seen through the frosted lid"
+ },
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "spinner",
+  "drive": {
+   "max_rad_s": 230,
+   "torque_Nm": 0.015
+  },
+  "weapon": {
+   "rpm": 24000,
+   "torque_Nm": 0.03,
+   "spin": 1
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 60,
+    "reach_mm": 70
+   }
+  ],
+  "battery": {
+   "cells": 2,
+   "mAh": 300,
+   "r_int_ohm": 0.06
+  }
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "pit lock bar dropped through a drum window, its ends bear on the two clip tabs; pulled before the fight"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150
+  }
+ ],
+ "parts": [
+  {
+   "id": "tray",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#3a3d42",
+   "label": "printed tray: floor, wheel bulkheads, motor cradles, bays, ears for the cheek blocks",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "tray"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+z",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "shell",
+   "kind": "structure",
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#2fa77a",
+   "label": "0.8 mm aluminium strip folded round the tray, open at the front",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "shell"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "lid",
+   "kind": "armor",
+   "material": "pc",
+   "process": "sheet_bent",
+   "color": "#d6e4e0",
+   "label": "1 mm frosted polycarbonate lid, front edge folded down, notched for the tyres",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "clip",
+   "kind": "structure",
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#b9bdc2",
+   "label": "bent strip on the tray front; two tabs lean over the lid's folded edge and hold it down",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "clip"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_r",
+   "kind": "structure",
+   "material": "pc",
+   "process": "cnc",
+   "color": "#d6e4e0",
+   "label": "4 mm polycarbonate cheek block: carries the weapon motor base, catch bore for the rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "block_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "armour_r",
+   "kind": "armor",
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#1f7a58",
+   "label": "1 mm cheek armour, foot folded in under the motor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "armour_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_l",
+   "kind": "structure",
+   "material": "pc",
+   "process": "cnc",
+   "color": "#d6e4e0",
+   "label": "4 mm polycarbonate cheek block: carries the weapon motor base, catch bore for the rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "block_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "armour_l",
+   "kind": "armor",
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#1f7a58",
+   "label": "1 mm cheek armour, foot folded in under the motor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "armour_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "drum",
+   "kind": "weapon",
+   "material": "aluminium",
+   "process": "cnc",
+   "color": "#b9bdc2",
+   "label": "square aluminium drum, four windows, M3 screw heads as teeth",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "drum"
+    }
+   },
+   "at": [
+    0.0,
+    28.3,
+    4.1
+   ],
+   "rot": [
+    45.0,
+    0,
+    0
+   ],
+   "rotates_with": "drum",
+   "weapon": {
+    "kind": "drum",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "wmotor_r_stator",
+    "supported_both_ends": true
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     28.3,
+     4.1
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "cap_r",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#b9bdc2",
+   "label": "turned plug: screwed to the motor bell, pressed in the drum bore and pinned by the outer tooth screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "cap_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "drum",
+   "secondary_ops": [
+    "drilled",
+    "cross_hole",
+    "flat"
+   ],
+   "role": "hub",
+   "parent": "drum"
+  },
+  {
+   "id": "cap_l",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#b9bdc2",
+   "label": "turned plug: screwed to the motor bell, pressed in the drum bore and pinned by the outer tooth screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "cap_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "drum",
+   "secondary_ops": [
+    "drilled",
+    "cross_hole",
+    "flat"
+   ],
+   "role": "hub",
+   "parent": "drum"
+  },
+  {
+   "id": "rod",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#9aa3a8",
+   "label": "1.5 mm steel rod in place of both stock motor shafts, runs through the drum into both cheek blocks",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "rod"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "drum",
+   "stock": "1.5 mm ground steel rod",
+   "parent": "drum"
+  },
+  {
+   "id": "wmotor_r_stator",
+   "kind": "weapon_motor",
+   "catalog": "brotherhobby_tc1404_3800kv__fixed",
+   "at": [
+    41.0,
+    28.3,
+    4.1
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "color": "#2146c7",
+   "exposed": true,
+   "exposed_reason": "replica: on the real Valkyrie both weapon motors sit open at the drum ends (reference/valkyrie.aws70.webp)"
+  },
+  {
+   "id": "wmotor_r_bell",
+   "kind": "other",
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "at": [
+    41.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    225.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "drum",
+   "color": "#2146c7",
+   "role": "rotor",
+   "exposed": true,
+   "exposed_reason": "replica: on the real Valkyrie both weapon motors sit open at the drum ends (reference/valkyrie.aws70.webp)",
+   "parent": "drum"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    29.25,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "mount_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f2f2ee",
+   "label": "white block straddling the gearmotor, clamped by the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "mount_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "-z",
+   "solid_fraction": 0.5
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "catalog": "durahubs_25",
+   "at": [
+    47.1,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "wheel_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     47.1,
+     -16.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wmotor_l_stator",
+   "kind": "weapon_motor",
+   "catalog": "brotherhobby_tc1404_3800kv__fixed",
+   "at": [
+    -41.0,
+    28.3,
+    4.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "color": "#2146c7",
+   "exposed": true,
+   "exposed_reason": "replica: on the real Valkyrie both weapon motors sit open at the drum ends (reference/valkyrie.aws70.webp)"
+  },
+  {
+   "id": "wmotor_l_bell",
+   "kind": "other",
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "at": [
+    -41.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "drum",
+   "color": "#2146c7",
+   "role": "rotor",
+   "exposed": true,
+   "exposed_reason": "replica: on the real Valkyrie both weapon motors sit open at the drum ends (reference/valkyrie.aws70.webp)",
+   "parent": "drum"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -29.25,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "mount_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f2f2ee",
+   "label": "white block straddling the gearmotor, clamped by the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "mount_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "-z",
+   "solid_fraction": 0.5
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "catalog": "durahubs_25",
+   "at": [
+    -47.1,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "wheel_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -47.1,
+     -16.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wesc_r",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    26.8,
+    -0.3,
+    -7.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "adhesive",
+   "retained_reason": "flat face bonded to the ASA floor with neutral-cure silicone between two printed locators [expires 2027-12-23]"
+  },
+  {
+   "id": "wesc_l",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    -26.8,
+    -0.3,
+    -7.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "adhesive",
+   "retained_reason": "flat face bonded to the ASA floor with neutral-cure silicone between two printed locators [expires 2027-12-23]"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "tattu_2s_300_75c_hv",
+   "at": [
+    12.0,
+    -40.4,
+    -3.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "strap",
+   "retained_reason": "snug printed bay on four sides, block under the screwed lid presses it down [expires 2027-12-23]"
+  },
+  {
+   "id": "battery_pad",
+   "kind": "other",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#f2f2ee",
+   "label": "soft printed block between battery and lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_valkyrie.py",
+    "params": {
+     "part": "battery_pad"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+z",
+   "solid_fraction": 0.3
+  },
+  {
+   "id": "rx",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    -5.6,
+    -14.5,
+    -8.25
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "rotates_with": "fixed",
+   "color": "#3f9b46",
+   "retained": "adhesive",
+   "retained_reason": "bonded flat to the ASA floor with neutral-cure silicone [expires 2027-12-23]"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    0.0,
+    6.3,
+    -4.35
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "screws",
+   "marked": true,
+   "tool_free": true,
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "label": "ON / OFF slide switch, lever flush in a slot in the floor, marked underneath"
+  },
+  {
+   "id": "ins_ear_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    45.0,
+    13.45,
+    2.6
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_ear_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    45.0,
+    13.45,
+    -2.2
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    39.5,
+    -36.9,
+    4.7
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    42.0338,
+    -39.2848,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    136.7357
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_clip_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    14.0,
+    15.6,
+    -6.9
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_sw_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    7.5,
+    6.3,
+    -8.6
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_ear_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -45.0,
+    13.45,
+    2.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_ear_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -45.0,
+    13.45,
+    -2.2
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -39.5,
+    -36.9,
+    4.7
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_rear_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -42.0338,
+    -39.2848,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    43.2643
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_clip_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -14.0,
+    15.6,
+    -6.9
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_sw_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -7.5,
+    6.3,
+    -8.6
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_arm_r0",
+   "designation": "M2x6",
+   "at": [
+    53.0,
+    20.8,
+    6.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "armour_r",
+    "shell"
+   ],
+   "threads_into": "block_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 4.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_arm_r1",
+   "designation": "M2x6",
+   "at": [
+    53.0,
+    30.8,
+    -4.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "armour_r",
+    "shell"
+   ],
+   "threads_into": "block_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 4.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_ear_r0",
+   "designation": "M2x8",
+   "at": [
+    51.2,
+    13.45,
+    2.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_r"
+   ],
+   "threads_into": "ins_ear_r0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_ear_r1",
+   "designation": "M2x8",
+   "at": [
+    51.2,
+    13.45,
+    -2.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_r"
+   ],
+   "threads_into": "ins_ear_r1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_mot_r1",
+   "designation": "M2x6",
+   "at": [
+    51.2,
+    25.118,
+    7.282
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_r"
+   ],
+   "threads_into": "wmotor_r_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_mot_r2",
+   "designation": "M2x6",
+   "at": [
+    51.2,
+    25.118,
+    0.918
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_r"
+   ],
+   "threads_into": "wmotor_r_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_mot_r3",
+   "designation": "M2x6",
+   "at": [
+    51.2,
+    31.482,
+    0.918
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_r"
+   ],
+   "threads_into": "wmotor_r_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_bell_r0",
+   "designation": "M2x8",
+   "at": [
+    28.8,
+    30.0678,
+    5.8678
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cap_r"
+   ],
+   "threads_into": "wmotor_r_bell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.2,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 6.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "drum"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_bell_r1",
+   "designation": "M2x8",
+   "at": [
+    28.8,
+    26.5322,
+    2.3322
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cap_r"
+   ],
+   "threads_into": "wmotor_r_bell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.2,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 6.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "drum"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_r00",
+   "designation": "M3x6",
+   "at": [
+    3.7,
+    34.664,
+    -2.264
+   ],
+   "dir": [
+    0.0,
+    -0.707107,
+    0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_r01",
+   "designation": "M3x6",
+   "at": [
+    3.7,
+    21.936,
+    10.464
+   ],
+   "dir": [
+    0.0,
+    0.707107,
+    -0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_r10",
+   "designation": "M3x6",
+   "at": [
+    23.3,
+    34.664,
+    -2.264
+   ],
+   "dir": [
+    0.0,
+    -0.707107,
+    0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_r11",
+   "designation": "M3x6",
+   "at": [
+    23.3,
+    21.936,
+    10.464
+   ],
+   "dir": [
+    0.0,
+    0.707107,
+    -0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_r20",
+   "designation": "M3x6",
+   "at": [
+    30.9,
+    34.664,
+    -2.264
+   ],
+   "dir": [
+    0.0,
+    -0.707107,
+    0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
+  },
+  {
+   "id": "s_tooth_r21",
+   "designation": "M3x6",
+   "at": [
+    30.9,
+    21.936,
+    10.464
+   ],
+   "dir": [
+    0.0,
+    0.707107,
+    -0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
+  },
+  {
+   "id": "s_lid_r",
+   "designation": "M2x5",
+   "at": [
+    39.5,
+    -36.9,
+    7.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_rear_r",
+   "designation": "M2x5",
+   "at": [
+    44.182,
+    -41.3066,
+    -4.0
+   ],
+   "dir": [
+    -0.7282,
+    0.685365,
+    0.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "ins_rear_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.95,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the screw sits square on its own lug behind the shell's rear chamfer, where the real robot has it (reference/valkyrie.aws71.webp)"
+  },
+  {
+   "id": "s_clip_r",
+   "designation": "M2x5",
+   "at": [
+    14.0,
+    15.6,
+    -3.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "clip"
+   ],
+   "threads_into": "ins_clip_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_sw_r",
+   "designation": "M2x4",
+   "at": [
+    7.5,
+    6.3,
+    -6.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_sw_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "lid"
+   ]
+  },
+  {
+   "id": "s_arm_l0",
+   "designation": "M2x6",
+   "at": [
+    -53.0,
+    20.8,
+    6.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "armour_l",
+    "shell"
+   ],
+   "threads_into": "block_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 4.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_arm_l1",
+   "designation": "M2x6",
+   "at": [
+    -53.0,
+    30.8,
+    -4.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "armour_l",
+    "shell"
+   ],
+   "threads_into": "block_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 4.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_ear_l0",
+   "designation": "M2x8",
+   "at": [
+    -51.2,
+    13.45,
+    2.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_l"
+   ],
+   "threads_into": "ins_ear_l0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_ear_l1",
+   "designation": "M2x8",
+   "at": [
+    -51.2,
+    13.45,
+    -2.2
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_l"
+   ],
+   "threads_into": "ins_ear_l1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_mot_l1",
+   "designation": "M2x6",
+   "at": [
+    -51.2,
+    25.118,
+    7.282
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_l"
+   ],
+   "threads_into": "wmotor_l_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_mot_l2",
+   "designation": "M2x6",
+   "at": [
+    -51.2,
+    25.118,
+    0.918
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_l"
+   ],
+   "threads_into": "wmotor_l_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_mot_l3",
+   "designation": "M2x6",
+   "at": [
+    -51.2,
+    31.482,
+    0.918
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_l"
+   ],
+   "threads_into": "wmotor_l_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "armour_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_bell_l0",
+   "designation": "M2x8",
+   "at": [
+    -28.8,
+    30.0678,
+    5.8678
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cap_l"
+   ],
+   "threads_into": "wmotor_l_bell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.2,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 6.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "drum"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_bell_l1",
+   "designation": "M2x8",
+   "at": [
+    -28.8,
+    26.5322,
+    2.3322
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cap_l"
+   ],
+   "threads_into": "wmotor_l_bell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.2,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 6.2,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "drum"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_l00",
+   "designation": "M3x6",
+   "at": [
+    -3.7,
+    34.664,
+    -2.264
+   ],
+   "dir": [
+    0.0,
+    -0.707107,
+    0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_l01",
+   "designation": "M3x6",
+   "at": [
+    -3.7,
+    21.936,
+    10.464
+   ],
+   "dir": [
+    0.0,
+    0.707107,
+    -0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_l10",
+   "designation": "M3x6",
+   "at": [
+    -23.3,
+    34.664,
+    -2.264
+   ],
+   "dir": [
+    0.0,
+    -0.707107,
+    0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_l11",
+   "designation": "M3x6",
+   "at": [
+    -23.3,
+    21.936,
+    10.464
+   ],
+   "dir": [
+    0.0,
+    0.707107,
+    -0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_tooth_l20",
+   "designation": "M3x6",
+   "at": [
+    -30.9,
+    34.664,
+    -2.264
+   ],
+   "dir": [
+    0.0,
+    -0.707107,
+    0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
+  },
+  {
+   "id": "s_tooth_l21",
+   "designation": "M3x6",
+   "at": [
+    -30.9,
+    21.936,
+    10.464
+   ],
+   "dir": [
+    0.0,
+    0.707107,
+    -0.707107
+   ],
+   "through": [
+    "drum"
+   ],
+   "threads_into": "drum",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 0.0,
+    "tap_d": 2.5,
+    "thread_depth": 6.5
+   },
+   "tool": "hex2",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "shear pin on purpose: the tooth screw is tapped through the drum wall into the plug, so it carries the weapon torque across the joint"
+  },
+  {
+   "id": "s_lid_l",
+   "designation": "M2x5",
+   "at": [
+    -39.5,
+    -36.9,
+    7.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_rear_l",
+   "designation": "M2x5",
+   "at": [
+    -44.182,
+    -41.3066,
+    -4.0
+   ],
+   "dir": [
+    0.7282,
+    0.685365,
+    0.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "ins_rear_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.95,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the screw sits square on its own lug behind the shell's rear chamfer, where the real robot has it (reference/valkyrie.aws71.webp)"
+  },
+  {
+   "id": "s_clip_l",
+   "designation": "M2x5",
+   "at": [
+    -14.0,
+    15.6,
+    -3.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "clip"
+   ],
+   "threads_into": "ins_clip_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_sw_l",
+   "designation": "M2x4",
+   "at": [
+    -7.5,
+    6.3,
+    -6.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_sw_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "lid"
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_ph",
+   "to": "switch.in",
+   "slack_mm": 10,
+   "awg": 22,
+   "kind": "power"
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx.bat",
+   "slack_mm": 10,
+   "awg": 24,
+   "kind": "power"
+  },
+  {
+   "id": "w_sw_wr",
+   "from": "switch.out",
+   "to": "wesc_r.bat",
+   "slack_mm": 10,
+   "awg": 22,
+   "kind": "power"
+  },
+  {
+   "id": "w_sw_wl",
+   "from": "switch.out",
+   "to": "wesc_l.bat",
+   "slack_mm": 10,
+   "awg": 22,
+   "kind": "power"
+  },
+  {
+   "id": "w_sig_r",
+   "from": "rx.wpn",
+   "to": "wesc_r.rx",
+   "slack_mm": 10,
+   "awg": 30,
+   "kind": "signal"
+  },
+  {
+   "id": "w_sig_l",
+   "from": "rx.wpn",
+   "to": "wesc_l.rx",
+   "slack_mm": 10,
+   "awg": 30,
+   "kind": "signal"
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx.m1",
+   "to": "motor_r.terminals",
+   "slack_mm": 10,
+   "awg": 28,
+   "kind": "motor"
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx.m2",
+   "to": "motor_l.terminals",
+   "slack_mm": 10,
+   "awg": 28,
+   "kind": "motor"
+  },
+  {
+   "id": "w_ph_r",
+   "from": "wesc_r.motor",
+   "to": "wmotor_r_stator.phases",
+   "slack_mm": 10,
+   "via": [
+    [
+     38.35,
+     12.3,
+     -2.3
+    ],
+    [
+     38.35,
+     15.9,
+     3.1
+    ]
+   ],
+   "awg": 26,
+   "kind": "motor",
+   "count": 3,
+   "rotor_ok": "the motor's own leads leave its 2 mm base flange 0.4 mm behind the bell skirt, as sold; they lie flat, bonded to the cheek block, and turn rearwards away from the bell [expires 2027-12-23]"
+  },
+  {
+   "id": "w_ph_l",
+   "from": "wesc_l.motor",
+   "to": "wmotor_l_stator.phases",
+   "slack_mm": 10,
+   "via": [
+    [
+     -38.35,
+     12.3,
+     -2.3
+    ],
+    [
+     -38.35,
+     15.9,
+     3.1
+    ]
+   ],
+   "awg": 26,
+   "kind": "motor",
+   "count": 3,
+   "rotor_ok": "the motor's own leads leave its 2 mm base flange 0.4 mm behind the bell skirt, as sold; they lie flat, bonded to the cheek block, and turn rearwards away from the bell [expires 2027-12-23]"
+  }
+ ],
+ "connections": [
+  {
+   "a": "rod",
+   "b": "block_r",
+   "method": "shaft",
+   "reason": "1.5 mm rod turns free in a 2 mm catch bore: the motor bearings carry it, the cheek block takes the side load of a hit"
+  },
+  {
+   "a": "cap_r",
+   "b": "drum",
+   "method": "press_fit",
+   "reason": "plug pressed in the drum bore with Loctite 638 and pinned by two M3 tooth screws tapped through both",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "rod",
+   "b": "wmotor_r_bell",
+   "method": "press_fit",
+   "reason": "rod pressed through the bell in place of the stock 1.5 mm motor shaft, retained with Loctite 638",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "motor_r",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearmotor lies in the printed cradle between the bulkhead and the stop, held down by the white mount block under the lid"
+  },
+  {
+   "a": "mount_r",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "legs drop between four printed locators on the tray and the screwed lid closes the top"
+  },
+  {
+   "a": "wheel_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "3 mm D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "rod",
+   "b": "block_l",
+   "method": "shaft",
+   "reason": "1.5 mm rod turns free in a 2 mm catch bore: the motor bearings carry it, the cheek block takes the side load of a hit"
+  },
+  {
+   "a": "cap_l",
+   "b": "drum",
+   "method": "press_fit",
+   "reason": "plug pressed in the drum bore with Loctite 638 and pinned by two M3 tooth screws tapped through both",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "rod",
+   "b": "wmotor_l_bell",
+   "method": "press_fit",
+   "reason": "rod pressed through the bell in place of the stock 1.5 mm motor shaft, retained with Loctite 638",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "motor_l",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearmotor lies in the printed cradle between the bulkhead and the stop, held down by the white mount block under the lid"
+  },
+  {
+   "a": "mount_l",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "legs drop between four printed locators on the tray and the screwed lid closes the top"
+  },
+  {
+   "a": "wheel_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "3 mm D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wesc_r",
+   "b": "tray",
+   "method": "glue",
+   "reason": "flat face bonded to the ASA floor with neutral-cure silicone between two printed locators; it carries only its own 3 g"
+  },
+  {
+   "a": "wesc_l",
+   "b": "tray",
+   "method": "glue",
+   "reason": "flat face bonded to the ASA floor with neutral-cure silicone between two printed locators; it carries only its own 3 g"
+  },
+  {
+   "a": "battery",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "pack drops in a snug printed bay; the block under the screwed lid presses it to the floor"
+  },
+  {
+   "a": "battery_pad",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "tongue drops in a notch of the bay wall and hooks both sides of it, the screwed lid holds it down"
+  },
+  {
+   "a": "rx",
+   "b": "tray",
+   "method": "glue",
+   "reason": "receiver and drive ESC bonded flat to the ASA floor with neutral-cure silicone; it carries only its own 2.3 g"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "s_tooth_r20",
+   "b": "cap_r",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
+  {
+   "a": "s_tooth_r21",
+   "b": "cap_r",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
+  {
+   "a": "rod",
+   "b": "wmotor_r_bell",
+   "max_depth_mm": 0.8,
+   "reason": "the catalogue bell is drawn with its stock 1.5 mm shaft stub; the rod replaces it [expires 2027-12-23]"
+  },
+  {
+   "a": "rod",
+   "b": "wmotor_r_stator",
+   "max_depth_mm": 0.3,
+   "reason": "the rod runs in the stator's own 1.5 mm bearings, drawn solid in the catalogue [expires 2027-12-23]"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "max_depth_mm": 0.4,
+   "reason": "the catalogue N10 shaft is drawn round; the hub's D-flat sits on its flat [expires 2027-12-23]"
+  },
+  {
+   "a": "s_tooth_l20",
+   "b": "cap_l",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
+  {
+   "a": "s_tooth_l21",
+   "b": "cap_l",
+   "max_depth_mm": 0.3,
+   "reason": "match-tapped: the M3 thread runs on from the drum wall into the plug [expires 2027-12-23]"
+  },
+  {
+   "a": "rod",
+   "b": "wmotor_l_bell",
+   "max_depth_mm": 0.8,
+   "reason": "the catalogue bell is drawn with its stock 1.5 mm shaft stub; the rod replaces it [expires 2027-12-23]"
+  },
+  {
+   "a": "rod",
+   "b": "wmotor_l_stator",
+   "max_depth_mm": 0.3,
+   "reason": "the rod runs in the stator's own 1.5 mm bearings, drawn solid in the catalogue [expires 2027-12-23]"
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "max_depth_mm": 0.4,
+   "reason": "the catalogue N10 shaft is drawn round; the hub's D-flat sits on its flat [expires 2027-12-23]"
+  }
+ ]
+}
