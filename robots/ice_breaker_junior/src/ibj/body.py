@@ -17,11 +17,10 @@ def _outline(inset=0.0):
 
 
 def _cavity():
-    """Inside of the tub, rounded along the floor and up the corners."""
-    s = xy(_outline(P.WALL), P.FLOOR, TOP + 1)
-    top = s.faces().sort_by(bd.Axis.Z)[-1]
-    rim = {tuple(round(c, 3) for c in e @ 0.5) for e in top.edges()}
-    return bd.fillet([e for e in s.edges() if tuple(round(c, 3) for c in e @ 0.5) not in rim], P.SOFT_R)
+    """Inside of the tub, with a 45 degree gusset all round the floor."""
+    z = P.FLOOR + P.SOFT_R
+    rings = [bd.Pos(0, 0, h) * bd.make_face(bd.Polyline(*_outline(i), close=True)) for h, i in ((P.FLOOR, P.WALL + P.SOFT_R), (z, P.WALL))]
+    return xy(_outline(P.WALL), z, TOP + 1) + bd.loft(rings)
 
 
 def _post(x, y, z0=P.FLOOR - P.BITE):
@@ -111,7 +110,7 @@ def tub():
         motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
                     P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
         keep = motor if keep is None else keep + motor
-    return cut(solid, "tub", keep, straight=True)
+    return cut(solid, "tub", keep)
 
 
 def _battery_stops():
@@ -154,7 +153,7 @@ def _corner_pocket():
     x, y = P.LID_FO
     x0, y0, z0, f, c = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT, P.TUB_FRONT, P.CORNER
     room = box(x0, P.FAR, y0, P.FAR, z0, P.FAR)
-    # its mouth is chamfered: the module's inside corners are rounded there
+    # its mouth is chamfered: the module's inside corners are filled there
     room += xy([(x0 - c, f), (x0, f - c), (x0 + 1, f - c), (x0 + 1, f + 1), (x0 - c, f + 1)], z0, P.FAR)
     room += yz([(f, z0 - c), (f - c, z0), (f - c, z0 + 1), (f + 1, z0 + 1), (f + 1, z0 - c)], x0 - c, P.FAR)
     w = P.TUB_HALF_W
@@ -192,7 +191,7 @@ def _fork_body():
 
 
 def fork(sgn):
-    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn), straight=True)
+    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn))
 
 
 def guard(sgn):

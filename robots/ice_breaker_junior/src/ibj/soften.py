@@ -1,44 +1,31 @@
-"""Rounds the inside corners next to the screws: a sharp one there is where a print cracks."""
-import math
+"""Fills the inside corners next to the screws: a sharp one there is where a print cracks."""
 from collections import Counter, defaultdict
 
 import build123d as bd
 
-EPS = 0.03           # probe step off an edge, and how far a bead sinks into the walls
+EPS = 0.03           # probe step off an edge
 SHORTEST = 0.5       # mm, edges below this are left alone
 SLOP = 5e-3          # mm3
-OPEN = (40, 165)     # degrees of air for a corner worth rounding
+OPEN = (40, 165)     # degrees of air for a corner worth filling
+ENDS = (0.05, 0.5, 0.95)      # where along an edge its walls are probed
 MESH_MM, MESH_RAD = 0.02, 0.2
-PASSES = 2           # rounding one edge splits others: look again
 
 
-def soften(part, segments, r, reach, keep=None, straight=False):
-    """Round every concave edge closer than `reach` to one of the screw axes. One that will not take the radius, or
-    would grow into the neighbour `keep`, is left as it is. `straight` rounds straight edges only, for parts whose
-    curved seams crash the kernel's fillet."""
+def soften(part, segments, leg, reach, holes, keep=None):
+    """Put a 45 degree gusset, `leg` wide on each wall, in every concave edge closer than `reach` to a screw axis.
+    `holes` stay open. A gusset that would grow into the neighbour `keep` or break the solid is left out."""
     solid = part.solids()[0] if len(part.solids()) == 1 else part
-    base = 0.0 if keep is None else _overlap(solid, keep)
-    if straight:
-        near = [e for e in solid.edges() if e.length > SHORTEST and _near(e, segments, reach)]
-        faces = _touching(solid)
-        strips = [_strip(e, r, c) for e in near if (c := _corner(solid, e, faces[_key(e)]))]
-        clear = [b for b in strips if b is not None and (keep is None or _overlap(b, keep) <= SLOP)]
-        return bd.Part() + _join(solid, clear)
-    seen = set()
-    for _ in range(PASSES):
-        near = [e for e in solid.edges() if e.length > SHORTEST and _key(e) not in seen and _near(e, segments, reach)]
-        for key in [_key(e) for e in sorted(near, key=lambda e: -e.length)]:
-            seen.add(key)
-            edge = next((e for e in solid.edges() if _key(e) == key), None)
-            corner = edge and _corner(solid, edge, _touching(solid)[key])
-            if not corner:
-                continue
-            for way in (_fillet, _bead):
-                new = way(solid, edge, r, corner)
-                if new is not None and _sound(new) and (keep is None or _overlap(new, keep) <= base + SLOP):
-                    solid = new.solids()[0]
-                    break
-    return bd.Part() + solid
+    faces = _touching(solid)
+    strips = []
+    for e in solid.edges():
+        if e.length > SHORTEST and e.geom_type == bd.GeomType.LINE and _near(e, segments, reach):
+            along = _corner(solid, e, faces[_key(e)])
+            strip = along and _backed(solid, e, leg, along) and _strip(e, leg, along)
+            if strip and (keep is None or _overlap(strip, keep) <= SLOP):
+                for h in holes:
+                    strip = strip - h if _overlap(strip, h) > 0 else strip
+                strips += strip.solids()
+    return bd.Part() + _join(solid, strips)
 
 
 def _touching(solid):
@@ -65,13 +52,6 @@ def _corner(solid, edge, faces):
     return along if solid.is_inside(mid + (along[0] - n1) * EPS) else None
 
 
-def _fillet(solid, edge, r, _):
-    try:
-        return solid.fillet(r, [edge])
-    except (ValueError, RuntimeError):
-        return None
-
-
 def _join(solid, strips):
     """All strips in one go; if that breaks the solid, halve the pile until the bad ones are alone and dropped."""
     if not strips:
@@ -85,27 +65,18 @@ def _join(solid, strips):
     return _join(_join(solid, strips[:half]), strips[half:])
 
 
-def _bead(solid, edge, r, along):
-    strip = _strip(edge, r, along)
-    return None if strip is None else solid + strip
+def _backed(solid, edge, leg, along):
+    """Both walls are as wide as the gusset, all along it: otherwise it would stick out as a knife edge."""
+    out = (along[0] + along[1]).normalized() * EPS
+    return all(solid.is_inside(edge @ u + t * leg - out) and not solid.is_inside(edge @ u + t * leg + out)
+               for t in along for u in ENDS)
 
 
-def _strip(edge, r, along):
-    """The same round corner added as its own strip, for straight edges whose ends defeat the fillet."""
-    if edge.geom_type != bd.GeomType.LINE:
-        return None
-    half = math.radians(along[0].get_angle(along[1])) / 2
-    out = (along[0] + along[1]).normalized()
+def _strip(edge, leg, along):
+    """Three-sided bar that fills the corner; its flat face leans evenly on both walls."""
     root = edge @ 0
-    centre = root + out * (r / math.sin(half))
-    a, b = (root + t * (r / math.tan(half)) for t in along)
-    a2, b2 = (q - (centre - q).normalized() * EPS for q in (a, b))
-    sides = bd.Polyline(b, b2, root - out * EPS, a2, a).edges()
-    try:
-        face = bd.make_face([bd.ThreePointArc(a, centre - out * r, b), *sides]).faces()[0]
-        return bd.Solid.extrude(face, edge @ 1 - root)
-    except (ValueError, RuntimeError):
-        return None
+    face = bd.make_face(bd.Polyline(root, root + along[0] * leg, root + along[1] * leg, close=True))
+    return bd.Solid.extrude(face.faces()[0], edge @ 1 - root)
 
 
 def _near(edge, segments, reach):
@@ -122,13 +93,13 @@ def _sound(s):
         return False
     points, tris = s.tessellate(MESH_MM, MESH_RAD)
     ids = {}
-    index = [ids.setdefault(tuple(round(c, 5) for c in p), len(ids)) for p in points]
+    index = [ids.setdefault(tuple(round(c, 8) for c in p), len(ids)) for p in points]
     seen = Counter()
     for a, b, c in tris:
         a, b, c = index[a], index[b], index[c]
         if len({a, b, c}) == 3:
             seen.update(((a, b), (b, c), (c, a)))
-    return all(seen[(b, a)] == n for (a, b), n in seen.items())       # closed: every edge is run both ways
+    return all(n == 1 and seen[(b, a)] == 1 for (a, b), n in seen.items())       # closed: every edge runs once each way
 
 
 def _overlap(a, b):
