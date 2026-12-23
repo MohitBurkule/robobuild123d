@@ -35,9 +35,9 @@ GUARD_X, GUARD_Z = SIDE_X, 16.0
 GUARD_LAP = 5.0
 
 # ---- wheels and drive ----
-WHEEL_R, WHEEL_W = 17.0, 7.0
+WHEEL_R, WHEEL_W = 17.0, 6.4
 WHEEL_Y = -42.0
-WHEEL_X = 39.0             # mid plane
+WHEEL_X = 38.7             # mid plane
 TYRE_T = 2.6
 MOUNT_X = 33.8             # outboard face of the motor wall
 N10_FACE = 11.25           # catalogue: gearbox face from the motor origin
