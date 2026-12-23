@@ -1,0 +1,1348 @@
+{
+ "name": "Diplomatic Embargo",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Diplomatic Embargo",
+  "source": "AWS wiki photo, AWS 76 build"
+ },
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#17181b",
+   "label": "one-piece tub: wheel pods, three fork cradles, motor and battery ribs"
+  },
+  {
+   "id": "lid",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1f2124",
+   "label": "flat inset lid, tongues close the axle slots"
+  },
+  {
+   "id": "fork_0",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "fork"
+    }
+   },
+   "at": [
+    -24.5,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#17181b",
+   "label": "free-hinged printed fork",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -24.5,
+     31.5,
+     6.0
+    ],
+    "min": -5.0,
+    "max": 40.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "tip_0",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "cnc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "fork_tip"
+    }
+   },
+   "parent": "fork_0",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c3c8cc",
+   "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"
+  },
+  {
+   "id": "fork_1",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "fork"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#17181b",
+   "label": "free-hinged printed fork",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     31.5,
+     6.0
+    ],
+    "min": -5.0,
+    "max": 40.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "tip_1",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "cnc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "fork_tip"
+    }
+   },
+   "parent": "fork_1",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c3c8cc",
+   "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"
+  },
+  {
+   "id": "fork_2",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "fork"
+    }
+   },
+   "at": [
+    24.5,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#17181b",
+   "label": "free-hinged printed fork",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     24.5,
+     31.5,
+     6.0
+    ],
+    "min": -5.0,
+    "max": 40.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "tip_2",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "cnc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "fork_tip"
+    }
+   },
+   "parent": "fork_2",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c3c8cc",
+   "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "bought",
+   "stock": "2 mm steel rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   },
+   "at": [
+    0.0,
+    31.5,
+    6.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c3c8cc",
+   "label": "one pin through all three fork cradles"
+  },
+  {
+   "id": "ins_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -21.9,
+    -6.4,
+    8.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -21.9,
+    7.6,
+    8.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    21.9,
+    -6.4,
+    8.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    21.9,
+    7.6,
+    8.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_sw_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    30.0,
+    -6.9,
+    -9.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_sw_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    30.0,
+    8.1,
+    -9.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "motor_fr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.85,
+    17.2,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_fr",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "wheel_hub"
+    }
+   },
+   "at": [
+    17.85,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c1e",
+   "label": "printed hub, D bore",
+   "parent": "motor_fr",
+   "rotates_with": "hub_fr"
+  },
+  {
+   "id": "tyre_fr",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_fr",
+   "at": [
+    41.7,
+    17.2,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4a4d50",
+   "rotates_with": "hub_fr",
+   "label": "cast silicone tyre bonded on the hub"
+  },
+  {
+   "id": "motor_rr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.85,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_rr",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "wheel_hub"
+    }
+   },
+   "at": [
+    17.85,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c1e",
+   "label": "printed hub, D bore",
+   "parent": "motor_rr",
+   "rotates_with": "hub_rr"
+  },
+  {
+   "id": "tyre_rr",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_rr",
+   "at": [
+    41.7,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4a4d50",
+   "rotates_with": "hub_rr",
+   "label": "cast silicone tyre bonded on the hub"
+  },
+  {
+   "id": "motor_fl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.85,
+    17.2,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ]
+  },
+  {
+   "id": "hub_fl",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "wheel_hub"
+    }
+   },
+   "at": [
+    17.85,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c1e",
+   "label": "printed hub, D bore",
+   "parent": "motor_fl",
+   "rotates_with": "hub_fl"
+  },
+  {
+   "id": "tyre_fl",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_fl",
+   "at": [
+    -41.7,
+    17.2,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4a4d50",
+   "rotates_with": "hub_fl",
+   "label": "cast silicone tyre bonded on the hub"
+  },
+  {
+   "id": "motor_rl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.85,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ]
+  },
+  {
+   "id": "hub_rl",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "wheel_hub"
+    }
+   },
+   "at": [
+    17.85,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c1e",
+   "label": "printed hub, D bore",
+   "parent": "motor_rl",
+   "rotates_with": "hub_rl"
+  },
+  {
+   "id": "tyre_rl",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_rl",
+   "at": [
+    -41.7,
+    -16.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4a4d50",
+   "rotates_with": "hub_rl",
+   "label": "cast silicone tyre bonded on the hub"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "retained": "pocket",
+   "at": [
+    0.0,
+    0.6,
+    -0.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    0.0,
+    0.6,
+    7.35
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "label": "receiver and drive ESC"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    30.0,
+    0.6,
+    -6.05
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    90.0
+   ],
+   "retained": "screws",
+   "tool_free": true,
+   "marked": true,
+   "actuation": [
+    0,
+    1,
+    0
+   ],
+   "off_dir": [
+    0,
+    1,
+    0
+   ],
+   "label": "ON / OFF, lever through the belly slot"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_lid_0",
+   "designation": "M2x6",
+   "at": [
+    -21.9,
+    -6.4,
+    12.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "ph1",
+   "removable": true
+  },
+  {
+   "id": "s_lid_1",
+   "designation": "M2x6",
+   "at": [
+    -21.9,
+    7.6,
+    12.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "ph1",
+   "removable": true
+  },
+  {
+   "id": "s_lid_2",
+   "designation": "M2x6",
+   "at": [
+    21.9,
+    -6.4,
+    12.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "ph1",
+   "removable": true
+  },
+  {
+   "id": "s_lid_3",
+   "designation": "M2x6",
+   "at": [
+    21.9,
+    7.6,
+    12.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_3",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "ph1",
+   "removable": true
+  },
+  {
+   "id": "s_sw_0",
+   "designation": "M2x4",
+   "at": [
+    30.0,
+    -6.9,
+    -7.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_sw_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_sw_1",
+   "designation": "M2x4",
+   "at": [
+    30.0,
+    8.1,
+    -7.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_sw_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_tip_0",
+   "designation": "M2x6",
+   "at": [
+    -28.3,
+    49.0,
+    -6.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_0"
+   ],
+   "threads_into": "tip_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.2
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_tip_1",
+   "designation": "M2x6",
+   "at": [
+    -3.8,
+    49.0,
+    -6.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_1"
+   ],
+   "threads_into": "tip_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.2
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_tip_2",
+   "designation": "M2x6",
+   "at": [
+    20.7,
+    49.0,
+    -6.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_2"
+   ],
+   "threads_into": "tip_2",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.2
+   },
+   "tool": "hex1.3",
+   "removable": true
+  }
+ ],
+ "connections": [
+  {
+   "a": "hinge_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "pin pressed through six cheeks carries the fork loads in double shear; pod nose stops it",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "fork_0",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "knuckle turns on the steel pin between two cheeks so the tip follows the floor",
+   "clearance_mm": 0.3
+  },
+  {
+   "a": "tip_0",
+   "b": "fork_0",
+   "method": "screw",
+   "reason": "tang fills the slot of the fork, one cross screw stops it sliding out",
+   "mechanical_key": true
+  },
+  {
+   "a": "fork_1",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "knuckle turns on the steel pin between two cheeks so the tip follows the floor",
+   "clearance_mm": 0.3
+  },
+  {
+   "a": "tip_1",
+   "b": "fork_1",
+   "method": "screw",
+   "reason": "tang fills the slot of the fork, one cross screw stops it sliding out",
+   "mechanical_key": true
+  },
+  {
+   "a": "fork_2",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "knuckle turns on the steel pin between two cheeks so the tip follows the floor",
+   "clearance_mm": 0.3
+  },
+  {
+   "a": "tip_2",
+   "b": "fork_2",
+   "method": "screw",
+   "reason": "tang fills the slot of the fork, one cross screw stops it sliding out",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack sits between four ribs on two rails; the radio under the lid closes the pocket from above"
+  },
+  {
+   "a": "esc",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "radio sits between ribs of the lid with the battery closing the pocket from below"
+  },
+  {
+   "a": "switch",
+   "b": "ins_sw_0",
+   "method": "screw",
+   "reason": "flange clamped flat on two belly pads by two M2 screws from inside into brass inserts against the thumb load"
+  },
+  {
+   "a": "switch",
+   "b": "ins_sw_1",
+   "method": "screw",
+   "reason": "flange clamped flat on two belly pads by two M2 screws from inside into brass inserts against the thumb load"
+  },
+  {
+   "a": "ins_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into a printed post, takes the lid screw's pull",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into a printed post, takes the lid screw's pull",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into a printed post, takes the lid screw's pull",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_3",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into a printed post, takes the lid screw's pull",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_sw_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the belly pad, holds the switch ear",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_sw_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the belly pad, holds the switch ear",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "motor_fr",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox between wall, ribs and end stop; ribs of the screwed lid close the pocket from above"
+  },
+  {
+   "a": "hub_fr",
+   "b": "motor_fr",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "tyre_fr",
+   "b": "hub_fr",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  },
+  {
+   "a": "motor_rr",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox between wall, ribs and end stop; ribs of the screwed lid close the pocket from above"
+  },
+  {
+   "a": "hub_rr",
+   "b": "motor_rr",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "tyre_rr",
+   "b": "hub_rr",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  },
+  {
+   "a": "motor_fl",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox between wall, ribs and end stop; ribs of the screwed lid close the pocket from above"
+  },
+  {
+   "a": "hub_fl",
+   "b": "motor_fl",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "tyre_fl",
+   "b": "hub_fl",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  },
+  {
+   "a": "motor_rl",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox between wall, ribs and end stop; ribs of the screwed lid close the pocket from above"
+  },
+  {
+   "a": "hub_rl",
+   "b": "motor_rl",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "tyre_rl",
+   "b": "hub_rl",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_rcy",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fr",
+   "from": "esc.m2",
+   "to": "motor_fr.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rr",
+   "from": "esc.m2",
+   "to": "motor_rr.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fl",
+   "from": "esc.m1",
+   "to": "motor_fl.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rl",
+   "from": "esc.m1",
+   "to": "motor_rl.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": false,
+  "radio": "Malenki Nano, 2.4 GHz AFHDS 2A",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/diplomatic_embargo.aws76.webp",
+   "mask": "reference/diplomatic_embargo.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "renders": {
+  "dir": "renders",
+  "views": [
+   "iso.png",
+   "top.png"
+  ]
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  }
+ ]
+}

@@ -41,7 +41,8 @@ def frame_params(h, user: dict | None = None) -> dict:
     """Default body box for a hypothesis (user `outline`/`height` override)."""
     user = user or {}
     R = h.wheel_dia / 2
-    zb = -max(7.7, R - 4.0)
+    # body bottom 2 mm above the wheel bottom at most (small wheels: the 7.7 mm default would drag on the floor)
+    zb = -max(min(7.7, R - 2.0), R - 4.0)
     zt = min(10.0, R - 1.5) if h.invertible else 10.0
     p = {"axle_y": -16.0, "y0": -40.0, "y1": 36.0, "zb": zb, "zt": zt, "floor_z": -R}
     if h.weapon == "hspin_bar":
@@ -50,7 +51,8 @@ def frame_params(h, user: dict | None = None) -> dict:
         from .external.weapon_under import belly_z
         p.update(axle_y=-30.0, y0=-50.0, y1=44.0, floor=1.1, zb=belly_z(-R), zt=12.5)
     if h.weapon == "vspin_drisk":
-        p.update(axle_y=-14.0, y0=-36.0, y1=44.0, floor=1.1)
+        # y1 50: the front bay must take the 52 mm 2S research pack above the ESC (layout CSP)
+        p.update(axle_y=-14.0, y0=-36.0, y1=50.0, floor=1.1)
     if h.weapon == "lifter":
         p.update(axle_y=-18.0, y0=-42.0, y1=30.0, zb=-11.8)
     p.update({k: v for k, v in user.items() if k in p})
@@ -209,11 +211,20 @@ def component_z(plan, height) -> float:
 
 # ---------------------------------------------------------------- wiring
 def add_wiring(plan, h):
-    for wid, a, b, kind, awg in electronics.harness(h, plan.extra.get("weapon_motor"), plan.extra.get("servo")):
+    wm = plan.extra.get("weapon_motor")
+    for wid, a, b, kind, awg in electronics.harness(h, wm, plan.extra.get("servo")):
         ends = {a.split(".")[0], b.split(".")[0]}
         avoid = {"drive_mid"}
         avoid |= set(plan.extra.get("wire_avoid_ok", ()))
         wiring.add_wire(plan, wid, a, b, kind, awg=awg, slack=8.0 if kind == "power" else 6.0, avoid=avoid)
+    if wm:
+        for w in plan.wires:
+            if w.get("to") == f"{wm}.phases":
+                # the weapon motor is the front hub module: its phase leads must cross the open gap between the
+                # chassis front wall and the motor, so the span cannot run in a channel (wire.exterior_support opt-out)
+                w["exposed_reason"] = ("weapon-motor phase leads cross the open gap between the chassis front wall and the "
+                                       "front hub motor; the bundle is laced to the upright foot in the build sheet and no "
+                                       "solid spans the gap to channel through")
 
 
 # ---------------------------------------------------------------- spec
@@ -230,7 +241,9 @@ def _seat_inserts(plan):
             continue
         host = "tub" if "tub" in ids and half in ("top", "bottom") else f"chassis_{half}"
         if host in ids and (p["id"], host) not in have:
-            plan.connect(p["id"], host, "press_fit", "heat-set insert melted into its bore")  # records its intent too
+            plan.connect(p["id"], host, "press_fit",
+                         "heat-set insert melted into its bore: the knurl keys it and the melted plastic locks it",
+                         interference_mm=0.1)
 
 
 def to_spec(plan, h) -> dict:

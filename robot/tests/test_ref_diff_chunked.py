@@ -1,6 +1,7 @@
 import numpy as np
 import trimesh
 
+from robot import meshq
 from robot.checks import ref_diff
 
 
@@ -14,6 +15,7 @@ def test_closest_dist_chunked_matches_unchunked():
 
 
 def test_surface_deviation_uses_chunked_query(monkeypatch):
+    monkeypatch.setattr(meshq, "igl", None)  # the trimesh path is the one that needs small chunks
     calls = []
     real = trimesh.proximity.closest_point
     monkeypatch.setattr(trimesh.proximity, "closest_point", lambda m, p: calls.append(len(p)) or real(m, p))

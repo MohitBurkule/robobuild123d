@@ -465,14 +465,29 @@ def _teeth(pts, origin, axis):
     return runs
 
 
+def rotor_cylinders(bodies, origin, axis):
+    """[(low, high, radius)] about the spin axis of each rotor body."""
+    out = []
+    for b in bodies:
+        q = b.mesh.vertices - origin
+        t = q @ axis
+        out.append((float(t.min()), float(t.max()), float(np.linalg.norm(q - np.outer(t, axis), axis=1).max())))
+    return out
+
+
 def _bell_carries(spec, mid, rotor):
     """True when a rotor part (blade or spider) is bolted/pinned/pressed straight onto the motor (its bell): motor-as-hub."""
-    if any(getattr(p, "_extra", {}).get("shaft_of") == mid or getattr(p, "_extra", {}).get("drive") == "motor_is_hub"
+    from types import SimpleNamespace
+
+    from .kinematics import split_motors
+    # the motor may be modelled as two parts: what is fixed to its bell is fixed to the motor
+    ids = {mid} | {can for can, st in split_motors({p.id: SimpleNamespace(part=p) for p in spec.parts}).items() if st == mid}
+    if any(getattr(p, "_extra", {}).get("shaft_of") in ids or getattr(p, "_extra", {}).get("drive") == "motor_is_hub"
            for p in spec.parts if p.id in rotor):
         return True
     for c in spec.connections:
         pair = {c.a, c.b}
-        if mid in pair and (pair - {mid}) & rotor and c.method not in ("shaft", "bearing", "belt"):
+        if ids & pair and (pair - ids) & rotor and c.method not in ("shaft", "bearing", "belt"):
             reason = (getattr(c, "reason", None) or "").lower()
             if not any(w in reason for w in ("oldham", "flexible coupl", "jaw coupl")):
                 return True
@@ -557,10 +572,9 @@ def facts(ctx) -> dict:
         F["rotor_joint"] = (jgood, jwhy)
         # fasteners that mix rotor and static parts, or sit in the swept volume while gripping a static part
         bad = []
-        # swept slab = the rotor's own axial extent (disc, spider, spacers), not +-half of the weapon body about the origin
-        sw = [b for b in rbodies if b.kind != "shaft"] or [wb]
-        sax = np.concatenate([(b.mesh.vertices - origin) @ axis for b in sw])
-        lo, hi = float(sax.min()), float(sax.max())
+        # swept volume = one cylinder per rotor body (disc, spider, spacers, bell), each as tall and as wide as that body: a
+        # screw beside a small bell, above or below the blade, is not in the blade's way
+        sw = rotor_cylinders([b for b in rbodies if b.kind != "shaft"] or [wb], origin, axis)
         for f in spec.fasteners:
             touched = set(f.through or []) | ({f.threads_into} if f.threads_into else set())
             mot = {wpart.weapon.motor} if wpart.weapon and wpart.weapon.motor else set()
@@ -577,7 +591,7 @@ def facts(ctx) -> dict:
                 q = fb.mesh.vertices - origin
                 ax = q @ axis
                 rad = np.linalg.norm(q - np.outer(ax, axis), axis=1)
-                in_sweep = bool(np.any((ax > lo + 0.2) & (ax < hi - 0.2) & (rad < R - 0.2)))
+                in_sweep = any(np.any((ax > lo + 0.2) & (ax < hi - 0.2) & (rad < top - 0.2)) for lo, hi, top in sw)
             if rt and st:
                 bad.append(f"`{f.id}` joins {', '.join(sorted(rt))} to {', '.join(sorted(st))}")
             elif in_sweep and st:

@@ -205,6 +205,7 @@ def _runs(bmap, line=LINE_MM, gap=RUN_GAP_MM):
     n = len(bmap)
     used = np.zeros(n, bool)
     P = np.array([x[0] for x in bmap]) if n else np.zeros((0, 3))
+    T = np.array([x[1] for x in bmap], float) if n else np.zeros((0, 3))
     runs = []
     for i in range(n):
         if used[i]:
@@ -213,7 +214,7 @@ def _runs(bmap, line=LINE_MM, gap=RUN_GAP_MM):
         q = P - P[i]
         s = q @ t
         perp = np.linalg.norm(q - np.outer(s, t), axis=1)
-        par = np.array([abs(float(x[1] @ t)) > 0.99 for x in bmap])
+        par = np.abs(T @ t) > 0.99
         mem = np.nonzero(par & (perp <= line) & ~used)[0]
         mem = mem[np.argsort(s[mem])]
         # split at gaps

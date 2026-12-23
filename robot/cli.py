@@ -139,6 +139,9 @@ def opts_from(a):
         o.only = [g.strip() for g in only.split(",") if g.strip()]
     # gate and tier (checks/registry.py). Default: the full design tier, parity reported apart. --combined is the
     # old run: every group, every blocker decides ok.
+    skip = getattr(a, "skip", None)
+    if skip:
+        o.skip_groups = [g.strip() for g in skip.split(",") if g.strip()]
     o.combined = bool(getattr(a, "combined", False))
     o.parity = "only" if getattr(a, "parity_only", False) else "no" if getattr(a, "no_parity", False) else "both"
     o.tier = getattr(a, "tier", None) or (None if o.combined or o.only or o.parity == "only" else "full")
@@ -239,10 +242,14 @@ def main(argv=None):
     c.add_argument("--sort", default="mass", help="mass | capacity_mah | kv | any numeric prop")
     sub.add_parser("materials")
     sub.add_parser("templates")
+    sub.add_parser("profiles")
+    pf = sub.add_parser("profile")
+    pf.add_argument("name", nargs="?")
     t = sub.add_parser("template")
     t.add_argument("name")
     v = sub.add_parser("verify")
     v.add_argument("spec", nargs="?")
+    v.add_argument("--skip", metavar="GROUP[,GROUP...]", help="leave these check groups out of this run (e.g. fight,combat)")
     v.add_argument("--full", action="store_true")
     v.add_argument("--only", metavar="GROUP[,GROUP...]", help="run only these check groups (parts are still built and cached)")
     v.add_argument("--list-groups", action="store_true", help="print the check group names and exit")
@@ -264,7 +271,11 @@ def main(argv=None):
     v.add_argument("--proxy", action="store_true", help="fast proxies of the slow groups (robot/proxy); --only picks among them")
     v.add_argument("--parts", help="with --proxy: only check these part ids (comma separated)")
     v.add_argument("--baseline", help="with --proxy: a full report.json whose routes / assembly order the proxies replay")
-    for name in ("render", "export", "gen.cli", "cad.cli", "build_cmd", "evals.run", "solve.jiggle", "probe", "fasten_fill", "mask", "checks.likeness", "fit_photo", "pose_photo", "part_pose", "kit", "diff_photo", "looks", "look_screws", "look_outline", "look_colors", "look_plates", "look_brackets", "look_electronics", "look_decal"):
+    for name in ("render", "export", "gen.cli", "cad.cli", "build_cmd", "evals.run", "diffcmd", "llm_report",
+                 "report_html", "mcp_server", "checks.explain", "llm_pack", "gallery", "solve.jiggle", "probe",
+                 "fasten_fill", "mask", "checks.likeness", "fit_photo", "pose_photo", "part_pose", "kit", "diff_photo",
+                 "looks", "look_screws", "look_outline", "look_colors", "look_plates", "look_brackets",
+                 "look_electronics", "look_decal"):
         try:
             mod = __import__(f"robot.{name}", fromlist=["add_cli"])
             mod.add_cli(sub)
@@ -292,6 +303,19 @@ def main(argv=None):
                 print(json.dumps(cache.stats(), indent=2), flush=True)
 
         atexit.register(_stats)
+    if a.cmd == "profiles":
+        from . import profile as prof
+        for n in prof.available():
+            print(f"{n:12} {prof.description(n)}")
+        return
+    if a.cmd == "profile":
+        from . import profile as prof
+        if not a.name:
+            print("profiles:", ", ".join(prof.available()))
+            return
+        d = json.loads((prof.DIR / f"{a.name}.json").read_text())
+        print(json.dumps(d, indent=2))
+        return
     if a.cmd in (None, "guide"):
         g = HERE / "GUIDE.md"
         print(g.read_text() if g.exists() else ap.format_help())

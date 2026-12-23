@@ -12,9 +12,8 @@ Fail closed: anything not evaluated goes to ctx.not_checked.
 from __future__ import annotations
 
 import numpy as np
-import manifold3d as mf
 
-from .. import catalog, measure
+from .. import catalog, geom, measure
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "internal"
@@ -31,11 +30,10 @@ def _broken(b) -> str | None:
     """Why a body's solid cannot be measured (non-manifold, empty or inside-out), None when it is fine."""
     try:
         m = b.manifold
-        st = m.status()
-        if st != mf.Error.NoError:  # compare the enum: str() is "Error.NoError" on 2.x/3.x, "No error" on 4.x
-            return f"manifold status {st}"
+        if not geom.manifold_ok(m):
+            return f"manifold status {m.status()}"
         if m.volume() <= 1e-6:
-            return "empty solid"
+            return "not a manifold, or empty"
     except Exception as e:  # noqa: BLE001
         return f"{type(e).__name__}: {e}"
     if b.mesh.volume < 0:

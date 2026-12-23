@@ -2,8 +2,9 @@
 checks can judge it; a fastener with none (`hole: null`) was never checked. And a screw that threads straight into a
 printed part needs `review.fastener.min_engagement_d` x d of thread in the plastic (default 2.5 d), or an insert / nut.
 
-Engagement = length - grip (hole.grip when recorded, else the summed thickness is unknown and the whole length is the
-upper bound).
+Engagement = length - (hole.grip - head depth): `robot.cad.holes` counts grip from the part's outer surface, the
+screw's length starts at its head, `cbore_depth` (countersunk: `sink`) deeper. Without a recorded grip the whole length is
+the upper bound.
 """
 
 from __future__ import annotations
@@ -14,6 +15,15 @@ from ._review import params, x
 
 G = "fastener_record"
 DEFAULTS = {"min_engagement_d": 2.5}
+
+
+def engagement(hole, length) -> float:
+    """mm of a screw beyond the parts it clamps, from its `hole` record."""
+    grip = (hole or {}).get("grip")
+    if grip is None:
+        return length
+    head = float(hole.get("sink" if hole.get("head") == "csk" else "cbore_depth") or 0.0)
+    return length - max(float(grip) - head, 0.0)
 
 
 def run(ctx):
@@ -37,7 +47,7 @@ def run(ctx):
         if host is not None and dl and host.kind not in ("nut", "insert") and catalog.part_is_printed(host.process, host.material):
             d, length = dl
             grip = (hole or {}).get("grip")
-            eng = length - float(grip) if grip is not None else length
+            eng = engagement(hole, length)
             need = k * d
             if eng < need - 1e-6:
                 good = False

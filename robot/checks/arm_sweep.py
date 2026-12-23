@@ -18,7 +18,7 @@ import math
 
 import numpy as np
 
-from .. import geom, xform
+from .. import geom, meshq, xform
 
 ARM_KINDS = frozenset({"lifter", "flipper", "axe", "hammer", "arm", "grabber", "crusher", "clamp", "self_right"})
 FULL_TURN_DEG = 359.0
@@ -29,6 +29,10 @@ VOXEL_MM = 0.25    # body occupancy for the inside test
 
 def is_arm(weapon) -> bool:
     return weapon is not None and str(getattr(weapon, "kind", "") or "").lower() in ARM_KINDS
+
+
+# Weapon kinds that turn without end; every check that singles out spinners reads this one list.
+SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater", "ring")
 
 
 def is_spinner(weapon) -> bool:
@@ -103,7 +107,6 @@ class ArcSweep:
 
     def _exact(self, P, k):
         """Exact distance of each point P[i] to the bodies posed at angle index k[i] (one batched query per body)."""
-        import trimesh
 
         th = -np.radians(self.angles[k])[:, None]
         q = np.atleast_2d(P) - self.o
@@ -111,7 +114,7 @@ class ArcSweep:
         Q = q * np.cos(th) + np.cross(a, q) * np.sin(th) + a * (q @ self.a)[:, None] * (1 - np.cos(th)) + self.o
         out = np.full(len(Q), np.inf)
         for b in self.bodies:
-            out = np.minimum(out, trimesh.proximity.closest_point(b.mesh, Q)[1])
+            out = np.minimum(out, meshq.distance(b.mesh, Q))
         return out
 
     def dist(self, P, cap=10.0):
@@ -210,7 +213,7 @@ def arm_sweeps(spec, world):
     from .wire_review import rotor_groups
 
     out = {}
-    for grp, piv, ax, ids in rotor_groups(spec, world):
+    for grp, piv, ax, ids, *_ in rotor_groups(spec, world):
         rng = arm_range(spec, world, grp, ids)
         if rng is None:
             continue

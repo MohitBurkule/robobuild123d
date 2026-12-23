@@ -19,7 +19,9 @@ import numpy as np
 from scipy import ndimage
 
 from .. import geom, measure
+from ..checks import gears
 from ..checks import interference as itf
+from ..checks.arm_sweep import SPIN_WEAPONS
 from ..checks.power import spin_axis
 from ..finding import BLOCKER, fail, ok
 
@@ -82,7 +84,7 @@ def _movers(ctx):
                     (rp.part.id, float(j.min), float(j.max))))
     for i, b in enumerate(w.bodies):
         wd = r.parts[b.part_idx].part.weapon if b.part_idx is not None else None
-        if wd is None or wd.kind not in ("spinner", "drum", "disc", "bar"):
+        if wd is None or wd.kind not in SPIN_WEAPONS:
             continue
         sa = spin_axis(w, r, i)
         if sa is None:
@@ -101,6 +103,7 @@ def _sampled(ctx, label, rng, moved, parts):
     from .. import measure, world as world_mod
 
     r = ctx.r
+    mesh = gears.meshed(r.spec)
     jid, lo, hi = rng
     n = max(2, int(np.ceil((hi - lo) / SAMPLE_DEG)))
     for k in range(n + 1):
@@ -113,6 +116,8 @@ def _sampled(ctx, label, rng, moved, parts):
                 if o.id in moved or o.is_wire or not measure.aabb_overlap(m.aabb, o.aabb):
                     continue
                 if parts is not None and o.id not in parts and not (moved & set(parts)):
+                    continue
+                if frozenset((m.id, o.id)) in mesh:
                     continue
                 allow = itf.allowed_depth(r, m, o)
                 if allow >= NEVER_HITS_MM:
@@ -143,6 +148,7 @@ def axisymmetric(b, origin, axis, tol=0.15) -> bool:
 
 def sweeps(ctx, parts=None):
     r, w = ctx.r, ctx.world
+    mesh = gears.meshed(r.spec)
     out, grids = [], {}  # body id -> depth grid, shared by every mover
     for label, origin, axis, moved, rng in _movers(ctx):
         mov = [b for b in w.bodies if b.id in moved and not b.is_wire]
@@ -167,6 +173,8 @@ def sweeps(ctx, parts=None):
             if not np.any(rad < reach + float(np.linalg.norm(o.aabb[1] - o.aabb[0]))):
                 continue
             for m, rv in revs:
+                if frozenset((m.id, o.id)) in mesh:
+                    continue  # the gears group turns the two together
                 allow = itf.allowed_depth(r, m, o)
                 if allow >= NEVER_HITS_MM:
                     continue

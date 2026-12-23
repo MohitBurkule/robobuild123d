@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial import Delaunay
 
-from .. import measure
+from .. import measure, meshq
 from ..finding import BLOCKER, WARNING, fail, note, ok
 
 G = "contain"
@@ -42,7 +42,7 @@ def _outside(hull, P, tol):
     return ~(inside | (hull.find_simplex(Q) >= 0))
 
 
-PROVEN_KEYS = ("proven_design", "reference_cad", "reference_doc")
+PROVEN_KEYS = ("proven_design", "reference_copy", "reference_cad", "reference_doc")
 
 
 def proven(spec) -> bool:
@@ -263,7 +263,7 @@ def _seen(shields, P, dirs):
             if not m.any():
                 continue
             j = idx[m]
-            esc[j[sb.mesh.ray.intersects_any(O[j], D[j])]] = False
+            esc[j[meshq.first_hit(sb.mesh, O[j], D[j])[1] >= 0]] = False
         any_out |= esc
         if esc.mean() > best[0]:
             best = (float(esc.mean()), d)

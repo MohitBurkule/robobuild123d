@@ -1,0 +1,132 @@
+{
+ "spec": "/home/user/robobuild123d/robots/runtime_exception/spec_forks.json",
+ "rendered_at": 1798065012.7096848,
+ "bodies": [
+  "tub",
+  "plate",
+  "guard",
+  "cap_r",
+  "ins_plate_r0",
+  "ins_plate_r1",
+  "ins_cap_r0",
+  "ins_cap_r1",
+  "ins_side_r",
+  "ins_rear_r",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "cap_l",
+  "ins_plate_l0",
+  "ins_plate_l1",
+  "ins_cap_l0",
+  "ins_cap_l1",
+  "ins_side_l",
+  "ins_rear_l",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "arm",
+  "hinge_pin",
+  "horn",
+  "ins_front_r0",
+  "ins_front_r1",
+  "ins_sheet_r0",
+  "ins_sheet_r1",
+  "ins_sheet_r2",
+  "fork_r",
+  "ins_front_l0",
+  "ins_front_l1",
+  "ins_sheet_l0",
+  "ins_sheet_l1",
+  "ins_sheet_l2",
+  "fork_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "ins_switch_0",
+  "ins_switch_1",
+  "bat_pad",
+  "esc_pad",
+  "scr_plate_r0",
+  "scr_plate_r1",
+  "scr_cap_r0",
+  "scr_cap_r1",
+  "scr_side_r",
+  "scr_rear_r",
+  "scr_plate_l0",
+  "scr_plate_l1",
+  "scr_cap_l0",
+  "scr_cap_l1",
+  "scr_side_l",
+  "scr_rear_l",
+  "scr_front_r0",
+  "scr_front_r1",
+  "scr_front_l0",
+  "scr_front_l1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    22.5,
+    23.3,
+    7.92
+   ],
+   "to": [
+    17.1,
+    -1.150000000000001,
+    12.95
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    14.1,
+    -1.1500000000000006,
+    12.95
+   ],
+   "to": [
+    -11.5,
+    -17.6,
+    5.42
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    11.5,
+    -9.6,
+    5.42
+   ],
+   "to": [
+    12.399999999999999,
+    -7.6,
+    12.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -11.5,
+    -9.6,
+    5.42
+   ],
+   "to": [
+    -12.399999999999999,
+    -13.600000000000001,
+    12.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    11.5,
+    -17.6,
+    5.42
+   ],
+   "to": [
+    -20.35,
+    0.09999999999999964,
+    8.92
+   ]
+  }
+ }
+}

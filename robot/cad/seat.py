@@ -6,6 +6,7 @@
                into a wall); should be 0
   head_bearing fraction of points just under the head (csk: on the cone) that sit in material; should be ~1
   thread_bite / pilot_open   tapped holes: material between tap drill and major diameter / pilot bore open
+  nut_bears                 `nut_fit: "surface"` (nut outside a wall, no pocket): material under the nut's face
   nut_open / nut_held        nut pockets: inside the flats is empty / material just outside the flats (press fit)
 and `judge()` turns that into (id, ok, message) rows against the recorded `hole` dict (from robot.cad.holes) or, if
 there is none, against the defaults implied by the head type (a countersunk head must sit flush).
@@ -118,6 +119,10 @@ def probe(f, host_inside, thread_inside=None) -> dict:
             sf, m = sf or csf, m or cm
         z = (hole.get("nut_z") or 0.0) - _recess(hole) + m / 2
         out["nut_open"] = 1.0 - _frac(th, _ring(at, a, u, v, z, sf / 2 - 0.15, 6))
+        if hole.get("nut_fit") == "surface":
+            # no pocket: the nut bears on the outside of the wall, so there is material just under its head-side face
+            out["nut_bears"] = _frac(th, _ring(at, a, u, v, z - m / 2 - 0.15, (c + sf) / 4, 12))
+            return out
         out["nut_held"] = _frac(th, _ring(at, a, u, v, z, sf / 2 + 0.35, 6) if hole.get("nut_fit") == "press"
                                 else _ring(at, a, u, v, z, sf / np.sqrt(3) + 0.6, 6))
     return out
@@ -160,7 +165,10 @@ def judge(f, m: dict) -> list:
     if "insert_open" in m:
         rows.append(("insert_bore", m["insert_open"] >= 0.8 and m["insert_wall"] >= 0.6, rec,
                      f"`{fid}` insert bore {m['insert_open'] * 100:.0f}% open, wall {m['insert_wall'] * 100:.0f}% present"))
-    if "nut_open" in m:
+    if "nut_bears" in m:
+        rows.append(("nut_seat", m["nut_open"] >= 0.8 and m["nut_bears"] >= 0.6, rec,
+                     f"`{fid}` surface nut is {m['nut_open'] * 100:.0f}% clear and bears on {m['nut_bears'] * 100:.0f}% of its seat"))
+    elif "nut_open" in m:
         rows.append(("nut_pocket", m["nut_open"] >= 0.8 and m["nut_held"] >= 0.6, rec,
                      f"`{fid}` nut pocket {m['nut_open'] * 100:.0f}% open inside the flats, walls {m['nut_held'] * 100:.0f}% present"))
     return rows
