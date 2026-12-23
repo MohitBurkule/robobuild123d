@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/whopper_bvm/spec.json",
- "rendered_at": 1798066536.7425172,
+ "rendered_at": 1798067259.2341146,
  "bodies": [
   "tub",
   "lid_r",
@@ -58,14 +58,14 @@
    ],
    "to": [
     39.19,
-    -46.45,
+    -46.25,
     9.8
    ]
   },
   "w_sw_esc": {
    "from": [
     42.19,
-    -46.45,
+    -46.25,
     9.8
    ],
    "to": [

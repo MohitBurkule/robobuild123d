@@ -4,4 +4,4 @@ Source: AWS (Antweight World Series) fan wiki page `Whopper BVM` (https://aws.fa
 
 - `reference/whopper.aws76.webp` — wiki file `File:Whopper.aws76.jpg`
 
-TODO for next agent: build `robots/whopper_bvm/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+The model is described in `DESCRIPTION.md`.
