@@ -90,9 +90,8 @@ overlaps.append({"a": "horn", "b": "arm", "max_depth_mm": 14.0,
 
 # ------------------------------------------------------------------------------------------------ both sides
 for s, sx in SIDES:
-    lid, ramp, hook, fork, car = (f"{n}_{s}" for n in ("lid", "ramp", "hook", "fork", "carrier"))
+    lid, hook, fork, car = (f"{n}_{s}" for n in ("lid", "hook", "fork", "carrier"))
     parts += [
-        made(ramp, "wedge", **CHUNK, print_orientation="+z", color=P.BLACK, fused_with="tub", label="side ramp, same print as the tub"),
         made(hook, "armor", **PRINT, print_orientation="+z", color=P.BLACK, label="hook bracket on the front corner"),
         made(fork, "fork", **STEEL, process="laser", secondary_ops=["drilled"], color=P.STEEL, label="3 mm steel fork"),
         made(car, "structure", **CHUNK, print_orientation="+z", color=P.BLACK, label="fork carrier"),
@@ -102,7 +101,7 @@ for s, sx in SIDES:
     x, y = P.HOOK_SCREW_IN
     screw(f"scr_hook_{s}i", P.LID_SCREW_L + 2, [sx * x, y, P.TOP_Z + P.HOOK_T], DOWN, [hook, lid], "tub", P.LID_T + P.HOOK_T)
     x, y = P.HOOK_SCREW_OUT
-    screw(f"scr_hook_{s}o", P.LID_SCREW_L, [sx * x, y, P.HOOK_LOW], DOWN, [hook], "tub", P.HOOK_T)
+    screw(f"scr_hook_{s}o", P.LID_SCREW_L, [sx * x, y, P.TOP_Z + P.HOOK_T], DOWN, [hook], "tub", P.HOOK_T)
     x, z = P.LUG_SCREW
     screw(f"scr_lug_{s}", 10, [sx * x, P.LUG_FACE, z], [0, -1, 0], [car], "tub", P.LUG_FACE - P.FRONT_Y, "pan")
     fx = P.FORK_X - P.FORK_T / 2 - P.CHEEK_T
@@ -144,8 +143,8 @@ spec = {
     "name": "Whopper BVM", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller", "generator": "make_spec.py",
     "reference_copy": {"robot": "Whopper BVM", "source": "AWS fan wiki photo aws76"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
-    "modules": [{"id": f"drive_{s}", "root": f"motor_{s}", "parts": [f"hub_{s}", f"wheel_{s}"],
-                 "note": "gearmotor with its wheel already pressed on drops into the open tub as one unit"} for s in "rl"],
+    # each gearmotor lifts out with its hub and wheel pressed on
+    "teardown": [{"parts": [f"motor_{s}", f"hub_{s}", f"wheel_{s}"], "dir": [0, 0, 1]} for s in "rl"],
     "weapon_lock": {"type": "external_pin", "note": "arm rests down under gravity and stores no energy; the switch isolates the servo"},
     "can_run_inverted": False,
     "reference": [{"image": "reference/whopper.aws76.webp", "mask": "reference/whopper.aws76_mask.png", "view": "iso", "approximate": True}],

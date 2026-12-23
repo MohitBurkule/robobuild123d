@@ -105,7 +105,7 @@ def blend(part, r=P.BLEND, keep=None):
             live = [e for e in concave(s) if any((e @ 0.5 - m).length < 0.05 for m in mids)]
             s = attempt(s, live)
         return s
-    for up in (True, False):
+    for up in (True, False, False):
         edges = [e for e in concave(solid) if (abs(e.tangent_at(0.5).Z) > 0.85) == up and (keep is None or keep(e @ 0.5))]
         solid = attempt(solid, edges)
     return solid
@@ -126,7 +126,7 @@ def ramp_hull():
     top, low, tip = P.TOP_Z, P.BELLY_Z, P.TIP_Z
     root = [(P.RAMP_IN, P.LID_FRONT_Y), (P.RAMP_OUT, P.LID_FRONT_Y), (P.BODY_HW, P.BEVEL_Y), (P.RAMP_IN, P.BEVEL_Y)]
     end = [(P.RAMP_TIP_IN, P.RAMP_TIP_Y), (P.RAMP_TIP_OUT, P.RAMP_TIP_Y), (P.BODY_HW, P.RAMP_TIP_Y - 2 * P.RUN)]
-    return hull([(*p, z) for p in root for z in (low, top)] + [(*p, z) for p in end for z in (tip, tip + P.BLUNT)])
+    return hull([(*p, z) for p in root for z in (low, top)] + [(*p, z) for p in end for z in (tip, tip + P.RAMP_BLUNT)])
 
 
 def front_bevel():
@@ -139,7 +139,7 @@ def arch():
     """The front face sweeping forward into the ramp; its foot sits further back than its top."""
     back = P.FRONT_Y - 2 * P.WALL
     pts = []
-    for ((xa, ya), (xb, yb)), zs in ((P.ARCH_LOW, (P.BELLY_Z,)), (P.ARCH_HIGH, (P.LOW_TOP, P.LID_Z0))):
+    for ((xa, ya), (xb, yb)), zs in ((P.ARCH_LOW, (P.BELLY_Z,)), (P.ARCH_HIGH, (P.LOW_TOP, P.TOP_Z))):
         pts += [(x, y, z) for z in zs for x, y in ((xa, ya), (xb, yb), (xa, back), (xb, back))]
     return hull(pts)
 
@@ -166,7 +166,6 @@ def side_bay():
     stop = P.MOTOR_BACK - P.MOTOR_FIT
     out += post(stop - P.WALL, stop, y0 + P.WALL, P.AXLE_Y, P.DECK_Z + P.STOP_H)
     out += post(P.BAT_X + P.BAT_L / 2 + P.POCKET, x0 + P.EPS, y1, y1 + P.WALL, P.LID_Z0)
-    out += span(P.MOTOR_X - b, P.MOTOR_X + b, P.AXLE_Y - P.WALL, P.AXLE_Y + P.WALL, P.DECK_Z - P.EPS, P.AXLE_Z - P.MOTOR_H / 2 - P.FIT / 2)
     x, y = P.SCREW_REAR_OUT
     out += post(x - b, x0 + P.EPS, rear, y0, P.LID_Z0)
     for x, y in (P.SCREW_REAR_IN, P.SCREW_FRONT):
@@ -180,7 +179,6 @@ def side_bay():
     out += span(x - b, x + b, y1, y2, z - b, P.LID_Z0)
     for y in (P.BAT_Y - P.BAT_W / 4, P.BAT_Y + P.BAT_W / 4):  # battery stops on the centre wall; leads pass below
         out += span(P.TOWER_X1 - P.EPS, P.BAT_X - P.BAT_L / 2 - P.POCKET, y - P.RIB, y + P.RIB, P.LOW_TOP, P.LID_Z0 - P.RUN - P.POCKET)
-    out += span(P.BAT_X - P.WALL, P.BAT_X + P.WALL, P.BAT_Y - P.BAT_W / 2 + 1, y1 - P.RUN, P.DECK_Z - P.EPS, P.BAT_Z - P.BAT_H / 2 - P.FIT)
     return out
 
 
@@ -196,11 +194,11 @@ def tower():
 def servo_cradle():
     """A post on each side of each servo ear; the servo drops in from above."""
     ear0, ear1 = P.EAR_X - P.SERVO_EAR_T / 2 - P.POCKET, P.EAR_X + P.SERVO_EAR_T / 2 + P.POCKET
-    q = P.PEDESTAL
-    out = post(P.SERVO_X - q, P.SERVO_X, P.SERVO_Y - q, P.SERVO_Y + q, P.DECK_Z + P.FIT)
+    out = None
     for s in (1, -1):
         y0, y1 = P.SERVO_Y + s * (P.SERVO_CASE / 2 + P.CASE_GAP), P.SERVO_Y + s * (P.SERVO_L / 2 + P.EAR_POST_Y)
-        out += post(ear0 - P.EAR_POST_X, ear0, y0, y1, P.SERVO_TOP - P.RUN)
+        a = post(ear0 - P.EAR_POST_X, ear0, y0, y1, P.SERVO_TOP - P.RUN)
+        out = a if out is None else out + a
         if s < 0:
             out += post(ear1, ear1 + P.EAR_POST_X, y0, y1, P.SERVO_TOP - P.RUN)
     return out
@@ -223,7 +221,10 @@ def lug_box(grow=0.0):
     """Key on the back of the fork carrier, sunk in the bar's front face."""
     x, z = P.LUG_SCREW
     lo, hi = P.KEY_Z
-    return span(x - P.LUG_R - grow, x + P.LUG_R + grow, P.FRONT_Y - P.CARRIER_KEY - grow, P.FRONT_Y + P.EPS, z + lo - grow, z + hi + grow)
+    pts = []
+    for y, k in ((P.FRONT_Y - P.CARRIER_KEY - grow, grow), (P.FRONT_Y + P.EPS, grow + P.KEY_SLOPE * (P.CARRIER_KEY + P.EPS))):
+        pts += [(x + s * (P.LUG_R + k), y, zz) for s in (1, -1) for zz in (z + lo - k, z + hi + k)]
+    return hull(pts)
 
 
 def outer():
@@ -231,16 +232,10 @@ def outer():
     return slab + both(ramp_hull() - span(-P.FAR, P.FAR, -P.FAR, P.FRONT_Y, 0, P.BELLY_Z))
 
 
-def ramp_zone(seam=0.0):
-    """Region of the side ramp: ahead of the bar's front face."""
-    return span(P.ARCH_HIGH[0][0], P.FAR, P.FRONT_Y - seam, P.FAR, 0, P.FAR)
-
-
 def tub():
     """Printed tub: floor, walls, hinge towers, wheel wells, cradles."""
     far, b = P.FAR, P.BOSS_R2
-    body = outer() - span(-far, far, -far, far, P.LID_Z0, far) - both(ramp_zone())
-    body += both(arch() - (ramp_hull() & ramp_zone()))
+    body = outer() + both(arch()) - span(-far, far, -far, far, P.TOP_Z, far) - span(-far, far, -far, P.FRONT_Y + P.LID_GROOVE, P.LID_Z0, far)
     cavity = plan(bar_outline(-P.EPS, P.WALL), P.DECK_Z, far) & span(-P.EPS, far, -far, P.INNER_FRONT, 0, far)
     low = plan(bar_outline(-P.EPS, P.WALL), P.DECK_Z, P.LOW_TOP) & span(P.TOWER_X1, P.ARCH_HIGH[0][0], -far, P.LOW_FRONT, 0, far)
     body -= both(cavity)
@@ -249,12 +244,14 @@ def tub():
     body -= span(-P.TOWER_X0, P.TOWER_X0, P.INNER_FRONT - P.EPS, 0, P.CENTRE_TOP, far)
     sx, sy = P.TAIL_SCREW
     body += both(span(sx - b, sx + b, P.INNER_REAR - P.EPS, sy + b, P.TAIL_BOSS_Z, P.LID_Z0))
-    body = blend(body, keep=lambda p: p.Z > P.TAIL_BOSS_Z - P.EPS or abs(p.X) > P.WELL_X0 - P.EPS)
+    for y in (P.AXLE_Y - P.MOTOR_W / 2, P.AXLE_Y + P.MOTOR_W / 2):  # rounded relief where the gearbox corners sit
+        body -= both(rod(P.RELIEF_R, (P.WELL_X0 - P.RELIEF_IN, y, P.DECK_Z), (P.WELL_X0 - P.RELIEF_IN, y, far)))
+    body = blend(body) + pads()
     cut = pilot(sx, sy, P.LID_Z0, P.LID_SCREW_L + P.LID_Z0 - P.TAIL_SEAT)
     for x, y in lid_bosses():
         cut += pilot(x, y, P.LID_Z0, P.LID_SCREW_L - P.LID_T)
     x, y = P.HOOK_SCREW_OUT
-    cut += pilot(x, y, P.LID_Z0, P.LID_SCREW_L - P.HOOK_T)
+    cut += pilot(x, y, P.TOP_Z, P.LID_SCREW_L - P.HOOK_T)
     s = P.SHAFT_SLOT / 2
     cut += span(P.WELL_X0 - P.EPS, P.WELL_X1 + P.EPS, P.AXLE_Y - s, P.AXLE_Y + s, P.AXLE_Z, far)
     cut += rod(s, (P.WELL_X0 - P.EPS, P.AXLE_Y, P.AXLE_Z), (P.WELL_X1 + P.EPS, P.AXLE_Y, P.AXLE_Z))
@@ -271,11 +268,6 @@ def tub():
     return one(body)
 
 
-def ramp_r():
-    """Side ramp, one print with the tub."""
-    return one(ramp_hull() & ramp_zone(P.SPLIT))
-
-
 def tail():
     """Static cover behind the arm: closes the servo bay from above and behind."""
     x, r = P.TOWER_X0 - P.FIT, P.REAR_Y
@@ -289,15 +281,15 @@ def tail():
 # ------------------------------------------------------------------------------------------------ lids
 def lid_plate():
     x0, z, t = P.TOWER_X1 + P.FIT, P.TOP_Z, P.LID_Z0
-    a, b, c, d = P.LID_TAB
-    pts = bar_outline(x0)[:3] + [(P.RAMP_OUT, P.LID_FRONT_Y), (d, P.LID_FRONT_Y), (c, P.FRONT_Y), (b, P.FRONT_Y), (a, P.LID_LIP_Y), (x0, P.LID_LIP_Y)]
+    a, b, c = P.LID_TAB
+    pts = bar_outline(x0)[:3] + [(P.RAMP_OUT, P.LID_FRONT_Y), (c, P.FRONT_Y), (b, P.FRONT_Y), (a, P.LID_LIP_Y), (x0, P.LID_LIP_Y)]
     body = plan(pts, t, z)
     # gusset that props the tower, with the slot seen in the photo
     y0, y1, x1 = P.INNER_REAR + 1, P.GUSSET_FRONT, x0 + P.GUSSET_W
     body += hull([(x, y, t) for x in (x0, x1) for y in (y0, y1)] + [(x1, y0, z), (x1, y1, z), (x0, y1, z)]
                  + [(x0 + dx, P.HINGE_Y + s * P.GUSSET_FLAT, P.HINGE_Z) for dx in (0, P.GUSSET_TOP_W) for s in (1, -1)])
-    xa, xb, from_hinge, from_front = P.GUSSET_SLOT
-    body -= round_slot(span(x0 + xa, x0 + xb, P.HINGE_Y + from_hinge, y1 - from_front, z, P.FAR), (xb - xa) / 2 - P.FIT)
+    xa, from_hinge, from_front = P.GUSSET_SLOT
+    body -= span(x0 + xa, x0 + P.GUSSET_W, P.HINGE_Y + from_hinge, y1 - from_front, z, P.FAR)
     return blend(body)
 
 
@@ -310,11 +302,30 @@ def truss():
     a, b, c, d, e = (bd.Vector(*p) for p in P.TRUSS)
     out = None
     for p, q in ((a, b), (d, e), (b, c)):
-        mid = (p + q) / 2
-        bar = bd.Plane((mid.X, mid.Y, P.TOP_Z - P.LID_T / 2), x_dir=q - p) * bd.Rectangle((q - p).length, P.TRUSS_W)
-        bar = bd.extrude(bar, P.LID_T / 2 + P.TRUSS_H)
+        u = (q - p).normalized()
+        n = bd.Vector(-u.Y, u.X)
+        w = P.TRUSS_W / 2
+        ends = [(v + n * s, s) for v in (p, q) for s in (w, -w)]
+        foot = P.PAD_SLOPE * (P.TRUSS_H + P.TRUSS_H)
+        bar = hull([(v.X, v.Y, P.TOP_Z + P.TRUSS_H) for v, _ in ends]
+                   + [(o.X, o.Y, P.TOP_Z - P.TRUSS_H) for v, s in ends for o in [v + n * math.copysign(foot, s)]])
         out = bar if out is None else out + bar
     return out
+
+
+def pad(x0, x1, y0, y1, top):
+    """Low pad on the floor with leaning sides."""
+    z = P.DECK_Z - P.EPS
+    k = P.PAD_SLOPE * (top - z)
+    return hull([(x, y, top) for x in (x0, x1) for y in (y0, y1)] + [(x, y, z) for x in (x0 - k, x1 + k) for y in (y0 - k, y1 + k)])
+
+
+def pads():
+    """Rests on the floor for the gearmotors, the battery and the servo."""
+    b, t = P.BOSS_R2, P.WALL
+    out = both(pad(P.MOTOR_X - b, P.MOTOR_X + b, P.AXLE_Y - t, P.AXLE_Y + t, P.AXLE_Z - P.MOTOR_H / 2 - P.FIT / 2))
+    out += pad(P.BAT_X - t, P.BAT_X + t, P.BAT_Y - P.BAT_W / 4, P.BAT_Y + P.BAT_W / 4, P.BAT_Z - P.BAT_H / 2 - P.FIT)
+    return out + pad(P.SERVO_X - t, P.SERVO_X, P.SERVO_Y - t, P.SERVO_Y + t, P.DECK_Z + P.FIT)
 
 
 def round_slot(slot, r=P.BLEND_UP):
@@ -352,21 +363,18 @@ def lid_r():
 
 # ------------------------------------------------------------------------------------------------ hooks on the front corners
 def hook_r():
-    """Screwed bracket with a curved horn. Its outer foot steps down in front of the lid edge, which locates it."""
+    """Screwed bracket with a curved horn; it bridges the lid's front edge and the tub's corner."""
     (xa, ya), (xb, yb) = P.HOOK_SCREW_IN, P.HOOK_SCREW_OUT
-    r, f, far = P.HEAD_R + 1, P.FRONT_Y + P.FIT, P.FAR
-    x0, x1, h0, h1 = xa - r, xb + r, P.HOOK_X - P.HOOK_W / 2, P.HOOK_X + P.HOOK_W / 2
-    top, low, base = P.TOP_Z + P.HOOK_T, P.HOOK_LOW, P.LID_Z0
+    r, far, base, top = P.HEAD_R + 1, P.FAR, P.TOP_Z, P.TOP_Z + P.HOOK_T
     ty, tz = P.HOOK_TIP
     root = P.HOOK_ROOT + P.FRONT_Y
-    front = bd.ThreePointArc((root, low), (root + P.RUN, (low + tz) / 2), (ty, tz))
-    rest = bd.Polyline(front @ 1, (ty - P.HOOK_TIP_T, tz), (ya, top), (ya, P.TOP_Z), (f, P.TOP_Z), (f, base), (root, base), front @ 0)
-    body = bd.Pos(h0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face([front, rest]), P.HOOK_W)
-    body += plan([(x0, ya - r), (h1, ya - r), (h1, f), (x0, f)], P.TOP_Z, top)
-    body += plan([(h0, f), (x1, f), (x1, yb + r), (h0, yb + r)], base, low)
-    body = blend(body)
-    for x, y, seat in ((xa, ya, top), (xb, yb, low)):
-        body -= rod(P.M2_CLEAR / 2, (x, y, 0), (x, y, far)) + rod(P.HEAD_R + P.FIT, (x, y, seat), (x, y, far))
+    front = bd.ThreePointArc((root, top), (root + P.RUN, (top + tz) / 2), (ty, tz - P.WALL))
+    rest = bd.Polyline(front @ 1, (ty, tz), (ty - P.HOOK_TIP_T, tz), (ya, top), (ya, base), (root, base), front @ 0)
+    body = bd.Pos(P.HOOK_X - P.HOOK_W / 2, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face([front, rest]), P.HOOK_W)
+    foot = [(x + a, y + b) for x, y in ((xa, ya), (xb, yb)) for a in (-r, r) for b in (-r, r)]
+    body = blend(body + hull([(*p, z) for p in foot for z in (base, top)]))
+    for x, y in ((xa, ya), (xb, yb)):
+        body -= rod(P.M2_CLEAR / 2, (x, y, 0), (x, y, far)) + rod(P.HEAD_R + P.FIT, (x, y, top), (x, y, far))
     return one(body)
 
 
@@ -399,9 +407,7 @@ def carrier_r():
     lug = span(x - r, x + r, f, face, z - P.LUG_LOW, z) + rod(r, (x, f, z), (x, face, z))
     back = tail - P.CLAMP_BACK
     clamp = side([(back, z0), (back, z1), (tail, z1), (end - 2, zs + rise), (end, zs + nose), (end, z0)], x0, x1)
-    neck = hull([(a, face - 2, b) for a in (x - r, x + r) for b in (z - P.LUG_LOW, z - 1)] + [(a, back + 1, b) for a in (x0, x1) for b in (z0, z1)])
-    # the driver and the screw head need the space ahead of the lug
-    neck -= rod(P.HEAD_R + P.HEAD_ROOM, (x, face, z), (x, P.FAR, z)) + span(x - r - 1, x + r + 1, face, face + 2, z - 2, P.FAR)
+    neck = hull([(a, face - 2, b) for a in (x - r, x + r) for b in (z - P.LUG_LOW, z - P.NECK_LOW)] + [(a, back, b) for a in (x0, x1) for b in (z0, z1)])
     slot = span(fx0, fx1, tail, P.FAR, 0, P.FAR)
     body = blend(lug + neck + clamp - slot) + lug_box()
     cut = rod(P.M2_CLEAR / 2, (x, -P.FAR, z), (x, face, z)) + rod(P.HEAD_R + P.HEAD_ROOM, (x, face, z), (x, P.FAR, z))
@@ -453,8 +459,9 @@ def fin():
     x, y, z = P.FIN_TIP
     yr, zr = P.ARM_TOP_R
     c = bd.ThreePointArc((yr, zr - 0.3), (0.55 * yr + 0.45 * y, zr - 1.6), (y, z))
-    d = bd.ThreePointArc(c @ 1, (0.45 * yr + 0.55 * y, zr - 5.5), (yr + 1, zr - 9.0))
-    face = bd.make_face([c, d, bd.Polyline(d @ 1, (yr + 3, zr - 4), c @ 0)])
+    tip = bd.Line(c @ 1, (y, z - P.FIN_BLUNT))
+    d = bd.ThreePointArc(tip @ 1, (0.45 * yr + 0.55 * y, zr - 5.5), (yr + 1, zr - 9.0))
+    face = bd.make_face([c, tip, d, bd.Polyline(d @ 1, (yr + 3, zr - 4), c @ 0)])
     return bd.Pos(x - P.FIN_T, 0, 0) * bd.extrude(bd.Plane.YZ * face, P.FIN_T)
 
 
@@ -468,8 +475,9 @@ def arm():
     low = span(P.HORN_X0, P.HORN_X1, P.ROLL_Y - behind, P.ROLL_Y + ahead, P.STRIKER_Z, P.ARM_LOW + 1)
     high = span(P.HORN_X0, P.HORN_X1, P.ROLL_Y - behind, P.ROLL_Y + ahead, P.ARM_LOW, P.FAR) & arm_hull(P.ARM_WALL / 2)
     half, depth, start = P.PLATE_BOSS
+    wide = P.ARM_HW - P.ARM_WALL / 2
     v = P.PLATE_SCREW_V
-    body += low + high + both(behind_plate(depth, P.PLATE_SCREW_X - half, P.PLATE_SCREW_X + half, start, v + half))
+    body += low + high + (behind_plate(depth, -wide, wide, start, v + half) & arm_hull(P.ARM_WALL / 2))
     body = blend(body - plate_sheet(P.FIT))
     body -= both(rod(P.M2_TAP / 2, on_plate(P.PLATE_SCREW_X, v), on_plate(P.PLATE_SCREW_X, v, P.FAR / 2)) & behind_plate(depth + P.EPS))
     return one(body - rod(P.PIN_R + P.PIN_RUN, (-P.FAR, y, z), (P.FAR, y, z)))
@@ -532,7 +540,7 @@ def tyre():
 
 
 PARTS = {
-    "tub": tub, "tail": tail, "ramp_r": ramp_r, "ramp_l": mirrored(ramp_r), "lid_r": lid_r, "lid_l": lid_l, "hook_r": hook_r, "hook_l": mirrored(hook_r),
+    "tub": tub, "tail": tail, "lid_r": lid_r, "lid_l": lid_l, "hook_r": hook_r, "hook_l": mirrored(hook_r),
     "fork_r": fork_r, "fork_l": mirrored(fork_r), "carrier_r": carrier_r, "carrier_l": mirrored(carrier_r),
     "arm": arm, "plate": plate, "hinge_pin": hinge_pin, "horn": horn, "hub_r": hub_r, "hub_l": mirrored(hub_r), "tyre": tyre,
 }

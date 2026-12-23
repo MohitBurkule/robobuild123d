@@ -14,24 +14,30 @@
   "radio": "2.4 GHz",
   "cells": 2
  },
- "modules": [
+ "teardown": [
   {
-   "id": "drive_r",
-   "root": "motor_r",
    "parts": [
+    "motor_r",
     "hub_r",
     "wheel_r"
    ],
-   "note": "gearmotor with its wheel already pressed on drops into the open tub as one unit"
+   "dir": [
+    0,
+    0,
+    1
+   ]
   },
   {
-   "id": "drive_l",
-   "root": "motor_l",
    "parts": [
+    "motor_l",
     "hub_l",
     "wheel_l"
    ],
-   "note": "gearmotor with its wheel already pressed on drops into the open tub as one unit"
+   "dir": [
+    0,
+    0,
+    1
+   ]
   }
  ],
  "weapon_lock": {
@@ -399,34 +405,6 @@
    "retained": "screws"
   },
   {
-   "id": "ramp_r",
-   "kind": "wedge",
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "material": "petg",
-   "process": "fdm",
-   "solid_fraction": 0.6,
-   "print_orientation": "+z",
-   "color": "#1b1e1d",
-   "fused_with": "tub",
-   "label": "side ramp, same print as the tub",
-   "shape": {
-    "type": "model",
-    "file": "src/build_whopper_bvm.py",
-    "params": {
-     "part": "ramp_r"
-    }
-   }
-  },
-  {
    "id": "hook_r",
    "kind": "armor",
    "at": [
@@ -597,34 +575,6 @@
    "retained": "clamp",
    "retained_reason": "drops between the tub's ribs; the screwed lid presses on it from above",
    "rotates_with": "fixed"
-  },
-  {
-   "id": "ramp_l",
-   "kind": "wedge",
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "material": "petg",
-   "process": "fdm",
-   "solid_fraction": 0.6,
-   "print_orientation": "+z",
-   "color": "#1b1e1d",
-   "fused_with": "tub",
-   "label": "side ramp, same print as the tub",
-   "shape": {
-    "type": "model",
-    "file": "src/build_whopper_bvm.py",
-    "params": {
-     "part": "ramp_l"
-    }
-   }
   },
   {
    "id": "hook_l",
@@ -1057,7 +1007,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    56.18,
+    56.71,
     -47.49,
     14.75
    ],
@@ -1168,7 +1118,7 @@
    "at": [
     53.64,
     -2.54,
-    15.15
+    16.35
    ],
    "dir": [
     0.0,
@@ -1354,7 +1304,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -56.18,
+    -56.71,
     -47.49,
     14.75
    ],
@@ -1465,7 +1415,7 @@
    "at": [
     -53.64,
     -2.54,
-    15.15
+    16.35
    ],
    "dir": [
     0.0,
