@@ -1,113 +1,115 @@
-"""Elevron Red masters (mm). z = 0 is the wheel axle, +y forward, +x is the robot's right.
+"""Elevron Red masters (mm). z = 0 is the wheel axle, +y forward, +x the robot's right; the robot is built symmetric.
 
-Masters come from the Elevron 3.0 "Alt" reference assembly (chassis footprint, wheel stations, side panel
-reach, N10 drive stack) and from the two AWS photos (servo lifter module, rear pods, fork taper). Everything
-else is derived from them below; part code only uses these names.
+The outside sizes are photogrammetry: 45 matching points and 12 tyre outlines marked in AWS72 and AWS74 were solved for
+both cameras and for the points at once (REFERENCE_SOLVE.md). Both photos then agree on a feature to 1-2 mm. Scale: the
+fork build is as long as the 150 mm floor square allows, which puts the wheelbase at 52.8 mm (Elevron 3.0 Alt: 52 mm).
 """
 
-# --- drive (Alt assembly: Scalextric F1 tyres on N10 gearmotors) ---
-WHEEL_R = 10.75          # tyre outer radius
-WHEEL_W = 9.5            # tyre width
-HUB_R = 5.5              # hub / tyre bore radius
-TRACK_X = 37.0           # wheel centre |x|
-AXLE_Y = 26.0            # wheel centre |y| (front +, rear -)
+# --- drive ---
+WHEEL_R = 10.27
+WHEEL_W = 8.9
+HUB_R = 5.5
+TRACK_X = 37.6           # wheel centre |x|
+AXLE_Y = 26.4            # wheel centre |y|
 MOTOR = "bbb_n10_1000rpm"
-MOTOR_BACK = 12.75       # catalog: body rear (terminal tabs) behind the motor origin
-MOTOR_GB = 11.25          # catalog: gearbox face ahead of the origin
-MOTOR_SHAFT = 9.0       # catalog: shaft length past the gearbox face
+MOTOR_BACK, MOTOR_GB, MOTOR_SHAFT = 12.75, 11.25, 9.0   # catalog: rear face, gearbox face, shaft from the origin
 MOTOR_W, MOTOR_H = 12.0, 10.0
-SHAFT_BITE = 5.0         # shaft length inside the hub
+SHAFT_BITE = 5.0
 
-# --- chassis tub (Alt chassis: 65 wide, 75.8 long, 17 tall) ---
-CH_W = 65.0
-CH_REAR = -33.3
-CH_FRONT = 42.5
-CH_H = 17.0
-WALL = 1.6
-FUSE_LAP = 0.6           # overlap between two colours printed as one body
+# --- fits ---
+WALL = 1.4
 FIT = 0.25               # pocket clearance per side
-WHEEL_GAP = 1.25         # tyre to printed wall
-RAMP = 9.0               # front top chamfer (wedge face)
+WHEEL_GAP = 1.2          # tyre to printed wall
+TAP_D, CLEAR_D = 1.6, 2.4   # M2 thread-forming pilot and clearance hole
 
-# --- side panels (Alt side panel reach + photo rear pods) ---
-SP_TOP = 9.0             # pod top above the axle
-SP_LOW = 7.0 
-WEB_PLATE = 2.5          # web top plate thickness
-WEB_Z0 = -2.0           # side panel web bottom (keyed into the chassis wall)            # rear pod / web top (wheels show above)
-SP_OUT = 52.0            # outer face |x|
-SP_REAR = -37.0          # rear pod tail
-FORK_TIP_Y = 98.6        # fork tip (Alt side panel)
-FORK_W_ROOT = 9.0        # fork plan width at the pod
-FORK_W_TIP = 3.5         # fork plan width at the tip
-FORK_TIP_H = 1.6         # blade thickness at the tip
-POD_SKIN = 1.6
-VENT_W, VENT_D = 1.6, 0.6  # pod vent grooves (width, depth)
-POD_NOSE = 14.0          # pod top runs on past the wheel before the fork rakes down
-KEY_TRIM = 2.0           # side panel tongue / flank slot stop this far short of the wheel wells
-TAB = 1.2                # side panel key depth into the chassis wall
+# --- tub and lid ---
+CH_W = 65.0
+CH_REAR = -33.0
+CH_FRONT = 36.4
+CH_Z0 = -8.6
+CH_TOP = 7.0             # lid top: the red covers stand on it
+LID_T = 1.6
+FLANK_X = 36.0           # tub flank between the wheels (the side panel screws thread into it)
+FLANK_Y = 14.0
+WELL_R = 1.2
+FRONT_RAMP = 4.4         # tub front top edge cut back under the arm
 
-# --- lifter module (photos: servo housing left of a raked arm, pivot at the rear) ---
-MODULE_SIDE = -1         # lifter module built for +x housing, then mirrored: housing on +x (robot right) when -1 (photo)
+# --- side panel (photo) ---
+SP_X = 51.5              # pod outer face |x|
+SP_REAR = -35.0
+WEB_X = 39.0             # outer face of the waist between the wheels
+SP_SOLE = 0.5            # panels hang this far above the floor
+REAR_TOP, WEB_TOP, POD_TOP = 6.5, 5.0, 6.2
+SKIN = 1.2
+WAIST = ((-12.5, -7.5), (3.5, 10.5))     # y where the waist leaves the rear pod / reaches the front pod
+NOSE_X0 = 12.6           # inner end of the front pod, next to the arm
+NOSE_Y = 38.9            # top edge of the front face
+SIDE_SCREWS = (-6.6, 7.6)
+SIDE_SCREW_Z = -0.5
+TAB_X, TAB_W, TAB_L = 22.0, 4.5, 6.0     # tongue of the front pod hooked over the tub front
+VENT_W, VENT_D = 1.6, 0.5
+FORK_X0, FORK_X1 = 38.4, 45.2            # fork inner / outer face
+FORK_TIP_Y = 111.0
+FORK_BARB_Y, FORK_BARB_H = 87.5, 3.4
+FORK_TOP_Z, FORK_SLOPE = 5.6, -0.245     # fork top at NOSE_Y and its fall per mm
+
+# --- lifter ---
+PIVOT_Y, PIVOT_Z = -19.0, 23.4
+BOSS_R = 7.2
+ARM_X = 9.5              # outer faces of the black cheeks
+CHEEK_T = 1.5
+LIP_X = 5.0              # red strip half-width between the black lips
+RAIL_T = 1.4             # red strip thickness
+ROOF_T = 1.2             # black web under the red strip
+ARM_LIFT_DEG = 28.0      # the push rod runs out of reach at 29 deg
+HORN_TRAVEL_DEG = 32.0   # forward, for the full lift
+LUG_T = 3.0
+LUG_GAP = 0.5            # lug to cheek
+PIVOT_SCREW, PIVOT_L = "M3x30", 30.0
+PIVOT_D = 3.0
+CAP_R, CAP_T = 3.5, 1.0
+NUT, NUT_T = "nut_m3_thin", 1.8
+TIP_74, TIP_72 = 84.0, 96.0              # blade tip y in the two builds
+BLADE_T, BLADE_LAP = 0.8, 9.0            # AWS72 steel edge: thickness, overlap with the red tongue
+
+# --- servo, horn, push rod (servo lies across the tub, output to the right, horn beside the arm) ---
 SERVO = "servo_cs07"
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7   # catalog body (output axis along SERVO_H)
-SERVO_EAR_L = 32.0
-SERVO_OUT_FROM_END = 6.0                         # output spline from the rear end of the body
-HOUSING_X0 = -26.0                               # housing left face
-HOUSING_FRONT = 20.0                             # housing front face y
-HOUSING_CHAMFER = 3.0
-HOUSING_NOSE = 12.0                              # front slope of the housing
-HOUSING_ROOF = 1.5                                # extra roof over the servo
-PIVOT_BACK = 8.5                                 # pivot ahead of the chassis rear face
-PIVOT_Z = 30.0                                   # pivot height above the axle (photo: highest point)
-LUG_T = 4.0                                      # pivot lug on the housing
-ARM_NOSE = 5.0                                   # arm depth at the knee
-ARM_DEPTH = 12.0                                 # arm plate depth behind the knee
-ARM_T = 12.0                                     # arm plate thickness
-ARM_GAP = 2.6                                    # housing face to arm boss
-ARM_BOSS_R = 8.0
-HORN_GAP = 0.4                                   # horn to housing / arm
-HORN_HUB_R, HORN_W, HORN_L = 3.5, 5.0, 14.0      # white servo horn (photo: lever standing above the housing)
-ARM_TIP_Y = 88.0                                 # arm blade tip
-ARM_RAIL = 2.5                                   # red top rail depth
-ARM_BLADE = 14.0                                 # red blade tip length
-ARM_LIFT_DEG = 60.0
-CLEAR = 1.0                                      # arm above the chassis top at rest
-ARM_STEP = 2.5                                   # photo: the top edge steps down part way along the rake
-ARM_STEP_AT = 0.4                                # step position, fraction of the rake from the boss
-PIVOT_SCREW = "M3x25"                            # photo: red-capped M3 through the arm boss, stud + nut past the lug
-PIVOT_D, PIVOT_L = 3.0, 25.0
-CAP_R, CAP_T = 3.5, 1.0                          # red washer under the pivot screw head
-NUT = "nut_m3_thin"
-NUT_T = 1.8
-NUT_AF = 5.5                                     # nut across flats (hex pocket in the lug)
+SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
+SERVO_EAR_L, SERVO_EAR_OFF, SERVO_EAR_T = 32.0, 6.9, 2.5
+SERVO_OUT = 6.0                          # output axis from the body's end
+SERVO_Z = -1.0
+HORN_GAP, HORN_T = 0.5, 1.8
+HORN_HUB_R, HORN_W, HORN_TIP_R = 3.5, 5.6, 2.2
+HORN_TOP = 22.6                          # top of the horn (photo)
+HORN_PIN_Z = 17.0
+ROD_D = 1.2
+ROD_ARM = (17.0, 14.6)                   # push rod's hole in the arm cheek (y, z)
 
-# --- lid / cover split (photo: black top plate under a red screwed servo cover) ---
-LID_T = 1.6                                      # chassis top plate, screwed down; the housing is printed on it
-COL_R = 2.45                                     # lid screw column radius (merges with the motor cradle wall)
-COVER_COL_R = 2.7                                # cover screw columns: 1.5 mm round the 2.4 clearance hole
-LID_SCREWS = ((28.8, 0.0), (-28.8, 0.0))         # world (x, y): one in each side wall; the lid posts key it into the cradles
-LID_BOSS_R, LID_BOSS_H = 3.4, 1.0                # raised pads round the lid screw heads (the plate alone is too thin for the counterbore)
-SERVO_HOLD = 0.1                                 # cover pad clearance over the servo top
-PILOT_R, PILOT_PRE = 0.8, 0.0                    # no pre-drilled pilot: `robot screws` cuts the real holes; a pre-cut gap hides the column from it
-COVER_COLS = ((-19.5, 3.6), (-12.75, 3.6), (-6.0, 3.6))         # module (x, y): cover screws into columns in the housing, ahead of the servo
-COVER_Y1 = 7.5                                   # cover front edge (the housing keeps the sloped nose)
-SB_X1, SB_Y, SB_HALF, SB_Z0 = 39.0, 7.0, 2.5, -6.0   # side panel screw blocks on the chassis flank
-SIDE_SCREW_X = 36.5
-MARK_X, MARK_Y = -14.0, -14.0                    # module (x, y) of the "01" on the cover top
-WELL_R = 1.2                                     # wheel well inner corners rounded (no sharp notch at the lid joint)
-POD_ROUND = 3.0                                  # photo: pods rounded along the outer top edge
+# --- red covers ---
+COV_X0, COV_X1 = 14.0, 28.5
+COV_REAR, COV_FRONT = -31.0, 30.4
+RIDGE_REAR, RIDGE_FRONT, RIDGE_Z = -20.4, 12.4, 18.4
+NOTCH_X, NOTCH_Y0, NOTCH_Y1 = 22.0, -11.5, 9.5      # opening over the electronics (photo)
+COV_SCREWS = ((26.6, -17.0), (26.6, 17.0))
+COV_PAD_R, COV_PAD_Z = 3.4, 11.0
+COL_R = 2.6
+STUD_Y, STUD_Z = -17.6, 14.6
+STUD, STUD_L = "M3x12", 12.0
+CSK_D, CSK_K = 6.0, 1.7
+COV_SCREW, COV_SCREW_L = "M2x12", 12.0
+SIDE_SCREW, SIDE_SCREW_L = "M2x6", 6.0
+HEAD_SINK = 1.4           # M2 button heads sit this deep
 
-# --- electronics (cavity layout) ---
+# --- electronics ---
 BATTERY = "lipo_2s_180"
 BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+BAT_X = -21.3
 ESC = "malenki_nano"
 ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
+ESC_X = 22.6
 SWITCH = "switch_slide_12x4"
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
-BAY_Y = 0.0             # battery / ESC row centre
-SW_Y = 12.0
-SW_LEAD_W = 2.0          # lead window in the switch cradle cap
-SW_LIP_L, SW_LIP_W = 5.0, 0.8   # belly slot lips that carry the switch
+SW_X, SW_Y = 26.0, -1.0
 
 
 # ---------------- derived ----------------
@@ -115,29 +117,27 @@ def ground_z():
     return -WHEEL_R
 
 
-def ch_z0():
-    return -CH_H / 2
+def sole_z():
+    return ground_z() + SP_SOLE
 
 
-def ch_top():
-    return CH_H / 2
+def lid_z0():
+    return CH_TOP - LID_T
 
 
-def ch_len():
-    return CH_FRONT - CH_REAR
-
-
-def ch_yc():
-    return (CH_FRONT + CH_REAR) / 2
+def floor_top():
+    return CH_Z0 + WALL
 
 
 def tyre_x0():
-    """inner face of a tyre (|x|)"""
     return TRACK_X - WHEEL_W / 2
 
 
+def tyre_x1():
+    return TRACK_X + WHEEL_W / 2
+
+
 def well_x():
-    """chassis wall face beside a wheel (|x|)"""
     return tyre_x0() - WHEEL_GAP
 
 
@@ -145,96 +145,58 @@ def well_half():
     return WHEEL_R + WHEEL_GAP
 
 
-def cavity_half_w():
-    return well_x() - WALL
+def pod_x0():
+    """inner face of the pods, just outside the tyres"""
+    return tyre_x1() + WHEEL_GAP
 
 
-def motor_origin_x():
+def motor_x():
     return tyre_x0() + SHAFT_BITE - (MOTOR_GB + MOTOR_SHAFT)
 
 
-def floor_top():
-    return ch_z0() + WALL
-
-
-def pod_inner_x():
-    return TRACK_X + WHEEL_W / 2 + WHEEL_GAP
-
-
-def mid_half_y():
-    """side panel web between the wheels reaches |y| < this"""
-    return AXLE_Y - WHEEL_R - WHEEL_GAP
-
-
-def pod_front_y():
-    return AXLE_Y + WHEEL_R + 2 * WHEEL_GAP + POD_SKIN
-
-
-def servo_box():
-    """servo envelope after rot [90, 0, 90]: (x len, y len, z len)"""
-    return SERVO_H, SERVO_L, SERVO_W
+def horn_x():
+    """(inner, outer) face of the horn beside the arm"""
+    return ARM_X + HORN_GAP, ARM_X + HORN_GAP + HORN_T
 
 
 def servo_center():
-    sx, sy, sz = servo_box()
-    x = HOUSING_X0 + WALL + FIT + sx / 2
-    y = CH_REAR + WALL + FIT + max(sy, SERVO_EAR_L) / 2
-    z = ch_top() + sz / 2 + FIT
-    return x, y, z
+    x1 = horn_x()[1] + HORN_GAP / 2
+    return x1 - SERVO_H / 2, 0.0, SERVO_Z
 
 
-def housing_x1():
-    sx, _, _ = servo_box()
-    return servo_center()[0] + sx / 2 + FIT + WALL
+def horn_y():
+    return -SERVO_L / 2 + SERVO_OUT
 
 
-def housing_top():
-    return servo_center()[2] + servo_box()[2] / 2 + FIT + WALL + HOUSING_ROOF
-
-
-def pivot():
-    return housing_x1() + ARM_GAP, CH_REAR + PIVOT_BACK, PIVOT_Z
-
-
-def servo_out():
-    """servo output spline (horn centre) on the arm-side face"""
-    x, y, z = servo_center()
-    return housing_x1(), y + servo_box()[1] / 2 - SERVO_OUT_FROM_END, z
-
-
-def arm_x0():
-    return pivot()[0]
-
-
-def arm_x1():
-    return arm_x0() + ARM_T
-
-
-def world_x(x):
-    """module-frame x to world x (the lifter module is drawn housing-left, arm-right, then mirrored)"""
-    return -x if MODULE_SIDE < 0 else x
+def rod_x():
+    return horn_x()[1] + ROD_D / 2 + FIT / 2
 
 
 def bat_center():
-    """battery turned lengthwise (rot z 90) against the right wall of the cavity, on the floor"""
-    return -(cavity_half_w() - BAT_W / 2 - 3.2), BAY_Y, floor_top() + BAT_H / 2 + 0.1
+    return BAT_X, 0.0, floor_top() + BAT_H / 2 + FIT / 2
 
 
 def esc_center():
-    """ESC turned lengthwise (rot z 90) against the left wall, leads clear of the wall"""
-    return cavity_half_w() - ESC_W / 2 - 3.5, BAY_Y, floor_top() + ESC_H / 2 + 0.1
+    return ESC_X, 0.0, floor_top() + ESC_H / 2 + FIT / 2
 
 
-def z_split():
-    """housing / cover split: where the side chamfers start (just above the servo top plus its fit)"""
-    return max(housing_top() - HOUSING_CHAMFER, servo_center()[2] + servo_box()[2] / 2 + FIT)
+def sw_center():
+    return SW_X, SW_Y, lid_z0() - SW_H / 2
 
 
-def lid_z0():
-    return ch_top() - LID_T
+def fork_top(y):
+    return FORK_TOP_Z + FORK_SLOPE * (y - NOSE_Y)
 
 
-def servo_lead():
-    """servo signal lead exit (module frame): the body end face toward +y, at mid height"""
-    x, y, z = servo_center()
-    return x, y + servo_box()[1] / 2, z
+def lug_x():
+    return ARM_X + LUG_GAP, ARM_X + LUG_GAP + LUG_T
+
+
+def cover_screw_z():
+    """seat of the cover screw heads"""
+    return COV_PAD_Z - HEAD_SINK
+
+
+def side_screw_x():
+    """seat of the side screw heads (|x|)"""
+    return WEB_X - HEAD_SINK

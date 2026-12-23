@@ -16,5 +16,11 @@
  "view_source": {
   "elevron_red.aws72.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
   "elevron_red.aws74.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "elevron_red.aws72.webp": {
+   "spec": "spec_aws72.json",
+   "why": "same robot with its short front: side panels end in a wedge face instead of long forks, and the arm's red blade is longer with a bare steel edge"
+  }
  }
 }
