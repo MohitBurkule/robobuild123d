@@ -13,8 +13,8 @@ if sys.argv[1:] == ["seats"]:                                     # after the ho
     for path in (HERE / "spec.json", HERE / "spec_wedges.json"):
         raw = json.loads(path.read_text())
         for f in raw["fasteners"]:
-            if f.pop("nut_on_face", None):
-                f["hole"] = {k: v for k, v in f["hole"].items() if not k.startswith("nut")} | {"into": "through"}
+            if depth := f.pop("nut_on_face", None):
+                f["hole"] |= {"into": "nut", "nut_fit": "surface", "nut_z": depth}
         path.write_text(json.dumps(raw, indent=1) + "\n")
     sys.exit()
 
@@ -49,8 +49,9 @@ def screw(sid, size, at, d, through, into, head="button", tool="ph1", **kw):
                    "head": head, "tool": tool, "removable": True, "material": "steel", **kw})
 
 
-# These nuts sit on the outside of the wall: there is no pocket to measure, only a clearance bore.
-OUTSIDE_NUT = {"nut_on_face": True}
+def on_face(depth):
+    """These nuts sit on the outside of the wall, `depth` behind the screw head: no pocket, just a face to bear on."""
+    return {"nut_on_face": round(depth, 3)}
 
 
 def join(a, b, method, reason, **kw):
@@ -130,7 +131,7 @@ for n, s in SIDES:
     if VARIANT == "fork":
         y, z = P.FORK_BOLT
         bought(f"nut_fork_{n}", "nut", "nut_m2", (s * (P.LUG_IN - .8), y, z), (0, 90, 0))
-        screw(f"s_fork_{n}", "M2x14", (s * P.LUG_OUT, y, z), (-s, 0, 0), [NOSE, f"fork_{n}"], f"nut_fork_{n}", **OUTSIDE_NUT)
+        screw(f"s_fork_{n}", "M2x14", (s * P.LUG_OUT, y, z), (-s, 0, 0), [NOSE, f"fork_{n}"], f"nut_fork_{n}", **on_face(P.LUG_OUT - P.LUG_IN))
         join(f"fork_{n}", NOSE, "interlock", "the fork tail fills a slot in the nose that stops it turning on its bolt",
              mechanical_key=True)
     screw(f"s_sw_{n}", "M2x6", (s * P.SWITCH_EAR, P.BODY_Y0 - P.SWITCH_FLANGE, P.SWITCH_AT[2]), (0, 1, 0), ["switch"], "body",
@@ -141,11 +142,11 @@ for i, (x, d) in enumerate(P.SCOOP_SCREWS):
     screw(f"s_sc{i}", "M2x6", P.slope(d, P.STRIP_T, x), down, ["clamp_strip", "scoop_plate"], f"ins_sc{i}")
 X0 = P.RAIL_OUT
 bought("nut_pivot", "nut", "nut_m3_alu", (-X0 - 1.2, *P.PIVOT), (0, 90, 0), **ON_ARM)
-screw("s_pivot", "M3x35", (X0, *P.PIVOT), (-1, 0, 0), ["arm"], "nut_pivot", tool="ph2", **OUTSIDE_NUT)
+screw("s_pivot", "M3x35", (X0, *P.PIVOT), (-1, 0, 0), ["arm"], "nut_pivot", tool="ph2", **on_face(2 * X0))
 bought("nut_rear", "nut", "nut_m2", (-X0 - .8, *P.TUBE_R_YZ), (0, 90, 0), **ON_ARM)
-screw("s_rear", "M2x35", (X0, *P.TUBE_R_YZ), (-1, 0, 0), ["arm", "tube_rear_r", "tube_rear_l"], "nut_rear", **OUTSIDE_NUT)
+screw("s_rear", "M2x35", (X0, *P.TUBE_R_YZ), (-1, 0, 0), ["arm", "tube_rear_r", "tube_rear_l"], "nut_rear", **on_face(2 * X0))
 bought("nut_front", "nut", "nut_m2", (-X0 - .8, *P.TUBE_F_YZ), (0, 90, 0), **ON_ARM)
-screw("s_front", "M2x35", (X0, *P.TUBE_F_YZ), (-1, 0, 0), ["arm", "tube_front"], "nut_front", **OUTSIDE_NUT)
+screw("s_front", "M2x35", (X0, *P.TUBE_F_YZ), (-1, 0, 0), ["arm", "tube_front"], "nut_front", **on_face(2 * X0))
 for a in ("link_pin", "horn"):
     overlaps.append({"a": a, "b": "link", "max_depth_mm": 6, "reason": "horn, link and arm are one parallelogram loop: the link is "
                      "pinned to the horn and follows it. Sweeping the horn alone breaks the loop; tests/test_linkage.py "
