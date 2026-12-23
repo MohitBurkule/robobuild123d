@@ -23,7 +23,8 @@ from ..finding import BLOCKER, WARNING
 COMBAT_IDS = ("spinner.reach", "spinner.mass_share", "shape.weapon_leads", "archetype.blade_lead",
               "archetype.wedgelets_flank")
 COMBAT_GROUPS = ("combat", "coverage")
-BELL_IDS = ("spinner.bearing", "kin.bearing_count", "arch.weapon_supports")
+BELL_IDS = ("spinner.bearing", "kin.bearing_count", "arch.weapon_supports",
+            "archetype.disc_supported")
 TILT_MAX_DEG = 20.0
 NEVER = {"assembly", "interference", "reference_cad"}
 
