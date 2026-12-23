@@ -64,7 +64,7 @@
   },
   {
    "id": "plate",
-   "kind": "armor",
+   "kind": "wedge",
    "material": "pc",
    "process": "laser",
    "at": [
@@ -92,7 +92,7 @@
   },
   {
    "id": "lip",
-   "kind": "wedge",
+   "kind": "other",
    "material": "petg",
    "process": "fdm",
    "at": [
@@ -124,9 +124,9 @@
      0
     ],
     "pivot": [
-     0.0,
+     12.725,
      55.0,
-     -10.6
+     -9.4
     ],
     "min": -60.0,
     "max": 25.0,
@@ -141,7 +141,7 @@
    "at": [
     0.0,
     55.0,
-    -10.6
+    -9.4
    ],
    "rot": [
     0.0,
@@ -164,9 +164,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_180_turnabot",
    "at": [
+    2.0,
     0.0,
-    0.0,
-    -3.65
+    -3.05
    ],
    "rot": [
     0.0,
@@ -181,8 +181,8 @@
    "catalog": "malenki_nano",
    "at": [
     0.0,
-    30.25,
-    -6.65
+    30.4,
+    -6.05
    ],
    "rot": [
     0.0,
@@ -196,9 +196,9 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    -22.2,
+    -20.2,
     0.0,
-    0.55
+    -0.25
    ],
    "rot": [
     0.0,
@@ -227,7 +227,7 @@
    "at": [
     21.8,
     -23.6,
-    -7.7
+    -7.1
    ],
    "rot": [
     0.0,
@@ -242,7 +242,7 @@
    "at": [
     -21.8,
     -23.6,
-    -7.7
+    -7.1
    ],
    "rot": [
     0.0,
@@ -255,9 +255,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    22.2,
-    0.0,
-    -7.7
+    33.6,
+    39.0,
+    -7.1
    ],
    "rot": [
     0.0,
@@ -270,9 +270,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    34.0,
-    39.2,
-    -7.7
+    -33.6,
+    39.0,
+    -7.1
    ],
    "rot": [
     0.0,
@@ -285,9 +285,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -34.0,
-    39.2,
-    -7.7
+    23.0,
+    0.0,
+    -7.1
    ],
    "rot": [
     0.0,
@@ -330,9 +330,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    16.0,
-    42.5843,
-    -4.5472
+    16.8,
+    40.5843,
+    -3.4767
    ],
    "rot": [
     -28.1582,
@@ -345,9 +345,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -16.0,
-    42.5843,
-    -4.5472
+    -16.8,
+    40.5843,
+    -3.4767
    ],
    "rot": [
     -28.1582,
@@ -360,9 +360,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -22.2,
+    -20.2,
     -7.5,
-    4.3
+    3.5
    ],
    "rot": [
     0.0,
@@ -375,9 +375,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -22.2,
+    -20.2,
     7.5,
-    4.3
+    3.5
    ],
    "rot": [
     0.0,
@@ -390,8 +390,8 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    14.15,
-    15.6,
+    13.85,
+    15.75,
     0.0
    ],
    "rot": [
@@ -402,11 +402,11 @@
   },
   {
    "id": "hub_fr",
-   "kind": "other",
+   "kind": "pulley",
    "material": "petg",
    "process": "fdm",
    "at": [
-    20.05,
+    20.35,
     0.0,
     0.0
    ],
@@ -435,7 +435,7 @@
    "process": "molded",
    "at": [
     34.2,
-    15.6,
+    15.75,
     0.0
    ],
    "rot": [
@@ -460,8 +460,8 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    14.15,
-    -15.6,
+    13.85,
+    -15.75,
     0.0
    ],
    "rot": [
@@ -472,11 +472,11 @@
   },
   {
    "id": "hub_rr",
-   "kind": "other",
+   "kind": "pulley",
    "material": "petg",
    "process": "fdm",
    "at": [
-    20.05,
+    20.35,
     0.0,
     0.0
    ],
@@ -505,7 +505,7 @@
    "process": "molded",
    "at": [
     34.2,
-    -15.6,
+    -15.75,
     0.0
    ],
    "rot": [
@@ -530,8 +530,8 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -14.15,
-    15.6,
+    -13.85,
+    15.75,
     0.0
    ],
    "rot": [
@@ -542,11 +542,11 @@
   },
   {
    "id": "hub_fl",
-   "kind": "other",
+   "kind": "pulley",
    "material": "petg",
    "process": "fdm",
    "at": [
-    20.05,
+    20.35,
     0.0,
     0.0
    ],
@@ -575,7 +575,7 @@
    "process": "molded",
    "at": [
     -34.2,
-    15.6,
+    15.75,
     0.0
    ],
    "rot": [
@@ -600,8 +600,8 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -14.15,
-    -15.6,
+    -13.85,
+    -15.75,
     0.0
    ],
    "rot": [
@@ -612,11 +612,11 @@
   },
   {
    "id": "hub_rl",
-   "kind": "other",
+   "kind": "pulley",
    "material": "petg",
    "process": "fdm",
    "at": [
-    20.05,
+    20.35,
     0.0,
     0.0
    ],
@@ -645,7 +645,7 @@
    "process": "molded",
    "at": [
     -34.2,
-    -15.6,
+    -15.75,
     0.0
    ],
    "rot": [
@@ -673,7 +673,7 @@
    "at": [
     21.8,
     -23.6,
-    -10.8
+    -10.6
    ],
    "dir": [
     0.0,
@@ -696,10 +696,10 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
-    "grip": 1.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -713,7 +713,7 @@
    "at": [
     -21.8,
     -23.6,
-    -10.8
+    -10.6
    ],
    "dir": [
     0.0,
@@ -736,10 +736,10 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
-    "grip": 1.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -751,9 +751,9 @@
    "id": "s_belly_2",
    "designation": "M2x6",
    "at": [
-    22.2,
-    0.0,
-    -10.8
+    33.6,
+    39.0,
+    -10.6
    ],
    "dir": [
     0.0,
@@ -776,10 +776,10 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
-    "grip": 1.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -791,9 +791,9 @@
    "id": "s_belly_3",
    "designation": "M2x6",
    "at": [
-    34.0,
-    39.2,
-    -10.8
+    -33.6,
+    39.0,
+    -10.6
    ],
    "dir": [
     0.0,
@@ -816,10 +816,10 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
-    "grip": 1.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -831,9 +831,9 @@
    "id": "s_belly_4",
    "designation": "M2x6",
    "at": [
-    -34.0,
-    39.2,
-    -10.8
+    23.0,
+    0.0,
+    -10.6
    ],
    "dir": [
     0.0,
@@ -856,10 +856,10 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
-    "grip": 1.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -896,8 +896,8 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
     "grip": 1.5,
     "insert_d": 3.2,
@@ -936,8 +936,8 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
     "grip": 1.5,
     "insert_d": 3.2,
@@ -951,9 +951,9 @@
    "id": "s_plate_2",
    "designation": "M2x5",
    "at": [
-    16.0,
-    44.0,
-    -1.9022
+    16.8,
+    42.0,
+    -0.8317
    ],
    "dir": [
     0.0,
@@ -976,8 +976,8 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
     "grip": 1.5,
     "insert_d": 3.2,
@@ -991,9 +991,9 @@
    "id": "s_plate_3",
    "designation": "M2x5",
    "at": [
-    -16.0,
-    44.0,
-    -1.9022
+    -16.8,
+    42.0,
+    -0.8317
    ],
    "dir": [
     0.0,
@@ -1016,8 +1016,8 @@
     "into": "insert",
     "side": "both",
     "csk_angle": 90.0,
-    "csk_d": 4.1,
-    "csk_depth": 0.85,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
     "sink": 0.0,
     "grip": 1.5,
     "insert_d": 3.2,
@@ -1031,9 +1031,9 @@
    "id": "s_sw_0",
    "designation": "M2x4",
    "at": [
-    -22.2,
+    -20.2,
     -7.5,
-    2.3
+    1.5
    ],
    "dir": [
     0.0,
@@ -1063,15 +1063,18 @@
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "access_before": [
+    "belly"
+   ]
   },
   {
    "id": "s_sw_1",
    "designation": "M2x4",
    "at": [
-    -22.2,
+    -20.2,
     7.5,
-    2.3
+    1.5
    ],
    "dir": [
     0.0,
@@ -1101,22 +1104,13 @@
     "insert_depth": 4.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "access_before": [
+    "belly"
+   ]
   }
  ],
  "connections": [
-  {
-   "a": "belly",
-   "b": "body",
-   "method": "screw",
-   "reason": "plate sits on the rim of the body, located by four tongues in the axle slots, held by five M2 screws"
-  },
-  {
-   "a": "plate",
-   "b": "body",
-   "method": "screw",
-   "reason": "sheet lies flat on the ramp against the step of the deck, held by four countersunk M2 screws"
-  },
   {
    "a": "hinge_pin",
    "b": "body",
@@ -1154,6 +1148,60 @@
    "b": "ins_sw_1",
    "method": "screw",
    "reason": "flange clamped to the block under the deck by two M2 screws from inside, against the thumb load"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_0",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_1",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_2",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_3",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_4",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_0",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_1",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_2",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_3",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
   },
   {
    "a": "ins_belly_0",

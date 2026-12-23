@@ -38,19 +38,17 @@ def insert_seats():
 parts = [
     part("body", "structure", "body", P.PRINT, "fdm", P.PINK, "one-piece shell: deck, sides, ramp, motor cells", print_orientation="-z"),
     part("belly", "armor", "belly", P.PRINT, "fdm", P.PINK, "belly plate: closes the axle slots and holds motors, battery and radio", print_orientation="+z"),
-    part("plate", "armor", "plate", P.SHEET, "laser", P.PALE, "clear polycarbonate sheet over the pink ramp", secondary_ops=["countersink"]),
-    part("lip", "wedge", "lip", P.PRINT, "fdm", P.CLEAR, "clear hinged lip, its edge drags on the floor", print_orientation="+z", parent="body",
-         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r(0, P.HINGE_Y, P.HINGE_Z), "min": P.LIP_DOWN, "max": P.LIP_UP, "default": 0}),
+    part("plate", "wedge", "plate", P.SHEET, "laser", P.PALE, "clear polycarbonate sheet over the pink ramp", secondary_ops=["countersink"]),
+    part("lip", "other", "lip", P.PRINT, "fdm", P.CLEAR, "clear hinged lip, its edge drags on the floor", print_orientation="+z", parent="body",
+         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r(P.HINGE_X, P.HINGE_Y, P.HINGE_Z), "min": P.LIP_DOWN, "max": P.LIP_UP, "default": 0}),
     part("hinge_pin", "pin", "hinge_pin", "steel", "bought", P.STEEL, "1.5 mm steel wire", at=(0, P.HINGE_Y, P.HINGE_Z), stock="1.5 mm steel rod"),
-    bought("battery", "battery", P.BATTERY, (0, 0, P.BAT_Z), retained="pocket"),
+    bought("battery", "battery", P.BATTERY, (P.BAT_X, 0, P.BAT_Z), retained="pocket"),
     bought("esc", "esc", P.ESC, (0, P.ESC_Y, P.ESC_Z), label="receiver and drive ESC"),
     bought("switch", "switch", P.SWITCH, (P.SW_X, 0, P.SW_Z), (0, 0, 90), retained="screws", tool_free=True, marked=True, actuation=[0, 1, 0],
            off_dir=[0, -1, 0], label="ON / OFF, lever in the deck slot"),
 ]
 parts += [bought(pid, "insert", P.INSERT, at, rot) for pid, at, rot in insert_seats()]
 joints = [
-    ("belly", "body", "screw", "plate sits on the rim of the body, located by four tongues in the axle slots, held by five M2 screws"),
-    ("plate", "body", "screw", "sheet lies flat on the ramp against the step of the deck, held by four countersunk M2 screws"),
     ("hinge_pin", "body", "press_fit", "pin pressed in the blind left knuckle carries the lip loads in double shear"),
     ("lip", "hinge_pin", "shaft", "two lip knuckles turn on the pin between the three knuckles of the body, so the edge follows the floor"),
     ("battery", "body", "interlock", "pack sits between the motor cells and side ribs, hold-down ribs above and the screwed belly below"),
@@ -58,6 +56,9 @@ joints = [
     ("switch", "ins_sw_0", "screw", "flange clamped to the block under the deck by two M2 screws from inside, against the thumb load"),
     ("switch", "ins_sw_1", "screw", "flange clamped to the block under the deck by two M2 screws from inside, against the thumb load"),
 ]
+clamped = {"belly": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws",
+           "plate": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"}
+joints += [(s.through[0], s.into, "screw", clamped[s.through[0]]) for s in screws() if s.through[0] in clamped]
 joints += [(s.into, "body", "press_fit", "knurled brass insert melted into the printed boss takes the pull of its screw") for s in screws()]
 wires = [("w_bat_sw", "battery.jst_rcy", "switch.in", AWG_POWER, "power"), ("w_sw_esc", "switch.out", "esc.bat", AWG_POWER, "power")]
 teardown = []
@@ -65,7 +66,7 @@ for n, sx, sy in WHEELS:
     y = sy * P.AXLE_Y
     parts += [
         bought(f"motor_{n}", "motor", P.MOTOR, (sx * P.MOTOR_X, y, 0), (90, 0, 0 if sx > 0 else 180)),
-        part(f"hub_{n}", "other", "hub", P.PRINT, "fdm", P.HUB, "deep-dish printed hub, D bore", at=(P.WHEEL_X - P.MOTOR_X, 0, 0), print_orientation="+x",
+        part(f"hub_{n}", "pulley", "hub", P.PRINT, "fdm", P.HUB, "deep-dish printed hub, D bore", at=(P.WHEEL_X - P.MOTOR_X, 0, 0), print_orientation="+x",
              parent=f"motor_{n}", rotates_with=f"hub_{n}"),
         part(f"tyre_{n}", "wheel", "tyre", "silicone", "molded", P.TYRE, "cast silicone tyre", at=(sx * P.WHEEL_X, y, 0), tyre_of=f"hub_{n}",
              rotates_with=f"hub_{n}"),
