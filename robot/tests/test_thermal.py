@@ -71,3 +71,17 @@ def test_esc_overcurrent_warns():
     ctx = _ctx(metrics={"peak_current_a": 8.0}, battery_props=GOOD, esc_props={"max_current_a": 5.0})
     ids = [f.id for f in thermal.run(ctx)]
     assert "thermal.esc_overcurrent" in ids and "thermal.ok" in ids
+
+
+def test_limit_is_where_the_regulator_gives_out():
+    """6.0 V under load on 2S still feeds a 5 V regulator (a warning); 5.4 V does not. One cell has no regulator to spare."""
+    ids = lambda amps, **kw: [f.id for f in thermal.run(_ctx(metrics={"peak_current_a": amps}, battery_props=dict(SMALL, **kw)))]  # noqa: E731
+    assert ids(14.0) == ["thermal.sag"]
+    assert ids(20.0) == ["thermal.brownout"]
+    assert ids(5.0, cells=1, nominal_v=3.7) == ["thermal.brownout"]
+
+
+def test_hv_pack_starts_higher():
+    ctx = _ctx(metrics={"peak_current_a": 10.0}, battery_props=dict(GOOD, nominal_v=7.6))
+    thermal.run(ctx)
+    assert ctx.metrics["pack_v_loaded"] == 7.35

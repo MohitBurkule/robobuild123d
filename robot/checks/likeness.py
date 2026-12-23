@@ -90,17 +90,17 @@ def _made(world, r):
     return out
 
 
-def _vox(bodies):
+def _vox(bodies, pitch=VOX):
     from .. import cache
     pts = []
     for b in bodies:
         lo, hi = b.aabb
-        g = [np.arange(lo[i] + VOX / 2, hi[i], VOX) for i in range(3)]
+        g = [np.arange(lo[i] + pitch / 2, hi[i], pitch) for i in range(3)]
         if any(len(x) == 0 for x in g):
             continue
         P = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
         P = P[b.inside(P)]
-        pts.append(np.round(P / VOX).astype(int))
+        pts.append(np.round(P / pitch).astype(int))
     if not pts:
         return set()
     return set(map(tuple, np.concatenate(pts)))
@@ -369,7 +369,7 @@ def facts(ctx):
         n = sum(1 for q in raw.get("parts") or [] if q.get("kind") == "wheel")
         if n != int(wheels):
             out.append(fail("likeness.type", G, BLOCKER, "Wrong wheel count", f"Photos show {wheels} wheels; spec has {n}."))
-    w = ref.get("weapon")
+    w = photobuild.weapon(spec, ref)
     if isinstance(w, dict):
         out += weapon_facts(ctx, w)
     return out

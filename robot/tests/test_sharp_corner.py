@@ -26,7 +26,7 @@ def _ctx(m, part_extra=None, raw=None, others=(), material="pla"):
     p = NS(id="br", catalog=None, process="fdm", kind="structure", material=material, _extra=part_extra or {})
     bodies = [_body("br", m)] + list(others)
     world = NS(bodies=bodies, body=lambda i: next((b for b in bodies if b.id == i), None))
-    spec = NS(raw=raw or {}, base_dir=".")
+    spec = NS(raw=raw or {}, base_dir=".", fasteners=[], connections=[], part=lambda i: None)
     parts = [NS(part=p)] + [NS(part=NS(id=b.id, catalog=None, process="fdm", kind=b.kind, material="pla", _extra={}))
                             for b in others if not b.fastener]
     return NS(r=NS(spec=spec, parts=parts), world=world, metrics={}, not_checked=[])
