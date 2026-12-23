@@ -1,0 +1,122 @@
+{
+ "spec": "/home/user/robobuild123d/robots/flik/spec.json",
+ "rendered_at": 1798068284.2776916,
+ "bodies": [
+  "tub",
+  "deck",
+  "arm",
+  "flipper",
+  "lid",
+  "side_r",
+  "side_l",
+  "rear",
+  "link",
+  "horn",
+  "link_pin",
+  "arm_pin",
+  "wheel_r",
+  "motor_r",
+  "wheel_l",
+  "motor_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_deck0",
+  "ins_deck1",
+  "ins_deck2",
+  "ins_side_r0",
+  "ins_side_r1",
+  "ins_rear_r",
+  "ins_lid_r",
+  "ins_plate_r",
+  "nut_hinge_r",
+  "nut_sw_r",
+  "ins_side_l0",
+  "ins_side_l1",
+  "ins_rear_l",
+  "ins_lid_l",
+  "ins_plate_l",
+  "nut_hinge_l",
+  "nut_sw_l",
+  "s_deck0",
+  "s_deck1",
+  "s_deck2",
+  "s_side_r0",
+  "s_side_r1",
+  "s_rear_r",
+  "s_lid_r",
+  "s_plate_r",
+  "s_hinge_r",
+  "s_sw_r",
+  "s_side_l0",
+  "s_side_l1",
+  "s_rear_l",
+  "s_lid_l",
+  "s_plate_l",
+  "s_hinge_l",
+  "s_sw_l"
+ ],
+ "wires": {
+  "w_bat": {
+   "from": [
+    -27.0,
+    40.4,
+    -3.85
+   ],
+   "to": [
+    -27.9,
+    15.5,
+    5.15
+   ]
+  },
+  "w_sw": {
+   "from": [
+    -27.9,
+    18.5,
+    5.15
+   ],
+   "to": [
+    6.0,
+    24.0,
+    -7.1
+   ]
+  },
+  "w_mr": {
+   "from": [
+    38.0,
+    36.0,
+    -7.1
+   ],
+   "to": [
+    9.2,
+    7.0,
+    0.0
+   ]
+  },
+  "w_ml": {
+   "from": [
+    6.0,
+    36.0,
+    -7.1
+   ],
+   "to": [
+    -9.2,
+    0.9999999999999982,
+    0.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    38.0,
+    24.0,
+    -7.1
+   ],
+   "to": [
+    12.0,
+    41.5,
+    6.7
+   ]
+  }
+ }
+}

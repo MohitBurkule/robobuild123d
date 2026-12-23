@@ -39,14 +39,14 @@
    "kind": "structure",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17211f",
+   "color": "#26282c",
    "label": "black tub: narrow between the wheels, sloped nose with a recess for the arm",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "tub",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -66,14 +66,14 @@
    "kind": "structure",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17211f",
+   "color": "#26282c",
    "label": "black deck with the four hinge lugs, the switch window and the slot for the servo link",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "deck",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -93,14 +93,14 @@
    "kind": "weapon",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17211f",
+   "color": "#26282c",
    "label": "hollow arm under the yellow lid, hinged at the rear; its sloped front carries the flipper plate",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "arm",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -148,7 +148,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "flipper",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -176,7 +176,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "lid",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -204,7 +204,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "side_r",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -230,7 +230,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "side_l",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -256,7 +256,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "rear",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -275,14 +275,14 @@
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17211f",
+   "color": "#26282c",
    "label": "link from the servo horn to the pin in the arm",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "link",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -302,14 +302,14 @@
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17211f",
+   "color": "#26282c",
    "label": "servo horn",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "horn",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -353,7 +353,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "link_pin",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -370,18 +370,46 @@
    "rotates_with": "horn"
   },
   {
+   "id": "arm_pin",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b9bec4",
+   "label": "M2x25 button screw through the arm's left side, the link turns on it",
+   "shape": {
+    "type": "model",
+    "file": "src/build_flik.py",
+    "params": {
+     "part": "arm_pin",
+     "rev": "d06239d99b"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
    "id": "wheel_r",
    "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
-   "color": "#1c1d1f",
+   "color": "#202226",
    "label": "smooth black wheel, tyre and hub in one print",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "wheel_r",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -434,14 +462,14 @@
    "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
-   "color": "#1c1d1f",
+   "color": "#202226",
    "label": "smooth black wheel, tyre and hub in one print",
    "shape": {
     "type": "model",
     "file": "src/build_flik.py",
     "params": {
      "part": "wheel_l",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -526,8 +554,8 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    0.0,
-    56.0,
+    22.0,
+    30.0,
     -7.1
    ],
    "rot": [
@@ -582,7 +610,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "tab_r",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -625,7 +653,7 @@
     "file": "src/build_flik.py",
     "params": {
      "part": "tab_l",
-     "rev": "3d364cd9ab"
+     "rev": "d06239d99b"
     }
    },
    "at": [
@@ -745,7 +773,7 @@
    "kind": "nut",
    "catalog": "nut_m3_alu",
    "at": [
-    8.0,
+    8.5,
     0.0,
     20.0
    ],
@@ -859,7 +887,7 @@
    "kind": "nut",
    "catalog": "nut_m3_alu",
    "at": [
-    -8.0,
+    -8.5,
     0.0,
     20.0
    ],
@@ -888,7 +916,7 @@
  "fasteners": [
   {
    "id": "s_deck0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     42.4,
     41.4,
@@ -910,7 +938,7 @@
    "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -928,7 +956,7 @@
   },
   {
    "id": "s_deck1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -42.4,
     41.4,
@@ -950,7 +978,7 @@
    "material": "steel",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1214,8 +1242,7 @@
     0.0
    ],
    "through": [
-    "deck",
-    "arm"
+    "deck"
    ],
    "threads_into": "nut_hinge_r",
    "head": "socket",
@@ -1234,13 +1261,13 @@
     "side": "both",
     "cbore_d": 5.9,
     "cbore_depth": 0.0,
-    "grip": 18.0,
+    "grip": 17.5,
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
     "nut_m": 2.4,
     "nut_pocket_af": 5.55,
-    "nut_z": 18.0,
+    "nut_z": 17.5,
     "nut_fit": "surface",
     "nut_entry": "axial"
    }
@@ -1267,6 +1294,9 @@
    "tool": "hex1.3",
    "removable": true,
    "material": "steel",
+   "access_before": [
+    "tub"
+   ],
    "hole": {
     "d": 2.0,
     "length": 6.0,
@@ -1499,8 +1529,7 @@
     0.0
    ],
    "through": [
-    "deck",
-    "arm"
+    "deck"
    ],
    "threads_into": "nut_hinge_l",
    "head": "socket",
@@ -1519,13 +1548,13 @@
     "side": "both",
     "cbore_d": 5.9,
     "cbore_depth": 0.0,
-    "grip": 18.0,
+    "grip": 17.5,
     "nut": "hex",
     "nut_std": "ISO 4032",
     "nut_af": 5.5,
     "nut_m": 2.4,
     "nut_pocket_af": 5.55,
-    "nut_z": 18.0,
+    "nut_z": 17.5,
     "nut_fit": "surface",
     "nut_entry": "axial"
    }
@@ -1552,6 +1581,9 @@
    "tool": "hex1.3",
    "removable": true,
    "material": "steel",
+   "access_before": [
+    "tub"
+   ],
    "hole": {
     "d": 2.0,
     "length": 6.0,
@@ -1574,50 +1606,22 @@
     "nut_fit": "surface",
     "nut_entry": "axial"
    }
-  },
-  {
-   "id": "s_pin",
-   "designation": "M2x25",
-   "at": [
-    -21.0,
-    16.2,
-    18.0
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "arm",
-    "link"
-   ],
-   "threads_into": "arm",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "material": "steel",
-   "reason": "link pin: a shear pin across the arm's two ribs",
-   "parent": "arm",
-   "hole": {
-    "d": 2.0,
-    "length": 25.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 0.0,
-    "tap_d": 1.6,
-    "thread_depth": 25.5
-   }
   }
  ],
  "connections": [
+  {
+   "a": "arm_pin",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2x25 screw threaded 6 mm deep into the 1.6 mm bore of the arm's right rib",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "link",
+   "b": "arm_pin",
+   "method": "shaft",
+   "reason": "the link eye turns on the M2 screw between two ribs of the arm"
+  },
   {
    "a": "link_pin",
    "b": "horn",
@@ -1630,12 +1634,6 @@
    "b": "link_pin",
    "method": "shaft",
    "reason": "the link turns on the plain part of the M2 crank pin, the screw head keeps it on"
-  },
-  {
-   "a": "link",
-   "b": "arm",
-   "method": "shaft",
-   "reason": "the link eye turns on the M2 pin screw between two ribs of the arm"
   },
   {
    "a": "motor_r",
@@ -1794,6 +1792,12 @@
  ],
  "allow_overlap": [
   {
+   "a": "arm_pin",
+   "b": "arm",
+   "max_depth_mm": 0.3,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
    "a": "link_pin",
    "b": "horn",
    "max_depth_mm": 0.3,
@@ -1818,7 +1822,7 @@
    "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
   },
   {
-   "a": "s_pin",
+   "a": "arm_pin",
    "b": "link",
    "max_depth_mm": 8,
    "reason": "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together and measures the clearances"
@@ -1941,7 +1945,34 @@
    "to": "esc.bat",
    "awg": 24,
    "kind": "power",
-   "slack_mm": 5
+   "slack_mm": 5,
+   "via": [
+    [
+     -12.0,
+     12.3,
+     -5.0
+    ],
+    [
+     -7.5,
+     9.0,
+     -5.0
+    ],
+    [
+     1.95,
+     9.0,
+     -5.0
+    ],
+    [
+     8.55,
+     12.0,
+     -5.0
+    ],
+    [
+     10.55,
+     16.0,
+     -5.0
+    ]
+   ]
   },
   {
    "id": "w_mr",
@@ -1957,7 +1988,24 @@
    "to": "motor_l.terminals",
    "awg": 28,
    "kind": "motor",
-   "slack_mm": 5
+   "slack_mm": 5,
+   "via": [
+    [
+     10.55,
+     16.0,
+     -5.0
+    ],
+    [
+     8.55,
+     12.0,
+     -5.0
+    ],
+    [
+     1.95,
+     9.0,
+     -5.0
+    ]
+   ]
   },
   {
    "id": "w_servo",

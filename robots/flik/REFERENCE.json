@@ -16,5 +16,19 @@
  "view_source": {
   "flik.aws70.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
   "flik.aws74.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "flik.aws74.webp": {
+   "spec": "spec_tabs.json",
+   "why": "AWS 73 and 74 photos show clear plastic tabs under the two front deck screws; the AWS 70 photo has none"
+  }
+ },
+ "pose": {
+  "flik.aws74.webp": {
+   "arm": 3.8
+  }
+ },
+ "pose_source": {
+  "flik.aws74.webp": "fit/solve.py: one joint solve of all three photos puts the arm 3.8 deg higher in the AWS 74 photo than in AWS 70"
  }
 }

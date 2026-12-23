@@ -1,5 +1,10 @@
 # Flik: full rebuild description from reference photos
 
+> **Correction (camera solve, `fit/solved.json`).** The text below was written by eye and gets the mechanism wrong. The sloped plate is
+> not hinged at its top edge. It is bolted to a hollow black arm under the yellow lid, and that arm turns on two M3 bolts at the rear
+> (the "rear corner bosses" below are the hinge knuckles). Measured sizes are in `src/flik/params.py`. The black
+> "countersunk screws" on the deck hold the power switch.
+
 Source photos:
 - `robots/flik/reference/flik.aws70.webp` (1200 × 884 px): AWS 70, cut out onto white. **Front-left three-quarter** (`REFERENCE.json`: azimuth 120, elevation 35). The big yellow flipper plate faces the image bottom-left, the robot's **left side panel** is on the image right, and the top lid recedes to the image top. Two black knurled corner bosses with silver socket screws are at the top right (the rear-left corner).
 - `robots/flik/reference/flik.aws73.webp` (866 × 784 px): AWS 73, pit photo on a black/pink event towel. **Front-left, high (about 55–60°)**, the camera looking down at the lid. It shows the **"FLIK" marker writing** on the lid, the **exposed black deck with the ON/OFF slide switch and a red/black ON/OFF sticker**, both **clear polycarbonate stop tabs**, a cracked lid corner, both rear corner boss pairs, the left wheel inside the side panel, and a large **clear plastic skirt sheet** under and ahead of the flipper (only in this event). Screwdrivers lie at the bottom right.

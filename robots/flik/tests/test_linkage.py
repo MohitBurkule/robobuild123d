@@ -8,9 +8,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from build123d import Axis, Pos  # noqa: E402
 from flik import params as P  # noqa: E402
-from flik.parts import PARTS, box, cyl_x  # noqa: E402
+from flik.parts import PARTS, box  # noqa: E402
 
-ARM = ("arm", "flipper", "lid", "pin")
+ARM = ("arm", "flipper", "lid", "arm_pin")
 FIXED = ("tub", "deck", "side_r", "side_l", "tab_r", "tab_l", "servo")
 STROKE = [0, 10, 20, 30, 40, 50, P.ARM_MAX]
 SERVO_LEN = 22.7
@@ -32,8 +32,7 @@ def crank(deg):
 
 @pytest.fixture(scope="module")
 def solids():
-    s = {k: PARTS[k]() for k in (*ARM[:3], *FIXED[:-1], "link", "horn", "link_pin")}
-    s["pin"] = cyl_x(P.PIN_R, -P.ARM_X, 25 - P.ARM_X, *P.PIN)
+    s = {k: PARTS[k]() for k in (*ARM, *FIXED[:-1], "link", "horn", "link_pin")}
     y, z = P.SERVO_CY, P.SERVO_YZ[1]
     s["servo"] = box(P.SERVO_FACE, P.SERVO_FACE + SERVO_LEN, y - P.SERVO_HY, y + P.SERVO_HY, z - P.SERVO_HZ, z + P.SERVO_HZ)
     return s
@@ -58,7 +57,7 @@ def volume(a, b):
 @pytest.mark.parametrize("deg", STROKE)
 def test_stroke_is_clear(solids, deg):
     moved = pose(solids, deg)
-    joined = ({"horn", "link_pin"}, {"arm", "pin"})             # threaded into each other
+    joined = ({"horn", "link_pin"}, {"arm", "arm_pin"})             # threaded into each other
     hits = {(m, f): v for m, s in moved.items() for f in FIXED if (v := volume(s, solids[f])) > .01}
     names = list(moved)
     hits |= {(a, b): v for i, a in enumerate(names) for b in names[i + 1:]

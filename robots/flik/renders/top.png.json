@@ -1,90 +1,121 @@
 {
- "spec": "/tmp/pr_174/robots/flik/spec.json",
- "rendered_at": 1797516266.4528522,
+ "spec": "/home/user/robobuild123d/robots/flik/spec.json",
+ "rendered_at": 1798068280.157143,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
+  "tub",
+  "deck",
+  "arm",
   "flipper",
-  "side_panel_l",
-  "side_panel_r",
-  "top_plate",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_servo_flipper",
-  "el_switch",
-  "fs_look_top_plate_0",
-  "fs_look_top_plate_1",
-  "fs_look_top_plate_2",
-  "fs_look_top_plate_3",
-  "fs_panel_l0",
-  "fs_panel_l1",
-  "fs_panel_r0",
-  "fs_panel_r1"
+  "lid",
+  "side_r",
+  "side_l",
+  "rear",
+  "link",
+  "horn",
+  "link_pin",
+  "arm_pin",
+  "wheel_r",
+  "motor_r",
+  "wheel_l",
+  "motor_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_deck0",
+  "ins_deck1",
+  "ins_deck2",
+  "ins_side_r0",
+  "ins_side_r1",
+  "ins_rear_r",
+  "ins_lid_r",
+  "ins_plate_r",
+  "nut_hinge_r",
+  "nut_sw_r",
+  "ins_side_l0",
+  "ins_side_l1",
+  "ins_rear_l",
+  "ins_lid_l",
+  "ins_plate_l",
+  "nut_hinge_l",
+  "nut_sw_l",
+  "s_deck0",
+  "s_deck1",
+  "s_deck2",
+  "s_side_r0",
+  "s_side_r1",
+  "s_rear_r",
+  "s_lid_r",
+  "s_plate_r",
+  "s_hinge_r",
+  "s_sw_r",
+  "s_side_l0",
+  "s_side_l1",
+  "s_rear_l",
+  "s_lid_l",
+  "s_plate_l",
+  "s_hinge_l",
+  "s_sw_l"
  ],
  "wires": {
-  "w_bat_sw": {
+  "w_bat": {
    "from": [
-    0.012999999999998652,
-    -5.983,
-    -1.989
+    -27.0,
+    40.4,
+    -3.85
    ],
    "to": [
-    -4.0,
-    -31.0,
-    -3.0
+    -27.9,
+    15.5,
+    5.15
    ]
   },
-  "w_sw_esc": {
+  "w_sw": {
    "from": [
-    4.0,
-    -31.0,
-    -3.0
+    -27.9,
+    18.5,
+    5.15
    ],
    "to": [
-    -11.987,
-    1.0170000000000003,
-    7.511
+    6.0,
+    24.0,
+    -7.1
    ]
   },
-  "w_m1": {
+  "w_mr": {
    "from": [
-    11.013,
-    9.017,
-    7.511
+    38.0,
+    36.0,
+    -7.1
    ],
    "to": [
-    0.5999999999999996,
-    -20.0,
+    9.2,
+    7.0,
     0.0
    ]
   },
-  "w_m2": {
+  "w_ml": {
    "from": [
-    -11.987,
-    9.017,
-    7.511
+    6.0,
+    36.0,
+    -7.1
    ],
    "to": [
-    -0.5999999999999996,
-    -20.0,
+    -9.2,
+    0.9999999999999982,
     0.0
    ]
   },
-  "w_sig_flipper": {
+  "w_servo": {
    "from": [
-    11.013,
-    1.0170000000000003,
-    7.511
+    38.0,
+    24.0,
+    -7.1
    ],
    "to": [
-    -11.487,
-    -1.483,
-    18.011
+    12.0,
+    41.5,
+    6.7
    ]
   }
  }

@@ -19,7 +19,7 @@ if sys.argv[1:] == ["seats"]:                                     # after the ho
     sys.exit()
 
 REV = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((HERE / "src").rglob("*.py")))).hexdigest()[:10]
-YELLOW, BLACK, TYRE, STEEL, CLEAR = "#e6d411", "#17211f", "#1c1d1f", "#b9bec4", "#cfe3ea"
+YELLOW, BLACK, TYRE, STEEL, CLEAR = "#e6d411", "#26282c", "#202226", "#b9bec4", "#cfe3ea"
 SIDES = (("r", 1), ("l", -1))
 TABS = "tabs" in sys.argv[1:]
 parts, screws, links, overlaps, wires = [], [], [], [], []
@@ -81,13 +81,16 @@ made("rear", "armor", "fr4", YELLOW, "yellow rear panel", process="laser")
 made("link", "other", "nylon", BLACK, "link from the servo horn to the pin in the arm", orient="+x")
 made("horn", "other", "nylon", BLACK, "servo horn", orient="+x", joint=hinge(P.SERVO_YZ, 0) | {"min": P.HORN_MIN}, rotates_with="horn")
 made("link_pin", "other", "steel", STEEL, "M2 screw used as crank pin", process="cots", parent="horn", rotates_with="horn")
+made("arm_pin", "other", "steel", STEEL, "M2x25 button screw through the arm's left side, the link turns on it", process="cots", **ON_ARM)
+join("arm_pin", "arm", "press_fit", "M2x25 screw threaded 6 mm deep into the 1.6 mm bore of the arm's right rib", interference_mm=0.2)
+join("link", "arm_pin", "shaft", "the link eye turns on the M2 screw between two ribs of the arm")
+overlap("arm_pin", "arm", 0.3, "thread cut into a smaller bore")
 join("link_pin", "horn", "press_fit", "M2 screw threaded into the 1.6 mm bore of the horn", interference_mm=0.2)
 join("link", "link_pin", "shaft", "the link turns on the plain part of the M2 crank pin, the screw head keeps it on")
-join("link", "arm", "shaft", "the link eye turns on the M2 pin screw between two ribs of the arm")
 overlap("link_pin", "horn", 0.3, "thread cut into a smaller bore")
 LOOP = "horn, link and arm are one closed loop: sweeping one of them alone breaks it; tests/test_linkage.py moves all three together " \
        "and measures the clearances"
-for a, b in (("horn", "link"), ("link_pin", "link"), ("arm", "link"), ("s_pin", "link"), ("horn", "arm"), ("link_pin", "arm")):
+for a, b in (("horn", "link"), ("link_pin", "link"), ("arm", "link"), ("arm_pin", "link"), ("horn", "arm"), ("link_pin", "arm")):
     overlap(a, b, 8, LOOP)
 
 # ---- drive
@@ -117,7 +120,7 @@ bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (0, 0, 90), tool
 for i, (x, y) in enumerate(P.DECK_SCREWS):
     insert(f"ins_deck{i}", "tub", (x, y, P.DECK_Z - P.INSERT_L / 2))
     tab = [f"tab_{'r' if x > 0 else 'l'}"] if TABS and x else []
-    screw(f"s_deck{i}", "M2x8" if tab else "M2x6", (x, y, P.DECK_TOP + (P.TAB_T if tab else 0)), (0, 0, -1), [*tab, "deck"], f"ins_deck{i}")
+    screw(f"s_deck{i}", "M2x6", (x, y, P.DECK_TOP + (P.TAB_T if tab else 0)), (0, 0, -1), [*tab, "deck"], f"ins_deck{i}")
     if tab:
         made(tab[0], "other", "polycarbonate", CLEAR, "clear tab against landing on the side (AWS 73 and 74)", process="laser")
         parts[-1]["alpha"] = 0.5
@@ -137,22 +140,22 @@ for n, s in SIDES:
     screw(f"s_plate_{n}", "M2x5", P.slope(d, 0, x), down, ["flipper"], f"ins_plate_{n}")
     nut_t = 2.4
     bought(f"nut_hinge_{n}", "nut", "nut_m3_alu", (s * (P.LUG_IN[0] - nut_t / 2), 0, P.HINGE_Z), (0, 90, 0))
-    screw(f"s_hinge_{n}", "M3x20", (s * P.LUG_OUT[1], 0, P.HINGE_Z), (-s, 0, 0), ["deck", "arm"], f"nut_hinge_{n}", head="socket",
+    screw(f"s_hinge_{n}", "M3x20", (s * P.LUG_OUT[1], 0, P.HINGE_Z), (-s, 0, 0), ["deck"], f"nut_hinge_{n}", head="socket",
           nut_on_face=round(P.LUG_OUT[1] - P.LUG_IN[0], 3))
     nut_z = P.DECK_Z - P.SWITCH_FLANGE
     y = P.SWITCH_AT[1] + s * P.SWITCH_EAR
     bought(f"nut_sw_{n}", "nut", "nut_m2", (P.SWITCH_AT[0], y, nut_z - 0.8))
     screw(f"s_sw_{n}", "M2x6", (P.SWITCH_AT[0], y, P.DECK_TOP), (0, 0, -1), ["deck", "switch"], f"nut_sw_{n}",
-          nut_on_face=round(P.DECK_TOP - nut_z, 3))
+          nut_on_face=round(P.DECK_TOP - nut_z, 3), access_before=["tub"])
 join("deck", "arm", "shaft", "the arm turns on two M3 bolts, each through a deck lug, an arm knuckle and a second deck lug")
-screw("s_pin", "M2x25", (-P.ARM_X, *P.PIN), (1, 0, 0), ["arm", "link"], "arm", reason="link pin: a shear pin across the arm's two ribs",
-      parent="arm")
 
 # ---- wires
+cross = [[*r4(p), P.LEAD_Z] for p in P.LEAD_CROSS]
+VIA = {"w_sw": [[*r4(P.LEAD_LEFT), P.LEAD_Z], *cross[::-1]], "w_ml": cross[:3]}
 for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
                              ("w_mr", "esc.m1", "motor_r.terminals", 28, "motor"), ("w_ml", "esc.m2", "motor_l.terminals", 28, "motor"),
                              ("w_servo", "esc.wpn", "servo.signal", 28, "signal")):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5})
+    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5} | ({"via": VIA[wid]} if wid in VIA else {}))
 
 SOURCE = "AWS wiki photos, AWS 70, 73 and 74"
 spec = {
