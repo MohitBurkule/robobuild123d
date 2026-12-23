@@ -441,10 +441,13 @@ def chassis():
     room = both(bx(0, x - P.PANEL_T, bay_y + t, 0, -1, roof)) + bx(-P.MOUNT_X + t, P.MOUNT_X - t, y0 + t, bay_y + t + 1, -1, roof)
     solids = both(drive_pocket()) + arm_pocket() + insert_blocks()
     room = (room & behind) - solids
+    drive, arm = drive_room().bounding_box(), arm_room().bounding_box()
     room += both(drive_room()) + arm_room()
     body = outer - room - both(wheel_well())
     body += both(bx(x - P.PANEL_T, P.GUARD_X, y0 - P.TAIL, P.PANEL_Y1 + 1, P.BASE_Z1, P.GUARD_Z))
     body = soften(solid(body + bosses() - bx(-BIG, BIG, -BIG, BIG, -BIG, P.BASE_Z1)))
+    # the arm and drive motor pockets run into each other: clear the feather the rounding leaves along that line
+    body -= bx(drive.min.X + 2 * P.NOTCH_R, arm.max.X, drive.max.Y - 1, arm.min.Y + 1, 0, drive.max.Z)
     # front plate seat, forks, inserts
     seat = [P.on_plate(-P.SLOT_W, 1), P.on_plate(end, 1), P.on_plate(end, -P.PLATE_T), P.on_plate(-P.SLOT_W, -P.PLATE_T)]
     body -= (prism(seat, -x, x) & bx(-x, x, -BIG, BIG, -BIG, P.DECK_Z)) + bx(-x, x, P.DECK_Y1, BIG, P.DECK_Z, BIG) + bx(-x, x, -P.TOE, 1, 0, BIG)
