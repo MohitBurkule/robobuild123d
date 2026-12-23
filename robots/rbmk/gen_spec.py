@@ -73,14 +73,15 @@ Y_REAR, Y_FRONT = -26.0, 31.3
 PLATE_TOP = 3.1                        # top of the base sheet
 TUB_TOP = 19.05
 LID = 0.75                             # stock polycarbonate 
-SCREW_X, SCREW_YF, SCREW_YR = 20.8, 27.0, -12.9     # lid screw pattern
-WING_DEG = 13.1
-WING = [(0, -19.0), (1.5, -19.0), (9.5, 0.5), (21.2, -1.4), (21.2, 45.8), (5.8, 44.8), (0, Y_FRONT)]   # (out along wing, y)
+SCREW_X, SCREW_YF, SCREW_YR = 20.8, 27.6, -12.9     # lid screw pattern
+WING_DEG = 14.5
+WING = [(0, -19.0), (1.5, -19.0), (9.5, 0.5), (22.6, -1.4), (22.6, 45.0), (5.8, 44.0), (0, Y_FRONT)]   # (out along wing, y)
 WING_Y0 = -19.0
 REAR_SHOULDER, REAR_TOP, REAR_TIP_HALF = 22.5, 30.6, 4.5
-MOTOR_U, MOTOR_Y = 11.5, 25.7          # motor axis on the wing
+MOTOR_U, MOTOR_Y = 11.4, 24.4          # motor axis on the wing
 BAR_T, T_REACH, T_HALF, T_DEPTH, TAIL = 2.5, 26.4, 11.7, 6.0, 38.2
-BAR_YAW = 104.0                         # rest direction of the T end in the wing plane, from outboard toward the front
+BAR_YAW = 65.0                          # parked direction of the T end in the wing plane, from outboard toward the front: as in photo aws71
+LEAD_DIR = 190.0                        # direction the motor leads leave, same sense: at the box, clear of its corner pillar
 ROLLER_R, ROLLER_Y, ROLLER_Z = 6.3, 49.0, 8.4           # the rollers hang clear of the floor, the robot stands on its wings
 
 # ------------------------------------------------------------------ inside dimensions
@@ -127,7 +128,7 @@ SHAFT_END = BAR_T / 2 + 0.5                               # above the bar centre
 SHAFT_L = 2 * 9.25 + BAR_T + 0.5 - 1.2                    # stops 1.2 mm above the wing
 SHAFT_MID = SHAFT_END - SHAFT_L / 2
 bar_dir = math.cos(math.radians(BAR_YAW)) * along + math.sin(math.radians(BAR_YAW)) * fwd
-LEAD_YAW = math.radians(BAR_YAW + 90)                    # leads leave at right angles to the parked bar, toward the box
+LEAD_YAW = math.radians(LEAD_DIR)
 lead_dir = math.cos(LEAD_YAW) * along + math.sin(LEAD_YAW) * fwd
 
 
@@ -145,6 +146,7 @@ def bar_frame(s):
     return np.column_stack([np.cross(ay, az), ay, az])
 
 
+BELL_IN_BAR = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)   # bell axis along the bar's normal, its top holes under the bar's
 MOUNTS = [(0.0, 8.0), (0.0, -8.0)]                       # base holes used (motor local y, z): one of the 12 mm pair is under the leads, the other would drag its head on the floor
 TOP_HOLE = 9.0 / 2 / math.sqrt(2)
 
@@ -156,7 +158,7 @@ lock_uv = (MOTOR_U + LOCK_AT * math.cos(math.radians(BAR_YAW)), MOTOR_Y + LOCK_A
 def bar_shape():
     """T-hammer one end, long tapered tail the other; the tail slot length is solved so the bar balances on its axis."""
     from shapely.geometry import Polygon, box as rect
-    arm, tip, slot = 4.6, 3.2, 1.25
+    arm, tip, slot, tail_slot = 4.6, 3.2, 1.25, 1.75    # the T slot stays narrow: the locking pin sits in it
     hub, hub_y = 7.4, 4.2                                 # flat-sided hub: one wall outside the bell screws
     right = [(tip, -TAIL), (arm, -hub_y - 2.5), (arm, -hub_y - 1), (hub - 1, -hub_y - 1), (hub, -hub_y), (hub, hub_y),
              (hub - 1, hub_y + 1), (arm, hub_y + 1), (arm, T_REACH - T_DEPTH),
@@ -167,10 +169,10 @@ def bar_shape():
     lo, hi = 9.5, TAIL - 3.0
     for _ in range(40):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if body.difference(rect(-slot, -mid, slot, -8.5)).centroid.y < 0 else (lo, mid)
+        lo, hi = (mid, hi) if body.difference(rect(-tail_slot, -mid, tail_slot, -8.5)).centroid.y < 0 else (lo, mid)
     print("tail slot end", round(lo, 2), "of", TAIL)
     h = BAR_T + 1
-    slots = [box(-slot, slot, a, b, -h / 2, h / 2) for a, b in (T_SLOT, (-lo, -8.5))]
+    slots = [box(-w, w, a, b, -h / 2, h / 2) for w, a, b in ((slot, *T_SLOT), (tail_slot, -lo, -8.5))]
     return {"type": "round_inside", "radius": 0.5, "axis": "z", "shape": cut(prism(edge, BAR_T), *[cyl(r, h, (x, y, 0)) for x, y, r in holes], *slots)}
 
 
@@ -198,16 +200,13 @@ def sw_cut(y0, y1, grow):
 corners = [(sx * SCREW_X, y) for sx in (1, -1) for y in (SCREW_YR, SCREW_YF)]
 REAR_BEND_Y = Y_REAR + BEND_R                             # bend tangent, so the upright plate lies on the rear wall
 rear_half = 25.6
-LIGHT_X, LIGHT_Y, LIGHT_R, LIGHT_MID = 17.0, 19.0, 3.0, 3.0   # half sizes, corner radius, y of the middle
+LIGHT_X, LIGHT_Y, LIGHT_R, LIGHT_MID = 17.0, 20.5, 3.0, 3.0   # half sizes, corner radius, y of the middle
 centre = union(box(-HALF_BOTTOM, HALF_BOTTOM, WING_Y0, Y_FRONT, PLATE_TOP - SHEET, PLATE_TOP),
                box(-rear_half, rear_half, REAR_BEND_Y, WING_Y0, PLATE_TOP - SHEET, PLATE_TOP))
-CSK_R = 2.3                                               # M2 countersunk head radius plus clearance: heads flush under the wings
-CSK_CONE = {"type": "revolve", "profile": [[0, -SHEET / 2], [CSK_R, -SHEET / 2], [CSK_R - SHEET, SHEET / 2], [0, SHEET / 2]]}
 wing_tools = [cyl(1.1, 4, (*lock_uv, 0))]
 for my, mz in MOUNTS:
     d = -my * np.array([math.cos(LEAD_YAW), math.sin(LEAD_YAW)]) + mz * np.array([-math.sin(LEAD_YAW), math.cos(LEAD_YAW)])
-    hole = (MOTOR_U + d[0], MOTOR_Y + d[1], 0)
-    wing_tools += [cyl(CLEAR, 4, hole), place(CSK_CONE, hole)]
+    wing_tools.append(cyl(CLEAR, 4, (MOTOR_U + d[0], MOTOR_Y + d[1], 0)))
 wing_flat = place(cut(prism(WING, SHEET), *wing_tools), root, (0, WING_DEG, 0))
 # bend: annulus about y; prism frame (x, y)->(x, z) needs the XZ rotation
 wing_bend = ring_sector((bend_c[0], (WING_Y0 + Y_FRONT) / 2, bend_c[2]), XZ, Y_FRONT - WING_Y0, 90 - WING_DEG, 90)
@@ -235,11 +234,12 @@ def half_at(z):
 depth, mid_y = Y_FRONT - Y_REAR, (Y_FRONT + Y_REAR) / 2
 outer = prism([(-half_at(PLATE_TOP), PLATE_TOP), (half_at(PLATE_TOP), PLATE_TOP), (HALF_TOP, TUB_TOP), (-HALF_TOP, TUB_TOP)],
               depth, (0, mid_y, 0), XZ)
+SIDE_WALL = 1.4
 G = 0.15                                                  # pocket gap per side
-ROOM_X = HALF_TOP - 1.6                                  # inner face of the side walls
+ROOM_X = HALF_TOP - SIDE_WALL                                 # inner face of the side walls
 BAT = dict(x0=-6.55, x1=10.45, y0=-12.4, y1=23.6, z1=DECK + 11)
 RX = dict(x0=G - ROOM_X, x1=G - ROOM_X + 14, y0=-4.0, y1=16.0, z1=DECK + 4)
-ESC = dict(x0=ROOM_X - G - 11, x1=ROOM_X - G, y0=-4.0, y1=18.0)
+ESC = dict(x0=ROOM_X - G - 11, x1=ROOM_X - G, y0=-6.0, y1=16.0)
 ESC_Z = (DECK + 2, DECK + 6)                              # two boards stacked
 RIB, RIB_H = 0.9, 3.0
 
@@ -260,7 +260,7 @@ ribs = [rib_y(BAT["y0"] - G, -1, -5, 5), rib_y(BAT["y1"] + G, 1, -5, 8), box(RX[
         rib_y(ESC["y0"] - G, -1, ESC["x0"] + 3.6, ESC["x0"] + 6.2, STACK_H), rib_y(ESC["y1"] + G, 1, ESC["x0"] - 0.1, ESC["x0"] + 2.3, STACK_H),
         box(ESC["x0"] - G - RIB, ESC["x0"] - G, 5, 9, DECK - 0.2, DECK + STACK_H)]
 FRONT_SCREWS = [(6.0, 16.1), (11.6, 16.1)]                # (x, z) of the bracket screws: above the rollers, so a driver reaches them
-INSERT_PAD = 3.4                                          # thickness added behind the front wall for its inserts
+INSERT_PAD = 3.0                                          # thickness added behind the front wall for its inserts
 PAD_Y = Y_FRONT - WALL - INSERT_PAD
 CORNER_R = 1.2                                            # inside corners of the cavity
 room = [RX["x0"] - G, ESC["x1"] + G, Y_REAR + WALL, Y_FRONT - WALL]    # the side walls are the outer pocket walls
@@ -272,8 +272,8 @@ for x, y in corners:                                      # a square pillar in e
 pockets = [[BAT["x0"] - G, BAT["x1"] + G, BAT["y0"] - G, BAT["y1"] + G], [RX["x0"] - G, RX["x1"] + G, RX["y0"] - G, RX["y1"] + G],
            [ESC["x0"] - G, ESC["x1"] + G, ESC["y0"] - G, ESC["y1"] + G]]
 lead = motor_c + rot_m(euler(motor_frame(1))) @ np.array([-7.5, -12.5, 0])
-LEAD_R = 1.25
-lead_y = min(lead[1], PAD_Y - 2.2 * CORNER_R - CORNER_R - LEAD_R)  # clear of the corner pillar
+LEAD_R = 1.5
+lead_y = min(lead[1], PAD_Y - 2.2 * CORNER_R - CORNER_R / 2 - LEAD_R)  # clear of the corner pillar
 lead_hole = cyl(LEAD_R, 8, (HALF_BOTTOM - 1.5, lead_y, DECK + LEAD_R + 0.3), ALONG_X)
 heel = prism([(Y_REAR - 1, PLATE_TOP - 1), (Y_REAR + 2, PLATE_TOP - 1), (Y_REAR - 1, PLATE_TOP + 2)], 2 * HALF_BOTTOM + 2, (0, 0, 0), YZ)
 
@@ -285,7 +285,9 @@ def switch_notch(half_x, z0, rad):
                  *[cyl(rad, y1 - y0, (a * (half_x - rad), (y0 + y1) / 2, z0 + rad), ALONG_Y) for a in (1, -1)])
 
 
-tub_cuts = [heel, *both(lead_hole),
+RELIEF = [(-7.0, 1.0), (11.0, 16.5)]                      # y spans where the thick foot of the sloped wall is hollowed; the boards rest on the rest
+relief = [prism([(ROOM_X - 0.1, DECK), (half_at(DECK) - SIDE_WALL, DECK), (ROOM_X, TUB_TOP), (ROOM_X - 0.1, TUB_TOP)], b - a, (0, (a + b) / 2, 0), XZ) for a, b in RELIEF]
+tub_cuts = [heel, *[q for c in relief for q in both(c)], *both(lead_hole),
                 *[cyl(INSERT_R, 2 * TUB_TOP, (x, y, TUB_TOP)) for x, y in corners],      # through bores: no notch at a blind end
                 *[q for x, z in FRONT_SCREWS for q in both(cyl(INSERT_R, 12, (x, Y_FRONT, z), ALONG_Y))],
                 switch_notch(SW_EARS[-1] + NUT_ACCESS, SW_Z - NUT_ACCESS, CORNER_R),
@@ -298,7 +300,7 @@ lid_shape = cut(box(-HALF_TOP, HALF_TOP, Y_REAR, Y_FRONT, TUB_TOP, TUB_TOP + LID
 web_z = (BAT["z1"] + G, TUB_TOP - 0.05)
 esc_top = ESC_Z[1] + 2
 web_y = (Y_REAR + G, Y_FRONT - WALL - INSERT_PAD - G)
-clamp_shape = union(box(room[0] + G, room[1] - G, 3, 7, *web_z), box(-2.2, 2.2, *web_y, *web_z), box(-7, 7, web_y[1] - 5, web_y[1], *web_z),
+clamp_shape = union(box(room[0] + G, room[1] - G, 3, 7, *web_z), box(-1.6, 1.6, *web_y, *web_z), box(-7, 7, web_y[1] - 5, web_y[1], *web_z),
                     box(-18, -13, 3, 9, RX["z1"] + G, web_z[1]), box(13, 18, 3, 9, esc_top + G, web_z[1]))
 
 # ------------------------------------------------------------------ front roller block
@@ -377,7 +379,7 @@ for name, s in (("r", 1), ("l", -1)):
                  "supported_both_ends": False, "teeth": 2, "locking_bar": f"lock_pin_{name}"},
          label=f"{BAR_T:g} mm steel T-bar, {T_REACH + TAIL:.0f} mm long, 4 M2 into the bell")
     in_bar = bar_frame(s).T
-    part(can, "other", in_bar @ (mc - bar_c), euler(in_bar @ m), catalog="bbb_be1806_2300kv__bell", parent=wid, rotates_with=wid,
+    part(can, "other", in_bar @ (mc - bar_c), euler(BELL_IN_BAR), catalog="bbb_be1806_2300kv__bell", parent=wid, rotates_with=wid,
          role="rotor", exposed=True, color="#1d1e21", label=f"{word} motor bell")
     part(shaft, "shaft", (0, 0, SHAFT_MID), material="steel", process="cots", stock="2 mm silver steel rod", shape=cyl(1.0, SHAFT_L),
          parent=wid, rotates_with=wid, shaft_of=stator, color=STEEL, label="the motor's own shaft, through the bar")
@@ -385,11 +387,11 @@ for name, s in (("r", 1), ("l", -1)):
     join(stator, can, "shaft", "outrunner bell turns on the stator's internal bearings")
     join(wid, shaft, "shaft", "bar is centred on the motor's own shaft; the motor bearings carry it, as on the real robot")
     for j, (a, b) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
-        p = mc + m @ np.array([9.25 + BAR_T, a * TOP_HOLE, b * TOP_HOLE])
-        screw(f"bar_{name}{j}", "M2x4", p, -m[:, 0], [wid], can, rotates_with=wid)
+        p = bar_c + bar_frame(s) @ np.array([a * TOP_HOLE, b * TOP_HOLE, BAR_T / 2])
+        screw(f"bar_{name}{j}", "M2x4", p, -bar_frame(s)[:, 2], [wid], can, rotates_with=wid)
     for j, (a, b) in enumerate(MOUNTS):
         p = mc + m @ np.array([-9.25 - SHEET, a, b])
-        screw(f"mot_{name}{j}", "M2x3", p, m[:, 0], ["base_plate"], stator, head="countersunk")
+        screw(f"mot_{name}{j}", "M2x3", p, m[:, 0], ["base_plate"], stator)
     low, high = wing(*lock_uv, -SHEET / 2), wing(*lock_uv, SHEET / 2 + 2 * 9.25 + BAR_T + 2.5)
     part(f"lock_pin_{name}", "locking_bar", mirror_pt((low + high) / 2, s), (0, WING_DEG * s, 0), material="steel", process="cots",
          stock="2 mm steel rod", shape=cyl(1.0, round(float(np.linalg.norm(high - low)), 2)), color="#e0301e", tethered=True,
@@ -455,3 +457,22 @@ for f in spec["fasteners"]:
         f["hole"] = {k: v for k, v in f["hole"].items() if not k.startswith("nut")} | {"into": "through", "side": "head"}
 SPEC.write_text(json.dumps(spec, indent=1) + "\n")
 print("floor", round(FLOOR_Z, 2), "motor", motor_c.round(2), "lead", lead.round(2), "lock", np.round(lock_uv, 1))
+
+# ------------------------------------------------------------------ the bars spin freely: same robot, bars at each photo's angles
+shots = json.loads((SPEC.parent / "pose" / "landmarks.json").read_text())["photos"]
+for shot in ("rbmk.aws74", "rbmk.aws76"):
+    posed, turned = json.loads(json.dumps(spec)), {}
+    posed["parts"] = [p for p in posed["parts"] if p["kind"] != "locking_bar"]         # the pins are out in the photos
+    posed["connections"] = [c for c in posed["connections"] if "lock_pin" not in c["a"] + c["b"]]
+    for name, parked in (("r", BAR_YAW), ("l", 180 - BAR_YAW)):
+        bar = next(p for p in posed["parts"] if p["id"] == f"weapon_{name}")
+        bar["weapon"].pop("locking_bar")
+        turned[bar["id"]] = round((shots[shot]["bar_yaw_deg"][name.upper()] - parked) % 360, 1)
+        x, y, z = bar["joint"]["axis"]
+        k, t = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]), math.radians(turned[bar["id"]])
+        turn, pivot = np.eye(3) + math.sin(t) * k + (1 - math.cos(t)) * k @ k, np.array(bar["joint"]["pivot"])
+        for f in posed["fasteners"]:
+            if f["id"].startswith(f"bar_{name}"):
+                f["at"] = [round(float(v), 4) for v in pivot + turn @ (np.array(f["at"]) - pivot)]
+    posed["start_pose"] = turned
+    (SPEC.parent / f"spec_{shot.split('.')[1]}.json").write_text(json.dumps(posed, indent=1) + "\n")

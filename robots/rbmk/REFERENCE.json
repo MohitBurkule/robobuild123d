@@ -21,5 +21,15 @@
  "view_source": {
   "rbmk.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
   "rbmk.aws76.webp": "user-approved 2026-12-23, was front_left_iso: landmark camera solve over all 3 photos gives azimuth 39, elevation 23 (same side as aws71)"
+ },
+ "build": {
+  "rbmk.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "same robot, the free-spinning bars stand at other angles in this photo (pose/landmarks.json)"
+  },
+  "rbmk.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "why": "same robot, the free-spinning bars stand at other angles in this photo (pose/landmarks.json)"
+  }
  }
 }
