@@ -87,7 +87,7 @@
 - The kit / generator model was dropped. `vls.py` (parts) and `make_spec.py` (spec) replace it.
 - Solving the three cameras jointly with the unknown points, scaled on the motor bolt pattern, gave every main size in one go.
   Guessing sizes by eye had put the width at 100 mm; it is 142 mm.
-- Likeness with fitted photo cameras: 0.89 / 0.90 / 0.90 (aws72 / 74 / 76). AWS 72 is another build (no guards, wedge corners), so it
+- Likeness with fitted photo cameras: 0.91 / 0.93 / 0.91 (aws72 / 74 / 76). AWS 72 is another build (no guards, wedge corners), so it
   has its own spec, `spec_aws72.json`.
 - The robot stands about 4 degrees nose-down on its fork tips. `arch.com_support` now judges it in that pose (#291).
 - `modules` + `teardown` in the spec are what let the weapon, both uprights and the drive units come out as units.
