@@ -58,16 +58,12 @@ def edge_samples(m, grid=GRID_MM, min_deg=0.5):
 
 def _r(m, boxes, p, t):
     """(r, turn) of the blend at p in the section normal to t: 2 mm window first (a 1 mm chamfer's two bevel vertices
-    both in view), then 3, then 1. One submesh (the 3 mm box round p) serves all three windows."""
-    from .sharp_corner import local_radius
+    both in view), then 3, then 1. One section (of the triangles in the 3 mm box round p) serves all three windows."""
+    from .sharp_corner import _unit, radius_in, section_near
 
-    W = 3.0
-    idx = np.nonzero(np.all(boxes[0] <= p + W, axis=1) & np.all(boxes[1] >= p - W, axis=1))[0]
-    if not len(idx):
-        return None
-    sub = m.submesh([idx], append=True)
+    S = section_near(m, np.asarray(p, float), _unit(t), 3.0, boxes)
     for w in (2.0, 3.0, 1.0):
-        x = local_radius(sub, p, t, w, bounded=True)
+        x = radius_in(S, w, bounded=True)
         if x is not None and abs(x[1]) >= MIN_TURN_DEG:
             return x
     return None

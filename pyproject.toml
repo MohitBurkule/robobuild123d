@@ -76,6 +76,7 @@ robot = [
     "shapely>=2",
     "rtree>=1.2",
     "networkx>=3",
+    "libigl>=2.5",  # fast exact mesh queries (robot.meshq); without it the verifier falls back to trimesh, ~5x slower
     "pillow>=10",
     "matplotlib>=3",
 ]
