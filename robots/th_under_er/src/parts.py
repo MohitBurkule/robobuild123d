@@ -154,26 +154,42 @@ def tub():
     hw = P.GM_HALF_W + P.GM_GAP
     stop = P.GM_X - P.GM_BACK - P.GM_GAP
     lx, ly = lock_point()
-    body = plate(out, P.BODY_BOT, P.CAV_BOT) + plate(tub_walls(), P.CAV_BOT - EPS, P.CAV_TOP)
+    body = plate(out, P.BODY_BOT, P.CAV_BOT) + plate(tub_walls(), P.CAV_BOT, P.CAV_TOP)
+    skirt = close_corners(outline() + disc(P.SKIRT_R)) & disc(P.SKIRT_R)
+    body = one(body + plate(skirt, P.SKIRT_BOT, P.BODY_BOT))
+    body = round_inside(body, lambda e: abs(e.position_at(0.5).Z - P.BODY_BOT) < EPS and abs(e.tangent_at(0.5).Z) < EPS)
     ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H, lx, ly)
-    ribs += bay_ribs(P.BAT_AT, P.BAT_SIZE) + bay_ribs(P.MAL_AT, P.MAL_SIZE) + bay_ribs(P.WESC_AT, P.WESC_SIZE)
+    ribs += bay_ribs(P.MAL_AT, P.MAL_SIZE) + bay_ribs(P.WESC_AT, P.WESC_SIZE)
     body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
     pocket = pocket_box(stop, P.END_X - P.WALL, -hw, hw, P.CAV_BOT, P.CAV_TOP + 1)
-    pocket += box(stop - P.GM_STOP_T - 1, stop + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2, P.GM_SLOT_Z, P.CAV_TOP + 1)
+    slot = bd.fillet(rect(stop - P.GM_STOP_T - 1, stop + P.GM_STOP_T + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2).vertices(), P.INNER_R)
+    pocket += plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
     pocket += cylx(P.GM_BOSS_R, P.END_X - P.WALL - 1, P.END_X + 1)
     pocket += box(P.END_X - P.WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
     body -= both(pocket)
-    skirt = close_corners(outline() + disc(P.SKIRT_R)) & disc(P.SKIRT_R)
-    body += plate(skirt, P.SKIRT_BOT, P.BODY_BOT + EPS) + cyl(P.FOOT_R, P.FLOOR_Z, P.BODY_BOT + EPS, 0, P.STUD_Y)
+    (bx, by), (sx, sy) = P.BAT_AT, (v / 2 + P.BAY_GAP for v in P.BAT_SIZE)
+    w = P.FLOOR_T
+    body += box(bx - sx - w, bx + sx + w, by - sy - w, by + sy + w, P.BAT_FLOOR - w, P.BODY_BOT + EPS)
+    body -= pocket_box(bx - sx, bx + sx, by - sy, by + sy, P.BAT_FLOOR, P.CAV_BOT + EPS)
     body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
+    ky, kc = P.KEY_Y, P.SWITCH_FIT
+    body -= pocket_box(-P.KEY_HALF_W - kc, P.KEY_HALF_W + kc, ky[0] - kc, ky[1] + kc, P.BODY_BOT - 1, P.CAV_BOT + EPS)
     body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP, lx, ly)
 
     def corner(e):
-        q = e.position_at(0.5)
-        foot = e.geom_type == bd.GeomType.CIRCLE and abs(q.Z - P.BODY_BOT) < EPS and q.Y > P.STUD_Y - 2 * P.FOOT_R
-        return foot or (e.geom_type == bd.GeomType.LINE and abs(q.Z - P.LEAD_Z) < EPS)
+        return e.geom_type == bd.GeomType.LINE and abs(e.position_at(0.5).Z - P.LEAD_Z) < EPS
 
     return round_inside(one(body), corner)
+
+
+def skid():
+    """Replaceable rear foot, clamped under the tail by the M3 screw."""
+    s = cyl(P.FOOT_R, P.FOOT_Z, P.BODY_BOT, 0, P.STUD_Y)
+    s = bd.chamfer(s.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[0], P.FOOT_CHAMFER)
+    tab = close_corners(rect(-P.TAB_HALF_W, P.TAB_HALF_W, P.KEY_Y[0] - P.WALL, P.STUD_Y) + disc(P.FOOT_R, 0, P.STUD_Y))
+    s += plate(tab, P.BODY_BOT - P.TAB_T, P.BODY_BOT)
+    s = round_inside(one(s), lambda e: abs(e.position_at(0.5).Z - P.BODY_BOT + P.TAB_T) < EPS)
+    return one(s + box(-P.KEY_HALF_W, P.KEY_HALF_W, *P.KEY_Y, P.BODY_BOT - EPS, P.CAV_BOT - P.SWITCH_FIT))
 
 
 def deck():
@@ -181,7 +197,7 @@ def deck():
     x, y = P.SWITCH_AT
     hx, hy = (v / 2 + P.SWITCH_FIT for v in P.SWITCH_SIZE)
     s -= pocket_box(x - hx, x + hx, y - hy, y + hy, 0, BIG)
-    vent = box(P.VENT_PCR - P.VENT_W / 2, P.VENT_PCR + P.VENT_W / 2, -P.VENT_L / 2, P.VENT_L / 2, 0, BIG)
+    vent = box(P.VENT_PCR - P.VENT_W / 2, P.VENT_PCR + P.VENT_W / 2, -P.VENT_L / 2, P.VENT_L / 2, P.DECK_TOP - P.VENT_DEPTH, BIG)
     return round_inside(one(s - bd.Rot(0, 0, P.LEAD_ANGLE) * vent), is_upright)
 
 
@@ -288,7 +304,12 @@ def pod():
     return round_inside(one(s), lambda e: True)
 
 
-PARTS = {"tub": tub, "deck": deck, "cap": cap, "blade": blade, "hub": hub, "tyre": tyre, "pod": pod}
+def shaft():
+    """The motor's own shaft (own frame of the blade: z = 0 at its mid-plane)."""
+    return cyl(P.SHAFT_D / 2, P.BLADE_T / 2 - P.SHAFT_STUB, P.DECK_TOP - P.BLADE_Z)
+
+
+PARTS = {"shaft": shaft, "tub": tub, "skid": skid, "deck": deck, "cap": cap, "blade": blade, "hub": hub, "tyre": tyre, "pod": pod}
 
 
 def build(part, side=1, holes=()):

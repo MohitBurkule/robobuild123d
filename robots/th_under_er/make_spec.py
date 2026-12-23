@@ -50,6 +50,7 @@ def join(a, b, method, reason, **kw):
 # ---------------------------------------------------------------- made parts
 made("tub", "structure", "tub", "petg", BLACK, "+z", label="black printed body tub")
 made("deck", "structure", "deck", "petg", BLACK, "-z", label="black deck plate, name painted on it")
+made("skid", "structure", "skid", "petg", BLACK, "+z", label="replaceable rear skid foot (hidden in every photo: our design)")
 made("motor_cap", "structure", "cap", "petg", WHITE, "-z", label="white three-lug weapon motor cap")
 for s, n in ((1, "r"), (-1, "l")):
     made(f"pod_{n}", "armor", "pod", "petg", BLUE, "+z", side=s, label="blue wheel pod")
@@ -64,21 +65,27 @@ for s, n in ((1, "r"), (-1, "l")):
          interference_mm=0.1, mechanical_key=True)
 
 # ---------------------------------------------------------------- weapon
-bought("weapon_motor", "weapon_motor", "bbb_be1806_2300kv__fixed", (0, 0, P.MOTOR_Z), (0, 90, 180), rotates_with="fixed",
+bought("weapon_motor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", (0, 0, P.MOTOR_Z), (0, 90, 180), rotates_with="fixed",
        ports={"phases": [-P.LEAD_UP, *G.polar(-P.LEAD_R, P.LEAD_ANGLE)[::-1]]}, label="BE1806, base up under the cap, bell down")
-bought("weapon_bell", "other", "bbb_be1806_2300kv__bell", (0, 0, P.MOTOR_Z - P.BLADE_Z), (0, 90, 180), parent="blade", role="rotor",
+bought("weapon_motor_can", "other", "bbb_be1806_2300kv__bell", (0, 0, P.MOTOR_Z - P.BLADE_Z), (0, 90, 180), parent="blade", role="rotor",
        label="BE1806 bell, turns with the blade")
 made("blade", "weapon", "blade", "steel", STEEL, None, process="waterjet", at=[0, 0, P.BLADE_Z], rotates_with="blade",
      label="2.5 mm steel hooked undercutter blade", joint={"kind": "revolute", "axis": [0, 0, 1], "pivot": [0, 0, P.BLADE_Z],
      "min": 0, "max": 360, "default": P.BLADE_REST},
-     weapon={"kind": "bar", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1],
+     weapon={"kind": "bar", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1],
              "spin_dir": "cw", "supported_both_ends": False, "teeth": 2})
+
+made("weapon_shaft", "shaft", "shaft", "steel", STEEL, None, process="cots", parent="blade", rotates_with="blade", at=[0, 0, 0],
+     shaft_of="weapon_motor_stator", stock="2 mm motor shaft", label="the BE1806's own 2 mm shaft; its stub centres the blade")
+join("weapon_shaft", "weapon_motor_can", "press_fit", "the motor maker presses the shaft into the bell", interference_mm=0.02)
+join("blade", "weapon_shaft", "shaft", "the blade's centre hole sits on the shaft stub; the four M2 screws into the bell carry the torque")
+join("weapon_motor_stator", "weapon_shaft", "bearing", "the motor's own two ball bearings in the stator bore")
 
 # ---------------------------------------------------------------- electronics
 z_floor = P.CAV_BOT
-bought("battery", "battery", "lipo_2s_180", (*P.BAT_AT, z_floor + 5.0 + 0.05), (0, 0, 180), retained="pocket")
+bought("battery", "battery", "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_", (*P.BAT_AT, P.BAT_FLOOR + P.BAT_H / 2 + 0.05), (0, 0, 180), retained="pocket")
 bought("rx_esc", "esc", "malenki_nano", (*P.MAL_AT, z_floor + 2.5), retained="adhesive", label="Malenki Nano: receiver + 2 drive ESCs")
-bought("weapon_esc", "esc", "bbb_ant_esc", (*P.WESC_AT, z_floor + 2.0), retained="adhesive")
+bought("weapon_esc", "esc", "bbb_ant_esc", (*P.WESC_AT, z_floor + 2.0), (0, 0, 180), retained="adhesive")
 bought("switch", "switch", "switch_slide_12x4", (*P.SWITCH_AT, P.DECK_TOP - 2.0 - P.SWITCH_SINK), (0, 0, 90), tool_free=True, marked=True,
        retained="adhesive", label="ON / OFF painted on the deck", off_dir=[0, -1, 0])
 for e, host in (("rx_esc", "tub"), ("weapon_esc", "tub"), ("switch", "deck")):
@@ -95,22 +102,23 @@ for s, n in ((1, "r"), (-1, "l")):
               -P.END_Y - P.POD_FRONT, washer=True)
     screw(f"s_arm_{n}", [s * P.POD_SCREW_X, P.POD_REAR, P.ARM_SCREW_Z], [0, -1, 0], "M2x12", [f"pod_{n}"], "tub", P.POD_REAR - P.END_Y)
 # rear skid: a printed foot under the tail; the M3 screw goes up through it and the nut the photos show on the deck clamps it
-at, up = [0, P.STUD_Y, P.FLOOR_Z], [0, 0, 1]
-stud_args = dict(head="button", into="through", grip=P.DECK_TOP - P.FLOOR_Z, cbore=P.STUD_SINK)
+at, up = [0, P.STUD_Y, P.FOOT_Z], [0, 0, 1]
+stud_args = dict(head="button", into="through", grip=P.DECK_TOP - P.FOOT_Z, cbore=P.STUD_SINK)
 _, stud = hole_plan(at, up, f"M3x{P.STUD_LEN}", **stud_args)
-fasteners.append(stud.to_spec("stud", through=["tub", "deck"], threads_into="stud_nut", tool="hex2", removable=True,
+fasteners.append(stud.to_spec("stud", through=["skid", "tub", "deck"], threads_into="stud_nut", tool="hex2", removable=True,
                               reason="clamps skid foot, tub tail and deck; the head sits inside the foot so it never touches the arena"))
-for p in ("tub", "deck"):
-    holes[p].append([at, up, f"M3x{P.STUD_LEN}", stud_args])
+for p in ("skid", "tub", "deck"):
+    holes.setdefault(p, []).append([at, up, f"M3x{P.STUD_LEN}", stud_args])
+join("skid", "tub", "interlock", "a key on the foot's tab sits in a slot in the tub floor, so a side load cannot turn or lever the foot", mechanical_key=True)
 bought("stud_nut", "nut", "nut_m3_thin", (0, P.STUD_Y, P.DECK_TOP + P.NUT_T / 2), label="M3 lock nut")
 
 for i, (x, y) in enumerate(G.lug_points()):
     screw(f"s_cap_{i}", [x, y, top + P.CAP_T], down, "M2x10", ["motor_cap", "deck"], "tub", P.CAP_T + P.DECK_T)
 for i, (x, y) in enumerate(((P.STATOR_X, 0), (-P.STATOR_X, 0), (0, P.STATOR_Y), (0, -P.STATOR_Y))):
-    screw(f"s_stator_{i}", [x, y, top + P.CAP_T], down, "M2x5", ["motor_cap"], "weapon_motor", P.CAP_T, cut=["motor_cap"], tool="hex1.3")
+    screw(f"s_stator_{i}", [x, y, top + P.CAP_T], down, "M2x5", ["motor_cap"], "weapon_motor_stator", P.CAP_T, cut=["motor_cap"], tool="hex1.3")
 for i in range(4):
     x, y = G.polar(P.BLADE_BOLT_PCR, 45 + P.BLADE_REST + 90 * i)
-    screw(f"s_blade_{i}", [x, y, P.BLADE_Z - P.BLADE_T / 2], [0, 0, 1], "M2x4", ["blade"], "weapon_bell", P.BLADE_T, cut=[], tool="hex1.3")
+    screw(f"s_blade_{i}", [x, y, P.BLADE_Z - P.BLADE_T / 2], [0, 0, 1], "M2x4", ["blade"], "weapon_motor_can", P.BLADE_T, cut=[], tool="hex1.3")
 
 for p in parts:
     if p["id"] in holes and "shape" in p:
@@ -123,7 +131,7 @@ wires = [
     {"id": "w_m_r", "from": "rx_esc.m1", "to": "motor_r.terminals", "awg": 28, "kind": "motor", "slack_mm": 6},
     {"id": "w_m_l", "from": "rx_esc.m2", "to": "motor_l.terminals", "awg": 28, "kind": "motor", "slack_mm": 6},
     {"id": "w_wpn", "from": "rx_esc.wpn", "to": "weapon_esc.rx", "awg": 30, "kind": "signal", "slack_mm": 6},
-    {"id": "w_phase", "from": "weapon_esc.motor", "to": "weapon_motor.phases", "awg": 24, "kind": "motor", "slack_mm": 6},
+    {"id": "w_phase", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 24, "kind": "motor", "slack_mm": 6},
 ]
 REF = "reference/th_under_er.aws%d.webp"
 spec = {

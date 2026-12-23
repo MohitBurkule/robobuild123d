@@ -23,10 +23,10 @@ FLOOR_Z = -WHEEL_R
 
 # --- body heights
 WALL = 1.6
-CAV_BOT, CAV_TOP = -5.1, 5.2
-FLOOR_T = 1.4
+CAV_BOT, CAV_TOP = -5.1, 5.4
+FLOOR_T = 1.2
 BODY_BOT = CAV_BOT - FLOOR_T
-DECK_T = 1.6
+DECK_T = 1.4
 DECK_TOP = CAV_TOP + DECK_T
 
 # --- plan outline, right half, from the photos (x, y); mirrored for the left
@@ -36,9 +36,9 @@ END_X, END_Y = 46.0, 15.5       # pod-mount block: |x| and |y| ends
 SHOULDER_X = 36.8
 FLANK = ((SHOULDER_X, END_Y), (SHOULDER_X, 32.8), (26.5, 45.2), (19.8, 54.0), (18.2, 61.6), (13.2, 64.2), (5.6, 62.8),
          (4.6, 67.4))
-OUTLINE_FILLET = 1.0
+OUTLINE_FILLET = 1.2
 RELIEF = (0.1, 0.65)            # how far a pocket's corner relief cuts into the x and y walls
-INNER_R = 1.05                  # inside corners of printed parts: no sharp notches
+INNER_R = 1.2                  # inside corners of printed parts: no sharp notches
 
 # --- weapon motor bay
 BELL_R, BELL_GAP = 11.5, 1.2
@@ -72,19 +72,23 @@ GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.5, 8.4, -1.0   # stop wall behind the can; t
 M2_SELFTAP_LEN = 7.0            # depth of the M2 thread holes in the tub
 BOSS_R = 2.8
 DECK_X, DECK_Y = 42.0, 8.05      # screws at the four deck corners
-NOSE_SCREW = (18.7, -6.0)
+NOSE_SCREW = (19.6, -6.0)
 STUD_Y, STUD_BOSS_R = 64.6, 3.8
 STUD_LEN, STUD_SINK, NUT_T = 30, 2.2, 1.8     # M3 screw up through the rear skid foot; its head sits STUD_SINK inside the foot
+FOOT_CHAMFER = 0.8
+FOOT_Z = FLOOR_Z + 0.2          # the wheels touch first
+TAB_HALF_W, TAB_T, KEY_HALF_W, KEY_Y = 3.4, 1.6, 2.0, (55.6, 58.2)   # tab with a key into the tub floor: the foot cannot lever off
 FOOT_R = 4.6                    # rear skid foot (hidden under the tail in every photo, so its shape is our choice)
 
 # --- electronics bays: centre x, y and size x, y
-BAT_AT, BAT_SIZE = (0.0, 49.4), (28.0, 18.0)
-MAL_AT, MAL_SIZE = (16.0, 28.6), (23.0, 16.0)
-WESC_AT, WESC_SIZE = (-12.0, 26.0), (22.0, 11.0)
+BAT_AT, BAT_SIZE, BAT_H = (0.0, 34.2), (52.0, 12.0), 12.0
+BAT_FLOOR = CAV_TOP - BAT_H - 0.15     # the pack is taller than the cavity: a shallow belly pocket takes the rest
+MAL_AT, MAL_SIZE = (0.0, 50.6), (23.0, 16.0)
+WESC_AT, WESC_SIZE = (17.6, 22.1), (22.0, 11.0)
 SWITCH_AT, SWITCH_SIZE = (-32.9, 14.8 + 0.6), (3.8, 11.8)
 BAY_GAP, RIB_T, RIB_H = 0.2, 1.2, 3.0
 SWITCH_FIT, SWITCH_SINK = 0.2, 0.4            # the switch body fills its deck slot, lever just below the deck face
-VENT_L, VENT_W, VENT_PCR = 6.0, 3.0, 16.2
+VENT_L, VENT_W, VENT_PCR, VENT_DEPTH = 6.0, 3.0, 16.2, 0.5   # blind recess beside the cap: the phase leads under it stay covered
 
 # --- blade
 BLADE_T = 2.5
@@ -93,7 +97,8 @@ BLADE_HUB_R = 11.0
 BLADE_TOP = BELL_FACE
 BLADE_Z = BLADE_TOP - BLADE_T / 2
 BLADE_BOLT_PCR, BLADE_BOLT_HOLE = 4.5, 2.5
-SHAFT_CLEAR_R = 1.3
+SHAFT_CLEAR_R = 1.05
+SHAFT_D, SHAFT_STUB = 2.0, 3.0   # BE1806 shaft and how far it stands out of the bell: it centres the blade
 BLADE_HOLE_PCR, BLADE_HOLE_R = 25.0, 2.8
 BLADE_FILLETS = (6.0, 4.0, 2.5, 1.5, 0.8)
 BLADE_REST = -38.0              # photo 71 pose: the hole sits over the tub floor on the far side (lock pin)
