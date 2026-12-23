@@ -12,28 +12,6 @@ def box(x0, x1, y0, y1, z0, z1):
     return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
-def footed(x0, x1, y0, y1, z0, z1, leg, *walls):
-    """Box that stands on `walls` ("-z": on the plane z0, "+x": on the plane x1, ...) with a 45 degree foot all round."""
-    lo, hi = [min(x0, x1), min(y0, y1), min(z0, z1)], [max(x0, x1), max(y0, y1), max(z0, z1)]
-    s = box(x0, x1, y0, y1, z0, z1)
-    for w in walls:
-        k = "xyz".index(w[1])
-        at, inward = (lo[k], 1) if w[0] == "-" else (hi[k], -1)
-        s += bd.loft([_rect(lo, hi, k, at, leg), _rect(lo, hi, k, at + inward * leg, 0)])
-    return s
-
-
-def _rect(lo, hi, k, at, grow):
-    """The box's cross-section on axis `k` at `at`, larger by `grow` all round."""
-    i, j = (n for n in range(3) if n != k)
-    corners = []
-    for a, b in ((lo[i] - grow, lo[j] - grow), (hi[i] + grow, lo[j] - grow), (hi[i] + grow, hi[j] + grow), (lo[i] - grow, hi[j] + grow)):
-        p = [0.0, 0.0, 0.0]
-        p[i], p[j], p[k] = a, b, at
-        corners.append(tuple(p))
-    return bd.make_face(bd.Polyline(*corners, close=True))
-
-
 def _face(points):
     return bd.make_face(bd.Polyline(*points, close=True))
 
