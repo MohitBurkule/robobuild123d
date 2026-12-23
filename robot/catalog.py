@@ -494,6 +494,8 @@ def builtin() -> list[CatalogEntry]:
                      hex_nut(5.5, 1.8, 3.0), {}, None, {"thread_d_mm": 3.0}, "#aaaaaa"),
         CatalogEntry("heatset_m2_4", "insert", "M2 brass heat-set insert 3.5 OD x 4 (FS1)", 0.15, "estimate", heatset(3.5, 4.0, 2.0),
                      {}, None, {"thread_d_mm": 2.0}, "#d4af37"),
+        CatalogEntry("nut_m5_nyloc", "nut", "M5 nylon-insert lock nut DIN 985 (8 AF x 5)", 1.1, "datasheet",
+                     hex_nut(8.0, 5.0, 5.0), {}, None, {"thread_d_mm": 5.0}, "#a9adb2"),
         CatalogEntry("nut_m2", "nut", "M2 hex nut", 0.1, "datasheet",
                      hex_nut(4.0, 1.6, 2.0), {}, None, {"thread_d_mm": 2.0}, "#aaaaaa"),
     ]
