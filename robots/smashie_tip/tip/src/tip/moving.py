@@ -7,7 +7,7 @@ from smashie.shapes import box, mirror_x, rod_x
 
 from . import params as P
 
-SPOKES, SPOKE_W, WEB_T, HUB_BOSS_R = 5, 2.4, 1.6, 3.4
+SPOKES, SPOKE_W, WEB_T, HUB_BOSS_R = 5, 2.4, 1.2, 3.0
 
 
 def plate():

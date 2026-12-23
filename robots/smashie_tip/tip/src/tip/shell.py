@@ -7,7 +7,7 @@ from . import params as P
 
 BACK_IN = P.REAR_Y + P.RIB
 XI = P.HALF_W - P.WALL                              # inside of the cheeks
-MOTOR_Y0, MOTOR_Y1 = (P.HOUSE_Y + s * (P.MOTOR_W / 2 + P.SNUG) for s in (-1, 1))
+MOTOR_Y0, MOTOR_Y1 = (P.HOUSE_Y + s * (P.MOTOR_W / 2 + P.MOTOR_GAP) for s in (-1, 1))
 
 LOW_TOP = P.SERVO_TOP + P.EASY + P.RIB               # roof over the servo's back half and the receiver
 SLIDER_WINDOW = 2 / 3                                # of the switch body, the rest stands on the floor
@@ -22,11 +22,14 @@ def _cheek():
     return sheet_yz(bd.make_face(bd.Polyline(*front, *rear, close=True)) + house - bd.fillet(slot.vertices(), P.SLOT_W / 2 - P.SNUG), XI, P.HALF_W, 0, 0)
 
 
-def _prong():
-    back = P.BAR_Y - P.WALL
-    p = side([(back, P.CLEAR_Z), (P.TIP_Y, P.TIP_GAP), (P.TIP_Y, P.TIP_Z), (P.BAR_Y, P.BAR_Z), (back, P.BAR_Z)], P.PRONG_IN, P.HALF_W)
-    corner = bd.make_face(bd.Polyline((P.HALF_W, P.TIP_Y), (P.HALF_W, P.TIP_Y - P.TIP_CUT), (P.HALF_W - P.TIP_CUT, P.TIP_Y), close=True))
-    return p - bd.extrude(corner, P.BAR_Z)
+def _front():
+    """Crossbar and both prongs: one side profile across the robot, cut to a U in plan."""
+    w, back, tip = P.HALF_W, P.BAR_Y - 2 * P.BLEND, P.TIP_Y
+    bar_z = P.deck_z(back)
+    p = side([(back, P.CLEAR_Z), (P.BAR_Y, P.CLEAR_Z), (tip, P.TIP_GAP), (tip, P.TIP_Z), (P.BAR_Y, P.BAR_Z), (back, bar_z)], -w, w)
+    plan = _rect(-w, w, back, tip) - _rect(-P.PRONG_IN, P.PRONG_IN, P.BAR_Y, tip)
+    plan = bd.chamfer([v for v in plan.vertices() if abs(v.X) > P.PRONG_IN + P.WALL and v.Y > P.BAR_Y], P.TIP_CUT)
+    return p & bd.extrude(round_notches(plan, P.PLAN_R), P.BAR_Z + P.WALL)
 
 
 def _hook():
@@ -56,19 +59,19 @@ def _outer():
     y0, y1, xw = P.WELL_Y, P.BAR_Y, P.WELL_X
     body = side([(y0, P.CLEAR_Z), (y1, P.CLEAR_Z), (y1, P.BAR_Z), (P.LIP_Y, P.deck_z(P.LIP_Y)), (P.DECK_BACK, P.deck_z(P.DECK_BACK)), (y0, P.deck_z(P.DECK_BACK))], -XI, XI)
     body = body + box(-xw, xw, P.REAR_Y, y0 + P.RIB, P.CLEAR_Z, LOW_TOP)
-    inner = P.MOTOR_X - P.MOTOR_REAR_X - P.SNUG - P.RIB
+    inner = P.MOTOR_X - P.MOTOR_REAR_X - P.MOTOR_GAP - P.RIB
     tower = P.REAR_SCREW[0] - P.STRAP_R
     plan = _rect(inner, xw, MOTOR_Y0 - P.RIB, MOTOR_Y1 + P.RIB) + _rect(tower, xw, P.REAR_Y, MOTOR_Y0)
     body = body + bd.Pos(0, 0, LOW_TOP - P.RIB / 2) * bd.extrude(_both(round_notches(plan, P.PLAN_R)), P.COVER_TOP - LOW_TOP + P.RIB / 2)
-    half = _cheek() + _prong() + _hook()
-    return ease(body + half + mirror_x(half), (P.BLEND,))
+    half = _cheek() + _hook()
+    return ease(body + _front() + half + mirror_x(half), (P.BLEND,))
 
 
 def _bay(sketch, roof):
     """Cutter for a bay: plan corners rounded, then the edge between walls and roof. `roof` cuts it to height."""
     s = round_notches(round_notches(sketch, P.PLAN_R, notch=False), P.BLEND)
     c = bd.extrude(s, 2 * P.HOUSE_Z + P.HOUSE_R) & roof
-    top = [e for e in c.edges() if e.position_at(P.EASY).Z > P.PAD_T + P.CLEAR_Z and abs(e.tangent_at(0.5).Z) < 0.9]
+    top = [e for e in c.edges() if e.position_at(P.EASY).Z > P.FLOOR_TOP and abs(e.tangent_at(0.5).Z) < 0.9]
     return c.fillet(P.BLEND, top)
 
 
@@ -82,22 +85,26 @@ def _boss_plan(x, y, wall_x, wall_y=None):
 def _front_bay():
     y0, y1, big = P.WELL_Y + P.RIB, P.BAR_Y - P.WALL, P.HALF_W
     x, y = P.FRONT_SCREW
-    plan = _rect(-XI, XI, y0, y1) - _both(_boss_plan(x, y, big)) - _boss_plan(*P.MID_SCREW_L, -big, y0)
+    bosses = _both(_boss_plan(x, y, big)) + _boss_plan(*P.MID_SCREW_L, -big, y0)
     roof = side([(y0, 0), (y1, 0), (y1, P.deck_z(y1) - P.RIB), (y0, P.deck_z(y0) - P.RIB)], -XI, XI)
-    return _bay(plan, roof)
+    return _over_floor(_rect(-XI, XI, y0, y1), bosses, roof)
 
 
 def _rear_bay():
-    x = P.WELL_X - P.RIB
-    y1 = P.WELL_Y + P.RIB
-    rx, ry = P.REAR_SCREW
-    corner = _boss_plan(rx, ry, P.WELL_X, P.REAR_Y)
-    plan = _rect(-x, x, BACK_IN, y1 + P.PLAN_R) - _both(corner) - _boss_plan(*P.MID_SCREW, P.WELL_X)
-    return _bay(plan, box(-x, x, P.REAR_Y, y1 + P.PLAN_R, 0, LOW_TOP - P.RIB))
+    x, y1 = P.WELL_X - P.RIB, P.WELL_Y + P.RIB + P.PLAN_R
+    bosses = _both(_boss_plan(*P.REAR_SCREW, P.WELL_X, P.REAR_Y)) + _boss_plan(*P.MID_SCREW, P.WELL_X)
+    return _over_floor(_rect(-x, x, BACK_IN, y1), bosses, box(-x, x, P.REAR_Y, y1, 0, LOW_TOP - P.RIB))
+
+
+def _over_floor(plan, bosses, roof):
+    """A bay with screw bosses that hang from its walls and stop above the floor's screw pads."""
+    b = P.HALF_W * 2
+    pads = _bay(plan, box(-b, b, -b, b, 0, P.CLEAR_Z + P.PAD_T) & roof)
+    return _bay(plan - bosses, roof) + pads
 
 
 def _motor_bay():
-    x0 = P.MOTOR_X - P.MOTOR_REAR_X - P.SNUG
+    x0 = P.MOTOR_X - P.MOTOR_REAR_X - P.MOTOR_GAP
     return _bay(_rect(x0, P.WELL_X - P.RIB, MOTOR_Y0, MOTOR_Y1), box(x0, P.WELL_X, MOTOR_Y0, MOTOR_Y1, 0, P.COVER_Z))
 
 
@@ -122,32 +129,42 @@ def _hold_downs():
     b, s = P.BAT_L / 4, P.SW_L / 4
     y0, y1 = P.BAT_Y - P.BAT_W / 2, P.BAT_Y + P.BAT_W / 2
     top = P.BAT_Z + P.BAT_H / 2 + P.EASY
-    out = _under_deck(P.SW_Y - P.SW_W / 2, P.SW_Y + P.SW_W / 2, P.SW_X - s, P.SW_X + s, P.FLOOR_TOP + P.SW_H + P.EASY)
+    out = _under_deck(P.SW_Y - P.RIB / 2, P.SW_Y + P.RIB / 2, P.SW_X - s, P.SW_X + s, P.FLOOR_TOP + P.SW_H + P.EASY)
     for x in (P.BAT_X + b, P.BAT_X + b + b / 2):
         out = out + _under_deck(y0, y1, x - P.RIB / 2, x + P.RIB / 2, top)
     return out
 
 
-def _seats():
-    """The bosses end above the floor's screw pads; the hinge screws run in bosses under the deck."""
-    pads = _pads(P.EASY)
-    hinge = rod_x(P.OPEN_X, P.HALF_W, P.HINGE_Y, P.HINGE_Z, P.HINGE_BOSS_R)
-    return pads, [hinge, mirror_x(hinge)]
+def _hinges():
+    """The hinge screws run in bosses under the deck."""
+    h = rod_x(P.OPEN_X, P.HALF_W, P.HINGE_Y, P.HINGE_Z, P.HINGE_BOSS_R)
+    return [h, mirror_x(h)]
+
+
+def _at_hinge(edge):
+    p = edge.position_at(0.5)
+    return abs(p.Y - P.HINGE_Y) < P.HINGE_BOSS_R + P.EASY and abs(p.X) > P.OPEN_X
+
+
+def _at_switch_rib(edge):
+    return touches(edge, (P.SW_X, P.SW_Y, P.deck_z(P.SW_Y)), (P.SW_L, P.SW_W, 2 * P.RIB), P.SNUG)
 
 
 def shell():
-    opening = box(-P.OPEN_X, P.OPEN_X, P.WELL_Y + P.RIB - P.EASY, P.OPEN_Y, 0, P.HOOK_TIP_Z)
-    s = _outer() - _front_bay() - _rear_bay() - opening
+    hole = _rect(-P.OPEN_X, P.OPEN_X, P.WELL_Y + P.RIB - P.EASY, P.OPEN_Y)
+    opening = bd.extrude(bd.fillet([v for v in hole.vertices() if v.Y > 0], P.PLAN_R), P.HOOK_TIP_Z)
+    s = _outer() - _front_bay() - _rear_bay() - opening + _hold_downs() + _hinges()
+    for late in (lambda e: _at_hinge(e) and e.position_at(0.5).X > 0, lambda e: _at_hinge(e) and e.position_at(0.5).X < 0, _at_switch_rib):
+        s = ease(s, (P.BLEND,), keep=lambda e: not late(e))
     cut = _motor_bay() + _shaft_slot()
-    pads, hinges = _seats()
-    s = s - cut - mirror_x(cut) + _hold_downs() + _ceiling() + hinges - pads
+    s = s - cut - mirror_x(cut) + _ceiling()
     return s - rod_x(-P.HALF_W - 1, P.HALF_W + 1, P.HINGE_Y, P.HINGE_Z, P.PIN_R - P.PIN_BITE)
 
 
 def _outline():
     """Floor plan: wide under the deck, narrow between the wheels."""
     x0, x1 = XI - P.EASY, P.WELL_X - P.RIB - P.EASY
-    y0, ym, y1 = BACK_IN + P.EASY, P.WELL_Y + P.RIB + P.EASY, P.BAR_Y - P.WALL - P.EASY
+    y0, ym, y1 = BACK_IN + P.EASY, P.WELL_Y + 2 * P.RIB, P.BAR_Y - P.WALL - P.EASY
     s = _rect(-x0, x0, ym, y1) + _rect(-x1, x1, y0, ym)
     return round_notches(round_notches(s, P.PLAN_R + P.EASY, notch=False), P.PLAN_R)
 
@@ -160,11 +177,8 @@ def _frame(x, y, length, width, top, sides):
     return [box(*ribs[s], z, top) for s in sides]
 
 
-def _pads(grow=0.0):
-    x, y = P.FRONT_SCREW
-    rx, ry = P.REAR_SCREW
-    points = ((x, y), (-x, y), P.MID_SCREW, P.MID_SCREW_L, (rx, ry), (-rx, ry))
-    return [rod_z(*p, P.CLEAR_Z - grow, P.CLEAR_Z + P.PAD_T, P.PAD_R + 2 * grow) for p in points]
+def _pads():
+    return [rod_z(*at, P.CLEAR_Z, P.CLEAR_Z + P.PAD_T, P.PAD_R) for at in P.FLOOR_SCREWS.values()]
 
 
 def _in_a_seat(edge):
@@ -186,13 +200,15 @@ def _posts():
 
 def floor():
     f = bd.Pos(0, 0, P.CLEAR_Z) * bd.extrude(_outline(), P.FLOOR_T)
-    battery = _frame(P.BAT_X, P.BAT_Y - P.BAT_W / 4, P.BAT_L, P.BAT_W / 2, P.BAT_Z, ("left",)) + _frame(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.BAT_Z, ("front",))
-    switch = _frame(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.FLOOR_TOP + P.SW_H / 2, ("left", "right", "back", "front"))
-    for b in _pads() + _posts() + battery + switch:
+    battery = _frame(P.BAT_X, P.BAT_Y - P.BAT_W / 4, P.BAT_L, P.BAT_W / 2, P.BAT_Z, ("left",)) + _frame(P.BAT_X - P.BAT_L / 4, P.BAT_Y, P.BAT_L / 2, P.BAT_W, P.BAT_Z, ("front",))
+    room = bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
+    ring = bd.offset(room, P.RIB, kind=bd.Kind.ARC) - room
+    switch = bd.Pos(P.SW_X, P.SW_Y, P.FLOOR_TOP - P.EASY) * bd.extrude(ring, P.SW_H / 2)
+    for b in _pads() + _posts() + battery + [switch]:
         f = f + b
-    f = ease(f & bd.Pos(0, 0, P.CLEAR_Z) * bd.extrude(_outline(), P.HOUSE_Z), (P.BLEND,), keep=_in_a_seat)
+    f = ease(f, (P.BLEND,), keep=_in_a_seat)
     x0, half = P.SW_X - P.SW_L / 2, P.SW_W / 2
-    return f - box(x0, x0 + P.SW_L * SLIDER_WINDOW, P.SW_Y - half, P.SW_Y + half, 0, P.FLOOR_TOP)      # the slider is reached from below
+    return f - box(x0 - P.EASY, x0 + P.SW_L * SLIDER_WINDOW, P.SW_Y - half - P.EASY, P.SW_Y + half + P.EASY, 0, P.FLOOR_TOP)      # the slider is reached from below
 
 
 def strap():

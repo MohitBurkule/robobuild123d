@@ -49,7 +49,7 @@
      "part": "shell"
     }
    },
-   "volume_mm3": 14481.6,
+   "volume_mm3": 15754.2,
    "at": [
     0,
     0,
@@ -76,7 +76,7 @@
      "part": "floor"
     }
    },
-   "volume_mm3": 5708.8,
+   "volume_mm3": 5764.8,
    "at": [
     0,
     0,
@@ -103,7 +103,7 @@
      "part": "strap"
     }
    },
-   "volume_mm3": 580.4,
+   "volume_mm3": 440.5,
    "at": [
     0,
     0,
@@ -130,7 +130,7 @@
      "part": "plate"
     }
    },
-   "volume_mm3": 3967.1,
+   "volume_mm3": 3420.6,
    "at": [
     0,
     0,
@@ -153,7 +153,7 @@
      10.9,
      6.6
     ],
-    "min": -12.9,
+    "min": -12.4,
     "max": 0,
     "default": 0
    },
@@ -203,7 +203,7 @@
      8.1
     ],
     "min": 0,
-    "max": 35.09,
+    "max": 39.65,
     "default": 0
    },
    "rotates_with": "horn"
@@ -243,7 +243,7 @@
      "part": "hinge_r"
     }
    },
-   "volume_mm3": 96.1,
+   "volume_mm3": 89.8,
    "at": [
     0,
     0,
@@ -261,7 +261,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    14.25,
+    13.97,
     -43.0,
     14.0
    ],
@@ -288,17 +288,34 @@
      "part": "hub_r"
     }
    },
-   "volume_mm3": 1164.6,
+   "volume_mm3": 1097.2,
    "at": [
-    0,
-    0,
-    0
+    -13.97,
+    43.0,
+    -14.0
    ],
    "rot": [
     0,
     0,
     0
-   ]
+   ],
+   "parent": "drive_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
   },
   {
    "id": "wheel_r",
@@ -315,7 +332,7 @@
      "part": "wheel_r"
     }
    },
-   "volume_mm3": 1853.0,
+   "volume_mm3": 1601.0,
    "at": [
     0,
     0,
@@ -343,7 +360,7 @@
      "part": "hinge_l"
     }
    },
-   "volume_mm3": 96.1,
+   "volume_mm3": 89.8,
    "at": [
     0,
     0,
@@ -361,7 +378,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -14.25,
+    -13.97,
     -43.0,
     14.0
    ],
@@ -388,17 +405,34 @@
      "part": "hub_l"
     }
    },
-   "volume_mm3": 1164.6,
+   "volume_mm3": 1097.2,
    "at": [
-    0,
-    0,
-    0
+    -13.97,
+    -43.0,
+    -14.0
    ],
    "rot": [
     0,
     0,
-    0
-   ]
+    180
+   ],
+   "parent": "drive_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
   },
   {
    "id": "wheel_l",
@@ -415,7 +449,7 @@
      "part": "wheel_l"
     }
    },
-   "volume_mm3": 1853.0,
+   "volume_mm3": 1601.0,
    "at": [
     0,
     0,
@@ -433,8 +467,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    24.4,
-    -17.8,
+    24.44,
+    -17.64,
     7.1
    ],
    "rot": [
@@ -453,7 +487,7 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     0,
-    -44.3,
+    -44.74,
     3.35
    ],
    "rot": [
@@ -497,8 +531,8 @@
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    -31.0,
-    6.4,
+    -29.4,
+    6.0,
     4.0
    ],
    "rot": [
@@ -524,7 +558,44 @@
    "designation": "M2x8",
    "at": [
     33.5,
-    -2.0,
+    -2.9,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 2.7,
+    "tap_d": 1.6,
+    "thread_depth": 7.2
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_floor_front_l",
+   "designation": "M2x8",
+   "at": [
+    -33.5,
+    -2.9,
     2.4
    ],
    "dir": [
@@ -560,119 +631,8 @@
    "id": "f_floor_mid_r",
    "designation": "M2x8",
    "at": [
-    21.7,
-    -31.4,
-    2.4
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "shell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.7,
-    "tap_d": 1.6,
-    "thread_depth": 7.2
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "f_floor_rear_r",
-   "designation": "M2x8",
-   "at": [
-    21.7,
-    -50.6,
-    2.4
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "through": [
-    "floor"
-   ],
-   "threads_into": "shell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 1.4,
-    "grip": 2.7,
-    "tap_d": 1.6,
-    "thread_depth": 7.2
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "f_strap_r",
-   "designation": "M2x8",
-   "at": [
-    21.7,
-    -50.6,
-    23.1
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "strap"
-   ],
-   "threads_into": "shell",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.0,
-    "tap_d": 1.6,
-    "thread_depth": 6.5
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "f_floor_front_l",
-   "designation": "M2x8",
-   "at": [
-    -33.5,
-    -2.0,
+    20.5,
+    -31.2,
     2.4
    ],
    "dir": [
@@ -708,8 +668,45 @@
    "id": "f_floor_mid_l",
    "designation": "M2x8",
    "at": [
-    -21.7,
-    -31.4,
+    -33.5,
+    -22.5,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 2.7,
+    "tap_d": 1.6,
+    "thread_depth": 7.2
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_floor_rear_r",
+   "designation": "M2x8",
+   "at": [
+    20.5,
+    -50.1,
     2.4
    ],
    "dir": [
@@ -745,8 +742,8 @@
    "id": "f_floor_rear_l",
    "designation": "M2x8",
    "at": [
-    -21.7,
-    -50.6,
+    -20.5,
+    -50.1,
     2.4
    ],
    "dir": [
@@ -779,12 +776,12 @@
    "removable": true
   },
   {
-   "id": "f_strap_l",
+   "id": "f_strap_r",
    "designation": "M2x8",
    "at": [
-    -21.7,
-    -50.6,
-    23.1
+    20.5,
+    -50.1,
+    23.08
    ],
    "dir": [
     0.0,
@@ -808,9 +805,46 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.6,
     "tap_d": 1.6,
-    "thread_depth": 6.5
+    "thread_depth": 6.9
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_strap_l",
+   "designation": "M2x8",
+   "at": [
+    -20.5,
+    -50.1,
+    23.08
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.6,
+    "thread_depth": 6.9
    },
    "tool": "hex1.3",
    "removable": true
@@ -858,6 +892,7 @@
    ]
   },
   {
+   "connector": "JST-PH inline plug",
    "id": "w_drive_r",
    "from": "rx_esc.m2",
    "to": "drive_r.terminals",
@@ -866,6 +901,7 @@
    "slack_mm": 10
   },
   {
+   "connector": "JST-PH inline plug",
    "id": "w_drive_l",
    "from": "rx_esc.m1",
    "to": "drive_l.terminals",
@@ -1018,6 +1054,18 @@
   }
  ],
  "allow_overlap": [
+  {
+   "a": "shell",
+   "b": "hinge_r",
+   "max_depth_mm": 0.15,
+   "reason": "the hinge screw cuts its own thread 0.05 mm deep in the nylon boss"
+  },
+  {
+   "a": "shell",
+   "b": "hinge_l",
+   "max_depth_mm": 0.15,
+   "reason": "the hinge screw cuts its own thread 0.05 mm deep in the nylon boss"
+  },
   {
    "a": "horn",
    "b": "plate",

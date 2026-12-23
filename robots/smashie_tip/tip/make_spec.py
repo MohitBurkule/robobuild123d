@@ -43,13 +43,14 @@ def parts():
                retained_reason="both ears stand between posts on the floor, a beam of the shell holds the case down", rotates_with="fixed", **SEEN),
     ]
     for side, s in (("r", 1), ("l", -1)):
-        up = "-x" if s > 0 else "+x"
+        up, turn = ("-x", 0) if s > 0 else ("+x", 180)
+        on_shaft = {"parent": f"drive_{side}", "at": [round(-P.MOTOR_X, 3), round(-s * P.HOUSE_Y, 3), -P.AXLE_Z], "rot": [0, 0, turn], "rotates_with": f"hub_{side}"}
         out += [
             {**printed(f"hinge_{side}", "pin", "#c9ced2", None, "M2 x 27 button head screw, the plate turns on its plain end", "steel", "cots"),
              "stock": "M2 screw, plain shank"},
-            bought(f"drive_{side}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.HOUSE_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180),
+            bought(f"drive_{side}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.HOUSE_Y, P.AXLE_Z), (0, 0, turn),
                    exposed=True, exposed_reason="only the output shaft leaves the shell, through the inner wall into the wheel behind the cheek"),
-            printed(f"hub_{side}", "other", P.COL_TYRE, up, "spoked wheel hub"),
+            printed(f"hub_{side}", "other", P.COL_TYRE, up, "spoked wheel hub", **on_shaft),
             printed(f"wheel_{side}", "wheel", P.COL_TYRE, up, "peach tyre", "tpu", tyre_of=f"hub_{side}"),
         ]
     return out + [
