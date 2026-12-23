@@ -1,99 +1,129 @@
 """Swinging arm: two sheet plates, servo horn, motor plate, ties, the drill bit; plus the forks and the idler pin."""
 
+import math
+
 import build123d as bd
 
 from . import params as P
-from .geo import box, cyl, cyl_x, one, slab_x
+from .geo import box, cyl, cyl_x, one, slab_x, span
 
 
 def _world(points):
     return [(P.PIVOT_Y + r, P.PIVOT_Z + h) for r, h in points]
 
 
-def _along(d):
-    """Point on the plate's centre line, d from the pivot."""
-    return P.PIVOT_Y + d * P.HORN_DIR[0], P.PIVOT_Z + d * P.HORN_DIR[1]
+def _along(d, across=0.0):
+    """Point on the plate, d along its centre line from the pivot and `across` above it."""
+    c, s = P.HORN_DIR
+    return P.PIVOT_Y + d * c - across * s, P.PIVOT_Z + d * s + across * c
+
+
+def _flange(side, x0, x1, grow=0.0):
+    """Side flange of the motor plate between two distances from the middle."""
+    low = P.PIVOT_Z + P.HEAD_SCREWS[0][1] - P.HEAD_FLANGE_LOW
+    return box(side * x0, side * x1, P.PIVOT_Y + P.HEAD_BACK - grow, P.PIVOT_Y + P.HEAD_FRONT + grow, low - grow,
+               P.PIVOT_Z + P.HEAD_TOP + (P.FAR if grow else 0))
 
 
 def arm_plate(side):
     x0, x1 = side * P.ARM_IN, side * (P.ARM_IN + P.ARM_T)
-    s = slab_x(_world(P.ARM_OUTLINE), x0, x1, fillet=1.5)
-    s = s.cut(slab_x(_world(P.FIN_HOLE), x0 - side, x1 + side, fillet=1.1))
-    bore = P.PIN_R + 0.1 if side > 0 else 2.6          # idler pin / access to the servo's horn screw
+    s = slab_x(_world(P.ARM_OUTLINE), x0, x1, fillet=P.ARM_CORNER_R)
+    s = s.cut(slab_x(_world(P.FIN_HOLE), x0 - side, x1 + side, fillet=P.FIN_CORNER_R))
+    s = s.cut(_flange(side, 0, P.ARM_IN + P.HEAD_SEAT, P.SEAT_GAP))      # shallow seat that keys the motor plate
+    bore = P.PIN_R + P.SEAT_GAP if side > 0 else P.SERVO_ACCESS_R
     return one(s.cut(cyl_x(bore, x0 - side, x1 + side, P.PIVOT_Y, P.PIVOT_Z)))
 
 
 def horn():
-    """Single-arm servo horn: hub on the spline, arm screwed flat to the left plate."""
-    x_plate = -P.ARM_IN
-    arm_t = 3.6
-    s = cyl_x(3.6, x_plate, P.SERVO_FACE_X - 0.05, P.PIVOT_Y, P.PIVOT_Z)
-    end = P.HORN_SCREWS[-1] + 0.5
-    a = bd.Solid.make_box(end, 6.0, arm_t).moved(bd.Location((0, -3.0, 0)))
-    a = a.fuse(bd.Solid.make_cylinder(3.0, arm_t).moved(bd.Location((end, 0, 0))))
-    pl = bd.Plane(origin=(x_plate, P.PIVOT_Y, P.PIVOT_Z), x_dir=(0, *P.HORN_DIR), z_dir=(1, 0, 0))
-    s = s.fuse(a.moved(pl.location))
-    return one(s.cut(cyl_x(1.1, x_plate - 1, P.SERVO_FACE_X + 1, P.PIVOT_Y, P.PIVOT_Z)))
+    """Single-arm servo horn: hub on the spline, arm screwed flat to the left plate, hub blended into the arm."""
+    end, flare = P.HORN_SCREWS[-1] + P.HORN_TIP, P.HORN_HUB_R + P.ROUND
+    pl = bd.Plane(origin=(-P.ARM_IN, P.PIVOT_Y, P.PIVOT_Z), x_dir=(0, *P.HORN_DIR), z_dir=(1, 0, 0))
+    with bd.BuildSketch() as outline:
+        bd.Circle(P.HORN_HUB_R)
+        with bd.Locations((end / 2, 0)):
+            bd.SlotCenterToCenter(end, P.HORN_W)
+    arm = one(bd.extrude(outline.sketch, P.HORN_T))
+    blend = bd.Solid.make_cylinder(flare, P.HORN_T + P.ROUND).cut(
+        bd.Solid.make_torus(flare, P.ROUND).moved(bd.Location((0, 0, P.HORN_T + P.ROUND))))
+    blend = blend.intersect(one(bd.extrude(outline.sketch, P.HORN_T + P.ROUND)))
+    hub = bd.Solid.make_cylinder(P.HORN_HUB_R, P.SERVO_FACE_X - P.TOUCH / 2 + P.ARM_IN)
+    s = one(hub.fuse(arm, *blend.solids())).moved(pl.location)
+    return one(s.cut(cyl_x(P.HORN_BORE_R, -P.ARM_IN - 1, P.SERVO_FACE_X + 1, P.PIVOT_Y, P.PIVOT_Z)))
 
 
 def head():
-    """Mint motor plate: guitar-pick plan, flanges down to the side screws."""
+    """Mint motor plate: rounded nose over the motor, flanges down to the side screws."""
     z1 = P.PIVOT_Z + P.HEAD_TOP
     z0 = z1 - P.HEAD_T
-    y_back, y_flange = P.PIVOT_Y + 58.0, P.PIVOT_Y + 72.0
-    r = 11.0
-    w = P.ARM_IN
+    back, front = P.PIVOT_Y + P.HEAD_BACK, P.PIVOT_Y + P.HEAD_FRONT
+    w = P.ARM_IN + P.HEAD_SEAT
+    # tangent from the flange corner to the nose circle
+    far, neck = P.ARM_IN, front + 2 * P.ROUND            # straight past the flange, room for its inside radius
+    rise = P.MOTOR_Y - neck
+    reach = math.hypot(far, rise)
+    a = math.acos(P.HEAD_NOSE_R / reach) - math.atan2(rise, far)
+    tx, ty = P.HEAD_NOSE_R * math.cos(a), P.MOTOR_Y + P.HEAD_NOSE_R * math.sin(a)
     with bd.BuildSketch() as sk:
         with bd.Locations((0, P.MOTOR_Y)):
-            bd.Circle(r)
+            bd.Circle(P.HEAD_NOSE_R)
         with bd.BuildLine():
-            bd.Polyline((-w, y_back), (w, y_back), (w, y_flange), (r * 0.82, P.MOTOR_Y + r * 0.6),
-                        (-r * 0.82, P.MOTOR_Y + r * 0.6), (-w, y_flange), close=True)
+            bd.Polyline((-w, back), (w, back), (w, front), (far, front), (far, neck), (tx, ty), (-tx, ty),
+                        (-far, neck), (-far, front), (-w, front), close=True)
         bd.make_face()
     s = one(bd.extrude(sk.sketch, P.HEAD_T)).moved(bd.Location((0, 0, z0)))
-    screw_z = P.PIVOT_Z + P.HEAD_SCREWS[0][1]
-    for side in (1, -1):
-        s = s.fuse(box(side * w, side * (w - 6.0), y_back, y_flange, screw_z - 3.2, z1))
+    s = s.fuse(*[_flange(side, P.ARM_IN - P.HEAD_FLANGE_T, w) for side in (1, -1)])
     # groove that lifts the phase leads clear of the spinning bell
-    s = s.cut(box(-1.6, 1.6, y_back - 1, P.MOTOR_Y - P.STATOR_PCR - 2.2, z0 - 1, z0 + 2.4))
-    return one(s.cut(cyl(1.6, 20, (0, P.MOTOR_Y, z0 - 5), (0, 0, 1))))
+    width, depth = P.LEAD_GROOVE
+    s = s.cut(box(*span(0, width), back - 1, P.MOTOR_Y - P.HEAD_NOSE_R / 2, z0 - 1, z0 + depth))
+    return one(s.cut(cyl(width / 2, P.FAR, (0, P.MOTOR_Y, z0 - 1), (0, 0, 1))))
 
 
 def tie(i):
     """Yellow tie round the left plate, holding the phase leads to its inner face."""
+    inner = P.ARM_T + P.TIE_LEAD
     y, z = _along(P.TIES[i])
-    lead, t = 4.0, 1.0
-    bar = 0.5 * 19.0
-    def ring(grow):
-        return bd.Solid.make_box(P.ARM_T + lead + 2 * grow, 3.0 if grow else 5.0, 2 * (bar + grow)).moved(
-            bd.Location((-(P.ARM_T + lead) / 2 - grow, -1.5 if grow else -2.5, -(bar + grow))))
-    s = ring(t).cut(ring(0.0))
-    pl = bd.Plane(origin=(-(P.ARM_IN + P.ARM_T - (P.ARM_T + lead) / 2), y, z), x_dir=(1, 0, 0),
-                  z_dir=(0, -P.HORN_DIR[1], P.HORN_DIR[0]))
-    return one(s.moved(pl.location))
+    pl = bd.Plane(origin=(-(P.ARM_IN + P.ARM_T - inner / 2), y, z), x_dir=(1, 0, 0), z_dir=(0, *P.HORN_DIR))
+    with bd.BuildPart() as ring:
+        with bd.BuildSketch(pl):
+            bd.RectangleRounded(inner + 2 * P.TIE_T, P.TIE_L + 2 * P.TIE_T, P.TIE_T)
+            bd.Rectangle(inner, P.TIE_L, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=P.TIE_W / 2, both=True)
+    return one(ring.part)
 
 
 def bit():
     """Turned steel bit: bored for the motor's 1.5 mm shaft, stepped, ground to a point. Local axis z, tip at -z."""
-    r, l, tip = P.BIT_R, P.BIT_L, P.BIT_TIP
-    prof = [(0, -l), (0.3, -l), (r - 0.3, -l + tip), (r - 0.3, -l + tip + 4), (r, -l + tip + 4.5), (r, 0), (0.75, 0),
-            (0.75, -P.SHAFT_L - 0.2), (0, -P.SHAFT_L - 0.2)]
+    r, bottom, bore = P.BIT_R, -P.BIT_L, P.SHAFT_BORE_R
+    waist, cone = r - P.BIT_WAIST, bottom + P.BIT_TIP
+    neck, floor = cone + P.BIT_STEP, -P.SHAFT_L - P.SHAFT_CLEAR
+    prof = [(0, bottom), (P.BIT_POINT_R, bottom), (waist, cone), (waist, neck), (r, neck + 2 * P.BIT_WAIST), (r, 0), (bore, 0),
+            (bore, floor), (0, floor)]
     face = bd.make_face(bd.Polyline(*[(a, 0, b) for a, b in prof], close=True)).faces()[0]
     return one(bd.Solid.revolve(face, 360, bd.Axis.Z))
 
 
 def fork(x):
     """Harpoon fork, cut from sheet: shank on the floor, barbed head, tab bolted in the boss slot."""
-    tip, barb = P.FORK_TIP_Y, P.FORK_BARB_Y
-    y0 = P.Y_FRONT + 0.7
+    tip, barb, y0 = P.FORK_TIP_Y, P.FORK_BARB_Y, P.Y_FRONT + P.SLOT_BACK + P.FIT
+
     def low(y):
-        return 0.2 + 3.2 * (tip - y) / (tip - y0)
-    front = P.BOSS_Y + 4.2
-    pts = [(y0, low(y0)), (tip, 0.2), (tip - 0.3, 0.8), (barb, low(barb) + P.FORK_BARB), (barb - 1.6, low(barb) + P.FORK_BARB),
-           (barb - 0.8, low(barb) + P.FORK_SHANK), (front + 3.0, low(front) + P.FORK_SHANK), (front, P.BOSS_Z + 2.5),
-           (front - 1.5, P.FORK_SLOT_ROOF - 0.2), (P.BOSS_Y - 4.0, P.FORK_SLOT_ROOF - 0.2), (P.BOSS_Y - 5.5, 7.5), (y0, 7.0)]
-    return one(slab_x(pts, x - P.FORK_T / 2, x + P.FORK_T / 2, fillet=0.4, inside_only=True))
+        return P.FORK_GROUND + P.FORK_RISE * (tip - y) / (tip - y0)
+
+    ahead, shoulder, corner, top_back, rear_back = P.FORK_TAB
+    front, roof = P.BOSS_Y + ahead, P.FORK_SLOT_ROOF - P.SNUG
+    (chisel, edge), (hook, dip), (heel, heel_low) = P.FORK_TIP, P.BARB_BACK, P.FORK_HEEL
+    pts = [(y0, low(y0)), (tip, P.FORK_GROUND), (tip - chisel, edge), (barb, low(barb) + P.FORK_BARB),
+           (barb - hook, low(barb) + P.FORK_BARB), (barb - dip, low(barb) + P.FORK_SHANK),
+           (front + P.FORK_NECK_L, low(front) + P.FORK_SHANK), (front, P.BOSS_Z + shoulder), (front - corner, roof),
+           (P.BOSS_Y - top_back, roof), (P.BOSS_Y - rear_back, heel), (y0, heel_low)]
+    return one(slab_x(pts, x - P.FORK_T / 2, x + P.FORK_T / 2, fillet=P.FORK_CORNER_R, inside_only=True))
+
+
+def lead_path():
+    """Points of the phase leads: out of the servo box, up the inside of the left plate, into the motor plate's groove."""
+    groove = (0, P.PIVOT_Y + P.HEAD_BACK - 1, P.HEAD_BOT_Z + P.LEAD_GROOVE[1] / 2 - P.SNUG)
+    return [*P.LEAD_EXIT, *[(P.LEAD_X, *_along(*d)) for d in P.LEAD_RUN], groove]
 
 
 def idler_pin():
-    return cyl_x(P.PIN_R, P.BOX_X1 - P.BOX_WALL - 2.8, P.ARM_IN + P.ARM_T + 1.5, P.PIVOT_Y, P.PIVOT_Z)
+    return cyl_x(P.PIN_R, P.BOX_X1 - P.BOX_WALL - P.PIN_DEPTH, P.ARM_IN + P.ARM_T + P.PIN_HEAD, P.PIVOT_Y, P.PIVOT_Z)

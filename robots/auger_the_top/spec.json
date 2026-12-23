@@ -33,6 +33,7 @@
     0
    ],
    "print_orientation": "+z",
+   "solid_fraction": 0.73,
    "label": "Body, wheel guards and fork bosses in one print"
   },
   {
@@ -59,6 +60,7 @@
     0
    ],
    "print_orientation": "+z",
+   "solid_fraction": 0.9,
    "label": "Deck with the servo box"
   },
   {
@@ -182,6 +184,7 @@
     0
    ],
    "print_orientation": "-z",
+   "solid_fraction": 0.77,
    "label": "Motor plate",
    "parent": "arm_l"
   },
@@ -379,7 +382,7 @@
    "at": [
     0.0,
     4.65,
-    9.8
+    9.6
    ],
    "rot": [
     0,
@@ -394,8 +397,8 @@
    "catalog": "malenki_nano",
    "at": [
     0.0,
-    4.65,
-    18.1
+    5.25,
+    17.9
    ],
    "rot": [
     0,
@@ -411,7 +414,7 @@
    "at": [
     -25.0,
     -1.4,
-    6.3
+    6.1
    ],
    "rot": [
     0,
@@ -426,7 +429,7 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     0.0,
-    -28.75,
+    -29.25,
     13.0
    ],
    "rot": [
@@ -505,7 +508,7 @@
    "at": [
     32.2,
     22.5,
-    13.2
+    13.6
    ],
    "rot": [
     0,
@@ -545,7 +548,7 @@
    "at": [
     25.3,
     22.5,
-    13.2
+    13.6
    ],
    "rot": [
     0,
@@ -615,7 +618,7 @@
    "at": [
     -32.2,
     22.5,
-    13.2
+    13.6
    ],
    "rot": [
     0,
@@ -655,7 +658,7 @@
    "at": [
     -25.3,
     22.5,
-    13.2
+    13.6
    ],
    "rot": [
     0,
@@ -745,7 +748,7 @@
    "at": [
     47.0,
     22.5,
-    13.2
+    13.6
    ],
    "dir": [
     -1.0,
@@ -781,7 +784,7 @@
    "at": [
     10.5,
     22.5,
-    13.2
+    13.6
    ],
    "dir": [
     1.0,
@@ -841,9 +844,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.5,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 6.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -878,19 +881,19 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.5,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 6.7
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_sw_r",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     7.5,
-    -31.0,
+    -31.5,
     13.0
    ],
    "dir": [
@@ -905,7 +908,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -917,7 +920,7 @@
     "cbore_depth": 0.0,
     "grip": 0.5,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 5.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -957,7 +960,8 @@
     "thread_depth": 6.0
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "Servo hangs in its ears: these screws only stop it sliding out, the pocket walls carry the arm torque"
   },
   {
    "id": "f_deck_l0",
@@ -1039,7 +1043,7 @@
    "at": [
     -47.0,
     22.5,
-    13.2
+    13.6
    ],
    "dir": [
     1.0,
@@ -1075,7 +1079,7 @@
    "at": [
     -10.5,
     22.5,
-    13.2
+    13.6
    ],
    "dir": [
     -1.0,
@@ -1135,9 +1139,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.5,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 6.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1172,19 +1176,19 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.5,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 6.7
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_sw_l",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     -7.5,
-    -31.0,
+    -31.5,
     13.0
    ],
    "dir": [
@@ -1199,7 +1203,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1211,7 +1215,7 @@
     "cbore_depth": 0.0,
     "grip": 0.5,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 5.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1251,7 +1255,8 @@
     "thread_depth": 6.0
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "Servo hangs in its ears: these screws only stop it sliding out, the pocket walls carry the arm torque"
   },
   {
    "id": "f_horn_0",
@@ -1479,7 +1484,7 @@
    "a": "servo",
    "b": "deck",
    "method": "screw",
-   "reason": "Two M2 screws through the servo ears take the arm's reaction torque into the box"
+   "reason": "Servo keyed in a close pocket that carries the arm's torque; two M2 screws through its ears hold it in"
   },
   {
    "a": "horn",
@@ -1544,6 +1549,20 @@
    "reason": "Bit bored 1.45 mm and pressed 4 mm over the motor's 1.5 mm shaft with retaining compound"
   },
   {
+   "a": "head",
+   "b": "arm_r",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "Flange sits in a shallow seat milled in the plate, two M2 screws clamp it there"
+  },
+  {
+   "a": "head",
+   "b": "arm_l",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "Flange sits in a shallow seat milled in the plate, two M2 screws clamp it there"
+  },
+  {
    "a": "tie_0",
    "b": "arm_l",
    "method": "snap",
@@ -1554,6 +1573,20 @@
    "b": "arm_l",
    "method": "snap",
    "reason": "Stretch tie wrapped round the plate, holds the phase leads"
+  },
+  {
+   "a": "fork_r0",
+   "b": "tub",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "Tab keyed in the boss slot by its roof and rear end, one M2 bolt clamps the slot"
+  },
+  {
+   "a": "fork_r1",
+   "b": "tub",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "Tab keyed in the boss slot by its roof and rear end, one M2 bolt clamps the slot"
   },
   {
    "a": "wheel_r",
@@ -1567,6 +1600,20 @@
    "b": "tub",
    "method": "snap",
    "reason": "Gearmotor sits in saddle ribs of the tub and is held down by ribs under the deck"
+  },
+  {
+   "a": "fork_l0",
+   "b": "tub",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "Tab keyed in the boss slot by its roof and rear end, one M2 bolt clamps the slot"
+  },
+  {
+   "a": "fork_l1",
+   "b": "tub",
+   "method": "screw",
+   "mechanical_key": true,
+   "reason": "Tab keyed in the boss slot by its roof and rear end, one M2 bolt clamps the slot"
   },
   {
    "a": "wheel_l",
@@ -1653,39 +1700,70 @@
      28.5
     ],
     [
-     -17.5,
+     -17.0,
      -2.0,
      34.0
     ],
     [
-     -17.5,
-     8.47,
-     55.33
+     -17.0,
+     4.73,
+     44.17
     ],
     [
-     -17.5,
+     -17.0,
+     12.43,
+     50.56
+    ],
+    [
+     -17.0,
      16.16,
      61.71
     ],
     [
-     -17.5,
+     -17.0,
      23.86,
      68.1
     ],
     [
-     -17.5,
+     -17.0,
      37.71,
      79.59
     ],
     [
      0.0,
      47.0,
-     91.8
+     92.05
     ]
    ],
    "rotor_ok": "The 1404's leads leave its fixed base 1 mm above the bell; a groove in the motor plate holds them up",
    "external": true,
    "exposed_reason": "Phase leads run up the inside of the left arm plate under two ties, as on the real robot"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "gearmotor_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "Wheel pressed on its motor: the pair lifts out through the open-top shaft slot"
+  },
+  {
+   "parts": [
+    "gearmotor_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "Wheel pressed on its motor: the pair lifts out through the open-top shaft slot"
   }
  ],
  "reference": [

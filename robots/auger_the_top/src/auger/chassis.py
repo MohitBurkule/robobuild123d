@@ -3,22 +3,26 @@
 import build123d as bd
 
 from . import params as P
-from .geo import box, cyl, cyl_x, mirrored, one, stadium_x
+from .geo import EPS, box, cyl, cyl_x, mirrored, one, span, stadium_x
 
+SIDES = (1, -1)
 IN = P.X_WELL - P.WALL                  # inner half width of the electronics bay
 WELL_Y0 = P.AXLE_Y - P.WHEEL_R - P.TREAD_GAP
 WELL_Y1 = P.AXLE_Y + P.WHEEL_R + P.TREAD_GAP
+SLOT = P.FORK_T / 2 + P.FORK_SIDE       # half width of a fork slot
+CAN_END = P.MOTOR_X + P.GM_BACK
+SADDLES = (CAN_END + P.SADDLE_BACK, IN - P.SADDLE_FRONT)
+HOLDS = (SADDLES[0], SADDLES[1] - P.HOLD_BACK)
+CHEEK_Y = P.GM_Y / 2 + P.FIT
+BAT_X, BAT_Y, BAT_Z = P.BAT[0] / 2 + P.FIT, P.BAT[1] / 2 + P.FIT, P.BAT[2] / 2
+RX_X, RX_Y, RX_Z = P.RX[0] / 2 + P.SNUG, P.RX[1] / 2 + P.SNUG, P.RX[2] / 2
+ESC_X, ESC_Y, ESC_Z = P.ESC[1] / 2 + P.SNUG, P.ESC[0] / 2 + P.SNUG, P.ESC[2] / 2   # board turned 90 deg
+FIN = P.RIB / 2                         # half a rib
 
 
+# --- tub ----------------------------------------------------------------------------------------------------------
 def _boss(x):
-    return stadium_x(P.Y_FRONT - 4.0, P.BOSS_Y, P.BOSS_Z, P.BOSS_R, x - P.BOSS_W / 2, x + P.BOSS_W / 2)
-
-
-def _boss_core(x):
-    """What stays solid inside a hollow boss: the fork slot cheeks and the clamp bolt's column."""
-    cheek = P.FORK_T / 2 + P.FORK_SIDE + P.WALL
-    return box(x - cheek, x + cheek, 0, P.BOSS_Y + P.BOSS_R, 0, P.Z_DECK + 9).fuse(
-        cyl_x(3.4, x - P.BOSS_W / 2, x + P.BOSS_W / 2, P.BOSS_Y, P.BOSS_Z))
+    return stadium_x(P.BOSS_ROOT_Y, P.BOSS_Y, P.BOSS_Z, P.BOSS_R, *span(x, P.BOSS_W))
 
 
 def _half_shell():
@@ -27,93 +31,139 @@ def _half_shell():
     cap = stadium_x(P.CAP_Y0 + P.BOSS_R, P.BOSS_Y, P.BOSS_Z, P.BOSS_R, P.X_CAP_IN, P.X_CAP)
     s = s.fuse(cap, *[_boss(x) for x in P.FORK_X])
     # the deck lies on the body: no boss or cap stands above the rim inside the deck's outline
-    s = s.cut(box(-1, P.X_WELL + 0.2, P.Y_REAR - 9, P.Y_FRONT + 0.2, P.Z_RIM, 99))
-    outer_edge = [e for e in s.clean().edges() if abs(e.center().X - P.X_CAP) < 1e-3]
-    return s.clean().fillet(1.2, outer_edge)
+    s = s.cut(box(-1, P.X_CAP_IN, -P.FAR, P.Y_FRONT + P.RIM_STEP, P.Z_RIM, P.FAR)).clean()
+    return s.fillet(P.CAP_EDGE_R, [e for e in s.edges() if abs(e.center().X - P.X_CAP) < P.MERGE])
+
+
+def _side_cuts(sx):
+    """Wheel pocket, open-top shaft slot and the fork slots of one side."""
+    out = [box(sx * P.X_WELL, sx * P.X_CAP_IN, WELL_Y0, WELL_Y1, 0, P.FAR),
+           cyl_x(P.SHAFT_SLOT_R, sx * (IN - 1), sx * (P.X_WELL + 1), P.AXLE_Y, P.AXLE_Z),
+           box(sx * (IN - 1), sx * (P.X_WELL + 1), *span(P.AXLE_Y, 2 * P.SHAFT_SLOT_R), P.AXLE_Z, P.FAR)]
+    for x in P.FORK_X:
+        out.append(box(*span(sx * x, 2 * SLOT), P.Y_FRONT + P.SLOT_BACK, P.FAR, 0, P.FORK_SLOT_ROOF))
+    return out
+
+
+def _motor_saddle(sx):
+    seat = P.AXLE_Z - P.GM_Z / 2 - P.TOUCH
+    out = []
+    for x in SADDLES:
+        xs = sx * x, sx * (x + P.SADDLE_W)
+        out.append(box(*xs, *span(P.AXLE_Y, 2 * (CHEEK_Y + P.RIB)), P.Z_IN, seat))
+        out += [box(*xs, P.AXLE_Y + s * CHEEK_Y, P.AXLE_Y + s * (CHEEK_Y + P.RIB), P.Z_IN, P.AXLE_Z + P.SADDLE_WALL_H)
+                for s in SIDES]
+    out.append(box(sx * (CAN_END - P.SNUG), sx * (CAN_END - P.SNUG - P.RIB), P.AXLE_Y + P.STOP_IN, P.AXLE_Y + CHEEK_Y,
+                   P.Z_IN, P.AXLE_Z + P.STOP_H))
+    return out
+
+
+def _battery_ribs(sx):
+    front, rear = P.Y_FRONT - P.WALL, P.BAT_AT[1] - BAT_Y
+    length, rise = P.BAT_RIB
+    return [box(sx * BAT_X, sx * (BAT_X + P.RIB), front - length, front + P.MERGE, P.Z_IN, P.BAT_AT[2] + rise),
+            box(*[sx * x for x in P.BAT_BACK_X], rear, rear - P.RIB, P.Z_IN, P.BAT_AT[2])]
+
+
+def _deck_posts(sx):
+    """Square posts under the deck screws, grown into the side wall and the front or rear one."""
+    out = []
+    for x, y in P.DECK_SCREWS:
+        wall = P.Y_FRONT - P.WALL if y > 0 else P.Y_REAR + P.WALL
+        toward = 1 if y > 0 else -1
+        out.append(box(sx * (x - P.DECK_POST), sx * (IN + P.MERGE), y - toward * P.DECK_POST, wall + toward * P.MERGE, P.Z_IN, P.Z_RIM))
+    return out
+
+
+def _switch_post(sx):
+    x0, x1, depth, half = P.SWITCH_POST
+    return box(sx * x0, sx * x1, P.Y_REAR + P.MERGE, P.Y_REAR + depth, P.Z_IN, P.SWITCH_Z + half)
+
+
+def _esc_tray():
+    """Low ribs round the weapon speed controller."""
+    ex, ey, _ = P.ESC_AT
+    top = P.Z_IN + P.ESC_TRAY_H
+    y0, y1 = (ey + y for y in P.ESC_SIDE_Y)
+    out = [box(ex + a * ESC_X, ex + a * (ESC_X + P.RIB), y0, y1, P.Z_IN, top) for a in SIDES]
+    return out + [box(*span(ex - a * P.ESC_END_X, P.RIB), ey + a * ESC_Y, ey + a * (ESC_Y + P.RIB), P.Z_IN, top) for a in SIDES]
+
+
+def _switch_hole():
+    width, height = P.SWITCH_BODY
+    s = box(*span(0, width), -P.FAR, P.Y_REAR + P.WALL + P.SWITCH_POST[2], *span(P.SWITCH_Z, height))
+    return s.fillet(P.ROUND, s.edges().filter_by(bd.Axis.Y))
 
 
 def tub():
     s = _half_shell()
     s = s.fuse(mirrored(s)).clean()
-    cuts = [box(-IN, IN, P.Y_REAR + P.WALL, P.Y_FRONT - P.WALL, P.Z_IN, P.Z_RIM + 1)]
-    keep = []
-    for sx in (1, -1):
-        cuts.append(box(sx * P.X_WELL, sx * P.X_CAP_IN, WELL_Y0, WELL_Y1, 0, P.Z_DECK + 9))
-        # the gearmotor and its wheel drop in together through this slot
-        cuts.append(cyl_x(2.0, sx * (IN - 1), sx * (P.X_WELL + 1), P.AXLE_Y, P.AXLE_Z))
-        cuts.append(box(sx * (IN - 1), sx * (P.X_WELL + 1), P.AXLE_Y - 2.0, P.AXLE_Y + 2.0, P.AXLE_Z, P.Z_RIM + 1))
-        for fx in P.FORK_X:
-            x = sx * fx
-            hollow = stadium_x(P.Y_FRONT - P.WALL - 0.5, P.BOSS_Y, P.BOSS_Z, P.BOSS_R - P.WALL,
-                               x - P.BOSS_W / 2 + P.WALL, x + P.BOSS_W / 2 - P.WALL)
-            hollow = hollow.cut(_boss_core(x), box(-99, 99, 0, 99, P.Z_RIM - P.WALL, 99))
-            cuts += list(hollow.solids()) if hasattr(hollow, "solids") else [q for h in hollow for q in h.solids()]
-            w = P.FORK_T / 2 + P.FORK_SIDE
-            cuts.append(box(x - w, x + w, P.Y_FRONT + 0.4, 99, 0, P.FORK_SLOT_ROOF))
-            # nut on the outer side face, bolt head on the inner one, both seated on a flat of the boss
-        # deck screw posts, gearmotor saddle and stops
-        keep += [cyl(2.7, P.Z_RIM - P.Z_IN, (sx * x, y, P.Z_IN), (0, 0, 1)) for x, y in P.DECK_SCREWS]
-        gy, gz = P.GM_Y / 2 + P.FIT, P.AXLE_Z - P.GM_Z / 2
-        back = P.MOTOR_X + P.GM_BACK
-        for x in (back + 5.0, IN - 2.4):
-            keep.append(box(sx * x, sx * (x + 2.0), P.AXLE_Y - gy - P.WALL, P.AXLE_Y + gy + P.WALL, P.Z_IN, gz - 0.1))
-            keep += [box(sx * x, sx * (x + 2.0), P.AXLE_Y + s_ * gy, P.AXLE_Y + s_ * (gy + 1.2), P.Z_IN, P.AXLE_Z + 4.0)
-                     for s_ in (1, -1)]
-        keep.append(box(sx * (back - 0.2), sx * (back - 1.6), P.AXLE_Y + 2.5, P.AXLE_Y + gy, P.Z_IN, P.AXLE_Z + 3.0))
-        # battery side ribs, switch ear posts
-        keep.append(box(sx * (P.BAT[0] / 2 + P.FIT), sx * (P.BAT[0] / 2 + P.FIT + 1.2), P.Y_FRONT - P.WALL - 6.0,
-                        P.Y_FRONT - 1.0, P.Z_IN, P.BAT_AT[2] + 2.0))
-        keep.append(box(sx * 11.0, sx * 16.0, P.BAT_AT[1] - P.BAT[1] / 2 - P.FIT, P.BAT_AT[1] - P.BAT[1] / 2 - P.FIT - 1.2,
-                        P.Z_IN, P.BAT_AT[2]))
-        keep.append(box(sx * 5.8, sx * 10.0, P.Y_REAR + 0.1, P.Y_REAR + 6.2, P.Z_IN, P.SWITCH_Z + 3.4))
-    s = s.cut(*cuts)
-    s = s.fuse(*keep)
-    # weapon ESC tray: low ribs round the board
-    (ex, ey, _), (el, ew, _) = P.ESC_AT, P.ESC
-    hx, hy, top = ew / 2 + P.FIT, el / 2 + P.FIT, P.Z_IN + 3.5
-    s = s.fuse(*[box(ex + a * hx, ex + a * (hx + 1.2), ey - 2, ey + 8, P.Z_IN, top) for a in (1, -1)],
-               box(ex - 5.6, ex - 4.4, ey - hy, ey - hy - 1.2, P.Z_IN, top))
-    # switch: body hole and a shallow seat for its flange, from the rear
-    s = s.cut(box(-5.55, 5.55, P.Y_REAR - 1, P.Y_REAR + 7, P.SWITCH_Z - 3.15, P.SWITCH_Z + 3.15),
-              box(-10.2, 10.2, P.Y_REAR - 1, P.Y_REAR + 0.55, P.SWITCH_Z - 3.15, P.SWITCH_Z + 3.15))
-    return one(s)
+    bay = box(-IN, IN, P.Y_REAR + P.WALL, P.Y_FRONT - P.WALL, P.Z_IN, P.FAR)
+    s = s.cut(bay, *[c for sx in SIDES for c in _side_cuts(sx)])
+    keep = _esc_tray()
+    for sx in SIDES:
+        keep += [*_deck_posts(sx), *_motor_saddle(sx), *_battery_ribs(sx), _switch_post(sx)]
+    # the deck screws' pilot holes run right through the posts, so they have no blind end
+    pilots = [cyl(P.PILOT_R, P.Z_RIM, (sx * x, y, 0), (0, 0, 1)) for sx in SIDES for x, y in P.DECK_SCREWS]
+    return one(s.fuse(*keep).cut(_switch_hole(), *pilots))
+
+
+# --- deck ---------------------------------------------------------------------------------------------------------
+def _servo_box():
+    s = box(P.BOX_X0, P.BOX_X1, P.BOX_Y0, P.BOX_Y1, P.Z_DECK - P.MERGE, P.BOX_Z1)
+    s = s.fillet(P.BOX_CORNER_R, s.edges().filter_by(bd.Axis.Z))
+    return s.fillet(P.BOX_TOP_R, s.faces().sort_by(bd.Axis.Z)[-1].edges())
+
+
+def _round_bar(*bounds):
+    """Pocket tool along x with its long edges rounded."""
+    s = box(*bounds)
+    return s.fillet(P.ROUND, s.edges().filter_by(bd.Axis.X))
+
+
+def _servo_cuts():
+    """Pocket for body and ears from the left, room for the leads behind and below, down through the deck."""
+    w, sy, sz = P.BOX_WALL, P.SERVO_Y, P.PIVOT_Z
+    back = P.EAR_X + P.EAR_T / 2
+    gap = 2 * P.SERVO_FIT
+    body_y, body_z = span(sy, P.SERVO_L + gap), span(sz, P.SERVO_W + gap)
+    under_x = P.BOX_X0 + w, P.BOX_X1 - w
+    low, high = body_y[0] + P.SERVO_LEDGE, body_y[1] - P.SERVO_LEDGE
+    y0, y1, z0, z1 = P.LEAD_HOLE
+    return [box(back + P.EAR_BOSS, under_x[1], P.BOX_Y0 + w, P.BOX_Y1 - w, P.Z_DECK, P.BOX_Z1 - w),
+            box(*under_x, low, high, P.Z_DECK, sz),
+            box(*under_x, low, P.BAT_AT[1] - P.BAT[1] / 2, P.Z_RIM - 1, P.Z_DECK + 1),
+            box(P.BOX_X0 - 1, under_x[0] + 1, y0, y1, z0, z1),
+            _round_bar(P.BOX_X0 - 1, under_x[1] - P.SERVO_WALL, *body_y, *body_z),
+            _round_bar(P.BOX_X0 - 1, back, *span(sy, P.EAR_L + 2 * P.EAR_END), *body_z)]
+
+
+def _hold_downs():
+    """Ribs under the deck: gearmotors, pack, both boards."""
+    top = P.Z_RIM + P.MERGE
+    motor, pack = P.AXLE_Z + P.GM_Z / 2 + P.TOUCH, P.BAT_AT[2] + BAT_Z + P.TOUCH
+    rx_y, rx_z = P.RX_AT[1:]
+    out = []
+    for a in SIDES:
+        out += [box(a * x, a * (x + P.SADDLE_W), *span(P.AXLE_Y, P.MOTOR_HOLD_L), motor, top) for x in HOLDS]
+        out.append(box(*[a * x for x in P.BAT_HOLD_X], *[P.BAT_AT[1] + y for y in P.BAT_HOLD_Y], pack, top))
+        out.append(box(*[a * x for x in P.RX_HOLD_X], *[rx_y + y for y in P.RX_HOLD_Y], rx_z + RX_Z + P.SNUG, top))
+        out.append(box(a * RX_X, a * (RX_X + P.RIB), *span(rx_y, P.RX_SIDE_L), rx_z - 1, top))
+        out.append(box(*[a * x for x in P.RX_STOP_X], rx_y - RX_Y, rx_y - RX_Y - P.RIB, rx_z - 1, top))
+    ex, ey, ez = P.ESC_AT
+    w, y0, y1 = P.ESC_HOLD
+    out.append(box(*span(ex, w), ey + y0, ey + y1, ez + ESC_Z + P.SNUG, top))
+    return out
 
 
 def deck():
     """Deck plate, servo box open to the left for the servo, idler boss for the right arm plate."""
-    x = P.X_WELL
-    s = box(-x, x, P.Y_REAR, P.Y_FRONT, P.Z_RIM, P.Z_DECK)
-    shell = box(P.BOX_X0, P.BOX_X1, P.BOX_Y0, P.BOX_Y1, P.Z_DECK - 0.5, P.BOX_Z1)
-    shell = shell.fillet(2.0, [e for e in shell.edges().filter_by(bd.Axis.Z)])
-    shell = shell.fillet(1.2, shell.faces().sort_by(bd.Axis.Z)[-1].edges())
-    s = s.fuse(shell)
-    w = P.BOX_WALL
-    sy, sz = P.SERVO_Y, P.PIVOT_Z
-    ly, lz = P.SERVO_L / 2 + P.FIT, P.SERVO_W / 2 + P.FIT
-    ear_back = P.EAR_X + P.EAR_T / 2
-    # inside of the box behind the servo ears, down through the deck for the leads
-    cavity = box(ear_back + 7.5, P.BOX_X1 - w, P.BOX_Y0 + w, P.BOX_Y1 - w, P.Z_DECK, P.BOX_Z1 - w)
-    under = box(P.BOX_X0 + w, P.BOX_X1 - w, sy - ly + 1.5, sy + ly - 1.5, P.Z_DECK, sz)
-    leads = box(P.BOX_X0 + w, P.BOX_X1 - w, sy - ly + 1.5, P.BAT_AT[1] - P.BAT[1] / 2, P.Z_RIM - 1, P.Z_DECK + 1)
-    y0, y1, z0, z1 = P.LEAD_HOLE
-    s = s.cut(cavity, under, leads, box(P.BOX_X0 - 1, P.BOX_X0 + w + 1, y0, y1, z0, z1))
-    # servo body from the left, its ears against the box's front bosses
-    s = s.cut(box(P.BOX_X0 - 1, P.BOX_X1 - w - 3.0, sy - ly, sy + ly, sz - lz, sz + lz),
-              box(P.BOX_X0 - 1, ear_back, sy - P.EAR_L / 2 - P.FIT, sy + P.EAR_L / 2 + P.FIT, sz - lz, sz + lz))
-    idler = cyl_x(3.6, P.SERVO_X + P.SERVO_H / 2 * -1 + P.SERVO_H + 0.4, P.ARM_IN - 0.4, P.PIVOT_Y, sz)
-    s = s.fuse(idler).cut(cyl_x(P.PIN_R - 0.03, P.BOX_X1 - w - 3, P.ARM_IN + 1, P.PIVOT_Y, sz))
-    # ribs that hold the gearmotors and the battery down
-    ribs = []
-    for sx in (1, -1):
-        for mx in (P.MOTOR_X + P.GM_BACK + 5.0, IN - 2.4):
-            ribs.append(box(sx * mx, sx * (mx + 2.0), P.AXLE_Y - 4.0, P.AXLE_Y + 4.0, P.AXLE_Z + P.GM_Z / 2 + 0.1,
-                            P.Z_RIM + 0.1))
-        ribs.append(box(sx * 14.6, sx * 16.0, P.BAT_AT[1] + 1.0, P.BAT_AT[1] + 7.0, P.BAT_AT[2] + P.BAT[2] / 2 + 0.2,
-                        P.Z_RIM + 0.1))
-        ribs.append(box(sx * (IN + 0.1), sx * P.X_WELL, P.AXLE_Y - 1.8, P.AXLE_Y + 1.8, P.AXLE_Z + 2.2, P.Z_RIM + 0.1))
-    ex, ey, ez = P.ESC_AT
-    ribs.append(box(ex - 0.8, ex + 0.8, ey + 1.0, ey + 6.0, ez + P.ESC[2] / 2 + 0.2, P.Z_RIM + 0.1))
-    rx_top = P.RX_AT[2] + P.RX[2] / 2
-    ribs += [box(a * 9.6, a * 11.0, P.RX_AT[1] - 6.0, P.RX_AT[1] - 2.0, rx_top + 0.2, P.Z_RIM + 0.1) for a in (1, -1)]
-    ribs += [box(a * 11.9, a * 13.1, P.RX_AT[1] - 1.2, P.RX_AT[1] + 1.2, P.RX_AT[2] - 1.0, P.Z_RIM + 0.1) for a in (1, -1)]
-    return one(s.fuse(*ribs))
+    s = box(-P.X_WELL, P.X_WELL, P.Y_REAR, P.Y_FRONT, P.Z_RIM, P.Z_DECK)
+    s = one(s.fuse(_servo_box()))
+    foot = [e for e in s.edges() if abs(e.center().Z - P.Z_DECK) < EPS and abs(e.center().X) < P.X_WELL - 1
+            and P.Y_REAR + 1 < e.center().Y < P.Y_FRONT - EPS]
+    s = s.fillet(P.ROUND, foot).cut(*_servo_cuts())
+    at = P.PIVOT_Y, P.PIVOT_Z
+    s = s.fuse(cyl_x(P.IDLER_R, P.BOX_X1 - P.BOX_WALL - P.PIN_DEPTH, P.ARM_IN - P.SLOT_BACK, *at))
+    s = s.cut(cyl_x(P.PIN_R - P.PIN_PRESS, 0, P.FAR, *at))
+    return one(s.fuse(*_hold_downs()))

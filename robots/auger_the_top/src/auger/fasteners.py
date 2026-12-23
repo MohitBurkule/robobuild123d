@@ -22,6 +22,7 @@ class Screw:
     kind: str = "tapped"      # "tapped" plastic, or "through" when a nut / motor supplies the thread
     head: str = "button"
     tool: str = "hex1.3"
+    reason: str = ""
     drill_into: bool = True   # False: the threaded part is bought with its thread
 
 
@@ -38,10 +39,13 @@ def table():
                              ("tub", f"fork_{s}{n}"), f"nut_{s}{n}", P.BOSS_W, "through", drill_into=False))
         for n, (r, h) in enumerate(P.HEAD_SCREWS):
             out.append(Screw(f"f_head_{s}{n}", "M2x8", (sx * (P.ARM_IN + P.ARM_T), P.PIVOT_Y + r, P.PIVOT_Z + h), (-sx, 0, 0),
-                             (f"arm_{s}",), "head", P.ARM_T))
-        out.append(Screw(f"f_sw_{s}", "M2x6", (sx * 7.5, P.Y_REAR, P.SWITCH_Z), (0, 1, 0), ("switch",), "tub", 0.5))
+                             (f"arm_{s}",), "head",
+                             P.ARM_T - P.HEAD_SEAT))
+        out.append(Screw(f"f_sw_{s}", "M2x5", (sx * P.SWITCH_SCREW_X, P.Y_REAR - P.SWITCH_FLANGE, P.SWITCH_Z), (0, 1, 0), ("switch",), "tub",
+                         P.SWITCH_FLANGE))
         out.append(Screw(f"f_servo_{s}", "M2x8", (P.EAR_X - P.EAR_T / 2, P.SERVO_Y + sx * P.EAR_PITCH / 2, P.PIVOT_Z),
-                         (1, 0, 0), ("servo",), "deck", P.EAR_T))
+                         (1, 0, 0), ("servo",), "deck", P.EAR_T,
+                         reason="Servo hangs in its ears: these screws only stop it sliding out, the pocket walls carry the arm torque"))
     for n, d in enumerate(P.HORN_SCREWS):
         at = (-(P.ARM_IN + P.ARM_T), P.PIVOT_Y + d * P.HORN_DIR[0], P.PIVOT_Z + d * P.HORN_DIR[1])
         out.append(Screw(f"f_horn_{n}", "M2x6", at, (1, 0, 0), ("arm_l",), "horn", P.ARM_T))
@@ -66,5 +70,6 @@ def records():
     out = []
     for s in table():
         _, rec = hole(blank, at=s.at, axis=s.dir, fastener=s.size, head=s.head, into=s.kind, grip=s.grip)
-        out.append(rec.to_spec(s.id, through=list(s.through), threads_into=s.into, tool=s.tool, removable=True))
+        out.append(rec.to_spec(s.id, through=list(s.through), threads_into=s.into, tool=s.tool, removable=True,
+                               **({"reason": s.reason} if s.reason else {})))
     return out
