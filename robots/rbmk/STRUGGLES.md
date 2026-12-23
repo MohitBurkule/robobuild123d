@@ -17,7 +17,10 @@ The kit draft (pentagon box, two wheels) was thrown away: `gen_spec.py` and `tub
 
 - Eyeballed sizes were up to 20 % off, because the photos are taken 164-300 mm away. Landmarks in three photos, one shared robot and
   a pinhole camera each settled the sizes in one go. Overlay the CAD with `pose/landmark_fit.py --score` after each change.
-- The bars spin freely, so they sit at different angles in each photo. No single rest pose can match all three outlines.
-- Known differences from the photos: bar 1.5 mm higher (catalogue BE1806 is taller than the motor in the photos), wings 3.6 mm
-  wider (the motor screw heads must stay clear of the floor), motors 2.5 mm further out (bell clearance to the sloped wall).
+- The bars spin freely, so they sit at different angles in each photo. `gen_spec.py` writes `spec_aws74.json` and `spec_aws76.json`,
+  the same robot with the bars turned; `spec.json` parks them close to photo aws71 (within 1 deg right, 7 deg left).
+- The first solve left the motor height open (rms 8.1 to 9.0 px between 18 and 21 mm) and came out 7 % too small. Fixing the height to
+  the known motor, and adding what must fit (bell clear of the wall, screw heads off the floor), gave sizes that can be built.
+- Still different from the photos: wing fold 14.5 deg, where the photos alone say 12-14 (screw-head ground clearance).
+- The outer roller plates are taken as black anodised aluminium; the photos do not settle steel or aluminium.
 - Edge-by-edge fillets on the tub gave open shells. Filleting the cavity outline in 2D and extruding it is fast and valid.

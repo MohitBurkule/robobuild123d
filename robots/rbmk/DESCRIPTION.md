@@ -1,8 +1,9 @@
 # RBMK: full reference description (rebuild-from-text)
 
 > **Measured sizes win over this text.** The numbers below were read off one photo by eye. The camera solve in
-> `pose/landmark_fit.py` (all three photos, 8 px rms of 1300) replaces them: box 53 wide at the floor and 46 at the lid, 53 long,
-> 13.6 high with sloped side walls; wings folded 14 deg; T-bars 59.4 long, 22 across the T; rear plate upright, 28.7 high.
+> `pose/landmark_fit.py` (all three photos plus the known BE1806 motor, 10 px rms of 1300) replaces them: box 53 wide at the floor
+> and 50 at the lid, 57 long, 16 high with sloped side walls; wings folded 14.5 deg; T-bars 65.5 long, 23 across the T; rear plate
+> upright, 30.6 high.
 > The user confirmed the blue rollers are passive and there are no drive wheels. aws76 is taken from the robot's front right
 > (azimuth 39, elevation 23), not front left.
 
