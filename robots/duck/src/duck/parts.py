@@ -37,13 +37,11 @@ def rod(x, yz, direction, r, length, back=0.0):
     return bd.Plane(origin=o, z_dir=d) * bd.Cylinder(r, length + back, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
 
 
-def blind(x, yz, direction, depth):
-    """Insert bore with a drill-point bottom, so the blind end is no notch."""
-    r = P.BORE_D / 2
-    flat = P.HOLD_CLEAR
-    end = depth + (r - flat) * math.tan(P.DRILL_TIP)
-    outline = bd.Polyline((0, 0, -1), (r, 0, -1), (r, 0, depth), (flat, 0, end), (0, 0, end), close=True)
-    return bd.Plane(origin=(x, *yz), z_dir=direction) * bd.revolve(bd.make_face(outline), bd.Axis.Z)
+def blind(x, yz, depth):
+    """Insert bore into a deck boss, its blind end rounded so that it is no notch."""
+    bore = bd.Cylinder(P.BORE_D / 2, depth + 1, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
+    return bd.Plane(origin=(x, *yz), z_dir=P.INTO_DECK) * bd.Pos(0, 0, -1) * bore
 
 
 def x_rod(x0, x1, yz, r):
@@ -64,6 +62,17 @@ def under_deck(part):
 def nose_screws():
     """(x, (y, z) on the wedge plate's top) of the row of eight."""
     return [((i - (P.N_NOSE - 1) / 2) * P.NOSE_PITCH, P.wedge(P.NOSE_SCREW_D)) for i in range(P.N_NOSE)]
+
+
+def fork_screws():
+    """Three of the nine evenly spread holes carry a screw (photo AWS71)."""
+    return [(x * P.FORK_SPAN / 2, P.wedge(P.NOSE_SCREW_D)) for x in (-1, 0, 1)]
+
+
+def fork_holes():
+    """The six countersunk holes left open."""
+    n = P.FORK_HOLES - 1
+    return [((i / n - 0.5) * P.FORK_SPAN, P.wedge(P.NOSE_SCREW_D)) for i in range(n) if i % (n // 2)]
 
 
 def deck_screws():
@@ -184,20 +193,23 @@ def switch_seat():
     return here * pad, here * window
 
 
-def tub():
+def tub(front=nose_screws):
     t = shell() + nose_ledge()
     t += servo_post(P.POST_D[0], P.POST_D[0] + P.POST_T, P.POST_DROP[0]) + servo_post(P.POST_D[1], P.POST_D[1] - P.POST_T_REAR, P.POST_DROP[1])
-    in_pocket = P.WHEEL_Y - P.MOTOR_W / 2         # the square gearbox needs its two rear corners sharp
-    t = soften(t, P.FIL, lambda p: p.Y > in_pocket or abs(p.X) < P.MOTOR_X - P.MOTOR_BACK) + cradles() + idler_post()
+    # the square gearbox stands in two of the rear corners: smaller radius there, floor edge left sharp
+    def in_pocket(p):
+        return p.Y < P.WHEEL_Y - P.MOTOR_W / 2 and abs(p.X) > P.MOTOR_X - P.MOTOR_BACK
+    t = soften(t, P.POCKET_FIL, lambda p: in_pocket(p) and p.Z > P.FLOOR_Z + 1)
+    t = soften(t, P.FIL, lambda p: not in_pocket(p)) + cradles() + idler_post()
     slot_r, well_in = P.SHAFT_D / 2 + P.SHAFT_CLEAR, P.WELL_X - P.RIB
     t -= both(x_rod(well_in - 1, P.WELL_X + 1, (P.WHEEL_Y, P.AXLE_Z), slot_r)
               + box(well_in - 1, P.WELL_X + 1, P.WHEEL_Y - slot_r, P.WHEEL_Y + slot_r, P.AXLE_Z, P.TALL))
     for yz in servo_screws():
         t -= x_rod(P.POST_X - P.POST_BORE, P.POST_X + 1, yz, P.TAP_D / 2)
-    for x, yz in nose_screws():
+    for x, yz in front():
         t -= rod(x, yz, P.WEDGE_IN, P.BORE_D / 2, P.TALL)
     for x, u in deck_screws() + cover_screws():
-        t -= blind(x, P.slope(u, -P.DECK_T), P.INTO_DECK, P.INSERT_L + P.SCREW_ROOM)
+        t -= blind(x, P.slope(u, -P.DECK_T), P.INSERT_L + P.SCREW_ROOM)
     pad, window = switch_seat()
     t += fence(0, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + fence(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.FENCE_ESC)
     return t + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.FENCE_SW) + pad - window
@@ -284,7 +296,7 @@ def ink(name):
 INKS = ("rim", "sky", "head", "bill", "eyes")
 
 
-def panel():
+def panel(inks=INKS):
     p = prism(slab(P.PANEL_U0, P.HINGE_U + P.PANEL_TAIL, P.PANEL_V0, P.PANEL_V1), -P.PANEL_W / 2, P.PANEL_W / 2)
     axis = (P.HINGE_Y, P.HINGE_Z)
     behind = prism(slab(P.HINGE_U, P.HINGE_U + P.TALL, -P.TALL, P.TALL), -BIG / 2, BIG / 2)
@@ -292,7 +304,7 @@ def panel():
     p -= x_rod(-BIG / 2, BIG / 2, axis, P.SERVO_CLEAR_R)
     for x, u in panel_screws(1) + panel_screws(-1):
         p -= rod(x, P.slope(u, P.PANEL_V1), P.INTO_DECK, P.CLEAR_D / 2, P.TALL, back=1)
-    for n in INKS:
+    for n in inks:
         p -= _ink(_shapes()[n])
     return p
 
@@ -308,7 +320,7 @@ def arm(side):
     a += prism(slab(bu0, bu1, v0, P.PANEL_V0), x0, x0 + P.ARM_BLOCK_W)
     a = soften(a, P.FIL)
     for x, u in panel_screws(1):
-        a -= blind(x, P.slope(u, P.PANEL_V0), P.INTO_DECK, P.INSERT_L + P.HOLD_CLEAR)
+        a -= blind(x, P.slope(u, P.PANEL_V0), P.INSERT_L + P.SCREW_TIP)
     if side < 0:
         a -= x_rod(x0 - 1, x1 + 1, axis, P.IDLER_D / 2 - P.SHAFT_FIT)
         a = bd.mirror(a, bd.Plane.YZ)
@@ -337,6 +349,34 @@ def hook(side):
 
 
 # --------------------------------------------------------------------------------------------- wedge plate and lip
+def csk_holes(p, holes):
+    """Clearance holes with a countersink in a plate on the nose."""
+    r0, r1, over = P.CSK_SEAT_D / 2, P.CLEAR_D / 2, P.CSK_OVER
+    cone = bd.Pos(0, 0, -over) * bd.Cone(r0 + over, r1, r0 - r1 + over, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    for x, yz in holes:
+        p -= rod(x, yz, P.WEDGE_IN, r1, P.TALL, back=1)
+        p -= bd.Plane(origin=(x, *yz), z_dir=P.WEDGE_IN) * cone
+    return p
+
+
+def fork_bar():
+    """Printed bar with three tines that takes the place of wedge plate and lip (photo AWS71)."""
+    w, t = P.wedge, P.WEDGE_T + P.LIP_T
+    bar, half, y0 = P.FORK_BAR, P.HALF_W, P.NOSE_Y + P.BUTT
+    root, end = P.FORK_ROOT_W, P.FORK_TIP_W
+    plan = bd.Pos(0, y0 + bar / 2) * bd.Rectangle(2 * half, bar)
+    y1, y2 = y0 + bar - P.FUSE, P.NOSE_Y + P.FORK_L
+    for x in (-half + root / 2, 0, half - root / 2):
+        plan += bd.make_face(bd.Polyline((x - root / 2, y1), (x + root / 2, y1), (x + end / 2, y2), (x - end / 2, y2), close=True))
+    inner = [v for v in plan.vertices() if math.isclose(v.Y, y0 + bar) and abs(v.X) < half - 1]
+    solid = bd.extrude(bd.fillet(inner, P.FORK_FIL), amount=P.TALL / 2)
+    tip = P.LIP_GROUND + P.FORK_TIP_T
+    heel = y0 + bar + P.FORK_FIL
+    side = [w(-t), w(bar), (y2, tip), (y2, P.LIP_GROUND), (heel, P.LIP_GROUND + 1), (heel - 1, w(bar, -t)[1]), w(bar, -t),
+            w(P.FORK_BEVEL, -t), (y0, w(0, -t)[1] + P.FORK_BEVEL), (y0 - 1, w(0, -t)[1] + P.FORK_BEVEL)]
+    return csk_holes(solid & prism(side, -BIG, BIG), fork_screws() + fork_holes())
+
+
 def wedge_plate():
     w, t = P.wedge, P.WEDGE_T
     run, back = P.WEDGE_RUN - P.WEDGE_BACK, -P.WEDGE_T
@@ -344,12 +384,7 @@ def wedge_plate():
     d1 = P.WEDGE_RUN - P.LIP_BAND - P.SKIRT_BACK
     p += both(prism([w(back, -t / 2), w(d1, -t / 2), (w(d1)[0], P.SKIRT_Z), (w(back)[0], P.SKIRT_Z)], P.HALF_W - P.WALL, P.HALF_W))
     p -= box(-BIG / 2, BIG / 2, P.NOSE_Y - P.TALL, P.NOSE_Y + P.BUTT, -1, BIG)     # butts the tub's nose face
-    r0, r1, over = P.CSK_SEAT_D / 2, P.CLEAR_D / 2, P.CSK_OVER
-    cone = bd.Pos(0, 0, -over) * bd.Cone(r0 + over, r1, r0 - r1 + over, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    for x, yz in nose_screws():
-        p -= rod(x, yz, P.WEDGE_IN, r1, P.TALL, back=1)
-        p -= bd.Plane(origin=(x, *yz), z_dir=P.WEDGE_IN) * cone
-    return p
+    return csk_holes(p, nose_screws())
 
 
 def lip():
@@ -384,7 +419,7 @@ def wheel(side):
 
 # Parts that lie flat in a tilted frame are handed to the spec in that frame (so they print and cut flat).
 TILT = {n: -P.DECK_DEG for n in ("deck", "rear_plate", "panel", "arm_drive", "arm_idler", "idler_pin", "hook_r", "hook_l", *(f"ink_{n}" for n in INKS))}
-TILT |= {"wedge_plate": -P.WEDGE_DEG, "lip": -P.WEDGE_DEG}
+TILT |= {"panel_plain": -P.DECK_DEG, "fork_bar": -P.WEDGE_DEG, "wedge_plate": -P.WEDGE_DEG, "lip": -P.WEDGE_DEG}
 
 
 def local(name):
@@ -397,5 +432,6 @@ PARTS = {
     "arm_drive": lambda: arm(1), "arm_idler": lambda: arm(-1), "idler_pin": idler_pin,
     "hook_r": lambda: hook(1), "hook_l": lambda: hook(-1), "wedge_plate": wedge_plate, "lip": lip,
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
+    "tub_fork": lambda: tub(fork_screws), "panel_plain": lambda: panel(()), "fork_bar": fork_bar,
     **{f"ink_{n}": (lambda n=n: ink(n)) for n in INKS},
 }

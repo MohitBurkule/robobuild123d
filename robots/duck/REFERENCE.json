@@ -21,5 +21,11 @@
   "duck_ling_.aws72.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
   "duck_ling_.aws71.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
   "duck_ling_.aws67.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "duck_ling_.aws71.webp": {
+   "spec": "fork/spec.json",
+   "why": "AWS71 shows the three-tine fork bar and plain orange panel fitted instead of the wedge plate"
+  }
  }
 }

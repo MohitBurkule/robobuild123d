@@ -125,7 +125,7 @@
     0.0
    ],
    "color": "#f1f0ec",
-   "label": "fixed white plate behind the hinge seam",
+   "label": "fixed plate behind the hinge seam",
    "print_orientation": "+z"
   },
   {
@@ -254,7 +254,7 @@
     0.0
    ],
    "color": "#f1f0ec",
-   "label": "white flipper panel with the duck drawing, hinged on the servo axis",
+   "label": "flipper panel, hinged on the servo axis",
    "actuated_by": "servo",
    "weapon": {
     "kind": "flipper",
@@ -505,7 +505,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    24.9,
+    24.8,
     -50.5,
     15.0
    ],
@@ -563,7 +563,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -24.9,
+    -24.8,
     -50.5,
     15.0
    ],
@@ -904,9 +904,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -7.7,
-    -55.8176,
-    27.7351
+    -7.6,
+    -55.0897,
+    27.5604
    ],
    "rot": [
     -13.5,
@@ -921,9 +921,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    7.7,
-    -55.8176,
-    27.7351
+    7.6,
+    -55.0897,
+    27.5604
    ],
    "rot": [
     -13.5,
@@ -1562,9 +1562,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -7.7,
-    -54.3236,
-    33.9583
+    -7.6,
+    -53.5957,
+    33.7836
    ],
    "dir": [
     0.0,
@@ -1597,9 +1597,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    7.7,
-    -54.3236,
-    33.9583
+    7.6,
+    -53.5957,
+    33.7836
    ],
    "dir": [
     0.0,

@@ -1,4 +1,7 @@
-"""Write robots/duck/spec.json from src/duck/params.py. Run from the repo root: python robots/duck/make_spec.py
+"""Write robots/duck/spec.json from src/duck/params.py. Run from the repo root: python robots/duck/make_spec.py [fork]
+
+Two loadouts share everything but the front: the wedge plate of photos AWS67 / AWS72 (spec.json) and the three-tine fork bar
+of photo AWS71 (`fork`, writes fork/spec.json).
 
 Made parts are built in world coordinates at rest, so they sit at the origin; moving ones carry a joint.
 """
@@ -15,7 +18,12 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 from duck import params as P  # noqa: E402
 from duck import parts as G  # noqa: E402
 
+FORK = "fork" in sys.argv[1:]
+OUT = os.path.join(HERE, "fork") if FORK else HERE
+UP = "../" if FORK else ""
 BLACK, WHITE, CORAL, SILVER = "#1d2023", "#f1f0ec", "#ee7f5f", "#c9cdd3"
+ORANGE, PALE_ORANGE, BLUE = "#f26a35", "#ef8a68", "#26309a"
+PANEL, REAR = (ORANGE, PALE_ORANGE) if FORK else (WHITE, WHITE)
 INK_COLORS = {"rim": "#17181b", "sky": "#27a3c2", "head": "#fbfbf8", "bill": "#e4513c", "eyes": "#17181b"}
 PLASTIC = "abs"
 parts, fasteners, connections, overlaps = [], [], [], []
@@ -37,7 +45,7 @@ def euler(x_axis, z_axis):
 
 def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", part=None, **kw):
     p = {"id": pid, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_duck.py", "params": {"part": part or pid}},
+         "shape": {"type": "model", "file": UP + "src/build_duck.py", "params": {"part": part or pid}},
          "at": [0.0, 0.0, 0.0], "rot": r4([0.0 if "parent" in kw else G.TILT.get(part or pid, 0.0), 0.0, 0.0]), "color": color, "label": label, **kw}
     if process == "fdm":
         p["print_orientation"] = orient
@@ -84,14 +92,17 @@ def deck_pt(x, u, v=0.0):
 
 
 # ------------------------------------------------------------------------------------------------ made parts
-made("tub", "structure", "black printed tub: floor, side walls with rails and rounded rear, wheel wells, cradles", "+z", BLACK)
+made("tub", "structure", "black printed tub: floor, side walls with rails and rounded rear, wheel wells, cradles", "+z", BLACK, part="tub_fork" if FORK else None)
 made("deck", "structure", "black printed sloping deck under the flipper panel, clamps motors and battery", "-z", BLACK)
-made("rear_plate", "armor", "fixed white plate behind the hinge seam", "+z", WHITE)
-made("wedge_plate", "wedge", "coral front wedge plate, row of eight screws", "-z", CORAL)
-made("lip", "wedge", "0.8 mm aluminium strip under the wedge plate, touches the floor", None, SILVER, "aluminium", "laser")
+made("rear_plate", "armor", "fixed plate behind the hinge seam", "+z", REAR)
+if FORK:
+    made("fork_bar", "wedge", "blue printed bar with three tines, three screws", "-z", BLUE)
+else:
+    made("wedge_plate", "wedge", "coral front wedge plate, row of eight screws", "-z", CORAL)
+    made("lip", "wedge", "0.8 mm aluminium strip under the wedge plate, touches the floor", None, SILVER, "aluminium", "laser")
 made("hook_r", "other", "right C hook on its three-screw foot", "+x", BLACK)
 made("hook_l", "other", "left C hook on its three-screw foot", "+x", BLACK)
-made("panel", "weapon", "white flipper panel with the duck drawing, hinged on the servo axis", "+z", WHITE, actuated_by="servo",
+made("panel", "weapon", "flipper panel, hinged on the servo axis", "+z", PANEL, part="panel_plain" if FORK else None, actuated_by="servo",
      weapon={"kind": "flipper", "motor": "servo"},
      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, P.HINGE_Y, P.HINGE_Z]), "min": 0.0,
             "max": P.FLIP_MAX_DEG, "default": 0.0})
@@ -99,7 +110,7 @@ made("arm_drive", "other", "flipper arm on the servo spline", "+x", BLACK, paren
 made("arm_idler", "other", "flipper arm on the idler pin", "-x", BLACK, parent="panel")
 made("idler_pin", "pin", "3 mm steel dowel, idler side of the hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
      retained="press_fit", parent="panel")
-for n in G.INKS:
+for n in () if FORK else G.INKS:
     made(f"ink_{n}", "other", f"duck drawing, {n} colour (multi-colour print)", "+z", INK_COLORS[n], parent="panel", fused_with="panel")
 
 # ---------------------------------------------------------------------------------------------- bought parts
@@ -123,8 +134,9 @@ bought("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.FLOOR_Z + 2.0 + P.SW_
        tool_free=True, marked=True, off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
 
 # ------------------------------------------------------------------------------------------ screws and inserts
-for i, (x, yz) in enumerate(G.nose_screws()):
-    screw(f"bolt_nose{i}", (x, *yz), P.WEDGE_IN, ["wedge_plate", "lip"], f"insert_nose{i}", 6, P.WEDGE_T + P.LIP_T, "csk")
+front = ["fork_bar"] if FORK else ["wedge_plate", "lip"]
+for i, (x, yz) in enumerate(G.fork_screws() if FORK else G.nose_screws()):
+    screw(f"bolt_nose{i}", (x, *yz), P.WEDGE_IN, front, f"insert_nose{i}", 6, P.WEDGE_T + P.LIP_T, "csk")
     insert(f"insert_nose{i}", (x, *P.wedge(P.NOSE_SCREW_D, -P.WEDGE_T - P.LIP_T)), P.WEDGE_IN, "tub")
 for i, (x, u) in enumerate(G.deck_screws()):
     screw(f"bolt_deck{i}", deck_pt(x, u), P.INTO_DECK, ["deck"], f"insert_deck{i}", 6, P.DECK_T)
@@ -167,19 +179,22 @@ wires = [
 ]
 
 photos = [("duck_ling_.aws67", "iso"), ("duck_ling_.aws71", "iso"), ("duck_ling_.aws72", "iso")]
+if FORK:
+    photos = photos[1:2]
 spec = {
-    "name": "duck", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",
+    "name": "duck_fork" if FORK else "duck", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",
     "reference_copy": {"robot": "Duck(ling)", "source": "AWS wiki photos aws67, aws71, aws72"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "claims": [
         {"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
         {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-    "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": v, "approximate": True} for p, v in photos],
+    "reference": [{"image": f"{UP}reference/{p}.webp", "mask": f"{UP}reference/{p}_mask.png", "view": v, "approximate": True} for p, v in photos],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     "teardown": [{"parts": [f"motor_{t}", f"wheel_{t}"], "dir": [0, 0, 1],
                   "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"} for t in "rl"],
-    "notes": "Generated by robots/duck/make_spec.py from src/duck/params.py. Wedge-plate front of AWS67 / AWS72.",
+    "notes": "Generated by robots/duck/make_spec.py from src/duck/params.py. " + ("Fork-bar front of AWS71." if FORK else "Wedge-plate front of AWS67 / AWS72."),
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
+os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)
 print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections")
