@@ -48,11 +48,12 @@ def _rear_wall_plan():
 def _rear_wall_line():
     """Everything below the rear wall's top edge, which falls from the guard to the lid."""
     x1 = P.guard_face_x(P.CORNER_Y) + 1
-    lo, hi = P.lid_top(P.REAR_Y) - P.LID_T, P.GUARD_SIDE[1][1]
+    x_flat = x1 - P.GUARD_T - 2 * PLAN_ROUND     # level with the guard's top over the corner web
+    lo, hi = P.lid_top(P.REAR_Y) - P.LID_T, P.GUARD_SIDE[1][1] + P.SKIN
     front = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
-    flat = bd.extrude(front * poly([(0, 0), (x1, 0), (x1, -hi), (P.REAR_X, -lo), (0, -lo)]), -TOP * 2)
+    flat = bd.extrude(front * poly([(0, 0), (x1, 0), (x1, -hi), (x_flat, -hi), (P.REAR_X, -lo), (0, -lo)]), -TOP * 2)
     hinge = bd.Pos(0, P.REAR_Y, lo)
-    return hinge * bd.Rot(P.lid_slope(P.REAR_Y + P.WALL), 0, 0) * hinge.inverse() * flat
+    return hinge * bd.Rot(P.lid_slope(P.REAR_Y + P.WALL), 0, 0) * hinge.inverse() * flat & box(-TOP, TOP, P.REAR_Y - 1, 0, 0, P.GUARD_SIDE[1][1])
 
 
 def _well_rear_wall():
@@ -83,7 +84,8 @@ def _nose():
 def _nose_cuts():
     base = P.NOSE_TOP - P.NOSE_T
     b = P.BEARING
-    s = cyl_z(P.WELL_R, 0, 0, 0, base) + cyl_z(b["od"] / 2, 0, 0, 0, base + b["w"]) + cyl_z(b["bore"], 0, 0, 0, TOP)
+    well = cyl_z(P.WELL_R, 0, 0, 0, base)
+    s = bd.fillet(well.edges().group_by(bd.Axis.Z)[-1], ROUND) + cyl_z(b["od"] / 2, 0, 0, 0, base + b["w"]) + cyl_z(b["bore"], 0, 0, 0, TOP)
     for x, y in P.mount_holes():
         s += cyl_z(P.M2_CLEAR_R, x, y, 0, TOP)
     half_w, drop = 2.5, 5.0     # slot the three phase leads leave through
@@ -181,25 +183,23 @@ def _belly_plan():
     return bd.offset(bd.offset(plan, ROUND), -ROUND)
 
 
-def _cove(at, r=ROUND):
-    """Quarter-round section in the xz plane, in the corner under the belly: x from `at` outwards, z downwards."""
-    x, z = at
-    face = bd.make_face(bd.Polyline((x, z), (x + r, z))
-                        + bd.RadiusArc((x + r, z), (x, z - r), -r) + bd.Line((x, z - r), (x, z)))
-    return bd.Plane.XZ * face
-
-
 def _guard_coves():
-    """Rounds where the guard drops below the belly: along its inner face, and round its front edge under the flank."""
-    cx, cy, radius = P.guard_circle()
-    inner = radius - P.GUARD_T
-    ring = bd.Pos(cx, cy) * bd.revolve(bd.mirror(_cove((-inner, P.BELLY_Z)), about=bd.Plane.YZ), bd.Axis.Z)
-    ring &= box(0, TOP, P.REAR_Y, P.GUARD_Y0, 0, TOP)
-    corner = P.guard_face_x(P.GUARD_Y0) - P.GUARD_T
-    trumpet = bd.Pos(corner, P.GUARD_Y0) * bd.revolve(_cove((0, P.BELLY_Z)), bd.Axis.Z)
-    front = bd.Pos(corner, P.GUARD_Y0) * bd.Rot(0, 0, 90) * bd.extrude(_cove((0, P.BELLY_Z)), -2 * P.GUARD_T, both=True)
-    front &= box(corner, TOP, P.GUARD_Y0, 0, 0, TOP)
-    return (ring + trumpet + front) & bd.extrude(_belly_plan(), TOP)
+    """Belly slab with the guard's foot under it, the corner between them rounded all the way round the foot."""
+    foot = bd.fillet(_guard_plan().vertices(), P.SKIN)
+    z0 = P.GUARD_SIDE[0][1]
+    slab = box(0, 2 * P.FLANK_X, 2 * P.REAR_Y, 0, P.BELLY_Z, P.FLOOR_IN)
+    piece = slab + bd.Pos(0, 0, z0) * bd.extrude(foot, P.FLOOR_IN - z0)
+    root = [e for e in piece.edges().filter_by(bd.Plane.XY) if abs(e.center().Z - P.BELLY_Z) < P.PRESS
+            and foot.distance_to(e @ 0.5 - (0, 0, P.BELLY_Z)) < P.PRESS]
+    return bd.fillet(root, ROUND) & bd.extrude(_belly_plan(), TOP) & prism_x(P.GUARD_SIDE, 0, TOP)
+
+
+def _lid_corner_cove():
+    """Round where the guard's front edge rises from the bay wall beside the lid."""
+    y, z = P.GUARD_Y0, P.lid_top(P.GUARD_Y0) - P.LID_T
+    x0 = P.guard_face_x(y) - P.GUARD_T
+    block = box(x0, P.FLANK_X, y - P.SKIN, y + ROUND, z - P.WALL, z + ROUND)
+    return block - cyl_x(ROUND, y + ROUND, z + ROUND, 0, P.NOSE_R * 4)
 
 
 def _drive_rib_plan():
@@ -210,7 +210,7 @@ def _drive_rib_plan():
 
 
 def _drive_rib():
-    return bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_drive_rib_plan(), P.motor_box()[2] - P.BELLY_Z) & _under_lid()
+    return bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_drive_rib_plan(), TOP) & _under_lid()
 
 
 def _corner_webs():
@@ -224,7 +224,7 @@ def _corner_webs():
         if at.Y < P.CAM_Y - 3 * P.BOSS_R:
             web &= _rear_wall_line()
         else:
-            web &= _under_lid() & box(0, TOP, P.REAR_Y, 0, 0, TOP if at.Y > P.GUARD_Y0 - 2 * P.WALL else P.motor_box()[2])
+            web &= _under_lid()
         s = web if s is None else s + web
     return s
 
@@ -233,7 +233,7 @@ def tub():
     s = _shell()
     s += both(_drive_rib())
     s += both(_guard_with_bosses() + _well_rear_wall())
-    s += both(_corner_webs() + _guard_coves())
+    s += both(_corner_webs() + _guard_coves() + _lid_corner_cove())
     s += _servo_mount()
     s += _floor_ribs()
     s -= _nose_cuts() + _arm_slots()
@@ -249,7 +249,7 @@ def _floor_ribs():
         margin = P.FENCE_CLR + P.FENCE_T
         hx, hy = size[0] / 2 + margin, size[1] / 2 + margin
         slab = box(x - hx, x + hx, y - hy, y + hy, P.BELLY_Z, P.FLOOR_IN)
-        piece = soften(slab + _fence(at, size), radii=(P.CLR,)) & room
+        piece = soften(slab + _fence(at, size) - cyl_z(P.NOSE_R + 3 * ROUND, 0, 0, P.FLOOR_IN, TOP), radii=(P.CLR,)) & room
         s = piece if s is None else s + piece
     return s
 
