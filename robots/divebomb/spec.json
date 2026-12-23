@@ -2109,12 +2109,16 @@
    "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
   }
  ],
- "allow_overlap": [
+ "teardown": [
   {
-   "a": "arm",
-   "b": "pinion",
-   "max_depth_mm": 1.2,
-   "reason": "meshing gear teeth: to take the arm off it is rolled out of mesh, the straight pull in the check brushes the teeth"
+   "parts": [
+    "arm"
+   ],
+   "dir": [
+    0,
+    16.08570794214541,
+    13.5
+   ]
   }
  ],
  "electronics": {

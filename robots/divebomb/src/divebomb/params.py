@@ -125,7 +125,6 @@ LEAD_HOLE = (-21.4, -17.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads 
 
 ARM_PITCH = 360.0 / ARM_TEETH
 ARM_CONTACT = math.degrees(math.atan2(SERVO_Z_AXIS - PIVOT_Z, SERVO_Y_AXIS - PIVOT_Y)) % 360
-MESH_DEPTH = 1.2
 TOOTH_REACH = 3.0                         # mm around a tooth root
 TOOTH_ROOTS = [(GEAR_M * (ARM_TEETH / 2 - 1), math.radians(ARM_CONTACT + (k + 0.5) * ARM_PITCH)) for k in range(-1, 8)]     # (radius, direction)
 
@@ -172,7 +171,7 @@ BATTERY_STOP_Z = BATTERY_AT[2] + 2.0
 BATTERY_RAILS = (-13.0, 11.4)             # rail x from the pack centre
 BATTERY_END_L = 2.4
 SWITCH_PITCH = 7.5                        # ear holes, each way from the slider centre
-SWITCH_POST_HALF, SWITCH_POST_IN = 2.6, 1.8       # outside, and toward the switch body
+SWITCH_POST_HALF, SWITCH_POST_IN = 2.3, 1.8       # outside, and toward the switch body
 SWITCH_EAR_Z = 2.25                       # top of the ears above the switch origin
 SWITCH_POST_Z = (SWITCH_AT[2] - 6.5, SWITCH_AT[2] + 1.7)
 BLOCK_CHAMFER, BLOCK_FOOT, BLOCK_UNDERCUT = 2.5, 7.0, 3.5
@@ -180,7 +179,7 @@ BLOCK_L_LIFT = 6.0                        # the left block hangs above the belly
 BLOCK_R_POCKET = ((BLOCK_R_X[0] + WALL + 1, BLOCK_R_X[1] - WALL - 1), (IN_FRONT + 3.4, BLOCK_Y1 + 0.5), PIVOT_Z - 3.0)
 BLOCK_R_POCKET_Y = 37.5                   # the pocket floor follows the ramp from here
 PLATE_BLOCKS = [((-IN_X, BATTERY_AT[0] - BATTERY_HALF[0] - FIT), (-15.6, -11.2)), ((-IN_X, -36.3), (20.0, IN_FRONT)),
-                ((36.8, IN_X), (-15.5, -10.1)), ((36.3, IN_X), (21.2, IN_FRONT))]      # one round each lid screw, clear of the parts beside it
+                ((36.8, IN_X), (-15.5, -10.1)), ((36.3, IN_X), (21.4, IN_FRONT))]      # one round each lid screw, clear of the parts beside it
 CLIP_DROP = 4.0                           # how far the lid clips root into the wall
 SIDE_POCKETS = ((48.2, 52.8), (59.2, 65.5))        # y ranges under the strips
 ARM_GEAR_CLEAR_R = GEAR_M * ARM_TEETH / 2 + 1.6
