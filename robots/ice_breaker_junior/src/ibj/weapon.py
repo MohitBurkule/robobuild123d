@@ -5,7 +5,7 @@ import build123d as bd
 
 from . import params as P
 from .screws import cut
-from .shapes import box, footed, hull_yz, side, spot, xcyl, xy, yz, zcyl
+from .shapes import SPOT_LEAN, box, flare, hull_yz, side, spot, MIN, xcyl, xy, yz, zcyl
 
 
 def _hump(drop=0.0, rear=P.ARM_REAR, front=P.ARM_FRONT, z0=P.ARM_Z0):
@@ -21,15 +21,21 @@ def _core_body():
     x, y0, y1, z0 = P.CORE_X, P.CORE_Y0, P.CORE_Y1, P.CORE_Z0
     zf = z0 + P.CORE_FLOOR_T
     s = box(-x, x, y0, y1, z0, zf)
-    s += box(P.DISC_X1 + P.DISC_RUN, x, y0, P.CORE_NOSE_Y, z0, zf)
+    s += box(P.DISC_X1 + P.DISC_RUN, P.CORE_NOSE_X, y0, P.CORE_NOSE_Y, z0, zf)
     for sg in (1, -1):
         # ledge over the cover's tongue
         zl = zf + P.HOOK_T + P.FIT
-        s += box(sg * x, sg * (x - P.HOOK_W - P.FIT), y0, y0 + P.CORE_WALL_Y + 1, zl, zl + P.LEDGE_T)
-        s += box(sg * x, sg * (x - P.CORE_WALL_T), y0 + P.CORE_WALL_Y, y1 - P.CORE_END, z0, P.CORE_TOP)
+        xl = x - P.INSERT_L - P.FIT + P.CORNER / 2
+        s += box(sg * x, sg * xl, P.LEDGE_Y, y0 + P.CORE_WALL_Y + 1, zl, zl + P.LEDGE_T) & yz(_hump(P.COVER_T + P.FIT, rear=y0), -x, x)
+        yb = P.ARM_SCREWS[0][0] - P.BOSS_R + P.BITE      # 45 degree fill in the end of the tongue's slot
+        leg = P.SOFT_R + P.BITE
+        s += yz([(yb, zl + P.BITE), (yb - leg - P.BITE, zl + P.BITE), (yb - leg, zl), (yb, zl - leg)], sg * x, sg * xl)
+        s += box(sg * x, sg * (x - P.CORE_WALL_T), y0 + P.CORE_WALL_Y, y1 - P.CORE_END, z0, P.CORE_TOP) & yz(
+            _hump(P.COVER_T + P.FIT, rear=P.CORE_Y0, z0=0), -x, x)
         for y, z in P.ARM_SCREWS:
-            s += footed(sg * x, sg * (x - P.INSERT_L - 0.2), y - P.BOSS_R, y + P.BOSS_R, zf - P.BITE, P.CORE_TOP, P.FOOT, "-z") & yz(
-                _hump(P.COVER_T + P.FIT, rear=P.CORE_Y0), -x, x)
+            xi, c = x - P.INSERT_L - P.FIT, P.CORNER / 2
+            plan = [(x, y - P.BOSS_R), (xi + c, y - P.BOSS_R), (xi, y - P.BOSS_R + c), (xi, y + P.BOSS_R), (x, y + P.BOSS_R)]
+            s += xy([(sg * a, b) for a, b in plan], zf - P.BITE, P.CORE_TOP) & yz(_hump(P.COVER_T + P.FIT, rear=P.CORE_Y0), -x, x)
     s -= xcyl(P.DISC_R + P.DISC_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
     return s - xcyl(P.POD_R + P.FIT, -P.FAR, P.FAR, P.AXLE_Y, P.AXLE_Z)
 
@@ -38,7 +44,9 @@ def core():
     """Printed spine: screwed down into the tub, the arms bolt to its flanks."""
     far, x = P.FAR, P.CORE_X
     keep = box(x, far, -far, far, 0, far) + box(-far, -x, -far, far, 0, far) + box(-far, far, -far, far, 0, P.CORE_Z0)
-    return cut(_core_body(), "core", keep + _tongues() + _shell())
+    ends = [(ex, P.CORE_Y1, P.CORE_Z0 + P.CORE_FLOOR_T / 2) for ex in (P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN)]
+    ends += [(sx * P.CORE_X, P.CORE_Y1 - P.CORE_END, P.CORE_Z0 + P.CORE_FLOOR_T) for sx in (1, -1)]
+    return cut(_core_body(), "core", keep + _tongues() + _shell(), ends)
 
 
 def _lug_yz():
@@ -49,29 +57,39 @@ def arm(sgn):
     """One side plate of the hump with its round pod; right holds the motor, left the outer bearing."""
     pid = "arm_r" if sgn > 0 else "arm_l"
     ay, az = P.AXLE_Y, P.AXLE_Z
-    plate = yz(_hump(P.COVER_T), P.ARM_X0, P.ARM_X1)
+    web = _hump(P.COVER_T) + [(P.TOE_Y, P.TOE_Z), (P.LID_POD_Y, P.ARM_Z0)]      # runs down into the pod at a shallow angle
+    plate = yz(web, P.ARM_X0, P.ARM_X1)
     rim_in = P.POD_IN_R if sgn > 0 else -P.POD_IN_L
     ly, lz = _lug_yz()
     pod = hull_yz([(ay, az, P.POD_R)], rim_in, P.POD_WALL_X1)
     pod += hull_yz([(ly, lz, P.LUG_R), (ay + P.LUG_R, az + P.LUG_R, 2 * P.LUG_R)], P.POD_WALL_X0 - P.LUG_R, P.POD_WALL_X1)
     pod += xcyl(P.LUG_R, rim_in, P.POD_WALL_X1, ly, lz)
+    # filleted foot of the pod on the plate
+    pod += (flare((P.ARM_X1, ay, az), (1, 0, 0), P.POD_R, P.SOFT_R, P.BITE) + flare(
+        (P.ARM_X0, ay, az), (-1, 0, 0), P.POD_R, P.SOFT_R, P.BITE)) & yz(web, 0, P.FAR)
     # beak: sloping deflector from the pod's crown out to the lid
-    s = plate + pod + _beak()
-    if sgn > 0:       # flat rim round the bore of the lowest motor screw
-        s += xcyl(P.COLLAR_R, P.POD_WALL_X0, P.POD_WALL_X1 + P.WM_RECESS[2], *P.polar(P.WM_BOLT_R, P.WM_BOLT_DEG[2]))
-    s -= spot((P.POD_WALL_X0, ay, az), (1, 0, 0), P.POD_R - P.POD_RIM - P.SOFT_R, P.FAR, P.SOFT_R)
-    s -= box(P.POD_WALL_X1 + P.BITE, P.FAR, -P.FAR, P.LID_FRONT + P.FIT, 0, P.ARM_Z0)      # the beak stops above the lid
+    beak, rim = _beak()
+    s = plate + pod + beak
+    cavity = spot((P.POD_WALL_X0, ay, az), (1, 0, 0), P.POD_R - P.POD_RIM - P.SOFT_R, P.FAR, P.SOFT_R, draft=0)
+    s -= cavity
     # one block round both horn inserts, side by side with the cover's
     (ya, _), (_, zb) = P.HORN_SCREWS
-    bosses = footed(P.ARM_X1 - P.INSERT_L - P.FIT, P.ARM_X0 + P.BITE, P.HT_SCREW[1] + P.HT_HL - P.BITE, ya + P.BOSS_R, zb - P.BOSS_R, P.FAR, P.FOOT, "+x")
-    bosses -= xcyl(P.POD_R - P.POD_RIM, -P.FAR, P.FAR, ay, az)          # the motor bell turns there
+    bosses = box(P.ARM_X1 - P.INSERT_L - P.FIT, P.ARM_X0 + P.BITE, P.HT_SCREW[1] + P.HT_FRONT - P.BITE, P.ARM_FRONT, P.TUB_TOP if sgn > 0 else zb - P.BOSS_R, P.FAR)      # right: down to the plate's edge
+    bosses -= cavity          # the motor bell turns there
     x, y = P.HT_SCREW
     top = P.cover_land()
-    ht = footed(P.HT_IN, P.ARM_X0 + P.BITE, y - P.HT_HL, y + P.HT_HL, top - P.INSERT_L - P.HT_DROP, P.FAR, P.FOOT, "+x") & yz(
+    xi = P.ARM_X1 - P.INSERT_L - P.FIT
+    run = (xi - P.HT_IN) * P.HT_LEAN      # its front inner corner is cut off: the disc turns there
+    ht = xy([(P.HT_IN, y - P.HT_HL), (P.ARM_X0 + P.BITE, y - P.HT_HL), (P.ARM_X0 + P.BITE, P.HT_NOSE_Y), (xi, P.HT_NOSE_Y),
+             (P.HT_IN, P.HT_NOSE_Y - run)], top - P.INSERT_L - P.HT_DROP, P.FAR) & yz(
         _hump(P.COVER_T), 0, P.FAR)
-    level = spot((x, y, top), (0, 0, -1), P.HT_SPOT_R, 2 * P.HT_SPOT_R)
+    up, ys = 2 * P.HORN_RISE, y + P.HT_SPOT_R        # level land, rising to the hump just flat enough not to notch
+    level = yz([(-P.FAR, top), (ys, top), (ys + up * SPOT_LEAN, top + up), (-P.FAR, top + up)], 0, P.FAR)
     s -= level
-    s += ((bosses & yz(_hump(P.COVER_T), 0, P.FAR)) + ht) - level
+    s += ((bosses & yz(web, 0, P.FAR)) + ht) - level
+    if sgn > 0:       # the rim runs on past the horn block: fillet between them
+        s += flare((P.ARM_X1 - P.INSERT_L - P.FIT, ay, az), (-1, 0, 0), P.POD_R, P.SOFT_R, P.BITE) & box(
+            0, P.ARM_X1, 0, P.ARM_FRONT, 0, P.FAR) & yz(web, 0, P.FAR)
     if sgn < 0:
         s += xcyl(P.BRG_R + P.BRG_WALL, -P.BRG_X1, P.POD_WALL_X0 + P.SKIN, ay, az)
     s = side(s, sgn)
@@ -84,35 +102,43 @@ def arm(sgn):
         s -= _phase_port()
     keep = _horn_body() + box(P.CORE_X - P.HOOK_W, P.CORE_X, P.CORE_Y0, P.CORE_Y1 - P.CORE_END, 0, P.CORE_TOP)
     keep += box(P.ARM_X1, P.FAR, -P.FAR, P.LID_POD_Y, 0, P.ARM_Z0)
-    return cut(s, pid, side(keep, sgn))
+    bell = (sgn * (P.ARM_X1 - P.INSERT_L - P.FIT), P.HORN_SCREWS[0][0] + P.BOSS_R, P.HORN_SCREWS[0][1])
+    under = (sgn * P.ARM_X1, P.LID_POD_Y + P.POD_RIM * 2, P.ARM_Z0)
+    return cut(s, pid, side(keep, sgn), [under, bell, (sgn * P.POD_WALL_X1, P.AXLE_Y, P.ARM_Z0)]) - side(level, sgn) - side(rim, sgn)
 
 
 def _phase_port():
     """Slot at the back of the motor pod where the three phase leads leave."""
     hw = P.PHASE_PORT_W / 2
     slot = box(P.POD_WALL_X0 - P.PHASE_PORT_L, P.POD_WALL_X0, -P.POD_R - 1, -P.POD_R + 2 * P.POD_RIM, -hw, hw)
+    slot = bd.fillet(slot.edges().filter_by(bd.Axis.Y).group_by(bd.Axis.X)[-1], P.SOFT_R + P.BITE)
     return bd.Pos(0, P.AXLE_Y, P.AXLE_Z) * bd.Rot(P.PHASE_PORT_DEG, 0, 0) * slot
 
 
 def _beak():
-    """Solid deflector: its face goes through the photo points, its back sits on the pod wall."""
+    """Solid deflector: its face goes through the photo points, its back sits on the pod wall. Second: what is still too thin at its outer end, to cut off last."""
     t, f, r, b, c = (bd.Vector(*p) for p in P.BEAK)
     n = (f - t).cross(r - t).normalized()
     n = n if n.X > 0 else -n
     flat = [p - n * (p - t).dot(n) for p in (t, f, b, r, c)]
     face = bd.make_face(bd.Polyline(*flat, close=True))
-    face = (face & box(P.POD_WALL_X0, P.FAR, 0, P.FAR, P.ARM_Z0, P.FAR)).faces()[0]
+    face = (face & box(P.POD_WALL_X0, P.BEAK_X, 0, P.FAR, P.ARM_Z0, P.FAR)).faces()[0]
     solid = bd.extrude(face, P.FAR, dir=(-1, 0, 0)) & box(P.POD_WALL_X0, P.FAR, 0, P.FAR, 0, P.FAR)
     # blunt rim: the front face is drawn smaller and widens at 45 degrees going back
     depth = P.FAR / 3
-    small = bd.offset(face, -P.EDGE / 2, kind=bd.Kind.INTERSECTION)
-    return solid & bd.loft([small, bd.Pos(*(-n * depth)) * bd.offset(face, depth, kind=bd.Kind.INTERSECTION)])
+
+    def blunt(edge):
+        small = bd.offset(face, -edge / 2, kind=bd.Kind.INTERSECTION)
+        return bd.loft([small, bd.Pos(*(-n * depth)) * bd.offset(face, depth, kind=bd.Kind.INTERSECTION)])
+
+    beak = solid & blunt(P.EDGE)
+    return beak, (beak - blunt(P.EDGE_TIP)) & box(P.BEAK_THIN_X, P.FAR, 0, P.FAR, 0, P.FAR)
 
 
 def _tongues():
     """Two tongues of the cover reach under the core's rear ledges: lower the cover, push it forward, two screws in front."""
-    x, y0, y1, z = P.CORE_X, P.ARM_REAR - P.COVER_T, P.CORE_Y0 + P.HOOK_L, P.ARM_Z0
-    return bd.Part() + [box(s * x, s * (x - P.HOOK_W), y0, y1, z + P.BITE, z + P.HOOK_T - P.BITE) for s in (1, -1)]
+    x, y0, y1, z = P.CORE_X, P.ARM_REAR - P.COVER_T / 2, P.CORE_Y0 + P.HOOK_L, P.ARM_Z0
+    return bd.Part() + [box(s * x, s * (x - P.HOOK_W), y0, y1, z, z + P.HOOK_T - P.BITE) for s in (1, -1)]
 
 
 def _shell():
@@ -128,12 +154,16 @@ def cover():
     s += yz([(y1, top), (y0, top), (yr, P.hump_top(yr)), (yr, P.hump_top(yr) - P.HT_PAD_SINK), (y1, top - P.HT_PAD_SINK)],
             -P.ARM_X1, P.ARM_X1)
     # slot for the disc, open to the front (the window in the photos)
-    s -= box(P.DISC_X0 - P.DISC_RUN, P.WINDOW_X1, P.WINDOW_Y0, P.FAR, 0, P.FAR)
+    lean = (top - P.hump_top(yr)) / P.HT_RAMP * P.COVER_T     # its back edge stands square to the ramp
+    zw = P.hump_top(P.WINDOW_Y0)
+    s -= yz([(P.WINDOW_Y0 - P.FAR / P.COVER_T * lean, zw + P.FAR), (P.WINDOW_Y0 + lean, zw - P.COVER_T), (P.WINDOW_Y0 + lean, 0),
+             (P.FAR, 0), (P.FAR, zw + P.FAR)], P.DISC_X0 - P.DISC_RUN, P.WINDOW_X1)
     s -= xcyl(P.POD_R + P.FIT, -P.FAR, P.FAR, P.AXLE_Y, P.AXLE_Z)
     s -= xcyl(P.DISC_R + P.COVER_DISC_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
     s += _tongues()
     arms = yz(_hump(P.COVER_T, front=P.COVER_FRONT), -P.ARM_X1, P.ARM_X1) - box(-P.CORE_X, P.CORE_X, -P.FAR, P.FAR, 0, P.FAR)
-    return cut(s, "cover", arms + _core_body())
+    roots = [(sx * (P.CORE_X - P.HOOK_W), P.ARM_REAR, P.ARM_Z0 + P.HOOK_T / 2) for sx in (1, -1)]
+    return cut(s, "cover", arms + _core_body(), roots)
 
 
 def _horn_body():

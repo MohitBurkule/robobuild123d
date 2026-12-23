@@ -89,7 +89,7 @@ for n, s in (("r", 1), ("l", -1)):
 MX = P.MOTOR_BACK - P.MOTOR_L / 2
 parts += [
     bought("weapon_motor_stator", "weapon_motor", "bl_1806_stator", (MX, P.AXLE_Y, P.AXLE_Z), 180,
-           "1806 outrunner stator, bolted to the right pod", roll=45, rotates_with="fixed", motor_shaft_extended=True,
+           "1806 outrunner stator, bolted to the right pod", roll=P.WM_BOLT_DEG[0], rotates_with="fixed", motor_shaft_extended=True,
            ports={"phases": [-6.0, 9.2, -3.2]}, exposed=True, exposed_reason=PROVEN),
     made("weapon", "weapon", "steel", "#cfd3d8", "3 mm steel disc, three teeth, laser cut", process="laser", secondary_ops=["drilled"],
          rotates_with="weapon", organic=True,
@@ -106,7 +106,7 @@ parts += [
     bought("battery", "battery", "lipo_2s_450", P.BATTERY, 180, "2S 450 mAh pack boxed in by floor ribs, well wall and core", retained="pocket"),
     bought("rxesc", "esc", "malenki_nano", P.RXESC, 90, "receiver + drive ESC", retained="adhesive"),
     bought("wesc", "esc", "bbb_brushless_esc_20a", P.WESC, 90, "weapon ESC", retained="adhesive"),
-    bought("switch", "switch", "switch_slide_12x4", P.SWITCH, 0, "ON/OFF", marked=True, tool_free=True, retained="adhesive",
+    bought("switch", "switch", "switch_slide_12x4", P.SWITCH, 90, "ON/OFF", marked=True, tool_free=True, retained="adhesive",
            off_dir=[-1, 0, 0], color="#2a63c8"),
 ]
 

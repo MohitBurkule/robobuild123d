@@ -51,10 +51,10 @@ GUARD_X0 = WHEEL_X0 + WHEEL_W + RUN
 GUARD_X1 = GUARD_X0 + GUARD_T
 GUARD_R = 12.4
 GUARD_Y, GUARD_Z = WHEEL_Y + 1.6, WHEEL_Z
-GUARD_FRONT = 11.0
+GUARD_FRONT = 12.4
 GUARD_KNEE = 0.6        # the arm reaches full width here
 GUARD_Z0, GUARD_Z1 = 8.0, 21.4
-GUARD_SCREWS = ((2.6, 16.4), (2.6, 11.0), (8.4, 13.7))   # (y, z): the three bores in the photos
+GUARD_SCREWS = ((2.6, 16.6), (2.6, 11.1), (8.4, 13.7))   # (y, z): the three bores in the photos
 
 # weapon
 AXLE_Y, AXLE_Z = 29.0, 29.5
@@ -70,7 +70,7 @@ DISC_X1 = MOTOR_FACE
 DISC_X0 = DISC_X1 - DISC_T
 DISC_X = (DISC_X0 + DISC_X1) / 2
 WM_BOLT_R = 8.0
-WM_BOLT_DEG = (45.0, 135.0, 315.0)
+WM_BOLT_DEG = (22.0, 112.0, 202.0)     # turned so that their heads miss the beak; the fourth would sit behind the tub
 LOCK_R, LOCK_DEG, LOCK_D = 13.9, 58.0, 3.05
 BRG_R, BRG_T = 4.0, 3.0
 BRG_X1 = -9.0
@@ -87,7 +87,7 @@ POD_WALL_X1 = POD_WALL_X0 + PLATE
 POD_RIM = 1.2
 POD_R = BELL_R + 1.1 + POD_RIM
 POD_IN_R = MOTOR_FACE + 2.2       # inner edge of the right rim
-POD_IN_L = DISC_X0 - 1.65 - RUN   # inner edge of the left rim: clears the disc bolt heads
+POD_IN_L = FIT + INSERT_L - ARM_X1   # inner edge of the left rim: flush with the horn insert block
 HUMP_REAR_Z, HUMP_FRONT_Z = 33.4, 39.6
 HUMP_REAR_Y, HUMP_FRONT_Y = -10.0, 14.5
 HUMP_ROUND = 7.0
@@ -95,18 +95,21 @@ COVER_T = 1.6
 
 # core (spine under the cover, carries the arms)
 CORE_X = ARM_X0
-CORE_Y0, CORE_Y1 = ARM_REAR + FIT, 10.8
-CORE_NOSE_Y = 17.8         # the right half runs on beside the disc to its front screw
+CORE_Y0, CORE_Y1 = ARM_REAR + FIT, 10.5
+CORE_NOSE_X = 6.4
+CORE_NOSE_Y = 16.4         # the right half runs on beside the disc to its front screw
 CORE_FLOOR_T = 2.0
 CORE_TOP = 31.6
-CORE_SCREWS = ((-2.6, -14.1), (2.6, -14.1), (3.3, 14.2))   # (x, y) into the tub posts
-ARM_SCREWS = ((-11.0, 28.4), (-1.2, 28.4))   # (y, z) into the core
+CORE_SCREWS = ((-2.2, -14.1), (2.2, -14.1), (3.3, 13.2))   # (x, y) into the tub posts
+ARM_SCREWS = ((-9.7, 28.4), (-1.2, 28.4))   # (y, z) into the core
 HT_SCREW = (7.25, 8.0)
 HT_HL = 2.6
+HT_FRONT = 2.1
+HT_NOSE_Y, HT_LEAN = 11.6, 1.12
 
 # horns
 HORN_T = 2.0
-HORN_SCREWS = ((15.2, 35.7), (13.6, 31.7))
+HORN_SCREWS = ((14.5, 35.7), (12.9, 31.7))
 HORN_TIP = (20.6, 53.6)
 HORN_R0, HORN_R1 = 3.4, 2.4
 
@@ -120,18 +123,19 @@ FORK_TIP_Y = 66.0
 FORK_TIP_T = 1.4
 FORK_TIP_Z = 6.3
 FORK_FACE = 28.0
+FORK_RIB_Z = (12.0, 16.0, 20.0)     # roots of the ribs on the front plate
 FORK_SIDE = TUB_HALF_W + PLATE
 FORK_IN = 18.6
 FORK_SIDE_Y0 = 16.0
 FORK_Z0, FORK_Z1 = 7.2, TUB_TOP
 FS_SCREW = (23.6, 17.6)      # (x, z)
-SS_SCREW = (19.4, 14.6)      # (y, z)
+SS_SCREW = (22.0, 14.3)      # (y, z)
 
 # lids (screws, right side)
 LID_FO = (35.6, 24.6)
-LID_RO = (33.6, -6.4)
+LID_RO = (33.6, -7.7)
 LID_RI = (6.4, -21.4)
-LID_FI = (18.8, 19.2)
+LID_FI = (18.8, 22.0)
 
 # inner walls
 WELL_X = 15.9                # half width of the open weapon well between the pods
@@ -140,9 +144,9 @@ WELL_REAR = 9.6
 # electronics (centres, body frame)
 BATTERY = (2.2, -0.7, FLOOR + 6.6)
 BATTERY_L, BATTERY_W = 36.0, 20.0
-RXESC = (-25.7, 3.2, FLOOR + 3.0)
-WESC = (27.6, 4.6, FLOOR + 2.4)
-SWITCH = (27.4, 8.4, LID_TOP - 3.2)
+RXESC = (-25.95, 6.9, FLOOR + 3.0)
+WESC = (27.6, 6.9, FLOOR + 2.4)
+SWITCH = (WELL_X + WALL + 1.9, 12.6, LID_TOP - 3.2)     # stands along the well wall, glued to it
 SWITCH_L, SWITCH_W = 11.8, 3.8
 
 
@@ -183,12 +187,14 @@ COVER_FRONT = 22.0
 WINDOW_X1, WINDOW_Y0 = 3.0, 3.8
 BEAK = ((11.5, 25.0, 39.0), (13.6, 39.8, 28.9), (26.0, 23.3, 25.2), (21.0, 39.0, 25.6), (18.0, 24.6, 31.2))
 TREAD_N, TREAD_R, TREAD_D = 32, 1.3, 0.7
-HOOK_W, HOOK_L, HOOK_T = 2.2, 1.4, 1.4      # tongues at the back of the cover, under ledges of the core
-LEDGE_T = 1.4
-EDGE = 1.2                   # blunt edge of the beak
+HOOK_W, HOOK_L, HOOK_T = 2.2, 2.2, 2.1      # tongues at the back of the cover, under ledges of the core
+LEDGE_T, LEDGE_Y = 2.2, -15.2
+EDGE_TIP, BEAK_THIN_X = 2.2, 17.5
+EDGE = 1.5                   # blunt edge of the beak
+BEAK_X = 24.0                # its tip is cut off here
 HEAD_R = 1.95                # button head bore
 HT_SPOT_R = 1.65             # level spot on the arm over the cover insert
-CORNER = 1.2                 # chamfer on outside corners that sit in a rounded inside corner
+CORNER = 1.3                 # chamfer on outside corners that sit in a rounded inside corner
 BRG_RELIEF_R, BRG_RELIEF_L = 2.7, 1.2
 # parts drawn about their own centre: the ones that sit on the weapon axle
 ORIGIN = {"weapon": (DISC_X, AXLE_Y, AXLE_Z), "wshaft": ((WSHAFT_X0 + WSHAFT_X1) / 2, AXLE_Y, AXLE_Z),
@@ -198,20 +204,21 @@ ORIGIN = {"weapon": (DISC_X, AXLE_Y, AXLE_Z), "wshaft": ((WSHAFT_X0 + WSHAFT_X1)
 BITE = 0.1                   # how far added solids sink into their neighbour so the union is one solid
 SKIN = 0.5                   # inset of everything inside the tub, keeps it clear of the outer faces
 FAR = 60.0                   # cutter size, beyond every part
-INSERT_BACK = 1.7            # plastic behind an insert
-PAD_DEEP = INSERT_L + 0.2    # pad inside the side wall for the guard's inserts
-WM_RECESS = (0.0, 0.0, 3.95)                     # the lowest motor screw is reached through the beak
-SOFT_R, SOFT_REACH = 1.02, 5.4                   # inside corners this close to a screw get a gusset
+INSERT_BACK = 2.25           # plastic behind an insert
+PAD_REAR = -4.7              # that pad runs back to the rear lid post
+PAD_FRONT = 12.2
+PAD_DEEP = INSERT_L + 0.6    # pad inside the side wall for the guard's inserts
+SOFT_R, SOFT_REACH = 1.1, 5.4                   # inside corners this close to a screw get a gusset
 FOOT = SOFT_R + BITE         # the same gusset drawn from inside the wall it stands on
-DISH = 1.6                   # wall height of a dished screw seat
+DISH = 8.0                   # wall height of a dished screw seat: open to the top for the driver
 RO_DROP = 4.5                # height of the corbelled lid post beside the wheel
-HANG_DROP = 4.8              # height of the core's hanging rear posts
-HANG_W = 3.0                 # width of the 45 degree beam that carries each of them
-CRADLE_L, CHEEK_L, CHEEK_UP = 13.0, 4.5, 3.4     # motor cradle: floor pad length, cheek length, cheek top above the axle
+HANG_DROP = 5.4              # height of the core's hanging rear posts
+HANG_W = 2.2                 # width of the 45 degree beam that carries each of them
+CRADLE_L = 13.0              # motor cradle: floor pad length
 STOP_T, STOP_HW, STOP_Z = 1.4, 4.0, 12.6         # floor stop behind the can, below the solder tabs
 RELIEF_HOLE_R = 2.4          # gearbox bushing hole
 BAT_RIB_T, BAT_RIB_HW, BAT_RIB_H = 1.0, 6.0, 5.0
-SHELF_Z = 15.0               # switch rib and wire ports start here
+SHELF_Z = 15.0               # wire ports start here
 TRENCH_RUN = 1.6       # disc clearance inside the tub
 LIP_ROOT, LIP_T = 14.0, 2.0
 PHASE_PORT_Y = (11.9, 14.7)
@@ -220,7 +227,8 @@ LEAD_PORT_X = (10.6, 14.9)
 PAD_X, PAD_HW = (28.0, 34.0), 2.0                # lid pad on the gearbox
 GROOVE_X, GROOVE_Y, GROOVE_D = (11.0, 27.0), (-22.5, -8.6), 0.8   # wire groove under the lid, over the motor
 SLOT_FIT = 0.4               # switch slot, per side
-LID_NOTCH = 0.8              # lid to pod
+LID_NOTCH = 1.3              # lid to pod
+TOE_Y, TOE_Z = 18.2, 22.9    # where the arm's lower edge meets the pod
 LID_POD_Y = 14.0             # the lid's inner edge steps out round the pod here
 
 # weapon details
@@ -251,7 +259,7 @@ def guard_face(y):
     return TUB_HALF_W + GUARD_FOOT + slope * (GUARD_FRONT - y)
 
 
-COLLAR_R = 3.05              # flat rim round each of the guard's screw bores
+COLLAR_R = 3.1               # flat rim round each of the guard's screw bores
 
 
 def cover_seat():

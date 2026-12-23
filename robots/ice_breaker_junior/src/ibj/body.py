@@ -3,7 +3,7 @@ import build123d as bd
 
 from . import params as P
 from .screws import cut
-from .shapes import box, footed, hull_yz, side, xcyl, xy, yz, zcyl
+from .shapes import MIN, box, hull_yz, side, xcyl, xy, yz, zcyl
 
 TOP = P.TUB_TOP
 
@@ -30,13 +30,9 @@ def _post(x, y, z0=P.FLOOR - P.BITE):
 def _corbel(x, y, wall_x, drop=P.RO_DROP):
     """Lid post that grows out of the side wall at 45 degrees instead of standing on the floor."""
     s = 1 if x > 0 else -1
-    post = _post(x, y, TOP - drop) + box(x, s * wall_x, y - P.BOSS_R, y + P.BOSS_R, TOP - drop, TOP)
-    reach = abs(wall_x) - abs(x) + P.BOSS_R
-    wedge = bd.extrude(bd.Plane.XZ.offset(-(y + P.BOSS_R)) * bd.make_face(bd.Polyline(
-        (s * wall_x, TOP - drop), (s * (wall_x - reach), TOP - drop), (s * wall_x, TOP - drop - reach), close=True)),
-        2 * P.BOSS_R)
-    keep = zcyl(P.BOSS_R, TOP - drop - reach, TOP, x, y) + box(x, s * wall_x, y - P.BOSS_R, y + P.BOSS_R, 0, TOP)
-    return post + (wedge & keep)
+    xi, z = x - s * P.BOSS_R, TOP - drop
+    return bd.extrude(bd.Plane.XZ.offset(-(y + P.BOSS_R)) * bd.make_face(bd.Polyline(
+        (s * wall_x, TOP), (xi, TOP), (xi, z), (s * wall_x, z - abs(s * wall_x - xi)), close=True)), 2 * P.BOSS_R)
 
 
 def _hanger(x, y):
@@ -61,8 +57,8 @@ def tub():
         zb = P.WHEEL_Z - P.MOTOR_HH - P.BITE
         xi = P.MOTOR_WALL_X - P.CRADLE_L
         add.append(box(s * xi, s * P.MOTOR_WALL_X, y0, y1, P.FLOOR - P.BITE, zb))
-        add.append(box(s * (P.MOTOR_WALL_X - P.CHEEK_L), s * P.MOTOR_WALL_X, y1, y1 + P.WALL, P.FLOOR - P.BITE,
-                       P.WHEEL_Z + P.CHEEK_UP))
+        add.append(box(s * (P.LID_RO[0] - P.BOSS_R), s * P.MOTOR_WALL_X, y1, y1 + P.WALL, P.FLOOR - P.BITE,
+                       TOP))
         # floor stop behind the can, low enough to clear the solder tabs
         add.append(box(s * (P.MOTOR_REAR_X - P.STOP_T), s * P.MOTOR_REAR_X, P.WHEEL_Y - P.STOP_HW, P.WHEEL_Y + P.STOP_HW,
                        P.FLOOR - P.BITE, P.STOP_Z))
@@ -74,24 +70,21 @@ def tub():
         add.append(box(s * (x - P.BOSS_R), s * (x + P.BOSS_R), y - P.BOSS_R, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
         # insert bosses in the walls
         y, z = P.SS_SCREW
-        add.append(footed(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * (P.TUB_HALF_W - P.INSERT_L - P.INSERT_BACK), y - P.BOSS_R, y + P.BOSS_R, P.FLOOR - P.BITE,
-                          z + P.BOSS_R, P.FOOT, "+x" if s > 0 else "-x", "-z"))
+        add.append(box(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * (P.TUB_HALF_W - P.INSERT_L - P.INSERT_BACK), y - P.BOSS_R, y + P.BOSS_R, P.FLOOR - P.BITE,
+                       TOP - P.INSERT_L - P.INSERT_BACK - P.FIT))      # up to the pocket above it
         x, z = P.FS_SCREW
-        add.append(footed(s * x - P.BOSS_R, s * x + P.BOSS_R, P.TUB_FRONT - P.INSERT_L - P.INSERT_BACK, P.TUB_FRONT - P.WALL + P.BITE, z - P.BOSS_R, P.FAR,
-                          P.FOOT, "+y"))
+        add.append(box(s * x - P.BOSS_R, s * x + P.BOSS_R, P.LID_FI[1] - P.BOSS_R, P.TUB_FRONT - P.WALL + P.BITE, z - P.BOSS_R, P.FAR))
         ys, zs = zip(*P.GUARD_SCREWS)
-        add.append(box(s * (P.TUB_HALF_W - P.SKIN), s * (P.TUB_HALF_W - P.PAD_DEEP), min(ys) - P.BOSS_R, max(ys) + P.BOSS_R,
-                       P.FLOOR - P.BITE, max(zs) + P.BOSS_R))
+        add.append(box(s * (P.TUB_HALF_W - P.SKIN), s * (P.TUB_HALF_W - P.PAD_DEEP), P.PAD_REAR, P.PAD_FRONT,
+                       P.FLOOR - P.BITE, TOP))
     for x, y in P.CORE_SCREWS[:2]:
         add.append(_hanger(x, y))
     add += _battery_stops()
-    x, y, _ = P.SWITCH
-    y += P.SWITCH_W / 2 + P.BITE
-    add.append(box(w, P.TUB_HALF_W, y, y + P.WALL, P.SHELF_Z, TOP))      # rib the switch is glued to
     body = inner
     solid = shell
     for a in add:
         solid = solid + (a & body)
+    room = xy(_outline(), P.TUB_Z0, TOP) - _tub_corner()
     # wall the gearboxes bear on (the shell is thinner than that beside the wheels)
     for s in (1, -1):
         solid = solid + box(s * P.MOTOR_WALL_X, s * P.TUB_REAR_HALF_W, P.TUB_REAR + P.SKIN, P.RELIEF_Y[0], P.TUB_Z0, TOP)
@@ -100,11 +93,11 @@ def tub():
         solid = solid - box(s * (P.MOTOR_WALL_X - 1), s * P.FAR, P.WHEEL_Y - P.RELIEF_HOLE_R, P.WHEEL_Y + P.RELIEF_HOLE_R,
                             P.WHEEL_Z, P.FAR)
         # the corner under the lid's front screw belongs to the fork module
-        solid = solid - side(_corner_pocket(), s)
+        solid = solid - side(room, s)
     # weapon well: open front, the disc's own trench, the core's front screw post
     solid = solid - box(-w, w, wr + P.WALL, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR)
     x, y = P.CORE_SCREWS[2]
-    solid = solid + box(x - P.BOSS_R, x + P.BOSS_R, wr, y + P.BOSS_R, P.FLOOR - P.BITE, TOP)
+    solid = solid + box(P.DISC_X1, x + P.BOSS_R, wr, y + P.BOSS_R, P.FLOOR - P.BITE, TOP)
     solid = solid - xcyl(P.DISC_R + P.TRENCH_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
     solid = solid - _wire_ports()
     # lip that runs forward under the disc
@@ -112,6 +105,9 @@ def tub():
                        P.TUB_Z0, P.TUB_Z0 + P.LIP_T)
     keep = None
     for s in (1, -1):
+        # round relief in the corner by the lid post, where the square gearbox leaves no room for a fillet
+        d = P.SOFT_R / 2
+        solid = solid - zcyl(P.SOFT_R + P.BITE, P.WHEEL_Z - P.MOTOR_HH - P.BITE, P.FAR, s * (P.MOTOR_WALL_X - d), P.WHEEL_Y + P.MOTOR_HW + P.FIT - d)
         motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
                     P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
         keep = motor if keep is None else keep + motor
@@ -147,7 +143,7 @@ def lid(sgn):
     s = s + box(*P.PAD_X, P.WHEEL_Y - P.PAD_HW, P.WHEEL_Y + P.PAD_HW, P.WHEEL_Z + P.MOTOR_HH + P.FIT, P.TUB_TOP + P.BITE)
     if sgn > 0:
         x, y, _ = P.SWITCH
-        hl, hw = P.SWITCH_L / 2 + P.SLOT_FIT, P.SWITCH_W / 2 + P.SLOT_FIT
+        hl, hw = P.SWITCH_W / 2 + P.SLOT_FIT, P.SWITCH_L / 2 + P.SLOT_FIT
         s = s - box(x - hl, x + hl, y - hw, y + hw, 0, P.FAR)
     keep = box(-P.FAR, P.ARM_X1 + P.FIT, -P.FAR, P.FAR, 0, P.FAR) + box(-P.FAR, P.FAR, P.LID_RI[1] - P.BOSS_R, P.FAR, 0, P.TUB_TOP)
     return cut(side(s, sgn), "lid_r" if sgn > 0 else "lid_l", side(keep, sgn))
@@ -156,19 +152,24 @@ def lid(sgn):
 def _corner_pocket():
     """Room in the tub's front corner for the screw block of the fork module."""
     x, y = P.LID_FO
-    x0, y0, z0, f, c = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT, P.TUB_FRONT, P.CORNER
+    x0, y0, z0 = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT
     room = box(x0, P.FAR, y0, P.FAR, z0, P.FAR)
-    # its mouth is chamfered: the module's inside corners are filled there
-    room += xy([(x0 - c, f), (x0, f - c), (x0 + 1, f - c), (x0 + 1, f + 1), (x0 - c, f + 1)], z0, P.FAR)
-    room += yz([(f, z0 - c), (f - c, z0), (f - c, z0 + 1), (f + 1, z0 + 1), (f + 1, z0 - c)], x0 - c, P.FAR)
-    w = P.TUB_HALF_W
-    room += xy([(w, y0 - c), (w - c, y0), (w - c, y0 + 1), (w + 1, y0 + 1), (w + 1, y0 - c)], z0 - c, P.FAR)
-    return room + bd.extrude(bd.Plane.XZ.offset(-P.FAR) * bd.make_face(bd.Polyline(
-        (w, z0 - c), (w - c, z0), (w - c, z0 + 1), (w + 1, z0 + 1), (w + 1, z0 - c), close=True)), P.FAR - y0)
+    inner = [e for e in room.edges() if sum(abs(a - b) < P.BITE for a, b in zip(e @ 0.5, (x0, y0, z0))) == 2]
+    return bd.chamfer(inner, P.SOFT_R)      # the module's block is chamfered to match
 
 
 def _tub_corner():
-    return xy(_outline(), P.TUB_Z0, TOP) - _corner_pocket()
+    """The tub's outside with the pocket cut in; the pocket's mouth is chamfered, the fork module's inside corners are filled there."""
+    solid = (xy(_outline(), P.TUB_Z0, TOP) - _corner_pocket()).solids()[0]
+    x, y = P.LID_FO
+    x0, y0, z0 = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT
+    near = lambda a, b: abs(a - b) < P.BITE / 2  # noqa: E731
+    inside = lambda c: x0 - P.BITE < c.X and y0 - P.BITE < c.Y and z0 - P.BITE < c.Z < TOP - P.BITE  # noqa: E731
+    front = lambda c: near(c.Y, P.TUB_FRONT) and (c.X < x0 + 2 * P.CORNER or c.Z < z0 + P.BITE)  # noqa: E731
+    flank = lambda c: near(c.X, P.TUB_HALF_W) and (c.Y < y0 + 2 * P.CORNER or c.Z < z0 + P.BITE)  # noqa: E731
+    for on in (front, flank):
+        solid = solid.chamfer(P.CORNER, None, [e for e in solid.edges() if inside(e @ 0.5) and on(e @ 0.5)])
+    return solid
 
 
 def _fork_body():
@@ -182,22 +183,39 @@ def _fork_body():
     solid += bd.chamfer(block.edges(), P.CORNER) & box(0, P.FORK_SIDE, 0, f, 0, TOP)
     # param: organic traced from the photos
     # fork blade: side profile, tapered in plan, bowed underneath
-    top = [(f - 0.5, 14.0), (32.0, 12.6), (39.0, 11.2), (48.0, 9.9), (58.0, 8.7), (P.FORK_TIP_Y, P.FORK_TIP_Z + P.FORK_TIP_T)]
+    top = [(f - 0.5, 14.6), (f, 14.6), (f + 0.9, 13.56), (32.0, 12.6), (39.0, 11.2), (48.0, 9.9), (58.0, 8.7), (P.FORK_TIP_Y, P.FORK_TIP_Z + P.FORK_TIP_T)]
     bot = [(P.FORK_TIP_Y, P.FORK_TIP_Z), (58.0, 6.5), (48.0, 7.2), (39.0, 7.6), (32.0, 7.6), (f - 0.5, P.FORK_Z0)]
     blade = yz(top + bot, P.FORK_X - P.FORK_W / 2, P.FORK_X + P.FORK_W / 2)
     # root flares inward, buttress runs up the front plate
-    flare = xy([(24.0, f - 0.5), (P.FORK_X, f - 0.5), (P.FORK_X, 42.0), (P.FORK_X - P.FORK_W / 2, 42.0),
+    flare = xy([(22.4, f - 0.5), (P.FORK_X, f - 0.5), (P.FORK_X, 42.0), (P.FORK_X - P.FORK_W / 2, 42.0),
                 (P.FORK_X - P.FORK_W / 2 - 0.8, 36.5), (28.4, 32.0)], 0, 30)
     root = yz(top + bot, 20, P.FORK_X) & flare
-    rib = yz([(f - 0.5, 20.6), (31.0, 17.2), (35.0, 12.0), (39.0, 9.0), (f - 0.5, 9.0)], P.FORK_X - 1.4, P.FORK_X + 1.4)
-    rib2 = yz([(f - 0.5, 18.6), (31.0, 14.6), (34.0, 9.0), (f - 0.5, 9.0)], 28.0, 30.4)
+    rib = yz([(f - 0.5, 21.2), (31.0, 17.2), (35.0, 12.0), (39.0, 9.0), (f - 0.5, 9.0)], P.FORK_X - 1.4, P.FORK_X + 1.4)
+    rib2 = yz([(f - 0.5, 19.2), (31.0, 14.6), (34.0, 9.0), (f - 0.5, 9.0)], 29.9, 32.3)
     # param: end
     solid = solid + blade + root + rib + rib2
     return solid
 
 
 def fork(sgn):
-    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn))
+    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn),
+               [(sgn * P.FORK_X, P.FORK_FACE, z) for z in P.FORK_RIB_Z])
+
+
+def _collar(y, zs):
+    """Flat rim round guard screw bores at height(s) `zs`, with a 45 degree skirt on the arm's sloping face."""
+    x = P.guard_face(y)
+    down = bd.Vector(P.guard_face(y + 1) - x, 1, 0).normalized()
+    n = down.cross(bd.Vector(0, 0, 1)).normalized()
+
+    def ring(h, grow):      # the rim's own section `h` above the sloping face
+        plane = bd.Plane(bd.Vector(x + h / n.X, y, 0), x_dir=down, z_dir=n)
+        sk = bd.Sketch() + [bd.Pos(0, z) * bd.Ellipse(P.COLLAR_R / n.X + grow, P.COLLAR_R + grow) for z in zs]
+        return plane * (bd.make_hull(sk.edges()) if len(zs) > 1 else sk)
+
+    skirt = bd.loft([ring(-P.BITE, P.SOFT_R + P.BITE), ring(P.SOFT_R, 0)])
+    stem = bd.Rot(0, 90, 0) * bd.extrude(bd.make_hull((bd.Sketch() + [bd.Pos(-z, y) * bd.Circle(P.COLLAR_R) for z in zs]).edges()), x)
+    return (skirt + stem) & box(P.TUB_HALF_W, x, P.RELIEF_Y[1], P.GUARD_FRONT, P.GUARD_Z0, P.GUARD_Z1)
 
 
 def guard(sgn):
@@ -208,11 +226,13 @@ def guard(sgn):
     plan = [(P.TUB_HALF_W, y1), (P.TUB_HALF_W + P.GUARD_FOOT, y1), (x1, yk + 1.0), (x1, -8.0), (x0, -8.0), (x0, P.RELIEF_Y[1]),
             (P.TUB_HALF_W, P.RELIEF_Y[1])]
     arm = xy(plan, z0, z1)
-    arm -= yz([(-20, z1 + 0.1), (-20, z1 - 1.0), (-2, z1 - 1.0), (y1 - 1, z1 - 4.4), (y1 + 1, z1 - 4.8), (y1 + 1, z1 + .1)],
-              0, 100) & xy([(p[0], p[1]) for p in plan], z1 - 6, z1 + 1)
+    slope = yz([(-20, z1 + 0.1), (-20, z1 - 1.0), (-2, z1 - 1.0), (4.6, z1 - 1.5), (y1 - 1, z1 - 4.4), (y1 + 1, z1 - 5.1), (y1 + 1, z1 + .1)], 0, 100)
+    arm -= slope & xy([(p[0], p[1]) for p in plan], z1 - 6, z1 + 1)
     cover = hull_yz([(P.GUARD_Y, P.GUARD_Z, P.GUARD_R), (yk - 2.0, z0 + 3.0, 3.0), (yk - 2.0, z1 - 4.4, 3.0)], x0, x1)
     foot = yz([(-13.0, 3.2), (-6.0, 3.2), (-2.0, z0 + 0.5), (-14, z0 + 4)], x0, x1)
     # param: end
-    collars = [xcyl(P.COLLAR_R, P.TUB_HALF_W, P.guard_face(y), y, z) for y, z in P.GUARD_SCREWS]
+    collars = [_collar(yc, [z for y, z in P.GUARD_SCREWS if y == yc]) - slope for yc in sorted({y for y, _ in P.GUARD_SCREWS})]
+    ye = y1 - (x0 + P.GUARD_T / 2 - P.TUB_HALF_W - P.GUARD_FOOT) * (y1 - yk - 1.0) / (x1 - P.TUB_HALF_W - P.GUARD_FOOT)
+    cover = cover & xy([(P.TUB_HALF_W, y1), (P.TUB_HALF_W + P.GUARD_FOOT, y1), (x1, yk + 1.0), (x1, -P.FAR), (P.TUB_HALF_W, -P.FAR)], 0, P.FAR) & box(0, P.FAR, -P.FAR, ye, 0, P.FAR)      # blunt front edge
     return cut(side(arm + cover + foot + collars, sgn), "guard_r" if sgn > 0 else "guard_l",
                side(box(0, P.TUB_HALF_W, -P.FAR, P.FAR, 0, P.FAR) + xcyl(P.WHEEL_R + P.RUN, 0, x0, P.WHEEL_Y, P.WHEEL_Z), sgn))
