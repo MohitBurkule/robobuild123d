@@ -2144,6 +2144,12 @@
    "approximate": true
   },
   {
+   "image": "reference/bolt.aws60.webp",
+   "mask": "reference/bolt.aws60_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
    "image": "reference/bolt.aws63.webp",
    "mask": "reference/bolt.aws63_mask.png",
    "view": "iso",

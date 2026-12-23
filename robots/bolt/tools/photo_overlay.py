@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parents[1]
 LIGHT = np.array([0.32, -0.21, 0.92])
 MAX_EDGE = 4.0
 BLEND = 0.45
+WHOLE = (0, 0, 1, 1)
 
 
 def rgb(h):
@@ -58,9 +59,10 @@ def main():
             d1.polygon(p, fill=tuple(int(x) for x in cols[i]))
             d2.polygon(p, fill=255)
         W, H = im.size
-        x0, y0, x1, y1 = (int(a * b) for a, b in zip(ref["crop"][name], (W, H, W, H)))
-        m = photo_mask(HERE / "reference" / name, float((ref.get("mask_thr") or {}).get(name, 40)), crop=ref["crop"][name],
-                       mode=(ref.get("mask_mode") or {}).get(name, "plain"))
+        x0, y0, x1, y1 = (int(a * b) for a, b in zip(ref["crop"].get(name, WHOLE), (W, H, W, H)))
+        m = photo_mask(HERE / "reference" / name, float((ref.get("mask_thr") or {}).get(name, 40)), crop=ref["crop"].get(name),
+                       mode=(ref.get("mask_mode") or {}).get(name, "plain"),
+                       others=[o["poly"] for o in (ref.get("not_robot") or {}).get(name, [])])
         m = np.asarray(Image.fromarray(m).resize((x1 - x0, y1 - y0))) > 0
         a = np.asarray(sil)[y0:y1, x0:x1] > 0
         print(f"{name}: IoU {(a & m).sum() / (a | m).sum():.3f}; model inside photo mask {(a & m).sum() / a.sum():.3f}")

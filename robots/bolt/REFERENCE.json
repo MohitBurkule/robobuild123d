@@ -7,6 +7,7 @@
  },
  "photos": [
   "bolt.aws57.webp",
+  "bolt.aws60.webp",
   "bolt.aws63.webp"
  ],
  "view": {
@@ -34,12 +35,6 @@
    0.93,
    0.9
   ],
-  "bolt.aws60.webp": [
-   0.02,
-   0.06,
-   0.95,
-   0.97
-  ],
   "bolt.aws63.webp": [
    0.02,
    0,
@@ -49,13 +44,180 @@
  },
  "mask_mode": {
   "bolt.aws57.webp": "textured",
-  "bolt.aws63.webp": "textured"
+  "bolt.aws63.webp": "textured",
+  "bolt.aws60.webp": "cut"
  },
  "mask_thr": {
   "bolt.aws63.webp": 30
  },
- "mask_source": "crops and modes chosen by eye on the photos before the model was scored: they drop the storage box, the blue screen and part of the green robot, and the marks on the mat",
- "unused": {
-  "bolt.aws60.webp": "no usable automatic outline: clear scoop on speckled grey floor, green robot at the frame edge; best mask matches an outline traced by eye at only 0.81 (tools/traced_match.py), below the 0.87 the gate asks of the model. Taken out 2026-12-23 on the decision of the thread that owns the check, after the photo had failed at 0.84. Still used to size the model."
+ "mask_source": "crops and modes chosen by eye on the photos before the model was scored: they drop the storage box, the blue screen and part of the green robot, and the marks on the mat. aws60 was re-cut 2026-12-23 with `not_robot` polygons (neighbour robot, screen, floor all round) and no crop; of 15 polygon and crop choices this one matched an outline traced by eye best (0.93), chosen before the model was scored on it",
+ "not_robot": {
+  "bolt.aws60.webp": [
+   {
+    "what": "green robot",
+    "poly": [
+     [
+      0.852,
+      0.149
+     ],
+     [
+      1.0,
+      0.089
+     ],
+     [
+      1.0,
+      0.789
+     ],
+     [
+      0.98,
+      0.774
+     ],
+     [
+      0.93,
+      0.521
+     ],
+     [
+      0.888,
+      0.372
+     ]
+    ]
+   },
+   {
+    "what": "table edge, screen and floor behind",
+    "poly": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.082
+     ],
+     [
+      0.71,
+      0.045
+     ],
+     [
+      0.668,
+      0.012
+     ],
+     [
+      0.625,
+      0.015
+     ],
+     [
+      0.284,
+      0.074
+     ],
+     [
+      0.0,
+      0.164
+     ]
+    ]
+   },
+   {
+    "what": "floor on the left",
+    "poly": [
+     [
+      0.0,
+      0.164
+     ],
+     [
+      0.064,
+      0.186
+     ],
+     [
+      0.036,
+      0.446
+     ],
+     [
+      0.05,
+      0.565
+     ],
+     [
+      0.099,
+      0.848
+     ],
+     [
+      0.128,
+      0.967
+     ],
+     [
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   {
+    "what": "floor in front",
+    "poly": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      0.128,
+      0.975
+     ],
+     [
+      0.17,
+      0.982
+     ],
+     [
+      0.355,
+      0.935
+     ],
+     [
+      0.597,
+      0.878
+     ],
+     [
+      0.966,
+      0.826
+     ],
+     [
+      1.0,
+      0.811
+     ],
+     [
+      1.0,
+      1.0
+     ]
+    ]
+   },
+   {
+    "what": "floor on the right",
+    "poly": [
+     [
+      0.71,
+      0.06
+     ],
+     [
+      0.838,
+      0.119
+     ],
+     [
+      0.838,
+      0.268
+     ],
+     [
+      0.795,
+      0.223
+     ],
+     [
+      0.739,
+      0.149
+     ],
+     [
+      0.703,
+      0.089
+     ]
+    ]
+   }
+  ]
  }
 }

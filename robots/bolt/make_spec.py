@@ -163,7 +163,7 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": allow,
     "reference": [{"image": f"reference/bolt.{e}.webp", "mask": f"reference/bolt.{e}_mask.png", "view": "iso", "approximate": True}
-                  for e in ("aws57", "aws63")],      # aws60: see `unused` in REFERENCE.json
+                  for e in ("aws57", "aws60", "aws63")],
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)
