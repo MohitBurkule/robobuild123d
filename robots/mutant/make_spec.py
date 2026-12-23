@@ -56,7 +56,7 @@ MODULE, Z_PINION, Z_CAM = 0.8, 28, 37
 GEAR_X = (20.7, 22.9)
 MOTOR_Z = -8.0
 MOTOR_Y = AXLE_Y + math.sqrt((MODULE * (Z_PINION + Z_CAM) / 2) ** 2 - MOTOR_Z ** 2)
-MOTOR_X = 36.5                # N20 origin; can end at +14, gearbox face at -12
+MOTOR_X = SIDE_IN - 13.9                # N20 origin; can end at +14, gearbox face at -12
 TILT = math.degrees(math.asin(THROW / GUIDE))
 
 # ---------------------------------------------------------------- weapon
@@ -191,6 +191,11 @@ BIG = 200.0
 FOOT_REACH = FOOT_HALF + 6.6  # half length of the floor window: sole swing at floor level
 
 
+def camshaft_way():
+    return both(cyl("x", SHAFT_R + RUN, RIB[0] - 1, RIB[1] + 1, (AXLE_Y, 0)), cyl("x", CAP_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, 0)),
+                span((RIB[0] - 1, SIDE_IN), (AXLE_Y - SHAFT_R - RUN, AXLE_Y + SHAFT_R + RUN), (0, BIG)))
+
+
 def tub():
     prof = cut_corners(side_profile(), BEND_R)
     outer = yz(prof, -HALF_W, HALF_W)
@@ -234,8 +239,8 @@ def tub():
         *both(span((FOOT_X0 - 1.2, FOOT_X0 + 3 * FOOT_W + 2 * FOOT_GAP + 1.0), (AXLE_Y - FOOT_REACH, AXLE_Y + FOOT_REACH), (BOTTOM - 1, FLOOR_IN + 0.01))),
         # camshaft, guide rod
         # the camshaft drops in from above (open slot in the rib, notch in the boss); the plug closes the outer end
-        *both(cyl("x", SHAFT_R + RUN, RIB[0] - 1, RIB[1] + 1, (AXLE_Y, 0)), cyl("x", CAP_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, 0)),
-              span((RIB[0] - 1, SIDE_IN), (AXLE_Y - SHAFT_R - RUN, AXLE_Y + SHAFT_R + RUN), (0, BIG)),
+        *camshaft_way(),
+        *both(
               span((RIB[0] - 1, RIB[1] + 1), (AXLE_Y - TONGUE - 0.1, AXLE_Y + TONGUE + 0.1), (4.0, BIG)),
               span((RIB[0] - 1, RIB[1] + 1), (AXLE_Y - TONGUE - ROUND - 0.1, AXLE_Y + TONGUE + ROUND + 0.1), (DECK - ROUND - 0.1, BIG)),
               cyl("x", ROD_R, RIB[1] + 1, HALF_W + 1, (AXLE_Y, GUIDE)),
@@ -276,14 +281,13 @@ def finger(x, y, into, h):
 
 
 def tab_slots(z0, z1):
-    c = 0.1
-    return [span((x0 - c, x1 + c), (y0 - c, y1 + c), (z0, z1)) for x0, x1 in (MOUNT_R, MOUNT_L) for y0, y1 in TABS]
-
-
-def xy_tab(x, t, c=0.8):
-    """Tab with its four corners cut back, so it passes the rounded corners of the slot."""
-    (x0, x1), (y0, y1) = x, t
-    return xy([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)], BOTTOM + 0.05, TOP - 0.05)
+    """Slots with full-round ends just past the tab's square corners."""
+    c, out = 0.1, []
+    for x0, x1 in (MOUNT_R, MOUNT_L):
+        r = (x1 - x0) / 2 + c
+        for y0, y1 in TABS:
+            out += [span((x0 - c, x1 + c), (y0 - c, y1 + c), (z0, z1)), *[cyl("z", r, z0, z1, ((x0 + x1) / 2, y)) for y in (y0 - c, y1 + c)]]
+    return out
 
 
 def tab_relief():
@@ -293,7 +297,7 @@ def tab_relief():
 
 def mount_plate(x, y, *extra):
     """Weapon module plate: stands in floor and lid slots, printed flat so the hit load runs in the layers."""
-    return union(span(x, y, (FLOOR_IN + 0.05, DECK - 0.05)), *[xy_tab(x, t) for t in TABS], *extra)
+    return union(span(x, y, (FLOOR_IN + 0.05, DECK - 0.05)), *[span(x, t, (BOTTOM + 0.05, TOP - 0.05)) for t in TABS], *extra)
 
 
 def mount_right():
@@ -308,9 +312,13 @@ def mount_right():
                span((0, 30), (MOTOR_Y - SHAFT_R - 0.5, MOTOR_Y + SHAFT_R + 0.5), (-BIG, MOTOR_Z)))
 
 
+def bearing_seat():
+    return cyl("x", BRG["r"], BRG["x0"], 0, (DISC_Y, DISC_Z))
+
+
 def mount_left():
     hub = cyl("x", BRG["r"] + 2.0, BRG["x0"] - 0.8, MOUNT_L[1], (DISC_Y, DISC_Z))
-    return cut(mount_plate(MOUNT_L, (-34.3, -11.4), hub), *tab_relief(), cyl("x", BRG["r"], BRG["x0"], 0, (DISC_Y, DISC_Z)),
+    return cut(mount_plate(MOUNT_L, (-34.3, -11.4), hub), *tab_relief(), bearing_seat(),
                cyl("x", 3.4, -30, 0, (DISC_Y, DISC_Z)), span((-30, 0), (-29.5, -16.5), (-19.0, -3.0)))
 
 
@@ -320,6 +328,10 @@ STATOR_DEG = (135.0, 15.0, 255.0)  # the stator ring's M2.5 taps, seen from the 
 
 
 # ---------------------------------------------------------------- lid
+def port_seat():
+    return span((PORT[0] - 2.25 - 0.1, PORT[0] + 2.25 + 0.1), (PORT[1] - 2.9 - 0.1, PORT[1] + 2.9 + 0.1), (PORT_Z - 3.0, TOP + 1))
+
+
 def lid():
     plate = span((-HALF_W, HALF_W), (-LENGTH, 0), (DECK, TOP))
     fin = yz([(y, TOP + h) for y, h in FIN] + [(SLOT_END, DECK + 0.1), (FIN[0][0], DECK + 0.1)], SLOT, WEB)
@@ -333,12 +345,12 @@ def lid():
     # tongues over the camshaft and guide rod, fingers on the gearmotors, screens between foot window and motor
     legs += both(cut(union(span(RIB, (AXLE_Y - TONGUE, AXLE_Y + TONGUE), (4.0 + ROUND, DECK + 0.1))), span((0, 60), (AXLE_Y - ROD_R - 0.05, AXLE_Y + ROD_R + 0.05), (0, GUIDE + ROD_R + 0.1))),
                  span((30.0, 33.0), (MOTOR_Y - 3, MOTOR_Y + 3), (MOTOR_Z + 6.1, DECK + 0.1)),
-                 span((23.4, 47.0), (WIN_Y[1] + 1.0, WIN_Y[1] + 2.2), (-16.0, DECK + 0.1)))
+                 span((23.4, 47.0), (WIN_Y[1] + 1.5, WIN_Y[1] + 2.5), (-16.0, DECK + 0.1)))
     cuts = [span((-5.9 - SNUG, 5.9 + SNUG), (SWITCH_Y - 1.9 - SNUG, SWITCH_Y + 1.9 + SNUG), (0, DECK)),
             span((-SLOT, SLOT), (SLOT_END, 1), (DECK - 1, TOP + 1)),
             *both(span(WIN_X, WIN_Y, (DECK - 1, TOP + 1))),
             cyl("x", 1.5 + 0.15, -WEB - 1, WEB + 1, PIN),
-            span((PORT[0] - 2.25 - 0.1, PORT[0] + 2.25 + 0.1), (PORT[1] - 2.9 - 0.1, PORT[1] + 2.9 + 0.1), (PORT_Z - 3.0, TOP + 1)),
+            port_seat(),
             span((PORT[0] - 1.2, PORT[0] + 1.2), (PORT[1] - 2.2, PORT[1] + 2.2), (0, TOP)), *tab_slots(DECK - 1, TOP + 1),
             span((-4.0, 4.0), (SWITCH_Y - 1.4, SWITCH_Y + 1.4), (DECK - 1, TOP + 1))]
     for x, y in LID_SCREWS:
@@ -512,9 +524,10 @@ def disc_shape():
 
 
 # ---------------------------------------------------------------- spec
-def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", **kw):
+def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", keep=(), **kw):
+    """`keep`: seats cut again after the corners are rounded."""
     if kind == "structure":
-        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND}}
+        shape = {"type": "model", "file": "rounded.py", "params": {"shape": shape, "radius": ROUND, "keep": list(keep)}}
     return {"id": pid, "kind": kind, "material": mat, "process": "fdm", "shape": shape, "at": [0, 0, 0],
             "print_orientation": up, "color": color, **kw}
 
@@ -577,7 +590,7 @@ def drive(side):
 
 
 def build():
-    parts = [printed("tub", tub(), "+z"), printed("lid", lid(), "+z", color="#2a80d6"),
+    parts = [printed("tub", tub(), "+z", keep=camshaft_way()), printed("lid", lid(), "+z", color="#2a80d6", keep=[port_seat()]),
              printed("battery_box", battery_box(), "+y", color="#2473c2")]
     for side in "rl":
         f = (lambda q: q) if side == "r" else mirror
@@ -600,7 +613,7 @@ def build():
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "the 2004's own 3 mm rotor shaft", "parent": "weapon",
          "rotates_with": "weapon", "mass_g": 0.01, "color": "#8a8f94",
          "shape": place({"type": "cylinder", "radius": SHAFT_R, "height": 21.0}, rot=[0, 0, 0]), "at": [0, 0, r4(BELL_FACE - 12.7 + 10.5 - DISC_X)]},
-        printed("mount_r", mount_right(), "+x"), printed("mount_l", mount_left(), "+x"),
+        printed("mount_r", mount_right(), "+x"), printed("mount_l", mount_left(), "+x", keep=[bearing_seat()]),
         {"id": "weapon_bearing", "kind": "bearing", "material": "steel", "process": "cots", "designation": "623ZZ", "stock": "623ZZ 3 x 10 x 4",
          "shape": cut({"type": "cylinder", "radius": BRG["r"], "height": BRG["w"]}, {"type": "cylinder", "radius": BRG["bore"], "height": 9}),
          "at": [BRG["x0"] + BRG["w"] / 2, DISC_Y, DISC_Z], "rot": [0, 90, 0], "rotates_with": "fixed", "color": "#555a5e"},
