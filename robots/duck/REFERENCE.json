@@ -24,7 +24,7 @@
  },
  "build": {
   "duck_ling_.aws71.webp": {
-   "spec": "fork/spec.json",
+   "spec": "spec_fork.json",
    "why": "AWS71 shows the three-tine fork bar and plain orange panel fitted instead of the wedge plate"
   }
  }
