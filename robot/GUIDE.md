@@ -704,7 +704,7 @@ the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, ne
 Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal_v - I_peak * R_pack`
 (`internal_resistance_mohm` from the catalogue battery; `I_peak` from the power group's `peak_current_a` metric, else the
 sum of the motors' rated max current - stated as a lower bound in the finding). `thermal.brownout` (BLOCKER): loaded
-cell voltage under 3.3 V - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
+cell voltage under 2.75 V (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
 under 3.5 V/cell - margin is thin, a fresher charge or a higher-C pack helps. `thermal.ok` (pass): loaded voltage with
 the numbers stated. `thermal.esc_overcurrent` (WARNING): the peak current exceeds the ESC's rating. A spec without a
 catalogue battery, or missing cells / internal resistance / any current number, is NOT CHECKED, never a pass.

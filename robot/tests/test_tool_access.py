@@ -104,3 +104,15 @@ def test_nut_not_a_body_is_not_checked():
     out = tool_access.run(ctx)
     assert [f.id for f in out] == ["tool_access.ok"]  # nothing judged at the nut, so no pass claim about it
     assert any("nut1" in x for x in ctx.not_checked)
+
+
+def test_parts_fitted_later_do_not_block():
+    """A nut tightened on the bench: the bell fitted afterwards (`access_before`) is not in the way. A part the screw clamps
+    cannot be listed, and one wrong entry voids the list."""
+    parts = [{"id": "plate", "kind": "structure"}, {"id": "nut1", "kind": "nut"}, {"id": "bell", "kind": "other"}]
+    bodies = [Body("plate", [[-5, -5, 0], [5, 5, 2]]), Body("nut1", [[-3, -3, -2], [3, 3, 0]]),
+              Body("bell", [[2.0, -4, -3], [8, 4, 1]])]
+    ids = lambda **kw: [f.id for f in tool_access.run(_ctx([dict(SCREW, **kw)], parts, bodies=bodies))]  # noqa: E731
+    assert ids() == ["tool_access.nut_blocked"]
+    assert ids(access_before=["bell"]) == ["tool_access.ok"]
+    assert ids(access_before=["bell", "plate"]) == ["tool_access.nut_blocked"]
