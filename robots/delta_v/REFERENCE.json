@@ -1,0 +1,33 @@
+{
+ "robot_type": "vertical_spinner",
+ "weapon": {
+  "kind": "disc",
+  "axis": "x",
+  "position": "middle",
+  "width_frac": 0.065,
+  "teeth": 1
+ },
+ "wheels": 2,
+ "source": "read from reference photos by Sonnet",
+ "view": {
+  "delta_v.aws76.webp": "front_left_iso",
+  "delta_v.aws72.webp": "front_right_iso",
+  "delta_v.aws74.webp": "front_right_iso"
+ },
+ "view_source": {
+  "delta_v.aws76.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
+  "delta_v.aws72.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
+  "delta_v.aws74.webp": "user camera pick (azimuth 45, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "delta_v.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "two bolt-on horns with one long fork each instead of the wedge pods, tooth parked forward"
+  },
+  "delta_v.aws76.webp": {
+   "spec": "spec_aws76.json",
+   "why": "one full-width wedge with a clear blade instead of the wedge pods and forks"
+  }
+ },
+ "weapon_source": "width_frac was 0.35, the span of tower, disc and bearing post together. Tower and post do not turn: aws76 shows the drum is a flat-sided D bolted down with the four motor screws in its face. Turning parts, from the solved cameras: 2.5 mm disc plus 3 mm hub flange on an 84 mm wide body."
+}
