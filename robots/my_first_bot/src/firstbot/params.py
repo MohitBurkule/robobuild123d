@@ -76,7 +76,7 @@ SEAM_Y, LID_END_Y = at_back(SEAM), at_back(LID_END)
 # --- bought parts
 MOTOR = catalog.find(MOTOR_ID)
 SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_W, MOTOR_H, MOTOR_BACK = 12.0, 10.0, 11.25
+MOTOR_W, MOTOR_H, MOTOR_BACK, MOTOR_TAIL = 12.0, 10.0, 11.25, 12.75      # CAT: can end, solder tabs behind the origin
 SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
 SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                 # output axis one half width in from the body end
 EAR_X0, EAR_X1, EAR_L = 5.65, 8.15, 32.0              # ear slab along the output axis
@@ -89,6 +89,7 @@ CLEAR_D, CLEAR3_D = 2.4, 3.4
 CSK_D, CSK_H = fc.head(M2, "csk")
 CSK_SEAT_D = 4.4
 BTN3_D, BTN3_H = fc.head(M3, "button")
+BTN2_D, BTN2_H = fc.head(M2, "button")
 INSERT_D, INSERT_L = 3.2, 3.0
 BORE_D = INSERT_D - 0.2
 TAP3_D = 2.5
@@ -126,28 +127,29 @@ LID_HALF = HALF_W - WALL - GAP
 LID_FRONT = SEAM + GAP
 LID_BACK = LID_END - GAP
 BOSS_R = 3.2
-SCREW_L = 8
+SCREW_L = 10
 BOSS_DEEP = SCREW_L - LID_T + 0.8
 
 # --- front wedge
 SHELF = 10.0                                          # tub floor reaches this far under the wedge
 SHELF_T = 1.9
 NOSE_SCREW_BACK = SEAM - 4.6
-NOSE_SCREW_X = (13.0, 38.0)
+NOSE_SCREW_X = (7.5, 37.5)                           # between the gills
 GILL_DEEP = 1.6
 
 # --- electronics
 ESC_X, ESC_Y = -(ARM_W / 2 + 4.6 + ESC_L / 2), SEAM_Y - RIB - GAP - ESC_W / 2
-BAT_X = -24.0
+BAT_X = -21.8
+ESC_LIFT = 1.0                                        # pads: clear of the rounded wall feet
 BAT_Y = ESC_Y - ESC_W / 2 - 1.6 - BAT_W / 2
-SW_X, SW_Y = 27.0, SEAM_Y - 9.0
+SW_X, SW_Y = 16.0, SEAM_Y - 9.0
 
 # ---------------------------------------------------------------------------------------------- printed details
 FUSE = 0.5
 TALL = 60.0
 FIL = 1.1
 FENCE_T, FENCE_GAP = 1.2, 0.15
-FENCE_BAT, FENCE_SW = 4.0, 2.5
+FENCE_BAT, FENCE_SW = 3.2, 2.5
 SW_SLOT = (8.0, 2.8)
 SW_RELIEF = (2.4, 0.4)
 CRADLE_GAP = 0.15
@@ -156,25 +158,48 @@ STOP_LOW = 1.5                  # end stop stays below the solder tabs
 HOLD_CLEAR = 0.1
 LEG_X = (28.0, 34.0)            # lid legs ahead of the motors
 LEG_T, LEG_Z = 1.8, 6.5
+LEG_GROOVE = 3.0                # clears the motor corner from the rounded root of the leg
+HOLD_AHEAD = 1.0                # press pads ahead of the axle, clear of the lid's rear edge
 HOLD_BAT_X = 9.0
 HOLD_SERVO_X = (17.0, 20.0)
 EAR_FIT = 0.15
+BED_SHORT = 3.5                 # servo bed ends ahead of the motor's way out
 POST_T = 2.2                    # ribs either side of the servo ears
-SPIGOT_R, SPIGOT_H = 5.0, 0.8   # keys the eye in the lid
-EYE_WALL = 1.8
-PUPIL_T = 1.2
+EYE_SINK = 0.3                  # the base sits this deep in the lid, which keys it
+EYE_WALL, EYE_FLOOR = 1.8, 1.2
+PUPIL_T, PUPIL_KEY = 1.2, 0.3
 PROP_HUB = (6.4, 7.0, 4.4)
 PROP_ROOT, PROP_TIP, PROP_T, PROP_PITCH = 6.0, 2.4, 1.6, 18.0
 PEG = 3.0                       # square peg of the arm in the propeller hub
+SKIRT_T, SKIRT_Z = 1.2, 6.0     # lid ribs either side of the arm slot, above the wire lane
+SKIRT_BACK = (LID_FRONT + 6.5, SLOT_BACK[1])     # left rib, from and to behind the front edge
+SKIRT_RIGHT = PIVOT_BACK - SERVO_W / 2 - 3.0     # the right one ends ahead of the servo
+LID_BEVEL = 0.9                 # clears the rounded corners of the lid seat
+POCKET_SIDE = 1.1               # lid pocket over the servo, beside its rounded corners
+ESC_PAD = (16.0, 9.0)
+EAR_POST_L = 5.4
+GILL_ROUND = 0.8
+BORE_ROOM = 1.0                 # rounded end of the insert bore
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
 TEETH, TOOTH_GAP, TOOTH_D = 16, 1.4, 1.2
 WHEEL_HOLES, WHEEL_HOLE_PCR, WHEEL_HOLE_R = 5, 5.9, 1.9
 
 # --------------------------------------------------------------------- AWS67 front: clear plate over a steel blade
-BLADE_W, BLADE_T = 102.4, 0.5           # PHOTO: a little wider than the body
-BLADE_OUT = 7.0                         # PHOTO: 8 +- 1 ahead of the body
-BLADE_IN = 16.0
+BLADE_W, BLADE_T = 102.4, 0.8           # PHOTO: a little wider than the body
+BLADE_OUT = 6.0                         # PHOTO: 6 to 8 ahead of the body
+BLADE_IN = 17.0
 BLADE_GROUND = 0.25
 PLATE_T = 1.0
 PLATE_BACK = (4.0, SEAM - 0.4)
-PLATE_SCREWS = ((33.9, 24.5), (-33.0, 24.5), (-1.4, 11.5))      # PHOTO: (x, back)
+PLATE_SCREWS = ((31.0, 24.5), (-31.0, 24.5), (-1.4, 11.5))      # PHOTO: (x, back), solved x 34 and -33 moved off the inserts below
+ARM67_DEG = -15.0                       # PHOTO: the arm stands steeper in AWS67
+PROP67_SPAN = 21.0                      # PHOTO: shorter cap
+
+# ------------------------------------------------------------------------------------------------- wire waypoints
+LANE_X, LANE_Z = ARM_X - ARM_W / 2 - 2.8, FLOOR_Z + 1.0         # floor lane between arm and battery
+LANE_Y = (ARM_HUB_R, PIVOT_Y, PIVOT_Y - 2 * ARM_HUB_R)           # ahead of the hub, beside it, behind it
+UNDER_SERVO = (SERVO_FACE + 4.0, LANE_Y[-1] - 1.0, LANE_Z)
+OVER_ESC = ((ARM_X, 10.8, LANE_Z), (ESC_X + ESC_L / 4, ESC_Y + 3.0, FLOOR_Z + 5.0), (ESC_X - ESC_L / 2 + 2.0, ESC_Y, FLOOR_Z + 5.0))
+EDGE_SHORT = 2.6                        # AWS67: printed edge ends behind the bend of the blade
+BLADE_BEND_R = 2.0
+SERVICE_DEG = -25.0                     # arm swung upright by the servo before the lid lifts over it

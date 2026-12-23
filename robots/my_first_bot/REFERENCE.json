@@ -11,12 +11,19 @@
  "view": {
   "my_first_bot.aws66.webp": "top",
   "my_first_bot.aws67.webp": "front_right_iso",
-  "my_first_bot.aws71.webp": "front"
+  "my_first_bot.aws71.webp": "front_left_iso"
  },
  "elevation": {
-  "my_first_bot.aws71.webp": 45
+  "my_first_bot.aws71.webp": 35
  },
  "view_source": {
-  "my_first_bot.aws67.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label"
+  "my_first_bot.aws67.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
+  "my_first_bot.aws71.webp": "was the automatic label `front, elevation 45`; corrected from the photo alone: the picture shows the front edge and the whole left side wall, and a perspective camera solved from 21 picked points (corners, seam, screws, eyes, slot, gills; 2.5 px rms) puts it at azimuth 143, elevation 35 (tools/photo_cal.py)"
+ },
+ "build": {
+  "my_first_bot.aws67.webp": {
+   "spec": "spec_blade.json",
+   "why": "AWS67 shows the older yellow shell with a clear plate over a steel scraper blade on the wedge, a black arm and a shorter propeller"
+  }
  }
 }

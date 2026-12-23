@@ -99,7 +99,7 @@ def shell():
     t -= both(box(P.WELL_X, x_in, y0, y1, 0, P.FLOOR_Z + 1))
     walls = box(P.WELL_X - P.RIB, P.WELL_X, y0 - P.FUSE, y1 + P.RIB, P.BELLY_Z, P.TALL)
     walls -= above_deck(-P.LID_T)
-    walls += prism([(y1, P.BELLY_Z), (y1, z1), (y1 + P.RIB, z1 + P.RIB), (y1 + P.RIB, P.BELLY_Z)], P.WELL_X - P.FUSE, x_in + P.FUSE)
+    walls += prism([(y1, P.BELLY_Z), (y1, z1), (y1 + P.RIB, z1), (y1 + P.RIB, P.BELLY_Z)], P.WELL_X - P.FUSE, x_in + P.FUSE)
     inside = prism([(y0 - P.FUSE, 0), (y0 - P.FUSE, cavity()[4][1]), (P.LID_END_Y, cavity()[3][1] + P.FUSE), (P.LID_END_Y, P.TALL),
                     (P.SEAM_Y, P.TALL), (P.SEAM_Y, 0)], -BIG, BIG)
     t += both(walls & inside)
@@ -116,7 +116,14 @@ def lid_bosses():
         front = P.SEAM_Y - P.RIB / 2 if b == P.SCREW_BACK[0] else y + r
         c = box(P.SCREW_X - r, x_in, y - r, front, P.FLOOR_Z - P.FUSE, P.TALL) - above_deck(-P.LID_T)
         out = c if out is None else out + c
-    return both(out)
+    return both(out) - way_out()
+
+
+def way_out():
+    """Space the wheels sweep on their 45 degree way out from under the rear ridge."""
+    r = (P.WHEEL_D / 2 + P.GAP) * DIAG
+    y, z, far = P.WHEEL_Y + r, P.AXLE_Z - r, P.TALL
+    return prism([(y, z), (y + far, z + far), (y, z + far)], -BIG, BIG)
 
 
 def cradles():
@@ -140,19 +147,19 @@ def servo_seat():
     z = P.FLOOR_Z - P.FUSE
     low = -P.SERVO_W / 2 - P.HOLD_CLEAR
     # bed: two ribs along the servo, 45 degree free, down to the floor
-    a, b = P.servo_pt(front, low), P.servo_pt(rear, low)
+    a, b = P.servo_pt(front, low), P.servo_pt(rear + P.BED_SHORT, low)
     bed = None
     for x in (P.SERVO_X, P.SERVO_X1 - P.RIB):
         r = prism([(a[0], z), a, b, (b[0], z)], x, x + P.RIB)
         bed = r if bed is None else bed + r
     # rear fence with the ear rib in front of the slab's outer face
     h = P.SERVO_W / 2 - 2
-    c, d = P.servo_pt(rear - P.HOLD_CLEAR, h), P.servo_pt(rear - P.HOLD_CLEAR - P.POST_T, h)
-    foot = P.servo_pt(rear - P.HOLD_CLEAR, low)
-    fence = prism([(d[0], z), d, c, foot, (foot[0], z)], x1, P.SERVO_X1)
-    e, f = P.servo_pt(front + P.HOLD_CLEAR, h), P.servo_pt(front + P.HOLD_CLEAR + P.POST_T, h - P.POST_T)
+    c, foot = P.servo_pt(rear - P.HOLD_CLEAR, h), P.servo_pt(rear - P.HOLD_CLEAR, low)
+    y = foot[0] - P.POST_T
+    fence = prism([(y, z), (y, c[1]), c, foot, (foot[0], z)], x1, P.MOTOR_X - P.MOTOR_TAIL - P.GAP)        # beside the motor's way out
+    e = P.servo_pt(front + P.HOLD_CLEAR, h)
     toe = P.servo_pt(front + P.HOLD_CLEAR, low)
-    fence += prism([(toe[0], z), toe, e, f, (f[0], z)], x1, x1 + P.LEG_T * 3)
+    fence += prism([(toe[0], z), toe, e, (e[0] + P.POST_T, e[1]), (e[0] + P.POST_T, z)], x1, x1 + P.EAR_POST_L)
     return bed + fence, box(x0, x1, P.servo_pt(front, low)[0], P.servo_pt(P.EAR_L / 2 - P.SERVO_OUT + P.GAP, low)[0], 0, P.FLOOR_Z)
 
 
@@ -177,6 +184,10 @@ def fence(x, y, sx, sy, h):
 
 def tub():
     t = soften(shell() + lid_bosses(), P.FIL)
+    # rounded corners must not stand into the wedge
+    x_in, y0 = P.HALF_W - P.WALL, P.SEAM_Y
+    t -= box(-P.HALF_W, P.HALF_W, y0, y0 + P.TALL, P.BELLY_Z + P.SHELF_T, P.TALL)
+    t -= both(box(x_in, P.HALF_W + 1, y0, y0 + P.TALL, 0, P.TALL))
     seat, ear_slot = servo_seat()
     t += cradles() + seat
     # the shaft leaves along the 45 degree way out of the wheel
@@ -196,31 +207,41 @@ def tub():
         t -= bd.Pos(x, y, P.BELLY_Z) * bd.Cone(r0, r1, r0 - r1, align=MIN)
     pad, window = switch_seat()
     t += fence(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.FENCE_SW) + pad
+    t += box(P.ESC_X - P.ESC_PAD[0] / 2, P.ESC_X + P.ESC_PAD[0] / 2, P.ESC_Y - P.ESC_PAD[1] / 2, P.ESC_Y + P.ESC_PAD[1] / 2, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.ESC_LIFT)
     return t - window - ear_slot
 
 
 # --------------------------------------------------------------------------------------------------------- lid
 def lid():
     d = prism(slab(P.LID_FRONT, P.LID_BACK, -P.LID_T, 0), -P.LID_HALF, P.LID_HALF)
+    mid = P.deck((P.LID_FRONT + P.LID_BACK) / 2, -P.LID_T)
+    under = d.faces().sort_by_distance((0, *mid))[0]
+    d = bd.chamfer(under.edges(), P.LID_BEVEL)
     top = P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR
     f0 = P.WHEEL_Y + P.MOTOR_W / 2 + P.HOLD_CLEAR
-    rear, sink = P.WHEEL_Y - 1, -P.LID_T / 2
+    rear, sink = P.WHEEL_Y + P.HOLD_AHEAD, -P.LID_T / 2
+    g = P.LEG_GROOVE
 
     def hang(points, x0, x1):
         """Rib with the given bottom outline (rear to front), sunk into the lid plate."""
         ya, yb = points[0][0], points[-1][0]
         return prism([*points, (yb, P.deck_z(yb, sink)), (ya, P.deck_z(ya, sink))], x0, x1)
-    d += both(hang([(rear, top), (f0, top), (f0, P.LEG_Z), (f0 + P.LEG_T, P.LEG_Z)], *P.LEG_X))
+    d += both(hang([(rear, top), (f0 - g, top), (f0 - g, top + g / 2), (f0, top + g / 2), (f0, P.LEG_Z), (f0 + P.LEG_T, P.LEG_Z)], *P.LEG_X))
     bz, reach = P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR, P.BAT_W / 2 - 1
     for s in (-1, 1):
         x = P.BAT_X + s * P.HOLD_BAT_X
         d += hang([(P.BAT_Y - reach, bz), (P.BAT_Y + reach, bz)], x - P.RIB / 2, x + P.RIB / 2)
-    d -= servo_box(P.SERVO_W / 2 + P.GAP, P.SERVO_W / 2 - P.SERVO_L - P.GAP, P.HOLD_CLEAR, P.SERVO_FACE - P.GAP, P.SERVO_X1 + P.GAP)
+    # skirts hide the electronics from the arm slot
+    for x, b1 in ((-P.SLOT_W / 2 - P.SKIRT_T, P.SKIRT_BACK[1]), (P.SLOT_W / 2, P.SKIRT_RIGHT)):
+        d += hang([(P.at_back(b1), P.SKIRT_Z), (P.at_back(P.SKIRT_BACK[0]), P.SKIRT_Z)], x, x + P.SKIRT_T)
+    side = P.POCKET_SIDE
+    d -= servo_box(P.SERVO_W / 2 + side, P.SERVO_W / 2 - P.SERVO_L - side, P.HOLD_CLEAR, P.SLOT_W / 2 - 1, P.SERVO_X1 + side)
+    d = soften(d, P.FIL)
     ear = P.EAR_L / 2 + P.GAP
     d -= servo_box(ear - P.SERVO_OUT, -ear - P.SERVO_OUT, P.HOLD_CLEAR, P.EAR_WX[0] - P.GAP, P.EAR_WX[1] + P.GAP)
     d -= prism(slab(*P.SLOT_BACK, -P.TALL, P.TALL), P.ARM_X - P.SLOT_W / 2, P.ARM_X + P.SLOT_W / 2)
     for s in (-1, 1):
-        d -= deck_plane(P.EYE_BACK, 0, s * P.EYE_X) * bd.Pos(0, 0, -P.SPIGOT_H - P.HOLD_CLEAR) * bd.Cylinder(P.SPIGOT_R + P.HOLD_CLEAR, P.TALL, align=MIN)
+        d -= deck_plane(P.EYE_BACK, 0, s * P.EYE_X) * bd.Pos(0, 0, -P.EYE_SINK) * bd.Cylinder(P.EYE_R + P.HOLD_CLEAR, P.TALL, align=MIN)
     for x, b in lid_screws():
         d -= rod(x, P.deck(b), P.INTO_DECK, P.CLEAR3_D / 2, P.INSERT_L, back=1)
     for x, b in P.PIN_HOLES:
@@ -238,15 +259,15 @@ def dome(r, h, flat):
 
 def eye(side):
     e = dome(P.EYE_R, P.EYE_H, P.PUPIL_D / 2) - dome(P.EYE_R - P.EYE_WALL, P.EYE_H - P.EYE_WALL - P.PUPIL_T, P.PUPIL_D / 2)
-    ring = bd.Cylinder(P.SPIGOT_R, P.SPIGOT_H + P.EYE_H / 2, align=MIN) - bd.Cylinder(P.SPIGOT_R - P.EYE_WALL, P.TALL, align=MIN)
-    e += bd.Pos(0, 0, -P.SPIGOT_H) * ring
-    e += bd.Cylinder(P.EYE_R - 1, 1.2, align=MIN) - bd.Cylinder(P.SPIGOT_R - P.EYE_WALL, P.TALL, align=MIN)
+    e += bd.Cylinder(P.EYE_R - 1, P.EYE_FLOOR, align=MIN)
+    e += bd.Pos(0, 0, -P.EYE_SINK) * bd.Cylinder(P.EYE_R, P.EYE_SINK, align=MIN)
     e -= bd.Pos(0, 0, P.EYE_H - P.PUPIL_T) * bd.Cylinder(P.PUPIL_D / 2 - P.FUSE, P.TALL, align=MIN)
     return deck_plane(P.EYE_BACK, 0, side * P.EYE_X) * e
 
 
 def pupil(side):
-    disc = bd.Pos(0, 0, P.EYE_H - P.PUPIL_T) * bd.Cylinder(P.PUPIL_D / 2 - P.FUSE, P.PUPIL_T, align=MIN)
+    deep = P.PUPIL_T + P.PUPIL_KEY          # keyed into the white below the pocket: one two-colour print
+    disc = bd.Pos(0, 0, P.EYE_H - deep) * bd.Cylinder(P.PUPIL_D / 2 - P.FUSE, deep, align=MIN)
     return deck_plane(P.EYE_BACK, 0, side * P.EYE_X) * disc
 
 
@@ -259,6 +280,7 @@ def gill():
 
 
 def wedge(gills=True):
+    """Solid front wedge; `gills` are the almond pockets of AWS71, without them it takes the AWS67 plate screws."""
     y0, y1 = P.SEAM_Y + P.GAP / 2, P.FRONT_Y
     z0, z1 = P.BELLY_Z, P.BELLY_Z + P.SHELF_T + P.HOLD_CLEAR
     edge = P.SEAM_Y + P.SHELF + P.GAP
@@ -269,10 +291,47 @@ def wedge(gills=True):
         n = P.N_GILL - 1
         for i in range(P.N_GILL):
             here = deck_plane(P.GILL_BACK, 0, (2 * i / n - 1) * P.GILL_X)
-            w -= bd.extrude(here * (bd.Rot(0, 0, P.GILL_DEG) * gill()), amount=-P.GILL_DEEP)
+            cut = bd.extrude(bd.Rot(0, 0, P.GILL_DEG) * gill(), amount=-P.GILL_DEEP)
+            w -= here * bd.fillet(cut.edges().group_by(bd.Axis.Z)[0], P.GILL_ROUND)
     for x in nose_screws():
-        w -= rod(x, (P.at_back(P.NOSE_SCREW_BACK), z1), (0, 0, 1), P.BORE_D / 2, P.INSERT_L + 0.5, back=1)
+        bore = bd.Cylinder(P.BORE_D / 2, P.INSERT_L + P.BORE_ROOM + 1, align=MIN)
+        bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
+        w -= bd.Pos(x, P.at_back(P.NOSE_SCREW_BACK), z1 - 1) * bore
+    if not gills:
+        for x, b in P.PLATE_SCREWS:
+            w -= rod(x, P.deck(b), P.INTO_DECK, P.BORE_D / 2, P.TALL, back=1)
+        # the blade lies flush in the slope; the printed edge stops short of its bend
+        w -= prism(slab(-P.TALL, P.BLADE_IN + P.GAP, -P.BLADE_T, P.TALL), -BIG, BIG)
+        w -= box(-BIG, BIG, P.FRONT_Y - P.EDGE_SHORT, BIG, -1, BIG)
     return w
+
+
+# ------------------------------------------------------------------------------- AWS67: clear plate over steel blade
+def blade():
+    """0.5 mm steel strip on the slope, bent flat at the front edge so that its tip runs just over the floor."""
+    t, lay = P.BLADE_T, P.FRONT_Y - 1.0
+    tip = (P.FRONT_Y + P.BLADE_OUT, P.BLADE_GROUND + t / 2)
+    start = P.deck(P.BLADE_IN, -t / 2)
+    corner = (lay, P.deck_z(lay, -t / 2))
+    with bd.BuildSketch(bd.Plane.YZ) as sk:
+        with bd.BuildLine():
+            bd.FilletPolyline(start, corner, tip, radius=P.BLADE_BEND_R)
+        bd.trace(line_width=t)
+    strip = bd.extrude(bd.Pos(-P.BLADE_W / 2, 0, 0) * sk.sketch, amount=P.BLADE_W, dir=(1, 0, 0))
+    for x, b in P.PLATE_SCREWS:
+        if b < P.BLADE_IN:
+            strip -= rod(x, P.deck(b), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
+    return strip
+
+
+def plate():
+    """Clear polycarbonate cover on the wedge; it clamps the blade."""
+    b0, b1 = P.PLATE_BACK
+    half = P.HALF_W - 1
+    p = bd.extrude(deck_plane(0) * (bd.Pos(0, -(b0 + b1) / 2 / math.cos(P.A)) * bd.Rectangle(2 * half, (b1 - b0) / math.cos(P.A))), amount=P.PLATE_T)
+    for x, b in P.PLATE_SCREWS:
+        p -= rod(x, P.deck(b, P.PLATE_T), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
+    return p
 
 
 # --------------------------------------------------------------------------------------------------------- arm
@@ -301,11 +360,16 @@ def top_plane():
     return bd.Plane(origin=(P.ARM_X, *t), x_dir=(1, 0, 0), z_dir=d)
 
 
-def prop():
+def arm_axis(deg=0.0):
+    """Direction of the long leg with the servo turned by deg."""
+    return tuple(top_plane().z_dir.rotate(bd.Axis.X, deg))
+
+
+def prop(span=P.PROP_SPAN):
     """Two-blade propeller cap, blades pitched opposite ways and tapering to the tips."""
     hx, hy, hz = P.PROP_HUB
     p = bd.Box(hx, hy, hz, align=MIN)
-    r, t = P.PROP_SPAN / 2, P.PROP_TIP / 2
+    r, t = span / 2, P.PROP_TIP / 2
     for s in (-1, 1):
         blade = bd.make_face(bd.Polyline((s * hx / 4, -P.PROP_ROOT / 2), (s * r, -t), (s * r, t), (s * hx / 4, P.PROP_ROOT / 2), close=True))
         p += bd.Pos(0, 0, hz / 2) * bd.Rot(s * P.PROP_PITCH, 0, 0) * bd.Pos(0, 0, -P.PROP_T / 2) * bd.extrude(blade, amount=P.PROP_T, dir=(0, 0, 1))
@@ -325,7 +389,7 @@ def wheel(side):
 
 
 # Parts that lie flat in the deck frame are handed to the spec in that frame, so they print flat.
-TILTED = ("lid", "eye_r", "eye_l", "pupil_r", "pupil_l", "wedge", "wedge_plain")
+TILTED = ("lid", "eye_r", "eye_l", "pupil_r", "pupil_l", "wedge", "wedge67", "plate", "blade")
 TILT = {n: -P.DECK_DEG for n in TILTED}
 
 
@@ -335,7 +399,8 @@ def local(name):
 
 
 PARTS = {
-    "tub": tub, "lid": lid, "wedge": wedge, "arm": arm, "prop": prop,
+    "tub": tub, "lid": lid, "wedge": wedge, "wedge67": lambda: wedge(False), "plate": plate, "blade": blade,
+    "prop67": lambda: prop(P.PROP67_SPAN), "arm": arm, "prop": prop,
     "eye_r": lambda: eye(1), "eye_l": lambda: eye(-1), "pupil_r": lambda: pupil(1), "pupil_l": lambda: pupil(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
 }
