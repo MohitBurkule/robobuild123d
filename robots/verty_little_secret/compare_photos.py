@@ -48,10 +48,11 @@ def draw(world, view):
 
 
 def main():
-    spec = spec_mod.load(str(HERE / "spec.json"))
-    world = world_mod.World.build(world_mod.resolve(spec, fast=True))
+    builds = json.loads((HERE / "REFERENCE.json").read_text())["build"]
     for view in json.loads((HERE / "reference/cameras.json").read_text())["views"]:
         stem = Path(view["photo"]).stem
+        spec = spec_mod.load(str(HERE / builds.get(view["photo"], {}).get("spec", "spec.json")))
+        world = world_mod.World.build(world_mod.resolve(spec, fast=True))
         cad, mask = draw(world, view)
         size = mask.shape[::-1]
         photo = np.asarray(Image.open(HERE / "reference" / view["photo"]).convert("RGB").resize(size))

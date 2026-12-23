@@ -18,5 +18,11 @@
  "view_source": {
   "verty_little_secret.aws74.webp": "user camera pick (azimuth 30, elevation 35); replaces the automatic label",
   "verty_little_secret.aws72.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "verty_little_secret.aws72.webp": {
+   "spec": "spec_aws72.json",
+   "why": "earlier nose: no wheel guards, a small wedge outside each nose corner"
+  }
  }
 }

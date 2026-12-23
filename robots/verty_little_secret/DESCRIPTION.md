@@ -5,9 +5,10 @@
 > sizes, fork count and motor-side details are wrong where they differ.
 >
 > - Overall about 142 wide x 96 long. The body is one low tub about 15 mm deep with a slot for the weapon, not two 100 mm pods.
-> - **Two** forks, one per side, each on two bolts. Tips at x = +-30, 38 mm ahead of the nose.
+> - **Two** forks, one per side, each on two bolts. Tips at x = +-30, 39 mm ahead of the nose. The robot rests about 4 degrees nose-down on wheels and tips.
 > - Weapon axis 44.9 mm forward of the rear wall and 29.6 mm above the underside. One toothed steel plate on the motor bell.
-> - Wheels about 29 mm, outboard at x = +-56 near the rear. AWS 74 and 76 have side guards around them, AWS 72 has lost them.
+> - Wheels about 29 mm, outboard at x = +-56 near the rear. AWS 74 and 76 have side guards around them.
+> - AWS 72 shows another nose: no guards, a small wedge outside each corner (`spec_aws72.json`).
 > - The motor is on the robot's right side, the axle nut and switch on its left.
 
 Source photos (three):

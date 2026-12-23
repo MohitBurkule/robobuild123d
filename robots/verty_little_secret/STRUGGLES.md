@@ -87,8 +87,10 @@
 - The kit / generator model was dropped. `vls.py` (parts) and `make_spec.py` (spec) replace it.
 - Solving the three cameras jointly with the unknown points, scaled on the motor bolt pattern, gave every main size in one go.
   Guessing sizes by eye had put the width at 100 mm; it is 142 mm.
-- Flat-camera likeness is 0.67 / 0.77 / 0.78 (aws72 / 74 / 76). Through the solved cameras it is 0.79 / 0.90 / 0.88. AWS 72 is
-  lower because that robot had lost its wheel guards, which the CAD has.
+- Likeness with fitted photo cameras: 0.89 / 0.90 / 0.90 (aws72 / 74 / 76). AWS 72 is another build (no guards, wedge corners), so it
+  has its own spec, `spec_aws72.json`.
+- `arch.com_support` tests a level robot. This one stands pitched on its fork tips, so the check calls it tipping. Forks dropped to
+  the level floor clear it but no longer match aws74. Reported to the check's owner.
 - `modules` + `teardown` in the spec are what let the weapon, both uprights and the drive units come out as units.
 - Open: `thermal.brownout`. The 180 mAh 2S pack sags below 3.3 V/cell at the estimated 17 A peak. The pack that passes (27 g) puts the
   robot over 150 g.

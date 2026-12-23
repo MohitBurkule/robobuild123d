@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from build123d import (Box, Circle, Cone, Cylinder, GeomType, Line, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot, Spline,
-                       ThreePointArc, Vector, extrude, fillet, make_face, mirror)
+                       ThreePointArc, Vector, Vertex, extrude, fillet, loft, make_face, mirror)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from robot.cad import fastener_catalog as FC  # noqa: E402
@@ -93,6 +93,10 @@ CORNER = ((WELL_X, WELL_Y), (GUARD_X[1], WELL_Y), (GUARD_X[1], CORNER_SIDE_Y), (
 HOLLOW = ((WELL_X + 0.6, WELL_Y + WALL), (69.6, WELL_Y + WALL), (69.6, 31.4), (54.2, 52.0), (WELL_X + 0.6, 52.0))   # 1.6 mm walls
 HOLLOW_H, HOLLOW_FIL, TENT_H = 8.0, 0.5, 4.6     # straight part of the cavity, a 45 deg tent above it
 PORTHOLE_R, PORTHOLE_Z = 3.8, 7.0
+
+# AWS 72 build: no guards, a small wedge outside each nose corner, the right one worn to a stub
+WEDGE72_X, WEDGE72_Y0 = 51.0, 50.0              # nose corner, rear edge of the wedge
+WEDGE72_TIP_L, WEDGE72_TIP_R = (61.0, 54.0), (56.5, 52.5)   # (x, y) of the points, at the underside
 
 # fork
 FORK_X = 29.7
@@ -236,6 +240,13 @@ def corner_block():
     return block - Plane(mid - n * WALL, z_dir=n) * Cylinder(PORTHOLE_R, 2 * WALL + 2)
 
 
+def wedge72(tip):
+    """Nose corner of the AWS 72 build: a pyramid from the full-height corner down to a point at the underside."""
+    corner = bx(WELL_X - WALL, WEDGE72_X, WEDGE72_Y0, Y_NOSE, 0, ZT)
+    face = corner.faces().sort_by(lambda f: f.center().X)[-1]
+    return corner + loft([face, Vertex(*tip, 0)])
+
+
 def drive_cradle():
     """Ribs both sides, two rails under, end stops clear of the solder tabs; the lid closes the top."""
     x1, half = WELL_X - 0.5, N10_W / 2 + SNUG
@@ -273,7 +284,15 @@ def skirt_boss(x, y, z, length=SKIRT_BOSS_L):
 
 
 def tub():
-    side = pod() + corner_block() + drive_cradle() + pack_stops() + lid_bosses()
+    return tub_with(both(corner_block()))
+
+
+def tub_aws72():
+    return tub_with(wedge72(WEDGE72_TIP_R) + flip(wedge72(WEDGE72_TIP_L)))
+
+
+def tub_with(corners):
+    side = pod() + drive_cradle() + pack_stops() + lid_bosses()
     # fork tab recess in the nose, bolt holes, motor shaft slot open to the top
     side -= bx(FORK_TAB_X[0] - SNUG, FORK_TAB_X[1] + SNUG, Y_NOSE - FORK_TAB_T, Y_NOSE + 1, -1, ZT + 1)
     for x in FORK_BOLTS:
@@ -282,7 +301,7 @@ def tub():
     side -= cx(slot, WELL_X - 2, WELL_X + 1, AXLE_Y, AXLE_Z) + bx(WELL_X - 2, WELL_X + 1, AXLE_Y - slot, AXLE_Y + slot, AXLE_Z, ZT + 1)
     for x, y in LID_SCREWS:
         side -= cz(M2_TAP, x, y, ZT - SCREW_DEPTH, ZT + 1)
-    s = both(side)
+    s = both(side) + corners
     # left slot wall
     xl = -SKIRT_X - STEP_L
     s -= bx(xl, -SLOT_X, BAY_Y1, SLOT_Y1, -1, ZT + 1)
@@ -445,7 +464,7 @@ def clamp():
     return s
 
 
-PARTS = {f.__name__: f for f in (tub, lid_r, lid_l, fork, disc, axle, bearing, shim, wheel, clamp)}
+PARTS = {f.__name__: f for f in (tub, tub_aws72, lid_r, lid_l, fork, disc, axle, bearing, shim, wheel, clamp)}
 
 
 def build(part):

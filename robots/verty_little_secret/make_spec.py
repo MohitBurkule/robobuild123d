@@ -34,7 +34,7 @@ def child(pid, kind, part, material, process, color, x, **kw):
     return p
 
 
-def parts():
+def parts(tub):
     # stressed roots are modelled round or chamfered: pod pockets, fork roots, the uprights' feet
     sharp = "sharp_corners_ok"
     nylon = {"material": "nylon", "process": "fdm", "color": BLACK,
@@ -44,7 +44,7 @@ def parts():
                    "onto rounded pads and the pod pockets have 1.2 mm radii"}
     axle_yz = (V.WPN_Y, V.WPN_Z)
     out = [
-        made("tub", "structure", "tub", print_orientation="+z", **abs_,
+        made("tub", "structure", tub, print_orientation="+z", **abs_,
              label="One-piece tub: two pods, centre battery bay, corner blocks and wheel guards"),
         made("lid_r", "structure", "lid_r", print_orientation="+x", **nylon,
              label="Right lid with the motor upright and horn"),
@@ -212,8 +212,7 @@ def wires():
     ]
 
 
-def build():
-    photos = [f"verty_little_secret.aws{n}" for n in (72, 74, 76)]
+def build(tub, photos):
     sw = [screw(f"fs_switch_{i}", "switch", (-V.SWITCH_AT[0], V.SWITCH_AT[1] + d, V.ZT + V.LID_T + 0.5), [0, 0, -1], ["switch"], "lid_l",
                 "switch ear screw into a boss under the lid") for i, d in enumerate((-V.SWITCH_PITCH / 2, V.SWITCH_PITCH / 2))]
     return {
@@ -221,7 +220,7 @@ def build():
         "generator": "make_spec.py",
         "proven_design": {"robot": "Verty Little Secret", "source": "AWS 72, 74 and 76 event photos in reference/"},
         "reference_copy": {"robot": "Verty Little Secret", "source": "AWS 72, 74 and 76 event photos in reference/"},
-        "parts": parts() + nuts(), "fasteners": fasteners() + sw, "wires": wires(), "connections": connections(),
+        "parts": parts(tub) + nuts(), "fasteners": fasteners() + sw, "wires": wires(), "connections": connections(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rx"},
         "allow_overlap": OVERLAP,
         # the weapon and both uprights are built up on the bench and lift out as one unit; so does each motor with its wheel
@@ -231,7 +230,7 @@ def build():
         + [{"parts": [f"drive_{k}", f"wheel_{k}"], "dir": [0, 0, 1], "reason": "drops in from the top, shaft in the open slot"} for k in "rl"],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-        "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True} for p in photos],
+        "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True} for p in (f"verty_little_secret.aws{n}" for n in photos)],
     }
 
 
@@ -249,6 +248,7 @@ OVERLAP = [
              "motor with its specified screw length") for i in range(4)]
 
 if __name__ == "__main__":
-    out = HERE / "spec.json"
-    out.write_text(json.dumps(build(), indent=1) + "\n")
-    print("wrote", out)
+    # AWS 72 shows an earlier nose without wheel guards; both specs list all photos, REFERENCE.json says which build each shows
+    for name, tub in (("spec.json", "tub"), ("spec_aws72.json", "tub_aws72")):
+        (HERE / name).write_text(json.dumps(build(tub, (72, 74, 76)), indent=1) + "\n")
+        print("wrote", HERE / name)
