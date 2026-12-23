@@ -68,9 +68,10 @@ def fork(k):
     return b.Solid.extrude(f.fillet_2d(0.5, inner), b.Vector(P.FORK_T, 0, 0))
 
 
-# eye outline and pupil in the plane of the sloped face, u to the viewer's right, v up (traced from the AWS 72 photo)
-EYE = ((-2.2, 6.4), (6.4, 3.2), (5.2, -1.8), (-0.4, -6.4), (-6.2, -4.8), (-4.6, 1.6))
-PUPIL = ((-1.8, 4.8), (1.6, 0.4), (1.0, -2.2), (-1.0, -2.8), (-2.8, -0.6))
+# eye outline and pupil in the plane of the sloped face, u to the viewer's right, v up (traced from the AWS 72 photo):
+# corner, then a point on the arc to the next corner
+EYE = ((-2.6, 6.7), (2.4, 5.4), (6.4, 2.6), (4.8, -3.2), (-0.6, -6.7), (-3.8, -5.9), (-6.4, -4.4), (-5.6, 1.4))
+PUPIL = ((-2.6, 5.0), (0.9, 2.0), (1.5, -1.6), (-0.4, -3.0), (-2.6, -1.6), (-3.2, 1.8))
 
 
 def eye(side, depth=P.EYE_T + P.FUSE):
@@ -79,7 +80,10 @@ def eye(side, depth=P.EYE_T + P.FUSE):
     x, z = P.EYE_AT
     y = P.WEDGE_TOE_Y + run * (z - P.WEDGE_Z0) / rise
     pl = b.Plane(origin=(side * x, y, z), x_dir=(-1, 0, 0), z_dir=(0, rise, -run))
-    outline = lambda pts: b.Face(b.Wire.make_polygon([pl.from_local_coords(q) for q in pts], close=True))
-    face = lambda pts, r: (lambda f: f.fillet_2d(r, f.vertices()))(outline(pts))
+
+    def face(pts):
+        w = [pl.from_local_coords(q) for q in pts]
+        return b.Face(b.Wire([b.Edge.make_three_point_arc(w[k], w[k + 1], w[(k + 2) % len(w)]) for k in range(0, len(w), 2)]))
+
     depth = pl.z_dir * -depth
-    return cut(b.Solid.extrude(face(EYE, 0.8), depth), b.Solid.extrude(face(PUPIL, 0.6), depth))
+    return cut(b.Solid.extrude(face(EYE), depth), b.Solid.extrude(face(PUPIL), depth))

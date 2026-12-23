@@ -8,24 +8,24 @@
  "solved_by": "silhouette IoU, Nelder-Mead over az/el/roll/dist",
  "cameras": {
   "reference/ablation.aws72.webp": {
-   "az": 40.3,
-   "el": 31.1,
-   "roll": -0.3,
-   "dist_mm": 374,
-   "iou": 0.861
+   "az": 41.0,
+   "el": 31.6,
+   "roll": -0.8,
+   "dist_mm": 381,
+   "iou": 0.857
   },
   "reference/ablation.aws74.webp": {
-   "az": 46.1,
-   "el": 29.4,
-   "roll": 1.8,
-   "dist_mm": 336,
-   "iou": 0.847
+   "az": 46.0,
+   "el": 29.3,
+   "roll": 1.6,
+   "dist_mm": 342,
+   "iou": 0.843
   },
   "reference/ablation.aws76.webp": {
-   "az": 155.6,
-   "el": 28.0,
-   "roll": 2.0,
-   "dist_mm": 226,
+   "az": 155.3,
+   "el": 28.8,
+   "roll": 2.3,
+   "dist_mm": 234,
    "iou": 0.65,
    "note": "later version of the robot: wider wedges, plate forks, rest foot, hook at another angle"
   }

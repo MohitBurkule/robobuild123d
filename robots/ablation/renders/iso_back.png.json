@@ -1,0 +1,129 @@
+{
+ "spec": "/home/user/robobuild123d/robots/ablation/spec.json",
+ "rendered_at": 1798057372.531193,
+ "bodies": [
+  "tub",
+  "lid_r",
+  "lid_l",
+  "hub_plate",
+  "arm",
+  "pinion",
+  "servo",
+  "battery",
+  "wesc",
+  "rxesc",
+  "switch",
+  "motor_r",
+  "pulley_fr",
+  "hub_fr",
+  "wheel_fr",
+  "pulley_rr",
+  "hub_rr",
+  "wheel_rr",
+  "belt_r",
+  "jam_r",
+  "wedge_r",
+  "eye_r",
+  "fork_ro",
+  "fork_ri",
+  "ins_r0",
+  "ins_r1",
+  "motor_l",
+  "pulley_fl",
+  "hub_fl",
+  "wheel_fl",
+  "pulley_rl",
+  "hub_rl",
+  "wheel_rl",
+  "belt_l",
+  "jam_l",
+  "wedge_l",
+  "eye_l",
+  "fork_lo",
+  "fork_li",
+  "ins_l0",
+  "ins_l1",
+  "wmotor",
+  "cup",
+  "disc",
+  "head_plate",
+  "nut_head0",
+  "nut_head1",
+  "nut_pivot",
+  "nut_disc0",
+  "nut_disc1",
+  "nut_disc2",
+  "nut_disc3",
+  "s_lid_r_r",
+  "s_lid_r_f",
+  "s_axle_r",
+  "s_wedge_r0",
+  "s_wedge_r1",
+  "s_fork_ro",
+  "s_fork_ri",
+  "s_sw0",
+  "s_sw1",
+  "s_lid_l_r",
+  "s_lid_l_f",
+  "s_axle_l",
+  "s_wedge_l0",
+  "s_wedge_l1",
+  "s_fork_lo",
+  "s_fork_li",
+  "s_plate0",
+  "s_plate1",
+  "s_plate2",
+  "s_plate3",
+  "s_pivot",
+  "s_base0",
+  "s_base1",
+  "s_base2",
+  "s_base3",
+  "s_head0",
+  "s_head1",
+  "s_cup0",
+  "s_cup1",
+  "s_disc0",
+  "s_disc1",
+  "s_disc2",
+  "s_disc3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    22.2,
+    10.0,
+    9.0
+   ],
+   "to": [
+    25.4,
+    -1.7,
+    14.95
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    25.4,
+    1.3,
+    14.95
+   ],
+   "to": [
+    -25.2,
+    5.0,
+    5.5
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    -3.1999999999999993,
+    8.0,
+    5.5
+   ],
+   "to": [
+    1.0000000000000009,
+    -41.9743,
+    31.2994
+   ]
+  }
+ }
+}
