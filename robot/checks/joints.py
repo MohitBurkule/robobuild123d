@@ -22,7 +22,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from .. import catalog
+from .. import catalog, meshq
 from ..finding import BLOCKER, WARNING, fail, note, ok
 
 G = "joints"
@@ -169,7 +169,7 @@ def _surface_patch(A, B, tol):
     P, N = P[pre], N[pre]
     if not len(P):
         return P, N, np.zeros(0)
-    cp, d, tri = trimesh.proximity.closest_point(B.mesh, P)
+    cp, d, tri = meshq.closest(B.mesh, P)
     facing = np.einsum("ij,ij->i", N, B.mesh.face_normals[tri]) < -0.7
     k = (d < tol) & facing
     return P[k], N[k], d[k]

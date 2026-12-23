@@ -313,6 +313,9 @@ def outrunner(cid, s) -> CatalogEntry:
                         {"at": [x1, 0, 0], "dir": [1, 0, 0], "len": shaft_out, "dia": s["shaft_d"]}, props, "#3a3d42", s["src"].get("page", ""))
 
 
+TAB_Y = 3.0   # the two solder tabs sit this far either side of the shaft axis
+
+
 def gearmotor(cid, s, f=GEARMOTOR_FORMAT) -> CatalogEntry:
     """Micro metal gearmotor on +X: brush cap at -X, can, gearbox, bushing, D-shaft out of +X."""
     can_len = s.get("can_len") or s["overall"] - s["shaft_len"] - s["gb_len"] - f["tab_len"]   # vendor overall includes shaft and tabs
@@ -323,7 +326,7 @@ def gearmotor(cid, s, f=GEARMOTOR_FORMAT) -> CatalogEntry:
     gb = at(box(s["gb_len"], f["gb_w"], f["gb_h"]), x_gb + s["gb_len"] / 2, 0, 0)
     bush = at(cyl_x(f["bush_d"] / 2, f["bush_h"] + EPS), x1 + f["bush_h"] / 2 - EPS / 2, 0, 0)
     shaft = at(d_shaft_x(f["shaft_d"], f["shaft_flat"], s["shaft_len"] + EPS), x1 + s["shaft_len"] / 2 - EPS / 2, 0, 0)
-    tabs = [at(box(f["tab_len"] + EPS, f["tab_w"], f["tab_t"]), x0 - f["tab_len"] / 2 + EPS / 2, y, 0) for y in (-3.0, 3.0)]
+    tabs = [at(box(f["tab_len"] + EPS, f["tab_w"], f["tab_t"]), x0 - f["tab_len"] / 2 + EPS / 2, y, 0) for y in (-TAB_Y, TAB_Y)]
     holes = holes_x([(-f["hole_dx"], 0.0), (f["hole_dx"], 0.0)], f["hole_d"] * 0.8, x1, 6.0)
     props = {k: s[k] for k in ("nominal_v", "rpm_nominal", "stall_current_a", "no_load_current_a", "stall_torque_gcm") if s.get(k) is not None}
     props["mount_holes_mm"] = [[x1, -f["hole_dx"], 0.0], [x1, f["hole_dx"], 0.0]]
@@ -331,7 +334,7 @@ def gearmotor(cid, s, f=GEARMOTOR_FORMAT) -> CatalogEntry:
     mass = s["mass_g"] if s["mass_g"] is not None else 9.5
     conf = "datasheet" if s["mass_g"] is not None else "estimate"
     return CatalogEntry(cid, "motor", s["name"], mass, conf, minus(union([can, gb, bush, shaft] + tabs), holes),
-                        {"terminals": [x0 - f["tab_len"], 0, 0]},
+                        {"terminals": [x0 - f["tab_len"], TAB_Y, 0]},   # on a solder tab, not in the air between the two
                         {"at": [x1, 0, 0], "dir": [1, 0, 0], "len": s["shaft_len"], "dia": f["shaft_d"]}, props, "#9aa0a6",
                         s["src"].get("page", s["src"].get("datasheet", "")))
 
