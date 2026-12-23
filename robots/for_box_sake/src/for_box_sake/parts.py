@@ -184,7 +184,7 @@ def above(z):
 # ------------------------------------------------------------------------------------------------ shell
 def shell():
     """Top, front slope, side blocks and nose in one skin, printed upside down."""
-    lip = side_profile([(P.LIP_Y, P.BELLY_Z), (P.TIP_Y, P.TIP_Z), (P.TIP_Y, P.TIP_Z + P.TIP_T), (P.LIP_Y, P.BELLY_Z + P.ROOT)], -P.NOSE_HW, P.NOSE_HW)
+    lip = side_profile([(P.LIP_Y, P.BELLY_Z), (P.TIP_Y, P.TIP_Z), (P.TIP_Y, P.TIP_Z + P.TIP_T), (P.LIP_Y, slope_z(P.LIP_Y, P.SKIN / 2))], -P.NOSE_HW, P.NOSE_HW)
     outer = body_form()
     room = body_form(P.SKIN)
     skin = outer & above(P.BELLY_Z)
@@ -197,11 +197,6 @@ def shell():
         near = (P.TAB_Y1 - P.SKIN) if out > 0 else (P.TAB_Y0 + P.SKIN)
         post_ = span(x - P.BOSS_R, wall, near, y + out * P.BOSS_R, P.DOME_BOSS_Z, high)
         adds.append(both(post_.fillet(P.PLAN_R, [e for e in pick(post_, bd.Axis.Z) if (e @ 0.5).X < x]) & outer))
-        # 45 deg gusset instead of a square step where the post meets the wall
-        x0, z, c = P.BODY_HW - P.SKIN - P.ROOT_R, P.DOME_BOSS_Z, wall - P.BODY_HW + P.SKIN + P.ROOT_R
-        foot = bd.make_face(bd.Polyline((x0, z), (x0, z + P.ROOT), (x0 + c, z + P.ROOT), (x0 + c, z - c), close=True))
-        y0, y1 = sorted((near, y + out * P.BOSS_R))
-        adds.append(both((bd.Pos(0, y1, 0) * bd.extrude(bd.Plane.XZ * foot, y1 - y0)) & outer))
     adds.append(both(rod_z(P.HOLE_R + P.HOLE_WALL, P.FRONT_BOSS_Z, P.TOP_Z, P.HOLE_X, P.HOLE_Y) & outer))
     for a in adds:
         body += a
@@ -215,11 +210,7 @@ def shell():
         body -= both(slot)
     core = body_form(P.SKIN / 2)
 
-    def rounded(m):
-        gusset = (abs(m.X) > P.BODY_HW - P.SKIN - P.ROOT_R - P.EPS and m.Z < P.DOME_BOSS_Z + P.EPS
-                  and abs(m.Y - P.ROW_Y) < P.DOME_DY + P.BOSS_R + P.ROOT_R)
-        return core.is_inside(m) and not gusset
-    return round_inside(one(body), bd.Axis.Z, rounded)        # the outside keeps its crisp steps
+    return round_inside(one(body), bd.Axis.Z, core.is_inside)        # the outside keeps its crisp steps
 
 
 # ------------------------------------------------------------------------------------------------ base
@@ -277,14 +268,14 @@ def screw_bosses():
         near = P.TAB_Y1 - P.SKIN - P.FIT - P.PLAN_R if front else P.TAB_Y0 + P.SKIN + P.FIT + P.PLAN_R      # past the rounded step of the wall
         boss = post(x - P.BOSS_R, P.BODY_HW - P.SKIN - P.FIT + 1, near, rib, P.DOME_BOSS_Z)
         adds.append(both(boss.fillet(P.TAB_R, [e for e in pick(boss, bd.Axis.Z) if abs((e @ 0.5).Y - near) < P.EPS])))
-        cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.ROOT, P.TOP_Z, x, y)))
+        cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.HOLE_WALL, P.TOP_Z, x, y)))
         # the post above has a rounded root on the side wall
         c, z, wall = P.ROOT_R + P.FIT, P.DOME_BOSS_Z, P.BODY_HW - P.SKIN - P.FIT
         cuts.append(both(bd.Pos(0, y, 0) * bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(
             (wall - c, z + P.EPS), (wall + 2, z + P.EPS), (wall + 2, z - c - 2), close=True)), 2 * P.BOSS_R + P.RIB, both=True)))
     x, y = P.HOLE_X, P.HOLE_Y
     adds.append(both(rod_z(P.BOSS_R, P.BELLY_Z, P.FRONT_BOSS_Z, x, y)))
-    cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.ROOT, P.TOP_Z, x, y)))
+    cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.HOLE_WALL, P.TOP_Z, x, y)))
     adds.append(both(post(x - P.BOSS_R, P.CRADLE_X0 + P.RIB, P.AXLE_FY + P.MOTOR_W / 2 + P.SNUG + P.RIB / 2, y, P.FRONT_BOSS_Z)))
     return adds, cuts
 

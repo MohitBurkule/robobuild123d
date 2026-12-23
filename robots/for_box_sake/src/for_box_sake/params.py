@@ -85,7 +85,7 @@ CSK_R, CSK_K = 1.9, 1.2                                         # ISO 14581 M2
 FRONT_L = 6.0
 HOLE_X, HOLE_Y, HOLE_R, HOLE_WALL = 19.6, AXLE_FY + MOTOR_W / 2 + SNUG + BOSS_R + 0.9, 2.1, 1.0
 FRONT_BOSS_Z = 5.6
-SEAT_T = 2.5
+SEAT_T = 2.7
 FRONT_HEAD_Z = FRONT_BOSS_Z + SEAT_T                            # top of the countersunk head
 
 # ---------------------------------------------------------------------------------------- electronics

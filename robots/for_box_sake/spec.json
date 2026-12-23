@@ -895,7 +895,7 @@
    "at": [
     19.6,
     5.25,
-    8.1
+    8.3
    ],
    "dir": [
     0,
@@ -919,11 +919,11 @@
     "head_std": "ISO 14581",
     "head_dk": 3.8,
     "head_k": 1.2,
-    "grip": 2.5,
+    "grip": 2.7,
     "csk_angle": 90.0,
     "csk_d": 4.2,
     "csk_depth": 1.2,
-    "sink": 5.578
+    "sink": 5.378
    },
    "reason": "sunk deep in the hole of the slope, driven straight down like the four dome screws"
   },
@@ -1008,7 +1008,7 @@
    "at": [
     -19.6,
     5.25,
-    8.1
+    8.3
    ],
    "dir": [
     0,
@@ -1032,11 +1032,11 @@
     "head_std": "ISO 14581",
     "head_dk": 3.8,
     "head_k": 1.2,
-    "grip": 2.5,
+    "grip": 2.7,
     "csk_angle": 90.0,
     "csk_d": 4.2,
     "csk_depth": 1.2,
-    "sink": 5.578
+    "sink": 5.378
    },
    "reason": "sunk deep in the hole of the slope, driven straight down like the four dome screws"
   },
