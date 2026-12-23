@@ -79,8 +79,10 @@ def plate():
 def fork(side=1):
     r = P.FORK_TAB
     by, bz = P.FORK_BOLT
-    pts = [P.FORK_TIP, P.FORK_BARB, P.FORK_NOTCH, P.FORK_BEND, P.on_plate(P.SLOT_S - P.PLATE_T * 1.5), (by, bz + r), (by - r, bz + r),
-           (by - r, bz - r), P.FORK_HEEL, P.FORK_BELLY]
+    ty, tz = P.FORK_TIP
+    rest = P.BASE_Z1 + P.EASE
+    pts = [(ty, tz), (ty, tz + P.FORK_BLUNT), P.FORK_BARB, P.FORK_NOTCH, P.FORK_BEND, P.on_plate(P.SLOT_S - P.PLATE_T * 1.5), (by, bz + r), (by - r, bz + r),
+           (by - r, rest), (by + r, rest), P.FORK_HEEL, P.FORK_BELLY]
     x = side * P.FORK_X
     body = prism(pts, x - P.FORK_T / 2, x + P.FORK_T / 2)
     sharp = [e for e in body.edges().filter_by(b.Axis.X) if min(abs(e.center().Y - q[0]) + abs(e.center().Z - q[1])
@@ -92,12 +94,14 @@ def fork(side=1):
 def foot(side=1):
     root, top = P.on_plate(0), P.on_plate(P.FOOT_S)
     lift = P.on_plate(P.FOOT_S, P.FOOT_PAD_T)
-    wedge = prism([(root[0], P.FOOT_TIP_Z), root, top, lift, (P.FOOT_TIP_Y, P.FOOT_TIP_Z)], P.FOOT_X0, P.FOOT_X1)
-    s0, s1 = P.FOOT_SCREW_S - P.FOOT_PAD_T * 1.5, P.FOOT_SCREW_S + P.FOOT_PAD_T * 1.5
+    wedge = prism([(root[0], P.FOOT_TIP_Z), root, top, lift, (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)], P.FOOT_X0, P.FOOT_X1)
+    s0, s1 = P.FOOT_SCREWS[0][1] - P.FOOT_RIM, P.FOOT_SCREWS[1][1] + P.FOOT_RIM
     pad = prism([P.on_plate(s0), P.on_plate(s1), P.on_plate(s1, P.FOOT_PAD_T), P.on_plate(s0, P.FOOT_PAD_T)],
                 P.FOOT_PAD_X, P.FOOT_X0 + 1)
     body = wedge + pad
-    body -= cyl(plate_pt(P.FOOT_SCREW_X, P.FOOT_SCREW_S, P.FOOT_PAD_T * 2), [-c for c in P.PLATE_N], P.M2_CLEAR / 2, P.FOOT_S)
+    for x, s in P.FOOT_SCREWS:
+        body -= cyl(plate_pt(x, s, P.FOOT_PAD_T * 2), [-c for c in P.PLATE_N], P.M2_CLEAR / 2, P.FOOT_S)
+        body -= cyl(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N, P.HEAD_D / 2, P.FOOT_S)
     return body if side > 0 else body.mirror(b.Plane.YZ)
 
 
@@ -207,15 +211,28 @@ def wheel_well():
     return bx(P.MOUNT_X, P.SIDE_X - P.PANEL_T, P.WHEEL_Y - r, P.WHEEL_Y + r, -1, P.DECK_Z * 2)
 
 
+def esc_stops(gap=0.0):
+    """Posts on the belly plate that box in the ESC board, grown by `gap` for the cut in the tub."""
+    bxh, top = P.BAT[0] / 2 + P.EASE, P.ESC_AT[2] + P.ESC[2] / 2 + gap
+    ex, ew = P.ESC[0] / 2 + P.EASE / 2, P.ESC[1] / 2 + P.EASE / 2
+    y = P.ESC_AT[1]
+    half = bx(ex - gap, ex + P.STOP_T + gap, y - P.POST / 2 - gap, y + P.POST / 2 + gap, P.BASE_Z0, top)
+    for y0, y1 in ((y + ew, y + ew + P.STOP_T), (y - ew - P.STOP_T, y - ew)):
+        half += bx(bxh - gap, bxh + P.POST + gap, y0 - gap, y1 + gap, P.BASE_Z0, top)
+    return both(half)
+
+
 def baseplate():
     """Belly plate with the posts that carry the battery, the ESC and the three motors."""
     x, z0, z1 = P.SIDE_X, P.BASE_Z0, P.BASE_Z1
-    body = bx(-x, x, P.REAR_Y, 0, z0, z1) - both(wheel_well())
+    lip = P.PLATE_Z0 - P.PLATE_T * P.PLATE_N[-1] - P.EASE     # stays below the plate's lower back edge
+    body = bx(-x, x, P.REAR_Y, -P.PLATE_T - P.EASE, z0, z1) + bx(-x, x, P.REAR_Y, 0, z0, lip) - both(wheel_well())
     bxh, byh = P.BAT[0] / 2 + P.EASE, P.BAT[1] / 2 + P.EASE
     esc_z = P.ESC_AT[2] - P.ESC[2] / 2 - P.EASE / 2
     ey = P.ESC[1] / 2 - P.POST
     for y in (P.ESC_AT[1] - ey, P.ESC_AT[1] + ey):
         body += both(bx(bxh, bxh + P.STOP_T, y - P.POST / 2, y + P.POST / 2, z0, esc_z))
+    body += esc_stops()
     body += bx(-P.POST, P.POST, P.BAT_AT[1] - byh - P.STOP_T, P.BAT_AT[1] - byh, z0, z1 + P.POST)
     fy = P.BAT_AT[1] + byh
     body += bx(-P.POST, P.POST, fy, fy + P.STOP_T, z0, z1 + P.POST)
@@ -224,9 +241,7 @@ def baseplate():
         body += both(bx(px - P.STOP_T / 2, px + P.STOP_T / 2, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, z0, under))
     gx = P.ARM_MOTOR_X + P.N10_FACE
     body += bx(gx - P.POST, gx - P.STOP_T, P.ARM_MOTOR_Y - P.POST, P.ARM_MOTOR_Y + P.POST, z0, P.ARM_MOTOR_Z - P.N10_H / 2 - P.EASE)
-    body -= prism([P.on_plate(-P.EASE, 1), P.on_plate(P.SLOT_W, 1), P.on_plate(P.SLOT_W, -P.PLATE_T - P.EASE),
-                   P.on_plate(-P.EASE, -P.PLATE_T - P.EASE)], -P.PLATE_W / 2 - P.EASE, P.PLATE_W / 2 + P.EASE)
-    body -= both(bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, -P.SLOT_W, 1, 0, z1 + 1))
+    body -= both(bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, 1, 0, z1 + 1))
     for px, py in P.base_screws():
         body -= cyl((px, py, 0), (0, 0, 1), P.M2_CLEAR / 2, z1 * 2)
         body -= b.Pos(px, py, z0 + P.CSK_K / 2) * b.Cone(P.CSK_D / 2, P.M2_CLEAR / 2, P.CSK_K)
@@ -324,12 +339,14 @@ def chassis():
     guard = bx(P.SIDE_X - P.PANEL_T, P.GUARD_X, P.REAR_Y - P.TAIL, P.PANEL_Y1 + 1, P.BASE_Z1, P.GUARD_Z)
     body += both(guard)
     body -= bx(-BIG, BIG, -BIG, BIG, -BIG, P.BASE_Z1)
+    body -= bx(-w, w, -P.TOE, 1, 0, BIG) + bx(-x, x, -P.TOE / 2, 1, 0, BIG)
     body += both(drive_pocket()) + arm_pocket() + bosses() + (insert_bosses() & behind & bx(-BIG, BIG, -BIG, BIG, P.BASE_Z1, BIG))
     body -= bores()
     mx, mw = P.ARM_MOTOR_X, P.N10_W / 2 + P.EASE
     body -= bx(mx - P.N10_BACK - P.EASE, mx + P.N10_FACE + P.EASE, P.ARM_MOTOR_Y - mw, P.ARM_MOTOR_Y + mw, 0, roof)
     body -= both(bx(P.MOTOR_X - P.N10_BACK - P.EASE, P.MOTOR_X + P.N10_FACE, P.WHEEL_Y - mw, P.WHEEL_Y + mw, 0,
                     P.AXLE_Z + P.N10_H / 2 + P.EASE))
+    body -= esc_stops(P.EASE)
     # openings: drive shafts, forks, gear slot, arm shaft, switch and its wires
     y, z, r = P.WHEEL_Y, P.AXLE_Z, P.BUSH_R
     body -= both(cylx(P.MOUNT_X - t - 1, P.MOUNT_X + 1, y, z, r) + bx(P.MOUNT_X - t - 1, P.MOUNT_X + 1, y - r, y + r, 0, z))

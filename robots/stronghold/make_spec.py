@@ -78,7 +78,7 @@ def heatset(pid, face, d, host):
 
 
 CSK = {"csk_angle": 90.0, "csk_d": P.CSK_D, "csk_depth": P.CSK_K, "sink": 0.0}
-HEADS = {"button": ("ISO 7380-1", 3.5, 1.3), "csk": ("ISO 10642", 4.0, 1.2)}
+HEADS = {"button": ("ISO 7380-1", 3.5, 1.3), "countersunk": ("ISO 14581", 3.8, 1.2)}
 
 
 def screw(fid, length, at, d, through, insert, grip, head="button"):
@@ -86,7 +86,7 @@ def screw(fid, length, at, d, through, insert, grip, head="button"):
     fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": r3(d), "through": through,
                       "threads_into": insert, "tool": "hex1.3", "removable": True, "head": head,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
-                               "head": head, "head_std": std, "head_dk": dk, "head_k": k, **(CSK if head == "csk" else {}), "grip": round(grip, 3)}})
+                               "head": "csk" if head == "countersunk" else head, "head_std": std, "head_dk": dk, "head_k": k, **(CSK if head == "countersunk" else {}), "grip": round(grip, 3)}})
 
 
 IN = [-c for c in P.PLATE_N]
@@ -98,8 +98,8 @@ def on_plate(x, s, out=0.0):
 
 for x, s in P.plate_holes():
     tag = "r" if x > 0 else "l"
-    foot = abs(x) == P.FOOT_SCREW_X
-    n = ("foot_" if foot else "plate_") + tag
+    foot = (abs(x), s) in P.FOOT_SCREWS
+    n = (f"foot{P.FOOT_SCREWS.index((abs(x), s))}_" if foot else "plate_") + tag
     heatset(f"ins_{n}", on_plate(x, s, -P.PLATE_T), IN, "chassis")
     if foot:
         screw(f"scr_{n}", 8, on_plate(x, s, P.FOOT_PAD_T), IN, [f"foot_{tag}", "front_plate"], f"ins_{n}", P.FOOT_PAD_T + P.PLATE_T)
@@ -107,7 +107,7 @@ for x, s in P.plate_holes():
         screw(f"scr_{n}", 6, on_plate(x, s), IN, ["front_plate"], f"ins_{n}", P.PLATE_T)
 for i, (x, y) in enumerate(P.base_screws()):
     heatset(f"ins_base{i}", (x, y, P.BASE_Z1), (0, 0, 1), "chassis")
-    screw(f"scr_base{i}", 6, (x, y, P.BASE_Z0), (0, 0, 1), ["baseplate"], f"ins_base{i}", P.BASE_T, "csk")
+    screw(f"scr_base{i}", 6, (x, y, P.BASE_Z0), (0, 0, 1), ["baseplate"], f"ins_base{i}", P.BASE_T, "countersunk")
 for i, (x, y) in enumerate(P.lid_screws()):
     heatset(f"ins_lid{i}", (x, y, P.DECK_Z), (0, 0, -1), "chassis")
     screw(f"scr_lid{i}", 6, (x, y, P.DECK_Z + P.LID_SEAT), (0, 0, -1), ["lid"], f"ins_lid{i}", P.LID_SEAT)
@@ -121,6 +121,8 @@ for s, tag in ((1, "r"), (-1, "l")):
     join(f"drive_{tag}", f"hub_{tag}", "press_fit", "D bore pressed on the 3 mm D shaft: the flat carries the drive torque", interference_mm=0.05, mechanical_key=True)
     join(f"wheel_{tag}", f"hub_{tag}", "press_fit", "TPU tyre stretched over the hub rim and bonded all round", interference_mm=0.1)
     join(f"drive_{tag}", "chassis", "interlock", "gearbox and can sit in a snug printed pocket; the base plate posts close it from below", mechanical_key=True)
+    join(f"fork_{tag}", "front_plate", "interlock", "the 3 mm blade is keyed in the plate slot and its heel sits between the belly plate and the "
+         "chassis, so bending bears on them and the M2 only pins it", mechanical_key=True)
 join("arm_motor", "chassis", "interlock", "gearmotor sits in a snug pocket under the deck; the base plate post closes it from below", mechanical_key=True)
 join("arm_motor", "pinion", "press_fit", "D bore pinion pressed on the 3 mm motor shaft, the flat carries the arm torque", interference_mm=0.05, mechanical_key=True)
 join("arm_gear", "arm_shaft", "press_fit", "gear pressed and retained on the 3 mm rod; it carries the arm torque", interference_mm=0.05)
@@ -143,6 +145,7 @@ spec = {"name": "stronghold", "profile": "aws2025", "robot_type": "wedge", "loco
         "proven_design": {"robot": "Stronghold (AWS 72, 74, 76)", "source": "https://aws.fandom.com/wiki/Stronghold"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150}],
-        "reference": photos, "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}
+        "reference": photos, "teardown": [{"parts": [f"drive_{t}", f"hub_{t}", f"wheel_{t}"], "dir": [0, 0, -1], "reason": "motor with its wheel drops out of the open belly"}
+                     for t in "rl"] + [{"parts": ["arm_motor", "pinion"], "dir": [0, 0, -1], "reason": "arm motor with its pinion drops out of the open belly"}], "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}
 (HERE / "spec.json").write_text(json.dumps(spec, indent=1))
 print(len(parts), "parts", len(fasteners), "screws")

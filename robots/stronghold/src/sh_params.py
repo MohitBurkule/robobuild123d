@@ -10,7 +10,7 @@ PLATE_W = 84.0
 PLATE_T = 1.5
 PLATE_TILT = 35.6          # deg back from vertical
 PLATE_LEN = 33.5
-PLATE_Z0 = 3.0
+PLATE_Z0 = 3.3
 PLATE_SCREW_X = 34.5
 PLATE_SCREW_S = 29.8       # up the plate face, from its foot
 SLOT_W, SLOT_S, SLOT_R = 5.0, 13.8, 1.5
@@ -65,22 +65,25 @@ FORK_NOTCH = (26.0, 4.8)
 FORK_BEND = (2.5, 8.6)     # top edge, where the blade leaves the slot
 FORK_HEEL = (2.5, 2.4)     # lower edge
 FORK_BELLY = (24.0, 0.8)
-FORK_BOLT = (-13.5, 10.5)
-FORK_TAB = 4.5             # half height of the bolted tab
+FORK_BOLT = (-17.5, 11.5)
+FORK_TAB = 3.4             # half height of the bolted tab
 
 # ---- corner feet ----
 FOOT_X0, FOOT_X1 = 36.5, SIDE_X
 FOOT_TIP_Y, FOOT_TIP_Z = 19.2, 0.5
-FOOT_S = 12.0              # reach up the plate
+FOOT_S = 13.0              # reach up the plate
 FOOT_PAD_X, FOOT_PAD_T = 30.8, 2.4
-FOOT_SCREW_S = 6.8
-FOOT_SCREW_X = 34.0
+FOOT_SCREWS = ((34.0, 7.2), (34.0, 11.8), (39.2, 10.4))     # (x, s): three bolts in a triangle
+FOOT_RIM = 2.4
+FOOT_BLUNT, FORK_BLUNT = 1.0, 0.5
+FORK_HEEL_Y = -8.0         # the belly plate is slotted for the fork heel in front of this
+TOE = 3.0
 
 # ---- lid ----
 LID_X = 28.8
 LID_Y0 = -45.5
-LID_PROFILE = ((LID_Y0, 34.0), (-50.0, 37.0), (REAR_Y + 3.5, 37.5), (REAR_Y, 33.0))
-LID_SCREW_X = 24.5
+LID_PROFILE = ((LID_Y0, 34.0), (-48.2, 37.2), (REAR_Y + 3.5, 37.4), (REAR_Y, 33.0))
+LID_SCREW_X, LID_SCREW_Y = 24.5, -51.6
 
 # ---- electronics ----
 BAT = (18.0, 28.0, 10.0)
@@ -112,15 +115,15 @@ ARM_MOTOR_X = GEAR_X0 - WALL - N10_FACE
 BAT_AT = (0.0, -12.4 - BAT[1] / 2, BASE_Z1 + BAT[2] / 2 + 0.1)
 ESC_Z = BASE_Z1 + BAT[2] + ESC[2] / 2 + 0.25
 ESC_AT = (0.0, -24.8, ESC_Z)
-SWITCH_AT = (-10.0, -52.2, 37.0 - WALL - SWITCH[2] / 2 - 0.05)
+SWITCH_AT = (-10.0, -51.6, 37.2 - WALL - SWITCH[2] / 2 - 0.05)
 
 # ---- details ----
 BASE_SCREWS = ((28.5, -10.2), (39.0, -19.8), (24.0, -52.6))
 POCKET_T = 1.4             # walls of the motor pockets
 DRIVE_REST_X = (15.0, 27.0)     # base plate posts under the drive motors
 POST = 4.0
-INSERT_DEEP = 2.3          # hole left below an insert for the screw tip
-RIB_X0 = 15.6              # inner end of the fork bolt boss
+INSERT_DEEP = 1.8          # hole left below an insert for the screw tip
+RIB_X0 = 16.4              # inner end of the fork bolt boss
 DRIVER_D = 4.8
 STOP_T = 1.4
 KNUCKLE_FOOT = 3.6
@@ -131,17 +134,17 @@ HUB_R, SPOKES = 4.0, 5
 N10_SHAFT_D, D_FLAT = 3.0, 1.0
 HEAD_D = 4.2
 LID_SEAT = 1.8
-CSK_D, CSK_K = 4.7, 1.2
+CSK_D, CSK_K = 4.1, 0.9
 GEAR_ADD, GEAR_DED = 1.0, 1.25
 TOOTH_ROOT, TOOTH_TIP = 0.36, 0.11     # half widths as a fraction of the pitch
 
 
 def plate_holes():
-    return [(s * x, h) for s in (-1, 1) for x, h in ((PLATE_SCREW_X, PLATE_SCREW_S), (FOOT_SCREW_X, FOOT_SCREW_S))]
+    return [(s * x, h) for s in (-1, 1) for x, h in ((PLATE_SCREW_X, PLATE_SCREW_S), *FOOT_SCREWS)]
 
 
 def lid_screws():
-    return [(s * LID_SCREW_X, LID_Y0 - 5.0) for s in (-1, 1)]
+    return [(s * LID_SCREW_X, LID_SCREW_Y) for s in (-1, 1)]
 
 
 def base_screws():
