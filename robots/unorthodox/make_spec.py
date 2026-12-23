@@ -77,11 +77,6 @@ for i, r in enumerate(P.HORN_HOLES[1:]):
     screw(f"scr_arm_{i}", "M2", P.HORN_BOLT_L, [P.HORN_X0 + P.HORN_SEAT, y, z], RIGHT, ["horn"], iid,
           P.HORN_T - P.HORN_SEAT, "hex1.3", None, "bolts the horn to the left arm; driven from outside so the scoop comes off first",
           rotates_with="scoop", lock="threadlock")
-parts.append(made("spacer", "other", **BODY, print_orientation="+y", color=P.DARK, label="spacer between the drive motors",
-                  retained="pocket", retained_reason="stands between two rails, both motor backs and the servo case"))
-connections.append({"a": "spacer", "b": "tub", "method": "interlock", "mechanical_key": True,
-                    "reason": "two rails on the tub floor locate it, the servo above keeps it down; it takes the motors' inward thrust"})
-
 for s, sx in (("r", 1), ("l", -1)):
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     w, h, m = f"wheel_{s}", f"hub_{s}", f"motor_{s}"
@@ -94,7 +89,7 @@ for s, sx in (("r", 1), ("l", -1)):
              exposed_reason="only a sliver shows through the slot beside the arm, as on the real robot; lid, tub and servo cover the rest")]
     connections += [
         {"a": m, "b": "tub", "method": "interlock", "mechanical_key": True,
-         "reason": "gearbox sits between two ribs, the bay wall and the spacer behind it, so the tub takes the drive torque"},
+         "reason": "gearbox sits between two ribs, the bay wall and the stop behind it, so the tub takes the drive torque"},
         {"a": m, "b": "lid", "method": "interlock", "mechanical_key": True,
          "reason": "two ribs under the screwed lid sit 0.15 mm above the gearbox, so the motor cannot lift out"},
         {"a": h, "b": m, "method": "press_fit", "interference_mm": 0.1, "mechanical_key": True,
@@ -146,7 +141,10 @@ wire("w_bat_sw", "battery.jst", "switch.in", "power", 22)
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
-wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
+lead_x, lead_y = (P.REAR_WALL[1] + P.LEAD_X1) / 2, P.SERVO_Y0 - P.FIT - P.LEAD_GAP / 2
+wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26,      # through the window of the motor stop, then up inside the hood
+     via=[[P.SPACER_W * 2, P.AXLE_Y + P.MOTOR_W / 2, P.AXLE_Z], [lead_x, P.SERVO_Y0 + 2 * P.RIB, P.AXLE_Z],
+          [lead_x, lead_y, P.SERVO_Z0 - P.RIB], [lead_x, lead_y, P.PIVOT_Z - 2 * P.RIB]])
 
 spec = {
     "name": "UnorthodoX", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller", "generator": "make_spec.py",
@@ -159,6 +157,8 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "teardown": [{"parts": [f"motor_{s}", f"wheel_{s}"], "dir": UP,
+                  "reason": "motor lifts out with its hub and tyre pressed on; the bay wall is slotted for the shaft"} for s in "rl"],
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)

@@ -305,39 +305,10 @@
    "rotates_with": "scoop"
   },
   {
-   "id": "spacer",
-   "kind": "other",
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "material": "abs",
-   "process": "fdm",
-   "solid_fraction": 1.0,
-   "print_orientation": "+y",
-   "color": "#26343a",
-   "label": "spacer between the drive motors",
-   "retained": "pocket",
-   "retained_reason": "stands between two rails, both motor backs and the servo case",
-   "shape": {
-    "type": "model",
-    "file": "src/build_unorthodox.py",
-    "params": {
-     "part": "spacer"
-    }
-   }
-  },
-  {
    "id": "hub_r",
    "kind": "pulley",
    "at": [
-    39.5,
+    39.48,
     -34.0,
     10.0
    ],
@@ -361,7 +332,7 @@
      0.0
     ],
     "pivot": [
-     39.5,
+     39.48,
      -34.0,
      10.0
     ],
@@ -429,7 +400,7 @@
    "id": "hub_l",
    "kind": "pulley",
    "at": [
-    -39.5,
+    -39.48,
     -34.0,
     10.0
    ],
@@ -453,7 +424,7 @@
      0.0
     ],
     "pivot": [
-     -39.5,
+     -39.48,
      -34.0,
      10.0
     ],
@@ -542,7 +513,7 @@
    "catalog": "lipo_2s_300_tattu",
    "at": [
     0.0,
-    0.3998,
+    -0.3602,
     9.6
    ],
    "rot": [
@@ -561,7 +532,7 @@
    "catalog": "malenki_nano",
    "at": [
     0.0,
-    -16.6002,
+    -17.3602,
     13.25
    ],
    "rot": [
@@ -603,7 +574,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    47.4,
+    47.0,
     4.7,
     23.1
    ],
@@ -640,7 +611,7 @@
    "material": "steel",
    "at": [
     20.0,
-    -48.0,
+    -49.0,
     23.1
    ],
    "dir": [
@@ -675,7 +646,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -47.4,
+    -47.0,
     4.7,
     23.1
    ],
@@ -712,7 +683,7 @@
    "material": "steel",
    "at": [
     -20.0,
-    -48.0,
+    -49.0,
     23.1
    ],
    "dir": [
@@ -829,7 +800,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    22.4,
+    19.5,
     -22.0,
     17.25
    ],
@@ -906,7 +877,7 @@
    "designation": "M2.5x10",
    "material": "steel",
    "at": [
-    -27.3,
+    -27.0,
     -32.3,
     26.0
    ],
@@ -933,7 +904,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 4.7,
     "head_k": 1.5,
-    "grip": 3.8,
+    "grip": 3.5,
     "pilot_d": 2.1
    },
    "lock": "threadlock"
@@ -943,7 +914,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -26.4,
+    -26.1,
     -5.8,
     26.0
    ],
@@ -970,7 +941,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.7
+    "grip": 2.4
    },
    "rotates_with": "scoop",
    "lock": "threadlock"
@@ -980,7 +951,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -26.4,
+    -26.1,
     0.4,
     26.0
    ],
@@ -1007,7 +978,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.7
+    "grip": 2.4
    },
    "rotates_with": "scoop",
    "lock": "threadlock"
@@ -1130,7 +1101,29 @@
    "to": "servo.signal",
    "kind": "signal",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     6.0,
+     -28.0,
+     10.0
+    ],
+    [
+     9.3,
+     -39.5,
+     10.0
+    ],
+    [
+     9.3,
+     -43.75,
+     14.5
+    ],
+    [
+     9.3,
+     -43.75,
+     23.2
+    ]
+   ]
   }
  ],
  "connections": [
@@ -1149,18 +1142,11 @@
    "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
   },
   {
-   "a": "spacer",
-   "b": "tub",
-   "method": "interlock",
-   "mechanical_key": true,
-   "reason": "two rails on the tub floor locate it, the servo above keeps it down; it takes the motors' inward thrust"
-  },
-  {
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
    "mechanical_key": true,
-   "reason": "gearbox sits between two ribs, the bay wall and the spacer behind it, so the tub takes the drive torque"
+   "reason": "gearbox sits between two ribs, the bay wall and the stop behind it, so the tub takes the drive torque"
   },
   {
    "a": "motor_r",
@@ -1190,7 +1176,7 @@
    "b": "tub",
    "method": "interlock",
    "mechanical_key": true,
-   "reason": "gearbox sits between two ribs, the bay wall and the spacer behind it, so the tub takes the drive torque"
+   "reason": "gearbox sits between two ribs, the bay wall and the stop behind it, so the tub takes the drive torque"
   },
   {
    "a": "motor_l",
@@ -1298,6 +1284,32 @@
    "b": "servo",
    "max_depth_mm": 0.2,
    "reason": "splined bore modelled round at the spline's outside diameter"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "motor lifts out with its hub and tyre pressed on; the bay wall is slotted for the shaft"
+  },
+  {
+   "parts": [
+    "motor_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "motor lifts out with its hub and tyre pressed on; the bay wall is slotted for the shaft"
   }
  ]
 }
