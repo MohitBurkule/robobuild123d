@@ -45,7 +45,7 @@ for n, name in (("r", "right"), ("l", "left")):
 # ---- weapon: four laser-cut laminations bolted to the bell of a direct-drive outrunner
 axle = (0, P.AXIS_Y, P.AXIS_Z)
 ROTOR = {"rotates_with": "weapon", "parent": "plate_0"}
-CUT = {"min_web_mm": 0.6, "min_web_reason": "the bell's own 5 mm screw circle leaves 0.65 mm to the rod bore; four clamped plates share the load",
+CUT = {"min_web_mm": 0.6, "min_web_reason": "the bell's own 5 mm screw circle leaves 0.6 mm to the rod bore; four clamped plates share the load",
        "material": "steel", "process": "laser", "color": STEEL}
 base = (P.DISC_X1 - P.PLATE_T, P.AXIS_Y, P.AXIS_Z)
 made("plate_0", "weapon", "disc lamination next to the motor bell", "plate", base, **CUT,
@@ -57,24 +57,31 @@ for i in range(1, P.PLATES):
     if i == P.PLATES - 1:
         parts[-1]["secondary_ops"] = ["pocket"]
     parts[-1].update(ROTOR)
-made("rod", "shaft", "1.5 mm steel rod in place of the stock motor shaft, runs on into the left arm", "rod", (-base[0], 0, 0), material="steel",
+made("rod", "shaft", "1.5 mm steel rod in place of the stock motor shaft, runs on into the bearing of the left arm", "rod", (-base[0], 0, 0), material="steel",
      process="cots", stock="1.5 mm ground steel rod", color="#9aa3a8")
 parts[-1].update(ROTOR)
+made("collar", "spacer", "steel tube collar bonded on the rod against the bearing", "collar", (-base[0], 0, 0), material="steel",
+     process="cots", stock="2.2 x 1.5 mm steel tube", color="#9aa3a8")
+parts[-1].update(ROTOR)
+cots("bearing", "bearing", "bearing_681xzz", (P.BEARING_X - P.BEARING_W / 2, P.AXIS_Y, P.AXIS_Z), retained="press_fit")
 WMOTOR_ROT = (P.LEAD_ROT, 0, 180)
 mid = P.MOTOR_BASE_X - P.MOTOR_BODY_L / 2
 EXPOSED = dict(color=BLUE, exposed=True, exposed_reason="replica: the real robot's weapon motor sits open in the notch (reference/surprisefuthermucker.aws63.webp)")
 cots("wmotor_stator", "weapon_motor", WMOTOR + "__fixed", (mid, P.AXIS_Y, P.AXIS_Z), WMOTOR_ROT, **EXPOSED)
-cots("wmotor_bell", "other", WMOTOR + "__bell", (mid - base[0], 0, 0), WMOTOR_ROT, role="rotor", **EXPOSED)
+cots("wmotor_can", "other", WMOTOR + "__bell", (mid - base[0], 0, 0), WMOTOR_ROT, role="rotor", **EXPOSED)
 parts[-1].update(ROTOR)
-connect("rod", "wmotor_bell", "press_fit", "rod pressed through the bell in place of the stock 1.5 mm shaft, retained with Loctite 638", interference_mm=0.05)
+connect("rod", "wmotor_can", "press_fit", "rod pressed through the bell in place of the stock 1.5 mm shaft, retained with Loctite 638", interference_mm=0.05)
 connect("rod", "wmotor_stator", "shaft", "rod runs in the stator's own two bearings")
-connect("rod", "arm_l", "shaft", "rod end turns in a 1.7 mm bore in the left arm, which takes the side load of a hit", clearance_mm=P.ROD_RUN)
+connect("rod", "bearing", "shaft", "rod end runs in the bearing of the left arm, which takes the side load of a hit")
+connect("bearing", "arm_l", "press_fit", "681X pressed into the left arm against its lip", interference_mm=0.05)
+connect("collar", "rod", "press_fit", "collar pressed on the rod and bonded with Loctite 638; it stops at the bearing, so the bell cannot pull off the stator", interference_mm=0.02)
 
 # ---- drive
 for s, n in ((1, "r"), (-1, "l")):
     for y, e in ((P.WHEEL_YF, "f"), (P.WHEEL_YR, "b")):
         m, h, w = f"motor_{n}{e}", f"hub_{n}{e}", f"wheel_{n}{e}"
-        cots(m, "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, y, 0), (90, 0, 0 if s > 0 else 180), retained="clamp",
+        cots(m, "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, y, 0), (90, 0, 0 if s > 0 else 180), retained="clamp", exposed=True,
+             exposed_reason="only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
              retained_reason="lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it")
         at = (s * P.WHEEL_X0, y, 0)
         made(h, "pulley", "printed hub with three holes, D bore", f"hub_{n}", at, **PETG, print_orientation="+x", color=ORANGE, joint=spin(at))
@@ -90,16 +97,16 @@ for s, n in ((1, "r"), (-1, "l")):
 
 # ---- electronics
 low = P.Z_FLOOR + P.FIT / 2
-cots("battery", "battery", "lipo_2s_180_turnabot", (*P.BAT_AT, low + P.BAT_SIZE[2] / 2), (0, 0, -90), retained="pocket",
+cots("battery", "battery", "lipo_2s_350", (*P.BAT_AT, low + P.BAT_SIZE[2] / 2), (0, 0, -90), retained="pocket",
      retained_reason="between the bay ribs, the pod wall bosses and the arm; the screwed lid sits on top")
 connect("battery", "chassis", "interlock", "pack drops between the two bay ribs, the screw bosses and the arm base")
 connect("battery", "lid_l", "interlock", "the screwed lid sits just above the pack and keeps it down")
 cots("rx", "esc", "bbb_malenki_nano", (*P.RX_AT, low + P.RX_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
      retained_reason="bonded flat to the pod floor with neutral-cure silicone")
 connect("rx", "chassis", "glue", "receiver and drive ESC bonded flat to the PETG floor with neutral-cure silicone; it carries only its own 2.3 g")
-cots("wesc", "esc", "bbb_ant_esc", (*P.WESC_AT, low + P.WESC_SIZE[2] / 2), retained="adhesive",
-     retained_reason="bonded flat to the spine floor with neutral-cure silicone")
-connect("wesc", "chassis", "glue", "weapon ESC slid into the spine from the left pod and bonded to its PETG floor; it carries only its own 3 g")
+cots("wesc", "esc", "bbb_ant_esc", (*P.WESC_AT, low + P.RX_SIZE[2] + P.FIT + P.WESC_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
+     retained_reason="stuck on top of the receiver with thin foam tape, under the wires and the lid")
+connect("wesc", "rx", "tape", "weapon ESC stuck flat on the receiver, which is bonded to the pod floor; it carries only its own 3 g")
 cots("switch", "switch", "switch_bbb_ant_rvrn2", (*P.SWITCH_AT, P.SWITCH_SEAT_Z + P.SWITCH_EAR_T - 2.25), retained="screws", color=RED, marked=True,
      tool_free=True, off_dir=[-1, 0, 0], label="ON / OFF slide switch in the window of the right lid")
 
@@ -116,7 +123,7 @@ def wire(wid, a, b, awg, kind, **kw):
     wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, **kw})
 
 
-wire("w_bat_sw", "battery.jst_rcy", "switch.in", 22, "power")
+wire("w_bat_sw", "battery.xt30", "switch.in", 22, "power")
 wire("w_sw_rx", "switch.out", "rx.bat", 24, "power")
 wire("w_sw_wesc", "switch.out", "wesc.bat", 22, "power")
 wire("w_sig", "rx.wpn", "wesc.rx", 30, "signal")
@@ -125,10 +132,13 @@ for n, ch in (("r", "m1"), ("l", "m2")):
         wire(f"w_m_{n}{e}", f"rx.{ch}", f"motor_{n}{e}.terminals", 28, "motor")
 wire("w_phase", "wesc.motor", "wmotor_stator.phases", 26, "motor", count=3)
 
+WEAPON_UNIT = ["arm_r", "arm_l", "wmotor_stator", "wmotor_can", "rod", "collar", "bearing", *[f"plate_{i}" for i in range(P.PLATES)]]
 PHOTO = "reference/surprisefuthermucker.aws63"
 spec = {
     "name": "SurpriseFutherMucker", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py",
     "can_run_inverted": False,
+    "reference_copy": {"robot": "SurpriseFutherMucker", "source": "AWS fan wiki photo aws63"},
+    "teardown": [{"parts": WEAPON_UNIT, "dir": [0, 0, 1], "reason": "the two arms with the motor and disc between them are put together on the bench and drop onto the chassis strip"}],
     "proven_design": {"robot": "SurpriseFutherMucker", "source": "https://aws.fandom.com/wiki/SurpriseFutherMucker"},
     "reference": [{"image": PHOTO + ".webp", "mask": PHOTO + "_mask.png", "view": "iso", "approximate": True}],
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2,
@@ -136,7 +146,7 @@ spec = {
     "weapon_lock": {"type": "external_pin", "note": "pit lock bar pushed through a disc window across both arms; pulled before the fight"},
     "sim": {"forward": [0, 1], "strategy": "spinner", "drive": {"max_rad_s": 230, "torque_Nm": 0.015},
             "weapon": {"rpm": 24000, "torque_Nm": 0.02, "spin": 1}, "danger": [{"deg": 0, "half_deg": 40, "reach_mm": 70}],
-            "battery": {"cells": 2, "mAh": 180, "r_int_ohm": 0.1}},
+            "battery": {"cells": 2, "mAh": 350, "r_int_ohm": 0.1}},
     "claims": [{"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,

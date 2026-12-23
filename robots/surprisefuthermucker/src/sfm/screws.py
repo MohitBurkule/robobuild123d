@@ -23,7 +23,7 @@ def table():
     for k in (1, 3):                            # two of the bell's four holes, as in the photo
         a = P.rad(QUARTER * k)
         add(f"s_bell_{k}", (P.DISC_X1 - P.DISC_T, P.AXIS_Y + r * math.cos(a), P.AXIS_Z + r * math.sin(a)), (1, 0, 0), "M2x6", "button",
-            "tapped", P.DISC_T, [f"plate_{i}" for i in range(P.PLATES)][::-1], "wmotor_bell", lock="threadlock", cbore=P.BELL_SINK, access_before=["arm_l"])
+            "tapped", P.DISC_T, [f"plate_{i}" for i in range(P.PLATES)][::-1], "wmotor_can", lock="threadlock", cbore=P.BELL_SINK, access_before=["arm_l"])
     for s, n in ((1, "r"), (-1, "l")):
         for k, y in enumerate(P.ARM_SCREW_Y):
             add(f"s_arm_{n}{k}", (s * P.ARM_SCREW_X, y, P.Z_BOT), (0, 0, 1), "M2x6", "csk", "insert", P.ARM_FOOT_Z - P.Z_BOT, ["chassis"],

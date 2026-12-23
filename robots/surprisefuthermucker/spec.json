@@ -5,6 +5,33 @@
  "locomotion": "roller",
  "generator": "make_spec.py",
  "can_run_inverted": false,
+ "reference_copy": {
+  "robot": "SurpriseFutherMucker",
+  "source": "AWS fan wiki photo aws63"
+ },
+ "teardown": [
+  {
+   "parts": [
+    "arm_r",
+    "arm_l",
+    "wmotor_stator",
+    "wmotor_can",
+    "rod",
+    "collar",
+    "bearing",
+    "plate_0",
+    "plate_1",
+    "plate_2",
+    "plate_3"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "the two arms with the motor and disc between them are put together on the bench and drop onto the chassis strip"
+  }
+ ],
  "proven_design": {
   "robot": "SurpriseFutherMucker",
   "source": "https://aws.fandom.com/wiki/SurpriseFutherMucker"
@@ -52,7 +79,7 @@
   ],
   "battery": {
    "cells": 2,
-   "mAh": 180,
+   "mAh": 350,
    "r_int_ohm": 0.1
   }
  },
@@ -238,7 +265,7 @@
    "rotates_with": "weapon",
    "label": "disc lamination next to the motor bell",
    "min_web_mm": 0.6,
-   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.65 mm to the rod bore; four clamped plates share the load",
+   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.6 mm to the rod bore; four clamped plates share the load",
    "material": "steel",
    "process": "laser",
    "color": "#55534f",
@@ -295,7 +322,7 @@
    "rotates_with": "weapon",
    "label": "disc lamination",
    "min_web_mm": 0.6,
-   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.65 mm to the rod bore; four clamped plates share the load",
+   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.6 mm to the rod bore; four clamped plates share the load",
    "material": "steel",
    "process": "laser",
    "color": "#55534f",
@@ -325,7 +352,7 @@
    "rotates_with": "weapon",
    "label": "disc lamination",
    "min_web_mm": 0.6,
-   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.65 mm to the rod bore; four clamped plates share the load",
+   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.6 mm to the rod bore; four clamped plates share the load",
    "material": "steel",
    "process": "laser",
    "color": "#55534f",
@@ -355,7 +382,7 @@
    "rotates_with": "weapon",
    "label": "disc lamination",
    "min_web_mm": 0.6,
-   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.65 mm to the rod bore; four clamped plates share the load",
+   "min_web_reason": "the bell's own 5 mm screw circle leaves 0.6 mm to the rod bore; four clamped plates share the load",
    "material": "steel",
    "process": "laser",
    "color": "#55534f",
@@ -386,12 +413,57 @@
     0
    ],
    "rotates_with": "weapon",
-   "label": "1.5 mm steel rod in place of the stock motor shaft, runs on into the left arm",
+   "label": "1.5 mm steel rod in place of the stock motor shaft, runs on into the bearing of the left arm",
    "material": "steel",
    "process": "cots",
    "stock": "1.5 mm ground steel rod",
    "color": "#9aa3a8",
    "parent": "plate_0"
+  },
+  {
+   "id": "collar",
+   "kind": "spacer",
+   "shape": {
+    "type": "model",
+    "file": "src/build_sfm.py",
+    "params": {
+     "part": "collar"
+    }
+   },
+   "at": [
+    0.1,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "weapon",
+   "label": "steel tube collar bonded on the rod against the bearing",
+   "material": "steel",
+   "process": "cots",
+   "stock": "2.2 x 1.5 mm steel tube",
+   "color": "#9aa3a8",
+   "parent": "plate_0"
+  },
+  {
+   "id": "bearing",
+   "kind": "bearing",
+   "catalog": "bearing_681xzz",
+   "at": [
+    -10.2,
+    31.6,
+    16.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
   },
   {
    "id": "wmotor_stator",
@@ -403,7 +475,7 @@
     16.3
    ],
    "rot": [
-    90.0,
+    135.0,
     0,
     180
    ],
@@ -413,7 +485,7 @@
    "exposed_reason": "replica: the real robot's weapon motor sits open in the notch (reference/surprisefuthermucker.aws63.webp)"
   },
   {
-   "id": "wmotor_bell",
+   "id": "wmotor_can",
    "kind": "other",
    "catalog": "emax_rs1106_4500kv__bell",
    "at": [
@@ -422,7 +494,7 @@
     0.0
    ],
    "rot": [
-    90.0,
+    135.0,
     0,
     180
    ],
@@ -449,6 +521,8 @@
    ],
    "rotates_with": "fixed",
    "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
    "retained_reason": "lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it"
   },
   {
@@ -540,6 +614,8 @@
    ],
    "rotates_with": "fixed",
    "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
    "retained_reason": "lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it"
   },
   {
@@ -631,6 +707,8 @@
    ],
    "rotates_with": "fixed",
    "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
    "retained_reason": "lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it"
   },
   {
@@ -722,6 +800,8 @@
    ],
    "rotates_with": "fixed",
    "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
    "retained_reason": "lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it"
   },
   {
@@ -800,9 +880,9 @@
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "lipo_2s_180_turnabot",
+   "catalog": "lipo_2s_350",
    "at": [
-    -24.75,
+    -22.9,
     0.35,
     0.55
    ],
@@ -820,7 +900,7 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    25.2,
+    23.9,
     3.35,
     -3.7
    ],
@@ -838,18 +918,18 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    0.0,
-    -12.5,
-    -2.95
+    20.1,
+    0.4,
+    -0.35
    ],
    "rot": [
     0,
     0,
-    0
+    90
    ],
    "rotates_with": "fixed",
    "retained": "adhesive",
-   "retained_reason": "bonded flat to the spine floor with neutral-cure silicone"
+   "retained_reason": "stuck on top of the receiver with thin foam tape, under the wires and the lid"
   },
   {
    "id": "switch",
@@ -1001,7 +1081,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    37.0,
+    36.1,
     -15.3,
     3.15
    ],
@@ -1018,7 +1098,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    37.0,
+    36.1,
     16.2,
     3.15
    ],
@@ -1052,7 +1132,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -37.0,
+    -36.1,
     -15.3,
     3.15
    ],
@@ -1069,7 +1149,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -37.0,
+    -36.1,
     16.2,
     3.15
    ],
@@ -1296,7 +1376,7 @@
     "plate_1",
     "plate_0"
    ],
-   "threads_into": "wmotor_bell",
+   "threads_into": "wmotor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1340,7 +1420,7 @@
     "plate_1",
     "plate_0"
    ],
-   "threads_into": "wmotor_bell",
+   "threads_into": "wmotor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1647,7 +1727,7 @@
    "id": "s_lid_r1",
    "designation": "M2x6",
    "at": [
-    37.0,
+    36.1,
     -15.3,
     7.1
    ],
@@ -1685,7 +1765,7 @@
    "id": "s_lid_r2",
    "designation": "M2x6",
    "at": [
-    37.0,
+    36.1,
     16.2,
     7.1
    ],
@@ -1761,7 +1841,7 @@
    "id": "s_lid_l1",
    "designation": "M2x6",
    "at": [
-    -37.0,
+    -36.1,
     -15.3,
     7.1
    ],
@@ -1799,7 +1879,7 @@
    "id": "s_lid_l2",
    "designation": "M2x6",
    "at": [
-    -37.0,
+    -36.1,
     16.2,
     7.1
    ],
@@ -1919,7 +1999,7 @@
  "wires": [
   {
    "id": "w_bat_sw",
-   "from": "battery.jst_rcy",
+   "from": "battery.xt30",
    "to": "switch.in",
    "awg": 22,
    "kind": "power",
@@ -1994,7 +2074,7 @@
  "connections": [
   {
    "a": "rod",
-   "b": "wmotor_bell",
+   "b": "wmotor_can",
    "method": "press_fit",
    "reason": "rod pressed through the bell in place of the stock 1.5 mm shaft, retained with Loctite 638",
    "interference_mm": 0.05
@@ -2007,10 +2087,23 @@
   },
   {
    "a": "rod",
-   "b": "arm_l",
+   "b": "bearing",
    "method": "shaft",
-   "reason": "rod end turns in a 1.7 mm bore in the left arm, which takes the side load of a hit",
-   "clearance_mm": 0.1
+   "reason": "rod end runs in the bearing of the left arm, which takes the side load of a hit"
+  },
+  {
+   "a": "bearing",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "681X pressed into the left arm against its lip",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "collar",
+   "b": "rod",
+   "method": "press_fit",
+   "reason": "collar pressed on the rod and bonded with Loctite 638; it stops at the bearing, so the bell cannot pull off the stator",
+   "interference_mm": 0.02
   },
   {
    "a": "motor_rf",
@@ -2152,9 +2245,9 @@
   },
   {
    "a": "wesc",
-   "b": "chassis",
-   "method": "glue",
-   "reason": "weapon ESC slid into the spine from the left pod and bonded to its PETG floor; it carries only its own 3 g"
+   "b": "rx",
+   "method": "tape",
+   "reason": "weapon ESC stuck flat on the receiver, which is bonded to the pod floor; it carries only its own 3 g"
   }
  ],
  "allow_overlap": [
