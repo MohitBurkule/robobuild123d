@@ -61,3 +61,21 @@ Left (one line each):
 - Forks: 3 printed nylon triangular forks (7 mm wide, 3 mm gaps), top edge at the lid height, sloping to a tip 0.5 mm off the floor 47 mm ahead of the body; one print with the chassis.
 - Side arms taper from body height to 4 mm at the tip (photo) and flare 4 mm less, so the 150 mm footprint passes.
 Blockers 3 -> 1 (likeness only), IoU 0.62 -> 0.64.
+
+## Round 6 (rebuilt from scratch, `make_spec.py` + `src/counterinsurgency/`)
+The old model was a kit box with splayed arms. This one is drawn from numbers solved out of the photo; the old
+`kit.json` and `verify_r*.txt` are in git history.
+
+- **Camera solve:** 31 landmarks, 5 edge points and 12 wheel outline points of aws76, solved together with the robot's own
+  sizes (left/right symmetry, parallel prongs, tips and wheels on the floor). Residual 4 px rms on a 2000 px wide photo,
+  camera azimuth 58.6, elevation 37.8. The verifier's own camera search lands at azimuth 58-60, elevation 34-37.
+- **What the solve showed:** the outer prongs are parallel (the photo's splay is lens perspective), the body is 38 mm
+  deep, the front wall leans in 5 mm under the rim, the middle prong is off centre, wheels are 29 mm.
+- **Not fixed by one photo:** the lid's slope front to back (0 to 7 deg fit equally well) and the absolute scale. Both were
+  set so that a stock N10 gearmotor fits on the wheel axle under the lid: 6.4 deg, 121 mm wide. Rear wall, belly, switch
+  and all internals are our own design.
+- **Not modelled:** the sawtooth layer texture on the two side blades and the lid's print texture.
+- **Drive:** the wheel is pressed on the motor first, the pair drops into the tub from above through an open slot and
+  the lid clamps the gearbox.
+
+Likeness 0.72 -> 0.90 on the same check.
