@@ -1,3 +1,22 @@
+# Delta V: struggles log
+
+## Rebuild from the photos (2026-12-23), replaces everything below
+Written from scratch in `src/delta_v/`. `python3 robots/delta_v/src/build_delta_v.py` writes three specs, one per photo:
+`spec.json` (AWS72, two wedge pods, four forks), `spec_aws74.json` (two horns, two long forks), `spec_aws76.json` (full-width wedge, clear blade).
+The logs `verify_r*.txt`, `ONESHOT.md`, `pose/`, `compare/{diff,likeness,match,pick,view}_*` and `renders/view_match.json` belong to the old template model.
+
+- One camera per photo and one shared body were solved together from landmarks; `compare/side_by_side_*.png` shows photo and model from that camera.
+- `weapon.width_frac` in REFERENCE.json was 0.35. The solved photos show a 2.5 mm disc on a slim hub, so it is 0.065 now, with the reason beside it.
+- Fillets of equal radius that meet in one corner gave broken ball patches. Slightly unequal radii work.
+- Where an opening runs out of a sloped skin it leaves a feather edge. A deeper box with an upright end wall removes it.
+- A 1.5 mm fork slot has corners no fillet can round. Round keys along the slot edges and a rounded fork tail do.
+- The clear blade failed in bending until the wedge nose ran under it almost to the tip.
+
+Known differences from the photos: the wedge screws sit in open driver slots, the real pods have round pockets. Inside layout, motor and battery are our choice, no photo shows them.
+
+---
+
+# Older template attempts
 # Delta V rough CAD: struggles log
 
 Time cap ~20 min. Result is a rough template-based model, NOT a faithful Delta V.

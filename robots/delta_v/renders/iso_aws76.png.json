@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/delta_v/spec_aws76.json",
- "rendered_at": 1798060834.7082472,
+ "rendered_at": 1798064563.046985,
  "bodies": [
   "tub",
   "lid",
@@ -50,6 +50,10 @@
   "f_post_1",
   "f_switch_0",
   "f_switch_1",
+  "f_blade_0",
+  "f_blade_1",
+  "f_blade_2",
+  "f_blade_3",
   "f_stator_0",
   "f_stator_1",
   "f_stator_2",
