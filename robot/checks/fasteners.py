@@ -97,6 +97,13 @@ def drive_findings(ctx):
     return out
 
 
+def motor_half(part) -> bool:
+    """True for one half (the rotating bell) of a split catalog outrunner: its taps are the motor maker's, like the stator's."""
+    cat = catalog.find(part.catalog) if part.catalog else None
+    whole = catalog.find((cat.props or {}).get("half_of") or "") if cat is not None else None
+    return whole is not None and whole.kind == "weapon_motor"
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out, good = [], 0
@@ -171,7 +178,7 @@ def run(ctx):
                 # A standard hex nut (height m ~ 0.8 d) is sized to strip after the bolt breaks: the whole nut is the
                 # engagement. 1.5 d is for threads cut or inserted into the parent material.
                 need = min(need, NUT_ENGAGEMENT_D * d, (phi - plo) - 0.05)   # a thin nut (DIN 439, 0.5 d) is fully engaged at its height
-            if tp is not None and tp.kind in ("motor", "weapon_motor"):
+            if tp is not None and (tp.kind in ("motor", "weapon_motor") or motor_half(tp)):
                 # Face screws into a motor's own threaded holes: the hole depth is set by the motor maker, so
                 # arch.motor_face_bolts judges them (>= 0.8 d, <= the usable depth); 1.5 d would run into the windings.
                 need = min(need, 0.8 * d)
