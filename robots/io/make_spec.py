@@ -159,17 +159,20 @@ LOW = P.DECK_Z + 1.2                                                    # under 
 BACK = (P.SERVO_Y - P.SERVO_L / 2 + P.AXLE_R + P.MOTOR_L / 2) / 2       # lane between the servo's rear ear and the rear motors
 AHEAD = (P.SERVO_Y + P.SERVO_L / 2 + P.AXLE_F - P.MOTOR_L / 2) / 2      # lane between its front ear and the front motors
 TUCK = (P.HORN_X0 + P.CAP_SCREWS[2][0] + P.BOSS_R) / 2                  # between the horn and the left cap bosses
-OVER = -P.LID_IN - 2.8                                                  # lane over the ESC's inner end, under the left lid
-HIGH = P.ESC_Z + P.ESC_H / 2 + 2.0
+OVER = -P.LID_IN - 3.4                                                  # lane over the ESC's inner end, under the left lid
+HIGH = P.LID_Z0 - 2.0
 TURN = P.SW_Y - 1.5                                                     # where the rear leads leave the lid's cover
 FRONT_Y, REAR_Y = -3.0, P.SW_Y + 3.0                                    # ends of that lane
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD, LOW], [TUCK, 0, LOW], [OVER, FRONT_Y, HIGH], [OVER, REAR_Y, HIGH]])
+BEHIND = P.CAP_SCREWS[2][1] + P.BOSS_R + 0.8                            # behind the horn's hub, under the rear cap
+EDGE = P.CAP_SCREWS[2][0] + P.BOSS_R + 0.2                              # past the left cap boss
+UNDER = (P.HORN_X0 + P.HORN_X1) / 2                                     # below the horn at rest
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD, LOW], [UNDER, 0, LOW + 1], [OVER, FRONT_Y, HIGH], [OVER, REAR_Y, HIGH]])
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
-wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[TUCK, 0, LOW + 1], [0, AHEAD, LOW + 2]])
-wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[OVER, FRONT_Y - 3, HIGH], [OVER, REAR_Y, HIGH], [TUCK - 2, TURN, LOW + 2], [TUCK, P.CAP_SCREWS[1][1], LOW], [0, BACK, LOW]])
-wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[P.ESC_X, FRONT_Y, HIGH + 1], [OVER, FRONT_Y + 1, HIGH + 1], [TUCK, 0.5, LOW + 4]])
-wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, HIGH + 1], [OVER, REAR_Y, HIGH + 2], [TUCK - 2, TURN, LOW + 4], [TUCK - 0.4, P.CAP_SCREWS[1][1] + 1, LOW + 2]])
-wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[OVER, P.ESC_Y - 1, HIGH + 1], [OVER, FRONT_Y, HIGH + 1], [TUCK, 0, LOW + 3]])
+wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[UNDER, 0, LOW + 2], [0, AHEAD, LOW + 2]])
+wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[OVER, FRONT_Y - 3, HIGH], [OVER, REAR_Y, HIGH], [EDGE, BEHIND, LOW + 2], [UNDER, BEHIND - 2, LOW + 1], [UNDER, BACK, LOW + 2], [0, BACK, LOW + 2.5]])
+wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[P.ESC_X, FRONT_Y, HIGH], [OVER, FRONT_Y + 1, HIGH], [UNDER, 0.5, LOW + 3]])
+wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, HIGH], [OVER, REAR_Y, HIGH + 1], [EDGE, BEHIND, LOW + 3], [UNDER, BEHIND - 2, LOW + 2]])
+wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[OVER, P.ESC_Y - 1, HIGH], [OVER, FRONT_Y, HIGH], [UNDER, 0, LOW + 2], [-5, AHEAD - 0.8, LOW + 3]])
 
 SOURCE = "AWS 63 photo on the AWS fan wiki (reference/io.aws63.webp)"
 spec = {
