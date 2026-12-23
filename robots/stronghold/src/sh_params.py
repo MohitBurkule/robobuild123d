@@ -194,3 +194,4 @@ BUSH_R = 2.3               # clearance round the 4 mm motor bush
 TAIL = 1.0                 # how far the guard runs behind the rear wall
 INSIDE = 3.0               # a boss closer than this to the rear wall is joined to it
 GEAR_FILLET = 0.16
+WIRE_RELIEF = 0.2          # radius of the wire-cut relief holes

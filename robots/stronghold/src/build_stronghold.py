@@ -221,7 +221,13 @@ def gear():
 
 
 def pinion():
-    body = gear_solid(P.PINION_N, P.GEAR_X0, P.GEAR_X0 + P.GEAR_T, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z, P.N10_SHAFT_D / 2, P.pinion_phase())
+    """Pinion with a D bore; the flat faces up, like the catalogue shaft at rest."""
+    y, z, x0, x1 = P.ARM_MOTOR_Y, P.ARM_MOTOR_Z, P.GEAR_X0, P.GEAR_X0 + P.GEAR_T
+    r = P.N10_SHAFT_D / 2
+    half = (r**2 - P.D_FLAT**2) ** 0.5
+    body = gear_solid(P.PINION_N, x0, x1, y, z, r, P.pinion_phase()) + (cylx(x0, x1, y, z, r) - dbore(x0 - 1, x1 + 1, y, z))
+    for side in (-1, 1):        # wire relief in the two corners of the D
+        body -= cylx(x0 - 1, x1 + 1, y + side * half, z + P.D_FLAT, P.WIRE_RELIEF)
     return body
 
 

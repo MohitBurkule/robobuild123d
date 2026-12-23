@@ -2054,6 +2054,12 @@
    "b": "chassis",
    "max_depth_mm": 0.2,
    "reason": "heat-set insert knurl melted into its 2.9 mm bore"
+  },
+  {
+   "a": "arm_motor",
+   "b": "pinion",
+   "max_depth_mm": 0.3,
+   "reason": "the D shaft turns with the pinion; the catalogue motor is one rigid body, so its flat stays still when the joint moves"
   }
  ]
 }

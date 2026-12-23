@@ -128,6 +128,7 @@ for s, tag in ((1, "r"), (-1, "l")):
          "chassis, so bending bears on them and the M2 only pins it", mechanical_key=True)
 join("arm_motor", "chassis", "interlock", "gearmotor sits in a snug pocket under the deck; the base plate post closes it from below", mechanical_key=True)
 join("arm_motor", "pinion", "press_fit", "D bore pinion pressed on the 3 mm motor shaft, the flat carries the arm torque", interference_mm=0.05, mechanical_key=True)
+overlap("arm_motor", "pinion", 0.3, "the D shaft turns with the pinion; the catalogue motor is one rigid body, so its flat stays still when the joint moves")
 join("arm_gear", "arm_shaft", "press_fit", "gear pressed and retained on the 3 mm rod; it carries the arm torque", interference_mm=0.05)
 join("arms", "arm_shaft", "press_fit", "arm roots pressed on the rod so gear, rod and both hooks turn as one", interference_mm=0.05)
 join("arm_shaft", "chassis", "shaft", "3 mm steel rod turns in the two printed deck bosses, 0.15 mm clearance per side", clearance_mm=0.15)
