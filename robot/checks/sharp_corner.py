@@ -104,21 +104,41 @@ def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
     None when the section has no outline there. bounded: the arc must end in straight tangent runs inside the window
     on both sides (a real fillet / corner between faces); an arc that runs out of the window or is cut short by a long
     facet still turning (a bore, a cylinder face, a coarse large-R surface) is not a blend: None."""
+    p, t = np.asarray(p, float), _unit(t)
+    return radius_in(section_near(m, p, t, window if boxes is not None else None, boxes), window, bounded)
+
+
+class _Tris:
+    """The two arrays trimesh's plane section reads, for a few triangles of a part: no submesh object per sample."""
+
+    def __init__(self, T):
+        self.vertices = T.reshape(-1, 3)
+        self.faces = np.arange(len(self.vertices)).reshape(-1, 3)
+
+
+def section_near(m, p, t, window=None, boxes=None):
+    """(n, 2, 2) section segments of m in the plane through p normal to t, in that plane's own frame about p; only
+    from the triangles within `window` of p when given (a section of the whole part per sample is slow)."""
     import trimesh
 
-    p, t = np.asarray(p, float), _unit(t)
-    if boxes is not None:   # only the triangles near p: a section of the whole part per sample is slow
-        idx = np.nonzero(np.all(boxes[0] <= p + window, axis=1) & np.all(boxes[1] >= p - window, axis=1))[0]
+    src = m
+    if window is not None:
+        lo, hi = boxes
+        idx = np.nonzero((lo <= p + window).all(axis=1) & (hi >= p - window).all(axis=1))[0]
         if not len(idx):
-            return None
-        sub = m.submesh([idx], append=True)
-    else:
-        sub = m
-    segs = trimesh.intersections.mesh_plane(sub, t, p)
+            return np.zeros((0, 2, 2))
+        src = _Tris(m.triangles[idx])
+    segs = trimesh.intersections.mesh_plane(src, t, p)
     if len(segs) == 0:
-        return None
+        return np.zeros((0, 2, 2))
     u, v = _frame(t)
-    S = np.stack([(segs - p) @ u, (segs - p) @ v], axis=-1)       # (n, 2, 2)
+    return np.stack([(segs - p) @ u, (segs - p) @ v], axis=-1)
+
+
+def radius_in(S, window, bounded=False):
+    """`local_radius` on section segments already cut (`section_near`): several windows can share one section."""
+    if len(S) == 0:
+        return None
     S = S[np.minimum(np.linalg.norm(S[:, 0], axis=1), np.linalg.norm(S[:, 1], axis=1)) < window]
     chain = _chain(S)
     if chain is None or len(chain) < 3:
@@ -183,13 +203,13 @@ def local_radius(m, p, t, window=4.0, boxes=None, bounded=False):
 
 def _simplify(P, deg=0.1):
     """Drop collinear vertices (a section cuts each quad's two triangles, splitting straight runs)."""
-    keep = [0]
+    keep, lim, X = [0], math.radians(deg), P.tolist()
     for i in range(1, len(P) - 1):
-        a, b = P[i] - P[keep[-1]], P[i + 1] - P[i]
-        na, nb = np.linalg.norm(a), np.linalg.norm(b)
-        if na < 1e-6:
+        (x0, y0), (x1, y1), (x2, y2) = X[keep[-1]], X[i], X[i + 1]
+        ax, ay, bx, by = x1 - x0, y1 - y0, x2 - x1, y2 - y1
+        if math.hypot(ax, ay) < 1e-6:
             continue
-        if nb < 1e-6 or abs(math.atan2(a[0] * b[1] - a[1] * b[0], a @ b)) > math.radians(deg):
+        if math.hypot(bx, by) < 1e-6 or abs(math.atan2(ax * by - ay * bx, ax * bx + ay * by)) > lim:
             keep.append(i)
     keep.append(len(P) - 1)
     return P[keep]
@@ -201,7 +221,7 @@ def _chain(S, tol=1e-4):
         return None
     key = lambda q: (round(q[0] / tol), round(q[1] / tol))
     adj = {}
-    for a, b in S:
+    for a, b in S.tolist():   # plain floats: thousands of tiny sections, numpy scalars cost more than the maths
         ka, kb = key(a), key(b)
         if ka == kb:
             continue
@@ -210,7 +230,7 @@ def _chain(S, tol=1e-4):
     if not adj:
         return None
     mid = np.linalg.norm(S.mean(axis=1), axis=1)
-    a0 = S[int(np.argmin(mid))][0]
+    a0 = S[int(np.argmin(mid))][0].tolist()
     start = key(a0)
     pts = {kk: q for lst in adj.values() for kk, q in lst}
     pts[start] = a0
