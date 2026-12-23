@@ -51,7 +51,7 @@ MOTOR_HALF = 9.25               # BE1806 body half length (base face to bell fac
 MOTOR_Z = DECK_TOP - MOTOR_HALF
 BELL_FACE = DECK_TOP - 2 * MOTOR_HALF
 LEAD_ANGLE, LEAD_W, LEAD_Z = 66.0, 7.0, 4.4   # phase leads leave the bay here, above the bell and under the photo's deck slot
-LEAD_R, LEAD_UP, LEAD_EXIT = 12.4, 7.9, 80.0     # where the leads leave the stator base: radius, and height above the motor's middle
+LEAD_R, LEAD_UP, LEAD_EXIT = 12.4, 7.7, 80.0     # where the leads leave the stator base: radius, and height above the motor's middle
 
 # --- motor cap
 CAP_T = 2.7
