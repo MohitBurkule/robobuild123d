@@ -119,14 +119,14 @@ bought("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_LIFT +
 front = ["plate"] if BARB else ["plate", "comb"]
 for i, (x, yz) in enumerate(G.plate_screws()):
     lower = i % 2
-    screw(f"bolt_plate{i}", (x, *yz), P.PLATE_IN, front if lower else ["plate"], f"insert_plate{i}", 8, P.STACK)
-    insert(f"insert_plate{i}", (x, *P.plate(yz[1], P.STACK)), P.PLATE_IN, "tub", [SLOPE_DEG - 90, 0, 0])
+    screw(f"bolt_plate{i}", (x, *yz), P.PLATE_IN, front if lower else ["plate"], f"insert_plate{i}", 8 if lower else 6, G.seat_depth(i))
+    insert(f"insert_plate{i}", (x, *P.plate(yz[1], G.seat_depth(i))), P.PLATE_IN, "tub", [SLOPE_DEG - 90, 0, 0])
 for i, (x, y, z) in enumerate(G.lid_screws()):
     grip = z - P.TUB_TOP
-    screw(f"bolt_lid{i}", (x, y, z), DOWN, ["lid"], f"insert_lid{i}", 6, grip)
+    screw(f"bolt_lid{i}", (x, y, z), DOWN, ["lid"], f"insert_lid{i}", 8 if z == P.PAD_TOP else 5, grip)
     insert(f"insert_lid{i}", (x, y, P.TUB_TOP), DOWN, "tub", [0, 0, 0])
 for i, (x, y) in enumerate(P.DECK_SCREWS):
-    screw(f"bolt_deck{i}", (x, y, P.DECK_Z + P.DECK_T), DOWN, ["deck"], f"insert_deck{i}", 5, P.DECK_T)
+    screw(f"bolt_deck{i}", (x, y, P.DECK_Z + P.DECK_T), DOWN, ["deck"], f"insert_deck{i}", 5, P.DECK_T, access_before=["lid"])
     insert(f"insert_deck{i}", (x, y, P.DECK_Z), DOWN, "tub", [0, 0, 0])
 for side, tag in ((1, "r"), (-1, "l")):
     into = (-float(side), 0.0, 0.0)
@@ -134,12 +134,12 @@ for side, tag in ((1, "r"), (-1, "l")):
         screw(f"bolt_panel_{tag}{i}", at, into, [f"panel_{tag}"], f"insert_panel_{tag}{i}", 5, P.PANEL_T)
         insert(f"insert_panel_{tag}{i}", (side * P.TUB_X, *at[1:]), into, "tub", X_AXIS)
 for i, yz in enumerate((P.MID, P.REAR)):
-    screw(f"bolt_blade{i}", (P.ARM_X, *yz), (-1.0, 0.0, 0.0), ["arm", "blade"], f"insert_blade{i}", 12, P.ARM_X + P.SLOT_W / 2, parent="arm", lock="threadlock")
-    insert(f"insert_blade{i}", (-P.ARM_X + P.INSERT_L, *yz), (-1.0, 0.0, 0.0), "arm", X_AXIS, parent="arm")
+    screw(f"bolt_blade{i}", (P.ARM_MID_X + P.ARM_X, *yz), (-1.0, 0.0, 0.0), ["arm", "blade"], f"insert_blade{i}", 16, 2 * P.ARM_X - P.INSERT_L, parent="arm", lock="threadlock")
+    insert(f"insert_blade{i}", (P.ARM_MID_X - P.ARM_X + P.INSERT_L, *yz), (-1.0, 0.0, 0.0), "arm", X_AXIS, parent="arm")
 for i, yz in enumerate(G.servo_screws()):
     screw(f"bolt_servo{i}", (P.SERVO_X + P.EAR_X1, *yz), (-1.0, 0.0, 0.0), ["servo"], "tub", 8, P.EAR_X1 - P.EAR_X0,
           reason="servo ear screw: self-tapped along the layers into a 6.5 mm deep post, only undone to change the servo")
-screw("bolt_gear", (P.SECTOR_X[1], P.AXIS_Y, P.AXIS_Z), (-1.0, 0.0, 0.0), ["servo_gear"], "servo", 8, P.SECTOR_X[1] - P.SERVO_TOP_X,
+screw("bolt_gear", (P.SECTOR_X[1] - P.HEAD_SINK, P.AXIS_Y, P.AXIS_Z), (-1.0, 0.0, 0.0), ["servo_gear"], "servo", 8, P.SECTOR_X[1] - P.HEAD_SINK - P.SERVO_TOP_X,
       rotates_with="servo_gear", reason="the servo's own centre screw holds the sector on the spline")
 
 # ----------------------------------------------------------------------------------------------- connections

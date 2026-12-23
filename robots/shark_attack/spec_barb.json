@@ -414,7 +414,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    15.75,
+    15.65,
     0.0,
     10.0
    ],
@@ -457,7 +457,7 @@
      0.0
     ],
     "pivot": [
-     32.0,
+     32.4,
      0.0,
      10.0
     ],
@@ -472,7 +472,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -15.75,
+    -15.65,
     0.0,
     10.0
    ],
@@ -515,7 +515,7 @@
      0.0
     ],
     "pivot": [
-     -32.0,
+     -32.4,
      0.0,
      10.0
     ],
@@ -530,7 +530,7 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    -19.5,
+    -17.1,
     22.7,
     9.9169
    ],
@@ -546,7 +546,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    20.0,
+    17.8,
     20.9,
     8.8
    ],
@@ -564,7 +564,7 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     0.0,
-    1.6,
+    -2.6,
     18.05
    ],
    "rot": [
@@ -610,8 +610,8 @@
    "catalog": "heatset_m2",
    "at": [
     20.7,
-    36.5059,
-    14.2874
+    37.6126,
+    15.2999
    ],
    "rot": [
     -42.4552,
@@ -644,8 +644,8 @@
    "catalog": "heatset_m2",
    "at": [
     -20.7,
-    36.5059,
-    14.2874
+    37.6126,
+    15.2999
    ],
    "rot": [
     -42.4552,
@@ -881,7 +881,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -5.05,
+    -2.65,
     -4.5,
     25.8
    ],
@@ -899,7 +899,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -5.05,
+    -2.65,
     -27.6,
     25.0
    ],
@@ -916,7 +916,7 @@
  "fasteners": [
   {
    "id": "bolt_plate0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     20.7,
@@ -940,12 +940,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 4.0
+    "grip": 2.5
    }
   },
   {
@@ -984,7 +984,7 @@
   },
   {
    "id": "bolt_plate2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -20.7,
@@ -1008,12 +1008,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 4.0
+    "grip": 2.5
    }
   },
   {
@@ -1052,7 +1052,7 @@
   },
   {
    "id": "bolt_lid0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "material": "steel",
    "at": [
     38.6,
@@ -1076,7 +1076,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6,
+    "length": 8,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1086,7 +1086,7 @@
   },
   {
    "id": "bolt_lid1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "material": "steel",
    "at": [
     -38.6,
@@ -1110,7 +1110,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6,
+    "length": 8,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1120,7 +1120,7 @@
   },
   {
    "id": "bolt_lid2",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     27.6,
@@ -1144,7 +1144,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6,
+    "length": 5,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1154,7 +1154,7 @@
   },
   {
    "id": "bolt_lid3",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     -27.6,
@@ -1178,7 +1178,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6,
+    "length": 5,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1218,7 +1218,10 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.5
-   }
+   },
+   "access_before": [
+    "lid"
+   ]
   },
   {
    "id": "bolt_deck1",
@@ -1252,7 +1255,10 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.5
-   }
+   },
+   "access_before": [
+    "lid"
+   ]
   },
   {
    "id": "bolt_deck2",
@@ -1286,7 +1292,10 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.5
-   }
+   },
+   "access_before": [
+    "lid"
+   ]
   },
   {
    "id": "bolt_deck3",
@@ -1320,7 +1329,10 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 1.5
-   }
+   },
+   "access_before": [
+    "lid"
+   ]
   },
   {
    "id": "bolt_panel_r0",
@@ -1460,10 +1472,10 @@
   },
   {
    "id": "bolt_blade0",
-   "designation": "M2x12",
+   "designation": "M2x16",
    "material": "steel",
    "at": [
-    6.55,
+    8.95,
     -4.5,
     25.8
    ],
@@ -1485,22 +1497,22 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 12,
+    "length": 16,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 7.65
+    "grip": 10.1
    },
    "parent": "arm",
    "lock": "threadlock"
   },
   {
    "id": "bolt_blade1",
-   "designation": "M2x12",
+   "designation": "M2x16",
    "material": "steel",
    "at": [
-    6.55,
+    8.95,
     -27.6,
     25.0
    ],
@@ -1522,12 +1534,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 12,
+    "length": 16,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 7.65
+    "grip": 10.1
    },
    "parent": "arm",
    "lock": "threadlock"
@@ -1537,7 +1549,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -11.35,
+    -8.95,
     8.95,
     9.9169
    ],
@@ -1572,7 +1584,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -11.35,
+    -8.95,
     36.45,
     9.9169
    ],
@@ -1607,7 +1619,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -2.8,
+    -2.0,
     28.2,
     9.9169
    ],
@@ -1633,7 +1645,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 5.35
+    "grip": 3.75
    },
    "rotates_with": "servo_gear",
    "reason": "the servo's own centre screw holds the sector on the spline"
