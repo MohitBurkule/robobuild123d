@@ -1,5 +1,7 @@
 # Dantomthor: full rebuild description from reference photos
 
+> **Corrected by the camera fit:** the robot is bigger than the 101.6 mm cube assumed below (current rule: 150 mm square), and the green head is a thin axe blade in the plane of the swing, not a plate that lands flat. See `STRUGGLES.md` and `src/dantomthor/params.py` for the fitted numbers.
+
 Source photos:
 - `robots/dantomthor/reference/dantomthor.aws72.webp` (**primary**, cut out onto white): AWS 72. **Front-left three-quarter from above**, camera about 40° above the floor and about 35° left of the nose. The **front scoop** with a pale taped edge is at the bottom-left; the faceted red shell fills the middle; the **grey hammer arm** rises from a slot in the shell toward the upper right (rearward), carrying a **green plate head**.
 - `robots/dantomthor/reference/dantomthor.aws70.webp`: AWS 70. A small (324 × 474) **front view**, slightly from above, on a table in front of a transmitter. Same red shell and front scoop; the arm stands nearly **vertical**, with a dark head plate.
