@@ -121,3 +121,4 @@ Scope: rough CAD attempt from the three AWS photos in `reference/`, about 20 min
 - The battery first sat under the sloped arm shelf and could not lift out; it now sits just behind it.
 - Pivot dowels need an exit: the bore runs out through the rear pods, covered by the wheel guards.
 - `extrude` follows the polygon winding: always pass `dir=`.
+- aws60 was then taken out of the gate (`unused` in REFERENCE.json): no automatic mask can cut it out.

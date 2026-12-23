@@ -7,7 +7,6 @@
  },
  "photos": [
   "bolt.aws57.webp",
-  "bolt.aws60.webp",
   "bolt.aws63.webp"
  ],
  "view": {
@@ -55,5 +54,8 @@
  "mask_thr": {
   "bolt.aws63.webp": 30
  },
- "mask_source": "crops and modes chosen by eye on the photos before the model was scored: they drop the storage box, the blue screen and part of the green robot, and the marks on the mat"
+ "mask_source": "crops and modes chosen by eye on the photos before the model was scored: they drop the storage box, the blue screen and part of the green robot, and the marks on the mat",
+ "unused": {
+  "bolt.aws60.webp": "no usable automatic outline: clear scoop on speckled grey floor, green robot at the frame edge; best mask matches an outline traced by eye at only 0.81 (tools/traced_match.py), below the 0.87 the gate asks of the model. Taken out 2026-12-23 on the decision of the thread that owns the check, after the photo had failed at 0.84. Still used to size the model."
+ }
 }
