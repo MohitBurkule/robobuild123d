@@ -21,15 +21,16 @@ def cut(part, at, axis, size, **args):
 
 def screw(fid, at, axis, size, through, into, grip, tool="hex1.3", made=(), **kw):
     """One screw: the same catalogue cutter goes through every made part of the joint."""
+    deep, past = kw.pop("cut_grip", grip), kw.pop("pilot_past", 0.0)
     extra = {k: kw.pop(k) for k in ("reason", "washer", "label", "access_before") if k in kw}
     args = {"head": "button", "into": "tapped", "grip": grip, **kw}
     _, rec = hole_plan(at, axis, size, **args)
     fasteners.append(rec.to_spec(fid, through=through, threads_into=into, tool=tool, removable=True, **extra))
     for p in through:
-        cut(p, at, axis, size, **args, side="head")
+        cut(p, at, axis, size, **{**args, "grip": deep}, side="head")
     if into in made:                             # the threaded part is cut from the joint face, not from the head
         face = [c + a * grip for c, a in zip(at, axis)]
-        cut(into, face, axis, size, **{**kw, "head": "button", "into": "tapped", "side": "thread", "engage": float(size.split("x")[1]) - grip})
+        cut(into, face, axis, size, **{**kw, "head": "button", "into": "tapped", "side": "thread", "engage": float(size.split("x")[1]) - grip + past})
 
 
 def made(pid, kind, part, material, color, orient=None, side=1, process="fdm", **kw):
@@ -61,7 +62,8 @@ for s, n in SIDES:
     for i, (y, z) in enumerate(P.GUARD_BOLTS):
         screw(f"s_side_{n}{i}", [s * (P.SIDE_IN + P.SIDE_T), y, z], [-s, 0, 0], "M2x8", [f"side_{n}"], "shell", P.SIDE_T, made=PRINTED)
     at, axis = G.guard_screw()
-    screw(f"s_nose_{n}", [s * at[0], *at[1:]], [s * axis[0], *axis[1:]], "M2x6", ["nose_guard"], "shell", P.GUARD_T, made=PRINTED)
+    screw(f"s_nose_{n}", [s * at[0], *at[1:]], [s * axis[0], *axis[1:]], "M2x6", ["nose_guard"], "shell", P.GUARD_T, made=PRINTED, cut_grip=P.GUARD_CUT, pilot_past=P.GUARD_PILOT,
+          reason="the strip is rolled round the nose; each screw is square to the strip and the nose where it passes through")
     for i, (x, y) in enumerate(P.BASE_SCREWS):
         screw(f"s_base_{n}{i}", [s * x, y, P.BASE_Z], UP, "M2x8", ["base"], "shell", P.BASE_T, made=PRINTED, access_before=["blade"])
     screw(f"s_lid_{n}", [s * P.EAR_AT[0], P.EAR_AT[1], P.DECK_Z + P.LID_H], DOWN, "M2x8", ["lid"], "shell", P.LID_H, made=PRINTED)
@@ -90,7 +92,7 @@ bought("weapon_motor_can", "other", "bbb_be1806_2300kv__bell", (0, 0, P.MOTOR_Z 
        exposed_reason="the bell carries the blade under the open nose, as on the real robot", label="BE1806 bell, turns with the blade", **BELL)
 made("blade", "weapon", "blade", "steel", STEEL, process="waterjet", secondary_ops=["countersink"], at=[0, P.AXIS_Y, P.BLADE_Z], rotates_with="blade",
      label="2 mm steel ring blade with one hooked tooth", joint={"kind": "revolute", "axis": [0, 0, 1], "pivot": [0, P.AXIS_Y, P.BLADE_Z], "min": 0, "max": 360, "default": 0},
-     weapon={"kind": "ring", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
+     weapon={"kind": "ring", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "cw",
              "supported_both_ends": False, "teeth": 1})
 made("weapon_shaft", "shaft", "shaft", "steel", STEEL, process="cots", at=[0, 0, 0], shaft_of="weapon_motor_stator", stock="2 mm motor shaft",
      label="the BE1806's own 2 mm shaft; its stub centres the blade", **BELL)
@@ -110,7 +112,7 @@ for i in range(4):
         cut(p, [x, y, -P.BLADE_T / 2], UP, "M2x4", **kw, side="head")
 
 # ---------------------------------------------------------------- electronics
-bought("battery", "battery", "lipo_2s_180_turnabot", (*P.BAT_AT, P.FLOOR + P.BAT[2] / 2 + 0.05), retained="pocket")
+bought("battery", "battery", "lipo_2s_180_turnabot", (*P.BAT_AT, P.FLOOR + P.BAT[2] / 2 + P.BAT_TOP_GAP / 2), retained="pocket")
 bought("rx_esc", "esc", "malenki_nano", (*P.RX_AT, P.SHELF_Z + P.RX[2] / 2), retained="adhesive", label="Malenki Nano: receiver + 2 drive ESCs")
 bought("weapon_esc", "esc", "bbb_ant_esc", (*P.ESC_AT, P.FLOOR + P.ESC[2] / 2), (0, 0, 180), retained="adhesive")
 bought("switch", "switch", "switch_slide_12x4", (*P.SWITCH_AT, P.DECK_Z - P.SWITCH[2] / 2 - P.SWITCH_SINK), tool_free=True, marked=True,

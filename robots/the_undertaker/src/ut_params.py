@@ -7,6 +7,8 @@ Scale: 101.6 mm over the side guards, the 4 inch cube the robot was built for. F
 # --- heights
 DECK_Z = 28.8                   # flat rear deck
 SLOPE_Y, SLOPE = -21.0, 0.186   # the deck falls forward from here (10.5 degrees, the layer steps in photo 67)
+CEILING_Y = -22.9               # the ceiling starts to fall here, on a straight stretch of the flank walls
+CEILING_STEP = 0.4              # and steps down by this first, so the two rounded halves meet cleanly
 PAD_Z, PAD_T = 24.6, 2.0        # sunk round motor pad
 BASE_T = 1.2
 BASE_Z = 8.6                    # underside of the base plate
@@ -66,7 +68,9 @@ SHAFT_TOP = PAD_Z - 1.2
 # --- nose guard strip
 GUARD_T, GUARD_Z0, GUARD_H = 1.0, 8.6, 13.0
 GUARD_X = 18.9                  # half width of the strip
-GUARD_SCREW = (16.4, 18.6)      # x, height
+GUARD_SCREW = (17.1, 18.6)      # x, height
+GUARD_CUT = 1.5                 # screw holes run this deep so they clear the curved inner face
+GUARD_PILOT = 1.5               # and their pilots break into the motor bay instead of leaving a skin
 
 # --- drive
 WHEEL_R = 15.0
@@ -78,49 +82,50 @@ WEB_T, HUB_BOSS_R, HUB_IN = 1.4, 3.6, 37.9
 RIBS, RIB_R = 36, 0.6
 SHAFT_R, SHAFT_FLAT, BORE_FIT = 1.5, 1.0, 0.03
 GM_FACE, GM_BACK = 11.25, 11.25
-GM_HALF_W, GM_HALF_H, GM_GAP, GM_TOP_GAP = 6.0, 5.0, 0.3, 0.15
+GM_HALF_W, GM_HALF_H, GM_GAP, GM_TOP_GAP = 6.0, 5.0, 0.3, 0.3
+GM_POCKET_R = 1.02              # largest corner the square gearbox passes with those gaps
 GM_END_WALL, GM_BOSS_R = 1.2, 2.4
-GM_X = BAR_X - GM_END_WALL - GM_FACE - 0.1
-GM_STOP_T, GM_SLOT_W = 1.5, 8.4
+GM_X = BAR_X - GM_END_WALL - GM_FACE - GM_GAP
+GM_STOP_T, GM_SLOT_W, GM_SLOT_H = 1.5, 8.4, 2.5
+MID_DOOR = 4.0                  # the bay between the motors opens this far into the battery room
 SHELF_Z0 = WHEEL_R + GM_HALF_H + GM_TOP_GAP
 SHELF_T = 1.3
 SHELF_Z = SHELF_Z0 + SHELF_T
-SHELF_HOLE = (5.6, 11.0, -55.0, -47.0)      # motor leads drop through here, beside the receiver
+SHELF_HOLE = (5.6, 11.0, -55.0, -48.5)      # motor leads drop through here, beside the receiver
 BAY_REAR = REAR_Y + WALL
 
 # --- lid
 LID_T, LID_H = 1.3, 2.4
 LID_FRONT = -38.4
 LID_REAR = REAR_Y
-EAR_AT, EAR_R = (21.0, -56.4), 2.9
+EAR_AT, EAR_R = (21.0, -56.3), 2.9
 TAB_AT, TAB_R = (0.0, -35.4), 4.4
 RIM_IN = 1.5                    # opening edge inside the lid's edge
-LIP_H, LIP_T, LIP_GAP = 1.6, 1.2, 0.2
 
 # --- electronics
 BAT_AT, BAT = (0.0, -34.7), (36.0, 18.0, 11.0)
-BAT_RIB_X, BAT_RIB_W, BAT_GAP = (12.0, 17.0), 1.4, 0.2
+BAT_RIB_X, BAT_RIB_W, BAT_GAP, BAT_TOP_GAP = (7.5, 12.5), 1.4, 0.2, 0.25
 RX_AT, RX = (-6.6, -49.5), (23.0, 16.0, 5.0)
-ESC_AT, ESC = (28.2, -21.0), (22.0, 11.0, 4.0)
-SWITCH_AT, SWITCH = (-27.0, -41.0), (11.8, 3.8, 4.0)
-SWITCH_GAP, SWITCH_SINK = 0.2, 0.3
+ESC_AT, ESC = (26.5, -19.6), (22.0, 11.0, 4.0)
+SWITCH_AT, SWITCH = (-28.9, -41.0), (11.8, 3.8, 4.0)
+SWITCH_GAP, SWITCH_SINK, SWITCH_CUT = 0.2, 0.3, 5.0
 
 # --- screws
 BOSS_R = 2.7
-FLANK_BOSS = (43.4, -29.0)      # base screw column at the rear of each flank; its tip shows as the small deck hole in the photos
+FLANK_BOSS = (43.4, -29.2)      # base screw column at the rear of each flank; its tip shows as the small deck hole in the photos
 NOSE_BOSS = (15.2, -0.6)        # base screw column beside the motor bay
 REAR_BOSS = (0.0, -56.6)
 BASE_SCREWS = (FLANK_BOSS, NOSE_BOSS)
-GUARD_BOLTS = ((-28.6, 23.4), (-19.2, 15.4))            # side guard screws (y, z)
+GUARD_BOLTS = ((-29.2, 23.6), (-18.6, 14.6))            # side guard screws (y, z)
 GUARD_BOLT_L = 5.6              # thread column depth behind the flank
 
 # --- side guards: outline in (y, z), averaged from both sides in photo 67
 SIDE_T = 2.8
 SIDE_IN = FLANK_X
-WHEEL_GAP_T = 1.0               # guard thinned beside the tyre so it runs clear
+WHEEL_GAP, WHEEL_GAP_T = 1.2, 1.0               # guard thinned beside the tyre so it runs clear
 # param: traced side outline
 SIDE = ((-64.6, 17.5), (-62.4, 24.4), (-57.4, 28.6), (-51.0, 29.7), (-44.0, 28.6), (-36.0, 26.6), (-19.0, 25.0), (-13.0, 22.2),
-        (-4.0, 15.6), (3.6, 5.0), (4.4, 1.4), (2.8, 0.1), (0.2, 0.8), (-9.0, 9.4), (-17.0, 10.4), (-36.0, 6.0), (-52.0, 4.4), (-61.0, 9.0))
+        (-4.0, 15.6), (3.6, 5.0), (4.4, 1.6), (2.8, 0.4), (0.2, 1.0), (-9.0, 9.4), (-17.0, 10.4), (-36.0, 6.0), (-52.0, 4.4), (-61.0, 9.0))
 # param: end
 SIDE_FILLETS = (3.0, 2.0, 1.2, 0.6)
 
