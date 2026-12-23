@@ -161,7 +161,7 @@ def bar():
            (-P.PAD_U1, P.PAD_W2), (-P.PAD_U2, P.PAD_W2), (-P.PAD_L, P.PAD_END_W2)]
     b = sheet(top + [(x, -y) for x, y in reversed(top)], 0, P.BAR_T)
     z = (-1, P.BAR_T + 1)
-    b -= rod_z(P.WMOTOR_SHAFT_R + P.EPS, *z)
+    b -= rod_z(P.STUB_R + P.EPS, *z)
     for s in (1, -1):
         b -= rod_z(P.LOCATE_R, *z, s * P.LOCATE_U)
         for v in (1, -1):
@@ -170,7 +170,7 @@ def bar():
 
 
 def shim():
-    s = rod_z(P.SHIM_R, 0, P.SHIM_T) - rod_z(P.WMOTOR_SHAFT_R + P.EPS, -1, 1)
+    s = rod_z(P.SHIM_R, 0, P.SHIM_T) - rod_z(P.STUB_R + P.EPS, -1, 1)
     for u in (1, -1):
         for v in (1, -1):
             s -= rod_z(P.M2_CLEAR / 2, -1, 1, u * P.BAR_SCREW, v * P.BAR_SCREW)
@@ -178,14 +178,14 @@ def shim():
 
 
 def shaft():
-    """The motor's own hollow shaft, cut flush with the bar as in the photos."""
-    z = (P.BASE_Z1 + 0.3 - P.BAR_Z, P.BAR_T)
-    return one(rod_z(P.WMOTOR_SHAFT_R, *z) - rod_z(P.SHAFT_ID / 2, z[0] - 1, z[1] - 4))
+    """The motor's own hollow shaft, its end turned down and cut flush with the bar as in the photos."""
+    z0, z1 = P.BASE_Z1 + 0.3 - P.BAR_Z, -P.SHIM_T
+    return one(rod_z(P.WMOTOR_SHAFT_R, z0, z1) + rod_z(P.STUB_R, z0 + 4, P.BAR_T) - rod_z(P.SHAFT_ID / 2, z0 - 1, z1 - 2))
 
 
 # ------------------------------------------------------------------------------------------------ drive
 def bracket():
-    """Moulded gearmotor bracket: arch over the gearbox, cheek and lip hold it along X, two ears."""
+    """Moulded gearmotor bracket: arch over the gearbox, its face screwed to the outboard cheek, two ears."""
     w = P.GB_W / 2 + P.GAP + P.BR_WALL
     z0, z1 = P.BASE_Z1, P.BASE_Z1 + P.BR_H
     y = P.AXLE_Y
@@ -195,13 +195,11 @@ def bracket():
         ey = y + s * P.EAR_PITCH / 2
         b += rod_z(P.EAR_R, z0, z0 + P.EAR_T, P.EAR_X, ey) + span(P.EAR_X - P.EAR_R, P.EAR_X + P.EAR_R, y, ey, z0, z0 + P.EAR_T)
     gx1 = P.MOTOR_X + P.GB_FACE + P.EPS
-    gx0 = gx1 - P.GB_L - P.EPS - P.FIT / 2
     half, top = P.GB_W / 2 + P.GAP, P.AXLE_Z + P.GB_H / 2 + P.GAP
-    b -= span(gx0, gx1, y - half, y + half, z0 - 1, top)
-    can = rod_x(P.CAN_R + P.GAP, P.BR_X0 - 1, gx0 + 0.1, y, P.AXLE_Z) & span(0, 90, y - 9, y + 9, 0, top)
-    b -= can + span(P.BR_X0 - 1, gx0 + 0.1, y - P.CAN_R - P.GAP, y + P.CAN_R + P.GAP, z0 - 1, P.AXLE_Z)
-    bush = P.BUSH_R + P.FIT
-    b -= rod_x(bush, gx1 - 1, P.BR_X1 + 1, y, P.AXLE_Z) + span(gx1 - 1, P.BR_X1 + 1, y - bush, y + bush, z0 - 1, P.AXLE_Z)
+    b -= span(P.BR_X0 - 1, gx1, y - half, y + half, z0 - 1, top)
+    b -= rod_x(P.BUSH_R + P.FIT, gx1 - 1, P.BR_X1 + 1, y, P.AXLE_Z)
+    for s in (1, -1):
+        b -= rod_x(P.FACE_CLEAR / 2, gx1 - 1, P.BR_X1 + 1, y + s * P.FACE_SCREW, P.AXLE_Z)
     for s in (1, -1):
         b -= rod_z(P.M2_CLEAR / 2, z0 - 1, z0 + P.EAR_T + 1, P.EAR_X, y + s * P.EAR_PITCH / 2)
     return one(b)
@@ -234,13 +232,15 @@ def standoff():
     return one(rod_z(P.STANDOFF_R, *z, *P.STANDOFF) - rod_z(P.M3_TAP / 2, z[0] - 1, z[1] + 1, *P.STANDOFF))
 
 
-def corners(cx, cy, size, legs, hold):
+def corners(cx, cy, size, legs, hold, skip=()):
     """Four L posts from the deck to the carbon round a box part, and `hold` = [(x, y)] pads that press on its top."""
     hx, hy, t = size[0] / 2 + P.GAP, size[1] / 2 + P.GAP, P.POST_T
     z = (P.BASE_Z1 + 0.05, P.DECK_Z1)
     posts = None
     for sx in (1, -1):
         for sy in (1, -1):
+            if (sx, sy) in skip:
+                continue
             p = span(cx + sx * hx, cx + sx * (hx + t), cy + sy * (hy + t), cy + sy * (hy - legs), *z)
             p += span(cx + sx * (hx - legs), cx + sx * (hx + t), cy + sy * hy, cy + sy * (hy + t), *z)
             posts = p if posts is None else posts + p
@@ -269,7 +269,9 @@ def cradle():
     c += corners(0, P.BAT_Y, P.BAT, P.POST_LEG, [(s * (P.BAT[0] / 2 - e), P.BAT_Y + v * (P.BAT[1] / 2 - e)) for s in (1, -1) for v in (1, -1)])
     c += corners(P.RX_X, P.RX_Y, P.RX, P.POST_LEG / 2, [(P.RX_X + s * (P.RX[0] / 2 - e), P.RX_Y + P.RX[1] / 2 - e) for s in (1, -1)]
                  + [(P.RX_X + P.RX[0] / 2 - e, P.RX_Y - P.RX[1] / 2 + e)])
-    c += corners(P.ESC_X, P.ESC_Y, P.ESC, P.POST_LEG / 2, [(P.ESC_X + s * (P.ESC[0] / 2 - e), P.ESC_Y + P.ESC[1] / 2 - e) for s in (1, -1)])
+    c += corners(P.ESC_X, P.ESC_Y, P.ESC, P.POST_LEG / 2, [(P.ESC_X + s * (P.ESC[0] / 2 - e), P.ESC_Y + P.ESC[1] / 2 - e)  for s in (1, -1)], skip=((1, -1),))
+    stop = P.ESC_X + P.ESC[0] / 2 + P.GAP
+    c += span(stop, stop + e, P.ESC_Y - e, P.ESC_Y + e, P.BASE_Z1 + 0.05, P.DECK_Z1)   # stop between the ESC's bat and signal leads
     # collars on the two standoffs locate it
     x, y = P.STANDOFF
     r = P.STANDOFF_R + P.GAP

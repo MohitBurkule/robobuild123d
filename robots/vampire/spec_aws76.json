@@ -101,7 +101,7 @@
    "material": "aluminium",
    "process": "sheet_bent",
    "color": "#aebfb8",
-   "label": "0.8 mm aluminium wall, one strip with six creases and four feet",
+   "label": "1 mm aluminium wall, one strip with six creases and four feet",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",
@@ -265,8 +265,6 @@
     0.0,
     0.0
    ],
-   "retained": "clamp",
-   "retained_reason": "the bracket's two screws clamp the gearbox down on the carbon; cheek and lip stop it sliding",
    "rotates_with": "fixed"
   },
   {
@@ -301,7 +299,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    32.225,
+    32.825,
     17.35,
     10.5
    ],
@@ -316,7 +314,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    32.225,
+    32.825,
     -0.65,
     10.5
    ],
@@ -412,8 +410,6 @@
     0.0,
     180.0
    ],
-   "retained": "clamp",
-   "retained_reason": "the bracket's two screws clamp the gearbox down on the carbon; cheek and lip stop it sliding",
    "rotates_with": "fixed"
   },
   {
@@ -448,7 +444,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -32.225,
+    -32.825,
     17.35,
     10.5
    ],
@@ -463,7 +459,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -32.225,
+    -32.825,
     -0.65,
     10.5
    ],
@@ -577,7 +573,7 @@
     0.0,
     0.0
    ],
-   "material": "steel",
+   "material": "titanium",
    "process": "laser",
    "color": "#98a39f",
    "rotates_with": "bar",
@@ -611,7 +607,7 @@
     "supported_both_ends": false,
     "teeth": 1
    },
-   "label": "2 mm hardened steel bar: one long striking arm, short paddle as counterweight",
+   "label": "2 mm grade 5 titanium bar: one long striking arm, short paddle as counterweight",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",
@@ -653,7 +649,7 @@
     0.0,
     0.0
    ],
-   "material": "steel",
+   "material": "spring_steel",
    "process": "laser",
    "color": "#98a39f",
    "parent": "bar",
@@ -754,8 +750,8 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    23.3,
-    -26.0,
+    24.2,
+    -24.8,
     8.95
    ],
    "rot": [
@@ -778,8 +774,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    23.3,
-    -18.5,
+    24.2,
+    -17.3,
     8.0
    ],
    "rot": [
@@ -793,8 +789,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    23.3,
-    -33.5,
+    24.2,
+    -32.3,
     8.0
    ],
    "rot": [
@@ -812,7 +808,7 @@
    "at": [
     30.8,
     -20.6,
-    22.9
+    22.7
    ],
    "dir": [
     0.0,
@@ -838,7 +834,10 @@
     "head_k": 1.65,
     "grip": 1.0,
     "pilot_d": 2.5
-   }
+   },
+   "access_before": [
+    "bar"
+   ]
   },
   {
    "id": "scr_rear_r",
@@ -847,7 +846,7 @@
    "at": [
     30.8,
     -20.6,
-    4.9
+    4.7
    ],
    "dir": [
     0.0,
@@ -872,7 +871,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 1.8,
+    "grip": 2.0,
     "pilot_d": 2.5
    }
   },
@@ -883,7 +882,7 @@
    "at": [
     39.8,
     29.2,
-    4.9
+    4.7
    ],
    "dir": [
     0.0,
@@ -908,7 +907,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.1,
-    "grip": 1.8,
+    "grip": 2.0,
     "nut_fit": "surface"
    }
   },
@@ -919,7 +918,7 @@
    "at": [
     -30.8,
     -20.6,
-    22.9
+    22.7
    ],
    "dir": [
     0.0,
@@ -945,7 +944,10 @@
     "head_k": 1.65,
     "grip": 1.0,
     "pilot_d": 2.5
-   }
+   },
+   "access_before": [
+    "bar"
+   ]
   },
   {
    "id": "scr_rear_l",
@@ -954,7 +956,7 @@
    "at": [
     -30.8,
     -20.6,
-    4.9
+    4.7
    ],
    "dir": [
     0.0,
@@ -979,7 +981,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 1.8,
+    "grip": 2.0,
     "pilot_d": 2.5
    }
   },
@@ -990,7 +992,7 @@
    "at": [
     -39.8,
     29.2,
-    4.9
+    4.7
    ],
    "dir": [
     0.0,
@@ -1015,16 +1017,94 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.1,
-    "grip": 1.8,
+    "grip": 2.0,
     "nut_fit": "surface"
    }
+  },
+  {
+   "id": "scr_face_r0",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    38.1,
+    12.85,
+    11.8
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r"
+   ],
+   "threads_into": "motor_r",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_r",
+    "wheel_r",
+    "wall"
+   ]
+  },
+  {
+   "id": "scr_face_r1",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    38.1,
+    3.85,
+    11.8
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_r"
+   ],
+   "threads_into": "motor_r",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_r",
+    "wheel_r",
+    "wall"
+   ]
   },
   {
    "id": "scr_br_rf",
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    32.225,
+    32.825,
     17.35,
     5.7
    ],
@@ -1053,14 +1133,17 @@
     "head_k": 1.1,
     "grip": 4.0,
     "nut_fit": "surface"
-   }
+   },
+   "access_before": [
+    "motor_r"
+   ]
   },
   {
    "id": "scr_br_rb",
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    32.225,
+    32.825,
     -0.65,
     5.7
    ],
@@ -1089,14 +1172,95 @@
     "head_k": 1.1,
     "grip": 4.0,
     "nut_fit": "surface"
-   }
+   },
+   "access_before": [
+    "motor_r"
+   ]
+  },
+  {
+   "id": "scr_face_l0",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    -38.1,
+    12.85,
+    11.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_l"
+   ],
+   "threads_into": "motor_l",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_l",
+    "wheel_l",
+    "wall"
+   ]
+  },
+  {
+   "id": "scr_face_l1",
+   "designation": "M1.6x3",
+   "material": "steel",
+   "at": [
+    -38.1,
+    3.85,
+    11.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bracket_l"
+   ],
+   "threads_into": "motor_l",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "socket",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 3.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.04,
+    "head_k": 1.6,
+    "grip": 1.3
+   },
+   "access_before": [
+    "hub_l",
+    "wheel_l",
+    "wall"
+   ]
   },
   {
    "id": "scr_br_lf",
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -32.225,
+    -32.825,
     17.35,
     5.7
    ],
@@ -1125,14 +1289,17 @@
     "head_k": 1.1,
     "grip": 4.0,
     "nut_fit": "surface"
-   }
+   },
+   "access_before": [
+    "motor_l"
+   ]
   },
   {
    "id": "scr_br_lb",
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -32.225,
+    -32.825,
     -0.65,
     5.7
    ],
@@ -1161,7 +1328,10 @@
     "head_k": 1.1,
     "grip": 4.0,
     "nut_fit": "surface"
-   }
+   },
+   "access_before": [
+    "motor_l"
+   ]
   },
   {
    "id": "scr_wm_0",
@@ -1444,8 +1614,8 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    23.3,
-    -18.5,
+    24.2,
+    -17.3,
     5.7
    ],
    "dir": [
@@ -1480,8 +1650,8 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    23.3,
-    -33.5,
+    24.2,
+    -32.3,
     5.7
    ],
    "dir": [
@@ -1614,9 +1784,8 @@
   {
    "a": "motor_r",
    "b": "bracket_r",
-   "method": "interlock",
-   "reason": "gearbox boxed in by the bracket: arch over it, cheek outboard, lip inboard; the bracket takes the drive torque",
-   "mechanical_key": true
+   "method": "screw",
+   "reason": "two M1.6 screws through the bracket's cheek into the gearbox face; the arch over the gearbox takes the drive torque"
   },
   {
    "a": "nut_br_rf",
@@ -1649,9 +1818,8 @@
   {
    "a": "motor_l",
    "b": "bracket_l",
-   "method": "interlock",
-   "reason": "gearbox boxed in by the bracket: arch over it, cheek outboard, lip inboard; the bracket takes the drive torque",
-   "mechanical_key": true
+   "method": "screw",
+   "reason": "two M1.6 screws through the bracket's cheek into the gearbox face; the arch over the gearbox takes the drive torque"
   },
   {
    "a": "nut_br_lf",

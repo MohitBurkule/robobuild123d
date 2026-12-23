@@ -36,17 +36,19 @@ def join(a, b, method, reason, **kw):
 HEADS = {"button": ("ISO 7380-1", 1.9, 0.55), "cap": ("ISO 4762", 1.9, 1.0)}
 
 
-def screw(sid, size, length, at, direction, through, into, grip, head="button", **hole):
+def screw(sid, size, length, at, direction, through, into, grip, head="button", later=(), **hole):
+    """`later`: parts fitted after this screw is driven."""
     d = float(size[1:])
     std, dk, k = HEADS[head]
-    tool = {("button", 2): "hex1.3", ("button", 3): "hex2", ("cap", 2): "hex1.5"}[(head, int(d))]
+    tool = {("button", 2): "hex1.3", ("button", 3): "hex2", ("cap", 2): "hex1.5", ("cap", 1.6): "hex1.5"}[(head, d)]
     fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True,
                       "head": "button" if head == "button" else "socket",
-                      "hole": {"d": d, "clearance_d": P.M2_CLEAR if d == 2 else P.M3_CLEAR, "into": "through", "side": "head",
+                      "hole": {"d": d, "clearance_d": {1.6: P.FACE_CLEAR, 2: P.M2_CLEAR, 3: P.M3_CLEAR}[d], "into": "through", "side": "head",
                                "length": float(length), "head": head, "head_std": std, "head_dk": round(dk * d, 2),
                                "head_k": round(k * d, 2), "grip": round(grip, 3), **hole}})
-    return fasteners[-1]
+    if later:
+        fasteners[-1]["access_before"] = list(later)
 
 
 def nut(pid, x, y, z0, on):
@@ -64,7 +66,7 @@ def on_bar(u, v, deg):
 SIDES = (("r", 1), ("l", -1))
 # ------------------------------------------------------------------------------------------------ chassis
 made("base", "structure", "cf_plate", "laser", color=CARBON, label="1 mm carbon base plate, bat-wing front edge")
-made("wall", "structure", "aluminium", "sheet_bent", color=ALU, label="0.8 mm aluminium wall, one strip with six creases and four feet")
+made("wall", "structure", "aluminium", "sheet_bent", color=ALU, label="1 mm aluminium wall, one strip with six creases and four feet")
 made("plate", "structure", "pc", "sheet_bent", color=CLEAR, serviceable=True, label="1 mm clear polycarbonate top with two folded legs")
 made("cradle", "structure", "petg", "fdm", solid_fraction=1.0, print_orientation="-z", color=BLACK,
      label="printed frame under the clear top: corner posts and pads hold battery, receiver and ESC")
@@ -75,7 +77,7 @@ for s, sx in SIDES:
     so = f"standoff_{s}"
     made(so, "other", "aluminium", "turned", secondary_ops=["drilled", "tap M3"], color=STEEL, label="M3 tapped standoff between carbon and clear plate")
     join("cradle", so, "interlock", "collar round the standoff with 0.15 mm play locates the frame in X and Y", mechanical_key=True)
-    screw(f"scr_top_{s}", "M3", 6, [x, y, P.PLATE_Z1], DOWN, ["plate"], so, P.PLATE_T, pilot_d=P.M3_TAP)
+    screw(f"scr_top_{s}", "M3", 6, [x, y, P.PLATE_Z1], DOWN, ["plate"], so, P.PLATE_T, pilot_d=P.M3_TAP, later=["bar"])
     screw(f"scr_rear_{s}", "M3", 8, [x, y, P.WALL_Z0], UP, ["wall", "base"], so, P.WALL_T + P.BASE_T, pilot_d=P.M3_TAP)
     x, y = sx * P.FRONT_NUT[0], P.FRONT_NUT[1]
     nut(f"nut_front_{s}", x, y, P.BASE_Z1, "base")
@@ -84,14 +86,16 @@ for s, sx in SIDES:
 # ------------------------------------------------------------------------------------------------ drive
 for s, sx in SIDES:
     m, br, h, w = f"motor_{s}", f"bracket_{s}", f"hub_{s}", f"wheel_{s}"
-    cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
-         retained_reason="the bracket's two screws clamp the gearbox down on the carbon; cheek and lip stop it sliding", rotates_with="fixed")
+    cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], rotates_with="fixed")
     made(br, "structure", "nylon", "fdm", solid_fraction=1.0, print_orientation="+z", color=BLACK, label="micro metal gearmotor bracket, two nuts on its ears")
-    join(m, br, "interlock", "gearbox boxed in by the bracket: arch over it, cheek outboard, lip inboard; the bracket takes the drive torque", mechanical_key=True)
+    join(m, br, "screw", "two M1.6 screws through the bracket's cheek into the gearbox face; the arch over the gearbox takes the drive torque")
+    for i, sy in enumerate((1, -1)):
+        screw(f"scr_face_{s}{i}", "M1.6", 3, [sx * P.BR_X1, P.AXLE_Y + sy * P.FACE_SCREW, P.AXLE_Z], [-sx, 0, 0], [br], m, P.CHEEK_T, "cap",
+              later=[f"hub_{s}", f"wheel_{s}", "wall"])
     for e, sy in (("f", 1), ("b", -1)):
         x, y = sx * P.EAR_X, P.AXLE_Y + sy * P.EAR_PITCH / 2
         nut(f"nut_br_{s}{e}", x, y, P.BASE_Z1 + P.EAR_T, br)
-        screw(f"scr_br_{s}{e}", "M2", 8, [x, y, P.BASE_Z0], UP, ["base", br], f"nut_br_{s}{e}", P.BASE_T + P.EAR_T, nut_fit="surface")
+        screw(f"scr_br_{s}{e}", "M2", 8, [x, y, P.BASE_Z0], UP, ["base", br], f"nut_br_{s}{e}", P.BASE_T + P.EAR_T, nut_fit="surface", later=[m])
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     made(h, "pulley", "petg", "fdm", at=at, solid_fraction=1.0, print_orientation="-x" if sx > 0 else "+x", color=BLACK, rotates_with=h,
          joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}, label="printed hub, D bore")
@@ -107,14 +111,14 @@ cots("weapon_motor", "weapon_motor", P.WMOTOR_ID + "__fixed", [0, P.MOTOR_Y, P.W
      exposed_reason="the real robot's outrunner stands in the open front (all three photos)", label="22xx outrunner, 4 x M3 up through the carbon")
 for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
     screw(f"scr_wm_{i}", "M3", 4, [a * P.WMOTOR_HOLE, P.MOTOR_Y + b * P.WMOTOR_HOLE, P.BASE_Z0], UP, ["base"], "weapon_motor", P.BASE_T)
-made("bar", "weapon", "steel", "laser", at=[0, P.MOTOR_Y, P.BAR_Z], color=STEEL, rotates_with="bar",
+made("bar", "weapon", "titanium", "laser", at=[0, P.MOTOR_Y, P.BAR_Z], color=STEEL, rotates_with="bar",
      joint={"kind": "revolute", "axis": [0.0, 0.0, 1.0], "pivot": r3([0, P.MOTOR_Y, P.BAR_Z]), "min": 0, "max": 360, "default": P.ANGLES["aws71"]},
      weapon={"kind": "bar", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
              "supported_both_ends": False, "teeth": 1},
-     label="2 mm hardened steel bar: one long striking arm, short paddle as counterweight")
+     label="2 mm grade 5 titanium bar: one long striking arm, short paddle as counterweight")
 cots("weapon_bell", "other", P.WMOTOR_ID + "__bell", [0, 0, P.WMOTOR_Z - P.BAR_Z], [0, -90, 0], exposed=True, **SPIN,
      exposed_reason="the real robot's bell is in the open (all three photos)", label="outrunner bell, drilled and tapped 4 x M2 for the bar")
-made("shim", "other", "steel", "laser", at=[0, 0, -P.SHIM_T], color=STEEL, **SPIN, label="0.3 mm shim: keeps the bar screws out of the windings")
+made("shim", "other", "spring_steel", "laser", at=[0, 0, -P.SHIM_T], color=STEEL, **SPIN, label="0.3 mm shim: keeps the bar screws out of the windings")
 made("shaft", "shaft", "steel", "turned", at=O, color=STEEL, **SPIN, shaft_of="weapon_bell", secondary_ops=["drilled"],
      label="the motor's own hollow 5 mm shaft, cut flush with the bar")
 for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
