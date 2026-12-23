@@ -19,11 +19,11 @@
  },
  "elevation": {
   "valkyrie.aws70.webp": 45,
-  "valkyrie.aws71.webp": 45,
-  "valkyrie.aws74.webp": 45
+  "valkyrie.aws71.webp": 35,
+  "valkyrie.aws74.webp": 25
  },
  "view_source": {
-  "valkyrie.aws71.webp": "camera audit 2026-11: front_right_iso, el 45 (az about 60, el about 35-40), read from the photo (see CAMERA_AUDIT.md), not from likeness score",
-  "valkyrie.aws74.webp": "camera audit 2026-11: front_right_iso, el 45, read from the photo (see CAMERA_AUDIT.md), not from likeness score"
+  "valkyrie.aws71.webp": "camera solve 2026-12-23 from 21 landmarks in 3 photos (cameras.json): az 51, el 36, so ring 35 (was 45); not from likeness score",
+  "valkyrie.aws74.webp": "camera solve 2026-12-23 from 21 landmarks in 3 photos (cameras.json): az 38, el 28, so ring 25 (was 45); not from likeness score"
  }
 }

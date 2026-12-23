@@ -1,0 +1,127 @@
+"""Valkyrie masters (mm). Shape numbers come from a 3-photo camera solve (aws70, aws71, aws74; see DESCRIPTION.md),
+scaled so the shell is 104 wide. Frame: +x robot right (the VALKYRIE lettering side), +y forward (drum), +z up,
+z = 0 at the drive axle."""
+import math
+
+# ---- shell: one 0.8 mm aluminium strip, folded at the two rear chamfers
+HALF_W = 52.0
+SHELL_T = 0.8
+SHELL_BEND = 5.0          # inside bend radius
+REAR_Y = -50.0
+CHAMFER_Y = -33.0         # side wall ends, chamfer starts
+CHAMFER_X = 36.0          # chamfer ends, rear wall starts
+FRONT_TOP_Y = 32.5
+FRONT_BOT_Y = 36.5
+SHELL_TOP = 9.7
+SHELL_BOT = -10.5
+FIT = 0.15                # sliding fit between made parts
+
+# ---- drive
+WHEEL_R = 12.5
+WHEEL_Y = -16.0
+BULK_X = 39.9             # inner face of the wheel bulkhead = motor face
+BULK_T = 1.2
+MOTOR_HALF_L = 10.55
+MOTOR_W = 10.0
+MOTOR_H = 12.0
+WHEEL_X = BULK_X + BULK_T + 1.0 + 5.0   # hub boss runs 1 mm clear of the bulkhead
+WELL_R = WHEEL_R + 1.0
+
+# ---- tray (printed floor + bulkheads)
+FLOOR_T = 1.0
+FLOOR_Z = SHELL_BOT + FLOOR_T
+INNER_W = HALF_W - SHELL_T - FIT
+TRAY_FRONT_Y = 18.6
+TRAY_WALL_Y = 12.3         # low wall under the lid fold
+WALL = 1.2
+
+# ---- lid: 1 mm polycarbonate, front edge folded down
+LID_T = 1.0
+LID_TOP = 7.7
+LID_BOT = LID_TOP - LID_T
+LID_FOLD_Y = 5.0
+LID_FOLD_DEG = 70.0
+LID_BEND = 1.2
+LID_FACE_L = 10.0         # sloped face length
+LID_FACE_HALF_W = 42.0
+NOTCH_Y0, NOTCH_Y1 = -29.7, -2.3
+LID_POST = (39.5, -36.9)
+
+# ---- front clip: one bent strip, two tabs lean over the lid's folded face
+CLIP_T = 1.0
+CLIP_X0, CLIP_X1 = 22.8, 30.1
+CLIP_BEND = 1.0
+CLIP_SHELF_Z = -4.9
+CLIP_TAB_TOP = 9.2
+CLIP_SCREW_X = 14.0
+
+# ---- drum + two outrunners
+AXIS_Y, AXIS_Z = 28.3, 4.1
+BLOCK_T = 4.0
+BLOCK_X1 = HALF_W - SHELL_T           # outer face against the shell
+BLOCK_X0 = BLOCK_X1 - BLOCK_T         # motor base face
+BELL_X = BLOCK_X0 - 12.0              # bell top plane (TC1404: 12 mm base to bell top)
+CAP_FLANGE_T = 1.5
+CAP_SPIGOT_L = 4.7
+CAP_SPIGOT_R = 5.0
+DRUM_HALF_L = BELL_X - CAP_FLANGE_T
+DRUM_B = 18.0                          # section across the tooth faces
+DRUM_A = 12.5                          # section through the windows
+DRUM_CHAMFER = 3.0
+DRUM_POSE_DEG = 45.0                   # rest pose: window face up and forward, as in aws74
+WINDOW_X = (7.5, 22.5)
+WINDOW_L = 9.5
+WINDOW_B = 8.0
+WINDOW_R = 1.2
+TOOTH_X = (3.7, 23.3, DRUM_HALF_L - 2.6)
+ROD_R = 0.75
+MOTOR_BC = 9.0                         # stator base bolt circle
+BELL_BC = 5.0
+ROD_CATCH_R = 1.0                      # catch bore in the cheek blocks: the motors carry the drum, the block takes over when it flexes
+
+# ---- cheek armour: 1 mm sheet, vertical plate + foot folded in under the motor
+ARM_T = 1.0
+ARM_BEND = 1.0
+ARM_Y0 = 17.0
+FOOT_GAP = 0.4            # tray floor stops this far behind the foot
+FOOT_Z = -11.2
+FOOT_X = 36.5
+ARM_SCREWS = ((20.8, 6.4), (30.8, -4.6))
+EAR_Y0, EAR_Y1 = 9.4, 16.4
+EAR_X0 = 42.8
+EAR_SCREWS_Z = (-0.6, -6.6)
+
+# ---- bays
+BAT = dict(size=(45.0, 16.0, 12.0), at=(0.0, -40.4))      # lead runs forward from the middle of the long side
+RX = dict(size=(19.0, 32.0, 2.5), at=(-6.5, -14.5))       # lies crosswise under the battery lead
+WESC = dict(size=(22.0, 11.0, 4.0), at=(28.3, 0.6))
+SWITCH_AT = (0.0, 6.3)
+PAD_X = (9.0, 19.0)                                       # block between battery and lid
+SWITCH_SEAT_Z = -6.6
+MOUNT_X0, MOUNT_X1 = 23.0, 37.0        # white motor mount blocks, 14 x 14 in the photos
+MOUNT_HALF_Y = 7.0
+
+
+def rad(d):
+    return math.radians(d)
+
+
+def drum_dir(a, b):
+    """World (y, z) direction of drum-section coordinates (a = window normal, b = tooth normal)."""
+    c, s = math.cos(rad(DRUM_POSE_DEG)), math.sin(rad(DRUM_POSE_DEG))
+    return (a * c + b * s, a * s - b * c)
+
+
+def drum_point(x, a, b):
+    y, z = drum_dir(a, b)
+    return (x, AXIS_Y + y, AXIS_Z + z)
+
+
+def chamfer_frame(s):
+    """(point on the outer chamfer face nearest the lid post, inward unit normal) on side s."""
+    dx, dy = HALF_W - CHAMFER_X, CHAMFER_Y - REAR_Y
+    n = math.hypot(dx, dy)
+    nx, ny = -dy / n, dx / n                       # inward normal, right side
+    px, py = LID_POST
+    t = (px - HALF_W) * nx + (py - CHAMFER_Y) * ny  # depth of the post behind the face
+    return (s * (px - t * nx), py - t * ny), (s * nx, ny), t
