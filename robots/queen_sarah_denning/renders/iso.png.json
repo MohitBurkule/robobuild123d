@@ -1,12 +1,14 @@
 {
  "spec": "/home/user/robobuild123d/robots/queen_sarah_denning/spec.json",
- "rendered_at": 1798060560.27023,
+ "rendered_at": 1798064638.9769762,
  "bodies": [
   "tub",
   "flipper",
   "servo_horn",
   "hinge_pin",
   "scoop",
+  "battery_bar",
+  "esc_bar",
   "pod_r",
   "side_r",
   "tyre_r",
@@ -31,12 +33,14 @@
   "eye_glint_l",
   "servo",
   "battery",
-  "esc",
+  "rx_esc",
   "switch",
   "fs_pod_r_rear",
   "fs_pod_r_mid",
   "fs_pod_r_slope",
   "fs_scoop_r",
+  "fs_battery_r",
+  "fs_esc_r",
   "fs_side_r_0",
   "fs_side_r_1",
   "fs_side_r_2",
@@ -48,6 +52,8 @@
   "fs_pod_l_mid",
   "fs_pod_l_slope",
   "fs_scoop_l",
+  "fs_battery_l",
+  "fs_esc_l",
   "fs_side_l_0",
   "fs_side_l_1",
   "fs_side_l_2",
@@ -77,38 +83,38 @@
    ],
    "to": [
     -27.0,
-    -28.5,
+    -27.8,
     -5.35
    ]
   },
   "w_m1": {
    "from": [
     -35.0,
-    -5.5,
+    -4.800000000000001,
     -5.35
    ],
    "to": [
     -17.0,
-    -50.0,
+    -49.1,
     0.0
    ]
   },
   "w_m2": {
    "from": [
     -35.0,
-    -28.5,
+    -27.8,
     -5.35
    ],
    "to": [
     17.0,
-    -44.0,
+    -43.1,
     0.0
    ]
   },
   "w_servo": {
    "from": [
     -27.0,
-    -5.5,
+    -4.800000000000001,
     -5.35
    ],
    "to": [

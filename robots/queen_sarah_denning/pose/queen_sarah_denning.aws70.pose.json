@@ -4,44 +4,44 @@
   "photo mask",
   "monocular depth (Depth Anything V2 small)"
  ],
- "declared_view": "top",
+ "declared_view": "front",
  "camera": {
-  "azimuth": 76.35,
-  "elevation": 43.27,
-  "roll": 0.28,
-  "distance_mm": 321.9,
+  "azimuth": 82.11,
+  "elevation": 41.43,
+  "roll": 2.68,
+  "distance_mm": 324.3,
   "intrinsics_px": {
-   "fx": 807.3,
-   "fy": 807.3,
-   "cx": 169.9,
-   "cy": 140.8,
+   "fx": 921.2,
+   "fy": 921.2,
+   "cx": 175.5,
+   "cy": 148.3,
    "width": 327,
    "height": 358,
-   "fov_deg_long_side": 25.0
+   "fov_deg_long_side": 22.0
   },
   "camera_position_mm": [
-   55.3,
-   227.8,
-   220.6
+   33.4,
+   240.8,
+   214.6
   ],
   "robot_in_camera_4x4": [
    [
-    -0.97254,
-    0.23272,
-    0.0036,
-    -0.0
-   ],
-   [
-    0.15696,
-    0.6672,
-    -0.72815,
+    -0.9937,
+    0.10644,
+    0.03506,
     0.0
    ],
    [
-    -0.17186,
-    -0.70759,
-    -0.68541,
-    321.87415
+    0.0444,
+    0.66119,
+    -0.7489,
+    -0.0
+   ],
+   [
+    -0.10289,
+    -0.74263,
+    -0.66175,
+    324.27015
    ],
    [
     0.0,
@@ -50,48 +50,27 @@
     1.0
    ]
   ],
-  "view_string": "76,43!"
+  "view_string": "82,41!"
  },
  "scores": {
-  "iou": 0.814,
-  "depth_corr": 0.696
+  "iou": 0.87,
+  "depth_corr": 0.793
  },
- "confidence": "ambiguous",
- "runner_up_loss_gap": 0.014,
+ "confidence": "high",
+ "runner_up_loss_gap": 0.075,
  "alternatives": [
   {
-   "azimuth": 85.3,
-   "elevation": 52.7,
-   "loss": 0.298,
-   "iou": 0.817,
-   "depth_corr": 0.672
-  },
-  {
-   "azimuth": 254.0,
-   "elevation": 71.6,
-   "loss": 0.306,
-   "iou": 0.812,
-   "depth_corr": 0.662
-  },
-  {
-   "azimuth": 86.0,
-   "elevation": 91.0,
-   "loss": 0.311,
-   "iou": 0.799,
-   "depth_corr": 0.685
-  },
-  {
-   "azimuth": 186.7,
-   "elevation": 80.5,
-   "loss": 0.356,
-   "iou": 0.743,
-   "depth_corr": 0.718
+   "azimuth": 52.2,
+   "elevation": 119.1,
+   "loss": 0.278,
+   "iou": 0.814,
+   "depth_corr": 0.736
   }
  ],
  "model_bbox_centre_mm": [
   0.0,
-  10.9,
-  10.0
+  -1.8,
+  11.5
  ],
  "assumptions": [
   "robot flat on floor",
