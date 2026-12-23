@@ -201,7 +201,25 @@
     0,
     0
    ],
-   "print_orientation": "-x"
+   "print_orientation": "-x",
+   "retained": "clamp",
+   "retained_reason": "the servo's output screw clamps it on the spline",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     16.41429205785459,
+     12.5
+    ],
+    "min": 0,
+    "max": 164.7058823529412,
+    "default": 0
+   }
   },
   {
    "id": "pivot_pin",
@@ -274,6 +292,7 @@
    ],
    "parent": "arm",
    "rotates_with": "blade",
+   "drive": "motor_is_hub",
    "secondary_ops": [
     "drilled"
    ],
@@ -505,7 +524,23 @@
     0,
     0
    ],
-   "print_orientation": "-x"
+   "print_orientation": "-x",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     -4.0,
+     12.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
   },
   {
    "id": "axle_idler_l",
@@ -680,7 +715,23 @@
     0,
     0
    ],
-   "print_orientation": "+x"
+   "print_orientation": "+x",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     -4.0,
+     12.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
   },
   {
    "id": "axle_idler_r",
@@ -890,7 +941,7 @@
    "designation": "M2x8",
    "at": [
     -39.0,
-    23.6,
+    24.3,
     19.45
    ],
    "dir": [
@@ -1297,8 +1348,8 @@
    "designation": "M2x6",
    "at": [
     -0.7,
-    55.8665,
-    6.6844
+    53.8665,
+    7.8044
    ],
    "dir": [
     0.0,
@@ -1623,7 +1674,24 @@
    "to": "switch.in",
    "kind": "power",
    "awg": 22,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -14.5,
+     20.0,
+     9.0
+    ],
+    [
+     -14.5,
+     4.0,
+     6.199999999999999
+    ],
+    [
+     -8.9,
+     2.0,
+     5.3999999999999995
+    ]
+   ]
   },
   {
    "id": "w_sw_rx",
@@ -1683,12 +1751,12 @@
    "external": true,
    "via": [
     [
-     -22.5,
+     -19.5,
      4.85,
      11.0
     ],
     [
-     -22.5,
+     -19.5,
      4.85,
      22.65
     ],
@@ -1705,6 +1773,43 @@
    ],
    "rotor_ok": "phase leads are taped along the back edge of the arm and swing with it; the loop at the pivot takes up the swing",
    "exposed_reason": "phase leads run up the outside of the arm to the bare motor, as on the real robot"
+  }
+ ],
+ "gears": [
+  {
+   "a": "pinion",
+   "b": "arm",
+   "teeth_a": 17,
+   "teeth_b": 25,
+   "module": 1.0
+  },
+  {
+   "a": "hub_front_l",
+   "b": "idler_l",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "idler_l",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  },
+  {
+   "a": "hub_front_r",
+   "b": "idler_r",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "idler_r",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
   }
  ],
  "connections": [
@@ -1730,9 +1835,8 @@
   {
    "a": "pinion",
    "b": "servo",
-   "method": "press_fit",
-   "reason": "gear pressed on the servo spline and held by the servo's own output screw",
-   "interference_mm": 0.05
+   "method": "shaft",
+   "reason": "gear pushed on the servo spline and held by the servo's own output screw"
   },
   {
    "a": "wm_stator",
@@ -1913,12 +2017,96 @@
    "interference_mm": 0.1
   }
  ],
- "allow_overlap": [
+ "sharp_ok": [
   {
-   "a": "arm",
-   "b": "pinion",
-   "max_depth_mm": 1.2,
-   "reason": "meshing gear teeth: the sweep turns the arm with the pinion standing still, in the robot they roll together"
+   "part": "arm",
+   "near": [
+    -8.95,
+    22.83404958042506,
+    19.769478152969924
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    24.687190962411556,
+    17.561397334737443
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    27.031239869731436,
+    15.883544956973072
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    29.718911088728937,
+    14.841346655281152
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    32.581328352151154,
+    14.500287581894217
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    35.43863545610295,
+    14.881797732720699
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    38.1112972868026,
+    15.961905421887991
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    40.43138067206459,
+    17.67274351092749
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    42.25310624012309,
+    19.90681375068249
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
   }
  ],
  "electronics": {

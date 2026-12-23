@@ -16,10 +16,15 @@ def _sx(side, a, b):
     return tuple(sorted((side * a, side * b)))
 
 
+def underside(y):
+    """The forks and cheeks run down from the belly to the toe line."""
+    return P.Z_BELLY + (P.Z_TOE - P.Z_BELLY) * (y - P.IN_FRONT) / (P.SIDE_TOE_Y - P.IN_FRONT)
+
+
 def fork(x, tip_y, k, toe_y):
     """One ramp: flat on the bed, sloped top from the front wall to the toe."""
     top_y = tip_y - (P.Z_DECK - P.TIP_Z) / k
-    prof = [(P.IN_FRONT, P.Z_BELLY), (toe_y, P.Z_TOE), (toe_y, P.ramp(toe_y, tip_y, k))]
+    prof = [(P.IN_FRONT, P.Z_BELLY), (toe_y, underside(toe_y)), (toe_y, P.ramp(toe_y, tip_y, k))]
     if top_y > P.Y_FRONT:
         prof += [(top_y, P.Z_DECK), (P.IN_FRONT, P.Z_DECK)]
     else:
@@ -30,35 +35,38 @@ def fork(x, tip_y, k, toe_y):
 def fork_pocket(x, tip_y, k, y0, y1):
     """Lightening pocket under the strip."""
     w = P.WALL
-    return span((x[0] + w, x[1] - w), (y0, y1), (P.Z_FLOOR, P.ramp(y0, tip_y, k) + 1))
+    return rounded(span((x[0] + w, x[1] - w), (y0, y1), (P.Z_FLOOR, P.ramp(y0, tip_y, k) + 2)), P.ROOT_R, skip_top=True)
 
 
 def cheek_points(side):
     """Deflector between the side fork and the floor in front of the wheel (photo: flat faces, sharp outer corner)."""
-    x, y0, z0 = P.CHEEK_X0, P.CHEEK_Y0, P.Z_TOE
+    x, y0 = P.CHEEK_X0, P.CHEEK_Y0
     tip_x, tip_y = P.CHEEK_TIP
 
     def under_strip(y):
         return P.ramp(y, P.SIDE_TIP_Y, P.SIDE_K) - P.CHEEK_DROP
-    pts = [(x, y0, P.Z_BELLY), (x, y0, under_strip(y0 + P.CHEEK_TOP_LEAD)),
-           (x, P.CHEEK_TOE_LOW_Y, z0), (x, P.CHEEK_TOE_TOP_Y, under_strip(P.CHEEK_TOE_TOP_Y)),
-           (P.CHEEK_BACK_X, y0, P.Z_BELLY), (P.CHEEK_BACK_X, y0, z0 + P.CHEEK_BACK_H),
-           (tip_x, tip_y, z0), (tip_x, tip_y, z0 + P.CHEEK_TIP_H)]
+    pts = [(x, y0, underside(y0)), (x, y0, under_strip(y0 + P.CHEEK_TOP_LEAD)),
+           (x, P.CHEEK_TOE_LOW_Y, underside(P.CHEEK_TOE_LOW_Y)), (x, P.CHEEK_TOE_TOP_Y, under_strip(P.CHEEK_TOE_TOP_Y)),
+           (P.CHEEK_BACK_X, y0, underside(y0)), (P.CHEEK_BACK_X, y0, P.Z_TOE + P.CHEEK_BACK_H),
+           (tip_x, tip_y, underside(tip_y)), (tip_x, tip_y, P.Z_TOE + P.CHEEK_TIP_H)]
     return [(side * a, b, c) for a, b, c in pts]
 
 
-def _motor_cradle(side):
+def _motor_block(side):
+    """(x, y) of the solid block each gearmotor sits in."""
+    yc, wall = P.MOTOR_Y[side], P.MOTOR_HALF_Y + P.FIT + P.WALL
+    return _sx(side, P.MOTOR_X - P.MOTOR_TAIL - P.FIT - P.WALL, P.IN_X), (max(P.IN_REAR, yc - wall), yc + wall)
+
+
+def _motor_pocket(side):
+    """What is cut out of that block: the seat, slots between its ribs, and room for the terminals."""
     yc = P.MOTOR_Y[side]
     x_in = P.MOTOR_X - P.MOTOR_TAIL
     y0, y1 = yc - P.MOTOR_HALF_Y, yc + P.MOTOR_HALF_Y
-    seat = P.WHEEL_R - P.MOTOR_HALF_Z - P.SEAT_GAP
-    block = span(_sx(side, x_in - P.FIT - P.WALL, P.IN_X), (max(P.IN_REAR, y0 - P.FIT - P.WALL), y1 + P.FIT + P.WALL), (P.Z_FLOOR, P.Z_DECK))
-    pocket = span(_sx(side, x_in - P.FIT, P.IN_X), (y0 - P.FIT, y1 + P.FIT), (seat, P.Z_DECK))
-    block = block - pocket
-    # open the seat into cross ribs, and the tail wall for the terminals
-    for x0, x1 in P.MOTOR_RIB_SLOTS:
-        block = block - span(_sx(side, x_in + x0, x_in + x1), (y0 + P.SLACK, y1 - P.SLACK), (P.Z_FLOOR, seat))
-    return block - span(_sx(side, x_in - P.TERMINAL_L, x_in), (yc - P.TERMINAL_HALF_W, yc + P.TERMINAL_HALF_W), (P.TERMINAL_Z, P.Z_DECK))
+    seat, over = P.WHEEL_R - P.MOTOR_HALF_Z - P.SEAT_GAP, P.Z_DECK + 1
+    out = [span(_sx(side, x_in - P.FIT, P.IN_X), (y0 - P.FIT, y1 + P.FIT), (seat, over))]
+    out += [span(_sx(side, x_in + x0, x_in + x1), (y0 + P.SLACK, y1 - P.SLACK), (P.Z_FLOOR, over)) for x0, x1 in P.MOTOR_RIB_SLOTS]
+    return out + [span(_sx(side, x_in - P.TERMINAL_L, x_in), (yc - P.TERMINAL_HALF_W, yc + P.TERMINAL_HALF_W), (P.TERMINAL_Z, over))]
 
 
 def _axle_bores(side):
@@ -78,7 +86,7 @@ def _servo_cradle():
     bottom = P.SERVO_BOTTOM
     out = None
     for a, b in ((e0 + P.SERVO_POST_TRIM, y0 - f), (y1 + f, P.IN_FRONT)):
-        post = span((ear_x0 - f - w, ear_x1 + f + P.SERVO_POST_T), (a, b), (P.Z_FLOOR, P.Z_DECK - P.SLACK))
+        post = span((P.SERVO_POST_X0, P.SERVO_POST_X1), (a, b), (P.Z_FLOOR, P.Z_DECK))
         post = post - span((ear_x0 - f, ear_x1 + f), (e0 - f, e1 + f), (bottom, P.Z_DECK))
         out = post if out is None else out + post
     back = P.SERVO_X + P.SERVO_HALF_H + f
@@ -128,10 +136,18 @@ def _pivot_block(x, foot_z, back):
     return slab_x(pts, *x)
 
 
+def _at_cheek(c):
+    """Where the sloping cheek runs into the side of its fork."""
+    return abs(abs(c.X) - P.SIDE_FORK_X[1]) < P.RUN
+
+
 def _at_root(c):
-    """Where the forks and cheeks join the front wall; pockets that seat a bought part stay square."""
-    outside = c.Y > P.Y_FRONT - P.WALL and abs(c.X) > P.SIDE_FORK_X[0] - P.SEAT_GAP and c.Z < P.Z_DECK
-    return outside
+    """Where the forks join the front wall, the lid clips stand on the rim and the switch posts meet the side wall."""
+    fork_root = abs(c.Y - P.Y_FRONT) < P.RUN and abs(abs(c.X) - P.SIDE_FORK_X[0]) < P.RUN
+    clip = abs(abs(c.X) - P.HALF_W) < P.RUN and P.Z_DECK - P.CLIP_DROP - P.RUN < c.Z < P.Z_DECK + P.RUN and not P.REAR_CLIP_Y[1] + 1 < c.Y < P.CLIP_Y[0] - 1
+    post = abs(c.X - P.IN_X) < P.RUN and abs(c.Z - P.SWITCH_POST_Z[1]) < P.RUN
+    servo_post = abs(c.Y - P.IN_FRONT) < P.RUN and min(abs(c.X - x) for x in (P.SERVO_POST_X0, P.SERVO_POST_X1)) < P.RUN
+    return fork_root or clip or post or servo_post
 
 
 def _at_blocks(c):
@@ -139,20 +155,23 @@ def _at_blocks(c):
     on_rim = P.Y_FRONT - P.WALL < c.Y < P.Y_FRONT and abs(c.Z - P.Z_DECK) < P.RUN and P.BLOCK_L_X[0] - 1 < c.X < P.BLOCK_R_X[1] + 1
     on_ramp = abs(c.Y - P.BLOCK_Y1) < P.RUN and P.BLOCK_R_X[0] < c.X < P.BLOCK_R_X[1] and c.Z < P.Z_DECK
     under_left = abs(c.Y - P.Y_FRONT) < P.RUN and abs(c.Z - P.Z_BELLY - P.BLOCK_L_LIFT) < P.RUN and c.X < P.BLOCK_L_X[1]
-    return on_rim or on_ramp or under_left
+    beside = abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(c.X - x) for x in P.BLOCK_L_X + P.BLOCK_R_X) < P.RUN
+    return on_rim or on_ramp or under_left or beside
 
 
 def build_tub():
     tub = span((-P.HALF_W, P.HALF_W), (P.Y_REAR, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK))
     room = span((-P.IN_X, P.IN_X), (P.IN_REAR, P.IN_FRONT), (P.Z_FLOOR, P.Z_DECK + 1))
-    for x, y in P.PLATE_BLOCKS:      # the lid screws' corner blocks grow out of the walls
+    blocks = P.PLATE_BLOCKS + [_motor_block(s) for s in SIDES]
+    for x, y in blocks:      # corner blocks for the lid screws and the gearmotors grow out of the walls
         room = room - span(x, y, (P.Z_FLOOR, P.Z_DECK + 1))
     tub = tub - rounded(room, P.ROOT_R, skip_top=True)
-    for x, y in P.PLATE_BLOCKS:
+    for x, y in blocks:
         tub = tub - span(x, y, (P.Z_DECK, P.Z_DECK + 1))
 
     for s in SIDES:
-        tub = tub + _motor_cradle(s)
+        for pocket in _motor_pocket(s):
+            tub = tub - pocket
         # shaft slot, open to the rim so the gearmotor drops in
         ym = P.MOTOR_Y[s]
         tub = tub - span(_sx(s, P.IN_X - 1, P.HALF_W + 1), (ym - P.SHAFT_SLOT, ym + P.SHAFT_SLOT), (P.WHEEL_R - P.SHAFT_SLOT, P.Z_DECK + 1))
@@ -168,16 +187,17 @@ def build_tub():
     tub = blend(tub, P.ROOT_R, lambda c: abs(c.Z - P.Z_BELLY) < P.RUN and abs(c.X) < P.SIDE_FORK_X[0] and P.IN_REAR < c.Y < P.IN_FRONT)
     tub = tub - rod_x(P.PINION_CLEAR_R, P.PINION_KEEL[0] + P.FIT * 2, P.PINION_KEEL[1], ys, zs)
     tub = tub - span((P.SERVO_BACK_X, P.RX_POST_X), [P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES], (P.RX_KEEL_Z + P.FLOOR, P.Z_DECK))
-    tub = tub + _servo_cradle() + _rx_slot() + _battery_rails() + _switch_posts()
+    tub = tub + _servo_cradle() + _rx_slot() + _battery_rails()
 
-    for s in SIDES:
-        tub = tub + fork(_sx(s, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + hull(cheek_points(s))
-    tub = blend(tub, P.ROOT_R, _at_root)
+    side = fork(_sx(-1, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + hull(cheek_points(-1))
+    side = blend(side, P.ROOT_R, _at_cheek)
+    tub = tub + side + side.mirror(bd.Plane.YZ)
+    tub = blend(tub + _switch_posts(), P.ROOT_R, _at_root)
     for s in SIDES:
         x = _sx(s, *P.SIDE_FORK_X)
         for ys in P.SIDE_POCKETS:
             tub = tub - fork_pocket(x, P.SIDE_TIP_Y, P.SIDE_K, *ys)
-        tub = tub - rounded(hull(cheek_points(s), wall=P.WALL, open_down=2), P.ROOT_R)
+        tub = tub - rounded(hull(cheek_points(s), wall=P.WALL, open_down=P.CHEEK_OPEN), P.ROOT_R)
     tub = tub + fork(P.MID_FORK_X, P.MID_TIP_Y, P.MID_K, P.MID_TOE_Y)
 
     # pivot blocks in front of the front wall; the right one is hollowed from the front as in the photo
@@ -186,8 +206,8 @@ def build_tub():
     px, py, top = P.BLOCK_R_POCKET
     tub = tub - span(px, py, (P.ramp(P.BLOCK_R_POCKET_Y, P.MID_TIP_Y, P.MID_K) + P.SLACK, top))
     # slot for the arm gear sector through the front wall
-    tub = tub - (rounded(rod_x(P.ARM_GEAR_CLEAR_R, P.ARM_GEAR_X0 - P.GEAR_RUN, P.BLOCK_R_X[0], P.PIVOT_Y, P.PIVOT_Z), P.ROOT_R)
-                 & span((-P.FAR, 0), (P.IN_FRONT - 1, P.Y_FRONT + 0.01), (0, P.FAR)))
+    tub = tub - (rounded(rod_x(P.ARM_GEAR_CLEAR_R, P.ARM_GEAR_X0 - P.GEAR_RUN, P.BLOCK_R_X[0], P.PIVOT_Y, P.PIVOT_Z), P.ROOT_R + P.FIT)
+                 & span((-P.FAR, 0), (P.IN_FRONT - 1, P.FAR), (0, P.FAR)))
     # bores
     tub = tub - rod_x(P.AXLE_D / 2, P.PIN_X0, P.PIN_X1, P.PIVOT_Y, P.PIVOT_Z)
     for s in SIDES:
@@ -213,8 +233,8 @@ def build_top_plate():
             rect((P.ARM_GEAR_X0 - P.GEAR_RUN, P.SERVO_FACE_X + P.SLACK), (P.LID_GEAR_SLOT_Y0, P.FAR)),
             rect(P.LEAD_HOLE[:2], P.LEAD_HOLE[2:])]
     cuts += [rect((b[0] - P.LID_BLOCK_GAP, b[1] + P.LID_BLOCK_GAP), (P.IN_FRONT - P.FIT, P.FAR)) for b in (P.BLOCK_L_X, P.BLOCK_R_X)]
-    cuts += [rect(_sx(s, P.CLIP_X[0] - P.FIT, P.FAR), (P.CLIP_Y[0] - P.FIT, P.FAR)) for s in SIDES]
-    cuts += [rect(_sx(s, P.CLIP_X[0] - P.FIT, P.FAR), (-P.FAR, P.REAR_CLIP_Y[1] + P.FIT)) for s in SIDES]
+    cuts += [rect(_sx(s, P.CLIP_X[0] - P.LID_BLOCK_GAP, P.FAR), (P.CLIP_Y[0] - P.LID_BLOCK_GAP, P.FAR)) for s in SIDES]
+    cuts += [rect(_sx(s, P.CLIP_X[0] - P.LID_BLOCK_GAP, P.FAR), (-P.FAR, P.REAR_CLIP_Y[1] + P.LID_BLOCK_GAP)) for s in SIDES]
     for c in cuts:
         p = p - c
     return round_inside_corners(solid(p), P.LID_CORNER_R)

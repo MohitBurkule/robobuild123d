@@ -7,6 +7,8 @@ from pathlib import Path
 
 import build123d as bd
 
+import math
+
 from . import chassis, drive, fasteners, params as P, weapon
 
 MODEL = "src/build_divebomb.py"
@@ -62,13 +64,16 @@ def _parts():
         _made("arm", "structure", "nylon", "fdm", P.BLACK, "Swan-neck arm with its gear sector", print_orientation="+x",
               weapon={"kind": "axe", "motor": "servo"},
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
-        _made("pinion", "other", "nylon", "fdm", P.BLACK, "Servo gear", print_orientation="-x"),
+        _made("pinion", "other", "nylon", "fdm", P.BLACK, "Servo gear", print_orientation="-x",
+              retained="clamp", retained_reason="the servo's output screw clamps it on the spline",
+              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.SERVO_Y_AXIS, P.SERVO_Z_AXIS],
+                     "min": 0, "max": P.SWING * P.ARM_TEETH / P.SERVO_TEETH, "default": 0}),
         _made("pivot_pin", "pin", "steel", "cots", P.STEEL, "3 mm silver steel pivot pin", stock="3 mm silver steel rod"),
         {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "arm",
          "rotates_with": "fixed", "at": [P.WM_X, *head], "rot": [0, 0, 0], "exposed": True,
          "exposed_reason": "hammer-saw motor sits bare on the arm tip, as on the real robot"},
         _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 3 mm steel", parent="arm",
-              rotates_with="blade", at=[P.BLADE_X0, *head], secondary_ops=["drilled"], min_web_mm=0.4,
+              rotates_with="blade", drive="motor_is_hub", at=[P.BLADE_X0, *head], secondary_ops=["drilled"], min_web_mm=0.4,
               min_web_reason="the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1,
                       "locking_bar": "blade_lock"},
@@ -90,7 +95,8 @@ def _parts():
             parts.append(_made(f"tyre_{e}_{s}", "wheel", "tpu", "fdm", "#1b1c1f", "Tooth-tread tyre", tyre_of=f"hub_{e}_{s}",
                                print_orientation="+x"))
         parts.append(_made(f"idler_{s}", "other", "nylon", "fdm", P.DARK, "Idler gear, rear wheel to front wheel",
-                           print_orientation="+x" if v > 0 else "-x"))
+                           print_orientation="+x" if v > 0 else "-x",
+                           joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.IDLER_Y, P.WHEEL_R], "min": 0, "max": 360, "default": 0}))
         parts.append(_made(f"axle_idler_{s}", "shaft", "steel", "turned", P.STEEL, "Headed idler axle"))
     parts += [
         _made("axle_front_r", "shaft", "steel", "turned", P.STEEL, "Headed front wheel axle"),
@@ -113,7 +119,7 @@ def _connections():
         ("top_plate", "tub", "screw", "four M2 screws clamp the lid on the tub rim; it also closes the motor, servo and battery pockets"),
         ("arm", "pivot_pin", "shaft", "arm hub turns on the 3 mm steel pin between the two pivot blocks"),
         ("pivot_pin", "tub", "press_fit", "pin pressed through both printed pivot blocks, which carry the strike load in double shear"),
-        ("pinion", "servo", "press_fit", "gear pressed on the servo spline and held by the servo's own output screw"),
+        ("pinion", "servo", "shaft", "gear pushed on the servo spline and held by the servo's own output screw"),
         ("wm_stator", "arm", "screw", "motor base bolted flat to the arm head with its four M2 base screws"),
         ("wm_bell", "wm_stator", "shaft", "outrunner bell turns on the stator bearings"),
         ("blade", "wm_bell", "screw", "blade bolted flat to the bell face with two M2 screws in the bell holes"),
@@ -145,11 +151,18 @@ AWG = {"power": 22, "motor": 26, "signal": 28}
 SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the weapon leads need a loop for the swing
 
 
+def _gears():
+    def pair(a, b, ta, tb):
+        return {"a": a, "b": b, "teeth_a": ta, "teeth_b": tb, "module": P.GEAR_M}
+    return [pair("pinion", "arm", P.SERVO_TEETH, P.ARM_TEETH)] + [
+        pair(f"hub_{e}_{s}", f"idler_{s}", P.DRIVE_Z, P.DRIVE_Z) for s in SIDE for e in ("front", "rear")]
+
+
 def _wires():
     def w(wid, a, b, kind, awg, slack=SLACK, **kw):
         return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
     return [
-        w("w_bat_sw", "battery.jst_ph", "switch.in", "power", AWG["power"]),
+        w("w_bat_sw", "battery.jst_ph", "switch.in", "power", AWG["power"], via=P.BATTERY_VIA),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"]),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power", AWG["power"]),
         w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"]),
@@ -167,17 +180,16 @@ def _wires():
 def make_spec():
     return {
         "name": "divebomb", "profile": "aws2025", "robot_type": "other", "locomotion": "roller", "generator": MODEL,
-        "parts": _parts(), "fasteners": fasteners.records(), "wires": _wires(), "connections": _connections(),
-        "allow_overlap": [
-            {"a": "arm", "b": "pinion", "max_depth_mm": 1.2,
-             "reason": "meshing gear teeth: the sweep turns the arm with the pinion standing still, in the robot they roll together"},
-        ],
+        "parts": _parts(), "fasteners": fasteners.records(), "wires": _wires(), "gears": _gears(), "connections": _connections(),
+        "sharp_ok": [{"part": "arm", "near": [(P.ARM_GEAR_X0 + P.ARM_GEAR_X1) / 2, P.PIVOT_Y + r * math.cos(a), P.PIVOT_Z + r * math.sin(a)], "r_mm": P.TOOTH_REACH,
+                      "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"}
+                     for r, a in P.TOOTH_ROOTS],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": "reference/divebomb.aws67.webp", "mask": "reference/divebomb.aws67_mask.png", "view": "iso", "approximate": True}],
         "reference_copy": {"robot": "DiveBomb", "source": "AWS wiki photo aws67"},
         "proven_design": {"robot": "DiveBomb", "source": "https://aws.fandom.com/wiki/DiveBomb"},
-        "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
-                   {"id": "c_size", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
+        "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": P.LIMIT},
+                   {"id": "c_size", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": P.LIMIT}],
     }
 
 

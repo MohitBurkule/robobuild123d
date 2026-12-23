@@ -18,6 +18,7 @@ ROOT_R = 1.05                             # blend where forks, cheeks and bosses
 GEAR_RUN = 0.8           # gear teeth to a fixed wall, along the axle
 
 # --- Chassis tub -----------------------------------------------------------------------------------------------------
+LIMIT = 150.0            # antweight rules: grams, and mm square
 HALF_W = 43.5            # plate / tub half width
 Y_REAR, Y_FRONT = -29.6, 28.9
 WALL = 1.6               # (choice) 4 perimeters
@@ -61,8 +62,8 @@ FIT = 0.15               # snug print clearance per side
 Z_DECK = WHEEL_R + MOTOR_HALF_Z + FIT     # tub rim: the plate clamps the gearmotors
 PLATE_T = 0.8
 Z_TOP = Z_DECK + PLATE_T                  # photo: 19.3
-PLATE_SCREWS = [(-41.2, -13.4), (-39.0, 23.6), (39.5, -12.8), (39.0, 23.6)]
-CLIP_X, CLIP_Y, CLIP_Z = (IN_X, 44.6), (24.9, 28.9), 21.2      # raised corner blocks that locate the lid (photo)
+PLATE_SCREWS = [(-41.2, -13.4), (-38.6, 24.3), (39.5, -12.8), (38.6, 24.0)]
+CLIP_X, CLIP_Y, CLIP_Z = (HALF_W, 44.7), (24.9, 28.9), 21.2      # raised corner blocks that locate the lid (photo)
 REAR_CLIP_Y = (Y_REAR, Y_REAR + 3.0)
 
 # --- Arm pivot, swing and gear pair ---------------------------------------------------------------------------------
@@ -123,6 +124,9 @@ SWITCH_AT = [33.4, 9.0, Z_DECK - 1.45 - 2.25]     # screw heads stay under the p
 LEAD_HOLE = (-21.4, -17.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads through the plate
 
 ARM_PITCH = 360.0 / ARM_TEETH
+ARM_CONTACT = math.degrees(math.atan2(SERVO_Z_AXIS - PIVOT_Z, SERVO_Y_AXIS - PIVOT_Y)) % 360
+TOOTH_REACH = 3.0                         # mm around a tooth root
+TOOTH_ROOTS = [(GEAR_M * (ARM_TEETH / 2 - 1), math.radians(ARM_CONTACT + (k + 0.5) * ARM_PITCH)) for k in range(-1, 8)]     # (radius, direction)
 
 # --- Wheel details --------------------------------------------------------------------------------------------------
 LIP_R, LIP_T = RIM_R + 1.3, 0.9           # outer lip that keeps the tyre on
@@ -143,6 +147,7 @@ IDLER_POCKET_R, IDLER_WEB = 6.6, 1.4
 CHEEK_X0 = SIDE_FORK_X[1] - 1.0           # starts inside the side fork
 CHEEK_Y0 = FRONT_Y + WHEEL_R + 1.9        # just ahead of the front tyre
 CHEEK_DROP = 1.2                          # below the ramp, clear of the strip
+CHEEK_OPEN = 4.0                          # its cavity runs out of the bottom
 CHEEK_TOP_LEAD = 1.5
 CHEEK_TOE_LOW_Y, CHEEK_TOE_TOP_Y = 63.0, 61.0
 CHEEK_BACK_X, CHEEK_BACK_H = 53.4, 6.2
@@ -152,6 +157,8 @@ TERMINAL_L, TERMINAL_HALF_W, TERMINAL_Z = 3.0, 3.2, Z_FLOOR + 1.5
 SHAFT_SLOT = 1.9                          # half width, for the 3 mm shaft and its boss
 SERVO_BOTTOM = SERVO_Z_AXIS - SERVO_HALF_T - SEAT_GAP
 SERVO_POST_T, SERVO_POST_TRIM = 2.4, 0.6
+SERVO_POST_X1 = SERVO_X - SERVO_EAR_Z0 + FIT + SERVO_POST_T
+SERVO_POST_X0 = SERVO_X - SERVO_EAR_Z1 - FIT - WALL
 SERVO_RIB_X = (SERVO_FACE_X + 3.6, SERVO_X + SERVO_HALF_H + FIT - 5.0)
 SERVO_RIB_TRIM, SERVO_BACK_TRIM, SERVO_BACK_DROP = (3.0, 1.0), (5.0, 3.0), 4.0
 RX_POST_L, RX_POST_X = 3.0, RX_AT[0] + RX_HALF[2] + FIT      # two posts keep the board against the wall
@@ -172,7 +179,7 @@ BLOCK_L_LIFT = 6.0                        # the left block hangs above the belly
 BLOCK_R_POCKET = ((BLOCK_R_X[0] + WALL + 1, BLOCK_R_X[1] - WALL - 1), (IN_FRONT + 3.4, BLOCK_Y1 + 0.5), PIVOT_Z - 3.0)
 BLOCK_R_POCKET_Y = 37.5                   # the pocket floor follows the ramp from here
 PLATE_BLOCKS = [((-IN_X, BATTERY_AT[0] - BATTERY_HALF[0] - FIT), (-15.6, -11.2)), ((-IN_X, -36.3), (20.9, IN_FRONT)),
-                ((36.8, IN_X), (-15.5, -10.1)), ((36.3, IN_X), (20.9, IN_FRONT))]      # one round each lid screw, clear of the parts beside it
+                ((36.8, IN_X), (-15.5, -10.1)), ((36.3, IN_X), (19.0, IN_FRONT))]      # one round each lid screw, clear of the parts beside it
 CLIP_DROP = 4.0                           # how far the lid clips root into the wall
 SIDE_POCKETS = ((48.2, 52.8), (59.2, 65.5))        # y ranges under the strips
 ARM_GEAR_CLEAR_R = GEAR_M * ARM_TEETH / 2 + 1.6
@@ -183,7 +190,7 @@ LID_BLOCK_GAP = FIT + ROOT_R             # clears the blend at the foot of the p
 
 # --- Lid cut-outs (photo) -------------------------------------------------------------------------------------------
 LID_FRONT_GAP, LID_TAB_OUT, LID_TAB_Y0 = 0.7, 1.0, 20.0
-LID_TABS = ((-CLIP_X[0] + FIT, -29.6), (33.0, CLIP_X[0] - FIT))
+LID_TABS = ((-CLIP_X[0] + LID_BLOCK_GAP, -29.6), (33.0, CLIP_X[0] - LID_BLOCK_GAP))
 LID_LEFT_NOTCH = ((-FAR, -39.2), (-9.0, 0.8))
 LID_SWITCH_NOTCH = ((SWITCH_AT[0] - 2.4, FAR), (5.2, 18.6))       # lever, and one switch screw
 LID_DRIVER_R = 2.1                        # reaches the other switch screw
@@ -216,6 +223,7 @@ SWITCH_EAR_T = 0.5
 PILOT_L = 25.0                            # pilots in the tub run right through, so chips fall out and no blind end is left
 
 # --- Weapon leads ---------------------------------------------------------------------------------------------------
+BATTERY_VIA = [[ARM_GEAR_X0 - 3.6, 20.0, 9.0], [ARM_GEAR_X0 - 3.6, 4.0, Z_FLOOR + 2.0], [ARM_GEAR_X0 + 2.0, 2.0, Z_FLOOR + 1.2]]      # round the servo gear
 LEAD_AT = (sum(LEAD_HOLE[:2]) / 2, sum(LEAD_HOLE[2:]) / 2)
 LEAD_BACK_Y = HEAD_Y - HEAD_R - 1.2       # behind the arm, outside everything it sweeps
 LEAD_VIA = [[*LEAD_AT, 11.0], [*LEAD_AT, Z_DECK + 4.0], [(ARM_X0 + ARM_X1) / 2, LEAD_BACK_Y, 48.0],

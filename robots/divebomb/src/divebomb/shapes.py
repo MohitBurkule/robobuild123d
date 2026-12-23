@@ -7,6 +7,7 @@ import math
 import build123d as bd
 import numpy as np
 from scipy.spatial import ConvexHull, HalfspaceIntersection
+from shapely.geometry import Point, Polygon
 
 
 def span(x, y, z):
@@ -35,12 +36,14 @@ def slab_x(points, x0, x1, fillet=0.0):
 PRESSURE_ANGLE = 20.0
 ADDENDUM, DEDENDUM, BACKLASH = 0.8, 1.0, 0.18      # in modules; backlash in mm at the pitch circle
 FAN_STEPS = 12
+ROOT_BLEND = 1.2
 PROBE_R, PROBES, PROBE_PHASE = 0.05, 16, 0.1       # ring of points that tells an inside corner from an outside one
 
 
-def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, sector=None, root_r=None):
+def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, sector=None, root_r=None, blank=None):
     """Straight-flank spur gear about a +x axis at (y, z). `phase_deg` is the direction of one tooth in the y-z plane;
-    `sector` = (a0, a1) keeps only the teeth between those directions, on a disc of `root_r`."""
+    `sector` = (a0, a1) keeps only the teeth between those directions, on a disc of `root_r`; `blank` = (x0, x1) is where that
+    sector also carries a toothless rim."""
     rp = m * teeth / 2
     ra, rf = rp + ADDENDUM * m, rp - DEDENDUM * m
     half = math.pi / (2 * teeth) - BACKLASH / (2 * rp)
@@ -56,7 +59,10 @@ def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, sector=None, root_r=None
         a0, a1 = (math.radians(v) for v in sector)
         fan = [(y, z)] + [at(2 * ra, a0 + (a1 - a0) * i / FAN_STEPS) for i in range(FAN_STEPS + 1)]
         g = g & slab_x(fan, x0, x1)
-        g = g + rod_x(root_r, x0, x1, y, z)
+        # rim under the teeth and the disc it grows from, their two inside corners rounded in plan
+        rim = Polygon(fan) & Point(y, z).buffer(rf)
+        outline = (rim | Point(y, z).buffer(root_r)).buffer(ROOT_BLEND).buffer(-ROOT_BLEND)
+        g = g + slab_x(list(outline.exterior.coords)[:-1], blank[0] if blank else x0, x1)
     if bore:
         g = g - rod_x(bore, x0 - 1, x1 + 1, y, z)
     return solid(g)
@@ -104,7 +110,7 @@ def blend(part, radius, where):
     """Fillet every inside edge whose centre satisfies `where`, one at a time (each cut renames the others)."""
     done = set()
     while True:
-        for e in part.edges():
+        for e in sorted(part.edges(), key=lambda q: -q.length):
             c = e.center()
             key = (round(c.X, 1), round(c.Y, 1), round(c.Z, 1))
             if key in done or e.length < radius or not where(c):
