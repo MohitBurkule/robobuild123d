@@ -3,7 +3,7 @@ import build123d as bd
 
 from . import params as P
 from .screws import cut
-from .shapes import box, hull_yz, side, xcyl, xy, ycyl, yz, zcyl
+from .shapes import box, footed, hull_yz, side, xcyl, xy, yz, zcyl
 
 TOP = P.TUB_TOP
 
@@ -44,8 +44,8 @@ def _hanger(x, y):
     s, yr, zb = (1 if x > 0 else -1), P.LID_RI[1], TOP - P.HANG_DROP
     foot = zb - (y + P.BOSS_R - yr)
     beam = yz([(yr, foot), (y + P.BOSS_R, zb), (y + P.BOSS_R, TOP), (yr, TOP)], s * P.BOSS_R, s * (P.BOSS_R + P.HANG_W))
-    keep = _post(x, y, 0) + box(0, s * P.FAR, yr, y, 0, P.FAR)
-    return (beam & keep) + _post(x, y, zb) + box(0, x, y - P.BOSS_R, y + P.BOSS_R, zb, TOP)
+    keep = box(x - P.BOSS_R, x + P.BOSS_R, y - P.BOSS_R, y + P.BOSS_R, 0, TOP) + box(0, s * P.FAR, yr, y, 0, P.FAR)
+    return (beam & keep) + box(0, x + s * P.BOSS_R, y - P.BOSS_R, y + P.BOSS_R, zb, TOP)
 
 
 def tub():
@@ -68,13 +68,17 @@ def tub():
                        P.FLOOR - P.BITE, P.STOP_Z))
         x, y = P.LID_RO
         add.append(_corbel(s * x, y, P.TUB_REAR_HALF_W - P.SKIN))
-        for x, y in (P.LID_RI, P.LID_FI):
-            add.append(_post(s * x, y))
+        x, y = P.LID_RI
+        add.append(box(s * P.BOSS_R, s * (x + P.BOSS_R), P.TUB_REAR, y + P.BOSS_R, P.FLOOR - P.BITE, TOP))
+        x, y = P.LID_FI
+        add.append(box(s * (x - P.BOSS_R), s * (x + P.BOSS_R), y - P.BOSS_R, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
         # insert bosses in the walls
         y, z = P.SS_SCREW
-        add.append(xcyl(P.BOSS_R, s * (P.TUB_HALF_W - P.SKIN), s * (P.TUB_HALF_W - P.INSERT_L - P.INSERT_BACK), y, z))
+        add.append(footed(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * (P.TUB_HALF_W - P.INSERT_L - P.INSERT_BACK), y - P.BOSS_R, y + P.BOSS_R, P.FLOOR - P.BITE,
+                          z + P.BOSS_R, P.FOOT, "+x" if s > 0 else "-x", "-z"))
         x, z = P.FS_SCREW
-        add.append(ycyl(P.BOSS_R, P.TUB_FRONT - P.INSERT_L - P.INSERT_BACK, P.TUB_FRONT - P.SKIN, s * x, z))
+        add.append(footed(s * x - P.BOSS_R, s * x + P.BOSS_R, P.TUB_FRONT - P.INSERT_L - P.INSERT_BACK, P.TUB_FRONT - P.WALL + P.BITE, z - P.BOSS_R, P.FAR,
+                          P.FOOT, "+y"))
         ys, zs = zip(*P.GUARD_SCREWS)
         add.append(box(s * (P.TUB_HALF_W - P.SKIN), s * (P.TUB_HALF_W - P.PAD_DEEP), min(ys) - P.BOSS_R, max(ys) + P.BOSS_R,
                        P.FLOOR - P.BITE, max(zs) + P.BOSS_R))
@@ -99,7 +103,8 @@ def tub():
         solid = solid - side(_corner_pocket(), s)
     # weapon well: open front, the disc's own trench, the core's front screw post
     solid = solid - box(-w, w, wr + P.WALL, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR)
-    solid = solid + _post(*P.CORE_SCREWS[2])
+    x, y = P.CORE_SCREWS[2]
+    solid = solid + box(x - P.BOSS_R, x + P.BOSS_R, wr, y + P.BOSS_R, P.FLOOR - P.BITE, TOP)
     solid = solid - xcyl(P.DISC_R + P.TRENCH_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
     solid = solid - _wire_ports()
     # lip that runs forward under the disc
@@ -157,6 +162,7 @@ def _corner_pocket():
     room += xy([(x0 - c, f), (x0, f - c), (x0 + 1, f - c), (x0 + 1, f + 1), (x0 - c, f + 1)], z0, P.FAR)
     room += yz([(f, z0 - c), (f - c, z0), (f - c, z0 + 1), (f + 1, z0 + 1), (f + 1, z0 - c)], x0 - c, P.FAR)
     w = P.TUB_HALF_W
+    room += xy([(w, y0 - c), (w - c, y0), (w - c, y0 + 1), (w + 1, y0 + 1), (w + 1, y0 - c)], z0 - c, P.FAR)
     return room + bd.extrude(bd.Plane.XZ.offset(-P.FAR) * bd.make_face(bd.Polyline(
         (w, z0 - c), (w - c, z0), (w - c, z0 + 1), (w + 1, z0 + 1), (w + 1, z0 - c), close=True)), P.FAR - y0)
 

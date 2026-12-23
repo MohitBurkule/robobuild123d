@@ -115,7 +115,7 @@ SIDE_SCREW = ("second screw of the L-shaped corner block, through its side leg a
 HEAD = {"button": "button", "cap": "socket", "csk": "countersunk"}
 fasteners, connections = [], []
 for sc in screws.table():
-    _, rec = sc.tool()
+    _, rec = sc.hole()
     rec = rec.to_spec(f"bolt_{sc.id}")
     into = sc.into
     if sc.thread == "insert":

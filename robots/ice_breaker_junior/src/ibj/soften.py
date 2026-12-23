@@ -6,10 +6,11 @@ import build123d as bd
 
 EPS = 0.03           # probe step off an edge
 SHORTEST = 0.5       # mm, edges below this are left alone
-SLOP = 5e-3          # mm3
-OPEN = (30, 150)     # degrees of air for a corner worth filling
+SLOP = 1e-4          # mm3
+OPEN = (30, 130)     # degrees of air for a corner worth filling
 FLAT, CURVE_SINK, CURVE_MAX = 1e-4, 0.05, 0.6     # wall offset that counts as curved, landing depth in it, largest curve
-ENDS = (0.05, 0.5, 0.95)      # where along an edge its walls are probed
+FLATS = (-1 / 3, 1 / 3)       # inner corners of the three flats, as parts of the arc
+STEPS = 8            # stretches an edge is probed in
 MESH_MM, MESH_RAD = 0.02, 0.2
 
 
@@ -22,7 +23,7 @@ def soften(part, segments, r, reach, holes, keep=None):
     for e in solid.edges():
         if e.length > SHORTEST and e.geom_type == bd.GeomType.LINE and _near(e, segments, reach):
             along = _corner(solid, e, faces[_key(e)])
-            strip = along and _strip(solid, e, r, along, faces[_key(e)])
+            strip = along and _strip(solid, e, r, along, faces[_key(e)], holes)
             if strip and (keep is None or _overlap(strip, keep) <= SLOP):
                 for h in holes:
                     strip = strip - h if _overlap(strip, h) > 0 else strip
@@ -89,30 +90,39 @@ def _join(solid, strips):
     return _join(_join(solid, strips[:half]), strips[half:])
 
 
-def _strip(solid, edge, r, along, faces):
-    """Bar that fills the corner with flats between points of the fillet arc, or None where a wall is too narrow for it."""
+def _strip(solid, edge, r, along, faces, holes):
+    """Bar that fills the corner with flats between points of the fillet arc, over the longest stretch of the edge
+    where both walls are wide enough for it, or None."""
     half = math.radians(along[0].get_angle(along[1])) / 2
-    root, leg = edge @ 0, r / math.tan(half)
-    tips = [_foot(solid, edge, t * leg, f) for t, f in zip(along, faces)]
-    if None in tips:
+    leg = r / math.tan(half)
+    feet = [[_foot(solid, edge @ (k / STEPS), t * leg, f, holes) for t, f in zip(along, faces)] for k in range(STEPS + 1)]
+    runs, start = [], None
+    for k, pair in enumerate(feet + [[None]]):
+        if None in pair:
+            runs, start = runs + ([(start, k - 1)] if start is not None else []), None
+        elif start is None:
+            start = k
+    first, last = max(runs, key=lambda q: q[1] - q[0], default=(0, 0))
+    root, run = edge @ (first / STEPS), edge @ (last / STEPS) - edge @ (first / STEPS)
+    if first == last or any((q + run - p).length > FLAT for p, q in zip(feet[last], feet[first])):
         return None
     out = (along[0] + along[1]).normalized()
-    top = [root + out * r * (1 / math.sin(half) - 1)] if half < math.pi / 4 - EPS else []     # tight corner: two flats
-    face = bd.make_face(bd.Polyline(root - out * EPS, tips[0], *top, tips[1], close=True))
-    return bd.Solid.extrude(face.faces()[0], edge @ 1 - root)
+    centre, across = root + out * (r / math.sin(half)), (along[1] - along[0]).normalized()
+    sweep = math.pi / 2 - half
+    arc = [centre + (across * math.sin(sweep * u) - out * math.cos(sweep * u)) * r for u in FLATS]
+    face = bd.make_face(bd.Polyline(root - out * EPS, feet[first][0], *arc, feet[first][1], close=True))
+    return bd.Solid.extrude(face.faces()[0], run)
 
 
-def _foot(solid, edge, step, face):
-    """Where the gusset lands on a wall, drawn at the start of the edge; None if the wall ends before that."""
-    feet = []
-    for u in ENDS:
-        gap, _, on = bd.Vertex(*(edge @ u + step)).distance_to_with_closest_points(face)
-        n = face.normal_at(on)
-        sink = CURVE_SINK if gap > FLAT else 0
-        if gap > CURVE_MAX or not solid.is_inside(on - n * EPS) or solid.is_inside(on + n * EPS):
-            return None
-        feet.append(on - n * sink - (edge @ u - edge @ 0))
-    return feet[0] if (feet[-1] - feet[0]).length < FLAT else None
+def _foot(solid, root, step, face, holes):
+    """Where the gusset lands on a wall, or None if the wall ends before that."""
+    if face.geom_type == bd.GeomType.PLANE and any(h.is_inside(root + step) for h in holes):
+        return root + step          # the screw hole is cut out of the gusset afterwards
+    gap, _, on = bd.Vertex(*(root + step)).distance_to_with_closest_points(face)
+    n = face.normal_at(on)
+    if gap > (FLAT if face.geom_type == bd.GeomType.PLANE else CURVE_MAX) or not solid.is_inside(on - n * EPS) or solid.is_inside(on + n * EPS):
+        return None
+    return on - n * (CURVE_SINK if gap > FLAT else 0)
 
 
 def _near(edge, segments, reach):

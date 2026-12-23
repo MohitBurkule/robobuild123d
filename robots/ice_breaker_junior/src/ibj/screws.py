@@ -7,7 +7,7 @@ from robot.cad import fastener_catalog as fc
 from robot.cad import holes
 
 from . import params as P
-from .shapes import spot
+from .shapes import DRAFT, spot
 from .soften import soften
 
 fc.INSERT[2.0] = (3.2, P.INSERT_L)   # the 3 mm M2 heat-set (catalog heatset_m2)
@@ -26,15 +26,23 @@ class Screw:
     thread: str = "insert"
     head_clear: float = 3.0
     recess: float = 0.0        # depth of the bearing face below the surface around it
-    note: str = ""
+    dished: bool = False       # seat next to a wall: its edge is chamfered so the bore leaves no notch
 
-    def tool(self):
+    def hole(self):
+        """Catalog cutter and the record the spec carries."""
         kw = {"cbore": self.recess} if self.recess else {}
         top = tuple(a - d * self.recess for a, d in zip(self.at, self.axis))
-        cutter = holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
-                                 head_clear=self.head_clear, **kw)[0]
-        if self.head_clear > P.HEAD_OPEN:      # head sits in a deep bore
-            cutter += spot(self.at, self.axis, P.HEAD_R, self.head_clear, P.SOFT_R)
+        cutter, rec = holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
+                               head_clear=self.head_clear, **kw)
+        if self.recess:
+            rec.hole["cbore_d"] = 2 * (P.HEAD_R + P.SOFT_R + DRAFT * self.recess)      # as widened by `tool`
+        return cutter, rec
+
+    def tool(self):
+        cutter, _ = self.hole()
+        deep = self.head_clear > P.HEAD_OPEN
+        if deep or self.dished:
+            cutter += spot(self.at, self.axis, P.HEAD_R, self.head_clear if deep else P.DISH, P.SOFT_R)
         return cutter
 
     def line(self):
@@ -72,10 +80,10 @@ def table():
                              P.HORN_T))
         x, y = P.HT_SCREW
         out.append(Screw(f"cover_{n}", "M2x6", (s * x, y, P.cover_seat()), down, ["cover"], arm,
-                         P.cover_seat() - P.hump_top(y) + P.COVER_T))
+                         P.cover_seat() - P.cover_land()))
     for i, (x, y) in enumerate(P.CORE_SCREWS):
         out.append(Screw(f"core_{i}", "M2x5", (x, y, P.CORE_Z0 + P.CORE_FLOOR_T), (0, 0, -1), ["core"], "tub",
-                         P.CORE_FLOOR_T))
+                         P.CORE_FLOOR_T, dished=True))
     for i, a in enumerate(P.WM_BOLT_DEG):
         y, z = P.polar(P.WM_BOLT_R, a)
         out.append(Screw(f"wmotor_{i}", "M2x5", (P.POD_WALL_X1, y, z), (-1, 0, 0), ["arm_r"], "weapon_motor_stator", P.PLATE,

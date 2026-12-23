@@ -140,7 +140,7 @@ WELL_REAR = 9.6
 # electronics (centres, body frame)
 BATTERY = (2.2, -0.7, FLOOR + 6.6)
 BATTERY_L, BATTERY_W = 36.0, 20.0
-RXESC = (-25.9, 3.2, FLOOR + 3.0)
+RXESC = (-25.7, 3.2, FLOOR + 3.0)
 WESC = (27.6, 4.6, FLOOR + 2.4)
 SWITCH = (27.4, 8.4, LID_TOP - 3.2)
 SWITCH_L, SWITCH_W = 11.8, 3.8
@@ -201,7 +201,9 @@ FAR = 60.0                   # cutter size, beyond every part
 INSERT_BACK = 1.7            # plastic behind an insert
 PAD_DEEP = INSERT_L + 0.2    # pad inside the side wall for the guard's inserts
 WM_RECESS = (0.0, 0.0, 3.95)                     # the lowest motor screw is reached through the beak
-SOFT_R, SOFT_REACH = 1.05, 5.4                   # inside corners this close to a screw get a gusset
+SOFT_R, SOFT_REACH = 1.02, 5.4                   # inside corners this close to a screw get a gusset
+FOOT = SOFT_R + BITE         # the same gusset drawn from inside the wall it stands on
+DISH = 1.6                   # wall height of a dished screw seat
 RO_DROP = 4.5                # height of the corbelled lid post beside the wheel
 HANG_DROP = 4.8              # height of the core's hanging rear posts
 HANG_W = 3.0                 # width of the 45 degree beam that carries each of them
@@ -212,7 +214,7 @@ BAT_RIB_T, BAT_RIB_HW, BAT_RIB_H = 1.0, 6.0, 5.0
 SHELF_Z = 15.0               # switch rib and wire ports start here
 TRENCH_RUN = 1.6       # disc clearance inside the tub
 LIP_ROOT, LIP_T = 14.0, 2.0
-PHASE_PORT_Y = (12.4, 15.2)
+PHASE_PORT_Y = (11.9, 14.7)
 PHASE_PORT_Z = (12.6, 18.4)
 LEAD_PORT_X = (10.6, 14.9)
 PAD_X, PAD_HW = (28.0, 34.0), 2.0                # lid pad on the gearbox
@@ -254,4 +256,16 @@ COLLAR_R = 4.2              # flat rim round each of the guard's screw bores
 
 def cover_seat():
     """Height of the level seat of the cover screws, taken at the uphill edge of its pad."""
-    return hump_top(HT_SCREW[1] + HT_PAD_R)
+    return roof(HT_SCREW[1] + HT_PAD_R)
+
+
+def cover_land():
+    """Height of the arm's level land for the cover insert: clear of the cover's sloping underside all round the bore."""
+    return roof(HT_SCREW[1] - HT_SPOT_R) - COVER_T
+
+
+def roof(y):
+    """Height of the cover's roof as built: a straight run from the last facet of the rounded rear corner."""
+    a, r = math.radians(HUMP_REAR_DEG[-1]), HUMP_ROUND
+    y0, z0 = ARM_REAR - COVER_T + r * (1 + math.cos(a)), hump_top(HUMP_REAR_Y) - r * (1 - math.sin(a))
+    return z0 + (hump_top(COVER_FRONT) - z0) * (y - y0) / (COVER_FRONT - y0)

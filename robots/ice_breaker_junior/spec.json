@@ -1651,7 +1651,7 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -25.9,
+    -25.7,
     2.9357,
     10.705
    ],
@@ -1919,8 +1919,8 @@
    "catalog": "heatset_m2",
    "at": [
     7.25,
-    9.4078,
-    32.9403
+    9.3924,
+    32.734
    ],
    "rot": [
     -4.26628,
@@ -2143,8 +2143,8 @@
    "catalog": "heatset_m2",
    "at": [
     -7.25,
-    9.4078,
-    32.9403
+    9.3924,
+    32.734
    ],
    "rot": [
     -4.26628,
@@ -2462,7 +2462,7 @@
     "clearance_d": 2.4,
     "into": "insert",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.73591489361702,
     "cbore_depth": 5.6851,
     "grip": 10.0851,
     "insert_d": 3.2,
@@ -2500,7 +2500,7 @@
     "clearance_d": 2.4,
     "into": "insert",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.73591489361702,
     "cbore_depth": 5.6851,
     "grip": 10.0851,
     "insert_d": 3.2,
@@ -2538,7 +2538,7 @@
     "clearance_d": 2.4,
     "into": "insert",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.273021276595744,
     "cbore_depth": 2.3787,
     "grip": 4.7787,
     "insert_d": 3.2,
@@ -2705,8 +2705,8 @@
    "designation": "M2x6",
    "at": [
     7.25,
-    9.6836,
-    36.6373
+    9.6952,
+    36.7931
    ],
    "dir": [
     0,
@@ -2732,7 +2732,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.2073,
+    "grip": 2.5704,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2997,7 +2997,7 @@
     "clearance_d": 2.4,
     "into": "insert",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.73591489361702,
     "cbore_depth": 5.6851,
     "grip": 10.0851,
     "insert_d": 3.2,
@@ -3035,7 +3035,7 @@
     "clearance_d": 2.4,
     "into": "insert",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.73591489361702,
     "cbore_depth": 5.6851,
     "grip": 10.0851,
     "insert_d": 3.2,
@@ -3073,7 +3073,7 @@
     "clearance_d": 2.4,
     "into": "insert",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.273021276595744,
     "cbore_depth": 2.3787,
     "grip": 4.7787,
     "insert_d": 3.2,
@@ -3238,8 +3238,8 @@
    "designation": "M2x6",
    "at": [
     -7.25,
-    9.6836,
-    36.6373
+    9.6952,
+    36.7931
    ],
    "dir": [
     0,
@@ -3265,7 +3265,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.2073,
+    "grip": 2.5704,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -3498,7 +3498,7 @@
     "clearance_d": 2.4,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 3.9,
+    "cbore_d": 6.492999999999999,
     "cbore_depth": 3.95,
     "grip": 5.75,
     "tap_d": 1.6,
