@@ -738,8 +738,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -16.2,
-    -13.1,
+    -16.5,
+    -13.5,
     19.65
    ],
    "rot": [
@@ -1104,10 +1104,10 @@
   },
   {
    "id": "lid_side_r",
-   "designation": "M2x8",
+   "designation": "M2x5",
    "at": [
     30.5,
-    -25.4,
+    -24.2,
     22.4
    ],
    "dir": [
@@ -1122,7 +1122,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1134,7 +1134,7 @@
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 1.6,
-    "thread_depth": 6.5
+    "thread_depth": 3.5
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1245,7 +1245,7 @@
    "a": "tray",
    "b": "tub",
    "method": "interlock",
-   "reason": "shelf stands on its fin between the motors and spans to the bay wall; battery and lid ribs hold it down"
+   "reason": "shelf stands on its fin between the motors, over the left motor; battery and lid ribs hold it down"
   },
   {
    "a": "battery",
@@ -1546,7 +1546,7 @@
    ],
    "path": [
     [
-     -10.0,
+     -12.6,
      0,
      0
     ],
@@ -1563,7 +1563,7 @@
    ],
    "path": [
     [
-     10.0,
+     12.6,
      0,
      0
     ],

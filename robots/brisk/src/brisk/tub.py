@@ -57,7 +57,7 @@ def servo_posts():
     fall = (P.A[1] - P.B[1]) / (P.B[0] - P.A[0])
     low = P.A[1] - (end - P.A[0]) * fall - P.LINK_R - LINK_GAP                       # under the link bar
     posts = span(x0, x1, Y0 - SINK, P.SERVO_Y - case, z0, TOP - POST_DROP[0]) + span(x0, x1, y1, end, z0, TOP - POST_DROP[1])
-    posts += span(x0, x1, P.SERVO_Y - case - P.EPS, P.REAR_Y - P.MOTOR_HALF_Y - P.SLIDE - P.EPS, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
+    posts += span(x0, P.CRADLE_X + 1, P.SERVO_Y - case - P.WALL, P.REAR_Y - P.MOTOR_HALF_Y - P.SLIDE, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
     slot = span(ear0, ear1, P.SERVO_Y - ears, P.SERVO_Y + ears, P.C[1] - P.SERVO_WID / 2 - P.FIT, BIG)
     return posts, slot + span(0, P.LINK_X[1] + LIE_END, y1 - 1, BIG, low, BIG)
 

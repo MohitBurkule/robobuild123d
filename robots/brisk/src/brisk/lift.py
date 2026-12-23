@@ -14,7 +14,7 @@ FALL = (ROOF - SEAM) / (P.LID_FLAT_Y - BACK)            # the underside runs dow
 EAR_FOOT = 1.5                           # clevis ears spread this much over the deck
 RIB_T, RIB_IN = 1.6, 0.5                 # hold-down ribs: thickness, how far they run into the roof
 SERVO_RIBS, PACK_RIBS = (15.5, 20.5), (-12.0, -21.5)      # left faces
-LIP_W, LIP_H, EXIT_W, EXIT_Z = 1.0, 3.0, 5.0, 0.8          # battery shelf
+LIP_W, LIP_H, SHIELD_H, EXIT_W, EXIT_Z = 1.0, 3.0, 10.4, 5.0, 0.8          # battery shelf
 
 
 def roof(y):
@@ -45,7 +45,7 @@ def hold_downs():
     """Side screw boss, and ribs that hold the servo and the battery down."""
     depth, wall = P.SIDE_BOSS
     y, z = P.SIDE_SCREW
-    out = span(P.BAY_X - depth, P.BAY_X - P.ROOM, BACK, y + wall, z - wall, roof(BACK) + RIB_IN)
+    out = span(P.BAY_X - depth, P.BAY_X - P.ROOM, BACK, y + wall, z - P.BOSS_IN, roof(BACK) + RIB_IN)
     servo_top, pack_top = P.C[1] + P.SERVO_WID / 2 + P.FIT, P.BATTERY_AT[2] + P.BATTERY_SIZE[2] / 2 + P.FIT
     for xs, low in ((SERVO_RIBS, servo_top), (PACK_RIBS, pack_top)):
         for x in xs:
@@ -54,13 +54,15 @@ def hold_downs():
 
 
 def posts():
-    """The lid's right screw stands on the tub's boss through this post."""
+    """The lid's top screws stand on the tub's bosses through these posts."""
     x, y = P.LID_SCREW
-    return span(x - P.BOSS_IN, P.BAY_X - P.ROOM, y - P.BOSS_HALF, y + P.BOSS_HALF, SEAM, ROOF + RIB_IN)
+    inner, outer, y1, top = x - P.BOSS_IN, P.BAY_X - P.ROOM, y + P.BOSS_HALF, ROOF + RIB_IN
+    right = span(inner, outer, P.SIDE_SCREW[0], y1, SEAM, top)                       # runs back into the side screw's boss
+    return right + span(-inner, -outer, y - P.BOSS_HALF, y1, SEAM, top)
 
 
 def lid():
-    body = shell() + ears() + hold_downs() + both(posts())
+    body = shell() + ears() + hold_downs() + posts()
     body -= span(P.KNUCKLES[1][1], P.KNUCKLES[0][0], P.NOTCH_Y, BIG, 0, BIG)
     return one(drill(soften(body), "lid") - bores("lid", P.KNUCKLES[1][1]))
 
@@ -75,7 +77,7 @@ def flipper():
     tail = bd.Rot(0, 90, 0) * bd.extrude(bd.Rectangle(c * math.sqrt(2), c * math.sqrt(2), rotation=45), BIG, both=True)
     plate -= slope() * bd.Pos(0, l, -t) * tail
     corners = [bd.Vector(*plate_point(P.SLOT_X + s * b, d, -t / 2)) for s in (-1, 1)]
-    return one(drill(blend(one(plate), P.BLEND, corners)[0], "flipper"))
+    return one(drill(blend(one(plate), P.BLEND, [corners])[0], "flipper"))
 
 
 def bracket():
@@ -97,7 +99,7 @@ def link():
 def arm():
     """Servo arm: the hub sits on the servo spline and flares into the bar with a cove."""
     (x0, x1), c, r, hub = P.ARM_X, P.BLEND_UP, P.ARM_R, P.SERVO_FRONT_X - P.SPLINE_GAP
-    turned = bd.make_face([bd.Polyline((x0, 0), (x0, r), (x1, r)), bd.Line((x1, r), (x1, r + c)), bd.RadiusArc((x1, r + c), (x1 + c, r), c),
+    turned = bd.make_face([bd.Polyline((x0, 0), (x0, r), (x1, r)), bd.Line((x1, r), (x1, r + c)), bd.RadiusArc((x1, r + c), (x1 + c, r), -c),
                            bd.Line((x1 + c, r), (hub, r)), bd.Line((hub, r), (hub, 0)), bd.Line((hub, 0), (x0, 0))])
     turned = bd.Pos(0, *P.C) * bd.revolve(turned, bd.Axis.X)
     body = bar(P.C, r + c, P.D, P.PIN_BOSS, x0, x1) + turned
@@ -109,8 +111,9 @@ def tray():
     bx, by, bz = P.BATTERY_AT
     hx, hy, w = P.BATTERY_SIZE[0] / 2 + P.ROOM, P.BATTERY_SIZE[1] / 2 + P.ROOM, P.WALL
     z1 = bz - P.BATTERY_SIZE[2] / 2 - P.ROOM
-    z0, x0, y0, y1 = z1 - P.TRAY_T, -P.BAY_X + P.ROOM, BACK, by + hy + LIP_W
+    z0, x0, y0, y1 = z1 - P.TRAY_T, P.BOSS_IN + P.FIT - P.LID_SCREW[0], BACK, by + hy + LIP_W
     shelf = span(x0, bx + hx + LIP_W, y0, y1, z0, z1 + LIP_H) - span(-BIG, bx + hx, -BIG, by + hy, z1, BIG)
+    shelf += span(x0, bx + hx + LIP_W, by + hy, y1, z0, z1 + SHIELD_H)             # covers the pack where the plate's slot opens
     shelf -= span(bx, BIG, by - EXIT_W, by + EXIT_W, z1 + EXIT_Z, BIG)            # lead exit
     f0, f1 = P.FIN_Y                                                # H plan: the low bars meet the motor tails, leads pass above them
     low, bar_top = P.FLOOR + P.FIT, P.FLOOR + P.FIN_BAR

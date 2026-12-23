@@ -122,7 +122,7 @@ def connections():
         join("link", "pivot_lid", "shaft", "link turns on the M2 screw through the lid clevis, as in the photo"),
         *(join(f"pivot_{k}", host, "press_fit", "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug", interference_mm=THREAD)
           for k, (*_, host) in P.PIVOTS.items()),
-        join("tray", "tub", "interlock", "shelf stands on its fin between the motors and spans to the bay wall; battery and lid ribs hold it down"),
+        join("tray", "tub", "interlock", "shelf stands on its fin between the motors, over the left motor; battery and lid ribs hold it down"),
         join("battery", "tray", "interlock", "lipped shelf round the pack, lid ribs above it"),
         join("rx_esc", "tub", "tape", "foam pad on the tub floor inside a printed rail frame; 3.5 g board", mechanical_key=True),
         join("switch", "tub", "press_fit", "switch body pressed into the rear wall window with a glue fillet behind it"),
@@ -164,7 +164,7 @@ def wires():
 
 def teardown():
     """Order of taking it apart after the screws: lid, battery, the whole lift, tray, motors inwards and up."""
-    out_x = P.SHAFT_END - P.MOTOR_FACE + 1
+    out_x = P.motor_x() + P.SHAFT_END - (P.LID_SCREW[0] - P.BOSS_IN) + P.ROOM       # shaft end clear of the lid screw boss
     moves = [{"parts": ["servo", "arm", "flipper", "link"], "dir": [0, 0, 1]}]
     moves += [{"parts": [f"motor_{n}"], "path": [[-s * out_x, 0, 0], [0, 0, 1]]} for n, s in SIDES]
     return moves

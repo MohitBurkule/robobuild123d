@@ -91,9 +91,20 @@ def upright(e):
     return abs(e.tangent_at(0.5).Z) > PARALLEL
 
 
-def blend(solid, r, mids):
-    """Fillet the edges that have these middles. Returns (solid, middles the kernel refused); a refused set is halved."""
-    todo, refused = [mids], []
+def chains(edges):
+    """Middles of the edges, one list per connected run: a run is blended in one go."""
+    runs = []
+    for e in edges:
+        ends = {tuple(round(c, 2) for c in e @ t) for t in (0, 1)}
+        touching = [r for r in runs if r[0] & ends]
+        runs = [r for r in runs if not r[0] & ends]
+        runs.append((ends.union(*(r[0] for r in touching)), [e @ 0.5] + [m for r in touching for m in r[1]]))
+    return [r[1] for r in runs]
+
+
+def blend(solid, r, runs):
+    """Fillet runs of edges given by their middles. Returns (solid, middles the kernel refused); a refused run is halved."""
+    todo, refused = list(runs), []
     while todo:
         part = todo.pop()
         pool = solid.edges().filter_by(bd.GeomType.LINE)
@@ -117,9 +128,9 @@ def soften(shape, tight=lambda p: False):
     """Round the inside edges, upright ones first. Edges where `tight(middle)` holds, or that refuse, get the small radius."""
     solid, small = one(shape), []
     for r, pick in ((P.BLEND_UP, upright), (P.BLEND, lambda e: not upright(e))):
-        mids = [e @ 0.5 for e in concave(solid) if pick(e)]
-        small += [m for m in mids if tight(m)]
-        solid, refused = blend(solid, r, [m for m in mids if not tight(m)])
-        solid, refused = blend(solid, r - P.BLEND_SLACK, refused)
+        edges = [e for e in concave(solid) if pick(e)]
+        small += [e @ 0.5 for e in edges if tight(e @ 0.5)]
+        solid, refused = blend(solid, r, chains([e for e in edges if not tight(e @ 0.5)]))
+        solid, refused = blend(solid, r - P.BLEND_SLACK, [refused])
         small += refused
-    return blend(solid, P.BLEND_MIN, small)[0] if small else solid
+    return blend(solid, P.BLEND_MIN, [small])[0] if small else solid
