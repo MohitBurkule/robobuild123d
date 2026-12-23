@@ -1,0 +1,134 @@
+{
+ "spec": "/home/user/robobuild123d/robots/look_what_you_ve_done_to_our_b/spec.json",
+ "rendered_at": 1798064009.7383125,
+ "bodies": [
+  "body",
+  "base",
+  "ramp_skin",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "bracket_rf",
+  "ins_bracket_rf_0",
+  "ins_bracket_rf_1",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "bracket_rb",
+  "ins_bracket_rb_0",
+  "ins_bracket_rb_1",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "bracket_lf",
+  "ins_bracket_lf_0",
+  "ins_bracket_lf_1",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "bracket_lb",
+  "ins_bracket_lb_0",
+  "ins_bracket_lb_1",
+  "ins_base_0",
+  "ins_base_1",
+  "ins_base_2",
+  "ins_base_3",
+  "ins_base_4",
+  "ins_base_5",
+  "battery",
+  "rx_esc",
+  "switch",
+  "nut_switch_0",
+  "nut_switch_1",
+  "scr_bracket_rf_0",
+  "scr_bracket_rf_1",
+  "scr_bracket_rb_0",
+  "scr_bracket_rb_1",
+  "scr_bracket_lf_0",
+  "scr_bracket_lf_1",
+  "scr_bracket_lb_0",
+  "scr_bracket_lb_1",
+  "scr_base_0",
+  "scr_base_1",
+  "scr_base_2",
+  "scr_base_3",
+  "scr_base_4",
+  "scr_base_5",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    10.5,
+    6.429395695523604e-16,
+    -3.55
+   ],
+   "to": [
+    15.899999999999999,
+    26.4,
+    -0.34999999999999964
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    18.9,
+    26.4,
+    -0.34999999999999964
+   ],
+   "to": [
+    -6.000000000000001,
+    16.0,
+    3.35
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    5.999999999999999,
+    16.0,
+    3.35
+   ],
+   "to": [
+    21.65,
+    18.65,
+    0.0
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    5.999999999999999,
+    16.0,
+    3.35
+   ],
+   "to": [
+    21.65,
+    -12.65,
+    0.0
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    6.000000000000001,
+    -16.0,
+    3.35
+   ],
+   "to": [
+    -21.65,
+    18.65,
+    3.6739403974420594e-16
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    6.000000000000001,
+    -16.0,
+    3.35
+   ],
+   "to": [
+    -21.65,
+    -12.650000000000002,
+    3.6739403974420594e-16
+   ]
+  }
+ }
+}
