@@ -1,5 +1,14 @@
 # My First Bot: full rebuild description from reference photos
 
+> **Corrected on 2026-12-23. Where the text below disagrees, this box is right.** Solving the cameras from picked points
+> (`tools/photo_cal.py`) showed that the lid and the front wedge lie in ONE plane, sloped about 17.6 degrees from the rounded
+> rear ridge to the floor. There is no flat lid and no 35 degree wedge, and the side walls are upright. Body: 92.4 mm long,
+> 100 mm wide (width sets the scale and is an estimate). The aws71 photo shows the robot's left side, not its right.
+> Everything inside (motors, wheels, servo, battery, wiring) is our own design, because no photo shows it.
+>
+> - `spec.json`: AWS 71, white, five gills. `spec_blade.json`: AWS 67, yellow, clear plate over a steel scraper blade.
+> - Both come from `make_spec.py` (no argument, or `aws67`) and the parts in `src/firstbot/`. Sizes live in `params.py`.
+
 Source photos (AWS wiki, cut out onto white except aws66):
 - `robots/my_first_bot/reference/my_first_bot.aws66.webp` (AWS 66, 539 × 568 px, small, not cut out). An **early version** with a **wood-grain yellow shell**, seen from almost straight **above** (camera about 60–70° above the floor), the robot rotated so its sloped end faces the upper-left. It sits on a yellow/orange table next to other robots (a dark box at the top, a clear polycarbonate robot with a black wheel at the bottom-left, which is **not** part of this robot).
 - `robots/my_first_bot/reference/my_first_bot.aws67.webp` (AWS 67, 2016 × 1836 px). The **same early yellow shell, battered**, now with a **clear plastic + steel blade front wedge** and a **black printed arm**. Camera is **front-left, high** (about 35–40° above the floor, about 45° round from the front toward the robot's left side). Front points to the lower-right of the image.
