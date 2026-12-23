@@ -7,11 +7,13 @@ electronics need. Everything else is a clearance, a wall or a bought part's size
 # --- printing and fits
 WALL = 1.2            # outer wall of the tub (three 0.4 mm lines)
 RIB = 1.0             # inner ribs
+POST = 2.0            # small stops that stand on the floor
 FLOOR_T = 1.0
 PLATE_T = 1.0
 SNUG = 0.2            # printed pocket clearance per side
 RUN = 1.1             # running clearance round the rotor
-BLEND = 1.0           # inside corner radius at loaded corners
+BLEND = 1.2           # inside corner radius at loaded corners
+FLOOR_R = 1.1         # between floor and walls
 PLAN_R = 1.5          # the same in plan, larger so that floor and wall blends can meet
 
 # --- outline, from the photos
@@ -70,10 +72,10 @@ WM_BASE_X = WM_X - WM_HALF
 
 # --- weapon motor bracket (blue, left of the slot)
 SLAB_T = 1.2
-PILLAR_X, PILLAR_Y, PILLAR_R = -17.6, 3.4, 2.6    # its screw head sits 10 mm above the lid in all three photos
+PILLAR_X, PILLAR_Y, PILLAR_R = -17.6, 2.9, 2.6    # its screw head sits 10 mm above the lid in all three photos
 BR_X0 = PILLAR_X - PILLAR_R                       # the motor wall is as thick as the pillar, its screws are sunk
 MOTOR_GRIP = 3.0
-HEAD_ROOM = 3.1
+HEAD_ROOM = 3.6
 BR_X1 = SLOT_XL - 0.3
 BR_FRONT_Y0 = AXIS_Y + WM_BELL_R + RUN
 BR_FRONT_Y1 = BR_FRONT_Y0 + 1.6
@@ -84,7 +86,7 @@ PILLAR_H = 10.0                                   # the front wall is as tall as
 LOCK_PIN_R, LOCK_BOSS_R = 1.25, 2.2               # pit pin along the rear wall into a disc slot
 LOCK_Y, LOCK_Z = BR_REAR_Y - LOCK_BOSS_R, AXIS_Z - 4.0
 LUG_X, LUG_Y, LUG_T = BR_X1 - PILLAR_R, -17.7, 2.0   # rear screw, hidden behind the disc and the motor in every photo
-LEAD_HOLE_R = 2.6
+LEAD_X, LEAD_HOLE_R = WM_BASE_X + 2.5, 2.3       # the three phase leads drop through foot and lid
 
 # --- bearing block (white, right of the slot)
 BB_X0 = DISC_T / 2 + COLLAR_T + 1.2
@@ -130,7 +132,7 @@ SW_FRAME_H = 3.0
 BOSS_R = 2.4
 CORNER_SCREW = (40.0, 1.9)
 STEP_SCREW = (30.6, -22.6)
-REAR_SCREW = (0.0, -34.1)
+REAR_SCREW = (0.0, -33.8)
 DECK_SCREW = (11.0, -23.4)
 BLOCK_SCREWS = ((10.8, -1.0), (10.8, -15.4))
 

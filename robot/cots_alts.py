@@ -252,7 +252,8 @@ SWITCHES = {
 # metric miniature bearings the outrunner shafts need (designation, bore x od x width)
 STEEL_G_MM3 = 0.0078
 BALL_BEARINGS = {
-    "bearing_681xzz": dict(name="681XZZ shielded ball bearing 1.5 x 4 x 2", designation="681XZZ", bore=1.5, od=4.0, width=2.0),
+    "bearing_681xzz": dict(name="681XZZ shielded ball bearing 1.5 x 4 x 2", designation="681XZZ", bore=1.5, od=4.0, width=2.0,
+                           src={"page": "https://www.oss.nsk.com/681xzzmc3p6-apn.html"}),
 }
 
 WHEEL_DEFAULTS = dict(od=34.0, width=6.5, tyre_t=3.25, bore=3.0, d_flat=2.5, hub_boss_d=7.0, boss_len=2.0, web_t=1.5,
@@ -517,7 +518,7 @@ def ball_bearing(cid, s) -> CatalogEntry:
 def sources() -> dict:
     """id -> source dict, for the INDEX / BOM."""
     out = {}
-    for table in (_resolve(WEAPON_MOTORS), _resolve(GEARMOTORS), BATTERIES, ESCS, CONNECTORS, SWITCHES, _resolve(WHEELS)):
+    for table in (_resolve(WEAPON_MOTORS), _resolve(GEARMOTORS), BATTERIES, ESCS, CONNECTORS, SWITCHES, BALL_BEARINGS, _resolve(WHEELS)):
         for k, s in table.items():
             out[k] = s.get("src", {})
     return out

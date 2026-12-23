@@ -50,7 +50,7 @@ def boss_points():
 def block():
     """The outside: a solid block with the skids and the guard, their roots rounded into the front wall."""
     b = slab(outline(), P.CLEAR_Z, P.TUB_TOP) + feet() + guard()
-    return ease(b, (P.BLEND + P.SNUG, P.BLEND), keep=lambda e: e.position_at(0.5).Y < P.FRONT_Y - P.SNUG)
+    return ease(b, (P.BLEND,), keep=lambda e: e.position_at(0.5).Y < P.FRONT_Y - P.SNUG)
 
 
 def slot_plan(grow=0.0):
@@ -83,18 +83,16 @@ def _fillers():
 def bowl(sketch):
     """Cutter for a bay: its floor corners are rounded."""
     c = slab(sketch, P.FLOOR_TOP, P.PLATE_TOP)
-    return c.fillet(P.BLEND, c.edges().group_by(bd.Axis.Z)[0])
+    return c.fillet(P.FLOOR_R, c.edges().group_by(bd.Axis.Z)[0])
 
 
 def motor_cradle():
-    """Two cross ribs under the right motor, stops behind it and a rib in front."""
-    x0, x1 = P.MOTOR_X - P.MOTOR_REAR_X, P.HALF_WR - P.WALL
-    y0, y1, z = P.MOTOR_Y0 - P.WALL / 2, P.MOTOR_Y1, P.FLOOR_TOP - P.SNUG
-    out = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in (P.MOTOR_X - P.MOTOR_W / 2, x1 - 3 * P.RIB)]
-    out.append(box(P.MOTOR_X - 3 * P.RIB, P.MOTOR_X + 3 * P.RIB, y1, y1 + P.RIB, z, P.AXLE_Z))
-    out.append(box(P.MOTOR_X - 3 * P.RIB, P.MOTOR_X + 3 * P.RIB, P.REAR_Y + P.WALL / 2, P.MOTOR_Y0, z, P.AXLE_Z))
-    stop = x0 - P.SNUG
-    return out + [box(stop - P.RIB, stop, y0, P.WHEEL_Y, z, P.AXLE_Z + 2 * P.RIB)]
+    """Two cross ribs under the right motor, a stop at its brush end and one block each in front and behind."""
+    x0, x1, half = P.MOTOR_X - P.MOTOR_REAR_X - P.SNUG, P.HALF_WR - P.WALL, P.MOTOR_W / 4
+    y0, y1, z = P.REAR_Y + P.WALL / 2, P.MOTOR_Y1, P.FLOOR_TOP - P.SNUG
+    out = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in (P.MOTOR_X - half, x1 - P.POST)]
+    out += [box(P.MOTOR_X - half, P.MOTOR_X + half, a, b, z, P.AXLE_Z) for a, b in ((y0, P.MOTOR_Y0), (y1, y1 + P.RIB))]
+    return out + [box(x0 - P.RIB, x0, y0, P.WHEEL_Y, z, P.AXLE_Z + P.POST)]
 
 
 def battery_cradle():
@@ -105,7 +103,7 @@ def battery_cradle():
     pads = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in rows]
     end = [box(x0 - P.RIB, x0, P.BAT_Y - 2 * P.RIB, P.BAT_Y + 2 * P.RIB, z, P.AXLE_Z)]
     rear = [box(x0 + quarter, P.BAT_X - P.RIB, y0 - P.RIB, y0, z, P.AXLE_Z)]
-    front = [box(x, x + P.RIB, y1, P.FRONT_Y - P.WALL / 2, z, P.AXLE_Z) for x in rows]
+    front = [box(x, x + P.POST, y1, y1 + P.POST, z, P.AXLE_Z) for x in rows]
     x1 = P.BAT_X + P.BAT_L / 2 + P.SNUG
     end.append(box(x1, P.HALF_W - P.WALL / 2, P.BAT_Y - P.RIB, P.BAT_Y + P.RIB, z, P.AXLE_Z))
     return pads + end + rear + front
@@ -151,5 +149,5 @@ def top_plate():
     grow = 2 * (P.SNUG + P.RIB)
     frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
     p = p + bd.Pos(P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_FRAME_H) * bd.extrude(frame, P.SW_FRAME_H + P.PLATE_T / 2)
-    p = ease(p, (P.BLEND + P.SNUG, P.BLEND), keep=lambda e: _inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
-    return p - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_HOLE_R)
+    p = ease(p, (P.BLEND,), keep=lambda e: _inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
+    return p - rod_z(P.LEAD_X, P.AXIS_Y, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_HOLE_R)

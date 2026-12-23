@@ -1,0 +1,129 @@
+{
+ "spec": "/home/user/robobuild123d/robots/smashie_tip/spec.json",
+ "rendered_at": 1798059886.395498,
+ "bodies": [
+  "tub",
+  "top_plate",
+  "motor_bracket",
+  "bearing_block",
+  "bearing_carrier",
+  "weapon_bearing",
+  "weapon",
+  "disc_hub",
+  "disc_collar",
+  "weapon_shaft",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "foam_block",
+  "switch",
+  "f_plate_corner_r",
+  "f_plate_step_r",
+  "f_plate_deck",
+  "f_plate_rear",
+  "f_plate_corner_l",
+  "f_plate_step_l",
+  "f_block_0",
+  "f_block_1",
+  "f_bracket_pillar",
+  "f_bracket_lug",
+  "f_motor_0",
+  "f_motor_1",
+  "f_disc_0",
+  "f_disc_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    27.8,
+    -20.9,
+    10.0
+   ],
+   "to": [
+    -22.6,
+    -21.6,
+    10.6
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -14.600000000000001,
+    -21.6,
+    10.6
+   ],
+   "to": [
+    -40.5,
+    -12.5,
+    13.1
+   ]
+  },
+  "w_phases": {
+   "from": [
+    -18.5,
+    -9.5,
+    13.1
+   ],
+   "to": [
+    -13.75,
+    -3.0000000000000004,
+    18.1
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -14.600000000000001,
+    -21.6,
+    10.6
+   ],
+   "to": [
+    -42.4,
+    -16.0,
+    5.95
+   ]
+  },
+  "w_drive_r": {
+   "from": [
+    -10.399999999999999,
+    -4.0,
+    5.95
+   ],
+   "to": [
+    11.299999999999999,
+    -32.0,
+    10.0
+   ]
+  },
+  "w_drive_l": {
+   "from": [
+    -42.4,
+    -4.0,
+    5.95
+   ],
+   "to": [
+    -11.299999999999999,
+    -32.0,
+    10.0
+   ]
+  },
+  "w_signal": {
+   "from": [
+    -10.399999999999999,
+    -16.0,
+    5.95
+   ],
+   "to": [
+    -40.5,
+    -6.5,
+    13.1
+   ]
+  }
+ }
+}

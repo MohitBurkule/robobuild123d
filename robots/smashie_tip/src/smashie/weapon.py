@@ -98,17 +98,25 @@ def _motor_wall():
     z0, top, back = P.PLATE_TOP, P.PLATE_TOP + P.PILLAR_H, P.BR_REAR_Y - P.BR_REAR_T
     s = bd.Circle(P.BR_RING_R) - _bar(P.PILLAR_Y - P.HEAD_ROOM, P.FRONT_Y + P.BR_RING_R, top, top + 2 * P.BR_RING_R)
     s = s + _bar(back, P.BR_FRONT_Y1, z0, P.LOCK_Z) + _bar(P.AXIS_Y, P.BR_FRONT_Y1, z0, top)
+    s = s + _bar(P.BR_REAR_Y - P.BR_REAR_T, P.AXIS_Y, z0, P.LOCK_Z + P.LOCK_BOSS_R)         # no valley between ring and pin boss
     return round_notches(s + bd.Pos(P.LOCK_Y - P.AXIS_Y, P.LOCK_Z - P.AXIS_Z) * bd.Circle(P.LOCK_BOSS_R), P.PLAN_R)
 
 
+def _lug():
+    """Rear screw lug: a foot in side view, flared into the rear wall in plan."""
+    z0, back, r = P.PLATE_TOP, P.BR_REAR_Y - P.BR_REAR_T, P.PILLAR_R
+    foot = _bar(P.LUG_Y - r, P.BR_REAR_Y, z0, z0 + P.LUG_T) + _bar(back, P.BR_REAR_Y, z0, P.LOCK_Z)
+    wide = bd.Pos((P.BR_X0 + P.BR_X1) / 2, (back + P.BR_REAR_Y) / 2) * bd.Rectangle(P.BR_X1 - P.BR_X0, P.BR_REAR_T)
+    neck = bd.Pos(P.LUG_X, (P.LUG_Y + back) / 2) * bd.Rectangle(2 * r, back - P.LUG_Y)
+    plan = round_notches(wide + neck + bd.Pos(P.LUG_X, P.LUG_Y) * bd.Circle(r), P.PLAN_R)
+    return sheet_yz(round_notches(foot, P.BLEND), P.BR_X0, P.BR_X1, P.AXIS_Y, P.AXIS_Z) & bd.Pos(0, 0, z0) * bd.extrude(plan, P.LOCK_Z - z0)
+
+
 def motor_bracket():
-    z0, r = P.PLATE_TOP, P.PILLAR_R
     b = sheet_yz(_motor_wall(), P.BR_X0, P.WM_BASE_X, P.AXIS_Y, P.AXIS_Z) + sheet_yz(_cup(), P.BR_X0, P.BR_X1, P.AXIS_Y, P.AXIS_Z)
-    b = b - _bell_room()
-    lug = bd.Pos(P.LUG_X, (P.LUG_Y + P.BR_REAR_Y) / 2) * bd.Rectangle(2 * r, P.BR_REAR_Y - P.LUG_Y) + bd.Pos(P.LUG_X, P.LUG_Y) * bd.Circle(r)
-    b = ease(b + bd.Pos(0, 0, z0) * bd.extrude(lug, P.LUG_T), (P.BLEND + P.SNUG, P.BLEND))
+    b = b - _bell_room() + _lug()
     b = b - rod_x(P.BR_X0 - 1, P.BR_X1 + 1, P.LOCK_Y, P.LOCK_Z, P.LOCK_PIN_R)
-    return b - rod_z(P.WM_BASE_X + 1, P.AXIS_Y, z0 - 1, z0 + P.SLAB_T + 1, P.LEAD_HOLE_R)
+    return b - rod_z(P.LEAD_X, P.AXIS_Y, P.PLATE_TOP - 1, P.PLATE_TOP + P.PLAN_R + P.SLAB_T, P.LEAD_HOLE_R)
 
 
 def bearing_block():
@@ -121,7 +129,7 @@ def bearing_block():
         pad = bd.Pos((P.BB_X0 + x + r) / 2, y) * bd.Rectangle(x + r - P.BB_X0, 2 * r)
         pad = bd.fillet(pad.vertices().group_by(bd.Axis.X)[-1], r - P.SNUG)
         b = b + bd.Pos(0, 0, z0) * bd.extrude(pad, P.BB_FOOT_T)
-    b = ease(b, (P.BLEND + P.SNUG, P.BLEND))
+    b = ease(b, (P.BLEND,))
     b = b - rod_x(P.BB_X0 + P.LIP_T, P.BB_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.CARRIER_R)
     return b - rod_x(P.BB_X0 - 1, P.BB_X1, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R - P.SNUG)
 
@@ -142,7 +150,7 @@ def bearing_block():
     r = P.BOSS_R + P.WALL / 2
     pads = [rod_z(x, y, z0, z0 + P.BB_FOOT_T, r) + box(P.BB_X0, x, y - r, y + r, z0, z0 + P.BB_FOOT_T)
             for x, y in P.BLOCK_SCREWS]
-    b = ease(plate + pads, (P.BLEND + P.SNUG, P.BLEND))
+    b = ease(plate + pads, (P.BLEND,))
     b = b - rod_x(P.BB_X0 + P.LIP_T, P.BB_X1 + 1, P.AXIS_Y, P.AXIS_Z, P.CARRIER_R)
     return b - rod_x(P.BB_X0 - 1, P.BB_X1, P.AXIS_Y, P.AXIS_Z, P.BRG_OD_R - P.SNUG)
 

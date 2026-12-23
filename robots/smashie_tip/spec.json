@@ -48,7 +48,7 @@
      "part": "tub"
     }
    },
-   "volume_mm3": 11645.3,
+   "volume_mm3": 11679.7,
    "at": [
     0,
     0,
@@ -75,7 +75,7 @@
      "part": "top_plate"
     }
    },
-   "volume_mm3": 3371.1,
+   "volume_mm3": 3375.9,
    "at": [
     0,
     0,
@@ -102,7 +102,7 @@
      "part": "motor_bracket"
     }
    },
-   "volume_mm3": 1859.6,
+   "volume_mm3": 1814.6,
    "at": [
     0,
     0,
@@ -542,7 +542,7 @@
    "at": [
     -26.4,
     -10.0,
-    5.75
+    5.95
    ],
    "rot": [
     0,
@@ -583,7 +583,7 @@
      "part": "foam_block"
     }
    },
-   "volume_mm3": 738.0,
+   "volume_mm3": 702.0,
    "at": [
     0,
     0,
@@ -740,7 +740,7 @@
    "designation": "M2x6",
    "at": [
     0.0,
-    -34.1,
+    -33.8,
     16.1
    ],
    "dir": [
@@ -927,7 +927,7 @@
    "designation": "M2x16",
    "at": [
     -17.6,
-    3.4,
+    2.9,
     26.1
    ],
    "dir": [
@@ -1176,8 +1176,8 @@
    "via": [
     [
      -0.6,
-     -23.1,
-     4.5
+     -23.3,
+     4.7
     ]
    ]
   },
@@ -1388,7 +1388,7 @@
     -3.0,
     27.1
    ],
-   "r_mm": 6.5,
+   "r_mm": 6.7,
    "reason": "seat for the pressed bearing carrier: it must be square so the carrier sits flat, the carrier fills and backs the corner"
   }
  ],
