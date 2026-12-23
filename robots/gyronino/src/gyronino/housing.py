@@ -1,0 +1,54 @@
+"""Orange bridge that stands over the motor and holds the middle of the shaft, plus the shaft and its spacer tubes."""
+import build123d as bd
+
+from . import params as P
+from .solids import block, prism, rod
+
+TOP_Z = P.SHAFT_Z + P.HOUSE_TOP
+SEAT_Z = P.FLOOR_Z + P.FLOOR_T
+
+
+def housing():
+    leg0, leg1 = P.LEG_Y
+    half = P.HOUSE_W / 2
+    outline = bd.Sketch() + bd.Pos(P.SHAFT_Y, (SEAT_Z + P.SHAFT_Z) / 2) * bd.Rectangle(2 * leg1, P.SHAFT_Z - SEAT_Z)
+    lobe = bd.Pos(P.SHAFT_Y, P.SHAFT_Z + P.HOUSE_TOP / 2) * bd.RectangleRounded(2 * P.HOUSE_LOBE, P.HOUSE_TOP, P.HOUSE_LOBE / 3)
+    outline += [lobe, bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(leg1)]
+    web = prism(outline, P.MOTOR_X - half, P.MOTOR_X + half)
+    window = bd.Sketch() + bd.Circle(P.HOUSE_WINDOW[1]) - bd.Circle(P.HOUSE_WINDOW[0])
+    window -= [bd.Rot(0, 0, a) * bd.Pos(leg1 / 2, 0) * bd.Rectangle(leg1, P.HOUSE_SPOKE) for a in (90, 210, 330)]
+    web -= prism(bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * window, P.MOTOR_X - P.HOUSE_W, P.MOTOR_X + P.HOUSE_W)
+    base = block((P.MOTOR_X - P.HOUSE_BASE_X, P.MOTOR_X + P.HOUSE_BASE_X), (P.SHAFT_Y - leg1, P.SHAFT_Y + leg1), (SEAT_Z, SEAT_Z + P.HOUSE_BASE_H))
+    bell = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(leg0, 2 * P.PINION_TOP)
+    boss = rod(P.HOUSE_WINDOW[0], P.MOTOR_X - P.BOSS_HALF, P.MOTOR_X + P.BOSS_HALF, P.SHAFT_Y, P.SHAFT_Z)
+    bore = rod(P.SHAFT_D / 2 + P.SLIDE, P.X_L, P.X_R, P.SHAFT_Y, P.SHAFT_Z)
+    return web + base - bell + boss - bore
+
+
+def shaft():
+    return rod(P.SHAFT_D / 2, *P.SHAFT_X, P.SHAFT_Y, P.SHAFT_Z)
+
+
+def bearings():
+    """x range of the four MR85ZZ: one in each sheet, one in each gear."""
+    s, w = P.SHEET / 2, P.BRG_W
+    f = P.GEAR_FRONT
+    return {"brg_ring": (P.RING_X + s - w, P.RING_X + s), "brg_gear_ring": (P.MOTOR_X + f, P.MOTOR_X + f + w),
+            "brg_gear_bar": (P.MOTOR_X - f - w, P.MOTOR_X - f), "brg_bar": (P.BAR_X - s, P.BAR_X - s + w)}
+
+
+def spacers():
+    """Tubes that fill the shaft between arms, inner races and housing boss, so the end screws clamp one solid stack."""
+    b = bearings()
+    boss = (P.MOTOR_X - P.BOSS_HALF, P.MOTOR_X + P.BOSS_HALF)
+    stops = [(P.X_L, P.ARM_L_X), b["brg_bar"], b["brg_gear_bar"], boss, b["brg_gear_ring"], b["brg_ring"], (P.ARM_R_X, P.X_R)]
+    return {f"spacer{i}": (a[1], c[0]) for i, (a, c) in enumerate(zip(stops, stops[1:]))}
+
+
+def _tube(r, x0, x1):
+    return rod(r, x0, x1, P.SHAFT_Y, P.SHAFT_Z) - rod(P.SHAFT_D / 2, x0, x1, P.SHAFT_Y, P.SHAFT_Z)
+
+
+PARTS = {"housing": housing, "shaft": shaft}
+PARTS |= {k: (lambda v=v: _tube(P.SPACER_R, *v)) for k, v in spacers().items()}
+PARTS |= {k: (lambda v=v: _tube(P.BRG_OD / 2, *v)) for k, v in bearings().items()}

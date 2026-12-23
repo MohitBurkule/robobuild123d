@@ -1,0 +1,152 @@
+"""Every screw of GYROniNO, once. `cut` drills a part for the screws that touch it; `spec` emits fasteners + inserts."""
+import math
+from dataclasses import dataclass
+
+from robot.cad.holes import hole_tool
+
+from . import params as P
+
+DOWN, UP, LEFT, RIGHT, BACK = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, -1, 0)
+
+
+@dataclass(frozen=True)
+class Screw:
+    id: str
+    at: tuple            # point on the outer face of the clamped part
+    axis: tuple          # the way the screw travels
+    size: str
+    head: str
+    clamps: str          # part under the head
+    grip: float          # its thickness
+    into: str            # part that holds the thread
+    insert: bool = True  # brass insert in a print; False: tapped metal
+    why: str = ""        # reason when the screw is off the usual pattern
+    cbore: float | None = None
+
+    @property
+    def face(self):
+        """Where the clamped part meets the threaded one."""
+        return tuple(a + d * self.grip for a, d in zip(self.at, self.axis))
+
+
+def chamfer_normal():
+    dy, dz = P.CHAMFER_Y, P.Z1 - P.CHAMFER_Z
+    n = math.hypot(dy, dz)
+    return -dz / n, dy / n
+
+
+def _polar(r, deg):
+    return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
+
+
+def end_plate():
+    e = P.INSERT_BOSS_R + P.WALL / 2
+    x = P.X_R + P.END_T
+    spots = ((e, P.Z0 + e), (P.DEPTH - e, P.Z0 + e), (P.DEPTH - e, P.Z1 - e), (P.CHAMFER_Y + 1, P.Z1 - e))
+    return [Screw(f"s_end{i}", (x, y, z), LEFT, "M2x6", "button", "end_plate", P.END_T, "body") for i, (y, z) in enumerate(spots)]
+
+
+def rear_plate():
+    ny, nz = chamfer_normal()
+    my, mz = P.CHAMFER_Y / 2 + ny * P.REAR_T, (P.CHAMFER_Z + P.Z1) / 2 + nz * P.REAR_T
+    return [Screw(f"s_rear{i}", (x, my, mz), (0, -ny, -nz), "M2x6", "button", "rear_plate", P.REAR_T, "body")
+            for i, x in enumerate(P.REAR_SCREW_X)]
+
+
+def horns():
+    y = sum(P.HORN_Y) / 2
+    mid = sum(P.HORN_X) / 2
+    return [Screw(f"s_horn{i}", (mid + s * P.HORN_BOLT, y, P.Z1 + P.HORN_BASE), DOWN, "M2x6", "button", "horns", P.HORN_BASE, "body")
+            for i, s in enumerate((-1, 1))]
+
+
+def floor():
+    out = [Screw(f"s_floor{i}", (x, y, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "body") for i, (x, y) in enumerate(P.FLOOR_BOLTS)]
+    for i, (r, a) in enumerate(P.MOTOR_BOLTS):
+        for k in (0, 1):
+            dx, dy = _polar(r, a + 180 * k)
+            out.append(Screw(f"s_motor{2 * i + k}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.FLOOR_Z), UP, "M2x5", "csk", "floor", P.FLOOR_T,
+                             "motor", insert=False))
+    leg = sum(P.LEG_Y) / 2
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        out.append(Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y + sy * leg, P.FLOOR_Z), UP, "M2x6", "csk", "floor",
+                         P.FLOOR_T, "housing"))
+    out += [Screw(f"s_foot_r{i}", (P.FOOT_R_X, y, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "foot_r")
+            for i, y in enumerate(P.FOOT_R_BOLTS)]
+    return out
+
+
+def arms():
+    y = P.DEPTH + P.FLANGE_T
+    out = [Screw(f"s_arm{i}", (x, y, z), BACK, "M2x6", "button", "arm_r", P.FLANGE_T, "body") for i, (x, z) in enumerate(P.ARM_BOLTS)]
+    out += [Screw(f"s_foot_l{i}", (P.X_L, y, z), RIGHT, "M2x8", "csk", "body", P.ARM_L_T, "foot_l") for i, (y, z) in enumerate(P.FOOT_L_BOLTS)]
+    ends = (("s_shaft_r", P.ARM_R_X + P.ARM_T, LEFT, "arm_r", 0.0), ("s_shaft_l", P.X_L, RIGHT, "body", P.M3_K))
+    return out + [Screw(i, (x, P.SHAFT_Y, P.SHAFT_Z), d, "M3x8", "cap", part, cb + P.SCREW_FLOOR, "shaft", insert=False, cbore=cb,
+                        why="axial screw in the shaft's tapped end, exactly where the photos show it: clamps the arm on the shaft")
+                  for i, x, d, part, cb in ends]
+
+
+def weapons():
+    out = []
+    for i in range(P.HUB_BOLTS):
+        dy, dz = _polar(P.HUB_BOLT_R, 360 / P.HUB_BOLTS * i + P.RING_PHASE)
+        out.append(Screw(f"s_ring{i}", (P.RING_X + P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), LEFT, "M2x6", "csk", "ring", P.SHEET, "gear_ring"))
+        out.append(Screw(f"s_bar{i}", (P.BAR_X - P.SHEET / 2, P.SHAFT_Y + dy, P.SHAFT_Z + dz), RIGHT, "M2x6", "csk", "bar", P.SHEET, "gear_bar"))
+        dx, dy = _polar(P.BELL_BOLT_R, 360 / P.HUB_BOLTS * i)
+        out.append(Screw(f"s_pinion{i}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.BELL_TOP + P.PINION_GRIP), DOWN, "M2x4", "button", "pinion",
+                         P.PINION_GRIP, "motor_bell", insert=False))
+    return out
+
+
+def switch():
+    x, y = P.SWITCH_AT
+    return [Screw(f"s_switch{i}", (x + s * P.SWITCH_BOLT, y, P.SWITCH_TOP), DOWN, "M2x5", "button", "switch", P.SWITCH_FLANGE, "body")
+            for i, s in enumerate((-1, 1))]
+
+
+def all_screws():
+    return end_plate() + rear_plate() + horns() + floor() + arms() + weapons() + switch()
+
+
+def _tool(s, side):
+    at = s.at if side == "head" else s.face
+    kw = {} if s.cbore is None else {"cbore": s.cbore}
+    grip = s.grip if side == "head" else None
+    size = s.size if side == "head" else s.size
+    into = "insert" if s.insert else "tapped"
+    if side == "thread":
+        kw = {"engage": _length(s) - (s.grip - (s.cbore or 0.0))}
+    return hole_tool(at, s.axis, size, s.head, into, grip=grip, side=side, **kw)
+
+
+def _length(s):
+    return float(s.size.split("x")[1])
+
+
+def cut(solid, part):
+    """Drill `part` for the screws it clamps or holds."""
+    for s in all_screws():
+        for name, side in ((s.clamps, "head"), (s.into, "thread")):
+            if name == part:
+                solid = solid - _tool(s, side)[0]
+    return solid
+
+
+def insert_id(s):
+    return "i_" + s.id[2:]
+
+
+def spec():
+    """(fasteners, insert parts, connections)"""
+    fasteners, inserts, links = [], [], {}
+    for s in all_screws():
+        _, rec = _tool(s, "head")
+        extra = {"reason": s.why} if s.why else {}
+        key = {"M2": "hex1.3" if s.head != "cap" else "hex1.5", "M3": "hex2.5"}[s.size[:2]]
+        fasteners.append(rec.to_spec(s.id, through=[s.clamps], threads_into=insert_id(s) if s.insert else s.into, tool=key,
+                                     material="steel", removable=True, **extra))
+        if s.insert:
+            mid = [f + a * P.INSERT_L / 2 for f, a in zip(s.face, s.axis)]
+            inserts.append((insert_id(s), s.into, mid, s.axis))
+        links.setdefault((s.clamps, s.into), []).append(s)
+    return fasteners, inserts, links
