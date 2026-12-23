@@ -214,7 +214,7 @@ glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A bla
 read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
-Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
+Another weapon goes in the same entry, `"weapon": {kind, axis, ...}`. Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
 parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
@@ -704,7 +704,7 @@ the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, ne
 Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal_v - I_peak * R_pack`
 (`internal_resistance_mohm` from the catalogue battery; `I_peak` from the power group's `peak_current_a` metric, else the
 sum of the motors' rated max current - stated as a lower bound in the finding). `thermal.brownout` (BLOCKER): loaded
-cell voltage under 3.3 V - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
+cell voltage under 2.75 V (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
 under 3.5 V/cell - margin is thin, a fresher charge or a higher-C pack helps. `thermal.ok` (pass): loaded voltage with
 the numbers stated. `thermal.esc_overcurrent` (WARNING): the peak current exceeds the ESC's rating. A spec without a
 catalogue battery, or missing cells / internal resistance / any current number, is NOT CHECKED, never a pass.
@@ -904,6 +904,8 @@ A copy must look and work like the original, so our own combat-effectiveness tas
 floor, weapon must lead), `spinner.mass_share`, `shape.weapon_leads`, `archetype.blade_lead`, `archetype.wedgelets_flank` and the
 `combat`/`coverage` groups then drop from BLOCKER to WARNING and are listed under `copy_mode` in the report. Buildability
 (interference, assembly, mass, fit, fasteners, wiring) is never relaxed. Our own robots (no `reference_copy`) keep every rule.
+With a `source`, a weapon axis leaning up to 20 deg from the one its robot type implies (`kin.weapon_axis_orientation`) is a
+warning too: model the real lean, never straighten it.
 Code: `robot/checks/copymode.py`.
 
 ## Photo pose (`robot pose-photo SPEC`)
