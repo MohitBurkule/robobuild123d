@@ -1,0 +1,2162 @@
+{
+ "name": "divebomb",
+ "profile": "aws2025",
+ "robot_type": "other",
+ "locomotion": "roller",
+ "generator": "src/build_divebomb.py",
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d21",
+   "label": "Tub, forks, cheeks and pivot blocks in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "top_plate",
+   "kind": "armor",
+   "material": "aluminium",
+   "process": "laser",
+   "color": "#a9a9a4",
+   "label": "0.8 mm aluminium lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "top_plate"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "strip_l",
+   "kind": "wedge",
+   "material": "pc",
+   "process": "laser",
+   "color": "#8f9a90",
+   "label": "Left fork strip, 0.75 mm clear polycarbonate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "strip_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "strip_m",
+   "kind": "wedge",
+   "material": "pc",
+   "process": "laser",
+   "color": "#8f9a90",
+   "label": "Centre fork strip, 0.75 mm clear polycarbonate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "strip_m"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "strip_r",
+   "kind": "wedge",
+   "material": "pc",
+   "process": "laser",
+   "color": "#8f9a90",
+   "label": "Right fork strip, 0.75 mm clear polycarbonate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "strip_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "arm",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d21",
+   "label": "Swan-neck arm with its gear sector",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "arm"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "weapon": {
+    "kind": "axe",
+    "motor": "servo"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     32.5,
+     26.0
+    ],
+    "min": -112.0,
+    "max": 0,
+    "default": 0
+   }
+  },
+  {
+   "id": "pinion",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1c1d21",
+   "label": "Servo gear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "pinion"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "retained": "clamp",
+   "retained_reason": "the servo's output screw clamps it on the spline",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     16.41429205785459,
+     12.5
+    ],
+    "min": 0,
+    "max": 164.7058823529412,
+    "default": 0
+   }
+  },
+  {
+   "id": "pivot_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "color": "#8c9096",
+   "label": "3 mm silver steel pivot pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "pivot_pin"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "3 mm silver steel rod"
+  },
+  {
+   "id": "wm_stator",
+   "kind": "weapon_motor",
+   "catalog": "brotherhobby_tc1404_3800kv__fixed",
+   "parent": "arm",
+   "rotates_with": "fixed",
+   "at": [
+    -5.800000000000001,
+    7.2,
+    68.9
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "hammer-saw motor sits bare on the arm tip, as on the real robot"
+  },
+  {
+   "id": "blade",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "waterjet",
+   "color": "#55575a",
+   "label": "Hooked single-tooth blade, 3 mm steel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "blade"
+    }
+   },
+   "at": [
+    0.2299999999999993,
+    7.2,
+    68.9
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "arm",
+   "rotates_with": "blade",
+   "drive": "motor_is_hub",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "min_web_mm": 0.4,
+   "min_web_reason": "the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
+   "weapon": {
+    "kind": "disc",
+    "motor": "wm_stator",
+    "cells": 2,
+    "reduction": 1.0,
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 1,
+    "locking_bar": "blade_lock"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.2299999999999993,
+     7.2,
+     68.9
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wm_bell",
+   "kind": "other",
+   "role": "rotor",
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "parent": "blade",
+   "rotates_with": "blade",
+   "at": [
+    -6.03,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "outrunner bell drives the blade directly"
+  },
+  {
+   "id": "blade_lock",
+   "kind": "locking_bar",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#d23a2a",
+   "label": "Blade lock, removed before a fight",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "blade_lock"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "parent": "arm",
+   "tethered": true
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -31.2,
+    14.0,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "gearbox end shows through the lid notch beside the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_front_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26282d",
+   "label": "Wheel hub with drive gear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "hub_front_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "tyre_front_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1b1c1f",
+   "label": "Tooth-tread tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "tyre_front_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_front_l",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hub_rear_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26282d",
+   "label": "Wheel hub with drive gear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "hub_rear_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "tyre_rear_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1b1c1f",
+   "label": "Tooth-tread tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "tyre_rear_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_rear_l",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "idler_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26282d",
+   "label": "Idler gear, rear wheel to front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "idler_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     -4.0,
+     12.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "axle_idler_l",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "color": "#8c9096",
+   "label": "Headed idler axle",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "axle_idler_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    31.2,
+    -22.0,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "gearbox end shows through the lid notch beside the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_front_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26282d",
+   "label": "Wheel hub with drive gear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "hub_front_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "tyre_front_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1b1c1f",
+   "label": "Tooth-tread tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "tyre_front_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_front_r",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hub_rear_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26282d",
+   "label": "Wheel hub with drive gear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "hub_rear_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "tyre_rear_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1b1c1f",
+   "label": "Tooth-tread tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "tyre_rear_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tyre_of": "hub_rear_r",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "idler_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26282d",
+   "label": "Idler gear, rear wheel to front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "idler_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     -4.0,
+     12.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "axle_idler_r",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "color": "#8c9096",
+   "label": "Headed idler axle",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "axle_idler_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "axle_front_r",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "color": "#8c9096",
+   "label": "Headed front wheel axle",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "axle_front_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "axle_rear_l",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "color": "#8c9096",
+   "label": "Rear wheel axle, turns with the wheel, headed inside",
+   "shape": {
+    "type": "model",
+    "file": "src/build_divebomb.py",
+    "params": {
+     "part": "axle_rear_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    5.35,
+    10.914292057854588,
+    12.5
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "tattu_2s_300_75c_hv",
+   "at": [
+    -16.4,
+    -19.95,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "rx",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    21.099999999999998,
+    0.4,
+    10.599999999999998
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "retained": "clamp",
+   "retained_reason": "stands in a printed slot, the lid presses on its top edge"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    -25.8,
+    -4.3,
+    6.199999999999999
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "strap",
+   "retained_reason": "cable tie through two floor slots"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    33.4,
+    9.0,
+    14.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_plate_1",
+   "designation": "M2x8",
+   "at": [
+    -41.2,
+    -13.4,
+    19.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "tap_d": 1.6,
+    "thread_depth": 7.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_2",
+   "designation": "M2x8",
+   "at": [
+    -38.6,
+    24.3,
+    19.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "tap_d": 1.6,
+    "thread_depth": 7.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_3",
+   "designation": "M2x8",
+   "at": [
+    39.5,
+    -12.8,
+    19.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "tap_d": 1.6,
+    "thread_depth": 7.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_4",
+   "designation": "M2x8",
+   "at": [
+    38.6,
+    24.0,
+    19.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.8,
+    "tap_d": 1.6,
+    "thread_depth": 7.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_l1",
+   "designation": "M2x8",
+   "at": [
+    -36.2,
+    36.7785,
+    17.0464
+   ],
+   "dir": [
+    0.0,
+    -0.371391,
+    -0.928477
+   ],
+   "through": [
+    "strip_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 7.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_l2",
+   "designation": "M2x8",
+   "at": [
+    -36.2,
+    45.2785,
+    13.6464
+   ],
+   "dir": [
+    0.0,
+    -0.371391,
+    -0.928477
+   ],
+   "through": [
+    "strip_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 7.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_l3",
+   "designation": "M2x6",
+   "at": [
+    -36.2,
+    56.2785,
+    9.2464
+   ],
+   "dir": [
+    0.0,
+    -0.371391,
+    -0.928477
+   ],
+   "through": [
+    "strip_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 5.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_r1",
+   "designation": "M2x8",
+   "at": [
+    36.2,
+    36.7785,
+    17.0464
+   ],
+   "dir": [
+    0.0,
+    -0.371391,
+    -0.928477
+   ],
+   "through": [
+    "strip_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 7.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_r2",
+   "designation": "M2x8",
+   "at": [
+    36.2,
+    45.2785,
+    13.6464
+   ],
+   "dir": [
+    0.0,
+    -0.371391,
+    -0.928477
+   ],
+   "through": [
+    "strip_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 7.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_r3",
+   "designation": "M2x6",
+   "at": [
+    36.2,
+    56.2785,
+    9.2464
+   ],
+   "dir": [
+    0.0,
+    -0.371391,
+    -0.928477
+   ],
+   "through": [
+    "strip_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 5.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_m1",
+   "designation": "M2x8",
+   "at": [
+    -0.7,
+    42.1665,
+    14.3564
+   ],
+   "dir": [
+    0.0,
+    -0.488603,
+    -0.872506
+   ],
+   "through": [
+    "strip_m"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 7.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_m2",
+   "designation": "M2x8",
+   "at": [
+    -0.7,
+    48.3665,
+    10.8844
+   ],
+   "dir": [
+    0.0,
+    -0.488603,
+    -0.872506
+   ],
+   "through": [
+    "strip_m"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 7.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_m3",
+   "designation": "M2x6",
+   "at": [
+    -0.7,
+    53.8665,
+    7.8044
+   ],
+   "dir": [
+    0.0,
+    -0.488603,
+    -0.872506
+   ],
+   "through": [
+    "strip_m"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.75,
+    "tap_d": 1.6,
+    "thread_depth": 5.75
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_switch_1",
+   "designation": "M2x6",
+   "at": [
+    33.4,
+    1.5,
+    17.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "both ears lie flat on their posts under the heads; the side faces only locate the switch"
+  },
+  {
+   "id": "f_switch_2",
+   "designation": "M2x6",
+   "at": [
+    33.4,
+    16.5,
+    17.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "both ears lie flat on their posts under the heads; the side faces only locate the switch"
+  },
+  {
+   "id": "f_stator_1",
+   "designation": "M2x8",
+   "at": [
+    -17.4,
+    10.382,
+    72.082
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "wm_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_stator_2",
+   "designation": "M2x8",
+   "at": [
+    -17.4,
+    4.018,
+    72.082
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "wm_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_stator_3",
+   "designation": "M2x8",
+   "at": [
+    -17.4,
+    4.018,
+    65.718
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "wm_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_stator_4",
+   "designation": "M2x8",
+   "at": [
+    -17.4,
+    10.382,
+    65.718
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "wm_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_blade_1",
+   "designation": "M2x5",
+   "at": [
+    3.23,
+    8.9678,
+    70.6678
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wm_bell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_blade_2",
+   "designation": "M2x5",
+   "at": [
+    3.23,
+    5.4322,
+    67.1322
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wm_bell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0
+   },
+   "tool": "hex1.3",
+   "removable": true
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_ph",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8,
+   "via": [
+    [
+     -14.5,
+     20.0,
+     9.0
+    ],
+    [
+     -14.5,
+     4.0,
+     6.199999999999999
+    ],
+    [
+     -8.9,
+     2.0,
+     5.3999999999999995
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_ml",
+   "from": "rx.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_mr",
+   "from": "rx.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_servo",
+   "from": "rx.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_sig_wesc",
+   "from": "rx.wpn",
+   "to": "wesc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_weapon",
+   "from": "wesc.motor",
+   "to": "wm_stator.phases",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 40,
+   "external": true,
+   "via": [
+    [
+     -19.5,
+     4.85,
+     11.0
+    ],
+    [
+     -19.5,
+     4.85,
+     22.65
+    ],
+    [
+     -14.6,
+     -3.0,
+     48.0
+    ],
+    [
+     -6.800000000000001,
+     -3.0,
+     62.900000000000006
+    ]
+   ],
+   "rotor_ok": "phase leads are taped along the back edge of the arm and swing with it; the loop at the pivot takes up the swing",
+   "exposed_reason": "phase leads run up the outside of the arm to the bare motor, as on the real robot"
+  }
+ ],
+ "gears": [
+  {
+   "a": "pinion",
+   "b": "arm",
+   "teeth_a": 17,
+   "teeth_b": 25,
+   "module": 1.0
+  },
+  {
+   "a": "hub_front_l",
+   "b": "idler_l",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "idler_l",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  },
+  {
+   "a": "hub_front_r",
+   "b": "idler_r",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "idler_r",
+   "teeth_a": 18,
+   "teeth_b": 18,
+   "module": 1.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "top_plate",
+   "b": "tub",
+   "method": "screw",
+   "reason": "four M2 screws clamp the lid on the tub rim; it also closes the motor, servo and battery pockets"
+  },
+  {
+   "a": "arm",
+   "b": "pivot_pin",
+   "method": "shaft",
+   "reason": "arm hub turns on the 3 mm steel pin between the two pivot blocks"
+  },
+  {
+   "a": "pivot_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "pin pressed through both printed pivot blocks, which carry the strike load in double shear",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "pinion",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "gear pushed on the servo spline and held by the servo's own output screw"
+  },
+  {
+   "a": "wm_stator",
+   "b": "arm",
+   "method": "screw",
+   "reason": "motor base bolted flat to the arm head with its four M2 base screws"
+  },
+  {
+   "a": "wm_bell",
+   "b": "wm_stator",
+   "method": "shaft",
+   "reason": "outrunner bell turns on the stator bearings"
+  },
+  {
+   "a": "blade",
+   "b": "wm_bell",
+   "method": "screw",
+   "reason": "blade bolted flat to the bell face with two M2 screws in the bell holes"
+  },
+  {
+   "a": "blade_lock",
+   "b": "arm",
+   "method": "pin",
+   "reason": "lock post slides through the arm and its finger sits in a blade window so the blade cannot turn"
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "servo ears drop into two slotted posts and the lid closes the slots, so it cannot turn or lift"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack sits between end stops, rear wall and two front stops on cross rails, clamped down by the lid"
+  },
+  {
+   "a": "rx",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board stands in a slot between the servo wall and two posts, held down by the lid"
+  },
+  {
+   "a": "wesc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "board strapped to the tub floor with a cable tie through two floor slots"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "screw",
+   "reason": "both switch ears screwed down on printed posts"
+  },
+  {
+   "a": "strip_l",
+   "b": "tub",
+   "method": "screw",
+   "reason": "strip lies on the printed ramp and is clamped by three M2 screws through it"
+  },
+  {
+   "a": "strip_m",
+   "b": "tub",
+   "method": "screw",
+   "reason": "strip lies on the printed ramp and is clamped by three M2 screws through it"
+  },
+  {
+   "a": "strip_r",
+   "b": "tub",
+   "method": "screw",
+   "reason": "strip lies on the printed ramp and is clamped by three M2 screws through it"
+  },
+  {
+   "a": "hub_front_r",
+   "b": "axle_front_r",
+   "method": "shaft",
+   "reason": "front hub turns on its headed axle, driven by the idler gear"
+  },
+  {
+   "a": "axle_front_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "3 mm shank pressed 6 mm deep into a printed wall boss",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "axle_rear_l",
+   "method": "press_fit",
+   "reason": "blind hub bore pressed 7 mm onto the 3 mm axle, driven by the idler gear",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "axle_rear_l",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "axle turns in a plain bore in the wall boss; its inside head and the hub stop it sliding"
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor drops into a snug cradle and is clamped down by the lid"
+  },
+  {
+   "a": "hub_front_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "idler_l",
+   "b": "axle_idler_l",
+   "method": "shaft",
+   "reason": "idler gear turns on its headed axle between the two wheel gears"
+  },
+  {
+   "a": "axle_idler_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "3 mm shank pressed 6 mm deep into a printed wall boss",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "tyre_front_l",
+   "b": "hub_front_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim between the gear and the outer lip",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "tyre_rear_l",
+   "b": "hub_rear_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim between the gear and the outer lip",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor drops into a snug cradle and is clamped down by the lid"
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "idler_r",
+   "b": "axle_idler_r",
+   "method": "shaft",
+   "reason": "idler gear turns on its headed axle between the two wheel gears"
+  },
+  {
+   "a": "axle_idler_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "3 mm shank pressed 6 mm deep into a printed wall boss",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "tyre_front_r",
+   "b": "hub_front_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim between the gear and the outer lip",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "tyre_rear_r",
+   "b": "hub_rear_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the hub rim between the gear and the outer lip",
+   "interference_mm": 0.1
+  }
+ ],
+ "sharp_ok": [
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    22.83404958042506,
+    19.769478152969924
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    24.687190962411556,
+    17.561397334737443
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    27.031239869731436,
+    15.883544956973072
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    29.718911088728937,
+    14.841346655281152
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    32.581328352151154,
+    14.500287581894217
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    35.43863545610295,
+    14.881797732720699
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    38.1112972868026,
+    15.961905421887991
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    40.43138067206459,
+    17.67274351092749
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  },
+  {
+   "part": "arm",
+   "near": [
+    -8.95,
+    42.25310624012309,
+    19.90681375068249
+   ],
+   "r_mm": 3.0,
+   "reason": "root of a module 1 gear tooth: the gap is only about 1 mm wide, so its root radius cannot reach 1 mm"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "arm"
+   ],
+   "dir": [
+    0,
+    16.08570794214541,
+    13.5
+   ]
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/divebomb.aws67.webp",
+   "mask": "reference/divebomb.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "reference_copy": {
+  "robot": "DiveBomb",
+  "source": "AWS wiki photo aws67"
+ },
+ "proven_design": {
+  "robot": "DiveBomb",
+  "source": "https://aws.fandom.com/wiki/DiveBomb"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_size",
+   "text": "Fits a 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ]
+}
