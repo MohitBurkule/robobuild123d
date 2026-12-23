@@ -446,9 +446,27 @@ def test_rotor_pivot_is_in_the_parent_frame():
     M = np.eye(4)
     M[:3, 3] = (13.4, 38.5, 23.5)
     world = NS(body=lambda i: NS(M=M) if i == "mount" else None)
-    (grp, piv, ax, ids), = wire_review.rotor_groups(spec, world)
+    (grp, piv, ax, ids, rng), = wire_review.rotor_groups(spec, world)
     assert piv.tolist() == pytest.approx([-6.7, 38.5, 23.5]) and ax.tolist() == [1, 0, 0]
 
+
+
+def test_limited_non_weapon_joint_sweeps_its_range_only(monkeypatch):
+    """A hinged fork (not a weapon) on a -95..2 deg joint is an arc sweep, not a full revolution."""
+    from types import SimpleNamespace as NS
+
+    from robot.checks import arm_sweep
+
+    monkeypatch.setattr(arm_sweep, "ArcSweep", lambda bodies, o, a, lo, hi: ("arc", lo, hi))
+    monkeypatch.setattr(wire_review, "Revolution", lambda bodies, o, a: ("full",))
+    j = {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 0], "min": -95, "max": 2, "default": 0}
+    fork = NS(id="fork", kind="structure", rotates_with="forks", parent=None, joint=j, weapon=None, _extra={})
+    spec = NS(parts=[fork], fasteners=[], part=lambda i: fork if i == "fork" else None)
+    world = NS(body=lambda i: NS(mesh=NS(faces=[0])) if i == "fork" else None, joints={})
+    (grp, _piv, _ax, ids, sw), = wire_review.rotor_sweeps(spec, world)
+    assert grp == "forks" and ids == ["fork"] and sw == ("arc", -95.0, 2.0)
+    j.pop("min"), j.pop("max")   # a continuous joint (a wheel) still revolves fully
+    assert wire_review.rotor_sweeps(spec, world)[0][4] == ("full",)
 
 def _tube_cloud(enclose):
     """Points of a 3 mm bore round the X axis (enclose) or of a plate under it only (one side)."""
