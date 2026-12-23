@@ -402,6 +402,24 @@ def _on_intent(lines, p, tol=1.5, window=INTENT_WINDOW_MM):
     return False
 
 
+PILOT_EXTRA_MM = 2.0  # a pilot is drilled this much deeper than the screw reaches
+
+
+def in_pilot(fasteners, pid, p):
+    """True on the wall or floor of the pilot hole a screw cuts its thread into: that corner is the hole's own, and the
+    thread's notches beside it are sharper than any floor."""
+    for f in fasteners:
+        dl = catalog.parse_designation(f.designation)
+        if f.threads_into != pid or not dl:
+            continue
+        ax = _unit(f.dir)
+        q = np.asarray(p, float) - np.asarray(f.at, float)
+        h = float(q @ ax)
+        if 0.0 < h <= dl[1] + PILOT_EXTRA_MM and np.linalg.norm(q - h * ax) <= dl[0] / 2:
+            return True
+    return False
+
+
 def _ref_meshes(ctx):
     from .reference_cad import _cfg
 
@@ -486,7 +504,8 @@ def run(ctx):
             out.append(fail(CID, G, WARNING, "Sharp-corner scan could not run", f"`{p.id}`: {type(ex).__name__}: {ex}").on(p.id))
             ctx.not_checked.append(f"Sharp internal corners of `{p.id}`")
             continue
-        hits = [h for h in hits if not _on_intent(lines.get(p.id, []), h[0])]
+        hits = [h for h in hits if not _on_intent(lines.get(p.id, []), h[0])
+                and not in_pilot(getattr(ctx.r.spec, "fasteners", ()), p.id, h[0])]
         zones = load_zones(ctx, body, prm) if hits else []
         ref = None
         sev_groups = {BLOCKER: [], WARNING: [], INFO: []}
