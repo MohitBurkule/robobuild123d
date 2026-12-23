@@ -126,7 +126,42 @@
    "print_orientation": "+x",
    "parent": "hub_plate",
    "actuated_by": "servo",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     0.5,
+     29.0
+    ],
+    "min": -152.0,
+    "max": 0,
+    "default": 0.0
+   },
    "sharp_corners_ok": "Corners are the tongue pocket and the gear flanks; the carbon tongue carries the bending past them"
+  },
+  {
+   "id": "arm_gear",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26292a",
+   "label": "Ten-tooth gear of the arm, same print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ablation.py",
+    "params": {
+     "part": "arm_gear"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "arm",
+   "rotates_with": "arm",
+   "fused_with": "arm"
   },
   {
    "id": "pinion",
@@ -142,7 +177,24 @@
      "part": "pinion"
     }
    },
-   "print_orientation": "+x"
+   "print_orientation": "+x",
+   "actuated_by": "servo",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     3.0,
+     15.225
+    ],
+    "min": 0,
+    "max": 152.0,
+    "default": -0.0
+   }
   },
   {
    "id": "servo",
@@ -151,7 +203,7 @@
    "at": [
     -13.95,
     8.9,
-    15.05
+    15.225
    ],
    "rot": [
     90.0,
@@ -167,7 +219,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_350",
    "at": [
-    11.7,
+    13.6,
     8.6,
     8.8
    ],
@@ -199,9 +251,9 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -21.2,
-    23.25,
-    11.3
+    -21.5,
+    23.5,
+    11.8
    ],
    "rot": [
     90,
@@ -478,7 +530,7 @@
    "material": "steel",
    "process": "laser",
    "color": "#a9aeb0",
-   "label": "2 mm sheet fork with barbed ground tip",
+   "label": "Fork with barbed ground tip",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
@@ -493,7 +545,7 @@
    "material": "steel",
    "process": "laser",
    "color": "#a9aeb0",
-   "label": "2 mm sheet fork with barbed ground tip",
+   "label": "Fork with barbed ground tip",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
@@ -779,7 +831,7 @@
    "material": "steel",
    "process": "laser",
    "color": "#a9aeb0",
-   "label": "2 mm sheet fork with barbed ground tip",
+   "label": "Fork with barbed ground tip",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
@@ -794,7 +846,7 @@
    "material": "steel",
    "process": "laser",
    "color": "#a9aeb0",
-   "label": "2 mm sheet fork with barbed ground tip",
+   "label": "Fork with barbed ground tip",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
@@ -840,7 +892,7 @@
    "kind": "weapon_motor",
    "catalog": "brotherhobby_tc1404_3800kv",
    "at": [
-    -4.0,
+    -3.7,
     -51.062,
     30.9808
    ],
@@ -871,7 +923,7 @@
    "sharp_corners_ok": "Ear roots lie flat under the steel disc, which carries the hit between the bolts",
    "parent": "head_plate",
    "at": [
-    -4.0,
+    -3.7,
     -51.062,
     30.9808
    ],
@@ -883,13 +935,13 @@
      0
     ],
     "pivot": [
-     -10.7,
+     -10.399999999999999,
      -51.062,
      30.9808
     ],
     "min": -180,
     "max": 180,
-    "default": 0
+    "default": 0.0
    },
    "rotates_with": "disc",
    "exposed": true,
@@ -946,8 +998,8 @@
    "catalog": "nut_m2",
    "at": [
     -1.8,
-    -17.4867,
-    29.691
+    -18.0863,
+    29.714
    ],
    "rot": [
     0,
@@ -962,8 +1014,8 @@
    "catalog": "nut_m2",
    "at": [
     -1.8,
-    -11.0914,
-    29.4453
+    -12.4904,
+    29.499
    ],
    "rot": [
     0,
@@ -992,7 +1044,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -1.3,
+    -2.0,
     10.4652,
     10.4652
    ],
@@ -1009,7 +1061,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -1.3,
+    -2.0,
     -10.4652,
     10.4652
    ],
@@ -1026,7 +1078,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -1.3,
+    -2.0,
     -10.4652,
     -10.4652
    ],
@@ -1043,7 +1095,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -1.3,
+    -2.0,
     10.4652,
     -10.4652
    ],
@@ -1465,7 +1517,8 @@
    },
    "tool": "hex2",
    "removable": true,
-   "reason": "The idler axle runs along the wheel axis and stops on the collar of the side wall"
+   "reason": "The idler axle runs along the wheel axis and stops on the collar of the side wall",
+   "rotates_with": "fixed"
   },
   {
    "id": "s_wedge_r0",
@@ -1655,7 +1708,8 @@
    },
    "tool": "hex2",
    "removable": true,
-   "reason": "The idler axle runs along the wheel axis and stops on the collar of the side wall"
+   "reason": "The idler axle runs along the wheel axis and stops on the collar of the side wall",
+   "rotates_with": "fixed"
   },
   {
    "id": "s_wedge_l0",
@@ -1850,7 +1904,7 @@
    "id": "s_base0",
    "designation": "M2x4",
    "at": [
-    4.0,
+    4.3,
     -47.88,
     34.1628
    ],
@@ -1885,7 +1939,7 @@
    "id": "s_base1",
    "designation": "M2x4",
    "at": [
-    4.0,
+    4.3,
     -54.2439,
     34.1628
    ],
@@ -1920,7 +1974,7 @@
    "id": "s_base2",
    "designation": "M2x4",
    "at": [
-    4.0,
+    4.3,
     -54.2439,
     27.7988
    ],
@@ -1955,7 +2009,7 @@
    "id": "s_base3",
    "designation": "M2x4",
    "at": [
-    4.0,
+    4.3,
     -47.88,
     27.7988
    ],
@@ -1990,9 +2044,9 @@
    "id": "s_head0",
    "designation": "M2x8",
    "at": [
-    4.0,
-    -17.4867,
-    29.691
+    4.3,
+    -18.0863,
+    29.714
    ],
    "dir": [
     -1.0,
@@ -2017,7 +2071,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.0
+    "grip": 5.3
    },
    "tool": "hex1.3",
    "removable": true
@@ -2026,9 +2080,9 @@
    "id": "s_head1",
    "designation": "M2x8",
    "at": [
-    4.0,
-    -11.0914,
-    29.4453
+    4.3,
+    -12.4904,
+    29.499
    ],
    "dir": [
     -1.0,
@@ -2053,7 +2107,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.0
+    "grip": 5.3
    },
    "tool": "hex1.3",
    "removable": true
@@ -2062,7 +2116,7 @@
    "id": "s_cup0",
    "designation": "M2x3",
    "at": [
-    -11.4,
+    -11.1,
     -49.2588,
     32.7839
    ],
@@ -2098,7 +2152,7 @@
    "id": "s_cup1",
    "designation": "M2x3",
    "at": [
-    -11.4,
+    -11.1,
     -52.8651,
     32.7839
    ],
@@ -2134,7 +2188,7 @@
    "id": "s_cup2",
    "designation": "M2x3",
    "at": [
-    -11.4,
+    -11.1,
     -52.8651,
     29.1777
    ],
@@ -2170,7 +2224,7 @@
    "id": "s_cup3",
    "designation": "M2x3",
    "at": [
-    -11.4,
+    -11.1,
     -49.2588,
     29.1777
    ],
@@ -2206,7 +2260,7 @@
    "id": "s_disc0",
    "designation": "M2x6",
    "at": [
-    -1.4,
+    -1.8,
     -40.5968,
     41.446
    ],
@@ -2242,7 +2296,7 @@
    "id": "s_disc1",
    "designation": "M2x6",
    "at": [
-    -1.4,
+    -1.8,
     -61.5271,
     41.446
    ],
@@ -2278,7 +2332,7 @@
    "id": "s_disc2",
    "designation": "M2x6",
    "at": [
-    -1.4,
+    -1.8,
     -61.5271,
     20.5156
    ],
@@ -2314,7 +2368,7 @@
    "id": "s_disc3",
    "designation": "M2x6",
    "at": [
-    -1.4,
+    -1.8,
     -40.5968,
     20.5156
    ],
@@ -2381,9 +2435,8 @@
   {
    "a": "pinion",
    "b": "servo",
-   "method": "press_fit",
-   "reason": "Gear pressed on the servo output spline and held by the horn screw",
-   "interference_mm": 0.05,
+   "method": "shaft",
+   "reason": "Gear keyed on the servo output spline, held by the horn screw; it turns against the servo case",
    "mechanical_key": true
   },
   {
@@ -2635,7 +2688,24 @@
    "to": "wesc.bat",
    "awg": 20,
    "kind": "power",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     4.5,
+     17.5,
+     16.5
+    ],
+    [
+     -1.0,
+     17.5,
+     16.5
+    ],
+    [
+     -24.8,
+     14.0,
+     5.800000000000001
+    ]
+   ]
   },
   {
    "id": "w_rx_mr",
@@ -2643,7 +2713,19 @@
    "to": "motor_r.terminals",
    "awg": 24,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -1.0,
+     17.5,
+     16.5
+    ],
+    [
+     4.5,
+     17.5,
+     16.5
+    ]
+   ]
   },
   {
    "id": "w_rx_ml",
@@ -2651,7 +2733,29 @@
    "to": "motor_l.terminals",
    "awg": 24,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -32.0,
+     19.5,
+     19.5
+    ],
+    [
+     -26.0,
+     12.0,
+     19.5
+    ],
+    [
+     -20.0,
+     -12.6,
+     19.5
+    ],
+    [
+     -11.5,
+     -17.6,
+     19.5
+    ]
+   ]
   },
   {
    "id": "w_rx_servo",
@@ -2659,7 +2763,19 @@
    "to": "servo.signal",
    "awg": 26,
    "kind": "signal",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -25.2,
+     20.5,
+     6.0
+    ],
+    [
+     -25.2,
+     8.0,
+     6.0
+    ]
+   ]
   },
   {
    "id": "w_rx_wesc",
@@ -2667,7 +2783,19 @@
    "to": "wesc.rx",
    "awg": 26,
    "kind": "signal",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -25.2,
+     20.5,
+     6.0
+    ],
+    [
+     -24.8,
+     14.0,
+     5.800000000000001
+    ]
+   ]
   },
   {
    "id": "w_wesc_wm",
@@ -2694,17 +2822,17 @@
      28.4
     ],
     [
-     1.1,
+     1.2999999999999998,
      -13.089975663184447,
      35.822074203590276
     ],
     [
-     1.1,
+     1.2999999999999998,
      -33.07523399139687,
      36.589830385340676
     ],
     [
-     1.1,
+     1.2999999999999998,
      -41.56896878088715,
      36.11612676258459
     ]
@@ -2714,12 +2842,6 @@
   }
  ],
  "allow_overlap": [
-  {
-   "a": "arm",
-   "b": "pinion",
-   "max_depth_mm": 1.3,
-   "reason": "Meshing 1:1 gears: the joint sweep turns the arm but leaves the pinion still, so passing teeth cross"
-  },
   {
    "a": "cup",
    "b": "wmotor",
@@ -2749,6 +2871,15 @@
    "b": "s_cup0",
    "max_depth_mm": 0.15,
    "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.6 mm pitch; the checker draws 3.8 mm heads"
+  }
+ ],
+ "gears": [
+  {
+   "a": "pinion",
+   "b": "arm_gear",
+   "teeth_a": 10,
+   "teeth_b": 10,
+   "module": 1.4
   }
  ],
  "electronics": {

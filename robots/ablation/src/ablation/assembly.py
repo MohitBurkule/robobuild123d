@@ -14,21 +14,22 @@ SIDES = {"r": 1, "l": -1}
 ROTOR = ("disc", "cup")            # modelled about the weapon axis, placed at P.WPN
 
 
-def build(part):
+def build(part, build="main"):
     """Solid of one made part, holes drilled. `x_r` / `x_l` pairs are mirror images."""
+    n = P.BUILDS[build]
     side = SIDES.get(part.split("_")[-1][:1], 1) if "_" in part else 1
     makers = {
         "tub": body.tub, "hub_plate": body.hub_plate, "lid_r": lambda: body.lid(1), "lid_l": lambda: body.lid(-1),
-        "arm": weapon.arm, "head_plate": weapon.head_plate, "pinion": weapon.pinion, "disc": weapon.disc, "cup": weapon.cup,
+        "arm": weapon.arm, "arm_gear": weapon.arm_gear, "head_plate": lambda: weapon.head_plate(n.foot), "pinion": weapon.pinion, "disc": weapon.disc, "cup": weapon.cup,
     }
     if part in makers:
-        s = one(drill(part, makers[part]()))
+        s = one(drill(part, makers[part](), n))
         return s.moved(b.Location([-v for v in P.WPN])) if part in ROTOR else s
     kind = part.split("_")[0]
     if kind == "wedge":
-        return one(cut(drill(part, flip(front.wedge(), side)), front.eye(side, P.EYE_T)))
+        return one(cut(drill(part, flip(front.wedge(n), side), n), front.eye(side, P.EYE_T)))
     if kind == "fork":
-        return one(drill(part, flip(front.fork("oi".index(part[-1])), side)))
+        return one(drill(part, flip(front.fork(n, "oi".index(part[-1])), side), n))
     if kind == "eye":
         return one(front.eye(side))
     turned = {"tyre": hardware.tyre, "belt": hardware.belt, "star": hardware.star,
@@ -52,8 +53,6 @@ SHARP = {
     "cup": "Ear roots lie flat under the steel disc, which carries the hit between the bolts",
 }
 ALLOW = [
-    {"a": "arm", "b": "pinion", "max_depth_mm": 1.3,
-     "reason": "Meshing 1:1 gears: the joint sweep turns the arm but leaves the pinion still, so passing teeth cross"},
     {"a": "cup", "b": "wmotor", "max_depth_mm": 2.0,
      "reason": "The cup is screwed on the motor's own spinning bell; the catalogue draws bell and stator as one body"},
 ] + [
@@ -75,22 +74,28 @@ def _bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
 
 
 def _spin(pivot, **kw):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": [float(v) for v in pivot], "min": 0, "max": 360, "default": 0, **kw}
+    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": [float(v) for v in pivot], "min": 0, "max": 360, "default": 0} | kw
 
 
 def _printed(pid, kind, up, color, label, model=None, material="nylon", **kw):
     return _made(pid, kind, material, "fdm", color, label, model, print_orientation=up, **kw)
 
 
-def parts():
+def parts(name="main"):
+    n = P.BUILDS[name]
     ps = [
         _printed("tub", "structure", "+z", P.BLACK, "Printed tub: motor, servo and battery seats, rear slot for the arm", solid_fraction=1.0, sharp_corners_ok=SHARP["tub"]),
         _printed("lid_r", "plate", "-z", P.BLACK, "Right lid with the power switch", sharp_corners_ok=SHARP["lid"]),
         _printed("lid_l", "plate", "-z", P.BLACK, "Left lid"),
         _printed("hub_plate", "structure", "+z", P.BLACK, "Centre plate with both arm pivot blocks and the gear slot", sharp_corners_ok=SHARP["hub_plate"]),
         _printed("arm", "structure", "+x", P.GREY, "Hammer arm printed in one piece with its 10-tooth gear", material="nylon",
-                 parent="hub_plate", actuated_by="servo", sharp_corners_ok=SHARP["arm"]),
-        _printed("pinion", "other", "+x", P.GREY, "Servo gear, 10 teeth", material="nylon"),
+                 parent="hub_plate", actuated_by="servo",
+                 joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.ARM_Y, P.ARM_Z], "min": P.ARM_SWING, "max": 0, "default": n.arm_pose},
+                 sharp_corners_ok=SHARP["arm"]),
+        _printed("arm_gear", "other", "+x", P.GREY, "Ten-tooth gear of the arm, same print", material="nylon", parent="arm", rotates_with="arm",
+                 fused_with="arm"),
+        _printed("pinion", "other", "+x", P.GREY, "Servo gear, 10 teeth", material="nylon", actuated_by="servo",
+                 joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIN_Y, round(P.PIN_Z, 4)], "min": 0, "max": -P.ARM_SWING, "default": -n.arm_pose}),
         _bought("servo", "servo", "servo_cs07", P.SERVO_AT, P.SERVO_ROT, retained="pocket", exposed=True,
                 exposed_reason="Only seen through the gear slot in the lid, below the arm gear, as on the real robot"),
         _bought("battery", "battery", "lipo_2s_350", P.BATT_AT, (0, 0, -90), retained="pocket"),
@@ -122,7 +127,7 @@ def parts():
         ps.append(_printed(f"wedge_{side}", "wedge", "-y", P.BLACK, "Bolt-on wedge block, clamps two forks", sharp=False, sharp_corners_ok=SHARP["wedge"]))
         ps.append(_printed(f"eye_{side}", "other", "-y", P.WHITE, "Eye badge inlaid in the wedge face", fused_with=f"wedge_{side}"))
         for k in "oi":
-            ps.append(_made(f"fork_{side}{k}", "fork", "steel", "laser", P.STEEL, "2 mm sheet fork with barbed ground tip"))
+            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser")), P.STEEL, "Fork with barbed ground tip"))
         for k, (x, z) in enumerate(P.FACE_SCREWS):
             ps.append(_bought(f"ins_{side}{k}", "insert", "heatset_m2", (s * x, P.BODY_Y1 - P.INSERT_L / 2, z), (90, 0, 0), retained="press_fit"))
     w = [round(v, 4) for v in P.WPN]
@@ -131,7 +136,7 @@ def parts():
         _bought("wmotor", "weapon_motor", "brotherhobby_tc1404_3800kv", w, (0, 0, 180), parent="head_plate", exposed=True,
                 exposed_reason="Open hammer-saw head, as on the real robot"),
         _printed("cup", "hub", "+x", "#151716", "Printed cup: bolts to the bell cap, its four ears carry the disc", sharp_corners_ok=SHARP["cup"], parent="head_plate",
-                 at=w, joint=_spin([P.CUP_END - P.CUP_CAP / 2, *w[1:]], min=-180, max=180), **rot),
+                 at=w, joint=_spin([P.CUP_END - P.CUP_CAP / 2, *w[1:]], min=-180, max=180, default=n.hook_pose), **rot),
         _made("disc", "weapon", "steel", "laser", P.YELLOW, "One-hook disc, ring set off-centre to balance the hook", parent="cup",
               rotates_with="disc",
               weapon={"kind": "disc", "motor": "wmotor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
@@ -155,7 +160,7 @@ def connections():
         c("lid_l", "tub", "screw", "Lid closes the bay and traps servo and receiver from above"),
         c("switch", "lid_r", "screw", "Two M2 screws hold the switch flange in its recess"),
         c("arm", "hub_plate", "shaft", "Arm turns on the M3 pivot screw between the two printed blocks"),
-        c("pinion", "servo", "press_fit", "Gear pressed on the servo output spline and held by the horn screw", interference_mm=PRESS, mechanical_key=True),
+        c("pinion", "servo", "shaft", "Gear keyed on the servo output spline, held by the horn screw; it turns against the servo case", mechanical_key=True),
         c("servo", "tub", "interlock", "Case sits on two ribs, both ears drop into slotted cheeks, lid holds it down"),
         c("wmotor", "head_plate", "screw", "Four M2 screws through the head plate into the motor base"),
         c("head_plate", "arm", "screw", "Two M2 bolts clamp the plate tongue in the closed pocket of the printed arm", mechanical_key=True),
@@ -182,11 +187,15 @@ def connections():
     return out
 
 
-PHASE_X = P.HEAD_X0 - 0.9          # phase leads run between disc and motor plate
+PHASE_X = P.HEAD_X0 - 1.0          # phase leads run between disc and motor plate
 LEAD_UP = P.ARM_H / 2 + 1.4        # and on top of the arm
 # (forward from the weapon axis, above the arm centreline)
 LEAD_ON_ARM = ((9.5, 5.5), (18.0, LEAD_UP), (38.0, LEAD_UP))
 LEAD_LOOP = ((-3.0, P.LID_Z + 5.0), (0.0, P.LID_Z + 2.0), (0.0, P.DECK_Z - 4.0))   # (y from the lead hole, z)
+OVER_MOTOR = [[-32.0, 19.5, P.DECK_Z - 2.5], [-26.0, 12.0, P.DECK_Z - 2.5], [-20.0, -P.AXLE_Y + 3.0, P.DECK_Z - 2.5], [-11.5, -P.AXLE_Y - 2.0, P.DECK_Z - 2.5]]   # left motor leads, under the lid
+UNDER_AXLE = [[-25.2, 20.5, P.FLOOR_Z + 2.8], [-25.2, 8.0, P.FLOOR_Z + 2.8]]   # servo lead stays clear of the idler axle
+PAST_GEAR = [[-1.0, 17.5, 16.5], [4.5, 17.5, 16.5]]   # leads that cross the robot pass in front of the servo gear
+BOARD_END = [-24.8, 14.0, P.FLOOR_Z + 2.6]    # beside the weapon ESC
 POWER, MOTOR, PHASE, SIGNAL = 20, 24, 22, 26   # AWG
 SLACK, ARM_SLACK = 8, 15
 
@@ -199,18 +208,26 @@ def wires():
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power"),
         w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power"),
-        w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power"),
-        w("w_rx_mr", "rxesc.m2", "motor_r.terminals", MOTOR, "motor"),
-        w("w_rx_ml", "rxesc.m1", "motor_l.terminals", MOTOR, "motor"),
-        w("w_rx_servo", "rxesc.wpn", "servo.signal", SIGNAL, "signal"),
-        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal"),
+        w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power", via=PAST_GEAR[::-1] + [BOARD_END]),
+        w("w_rx_mr", "rxesc.m2", "motor_r.terminals", MOTOR, "motor", via=PAST_GEAR),
+        w("w_rx_ml", "rxesc.m1", "motor_l.terminals", MOTOR, "motor", via=OVER_MOTOR),
+        w("w_rx_servo", "rxesc.wpn", "servo.signal", SIGNAL, "signal", via=UNDER_AXLE),
+        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", via=[[-32.6, 20.4, P.FLOOR_Z + 1.8], UNDER_AXLE[0], BOARD_END]),
         w("w_wesc_wm", "wesc.motor", "wmotor.phases", PHASE, "motor", ARM_SLACK, external=True, via=lead[::-1],
           rotor_ok="Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",
           exposed_reason="Phase leads run along the swinging arm under tape, as on the real robot"),
     ]
 
 
-def spec():
+def _tagged(ps, name):
+    """Parts of a later build ask the model for that build's geometry."""
+    for p in ps if name != "main" else ():
+        if p.get("shape", {}).get("type") == "model":
+            p["shape"]["params"]["build"] = name
+    return ps
+
+
+def spec(name="main"):
     return {
         "name": "ablation", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
         "generator": MODEL,
@@ -219,14 +236,15 @@ def spec():
         "proven_design": {"robot": "Ablation", "source": "AWS 72, 74 and 76 photos (REFERENCE.md)"},
         "reference_copy": {"robot": "Ablation", "source": "AWS wiki photos aws72, aws74, aws76"},
         "weapon_lock": {"type": "removable_pin", "holes": ["head_plate", "disc"], "note": "2 mm steel pin with a red flag, pulled in the arena"},
-        "parts": parts(), "fasteners": records(), "connections": connections(), "wires": wires(),
+        "parts": _tagged(parts(name), name), "fasteners": records(P.BUILDS[name]), "connections": connections(), "wires": wires(),
         "allow_overlap": ALLOW,
+        "gears": [{"a": "pinion", "b": "arm_gear", "teeth_a": P.GEAR_N, "teeth_b": P.GEAR_N, "module": P.GEAR_M}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": LIMIT_G},
                    {"id": "c_square", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": LIMIT_MM}],
     }
 
 
-def write_spec(path):
-    path.write_text(json.dumps(spec(), indent=1) + "\n")
+def write_spec(path, name="main"):
+    path.write_text(json.dumps(spec(name), indent=1) + "\n")
     print("wrote", path)

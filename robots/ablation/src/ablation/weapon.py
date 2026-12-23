@@ -47,18 +47,32 @@ def arm():
     half = P.TONGUE_H / 2 + P.FIT / 2
     pocket = box(P.HEAD_X0, x1 + 1, end - 1, end + P.TONGUE_L + P.SEAM, -half, half)
     s = _tilt(fuse(cut(beam, pocket), neck))
-    gear = gear_blank(MESH, -P.GEAR_W / 2, P.GEAR_W / 2).moved(b.Location((0, P.ARM_Y, P.ARM_Z)))
-    s = fuse(s, rod(P.GEAR_ROOT, (-hub, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * hub), gear)
+    s = fuse(s, rod(P.GEAR_ROOT, (-hub, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * hub))
+    # room for the tooth ring, which prints with the arm but is its own part (arm_gear)
+    tip, gw = P.GEAR_M * (P.GEAR_N / 2 + 1) + P.SEAM, P.GEAR_W / 2
+    core = rod(P.GEAR_BORE_R + P.FUSE, (-gw, P.ARM_Y, P.ARM_Z), (1, 0, 0), P.GEAR_W)
+    s = cut(s, cut(_tilt(box(-gw, gw, -tip, tip, -tip, tip)), core))
     return cut(s, rod(P.PIVOT_BORE_R, (-FAR, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * FAR))
 
 
-def head_plate():
-    """Round carbon motor plate; its tongue lies in the notch of the arm and carries the safety-pin hole."""
+def arm_gear():
+    """Tooth ring of the arm, one print with it."""
+    g = gear_blank(MESH, -P.GEAR_W / 2, P.GEAR_W / 2).moved(b.Location((0, P.ARM_Y, P.ARM_Z)))
+    return cut(g, rod(P.GEAR_BORE_R, (-FAR, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * FAR))
+
+
+def head_plate(foot=0.0):
+    """Round carbon motor plate; its tongue lies in the notch of the arm and carries the safety-pin hole.
+    `foot` adds the later rest foot: a shank that far below the rim with a toe to the rear."""
     x0, t = P.HEAD_X0, P.HEAD_T
     tongue = box(x0, x0 + t, -P.ARM_L, -(P.ARM_L - P.HEAD_REACH) + P.TONGUE_L, -P.TONGUE_H / 2, P.TONGUE_H / 2)
     s = fuse(rod(P.HEAD_R, (x0, -P.ARM_L, 0), (1, 0, 0), t), tongue)
     corners = [e for e in s.edges().filter_by(b.Axis.X) if abs(e.center().Z) < P.TONGUE_H and e.center().Y < -P.ARM_L + P.HEAD_R]
     s = _tilt(s.fillet(P.TONGUE_R, corners))
+    if foot:
+        low, hw = P.HEAD_R + foot, P.FOOT_W / 2
+        shape = [(hw, 0), (hw, -low), (-hw - P.FOOT_TOE, -low), (-hw - P.FOOT_TOE, P.FLANGE_LIP - low), (-hw, P.FLANGE_LIP - low), (-hw, 0)]
+        s = fuse(s, _tilt(yz([(y - P.ARM_L, z) for y, z in shape], x0, x0 + t)))
     return cut(s, rod(P.LOCK_PIN_R, (0, *P.on_arm(P.LOCK_R)), (1, 0, 0), FAR), rod(P.BASE_BORE_R, (0, *P.WPN[1:]), (1, 0, 0), FAR))
 
 

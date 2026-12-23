@@ -1,7 +1,7 @@
 """Every screw in one table; each part module drills the holes this table asks for."""
 
-from dataclasses import dataclass
-from math import cos, pi, sin
+from dataclasses import dataclass, replace
+from math import cos, pi, radians, sin
 
 from robot.cad.holes import hole
 
@@ -29,6 +29,7 @@ class Screw:
     clear: str = ""      # part with a clearance hole on the head side that also takes the thread
     sunk: float = 0.0    # depth of the head seat below the part surface
     grade: str = ""
+    static: bool = False # axle that stands still while the part on it turns
 
     @property
     def length(self):
@@ -50,20 +51,20 @@ def _lid_screws():
                   for k, d in enumerate(P.SWITCH_SCREWS)]
 
 
-def _side_screws(side, s):
+def _side_screws(side, s, n):
     z = P.AXLE_Z
     out = [Screw(f"s_axle_{side}", "M3x14", (s * P.AXLE_HEAD_X, P.AXLE_Y, z), (-s, 0, 0), (f"pulley_f{side}",), "tub",
                  grip=P.AXLE_HEAD_X - P.COLLAR_X, tool="hex2", sunk=P.HUB_OUT - P.AXLE_HEAD_X,
-                 reason="The idler axle runs along the wheel axis and stops on the collar of the side wall")]
+                 reason="The idler axle runs along the wheel axis and stops on the collar of the side wall", static=True)]
     for k, (x, z) in enumerate(P.FACE_SCREWS):
         out.append(Screw(f"s_wedge_{side}{k}", "M2x6", (s * x, P.FACE_SEAT_Y, z), (0, -1, 0), (f"wedge_{side}",),
                          f"ins_{side}{k}", "insert", P.FACE_SEAT_Y - P.WEDGE_BACK, sunk=P.face_y(z) - P.FACE_SEAT_Y))
     y, z = P.FORK_SCREW
-    (xo, xi), half, w = P.FORK_X, P.FORK_T / 2, f"wedge_{side}"
+    (xo, xi), (to, ti), w = n.fork_x, n.fork_t, f"wedge_{side}"
     return out + [
-        Screw(f"s_fork_{side}o", "M2x10", (s * P.WEDGE_HW, y, z), (-s, 0, 0), (f"fork_{side}o",), w, grip=P.WEDGE_HW - xo + half, clear=w),
-        Screw(f"s_fork_{side}i", "M2x10", (s * P.FORK_SEAT_IN, y, z), (s, 0, 0), (f"fork_{side}i",), w, grip=xi + half - P.FORK_SEAT_IN,
-              clear=w, sunk=P.FORK_SEAT_IN - P.cheek_x(z))]
+        Screw(f"s_fork_{side}o", "M2x10", (s * n.hw, y, z), (-s, 0, 0), (f"fork_{side}o",), w, grip=n.hw - xo + to / 2, clear=w),
+        Screw(f"s_fork_{side}i", "M2x10", (s * n.fork_seat, y, z), (s, 0, 0), (f"fork_{side}i",), w, grip=xi + ti / 2 - n.fork_seat,
+              clear=w, sunk=n.fork_seat - n.cheek_x(z))]
 
 
 def _arm_screws():
@@ -81,17 +82,30 @@ def _arm_screws():
                         "through", P.FLANGE_X1 - P.FLANGE_X0 + P.DISC_T) for k, (u, v) in enumerate(_ring(P.EAR_R, 4))]
 
 
-def table():
-    return _lid_screws() + _side_screws("r", 1) + _side_screws("l", -1) + _arm_screws()
+def table(n):
+    return _lid_screws() + _side_screws("r", 1, n) + _side_screws("l", -1, n) + _arm_screws()
+
+
+def _posed(s, n):
+    """Screws on the swinging arm, moved to the joint angles of build `n` (the spec only moves parts)."""
+    if s.id.startswith(("s_disc", "s_cup")):
+        s = _turned(s, P.WPN, n.hook_pose)
+    return _turned(s, (0, P.ARM_Y, P.ARM_Z), n.arm_pose) if s.id.startswith(("s_disc", "s_cup", "s_base", "s_head")) else s
+
+
+def _turned(s, about, deg):
+    c, k = cos(radians(deg)), sin(radians(deg))
+    y, z = s.at[1] - about[1], s.at[2] - about[2]
+    return replace(s, at=(s.at[0], about[1] + y * c - z * k, about[2] + y * k + z * c))
 
 
 def _along(p, axis, d):
     return tuple(a + d * n for a, n in zip(p, axis))
 
 
-def drill(part_id, solid):
+def drill(part_id, solid, n):
     """Cut every hole of the table that passes through or threads into `part_id`."""
-    for s in table():
+    for s in table(n):
         surface, deep = _along(s.at, s.axis, -s.sunk), _along(s.at, s.axis, s.grip)
         if part_id in s.through:
             solid, _ = hole(solid, surface, s.axis, s.size, head="button", into="through", side="head", cbore=s.sunk)
@@ -106,13 +120,15 @@ def drill(part_id, solid):
     return solid
 
 
-def records():
+def records(n):
     import build123d as b
 
     out, blank = [], b.Solid.make_box(1, 1, 1)
-    for s in table():
+    for s in (_posed(q, n) for q in table(n)):
         _, rec = hole(blank, _along(s.at, s.axis, -s.sunk), s.axis, s.size, head="button", into=s.mode, grip=s.grip + s.sunk * (s.mode == "insert"), cbore=s.sunk)
         d = rec.to_spec(s.id, through=[s.clear] * bool(s.clear) + list(s.through), threads_into=s.into, tool=s.tool, removable=True)
         d.update({k: getattr(s, k) for k in ("reason", "grade") if getattr(s, k)})
+        if s.static:
+            d["rotates_with"] = "fixed"
         out.append(d)
     return out

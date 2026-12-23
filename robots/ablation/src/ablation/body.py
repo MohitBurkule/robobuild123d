@@ -25,7 +25,7 @@ def _shell():
 def _lid_posts():
     """A post under every lid screw, tied to the nearest wall; the front ones hang so wires pass below."""
     r, out = P.BOSS_R, []
-    for s in table():
+    for s in table(P.BUILDS["main"]):
         if s.into != "tub" or s.axis != P.DOWN:
             continue
         x, y = s.at[:2]
@@ -125,6 +125,8 @@ def lid(side):
              box(*_span(side * P.MOTOR_RIB_X[0], side * P.MOTOR_RIB_X[1]), y - 1, y + 1, over, P.DECK_Z),
              box(*_span(side * (IN + P.FIT), side * P.BODY_HW), y - P.SHAFT_SLOT + P.FIT, y + P.SHAFT_SLOT - P.FIT,
                  P.AXLE_Z + P.SHAFT_SLOT + P.FIT, P.DECK_Z))
+    # rear strip beside the arm slot, behind the centre plate
+    s = fuse(s, box(*_span(side * P.NOTCH_HW, side * P.LID_REAR_X), P.BODY_Y0, P.NOTCH_Y - P.SEAM, P.DECK_Z, P.LID_Z))
     if side < 0:
         return fuse(s, box(*P.SERVO_RIB, P.SERVO_AT[2] + P.SERVO_HW + P.FIT, P.DECK_Z))
     press = box(*P.BATT_RIB, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY / 2, P.DECK_Z)
