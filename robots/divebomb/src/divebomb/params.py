@@ -71,7 +71,7 @@ PIN_X0, PIN_X1 = -30.0, 7.0
 STATOR_GRIP = 5.6                         # arm slab: M2x8 through it leaves 2.4 mm in the motor base
 ARM_X1 = -11.8
 ARM_X0 = ARM_X1 - STATOR_GRIP
-ARM_GEAR_X0, ARM_GEAR_X1 = ARM_X1, -7.0    # gear sector beside it
+ARM_GEAR_X0, ARM_GEAR_X1 = -10.9, -7.0    # gear sector beside it
 SERVO_Z_AXIS = Z_DECK - FIT - 6.0         # servo lies on its 12 mm side, clamped by the plate
 SERVO_TEETH, ARM_TEETH = 17, 25
 GEAR_C = GEAR_M * (SERVO_TEETH + ARM_TEETH) / 2
@@ -108,7 +108,7 @@ SIDE_TIP_Y, MID_TIP_Y = 77.0, 66.0
 SIDE_K, MID_K = 0.40, 0.56                # ramp slopes
 TIP_Z = 0.15
 SIDE_TOE_Y, MID_TOE_Y = 70.0, 61.0
-SIDE_SCREWS, MID_SCREWS = (36.5, 45.0, 56.0), (41.8, 48.0, 55.5)     # the lowest one is under the felt pad in the photo
+SIDE_SCREWS, MID_SCREWS = (36.5, 45.0, 56.0), (41.8, 48.0, 53.5)     # the lowest one is under the felt pad in the photo
 STRIP_SCREWS = ("M2x8", "M2x8", "M2x6")   # the ramp is thin at the lowest one
 SIDE_STRIP_Y0, MID_STRIP_Y0 = 33.5, 38.6
 
@@ -120,7 +120,7 @@ RX_HALF = (8.0, 11.5, 2.5)                # Malenki Nano, standing on its long e
 RX_AT = [SERVO_BACK_X + FIT + RX_HALF[2], 0.4, Z_DECK - SEAT_GAP - RX_HALF[0]]
 ESC_AT = [-25.8, -4.3, Z_FLOOR + 2.0]
 SWITCH_AT = [33.4, 9.0, Z_DECK - 1.45 - 2.25]     # screw heads stay under the plate
-LEAD_HOLE = (-24.4, -20.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads through the plate
+LEAD_HOLE = (-21.4, -17.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads through the plate
 
 ARM_PITCH = 360.0 / ARM_TEETH
 
@@ -155,6 +155,8 @@ SERVO_POST_T, SERVO_POST_TRIM = 2.4, 0.6
 SERVO_RIB_X = (SERVO_FACE_X + 3.6, SERVO_X + SERVO_HALF_H + FIT - 5.0)
 SERVO_RIB_TRIM, SERVO_BACK_TRIM, SERVO_BACK_DROP = (3.0, 1.0), (5.0, 3.0), 4.0
 RX_POST_L, RX_POST_X = 3.0, RX_AT[0] + RX_HALF[2] + FIT      # two posts keep the board against the wall
+PINION_CLEAR_R = GEAR_M * SERVO_TEETH / 2 + 1.4
+PINION_KEEL = (ARM_GEAR_X0 - GEAR_RUN - 0.6, SERVO_FACE_X)
 RX_KEEL_Z = RX_AT[2] - RX_HALF[0] - SEAT_GAP - FLOOR      # the floor dips under the standing receiver
 RX_POST_Y = (-8.0, 5.0)
 BATTERY_SEAT = BATTERY_AT[2] - BATTERY_HALF[2] - SEAT_GAP

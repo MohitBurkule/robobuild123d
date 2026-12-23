@@ -127,7 +127,18 @@ def rounded(solid, radius, skip_top=False):
     """A cutter with all its edges rounded, so the pocket it leaves has no sharp inside corner."""
     top = solid.bounding_box().max.Z
     edges = [e for e in solid.edges() if not (skip_top and min(v.Z for v in e.vertices()) > top - PROBE_R)]
-    return solid.fillet(radius, edges)
+    try:
+        return solid.fillet(radius, edges)
+    except ValueError:                       # one awkward edge spoils the set: round the ones that work
+        for c in [e.center() for e in edges]:
+            e = min(solid.edges(), key=lambda q: (q.center() - c).length)
+            try:
+                new = solid.fillet(radius, [e])
+            except ValueError:
+                continue
+            if new.is_valid:
+                solid = new
+        return solid
 
 
 def _inside_corner(part, edge):

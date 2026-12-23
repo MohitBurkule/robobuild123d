@@ -40,9 +40,9 @@ def cheek_points(side):
 
     def under_strip(y):
         return P.ramp(y, P.SIDE_TIP_Y, P.SIDE_K) - P.CHEEK_DROP
-    pts = [(x, y0, z0), (x, y0, under_strip(y0 + P.CHEEK_TOP_LEAD)),
+    pts = [(x, y0, P.Z_BELLY), (x, y0, under_strip(y0 + P.CHEEK_TOP_LEAD)),
            (x, P.CHEEK_TOE_LOW_Y, z0), (x, P.CHEEK_TOE_TOP_Y, under_strip(P.CHEEK_TOE_TOP_Y)),
-           (P.CHEEK_BACK_X, y0, z0), (P.CHEEK_BACK_X, y0, z0 + P.CHEEK_BACK_H),
+           (P.CHEEK_BACK_X, y0, P.Z_BELLY), (P.CHEEK_BACK_X, y0, z0 + P.CHEEK_BACK_H),
            (tip_x, tip_y, z0), (tip_x, tip_y, z0 + P.CHEEK_TIP_H)]
     return [(side * a, b, c) for a, b, c in pts]
 
@@ -88,14 +88,9 @@ def _servo_cradle():
 
 
 def _rx_slot():
-    """Posts and end stops that stand the receiver on edge against the servo's back wall; the lid holds it down."""
-    x0, x1 = P.SERVO_BACK_X, P.RX_POST_X + P.WALL
-    y0, y1 = (P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES)
-    z = (P.Z_FLOOR, P.RX_AT[2])
-    out = span((x0, x1), (y0 - P.WALL, y0), z) + span((x0, x1), (y1, y1 + P.WALL), z)
-    for y in P.RX_POST_Y:
-        out = out + span((P.RX_POST_X, x1), (y, y + P.RX_POST_L), z)
-    return out
+    """Two posts that stand the receiver on edge against the servo's back wall; the dip in the floor holds its ends."""
+    posts = [span((P.RX_POST_X, P.RX_POST_X + P.WALL), (y, y + P.RX_POST_L), (P.Z_FLOOR, P.RX_AT[2])) for y in P.RX_POST_Y]
+    return posts[0] + posts[1]
 
 
 def _battery_rails():
@@ -166,7 +161,12 @@ def build_tub():
         for ys in (P.CLIP_Y, P.REAR_CLIP_Y):
             tub = tub + span(_sx(s, *P.CLIP_X), ys, (P.Z_DECK - P.CLIP_DROP, P.CLIP_Z))
     keel = ((P.SERVO_BACK_X - P.WALL, P.RX_POST_X + P.WALL), [P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT + P.WALL) for s in SIDES])
-    tub = tub + span(*keel, (P.RX_KEEL_Z, P.Z_FLOOR))
+    ys, zs = P.SERVO_Y_AXIS, P.SERVO_Z_AXIS
+    dip = (P.PINION_KEEL, (ys - P.PINION_CLEAR_R, ys + P.PINION_CLEAR_R))
+    for box in (keel, dip):
+        tub = tub + span(*box, (P.RX_KEEL_Z, P.Z_FLOOR))
+    tub = blend(tub, P.ROOT_R, lambda c: abs(c.Z - P.Z_BELLY) < P.RUN and abs(c.X) < P.SIDE_FORK_X[0] and P.IN_REAR < c.Y < P.IN_FRONT)
+    tub = tub - rod_x(P.PINION_CLEAR_R, P.PINION_KEEL[0] + P.FIT * 2, P.PINION_KEEL[1], ys, zs)
     tub = tub - span((P.SERVO_BACK_X, P.RX_POST_X), [P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES], (P.RX_KEEL_Z + P.FLOOR, P.Z_DECK))
     tub = tub + _servo_cradle() + _rx_slot() + _battery_rails() + _switch_posts()
 
