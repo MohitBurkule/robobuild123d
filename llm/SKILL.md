@@ -74,6 +74,8 @@ What each id prefix means (from `robot explain`):
 - `spinner.` Weapon spinner checks: balance, bearings, shaft, retention at speed.
 - `kinematics.` Motion checks: weapon sweep, drive kinematics, declared rotation.
 - `retention.` A rotating part is not held in both axial directions by hardware.
+- `gear.` Declared gear pairs (spec key `gears`): axes, centre distance, tooth clash and engagement, ratio.
+- `gears.` Declared gear pairs (spec key `gears`): findings are named gear.*.
 - `tension.` Belt/o-ring tensioner travel and range.
 - `belt_wrap.` Belt wrap angle on a pulley is too small to transmit torque.
 - `ground.` Ground interaction: clearance, approach angle, wheel contact.
@@ -140,6 +142,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `spinner` | full |
 | `kinematics` | full |
 | `tension` | inner |
+| `gears` | inner | - gear.*: declared gear pairs turned together at their ratio (robot/checks/gears.py)
 | `targets` | inner | - the spec's own declared target dimensions
 | `wobble` | full | - MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance
 | `fight` | inner | - fight-sim readiness: spec `sim` block, weld break forces (robot/fight)
