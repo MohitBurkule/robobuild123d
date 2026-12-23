@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 
-from . import cache, geom
+from . import cache, geom, meshq
 
 _QSRC = None
 
@@ -153,13 +153,9 @@ def _body_hits(b, origins, dirs):
 
 def _body_hits_all(b, origins, dirs):
     def compute():
-        out = np.full(len(origins), np.inf)
-        locs, ray_i, _ = b.mesh.ray.intersects_location(origins, dirs, multiple_hits=True)
-        if len(ray_i):
-            d = np.einsum("ij,ij->i", locs - origins[ray_i], dirs[ray_i])
-            ok = d > 1e-7
-            np.minimum.at(out, ray_i[ok], d[ok])
-        return out
+        # the projection of the hit on `dirs`: the distance for a unit direction, scaled by its length otherwise
+        n = np.linalg.norm(dirs, axis=1)
+        return meshq.first_hit(b.mesh, origins, dirs / n[:, None])[0] * n
 
     return cache.memo("ray", ("ray", _qv(), cache.body_sig(b), origins, dirs), compute)
 

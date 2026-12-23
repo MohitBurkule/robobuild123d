@@ -8,10 +8,10 @@ import numpy as np
 from .. import measure
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import _physics as ph
+from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
 
 G = "spinner"
-SPINS = ("spinner", "drum", "disc", "bar")
 SUPPORT = ("structure", "plate", "fork", "armor")
 MIN_HOLD_MM = 3.0
 # A side carried by a rolling bearing needs only the bearing's own width (a 2.5 mm MF85ZZ is rated for its width);
@@ -31,6 +31,9 @@ def hold_mm(w, shaft, weapon, origin, axis, half, sign, extra=(), ring=None, bea
     d = half + np.arange(0, 160) * 0.25
     P = origin + np.outer(sign * d, axis)
     in_shaft = w.bodies[shaft].inside(P)
+    if ring:  # a shaft with a tapped end is hollow on its axis there: its wall counts
+        s = np.cross(axis, [1.0, 0.0, 0.0] if abs(axis[0]) < 0.9 else [0.0, 1.0, 0.0])
+        in_shaft |= w.bodies[shaft].inside(P + (ring - 0.2) * s / np.linalg.norm(s))
     sup = [b for j, b in enumerate(w.bodies) if j not in (weapon, shaft) and not b.fastener
            and (b.kind in SUPPORT or b.kind == "bearing" or j in extra)]
     held = measure.inside_any(sup, P)
@@ -59,6 +62,10 @@ def hold_mm(w, shaft, weapon, origin, axis, half, sign, extra=(), ring=None, bea
     return length
 
 
+MIN_STUB_SCREWS = 3      # a stub axle flange bolted to the weapon counts as one axle with it from this many screws
+STUB_COAX_MM = 0.05
+
+
 def _hub_motor(ctx, wd, sid):
     """Body index of the weapon motor when `sid` is its own extended shaft and its stator is bolted to static structure
     (motor-as-hub): the motor's bearings then support that side of the shaft."""
@@ -74,6 +81,23 @@ def _hub_motor(ctx, wd, sid):
 def rim(pts, origin, axis) -> float:
     q = pts - origin
     return float(np.linalg.norm(q - np.outer(q @ axis, axis), axis=1).max()) if len(q) else 0.0
+
+
+def bolted_shafts(ctx, pid, sid, origin, axis):
+    """Body indices of the other shafts that carry weapon `pid` as one rigid axle with shaft `sid`: on the spin axis and
+    declared joined to the weapon itself by screws (a flanged stub axle bolted to a disc that sits on the motor shaft)."""
+    r, w = ctx.r, ctx.world
+    out = []
+    for c in r.spec.connections:
+        other = c.b if c.a == pid else c.a if c.b == pid else None
+        b = w.body(other) if other and other != sid and c.method == "screw" else None
+        if b is None or b.kind != "shaft":
+            continue
+        screws = sum(1 for f in r.spec.fasteners if {pid, other} <= {*(f.through or []), f.threads_into})
+        d = b.center - origin
+        if screws >= MIN_STUB_SCREWS and float(np.linalg.norm(d - (d @ axis) * axis)) <= STUB_COAX_MM:
+            out.append(w.index(other))
+    return out
 
 
 def run(ctx):
@@ -113,6 +137,16 @@ def run(ctx):
             if min(a, c) >= min(best[0], best[1]):
                 best = (a, c, b.id)
         need = [MIN_HOLD_MM, MIN_HOLD_MM]
+        # a side the through shaft leaves open may be carried by a stub axle bolted to the weapon and run in a bearing
+        for j in bolted_shafts(ctx, pid, best[2], origin, axis) if best[2] else ():
+            q = w.bodies[j].mesh.vertices - origin
+            t = q @ axis
+            journal = float(np.linalg.norm(q - np.outer(t, axis), axis=1)[np.abs(t) >= np.abs(t).max() - 0.1].max())   # at its free end
+            for k, sg in enumerate((1.0, -1.0)):
+                got = hold_mm(w, j, i, origin, axis, face[sg], sg, (), journal, bearing_only=True)
+                if got >= MIN_BEARING_HOLD_MM and best[k] < got:
+                    best = (got, best[1], best[2]) if k == 0 else (best[0], got, best[2])
+                    need[k] = MIN_BEARING_HOLD_MM
         jb = w.index(best[2]) if best[2] else None
         if jb is not None:
             q = w.bodies[jb].mesh.vertices - origin
@@ -171,7 +205,7 @@ def run(ctx):
             dev = str((getattr(lead_part, "_extra", None) or {}).get("deviation", "") or "")
             waived = behind and bool(dev) and "lead" in dev.lower() and valid(dev)   # a cited reference deviation on the leading part
             who = f"`{lead_b.id}`" if lead_b is not None else "the chassis or a non-ground-game part"
-            out.append(fail("spinner.reach", G, WARNING, "Weapon does not lead the front",
+            out.append(fail("spinner.reach", G, BLOCKER if behind and not waived else WARNING, "Weapon does not lead the front",
                             f"Looking {worst_deg:.0f} degrees off straight ahead {who} is {-worst:.1f} mm ahead of `{pid}`; the opponent meets it first."
                             + (f" Deviation: {dev}" if waived else ""))
                        .on(pid, *([lead_b.id] if lead_b is not None else [])).expect(">= 3 mm lead across +/-30 degrees", f"{worst:.1f} mm")
@@ -194,7 +228,7 @@ def run(ctx):
         ctx.metrics["weapon_sweep_floor_gap_mm"] = high
         lim = MAX_SWEEP_HEIGHT_VERTICAL_MM if vertical else MAX_SWEEP_HEIGHT_HORIZONTAL_MM
         if high > lim:
-            out.append(fail("spinner.reach", G, WARNING, "Weapon sits too high",
+            out.append(fail("spinner.reach", G, BLOCKER, "Weapon sits too high",
                             f"The lowest point of `{pid}`'s swept rim is {high:.1f} mm above the floor (allowed {lim:.0f} mm); "
                             f"it passes over wedges and low robots.")
                        .on(pid).expect(f"<= {lim:.0f} mm above the floor", f"{high:.1f} mm")

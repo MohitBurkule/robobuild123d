@@ -14,6 +14,7 @@ export const ARENAS = {
 };
 export const DT = 1e-4;           // physics step (python uses 5e-5; 1e-4 keeps the browser real-time, contact tc stays 0.3 ms)
 const SUB = 8;                    // steps per tick (0.8 ms)
+const WELD_TAU = 0.0015, WELD_STRENGTH = 1.0;  // weld load filter (s), joint strength margin over the fastener-derived break force
 const CONTROL_DT = 0.004;         // brain / driver input rate (run.py)
 const PLANT_EVERY = 5;            // motor + battery update every 5 steps (run.py dtp = 5 * timestep)
 const DROP_Z = -0.1, OUT_Z = -0.03, FLOOR_MU = 0.05, CONTACT_TC = 6e-4, ARMATURE = 2e-5;
@@ -274,8 +275,11 @@ export class Sim {
     const d = this.data;
     for (let r = 0; r < 2; r++) for (const L of this.R[r].loose) {
       if (L.broken !== null) continue;
-      const fn = this._load?.get(`${r}/${L.name}`) || 0; L.peak = Math.max(L.peak, fn);
-      if (fn > L.break_N) { this._detach(r, L); this.ev('break', r, `${this.docs[r].name} lost ${L.name} (${fn.toFixed(0)} N > ${L.break_N.toFixed(0)} N)`); }
+      const raw = this._load?.get(`${r}/${L.name}`) || 0; L.peak = Math.max(L.peak, raw);
+      // a real joint survives a brief spike: judge a ~1.5 ms low-passed load (stiff-contact spikes of tens of us don't snap fasteners)
+      const k = (this.model.opt.timestep || 1e-4) / (WELD_TAU + (this.model.opt.timestep || 1e-4)); L.fl = (L.fl || 0) + k * (raw - (L.fl || 0));
+      const fn = L.fl;
+      if (fn > L.break_N * WELD_STRENGTH) { this._detach(r, L); this.ev('break', r, `${this.docs[r].name} lost ${L.name} (${fn.toFixed(0)} N > ${L.break_N.toFixed(0)} N)`); }
     }
     for (let r = 0; r < 2; r++) for (const L of this.R[r].loose) if (L.broken !== null) {  // cap debris at speeds no real chunk reaches
       const q = d.qvel, a = L.qv, sv = Math.hypot(q[a], q[a + 1], q[a + 2]), so = Math.hypot(q[a + 3], q[a + 4], q[a + 5]);

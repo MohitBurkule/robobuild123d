@@ -133,6 +133,23 @@ def test_bolt_pullout_shallow_thread():
     assert not f.passed
 
 
+def test_bolt_pullout_reads_the_thread_beside_a_modelled_pilot_hole():
+    import numpy as np
+
+    from robot.checks import strength
+
+    def depth(pilot_r):
+        d = wedge_bot()
+        d["fasteners"] = [{"id": "f1", "designation": "M2x6", "at": [0, 0, 8.0], "dir": [0, 0, -1],
+                           "threads_into": "chassis", "through": ["bat"]}]
+        d["parts"][0]["shape"] = {"type": "subtract", "base": BOX(40, 60, 12), "cut": [CYL(pilot_r, 30)]}
+        d["parts"][4]["at"] = [0, 0, 20]
+        return run(d).metrics.get("bolt_pullout_margin.f1", 0.0)
+
+    assert np.isclose(depth(0.8), depth(0.1), rtol=0.05) and depth(0.8) > 0   # pilot hole or solid: the same thread
+    assert depth(1.1) == 0.0                                                  # a clearance hole holds nothing
+
+
 def test_overhang_and_bridge_analysis():
     import trimesh
 
@@ -166,3 +183,22 @@ def test_bearing_table():
     assert ph.bearing_rating(4.0, 9.0)[0] == "684" and ph.bearing_rating(4.0, 10.6) is None
     M, R, a, b, simple = ph.reactions(100.0, {1.0: (10.0, None), -1.0: (-30.0, None)})
     assert simple and R[1.0] == pytest.approx(75.0) and M == pytest.approx(750.0)
+
+
+def test_physics_runtime_defers_to_calibrated_power_runtime():
+    """physics.runtime's flat peak-share estimate fails Revron (2S 180 mAh, ~70 s); when power.runtime has judged the
+    pack (metric runtime_min) it must not raise its own blocker."""
+    from types import SimpleNamespace as NS
+
+    from robot.checks import physics as phys
+
+    bat = NS(part=NS(kind="battery", id="bat"), cat=NS(props={"capacity_mah": 180, "c_rating": 40}))
+    r = NS(parts=[bat])
+    ctx = NS(not_checked=[])
+    m = {"peak_current_a": 21.0, "runtime_min": 3.4}
+    out = phys._power(ctx, r, m, None)
+    rt = [f for f in out if f.id == "physics.runtime"]
+    assert rt and all(f.passed for f in rt)
+    m2 = {"peak_current_a": 21.0}
+    out2 = phys._power(ctx, r, m2, None)
+    assert any(f.id == "physics.runtime" and not f.passed for f in out2)
