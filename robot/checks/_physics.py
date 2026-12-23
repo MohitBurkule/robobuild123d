@@ -9,11 +9,11 @@ from __future__ import annotations
 import numpy as np
 
 from .. import catalog
+from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
 
 FRONT = np.array([0.0, 1.0, 0.0])
 G0 = 9.81
-SPINS = ("spinner", "drum", "disc", "bar")
 SUPPORT = ("structure", "plate", "fork", "armor")
 # Design impact: the whole robot decelerated at this many g (a big hit from an antweight spinner is 50 to 200 g).
 IMPACT_G = 100.0

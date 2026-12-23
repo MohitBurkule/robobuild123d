@@ -5,6 +5,8 @@ model cannot match every photo, and leaving a photo out hides a mismatch. REFERE
 
     "build": {"aws74.webp": {"spec": "spec_wedges.json", "why": "wedge nose on the same two M3 screws"}}
 
+A build that carries another weapon says so with its own `"weapon": {kind, axis, ...}` in the entry.
+
 Photos without an entry show `spec.json`. A photo is scored, at the same pass mark, against the build it names, and that
 build must be the same robot: SHARED_MIN of the parts of both specs are identical and in the same place, and the main
 printed body keeps BODY_MIN of its volume. Every spec needs at least one photo of its own.
@@ -21,6 +23,7 @@ MAIN = "spec.json"
 SHARED_MIN = 0.6
 BODY_MIN = 0.7
 SAME_MM = 0.1
+MIN_VOX = 0.4
 
 
 def declared(rj, name) -> tuple[str, str]:
@@ -34,6 +37,16 @@ def declared(rj, name) -> tuple[str, str]:
 def builds(rj) -> bool:
     """REFERENCE.json assigns some photo to a build."""
     return bool(rj.get("build"))
+
+
+def weapon(spec, rj):
+    """The weapon facts for this spec: those of the `build` entry that names it, else the robot's own `weapon`."""
+    path = getattr(spec, "path", None)
+    for name, e in (rj.get("build") or {}).items():
+        if isinstance(e, dict) and isinstance(e.get("weapon"), dict) and path is not None \
+                and declared(rj, name)[0] == Path(path).name != MAIN:
+            return e["weapon"]
+    return rj.get("weapon")
 
 
 def is_own(spec, rj, name) -> bool:
@@ -70,13 +83,19 @@ def _same(a, b) -> bool:
 
 def _body_overlap(r, w, r2, w2) -> float:
     """Voxel IoU of the biggest made part of `w` with its namesake in `w2` (0 when that part is missing)."""
-    from .likeness import _jac, _made, _vox
+    from .likeness import VOX, _jac, _made, _vox
     made = [b for b in _made(w, r) if b.kind == "structure"] or _made(w, r)
     if not made:
         return 1.0
     big = max(made, key=lambda b: abs(b.mesh.volume))
     twin = next((b for b in _made(w2, r2) if b.id == big.id), None)
-    return _jac(_vox([big]), _vox([twin])) if twin is not None else 0.0
+    if twin is None:
+        return 0.0
+    if _same(big, twin):
+        return 1.0
+    # a carbon plate is thinner than the usual grid: two cells through the thinner side, but no finer than MIN_VOX
+    pitch = float(np.clip(min(np.ptp(b.aabb, axis=0).min() for b in (big, twin)) / 2, MIN_VOX, VOX))
+    return _jac(_vox([big], pitch), _vox([twin], pitch))
 
 
 def compare(r, w, r2, w2) -> tuple[list, list]:

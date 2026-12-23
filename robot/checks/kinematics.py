@@ -19,11 +19,10 @@ import numpy as np
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
 from . import gears
-from .arm_sweep import is_arm
+from .arm_sweep import SPIN_WEAPONS, is_arm
 from .copymode import tilt_severity
 
 G = "kinematics"
-SPIN_WEAPONS = ("spinner", "drum", "disc", "bar", "shell", "eggbeater")
 SPIN_KINDS = {"wheel", "pulley", "wheel_hub", "hub", "tyre"}
 PIVOT_HINT = ("A hinge / pivot pin the moving part turns on is an axle: declare that connection `method: shaft` "
               "(locates, never holds); keep `pin` / `press_fit` only on the side that does not turn.")
@@ -38,6 +37,7 @@ RETAIN_WORDS = ("circlip", "e-clip", "eclip", "e clip", "snap ring", "retaining 
                 "grub", "set screw", "flange", "captured", "captive", "spacer", "washer", "clamp")
 FLEX_WORDS = ("flexible coupl", "oldham", "jaw coupl", "spider coupl", "torque only, float", "floating")
 RUB_GAP = {"weapon": 1.0, "wheel": 0.5, "pulley": 0.3, "other": 0.5}
+SLEEVE_GAP = 0.2   # mm radial, a spacer tube on the still axle inside the rotor bore
 COAX_MM, COAX_DEG = 0.1, 0.5  # joint vs shaft / bearing / motor axis
 AXLE_MM, AXLE_DEG = 0.3, 2.0  # a fastener this close to the spin axis is an axle, not a clamp
 STEEL_G_MM3 = 7.9e-3
@@ -1549,7 +1549,7 @@ def balance(k):
                       f"`{g.weapon}` principal axis is {tilt:.2f} deg from its spin axis; it will shake the bearings at speed.",
                       (g.weapon,), fix="Make the weapon mirror-symmetric about its mid-plane.")
             wd = k.parts[g.weapon].part.weapon
-            if wd is not None and wd.kind in ("disc", "bar", "spinner", "shell") and j != int(np.argmax(vals)) and vals[j] < 0.98 * vals.max():
+            if wd is not None and wd.kind in ("disc", "bar", "spinner", "shell", "ring") and j != int(np.argmax(vals)) and vals[j] < 0.98 * vals.max():
                 k.bad("kin.spin_stability", WARNING, "Weapon spins about a minor axis",
                       f"`{g.weapon}` inertia about the spin axis ({vals[j]:.0f}) is below its largest ({vals.max():.0f}); a flexing disc/bar goes unstable.",
                       (g.weapon,))
@@ -1599,6 +1599,34 @@ def static_exclusions(k, g):
     return ex
 
 
+def axle_sleeves(k, g):
+    """Spacer tubes clamped on the still axle this group turns on: declared `kind: spacer`, joined to that axle by a `shaft`
+    connection, coaxial, and no fatter than the bearings of the group. They locate the inner races, so like the axle itself
+    they stand a running fit away from the rotor's bore, not a class gap; reaching into the rotor still fails."""
+    if g.axis is None:
+        return set()
+    axles = {s for s in g.shaft_partners if k.kind(s) in ("shaft", "pin") and k.rot(s) is None}
+    on_shaft = [(c.a, c.b) for c in k.spec.connections if c.method == "shaft"]
+    for pair in on_shaft:
+        if set(pair) & set(g.bearings):
+            axles |= {x for x in pair if k.kind(x) in ("shaft", "pin") and k.rot(x) is None}
+    race = max((reach_from(k.body(b), g.axis) for b in g.bearings if k.body(b) is not None), default=0.0)
+    out = set()
+    for pair in on_shaft:
+        for s, other in (pair, pair[::-1]):
+            if other in axles and k.kind(s) == "spacer" and k.rot(s) is None and k.body(s) is not None:
+                if reach_from(k.body(s), g.axis) <= race + 0.01:
+                    out.add(s)
+    return out
+
+
+def reach_from(body, axis):
+    """Largest distance of a body's surface from an axis (point, direction)."""
+    q = body.mesh.vertices - np.asarray(axis[0], float)
+    d = unit(axis[1])
+    return float(np.linalg.norm(q - np.outer(q @ d, d), axis=1).max())
+
+
 def turned_into(P, axis, body, poses=24):
     """A point of P (a spinner's surface) that lies inside `body` in one of `poses` positions of a full turn, else None.
     The radius bands of `Sweep` see a solid disc as its rim only, so an arm reaching into its middle needs this test."""
@@ -1632,6 +1660,7 @@ def sweeps(k):
             sw.bodies = bodies
         gapmin = RUB_GAP[g.cls]
         ex = static_exclusions(k, g)
+        sleeves = axle_sleeves(k, g)
         box = sw.aabb()
         # what is mounted on a swinging arm moves with it: never "in" the arm's own swing
         riders = {pid for pid in k.parts if k.rides_with(pid, g)} if any(k.carrier(m) == m for m in g.members) else set()
@@ -1654,7 +1683,7 @@ def sweeps(k):
                 worst[b.id] = ("in", float(depth[i]), Q[i], b.fastener)
             else:
                 j = int(np.argmin(gap))
-                if gap[j] < gapmin - 0.01:
+                if gap[j] < (SLEEVE_GAP if b.id in sleeves else gapmin) - 0.01:
                     worst[b.id] = ("near", float(gap[j]), Q[j], b.fastener)
         k.check("kin.sweep_rotating", "Rotating groups clear each other", "No rotating group reaches into another's swept volume.")
         for h in k.rgroups.values():
@@ -1681,7 +1710,8 @@ def sweeps(k):
                     rest = [o.surface(k.h)[0] for o in bodies if o.id not in mates]
                     if not rest:
                         continue
-                    sm = Sweep(np.vstack(rest), g.axis[0], g.axis[1])
+                    rest = np.vstack(rest)
+                    sm = Sweep(rest, g.axis[0], g.axis[1]) if lr is None else SectorSweep(rest, g.axis[0], g.axis[1], *lr)
                 depth, gap = sm.classify(Q, 0.4)
                 i = int(np.argmax(depth))
                 if depth[i] > 0.2:
