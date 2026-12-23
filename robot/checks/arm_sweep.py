@@ -210,7 +210,7 @@ def arm_sweeps(spec, world):
     from .wire_review import rotor_groups
 
     out = {}
-    for grp, piv, ax, ids in rotor_groups(spec, world):
+    for grp, piv, ax, ids, *_ in rotor_groups(spec, world):
         rng = arm_range(spec, world, grp, ids)
         if rng is None:
             continue
