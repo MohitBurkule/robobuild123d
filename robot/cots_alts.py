@@ -275,6 +275,9 @@ def _resolve(table):
 
 
 # ------------------------------------------------------------------------------------------------- generators
+LEAD_ROOT = 0.8   # mm of the drawn phase leads inside the base rim
+
+
 def outrunner(cid, s) -> CatalogEntry:
     """Outrunner on +X: base flange at the -X end, bell over the body, shaft out of the +X (bell) face."""
     L, bell_len, base_h = s["body_len"], s["bell_len"], s["base_h"]
@@ -291,7 +294,8 @@ def outrunner(cid, s) -> CatalogEntry:
         parts.append(at(cyl_x(s["shaft_d"] / 2, s["rear_stub"] + EPS), x0 - s["rear_stub"] / 2 + EPS / 2, 0, 0))
     lead_r = 0.6
     lead_x = x0 + base_h / 2
-    leads = [at(rot(cyl(lead_r, s["base_d"] / 2 + 3.0), [90, 0, 0]), lead_x, -(s["base_d"] / 2 + 3.0) / 2, z) for z in (-1.4, 0.0, 1.4)]
+    lead_in, lead_out = s["base_d"] / 2 - LEAD_ROOT, s["base_d"] / 2 + 3.0   # rooted in the rim: from the axis it would cross a mount hole
+    leads = [at(rot(cyl(lead_r, lead_out - lead_in), [90, 0, 0]), lead_x, -(lead_in + lead_out) / 2, z) for z in (-1.4, 0.0, 1.4)]
     depth = 3.0
     cuts = []
     for spec in s["base_holes"]:
