@@ -65,3 +65,12 @@ def test_warp_shows_the_same_picture():
     T, cam = _bot(), (52, 33, 5, 0.3)
     W = pc.Warp(T, cam)(T)
     assert ref.compare(pc.outline(W[..., 0], W[..., 1], 300), _photo(cam))[0]["iou"] > 0.99
+
+
+def test_thin_tip_leaves_no_blank_rows():
+    """A fork tip too thin to draw used to leave blank rows under the outline, and the search aligned on those."""
+    body = np.array([[[0, 0], [100, 0], [100, 40]], [[0, 0], [100, 40], [0, 40]]], float)
+    tip = np.array([[[100, 0], [101, -3], [101, -2.999]]])
+    T = np.concatenate([body, tip])
+    m = pc.outline(T[:, :, 0], T[:, :, 1], 160)
+    assert m.any(1).all() and m.any(0).all()
