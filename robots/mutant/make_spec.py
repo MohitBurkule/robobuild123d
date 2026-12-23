@@ -195,7 +195,7 @@ def board_seats():
     """The two boards' own space, cut again after rounding."""
     rx, esc = -LENGTH + WALL + TAPE, SLOT_END - WALL - TAPE
     return [span((-16.1, 16.1), (rx - 0.1, rx + RX_T + 0.1), (RX_Z - 9.6, RX_Z + 9.6)),
-            span((-6.1, 6.1), (esc - WESC_T - 0.1, esc + 0.1), (WESC_Z - 11.6, WESC_Z + 9.6))]
+            span((-6.1, 6.1), (esc - WESC_T - 0.1, esc + 0.09), (WESC_Z - 11.6, WESC_Z + 9.6))]
 
 
 def camshaft_way():
@@ -241,6 +241,9 @@ def tub():
         adds += [span((sx * 7.5, sx * (RIB[0] + 0.1)), block, (FLOOR_IN - 0.1, FLOOR_IN + LIFT - 0.1)),
                  span((sx * (16 + SNUG), sx * (RIB[0] + 0.1)), block, (FLOOR_IN - 0.1, FLOOR_IN + 8.0 + LIFT)),
                  span((sx * 7.5, sx * 10.5), (rear + TAPE + RX_T + SNUG, block[1]), (FLOOR_IN - 0.1, FLOOR_IN + 9.0 + LIFT))]
+        # pads on the walls behind both boards
+        adds += [span((sx * 8.5, sx * 12.5), (rear - 0.1, rear + TAPE - SNUG), (RX_Z - 3, RX_Z + 3)),
+                 span((sx * 0.8, sx * 3.6), (front + 0.1, front - TAPE + SNUG), (WESC_Z - 3, WESC_Z + 3))]
         block = (front - FREE, front - TAPE - WESC_T - SNUG - 1.4)
         adds += [span((sx * 1.7, sx * (7.4 + SNUG)), block, (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT - 0.1)),
                  span((sx * (6 + SNUG), sx * (7.4 + SNUG)), block, (FLOOR_IN - 0.1, FLOOR_IN + WESC_FOOT + 7.0)),
@@ -282,7 +285,7 @@ def tub():
 RX_T, WESC_T = 2.5, 4.0       # board thicknesses
 WESC_FOOT = 6.0               # weapon ESC stands this high: its phase leads leave at the bottom
 LIFT, FREE = 1.4, 2.4         # receiver off the floor fillet; posts stand this far off the walls
-TAPE = 1.4                    # foam tape between a board and its wall
+TAPE = 1.4                    # pads between a board and its wall
 RX_Z, WESC_Z = FLOOR_IN + LIFT + 9.5, FLOOR_IN + WESC_FOOT + 11.5
 LOOM_Y, LOOM_Z = -66.3, -4.0  # drive motor leads through the ribs, behind the feet
 
@@ -712,8 +715,8 @@ def build():
     join("weapon_shaft", "weapon_motor_can", "press_fit", "the 2004's own rotor shaft, pressed in the bell; the motor's circlip behind the stator retains it axially", interference_mm=0.02, mechanical_key=True)
     join("weapon_shaft", "weapon_bearing", "shaft", "the 2004's own 3 mm rotor shaft runs through the inner race with a slide fit", clearance_mm=0.05)
     join("el_battery", "battery_box", "interlock", "pack fills the ribbed cell of the box and the tub's rear wall closes it")
-    join("el_rx", "tub", "tape", "foam tape to the rear wall, board stands on a sill in front of two printed fingers; two lid legs hold it down")
-    join("el_wesc", "tub", "tape", "foam tape to the slot end wall, board stands on a sill in front of two printed fingers; two lid legs hold it down")
+    join("el_rx", "tub", "interlock", "board stands on a sill between printed pads on the rear wall and two printed fingers; two lid legs hold it down")
+    join("el_wesc", "tub", "interlock", "board stands on a sill between printed pads on the slot end wall and two printed fingers; two lid legs hold it down")
     join("el_switch", "lid", "snap", "slide switch clipped from below into the lid's cradle, slider reached through the lid slot", mechanical_key=True)
     join("charge_port", "lid", "snap", "socket snaps into the lid's printed sleeve and rests on its floor; the mating plug is only in place on the bench", mechanical_key=True)
     overlap = [{"a": f"cam_{s}{i}", "b": f"foot_{s}{i}", "max_depth_mm": 4.2,
@@ -724,7 +727,9 @@ def build():
     overlap.append({"a": "weapon_shaft", "b": "weapon_motor_can", "max_depth_mm": 1.7,
                     "reason": "one piece in the bought motor: the catalog bell already draws the shaft that is listed here as its own part"})
     for s in "rl":
-        overlap += [{"a": f"drive_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.4,
+        overlap += [{"a": f"gear_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.6,
+                     "reason": "lifting a module out: the loose gear rolls over the pinion's teeth, the straight pull test holds both still (running mesh is checked under gears)"},
+                    {"a": f"drive_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.4,
                      "reason": "D bore on the motor's D shaft: the shaft turns with the pinion, the catalog motor is drawn as one still body"}]
     # how it goes together: weapon module and drive modules are built on the bench and dropped into the open tub
     weapon_mod = ["mount_l", "weapon_bearing", "weapon", "weapon_motor_stator"]
