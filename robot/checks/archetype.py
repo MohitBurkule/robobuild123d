@@ -474,12 +474,17 @@ def rotor_cylinders(bodies, origin, axis):
 
 def _bell_carries(spec, mid, rotor):
     """True when a rotor part (blade or spider) is bolted/pinned/pressed straight onto the motor (its bell): motor-as-hub."""
-    if any(getattr(p, "_extra", {}).get("shaft_of") == mid or getattr(p, "_extra", {}).get("drive") == "motor_is_hub"
+    from types import SimpleNamespace
+
+    from .kinematics import split_motors
+    # the motor may be modelled as two parts: what is fixed to its bell is fixed to the motor
+    ids = {mid} | {can for can, st in split_motors({p.id: SimpleNamespace(part=p) for p in spec.parts}).items() if st == mid}
+    if any(getattr(p, "_extra", {}).get("shaft_of") in ids or getattr(p, "_extra", {}).get("drive") == "motor_is_hub"
            for p in spec.parts if p.id in rotor):
         return True
     for c in spec.connections:
         pair = {c.a, c.b}
-        if mid in pair and (pair - {mid}) & rotor and c.method not in ("shaft", "bearing", "belt"):
+        if ids & pair and (pair - ids) & rotor and c.method not in ("shaft", "bearing", "belt"):
             reason = (getattr(c, "reason", None) or "").lower()
             if not any(w in reason for w in ("oldham", "flexible coupl", "jaw coupl")):
                 return True
