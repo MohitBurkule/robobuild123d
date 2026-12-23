@@ -2,7 +2,7 @@
 
 Small models cannot read polygons off a photo. This searches a wedge-box envelope (length L, width, height, front ramp
 length) plus an optional weapon cylinder (radius, axis across / up, position along the length) for the best silhouette
-IoU against every mask in the spec's `reference` entries, over the same cameras the `likeness` gate uses. Prints the
+IoU against every mask in the spec's `reference` entries, over a ring of flat cameras. Prints the
 proportions as mm for a chosen length (`--length`, default: the spec's current length) so they can go straight into a
 `robot gen build --intent` file or the chassis shape. It is a guide, not a design: the gate still judges the real model.
 """
@@ -87,8 +87,17 @@ def score(p, masks, dirs):
     return float(np.mean([max(_iou(s, mk) for s in sils) for mk in masks]))
 
 
+def _dirs():
+    """Flat cameras all round, close enough for a wedge-box envelope (the `likeness` gate fits a real camera)."""
+    out = []
+    for el in (25, 35, 45):
+        for az in range(0, 360, 30):
+            e, a = np.radians(el), np.radians(az)
+            out.append((-np.cos(e) * np.cos(a), -np.cos(e) * np.sin(a), -np.sin(e)))
+    return out + [(1.0, 0, 0), (0, -1.0, 0), (0, 0, -1.0)]
+
+
 def fit(masks, weapon=None, rounds=3):
-    from .checks.likeness import _dirs
     dirs = _dirs()
     masks = [_norm(m) for m in masks]
     p = {"w": 0.8, "h": 0.3, "ramp": 0.3, "disc_axis": None, "disc_r": 0.3, "disc_y": 0.5, "disc_t": 0.08}

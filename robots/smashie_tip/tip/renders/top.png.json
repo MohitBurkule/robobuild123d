@@ -1,0 +1,94 @@
+{
+ "spec": "/home/user/robobuild123d/robots/smashie_tip/tip/spec.json",
+ "rendered_at": 1798062967.629161,
+ "bodies": [
+  "shell",
+  "floor",
+  "strap",
+  "plate",
+  "horn",
+  "servo",
+  "hinge_r",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "hinge_l",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "foam_block",
+  "switch",
+  "f_floor_front_r",
+  "f_floor_front_l",
+  "f_floor_mid_r",
+  "f_floor_mid_l",
+  "f_floor_rear_r",
+  "f_floor_rear_l",
+  "f_strap_r",
+  "f_strap_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    24.44,
+    -6.640000000000001,
+    7.1
+   ],
+   "to": [
+    -33.4,
+    6.0,
+    6.5
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -25.4,
+    6.0,
+    6.5
+   ],
+   "to": [
+    16.0,
+    -38.74,
+    3.35
+   ]
+  },
+  "w_drive_r": {
+   "from": [
+    16.0,
+    -50.74,
+    3.35
+   ],
+   "to": [
+    3.5199999999999996,
+    -43.0,
+    14.0
+   ]
+  },
+  "w_drive_l": {
+   "from": [
+    -16.0,
+    -50.74,
+    3.35
+   ],
+   "to": [
+    -3.5199999999999996,
+    -43.0,
+    14.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -16.0,
+    -38.74,
+    3.35
+   ],
+   "to": [
+    -18.0,
+    -22.05,
+    8.1
+   ]
+  }
+ }
+}
