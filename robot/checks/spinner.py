@@ -8,10 +8,10 @@ import numpy as np
 from .. import measure
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import _physics as ph
+from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
 
 G = "spinner"
-SPINS = ("spinner", "drum", "disc", "bar")
 SUPPORT = ("structure", "plate", "fork", "armor")
 MIN_HOLD_MM = 3.0
 # A side carried by a rolling bearing needs only the bearing's own width (a 2.5 mm MF85ZZ is rated for its width);
