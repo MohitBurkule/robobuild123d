@@ -1,0 +1,216 @@
+"""Shoveron (AWS 71 build) dimensions, mm.
+
+Frame: +X robot right, +Y forward (shovel lip), +Z up, floor at Z = 0, Y = 0 at the lower front edge of the fork
+blocks. PHOTO values come from a pinhole camera fitted to 13 left/right pairs of points in the AWS 71 photo
+(tools/photo_cal.py, about 6 px rms on a 1789 px wide photo), scaled so the body is 98 mm wide; that makes the rear
+wheels 28 mm, a stock size. GUESS values are hidden in the photo. Everything under RELATIONS follows from the masters.
+"""
+import math
+
+from robot.catalog import find
+
+# ================================================================================================= MASTERS
+# --- shovel: bent aluminium sheet, side line of its underside (y, z) from the lip to the rear clamp
+SHOVEL_LINE = ((15.0, 0.4), (0.0, 5.0), (-10.0, 18.6), (-28.5, 33.2), (-43.0, 40.0), (-70.0, 41.6))   # PHOTO
+SHOVEL_W = 26.8        # PHOTO
+SHOVEL_LIP_W = 25.4    # PHOTO
+SHOVEL_T = 0.8         # PHOTO: hemmed sheet
+BEND_R = 3.0           # PHOTO: soft bends
+LIP_CORNER_R = 2.5     # PHOTO
+
+# --- cheeks (orange top cover)
+CHEEK_X0 = 16.4        # PHOTO: inner wall
+CHEEK_X1 = 28.2        # PHOTO: outer edge, white chassis rim outside it
+CHEEK_LINE = ((-7.0, 1.6), (-10.0, 19.6), (-47.0, 38.6), (-60.0, 39.6), (-75.0, 37.2))   # PHOTO: (y, z) inner edge
+FRONT_DROP = 0.83      # PHOTO: outward slope of the front facet (z per x)
+REAR_DROP = 0.45       # PHOTO: outward slope of the rear facet
+REAR_TOP = 40.0        # PHOTO: rear facet height at the inner edge
+COVER_SCREWS = ((22.6, -40.0), (22.6, -69.5))   # PHOTO: black button screws
+
+# --- chassis (white)
+HALF_W = 30.4          # PHOTO: outer face of the white side walls
+REAR_Y = -99.0         # GUESS: behind the wheel axle
+BELLY_Z = 2.0          # PHOTO: gap under the blocks
+FLOOR_T = 1.4          # GUESS
+WALL = 1.8             # STD: 4 perimeters
+REAR_H = 22.4          # GUESS: chassis height behind the cheeks
+
+# --- wheels and belts
+REAR_AXLE_Y = -88.0    # PHOTO
+REAR_D, REAR_W = 28.0, 9.4      # PHOTO
+REAR_X0 = 34.0         # PHOTO: inner face of the tyre
+FRONT_AXLE_Y = -19.5   # PHOTO
+FRONT_D, FRONT_W = 16.6, 6.0    # PHOTO
+FRONT_X0 = 33.9        # PHOTO
+BELT_X = 32.4          # PHOTO: belt runs between chassis and tyre
+BELT_CS = 1.0          # STD O-ring
+FRONT_PITCH_R = 4.3    # GUESS: belt centre line on the front hub
+BELT_ID = 48.0         # STD O-ring
+
+# --- pods (orange fork block + front wheel shell + side guard)
+BLOCK_X = (19.0, 40.0)          # PHOTO
+BLOCK_TOP = 14.0                # PHOTO
+BLOCK_LEAN = 0.55               # PHOTO: front face leans back (y per z)
+BLOCK_REAR_Y = -10.2            # RELATION to the front tyre: 1 mm clear
+POD_OUT_X = 49.0                # PHOTO
+POD_TOP_LINE = ((0.0, 14.0), (-27.0, 14.0), (-43.0, 21.0), (-58.0, 21.5), (-70.0, 25.0), (-83.0, 25.0), (-90.0, 22.0))  # PHOTO
+GUARD_T = 2.4                   # PHOTO
+WAIST_X = 33.9                  # PHOTO: inner face where the guard comes in to the chassis
+# param: organic outer plan line of the pod, read off the photo (x, y)
+POD_OUTER = ((43.0, -1.2), (47.8, -6.0), (49.0, -13.0), (49.0, -24.0), (46.4, -30.0), (38.6, -37.0), (36.3, -43.0),
+             (37.6, -50.0), (43.0, -59.0), (47.6, -68.0), (48.8, -78.0), (48.8, -89.0))
+# param: end
+HOLE_D = 7.0                    # PHOTO: round holes in the front shell
+HOLE2_AT, HOLE2_DEG = (46.8, -7.2, 7.0), 45.0     # PHOTO: second hole, points out between front and side
+
+# --- forks: 2.5 mm aluminium plates on edge
+FORK_X = 27.1          # PHOTO
+FORK_T = 2.5           # PHOTO
+FORK_TIP = (17.6, 0.4)          # PHOTO: (y, z)
+FORK_TOP = (-4.9, 10.0)         # PHOTO: top edge meets the block face
+FORK_REAR_Y = -9.2
+FORK_SCREW = (-6.0, 6.2)        # GUESS: (y, z) cross screw through block and fork
+
+# --- lifter
+PIVOT_Y, PIVOT_Z = -75.0, 29.6  # PHOTO y (rod end); GUESS z
+LIFT_DEG = 50.0                 # GUESS
+ARM_T = 1.8                     # GUESS: skin under the shovel
+RIB_W, RIB_H = 2.4, 2.6         # GUESS: side ribs of the arm
+ARM_FRONT_Y = -9.0              # PHOTO: black edge ends just above the lip bend
+CLAMP_Y = (-69.6, -61.6)        # PHOTO: black clamp bar on the shovel's rear end
+CLAMP_H = 5.0                   # PHOTO
+CLAMP_SCREW_X = 9.9
+
+# --- bought parts
+MOTOR_ID = "n10_2200rpm_spicy"
+SERVO_ID = "servo_cs07"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "malenki_nano"
+SWITCH_ID = "switch_slide_bbb_ant"
+INSERT_ID = "heatset_m2"
+NUT_ID = "nut_m3_thin"
+ORANGE, WHITE, BLACK, RUBBER, ALU, RED = "#f08a24", "#ece9e2", "#1d1e20", "#26282b", "#b9bec4", "#c8322b"
+
+# ================================================================================================ RELATIONS
+FIT = 0.15             # STD: snug printed gap per side
+RUN = 1.0              # RULE: running clearance
+IN_X = HALF_W - WALL
+FLOOR_Z = BELLY_Z + FLOOR_T
+M2_CLEAR, M3_CLEAR = 2.4, 3.4
+INSERT_D, INSERT_L, INSERT_BORE = 3.2, 3.0, 2.9
+POST_R = 3.2
+M2_HEAD_D, M2_HEAD_K = 3.5, 1.3
+M3_HEAD_D, M3_HEAD_K = 5.7, 1.65
+COVER_T = 1.6          # cover skin
+COVER_WALL = 1.4
+
+REAR_AXLE_Z = REAR_D / 2
+FRONT_AXLE_Z = FRONT_D / 2
+REAR_X = REAR_X0 + REAR_W / 2
+FRONT_X = FRONT_X0 + FRONT_W / 2
+RATIO = REAR_D / FRONT_D
+REAR_PITCH_R = FRONT_PITCH_R * RATIO           # same rim speed front and rear
+AXLE_DIST = math.hypot(REAR_AXLE_Y - FRONT_AXLE_Y, REAR_AXLE_Z - FRONT_AXLE_Z)
+BELT_LEN = 2 * AXLE_DIST + math.pi * (FRONT_PITCH_R + REAR_PITCH_R) + (REAR_PITCH_R - FRONT_PITCH_R) ** 2 / AXLE_DIST
+GROOVE_W = BELT_CS + 0.3
+FLANGE_T = 0.9
+FLANGE_H = 1.1                                  # flange over the belt's centre line
+
+_motor = find(MOTOR_ID)
+SHAFT_AT, SHAFT_L, SHAFT_D = _motor.shaft["at"][0], _motor.shaft["len"], _motor.shaft["dia"]
+MOTOR_FACE = 7.9                                # CAT: gearbox face along its axis
+MOTOR_REAR = -15.9                              # CAT: end bell
+MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0           # CAT
+MOTOR_X = IN_X - FIT - MOTOR_FACE
+
+SPACER_D, AXLE_D = 5.0, 3.0
+SHELL_X = 41.5                                  # inner face of the front shell = spacer end
+SHELL_T = 2.5
+AXLE_HEAD_X = SHELL_X + SHELL_T
+AXLE_SCREW_L = 20.0
+NUT_AF, NUT_T = 5.5, 1.8                        # CAT
+NUT_WALL = 2.4                                  # chassis left between nut and spacer
+NUT_BOSS_X = HALF_W - NUT_WALL - NUT_T - 0.2
+
+SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7    # CAT
+EAR_Z = 5.65                                    # CAT: lower ear face over the case centre
+EAR_T = 2.5
+EAR_HOLE = 13.75
+SPLINE_OFF = 5.6                                # CAT: spline to case centre
+SERVO_X = 1.0                                   # case centre
+SERVO_Y = PIVOT_Y + SPLINE_OFF
+SERVO_FACE = SERVO_X + SERVO_H / 2
+SERVO_BASE = SERVO_X - SERVO_H / 2
+EAR_X = SERVO_X + EAR_Z
+SERVO_WALL_T = 2.6
+
+HORN_X0, HORN_T = SERVO_FACE + 0.2, 1.7
+HORN_R, HORN_L = 3.2, 11.0                      # moulded single-arm servo horn
+LEG_X0 = SERVO_FACE + 0.5                       # right leg, on the servo horn
+LEG_X1 = 16.2
+LEFT_LEG = (-15.7, -13.5)                       # left leg, on the pivot pin
+LEG_R = 5.0
+LEG_REAR_Y, LEG_FRONT_Y = -72.0, -59.0          # where the legs meet the arm skin
+ARM_HALF = SHOVEL_W / 2 - 0.3
+JOURNAL = (LEFT_LEG[1] + 0.3, SERVO_BASE - 0.3)
+PIN_D, PIN_HEAD_D, PIN_HEAD_T = 3.0, 6.0, 1.0
+RELIEF_X = 18.6                                 # cheek inner wall beside the pivot
+RELIEF_Y = -66.0
+
+DECK_T = 1.8
+DECK_Z = REAR_AXLE_Z + MOTOR_HALF_Z + FIT       # bracket underside holds the motors down
+
+TONGUE_T = 2.0
+TONGUE_TOP = BELLY_Z + TONGUE_T
+
+# --- bracket (black): holds the drive motors down and carries the servo
+BRACKET_X = IN_X - 0.3
+BRACKET_Y = (REAR_Y + WALL + 0.3, -75.8)
+BRIDGE_X, BRIDGE_Y1 = 12.0, -51.0               # tongue under the servo
+BRACKET_SCREWS = ((22.0, -79.0), (-22.0, -79.0), (8.0, -54.2), (-8.0, -54.2), (0.0, -94.2))
+RIM_T = 2.2                                     # frame above the servo window
+
+# --- cover
+ROOF_D = ARM_T + RIB_H + RUN                    # roof under the arm's ribs
+ROOF_T = 1.4
+ROOF_REAR_Y = -49.0
+SEAT_DROP = 1.4                                 # cover screw heads sit this far below the skin's low side
+SEAT_T = 2.0
+CHASSIS_FRONT_Y = -10.6
+CHASSIS_FRONT_H = 9.0
+
+# --- feet that carry the pods, and their screws from below
+BLOCK_FOOT_X = (20.2, 38.6)
+BLOCK_FOOT_Y1 = -2.4
+BLOCK_SCREW = (35.4, -6.4)
+WAIST_SCREW = (37.4, -43.0)
+WAIST_BOSS_H = 5.6
+FOOT_SCREW_L, HEAD_SINK = 6.0, 1.4              # button heads flush in the feet
+FORK_HEAD_X = 21.9
+
+# --- electronics
+BATTERY_SIZE = (28.0, 18.0, 10.0)
+BATTERY_Y = -37.0
+ESC_SIZE = (23.0, 16.0, 5.0)
+ESC_Y = -68.0
+PAD = 0.3                                       # foam tape
+TRAY_T, TRAY_H = 1.4, 3.0
+
+# --- power switch, in the right side wall
+SWITCH_SIZE = (11.8, 3.8, 4.0)
+SWITCH_YZ = (-52.6, 24.6)
+SWITCH_HOLES = (12.1, 18.1)
+SWITCH_HOLE_DZ = 0.8
+SWITCH_FLANGE_T = 1.0
+M2_TAP = 1.6
+SWITCH_SCREW_L = 8.0
+
+# --- inside corners
+R_UP, R_FLOOR = 1.2, 1.05                       # RULE: loaded printed inside corners r >= 1
+EAR_BOSS_L = 5.6                                # thread length for the servo's ear screws
+FOOT_SINK = 0.9                                 # screw heads recessed in the 2 mm feet
+FORK_SCREW_L = 12.0
+HOLE2_DEPTH = 4.0
+FRONT_TYRE_T, REAR_TYRE_T, TYRE_EDGE_R = 2.8, 3.5, 1.0
+HUB_R = 3.6
+D_FLAT = 1.0                                    # CAT: shaft centre to its flat

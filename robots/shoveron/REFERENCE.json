@@ -1,6 +1,7 @@
 {
  "robot_type": "lifter",
- "wheels": 2,
+ "wheels": 4,
+ "wheels_source": "corrected from 2: aws71 shows a small black tyre on a white hub in both front pods, driven by an O-ring from the rear wheel; aws72 shows four wheels",
  "weapon": {
   "kind": "lifter",
   "axis": "x"
