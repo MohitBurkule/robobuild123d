@@ -8,13 +8,13 @@ of this file read them as the left side and took the drive for a tilting gyro; t
 One fixed cross shaft (left to right) is held by two arms, one on each side of the box. From the right arm inwards sit:
 
 1. **ring weapon**: steel rim with four spokes and two tooth lugs, bolted to
-2. a **bevel gear** (24 teeth counted by spacing), teeth facing left;
+2. a **bevel gear** (about 22 to 24 teeth visible, modelled with 24), teeth facing left;
 3. the **orange housing**, which bridges the motor and holds the middle of the shaft;
 4. a second **bevel gear**, teeth facing right, bolted to
 5. the **bar weapon**: a hook on an eye at one end, a fishtail at the other.
 
 The motor stands upright under the housing. Its bevel pinion meshes with both gears, so ring and bar turn in **opposite
-directions**. AWS 76 shows the motor bell through the ring.
+directions**. AWS 76 shows the black motor through the ring.
 
 There are no wheels and no other actuator in sight. **Inferred, not seen:** it walks by changing the speed of the two
 rotors, whose reaction and gyro torque rock it over its two feet and the rear skids.
@@ -30,7 +30,8 @@ rotors, whose reaction and gyro torque rock it over its two feet and the rear sk
 - **Cameras** are solved per photo by the likeness check (perspective, within 15 deg of the declared view).
 - **Bar outline** comes from outline pixels of AWS 74 and AWS 76 projected back through those cameras onto the bar's own
   plane. Both photos agree: fishtail radius 42 to 44 mm, flare from 31 mm, hook radius 38 to 40 mm.
-- **Scale** is set by the 5.5 mm M3 screw heads and the 1806-size motor, not by a known dimension: expect a few per cent.
+- **Scale** is an assumption: the ring is taken as 52 mm across, and no size of the real robot is published. All other
+  sizes follow from that, so they may be off together.
 - Values marked `[photo]` in `src/gyronino/params.py` are fitted to the photos; the rest follows by relation.
 
 ## Two builds

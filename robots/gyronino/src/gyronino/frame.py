@@ -51,7 +51,7 @@ def body():
     skids = [block((x - P.SKID / 2, x + P.SKID / 2), (0, P.SKID), (0, P.Z0)) for x in P.SKID_X]
     shell = outer - (cavity - lid) - step + skids + [b & outer for b in _bosses("body")]
     outline = _arm_outline((P.Z0, P.Z1))
-    foot_pad = [(P.DEPTH - P.WALL, P.Z0), (P.FOOT_L_Y[1], P.Z0), (P.FOOT_L_Y[1], P.Z0 + P.FOOT_H), (P.DEPTH - P.WALL, P.Z0 + P.FOOT_H + 6)]
+    foot_pad = [(P.DEPTH - P.WALL, P.Z0), (P.FOOT_L_Y[1], P.Z0), (P.FOOT_L_Y[1], P.Z0 + P.FOOT_L_H), (P.DEPTH - P.WALL, P.Z0 + P.FOOT_L_H + 6)]
     arm = prism(outline - _arm_window(outline, 5.0), P.X_L, P.X_L + P.ARM_L_T) + prism(foot_pad, P.X_L, P.X_L + P.ARM_L_T)
     tip = rod(P.CAP_R, P.X_L, P.ARM_L_X, P.SHAFT_Y, P.SHAFT_Z)
     shaft = rod(P.SHAFT_D / 2, P.SHAFT_X[0], 0, P.SHAFT_Y, P.SHAFT_Z)
@@ -88,7 +88,7 @@ def floor():
     z = (P.FLOOR_Z, P.FLOOR_Z + P.FLOOR_T)
     x0, x1 = P.FLOOR_X
     y0, y1 = P.FLOOR_Y
-    nose = P.FOOT_W / 2 + 2 * P.WALL
+    nose = P.FOOT_R_ROOT / 2
     corners = [(x0, y0), (x1, y0), (x1, P.SHAFT_Y), (P.MOTOR_X + nose, y1), (P.MOTOR_X - nose, y1), (x0, P.SHAFT_Y)]
     plate = bd.Pos(0, 0, z[0]) * bd.extrude(bd.make_face(bd.Polyline(*corners, close=True)), z[1] - z[0])
     hub = bd.Pos(P.MOTOR_X, P.SHAFT_Y, 0) * bd.Cylinder(P.MOTOR_HUB_R, BIG)
@@ -105,21 +105,22 @@ def horns():
     return base
 
 
-def _foot(root_x, root_y, tip, z0, sole=None):
+def _foot(root_x, root_y, tip, z0, sole=None, block_w=None, blade_w=P.FOOT_W, h=P.FOOT_H):
     """Straight root on its seat (z0, `sole` thick), then a full-height taper to the point that touches the floor."""
-    w, h, t = P.FOOT_W, P.FOOT_H, P.FOOT_TIP_W
-    root = block((root_x - w / 2, root_x + w / 2), root_y, (z0, z0 + (sole or h)))
+    w, t = blade_w, P.FOOT_TIP_W
+    half = (block_w or w) / 2
+    root = block((root_x - half, root_x + half), root_y, (z0, z0 + (sole or h)))
     back = bd.Plane.XZ.offset(-root_y[1]) * bd.Pos(root_x, z0 + h / 2) * bd.Rectangle(w, h)
     point = bd.Plane.XZ.offset(-tip[1]) * bd.Pos(tip[0], t / 4) * bd.Rectangle(t, t / 2)
     return root + bd.loft([back, point])
 
 
 def foot_r():
-    return _foot(P.MOTOR_X, P.FOOT_R_Y, P.FOOT_R_TIP, P.FLOOR_Z - P.FOOT_R_T, P.FOOT_R_T)
+    return _foot(P.MOTOR_X, P.FOOT_R_Y, P.FOOT_R_TIP, P.FLOOR_Z - P.FOOT_R_T, P.FOOT_R_T, P.FOOT_R_ROOT, P.FOOT_R_W)
 
 
 def foot_l():
-    return _foot(P.X_L + P.ARM_L_T + P.FOOT_W / 2, P.FOOT_L_Y, P.FOOT_L_TIP, P.Z0)
+    return _foot(P.X_L + P.ARM_L_T + P.FOOT_W / 2, P.FOOT_L_Y, P.FOOT_L_TIP, P.Z0, h=P.FOOT_L_H)
 
 
 PARTS = {f.__name__: f for f in (body, arm_r, end_plate, rear_plate, floor, horns, foot_r, foot_l)}

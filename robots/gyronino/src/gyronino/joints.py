@@ -68,10 +68,8 @@ def floor():
     for i, (r, a) in enumerate(P.MOTOR_BOLTS):
         for k in (0, 1):
             dx, dy = _polar(r, a + 180 * k)
-            under = "foot_r" if abs(dx) < P.FOOT_W / 2 else None  # the fore-aft pair also clamps the foot
-            sole = P.FOOT_R_T if under else 0.0
-            out.append(Screw(f"s_motor{2 * i + k}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.FLOOR_Z - sole), UP, "M2x8" if under else "M2x5", "csk",
-                             under or "floor", P.FLOOR_T + sole, "motor", insert=False, also="floor" if under else None))
+            out.append(Screw(f"s_motor{2 * i + k}", (P.MOTOR_X + dx, P.SHAFT_Y + dy, P.FLOOR_Z - P.FOOT_R_T), UP, "M2x8", "csk",
+                             "foot_r", P.FLOOR_T + P.FOOT_R_T, "motor", insert=False, also="floor"))
     leg = sum(P.LEG_Y) / 2
     out += [Screw(f"s_house{i}", (P.MOTOR_X + sx * P.HOUSE_BOLT, P.SHAFT_Y - leg, P.FLOOR_Z), UP, "M2x6", "csk", "floor", P.FLOOR_T, "housing")
             for i, sx in enumerate((-1, 1))]
