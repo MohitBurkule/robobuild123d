@@ -1,5 +1,15 @@
 # Verty Little Secret: full rebuild description from the reference photos
 
+> **Measured sizes (2026-12-23), use these over the estimates below.** They come from a pinhole-camera solve over all three
+> photos (`reference/cameras.json`), scaled on the BE1806 bolt pattern. The text below was written by eye before that, and its
+> sizes, fork count and motor-side details are wrong where they differ.
+>
+> - Overall about 142 wide x 96 long. The body is one low tub about 15 mm deep with a slot for the weapon, not two 100 mm pods.
+> - **Two** forks, one per side, each on two bolts. Tips at x = +-30, 38 mm ahead of the nose.
+> - Weapon axis 44.9 mm forward of the rear wall and 29.6 mm above the underside. One toothed steel plate on the motor bell.
+> - Wheels about 29 mm, outboard at x = +-56 near the rear. AWS 74 and 76 have side guards around them, AWS 72 has lost them.
+> - The motor is on the robot's right side, the axle nut and switch on its left.
+
 Source photos (three):
 - `robots/verty_little_secret/reference/verty_little_secret.aws72.webp` (1305 × 1079 px): AWS 72. Camera at the **front-left**, about 35° down. The forks point to the image lower left. The weapon motor is a **red/black BE1806-2300** with its white label readable.
 - `robots/verty_little_secret/reference/verty_little_secret.aws74.webp` (1238 × 801 px): AWS 74. Camera at the robot's **left side / rear-left**, about 30° down. The forks point to the image right. This build has **gear-toothed wheels** and a **red/black motor labelled "...HOBBY"** on a black mount plate with four socket screws.

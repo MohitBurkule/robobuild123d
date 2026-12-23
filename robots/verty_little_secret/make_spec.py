@@ -196,10 +196,10 @@ def wires():
         return {"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, "via": [at(*v) for v in via], **kw}
     return [
         w("w_bat_sw", "battery.jst_rcy", "switch.in", 20, "power", [(-5, gap, 7.2), (-over, gap, 7.4), (-22, 23.5, 9.0)], connector="2 mm bullet"),
-        w("w_sw_rx", "switch.out", "rx.bat", 24, "power", [(-27.5, 29, 8.0), (-28, 23.5, 6.0)], connector="2 mm bullet"),
+        w("w_sw_rx", "switch.out", "rx.bat", 24, "power", [(-29.2, 27.5, 8.2), (-29.2, 22.5, 6.0)], connector="2 mm bullet"),
         w("w_sw_wesc", "switch.out", "wesc.bat", 20, "power",
           [(-21.5, 27, 8.8), (-over, gap, 9.6), (over, gap, 9.6), (24, 21.5, 8.5), (32, 21.8, 6.0)], connector="2 mm bullet"),
-        w("w_rx_l", "rx.m2", "drive_l.terminals", 26, "motor", [(-35, 19.9, 5.5), (-26, 19.9, 8.0), (-21.4, 17.5, 10.5)], connector="2 mm bullet"),
+        w("w_rx_l", "rx.m2", "drive_l.terminals", 26, "motor", [(-35, 19.9, 5.5), (-26, 20.2, 8.0), (-21.4, 19.8, 9.5), (-21.2, 14.5, 11.0)], connector="2 mm bullet"),
         w("w_rx_r", "rx.m1", "drive_r.terminals", 26, "motor",
           [(-38.0, 49, 5.8), (-35, 26, 6.2), (-over - 2, gap, 11.2), (over, gap, 11.2), (21.4, 17.5, 11.2)], connector="2 mm bullet"),
         w("w_rx_wesc", "rx.wpn", "wesc.rx", 30, "signal",

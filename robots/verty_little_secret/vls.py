@@ -80,7 +80,7 @@ RIB_Y, RIB_ANGLE, RIB_L, RIB_H, RIB_T = 47.6, -84.0, 24.5, 5.5, 2.0   # gusset, 
 FOOT = 2.2                                                             # foot fillet along the upright
 PORT_YZ = ((29.8, 21.4), (33.4, 24.4), (37.0, 22.6), (37.6, 19.2), (36.6, ZT - 1), (30.6, ZT - 1))   # phase leads
 PORT_L, PORT_FIL = 4.5, 1.0
-SWITCH_AT = (24.6, 28.7)
+SWITCH_AT = (24.6, 28.0)
 SWITCH_PITCH, SWITCH_BODY, SWITCH_BOSS_R, SWITCH_BOSS_H = 15.0, (6.2, 11.0), 2.2, 6.2
 
 # outer corner block + wheel guard
