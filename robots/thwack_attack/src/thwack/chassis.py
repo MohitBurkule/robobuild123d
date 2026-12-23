@@ -6,6 +6,9 @@ import math
 
 import build123d as bd
 
+from shapely.geometry import Point, box
+from shapely.ops import unary_union
+
 from . import params as P
 from .shapes import blend, rod_x, rod_z, rounded, slab_x, solid, span
 
@@ -73,10 +76,22 @@ def _switch_blocks():
 
 
 def _room(x, blocks):
-    room = span(x, (P.IN_REAR, P.IN_FRONT), (P.Z_FLOOR, P.Z_DECK + 1))
-    for b in blocks:
-        room = room - span(*b, (0, P.FAR))
-    return [rounded(r, P.ROOT_R, skip_top=True) for r in room.solids()]
+    """Cutters for the open space between the blocks: upright corners rounded in plan, then the floor edge."""
+    plan = box(x[0], P.IN_REAR, x[1], P.IN_FRONT) - unary_union([box(bx[0], by[0], bx[1], by[1]) for bx, by in blocks])
+    plan = plan.buffer(-P.ROOT_R, join_style="mitre").buffer(P.ROOT_R, join_style="mitre")       # slits no tool fits stay solid
+    wire = lambda ring: bd.Wire.make_polygon([bd.Vector(*q, P.Z_FLOOR) for q in ring.simplify(0).coords[:-1]], close=True)  # noqa: E731
+    out = []
+    for g in getattr(plan, "geoms", [plan]):
+        f = bd.Face(wire(g.exterior), [wire(h) for h in g.interiors])
+        inside = [v for v in f.vertices() if _corner_share(g, v) < 0.5]
+        out.append(rounded(bd.Solid.extrude(f.fillet_2d(P.ROOT_R, inside), bd.Vector(0, 0, P.Z_DECK + 1 - P.Z_FLOOR)), P.ROOT_R, floor_only=True))
+    return out
+
+
+def _corner_share(plan, v):
+    """Share of a small circle round a vertex that lies in the plan: under a half at a corner the tool must round."""
+    probe = Point(v.X, v.Y).buffer(P.RUN)
+    return plan.intersection(probe).area / probe.area
 
 
 def _mount_block():
@@ -99,20 +114,20 @@ def build_tub():
     # arm channel, open at the back, and the gear pit
     over = (P.Z_FLOOR, P.FAR)
     pit = span((P.CHEEK_L_X[1], P.CHEEK_R_X[0]), (P.CHEEK_Y0 - 1, P.PIT_Y1), over) + span((P.CHEEK_L_X[1], P.CHEEK_R_X[1]), (P.CHEEK_R_Y1, P.PIT_Y1), over)
-    tub = tub - rounded(solid(span(P.CHANNEL_X, (-P.FAR, P.CHEEK_Y0), over) + pit), P.ROOT_R, skip_top=True)
+    tunnel = span((P.CHEEK_L_X[0], P.CHEEK_R_X[1]), (P.WINDOW_Y[0] - P.WALL, P.WINDOW_Y[1] + P.WALL), (0, P.WINDOW_Z[1] + P.WALL))      # covers the wires
+    tub = tub - rounded(solid(span(P.CHANNEL_X, (-P.FAR, P.CHEEK_Y0), over) + pit - tunnel), P.ROOT_R, skip_top=True)
     for s in P.SIDES:
         for c in _drive_pocket(s):
             tub = tub - c
-        tub = tub + rod_x(P.AXLE_BOSS_R, s * P.AXLE_IN, s * P.HALF_W, P.FRONT_Y, P.WHEEL_R)
         for y in P.POST_Y:
             tub = tub + rod_x(P.POST_R, s * (P.HALF_W - 1), s * P.POST_X1, y, P.POST_Z)
     for c in _arm_motor_pocket():
         tub = tub - c
     for r in _battery_rails():
         tub = tub + r
-    # lower the fences and switch posts to their working height
-    for x, y in _battery_blocks():
-        tub = tub - span((max(x[0], P.SCREW_BLOCKS_L[0][0][1]), x[1]), (y[0], P.IN_FRONT), (P.BATTERY_FENCE_TOP, P.Z_DECK))
+    # lead window under the pack, switch posts lowered to their working height
+    _, (_, stop) = _battery_blocks()
+    tub = tub - rounded(span(P.BATTERY_WINDOW[0], (stop[0] - P.WALL, stop[1] + P.WALL), P.BATTERY_WINDOW[1]), P.ROOT_R)
     for x, y in _switch_blocks():
         tub = tub - span(x, y, (P.SWITCH_AT[2] + P.SWITCH_EAR_Z - P.SWITCH_EAR_T, P.Z_DECK))
     block = _mount_block()
@@ -145,7 +160,8 @@ def _lid(side):
 def build_lid_l():
     x, y, _ = P.SWITCH_AT
     a, b, h = P.SWITCH_HOLE
-    return solid(_lid(-1) - span((x + a, x + b), (y - h, y + h), (0, P.FAR)))
+    slot = span((x + a, x + b), (y - h, y + h), (0, P.FAR))
+    return solid(_lid(-1) - slot.fillet(P.ROOT_R, slot.edges().filter_by(bd.Axis.Z)))
 
 
 def build_lid_r():
@@ -155,6 +171,11 @@ def build_lid_r():
     y0, y1 = P.FIN_Y
     fin = slab_x([(y0, P.Z_DECK), (y1, P.Z_DECK), (y1, P.Z_TOP + P.FIN_H), (y0 + P.FIN_ROUND, P.Z_TOP + P.FIN_H), (y0, P.Z_TOP + P.FIN_H - P.FIN_ROUND)], x0, x0 + P.FIN_T)
     lid = blend(solid(lid + fin), P.ROOT_R, lambda c: abs(c.X - x0 - P.FIN_T) < P.RUN and abs(c.Z - P.Z_TOP) < P.RUN)
+    sx, sy, sz = P.SHELF_X, P.SHELF_Y, P.SHELF_Z
+    well = rounded(span((sx[0] - P.WALL * 2, x0), (P.LID_NOTCH_R[1], sy[1] + P.WALL * 2), (sz[1], P.Z_TOP + 1)), P.ROOT_R, skip_top=True)
+    lid = solid(lid + (span(sx, sy, (sz[0], P.Z_DECK + P.SEAT_GAP)) - well))
+    lid = blend(lid, P.ROOT_R, lambda c: abs(c.Z - P.Z_DECK) < P.RUN and (abs(c.X - sx[1]) < P.RUN or abs(c.Y - sy[0]) < P.RUN))
+    lid = lid - rod_z(P.LEAD_HOLE[2], *P.LEAD_HOLE[:2], 0, P.Z_DECK)
     for x in P.RIB_X:
         lid = lid + span((x - P.RIB_T / 2, x + P.RIB_T / 2), (ARM_MOTOR_Y[0] + 1, ARM_MOTOR_Y[1] - 1), (P.AM_Z + P.N10_HALF_W + P.RIB_DROP_GAP, P.Z_DECK + P.RUN))
     return solid(lid)
@@ -202,7 +223,7 @@ def build_wedge():
 
 
 def build_fork(side):
-    pts = [*P.FORK_TAIL, (P.BARB_Y, P.FORK_Z1), (P.BARB_Y, P.BARB_Z), (P.FORK_TIP_Y, P.FORK_Z0 + P.SLACK), (P.FORK_TIP_Y - 1, P.FORK_Z0)]
+    pts = [*P.FORK_TAIL, (P.BARB_Y, P.FORK_Z1), (P.BARB_Y, P.BARB_Z), (P.FORK_TIP_Y, P.FORK_Z0 + P.FORK_NOSE), (P.FORK_TIP_Y, P.FORK_Z0)]
     f = slab_x(pts, *P.FORK_X)
     inside = [e for e in f.edges().filter_by(bd.Axis.X) if any(math.dist((e.center().Y, e.center().Z), q) < P.RUN for q in ((P.BARB_Y, P.FORK_Z1), P.FORK_TAIL[-1]))]
     f = f.fillet(P.FORK_R, inside)

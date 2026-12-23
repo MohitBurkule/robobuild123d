@@ -179,8 +179,7 @@
     0,
     0
    ],
-   "parent": "arm",
-   "rotates_with": "fixed"
+   "parent": "arm"
   },
   {
    "id": "pinion",
@@ -366,7 +365,7 @@
     }
    },
    "at": [
-    -1.6,
+    -1.9,
     0,
     0
    ],
@@ -376,6 +375,8 @@
     0
    ],
    "print_orientation": "-x",
+   "min_web_mm": 0.3,
+   "min_web_reason": "same motor bell pattern as the blade; the web between shaft hole and screws is clamped flat on steel",
    "parent": "blade",
    "rotates_with": "blade"
   },
@@ -509,8 +510,8 @@
    ],
    "belt": {
     "pulleys": [
-     "hub_rear_l",
-     "hub_front_l"
+     "pulley_rear_l",
+     "pulley_front_l"
     ],
     "kind": "o_ring",
     "stock": {
@@ -526,7 +527,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -28.500000000000004,
+    -28.7,
     -28.0,
     13.1
    ],
@@ -543,7 +544,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#3a22b0",
-   "label": "Wheel hub with belt pulley",
+   "label": "Wheel hub",
    "shape": {
     "type": "model",
     "file": "src/build_thwack.py",
@@ -562,6 +563,32 @@
     0
    ],
    "print_orientation": "+x"
+  },
+  {
+   "id": "pulley_front_l",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#3a22b0",
+   "label": "Belt pulley with keyed sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_thwack.py",
+    "params": {
+     "part": "pulley_front_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
   },
   {
    "id": "tyre_front_l",
@@ -596,7 +623,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#3a22b0",
-   "label": "Wheel hub with belt pulley",
+   "label": "Wheel hub",
    "shape": {
     "type": "model",
     "file": "src/build_thwack.py",
@@ -615,6 +642,32 @@
     0
    ],
    "print_orientation": "+x"
+  },
+  {
+   "id": "pulley_rear_l",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#3a22b0",
+   "label": "Belt pulley with keyed sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_thwack.py",
+    "params": {
+     "part": "pulley_rear_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
   },
   {
    "id": "tyre_rear_l",
@@ -745,8 +798,8 @@
    ],
    "belt": {
     "pulleys": [
-     "hub_rear_r",
-     "hub_front_r"
+     "pulley_rear_r",
+     "pulley_front_r"
     ],
     "kind": "o_ring",
     "stock": {
@@ -762,7 +815,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    28.500000000000004,
+    28.7,
     -28.0,
     13.1
    ],
@@ -779,7 +832,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#3a22b0",
-   "label": "Wheel hub with belt pulley",
+   "label": "Wheel hub",
    "shape": {
     "type": "model",
     "file": "src/build_thwack.py",
@@ -798,6 +851,32 @@
     0
    ],
    "print_orientation": "-x"
+  },
+  {
+   "id": "pulley_front_r",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#3a22b0",
+   "label": "Belt pulley with keyed sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_thwack.py",
+    "params": {
+     "part": "pulley_front_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
   },
   {
    "id": "tyre_front_r",
@@ -832,7 +911,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#3a22b0",
-   "label": "Wheel hub with belt pulley",
+   "label": "Wheel hub",
    "shape": {
     "type": "model",
     "file": "src/build_thwack.py",
@@ -851,6 +930,32 @@
     0
    ],
    "print_orientation": "-x"
+  },
+  {
+   "id": "pulley_rear_r",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#3a22b0",
+   "label": "Belt pulley with keyed sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_thwack.py",
+    "params": {
+     "part": "pulley_rear_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
   },
   {
    "id": "tyre_rear_r",
@@ -904,7 +1009,7 @@
    "catalog": "lipo_2s_180_turnabot",
    "at": [
     -24.459999999999994,
-    19.259999999999998,
+    19.459999999999994,
     12.650000000000002
    ],
    "rot": [
@@ -975,7 +1080,7 @@
  "fasteners": [
   {
    "id": "f_lid_l1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -36.5,
     34.6,
@@ -993,7 +1098,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1005,14 +1110,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_l2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -36.5,
     0.6,
@@ -1030,7 +1135,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1042,14 +1147,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_l3",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -36.4,
     -18.4,
@@ -1067,7 +1172,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1079,14 +1184,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_l4",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     -10.0,
     -32.4,
@@ -1104,7 +1209,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1116,14 +1221,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_r1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     37.0,
     34.9,
@@ -1141,7 +1246,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1153,14 +1258,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_r2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     36.5,
     0.6,
@@ -1178,7 +1283,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1190,14 +1295,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_r3",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     36.4,
     -18.4,
@@ -1215,7 +1320,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1227,14 +1332,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_lid_r4",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "at": [
     10.2,
     -32.4,
@@ -1252,7 +1357,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1264,14 +1369,14 @@
     "cbore_depth": 0.0,
     "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_side_l1",
-   "designation": "M2x12",
+   "designation": "M2x10",
    "at": [
     -57.2,
     -11.8,
@@ -1289,7 +1394,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 12.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1301,14 +1406,14 @@
     "cbore_depth": 0.0,
     "grip": 4.9,
     "tap_d": 1.6,
-    "thread_depth": 7.6
+    "thread_depth": 5.6
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_side_l2",
-   "designation": "M2x12",
+   "designation": "M2x10",
    "at": [
     -57.2,
     11.8,
@@ -1326,7 +1431,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 12.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1338,7 +1443,7 @@
     "cbore_depth": 0.0,
     "grip": 4.9,
     "tap_d": 1.6,
-    "thread_depth": 7.6
+    "thread_depth": 5.6
    },
    "tool": "hex1.3",
    "removable": true
@@ -1348,8 +1453,8 @@
    "designation": "M2x8",
    "at": [
     -33.2,
-    47.4,
-    5.0
+    46.2,
+    3.9
    ],
    "dir": [
     1.0,
@@ -1385,8 +1490,45 @@
    "designation": "M2x8",
    "at": [
     -33.2,
-    47.4,
-    11.2
+    46.2,
+    12.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_l3",
+   "designation": "M2x8",
+   "at": [
+    -33.2,
+    49.5,
+    8.2
    ],
    "dir": [
     1.0,
@@ -1493,7 +1635,7 @@
   },
   {
    "id": "f_side_r1",
-   "designation": "M2x12",
+   "designation": "M2x10",
    "at": [
     57.2,
     -11.8,
@@ -1511,7 +1653,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 12.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1523,14 +1665,14 @@
     "cbore_depth": 0.0,
     "grip": 4.9,
     "tap_d": 1.6,
-    "thread_depth": 7.6
+    "thread_depth": 5.6
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_side_r2",
-   "designation": "M2x12",
+   "designation": "M2x10",
    "at": [
     57.2,
     11.8,
@@ -1548,7 +1690,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 12.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1560,7 +1702,7 @@
     "cbore_depth": 0.0,
     "grip": 4.9,
     "tap_d": 1.6,
-    "thread_depth": 7.6
+    "thread_depth": 5.6
    },
    "tool": "hex1.3",
    "removable": true
@@ -1570,8 +1712,8 @@
    "designation": "M2x8",
    "at": [
     33.2,
-    47.4,
-    5.0
+    46.2,
+    3.9
    ],
    "dir": [
     -1.0,
@@ -1607,8 +1749,45 @@
    "designation": "M2x8",
    "at": [
     33.2,
-    47.4,
-    11.2
+    46.2,
+    12.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_r3",
+   "designation": "M2x8",
+   "at": [
+    33.2,
+    49.5,
+    8.2
    ],
    "dir": [
     -1.0,
@@ -1821,13 +2000,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
-    "tap_d": 1.6,
-    "thread_depth": 5.5
+    "grip": 1.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1858,13 +2035,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
-    "tap_d": 1.6,
-    "thread_depth": 5.5
+    "grip": 1.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1895,13 +2070,11 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "through",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
-    "tap_d": 1.6,
-    "thread_depth": 5.5
+    "grip": 1.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -2050,7 +2223,7 @@
    "id": "f_bell_1",
    "designation": "M2x6",
    "at": [
-    -13.23,
+    -13.53,
     30.3678,
     116.9678
    ],
@@ -2077,7 +2250,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.6
+    "grip": 3.9
    },
    "tool": "hex1.3",
    "removable": true
@@ -2086,7 +2259,7 @@
    "id": "f_bell_2",
    "designation": "M2x6",
    "at": [
-    -13.23,
+    -13.53,
     26.8322,
     113.4322
    ],
@@ -2113,7 +2286,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.6
+    "grip": 3.9
    },
    "tool": "hex1.3",
    "removable": true
@@ -2311,17 +2484,17 @@
    "reason": "gearmotor drops into a snug cradle and is clamped down by the lid"
   },
   {
-   "a": "hub_rear_l",
+   "a": "pulley_rear_l",
    "b": "motor_l",
    "method": "press_fit",
    "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque",
    "interference_mm": 0.1
   },
   {
-   "a": "hub_front_l",
+   "a": "pulley_front_l",
    "b": "axle_l",
    "method": "shaft",
-   "reason": "front hub turns on its headed axle, driven by the belt"
+   "reason": "front pulley turns on its headed axle, driven by the belt"
   },
   {
    "a": "axle_l",
@@ -2332,15 +2505,15 @@
   },
   {
    "a": "belt_l",
-   "b": "hub_rear_l",
+   "b": "pulley_rear_l",
    "method": "interlock",
-   "reason": "stretched O-ring sits in the hub groove; its tension and the flanks keep it on"
+   "reason": "stretched O-ring sits in the pulley groove; its tension and the flanks keep it on"
   },
   {
    "a": "belt_l",
-   "b": "hub_front_l",
+   "b": "pulley_front_l",
    "method": "interlock",
-   "reason": "stretched O-ring sits in the hub groove and drives the front wheel"
+   "reason": "stretched O-ring sits in the pulley groove and drives the front wheel"
   },
   {
    "a": "tyre_front_l",
@@ -2354,6 +2527,20 @@
    "b": "hub_rear_l",
    "method": "press_fit",
    "reason": "TPU tyre stretched over the hub rim",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_front_l",
+   "b": "pulley_front_l",
+   "method": "press_fit",
+   "reason": "hub pressed on the pulley sleeve; its two flats carry the drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "pulley_rear_l",
+   "method": "press_fit",
+   "reason": "hub pressed on the pulley sleeve; its two flats carry the drive torque",
    "interference_mm": 0.1
   },
   {
@@ -2375,17 +2562,17 @@
    "reason": "gearmotor drops into a snug cradle and is clamped down by the lid"
   },
   {
-   "a": "hub_rear_r",
+   "a": "pulley_rear_r",
    "b": "motor_r",
    "method": "press_fit",
    "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque",
    "interference_mm": 0.1
   },
   {
-   "a": "hub_front_r",
+   "a": "pulley_front_r",
    "b": "axle_r",
    "method": "shaft",
-   "reason": "front hub turns on its headed axle, driven by the belt"
+   "reason": "front pulley turns on its headed axle, driven by the belt"
   },
   {
    "a": "axle_r",
@@ -2396,15 +2583,15 @@
   },
   {
    "a": "belt_r",
-   "b": "hub_rear_r",
+   "b": "pulley_rear_r",
    "method": "interlock",
-   "reason": "stretched O-ring sits in the hub groove; its tension and the flanks keep it on"
+   "reason": "stretched O-ring sits in the pulley groove; its tension and the flanks keep it on"
   },
   {
    "a": "belt_r",
-   "b": "hub_front_r",
+   "b": "pulley_front_r",
    "method": "interlock",
-   "reason": "stretched O-ring sits in the hub groove and drives the front wheel"
+   "reason": "stretched O-ring sits in the pulley groove and drives the front wheel"
   },
   {
    "a": "tyre_front_r",
@@ -2418,6 +2605,20 @@
    "b": "hub_rear_r",
    "method": "press_fit",
    "reason": "TPU tyre stretched over the hub rim",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_front_r",
+   "b": "pulley_front_r",
+   "method": "press_fit",
+   "reason": "hub pressed on the pulley sleeve; its two flats carry the drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "pulley_rear_r",
+   "method": "press_fit",
+   "reason": "hub pressed on the pulley sleeve; its two flats carry the drive torque",
    "interference_mm": 0.1
   }
  ],
@@ -2440,6 +2641,25 @@
     -12.29135875320544,
     13.15
    ]
+  },
+  {
+   "parts": [
+    "arm_motor",
+    "pinion"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "pinion",
+   "b": "arm_motor",
+   "max_depth_mm": 0.3,
+   "reason": "the D-shaft turns with the pinion; the catalogue draws shaft and gearbox as one still body"
   }
  ],
  "electronics": {

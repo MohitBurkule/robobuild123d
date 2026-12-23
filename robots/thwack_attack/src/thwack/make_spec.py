@@ -22,6 +22,7 @@ for _s, _v in SIDE.items():
     BUILDERS[f"belt_{_s}"] = lambda v=_v: drive.build_belt(v)
     BUILDERS[f"axle_{_s}"] = lambda v=_v: drive.build_axle(v)
     for _e, _f in (("front", True), ("rear", False)):
+        BUILDERS[f"pulley_{_e}_{_s}"] = lambda v=_v, f=_f: drive.build_pulley(f, v)
         BUILDERS[f"hub_{_e}_{_s}"] = lambda v=_v, f=_f: drive.build_hub(f, v)
         BUILDERS[f"tyre_{_e}_{_s}"] = lambda v=_v, f=_f: drive.build_tyre(f, v)
 
@@ -52,7 +53,7 @@ def _weapon_parts():
         _made("arm", "structure", "nylon", "fdm", P.BLACK, "Swinging arm with its gear sector", print_orientation="+x",
               weapon={"kind": "axe", "motor": "arm_motor", "reduction": P.ARM_TEETH / P.PINION_TEETH},
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.STRIKE, "max": P.STOW, "default": 0}),
-        _made("hammer", "structure", "titanium", "laser", P.STEEL, "Hammer plate: spike and motor mount", parent="arm", rotates_with="fixed"),
+        _made("hammer", "structure", "titanium", "laser", P.STEEL, "Hammer plate: spike and motor mount", parent="arm"),
         _made("pinion", "other", "nylon", "fdm", P.BLACK, "Arm pinion", print_orientation="-x",
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.AM_Y, P.AM_Z], "min": -P.STOW * P.ARM_TEETH / P.PINION_TEETH,
                      "max": P.STRIKE * P.ARM_TEETH / P.PINION_TEETH, "default": 0}),
@@ -66,7 +67,8 @@ def _weapon_parts():
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.BLADE_X0, hy, hz], "min": 0, "max": 360, "default": 0}),
         {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", **spin, "at": [P.WM_X - P.BLADE_X0, 0, 0],
          "rot": [180, 0, 180], "exposed": True, "exposed_reason": "outrunner bell drives the blade directly"},
-        _made("cap", "other", "nylon", "fdm", P.BLACK, "Four-eared blade cap", print_orientation="-x", at=[-P.CAP_T, 0, 0], **spin),
+        _made("cap", "other", "nylon", "fdm", P.BLACK, "Four-eared blade cap", print_orientation="-x", at=[-P.CAP_T, 0, 0], min_web_mm=0.3,
+              min_web_reason="same motor bell pattern as the blade; the web between shaft hole and screws is clamped flat on steel", **spin),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="hammer", tethered=True),
     ]
     return parts
@@ -85,13 +87,14 @@ def _parts():
             _made(f"fork_{s}", "fork", "titanium", "laser", P.STEEL, "Barbed fork, 2 mm titanium on edge"),
             _made(f"axle_{s}", "shaft", "steel", "turned", P.STEEL, "Headed front axle"),
             _made(f"belt_{s}", "belt", "rubber", "cots", P.BLACK, "O-ring, rear wheel to front wheel",
-                  belt={"pulleys": [f"hub_rear_{s}", f"hub_front_{s}"], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
+                  belt={"pulleys": [f"pulley_rear_{s}", f"pulley_front_{s}"], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
                         "length_mm": round(3.14159 * P.BELT_ID, 1), "width_mm": P.BELT_CS}),
             {"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R],
              "rot": [90, 0, 0] if v > 0 else [-90, 0, 180], "retained": "pocket"},
         ]
         for e in ("front", "rear"):
-            parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.PURPLE, "Wheel hub with belt pulley", print_orientation="-x" if v > 0 else "+x"))
+            parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.PURPLE, "Wheel hub", print_orientation="-x" if v > 0 else "+x"))
+            parts.append(_made(f"pulley_{e}_{s}", "pulley", "nylon", "fdm", P.PURPLE, "Belt pulley with keyed sleeve", print_orientation="+x" if v > 0 else "-x"))
             parts.append(_made(f"tyre_{e}_{s}", "wheel", "tpu", "fdm", P.TYRE, "Ribbed tyre", tyre_of=f"hub_{e}_{s}", print_orientation="+x"))
     parts += [
         {"id": "arm_motor", "kind": "motor", "catalog": "n10_300rpm_6v", "at": [P.AM_X, P.AM_Y, P.AM_Z], "rot": [0, 0, 180], "retained": "pocket", "drives_weapon": "arm",
@@ -129,28 +132,29 @@ def _connections():
         c += [(f"side_{s}", "tub", "screw", "two M2 screws pull the plate's pegs onto the tub's posts"),
               (f"fork_{s}", "tub", "screw", "two M2 screws clamp the fork tail flat on the side of its mount block"),
               (f"motor_{s}", "tub", "interlock", "gearmotor drops into a snug cradle and is clamped down by the lid"),
-              (f"hub_rear_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque"),
-              (f"hub_front_{s}", f"axle_{s}", "shaft", "front hub turns on its headed axle, driven by the belt"),
+              (f"pulley_rear_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque"),
+              (f"pulley_front_{s}", f"axle_{s}", "shaft", "front pulley turns on its headed axle, driven by the belt"),
               (f"axle_{s}", "tub", "press_fit", "3 mm shank pressed 6 mm deep into a printed wall boss"),
-              (f"belt_{s}", f"hub_rear_{s}", "interlock", "stretched O-ring sits in the hub groove; its tension and the flanks keep it on"),
-              (f"belt_{s}", f"hub_front_{s}", "interlock", "stretched O-ring sits in the hub groove and drives the front wheel")]
+              (f"belt_{s}", f"pulley_rear_{s}", "interlock", "stretched O-ring sits in the pulley groove; its tension and the flanks keep it on"),
+              (f"belt_{s}", f"pulley_front_{s}", "interlock", "stretched O-ring sits in the pulley groove and drives the front wheel")]
         c += [(f"tyre_{e}_{s}", f"hub_{e}_{s}", "press_fit", "TPU tyre stretched over the hub rim") for e in ("front", "rear")]
-    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": 0.1 if a.startswith(("hub", "tyre", "pinion")) else 0.05} if m == "press_fit" else {})}
+        c += [(f"hub_{e}_{s}", f"pulley_{e}_{s}", "press_fit", "hub pressed on the pulley sleeve; its two flats carry the drive torque") for e in ("front", "rear")]
+    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": 0.1 if a.startswith(("hub", "pulley", "tyre", "pinion")) else 0.05} if m == "press_fit" else {})}
             for a, b, m, why in c]
 
 
 def _wires():
-    def w(wid, a, b, kind, awg, slack=8, **kw):
+    def w(wid, a, b, kind, awg, slack=P.LEAD_SLACK, **kw):
         return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
     return [
-        w("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 22),
-        w("w_sw_rx", "switch.out", "rx.bat", "power", 22),
-        w("w_sw_wesc", "switch.out", "wesc.bat", "power", 22),
-        w("w_ml", "rx.m2", "motor_l.terminals", "motor", 26),
-        w("w_mr", "rx.m1", "motor_r.terminals", "motor", 26),
-        w("w_arm", "rx.wpn", "arm_motor.terminals", "motor", 26),
-        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", 28),
-        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", 26, 40, external=True,
+        w("w_bat_sw", "battery.jst_rcy", "switch.in", "power", P.AWG_POWER),
+        w("w_sw_rx", "switch.out", "rx.bat", "power", P.AWG_POWER),
+        w("w_sw_wesc", "switch.out", "wesc.bat", "power", P.AWG_POWER),
+        w("w_ml", "rx.m2", "motor_l.terminals", "motor", P.AWG_MOTOR),
+        w("w_mr", "rx.m1", "motor_r.terminals", "motor", P.AWG_MOTOR),
+        w("w_arm", "rx.wpn", "arm_motor.terminals", "motor", P.AWG_MOTOR),
+        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", P.AWG_SIGNAL),
+        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", P.AWG_MOTOR, P.SWING_SLACK, external=True,
           rotor_ok="phase leads are taped along the arm and swing with it; the loop at the tower takes up the swing",
           exposed_reason="phase leads run up the outside of the arm to the bare motor, as on the real robot"),
     ]
@@ -164,7 +168,8 @@ def make_spec():
         "name": "thwack_attack", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": MODEL,
         "parts": _parts(), "fasteners": fasteners.records(), "wires": _wires(), "connections": _connections(),
         "gears": [{"a": "pinion", "b": "arm", "teeth_a": P.PINION_TEETH, "teeth_b": P.ARM_TEETH, "module": P.GEAR_M}],
-        "teardown": [{"parts": ["arm"], "dir": [0, P.PIVOT_Y - P.AM_Y, P.PIVOT_Z - P.AM_Z]}],
+        "teardown": [{"parts": ["arm"], "dir": [0, P.PIVOT_Y - P.AM_Y, P.PIVOT_Z - P.AM_Z]}, {"parts": ["arm_motor", "pinion"], "dir": [0, 0, 1]}],
+        "allow_overlap": [{"a": "pinion", "b": "arm_motor", "max_depth_mm": 0.3, "reason": "the D-shaft turns with the pinion; the catalogue draws shaft and gearbox as one still body"}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": f"reference/thwack_attack.{k}.webp", "mask": f"reference/thwack_attack.{k}_mask.png", "view": v, "approximate": True} for k, v in PHOTOS.items()],
         "reference_copy": {"robot": "Thwack Attack", "source": "AWS wiki photos aws74, aws76, aws77"},

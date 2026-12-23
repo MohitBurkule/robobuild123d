@@ -7,7 +7,6 @@ import math
 import build123d as bd
 import numpy as np
 from scipy.spatial import ConvexHull, HalfspaceIntersection
-from shapely.geometry import Point, Polygon
 
 
 def span(x, y, z):
@@ -60,9 +59,11 @@ def gear_x(x0, x1, y, z, teeth, m, phase_deg, bore=0.0, sector=None, root_r=None
         fan = [(y, z)] + [at(2 * ra, a0 + (a1 - a0) * i / FAN_STEPS) for i in range(FAN_STEPS + 1)]
         g = g & slab_x(fan, x0, x1)
         # rim under the teeth and the disc it grows from, their two inside corners rounded in plan
-        rim = Polygon(fan) & Point(y, z).buffer(rf + PROBE_R * 2)
-        outline = (rim | Point(y, z).buffer(root_r)).buffer(ROOT_BLEND).buffer(-ROOT_BLEND).simplify(PROBE_R / 2)
-        g = g + slab_x(list(outline.exterior.coords)[:-1], blank[0] if blank else x0, x1)
+        b0 = blank[0] if blank else x0
+        rim = solid((rod_x(rf + PROBE_R * 2, b0, x1, y, z) & slab_x(fan, b0, x1)) + rod_x(root_r, b0, x1, y, z))
+        ends = [at(root_r, a) for a in (a0, a1)]
+        rim = rim.fillet(ROOT_BLEND, [e for e in rim.edges() if min(math.dist((e.center().Y, e.center().Z), q) for q in ends) < PROBE_R])
+        g = g + rim
     if bore:
         g = g - rod_x(bore, x0 - 1, x1 + 1, y, z)
     return solid(g)
@@ -129,10 +130,11 @@ def blend(part, radius, where):
             return part
 
 
-def rounded(solid, radius, skip_top=False):
+def rounded(solid, radius, skip_top=False, floor_only=False):
     """A cutter with all its edges rounded, so the pocket it leaves has no sharp inside corner."""
     top = solid.bounding_box().max.Z
-    edges = [e for e in solid.edges() if not (skip_top and min(v.Z for v in e.vertices()) > top - PROBE_R)]
+    low = solid.bounding_box().min.Z
+    edges = [e for e in solid.edges() if (not floor_only or max(v.Z for v in e.vertices()) < low + PROBE_R) and not (skip_top and min(v.Z for v in e.vertices()) > top - PROBE_R)]
     try:
         return solid.fillet(radius, edges)
     except ValueError:                       # one awkward edge spoils the set: round the ones that work
