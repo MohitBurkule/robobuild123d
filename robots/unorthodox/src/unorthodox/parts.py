@@ -60,54 +60,6 @@ def hull(points):
     return bd.Solid(bd.Shell(faces))
 
 
-def concave(solid, near, dist, eps=0.02):
-    """Straight inside edges of a solid that pass within `dist` of a point."""
-    target = bd.Vertex(*near)
-    owner = {}
-    for f in solid.faces():
-        if f.distance_to(target) > dist:
-            continue
-        for e in f.edges():
-            if e.geom_type != bd.GeomType.LINE or e.distance_to(target) > dist:
-                continue
-            key = tuple(round(c, 3) for c in (*(e @ 0.5), e.length))
-            owner.setdefault(key, (e, []))[1].append(f)
-    out = []
-    for e, faces in owner.values():
-        if len(faces) != 2:
-            continue
-        p = e @ 0.5
-        n1, n2 = (f.normal_at(p) for f in faces)
-        if abs(n1.dot(n2)) < math.cos(math.radians(15)) and solid.is_inside(p + n1 * eps - n2 * eps / 3):
-            out.append(e)
-    return out
-
-
-def blend(part, near, r=P.BLEND, dist=6.0):
-    """Fillet the straight inside edges within `dist` of each load point; edges the kernel refuses stay sharp."""
-    solid = part.clean().solids()[0]
-
-    def attempt(body, edges):
-        try:
-            new = body.fillet(r, edges)
-        except (ValueError, RuntimeError, AssertionError):
-            return None
-        return new.solids()[0] if new.is_valid and len(new.solids()) == 1 else None
-
-    def close(body, p):
-        return [e for e in concave(body, p, dist) if e.length > r]
-    for p in near:
-        found = close(solid, p)
-        new = attempt(solid, found) if found else None
-        if new:
-            solid = new
-            continue
-        for mid in [e @ 0.5 for e in found]:
-            again = [e for e in close(solid, p) if (e @ 0.5 - mid).length < r]
-            solid = (attempt(solid, again) if again else None) or solid
-    return solid
-
-
 # ------------------------------------------------------------------------------------------------ tub
 def body_hull(inset=0.0, z0=P.BELLY_Z, z1=P.LID_Z0):
     """Body outline: a little narrower at the back, rear wall sloping out to the floor."""
@@ -120,6 +72,23 @@ def body_hull(inset=0.0, z0=P.BELLY_Z, z1=P.LID_Z0):
 
 def lid_screws():
     return [(s * x, y) for s in (1, -1) for x, y in (P.LID_SCREW_F, P.LID_SCREW_R)]
+
+
+def lid_column(x, y, front):
+    """Screw column that flares into the walls, so no sharp inside corner lies near the thread; hangs from the wall on a 45 degree foot."""
+    reach, z0 = P.LID_SCREW_L + P.RUN, P.LID_Z0 - P.LID_SCREW_L - P.RUN
+    if front:
+        wall = [(P.FRONT_HW, y - P.COL_FLARE), (P.FRONT_HW, P.FRONT_Y), (x - P.COL_FLARE / 2, P.FRONT_Y)]
+    else:
+        wall = [(x - P.COL_FLARE, P.REAR_TOP_Y), (x + P.COL_FLARE, P.REAR_TOP_Y)]
+    ring = (bd.Pos(x, y) * bd.Circle(P.COL_R)).edges()
+    plan = bd.make_hull(ring + bd.Polyline(*wall, close=len(wall) > 2).edges())
+    col = bd.Pos(0, 0, z0 - reach) * bd.extrude(plan, P.LID_Z0 - z0 + reach)
+    # underside slopes back to the wall
+    d = (1, 1) if front else (0, -1)
+    n = bd.Vector(-d[0], -d[1], -1).normalized()
+    foot = bd.Plane(origin=(x - d[0] * P.COL_R, y - d[1] * P.COL_R, z0), z_dir=n)
+    return bd.split(col, foot, keep=bd.Keep.BOTTOM)
 
 
 def post(x0, x1, y0, y1, z1):
@@ -150,6 +119,7 @@ def servo_seat():
     out = post(x0, x1, y - P.RIB, y, P.SERVO_TOP + P.FIT + P.LIP)
     out += span(x0, x1, y - P.EPS, P.SERVO_Y0 + P.LIP_REACH, P.SERVO_TOP + P.FIT, P.SERVO_TOP + P.FIT + P.LIP)
     out += post(x0, x1, y - P.EPS, P.SERVO_Y0 + P.RIB, P.SERVO_Z0)
+    out -= span(x0 + P.COL_R, x1 - P.COL_R, y - 2 * P.RIB, y + P.EPS / 5, P.SERVO_Z0 + P.RUN, P.SERVO_TOP - 2 * P.RIB)
     edge = P.SERVO_FACE_X - P.FIT
     out += post(edge - P.RIB, edge, P.ESC_Y - P.BAT_H / 2, P.ESC_Y + P.BAT_H / 2, P.ARM_LOW_Z - P.RUN)
     out += post(edge - P.EPS, edge + P.RIB, P.ESC_Y - P.BAT_H / 2, P.ESC_Y + P.BAT_H / 2, P.SERVO_Z0)
@@ -177,6 +147,7 @@ def switch_posts():
     for s in (1, -1):
         end = y + s * (P.SW_L / 2 + P.FIT)
         p = post(x - P.SW_W / 2, P.FRONT_HW - P.WALL, y + s * (P.SW_BODY_L / 2 + P.POCKET), end, P.SW_SEAT)
+        p -= span(0, P.FRONT_HW, y - P.SW_L, y + P.SW_L, 0, P.SW_SEAT - P.SWITCH_SCREW_L - P.RUN)
         out = out + p if out else p
     return out
 
@@ -184,7 +155,7 @@ def switch_posts():
 def fender():
     """Right fender: flared skirt over the scoop's bottom corner plus the long strip that runs out to the rear corner."""
     (fx, fy), (rx, ry), (nx, ny, nz) = P.FENDER_LOW_F, P.FENDER_LOW_R, P.FENDER_NOTCH
-    z0, top = P.WEB_Z0 + P.EPS, P.LID_Z0
+    top = P.LID_Z0
 
     def wall_x(y, inset=0.0):
         t = (P.FRONT_Y - y) / (P.FRONT_Y - P.REAR_TOP_Y)
@@ -193,18 +164,19 @@ def fender():
     def skirt(d):
         """The flared block, its outer face moved in by d."""
         front = P.FRONT_Y - d
-        return hull([(wall_x(front, 1) - 0, front, z0 - d), (wall_x(front, 1), front, top - d / 2), (wall_x(front) - d, front, top - d / 2),
-                     (wall_x(ny, 1), ny + d, z0 - d), (wall_x(ny, 1), ny + d, top - d / 2), (wall_x(ny) - d, ny + d, top - d / 2),
-                     (nx - d, ny + d, nz), (rx - d, ry + d, z0 - d), (fx - d, fy - d, z0 - d)])
+        z0 = P.WEB_Z0 + P.EPS - 2 * d
+        return hull([(wall_x(front, 1), front, z0), (wall_x(front, 1), front, top - d), (wall_x(front) - d, front, top - d),
+                     (wall_x(ny, 1), ny + d, z0), (wall_x(ny, 1), ny + d, top - d), (wall_x(ny) - d, ny + d, top - d),
+                     (nx - d, ny + d, nz), (rx - d, ry + d, z0), (fx - d, fy - d, z0)])
     out = skirt(0) - skirt(P.WALL)
     strip = hull([(wall_x(ny, 1), ny, top), (wall_x(ny), ny, top), (nx, ny, nz), (wall_x(ny, 1), ny, nz - (nx - wall_x(ny, 1))),
                   (P.REAR_HW + P.EPS / 10, P.REAR_TOP_Y + P.WALL, top), (P.REAR_HW - 1, P.REAR_TOP_Y + P.WALL, top),
                   (P.REAR_HW - 1, P.REAR_TOP_Y + P.WALL, top - P.WALL)])
-    return out + strip
+    return (out + strip) - body_hull(P.WALL / 2, 0, top + P.EPS)
 
 
-def tub():
-    """Printed tub: floor, walls, drive bays, servo seat, trays, screw columns, fenders."""
+def tub_body():
+    """Tub before its inside corners are rounded and its screw pilots are cut."""
     shell = body_hull() - body_hull(P.WALL, P.DECK_Z, P.LID_Z0 + P.EPS)
     out = shell + both(fender())
     # the front is low between the arms, where the photo looks down on the battery
@@ -213,13 +185,7 @@ def tub():
     out += tray(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.BAT_Z - P.BAT_H / 2, P.BAT_Z)
     out += tray(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_Z - P.ESC_H / 2, P.ESC_Z)
     inside = body_hull(P.WALL / 2, P.DECK_Z - P.EPS, P.LID_Z0)
-    cols = None
-    for x, y in lid_screws():
-        rear = y < P.AXLE_Y
-        c = rod_z(P.COL_R, P.DECK_Z - P.EPS, P.LID_Z0, x, y)
-        c += span(x - P.RUN, x + P.RUN, y, P.REAR_LOW_Y, P.DECK_Z - P.EPS, P.LID_Z0) if rear else \
-            span(x, math.copysign(P.FRONT_HW, x), y - P.RUN, y + P.RUN, P.DECK_Z - P.EPS, P.LID_Z0)
-        cols = cols + c if cols else c
+    cols = both(lid_column(*P.LID_SCREW_F, front=True) + lid_column(*P.LID_SCREW_R, front=False))
     for x, y in P.FOOT_SCREWS:
         cols += rod_z(P.COL_R, P.DECK_Z - P.EPS, P.FOOT_Z0, x, y)
     out += cols & inside
@@ -227,10 +193,13 @@ def tub():
     out -= both(span(P.WELL_X0, P.WELL_X1, P.AXLE_Y - P.WELL_HY, P.AXLE_Y + P.WELL_HY, 0, P.DECK_Z))
     slot = span(P.MOTOR_FACE_X, P.WELL_X0 + P.EPS, P.AXLE_Y - P.SHAFT_SLOT / 2, P.AXLE_Y + P.SHAFT_SLOT / 2, P.AXLE_Z, P.LID_Z0)
     out -= both(slot + rod_x(P.SHAFT_SLOT / 2, P.MOTOR_FACE_X, P.WELL_X0 + P.EPS, P.AXLE_Y, P.AXLE_Z))
+    return one(out)
+
+
+def tub():
+    """Printed tub: floor, walls, drive bays, servo seat, trays, screw columns, fenders."""
+    out = tub_body()
     sx, sy = P.SWITCH_XY
-    loads = [(*c, P.LID_Z0 - 2) for c in lid_screws()] + [(x, y, P.FOOT_Z0 - 2) for x, y in P.FOOT_SCREWS]
-    loads += [(sx, sy + s * P.SW_HOLE, P.SW_SEAT - 2) for s in (1, -1)]
-    out = blend(one(out), loads)
     for x, y in lid_screws():
         out -= rod_z(P.M2_TAP / 2, P.LID_Z0 - P.LID_SCREW_L, P.LID_Z0 + P.EPS, x, y)
     for x, y in P.FOOT_SCREWS:
@@ -265,22 +234,22 @@ def bracket():
     out = span(x0, x1, y0, P.BOX_Y1, P.FOOT_Z0, top)
     out += span(x0, x1, P.SERVO_Y1 - P.LIP_REACH, P.BOX_Y1, P.SERVO_TOP + P.FIT, top)
     out += span(x1 - P.EPS, P.BRACKET_X1, y0, P.BOX_Y1, P.FOOT_Z0, P.PIVOT_Z)
-    ax, ay = P.FOOT_SCREWS[1]
-    out += span(-ax - P.FOOT_HY, ax + P.FOOT_HY, y0, ay + P.FOOT_HY, P.FOOT_Z0, P.FOOT_Z0 + P.FOOT_T)
+    (left, ay), (right, _), (fx, fy) = P.FOOT_SCREWS
+    out += span(left - P.FOOT_HY, right + P.FOOT_HY, y0, ay + P.FOOT_HY, P.FOOT_Z0, P.FOOT_Z0 + P.FOOT_T)
     # side wall: straight along the case, round over the pivot
     zt = P.PIVOT_Z + P.ARM_R
     side = polygon((P.PIVOT_Y, P.SERVO_Z0), (P.BOX_Y1, P.SERVO_Z0), (P.BOX_Y1, P.PIVOT_Z), (P.PIVOT_Y, zt))
-    side += bd.Pos(P.PIVOT_Y, P.PIVOT_Z) * bd.Circle(P.ARM_R)
+    out += rod_x(P.ARM_R, P.BRACKET_X0, P.BRACKET_X1, P.PIVOT_Y, P.PIVOT_Z)
     side += polygon((P.SERVO_Y0, P.SERVO_Z0), (P.PIVOT_Y, P.SERVO_Z0), (P.PIVOT_Y, P.PIVOT_Z), (P.SERVO_Y0, P.PIVOT_Z))
     out += along_x(side, P.BRACKET_X0, P.BRACKET_X1)
-    fx, fy = P.FOOT_SCREWS[2]
+    window = polygon((fy + P.FOOT_HY, P.SERVO_Z0 + 2 * P.FOOT_T), (P.SERVO_Y1 - P.FOOT_HY, P.SERVO_Z0 + 2 * P.FOOT_T),
+                     (P.SERVO_Y1 - P.FOOT_HY, P.PIVOT_Z - P.FOOT_T), (fy + P.FOOT_HY, P.PIVOT_Z + P.RUN))
+    out -= along_x(bd.offset(window, -P.RUN / 2), P.BRACKET_X0 - P.EPS, P.BRACKET_X1 + P.EPS)
     out += span(P.BRACKET_X0, fx + P.FOOT_HY - P.FIT, fy - P.FOOT_HY, fy + P.FOOT_HY, P.FOOT_Z0, P.FOOT_Z0 + P.FOOT_T)
     out -= span(P.BRACKET_X0 - 2 * P.EPS, P.BRACKET_X0, fy - 2 * P.FOOT_HY, fy + 2 * P.FOOT_HY, 0, top)
-    loads = [(x, y, P.FOOT_Z0) for x, y in P.FOOT_SCREWS]
-    out = blend(one(out), loads, dist=7.0)
     out += rod_x(P.PIVOT_BOSS_R, P.BRACKET_X1 - P.EPS, P.ARM_R_X1 - P.ARM_LIP - P.FIT, P.PIVOT_Y, P.PIVOT_Z)
     out += rod_x(P.PIVOT_BOSS_R + P.RUN, P.BRACKET_X1 - P.EPS, P.ARM_R_X0 - P.FIT, P.PIVOT_Y, P.PIVOT_Z)
-    out -= rod_x(P.M3_TAP / 2, 0, P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z)
+    out -= rod_x(P.M2_TAP / 2, 0, P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z)
     for x, y in P.FOOT_SCREWS:
         out -= rod_z(P.M2_CLEAR / 2, 0, P.FOOT_Z0 + P.FOOT_T + P.EPS, x, y)
     return one(out)
@@ -324,24 +293,23 @@ def scoop_outline(inset=0.0):
     return plan & front
 
 
-def arm_section(y0, round_end):
+def arm_section(y0):
     """Side view (y, z) of an arm: top edge falling to the front, foot running down behind the scoop face."""
-    z = P.ARM_TOP_Z
-    face = polygon((y0, P.ARM_LOW_Z), (y0, z), (P.PIVOT_Y / 2, z), (P.ARM_KNEE_Y, P.PIVOT_Z + P.ARM_R * 0.6),
-                   (P.ARM_FRONT_Y, P.PIVOT_Z + P.RUN), (P.ARM_FRONT_Y, P.RIM_Z), (P.RIM_Y + P.RUN, P.ARM_FOOT_Z), (P.ARM_FRONT_Y - 2 * P.RUN, P.ARM_FOOT_Z),
+    top, (rib_y0, rib_y1, rib_z) = P.ARM_TOP_Z, P.ARM_RIB
+    return polygon((y0, P.ARM_LOW_Z), (y0, top), (P.ARM_L_Y0 + P.RUN, top), (P.ARM_KNEE_Y, P.PIVOT_Z + P.ARM_R * 0.6),
+                   (P.ARM_FRONT_Y, P.PIVOT_Z + P.RUN), (P.ARM_FRONT_Y, P.RIM_Z - P.FIT), (P.RIM_Y - P.FIT, P.RIM_Z - P.FIT),
+                   (rib_y1, rib_z), (rib_y0, rib_z), (P.ARM_FRONT_Y, P.ARM_FOOT_Z - 2 * P.RUN), (P.ARM_FRONT_Y - 2 * P.RUN, P.ARM_FOOT_Z),
                    (P.ARM_KNEE_Y, P.ARM_LOW_Z))
-    return face + bd.Pos(P.PIVOT_Y, P.PIVOT_Z) * bd.Circle(P.ARM_R) if round_end else face
 
 
 def arms():
-    top_y = P.PIVOT_Y
-    right = along_x(arm_section(top_y, True), P.ARM_R_X0, P.ARM_R_X1)
-    left = along_x(arm_section(P.ARM_L_Y0, False), P.ARM_L_X0, P.ARM_L_X1)
+    right = along_x(arm_section(P.PIVOT_Y), P.ARM_R_X0, P.ARM_R_X1)
+    right += rod_x(P.ARM_R, P.ARM_R_X0, P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z)
+    left = along_x(arm_section(P.ARM_L_Y0), P.ARM_L_X0, P.ARM_L_X1)
     # front flange each side of the arm, as on the photos
-    flange = polygon((P.ARM_FRONT_Y, P.RIM_Z - P.RUN), (P.ARM_FRONT_Y, P.PIVOT_Z + P.RUN), (P.ARM_FRONT_Y - P.RIM_T, P.PIVOT_Z + P.RUN),
-                     (P.ARM_FRONT_Y - P.RIM_T, P.RIM_Z - P.RUN))
-    w = 2.2
-    return right + left + along_x(flange, P.ARM_R_X0 - w, P.ARM_R_X1 + w) + along_x(flange, P.ARM_L_X0 - w, P.ARM_L_X1 + w)
+    y1, z0, z1 = P.ARM_FRONT_Y + P.FIT, P.RIM_Z - P.RUN, P.PIVOT_Z + P.FIT
+    flange = polygon((y1, z0), (y1, z1), (y1 - P.RIM_T, z1), (y1 - P.RIM_T, z0))
+    return right + left + along_x(flange, P.ARM_R_X0 - P.FLANGE, P.ARM_R_X1 + P.FLANGE) + along_x(flange, P.ARM_L_X0 - P.FLANGE, P.ARM_L_X1 + P.FLANGE)
 
 
 def horn_line(r):
@@ -365,7 +333,7 @@ def scoop_body():
     out = (skin + (webs & keep)) & scoop_outline() & clear
     out += arms()
     out -= rod_x(P.PIVOT_BOSS_R + P.FIT, P.ARM_R_X0 - P.EPS, P.ARM_R_X1 - P.ARM_LIP, P.PIVOT_Y, P.PIVOT_Z)
-    out -= rod_x(P.M3_CLEAR / 2, P.ARM_R_X0, P.ARM_R_X1 + P.EPS, P.PIVOT_Y, P.PIVOT_Z)
+    out -= rod_x(P.M2_CLEAR / 2, P.ARM_R_X0, P.ARM_R_X1 + P.EPS, P.PIVOT_Y, P.PIVOT_Z)
     for r in P.HORN_HOLES[1:]:
         y, z = horn_line(r)
         out -= rod_x(P.M3_CLEAR / 2, P.ARM_L_X0 - P.EPS, P.ARM_L_X1 + P.EPS, y, z)
@@ -390,12 +358,8 @@ def scoop_lip():
 def horn():
     """Aluminium servo arm: bar with a hub on the spline and a row of tapped holes."""
     y1, z1 = horn_line(P.HORN_HOLES[-1])
-    a = math.radians(P.HORN_TILT)
-    n = (-math.sin(a), math.cos(a))
     big, tip = P.HORN_R, P.HORN_TIP_R
-    bar = polygon((P.PIVOT_Y + n[0] * big, P.PIVOT_Z + n[1] * big), (y1 + n[0] * tip, z1 + n[1] * tip),
-                  (y1 - n[0] * tip, z1 - n[1] * tip), (P.PIVOT_Y - n[0] * big, P.PIVOT_Z - n[1] * big))
-    bar += bd.Pos(P.PIVOT_Y, P.PIVOT_Z) * bd.Circle(big) + bd.Pos(y1, z1) * bd.Circle(tip)
+    bar = bd.make_hull((bd.Pos(P.PIVOT_Y, P.PIVOT_Z) * bd.Circle(big)).edges() + (bd.Pos(y1, z1) * bd.Circle(tip)).edges())
     out = along_x(bar, P.HORN_X0, P.HORN_X1)
     out += rod_x(P.HORN_HUB_R, P.HORN_X1 - P.EPS, P.SERVO_FACE_X - P.GAP, P.PIVOT_Y, P.PIVOT_Z)
     out -= rod_x(P.SPLINE_R, P.SPLINE_X - P.FIT, P.SERVO_FACE_X, P.PIVOT_Y, P.PIVOT_Z)
@@ -409,7 +373,7 @@ def horn():
 def hub():
     """Printed hub with a D bore pressed on the shaft."""
     half, r = P.WHEEL_W / 2, P.SHAFT_R + P.BORE_FIT
-    body = rod_x(P.HUB_R, -half, half) - (rod_x(P.HUB_R - P.RIB, -half - P.EPS, -half + P.RIB * 2) - rod_x(P.PIVOT_BOSS_R, -half - P.EPS, half))
+    body = rod_x(P.HUB_R, -half, half) - (rod_x(P.HUB_R - P.RUN, -half - P.EPS, half - P.RIB) - rod_x(P.SHAFT_R + P.RIB, -half - P.EPS, half))
     bore = rod_x(r, -half - P.EPS, half + P.EPS) & span(-half - P.EPS, half + P.EPS, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
     return one(body - bore)
 

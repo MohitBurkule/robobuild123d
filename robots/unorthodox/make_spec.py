@@ -9,6 +9,7 @@ from unorthodox import params as P  # noqa: E402
 from unorthodox.parts import horn_line  # noqa: E402
 
 PRINT = {"material": "nylon", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
+BODY = {**PRINT, "material": "abs"}
 O = [0.0, 0.0, 0.0]
 UP, DOWN, LEFT, RIGHT = [0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]
 
@@ -31,9 +32,9 @@ scoop_joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0, P.PI
                "min": 0.0, "max": P.LIFT, "default": 0.0}
 WITH_SCOOP = {"parent": "scoop", "rotates_with": "scoop"}
 parts = [
-    made("tub", "structure", **PRINT, print_orientation="+z", color=P.GREEN, label="printed tub with fenders, one piece"),
-    made("lid", "structure", **PRINT, print_orientation="-z", color=P.GREEN, serviceable=True, label="top plate, 4 x M2 button screws"),
-    made("bracket", "structure", **PRINT, print_orientation="+x", color=P.DARK, label="servo clamp and journal for the right arm"),
+    made("tub", "structure", **BODY, print_orientation="+z", color=P.GREEN, label="printed tub with fenders, one piece"),
+    made("lid", "structure", **BODY, print_orientation="-z", color=P.GREEN, serviceable=True, label="top plate, 4 x M2 button screws"),
+    made("bracket", "structure", **BODY, print_orientation="+x", color=P.DARK, label="servo clamp and journal for the right arm"),
     made("scoop", "weapon", **PRINT, print_orientation="-z", color=P.DARK, joint=scoop_joint, rotates_with="scoop",
          weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", label="full-width scoop on two arms"),
     made("scoop_lip", "other", **PRINT, print_orientation="-z", color=P.LIP_GREEN, fused_with="scoop", **WITH_SCOOP,
@@ -58,8 +59,9 @@ FORMING = "thread-forming screw into a printed column, as on the real robot; eng
 for i, (x, y) in enumerate((s * a, b) for s in (1, -1) for a, b in (P.LID_SCREW_F, P.LID_SCREW_R)):
     screw(f"scr_lid_{i}", "M2", P.LID_SCREW_L, [x, y, P.TOP_Z], DOWN, ["lid"], "tub", P.LID_T, "hex1.3", P.M2_TAP, FORMING)
 for i, (x, y) in enumerate(P.FOOT_SCREWS):
-    screw(f"scr_foot_{i}", "M2", P.BRACKET_SCREW_L, [x, y, P.FOOT_Z0 + P.FOOT_T], DOWN, ["bracket"], "tub", P.FOOT_T, "hex1.3", P.M2_TAP, FORMING)
-screw("scr_pivot", "M3", P.PIVOT_SCREW_L, [P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z], LEFT, ["scoop"], "bracket", P.ARM_LIP + P.FIT, "hex2", P.M3_TAP,
+    screw(f"scr_foot_{i}", "M2", P.BRACKET_SCREW_L, [x, y, P.FOOT_Z0 + P.FOOT_T], DOWN, ["bracket"], "tub", P.FOOT_T, "hex1.3", P.M2_TAP, FORMING,
+          access_before=["scoop", "horn", "lid"])
+screw("scr_pivot", "M2", P.PIVOT_SCREW_L, [P.ARM_R_X1, P.PIVOT_Y, P.PIVOT_Z], LEFT, ["scoop"], "bracket", P.ARM_LIP + P.FIT, "hex1.3", P.M2_TAP,
       "retains the right arm on its printed journal; the journal carries the load")
 screw("scr_horn", "M3", P.HORN_SCREW_L, [P.HORN_X0, P.PIVOT_Y, P.PIVOT_Z], RIGHT, ["horn"], "servo", P.SPLINE_X - P.HORN_X0, "hex2", P.M3_TAP,
       "the servo's own centre screw holds the horn on the spline")
@@ -67,7 +69,7 @@ for i, r in enumerate(P.HORN_HOLES[1:]):
     y, z = horn_line(r)
     screw(f"scr_arm_{i}", "M3", P.HORN_BOLT_L, [P.ARM_L_X1 - P.M3_HEAD_K - P.FIT, y, z], LEFT, ["scoop"], "horn",
           P.ARM_T - P.M3_HEAD_K - P.FIT, "hex2", P.M3_TAP, "bolts the left arm to the tapped horn, tips show outside as on the photo",
-          rotates_with="scoop")
+          rotates_with="scoop", access_before=["servo", "bracket"])
 
 for s, sx in (("r", 1), ("l", -1)):
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
@@ -103,7 +105,7 @@ parts += [
 for i, s in enumerate((1, -1)):
     x, y = P.SWITCH_XY
     screw(f"scr_switch_{i}", "M2", P.SWITCH_SCREW_L, [x, y + s * P.SW_HOLE, P.SW_SEAT + P.SW_FLANGE_T], DOWN, ["switch"], "tub",
-          P.SW_FLANGE_T, "hex1.3", P.M2_TAP, FORMING)
+          P.SW_FLANGE_T, "hex1.3", P.M2_TAP, FORMING, access_before=["lid"])
 
 connections += [
     {"a": "servo", "b": "tub", "method": "interlock", "mechanical_key": True,
@@ -126,7 +128,7 @@ def wire(wid, a, b, kind, awg, via=()):
     wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
 
 
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
+wire("w_bat_sw", "battery.jst", "switch.in", "power", 22)
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)

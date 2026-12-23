@@ -66,7 +66,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+z",
@@ -93,7 +93,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "-z",
@@ -121,7 +121,7 @@
     0.0,
     0.0
    ],
-   "material": "nylon",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
@@ -163,7 +163,7 @@
     "pivot": [
      0.0,
      -32.3,
-     25.4
+     26.0
     ],
     "min": 0.0,
     "max": 85.0,
@@ -245,7 +245,7 @@
    "id": "hub_r",
    "kind": "pulley",
    "at": [
-    40.3,
+    39.7,
     -34.0,
     10.0
    ],
@@ -269,7 +269,7 @@
      0.0
     ],
     "pivot": [
-     40.3,
+     39.7,
      -34.0,
      10.0
     ],
@@ -335,7 +335,7 @@
    "id": "hub_l",
    "kind": "pulley",
    "at": [
-    -40.3,
+    -39.7,
     -34.0,
     10.0
    ],
@@ -359,7 +359,7 @@
      0.0
     ],
     "pivot": [
-     -40.3,
+     -39.7,
      -34.0,
      10.0
     ],
@@ -428,7 +428,7 @@
    "at": [
     -4.15,
     -22.15,
-    25.4
+    26.0
    ],
    "rot": [
     90.0,
@@ -441,11 +441,11 @@
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "lipo_2s_180",
+   "catalog": "lipo_2s_300_tattu",
    "at": [
     0.0,
-    -1.6,
-    9.75
+    0.3998,
+    9.6
    ],
    "rot": [
     0.0,
@@ -461,8 +461,8 @@
    "catalog": "malenki_nano",
    "at": [
     0.0,
-    -19.6,
-    12.65
+    -16.6002,
+    13.25
    ],
    "rot": [
     0.0,
@@ -478,8 +478,8 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     44.4,
-    -9.0,
-    17.15
+    -9.6,
+    17.05
    ],
    "rot": [
     0.0,
@@ -505,7 +505,7 @@
    "at": [
     47.4,
     4.7,
-    23.2
+    23.1
    ],
    "dir": [
     0.0,
@@ -530,7 +530,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.1,
+    "grip": 1.0,
     "pilot_d": 1.6
    }
   },
@@ -541,7 +541,7 @@
    "at": [
     20.0,
     -48.0,
-    23.2
+    23.1
    ],
    "dir": [
     0.0,
@@ -566,7 +566,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.1,
+    "grip": 1.0,
     "pilot_d": 1.6
    }
   },
@@ -577,7 +577,7 @@
    "at": [
     -47.4,
     4.7,
-    23.2
+    23.1
    ],
    "dir": [
     0.0,
@@ -602,7 +602,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.1,
+    "grip": 1.0,
     "pilot_d": 1.6
    }
   },
@@ -613,7 +613,7 @@
    "at": [
     -20.0,
     -48.0,
-    23.2
+    23.1
    ],
    "dir": [
     0.0,
@@ -638,7 +638,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.1,
+    "grip": 1.0,
     "pilot_d": 1.6
    }
   },
@@ -647,9 +647,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -19.4,
-    2.6,
-    16.4
+    -29.6,
+    2.0,
+    17.25
    ],
    "dir": [
     0.0,
@@ -676,16 +676,21 @@
     "head_k": 1.3,
     "grip": 1.5,
     "pilot_d": 1.6
-   }
+   },
+   "access_before": [
+    "scoop",
+    "horn",
+    "lid"
+   ]
   },
   {
    "id": "scr_foot_1",
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    19.4,
-    2.6,
-    16.4
+    26.4,
+    2.0,
+    17.25
    ],
    "dir": [
     0.0,
@@ -712,7 +717,12 @@
     "head_k": 1.3,
     "grip": 1.5,
     "pilot_d": 1.6
-   }
+   },
+   "access_before": [
+    "scoop",
+    "horn",
+    "lid"
+   ]
   },
   {
    "id": "scr_foot_2",
@@ -721,7 +731,7 @@
    "at": [
     22.4,
     -22.0,
-    16.4
+    17.25
    ],
    "dir": [
     0.0,
@@ -748,16 +758,21 @@
     "head_k": 1.3,
     "grip": 1.5,
     "pilot_d": 1.6
-   }
+   },
+   "access_before": [
+    "scoop",
+    "horn",
+    "lid"
+   ]
   },
   {
    "id": "scr_pivot",
-   "designation": "M3x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    23.4,
+    22.6,
     -32.3,
-    25.4
+    26.0
    ],
    "dir": [
     -1.0,
@@ -768,32 +783,32 @@
     "scoop"
    ],
    "threads_into": "bracket",
-   "tool": "hex2",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "reason": "retains the right arm on its printed journal; the journal carries the load",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.0,
+    "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "grip": 1.35,
-    "pilot_d": 2.5
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.95,
+    "pilot_d": 1.6
    }
   },
   {
    "id": "scr_horn",
-   "designation": "M3x8",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
-    -28.5,
+    -27.3,
     -32.3,
-    25.4
+    26.0
    ],
    "dir": [
     1.0,
@@ -813,23 +828,23 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 5.0,
+    "grip": 3.8,
     "pilot_d": 2.5
    }
   },
   {
    "id": "scr_arm_0",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "material": "steel",
    "at": [
     -22.1,
-    -5.2371,
-    23.9817
+    -5.8363,
+    24.6131
    ],
    "dir": [
     -1.0,
@@ -849,24 +864,28 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 1.8,
+    "grip": 1.6,
     "pilot_d": 2.5
    },
-   "rotates_with": "scoop"
+   "rotates_with": "scoop",
+   "access_before": [
+    "servo",
+    "bracket"
+   ]
   },
   {
    "id": "scr_arm_1",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "material": "steel",
    "at": [
     -22.1,
-    0.2553,
-    23.6938
+    0.3552,
+    24.2886
    ],
    "dir": [
     -1.0,
@@ -886,24 +905,28 @@
     "clearance_d": 3.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 1.8,
+    "grip": 1.6,
     "pilot_d": 2.5
    },
-   "rotates_with": "scoop"
+   "rotates_with": "scoop",
+   "access_before": [
+    "servo",
+    "bracket"
+   ]
   },
   {
    "id": "scr_switch_0",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     44.4,
-    -1.5,
-    18.9
+    -2.1,
+    19.3
    ],
    "dir": [
     0.0,
@@ -923,23 +946,26 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.5,
     "pilot_d": 1.6
-   }
+   },
+   "access_before": [
+    "lid"
+   ]
   },
   {
    "id": "scr_switch_1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     44.4,
-    -16.5,
-    18.9
+    -17.1,
+    19.3
    ],
    "dir": [
     0.0,
@@ -959,20 +985,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "grip": 0.5,
     "pilot_d": 1.6
-   }
+   },
+   "access_before": [
+    "lid"
+   ]
   }
  ],
  "wires": [
   {
    "id": "w_bat_sw",
-   "from": "battery.xt30",
+   "from": "battery.jst",
    "to": "switch.in",
    "kind": "power",
    "awg": 22,
