@@ -1,0 +1,155 @@
+"""Liftoff dimensions. MASTERS come from the photo, the catalogue or the rules; RELATIONS follow from them.
+
+Frame: +X robot right, +Y forward, +Z up, floor at Z = 0, Y = 0 at the crest where wedge and lid meet. Millimetres.
+The photo looks at the robot's front left, so image right is -X. Photo masters come from a one-photo pinhole camera
+solve (reference/cameras.json); its free scale is set so that a 12 mm servo and 10 mm gearmotors fit under the lids.
+"""
+import math
+
+from robot import catalog
+from robot.cad import fastener_catalog as fc
+
+# ================================================================================================= MASTERS
+TALL = 50.0             # above everything
+TOE_Y = 46.0            # PHOTO: wedge toe
+DECK_Z = 18.3           # PHOTO: lids and crest of the wedges
+JOG_Y = -37.7           # PHOTO: rear end of the wide pod, wheel starts behind it
+REAR_Y = -69.7          # PHOTO: rear edge of the lids
+POD_X0, POD_X1 = 22.3, 58.5     # PHOTO: pod inner and outer face
+RIB_X = 54.6            # PHOTO: outer edge of the ribbed strip, where the side chamfer starts
+CHAMFER_H = 2.8         # PHOTO: height of the side chamfer
+LID_X, LID_XR = 46.5, 49.0      # PHOTO: lid outer edge ahead of and behind the jog
+PLATE_X0, PLATE_X1 = 24.0, 59.2 # PHOTO: wedge plate
+ARM_HALF = 20.6         # PHOTO: half width of the black strip
+ARM_NOSE_Y, ARM_NOSE_Z0, ARM_NOSE_Z1 = 23.7, 2.5, 6.7   # PHOTO: rounded front edge of the lifter
+CREASE_Y, CREASE_Z = -3.9, 15.5 # PHOTO
+SEAM_Y, SEAM_Z = -27.5, 19.2    # PHOTO: seam across the black strip
+TAIL_Y, TAIL_Z = -67.5, 23.4    # PHOTO: rear end of the black strip
+WHEEL_D, WHEEL_W = 23.4, 9.8    # PHOTO (outline fit 22-25)
+WHEEL_X1 = 60.2         # PHOTO: outer wheel face
+WHEEL_Y = -54.2         # PHOTO
+WEDGE_SCREWS = ((26.9, 3.9), (26.9, 16.3), (54.2, 16.3))     # PHOTO: (x, y); torx screws
+WEDGE_OPEN = (54.2, 3.9)        # PHOTO: the fourth hole carries no screw on either side
+LID_SCREWS = ((37.0, -3.6), (44.3, -65.6))      # PHOTO
+SIDE_HOLE = (2.9, 4.8, 4.0)     # PHOTO: y, z, diameter of the hole in the left pod's side
+
+MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
+BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
+
+BELLY_Z = 1.6           # ground clearance
+FLOOR_T = 1.4
+WALL = 1.6
+LID_T = 1.5
+PLATE_T = 2.2
+ARM_T = 2.8
+COVER_T = 2.0
+GAP = 0.3               # printed slip gap
+LIFT_MAX_DEG = 50.0
+
+# =============================================================================================== RELATIONS
+FLOOR_Z = BELLY_Z + FLOOR_T
+LID_Z = DECK_Z - LID_T
+MOTOR = catalog.find(MOTOR_ID)
+SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
+MOTOR_W, MOTOR_H, MOTOR_BACK = 12.0, 10.0, 11.25      # CAT: gearbox 12 x 10, can back face behind the origin
+SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7          # CAT: body
+SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                 # output axis one half width in from the body end
+EAR_X0, EAR_X1, EAR_L = 5.65, 8.15, 32.0              # CAT: ear slab along the output axis, ear span
+BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
+SW_L, SW_W, SW_LIFT = 11.8, 3.8, 0.8
+
+M2, CLEAR_D = 2.0, 2.4
+CSK_D, CSK_H = fc.head(M2, "csk")
+CSK_SEAT_D = 4.4
+BTN_D, BTN_H = fc.head(M2, "button")
+INSERT_D, INSERT_L = 3.2, 3.0                         # CAT heatset_m2
+BORE_D = INSERT_D - 0.2
+BOSS_D = 2 * INSERT_D
+R_BOSS = BOSS_D / 2
+
+# --- wedge
+TIP_Z0, TIP_Z1 = 0.3, 1.3       # plate toe: just off the floor, blunt enough to print
+W = math.atan2(DECK_Z - TIP_Z1, TOE_Y)
+WEDGE_DEG = math.degrees(W)
+WEDGE_IN = (0.0, -math.sin(W), -math.cos(W))
+NOSE_Y = 33.0                   # PHOTO: pod front under the plate
+CAV_X1 = 51.0                   # solid outer cheek carries the outer screw
+
+
+def wedge_z(y, drop=0.0):
+    """Height at world y of the wedge face, `drop` below it along its normal."""
+    return DECK_Z - y * math.tan(W) - drop / math.cos(W)
+
+
+# --- lifter: servo output is the hinge
+HINGE_Y, HINGE_Z = SEAM_Y + 3.0, FLOOR_Z + SERVO_W / 2 + 0.05
+SWEEP_R = math.hypot(SEAM_Z - HINGE_Z, SEAM_Y - HINGE_Y)
+COVER_GAP = 0.6
+COVER_EDGE_Y = SEAM_Y - 2.8     # blunt front edge of the cap over the sweep
+ARM_TAIL_Y = SEAM_Y - 1.8       # blunt rear edge of the lifter
+BORE_LEAN = 2.6                 # wedge bores lean back this much towards their tip
+HUB_R = 4.0
+HUB_GAP = 1.0                   # hub end to pod wall
+HUB_X = POD_X0 - HUB_GAP
+SERVO_FACE = HUB_X + 0.15       # servo body stands through the pod wall up to the hub
+SERVO_X = SERVO_FACE + SERVO_H / 2
+SERVO_Y = HINGE_Y + SERVO_OUT
+EAR_IN, EAR_OUT = SERVO_X - EAR_X1, SERVO_X - EAR_X0      # ear slab, |x|
+PIN_D, PIN_IN, PIN_OUT = 3.0, 7.0, 4.6   # dowel in the hub, in the pod wall
+PIN_NECK = 2.8
+POST_X1 = POD_X0 + PIN_OUT + 0.2
+
+# --- drive
+AXLE_Z = WHEEL_D / 2
+REAR_X1 = LID_XR - 0.1          # outside of the narrow rear pod
+MOTOR_X = REAR_X1 - WALL - 0.45 - SHAFT_ROOT
+WHEEL_X = WHEEL_X1 - WHEEL_W / 2
+
+# --- centre bay
+COVER_HALF = POD_X0 - 0.4
+COVER_Z0 = 16.0                 # cover rests on the four columns
+COL_X, COL_Y = 18.4, -40.3      # front pair, screwed from the belly
+BAY_REAR_Y = TAIL_Y + 2.0       # centre rear wall stands inside the cover's rear skirt
+SKIRT_T, SKIRT_Z0, SKIRT_SCREW_Z, SKIRT_LAND = 2.0, 7.0, 11.5, 5.4  # skirt and its two screws
+CBORE_D, SEAT_Z = 4.4, 9.0      # belly screw recess
+BAT_Y = -47.3
+SW_Y = -60.2
+ESC_X, ESC_Y = 37.2, -23.2
+WIN_Y, WIN_Z = (-60.0, -43.6), (AXLE_Z - 2.5, TALL)       # opening in the pod walls behind the motors
+FLOOR_FRONT = 13.0
+TAIL_SLOPE = (TAIL_Z - SEAM_Z) / (SEAM_Y - TAIL_Y)
+TAIL_DEG = math.degrees(math.atan(TAIL_SLOPE))
+
+
+def cover_z(y, drop=0.0):
+    return SEAM_Z + (SEAM_Y - y) * TAIL_SLOPE - drop
+
+
+# ---------------------------------------------------------------------------------------------- printed details
+FUSE = 0.5
+FIL = 1.1
+BORE_FIL = 1.1
+SCREW_ROOM = 1.2
+LEDGE = 1.5                     # step under the lid's outer edge
+RIBS, RIB_PITCH, RIB_CUT = 11, 3.0, 0.35    # PHOTO: grip ribs across the strip
+RIB_Y0 = -3.0
+SIDE_GAP = 0.4                  # motor in its cradle
+CRADLE_Z = 12.0
+SADDLE_W = 2.0
+SHAFT_CLEAR = 0.85              # passes the 4 mm boss on the gearbox face
+FENCE_T, FENCE_GAP = 1.2, 0.2
+FENCE_BAT, FENCE_ESC, FENCE_SW = 4.0, 2.5, 3.0
+SW_SLOT = (8.0, 2.8)
+SW_RELIEF = (2.4, 0.4)
+POST_GAP = 0.15
+POST_H = 13.0
+HOLD = 0.1                      # lid and cover ribs over what they hold down
+HOLD_W = 1.6
+HOLD_BAT_X = 8.0
+TEETH, TOOTH_GAP, TOOTH_D = 32, 0.95, 0.8    # PHOTO: fine ribbed tread
+FACE_CUT, FACE_CUT_R, FACE_CUT_PCR = 1.0, 2.0, 7.6      # PHOTO: three marks on the outer face
+SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
+JOG_R = 2.0
+NOSE_R = 1.6
+CSK_OVER = 0.4
