@@ -109,14 +109,17 @@ with numbers, and needs nothing else. Run the full tier (`--llm` without `--tier
 
 ## Photo builds after the camera audit (ref PRs 148-175, 2026-12)
 - **`likeness.view` after merging dev**: dev now scores each photo ONLY at its REFERENCE.json `view` + `elevation`.
-  Cameras are a grid: azimuth every 30 deg, elevation 25 or 45; `front_right_iso` = az 30/60, `front_left_iso` =
-  az 120/150, `front` = az 90 only. When a label is wrong, fix it from the photo (as the CAMERA_AUDIT PRs did) and say
+  The camera is fitted (perspective, roll +-10 deg) within 15 deg of the view: `front_right_iso` = az 15-75,
+  `front_left_iso` = az 105-165, `front` = az 75-105, and within 15 deg of a declared elevation. When a label is wrong, fix it from the photo (as the CAMERA_AUDIT PRs did) and say
   why in `view_source`, never from the score alone. Handedness: a robot whose front points to the image LEFT shows
   you its LEFT side (camera front-left, az 120-150); front pointing image RIGHT shows its RIGHT side (front-right).
-  Pick the elevation by how much top you see (25 = low, 45 = high).
+  Leave `elevation` out unless the photo clearly shows it (25 = low, 45 = high); the fit finds it.
 - **Mass of round-4 builds**: big prints were hollowed with 2.5 mm walls (the chassis alone is often 60-80 g).
   `python3 -m robot.tools.shell_wall spec.json 1.5 --pocket-shrink 1.0` sets every such cavity wall to 1.5 mm and
   thins the solid blocks kept round pockets and wheel wells by 1 mm per side (speed_demon chassis 77 -> 51 g).
+- **`integrity.solids` "0 closed solid(s) and 1 open/invalid shell(s)" on a round-4 hollow chassis**: the cavity
+  (copies shifted along x, y, z only) touches every inside corner of a wheel well or side notch with zero wall.
+  `python3 -m robot.tools.shell_wall spec.json keep --corners chassis` adds the xy-diagonal copies (wall kept).
 - **`robot likeness` writes `renders/likeness_*.png`**: these overlays are not robot renders (wire.render_wires
   skips them); delete them before committing, or keep them in `compare/`.
 - **integrity.volume after an intended resize** (e.g. a thinner plate): set `volume_mm3` on the part to the new volume.

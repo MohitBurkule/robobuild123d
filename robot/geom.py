@@ -149,7 +149,17 @@ def tessellate(solid, tess: Tess):
     v, f = solid.tessellate(tess.lin, tess.ang)
     V = np.array([[p.X, p.Y, p.Z] for p in v], float).reshape(-1, 3)
     F = np.array(f, np.int64).reshape(-1, 3)
-    return V, F
+    return V, drop_collapsed(V, F)
+
+
+def drop_collapsed(V, F, tol=1e-7):
+    """Triangles without two corners on the same point. OCC closes a spherical fillet patch with one at the sphere's
+    pole; it bounds nothing, but welded by position it reads as an open shell of its own."""
+    if not len(F):
+        return F
+    P = V[F]
+    side = np.linalg.norm(P - np.roll(P, 1, axis=1), axis=2)
+    return F[side.min(axis=1) > tol]
 
 
 _MEM: dict[str, PartGeom] = {}
@@ -208,16 +218,22 @@ def geom_for(shape: dict, base_dir: Path | None, tess: Tess = FINE, solid_factor
         try:
             z = np.load(npz)
             meta = json.loads(js.read_text())
+            if not np.isfinite(z["v"]).all():  # a worker killed mid-build can persist NaN vertices; these segfault
+                raise ValueError("corrupt cache entry: non-finite vertices")  # trimesh/rtree downstream
             g = PartGeom(key, z["v"], z["f"], meta["volume"], meta["centroid"], meta["inertia"], brep)
             _MEM[key] = g
             cache.hits["part_geom"] += 1
             return g
         except (OSError, ValueError, KeyError):
-            pass
+            for bad in (npz, js):
+                bad.unlink(missing_ok=True)  # self-heal: rebuild instead of propagating the corruption
     cache.misses["part_geom"] += 1
     solid = solid_factory() if solid_factory else shapes.to_solid(shape, base_dir)
     vol, cen, I = mass_props(solid)
     V, F = tessellate(solid, tess)
+    if not np.isfinite(V).all():
+        raise ValueError(f"tessellation produced non-finite vertices for shape {shape.get('type', '?')}; "
+                         "the build123d boolean/fillet probably collapsed - this must not reach trimesh (native segfault)")
     try:
         import build123d as b
 
@@ -241,13 +257,30 @@ def geom_for(shape: dict, base_dir: Path | None, tess: Tess = FINE, solid_factor
 # ---------------------------------------------------------------------------- mesh helpers
 
 
-def to_manifold(mesh: trimesh.Trimesh) -> mf.Manifold:
-    m = mf.Manifold(mf.Mesh(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.uint32)))
-    if m.status() != mf.Error.NoError or m.is_empty():
-        # Merge near-duplicate vertices and retry; tessellations of compounds can leave seams.
-        mm = mf.Mesh(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.uint32))
-        mm.merge()
+def _manifold_of(mm: mf.Mesh) -> mf.Manifold:
+    """The solid of a mesh, EMPTY when the mesh is not a closed manifold. manifold3d < 4 reported that through
+    `status()`, manifold3d >= 4 raises ManifoldError from the constructor; callers see one behaviour."""
+    try:
         m = mf.Manifold(mm)
+    except getattr(mf, "ManifoldError", ()):
+        return mf.Manifold()
+    return m
+
+
+def manifold_ok(m: mf.Manifold) -> bool:
+    """The kernel reports no error. Compare the enum, never its text ("NoError" became "No error" in manifold3d 4)."""
+    return m.status() == mf.Error.NoError
+
+
+def to_manifold(mesh: trimesh.Trimesh) -> mf.Manifold:
+    """Exact-boolean solid of `mesh`; empty (or with an error status) when it cannot be closed."""
+    mm = mf.Mesh(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.uint32))
+    m = _manifold_of(mm)
+    if not manifold_ok(m) or m.is_empty():
+        # Merge near-duplicate vertices and retry; tessellations of compounds can leave seams.
+        # manifold3d < 4 merges in place and returns a bool; >= 4 returns the merged copy.
+        merged = mm.merge()
+        m = _manifold_of(merged if isinstance(merged, mf.Mesh) else mm)
     return m
 
 

@@ -76,6 +76,41 @@ def test_wire_to_spinning_part():
     assert not ids(run([tub(), esc(), bat(), disc], [w]), "wire.spans_rotation")
 
 
+def arm_wire(joint=None, slack=None, weapon=None):
+    """A wire from the ESC to a part 20 mm from its hinge: 45 degrees of travel is a 15.7 mm arc."""
+    arm = {"id": "arm", "kind": "weapon", "shape": box(30, 6, 3), "at": [0, 20, 10], "material": "steel", "process": "cnc",
+           "rotates_with": "arm", "ports": {"p": [0, 0, 0]}, "weapon": weapon or {"kind": "lifter"},
+           "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 10], **(joint or {})}}
+    w = dict(W, to="arm.p", **({} if slack is None else {"slack_mm": slack}))
+    return ids(run([tub(), esc(), bat(), arm], [w]), "wire.spans_rotation")
+
+
+LIMITED = {"min": 0, "max": 45, "default": 0}
+
+
+def test_wire_to_limited_hinge_with_enough_slack_passes():
+    assert not arm_wire(LIMITED, 16)
+
+
+def test_wire_to_limited_hinge_with_too_little_slack_is_blocker():
+    f, = arm_wire(LIMITED, 15)
+    assert f.severity == "blocker" and "15.7 mm" in f.message
+
+
+def test_wire_to_limited_hinge_without_declared_slack_is_blocker():
+    assert arm_wire(LIMITED)
+
+
+def test_wire_to_unlimited_or_full_turn_joint_is_blocker_whatever_the_slack():
+    assert arm_wire(None, 500)
+    assert arm_wire({"min": 0}, 500)
+    assert arm_wire({"min": 0, "max": 360}, 500)
+
+
+def test_wire_to_spinner_with_joint_limits_is_blocker():
+    assert arm_wire(LIMITED, 500, weapon={"kind": "vertical_spinner"})
+
+
 def test_connector_rating():
     rep = run([tub(), esc(), bat(connector="JST-PH")], [])
     assert not ids(rep, "connector.rating")   # no peak current known -> not judged
