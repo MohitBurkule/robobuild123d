@@ -123,3 +123,28 @@ def test_rounder_reference_must_show_in_the_sections():
     p, t = np.array([2.0, 2.0, 2.5]), np.array([0, 0, 1.0])
     assert S.ref_rounder_shown(sharp, fil, p, t, 0.0, 1.0, 90.0)              # STEP r1 where ours is sharp: real
     assert not S.ref_rounder_shown(sharp, sharp.copy(), p, t, 0.0, 1.25, 90.0)  # same corner, estimate said 1.25: finder
+
+
+def _pocket(r, depth=5):
+    """20 mm cube with a 10 x 10 pocket in its top, every pocket edge below the rim rounded to r."""
+    import build123d as b
+
+    from robot import geom
+
+    cut = b.Pos(0, 0, 10 - depth / 2 + 5) * b.Box(10, 10, depth + 10)
+    if r:
+        cut = b.fillet([e for e in cut.edges() if e.center().Z < 19], r)
+    s = b.Box(20, 20, 20) - cut
+    V, F = s.tessellate(geom.FINE.lin, geom.FINE.ang)
+    return trimesh.Trimesh([tuple(v) for v in V], F)
+
+
+def test_shallow_pocket_reads_the_fillet_not_the_rim():
+    for depth in (2.0, 3.0, 5.0):   # rim inside the 4 mm window
+        assert not S.scan(_pocket(1.1, depth), 1.0)
+        assert S.scan(_pocket(0, depth), 1.0) and S.scan(_pocket(0.4, depth), 1.0)
+
+
+def test_thread_pilot_is_not_a_corner():
+    m = trimesh.boolean.difference([trimesh.creation.box((12, 12, 8)), trimesh.creation.cylinder(0.8, 20, sections=48)], engine="manifold")
+    assert not S.scan(m, 1.0)
