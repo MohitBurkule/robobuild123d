@@ -14,7 +14,9 @@ THR = 40.0
 
 def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str = "plain") -> np.ndarray:
     """mode "textured" (wood, cardboard, carpet): blur away grain, threshold at max(thr, 2x the 80th-percentile border colour spread),
-    keep only the blob nearest the photo centre (plus blobs >= 10 % of it)."""
+    keep only the blob nearest the photo centre (plus blobs >= 10 % of it).
+    mode "cut" (glossy wood, glare, several floor colours): graph cut against the colours of the border (robot.maskcut);
+    `thr` is not used."""
     from PIL import Image
     from scipy import ndimage as nd
 
@@ -31,6 +33,9 @@ def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str =
     border = np.concatenate([a[:k].reshape(-1, 3), a[-k:].reshape(-1, 3), a[:, :k].reshape(-1, 3), a[:, -k:].reshape(-1, 3)])
     bg = np.median(border, axis=0)
     d = np.linalg.norm(a - bg, axis=2)
+    if mode == "cut":
+        from .maskcut import cut
+        d, thr = cut(a).astype(float), 0.5
     if mode == "textured":
         bd = np.linalg.norm(border - bg, axis=1)
         thr = max(thr, 2.0 * float(np.percentile(bd, 80)))
@@ -41,7 +46,7 @@ def photo_mask(path, thr: float = THR, max_px: int = 900, crop=None, mode: str =
     if n == 0:
         return fg
     sizes = nd.sum(fg, lab, range(1, n + 1))
-    if mode == "textured":
+    if mode in ("textured", "cut"):
         H, W = fg.shape
         com = nd.center_of_mass(fg, lab, range(1, n + 1))
         big = [i for i, s in enumerate(sizes) if s >= 0.01 * fg.size] or [int(np.argmax(sizes))]
@@ -69,4 +74,7 @@ def add_cli(sub):
     p.add_argument("--crop", help="x0,y0,x1,y1 fractions 0..1: keep only this box (photo with two robots)")
     p.add_argument("--textured", action="store_true", help="wood/cardboard/carpet background; record it in "
                    "REFERENCE.json `mask_mode` {photo: \"textured\"} so the likeness gate re-runs the same mode")
-    p.set_defaults(func=lambda a: main(a.photo, a.out, a.thr, a.crop, "textured" if a.textured else "plain"))
+    p.add_argument("--cut", action="store_true", help="glossy wood, glare or several floor colours: graph cut against the "
+                   "border's colours; record it as `mask_mode` {photo: \"cut\"}")
+    p.set_defaults(func=lambda a: main(a.photo, a.out, a.thr, a.crop,
+                                       "cut" if a.cut else "textured" if a.textured else "plain"))
