@@ -57,7 +57,9 @@ def build_wedge(sign):
         part -= _fork_slot(x)
     # the screwdriver reaches the plate through slots with upright walls, so the ramp has no feather edges
     for x, z in P.WEDGE_SCREWS:
-        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z + POCKET_R + w), min(P.ramp_y(z - POCKET_R), P.WEDGE_L - w - 1.5), z - POCKET_R, P.Z_TOP)
+        z0, y1 = z - POCKET_R, min(P.ramp_y(z - POCKET_R), P.WEDGE_L - w - 1.5)
+        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z + POCKET_R + w), y1, z0, P.Z_TOP)
+        part -= box(x - POCKET_R, x + POCKET_R, P.ramp_y(z0 + 1.6 * w), y1, z0 - 1.6 * w, z0 + w)   # right through the skin in front
     # open underside between the forks: weight, and the inside prints without support
     part -= box(x0 + 1, x1 - 1, P.WEDGE_GRIP + 2.5, P.WEDGE_L - 3.5, 0, P.Z_BOT + w + 0.1)
     # groove from below beside the inner fork, up to a 1.2 mm roof

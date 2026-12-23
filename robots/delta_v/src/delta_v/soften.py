@@ -16,6 +16,8 @@ def _segments(part_id):
 
     off = np.array([0.0, P.AXLE_Y, P.AXLE_Z]) if part_id in AXLE_FRAME else np.zeros(3)
     for s in screws():
+        if part_id not in (*s.through, s.into):
+            continue
         ax = np.asarray(s.axis, float)
         a = np.asarray(s.at, float) - off
         yield a - 1.3 * ax, a, 1.9 + ZONE                                  # head

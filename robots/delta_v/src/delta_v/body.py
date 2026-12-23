@@ -92,11 +92,14 @@ def build_tub():
     # battery hatch: with the right side plate off the pack slides out sideways
     _, by, bz = P.BAT_AT
     hy, hz = P.BAT[0] / 2 + P.FIT, P.BAT[2] / 2 + P.FIT
-    tub -= box(P.TUB_HALF_W - P.WALL - 0.1, BIG, P.WELL_Y + P.WALL, by + hy, P.Z_FLOOR, bz + hz)
+    tub -= box(P.TUB_HALF_W - P.WALL - SEAT_R, BIG, P.WELL_Y + P.WALL, by + hy, P.Z_FLOOR, bz + hz)
     # weapon uprights drop in from above, through the facet on the left
     f = 2 * P.FIT + 0.1
     ty0 = P.AXLE_Y - P.TOWER_R - f
     tub -= _opening(P.TOWER_X0 - f, P.TOWER_X1 + f, ty0, 5, P.TOWER_WAIST_Z - f)
+    z0 = P.TOWER_WAIST_Z - f      # where the opening runs out of the sloped facet its front end is upright, not a feather edge
+    y1 = P.Y_CREST * (z0 - P.Z_KNEE) / (P.Z_TOP - P.Z_KNEE)
+    tub -= box(P.TOWER_X0 - f, -P.SLOT_HALF + 1.5, y1 - 1.4 * P.SKIN, y1, z0 - 1.7 * P.SKIN, z0 + 1)
     tub -= _opening(P.TOWER_X1 - 2, -P.SLOT_HALF + 1.5, ty0, 5, P.TOWER_WAIST_Z - f)
     tub -= _opening(P.SLOT_HALF - 1.5, P.BEARING_X0 + P.BEARING_W + 1.0 + f, P.AXLE_Y - P.POST_HALF_Y - f, P.AXLE_Y + P.POST_HALF_Y + 3.2, P.TOWER_WAIST_Z)
     # motor shafts drop in through slots in the wheel-well walls
@@ -202,7 +205,11 @@ def _under_lid_columns():
         front = y > P.WHEEL_Y
         y_wall, y_free = (P.WELL_Y, y - P.LID_BOSS) if front else (P.Y_REAR + P.WALL, y + P.LID_BOSS)
         pts = [(y_wall, P.Z_FLOOR + 1.2), (y_wall, COL_Z), (y_free, COL_Z + c), (y_free, P.Z_FLOOR + 1.2)]
-        out += yz(pts, x - P.LID_BOSS, x + P.LID_BOSS)
+        side = P.LID_BOSS + P.CORNER_R + 0.1     # takes the column's coves along, up to the wheel well wall
+        x0, x1 = abs(x) - side, abs(x) + (P.LID_BOSS if front else side)
+        if front:
+            pts[2:] = [(y_free, COL_Z + c), (y_free - P.CORNER_R - 0.1, COL_Z + c), (y_free - P.CORNER_R - 0.1, P.Z_FLOOR + 1.2)]
+        out += yz(pts, *sorted(math.copysign(v, x) for v in (x0, x1)))
     return out
 
 
@@ -216,13 +223,14 @@ def build_lid():
     sk -= rect(0, P.BEARING_X0 + P.BEARING_W + 1.0 + f, P.AXLE_Y - P.POST_HALF_Y - f, 5)
     x, y, _ = P.SWITCH_AT
     lid = bd.extrude(bd.Plane.XY.offset(P.Z_LID) * sk, P.LID_T)
-    b = P.LID_T - 0.1              # front edge bevelled to clear the round corner of its seat
-    lid -= yz([(lip + 1, P.Z_LID - 1), (lip - b, P.Z_LID - 0.001), (lip + 0.001, P.Z_LID + b), (lip + 1, P.Z_LID + b)], -BIG, BIG)
+    low = [e for e in lid.edges().filter_by(bd.Axis.X) if abs(e.center().Y - lip) < 1e-6 and abs(e.center().Z - P.Z_LID) < 1e-6]
+    lid = lid.chamfer(0.25, None, low)
     # switch: body through the lid, ears let in flush on two bosses
     z_ear = P.SWITCH_AT[2] + 1.75
-    for dy in (-P.SWITCH_EAR, P.SWITCH_EAR):
-        lid += box(x - 5.0, x + 5.0, y + dy - (2.0 if dy > 0 else 4.4), y + dy + (4.4 if dy > 0 else 2.0), z_ear - 6.6, P.Z_LID + 0.1)
-    lid -= box(x - 3.1, x + 3.1, y - 5.45, y + 5.45, 0, BIG)
+    lid += box(x - 5.6, x + 5.6, y - P.SWITCH_EAR - 4.2, y + P.SWITCH_EAR + 4.2, z_ear - 1.2, P.Z_LID + 0.1)
+    for s in (-1, 1):
+        lid += box(x - P.BOSS_R, x + P.BOSS_R, *sorted(y + s * (P.SWITCH_EAR + d) for d in (-1.7, P.BOSS_R)), z_ear - 6.6, P.Z_LID)
+    lid -= box(x - 3.6, x + 3.6, y - 5.8, y + 5.8, 0, BIG)
     g = 1.55                # room round the ears for a round corner in the recess
     ears = box(x - 2.9 - g, x + 2.9 + g, y - 10 - g, y + 10 + g, z_ear, BIG)
     ears = ears.fillet(1.9, ears.edges().filter_by(bd.Axis.Z))
@@ -237,7 +245,7 @@ def build_lid():
         lid += rib(s * (P.MOTOR_X - 3), s * (P.MOTOR_X - 1.6), P.WHEEL_Y - 4, P.WHEEL_Y + 4, P.WHEEL_R + P.MOTOR_HALF_Z + 0.1)
         lid += rib(s * (P.MOTOR_X + 5), s * (P.MOTOR_X + 6.4), P.WHEEL_Y - 4, P.WHEEL_Y + 4, P.WHEEL_R + P.MOTOR_HALF_Z + 0.1)
     bx, by, bz = P.BAT_AT
-    for dy in (-9.5, 6.0):
+    for dy in (-9.5, 3.5):
         lid += rib(bx - 4, bx + 4, by + dy, by + dy + 1.4, bz + P.BAT[2] / 2 + 0.1)
     for (x, y, zc), h in ((P.RX_AT, P.RX[1] / 2), (P.ESC_AT, P.ESC[1] / 2)):
         for dy in (-7.0, 4.0):
