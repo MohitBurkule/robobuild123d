@@ -38,7 +38,7 @@ BEVEL_Y = ph(-27.0)                      # outer corner: the plan cut from the r
 RAMP_IN, RAMP_OUT = ph(51.5, 58.7)       # ramp strip where it meets the lid
 RAMP_TIP_IN, RAMP_TIP_OUT = ph(64.6, 69.6)
 RAMP_TIP_Y = ph(43.0)
-ARCH_X0, ARCH_X1, ARCH_Y1 = ph(42.0, 54.5, 1.2)  # the front face sweeps forward into the ramp
+ARCH_X0, ARCH_X1, ARCH_Y1 = ph(41.5, 54.5, 2.8)  # the front face sweeps forward into the ramp
 WHEEL_IN, WHEEL_OUT, AXLE_Y = ph(59.0, 67.0, -36.0)
 HINGE_Y, HINGE_Z = ph(-41.4, 20.4)
 TOWER_X0, TOWER_TOP = ph(16.0, 22.6)     # hinge towers either side of the arm
@@ -55,13 +55,13 @@ WEB_END = ph(14.0, 4.2)                  # lower front edge of the scoop between
 FORK_X = ph(25.2)
 FORK_TOP = [ph(11.9, 14.9), ph(14.5, 12.0), ph(20.0, 8.6), ph(30.0, 5.8), ph(41.2, 3.2)]  # curved top edge of the fork
 FORK_TIP_Y = ph(48.5)
-FORK_SCREWS = [ph(18.0, 2.9), ph(24.6, 3.4)]
+FORK_SCREWS = [ph(17.8, 4.4), ph(23.4, 4.0)]
 LUG_SCREW = ph(30.5, 9.2)                # (x, z) of the screw that holds the fork carrier to the front face
 LUG_FACE = ph(-2.6)
-SCREW_REAR_IN, SCREW_REAR_OUT, SCREW_FRONT = ph(28.1, -45.0), ph(53.0, -44.8), ph(62.9, -21.5)  # lid screws
-HOOK_SCREW_IN, HOOK_SCREW_OUT = ph(36.6, -10.3), ph(50.9, -1.6)
+SCREW_REAR_IN, SCREW_REAR_OUT, SCREW_FRONT = ph(27.4, -45.0), ph(53.0, -44.8), ph(62.9, -21.5)  # lid screws
+HOOK_SCREW_IN, HOOK_SCREW_OUT = ph(37.2, -10.3), ph(50.6, -2.6)
 HOOK_X, HOOK_TIP, HOOK_FOOT_Y = ph(46.3), ph(0.6, 26.8), ph(-1.0)
-SWITCH_X = ph(41.0)
+SWITCH_X = ph(40.2)
 BUMP_TOP = ph(19.4)
 
 # ------------------------------------------------------------------------------------------------ walls and fits
@@ -90,6 +90,8 @@ TOP_Z = LID_Z0 + LID_T
 INNER_HW = BODY_HW - WALL
 INNER_REAR = REAR_Y + WALL
 INNER_FRONT = FRONT_Y - 2 * WALL         # under the lid's front bevel
+LOW_FRONT = FRONT_Y - WALL               # below the bevel
+LOW_TOP = 9.6
 CENTRE_TOP = LID_Z0 - RUN                # front wall under the arm
 
 # ------------------------------------------------------------------------------------------------ drive
@@ -124,22 +126,27 @@ SERVO_OUT_Y = SERVO_Y + (SERVO_CASE - SERVO_W) / 2
 SERVO_Z = DECK_Z + 0.3 + SERVO_W / 2
 SERVO_TOP = SERVO_Z + SERVO_W / 2
 EAR_X = SERVO_X + SERVO_EAR_Z
-EAR_POST_X, EAR_POST_Y, CASE_GAP = 2.4, 0.6, 0.6
+EAR_POST_X, EAR_POST_Y, CASE_GAP = 2.4, 0.6, 0.4
 HORN_X0 = SERVO_FACE + 0.7
 HORN_X1 = HORN_X0 + 2.0
 HORN_R, ROLL_R, HORN_HUB_R = 10.6, 1.8, 3.2
 HORN_REST, HORN_TRAVEL = 12.0, 68.0     # deg: roller a little over the servo shaft at rest
 STRIKER_GAP = 0.1
 
+TAIL_Z0 = SERVO_TOP + 0.3                # cover behind the arm, over the servo and the wire lane
+TAIL_T = 1.4
+TAIL_Y1 = ARM_TOP_R[0] - 1.8
+TAIL_SCREW = (11.5, REAR_Y + 4.4)
+
 # ------------------------------------------------------------------------------------------------ side bays
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
 MOTOR_FRONT = AXLE_Y + MOTOR_W / 2 + POCKET
-BAT_Y = MOTOR_FRONT + FIT + BAT_W / 2
-BAT_X = TOWER_X1 + 3.0 + BAT_L / 2
-BAT_Z = DECK_Z + FIT + BAT_H / 2
+BAT_Y = MOTOR_FRONT + 0.05 + BAT_W / 2
+BAT_X = ph(33.9)                         # its lead leaves between the two front screw columns
+BAT_Z = LID_Z0 - 0.2 - BAT_H / 2
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
 ESC_X = -(TOWER_X1 + 6.0 + ESC_L / 2)
-ESC_Y = -19.0
+ESC_Y = MOTOR_FRONT + 1.6 + ESC_W / 2
 ESC_Z = LID_Z0 - FIT - ESC_H / 2
 
 # ------------------------------------------------------------------------------------------------ switch in the lid
@@ -149,7 +156,7 @@ SWITCH_Y = INNER_REAR + POCKET + SW_W / 2
 
 # ------------------------------------------------------------------------------------------------ fasteners
 M2_CLEAR, M2_TAP = 2.4, 1.6
-BOSS_R2 = 2.6
+BOSS_R2 = 2.4
 HEAD_R, HEAD_H = 1.75, 1.3               # M2 button head
 LID_SCREW_L = 8.0
 CHIP_ROOM = 0.8
@@ -160,7 +167,8 @@ ARM_LOW = TOP_Z + RUN                    # the arm's skirt over the bar
 PIN_R = 1.0
 ARM_TRAVEL = 21.0
 FORK_T = 3.0
-CHEEK_T = 2.2
+CHEEK_T = 2.0
+CHEEK_OUT = 5.4                          # the fork screws cut their thread in the outer cheek
 TIP_Z, BLUNT = 0.3, 0.6
 
 BLACK, GREY, SMOKE, STEEL, TYRE = "#1b1e1d", "#35393c", "#3b3632", "#c9cac6", "#8f9391"
