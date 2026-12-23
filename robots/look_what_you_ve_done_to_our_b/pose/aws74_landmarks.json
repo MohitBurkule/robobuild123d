@@ -1,0 +1,160 @@
+{
+ "photo": "look_what_you_ve_done_to_our_breakfast.aws74.webp",
+ "solved_camera": {
+  "azimuth_deg": 139.0,
+  "elevation_deg": 27.0,
+  "roll_deg": 2.0,
+  "rms_px": 3.05
+ },
+ "names": "n/f = near/far side, F/B = front/back block; o outer deck corner, i notch corner, t deck front corner, T lip corner, m plan corner at the belly, b outer belly corner, s hub centre",
+ "points_px": {
+  "nFo": [
+   887,
+   597
+  ],
+  "nFi": [
+   820,
+   547
+  ],
+  "nFt": [
+   845,
+   594
+  ],
+  "nFT": [
+   635,
+   812
+  ],
+  "nFm": [
+   788,
+   821
+  ],
+  "nFb": [
+   903,
+   815
+  ],
+  "nBi": [
+   1195,
+   397
+  ],
+  "nBo": [
+   1318,
+   450
+  ],
+  "nBt": [
+   1322,
+   345
+  ],
+  "nBb": [
+   1257,
+   607
+  ],
+  "fBt": [
+   753,
+   87
+  ],
+  "fBo": [
+   563,
+   82
+  ],
+  "fBi": [
+   632,
+   121
+  ],
+  "fFi": [
+   273,
+   221
+  ],
+  "fFo": [
+   230,
+   199
+  ],
+  "fFt": [
+   213,
+   200
+  ],
+  "fFT": [
+   120,
+   440
+  ],
+  "nFs": [
+   976,
+   647
+  ],
+  "nBs": [
+   1185,
+   550
+  ]
+ },
+ "circle_limits_px": [
+  {
+   "side": "near",
+   "axle": "front",
+   "circle": "tyre",
+   "limit": "right",
+   "px": 1061
+  },
+  {
+   "side": "near",
+   "axle": "front",
+   "circle": "tyre",
+   "limit": "bottom",
+   "px": 765
+  },
+  {
+   "side": "near",
+   "axle": "rear",
+   "circle": "tyre",
+   "limit": "right",
+   "px": 1262
+  },
+  {
+   "side": "near",
+   "axle": "rear",
+   "circle": "tyre",
+   "limit": "bottom",
+   "px": 668
+  },
+  {
+   "side": "far",
+   "axle": "front",
+   "circle": "tyre",
+   "limit": "top",
+   "px": 145
+  },
+  {
+   "side": "far",
+   "axle": "rear",
+   "circle": "tyre",
+   "limit": "top",
+   "px": 92
+  },
+  {
+   "side": "near",
+   "axle": "front",
+   "circle": "hub",
+   "limit": "top",
+   "px": 532
+  },
+  {
+   "side": "near",
+   "axle": "front",
+   "circle": "hub",
+   "limit": "right",
+   "px": 1058
+  },
+  {
+   "side": "near",
+   "axle": "rear",
+   "circle": "hub",
+   "limit": "top",
+   "px": 441
+  },
+  {
+   "side": "near",
+   "axle": "rear",
+   "circle": "hub",
+   "limit": "right",
+   "px": 1257
+  }
+ ]
+}
