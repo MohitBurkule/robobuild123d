@@ -96,9 +96,9 @@ TIP_DEG = 25.0  # [photo] tip cut, as an angle about the inner centre
 ARM_REAR = (-10.4, 51.6)  # [photo] rear top corner
 ARM_HOLES = ((-3.1, 45.7, 3.9), (3.7, 52.7, 3.5), (10.9, 55.7, 2.7), (18.0, 55.4, 2.0), (22.9, 53.5, 1.6),
              (26.6, 51.0, 1.2))  # [photo] y, z, radius
-HUB_R = 6.0
+HUB_R = 5.5  # clears the servo wall behind it
 SPLINE_D = 4.8
-WELL_DROP = HUB_R + RUN + 2.0  # the well's front lip clears the root when the arm is down
+WELL_DROP = HUB_R + RUN + 3.2  # the well's front lip clears the root when the arm is down
 ARM_UP = 10.7  # [photo] AWS 63 holds the arm this much higher than AWS 62; the parked pose
 ARM_DOWN = 62.0  # swing from the photo pose down to the floor between the forks
 WELL_X0, WELL_X1 = ARM_X - ARM_T / 2 - RUN - 0.2, ARM_X + ARM_T / 2 + RUN

@@ -50,7 +50,7 @@ def insert(pid, host, at, rot=(0, 0, 0)):
 
 def screw(pid, length, at, direction, through, into, grip, **kw):
     fasteners.append({"id": pid, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": r3(direction),
-                      "through": list(through), "threads_into": into, "tool": "hex1.5", "removable": True,
+                      "through": list(through), "threads_into": into, "tool": "hex1.3", "removable": True,
                       "head": "button",
                       "hole": {"d": P.SCREW_D, "clearance_d": P.SCREW_HOLE, "into": "through", "side": "head",
                                "length": float(length), "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5,

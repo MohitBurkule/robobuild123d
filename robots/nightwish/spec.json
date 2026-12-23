@@ -784,7 +784,7 @@
     "fork_plate_r"
    ],
    "threads_into": "ins_plate_r0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -818,7 +818,7 @@
     "fork_plate_r"
    ],
    "threads_into": "ins_plate_r1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -852,7 +852,7 @@
     "wing_r"
    ],
    "threads_into": "ins_wing_r0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -886,7 +886,7 @@
     "wing_r"
    ],
    "threads_into": "ins_wing_r1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -920,7 +920,7 @@
     "lid"
    ],
    "threads_into": "ins_lid_r0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -954,7 +954,7 @@
     "lid"
    ],
    "threads_into": "ins_lid_r1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -988,7 +988,7 @@
     "fork_plate_l"
    ],
    "threads_into": "ins_plate_l0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1022,7 +1022,7 @@
     "fork_plate_l"
    ],
    "threads_into": "ins_plate_l1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1056,7 +1056,7 @@
     "wing_l"
    ],
    "threads_into": "ins_wing_l0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1090,7 +1090,7 @@
     "wing_l"
    ],
    "threads_into": "ins_wing_l1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1124,7 +1124,7 @@
     "lid"
    ],
    "threads_into": "ins_lid_l0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1158,7 +1158,7 @@
     "lid"
    ],
    "threads_into": "ins_lid_l1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1192,7 +1192,7 @@
     "cowl"
    ],
    "threads_into": "ins_cowl_0",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
@@ -1226,7 +1226,7 @@
     "cowl"
    ],
    "threads_into": "ins_cowl_1",
-   "tool": "hex1.5",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
