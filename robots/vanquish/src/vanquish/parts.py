@@ -4,6 +4,7 @@ import functools
 import math
 
 import build123d as bd
+from scipy.spatial import ConvexHull
 
 from . import params as P
 
@@ -34,9 +35,26 @@ def plan(points, z0, z1):
 
 
 def skin(*sections):
-    """Ruled solid through (x, (y, z) outline) sections."""
-    wires = [bd.Plane.YZ.offset(x) * bd.make_face(bd.Polyline(*pts, close=True)) for x, pts in sections]
-    return bd.loft(wires, ruled=True)
+    """Flat-faced solid through (x, (y, z) outline) sections: the convex hull of each neighbouring pair."""
+    body = None
+    for (xa, a), (xb, b) in zip(sections, sections[1:]):
+        pts = [(xa, *q) for q in a] + [(xb, *q) for q in b]
+        shape = ConvexHull(pts)
+        faces = []
+        for tri, n in zip(shape.simplices, shape.equations):
+            c = [bd.Vector(*pts[k]) for k in tri]
+            if (c[1] - c[0]).cross(c[2] - c[0]).dot(bd.Vector(*n[:3])) < 0:
+                c.reverse()
+            faces.append(bd.Face(bd.Wire.make_polygon(c)))
+        block = bd.Solid(bd.Shell(faces))
+        body = block if body is None else body + block
+    return body
+
+
+def pit(r, depth, at, axis):
+    """Blind bore from `at` along `axis`, `depth` of full diameter with a ball end."""
+    plane = bd.Plane(origin=at, z_dir=axis)
+    return plane * (bd.Pos(0, 0, (depth - P.EPS) / 2) * bd.Cylinder(r, depth + P.EPS)) + plane * (bd.Pos(0, 0, depth) * bd.Sphere(r))
 
 
 def one(shape):
@@ -76,6 +94,18 @@ def rounded(body, edges, r):
     return new if new.is_valid and len(new.solids()) == 1 else None
 
 
+def carved(body, tool):
+    """body - tool, or None where the kernel's answer does not add up: what is gone must be what the two share."""
+    shared = body & tool
+    share = shared.volume if shared else 0.0
+    pieces = sorted((body - tool).solids(), key=lambda s: s.volume)
+    if not pieces or not pieces[-1].is_valid:
+        return None
+    gone = body.volume - pieces[-1].volume
+    crumbs = sum(s.volume for s in pieces[:-1])
+    return pieces[-1] if 0 < share < tool.volume and abs(gone - crumbs - share) < TINY and crumbs < 1 else None
+
+
 def soften(body, loads, tight=(), r=P.NOTCH_R):
     """Round the inside corners that lie in a load path (near a screw or a mating part in `loads`). Where a fillet would touch a
     `tight` neighbour, such as the square corner of the pack, the corner gets a relief groove of the same radius instead."""
@@ -99,12 +129,14 @@ def soften(body, loads, tight=(), r=P.NOTCH_R):
         elif edges:
             REFUSED.append(edges[0])
     for e in grooves:
-        tool = relief(body, e, P.GROOVE_R)
-        if tool is None:
-            continue
-        pieces = sorted((best - tool).solids(), key=lambda s: s.volume)
-        if pieces and pieces[-1].is_valid and 0 < best.volume - pieces[-1].volume < tool.volume:
-            best = pieces[-1]
+        for nudge in (1.0, 1.02, 0.98, 1.05):      # the kernel sometimes trips over a tangent touch: try a hair wider or narrower
+            tool = relief(body, e, P.GROOVE_R * nudge)
+            if tool is None:
+                break
+            new = carved(best, tool)
+            if new is not None:
+                best = new
+                break
         else:
             REFUSED.append(e)
     return one(best)
@@ -162,7 +194,7 @@ def gusset(z0, z1, inset=0.0):
     lean = (ky - ty) / (kz - tz)
     a = [(ty + lean * (z0 - tz) - inset, z0), (ty + lean * (z1 - tz) - inset, z1), (-P.FRONT_Y, z1), (-P.FRONT_Y, z0)]
     b = [(P.FRONT_Y - inset, z0), (P.FRONT_Y - inset, z1), (-P.FRONT_Y, z1), (-P.FRONT_Y, z0)]
-    return skin((P.X0_R + inset, a), (P.GUSSET_X, b))
+    return skin((P.X0_R, a), (P.GUSSET_X, b))
 
 
 def rail():
@@ -178,12 +210,12 @@ def rail():
                 (P.GUSSET_X, [(P.FRONT_Y, kz), (P.FRONT_Y, top), (P.FRONT_Y - t, top), (P.FRONT_Y - t, kz)]))
 
 
-def upright(x0, web_out, head_out):
+def upright(x0, web_out, head_out, ear_r=P.EAR_R):
     pts = [P.UP_TOE, P.UP_KNEE, P.UP_NECK, (P.AXIS_Y, P.AXIS_Z), (P.AXIS_Y - P.HEAD_R / 2, P.AXIS_Z + P.HEAD_R * math.cos(math.radians(30))),
            P.UP_BACK, P.UP_HEEL, (P.UP_HEEL[0], P.UP_TOE[1])]
     web = side(pts, x0, web_out)
     ear_foot = side([(P.EAR[0], P.EAR[1] + P.EAR_R), (P.EAR[0] + P.HEAD_R, P.EAR[1] + P.EAR_R), P.UP_BACK, (P.EAR[0] - P.EAR_R, P.EAR[1])], x0, web_out)
-    ear = rod_x(P.EAR_R, x0, web_out, *P.EAR)
+    ear = rod_x(ear_r, x0, web_out, *P.EAR)
     return web + ear_foot + ear + rod_x(P.HEAD_R, x0, head_out, P.AXIS_Y, P.AXIS_Z)
 
 
@@ -200,7 +232,7 @@ def lugs():
 
 def fork_boss():
     """Solid nose block: fork inserts from the side, front lid insert from above."""
-    x0 = P.FORK_FACE - P.WALL - P.FORK_HOLE
+    x0 = P.FORK_FACE - P.INSERT_L - P.INSERT_R - P.INSERT_WALL
     return span(x0, P.FORK_FACE, P.FIN_Y1 + P.WALL - P.EPS, P.FRONT_Y, P.DECK_Z - P.EPS, P.LID_Z0) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
 
 
@@ -209,10 +241,9 @@ def lid_points(key):
 
 
 def columns(key):
-    """Lid screw bosses: front corner, rear ear, inboard behind the front wall."""
-    (fx, fy), (rx, ry), (ix, iy) = lid_points(key)
+    """Lid screw bosses: rear ear and inboard; the front one is in the nose block."""
+    _, (rx, ry), (ix, iy) = lid_points(key)
     b, low = P.BOSS, P.LID_Z0 - P.LID_SCREW_L - P.WALL
-    front = rod_z(b, P.DECK_Z - P.EPS, P.LID_Z0, fx, fy) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
     rear = rod_z(b, P.BELLY_Z, P.LID_Z0, rx, ry) + span(rx - b, rx + b, ry, P.REAR_Y + P.WALL / 2, P.BELLY_Z, P.LID_Z0)
     rear_face = iy - P.INSERT_R - P.INSERT_WALL       # flat, wires pass behind it
     if key == "r":
@@ -220,7 +251,7 @@ def columns(key):
     else:
         c = P.INSERT_R + P.INSERT_WALL
         inner = rod_z(c, low, P.LID_Z0, ix, iy) + span(P.STRIP_X, ix, P.FLAP_Y - P.WALL, iy + c, low, P.LID_Z0) + span(ix - c, ix + c, iy, iy + b, low, P.LID_Z0)
-    return front + rear + inner
+    return rear + inner
 
 
 def cradle(key):
@@ -287,6 +318,11 @@ def box_gap(lower):
         span(P.FLAP_X0 - P.FIT, P.FLAP_X1, P.BOX_Y1 - P.WALL / 2 - P.FIT, P.FLAP_Y + P.FIT, f0, f1)
 
 
+def web_foot(gap):
+    """The left upright runs down through the other half's layer and closes the front of the battery box there."""
+    return span(P.X0_L - gap, P.STRIP_X + gap, P.WEB_BACK - gap, P.BOX_Y1 + P.EPS, P.LAP_Z - P.EPS, P.TOP_Z + P.EPS)
+
+
 def flap_posts(lower):
     """Insert posts the other half's flange screws into: hung from the slot wall, faced by the flange."""
     z0, z1 = (P.ROOF_Z0 - P.FIT / 3 - P.LID_SCREW_L - P.WALL, P.ROOF_Z0 - P.FIT / 3) if lower else \
@@ -300,7 +336,7 @@ def flap_posts(lower):
 
 def pod_room():
     """Inside of a pod."""
-    return plan(outline(P.WALL), P.DECK_Z, P.TOP_Z) + gusset(P.DECK_Z, P.LID_Z0 + P.EPS / 5, P.WALL)
+    return plan(outline(P.WALL), P.DECK_Z, P.TOP_Z) + gusset(P.DECK_Z, P.LID_Z0, P.WALL)
 
 
 def pod(key):
@@ -310,9 +346,9 @@ def pod(key):
     shell += lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
     shell += columns(key) + cradle(key) + fork_boss()
     shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
-    strip = plan(roof_plan(P.X0_R, P.BOX_Y0 + P.WALL, 0.0, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
+    strip = plan(roof_plan(P.X0_R, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
     if key == "l":
-        strip -= plan(lid_front(P.LID_IN[key][0] - P.HEAD_ROOM_R - P.FIT, 2 * P.ROOF_WIDE, P.FLAP_Y), P.LID_Z0, P.TOP_Z)
+        strip -= plan(lid_front(P.LID_IN[key][0] - P.HEAD_ROOM_R - P.FIT, 2 * P.ROOF_X1, P.FLAP_Y), P.LID_Z0, P.TOP_Z)
     shell += strip
     return shell
 
@@ -322,10 +358,10 @@ def rail_back(x):
     return P.UP_KNEE[0] + (P.FRONT_Y - P.UP_KNEE[0]) * (x - P.X0_R) / (P.GUSSET_X - P.X0_R) - P.RAIL_T
 
 
-def roof_plan(x0, y0, gap, front_gap):
-    """Outline of the fixed roof from the rear up to the rail; its outboard edge steps out beside the screw flange."""
-    step, a, b = P.BOX_Y1 - P.WALL - gap, P.ROOF_X1 + gap, P.ROOF_WIDE + gap
-    return [(x0, y0), (x0, rail_back(x0) - front_gap), (b, rail_back(b) - front_gap), (b, step), (a, step), (a, y0)]
+def roof_plan(x0, y0, front_gap):
+    """Outline of the fixed roof from the rear up to the rail."""
+    x1 = P.ROOF_X1
+    return [(x0, y0), (x0, rail_back(x0) - front_gap), (x1, rail_back(x1) - front_gap), (x1, y0)]
 
 
 def lid_front(x0, x1, y0, g=0.0):
@@ -348,7 +384,7 @@ def blank(key):
     lower = key == "l"
     x0 = P.X0_L if lower else P.X0_R
     head = P.HEAD_L_OUT if lower else x0 + P.HEAD_R_T
-    body = pod(key) + rail() + (lugs() - pod_room()) + upright(P.X0_R, head if key == "r" else P.STRIP_X, head)
+    body = pod(key) + rail() + (lugs() - pod_room()) + upright(P.X0_R, head if key == "r" else P.STRIP_X, head, P.EAR_R_L if lower else P.EAR_R)
     if key == "r":
         body = switch_seat(body) + esc_rack() - rod_x(P.PHASE_R, 0, head + P.EPS, *P.PHASE_HOLE)
     else:
@@ -356,8 +392,11 @@ def blank(key):
     body -= box_gap(lower) + box_room(P.DECK_Z, P.ROOF_Z0) + lane_turn(P.DECK_Z, P.ROOF_Z0)
     body += flap_posts(lower)
     if lower:
+        body -= span(0, P.HEAD_L_OUT, 2 * P.REAR_Y, P.WEB_BACK, P.TOP_Z, 2 * P.AXIS_Z)
+        body += web_foot(0.0)
         body -= span(0, x0, -2 * P.FORK_TIP_Y, 2 * P.FORK_TIP_Y, 0, 2 * P.AXIS_Z)
-    return one(body + box_part(lower, P.BAT_HX))
+    box = box_part(lower, P.BAT_HX)
+    return one(body + (box if lower else box - flip(web_foot(P.FIT))))
 
 
 def half(key):
@@ -367,7 +406,7 @@ def half(key):
     r = P.HEAD_ROOM_R          # screws as wide as their heads
     pins = [rod_z(r, P.LID_Z0 - P.LID_SCREW_L, P.TOP_Z, x, y) for x, y in lid_points(key)]
     pins += [rod_z(r, P.BELLY_Z, P.TOP_Z, s * x, y) for x, y in P.FLAP_SCREWS for s in (1, -1)]
-    pins += [rod_x(r, P.FORK_FACE - P.FORK_HOLE, P.FORK_FACE, y, z) for y, z in P.FORK_SCREWS]
+    pins += [rod_x(r, P.FORK_FACE - P.INSERT_L, P.FORK_FACE, y, z) for y, z in P.FORK_SCREWS]
     if not lower:
         pins += [rod_x(r, P.X0_R, head, y, z) for y, z in base_holes()]
         pins += [rod_z(r, P.BELLY_Z, P.SW_SEAT + 2 * P.WALL, P.SW_X + s * P.SW_HOLE, P.SW_Y) for s in (1, -1)]
@@ -382,9 +421,9 @@ def half(key):
     body -= rod_x(P.SLOT_HW, x_in, x_out, P.AXLE_Y, P.AXLE_Z)
     body -= span(x_in, x_out, P.AXLE_Y - P.SLOT_HW, P.AXLE_Y + P.SLOT_HW, P.AXLE_Z, P.TOP_Z + P.EPS)
     for y, z in P.FORK_SCREWS:
-        body -= rod_x(P.INSERT_R, P.FORK_FACE - P.FORK_HOLE, P.FORK_FACE + P.EPS, y, z)
+        body -= pit(P.INSERT_R, P.INSERT_L, (P.FORK_FACE, y, z), (-1, 0, 0))
     for x, y in lid_points(key):
-        body -= rod_z(P.INSERT_R, P.LID_Z0 - P.LID_SCREW_L, P.LID_Z0 + P.EPS, x, y)
+        body -= pit(P.INSERT_R, P.INSERT_L, (x, y, P.LID_Z0), (0, 0, -1))
     for x in P.LUG_X:
         body -= rod_x(P.LUG_HOLE, x - P.LUG_T, x + P.LUG_T, P.LUG_Y, P.LUG_Z)
     body -= rod_x(P.PIN_R, 0, 2 * P.STRIP_X, *P.EAR)
@@ -450,13 +489,12 @@ def lid(key):
     x, y = P.CORNER
     a, b = P.ROOF_X1 + P.FIT, P.GUSSET_X + P.FIT
     bx, by = P.LANE_X1 + P.WALL + P.FIT, P.REAR_Y + P.WALL + P.FIT      # clears the roof of the wire lane
-    wide, step = P.ROOF_WIDE + P.FIT, P.BOX_Y1 - P.WALL - P.FIT
-    pts = [(bx, P.REAR_Y), (bx, by), (a, by), (a, step), (wide, step), *lid_front(wide, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
+    pts = [(bx, P.REAR_Y), (bx, by), (a, by), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
            (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
     body = plan(pts, P.LID_Z0, P.TOP_Z)
     if key == "l":      # reaches over the inboard screw, ahead of the other half's roof flange
         inboard = P.LID_IN[key][0] - P.HEAD_ROOM_R
-        body += plan(lid_front(inboard, wide + P.EPS, P.FLAP_Y + P.FIT, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
+        body += plan(lid_front(inboard, a + P.EPS, P.FLAP_Y + P.FIT, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
     rx, ry = P.LID_REAR
     body += rod_z(P.BOSS, P.LID_Z0, P.TOP_Z, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.EPS, P.LID_Z0, P.TOP_Z)
     for rib in lid_ribs(key):
