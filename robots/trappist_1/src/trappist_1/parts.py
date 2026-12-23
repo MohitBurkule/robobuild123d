@@ -136,10 +136,16 @@ def blend(part, everywhere=False):
     """Round the sharp inside corners: upright ones, and with `everywhere` also those along floors and ceilings."""
     solid = one(part)
     solid = rounded(solid, concave(solid)[0], (P.BLEND_UP,))
-    if everywhere:
+    for radius in (P.BLEND, P.BLEND_LOW) if everywhere else ():
         for group in chains(concave(solid)[1]):
-            solid = rounded(solid, group, (P.BLEND, P.BLEND_LOW))
+            solid = rounded(solid, group, (radius,))
     return solid
+
+
+def soft(cutter):
+    """Cutter with all edges above its base rounded, so the pocket it leaves has no sharp corner."""
+    base = cutter.bounding_box().min.Z
+    return cutter.solids()[0].fillet(P.BLEND, [e for e in cutter.edges() if e.center().Z > base + P.FIT])
 
 
 # ------------------------------------------------------------------------------------------------ carbon plates
@@ -164,6 +170,7 @@ def rear_panel():
     for x in P.PANEL_HOLES:
         body -= both(rod_y(P.RUN, P.PANEL_Y - P.EPS, P.REAR_Y + P.EPS, x, P.PANEL_SCREW_Z + P.PANEL_T))
     csk = 6.0 / 2                                       # head of an M3 countersunk screw
+    csk += P.FIT                                        # the head sinks just below the carbon
     cone = bd.Pos(P.PANEL_SCREW_X, P.PANEL_Y, P.PANEL_SCREW_Z) * bd.Rot(-90, 0, 0) * bd.Cone(csk, 0, csk, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     hole = rod_y(P.M3_CLEAR / 2, P.PANEL_Y - P.EPS, P.REAR_Y + P.EPS, P.PANEL_SCREW_X, P.PANEL_SCREW_Z)
     return one(body - both(cone + hole))
@@ -191,7 +198,7 @@ def side_wall():
 
 def floor():
     """Floor plate: between the wheels full width, a lip under the front bar, open at the wheels."""
-    body = span(-P.WALL_OUT + P.EPS, P.WALL_OUT - P.EPS, P.REAR_Y, P.LIP_Y, P.BELLY_Z, P.DECK_Z)
+    body = span(-P.WALL_IN, P.WALL_IN, P.REAR_Y, P.LIP_Y, P.BELLY_Z, P.DECK_Z)
     for y in (P.AXLE_Y, -P.AXLE_Y):
         y0 = y - P.WELL_Y if y > 0 else P.REAR_Y - P.EPS
         body -= both(span(P.BULK_X1, P.WALL_IN, y0, y + P.WELL_Y, 0, P.TOP_Z))
@@ -201,12 +208,12 @@ def floor():
 def motor_pocket(front):
     """Right-hand pocket: gearbox bulkhead with a shaft slot, inboard rib, end stop."""
     s = 1 if front else -1
-    x0 = P.MOTOR_X
-    out = post(P.BULK_X0, P.BULK_X1, s * (P.RIB_Y - P.SKIN), s * (P.END_Y + P.SKIN), P.PLATE_Z0 - P.FIT)
-    out += post(x0, P.BULK_X1, s * (P.RIB_Y - P.SKIN), s * P.RIB_Y, P.PLATE_Z0 - P.FIT)
-    x1 = P.MOTOR_X - P.CAN_END - P.SNUG
-    out += post(x1 - P.SKIN, x1, s * P.AXLE_Y - P.STOP_W / 2, s * P.AXLE_Y + P.STOP_W / 2, P.DECK_Z + P.STOP_H)
-    return out
+    end = P.RED_Y + 2 * P.SKIN if front else P.END_Y + P.SKIN
+    out = post(P.BULK_X0, P.BULK_X1, s * (P.AXLE_Y - P.WELL_Y), s * end, P.REST_Z)
+    out += post(P.MOTOR_X, P.BULK_X1, s * (P.AXLE_Y - P.WELL_Y), s * P.RIB_Y, P.REST_Z)
+    # stop under the motor's terminals, run into the switch cradle in front and into the panel post behind
+    inner, half = (P.SW_L / 2 + P.POCKET, P.SW_W / 2 + P.POCKET) if front else (P.PANEL_POST[0] - P.EPS, P.REAR_Y + P.PANEL_POST[1] + P.AXLE_Y)
+    return out + post(inner, P.MOTOR_X - P.CAN_END - P.POCKET, s * P.AXLE_Y - half, s * P.AXLE_Y + half, P.DECK_Z + P.STOP_H)
 
 
 def shaft_slot(y):
@@ -215,12 +222,12 @@ def shaft_slot(y):
 
 
 def screw_columns():
-    """Three columns on the right for the plate screws, tied to the nearest wall or rib."""
-    (xi, yi), (xf, yf), (xr, yr) = P.SCREW_IN, P.SCREW_F, P.SCREW_R
-    top = P.PLATE_Z0 - P.FIT / 3
-    out = rod_z(P.POST_R, P.DECK_Z - P.EPS, top, xi, yi) + post(xi - P.POST_R, xi + P.POST_R, yi, P.RIB_Y, P.PLATE_Z0 - P.FIT)
-    for x, y in ((xf, yf), (xr, yr)):
-        out += rod_z(P.POST_R, P.DECK_Z - P.EPS, top, x, y) + post(x, P.WALL_IN + P.EPS, y - P.SKIN, y + P.SKIN, top)
+    """Three square columns on the right for the plate screws, run into the nearest wall or rib."""
+    xi, yi = P.SCREW_IN
+    out = post(xi - P.POST_R, P.BULK_X1, yi - P.POST_R, P.RIB_Y, P.REST_Z)
+    side, ahead = P.ESC_X + P.ESC_W / 2 + P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET + P.SKIN
+    for y0, y1 in ((P.SCREW_F[1] - P.POST_R, ahead), (P.BAY_Y0, P.SCREW_R[1] + P.POST_R)):      # they also hold battery and ESC sideways
+        out += post(side, P.WALL_IN + P.EPS, y0, y1, P.REST_Z)
     return out
 
 
@@ -238,24 +245,17 @@ def servo_seat():
 def bays():
     """Low walls round battery (left) and ESC (right), idler post for the right strip, switch cradle."""
     bx = P.BAT_X + P.BAT_W / 2 + P.POCKET
-    y_end = P.BAT_Y + P.BAT_L / 2 + P.POCKET
-    out = post(bx, P.BAT_X, y_end, y_end + P.SKIN, P.BAT_Z)
+    out = bd.Part()                                     # (motor rib and screw column stop the pack at its ends)
     for y in (P.BAT_Y - P.BAT_L / 4, P.BAT_Y + P.BAT_L / 4):
         out += post(bx, bx + P.SKIN, y - P.STOP_W, y + P.STOP_W, P.BAT_Z)
-        lx = P.BAT_X - P.BAT_W / 2 - P.POCKET
-        out += post(lx - P.SKIN, lx, y - P.SKIN, y + P.SKIN, P.BAT_Z)
-    y0 = P.BAT_Y - P.BAT_L / 2 - P.FIT                  # stop between the rear motor's rib and the pack
-    out += post(P.BAT_X - P.STOP_H, P.BAT_X + P.STOP_H, P.BAY_Y0 - P.SKIN / 2, y0, P.BAT_Z)
     ex0, ex1 = P.ESC_X - P.ESC_W / 2 - P.POCKET, P.ESC_X + P.ESC_W / 2 + P.POCKET
-    ey0, ey1 = P.ESC_Y - P.ESC_L / 2 - P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET
+    ey1 = P.ESC_Y + P.ESC_L / 2 + P.POCKET
     clip = P.ESC_Z + P.ESC_H / 2
-    out += post(ex0 - P.SKIN, ex0, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, clip) + post(ex1, ex1 + P.SKIN, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, clip)
-    for y0, y1 in ((ey0 - P.SKIN, ey0), (ey1, ey1 + P.SKIN)):
-        out += post(P.ESC_X - P.SKIN, P.ESC_X + P.SKIN, y0, y1, clip)
-    out += post(P.POST_X0, P.POST_X1 - P.FIT, P.PIVOT_Y - P.POST_HY, P.PIVOT_Y + P.POST_HY, P.PLATE_Z0 - P.FIT)
-    sx, sy = P.SW_L / 2 + P.POCKET, P.SW_W / 2 + P.POCKET
+    out += post(ex0 - P.SKIN, ex0, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, clip)
+    out += post(P.ESC_X, ex1 + P.EPS, ey1, ey1 + P.SKIN, P.REST_Z)     # full height: shades the board from the wheel notch
+    out += post(P.POST_X0, P.POST_X1 - P.FIT, P.PIVOT_Y - P.POST_HY, P.PIVOT_Y + P.POST_HY, P.REST_Z)
+    sy = P.SW_W / 2 + P.POCKET                          # (the front motors' stops close the switch cradle left and right)
     for s in (1, -1):
-        out += post(P.SW_X + s * sx, P.SW_X + s * (sx + P.SKIN), P.SW_Y - sy, P.SW_Y + sy, P.SW_Z)
         out += post(P.SW_X - P.SKIN, P.SW_X + P.SKIN, P.SW_Y + s * sy, P.SW_Y + s * (sy + P.SKIN), P.SW_Z)
     return out
 
@@ -272,13 +272,13 @@ def pads():
 
 def tub():
     """Red print: floor, side walls, motor pockets, screw columns, bays."""
-    wall_z = P.PLATE_Z0 - P.FIT
     half = side_wall() + motor_pocket(True) + motor_pocket(False) + screw_columns()
-    half += under_wedge(P.RED_Y + 2 * P.SKIN, P.BULK_X1, P.WALL_IN + P.EPS, y0=P.RED_Y)
+    half += under_wedge(P.RED_Y + 2 * P.SKIN, P.BULK_X0, P.WALL_IN + P.EPS, y0=P.RED_Y)
     body = floor() + both(half) + servo_seat() + bays()
-    body += both(rod_z(P.PAD_R, P.BELLY_Z, P.LIP_TOP, *P.FLOOR_SCREW))
-    body += post(-P.BULK_X1, P.BULK_X1, P.END_Y, P.FRONT_Y, wall_z)
-    body += post(-P.BULK_X1, P.BULK_X1, -P.END_Y, P.REAR_Y, wall_z)
+    fx, fy = P.FLOOR_SCREW
+    body += both(post(fx - P.PAD_HW, fx + P.PAD_HW, P.END_Y, P.PAD_Y1, P.LIP_TOP))
+    body += post(-P.BULK_X1, P.BULK_X1, P.END_Y, P.FRONT_Y, P.REST_Z)
+    body += post(-P.BULK_X1, P.BULK_X1, -P.END_Y, P.REAR_Y, P.REST_Z)
     hw, deep = P.PANEL_POST
     body += post(-hw, hw, P.REAR_Y, P.REAR_Y + deep, P.PLATE_Z0 - P.TONGUE_T - 2 * P.FIT)
     # the front bar's floor lip ends under the wedge
@@ -289,7 +289,6 @@ def tub():
     for x, y in plate_screws():
         body -= rod_z(P.M3_TAP / 2, P.PLATE_Z0 - P.PLATE_SCREW_L, P.PLATE_Z0 + P.EPS, x, y)
     body -= both(rod_y(P.M3_TAP / 2, P.PANEL_Y, P.PANEL_Y + P.PANEL_SCREW_L + P.EPS, P.PANEL_SCREW_X, P.PANEL_SCREW_Z))
-    fx, fy = P.FLOOR_SCREW
     body -= both(rod_z(P.M25_CLEAR / 2, 0, P.LIP_TOP + P.EPS, fx, fy) + rod_z(P.CBORE_R, 0, P.FLOOR_SEAT, fx, fy))
     body -= rod_x(P.PIN_R, P.POST_X0 - P.EPS, P.POST_X1 + P.EPS, P.PIVOT_Y, P.SERVO_Z)
     # finger slot under the switch, shifted so that one corner of the body stays on the floor
@@ -315,7 +314,7 @@ def deck():
     g = P.DECK_FIT
     flare = P.CUT_HW + P.HORN_FRONT + g - P.CUT_F
     right = [(P.CUT_HW - g, P.CUT_R + g), (P.CUT_HW - g, P.CUT_F + g / 2), (flare - g, P.HORN_FRONT + g), (P.BAR_HW, P.HORN_FRONT + g),
-             (P.BAR_HW, P.BAR_Y0 + P.WALL)]
+             (P.BAR_HW, P.BAR_Y0 + 2 * P.SKIN)]
     body = outline(flip(right), P.PLATE_Z0 + P.FIT / 2, P.TOP_Z)
     body -= span(P.OPEN_X0, P.OPEN_X1, P.OPEN_Y0, P.OPEN_Y1, 0, P.TOP_Z + P.EPS)
     # strap over the rear of the servo, standing on the rear of the deck
@@ -331,10 +330,13 @@ def deck():
     bar = under_wedge(P.BAR_NOSE, -P.BAR_HW, P.BAR_HW, z0=z0, y0=P.BAR_Y0)
     foot = [e for e in bar.edges() if abs(e.center().Z - z0) < P.FIT and e.center().Y < P.BAR_NOSE - P.FIT]
     bar = bar.solids()[0].chamfer(P.BLEND_UP, None, foot)   # clears the rounded corners of the tub
-    bar -= both(rod_z(P.PAD_R + P.BLEND_UP, 0, P.LIP_TOP + P.FIT / 3, *P.FLOOR_SCREW))
-    fx = P.FLOOR_SCREW[0]
-    cell = under_wedge(P.BAR_NOSE - P.BAR_SKIN, P.BOSS_R, fx - P.BOSS_R, z0=0, y0=P.BAR_Y0 + P.BAR_SKIN, drop=P.BAR_SKIN / P.C)
-    body = blend(body + (bar - both(cell)), everywhere=True)
+    fx, room = P.FLOOR_SCREW[0], P.BLEND_UP
+    sink = span(fx - P.PAD_HW - room, fx + P.PAD_HW + room, P.FRONT_Y - P.WALL, P.PAD_Y1 + room, 0, P.LIP_TOP + P.FIT / 3)
+    y0, y1, y2 = P.BAR_Y0 + P.BAR_SKIN, P.SLOPE_Y + P.BAR_SKIN / 2, P.BAR_NOSE - P.BAR_SKIN
+    z1, z2 = (slope - P.BAR_SKIN / P.C for slope in (P.slope_z(y1), P.slope_z(y2)))
+    cell = side_profile([(y0, 0), (y0, z1), (y1, z1), (y2, z2), (y2, 0)], P.BOSS_R, fx - P.BOSS_R)
+    bar -= both(soft(sink) + soft(cell))
+    body = blend(body + bar, everywhere=True)
     fr = wedge_frame()
     for x in (-P.WEDGE_SCREW_X, 0, P.WEDGE_SCREW_X):
         depth = P.WEDGE_SCREW_L - P.WEDGE_T + P.EPS
@@ -460,7 +462,16 @@ def tyre():
     return one(body - rod_x(P.HUB_R, -half - 1, half + 1))
 
 
+def corner_pad():
+    """Soft L-shaped pad over the pack's front corner, where the carbon's wheel notch would leave it open."""
+    y1, z0 = P.BAT_Y + P.BAT_L / 2 + P.FIT, P.BAT_Z + P.BAT_H / 2 + P.FIT / 3
+    top = span(P.PAD_X0, P.PAD_X1, P.WING_F + P.FIT, y1 + P.PAD_T, z0, z0 + P.PAD_T)
+    body = one(top + span(P.PAD_X0, P.PAD_X1, y1, y1 + P.PAD_T, P.AXLE_Z, z0 + P.PAD_T))
+    return one(body.fillet(P.BLEND_LOW, concave(body)[1]))
+
+
 PARTS = {
+    "corner_pad": corner_pad,
     "tub": tub, "top_plate": top_plate, "rear_panel": rear_panel, "deck": deck, "wedge": wedge, "arm_l": arm_l, "arm_r": arm_r,
     "horn": horn, "cross_bar": cross_bar, "tip_l": lambda: tip(P.ARM_L_X), "tip_r": lambda: tip(P.ARM_R_X),
     "idler_pin": idler_pin, "hub_r": hub_r, "hub_l": lambda: one(mirrored(hub_r())), "tyre": tyre,

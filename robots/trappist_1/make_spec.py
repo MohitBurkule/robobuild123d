@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from trappist_1 import params as P  # noqa: E402
 
-PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
+PRINT = {"material": "abs", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
 CARBON = {"material": "cf_plate", "process": "waterjet", "color": P.CARBON}
 ALU = {"material": "aluminium", "process": "waterjet", "color": "#232326"}
 O = [0.0, 0.0, 0.0]
@@ -43,6 +43,8 @@ parts = [
     made("deck", "structure", **PRINT, print_orientation="+z", color=P.BLACK,
          label="black front bar, infill round the servo and strap over it"),
     made("rear_panel", "armor", **CARBON, secondary_ops=["countersink"], label="2 mm carbon rear panel, 2 x M3 countersunk"),
+    made("corner_pad", "other", material="tpu", process="fdm", solid_fraction=1.0, print_orientation="+x", color=P.BLACK, serviceable=True,
+         label="soft pad over the battery's front corner"),
     made("wedge", "wedge", material="steel", process="sheet_bent", color=P.STEEL, label="0.8 mm stainless wedge with folded corners"),
     made("arm_l", "weapon", **ALU, secondary_ops=["countersink"], joint=arm_joint, rotates_with="arm_l",
          weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", label="left black strip, on the servo horn"),
@@ -131,6 +133,7 @@ join("deck", "top_plate", "interlock", "the deck's tongue sits under the screwed
 join("rear_panel", "tub", "interlock", "panel lies flat on the full width of the tub's rear wall, under the overhang of the carbon top plate", **KEYED)
 join("battery", "tub", "interlock", "ribs on all four sides, 0.35 mm clearance")
 join("battery", "top_plate", "interlock", "the screwed carbon plate sits just above the pack")
+join("corner_pad", "battery", "tape", "double sided tape: the soft pad caps the pack's corner beside the wheel and lifts off with it")
 join("rx_esc", "tub", "tape", "double sided foam tape on the pad under the board, ribs locate it on all four sides")
 join("switch", "tub", "glue", "switch glued into a ribbed cradle on the floor; the ribs take the push of the finger", **KEYED)
 
@@ -164,6 +167,9 @@ for i, along in enumerate(P.HORN_BOLTS):
     nut(n, "nut_m2", leaned(P.HORN_X0 + P.HORN_ARM_T + P.NUT_M2 / 2, along), "horn", "nut run up on the horn screw against the inside of the horn")
     screw(f"scr_horn_{i}", "M2", P.HORN_SCREW_L, leaned(P.ARM_L_X - P.STRIP_T / 2, along), [1, 0, 0], ["arm_l", "horn"], n,
           P.STRIP_T + P.HORN_ARM_T, "hex1.3", head="csk", rotates_with="arm_l", parent="arm_l")
+teardown = [{"parts": [f"motor_{c}", f"hub_{c}"], "dir": UP, "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"}
+            for c in ("rf", "rb", "lf", "lb")]
+teardown += [{"parts": ["idler_pin"], "path": [[P.POST_X1 - P.PIN_X0 + P.RUN, 0, 0], UP], "reason": "the pin is pushed outboard through its post"}]
 for f in fasteners[-4:]:
     f["hole"]["nut_fit"] = "surface"
 
@@ -177,7 +183,7 @@ spec = {
                    "approximate": True}],
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps, "teardown": teardown,
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)

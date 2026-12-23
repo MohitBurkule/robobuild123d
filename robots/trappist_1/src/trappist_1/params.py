@@ -53,7 +53,7 @@ SNUG = 0.18                                           # play of a clamped motor
 GAP = 0.5                                             # static parts that must not touch
 RUN = 1.0                                             # running clearance
 EPS = 0.5                                             # boolean overshoot
-BLEND, BLEND_UP, BLEND_LOW = 1.02, 1.1, 0.6           # inside corners: along floors, upright, where there is no room
+BLEND, BLEND_UP, BLEND_LOW = 1.1, 1.18, 0.6           # inside corners: along floors, upright, where there is no room
 MESH_TOL = 0.1
 
 # ------------------------------------------------------------------------------------------------ heights
@@ -65,14 +65,15 @@ BELLY_Z = DECK_Z - FLOOR_T
 PLATE_T = 1.5                                         # carbon sheet
 PLATE_Z0 = MOTOR_TOP + SNUG                            # the plate holds the motors down
 TOP_Z = PLATE_Z0 + PLATE_T
+REST_Z = PLATE_Z0 - FIT / 3                             # everything in the tub that carries the plate ends here
 WALL_IN = WALL_OUT - WALL
 
 # ------------------------------------------------------------------------------------------------ drive
 SHAFT = find(MOTOR_ID).shaft
 FACE = 11.25                                          # CAT: gearbox face, motor frame
-MOTOR_X = PLATE_IN - SNUG - FACE
+BULK_X0, BULK_X1 = PLATE_IN - SKIN, PLATE_IN          # wall between gearbox and wheel, its open slot under the carbon
+MOTOR_X = BULK_X0 - SNUG - FACE
 MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
-BULK_X0, BULK_X1 = PLATE_IN, PLATE_IN + SKIN          # wall between gearbox and wheel
 SHAFT_SLOT = 4.6
 SHAFT_R = SHAFT["dia"] / 2
 SHAFT_TIP = MOTOR_X + SHAFT["at"][0] + SHAFT["len"]
@@ -84,7 +85,7 @@ CAN_END = 11.25                                       # CAT: end of the motor ca
 STOP_W, STOP_H = 3.0, 4.6                             # post behind each motor, below its terminals
 RIB_Y = AXLE_Y - MOTOR_W / 2 - POCKET                 # inboard side of a motor pocket
 END_Y = AXLE_Y + MOTOR_W / 2 + POCKET                 # outboard side of a motor pocket
-WELL_Y = WHEEL_D / 2 + RUN                            # half length of a wheel opening
+WELL_Y = WHEEL_D / 2 + 1.7                            # half length of a wheel opening
 
 # ------------------------------------------------------------------------------------------------ rear panel
 REAR_Y = -(END_Y + SKIN)                              # outside of the tub's rear wall
@@ -132,7 +133,7 @@ BAR_SCREW_L, HORN_SCREW_L = 6.0, 6.0
 KEY_R = 1.0                                           # hole in each strip that keys the clear tip
 
 # ------------------------------------------------------------------------------------------------ black deck
-DECK_FIT = 0.3
+DECK_FIT = 0.4
 OPEN_X0, OPEN_X1 = -18.4, 16.2                        # opening round servo and strips
 OPEN_Y0, OPEN_Y1 = -16.0, 22.0
 STRAP_X0, STRAP_X1 = SERVO_X - SERVO_H / 2 + 0.4, SERVO_X + SERVO_H / 2
@@ -143,8 +144,8 @@ TONGUE_HW, TONGUE_Y, TONGUE_T = 7.0, -28.0, 1.6       # tongue under the carbon 
 
 # ------------------------------------------------------------------------------------------------ front: bar, floor lip, wedge
 FRONT_Y = END_Y + SKIN                                # tub bulkhead ahead of the front motors
-BAR_Y0 = FRONT_Y + FIT
-BAR_HW = PLATE_IN + SKIN - FIT
+BAR_Y0 = FRONT_Y + 2 * FIT
+BAR_HW = BULK_X0 - FIT
 WEDGE_T = 0.8                                         # stainless sheet
 SLOPE_Y = 36.6                                        # where the wedge's underside meets the plate's top face
 S, C, TAN = (f(math.radians(WEDGE_SLOPE)) for f in (math.sin, math.cos, math.tan))
@@ -152,11 +153,11 @@ FLOOR_GAP = 0.3                                       # wedge edge over the floo
 WEDGE_L = (TOP_Z - FLOOR_GAP) / S
 WEDGE_TOP_HW, WEDGE_LOW_HW = 53.2, 51.0               # fold lines of the corner cheeks
 CHEEK_FOLD, CHEEK_W = 62.0, 11.0
-WEDGE_SCREW_S = 4.8                                   # down the slope from the top edge
+WEDGE_SCREW_S = 5.8                                   # down the slope from the top edge
 WEDGE_SCREW_L = 10.0
 BOSS_R = 3.6
 LIP_TOP = DECK_Z + 2.0                                # round pads that sink the floor screws
-PAD_R = 4.4
+PAD_HW, PAD_Y1 = 3.8, 41.0                              # half width and front end of these pads
 FLOOR_SEAT = BELLY_Z + 1.55
 CBORE_R = 2.6
 CHEEK_SHAPE = (0.45, 0), (1, 0.45), (0.9, 0.62)      # corner flap, fractions of its width and the slope length
@@ -165,7 +166,7 @@ BAR_NOSE = 43.0
 FLOOR_SCREW = 21.5, 37.4
 FLOOR_SCREW_L = 8.0
 BAR_SKIN = 1.6
-RED_Y = AXLE_Y + WELL_Y + 0.2                         # red cross pieces ahead of the front wheels
+RED_Y = AXLE_Y + WELL_Y                         # red cross pieces ahead of the front wheels
 
 
 def slope_z(y):
@@ -177,12 +178,14 @@ def slope_z(y):
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
 SW_L, SW_W, SW_H = size(SWITCH_ID)
-BAY_Y0 = -RIB_Y + SKIN                                # front face of the rear motors' ribs
-BAT_X = -(CUT_HW - RUN + SKIN + BAT_W / 2)
-BAT_Y = BAY_Y0 + 1.8 + BAT_L / 2
+BAY_Y0 = WELL_Y - AXLE_Y                              # front face of the rear motors' ribs
+BAT_X = -(CUT_HW - RUN + SKIN + BAT_W / 2) + FIT
+BAT_Y = BAY_Y0 + FIT + BAT_L / 2
+PAD_X0, PAD_X1 = -41.6, -(PLATE_IN + FIT)             # soft corner pad over the pack's front corner, in the carbon's wheel notch
+PAD_T = 1.4
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
 ESC_X = CUT_HW + GAP + SKIN + POCKET + ESC_W / 2
-ESC_Y = BAY_Y0 + 3.0 + ESC_L / 2
+ESC_Y = BAY_Y0 + POCKET + ESC_L / 2
 ESC_Z = DECK_Z + LIFT + ESC_H / 2
 SW_X, SW_Y = 0.0, AXLE_Y
 SW_Z = DECK_Z + LIFT + SW_H / 2

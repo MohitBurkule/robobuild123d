@@ -57,7 +57,7 @@
     0.0,
     0.0
    ],
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+z",
@@ -110,7 +110,7 @@
     0.0,
     0.0
    ],
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+z",
@@ -149,6 +149,34 @@
     "file": "src/build_trappist_1.py",
     "params": {
      "part": "rear_panel"
+    }
+   }
+  },
+  {
+   "id": "corner_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#141416",
+   "serviceable": true,
+   "label": "soft pad over the battery's front corner",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "corner_pad"
     }
    }
   },
@@ -349,7 +377,7 @@
     0.0,
     0.0
    ],
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
@@ -413,7 +441,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    23.17,
+    21.97,
     25.6,
     7.7
    ],
@@ -439,7 +467,7 @@
     0.0,
     0.0
    ],
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
@@ -503,7 +531,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    23.17,
+    21.97,
     -25.6,
     7.7
    ],
@@ -529,7 +557,7 @@
     0.0,
     0.0
    ],
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
@@ -593,7 +621,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -23.17,
+    -21.97,
     25.6,
     7.7
    ],
@@ -619,7 +647,7 @@
     0.0,
     0.0
    ],
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
@@ -683,7 +711,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -23.17,
+    -21.97,
     -25.6,
     7.7
    ],
@@ -720,8 +748,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    -29.9,
-    -2.22,
+    -29.75,
+    -2.05,
     7.7
    ],
    "rot": [
@@ -738,7 +766,7 @@
    "catalog": "malenki_nano",
    "at": [
     30.78,
-    -3.52,
+    -4.32,
     5.2
    ],
    "rot": [
@@ -1263,8 +1291,8 @@
    "material": "steel",
    "at": [
     -29.1,
-    40.7475,
-    11.8347
+    41.5022,
+    11.1786
    ],
    "dir": [
     0.0,
@@ -1299,8 +1327,8 @@
    "material": "steel",
    "at": [
     0.0,
-    40.7475,
-    11.8347
+    41.5022,
+    11.1786
    ],
    "dir": [
     0.0,
@@ -1335,8 +1363,8 @@
    "material": "steel",
    "at": [
     29.1,
-    40.7475,
-    11.8347
+    41.5022,
+    11.1786
    ],
    "dir": [
     0.0,
@@ -1775,6 +1803,12 @@
    "reason": "the screwed carbon plate sits just above the pack"
   },
   {
+   "a": "corner_pad",
+   "b": "battery",
+   "method": "tape",
+   "reason": "double sided tape: the soft pad caps the pack's corner beside the wheel and lifts off with it"
+  },
+  {
    "a": "rx_esc",
    "b": "tub",
    "method": "tape",
@@ -1836,6 +1870,74 @@
    "b": "motor_lb",
    "max_depth_mm": 2.0,
    "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_rf",
+    "hub_rf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "motor_rb",
+    "hub_rb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "motor_lf",
+    "hub_lf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "motor_lb",
+    "hub_lb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "idler_pin"
+   ],
+   "path": [
+    [
+     9.200000000000001,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "the pin is pushed outboard through its post"
   }
  ]
 }
