@@ -1,0 +1,141 @@
+"""Write robots/delta_v/spec.json from the masters."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import params as P
+from .fasteners import records
+
+MODEL = "src/build_delta_v.py"
+BLACK, WHITE, YELLOW, STEEL, TAN = "#232427", "#f2f2f2", "#d9de55", "#c9ccd1", "#d8b469"
+AXLE = [0.0, P.AXLE_Y, P.AXLE_Z]
+
+
+def _made(pid, kind, material, process, color, label, at=(0, 0, 0), **kw):
+    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
+         "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": [float(v) for v in at], "rot": [0, 0, 0]}
+    d.update(kw)
+    return d
+
+
+def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **kw):
+    return {"id": pid, "kind": kind, "catalog": catalog, "at": [float(v) for v in at], "rot": list(rot), **kw}
+
+
+def parts():
+    fdm = dict(process="fdm", color=BLACK)
+    spin = dict(rotates_with="disc")
+    out = [
+        _made("tub", "structure", "abs", label="Printed body: two bays round the disc slot, eye facets in front", print_orientation="+z", **fdm),
+        _made("lid", "plate", "abs", label="Lid: slides under the facet lip, four M2 behind", print_orientation="-z", **fdm),
+        _made("tower", "structure", "nylon", label="D-shaped weapon motor tower, bolted to the tub floor", print_orientation="+x", **fdm),
+        _made("post", "structure", "nylon", label="Outboard bearing post", print_orientation="+x", **fdm),
+    ]
+    for s, t in ((1, "r"), (-1, "l")):
+        o = "+x" if s > 0 else "-x"
+        out += [
+            _made(f"side_plate_{t}", "armor", "abs", label="Side plate over the wheel, round rear end", print_orientation=o, **fdm),
+            _made(f"wedge_{t}", "wedge", "nylon", label="Bolt-on wedge pod (AWS72 front)", print_orientation="+y", **fdm),
+            _made(f"eye_{t}", "other", "abs", "fdm", WHITE, "Sleepy eye inlay", print_orientation="+z", fused_with="tub"),
+        ]
+        out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between wedge and tub") for i in (0, 1)]
+        out += [
+            _bought(f"motor_{t}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, 0 if s > 0 else 180)),
+            _bought(f"wheel_{t}", "wheel", "durahubs_25", (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), (180, 0, 180 if s > 0 else 0), color=TAN,
+                    joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R], "min": 0, "max": 360, "default": 0}),
+        ]
+    motor = [P.WM_X, P.AXLE_Y, P.AXLE_Z]
+    child = [P.WM_X, 0.0, 0.0]
+    why = "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)"
+    out += [
+        _bought("weapon_motor", "weapon_motor", "bbb_be1806_2300kv__fixed", motor, (P.WM_ROLL, 0, 0), exposed=True, exposed_reason=why),
+        _made("disc", "weapon", "steel", "laser", YELLOW, "2.5 mm steel single hooked tooth disc", AXLE, rotates_with="disc", stock="2.5 mm steel sheet", secondary_ops=["drilled"],
+              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": AXLE, "min": 0, "max": 360, "default": 0},
+              weapon={"kind": "disc", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
+        _bought("weapon_bell", "other", "bbb_be1806_2300kv__bell", child, (P.WM_ROLL, 0, 0), parent="disc", exposed=True, exposed_reason=why, **spin),
+        _made("hub", "other", "nylon", label="Four-lug clamp flange: bell face to disc", print_orientation="-x", parent="disc", **fdm, **spin),
+        _made("weapon_shaft", "shaft", "titanium", "turned", STEEL, "5 mm shaft, 2 mm pilot through the motor bore", parent="disc",
+              shaft_of="weapon_bell", exposed=True, exposed_reason=why, **spin),
+        _made("bearing", "bearing", "steel", "cots", STEEL, "MR105ZZ outboard bearing", AXLE, stock="MR105ZZ 5 x 10 x 4", designation="MR105ZZ"),
+        _bought("battery", "battery", "lipo_2s_450", P.BAT_AT, (0, 0, -90), retained="pocket"),
+        _bought("rx_esc", "esc", "malenki_nano", P.RX_AT, (90, 0, -90), retained="pocket"),
+        _bought("weapon_esc", "esc", "bbb_ant_esc", P.ESC_AT, (90, 0, 90), retained="pocket"),
+        _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (0, 0, 90), tool_free=True, marked=True, retained="screws",
+                label="Power switch ON/OFF in the lid", off_dir=[0, -1, 0]),
+    ]
+    from .weapon import lug_points
+
+    for k, (y, z) in enumerate(lug_points()):
+        out.append(_bought(f"nut_{k}", "nut", "nut_m2", (P.DISC_X0 - 0.8, y, z), (0, 90, 0), parent="disc", **spin))
+    return out
+
+
+def connections():
+    rows = [("lid", "tub", "screw", "Front edge hooks under the facet lip, four M2 behind take the lifting load"),
+            ("tower", "tub", "screw", "Two M2 up through the floor pads; the lid opening braces the tower against side hits"),
+            ("post", "tub", "screw", "Two M2 up through the floor pads carry the bearing load into the tub floor"),
+            ("weapon_motor", "tower", "screw", "Four M2 on the BE1806 16 and 12 mm pattern through the 2.8 mm motor plate"),
+            ("weapon_bell", "weapon_motor", "shaft", "The bell turns on the motor's own bearings round the fixed stator"),
+            ("hub", "weapon_bell", "screw", "Four M2 into the 9 mm pattern of the bell face carry the drive torque"),
+            ("disc", "hub", "screw", "Four M2 with nuts clamp the disc to the lugs, the sleeve centres it on the bell"),
+            ("bearing", "post", "press_fit", "MR105 pressed in the post housing takes the outboard weapon load"),
+            ("weapon_shaft", "bearing", "shaft", "The 5 mm shaft end runs in the bearing's inner race"),
+            ("switch", "tub", "screw", "Two M2 through the switch ears into the printed columns")]
+    out = [{"a": a, "b": b, "method": m, "reason": r} for a, b, m, r in rows]
+    out[7]["interference_mm"] = 0.04
+    out.append({"a": "weapon_shaft", "b": "hub", "method": "press_fit", "interference_mm": 0.04, "mechanical_key": True,
+                "reason": "5 mm shaft pressed into the hub bore, a flat keys it so it turns with the disc"})
+    for t in "rl":
+        out += [{"a": f"wedge_{t}", "b": "tub", "method": "screw", "reason": "Three M2 through the pod pockets into bosses behind the front wall"},
+                {"a": f"side_plate_{t}", "b": "tub", "method": "screw", "reason": "Two M2 into bosses in the side wall, the plate shields the wheel"},
+                {"a": f"motor_{t}", "b": "tub", "method": "snap", "reason": "N10 sits in a cradle on four sides, the lid ribs hold it down"},
+                {"a": f"wheel_{t}", "b": f"motor_{t}", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
+                 "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"}]
+        out += [{"a": f"fork_{t}{i}", "b": f"wedge_{t}", "method": "interlock",
+                 "reason": "T tail sits behind the wedge ribs and the tub front wall closes the pocket, so hits bear on both"} for i in (0, 1)]
+    for a, why in (("battery", "Pack stands between floor stops, the lid ribs hold it down"),
+                   ("rx_esc", "Board on edge between wall, posts and end stops, lid rib on top"),
+                   ("weapon_esc", "Board on edge between wall pads, posts and end stops, lid rib on top")):
+        out.append({"a": a, "b": "tub", "method": "snap", "reason": why})
+    return out
+
+
+def wires():
+    def w(i, a, b, awg, kind, **kw):
+        return {"id": i, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, **kw}
+
+    return [w("w_bat_sw", "battery.xt30", "switch.in", 22, "power"),
+            w("w_sw_wesc", "switch.out", "weapon_esc.bat", 22, "power"),
+            w("w_sw_rx", "switch.out", "rx_esc.bat", 24, "power"),
+            w("w_rx_mr", "rx_esc.m1", "motor_r.terminals", 26, "motor"),
+            w("w_rx_ml", "rx_esc.m2", "motor_l.terminals", 26, "motor"),
+            w("w_rx_wesc", "rx_esc.wpn", "weapon_esc.rx", 28, "signal"),
+            w("w_wesc_wm", "weapon_esc.motor", "weapon_motor.phases", 22, "motor")]
+
+
+def reference():
+    return [{"image": f"reference/delta_v.aws{n}.webp", "mask": f"reference/delta_v.aws{n}_mask.png", "view": "iso", "approximate": True}
+            for n in (72, 74, 76)]
+
+
+def make_spec():
+    return {
+        "name": "Delta V", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
+        "generator": "src/delta_v/make_spec.py",
+        "proven_design": {"robot": "Delta V", "source": "https://aws.fandom.com/wiki/Delta_V"},
+        "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["tub"], "at": [0.0, *P.LOCK_PIN],
+                        "note": "2.4 mm steel pin pushed in from one side plate through both slot walls, stops the tooth in the slot"},
+        "reference": reference(),
+        "parts": parts(), "fasteners": records(), "connections": connections(), "wires": wires(),
+        "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano built-in)", "cells": 2},
+        "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
+                   {"id": "c_footprint", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
+    }
+
+
+def main():
+    out = Path(__file__).resolve().parents[2] / "spec.json"
+    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
+    print(f"wrote {out}")

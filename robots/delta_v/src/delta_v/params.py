@@ -1,0 +1,136 @@
+"""Masters and relations for Delta V (150 g AWS 2025), all in mm.
+
+Frame: +x = robot right, +y = forward, +z = up, floor z = 0, y = 0 is the front face of the body where the wedges bolt on.
+
+The outside sizes come from solving the camera of the three reference photos together (13 to 18 landmarks each, residual a
+few pixels) with the body width as unit. The scale comes from the weapon motor: the four tower screws measure as two pairs,
+18.9 and 14.9 units apart, which is the 16 / 12 mm bolt pattern of a BE1806.
+"""
+
+from __future__ import annotations
+
+import math
+
+# --- body outside
+HALF_W = 42.0                      # over the side plates
+PLATE_T = 1.2
+TUB_HALF_W = HALF_W - PLATE_T
+Z_BOT = 1.0                        # ground clearance
+Z_TOP = 22.8
+Z_KNEE = 15.5                      # crease between the wedge and the eye facet
+Y_CREST = -9.2                     # crease between the eye facet and the lid
+Y_REAR = -70.2
+CAP_R = (Z_TOP - Z_BOT) / 2        # round rear end of the side plates
+WALL = 1.0
+FLOOR_T = 1.2
+SKIN = 1.4                         # facet skin, holds the eye pockets
+Z_FLOOR = Z_BOT + FLOOR_T
+Z_PAD = Z_FLOOR + 1.0               # thicker floor under the uprights' feet
+LID_T = 1.2
+Z_LID = Z_TOP - LID_T
+LID_GAP = 0.15
+CORNER_R = 1.2                     # inside corners of the bays
+
+# --- drive
+WHEEL_R = 12.5
+WHEEL_GAP = 1.0
+WHEEL_Y = Y_REAR + WHEEL_R + 0.2
+TYRE_HALF = 3.0                    # DuraHubs 25: 6 mm tyre, 2 mm hub boss on one side (turned outboard)
+WELL_X = 30.2                      # outer face of the wall between motor and wheel
+WELL_WALL = 1.2
+WELL_Y = WHEEL_Y + WHEEL_R + 1.5   # front wall of the wheel well
+WHEEL_X = WELL_X + WHEEL_GAP + TYRE_HALF
+MOTOR_FRONT = 10.55                # N10 gearbox face from the motor origin
+MOTOR_BACK = 10.55
+MOTOR_X = WELL_X - WELL_WALL - 0.1 - MOTOR_FRONT
+MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0
+SHAFT_SLOT_R = 2.0
+
+# --- weapon
+AXLE_Y, AXLE_Z = -17.6, 35.7
+DISC_T = 2.5
+DISC_X0 = -1.5                     # left face of the disc
+DISC_X1 = DISC_X0 + DISC_T
+DISC_R = 21.0
+TIP_R = 32.3
+TOOTH_DEG = 98.0                   # rest pose of the tooth, from +y towards +z
+RUN_GAP = 1.2                      # air round the spinning weapon
+SWEEP_R = TIP_R + RUN_GAP
+BELL_R = 11.5                      # BE1806
+MOTOR_BASE, MOTOR_FACE = 9.25, 9.25  # stator base / bell face from the motor origin
+WM_X = DISC_X1 - MOTOR_FACE
+WM_ROLL = 45.0                     # bolt pattern as in the photo, leads down and back
+SLEEVE_R = BELL_R + 1.7            # hub sleeve between bell and disc bore
+HUB_T = 3.0                        # M2x6 then uses the 3 mm deep threads of the bell
+HUB_X1 = DISC_X1 + HUB_T
+LUG_PCD_R = 17.3
+LUG_R = 3.2
+HUB_CAP_R = 14.6
+BELL_HOLE = 3.18                   # 4x M2 on 9 mm in the bell face
+SHAFT_D = 5.0
+PILOT_D = 2.0                      # through the BE1806 bore
+BEARING_D, BEARING_W = 10.0, 4.0   # MR105 (5 x 10 x 4)
+BEARING_X0 = HUB_X1 + 5.0
+
+# --- weapon supports
+TOWER_R = 14.4
+TOWER_WALL = 1.4
+TOWER_X1 = WM_X - MOTOR_BASE       # inner face of the motor plate
+TOWER_T = 2.8
+TOWER_X0 = TOWER_X1 - TOWER_T
+TOWER_RIM_X = -5.5                 # drum rim stops short of the disc bolts
+POST_X0 = 8.0
+POST_T = 3.0
+HOUSING_R = BEARING_D / 2 + 1.7
+POST_HALF_Y = 7.5
+FOOT = 6.0                         # screw feet of both uprights
+FOOT_H = 8.0
+FOOT_DY = (-11.0, 6.5)             # the front feet stay clear of the wedge screw bosses
+TOWER_RIM_Z = 17.0                 # the drum rim starts above the pit pin
+FIT = 0.15
+
+# --- slot for the disc
+SLOT_HALF = 6.6
+
+
+def slot_rear_y(z, extra=0.0):
+    """45 degree rear wall of the slot, just outside the tooth sweep."""
+    return -29.2 - extra * math.sqrt(2) - z
+
+
+SLOT_REAR_TOP = -48.9
+
+# --- front
+WEDGE_L = 24.1
+NOSE_Z = 5.4
+WEDGE_WALL = 1.1
+FORK_T = 1.5
+FORK_X = (11.4, 38.4)
+FORK_TIP_Y = 44.3
+FORK_Z0, FORK_Z1 = 2.2, 4.5
+WEDGE_SCREWS = ((15.2, 9.6), (32.0, 9.6), (24.5, 6.2))  # (x, z)
+WEDGE_GRIP = 3.0
+EYE_R = 4.6
+EYE_X = 24.5
+
+# --- inside
+BAT = (36.0, 20.0, 13.0)           # lipo_2s_450, long side along y
+BAT_AT = (24.9, -23.9, Z_FLOOR + BAT[2] / 2 + 0.05)
+RX = (23.0, 16.0, 5.0)             # Malenki on edge against the left wall
+RX_AT = (-(TUB_HALF_W - WALL - 0.8 - RX[2] / 2), -24.0, Z_FLOOR + RX[1] / 2 + 0.05)
+ESC = (22.0, 11.0, 4.0)            # weapon ESC on edge between the drive motors
+ESC_AT = (0.0, -55.4, Z_FLOOR + ESC[1] / 2 + 0.05)
+SWITCH_AT = (-28.0, -30.0, Z_TOP - 0.2 - 2.25)
+SWITCH_EAR = 7.5
+LID_BOSS = 2.7
+LID_SCREWS = tuple((s * x, y) for x, y in ((WELL_X - WELL_WALL - LID_BOSS, WELL_Y - LID_BOSS), (22.0, -66.2)) for s in (1, -1))
+PLATE_SCREWS = ((-5.6, 5.4), (-39.6, 8.0))      # (y, z)
+LOCK_PIN = (-2.5, 14.0)            # (y, z) of the pit pin that stops the tooth
+
+
+def facet_z(y):
+    return Z_KNEE + (Z_TOP - Z_KNEE) * (y / Y_CREST)
+
+
+def ramp_y(z):
+    return WEDGE_L * (Z_KNEE - z) / (Z_KNEE - NOSE_Z)
