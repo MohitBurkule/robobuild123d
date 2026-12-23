@@ -136,6 +136,4 @@ def write(name, data):
 
 
 write("spec.json", spec)
-# AWS63 shows the same robot with its flap swung up on the hinge
-write("spec_flap_up.json", {**spec, "start_pose": {"flap": P.FLAP_AWS63}})
 print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")

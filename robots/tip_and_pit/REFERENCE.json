@@ -335,13 +335,12 @@
    }
   ]
  },
- "build": {
-  "tip_pit.aws63.webp": {
-   "spec": "spec_flap_up.json",
-   "why": "same robot with the hinged flap swung up about 55 degrees"
-  }
- },
  "unused": {
   "tip_pit.aws62.webp": "a purple robot covers the front third of the flap, so the photo does not show the whole robot. With the covered pixels left out the model matches it at IoU 0.94 (own camera solve against a hand trace)"
+ },
+ "pose": {
+  "tip_pit.aws63.webp": {
+   "flap": 55
+  }
  }
 }
