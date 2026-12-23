@@ -1,5 +1,12 @@
 # Burning Tiger: full rebuild description from reference photos
 
+> **Corrected 2026-12-23 after solving both photo cameras (`fit/`).** Where the text below differs, this is right:
+> - The lid is one red sheet with a window over the servo, not two plates. Seven small screws hold it.
+> - The arm turns on the lower rear M3 bolt through two lugs on the lid. The upper rear bolt carries the yellow spacers
+>   and the servo link, so horn, link and arm form a parallelogram.
+> - The front bar is a separate yellow part on two M3 screws, with two versions: fork lugs (AWS 76) or two ramps (AWS 74).
+> - Sizes are in `src/tiger/params.py`; the body is 85 x 80 mm, not 70 x 80.
+
 Source photos (both cut out onto white by the AWS wiki):
 - `robots/burning_tiger/reference/burning_tiger.aws74.webp`: AWS 74. Shows the front, a high three-quarter from slightly right of centre, about 35–40° down. All four wheels are visible. Fitted with two **yellow taped outer wedges**.
 - `robots/burning_tiger/reference/burning_tiger.aws76.webp`: AWS 76. Shows the front-left three-quarter, about 30° down. The left side wall and both left wheels are visible. Fitted with two **green barbed forks** instead of the outer wedges.
