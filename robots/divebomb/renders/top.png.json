@@ -1,141 +1,154 @@
 {
- "spec": "/tmp/pr_172/robots/divebomb/spec.json",
- "rendered_at": 1797517622.4108815,
+ "spec": "/home/user/robobuild123d/robots/divebomb/spec.json",
+ "rendered_at": 1798057684.8518622,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "fork_0",
-  "fork_1",
-  "fork_2",
+  "tub",
+  "top_plate",
+  "strip_l",
+  "strip_m",
+  "strip_r",
   "arm",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_rx_esc",
-  "el_switch",
-  "el_servo_arm",
+  "pinion",
+  "pivot_pin",
   "wm_stator",
-  "disc",
-  "wm_can",
-  "el_wesc",
-  "lock_pin"
+  "wm_bell",
+  "blade",
+  "blade_lock",
+  "motor_l",
+  "hub_front_l",
+  "tyre_front_l",
+  "hub_rear_l",
+  "tyre_rear_l",
+  "idler_l",
+  "axle_idler_l",
+  "motor_r",
+  "hub_front_r",
+  "tyre_front_r",
+  "hub_rear_r",
+  "tyre_rear_r",
+  "idler_r",
+  "axle_idler_r",
+  "axle_front_r",
+  "axle_rear_l",
+  "servo",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "f_plate_1",
+  "f_plate_2",
+  "f_plate_3",
+  "f_plate_4",
+  "f_fork_l1",
+  "f_fork_l2",
+  "f_fork_r1",
+  "f_fork_r2",
+  "f_fork_m1",
+  "f_fork_m2",
+  "f_switch_1",
+  "f_switch_2",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_stator_4",
+  "f_blade_1",
+  "f_blade_2"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    41.5,
-    -1.9999999999999973,
-    0.0
+    -16.4,
+    24.2,
+    12.5
    ],
    "to": [
-    -4.0,
-    -27.9,
-    -1.0
+    33.4,
+    6.0,
+    9.45
    ]
   },
-  "w_sw_esc": {
+  "w_sw_rx": {
    "from": [
-    4.0,
-    -27.9,
-    -1.0
+    33.4,
+    9.0,
+    9.45
    ],
    "to": [
-    -38.986999999999995,
-    -5.9830000000000005,
-    -2.489
+    32.4,
+    -11.1,
+    5.1
    ]
   },
   "w_sw_wesc": {
    "from": [
-    4.0,
-    -27.9,
-    -1.0
+    33.4,
+    9.0,
+    9.45
    ],
    "to": [
-    20.0,
-    3.3,
-    -2.5
+    -40.0,
+    -7.6,
+    4.6
    ]
   },
-  "w_m1": {
+  "w_ml": {
    "from": [
-    -15.986999999999998,
-    2.017,
-    -2.489
+    24.4,
+    -11.1,
+    5.1
    ],
    "to": [
-    18.1,
+    -20.75,
+    13.999999999999998,
+    12.5
+   ]
+  },
+  "w_mr": {
+   "from": [
+    24.4,
+    11.9,
+    5.1
+   ],
+   "to": [
+    20.75,
     -22.0,
-    0.0
+    12.5
    ]
   },
-  "w_m2": {
+  "w_weapon": {
    "from": [
-    -38.986999999999995,
-    2.017,
-    -2.489
+    -18.0,
+    -4.6,
+    4.6
    ],
    "to": [
-    -18.1,
-    -22.0,
-    0.0
+    -12.0,
+    -1.7999999999999998,
+    68.9
    ]
   },
-  "w_m3": {
+  "w_servo": {
    "from": [
-    -15.986999999999998,
-    2.017,
-    -2.489
+    32.4,
+    11.9,
+    5.1
    ],
    "to": [
-    18.1,
-    18.0,
-    0.0
-   ]
-  },
-  "w_m4": {
-   "from": [
-    -38.986999999999995,
-    2.017,
-    -2.489
-   ],
-   "to": [
-    -18.1,
-    18.0,
-    0.0
+    5.349999999999999,
+    22.41429205785459,
+    12.5
    ]
   },
   "w_sig_wesc": {
    "from": [
-    -15.986999999999998,
-    -5.9830000000000005,
-    -2.489
+    32.4,
+    11.9,
+    5.1
    ],
    "to": [
-    20.0,
-    9.3,
-    -2.5
-   ]
-  },
-  "w_sig_servo": {
-   "from": [
-    -15.986999999999998,
-    -5.9830000000000005,
-    -2.489
-   ],
-   "to": [
-    16.0,
-    0.5,
-    13.0
+    -40.0,
+    -1.5999999999999996,
+    4.6
    ]
   }
  }

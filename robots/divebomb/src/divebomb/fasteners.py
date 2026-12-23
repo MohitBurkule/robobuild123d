@@ -1,0 +1,72 @@
+"""One table for every screw; the same rows cut the holes and write the spec records."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import build123d as bd
+import numpy as np
+
+from robot.cad.holes import hole
+
+from . import params as P
+
+
+@dataclass(frozen=True)
+class Screw:
+    id: str
+    size: str
+    at: tuple          # head bearing face
+    axis: tuple
+    through: str
+    into: str
+    grip: float
+    thread: str = "tapped"
+
+
+def _strip(tag, x, tip, k, ys):
+    n = 1 / math.hypot(1, k)
+    for i, y in enumerate(ys, 1):
+        at = (x, y + P.STRIP_T * k * n, P.ramp(y, tip, k) + P.STRIP_T * n)
+        yield Screw(f"f_fork_{tag}{i}", "M2x8", at, (0, -k * n, -n), f"strip_{tag}", "tub", P.STRIP_T)
+
+
+def _ring(r, n, phase):
+    return [(r * math.cos(math.radians(phase + 360 * i / n)), r * math.sin(math.radians(phase + 360 * i / n))) for i in range(n)]
+
+
+def table():
+    out = [Screw(f"f_plate_{i}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), "top_plate", "tub", P.PLATE_T)
+           for i, (x, y) in enumerate(P.PLATE_SCREWS, 1)]
+    mid = sum(P.SIDE_FORK_X) / 2
+    out += _strip("l", -mid, P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_SCREWS)
+    out += _strip("r", mid, P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_SCREWS)
+    out += _strip("m", sum(P.MID_FORK_X) / 2, P.MID_TIP_Y, P.MID_K, P.MID_SCREWS)
+    x, y, z = P.SWITCH_AT
+    out += [Screw(f"f_switch_{i}", "M2x6", (x, y + d, z + 2.25), (0, 0, -1), "switch", "tub", 0.5) for i, d in enumerate((-7.5, 7.5), 1)]
+    # tc1404: 4 x M2 on 9 mm in the base, 4 x M2 on 5 mm in the bell (two used: four button heads would touch)
+    out += [Screw(f"f_stator_{i}", "M2x6", (P.ARM_X0 + 0.6, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), "arm", "wm_stator",
+                  P.ARM_X1 - P.ARM_X0 - 0.6, "through") for i, (a, b) in enumerate(_ring(4.5, 4, 45), 1)]
+    out += [Screw(f"f_blade_{i}", "M2x6", (P.BLADE_X1, P.HEAD_Y + a, P.HEAD_Z + b), (-1, 0, 0), "blade", "wm_bell",
+                  P.BLADE_T, "through") for i, (a, b) in enumerate(_ring(2.5, 2, 45), 1)]
+    return out
+
+
+def cut(part_id, solid):
+    for f in table():
+        if part_id == f.through:
+            solid, _ = hole(solid, at=f.at, axis=f.axis, fastener=f.size, head="button", into="through", side="head")
+        elif part_id == f.into:
+            at = tuple(np.asarray(f.at, float) + f.grip * np.asarray(f.axis, float))
+            solid, _ = hole(solid, at=at, axis=f.axis, fastener=f.size, head="button", into=f.thread, side="thread",
+                            engage=float(f.size.split("x")[1]) - f.grip)
+    return solid
+
+
+def records():
+    out = []
+    for f in table():
+        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
+        out.append(rec.to_spec(f.id, through=[f.through], threads_into=f.into, tool="hex1.3", removable=True))
+    return out

@@ -1,0 +1,29 @@
+{
+ "photo": "reference/divebomb.aws67.webp",
+ "model": "pinhole",
+ "image_size_px": [
+  1965,
+  1876
+ ],
+ "azimuth_deg": 124.12,
+ "elevation_deg": 34.1,
+ "roll_deg": 2.96,
+ "distance_mm": 212.6,
+ "focal_px": 3101.2,
+ "principal_point_px": [
+  890.0,
+  964.4
+ ],
+ "target_mm": [
+  -8.38,
+  42.05,
+  30.0
+ ],
+ "frame": "+x robot right, +y forward, +z up, z=0 floor, mm; azimuth 0 = +x, 90 = front",
+ "projection": "c=(cos az cos el, sin az cos el, sin el); right=(-sin az, cos az, 0); up=c x right; q=P-target; d=distance-q.c; u=q.right/d; v=-q.up/d; rotate (u,v) by roll: (u cos r - v sin r, u sin r + v cos r); pixel=principal+focal*(u,v)",
+ "method": "least squares on lid corners, pivot pin ends, fork tips, wheel and motor ellipses read off the photo; the camera and the part sizes were solved together",
+ "silhouette_iou": {
+  "perspective": 0.918, "perspective_gate_normalised": 0.904,
+  "orthographic_gate": 0.69
+ }
+}
