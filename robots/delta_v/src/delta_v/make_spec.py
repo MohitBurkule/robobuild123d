@@ -117,20 +117,29 @@ def connections():
     return out
 
 
-REAR_LANE_Y = -49.6                # wires cross behind the slanted slot wall, over the weapon ESC
+# Wire lanes. Wires cross behind the slanted slot wall and pass the tower behind its foot.
+REAR_LANE_Y, REAR_LANE_X = -49.6, 6.0
+CORNER_Y = -47.0                   # left end of the rear lane
+BAT_EXIT = [17.0, -44.0, 14.0]     # behind the pack
+LANE_Z, LANE_TOP_Z = 14.3, 16.1    # motor leads, and the battery lead over them
+UNDER_SWITCH = [[P.SWITCH_AT[0], -33.5, 14.2], [P.SWITCH_AT[0], -36.4, 12.0], [P.SWITCH_AT[0], -36.4, 6.0]]    # round the end of the weapon ESC, hidden by the switch
+PHASE_LANE = [[-10.0, -41.0, 8.0], [-24.0, -30.0, 14.0]]     # behind the tower foot and up through its opening
+AWG = {"main": 22, "rx": 24, "drive": 26, "signal": 28}
+SLACK = 8                          # mm
 
 
 def wires():
+    """One row per wire: ends, gauge, kind."""
     def w(i, a, b, awg, kind, **kw):
-        return {"id": i, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, **kw}
+        return {"id": i, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": SLACK, **kw}
 
-    return [w("w_bat_sw", "battery.xt30", "switch.in", 22, "power", via=[[17.0, -44.0, 14.0], [6.0, REAR_LANE_Y, 16.2], [-11.0, -47.0, 16.0]]),
-            w("w_sw_wesc", "switch.out", "weapon_esc.bat", 22, "power"),
-            w("w_sw_rx", "switch.out", "rx_esc.bat", 24, "power"),
-            w("w_rx_mr", "rx_esc.m2", "motor_r.terminals", 26, "motor", via=[[-9.0, -47.0, 14.2], [3.0, REAR_LANE_Y, 14.4]]),
-            w("w_rx_ml", "rx_esc.m1", "motor_l.terminals", 26, "motor"),
-            w("w_rx_wesc", "rx_esc.wpn", "weapon_esc.rx", 28, "signal"),
-            w("w_wesc_wm", "weapon_esc.motor", "weapon_motor_stator.phases", 22, "motor", via=[[-10.0, -41.0, 8.0], [-24.0, -30.0, 14.0]],
+    return [w("w_bat_sw", "battery.xt30", "switch.in", AWG["main"], "power", via=[BAT_EXIT, [REAR_LANE_X, REAR_LANE_Y, LANE_TOP_Z], [-2 * REAR_LANE_X, CORNER_Y, LANE_TOP_Z]]),
+            w("w_sw_wesc", "switch.out", "weapon_esc.bat", AWG["main"], "power", via=UNDER_SWITCH),
+            w("w_sw_rx", "switch.out", "rx_esc.bat", AWG["rx"], "power"),
+            w("w_rx_mr", "rx_esc.m2", "motor_r.terminals", AWG["drive"], "motor", via=[[-REAR_LANE_X - 2, CORNER_Y, LANE_Z], [REAR_LANE_X / 2, REAR_LANE_Y, LANE_Z]]),
+            w("w_rx_ml", "rx_esc.m1", "motor_l.terminals", AWG["drive"], "motor"),
+            w("w_rx_wesc", "rx_esc.wpn", "weapon_esc.rx", AWG["signal"], "signal"),
+            w("w_wesc_wm", "weapon_esc.motor", "weapon_motor_stator.phases", AWG["main"], "motor", via=PHASE_LANE,
               rotor_ok="the motor's own leads: they leave the fixed stator base next to the bell and are tied to the tower plate")]
 
 

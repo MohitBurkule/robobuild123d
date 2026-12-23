@@ -1889,8 +1889,12 @@
     "post",
     "bearing",
     "lid",
-    "tub"
-   ]
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
   },
   {
    "id": "f_disc_1",
@@ -1932,8 +1936,12 @@
     "post",
     "bearing",
     "lid",
-    "tub"
-   ]
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
   },
   {
    "id": "f_disc_2",
@@ -1975,8 +1983,12 @@
     "post",
     "bearing",
     "lid",
-    "tub"
-   ]
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
   },
   {
    "id": "f_disc_3",
@@ -2018,8 +2030,12 @@
     "post",
     "bearing",
     "lid",
-    "tub"
-   ]
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
   }
  ],
  "connections": [
@@ -2210,12 +2226,12 @@
     [
      6.0,
      -49.6,
-     16.2
+     16.1
     ],
     [
-     -11.0,
+     -12.0,
      -47.0,
-     16.0
+     16.1
     ]
    ]
   },
@@ -2225,7 +2241,24 @@
    "to": "weapon_esc.bat",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -28.0,
+     -33.5,
+     14.2
+    ],
+    [
+     -28.0,
+     -36.4,
+     12.0
+    ],
+    [
+     -28.0,
+     -36.4,
+     6.0
+    ]
+   ]
   },
   {
    "id": "w_sw_rx",
@@ -2244,14 +2277,14 @@
    "slack_mm": 8,
    "via": [
     [
-     -9.0,
+     -8.0,
      -47.0,
-     14.2
+     14.3
     ],
     [
      3.0,
      -49.6,
-     14.4
+     14.3
     ]
    ]
   },

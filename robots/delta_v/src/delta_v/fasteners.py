@@ -14,6 +14,12 @@ from . import params as P
 from .cad import cyl
 
 
+DRIVER_LONG = 40.0                 # driver path over the wedge screws, out through the ramp
+STATOR_BOLTS = ((8, -1, 1), (8, 1, -1), (6, 1, 1), (6, -1, -1))    # BE1806: 16 and 12 mm pairs, (radius, sign y, sign z)
+FOOT_RUN_OUT = 0.5                 # the feet are deeper than their screws
+EAR_TOP, EAR_T = 2.25, 0.5         # switch ears: top above the switch centre, thickness
+
+
 @dataclass(frozen=True)
 class Screw:
     id: str
@@ -40,22 +46,22 @@ def screws():
     out = []
     for s, t in ((1, "r"), (-1, "l")):
         for k, (x, z) in enumerate(P.WEDGE_SCREWS):
-            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (front_part(t),), "tub", P.WEDGE_GRIP, clear=40.0))
+            out.append(Screw(f"f_wedge_{t}{k}", "M2x8", (s * x, P.WEDGE_GRIP, z), (0, -1, 0), (front_part(t),), "tub", P.WEDGE_GRIP, clear=DRIVER_LONG))
         for k, (y, z) in enumerate(P.PLATE_SCREWS[s]):
             out.append(Screw(f"f_plate_{t}{k}", "M2x8", (s * P.HALF_W, y, z), (-s, 0, 0), (f"side_plate_{t}",), "tub", P.PLATE_T))
     for k, (x, y) in enumerate(P.LID_SCREWS):
         out.append(Screw(f"f_lid_{k}", "M2x8", (x, y, P.Z_TOP), (0, 0, -1), ("lid",), "tub", P.LID_T))
     for part, x, dys in (("tower", P.TOWER_X0 + P.FOOT_SCREW, P.TOWER_FOOT_DY), ("post", P.POST_X0 + P.FOOT_SCREW, P.POST_FOOT_DY)):
         for k, dy in enumerate(dys):
-            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk", run_out=0.5,
+            out.append(Screw(f"f_{part}_{k}", "M2x8", (x, P.AXLE_Y + dy, P.Z_BOT), (0, 0, 1), ("tub",), part, P.Z_PAD - P.Z_BOT, head="csk", run_out=FOOT_RUN_OUT,
                              reason="the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"))
     x, y, z = P.SWITCH_AT
     for k, dy in enumerate((-P.SWITCH_EAR, P.SWITCH_EAR)):
-        out.append(Screw(f"f_switch_{k}", "M2x6", (x, y + dy, z + 2.25), (0, 0, -1), ("switch",), "lid", 0.5,
+        out.append(Screw(f"f_switch_{k}", "M2x6", (x, y + dy, z + EAR_TOP), (0, 0, -1), ("switch",), "lid", EAR_T,
                          reason="the ears lie on top of the two bosses under the lid and are clamped straight down"))
     # stator: two pairs on 16 and 12 mm, rolled 45 degrees as in the photo
     c = math.sqrt(0.5)
-    for k, (r, sy, sz) in enumerate(((8, -1, 1), (8, 1, -1), (6, 1, 1), (6, -1, -1))):
+    for k, (r, sy, sz) in enumerate(STATOR_BOLTS):
         out.append(Screw(f"f_stator_{k}", "M2x5", (P.TOWER_X0, P.AXLE_Y + sy * r * c, P.AXLE_Z + sz * r * c), (1, 0, 0), ("tower",),
                          "weapon_motor_stator", P.TOWER_T, mode="through"))
     a = math.radians(P.WM_ROLL)
@@ -68,7 +74,8 @@ def screws():
 
     for k, (y, z) in enumerate(lug_points()):
         out.append(Screw(f"f_disc_{k}", "M2x8", (P.HUB_X1, P.AXLE_Y + y, P.AXLE_Z + z), (-1, 0, 0), ("hub", "disc"), f"nut_{k}",
-                         P.HUB_T + P.DISC_T, mode="through", before=("post", "bearing", "lid", "tub")))
+                         P.HUB_T + P.DISC_T, mode="through", before=("post", "bearing", "lid", "tub", "weapon_motor_can", "weapon_motor_stator", "tower"),
+                         reason="disc and hub are clamped together on the bench, before the hub goes on the bell"))
     return out
 
 

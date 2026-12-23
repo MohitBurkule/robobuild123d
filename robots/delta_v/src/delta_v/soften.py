@@ -8,6 +8,7 @@ import numpy as np
 from . import params as P
 
 R = 1.12                 # just over the 1 mm a printed load path needs
+FOOT_HALF = 3.0          # half width of an upright's foot along y
 ZONE = 3.1               # load zone round a screw
 
 
@@ -27,15 +28,15 @@ def _segments(part_id):
 def _boxes(part_id):
     """Volumes of the uprights (for the tub) or of the tub's floor and facet (for the uprights), as (lo, hi)."""
     if part_id == "tub":
-        fy = P.AXLE_Y + P.TOWER_FOOT_DY[0] - 3, P.AXLE_Y + P.TOWER_FOOT_DY[1] + 3
+        fy = P.AXLE_Y + P.TOWER_FOOT_DY[0] - FOOT_HALF, P.AXLE_Y + P.TOWER_FOOT_DY[1] + FOOT_HALF
         yield (P.TOWER_X0, fy[0], P.Z_PAD), (P.TOWER_X1, fy[1], P.Z_TOP)
         yield (P.TOWER_X0, P.AXLE_Y - P.TOWER_R, P.TOWER_WAIST_Z), (P.TOWER_RIM_X, P.AXLE_Y + P.TOWER_R, P.Z_TOP)
         yield (P.POST_X0, P.AXLE_Y - P.POST_HALF_Y, P.Z_PAD), (P.POST_X0 + P.POST_T, P.AXLE_Y + P.POST_HALF_Y, P.Z_TOP)
         for x0, feet in ((P.TOWER_X0, P.TOWER_FOOT_DY), (P.POST_X0, P.POST_FOOT_DY)):
             for dy in feet:
-                yield (x0, P.AXLE_Y + dy - 3, P.Z_PAD), (x0 + P.FOOT, P.AXLE_Y + dy + 3, P.Z_FLOOR + P.FOOT_H)
+                yield (x0, P.AXLE_Y + dy - FOOT_HALF, P.Z_PAD), (x0 + P.FOOT, P.AXLE_Y + dy + FOOT_HALF, P.Z_FLOOR + P.FOOT_H)
     elif part_id in ("tower", "post"):
-        yield (-40, P.Y_REAR, 0), (40, 0, P.Z_TOP)
+        yield (-P.HALF_W, P.Y_REAR, 0), (P.HALF_W, 0, P.Z_TOP)
 
 
 def _loaded(edge, segs, boxes):
