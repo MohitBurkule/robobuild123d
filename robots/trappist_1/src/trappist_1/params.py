@@ -1,0 +1,182 @@
+"""Trappist 1 masters and relations (mm, deg). X robot right, Y forward, Z up, arena floor Z = 0, Y = 0 midway between the axles.
+
+PHOTO numbers come from one camera fit over about 45 points of aws63 (camera behind the robot, 46 deg up); the 5.7 mm
+heads of the plate's M3 button screws give the scale. CAT numbers are read from robot/catalog.py. Everything else is a
+clearance, a wall or a relation.
+"""
+import math
+
+from robot import shapes
+from robot.catalog import find
+
+# ------------------------------------------------------------------------------------------------ catalogue picks
+MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180"
+ESC_ID, SWITCH_ID = "malenki_nano", "switch_slide_12x4"
+
+
+def size(cid):
+    """(x, y, z) size of a catalogue part in its own frame."""
+    bb = shapes.to_solid(find(cid).shape).bounding_box()
+    return bb.size.X, bb.size.Y, bb.size.Z
+
+
+# ------------------------------------------------------------------------------------------------ photo masters
+AXLE_Y = 25.6                                         # front axle; the rear one mirrors it
+WHEEL_D = 15.4
+WALL_OUT = 52.6                                       # outer face of the red side walls
+WHEEL_X = 42.6
+WHEEL_W = 12.2
+PLATE_HW = 48.4                                       # carbon plate, wings between the wheels
+PLATE_IN = 34.6                                       # plate edge beside the wheels
+WING_F, WING_R = 9.3, -16.9                           # wing ends, ahead of and behind the outer screws
+CUT_HW, CUT_R, CUT_F = 20.7, -23.0, 14.6              # centre cut-out: half width, rear edge, start of the 45 deg flare
+HORN_FRONT = 27.0                                     # front tips of the plate, between flare and front wheel
+SCREW_IN = 30.8, 14.6                                 # plate screws, right side; the left ones mirror them
+SCREW_F, SCREW_R = (44.2, 4.3), (44.2, -12.9)
+PANEL_SCREW_X, PANEL_SCREW_Z = 4.6, 7.0               # the two countersunk screws in the rear panel
+PANEL_HOLES = (18.0, 31.0)                            # small open holes in the rear panel
+WEDGE_SCREW_X = 29.1
+PIVOT_Y = 7.2
+ARM_L_X, ARM_R_X = -16.2, 14.1                        # mid planes of the two strips
+ARM_LEAN = 15.0                                       # strips lean forward in the photo
+ARM_LEN, BOLT_S = 85.0, 42.0                          # pivot to tip, pivot to cross-bar bolts
+WEDGE_SLOPE = 41.0
+
+# ------------------------------------------------------------------------------------------------ walls and fits
+WALL = 3.0                                            # red side walls
+FLOOR_T = 1.2
+SKIN = 1.2                                            # ribs and bulkheads
+FIT = 0.15                                            # gap between stacked faces
+POCKET = 0.35                                         # clearance per side round bought parts
+LIFT = 0.3                                            # parts stand on pads
+GAP = 0.5                                             # static parts that must not touch
+RUN = 1.0                                             # running clearance
+EPS = 0.5                                             # boolean overshoot
+BLEND = 1.0                                           # inside corners
+SEAT_R = 0.9                                          # smaller blend where a square part sits
+
+# ------------------------------------------------------------------------------------------------ heights
+AXLE_Z = WHEEL_D / 2
+MOTOR_W, MOTOR_H = size(MOTOR_ID)[1:]                 # lies flat: 12 mm along Y, 10 mm tall
+MOTOR_TOP = AXLE_Z + MOTOR_H / 2
+DECK_Z = AXLE_Z - MOTOR_H / 2 - LIFT                  # inside floor
+BELLY_Z = DECK_Z - FLOOR_T
+PLATE_T = 1.5                                         # carbon sheet
+PLATE_Z0 = MOTOR_TOP + FIT                            # the plate holds the motors down
+TOP_Z = PLATE_Z0 + PLATE_T
+WALL_IN = WALL_OUT - WALL
+
+# ------------------------------------------------------------------------------------------------ drive
+SHAFT = find(MOTOR_ID).shaft
+FACE = 11.25                                          # CAT: gearbox face, motor frame
+MOTOR_X = PLATE_IN - POCKET - FACE
+MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
+BULK_X0, BULK_X1 = PLATE_IN, PLATE_IN + SKIN          # wall between gearbox and wheel
+SHAFT_SLOT = 4.6
+SHAFT_R = SHAFT["dia"] / 2
+SHAFT_TIP = MOTOR_X + SHAFT["at"][0] + SHAFT["len"]
+FLAT_Z = 1.0                                          # CAT: D flat height over the shaft axis
+BORE_FIT = -0.02
+TYRE_T = 2.2
+HUB_R = WHEEL_D / 2 - TYRE_T
+STOP_W, STOP_H = 3.0, 6.0                             # post behind each motor
+RIB_Y = AXLE_Y - MOTOR_W / 2 - POCKET                 # inboard side of a motor pocket
+END_Y = AXLE_Y + MOTOR_W / 2 + POCKET                 # outboard side of a motor pocket
+WELL_Y = WHEEL_D / 2 + RUN                            # half length of a wheel opening
+
+# ------------------------------------------------------------------------------------------------ rear panel
+REAR_Y = -(END_Y + SKIN)                              # outside of the tub's rear wall
+PANEL_Y = REAR_Y - PLATE_T
+PANEL_POST = 7.6, 8.0                                 # half width and depth of the post the panel screws bite in
+
+# ------------------------------------------------------------------------------------------------ servo and arm
+SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)            # L includes the ears
+SERVO_CASE = 23.0                                     # CAT: case length without ears
+SERVO_EAR, SERVO_EAR_T = 6.9, 2.5                     # CAT: ear plane and thickness, servo frame
+SERVO_X = 0.6
+SERVO_Y = PIVOT_Y - (SERVO_CASE - SERVO_W) / 2
+SERVO_Z = 10.0
+SERVO_BOTTOM, SERVO_TOP = SERVO_Z - SERVO_W / 2, SERVO_Z + SERVO_W / 2
+EAR_X = SERVO_X - SERVO_EAR
+EAR_POST = 2.4
+CASE_GAP = 0.6
+STRIP_T, STRIP_W = 1.5, 5.0                           # carbon strips
+STRIP_END_R = 3.4                                     # round lower end of a strip
+HORN_X1 = SERVO_X - SERVO_H / 2 - 0.2                 # horn face next to the servo
+HORN_X0 = ARM_L_X + STRIP_T / 2                       # horn face under the left strip
+HORN_R, HORN_ARM_T = 4.0, 2.2
+HORN_BOLTS = (7.0, 13.0)                              # along the strip
+HORN_LEN = 16.0
+PIN_R = 1.5
+PIN_X0 = SERVO_X + SERVO_H / 2 + 0.4
+POST_X0 = ARM_R_X + STRIP_T / 2 + 0.6
+POST_X1 = CUT_HW - FIT
+POST_HY = 4.0
+ARM_BACK, ARM_FWD = -70.0, 43.0                       # travel from the photo pose
+BAR_T = 1.0                                           # bent cross-bar
+BAR_DROP = 5.0                                        # web below the bolts, toward the pivot
+BAR_LEG = 3.6                                         # leg past the bolts
+BAR_R = 1.0
+BLOB = 3.6, 3.4, 6.4                                  # half sizes of the clear tips (x, across the strip, along it)
+BLOB_S = ARM_LEN - 6.0
+M2_CLEAR, M3_CLEAR, M25_CLEAR = 2.4, 3.4, 2.9
+M3_TAP, M25_TAP = 2.5, 2.1
+NUT_M3, NUT_M2 = size("nut_m3_alu")[2], size("nut_m2")[2]
+BAR_SCREW_L, HORN_SCREW_L = 6.0, 6.0
+KEY_R = 1.0                                           # hole in each strip that keys the clear tip
+
+# ------------------------------------------------------------------------------------------------ black deck
+DECK_FIT = 0.3
+OPEN_X0, OPEN_X1 = -18.4, 16.2                        # opening round servo and strips
+OPEN_Y0, OPEN_Y1 = -16.0, 22.0
+STRAP_X0, STRAP_X1 = SERVO_X - SERVO_H / 2 + 0.4, SERVO_X + SERVO_H / 2
+STRAP_Y1 = 2.4
+STRAP_T = 1.4
+STRAP_Z = SERVO_TOP + FIT
+TONGUE_HW, TONGUE_Y, TONGUE_T = 7.0, -28.0, 1.6       # tongue under the carbon plate
+
+# ------------------------------------------------------------------------------------------------ front: bar, floor lip, wedge
+FRONT_Y = END_Y + SKIN                                # tub bulkhead ahead of the front motors
+BAR_Y0 = FRONT_Y + FIT
+BAR_HW = PLATE_IN + SKIN - FIT
+WEDGE_T = 0.8                                         # stainless sheet
+SLOPE_Y = 36.6                                        # where the wedge's underside meets the plate's top face
+S, C, TAN = (f(math.radians(WEDGE_SLOPE)) for f in (math.sin, math.cos, math.tan))
+FLOOR_GAP = 0.3                                       # wedge edge over the floor
+WEDGE_L = (TOP_Z - FLOOR_GAP) / S
+WEDGE_TOP_HW, WEDGE_LOW_HW = 53.2, 51.0               # fold lines of the corner cheeks
+CHEEK_FOLD, CHEEK_W = 62.0, 11.0
+WEDGE_SCREW_S = 5.2                                   # down the slope from the top edge
+WEDGE_SCREW_L = 8.0
+BOSS_R = 3.6
+LIP_Y = 43.0                                          # floor lip under the bar
+BAR_NOSE = 43.0
+FLOOR_SCREW = 21.5, 37.4
+FLOOR_SCREW_L = 8.0
+BAR_SKIN = 1.6
+RED_Y = AXLE_Y + WELL_Y + 0.2                         # red cross pieces ahead of the front wheels
+
+
+def slope_z(y):
+    """Height of the wedge's underside."""
+    return TOP_Z - (y - SLOPE_Y) * TAN
+
+
+# ------------------------------------------------------------------------------------------------ packing
+BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
+ESC_L, ESC_W, ESC_H = size(ESC_ID)
+SW_L, SW_W, SW_H = size(SWITCH_ID)
+BAY_Y0 = -RIB_Y + SKIN                                # front face of the rear motors' ribs
+BAT_X = -(CUT_HW + GAP + SKIN + BAT_W / 2)
+BAT_Y = BAY_Y0 + POCKET + BAT_L / 2
+BAT_Z = DECK_Z + LIFT + BAT_H / 2
+ESC_X = CUT_HW + GAP + SKIN + POCKET + ESC_W / 2
+ESC_Y = BAY_Y0 + 3.0 + ESC_L / 2
+ESC_Z = DECK_Z + LIFT + ESC_H / 2
+SW_X, SW_Y = 0.0, AXLE_Y
+SW_Z = DECK_Z + SW_H / 2
+SLOT_L, SLOT_W = 9.0, 2.6                             # finger slot under the switch
+POST_R = 3.2                                          # columns for the plate screws
+PLATE_SCREW_L, PANEL_SCREW_L = 8.0, 8.0
+
+RED, BLACK, CARBON, STEEL, CLEAR, WHITE, TYRE = "#d8201c", "#141416", "#26282b", "#b9b7ae", "#e9e2d8", "#e8e8e8", "#1b1c1e"

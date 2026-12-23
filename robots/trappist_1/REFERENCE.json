@@ -9,12 +9,21 @@
   "trappist_1.aws63.webp"
  ],
  "mask_mode": {
-  "trappist_1.aws63.webp": "textured"
+  "trappist_1.aws63.webp": "plain"
  },
  "view": {
   "trappist_1.aws63.webp": "rear"
  },
- "elevation": {
-  "trappist_1.aws63.webp": 45
- }
+ "mask_thr": {
+  "trappist_1.aws63.webp": 60
+ },
+ "crop": {
+  "trappist_1.aws63.webp": [
+   0,
+   0,
+   0.905,
+   0.91
+  ]
+ },
+ "mask_note": "plain mask, cropped to leave out the two tool boxes: the old textured mask lost the whole arm; checked against a hand trace, IoU 0.94"
 }
