@@ -303,9 +303,9 @@ def lid():
     for c in corners:
         part -= relief(*c, 0, LID_TOP + EPS)
     # switch: lever slot, widened at the ON end so a fingertip or tweezers reach the slider
-    x0, x1 = SW_X - SW_LEVER_W / 2, SW_X + SW_W / 2 + FIT
+    x0, x1 = SW_X - SW_LEVER_W / 2, SW_X + SW_W / 2 + SW_REACH
     for w, y0, y1 in ((SW_LEVER_W, SW_Y - SW_THROW / 2, SW_Y + SW_THROW / 2),
-                      (x1 - x0, SW_Y + SW_THROW / 4, SW_Y + SW_L / 2 + FIT)):
+                      (x1 - x0, SW_Y + SW_THROW / 4, SW_Y + SW_L / 2 + SW_REACH)):
         hole = bd.Pos(x0 + w / 2, (y0 + y1) / 2) * rounded(bd.Rectangle(w, y1 - y0), SW_SLOT_R)
         part -= plan(hole, 0, LID_TOP + EPS)
     for x, y in bosses:

@@ -169,6 +169,7 @@ ESC_LIP = 0.0  # from the board's mid plane outward: the board's end stops hold 
 SW_LIP, SW_LEVER_W, SW_THROW = 0.8, 2.2, 8.0
 PAD_MOTOR, PAD_ESC = (5.0, 7.0), (3.0, 5.0)  # hold-down pads under the lid, x by y
 PAD_ESC_Y = 6.5
+SW_REACH = 0.6  # access window past the switch body, so its rounded corner leaves the slider's end open
 SW_SLOT_R = 1.05  # slot corners; just under half the slot's width
 HUB_DISH, HUB_BOSS_R, RIM_T, SHAFT_END = 4.0, 4.0, 2.0, 0.4
 TREAD_LAND, TREAD_GAP = 1.0, 0.4  # centre rib half width; gap share of the pitch
