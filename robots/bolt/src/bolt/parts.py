@@ -51,6 +51,14 @@ def on_scoop(s, x):
     return bd.Pos(x, y, z) * bd.Rot(-SCOOP_DEG, 0, 0)
 
 
+def insert_bore():
+    """Heat-set bore with a lead-in cone and a rounded end, mouth at the origin, opening along +z."""
+    depth = INSERT_L + RUN
+    bore = bd.Pos(0, 0, (EPS - depth) / 2) * bd.Cylinder(INSERT_BORE / 2, depth + EPS)
+    lead_in = bd.Pos(0, 0, -INSERT_LEAD / 2) * bd.Cone(INSERT_BORE / 2, (INSERT_BORE + INSERT_LEAD) / 2, INSERT_LEAD)
+    return bd.fillet(bore.edges().sort_by(bd.Axis.Z)[0], INSERT_BORE / 2 - FIT / 2) + lead_in
+
+
 # ------------------------------------------------------------------------------------------- body
 def _pod():
     """Rear corner pod: carries the guard screws and the outer end of the pivot pin."""
@@ -126,25 +134,38 @@ def _panel_rebate():
                 LEDGE_Z, DECK_Z + EPS)
 
 
-def _guard_bosses():
-    """Insert bosses behind the front pair of guard screws."""
-    y = GUARD_SCREW_Y[1]
-    x0 = PANEL_OUT_X0 - WALL - INSERT_L
-    bosses = [x_cyl(BOSS_D, x0, HALF_W, y, z) for z in GUARD_SCREW_Z]
-    return bosses[0] + bosses[1]
+def _front_boss():
+    """One block in the corner behind the wheel well: takes the front guard inserts and the outer panel insert."""
+    x, y = PANEL_SCREWS[1]
+    return span(x - BOSS_D / 2, side_x(WELL_Y1) - EPS, WELL_Y1, y + BOSS_D / 2 + WALL / 2, FLOOR_Z, LEDGE_Z)
+
+
+def _root_edges(body):
+    """Loaded inside corners of the right half, each named by a point on the edge."""
+    x, y = PANEL_SCREWS[1]
+    y1 = y + BOSS_D / 2 + WALL / 2
+    mid = LEDGE_Z / 2
+    spots = [(SLOT_X1, 0, BASE_Z + FLOOR_T / 2), (SLOT_X1, LUG_WALL_Y / 2, FLOOR_Z), (LIP_X1, WELL_Y1, FLOOR_Z), (LIP_X1, POD_Y1, FLOOR_Z), (SLOT_X1 + WALL, POD_Y1, PIVOT_Z),
+             (x - BOSS_D / 2, WELL_Y1 + WALL, mid),
+             (panel_out_x(y1) - WALL, y1, mid)]
+    lines = body.edges().filter_by(bd.GeomType.LINE)
+    return [min(lines, key=lambda e: e.distance_to(bd.Vector(*p))) for p in spots]
 
 
 def _right_half():
-    body = plan(_outline_right(), BASE_Z, FLOOR_Z) + _walls() + _pod() + _side() + _motor_bed() + _guard_bosses()
+    body = plan(_outline_right(), BASE_Z, FLOOR_Z) + _walls() + _pod() + _side() + _motor_bed() + _front_boss()
     shelf, above = _arm_shelf()
     body = (body - above) + shelf
     body -= _panel_rebate()
+    y = (WELL_Y1 + PANEL_FRONT_OUT_Y) / 2
+    body = bd.fillet(body.edges().sort_by_distance((panel_out_x(y) + FIT, y, LEDGE_Z))[0], ROOT_R)
+    body = bd.fillet(_root_edges(body), ROOT_R)
     for x, y in PANEL_SCREWS:
         body += z_cyl(BOSS_D, FLOOR_Z, LEDGE_Z, x, y)
-        body -= z_cyl(INSERT_BORE, LEDGE_Z - INSERT_L - RUN, LEDGE_Z + EPS, x, y)
+        body -= bd.Pos(x, y, LEDGE_Z) * insert_bore()
     for y in GUARD_SCREW_Y:
         for z in GUARD_SCREW_Z:
-            body -= x_cyl(INSERT_BORE, HALF_W - INSERT_L - RUN, HALF_W + EPS, y, z)
+            body -= bd.Pos(HALF_W, y, z) * bd.Rot(0, 90, 0) * insert_bore()
     body -= x_cyl(PIVOT_D, SLOT_X0 - WALL - EPS, HALF_W + EPS, PIVOT_Y, PIVOT_Z)    # runs out through the pod: the pin's way out
     return body
 
@@ -202,6 +223,8 @@ def _panel_outline():
 
 def _panel():
     plate = plan(_panel_outline(), LEDGE_Z, DECK_Z)
+    y = (WELL_Y1 + PANEL_FRONT_OUT_Y) / 2
+    plate = bd.chamfer(plate.edges().sort_by_distance((panel_out_x(y), y, LEDGE_Z))[0], ROOT_R)    # clears the fillet in the rebate
     rib_x = MOTOR_X - MOTOR_L / 2 + CAN_L / 2
     plate += span(rib_x - WALL, rib_x, AXLE_Y - MOTOR_W / 2, AXLE_Y + MOTOR_W / 2, AXLE_Z + MOTOR_H / 2 + FIT / 2, LEDGE_Z)
     for x, y in PANEL_SCREWS:
@@ -249,12 +272,13 @@ def arm_r():
     side = [(ARM_Y0, PIVOT_Z), (LUG_Y1, PIVOT_Z), (LUG_Y1, ARM_BOT_Z), (y_bot, ARM_BOT_Z),
             (ARM_NOSE_Y - ARM_NOSE_T * math.sin(a), scoop_under_z(ARM_NOSE_Y) - ARM_NOSE_T * math.cos(a)),
             (ARM_NOSE_Y, scoop_under_z(ARM_NOSE_Y)), (y_top, ARM_TOP_Z), (ARM_Y0, ARM_TOP_Z)]
-    arm = profile(side, x0, x1) + x_cyl(2 * LUG_R, x0, x1, PIVOT_Y, PIVOT_Z)
+    arm = profile(side, x0, x1)
+    arm = bd.fillet(arm.edges().sort_by_distance((ARM_X, LUG_Y1, ARM_BOT_Z))[0], ROOT_R) + x_cyl(2 * LUG_R, x0, x1, PIVOT_Y, PIVOT_Z)
     arm -= x_cyl(PIVOT_D + FIT, x0 - EPS, x1 + EPS, PIVOT_Y, PIVOT_Z)
     for z in PLATE_SCREW_Z:
-        arm -= y_cyl(INSERT_BORE, ARM_Y0 - EPS, ARM_Y0 + INSERT_L + RUN, ARM_X, z)
+        arm -= bd.Pos(ARM_X, ARM_Y0, z) * bd.Rot(90, 0, 0) * insert_bore()
     for s in SCOOP_SCREW_S:
-        arm -= on_scoop(s, ARM_X) * bd.Pos(0, 0, -SCOOP_T - (INSERT_L + RUN) / 2) * bd.Cylinder(INSERT_BORE / 2, INSERT_L + RUN)
+        arm -= on_scoop(s, ARM_X) * bd.Pos(0, 0, -SCOOP_T) * insert_bore()
     return arm
 
 

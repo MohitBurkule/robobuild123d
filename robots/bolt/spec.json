@@ -236,7 +236,6 @@
     0
    ],
    "print_orientation": "+x",
-   "sharp_corners_ok": "only the blunt ends of the heat-set bores, past the insert: nothing bears there",
    "parent": "scoop",
    "rotates_with": "lifter"
   },
@@ -265,7 +264,6 @@
     0
    ],
    "print_orientation": "+x",
-   "sharp_corners_ok": "only the blunt ends of the heat-set bores, past the insert: nothing bears there",
    "parent": "scoop",
    "rotates_with": "lifter"
   },
@@ -361,11 +359,11 @@
     ],
     "pivot": [
      0.0,
-     -5.0,
+     -5.5,
      28.4
     ],
     "min": 0.0,
-    "max": 14.99,
+    "max": 15.03,
     "default": 0.0
    }
   },
@@ -409,7 +407,7 @@
      9.2
     ],
     "min": 0.0,
-    "max": 40.73,
+    "max": 40.56,
     "default": 0.0
    }
   },
@@ -496,7 +494,7 @@
   {
    "id": "motor_l",
    "kind": "motor",
-   "catalog": "pololu_hpcb6v_50to1",
+   "catalog": "pololu_hpcb6v_30to1",
    "at": [
     -24.9,
     15.6,
@@ -514,7 +512,7 @@
   {
    "id": "motor_r",
    "kind": "motor",
-   "catalog": "pololu_hpcb6v_50to1",
+   "catalog": "pololu_hpcb6v_30to1",
    "at": [
     24.9,
     15.6,
@@ -584,8 +582,8 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    19.2,
-    50.0,
+    22.0,
+    41.6,
     8.1
    ],
    "rot": [
@@ -1768,7 +1766,8 @@
    "kind": "power",
    "slack_mm": 6,
    "external": true,
-   "exposed_reason": "the photos show this lead in the open centre channel, as here; it stays below the panels' top face, clear of the link and the horn"
+   "strain_relief": "hot glue",
+   "exposed_reason": "pack lead crosses the open channel to the switch beside it, as the red lead does in the AWS 60 photo"
   },
   {
    "id": "w_sw_esc",
@@ -1778,7 +1777,8 @@
    "kind": "power",
    "slack_mm": 6,
    "external": true,
-   "exposed_reason": "the photos show this lead in the open centre channel, as here; it stays below the panels' top face, clear of the link and the horn"
+   "strain_relief": "hot glue",
+   "exposed_reason": "switched lead runs back along the open channel under the push link, seen in the AWS 63 photo"
   },
   {
    "id": "w_esc_ml",
@@ -1786,7 +1786,10 @@
    "to": "motor_l.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 5
+   "slack_mm": 5,
+   "external": true,
+   "strain_relief": "hot glue",
+   "exposed_reason": "leaves the front of the board in the open channel, then goes under the left panel to the motor"
   },
   {
    "id": "w_esc_mr",
@@ -1796,7 +1799,8 @@
    "kind": "motor",
    "slack_mm": 5,
    "external": true,
-   "exposed_reason": "the photos show this lead in the open centre channel, as here; it stays below the panels' top face, clear of the link and the horn"
+   "strain_relief": "hot glue",
+   "exposed_reason": "leaves the rear of the board in the open channel, then goes under the right panel to the motor"
   },
   {
    "id": "w_esc_servo",
@@ -1806,7 +1810,8 @@
    "kind": "signal",
    "slack_mm": 5,
    "external": true,
-   "exposed_reason": "the photos show this lead in the open centre channel, as here; it stays below the panels' top face, clear of the link and the horn",
+   "strain_relief": "hot glue",
+   "exposed_reason": "servo lead crosses the channel floor behind the horn, below the push link",
    "via": [
     [
      2.0,

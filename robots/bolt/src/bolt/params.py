@@ -14,6 +14,8 @@ RUN = 1.0           # running clearance of moving parts
 EPS = 0.5           # cutters pass the face they open
 INSERT_BORE = 3.1   # M2 heat-set (3.2 OD) bore
 INSERT_L = 3.0
+INSERT_LEAD = 0.6   # depth of the lead-in cone, half as wide per side
+ROOT_R = 1.0        # fillet at loaded inside corners
 BOSS_D = 6.4        # 2 x insert OD
 M2_CLEAR = 2.4
 
@@ -42,7 +44,7 @@ WHEEL_D, WHEEL_W, WHEEL_BOSS = 25.0, 6.0, 2.0
 AXLE_Y, AXLE_Z = 15.6, WHEEL_D / 2
 WHEEL_X = 44.2
 WELL_Y1 = 31.2                                 # front wall of the wheel well
-MOTOR_ID = "pololu_hpcb6v_50to1"
+MOTOR_ID = "pololu_hpcb6v_30to1"
 MOTOR_L, MOTOR_W, MOTOR_H = 24.0, 12.0, 10.0   # catalogue box, centred on the motor origin
 CAN_L = 15.0
 STOP_T, STOP_IN_Y = 1.3, 4.4                   # inboard end stops, either side of the motor terminals
@@ -93,23 +95,28 @@ HORN_R, HORN_T = 17.0, 2.0
 HORN_X = SERVO_FACE_X + 1.6                    # centre of the horn blade
 LINK_W, LINK_H = 4.0, 5.5
 LINK_X = HORN_X + HORN_T / 2 + 0.6 + LINK_W / 2
-KNUCKLE_Y, KNUCKLE_Z = -5.0, 28.4
 KNUCKLE_D = 9.0
+KNUCKLE_Y, KNUCKLE_Z = ARM_Y0 - KNUCKLE_D / 2, 28.4     # flush with the plate front: that face prints on the bed
 KNUCKLE_T = 4.0
 KNUCKLE_GAP = 0.4
 LINK_BEND_Y = 47.0
 PIN_D = 3.0
 HORN_PIN_D = 2.0
 
+# --- slot in the panels that the arm noses dip through -------------------------------------------
+SLOT_X0, SLOT_X1 = ARM_X - ARM_W / 2 - RUN, ARM_X + ARM_W / 2 + RUN
+SLOT_Y0 = 57.0
+
 # --- electronics ---------------------------------------------------------------------------------
 BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
 BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-BAT_X0, BAT_Y0 = 10.2, 36.0
-BAT_X, BAT_Y, BAT_Z = BAT_X0 + BAT_W / 2, BAT_Y0 + BAT_L / 2, FLOOR_Z + FIT / 2 + BAT_H / 2
 ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
 ESC_X = 1.5
 ESC_Y = WALL + FIT + ESC_L / 2
 ESC_Z = FLOOR_Z + FIT / 2 + ESC_H / 2
+BAT_X0 = ESC_X + ESC_W / 2 + WALL + 2 * FIT      # fence right beside the ESC
+BAT_Y0 = SLOT_Y0 - RUN - 2 * FIT - BAT_L         # behind the arm shelf, so the pack lifts straight out
+BAT_X, BAT_Y, BAT_Z = BAT_X0 + BAT_W / 2, BAT_Y0 + BAT_L / 2, FLOOR_Z + FIT / 2 + BAT_H / 2
 SWITCH_L, SWITCH_W, SWITCH_H = 11.8, 3.8, 4.0
 SWITCH_X, SWITCH_Y = 6.0, 57.0
 SWITCH_Z = DECK_Z - 4.0
@@ -121,8 +128,6 @@ CHANNEL_X0, CHANNEL_X1 = 5.6, 11.6             # half width of the open channel,
 CHANNEL_Y0, CHANNEL_Y1 = 31.0, 38.0            # where it widens
 PANEL_OUT_X0, PANEL_OUT_X1 = 46.5, 40.5        # outer edge at the wheel well and at the front
 PANEL_FRONT_IN_Y, PANEL_FRONT_OUT_Y = 65.5, 66.5
-SLOT_X0, SLOT_X1 = ARM_X - ARM_W / 2 - RUN, ARM_X + ARM_W / 2 + RUN
-SLOT_Y0 = 57.0
 PANEL_SCREWS = ((15.7, 5.6), (37.8, WELL_Y1 + BOSS_D / 2))
 
 # --- wheel guards --------------------------------------------------------------------------------

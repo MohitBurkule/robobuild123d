@@ -1,78 +1,130 @@
 {
- "spec": "/tmp/work10_bolt/robots/bolt/spec.json",
- "rendered_at": 1795066672.9331906,
+ "spec": "/home/user/robobuild123d/robots/bolt/spec.json",
+ "rendered_at": 1798057600.9166565,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "front_flap",
-  "cheek_l",
-  "cheek_r",
-  "rail_a",
-  "rail_b",
-  "rail_c",
-  "rear_bar",
-  "dt_hub_wheel_l0",
-  "dt_axle_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_axle_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_esc",
-  "el_switch"
+  "tub",
+  "panel_l",
+  "panel_r",
+  "guard_l",
+  "guard_r",
+  "scoop",
+  "arm_l",
+  "arm_r",
+  "rear_plate",
+  "link_pin",
+  "link",
+  "horn",
+  "horn_pin",
+  "pivot_pin_l",
+  "pivot_pin_r",
+  "motor_l",
+  "motor_r",
+  "wheel_l",
+  "wheel_r",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_panel_l0",
+  "ins_panel_l1",
+  "ins_guard_l0",
+  "ins_guard_l1",
+  "ins_guard_l2",
+  "ins_guard_l3",
+  "ins_plate_l0",
+  "ins_plate_l1",
+  "ins_scoop_l0",
+  "ins_scoop_l1",
+  "ins_panel_r0",
+  "ins_panel_r1",
+  "ins_guard_r0",
+  "ins_guard_r1",
+  "ins_guard_r2",
+  "ins_guard_r3",
+  "ins_plate_r0",
+  "ins_plate_r1",
+  "ins_scoop_r0",
+  "ins_scoop_r1",
+  "s_panel_l0",
+  "s_panel_l1",
+  "s_guard_l0",
+  "s_guard_l1",
+  "s_guard_l2",
+  "s_guard_l3",
+  "s_plate_l0",
+  "s_plate_l1",
+  "s_scoop_l0",
+  "s_scoop_l1",
+  "s_panel_r0",
+  "s_panel_r1",
+  "s_guard_r0",
+  "s_guard_r1",
+  "s_guard_r2",
+  "s_guard_r3",
+  "s_plate_r0",
+  "s_plate_r1",
+  "s_scoop_r0",
+  "s_scoop_r1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -0.5,
-    13.5,
-    -2.0
+    11.0,
+    41.6,
+    8.1
    ],
    "to": [
-    -4.5,
-    -15.5,
-    -2.5
+    6.0,
+    53.0,
+    15.5
    ]
   },
   "w_sw_esc": {
    "from": [
-    3.5,
-    -15.5,
-    -2.5
+    6.0,
+    61.0,
+    15.5
    ],
    "to": [
-    -16.5,
-    -4.5,
-    7.0
+    7.499999999999999,
+    1.8000000000000007,
+    4.35
    ]
   },
-  "w_m1": {
+  "w_esc_ml": {
    "from": [
-    15.5,
-    7.5,
-    7.0
+    -4.499999999999999,
+    33.8,
+    4.35
    ],
    "to": [
-    8.5,
-    -14.0,
-    0.0
+    -11.399999999999999,
+    15.599999999999998,
+    12.5
    ]
   },
-  "w_m2": {
+  "w_esc_mr": {
    "from": [
-    -16.5,
-    7.5,
-    7.0
+    -4.500000000000001,
+    1.8000000000000007,
+    4.35
    ],
    "to": [
-    -8.5,
-    -14.000000000000002,
-    0.0
+    11.399999999999999,
+    15.6,
+    12.5
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    7.500000000000001,
+    33.8,
+    4.35
+   ],
+   "to": [
+    -19.55,
+    31.700000000000003,
+    9.2
    ]
   }
  }

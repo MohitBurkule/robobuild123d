@@ -43,8 +43,7 @@ parts = [
     *[made(f"guard_{s}", "armor", "polycarbonate", "laser", CLEAR, "1.5 mm clear polycarbonate wheel guard") for s, _ in SIDES],
     made("scoop", "weapon", "polycarbonate", "laser", CLEAR, "1.5 mm clear polycarbonate lifting scoop", rotates_with="lifter",
          weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", joint=joint(P.PIVOT, 0.0, P.LIFT_DEG)),
-    *[made(f"arm_{s}", "other", "nylon", "fdm", BLACK, "printed black lift arm", up="+x",
-           sharp_corners_ok="only the blunt ends of the heat-set bores, past the insert: nothing bears there", **LIFT) for s, _ in SIDES],
+    *[made(f"arm_{s}", "other", "nylon", "fdm", BLACK, "printed black lift arm", up="+x", **LIFT) for s, _ in SIDES],
     made("rear_plate", "other", "nylon", "fdm", BLACK, "printed black cross plate with the link knuckles", up="-y",
          sharp_corners_ok="foot of the knuckle against the thick end tab, loaded in compression by the push link", **LIFT),
     made("link_pin", "other", "steel", "cots", STEEL, "M3 bolt shank through the knuckles and the link", stock="3 mm rod", **LIFT),
@@ -136,19 +135,22 @@ LOOP = ("four-bar loop: frame, link and horn move together; a sweep that turns o
 allow = [{"a": a, "b": b, "max_depth_mm": 4.0, "reason": LOOP}
          for a, b in (("link", "link_pin"), ("link", "rear_plate"), ("link", "horn_pin"), ("link", "horn"))]
 
-SEEN = ("the photos show this lead in the open centre channel, as here; it stays below the panels' top face, clear of the "
-        "link and the horn")
+def lead(where):
+    return {"external": True, "strain_relief": "hot glue", "exposed_reason": where}
+
+
 LEAD_Z = P.ESC_Z + 4.0
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 24, "kind": "power", "slack_mm": 6,
-     "external": True, "exposed_reason": SEEN},
+     **lead("pack lead crosses the open channel to the switch beside it, as the red lead does in the AWS 60 photo")},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 24, "kind": "power", "slack_mm": 6,
-     "external": True, "exposed_reason": SEEN},
-    {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 5},
+     **lead("switched lead runs back along the open channel under the push link, seen in the AWS 63 photo")},
+    {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 5,
+     **lead("leaves the front of the board in the open channel, then goes under the left panel to the motor")},
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 5,
-     "external": True, "exposed_reason": SEEN},
+     **lead("leaves the rear of the board in the open channel, then goes under the right panel to the motor")},
     {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 5,
-     "external": True, "exposed_reason": SEEN,
+     **lead("servo lead crosses the channel floor behind the horn, below the push link"),
      "via": [[2.0, 24.3, LEAD_Z], [-14.0, 24.0, LEAD_Z], [P.SERVO_X, 26.0, P.SERVO_Z]]},
 ]
 spec = {
