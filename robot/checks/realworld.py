@@ -160,7 +160,7 @@ def wire_outside(ctx):
 
 
 def _group(spec, pid):
-    for grp, _piv, _ax, ids in rotor_groups(spec):
+    for grp, _piv, _ax, ids, *_ in rotor_groups(spec):
         if pid in ids:
             return grp
     p = spec.part(pid)
@@ -228,7 +228,7 @@ def strain_relief(ctx):
     r, w = ctx.r, ctx.world
     kind = {p.id: p.kind for p in r.spec.parts}
     out = []
-    spinning = {i for *_, ids in rotor_groups(r.spec, w) for i in ids}
+    spinning = {i for _g, _p, _a, ids, *_ in rotor_groups(r.spec, w) for i in ids}
     for wr in r.spec.wires:
         if str(x(wr, "strain_relief", "") or "").strip():
             continue
