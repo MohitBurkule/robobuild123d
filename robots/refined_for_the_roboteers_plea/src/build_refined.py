@@ -6,6 +6,7 @@ z = 0 is the wheel axle. Mechanism: a 9 g servo turns a 7 tooth pinion, which sw
 about the cheek axle; a TC1404 outrunner on the LEFT of the arm head spins the beak saw directly."""
 import json
 import math
+import sys
 from pathlib import Path
 
 from shapely.geometry import Point, Polygon
@@ -28,7 +29,7 @@ LIP, HIP, RIM = (33.6, 45.5, 0.15), (45.2, 25.2, 10.4), (36.3, 14.8, 25.7)
 PL_BACK, PL_BOT = -22.6, 0.15
 # gear train
 MOD, PA, ZG, ZP, SHIFT, BACKLASH = 1.9, 25.0, 18, 7, 0.3, 0.25
-AX_Y, AX_Z, GEAR_W = -12.0, 23.0, 12.0
+AX_Y, AX_Z, GEAR_W = -12.0, 23.9, 12.0
 CD = MOD * (ZG + ZP) / 2
 PIN_Z = 11.7
 PIN_Y = AX_Y + math.sqrt(CD ** 2 - (AX_Z - PIN_Z) ** 2)
@@ -40,10 +41,8 @@ AXLE_D = 3.0
 ARM_T, ARM_MAX = 8.0, 85.0
 # weapon
 SAW_Y, SAW_Z = -10.3, 104.0
-SAW_T, MOTOR_L, BELL_R = 2.0, 12.0, 9.1
+SAW_T, MOTOR_L, BELL_R = 1.5, 12.0, 9.1
 SAW_X = -(ARM_T / 2 + MOTOR_L + SAW_T / 2)
-SHAFT_OUT = 2.5                          # shaft tip beyond the saw
-SHAFT_L = SHAFT_OUT + SAW_T + MOTOR_L - .1
 BASE_PCD, BELL_PCD = 9.0, 5.0
 # bought parts
 SERVO = (23.0, 12.0, 22.7)              # long, thick, deep; the output is SERVO_OUT from one end
@@ -267,7 +266,7 @@ def chassis():
     cheek = both(lambda s: union(side([(PIN_Y - 9.5, zi - .1), (PIN_Y - 9.5, TOP), (AX_Y + 5, top - 1), (AX_Y + 2.5, top),
                                        (AX_Y - 2.5, top), (AX_Y - 5, top - 1), (AX_Y - 11, TOP), (AX_Y - 11, zi - .1)],
                                       span(s, CHEEK_IN, CHEEK_OUT))))
-    cheek[1] = cut(cheek[1], block((-CHEEK_OUT - 1, -CHEEK_IN - 1.2), (SERVO_AT[1] - SERVO[0] / 2 - CLR, 40), (zi - 1, PIN_Z + SERVO[1] / 2 + .3)))
+    cheek[1] = cut(cheek[1], block((-CHEEK_OUT - 1, -CHEEK_IN - 1.2), (SERVO_AT[1] - SERVO[0] / 2 - CLR, 40), (zi - 1, 40)))
     lid_boss = both(lambda s: union(post(s, S1, HW, (DECK - 6.3, DECK)), post(s, S3, HW_REAR, (FLOOR, DECK), WHEEL_Y - N10_W / 2 - CLR)))
     # 45 degree fillets where the side walls meet the floor
     lid_boss += both(lambda s: union(front([(s * (HW - WALL + .1), zi - .1), (s * (HW - WALL + .1), zi + FIL), (s * (HW - WALL - FIL), zi - .1)], (WESC_AT[1] + WESC[1] / 2 + .5, 20)),
@@ -306,7 +305,6 @@ def chassis():
     s0 = BACK + WALL
     sw = [block(span(s, SW[0] / 2 + CLR, SW[0] / 2 + CLR + 1.4), (s0 - .1, s0 + SW[1] + .3), (zi - .1, zi + SW[2] + 1)) for s in (1, -1)]
     sw.append(block((-SW[0] / 2 - 1.6, SW[0] / 2 + 1.6), (s0 + SW[1] + .3, s0 + SW[1] + 1.5), (zi - .1, zi + SW[2])))
-    sw.append(block((-SW[0] / 2 - 1.6, SW[0] / 2 + 1.6), (s0 - .1, s0 + .9), (zi + SW[2] + .1, zi + SW[2] + 1.1)))
     # shelf the rear fork's flange is clamped on
     shelf = both(lambda s: block(span(s, 6.5, 9.5), (s0 - .1, s0 + 6.5), (DECK - 4.6, DECK - 2.6)))
     solid = union(shell, *cheek, *lid_boss, *ear, *ribs, *bay, *cradle, *ebay, *sw, *shelf, *(meet(w, tub_front(0, full)) for w in slot))
@@ -316,12 +314,15 @@ def chassis():
              block((-GEAR_W / 2 - RUN, GEAR_W / 2 + RUN), (GEAR_BACK, 40), (FLOOR + WALL, 40)),
              block((-GEAR_W / 2 - RUN, GEAR_W / 2 + RUN), (PIN_Y - 7.5, PIN_Y + 7.5), (0, zi + 1)),
              rod_x(4.2, (-CHEEK_OUT - 1, -CHEEK_IN + 1), PIN_Y, PIN_Z),
-             rod_x(2.1, (CHEEK_IN - 1, CHEEK_OUT + 1), PIN_Y, PIN_Z),                      # driver path to the pinion screw
+             block((-CHEEK_OUT - 1, -CHEEK_IN + 1), (PIN_Y - 4.2, PIN_Y + 4.2), (PIN_Z, DECK + 1)),   # servo and pinion drop in from above
+             *(rod_x(2.1, x, PIN_Y, PIN_Z) for x in ((CHEEK_IN - 1, CHEEK_OUT + 1), (HW - WALL - .5, HW + 1))),
+             block((CHEEK_OUT, HW - WALL - FIL), (PIN_Y - 2.1, PIN_Y + 2.1), (PIN_Z - 2.1, DECK + 1)),                      # driver path to the pinion screw
              block((ear_x - ew, ear_x + ew), (SERVO_AT[1], 40), (bed, DECK + 1)),
              block((-3.5, 3.5), (s0 + SW[1] / 2 - 1, s0 + SW[1] / 2 + 1), (0, zi + .1))]
     for s in (1, -1):
         holes += [block(span(s, HW - WALL - 1, S2[0]), (S2[1] - 3.3, S2[1] + 3.3), (DECK - TAB_T - .02, DECK + 1)),
                   rod_x(2.4, span(s, HW_REAR - WALL - 1, HW_REAR + 1), my, mz),
+                  block(span(s, HW_REAR - WALL - 1, HW_REAR + 1), (my - 2.4, my + 2.4), (mz, DECK + 1)),     # motor boss drops in from above
                   rod_z(INS_R, s * S2[0], S2[1], (DECK - TAB_T - INS_L - 2, DECK)),
                   *(rod_z(INS_R, s * p[0], p[1], (DECK - INS_L - 2, DECK + 1)) for p in (S1, S3))]
     return cut(solid, *holes)
@@ -349,15 +350,16 @@ def lid():
     bx, by, bz = BAT_AT
     rx_lo = bz + BAT[2] / 2 + .3
     ribs += [block((bx + d - 3, bx + d + 3), y, (rx_lo, DECK + .1)) for d in (0,)
-             for y in ((by + 16.15, by + 17.35), (by - 17.35, by - 16.15))]
+             for y in ((by + 16.15, by + 17.35),)]
     ribs += [block(x, (by + d - 3, by + d + 3), (rx_lo, DECK + .1)) for d, x in ((-4, (bx + 9.65, bx + 10.85)), (-9, (bx - 10.85, bx - 9.65)), (9, (bx - 10.85, bx - 9.65)))]
+    ribs += both(lambda s: block(span(s, 27, 33), (WHEEL_Y - 3, WHEEL_Y + 3), (WHEEL_R + N10_H / 2 + .1, DECK + .1)))      # gearboxes
     ribs.append(block((WESC_AT[0] - 1, WESC_AT[0] + 1), (WESC_AT[1] - 4, WESC_AT[1] + 4), (WESC_AT[2] + WESC[2] / 2 + .1, DECK + .1)))
     return cut(union(cut(plate, *slots), *ribs), *fork, *holes)
 
 
 FORK_Y = BACK + WALL + 3.6
 SERVO_AT = (-(CHEEK_IN + 1.2 + .3) - SERVO[2] / 2, PIN_Y - (SERVO[0] / 2 - SERVO_OUT), PIN_Z)
-BAT_AT = (CHEEK_OUT + 2.8 + BAT[1] / 2, -10.6, FLOOR + WALL + BAT[2] / 2 + .05)
+BAT_AT = (CHEEK_OUT + 2.8 + BAT[1] / 2, -10.8, FLOOR + WALL + BAT[2] / 2 + .05)
 WESC_AT = (-21.0, -20.5, FLOOR + WALL + WESC[2] / 2 + .05)
 WESC_PADS = {"bat": [-WESC[0] / 2 + 1, -3, WESC[2] / 2], "rx": [-WESC[0] / 2 + 1, 3, WESC[2] / 2],   # leads soldered on the pads of the top face
              "motor": [WESC[0] / 2 - 1, 0, WESC[2] / 2]}
@@ -368,7 +370,8 @@ def fork():
     base = block((-9.3, 9.3), (BACK + WALL + .2, BACK + WALL + 6.6), (DECK - 2.5, DECK - .05))
     yoke = block((-7.9, 7.9), (FORK_Y - 1.9, FORK_Y + 1.9), (DECK - 1, TOP + 6))
     u = place({"type": "cylinder", "radius": 4.6, "height": 8}, (0, FORK_Y, TOP + 6), (90, 0, 0))
-    return union(base, cut(yoke, u))
+    keeper = block((-2, 2), (BACK + WALL + .4, BACK + WALL + SW[1]), (FLOOR + WALL + SW[2] + .1, DECK - 2.4))    # holds the switch down
+    return union(base, keeper, cut(yoke, u))
 
 
 LEAD_BAY = 2.6
@@ -387,8 +390,8 @@ WIRE_KW = {"w_saw": {"slack_mm": 60, "external": True, "slip_ring": True,
                      "exposed_reason": "the real robot runs the three motor leads down the outside of the arm under a heat-shrink sleeve (photo aws74)",
                      "rotor_ok": "the leads are tied to the arm and swing with it through 85 degrees; the free loop behind the gear takes the travel",
                      "strain_relief": "heat-shrink sleeve round the arm and leads"},
-           "w_bat_sw": {"via": via((21, -28.8, 13.6), (9.5, -31.5, 9))},
-           "w_sw_rx": {"via": via((8, -34, 14), (18, -28.8, 17.2))},
+           "w_bat_sw": {"via": via((30, -29.5, 15.9), (18, -29.5, 15.9), (9.5, -31.5, 9))},
+           "w_sw_rx": {"via": via((8, -34, 14), (18, -28.4, 17.8))},
            "w_dl": {"via": via(CROSS[1], CROSS[2])},
            "w_servo": {"via": via(*ROUND, *CROSS, (-9.5, -28, 12), (-15, -14.8, 12))},
            "w_sig": {"via": via(*ROUND, *CROSS, (-22, -28.2, 12))}}
@@ -409,7 +412,8 @@ def arm():
     thrust = rod_x(4.5, (-CHEEK_IN + .08, CHEEK_IN - .08), AX_Y, AX_Z)
     holes = [rod_x(AXLE_D / 2 + .15, (-20, 20), AX_Y, AX_Z)]
     for y, z in base_holes():
-        holes += [rod_x(M2_CLR, (-20, 20), y, z), rod_x(2.1, (ARM_T / 2 - 2.5, 20), y, z)]
+        holes += [rod_x(M2_CLR, (-20, 20), y, z), rod_x(2.1, (ARM_T / 2 - 1.7, 20), y, z)]
+    holes.append(cut(rod_x(BELL_R + 1, (-ARM_T, -ARM_T / 2 + .4), SAW_Y, SAW_Z), rod_x(6.3, (-ARM_T - 1, 0), SAW_Y, SAW_Z)))   # room for the bell to spin
     holes.append(rod_x(1.6, (-20, ARM_T / 2 - 2), SAW_Y, SAW_Z))              # rear shaft stub
     holes.append(rod_x(LOCK_R + .1, (-20, ARM_T / 2 - 2), *LOCK))
     return cut(union(wheel, bar, thrust), *holes)
@@ -488,7 +492,7 @@ SHARP_OK = {
 SEEN = "photos aws73 and aws74 show the electronics through the slots of the real top plate; the plate still covers them against direct hits"
 
 
-def spec():
+def spec(swinging=False):
     P, F = [], []
 
     def made(i, kind, shape, color, up, label, material="nylon", process="fdm", at=(0, 0, 0), **kw):
@@ -503,6 +507,9 @@ def spec():
     def buy(i, kind, cat, at, rot=(0, 0, 0), **kw):
         P.append({"id": i, "kind": kind, "catalog": cat, "at": [round(at[0], 4), round(at[1], 4), round(at[2] + (0 if kw.get("parent") else G), 4)], "rot": list(rot), **kw})
 
+    # The kinematics checks know one moving stage, and the saw needs it. So the shipped spec holds the arm at rest (like
+    # Disector) and `--swing` writes a second spec whose arm turns 0..ARM_MAX, to sweep the arm against everything else.
+    turns = lambda joint: {"joint": joint, "actuated_by": "servo"} if swinging else {}
     pivot = [0, AX_Y, round(AX_Z + G, 4)]
     swing = {"kind": "revolute", "axis": [-1, 0, 0], "pivot": pivot, "min": 0, "max": ARM_MAX, "default": 0}
     made("chassis", "structure", chassis(), BLACK, "+z", "black tub: motor ribs, servo cradle, battery bay, gear cheeks")
@@ -510,10 +517,10 @@ def spec():
     made("plough", "armor", plough(), RED, "+z", "red faceted wrap-round plough")
     made("fork", "other", fork(), RED, "+y", "U fork the arm is strapped into for transport; flange clamped under the top plate")
     made("arm", "structure", arm(), WHITE, "+x", "white arm printed in one piece with its 18 tooth gear",
-         joint=swing, actuated_by="servo", rotates_with="arm", solid_fraction=0.6)
-    made("pinion", "other", pinion(), "#2a2b2e", "+x", "7 tooth pinion on the servo spline", rotates_with="pinion",
-         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, round(PIN_Y, 4), round(PIN_Z + G, 4)], "min": 0,
-                "max": round(ARM_MAX * ZG / ZP, 1), "default": 0}, actuated_by="servo")
+         solid_fraction=0.6, **turns(swing))
+    made("pinion", "other", pinion(), "#2a2b2e", "+x", "7 tooth pinion on the servo spline", **({"rotates_with": "pinion"} if swinging else {}),
+         **turns({"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, round(PIN_Y, 4), round(PIN_Z + G, 4)], "min": 0,
+                "max": round(ARM_MAX * ZG / ZP, 1), "default": 0}))
     made("sleeve", "other", sleeve(), "#101113", "+z", "heat-shrink sleeve holding the motor leads on the arm", material="tpu", parent="arm")
     made("saw", "weapon", saw(), "#23272a", None, "1.5 mm steel saw: one long beak and five hook teeth", material="steel", process="laser",
          at=(SAW_X, SAW_Y, SAW_Z), rot=[0, 90, 0], parent="arm", rotates_with="saw",
@@ -535,11 +542,9 @@ def spec():
         label="ON / OFF slide switch, slider reached through a 7 x 2 mm floor slot")
     why = "the real robot carries its saw motor in the open at the arm tip (photos aws73 and aws74)"
     mx = -(ARM_T / 2 + MOTOR_L / 2)
-    buy("saw_motor", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", (mx, SAW_Y, SAW_Z), (0, 0, 180), parent="arm", exposed=True, exposed_reason=why)
+    buy("saw_motor", "weapon_motor", "brotherhobby_tc1404_3800kv", (mx, SAW_Y, SAW_Z), (0, 0, 180), parent="arm", exposed=True, exposed_reason=why)
 
-    buy("saw_bell", "other", "brotherhobby_tc1404_3800kv__bell", (0, 0, mx - SAW_X), (0, 90, 0), parent="saw", exposed=True, exposed_reason=why, rotates_with="saw")
-    made("saw_shaft", "shaft", {"type": "cylinder", "radius": 0.75, "height": SHAFT_L}, "#b8bcc2", None, "the TC1404's own 1.5 mm shaft (its mass is in the motor's datasheet mass)",
-         material="steel", process="bought", solid_fraction=0.01, at=(0, 0, SHAFT_L / 2 - SAW_T / 2 - SHAFT_OUT), parent="saw", rotates_with="saw", shaft_of="saw_bell", exposed=True, exposed_reason=why)
+
 
     def screw(i, des, at, d, through, into, grip, head="button", kind="insert", **kw):
         F.append({"id": i, "designation": des, "at": [round(at[0], 4), round(at[1], 4), round(at[2] + G, 4)], "dir": d,
@@ -553,45 +558,42 @@ def spec():
         buy(f"ins_s2{n}", "insert", "heatset_m2", (s * S2[0], S2[1], DECK - TAB_T - INS_L / 2), retained="press_fit")
         screw(f"bolt_s2{n}", "M2x8", (s * S2[0], S2[1], TOP), [0, 0, -1], ["lid", "plough"], f"ins_s2{n}", DECK_T + TAB_T,
               reason="one screw clamps plate and plough tab onto the tub post, as on the real robot; all three stack downward")
-    screw("axle", "M3x20", (-CHEEK_OUT, AX_Y, AX_Z), [1, 0, 0], ["chassis", "arm"], "axle_nut", 2 * CHEEK_OUT, tool="hex2")
+    screw("axle", "M3x20", (-CHEEK_OUT, AX_Y, AX_Z), [1, 0, 0], ["chassis", "arm"], "axle_nut", 2 * CHEEK_OUT - NUT_IN, tool="hex2")
     buy("axle_nut", "nut", "nut_m3_thin", (CHEEK_OUT - NUT_IN + .9, AX_Y, AX_Z), (0, 90, 0))
     for k, (y, z) in enumerate(base_holes()):
-        screw(f"bolt_m{k}", "M2x8", (ARM_T / 2 - 2.5, y, z), [-1, 0, 0], ["arm"], "saw_motor", 6,
+        screw(f"bolt_m{k}", "M2x8", (ARM_T / 2 - 1.7, y, z), [-1, 0, 0], ["arm"], "saw_motor", 6,
               reason="the motor base has tapped M2 holes on a 9 mm circle; screws come through the arm head from the far side")
     for k, (y, z) in enumerate(ring(BELL_PCD)):
-        screw(f"bolt_b{k}", "M2x5", (SAW_X - SAW_T / 2, y, z), [1, 0, 0], ["saw"], "saw_bell", SAW_T, rotates_with="saw", lock="threadlock",
+        screw(f"bolt_b{k}", "M2x4", (SAW_X - SAW_T / 2, y, z), [1, 0, 0], ["saw"], "saw_motor", SAW_T, rotates_with="saw", lock="threadlock",
               reason="the bell has tapped M2 holes on a 5 mm circle")
-    screw("bolt_pinion", "M2x16", (GEAR_W / 2 - 3, PIN_Y, PIN_Z), [-1, 0, 0], ["pinion"], "servo", 12.5, rotates_with="pinion")
+    screw("bolt_pinion", "M2x16", (GEAR_W / 2 - 3, PIN_Y, PIN_Z), [-1, 0, 0], ["pinion"], "servo", 12.5, **({"rotates_with": "pinion"} if swinging else {}))
 
-    wires = [("w_bat_sw", "battery.xt30", "switch.in", 22, "power"), ("w_sw_rx", "switch.out", "rx_esc.bat", 22, "power"),
+    wires = [("w_bat_sw", "battery.xt30", "switch.in", 22, "power"), ("w_sw_rx", "switch.out", "rx_esc.bat", 24, "power"),
              ("w_sw_saw", "switch.out", "saw_esc.bat", 22, "power"), ("w_dr", "rx_esc.m1", "drive_r.terminals", 26, "motor"),
              ("w_dl", "rx_esc.m2", "drive_l.terminals", 26, "motor"), ("w_servo", "rx_esc.wpn", "servo.signal", 26, "signal"),
              ("w_sig", "rx_esc.wpn", "saw_esc.rx", 30, "signal"), ("w_saw", "saw_esc.motor", "saw_motor.phases", 22, "motor")]
     W = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 15, **WIRE_KW.get(i, {})} for i, a, b, g, k in wires]
     con = lambda a, b, m, r, **kw: {"a": a, "b": b, "method": m, "reason": r, **kw}
     C = [con("servo", "chassis", "interlock", "servo lies in a printed cradle that traps its ears front, rear and sideways; the plate's rib holds it down, so arm torque goes into the tub"),
-         con("pinion", "servo", "shaft", "pinion hub on the servo spline with its M2 centre screw; carries the arm torque"),
+         con("pinion", "servo", "press_fit", "pinion hub on the servo spline with its M2 centre screw; carries the arm torque", mechanical_key=True, interference_mm=0.05),
          con("arm", "chassis", "pin", "arm root turns on an M3 bolt in a slot between two cheeks; its thrust boss bears on both, so side loads go into the cheeks and the bolt takes the rest", mechanical_key=True),
          con("saw_motor", "arm", "screw", "TC1404 base bolted to the arm head with 4 x M2; carries the saw's reaction torque"),
-         con("saw_bell", "saw_shaft", "press_fit", "the maker presses the bell onto the 1.5 mm shaft", interference_mm=0.02),
-         con("saw_bell", "saw_motor", "shaft", "bell and shaft turn in the two ball bearings inside the TC1404 stator tube"),
-         con("saw", "saw_bell", "screw", "saw clamped to the bell by 4 x M2 on the 5 mm bell pattern, centred on the motor shaft"),
+         con("saw", "saw_motor", "screw", "saw clamped to the bell by 4 x M2 on the 5 mm bell pattern, centred on the motor shaft"),
          con("lock_pin", "arm", "pin", "2 mm pin through the beak's hole into the arm head stops the saw while handling; tied to the arm by a lanyard"),
          con("lid", "plough", "screw", "the two middle plate screws pass through the plough tabs into the tub posts, so a hit on the plough goes into the tub"),
          con("sleeve", "arm", "press_fit", "heat-shrink shrunk round the waist of the arm between the fin and the root, so it grips and cannot slide either way", interference_mm=0.3),
          con("fork", "chassis", "interlock", "the fork's flange is clamped between the top plate and two shelves in the tub; its prongs stand through slots in the plate"),
          con("battery", "chassis", "interlock", "pack sits in a ribbed bay beside the gear; the receiver board and the plate's rib hold it down in a flip"),
          con("rx_esc", "lid", "interlock", "receiver board is clamped between the battery top and the rib under the top plate"),
+         con("rx_esc", "battery", "tape", "double-sided foam tape under the board keeps it from sliding on the pack"),
          con("saw_esc", "chassis", "velcro", "saw ESC on a velcro pad between two ribs on the tub floor behind the servo"),
-         con("switch", "chassis", "interlock", "switch body sits in a printed pocket with a lip over its top, slider through the floor slot")]
+         con("switch", "chassis", "interlock", "switch body sits in a printed pocket, the fork's post holds it down, slider through the floor slot")]
     for n in "rl":
         C += [con(f"drive_{n}", "chassis", "interlock", "gearbox sits between two ribs with its output boss in the side wall hole and the top plate over it, so drive torque goes into the ribs"),
               con(f"drive_{n}", f"wheel_{n}", "press_fit", "D-bore on the 3 mm gearmotor shaft; the flat carries torque and the light interference holds it axially", interference_mm=0.05, mechanical_key=True)]
     ov = [{"a": f"drive_{n}", "b": f"wheel_{n}", "max_depth_mm": 0.3, "reason": "the D-bore is 0.05 mm under the shaft for a press fit"} for n in "rl"]
     ov += [{"a": f"bolt_b{k}", "b": f"bolt_b{(k + 1) % 4}", "max_depth_mm": 0.15,
             "reason": "drawn with a 3.8 mm head; the real M2 button head (ISO 7380) is 3.5 mm on a 3.54 mm pitch, as in photo aws74"} for k in range(4)]
-    ov += [{"a": f"bolt_b{k}", "b": "saw_motor", "max_depth_mm": 1.2,
-            "reason": "the TC1404 bell has 3 mm deep tapped holes (datasheet) and the screws stop at that depth; the catalog split model guesses a 1.5 mm bell cap and draws the stator core into them"} for k in range(4)]
     ov.append({"a": "arm", "b": "sleeve", "max_depth_mm": 0.2, "reason": "heat-shrink is stretched over the arm and grips it"})
     ov.append({"a": "arm", "b": "pinion", "max_depth_mm": 2.5, "reason": "meshing gears: the checker turns one gear with the other held still, in reality they roll together at 7:18"})
     ref = [{"image": f"reference/refined_for_the_roboteers_pleasure.aws{n}.webp", "mask": f"reference/refined_for_the_roboteers_pleasure.aws{n}_mask.png",
@@ -604,5 +606,7 @@ def spec():
 
 
 if __name__ == "__main__":
-    OUT.write_text(json.dumps(spec(), indent=1) + "\n")
-    print("wrote", OUT)
+    swinging = "--swing" in sys.argv
+    out = OUT.with_name(".swing.json") if swinging else OUT
+    out.write_text(json.dumps(spec(swinging), indent=1) + "\n")
+    print("wrote", out)
