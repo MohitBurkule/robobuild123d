@@ -1,0 +1,117 @@
+{
+ "spec": "/home/user/robobuild123d/robots/diplomatic_embargo_aws72/spec.json",
+ "rendered_at": 1798056991.8463159,
+ "bodies": [
+  "tub",
+  "lid",
+  "plate",
+  "lettering",
+  "hinge_pin",
+  "blade_0",
+  "blade_1",
+  "blade_2",
+  "ins_0",
+  "ins_1",
+  "motor_fr",
+  "hub_fr",
+  "tyre_fr",
+  "motor_rr",
+  "hub_rr",
+  "tyre_rr",
+  "motor_fl",
+  "hub_fl",
+  "tyre_fl",
+  "motor_rl",
+  "hub_rl",
+  "tyre_rl",
+  "battery",
+  "esc",
+  "switch",
+  "nut_0",
+  "nut_1",
+  "s_lid_0",
+  "s_lid_1",
+  "s_sw_0",
+  "s_sw_1",
+  "s_plate_0",
+  "s_plate_1",
+  "s_plate_2",
+  "s_plate_3",
+  "s_plate_4",
+  "s_plate_5"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -24.0,
+    -0.8
+   ],
+   "to": [
+    25.4,
+    -38.0,
+    -2.25
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    25.4,
+    -35.0,
+    -2.25
+   ],
+   "to": [
+    11.5,
+    -31.0,
+    7.35
+   ]
+  },
+  "w_fr": {
+   "from": [
+    11.5,
+    -39.0,
+    7.35
+   ],
+   "to": [
+    7.0,
+    -12.0,
+    0.0
+   ]
+  },
+  "w_rr": {
+   "from": [
+    11.5,
+    -39.0,
+    7.35
+   ],
+   "to": [
+    7.0,
+    -58.0,
+    0.0
+   ]
+  },
+  "w_fl": {
+   "from": [
+    -11.5,
+    -39.0,
+    7.35
+   ],
+   "to": [
+    -7.0,
+    -12.000000000000002,
+    0.0
+   ]
+  },
+  "w_rl": {
+   "from": [
+    -11.5,
+    -39.0,
+    7.35
+   ],
+   "to": [
+    -7.0,
+    -58.0,
+    0.0
+   ]
+  }
+ }
+}

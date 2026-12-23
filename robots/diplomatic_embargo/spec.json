@@ -1093,24 +1093,6 @@
    "interference_mm": 0.05
   },
   {
-   "a": "battery",
-   "b": "tub",
-   "method": "interlock",
-   "reason": "pack sits between four ribs on two rails; the radio under the lid closes the pocket from above"
-  },
-  {
-   "a": "esc",
-   "b": "lid",
-   "method": "interlock",
-   "reason": "radio sits between ribs of the lid with the battery closing the pocket from below"
-  },
-  {
-   "a": "switch",
-   "b": "tub",
-   "method": "screw",
-   "reason": "flange clamped on the belly skin by two countersunk M2 screws and nuts against the thumb load"
-  },
-  {
    "a": "fork_0",
    "b": "hinge_pin",
    "method": "shaft",
@@ -1148,6 +1130,24 @@
    "b": "fork_2",
    "method": "screw",
    "reason": "tang fills the slot of the fork, one cross screw stops it sliding out"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack sits between four ribs on two rails; the radio under the lid closes the pocket from above"
+  },
+  {
+   "a": "esc",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "radio sits between ribs of the lid with the battery closing the pocket from below"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "screw",
+   "reason": "flange clamped on the belly skin by two countersunk M2 screws and nuts against the thumb load"
   },
   {
    "a": "ins_0",

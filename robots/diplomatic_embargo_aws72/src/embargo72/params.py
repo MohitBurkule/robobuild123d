@@ -1,0 +1,161 @@
+"""Master dimensions (mm) of the AWS 72 build. World frame: +x robot right, +y forward, +z up, z = 0 on the wheel axis,
+y = 0 on the top edge of the red plate.
+
+Marked [photo]: measured on the AWS 72 photo through a fitted pinhole camera (azimuth 66, elevation 30), scaled so that
+the robot fits the 101.6 mm cube it was built for. The rest follows from bought parts, walls and clearances.
+"""
+import math
+
+# ---- wheels and running clearances
+WHEEL_R = 13.75
+WHEEL_W = 6.0              # [photo]
+WHEEL_YF, WHEEL_YR = -12.0, -58.0  # [photo]
+HUB_R = 9.6
+RUN = 1.0
+TOP = 12.0                 # [photo] deck, the wheels stand 1.5 to 2 mm proud
+BOTTOM = -TOP
+FLOOR = -WHEEL_R
+
+# ---- walls
+WALL = 2.2
+SKIN = 2.0
+RIB = 1.4
+SNUG = 0.15
+LID_GAP = 0.2
+LEDGE = 1.1
+
+# ---- drive motor (N10, 10 mm side along y): distances from the catalog origin
+MOTOR = "bbb_n10_1000rpm"
+MOTOR_FACE = 11.25
+MOTOR_TAIL = 12.75
+MOTOR_HALF_Y = 5.0
+MOTOR_HALF_Z = 6.0
+SHAFT_D = 3.0
+SHAFT_FLAT = 0.5
+BOSS_D = 4.0
+
+# ---- plan (x), from the outside in
+HALF_W = 43.5              # [photo]
+WELL_OUT = HALF_W - WALL
+WHEEL_X = WELL_OUT - RUN - WHEEL_W / 2
+WELL_IN = WHEEL_X - WHEEL_W / 2 - RUN
+BAY_X = WELL_IN - WALL
+MOTOR_X = BAY_X - 0.1 - MOTOR_FACE
+
+# ---- plan (y)
+MOTOR_GAP = 0.1
+BAY_YF = WHEEL_YF + MOTOR_HALF_Y + MOTOR_GAP
+BAY_YR = WHEEL_YR - MOTOR_HALF_Y - MOTOR_GAP
+FRAME_YR = BAY_YR - 2.0
+TAIL_Y = -74.5             # [photo]
+PARTITION_Y = (WHEEL_YF + WHEEL_YR) / 2
+PARTITION = 16.2           # [photo] solid web between the wheel wells, carries the lid screw
+MOTOR_WALLS = [(BAY_YF, BAY_YF + RIB), (WHEEL_YF - MOTOR_HALF_Y - MOTOR_GAP - RIB, WHEEL_YF - MOTOR_HALF_Y - MOTOR_GAP),
+               (WHEEL_YR + MOTOR_HALF_Y + MOTOR_GAP, WHEEL_YR + MOTOR_HALF_Y + MOTOR_GAP + RIB)]
+EDGE_R = 1.0
+
+# ---- sloped front: y runs NOSE while z drops from TOP to BOTTOM [photo]
+NOSE = 14.4
+SLOPE = math.hypot(NOSE, TOP - BOTTOM)
+DOWN = (NOSE / SLOPE, (BOTTOM - TOP) / SLOPE)      # unit vector down the slope (y, z)
+OUT = (-DOWN[1], DOWN[0])                           # outward normal (y, z)
+TILT = -math.degrees(math.atan2(OUT[0], OUT[1]))    # spec rotation of the plate about x
+NOSE_SKIN = 2.2
+POD_SKIN = 1.5
+WELL_YF = 2.8
+# side view: sloped nose, round tail [photo]
+SIDE_PROFILE = [(0.0, TOP), (NOSE, BOTTOM), (-65.0, BOTTOM), (-70.0, -9.8), (-73.4, -6.0), (TAIL_Y, -1.5), (-73.6, 3.5), (-70.0, 8.5),
+                (-63.5, TOP)]
+
+# ---- red plate, drawn flat: x, s = distance down the slope, thickness outward
+PLATE_T = 2.0
+PLATE_L = 28.6             # [photo] ends about 1 mm above the floor
+LIP_S = 22.0               # [photo] thicker lip below this line
+LIP_T = 0.6
+SLOT_S = 16.8              # [photo] top of the blade slots
+PLATE_SCREWS = [(29.2, 8.1), (-29.2, 8.1), (36.7, 16.9), (-36.7, 16.9), (0.0, 5.1), (0.0, 10.2)]    # [photo]
+PLATE_SCREW = "M2x8"
+TEXT = [("DIPLOMATIC", 47.4, 2.4, 7.9), ("EMBARGO", 39.0, 10.7, 16.4)]     # [photo] word, width, s of its top and foot
+FONT = "FreeSans"
+BRIDGE = 0.9               # [photo] stencil gaps
+INK = 0.6                  # depth of the letters
+INK_WEB = 0.4              # sheet under the letters that joins them, inside the plate
+INK_BITE = 0.25            # how far the web runs into the plate, so both print as one
+HEAD_CLEAR = 2.4           # letters stop short of the screw heads
+
+# ---- steel blades on one pin inside the nose
+FORK_X = 28.2              # [photo]
+FORK_XS = (-FORK_X, 0.0, FORK_X)
+BLADE_T = 3.0              # [photo]
+BLADE_SLOT = 3.6
+PLATE_SLOT = 4.6           # [photo]
+BLOCK_W = 9.0              # solid block of the nose round each blade
+BLOCK_DEEP = 8.2           # its depth from the sloped face
+HINGE_Y, HINGE_Z = 7.4, -6.0
+PIN_D = 2.0
+PIN_BORE = PIN_D - 0.05
+PIN_FREE = PIN_D + 0.3
+PIN_X = 33.0
+HEEL = 3.1                 # square heel: its corner meets the roof of the slot and stops the blade going down
+SLOT_ROOF, SLOT_BACK = 3.4, 4.7    # slot limits from the pin, up and back
+FORK_UP, FORK_DOWN = 15.0, -3.0
+TIP_LIFT = 0.3
+TIP_Z = FLOOR + TIP_LIFT
+TIP_Y = 22.4               # [photo]
+BLADE_PROFILE = [(HINGE_Y - HEEL, HINGE_Z + HEEL), (HINGE_Y + 1.0, HINGE_Z + HEEL), (TIP_Y, TIP_Z + 0.5), (TIP_Y - 0.3, TIP_Z),
+                 (HINGE_Y + 5.5, HINGE_Z - 4.4), (HINGE_Y - HEEL, HINGE_Z - HEEL)]
+
+# ---- lid with an ear on each side
+LID_X = BAY_X + LEDGE
+LID_YF, LID_YR = BAY_YF + LEDGE, BAY_YR - LEDGE
+LID_Z = TOP - SKIN
+TAB_W = 8.0
+TONGUE_CLEAR = 0.6
+AXLE_SLOT = BOSS_D + 0.5
+LID_SCREW = "M2x6"
+EAR_X = 36.6               # [photo] 33 to 38
+EAR_R = 4.0
+
+# ---- battery and radio stack
+BATTERY = "lipo_2s_180_turnabot"
+BAT = (36.0, 18.0, 11.0)
+ESC = "malenki_nano"
+ESC_SIZE = (23.0, 16.0, 5.0)
+MID_Y = PARTITION_Y
+ESC_Z = LID_Z - SNUG - ESC_SIZE[2] / 2
+BAT_Z = ESC_Z - ESC_SIZE[2] / 2 - SNUG - BAT[2] / 2
+RAIL_TOP = BAT_Z - BAT[2] / 2 - 0.05
+BAT_WALL_TOP = 0.0
+BAT_WALL_Y = BAT[1] / 2 + SNUG
+BAT_WALL_X = BAT[0] / 2 + SNUG
+RAIL_X = 12.0
+PORT_GAP = 10.0
+
+# ---- lid screw posts: heat-set inserts in the web between the wheels
+INSERT = "heatset_m2"
+INSERT_L = 3.0
+POST_R = 3.3
+POSTS = [(-EAR_X, MID_Y), (EAR_X, MID_Y)]
+WEB_ROOF = 3.0             # the web is hollow from below up to here
+WEB_WALL = 1.6
+
+# ---- switch
+SWITCH = "switch_bbb_ant_rvrn2"
+SW_FACE = 2.25
+SW_FLANGE = 0.5
+SW_HOLE = 7.5
+SW_X = 25.4
+SW_Z = BOTTOM + SKIN + SW_FACE
+SW_SLOT = (7.4, 3.8)
+SW_SCREW = "M2x5"
+NUT = "nut_m2"
+NUT_H = 1.6
+
+# ---- motor cradles
+MOTOR_RIB_X = (-1.0, 6.5)
+STOP_H = 5.0
+
+# ---- materials and colours
+PRINT = "petg"
+GREEN, DECK, RED, INKED = "#0f3d25", "#13241c", "#e0252c", "#141414"
+TYRE, HUB, STEEL = "#3a3c3f", "#1b1c1e", "#d5d9dc"
