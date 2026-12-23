@@ -1,0 +1,22 @@
+{
+ "robot_type": "lifter",
+ "wheels": 2,
+ "weapon": {
+  "kind": "lifter",
+  "axis": "x"
+ },
+ "photos": [
+  "tip.aws74.webp",
+  "tip.aws76.webp"
+ ],
+ "view": {
+  "tip.aws73.webp": "left",
+  "tip.aws74.webp": "front_right_iso",
+  "tip.aws76.webp": "front_right_iso"
+ },
+ "view_source": {
+  "tip.aws73.webp": "camera fit on 13 marks: azimuth 169, elevation 48; the prongs point left, the robot's left cheek faces the camera",
+  "tip.aws74.webp": "camera fit on 20 marks: azimuth 50, elevation 29, roll -10; the prongs point at the camera, the robot's right cheek is visible",
+  "tip.aws76.webp": "camera fit on 18 marks: azimuth 57, elevation 30, roll 1; same side as aws74"
+ }
+}
