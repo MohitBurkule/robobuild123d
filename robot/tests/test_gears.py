@@ -130,10 +130,22 @@ def test_gear_pair_carries_torque_to_the_weapon(base):
     assert "kin.torque_path" in ids(d, base, ("kinematics",))[0]
 
 
+def test_two_weapons_on_one_motor_draw_its_current_once(base):
+    d = driven_weapon()
+    d["parts"].append({"id": "bat", "kind": "battery", "catalog": "lipo_2s_350", "at": [0, -40, 8]})
+    peak = [verify(spec.Spec(d, str(base)), Options(only=["power"], deep=False, fast=True)).metrics["peak_current_a"]]
+    twin = copy.deepcopy(next(p for p in d["parts"] if p["id"] == "gb"))
+    twin.update(id="gc", at=[-18, 0, 20], joint={**twin["joint"], "pivot": [-18, 0, 20]})
+    d["parts"].append(twin)
+    peak.append(verify(spec.Spec(d, str(base)), Options(only=["power"], deep=False, fast=True)).metrics["peak_current_a"])
+    assert peak[0] == peak[1] > 0
+
+
 def test_reduction_must_match_the_teeth(base):
     assert "gear.ratio" not in ids(driven_weapon(), base)[0]
     assert "gear.ratio" in ids(driven_weapon(reduction=1.0), base)[0]
 
 
 def test_pitch_angles_add_up_to_the_shaft_angle():
+    assert cad.pitch_height(M, ZA, ZB) > M * ZB / 2  # the root circle lies beyond the pitch circle
     assert cad.pitch_angle(ZA, ZB) + cad.pitch_angle(ZB, ZA) == pytest.approx(1.5707963, abs=1e-6)
