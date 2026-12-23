@@ -1,8 +1,9 @@
 {
  "robot_type": "lifter",
- "wheels": 4,
+ "wheels": 2,
  "weapon": {
-  "kind": "wedge"
+  "kind": "lifter",
+  "axis": "x"
  },
  "photos": [
   "bolt.aws57.webp",
@@ -24,5 +25,35 @@
  },
  "rear_ok": [
   "bolt.aws60.webp"
- ]
+ ],
+ "wheels_source": "corrected 2026-12-23 from the photos: aws60 and aws63 show both sides from above, one rear wheel per side and solid cyan wall ahead of it (an earlier reader wrote 4)",
+ "weapon_source": "corrected 2026-12-23: scoop on two arms, pushed by a link from the servo horn (aws60, aws63); stricter than the earlier 'wedge', which skipped the weapon check",
+ "crop": {
+  "bolt.aws57.webp": [
+   0,
+   0.03,
+   0.93,
+   0.9
+  ],
+  "bolt.aws60.webp": [
+   0.02,
+   0.06,
+   0.95,
+   0.97
+  ],
+  "bolt.aws63.webp": [
+   0.02,
+   0,
+   0.93,
+   0.96
+  ]
+ },
+ "mask_mode": {
+  "bolt.aws57.webp": "textured",
+  "bolt.aws63.webp": "textured"
+ },
+ "mask_thr": {
+  "bolt.aws63.webp": 30
+ },
+ "mask_source": "crops and modes chosen by eye on the photos before the model was scored: they drop the storage box, the blue screen and part of the green robot, and the marks on the mat"
 }
