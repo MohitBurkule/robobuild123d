@@ -464,7 +464,7 @@ def _supports(a):
     ts = np.arange(float(tv.min()) + 0.1, float(tv.max()) - 0.1, 0.25)
     P = origin + np.outer(ts, axis)
     cands = [b for b in a.solids if b is not sh and b is not wb and b.id not in rot and b.kind in ph.SUPPORT + ("bearing",)
-             and measure.aabb_overlap(b.aabb, sh.aabb)]
+             and measure.aabb_overlap(b.aabb, sh.aabb) and not _rides_rotor(a, b, rot | {p.id})]
     ts = np.arange(float(tv.min()) + 0.1, float(tv.max()) - 0.1, 0.5)
     P = origin + np.outer(ts, axis)
     u_, v_ = _perp(axis)
@@ -503,6 +503,12 @@ def _supports(a):
             if hub is not None:
                 a._sup[s] = hub
     return a._sup
+
+
+def _rides_rotor(a, b, rot):
+    """A bearing pressed in the rotor itself runs on a shaft that stands still: it carries the weapon, not the shaft, so the
+    support on that side is whatever holds the shaft further out."""
+    return b.kind == "bearing" and any(c.method != "shaft" and {c.a, c.b} & rot for c in a.conns(b.id))
 
 
 def _hub_support(a, p, sh, origin, axis, s):
