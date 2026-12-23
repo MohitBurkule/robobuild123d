@@ -1,0 +1,36 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "wedge"
+ },
+ "photos": [
+  "goobers.aws71.webp",
+  "goobers.aws72.webp"
+ ],
+ "crop": {
+  "goobers.aws71.webp": [
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "goobers.aws72.webp": [
+   0,
+   0,
+   0.5,
+   1
+  ]
+ },
+ "view": {
+  "goobers.aws71.webp": "front",
+  "goobers.aws72.webp": "front_right_iso"
+ },
+ "elevation": {
+  "goobers.aws71.webp": 25,
+  "goobers.aws72.webp": 25
+ },
+ "view_source": {
+  "goobers.aws72.webp": "left-half crop shows OTHER ROBOT turned about 30-40 deg, both wheels and its right flank visible: a 3/4 front view, not square-on"
+ }
+}
