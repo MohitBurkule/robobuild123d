@@ -60,6 +60,12 @@ def pitch_angle(z, mate, shaft_deg=90.0):
     return math.atan2(math.sin(s), mate / z + math.cos(s))
 
 
+def pitch_height(m, z, mate, shaft_deg=90.0):
+    """Distance along the gear's own axis from the apex to its tooth root circle at the outer end."""
+    d = pitch_angle(z, mate, shaft_deg)
+    return m * z / (2 * math.tan(d)) + DEDENDUM * m * math.sin(d)
+
+
 def bevel(m, z, mate, face, back=1.5, backlash=0.15, gap=False, bore=0.0, shaft_deg=90.0):
     """`m` is the module at the outer end; `face` the tooth length along the cone; `back` solid thickness behind it."""
     import build123d as bd

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import catalog
+from .. import catalog, meshq
 from ..finding import BLOCKER, WARNING, fail, ok
 from ..spec import ELECTRONIC
 
@@ -50,16 +50,9 @@ def _wall_samples(body, min_wall):
     d = np.full(len(o), np.inf)
     cos = np.zeros(len(o))
     if len(o):
-        locs, ri, ti = body.mesh.ray.intersects_location(o, dirs, multiple_hits=True)
-        if len(ri):
-            dk = np.einsum("ij,ij->i", locs - o[ri], dirs[ri])
-            ck = np.abs(np.einsum("ij,ij->i", body.mesh.face_normals[ti], dirs[ri]))
-            k = dk > 1e-7
-            ri, dk, ck = ri[k], dk[k], ck[k]
-            order = np.lexsort((dk, ri))  # nearest hit per ray
-            ri, dk, ck = ri[order], dk[order], ck[order]
-            first = np.r_[True, ri[1:] != ri[:-1]]
-            d[ri[first]], cos[ri[first]] = dk[first], ck[first]
+        d, ti = meshq.first_hit(body.mesh, o, dirs)
+        k = ti >= 0
+        cos[k] = np.abs(np.einsum("ij,ij->i", body.mesh.face_normals[ti[k]], dirs[k]))
     d[d > min_wall * 2.5 + 0.2] = np.inf
     # A wall is measured between two faces that face each other. When the ray leaves through a face it runs nearly
     # parallel to (grazing), the distance is not a wall thickness: that is how the rim of a curved (spline / polygon)
