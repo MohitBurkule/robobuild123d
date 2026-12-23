@@ -365,8 +365,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -0.6,
-    -32.0,
+    1.0,
+    -31.8,
     5.55
    ],
    "rot": [
@@ -381,7 +381,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    18.9,
+    18.8,
     -25.6,
     5.55
    ],
@@ -397,7 +397,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -18.9,
+    -18.8,
     -25.6,
     5.55
    ],
@@ -462,15 +462,14 @@
    "catalog": "nut_m3_thin",
    "at": [
     23.8,
-    22.5585,
-    8.8533
+    22.077,
+    8.2144
    ],
    "rot": [
     -37.0,
     0.0,
     0.0
    ],
-   "retained": "press_fit",
    "parent": "arm",
    "rotates_with": "arm"
   },
@@ -480,15 +479,14 @@
    "catalog": "nut_m3_thin",
    "at": [
     -23.8,
-    22.5585,
-    8.8533
+    22.077,
+    8.2144
    ],
    "rot": [
     -37.0,
     0.0,
     0.0
    ],
-   "retained": "press_fit",
    "parent": "arm",
    "rotates_with": "arm"
   },
@@ -498,15 +496,14 @@
    "catalog": "nut_m3_thin",
    "at": [
     0.0,
-    27.0308,
-    5.4831
+    26.5494,
+    4.8442
    ],
    "rot": [
     -37.0,
     0.0,
     0.0
    ],
-   "retained": "press_fit",
    "parent": "arm",
    "rotates_with": "arm"
   },
@@ -928,8 +925,8 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    -35.3,
-    -20.6,
+    -35.8,
+    -20.5,
     6.65
    ],
    "rot": [
@@ -954,8 +951,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -0.6,
-    -32.0,
+    1.0,
+    -31.8,
     2.25
    ],
    "dir": [
@@ -990,7 +987,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    18.9,
+    18.8,
     -25.6,
     2.25
    ],
@@ -1026,7 +1023,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -18.9,
+    -18.8,
     -25.6,
     2.25
    ],
@@ -1206,7 +1203,7 @@
    "designation": "M3x10",
    "material": "steel",
    "at": [
-    26.8,
+    27.1,
     -26.15,
     14.1
    ],
@@ -1278,7 +1275,7 @@
    "designation": "M3x10",
    "material": "steel",
    "at": [
-    -26.8,
+    -27.1,
     -26.15,
     14.1
    ],
@@ -1377,11 +1374,11 @@
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 2.4,
+    "grip": 3.2,
     "nut_af": 5.5,
     "nut_m": 1.8,
-    "nut_z": 2.4,
-    "nut_fit": "press"
+    "nut_z": 3.2,
+    "nut_fit": "surface"
    },
    "access_before": [
     "tub",
@@ -1422,11 +1419,11 @@
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 2.4,
+    "grip": 3.2,
     "nut_af": 5.5,
     "nut_m": 1.8,
-    "nut_z": 2.4,
-    "nut_fit": "press"
+    "nut_z": 3.2,
+    "nut_fit": "surface"
    },
    "access_before": [
     "tub",
@@ -1467,11 +1464,11 @@
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
     "head_k": 1.65,
-    "grip": 2.4,
+    "grip": 3.2,
     "nut_af": 5.5,
     "nut_m": 1.8,
-    "nut_z": 2.4,
-    "nut_fit": "press"
+    "nut_z": 3.2,
+    "nut_fit": "surface"
    },
    "access_before": [
     "tub",
@@ -1485,8 +1482,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -27.8,
-    -20.6,
+    -28.3,
+    -20.5,
     4.4
    ],
    "dir": [
@@ -1521,8 +1518,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -42.8,
-    -20.6,
+    -43.3,
+    -20.5,
     4.4
    ],
    "dir": [
@@ -1564,12 +1561,17 @@
    "via": [
     [
      0.0,
-     5.4,
+     5.0,
      3.2
     ],
     [
      -12.05,
      0.0,
+     4.2
+    ],
+    [
+     -16.9,
+     -1.9,
      4.2
     ],
     [
@@ -1579,7 +1581,7 @@
     ],
     [
      -22.0,
-     -17.6,
+     -17.5,
      11.0
     ]
    ]
@@ -1601,13 +1603,23 @@
    "slack_mm": 8.0,
    "via": [
     [
+     -22.0,
+     -3.0,
+     11.0
+    ],
+    [
+     -16.9,
+     -1.9,
+     4.7
+    ],
+    [
      -12.05,
      0.0,
-     5.2
+     4.7
     ],
     [
      0.0,
-     5.4,
+     5.0,
      5.2
     ]
    ]
@@ -1622,33 +1634,28 @@
    "via": [
     [
      -22.0,
-     -6.0,
+     -3.0,
      11.0
     ],
     [
      -22.0,
-     -17.6,
+     -17.5,
      11.0
     ],
     [
-     -15.8,
-     -21.9,
-     5.2
-    ],
-    [
-     -12.05,
-     -23.9,
+     -15.0,
+     -22.0,
      4.2
     ],
     [
-     -12.05,
+     -15.0,
      -28.35,
-     5.2
+     4.2
     ],
     [
      0.0,
      -28.35,
-     5.7
+     6.2
     ]
    ]
   },
@@ -1667,13 +1674,18 @@
     ],
     [
      -22.0,
-     -2.0,
+     -3.0,
      11.0
     ],
     [
+     -16.9,
+     -1.9,
+     5.2
+    ],
+    [
      -12.05,
-     0.5,
-     6.2
+     0.0,
+     5.2
     ]
    ]
   },
@@ -1692,18 +1704,18 @@
     ],
     [
      -22.0,
-     -17.6,
-     12.0
+     -17.5,
+     11.0
     ],
     [
-     -15.8,
-     -21.9,
-     6.2
+     -15.0,
+     -22.0,
+     5.7
     ],
     [
-     -12.05,
-     -23.9,
-     5.2
+     -15.0,
+     -28.35,
+     5.7
     ]
    ]
   },
@@ -1726,14 +1738,19 @@
      11.0
     ],
     [
-     -12.05,
-     0.0,
-     5.2
+     -16.9,
+     -1.9,
+     5.7
     ],
     [
-     -5.0,
-     4.6,
-     6.2
+     -12.05,
+     0.0,
+     5.7
+    ],
+    [
+     0.0,
+     3.8,
+     9.7
     ]
    ]
   }
@@ -1780,30 +1797,6 @@
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
    "interference_mm": 0.15
-  },
-  {
-   "a": "nut_0",
-   "b": "arm",
-   "method": "press_fit",
-   "reason": "thin M3 nut pressed into its hexagon pocket under the arm flange, which stops it turning",
-   "interference_mm": 0.05,
-   "mechanical_key": true
-  },
-  {
-   "a": "nut_1",
-   "b": "arm",
-   "method": "press_fit",
-   "reason": "thin M3 nut pressed into its hexagon pocket under the arm flange, which stops it turning",
-   "interference_mm": 0.05,
-   "mechanical_key": true
-  },
-  {
-   "a": "nut_2",
-   "b": "arm",
-   "method": "press_fit",
-   "reason": "thin M3 nut pressed into its hexagon pocket under the arm flange, which stops it turning",
-   "interference_mm": 0.05,
-   "mechanical_key": true
   },
   {
    "a": "motor_rf",

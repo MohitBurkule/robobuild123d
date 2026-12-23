@@ -70,7 +70,7 @@ def screw(sid, size, length, at, direction, through, into, grip, pilot=None, kin
     if kind == "insert":
         hole.update(insert_d=2 * P.INSERT_R, insert_len=P.INSERT_L)
     if kind == "nut":
-        hole.update(nut_af=P.NUT_AF, nut_m=P.NUT_T, nut_z=grip, nut_fit="press")
+        hole.update(nut_af=P.NUT_AF, nut_m=P.NUT_T, nut_z=grip, nut_fit="surface")
     fasteners.append(f)
 
 
@@ -92,15 +92,14 @@ for (s, sx), lid in zip(SIDES, ("lid_right", "lid_left")):
         screw(f"scr_lid_{s}{i}", "M3", P.M3_LEN, [sx * x, y, P.LID_TOP], DOWN, [lid], "tub", P.LID_T, P.M3_TAP)
 screw("scr_strap", "M3", P.M3_LEN, [P.TAB_X, P.TAB_SCREW_Y, P.BEAM_TOP + P.STRAP_T], DOWN, ["strap"], "rear_cap", P.STRAP_T, P.M3_TAP)
 
-# plate screws with nuts let into the arm's flange
+# plate screws with nuts under the arm's flange
 outer, centre = P.SCREW_BACK
 down = [0.0, *P.DOWN]
 for i, (x, back) in enumerate(((P.SCREW_OUT, outer), (-P.SCREW_OUT, outer), (0.0, centre))):
     y, z = P.on_plate(back, P.PLATE_T)
     ny, nz = P.on_plate(back, -P.NUT_WEB - P.NUT_T / 2)
     nut = f"nut_{i}"
-    parts.append(cots(nut, "nut", "nut_m3_thin", [x, ny, nz], [-P.TILT, 0, 0], retained="press_fit", **FLIP))
-    link(nut, "arm", "press_fit", "thin M3 nut pressed into its hexagon pocket under the arm flange, which stops it turning", interference_mm=0.05, mechanical_key=True)
+    parts.append(cots(nut, "nut", "nut_m3_thin", [x, ny, nz], [-P.TILT, 0, 0], **FLIP))
     screw(f"scr_plate_{i}", "M3", P.M3_PLATE, [x, y, z], down, ["plate", "arm"], nut, P.PLATE_T + P.NUT_WEB, kind="nut")
     fasteners[-1]["access_before"] = ["tub", "front_cap", "motor_rf", "motor_lf"]     # arm and plate are bolted together on the bench
 
@@ -164,15 +163,28 @@ HIGH = P.LID_Z0 - 2.0
 TURN = P.SW_Y - 1.5                                                     # where the rear leads leave the lid's cover
 FRONT_Y, REAR_Y = -3.0, P.SW_Y + 3.0                                    # ends of that lane
 BEHIND = P.CAP_SCREWS[2][1] + P.BOSS_R + 0.8                            # behind the horn's hub, under the rear cap
-EDGE = P.CAP_SCREWS[2][0] + P.BOSS_R + 0.2                              # past the left cap boss
+EDGE = P.CAP_SCREWS[2][0] + P.BOSS_R + 1.0                              # past the left cap boss
 UNDER = (P.HORN_X0 + P.HORN_X1) / 2                                     # below the horn at rest
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD, LOW], [UNDER, 0, LOW + 1], [OVER, FRONT_Y, HIGH], [OVER, REAR_Y, HIGH]])
+NOSE_Y = P.FCAP_SCREWS[1][1] - P.BOSS_R - 1.0                           # just behind the front cap's left boss
+
+
+def ahead(z):
+    """Way from under the left lid past the front cap's boss, below the horn, into the lane before the servo."""
+    return [[OVER, FRONT_Y, HIGH], [P.FCAP_SCREWS[2][0], NOSE_Y, LOW + z], [UNDER, 0, LOW + z]]
+
+
+def behind(z):
+    """Way from under the left lid along the rear cap's boss, under its strap."""
+    return [[OVER, REAR_Y, HIGH], [EDGE, BEHIND, LOW + z], [EDGE, BACK, LOW + z]]
+
+
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD - 0.4, LOW], *ahead(1)[::-1], [OVER, REAR_Y, HIGH]])
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
-wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[UNDER, 0, LOW + 2], [0, AHEAD, LOW + 2]])
-wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[OVER, FRONT_Y - 3, HIGH], [OVER, REAR_Y, HIGH], [EDGE, BEHIND, LOW + 2], [UNDER, BEHIND - 2, LOW + 1], [UNDER, BACK, LOW + 2], [0, BACK, LOW + 2.5]])
-wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[P.ESC_X, FRONT_Y, HIGH], [OVER, FRONT_Y + 1, HIGH], [UNDER, 0.5, LOW + 3]])
-wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, HIGH], [OVER, REAR_Y, HIGH + 1], [EDGE, BEHIND, LOW + 3], [UNDER, BEHIND - 2, LOW + 2]])
-wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[OVER, P.ESC_Y - 1, HIGH], [OVER, FRONT_Y, HIGH], [UNDER, 0, LOW + 2], [-5, AHEAD - 0.8, LOW + 3]])
+wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [*ahead(1.5), [0, AHEAD - 0.4, LOW + 2]])
+wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[OVER, FRONT_Y, HIGH], *behind(1), [0, BACK, LOW + 3]])
+wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[P.ESC_X, FRONT_Y, HIGH], *ahead(2)])
+wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, HIGH], *behind(2.5)])
+wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[OVER, P.ESC_Y - 1, HIGH], *ahead(2.5), [0, AHEAD - 1.6, LOW + 6.5]])
 
 SOURCE = "AWS 63 photo on the AWS fan wiki (reference/io.aws63.webp)"
 spec = {
