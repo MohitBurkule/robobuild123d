@@ -7,7 +7,9 @@ inner tier sees them too.
                           The first PORT_FREE_MM next to a port on a part that itself sits outside (exposed weapon
                           motor) are allowed.
 - wire.spans_rotation     a wire whose two ends are in different motion groups (static <-> weapon / wheel) winds up and
-                          rips off on the first spin. `slip_ring: true` opts out.
+                          rips off on the first spin. `slip_ring: true` opts out. A joint with a declared limited range
+                          (a lifter arm, a hinged fork) only bends the wire: it passes when `slack_mm` covers the arc
+                          the wire's moving end travels over that range.
 - wire.gauge_current      wire gauge vs the current it carries (power: peak robot current; motor: that motor's max).
 - wire.strain_relief      a wire soldered to a part (esc, motor, battery, switch, receiver) needs a hold (hole, channel,
                           clip: material on both sides) within STRAIN_MM of the joint, or `strain_relief: "<how>"`.
@@ -31,7 +33,7 @@ import numpy as np
 
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from ._review import fastener_rotates, rotating, x
-from .wire_review import _route_points, bundle_radius, enclosed, rotor_groups, rotor_sweeps
+from .wire_review import _route_points, _spins, bundle_radius, enclosed, rotor_groups, rotor_sweeps
 from .wiring import _from, default_awg, wire_od
 
 G = "realworld"
@@ -168,18 +170,45 @@ def _group(spec, pid):
     return rw if rw not in (None, "fixed") else None
 
 
+def _hinge_arc(limited, group, port):
+    """Arc (mm) `port` travels over the whole declared range of `group`'s joint; None when the group turns freely."""
+    if group is None:
+        return 0.0
+    if group not in limited:
+        return None
+    pivot, axis, (lo, hi) = limited[group]
+    d = np.asarray(port, float) - pivot
+    return float(np.linalg.norm(d - (d @ axis) * axis)) * math.radians(hi - lo)
+
+
 def spans_rotation(ctx):
     spec = ctx.r.spec
+    limited = {g: (piv, axis, rng) for g, piv, axis, ids, rng in rotor_groups(spec, ctx.world)
+               if rng is not None and rng[1] > rng[0] and not _spins(spec, ids)}   # min == max == 0: limits not declared
     out = []
     for wr in spec.wires:
         a, b = (str(e).split(".")[0] for e in (_from(wr), wr.to))
         ga, gb = _group(spec, a), _group(spec, b)
-        if ga != gb and not x(wr, "slip_ring", False):
+        if ga == gb or x(wr, "slip_ring", False):
+            continue
+        ends = f"wire `{wr.id}` runs `{a}` ({ga or 'static'}) to `{b}` ({gb or 'static'})"
+        pts, _ = _route_points(ctx, wr)
+        arcs = [None] if pts is None or len(pts) < 2 else [
+            _hinge_arc(limited, ga, pts[0]), _hinge_arc(limited, gb, pts[-1])]
+        if any(k is None for k in arcs):
             out.append(fail("wire.spans_rotation", G, BLOCKER, "Wire joins a spinning part to a static one",
-                            f"wire `{wr.id}` runs `{a}` ({ga or 'static'}) to `{b}` ({gb or 'static'}); it winds up and "
-                            "tears off on the first turn.").on(wr.id, a, b)
+                            f"{ends}; it winds up and tears off on the first turn.").on(wr.id, a, b)
                        .fix("End the wire on the static side (outrunner phases come off the stator), or declare "
-                            "`slip_ring: true`."))
+                            "`slip_ring: true`. For an arm that only swings, declare the joint's `min` and `max`."))
+            continue
+        need, slack = sum(arcs), float(wr.slack_mm or 0.0)
+        if slack < need:
+            out.append(fail("wire.spans_rotation", G, BLOCKER, "Wire to a hinged part is too short for its travel",
+                            f"{ends}; its moving end travels {need:.1f} mm over the declared joint range but the wire "
+                            f"has {slack:.1f} mm of slack, so it pulls tight and tears.").on(wr.id, a, b)
+                       .expect(f">= {need:.1f} mm slack", f"{slack:.1f} mm")
+                       .fix(f"Leave a service loop near the hinge and declare `slack_mm: {math.ceil(need)}` or more, or "
+                            "end the wire closer to the pivot."))
     return out
 
 

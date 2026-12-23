@@ -18,7 +18,7 @@ import math
 
 import numpy as np
 
-from .. import geom, xform
+from .. import geom, meshq, xform
 
 ARM_KINDS = frozenset({"lifter", "flipper", "axe", "hammer", "arm", "grabber", "crusher", "clamp", "self_right"})
 FULL_TURN_DEG = 359.0
@@ -103,7 +103,6 @@ class ArcSweep:
 
     def _exact(self, P, k):
         """Exact distance of each point P[i] to the bodies posed at angle index k[i] (one batched query per body)."""
-        import trimesh
 
         th = -np.radians(self.angles[k])[:, None]
         q = np.atleast_2d(P) - self.o
@@ -111,7 +110,7 @@ class ArcSweep:
         Q = q * np.cos(th) + np.cross(a, q) * np.sin(th) + a * (q @ self.a)[:, None] * (1 - np.cos(th)) + self.o
         out = np.full(len(Q), np.inf)
         for b in self.bodies:
-            out = np.minimum(out, trimesh.proximity.closest_point(b.mesh, Q)[1])
+            out = np.minimum(out, meshq.distance(b.mesh, Q))
         return out
 
     def dist(self, P, cap=10.0):
