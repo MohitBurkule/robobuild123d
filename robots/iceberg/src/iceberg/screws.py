@@ -68,7 +68,7 @@ SIDES = (("r", 1), ("l", -1))
 def _fork_side(n, s):
     cheek = (P.CLIP_X1 - P.CLIP_X0 - P.FORK_T) / 2
     seat = P.CLIP_X1 - HEAD_SUNK
-    out = [Screw(f"s_axle_{n}", f"M3x{P.AXLE_LEN:.0f}", (s * P.AXLE_HEAD_X, P.FRONT_Y, P.AXLE_Z), (-s, 0, 0), (f"pulley_f{n}",), f"pod_{n}",
+    out = [Screw(f"s_axle_{n}", f"M3x{P.AXLE_LEN:.0f}", (s * P.AXLE_HEAD_X, P.FRONT_Y, P.AXLE_Z), (-s, 0, 0), (f"pulleyf_{n}",), f"pod_{n}",
                  P.AXLE_HEAD_X - P.DOME_X1, "the idler axle: runs along the wheel axis and is threaded into the barrel", tool="hex2",
                  sunk=P.WHEEL_X1 - P.AXLE_HEAD_X, static=True)]
     for k, (y, z) in enumerate(P.FORK_BOLTS):
