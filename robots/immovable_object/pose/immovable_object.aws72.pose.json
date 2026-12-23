@@ -6,42 +6,42 @@
  ],
  "declared_view": "front_right_iso",
  "camera": {
-  "azimuth": 42.72,
-  "elevation": 32.45,
-  "roll": 2.09,
-  "distance_mm": 301.5,
+  "azimuth": 43.74,
+  "elevation": 32.04,
+  "roll": 0.86,
+  "distance_mm": 292.1,
   "intrinsics_px": {
-   "fx": 2570.1,
-   "fy": 2570.1,
-   "cx": 654.7,
-   "cy": 389.5,
+   "fx": 2541.7,
+   "fy": 2541.7,
+   "cx": 651.7,
+   "cy": 388.8,
    "width": 1292,
    "height": 956,
-   "fov_deg_long_side": 28.2
+   "fov_deg_long_side": 28.5
   },
   "camera_position_mm": [
-   186.9,
-   172.6,
-   161.8
+   178.9,
+   171.2,
+   155.0
   ],
   "robot_in_camera_4x4": [
    [
-    -0.6923,
-    0.72095,
-    0.03073,
-    -0.0
-   ],
-   [
-    0.36927,
-    0.39054,
-    -0.84328,
+    -0.69705,
+    0.71691,
+    0.01267,
     0.0
    ],
    [
-    -0.61997,
-    -0.57245,
-    -0.5366,
-    301.49532
+    0.37295,
+    0.3776,
+    -0.84754,
+    0.0
+   ],
+   [
+    -0.6124,
+    -0.58605,
+    -0.53057,
+    292.0869
    ],
    [
     0.0,
@@ -50,42 +50,42 @@
     1.0
    ]
   ],
-  "view_string": "43,32!"
+  "view_string": "44,32!"
  },
  "scores": {
-  "iou": 0.934,
-  "depth_corr": 0.896
+  "iou": 0.94,
+  "depth_corr": 0.908
  },
  "confidence": "high",
- "runner_up_loss_gap": 0.173,
+ "runner_up_loss_gap": 0.19,
  "alternatives": [
   {
-   "azimuth": 43.3,
-   "elevation": 32.9,
-   "loss": 0.104,
-   "iou": 0.933,
-   "depth_corr": 0.895
+   "azimuth": 44.9,
+   "elevation": 32.1,
+   "loss": 0.094,
+   "iou": 0.939,
+   "depth_corr": 0.905
   },
   {
-   "azimuth": 308.1,
-   "elevation": 37.6,
-   "loss": 0.276,
-   "iou": 0.835,
+   "azimuth": 302.3,
+   "elevation": 36.6,
+   "loss": 0.282,
+   "iou": 0.837,
+   "depth_corr": 0.662
+  },
+  {
+   "azimuth": 305.4,
+   "elevation": 36.1,
+   "loss": 0.282,
+   "iou": 0.829,
    "depth_corr": 0.683
   },
   {
-   "azimuth": 309.6,
-   "elevation": 31.9,
-   "loss": 0.282,
-   "iou": 0.833,
-   "depth_corr": 0.673
-  },
-  {
-   "azimuth": 228.3,
-   "elevation": 32.0,
-   "loss": 0.35,
-   "iou": 0.767,
-   "depth_corr": 0.668
+   "azimuth": 222.6,
+   "elevation": 34.5,
+   "loss": 0.331,
+   "iou": 0.787,
+   "depth_corr": 0.663
   }
  ],
  "model_bbox_centre_mm": [

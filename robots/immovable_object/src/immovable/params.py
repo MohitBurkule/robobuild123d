@@ -14,7 +14,7 @@ LAP = 0.01  # the hole tool overlaps its steps by this much
 # ---- wheels (photo): rear pair larger than the front pair, every wheel on its own motor
 REAR_R, FRONT_R = 17.5, 13.0
 REAR_Y, FRONT_Y = -22.7, 15.0
-WHEEL_OUT = 44.8  # outer face |x|
+WHEEL_OUT = 42.3  # outer face |x|; wheel outlines in all three photos put it 2 to 3 mm inside the first solve
 WHEEL_W = 6.5
 WHEEL_IN = WHEEL_OUT - WHEEL_W
 ARMS = 6  # black star arms in the red tyre
