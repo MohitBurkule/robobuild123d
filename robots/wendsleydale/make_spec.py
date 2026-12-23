@@ -60,8 +60,6 @@ made("flipper", "weapon", PETG, "fdm", BLUE, "blue flipper: hump over the servo,
             "max": P.LIFT_DEG, "default": 0.0})
 made("horn", "other", "nylon", "fdm", "#e8e8e8", "servo horn keyed into the flipper's right cheek", parent="flipper",
      print_orientation="+x", rotates_with="flipper")
-made("servo_cap", "other", PETG, "fdm", BLUE, "blue bar between the ears: closes the rear, holds the servo down",
-     print_orientation="+z")
 join("horn", "flipper", "press_fit", "Horn arm is pressed into a matching pocket in the cheek, so its shape carries the lift "
      "torque", interference_mm=0.05, mechanical_key=True)
 join("horn", "servo", "shaft", "Horn sits on the servo's splined output on the hinge axis and carries the lift torque")
@@ -81,9 +79,13 @@ for s, t in SIDES:
     made(f"tyre_{t}", "wheel", "rubber", "cots", BLACK, f"grooved black tyre ({t})", parent=f"hub_{t}",
          tyre_of=f"hub_{t}", rotates_with=f"wheel_{t}", stock="27 x 12.5 mm rubber tyre, 19.8 mm seat")
     bought(f"motor_{t}", "motor", P.MOTOR_ID, (s * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180),
-           retained="press_fit")
-    join(f"motor_{t}", "chassis", "press_fit", "Gearmotor pressed endwise into a full-length pocket that ends in a stop; "
-         "the hub then blocks the way out", interference_mm=0.05, mechanical_key=True)
+           retained="pocket")
+    made(f"motor_clamp_{t}", "structure", PETG, "fdm", BLUE, f"belly plate that clamps the gearmotor in its pocket ({t})",
+         print_orientation="-z")
+    join(f"motor_{t}", "chassis", "interlock", "Gearmotor lies in a box pocket with an end stop; the pocket walls take the drive "
+         "torque", mechanical_key=True)
+    join(f"motor_{t}", f"motor_clamp_{t}", "interlock", "Belly plate with two M2 screws holds the gearmotor up in its pocket",
+         mechanical_key=True)
     join(f"hub_{t}", f"motor_{t}", "press_fit", "D-bore of the hub pressed on the motor's 3 mm D-shaft; the flat carries "
          "the drive torque", interference_mm=0.05, mechanical_key=True)
     join(f"tyre_{t}", f"hub_{t}", "press_fit", "Rubber tyre stretched over the hub ring", interference_mm=0.2,
@@ -91,10 +93,10 @@ for s, t in SIDES:
     join(f"hinge_pin_{t}", "chassis", "press_fit", "Steel pin pressed into the 8 mm deep bore of the ear, carries the "
          "flipper's hinge load", interference_mm=0.05, mechanical_key=True)
     join("flipper", f"hinge_pin_{t}", "shaft", "Flipper cheek turns on the steel pin", clearance_mm=P.FIT)
-    join(f"fender_{t}", "chassis", "interlock", "Printed peg sits in a socket in the ear, two screws hold the other end",
+    join(f"fender_{t}", "chassis", "interlock", "Printed peg sits in a socket in the ear, a screw through the side plate holds the other end",
          mechanical_key=True)
     allow(f"motor_{t}", f"hub_{t}", 1.5, "hub turns with the D-shaft; a sweep about a still shaft is a motion that never "
-          "happens")
+          "happens [expires 2027-12-31]")
 
     # screws
     for i, (x, y) in enumerate((*P.LID_SCREWS, *P.PAD_SCREWS)):
@@ -113,15 +115,18 @@ for s, t in SIDES:
     for i, (y, z) in enumerate(P.FEND_SCREWS):
         screw(f"s_fender_{t}{i}", "M2x8", (s * P.PLATE_OUT, y, z), (-s, 0, 0), [f"side_plate_{t}"], f"fender_{t}",
               P.PLATE_T)
-    screw(f"s_cap_{t}", "M2x8", (s * P.CAP_SCREW[0], P.CAP_SCREW[1], P.HOUSE_TOP), (0, 0, -1), ["servo_cap"], "chassis",
-          P.HOUSE_TOP - P.SERVO_TOP)
+    for i, dy in enumerate((-P.CLAMP_SCREW_DY, P.CLAMP_SCREW_DY)):
+        z = P.HOUSE_Z0 + P.CLAMP_SINK
+        screw(f"s_clamp_{t}{i}", "M2x8", (s * P.CLAMP_SCREW_X, P.AXLE_Y + dy, z), (0, 0, 1), [f"motor_clamp_{t}"], "chassis",
+              P.CLAMP_TOP - z)
 
 # --------------------------------------------------------------------------------------------------- bought-in parts
-bought("servo", "servo", P.SERVO_ID, (P.SERVO_X, P.SERVO_Y, P.HINGE_Z), (90, 0, 90), retained="screws", exposed=True,
+bought("servo", "servo", P.SERVO_ID, (P.SERVO_X, P.SERVO_Y, P.HINGE_Z), (90, 0, 90), exposed=True,
        exposed_reason="AWS 65 shows the servo through the open rear window of the housing; the replica keeps it")
-screw("s_servo", "M2x8", (P.TAB_X + P.TAB_T, P.SERVO_Y + P.TAB_HOLE, P.HINGE_Z), (-1, 0, 0), ["servo"], "chassis", P.TAB_T)
-join("servo", "chassis", "clamp", "Case sits on the cradle rib, front ear is screwed to its post and the cap bar holds the "
-     "rear down", mechanical_key=True)
+screw("s_servo", "M2x8", (P.TAB_X + P.TAB_T, P.SERVO_Y + P.TAB_HOLE, P.HINGE_Z), (-1, 0, 0), ["servo"], "chassis", P.TAB_T,
+      access_before=["flipper", "lid_r"])
+join("servo", "chassis", "screw", "Front ear is screwed to its post, the cradle rib carries the case, and the horn on the hinge axis "
+     "holds the rear", mechanical_key=True)
 bought("battery", "battery", P.BATTERY_ID, P.BAT, (0, 0, 90), retained="pocket")
 bought("esc", "esc", P.ESC_ID, P.ESC, (0, 0, 90), retained="pocket")
 sw = PP.switch_pose()
@@ -134,12 +139,18 @@ join("battery", "chassis", "interlock", "Pack stands in a printed fence; a rib u
 join("esc", "chassis", "interlock", "Board lies in a printed fence; a rib under the lid holds it down", mechanical_key=True)
 
 wires = [
-    {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 24, "kind": "power", "slack_mm": 8.0},
-    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 24, "kind": "power", "slack_mm": 8.0},
+    {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 24, "kind": "power", "slack_mm": 8.0,
+     "connector": "2 mm bullet"},
+    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 24, "kind": "power", "slack_mm": 8.0,
+     "connector": "2 mm bullet"},
     {"id": "w_esc_mr", "from": "esc.m1", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8.0},
     {"id": "w_esc_ml", "from": "esc.m2", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8.0},
     {"id": "w_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 8.0},
 ]
+SIM = {"forward": [0, 1], "strategy": "lifter", "drive": {"max_rad_s": P.DRIVE_RAD_S, "torque_Nm": P.DRIVE_NM},
+       "lifter": {"group": "flipper", "up_rad": round(math.radians(P.LIFT_DEG), 3), "down_rad": 0, "torque_Nm": P.LIFT_NM,
+                  "lock": ["horn"]},
+       "danger": [{"deg": 0, "half_deg": 40, "reach_mm": 70}], "battery": {"cells": 2, "mAh": 180, "r_int_ohm": 0.08}}
 SRC = "AWS wiki photos, AWS 63, 65 and 68 (robots/wendsleydale/REFERENCE.md)"
 spec = {
     "name": "Wendsleydale", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller",
@@ -147,7 +158,9 @@ spec = {
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "reference": [{"image": f"reference/wendsleydale.aws{n}.webp", "mask": f"reference/wendsleydale.aws{n}_mask.png",
                    "view": "iso", "approximate": True} for n in (65, 68)],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "parts": parts, "fasteners": fasteners, "wires": wires, "sim": SIM, "modules": [{"id": "lid_switch", "root": "lid_r", "parts": ["switch"],
+                                  "note": "the power switch stays pressed in its lid"}],
+    "connections": connections, "allow_overlap": overlaps,
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)
