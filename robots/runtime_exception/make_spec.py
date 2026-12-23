@@ -1,4 +1,4 @@
-"""Writes spec.json (plough + top sheet, AWS 69 / 70 / 74) and forks/spec.json (clear forks, AWS 72) from params.py.
+"""Writes spec.json (plough + top sheet, AWS 69 / 70 / 74) and spec_forks.json (clear forks, AWS 72) from params.py.
 Run from the repo root: python3 robots/runtime_exception/make_spec.py"""
 import json
 import os
@@ -22,13 +22,12 @@ def r3(v):
 
 def build(setup):
     forks = setup == "forks"
-    up = "../" if forks else ""
     parts, fasteners, connections, wires, overlaps = [], [], [], [], []
     later = {} if forks else {"access_before": ["top_sheet"]}      # the sheet goes on last: six screws from outside
 
     def made(pid, kind, model=None, at=O, **kw):
         parts.append({"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-                      "shape": {"type": "model", "file": f"{up}src/build_runtime_exception.py", "params": {"part": model or pid}}})
+                      "shape": {"type": "model", "file": "src/build_runtime_exception.py", "params": {"part": model or pid}}})
 
     def cots(pid, kind, cid, at, rot, **kw):
         parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [round(float(a), 4) for a in rot], **kw})
@@ -140,9 +139,9 @@ def build(setup):
          off_dir=[-1, 0, 0], retained="screws")
     for i, sx in enumerate((1, -1)):
         x = P.SW_X + sx * P.SW_HOLE
-        insert(f"ins_switch_{i}", "tub", [x, P.SW_Y, P.SW_SEAT + P.INSERT_L / 2])
-        screw(f"scr_switch_{i}", P.SCREW_L, [x, P.SW_Y, P.SW_SEAT - 0.5], UP, ["switch"], f"ins_switch_{i}", 0.5,
-              reason="the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only")
+        insert(f"ins_switch_{i}", "tub", [x, P.SW_Y, P.SW_SEAT - P.INSERT_L / 2])
+        screw(f"scr_switch_{i}", P.SCREW_L, [x, P.SW_Y, P.SW_SEAT + P.SW_FLANGE_T], DOWN, ["switch"], f"ins_switch_{i}", P.SW_FLANGE_T, 
+              access_before=["plate", "cap_r", "arm"] + ([] if forks else ["top_sheet"]), reason="the screws pull the switch flange flat onto its seat; nothing else touches the case")
     made("bat_pad", "other", material="tpu", process="fdm", print_orientation="+z", solid_fraction=0.4, color=P.FOAM, retained="adhesive",
          label="soft TPU block under the plate, presses on the pack")
     join("bat_pad", "plate", "glue", "self-adhesive soft TPU block on the underside of the clear plate, only pressed, never pulled")
@@ -167,22 +166,21 @@ def build(setup):
     wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
     wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
 
-    photos = ["runtime_exception.aws72.webp"] if forks else ["runtime_exception.aws74.webp"]
+    photos = ["runtime_exception.aws74.webp", "runtime_exception.aws72.webp"]
     spec = {
         "name": "Runtime Exception" + (" (forks)" if forks else ""), "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",
-        "generator": f"{up}make_spec.py",
+        "generator": "make_spec.py",
         "reference_copy": {"robot": "Runtime Exception", "source": "AWS fan wiki photos aws69, aws70, aws72, aws74"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "weapon_lock": {"type": "external_pin", "note": "the arm rests shut under gravity and stores no energy; the switch isolates the servo"},
         "can_run_inverted": True,
-        "reference": [{"image": f"{up}reference/{p}", "mask": f"{up}reference/{p.replace('.webp', '_mask.png')}", "view": "iso", "approximate": True}
+        "reference": [{"image": f"reference/{p}", "mask": f"reference/{p.replace('.webp', '_mask.png')}", "view": "iso", "approximate": True}
                       for p in photos],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     }
-    out = os.path.join(HERE, "forks", "spec.json") if forks else os.path.join(HERE, "spec.json")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    out = os.path.join(HERE, "spec_forks.json" if forks else "spec.json")
     with open(out, "w") as f:
         json.dump(spec, f, indent=1)
     print(f"{setup}: {len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")

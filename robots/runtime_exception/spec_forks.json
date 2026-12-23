@@ -3,7 +3,7 @@
  "profile": "aws2025",
  "robot_type": "flipper",
  "locomotion": "roller",
- "generator": "../make_spec.py",
+ "generator": "make_spec.py",
  "reference_copy": {
   "robot": "Runtime Exception",
   "source": "AWS fan wiki photos aws69, aws70, aws72, aws74"
@@ -21,8 +21,14 @@
  "can_run_inverted": true,
  "reference": [
   {
-   "image": "../reference/runtime_exception.aws72.webp",
-   "mask": "../reference/runtime_exception.aws72_mask.png",
+   "image": "reference/runtime_exception.aws74.webp",
+   "mask": "reference/runtime_exception.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/runtime_exception.aws72.webp",
+   "mask": "reference/runtime_exception.aws72_mask.png",
    "view": "iso",
    "approximate": true
   }
@@ -65,7 +71,7 @@
    "label": "printed tub, one piece",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "tub"
     }
@@ -91,7 +97,7 @@
    "label": "clear polycarbonate cover, 8 screws",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "plate"
     }
@@ -116,7 +122,7 @@
    "label": "clear strip bent round the wheels and the rear",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "guard"
     }
@@ -144,7 +150,7 @@
    "label": "motor strap, also clamps the plate",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "cap_r"
     }
@@ -155,8 +161,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    34.2,
-    24.6,
+    35.4,
+    25.1,
     13.4
    ],
    "rot": [
@@ -187,8 +193,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    34.4,
-    -1.1,
+    35.3,
+    -0.08,
     13.4
    ],
    "rot": [
@@ -203,8 +209,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    34.4,
-    -20.1,
+    35.3,
+    -21.12,
     13.4
    ],
    "rot": [
@@ -284,7 +290,7 @@
    "label": "printed ring hub, D bore",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "hub_r"
     }
@@ -312,7 +318,7 @@
    "label": "foam rubber tyre",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "tyre"
     }
@@ -358,7 +364,7 @@
    "label": "motor strap, also clamps the plate",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "cap_l"
     }
@@ -369,8 +375,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -34.2,
-    24.6,
+    -35.4,
+    25.1,
     13.4
    ],
    "rot": [
@@ -401,8 +407,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -34.4,
-    -1.1,
+    -35.3,
+    -0.08,
     13.4
    ],
    "rot": [
@@ -417,8 +423,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -34.4,
-    -20.1,
+    -35.3,
+    -21.12,
     13.4
    ],
    "rot": [
@@ -498,7 +504,7 @@
    "label": "printed ring hub, D bore",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "hub_l"
     }
@@ -526,7 +532,7 @@
    "label": "foam rubber tyre",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "tyre"
     }
@@ -593,7 +599,7 @@
    },
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "arm"
     }
@@ -620,7 +626,7 @@
    "retained": "press_fit",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "hinge_pin"
     }
@@ -655,16 +661,16 @@
     ],
     "pivot": [
      -8.8,
-     17.4,
-     8.8
+     17.1,
+     8.92
     ],
     "min": 0.0,
-    "max": 91.0,
+    "max": 93.0,
     "default": 0.0
    },
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "horn"
     }
@@ -781,7 +787,7 @@
    "label": "clear polycarbonate fork",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "fork_r"
     }
@@ -898,7 +904,7 @@
    "label": "clear polycarbonate fork",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "fork_l"
     }
@@ -910,8 +916,8 @@
    "catalog": "servo_cs07",
    "at": [
     -20.35,
-    11.9,
-    8.8
+    11.6,
+    8.92
    ],
    "rot": [
     90.0,
@@ -927,8 +933,8 @@
    "catalog": "lipo_2s_180",
    "at": [
     22.5,
-    12.6,
-    7.8
+    12.3,
+    7.92
    ],
    "rot": [
     0.0,
@@ -945,7 +951,7 @@
    "at": [
     0.0,
     -13.6,
-    5.3
+    5.42
    ],
    "rot": [
     0.0,
@@ -960,8 +966,8 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    20.6,
-    -1.4,
+    14.1,
+    -1.15,
     7.45
    ],
    "rot": [
@@ -984,9 +990,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    28.1,
-    -1.4,
-    7.2
+    21.6,
+    -1.15,
+    3.7
    ],
    "rot": [
     0.0,
@@ -1000,9 +1006,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    13.1,
-    -1.4,
-    7.2
+    6.6,
+    -1.15,
+    3.7
    ],
    "rot": [
     0.0,
@@ -1033,7 +1039,7 @@
    "label": "soft TPU block under the plate, presses on the pack",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "bat_pad"
     }
@@ -1061,7 +1067,7 @@
    "label": "soft TPU block under the plate, presses on the board",
    "shape": {
     "type": "model",
-    "file": "../src/build_runtime_exception.py",
+    "file": "src/build_runtime_exception.py",
     "params": {
      "part": "esc_pad"
     }
@@ -1074,8 +1080,8 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    34.2,
-    24.6,
+    35.4,
+    25.1,
     15.9
    ],
    "dir": [
@@ -1142,8 +1148,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    34.4,
-    -1.1,
+    35.3,
+    -0.08,
     17.1
    ],
    "dir": [
@@ -1177,8 +1183,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    34.4,
-    -20.1,
+    35.3,
+    -21.12,
     17.1
    ],
    "dir": [
@@ -1281,8 +1287,8 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    -34.2,
-    24.6,
+    -35.4,
+    25.1,
     15.9
    ],
    "dir": [
@@ -1349,8 +1355,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -34.4,
-    -1.1,
+    -35.3,
+    -0.08,
     17.1
    ],
    "dir": [
@@ -1384,8 +1390,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -34.4,
-    -20.1,
+    -35.3,
+    -21.12,
     17.1
    ],
    "dir": [
@@ -1624,14 +1630,14 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    28.1,
-    -1.4,
-    5.2
+    21.6,
+    -1.15,
+    5.7
    ],
    "dir": [
     0.0,
     0.0,
-    1.0
+    -1.0
    ],
    "through": [
     "switch"
@@ -1652,21 +1658,26 @@
     "head_k": 1.3,
     "grip": 0.5
    },
-   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
+   "access_before": [
+    "plate",
+    "cap_r",
+    "arm"
+   ],
+   "reason": "the screws pull the switch flange flat onto its seat; nothing else touches the case"
   },
   {
    "id": "scr_switch_1",
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    13.1,
-    -1.4,
-    5.2
+    6.6,
+    -1.15,
+    5.7
    ],
    "dir": [
     0.0,
     0.0,
-    1.0
+    -1.0
    ],
    "through": [
     "switch"
@@ -1687,7 +1698,12 @@
     "head_k": 1.3,
     "grip": 0.5
    },
-   "reason": "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
+   "access_before": [
+    "plate",
+    "cap_r",
+    "arm"
+   ],
+   "reason": "the screws pull the switch flange flat onto its seat; nothing else touches the case"
   }
  ],
  "wires": [
@@ -1701,18 +1717,18 @@
    "via": [
     [
      4.5,
-     23.6,
-     7.8
+     23.3,
+     7.92
     ],
     [
      4.0,
-     12.6,
-     7.8
+     12.3,
+     7.92
     ],
     [
      4.0,
-     0.6,
-     7.8
+     0.85,
+     7.92
     ]
    ]
   },
