@@ -146,8 +146,8 @@ BATTERY = (1.15, -0.7, FLOOR + 6.6)
 BATTERY_L, BATTERY_W = 36.0, 20.0
 RXESC = (-25.95, 6.9, FLOOR + 3.0)
 WESC = (27.6, 6.9, FLOOR + 2.4)
-SWITCH_PAD = 0.8              # pad on the well wall, holds the switch clear of the battery
-SWITCH = (WELL_X + WALL + SWITCH_PAD + 1.9, 12.3, LID_TOP - 3.2)     # stands along the well wall, glued to it
+SWITCH_PAD = 1.3              # pad on the well wall, holds the switch clear of the battery
+SWITCH = (WELL_X + WALL + SWITCH_PAD + 1.9, 12.0, LID_TOP - 3.2)     # stands along the well wall, glued to it
 SWITCH_L, SWITCH_W = 11.8, 3.8
 
 
@@ -231,7 +231,7 @@ LEAD_PORT_X = (10.6, 14.9)
 PAD_X, PAD_HW = (28.0, 34.0), 2.0                # lid pad on the gearbox
 GROOVE_X, GROOVE_Y, GROOVE_D = (11.0, 27.0), (-22.5, -8.6), 0.8   # wire groove under the lid, over the motor
 SLOT_FIT = 0.4               # switch slot, per side
-LID_NOTCH = 1.3              # lid to pod
+LID_NOTCH = 1.0              # lid to pod
 TOE_Y, TOE_Z = 18.2, 22.9    # where the arm's lower edge meets the pod
 LID_POD_Y = 14.0             # the lid's inner edge steps out round the pod here
 
