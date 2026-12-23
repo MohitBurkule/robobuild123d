@@ -63,3 +63,14 @@ def test_tilted_weapon_axis_needs_a_sourced_copy():
     assert copymode.tilt_severity(copy, 14.0) == WARNING
     assert copymode.tilt_severity(copy, 35.0) == BLOCKER
     assert copymode.tilt_severity(unsourced, 14.0) == copymode.tilt_severity(own, 14.0) == BLOCKER
+
+
+def test_a_split_motors_bell_counts_as_the_motor():
+    spec = _motor_rotor(joined=False)
+    raw = {**spec.raw, "parts": [{**spec.raw["parts"][0], "id": "wm_stator"},
+                                 {"id": "wm_bell", "kind": "other", "catalog": "gr1507_can", "role": "rotor", "rotates_with": "blade"},
+                                 {**spec.raw["parts"][1], "weapon": {"kind": "disc", "motor": "wm_stator"}}]}
+    raw["parts"][0]["id"] = "wm_stator"
+    apart = type(spec)(raw)
+    joined = type(spec)({**raw, "connections": [{"a": "blade", "b": "wm_bell", "method": "bolted"}]})
+    assert not copymode._runs_on_motor(apart) and copymode._runs_on_motor(joined)
