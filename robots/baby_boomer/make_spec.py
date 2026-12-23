@@ -8,6 +8,7 @@ sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, ".
 from baby_boomer import params as P  # noqa: E402
 
 NEON = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # small parts, printed solid
+INFILL = {**NEON, "solid_fraction": 0.6}                                 # chunky blocks, thick shell and 40 % infill
 STEEL = {"material": "steel"}
 O = [0.0, 0.0, 0.0]
 
@@ -53,8 +54,8 @@ fasteners, connections, wires, overlaps = [], [], [], []
 
 def screw(sid, size, length, at, direction, through, into, grip, tool, pilot=None):
     d = float(size[1:])
-    head = {"M2": (3.5, 1.3), "M3": (5.7, 1.65)}[size]
-    clear = {"M2": P.M2_CLEAR, "M3": P.M3_CLEAR}[size]
+    head = {"M2": (3.5, 1.3), "M2.5": (4.7, 1.5), "M3": (5.7, 1.65)}[size]
+    clear = {"M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR, "M3": P.M3_CLEAR}[size]
     fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": "button",
                       "hole": {"d": d, "clearance_d": clear, "into": "through", "side": "head", "length": float(length),
@@ -86,15 +87,15 @@ screw("scr_flap", "M2", P.M2_LEN, [0, P.FLAP_SCREW_Y, P.TOP_Z], DOWN, ["flap"], 
 
 # front blocks, forks, wheels, motors
 for s, sx in (("r", 1), ("l", -1)):
-    parts.append(made(f"block_{s}", "armor", **NEON, print_orientation="+z", color=P.GREEN, label="front corner block, sacrificial"))
+    parts.append(made(f"block_{s}", "armor", **INFILL, print_orientation="+z", color=P.GREEN, label="front corner block, sacrificial"))
     parts.append(made(f"fork_{s}", "wedge", **STEEL, process="laser", color=P.STEEL, label="2 mm steel fork with a barb"))
     connections.append({"a": f"fork_{s}", "b": f"block_{s}", "method": "interlock", "mechanical_key": True,
                         "reason": "the fork's 7 mm tall hook sits behind the block's front skin, whose slot is only as tall as the neck: it cannot pull out forward"})
     connections.append({"a": f"fork_{s}", "b": "tub", "method": "interlock", "mechanical_key": True,
                         "reason": "the tub's floor tongue closes the hook pocket from below, so the hook cannot drop out while the block is screwed on"})
     for i, x in enumerate(P.BLOCK_SCREWS):
-        screw(f"scr_block_{s}{i}", "M2", P.BLOCK_SCREW_L, [sx * x, P.BLOCK_SCREW_Y, P.BELLY_Z], UP, ["tub"], f"block_{s}",
-              P.TONGUE_T, "hex1.3", P.M2_TAP)
+        screw(f"scr_block_{s}{i}", "M2.5", P.BLOCK_SCREW_L, [sx * x, P.BLOCK_SCREW_Y, P.BELLY_Z], UP, ["tub"], f"block_{s}",
+              P.TONGUE_T, "hex1.5", P.M25_TAP)
     for e, y in (("f", P.AXLE_F), ("b", P.AXLE_R)):
         w, h, m = f"wheel_{s}{e}", f"hub_{s}{e}", f"motor_{s}{e}"
         at = [sx * P.WHEEL_X, y, P.AXLE_Z]
@@ -127,9 +128,9 @@ parts += [
          label="POWER ON/OFF", off_dir=[0, 1, 0], retained="screws"),
 ]
 for i, sy in enumerate((1, -1)):
-    insert(f"ins_switch_{i}", "side_block", [P.SW_X, P.SW_Y + sy * P.SW_HOLE, P.SW_SEAT + P.INSERT_L / 2 + 0.1])
-    screw(f"scr_switch_{i}", "M2", P.HINGE_SCREW_L, [P.SW_X, P.SW_Y + sy * P.SW_HOLE, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"],
-          f"ins_switch_{i}", P.SW_FLANGE_T, "hex1.3")
+    screw(f"scr_switch_{i}", "M2", P.SWITCH_SCREW_L, [P.SW_X, P.SW_Y + sy * P.SW_HOLE, P.SW_SEAT - P.SW_FLANGE_T], UP, ["switch"],
+          "side_block", P.SW_FLANGE_T, "hex1.3", P.M2_TAP)
+    fasteners[-1]["reason"] = "the screws pull the switch flange flat onto its seat; the pocket round the case is clearance only"
 
 connections += [
     {"a": "servo", "b": "tub", "method": "interlock", "mechanical_key": True,
@@ -169,14 +170,15 @@ LOW, REAR_LANE = P.DECK_Z + 3.0, P.SERVO_Y - P.SERVO_L / 2 - 4.0       # wire la
 LEFT = P.SERVO_X - P.SERVO_H / 2 - 3.0                                 # lane under the ESC, left of the servo
 MID = P.MOTOR_BACK - 3.0                                               # beside the motor terminals
 FRONT_LANE = P.AXLE_F - P.MOTOR_H / 2                                     # lane in front of the servo
+OVER = P.LID_Z0 - 2.2                                                  # over the front motor wall
 behind = [[MID, REAR_LANE, LOW], [-MID, REAR_LANE, LOW]]
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[P.BAT_X, P.BAT_Y, P.BAT_TOP + 1.4], *behind, [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[P.BAT_X, P.BAT_Y, P.BAT_TOP + 1.4], [P.BAT_X - P.BAT_W / 4, P.BAT_Y0 - 3.0, P.BAT_Z], *behind, [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
 wire("w_m_lf", "rx_esc.m1", "motor_lf.terminals", "motor", 26)
-wire("w_m_lb", "rx_esc.m1", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, LOW], [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
+wire("w_m_lb", "rx_esc.m1", "motor_lb.terminals", "motor", 26, [[LEFT, FRONT_LANE, OVER], [LEFT, P.ESC_Y, LOW], [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
 wire("w_m_rf", "rx_esc.m2", "motor_rf.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, LOW], [LEFT, FRONT_LANE, LOW], [MID, FRONT_LANE + 1.0, LOW]])
 wire("w_m_rb", "rx_esc.m2", "motor_rb.terminals", "motor", 26, [[LEFT, P.SERVO_Y - P.SERVO_W, LOW], behind[1], behind[0]])
-wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[P.ESC_X, P.ESC_Y, LOW], [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
+wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[LEFT, FRONT_LANE, LOW], [LEFT, P.ESC_Y, LOW], [LEFT, P.SERVO_Y - P.SERVO_W, LOW]])
 
 spec = {
     "name": "Baby Boomer", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",

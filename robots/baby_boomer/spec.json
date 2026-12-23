@@ -311,9 +311,9 @@
      0.0
     ],
     "pivot": [
-     5.35,
+     5.53,
      -2.0,
-     10.3
+     10.55
     ],
     "min": 0.0,
     "max": 80.0,
@@ -364,7 +364,7 @@
    "at": [
     5.2,
     -20.45,
-    18.1
+    18.3
    ],
    "rot": [
     0.0,
@@ -380,7 +380,7 @@
    "at": [
     5.2,
     -10.95,
-    18.1
+    18.3
    ],
    "rot": [
     0.0,
@@ -398,7 +398,7 @@
    "at": [
     -5.2,
     -20.45,
-    18.1
+    18.3
    ],
    "rot": [
     0.0,
@@ -414,7 +414,7 @@
    "at": [
     -5.2,
     -10.95,
-    18.1
+    18.3
    ],
    "rot": [
     0.0,
@@ -458,7 +458,7 @@
    ],
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.6,
    "print_orientation": "+z",
    "color": "#35d63a",
    "label": "front corner block, sacrificial",
@@ -572,7 +572,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    22.8,
+    22.62,
     23.6,
     11.3
    ],
@@ -662,7 +662,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    22.8,
+    22.62,
     -29.8,
     11.3
    ],
@@ -690,7 +690,7 @@
    ],
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 1.0,
+   "solid_fraction": 0.6,
    "print_orientation": "+z",
    "color": "#35d63a",
    "label": "front corner block, sacrificial",
@@ -804,7 +804,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -22.8,
+    -22.62,
     23.6,
     11.3
    ],
@@ -894,7 +894,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -22.8,
+    -22.62,
     -29.8,
     11.3
    ],
@@ -912,9 +912,9 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    -6.2,
+    -6.02,
     -7.5,
-    10.3
+    10.55
    ],
    "rot": [
     90.0,
@@ -929,9 +929,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    19.8,
+    20.96,
     -3.1,
-    9.3
+    9.55
    ],
    "rot": [
     0.0,
@@ -946,7 +946,7 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -26.05,
+    -25.87,
     3.6,
     14.8
    ],
@@ -1090,7 +1090,7 @@
   },
   {
    "id": "scr_hinge_rb",
-   "designation": "M2x4",
+   "designation": "M2x3",
    "material": "steel",
    "at": [
     5.2,
@@ -1114,7 +1114,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 3.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1124,7 +1124,7 @@
   },
   {
    "id": "scr_hinge_rf",
-   "designation": "M2x4",
+   "designation": "M2x3",
    "material": "steel",
    "at": [
     5.2,
@@ -1148,7 +1148,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 3.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1230,7 +1230,7 @@
   },
   {
    "id": "scr_hinge_lb",
-   "designation": "M2x4",
+   "designation": "M2x3",
    "material": "steel",
    "at": [
     -5.2,
@@ -1254,7 +1254,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 3.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1264,7 +1264,7 @@
   },
   {
    "id": "scr_hinge_lf",
-   "designation": "M2x4",
+   "designation": "M2x3",
    "material": "steel",
    "at": [
     -5.2,
@@ -1288,7 +1288,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 3.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1332,11 +1332,11 @@
   },
   {
    "id": "scr_block_r0",
-   "designation": "M2x8",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     17.2,
-    38.8,
+    39.2,
     2.4
    ],
    "dir": [
@@ -1348,31 +1348,31 @@
     "tub"
    ],
    "threads_into": "block_r",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 2.4,
-    "pilot_d": 1.6
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
   },
   {
    "id": "scr_block_r1",
-   "designation": "M2x8",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     25.4,
-    38.8,
+    39.2,
     2.4
    ],
    "dir": [
@@ -1384,31 +1384,31 @@
     "tub"
    ],
    "threads_into": "block_r",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 2.4,
-    "pilot_d": 1.6
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
   },
   {
    "id": "scr_block_l0",
-   "designation": "M2x8",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     -17.2,
-    38.8,
+    39.2,
     2.4
    ],
    "dir": [
@@ -1420,31 +1420,31 @@
     "tub"
    ],
    "threads_into": "block_l",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 2.4,
-    "pilot_d": 1.6
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
   },
   {
    "id": "scr_block_l1",
-   "designation": "M2x8",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     -25.4,
-    38.8,
+    39.2,
     2.4
    ],
    "dir": [
@@ -1456,21 +1456,21 @@
     "tub"
    ],
    "threads_into": "block_l",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 2.4,
-    "pilot_d": 1.6
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2.5 diameters"
   },
@@ -1561,22 +1561,22 @@
    "slack_mm": 8.0,
    "via": [
     [
-     19.8,
+     20.96,
      -3.1,
-     15.7
+     15.95
     ],
     [
-     7.05,
+     6.87,
      -27.5,
      7.2
     ],
     [
-     -7.05,
+     -6.87,
      -27.5,
      7.2
     ],
     [
-     -20.55,
+     -20.37,
      -19.5,
      7.2
     ]
@@ -1599,12 +1599,12 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -26.05,
+     -25.87,
      3.6,
      7.2
     ],
     [
-     -20.55,
+     -20.37,
      -19.5,
      7.2
     ]
@@ -1619,17 +1619,17 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -26.05,
+     -25.87,
      3.6,
      7.2
     ],
     [
-     -20.55,
+     -20.37,
      17.6,
      7.2
     ],
     [
-     7.05,
+     6.87,
      18.6,
      7.2
     ]
@@ -1644,17 +1644,17 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -20.55,
+     -20.37,
      -19.5,
      7.2
     ],
     [
-     -7.05,
+     -6.87,
      -27.5,
      7.2
     ],
     [
-     7.05,
+     6.87,
      -27.5,
      7.2
     ]
@@ -1669,12 +1669,12 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -26.05,
+     -25.87,
      3.6,
      7.2
     ],
     [
-     -20.55,
+     -20.37,
      -19.5,
      7.2
     ]
