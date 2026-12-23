@@ -35,8 +35,13 @@ def child(pid, kind, part, material, process, color, x, **kw):
 
 
 def parts():
-    nylon = dict(material="nylon", process="fdm", color=BLACK)
-    abs_ = dict(material="abs", process="fdm", color=BLACK)
+    # stressed roots are modelled round or chamfered: pod pockets, fork roots, the uprights' feet
+    sharp = "sharp_corners_ok"
+    nylon = {"material": "nylon", "process": "fdm", "color": BLACK,
+             sharp: "tough FDM nylon that yields before it cracks; the corners left square are screw boss and rib joints off the load path"}
+    abs_ = {"material": "abs", "process": "fdm", "color": BLACK,
+            sharp: "the corners left square are slot, boss and cradle joints that carry no weapon load: the uprights' screws clamp "
+                   "onto rounded pads and the pod pockets have 1.2 mm radii"}
     axle_yz = (V.WPN_Y, V.WPN_Z)
     out = [
         made("tub", "structure", "tub", print_orientation="+z", **abs_,
@@ -52,28 +57,29 @@ def parts():
         made("weapon", "weapon", "disc", "steel", "waterjet", STEEL, pos=(V.DISC_X, *axle_yz),
              secondary_ops=["drilled"], min_web_mm=1.8,
              min_web_reason="BE1806 bell pattern: four M2 on 9 mm around the 2 mm shaft",
-             weapon={"kind": "disc", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "weapon_motor",
+             weapon={"kind": "disc", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "weapon_motor_stator",
                      "locking_bar": "lock_pin"},
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": at(V.DISC_X, *axle_yz), "min": 0, "max": 360, "default": 0},
              rotates_with="weapon"),
-        {"id": "weapon_motor", "kind": "weapon_motor", "catalog": "bbb_be1806_2300kv__fixed", "at": at(V.WM_X, *axle_yz),
-         "rot": [180, 0, 180], "stator_face": "+x", "exposed": True,
+        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "bbb_be1806_2300kv__fixed", "at": at(V.WM_X, *axle_yz),
+         "rot": [180, 0, 180], "stator_face": "-x", "exposed": True,
          "exposed_reason": "as on the real robot: the BE1806 sits in the open slot between the two uprights"},
-        {"id": "weapon_bell", "kind": "other", "catalog": "bbb_be1806_2300kv__bell", "parent": "weapon", "rotates_with": "weapon",
+        {"id": "weapon_motor_can", "kind": "other", "catalog": "bbb_be1806_2300kv__bell", "parent": "weapon", "rotates_with": "weapon",
          "at": [round(V.WM_X - V.DISC_X, 4), 0, 0], "rot": [180, 0, 180], "role": "rotor", "exposed": True,
          "exposed_reason": "outrunner bell carrying the hook plate"},
         {"id": "motor_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "BE1806 2 mm rotor shaft",
          "color": GREY, "shape": {"type": "cylinder", "radius": 1.0, "height": MSH[1] - MSH[0]}, "parent": "weapon",
-         "rotates_with": "weapon", "shaft_of": "weapon_bell", "at": [round(sum(MSH) / 2 - V.DISC_X, 4), 0, 0], "rot": [0, 90, 0]},
+         "rotates_with": "weapon", "shaft_of": "weapon_motor_can", "at": [round(sum(MSH) / 2 - V.DISC_X, 4), 0, 0], "rot": [0, 90, 0]},
         child("weapon_axle", "shaft", "axle", "steel", "turned", GREY, V.AXLE_FL_X, secondary_ops=["drilled"],
               label="Turned flange + 5 mm journal, M5 end thread"),
         {"id": "axle_nut", "kind": "nut", "catalog": "nut_m5_nyloc", "parent": "weapon", "rotates_with": "weapon", "rot": [0, 90, 0],
-         "at": [round(V.BEAR_X0 - V.NUT_T / 2 - V.DISC_X, 4), 0, 0], "label": "M5 nyloc nut"},
-        made("weapon_bearing", "bearing", "bearing", "steel", "cots", GREY, pos=(V.BEAR_X0 + V.BEAR["w"] / 2, *axle_yz),
-             designation=V.BEAR["code"], stock="MR85ZZ 5 x 8 x 2.5", rotates_with="fixed"),
+         "at": [round(V.BEAR_X0 - V.SHIM_T - V.NUT_T / 2 - V.DISC_X, 4), 0, 0], "label": "M5 nyloc nut"},
+        child("shim", "other", "shim", "steel", "laser", GREY, V.BEAR_X0 - V.SHIM_T, label="5 x 6 x 0.5 shim washer, cut from 0.5 mm sheet"),
+        made("weapon_bearing", "bearing", "bearing", "steel", "cots", GREY, pos=(V.BEAR_X0, *axle_yz),
+             designation=V.BEAR["code"], stock="MF85ZZ 5 x 8 x 2.5, 9.2 flange", rotates_with="fixed"),
         {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "color": RED, "tethered": True,
-         "stock": "3 mm steel dowel", "shape": {"type": "cylinder", "radius": 1.5, "height": 14.0}, "rot": [0, 90, 0],
-         "at": at(-14.0, V.WPN_Y + V.PIN_AT[0], V.WPN_Z + V.PIN_AT[1])},
+         "stock": "3 mm steel dowel", "shape": {"type": "cylinder", "radius": 1.5, "height": V.PIN_X[1] - V.PIN_X[0]}, "rot": [0, 90, 0],
+         "at": at(sum(V.PIN_X) / 2, V.WPN_Y + V.PIN_AT[0], V.WPN_Z + V.PIN_AT[1])},
     ]
     for side, s in (("r", 1), ("l", -1)):
         out += [
@@ -93,12 +99,12 @@ def parts():
     return out
 
 
-MSH = (V.AXLE_FL_X - 1.9, V.STATOR_X - 1.0)
+MSH = (V.AXLE_FL_X - 1.9, V.SLOT_X - 1.0)
 RX = (-32.6, 36.6, V.FLOOR_T + 1.45)
 WESC = (30.0, 36.0, V.FLOOR_T + 2.1)
 
 
-TOOL = {("button", "M2"): "hex1.3", ("csk", "M2"): "hex1.3", ("cap", "M2"): "hex1.5", ("button", "M3"): "hex2", ("cap", "M1.6"): "hex1.5"}
+TOOL = {("button", "M2"): "hex1.3", ("csk", "M2"): "hex1.3", ("cap", "M2"): "hex1.5", ("button", "M3"): "hex2"}
 
 
 def screw(fid, key, pos, d, through, into, reason, **kw):
@@ -124,16 +130,12 @@ def fasteners():
             f.append(screw(f"fs_fork_{side}{i}", "fork", (s * x, V.Y_NOSE - V.FORK_TAB_T - V.WALL, V.FORK_BOLT_Z), [0, 1, 0],
                            ["tub", f"fork_{side}"], f"nut_fork_{side}{i}",
                            "fork bolt from inside the pod with the nut on the nose, as in the photos"))
-        for i, k in enumerate((-1, 1)):
-            f.append(screw(f"fs_drive_{side}{i}", "drive", (s * V.WELL_X, V.AXLE_Y + k * V.MOTOR_SCREW_Y, V.AXLE_Z), [-s, 0, 0], ["tub"],
-                           f"drive_{side}", "gearbox face screws, reached with the wheel off", access_before=[f"wheel_{side}"]))
     for i, (dy, dz) in enumerate(V.STATOR_HOLES):
         f.append(screw(f"fs_stator_{i}", "stator", (V.SLOT_X + V.UP_T - V.SCREWS["stator"]["cbore"], V.WPN_Y + dy, V.WPN_Z + dz), [-1, 0, 0],
-                       ["lid_r"], "weapon_motor", "BE1806 base screws on its 12/16 mm pattern"))
-    for i in range(4):
-        y, z = V.polar(V.BELL_PCD_R, 45 + 90 * i)
+                       ["lid_r"], "weapon_motor_stator", "BE1806 base screws on its 12/16 mm pattern"))
+    for i, (y, z) in enumerate(V.HUB_SCREWS):
         f.append(screw(f"fs_hub_{i}", "hub", (V.AXLE_FL_X - V.AXLE_FL_T, V.WPN_Y + y, V.WPN_Z + z), [1, 0, 0], ["weapon_axle", "weapon"],
-                       "weapon_bell", "clamps axle flange and hook plate on the bell's M2 taps; driven before the left lid goes on",
+                       "weapon_motor_can", "clamps axle flange and hook plate on the bell's M2 taps; driven before the left lid goes on",
                        access_before=["weapon_bearing", "lid_l", "axle_nut"]))
     return f
 
@@ -153,18 +155,20 @@ def con(a, b, method, reason, **kw):
 
 def connections():
     c = [
-        con("weapon_motor", "lid_r", "screw", "four M2 screws clamp the BE1806 base on the right upright"),
-        con("weapon", "weapon_bell", "screw", "four M2 screws through axle flange and plate into the bell"),
+        con("weapon_motor_stator", "lid_r", "screw", "four M2 screws clamp the BE1806 base on the right upright"),
+        con("weapon", "weapon_motor_can", "screw", "four M2 screws through axle flange and plate into the bell"),
         con("weapon_axle", "weapon", "screw", "axle flange bolted flat on the plate, carries the bearing-side load"),
-        con("motor_shaft", "weapon_bell", "press_fit", "the motor's own rotor shaft, pressed in the bell at the factory",
+        con("motor_shaft", "weapon_motor_can", "press_fit", "the motor's own rotor shaft, pressed in the bell at the factory",
             interference_mm=0.05, mechanical_key=True),
         con("motor_shaft", "weapon_axle", "press_fit", "shaft end pilots the axle flange so the plate runs true", interference_mm=0.05,
             mechanical_key=True),
-        con("weapon_axle", "weapon_bearing", "shaft", "5 mm journal runs in the MR85ZZ inner race: second support of the weapon"),
-        con("weapon_bearing", "lid_l", "press_fit", "MR85ZZ pressed in the left upright from outside against a shoulder",
+        con("weapon_axle", "weapon_bearing", "shaft", "5 mm journal runs in the MF85ZZ inner race: second support of the weapon"),
+        con("weapon_bearing", "lid_l", "press_fit", "MF85ZZ pressed in the left upright from outside, its flange seats on the outer face",
             interference_mm=0.05, mechanical_key=True),
         con("axle_nut", "weapon_axle", "press_fit", "M5 thread on the axle end; the nyloc collar grips it and pulls the inner race against the axle shoulder",
             interference_mm=0.05, mechanical_key=True),
+        con("shim", "weapon_axle", "press_fit", "shim washer clamped between the inner race and the M5 nut on the journal", interference_mm=0.02,
+            mechanical_key=True),
         con("lock_pin", "lid_l", "pin", "3 mm pin through the left upright into a window of the plate, tethered, removed to fight"),
         con("battery", "tub", "interlock", "pack sits in the centre bay between front, rear and end walls, clamp plate on top"),
         con("battery_clamp", "lid_r", "interlock", "clamp plate is trapped between the pack and the two bolted lids"),
@@ -175,7 +179,7 @@ def connections():
     for side in "rl":
         c += [con(f"lid_{side}", "tub", "screw", "two washer screws on top, two countersunk screws through the skirt"),
               con(f"fork_{side}", "tub", "screw", "two M3 bolts through the tab, the tab let into the nose"),
-              con(f"drive_{side}", "tub", "screw", "two M1.6 face screws, gearbox held in the cradle ribs"),
+              con(f"drive_{side}", "tub", "interlock", "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"),
               con(f"wheel_{side}", f"drive_{side}", "press_fit", "TPU bore printed undersize and pushed on the 3 mm gearbox D-shaft", interference_mm=0.05,
                   mechanical_key=True)]
     return c
@@ -184,24 +188,24 @@ def connections():
 def wires():
     """Every lead with its route. They cross between the pods in the gap between the pack and the bay's front wall,
     stacked in height: pack lead, ESC supply, right drive lead, throttle signal."""
-    gap = V.BAY_Y1 - V.WALL - 1.1               # y of that gap
+    gap = V.BAY_Y1 - V.WALL - 1.55              # y of that gap
     over = 18.0                                 # x where a lead leaves the gap into a pod
     slot = V.SLOT_X + V.UP_T / 2
 
     def w(wid, a, b, awg, kind, via, **kw):
         return {"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, "via": [at(*v) for v in via], **kw}
     return [
-        w("w_bat_sw", "battery.jst_rcy", "switch.in", 20, "power", [(-5, gap, 7.2), (-over, gap, 7.4), (-22, 23.5, 9.0)]),
-        w("w_sw_rx", "switch.out", "rx.bat", 24, "power", [(-27.5, 29, 8.0), (-28, 23.5, 6.0)]),
+        w("w_bat_sw", "battery.jst_rcy", "switch.in", 20, "power", [(-5, gap, 7.2), (-over, gap, 7.4), (-22, 23.5, 9.0)], connector="2 mm bullet"),
+        w("w_sw_rx", "switch.out", "rx.bat", 24, "power", [(-27.5, 29, 8.0), (-28, 23.5, 6.0)], connector="2 mm bullet"),
         w("w_sw_wesc", "switch.out", "wesc.bat", 20, "power",
-          [(-21.5, 27, 8.8), (-over, gap, 9.6), (over, gap, 9.6), (24, 21.5, 8.5), (32, 21.8, 6.0)]),
-        w("w_rx_l", "rx.m2", "drive_l.terminals", 26, "motor", [(-35, 19.9, 5.5), (-26, 19.9, 8.0), (-21.4, 17.5, 10.5)]),
+          [(-21.5, 27, 8.8), (-over, gap, 9.6), (over, gap, 9.6), (24, 21.5, 8.5), (32, 21.8, 6.0)], connector="2 mm bullet"),
+        w("w_rx_l", "rx.m2", "drive_l.terminals", 26, "motor", [(-35, 19.9, 5.5), (-26, 19.9, 8.0), (-21.4, 17.5, 10.5)], connector="2 mm bullet"),
         w("w_rx_r", "rx.m1", "drive_r.terminals", 26, "motor",
-          [(-38.0, 49, 5.8), (-35, 26, 6.2), (-over - 2, gap, 11.2), (over, gap, 11.2), (21.4, 17.5, 11.2)]),
+          [(-38.0, 49, 5.8), (-35, 26, 6.2), (-over - 2, gap, 11.2), (over, gap, 11.2), (21.4, 17.5, 11.2)], connector="2 mm bullet"),
         w("w_rx_wesc", "rx.wpn", "wesc.rx", 30, "signal",
           [(-26.5, 49, 5.4), (-26.5, 25, 5.6), (-over - 2, gap + 0.4, 5.8), (over, gap + 0.4, 5.8), (25, 22.5, 5.0)]),
-        w("w_wesc_wm", "wesc.motor", "weapon_motor.phases", 20, "motor",
-          [(29, 49.0, 6.0), (24, 42, 9.5), (slot + 4.5, 33.6, 16.5), (slot, 33.6, 20.0), (slot - 2.6, 32.6, 24.5)], external=True,
+        w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", 20, "motor",
+          [(29, 49.0, 6.0), (24, 42, 9.5), (slot + 4.5, 33.6, 16.5), (slot, 33.6, 20.0), (slot - 2.6, 32.6, 24.5)], external=True, connector="2 mm bullet",
           exposed_reason="the motor stands in the open slot as on the real robot; only the last 12 mm shows, between the motor's own lead "
                          "exit and the port through the right upright, tucked behind the bell and tied at the port",
           rotor_ok="the exposed part runs along the upright's face outboard of the bell's open end, in the motor's own lead position"),
@@ -220,6 +224,11 @@ def build():
         "parts": parts() + nuts(), "fasteners": fasteners() + sw, "wires": wires(), "connections": connections(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rx"},
         "allow_overlap": OVERLAP,
+        # the weapon and both uprights are built up on the bench and lift out as one unit; so does each motor with its wheel
+        "modules": [{"id": "weapon_module", "root": "lid_r", "parts": MODULE, "note": "two uprights with the weapon between them"}]
+        + [{"id": f"drive_unit_{k}", "root": f"drive_{k}", "parts": [f"wheel_{k}"], "note": "gearmotor with its wheel pushed on"} for k in "rl"],
+        "teardown": [{"parts": ["lid_l", "weapon"], "dir": [0, 0, 1], "reason": "lifts out of the slot once the lid and skirt screws are out"}]
+        + [{"parts": [f"drive_{k}", f"wheel_{k}"], "dir": [0, 0, 1], "reason": "drops in from the top, shaft in the open slot"} for k in "rl"],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
         "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True} for p in photos],
@@ -231,10 +240,12 @@ def overlap(a, b, depth, reason):
 
 
 # The padded sweep grid cannot resolve fits under about 1 mm. The real gaps are measured by the exact interference group.
+MODULE = ["lid_l", "weapon", "weapon_motor_stator", "weapon_bearing", "switch"]
+
 OVERLAP = [
     overlap("weapon_axle", "weapon_bearing", 1.2, "the 5 mm journal runs in the 5 mm bearing bore: a running fit, no solid overlap"),
     overlap("weapon_axle", "lid_l", 1.2, "the axle shoulder turns in the upright's 7.4 mm bore with 0.6 mm radial gap"),
-] + [overlap(f"fs_hub_{i}", "weapon_motor", 1.0, "the screw tip ends inside the bell cap, 0.3 mm ahead of the stator, as on the real "
+] + [overlap(f"fs_hub_{i}", "weapon_motor_stator", 1.0, "the screw tip ends inside the bell cap, 0.3 mm ahead of the stator, as on the real "
              "motor with its specified screw length") for i in range(4)]
 
 if __name__ == "__main__":

@@ -11,9 +11,8 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, GeomType, Plane, Polygon, Pos, Rectangle, Rot,
-                       SlotCenterToCenter, Vector, extrude, fillet, make_face, mirror, Polyline, Spline, Line,
-                       ThreePointArc)
+from build123d import (Box, Circle, Cone, Cylinder, GeomType, Line, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot, Spline,
+                       ThreePointArc, Vector, extrude, fillet, make_face, mirror)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from robot.cad import fastener_catalog as FC  # noqa: E402
@@ -21,71 +20,131 @@ from robot.cad.holes import hole_plan  # noqa: E402
 
 # ---------------------------------------------------------------- masters
 CLEAR = 0.25            # printed fit, per side
+SNUG = 0.15             # printed locating fit, per side
 WALL = 1.5              # tub wall
 FLOOR_T = 1.2
 LID_T = 1.6
+FIL = 1.2               # inside corners
 ZT = 15.4               # top of the tub walls = underside of the lids
 Y_REAR = -0.5
 Y_NOSE = 57.6           # face the forks bolt to
 SLOT_X = 12.7           # half width of the weapon slot
-BAY_Y1 = 23.0           # front of the centre battery bay
+SLOT_Y1 = 54.4          # front end of the slot's recessed walls
+BAY_Y1 = 23.8           # front of the centre battery bay
 
-# drive
+# drive: N10 gearmotor 12 x 10 x 22.5, dropped in from the top with its wheel on
 AXLE_Y, AXLE_Z = 11.1, 10.1
 WHEEL_R, WHEEL_W = 14.6, 9.0
 WHEEL_X = 56.0
-MOTOR_FACE_X = 47.0     # gearbox plate against the tub side wall
-MOTOR_X = MOTOR_FACE_X - 11.25
-MOTOR_SCREW_Y = 4.5
+WELL_X = 48.6           # tub side wall, outer face
+WELL_Y = 28.2           # rear face of the corner block
+N10_L, N10_W, N10_H = 22.5, 12.0, 10.0
+N10_BOSS_R, N10_SHAFT_R, N10_FLAT = 2.0, 1.5, 1.0
+MOTOR_FACE_X = 47.0
+MOTOR_X = MOTOR_FACE_X - N10_L / 2
 FLOOR_Z = AXLE_Z - WHEEL_R
+CRADLE_T = 1.4          # cradle rib thickness
+STOP_Y, STOP_W = 5.8, 3.0   # end stops either side of the solder tabs
 
 # weapon (BE1806 along x, stator on the right upright)
 WPN_Y, WPN_Z = 45.0, 29.6
+GAP_WPN = 1.0           # static to spinning
 UP_T = 3.5              # upright thickness, right (motor)
 UP_TL = 4.5             # upright thickness, left (bearing)
-STATOR_X = SLOT_X       # motor base on the upright's slot face
-WM_X = STATOR_X - 9.25  # catalog motor centre
-BELL_X = WM_X - 9.25    # bell top face
+MOTOR_L, BASE_HUB_R = 18.5, 2.9
+WM_X = SLOT_X - MOTOR_L / 2    # motor base on the upright's slot face
+BELL_X = WM_X - MOTOR_L / 2    # bell top face
 DISC_T = 3.0
 DISC_X = BELL_X - DISC_T / 2
 AXLE_FL_T, AXLE_FL_R = 1.4, 6.8
-AXLE_SHOULDER_R = 3.1   # carries the bearing inner race
+AXLE_R = 2.5
+AXLE_SHOULDER_R = 2.95  # carries the bearing inner race
 AXLE_NECK_R = 2.65      # undercut beside the hub screw heads
 AXLE_FL_X = BELL_X - DISC_T
-AXLE_R = 2.5
 MOTOR_SHAFT_R, MOTOR_SHAFT_IN = 1.0, 2.0   # the BE1806 shaft end pilots the axle
-BEAR = dict(code="MR85ZZ", ri=2.5, ro=4.0, w=2.5)
-BEAR_PROUD = 0.5        # inner race stands proud of the upright so the turning nut clears it
-BEAR_X0 = -SLOT_X - UP_TL - BEAR_PROUD   # outboard face of the bearing
+BEAR = dict(code="MF85ZZ", ri=2.5, ro=4.0, w=2.5, flange_r=4.6, flange_t=0.6)   # flange on the upright's outer face
+BEAR_X0 = -SLOT_X - UP_TL - BEAR["flange_t"]   # outboard face
+SHIM_T, SHIM_R = 0.5, 3.0      # M5 shim: keeps the turning nut off the static flange and upright
 NUT_T = 5.0             # M5 nyloc, DIN 985
-AXLE_END_X = BEAR_X0 - NUT_T - 0.8
+AXLE_END_X = BEAR_X0 - SHIM_T - NUT_T - 0.8
 BELL_PCD_R = 4.5
 STATOR_HOLES = ((6.0, 0.0), (-6.0, 0.0), (0.0, 8.0), (0.0, -8.0))  # (y, z) about the axle
 
-# lid
+# lids
 LID_SCREWS = ((45.0, 50.2), (21.4, 1.9))
+LID_BOSS_R, LID_BOSS_FRONT_R, LID_WASHER_R = 3.0, 2.8, 3.6
 SKIRT_SCREWS = ((29.0, 5.0), (48.5, 5.0))      # (y, z), through the upright's skirt into the tub's slot wall
 SKIRT_BOSS_R, SKIRT_BOSS_L = 2.5, 6.6
 SKIRT_Z0 = 1.8
+RIB_Y, RIB_ANGLE, RIB_L, RIB_H, RIB_T = 47.6, -84.0, 24.5, 5.5, 2.0   # gusset, upright to the front lid screw
+FOOT = 2.2                                                             # foot fillet along the upright
+PORT_YZ = ((29.8, 21.4), (33.4, 24.4), (37.0, 22.6), (37.6, 19.2), (36.6, ZT - 1), (30.6, ZT - 1))   # phase leads
+PORT_L, PORT_FIL = 4.5, 1.0
+SWITCH_AT = (24.6, 28.7)
+SWITCH_PITCH, SWITCH_BODY, SWITCH_BOSS_R, SWITCH_BOSS_H = 15.0, (6.2, 11.0), 2.2, 6.2
 
 # outer corner block + wheel guard
 GUARD_X = (69.2, 71.2)
-WELL_X = 48.6
-WELL_Y = 28.2
-HOLLOW_H = 8.0          # straight part of the corner block's cavity, a 45 deg tent above it
+GUARD_YZ = ((0.0, 11.0), (2.0, 4.6), (9.0, 1.4), (15.0, 0.0), (WELL_Y + 1, 0.0), (WELL_Y + 1, ZT), (0.0, ZT))   # traced
+GUARD_TAIL_R = 3.5
+CORNER_NOSE_X, CORNER_SIDE_Y = 52.0, 32.0       # ends of the slanted face
+CORNER = ((WELL_X, WELL_Y), (GUARD_X[1], WELL_Y), (GUARD_X[1], CORNER_SIDE_Y), (CORNER_NOSE_X, Y_NOSE), (WELL_X - 3, Y_NOSE))
+HOLLOW = ((WELL_X + 0.6, WELL_Y + WALL), (69.6, WELL_Y + WALL), (69.6, 31.4), (54.2, 52.0), (WELL_X + 0.6, 52.0))   # 1.6 mm walls
+HOLLOW_H, HOLLOW_FIL, TENT_H = 8.0, 0.5, 4.6     # straight part of the cavity, a 45 deg tent above it
+PORTHOLE_R, PORTHOLE_Z = 3.8, 7.0
 
 # fork
 FORK_X = 29.7
 FORK_T = 5.0
-FORK_BOLTS = (FORK_X - 7.8, FORK_X + 7.8)
+FORK_ROOT_R = 1.5
+FORK_BOLTS = (FORK_X - 7.5, FORK_X + 7.5)
 FORK_BOLT_Z = 10.4
 FORK_TAB_T = 2.5
 FORK_TAB_X = (14.6, 45.0)
 TIP_Y = 95.0
+FORK_LIP_Z = FLOOR_Z + 0.3
+# prong side view (y, z)
+PRONG = ((Y_NOSE - 1, ZT), (Y_NOSE + 2, ZT), (TIP_Y - 1.0, FORK_LIP_Z + 3), (TIP_Y, FORK_LIP_Z + 1.0), (TIP_Y, FORK_LIP_Z),
+         (TIP_Y - 5.0, FORK_LIP_Z), (Y_NOSE - 1, 0))
 
 BATTERY = (36.0, 18.0, 11.0)
 BATTERY_AT = (0.0, Y_REAR + WALL + 0.2 + BATTERY[1] / 2, FLOOR_T + 5.6)
+PACK_STOPS_X, PACK_STOP_T, PACK_STOP_Z = (6.0, 12.0, 17.4), 1.2, 5.0    # low ribs, the leads pass over them
+PACK_END_L = 4.0
+CLAMP_X, CLAMP_T, CLAMP_RIB_T = 17.6, 1.3, 1.2
 
+# upright outline (y, z), traced from the photos
+HORN_HEEL_Y = 7.6
+HORN = dict(back=(7.7, 26.0), belly=(5.6, 32.6), tip=(1.6, 37.6), tip2=(3.2, 38.5), neck=(12.6, 33.6), saddle=(18.6, 24.4))
+HORN_TANGENTS = (((0, 1), (-0.65, 0.76)), ((1, -0.18), (0.42, -0.9)))
+UPRIGHT_R, UPRIGHT_ARC = 12.5, (125.0, 50.0, -20.0)
+SKIRT_FRONT = ((54.1, 16.0), (52.8, SKIRT_Z0 + 5.0), (49.0, SKIRT_Z0))
+SKIRT_REAR = ((26.4, SKIRT_Z0), (BAY_Y1 + CLEAR, 8.0))
+LID_PLAN = ((SLOT_X, Y_REAR), (WELL_X - 0.2, Y_REAR), (WELL_X - 0.2, 17.0), (46.2, 24.0), (46.2, 46.0), (48.0, 48.5),
+            (48.0, 54.0), (SLOT_X, 54.0))
+
+# hook plate: one half, counter-clockwise, (radius, angle), traced from the photos
+CLAW_BACK = ((18.6, -58), (19.6, -30), (20.6, -8), (21.4, 6), (22.3, 17))
+CLAW_1 = ((22.3, 17), (22.4, 20.5))
+CLAW_GAP = ((22.4, 20.5), (16.8, 26), (15.6, 40), (17.4, 54), (22.5, 60))
+CLAW_GAP_DIR = (215, 72)
+CLAW_2 = ((22.5, 60), (22.4, 65.5))
+CLAW_TAIL = ((22.4, 65.5), (18.0, 82), (17.4, 100), (18.6, 122))
+CLAW_TAIL_DIR = (200, 208)
+DISC_BORE_R = 1.3
+WINDOW_R = (9.4, 14.6)                          # lightening windows
+WINDOWS = ((78.0, 104.0), (116.0, 152.0))
+WINDOW_FILLET = 1.7
+PIN_R = 1.5
+# the locking pin sits in the corner of the front lower window, 0.15 off its rounded corner: (y, z) about the axle
+_PIN_RAD = WINDOW_R[1] - WINDOW_FILLET
+PIN_AT = tuple(_PIN_RAD * f(math.radians(WINDOWS[1][0] + 180.0) + math.asin(WINDOW_FILLET / _PIN_RAD)) for f in (math.cos, math.sin))
+PIN_X = (-21.0, -7.0)
+
+# wheel
+RIBS, RIB_CUT = 36, (1.0, 1.2)
+SPOKE_R, SPOKES, SPOKE_HOLE_R = 8.4, 5, 3.1
+DISH_R, DISH_HUB_R, DISH_T = 12.4, 3.6, 3.0
 
 # screws: head style, thread host, stack thickness under the head, recess depth. One table cuts the holes and
 # writes the spec's hole records, so the two cannot disagree.
@@ -94,13 +153,12 @@ SCREWS = {
     "skirt_r": dict(fastener="M2x10", head="csk", into="tapped", grip=UP_T),
     "skirt_l": dict(fastener="M2x10", head="csk", into="tapped", grip=UP_TL),
     "fork": dict(fastener="M3x8", head="button", into="through", grip=WALL + FORK_TAB_T),
-    "drive": dict(fastener="M1.6x3", head="cap", into="tapped", grip=WALL, cbore=0.0),
-    "stator": dict(fastener="M2x5", head="cap", into="tapped", grip=UP_T, cbore=0.8),
+    "stator": dict(fastener="M2x4", head="cap", into="tapped", grip=UP_T, cbore=1.2),
     "hub": dict(fastener="M2x6", head="button", into="tapped", grip=AXLE_FL_T + DISC_T),
     "switch": dict(fastener="M2x6", head="button", into="tapped", grip=0.5),
 }
-M2_CLR, M2_TAP, M3_CLR = FC.clearance(2.0) / 2, FC.tap_drill(2.0) / 2, FC.clearance(3.0) / 2
-M16_CLR = FC.clearance(1.6) / 2
+M2_CLR, M2_TAP, M3_CLR = FC.clearance(2) / 2, FC.tap_drill(2) / 2, FC.clearance(3) / 2
+HUB_HEAD_K = FC.head(2, "button")[1]
 
 
 def record(name):
@@ -112,11 +170,8 @@ def bx(x0, x1, y0, y1, z0, z1):
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
 
 
-def pxy(pts, z0, z1, r=None):
-    s = Polygon(*pts, align=None)
-    if r:
-        s = fillet(s.vertices(), r)
-    return Pos(0, 0, z0) * extrude(s, z1 - z0, dir=(0, 0, 1))
+def pxy(pts, z0, z1):
+    return Pos(0, 0, z0) * extrude(Polygon(*pts, align=None), z1 - z0, dir=(0, 0, 1))
 
 
 def pyz(face_or_pts, x0, x1):
@@ -149,247 +204,246 @@ def polar(r, deg):
     return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
 
 
+def rounded(pts, r):
+    return fillet(Polygon(*pts, align=None).vertices(), r)
+
+
 # ---------------------------------------------------------------- tub
-CORNER = [(WELL_X, WELL_Y), (GUARD_X[1], WELL_Y), (GUARD_X[1], 32.0), (52.0, Y_NOSE), (WELL_X - 3, Y_NOSE)]
+SKIRT_X = SLOT_X + UP_T + CLEAR      # tub slot wall, the upright's skirt hangs in front of it
+STEP_L = UP_TL - UP_T                # the left slot wall steps out by the thicker bearing upright
+Y_IN = Y_NOSE - FORK_TAB_T - WALL    # inside face of the nose wall
+
+
+def pod():
+    outer = pxy([(0, Y_REAR), (WELL_X, Y_REAR), (WELL_X, Y_NOSE), (SLOT_X, Y_NOSE), (SLOT_X, SLOT_Y1), (SKIRT_X, SLOT_Y1),
+                 (SKIRT_X, BAY_Y1), (0, BAY_Y1)], 0, ZT)
+    x1, y0, y1 = WELL_X - WALL, Y_REAR + WALL, BAY_Y1 - WALL
+    cavity = rounded([(-FIL * 2, y0), (x1, y0), (x1, Y_IN), (SKIRT_X + WALL, Y_IN), (SKIRT_X + WALL, y1), (-FIL * 2, y1)], FIL)
+    return outer - Pos(0, 0, FLOOR_T) * extrude(cavity, ZT, dir=(0, 0, 1))
+
+
+def corner_block():
+    """Hollow block outside the front of each pod, with the 2 mm wheel guard behind it."""
+    cav = rounded(HOLLOW, HOLLOW_FIL)
+    hollow = Pos(0, 0, FLOOR_T) * extrude(cav, HOLLOW_H, dir=(0, 0, 1))
+    tent = Pos(0, 0, FLOOR_T + HOLLOW_H) * extrude(Polygon(*HOLLOW, align=None), TENT_H, dir=(0, 0, 1), taper=45)
+    g = Polygon(*GUARD_YZ, align=None)
+    tail = g.vertices().sort_by(lambda v: v.X - v.Y)[0]
+    block = pxy(CORNER, 0, ZT) - hollow - tent + pyz(fillet(tail, GUARD_TAIL_R), *GUARD_X)
+    n = Vector(Y_NOSE - CORNER_SIDE_Y, GUARD_X[1] - CORNER_NOSE_X, 0).normalized()
+    mid = Vector((GUARD_X[1] + CORNER_NOSE_X) / 2, (Y_NOSE + CORNER_SIDE_Y) / 2, PORTHOLE_Z)
+    return block - Plane(mid - n * WALL, z_dir=n) * Cylinder(PORTHOLE_R, 2 * WALL + 2)
+
+
+def drive_cradle():
+    """Ribs both sides, two rails under, end stops clear of the solder tabs; the lid closes the top."""
+    x1, half = WELL_X - 0.5, N10_W / 2 + SNUG
+    s = None
+    for k in (-1, 1):
+        side = bx(MOTOR_X + 2, x1, *sorted((AXLE_Y + k * half, AXLE_Y + k * (half + CRADLE_T))), 0.5, ZT - 0.5)
+        rail = bx(MOTOR_X - N10_L / 3, x1, AXLE_Y + k * half / 2 - CRADLE_T / 2, AXLE_Y + k * half / 2 + CRADLE_T / 2, 0.5,
+                  AXLE_Z - N10_H / 2 - 0.1)
+        stop = bx(MOTOR_X - N10_L / 2 - SNUG - CRADLE_T, MOTOR_X - N10_L / 2 - SNUG, AXLE_Y + k * STOP_Y - STOP_W / 2,
+                  AXLE_Y + k * STOP_Y + STOP_W / 2, 0.5, ZT - 0.5)
+        s = side + rail + stop if s is None else s + side + rail + stop
+    return s
+
+
+def pack_stops():
+    y_pack = BATTERY_AT[1] + BATTERY[1] / 2 + CLEAR
+    x_end, y0 = BATTERY[0] / 2 + SNUG, Y_REAR + WALL - 0.5
+    s = bx(x_end, x_end + CRADLE_T, y0, y0 + PACK_END_L, 0.5, ZT - 2)
+    for x in PACK_STOPS_X:
+        s += bx(x, x + PACK_STOP_T, y_pack, BAY_Y1 - WALL + 0.5, 0.5, PACK_STOP_Z)
+    return s
+
+
+def lid_bosses():
+    (fx, fy), (rx, ry) = LID_SCREWS
+    r = LID_BOSS_FRONT_R
+    return (cz(r, fx, fy, 0.5, ZT) + bx(fx, WELL_X - 0.5, fy - r, Y_IN + 0.5, 0.5, ZT) + bx(fx - r, fx, fy, Y_IN + 0.5, 0.5, ZT)
+            + cz(LID_BOSS_R, rx, ry, 0, ZT))
+
+
+def skirt_boss(x, y, z, length=SKIRT_BOSS_L):
+    """Boss behind the slot wall and a pad in front of it that the skirt clamps against."""
+    r = SKIRT_BOSS_R
+    return cx(r, x - CLEAR, x + length, y, z) + bx(x + 0.5, x + length, y - r, y + r, 0.5, z)
 
 
 def tub():
-    xi = SLOT_X + UP_T + CLEAR           # the upright's skirt hangs in front of this wall
-    pod = pxy([(0, Y_REAR), (WELL_X, Y_REAR), (WELL_X, WELL_Y), (WELL_X, Y_NOSE), (SLOT_X, Y_NOSE), (SLOT_X, 54.4),
-               (xi, 54.4), (xi, BAY_Y1), (0, BAY_Y1)], 0, ZT)
-    y_in = Y_NOSE - FORK_TAB_T - WALL
-    cav = pxy([(-1, Y_REAR + WALL), (WELL_X - WALL, Y_REAR + WALL), (WELL_X - WALL, 21.0), (WELL_X - WALL, y_in),
-               (xi + WALL, y_in), (xi + WALL, BAY_Y1 - WALL), (-1, BAY_Y1 - WALL)], FLOOR_T, ZT + 1)
-    # corner block: hollow from below the roof, 45 deg tent ceiling so it prints without support
-    corner = pxy(CORNER, 0, ZT)
-    inner = Polygon((WELL_X + 0.6, WELL_Y + WALL), (GUARD_X[1] - 3.2, WELL_Y + WALL), (52.0 - 1.2, Y_NOSE - 5.6),
-                    (WELL_X + 0.6, Y_NOSE - 5.6), align=None)
-    hollow = Pos(0, 0, FLOOR_T) * extrude(inner, HOLLOW_H, dir=(0, 0, 1))
-    tent = Pos(0, 0, FLOOR_T + HOLLOW_H) * extrude(inner, 4.6, dir=(0, 0, 1), taper=45)
-    # wheel guard: 2 mm plate behind the corner block, rounded tail, swept-up belly
-    g = Polygon((0.0, 11.0), (2.0, 4.6), (9.0, 1.4), (15.0, 0.0), (WELL_Y + 1, 0.0), (WELL_Y + 1, ZT), (0.0, ZT), align=None)
-    tail = [v for v in g.vertices() if v.Y > ZT - 0.1 and v.X < 1]
-    g = fillet(tail, 3.5)
-    side = pod - cav + (corner - hollow - tent) + pyz(g, *GUARD_X)
-    # access hole in the slanted face
-    n = Vector(Y_NOSE - 32.0, GUARD_X[1] - 52.0, 0).normalized()
-    mid = Vector((GUARD_X[1] + 52.0) / 2, (Y_NOSE + 32.0) / 2, 7.4)
-    side -= Plane(mid - n * 3.2, z_dir=n) * Cylinder(5.0, 7.0)
-    # fork tab recess in the nose, bolt holes
-    side -= bx(FORK_TAB_X[0] - 0.15, FORK_TAB_X[1] + 0.15, Y_NOSE - FORK_TAB_T, Y_NOSE + 1, -1, ZT + 1)
+    side = pod() + corner_block() + drive_cradle() + pack_stops() + lid_bosses()
+    # fork tab recess in the nose, bolt holes, motor shaft slot open to the top
+    side -= bx(FORK_TAB_X[0] - SNUG, FORK_TAB_X[1] + SNUG, Y_NOSE - FORK_TAB_T, Y_NOSE + 1, -1, ZT + 1)
     for x in FORK_BOLTS:
-        side -= cy(M3_CLR, x, 50, 60, FORK_BOLT_Z)
-    # drive motor cradle: side ribs, end stop, shaft + screw holes in the side wall
-    m0 = MOTOR_X - 11.3
-    for y0, y1 in ((AXLE_Y - 6.15 - 1.4, AXLE_Y - 6.15), (AXLE_Y + 6.15, AXLE_Y + 6.15 + 1.4)):
-        side += bx(MOTOR_X + 2.2, WELL_X - 0.5, y0, y1, 0.5, ZT - 0.4)
-    for y in (AXLE_Y - 4.0, AXLE_Y + 4.0):
-        side += bx(MOTOR_X - 9, WELL_X - 0.5, y - 0.8, y + 0.8, 0.5, AXLE_Z - 5.1)
-    side += bx(m0 - 1.4, m0 - 0.15, AXLE_Y + 4.4, AXLE_Y + 7.4, 0.5, ZT - 0.4)
-    side -= cx(2.3, WELL_X - 3, WELL_X + 1, AXLE_Y, AXLE_Z)
-    for s in (-1, 1):
-        side -= cx(M16_CLR, WELL_X - 3, WELL_X + 1, AXLE_Y + s * MOTOR_SCREW_Y, AXLE_Z)
-    # battery end stop
-    side += bx(BATTERY[0] / 2 + 0.15, BATTERY[0] / 2 + 1.5, Y_REAR + WALL - 0.5, Y_REAR + WALL + 4.0, 0.5, ZT - 1.6)
-    # front stops: low ribs, the leads pass over them
-    for x in (6.0, 15.0):
-        side += bx(x, x + 1.2, BATTERY_AT[1] + BATTERY[1] / 2 + 0.2, BAY_Y1 - WALL + 0.5, 0.5, 5.0)
-    # lid bosses
-    fx, fy = LID_SCREWS[0]
-    rx, ry = LID_SCREWS[1]
-    y_in = Y_NOSE - FORK_TAB_T - WALL
-    side += (cz(2.8, fx, fy, 0.5, ZT) + bx(fx, WELL_X - 0.5, fy - 3, y_in + 0.5, 0.5, ZT) + bx(fx - 3, fx, fy, y_in + 0.5, 0.5, ZT))
-    side += cz(3.0, rx, ry, 0.0, ZT)
+        side -= cy(M3_CLR, x, Y_IN - 1, Y_NOSE, FORK_BOLT_Z)
+    slot = N10_BOSS_R + CLEAR
+    side -= cx(slot, WELL_X - 2, WELL_X + 1, AXLE_Y, AXLE_Z) + bx(WELL_X - 2, WELL_X + 1, AXLE_Y - slot, AXLE_Y + slot, AXLE_Z, ZT + 1)
     for x, y in LID_SCREWS:
-        side -= cz(M2_TAP, x, y, ZT - 7.5, ZT + 1)
-    # skirt screw bosses on the slot wall
-    for y, z in SKIRT_SCREWS:
-        side += cx(SKIRT_BOSS_R, xi + 0.2, xi + SKIRT_BOSS_L, y, z) + bx(xi + 0.2, xi + SKIRT_BOSS_L, y - SKIRT_BOSS_R, y + SKIRT_BOSS_R, 0.5, z)
-        side -= cx(M2_TAP, xi - 0.5, xi + SKIRT_BOSS_L + 1, y, z)
+        side -= cz(M2_TAP, x, y, ZT - SCREW_DEPTH, ZT + 1)
     s = both(side)
-    # left: the tub's slot wall steps in by the thicker bearing upright
-    d = UP_TL - UP_T
-    s -= bx(-xi - d, -SLOT_X, BAY_Y1, 54.4, -1, ZT + 1)
-    s += bx(-xi - d - WALL, -xi - d, BAY_Y1 - WALL, y_in + 0.5, 0, ZT)
+    # left slot wall
+    xl = -SKIRT_X - STEP_L
+    s -= bx(xl, -SLOT_X, BAY_Y1, SLOT_Y1, -1, ZT + 1)
+    s += bx(xl - WALL, xl, BAY_Y1 - WALL, Y_IN + 0.5, 0, ZT)
     for y, z in SKIRT_SCREWS:
-        s -= cx(M2_TAP, -xi - SKIRT_BOSS_L - 1, -xi, y, z)
+        s += skirt_boss(SKIRT_X, y, z) + flip(skirt_boss(-xl, y, z, SKIRT_BOSS_L - STEP_L))
+        s -= cx(M2_TAP, SLOT_X, SKIRT_X + SKIRT_BOSS_L + 1, y, z) + cx(M2_TAP, xl - SKIRT_BOSS_L - 1, -SLOT_X, y, z)
     return s
+
+
+SCREW_DEPTH = 7.5
 
 
 # ---------------------------------------------------------------- lids with upright + horn
-def upright_face(r=12.5):
+def upright_face():
     """(y, z) outline: horn, saddle, ramp up to the bearing circle, skirt down inside the slot."""
-    c = Vector(WPN_Y, WPN_Z)
-    a0 = 125.0
-    p0 = c + Vector(*polar(r, a0))
-    front = c + Vector(*polar(r, -20.0))
-    y_s = BAY_Y1 + CLEAR
-    saddle = Vector(18.6, 24.4)
-    tip = Vector(1.6, 37.6)
-    heel = Vector(7.6, ZT)
-    skirt = Vector(52.8, SKIRT_Z0 + 5.0)
-    e = [Line(heel, (7.7, 26.0)), Spline((7.7, 26.0), (5.6, 32.6), tip, tangents=[(0, 1), (-0.65, 0.76)]),
-         Line(tip, tip + Vector(1.6, 0.9)),
-         Spline(tip + Vector(1.6, 0.9), (12.6, 33.6), saddle, tangents=[(1, -0.18), (0.42, -0.9)]),
-         Line(saddle, p0), ThreePointArc(p0, c + Vector(*polar(r, 50)), front),
-         Line(front, (54.1, 16.0)), Line((54.1, 16.0), skirt), Line(skirt, (49.0, SKIRT_Z0)), Line((49.0, SKIRT_Z0), (26.4, SKIRT_Z0)),
-         Line((26.4, SKIRT_Z0), (y_s, 8.0)), Line((y_s, 8.0), (y_s, ZT)), Line((y_s, ZT), heel)]
-    return make_face(e)
+    c, h = Vector(WPN_Y, WPN_Z), HORN
+    arc = [c + Vector(*polar(UPRIGHT_R, a)) for a in UPRIGHT_ARC]
+    heel, shelf = (HORN_HEEL_Y, ZT), (SKIRT_REAR[1][0], ZT)
+    line = [arc[2], *SKIRT_FRONT, *SKIRT_REAR, shelf, heel, h["back"]]
+    return make_face([Spline(h["back"], h["belly"], h["tip"], tangents=HORN_TANGENTS[0]), Line(h["tip"], h["tip2"]),
+                      Spline(h["tip2"], h["neck"], h["saddle"], tangents=HORN_TANGENTS[1]), Line(h["saddle"], arc[0]),
+                      ThreePointArc(*arc)] + [Line(a, b) for a, b in zip(line, line[1:])])
 
 
-LID_PLAN = [(SLOT_X, Y_REAR), (WELL_X - 0.2, Y_REAR), (WELL_X - 0.2, 17.0), (46.2, 24.0), (46.2, 46.0), (48.0, 48.5),
-            (48.0, 54.0), (SLOT_X, 54.0)]
-
-
-def lid(side="r"):
-    t = UP_T if side == "r" else UP_TL
-    plate = pxy(LID_PLAN, ZT, ZT + LID_T)
-    s = plate + pyz(upright_face(), SLOT_X, SLOT_X + t)
-    x1 = SLOT_X + t
-    # gusset from the upright to the front lid screw, foot fillet along the upright
-    rib = pyz([(0, ZT + 0.5), (24.5, ZT + 0.5), (24.5, ZT + LID_T + 0.4), (0, 26.0)], -1.0, 1.0)
-    s += Pos(x1 - 0.3, 47.6, 0) * Rot(0, 0, -71) * rib
-    s += extrude(Plane((0, 8.2, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) *
-                Polygon((x1 - 0.2, ZT + 0.5), (x1 + 2.0, ZT + 0.5), (x1 + 2.0, ZT + LID_T), (x1 - 0.2, ZT + LID_T + 2.2),
-                        align=None), 45.0, dir=(0, 1, 0))
+def lid_blank(x1):
+    s = pxy(LID_PLAN, ZT, ZT + LID_T) + pyz(upright_face(), SLOT_X, x1)
+    rib = pyz([(0, ZT + 0.5), (RIB_L, ZT + 0.5), (RIB_L, ZT + LID_T + 0.5), (0, ZT + LID_T + RIB_H)], -RIB_T / 2, RIB_T / 2)
+    s += Pos(x1 - 0.5, RIB_Y, 0) * Rot(0, 0, RIB_ANGLE) * rib
+    foot = Polygon((x1 - SNUG, ZT + 0.5), (x1 + FOOT, ZT + 0.5), (x1 + FOOT, ZT + LID_T), (x1 - SNUG, ZT + LID_T + FOOT), align=None)
+    y0, y1 = HORN_HEEL_Y + 0.5, SKIRT_FRONT[1][0] + 0.5
+    s += extrude(Plane((0, y0, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * foot, y1 - y0, dir=(0, 1, 0))
+    # pad that holds the gearmotor down in its cradle
+    s += bx(MOTOR_X, WELL_X - WALL - 0.5, AXLE_Y - N10_W / 3, AXLE_Y + N10_W / 3, ZT - SNUG, ZT + 0.5)
     for x, y in LID_SCREWS:
-        s += cz(3.6, x, y, ZT, ZT + LID_T)
-        s -= cz(M2_CLR, x, y, ZT - 1, ZT + 9)
-    for y, z in SKIRT_SCREWS:
-        s -= cx(M2_CLR, SLOT_X - 1, x1 + 0.1, y, z)
-        rec = record(f"skirt_{side}")
-        s -= Pos(SLOT_X + rec["csk_depth"] / 2, y, z) * Rot(0, 90, 0) * Cone(rec["csk_d"] / 2, M2_CLR, rec["csk_depth"])
-    if side == "r":
-        s -= cx(3.2, SLOT_X - 1, x1 + 1, WPN_Y, WPN_Z)
-        for dy, dz in STATOR_HOLES:
-            rec = record("stator")
-            s -= cx(M2_CLR, SLOT_X - 1, x1 + 1, WPN_Y + dy, WPN_Z + dz)
-            s -= cx(rec["cbore_d"] / 2, x1 - rec["cbore_depth"], x1 + 3, WPN_Y + dy, WPN_Z + dz)
-        # phase-lead port: hexagonal window in the upright, slot in the lid behind it
-        port = Polygon((29.8, 21.4), (33.4, 24.4), (37.0, 22.6), (37.6, 19.2), (36.6, ZT - 1), (30.6, ZT - 1), align=None)
-        s -= pyz(fillet(port.vertices(), 0.8), SLOT_X - 1, x1 + 3.5)
-        s -= bx(x1 - 0.1, x1 + 4.5, 30.6, 36.6, ZT - 1, ZT + 4)
-    else:
-        s -= cx(BEAR["ro"], x1 + BEAR_PROUD - BEAR["w"], x1 + 3, WPN_Y, WPN_Z)
-        s -= cx(AXLE_SHOULDER_R + 0.6, SLOT_X - 1, x1, WPN_Y, WPN_Z)
-        sx, sy = SWITCH_AT
-        s -= bx(sx - 3.1, sx + 3.1, sy - 5.5, sy + 5.5, ZT - 1, ZT + 6)
-        for d in (-SWITCH_PITCH / 2, SWITCH_PITCH / 2):
-            s += cz(2.2, sx, sy + d, ZT + LID_T - 6.2, ZT + 0.5)
-            s -= cz(M2_TAP, sx, sy + d, ZT - 6, ZT + 6)
-        s -= cx(PIN_R + 0.15, SLOT_X - 1, x1 + 12, WPN_Y + PIN_AT[0], WPN_Z + PIN_AT[1])
-        s = flip(s)
+        s += cz(LID_WASHER_R, x, y, ZT, ZT + LID_T)
+        s -= cz(M2_CLR, x, y, ZT - 1, ZT + RIB_H)
     return s
 
 
-SWITCH_AT = (24.6, 28.7)
-SWITCH_PITCH = 15.0
+def skirt_holes(s, x1, side):
+    rec = record(f"skirt_{side}")
+    h = rec["csk_depth"]
+    for y, z in SKIRT_SCREWS:
+        s -= cx(M2_CLR, SLOT_X - 1, x1 + 1, y, z)
+        s -= Pos(SLOT_X + h / 2, y, z) * Rot(0, 90, 0) * Cone(rec["csk_d"] / 2, M2_CLR, h)
+    return s
+
+
+def lid_r():
+    x1 = SLOT_X + UP_T
+    s = skirt_holes(lid_blank(x1), x1, "r") - cx(BASE_HUB_R, SLOT_X - 1, x1 + 1, WPN_Y, WPN_Z)
+    rec = record("stator")
+    for dy, dz in STATOR_HOLES:
+        s -= cx(M2_CLR, SLOT_X - 1, x1 + 1, WPN_Y + dy, WPN_Z + dz)
+        s -= cx(rec["cbore_d"] / 2, x1 - rec["cbore_depth"], x1 + 2 * rec["cbore_depth"], WPN_Y + dy, WPN_Z + dz)
+    # phase-lead port: window in the upright, slot in the lid behind it
+    s -= pyz(rounded(PORT_YZ, PORT_FIL), SLOT_X - 1, x1 + PORT_L)
+    return s - bx(x1, x1 + PORT_L, PORT_YZ[5][0], PORT_YZ[4][0], ZT - 1, ZT + LID_T + FOOT)
+
+
+def lid_l():
+    """Drawn on the right, then mirrored."""
+    x1 = SLOT_X + UP_TL
+    s = skirt_holes(lid_blank(x1), x1, "l") - cx(BEAR["ro"], SLOT_X - 1, x1 + 1, WPN_Y, WPN_Z)
+    (sx, sy), (bx_, by_) = SWITCH_AT, SWITCH_BODY
+    s -= bx(sx - bx_ / 2, sx + bx_ / 2, sy - by_ / 2, sy + by_ / 2, ZT - 1, ZT + LID_T + 1)
+    for d in (-SWITCH_PITCH / 2, SWITCH_PITCH / 2):
+        s += cz(SWITCH_BOSS_R, sx, sy + d, ZT + LID_T - SWITCH_BOSS_H, ZT + 0.5)
+        s -= cz(M2_TAP, sx, sy + d, ZT + LID_T - SWITCH_BOSS_H - 1, ZT + LID_T + 1)
+    py, pz, r = WPN_Y + PIN_AT[0], WPN_Z + PIN_AT[1], PIN_R + SNUG
+    s -= cx(r, SLOT_X - 1, x1 + 1, py, pz) + bx(x1, -PIN_X[0] + 1, py - r, py + r, ZT + LID_T, pz + 2 * r)
+    return flip(s)
 
 
 # ---------------------------------------------------------------- forks
 def fork():
     """One printed fork: bolt tab let into the nose, flat-sided tapering prong. Centred on FORK_X."""
     tab = bx(FORK_TAB_X[0] - FORK_X, FORK_TAB_X[1] - FORK_X, Y_NOSE - FORK_TAB_T, Y_NOSE, 0, ZT)
-    lip = FLOOR_Z + 0.4
-    prong = pyz([(Y_NOSE - 1, ZT), (Y_NOSE + 2, ZT), (TIP_Y - 1.0, lip + 3.2), (TIP_Y, lip + 1.0), (TIP_Y, lip), (TIP_Y - 5.0, lip),
-                 (Y_NOSE - 1, 0)], -FORK_T / 2, FORK_T / 2)
-    s = tab + prong
-    root = [e for e in s.edges().filter_by(GeomType.LINE) if abs(e.center().Y - Y_NOSE) < 0.01 and abs(abs(e.center().X) - FORK_T / 2) < 0.01
-            and e.length > 8]
-    s = fillet(root, 2.0)
+    s = tab + pyz(PRONG, -FORK_T / 2, FORK_T / 2)
+    root = [e for e in s.edges().filter_by(GeomType.LINE) if e.length > ZT / 2 and abs(e.center().Y - Y_NOSE) < SNUG
+            and abs(abs(e.center().X) - FORK_T / 2) < SNUG]
+    s = fillet(root, FORK_ROOT_R)
     for x in FORK_BOLTS:
-        s -= cy(M3_CLR, x - FORK_X, 50, 62, FORK_BOLT_Z)
+        s -= cy(M3_CLR, x - FORK_X, Y_IN, Y_NOSE + 2, FORK_BOLT_Z)
     return s
 
 
 # ---------------------------------------------------------------- weapon
-# lightening windows of one half of the plate: (start, end) angle, between two radii
-WINDOW_R = (9.4, 14.6)
-WINDOWS = ((78.0, 104.0), (116.0, 152.0))
-WINDOW_FILLET = 1.7
-PIN_R = 1.5
-# the locking pin sits in the corner of the front lower window, 0.15 off its rounded corner: (y, z) about the axle
-_PIN_RAD = WINDOW_R[1] - WINDOW_FILLET
-PIN_AT = tuple(_PIN_RAD * f(math.radians(WINDOWS[1][0] + 180.0) + math.asin(WINDOW_FILLET / _PIN_RAD)) for f in (math.cos, math.sin))
-
-
 def disc():
     """One 3 mm waterjet plate, two double-hooked claws, two crescent windows a side. Axis x, centred."""
-    def half(k):
-        a = 180.0 * k
-        P = lambda r, d: polar(r, d + a)  # noqa: E731
-        return [
-            Spline(P(18.6, -58), P(19.6, -30), P(20.6, -8), P(21.4, 6), P(22.3, 17)),
-            Line(P(22.3, 17), P(22.4, 20.5)),
-            Spline(P(22.4, 20.5), P(16.8, 26), P(15.6, 40), P(17.4, 54), P(22.5, 60), tangents=[P(1, 215), P(1, 72)]),
-            Line(P(22.5, 60), P(22.4, 65.5)),
-            Spline(P(22.4, 65.5), P(18.0, 82), P(17.4, 100), P(18.6, 122), tangents=[P(1, 200), P(1, 208)]),
-        ]
-    s = make_face(half(0) + half(1))
-    s -= Circle(1.3)
-    for k in range(4):
-        s -= Pos(*polar(BELL_PCD_R, 45 + 90 * k)) * Circle(M2_CLR)
-    for k in (0, 180):
-        for a0, a1 in WINDOWS:
-            s -= _arc_window(*WINDOW_R, a0 + k, a1 + k)
+    def half(a):
+        def pts(t):
+            return [polar(r, d + a) for r, d in t]
+
+        def dirs(t):
+            return [polar(1, d + a) for d in t]
+        return [Spline(*pts(CLAW_BACK)), Line(*pts(CLAW_1)), Spline(*pts(CLAW_GAP), tangents=dirs(CLAW_GAP_DIR)), Line(*pts(CLAW_2)),
+                Spline(*pts(CLAW_TAIL), tangents=dirs(CLAW_TAIL_DIR))]
+    s = make_face(half(0) + half(180)) - Circle(DISC_BORE_R) - PolarLocations(BELL_PCD_R, 4, start_angle=45) * Circle(M2_CLR)
+    for a0, a1 in WINDOWS:
+        s -= PolarLocations(0, 2) * window(a0, a1)
     return Plane((-DISC_T / 2, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(s, DISC_T, dir=(0, 0, 1))
 
 
-def _arc_window(r0, r1, a0, a1):
-    p = lambda r, a: polar(r, a)  # noqa: E731
-    am = (a0 + a1) / 2
-    f = make_face([ThreePointArc(p(r1, a0), p(r1, am), p(r1, a1)), Line(p(r1, a1), p(r0, a1)),
-                   ThreePointArc(p(r0, a1), p(r0, am), p(r0, a0)), Line(p(r0, a0), p(r1, a0))])
+def window(a0, a1):
+    (r0, r1), am = WINDOW_R, (a0 + a1) / 2
+    f = make_face([ThreePointArc(polar(r1, a0), polar(r1, am), polar(r1, a1)), Line(polar(r1, a1), polar(r0, a1)),
+                   ThreePointArc(polar(r0, a1), polar(r0, am), polar(r0, a0)), Line(polar(r0, a0), polar(r1, a0))])
     return fillet(f.vertices(), WINDOW_FILLET)
 
 
 def axle():
     """One turned part: flange, undercut beside the screw heads, bearing shoulder, 5 mm journal. The flange's inboard face
     is at x = 0, the journal runs towards -x."""
-    L = AXLE_FL_X - AXLE_END_X
     race = AXLE_FL_X - (BEAR_X0 + BEAR["w"])       # flange face to the inner race
-    neck = AXLE_FL_T + FC.head(2.0, "button")[1] + 0.3
+    neck = AXLE_FL_T + HUB_HEAD_K + CLEAR
     s = cx(AXLE_FL_R, -AXLE_FL_T, 0, 0, 0) + cx(AXLE_NECK_R, -neck, 0, 0, 0) + cx(AXLE_SHOULDER_R, -race, -neck, 0, 0)
-    s += cx(AXLE_R, -L, 0, 0, 0)
-    s -= cx(MOTOR_SHAFT_R + 0.02, -MOTOR_SHAFT_IN, 1, 0, 0)
-    for k in range(4):
-        y, z = polar(BELL_PCD_R, 45 + 90 * k)
+    s += cx(AXLE_R, AXLE_END_X - AXLE_FL_X, 0, 0, 0)
+    s -= cx(MOTOR_SHAFT_R, -MOTOR_SHAFT_IN, 1, 0, 0)
+    for y, z in HUB_SCREWS:
         s -= cx(M2_CLR, -AXLE_FL_T - 1, 1, y, z)
     return s
 
 
-def ring(ro, ri, w):
-    return Rot(0, 90, 0) * (Cylinder(ro, w) - Cylinder(ri, w + 2))
+HUB_SCREWS = [polar(BELL_PCD_R, 45 + 90 * k) for k in range(4)]
+
+
+def bearing():
+    """Flanged ball bearing, x = 0 at the flange's outer face, body towards +x."""
+    b = BEAR
+    return cx(b["flange_r"], 0, b["flange_t"], 0, 0) + cx(b["ro"], 0, b["w"], 0, 0) - cx(b["ri"], -1, b["w"] + 1, 0, 0)
+
+
+def shim():
+    return cx(SHIM_R, 0, SHIM_T, 0, 0) - cx(AXLE_R, -1, 1, 0, 0)
 
 
 # ---------------------------------------------------------------- wheel, clamp
 def wheel():
-    """Printed TPU wheel, axis x: 36 grip ribs, round lightening holes, bore pressed on the 3 mm D-shaft."""
-    from build123d import PolarLocations
-    n = 36
-    c = Circle(WHEEL_R)
-    c -= PolarLocations(WHEEL_R, n) * Rectangle(1.0, 1.2)
-    c -= PolarLocations(8.4, 5) * Circle(3.1)
-    s = extrude(c, WHEEL_W / 2, both=True)
-    s -= Cylinder(1.5, 40)
-    for z in (-WHEEL_W / 2, WHEEL_W / 2):
-        s -= Pos(0, 0, z) * (Cylinder(12.4, 6.0) - Cylinder(3.6, 8.0))
-    return Rot(0, 90, 0) * s
+    """Printed TPU wheel, axis x: grip ribs, round lightening holes, dished both sides, D-bore pushed on the 3 mm shaft."""
+    c = Circle(WHEEL_R) - PolarLocations(WHEEL_R, RIBS) * Rectangle(*RIB_CUT) - PolarLocations(SPOKE_R, SPOKES) * Circle(SPOKE_HOLE_R)
+    s = Rot(0, 90, 0) * extrude(c, WHEEL_W / 2, both=True)
+    for k in (-1, 1):
+        a, b = sorted((k * (WHEEL_W / 2 - DISH_T), k * (WHEEL_W / 2 + 1)))
+        s -= cx(DISH_R, a, b, 0, 0) - cx(DISH_HUB_R, a, b, 0, 0)
+    r = N10_SHAFT_R
+    return s - (cx(r, -WHEEL_W, WHEEL_W, 0, 0) - bx(-WHEEL_W, WHEEL_W, -r, r, N10_FLAT, 2 * r))
 
 
 def clamp():
-    """Battery clamp plate, trapped between the pack and the two lids."""
-    y0, y1 = Y_REAR + WALL + CLEAR, BAY_Y1 - WALL - CLEAR
-    top = BATTERY_AT[2] + BATTERY[2] / 2 + 0.1
-    s = bx(-17.6, 17.6, y0, y1, ZT - 1.3, ZT - 0.05)
-    for y in (y0 + 3, (y0 + y1) / 2, y1 - 3):
-        s += bx(-17.6, 17.6, y - 0.6, y + 0.6, top, ZT - 1)
+    """Battery clamp plate, trapped between the pack and the two lids; its ears locate on the rear lid bosses."""
+    y0, y1 = Y_REAR + WALL + SNUG / 2, BAY_Y1 - WALL - SNUG / 2
+    top, z0, z1 = BATTERY_AT[2] + BATTERY[2] / 2 + SNUG, ZT - CLAMP_T, ZT - SNUG / 2
+    ear = LID_SCREWS[1][0] - LID_BOSS_R - SNUG / 2
+    s = bx(-CLAMP_X, CLAMP_X, y0, y1, z0, z1) + bx(-ear, ear, y0, y0 + 2, z0, z1)
+    for y in (y0 + 2, (y0 + y1) / 2, y0 + BATTERY[1] - 2):
+        s += bx(-CLAMP_X, CLAMP_X, y - CLAMP_RIB_T / 2, y + CLAMP_RIB_T / 2, top, z0 + 0.5)
     return s
 
 
-PARTS = {"tub": tub, "lid_r": lambda: lid("r"), "lid_l": lambda: lid("l"), "fork": fork, "disc": disc, "axle": axle, 
-         "wheel": wheel, "clamp": clamp,
-         "bearing": lambda: ring(BEAR["ro"], BEAR["ri"], BEAR["w"])}
+PARTS = {f.__name__: f for f in (tub, lid_r, lid_l, fork, disc, axle, bearing, shim, wheel, clamp)}
 
 
 def build(part):
