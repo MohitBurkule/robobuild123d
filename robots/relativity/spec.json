@@ -82,7 +82,7 @@
    "at": [
     0,
     0,
-    5.5
+    5.600000000000001
    ],
    "rot": [
     0,
@@ -101,7 +101,7 @@
     "pivot": [
      0,
      0,
-     5.5
+     5.600000000000001
     ],
     "min": 0,
     "max": 360,
@@ -166,7 +166,7 @@
    "at": [
     0,
     0,
-    -5.5
+    -5.600000000000001
    ],
    "rot": [
     0,
@@ -203,7 +203,7 @@
    "at": [
     0,
     0,
-    17.75
+    17.85
    ],
    "rot": [
     0,
@@ -245,7 +245,7 @@
    "at": [
     14.25,
     -67.0,
-    36.4
+    35.75
    ],
    "rot": [
     0,
@@ -290,9 +290,9 @@
      0
     ],
     "pivot": [
-     26.35,
+     26.3,
      -67.0,
-     36.4
+     35.75
     ],
     "min": 0,
     "max": 360,
@@ -313,9 +313,9 @@
     }
    },
    "at": [
-    26.45,
+    26.375,
     -67.0,
-    34.4
+    33.75
    ],
    "rot": [
     -0.0,
@@ -384,9 +384,9 @@
     }
    },
    "at": [
-    29.65,
+    29.525,
     -65.2679,
-    37.4
+    36.75
    ],
    "rot": [
     -5.8175,
@@ -455,9 +455,9 @@
     }
    },
    "at": [
-    32.85,
+    32.675,
     -68.7321,
-    37.4
+    36.75
    ],
    "rot": [
     5.8175,
@@ -491,7 +491,7 @@
    "at": [
     -14.25,
     -67.0,
-    36.4
+    35.75
    ],
    "rot": [
     0,
@@ -536,9 +536,9 @@
      0
     ],
     "pivot": [
-     -26.35,
+     -26.3,
      -67.0,
-     36.4
+     35.75
     ],
     "min": 0,
     "max": 360,
@@ -559,9 +559,9 @@
     }
    },
    "at": [
-    -29.45,
+    -29.375,
     -67.0,
-    34.4
+    33.75
    ],
    "rot": [
     -0.0,
@@ -630,9 +630,9 @@
     }
    },
    "at": [
-    -32.65,
+    -32.525,
     -65.2679,
-    37.4
+    36.75
    ],
    "rot": [
     -5.8175,
@@ -701,9 +701,9 @@
     }
    },
    "at": [
-    -35.85,
+    -35.675,
     -68.7321,
-    37.4
+    36.75
    ],
    "rot": [
     5.8175,
@@ -798,9 +798,8 @@
     0
    ],
    "color": "#f2f2f0",
-   "parent": "arm",
    "rotates_with": "arm",
-   "label": "servo horn, splined on the output; its tongue drives the arm"
+   "label": "servo horn, splined on the output; its square end drives the arm"
   },
   {
    "id": "servo",
@@ -847,7 +846,7 @@
    "rot": [
     0,
     0,
-    180
+    0
    ],
    "retained": "adhesive",
    "retained_reason": "foam pad under the board, between the nose ring and the battery stop"
@@ -1041,7 +1040,7 @@
   },
   {
    "id": "nose_0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     4.2426,
     -4.2426,
@@ -1059,7 +1058,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1069,17 +1068,16 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 3.5
+    "grip": 3.4
    },
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
-   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
-   "washer": true
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them"
   },
   {
    "id": "nose_1",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     -4.2426,
     4.2426,
@@ -1097,7 +1095,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1107,17 +1105,16 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 3.5
+    "grip": 3.4
    },
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
-   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
-   "washer": true
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them"
   },
   {
    "id": "nose_2",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     5.6569,
     5.6569,
@@ -1135,7 +1132,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1145,17 +1142,16 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 3.5
+    "grip": 3.4
    },
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
-   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
-   "washer": true
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them"
   },
   {
    "id": "nose_3",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     -5.6569,
     -5.6569,
@@ -1173,7 +1169,7 @@
    "head": null,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "cap",
     "head_std": "ISO 4762",
     "head_dk": 3.8,
@@ -1183,13 +1179,12 @@
     "side": "head",
     "cbore_d": 4.2,
     "cbore_depth": 0.0,
-    "grip": 3.5
+    "grip": 3.4
    },
    "tool": "hex1.5",
    "removable": true,
    "material": "steel",
-   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
-   "washer": true
+   "reason": "threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them"
   },
   {
    "id": "blade_0",
@@ -1197,7 +1192,7 @@
    "at": [
     -4.489,
     -0.3139,
-    4.1
+    4.2
    ],
    "dir": [
     0.0,
@@ -1221,8 +1216,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 4.1,
-    "grip": 8.5
+    "cbore_depth": 4.2,
+    "grip": 8.6
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1234,7 +1229,7 @@
    "at": [
     0.3139,
     -4.489,
-    4.1
+    4.2
    ],
    "dir": [
     0.0,
@@ -1258,8 +1253,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 4.1,
-    "grip": 8.5
+    "cbore_depth": 4.2,
+    "grip": 8.6
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1271,7 +1266,7 @@
    "at": [
     4.489,
     0.3139,
-    4.1
+    4.2
    ],
    "dir": [
     0.0,
@@ -1295,8 +1290,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 4.1,
-    "grip": 8.5
+    "cbore_depth": 4.2,
+    "grip": 8.6
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1308,7 +1303,7 @@
    "at": [
     -0.3139,
     4.489,
-    4.1
+    4.2
    ],
    "dir": [
     0.0,
@@ -1332,8 +1327,8 @@
     "into": "tapped",
     "side": "head",
     "cbore_d": 4.2,
-    "cbore_depth": 4.1,
-    "grip": 8.5
+    "cbore_depth": 4.2,
+    "grip": 8.6
    },
    "tool": "hex1.5",
    "removable": true,
@@ -1343,9 +1338,9 @@
    "id": "axle_r",
    "designation": "M3x12",
    "at": [
-    47.4,
+    47.9,
     -67.0,
-    36.4
+    35.75
    ],
    "dir": [
     -1.0,
@@ -1369,12 +1364,12 @@
     "side": "head",
     "cbore_d": 5.9,
     "cbore_depth": 0.0,
-    "grip": 2.4
+    "grip": 2.9
    },
    "tool": "hex2.5",
    "removable": true,
    "material": "steel",
-   "reason": "outboard axle stub: the last eccentric turns on its tip, its boss is the thrust face of the stack"
+   "reason": "end-float stop: its tip sits just off the end of the eccentric stack"
   },
   {
    "id": "guide_r",
@@ -1382,7 +1377,7 @@
    "at": [
     47.4,
     -67.0,
-    20.4
+    19.75
    ],
    "dir": [
     -1.0,
@@ -1421,9 +1416,9 @@
    "id": "axle_l",
    "designation": "M3x12",
    "at": [
-    -47.4,
+    -47.9,
     -67.0,
-    36.4
+    35.75
    ],
    "dir": [
     1.0,
@@ -1447,12 +1442,12 @@
     "side": "head",
     "cbore_d": 5.9,
     "cbore_depth": 0.0,
-    "grip": 2.4
+    "grip": 2.9
    },
    "tool": "hex2.5",
    "removable": true,
    "material": "steel",
-   "reason": "outboard axle stub: the last eccentric turns on its tip, its boss is the thrust face of the stack"
+   "reason": "end-float stop: its tip sits just off the end of the eccentric stack"
   },
   {
    "id": "guide_l",
@@ -1460,7 +1455,7 @@
    "at": [
     -47.4,
     -67.0,
-    20.4
+    19.75
    ],
    "dir": [
     1.0,
@@ -1663,7 +1658,7 @@
    "a": "arm",
    "b": "horn",
    "method": "interlock",
-   "reason": "horn tongue in the arm's upright slot, clamped by the horn screw"
+   "reason": "square horn end in the arm's upright slot, clamped by the horn screw"
   },
   {
    "a": "drive_r",
@@ -1867,7 +1862,24 @@
    "to": "weapon_motor_stator.phases",
    "awg": 22,
    "kind": "motor",
-   "slack_mm": 6
+   "slack_mm": 6,
+   "via": [
+    [
+     11.0,
+     -11.0,
+     25.4
+    ],
+    [
+     13.5,
+     -13.5,
+     25.4
+    ],
+    [
+     14.5,
+     -19.0,
+     22.0
+    ]
+   ]
   },
   {
    "id": "w_rx_ml",
@@ -1876,7 +1888,7 @@
    "awg": 26,
    "kind": "motor",
    "slack_mm": 8,
-   "connector": "JST-ZH 1.5 2-pin"
+   "connector": "1.5 mm bullet pair"
   },
   {
    "id": "w_rx_mr",
@@ -1885,7 +1897,7 @@
    "awg": 26,
    "kind": "motor",
    "slack_mm": 8,
-   "connector": "JST-ZH 1.5 2-pin"
+   "connector": "1.5 mm bullet pair"
   },
   {
    "id": "w_rx_esc",
@@ -1965,11 +1977,8 @@
   }
  ],
  "weapon_lock": {
-  "type": "removable_pin",
-  "holes": [
-   "blade",
-   "tub"
-  ]
+  "type": "external_pin",
+  "note": "3 mm pit pin pushed up through the blade's crescent hole into the hole in the bay floor"
  },
  "electronics": {
   "failsafe": true,

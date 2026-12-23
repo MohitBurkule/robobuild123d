@@ -27,7 +27,7 @@ FLOOR_IN = BELLY_Z + FLOOR_T
 # ------------------------------------------------------------------ nose + weapon (axis at x = y = 0)
 NOSE_R = 16.8
 NOSE_TOP = 30.5
-NOSE_T = 3.5          # plate the motor hangs from
+NOSE_T = 3.4          # plate the motor hangs from
 MOTOR_LEN = 18.5      # base face to bell face
 MOTOR_BASE_H = 3.5
 BELL_R = 11.5
@@ -80,21 +80,22 @@ LID_Z = {LID_Y0: 32.5, GUARD_Y0: 40.8, CREASE_Y: 44.0, REAR_Y: 44.6}   # lid top
 
 # ------------------------------------------------------------------ guards
 GUARD_T = 2.4
+AXLE_PAD = 0.5        # raised seat under the axle screw head
 GUARD_SIDE = ((-45.5, 6.0), (-45.5, 47.5), (-86.5, 47.5), (-95.0, 35.0), (-95.0, 15.0), (-88.0, 6.0))   # (y, z)
 GUARD_X = ((GUARD_Y0, 44.7), (-67.0, 47.4), (-95.0, 44.4))   # (y, x) of the bowed outer face
 CORNER_Y = -86.5      # rear wall leaves the guard here
 
 # ------------------------------------------------------------------ shuffle drive
-CAM_Y, CAM_Z = -67.0, 36.4
+CAM_Y, CAM_Z = -67.0, 35.75
 ECC = 2.0
 CAM_R = 5.0
 FOOT_N = 3
 FOOT_T = 3.0
-FOOT_GAP = 0.2
+FOOT_GAP = 0.15
 GEAR_FACE_X = 25.5
 GEAR_BOX = (9.0, 12.0, 10.0)             # N10 gearbox: length, width, height
 PRESS = 0.15                             # snug slot clearance under and over the gearbox
-CAM_X0 = GEAR_FACE_X + 0.85              # first eccentric, just off the gearbox boss
+CAM_X0 = GEAR_FACE_X + 0.8               # first eccentric, just off the gearbox boss
 FOOT_PITCH = FOOT_T + FOOT_GAP           # one eccentric per foot, all three keyed on the D-shaft
 CAM_X1 = CAM_X0 + FOOT_N * FOOT_PITCH
 SHAFT_D_R = 1.5                          # the N10's 3 mm shaft
@@ -132,8 +133,8 @@ SERVO_X = -(REAR_X - WALL - 0.5) + SERVO_SIZE[2] / 2
 ARM_X = (-REAR_X - 6.2, -REAR_X - 1.4)   # side arm, outboard to inboard
 ARM_H = 5.0
 HORN_GAP = 0.1        # horn to servo face
-HORN_R = 3.0
-KEY_W, KEY_H = 3.0, 1.8   # upright tongue on the horn, slot in the arm: the arm lifts straight off
+HORN_W = 5.0          # square horn shank; its end sits in an upright slot in the arm, which lifts straight off
+KEY_H, KEY_R = 1.8, 1.0
 ARM_PATH = (ARM_PIVOT, (-77.5, 47.6), (-46.0, 44.0), (LID_Y0 - 0.4, 37.0))   # (y, z) centre line
 ARM_BAR_X = 21.0      # free right-hand end of the front bar
 ARM_MAX_DEG = 110.0
@@ -148,6 +149,7 @@ FENCE_T, FENCE_H = 1.2, 1.4             # low printed ribs that key the boards a
 ESC_AT = (0.0, -24.0, FLOOR_IN + 0.2 + 2.0)
 RX_AT = (0.0, -73.0, FLOOR_IN + 0.2 + 1.2)
 SWITCH_Y = -44.0
+EYE_AT, EYE_SIZE = (9.0, -29.5), (4.6, 6.0)   # sticker eyes: centre, half axes
 SWITCH_BODY = (11.8, 3.8)
 SHAFT_Z0 = 2.0        # the 2 mm shaft ends inside the hub
 LOCK_D = 3.2          # safety pin: through the blade's crescent hole into the bay floor

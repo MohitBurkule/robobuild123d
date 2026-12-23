@@ -8,17 +8,15 @@ from .shapes import box, cyl_x, mirrored, soften
 
 
 def eccentric(i, side):
-    """Disc under foot i, world frame: D-bore on the gearmotor shaft, plain bore where the outboard axle screw runs."""
+    """Disc under foot i, world frame: D-bore on the gearmotor shaft."""
     dy, dz, _ = P.foot_pose(i)
     x0 = P.CAM_X0 + i * P.FOOT_PITCH
     x1 = x0 + P.FOOT_PITCH
     r = P.SHAFT_D_R
     disc = cyl_x(P.CAM_R, P.CAM_Y + dy, P.CAM_Z + dz, x0, x1)
-    d_bore = cyl_x(r, P.CAM_Y, P.CAM_Z, x0, min(x1, P.MOTOR_SHAFT_END))
+    d_bore = cyl_x(r, P.CAM_Y, P.CAM_Z, x0, x1)
     d_bore &= box(x0, x1, P.CAM_Y - r, P.CAM_Y + r, P.CAM_Z - r, P.CAM_Z + P.SHAFT_FLAT)
     disc -= d_bore
-    if x1 > P.MOTOR_SHAFT_END:
-        disc -= cyl_x(P.M3_CLEAR_R, P.CAM_Y, P.CAM_Z, P.MOTOR_SHAFT_END, x1)
     return disc if side > 0 else mirrored(disc)
 
 

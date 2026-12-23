@@ -100,8 +100,8 @@ def arm_parts():
     return [
         printed("arm", "other", orient="-x", joint=joint, actuated_by="servo", rotates_with="arm",
                 label="self-righting arm, stowed over the lid"),
-        printed("horn", "other", orient="-x", parent="arm", rotates_with="arm", color=WHITE,
-                label="servo horn, splined on the output; its tongue drives the arm"),
+        printed("horn", "other", orient="-x", rotates_with="arm", color=WHITE,
+                label="servo horn, splined on the output; its square end drives the arm"),
         {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.SERVO_Z)),
          "rot": servo_rot(), "label": "srimech servo, output through the left wall"},
     ]
@@ -116,7 +116,7 @@ def electronics():
     return [
         {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": r3(P.BATTERY_AT), "rot": [0, 0, 0], "retained": "strap",
          "retained_reason": "hook-and-loop strap through the two floor slots, between the printed end stops"},
-        {"id": "weapon_esc", "kind": "esc", "catalog": P.WEAPON_ESC, "at": r3(P.ESC_AT), "rot": [0, 0, 180], "retained": "adhesive",
+        {"id": "weapon_esc", "kind": "esc", "catalog": P.WEAPON_ESC, "at": r3(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
          "retained_reason": "foam pad under the board, between the nose ring and the battery stop"},
         {"id": "drive_rx", "kind": "esc", "catalog": P.DRIVE_RX, "at": r3(P.RX_AT), "rot": [0, 0, 90], "retained": "adhesive",
          "retained_reason": "foam pad under the 2.3 g board on the tub floor below the gearmotors"},
@@ -142,9 +142,9 @@ def fasteners():
         out.append(screw(f"lid_{i}", P.LID_SCREW, (x, y, P.lid_top(y)), (0, math.sin(a), -math.cos(a)), ["lid"], "tub",
                          grip=P.LID_T))
     for i, (x, y) in enumerate(P.mount_holes()):
-        out.append(screw(f"nose_{i}", "M2x6", (x, y, P.NOSE_TOP), (0, 0, -1), ["tub"], "weapon_motor_stator", head="cap", into_kind="through",
+        out.append(screw(f"nose_{i}", "M2x5", (x, y, P.NOSE_TOP), (0, 0, -1), ["tub"], "weapon_motor_stator", head="cap", into_kind="through",
                          reason="threads are the 1806's own four M2 base holes; the catalogue draws its leads across one of them",
-                         grip=P.NOSE_T, tool="hex1.5", washer=True))
+                         grip=P.NOSE_T, tool="hex1.5"))
     for i in range(4):
         a = math.radians(P.BLADE_YAW + 45 + 90 * i)
         rr = P.BELL_PCD / 2
@@ -152,8 +152,8 @@ def fasteners():
                          ["hub", ROTOR], "weapon_motor_can", head="cap", cbore=P.HUB_H - P.HUB_GRIP, grip=P.HUB_H + P.BLADE_T, tool="hex1.5"))
     face = P.guard_face_x(P.CAM_Y)
     for s, sd in SIDES:
-        out.append(screw(f"axle_{s}", P.AXLE_SCREW, (sd * face, P.CAM_Y, P.CAM_Z), (-sd, 0, 0), ["tub"], "tub", head="cap", grip=P.GUARD_T,
-                         tool="hex2.5", reason="outboard axle stub: the last eccentric turns on its tip, its boss is the thrust face of the stack"))
+        out.append(screw(f"axle_{s}", P.AXLE_SCREW, (sd * (face + P.AXLE_PAD), P.CAM_Y, P.CAM_Z), (-sd, 0, 0), ["tub"], "tub", head="cap", grip=P.AXLE_PAD + P.GUARD_T,
+                         tool="hex2.5", reason="end-float stop: its tip sits just off the end of the eccentric stack"))
         out.append(screw(f"guide_{s}", P.GUIDE_SCREW, (sd * face, P.CAM_Y, P.GUIDE_Z), (-sd, 0, 0), ["tub"], "tub", head="csk", grip=face - P.GUIDE_SEAT_X,
                          tool="hex2", reason="guide pin the three feet slide on"))
     ear = P.servo_pad_x() + P.SERVO_EAR[1]
@@ -180,7 +180,7 @@ def connections():
         link("weapon_esc", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 5 g board", mechanical_key=True),
         link("drive_rx", "tub", "tape", "foam pad on the tub floor inside a printed rib frame; 2.3 g board", mechanical_key=True),
         link("horn", "servo", "shaft", "splined horn on the servo output, horn screw through it", mechanical_key=True),
-        link("arm", "horn", "interlock", "horn tongue in the arm's upright slot, clamped by the horn screw"),
+        link("arm", "horn", "interlock", "square horn end in the arm's upright slot, clamped by the horn screw"),
     ]
     for s, _ in SIDES:
         out.append(link(f"drive_{s}", "tub", "interlock", "gearbox sits in the wall block's slot, sill below, lid bed above"))
@@ -208,9 +208,10 @@ def wires():
         {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 24, "kind": "power", "slack_mm": 10},
-        {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 6},
-        {"id": "w_rx_ml", "from": "drive_rx.m1", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "JST-ZH 1.5 2-pin"},
-        {"id": "w_rx_mr", "from": "drive_rx.m2", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "JST-ZH 1.5 2-pin"},
+        {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 6,
+         "via": [r3((q, -q, P.NOSE_TOP - P.NOSE_T - 1.7)) for q in (11.0, 13.5)] + [r3((14.5, -19.0, 22.0))]},
+        {"id": "w_rx_ml", "from": "drive_rx.m1", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "1.5 mm bullet pair"},
+        {"id": "w_rx_mr", "from": "drive_rx.m2", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "1.5 mm bullet pair"},
         {"id": "w_rx_esc", "from": "drive_rx.wpn", "to": "weapon_esc.rx", "awg": 28, "kind": "signal", "slack_mm": 8},
         {"id": "w_rx_servo", "from": "drive_rx.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 8},
     ]
@@ -235,7 +236,7 @@ def build():
         "fasteners": fasteners(), "connections": connections(), "allow_overlap": allow_overlap(), "wires": wires(),
         "teardown": [{"parts": drive_module(s), "dir": [0, 0, 1]} for s, _ in SIDES],
         "modules": [{"id": f"shuffle_{s}", "root": f"drive_{s}", "parts": drive_module(s)[1:]} for s, _ in SIDES],
-        "weapon_lock": {"type": "removable_pin", "holes": [ROTOR, "tub"]},
+        "weapon_lock": {"type": "external_pin", "note": "3 mm pit pin pushed up through the blade's crescent hole into the hole in the bay floor"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": reference(),
         "notes": "Generated by make_spec.py from src/relativity/params.py. Do not edit by hand.",

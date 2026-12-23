@@ -25,21 +25,31 @@ def _under_lid():
     return prism_x([(P.REAR_Y, 0)] + line + [(P.LID_Y0 + 0.01, P.NOSE_TOP), (P.NOSE_R, P.NOSE_TOP), (P.NOSE_R, 0)], -TOP, TOP)
 
 
-def _guard():
-    """Right guard: bowed wall cut to the photo's six-sided side profile."""
+def _guard_plan():
     ys = [y for y, _ in P.GUARD_X]
     outer = bd.ThreePointArc(*[(P.guard_face_x(y), y) for y in ys])
     inner = bd.ThreePointArc(*[(P.guard_face_x(y) - P.GUARD_T, y) for y in reversed(ys)])
-    wall = bd.make_face(outer + inner + bd.Line(outer @ 1, inner @ 0) + bd.Line(inner @ 1, outer @ 0))
-    return bd.extrude(wall, TOP) & prism_x(P.GUARD_SIDE, 0, TOP)
+    return bd.make_face(outer + inner + bd.Line(outer @ 1, inner @ 0) + bd.Line(inner @ 1, outer @ 0))
+
+
+def _guard_with_bosses():
+    """Right guard: bowed wall cut to the photo's six-sided side profile, with the axle and guide bosses inside."""
+    wall = bd.extrude(_guard_plan(), TOP) & prism_x(P.GUARD_SIDE, 0, TOP)
+    return soften(wall + _guard_bosses())
+
+
+def _rear_wall_plan():
+    x1 = P.guard_face_x(P.CORNER_Y) - P.GUARD_T / 2
+    x0 = P.REAR_X - P.WALL / 2
+    y0, y1 = P.REAR_Y, P.CORNER_Y
+    return poly([(x0, y0), (x1, y1), (x1, y1 + P.WALL), (x0, y0 + P.WALL)])
 
 
 def _well_rear_wall():
     """Wall that closes the right well behind the feet, guard corner to tub corner, top falling to the lid."""
     x1 = P.guard_face_x(P.CORNER_Y) - P.GUARD_T / 2
     x0 = P.REAR_X - P.WALL / 2
-    y0, y1 = P.REAR_Y, P.CORNER_Y
-    plan = prism_z([(x0, y0), (x1, y1), (x1, y1 + P.WALL), (x0, y0 + P.WALL)], P.BELLY_Z, TOP)
+    plan = bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_rear_wall_plan(), TOP)
     lo, hi = P.lid_top(P.REAR_Y) - P.LID_T - P.CLR, P.GUARD_SIDE[1][1]
     front = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
     slope = bd.extrude(front * poly([(0, 0), (x1 + 1, 0), (x1 + 1, -hi), (x0, -lo), (0, -lo)]), -TOP * 2)
@@ -47,9 +57,9 @@ def _well_rear_wall():
 
 
 def _guard_bosses():
-    """Guard bosses for the axle and guide screws, and the guide's tapped seat on the bay wall."""
+    """Inside bosses for the axle and guide screws, and the axle's raised head seat outside."""
     x1 = P.guard_face_x(P.CAM_Y) - P.GUARD_T / 2
-    s = cyl_x(P.BOSS_R, P.CAM_Y, P.GUIDE_Z, P.REAR_X - P.WALL / 2, P.GUIDE_SEAT_X)
+    s = cyl_x(P.M3_CSK_R, P.CAM_Y, P.CAM_Z, x1, P.guard_face_x(P.CAM_Y) + P.AXLE_PAD)
     for z in (P.CAM_Z, P.GUIDE_Z):
         s += cyl_x(P.BOSS_R, P.CAM_Y, z, P.BOSS_X, x1)
     return s
@@ -71,15 +81,6 @@ def _motor_block():
     return box(P.MOTOR_BLOCK_X, P.REAR_X, P.CAM_Y - half - P.WALL, P.CAM_Y + half + P.WALL, z0 - P.MOTOR_SILL, TOP)
 
 
-def _lid_posts():
-    s = None
-    for x, y in L.screw_sites():
-        z1 = P.lid_top(y)
-        p = cyl_z(P.LID_POST_R, x, y, z1 - P.LID_T - P.LID_POST_H, z1)
-        s = p if s is None else s + p
-    return s
-
-
 def _nose():
     return cyl_z(P.NOSE_R, 0, 0, P.BELLY_Z, P.NOSE_TOP)
 
@@ -99,11 +100,14 @@ def _servo_mount():
     """Two pads behind the servo ears on the left wall."""
     wall = -P.REAR_X + P.WALL / 2
     rise = 6.0      # pad above and below the screw
+    patch = (-P.REAR_X, -P.REAR_X + P.WALL)
     s = None
     for y in P.servo_screw_y():
         out = math.copysign(1.0, y - P.SERVO_Y)
         y0, y1 = sorted((y - out * P.WALL, y + out * (P.WALL + 0.5)))
-        p = box(wall, P.servo_pad_x(), y0, y1, P.FLOOR_IN - P.FLOOR_T / 2, P.SERVO_Z + rise)
+        y0 = max(y0, P.REAR_Y + P.WALL / 2) if y1 - P.REAR_Y > 3 * P.WALL else P.REAR_Y + P.WALL / 2
+        pad = box(wall, P.servo_pad_x(), y0, y1, P.FLOOR_IN - P.FLOOR_T / 2, P.SERVO_Z + rise)
+        p = _wall_piece(pad, *patch, max(y0 - P.WALL, P.REAR_Y), y1 + P.WALL, P.BELLY_Z, P.SERVO_Z + rise + P.WALL)
         s = p if s is None else s + p
     return s
 
@@ -116,15 +120,93 @@ def _fence(at, size):
     return (box(x - hx - t, x + hx + t, y - hy - t, y + hy + t, z0, z1) - box(x - hx, x + hx, y - hy, y + hy, P.FLOOR_IN, z1))
 
 
+ROUND = 1.1    # inside-corner radius
+
+
+def _rounded(face, r=ROUND):
+    """Plan outline with every corner, inside and outside, rounded."""
+    grown = bd.offset(bd.offset(face, r), -2 * r)
+    return bd.offset(grown, r)
+
+
+def _room_plan():
+    """Free floor of the bay: the wall line minus the nose ring and the lid screw posts, corners rounded."""
+    face = _body_plan(P.WALL) - bd.Circle(P.NOSE_R)
+    for x, y in L.screw_sites():
+        face -= bd.Pos(x, y) * bd.Circle(P.LID_POST_R)
+    behind = bd.Pos(0, P.REAR_Y) * bd.Rectangle(4 * P.FLANK_X, -2 * P.REAR_Y)
+    return _rounded(max((face & behind).faces(), key=lambda f: f.area))
+
+
+def _cavity():
+    room = bd.Pos(0, 0, P.FLOOR_IN) * bd.extrude(_room_plan(), TOP)
+    room -= box(-TOP, TOP, P.LID_Y0, 0, P.NOSE_TOP - P.WALL, 2 * TOP)      # closed roof ahead of the lid
+    floor = room.edges().group_by(bd.Axis.Z)[0]
+    return bd.fillet(floor, ROUND)
+
+
 def _shell():
-    """Bay box under the lid line, hollowed from above, open into the nose."""
+    """Bay box under the lid line with the nose, hollowed from above."""
     clip = _under_lid()
     outer = bd.extrude(_body_plan(), TOP) & clip & box(-TOP, TOP, P.REAR_Y, 0, P.BELLY_Z, TOP)
-    cavity = bd.extrude(_body_plan(P.WALL), TOP) & box(-TOP, TOP, P.REAR_Y, P.LID_Y0, P.FLOOR_IN, TOP)
-    cavity += bd.extrude(_body_plan(P.WALL), P.NOSE_TOP - P.WALL) & box(-TOP, TOP, P.LID_Y0, 0, P.FLOOR_IN, TOP)
-    s = outer - cavity + _nose()
-    s += (_lid_posts() & bd.extrude(_body_plan(), TOP)) & clip
-    return s + both(_motor_block() & clip)
+    return outer + _nose() - _cavity()
+
+
+def _wall_piece(feature, x0, x1, y0, y1, z0, z1):
+    """A feature with the patch of wall it grows from, its root filleted while the shape is still simple."""
+    return soften(box(x0, x1, y0, y1, z0, z1) + feature)
+
+
+def _motor_seat():
+    """Right gearbox block and the tapped guide seat, on their patch of bay wall."""
+    half, z0, _ = P.motor_box()
+    wall = (P.REAR_X - P.WALL, P.REAR_X, P.CAM_Y - 2 * half, P.CAM_Y + 2 * half)
+    guide = cyl_x(P.BOSS_R, P.CAM_Y, P.GUIDE_Z, P.REAR_X - P.WALL / 2, P.GUIDE_SEAT_X)
+    low = _wall_piece(guide, *wall, P.FLOOR_IN, z0 - P.MOTOR_SILL)
+    high = _wall_piece(_motor_block(), *wall, P.FLOOR_IN + P.WALL, P.CAM_Z + half)
+    return (low + high) & _under_lid() & bd.extrude(_body_plan() + _well_gap(), TOP)
+
+
+def _well_gap():
+    """Plan strip of the foot well that the guide seat may reach into."""
+    return bd.Pos((P.REAR_X + P.GUIDE_SEAT_X) / 2, P.CAM_Y) * bd.Rectangle(P.GUIDE_SEAT_X - P.REAR_X, 4 * P.BOSS_R)
+
+
+def _corner_webs():
+    """Rounds in the upright corners where guard, flank and well walls meet."""
+    plan = _body_plan() + _guard_plan() + _rear_wall_plan()
+    webs = bd.offset(bd.offset(plan, ROUND), -ROUND) - plan
+    s = None
+    sliver = 0.1     # mm2: offset noise along flush walls
+    for f in [f for f in webs.faces() if f.area > sliver]:
+        web = bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(f, TOP)
+        s = web if s is None else s + web
+    return s & _under_lid()
+
+
+def tub():
+    s = _shell()
+    s += both(_motor_seat())
+    s += both(_guard_with_bosses() + _well_rear_wall())
+    s += both(_corner_webs())
+    s += _servo_mount()
+    s += _floor_ribs()
+    s -= _nose_cuts() + _arm_slots()
+    return s - both(_motor_slot()) - _screw_bores() - cyl_z(P.LOCK_D / 2, *P.lock_hole(), 0, P.FLOOR_IN + 1)
+
+
+def _floor_ribs():
+    """Rib frames for the pack and boards on a patch of floor."""
+    room = bd.Pos(0, 0, P.BELLY_Z) * bd.extrude(_room_plan(), TOP)
+    s = None
+    for at, size in ((P.BATTERY_AT, P.BATTERY_SIZE), (P.ESC_AT, P.ESC_SIZE), (P.RX_AT, P.RX_SIZE)):
+        x, y, _ = at
+        margin = P.FENCE_CLR + P.FENCE_T
+        hx, hy = size[0] / 2 + margin, size[1] / 2 + margin
+        slab = box(x - hx, x + hx, y - hy, y + hy, P.BELLY_Z, P.FLOOR_IN)
+        piece = soften(slab + _fence(at, size), radii=(P.CLR,)) & room
+        s = piece if s is None else s + piece
+    return s
 
 
 def _screw_bores():
@@ -137,22 +219,11 @@ def _screw_bores():
     cone = bd.Pos(x_out - 1 - head / 2, P.CAM_Y, P.GUIDE_Z) * bd.Rot(0, 90, 0) * bd.Cone(0, head, head)
     s = both(side + cone)
     for x, y in L.screw_sites():
-        depth = P.LID_POST_H + P.LID_T
+        depth = P.LID_POST_H + P.LID_T - 2 * P.SKIN
         s += L.on_lid(x, y, bd.Pos(0, 0, -depth / 2) * bd.Cylinder(P.M2_TAP_R, depth))
     for y in P.servo_screw_y():
         s += cyl_x(P.M2_TAP_R, y, P.SERVO_Z, -P.REAR_X + P.SKIN, P.servo_pad_x() + 1)
     return s
-
-
-def tub():
-    s = _shell()
-    s += both(_guard() + _well_rear_wall() + _guard_bosses())
-    s += _servo_mount()
-    room = bd.extrude(_body_plan(P.WALL / 2), TOP)
-    for at, size in ((P.BATTERY_AT, P.BATTERY_SIZE), (P.ESC_AT, P.ESC_SIZE), (P.RX_AT, P.RX_SIZE)):
-        s += _fence(at, size) & room
-    s -= _nose_cuts() + _arm_slots()
-    return soften(s) - both(_motor_slot()) - _screw_bores() - cyl_z(P.LOCK_D / 2, *P.lock_hole(), 0, P.FLOOR_IN + 1)
 
 
 def _arm_slots():

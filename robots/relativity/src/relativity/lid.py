@@ -38,10 +38,8 @@ def switch_window():
 
 def eyes(r_scale=1.0):
     """Oval sticker outline (right eye) as a sketch on the lid plane."""
-    half_w, half_h = 4.6, 6.0
-    x, y = 9.0, -29.5
-    at = (x, y)
-    return at, bd.Ellipse(half_w * r_scale, half_h * r_scale)
+    at = P.EYE_AT
+    return at, bd.Ellipse(P.EYE_SIZE[0] * r_scale, P.EYE_SIZE[1] * r_scale)
 
 
 def lid():
@@ -49,8 +47,6 @@ def lid():
     s = plan & sheet(0, -P.LID_T)
     for x, y in screw_sites():
         s -= on_lid(x, y, bd.Cylinder(P.M2_CLEAR_R, 4 * P.LID_T))
-    half, _, z1 = P.motor_box()
-    s -= bd.Pos(0, P.CAM_Y, z1 / 2) * bd.Box(2 * P.GEAR_FACE_X, 2 * half, z1)   # beds that hold the gearmotors down
     return soften(s) - switch_window()
 
 

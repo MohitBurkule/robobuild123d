@@ -64,34 +64,55 @@ def _meshes_closed(solid):
     return mesh.is_watertight and mesh.is_winding_consistent
 
 
-def _near_edges(solid, spots):
-    """Edges of `solid` whose midpoints lie on the remembered spots."""
+def _chains(edges):
+    """Edges grouped into runs that share end points, so one difficult corner does not spoil the others."""
+    def ends(e):
+        return {tuple(round(c, 2) for c in e.position_at(t)) for t in (0, 1)}
+    runs = []
+    for e in edges:
+        pts, group = ends(e), [e]
+        for run in [r for r in runs if r[0] & pts]:
+            runs.remove(run)
+            pts, group = pts | run[0], group + run[1]
+        runs.append((pts, group))
+    return [g for _, g in runs]
+
+
+def _fillet_spots(solid, spots, r):
+    """Fillet the edges whose midpoints are at `spots`; None when OCC cannot."""
     tol = 0.05
-    return [e for e in solid.edges() if any((e.position_at(0.5) - s).length < tol for s in spots)]
+    edges = [e for e in solid.edges() if any((e.position_at(0.5) - s).length < tol for s in spots)]
+    if not edges:
+        return solid
+    try:
+        out = single(bd.fillet(edges, r))
+        return out if out.is_valid and _meshes_closed(out) else None
+    except Exception:  # noqa: BLE001 - OCC raises many types when a radius does not fit
+        return None
 
 
-def soften(shape, radii=(1.1, 0.6), keep=None):
-    """Fillet the inside corners with the largest radius each one takes. `keep(midpoint)` True leaves a corner sharp."""
-    solid = single(shape)
-    shortest = 1.2
-    left = [e.position_at(0.5) for e in solid.edges() if e.length > shortest and _concave(solid, e) and not (keep and keep(e.position_at(0.5)))]
-    for r in radii:
-        todo, left = [left], []
+def _round_pass(solid, wanted, radii):
+    shortest = 0.8
+    edges = [e for e in solid.edges() if e.length > shortest and wanted(e) and _concave(solid, e)]
+    for run in _chains(edges):
+        todo = [[e.position_at(0.5) for e in run]]
         while todo:
             spots = todo.pop()
-            edges = _near_edges(solid, spots)
-            if not edges:
-                continue
-            try:
-                out = single(bd.fillet(edges, r))
-                good = out.is_valid and _meshes_closed(out)
-            except Exception:  # noqa: BLE001 - OCC raises many types when a radius does not fit; split the set and retry
-                good = False
-            if good:
-                solid = out
-            elif len(spots) == 1:
-                left += spots
+            for r in radii:
+                out = _fillet_spots(solid, spots, r)
+                if out is not None:
+                    solid = out
+                    break
             else:
-                half = len(spots) // 2
-                todo += [spots[:half], spots[half:]]
+                if len(spots) > 1:
+                    todo += [[s] for s in spots]
     return solid
+
+
+def soften(shape, radii=(1.1, 0.6)):
+    """Fillet the inside corners with the largest radius each takes: uprights first, so that the corner loops they meet
+    at floors and ceilings are smooth when their turn comes."""
+    def upright(e):
+        return e.geom_type == bd.GeomType.LINE and abs(e.tangent_at(0.5).Z) > 0.99
+    solid = _round_pass(single(shape), upright, radii)
+    return _round_pass(solid, lambda e: not upright(e), radii)
