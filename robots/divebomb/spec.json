@@ -236,7 +236,7 @@
    "parent": "arm",
    "rotates_with": "fixed",
    "at": [
-    -7.0,
+    -5.800000000000001,
     7.2,
     68.9
    ],
@@ -263,7 +263,7 @@
     }
    },
    "at": [
-    -0.97,
+    0.2299999999999993,
     7.2,
     68.9
    ],
@@ -300,7 +300,7 @@
      0
     ],
     "pivot": [
-     -0.97,
+     0.2299999999999993,
      7.2,
      68.9
     ],
@@ -813,7 +813,7 @@
    "at": [
     -25.8,
     -4.3,
-    4.6
+    6.199999999999999
    ],
    "rot": [
     0,
@@ -1000,7 +1000,7 @@
    "id": "f_fork_l1",
    "designation": "M2x8",
    "at": [
-    -35.85,
+    -36.2,
     36.7785,
     17.0464
    ],
@@ -1037,7 +1037,7 @@
    "id": "f_fork_l2",
    "designation": "M2x8",
    "at": [
-    -35.85,
+    -36.2,
     45.2785,
     13.6464
    ],
@@ -1074,7 +1074,7 @@
    "id": "f_fork_l3",
    "designation": "M2x6",
    "at": [
-    -35.85,
+    -36.2,
     56.2785,
     9.2464
    ],
@@ -1111,7 +1111,7 @@
    "id": "f_fork_r1",
    "designation": "M2x8",
    "at": [
-    35.85,
+    36.2,
     36.7785,
     17.0464
    ],
@@ -1148,7 +1148,7 @@
    "id": "f_fork_r2",
    "designation": "M2x8",
    "at": [
-    35.85,
+    36.2,
     45.2785,
     13.6464
    ],
@@ -1185,7 +1185,7 @@
    "id": "f_fork_r3",
    "designation": "M2x6",
    "at": [
-    35.85,
+    36.2,
     56.2785,
     9.2464
    ],
@@ -1407,7 +1407,7 @@
   },
   {
    "id": "f_stator_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -17.4,
     10.382,
@@ -1425,7 +1425,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1435,14 +1435,14 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.4
+    "grip": 5.6
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_stator_2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -17.4,
     4.018,
@@ -1460,7 +1460,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1470,14 +1470,14 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.4
+    "grip": 5.6
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_stator_3",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -17.4,
     4.018,
@@ -1495,7 +1495,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1505,14 +1505,14 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.4
+    "grip": 5.6
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_stator_4",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -17.4,
     10.382,
@@ -1530,7 +1530,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1540,7 +1540,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.4
+    "grip": 5.6
    },
    "tool": "hex1.3",
    "removable": true
@@ -1549,7 +1549,7 @@
    "id": "f_blade_1",
    "designation": "M2x5",
    "at": [
-    2.03,
+    3.23,
     8.9678,
     70.6678
    ],
@@ -1584,7 +1584,7 @@
    "id": "f_blade_2",
    "designation": "M2x5",
    "at": [
-    2.03,
+    3.23,
     5.4322,
     67.1322
    ],
@@ -1693,12 +1693,12 @@
      22.65
     ],
     [
-     -15.2,
+     -14.6,
      -3.0,
      48.0
     ],
     [
-     -8.0,
+     -6.800000000000001,
      -3.0,
      62.900000000000006
     ]

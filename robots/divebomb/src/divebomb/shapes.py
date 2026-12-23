@@ -107,7 +107,7 @@ def blend(part, radius, where):
         for e in part.edges():
             c = e.center()
             key = (round(c.X, 1), round(c.Y, 1), round(c.Z, 1))
-            if key in done or e.length < 2 * radius or not where(c):
+            if key in done or e.length < radius or not where(c):
                 continue
             done.add(key)
             if not _inside_corner(part, e):
