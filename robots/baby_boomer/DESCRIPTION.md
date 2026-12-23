@@ -9,6 +9,17 @@ Facts come from the photos; inferences are marked **(guess)**. Sizes are **estim
 
 ---
 
+## Built sizes (these replace the estimates below)
+
+One camera fit over about 60 points of aws72 and aws73 gave the proportions; 23 mm stock wheels set the scale.
+All numbers live in `src/baby_boomer/params.py`.
+
+- Tub and lid 72 x 73 mm, top at 19.9 mm. Wheels 22.6 x 6.8 mm. Front blocks 95.6 mm wide. Fork tips 80 mm ahead of centre.
+- Copied configuration: AWS 72 (barbed steel forks). The deer sticker of AWS 69 is left out.
+- Differences from the photos: the hinge has one knuckle per leaf (the real one has three segments); the dark green side
+  block has a finger notch and holds the power switch (its real use is not visible), with a 1.6 mm green root.
+- Inside is our own layout, since no photo shows it: four N10 motors, CS07 servo pushing the flap, 2S 180 mAh pack, Malenki Nano.
+
 ## 0. Coordinate system and naming
 
 - **Origin O** = floor point (z = 0) under the centre of the body footprint (front blocks and forks excluded).

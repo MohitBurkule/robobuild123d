@@ -1,5 +1,7 @@
 # baby_boomer: looks-first build notes
 
+> Log of the old kit.json model. The robot was rebuilt from scratch on 2026-12-23, see DESCRIPTION.md and `src/`.
+
 Built from `kit.json` (`robot kit`, plus the `extras`/`colors`/`ref` keys a small generator turns into patched parts, REFERENCE.json and masks).
 
 ## Round 1 (one-shot)

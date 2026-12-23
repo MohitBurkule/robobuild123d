@@ -408,7 +408,7 @@ def block_r():
     # clear the fillets at the root of the tongue
     root = [e for e in body.edges() if abs(e.center().Y - P.FRONT_Y) < P.FIT and e.center().Z <= top + P.FIT
             and P.TONGUE_X0 - P.WALL < e.center().X < P.TONGUE_X2 + P.WALL + P.RUN and e.length > P.RUN]
-    body = body.chamfer(P.BLEND_UP, None, root)
+    body = body.chamfer(P.BLEND + P.FOOT_GAP, None, root)
     for x in P.BLOCK_SCREWS:
         body -= rod_z(P.M25_TAP / 2, top - P.EPS, P.BELLY_Z + P.BLOCK_SCREW_L + P.CHIP_ROOM, x, P.BLOCK_SCREW_Y)
     return one(body - fork_slot())
