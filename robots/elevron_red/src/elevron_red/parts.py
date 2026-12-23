@@ -181,7 +181,7 @@ def _servo_env(grow, up=0.0):
 EAR_POST = 2.4           # ear pocket wall reach along x beside the ear plate
 SW_HOOK = (1.6, 0.9, 1.2)     # lid hooks under the switch ends: inner and outer half width, reach
 SW_BACK = 2.5            # half length of the rib behind the switch
-SW_LIP = (0.85, 0.3, 3.5)     # lid over the switch's rim: inner side, outer side and front, rear
+SW_LIP = (0.85, 3.5)     # lid over the switch's rim: inner side (no wire shows beside it), rear
 CLAMP = 0.05             # lid pads and posts to the part they hold
 BUTTON_R = 2.0           # M2 button head recess radius
 ESC_LAP = 1.5            # corner stops of the ESC reach this far along its sides
@@ -306,8 +306,8 @@ def lid():
         ye = sy + k * (P.SW_L / 2 + f)
         s += _box(sx - hi, sx + ho, ye, ye + k * P.WALL, bottom - P.WALL, P.lid_z0() + EPS) + _box(sx - hi, sx + ho, ye - k * (reach + f), ye + k * P.WALL, bottom - P.WALL, bottom)
     s += _box(sx - P.SW_W / 2 - f - P.WALL, sx - P.SW_W / 2 - f, sy - SW_BACK, sy + SW_BACK, sz, P.lid_z0() + EPS)
-    # opening over the slider; the lid laps the switch's rim all round, so no wire shows
-    s -= _box(sx - P.SW_W / 2 + SW_LIP[0], sx + P.SW_W / 2 - SW_LIP[1], sy - P.SW_L / 2 + SW_LIP[2], sy + P.SW_L / 2 - SW_LIP[1], P.lid_z0() - 1, P.CH_TOP + 1)
+    # opening over the slider, from the tub wall to the front hook
+    s -= _box(sx - P.SW_W / 2 + SW_LIP[0], sx + P.SW_W / 2 + f, sy - P.SW_L / 2 + SW_LIP[1], sy + P.SW_L / 2 + f, P.lid_z0() - 1, P.CH_TOP + 1)
     for x, y in P.COV_SCREWS:
         for k in (1, -1):
             s -= _cyl_z(P.CLEAR_D / 2, k * x, y, P.lid_z0() - 1, P.CH_TOP + 1)
