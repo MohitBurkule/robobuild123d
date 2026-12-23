@@ -20,12 +20,6 @@
    "mask": "reference/nightwish.aws63_mask.png",
    "view": "iso",
    "approximate": true
-  },
-  {
-   "image": "reference/nightwish_aws62.webp",
-   "mask": "reference/nightwish_aws62_mask.png",
-   "view": "iso",
-   "approximate": true
   }
  ],
  "claims": [
@@ -161,9 +155,9 @@
      -5.7,
      24.8
     ],
-    "min": 0,
+    "min": -10.7,
     "max": 62.0,
-    "default": 0
+    "default": -10.7
    },
    "label": "crescent arm: swings down over the forks to clamp, and back up to lift and self-right"
   },

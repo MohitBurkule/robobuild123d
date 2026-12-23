@@ -6,17 +6,18 @@
   "axis": "x"
  },
  "photos": [
-  "nightwish.aws63.webp",
-  "nightwish_aws62.webp"
+  "nightwish.aws63.webp"
  ],
  "mask_mode": {
-  "nightwish.aws63.webp": "textured",
-  "nightwish_aws62.webp": "textured"
+  "nightwish.aws63.webp": "cut"
  },
  "view": {
   "nightwish.aws63.webp": "left"
  },
  "view_source": {
   "nightwish.aws63.webp": "user camera pick (azimuth 180, elevation 35); replaces the automatic label"
+ },
+ "photos_left_out": {
+  "nightwish_aws62.webp": "black robot on black leather, no mask mode finds its outline (IoU 0.12-0.23 with the hand-traced outline in calibration/landmarks.json); scored by calibration/score.py instead"
  }
 }

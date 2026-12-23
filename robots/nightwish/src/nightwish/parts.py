@@ -3,6 +3,7 @@ wheel parts (axle frame)."""
 import math
 
 import build123d as bd
+from scipy.spatial import ConvexHull
 
 from .params import *  # noqa: F401,F403
 
@@ -81,7 +82,7 @@ def soften(part, r=SOFT_R, pick=lambda e: True):
 
 
 def upright(e):
-    return e.geom_type == bd.GeomType.LINE and abs((e % 0).Z) > 0.99
+    return e.geom_type == bd.GeomType.LINE and abs((e % 0).Z) > UPRIGHT
 
 
 def at_z(z):
@@ -103,6 +104,23 @@ def relief(x, y, sx, sy, z0, z1=TUB_TOP + EPS):
     (x, y) is the corner, (sx, sy) points from the pocket into the walls."""
     inset = SOFT_R * math.sqrt(0.5)
     return zcyl(x - sx * inset, y - sy * inset, SOFT_R + PRESS, z0, z1)
+
+
+def hull(points):
+    """Convex solid through the points: one face per hull plane."""
+    planes = {}
+    h = ConvexHull(points)
+    for tri, eq in zip(h.simplices, h.equations):
+        planes.setdefault(tuple(eq.round(6)), set()).update(tri)
+    faces = []
+    for eq, ids in planes.items():
+        n = bd.Vector(*eq[:-1])
+        c = sum((bd.Vector(*points[i]) for i in ids), bd.Vector()) / len(ids)
+        frame = bd.Plane(origin=c, z_dir=n)
+        local = {i: frame.to_local_coords(bd.Vector(*points[i])) for i in ids}
+        loop = sorted(ids, key=lambda i: math.atan2(local[i].Y, local[i].X))
+        faces.append(bd.Face(bd.Wire.make_polygon([points[i] for i in loop], close=True)))
+    return bd.Solid(bd.Shell(faces))
 
 
 # ---- tub
@@ -138,16 +156,47 @@ def ramp_frame(x, s, lift=0.0):
     return bd.Pos(x, y, z) * bd.Rot(-RAMP_DEG, 0, 0)
 
 
+def _flare():
+    """Right wedge's inner side widening toward the body, blended into the sloped front wall. Drawn at the floor and
+    extruded along the edge where the two faces meet, so the blend follows the slope."""
+    def inner(y):
+        return FORK_IN - FORK_FLARE * (WEDGE_NOSE - y) / (WEDGE_NOSE - FRONT_Y)
+    foot, top = (inner(FRONT_FOOT), FRONT_FOOT), (inner(FRONT_Y), FRONT_Y)
+    aside, behind = foot[0] - 2 * SOFT_R, FRONT_Y - EPS
+    face = poly((aside, behind), (aside, foot[1]), foot, (FORK_IN, WEDGE_NOSE), (FORK_IN + EPS, WEDGE_NOSE),
+                (FORK_IN + EPS, behind))
+    face = bd.fillet([v for v in face.vertices() if math.dist((v.X, v.Y), foot) < PROBE], SOFT_R)
+    along = bd.Vector(top[0] - foot[0], top[1] - foot[1], TUB_TOP - BELLY)
+    solid = bd.Pos(0, 0, BELLY) * bd.extrude(face, amount=along.length, dir=along.normalized())
+    return solid & _wedge(aside - EPS, FORK_IN + EPS)
+
+
 def _fork():
     """Right wedge: open-topped tray closed by the aluminium plate, solid at the nose round the two inserts."""
     shell = _wedge(FORK_IN, FORK_OUT)
     y1 = ramp_point(PLATE_SCREWS[0], -PLATE_T - INSERT_L / 2)[0] - BOSS_R  # solid nose round both screws
     tray = bd.Rectangle(PLATE_W - 2 * WALL, y1 - FRONT_Y)
     tray = plan(bd.Pos(PLATE_X, (y1 + FRONT_Y) / 2) * rounded(tray, CORNER_R), FLOOR, LID_TOP)
+    shell += _flare()
     part = shell - tray
     for s in PLATE_SCREWS:
         part -= ramp_frame(PLATE_X, s, -PLATE_T) * bore(-INSERT_L - BORE_EXTRA, EPS)
     return part
+
+
+def _skirt():
+    """Right flank's lean: nothing at SKIRT_TOP, SKIRT at the floor, running out to nothing at the arch and the nose."""
+    inner, x = HALF_W - EPS, HALF_W
+    y0, y1 = ARCH_Y + CORNER_R, ARCH_Y + CORNER_R + SKIRT_RUN
+
+    def back(y):
+        return [(inner, y, BELLY), (inner, y, SKIRT_TOP)]
+
+    def full(y):
+        return back(y) + [(x + SKIRT, y, BELLY), (x, y, SKIRT_TOP)]
+    rear = hull(back(y0) + [(x, y0, BELLY), (x, y0, SKIRT_TOP)] + full(y1))
+    nose = hull(full(FRONT_Y) + [(inner, WEDGE_NOSE, BELLY), (x, WEDGE_NOSE, BELLY)])
+    return rear + hull(full(y1) + full(FRONT_Y)) + (nose & _wedge(inner - EPS, x + SKIRT + EPS))
 
 
 def motor_envelope(s, grow):
@@ -204,7 +253,9 @@ def tub():
     shape = bd.fillet([v for v in shape.vertices() if v.Y < FRONT_Y - 1], CORNER_R)  # the wedges carry the front corners
     body = plan(shape, BELLY, TUB_TOP)
     body -= plan(rounded(_outline(WALL), CORNER_R), FLOOR, TUB_TOP + EPS)
-    body += both(_fork() + _motor_bay())
+    body += both(_fork() + _skirt() + _motor_bay())
+    body += side_prism([(FRONT_Y - EPS, BELLY), (FRONT_FOOT, BELLY), (FRONT_Y, TUB_TOP), (FRONT_Y - EPS, TUB_TOP)],
+                       -FORK_IN, FORK_IN)  # sloped front between the forks
 
     # servo pocket: a wall behind, a wall on the left; the front wall and the arm well close the other two sides
     sy0, sy1 = SERVO_Y - SERVO_W / 2 - FIT, FRONT_Y - WALL
@@ -218,7 +269,7 @@ def tub():
     # arm well: right wall full height, left wall stands beside the ears and carries the servo's thrust
     body += box(WELL_X1, WELL_X1 + RIB, sy0 - RIB, sy1 + EPS, BELLY, TUB_TOP)
     body += box(ear1, WELL_X0, sy0 - EPS, sy1 + EPS, BELLY, seat)
-    body -= box(WELL_X0, WELL_X1, sy0, FRONT_Y + EPS, PIVOT_Z - WELL_DROP, TUB_TOP + EPS)
+    body -= box(WELL_X0, WELL_X1, sy0, FRONT_FOOT + EPS, PIVOT_Z - WELL_DROP, TUB_TOP + EPS)
 
     # battery: side stops and a low rear rail; the servo wall is its front stop
     by0 = BAT_Y - BAT_T / 2 - FIT

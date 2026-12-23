@@ -65,7 +65,7 @@ parts.append(made("cowl", "structure", "petg", color=GLITTER, up="-z", label="gl
 parts.append(made("arm", "weapon", "nylon", at=(P.ARM_X, P.PIVOT_Y, P.PIVOT_Z), up="+x", color=GLITTER,
                   weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", rotates_with="arm",
                   joint={"kind": "revolute", "axis": [-1, 0, 0], "pivot": r3((P.ARM_X, P.PIVOT_Y, P.PIVOT_Z)),
-                         "min": 0, "max": P.ARM_DOWN, "default": 0},
+                         "min": -P.ARM_UP, "max": P.ARM_DOWN, "default": -P.ARM_UP},
                   label="crescent arm: swings down over the forks to clamp, and back up to lift and self-right"))
 lean = math.radians(P.HORN_LEAN)
 parts.append(made("horns", "other", "nylon", parent="arm", up="+z", color=GLITTER, rotates_with="arm",
@@ -147,7 +147,7 @@ spec = {
     "can_run_inverted": False,
     "proven_design": {"robot": "Nightwish", "source": "AWS 62 and AWS 63 event photos, robots/nightwish/reference"},
     "reference": [{"image": f"reference/{n}.webp", "mask": f"reference/{n}_mask.png", "view": "iso", "approximate": True}
-                  for n in ("nightwish.aws63", "nightwish_aws62")],
+                  for n in ("nightwish.aws63",)],  # aws62: black on black, see REFERENCE.json
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }

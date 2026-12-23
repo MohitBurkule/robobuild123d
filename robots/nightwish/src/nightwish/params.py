@@ -12,6 +12,7 @@ EPS = 0.5  # cutter overshoot
 FIT = 0.2  # bought part in a printed pocket, per side
 SNUG = 0.15  # hold-down pad above a bought part
 PRESS = 0.05  # press fit, per side
+UPRIGHT = 0.97  # z part of an edge's direction that still counts as vertical (the front wall leans 9 degrees)
 PROBE = 0.05  # how far beside an edge the solid is sampled
 RUN = 1.0  # clearance of anything that moves
 
@@ -70,6 +71,10 @@ PLATE_TOP = (PLATE_CREASE[0] - (PLATE_TOP_Z - PLATE_CREASE[1]) / math.tan(math.r
 PLATE_X = (FORK_IN + FORK_OUT) / 2
 PLATE_W = FORK_OUT - FORK_IN
 PLATE_SCREWS = (5.0, 15.5)  # [photo] down the ramp from the crease
+FRONT_FOOT = 6.1  # [photo] the front wall slopes out to here at the floor
+SKIRT = 3.0  # [photo] the flanks lean out by this at the floor, seen in both photos
+SKIRT_TOP = TUB_TOP - 5.0  # below the lid screws
+SKIRT_RUN = 2.0 * SKIRT  # the lean builds up over this length behind the wheel arch
 WEDGE_NOSE = 30.0  # the print stops here; only the plate runs on to the floor
 
 # ---- drive motors
@@ -94,12 +99,14 @@ ARM_HOLES = ((-3.1, 45.7, 3.9), (3.7, 52.7, 3.5), (10.9, 55.7, 2.7), (18.0, 55.4
 HUB_R = 6.0
 SPLINE_D = 4.8
 WELL_DROP = HUB_R + RUN + 2.0  # the well's front lip clears the root when the arm is down
+ARM_UP = 10.7  # [photo] AWS 63 holds the arm this much higher than AWS 62; the parked pose
 ARM_DOWN = 62.0  # swing from the photo pose down to the floor between the forks
 WELL_X0, WELL_X1 = ARM_X - ARM_T / 2 - RUN - 0.2, ARM_X + ARM_T / 2 + RUN
+FORK_FLARE = FORK_IN - WELL_X1  # [photo] ~3: each wedge widens inward at the body, flush with the arm well's side
 
 # ---- horns (spike pair) on the arm's crest
 HORN_T = 2.4
-HORN_Y = 6.5  # [photo]
+HORN_Y = 5.0  # [photo]
 HORN_BASE = (HORN_Y, OUTER_C[1] + math.sqrt(OUTER_R ** 2 - (HORN_Y - OUTER_C[0]) ** 2))  # on the crest
 HORN_LEAN = 115.0  # [photo] direction in YZ from +Y
 HORN_L, HORN_SPREAD, HORN_W, HORN_TIP = 18.0, 14.0, 5.0, 1.6  # [photo]

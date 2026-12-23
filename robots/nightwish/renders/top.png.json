@@ -1,83 +1,114 @@
 {
- "spec": "/tmp/work10_nightwish/robots/nightwish/spec.json",
- "rendered_at": 1795051575.569344,
+ "spec": "/home/user/robobuild123d/robots/nightwish/spec.json",
+ "rendered_at": 1798059713.941965,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "fork_0",
-  "fork_1",
-  "claw",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_mount_fork_0",
-  "dt_mount_fork_1",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_servo_claw",
-  "el_switch"
+  "tub",
+  "lid",
+  "cowl",
+  "arm",
+  "horns",
+  "fork_plate_r",
+  "wing_r",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "ins_plate_r0",
+  "ins_plate_r1",
+  "ins_wing_r0",
+  "ins_wing_r1",
+  "ins_lid_r0",
+  "ins_lid_r1",
+  "fork_plate_l",
+  "wing_l",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "ins_plate_l0",
+  "ins_plate_l1",
+  "ins_wing_l0",
+  "ins_wing_l1",
+  "ins_lid_l0",
+  "ins_lid_l1",
+  "ins_cowl_0",
+  "ins_cowl_1",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_plate_r0",
+  "scr_plate_r1",
+  "scr_wing_r0",
+  "scr_wing_r1",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_plate_l0",
+  "scr_plate_l1",
+  "scr_wing_l0",
+  "scr_wing_l1",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_cowl_0",
+  "scr_cowl_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    0.012999999999998652,
-    -10.983,
-    -2.989
+    0.0,
+    -18.7,
+    22.3
    ],
    "to": [
-    -4.0,
-    -35.654,
-    -4.0
+    -24.5,
+    -9.4,
+    18.55
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.0,
-    -35.654,
-    -4.0
+    -24.5,
+    -1.4000000000000004,
+    18.55
    ],
    "to": [
-    -11.987,
-    -27.983,
-    9.511
+    21.3,
+    -26.1,
+    6.300000000000001
    ]
   },
-  "w_m1": {
+  "w_m_r": {
    "from": [
-    11.013,
-    -19.983,
-    9.511
+    21.3,
+    -3.0999999999999996,
+    14.3
    ],
    "to": [
-    2.6000000000000014,
-    -25.0,
-    0.0
+    1.9000000000000004,
+    -34.5,
+    13.0
    ]
   },
-  "w_m2": {
+  "w_m_l": {
    "from": [
-    -11.987,
-    -19.983,
-    9.511
+    21.3,
+    -26.1,
+    14.3
    ],
    "to": [
-    -2.6000000000000014,
-    -25.0,
-    0.0
+    -1.9000000000000004,
+    -40.5,
+    13.0
    ]
   },
-  "w_sig_claw": {
+  "w_servo": {
    "from": [
-    11.013,
-    -27.983,
-    9.511
+    21.3,
+    -3.0999999999999996,
+    6.300000000000001
    ],
    "to": [
-    -21.987,
-    -12.483,
-    2.511
+    -11.1,
+    -5.7,
+    30.8
    ]
   }
  }

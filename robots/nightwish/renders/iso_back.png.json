@@ -1,0 +1,115 @@
+{
+ "spec": "/home/user/robobuild123d/robots/nightwish/spec.json",
+ "rendered_at": 1798059714.0758922,
+ "bodies": [
+  "tub",
+  "lid",
+  "cowl",
+  "arm",
+  "horns",
+  "fork_plate_r",
+  "wing_r",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "ins_plate_r0",
+  "ins_plate_r1",
+  "ins_wing_r0",
+  "ins_wing_r1",
+  "ins_lid_r0",
+  "ins_lid_r1",
+  "fork_plate_l",
+  "wing_l",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "ins_plate_l0",
+  "ins_plate_l1",
+  "ins_wing_l0",
+  "ins_wing_l1",
+  "ins_lid_l0",
+  "ins_lid_l1",
+  "ins_cowl_0",
+  "ins_cowl_1",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_plate_r0",
+  "scr_plate_r1",
+  "scr_wing_r0",
+  "scr_wing_r1",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_plate_l0",
+  "scr_plate_l1",
+  "scr_wing_l0",
+  "scr_wing_l1",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_cowl_0",
+  "scr_cowl_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -18.7,
+    22.3
+   ],
+   "to": [
+    -24.5,
+    -9.4,
+    18.55
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -24.5,
+    -1.4000000000000004,
+    18.55
+   ],
+   "to": [
+    21.3,
+    -26.1,
+    6.300000000000001
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    21.3,
+    -3.0999999999999996,
+    14.3
+   ],
+   "to": [
+    1.9000000000000004,
+    -34.5,
+    13.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    21.3,
+    -26.1,
+    14.3
+   ],
+   "to": [
+    -1.9000000000000004,
+    -40.5,
+    13.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    21.3,
+    -3.0999999999999996,
+    6.300000000000001
+   ],
+   "to": [
+    -11.1,
+    -5.7,
+    30.8
+   ]
+  }
+ }
+}
