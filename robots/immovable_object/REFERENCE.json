@@ -11,14 +11,16 @@
  ],
  "view": {
   "immovable_object.aws69.webp": "front_left_iso",
-  "immovable_object.aws71.webp": "front",
+  "immovable_object.aws71.webp": "front_left_iso",
   "immovable_object.aws72.webp": "front_right_iso"
  },
  "elevation": {
-  "immovable_object.aws71.webp": 45,
-  "immovable_object.aws72.webp": 45
+  "immovable_object.aws71.webp": 25,
+  "immovable_object.aws72.webp": 35
  },
  "view_source": {
-  "immovable_object.aws69.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+  "immovable_object.aws69.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label",
+  "immovable_object.aws71.webp": "was the automatic label `front, elevation 45`; corrected from the photo alone: a perspective camera solved from fork tips, lid corners, screws and wheels shared by all 3 photos puts it at azimuth 122, elevation 27 (tools/photo_cal.py)",
+  "immovable_object.aws72.webp": "was the automatic label `front_right_iso, elevation 45`; corrected from the photo alone: a perspective camera solved from fork tips, lid corners, screws and wheels shared by all 3 photos puts it at azimuth 46, elevation 34 (tools/photo_cal.py)"
  }
 }

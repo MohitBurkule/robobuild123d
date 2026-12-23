@@ -4,44 +4,44 @@
   "photo mask",
   "monocular depth (Depth Anything V2 small)"
  ],
- "declared_view": "front",
+ "declared_view": "front_left_iso",
  "camera": {
-  "azimuth": 130.48,
-  "elevation": 20.68,
-  "roll": -0.65,
-  "distance_mm": 328.8,
+  "azimuth": 123.64,
+  "elevation": 23.27,
+  "roll": 3.51,
+  "distance_mm": 292.2,
   "intrinsics_px": {
-   "fx": 4478.2,
-   "fy": 4478.2,
-   "cx": 1130.6,
-   "cy": 596.9,
+   "fx": 4624.2,
+   "fy": 4624.2,
+   "cx": 1117.7,
+   "cy": 517.3,
    "width": 2184,
    "height": 1463,
-   "fov_deg_long_side": 27.4
+   "fov_deg_long_side": 26.6
   },
   "camera_position_mm": [
-   -199.7,
-   234.0,
-   116.1
+   -148.7,
+   223.5,
+   115.4
   ],
   "robot_in_camera_4x4": [
    [
-    -0.76316,
-    -0.64613,
-    -0.01069,
+    -0.81753,
+    -0.57313,
+    0.05626,
     0.0
    ],
    [
-    -0.22055,
-    0.27598,
-    -0.93552,
-    -0.0
+    -0.26944,
+    0.29432,
+    -0.91694,
+    0.0
    ],
    [
-    0.60741,
-    -0.71159,
-    -0.35312,
-    328.80167
+    0.50897,
+    -0.76478,
+    -0.39504,
+    292.24153
    ],
    [
     0.0,
@@ -50,48 +50,48 @@
     1.0
    ]
   ],
-  "view_string": "130,21!"
+  "view_string": "124,23!"
  },
  "scores": {
-  "iou": 0.835,
-  "depth_corr": 0.723
+  "iou": 0.931,
+  "depth_corr": 0.884
  },
- "confidence": "ambiguous",
- "runner_up_loss_gap": 0.043,
+ "confidence": "high",
+ "runner_up_loss_gap": 0.205,
  "alternatives": [
   {
-   "azimuth": 131.5,
-   "elevation": 23.0,
-   "loss": 0.272,
-   "iou": 0.829,
-   "depth_corr": 0.712
+   "azimuth": 219.9,
+   "elevation": 26.2,
+   "loss": 0.314,
+   "iou": 0.824,
+   "depth_corr": 0.606
   },
   {
-   "azimuth": 125.2,
-   "elevation": 19.5,
-   "loss": 0.295,
-   "iou": 0.806,
-   "depth_corr": 0.715
+   "azimuth": 218.9,
+   "elevation": 27.0,
+   "loss": 0.315,
+   "iou": 0.82,
+   "depth_corr": 0.616
   },
   {
-   "azimuth": 297.4,
-   "elevation": 33.0,
-   "loss": 0.306,
-   "iou": 0.817,
-   "depth_corr": 0.65
+   "azimuth": 315.6,
+   "elevation": 34.0,
+   "loss": 0.392,
+   "iou": 0.758,
+   "depth_corr": 0.573
   },
   {
-   "azimuth": 226.4,
-   "elevation": 31.2,
-   "loss": 0.367,
-   "iou": 0.794,
-   "depth_corr": 0.538
+   "azimuth": 206.2,
+   "elevation": 63.7,
+   "loss": 0.448,
+   "iou": 0.733,
+   "depth_corr": 0.483
   }
  ],
  "model_bbox_centre_mm": [
   0.0,
-  27.0,
-  3.2
+  19.0,
+  20.2
  ],
  "assumptions": [
   "robot flat on floor",

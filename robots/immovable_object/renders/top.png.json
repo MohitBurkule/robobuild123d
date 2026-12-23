@@ -1,84 +1,124 @@
 {
- "spec": "/tmp/work10_immovable_object/robots/immovable_object/spec.json",
- "rendered_at": 1795062176.398801,
+ "spec": "/home/user/robobuild123d/robots/immovable_object/spec.json",
+ "rendered_at": 1798057519.3739645,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
+  "tub",
+  "lid",
+  "switch_pad",
+  "plough",
   "fork_0",
+  "fork_pin_0",
   "fork_1",
+  "fork_pin_1",
   "fork_2",
+  "fork_pin_2",
   "fork_3",
-  "shield",
-  "dt_hub_wheel_l0",
-  "dt_axle_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_axle_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dt_mount_fork_0",
-  "dt_mount_fork_1",
-  "dt_mount_fork_2",
-  "dt_mount_fork_3",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "fs_look_chassis_0",
-  "fs_look_chassis_1",
-  "fs_look_chassis_2",
-  "fs_look_chassis_3"
+  "fork_pin_3",
+  "hub_rr",
+  "wheel_rr",
+  "motor_rr",
+  "hub_rl",
+  "wheel_rl",
+  "motor_rl",
+  "hub_fr",
+  "wheel_fr",
+  "motor_fr",
+  "hub_fl",
+  "wheel_fl",
+  "motor_fl",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid_0",
+  "ins_lid_1",
+  "ins_lid_2",
+  "ins_lid_3",
+  "ins_plough_0",
+  "ins_plough_1",
+  "ins_tongue_0",
+  "ins_tongue_1",
+  "f_lid_0",
+  "f_lid_1",
+  "f_lid_2",
+  "f_lid_3",
+  "f_switch_0",
+  "f_switch_1",
+  "f_plough_0",
+  "f_plough_1",
+  "f_tongue_0",
+  "f_tongue_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -0.5,
-    8.5,
-    -4.5
+    0.0,
+    3.9000000000000004,
+    9.95
    ],
    "to": [
-    -4.5,
-    -15.5,
-    -5.0
+    -3.0,
+    8.5,
+    20.95
    ]
   },
   "w_sw_esc": {
    "from": [
-    3.5,
-    -15.5,
-    -5.0
+    0.0,
+    8.5,
+    20.95
    ],
    "to": [
-    -16.5,
-    -8.5,
-    4.5
+    -16.0,
+    8.1,
+    6.6
    ]
   },
-  "w_m1": {
+  "w_rl": {
    "from": [
-    15.5,
-    3.5,
-    4.5
+    16.0,
+    20.1,
+    6.6
    ],
    "to": [
-    7.5,
-    20.0,
-    -2.0
+    -7.300000000000001,
+    -22.7,
+    17.5
    ]
   },
-  "w_m2": {
+  "w_fl": {
    "from": [
-    -16.5,
-    3.5,
-    4.5
+    16.0,
+    20.1,
+    6.6
    ],
    "to": [
-    -7.5,
-    20.0,
-    -2.0
+    -7.300000000000001,
+    14.999999999999998,
+    13.0
+   ]
+  },
+  "w_rr": {
+   "from": [
+    -16.0,
+    20.1,
+    6.6
+   ],
+   "to": [
+    7.300000000000001,
+    -22.7,
+    17.5
+   ]
+  },
+  "w_fr": {
+   "from": [
+    -16.0,
+    20.1,
+    6.6
+   ],
+   "to": [
+    7.300000000000001,
+    15.0,
+    13.0
    ]
   }
  }
