@@ -1,0 +1,116 @@
+{
+ "spec": "/home/user/robobuild123d/robots/slipper/spec.json",
+ "rendered_at": 1798066773.4244587,
+ "bodies": [
+  "tray",
+  "shell",
+  "floor",
+  "toe",
+  "strap",
+  "foam",
+  "hinge_pin",
+  "flap",
+  "hinge_bar",
+  "strip",
+  "horn",
+  "nut_big_r",
+  "nut_big_l",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_shell_rear_r",
+  "scr_shell_mid_r",
+  "scr_shell_arm_r",
+  "scr_toe_r",
+  "scr_shell_rear_l",
+  "scr_shell_mid_l",
+  "scr_shell_arm_l",
+  "scr_toe_l",
+  "scr_tray_0",
+  "scr_tray_1",
+  "scr_tray_2",
+  "scr_tray_3",
+  "scr_strap_0",
+  "scr_strap_1",
+  "scr_strap_2",
+  "scr_hinge_r",
+  "scr_hinge_l",
+  "scr_small_r",
+  "scr_small_l",
+  "scr_big_r",
+  "scr_big_l",
+  "scr_servo_0",
+  "scr_servo_1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    4.0,
+    -8.2,
+    9.75
+   ],
+   "to": [
+    4.5,
+    13.35,
+    13.15
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    7.5,
+    13.35,
+    13.15
+   ],
+   "to": [
+    26.9,
+    0.8000000000000007,
+    8.75
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    26.9,
+    -22.2,
+    16.75
+   ],
+   "to": [
+    0.75,
+    -37.0,
+    14.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    26.9,
+    0.8000000000000007,
+    16.75
+   ],
+   "to": [
+    -0.75,
+    -37.0,
+    14.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    26.9,
+    -22.2,
+    8.75
+   ],
+   "to": [
+    -14.95,
+    -27.08008215958084,
+    29.04938652955629
+   ]
+  }
+ }
+}

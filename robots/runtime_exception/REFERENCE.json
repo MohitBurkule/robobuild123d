@@ -1,0 +1,35 @@
+{
+ "robot_type": "flipper",
+ "type_source": "wiki page text (aws.fandom.com/wiki/Runtime_Exception): `weapon=Flipper`, 'two-wheeled front-hinged flipper-user', category Robots with Front-hinged Flippers; aws72 shows the hinge pin, the lever fin and the servo",
+ "wheels": 2,
+ "weapon": {
+  "kind": "flipper",
+  "axis": "x"
+ },
+ "photos": [
+  "runtime_exception.aws74.webp",
+  "runtime_exception.aws72.webp"
+ ],
+ "photos_source": "aws70 (plough setup, grey metal on a grey table) stays out: no mask mode finds its outline; its landmarks are used in SOLVE.md",
+ "view": {
+  "runtime_exception.aws74.webp": "front_right_iso",
+  "runtime_exception.aws72.webp": "front_left_iso",
+  "runtime_exception.aws70.webp": "front_right_iso"
+ },
+ "elevation": {
+  "runtime_exception.aws74.webp": 35,
+  "runtime_exception.aws70.webp": 45,
+  "runtime_exception.aws72.webp": 25
+ },
+ "view_source": {
+  "runtime_exception.aws74.webp": "read from the photo: the wedge (front) points to the image right and the visible side wall is the robot's right, so the camera is front-right (FACTS handedness rule); about a third of the top plate shows, elevation 35",
+  "runtime_exception.aws72.webp": "read from the photo: forks point to the image left, robot's left side visible, front-left; low camera showing little top (photopose fit el 27), elevation 25",
+  "runtime_exception.aws70.webp": "corrected from front_left_iso, photo not scored: the plough (front) faces the viewer and the image right, the robot's right wheel is at the image left; the joint camera solve (SOLVE.md) puts the camera 26 deg to the robot's right"
+ },
+ "build": {
+  "runtime_exception.aws72.webp": {
+   "spec": "spec_forks.json",
+   "why": "clear forks on the arm's four front screws in place of the plough, top sheet taken off"
+  }
+ }
+}
