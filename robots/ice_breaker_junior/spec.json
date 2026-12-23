@@ -12,7 +12,7 @@
   "cells": 2
  },
  "weapon_lock": {
-  "type": "removable_pin",
+  "type": "external_pin",
   "dia_mm": 3.0,
   "axis": [
    1,
@@ -121,7 +121,7 @@
     0.0
    ],
    "color": "#23262a",
-   "label": "spine under the hump: four screws down into the tub, both weapon arms bolt to its flanks",
+   "label": "spine under the hump: three screws down into the tub, both weapon arms bolt to its flanks",
    "print_orientation": "+z"
   },
   {
@@ -337,7 +337,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    24.45,
+    24.05,
     -17.0,
     15.0
    ],
@@ -510,7 +510,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -24.45,
+    -24.05,
     -17.0,
     15.0
    ],
@@ -614,9 +614,9 @@
     }
    },
    "at": [
-    0,
-    -1.1926,
-    -1.2519
+    -2.8,
+    29.9713,
+    25.9522
    ],
    "rot": [
     -4.37066,
@@ -625,6 +625,9 @@
    ],
    "color": "#cfd3d8",
    "label": "3 mm steel disc, three teeth, laser cut",
+   "secondary_ops": [
+    "drilled"
+   ],
    "rotates_with": "weapon",
    "organic": true,
    "joint": {
@@ -671,20 +674,21 @@
     }
    },
    "at": [
-    0,
-    -1.1926,
-    -1.2519
-   ],
-   "rot": [
-    -4.37066,
+    -3.85,
     0.0,
     0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
    ],
    "color": "#777777",
    "label": "motor shaft lengthened into the left bearing",
    "stock": "3 mm Ti-6Al-4V rod",
    "shaft_of": "weapon_motor",
-   "rotates_with": "weapon"
+   "rotates_with": "weapon",
+   "parent": "weapon"
   },
   {
    "id": "wbearing",
@@ -699,9 +703,9 @@
     }
    },
    "at": [
-    0,
-    -1.1926,
-    -1.2519
+    -10.5,
+    29.9713,
+    25.9522
    ],
    "rot": [
     -4.37066,
@@ -709,35 +713,35 @@
     0.0
    ],
    "color": "#555555",
-   "label": "683ZZ 3x7x3 in the left pod",
-   "stock": "683ZZ",
+   "label": "MR83ZZ 3x8x3 in the left pod",
+   "stock": "MR83ZZ",
    "rotates_with": "fixed"
   },
   {
    "id": "battery",
    "kind": "battery",
-   "catalog": "lipo_2s_350",
+   "catalog": "lipo_2s_450",
    "at": [
-    1.2,
-    -2.6114,
-    14.3014
+    2.2,
+    -0.6712,
+    14.7549
    ],
    "rot": [
     4.37066,
     0.0,
     180.0
    ],
-   "label": "2S 350 mAh pack across the middle",
-   "retained": "velcro"
+   "label": "2S 450 mAh pack boxed in by floor ribs, well wall and core",
+   "retained": "pocket"
   },
   {
    "id": "rxesc",
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -25.3,
-    6.1338,
-    10.6243
+    -25.9,
+    2.9126,
+    10.4693
    ],
    "rot": [
     -0.0,
@@ -752,9 +756,9 @@
    "kind": "esc",
    "catalog": "bbb_brushless_esc_20a",
    "at": [
-    26.4,
-    5.6969,
-    10.1562
+    27.6,
+    4.2705,
+    9.8641
    ],
    "rot": [
     -0.0,
@@ -769,9 +773,9 @@
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    14.4,
-    8.147,
-    18.594
+    27.4,
+    8.7986,
+    19.2463
    ],
    "rot": [
     -4.37066,
@@ -843,8 +847,8 @@
    "catalog": "heatset_m2",
    "at": [
     18.8,
-    20.9555,
-    18.2168
+    19.5596,
+    18.3235
    ],
    "rot": [
     -4.37066,
@@ -859,8 +863,8 @@
    "catalog": "heatset_m2",
    "at": [
     23.6,
-    23.0818,
-    14.5441
+    23.5804,
+    14.506
    ],
    "rot": [
     85.62934,
@@ -907,8 +911,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    2.2991,
-    10.3156
+    2.2839,
+    10.1162
    ],
    "rot": [
     0.0,
@@ -923,8 +927,8 @@
    "catalog": "heatset_m2",
    "at": [
     36.5,
-    8.3096,
-    15.4726
+    8.509,
+    15.4573
    ],
    "rot": [
     0.0,
@@ -938,7 +942,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    6.2,
+    6.5,
     -9.9963,
     27.9038
    ],
@@ -954,7 +958,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    6.2,
+    6.5,
     -0.2248,
     27.1569
    ],
@@ -987,8 +991,8 @@
    "catalog": "heatset_m2",
    "at": [
     8.3,
-    16.2787,
-    30.509
+    15.8799,
+    30.5395
    ],
    "rot": [
     0.0,
@@ -1067,8 +1071,8 @@
    "catalog": "heatset_m2",
    "at": [
     -18.8,
-    20.9555,
-    18.2168
+    19.5596,
+    18.3235
    ],
    "rot": [
     -4.37066,
@@ -1083,8 +1087,8 @@
    "catalog": "heatset_m2",
    "at": [
     -23.6,
-    23.0818,
-    14.5441
+    23.5804,
+    14.506
    ],
    "rot": [
     85.62934,
@@ -1131,8 +1135,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    2.2991,
-    10.3156
+    2.2839,
+    10.1162
    ],
    "rot": [
     0.0,
@@ -1147,8 +1151,8 @@
    "catalog": "heatset_m2",
    "at": [
     -36.5,
-    8.3096,
-    15.4726
+    8.509,
+    15.4573
    ],
    "rot": [
     0.0,
@@ -1162,7 +1166,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -6.2,
+    -6.5,
     -9.9963,
     27.9038
    ],
@@ -1178,7 +1182,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -6.2,
+    -6.5,
     -0.2248,
     27.1569
    ],
@@ -1211,8 +1215,8 @@
    "catalog": "heatset_m2",
    "at": [
     -8.3,
-    16.2787,
-    30.509
+    15.8799,
+    30.5395
    ],
    "rot": [
     0.0,
@@ -1242,9 +1246,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -4.4,
-    -13.5439,
-    20.8536
+    -3.3,
+    -13.6436,
+    20.8613
    ],
    "rot": [
     -4.37066,
@@ -1258,9 +1262,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    4.4,
-    -13.5439,
-    20.8536
+    3.3,
+    -13.6436,
+    20.8613
    ],
    "rot": [
     -4.37066,
@@ -1274,25 +1278,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -5.0,
-    8.791,
-    19.1466
-   ],
-   "rot": [
-    -4.37066,
-    0,
-    0.0
-   ],
-   "retained": "press_fit"
-  },
-  {
-   "id": "ins_core_3",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    5.0,
-    8.791,
-    19.1466
+    3.9,
+    13.7765,
+    18.7655
    ],
    "rot": [
     -4.37066,
@@ -1422,8 +1410,8 @@
    "designation": "M2x5",
    "at": [
     18.8,
-    21.207,
-    21.5072
+    19.8111,
+    21.6139
    ],
    "dir": [
     0,
@@ -1487,7 +1475,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.5,
+    "grip": 3.0,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1497,7 +1485,7 @@
    "id": "bolt_fork_r_side",
    "designation": "M2x5",
    "at": [
-    40.0,
+    39.8,
     19.3551,
     13.0237
    ],
@@ -1525,7 +1513,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.8,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1574,8 +1562,8 @@
    "designation": "M2x6",
    "at": [
     41.0,
-    2.2991,
-    10.3156
+    2.2839,
+    10.1162
    ],
    "dir": [
     -1,
@@ -1612,8 +1600,8 @@
    "designation": "M2x6",
    "at": [
     41.0,
-    8.3096,
-    15.4726
+    8.509,
+    15.4573
    ],
    "dir": [
     -1,
@@ -1649,7 +1637,7 @@
    "id": "bolt_arm_r_0",
    "designation": "M2x6",
    "at": [
-    11.4,
+    11.0,
     -9.9963,
     27.9038
    ],
@@ -1678,7 +1666,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.7,
+    "grip": 3.0,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1688,7 +1676,7 @@
    "id": "bolt_arm_r_1",
    "designation": "M2x6",
    "at": [
-    11.4,
+    11.0,
     -0.2248,
     27.1569
    ],
@@ -1717,7 +1705,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.7,
+    "grip": 3.0,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -1766,8 +1754,8 @@
    "designation": "M2x5",
    "at": [
     11.8,
-    16.2787,
-    30.509
+    15.8799,
+    30.5395
    ],
    "dir": [
     -1,
@@ -1956,8 +1944,8 @@
    "designation": "M2x5",
    "at": [
     -18.8,
-    21.207,
-    21.5072
+    19.8111,
+    21.6139
    ],
    "dir": [
     0,
@@ -2021,7 +2009,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.5,
+    "grip": 3.0,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2031,7 +2019,7 @@
    "id": "bolt_fork_l_side",
    "designation": "M2x5",
    "at": [
-    -40.0,
+    -39.8,
     19.3551,
     13.0237
    ],
@@ -2059,7 +2047,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.8,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2108,8 +2096,8 @@
    "designation": "M2x6",
    "at": [
     -41.0,
-    2.2991,
-    10.3156
+    2.2839,
+    10.1162
    ],
    "dir": [
     1,
@@ -2146,8 +2134,8 @@
    "designation": "M2x6",
    "at": [
     -41.0,
-    8.3096,
-    15.4726
+    8.509,
+    15.4573
    ],
    "dir": [
     1,
@@ -2211,7 +2199,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.1,
+    "grip": 1.8,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2249,7 +2237,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.1,
+    "grip": 1.8,
     "insert_d": 3.2,
     "insert_len": 3.0,
     "insert_depth": 3.3
@@ -2298,8 +2286,8 @@
    "designation": "M2x5",
    "at": [
     -11.8,
-    16.2787,
-    30.509
+    15.8799,
+    30.5395
    ],
    "dir": [
     1,
@@ -2373,9 +2361,9 @@
    "id": "bolt_core_0",
    "designation": "M2x5",
    "at": [
-    -4.4,
-    -13.2771,
-    24.3435
+    -3.3,
+    -13.3768,
+    24.3511
    ],
    "dir": [
     0,
@@ -2386,6 +2374,9 @@
     "core"
    ],
    "threads_into": "ins_core_0",
+   "access_before": [
+    "cover"
+   ],
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2411,9 +2402,9 @@
    "id": "bolt_core_1",
    "designation": "M2x5",
    "at": [
-    4.4,
-    -13.2771,
-    24.3435
+    3.3,
+    -13.3768,
+    24.3511
    ],
    "dir": [
     0,
@@ -2424,6 +2415,9 @@
     "core"
    ],
    "threads_into": "ins_core_1",
+   "access_before": [
+    "cover"
+   ],
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2449,9 +2443,9 @@
    "id": "bolt_core_2",
    "designation": "M2x5",
    "at": [
-    -5.0,
-    9.0577,
-    22.6364
+    3.9,
+    14.0432,
+    22.2553
    ],
    "dir": [
     0,
@@ -2462,44 +2456,9 @@
     "core"
    ],
    "threads_into": "ins_core_2",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 2.0,
-    "insert_d": 3.2,
-    "insert_len": 3.0,
-    "insert_depth": 3.3
-   }
-  },
-  {
-   "id": "bolt_core_3",
-   "designation": "M2x5",
-   "at": [
-    5.0,
-    9.0577,
-    22.6364
+   "access_before": [
+    "cover"
    ],
-   "dir": [
-    0,
-    -0.076208,
-    -0.997092
-   ],
-   "through": [
-    "core"
-   ],
-   "threads_into": "ins_core_3",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -2525,7 +2484,7 @@
    "id": "bolt_wmotor_0",
    "designation": "M2x5",
    "at": [
-    14.7,
+    14.5,
     36.0428,
     31.1616
    ],
@@ -2553,16 +2512,16 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 3.7
    }
   },
   {
    "id": "bolt_wmotor_1",
    "designation": "M2x5",
    "at": [
-    14.7,
+    14.5,
     24.7619,
     32.0238
    ],
@@ -2590,16 +2549,16 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 3.7
    }
   },
   {
    "id": "bolt_wmotor_2",
    "designation": "M2x5",
    "at": [
-    14.7,
+    14.5,
     35.1806,
     19.8807
    ],
@@ -2627,9 +2586,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 3.7
    }
   },
   {
@@ -2649,7 +2608,7 @@
     "weapon"
    ],
    "threads_into": "weapon_motor",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
@@ -2686,7 +2645,7 @@
     "weapon"
    ],
    "threads_into": "weapon_motor",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
@@ -2723,7 +2682,7 @@
     "weapon"
    ],
    "threads_into": "weapon_motor",
-   "tool": "hex1.3",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
@@ -2990,12 +2949,6 @@
    "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
   },
   {
-   "a": "ins_core_3",
-   "b": "tub",
-   "method": "press_fit",
-   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
-  },
-  {
    "a": "motor_r",
    "b": "whub_r",
    "method": "press_fit",
@@ -3059,13 +3012,13 @@
    "method": "press_fit",
    "interference_mm": 0.05,
    "mechanical_key": true,
-   "reason": "683ZZ pressed into the left pod's boss against its shoulder"
+   "reason": "MR83ZZ pressed into the left pod's boss against its shoulder"
   },
   {
    "a": "wbearing",
    "b": "wshaft",
    "method": "shaft",
-   "reason": "683ZZ inner race on the shaft end: second support of the rotor, so disc hits do not bend the motor shaft"
+   "reason": "MR83ZZ inner race on the shaft end: second support of the rotor, so disc hits do not bend the motor shaft"
   }
  ],
  "allow_overlap": [

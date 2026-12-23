@@ -64,7 +64,7 @@ def table():
     for i, a in enumerate(P.WM_BOLT_DEG):
         y, z = P.polar(P.WM_BOLT_R, a)
         out.append(Screw(f"wmotor_{i}", "M2x5", (P.POD_WALL_X1, y, z), (-1, 0, 0), ["arm_r"], "weapon_motor", P.PLATE,
-                         thread="tapped"))
+                         thread="tapped", head_clear=14.0))
     for i, a in enumerate(P.DISC_BOLT_DEG):
         y, z = P.polar(P.DISC_BOLT_R, a)
         out.append(Screw(f"disc_{i}", "M2.5x6", (P.DISC_X0, y, z), (1, 0, 0), ["weapon"], "weapon_motor", P.DISC_T,

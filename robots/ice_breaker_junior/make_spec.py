@@ -28,7 +28,6 @@ def world(p):
     return [round(x, 4), round(y + P.WHEEL_Y, 4), round(z + P.WHEEL_Z, 4)]
 
 
-ORIGIN = world((0, 0, 0))
 PRINT = {"process": "fdm"}
 BLACK, BLUE = "#23262a", "#1f4fa8"
 
@@ -36,7 +35,7 @@ BLACK, BLUE = "#23262a", "#1f4fa8"
 def made(pid, kind, material, color, label, up=None, process="fdm", **kw):
     d = {"id": pid, "kind": kind, "material": material, "process": process,
          "shape": {"type": "model", "file": "src/build_ibj.py", "params": {"part": pid}},
-         "at": ORIGIN, "rot": ROT, "color": color, "label": label}
+         "at": world(P.ORIGIN.get(pid, (0, 0, 0))), "rot": ROT, "color": color, "label": label}
     if up:
         d["print_orientation"] = up
     d.update(kw)
@@ -68,7 +67,7 @@ def compose(turn):
 PROVEN = "the real robot runs its weapon motor and disc open between two printed pods (AWS 74/76/77 photos)"
 parts = [
     made("tub", "structure", "nylon", BLACK, "body tub: battery bay across the middle, ESC bays either side, open weapon well in front", "+z"),
-    made("core", "structure", "nylon", BLACK, "spine under the hump: four screws down into the tub, both weapon arms bolt to its flanks", "+z"),
+    made("core", "structure", "nylon", BLACK, "spine under the hump: three screws down into the tub, both weapon arms bolt to its flanks", "+z"),
     made("arm_r", "structure", "nylon", BLACK, "right weapon arm: hump side, motor pod and deflector", "-x"),
     made("arm_l", "structure", "nylon", BLACK, "left weapon arm: hump side, bearing pod and deflector", "+x"),
     made("cover", "armor", "nylon", BLACK, "hump cover with the disc window", "-z"),
@@ -90,17 +89,17 @@ parts += [
     bought("weapon_motor", "weapon_motor", "bl_1806_2300kv", (MX, P.AXLE_Y, P.AXLE_Z), 180,
            "1806 outrunner, stator on the right pod, bell carries the disc", rotates_with="fixed",
            motor_shaft_extended=True, ports={"phases": [-6.0, 8.6, -4.0]}, exposed=True, exposed_reason=PROVEN),
-    made("weapon", "weapon", "steel", "#cfd3d8", "3 mm steel disc, three teeth, laser cut", process="laser",
+    made("weapon", "weapon", "steel", "#cfd3d8", "3 mm steel disc, three teeth, laser cut", process="laser", secondary_ops=["drilled"],
          rotates_with="weapon", organic=True,
          joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": world((P.DISC_X, P.AXLE_Y, P.AXLE_Z)), "min": 0,
                 "max": 360, "default": 0},
          weapon={"kind": "disc", "motor": "weapon_motor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0],
                  "spin_dir": "ccw", "supported_both_ends": True, "teeth": P.DISC_TEETH}),
     made("wshaft", "shaft", "titanium", "#777777", "motor shaft lengthened into the left bearing", process="cots",
-         stock="3 mm Ti-6Al-4V rod", shaft_of="weapon_motor", rotates_with="weapon"),
-    made("wbearing", "bearing", "steel", "#555555", "683ZZ 3x7x3 in the left pod", process="cots", stock="683ZZ",
+         stock="3 mm Ti-6Al-4V rod", shaft_of="weapon_motor", rotates_with="weapon", parent="weapon"),
+    made("wbearing", "bearing", "steel", "#555555", "MR83ZZ 3x8x3 in the left pod", process="cots", stock="MR83ZZ",
          rotates_with="fixed"),
-    bought("battery", "battery", "lipo_2s_350", P.BATTERY, 180, "2S 350 mAh pack across the middle", retained="velcro"),
+    bought("battery", "battery", "lipo_2s_450", P.BATTERY, 180, "2S 450 mAh pack boxed in by floor ribs, well wall and core", retained="pocket"),
     bought("rxesc", "esc", "malenki_nano", P.RXESC, 90, "receiver + drive ESC", retained="velcro"),
     bought("wesc", "esc", "bbb_brushless_esc_20a", P.WESC, 90, "weapon ESC", retained="velcro"),
     bought("switch", "switch", "switch_slide_12x4", P.SWITCH, 0, "ON/OFF", marked=True, tool_free=True, retained="adhesive",
@@ -125,10 +124,13 @@ for sc in screws.table():
         into = f"ins_{sc.id}"
     fasteners.append({"id": f"bolt_{sc.id}", "designation": sc.size, "at": world(rec["at"]),
                       "dir": [round(v, 6) for v in vec(sc.axis)], "through": sc.through, "threads_into": into,
-                      "tool": "hex1.3" if sc.head == "button" else "hex1.5", "removable": True, "head": HEAD[sc.head],
+                      **({"access_before": ["cover"]} if sc.id.startswith("core_") else {}), "tool": "hex1.5" if sc.size.startswith("M2.5") else "hex1.3", "removable": True, "head": HEAD[sc.head],
                       "hole": rec["hole"]})
 
 D_BORE = "D-bore on the flat of the 3 mm gearmotor shaft: the flat carries the drive torque, 0.1 mm interference stops the hub walking off"
+by_id = {p["id"]: p for p in parts}
+# a child is placed in its parent's own frame
+by_id["wshaft"].update(at=[round(a - b, 4) for a, b in zip(P.ORIGIN["wshaft"], P.ORIGIN["weapon"])], rot=[0, 0, 0])
 for n in "rl":
     connections += [
         {"a": f"motor_{n}", "b": f"whub_{n}", "method": "press_fit", "reason": D_BORE, "interference_mm": 0.1, "mechanical_key": True},
@@ -141,9 +143,9 @@ connections += [
     {"a": "wshaft", "b": "weapon_motor", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
      "reason": "the motor's own rotor shaft, lengthened, pressed in the bell and held by its circlip at the stator"},
     {"a": "wbearing", "b": "arm_l", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
-     "reason": "683ZZ pressed into the left pod's boss against its shoulder"},
+     "reason": "MR83ZZ pressed into the left pod's boss against its shoulder"},
     {"a": "wbearing", "b": "wshaft", "method": "shaft",
-     "reason": "683ZZ inner race on the shaft end: second support of the rotor, so disc hits do not bend the motor shaft"},
+     "reason": "MR83ZZ inner race on the shaft end: second support of the rotor, so disc hits do not bend the motor shaft"},
 ]
 allow = [
     {"a": "weapon_motor", "b": "wshaft", "max_depth_mm": 1.6, "reason": "the motor's own shaft inside its bore (catalog motor drawn solid)"},
@@ -167,7 +169,7 @@ spec = {
     "name": "Ice Breaker Junior", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
     "generator": "make_spec.py", "can_run_inverted": False,
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
-    "weapon_lock": {"type": "removable_pin", "dia_mm": 3.0, "axis": [1, 0, 0], "at": world((0, ly, lz)),
+    "weapon_lock": {"type": "external_pin", "dia_mm": 3.0, "axis": [1, 0, 0], "at": world((0, ly, lz)),
                     "holes": ["arm_r", "weapon", "arm_l"],
                     "note": "3 mm remove-before-fight pin through the lugs on both pods and one of the disc's three holes"},
     "proven_design": {"robot": "Ice Breaker Junior", "source": "AWS 74, 76 and 77 entry photos (reference/)"},

@@ -11,7 +11,7 @@ TOP = P.TUB_TOP
 def _outline(inset=0.0):
     """Tub plan: full width in front, relieved beside the wheels, tapered to the rear edge."""
     f, r, i = P.TUB_HALF_W, P.TUB_REAR_HALF_W, inset
-    half = [(f - i, P.TUB_FRONT - i), (f - i, -2.6), (r - i, -3.4), (r - i, P.TUB_REAR + i)]
+    half = [(f - i, P.TUB_FRONT - i), (f - i, P.RELIEF_Y[1]), (r - i, P.RELIEF_Y[0]), (r - i, P.TUB_REAR + i)]
     return half + [(-x, y) for x, y in reversed(half)]
 
 
@@ -19,7 +19,7 @@ def _post(x, y, z0=P.FLOOR - 0.1, r=P.BOSS_R):
     return zcyl(r, z0, TOP, x, y)
 
 
-def _corbel(x, y, wall_x, drop=8.0):
+def _corbel(x, y, wall_x, drop=4.5):
     """Lid post that grows out of the side wall at 45 degrees instead of standing on the floor."""
     s = 1 if x > 0 else -1
     post = _post(x, y, TOP - drop) + box(x, s * wall_x, y - P.BOSS_R, y + P.BOSS_R, TOP - drop, TOP)
@@ -45,6 +45,8 @@ def tub():
         xi = P.MOTOR_X - 2.0
         add.append(box(s * xi, s * P.MOTOR_WALL_X, y0, y1, P.FLOOR - 0.1, zb))
         add.append(box(s * (P.MOTOR_WALL_X - 8.0), s * P.MOTOR_WALL_X, y1, y1 + P.WALL, P.FLOOR - 0.1, P.WHEEL_Z + 3.4))
+        # floor stop behind the can, low enough to clear the solder tabs
+        add.append(box(s * (P.MOTOR_REAR_X - 1.4), s * P.MOTOR_REAR_X, P.WHEEL_Y - 4, P.WHEEL_Y + 4, P.FLOOR - 0.1, 12.6))
         x, y = P.LID_RO
         add.append(_corbel(s * x, y, P.TUB_REAR_HALF_W - 0.5))
         for x, y in (P.LID_RI, P.LID_FI):
@@ -58,22 +60,26 @@ def tub():
             add.append(xcyl(P.BOSS_R - 0.3, s * (P.TUB_HALF_W - 0.5), s * (P.TUB_HALF_W - P.INSERT_L - 0.8), y, z))
     for x, y in P.CORE_SCREWS:
         add.append(_post(x, y))
+    add += _battery_stops()
+    x, y, _ = P.SWITCH
+    y += P.SWITCH_W / 2 + 0.1
+    add.append(box(w, P.TUB_HALF_W, y, y + P.WALL, 15.0, TOP))      # rib the switch is glued to
     body = inner
     solid = shell
     for a in add:
         solid = solid + (a & body)
     # wall the gearboxes bear on (the shell is thinner than that beside the wheels)
     for s in (1, -1):
-        solid = solid + box(s * P.MOTOR_WALL_X, s * P.TUB_REAR_HALF_W, P.TUB_REAR + 0.5, -3.4, P.TUB_Z0, TOP)
+        solid = solid + box(s * P.MOTOR_WALL_X, s * P.TUB_REAR_HALF_W, P.TUB_REAR + 0.5, P.RELIEF_Y[0], P.TUB_Z0, TOP)
         solid = solid - xcyl(2.4, s * (P.MOTOR_WALL_X - 1), s * (P.TUB_HALF_W + 5), P.WHEEL_Y, P.WHEEL_Z)
         # the corner under the lid's front screw belongs to the fork module
         solid = solid - box(s * (P.LID_FO[0] - P.BOSS_R - P.FIT), s * 60, P.LID_FO[1] - P.BOSS_R - P.FIT, 60,
                             TOP - P.INSERT_L - 1.4, TOP + 5)
         # phase wires / signal pass from the well to the side bays
-    solid = solid + (_notch_floor() & inner)
-    # weapon well: open front, the disc's own trench
+    # weapon well: open front, the disc's own trench, the core's front screw post
     solid = solid - box(-w, w, wr + P.WALL, P.TUB_FRONT + 1, P.WELL_LIP_Z, TOP + 5)
-    solid = solid - xcyl(P.DISC_R + P.RUN, P.DISC_X0 - P.RUN, P.DISC_X1 + P.RUN, P.AXLE_Y, P.AXLE_Z)
+    solid = solid + _post(*P.CORE_SCREWS[2])
+    solid = solid - xcyl(P.DISC_R + 1.6 * P.RUN, P.DISC_X0 - P.RUN, P.DISC_X1 + P.RUN, P.AXLE_Y, P.AXLE_Z)
     solid = solid - _wire_ports()
     # lip that runs forward under the disc
     solid = solid + xy([(-14.0, P.TUB_FRONT - 1), (14.0, P.TUB_FRONT - 1), (P.LIP_X, P.LIP_Y), (-P.LIP_X, P.LIP_Y)],
@@ -81,8 +87,11 @@ def tub():
     return cut(solid, "tub")
 
 
-def _notch_floor():
-    return box(-1, 1, -1, 1, P.TUB_Z0, P.FLOOR)
+def _battery_stops():
+    """Low ribs that box the pack in sideways; the well wall and the core posts hold it fore and aft and the core closes the top."""
+    x, y, _ = P.BATTERY
+    hl, h = P.BATTERY_L / 2 + 0.1, P.FLOOR + 5.0
+    return [box(x - hl - 1, x - hl, y - 6, y + 6, P.FLOOR - 0.1, h), box(x + hl, x + hl + 1, y - 6, y + 6, P.FLOOR - 0.1, h)]
 
 
 def _wire_ports():
@@ -96,16 +105,19 @@ def _lid_plan():
     """Right lid: outer edge follows the tub, inner edge the arm, then round the pod."""
     g = P.FIT
     ix = P.ARM_X1 + g
-    return [(0.1, P.TUB_REAR), (P.TUB_REAR_HALF_W, P.TUB_REAR), (P.TUB_REAR_HALF_W, -3.4), (P.TUB_HALF_W, -2.6),
+    return [(0.1, P.TUB_REAR), (P.TUB_REAR_HALF_W, P.TUB_REAR), (P.TUB_REAR_HALF_W, P.RELIEF_Y[0]), (P.TUB_HALF_W, P.RELIEF_Y[1]),
             (P.TUB_HALF_W, P.LID_FRONT), (P.POD_WALL_X1 + 0.8, P.LID_FRONT), (P.POD_WALL_X1 + 0.8, 14.0),
             (ix, 14.0), (ix, P.ARM_REAR - P.COVER_T - g), (0.1, P.ARM_REAR - P.COVER_T - g)]
 
 
 def lid(sgn):
     s = xy(_lid_plan(), P.TUB_TOP, P.LID_TOP)
+    # pad that presses the gearbox into its cradle
+    s = s + box(28.0, 34.0, P.WHEEL_Y - 2, P.WHEEL_Y + 2, P.WHEEL_Z + P.MOTOR_HH + 0.2, P.TUB_TOP + 0.1)
     if sgn > 0:
         x, y, _ = P.SWITCH
-        s = s - box(x - 3.2, x + 3.2, y - 1.2, y + 1.2, 0, 50)
+        hl, hw = P.SWITCH_L / 2 + 0.4, P.SWITCH_W / 2 + 0.4
+        s = s - box(x - hl, x + hl, y - hw, y + hw, 0, 50)
     return cut(side(s, sgn), "lid_r" if sgn > 0 else "lid_l")
 
 
@@ -134,8 +146,8 @@ def guard(sgn):
     """Outboard wheel guard: a hollow arm screwed to the tub wall that carries the round cover plate."""
     y1, yk, z0, z1 = P.GUARD_FRONT, P.GUARD_KNEE, P.GUARD_Z0, P.GUARD_Z1
     x0, x1 = P.GUARD_X0, P.GUARD_X1
-    plan = [(P.TUB_HALF_W, y1), (P.TUB_HALF_W + 1.6, y1), (x1, yk + 1.0), (x1, -8.0), (x0, -8.0), (x0, -2.3),
-            (P.TUB_HALF_W, -2.3)]
+    plan = [(P.TUB_HALF_W, y1), (P.TUB_HALF_W + 1.6, y1), (x1, yk + 1.0), (x1, -8.0), (x0, -8.0), (x0, P.RELIEF_Y[1]),
+            (P.TUB_HALF_W, P.RELIEF_Y[1])]
     arm = xy(plan, z0, z1)
     arm -= yz([(-20, z1 + 0.1), (-20, z1 - 1.0), (-2, z1 - 1.0), (y1 - 1, z1 - 4.4), (y1 + 1, z1 - 4.8), (y1 + 1, z1 + .1)],
               0, 100) & xy([(p[0], p[1]) for p in plan], z1 - 6, z1 + 1)

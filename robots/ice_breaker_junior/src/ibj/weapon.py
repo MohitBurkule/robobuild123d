@@ -22,12 +22,14 @@ def core():
     x, y0, y1, z0 = P.CORE_X, P.CORE_Y0, P.CORE_Y1, P.CORE_Z0
     zf = z0 + P.CORE_FLOOR_T
     s = box(-x, x, y0, y1, z0, zf)
+    s += box(P.DISC_X1 + P.RUN, x, y0, P.CORE_NOSE_Y, z0, zf)
     for sg in (1, -1):
-        s += box(sg * x, sg * (x - P.PLATE + 0.4), y0, y1 - 3.0, z0, P.CORE_TOP)
+        s -= box(sg * (x + 1), sg * (x - P.HOOK_W - P.FIT), y0 - 1, y0 + P.HOOK_L, z0 - 1, z0 + P.HOOK_T + P.FIT)
+        s += box(sg * x, sg * (x - P.PLATE + 0.4), y0 + 3.7, y1 - 3.0, z0, P.CORE_TOP)
         for y, z in P.ARM_SCREWS:
-            s += xcyl(P.BOSS_R, sg * x, sg * (x - P.INSERT_L - 0.4), y, z)
-            s += box(sg * x, sg * (x - P.INSERT_L - 0.4), y - 1.2, y + 1.2, z0, z)
-    s += box(-x, x, y0, y0 + 1.6, z0, P.CORE_TOP - 4)
+            s += xcyl(P.BOSS_R, sg * x, sg * (x - P.INSERT_L - 0.2), y, z)
+            s += box(sg * x, sg * (x - P.INSERT_L - 0.2), y - 1.0, y + 1.0, z0, z)
+    s -= xcyl(P.DISC_R + P.RUN, P.DISC_X0 - P.RUN, P.DISC_X1 + P.RUN, P.AXLE_Y, P.AXLE_Z)
     return cut(s, "core")
 
 
@@ -49,7 +51,7 @@ def arm(sgn):
     s = plate + pod + _beak()
     s -= xcyl(P.POD_R - P.POD_RIM, -20, P.POD_WALL_X0, ay, az)
     s -= box(-60, P.ARM_X0 - 6.0, -60, 80, 0, 80) if sgn < 0 else box(-60, -50, -60, 80, 0, 80)
-    y, z = P.HORN_SCREWS[0]
+    s -= box(P.POD_WALL_X1 + 0.1, 60, -60, P.LID_FRONT + P.FIT, 0, P.ARM_Z0)      # the beak stops above the lid
     bosses = None
     for y, z in P.HORN_SCREWS:
         b = xcyl(P.BOSS_R, P.ARM_X1 - 0.2, P.ARM_X1 - P.INSERT_L - 1.0, y, z)
@@ -61,6 +63,9 @@ def arm(sgn):
     s += (bosses & yz(_hump(P.COVER_T, front=22.0), 0, 20)) + ht
     if sgn < 0:
         s += xcyl(P.BRG_R + 1.8, -P.BRG_X1, P.POD_WALL_X0 + 0.5, ay, az)
+        for a in P.DISC_BOLT_DEG:       # hex key reaches the disc screws through the pod wall
+            y, z = P.polar(P.DISC_BOLT_R, a)
+            s -= xcyl(P.KEY_R, P.POD_WALL_X0 - 1, 60, y, z)
     s = side(s, sgn)
     ly, lz = P.polar(P.LOCK_R, P.LOCK_DEG)
     s -= xcyl(P.LOCK_D / 2, -40, 40, ly, lz)
@@ -101,8 +106,11 @@ def cover():
     s -= box(P.DISC_X0 - P.RUN, P.WINDOW_X1, P.WINDOW_Y0, 60, 0, 80)
     s -= xcyl(P.POD_R + P.FIT, -50, 50, P.AXLE_Y, P.AXLE_Z)
     s -= xcyl(P.DISC_R + 1.2, P.DISC_X0 - P.RUN, P.DISC_X1 + P.RUN, P.AXLE_Y, P.AXLE_Z)
-    # hook under the core's rear wall locates the back end
-    s += box(-5.0, 5.0, P.ARM_REAR - 0.6, P.ARM_REAR + 1.4, 29.2, 31.0)
+    # two tongues reach under the core's rear corners: hook the back, swing down, two screws in front
+    for sg in (1, -1):
+        xo, xi = sg * P.CORE_X, sg * (P.CORE_X - P.HOOK_W)
+        s += box(xo, xi, P.ARM_REAR - P.COVER_T, P.ARM_REAR, P.CORE_Z0 + 0.1, P.ARM_Z0 + 1)
+        s += box(xo, xi, P.ARM_REAR - P.COVER_T, P.CORE_Y0 + P.HOOK_L - P.FIT, P.CORE_Z0 + 0.1, P.CORE_Z0 + P.HOOK_T)
     return cut(s, "cover")
 
 
@@ -110,6 +118,7 @@ def horn(sgn):
     ys, zs = zip(*P.HORN_SCREWS)
     ty, tz = P.HORN_TIP
     s = hull_yz([(ys[1], zs[1], P.HORN_R1), (ys[0], zs[0] + 5.0, P.HORN_R0), (ty, tz, P.HORN_R1)], P.ARM_X1, P.ARM_X1 + P.HORN_T)
+    s -= xcyl(P.POD_R + P.FIT, 0, 40, P.AXLE_Y, P.AXLE_Z)
     s -= xcyl(1.1, 0, 40, (ys[0] + ty) / 2, zs[0] + 8.0)
     return cut(side(s, sgn), "horn_r" if sgn > 0 else "horn_l")
 

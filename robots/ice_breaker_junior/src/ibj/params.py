@@ -13,15 +13,15 @@ RUN = 1.0            # running clearance around anything that turns
 WALL = 1.8           # four perimeters
 FLOOR_T = 1.4
 LID_T = 1.8
-PLATE = 2.0          # structural side plates
+PLATE = 1.8          # structural side plates
 BOSS_R = 3.1         # around an M2 heat-set insert
 INSERT_L = 3.0
 
 # body tub
 TUB_HALF_W = 38.0
-TUB_Z0 = 8.4
-TUB_REAR = -24.7
-TUB_FRONT = 24.5
+TUB_Z0 = 8.0
+TUB_REAR = -25.0
+TUB_FRONT = 25.0
 LID_TOP = 24.4
 TUB_TOP = LID_TOP - LID_T
 FLOOR = TUB_Z0 + FLOOR_T
@@ -33,13 +33,16 @@ WHEEL_Y = -17.0
 WHEEL_Z = WHEEL_R
 MOTOR_L_FACE = 11.25     # N10: origin to gearbox face
 MOTOR_HW, MOTOR_HH = 6.0, 5.0
-MOTOR_WALL_X = 35.7      # inner face of the wall the gearbox bears on
-MOTOR_X = MOTOR_WALL_X - MOTOR_L_FACE
+MOTOR_WALL_X = 35.4      # inner face of the wall the gearbox bears on
+MOTOR_X = MOTOR_WALL_X - 0.1 - MOTOR_L_FACE
+MOTOR_REAR_X = 12.5       # back of the can: a floor stop stands behind it
 TUB_REAR_HALF_W = 37.3   # flat relief beside the wheel
 WHEEL_X0 = TUB_REAR_HALF_W + 1.3
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
 HUB_R = 12.6
 SHAFT_R = 1.5
+
+RELIEF_Y = (-1.6, -0.8)  # the tub steps in between these to clear the tyre
 
 # wheel guard
 GUARD_T = 2.0
@@ -48,9 +51,9 @@ GUARD_X1 = GUARD_X0 + GUARD_T
 GUARD_R = 12.4
 GUARD_Y, GUARD_Z = WHEEL_Y + 1.6, WHEEL_Z
 GUARD_FRONT = 11.0
-GUARD_KNEE = -1.0        # the arm reaches full width here
+GUARD_KNEE = 0.6        # the arm reaches full width here
 GUARD_Z0, GUARD_Z1 = 8.8, 21.4
-GUARD_SCREWS = ((2.6, 17.4), (2.6, 11.8), (8.2, 17.4))   # (y, z): the three bores in the photos
+GUARD_SCREWS = ((2.6, 17.4), (2.6, 11.6), (8.4, 17.4))   # (y, z): the three bores in the photos
 
 # weapon
 AXLE_Y, AXLE_Z = 29.0, 29.5
@@ -70,7 +73,7 @@ WM_BOLT_R = 8.0
 WM_BOLT_DEG = (45.0, 135.0, 315.0)
 DISC_BOLT_R, DISC_BOLT_DEG = 7.5, (90.0, 210.0, 330.0)
 LOCK_R, LOCK_DEG, LOCK_D = 13.0, 58.0, 3.2
-BRG_R, BRG_T = 3.5, 3.0
+BRG_R, BRG_T = 4.0, 3.0
 BRG_X1 = -9.0
 BRG_X = BRG_X1 - BRG_T / 2
 WSHAFT_X0, WSHAFT_X1 = BRG_X1 - BRG_T, MOTOR_FACE
@@ -92,22 +95,23 @@ HUMP_ROUND = 7.0
 COVER_T = 1.6
 
 # core (spine under the cover, carries the arms)
-CORE_X = ARM_X0 - 0.1
-CORE_Y0, CORE_Y1 = ARM_REAR + COVER_T + FIT, 11.0
+CORE_X = ARM_X0
+CORE_Y0, CORE_Y1 = ARM_REAR + FIT, 10.8
+CORE_NOSE_Y = 17.0         # the right half runs on beside the disc to its front screw
 CORE_FLOOR_T = 2.0
 CORE_TOP = 31.6
-CORE_SCREWS = ((-4.4, -14.0), (4.4, -14.0), (-5.0, 8.4), (5.0, 8.4))   # (x, y) into the tub posts
+CORE_SCREWS = ((-3.3, -14.1), (3.3, -14.1), (3.9, 13.4))   # (x, y) into the tub posts
 ARM_SCREWS = ((-11.0, 28.4), (-1.2, 28.4))   # (y, z) into the core
 HT_SCREW = (7.9, 11.4)
 
 # horns
 HORN_T = 2.0
-HORN_SCREWS = ((16.4, 37.0), (15.0, 33.0))
+HORN_SCREWS = ((16.4, 37.0), (14.6, 33.0))
 HORN_TIP = (20.6, 53.6)
 HORN_R0, HORN_R1 = 3.4, 2.7
 
 # strap ("S plate")
-STRAP_T = 1.6
+STRAP_T = 1.2
 
 # forks
 FORK_X = 33.7
@@ -127,17 +131,19 @@ SS_SCREW = (19.4, 15.8)      # (y, z)
 LID_FO = (35.6, 24.6)
 LID_RO = (33.6, -6.4)
 LID_RI = (6.4, -21.4)
-LID_FI = (18.8, 20.6)
+LID_FI = (18.8, 19.2)
 
 # inner walls
-WELL_X = 16.4                # half width of the open weapon well between the pods
-WELL_REAR = 10.4
+WELL_X = 15.9                # half width of the open weapon well between the pods
+WELL_REAR = 9.6
 
 # electronics (centres, body frame)
-BATTERY = (1.2, -2.6, FLOOR + 5.6)
-RXESC = (-25.3, 6.4, FLOOR + 2.6)
-WESC = (26.4, 6.0, FLOOR + 2.1)
-SWITCH = (14.4, 7.8, TUB_TOP - 2.1)
+BATTERY = (2.2, -0.7, FLOOR + 6.6)
+BATTERY_L, BATTERY_W = 36.0, 20.0
+RXESC = (-25.9, 3.2, FLOOR + 2.6)
+WESC = (27.6, 4.6, FLOOR + 2.1)
+SWITCH = (27.4, 8.4, LID_TOP - 3.2)
+SWITCH_L, SWITCH_W = 11.8, 3.8
 
 
 def pitch_deg():
@@ -173,3 +179,8 @@ COVER_FRONT = 22.0
 WINDOW_X1, WINDOW_Y0 = 3.0, 3.8
 BEAK = ((11.5, 25.0, 39.0), (13.6, 39.8, 28.9), (26.0, 23.3, 25.2), (21.0, 39.0, 25.6), (18.0, 24.6, 31.2))
 TREAD_N, TREAD_R, TREAD_D = 32, 1.3, 0.7
+HOOK_W, HOOK_L, HOOK_T = 2.2, 1.4, 1.1      # tongues at the back of the cover
+KEY_R = 1.6                  # access holes for the hex key
+# parts drawn about their own centre: the ones that sit on the weapon axle
+ORIGIN = {"weapon": (DISC_X, AXLE_Y, AXLE_Z), "wshaft": ((WSHAFT_X0 + WSHAFT_X1) / 2, AXLE_Y, AXLE_Z),
+          "wbearing": (BRG_X, AXLE_Y, AXLE_Z)}
