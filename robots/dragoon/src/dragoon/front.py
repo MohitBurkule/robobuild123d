@@ -29,7 +29,10 @@ def tip_screw(x):
 def build_tip(x):
     pl, _, _ = _tip_frame()
     plate = bd.Pos(x, 0, 0) * (pl * bd.Pos(0, P.TIP_L / 2, -P.TIP_T / 2) * bd.Box(P.TINE_W, P.TIP_L, P.TIP_T))
-    return one(plate.solid().cut(box(-P.PLATE_HW - P.RUN, P.PLATE_HW + P.RUN, 0, P.TIP_Y + P.TIP_L, -P.TIP_L, P.TIP_Z)))
+    # ease the rear lower edge, so that the tip clears the rounded corner of its seat
+    heel = min(plate.solid().edges().filter_by(bd.Axis.X), key=lambda e: e.position_at(0.5).Y + e.position_at(0.5).Z * P.EPS)
+    plate = plate.solid().chamfer(P.TIP_EASE, None, [heel])
+    return one(plate.cut(box(-P.PLATE_HW - P.RUN, P.PLATE_HW + P.RUN, 0, P.TIP_Y + P.TIP_L, -P.TIP_L, P.TIP_Z)))
 
 
 def _tine(x):

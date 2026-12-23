@@ -35,9 +35,10 @@ def screws():
         lx, ly = P.LID_SIDE
         out += [
             Screw(f"f_lid_{n}", "M2x8", (s * lx, ly, P.DECK_Z), (0, 0, -1), ("lid",), "tub", P.LID_T),
-            Screw(f"f_pod_{n}_in", "M2x10", (px, P.PLATE_Y1, P.POD_SCREW_Z), (0, -1, 0), (pod, "tub"), post, P.PLATE_T + P.WALL + P.FIT),
+            Screw(f"f_pod_{n}_in", "M2x10", (px - s * P.SCREW_SPLIT, P.PLATE_Y1, P.POD_SCREW_Z), (0, -1, 0), (pod, "tub"), post, P.PLATE_T + P.WALL + P.FIT),
             Screw(f"f_pod_{n}_out", "M2x10", (s * P.POD_SCREW_X, P.PLATE_Y1, P.POD_SCREW_Z), (0, -1, 0), (pod,), "tub", P.PLATE_T),
-            Screw(f"f_foot_{n}", "M2x10", (px, P.FOOT_Y, P.FLOOR_Z), (0, 0, 1), ("tub",), post, P.POST_Z0 - P.FLOOR_Z, head="csk"),
+            Screw(f"f_foot_{n}", "M2x10", (px + s * P.SCREW_SPLIT, P.FOOT_Y, P.FLOOR_Z), (0, 0, 1), ("tub",), post, P.POST_Z0 - P.FLOOR_Z, head="csk",
+                  reason="pulls the post down on the socket floor; the socket walls, not this screw, carry the weapon side loads"),
             Screw(f"f_sw_{n}", "M2x6", (s * P.SWITCH_EAR, P.REAR_Y - P.SWITCH_FLANGE_T, P.SWITCH_Z), (0, 1, 0), ("switch",), "tub",
                   P.SWITCH_FLANGE_T, reason="screws clamp the switch ears flat on the rear wall"),
         ]
@@ -51,10 +52,10 @@ def screws():
     out.append(Screw("f_lid_rear", "M2x8", (x, y, P.DECK_Z), (0, 0, -1), ("lid",), "tub", P.LID_T))
     for k, (dy, dz) in enumerate(((0, 1), (1, 0), (0, -1))):
         at = (P.POD_X0, P.AXLE_Y + dy * P.BASE_HOLE_R, P.AXLE_Z + dz * P.BASE_HOLE_R)
-        out.append(Screw(f"f_motor_{k}", "M2x5", at, (1, 0, 0), ("motor_pod",), "wmotor", P.POD_CAP_T, kind="through"))
+        out.append(Screw(f"f_motor_{k}", "M2x5", at, (1, 0, 0), ("motor_pod",), "weapon_motor_stator", P.POD_CAP_T, kind="through"))
     for k, (y, z) in enumerate(bell_holes()):
         at = (P.CAP_X + P.DISC_T, P.AXLE_Y + y, P.AXLE_Z + z)
-        out.append(Screw(f"f_disc_{k}", "M2x6", at, (-1, 0, 0), ("ring",), "wbell", P.DISC_T, kind="through", before=("cheek", "wbearing")))
+        out.append(Screw(f"f_disc_{k}", "M2x6", at, (-1, 0, 0), ("ring",), "weapon_motor_can", P.DISC_T, kind="through", before=("cheek", "wbearing")))
     return out
 
 
@@ -90,8 +91,7 @@ def records():
     blank = bd.Solid.make_box(1, 1, 1)
     out = []
     for s in screws():
-        _, rec = hole(blank, at=s.at, axis=s.axis, fastener=s.size, head=s.head, into=s.kind, grip=s.grip, csk_clear=P.CSK_CLEAR,
-                      nut_fit="drop")
+        _, rec = hole(blank, at=s.at, axis=s.axis, fastener=s.size, head=s.head, into="through" if s.kind == "nut" else s.kind, grip=s.grip, csk_clear=P.CSK_CLEAR)
         d = rec.to_spec(s.id, through=list(s.through), threads_into=s.into, tool="hex1.3", removable=True)
         if s.before:
             d["access_before"] = list(s.before)

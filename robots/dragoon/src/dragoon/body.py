@@ -3,7 +3,7 @@
 import build123d as bd
 
 from . import params as P
-from .geo import box, flip, one, rod, slab
+from .geo import box, flip, one, rod, round_void, slab
 
 SIDES = (-1.0, 1.0)
 
@@ -23,14 +23,16 @@ def _wells(grow=0.0):
     x0, r = P.REAR_HW - grow, P.WELL_R + grow
     drum = rod((x0, P.WHEEL_Y, P.WHEEL_R), (1, 0, 0), r, P.BODY_HW)
     back = box(x0, P.BODY_HW + P.RUN, P.REAR_Y - P.RUN, P.WHEEL_Y, -P.RUN, P.DECK_Z + P.RUN)
-    over = box(x0, P.BODY_HW + P.RUN, P.REAR_Y - P.RUN, P.WHEEL_Y + r / 2, P.WHEEL_R, P.DECK_Z + P.RUN)
+    over = box(x0, P.BODY_HW + P.RUN, P.REAR_Y - P.RUN, P.WHEEL_Y + r, P.WHEEL_R, P.DECK_Z + P.RUN)
     under = box(x0, P.BODY_HW + P.RUN, P.REAR_Y - P.RUN, P.WHEEL_Y + r, -P.RUN, P.WHEEL_R)
     w = drum.fuse(back, over, under)
     return w.fuse(flip(w))
 
 
 def _slot(grow=0.0):
-    return box(P.SLOT_L - grow, P.SLOT_R + grow, P.SLOT_REAR - grow, P.FRONT_Y + P.RUN, P.FLOOR_Z - P.RUN, P.DECK_Z + P.RUN)
+    """The weapon slot, its rear corners rounded."""
+    slot = box(P.SLOT_L - grow, P.SLOT_R + grow, P.SLOT_REAR - grow, P.FRONT_Y + P.RUN, P.FLOOR_Z - P.RUN, P.DECK_Z + P.RUN)
+    return slot.fillet(P.ROUND, slot.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[0])
 
 
 def _cavity():
@@ -38,7 +40,8 @@ def _cavity():
     w = P.WALL
     y0, y1 = P.REAR_Y + w, P.FRONT_Y - w
     side = ((y0, P.FLOOR_TOP), (y1, P.FLOOR_TOP), (y1, P.bevel_z(y1, w)), (P.BREAK_Y, P.bevel_z(P.BREAK_Y, w)),
-            (P.BREAK_Y, P.DECK_Z), (y0, P.DECK_Z))
+            (P.LID_Y1, P.bevel_z(P.BREAK_Y, w)),
+            (P.LID_Y1, P.DECK_Z), (y0, P.DECK_Z))
     room = slab(side, -P.BODY_HW + w, P.BODY_HW - w)
     lean = (P.BODY_HW - P.DECK_HW) / (P.DECK_Z - P.SHOULDER_Z)
     top = P.DECK_HW - w + lean * P.EPS
@@ -46,7 +49,8 @@ def _cavity():
           (-P.BODY_HW + w, P.SHOULDER_Z - w / 2))
     section = bd.Plane.XZ.offset(-P.FRONT_Y) * bd.Polygon(*xz, align=None)
     room = room & bd.extrude(section, P.FRONT_Y - P.REAR_Y, dir=(0, -1, 0))
-    return room.cut(_wells(w), _slot(w))
+    room = one(room.cut(_wells(w), _slot(w)))
+    return round_void(room, P.ROUND)
 
 
 def _motor_seats():
@@ -110,7 +114,7 @@ def _socket(x0, x1):
     """Solid block that receives a post (pod leg or cheek) and the hole for the post."""
     f, w = P.FIT, P.WALL
     block = box(x0 - f - w, x1 + f + w, P.POST_Y0 - f - w, P.FRONT_Y, P.FLOOR_Z, P.DECK_Z)
-    hole = box(x0 - f, x1 + f, P.POST_Y0 - f, P.POST_Y1 + f, P.POST_Z0 - f, P.DECK_Z + P.RUN)
+    hole = round_void(box(x0 - f, x1 + f, P.POST_Y0 - f, P.POST_Y1 + f, P.POST_Z0, P.DECK_Z + P.RUN), P.ROUND)
     return block, hole
 
 
@@ -128,8 +132,8 @@ def build_tub():
     tub = tub.fuse(*inside) & env
     tub = tub.cut(_wells(), leg_hole, cheek_hole, _battery_window())
     # the lid's place, and the slot (its floor stays as the bridge between the blocks behind SLOT_FLOOR_Y)
-    tub = tub.cut(box(-P.BODY_HW, P.BODY_HW, P.REAR_Y - P.RUN, P.BREAK_Y, P.TUB_TOP, P.DECK_Z + P.RUN))
-    tub = tub.cut(box(P.SLOT_L, P.SLOT_R, P.SLOT_REAR, P.FRONT_Y + P.RUN, P.FLOOR_TOP, P.DECK_Z + P.RUN))
+    tub = tub.cut(box(-P.BODY_HW, P.BODY_HW, P.REAR_Y - P.RUN, P.LID_Y1, P.TUB_TOP, P.DECK_Z + P.RUN))
+    tub = tub.cut(_slot() & box(P.SLOT_L, P.SLOT_R, P.SLOT_REAR, P.FRONT_Y + P.RUN, P.FLOOR_TOP, P.DECK_Z + P.RUN))
     tub = tub.cut(box(P.SLOT_L, P.SLOT_R, P.SLOT_FLOOR_Y, P.FRONT_Y + P.RUN, 0, P.DECK_Z))
     for s in SIDES:  # shaft slots, open to the lid so the gearmotors drop in
         h = P.SHAFT_SLOT / 2
@@ -142,14 +146,34 @@ def build_tub():
 
 
 def build_lid():
-    plate = box(-P.BODY_HW, P.BODY_HW, P.REAR_Y, P.BREAK_Y - P.FIT / 2, P.TUB_TOP, P.DECK_Z)
+    hw = P.DECK_HW + (P.LID_T - P.LID_EDGE) * (P.BODY_HW - P.DECK_HW) / (P.DECK_Z - P.SHOULDER_Z)
+    plate = box(-hw, hw, P.REAR_Y, P.LID_Y1 - P.FIT / 2, P.TUB_TOP, P.DECK_Z)
     lid = (plate & _envelope()).cut(_wells(), _slot())
     lx, ly = P.LEAD_HOLE
     lid = lid.cut(box(lx - P.LEAD_W, lx + P.LEAD_W, ly - P.LEAD_W / 2, ly + P.LEAD_W / 2, P.TUB_TOP - P.RUN, P.DECK_Z + P.RUN))
     h, top = P.HOLD_W / 2, P.TUB_TOP + P.EPS
     gap = P.FIT / 2
     posts = [(s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R + P.MOTOR_H / 2 + gap) for s in SIDES]
-    posts += [(x, 0.0, z + dz / 2 + gap) for x, z, dz in ((P.RX_X, P.RX_Z, P.RX[2]), (P.ESC_X, P.ESC_Z, P.ESC[2]))]
+    posts += [(x, P.BOARD_Y + P.RX[1] / 4, z + dz / 2 + gap) for x, z, dz in ((P.RX_X, P.RX_Z, P.RX[2]), (P.ESC_X, P.ESC_Z, P.ESC[2]))]
     for x, y, z in posts:
         lid = lid.fuse(box(x - h, x + h, y - h, y + h, z, top))
     return one(lid)
+
+
+def build_wheel():
+    """Printed wheel about the local x axis: ribbed tread, five spokes, D bore."""
+    axis, x0 = (1, 0, 0), -P.WHEEL_W / 2
+
+    def disc(r, extra=0.0):
+        return rod((x0 - extra, 0, 0), axis, r, P.WHEEL_W + 2 * extra)
+
+    wheel = disc(P.WHEEL_R)
+    pitch = 360 / P.TREAD_RIBS
+    groove = box(x0 - P.RUN, -x0 + P.RUN, -P.TREAD_D, P.TREAD_D, P.WHEEL_R - P.TREAD_D, P.WHEEL_R + P.RUN)
+    gap = disc(P.WHEEL_R - P.WHEEL_RIM, P.RUN).cut(disc(P.WHEEL_HUB_R, 2 * P.RUN))
+    turn = 360 / P.SPOKES
+    for k in range(P.SPOKES):
+        gap = gap.cut(box(x0 - 2 * P.RUN, -x0 + 2 * P.RUN, -P.SPOKE_T / 2, P.SPOKE_T / 2, 0, P.WHEEL_R).rotate(bd.Axis.X, k * turn))
+    wheel = wheel.cut(gap, *(groove.rotate(bd.Axis.X, k * pitch) for k in range(P.TREAD_RIBS)))
+    bore = disc(P.D_BORE_R, P.RUN) & box(-P.WHEEL_W, P.WHEEL_W, -P.WHEEL_R, P.WHEEL_R, -P.WHEEL_R, P.D_FLAT)
+    return one(wheel.cut(bore))

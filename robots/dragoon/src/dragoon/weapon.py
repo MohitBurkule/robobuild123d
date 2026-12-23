@@ -62,6 +62,16 @@ def bell_holes():
     return [(P.TOP_HOLE_R * math.cos(t), P.TOP_HOLE_R * math.sin(t)) for t in a]
 
 
+def _ease_key(post, x0, x1):
+    """Bevel the upright corners of a post where it sits in its socket, whose corners are rounded."""
+    y0, y1, z0, c = P.POST_Y0, P.POST_Y1, P.POST_Z0, P.POST_EASE
+    for y, inward, top in ((y0, c, P.DECK_Z), (y1, -c, P.POST_SHOULDER_Z - P.WALL)):
+        for x, turn in ((x0, c), (x1, -c)):
+            corner = bd.Pos(0, 0, z0) * bd.Polygon((x, y), (x + turn, y), (x, y + inward), align=None)
+            post = post.cut(bd.extrude(corner, top - z0, dir=(0, 0, 1)).solid())
+    return one(post)
+
+
 def _post(x0, x1, r):
     """Post from the socket up to a round head of radius r on the axle."""
     y0, y1, z0, zs = P.POST_Y0, P.POST_Y1, P.POST_Z0, P.POST_SHOULDER_Z
@@ -70,13 +80,14 @@ def _post(x0, x1, r):
     ty, tz = P.AXLE_Y - r * math.cos(math.pi - ang - 0) * -1, P.AXLE_Z + r * math.sin(ang)
     front = min(P.AXLE_Y + r, y1 + r / 2)
     yz = ((y0, z0), (y1, z0), (y1, zs - P.WALL), (front, P.AXLE_Z), (P.AXLE_Y, P.AXLE_Z), (min(ty, P.AXLE_Y - r / 2), tz), (y0, zs))
-    return slab(yz, x0, x1).fuse(rod((min(x0, x1), P.AXLE_Y, P.AXLE_Z), (1, 0, 0), r, abs(x1 - x0)))
+    post = _ease_key(slab(yz, x0, x1), x0, x1)
+    return post.fuse(rod((min(x0, x1), P.AXLE_Y, P.AXLE_Z), (1, 0, 0), r, abs(x1 - x0)))
 
 
 def build_pod_motor():
     """Black sleeve round the weapon motor, end cap and leg in one print."""
     pod = rod((P.POD_X0, P.AXLE_Y, P.AXLE_Z), (1, 0, 0), P.POD_R, P.POD_X1 - P.POD_X0)
-    pod = pod.fuse(_post(P.LEG_X0, P.LEG_X1, P.POST_Y1 - P.POST_Y0 - P.POD_BORE / 2))
+    pod = pod.fuse(_post(P.LEG_X0, P.LEG_X1, (P.POST_Y1 - P.POST_Y0) / 2))
     pod = pod.cut(rod((P.STATOR_X, P.AXLE_Y, P.AXLE_Z), (1, 0, 0), P.POD_BORE, P.POD_X1 - P.POD_X0))
     pod = pod.cut(rod((P.POD_X0 - P.RUN, P.AXLE_Y, P.AXLE_Z), (1, 0, 0), P.SHAFT_R + P.RUN, P.POD_CAP_T + 2 * P.RUN))
     h = P.LEAD_W / 2  # phase leads leave through the top rear of the cap
@@ -89,12 +100,17 @@ def build_cheek():
     c = _post(P.CHEEK_X0, P.CHEEK_X1, P.CHEEK_R)
     ax = (P.CHEEK_X0 - P.EPS, P.AXLE_Y, P.AXLE_Z)
     c = c.cut(rod(ax, (1, 0, 0), P.BEARING_OD / 2 + P.FIT / 4, P.BEARING_W))
-    return one(c.cut(rod(ax, (1, 0, 0), P.SHAFT_R + P.RUN / 2, 2 * P.CHEEK_X1)))
+    return one(c.cut(rod(ax, (1, 0, 0), P.SHAFT_R + P.RUN, 2 * P.CHEEK_X1)))
 
 
 def build_shaft():
-    """GR1507 5 mm shaft in the motor frame."""
-    return rod((P.SHAFT_LO, 0, 0), (1, 0, 0), P.SHAFT_R, P.SHAFT_HI - P.SHAFT_LO)
+    """GR1507 5 mm shaft in the motor frame, its end threaded M5 as on the drawing."""
+    shaft = rod((P.SHAFT_LO, 0, 0), (1, 0, 0), P.SHAFT_R, P.SHAFT_HI - P.SHAFT_LO)
+    for k in range(round(P.THREAD_L / P.THREAD_PITCH)):  # rings, not a helix: same envelope, far lighter mesh
+        x = P.SHAFT_HI - (k + 1) * P.THREAD_PITCH
+        ring = rod((x, 0, 0), (1, 0, 0), P.SHAFT_R + P.FIT, P.THREAD_PITCH / 2)
+        shaft = shaft.cut(ring.cut(rod((x, 0, 0), (1, 0, 0), P.THREAD_ROOT_R, P.THREAD_PITCH / 2)))
+    return one(shaft)
 
 
 def build_bearing():

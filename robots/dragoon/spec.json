@@ -72,6 +72,7 @@
     0,
     0
    ],
+   "sharp_corners_ok": "shell, slot and post sockets are rounded in the CAD; what stays square are the small fences and saddles that locate the square boards, pack and gearmotors, which carry no weapon load",
    "print_orientation": "+z"
   },
   {
@@ -103,7 +104,7 @@
   {
    "id": "motor_pod",
    "kind": "structure",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black weapon-motor sleeve, end cap and leg in one print",
@@ -129,7 +130,7 @@
   {
    "id": "cheek",
    "kind": "structure",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black cheek arm carrying the far end of the weapon shaft",
@@ -153,7 +154,7 @@
    "print_orientation": "+x"
   },
   {
-   "id": "wmotor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "gr1507",
    "at": [
@@ -170,7 +171,7 @@
    "exposed_reason": "the real robot's motor bell face is open toward the ring (AWS76 photo)"
   },
   {
-   "id": "wbell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "catalog": "gr1507_can",
    "at": [
@@ -212,7 +213,7 @@
     0
    ],
    "solid_fraction": 0.01,
-   "shaft_of": "wbell",
+   "shaft_of": "weapon_motor_can",
    "rotates_with": "ring",
    "parent": "ring",
    "exposed": true,
@@ -266,7 +267,7 @@
    },
    "weapon": {
     "kind": "disc",
-    "motor": "wmotor",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -325,8 +326,8 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -26.099999999999998,
-    -4.0,
+    -17.5,
+    -10.2,
     13.7
    ],
    "rot": [
@@ -341,8 +342,8 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    -19.599999999999998,
-    -4.0,
+    -11.0,
+    -10.2,
     11.2
    ],
    "rot": [
@@ -388,7 +389,17 @@
   {
    "id": "wheel_l",
    "kind": "wheel",
-   "catalog": "wheel_30x8",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#26272a",
+   "label": "ribbed black wheel, D bore on the gearmotor shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_dragoon.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
    "at": [
     -38.0,
     -30.0,
@@ -398,7 +409,8 @@
     0,
     0,
     180
-   ]
+   ],
+   "print_orientation": "+x"
   },
   {
    "id": "front_pod_l",
@@ -481,21 +493,6 @@
    ]
   },
   {
-   "id": "nut_l0",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    -20.7,
-    42.46709623134523,
-    1.8922764832319081
-   ],
-   "rot": [
-    -30.0,
-    0,
-    0
-   ]
-  },
-  {
    "id": "tip_l1",
    "kind": "fork",
    "material": "steel",
@@ -525,21 +522,6 @@
    ]
   },
   {
-   "id": "nut_l1",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    -42.25,
-    42.46709623134523,
-    1.8922764832319081
-   ],
-   "rot": [
-    -30.0,
-    0,
-    0
-   ]
-  },
-  {
    "id": "motor_r",
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
@@ -557,7 +539,17 @@
   {
    "id": "wheel_r",
    "kind": "wheel",
-   "catalog": "wheel_30x8",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#26272a",
+   "label": "ribbed black wheel, D bore on the gearmotor shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_dragoon.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
    "at": [
     38.0,
     -30.0,
@@ -567,7 +559,8 @@
     0,
     0,
     0
-   ]
+   ],
+   "print_orientation": "+x"
   },
   {
    "id": "front_pod_r",
@@ -650,21 +643,6 @@
    ]
   },
   {
-   "id": "nut_r0",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    20.7,
-    42.46709623134523,
-    1.8922764832319081
-   ],
-   "rot": [
-    -30.0,
-    0,
-    0
-   ]
-  },
-  {
    "id": "tip_r1",
    "kind": "fork",
    "material": "steel",
@@ -691,21 +669,6 @@
    "secondary_ops": [
     "chamfer",
     "countersink"
-   ]
-  },
-  {
-   "id": "nut_r1",
-   "kind": "nut",
-   "catalog": "nut_m2",
-   "at": [
-    42.25,
-    42.46709623134523,
-    1.8922764832319081
-   ],
-   "rot": [
-    -30.0,
-    0,
-    0
    ]
   }
  ],
@@ -749,9 +712,9 @@
   },
   {
    "id": "f_pod_l_in",
-   "designation": "M2x10",
+   "designation": "M2x8",
    "at": [
-    -12.3,
+    -13.5,
     23.2,
     11.0
    ],
@@ -768,7 +731,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -780,7 +743,7 @@
     "cbore_depth": 0.0,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 3.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -789,7 +752,7 @@
    "id": "f_pod_l_out",
    "designation": "M2x10",
    "at": [
-    -29.0,
+    -35.0,
     23.2,
     11.0
    ],
@@ -826,7 +789,7 @@
    "id": "f_foot_l",
    "designation": "M2x10",
    "at": [
-    -12.3,
+    -13.5,
     12.0,
     4.0
    ],
@@ -854,12 +817,13 @@
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 3.4,
+    "grip": 3.2,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "pulls the post down on the socket floor; the socket walls, not this screw, carry the weapon side loads"
   },
   {
    "id": "f_sw_l",
@@ -987,10 +951,9 @@
     -0.866025
    ],
    "through": [
-    "tip_l0",
-    "front_pod_l"
+    "tip_l0"
    ],
-   "threads_into": "nut_l0",
+   "threads_into": "front_pod_l",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1000,21 +963,15 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "tapped",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 3.1,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.3,
-    "nut_z": 3.1,
-    "nut_fit": "drop",
-    "nut_entry": "axial"
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1033,10 +990,9 @@
     -0.866025
    ],
    "through": [
-    "tip_l1",
-    "front_pod_l"
+    "tip_l1"
    ],
-   "threads_into": "nut_l1",
+   "threads_into": "front_pod_l",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1046,21 +1002,15 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "tapped",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 3.1,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.3,
-    "nut_z": 3.1,
-    "nut_fit": "drop",
-    "nut_entry": "axial"
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1104,9 +1054,9 @@
   },
   {
    "id": "f_pod_r_in",
-   "designation": "M2x10",
+   "designation": "M2x8",
    "at": [
-    7.3,
+    7.9,
     23.2,
     11.0
    ],
@@ -1123,7 +1073,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1135,7 +1085,7 @@
     "cbore_depth": 0.0,
     "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 3.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1144,7 +1094,7 @@
    "id": "f_pod_r_out",
    "designation": "M2x10",
    "at": [
-    29.0,
+    35.0,
     23.2,
     11.0
    ],
@@ -1181,7 +1131,7 @@
    "id": "f_foot_r",
    "designation": "M2x10",
    "at": [
-    7.3,
+    7.9,
     12.0,
     4.0
    ],
@@ -1209,12 +1159,13 @@
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 3.4,
+    "grip": 3.2,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 7.3
    },
    "tool": "hex1.3",
-   "removable": true
+   "removable": true,
+   "reason": "pulls the post down on the socket floor; the socket walls, not this screw, carry the weapon side loads"
   },
   {
    "id": "f_sw_r",
@@ -1342,10 +1293,9 @@
     -0.866025
    ],
    "through": [
-    "tip_r0",
-    "front_pod_r"
+    "tip_r0"
    ],
-   "threads_into": "nut_r0",
+   "threads_into": "front_pod_r",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1355,21 +1305,15 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "tapped",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 3.1,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.3,
-    "nut_z": 3.1,
-    "nut_fit": "drop",
-    "nut_entry": "axial"
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1388,10 +1332,9 @@
     -0.866025
    ],
    "through": [
-    "tip_r1",
-    "front_pod_r"
+    "tip_r1"
    ],
-   "threads_into": "nut_r1",
+   "threads_into": "front_pod_r",
    "head": "countersunk",
    "hole": {
     "d": 2.0,
@@ -1401,21 +1344,15 @@
     "head_dk": 3.8,
     "head_k": 1.2,
     "clearance_d": 2.4,
-    "into": "nut",
+    "into": "tapped",
     "side": "both",
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.0,
     "sink": 0.0,
-    "grip": 3.1,
-    "nut": "hex",
-    "nut_std": "ISO 4032",
-    "nut_af": 4.0,
-    "nut_m": 1.6,
-    "nut_pocket_af": 4.3,
-    "nut_z": 3.1,
-    "nut_fit": "drop",
-    "nut_entry": "axial"
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 4.0
    },
    "tool": "hex1.3",
    "removable": true
@@ -1473,7 +1410,7 @@
    "through": [
     "motor_pod"
    ],
-   "threads_into": "wmotor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1508,7 +1445,7 @@
    "through": [
     "motor_pod"
    ],
-   "threads_into": "wmotor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1543,7 +1480,7 @@
    "through": [
     "motor_pod"
    ],
-   "threads_into": "wmotor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1578,7 +1515,7 @@
    "through": [
     "ring"
    ],
-   "threads_into": "wbell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1617,7 +1554,7 @@
    "through": [
     "ring"
    ],
-   "threads_into": "wbell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1656,7 +1593,7 @@
    "through": [
     "ring"
    ],
-   "threads_into": "wbell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1695,7 +1632,7 @@
    "through": [
     "ring"
    ],
-   "threads_into": "wbell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -1724,190 +1661,58 @@
    "id": "w_bat",
    "from": "battery.xt30",
    "to": "switch.in",
-   "via": [
-    [
-     24.799999999999997,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     0,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -3.0,
-     -26.75,
-     23.2
-    ]
-   ],
    "awg": 22,
    "kind": "power",
-   "slack_mm": 6
+   "slack_mm": 6.0
   },
   {
    "id": "w_sw_rx",
    "from": "switch.out",
    "to": "rx.bat",
-   "via": [
-    [
-     0,
-     -26.75,
-     23.2
-    ],
-    [
-     0,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -26.099999999999998,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -26.099999999999998,
-     -18.5,
-     13.7
-    ]
-   ],
    "awg": 24,
    "kind": "power",
-   "slack_mm": 6
+   "slack_mm": 6.0
   },
   {
    "id": "w_sw_wesc",
    "from": "switch.out",
    "to": "wesc.bat",
-   "via": [
-    [
-     0,
-     -26.75,
-     23.2
-    ],
-    [
-     0,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -34.599999999999994,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -34.599999999999994,
-     10.5,
-     13.7
-    ],
-    [
-     -19.599999999999998,
-     10.5,
-     11.2
-    ]
-   ],
    "awg": 22,
    "kind": "power",
-   "slack_mm": 6
+   "slack_mm": 6.0
   },
   {
    "id": "w_ml",
    "from": "rx.m2",
    "to": "motor_l.terminals",
-   "via": [
-    [
-     -26.099999999999998,
-     -18.5,
-     13.7
-    ],
-    [
-     -26.099999999999998,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -7.099999999999998,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     -7.099999999999998,
-     -30.0,
-     23.2
-    ]
-   ],
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 6
+   "slack_mm": 6.0
   },
   {
    "id": "w_mr",
    "from": "rx.m1",
    "to": "motor_r.terminals",
-   "via": [
-    [
-     -34.599999999999994,
-     10.5,
-     13.7
-    ],
-    [
-     -34.599999999999994,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     7.099999999999998,
-     -24.641019662496845,
-     23.2
-    ],
-    [
-     7.099999999999998,
-     -30.0,
-     23.2
-    ]
-   ],
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 6
+   "slack_mm": 6.0
   },
   {
    "id": "w_sig",
    "from": "rx.wpn",
    "to": "wesc.rx",
-   "via": [
-    [
-     -26.099999999999998,
-     10.5,
-     13.7
-    ],
-    [
-     -19.599999999999998,
-     10.5,
-     11.2
-    ]
-   ],
    "awg": 28,
    "kind": "signal",
-   "slack_mm": 6
+   "slack_mm": 6.0
   },
   {
    "id": "w_phase",
    "from": "wesc.motor",
-   "to": "wmotor.phases",
+   "to": "weapon_motor_stator.phases",
    "via": [
     [
-     -19.599999999999998,
-     -18.5,
-     23.2
-    ],
-    [
-     -22.0,
-     -9.0,
-     23.2
-    ],
-    [
-     -22.0,
-     -9.0,
+     -27.0,
+     -6.0,
      30.0
     ],
     [
@@ -1923,7 +1728,7 @@
    ],
    "awg": 22,
    "kind": "motor",
-   "slack_mm": 10,
+   "slack_mm": 6.0,
    "external": true,
    "exposed_reason": "phase leads loop from the pod cap into the lid outside, as on the real robot (AWS72)"
   }
@@ -1939,36 +1744,38 @@
    "a": "motor_pod",
    "b": "tub",
    "method": "screw",
-   "reason": "leg keyed in a deep tub socket, held by a front and a floor screw against weapon hits"
+   "reason": "leg keyed in a deep tub socket, held by a front and a floor screw against weapon hits",
+   "mechanical_key": true
   },
   {
    "a": "cheek",
    "b": "tub",
    "method": "screw",
-   "reason": "cheek keyed in a deep tub socket, held by a front and a floor screw against weapon hits"
+   "reason": "cheek keyed in a deep tub socket, held by a front and a floor screw against weapon hits",
+   "mechanical_key": true
   },
   {
-   "a": "wmotor",
+   "a": "weapon_motor_stator",
    "b": "motor_pod",
    "method": "screw",
    "reason": "stator base bolted to the pod end cap on the motor's own 12 mm circle"
   },
   {
-   "a": "wbell",
-   "b": "wmotor",
+   "a": "weapon_motor_can",
+   "b": "weapon_motor_stator",
    "method": "shaft",
    "reason": "outrunner bell turns on the stator's own bearings"
   },
   {
    "a": "wshaft",
-   "b": "wbell",
+   "b": "weapon_motor_can",
    "method": "press_fit",
-   "reason": "the motor's own steel shaft is pressed into its bell",
+   "reason": "the motor's own steel shaft is pressed into its bell and held by the motor's circlip at the stator base",
    "interference_mm": 0.05
   },
   {
    "a": "ring",
-   "b": "wbell",
+   "b": "weapon_motor_can",
    "method": "screw",
    "reason": "ring bolted straight to the bell face with four M2 screws"
   },
@@ -1977,6 +1784,13 @@
    "b": "cheek",
    "method": "press_fit",
    "reason": "MR85 outer race pressed into the printed cheek seat",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wshaft",
+   "b": "wbearing",
+   "method": "press_fit",
+   "reason": "far end of the motor shaft runs in the MR85 inner race",
    "interference_mm": 0.05
   },
   {
@@ -2032,13 +1846,15 @@
    "a": "tip_l0",
    "b": "front_pod_l",
    "method": "screw",
-   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust"
+   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust",
+   "mechanical_key": true
   },
   {
    "a": "tip_l1",
    "b": "front_pod_l",
    "method": "screw",
-   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust"
+   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust",
+   "mechanical_key": true
   },
   {
    "a": "motor_r",
@@ -2069,13 +1885,15 @@
    "a": "tip_r0",
    "b": "front_pod_r",
    "method": "screw",
-   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust"
+   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust",
+   "mechanical_key": true
   },
   {
    "a": "tip_r1",
    "b": "front_pod_r",
    "method": "screw",
-   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust"
+   "reason": "countersunk screw clamps the tip on its seat; the printed lip takes the thrust",
+   "mechanical_key": true
   }
  ]
 }
