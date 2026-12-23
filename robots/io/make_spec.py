@@ -122,7 +122,7 @@ for s, sx in SIDES:
 parts += [
     cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, -90], retained="clamp",
          retained_reason="ears sit in slotted posts, both caps close them from above"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 180], retained="pocket",
+    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
          retained_reason="corner posts on four sides, two ribs under the lid hold it down"),
     cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
          retained_reason="corner posts on four sides, two ribs under the lid hold it down"),
@@ -152,15 +152,15 @@ def wire(wid, a, b, kind, awg, via=()):
 LOW = P.DECK_Z + 1.2                                                    # under the horn's sweep
 BACK = (P.SERVO_Y - P.SERVO_L / 2 + P.AXLE_R + P.MOTOR_L / 2) / 2       # lane between the servo's rear ear and the rear motors
 AHEAD = (P.SERVO_Y + P.SERVO_L / 2 + P.AXLE_F - P.MOTOR_L / 2) / 2      # lane between its front ear and the front motors
-BESIDE = (P.HORN_X0 + P.CAP_SCREWS[2][0] + P.BOSS_R) / 2                # lane between the horn and the left cap boss
-CORNER = P.CAP_SCREWS[1][1] + P.BOSS_R + 2.0                            # just ahead of that boss
-CROSS = P.ESC_X + P.ESC_L / 2                                           # inner end of the ESC
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[-BESIDE, CORNER, LOW + 1], [-BESIDE, BACK, LOW], [BESIDE, BACK, LOW], [BESIDE, CORNER, LOW], [CROSS, P.SW_Y, LOW + 1]])
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
-wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[BESIDE, 0, LOW], [P.HORN_X0, AHEAD, LOW], [0, AHEAD, LOW]])
-wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[BESIDE, P.SERVO_OUT_Y, LOW], [BESIDE, BACK, LOW + 2], [0, BACK, LOW + 2]])
-wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[P.ESC_X, 0, P.ESC_Z + P.ESC_H], [BESIDE, -1, LOW + 2], [P.HORN_X0, AHEAD, LOW + 2]])
-wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, P.ESC_Z + P.ESC_H], [CROSS, P.SW_Y, LOW + 3], [BESIDE, CORNER, LOW + 1], [BESIDE, BACK, LOW + 3]])
+BESIDE = P.HORN_X0 - P.HORN_ROOM - 2.5                                  # lane beside the horn
+TUCK = (P.HORN_X0 + P.CAP_SCREWS[2][0] + P.BOSS_R) / 2                  # between the horn and the left cap boss
+CORNER = P.CAP_SCREWS[1][1] + P.BOSS_R + 2.5                            # just ahead of that boss
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD, LOW], [TUCK, 0, LOW], [BESIDE, -4, LOW], [BESIDE, CORNER, LOW]])
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
+wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[BESIDE, -4, LOW + 2], [TUCK, 0, LOW + 2], [0, AHEAD, LOW + 2]])
+wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[BESIDE, CORNER, LOW + 1], [TUCK, P.CAP_SCREWS[1][1], LOW], [0, BACK, LOW]])
+wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[BESIDE - 1, -4, LOW + 5], [TUCK, 2, LOW + 4]])
+wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[BESIDE - 1, CORNER, LOW + 4], [TUCK - 0.4, P.CAP_SCREWS[1][1] + 1, LOW + 2]])
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[BESIDE, P.SERVO_Y, LOW]])
 
 SOURCE = "AWS 63 photo on the AWS fan wiki (reference/io.aws63.webp)"
@@ -174,6 +174,8 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    # a drive unit lifts out of its cradle whole; hub and tyre are glued up on the bench
+    "teardown": [{"parts": [f"motor_{c}", f"hub_{c}", f"wheel_{c}"], "dir": UP} for c in ("rf", "rb", "lf", "lb")],
 }
 
 

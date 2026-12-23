@@ -189,7 +189,7 @@ def tub():
     body += both(walls)
     for x, y in P.CAP_SCREWS + P.FCAP_SCREWS:
         body += rod_z(P.BOSS_R, P.BELLY_Z, P.CAP_BOSS_Z, x, y)
-    body += fence(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, 4.0) + fence(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, 3.0, skip=[(1, 1)])
+    body += fence(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, 4.0, skip=[(-1, 1)]) + fence(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, 3.0, skip=[(1, 1)])
     body -= servo_well()
     body += servo_seat() + switch_block()
     # cuts
