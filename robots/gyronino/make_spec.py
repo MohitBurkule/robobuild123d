@@ -49,8 +49,8 @@ def frame():
     ]
 
 
-def weapon(pid, kind, label, sense, **kw):
-    return made(pid, "weapon", "hardox", "laser", STEEL, label, rotates_with=pid, joint=SPIN, secondary_ops=["countersink", "drilled"],
+def weapon(pid, kind, label, sense, paint, **kw):
+    return made(pid, "weapon", "hardox", "laser", paint, label, rotates_with=pid, joint=SPIN, secondary_ops=["countersink", "drilled"],
                 weapon={"kind": kind, "motor": "motor", "cells": 2, "reduction": RATIO, "spin_axis": [1, 0, 0], "spin_dir": sense,
                         "supported_both_ends": True, "teeth": 2}, **kw)
 
@@ -62,8 +62,8 @@ def riding(pid):
 
 def rotors(turned):
     return [
-        weapon("ring", "disc", "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet", "cw" if turned else "ccw"),
-        weapon("bar", "bar", "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet", "ccw" if turned else "cw", options={"turned": True} if turned else {}),
+        weapon("ring", "disc", "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet", "cw" if turned else "ccw", ORANGE),
+        weapon("bar", "bar", "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet", "ccw" if turned else "cw", BLUE, options={"turned": True} if turned else {}),
         printed("gear_ring", "other", BLACK, "-x", "bevel gear 24T on the ring", **riding("gear_ring")),
         printed("gear_bar", "other", BLACK, "+x", "bevel gear 24T with the hub of the bar", **riding("gear_bar")),
         printed("pinion", "other", BLACK, "+z", "bevel pinion 14T on the motor shaft", rot=FROM_MOTOR, **riding("pinion")),

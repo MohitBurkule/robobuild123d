@@ -271,7 +271,7 @@
    "kind": "weapon",
    "material": "hardox",
    "process": "laser",
-   "color": "#b9bec4",
+   "color": "#e0713a",
    "label": "ring weapon: cross spokes and two tooth lugs, one 3 mm sheet",
    "at": [
     0.0,
@@ -330,7 +330,7 @@
    "kind": "weapon",
    "material": "hardox",
    "process": "laser",
-   "color": "#b9bec4",
+   "color": "#1f4e8c",
    "label": "bar weapon: hook at one end, fishtail at the other, one 3 mm sheet",
    "at": [
     0.0,
