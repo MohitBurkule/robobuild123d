@@ -357,7 +357,7 @@ def mark(ch):
         sk = RectangleRounded(w, h, w / 2 - EPS) - RectangleRounded(w - 2 * t, h - 2 * t, w / 2 - t - EPS)
     else:
         sk = Rectangle(t, h)
-    return extrude(pl * sk, -P.MARK_D)
+    return extrude(pl * sk, -P.MARK_D) + extrude(pl * sk, P.MARK_PROUD)
 
 
 # ---------------------------------------------------------------- arm
@@ -567,9 +567,9 @@ def _nose_triangle():
     n = np.cross(c - a, b - a)
     n = n / np.linalg.norm(n) * (1 if np.cross(c - a, b - a)[1] > 0 else -1)
     pl = Plane(origin=tuple((a + b + c) / 3 + np.array([0, 0, 1.5])), x_dir=tuple(np.array([1.0, 0, 0]) - n * n[0]), z_dir=tuple(n))
-    tri = [(-7.0, -3.5), (7.5, 4.0), (-5.0, 5.0)]
+    tri = [(-8.8, -4.4), (9.4, 5.0), (-6.3, 6.3)]
     m = np.mean(tri, axis=0)
-    ring = Polygon(*tri, align=None) - Polygon(*[tuple(m + (np.array(q) - m) * 0.45) for q in tri], align=None)
+    ring = Polygon(*tri, align=None) - Polygon(*[tuple(m + (np.array(q) - m) * 0.56) for q in tri], align=None)
     pts = _nose("short")
     return (extrude(pl * ring, 5.0) + extrude(pl * ring, -5.0)) & (_hull(pts, -P.FRAME_H) - _hull(pts))
 

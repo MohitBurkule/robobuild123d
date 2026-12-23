@@ -437,10 +437,8 @@ All sizes are approximate. They are derived from the tyre diameter unless the El
 
 ## Section 6: Front-end choice for the CAD
 
-The CAD follows **AWS74, with the long forks**.
-- The Elevron 3.0 Alt side panel data ends the fork at y = 98.6, which matches AWS74.
-- AWS72 is an earlier or other build with short pods, where the blade leads.
-- AWS72's likeness IoU over its front third is therefore expected to be lower. This is a known difference in configuration, not an outline error.
+The CAD has both fronts: `spec.json` is **AWS74, with the long forks**, `spec_aws72.json` is **AWS72**, with short pods and a longer steel-edged blade.
+Sizes in this file are early estimates; where `src/elevron_red/params.py` differs, the params win (BUILD_NOTES.md).
 
 ---
 

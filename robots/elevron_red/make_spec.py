@@ -52,7 +52,7 @@ def build(front):
         made("arm", "weapon", "arm", BLACK, orient="+x", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo",
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": 0, "max": P.ARM_LIFT_DEG, "default": 0}),
         made("arm_rail", "other", "arm_rail", RED, orient="+x", args=fr, parent="arm", fused_with="arm"),
-        *(made(f"mark_{c}", "other", f"mark_{c}", BLACK, orient="+z", fused_with="cover_r") for c in "01"),
+        *(made(f"mark_{c}", "other", f"mark_{c}", BLACK, orient="+z", fused_with="cover_r") for c in ("" if short else "01")),
         made("horn", "other", "horn", WHITE, orient="+x"),
         made("pushrod", "other", "pushrod", "#c9ccd0", orient="-x"),
         made("pivot_cap", "other", "pivot_cap", RED, orient="+x"),

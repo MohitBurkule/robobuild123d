@@ -201,58 +201,6 @@
    "fused_with": "arm"
   },
   {
-   "id": "mark_0",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "model",
-    "file": "src/elevron_red/parts.py",
-    "params": {
-     "part": "mark_0"
-    }
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226",
-   "print_orientation": "+z",
-   "fused_with": "cover_r"
-  },
-  {
-   "id": "mark_1",
-   "kind": "other",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "model",
-    "file": "src/elevron_red/parts.py",
-    "params": {
-     "part": "mark_1"
-    }
-   },
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "color": "#202226",
-   "print_orientation": "+z",
-   "fused_with": "cover_r"
-  },
-  {
    "id": "horn",
    "kind": "other",
    "material": "nylon",

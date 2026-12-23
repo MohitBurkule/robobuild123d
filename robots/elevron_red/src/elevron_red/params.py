@@ -1,7 +1,7 @@
 """Elevron Red masters (mm). z = 0 is the wheel axle, +y forward, +x the robot's right; the robot is built symmetric.
 
 The outside sizes are photogrammetry: 45 matching points and 12 tyre outlines marked in AWS72 and AWS74 were solved for
-both cameras and for the points at once (REFERENCE.md). Both photos then agree on a feature to 1-2 mm. Scale: the
+both cameras and for the points at once (BUILD_NOTES.md). Both photos then agree on a feature to 1-2 mm. Scale: the
 fork build is as long as the 150 mm floor square allows, which puts the wheelbase at 52.8 mm (Elevron 3.0 Alt: 52 mm).
 """
 
@@ -117,6 +117,7 @@ NUT_FLOOR = 11.0          # floor of the opening round the stud's nut
 COL_R = 2.6
 LEAD_Y = 3.4              # half length of the room for the battery lead, between the side screws
 MARK_H, MARK_D, MARK_Y = 4.2, 1.2, (-10.2, 0.8)     # "0 1" on the cover: height, depth, y of the characters
+MARK_PROUD = 0.2         # the characters stand this much out of the slope
 MARK_W, MARK_STROKE = 3.0, 0.95
 NUT_ROOM = 3.6           # half width of the opening round the stud's nut
 CORNER_R = 1.3            # upright corners of a cut-out, where three rounds meet

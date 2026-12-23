@@ -1,0 +1,3 @@
+building 21 changed part solids on 2 processes
+elevron red: ok=True 0 blockers in 0 root causes, mass 148.5/150 g
+cache: distance 43 hit / 217 miss, group 0 hit / 75 miss, inside 335 hit / 3008 miss, min_gap 26 hit / 175 miss, overlap 2521 hit / 3777 miss, part_check 10 hit / 32 miss, part_geom 165 hit / 0 miss, ray 664 hit / 771 miss

@@ -1,114 +1,136 @@
 {
- "spec": "/tmp/work10_elevron_red/robots/elevron_red/spec.json",
- "rendered_at": 1795083501.7253706,
+ "spec": "/home/user/robobuild123d/robots/elevron_red/spec.json",
+ "rendered_at": 1798068256.1911726,
  "bodies": [
   "chassis",
-  "housing",
+  "lid",
+  "cover_r",
+  "cover_l",
   "arm",
   "arm_rail",
+  "mark_0",
+  "mark_1",
   "horn",
+  "pushrod",
+  "pivot_cap",
   "side_l",
   "side_r",
-  "wheel_l0",
-  "hub_l0",
-  "motor_l0",
-  "wheel_l1",
-  "hub_l1",
-  "motor_l1",
   "wheel_r0",
   "hub_r0",
   "motor_r0",
   "wheel_r1",
   "hub_r1",
   "motor_r1",
+  "wheel_l0",
+  "hub_l0",
+  "motor_l0",
+  "wheel_l1",
+  "hub_l1",
+  "motor_l1",
   "servo",
   "el_battery",
   "el_rx_esc",
-  "el_switch"
+  "el_switch",
+  "pivot_nut",
+  "stud_nut",
+  "arm_nut0",
+  "arm_nut1",
+  "fs_pivot",
+  "fs_stud",
+  "fs_arm0",
+  "fs_arm1",
+  "fs_cover_r0",
+  "fs_cover_r1",
+  "fs_side_r0",
+  "fs_side_r1",
+  "fs_cover_l0",
+  "fs_cover_l1",
+  "fs_side_l0",
+  "fs_side_l1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -8.399999999999999,
+    -32.22,
     6.735557395310443e-16,
-    -1.8
+    -1.25
    ],
    "to": [
-    -4.0,
-    12.0,
-    -2.4000000000000004
+    28.32,
+    -5.0,
+    0.5699999999999998
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.0,
-    12.0,
-    -2.4000000000000004
+    28.32,
+    3.0,
+    0.5699999999999998
    ],
    "to": [
-    22.4,
+    26.22,
     -11.5,
-    -4.3
-   ]
-  },
-  "w_motor_l0": {
-   "from": [
-    14.399999999999999,
-    11.5,
-    -4.3
-   ],
-   "to": [
-    4.25,
-    -26.0,
-    0.0
-   ]
-  },
-  "w_motor_l1": {
-   "from": [
-    14.399999999999999,
-    11.5,
-    -4.3
-   ],
-   "to": [
-    4.25,
-    26.0,
-    0.0
+    -3.75
    ]
   },
   "w_motor_r0": {
    "from": [
-    14.399999999999999,
+    18.22,
     -11.5,
-    -4.3
+    -3.75
    ],
    "to": [
-    -4.25,
-    -26.0,
+    5.149999999999999,
+    -23.4,
     0.0
    ]
   },
   "w_motor_r1": {
    "from": [
-    14.399999999999999,
-    -11.5,
-    -4.3
+    18.22,
+    11.5,
+    -3.75
    ],
    "to": [
-    -4.25,
-    26.0,
+    5.149999999999999,
+    29.4,
+    0.0
+   ]
+  },
+  "w_motor_l0": {
+   "from": [
+    18.22,
+    -11.5,
+    -3.75
+   ],
+   "to": [
+    -5.149999999999999,
+    -29.4,
+    0.0
+   ]
+  },
+  "w_motor_l1": {
+   "from": [
+    18.22,
+    11.5,
+    -3.75
+   ],
+   "to": [
+    -5.149999999999999,
+    23.4,
     0.0
    ]
   },
   "w_servo": {
    "from": [
-    22.4,
+    26.22,
     11.5,
-    -4.3
+    -3.75
    ],
    "to": [
-    12.8,
-    -3.9499999999999993,
-    14.75
+    -0.050000000000000704,
+    -11.5,
+    -0.87
    ]
   }
  }
