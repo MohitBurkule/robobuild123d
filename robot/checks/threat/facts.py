@@ -14,6 +14,7 @@ import math
 
 import numpy as np
 
+from ... import meshq
 from .. import _physics as ph
 from .. import combat_ground as cg
 from . import attack as A
@@ -642,10 +643,7 @@ def _belt_slots(s, n=600):
                 o = Pf - d * L[:, None]
                 for c in range(0, len(o), RAY_CHUNK):
                     oc = o[c:c + RAY_CHUNK]
-                    loc, idx, _ = occ.ray.intersects_location(oc, np.tile(d, (len(oc), 1)), multiple_hits=False)
-                    if len(idx):
-                        dist = np.linalg.norm(loc - oc[idx], axis=1)
-                        hit[c + idx[dist < L[c + idx] - 0.1]] = True
+                    hit[c:c + RAY_CHUNK] = meshq.first_hit(occ, oc, np.tile(d, (len(oc), 1)))[0] < L[c:c + RAY_CHUNK] - 0.1
                 del occ
             seen[np.flatnonzero(f)[~hit]] = True
         if seen.mean() > BELT_SLOT_FRAC:
