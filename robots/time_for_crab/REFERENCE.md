@@ -6,4 +6,4 @@ Source: AWS (Antweight World Series) fan wiki page `Time for crab!` (https://aws
 - `reference/time_for_crab_.aws71.webp` — wiki file `File:Time for crab!.aws71.jpg`
 - `reference/time_for_crab_.aws73.webp` — wiki file `File:Time for crab!.aws73.jpg`
 
-TODO for next agent: build `robots/time_for_crab/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+CAD: `spec.json`, written by `make_spec.py`. See `BUILD_NOTES.md`.

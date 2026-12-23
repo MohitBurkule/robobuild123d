@@ -70,7 +70,7 @@ def gear():
 def pinion():
     ang = math.degrees(math.atan2(T[1] - M[1], T[0] - M[0]))
     return _facing(_stub(P.TEETH_PINION, P.PINION_R, P.PINION_X0, False), P.PINION_X0, M, ang) - (
-        rod_x(-BIG, BIG, *M, P.SHAFT_R) - box(-BIG, BIG, M[0] - 5, M[0] + 5, M[1] + P.SHAFT_FLAT, M[1] + 5))
+        rod_x(-BIG, BIG, *M, P.SHAFT_R) - box(-BIG, BIG, M[0] + P.SHAFT_FLAT, M[0] + 5, M[1] - 5, M[1] + 5))
 
 
 def _facing(g, x0, at, ang):

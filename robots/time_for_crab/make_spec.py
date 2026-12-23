@@ -56,8 +56,7 @@ def parts():
         printed("gearbox_cover", "structure", P.COL_BOX, "-x", "gearbox cover", sharp_corners_ok=ROOMS),
         bought("claw_motor", "motor", CLAW_MOTOR, (P.CLAW_MOTOR_X, P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z), (90, 0, 180), **JAW),
         printed("pinion", "other", "#2a2a2c", "+x", f"{P.TEETH_PINION} tooth pinion, module {P.MODULE}", material="nylon", sharp_corners_ok=D_BORE,
-                actuated_by="claw_motor", joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z],
-                                                 "min": 0, "max": 360, "default": 0}),
+                rotates_with="claw_motor"),
         made("leadscrew", "shaft", "brass", "turned", P.COL_BRASS, "M5 leadscrew, left hand thread on one half, right hand on the other",
              secondary_ops=["flat"],
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.TUBE_Y, P.TUBE_Z], "min": 0, "max": 360, "default": 0}),
@@ -88,6 +87,8 @@ def parts():
 
 JAW_PARTS = [f"{p}_{n}" for p in ("claw", "tube", "eye_clip", "eye") for n, _ in SIDES] + [
     "gearbox_cover", "claw_motor", "pinion", "leadscrew", "leadscrew_gear"]
+
+LOOSE = ("claw_motor", "eye_r", "eye_l")   # these also come off one by one before the jaw does
 
 
 def wires():
@@ -146,7 +147,7 @@ def spec():
         "parts": parts(), "fasteners": screws.spec_entries(), "wires": wires(), "connections": connections(),
         "modules": [{"id": "jaw", "root": "gearbox_body", "parts": JAW_PARTS}],
         "teardown": [
-            {"parts": ["gearbox_body", *JAW_PARTS, "f_motor_0", "f_motor_1"], "dir": [0, 0, 1],
+            {"parts": ["gearbox_body", *(p for p in JAW_PARTS if p not in LOOSE), "f_motor_0", "f_motor_1"], "dir": [0, 0, 1],
              "reason": "with the lid off, the arms lift off their posts and the whole jaw comes up in one piece"},
             {"parts": ["switch"], "path": [[0, 6, 0], [0, 0, 1]], "reason": "the switch slides back out of its slot, then lifts out"}],
         "gears": [{"a": "pinion", "b": "leadscrew_gear", "teeth_a": P.TEETH_PINION, "teeth_b": P.TEETH_GEAR, "module": P.MODULE}],

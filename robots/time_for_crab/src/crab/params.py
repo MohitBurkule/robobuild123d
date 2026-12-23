@@ -60,9 +60,9 @@ TUBE_SWING = 0.8                     # room beside the tube when the arm opens
 OPEN_DEG = 6.0                       # the photos show 0 to 9 degrees of opening between the arms
 
 # --- claw, seen from the front (x, z) and from above (x, y)
-CLAW_INNER = ((17.0, 36.0), (18.4, 31.0), (20.4, 24.5), (21.4, 18.5), (20.8, 11.0), (19.2, 5.5), (17.0, 1.0))
+CLAW_INNER = ((17.0, 36.0), (18.4, 31.0), (20.4, 24.5), (21.4, 18.5), (20.8, 11.0), (19.2, 5.5), (17.0, 1.9))
 CLAW_TOP = ((28.5, 33.0), (36.5, 28.0), (42.0, 23.0))
-CLAW_BOTTOM = ((25.0, 0.5), (31.5, 2.0), (38.5, 7.5), (43.5, 10.5))
+CLAW_BOTTOM = ((25.0, 1.4), (31.5, 2.6), (38.5, 7.5), (43.5, 10.5))
 CLAW_FRONT = ((15.0, 61.0), (26.0, 60.0), (37.0, 58.0), (44.0, 56.0))
 CLAW_BACK = ((15.0, 53.5), (25.0, 51.5), (34.5, 45.0))
 
@@ -100,14 +100,14 @@ BOX_SCREW_Z = (BOX_Z0 + BOX_SCREW_R, BOX_Z1 - BOX_SCREW_R)
 PINION_KEEP = PINION_R + GEAR_CLEAR + 2.2                 # screw hole and a wall beside the pinion's room
 BOX_SCREW_Y = CLAW_MOTOR_Y - math.sqrt(PINION_KEEP ** 2 - (BOX_SCREW_Z[1] - CLAW_MOTOR_Z) ** 2)
 BOX_Y0 = BOX_SCREW_Y - BOX_SCREW_R
-BOX_SCREW_LOW = (26.3, 8.9)                              # third screw, under the mesh of the gears
+BOX_SCREW_LOW = (26.2, 8.6)                              # third screw, under the mesh of the gears
 BOX_SCREWS = ((BOX_SCREW_Y, BOX_SCREW_Z[0]), (BOX_SCREW_Y, BOX_SCREW_Z[1]), BOX_SCREW_LOW)
 
 # --- tub
 BAY_Y1 = BOX_Y0 - FREE               # outer face of the tub's front wall
 BAY_HALF = 28.6                      # front bay, between the arms
 STEP_Y = PIVOT[1] - ARM_BOSS_R - 2 * FREE   # the wide rear bay ends behind the arm bosses
-SHELF_Y = 23.0                       # floor lip under the gearbox: it stops the box turning
+SHELF_Y = 22.4                       # floor lip under the gearbox: it stops the box turning
 FLOOR_TOP = BELLY_Z + FLOOR_T
 REAR_SCREW = (33.6, -9.2)            # deep holes in the lid
 REAR_SEAT, REAR_JOINT = 23.8, SEAM_Z
@@ -133,8 +133,7 @@ SWITCH_Y = REAR_Y + WALL + SWITCH_FACE
 # --- battery hatch in the lid
 HATCH = (-27.0, 27.0, -18.2, 4.8)
 HATCH_T, HATCH_R, LEDGE = 1.6, 3.0, 1.3
-HATCH_SCREW_Y, HATCH_EAR_R = 9.0, 3.2
-HATCH_BOSS_Z = 20.4
+HATCH_SCREW_Y, HATCH_EAR_R, HATCH_BOSS_R = 9.0, 3.2, 2.4
 PRESS_X, PRESS_Y = 7.0, (-13.0, 1.5)     # ribs under the hatch that hold the battery down
 
 # --- crab eyes: rings clipped on the tubes, each with a stalk

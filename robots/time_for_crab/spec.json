@@ -47,7 +47,7 @@
      "part": "tub"
     }
    },
-   "volume_mm3": 13424.7,
+   "volume_mm3": 13366.6,
    "at": [
     0,
     0,
@@ -75,7 +75,7 @@
      "part": "lid"
     }
    },
-   "volume_mm3": 8338.0,
+   "volume_mm3": 8280.6,
    "at": [
     0,
     0,
@@ -130,7 +130,7 @@
      "part": "claw_r"
     }
    },
-   "volume_mm3": 11924.4,
+   "volume_mm3": 11756.5,
    "at": [
     0,
     0,
@@ -263,7 +263,7 @@
      "part": "claw_l"
     }
    },
-   "volume_mm3": 11924.4,
+   "volume_mm3": 11756.5,
    "at": [
     0,
     0,
@@ -396,7 +396,7 @@
      "part": "gearbox_body"
     }
    },
-   "volume_mm3": 3331.0,
+   "volume_mm3": 3347.0,
    "at": [
     0,
     0,
@@ -424,7 +424,7 @@
      "part": "gearbox_cover"
     }
    },
-   "volume_mm3": 1384.6,
+   "volume_mm3": 1392.3,
    "at": [
     0,
     0,
@@ -482,23 +482,7 @@
    ],
    "print_orientation": "+x",
    "sharp_corners_ok": "the flat of a D bore has to meet its round part sharply to seat on the shaft flat; the tooth roots carry a few N",
-   "actuated_by": "claw_motor",
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "pivot": [
-     0,
-     21.924999999999997,
-     16.5
-    ],
-    "min": 0,
-    "max": 360,
-    "default": 0
-   }
+   "rotates_with": "claw_motor"
   },
   {
    "id": "leadscrew",
@@ -1293,8 +1277,8 @@
    "designation": "M2x8",
    "at": [
     -5.1,
-    26.3,
-    8.9
+    26.2,
+    8.6
    ],
    "dir": [
     1.0,
@@ -1678,10 +1662,7 @@
     "tube_l",
     "eye_clip_r",
     "eye_clip_l",
-    "eye_r",
-    "eye_l",
     "gearbox_cover",
-    "claw_motor",
     "pinion",
     "leadscrew",
     "leadscrew_gear",

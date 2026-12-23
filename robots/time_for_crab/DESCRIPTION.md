@@ -7,6 +7,12 @@ Source photos (files are named `time_for_crab_.*`):
 
 Everything stated as fact is read from these photos. Inferences are **(guess)**. Dimensions are **estimates**. Scale anchors: AWS 150 g / 101.6 mm cube; the **steel tube** (looks like an 8 mm tube); slotted cheese-head M3 screws (head Ø 5.5 mm); the googly eyes (common 8–10 mm craft eyes); the wheels (Ø ≈ 32 mm). Reference width **W = body (lid) width ≈ 72 mm**.
 
+
+> **Correction, 2026-12-23.** The first reading below took the tube for a turning axle and the claws for hooks that swing up.
+> That is wrong. The arms ("side rails") and claws are one piece and swing **sideways** about the two slotted lid screws; the
+> tube is split and an M5 leadscrew inside it opens and closes the jaw; the "spring" is its thread; there is no clutch or
+> collar. Body width is 82 mm, not 72. See `BUILD_NOTES.md`. The colours, textures and part positions below still hold.
+
 ---
 
 ## 0. Coordinate system and naming

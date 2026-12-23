@@ -42,7 +42,7 @@ def claw_right():
     body = arm() + claw()
     half = P.TUBE_R + P.TUBE_SWING
     # the clamp screw pulls the tube against the roof of its slot; the slot is wider, for the swing of the arm
-    slot = box(P.ARM_IN - P.WALL, P.TUBE_OUT + P.FREE, P.TUBE_Y - half, P.TUBE_Y + half, P.TUBE_Z - P.TUBE_R - P.SNUG, P.TUBE_Z + P.TUBE_R)
+    slot = box(P.ARM_IN - P.WALL, P.TUBE_OUT + P.BLEND, P.TUBE_Y - half, P.TUBE_Y + half, P.TUBE_Z - P.TUBE_R - P.SNUG, P.TUBE_Z + P.TUBE_R)
     slot = slot.fillet(P.TUBE_R, slot.edges().filter_by(bd.Axis.X))
     slot = slot.fillet(P.BLEND, slot.edges().group_by(bd.Axis.X)[-1])
     body = ease(body, (1.0, 0.6))

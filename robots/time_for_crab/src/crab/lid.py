@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import params as P
-from .shapes import box, ease, rod_z, round_notches
+from .shapes import box, ease, round_notches
 from .tub import both, rect, slab
 
 
@@ -32,7 +32,7 @@ def lid():
     for (x, y), r in bosses:
         for s in (1, -1):
             keep += bd.Pos(s * x, y) * bd.Circle(r)
-    keep += bd.Pos(0, P.HATCH_SCREW_Y) * bd.Circle(P.HATCH_EAR_R)
+    keep += bd.Pos(0, P.HATCH_SCREW_Y) * bd.Circle(P.HATCH_BOSS_R)
     room = round_notches(room - keep, P.BLEND)
     for f in room.faces():
         if f.area > 20:
@@ -40,7 +40,6 @@ def lid():
     top = top + both(motor_ribs())
     top = top - box(-P.NOTCH_HALF, P.NOTCH_HALF, P.FRONT_Y - 2 * P.WALL, P.FRONT_Y + 1, 0, P.NOTCH_Z)
     top = ease(top, (1.0, 0.6))
-    top = top - rod_z(0, P.HATCH_SCREW_Y, 0, P.HATCH_BOSS_Z, P.HATCH_EAR_R + 1)
     top = top - slab(hatch_plan(P.SNUG), P.LID_TOP - P.HATCH_T, P.LID_TOP + 1)
     return top - slab(hatch_plan(-P.LEDGE), 0, P.LID_TOP + 1)
 
