@@ -67,6 +67,10 @@ def screw(sid, size, length, at, direction, through, into, grip, pilot=None, kin
     if pilot:
         hole["pilot_d"] = pilot
         f["reason"] = "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+    if kind == "insert":
+        hole.update(insert_d=2 * P.INSERT_R, insert_len=P.INSERT_L)
+    if kind == "nut":
+        hole.update(nut_af=P.NUT_AF, nut_m=P.NUT_T, nut_z=grip, nut_fit="press")
     fasteners.append(f)
 
 
@@ -121,7 +125,8 @@ for s, sx in SIDES:
 
 parts += [
     cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, -90], retained="clamp",
-         retained_reason="ears sit in slotted posts, both caps close them from above"),
+         retained_reason="ears sit in slotted posts, both caps close them from above", exposed=True,
+         exposed_reason="the photo shows the servo through the open middle bay between the two lids; the shut flipper covers it"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
          retained_reason="corner posts on four sides, two ribs under the lid hold it down"),
     cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
@@ -139,6 +144,7 @@ link("horn", "servo", "shaft", "horn hub on the servo's splined output with its 
 link("arm", "hinge_pin", "press_fit", "2 mm pin pressed into both arm knuckles, it turns with the arm", interference_mm=0.03)
 link("hinge_pin", "rear_cap", "shaft", "pin turns in the U slot of the cap's hinge lug", clearance_mm=0.1)
 link("hinge_pin", "strap", "shaft", "the screwed strap closes the U slot over the pin and takes the upward pull", clearance_mm=0.1)
+link("strap", "rear_cap", "interlock", "the strap lies flat on the beam and over the lug, so a pull on the pin bends it against plastic", mechanical_key=False)
 for box, lid in (("battery", "lid_right"), ("rx_esc", "lid_left")):
     link(box, "tub", "interlock", "corner posts on all four sides with 0.15 mm clearance")
     link(box, lid, "interlock", "two ribs under the screwed lid sit just above it, so it cannot lift off the floor")
@@ -152,16 +158,18 @@ def wire(wid, a, b, kind, awg, via=()):
 LOW = P.DECK_Z + 1.2                                                    # under the horn's sweep
 BACK = (P.SERVO_Y - P.SERVO_L / 2 + P.AXLE_R + P.MOTOR_L / 2) / 2       # lane between the servo's rear ear and the rear motors
 AHEAD = (P.SERVO_Y + P.SERVO_L / 2 + P.AXLE_F - P.MOTOR_L / 2) / 2      # lane between its front ear and the front motors
-BESIDE = P.HORN_X0 - P.HORN_ROOM - 2.5                                  # lane beside the horn
-TUCK = (P.HORN_X0 + P.CAP_SCREWS[2][0] + P.BOSS_R) / 2                  # between the horn and the left cap boss
-CORNER = P.CAP_SCREWS[1][1] + P.BOSS_R + 2.5                            # just ahead of that boss
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD, LOW], [TUCK, 0, LOW], [BESIDE, -4, LOW], [BESIDE, CORNER, LOW]])
+TUCK = (P.HORN_X0 + P.CAP_SCREWS[2][0] + P.BOSS_R) / 2                  # between the horn and the left cap bosses
+OVER = -P.LID_IN - 2.8                                                  # lane over the ESC's inner end, under the left lid
+HIGH = P.ESC_Z + P.ESC_H / 2 + 2.0
+TURN = P.SW_Y - 1.5                                                     # where the rear leads leave the lid's cover
+FRONT_Y, REAR_Y = -3.0, P.SW_Y + 3.0                                    # ends of that lane
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, [[0, AHEAD, LOW], [TUCK, 0, LOW], [OVER, FRONT_Y, HIGH], [OVER, REAR_Y, HIGH]])
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
-wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[BESIDE, -4, LOW + 2], [TUCK, 0, LOW + 2], [0, AHEAD, LOW + 2]])
-wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[BESIDE, CORNER, LOW + 1], [TUCK, P.CAP_SCREWS[1][1], LOW], [0, BACK, LOW]])
-wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[BESIDE - 1, -4, LOW + 5], [TUCK, 2, LOW + 4]])
-wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[BESIDE - 1, CORNER, LOW + 4], [TUCK - 0.4, P.CAP_SCREWS[1][1] + 1, LOW + 2]])
-wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[BESIDE, P.SERVO_Y, LOW]])
+wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26, [[TUCK, 0, LOW + 1], [0, AHEAD, LOW + 2]])
+wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26, [[OVER, FRONT_Y - 3, HIGH], [OVER, REAR_Y, HIGH], [TUCK - 2, TURN, LOW + 2], [TUCK, P.CAP_SCREWS[1][1], LOW], [0, BACK, LOW]])
+wire("w_m_lf", "rx_esc.m2", "motor_lf.terminals", "motor", 26, [[P.ESC_X, FRONT_Y, HIGH + 1], [OVER, FRONT_Y + 1, HIGH + 1], [TUCK, 0.5, LOW + 4]])
+wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 26, [[P.ESC_X, P.ESC_Y, HIGH + 1], [OVER, REAR_Y, HIGH + 2], [TUCK - 2, TURN, LOW + 4], [TUCK - 0.4, P.CAP_SCREWS[1][1] + 1, LOW + 2]])
+wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, [[OVER, P.ESC_Y - 1, HIGH + 1], [OVER, FRONT_Y, HIGH + 1], [TUCK, 0, LOW + 3]])
 
 SOURCE = "AWS 63 photo on the AWS fan wiki (reference/io.aws63.webp)"
 spec = {
@@ -194,6 +202,12 @@ def raised(angle):
             t = along + math.sqrt(P.HORN_R ** 2 - (across + off) ** 2)
             ry, rz = t * math.cos(a) + off * math.sin(a), t * math.sin(a) - off * math.cos(a)
             p["joint"]["default"] = round(math.degrees(math.atan2(rz - sz, ry - sy)) - P.HORN_REST, 2)
+    turn = math.radians(angle)
+    for f in out["fasteners"]:
+        if "arm" in f["through"]:
+            for k, (oy, oz) in (("at", (P.HINGE_Y, P.HINGE_Z)), ("dir", (0, 0))):
+                x, y, z = f[k][0], f[k][1] - oy, f[k][2] - oz
+                f[k] = r3([x, oy + y * math.cos(turn) - z * math.sin(turn), oz + y * math.sin(turn) + z * math.cos(turn)])
     return out
 
 
