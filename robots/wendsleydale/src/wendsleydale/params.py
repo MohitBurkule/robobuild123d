@@ -152,7 +152,7 @@ RIB_T = 1.8
 # ------------------------------------------------------------------------------------------------------ fenders
 FEND_R0 = WHEEL_R + 1.3
 FEND_R1 = FEND_R0 + 4.4
-FEND_A0, FEND_A1 = 88.0, 138.0  # deg about the axle from +y
+FEND_A0, FEND_A1 = 88.0, 150.0  # deg about the axle from +y
 FEND_SCREW_A = 108.0
 FEND_PEG_A = 128.0
 FEND_PEG_D = 3.0
@@ -235,7 +235,7 @@ BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
 ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
 PACK_LIFT = 0.25                         # the packs sit on double-sided foam tape
 PACK_GAP = 0.42                          # clears the rounded feet of the walls round it
-PACK_WALL_H = 6.0                        # low walls that box the battery against the rear posts and the outer wall
+PACK_WALL_H = 3.5                        # low walls that box the battery against the rear posts and the outer wall
 PACK_WALL_T = 1.6
 PACK_WALL_GAP = 2.6                      # free space between those walls and the posts beside them
 BAT = (-(SIDE_X - WALL - PACK_GAP - BAT_W / 2), LID_REAR_Y + BOSS_OD / 2 + PACK_GAP + BAT_L / 2,

@@ -129,7 +129,7 @@ screw("s_servo", "M2x8", (P.TAB_X + P.TAB_T, P.SERVO_Y + P.TAB_HOLE, P.HINGE_Z),
              "lift reaction, the screw only keeps the ear on its post")
 join("servo", "chassis", "screw", "Front ear is screwed to its post, the cradle rib carries the case, and the horn on the hinge axis "
      "holds the rear", mechanical_key=True)
-bought("battery", "battery", P.BATTERY_ID, P.BAT, (0, 0, 90), retained="pocket")
+bought("battery", "battery", P.BATTERY_ID, P.BAT, (0, 0, -90), retained="pocket")
 bought("esc", "esc", P.ESC_ID, P.ESC, (0, 0, 90), retained="tape")
 sw = PP.switch_pose()
 bought("switch", "switch", P.SWITCH_ID, tuple(sw.position), tuple(sw.orientation), retained="press_fit", tool_free=True,

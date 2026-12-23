@@ -1,5 +1,13 @@
 # Wendsleydale: full rebuild description from reference photos
 
+> **Corrections (2026-12-23 rebuild, these win over the text below):**
+> - Side plates are one long wedge triangle: the top edge runs straight from the tip to above the wheel, there is no flat top.
+> - The flipper is one print: flat strip between two housing ears, hump over the servo, arm, full-width front plate. The strip dips
+>   into the open rear window when the arm lifts (AWS 63, about 48 degrees), so there is no separate bar there.
+> - The lids slope over their whole length, with a crease near the front. AWS 68 is taken from the front, not the rear.
+> - The orange brackets sit outside the clear plates.
+> - The built sizes are in `src/wendsleydale/params.py`. Hidden parts (servo, motors, battery, clamps) are our own choice.
+
 Source photos (all small, soft pit photos; only `aws65` and `aws68` have masks):
 - `robots/wendsleydale/reference/wendsleydale.aws63.webp` (373 × 424 px). AWS 63. The robot is **held in two hands** on a white table, someone working on it with a **screwdriver**. Seen from the **left side, slightly front and above (≈ 25–30° down)**, front to the **left**. The **flipper is raised** (about 70–80° up): a **blue arm with a channel-shaped curved spine** rising from the rear and ending in a **T-shaped front plate** at the upper left. Shows the **clear polycarbonate left side plate** (a wedge-profiled quadrilateral with black screws), the **left rear wheel** (black tyre, grey/blue hub), **orange brackets** by the wheel, a **white wire loop** behind the side plate, **red** parts inside the body.
 - `robots/wendsleydale/reference/wendsleydale.aws65.webp` (545 × 421 px, wooden table). AWS 65. Seen from the **rear-left, high (≈ 40–45° down)**, rear at the **lower left**, front at the **upper right**. The flipper is **down**. Best view of the **rear**: the **rear centre housing** (servo box) with a **rectangular opening**, both **rear wheels** with **orange fenders** above them, the **two top pods** with black screws, the **curved spine** of the flipper lying along the centre, the **right clear side plate** with the wheel hub seen through it and an orange bracket, and **silver strips** at the far (front) edges of the pods.
