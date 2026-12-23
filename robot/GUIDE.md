@@ -482,7 +482,7 @@ python3 -m robot gen layouts hspin_bar -k 3           # or the layout problem of
 - **Modules unplug** (`disasm.wire_cut`): a wire that crosses a `modules` boundary needs `connector` (bullets on the
   weapon phases), or removing the module means desoldering.
 - **Switch OFF direction** (`electrical.switch_direction`): declare `off_dir` on every switch (missing = warning, wrong = blocker); OFF must be the outward
-  (pulled) direction through the face it sits in. A catalogue slide switch lying flat in a face may declare its sideways throw instead.
+  (pulled) direction through the face it sits in. A catalogue slide switch (named so, or with a `lever_travel_mm`) lying flat in a face may declare its sideways throw instead.
 - **Reference notes stay current** (`reference.doc_consistency`): `reference_doc: {path, must_mention, must_not_mention}`
   names the parts the write-up must describe and the retired ones it must no longer claim.
 
