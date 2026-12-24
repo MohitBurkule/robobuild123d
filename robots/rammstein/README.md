@@ -4,7 +4,9 @@
 
 ![front](renders/iso_back.png)
 
-- `src/build_rammstein.py`: every fabricated part, from named dimensions.
+- `src/rammstein/params.py`: bought parts by catalogue id and the master sizes; change one line there and the rest follows.
+- `src/rammstein/core.py`: core and carbon plates, from `robot.cad.chassis`. `parts.py`: bumper, pods, ramp, wheels.
+- `src/build_rammstein.py`: entry point that `spec.json` calls.
 - `make_spec.py`: writes `spec.json` (parts, screws, wires, joints).
 - `renders/`: current model. `compare/`: model against the photos.
 
@@ -22,8 +24,8 @@
 
 | Photo | Verifier (needs 0.87) | Own camera fit |
 |---|---|---|
-| AWS 71 | 0.91 | 0.969 |
-| AWS 72 | 0.90 | 0.951 (robot upside down) |
+| AWS 71 | 0.92 | 0.969 |
+| AWS 72 | 0.93 | 0.951 (robot upside down) |
 
 The verifier only looks at an upright robot, so its AWS 72 camera (front left) is not where the photo was taken.
 The fitted-camera overlays are `compare/true_camera_*.png` (red = model only, blue = photo only).

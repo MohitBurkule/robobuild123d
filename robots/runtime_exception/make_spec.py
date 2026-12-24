@@ -16,7 +16,8 @@ UP, DOWN = [0, 0, 1], [0, 0, -1]
 INTO_SLOPE = [0.0, -P.NY, -P.NZ]
 
 
-def build(setup):
+def spec(setup="plough"):
+    """The whole robot as a dict; robot.cad.chassis.variant calls it for changed masters."""
     forks = setup == "forks"
     parts, fasteners, connections, wires, overlaps = [], [], [], [], []
     later = {} if forks else {"access_before": ["top_sheet"]}      # the sheet goes on last: six screws from outside
@@ -62,7 +63,7 @@ def build(setup):
              label="printed ring hub, D bore")
         made(w, "wheel", "tyre", material="rubber", process="molded", color=P.FOAM, tyre_of=h, parent=h, rotates_with=h,
              label="foam rubber tyre")
-        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
+        cots(m, "motor", P.MOTOR, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], list(P.MOT.spec_rot(sx)), retained="clamp",
              retained_reason="gearbox drops into a cradle on four sides; the screwed strap closes it from above", rotates_with="fixed")
         join(m, "tub", "interlock", "gearbox sits in a close cradle of the tub, which takes the drive torque and side loads", mechanical_key=True)
         join(m, f"cap_{s}", "interlock", "strap 0.1 mm above the gearbox, held by two M2 screws, stops it lifting out", mechanical_key=True)
@@ -113,13 +114,13 @@ def build(setup):
              label="0.8 mm titanium sheet on the rails, 6 screws")
 
     # -------------------------------------------------------------------------------------------- bought parts
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, 90], retained="clamp",
+    cots("servo", "servo", P.SERVO, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO_ROT), retained="clamp",
          retained_reason="both ears sit in slotted posts, the screwed plate holds the case down")
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
+    cots("battery", "battery", P.BATTERY, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
          retained_reason="ribs on four sides, soft TPU block under the screwed plate presses on it")
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
+    cots("rx_esc", "esc", P.RECEIVER, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
          retained_reason="posts on four sides, soft block under the screwed plate presses on it")
-    cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 180], tool_free=True, marked=True, label="POWER ON/OFF",
+    cots("switch", "switch", P.POWER_SWITCH, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 180], tool_free=True, marked=True, label="POWER ON/OFF",
          off_dir=[-1, 0, 0], retained="screws")
     for i, sx in enumerate((1, -1)):
         x = P.SW_X + sx * P.SW_HOLE
@@ -142,14 +143,14 @@ def build(setup):
     LANE, LANE_X = P.BAT_Z, P.BAT_X - P.BAT_L / 2 - 4.5            # lane between the battery wall and the horn
 
     wire = wirer(into=wires)
-    wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[P.BAT_X - P.BAT_L / 2 - 4, P.BAT_Y + P.BAT_W / 2 + 2, LANE], [LANE_X, P.BAT_Y, LANE], [LANE_X, P.SW_Y + 2, LANE]])
+    wire("w_bat_sw", f"battery.{P.BAT_PACK.port}", "switch.in", "power", 22, [[P.BAT_X - P.BAT_L / 2 - 4, P.BAT_Y + P.BAT_W / 2 + 2, LANE], [LANE_X, P.BAT_Y, LANE], [LANE_X, P.SW_Y + 2, LANE]])
     wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
     wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
     wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
     wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
 
     photos = ["runtime_exception.aws74.webp", "runtime_exception.aws72.webp"]
-    spec = {
+    return {
         "name": "Runtime Exception" + (" (forks)" if forks else ""), "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller",
         "generator": "make_spec.py",
         "reference_copy": {"robot": "Runtime Exception", "source": "AWS fan wiki photos aws69, aws70, aws72, aws74"},
@@ -162,11 +163,9 @@ def build(setup):
                    {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     }
-    out = os.path.join(HERE, "spec_forks.json" if forks else "spec.json")
-    with open(out, "w") as f:
-        json.dump(spec, f, indent=1)
-    print(f"{setup}: {len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
 
 
-for name in ("plough", "forks"):
-    build(name)
+if __name__ == "__main__":
+    for name, file in (("plough", "spec.json"), ("forks", "spec_forks.json")):
+        with open(os.path.join(HERE, file), "w") as f:
+            json.dump(spec(name), f, indent=1)

@@ -192,7 +192,7 @@ BOSS_SLOPE = top_line_slope()           # the boss line is parallel to the chass
 BOSS_NOSE_Y = SB[0] + BOSS_NOSE_DY
 BOSS_Z = MNT_TOP_Z + (BOSS_NOSE_Y - TAB["y0"]) * BOSS_SLOPE   # STEP 6.34 at the default SB
 NOSE_PAD_R = 4.1 if PRINTABLE else 0.0                        # local pad round the nose CSK: CSK cone radius (3.2) + a 0.9 mm printed wall (the STEP nose leaves 0.15 mm)
-BIG = 60.0                              # a box edge bigger than any part, for the wedgelet's 2D half-plane clip (_mount_clip)
+BIG = 60.0                              # a box edge bigger than any part, for the wedgelet's 2D half-plane clip (_boss_clip)
 MNT_RELIEF_R = 1.0 if PRINTABLE else 0.0                      # concave corner relief of the profile (tub deck fillet, mfg corner relief)
 MNT_CSK_CLEAR = 0.4 if PRINTABLE else 0.2   # extra cone diameter over the DIN 7991 head (dk 6.0): STEP cone d6.2; printable 0.4 floats the seated head so the notch bears a hit first
 def csk_seat_proud(d, fit, clear):
@@ -235,7 +235,7 @@ SPIDER["bore_r"] = SHAFT_R + SHAFT_CLR          # bore on the shaft collar
 SPACER = dict(r=DISC_R - DISC_ECC, bore_r=BELL_R + SHAFT_CLR, arm=2.0, win_round=CORNER_R)
 SPACER.update(win_in=SPACER["bore_r"] + STACK_WALL, win_out=SPACER["r"] - STACK_WALL)
 SPACER["win_round"] = min(CORNER_R, round((SPACER["win_out"] - SPACER["win_in"]) / 2 - 0.1, 6))   # a bigger bell narrows the window ring: its corners round to fit (GR1507: CORNER_R)   # rim on the discs' inner rim envelope (never proud of a disc); windows: ring 11.4..14.5, sides 2.0 off the bolt axes (STEP section)
-# weapon phase leads (fix-B-leads): RVRN 2.0 runs them free over the lug (RV03 / RV01 have no lead hole or groove). Here the 3 AWG24 leads fan out
+# weapon phase leads (fix-B-leads): RVRN 2.0 runs them free from the wire slot to the motor (RV03 / RV01 have no lead hole or groove). Here the 3 AWG24 leads fan out
 # flat through the 1.5 mm stator-to-spacer gap to below the back spacer, twist into one bundle and snap into a C-groove in RV03's inner face that
 # runs parallel to the boss's standoff line (so the whole groove sits in the 8 mm boss), back to the lug top, where they drop into the tub.
 LEAD_OD, LEAD_TWIST = 1.6, 0.1                                  # AWG24 silicone OD (wire_review.wire_od); hand-twist allowance on the bundle radius
@@ -253,7 +253,7 @@ LEAD_DEV_R, LEAD_DEV_MAX_MM3 = 3.0, 520                        # reference_cad c
 
 
 def boss_line_z(y):
-    """Z of the boss's lower edge (the line from the notch top to the nose, see mount._mount_clip) at Y."""
+    """Z of the boss's lower edge (the line from the notch top to the nose, see mount._boss_clip) at Y."""
     return MNT_TOP_Z + (y - TAB["y0"]) * BOSS_SLOPE
 
 
@@ -267,8 +267,15 @@ def lead_groove_ends():
 _LG = lead_groove_ends()
 LEAD_VIA_X = round(BASE_BACK_X + LEAD_GAP - 0.1, 6)   # the leads leave the motor in its lead gap, 0.1 short of the back spacer (STEP layout: X 11.8)
 LEAD_GROOVE = setting("REVRON_LEAD_GROOVE", "off") == "on"   # optional RV03 variant (one setting, like MOTOR_VARIANT): "on" cuts the snap-in lead C-groove; default "off" = the original RV03, leads run free over the lug
-PHASE_VIA = ([[LEAD_VIA_X, 14.5, 16.0]] + [[LEAD_GROOVE_X, y, z] for y, z in _LG] + [[LEAD_FAN_X, WY, _LG[1][1]]] if LEAD_GROOVE   # tub inside -> groove rear -> groove front -> lead fan under the spacer
-             else [[LEAD_VIA_X, 14.5, 16.0], [LEAD_VIA_X, 15.5, 18.2], [LEAD_VIA_X, 27.0, 18.2], [LEAD_VIA_X, 30.0, 14.5]])   # original: over the lug, no channel
+# The leads leave the tub through RV01's own wire slot in the front wall (Cut-Extrude7), low where the discs are far away, then climb inboard of the tab wall and
+# turn over its top into the lead gap. Every point keeps the bundle 2 mm off what the rotor sweeps (wire.rotor_clearance).
+LEAD_SLOT_IN = 4.65                                             # slot centre to the mount's inner face (tub2_front.WIRE_X, checked in test_lead_route)
+LEAD_SLOT_X = MNT_IN - LEAD_SLOT_IN
+_SLOT_VIA = [[LEAD_SLOT_X + 0.15, CH["y1"] - 1.5 * CH_WALL, RZ - CH_WALL],                           # inside the wall
+             [LEAD_SLOT_X + 0.45, CH["y1"] + CH_WALL, RZ - 0.75 * CH_WALL]]                         # out of the slot
+_CLIMB_VIA = [[LEAD_SLOT_X + 0.85, CH["y1"] + 2.5 * CH_WALL, CH["deck"] - CH_WALL],                 # up along the tab wall
+              [LEAD_VIA_X - 0.5, CH["y1"] + 4.25 * CH_WALL, CH["deck"] + CH_WALL / 2]]              # over its top, into the lead gap
+PHASE_VIA = [[round(v, 3) for v in p] for p in (_SLOT_VIA + ([[LEAD_GROOVE_X, y, z] for y, z in _LG] + [[LEAD_FAN_X, WY, _LG[1][1]]] if LEAD_GROOVE else _CLIMB_VIA))]
 
 
 # [fix-B-vers] the stack must fit between the mounts: the bell-screw heads on the spider's outer face stay clear of RV02

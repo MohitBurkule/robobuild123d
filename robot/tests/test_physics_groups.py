@@ -91,7 +91,7 @@ def test_heavy_wedge_robs_traction():
 
 
 def test_good_spinner():
-    rep = run(spinner_bot())
+    rep = run(spinner_bot(shaft_r=2.5, bearing_od=11.0))
     for fid in ("dynamics.balance", "strength.shaft", "strength.bearing", "shape.weapon_floor_reach", "dynamics.gyro"):
         f = rep.get(fid)
         assert f is not None and f.passed, (fid, f and f.message)
@@ -110,6 +110,55 @@ def test_thin_shaft_and_unknown_bearing():
     assert not f.passed and f.severity == "blocker", f.message
     rep = run(spinner_bot(bearing_od=10.6))
     assert rep.failed("strength.bearing")
+
+
+def ring_bearings(d, shaft_r):
+    """The bearings as they are bought: with a bore, so nothing but the shaft lies on the axis."""
+    for p in d["parts"]:
+        if p["kind"] == "bearing":
+            p["shape"] = {"type": "subtract", "base": p["shape"], "cut": [PLACE(CYL(shaft_r, 10), (0, 0, 0), (0, 90, 0))]}
+    return d
+
+
+def test_a_bearing_with_a_bore_holds_the_shaft():
+    solid, bored = run(spinner_bot()), run(ring_bearings(spinner_bot(), 2.0))
+    a, b = solid.get("strength.shaft"), bored.get("strength.shaft")
+    assert "between supports 12.0 and 12.0 mm" in b.message, b.message
+    assert abs(solid.metrics["design_hit_n.disc"] / bored.metrics["design_hit_n.disc"] - 1) < 0.02 and a.severity == b.severity
+    thin = run(ring_bearings(spinner_bot(shaft_r=0.8), 0.8)).get("strength.shaft")
+    assert not thin.passed and thin.severity == "blocker", thin.message
+
+
+def test_a_harder_hit_needs_a_stronger_shaft():
+    """The load follows the energy: the same robot geared 3:1 hits softer and its shaft is asked for less."""
+    fast, slow = spinner_bot(), spinner_bot()
+    next(p for p in slow["parts"] if p["id"] == "disc")["weapon"]["reduction"] = 3.0
+    f, s = run(fast).metrics, run(slow).metrics
+    assert f["weapon_energy_j.disc"] > 4 * s["weapon_energy_j.disc"]
+    assert f["design_hit_n.disc"] > 1.5 * s["design_hit_n.disc"]
+    assert s["design_hit_n.disc"] >= s["design_impact_n"]                # never below the shared static load
+
+
+def test_a_weapon_on_its_motor_alone_is_noted_not_judged():
+    d = spinner_bot()
+    d["parts"] = [p for p in d["parts"] if p["id"] not in ("b1", "b2")]
+    d["parts"][0]["shape"] = PLACE(BOX(50, 70, 8), (0, 0, -6))           # no uprights
+    m = next(p for p in d["parts"] if p["id"] == "wm")
+    m.update(at=[-13, 30, 16])                                           # its own axis is x, like the weapon's
+    f = run(d).get("strength.shaft")
+    assert f.severity == "info" and "motor" in f.title, (f.severity, f.message)
+
+
+def test_section_keeps_its_hole():
+    from types import SimpleNamespace
+
+    import manifold3d as m3
+
+    from robot.checks import strength
+    tube = m3.Manifold.cylinder(10, 5, 5, 64) - m3.Manifold.cylinder(10, 3, 3, 64)
+    sec = strength._section(SimpleNamespace(manifold=tube), 5.0)
+    assert abs(sec.area / (3.14159 * (25 - 9)) - 1) < 0.01
+    assert strength._section(SimpleNamespace(manifold=tube), 11.0) is None
 
 
 def test_high_disc_does_not_reach_floor():

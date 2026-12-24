@@ -4,7 +4,6 @@ from .params import *  # noqa: F401,F403
 from .common import *  # noqa: F401,F403
 from . import panel_base, panel_top, tub2_tab
 from .variants import variant
-from .tub2_body import APEX_SHY   # the shell chamfer's hair under the wall
 from .tub2_params import OVER, TOP_NECK, TOP_PILOT_R, BORE_R, INSERT_OD, BORE_CH, COL_R, TOP_SCREW_WEB   # the squared rear corner overshoots the wall by the tub2 over-cut
 from .drisk import service_turn_deg   # [fix-B-robust] drisk service turn: a relation of SA and the disc outline
 
@@ -38,7 +37,7 @@ def make_spec(model_file):
     P(id="tub", kind="structure", print_orientation="-z", rotates_with="fixed", solid_fraction=SOLID["tub"], color="#2a2c30", shape=M("chassis_local"), **place("tub"), **PLA,
       thin_wall_deviation="matches original RVRN 2.0: the switch-slot rim is a 0.5 mm inner step at z 16.5 on RV01_Chassis_1 too (the 0.908 reading at z 19.09 is the slot chamfer) (RV01 section y=-10: slot edge x=27.0, outer face x=27.5) and 0.65 mm between the slot front and the deck pocket (section x=25: y -12.25 to -11.6)",
       label="RV01 printed chassis: closed X-ribbed deck (printed deck-down), open floor for the base panel, N10 keyhole side pockets, nut lobes, weapon-mount tabs and standoff lugs",
-      rub_gap_ok=dict(**{"with": "spider"}, min_mm=SPIDER_TAB_GAP, at=list(tub2_tab.rub_point()), reason="matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes; the point is where the spider is closest)"))
+      rub_gap_ok=dict(**{"with": "spider"}, min_mm=SPIDER_TAB_GAP, at=list(tub2_tab.rub_point()), reason="matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes: the same 0.600 mm over a flat 1.7 mm2 patch, ours 1.7 mm2; the point is that patch's rear corner)"))
     P(id="base_panel", kind="structure", print_orientation="+z", rotates_with="fixed", color="#2a2c30", shape=M("base_panel"), **place("base_panel"), **PLA,
       thin_wall_deviation="the 1 mm panel is shallower than the 1.2 mm M2 CSK head (STEP RV26 has the same 5 countersunk seats): a 90 deg seat cone leaves a knife wedge under the countersink rim, unavoidable at this thickness (parity with RV26)",
       sharp_corners_ok="the panel's concave corners at (+-25.1,-25.5,4.5) are where its 1 mm plate edge butts the tub floor lip; RV26 is a flat plate against the RV01 lip (reference r 0.27), a round there would lift the panel off the lip and unseat bolt_b2/b3; the RV26 Chamfer2 is 1.3 mm away from these corners and there is no fillet on them in the dump",
@@ -86,10 +85,10 @@ def make_spec(model_file):
           shape=M(f"so_b_{n}"), label="RV10 15 mm alu standoff: nose, through the chassis lug, the fork and the wedgelet cheeks")
         P(id=f"fork_{n}", kind="fork", material="titanium", process="laser", stock="1.5 mm Ti Gr5 sheet", min_web_mm=FK_WEB, min_web_reason="every web is the laser minimum 0.75 x 1.5 mm sheet = 1.12 mm (rings round the standoff and pin holes; the STEP fork_5 draws 1.10 and 1.098)", parent=f"so_b{n}", rotates_with="fixed", color="#9aa0a6", shape=M(f"fork_{n}"), **place(f"fork_{n}"),
           label="fork_5: 1.5 mm Ti fork on the 15 mm standoff, tail pinned in the wedgelet cheek slot")
-        P(id=f"wedgelet_{n}", kind="armor", deviation=f"RVRN 2.0 STEP: the wedgelet is solid where the fork tine runs (x {FK_X[s][0]:g}..{FK_X[s][1]:g}); tine and TPU interpenetrate 26 mm3 in the original (allow_overlap), kept for parity; WG_SLIT_W > 0 cuts the printable slit", material="tpu", process="fdm", thin_wall_deviation="matches original RVRN 2.0: the sub-1.2 mm sections (ramp knife toe, SB countersink 0.2 mm off the floor, thin ribs) are measured from the STEP RV17/18/23/24 and kept for parity (user order)", solid_fraction=SOLID["tpu"], print_orientation="-z", parent=f"so_a{n}", rotates_with="fixed", color="#3c4048",
+        P(id=f"wedgelet_{n}", kind="armor", deviation=f"RVRN 2.0 STEP: the wedgelet is solid where the fork tine runs (x {FK_X[s][0]:g}..{FK_X[s][1]:g}); tine and TPU interpenetrate 26 mm3 in the original (allow_overlap), kept for parity; WG_SLIT_W > 0 cuts the printable slit", material="tpu", process="fdm", thin_wall_deviation="matches original RVRN 2.0: the sub-1.2 mm sections (ramp knife toe, SB countersink 0.2 mm off the floor, thin ribs) are measured from the STEP RV17/18/23/24 and kept for parity (user order)", solid_fraction=SOLID["tpu"], print_orientation="-z", parent=f"so_a{n}", rotates_with="fixed", color=TPU_RED,
           shape=M(f"wedgelet_{n}"), cover_fasteners_deviation="RVRN 2.0 STEP: the wedgelet is clamped between the side panel nose and the 15 mm standoff end by bolt_s?b (listed in its `through`), and located on both standoffs; bolt_s?a seats the side panel directly on the 25 mm standoff end (the STEP wedgelet stops at |X| 38.5 and never enters that stack). Kept as designed; no extra screw (coordinator decision).",
           label=f"{WEDGE_REF[s]} TPU wedgelet: 50 deg ramp over the nose, cheeks round both standoffs and the fork tail")
-        P(id=f"side_{n}", kind="armor", deviation="matches original RVRN 2.0: RV23/RV24 front leads the spider swept rim by the same amount at +-30 deg (STEP projection 64.45 mm vs ours 64.24 mm at -30 deg, within 0.5 mm)", material="tpu", process="fdm", thin_wall_deviation="matches original RVRN 2.0: the sub-1.2 mm sections (ramp knife toe, SB countersink 0.2 mm off the floor, thin ribs) are measured from the STEP RV17/18/23/24 and kept for parity (user order)", solid_fraction=SIDE_SOLID_FRACTION, print_orientation="+z", parent=f"so_a{n}", rotates_with="fixed", color="#3c4048", shape=M(f"side_panel_{n}_local"),
+        P(id=f"side_{n}", kind="armor", deviation="matches original RVRN 2.0: RV23/RV24 front leads the spider swept rim by the same amount at +-30 deg (STEP projection 64.45 mm vs ours 64.24 mm at -30 deg, within 0.5 mm)", material="tpu", process="fdm", thin_wall_deviation="matches original RVRN 2.0: the sub-1.2 mm sections (ramp knife toe, SB countersink 0.2 mm off the floor, thin ribs) are measured from the STEP RV17/18/23/24 and kept for parity (user order)", solid_fraction=SIDE_SOLID_FRACTION, print_orientation="+z", parent=f"so_a{n}", rotates_with="fixed", color=TPU_RED, shape=M(f"side_panel_{n}_local"),
           features=sp_spec(s, f"so_a{n}")[0], mate=sp_spec(s, f"so_a{n}")[1],
           label=f"{SIDE_REF[s]} TPU side panel: battered S-wall round the wheels, 3 M3x8 CSK (two standoff ends, one chassis nut)")
         P(id=f"nut_c{n}", kind="nut", catalog="nut_m3_thin", **place(f"nut_c{n}"), rotates_with="fixed")
@@ -360,20 +359,21 @@ def _top_screw_dev():
     whole column (z CH_Z0 + chamfer .. CH_Z1) and Top_Panel_1 only d2.2 + 0.75 chamfer holes over them: the STEP offers the panel no
     retention. Ours keeps a TOP_NECK web under the rim with a tap-drill pilot for an M2 thread-forming screw (bolt_t0..3), because a
     countersunk-through screw would collide with the base-panel FS8 screw in the same heat-set. One sphere per feature (distinct reasons,
-    so they never merge into one over-cap region): the web, the pilot's rim mouth, and the bore floor where the reference bore stays d3."""
+    so they never merge into one over-cap region): the web, the pilot's rim mouth, and the bore half way up the tub, the point at which the hole
+    profiles along Z are compared (ours steps down to the pilot, the reference bore stays d3)."""
     rim, z_web = CH["z1"], CH["z1"] - TOP_NECK
     why = (f"RV01 column bore is a plain d{2 * BORE_R:g} through bore from the base-panel seat ({BASE_Z0 + BASE_T:g} mm) up to the rim ({rim:g} mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; "
            f"the top panel needs retention (design intent), so ours leaves a {TOP_NECK:g} mm web under the rim (from {z_web:g} up to {rim:g}) with a d{2 * TOP_PILOT_R:g} M2 thread-forming pilot (bolt_t*), "
            "a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set")
     r_web = math.hypot(BORE_R, TOP_NECK / 2) + OVER                      # the web's end spheres: the bore's own radius and half the web height
     r_cap = math.sqrt(2) * (BORE_R + BORE_CH) + 0.02                     # capsule round the column axis: holds the web and the reference's rim chamfer (blob bbox corners), 3.0 mm radius cap, short of the deck ledge 3.3 mm from the axis
-    r_floor = BORE_CH + OVER                                             # holds the first bore section above the base-panel seat
+    r_floor = BORE_CH + OVER                                             # a chamfer's reach round the point on the bore axis
     out = []
     for x, y in (TOP_XY if TOP_SCREW_WEB else ()):
         out += [dict(path=[[x, y, z_web], [x, y, rim]], r=round(r_cap, 3), max_mm3=40.0, reason=f"[web] {why}"),
                 dict(near=[x, y, rim], r=r_web, reason=f"[pilot mouth at the rim] {why}"),
                 dict(near=[x, y, z_web], r=r_web, reason=f"[web underside, bore stops] {why}"),
-                dict(near=[x, y, BASE_Z0 + BASE_T], r=r_floor, reason=f"[bore floor, reference stays d{2 * BORE_R:g}] {why}")]
+                dict(near=[x, y, (SA[1] - LUG_SA_R + rim) / 2], r=r_floor, reason=f"[hole profile along Z, reference stays d{2 * BORE_R:g}] {why}")]
     return out
 
 
@@ -385,15 +385,36 @@ def _top_screw_sharp_ok():
 
 
 
-def _sliver_dev():
-    """Hair-thin faces the reference lacks: all sit where a 2.0 mm deck chamfer (the weapon-mount keepout, flange wedge, lug) meets the shell's chamfer, which stays APEX_SHY under CH_WALL so the corner cone does not collapse to a point."""
-    why = (f"{{where}}: RV01 Chamfer is {CH_WALL:g} mm; the tub shell chamfer is {CH_WALL:g} less APEX_SHY {APEX_SHY:g} (equal to the corner R it collapses the corner cone: open mesh), "
-           f"so where the {CH_WALL:g} mm mount keepout / flange wedge / lug meets it a {APEX_SHY:g} mm step face remains")
+def _mount_sharp_ok():
+    """Corners of the weapon mounts that are sharp in RV02 / RV03 too (r 0.0 measured on both STLs at each point). None in the printable
+    variant, which has its own corner reliefs."""
+    if PRINTABLE:
+        return []
     out = []
-    for sx in (1, -1):
-        out += [dict(near=[sx * 15.4, 14.0, 18.5], r=2.5, reason=why.format(where="mount keepout slab edges x 13.4 / 17.4 on the front wall chamfer")),
-                dict(near=[sx * 28.4, 13.1, 18.3], r=2.0, reason=why.format(where="flange top at the side wall chamfer start"))]
+    for s, side in ((1, "r"), (-1, "l")):
+        part, ref = f"mount_{side}", dict(r="RV03_XALT__HD_Right_hand", l="RV02_XALT_HD_left_hand")[side] + "_weapon_mount_1.stl"
+        foot = s * (MNT_IN + MNT_SLAB_T)                    # |X| of the slab's outer face, where the boss stands up
+        r_mm = MNT_SLAB_T / 2
+        why = f"matches original: {ref} measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+        out += [dict(part=part, near=[foot, TAB["y0"] - MNT_NOTCH_UP / 2, MNT_TOP_Z], r_mm=r_mm, reason=f"[boss foot behind the notch] {why}; the notch top's 45 deg rear edge it runs into is r 0.0 there too")]
+        out += [dict(part=part, near=[foot, y, round(boss_line_z(y), 3)], r_mm=r_mm, reason=f"[boss foot over the {screw} screw] {why}") for (y, _), screw in ((SA, "axle standoff"), (SB, "nose standoff"))]
+        out += [dict(part=part, near=[s * (MNT_IN + MNT_SLAB_T / 2), TAB["y0"], MNT_HEEL["z_lip"]], r_mm=r_mm,
+                     reason=f"[heel lip under the tab] matches original: {ref} measures r 0.0 here; the lip is only {TAB['z0'] - MNT_HEEL['z_lip']:.2f} mm below the tab floor, so an R1 relief does not fit, and the lip bears flat on the tub"),
+                dict(part=part, near=[s * (MNT_IN + MNT_SLAB_T / 2), round(TAB["y1"] + MNT_NOTCH_GAP - TAB["cham"], 3), TAB["z0"]], r_mm=r_mm / 2,
+                     reason=f"[notch front chamfer] matches original: {ref} measures r 1.0 on this {TAB['cham']:g} mm x 45 deg chamfer, and so does ours: it stands on the 1 mm limit and rounding decides which side it reads")]
+    out += [dict(part="mount_r", near=[CB_FLOOR_X, WY + dy, WZ + dz], r_mm=round(CB_R + DEV_MARGIN, 3),
+                 reason=f"[stator counterbore {k}] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 at this d4.5 counterbore's floor; the button head seats flat on it and leaves {CB_R - fc.head(WM_D, 'button')[0] / 2:.2f} mm round it, no room for R1")
+            for k, (dy, dz) in enumerate(stator_bolt_circle())]
     return out
+
+
+def _hub_sharp_ok():
+    """Outer end of the front hubs' tyre seat: Chamfer1's 45 deg gusset, a ring round the axle (SA). The sphere is the smallest that holds that ring."""
+    ring = FH_FLANGE_R - FH_GUSSET                          # the gusset meets the flange wall here
+    x = FH_ORIGIN_X + FH_LEN - FH_FLANGE_T                  # |X| of that wall
+    return [dict(part=f"whub_f{n}", near=[s * x, *SA], r_mm=round(ring + OVER, 3),
+                 reason=f"matches original: RV19_Hub_Micro_{k}.stl measures r 0.0 where the {FH_GUSSET:g} mm x 45 deg Chamfer1 gusset meets the seat's end wall; the wall is {FH_FLANGE_R - FH_SEAT_R:.1f} mm high, so an R1 fillet does not fit and would lift the tyre off its seat")
+            for s, n, k in ((-1, "l", 1), (1, "r", 2))]
 
 
 def _wire_slot_dev():
@@ -406,11 +427,17 @@ def _wire_slot_dev():
 
 def _fillet14_dev():
     """dump.fillet Fillet14 (R5): the dump lists its two faces but RV01_Chassis_1.stl has no R5 round there (its parents Cut-Extrude8 / Boss-Extrude7 cut it away later)."""
-    from .tub2_params import STOP_ROUND_R
-    return [dict(near=[sx * 20.08, -22.9, 7.0], r=3.0,
+    from .tub2_params import SEAT_Z, STOP_BACK_Y, STOP_ROUND_R
+    half = STOP_ROUND_R / 2                               # the dumped face box is one radius each way: from the stop wall's back, up from the seat, ending a radius short of the side wall
+    return [dict(near=[sx * (CH_IN_X - STOP_ROUND_R - half), STOP_BACK_Y + half, SEAT_Z + half], r=half,
                  reason="RV01 dump Fillet14 R%g (parents Cut-Extrude8 / Boss-Extrude7) lists a cylinder face in this box, but RV01_Chassis_1.stl has no R%g round here: "
                         "sections at z 7 and y -23 overlay the STEP outline (straight walls, no arc), so the face was consumed by a later feature and there is nothing to match" % (STOP_ROUND_R, STOP_ROUND_R))
             for sx in (1, -1)]
+
+
+def _dev_r(*half):
+    """Radius of a deviation sphere on the centre of a feature with these half extents."""
+    return round(math.hypot(*half) + DEV_MARGIN, 3)
 
 
 def _printable_dev(s, side):
@@ -422,27 +449,34 @@ def _printable_dev(s, side):
     from robot.cad import fastener_catalog as fc
     xs = s * (MNT_IN + MNT_SLAB_T / 2)                     # mid-slab: the slab carries the profile features
     rm = (NOSE_R + NOSE_PAD_R) / 2                         # the nose pad ring's mid radius round SB
+    proud = math.degrees(math.acos(NOSE_R / NOSE_PAD_R))   # the pad stands proud of a face tangent to the nose arc this far either side of its normal
+    a0, a1 = -90 - proud, MNT_SIDE[side]["rim_end"] + proud   # ... of the flat underside at the back, of the front edge in front
+    pad_arc = [a0 + (a1 - a0) * k / N_PAD for k in range(N_PAD + 1)]
     out = []
     for (y, z), des, k in zip((SA, SB), MNT_SCREW, "ab"):
         d = float(des[1:].split("x")[0])
         c = fc.clearance(d, MNT_SCREW_FIT)
-        out.append({"near": [xs, y, z], "r": round(math.hypot(MNT_SLAB_T / 2, c / 2, c / 2) + 0.3, 3),
+        out.append({"near": [xs, y, z], "r": _dev_r(MNT_SLAB_T / 2, c / 2, c / 2),
                     "reason": f"printable CSK seat {k}: ISO 273 {MNT_SCREW_FIT} bore d{c:g} (STEP d3.2) under a d{fc.head(d, 'csk')[0] + MNT_CSK_CLEAR:g} cone (STEP d6.2), so the notch, not the screws, takes a hit"})
     h = MNT_HEEL
     for y, z, what in ((TAB["y0"], (h["z_lip"] + TAB["z0"]) / 2, "heel lip to tab rear face"), (TAB["y0"], MNT_TOP_Z - MNT_NOTCH_UP, "tab rear face to leaned top")):
-        out.append({"near": [xs, y, z], "r": MNT_SLAB_T / 2 + MNT_RELIEF_R + 0.5,
+        out.append({"near": [xs, y, z], "r": _dev_r(MNT_SLAB_T / 2, MNT_RELIEF_R),
                     "reason": f"printable corner relief R{MNT_RELIEF_R:g} ({what}; the STEP corner is sharp): mfg corner relief, clears the tub deck fillet"})
     if side == "r":
-        out.append({"near": [s * (MNT_IN + MNT_SLAB_T * 0.75), WY, WZ], "r": DEV_R_MAX_MM,
+        out.append({"near": [s * (MNT_IN + MNT_T / 2), WY, WZ], "r": DEV_R_MAX_MM,
                     "reason": f"printable RV03 centre bore r{RV03_BORE_R:g} = shaft r + SHAFT_CLR (STEP d5.0)"})
-        out += [{"near": [xs, WY + dy, WZ + dz], "r": round(math.hypot(MNT_SLAB_T / 2, CB_R, CB_R) + 0.4, 3),
+        out += [{"near": [xs, WY + dy, WZ + dz], "r": _dev_r(MNT_SLAB_T / 2, CB_R, CB_R),
                  "reason": f"printable RV03 stator hole: ISO 273 {STATOR_SCREW_FIT} fit (STEP d2.2 close) through the slab"} for dy, dz in stator_bolt_circle()]
     out += [  # the large pads last: a waiver claims the nearest item it covers, so the seat / corner notes take theirs first
         {"near": [s * (MNT_IN + MNT_T / 2), MNT_TIP_DEV[1], MNT_TIP_DEV[2]], "r": MNT_TIP_DEV_R, "reason": "the STEP notch top is a zero-thickness wedge (mfg.thin_wall); thickened to a printable wall, rearmost point unchanged"},
-        {"path": [[xs, SB[0] + rm * math.cos(math.radians(a)), SB[1] + rm * math.sin(math.radians(a))] for a in range(-150, 61, 15)], "r": PATH_R_MAX_MM,
+        {"path": [[xs, SB[0] + rm * math.cos(math.radians(a)), SB[1] + rm * math.sin(math.radians(a))] for a in pad_arc], "r": PATH_R_MAX_MM,
          "max_mm3": round(math.pi * (NOSE_PAD_R ** 2 - NOSE_R ** 2) * MNT_SLAB_T, 1),
          "reason": "nose pad round the nose CSK (NOSE_PAD_R, slab only): the cone is wider than the STEP R3.25 nose arc and left a 0.15 mm wall (mfg.thin_wall); a ring of up to ~1 mm added material round the STEP nose arc (underside and front edge), capped at the ring's volume"}]
     return out
+
+
+DEV_MARGIN = 0.3                         # a deviation sphere reaches this far past the feature it names
+N_PAD = 12                               # steps of the nose pad's deviation path round the nose
 DEV_R_MAX_MM, PATH_R_MAX_MM = 5.0, 3.0   # robot.checks.reference_cad.DEV_R_MAX / PATH_R_MAX: a waiver is a local note
 
 
@@ -458,14 +492,13 @@ def reference_cad():
              for yy in SW_SCREW_Y]
           + [dict(near=[sx * LOBE_DEV[0], LOBE_DEV[1], LOBE_DEV[2]], r=LOBE_DEV_R, reason="lobe tail below Y -11.7 trimmed to the side-panel inner face: the STEP lobe and side panel overlap by 31 mm3, the tub does not duplicate it")
              for sx in (1, -1)]
-          + _top_screw_dev() + _sliver_dev() + _wire_slot_dev() + _fillet14_dev()),
+          + _top_screw_dev() + _wire_slot_dev() + _fillet14_dev()),
         R("base_panel", "RV26_Base_Panel_1.stl", tol_mm=TOL["tight"], note="RV26 1 mm panel",
           deviations=[dict(near=[x, y, BASE_DEV_Z], r=PANEL_DEV_R, reason="[variant base_csk_fit] R2.6 edge ears + 4.5 countersink on a 3.4 hole: an ISO 10642 M2 head (4.4 x 1.2) needs 1.6 mm of seat; the STEP's 3.2 x 0.5 seat leaves it proud")
                       for x, y in (INS if variant("base_csk_fit") else ())]),   # [variant base_csk_fit] the default seat is the RV26 one
         R("top_panel", "Top_Panel_1.stl", tol_mm=TOL["tight"], note="0.9 mm top panel",
           deviations=[{"path": [[gx0, sum(TOP_TEXT_Y) / len(TOP_TEXT_Y), TOP_TEXT_DEV_Z], [gx1, sum(TOP_TEXT_Y) / len(TOP_TEXT_Y), TOP_TEXT_DEV_Z]], "r": TOP_TEXT_DEV_R, "max_mm3": TOP_TEXT_MAX_MM3,
                        "reason": "reference RVRN Top_Panel_1.stl: 'RVRN' lettering engraved 0.1 mm deep into the underside (x -17.75..18.81, y -8.68..-2.53), a laser-etch cosmetic logo that is not modelled (design intent: one sheet thickness, no font dependency); one capsule per glyph (R, V, R, N), each capped on the volume it may excuse"} for gx0, gx1 in TOP_TEXT_GLYPH_X]
-          + [dict(near=[x, y, TOP_Z0 + TOP_T / 2], r=panel_top.EAR_R + 1.0, reason="reference Top_Panel_1.stl: R10 side arc tangent into the R2.5 ear (dump Fillet1 R10); the check's section estimate at the junction mixes both arcs and reads r 2.42 on the STEP exactly as on ours (2.4213 vs 2.4211 mm at 4 mm window) but then substitutes the dumped R10") for x, y in TOP_XY]
           + [dict(near=[0.0, sum(y for _, y in TOP_XY) / len(TOP_XY), TOP_Z0 + TOP_T / 2], r=TOP_SIL_R, reason="reference Top_Panel_1.stl front / side IoU is raster quantisation, not geometry: the STEP stores the 0.9 mm sheet as float32 z 19.5..20.39999962 while ours is 19.5..20.4, so at the 0.1 mm silhouette raster ours fills 10 pixel rows against the reference 9 (IoU 0.90 of a 0.9 mm edge-on plate); thickness TOP_T 0.9 and z 19.5 equal the STEP and the top / iso views agree at IoU 0.999")]),
         R("mount_l", "RV02_XALT_HD_left_hand_weapon_mount_1.stl", tol_mm=TOL["std"],
           deviations=_printable_dev(-1, "l")),
@@ -503,7 +536,7 @@ def reference_cad():
         R("power_switch", "RV15_BBB_Antweight_Switch_1.stl", mode="envelope", tol_mm=TOL["loose"], tol_vol_frac=VOL["switch"]),
         R("nut_cl", "hex_thin_nut_gradeb_bsi_BS_EN_24036_-_M3_-_N_1.stl", mode="envelope", tol_mm=TOL["tight"], tol_vol_frac=VOL["motor"]),
     ]
-    return {"dir": REF_DIR, "ref_to_world": REF_TO_WORLD, "iou_min": REF_IOU_MIN, "placement_tol_mm": TOL["std"], "parts": rows}
+    return {"dir": REF_DIR, "corners": "reference/corners.json", "ref_to_world": REF_TO_WORLD, "iou_min": REF_IOU_MIN, "placement_tol_mm": TOL["std"], "parts": rows}
 
 
 def _lead_groove_dev():
@@ -522,13 +555,17 @@ SIM = {"forward": [0, 1], "strategy": "spinner", "drive": {"max_rad_s": 230, "to
        "weapon": {"rpm": 15000, "torque_Nm": 0.12, "spin": 1}, "danger": [{"deg": 0, "half_deg": 60, "reach_mm": 75}]}
 
 
+TPU_RED = "#a01c20"                                       # the side panels and wedgelets in every picture of the robot
+LIKENESS = [dict(image="reference/ref2.jpg", mask="reference/ref2_mask.png", view="iso", approximate=True)]   # the designer's own picture
+
+
 def full_spec(mf):
     """The whole spec dict (what spec.json holds) with the model parts read from model file `mf`."""
     body = make_spec(mf)
     spec = dict(name="Revron", profile="aws2025", robot_type="vertical_spinner", locomotion="roller", archetype="vertical_spinner_forks",
                 archetype_params=ARCHETYPE_PARAMS, targets=TARGETS, weapon_lock=WEAPON_LOCK, reference_bom=ref_bom(), reference_doc=REFERENCE_DOC,
-                electronics=ELECTRONICS, can_run_inverted=False, allow_overlap=ALLOW_OVERLAP, claims=CLAIMS, sharp_ok=SHARP_OK + _top_screw_sharp_ok(),
-                teardown=TEARDOWN, module_teardown=MODULE_TEARDOWN, service_pose=[dict(e, deg=service_turn_deg()) for e in SERVICE_POSE], reference_cad=reference_cad(),
+                electronics=ELECTRONICS, can_run_inverted=False, allow_overlap=ALLOW_OVERLAP, claims=CLAIMS, sharp_ok=SHARP_OK + _top_screw_sharp_ok() + _mount_sharp_ok() + _hub_sharp_ok(),
+                teardown=TEARDOWN, module_teardown=MODULE_TEARDOWN, service_pose=[dict(e, deg=service_turn_deg()) for e in SERVICE_POSE], reference_cad=reference_cad(), reference=LIKENESS,
                 start_pose={f"whub_r{n}": HUB_SPIN_DEG for n in "lr"},   # spin of the rear hubs on their shafts (STEP pose)
                 asm_dump={"rig": "revron.joints:RIG"},   # asm.mate: our assembly mates (joints.Rig)
                 renders={"dir": "renders", "views": ["iso.png", "top.png", "back.png", "exploded.png"]}, **body)

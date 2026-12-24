@@ -17,6 +17,11 @@ CH_W = 3.0
 CH_Z = (-5.0, 0.5)
 
 
+def channel_z(frame):
+    """Channel height band: never below the top of the floor skin (a high belly would be slotted right through)."""
+    return max(CH_Z[0], frame.zb + frame.floor), CH_Z[1]
+
+
 def port_world(plan, ref: str):
     """World position of `part.port` from the part's catalog/explicit ports and its at/rot (z-rotation only)."""
     if ref in plan.anchors:
@@ -194,7 +199,7 @@ def add_wire(plan, wid, a, b, kind, awg=26, slack=6.0, avoid=()):
         raise ValueError(f"wire {wid}: no channel route from {a} to {b}")
     path = ([tuple(pa[:2])] if qa is not pa else []) + path + ([tuple(pb[:2])] if qb is not pb else [])
     others = box_rects(plan.cuts["bottom"]) + box_rects(plan.adds["bottom"]) + pocket_rects(plan)
-    for ch in channel_boxes(path):
+    for ch in channel_boxes(path, channel_z(plan.frame)):
         (sx, sy, sz), (x, y, z) = ch["shape"]["size"], ch["at"]
         r = snap((x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2), others)
         plan.cut("bottom", sh.boxr(*r, z - sz / 2, z + sz / 2),
@@ -203,7 +208,9 @@ def add_wire(plan, wid, a, b, kind, awg=26, slack=6.0, avoid=()):
     def _at(pt, p3):
         return abs(pt[0] - p3[0]) < 1e-6 and abs(pt[1] - p3[1]) < 1e-6
 
-    vz = -1.2  # centerline inside the channel (CH_Z spans -5..0.5) and a tube radius clear of the split face at z 0
+    # a port with a moving part right under it (weapon bell): the lead runs level to its approach point and drops there
+    level = plan.extra.get("drop_at_approach", ())
+    vz = -1.2  # centerline inside the channel (CH_Z spans -5 or the floor top..0.5) and a tube radius clear of the split face at z 0
     mids = []
     for px, py in path:
         if _at((px, py), pa) or _at((px, py), pb):
@@ -213,8 +220,11 @@ def add_wire(plan, wid, a, b, kind, awg=26, slack=6.0, avoid=()):
         mids.append([round(px, 2), round(py, 2), vz])
     # drop plumb from each port to the channel centreline level and rise the same way at the far end: the port can sit
     # off the 3 mm channel's centre, and a diagonal dive would leave the router wandering through the port-exempt zone
-    via = ([[round(pa[0], 2), round(pa[1], 2), vz]] if pa[2] > vz else []) + mids + \
-          ([[round(pb[0], 2), round(pb[1], 2), vz]] if pb[2] > vz else [])
+    def _riser(ref, p, q):
+        xy = q if ref in level else p
+        return [[round(xy[0], 2), round(xy[1], 2), z] for z in ([round(p[2], 2), vz] if ref in level else [vz])] if p[2] > vz else []
+
+    via = _riser(a, pa, qa) + mids + _riser(b, pb, qb)[::-1]
     via = [v for k, v in enumerate(via) if k == 0 or abs(v[0] - via[k - 1][0]) > 1e-6 or abs(v[1] - via[k - 1][1]) > 1e-6
            or abs(v[2] - via[k - 1][2]) > 1e-6]
     plan.wire({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack,

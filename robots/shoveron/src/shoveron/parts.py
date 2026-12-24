@@ -189,10 +189,10 @@ def bracket():
     x1 = P.EAR_X
     hood = P.COWL_TOP + P.HOOD_GAP
     p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.COWL_Y, z0, hood + P.HOOD_T)
-    p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, hood, hood + P.HOOD_T)
+    p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.HOOD_Y1, hood, hood + P.HOOD_T)
     p += box(*P.JOURNAL, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, z0, hood + P.HOOD_T)
     p += box(P.JOURNAL[0], P.LEG_X0 - P.FIT, P.COWL_Y - P.TRAY_T, P.PIVOT_Y - P.HORN_R - P.WALL, hood, hood + P.HOOD_T)   # reaches out over the servo's ear
-    p -= box(P.JOURNAL[1] + P.POST_R, x1 - P.EAR_BOSS_L - P.POST_R, P.PIVOT_Y - P.POST_R, P.SERVO_Y, 0, BIG)   # servo lead passes here
+    p -= box(P.JOURNAL[1] + P.POST_R, x1 - P.EAR_BOSS_L - P.POST_R, P.PIVOT_Y - P.POST_R, P.SERVO_Y, 0, P.PIVOT_Z)   # servo lead passes the deck here
     sy = P.SERVO_Y
     reach = P.EAR_HOLE + P.POST_R
     hy, hz = P.SERVO_L / 2 + 2 * P.FIT, P.SERVO_W / 2 + 2 * P.FIT

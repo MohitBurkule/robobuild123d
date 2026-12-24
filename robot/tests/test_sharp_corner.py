@@ -172,3 +172,22 @@ def test_triangles_near_a_point_are_the_same_as_by_testing_them_all():
         for w in (1.0, 3.0):
             want = T[((lo <= p + w) & (hi >= p - w)).all(axis=1)]
             assert np.array_equal(boxes.near(p, w), want)
+
+
+def _with_record(tmp_path, m, at, ref_r=0.0):
+    import json
+
+    (tmp_path / "corners.json").write_text(json.dumps({"br": {"reference": "ref.stl", "corners": [{"ref_r_mm": ref_r, "at": at}]}}))
+    screw = trimesh.creation.cylinder(1.5, 8)
+    screw.apply_translation((5, 5, 5))
+    c = _ctx(m, raw={"reference_cad": {"corners": "corners.json"}}, others=[_body("f1", screw, "fastener", True)])
+    c.r.spec.base_dir = str(tmp_path)
+    return _fails(S.run(c))
+
+
+def test_recorded_reference_corner_stands_in_for_the_file(tmp_path):
+    line = [[3, 3, z] for z in range(0, 11, 2)]
+    assert _with_record(tmp_path, bracket(0), line) == [(S.CID, WARNING)]              # sharp in the original too
+    assert (S.CID, BLOCKER) in _with_record(tmp_path, bracket(0), line, ref_r=1.0)      # the original is round there
+    assert (S.CID, BLOCKER) in _with_record(tmp_path, bracket(0), line[:2])             # our corner runs on past the recorded one
+    assert (S.CID, BLOCKER) in _with_record(tmp_path, bracket(0), [[9, 9, 5]])          # another place

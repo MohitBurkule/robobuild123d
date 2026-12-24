@@ -5,8 +5,7 @@ from robot import checks, spec as spec_mod
 from robot.gen import build as gen_build
 from robot.gen.hypothesis import preset
 
-# undercutter is not here: its chassis bottom still falls into loose pieces
-PASSING = ["wedge", "lifter", "hspin_bar", "vspin_drisk"]
+PASSING = ["wedge", "lifter", "hspin_bar", "vspin_drisk", "undercutter"]
 
 
 @pytest.mark.parametrize("name", PASSING)
