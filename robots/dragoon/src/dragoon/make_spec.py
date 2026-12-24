@@ -167,7 +167,7 @@ def _wires():
     outside = P.POD_X0 - P.HOLD_W
     loop = [(lx, ly, P.DECK_Z + P.HOLD_W), (outside, behind, P.AXLE_Z), (P.STATOR_X, P.AXLE_Y - P.LEAD_R, P.AXLE_Z)]
     inside = (
-        ("w_bat", "battery.xt30", "switch.in", P.AWG_POWER, "power"),
+        ("w_bat", f"battery.{P.PACK.port}", "switch.in", P.AWG_POWER, "power"),
         ("w_sw_rx", "switch.out", "rx.bat", P.AWG_RX, "power"),
         ("w_sw_wesc", "switch.out", "wesc.bat", P.AWG_POWER, "power"),
         ("w_ml", "rx.m2", "motor_l.terminals", P.AWG_DRIVE, "motor"),

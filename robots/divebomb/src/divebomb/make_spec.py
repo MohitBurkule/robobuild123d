@@ -154,7 +154,7 @@ def _gears():
 def _wires():
     w = wirer("kind", "awg", "slack", order="id from to kind awg slack_mm *", via_as=list, slack=SLACK)
     return [
-        w("w_bat_sw", "battery.jst_ph", "switch.in", "power", AWG["power"], via=P.BATTERY_VIA),
+        w("w_bat_sw", f"battery.{P.PACK.port}", "switch.in", "power", AWG["power"], via=P.BATTERY_VIA),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"]),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power", AWG["power"]),
         w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"]),
