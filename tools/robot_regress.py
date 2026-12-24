@@ -5,12 +5,12 @@
     python3 tools/robot_regress.py compare                   # after it: exit 1 and a list of what moved
     python3 tools/robot_regress.py compare sawcon divebomb   # only these
 
-For each spec.json under robots/ the fingerprint holds:
-  * spec_file: hash of the committed spec.json (canonical JSON, so formatting does not count)
-  * spec_generated: hash of what the robot's generator writes now (the robot's files are restored afterwards), so a
-    generator that already drifted from its committed spec is still compared with itself. When it cannot run, the
-    error is the fingerprint: a refactor must not break or silently fix it
-  * parts: volume, area, bounding box and face / edge counts of every distinct own shape in the spec (catalog parts
+For each folder with a spec.json under robots/ the fingerprint holds:
+  * committed: hash of every spec*.json (canonical JSON, so formatting does not count)
+  * generated: the same hashes after running the robot's generator (its files are restored afterwards), so a generator
+    that already drifted from its committed spec is still compared with itself. When it cannot run, the error is the
+    fingerprint: a refactor must not break or silently fix it
+  * parts: volume, area, bounding box and face / edge counts of every distinct own shape in those specs (catalog parts
     are not the robot's code). B-rep only: no mesh, no checks, no cache, so a stale solid can not hide a change
 
 Baselines are per machine (the kernel version matters) and go to --store, by default outside the repository.
@@ -34,13 +34,13 @@ DEFAULT_TIMEOUT_S = 1800
 DEFAULT_REL_TOL = 1e-9      # relative, for volume and area
 DEFAULT_ABS_TOL = 1e-6      # mm, for the bounding box
 ERROR_CHARS = 300
-GENERATOR_NAMES = ("make_spec.py", "src/build_*.py", "src/*/make_spec.py", "src/*/spec.py")
+GENERATOR_NAMES = ("make_spec.py", "src/build_*.py", "src/*/make_spec.py", "src/*/spec.py")      # tried in this order
 GENERATED_SUFFIXES = {".json", ".md", ".txt"}      # what a generator may rewrite besides spec.json
 
 
-def spec_files(names=()) -> dict[str, Path]:
-    """{robot id: spec.json}; a variant below a robot folder is `robot/variant`. A name selects its variants too."""
-    found = {p.parent.relative_to(ROBOTS).as_posix(): p for p in sorted(ROBOTS.rglob("spec.json"))}
+def robot_homes(names=()) -> dict[str, Path]:
+    """{robot id: folder with a spec.json}; a robot below another one is `robot/part`. A name selects those too."""
+    found = {p.parent.relative_to(ROBOTS).as_posix(): p.parent for p in sorted(ROBOTS.rglob("spec.json"))}
     if not names:
         return found
     out = {k: p for k, p in found.items() if any(k == n or k.startswith(n + "/") for n in names)}
@@ -48,6 +48,10 @@ def spec_files(names=()) -> dict[str, Path]:
     if missing:
         raise SystemExit(f"no spec.json for: {', '.join(missing)}")
     return out
+
+
+def spec_files(home: Path) -> list[Path]:
+    return sorted(home.glob("spec*.json"))
 
 
 def canonical_hash(obj) -> str:
@@ -58,7 +62,7 @@ def generator(home: Path) -> Path | None:
     """The script that writes this robot's spec.json (first of GENERATOR_NAMES that is runnable)."""
     for pattern in GENERATOR_NAMES:
         for path in sorted(home.glob(pattern)):
-            if "__main__" in path.read_text():
+            if path.parent == home or "__main__" in path.read_text():      # a top-level make_spec.py is always a script
                 return path
     return None
 
@@ -78,21 +82,24 @@ def _restore(home: Path, before: dict[Path, bytes]) -> None:
             p.write_bytes(data)
 
 
-def generated_spec(home: Path, timeout: float) -> str:
-    """Hash of the regenerated spec, or why there is none."""
+def spec_hashes(home: Path) -> dict[str, str]:
+    return {p.name: canonical_hash(json.loads(p.read_text())) for p in spec_files(home)}
+
+
+def generated_specs(home: Path, timeout: float) -> dict[str, str]:
+    """Hashes of the regenerated specs, or why there are none."""
     script = generator(home)
     if script is None:
-        return "no generator"
+        return {"error": "no generator"}
     before = _snapshot(home)
-    spec = home / "spec.json"
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), os.environ.get("PYTHONPATH", "")])}
     try:
         run = subprocess.run([sys.executable, str(script)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout)
         if run.returncode:
-            return "error: " + (run.stderr.strip().splitlines() or ["?"])[-1][:ERROR_CHARS]
-        return canonical_hash(json.loads(spec.read_text()))
+            return {"error": (run.stderr.strip().splitlines() or ["?"])[-1][:ERROR_CHARS]}
+        return spec_hashes(home)
     except subprocess.TimeoutExpired:
-        return "error: timeout"
+        return {"error": "timeout"}
     finally:
         _restore(home, before)
 
@@ -104,35 +111,36 @@ def measure(solid) -> dict:
             "faces": len(solid.faces()), "edges": len(solid.edges())}
 
 
-def part_shapes(raw: dict) -> dict[str, dict]:
-    """{first part id: own shape}, each distinct shape once."""
+def part_shapes(specs: dict[str, dict]) -> dict[str, dict]:
+    """{"spec file:part id": own shape} over a robot's specs, each distinct shape once."""
     out, seen = {}, set()
-    for part in raw.get("parts") or []:
-        shape = part.get("shape") or ({"type": "model", "file": part["model"], "params": part.get("params") or {}} if part.get("model") else None)
-        text = json.dumps(shape, sort_keys=True)
-        if shape and not part.get("catalog") and text not in seen:
-            seen.add(text)
-            out[part["id"]] = shape
+    for name, raw in specs.items():
+        for part in raw.get("parts") or []:
+            shape = part.get("shape") or ({"type": "model", "file": part["model"], "params": part.get("params") or {}} if part.get("model") else None)
+            text = json.dumps(shape, sort_keys=True)
+            if shape and not part.get("catalog") and text not in seen:
+                seen.add(text)
+                out[f"{name}:{part['id']}"] = shape
     return out
 
 
-def _measure_spec(path: Path) -> dict:
+def _measure_robot(home: Path) -> dict:
     sys.path.insert(0, str(ROOT))
     from robot import shapes, spec as spec_mod
 
     out = {}
-    for pid, shape in part_shapes(spec_mod.load(path).raw).items():
+    for pid, shape in part_shapes({p.name: spec_mod.load(p).raw for p in spec_files(home)}).items():
         try:
-            out[pid] = measure(shapes.to_solid(shape, path.parent))
+            out[pid] = measure(shapes.to_solid(shape, home))
         except Exception as e:  # noqa: BLE001 - a part that does not build must keep not building the same way
             out[pid] = {"error": f"{type(e).__name__}: {e}"[:ERROR_CHARS]}
     return out
 
 
-def fingerprint(path: Path, timeout: float, geometry: bool = True) -> dict:
-    out = {"spec_file": canonical_hash(json.loads(path.read_text())), "spec_generated": generated_spec(path.parent, timeout)}
+def fingerprint(home: Path, timeout: float, geometry: bool = True) -> dict:
+    out = {"committed": spec_hashes(home), "generated": generated_specs(home, timeout)}
     if geometry:    # one process per robot: their packages reuse module names
-        cmd = [sys.executable, __file__, "_measure", str(path)]
+        cmd = [sys.executable, __file__, "_measure", str(home)]
         try:
             run = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
             out["parts"] = json.loads(run.stdout.splitlines()[-1]) if run.returncode == 0 else {"*": {"error": run.stderr[-ERROR_CHARS:]}}
@@ -151,7 +159,10 @@ def _close(key, a, b, rel: float, tol: float) -> bool:
 
 def differences(old: dict, new: dict, rel: float = DEFAULT_REL_TOL, tol: float = DEFAULT_ABS_TOL) -> list[str]:
     """Readable list of everything that moved between two fingerprints."""
-    out = [f"{k}: {old.get(k)} -> {new.get(k)}" for k in ("spec_file", "spec_generated") if old.get(k) != new.get(k)]
+    out = []
+    for kind in ("committed", "generated"):
+        a, b = old[kind], new[kind]
+        out += [f"{kind} {k}: {a.get(k)} -> {b.get(k)}" for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
     if "parts" not in old or "parts" not in new:
         return out
     a, b = old["parts"], new["parts"]
@@ -182,20 +193,20 @@ def main(argv=None) -> int:
     ap.add_argument("--spec-only", action="store_true", help="skip the part solids")
     a = ap.parse_args(argv)
     if a.command == "_measure":
-        print(json.dumps(_measure_spec(Path(a.robots[0]))))
+        print(json.dumps(_measure_robot(Path(a.robots[0]))))
         return 0
-    specs, bad = spec_files(a.robots), 0
+    homes, bad = robot_homes(a.robots), 0
     a.store.mkdir(parents=True, exist_ok=True)
 
     def work(item):
         return item[0], fingerprint(item[1], a.timeout, not a.spec_only)
 
     with ThreadPoolExecutor(a.jobs) as pool:
-        for name, new in pool.map(work, specs.items()):
+        for name, new in pool.map(work, homes.items()):
             f = _store_path(a.store, name)
             if a.command == "record":
                 f.write_text(json.dumps(new, indent=1) + "\n")
-                print(f"recorded {name}: {len(new.get('parts', {}))} shapes, generator {new['spec_generated'][:60]}", flush=True)
+                print(f"recorded {name}: {len(new.get('parts', {}))} shapes, generator: {new['generated'].get('error', 'ok')}", flush=True)
                 continue
             diff = differences(json.loads(f.read_text()), new, a.rel_tol, a.abs_tol) if f.is_file() else ["no baseline recorded"]
             bad += bool(diff)

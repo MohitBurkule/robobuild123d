@@ -6,12 +6,18 @@ socket cap (ISO 4762), hex nut (ISO 4032), thin nut (ISO 4035) and heat-set inse
 FDM, e.g. Ruthex RX-M3x5.7: bore = recommended hole diameter, not the knurl OD).
 
 Head dimensions are the nominal (maximum) values: a hole cut to them always clears a real head.
+
+A robot's screws are a list of `ScrewRow`: one row cuts its hole in every part it crosses (`drill`) and writes the
+spec's fastener record (`spec_records`), so the two cannot disagree. A robot only writes the rows and, where its holes
+differ, passes `drill` its own cutter.
 """
 
 from __future__ import annotations
 
+import math
 import re
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 
 # d: (clear_close, clear_normal, clear_loose)  ISO 273 fine / medium / coarse
 CLEARANCE = {
@@ -125,3 +131,112 @@ def drive_key(d: float, style: str) -> tuple[float, float]:
         return t[d]
     lower = [k for k in t if k <= d + 1e-9]
     return t[max(lower) if lower else min(t)]
+
+
+# ---------------------------------------------------------------------------- screw rows
+
+@dataclass(frozen=True)
+class ScrewRow:
+    """One screw, world or part frame. `at` is where the head bears, or the part surface above it when the head sits
+    in a counterbore given as `opts["cbore"]`; with `sunk`, `at` is the bearing face and the surface is `sunk` above it."""
+
+    id: str
+    size: str               # designation, "M2x8"
+    at: tuple
+    axis: tuple             # head -> tip
+    through: tuple          # ids of the clamped parts, head side first
+    into: str               # id of the part, nut or insert that takes the thread
+    grip: float             # `at` -> joint face of the threaded part
+    thread: str = "tapped"  # robot.cad.holes `into`: through | tapped | insert | nut
+    head: str = "button"
+    tool: str = ""          # default: the hex key of this size and head
+    reason: str = ""
+    before: tuple = ()      # parts fitted after this screw is driven (spec `access_before`)
+    sunk: float = 0.0
+    opts: Mapping = field(default_factory=dict)   # more robot.cad.holes arguments: cbore, csk_clear, fit, nut ...
+    extra: Mapping = field(default_factory=dict)  # more spec keys: lock, rotates_with, grade ...
+
+    @property
+    def diameter(self) -> float:
+        return parse(self.size).d
+
+    @property
+    def length(self) -> float:
+        return parse(self.size).length
+
+    @property
+    def key(self) -> str:
+        return self.tool or f"hex{_n(drive_key(self.diameter, self.head)[0])}"
+
+    def point(self, depth: float) -> tuple:
+        """The point `depth` along the screw from `at`."""
+        return tuple(a + depth * d for a, d in zip(self.at, self.axis))
+
+    def _head_frame(self) -> tuple[tuple, dict]:
+        return (self.point(-self.sunk), {**self.opts, "cbore": self.sunk}) if self.sunk else (tuple(self.at), dict(self.opts))
+
+    def cutter(self, lap: float = 0.0):
+        """The whole hole; `lap` ends the clearance hole that far short of the joint, so no sliver step is left there."""
+        from .holes import hole_tool
+
+        at, opts = self._head_frame()
+        return hole_tool(at, self.axis, self.size, self.head, self.thread, grip=self.grip - lap, **opts)[0]
+
+    def head_cutter(self, grip: float | None = None):
+        """Head recess and clearance hole only, `grip` deep (default: through everything)."""
+        from .holes import hole_tool
+
+        at, opts = self._head_frame()
+        return hole_tool(at, self.axis, self.size, self.head, "through", side="head", grip=grip, **opts)[0]
+
+    def thread_cutter(self, start: float | None = None, engage: float | None = None):
+        """The threaded side only, from `start` along the screw (default: the joint face) and `engage` deep (default:
+        to the screw's tip)."""
+        from .holes import hole_tool
+
+        start = self.grip if start is None else start
+        if engage is None:
+            engage = self.opts.get("cbore", 0.0) + self.length - start
+        return hole_tool(self.point(start), self.axis, self.size, self.head, self.thread, side="thread", engage=engage)[0]
+
+    def record(self, grip: float | None = None):
+        """robot.cad.holes.FastenerRecord of this screw, without building any solid."""
+        from .holes import hole_plan
+
+        at, opts = self._head_frame()
+        return hole_plan(at, self.axis, self.size, self.head, self.thread, grip=self.grip if grip is None else grip, **opts)[1]
+
+    def insert_centre(self) -> tuple:
+        """Middle of the heat-set insert, its rim flush with the joint face."""
+        return self.point(self.grip + insert(self.diameter)[1] / 2)
+
+    def to_spec(self, record=None, **more) -> dict:
+        """The spec's `fasteners[]` entry. `record` replaces `self.record()`, `more` adds to or replaces keys."""
+        keys = {"tool": self.key, "removable": True}
+        if self.reason:
+            keys["reason"] = self.reason
+        if self.before:
+            keys["access_before"] = list(self.before)
+        return (record or self.record()).to_spec(self.id, through=list(self.through), threads_into=self.into,
+                                                 **{**keys, **self.extra, **more})
+
+
+def drill(solid, part: str, rows: Iterable[ScrewRow], hosted=(), passing: Callable = ScrewRow.cutter,
+          threaded: Callable = ScrewRow.thread_cutter, hosting: Callable = ScrewRow.cutter):
+    """Cut every hole `rows` ask for in `part`. `passing`, `threaded` and `hosting` turn a row into the cutter for a part
+    the screw passes, one that takes its thread, and one that holds its insert (`hosted`: ids of the part's inserts)."""
+    for s in rows:
+        cutter = passing if part in s.through else threaded if part == s.into else hosting if s.into in hosted else None
+        if cutter is not None:
+            solid = solid - cutter(s)
+    return solid
+
+
+def spec_records(rows: Iterable[ScrewRow]) -> list[dict]:
+    return [s.to_spec() for s in rows]
+
+
+def bolt_circle(radius: float, n: int, phase: float = 0.0, centre=(0.0, 0.0)) -> list[tuple[float, float]]:
+    """`n` hole centres evenly round `centre`, the first at `phase` degrees."""
+    turns = [math.radians(phase + 360 * i / n) for i in range(n)]
+    return [(centre[0] + radius * math.cos(a), centre[1] + radius * math.sin(a)) for a in turns]
