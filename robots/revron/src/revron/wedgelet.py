@@ -6,12 +6,12 @@ the nose top and the R(run + 1) cap cylinder that carves the skin's top. LH is b
 import math
 from functools import lru_cache
 
-from .params import (ARC_N, GEO_EPS, FK_PIN_ANG, FK_PIN_DIST, FK_X, FLOOR_Z, LUG_SB_R, RAMP_REACH, SA, SB, WG_BAY_Z, WG_BOSS_GAP, WG_BORES, WG_BOSS_R, WG_FAR,
-                     WG_CHAMFER_END, WG_FLANK_R, WG_MERGE_EPS, WG_MOUNT_GAP, WG_NOTCH, WG_PIN_SWING, WG_RAMP_DEG, WG_RING_CHAMFER_Y,
-                     WG_SA_R, WG_SKIN_RUN, WG_SLIT_W, WG_SKIN_T, WG_SLAB, WG_TAB_FILM, WG_TAB_LEAN_DEG, WG_TAB_LEAN_FOOT, WG_TAPER_DEG, WG_TOE_CHAMFER, WG_TOP_Z, WG_X0)
+from .params import (GEO_EPS, FK_PIN_ANG, FK_PIN_DIST, FK_X, FLOOR_Z, LUG_SB_R, RAMP_REACH, SA, SB, WG_BAY_Z, WG_BOSS_GAP, WG_BORES, WG_BOSS_R, WG_FAR,
+                     WG_CHAMFER_END, WG_FLANK_R, WG_MOUNT_GAP, WG_NOTCH, WG_PIN_SWING, WG_RAMP_DEG, WG_RING_CHAMFER_Y,
+                     WG_SA_R, WG_SKIN_RUN, WG_SLIT_W, WG_SKIN_T, WG_SLAB, WG_TAB_LEAN_DEG, WG_TAB_LEAN_FOOT, WG_TAPER_DEG, WG_TOE_CHAMFER, WG_TOP_Z, WG_X0)
 from .params_chassis import SIZE_DW
 from .params import BELT_r, BELT_X, FH_LEN, FH_ORIGIN_X, O_RING
-from .common import _I, _S, _U, _arc, _b, _box, _cyl, _ext, _mirror_x
+from .common import _I, _S, _U, _arc_face, _b, _box, _cyl, _ext, _ext_yz, _mirror_x
 
 _DOT = lambda a, c: a[0] * c[0] + a[1] * c[1]   # noqa: E731
 
@@ -44,13 +44,8 @@ def _t_at_z(z):
 
 
 def _poly(pts):
-    from shapely.geometry import Polygon
-    return Polygon(pts).buffer(0)
-
-
-def _circle(c, r):
-    from shapely.geometry import Point
-    return Point(*c).buffer(r, ARC_N)
+    """Sketch face (Y, Z) of straight edges."""
+    return _arc_face(*pts)
 
 
 def _nose_polys():
@@ -80,7 +75,7 @@ def _flank():
     r2 = WG_SA_R + WG_FLANK_R
     phi = th - math.degrees(math.acos(min(1, (g["k"] + WG_FLANK_R - _DOT(g["rh"], SA)) / r2)))   # direction SA -> c2 (K out of reach: the arcs degenerate to the bulb)
     c2 = (SA[0] + r2 * math.cos(math.radians(phi)), SA[1] + r2 * math.sin(math.radians(phi)))
-    return _arc(SA, WG_SA_R, 180, phi, ARC_N)[:-1] + _arc(c2, WG_FLANK_R, phi - 180, -WG_RAMP_DEG, ARC_N)
+    return (SA, WG_SA_R, 180, phi), (c2, WG_FLANK_R, phi - 180, -WG_RAMP_DEG)
 
 
 def _notch():
@@ -94,7 +89,7 @@ def _notch():
 def _cheek_poly():
     g = _wg()
     p1, p2, n = _notch()
-    return _poly([g["A"], g["toe"], (SA[0] - WG_SA_R, FLOOR_Z), *_flank(), n, p1, p2, g["Tk"]])
+    return _arc_face(g["A"], g["toe"], (SA[0] - WG_SA_R, FLOOR_Z), *_flank(), n, p1, p2, g["Tk"])
 
 
 def _bay_poly():
@@ -102,7 +97,7 @@ def _bay_poly():
     g = _wg()
     r = LUG_SB_R + WG_MOUNT_GAP                                                         # the arc round SB stands WG_MOUNT_GAP off the chassis lug
     y45 = SB[0] + SB[1] + r * math.sqrt(2) - WG_BAY_Z                                   # the tangent y + z = const meets the ledge here
-    return _poly([g["A"], g["toe"], (SB[0] + r, FLOOR_Z), *_arc(SB, r, 0, 45, ARC_N), (y45, WG_BAY_Z), _t_at_z(WG_BAY_Z), g["Tk"]])
+    return _arc_face(g["A"], g["toe"], (SB[0] + r, FLOOR_Z), (SB, r, 0, 45), (y45, WG_BAY_Z), _t_at_z(WG_BAY_Z), g["Tk"])
 
 
 def _slabs():
@@ -115,15 +110,14 @@ def _slabs():
 def _cap_cutter():
     """The skin cap: a cylinder R = run + 1 whose axis (along the ramp normal) stands 1 above K on the block face WG_X0; everything above its
     lower arc (up the ramp) and left of its vertical tangent is carved from the skin."""
-    from shapely.geometry import box
     b = _b()
     g = _wg()
     r = WG_SKIN_RUN + 1
     p0 = (g["A"][0] + g["rh"][0], g["A"][1] + g["rh"][1])                                # on the axis line: 1 above A along the ramp
     ax = (0, g["nr"][0], g["nr"][1])
     pl = b.Plane(origin=(WG_X0, p0[0] - RAMP_REACH * ax[1], p0[1] - RAMP_REACH * ax[2]), x_dir=(1, 0, 0), z_dir=ax)
-    prof = _circle((0, 0), r).union(box(-r, -r, r, 0))                                      # local v = -(distance up the ramp)
-    face = b.Face(b.Wire.make_polygon([pl.from_local_coords((u, v)) for u, v in list(prof.exterior.coords)[:-1]], close=True))
+    prof = _arc_face(((0, 0), r, 0, 180), (-r, -r), (r, -r))                               # local v = -(distance up the ramp)
+    face = pl * prof
     return b.Solid.extrude(face, b.Vector(*[2 * RAMP_REACH * c for c in ax]))
 
 
@@ -141,8 +135,8 @@ def _floor_chamfer(body, x1):
     y0, a, c = WG_RING_CHAMFER_Y, WG_CHAMFER_END["a"], WG_CHAMFER_END["b"]
     wedge = _ext(Polygon([(x1 - 1, FLOOR_Z), (x1, FLOOR_Z + 1), (x1, FLOOR_Z - 1), (x1 - 1, FLOOR_Z - 1)]), "xz", SB[0], y0)
     secs = []
-    for i in range(1, 8):
-        h = (i / 7) ** 2                                                                # chamfer height at this X (denser where the end curve is steep)
+    for i in range(2, 8):
+        h = (i / 7) ** 2                                                                # chamfer height at this X (denser where the end curve is steep; the first step, 0.02 high, is under any print)
         ye = y0 + math.sqrt(a * h - c * h * h)
         pts = [(y0 - 0.5, FLOOR_Z - 0.5), (y0 - 0.5, FLOOR_Z + h), (y0, FLOOR_Z + h), (ye, FLOOR_Z), (ye, FLOOR_Z - 0.5)]
         secs.append(b.Wire([b.Edge.make_line(b.Vector(x1 - 1 + h, *p), b.Vector(x1 - 1 + h, *q)) for p, q in zip(pts, pts[1:] + pts[:1])]))
@@ -154,7 +148,7 @@ def _round_step(body, x):
     inner face, square minus quarter disc in section, clipped to the nose wedge."""
     b = _b()
     g = _wg()
-    on_face = [c for c in _skin_poly().exterior.coords if abs(_DOT(g["nr"], c) - g["c_in"]) < 1e-6]
+    on_face = [c for c in ((v.X, v.Y) for v in _skin_poly().vertices()) if abs(_DOT(g["nr"], c) - g["c_in"]) < 1e-6]
     p, q = sorted(on_face[:2], key=lambda c: c[1])
     ln = math.dist(p, q)
     n = (-g["nr"][0], -g["nr"][1])                                                    # away from the skin, into the hollow
@@ -162,7 +156,7 @@ def _round_step(body, x):
     k = 1 - math.sqrt(0.5)
     prof = b.Wire([b.Edge.make_line(P(0, 0), P(1, 0)), b.Edge.make_three_point_arc(P(1, 0), P(k, k), P(0, 1)), b.Edge.make_line(P(0, 1), P(0, 0))])
     bar = b.Solid.extrude(b.Face(prof), b.Vector(0, q[0] - p[0], q[1] - p[1]))
-    return _U(body, _I(bar, _ext(_nose_polys()[1], "yz", x, x + 1)))
+    return _U(body, _I(bar, _ext_yz(_nose_polys()[1], x, x + 1)))
 
 
 def _prism(items, x0, x1):
@@ -204,65 +198,58 @@ def _kidney_entry(xc, xt):
     return kid, ent
 
 
-def _tab_lean(cut):
+def _tab_lean(tab):
     """The sliver between the tab's notch wall (the mount boss offset: near vertical) and the STEP's wall, which leans WG_TAB_LEAN_DEG off
-    vertical from the notch's foot (the bay ledge less the entry notch depth) up to the wall's top vertex."""
-    from shapely.geometry import Polygon
+    vertical from the notch's foot (the bay ledge less the entry notch depth) up to the wall's top vertex; None when no wall stands there."""
     z0 = WG_BAY_Z - WG_NOTCH["depth"]
-    ring = list(max(getattr(cut, "geoms", [cut]), key=lambda g: g.area).exterior.coords)   # a mount variant can split the tab: lean the biggest piece
-    walls = [(p, q) for p, q in zip(ring, ring[1:]) if min(p[1], q[1]) < z0 < max(p[1], q[1]) and 3 * abs(q[0] - p[0]) < abs(q[1] - p[1])]   # steep edges crossing the foot level
+    face = max(tab.faces(), key=lambda f: f.area)                                              # a mount variant can split the tab: lean the biggest piece
+    ends = [[(v.X, v.Y) for v in (e.position_at(0), e.position_at(1))] for e in face.outer_wire().edges()]
+    walls = [(p, q) for p, q in ends if min(p[1], q[1]) < z0 < max(p[1], q[1]) and 3 * abs(q[0] - p[0]) < abs(q[1] - p[1])]   # steep edges crossing the foot level
     y_at = lambda p, q: p[0] + (q[0] - p[0]) * (z0 - p[1]) / (q[1] - p[1])                      # noqa: E731
     if not walls:
-        return Polygon()
+        return None
     p, q = max(walls, key=lambda e: y_at(*e))                                                  # the outermost: the notch wall
-    top = max(p, q, key=lambda v: v[1])
+    low, top = sorted((p, q), key=lambda v: v[1])
     y0 = y_at(p, q)
+    foot = low if z0 - low[1] < WG_TAB_LEAN_FOOT else (y0, z0)                                 # a wall ending just under the foot starts there: no crumb of it is left
     lean = lambda z: y0 + WG_TAB_LEAN_FOOT + (z - z0) * math.tan(math.radians(WG_TAB_LEAN_DEG))      # noqa: E731
-    return Polygon([(y0, z0), (y0 + WG_TAB_LEAN_FOOT, z0), (lean(top[1]), top[1]), top])
-
-
-def _lug_poly():
-    """The chassis lug's side outline (Y, Z) as a polygon: the tub's own sketch, its edges sampled (the lug's arcs follow SA / SB)."""
-    from shapely.geometry import Polygon
-    from .tub2_lug import side_profile
-    runs = [[(p.Y, p.Z) for p in (e.position_at(i / ARC_N) for i in range(ARC_N + 1))] for e in side_profile().sketch.faces()[0].outer_wire().edges()]
-    pts = runs.pop(0)
-    while runs:                                                       # chain the edges end to end (a wire's edges may run either way)
-        d = lambda a, b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2     # noqa: E731
-        k, rev = min(((i, r) for i in range(len(runs)) for r in (False, True)), key=lambda ir: d(pts[-1], runs[ir[0]][-1 if ir[1] else 0]))
-        nxt = runs.pop(k)
-        pts += (nxt[::-1] if rev else nxt)[1:]
-    return Polygon(pts).buffer(0)
+    return _poly([foot, (y0 + WG_TAB_LEAN_FOOT, z0), (lean(top[1]), top[1]), top])
 
 
 def _tab_poly(mount):
-    """Nose tab: the bay's ramp side with the weapon mount's boss (plus the WG_MOUNT_GAP clearance) taken out; films thinner than a TPU wall are
-    dropped by reconstruction (the surviving body keeps its own sharp tips)."""
-    from .mount import _mount_clip, _mount_profile
-    cut = _bay_poly().difference(_mount_profile(mount).intersection(_mount_clip()).buffer(WG_BOSS_GAP, join_style=2))
-    cut = cut.buffer(0)                                                                         # the mitred boss offset can leave a self-touching ring at the sweep ends
-    cut = cut.difference(_tab_lean(cut).buffer(0)).difference(_lug_poly().buffer(WG_MOUNT_GAP, ARC_N))   # the tab stands WG_MOUNT_GAP off the chassis lug wherever SA / SB put it
-    return cut.intersection(cut.buffer(-WG_TAB_FILM, join_style=2).buffer(WG_TAB_FILM + WG_MERGE_EPS, join_style=2)) if WG_TAB_FILM else cut
+    """Nose tab: the bay's ramp side with the weapon mount's boss (plus the WG_BOSS_GAP clearance) and the chassis lug (plus WG_MOUNT_GAP) taken
+    out: the mount's and the lug's own sketches, offset as true lines and arcs."""
+    from .mount import _boss_clip, mount_profile
+    from .tub2_lug import side_profile
+    b = _b()
+    boss = b.offset(mount_profile(mount) & _boss_clip(), WG_BOSS_GAP, kind=b.Kind.INTERSECTION)
+    tab = _bay_poly() - boss
+    lean = _tab_lean(tab) if tab.faces() else None
+    if lean is not None:
+        tab -= lean
+    lug = b.Face(side_profile().sketch_local.faces()[0].outer_wire())
+    return tab - b.offset(lug, WG_MOUNT_GAP)              # the tab stands WG_MOUNT_GAP off the chassis lug wherever SA / SB put it
 
 
 def _wedgelet_lh(mount):
     """The left wedgelet before the side-specific seats: nose block + ring step, skin, cheek with its fork bay, kidney and entry, nose tab."""
+    b = _b()
     xb, xr, xs, xc, xt, xe = _slabs()
     q, qz = _nose_polys()
     cap = _cap_cutter()
-    nose = _U(_S(_ext(q, "yz", xb, xs), cap), _ext(qz, "yz", xb, xs), _cyl(WG_BOSS_R, xb, xr, SB), _ring_cone(xr, xs))
+    nose = _U(_S(_ext_yz(q, xb, xs), cap), _ext_yz(qz, xb, xs), _cyl(WG_BOSS_R, xb, xr, SB), _ring_cone(xr, xs))
     nose = _floor_chamfer(nose, xs)
-    skin = _S(_ext(_skin_poly(), "yz", xs, xc), cap)
-    gusset = _I(_ext(qz, "yz", xs, xc), cap)                  # past the ring step the nose top stays above the cap arc until the arc leaves it
+    skin = _S(_ext_yz(_skin_poly(), xs, xc), cap)
+    gusset = _I(_ext_yz(qz, xs, xc), cap)                  # past the ring step the nose top stays above the cap arc until the arc leaves it
     cheek, tab = _cheek_poly(), _tab_poly(mount)
-    body = _U(nose, skin, gusset, _ext(cheek, "yz", xc, xt), _ext(tab, "yz", xt, xe) if not tab.is_empty else None)
+    body = _U(nose, skin, gusset, _ext_yz(cheek, xc, xt), _ext_yz(tab, xt, xe))
     body = _round_step(body, xs)
     kidney, entry = _kidney_entry(xc, xt)
-    bay = cheek.difference(_bay_poly().union(_circle(SA, WG_BOSS_R)))
+    bay = cheek - _bay_poly() - b.Pos(*SA) * b.Circle(WG_BOSS_R)
     clr = 0.5                                                 # fork sheet clearance each side
     f0, f1 = FK_X[-1][0] - clr, FK_X[-1][1] + clr
     bx0, bx1 = xb - clr, xe + clr
-    return _S(body, _ext(bay, "yz", f0, f1), _cyl(WG_BORES["sa"], bx0, bx1, SA), _cyl(WG_BORES["sb"], bx0, bx1, SB),
+    return _S(body, _ext_yz(bay, f0, f1), _cyl(WG_BORES["sa"], bx0, bx1, SA), _cyl(WG_BORES["sb"], bx0, bx1, SB),
               _cyl(WG_BORES["sb_head"], xr, bx1, SB), kidney, entry)
 
 
@@ -276,9 +263,10 @@ def wedgelet(s):
     if SIZE_DW > 0:
         sh = sh.moved(_b().Location((-SIZE_DW, 0, 0)))
     elif SIZE_DW < 0:   # a narrower one shortens them: the outer face moves in, the inner (against the tub lug) stays
-        sh = _S(_I(sh, _box(bb.min.X - SIZE_DW, 0, -1e3, 1e3, -1e3, 1e3)),   # and the front hub, which moves in with the wall, gets its envelope (belt groove + a gap) cleared
+        y_far, _, z_far, _ = WG_FAR
+        sh = _S(_I(sh, _box(bb.min.X - SIZE_DW, 0, *WG_FAR)),   # and the front hub, which moves in with the wall, gets its envelope (belt groove + a gap) cleared
                 _cyl(BELT_r + O_RING[1] / 2 + WG_BOSS_GAP, -FH_ORIGIN_X - FH_LEN, -FH_ORIGIN_X, SA),
-                _box(-BELT_X["centre"] - O_RING[1] / 2 - WG_BOSS_GAP, -BELT_X["centre"] + O_RING[1] / 2 + WG_BOSS_GAP, -1e3, SA[0], -1e3, SA[1]))   # and the belt's run back to the rear hub
+                _box(-BELT_X["centre"] - O_RING[1] / 2 - WG_BOSS_GAP, -BELT_X["centre"] + O_RING[1] / 2 + WG_BOSS_GAP, y_far, SA[0], z_far, SA[1]))   # and the belt's run back to the rear hub
     sh = sh if s < 0 else _mirror_x(sh)
     c = sum(FK_X[s]) / 2                                   # the slit (printable variant) is centred on the tine
     slit = [_I(_fork_slot(s), _box(c - WG_SLIT_W / 2, c + WG_SLIT_W / 2, *WG_FAR))] if WG_SLIT_W else []

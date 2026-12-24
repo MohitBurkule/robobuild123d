@@ -192,7 +192,7 @@ BOSS_SLOPE = top_line_slope()           # the boss line is parallel to the chass
 BOSS_NOSE_Y = SB[0] + BOSS_NOSE_DY
 BOSS_Z = MNT_TOP_Z + (BOSS_NOSE_Y - TAB["y0"]) * BOSS_SLOPE   # STEP 6.34 at the default SB
 NOSE_PAD_R = 4.1 if PRINTABLE else 0.0                        # local pad round the nose CSK: CSK cone radius (3.2) + a 0.9 mm printed wall (the STEP nose leaves 0.15 mm)
-BIG = 60.0                              # a box edge bigger than any part, for the wedgelet's 2D half-plane clip (_mount_clip)
+BIG = 60.0                              # a box edge bigger than any part, for the wedgelet's 2D half-plane clip (_boss_clip)
 MNT_RELIEF_R = 1.0 if PRINTABLE else 0.0                      # concave corner relief of the profile (tub deck fillet, mfg corner relief)
 MNT_CSK_CLEAR = 0.4 if PRINTABLE else 0.2   # extra cone diameter over the DIN 7991 head (dk 6.0): STEP cone d6.2; printable 0.4 floats the seated head so the notch bears a hit first
 def csk_seat_proud(d, fit, clear):
@@ -253,7 +253,7 @@ LEAD_DEV_R, LEAD_DEV_MAX_MM3 = 3.0, 520                        # reference_cad c
 
 
 def boss_line_z(y):
-    """Z of the boss's lower edge (the line from the notch top to the nose, see mount._mount_clip) at Y."""
+    """Z of the boss's lower edge (the line from the notch top to the nose, see mount._boss_clip) at Y."""
     return MNT_TOP_Z + (y - TAB["y0"]) * BOSS_SLOPE
 
 
