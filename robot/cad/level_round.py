@@ -142,9 +142,9 @@ def _no_slivers(runs, r):
         after = runs[k + 1] if k + 1 < len(runs) else None
         if mid or math.dist(a, b) > SLIVER:
             out.append(run)
-        elif after and after[3] <= r + JOIN:
+        elif after and (after[3] <= r + JOIN or math.dist(after[0], after[2]) < 4 * SLIVER):
             after[0] = a
-        elif out and (out[-1][3] <= r + JOIN or math.dist(a, b) < JOIN):
+        elif out and (out[-1][3] <= r + JOIN or math.dist(out[-1][0], a) < 4 * SLIVER or math.dist(a, b) < JOIN):
             out[-1][2] = b
         else:
             out.append(run)

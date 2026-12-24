@@ -40,7 +40,7 @@ def tower():
     foot = P.LID_Z + up
     ear = hull_yz([(y, z, P.EAR_R), *((y + dy, h, P.EAR_R) for dy in (back, ahead) for h in (foot, foot - P.EAR_R))], x0, x1)
     rear = P.REAR_Y + EPS
-    more = 1.5 * P.TOWER_STEP          # flat ground beside the ear for its round root
+    more = 1.7 * P.TOWER_STEP          # flat ground beside the ear for its round root
     ear += collar(x0, x1, y + back - P.EAR_R, y + ahead + P.EAR_R, P.LID_Z)
     return ear, span(x0 - more, C.well_x1, rear, y + ahead + P.EAR_R + P.TOWER_STEP, 0, P.LID_Z)
 

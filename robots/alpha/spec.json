@@ -874,7 +874,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    13.9,
+    13.7,
     32.5,
     9.2
    ],
@@ -891,7 +891,7 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    34.3,
+    34.1,
     40.4,
     5.45
    ],

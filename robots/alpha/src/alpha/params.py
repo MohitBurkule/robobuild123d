@@ -33,7 +33,7 @@ SWITCH = (13.5, 13.5)
 
 # ------------------------------------------------------------------------------------------------ works
 HORN_X1 = BAR_X[0] - 0.5
-CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(HORN_X1 - 1.75 - 22.7 / 2, 20.0, 13.0), battery=(13.9, 32.5), esc=(34.3, 40.4),
+CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(HORN_X1 - 1.75 - 22.7 / 2, 20.0, 13.0), battery=(13.7, 32.5), esc=(34.1, 40.4),
             hinge=HINGE, horn_r=17.0, horn_rest=-25.0, lift=22.0, wheel_d=26.0,
             screws=((42.0, 18.7), (-42.0, 18.7), (17.0, -14.8), (-17.0, -14.8)))
 LID_TOP = LID_Z + CORE.lid_t
@@ -78,7 +78,7 @@ BAR_FRONT, BAR_REAR = (8.0, -2.0, 4.0), (-6.4, -1.0, 2.5)     # the bar grips ro
 BAR_ROOT = 3.4
 
 # ------------------------------------------------------------------------------------------------ lid
-LID_FRONT, TONGUE = 29.0, (22.5, 39.0)      # front edge; tongue under the plate: half width, front edge
+LID_FRONT, TONGUE = 29.0, (23.0, 39.0)      # front edge; tongue under the plate: half width, front edge
 TAB = (37.2, 40.1, 36.0)          # small tongues under the plate's cut corners: from, to, front edge
 SHIELD = (14.0, 16.0)             # wall beside the slot that covers pack and leads: rear end, lower edge
 EAR_ROOT = 1.6                    # the lid clears the rounded root of an ear
