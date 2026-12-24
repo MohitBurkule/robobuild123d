@@ -236,8 +236,9 @@ def invert_weapon(ctx):
     if not bodies:
         return out
     top = max(float(b.aabb[1][2]) for b in bodies)
-    for p, wb, origin, axis in ph.weapons(ctx):
-        gap = top - float(wb.aabb[1][2])
+    for rot in rotor.spinners(ctx):
+        p = rot.part
+        gap = top - rot.high()
         ctx.metrics[f"weapon_inverted_gap_mm.{p.id}"] = gap
         if gap < TYRE_SQUASH_MM:
             out.append(fail("dynamics.invert_weapon", G, WARNING, "Weapon touches the floor upside down",
@@ -257,15 +258,20 @@ def blade_wobble(ctx, floor):
     clear of the floor and of every other part by delta + margin."""
     out = []
     F = ph.impact_n(ctx) * HIT_SIDE_FRACTION
-    for p, wb, origin, axis in ph.weapons(ctx):
+    blades = [(rot, b) for rot in rotor.spinners(ctx) for b in rot.blades()]
+    for rot, wb in blades:
+        p, origin, axis = rot.part, rot.origin, rot.axis
+        own = ph.part(ctx, wb)
+        material = own.material if own is not None else None
+        name = p.id if wb is rot.body else wb.id
         v = wb.mesh.vertices
         rad = ph.perp_radius(v, origin, axis)
         R = float(rad.max())
         ax = (v - origin) @ axis
         t = float(ax.max() - ax.min())  # blade thickness along the spin axis
-        mech = catalog.mech(p.material)
+        mech = catalog.mech(material)
         if mech is None or t <= 0 or R <= 0:
-            ctx.not_checked.append(f"Blade wobble of `{p.id}`: material modulus or geometry unknown")
+            ctx.not_checked.append(f"Blade wobble of `{name}`: material modulus or geometry unknown")
             continue
         E = mech[2] * 1e3  # N/mm^2
         hub = R * 0.25  # clamp radius ~ hub/spider (a quarter of the reach when not modelled)
@@ -275,20 +281,15 @@ def blade_wobble(ctx, floor):
         flex = F * L ** 3 / (3 * E * I)
         tilt = R * math.sin(math.radians(BEARING_TILT_DEG))
         delta = flex + tilt
-        ctx.metrics[f"weapon_wobble_mm.{p.id}"] = delta
+        ctx.metrics[f"weapon_wobble_mm.{p.id}"] = max(delta, ctx.metrics.get(f"weapon_wobble_mm.{p.id}", 0.0))
         # clearance along the spin axis: floor (when the axis is near vertical) and parts inside the swept radius
         gaps = []
         if abs(float(axis[2])) > 0.7:
             gaps.append(("floor", float(v[:, 2].min()) - floor))
         a0, a1 = float(ax.min()), float(ax.max())
-        from .archetype import rotor_set
-        try:
-            rotor = set(rotor_set(ctx.r.spec, p.id))
-        except Exception:  # noqa: BLE001
-            rotor = {p.id}
-        rotor |= {q.id for q in ctx.r.spec.parts if q.parent in rotor}  # bodies carried by the rotor spin with it
+        turning = rot.ids | {q.id for q in ctx.r.spec.parts if q.parent in rot.ids}  # bodies carried by the rotor spin with it
         for b in ctx.world.bodies:
-            if b is wb or b.id in rotor or b.is_wire or b.fastener or b.kind in SPINNING_KINDS or b.kind == "bearing":
+            if b is wb or b.id in turning or b.is_wire or b.fastener or b.kind in SPINNING_KINDS or b.kind == "bearing":
                 continue
             bv = b.mesh.vertices
             br = ph.perp_radius(bv, origin, axis)
@@ -308,11 +309,11 @@ def blade_wobble(ctx, floor):
             continue
         who, g = min(gaps, key=lambda q: q[1])
         need = delta + WOBBLE_MARGIN_MM
-        msg = (f"A {F:.0f} N out-of-plane hit bends `{p.id}` ({p.material}, {t:.1f} mm thick, ~{width:.0f} mm wide, {L:.0f} mm "
+        msg = (f"A {F:.0f} N out-of-plane hit bends `{name}` ({material}, {t:.1f} mm thick, ~{width:.0f} mm wide, {L:.0f} mm "
                f"free span) {flex:.2f} mm, and {BEARING_TILT_DEG} deg of shaft tilt adds {tilt:.2f} mm at the {R:.0f} mm tip: "
                f"the tip wobbles {delta:.2f} mm along the spin axis. Nearest thing along that axis: `{who}` at {g:.2f} mm.")
         if g < need:
-            out.append(fail("dynamics.blade_wobble", G, WARNING, "Blade can wobble into the robot or floor", msg).on(p.id, *([who] if who != "floor" else []))
+            out.append(fail("dynamics.blade_wobble", G, WARNING, "Blade can wobble into the robot or floor", msg).on(name, *([who] if who != "floor" else []))
                        .expect(f">= {need:.2f} mm", f"{g:.2f} mm")
                        .fix(f"Open the gap to `{who}` by {need - g:.2f} mm, or stiffen the blade (thicker / wider root / "
                             "smaller free span), or support the shaft both sides closer to the blade."))

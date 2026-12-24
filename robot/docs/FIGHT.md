@@ -20,7 +20,8 @@ What it does
   (furthest from them), orbits outside the danger reach to get there, then turns in. Spinner: spins up first, backs off
   when the weapon slows, re-engages. Lifter: fires only when the opponent's COM is over the plate and touching it;
   fires to self-right when upside down. Impatience timer: charges anyway after 4 s.
-- **Judging**: out of the arena loses, then stuck upside-down loses, then parts knocked off + weapon energy delivered.
+- **Judging**: out of the arena loses, then stuck upside-down (at the end, or counted out after 10 s) loses, then parts knocked off
+  + weapon energy delivered (only hits on the opponent, not on the floor or a wall).
 - Output: JSON with events (hit J, fire, break N), peak tilt/lift per robot, weld peaks, which spec fields were guessed.
 
 Real-world effects modelled

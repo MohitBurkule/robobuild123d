@@ -1,8 +1,9 @@
 """Flippant's own parts: tub with printed lip, lid, front panel, bar with hoops."""
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Post, ServoSeat, Shell, Stop
 from robot.cad.parts_lib import BlindBore, both, catalog_size, extrude_z, hull_yz, one, rect, rod_x, rod_z, side_profile, span
-from robot.cad.rounding import closed_mesh, combined, ease_many, soften_plan
+from robot.cad.rounding import at_mid, closed_mesh, combined, ease_many, soften_plan
 from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH, side_collar
 
 from robot.servo_lifter_spec import SWITCH_ID
@@ -12,12 +13,38 @@ from . import params as P
 C = P.CORE
 
 
+# ------------------------------------------------------------------------------------------------ chassis
+def _tray(name, pack, at, up):
+    """Two bars that carry the foam under a box, and stops on its four sides, two on each long one."""
+    body, half, play = pack.at(*at, C.deck + C.pad), P.STOP_L / 2, C.snug
+    off, bar = (body.size[1] / 2 + play) / 2, (body.size[0] / 2 + play) / 2
+    stops = [Stop(end, half, C.rib, up, play, s * off) for end in (1, -1) for s in (1, -1)] + [Stop(end, half, C.rib, up, play, axis=1) for end in (1, -1)]
+    return Cradle(name, body, tuple((at[0] + s * bar - P.BAR_T / 2, at[0] + s * bar + P.BAR_T / 2) for s in (1, -1)), gap=play, under=TOUCH, stops=tuple(stops))
+
+
+def _motor():
+    (xs, t), m = P.SADDLES, P.MOTOR
+    return MotorSeat("motor", m, C.motor_x, 0.0, C.axle_z, tuple((x, x + t) for x in xs), C.wall, C.snug, TOUCH, Stop.behind(m, C.wall, P.CHEEK_UP, C.fit),
+                     slot_gap=P.SLOT_GAP, grip=m.height / 2 + P.CHEEK_UP, under=C.snug, way=0.0)
+
+
+def _rails():
+    """Beside the wheel wells the side walls are solid: under the hinge ears and under the panel's screws."""
+    x1 = P.HALF_W
+    right = (x1 - P.EAR_T, x1, C.well_r + EPS, P.RAIL_Y + EPS), (x1 - P.RAIL_W, x1, P.RAIL_Y, P.BODY_Y)
+    return right + tuple((-b, -a, y0, y1) for a, b, y0, y1 in right)
+
+
+CHASSIS = Chassis(
+    Shell(P.PLAN, C.wall, C.belly, C.deck, P.LID_Z, tuple(Post(x, y, C.boss_r) for x, y in C.screws), _rails(), corner_r=0, notch_r=0),
+    Lid(Plan.rect(P.HALF_W, P.REAR_Y, P.LID_FRONT), P.LID_Z, P.LID_TOP),
+    motors=(_motor(),),
+    bays=(_tray("battery", P.BATTERY, C.battery, P.PACK_UP), _tray("board", P.BOARD, C.esc, P.BOARD_UP),
+          ServoSeat("servo", P.SERVO, C.servo_at, (C.wall, C.wall), C.servo_size[1], C.snug, TOUCH, C.wall)),
+)
+
+
 # ------------------------------------------------------------------------------------------------ tub
-def outline(inset=0.0):
-    x = P.HALF_W - inset
-    return [(x, P.REAR_Y + inset), (x, P.BODY_Y - inset)]
-
-
 def under(v):
     """Side view (y, z) of everything below lid and panel, v out of their top faces."""
     top = P.LID_TOP + v
@@ -44,13 +71,6 @@ def ear():
     return ear + side_collar(front, P.under_panel(front), 1, x0, x1, slope=P.TAN)
 
 
-def bosses():
-    (x, y), _, (xr, yr), _ = C.screws
-    w, top = P.BOSS_WEB, P.LID_Z
-    out = C.boss(x, y) + span(x, C.well_x1 - EPS, y - w, y + w, 0, top)
-    return out + C.boss(xr, yr) + span(xr - w, xr + w, P.REAR_Y + EPS, yr, 0, top)
-
-
 def lip():
     """Printed lip ahead of the panel, with a solid root."""
     tip = (P.LIP_Y, P.LIP_Z)
@@ -68,16 +88,34 @@ def skirt():
     return one(span(-x, x, P.LIP_Y - P.LIP_FLAT + OVER, y, z - t, z))
 
 
+def outside():
+    """Floor, wheel guards and the side walls, which stand up to the panel."""
+    x1, r = P.HALF_W, C.well_r
+    body = span(-x1, x1, P.REAR_Y, P.BODY_Y, C.belly, P.LID_Z) + both(span(x1 - C.wall, x1, P.REAR_Y, P.BODY_Y, C.belly, P.LID_TOP + OVER))
+    return body - both(span(C.well_x1, x1 - C.wall, -r, r, 0, FAR))
+
+
+def post_corners():
+    """What rounding takes off the free corner of the two front screw posts."""
+    r, (x, y) = P.POST_R, (c - C.boss_r for c in C.screws[0])
+    return both(span(x - TOUCH, x + r, y - TOUCH, y + r, C.deck, P.LID_Z + OVER) - rod_z(r, 0, FAR, x + r, y + r))
+
+
+def shaped(body):
+    """The slope of the panel, the ears and the lip, with round inside corners."""
+    body = C.level_rounded(one(body - post_corners()))
+    for solids, cut in ((sky(), True), ([both(ear()), lip()], False)):
+        for solid in (part for shape in solids for part in shape.solids()):
+            body = combined(body, solid, cut=cut)
+    return C.rounded(body, at_mid(lambda p: abs(p.X) > P.HALF_W - P.EAR_T and P.PROUD_Y - OVER < p.Y < P.BODY_Y and p.Z > C.deck + C.blend))
+
+
 def tub():
     x1 = P.HALF_W
-    right = bosses() + span(x1 - C.wall, x1, P.REAR_Y, P.BODY_Y, 0, P.LID_TOP + OVER)
-    right += span(x1 - P.EAR_T, x1, C.well_r + EPS, P.RAIL_Y + EPS, 0, P.LID_Z)
-    right += span(x1 - P.RAIL_W, x1, P.RAIL_Y, P.BODY_Y, 0, P.LID_Z)
     bores = rod_x(P.PIN_D / 2 - P.PRESS, x1 - P.EAR_T - OVER, x1 + OVER, *P.HINGE)
     for s in P.PANEL_SCREWS:
         bores += BlindBore(INSERT_R, C.screw_l - P.PANEL_T + EPS, EPS).at((P.SCREW_X, *P.on_panel(s, -P.PANEL_T)), (0, -P.SIN, -P.COS))
-    return C.tub(outline, extra=[both(right)], above=sky(), below=[both(ear()), lip()], cuts=[both(bores)],
-                 corners=lambda p: abs(p.X) > P.HALF_W - P.EAR_T and P.PROUD_Y - OVER < p.Y < P.BODY_Y and p.Z > C.deck + C.blend)
+    return CHASSIS.tub(cuts=[*both(bores).solids(), *(C.bore(*at) for at in C.screws)], block=outside(), finish=shaped)
 
 
 # ------------------------------------------------------------------------------------------------ lid and panel
@@ -90,31 +128,27 @@ def ear_notch(face, reach, y_of=lambda y: y):
     return face
 
 
-def lid():
-    f, x1 = P.FIT, P.HALF_W
-    inner, y = C.well_x1 - f, C.well_r
-    face = rect(-x1, x1, P.REAR_Y, P.LID_FRONT)
-    for s in (1, -1):
-        face -= rect(s * inner, s * FAR, -FAR, y)
+def lid_openings():
+    """Seen from above: what the plate leaves out for the wheels, the ears, the lever and the windows."""
+    out, y = bd.Sketch(), C.well_r
+    whole = rect(-FAR, FAR, -FAR, FAR)
     for s in (1, -1):             # no narrow tongue between wheel and ear
-        face -= rect(s * (P.HALF_W - P.EAR_T - P.EAR_GAP), s * FAR, y - OVER, P.HINGE[0])
-    face = ear_notch(face, P.EAR_ROOT) - rect(*P.SLOT_X, P.SLOT_Y[0], FAR)
-    for hole in P.WINDOWS:
-        face -= rect(*hole)
-    body = extrude_z(soften_plan(face, P.BLEND), P.LID_Z, P.LID_TOP)
-    for rib in C.holders(P.LID_Z + EPS, pack_y=P.PACK_RIB_Y):
-        body += rib
-    x, y = P.SWITCH
-    for s in (1, -1):
-        body += rod_z(P.SW_POST, P.LID_TOP - P.SW_POST_L, P.LID_Z + EPS, x + s * P.SW_HOLE, y)
-    body = C.lid_rounded(body, P.LID_TOP)
+        out += rect(s * (C.well_x1 - P.FIT), s * FAR, -FAR, y) + rect(s * (P.HALF_W - P.EAR_T - P.EAR_GAP), s * FAR, y - OVER, P.HINGE[0])
+    return out + (whole - ear_notch(whole, P.EAR_ROOT)) + [rect(*P.SLOT_X, P.SLOT_Y[0], FAR), *(rect(*hole) for hole in P.WINDOWS)]
+
+
+def lid():
+    (x, y), sides = P.SWITCH, (1, -1)
+    ribs = C.holders(P.LID_Z + EPS, pack_y=P.PACK_RIB_Y)
+    posts = [rod_z(P.SW_POST, P.LID_TOP - P.SW_POST_L, P.LID_Z + EPS, x + s * P.SW_HOLE, y) for s in sides]
     window = bd.Pos(x, y, 0) * bd.Box(*P.SW_WINDOW, FAR)
-    body -= bd.fillet(window.edges().filter_by(bd.Axis.Z), P.BLEND)
-    for s in (1, -1):
-        body -= rod_z(P.TAP_R, 0, FAR, x + s * P.SW_HOLE, y)
-    for sx, sy in C.screws:
-        body -= rod_z(M2_CLEAR / 2, 0, FAR, sx, sy)
-    return one(body)
+    holes = [bd.fillet(window.edges().filter_by(bd.Axis.Z), P.BLEND), *(rod_z(P.TAP_R, 0, FAR, x + s * P.SW_HOLE, y) for s in sides)]
+
+    def trimmed(body):
+        flat = soften_plan(CHASSIS.lid_plate.plan.sketch() - lid_openings(), P.BLEND)
+        plate = body & extrude_z(flat, P.LID_Z, FAR)
+        return C.lid_rounded(one(plate + ribs + posts), P.LID_TOP)
+    return CHASSIS.lid(cuts=[*holes, *(rod_z(M2_CLEAR / 2, 0, FAR, sx, sy) for sx, sy in C.screws)], finish=trimmed)
 
 
 def window():

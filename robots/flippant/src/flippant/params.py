@@ -5,6 +5,7 @@ lip and the screws of both sides, about 4 px off on 1600). The works (drive, ser
 """
 import math
 
+from robot.cad.chassis import Gearmotor, Pack, Plan, Servo
 from robot.cad.servo_lifter import FAR, TOUCH, Core
 
 # ------------------------------------------------------------------------------------------------ masters
@@ -41,6 +42,8 @@ CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(-6.9, 23.5, 9.2), 
             screws=((34.2, 13.9), (-34.2, 13.9), (12.0, -13.0), (-12.0, -13.0)))
 LID_TOP = LID_Z + CORE.lid_t
 FIT, RUN, WALL, BLEND = CORE.fit, CORE.run, CORE.wall, CORE.blend
+MOTOR, SERVO = Gearmotor.of(CORE.motor_id, lying=False), Servo.of(CORE.servo_id, CORE.servo_rot)      # bought parts: the tub follows them
+BATTERY, BOARD = Pack.of(CORE.battery_id, 90), Pack.of(CORE.esc_id, 90)
 SWITCH = (21.4, 9.5)              # PHOTO: long side across the robot
 
 VIA = {                           # runs of the wires clear of horn and lever: behind the servo, under the lid
@@ -67,10 +70,17 @@ def under_panel(y):
 
 LIP_BACK = on_panel(PANEL_L + FIT)[0]
 BODY_Y = LIP_BACK - 1.0            # front end of the walls, inside the lip's root
+PLAN = Plan.tee(CORE.well_x1, HALF_W, REAR_Y, CORE.well_r, BODY_Y, 0, 0, 0)     # the tub without its wheel wells
 PANEL_R = 2.4                     # lower corners of the panel, clear of the rounded corners beside the lip
 BEVEL = 1.1                       # lower side edges of the panel clear the rounded corner of the rails
 TOE_L = 5.0                       # solid behind the lip's root
 LID_FRONT = PANEL_Y - 0.6
+CHEEK_UP = 2.0                    # cheeks and stop of a gearmotor over its shaft axis
+SADDLES = (CORE.motor_x - 5.0, CORE.well_x0 - 5.0), 1.6      # x of the stands under a gearmotor, their thickness
+SLOT_GAP = 0.4                    # round the collar of its shaft
+STOP_L, BAR_T = 6.0, 1.6          # stops round pack and board; bars under their foam
+POST_R = 2.4                      # free corner of the front screw posts, clear of the root of the switch's post under the lid
+PACK_UP, BOARD_UP = 3.0, 1.6      # stops over the underside of pack and board
 
 # ------------------------------------------------------------------------------------------------ hinge
 PIN_D = 3.0

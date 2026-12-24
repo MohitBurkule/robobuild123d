@@ -76,10 +76,10 @@ def _saw_parts():
 
 def _electronics():
     return [
-        _bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, [0, -90, 0], retained="pocket"),
-        _bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, [90, 0, 0], retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 0], retained="pocket"),
-        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, -90, 90], retained="pocket"),
+        _bought("servo", "servo", P.SERVO_ID, P.SERVO_AT, [0, -90, 0], retained="pocket"),
+        _bought("battery", "battery", P.BATTERY_ID, P.BATTERY_AT, [90, 0, 0], retained="pocket"),
+        _bought("rx", "esc", P.RECEIVER_ID, P.RX_AT, [90, 0, 0], retained="pocket"),
+        _bought("wesc", "esc", P.WEAPON_ESC_ID, P.ESC_AT, [0, -90, 90], retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 0], retained="screws", tool_free=True, marked=True, label="POWER ON/OFF",
                 off_dir=[-1, 0, 0], exposed=True, exposed_reason="the lever stands on the deck under the driver's finger, as on the real robot"),
     ]
@@ -93,7 +93,7 @@ def _side_parts(s, v):
         _made(f"fork_{s}", "fork", "titanium", "laser", "#5f7f70", "Hinged ground fork, stands on edge",
               joint=revolute([v * P.MOUNT_X, P.HINGE_Y, P.HINGE_Z], low=-P.FORK_DROOP, high=P.FORK_LIFT, pivot_as=list)),
         _printed(f"fin_{s}", "armor", "nylon", P.ORANGE, "Orange flared outer arm", "+z"),
-        _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180], retained="pocket"),
+        _bought(f"motor_{s}", "motor", P.MOTOR_ID, [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180], retained="pocket"),
         _bought(f"wheel_{s}", "wheel", "wheel_20x8", [v * P.WHEEL_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180]),
     ]
 

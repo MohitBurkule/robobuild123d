@@ -1,6 +1,6 @@
 # Limpet XXT
 
-**UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --tier full`: 0 blockers, mass 127.9 g
+**UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --tier full`: 0 blockers, mass 128.1 g
 against the 150 g limit; warnings remain, mainly catalog mass estimates). Renders in `renders/` are verifier-generated.
 
 A 150 g AWS antweight front-hinged flipper, a small replica of Team 13's Robot Wars heavyweight *Limpet*: a four-wheeled,
@@ -13,7 +13,8 @@ channel from above while leaving the weapon's swept corridor open.
 
 - Design, masses, risks: [BRIEF.md](BRIEF.md)
 - Masters and relations: `src/limpet_xxt/params.py`
-- Parts: `src/limpet_xxt/parts.py` (tub, side plates, lid, flipper, hinge block, horn); `assembly.py` (`build(part)`)
-- Entry: `src/build_limpet_xxt.py` (referenced by `spec.json`)
-- Reused: `robot.cad.holes`, `robot.cad.bay`, `robot.cad.fastener_catalog`, `robot.catalog`, `robot.profile`
+- Tub and lid: `src/limpet_xxt/chassis.py`, on the shared generator `robot.cad.chassis`
+- Other parts: `src/limpet_xxt/parts.py` (side plates, flipper, hinge block, horn, pins, wheels)
+- Entry: `src/build_limpet_xxt.py` (`build(part)`, referenced by `spec.json`)
+- Reused: `robot.cad.chassis`, `robot.cad.rounding`, `robot.cad.bay`, `robot.cad.fastener_catalog`, `robot.catalog`, `robot.profile`
 - History and photo sources: [REFERENCE.md](REFERENCE.md)

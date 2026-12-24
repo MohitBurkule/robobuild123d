@@ -1,17 +1,40 @@
 """Solids of P.S.T.F.U., every dimension from params."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Lid, Plan, Post, Press, Rails, Shell
 from robot.cad.fastener_catalog import head
 from robot.cad.four_wheel import FAR, by_screws, cut_holes, lever_slot
-from robot.cad.parts_lib import both, one, rect, rod_y, rod_z, span
+from robot.cad.parts_lib import both, one, rect, rod_y, span
 from robot.cad.rounding import round_notches, soften, watertight
 
 from . import params as P
 from .fasteners import screws
 
 D, W = P.DRIVE, P.WEDGE
+
+
+def _side_posts():
+    """(x0, x1, y0, y1) of the solid blocks round the side screws, each from the bay wall to the seat of the motor beside it."""
+    r = P.POST_R
+    (fx, fy), (bx, by) = P.SIDE_SCREWS[:2]
+    front, back = (y + k * (P.MOT.half_y + P.SNUG + P.RIB / 2) for y, k in zip(P.AXLES, (-1, 1)))
+    right = ((fx - r, P.BODY_X, fy - r, front), (bx - r, P.BODY_X, back, by + r))
+    return right + tuple((-x1, -x0, y0, y1) for x0, x1, y0, y1 in right)
+
+
+HELD = (("battery", P.BAT_BOX), ("radio", P.ESC_BOX))
+CHASSIS = Chassis(                         # the box between the wheels; the solid nose ahead of it is the robot's own
+    Shell(Plan.rect(P.BODY_X, P.REAR, P.NOSE_IN_Y + P.WALL), P.WALL, P.BOTTOM, P.FLOOR_Z, P.LID_Z, (Post(*P.REAR_SCREW, P.POST_R),), _side_posts(),
+          corner_r=0.0, notch_r=0.0),
+    Lid(Plan.rect(P.BODY_X, P.REAR, -P.GAP - P.DECK_T), P.LID_Z, P.COVER_TOP),
+    motors=tuple(replace(m, way=0.0) for m in D.seats()),        # the round foot of the walls reaches into the play of the motors
+    bays=tuple(Rails(n, b, P.RIB, P.FENCE_H, P.SNUG, lap="ring") for n, b in HELD),
+    presses=tuple(Press(n, b, P.RIB, b.size[1] / 2, P.SNUG) for n, b in HELD),
+)
 
 
 def bridge():
@@ -31,21 +54,10 @@ def bridge():
     return rail + (web - room - mouth)
 
 
-def posts(base):
-    """Screw posts, each run into the wall beside it."""
-    r = P.POST_R
-    (fx, fy), (bx, by) = P.SIDE_SCREWS[:2]
-    front, back = (y + k * (P.MOTOR.half_y + P.SNUG + P.RIB / 2) for y, k in zip(P.AXLES, (-1, 1)))
-    out = [both(span(x - r, P.BODY_X, y, wall, base, P.LID_Z)) for x, y, wall in ((fx, fy - r, front), (bx, by + r, back))]
-    x, y = P.REAR_SCREW
-    out.append(rod_z(r, base, P.LID_Z, x, y))
-    return out
-
-
 def switch_pads(base):
     """Pads under the ears of the switch, from the battery fence, the left one up to the wall of the front motor."""
     a, c = P.SWITCH.pad
-    rear, front = P.BAT_AT[1] + P.BAT[1] / 2 + P.RIB, P.AXLES[0] - P.MOTOR.half_y - P.SNUG - P.RIB / 2
+    rear, front = P.BAT_BOX.hi[1] + P.RIB, P.AXLES[0] - P.MOT.half_y - P.SNUG - P.RIB / 2
     top = P.FLOOR_Z + P.SW_PAD_H
     return [span(P.SW_X - c, P.SW_X - a, rear, front, base, top), span(P.SW_X + a, P.SW_X + c, rear, P.SW_Y + P.SWITCH.pad_w / 2, base, top)]
 
@@ -56,36 +68,26 @@ def near_screws():
     return lambda e: near(e) and not D.in_seat(e @ 0.5) and abs(abs((e @ 0.5).X) - P.BODY_X) > P.SNUG
 
 
+def lead_gaps():
+    """Cutters: the rear wall of each fence is open for the leads."""
+    return [span(b.center[0] - w / 2, b.center[0] + w / 2, b.lo[1] - P.SNUG - P.RIB, b.lo[1], P.FLOOR_Z, P.LID_Z)
+            for b, w in ((P.BAT_BOX, P.BAT_LEADS), (P.ESC_BOX, P.ESC_LEADS))]
+
+
 def tub():
-    below = span(-FAR, FAR, -FAR, FAR, -FAR, P.LID_Z)
-    shape = W.nose(P.REAR, P.BOTTOM, P.BODY_X, toe=P.TOE) & below
-    s = shape - D.bay(P.NOSE_IN_Y, P.FLOOR_R, P.CORNER_REAR)
-    base = P.FLOOR_Z - P.BITE
-    ribs = [*D.cradles(base), *posts(base), *switch_pads(base),
-            D.fence(P.BAT_AT, P.BAT, base, P.FLOOR_Z + P.FENCE_H, "-y"), D.fence(P.ESC_AT, P.ESC_SIZE, base, P.FLOOR_Z + P.FENCE_H, "-y", P.ESC_SIZE[0])]
-    for r in ribs:
-        s += r & shape
-    for c in D.axle_slots(FAR):
-        s -= c
-    s += both(bridge())
-    s = soften(s, P.POST_FIL, near_screws(), checks=(watertight,), refind=True)
-    s -= lever_slot(P.SWITCH, P.SW_X, P.SW_Y, P.BOTTOM - 1, P.FLOOR_Z + P.SW_PAD_H, P.CORNER, turn=0)
+    shape = W.nose(P.REAR, P.BOTTOM, P.BODY_X, toe=P.TOE) & span(-FAR, FAR, -FAR, FAR, -FAR, P.LID_Z)
+    slot = lever_slot(P.SWITCH, P.SW_X, P.SW_Y, P.BOTTOM - 1, P.FLOOR_Z + P.SW_PAD_H, P.CORNER, turn=0)
+    s = CHASSIS.tub([*switch_pads(P.FLOOR_Z - P.BITE), both(bridge())], [slot], shape, D.bay(P.NOSE_IN_Y, P.FLOOR_R, P.CORNER_REAR),
+                    finish=lambda b: soften(b - lead_gaps(), P.POST_FIL, near_screws(), checks=(watertight,), refind=True))
     return one(cut_holes(s, "tub", screws(), host="tub"))
 
 
 def cover():
     """Black cover of the box: closes the bay under the openings of the deck and holds motors, pack and radio down."""
-    s = span(-P.BODY_X, P.BODY_X, P.REAR, -P.GAP - P.DECK_T, P.LID_Z, P.COVER_TOP)
     root = P.LID_Z + P.BITE
-    for r in D.hold_downs(root):
-        s += r
-    for (x, y), size, low in ((P.BAT_AT, P.BAT, P.BAT_Z), (P.ESC_AT, P.ESC_SIZE, P.ESC_Z)):
-        for k in (-1, 1):
-            u = x + k * size[0] / 4
-            s += span(u - P.RIB / 2, u + P.RIB / 2, y - size[1] / 4, y + size[1] / 4, low + size[2] / 2 + P.SNUG, root)
-    x, y = P.ESC_AT[0], P.ESC_AT[1] - P.ESC_SIZE[1] / 2 - P.SNUG
-    s += span(x - P.ESC_STOP_X, x + P.ESC_STOP_X, y - P.RIB, y, P.ESC_Z, root)
-    return one(cut_holes(s, "cover", screws()))
+    x, y = P.ESC_BOX.center[0], P.ESC_BOX.lo[1] - P.SNUG         # stop behind the radio, its fence is open there for the leads
+    stop = span(x - P.ESC_STOP_X, x + P.ESC_STOP_X, y - P.RIB, y, P.ESC_BOX.center[2], root)
+    return one(cut_holes(CHASSIS.lid([*D.hold_downs(root), stop]), "cover", screws()))
 
 
 def deck():

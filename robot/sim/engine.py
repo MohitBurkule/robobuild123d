@@ -12,7 +12,7 @@ import math
 import mujoco
 import numpy as np
 
-from .model import CHASSIS, RobotModel
+from .model import CHASSIS, RobotModel, solid_verts
 from .scene import Placement, Scene
 
 WHEEL_KV = 0.01  # N m per rad/s: servo stiffness of the wheel velocity actuator
@@ -100,7 +100,7 @@ class Sim:
             if g.name != CHASSIS:
                 ax = g.axis
                 b.add_joint(name=pre + g.name + "_hinge", type=mujoco.mjtJoint.mjJNT_HINGE, pos=list(g.pivot), axis=list(ax),
-                            damping=1e-5, armature=ARMATURE)
+                            damping=1e-5, armature=ARMATURE_WEAPON if g.kind == "weapon" else ARMATURE)
                 kv = WEAPON_KV if g.kind == "weapon" else WHEEL_KV
                 a = self.spec.add_actuator(name=pre + g.name + "_motor", target=pre + g.name + "_hinge",
                                            trntype=mujoco.mjtTrn.mjTRN_JOINT)
@@ -121,7 +121,7 @@ class Sim:
     def _add_part_geom(self, body, pre, g, p, i):
         mname = f"{pre}{p.id}_mesh"
         try:
-            self.spec.add_mesh(name=mname, uservert=p.verts.reshape(-1).tolist())
+            self.spec.add_mesh(name=mname, uservert=solid_verts(p.verts).reshape(-1).tolist())
             fr = 1.2 if p.kind in ("wheel", "tyre") else 0.4
             body.add_geom(name=f"{pre}{p.id}_g{i}", type=mujoco.mjtGeom.mjGEOM_MESH, meshname=mname, mass=0.0,
                           friction=[fr, 0.005, 0.0001], rgba=_rgba(p.kind))
@@ -155,8 +155,7 @@ class Sim:
         return self
 
     def spin_weapon(self, robot, omega):
-        g = self.robots[robot].weapon
-        if g is not None:
+        for g in self.robots[robot].weapons:
             self.d.ctrl[self._act(robot, g.name)] = omega
         return self
 

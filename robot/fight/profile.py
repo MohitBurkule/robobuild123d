@@ -42,6 +42,7 @@ class Profile:
     weapon_omega: float = 0.0
     weapon_torque: float = 0.12
     lifter: dict | None = None
+    spinners: list = field(default_factory=list)  # names of the groups that spin (empty: built without a model)
     danger: list = field(default_factory=list)  # [(center rad, half width rad, reach m)] robot frame, 0 = forward
     breakable: dict = field(default_factory=dict)  # part id -> break force N
     can_run_inverted: bool = False
@@ -52,6 +53,10 @@ class Profile:
     @property
     def heading0(self) -> float:
         return math.atan2(self.forward[1], self.forward[0])
+
+    def lifts(self, group: str) -> bool:
+        """The lifter servo moves this group."""
+        return self.lifter is not None and group in (self.lifter.get("group"), *self.lifter.get("others", []))
 
 
 def _fastener_limits(spec):
@@ -96,20 +101,26 @@ def _servo_and_range(spec, lf):
             lf.setdefault("down_rad", df)
             lf.setdefault("up_rad", up)
 
-def _weapon_by_joint(spec, model):
-    """For a robot_type that is neither spinner nor lifter ('other', 'wedge', ...) that still has a weapon-kind moving part:
-    a joint that turns a full revolution is a spinner, a limited stroke is a lifter/flipper arm."""
-    if model is None:
-        return None
-    ws = [g for g in model.groups if g.kind == "weapon" and g.pivot is not None]
-    if not ws:
-        return None
-    g = max(ws, key=lambda x: x.mass)
+
+def _role(spec, g):
+    """"spinner" or "lifter": how the moving weapon group `g` is driven. The joint decides (a full turn spins, a limited stroke
+    lifts); the robot type and the weapon's declared kind settle what the joint leaves open."""
+    from ..checks.arm_sweep import FULL_TURN_DEG, is_arm
+    from ..checks.rotor import spins
+
+    ids = {p.id for p in g.parts}
+    kinds = [p.weapon for p in spec.parts if p.id in ids and p.weapon is not None]
+    arm, spin = any(map(is_arm, kinds)), any(map(spins, kinds))
     hp = next((p for p in spec.parts if p.joint is not None and (p.id == g.name or p.rotates_with == g.name)), None)
-    if hp is None or getattr(hp.joint, "kind", "revolute") != "revolute":
-        return None
-    span = float(getattr(hp.joint, "max", 0) or 0) - float(getattr(hp.joint, "min", 0) or 0)
-    return "spinner" if span >= 359.0 else "lifter"
+    lo, hi = (getattr(hp.joint, "min", None), getattr(hp.joint, "max", None)) if hp is not None else (None, None)
+    full = None if lo is None or hi is None else float(hi) - float(lo) >= FULL_TURN_DEG
+    if spec.robot_type in SPINNER_TYPES:
+        return "lifter" if arm and not spin and full is False else "spinner"
+    if spec.robot_type in LIFTER_TYPES:
+        return "spinner" if spin and not arm and full is not False else "lifter"
+    if full is None:
+        return "lifter" if arm and not spin else "spinner"
+    return "spinner" if full else "lifter"
 
 
 def build(spec, model=None) -> Profile:
@@ -123,20 +134,24 @@ def build(spec, model=None) -> Profile:
         return v
 
     rt = spec.robot_type
-    by_joint = _weapon_by_joint(spec, model) if rt not in SPINNER_TYPES and rt not in LIFTER_TYPES else None
+    moving = [g for g in (model.groups if model is not None else []) if g.pivot is not None and g.kind != "wheel"]
+    roles = {g.name: _role(spec, g) for g in moving if g.kind == "weapon"}
+    main = max((g for g in moving if g.name in roles), key=lambda g: g.mass, default=None)
+    by_joint = roles[main.name] if main is not None and rt not in SPINNER_TYPES and rt not in LIFTER_TYPES else None
     fwd = np.asarray(get("forward", [0.0, 1.0]), float)
     fwd = fwd / (np.linalg.norm(fwd) or 1.0)
     strategy = get("strategy", "spinner" if rt in SPINNER_TYPES or by_joint == "spinner" else "lifter" if rt in LIFTER_TYPES or by_joint == "lifter" else "pusher")
     drive = get("drive", {})
     p = Profile(spec.name or "robot", rt, fwd, strategy, float(drive.get("max_rad_s", 230.0)),
                 float(drive.get("torque_Nm", 0.05)), can_run_inverted=bool(spec.can_run_inverted))
-    if rt in SPINNER_TYPES or by_joint == "spinner":
+    p.spinners = [n for n, role in roles.items() if role == "spinner"]
+    if rt in SPINNER_TYPES or p.spinners:
         w = get("weapon", {})
         p.weapon_omega = float(w.get("rpm", 15000.0)) * 2 * math.pi / 60 * float(w.get("spin", 1))
         p.weapon_torque = float(w.get("torque_Nm", 0.12))
-    if rt in LIFTER_TYPES or by_joint == "lifter":
+    if rt in LIFTER_TYPES or "lifter" in roles.values():
         lf = dict(get("lifter", {}))
-        mv = [g for g in (model.groups if model is not None else []) if g.pivot is not None and g.kind != "wheel"]
+        mv = [g for g in moving if g.name not in p.spinners]
         cand = [g for g in mv if g.kind == "weapon"] or mv  # the lifting surface is the part marked weapon, else any mover
         if cand and lf.get("group") not in [g.name for g in mv]:  # declared/default name names no moving group: take the mover
             lf["group"] = max(cand, key=lambda g: g.mass).name
@@ -148,7 +163,10 @@ def build(spec, model=None) -> Profile:
         lf.setdefault("down_rad", 0.0)
         lf.setdefault("torque_Nm", 0.25)
         lf.setdefault("lock", [])
-        p.lifter = lf
+        if model is None or cand:
+            p.lifter = lf
+        else:  # nothing on it can move: it has no lifter to right itself with
+            dflt.append("lifter.group")
     dz = get("danger", None)
     if dz is None:
         half = {"spinner": 70, "lifter": 40, "pusher": 30}.get(strategy, 40)

@@ -107,6 +107,7 @@ def run(ctx):
                       and rp.cat.props.get("cells") is not None), None)
     cells = float(cells if cells is not None else 2.0)
     weapon_current, counted = 0.0, set()
+    stored = set()  # rotors whose energy is in `spinups`: two weapon parts on one rotor are spun up once
     actuator_current = 0.0  # servos driving hinged weapons (gearmotors are counted with the drive motors below)
     spinups = []  # (part id, stored energy J at fighting speed, typical current A) per weapon, for the runtime estimate
     missing_current = []  # motors whose current draw is unknown: the peak is then a lower bound, never a pass
@@ -184,7 +185,9 @@ def run(ctx):
         if energy > ctx.metrics.get("weapon_energy_j", 0.0):      # with two weapons the numbers are the stronger one's
             ctx.metrics.update(weapon_energy_j=energy, weapon_inertia_kgm2=iner, weapon_rpm=rpm, weapon_orientation=orientation,
                                weapon_main=pid)
-        spinups.append((pid, energy, motor.cat.props.get("typ_current_a", mc) if first else 0.0))
+        turning = frozenset(rot.ids)
+        spinups.append((pid, 0.0 if turning in stored else energy, motor.cat.props.get("typ_current_a", mc) if first else 0.0))
+        stored.add(turning)
         if energy < 3.0:
             out.append(fail("power.weapon_energy", G, WARNING, "Weapon stores very little energy",
                             f"About {energy:.1f} J at 85% of no-load speed; competitive ant spinners store 10 to 50 J. It will bounce off armour.")
