@@ -136,7 +136,7 @@ COVER_X, COVER_END = SLOT_X - CLEAR, BATTERY[0] / 2 - 0.1
 COVER_T = 1.2
 COVER_TAB_X, COVER_FIT = 13.4, 0.1
 COVER_LIP_Z = 11.0
-COVER_FACE_Y, COVER_FACE_Z, COVER_TOP_Y = 17.9, 12.0, 13.9      # front face: upright to COVER_FACE_Z, then back to the top edge
+COVER_FACE_Y, COVER_FACE_Z, COVER_TOP_Y = 19.0, 12.0, 13.9      # front face: upright to COVER_FACE_Z, then back to the top edge
 COVER_HOLLOW_Y1 = 13.0
 COVER_RIBS, COVER_RIB_T = (-4.0, 4.0), 1.2      # x of the ribs that hold the pack down
 

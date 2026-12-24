@@ -101,3 +101,6 @@
   (`derive()` recomputes what follows from the masters) and both robots use it.
 - The half hidden windows behind the teeth are sized for balance; the photos do not settle them. AWS 72 and 76 poses are in
   REFERENCE.json (`pose`).
+- The wire router keeps leads out of the padded box round the weapon, and the lowest tooth brings that box down to 8 mm above the floor.
+  The leads in front of the pack are therefore stacked low, with the thin signal lead beside the thick ones (`LEAD_Z`, `LEAD_DY`), in a
+  gap 0.4 mm wider than Verty Big Secret's. The cover's front lip hides them.

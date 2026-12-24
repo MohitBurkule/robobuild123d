@@ -38,6 +38,7 @@ V.LID_T = 1.4
 V.LEAD_GAP = 3.4                        # the smallest gap the leads pass; the sibling has room to spare
 V.LEAD_Z = dict(w_rx_wesc=2.7, w_bat_sw=4.6, w_sw_wesc=6.7, w_rx_r=9.1)    # one stack: these weapons stay clear above it
 V.LEAD_MID_Z, V.LEAD_DY = {}, {}
+V.COVER_FACE_Y = 17.9                   # further back: these weapons sweep wider
 V.WPN_Z = 39.3                          # weapon axle, solved from the motor screws in the AWS 74 and 76 photos
 TIP_R = 36.9                            # biggest radius of a weapon on the tall uprights
 V.PACK_STOP_Z = 1.7
