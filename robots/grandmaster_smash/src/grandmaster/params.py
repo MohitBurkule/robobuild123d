@@ -101,6 +101,7 @@ PLATE_Y0, PLATE_TOP = 0.8, 6.0              # root of the plate, let into a slot
 PLATE_SLOT = 0.15
 ROOT_C = 1.2                                # corner taken off the root, keeps the floor slot short
 ROOT_LIFT = 0.3                             # the root ends this far above the underside
+SLOT_R = 1.05                               # relief in the inner corners of the plate's slot
 LEAD_Z = 2.2                                # height of the lead hole in the bay front
 LEAD_Y, LEAD_R = 19.4, 1.9                  # hole that takes the three phase leads through the plate
 LUG_T = 4.2                                 # depth of the plate lug behind the plate

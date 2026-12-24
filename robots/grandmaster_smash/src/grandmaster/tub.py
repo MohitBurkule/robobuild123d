@@ -4,8 +4,6 @@ front lugs that carry forks and uprights, and the bay with the lug that carries 
 from functools import partial
 from math import copysign
 
-from build123d import Axis
-
 from robot.cad.chassis import Chassis, Clamp, Lid, MotorSeat, Pack, Plan, Post, Press, Rails, Shell
 from robot.cad.rounding import along, near, soften, somewhere
 from robot.shapes import box, one, pair, prism_z, rod_x, rod_y, rod_z, round_inside
@@ -69,11 +67,12 @@ def _rounded(body):
     return body
 
 
-def _floor_slot():
-    """Way through the floor for the motor plate's root. Its round inner corners end where the slot in the wall begins, so no ledge is left."""
-    x0, x1, r, z = P.PLATE_X0, P.PLATE_X1 + P.PLATE_SLOT, P.CORNER_R, (P.ZB - P.EPS, P.FLOOR_IN + P.EPS)
-    slot = box(x0, x1, P.PLATE_Y0 - P.PLATE_SLOT - r, P.FRONT_DRUM + P.WALL, *z)
-    return slot.fillet(r, slot.edges().filter_by(along("Z")).group_by(Axis.Y)[0])
+def _root_slot():
+    """Way for the motor plate's root through the floor and the wall over it. A round relief runs up each inner corner, so that no
+    sharp one is left, and the slot stays short enough to hide the leads behind it."""
+    x0, x1, y, k = P.PLATE_X0, P.PLATE_X1 + P.PLATE_SLOT, P.PLATE_Y0 - P.PLATE_SLOT, P.SLOT_R / 2 ** 0.5
+    slot = box(x0, x1, y, P.FRONT_DRUM + P.WALL, P.ZB - P.EPS, P.FLOOR_IN + P.EPS)
+    return [slot, *(rod_z(P.SLOT_R, P.ZB - P.EPS, P.LID_Z + P.EPS, x, y + k) for x in (x0 + k, x1 - k))]
 
 
 def _holes():
@@ -88,7 +87,7 @@ def _holes():
 
 
 def tub():
-    return CHASSIS.tub(cuts=[*_holes(), plate_slot(P.FLOOR_IN), _floor_slot()], block=_block(), finish=_rounded)
+    return CHASSIS.tub(cuts=[*_holes(), plate_slot(P.FLOOR_IN), *_root_slot()], block=_block(), finish=_rounded)
 
 
 # ---------------------------------------------------------------- lid
