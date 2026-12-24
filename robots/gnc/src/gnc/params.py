@@ -5,8 +5,8 @@ PHOTO values come from a camera solve on the AWS photo (pose/camera.json), scale
 """
 import math
 
-from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Plan, Servo
 
 # ================================================================================================= MASTERS
 HALF_W = 50.8           # SCALE: half of the 4 inch width, over the wedge blocks
@@ -33,9 +33,14 @@ FORK_TIP_Y = 119.5      # PHOTO
 FORK_PIN_Y, FORK_PIN_Z = 70.9, 4.2   # PHOTO: hole in the side of the wedge block
 FORK_T = 3.0            # PHOTO: sheet thickness
 
-MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "malenki_nano", "switch_slide_12x4"
+# bought parts, by catalogue id; swap one here and tub, lids and spec follow (robot/cad/chassis)
+MOTOR_ID = "bbb_n10_1000rpm"
+SERVO_ID = "servo_cs07"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "malenki_nano"
+SWITCH_ID = "switch_slide_12x4"
 
+NOSE_Y0, NOSE_Y1 = 60.6, 66.0
 FLOOR_T = 1.3
 WALL = 1.4
 RIB = 1.2
@@ -66,6 +71,9 @@ def on_slope(d, out=0.0):
     return (SLOPE_Y0 + d * math.cos(SLOPE) + out * math.sin(SLOPE), TOP_Z - d * math.sin(SLOPE) + out * math.cos(SLOPE))
 
 
+# --- outline of both pods, for the chassis generator
+PLAN = Plan(((POD_X1, REAR_Y, 0), (POD_X1, WIDE_Y0, 0), (POD_XW, WIDE_Y0, 0), (POD_XW, WIDE_Y1, 0), (POD_X1, WIDE_Y1, 0), (POD_X1, NOSE_Y1, 0)))
+
 # --- screws and inserts
 M2, CLEAR_D = 2.0, 2.4
 BTN_D, BTN_H = fc.head(M2, "button")
@@ -75,18 +83,15 @@ BOSS_D = 2 * INSERT_D
 SCREW_ROOM = 1.6                                      # bore below an insert
 
 # --- drive motors
-MOTOR = catalog.find(MOTOR_ID)
-SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_W, MOTOR_H = 12.0, 10.0                         # CAT: gearbox section
-MOTOR_CAN = 11.25                                     # CAT: can back face behind the origin
-MOTOR_FACE_X = IN_X1 - 0.35                           # its square corner stands in the rounded corner of the pod
-MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
-FRONT_HALF_Y, FRONT_HALF_Z = MOTOR_W / 2, MOTOR_H / 2            # front motor lies flat under the slope
-REAR_HALF_Y, REAR_HALF_Z = MOTOR_H / 2, MOTOR_W / 2              # rear motor stands on edge
-SLOT_W = 4.6                                          # passes the 4 mm boss on the gearbox face
+MOTORS = {"f": Gearmotor.of(MOTOR_ID), "r": Gearmotor.of(MOTOR_ID, standing=True, roll=90)}      # front lies flat under the slope, rear stands
+SHAFT_D = 2 * MOTORS["f"].shaft_r
+MOTOR_ROOM = 0.35                                     # its square corner stands in the rounded corner of the pod
+MOTOR_X = MotorSeat.x_at_wall(MOTORS["f"], POD_X1, WALL, MOTOR_ROOM)
+SLOT_GAP = 0.3                                        # shaft slot round the boss on the gearbox face
 CRADLE_X = (17.5, 33.0)                               # ribs under can and gearbox
 CRADLE_T = 2.4
-STOP_X = MOTOR_X - MOTOR_CAN - FIT                    # motor back stop
+CRADLE_UP = 1.0                                       # its cheeks over the shaft axis
+STOP_X = MOTOR_X + MOTORS["f"].tail - FIT             # motor back stop
 WHEEL_X = POD_X1 + 1.1 + WHEEL_W / 2
 
 # --- lid screws: PHOTO positions (x, y) in the right and the left pod
@@ -95,23 +100,27 @@ LID_SCREWS_L = ((-29.6, 7.9), (-25.4, 38.0))
 CORBEL_Z = 15.0                                       # wall bosses taper off to here
 
 # --- servo: lies in the left pod, output through the inner wall
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7          # CAT: body
+SERVO = Servo.of(SERVO_ID, (90, 0, 90))
+SERVO_H, SERVO_L, SERVO_W = SERVO.body.size
 SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                 # output axis one half width in from the body end
-EAR_L, EAR_X0, EAR_X1 = 32.0, 5.65, 8.15              # CAT: ear slab along the output axis
+EAR_L = SERVO.ears[1].hi[1] - SERVO.ears[0].lo[1]
 SERVO_FACE_X = -(POD_X0 + 0.2)
 SERVO_X = SERVO_FACE_X - SERVO_H / 2
 SERVO_Y = PIVOT_Y - SERVO_OUT
 POST_X = (-21.0, -IN_X0)                              # ear posts
 POST_TOP = PIVOT_Z + SERVO_W / 2 - 1.0
 POST_CAP = 1.3                                        # post end wall behind the ear tips
-SERVO_PAD_X = (-34.4, -32.0)
+SERVO_PAD_X = (-34.4, -32.0)                         # pad under the far end of the body, and how far it stops short of its sides
+SERVO_PAD_IN = 3.0
 
 # --- electronics, right pod: ESC on the floor, battery on four posts above it
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
+BATTERY, ESC = Pack.of(BATTERY_ID, -90), Pack.of(ESC_ID, 90)
+BAT_W, BAT_L, BAT_H = BATTERY.size
+ESC_H = ESC.size[2]
 BAT_X, BAT_Y = IN_X0 + 0.5 + BAT_W / 2, 24.7
 ESC_X, ESC_Y = BAT_X, BAT_Y
 BAT_Z0 = FLOOR_Z + ESC_H + 0.6
+ESC_FENCE_H = 2.0
 SHELF, GUARD, GUARD_H = 2.4, 1.3, 4.0                 # battery posts: ledge, upstand, its height
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
 SW_X, SW_Y = 21.4, 6.9                                # PHOTO: white socket in the right lid (24, 8); reached between two tines
@@ -124,7 +133,6 @@ DUCT_WIN = (REAR_Y + WALL + 1.2, DUCT_Y1 - RIB - 0.5, 9.9)      # window through
 REAR_WALL_Z = RIM_Z                                   # PHOTO: wall between the pods
 
 # --- nose and wedge blocks
-NOSE_Y0, NOSE_Y1 = 60.6, 66.0
 NOSE_TOP = FOOT_Z - SLOPE_T / math.cos(SLOPE) - 0.1 + 1.3
 FLANGE_Y0 = 64.35
 WEDGE_Y0 = NOSE_Y1
