@@ -7,7 +7,7 @@ import build123d as bd
 from robot.cad.chassis import Bracket, Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
 
 from . import params as P
-from .shapes import (BIG, C, EPS, LO, below, both, box, crossing, cut, fillet, height, mirror_x, offset_line, one, rod_x, rod_z, soften, xz, yz)
+from .shapes import (BIG, C, EPS, LO, below, both, box, crossing, cut, fillet, height, mirror_x, offset_line, one, rod_x, rod_z, soften, yz)
 
 
 def soft(p, skip=lambda e: False):
