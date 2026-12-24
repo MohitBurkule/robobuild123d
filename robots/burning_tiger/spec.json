@@ -187,6 +187,34 @@
    "rotates_with": "arm"
   },
   {
+   "id": "tape_scoop",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#dcc6b0",
+   "label": "clear tape, gone pale where it has lifted",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tiger.py",
+    "params": {
+     "part": "tape_scoop"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
    "id": "clamp_strip",
    "kind": "other",
    "material": "nylon",
@@ -1841,6 +1869,12 @@
   }
  ],
  "connections": [
+  {
+   "a": "tape_scoop",
+   "b": "scoop_plate",
+   "method": "tape",
+   "reason": "self-adhesive film, stuck flat on the slope; it only makes the face slippery, carries no load"
+  },
   {
    "a": "link_pin",
    "b": "horn",

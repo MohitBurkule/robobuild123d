@@ -84,6 +84,7 @@ function arenaXml(A) {
 function driveLimits(doc, r, bat) {
   const left = [-doc.forward[1], doc.forward[0]], d = [], rad = [];
   for (const w of r.wheels) {
+    if (w.stride) { rad.push(Math.abs(w.stride) * 0.827); d.push(w.y); continue; }  // cams 120 deg apart: mean of cos over +-60 deg = 0.827
     const g = doc.groups.find(x => x.name === w.name), ax = g.axis, pv = g.pivot; let R = 0;
     for (const p of g.parts) for (let k = 0; k < p.verts.length; k += 3) {
       const v = [p.verts[k] - pv[0], p.verts[k + 1] - pv[1], p.verts[k + 2] - pv[2]], a = v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2];
@@ -103,6 +104,28 @@ function hazardPoints(A, t) {
   const pts = A.pits.filter(p => t >= p[4]).map(([cx, cy]) => [cx, cy]), h = A.half + 0.06;
   for (const [e, spans] of Object.entries(A.gaps)) for (const [a0, a1] of spans) { const m = (a0 + a1) / 2; pts.push({ n: [m, h], s: [m, -h], e: [h, m], w: [-h, m] }[e]); }
   return pts;
+}
+
+// Cam-and-foot (shuffle) drive: sole speed along the ground per rad/s of the camshaft for the foot at the bottom of its cycle, signed along
+// `forward`. The foot turns on the eccentric (throw e) and slides on the fixed guide pin, so its velocity grows linearly from zero at the pin.
+function camStride(doc, c) {
+  const g = doc.groups.find(x => x.name === c.group), pv = g.pivot, rel = c.feet[0].center.map((v, i) => v - pv[i]), al = dot(rel, g.axis);
+  const e = norm(rel.map((v, i) => v - al * g.axis[i]));
+  const gz = c.guide[2] - pv[2], h = pv[2] - doc.bounds[0][2], t = cross(g.axis, [0, 0, -1]);
+  return e * (h + gz) / (e + gz) * (t[0] * doc.forward[0] + t[1] * doc.forward[1]);
+}
+// Can the feet drag the robot's own front skid? Static balance: the feet carry one end, the lowest other part (skirt, blade hub) the other.
+// Returns null when foot traction beats the skid drag (the contact physics moves the robot), else the drag as a fraction of the weight.
+function skidDrag(doc) {
+  const fw = p => p[0] * doc.forward[0] + p[1] * doc.forward[1], lowest = g => Math.min(...g.parts.map(p => p.verts.reduce((m, v, i) => i % 3 === 2 ? Math.min(m, v) : m, 9)));
+  const M = doc.groups.reduce((s, g) => s + g.mass, 0), com = doc.groups.reduce((s, g) => s + g.mass * fw(g.com), 0) / M;
+  const feet = doc.groups.filter(g => g.kind === 'foot'), xf = feet.reduce((s, g) => s + fw(g.com), 0) / feet.length;
+  const ground = p => p.verts.flatMap((v, i) => i % 3 === 2 && v < doc.bounds[0][2] + 0.0005 ? [fw([p.verts[i - 2], p.verts[i - 1]])] : []);
+  const skid = doc.groups.filter(g => g.kind !== 'foot').flatMap(g => g.parts.map(p => ({ mu: p.mu, x: ground(p) }))).filter(p => p.x.length);
+  if (!skid.length) return null;
+  const xs = skid.reduce((s, p) => s + p.x.reduce((a, b) => a + b, 0) / p.x.length, 0) / skid.length, Ns = Math.max(0, Math.min(1, (com - xf) / (xs - xf)));
+  const muS = Math.max(...skid.map(p => p.mu)), low = feet.reduce((a, g) => lowest(g) < lowest(a) ? g : a), muF = low.parts.reduce((a, p) => Math.max(a, ground(p).length ? p.mu : 0), 0);
+  return muF * (1 - Ns) > muS * Ns ? null : { drag: muS * Ns, lever: Math.abs(xs - xf) };
 }
 
 // ---------------- robot MJCF (arena.py add_fighter) ----------------
@@ -145,6 +168,13 @@ function robotXml(P, doc, accent, place, yaw, info) {
       return;
     }
     const jn = `${P}${g.name}_j`;
+    if (g.kind === 'foot') {  // shuffle foot: swings about the fixed guide pin, its slot slides along the pin, its ring rides on the eccentric
+      const c = doc.shuffle.find(x => x.feet.some(f => f.group === g.name)), ctr0 = c.feet.find(f => f.group === g.name).center, cam = doc.groups.find(x => x.name === c.group);
+      const rel = ctr0.map((v, i) => v - c.guide[i]), al = dot(rel, cam.axis), slot = unit(rel.map((v, i) => v - al * cam.axis[i]));
+      kids += `<body name="${P}${g.name}">${inert(g)}<joint name="${jn}" type="hinge" pos="${fv(c.guide)}" axis="${fv(cam.axis)}" damping="1e-6"/><joint name="${P}${g.name}_s" type="slide" axis="${fv(slot)}" damping="1e-3"/>${geomsOf(g, gi)}</body>`;
+      eqs += `<connect name="${P}${g.name}_ring" body1="${P}${c.group}" body2="${P}${g.name}" anchor="${fv(ctr0)}" solref="${4 * DT} 1" solimp="0.99 0.999 0.0001"/>`;
+      return;
+    }
     if (g.kind === 'weapon' && !isLift(g.name)) {  // wobble.py carrier: radial + tilt springs, real imbalance
       const [a, u, v] = basis(g.axis), wp = doc.wobble || {};
       const com = g.com.map((x, i) => x + u[i] * (wp.imbalance_mm ?? 0.05) * 1e-3);
@@ -164,6 +194,11 @@ function robotXml(P, doc, accent, place, yaw, info) {
     const lim = isLift(g.name) ?  /* range in degrees: MJCF default angle unit */ ` limited="true" range="${fv1((Math.min(doc.lifter.down_rad, doc.lifter.up_rad) - 0.05) * 180 / Math.PI)} ${fv1((Math.max(doc.lifter.down_rad, doc.lifter.up_rad) + 0.05) * 180 / Math.PI)}"` : '';
     kids += `<body name="${P}${g.name}">${inert(g)}<joint name="${jn}" type="hinge" pos="${fv(g.pivot)}" axis="${fv(g.axis)}" damping="1e-5" armature="${ARMATURE}"${lim}/>${geomsOf(g, gi)}</body>`;
     if (isLift(g.name)) { acts += `<position name="${P}${g.name}_a" joint="${jn}" kp="${fv1(doc.lifter.torque_Nm / 0.1)}" kv="${fv1(doc.lifter.torque_Nm / (doc.lifter.speed_rad_s || 10))}" forcelimited="true" forcerange="-${doc.lifter.torque_Nm} ${doc.lifter.torque_Nm}"/>`; out.liftAct = out.liftAct || `${P}${g.name}_a`; out.liftJoint = out.liftJoint || jn; out.liftActs.push(`${P}${g.name}_a`); }
+    else if (g.kind === 'cam') {
+      acts += `<motor name="${P}${g.name}_a" joint="${jn}" gear="1" forcelimited="true" forcerange="-10 10"/>`;
+      const stride = camStride(doc, doc.shuffle.find(x => x.group === g.name)), y = (g.com[0] - ctr[0]) * -doc.forward[1] + (g.com[1] - ctr[1]) * doc.forward[0];
+      out.wheels.push({ name: g.name, act: `${P}${g.name}_a`, joint: jn, side: Math.sign(y) || 1, roll: -Math.sign(stride), stride, y });  // the sole pushes back, the robot goes the other way
+    }
     else if (g.kind === 'wheel') {
       acts += `<motor name="${P}${g.name}_a" joint="${jn}" gear="1" forcelimited="true" forcerange="-10 10"/>`;
       const left = [-doc.forward[1], doc.forward[0], 0], rel = [g.com[0] - ctr[0], g.com[1] - ctr[1], 0];  // COM, not pivot: several exports put both axle pivots at x=0
@@ -171,6 +206,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
       out.wheels.push({ name: g.name, act: `${P}${g.name}_a`, joint: jn, side: Math.sign(dot(left, rel)) || 1, roll });
     }
   });
+  if (doc.shuffle && out.wheels.length > 1) out.assist = skidDrag(doc);
   out.xml = `<body name="${P}ch" pos="${fv(t)}" euler="${euler}"><freejoint name="${P}free"/>${chassis}${lcopy}${kids}</body>${loose}`;
   Object.assign(out, { assets, acts, eqs });
   return out;
@@ -247,24 +283,33 @@ export class Sim {
       const rb = this.rob[i], r = this.R[i]; let itot = 0;
       for (const w of r.wheels) { const mo = rb.motors[w.name]; ctrl[this.act[w.act]] = mo.torque(rb.duty[w.name], rb.bat.v, qv[w.dof]); itot += Math.abs(rb.duty[w.name] * mo.i); mo.heat(dt); }
       if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; ctrl[this.act[r.weaponAct]] = mo.torque(rb.duty[r.weaponGroup], rb.bat.v, qv[r.wdof]); itot += Math.abs(rb.duty[r.weaponGroup] * mo.i); mo.heat(dt); for (const x of r.extraW) { const m2 = rb.motors[x.group]; ctrl[this.act[x.act]] = m2.torque(rb.duty[x.group], rb.bat.v, qv[x.dof]); itot += Math.abs(rb.duty[x.group] * m2.i); m2.heat(dt); } }
-      if (this.isWalker(i) && !rb.dead) this._walk(i, rb);
+      if (r.assist || (this.isWalker(i) && !rb.dead)) this._walk(i, rb);
       rb.bat.update(itot, dt);
     }
   }
-  // Shufflers/walkers (Mutant, Relativity) have cam-and-foot drives that are not modelled body by body. Stand-in: each side's command sets a
-  // ground thrust and the pair sets a yaw rate, with the speed (0.35 m/s, shuffle scale) and the push (enough to beat the floor friction) of a shuffler,
-  // applied only while the robot is upright on the floor. Stride length x cam rpm sets the real figure; this keeps the same order.
+  // Shuffle drives with exported cams and feet (doc.shuffle) run on motor torque and foot contact alone. `_walk` covers two cases, applied only
+  // while the robot is upright on the floor:
+  // 1. no exported mechanism (isWalker): stand-in with typed figures, 0.35 m/s and 4 rad/s.
+  // 2. feet that cannot drag the robot's own front skid (R.assist, see skidDrag): the camshafts still turn on their motors and the feet still
+  //    step; a ground force, at most the skid drag, brings the robot to the speed stride x measured cam rate gives. Its load goes back to the motors.
   isWalker(i) { const d = this.docs[i], w = this.R[i].wheels.length; return (d.locomotion === 'walker' || d.locomotion === 'shuffler') && w < 2; }
   _walk(i, rb) {
-    const d = this.data, b = this.chId[i] * 6, q = this.quat(i), up = 1 - 2 * (q[1] * q[1] + q[2] * q[2]), p = this.pos(i);
+    const d = this.data, b = this.chId[i] * 6, q = this.quat(i), up = 1 - 2 * (q[1] * q[1] + q[2] * q[2]), p = this.pos(i), as = this.R[i].assist;
     const f = d.xfrc_applied; if (!f) return;
     f[b] = f[b + 1] = f[b + 5] = 0;
-    const [l, r] = rb.walkCmd || [0, 0];
     if (up < 0.6 || p[2] > 0.05) return;
-    const m = (this.docs[i].mass_g || 150) / 1000, h = this.yaw(i), c = Math.cos(h), s = Math.sin(h), v = this.vel(i), vf = v[0] * c + v[1] * s;
+    const m = (this.docs[i].mass_g || 150) / 1000, W = 9.81 * m, h = this.yaw(i), c = Math.cos(h), s = Math.sin(h), v = this.vel(i), vf = v[0] * c + v[1] * s;
     const [lo, hi] = this.docs[i].bounds, Iz = m * ((hi[0] - lo[0]) ** 2 + (hi[1] - lo[1]) ** 2) / 12, w = this.yawRate(i);
-    const vt = 0.35 * (l + r) / 2, F = Math.max(-1.6 * 9.81 * m, Math.min(1.6 * 9.81 * m, 60 * m * (vt - vf))), wt = 4 * (r - l) / 2, Tc = 2.5 * 9.81 * m * 0.04, T = Math.max(-Tc, Math.min(Tc, 400 * Iz * (wt - w)));
+    const [l, r] = rb.walkCmd || [0, 0]; let vt = 0.35 * (l + r) / 2, wt = 4 * (r - l) / 2, Fc = 1.6 * W, Tc = 2.5 * W * 0.04;
+    if (as) {
+      if (rb.dead || (!l && !r)) return;
+      const side = sg => { const ws = this.R[i].wheels.filter(x => x.side === sg); return ws.reduce((a, x) => a + 0.827 * Math.abs(x.stride) * x.roll * d.qvel[x.dof], 0) / (ws.length || 1); };
+      const vl = side(1), vr = side(-1), ys = this.R[i].wheels.map(x => x.y);
+      vt = (vl + vr) / 2; wt = (vr - vl) / (Math.max(...ys) - Math.min(...ys)); Fc = as.drag * W; Tc = Fc * as.lever;
+    }
+    const F = Math.max(-Fc, Math.min(Fc, 60 * m * (vt - vf))), T = Math.max(-Tc, Math.min(Tc, 400 * Iz * (wt - w)));
     f[b] = F * c; f[b + 1] = F * s; f[b + 5] = T;
+    if (as) for (const x of this.R[i].wheels) d.ctrl[this.act[x.act]] -= x.roll * Math.abs(x.stride) * 0.827 * (F / this.R[i].wheels.length - T * x.side / (2 * Math.abs(x.y)));
   }
   step(n = 1) {
     const mj = this.mj, m = this.model, d = this.data;

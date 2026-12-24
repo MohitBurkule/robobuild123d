@@ -4,8 +4,20 @@ the red lid at Y = 0.
 Sizes come from `fit/solve.py` (both photo cameras solved together, scale set by the M2 / M3 pan heads). SCALE maps those
 photo millimetres to the model: 0.95 puts the whole robot inside the 150 mm square, which the screw-head scale
 (+-8 %) cannot tell apart from 1.00.
+Swap a bought part by its catalogue id: the body and the spec follow (robot/cad/chassis).
 """
 from math import atan2, cos, degrees, hypot, radians, sin
+
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
+
+# ---- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+ESC = "bbb_malenki_nano"
+SERVO = "servo_cs07"
+QUARTER = 90
+MOT, PACK, BOARD = Gearmotor.of(MOTOR), Pack.of(BATTERY, -QUARTER), Pack.of(ESC, QUARTER)
+LIFT_SERVO = Servo.of(SERVO, (QUARTER, 0, QUARTER))      # output along +X
 
 SCALE = 0.95
 FIT = 0.2                            # clearance between parts that sit together
@@ -24,8 +36,9 @@ GROUND = -WHEEL_R
 LID_T = 1.6
 LID_TOP = 6.8
 LID_Z = LID_TOP - LID_T              # underside = top of the body ledges
-LID_X, LID_Y0 = 41.0, -76.5
-BODY_X, BODY_Y0, BODY_Y1 = 42.5, -80.0, 0.0
+BODY_Y0 = -80.0
+LID_X, LID_Y0 = 41.0, BODY_Y0 + 3.5
+BODY_X, BODY_Y1 = 42.5, 0.0
 BODY_Z0 = -11.4
 RIM_Z = LID_TOP - 0.6                # rim stands around the lid edge
 FLOOR_Z = BODY_Z0 + FLOOR
@@ -89,30 +102,25 @@ LUG_TOP_R, LUG_TOE_R = 2.95, 0.5
 LUG_REAR_Y, LUG_FRONT_Y = BODY_Y0 + 1.2, -66.0
 
 # ---- bought parts
-MOTOR = "bbb_n10_1000rpm"
-MOTOR_FACE = 11.25                   # catalog x of the gearbox face
-MOTOR_CX = IN_X - 0.1 - MOTOR_FACE
-MOTOR_LEN_IN = 12.75                 # behind the catalog origin
-BATTERY_AT = (22.6, -38.5, FLOOR_Z + 5.05)
-ESC_AT = (-22.2, -41.5, FLOOR_Z + 1.8)
+MOTOR_CX = MotorSeat.x_at_wall(MOT, BODY_X, WALL, 2 * SNUG)
+ESC_PAD = 0.55
+BATTERY_AT = (22.6, -38.5, FLOOR_Z + SNUG + PACK.size[2] / 2)
+ESC_AT = (-22.2, -41.5, FLOOR_Z + ESC_PAD + BOARD.size[2] / 2)
 SWITCH_FLANGE = 0.6                  # the flange sits on the outside of the rear wall
 SWITCH_AT = (0.0, BODY_Y0 + 2.25 - SWITCH_FLANGE, -4.0)
-ESC_PAD = 0.55
 
 RIB = 1.2                            # thickness of every printed rib and rail
 
 # ---- cradle, posts and rails (body)
-REAR_ROUND, SLOT_R = 2.0, 2.3        # rear corner radius, motor boss slot
-MOTOR_HX, MOTOR_HY, MOTOR_HZ = MOTOR_LEN_IN - 1.5, 6.0, 5.0       # can end; the solder tabs stand 1.5 out above the stop
-CRADLE_X = (IN_X - 9.4, MOTOR_CX - MOTOR_LEN_IN + 10.0)          # the two cross ribs
-CHEEK_Z, STOP_Z, STOP_HY = 1.5, -0.8, 5.0                         # tops of the cheeks and of the end stop
+REAR_ROUND, SLOT_GAP = 2.0, 0.3      # rear corner radius, room round the motor's boss in its slot
+CRADLE_X = tuple((x, x + RIB) for x in (IN_X - 9.4, MOTOR_CX + MOT.back + 10.0))       # the two cross ribs
+CHEEK_Z = 1.5                        # top of the cradle's cheeks
+STOP_T = 1.8                         # post behind the motor, between its solder tabs
 POST_H, INSERT_BORE = 6.0, 5.0
 M2_CLEAR_R, M3_CLEAR_R, M2_TAP_R, M3_TAP_R = 1.15, 1.65, 0.8, 1.25
-SERVO_HY, SERVO_HZ, EAR_HY = 11.5, 6.0, 16.0                      # half body length, half width, ear reach
-EAR_X = (SERVO_CX + 5.65, SERVO_CX + 8.15)
-EAR_POST, EAR_POST_Y, EAR_POST_Z = 1.6, 17.6, 3.0
-BATTERY_HX, BATTERY_HY, BATTERY_HZ, RAIL_H, CORNER = 9.0, 14.0, 5.0, 4.0, 4.0
-ESC_HX, ESC_HY, ESC_RAIL_H, ESC_RAIL = 9.5, 16.0, 3.2, 5.0
+EAR_POST, EAR_END, EAR_POST_Z = 1.6, 1.55, 3.0                    # post beside the ear plate, past its end, height of its top
+RAIL_H, CORNER = 4.0, 4.0            # battery rails: height, reach round each corner
+ESC_RAIL_H, ESC_RAIL = 3.2, 5.0      # receiver rails: height, half length
 BIG_R, BIG_BOSS, BIG_BOSS_Y = 3.0, 3.2, -7.9                      # M3 screw column in the nose, thread boss in the body
 SWITCH_HZ, SWITCH_HOLE_HX = 3.4, 5.75
 SWITCH_BLOCK, SWITCH_EAR = (LUG_X[1] + FIT, 6.0), 7.5
@@ -120,9 +128,9 @@ SWITCH_BLOCK, SWITCH_EAR = (LUG_X[1] + FIT, 6.0), 7.5
 # ---- lid details
 WINDOW_R = 1.0
 LID_RELIEF = 0.65                    # height of the bevel under the side edges
-TONGUE_HY, TONGUE_Z = 2.1, 2.3       # closes the motor boss slot in the side wall
-FOOT_X = (BATTERY_AT[0] - 5.0, BATTERY_AT[0] + 5.0)               # feet that hold the battery down
-FOOT_HY = 6.0
+TONGUE_Z = MOT.collar_r + SLOT_GAP      # closes the motor boss slot in the side wall: height of its underside, half width
+TONGUE_HY = TONGUE_Z - FIT
+FOOT_X, FOOT_HY = 5.0, 6.0          # ribs that hold the battery down: off its middle, half length
 
 # ---- nose details
 NOSE_IN = [(-3.0, BODY_Z0 + FLOOR), (-3.0, 4.7), (NOSE_Y1 - WALL, 3.6), (NOSE_Y1 - WALL, BODY_Z0 + FLOOR)]
@@ -133,6 +141,12 @@ SLOT_Y, SLOT_BACK, SLOT_ROUND = 9.0, 1.3, 1.0          # slot with a round back 
 LUG_REACH = 6.5
 FORK_ROUNDS, FORK_ROUND = ((18.9, -11.9), (37.0, -13.0), (12.6, -9.5)), 0.6
 RAMP_REAR_CUT, RAMP_RIB_X = 1.6, 45.2
+
+# ---- clear tape on the ramps and the scoop (both photos)
+TAPE_T, TAPE_IN = 0.1, 0.6           # thickness, bare edge round it
+TAPE_SHARE = 0.7                     # upper part of the ramp, where the tape has lifted and looks pale
+RAMP_SLOPE = atan2(RAMP_TOP[1] - GROUND - 2 * FIT - RAMP_LIP, RAMP_TOE - RAMP_TOP[0])
+SCOOP_TAPE_HX, SCOOP_TAPE_D = 12.0, (STRIP_L + 2.0, SCOOP_LEN - 3.0)     # half width; from, to down the scoop slope
 
 # ---- arm, link, horn
 RAIL_SIDE = [(-79.5, 14.0), (-77.4, 23.6), (-75.0, 25.6), (-69.6, 25.7), (-56.0, 14.2), (3.0, 16.4), (7.6, 14.0), (17.4, 7.2),

@@ -12,6 +12,7 @@ from .shapes import cut, flip, one
 
 MODEL = "src/build_ablation.py"
 SIDES = {"r": 1, "l": -1}
+EYE_PIECES = {"eye": "White of the eye sticker, inlaid in the wedge face", "rim": "White rim of the eye sticker, inlaid in the wedge face"}
 ROTOR = ("disc", "cup")            # modelled about the weapon axis, placed at P.WPN
 
 
@@ -28,11 +29,11 @@ def build(part, build="main"):
         return s.moved(b.Location([-v for v in P.WPN])) if part in ROTOR else s
     kind = part.split("_")[0]
     if kind == "wedge":
-        return one(cut(drill(part, flip(front.wedge(n), side), n), front.eye(side, P.EYE_T)))
+        return one(cut(drill(part, flip(front.wedge(n), side), n), *[front.eye(side, piece, P.EYE_T) for piece in EYE_PIECES]))
     if kind == "fork":
         return one(drill(part, flip(front.fork(n, "oi".index(part[-1])), side), n))
-    if kind == "eye":
-        return one(front.eye(side))
+    if kind in EYE_PIECES:
+        return one(front.eye(side, kind))
     turned = {"tyre": hardware.tyre, "belt": hardware.belt, "star": hardware.star,
               "pulleyf": lambda: hardware.pulley(False), "pulleyr": lambda: hardware.pulley(True)}
     if kind in turned:
@@ -122,13 +123,15 @@ def parts(name="main"):
                                parent=grp, rotates_with=grp, fused_with=grp))
             ps.append(_made(f"wheel_{end}{side}", "wheel", "rubber", "cast", P.YELLOW, "Cast yellow polyurethane tyre keyed on the hub lobes",
                             f"tyre_{side}", parent=grp, rotates_with=grp, tyre_of=hub))
-        ps.append(_made(f"belt_{side}", "belt", "rubber", "cots", "#2f8f4a", "O-ring drive to the front wheel", f"belt_{side}",
+        ps.append(_made(f"belt_{side}", "belt", "rubber", "cots", P.BLACK, "O-ring drive to the front wheel", f"belt_{side}",
                         belt={"pulleys": [f"pulley_r{side}", f"pulley_f{side}"], "kind": "o_ring",
                               "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS}, "length_mm": round(pi * P.BELT_ID, 1), "width_mm": P.BELT_CS}))
         ps.append(_printed(f"wedge_{side}", "wedge", "-y", P.BLACK, "Bolt-on wedge block, clamps two forks", sharp=False, sharp_corners_ok=SHARP["wedge"]))
-        ps.append(_printed(f"eye_{side}", "other", "-y", P.WHITE, "Eye badge inlaid in the wedge face", fused_with=f"wedge_{side}"))
+        for piece, label in EYE_PIECES.items():
+            ps.append(_printed(f"{piece}_{side}", "other", "-y", P.WHITE, label, fused_with=f"wedge_{side}",
+                               volume_mm3=round(front.eye(1, piece).volume, 1)))
         for k in "oi":
-            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser")), P.GREY if k == "o" and n.outer_fork[1] == "fdm" else P.STEEL, "Fork with barbed ground tip",
+            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser", P.STEEL)), "Fork with barbed ground tip",
                             **({"print_orientation": "+x"} if k == "o" and n.outer_fork[1] == "fdm" else {})))
         for k, (x, z) in enumerate(P.FACE_SCREWS):
             ps.append(_bought(f"ins_{side}{k}", "insert", "heatset_m2", (s * x, P.BODY_Y1 - P.INSERT_L / 2, z), (90, 0, 0), retained="press_fit"))
@@ -198,7 +201,7 @@ LEAD_ON_ARM = ((10.6, 2.6, 0), (9.5, 5.5, 0), (18.0, LEAD_UP, 1), (28.0, LEAD_UP
 LEAD_LOOP = ((-3.0, P.LID_Z + 5.0), (0.0, P.LID_Z + 2.0), (0.0, P.DECK_Z - 4.0))   # (y from the lead hole, z)
 OVER_MOTOR = [[-32.0, 19.5, P.DECK_Z - 2.5], [-26.0, 12.0, P.DECK_Z - 2.5], [-20.0, -P.AXLE_Y + 3.0, P.DECK_Z - 2.5], [-11.5, -P.AXLE_Y - 2.0, P.DECK_Z - 2.5]]   # left motor leads, under the lid
 UNDER_AXLE = [[-25.2, 20.5, P.FLOOR_Z + 2.8], [-25.2, 8.0, P.FLOOR_Z + 2.8]]   # servo lead stays clear of the idler axle
-PAST_GEAR = [[-1.0, 17.5, 16.5], [4.5, 17.5, 16.5]]   # leads that cross the robot pass in front of the servo gear
+PAST_GEAR = [[-1.0, 17.5, 16.5], [5.2, 17.5, 16.5]]   # leads that cross the robot pass in front of the servo gear
 LANE_Y = 20.25                     # between the receiver board and the web under the axle boss
 PAST_BOARD = {k: [[x, LANE_Y, P.FLOOR_Z + z] for x in (-32.7, -27.5)] for k, z in (("servo", 2.8), ("wesc", 4.2))}   # one lead over the other
 TO_TERMINALS = [[10.4, -9.9, P.DECK_Z - 7.0], [10.4, -11.4, P.DECK_Z - 9.0]]   # over the pack's end, down behind the right motor
@@ -236,7 +239,7 @@ def _tagged(ps, name):
 
 def spec(name="main"):
     return {
-        "name": "ablation", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
+        "name": "ablation" if name == "main" else f"ablation_{name}", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
         "generator": MODEL,
         "reference": [{"image": f"reference/ablation.aws{n}.webp", "mask": f"reference/ablation.aws{n}_mask.png",
                        "view": "iso", "approximate": True} for n in PHOTOS],
