@@ -12,16 +12,16 @@ from __future__ import annotations
 
 import argparse
 import ast
-import json
 import subprocess
 import sys
 from pathlib import Path
 
 from robot import params_override
+from robot.specgen import write_spec
 
 GENERATORS = ("make_spec.py", "src/build_*.py")
 SPEC_CALLS = ("spec", "make_spec")
-VARIANT = "spec.variant.json"
+VARIANT = "spec.variant.json"            # the photo checks take it for spec.json (robot/checks/photobuild.py)
 
 
 def _value(text: str):
@@ -40,6 +40,11 @@ def params_file(robot: Path) -> Path:
 
 def variant_spec(robot: Path) -> dict:
     """The robot's spec, generated anew. Call within `params_override.active`."""
+    return generated(robot)[0]
+
+
+def generated(robot: Path) -> tuple[dict, dict]:
+    """(spec, hole fixes): a generator whose screw holes are measured on the parts may give the fixes of `write_spec` as well."""
     params_override.purge(robot)
     for pattern in GENERATORS:
         for path in sorted(robot.glob(pattern)):
@@ -47,7 +52,8 @@ def variant_spec(robot: Path) -> dict:
             for call in SPEC_CALLS:
                 if hasattr(module, call):
                     made = getattr(module, call)
-                    return made() if callable(made) else made
+                    made = made() if callable(made) else made
+                    return made if isinstance(made, tuple) else (made, {})
     raise SystemExit(f"{robot}: no generator with one of {SPEC_CALLS}")
 
 
@@ -63,9 +69,9 @@ def main(argv=None) -> int:
     values = {name: _value(text) for name, _, text in (c.partition("=") for c in a.change)}
     with params_override.active({str(params_file(robot)): values}, purge_root=robot):
         try:
-            spec = variant_spec(robot)
+            spec, fixes = generated(robot)
             spec["name"] += " variant"          # the verifier keeps its baselines by name
-            out.write_text(json.dumps(spec, indent=1) + "\n")
+            write_spec(robot, spec, VARIANT, end="\n", holes=any("hole" not in f for f in spec["fasteners"]), hole_fixes=fixes)
             cmd = [sys.executable, "-m", "robot", "verify", str(out), "--tier", a.tier, *(["--json", str(a.json)] if a.json else [])]
             return subprocess.run(cmd, check=False).returncode
         finally:

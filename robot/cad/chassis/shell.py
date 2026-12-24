@@ -113,7 +113,7 @@ class Shell:
     top: float              # top of the walls
     posts: tuple = ()
     keep: tuple = ()
-    corner_r: float = 1.0   # upright inside corners of the rooms
+    corner_r: float = 1.0   # upright inside corners of the rooms; 0 leaves them to a robot that rounds the finished tub
     notch_r: float = 1.0    # inside corners where a post meets a wall
     floor_r: float = 0.0    # between the floor and the walls
     side: Side | None = None

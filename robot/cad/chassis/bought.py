@@ -7,13 +7,14 @@ from functools import lru_cache
 
 import build123d as bd
 
-from robot import shapes
-from robot.cad.bay import Box3, part_envelope
+from robot import shapes, xform
+from robot.cad.bay import Box3, Face, part_envelope
 
 FAR = 100.0             # mm, past any part
 DIGITS = 4              # a kernel measures 9.999999 for 10
 SKIM = 0.1              # mm, how far from a face a section is taken
 QUARTER_TURN = 90
+ORIGIN = (0, 0, 0)
 TAB_ZONE = 0.25         # share of the height, either side of the middle, where solder tabs leave the can
 
 
@@ -138,3 +139,46 @@ def _lead(env) -> Box3 | None:
     if full.hi[1] - body.hi[1] > SKIM:
         return Box3((full.lo[0], body.hi[1], full.lo[2]), full.hi)
     return None
+
+
+@dataclass(frozen=True)
+class Servo:
+    """A servo by its body and the two ends of its ear plate, turned by the `rot` it has in the spec, from the middle of the part."""
+
+    id: str
+    body: Box3
+    ears: tuple         # (Box3, Box3): what of the ear plate stands out of the body, the lower coordinate first
+    rot: tuple = ORIGIN
+
+    @classmethod
+    def of(cls, part_id: str, rot=ORIGIN) -> Servo:
+        """The catalogue servo; ValueError if it has no ears to hold it by."""
+        return cls(part_id, *_servo(part_id, tuple(rot)), tuple(rot))
+
+    @property
+    def long(self) -> int:
+        """Axis (0..2) from ear to ear."""
+        return next(a for a in range(3) if abs(self.ears[0].center[a] - self.ears[1].center[a]) > self.body.size[a])
+
+    def at(self, x, y, z) -> dict[str, Box3]:
+        """Its boxes with its middle at (x, y, z)."""
+        names = ("", " ear low", " ear high")
+        return {n: b.moved((x, y, z)) for n, b in zip(names, (self.body, *self.ears))}
+
+
+@lru_cache(maxsize=None)
+def _servo(part_id: str, rot: tuple) -> tuple:
+    from robot.catalog import find
+
+    solid = shapes.place(shapes.to_solid(find(part_id).shape), xform.pose(ORIGIN, rot))
+    full = _box(solid)
+    long = max(range(3), key=lambda a: full.size[a])
+    ears = [_between(solid, long, *lim) for lim in ((-FAR, full.lo[long] + SKIM), (full.hi[long] - SKIM, FAR))]
+    thin = min(range(3), key=lambda a: ears[0].size[a] if a != long else FAR)
+    clear = _between(solid, thin, *((ears[0].hi[thin] + SKIM, FAR) if ears[0].center[thin] < 0 else (-FAR, ears[0].lo[thin] - SKIM)))
+    if clear is None or clear.size[long] > full.size[long] - 2 * SKIM:
+        raise ValueError(f"`{part_id}` has no mounting ears")
+    body = Box3(*(tuple(c if a == long else f for a, (c, f) in enumerate(zip(*ends))) for ends in ((clear.lo, full.lo), (clear.hi, full.hi))))
+    low, high = ears[0].with_coord(Face(long, 1), body.lo[long]), ears[1].with_coord(Face(long, -1), body.hi[long])
+    neat = lambda b: Box3(tuple(round(v, DIGITS) for v in b.lo), tuple(round(v, DIGITS) for v in b.hi))  # noqa: E731
+    return neat(body), (neat(low), neat(high))

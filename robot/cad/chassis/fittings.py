@@ -10,7 +10,7 @@ import build123d as bd
 from robot.cad.bay import Box3, Face
 from robot.shapes import box, rod_x
 
-from .bought import Gearmotor
+from .bought import Gearmotor, Servo
 from .shell import OPEN, Lid
 
 TAB_ROOM = 0.3          # mm beside a solder tab
@@ -77,8 +77,19 @@ class Stop:
         return span(*x, *y, floor - ROOT, body.lo[2] + self.up)
 
 
+class Bay:
+    """What a fitting on the floor tells of its part. One whose part is more than a single box has its own of these."""
+
+    def boxes(self) -> dict[str, Box3]:
+        return {self.name: self.body}
+
+    def ways(self, top: float) -> list:
+        """Cutters for the way out."""
+        return [swept_up(b, top) for b in self.boxes().values()]
+
+
 @dataclass(frozen=True)
-class Cradle:
+class Cradle(Bay):
     """Ribs across a part: they carry it off the floor and their cheeks grip its long sides.
 
     `ribs` are (x0, x1) in the robot's frame. `cheek` 0 leaves plain pads. `grip` is the cheeks' height above the underside."""
@@ -103,9 +114,9 @@ class Cradle:
 
 
 @dataclass(frozen=True)
-class Rails:
+class Rails(Bay):
     """Four low walls round a part that lies on the floor, open at the corners for its leads.
-    `share`: how much of each side has a wall."""
+    `share`: how much of each side has a wall. With `lap` the walls stand round the corners instead, that far along each side."""
 
     name: str
     body: Box3
@@ -113,17 +124,22 @@ class Rails:
     up: float
     gap: float = 0.0
     share: float = 0.5
+    lap: float = 0.0
 
     def blocks(self, floor: float) -> list[Box3]:
         (x, y, _), (sx, sy, _) = self.body.center, self.body.size
         hx, hy = sx / 2 + self.gap, sy / 2 + self.gap
+        if self.lap:
+            z, ends = (floor - ROOT, floor + self.up), [(i, j) for i in (-1, 1) for j in (-1, 1)]
+            out = [span(x + i * hx, x + i * (hx + self.t), y + j * (hy - self.lap), y + j * (hy + self.t), *z) for i, j in ends]
+            return out + [span(x + i * (hx - self.lap), x + i * (hx + self.t), y + j * hy, y + j * (hy + self.t), *z) for i, j in ends]
         z, lx, ly = (floor - ROOT, floor + self.up), hx * self.share, hy * self.share
         out = [span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)]
         return out + [span(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)]
 
 
 @dataclass(frozen=True)
-class Strap:
+class Strap(Bay):
     """A part that lies on the floor under a cable tie along X, which goes through two slots in the floor. `half` is half
     the tie's width, `t` its thickness with play, `out` how far beside the part it goes down; `at` moves it along Y."""
 
@@ -143,6 +159,50 @@ class Strap:
         y, (x0, _, _), (x1, _, _) = self.body.center[1] + self.at, self.body.lo, self.body.hi
         return [box(x, x + s * self.t, y - self.half, y + self.half, bottom - OPEN, floor + OPEN)
                 for s, x in ((-1, x0 - self.out), (1, x1 + self.out))]
+
+
+@dataclass(frozen=True)
+class ServoSeat(Bay):
+    """A servo lying on its side: a post at each end with a slot that its ear drops into, and a sill under the ear.
+
+    `t` = printed thickness before and behind the ear plate, `end` past its end (0 leaves the slot open there),
+    `up` = height of the posts above the servo's underside, `under` = clearance there."""
+
+    name: str
+    servo: Servo
+    at: tuple
+    t: tuple
+    up: float
+    gap: float
+    under: float
+    end: float = 0.0
+
+    @property
+    def body(self) -> Box3:
+        return self.boxes()[self.name]
+
+    def boxes(self) -> dict[str, Box3]:
+        return {self.name + part: b for part, b in self.servo.at(*self.at).items()}
+
+    def blocks(self, floor: float) -> list[Box3]:
+        body, *ears = self.boxes().values()
+        along = self.servo.long
+        across, (before, behind), sill, top = 1 - along, self.t, body.lo[2] - self.under, body.lo[2] + self.up
+        if 2 in (along, across) or ears[0].size[across] > ears[0].size[2]:
+            raise ValueError(f"{self.name}: a servo seat needs the ear plate upright, from ear to ear along x or y")
+        out = []
+        for ear, sign in zip(ears, (-1, 1)):
+            root, tip = body.coord(Face(along, sign)) + sign * self.gap, ear.coord(Face(along, sign)) + sign * self.gap
+            lo, hi = ear.lo[across] - self.gap, ear.hi[across] + self.gap
+            for a, b, end, z in ((lo - before, lo, self.end, top), (hi, hi + behind, self.end, top), (lo, hi, self.end, sill)):
+                out.append((a, b, root, tip + sign * end, z))
+            if self.end:
+                out.append((lo, hi, tip, tip + sign * self.end, top))
+        flat = [((a, b, c, d) if across == 0 else (c, d, a, b), z) for a, b, c, d, z in out if z > floor]
+        return [span(*sides, floor - ROOT, z) for sides, z in flat]
+
+    def ways(self, top: float) -> list:
+        return [swept_up(b, top, self.gap, self.under) for b in self.boxes().values()]
 
 
 @dataclass(frozen=True)
@@ -185,6 +245,8 @@ class MotorSeat(Placed):
     slip: float = 0.0       # and underneath and at the ends
     stop: Stop | None = None
     slot_gap: float | None = None   # round the shaft's collar; default `gap`
+    grip: float | None = None       # height of the cheeks above the underside; default up to the shaft axis
+    under: float | None = None      # clearance underneath; default `slip`
     way: float | None = None        # room round the motor on its way out; default `gap` and `slip`. 0 for a tub whose
                                     # inside corners are rounded into that clearance
 
@@ -192,20 +254,25 @@ class MotorSeat(Placed):
     def slot_half(self) -> float:
         return self.motor.collar_r + (self.gap if self.slot_gap is None else self.slot_gap)
 
+    @property
+    def _under(self) -> float:
+        return self.slip if self.under is None else self.under
+
     def blocks(self, floor: float) -> list[Box3]:
-        saddle = Cradle(self.name, self.body, self.ribs, self.cheek, self.motor.height / 2, self.gap, self.slip,
+        grip = self.motor.height / 2 if self.grip is None else self.grip
+        saddle = Cradle(self.name, self.body, self.ribs, self.cheek, grip, self.gap, self._under,
                         (self.stop,) if self.stop else ())
         return saddle.blocks(floor)
 
     def cuts(self, outside: float, top: float) -> list:
         """The way out for the motor and, through the wall, for its shaft."""
         m, h = self.motor, self.slot_half
-        gap, slip = (self.gap, self.slip) if self.way is None else (self.way, self.way)
+        gap, slip, under = (self.gap, self.slip, self._under) if self.way is None else (self.way,) * 3
         (x0, y0, z0), (x1, y1, _) = self.body.lo, self.body.hi
         inner, outer = x1 - self.slip, outside + OPEN
-        out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - slip, top)]
+        out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - under, top)]
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
-            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - gap, y1 + gap, z0 - slip, top)
+            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - gap, y1 + gap, z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
         return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
 

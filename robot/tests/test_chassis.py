@@ -8,7 +8,8 @@ bd = pytest.importorskip("build123d")
 
 from robot.cad.bay import Box3  # noqa: E402
 from robot.cad.chassis import (  # noqa: E402
-    Bracket, Chassis, ChassisUnfit, Clamp, Gearmotor, Intent, Lid, MotorFace, MotorSeat, Pack, Plan, Post, Press, Rails, Shell, Side, Stop, Strap,
+    Bracket, Chassis, ChassisUnfit, Clamp, Gearmotor, Intent, Lid, MotorFace, MotorSeat, Pack, Plan, Post, Press, Rails, Servo, ServoSeat, Shell, Side,
+    Stop, Strap,
 )
 from robot.cad.chassis import variant  # noqa: E402
 from robot.cad.chassis.chassis import MIN_SKIN  # noqa: E402
@@ -17,7 +18,7 @@ from robot.cad.chassis.plan import inset_ring  # noqa: E402
 
 TABBED, PLAIN = "bbb_n10_1000rpm", "n10_2200rpm_6v"     # with solder tabs and a collar; without, and drawn on its side
 SMALL, LONG, WITH_LEAD = "lipo_2s_180", "lipo_2s_180_turnabot", "palmpower_2s_180_45c"
-BOARD = "bbb_malenki_nano"
+BOARD, SERVO = "bbb_malenki_nano", "servo_cs07"
 HALF, REAR, FRONT, WALL, FLOOR, SEAM = 40.0, -42.0, 38.0, 1.6, 5.0, 23.0
 AXLES, WHEEL_R = (-25.0, 22.0), 16.0
 INTENT = {"motor": TABBED, "battery": SMALL, "board": BOARD, "wheels": tuple((y, WHEEL_R) for y in AXLES), "rear": REAR, "front": FRONT}
@@ -54,6 +55,18 @@ def test_pack_yaw_and_lead():
     pack = Pack.of(WITH_LEAD, 90)
     (name, lead), = pack.leads("battery", pack.at(0, 0, 0))
     assert name == "battery lead" and lead.hi[0] == near(-pack.size[0] / 2) and lead.size[0] == near(30)
+
+
+@pytest.mark.parametrize("rot, ear_x", [((90, 0, 90), 5.65), ((90, 0, -90), -8.15)])
+def test_servo_is_measured_as_it_lies(rot, ear_x):
+    s = Servo.of(SERVO, rot)
+    assert s.body.size == near((22.7, 23, 12)) and s.long == 1
+    assert [e.lo[0] for e in s.ears] == near([ear_x] * 2) and (s.ears[0].lo[1], s.ears[1].hi[1]) == near((-16, 16))
+
+
+def test_servo_without_ears_is_refused():
+    with pytest.raises(ValueError, match="no mounting ears"):
+        Servo.of("servo_cs07_no_ears")
 
 
 # ------------------------------------------------------------------------------------------------ outline
@@ -94,6 +107,44 @@ def test_give_way_keeps_a_rib_and_drops_a_sliver():
     assert give_way([rib], [span(0.5, 9, -1, 11, 0, 5)], 1.0) == []
     assert give_way([rib], [span(0.5, 9, -1, 11, 6, 9)], 1.0) == [span(0, 2, 0, 10, 0, 6)]     # it may stand below the part
     assert give_way([rib], [span(5, 9, 0, 9, 0, 5)], 1.0) == [rib]
+
+
+def test_rails_round_the_corners_leave_the_middle_open():
+    body = Box3((-10, -5, FLOOR), (10, 5, FLOOR + 8))
+    blocks = Rails("pack", body, 1.2, 4, 0.2, lap=3).blocks(FLOOR)
+    assert len(blocks) == 8 and all(b.hi[2] == near(FLOOR + 4) for b in blocks)
+    assert min(max(abs(b.lo[0]), abs(b.hi[0])) for b in blocks) > 10 - 3
+    assert all(min(abs(b.lo[0]), abs(b.hi[0])) >= 10 + 0.2 - 3 - 1e-9 for b in blocks)
+
+
+def test_motor_seat_takes_its_own_grip_and_floor_clearance():
+    m = Gearmotor.of(TABBED)
+    blocks = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25, slip=0.1, grip=8, under=0.9).blocks(FLOOR)
+    seat = WHEEL_R - m.height / 2
+    assert sorted({round(b.hi[2], 3) for b in blocks}) == near([seat - 0.9, seat + 8])
+
+
+SERVO_Z = 20.0
+
+
+@pytest.mark.parametrize("rot", [(90, 0, 90), (90, 0, 0)])
+@pytest.mark.parametrize("end", [0.0, 1.5])
+def test_servo_seat_holds_the_ears_and_lets_the_servo_out(rot, end):
+    seat = ServoSeat("servo", Servo.of(SERVO, rot), (0, 0, SERVO_Z), (2, 1.5), 9, 0.2, 0.3, end)
+    blocks = seat.blocks(FLOOR)
+    under = SERVO_Z - 6
+    assert max(b.hi[2] for b in blocks) == near(under + 9)
+    grown = [b.grown(0.2 - 1e-6) for b in seat.boxes().values()]
+    assert all(min(min(h, k) - max(l, m) for l, h, m, k in zip(b.lo, b.hi, g.lo, g.hi)) <= 0 for b in blocks for g in grown)
+    sills = [b for b in blocks if b.hi[2] == near(under - 0.3)]
+    assert len(sills) == 2                                   # the servo stands off the floor: one under each ear
+    long = seat.servo.long
+    assert max(b.hi[long] for b in blocks) == near(16 + 0.2 + end)
+
+
+def test_servo_seat_needs_an_upright_ear_plate():
+    with pytest.raises(ValueError, match="upright"):
+        ServoSeat("servo", Servo.of(SERVO), (0, 0, SERVO_Z), (2, 2), 9, 0.2, 0.2).blocks(FLOOR)
 
 
 @pytest.mark.parametrize("motor", [TABBED, PLAIN])
@@ -152,6 +203,15 @@ def test_every_part_lifts_out():
 def test_misfits_are_named(change, words):
     with pytest.raises(ChassisUnfit, match=words):
         by_hand(**change).tub()
+
+
+def test_a_sloped_room_bounds_the_hollow_and_its_parts():
+    c = by_hand()
+    whole = bd.Pos(0, 0, SEAM) * bd.Box(4 * HALF, 4 * HALF, 4 * HALF)
+    low = c.boxes()["battery"].hi[2] - 1
+    assert c.tub(room=whole).volume == near(c.tub().volume)
+    with pytest.raises(ChassisUnfit, match="slope"):
+        c.tub(room=bd.Pos(0, 0, low - 2 * HALF) * bd.Box(4 * HALF, 4 * HALF, 4 * HALF))
 
 
 def test_a_part_never_eats_the_wall():
@@ -291,7 +351,7 @@ def test_variant_regenerates_a_robot_with_other_masters():
     robot = Path(__file__).resolve().parents[2] / "robots" / "immovable_object"
     values = {"BODY_Y0": -42, "MOTOR": "pololu_hpcb6v_50to1", "BATTERY": LONG}
     with params_override.active({str(variant.params_file(robot)): values}, purge_root=robot):
-        parts = {p["id"]: p for p in variant.variant_spec(robot)["parts"]}
+        parts = {p["id"]: p for p in variant.generated(robot)[0]["parts"]}
     assert parts["battery"]["catalog"] == LONG and parts["motor_rr"]["catalog"] == "pololu_hpcb6v_50to1"
     assert parts["motor_rr"]["at"][0] == near(33.0 - WALL - 0.1 - 12.0)
 
@@ -305,8 +365,15 @@ def test_migrated_robots_take_another_pack(name, values, part):
 
     robot = Path(__file__).resolve().parents[2] / "robots" / name
     with params_override.active({str(variant.params_file(robot)): values}, purge_root=robot):
-        parts = {p["id"]: p for p in variant.variant_spec(robot)["parts"]}
+        parts = {p["id"]: p for p in variant.generated(robot)[0]["parts"]}
     assert parts[part]["catalog"] == values["BATTERY"]
+
+
+def test_a_generator_may_give_hole_fixes_too():
+    from pathlib import Path
+
+    spec, fixes = variant.generated(Path(__file__).resolve().parents[2] / "robots" / "elevron_red")
+    assert fixes.keys() <= {f["id"] for f in spec["fasteners"]} and fixes
 
 
 def test_variant_values():
