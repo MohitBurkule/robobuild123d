@@ -147,13 +147,11 @@ def _prebuild(spec, tess):
         todo.append((sh, spec.base_dir, tess))
     if len(todo) < 2:
         return
-    import multiprocessing as mp
-    from concurrent.futures import ProcessPoolExecutor
+    from .procs import pool
 
     n = min(JOBS, len(todo))
     print(f"building {len(todo)} changed part solids on {n} processes", flush=True)
-    # spawn, not fork: forking a process that holds OCP / BLAS threads can deadlock the children.
-    ex = ProcessPoolExecutor(n, mp_context=mp.get_context("spawn"))
+    ex = pool(n)
     try:
         list(ex.map(_build_one, todo, timeout=BUILD_TIMEOUT_S))
         ex.shutdown(wait=True)

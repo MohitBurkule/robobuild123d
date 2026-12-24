@@ -125,7 +125,7 @@ def _name_tyres(parts):
 
 
 # top-level keys the checks read from the raw spec, beside the fields of `Spec`
-TOP_KEYS = ("overlay", "params", "reference_copy", "proven_design", "requirements", "gears", "cluster", "weapon_lock", "archetype",
+TOP_KEYS = ("overlay", "params", "reference_copy", "proven_design", "requirements", "gears", "linkages", "cluster", "weapon_lock", "archetype",
             "archetype_params", "photos", "reference_cad", "reference_bom", "reference_doc", "harness", "review", "targets", "generator")
 LISTS = ("parts", "fasteners", "wires", "connections", "allow_overlap", "claims", "teardown")
 TABLES = ("electronics", "start_pose", "calibration", "sim")

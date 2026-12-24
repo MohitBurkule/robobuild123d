@@ -15,13 +15,13 @@ edit) inside this interpreter under a robot.design.Design instead of a fresh pro
 from __future__ import annotations
 
 import json
-import multiprocessing
 import os
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 from ... import cache
+from ...procs import pool
 
 RESULTS_DIR = Path(os.environ.get("ROBOT_INPROC_RESULTS", "progress/inproc_results"))
 
@@ -136,8 +136,7 @@ def pool_execute(jobs, workers: int = 3, timeout: float = 900.0, log=print) -> d
         else:
             todo.append(j)
     log(f"inproc: {len(out)} cached, {len(todo)} to run on {workers} workers")
-    # spawn: max_tasks_per_child is rejected with the default fork start method on Linux
-    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=20, mp_context=multiprocessing.get_context("spawn")) as ex:
+    with pool(workers, max_tasks_per_child=20) as ex:
         futs = {ex.submit(_child, j): j for j in todo}
         for f in as_completed(futs):
             j = futs[f]

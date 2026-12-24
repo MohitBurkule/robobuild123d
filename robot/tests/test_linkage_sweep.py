@@ -27,3 +27,38 @@ def test_a_linkage_is_held_to_its_declared_overlap(allow, bad):
     rep = verify(spec.Spec(linkage(allow)), Options(fast=True, only=["kinematics"]))
     hit = [f for f in rep.findings if f.id == "kin.sweep_rotating" and not f.passed and f.severity == "blocker"]
     assert bool(hit) is bad, [f.message for f in hit]
+
+
+def pushed(rows, drop=0.0, **entry):
+    """Horn and lever both lift 20 deg about x; the horn's tip stands 0.2 mm (+ `drop`) under the lever."""
+    d = linkage()
+    lever, horn = d["parts"][1:]
+    lever["joint"].update(min=0, max=20)
+    horn["at"][2] -= drop
+    d["linkages"] = [{"a": "horn", "b": "lever", "angles": rows, **entry}]
+    return d
+
+
+def blockers(d):
+    rep = verify(spec.Spec(d), Options(fast=True, only=["gears", "kinematics", "interference"]))
+    return {f.id for f in rep.findings if not f.passed and f.severity == "blocker" and f.id.startswith(("link.", "kin.sweep_rotating", "interference."))}
+
+
+@pytest.mark.parametrize("rows, drop, want", [
+    ([[0, 0], [20, 20]], 0.0, set()),                        # in step: no contact lost, no clash
+    ([[0, 0], [20, 10], [20, 20]], 0.0, {"link.clash"}),     # the horn runs ahead into the lever
+    ([[0, 0], [20, 20]], 4.0, {"link.contact"}),             # never near it: pushes nothing
+])
+def test_a_declared_linkage_is_turned_together(rows, drop, want):
+    assert blockers(pushed(rows, drop)) == want
+
+
+@pytest.mark.parametrize("rows", [[[0, 0], [15, 15]], [[0, 0]], [[0, 0], [20, 20], [10, 20]], "all", [[0, 0], [20, None]]])
+def test_a_bad_linkage_entry_blocks_and_exempts_nothing(rows):
+    assert blockers(pushed(rows)) == {"link.spec", "interference.sweep"}
+
+
+def test_a_linkage_needs_limited_joints():
+    d = pushed([[0, 0], [20, 20]])
+    del d["parts"][2]["joint"]
+    assert "link.spec" in blockers(d)

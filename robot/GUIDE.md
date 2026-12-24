@@ -458,6 +458,12 @@ probe tests the function (robot/checks/intent.py has the keys). BLOCKER unless `
   not reach (`gear.engage`), and a weapon `reduction` that is not driven / driving teeth (`gear.ratio`). A declared pair also
   carries torque from motor to weapon (`kin.torque_path`). Build the teeth with `robot.cad.gears.spur` / `bevel`: one member
   with a tooth on its local +x axis, the other with `gap=True`.
+- **Linkages** (`link.*`): a servo horn that lifts a wedge also "collides" when one side is turned and the other held. Declare
+  the pair with matching joint angles, from one end of the travel to the other:
+  `"linkages": [{"a": "horn", "b": "wedge", "angles": [[0, 0], [30, 12], [60, 22]]}]`. Take the angles from the mechanism,
+  not from what passes. Only that pair leaves the one-at-a-time sweeps; it is turned together instead and blocks on overlap
+  (`link.clash`), on parts that are apart in most poses (`link.contact`) and on rows that miss part of a joint's `min`..`max`
+  (`link.spec`).
 - **Coverage** (`coverage.uncovered`, WARNING): lists any part kind only generic checks touch, made parts with no
   material/process, rotating parts of a kind no balance/clearance check knows, and part pairs within 0.5 mm with no
   declared relation (screw, connection, allow_overlap, parent/fused/cover, captive pocket, belt/pulley, tyre/rotating group).

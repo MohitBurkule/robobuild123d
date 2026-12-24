@@ -52,11 +52,9 @@ class SideWork:
         names = [n for n in SIDE if n in names]
         if len(names) < 2 or cores < 2 or r.fast or os.environ.get("ROBOT_SIDE") == "0" or _in_process_state():
             return
-        import multiprocessing as mp
-        from concurrent.futures import ProcessPoolExecutor
+        from ..procs import pool
 
-        # spawn, not fork: this process holds OCP / BLAS threads
-        self.pool = ProcessPoolExecutor(min(cores - 1, len(names)), mp_context=mp.get_context("spawn"))
+        self.pool = pool(min(cores - 1, len(names)))
         try:
             self.jobs = {n: self.pool.submit(_worker, r, opts, n) for n in names}
         except Exception as e:  # noqa: BLE001 - every group still runs in this process

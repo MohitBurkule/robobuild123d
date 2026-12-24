@@ -33,6 +33,13 @@ def _sample(b, n=600):
     return V
 
 
+def _even(b, n):
+    """About n points spread evenly over the surface, 0.1 mm proud of it (mesh corners crowd on shafts and roundings)."""
+    P, N = b.surface(1.0)
+    k = np.linspace(0, len(P) - 1, min(n, len(P))).astype(int)
+    return P[k] + N[k] / (np.linalg.norm(N[k], axis=1, keepdims=True) + 1e-9) * 0.1
+
+
 def _outside(hull, P, tol):
     """Points farther than ~tol outside the hull (tested by shrinking toward the hull centroid)."""
     inside = hull.find_simplex(P) >= 0
@@ -248,6 +255,7 @@ SIGHT_KINDS = {"battery", "esc", "receiver", "motor", "servo"}  # shielded from 
 # a weapon motor is often the spinning hub itself (exposed by design); drive motors and servos are not
 SHIELD_SKIP = {"battery", "esc", "receiver", "wire"}  # never armour; motors/servos/wheels/the switch body do shield (a wire under the switch in its slot is covered)
 SIGHT_FRAC = 0.10                                  # more than this share of the surface seen straight from outside
+SIGHT_POINTS = 400
 WIRE_FRAC = 0.15
 
 
@@ -303,9 +311,7 @@ def line_of_sight(ctx):
         p = r.spec.part(b.id) if b.part_idx is not None else None
         if p is None or p.kind not in SIGHT_KINDS or _exposed_ok(r.spec, p):
             continue
-        V = _sample(b, 200)
-        c = b.mesh.centroid
-        P = V + (V - c) / (np.linalg.norm(V - c, axis=1, keepdims=True) + 1e-9) * 0.1
+        P = _even(b, SIGHT_POINTS)
         frac, d, fd = _seen(shield_for({b.id}), P, dirs)
         if fd > SIGHT_FRAC:
             bad += 1
