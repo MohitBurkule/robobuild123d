@@ -100,7 +100,7 @@ def _switch_seat(p, y):
     """Top of a left post (drawn on the right): lowered under the switch's ear, with the pilot of its screw."""
     ear = P.SW_FLANGE + P.EPS
     p -= span(P.SW_X - P.SW_W / 2 - P.GAP, P.FAR, P.SW_Y - 2 * P.SW_BODY / 2, P.SW_Y + 2 * P.SW_BODY / 2, P.POST_TOP - ear, P.FAR)
-    return p - _pilot((P.SW_X, y, P.SIDE_TOP), (0, 0, -1), 8, P.LID_T + P.SW_FLANGE)
+    return p - _pilot((P.SW_X, y, P.SIDE_TOP), (0, 0, -1), P.SIDE_SCREW_L, P.LID_T + P.SW_FLANGE)
 
 
 def post_corner_l():
@@ -121,12 +121,12 @@ def post_corner(reach=P.CORNER_BACK):
     pts = [(back, lo), (in_y(lo), lo), (in_y(hi), hi), (reach, hi), (reach, ledge + rise), (over, ledge), (back, ledge)]
     p = side_profile(pts, P.POST_X0, P.IN_X - P.EPS)
     p = soften(p, P.CUT_R)
-    p -= _pilot((*P.LID_SCREWS[1], P.SIDE_TOP), (0, 0, -1), 8, P.LID_T)
-    p -= _pilot((*P.POST_FLOOR_SCREWS[1], P.SIDE_Z0), (0, 0, 1), 8, P.FLOOR_T)
+    p -= _pilot((*P.LID_SCREWS[1], P.SIDE_TOP), (0, 0, -1), P.SCREW_L, P.LID_T)
+    p -= _pilot((*P.POST_FLOOR_SCREWS[1], P.SIDE_Z0), (0, 0, 1), P.SCREW_L, P.FLOOR_T)
     for at, d in front_screws():
-        p -= _pilot(at, d, 8, P.FRONT_T)
+        p -= _pilot(at, d, P.SIDE_SCREW_L, P.FRONT_T)
     y, z = P.SIDE_SCREWS[1]
-    p -= _pilot((P.HALF_W + P.GREEN_T, y, z), (-1, 0, 0), 8, P.GREEN_T + P.SIDE_T)
+    p -= _pilot((P.HALF_W + P.GREEN_T, y, z), (-1, 0, 0), P.SIDE_SCREW_L, P.GREEN_T + P.SIDE_T)
     return one(p)
 
 
@@ -135,10 +135,10 @@ def post_mid(reach=P.MID_Y1 + P.LEDGE):
     y1 = P.MID_Y1
     pts = [(P.MID_Y0 + P.EPS, P.FLOOR_Z), (y1, P.FLOOR_Z), (y1, ledge), (y1 + P.LEDGE, ledge), (reach, ledge + max(reach - y1 - P.LEDGE, P.EPS)), (reach, P.POST_TOP), (P.MID_Y0 + P.EPS, P.POST_TOP)]
     p = soften(side_profile(pts, P.POST_X0 + P.LEDGE, P.IN_X - P.EPS), P.CUT_R)
-    p -= _pilot((*P.LID_SCREWS[0], P.SIDE_TOP), (0, 0, -1), 8, P.LID_T)
-    p -= _pilot((*P.POST_FLOOR_SCREWS[0], P.SIDE_Z0), (0, 0, 1), 8, P.FLOOR_T)
+    p -= _pilot((*P.LID_SCREWS[0], P.SIDE_TOP), (0, 0, -1), P.SCREW_L, P.LID_T)
+    p -= _pilot((*P.POST_FLOOR_SCREWS[0], P.SIDE_Z0), (0, 0, 1), P.SCREW_L, P.FLOOR_T)
     y, z = P.SIDE_SCREWS[0]
-    p -= _pilot((P.HALF_W + P.GREEN_T, y, z), (-1, 0, 0), 8, P.GREEN_T + P.SIDE_T)
+    p -= _pilot((P.HALF_W + P.GREEN_T, y, z), (-1, 0, 0), P.SIDE_SCREW_L, P.GREEN_T + P.SIDE_T)
     return one(p)
 
 
@@ -150,15 +150,15 @@ def block():
     p = span(x0, x1, y0, cave + P.BLOCK_FRONT, P.FLOOR_Z, P.POST_TOP)
     p += span(x0, P.LUG_X1, y0, P.LUG_Y1, P.FLOOR_Z, P.POST_TOP)
     p -= span(x0 - 1, P.MOTOR_FACE_X + P.EPS, y0 - 1, cave, P.AXLE_Z - half_h, P.AXLE_Z + half_h)
-    p = soften(p)
+    p = soften(soften(p, want=lambda e: (e @ 0.5).X < P.MOTOR_FACE_X), P.CUT_R)
     p -= rod_x(P.BUSH_R + P.GAP, P.MOTOR_FACE_X - 1, x1 + 1, P.AXLE_Y, P.AXLE_Z)
     for s in (1, -1):
         p -= rod_x(P.M16_CLEAR / 2, P.MOTOR_FACE_X - 1, x1 + 1, P.AXLE_Y + s * P.FACE_SCREW, P.AXLE_Z)
-    p -= _pilot((*P.LID_SCREWS[2], P.SIDE_TOP), (0, 0, -1), 8, P.LID_T)
+    p -= _pilot((*P.LID_SCREWS[2], P.SIDE_TOP), (0, 0, -1), P.SCREW_L, P.LID_T)
     for x, y in P.BLOCK_FLOOR_SCREWS:
-        p -= _pilot((x, y, P.SIDE_Z0), (0, 0, 1), 8, P.FLOOR_T)
+        p -= _pilot((x, y, P.SIDE_Z0), (0, 0, 1), P.SCREW_L, P.FLOOR_T)
     for z in P.REAR_SCREW_Z:
-        p -= _pilot((P.REAR_SCREW_X, P.REAR_Y - P.REAR_T, z), (0, 1, 0), 8, P.REAR_T)
+        p -= _pilot((P.REAR_SCREW_X, P.REAR_Y - P.REAR_T, z), (0, 1, 0), P.SCREW_L, P.REAR_T)
     return one(p)
 
 
@@ -230,7 +230,8 @@ def frame():
     x1, bx, w = P.TOWER_X1, P.BARREL_X1, P.WALL
     base = P.FLOOR_Z + P.BASE_T
     p = _towers()
-    p += span(-x1, x1, P.TOWER_REAR, P.FRONT_LOW_Y - 2 * w, P.FLOOR_Z, base)
+    foot = x1 + P.KERB
+    p += span(-foot, foot, P.TOWER_REAR, P.FRONT_LOW_Y - 2 * w, P.FLOOR_Z, base)
     p += span(-P.NOSE_X, P.NOSE_X, P.TOWER_FRONT - 1, P.FRONT_LOW_Y + 1, P.FLOOR_Z, base) + _nose()
     # left: the motor's barrel stands on the floor; right: a short barrel for the pinion's bearing pin
     p += side_profile(_barrel_face(P.FLOOR_Z), -bx, -x1 + 1)
@@ -246,15 +247,15 @@ def frame():
     p -= rod_x(P.PIN_R, -x1 - 1, x1 + 1, P.PIVOT_Y, P.PIVOT_Z)
     p -= rod_x(P.PIN_R, 0, x1 + 2 * w, P.BARREL_Y, P.LIFT_Z)
     for a, b in P.FRAME_SCREWS:
-        p -= both(_pilot((a, b, P.SIDE_Z0), (0, 0, 1), 8, P.FLOOR_T))
+        p -= both(_pilot((a, b, P.SIDE_Z0), (0, 0, 1), P.SCREW_L, P.FLOOR_T))
     for at, d in wedge_screws():
-        p -= _pilot(at, d, 8, P.WEDGE_T)
+        p -= _pilot(at, d, P.SCREW_L, P.WEDGE_T)
     return one(p)
 
 
 def _lift_pocket():
     half_y, half_z = P.GB_W / 2 + P.FIT, P.GB_H / 2 + P.FIT
-    y, z, face = P.BARREL_Y, P.LIFT_Z, P.LIFT_FACE_X + P.EPS
+    y, z, face = P.BARREL_Y, P.LIFT_Z, P.LIFT_FACE_X
     return span(-P.FAR, face, y - half_y, y + half_y, z - half_z, z + half_z) + rod_x(P.PIN_R + P.GAP, face - 1, 0, y, z)
 
 
@@ -377,7 +378,7 @@ def arm_gear():
     p = soften(p, P.CUT_R, lambda e: (e @ 0.5).Y > P.PIVOT_Y)
     p -= rod_x(P.PIN_R + P.PIN_RUN, -P.FAR, P.FAR, P.PIVOT_Y, P.PIVOT_Z)
     for at, d in arm_screws():
-        p -= _pilot(at, d, 10, P.ARM_T)
+        p -= _pilot(at, d, P.ARM_SCREW_L, P.ARM_T)
     return one(p)
 
 
@@ -403,11 +404,15 @@ def bearing_pin():
 
 # ================================================================================================= wheels
 def hub():
-    """Closed dish hub, axle frame: rim, web on the outer face, boss with a D bore."""
+    """Dish hub, axle frame: rim, web with round windows on the outer face, boss with a D bore."""
     h = P.WHEEL_W / 2
     body = rod_x(P.HUB_R, -h, h) - rod_x(P.HUB_R - P.RIM_T, -h - 1, h - P.WEB_T) + rod_x(P.BOSS_R, -h, h)
     r = P.SHAFT_R + P.BORE_FIT
     bore = rod_x(r, -h - 1, h + 1) & span(-h - 1, h + 1, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
+    ring = (P.BOSS_R + P.HUB_R - P.RIM_T) / 2
+    for i in range(P.HUB_WINDOWS):
+        a = 2 * math.pi * i / P.HUB_WINDOWS
+        body -= rod_x(P.WINDOW_R, 0, h + 1, ring * math.cos(a), ring * math.sin(a))
     return one(body - bore)
 
 

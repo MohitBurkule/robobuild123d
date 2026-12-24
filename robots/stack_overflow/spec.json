@@ -99,7 +99,7 @@
    "material": "pc",
    "process": "waterjet",
    "color": "#cfdbe0",
-   "label": "clear 1.5 mm polycarbonate floor",
+   "label": "clear 1 mm polycarbonate floor",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -124,7 +124,7 @@
    "material": "aluminium",
    "process": "waterjet",
    "color": "#b9b4b0",
-   "label": "1.2 mm aluminium rear plate",
+   "label": "1 mm aluminium rear plate",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -174,7 +174,7 @@
    "material": "pc",
    "process": "waterjet",
    "color": "#cfdbe0",
-   "label": "clear 2 mm polycarbonate side",
+   "label": "clear 1.5 mm polycarbonate side",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -224,7 +224,7 @@
    "material": "pc",
    "process": "waterjet",
    "color": "#cfdbe0",
-   "label": "clear 2 mm front piece beside the wedge",
+   "label": "clear 1.5 mm front piece beside the wedge",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -250,7 +250,7 @@
    "process": "waterjet",
    "color": "#cfdbe0",
    "serviceable": true,
-   "label": "clear 1.5 mm lid piece",
+   "label": "clear 1 mm lid piece",
    "split_cover_deviation": "the real robot has two lid pieces: arm, gears and towers stand up between them, so one sheet cannot cover both",
    "shape": {
     "type": "model",
@@ -357,7 +357,7 @@
    "material": "pc",
    "process": "waterjet",
    "color": "#cfdbe0",
-   "label": "clear 2 mm polycarbonate side",
+   "label": "clear 1.5 mm polycarbonate side",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -407,7 +407,7 @@
    "material": "pc",
    "process": "waterjet",
    "color": "#cfdbe0",
-   "label": "clear 2 mm front piece beside the wedge",
+   "label": "clear 1.5 mm front piece beside the wedge",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -433,7 +433,7 @@
    "process": "waterjet",
    "color": "#cfdbe0",
    "serviceable": true,
-   "label": "clear 1.5 mm lid piece",
+   "label": "clear 1 mm lid piece",
    "split_cover_deviation": "the real robot has two lid pieces: arm, gears and towers stand up between them, so one sheet cannot cover both",
    "shape": {
     "type": "model",
@@ -864,13 +864,13 @@
     0.0,
     0.0
    ],
-   "material": "steel",
+   "material": "aluminium",
    "process": "cots",
-   "stock": "3 mm steel rod",
+   "stock": "3 mm 7075 aluminium rod",
    "color": "#b9bec4",
    "retained": "press_fit",
    "rotates_with": "fixed",
-   "label": "3 mm steel pivot of the arm",
+   "label": "3 mm aluminium pivot of the arm",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -892,13 +892,13 @@
     0.0,
     0.0
    ],
-   "material": "steel",
+   "material": "aluminium",
    "process": "cots",
-   "stock": "3 mm steel rod",
+   "stock": "3 mm 7075 aluminium rod",
    "color": "#b9bec4",
    "retained": "press_fit",
    "rotates_with": "fixed",
-   "label": "3 mm steel pin, outer bearing of the pinion",
+   "label": "3 mm aluminium pin, outer bearing of the pinion",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -912,7 +912,7 @@
    "kind": "motor",
    "catalog": "n10_300rpm_6v",
    "at": [
-    -19.45,
+    -19.25,
     12.0,
     21.9675
    ],
@@ -930,9 +930,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    32.6,
+    33.1,
     18.8,
-    9.51
+    9.01
    ],
    "rot": [
     0.0,
@@ -947,14 +947,14 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    28.3,
-    18.4,
-    15.8
+    0.0,
+    -11.8,
+    5.3
    ],
    "rot": [
     0.0,
     0.0,
-    90.0
+    0.0
    ],
    "retained": "tape",
    "retained_reason": "VHB foam tape over its whole underside"
@@ -966,7 +966,7 @@
    "at": [
     -43.6,
     16.6,
-    21.45
+    21.95
    ],
    "rot": [
     0.0,
@@ -1017,7 +1017,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.8,
+    "grip": 2.3,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1054,7 +1054,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.8,
+    "grip": 2.3,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1090,7 +1090,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.0,
+    "grip": 1.5,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1126,14 +1126,14 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.0,
+    "grip": 1.5,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_lid_post_mid_r",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     42.7,
@@ -1157,23 +1157,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_lid_post_corner_r",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     41.0,
-    27.3,
+    28.4,
     25.2
    ],
    "dir": [
@@ -1193,19 +1193,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_lid_block_r",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     21.2,
@@ -1229,19 +1229,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_post_mid_r",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     42.7,
@@ -1265,19 +1265,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_post_corner_r",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     41.0,
@@ -1301,19 +1301,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_block_r0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     21.0,
@@ -1337,19 +1337,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_block_r1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     29.5,
@@ -1373,23 +1373,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_rear_r0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     24.6,
-    -23.2,
+    -23.0,
     7.0
    ],
    "dir": [
@@ -1409,23 +1409,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_rear_r1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     24.6,
-    -23.2,
+    -23.0,
     21.85
    ],
    "dir": [
@@ -1445,19 +1445,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_frame_r0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     12.9,
@@ -1481,19 +1481,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_frame_r1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     12.9,
@@ -1517,12 +1517,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1559,7 +1559,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.8,
+    "grip": 2.3,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1596,7 +1596,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.8,
+    "grip": 2.3,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1632,7 +1632,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.0,
+    "grip": 1.5,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -1668,14 +1668,14 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.0,
+    "grip": 1.5,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_lid_post_mid_l",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -42.7,
@@ -1699,23 +1699,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_lid_post_corner_l",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -41.0,
-    27.3,
+    28.4,
     25.2
    ],
    "dir": [
@@ -1735,19 +1735,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_lid_block_l",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -21.2,
@@ -1771,19 +1771,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_post_mid_l",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -42.7,
@@ -1807,19 +1807,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_post_corner_l",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -41.0,
@@ -1843,19 +1843,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_block_l0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -21.0,
@@ -1879,19 +1879,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_block_l1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -29.5,
@@ -1915,23 +1915,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_rear_l0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -24.6,
-    -23.2,
+    -23.0,
     7.0
    ],
    "dir": [
@@ -1951,23 +1951,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_rear_l1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -24.6,
-    -23.2,
+    -23.0,
     21.85
    ],
    "dir": [
@@ -1987,19 +1987,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_frame_l0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -12.9,
@@ -2023,19 +2023,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_floor_frame_l1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -12.9,
@@ -2059,19 +2059,19 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.5,
+    "grip": 1.0,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
   },
   {
    "id": "scr_wedge_0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     10.6,
@@ -2095,7 +2095,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2107,7 +2107,7 @@
   },
   {
    "id": "scr_wedge_1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     10.6,
@@ -2131,7 +2131,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2143,7 +2143,7 @@
   },
   {
    "id": "scr_wedge_2",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     10.6,
@@ -2167,7 +2167,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2182,7 +2182,7 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    34.61,
+    34.41,
     -11.0,
     14.9
    ],
@@ -2214,7 +2214,7 @@
     "clearance_d": 1.8,
     "into": "through",
     "side": "head",
-    "grip": 1.6
+    "grip": 1.4
    },
    "reason": "face mount: the screws clamp the gearbox face to the cheek"
   },
@@ -2223,7 +2223,7 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    34.61,
+    34.41,
     -20.0,
     14.9
    ],
@@ -2255,7 +2255,7 @@
     "clearance_d": 1.8,
     "into": "through",
     "side": "head",
-    "grip": 1.6
+    "grip": 1.4
    },
    "reason": "face mount: the screws clamp the gearbox face to the cheek"
   },
@@ -2264,7 +2264,7 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    -34.61,
+    -34.41,
     -11.0,
     14.9
    ],
@@ -2296,7 +2296,7 @@
     "clearance_d": 1.8,
     "into": "through",
     "side": "head",
-    "grip": 1.6
+    "grip": 1.4
    },
    "reason": "face mount: the screws clamp the gearbox face to the cheek"
   },
@@ -2305,7 +2305,7 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    -34.61,
+    -34.41,
     -20.0,
     14.9
    ],
@@ -2337,7 +2337,7 @@
     "clearance_d": 1.8,
     "into": "through",
     "side": "head",
-    "grip": 1.6
+    "grip": 1.4
    },
    "reason": "face mount: the screws clamp the gearbox face to the cheek"
   },
@@ -2484,7 +2484,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.0,
+    "grip": 1.5,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -2521,7 +2521,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.0,
+    "grip": 1.5,
     "pilot_d": 1.6
    },
    "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
@@ -2537,14 +2537,14 @@
    "slack_mm": 8.0,
    "via": [
     [
-     24.0,
+     25.4,
      0.6,
-     7.5
+     7.0
     ],
     [
-     -31.0,
+     -31.2,
      0.6,
-     7.5
+     7.0
     ]
    ]
   },
@@ -2557,20 +2557,15 @@
    "slack_mm": 8.0,
    "via": [
     [
-     -31.0,
+     -31.2,
      0.6,
-     11.0
-    ],
-    [
-     24.0,
-     0.6,
-     11.0
+     10.5
     ]
    ]
   },
   {
    "id": "w_m_r",
-   "from": "rx_esc.m2",
+   "from": "rx_esc.m1",
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 26,
@@ -2578,7 +2573,7 @@
   },
   {
    "id": "w_m_l",
-   "from": "rx_esc.m1",
+   "from": "rx_esc.m2",
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 26,
@@ -2590,7 +2585,19 @@
    "to": "lift_motor.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     14.7,
+     0.6,
+     14.0
+    ],
+    [
+     -31.2,
+     0.6,
+     14.0
+    ]
+   ]
   }
  ],
  "connections": [
@@ -2666,7 +2673,7 @@
    "a": "arm_gear",
    "b": "pivot_pin",
    "method": "shaft",
-   "reason": "the gear hub turns on the fixed steel pivot between the two towers",
+   "reason": "the gear hub turns on the fixed pivot between the two towers",
    "clearance_mm": 0.15
   },
   {
@@ -2734,9 +2741,9 @@
   },
   {
    "a": "rx_esc",
-   "b": "battery",
+   "b": "floor",
    "method": "tape",
-   "reason": "2.3 g board on foam tape on top of the pack, in the closed bay under the lid"
+   "reason": "2.3 g board flat on foam tape on the floor, between the two motor blocks and behind the towers"
   }
  ],
  "allow_overlap": [

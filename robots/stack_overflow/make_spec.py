@@ -45,37 +45,37 @@ def screw(sid, length, at, d, through, into, grip, **kw):
 SIDES = (("r", 1), ("l", -1))
 # ------------------------------------------------------------------------------------------------ clear box
 made("frame", "structure", **PETG, print_orientation="+z", label="grey-blue print: pivot towers, lift motor barrel and the support under the wedge")
-made("floor", "structure", **PC, label="clear 1.5 mm polycarbonate floor")
-made("rear", "armor", material="aluminium", process="waterjet", color=ALU, label="1.2 mm aluminium rear plate")
+made("floor", "structure", **PC, label="clear 1 mm polycarbonate floor")
+made("rear", "armor", material="aluminium", process="waterjet", color=ALU, label="1 mm aluminium rear plate")
 made("wedge", "wedge", material="aluminium", process="sheet_bent", color=ALU, label="1 mm aluminium folded wedge: centre face, two side facets, two ears")
 for s, sx in SIDES:
     def flip(v):
         return [sx * v[0], v[1], v[2]]
     side, green, front, lid, blk = (f"{n}_{s}" for n in ("side", "green", "front", "lid", "block"))
-    made(side, "structure", **PC, label="clear 2 mm polycarbonate side")
+    made(side, "structure", **PC, label="clear 1.5 mm polycarbonate side")
     made(green, "armor", material="fr4", process="waterjet", color=GREEN, label="green FR4 side armour, as at AWS 67")
-    made(front, "armor", **PC, label="clear 2 mm front piece beside the wedge")
-    made(lid, "armor", **PC, serviceable=True, label="clear 1.5 mm lid piece",
+    made(front, "armor", **PC, label="clear 1.5 mm front piece beside the wedge")
+    made(lid, "armor", **PC, serviceable=True, label="clear 1 mm lid piece",
          split_cover_deviation="the real robot has two lid pieces: arm, gears and towers stand up between them, so one sheet cannot cover both")
     for n in ("corner", "mid"):
         made(f"post_{n}_{s}", "structure", **PETG, print_orientation="+z", label="printed post the sheets are screwed to")
     made(blk, "structure", **PETG, print_orientation="+z", label="printed drive motor block, closed behind by the rear plate")
     for i, (post, (y, z)) in enumerate(zip(("mid", "corner"), P.SIDE_SCREWS)):
-        screw(f"scr_side_{post}_{s}", 8, flip([P.HALF_W + P.GREEN_T, y, z]), [-sx, 0, 0], [green, side], f"post_{post}_{s}", P.GREEN_T + P.SIDE_T)
+        screw(f"scr_side_{post}_{s}", P.SIDE_SCREW_L, flip([P.HALF_W + P.GREEN_T, y, z]), [-sx, 0, 0], [green, side], f"post_{post}_{s}", P.GREEN_T + P.SIDE_T)
     for i, (at, d) in enumerate(G.front_screws(sx)):
-        screw(f"scr_front_{s}{i}", 8, at, d, [front], f"post_corner_{s}", P.FRONT_T)
+        screw(f"scr_front_{s}{i}", P.SIDE_SCREW_L, at, d, [front], f"post_corner_{s}", P.FRONT_T)
     for host, (x, y) in zip((f"post_mid_{s}", f"post_corner_{s}", blk), P.LID_SCREWS):
-        screw(f"scr_lid_{host}", 8, [sx * x, y, P.SIDE_TOP], DOWN, [lid], host, P.LID_T)
+        screw(f"scr_lid_{host}", P.SCREW_L, [sx * x, y, P.SIDE_TOP], DOWN, [lid], host, P.LID_T)
     for host, (x, y) in zip((f"post_mid_{s}", f"post_corner_{s}"), P.POST_FLOOR_SCREWS):
-        screw(f"scr_floor_{host}", 8, [sx * x, y, P.SIDE_Z0], UP, ["floor"], host, P.FLOOR_T)
+        screw(f"scr_floor_{host}", P.SCREW_L, [sx * x, y, P.SIDE_Z0], UP, ["floor"], host, P.FLOOR_T)
     for i, (x, y) in enumerate(P.BLOCK_FLOOR_SCREWS):
-        screw(f"scr_floor_block_{s}{i}", 8, [sx * x, y, P.SIDE_Z0], UP, ["floor"], blk, P.FLOOR_T)
+        screw(f"scr_floor_block_{s}{i}", P.SCREW_L, [sx * x, y, P.SIDE_Z0], UP, ["floor"], blk, P.FLOOR_T)
     for i, z in enumerate(P.REAR_SCREW_Z):
-        screw(f"scr_rear_{s}{i}", 8, [sx * P.REAR_SCREW_X, P.REAR_Y - P.REAR_T, z], [0, 1, 0], ["rear"], blk, P.REAR_T)
+        screw(f"scr_rear_{s}{i}", P.SCREW_L, [sx * P.REAR_SCREW_X, P.REAR_Y - P.REAR_T, z], [0, 1, 0], ["rear"], blk, P.REAR_T)
     for i, (x, y) in enumerate(P.FRAME_SCREWS):
-        screw(f"scr_floor_frame_{s}{i}", 8, [sx * x, y, P.SIDE_Z0], UP, ["floor"], "frame", P.FLOOR_T)
+        screw(f"scr_floor_frame_{s}{i}", P.SCREW_L, [sx * x, y, P.SIDE_Z0], UP, ["floor"], "frame", P.FLOOR_T)
 for i, (at, d) in enumerate(G.wedge_screws()):
-    screw(f"scr_wedge_{i}", 8, at, d, ["wedge"], "frame", P.WEDGE_T)
+    screw(f"scr_wedge_{i}", P.SCREW_L, at, d, ["wedge"], "frame", P.WEDGE_T)
 
 # ------------------------------------------------------------------------------------------------ drive
 for s, sx in SIDES:
@@ -109,14 +109,14 @@ made("arm", "weapon", **PETG, print_orientation="+x", rotates_with="arm", actuat
 made("arm_gear", "structure", **PETG, print_orientation="+x", **ON_ARM, label="sector gear on the pivot with the tongue the arm is screwed to")
 made("sleeve", "other", material="tpu", process="fdm", print_orientation="-z", color=BLACK, **ON_ARM, label="black grip sleeve on the finger")
 for i, (at, d) in enumerate(G.arm_screws()):
-    screw(f"scr_arm_{i}", 10, at, d, ["arm"], "arm_gear", P.ARM_T, parent="arm")
+    screw(f"scr_arm_{i}", P.ARM_SCREW_L, at, d, ["arm"], "arm_gear", P.ARM_T, parent="arm")
 join("sleeve", "arm", "press_fit", "elastic sleeve stretched over the finger like heat-shrink, with contact glue underneath", interference_mm=0.1, mechanical_key=True)
 made("pinion", "pulley", **PETG, print_orientation="+x", rotates_with="pinion", label="nine-tooth pinion on the lift motor",
      joint={"kind": "revolute", "axis": [-1.0, 0.0, 0.0], "pivot": r4([0, P.BARREL_Y, P.LIFT_Z]), "min": 0.0, "max": round(P.ARM_UP * RATIO, 3), "default": 0.0})
-for pid, label in (("pivot_pin", "3 mm steel pivot of the arm"), ("bearing_pin", "3 mm steel pin, outer bearing of the pinion")):
-    made(pid, "pin", material="steel", process="cots", stock="3 mm steel rod", color=STEEL, retained="press_fit", rotates_with="fixed", label=label)
+for pid, label in (("pivot_pin", "3 mm aluminium pivot of the arm"), ("bearing_pin", "3 mm aluminium pin, outer bearing of the pinion")):
+    made(pid, "pin", material="aluminium", process="cots", stock="3 mm 7075 aluminium rod", color=STEEL, retained="press_fit", rotates_with="fixed", label=label)
     join(pid, "frame", "press_fit", "3 mm rod pressed into the printed tower, carries the arm's load in shear", interference_mm=0.05, mechanical_key=True)
-join("arm_gear", "pivot_pin", "shaft", "the gear hub turns on the fixed steel pivot between the two towers", clearance_mm=P.PIN_RUN)
+join("arm_gear", "pivot_pin", "shaft", "the gear hub turns on the fixed pivot between the two towers", clearance_mm=P.PIN_RUN)
 join("pinion", "bearing_pin", "shaft", "the free end of the pinion turns on this pin, so the tooth load does not bend the motor shaft", clearance_mm=P.PIN_RUN)
 cots("lift_motor", "motor", P.LIFT_ID, [P.LIFT_FACE_X - P.LIFT_FACE, P.BARREL_Y, P.LIFT_Z], [90, 0, 0], rotates_with="fixed", retained="glue",
      label="N10 300 rpm gearmotor in the left barrel")
@@ -134,11 +134,11 @@ for a, why in (("post_corner_r", "post face in front and its ledge above stop th
                ("frame", "the right tower's flat wall stops the pack moving inwards"),
                ("side_r", "the screwed side sheet closes the bay and stops the pack moving outwards")):
     join("battery", a, "interlock", why, mechanical_key=True)
-cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 90], retained="tape", retained_reason="VHB foam tape over its whole underside")
-join("rx_esc", "battery", "tape", "2.3 g board on foam tape on top of the pack, in the closed bay under the lid")
+cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], O, retained="tape", retained_reason="VHB foam tape over its whole underside")
+join("rx_esc", "floor", "tape", "2.3 g board flat on foam tape on the floor, between the two motor blocks and behind the towers")
 cots("switch", "switch", P.SWITCH_ID, [-P.SW_X, P.SW_Y, P.SW_Z], [0, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[0, -1, 0], retained="screws")
 for host, y in zip(("post_mid_l", "post_corner_l"), G.SWITCH_YS):
-    screw(f"scr_switch_{host}", 8, [-P.SW_X, y, P.SIDE_TOP], DOWN, ["lid_l", "switch"], host, P.LID_T + P.SW_FLANGE)
+    screw(f"scr_switch_{host}", P.SIDE_SCREW_L, [-P.SW_X, y, P.SIDE_TOP], DOWN, ["lid_l", "switch"], host, P.LID_T + P.SW_FLANGE)
 
 
 def wire(wid, a, b, kind, awg, via=()):
@@ -146,12 +146,13 @@ def wire(wid, a, b, kind, awg, via=()):
 
 
 # everything that crosses the robot goes behind the towers, low over the floor, away from the gears
-LOW, HIGH, BACK = P.FLOOR_Z + 3.0, P.FLOOR_Z + 6.5, P.TOWER_REAR - 4.0
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[24.0, BACK, LOW], [-31.0, BACK, LOW]])
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[-31.0, BACK, HIGH], [24.0, BACK, HIGH]])
-wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26)
-wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26)
-wire("w_lift", "rx_esc.wpn", "lift_motor.terminals", "motor", 26)
+OUT, BACK = P.BARREL_X1 + 2.5, P.TOWER_REAR - 4.0
+LOW, MID, HIGH = (P.FLOOR_Z + h for h in (3.0, 6.5, 10.0))
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[P.LUG_X1, BACK, LOW], [-OUT, BACK, LOW]])
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [[-OUT, BACK, MID]])
+wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
+wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
+wire("w_lift", "rx_esc.wpn", "lift_motor.terminals", "motor", 26, [[P.BLOCK_X0 - 3.0, BACK, HIGH], [-OUT, BACK, HIGH]])
 
 spec = {
     "name": "Stack Overflow", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller", "generator": "make_spec.py",
