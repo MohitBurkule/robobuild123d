@@ -26,6 +26,7 @@ SPECK = 0.004        # share of the radius squared; smaller fills are leftovers 
 REACHES = 1e-3, 1e-4      # mm, within this the fuse takes two faces for one; the first that closes the mesh is used
 PLACES = 3           # digits of the centre and radius of an arc that was drawn
 SAME = 1e-4          # mm, a corner of one level this near to one of another level is that corner
+LOST = 1e-3          # share of the volume a good stack may lose; a failed fuse drops whole levels without a word
 JOIN = 1e-3          # mm, plan points nearer than this are one
 
 
@@ -165,6 +166,6 @@ def round_levels(body, r):
                  for z0, z1 in zip(zs, zs[1:]) for face in faces(closed(plan(body, (z0 + z1) / 2), nudge * r), nudge * r, known)]
         for reach in REACHES:
             solids = slabs[0].fuse(*slabs[1:], tol=reach).clean().solids()
-            if len(solids) == 1 and closed_mesh()(body, solids[0]):
+            if len(solids) == 1 and solids[0].volume > (1 - LOST) * body.volume and closed_mesh()(body, solids[0]):
                 return solids[0]
     raise ValueError("the levels do not stack to one closed solid")
