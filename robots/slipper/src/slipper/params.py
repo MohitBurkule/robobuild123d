@@ -3,22 +3,29 @@
 PHOTO numbers come from a pinhole camera fit of aws62: the 20 window centres of the flap plus 9 body and flap corners
 (rms under 2 px on the windows). The fit gives ratios; LENGTH sets the scale (just inside the old 4 inch cube).
 CAT numbers are read from robot/catalog.py. Everything else is a clearance, a wall or a relation.
+The first two blocks are the masters: another motor, battery or body width is one edit there, and the tray built with
+robot.cad.chassis follows, or says what no longer fits.
 """
 import math
 
 from robot.catalog import find
+from robot.cad.chassis import Gearmotor, Pack, Servo
 from robot.cad.parts_lib import catalog_size as size
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
-MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180"
-ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
+MOTOR_ID = "bbb_n10_1000rpm"
+SERVO_ID = "servo_cs07"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "malenki_nano"
+SWITCH_ID = "switch_bbb_ant_rvrn2"
 
 
 # ------------------------------------------------------------------------------------------------ photo masters
 LENGTH = 100.0
 TOE_Y = 48.0
 REAR_Y = TOE_Y - LENGTH
-TOE_HW, HEEL_HW = 27.0, 39.5       # half width in plan: the body tapers to the toe
+TOE_HW = 27.0                      # half width in plan: the body tapers to the toe
+HEEL_HW = 39.5
 TOE_Z = 1.9                        # top of the toe edge
 SLOPE = math.degrees(math.atan(0.486))
 HEEL_R = 16.0                      # radius of the rounded shoulders at the heel, shrinks to nothing at the toe
@@ -98,19 +105,23 @@ def skin_x(y, z):
 PIN_HW = skin_x(PIN_Y, PIN_Z + PIN_R) - 0.4
 
 # ------------------------------------------------------------------------------------------------ drive
-MOTOR_LEN, MOTOR_H, MOTOR_W = size(MOTOR_ID)  # the 12 mm side stands upright
-SHAFT = find(MOTOR_ID).shaft
-WHEEL_D, WHEEL_W, WHEEL_IN = 22.0, 6.0, 27.2
-AXLE_Y, AXLE_Z = -37.0, WHEEL_D / 2
+MOTOR = Gearmotor.of(MOTOR_ID, upright=True, roll=90)   # its broad side stands upright
+MOTOR_LEN, MOTOR_H, MOTOR_W = size(MOTOR_ID)[0], MOTOR.height, MOTOR.width
+WHEEL_D = 22.0
+WHEEL_W = 6.0
+AXLE_Y = -37.0
+AXLE_Z = WHEEL_D / 2
+WHEEL_SIDE, HUB_GAP = 1.25, 2.45   # wheel to the inside of the silver wall where that is narrowest, gearbox to hub
+WHEEL_IN = half_width(AXLE_Y + WHEEL_D / 2) - WALL - WHEEL_SIDE - WHEEL_W
 WHEEL_X = WHEEL_IN + WHEEL_W / 2
-GEARBOX_FACE = 24.75
-MOTOR_X = GEARBOX_FACE - SHAFT["at"][0]
-MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
+GEARBOX_FACE = WHEEL_IN - HUB_GAP
+MOTOR_X = GEARBOX_FACE - MOTOR.face
+MOTOR_BACK = MOTOR_X + MOTOR.back
 MOTOR_TOP = AXLE_Z + MOTOR_H / 2
 DIVIDER = 2 * (MOTOR_BACK - FIT)    # wall between the two motors
 TYRE_T, RIM_T, HUB_BOSS_R = 2.4, 1.6, 3.4
 SPOKES, SPOKE_W = 4, 2.6
-SHAFT_R, FLAT_Z, BORE_FIT = SHAFT["dia"] / 2, 1.0, -0.02
+SHAFT_R, FLAT_Z, BORE_FIT = MOTOR.shaft_r, MOTOR.flat, -0.02
 COLLAR_SLOT = 4.8                  # slot for the gearbox collar
 WHEEL_CLEAR_Y = AXLE_Y + WHEEL_D / 2 + 1.2   # nothing beside the wheels behind this line
 WHEEL_GAP = 1.6                    # floor slot round the wheel
@@ -124,10 +135,13 @@ TWO_FEET = 2 * BLEND + 0.1          # gap between two walls with a fillet at eac
 TOE_ROOM = 1.15                    # base left in front of a wall, for the fillet at its foot
 POST = 6.2                         # square screw posts
 STRAP_T = 1.6
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
+BATTERY = Pack.of(BATTERY_ID, 90)
+BAT_W, BAT_L, BAT_H = BATTERY.size
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
 LIFT = 0.45                        # parts stand on pads, clear of the floor fillets
-BAT_X0, BAT_Y0 = 6.0, -22.2
+MOTOR_FRONT, MOTOR_REAR = AXLE_Y + MOTOR_W / 2 + POCKET, AXLE_Y - MOTOR_W / 2 - POCKET
+BAY_GAP = 3.25                     # screw post ahead of the motor to the battery
+BAT_X0, BAT_Y0 = 6.0, MOTOR_FRONT + POST + BAY_GAP
 BAT_X, BAT_Y, BAT_Z = BAT_X0 + BAT_W / 2, BAT_Y0 + BAT_L / 2, BASE_Z + LIFT + BAT_H / 2
 BAT_TOP = BAT_Z + BAT_H / 2
 ESC_X0 = BAT_X0 + BAT_W + 0.4
@@ -139,7 +153,6 @@ WING_X = -5.0                      # left edge of the cover ahead of the horn
 COVER_N = -FLAP_T - 0.9            # top of the sloped cover under the flap
 COVER_END_Y = 15.6
 STRAP_REAR = -49.8
-MOTOR_FRONT, MOTOR_REAR = AXLE_Y + MOTOR_W / 2 + POCKET, AXLE_Y - MOTOR_W / 2 - POCKET
 ESC_PAD = ESC_H - 2 * BLEND        # pad under the ESC, clear of the rounded corners
 STRAP_POST_Z = STRAP_Z - FIT / 3   # posts end a hair under the strap, so its screws pull it down
 POST_X = 19.0
@@ -147,7 +160,9 @@ STRAP_SCREWS = ((POST_X, -46.6), (-POST_X, -46.6), (POST_X, MOTOR_FRONT + POST /
 
 # ------------------------------------------------------------------------------------------------ servo and horn
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)     # L includes the ears
-SERVO_CASE, SERVO_EAR_Z, SERVO_EAR_T, SERVO_HOLE = 23.0, 6.9, 2.5, 13.75   # CAT, servo frame
+SERVO, (_, SERVO_EAR) = Servo.of(SERVO_ID), Servo.of(SERVO_ID).ears            # servo frame
+SERVO_CASE, SERVO_EAR_Z, SERVO_EAR_T = SERVO.body.size[0], SERVO_EAR.center[2], round(SERVO_EAR.size[2], 4)
+SERVO_HOLE = SERVO_EAR.center[0]
 SERVO_OUT = (SERVO_CASE - SERVO_W) / 2                                     # output shaft off the case centre
 AXIS_U, AXIS_N = 20.0, -FLAP_T - 7.4                                       # servo axis in the flap frame
 SERVO_U = AXIS_U + SERVO_OUT
