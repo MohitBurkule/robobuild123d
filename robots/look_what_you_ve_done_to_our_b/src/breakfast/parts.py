@@ -1,88 +1,25 @@
-"""One function per made part. Wheels and brackets are in their own frame, all else in world coordinates."""
+"""One function per made part. Wheels and brackets are in their own frame, all else in world coordinates.
+
+Body and belly plate are a tub and its lid (robot.cad.chassis) that stand on their head: the deck is the tub's floor, as it
+is printed, and everything goes in from the belly. `chassis()` and the functions that say so are in that frame, the robot
+turned over about its X axis; `turned` goes there and back."""
 import math
+from functools import lru_cache, partial
 
 import build123d as bd
 import numpy as np
-import trimesh
 from scipy.spatial import ConvexHull
 
-from robot import geom
-from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, span, Tyre
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Post, Shell, Stop
+from robot.cad.chassis.fittings import span as span3
+from robot.cad.parts_lib import BlindBore, both, mirror_of as mirrored, one, rod_x, rod_z, span, Tyre
+from robot.cad.rounding import along, at_mid, closed_mesh, soften_chains
 
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def rounded(r, z0, z1, x, y):
-    """Upright rod with a rounded top end: a blind hole without a sharp bottom."""
-    rod = rod_z(r, z0, z1, x, y)
-    return rod.solids()[0].fillet(P.BLEND, rod.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[-1:])
-
-
-def concave(solid):
-    """Straight and curved inside edges of a solid."""
-    eps = P.EDGE_MATCH
-    owner = {}
-    for f in solid.faces():
-        for e in f.edges():
-            key = tuple(round(c, 3) for c in (*(e @ 0.5), *e.bounding_box().size, e.length))
-            owner.setdefault(key, (e, []))[1].append(f)
-    out = []
-    for e, faces in owner.values():
-        if len(faces) == 2:
-            p = e @ 0.5
-            n1, n2 = (f.normal_at(p) for f in faces)
-            c = n1.dot(n2)
-            # a point just ahead of the first face and just behind the second: in the material only at an inside corner
-            if c < P.SMOOTH and solid.is_inside(p + (n1 - n2 * (c + (1 - P.SMOOTH) * 2)) * eps):
-                out.append(e)
-    return out
-
-
-def chains(edges):
-    """Edges grouped by shared end points."""
-    out = []
-    for e in edges:
-        ends = {tuple(round(c, 2) for c in e @ t) for t in (0, 1)}
-        touching = [g for g in out if g[0] & ends]
-        out = [g for g in out if g not in touching]
-        out.append((ends.union(*(g[0] for g in touching)), sum((g[1] for g in touching), [e])))
-    return [g[1] for g in out]
-
-
-def closed(solid):
-    """True when the verifier's mesh of the solid has no open edge."""
-    return trimesh.Trimesh(*geom.tessellate(solid, geom.FINE), process=True).is_watertight
-
-
-def filleted(solid, mids, r):
-    """The solid with its edges at `mids` rounded, or None when the kernel or the mesh refuses every radius near r."""
-    edges = [e for e in solid.edges() if any((e @ 0.5 - m).length < P.EDGE_MATCH for m in mids)]
-    for nudge in P.NUDGES if edges else ():
-        try:
-            out = solid.fillet(r * nudge, edges)
-        except Exception:  # noqa: BLE001 - the kernel gives no reason
-            continue
-        if out.is_valid and len(out.solids()) == 1 and closed(out.solids()[0]):
-            return out.solids()[0]
-    return None
-
-
-def blend(solid, pick, r=None):
-    """Round the inside edges that `pick` accepts: chain by chain, halving a chain the kernel refuses."""
-    todo = [[e @ 0.5 for e in c] for c in chains([e for e in concave(solid) if pick(e)])]
-    while todo:
-        mids = todo.pop(0)
-        out = filleted(solid, mids, r or P.BLEND)
-        if out is not None:
-            solid = out
-        elif len(mids) > 1:
-            todo += [mids[:len(mids) // 2], mids[len(mids) // 2:]]
-    return solid
-
-
-def upright(e):
-    return e.geom_type == bd.GeomType.LINE and abs(e.tangent_at(0.5).Z) > 0.99
+soft = partial(soften_chains, order="first", nudges=P.NUDGES, checks=(closed_mesh(),))
 
 
 def planes_of(points):
@@ -187,93 +124,99 @@ def switch_screws():
     return [(P.SWITCH_X + s * P.SW_PITCH / 2, P.SWITCH_Y) for s in (1, -1)]
 
 
-def motor_seats():
-    """Right-hand side: ribs over each motor and a stop behind it, hanging from the deck."""
-    top, seat = P.DECK_Z + P.EPS, P.MOTOR_H / 2 + P.FIT
-    out = None
-    for y in (P.AXLE_Y, -P.AXLE_Y):
-        for x in (P.MOTOR_BACK + 2.75 * P.STOP_W, P.DECK_SCREW_X):          # the outer one joins the two screw bosses
-            rib = span(x - P.RIB / 2, x + P.RIB / 2, y - P.MOTOR_W / 2, y + P.MOTOR_W / 2, seat, top)
-            out = rib if out is None else out + rib
-        x1 = P.MOTOR_BACK - P.FIT
-        out += span(x1 - P.RIB, x1, y - P.STOP_W - P.EPS, y, -P.MOTOR_H / 4, top)
-    return out
+def outline():
+    """The body seen from above, both end blocks at their widest."""
+    low_x, mid, tip = P.BLOCK_LOW
+    ahead = [(P.WAIST, P.NOTCH_Y), (low_x, P.NOTCH_Y), (low_x, P.NOTCH_Y + P.BLUNT), mid, tip]
+    return Plan(tuple((x, y, 0) for x, y in [(x, -y) for x, y in reversed(ahead)] + ahead))
 
 
-def esc_rack():
-    """Hangs from the deck: end posts and side fences round the ESC, which also stop the battery from lifting."""
-    top, low, edge = P.DECK_Z + P.EPS, P.BAT_TOP + P.FIT, P.ESC_L / 2 + P.FIT
-    side = P.ESC_W / 2 + P.FIT
-    out = None
-    for s in (1, -1):
-        for part in (span(-P.STOP_W / 2, P.STOP_W / 2, s * edge, s * (edge + P.RIB), low, top),
-                     span(-P.STOP_W / 2, P.STOP_W / 2, s * (edge - P.RIB), s * (edge + P.EPS), P.ESC_TOP + P.FIT, top),
-                     span(s * side, s * (side + P.RIB), -P.STOP_W, P.STOP_W, P.ESC_Z, top)):
-            out = part if out is None else out + part
-    return out
+def opening():
+    """The belly opening that the plate sinks into, turned over."""
+    low_x, mid, tip = P.BLOCK_LOW
+    w, gap, step = P.WAIST - P.WALL, P.BASE_INSET, P.NOTCH_Y + P.WALL
+    turn = (mid[0] - gap, mid[1] - gap / 2)
+    far = low_x - gap
+    cut = far - P.PLATE_CORNER
+    slant = step + (turn[1] - step) / (turn[0] - far) * (cut - far)
+    ahead = [(w, -P.NOTCH_IN, 0), (w, step, P.BLEND), (cut, step, 0), (cut, slant, 0), (*turn, 0), (tip[0] - gap, tip[1] - gap, 0)]
+    return Plan(tuple((x, -y, r) for x, y, r in reversed(ahead)))
+
+
+def ends(half, up, axis=1, off=0.0):
+    """A post against both ends of a part."""
+    return tuple(Stop(s, half, P.RIB, up, P.FIT, off, axis) for s in (1, -1))
+
+
+def motor_seat(y):
+    """Two ribs under the motor (the outer one joins the two screw bosses) and a stop behind it, beside its terminals."""
+    m, half = P.MOT, P.RIB / 2
+    ribs = tuple((x - half, x + half) for x in (P.MOTOR_X + m.back + 2.75 * P.STOP_W, P.DECK_SCREW_X))
+    stop = Stop(-1, P.STOP_W / 2, P.RIB, 0.75 * m.height, m.tail - m.back + P.FIT, P.STOP_W / 2)
+    return MotorSeat("motor", m, P.MOTOR_X, y, 0, ribs, cheek=0, gap=P.FIT, slip=P.FIT, stop=stop, slot_gap=P.SHAFT_GAP, grip=0)
+
+
+@lru_cache(maxsize=None)
+def chassis():
+    board = P.BOARD.at(0, 0, -P.ESC_TOP)
+    esc = Cradle("rx_esc", board, (), stops=(*ends(P.STOP_W / 2, P.ESC_TOP - P.BAT_TOP - P.FIT),
+                                             *ends(P.STOP_W, P.ESC_H / 2, axis=0)))
+    switch = span3(P.SWITCH_X - P.SW_L / 2, P.SWITCH_X + P.SW_L / 2, -P.SWITCH_Y - P.SW_W / 2, -P.SWITCH_Y + P.SW_W / 2,
+                   -P.SW_SEAT, -P.SW_Z - P.SW_BACK)
+    shell = Shell(outline(), P.WALL, -P.HALF_H, -P.DECK_Z, P.HALF_H, tuple(Post(x, -y, P.BOSS_R) for x, y in P.BASE_SCREWS),
+                  corner_r=0, notch_r=0)
+    return Chassis(shell, Lid(opening(), -P.BASE_Z, P.HALF_H, P.FIT), motors=(motor_seat(P.AXLE_Y), motor_seat(-P.AXLE_Y)), bays=(esc,),
+                   loose=(("battery", P.PACK.at(0, 0, -P.BAT_TOP)), ("switch", switch)))
+
+
+def at_wheel(p):
+    """In the notch round a pair of wheels: rounded no more than the tyres have room for."""
+    return abs(p.X) > P.WAIST - P.FIT and abs(p.Y) < P.NOTCH_Y + P.FIT
+
+
+def round_body(body):
+    body = soft(body, P.BLEND, along("Z", at_wheel))
+    body = soft(body, P.BLEND * P.BLEND_UP, along("Z", lambda p: not at_wheel(p)))
+    return soft(body, P.BLEND, at_mid(lambda p: abs(p.Z + P.DECK_Z) < P.FIT))
 
 
 def body():
     """Deck, walls, ramps and end blocks in one print, deck down on the bed. Open below for the base plate."""
-    shell = one(outer() - end_cavity() - rear_cavity() - waist_cavity())
-    # the wheel notches, and room for the rounded inside corners of the belly plate
-    shell = blend(shell, upright)
-    corner = rounded(P.BLEND + P.FIT, -P.HALF_H - P.EPS, P.BASE_Z + P.FIT + P.BLEND, P.WAIST - P.WALL, P.NOTCH_Y + P.WALL)
-    shell = one(shell - both(corner))
-    room = P.DECK_Z + P.EPS
-    inner = both(motor_seats()) + esc_rack()
-    for x, y in bracket_screws():
-        inner += rod_z(P.BOSS_R, P.LEG_TOP, room, x, y)
-    for x, y in P.BASE_SCREWS:
-        inner += rod_z(P.BOSS_R, P.BASE_Z, room, x, y)
-    half = P.SW_L / 2 + P.EPS
-    inner += span(P.SWITCH_X - half, P.SWITCH_X + half, P.SWITCH_Y - P.SW_W / 2 - P.EPS, P.BLOCK_TOP[2], P.SW_SEAT, room)
-    shell = one(shell + (inner & outer()))
-    shell = blend(shell, upright, P.BLEND_UP)
-    shell = blend(shell, lambda e: abs((e @ 0.5).Z - P.DECK_Z) < P.FIT)
-    slot = bd.Pos(P.SWITCH_X, P.SWITCH_Y, 0) * bd.extrude(bd.RectangleRounded(*P.SW_SLOT, 1.0), P.HALF_H + P.EPS)
-    shell -= slot
-    for x, y in bracket_screws() + switch_screws():
-        shell -= rod_z(P.M2_CLEAR / 2, 0, P.HALF_H + P.EPS, x, y)
-    for x, y in P.BASE_SCREWS:
-        shell -= rounded(P.INSERT_R, P.BASE_Z - P.EPS, P.BASE_Z + P.BASE_SCREW_L, x, y)
-    for y in (P.AXLE_Y, -P.AXLE_Y):
-        w0, w1 = P.WAIST - P.WALL - P.EPS, P.WAIST + P.EPS
-        slot = rod_x(P.SHAFT_SLOT / 2, w0, w1, y) + span(w0, w1, y - P.SHAFT_SLOT / 2, y + P.SHAFT_SLOT / 2, -P.HALF_H - P.EPS, 0)
-        shell -= both(slot)
-    return one(shell)
+    root, top = -P.DECK_Z - P.EPS, P.HALF_H + P.EPS
+    adds = [rod_z(P.BOSS_R, root, -P.LEG_TOP, x, y) for x, y in bracket_screws()]
+    half, edge = P.SW_L / 2 + P.EPS, P.BOARD.size[1] / 2 + P.FIT
+    adds.append(span(P.SWITCH_X - half, P.SWITCH_X + half, -P.BLOCK_TOP[2], P.SW_W / 2 + P.EPS - P.SWITCH_Y, root, -P.SW_SEAT))
+    adds += [span(-P.STOP_W / 2, P.STOP_W / 2, s * (edge - P.RIB), s * (edge + P.EPS), root, -P.ESC_TOP - P.FIT) for s in (1, -1)]
+    cuts = [bd.Pos(P.SWITCH_X, -P.SWITCH_Y, -top) * bd.extrude(bd.RectangleRounded(*P.SW_SLOT, 1.0), top)]
+    cuts += [rod_z(P.M2_CLEAR / 2, -top, 0, x, y) for x, y in bracket_screws() + [(x, -y) for x, y in switch_screws()]]
+    insert = BlindBore(P.INSERT_R, P.BASE_SCREW_L, P.BLEND)
+    cuts += [insert.at((x, -y, -P.BASE_Z), (0, 0, -1)) for x, y in P.BASE_SCREWS]
+    corner = BlindBore(P.BLEND + P.FIT, P.BASE_T + P.FIT + P.BLEND, P.BLEND)     # room for the belly plate's rounded inside corners
+    cuts.append(both(corner.at((P.WAIST - P.WALL, -P.NOTCH_Y - P.WALL, P.HALF_H), (0, 0, -1))))
+    room = turned(one(end_cavity() + rear_cavity() + waist_cavity()))
+    return turned(chassis().tub(adds, cuts, block=turned(outer()), room=room, finish=round_body))
 
 
 # ------------------------------------------------------------------------------------------------ base plate
 def base():
     """Flat belly plate inside the walls, countersunk M2 screws into the body's posts, ribs either side of the battery."""
-    low_x, mid, tip = P.BLOCK_LOW
-    w, gap = P.WAIST - P.WALL - P.FIT, P.BASE_INSET
-    y0 = P.NOTCH_Y + P.WALL + P.FIT
-    far = (low_x - gap, y0)
-    turn = (mid[0] - gap, mid[1] - gap / 2)
-    cut = far[0] - P.PLATE_CORNER
-    slope = (turn[1] - far[1]) / (turn[0] - far[0])
-    right = [(w, -P.NOTCH_IN + P.FIT), (w, y0), (cut, y0), (cut, far[1] + slope * (cut - far[0])), turn, (tip[0] - gap, tip[1] - gap)]
-    pts = right + [(-x, y) for x, y in reversed(right)]
-    plate = bd.Pos(0, 0, -P.HALF_H) * bd.extrude(bd.make_face(bd.Polyline(*pts, close=True)), P.BASE_T)
-    plate = blend(plate.solids()[0], upright)
-    side = P.BAT_W / 2 + P.FIT
-    for s in (1, -1):
-        for y in (1, -1):
-            plate += span(s * side, s * (side + P.RIB), y * P.STOP_W * 2, y * P.STOP_W * 3.5, P.BASE_Z - P.EPS, P.BAT_Z)
-        plate += span(-P.STOP_W, P.STOP_W, s * (P.BAT_L / 2 + P.FIT), s * (P.BAT_L / 2 + P.FIT + P.RIB), P.BASE_Z - P.EPS, P.BAT_Z)
+    pack = P.PACK.at(0, 0, P.BASE_Z + P.FIT)
+    beside = [s for off in (1, -1) for s in ends(0.75 * P.STOP_W, P.BAT_H / 2, 0, off * 2.75 * P.STOP_W)]
+    fence = Cradle("battery", pack, (), stops=(*beside, *ends(P.STOP_W, P.BAT_H / 2)))
+    clear = pack.grown(2 * P.FIT)
+    feet = at_mid(lambda p: abs(p.Z + P.BASE_Z) < P.FIT and (abs(p.X) > clear.hi[0] or abs(p.Y) > clear.hi[1]))    # not under the pack
+    cuts, k = [], (P.CSK_D - P.M2_CLEAR) / 2
     for x, y in P.BASE_SCREWS:
-        plate -= rod_z(P.M2_CLEAR / 2, -P.HALF_H - P.EPS, P.BASE_Z + P.EPS, x, y)
-        k = (P.CSK_D - P.M2_CLEAR) / 2
-        plate -= bd.Pos(x, y, -P.HALF_H + k / 2) * bd.Cone(P.CSK_D / 2, P.M2_CLEAR / 2, k)
-    return one(plate)
+        cuts.append(rod_z(P.M2_CLEAR / 2, -P.HALF_H - P.EPS, P.BASE_Z + P.EPS, x, y))
+        cuts.append(bd.Pos(x, y, -P.HALF_H + k / 2) * bd.Cone(P.CSK_D / 2, P.M2_CLEAR / 2, k))
+    return turned(chassis().lid([turned(b.solid()) for b in fence.blocks(P.BASE_Z)], [turned(c) for c in cuts],
+                                finish=lambda plate: soft(plate, P.BLEND, feet)))
 
 
 # ------------------------------------------------------------------------------------------------ small parts
 def bracket():
     """Motor clamp, motor axis at the origin along X: a U under the gearbox, legs up to the deck bosses."""
-    low = -P.MOTOR_H / 2 - P.FIT
+    low = -P.LEG_TOP
     leg = None
     for s in (1, -1):
         y = s * P.BRACKET_PITCH / 2
@@ -305,9 +248,9 @@ def hub():
     spoke = span(x1 - P.SPOKE_T, x1, -P.SPOKE_W / 2, P.SPOKE_W / 2, 0, P.HUB_R - P.RIM_T / 2)
     for k in range(3):
         part += bd.Rot(120 * k, 0, 0) * spoke
-    part = blend(one(part), lambda e: e.geom_type == bd.GeomType.LINE and abs(e.tangent_at(0.5).X) > 0.99, P.SPOKE_FLARE)
-    r = P.SHAFT["dia"] / 2 + P.BORE_FIT
-    return one(part - (rod_x(r, -half - P.EPS, half) & span(-half - P.EPS, half, -r, P.FLAT_Z + P.BORE_FIT, -r, r)))
+    part = soft(one(part), P.SPOKE_FLARE, along("X"))
+    r = P.MOT.shaft_r + P.BORE_FIT
+    return one(part - (rod_x(r, -half - P.EPS, half) & span(-half - P.EPS, half, -r, P.MOT.flat + P.BORE_FIT, -r, r)))
 
 
 def tyre():
