@@ -109,7 +109,7 @@ class Rig:
                 "weapon": {"kind": "lifter", "motor": "servo", "reduction": round(c.ratio, 2)}, **extra}
 
     def electronics(self, tub, lid, switch, top=None, battery_turn=-90, board_turn=90, roof=None):
-        """Pack, board and switch; `switch` is (x, y) in the lid or in a `roof` over it, whose top is at `top`."""
+        """Pack, board and switch; `switch` is (x, y) in the lid or in a `roof` over it, whose top is at `top`; None: the robot adds its own."""
         c = self.core
         top = c.lid_z + c.lid_t if top is None else top
         _, _, bh = G.catalog_size(c.battery_id)
@@ -119,20 +119,25 @@ class Rig:
                   retained_reason="printed stops on four sides, a rib of the screwed lid above")
         self.cots("rx_esc", "esc", c.esc_id, [*c.esc[:2], c.esc_floor + c.pad + eh / 2], [0, 0, board_turn], retained="adhesive",
                   retained_reason="2.3 g board on a foam pad inside printed stops")
-        x, y = switch
-        self.cots("switch", "switch", SWITCH_ID, [x, y, top - SWITCH_FLANGE_Z], tool_free=True, marked=True, label="POWER ON/OFF",
-                  off_dir=[-1, 0, 0], retained="screws")
-        for s, sx in SIDES:
-            self.screw(f"scr_switch_{s}", SWITCH_SCREW_L, [x + sx * SWITCH_HOLE, y, top + SWITCH_FLANGE_T], ["switch"], roof or lid, SWITCH_FLANGE_T, tapped=True,
-                       reason="the screws pull the switch flange flat on its panel")
         self.join("battery", tub, "interlock", "pack lies between printed stops on all four sides", **KEYED)
         self.join("battery", lid, "interlock", "a rib of the lid stands 0.15 mm above the pack", **KEYED)
         self.join("rx_esc", lid if c.esc_on_lid else tub, "tape", "foam pad on the floor inside printed stops; the board weighs 2.3 g", **KEYED)
-        self.wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
-        self.wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
+        if switch:
+            self.slide_switch(switch, roof or lid, top)
         self.wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
         self.wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
         self.wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 28)
+
+    def slide_switch(self, at, panel, top):
+        """Slide switch on two screws in a panel whose top is at `top`, with its two leads."""
+        x, y = at
+        self.cots("switch", "switch", SWITCH_ID, [x, y, top - SWITCH_FLANGE_Z], tool_free=True, marked=True, label="POWER ON/OFF",
+                  off_dir=[-1, 0, 0], retained="screws")
+        for s, sx in SIDES:
+            self.screw(f"scr_switch_{s}", SWITCH_SCREW_L, [x + sx * SWITCH_HOLE, y, top + SWITCH_FLANGE_T], ["switch"], panel, SWITCH_FLANGE_T, tapped=True,
+                       reason="the screws pull the switch flange flat on its panel")
+        self.wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
+        self.wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
 
     def spec(self, name, robot_type, source, photos, weapon, reach, first=(), **extra):
         """The whole spec. `weapon` names the lifting group, `reach` how far ahead it works, `first` the teardown steps before the works."""
