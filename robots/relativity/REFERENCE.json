@@ -21,14 +21,13 @@
   "relativity.aws74.webp": "same flank and guard as AWS 72 is towards the camera; solved camera azimuth 34, elevation 27"
  },
  "wheels_source": "AWS wiki page text: 'an undercutter bar-using shufflebot'; page category Walkerbots. The black round parts in the rear wells of all three photos are stacked cam-driven feet, not tyres. Replaces the automatic label 2.",
- "build": {
+ "pose_source": "camera solve: long arm of the blade at 34.7 degrees from the robot's right in AWS 74 and 279.5 in AWS 76, 139 in AWS 72 (spec.json)",
+ "pose": {
   "relativity.aws74.webp": {
-   "spec": "spec_aws74.json",
-   "why": "same robot, blade stopped at another angle: long arm at 34.7 degrees from the robot's right in the camera solve, 139 in AWS 72"
+   "blade": 255.7
   },
   "relativity.aws76.webp": {
-   "spec": "spec_aws76.json",
-   "why": "same robot, blade stopped at another angle: long arm at 279.5 degrees from the robot's right in the camera solve, 139 in AWS 72"
+   "blade": 140.5
   }
  }
 }
