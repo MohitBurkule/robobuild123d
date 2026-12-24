@@ -5,9 +5,6 @@ import math
 from functools import lru_cache
 
 import build123d as bd
-from OCP.BRepClass3d import BRepClass3d_SolidClassifier
-from OCP.gp import gp_Pnt
-from OCP.TopAbs import TopAbs_IN
 from shapely import set_precision
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry import box as rect
@@ -18,6 +15,7 @@ from robot.cad.bay import Box3
 from robot.cad.chassis import Bracket, Chassis, Cradle, Lid, MotorFace, Plan, Press, ServoSeat, Shell, Stop
 from robot.cad.holes import hole_tool
 from robot.cad.parts_lib import both as pair, span as bx
+from robot.cad.rounding import soften, watertight
 
 from . import params as P
 
@@ -229,82 +227,17 @@ def component_boxes():
     return [tuple(v for lim in zip(b.lo, b.hi) for v in lim) for b in parts]
 
 
-PROBE = 0.02                       # how far beside an edge it is tried whether there is plastic
-SHORT, SMOOTH, LEVEL = 0.3, 0.98, 0.99
-NEAR = 0.6                         # an edge that moved less than this share of the radius is the same one
-SAME, FINE = 1e-3, 1e-6
-
-
-def concave_edges(s, min_len=SHORT):
-    """The edges where two faces meet in an inside corner."""
-    probe = BRepClass3d_SolidClassifier(s.wrapped)
-
-    def inside(p):
-        probe.Perform(gp_Pnt(p.X, p.Y, p.Z), FINE)
-        return probe.State() == TopAbs_IN
-
-    sides = {}
-    for f in s.faces():
-        for e in f.edges():
-            sides.setdefault(hash(e.wrapped), []).append((e, f))
-    out = []
-    for v in sides.values():
-        if len(v) != 2 or v[0][0].length < min_len:
-            continue
-        e = v[0][0]
-        m = e.position_at(0.5)
-        n1, n2 = (f.normal_at(m) for _, f in v)
-        if n1.dot(n2) > SMOOTH:                      # smooth already
-            continue
-        d = (n1 - n2).normalized() * PROBE
-        if inside(m + d) and inside(m - d):
-            out.append(e)
-    return out
-
-
-def _refillet(solid, mids, rad):
-    """`solid` with the edges nearest to `mids` rounded, or None if the kernel refuses."""
-    have = [(e.position_at(0.5), e) for e in solid.edges()]
-    near = [min(have, key=lambda t: (t[0] - m).length) for m in mids]
-    try:
-        new = solid.fillet(rad, [e for (p, e), m in zip(near, mids) if (p - m).length < NEAR * rad])
-        if new.is_valid and len(new.solids()) == 1:
-            return new.solids()[0]
-    except Exception:  # noqa: BLE001 - the kernel refuses some corners
-        pass
-    return None
-
-
-def _chains(edges):
-    """Midpoints of the edges, one list for those that share an end."""
-    out = []
-    for e in edges:
-        ends = [e.position_at(0), e.position_at(1)]
-        hit = [c for c in out if any((p - q).length < SAME for p in ends for q in c[1])]
-        out = [c for c in out if c not in hit]
-        out.append((sum((c[0] for c in hit), [e.position_at(0.5)]), sum((c[1] for c in hit), ends)))
-    return [mids for mids, _ in out]
-
-
 def round_inside(s, r=P.FILLET_R, boxes=()):
-    """Fillet the inside corners, except in the seats (`boxes`) of bought parts: the upright ones first and a little rounder,
-    so that the edges round a floor or a boss foot become one smooth loop. Edges the kernel refuses stay as they are."""
+    """Fillet the inside corners, except in the seats (`boxes`) of bought parts. The upright ones go first and a little
+    rounder, so that the edges round a floor or a boss foot become one smooth loop; what is left gets a little sharper ones.
+    A fillet that opens the mesh is refused: the kernel calls some of those valid."""
     def free(e):
         b = e.bounding_box()
         lo, hi = tuple(b.min), tuple(b.max)
         return not any(all(lo[i] < c[2 * i + 1] + r and hi[i] > c[2 * i] - r for i in range(len(lo))) for c in boxes)
 
-    line, arc = bd.GeomType.LINE, bd.GeomType.CIRCLE
-    upright = lambda e: e.geom_type == line and abs(e.tangent_at(0.5).Z) > LEVEL  # noqa: E731
-    level = lambda e: e.geom_type in (line, arc) and not upright(e)  # noqa: E731
-    for rad, wanted in ((r + P.FILLET_STEP, upright), (r, level), (r - P.FILLET_STEP, lambda e: e.geom_type == line)):
-        for mids in _chains(e for e in concave_edges(s) if wanted(e) and free(e)):
-            new = _refillet(s, mids, rad)
-            if new is None and len(mids) > 1:
-                for m in mids:
-                    s = _refillet(s, [m], rad) or s
-            s = new or s
-    return s
+    step = P.FILLET_STEP / r
+    return soften(s, r, free, upright=1 + step, refind=True, passes=2, shrink=step, reach=P.FILLET_REACH, checks=(watertight,)).solids()[0]
 
 
 # ---- printed tub ----------------------------------------------------------------------------------------------------

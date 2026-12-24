@@ -38,6 +38,7 @@ SLIP = 0.1                         # and in height
 FUSE = 0.5                         # a block is sunk this far into the wall that carries it
 FILLET_R = 1.07                    # inside corners; the uprights a little rounder, the last ones a little sharper
 FILLET_STEP = 0.06
+FILLET_REACH = 0.6                 # an edge that a neighbour's fillet moved less than this is still the same one
 CHIN_Z = 0.4
 TOE = 1.0                          # height of the blunt nose edge of the tub
 # wheels
