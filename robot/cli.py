@@ -182,6 +182,21 @@ def _save_last(path, rep, partial=False):
         pass
 
 
+# group -> the groups whose result it reads: run alone it judges another robot (`connections` without `interference` does not
+# know which parts sit captive in a pocket, and calls them loose)
+NEEDS = {"connections": ("interference",), "coverage": ("interference",), "disasm": ("interference",),
+         "contain": ("wiring",), "electrical": ("wiring",), "internal": ("wiring",), "spinner": ("wiring", "power"), "threat": ("wiring",),
+         "joints": ("assembly",), "thermal": ("power",), "impact": ("power",), "realworld": ("power",), "physics": ("power",)}
+
+
+def rerun_groups(failing) -> list:
+    """The groups `--failing` runs: those that had blockers and what they read."""
+    out = ["integrity", "mass"]
+    for g in failing:
+        out += [x for x in (*NEEDS.get(g, ()), g) if x not in out]
+    return out
+
+
 def catalog_size(e) -> tuple:
     """Bounding box (x, y, z) mm of a catalogue entry's model, ports/leads included."""
     from . import shapes
@@ -278,7 +293,7 @@ def main(argv=None):
     v.add_argument("--only", metavar="GROUP[,GROUP...]", help="run only these check groups (parts are still built and cached)")
     v.add_argument("--list-groups", action="store_true", help="print the check group names and exit")
     v.add_argument("--failing", action="store_true", help="re-run only the groups that had blockers in this spec's last "
-                   "run (plus integrity and mass, which others read): the fast fix loop; finish with a full run")
+                   "run, plus the groups those read: the fast fix loop; finish with a full run")
     v.add_argument("--except", dest="except_", metavar="GROUP[,GROUP...]", help="run every group but these (e.g. visual)")
     v.add_argument("--fast", action="store_true", help="coarse tessellation for quick iteration")
     v.add_argument("--quick", action="store_true", help="skip the slow sweeps (wiring, assembly)")
@@ -374,10 +389,6 @@ def main(argv=None):
             print(f"unknown template {a.name}; try `robot templates`", file=sys.stderr)
             return 1
         print(p.read_text())
-    elif a.cmd == "verify" and getattr(a, "changed", False):
-        from .cad import incremental  # incremental verify (robot/cad/incremental.py)
-
-        return incremental.cli(a)
     elif a.cmd == "verify" and getattr(a, "proxy", False):
         from .proxy import cli as proxy_cli
 
@@ -408,7 +419,7 @@ def main(argv=None):
             else:
                 grp = [g for g, n in prev.items() if n]
                 if grp:
-                    a.only = ",".join(["integrity", "mass"] + [g for g in grp if g not in ("integrity", "mass")])
+                    a.only = ",".join(rerun_groups(grp))
                     print(f"--failing: groups {a.only}", file=sys.stderr)
                 else:
                     print("the last run had no blockers: running the requested tier", file=sys.stderr)
@@ -419,12 +430,21 @@ def main(argv=None):
         if bad:
             print(f"error: unknown check group(s) {', '.join(bad)}; see `robot verify --list-groups`", file=sys.stderr)
             return 1
+        blind = sorted({x for g in (opts_from(a).only or []) for x in NEEDS.get(g, ())} - set(opts_from(a).only or []))
+        if blind:
+            print(f"note: these groups read the result of {', '.join(blind)}, which --only leaves out: a blocker may be false", file=sys.stderr)
         try:
             s = spec_mod.load(a.spec)
         except ValueError as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
-        rep = checks.verify(s, opts_from(a))
+        if getattr(a, "changed", False):  # incremental (robot/cad/incremental.py): the same groups and report, reusing what did not change
+            from .cad import incremental
+
+            rep, st = incremental.verify_incremental(s, opts_from(a))
+            print(f"incremental: reran {len(st['rerun'])} groups ({', '.join(st['rerun']) or 'none'}); reused {len(st['reused'])}")
+        else:
+            rep = checks.verify(s, opts_from(a))
         _save_last(last, rep, partial=bool(a.only))
         if getattr(a, "llm", False):
             print_llm(rep, s)

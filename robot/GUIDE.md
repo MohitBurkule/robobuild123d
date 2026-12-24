@@ -39,6 +39,7 @@ is the lowest wheel point.
   spec.json: iso render embedded, verdict and mass from report.json when present, "not verified" when not.
 
 ## Spec layout (all keys optional except parts)
+A value of the wrong type is an error that names its part and field (`"failsafe": "false"`, `"solid_fraction": "0.4"`: write `false` and `0.4`).
 `name, profile ("aws2025"), robot_type (wedge|horizontal_spinner|vertical_spinner|drum|lifter|flipper), locomotion (roller),
 parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{failsafe, weapon_remote_disable, radio, cells}, claims[]`.
 
@@ -179,7 +180,7 @@ robot's own motion or when inverted.
 ## Tips
 - Keep a 0.2 to 0.5 mm gap around pockets (printing tolerance) but snug enough to capture parts.
 - Moving parts need at least 1 mm of running clearance. Wheels need walls cut away to slide on from outside.
-- Fix blockers first, then warnings. Re-run verify after every change; it takes a few seconds.
+- Fix blockers first, then warnings. Re-run `robot verify spec.json --tier inner --llm` after every change (seconds); the full tier takes minutes.
 
 ## Rules the tool enforces that are easy to miss
 - Wires only route through `structure` parts. A port outside that volume gives "got within N mm" errors; make the holding part `structure`.
@@ -191,7 +192,7 @@ robot's own motion or when inverted.
   - Printed arms are allowed: `process.weapon_printed` (printed weapon with no hardened insert teeth) applies to spinners only. Arm loads are judged by the strength group.
 - `robot verify` prints `check set revision N`; compare it with `CHECKS_REVISION` in robot/checks/__init__.py.
 - A check group that is missing or crashes is never a silent pass: it shows as `checks.missing` (warning) or `checks.crashed` (blocker) and in NOT CHECKED.
-- Geometry is cached under `~/.cache/robot` (override with `ROBOT_CACHE`); delete it if a model file's imports changed.
+- Geometry is cached under `~/.cache/robot` (override with `ROBOT_CACHE`); a changed model file, import, rules file or check is noticed, so it never has to be deleted.
 - The report ends with NOT CHECKED: those items were not judged, a pass says nothing about them.
 
 ## Process (how each made part is manufactured)
@@ -723,7 +724,7 @@ refuses to print any point list longer than 8 (no polygons/meshes): type the num
 **Incremental verify** `python3 -m robot verify spec.json --changed`. WHY: full verifies take minutes, so people
 skipped them. Each check group's actual reads of part geometry are recorded; a group is reused only if the spec
 (minus geometry fields), code, options, earlier groups' outputs and every part it read are unchanged. Equivalence with
-a full run is tested. Plain `verify` is unchanged and remains the reference.
+a full run is tested. It takes the same options as `verify` (`--tier`, `--only`, `--skip`, `--failing`, `--llm`) and a partial run says so.
 
 **Done gate** `python3 -m robot gate spec.json [--renders DIR] [--views iso.png,top.png]`. WHY: "matches the
 reference" was claimed on partial evidence. Prints PASS/FAIL for: full verify 0 blockers, every
@@ -1042,7 +1043,7 @@ model is all grey". Fix them with these tools instead of reshaping, then re-run 
 9. Spin-up kick: declare `weapon.esc_ramp_s` when the ESC ramps the throttle.
 10. Fix lines carry numbers (mAh needed, mm to move, skid height): apply them literally first.
 11. Do not stop to report a plan: implement it, commit, verify, repeat until 0 blockers or truly stuck.
-12. Fast loop: `robot verify SPEC --failing --llm` re-runs only the groups that blocked last time (plus integrity, mass);
+12. Fast loop: `robot verify SPEC --failing --llm` re-runs only the groups that blocked last time (plus the groups those read);
     `--except visual` runs everything else. With nothing left to repeat, `--failing` runs the whole tier. Only a full run ends in ok=True.
 13. `--llm` ends with OPT-OUTS: every exposed/waive/assembly_ok/... in the spec. Adding one to clear a blocker is cheating;
     fix the geometry instead.
