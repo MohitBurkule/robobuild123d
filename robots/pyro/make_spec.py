@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -43,7 +44,7 @@ def parts():
         made("disc", "weapon", "disc", "steel", "laser", SILVER, secondary_ops=["countersink"], origin=(K.DISC_X, *axis), rotates_with="disc",
              weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 2, "supported_both_ends": True},
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": at(K.DISC_X, *axis), "min": 0, "max": 360, "default": 0}, label="2 mm disc, two teeth, two windows"),
-        cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", (K.WM_X, *axis), (turn + 120.0, 0, 0), ports={"phases": [-6.9, 0.3798, 16.3556]}, rotates_with="fixed", scale_mass_g=8.1, mass_source=MOTOR_URL,
+        cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", (K.WM_X, *axis), (turn + 120.0, 0, 0), ports={"phases": [-6.4, -7.99, 13.16]}, rotates_with="fixed", scale_mass_g=8.1, mass_source=MOTOR_URL,
              exposed=True, exposed_reason=open_air),
         cots("weapon_motor_can", "other", "repeat_2004_can", (0, 0, 0), (turn, 0, 0), role="rotor", drive="motor_is_hub", scale_mass_g=8.1, mass_source=MOTOR_URL,
              exposed=True, exposed_reason=open_air, **turning) | {"at": [round(K.WM_X - K.DISC_X, 4), 0, 0]},
@@ -52,7 +53,7 @@ def parts():
         cots("battery", "battery", "lipo_2s_180_turnabot", K.PACK_AT, (0, 0, 180), retained="pocket", retained_reason="tub walls and a rib round it, a blade of the bolted lid on top"),
         cots("rx", "esc", "bbb_malenki_nano", K.RX_AT, (0, 0, 90), retained="pocket", retained_reason="lies on the floor between wall, ribs and pod, the weapon ESC on a foam pad above it"),
         cots("wesc", "esc", "bbb_brushless_esc_20a", K.ESC_AT, (0, 0, 90), retained="pocket", retained_reason="cage of ribs under the bolted lid, foam pad and receiver below"),
-        cots("switch", "switch", "switch_bbb_ant_rvrn2", (*K.SWITCH_AT, K.DECK_Z - K.LID_T + K.ROOT - 1.75), tool_free=True, marked=True, label="OFF/ON slide switch", off_dir=[-1, 0, 0], retained="screws"),
+        cots("switch", "switch", "switch_bbb_ant_rvrn2", (*K.SWITCH_AT, K.DECK_Z - 1.75), tool_free=True, marked=True, label="OFF/ON slide switch", off_dir=[-1, 0, 0], retained="screws"),
     ]
     def insert(pid, x, y, z):
         return cots(pid, "insert", "heatset_m2", (x, y, z), retained="press_fit")
@@ -90,8 +91,9 @@ def fasteners():
     f = []
     up, down = [0, 0, 1], [0, 0, -1]
     for s, k in ((1, "r"), (-1, "l")):
-        for i, (x, y) in enumerate(K.LID_SCREWS):
-            f.append(screw(f"fs_lid_{k}{i}", "lid", (s * x, y, K.seat_at(y)), down, ["lid"], "tub", "the lid drops on along z", deep=round(K.top_at(y) - K.seat_at(y), 3)))
+        for i, ((x, y), lean) in enumerate(zip(K.LID_SCREWS, K.LID_LEAN)):
+            a = math.radians(lean)
+            f.append(screw(f"fs_lid_{k}{i}", "lid", (s * x, y, K.top_at(y)), [0, round(-math.sin(a), 6), round(-math.cos(a), 6)], ["lid"], "tub", "the lid drops on along z"))
         for i, (y, z) in enumerate(K.SIDE_SCREWS):
             f.append(screw(f"fs_side_{k}{i}", "side", (s * K.panel_x(y), y, z), [-s, 0, 0], [f"guard_{k}"], "tub", "side screw of the guard, where the photo shows it"))
         x, y = K.RAIL_SCREW
@@ -105,7 +107,7 @@ def fasteners():
         f.append(screw(f"fs_stator_{i}", "stator", (K.BASE_X - K.ARM_T, K.AXIS_Y + y, K.AXIS_Z + z), [1, 0, 0], ["arm"], "weapon_motor_stator", "the motor's own three taps on a 15 mm circle"))
         f.append(screw(f"fs_disc_{i}", "disc", (K.DISC_X, K.AXIS_Y + y, K.AXIS_Z + z), [-1, 0, 0], ["disc"], "weapon_motor_can", "the bell's own three taps on a 15 mm circle", access_before=["hub", "bearing", "carrier"]))
     for i, s in enumerate((-1, 1)):
-        f.append(screw(f"fs_switch_{i}", "switch", (K.SWITCH_AT[0] + s * K.SWITCH_PITCH / 2, K.SWITCH_AT[1], K.DECK_Z - K.LID_T + K.ROOT + K.SWITCH_EAR), down, ["switch"], "lid", "switch ears bolted on the lid"))
+        f.append(screw(f"fs_switch_{i}", "switch", (K.SWITCH_AT[0] + s * K.SWITCH_PITCH / 2, K.SWITCH_AT[1], K.DECK_Z + K.SWITCH_EAR), down, ["switch"], "lid", "switch ears bolted on the lid"))
     return f
 
 
@@ -150,9 +152,9 @@ def wires():
             w("w_sw_wesc", "switch.out", "wesc.bat", "power", 22),
             w("w_sw_rx", "switch.out", "rx.bat", "power", 26),
             w("w_rx_l", "rx.m2", "drive_l.terminals", "motor", 26, connector="2 mm bullet"),
-            w("w_rx_r", "rx.m1", "drive_r.terminals", "motor", 26, [(11.4, -20, 12), (3, -36, 13)], connector="2 mm bullet"),
+            w("w_rx_r", "rx.m1", "drive_r.terminals", "motor", 26, [(11.4, -20, 12), (3, -36, 14.4)], connector="2 mm bullet"),
             w("w_rx_wesc", "rx.wpn", "wesc.rx", "signal", 30, [(27.4, -10, 7), (27.4, -27, 7)]),
-            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(10.6, lane, low), (-9, lane, low), (-14.9, -13, low), (-15.2, -4, 7.5), (-15.2, -2.2, 12)], connector="2 mm bullet")]
+            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(10.6, lane, low), (-9, lane, low), (-14.9, -13, low), (-15.2, -4, 7.5), (-15.2, -1.8, 9)], connector="2 mm bullet")]
 
 
 def way_out(ids, reason, *moves):
@@ -171,8 +173,10 @@ def spec():
         "weapon_lock": {"type": "external_pin", "note": "pin through a window of the disc against the right upright; a pit tool, removed before the fight"},
         "modules": [{"id": "weapon_unit", "root": "arm", "parts": ["weapon_motor_stator", "weapon_motor_can", "disc", "hub", "bearing", "carrier"], "note": "both uprights with motor and disc lift out as one"},
                     *({"id": f"drive_unit_{k}", "root": f"drive_{k}", "parts": [f"wheel_{k}"], "note": "gearmotor with its wheel pushed on"} for k in "rl")],
-        "teardown": [way_out(["arm", "weapon_motor_stator", "weapon_motor_can", "disc", "hub", "bearing", "carrier", *(p["id"] for p in parts() if p["id"].startswith(("ins_arm", "ins_carrier")))],
-                             "both uprights with motor and disc lift out as one once the foot screws are out", (0, 0, 1)),
+        "teardown": [way_out(["weapon_motor_stator", "weapon_motor_can", "disc", "hub", "bearing", "carrier", *(p["id"] for p in parts() if p["id"].startswith("ins_carrier"))],
+                             "motor, disc and right upright lift out as one once the foot screws are out", (0, 0, 1)),
+                     way_out(["weapon_motor_can", "disc", "hub", "bearing", "carrier", *(p["id"] for p in parts() if p["id"].startswith("ins_carrier"))],
+                             "the same without the stator, when that has gone with the left upright", (0, 0, 1)),
                      *(way_out([f"drive_{k}", f"wheel_{k}"], "the wheel is pushed on the shaft; both lift out of the open cradle together", (0, 0, 1)) for k in "rl")],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],

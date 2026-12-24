@@ -224,9 +224,9 @@
    ],
    "ports": {
     "phases": [
-     -6.9,
-     0.3798,
-     16.3556
+     -6.4,
+     -7.99,
+     13.16
     ]
    },
    "rotates_with": "fixed",
@@ -320,7 +320,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180_turnabot",
    "at": [
-    -9.2,
+    -10.05,
     -28.5,
     -3.75
    ],
@@ -371,9 +371,9 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    17.6,
+    17.4,
     -32.9,
-    3.85
+    4.95
    ],
    "rot": [
     0,
@@ -396,7 +396,7 @@
    "catalog": "heatset_m2",
    "at": [
     -27.2,
-    -7.4,
+    -8.5,
     -6.8
    ],
    "rot": [
@@ -412,7 +412,7 @@
    "catalog": "heatset_m2",
    "at": [
     -27.2,
-    5.8,
+    4.7,
     -6.8
    ],
    "rot": [
@@ -428,7 +428,7 @@
    "catalog": "heatset_m2",
    "at": [
     -22.6,
-    -3.4,
+    -4.5,
     -6.8
    ],
    "rot": [
@@ -444,7 +444,7 @@
    "catalog": "heatset_m2",
    "at": [
     -22.6,
-    1.8,
+    0.7,
     -6.8
    ],
    "rot": [
@@ -459,7 +459,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    8.7,
+    9.4,
     4.9,
     -6.8
    ],
@@ -475,7 +475,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    8.7,
+    9.4,
     10.2,
     -6.8
    ],
@@ -491,7 +491,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    13.3,
+    13.7,
     7.55,
     -6.8
    ],
@@ -508,7 +508,7 @@
    "catalog": "heatset_m2",
    "at": [
     20.85,
-    13.6,
+    13.1,
     -6.9
    ],
    "rot": [
@@ -524,7 +524,7 @@
    "catalog": "heatset_m2",
    "at": [
     20.85,
-    18.4,
+    17.9,
     -6.9
    ],
    "rot": [
@@ -539,7 +539,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    40.5,
+    40.85,
     17.0,
     -8.5
    ],
@@ -555,7 +555,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    12.59,
+    13.04,
     -45.3,
     0.0
    ],
@@ -653,7 +653,7 @@
    "catalog": "heatset_m2",
    "at": [
     -20.85,
-    13.6,
+    13.1,
     -6.9
    ],
    "rot": [
@@ -669,7 +669,7 @@
    "catalog": "heatset_m2",
    "at": [
     -20.85,
-    18.4,
+    17.9,
     -6.9
    ],
    "rot": [
@@ -684,7 +684,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -40.5,
+    -40.85,
     17.0,
     -8.5
    ],
@@ -700,7 +700,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -12.59,
+    -13.04,
     -45.3,
     0.0
    ],
@@ -798,14 +798,14 @@
    "id": "fs_lid_r0",
    "designation": "M2x8",
    "at": [
-    25.8,
-    -39.6,
+    26.25,
+    -40.2,
     6.7
    ],
    "dir": [
     0,
-    0,
-    -1
+    -0.0,
+    -1.0
    ],
    "through": [
     "lid"
@@ -843,8 +843,8 @@
    ],
    "dir": [
     0,
-    0,
-    -1
+    -0.0,
+    -1.0
    ],
    "through": [
     "lid"
@@ -877,13 +877,13 @@
    "designation": "M2x8",
    "at": [
     34.6,
-    -2.0,
-    -1.5167
+    -1.7,
+    -1.1436
    ],
    "dir": [
     0,
-    0,
-    -1
+    -0.214344,
+    -0.976758
    ],
    "through": [
     "lid"
@@ -903,8 +903,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.439,
-    "grip": 1.939,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
     "tap_d": 1.6,
     "thread_depth": 7.0
    },
@@ -993,7 +993,7 @@
    "id": "fs_rail_r",
    "designation": "M2x4",
    "at": [
-    40.5,
+    40.85,
     17.0,
     -6.0
    ],
@@ -1034,7 +1034,7 @@
    "designation": "M2x4",
    "at": [
     20.85,
-    13.6,
+    13.1,
     -9.2
    ],
    "dir": [
@@ -1074,7 +1074,7 @@
    "designation": "M2x4",
    "at": [
     20.85,
-    18.4,
+    17.9,
     -9.2
    ],
    "dir": [
@@ -1113,14 +1113,14 @@
    "id": "fs_lid_l0",
    "designation": "M2x8",
    "at": [
-    -25.8,
-    -39.6,
+    -26.25,
+    -40.2,
     6.7
    ],
    "dir": [
     0,
-    0,
-    -1
+    -0.0,
+    -1.0
    ],
    "through": [
     "lid"
@@ -1158,8 +1158,8 @@
    ],
    "dir": [
     0,
-    0,
-    -1
+    -0.0,
+    -1.0
    ],
    "through": [
     "lid"
@@ -1192,13 +1192,13 @@
    "designation": "M2x8",
    "at": [
     -34.6,
-    -2.0,
-    -1.5167
+    -1.7,
+    -1.1436
    ],
    "dir": [
     0,
-    0,
-    -1
+    -0.214344,
+    -0.976758
    ],
    "through": [
     "lid"
@@ -1218,8 +1218,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.439,
-    "grip": 1.939,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
     "tap_d": 1.6,
     "thread_depth": 7.0
    },
@@ -1308,7 +1308,7 @@
    "id": "fs_rail_l",
    "designation": "M2x4",
    "at": [
-    -40.5,
+    -40.85,
     17.0,
     -6.0
    ],
@@ -1349,7 +1349,7 @@
    "designation": "M2x4",
    "at": [
     -20.85,
-    13.6,
+    13.1,
     -9.2
    ],
    "dir": [
@@ -1389,7 +1389,7 @@
    "designation": "M2x4",
    "at": [
     -20.85,
-    18.4,
+    17.9,
     -9.2
    ],
    "dir": [
@@ -1429,7 +1429,7 @@
    "designation": "M2x4",
    "at": [
     -27.2,
-    -7.4,
+    -8.5,
     -9.2
    ],
    "dir": [
@@ -1469,7 +1469,7 @@
    "designation": "M2x4",
    "at": [
     -27.2,
-    5.8,
+    4.7,
     -9.2
    ],
    "dir": [
@@ -1509,7 +1509,7 @@
    "designation": "M2x4",
    "at": [
     -22.6,
-    -3.4,
+    -4.5,
     -9.2
    ],
    "dir": [
@@ -1549,7 +1549,7 @@
    "designation": "M2x4",
    "at": [
     -22.6,
-    1.8,
+    0.7,
     -9.2
    ],
    "dir": [
@@ -1588,7 +1588,7 @@
    "id": "fs_carrier_0",
    "designation": "M2x4",
    "at": [
-    8.7,
+    9.4,
     4.9,
     -9.2
    ],
@@ -1628,7 +1628,7 @@
    "id": "fs_carrier_1",
    "designation": "M2x4",
    "at": [
-    8.7,
+    9.4,
     10.2,
     -9.2
    ],
@@ -1668,7 +1668,7 @@
    "id": "fs_carrier_2",
    "designation": "M2x4",
    "at": [
-    13.3,
+    13.7,
     7.55,
     -9.2
    ],
@@ -1963,9 +1963,9 @@
    "id": "fs_switch_0",
    "designation": "M2x6",
    "at": [
-    10.1,
+    9.9,
     -32.9,
-    6.1
+    7.2
    ],
    "dir": [
     0,
@@ -2002,9 +2002,9 @@
    "id": "fs_switch_1",
    "designation": "M2x6",
    "at": [
-    25.1,
+    24.9,
     -32.9,
-    6.1
+    7.2
    ],
    "dir": [
     0,
@@ -2093,7 +2093,7 @@
     [
      3,
      -36,
-     2.0
+     3.4
     ]
    ],
    "connector": "2 mm bullet"
@@ -2148,8 +2148,8 @@
     ],
     [
      -15.2,
-     -2.2,
-     1.0
+     -1.8,
+     -2.0
     ]
    ],
    "connector": "2 mm bullet"
@@ -2504,17 +2504,12 @@
  "teardown": [
   {
    "parts": [
-    "arm",
     "weapon_motor_stator",
     "weapon_motor_can",
     "disc",
     "hub",
     "bearing",
     "carrier",
-    "ins_arm_0",
-    "ins_arm_1",
-    "ins_arm_2",
-    "ins_arm_3",
     "ins_carrier_0",
     "ins_carrier_1",
     "ins_carrier_2"
@@ -2526,7 +2521,27 @@
      1
     ]
    ],
-   "reason": "both uprights with motor and disc lift out as one once the foot screws are out"
+   "reason": "motor, disc and right upright lift out as one once the foot screws are out"
+  },
+  {
+   "parts": [
+    "weapon_motor_can",
+    "disc",
+    "hub",
+    "bearing",
+    "carrier",
+    "ins_carrier_0",
+    "ins_carrier_1",
+    "ins_carrier_2"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "the same without the stator, when that has gone with the left upright"
   },
   {
    "parts": [

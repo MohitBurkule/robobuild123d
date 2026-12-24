@@ -42,6 +42,7 @@ STUB_R, STUB_X = 2.35, -31.0
 # ------------------------------------------------------------------ our own choices
 BELLY, FLOOR, WALL, LID_T = 0.4, 1.6, 1.4, 1.5         # underside, top of the floor, walls, lid
 SNUG, GAP, TOUCH = 0.15, 0.1, 0.05                     # clearance round a held part, over a held part, between clamped faces
+TAIL_WALL = 0.95                                       # room for both gearmotors back to back
 R1, R2 = 1.05, 1.6                                     # inside corners: least radius that counts, and the roomy one
 RIB, RIB_LOW = 1.5, 7.0                                # rib thickness; half length of the gearmotor's ribs
 ROOT = 0.4                                             # how far a rib runs into the plate that carries it
@@ -52,15 +53,15 @@ WHEEL_R, WHEEL_W, WHEEL_X, WHEEL_Y = 11.0, 6.4, 33.6, -45.3
 RIM_R, WEB_X, AXLE_R, AXLE_FLAT = 8.6, 1.0, 1.5, 1.05   # wheel: hollow rim, web, D bore
 WHEEL_HUB_R = 3.0
 N10 = dict(face=11.25, w=12.0, h=10.0)
-MOTOR_X = TAIL_X - WALL - .06 - N10["face"]
+MOTOR_X = TAIL_X - TAIL_WALL - .06 - N10["face"]
 CRADLE_TOP = WHEEL_R + 1
 BED = 0.8                                              # pads under the receiver, clear of the floor's corner radius
 PACK = (36.0, 18.0, 11.0)
-PACK_AT = (-9.2, WHEEL_Y + N10["w"] / 2 + SNUG + RIB + SNUG + PACK[1] / 2, FLOOR + PACK[2] / 2 + SNUG)      # its back rests on the motors' ribs
+PACK_AT = (SNUG + WALL - DECK_X + PACK[0] / 2, WHEEL_Y + N10["w"] / 2 + SNUG + RIB + SNUG + PACK[1] / 2, FLOOR + PACK[2] / 2 + SNUG)      # its back rests on the motors' ribs
 RX, RX_AT = (19.0, 32.0, 2.5), (18.55, -19.0, FLOOR + BED + 1.25)
 RX_PADS = 13.0                                         # pads this far before and behind the receiver's middle
 ESC, ESC_AT = (12.0, 23.0, 4.0), (19.2, -17.0, FLOOR + BED + 2.5 + .2 + 2.0)
-CAGE = dict(gap=0.4, len=2.0, back=-6.0, front=3.0, toe=2.4, toe_x=2.6)      # the lid's ribs round the weapon ESC
+CAGE = dict(gap=0.4, len=2.0, back=-8.0, front=3.0, toe=2.4, toe_x=2.6)      # the lid's ribs round the weapon ESC
 MOTOR_HALF = 7.4                                       # Repeat 2004: half of its length over base and bell
 BELL_X = DISC_X - DISC_T
 WM_X = BELL_X - MOTOR_HALF
@@ -72,35 +73,37 @@ SEAT, FOOT_H = 2.7, 5.9                                # both uprights stand on 
 NECK = 3.0                                             # it goes straight up this far, then widens to its head
 SHOULDER = 2.8                                         # an upright's plate starts this far inside its foot
 CARRIER_X = (2.7, 6.2)
-FOOT_L = dict(x=(-30.9, BASE_X), y=(-11.0, 9.4), screws=((-27.2, -7.4), (-27.2, 5.8), (-22.6, -3.4), (-22.6, 1.8)))
-FOOT_R = dict(x=(CARRIER_X[0], 16.2), y=(2.2, 13.4), screws=((8.7, 4.9), (8.7, 10.2), (13.3, 7.55)))
+FOOT_L = dict(x=(-30.9, BASE_X), y=(-12.1, 8.3), screws=((-27.2, -8.5), (-27.2, 4.7), (-22.6, -4.5), (-22.6, 0.7)))
+FOOT_PROUD = 0.5                                       # the right foot stands this far above the pod's slope
+FOOT_R = dict(x=(CARRIER_X[0], 16.2), y=(2.2, 13.4), screws=((9.4, 4.9), (9.4, 10.2), (13.7, 7.55)))
 BACK = ((-4.0, 13.0), (-11.5, 21.5))                   # shoulder of the right upright behind the name block (y, z)
 BRG = dict(r=3.5, flange_r=4.05, flange=0.8, w=3.0, x0=4.2)
-POST_R, POST_IN = 1.9, 9.0
-LID_SCREWS = ((TAIL_X - WALL + POST_R, -39.6), (21.6, -55.0), (34.6, -2.0))
-SWITCH_AT, SWITCH_PITCH = (17.6, -32.9), 15.0
-SWITCH, SWITCH_FLANGE, SWITCH_EAR = (10.6, 5.8), 20.0, 0.5             # body from above; flange length and thickness
+POST_R, POST_IN = 1.9, 14.0
+LID_SCREWS = ((TAIL_X - TAIL_WALL + POST_R, -40.2), (21.6, -55.0), (34.6, -1.7))
+LID_LEAN = (0.0, 0.0, math.degrees(math.atan2(CREASE_Z - NOSE_Z, POD_Y1 - CREASE_Y)))          # the front pair stands square on the slope
+SWITCH_AT, SWITCH_PITCH = (17.4, -32.9), 15.0
+SWITCH, SWITCH_EAR = (10.6, 5.8), 0.5                  # body from above; thickness of the ears that lie on the deck
 SWITCH_GAP = 0.35                                      # leaves room for the opening's corner radius
-BOSS_Z = PACK_AT[2] + PACK[2] / 2 + .3                 # screw bosses under the deck end here, clear of the pack
+SWITCH_POST = 1.7                                      # radius of the posts its screws go into
 SIDE_SCREWS = ((-27.6, 5.0), (4.0, 4.2))               # guard to tub, y and z
 TABS = ((DECK_X, 3.2, 9.0), (POD_X, 2.8, 5.9))          # tub blocks behind them: wall, half width, top
-RAIL_SCREW, RAIL_X = (40.5, 17.0), 39.2
-LUG_X, LUG_W, LUG_Z = 43.0, 3.0, 4.0                   # lug under the rail
+RAIL_SCREW, RAIL_X = (40.85, 17.0), 38.75
+LUG_X, LUG_W, LUG_Z = 43.35, 3.0, 4.0                   # lug under the rail
 RAIL_GRIP = 1.0
 NOTCH = 1.2                                            # air beside the lug and the tabs
-BLOCK_PEGS, PEG_R = ((4.3, -30.5), (4.3, -22.0)), 1.6  # locating pegs under the glued name block
+BLOCK_PEGS, PEG_R = ((4.3, -28.0), (4.3, -22.5)), 1.6  # locating pegs under the glued name block
 HEEL_W = 5.06                                          # the drawn bar, wide enough for its inserts (photo: FORK_W)
 FORK_SEAT, FORK_LOW, FORK_STEP, FORK_TIP_T = 2.6, 0.3, 22.4, 0.9        # heel height, underside, where it steps down, tip
-FORK_PROUD = (1.3, 1.3)                                # above the pod's slope at heel and nose
-FORK_SCREWS = (13.6, 18.4)
+FORK_PROUD = (2.0, 2.0)                                # above the pod's slope at heel and nose
+FORK_SCREWS = (13.1, 17.9)
 RAIL_TOP = LUG_Z + RAIL_GRIP                            # flat under the screw head
 RAIL_SIDE = ((-9.0, 1.14), (33.0, 0.5), (36.9, 0.5), (36.9, 1.4), (21.6, RAIL_TOP), (14.4, RAIL_TOP), (13.2, 6.7), (-7.0, 11.1), (-9.0, 11.4))
 RAIL_DIP = 5                                           # corner behind the screw head, in both outlines
 RAIL_PLAN = ((RAIL_X, -7.0), (RAIL_X, 28.5), (42.4, 37.0))
 FENDER_T = (1.5, 0.6, 1.35, 0.9, 0.9, 1.4)             # inner corners of the fender sheet from the outer ones
-INSERT_R, INSERT_L = 1.6, 3.0                          # M2 heat-set insert
-LEAD_X, LEAD_Y = -12.6, -2.8                           # weapon leads come up through the lid here, under the motor
-HEAD_R, HEAD_K, HEAD_GAP = 2.0, 1.4, 0.2               # button head M2, its counterbore
+INSERT_R, INSERT_L, INSERT_DOME = 1.6, 3.0, 1.02                          # M2 heat-set insert
+LEAD_X, LEAD_Y = -12.6, -3.4                           # weapon leads come up through the lid here, under the motor
+HEAD_R, HEAD_K, HEAD_GAP = 1.75, 1.4, 0.2               # button head M2, its counterbore
 CSK = (1.4, 3.15, 1.75, 0.85)                          # M3 countersink: small and large radius, height, middle below the face
 WIN_CORNER, TOOTH_ROOT = 1.5, (0.8, 0.915, 178.0)      # disc: window corners; tooth root radius, height, angle
 ACCESS_R = 1.7                                         # scallops in the hub, a hex key reaches the disc's screws
@@ -156,10 +159,10 @@ def rounded(face, r, keep=lambda v: True, tries=(1.0, 0.7, 0.4), eps=1e-4):
     return face
 
 
-def plan(d=0.0, y1=POD_Y1):
-    """Outline seen from above, moved inwards by d; slot between the pods left open."""
-    right = [(TAIL_X - d, TAIL_Y + d), (TAIL_X - d, DECK_Y0 + d), (DECK_X - d, DECK_Y0 + d), (DECK_X - d, SHOULDER_Y)]
-    right += [(x - d, y) for x, y in CORNER if y < y1] + [(POD_X - d, y1 - d), (SLOT_X + d, y1 - d), (SLOT_X + d, SLOT_Y0 - d)]
+def plan(d=0.0, y1=POD_Y1, tail=0.0):
+    """Outline seen from above, moved inwards by d (by `tail` beside the wheels, with a simpler corner); slot between the pods left open."""
+    right = [(TAIL_X - tail, TAIL_Y + d), (TAIL_X - tail, DECK_Y0 + d), (DECK_X - d, DECK_Y0 + d), (DECK_X - d, SHOULDER_Y)]
+    right += [(x - d, y) for x, y in (CORNER if not d else CORNER[-1:]) if y < y1] + [(POD_X - d, y1 - d), (SLOT_X + d, y1 - d), (SLOT_X + d, SLOT_Y0 - d)]
     return Polygon(*right, *((-x, y) for x, y in reversed(right)), align=None)
 
 
@@ -180,8 +183,8 @@ def across(face, x0=-FAR, x1=FAR):
 
 def under_top(z0):
     """Everything under the body's top line."""
-    a, *mid, e = tops()
-    return pyz([(a[0], z0), a, *mid, e, (e[0], z0)], -FAR, FAR)
+    line = tops()
+    return across(side([(line[0][0], z0), *line, (line[-1][0], z0)], R1, [line.index((DECK_Y1, POD_TOP_Z)) + 1]))
 
 
 def under_lid(drop=LID_T, band=STEP_T, y1=LID_Y1):
@@ -213,7 +216,7 @@ def post(x, y):
         return rect(x - POST_R, FAR, TAIL_Y - 1, y + POST_R)
     if y < DECK_Y1:
         return rect(x - POST_R, FAR, DECK_Y0 - .5, y + POST_R)
-    return rect(x - POST_R, FAR, y - POST_R, y + POST_R + POST_IN)
+    return rect(x - POST_R, FAR, y - POST_IN, y + POST_R + POST_IN)
 
 
 def foot_box(f, grow=0.0, z1=None):
@@ -223,16 +226,39 @@ def foot_box(f, grow=0.0, z1=None):
     return fillet(s.edges().group_by(Axis.Z)[0], R1 if grow else R1 - SNUG)
 
 
+def pit(face, z, step=0.08):
+    """Hollow over an outline from z up, rounded in plan and along its floor; takes the largest plan radius the kernel accepts."""
+    r = R2
+    while r > R1:
+        s = upright(rounded(face, r), z)
+        try:
+            new = fillet(s.edges().group_by(Axis.Z)[0], R1)
+            if new.is_valid:
+                return new
+        except Exception:  # noqa: BLE001
+            pass
+        r -= step
+    raise ValueError("no plan radius works")
+
+
 def room():
-    """The hollow of the tub: one outline with rounded corners, rounded along the floor too."""
-    r = FOOT_R
-    f = plan(WALL, LID_Y1 - 1 + WALL)
+    """The hollow of the tub: rounded in plan and along the floor, the floor higher under the left upright."""
+    f = plan(WALL, LID_Y1 - 1 + WALL, TAIL_WALL)
     for x, y in LID_SCREWS:
         f -= post(x, y)
         f -= post(x, y).mirror(Plane.YZ)
-    f = max(f.faces(), key=lambda q: q.area)
-    s = upright(rounded(f, R2 - SNUG), FLOOR)
-    return one(fillet(s.edges().group_by(Axis.Z)[0], R1))
+    low = f - rect(-FAR, FOOT_L["x"][1] + SNUG + WALL, FOOT_L["y"][0] - 2 * WALL, FAR)
+    s = None
+    for g, z in ((f, SEAT), (low, FLOOR)):
+        n = pit(max(g.faces(), key=lambda q: q.area), z)
+        s = n if s is None else s + n
+    return one(s)
+
+
+def toed(s):
+    """Turns a solid drawn square, x from the guard's outer face, into the toed-in frame of the right guard."""
+    x, y1 = PANEL_AT
+    return Pos(x, y1, 0) * Rot(0, 0, -PANEL_TOE) * Pos(0, -y1, 0) * s
 
 
 def slab(x0, x1):
@@ -247,11 +273,19 @@ def hollow_corner(x, z, r, y0, y1):
 
 
 def tab(wall_x, x1, y0, y1, z1):
-    """Block on the outside of the right wall at wall_x, up to z1, blended into it on both sides and above."""
+    """Block on the outside of the right wall at wall_x, up to z1, blended into it on both sides."""
     f = rect(wall_x - 1, wall_x, y0 - 2 * R1, y1 + 2 * R1) + rect(wall_x - .5, x1, y0, y1)
     f = rounded(f.faces()[0], R1, lambda v: abs(v.X - wall_x) < TOUCH and y0 - TOUCH < v.Y < y1 + TOUCH)
+    return upright(f, BELLY, z1)
+
+
+def side_tab(wall_x, y0, y1, z1):
+    """Block behind a side screw of the guard: its face follows the toed-in plate, blended into the wall above it too."""
+    s = tab(wall_x, POD_X + 9, y0, y1, z1)
+    if wall_x == POD_X:
+        return s - slab(-PANEL_T - TOUCH, FAR) - under_guard(R1 + SNUG, z1)
     strip = hollow_corner(wall_x, z1, R1, y0 - R1, y1 + R1)
-    return upright(f, BELLY, z1) - slab(-PANEL_T - TOUCH, FAR) + (strip & upright(f, 0) & under_top(0))
+    return s - slab(-PANEL_T - TOUCH, FAR) - under_guard(R1 + SNUG, z1) + (strip & Pos(0, 0, R1) * s)
 
 
 def drive_cradle():
@@ -263,17 +297,22 @@ def drive_cradle():
     return s + bx(x0, x1 - 2 * RIB, TAIL_Y + 1, WHEEL_Y - half, z0, CRADLE_TOP)
 
 
+def motor_stop():
+    """Peg between the two gearmotors' backs, clear of their terminals."""
+    x = MOTOR_X - N10["face"] - SNUG
+    return bx(-x, x, WHEEL_Y - 1, WHEEL_Y + 1, FLOOR - ROOT, WHEEL_R)
+
+
 def fork_slot():
     """Room for the right fork: a flat seat under the heel, open below in front of it. The seat's corner radius lies beside the heel."""
-    a, back, step = HEEL_W / 2 + SNUG, FORK_BACK - SNUG, FORK_STEP - R1 - SNUG
+    a, back, step = HEEL_W / 2 + SNUG, FORK_BACK - SNUG - R1, FORK_STEP - R1 - SNUG
     heel = upright(rounded(rect(FORK_X - a - R1, FORK_X + a + R1, back, step + R1), R1), FORK_SEAT)
-    return fillet(heel.edges().group_by(Axis.Z)[0], R1) + bx(FORK_X - a, FORK_X + a, step, FAR, -FAR, FAR)
+    return fillet(heel.edges().group_by(Axis.Z)[0], R1) + upright(rounded(rect(FORK_X - a, FORK_X + a, step, FAR), R1), -FAR)
 
 
 def tub():
     outer = body()
     s = one(outer - room())
-    s = soften(one(s + (foot_seat() & outer)), R1, lambda e: (e @ .5).Z < SEAT)
     s = one(s & under_lid())
     for f in (FOOT_R, FOOT_L):
         s -= foot_box(f, SNUG, FAR)
@@ -282,43 +321,38 @@ def tub():
     s -= both(fork_slot())
     for y in FORK_SCREWS:
         s -= both(cz(M2_CLR, FORK_X, y, -1, FORK_SEAT + .5) + cz(HEAD_BORE, FORK_X, y, -1, BELLY + HEAD_K))
+    s -= both(shelf(RAIL_SCREW[1], LUG_W, LUG_Z) + shelf(SIDE_SCREWS[1][0], *TABS[1][1:]))
     s += both(tab(POD_X, LUG_X, RAIL_SCREW[1] - LUG_W, RAIL_SCREW[1] + LUG_W, LUG_Z) & lug_edge())
     for (y, _), (wall, w, top) in zip(SIDE_SCREWS, TABS):
-        s += both(tab(wall, POD_X + 9, y - w, y + w, top) - under_guard(R1 + SNUG, top))
-    s += both(drive_cradle()) + board_ribs()
-    for x, y in LID_SCREWS:
-        s -= both(cz(M2_TAP, x, y, seat_at(y) - SCREW_L["lid"] - SNUG, FAR))
+        s += both(side_tab(wall, y - w, y + w, top))
+    s += both(drive_cradle()) + board_ribs() + motor_stop()
+    for i in range(len(LID_SCREWS)):
+        s -= both(lid_bore(M2_TAP, i, -SCREW_L["lid"] - SNUG, 2))
     for y, z in SIDE_SCREWS:
         s -= both(cx(M2_TAP, panel_x(y) - SCREW_L["side"] - 1, panel_x(y), y, z))
     s -= both(cz(INSERT_R, *RAIL_SCREW, -1, FAR))
     w = AXLE_R + 1
-    s -= both(bx(TAIL_X - WALL - ROOT, TAIL_X + 1, WHEEL_Y - w, WHEEL_Y + w, WHEEL_R - w, FAR))       # drive shafts drop into open slots
+    slot = bx(0, 2 * WALL, WHEEL_Y - w, WHEEL_Y + w, WHEEL_R, FAR) + cx(w, 0, 2 * WALL, WHEEL_Y, WHEEL_R)
+    s -= both(Pos(TAIL_X - WALL - ROOT, 0, 0) * slot)       # drive shafts drop into open slots
     return one(s)
 
 
-def foot_seat():
-    """Raised floor under the left upright, out to the pod's wall."""
-    t = SNUG + WALL
-    (_, x1), (y0, y1) = FOOT_L["x"], FOOT_L["y"]
-    return bx(-FAR, x1 + t, y0 - t, y1 + t, BELLY, SEAT)
+def lid_bore(r, i, z0, z1):
+    """Bore of lid screw i along its axis, z from the seat."""
+    x, y = LID_SCREWS[i]
+    return Pos(x, y, top_at(y)) * Rot(-LID_LEAN[i], 0, 0) * cz(r, 0, 0, z0, z1)
 
 
 def top_at(y):
     return DECK_Z if y < DECK_Y1 else facet(y) if y < CREASE_Y else slope(y)
 
 
-def seat_at(y):
-    """Height a lid screw's head sits at: a flat spot where the lid slopes."""
-    return top_at(y) if y < DECK_Y1 else top_at(y + HEAD_R)
-
-
 def board_ribs():
-    """Side stop of the pack, pads under the receiver."""
+    """Front stop of the pack, pads under the receiver."""
     z0 = FLOOR - ROOT
     (px, py, pz_), (rx, ry, _) = PACK_AT, RX_AT
-    left, front, half = px - PACK[0] / 2 - SNUG, py + PACK[1] / 2 + SNUG, PACK[1] / 4
-    s = bx(-DECK_X + WALL - ROOT, left, py - half, py + half, z0, pz_ + 2)
-    s += bx(-DECK_X + WALL - ROOT, px - RIB_LOW, front, front + RIB, z0, PACK_AT[2] + half)
+    front = py + PACK[1] / 2 + SNUG
+    s = bx(-DECK_X + WALL - ROOT, px - RIB_LOW, front, front + RIB, z0, pz_ + PACK[2] / 3)
     pad = RX[0] / 2 - 2
     for y in (ry - RX_PADS, ry + RX_PADS):
         s += bx(rx - pad, rx + pad, y - RIB, y + RIB, z0, FLOOR + BED)
@@ -327,12 +361,11 @@ def board_ribs():
 
 # ------------------------------------------------------------------ lid
 def lid_pegs():
-    """Blades and ribs under the lid that hold motors, pack and weapon ESC."""
+    """Blades and ribs under the lid that hold the pack and the weapon ESC."""
     top = DECK_Z - .5
     (px, py, pz_), (ex, ey, ez), t = PACK_AT, ESC_AT, RIB / 2
     end = px + PACK[0] / 2 + SNUG
-    s = both(bx(MOTOR_X - RIB_LOW, MOTOR_X + RIB_LOW, WHEEL_Y - t, WHEEL_Y + t, WHEEL_R + N10["h"] / 2 + GAP, top))
-    s += bx(px - PACK[0] / 4, px + PACK[0] / 4, py - t, py + t, pz_ + PACK[2] / 2 + GAP, top)
+    s = bx(px - PACK[0] / 4, px + PACK[0] / 4, py - t, py + t, pz_ + PACK[2] / 2 + GAP, top)
     s += bx(end, end + RIB, py, py + PACK[1] / 3, RX_AT[2] + RX[2] / 2 + GAP * 2, top)
     w, l, z0, c = ESC[0] / 2 + SNUG, ESC[1] / 2 + SNUG, ez - ESC[2] / 2 + CAGE["gap"], CAGE
     cage = bx(ex - t, ex + t, ey + c["back"], ey + c["front"] + c["len"], ez + ESC[2] / 2 + TOUCH, FAR)
@@ -350,16 +383,15 @@ def lid():
     window = rect(x0 - ROOT, x1 + ROOT, y0 - ROOT, FAR) + rect(x1, LEAD_X, LEAD_Y, FAR)
     s -= upright(rounded(window.faces()[0], R1), 0)
     x, y = SWITCH_AT
-    (w, h), p, g, ear = SWITCH, SWITCH_PITCH / 2, SWITCH_GAP, SWITCH_FLANGE / 2
-    floor = DECK_Z - LID_T + ROOT                                             # the switch's ears lie here
-    s += upright(rounded(rect(x - ear - 1, x + ear + ROOT, y - h / 2 - g - 1, y + h / 2 + g + 1), R1), BOSS_Z, DECK_Z)
+    (w, h), p, g = SWITCH, SWITCH_PITCH / 2, SWITCH_GAP
     for a in (x - p, x + p):
-        s += cz(HEAD_R, a, y, DECK_Z - LID_T - SCREW_L["switch"] + 1, floor)
-    s = soften(one(s + lid_pegs()), R1, lambda e: (e @ .5).Z > SEAT)
+        s += cz(SWITCH_POST, a, y, DECK_Z + SWITCH_EAR - SCREW_L["switch"], DECK_Z - .5)
+    s = soften(one(s), R1, lambda e: x - w < (e @ .5).X < x + w and (e @ .5).Y < DECK_Y1 - 2 and abs((e @ .5).Z - DECK_Z + LID_T) < TOUCH)
+    s += both(bx(MOTOR_X - RIB_LOW, MOTOR_X + RIB_LOW, WHEEL_Y - RIB / 2, WHEEL_Y + RIB / 2, WHEEL_R + N10["h"] / 2 + GAP, DECK_Z - .5))
+    s = soften(one(s + lid_pegs()), R1, lambda e: (e @ .5).X > ESC_AT[0] - ESC[0] and (e @ .5).Y < DECK_Y1 - 2 and abs((e @ .5).Z - DECK_Z + LID_T) < TOUCH)
     s -= upright(rounded(rect(x - w / 2 - g, x + w / 2 + g, y - h / 2 - g, y + h / 2 + g), R1), 0)
-    s -= upright(rounded(rect(x - ear - g, x + ear + g, y - h / 2 - g, y + h / 2 + g), R1), floor)
-    for a, b in LID_SCREWS:
-        s -= both(cz(M2_CLR, a, b, 0, FAR) + cz(HEAD_BORE, a, b, seat_at(b), FAR))
+    for i in range(len(LID_SCREWS)):
+        s -= both(lid_bore(M2_CLR, i, -SCREW_L["lid"], 2))
     for a in (x - p, x + p):
         s -= cz(M2_TAP, a, y, 0, FAR)
     for a, b in BLOCK_PEGS:
@@ -381,11 +413,17 @@ def bolt_circle():
     return [polar(BOLT_R, BOLT_AT + 120 * k) for k in range(3)]
 
 
+def insert_bore(x, y, z):
+    """Bore for a heat-set insert pushed in from below at z, with a domed end."""
+    s = cz(INSERT_R, x, y, z - 2, z + INSERT_L + INSERT_DOME)
+    return fillet(s.edges().group_by(Axis.Z)[-1], INSERT_DOME)
+
+
 def foot_taps(f):
     """Bores for the heat-set inserts, open at the foot's underside."""
     s = None
     for x, y in f["screws"]:
-        h = cz(INSERT_R, x, y, 0, SEAT + INSERT_L + GAP)
+        h = insert_bore(x, y, SEAT)
         s = h if s is None else s + h
     return s
 
@@ -412,7 +450,7 @@ def arm():
 def carrier():
     """Right upright: housing of the outboard bearing, foot in the right pod, shoulder behind the name block."""
     f, (x0, x1), b = FOOT_R, CARRIER_X, BRG
-    s = foot_box(f, 0, FAR) & under_top(0)
+    s = foot_box(f, 0, FAR) & Pos(0, 0, FOOT_PROUD) * under_top(0)
     s += foot_plate(f, HOUSE_R, x0, x1, BACK)
     s = soften(one(s), R1)
     s += cx(HOUSE_R, x0, HOUSE_X, AXIS_Y, AXIS_Z)
@@ -471,10 +509,19 @@ def panel_x(y):
     return x - (y1 - y) * math.tan(math.radians(PANEL_TOE))
 
 
-def lug_room(y, w, top, x1=0.0):
-    """Block of the tub under the guard, as a box with rounded upper edges; the guard's notch with a larger w."""
-    s = bx(POD_X - 2 * R1, LUG_X + x1, y - w, y + w, -FAR, top)
-    return fillet([e for e in s.edges().group_by(Axis.Z)[-1] if (e @ .5).X > POD_X], R1)
+def notch(y, w, top, x1=None):
+    """Room in the guard for a block of the tub: out to x1, or to the guard's side plate; all its corners rounded."""
+    far = [x1 or panel_x(v) - PANEL_T for v in (y - w, y + w)]
+    f = Polygon((POD_X - 2 * R1, y - w), (far[0], y - w), (far[1], y + w), (POD_X - 2 * R1, y + w), align=None)
+    s = upright(rounded(f, R1, lambda v: v.X > POD_X), -FAR, top)
+    return fillet([e for e in s.edges().group_by(Axis.Z)[-1] if (e @ .5).X > POD_X - R1], R1)
+
+
+def shelf(y, w, z):
+    """The pod's side stands back above a lug at z, so that the corner there can be round without touching the rail."""
+    w += 2 * R1
+    s = upright(rounded(rect(POD_X - R1, FAR, y - w, y + w), R1), z)
+    return fillet(s.edges().group_by(Axis.Z)[0], R1)
 
 
 def under_guard(r, z):
@@ -495,13 +542,12 @@ def rail():
     wall = [(panel_x(y) - PANEL_T, y) for y in (yr - 2 * R1, yf)]
     f = Polygon(*RAIL_PLAN, (xf + 1, yf), (FAR, yf), (FAR, yr), align=None) + Polygon(wall[0], wall[1], (FAR, yf), (FAR, yr - 2 * R1), align=None)
     f = rounded(f.faces()[0], R1, lambda v: abs(v.Y - yr) < TOUCH and v.X > xr + 1)
-    return upright(f, -1) & across(side(RAIL_SIDE, R1, [RAIL_DIP]), 0, FAR)
+    return upright(f, -1) & toed(across(side(RAIL_SIDE, R1, [RAIL_DIP]), -FAR, FAR))
 
 
 def guard():
     """Right guard: toed-in side plate, rail along the pod, fender in front of the wheel."""
-    x, y1 = PANEL_AT
-    s = Pos(x, y1, 0) * Rot(0, 0, -PANEL_TOE) * Pos(0, -y1, 0) * across(side(PANEL, R1, [PANEL.index(RAIL_SIDE[RAIL_DIP])]), -PANEL_T, 0)
+    s = toed(across(side(PANEL, R1, [PANEL.index(RAIL_SIDE[RAIL_DIP])]), -PANEL_T, 0))
     s = one(s + (rail() - slab(-1, FAR)))
     secs = []
     for y, (a, b, c) in FENDER:
@@ -510,11 +556,9 @@ def guard():
         secs.append(Plane((0, y, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * Polygon(*pts, align=None))
     s += loft(secs, ruled=True)
     (lx, ly), (yf, _), (_, w, top) = RAIL_SCREW, SIDE_SCREWS[1], TABS[1]
-    s -= Pos(0, ly, 0) * lug_room(0, LUG_W + NOTCH, LUG_Z + TOUCH, SNUG)
-    s -= lug_room(yf, w + NOTCH, top + ROOT, 1.0) - slab(-PANEL_T, FAR) - under_guard(R1, top + ROOT)
+    s -= notch(ly, LUG_W + NOTCH, LUG_Z + TOUCH, LUG_X + GAP)
+    s -= notch(yf, w + NOTCH, top + ROOT)
     s = one(s)
-    for y, w1, z in ((ly, LUG_W + NOTCH, LUG_Z + TOUCH), (yf, w + NOTCH, top + ROOT)):
-        s -= hollow_corner(RAIL_X, z, R1, y - w1, y + w1)
     s -= cz(M2_CLR, lx, ly, 0, FAR)
     for y, z in SIDE_SCREWS:
         s -= cx(M2_CLR, 0, FAR, y, z)
@@ -527,9 +571,8 @@ def fork():
     heel, nose = FORK_PROUD
     pts = [(b, FORK_SEAT), (b, slope(b) + heel), (POD_Y1, NOSE_Z + nose), (t, z + FORK_TIP_T), (t, z), (FORK_STEP, z), (FORK_STEP, FORK_SEAT)]
     s = across(side(pts, R1, (6,)), FORK_X - HEEL_W / 2, FORK_X + HEEL_W / 2)
-    s = fillet([e for e in s.edges().filter_by(Axis.X) if (e @ .5).Y < b + TOUCH and (e @ .5).Z < FORK_SEAT + TOUCH], R1 - SNUG)
     for y in FORK_SCREWS:
-        s -= cz(INSERT_R, FORK_X, y, 0, FORK_SEAT + INSERT_L + GAP)
+        s -= insert_bore(FORK_X, y, FORK_SEAT)
     return one(s)
 
 
