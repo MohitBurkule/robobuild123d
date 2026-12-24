@@ -191,7 +191,7 @@ def connections():
 
 def wires():
     """Every lead with its route. They cross between the pods in the gap between the pack and the bay's front wall,
-    stacked in height as V.LEAD_Z says: throttle signal, pack lead, ESC supply, right drive lead."""
+    where V.LEAD_Z, V.LEAD_DY and V.LEAD_MID_Z say."""
     gap = V.BAY_Y1 - V.WALL - V.LEAD_GAP / 2    # y of that gap
     over = 18.0                                 # x where a lead leaves the gap into a pod
     slot = V.SLOT_X + V.UP_T / 2
@@ -217,9 +217,10 @@ def wires():
     for lead in out:
         in_gap = [p for p in lead["via"] if p[1] == at(0, gap, 0)[1]]
         for p in in_gap:
+            p[1] = round(p[1] + V.LEAD_DY.get(lead["id"], 0), 4)
             p[2] = Z(V.LEAD_Z[lead["id"]])
         if len(in_gap) == 2 and in_gap[0][0] * in_gap[1][0] < 0:      # crosses the whole bay: hold it down in the middle too
-            lead["via"].insert(lead["via"].index(in_gap[1]), [0.0, *in_gap[0][1:]])
+            lead["via"].insert(lead["via"].index(in_gap[1]), [0.0, in_gap[0][1], Z(V.LEAD_MID_Z.get(lead["id"], V.LEAD_Z[lead["id"]]))])
     return out
 
 

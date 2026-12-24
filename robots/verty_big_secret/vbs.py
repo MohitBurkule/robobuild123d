@@ -35,6 +35,9 @@ bx, cx, cz, pxy, pyz, rounded = V.bx, V.cx, V.cz, V.pxy, V.pyz, V.rounded
 V.WALL = 1.2                            # three 0.4 mm lines; the bigger weapon uses up the sibling's mass margin
 V.FLOOR_T = 1.0
 V.LID_T = 1.4
+V.LEAD_GAP = 3.4                        # the smallest gap the leads pass; the sibling has room to spare
+V.LEAD_Z = dict(w_rx_wesc=2.7, w_bat_sw=4.6, w_sw_wesc=6.7, w_rx_r=9.1)    # one stack: these weapons stay clear above it
+V.LEAD_MID_Z, V.LEAD_DY = {}, {}
 V.WPN_Z = 39.3                          # weapon axle, solved from the motor screws in the AWS 74 and 76 photos
 TIP_R = 36.9                            # biggest radius of a weapon on the tall uprights
 V.PACK_STOP_Z = 1.7
@@ -43,7 +46,7 @@ V.derive()
 
 # AWS 74 corner blocks: a shell with 1.2 mm walls and a 1.3 mm guard
 GUARD_T, CORNER_H = 1.3, 9.6
-CORNER_HOLLOW = ((V.WELL_X + 0.6, V.WELL_Y + 1.2), (70.0, V.WELL_Y + 1.2), (70.0, 31.6), (53.9, 53.4), (V.WELL_X + 0.6, 53.4))
+CORNER_HOLLOW = ((V.WELL_X, V.WELL_Y + 1.2), (70.0, V.WELL_Y + 1.2), (70.0, 31.6), (53.9, 53.4), (V.WELL_X, 53.4))      # up to the pod's own side wall
 
 # upright (y, z) in the slot face plane: saddle behind the motor circle, then up its back
 SADDLE_BACK = ((23.5, 27.6), (29.2, 33.4))

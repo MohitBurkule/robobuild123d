@@ -76,6 +76,8 @@ BELL_PCD_R = 4.5
 STATOR_HOLES = ((6.0, 0.0), (-6.0, 0.0), (0.0, 8.0), (0.0, -8.0))  # (y, z) about the axle
 
 # lids
+LID_SIDE_X, LID_LAP = WELL_X - 0.2, 0.4        # rear part's side edge; how far the waist laps onto the tub's side wall
+LID_WAIST_Y, LID_EAR_X, LID_EAR_Y = (17.0, 24.0, 46.0), 48.0, (48.5, 54.0)      # waist: from, narrow from, to; ear round the front screw
 LID_SCREWS = ((45.0, 50.2), (21.4, 1.9))
 LID_BOSS_R, LID_BOSS_FRONT_R, LID_WASHER_R = 3.0, 2.8, 3.6
 WASHER_R, WASHER_T = 3.8, 0.5         # [photo] wide black washers under the lid screws
@@ -123,14 +125,18 @@ PACK_STOPS_X, PACK_STOP_T, PACK_STOP_Z = (6.0, 12.0, 17.4), 1.2, 1.7    # low ri
 BAY_X = 20.5                            # half width of the part that stands out
 BAY_REAR = Y_REAR - 3.3                 # level with the back of the wheels
 PACK_GAP = 0.15
-LEAD_GAP = 3.4                          # the leads between the pods run in front of the pack
-LEAD_Z = dict(w_rx_wesc=2.7, w_bat_sw=4.6, w_sw_wesc=6.7, w_rx_r=9.1)      # stacked under the cover's lip
+LEAD_GAP = 3.8                          # the leads between the pods run in front of the pack
+# the leads are stacked low, under the box round the hook plate; the thin signal lead runs beside the two thick ones
+LEAD_Z = dict(w_sw_wesc=3.2, w_rx_wesc=4.3, w_bat_sw=5.45, w_rx_r=7.3)
+LEAD_MID_Z = dict(w_rx_r=9.0)           # in the middle this one climbs over the pack's own lead exit
+LEAD_DY = dict(w_sw_wesc=-0.3, w_bat_sw=-0.3, w_rx_r=-0.3, w_rx_wesc=1.0)      # off the middle of the gap
 BAY_FRONT_Z = 10.4                      # the bay's front wall stays this low between the uprights
 # battery cover: a shell between the uprights that follows the weapon's sweep; its lower part reaches under both lids
 COVER_X, COVER_END = SLOT_X - CLEAR, BATTERY[0] / 2 - 0.1
 COVER_T = 1.2
 COVER_TAB_X, COVER_FIT = 13.4, 0.1
 COVER_LIP_Z = 11.0
+COVER_FACE_Y, COVER_FACE_Z, COVER_TOP_Y = 17.9, 12.0, 13.9      # front face: upright to COVER_FACE_Z, then back to the top edge
 COVER_HOLLOW_Y1 = 13.0
 COVER_RIBS, COVER_RIB_T = (-4.0, 4.0), 1.2      # x of the ribs that hold the pack down
 
@@ -138,6 +144,7 @@ COVER_RIBS, COVER_RIB_T = (-4.0, 4.0), 1.2      # x of the ribs that hold the pa
 HORN_HEEL_Y = 7.6
 HORN = dict(back=(7.7, 26.0), belly=(5.6, 32.2), tip=(2.2, 36.6), tip2=(3.3, 37.3), neck=(11.0, 32.2), saddle=(17.0, 24.2))
 HORN_TANGENTS = (((0, 1), (-0.65, 0.76)), ((1, -0.18), (0.42, -0.9)))
+SKIRT_BACK_Y, SKIRT_KNEE_Z = 26.4, 8.0                                 # rear edge of the skirt: foot, knee
 UPRIGHT_R, UPRIGHT_ARC = 12.5, (125.0, 50.0, -20.0)
 SKIRT_FRONT = ((54.1, 16.0), (52.8, SKIRT_Z0 + 5.0), (49.0, SKIRT_Z0))
 # hook plate (y, z) about the axle, traced on the AWS 74 and 76 photos after flattening each onto the plate's plane through its
@@ -186,11 +193,12 @@ def derive():
     BATTERY_AT = (0.0, BAY_REAR + WALL + PACK_GAP + BATTERY[1] / 2, FLOOR_T + BATTERY[2] / 2 + 0.1)
     PACK_Y1, PACK_TOP = (BATTERY_AT[k] + BATTERY[k] / 2 for k in (1, 2))
     BAY_Y1 = PACK_Y1 + LEAD_GAP + WALL
-    COVER_FRONT = ((17.9, COVER_LIP_Z), (17.9, 12.0), (13.9, ZT + LID_T))      # its front face, (y, z), clear of every weapon
-    SKIRT_REAR = ((26.4, SKIRT_Z0), (BAY_Y1 + CLEAR, 8.0))
-    edge = WELL_X - WALL + 0.4           # the waist of the lid still rests on the side wall
-    LID_PLAN = ((SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, Y_REAR), (WELL_X - 0.2, Y_REAR), (WELL_X - 0.2, 17.0), (edge, 24.0),
-                (edge, 46.0), (48.0, 48.5), (48.0, 54.0), (SLOT_X, 54.0))
+    COVER_FRONT = ((COVER_FACE_Y, COVER_LIP_Z), (COVER_FACE_Y, COVER_FACE_Z), (COVER_TOP_Y, ZT + LID_T))      # its front face, (y, z), clear of every weapon
+    SKIRT_REAR = ((SKIRT_BACK_Y, SKIRT_Z0), (BAY_Y1 + CLEAR, SKIRT_KNEE_Z))
+    edge = WELL_X - WALL + LID_LAP
+    (w0, w1, w2), (e0, e1) = LID_WAIST_Y, LID_EAR_Y
+    LID_PLAN = ((SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, Y_REAR), (LID_SIDE_X, Y_REAR), (LID_SIDE_X, w0), (edge, w1),
+                (edge, w2), (LID_EAR_X, e0), (LID_EAR_X, e1), (SLOT_X, e1))
     SCREWS["lid"]["grip"] = LID_T + WASHER_T
     SCREWS["fork"]["grip"] = WALL + FORK_TAB_T
 
@@ -387,7 +395,11 @@ def lid_l():
         s += cz(SWITCH_BOSS_R, sx, sy + d, ZT + LID_T - SWITCH_BOSS_H, ZT + 0.5)
         s -= cz(M2_TAP, sx, sy + d, ZT + LID_T - SWITCH_BOSS_H - 1, ZT + LID_T + 1)
     py, pz, r = WPN_Y + PIN_AT[0], WPN_Z + PIN_AT[1], PIN_R + SNUG
-    s -= cx(r, SLOT_X - 1, x1 + 1, py, pz) + bx(x1, -PIN_X[0] + 1, py - r, py + r, ZT + LID_T, pz + 2 * r)
+    # finger room along the pin; where it would leave only a sliver of the gusset's back it takes that too
+    back, gusset = py - r, RIB_Y - RIB_T / 2
+    if 0 < back - gusset < WALL:
+        back = gusset - SNUG
+    s -= cx(r, SLOT_X - 1, x1 + 1, py, pz) + bx(x1, -PIN_X[0] + 1, back, py + r, ZT + LID_T, pz + 2 * r)
     return flip(s)
 
 
