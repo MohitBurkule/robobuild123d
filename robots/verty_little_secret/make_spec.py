@@ -181,7 +181,7 @@ def connections():
               *(con(washer_id(side, i), f"lid_{side}", "screw", "clamped under the head of the lid screw, spreads its load on the printed lid",
                     mechanical_key=True) for i in range(len(V.LID_SCREWS))),
               con(f"fork_{side}", "tub", "screw", "two M3 bolts through the tab, the tab let into the nose"),
-              con(f"drive_{side}", "tub", "interlock", "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"),
+              con(f"drive_{side}", "tub", "interlock", "gearbox drops into a cradle: cheeks both sides, saddles under, side wall and an end stop between the tabs, bolted lid on top"),
               con(f"wheel_{side}", f"drive_{side}", "press_fit", "TPU bore printed undersize and pushed on the 3 mm gearbox D-shaft", interference_mm=0.05,
                   mechanical_key=True)]
     return c
