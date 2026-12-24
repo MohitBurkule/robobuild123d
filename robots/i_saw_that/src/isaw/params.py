@@ -101,7 +101,7 @@ JAW_T = 3.4                               # side walls
 JAW_FRONT_T = 2.3
 JAW_FLOOR_T, JAW_FLOOR_Y, JAW_FLOOR_X = 1.4, 26.7, 47.0
 POST_X, POST_Y, POST_Z, POST_CHAMFER = 49.5, 8.0, 25.4, 3.3   # also the height of the back wall
-SLOT_X, SLOT_Z = (-5.0, 5.7), 15.4        # opening for the arm
+SLOT_X, SLOT_Z = (-5.0, 5.7), 14.6        # opening for the arm
 # side wall outline (y, z): flat, slope, five rip teeth, toe
 JAW_SIDE = [(0, FOOT_Z), (66.4, FOOT_Z), (67.4, 1.2), (64.6, 1.9), (51.3, 6.9), (50.2, 6.9), (50.2, 5.3), (46.6, 9.0), (45.6, 9.0),
             (45.6, 6.7), (41.0, 11.0), (39.9, 11.0), (39.9, 8.4), (33.9, 13.9), (32.8, 13.9), (32.8, 10.6), (25.8, 17.0), (24.7, 17.0),
@@ -159,3 +159,9 @@ def at_head(radius, deg):
 SWITCH_WIRE = {"external": True, "exposed_reason": "the last few millimetres run up through the lid to the switch pins, as on the real robot"}
 LEAD_BACK_Y = LOCK_Y - LOCK_EAR_R - 1.4   # behind the arm and its lock pin
 LEAD_VIA = [[30.0, -34.6, 7.0], [8.0, -34.6, 9.0], [3.0, -27.0, 16.0], [2.0, -23.5, Z_LID + 2.0], [0.4, -9.6, 41.0], [0.4, LEAD_BACK_Y, 56.0], [WM_X, LEAD_BACK_Y, LOCK_Z]]
+# inside runs, kept under the solid strips of the lid lattice
+ROW_GAP_Y, COL_GAP_X = -28.7, -25.6       # strip between two rows / two columns of windows
+SERVO_WIRE_VIA = [[-36.0, -8.45, 8.0], [COL_GAP_X, -8.45, 8.0], [COL_GAP_X, ROW_GAP_Y, 8.0], [-20.0, -31.3, 12.0]]
+MOTOR_L_VIA = [[-46.0, ROW_GAP_Y, 11.0], [-33.5, ROW_GAP_Y, 11.0]]
+UNDER_ARM_Z, OVER_BATTERY_Z = 5.4, 15.4   # the signal lead dives under the arm hub, then climbs over the pack
+ESC_SIGNAL_VIA = [[-20.0, -8.2, UNDER_ARM_Z], [-8.0, -8.2, UNDER_ARM_Z], [3.0, -5.5, UNDER_ARM_Z], [11.7, -5.5, 6.0], [12.0, -2.6, OVER_BATTERY_Z], [33.0, -2.6, OVER_BATTERY_Z]]

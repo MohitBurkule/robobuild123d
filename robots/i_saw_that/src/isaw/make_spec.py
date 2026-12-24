@@ -113,10 +113,10 @@ def _wires():
         w("w_bat_sw", "battery.xt30", "switch.in", "power", AWG["power"], **P.SWITCH_WIRE),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"], **P.SWITCH_WIRE),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power", AWG["power"], **P.SWITCH_WIRE),
-        w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"]),
+        w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"], via=P.MOTOR_L_VIA),
         w("w_mr", "rx.m1", "motor_r.terminals", "motor", AWG["motor"]),
-        w("w_servo", "rx.wpn", "servo.signal", "signal", AWG["signal"]),
-        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", AWG["signal"]),
+        w("w_servo", "rx.wpn", "servo.signal", "signal", AWG["signal"], via=P.SERVO_WIRE_VIA),
+        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", AWG["signal"], via=P.ESC_SIGNAL_VIA),
         # up the back edge of the arm, as in the photo, with a free loop at the pivot so the arm can swing
         w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", AWG["motor"], WEAPON_SLACK, external=True, via=P.LEAD_VIA,
           rotor_ok="phase leads are taped along the back edge of the arm and swing with it; the loop at the pivot takes up the swing",
