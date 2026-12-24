@@ -83,7 +83,7 @@ made("cover", "armor", "fixed black cap behind the seam, over battery and switch
 for side, tag in SIDES:
     made(f"lid_{tag}", "armor", "flat white pod lid with the jog ahead of the wheel", "-z", WHITE,
          split_cover_deviation="photo: two separate pod lids with the lifter running between them")
-    made(f"wedge_{tag}", "wedge", "translucent screwed wear plate, touches the floor", "-z", CLEAR)
+    made(f"wedge_{tag}", "wedge", "clear screwed wear plate with a solid toe, touches the floor", "-z", CLEAR, material="pc", process="cnc")
 made("lifter", "weapon", "black lifter ramp, hinged on the servo axis", "+x", BLACK, actuated_by="servo",
      weapon={"kind": "lifter", "motor": "servo"},
      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, P.HINGE_Y, P.HINGE_Z]), "min": 0.0,

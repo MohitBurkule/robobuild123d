@@ -53,6 +53,23 @@ def arm_actuator(r, rp):
                 .on(pid, act.part.id).fix(fix), None)
     props, kind = act.cat.props, act.cat.kind
     red = float(wd.reduction if wd.reduction is not None else 1.0)
+    if kind == "ram":   # pneumatic: needs gas and a valve, and no part may see more than its rated pressure
+        train = {m.cat.kind: m for m in r.parts if m.cat is not None}
+        miss = [k for k in ("gas_tank", "valve") if k not in train]
+        if miss:
+            return (fail("power.weapon_motor", G, BLOCKER, "Pneumatic weapon has no complete gas train",
+                         f"{what} is driven by ram `{act.part.id}` but the robot has no " + ", ".join(miss) + ".")
+                    .on(pid, act.part.id).fix("Add a catalog gas tank and valve."), None)
+        source = train.get("regulator")
+        bar = float((source.cat.props.get("out_bar") if source else train["gas_tank"].cat.props.get("pressure_bar")) or 0)
+        weak = [m for m in (act, train["valve"]) if bar > float(m.cat.props.get("max_bar") or 0)]
+        if weak:
+            return (fail("power.weapon_motor", G, BLOCKER, "Gas pressure is above a part's rating",
+                         f"{what} runs at {bar:g} bar; " + ", ".join(f"`{m.part.id}` takes {m.cat.props.get('max_bar')} bar" for m in weak) + ".")
+                    .on(pid, *[m.part.id for m in weak]).fix("Fit a regulator or fill the tank to less."), None)
+        force = math.pi * (float(props.get("bore_mm") or 0) / 2) ** 2 * bar * 0.1
+        return ok("power.weapon_motor", G, "Hinged weapon has a pneumatic ram",
+                  f"{what} is driven by `{act.part.id}` ({act.cat.id}, {force:.0f} N at {bar:g} bar).").on(pid, act.part.id), None
     if kind == "servo" or (kind == "motor" and props.get("kv") is None):
         sc = props.get("stall_current_a")
         f = ok("power.weapon_motor", G, "Hinged weapon has a servo or gearmotor",
