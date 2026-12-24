@@ -1,5 +1,7 @@
 """Tip and Pit parts, one function per made part, in world coordinates at rest."""
+import math
 from collections import Counter
+from functools import partial
 
 import build123d as bd
 
@@ -221,6 +223,8 @@ def tub():
         # open below, the rear ones into the shaft hole
         solid -= rod_z(P.INSERT_BORE_R, 0, P.LID_Z + 1, x, y)
     solid -= rod_x(P.PIN_R, -P.HALF_W, P.HALF_W, P.HINGE_Y, P.HINGE_Z)
+    for pocket in ink_on("tub"):
+        solid -= pocket
     return one(solid)
 
 
@@ -248,21 +252,26 @@ def lid():
         solid -= rod_z(P.M2_CLEAR / 2, P.LID_Z - 1, P.HALF_H + 1, x, y)
         r = P.CSK_DK / 2 + P.CSK_FIT   # 90 degree countersink, flush at the lid face
         solid -= bd.Pos(x, y, P.HALF_H - r / 2) * bd.Cone(0, r, r)
-    return one(solid - ink_field(0) - list(letters(0).values()))
+    return one(solid - ink_field(0) - list(letters(0).values()) - ink_on("lid"))
 
 
 # ------------------------------------------------------------------------------------------------ marker pattern
-def ink_outline():
-    """Black end of the lid (Pit: robot's left) with its saw-tooth edge."""
-    y0, y1 = P.STEP_Y + P.NOTCH_R + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
-    step = (y1 - y0) / P.INK_TEETH
-    pts = [(-P.HALF_W + P.INK_EDGE, y0)]
-    for k in range(P.INK_TEETH):
-        tip = y0 + k * step
-        root = tip + (step + P.INK_FLAT) / 2
-        pts += [(P.INK_TIP, tip), (P.INK_TIP, tip + P.INK_FLAT), (P.INK_ROOT, root), (P.INK_ROOT, root + P.INK_FLAT)]
-    pts[-1] = (P.INK_ROOT, y1)
-    return [*pts, (-P.HALF_W + P.INK_EDGE, y1)]
+def saw_edge(v0, v1, teeth):
+    """Saw-tooth edge of the black field: (x, v) corners from v0 to v1, x counted for a black end on the robot's left."""
+    step = (v1 - v0) / teeth
+    pts = []
+    for k in range(teeth):
+        root, tip = v0 + k * step, v0 + (k + 1) * step
+        pts += [(-P.INK_ROOT, root), (-P.INK_TIP, tip - P.INK_FLAT), (-P.INK_TIP, tip)]
+    return pts
+
+
+def ink_shape(v0, v1, teeth, end):
+    """Outline of a black field from the saw-tooth edge to `end`, on the side and with the lean of this robot."""
+    pts = [(-end, v0), *saw_edge(v0, v1, teeth), (-end, v1)]
+    if P.INK_FLIP:
+        pts = [(x, v0 + v1 - v) for x, v in pts]
+    return bd.make_face(bd.Polyline(*[(-P.INK_SIDE * x, v) for x, v in pts], close=True))
 
 
 def touches_round(solid, edge):
@@ -270,13 +279,13 @@ def touches_round(solid, edge):
     return any(f.geom_type == bd.GeomType.CYLINDER and edge in f.edges() for f in solid.faces())
 
 
-def inlay(sketch, key, r_in=P.PEN_R_IN):
-    """Pen area as a solid in the lid's top, all its corners round (inside corners tighter: the P's eye is small)."""
+def inlay(sketch, key, r_in=P.PEN_R_IN, r_out=P.PEN_R):
+    """Pen area as a solid in the lid's top, all its corners round (inside corners tighter)."""
     ink = one(bd.Pos(0, 0, P.HALF_H - P.INK_T - key) * bd.extrude(sketch, P.INK_T + key)).clean()
     inner = notches(ink)
     if inner:
         ink = ink.fillet(r_in, inner)
-    return ink.fillet(P.PEN_R, [e for e in ink.edges().filter_by(bd.Axis.Z) if not touches_round(ink, e)])
+    return ink.fillet(r_out, [e for e in ink.edges().filter_by(bd.Axis.Z) if not touches_round(ink, e)])
 
 
 def ink_corner_points():
@@ -288,12 +297,44 @@ def ink_corner_points():
 
 
 def ink_field(key=P.INK_KEY):
-    field = bd.make_face(bd.Polyline(*ink_outline(), close=True))
+    """Black end of the lid with its saw-tooth edge."""
+    y0, y1 = P.STEP_Y + P.NOTCH_R + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
+    field = ink_shape(y0, y1, P.INK_TEETH, P.HALF_W - P.INK_EDGE)
     clear = P.CSK_DK / 2 + P.INK_EDGE
     for x, y in screw_spots():       # white corner round each screw
-        out = 2 * P.CSK_DK
-        field -= bd.Pos(-P.SCREW_X - out + clear, y + (out - clear) * (1 if y == P.SCREW_YF else -1)) * bd.Rectangle(2 * out, 2 * out)
-    return inlay(field, key, P.NOTCH_R)
+        if x * P.INK_SIDE > 0:
+            out = 2 * P.CSK_DK
+            field -= bd.Pos(P.INK_SIDE * (P.SCREW_X + out - clear), y + (out - clear) * (1 if y == P.SCREW_YF else -1)) * bd.Rectangle(2 * out, 2 * out)
+    return inlay(field, key, P.NOTCH_R, P.TOOTH_R)
+
+
+def ink_back(name, key=P.BACK_KEY):
+    """The pattern on the round back: a skin of the barrel cut out along the middle direction of its arc."""
+    _, a0, a1, teeth = P.INK_BACK[name]
+    mid, half = (a0 + a1) / 2, math.radians(a1 - a0) / 2
+    reach = P.BARREL_R * math.sin(half)
+    skin = rod_x(P.BARREL_R, -P.HALF_W, P.HALF_W) - rod_x(P.BARREL_R - P.BACK_T - key, -P.HALF_W - 1, P.HALF_W + 1)
+    # drawn flat with +v towards the lid, then stood up to face along `mid`
+    plane = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, math.cos(math.radians(mid)), math.sin(math.radians(mid))))
+    lean = 1 if plane.y_dir.dot(bd.Vector(0, 0, 1)) > 0 else -1
+    shape = bd.Rot(0 if lean > 0 else 180, 0, 0) * ink_shape(-reach, reach, teeth, P.HALF_W - P.INK_EDGE)
+    prism = bd.extrude(shape, 2 * P.BARREL_R, dir=(0, 0, 1))
+    prism = prism.fillet(P.TOOTH_R, prism.edges().filter_by(bd.Axis.Z))
+    return one(skin & (plane * prism))
+
+
+def ink_end(key=P.BACK_KEY):
+    """Black end wall of the tub."""
+    y0, y1, z0, z1 = P.INK_END
+    out, deep = P.INK_SIDE * P.HALF_W, P.INK_SIDE * (P.HALF_W - P.BACK_T - key)
+    panel = span(*sorted((out, deep)), y0, y1, z0, z1)
+    return panel.fillet(P.PEN_R, panel.edges().filter_by(bd.Axis.X))
+
+
+def ink_on(host):
+    """Pockets the pattern on back and end wall needs in the lid or the tub."""
+    pockets = [ink_back(name, 0) for name, spot in P.INK_BACK.items() if spot[0] == host]
+    return pockets + ([ink_end(0)] if host == "tub" and P.INK_END else [])
 
 
 def letters(key=P.INK_KEY):
@@ -333,6 +374,10 @@ def flap():
         x1 = P.FLAP_HW + 1 if x == max(P.LUG_XS) else x + gap
         x0 = -P.FLAP_HW - 1 if x == min(P.LUG_XS) else x - gap
         sheet -= span(x0, x1, -deep, deep, -deep, deep)
+    if P.FLAP_CORNER:
+        sheet = one(sheet)
+        ends = [e for e in sheet.edges().filter_by(bd.Axis.Z) if e.center().Y > P.FLAP_LEN - P.EPS]
+        sheet = sheet.fillet(P.FLAP_CORNER, ends)
     return one(bd.Pos(0, P.HINGE_Y, P.HINGE_Z) * bd.Rot(-P.FLAP_TILT, 0, 0) * sheet)
 
 
@@ -342,19 +387,25 @@ def hinge_pin():
 
 
 # ------------------------------------------------------------------------------------------------ wheels
+def hub_face(key=P.INK_KEY):
+    """White face of the hub with the dark three-armed mark left open in its middle."""
+    out = P.WHEEL_IN + P.WHEEL_W - P.HUB_RECESS
+    mark = bd.Sketch()
+    for angle, width, reach in P.SLOT_ARMS:
+        mark += bd.Rot(0, 0, angle) * bd.Pos(reach / 2, 0) * bd.SlotCenterToCenter(reach - width, width)
+    disc = one(bd.extrude(bd.Plane.YZ * (bd.Circle(P.HUB_R - P.RIM_T) - mark), P.FACE_T + key, dir=(1, 0, 0)))
+    return bd.Pos(out - P.FACE_T - key, 0, 0) * disc
+
+
 def hub_r():
-    """Printed hub: rim, three spokes and a long boss that reaches the gearbox through the end wall."""
-    x0, x1 = P.WHEEL_IN, P.WHEEL_IN + P.WHEEL_W
-    out = x1 - P.HUB_RECESS
-    body_ = rod_x(P.HUB_R, x0, x1) - rod_x(P.HUB_R - P.RIM_T, x0 - 1, x1 + 1)
+    """Printed hub: a cup open to the robot, closed by a disc at its outer end, and a long boss that reaches the gearbox."""
+    x0, out = P.WHEEL_IN, P.WHEEL_IN + P.WHEEL_W - P.HUB_RECESS
+    body_ = rod_x(P.HUB_R, x0, out) - rod_x(P.HUB_R - P.RIM_T, x0 - 1, out - P.WEB_T)
     body_ += rod_x(P.BOSS_R, x0, out) + rod_x(P.SPIGOT_R, P.SPIGOT_IN, x0 + P.EPS)
-    spoke = span(x0, out, -P.SPOKE_W / 2, P.SPOKE_W / 2, 0, P.HUB_R - P.RIM_T / 2)
-    for k in range(P.SPOKES):
-        body_ += bd.Rot(360 * k / P.SPOKES, 0, 0) * spoke
     r = P.SHAFT_R + P.BORE_FIT
     end = P.PLATE_X + P.MOTOR_SHAFT + P.FIT
     bore = rod_x(r, P.SPIGOT_IN - 1, end) & span(P.SPIGOT_IN - 1, end, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
-    return one(body_ - bore)
+    return one(body_ - bore - hub_face(0))
 
 
 def tyre_r():
@@ -364,6 +415,7 @@ def tyre_r():
 
 PARTS = {
     "tub": tub, "lid": lid, "ink_field": ink_field, "ink_p": letter("p"), "ink_i": letter("i"), "ink_t": letter("t"),
+    **{name: partial(ink_back, name) for name in P.INK_BACK}, **({"ink_end": ink_end} if P.INK_END else {}),
     "flap": flap, "hinge_pin": hinge_pin,
-    "hub_r": hub_r, "hub_l": mirrored(hub_r), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
+    "hub_r": hub_r, "hub_l": mirrored(hub_r), "face_r": hub_face, "face_l": mirrored(hub_face), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
 }

@@ -281,6 +281,62 @@
    }
   },
   {
+   "id": "ink_back",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-y",
+   "color": "#1d1b26",
+   "fused_with": "lid",
+   "label": "black marker pattern, second colour of the lid print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip_and_pit.py",
+    "params": {
+     "part": "ink_back"
+    }
+   }
+  },
+  {
+   "id": "ink_low",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1d1b26",
+   "fused_with": "tub",
+   "label": "black marker pattern, second colour of the tub print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip_and_pit.py",
+    "params": {
+     "part": "ink_low"
+    }
+   }
+  },
+  {
    "id": "ins_rf",
    "kind": "insert",
    "catalog": "heatset_m2",
@@ -380,14 +436,42 @@
    "material": "petg",
    "process": "fdm",
    "solid_fraction": 1.0,
-   "print_orientation": "+x",
+   "print_orientation": "-x",
    "color": "#1d1b26",
-   "label": "printed 3-spoke hub, D bore, boss reaching through the end wall",
+   "label": "printed cup hub, D bore, boss reaching through the end wall",
    "shape": {
     "type": "model",
     "file": "src/build_tip_and_pit.py",
     "params": {
      "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "face_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#e9e7dc",
+   "fused_with": "hub_r",
+   "label": "white face of the hub with a dark three-armed mark, second colour of the hub print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip_and_pit.py",
+    "params": {
+     "part": "face_r"
     }
    }
   },
@@ -455,14 +539,42 @@
    "material": "petg",
    "process": "fdm",
    "solid_fraction": 1.0,
-   "print_orientation": "-x",
+   "print_orientation": "+x",
    "color": "#1d1b26",
-   "label": "printed 3-spoke hub, D bore, boss reaching through the end wall",
+   "label": "printed cup hub, D bore, boss reaching through the end wall",
    "shape": {
     "type": "model",
     "file": "src/build_tip_and_pit.py",
     "params": {
      "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "face_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#e9e7dc",
+   "fused_with": "hub_l",
+   "label": "white face of the hub with a dark three-armed mark, second colour of the hub print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip_and_pit.py",
+    "params": {
+     "part": "face_l"
     }
    }
   },
@@ -956,7 +1068,7 @@
   {
    "part": "lid",
    "near": [
-    -34.2,
+    -34.8,
     22.7,
     8.2
    ],
@@ -967,7 +1079,7 @@
    "part": "lid",
    "near": [
     -35.2,
-    18.2141,
+    17.8078,
     8.2
    ],
    "r_mm": 2.7,
@@ -977,7 +1089,7 @@
    "part": "lid",
    "near": [
     -35.2,
-    13.1573,
+    12.6872,
     8.2
    ],
    "r_mm": 2.7,
@@ -987,7 +1099,7 @@
    "part": "lid",
    "near": [
     -35.2,
-    8.1006,
+    7.5667,
     8.2
    ],
    "r_mm": 2.7,
@@ -996,7 +1108,7 @@
   {
    "part": "lid",
    "near": [
-    -33.5147,
+    -33.1744,
     4.3,
     8.2
    ],
@@ -1007,7 +1119,7 @@
    "part": "lid",
    "near": [
     -30.2,
-    2.1073,
+    1.7032,
     8.2
    ],
    "r_mm": 2.7,
@@ -1016,7 +1128,7 @@
   {
    "part": "lid",
    "near": [
-    -26.8714,
+    -26.661,
     -0.05,
     8.2
    ],
@@ -1026,7 +1138,7 @@
   {
    "part": "lid",
    "near": [
-    -21.8147,
+    -21.5404,
     -0.05,
     8.2
    ],
@@ -1036,7 +1148,7 @@
   {
    "part": "lid",
    "near": [
-    -16.7579,
+    -16.4199,
     -0.05,
     8.2
    ],
@@ -1046,7 +1158,7 @@
   {
    "part": "lid",
    "near": [
-    -11.7012,
+    -11.2993,
     -0.05,
     8.2
    ],
@@ -1056,8 +1168,8 @@
   {
    "part": "lid",
    "near": [
-    -6.6445,
-    -0.05,
+    -6.4167,
+    0.6899,
     8.2
    ],
    "r_mm": 2.7,
@@ -1066,8 +1178,8 @@
   {
    "part": "lid",
    "near": [
-    -1.5878,
-    -0.05,
+    -2.325,
+    3.7686,
     8.2
    ],
    "r_mm": 2.7,
@@ -1076,8 +1188,8 @@
   {
    "part": "lid",
    "near": [
-    3.469,
-    -0.05,
+    1.7667,
+    6.8472,
     8.2
    ],
    "r_mm": 2.7,
@@ -1086,8 +1198,8 @@
   {
    "part": "lid",
    "near": [
-    5.3002,
-    2.5932,
+    0.5972,
+    9.3,
     8.2
    ],
    "r_mm": 2.7,
@@ -1096,8 +1208,8 @@
   {
    "part": "lid",
    "near": [
-    0.5236,
-    4.253,
+    -4.5206,
+    9.3333,
     8.2
    ],
    "r_mm": 2.7,
@@ -1106,8 +1218,8 @@
   {
    "part": "lid",
    "near": [
-    -3.9619,
-    6.2914,
+    -2.6804,
+    12.8511,
     8.2
    ],
    "r_mm": 2.7,
@@ -1116,8 +1228,8 @@
   {
    "part": "lid",
    "near": [
-    -0.5507,
-    8.5958,
+    1.4112,
+    15.9298,
     8.2
    ],
    "r_mm": 2.7,
@@ -1126,8 +1238,8 @@
   {
    "part": "lid",
    "near": [
-    4.4771,
-    9.1363,
+    1.042,
+    18.65,
     8.2
    ],
    "r_mm": 2.7,
@@ -1136,8 +1248,8 @@
   {
    "part": "lid",
    "near": [
-    4.4473,
-    12.2396,
+    -4.0786,
+    18.65,
     8.2
    ],
    "r_mm": 2.7,
@@ -1146,8 +1258,8 @@
   {
    "part": "lid",
    "near": [
-    -0.3293,
-    13.8994,
+    -3.0359,
+    21.9337,
     8.2
    ],
    "r_mm": 2.7,
@@ -1156,8 +1268,8 @@
   {
    "part": "lid",
    "near": [
-    -4.0,
-    16.5409,
+    1.0558,
+    25.0124,
     8.2
    ],
    "r_mm": 2.7,
@@ -1166,8 +1278,8 @@
   {
    "part": "lid",
    "near": [
-    0.3471,
-    18.0423,
+    1.4868,
+    28.0,
     8.2
    ],
    "r_mm": 2.7,
@@ -1176,8 +1288,8 @@
   {
    "part": "lid",
    "near": [
-    5.3677,
-    18.6183,
+    -3.6338,
+    28.0,
     8.2
    ],
    "r_mm": 2.7,
@@ -1186,8 +1298,8 @@
   {
    "part": "lid",
    "near": [
-    3.5944,
-    21.886,
+    -8.7543,
+    28.0,
     8.2
    ],
    "r_mm": 2.7,
@@ -1196,8 +1308,8 @@
   {
    "part": "lid",
    "near": [
-    -1.1822,
-    23.5458,
+    -13.8749,
+    28.0,
     8.2
    ],
    "r_mm": 2.7,
@@ -1206,8 +1318,8 @@
   {
    "part": "lid",
    "near": [
-    -4.0,
-    26.7939,
+    -18.9954,
+    28.0,
     8.2
    ],
    "r_mm": 2.7,
@@ -1216,7 +1328,7 @@
   {
    "part": "lid",
    "near": [
-    -8.2798,
+    -24.116,
     28.0,
     8.2
    ],
@@ -1226,7 +1338,7 @@
   {
    "part": "lid",
    "near": [
-    -13.3365,
+    -29.2365,
     28.0,
     8.2
    ],
@@ -1236,42 +1348,12 @@
   {
    "part": "lid",
    "near": [
-    -18.3932,
-    28.0,
+    -30.203,
+    23.6713,
     8.2
    ],
    "r_mm": 2.7,
    "reason": "corner 28 of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"
-  },
-  {
-   "part": "lid",
-   "near": [
-    -23.45,
-    28.0,
-    8.2
-   ],
-   "r_mm": 2.7,
-   "reason": "corner 29 of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"
-  },
-  {
-   "part": "lid",
-   "near": [
-    -28.5067,
-    28.0,
-    8.2
-   ],
-   "r_mm": 2.7,
-   "reason": "corner 30 of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"
-  },
-  {
-   "part": "lid",
-   "near": [
-    -30.2,
-    24.2074,
-    8.2
-   ],
-   "r_mm": 2.7,
-   "reason": "corner 31 of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"
   }
  ]
 }

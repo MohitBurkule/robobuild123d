@@ -52,15 +52,16 @@ PLATE_TOP = 4.8
 COLUMN_X = SCREW_X - 2.9   # inner face of the rear screw column
 
 # ---- wheels
-HUB_R = 10.0
+HUB_R = 12.0               # AWS62: the tyre is a thin ring, its bore 0.82 of its diameter
 RIM_T = 1.4
-SPOKES = 3
-SPOKE_W = 3.0
+WEB_T = 1.8                # black disc that closes the outer end of the hub
+FACE_T = 0.8               # white face let into that disc; the black rim stays visible as the thin dark ring of the photos
+SLOT_ARMS = ((90.0, 1.8, 4.6), (210.0, 3.0, 5.4), (330.0, 1.8, 4.6))   # dark three-armed mark in the face: angle, width, reach
 BOSS_R = 4.0
 SPIGOT_R = 2.6             # hub boss reaches through the end wall to grip the shaft
 SPIGOT_IN = PLATE_X + PLATE_T + 0.4
 SPIGOT_HOLE = SPIGOT_R + 0.5
-HUB_RECESS = 2.0           # spokes sit back from the outer face, as in the AWS63 photo
+HUB_RECESS = 1.6           # the hub sits back from the tyre's outer face, as in the AWS63 photo
 BORE_FIT = 0.0             # line to line: a printed bore comes out a little small and grips
 TYRE_FIT = 0.1             # tyre bore is this much smaller than the hub
 
@@ -114,31 +115,42 @@ LUG_GAP = 0.4
 FLAP_UP = 85.0             # joint travel; the flap reaches the floor inverted at about 70 degrees
 
 
-def _tilt():
+def tilt_of(length, eye_r):
     """Angle that puts the flap's lower front edge TIP_GAP above the floor."""
     drop = HINGE_Z - (FLOOR_Z + TIP_GAP)
-    r = math.hypot(FLAP_LEN, EYE_RI)
-    return math.degrees(math.asin(drop / r) + math.atan2(EYE_RI, FLAP_LEN))
+    r = math.hypot(length, eye_r)
+    return math.degrees(math.asin(drop / r) + math.atan2(eye_r, length))
 
 
-FLAP_TILT = _tilt()
+FLAP_TILT = tilt_of(FLAP_LEN, EYE_RI)
+FLAP_CORNER = 0.0          # round front corners of the sheet
+FLAP_MATERIAL = "aluminium"
 
 # ---- marker-pen pattern, printed as a black inlay
 INK_T = 0.8                # pocket in the lid
 INK_KEY = 0.25             # the ink runs this much deeper than the pocket, so the two colours fuse
 INK_NOTE = 5.0             # spacing of the notes on the pocket's corner
 INK_EDGE = 0.8             # white border left round the black field
+INK_SIDE = -1              # black end of the lid: robot's left (-1) or right (+1)
+INK_FLIP = False           # which way the saw teeth lean: slope from root to tip runs to the front (False) or to the back
 INK_TEETH = 3
-INK_ROOT, INK_TIP = -4.0, 6.0    # x of the saw-tooth roots and tips
-INK_FLAT = 2.4             # width of the blunt tooth ends
+INK_ROOT, INK_TIP = 7.4, -2.9    # distance of the saw-tooth roots and tips from the middle, towards the black end
+INK_FLAT = 1.6             # width of the blunt tooth ends
+TOOTH_R = 0.4
+BACK_T = 0.6               # the pattern runs on over the round back: depth of that pocket
+BACK_KEY = 0.35
+# part: (host, first and last angle on the barrel from +Y, teeth). AWS63 shows Pit's back black down to 38 degrees under the axle.
+INK_BACK = {"ink_back": ("lid", 107.0, 173.0, 2), "ink_low": ("tub", 186.0, 218.0, 1)}
+INK_END = None             # (y0, y1, z0, z1) of a black end wall
 PEN = 2.2                  # stroke width
 PEN_R = 1.0                # round corners of the pen strokes
-PEN_R_IN = 0.3             # the P's eye is only 1 mm across
+PEN_R_IN = 0.3
 LETTER = 8.6               # height and width of a letter
-# letter: centre on the lid, turn (the reader stands in front of the robot)
-LETTER_AT = {"p": ((17.0, 5.6), 172.0), "i": ((26.0, 11.6), 145.0), "t": ((18.5, 19.6), 176.0)}
-# strokes in letter units from the centre (1 = half a letter), corner to corner: x0, y0, x1, y1
-LETTER_PEN = {"p": ((-1, -1, -1, 1), (-1, 1, 1, 1), (1, 0, 1, 1), (-1, 0, 1, 0)), "i": ((0, -1, 0, 1),), "t": ((-1, 1, 1, 1), (0, -1, 0, 1))}
+# letter: centre on the lid, turn (the reader stands in front of the robot); AWS62 through the four lid screws
+LETTER_AT = {"p": ((12.4, 5.2), 177.0), "i": ((24.7, 13.4), 155.0), "t": ((12.8, 22.0), 177.0)}
+# strokes in letter units from the centre (1 = half a letter), corner to corner: x0, y0, x1, y1. The P is drawn open, like a "?"
+LETTER_PEN = {"p": ((-1, 1, 1, 1), (1, 0, 1, 1), (-1, 0, 1, 0), (-1, -1, -1, 0)), "i": ((0, -0.7, 0, 0.7),),
+              "t": ((-1.2, 1, 1.2, 1), (0, -0.7, 0, 1))}
 
 NOTCH_R = 1.05             # inside corners of the prints
 NOTCH_STEP = 0.2           # and this much more on each further try
@@ -146,4 +158,5 @@ NOTCH_TRIES = 2
 MESH_TOL = 0.05
 NOTCH_TURN = 30.0          # degrees; flatter corners stay as they are
 
-WHITE, WHEEL_WHITE, INK, ALU, STEEL = "#ecebe6", "#dcd9d0", "#1d1b26", "#b9bdc2", "#8d8f92"
+WHITE, WHEEL_WHITE, HUB_WHITE, INK, STEEL = "#ecebe6", "#dcd9d0", "#e9e7dc", "#1d1b26", "#8d8f92"
+FLAP_COLOR = "#b9bdc2"
