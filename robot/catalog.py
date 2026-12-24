@@ -434,6 +434,16 @@ def builtin() -> list[CatalogEntry]:
                      union([at(box(40.3, 20.2, 34.5), 0, 0, -2.1), at(cyl(2.95, 4.4), 10.15, 0, 17.15)]),
                      {"signal": [20.15, 0, -13.0]}, {"at": [10.15, 0, 15.15], "dir": [0, 0, 1], "len": 4.2, "dia": 5.9},
                      {"stall_torque_kgcm": 7.0, "nominal_v": 7.4, "stall_current_a": 7.4, "no_load_current_a": 0.22}, "#17191c"),
+        # KST DS215MG V3.0, metal case, seen in The Underminer's photos. 23 x 12 x 27.5 mm, 20 g, 3.1 kgcm at 6 V and 3.7 kgcm
+        # at 7.4 V are the maker's figures as listed by dealers (rcdrone.top, aerobertics.be). Ear length (32), ear height
+        # and the output shaft's offset are read from the AWS 67 photo; the 1.5 A stall current is an estimate from
+        # torque x no-load speed (0.05 s/60 deg) at 7.4 V, no published value was found.
+        CatalogEntry("servo_kst_ds215mg", "servo", "KST DS215MG V3.0 metal-case servo (23 x 12 x 27.5, 2S)", 20.0, "datasheet",
+                     union([box(23, 12, 27.5), minus(at(box(32, 12, 2.0), 0, 0, 7.2), [at(cyl(1.1, 3), x, 0, 7.2) for x in (-13.75, 13.75)]),
+                            at(cyl(2.5, 4.0), 5.75, 0, 15.25)]),
+                     {"signal": [-11.5, 0, -11.0]}, None,
+                     {"stall_torque_kgcm": 3.7, "nominal_v": 7.4, "stall_current_a": 1.5, "mount_holes_mm": [[13.75, 0, 6.2], [-13.75, 0, 6.2]],
+                      "mount_thread": "M2", "mount_source": "ear length from photo, 27.5 pitch as on other 23 mm servos (estimate)"}, "#a9adb0"),
         flat("switch_slide_12x4", "Miniature slide switch 11.8 x 3.8 (PCB-pin body, no mounting ears: bonded)", "switch", 11.8, 3.8, 4, 0.5,
              {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, {"mount_holes_mm": []}, "#111111"),
         CatalogEntry("switch_slide_bbb_ant", "switch", "BBB ant slide switch 11.8 x 3.8 with a front mounting ear (2 x M2 holes)", 0.6, "estimate",
@@ -445,6 +455,9 @@ def builtin() -> list[CatalogEntry]:
                      union([at(box(16.0, 4.0, 6.6), 3.65, 0, 0), at(box(7.5, 3.4, 5.8), -7.9, 0, 0)]),
                      {"in": [11.65, 0, 0], "out": [-11.65, 0, 0]}, None, {"rated_current_a": 3.0, "mount_holes_mm": []}, "#d8322f",
                      "https://www.jst.co.uk/productSeries.php?pid=12605"),
+        CatalogEntry("link_jst_rcy", "connector", "Removable power link: JST-RCY (BEC) 2-way pair, plug half with a wire loop; pull it out to switch off", 0.9, "estimate",
+                     union([box(5.0, 7.0, 13.0), at(box(5.0, 5.4, 7.0), 0, -0.8, 10.0)]),
+                     {"in": [0, -2.0, -7.0], "out": [0, 2.0, -7.0]}, None, {"rated_current_a": 3.0}, "#c22536"),
         wheel("wheel_28x10", 28, 10, 19, 3.4),
         wheel("wheel_30x8", 30, 8, 19, 3.0),
         wheel("wheel_20x8", 20, 8, 12, 1.8, d_bore=True),

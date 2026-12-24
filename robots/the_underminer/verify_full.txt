@@ -1,0 +1,815 @@
+  [ran] integrity 0.78s
+  [ran] wiring 18.95s
+  [ran] mass 0.00s
+  [ran] interference 2.68s
+  [ran] connections 1.07s
+  [ran] internal 8.90s
+  [ran] ground 7.04s
+  [ran] legal 0.16s
+  [ran] fasteners 4.33s
+  [ran] power 0.00s
+  [ran] mfg 0.01s
+  [ran] spinner 6.96s
+  [ran] kinematics 0.41s
+  [ran] tension 0.00s
+  [ran] gears 0.00s
+  [ran] targets 0.00s
+  [ran] wobble 0.00s
+  [ran] fight 0.00s
+  [ran] shape 1.03s
+  [ran] dynamics 0.01s
+  [ran] strength 6.49s
+  [ran] printability 5.00s
+  [ran] process 0.02s
+  [ran] archetype 0.01s
+  [ran] architecture 43.90s
+  [ran] electrical 12.42s
+  [ran] combat 1.78s
+  [ran] physics 0.00s
+  [ran] thermal 0.00s
+  [ran] impact 0.00s
+  [ran] rest 0.00s
+  [ran] clearance 0.00s
+  [ran] service 14.86s
+  [ran] assembly 1.13s
+  [ran] joints 5.76s
+  [ran] material 1.84s
+  [ran] plausibility 0.00s
+  [ran] intent 0.00s
+  [ran] cots 0.00s
+  [ran] fit 1.93s
+  [ran] contain 144.03s
+  [ran] disasm 0.02s
+  [ran] coverage 0.49s
+  [ran] bom 0.01s
+  [ran] support 0.00s
+  [ran] threat 8.18s
+  [ran] fastener_seat 0.19s
+  [ran] cots_fidelity 0.00s
+  [ran] wire_review 2.73s
+  [ran] fastener_record 0.00s
+  [ran] likeness 0.01s
+  [ran] photopose 0.00s
+  [ran] drive_recess 0.05s
+  [ran] belt_wrap 0.00s
+  [ran] print_orient 3.91s
+  [ran] retention 0.00s
+  [ran] sharp_corner 0.00s
+  [ran] practice 95.24s
+  [ran] param 1.92s
+  [ran] waiver_audit 0.00s
+  [ran] geom 0.86s
+  [ran] dfm 0.36s
+  [ran] realworld 1.93s
+  [ran] harness 0.00s
+  [ran] requirements 0.00s
+  [ran] engagement 1.88s
+  [ran] tool_access 0.00s
+  [ran] wire_care 0.00s
+  [ran] rf 0.00s
+  [ran] traction 0.00s
+  [ran] builder 0.01s
+The Underminer: 0 blockers, 296 warnings, 418 checks passed. ok=True
+check set revision 51 (engine build123d)
+gate: design (parity never decides ok), tier full
+parity vs reference: 1/1 checks passed (score 1.00), 0 parity blockers, 0 warnings, 0/0 parity groups clean [not gating]
+mass 145.6 g (range 127.4 to 163.7 g, limit 150)
+footprint 135.9 mm square
+[warning] wiring.bend - Wire `w_sw_esc` turns 49 degrees with less than 3.8 mm bend radius; it will kink or pull off its solder joint. at (34.1, 27.4, 10.9)
+    fix: Widen the channel at the corner or route it in a straighter line.
+[warning] wiring.bend - Wire `w_m_lf` turns 159 degrees with less than 2.6 mm bend radius; it will kink or pull off its solder joint. at (-10.3, 23.8, 4.9)
+    fix: Widen the channel at the corner or route it in a straighter line.
+[warning] wiring.bend - Wire `w_m_lb` turns 60 degrees with less than 2.6 mm bend radius; it will kink or pull off its solder joint. at (-10.3, 23.8, 4.9)
+    fix: Widen the channel at the corner or route it in a straighter line.
+[warning] mass.may_be_over - 145.6 g (range 127.4 to 163.7 g) against the 150 g limit; 4.7 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+    fix: Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.
+[warning] interference.blanket_allow - `allow_overlap` lets `horn` and `arm` overlap by up to 14 mm (the horn pushes the arm: it only turns while it lifts the arm, but the sweep turns the horn with the arm held down); anything up to that depth between them is never reported. parts: horn, arm
+    fix: Model the real fit (bore, pocket, clearance hole) so the parts only touch, or keep the allowance to a press-fit depth.
+[warning] interference.wheel_clearance - `wheel_lb` turning about its axle comes within 0.00 mm of `motor_lb`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_lb, motor_lb at (-45.3, -41.0, 11.3)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_lf` turning about its axle comes within 0.00 mm of `motor_lf`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_lf, motor_lf at (-45.3, 41.0, 11.3)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_rb` turning about its axle comes within 0.00 mm of `motor_rb`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_rb, motor_rb at (45.3, -41.0, 11.3)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] interference.wheel_clearance - `wheel_rf` turning about its axle comes within 0.00 mm of `motor_rf`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_rf, motor_rf at (45.3, 41.0, 11.3)
+    fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
+[warning] retention.loose - `pin` can move more than 0.5 mm toward +x, -x without touching anything (captive means at most 0.5 mm of play in every direction); in a hit it will fall out or rattle. parts: pin at (-0.4, -46.0, 19.2)
+    fix: Make the pocket snug on that side (0.2 to 0.5 mm gap), add a retaining rib or strap, or declare how it is held in `retained` (tape, adhesive, velcro, press_fit).
+[warning] connection.split_cover - Coplanar cover panels `lid_right`, `lid_left` share z=16.8 mm; declared deviation: the lifter arm swings up out of a channel along the whole deck, so the deck has a left and a right half as in the photos parts: lid_right, lid_left
+[warning] ground.wheel_exposed - `wheel_rf` reaches open air from 37% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_rf at (49.9, 32.6, 5.3)
+    fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
+[warning] ground.wheel_exposed - `wheel_rb` reaches open air from 49% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_rb at (49.9, -49.4, 5.3)
+    fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
+[warning] ground.wheel_exposed - `wheel_lf` reaches open air from 37% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_lf at (-39.9, 32.2, 5.7)
+    fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
+[warning] ground.wheel_exposed - `wheel_lb` reaches open air from 50% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_lb at (-39.9, -49.8, 5.7)
+    fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
+[warning] switch.too_deep - `switch` is 4.1 mm below the surface; a finger cannot move the slider without a tool. parts: switch at (22.0, 7.6, 8.4)
+[warning] mfg.thin_wall - `lid_right` has walls down to 0.80 mm near (17.8, -51.0, 17.5); fdm asa needs at least 0.9 mm. parts: lid_right at (17.8, -51.0, 17.5)
+    fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+[warning] spinner.wire_exposed - Wire `w_m_lb` has a clear line to open air at this point; a hit or the weapon can cut it. parts: w_m_lb at (-12.3, -44.0, 10.9)
+    fix: Route it through the chassis interior or add a wall on the open side.
+[warning] spinner.wire_exposed - Wire `w_m_rb` has a clear line to open air at this point; a hit or the weapon can cut it. parts: w_m_rb at (34.1, -26.6, 13.3)
+    fix: Route it through the chassis interior or add a wall on the open side.
+[warning] kin.axial_retention - arm+scoop is free to move both ways along its axis: no shoulder, clip, collar or nut is declared and nothing blocks a 0.8 mm slide. parts: arm, scoop
+    fix: Add e-clips/collars/shoulders each side (say so in the connection reason or set `retained`).
+[warning] kin.axial_retention - horn is free to move one way along its axis: no shoulder, clip, collar or nut is declared and nothing blocks a 0.8 mm slide. parts: horn
+    fix: Add e-clips/collars/shoulders each side (say so in the connection reason or set `retained`).
+[warning] kin.sweep_rotating - `horn` (turning with horn) passes 0.10 mm from the volume arm+scoop sweeps (need 0.3 mm). parts: horn, arm, scoop at (-1.0, -4.4, 17.1)
+[warning] fight.sim_block - no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).
+[warning] shape.armour_coverage - Only 95% of the top view is covered (need 95%); exposed: `servo` 5%, `motor_lb` 0%, `motor_rb` 0%, `motor_lf` 0%. parts: servo, motor_lb, motor_rb, motor_lf
+    fix: Extend the top plate or side walls over these parts.
+[warning] dynamics.invertible - Inverted, `wheel_rf` is 4.6 mm short, `wheel_rb` is 4.6 mm short, `wheel_lf` is 4.6 mm short, `wheel_lb` is 4.6 mm short of the floor; `scoop` stick out above the wheels. Once flipped it is stuck unless it can self-right. parts: scoop
+    fix: Make the wheels stand proud of the top, or add a self-righting feature.
+[warning] printability.overhang - `tub`: best print orientation is build-up +z, which still leaves 309 mm² of overhang steeper than 45° or bridge longer than 15 mm. parts: tub at (-34.7, 66.8, 3.3)
+    fix: Chamfer overhangs to 45°, split the part, or accept support material.
+[warning] printability.bridge - `tub` printed build-up +z has a 29.7 mm bridge (limit 15 mm); it sags. parts: tub at (-34.7, 66.8, 3.3)
+[warning] printability.min_hole - `tub` has 15 hole(s) down to Ø1.60 mm; FDM closes holes under 1.8 mm. parts: tub at (-36.8, -49.0, 12.4)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.min_hole - `arm` has 3 hole(s) down to Ø1.60 mm; FDM closes holes under 1.8 mm. parts: arm at (-1.2, 54.0, 16.9)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.min_hole - `wedge_r` has 2 hole(s) down to Ø1.60 mm; FDM closes holes under 1.8 mm. parts: wedge_r at (31.6, 56.0, 8.9)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] printability.min_hole - `wedge_l` has 2 hole(s) down to Ø1.60 mm; FDM closes holes under 1.8 mm. parts: wedge_l at (-35.0, 64.2, 8.9)
+    fix: Print a pilot and drill it, or enlarge the hole.
+[warning] arch.layer_tension - `scr_wedge_r0` pulls on `wedge_r` along its print direction; a hit (design impact 143 N on `wedge_r`) peels layers apart around the insert. parts: scr_wedge_r0, wedge_r at (32.4, 56.0, 3.3)
+    fix: Turn the joint so the screw axis lies in the layer plane, or clamp through with a nut.
+[warning] arch.layer_tension - `scr_wedge_r1` pulls on `wedge_r` along its print direction; a hit (design impact 143 N on `wedge_r`) peels layers apart around the insert. parts: scr_wedge_r1, wedge_r at (35.8, 64.2, 3.3)
+    fix: Turn the joint so the screw axis lies in the layer plane, or clamp through with a nut.
+[warning] arch.layer_tension - `scr_wedge_l0` pulls on `wedge_l` along its print direction; a hit (design impact 143 N on `wedge_l`) peels layers apart around the insert. parts: scr_wedge_l0, wedge_l at (-32.4, 56.0, 3.3)
+    fix: Turn the joint so the screw axis lies in the layer plane, or clamp through with a nut.
+[warning] arch.layer_tension - `scr_wedge_l1` pulls on `wedge_l` along its print direction; a hit (design impact 143 N on `wedge_l`) peels layers apart around the insert. parts: scr_wedge_l1, wedge_l at (-35.8, 64.2, 3.3)
+    fix: Turn the joint so the screw axis lies in the layer plane, or clamp through with a nut.
+[warning] arch.blade_root_support - `scoop` touches structure over 0 mm²; the bolts take all the bending. parts: scoop
+    fix: Seat the blade root flat on the chassis or in a slot.
+[warning] arch.blade_root_stress - `scoop`: 300 N at the tip, 29.0 mm from the bolts, from its last support, root ~44.6 x 20.0 mm (Z 367 mm³) → 17 MPa (yield 22). parts: scoop
+[warning] arch.blade_root_stress - `wedge_r`: 300 N at the tip, 13.8 mm from the bolts, from its last support, root ~19.3 x 5.6 mm (Z 13 mm³) → 126 MPa (yield 22). parts: wedge_r
+    fix: Thicker blade, shorter overhang or support the root closer to the tip.
+[warning] arch.blade_root_stress - `wedge_l`: 300 N at the tip, 13.8 mm from the bolts, from its last support, root ~19.4 x 5.6 mm (Z 13 mm³) → 126 MPa (yield 22). parts: wedge_l
+    fix: Thicker blade, shorter overhang or support the root closer to the tip.
+[warning] arch.armor_span - `lid_right` (asa, ~1.4 mm) has an unsupported span of 25 mm: 300 N in the middle deflects 8.3 mm. parts: lid_right
+    fix: Add a rib/post under the middle, more bolts, or thicker sheet.
+[warning] arch.armor_span - `lid_left` (asa, ~1.3 mm) has an unsupported span of 27 mm: 300 N in the middle deflects 10.5 mm. parts: lid_left
+    fix: Add a rib/post under the middle, more bolts, or thicker sheet.
+[warning] arch.symmetry - `lid_left` mirrored differs from `lid_right` by 0.80 mm in extent and 1.5 % in volume. parts: lid_left, lid_right
+    fix: Mirror one from the other, or list both in `asymmetric`.
+[warning] arch.symmetry_fasteners - `scr_left_3` mirrored is 45.20 mm from `scr_right_3` (M2x8 vs M2x8). parts: scr_left_3, scr_right_3
+[warning] electrical.esc_voltage - Could not evaluate (no cell rating for rx_esc).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.switch_rating - Could not evaluate (switch `switch` has no current rating (add `ratings.current_a`)).
+    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.indicator - Indicator `led_0` is hidden behind opaque parts.
+    fix: Add an LED that shows power, visible from outside.
+[warning] electrical.wire_bend_radius - Tight bends: `w_m_lf` 2.1 mm radius (min 2.6); `w_m_lb` 2.3 mm radius (min 2.6).
+    fix: Give the wires room to bend (>= 2x diameter).
+[warning] combat.R008 - Highest edge gap at the RR corner is 6.40 mm (limit 5 mm).
+    fix: Wrap the skirt round the corner or chamfer it down to the floor.
+[warning] combat.R009 - Highest edge gap at the RL corner is 6.40 mm (limit 5 mm).
+    fix: Wrap the skirt round the corner or chamfer it down to the floor.
+[warning] combat.R012 - Highest edge gap anywhere on the perimeter is 99.00 mm (limit 12 mm).
+    fix: Nothing on the outline should leave more than 12 mm under it.
+[warning] combat.R014 - Median side edge gap (worse side) when T-boned by a wedge is 2.20 mm (limit 2 mm).
+    fix: Lower the side skirts so a wedge hitting the side cannot get under.
+[warning] combat.R023 - `scoop`: Entry angle over the first 10 mm is 37.00 deg (limit 25 deg).
+    fix: Make the first 10 mm of the wedge no steeper than 25 deg.
+[warning] combat.R024 - `scoop`: Lip thickness 1 mm behind the edge is 1.98 mm (limit 1.2 mm).
+    fix: Bevel the lip to <= 1.2 mm thick 1 mm back (or use 1 mm sheet).
+[warning] combat.R025 - `scoop`: Lip thickness 3 mm behind the edge is 3.48 mm (limit 2.5 mm).
+    fix: Keep the lip <= 2.5 mm thick 3 mm behind the edge.
+[warning] combat.R026 - `scoop`: Height of the vertical front face at the lip is 0.90 mm (limit 0.6 mm).
+    fix: Remove the vertical face at the lip (> 0.6 mm stops it sliding under).
+[warning] combat.R027 - Lip material: `scoop` nylon, `wedge_r` nylon, `wedge_l` nylon; a printed lip chips and rounds over.
+    fix: Make the lip from steel/titanium/aluminium/laminate, or face it with metal.
+[warning] combat.R037 - `wedge_r`: Skirt clearance to the nearest wheel minus its load deflection is -0.22 mm (needs 1 mm).
+    fix: Keep >= 1 mm between skirt and wheels after deflection.
+[warning] combat.R073 - Motor torque, wheel size, mass or tyre grip not known.
+    fix: Supply the missing data (mass, material, catalog motor).
+[warning] combat.R074 - Top speed at nominal voltage is 1.14 m/s (range 1.5 to 8 m/s).
+    fix: Pick a gear/wheel size for 1.5-8 m/s (1.2 for spinners).
+[warning] combat.R091 - Upside down, share of the front edge within 3 mm of the floor is 0% (needs 50%).
+    fix: Give the top side a skirt/wedge edge too (double-sided wedge).
+[warning] combat.R092 - Upside down, lowest non-wheel edge above the floor is -0.20 mm (needs 0.2 mm).
+    fix: Keep the top edges >= 0.2 mm off the floor when inverted.
+[warning] combat.R093 - Upside down, weapon sweep above the floor is -116.95 mm (range 0.3 to 10 mm).
+    fix: Inverted weapon sweep 0.3-10 mm above the floor.
+[warning] combat.R094 - Body height for an invertible robot (wheel diameter - 1 mm) is 22.00 mm (limit 20.7956 mm).
+    fix: Body height <= wheel diameter - 1 mm for an invertible robot.
+[warning] combat.R113 - Share of the whole perimeter where a wheel is the outermost part (horizontal spinner target) is 21% (limit 10%).
+    fix: Shield the wheels on the perimeter (<= 10% exposed).
+[warning] physics.drive_speed - ~0.9 m/s top speed; want 1.5 to 6.0 m/s for control in a 1.2 m arena.
+[warning] physics.invert - Wheels don't touch the floor inverted and no self-righting declared.
+    fix: Wheels proud of both faces, or a self-righting mechanism.
+[warning] thermal.sag - Loaded cell voltage 3.43 V is under 3.5 V at peak current (5.5 A from power group metric). parts: lipo_2s_180
+    fix: A higher-C or larger pack adds margin; a fresh charge matters most in the last fight.
+[warning] service.weapon_pull - `arm` has no straight extraction path: every direction is blocked by another part, so the swap needs other parts removed first. parts: arm
+    fix: Give it an open hatch or slot on one face so it slides out without disassembly; between-fight swaps must be quick.
+[warning] service.battery_pull - `battery` has no straight extraction path: every direction is blocked by another part, so the swap needs other parts removed first. parts: battery
+    fix: Give the battery an open hatch or slot on one face so it slides out without disassembly; a pack swap between fights must take seconds, not minutes.
+[warning] service.wheel_pull - `wheel_rf, wheel_rb, wheel_lf, wheel_lb` has no straight extraction path: every direction is blocked by another part, so the swap needs other parts removed first. parts: wheel_rf, wheel_rb, wheel_lf, wheel_lb
+    fix: Give it an open hatch or slot on one face so it slides out without disassembly; between-fight swaps must be quick.
+[warning] joint.no_locator - `lid_right` on `tub` is held in place only by friction and the screws' shear (`scr_right_0`, `scr_right_1`, `scr_right_2`, `scr_right_3`, `scr_right_4`, `scr_right_5`); no lip, step, pin or spigot locates it. parts: lid_right, tub
+    fix: Add a lip, step or dowel so the parts register before the screws go in; screws clamp, features locate.
+[warning] joint.no_locator - `lid_left` on `tub` is held in place only by friction and the screws' shear (`scr_left_0`, `scr_left_1`, `scr_left_2`, `scr_left_3`); no lip, step, pin or spigot locates it. parts: lid_left, tub
+    fix: Add a lip, step or dowel so the parts register before the screws go in; screws clamp, features locate.
+[warning] joint.no_locator - `cover` on `lid_left` is held in place only by friction and the screws' shear (`scr_cover_0`, `scr_cover_1`, `scr_cover_2`); no lip, step, pin or spigot locates it. parts: cover, lid_left
+    fix: Add a lip, step or dowel so the parts register before the screws go in; screws clamp, features locate.
+[warning] joint.no_locator - `scoop` on `arm` is held in place only by friction and the screws' shear (`scr_scoop_0`, `scr_scoop_1`, `scr_scoop_2`); no lip, step, pin or spigot locates it. parts: scoop, arm
+    fix: Add a lip, step or dowel so the parts register before the screws go in; screws clamp, features locate.
+[warning] joint.selftap_removable - `scr_right_0` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_right_0, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_right_0` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_right_0, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_right_0` is material in `tub`; the wall will split. parts: scr_right_0, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_right_0` head bears 20 MPa on printed `lid_right` at ~150 N clamp; creep limit ~19 MPa. parts: scr_right_0, lid_right
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_right_0` stands 2.0 mm proud of `lid_right` on the outside; hits shear heads and opponents catch on them. parts: scr_right_0, lid_right at (36.0, -49.0, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_right_1` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_right_1, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_right_1` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_right_1, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_right_1` is material in `tub`; the wall will split. parts: scr_right_1, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_right_1` head bears 20 MPa on printed `lid_right` at ~150 N clamp; creep limit ~19 MPa. parts: scr_right_1, lid_right
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_right_1` stands 2.0 mm proud of `lid_right` on the outside; hits shear heads and opponents catch on them. parts: scr_right_1, lid_right at (17.8, -49.0, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_right_2` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_right_2, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_right_2` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_right_2, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_right_2` is material in `tub`; the wall will split. parts: scr_right_2, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_right_2` head bears 20 MPa on printed `lid_right` at ~150 N clamp; creep limit ~19 MPa. parts: scr_right_2, lid_right
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_right_2` stands 2.0 mm proud of `lid_right` on the outside; hits shear heads and opponents catch on them. parts: scr_right_2, lid_right at (36.0, -32.6, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_right_3` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_right_3, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_right_3` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_right_3, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.head_bearing - `scr_right_3` head bears 20 MPa on printed `lid_right` at ~150 N clamp; creep limit ~19 MPa. parts: scr_right_3, lid_right
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_right_3` stands 2.0 mm proud of `lid_right` on the outside; hits shear heads and opponents catch on them. parts: scr_right_3, lid_right at (8.6, 3.8, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_right_4` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_right_4, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_right_4` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_right_4, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_right_4` is material in `tub`; the wall will split. parts: scr_right_4, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_right_4` head bears 20 MPa on printed `lid_right` at ~150 N clamp; creep limit ~19 MPa. parts: scr_right_4, lid_right
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_right_4` stands 2.0 mm proud of `lid_right` on the outside; hits shear heads and opponents catch on them. parts: scr_right_4, lid_right at (36.0, 32.6, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_right_5` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_right_5, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_right_5` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_right_5, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_right_5` is material in `tub`; the wall will split. parts: scr_right_5, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_right_5` head bears 20 MPa on printed `lid_right` at ~150 N clamp; creep limit ~19 MPa. parts: scr_right_5, lid_right
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_right_5` stands 2.0 mm proud of `lid_right` on the outside; hits shear heads and opponents catch on them. parts: scr_right_5, lid_right at (36.0, 49.0, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_left_0` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_left_0, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_left_0` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_left_0, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_left_0` is material in `tub`; the wall will split. parts: scr_left_0, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_left_0` head bears 20 MPa on printed `lid_left` at ~150 N clamp; creep limit ~19 MPa. parts: scr_left_0, lid_left
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_left_0` stands 2.0 mm proud of `lid_left` on the outside; hits shear heads and opponents catch on them. parts: scr_left_0, lid_left at (-36.0, -49.0, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_left_1` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_left_1, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_left_1` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_left_1, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_left_1` is material in `tub`; the wall will split. parts: scr_left_1, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_left_1` head bears 20 MPa on printed `lid_left` at ~150 N clamp; creep limit ~19 MPa. parts: scr_left_1, lid_left
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_left_1` stands 2.0 mm proud of `lid_left` on the outside; hits shear heads and opponents catch on them. parts: scr_left_1, lid_left at (-17.8, -49.0, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_left_2` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_left_2, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_left_2` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_left_2, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_left_2` is material in `tub`; the wall will split. parts: scr_left_2, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_left_2` head bears 20 MPa on printed `lid_left` at ~150 N clamp; creep limit ~19 MPa. parts: scr_left_2, lid_left
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_left_2` stands 2.0 mm proud of `lid_left` on the outside; hits shear heads and opponents catch on them. parts: scr_left_2, lid_left at (-36.0, -32.6, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_left_3` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_left_3, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_left_3` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_left_3, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_left_3` is material in `tub`; the wall will split. parts: scr_left_3, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_left_3` head bears 20 MPa on printed `lid_left` at ~150 N clamp; creep limit ~19 MPa. parts: scr_left_3, lid_left
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_left_3` stands 2.0 mm proud of `lid_left` on the outside; hits shear heads and opponents catch on them. parts: scr_left_3, lid_left at (-36.0, 49.0, 17.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_cover_0` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_cover_0, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_cover_0` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_cover_0, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_cover_0` is material in `tub`; the wall will split. parts: scr_cover_0, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_cover_0` head bears 20 MPa on printed `cover` at ~150 N clamp; creep limit ~19 MPa. parts: scr_cover_0, cover
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_cover_0` stands 2.0 mm proud of `cover` on the outside; hits shear heads and opponents catch on them. parts: scr_cover_0, cover at (-36.0, -11.0, 21.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_cover_1` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_cover_1, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_cover_1` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_cover_1, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_cover_1` is material in `tub`; the wall will split. parts: scr_cover_1, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_cover_1` head bears 20 MPa on printed `cover` at ~150 N clamp; creep limit ~19 MPa. parts: scr_cover_1, cover
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_cover_1` stands 2.0 mm proud of `cover` on the outside; hits shear heads and opponents catch on them. parts: scr_cover_1, cover at (-8.6, 3.8, 21.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_cover_2` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_cover_2, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_cover_2` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_cover_2, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_cover_2` is material in `tub`; the wall will split. parts: scr_cover_2, tub
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_cover_2` head bears 20 MPa on printed `cover` at ~150 N clamp; creep limit ~19 MPa. parts: scr_cover_2, cover
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_cover_2` stands 2.0 mm proud of `cover` on the outside; hits shear heads and opponents catch on them. parts: scr_cover_2, cover at (-36.0, 32.6, 21.6)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_scoop_0` threads straight into printed `arm` but is removable; printed threads wear out after a few cycles. parts: scr_scoop_0, arm
+    fix: Add a heat-set insert (`heatset_m2`) in `arm` and thread into that.
+[warning] joint.head_proud - The head of `scr_scoop_0` stands 2.0 mm proud of `scoop` on the outside; hits shear heads and opponents catch on them. parts: scr_scoop_0, scoop at (-0.4, 57.4, 21.3)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_scoop_1` threads straight into printed `arm` but is removable; printed threads wear out after a few cycles. parts: scr_scoop_1, arm
+    fix: Add a heat-set insert (`heatset_m2`) in `arm` and thread into that.
+[warning] joint.head_proud - The head of `scr_scoop_1` stands 2.0 mm proud of `scoop` on the outside; hits shear heads and opponents catch on them. parts: scr_scoop_1, scoop at (-0.4, 62.8, 17.3)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_scoop_2` threads straight into printed `arm` but is removable; printed threads wear out after a few cycles. parts: scr_scoop_2, arm
+    fix: Add a heat-set insert (`heatset_m2`) in `arm` and thread into that.
+[warning] joint.head_proud - The head of `scr_scoop_2` stands 2.0 mm proud of `scoop` on the outside; hits shear heads and opponents catch on them. parts: scr_scoop_2, scoop at (-0.4, 68.2, 13.2)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_switch_0` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_switch_0, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_switch_0` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_switch_0, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.head_proud - The head of `scr_switch_0` stands 2.0 mm proud of `switch` on the outside; hits shear heads and opponents catch on them. parts: scr_switch_0, switch at (29.5, 7.6, 6.0)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_switch_1` threads straight into printed `tub` but is removable; printed threads wear out after a few cycles. parts: scr_switch_1, tub
+    fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
+[warning] joint.layer_tension - `scr_switch_1` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_switch_1, tub
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.head_proud - The head of `scr_switch_1` stands 2.0 mm proud of `switch` on the outside; hits shear heads and opponents catch on them. parts: scr_switch_1, switch at (14.5, 7.6, 6.0)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_wedge_r0` threads straight into printed `wedge_r` but is removable; printed threads wear out after a few cycles. parts: scr_wedge_r0, wedge_r
+    fix: Add a heat-set insert (`heatset_m2`) in `wedge_r` and thread into that.
+[warning] joint.layer_tension - `scr_wedge_r0` self-taps into `wedge_r` along its print direction (-z); the pull-out load is across layer lines (about half strength). parts: scr_wedge_r0, wedge_r
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 42% of a 6.0 mm boss around `scr_wedge_r0` is material in `wedge_r`; the wall will split. parts: scr_wedge_r0, wedge_r
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_wedge_r0` head bears 20 MPa on printed `tub` at ~150 N clamp; creep limit ~19 MPa. parts: scr_wedge_r0, tub
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_wedge_r0` stands 2.0 mm proud of `tub` on the outside; hits shear heads and opponents catch on them. parts: scr_wedge_r0, tub at (32.4, 56.0, 3.3)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_wedge_r1` threads straight into printed `wedge_r` but is removable; printed threads wear out after a few cycles. parts: scr_wedge_r1, wedge_r
+    fix: Add a heat-set insert (`heatset_m2`) in `wedge_r` and thread into that.
+[warning] joint.layer_tension - `scr_wedge_r1` self-taps into `wedge_r` along its print direction (-z); the pull-out load is across layer lines (about half strength). parts: scr_wedge_r1, wedge_r
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_wedge_r1` is material in `wedge_r`; the wall will split. parts: scr_wedge_r1, wedge_r
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_wedge_r1` head bears 20 MPa on printed `tub` at ~150 N clamp; creep limit ~19 MPa. parts: scr_wedge_r1, tub
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_wedge_r1` stands 2.0 mm proud of `tub` on the outside; hits shear heads and opponents catch on them. parts: scr_wedge_r1, tub at (35.8, 64.2, 3.3)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_wedge_l0` threads straight into printed `wedge_l` but is removable; printed threads wear out after a few cycles. parts: scr_wedge_l0, wedge_l
+    fix: Add a heat-set insert (`heatset_m2`) in `wedge_l` and thread into that.
+[warning] joint.layer_tension - `scr_wedge_l0` self-taps into `wedge_l` along its print direction (-z); the pull-out load is across layer lines (about half strength). parts: scr_wedge_l0, wedge_l
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 42% of a 6.0 mm boss around `scr_wedge_l0` is material in `wedge_l`; the wall will split. parts: scr_wedge_l0, wedge_l
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_wedge_l0` head bears 20 MPa on printed `tub` at ~150 N clamp; creep limit ~19 MPa. parts: scr_wedge_l0, tub
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_wedge_l0` stands 2.0 mm proud of `tub` on the outside; hits shear heads and opponents catch on them. parts: scr_wedge_l0, tub at (-32.4, 56.0, 3.3)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] joint.selftap_removable - `scr_wedge_l1` threads straight into printed `wedge_l` but is removable; printed threads wear out after a few cycles. parts: scr_wedge_l1, wedge_l
+    fix: Add a heat-set insert (`heatset_m2`) in `wedge_l` and thread into that.
+[warning] joint.layer_tension - `scr_wedge_l1` self-taps into `wedge_l` along its print direction (-z); the pull-out load is across layer lines (about half strength). parts: scr_wedge_l1, wedge_l
+    fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
+[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_wedge_l1` is material in `wedge_l`; the wall will split. parts: scr_wedge_l1, wedge_l
+    fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
+[warning] joint.head_bearing - `scr_wedge_l1` head bears 20 MPa on printed `tub` at ~150 N clamp; creep limit ~19 MPa. parts: scr_wedge_l1, tub
+    fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
+[warning] joint.head_proud - The head of `scr_wedge_l1` stands 2.0 mm proud of `tub` on the outside; hits shear heads and opponents catch on them. parts: scr_wedge_l1, tub at (-35.8, 64.2, 3.3)
+    fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+[warning] fit.loose - `servo` has 1.92 mm total play along y: 0.32 mm to `tub`, 1.60 mm to `tub`; the printed fit band is 0.1-0.5 mm per side. parts: servo, tub, tub at (17.6, -14.9, 9.9)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[warning] fit.loose - `switch` has 2.10 mm total play along x: 1.05 mm to `tub`, 1.05 mm to `tub`; the printed fit band is 0.1-0.5 mm per side. parts: switch, tub, tub at (22.0, 7.6, 8.4)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[warning] fit.loose - `motor_rf` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_right`; the printed fit band is 0.1-0.5 mm per side. parts: motor_rf, tub, lid_right at (28.8, 41.0, 10.9)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[warning] fit.loose - `motor_rb` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_right`; the printed fit band is 0.1-0.5 mm per side. parts: motor_rb, tub, lid_right at (28.8, -41.0, 10.9)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[warning] fit.loose - `motor_lf` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_left`; the printed fit band is 0.1-0.5 mm per side. parts: motor_lf, tub, lid_left at (-28.8, 41.0, 10.9)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[warning] fit.loose - `motor_lb` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_left`; the printed fit band is 0.1-0.5 mm per side. parts: motor_lb, tub, lid_left at (-28.8, -41.0, 10.9)
+    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+[warning] disasm.service_depth - `battery` needs 21 removals (limit 8): scr_cover_0, scr_cover_1, scr_cover_2, scr_left_0, scr_left_1, scr_left_2, scr_left_3, scr_right_0, scr_right_1, scr_right_2, scr_right_3, scr_right_4, scr_right_5, scr_switch_0, scr_switch_1, scr_wedge_l0, scr_wedge_l1, scr_wedge_r0, scr_wedge_r1, cover, tub. parts: battery
+    fix: Give it its own hatch or move the screws that hold it to an outer face.
+[warning] coverage.uncovered - 10 gap(s): part `scoop` (wedge): rotates but no balance/clearance check knows its kind; part `horn` (other): rotates but no balance/clearance check knows its kind; pair `lid_right`/`wedge_r` (0.15 mm): touching with no declared joint, connection or allowed contact; pair `lid_left`/`wedge_l` (0.15 mm): touching with no declared joint, connection or allowed contact; pair `letter_0`/`letter_1` (0.38 mm): touching with no declared joint, connection or allowed contact; pair `letter_1`/`letter_2` (0.25 mm): touching with no declared joint, connection or allowed contact; pair `letter_2`/`letter_3` (0.25 mm): touching with no declared joint, connection or allowed contact; pair `letter_5`/`letter_6` (0.38 mm): touching with no declared joint, connection or allowed contact; pair `letter_6`/`letter_7` (0.25 mm): touching with no declared joint, connection or allowed contact; pair `letter_8`/`letter_9` (0.08 mm): touching with no declared joint, connection or allowed contact
+    fix: Declare the relation (fastener, `connections`, `allow_overlap`, `retained`) or the material/process, so a check can verify it.
+[warning] threat.CF-VS01 - Weak point: Tallest exposed bite step is 22.0 mm at `wedge_r` (attack bearing 60 deg, elevation 30 deg); a 6 mm tooth bite catches steps >= 3.0 mm. WHY: A tooth needs a horizontal-ish edge or step to catch; any step >= tooth bite depth lets it transfer full energy instead of glancing. FIX: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface. (extends R101,R102)
+    fix: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface.
+[warning] threat.CF-VS02 - Weak point: `scoop` is nylon with no metal backing; `wedge_r` is nylon with no metal backing; `wedge_l` is nylon with no metal backing. WHY: Thin wedge/fork tips meet the teeth first; a printed or 0.8 mm lip shatters or bends up, leaving a gap the spinner then exploits. FIX: Use 0.8-1.5 mm hardened steel or Ti lip, or TPU-flex fork; shorten overhang. (extends R024,R025,R027)
+    fix: Use 0.8-1.5 mm hardened steel or Ti lip, or TPU-flex fork; shorten overhang.
+[warning] threat.CF-HS01 - Weak point: 81% of the perimeter shows a vertical wall to a horizontal blade at 2-15 mm. WHY: Undercutters hit 0-15 mm high at the side; vertical side walls give full bite. FIX: Add angled side skirts or wedgelets, flexible acetate skirts. (extends R003,R004,R102)
+    fix: Add angled side skirts or wedgelets, flexible acetate skirts.
+[warning] threat.CF-HS02 - Weak point: A wheel is hit first at wheel-centre height from 62 bearings (e.g. 0, 5, 10, 15, 20, 25 deg; 90 = front). WHY: A wheel touched by an undercutter is torn off or stalls the drive. FIX: Recess wheels inside body walls; add guard plates outboard. (extends R111,R113)
+    fix: Recess wheels inside body walls; add guard plates outboard.
+[warning] threat.CF-HA01 - Weak point: Weakest top cell over electronics/motors holds 0.0 J (`lid_left`); a 5 J axe blow. WHY: Pointed axe tip punches printed top plates; damage lands on internals underneath. FIX: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
+    fix: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
+[warning] threat.CF-HA02 - Weak point: `battery` 0.4 mm under `cover` (1.71 J); `battery` 5.9 mm under `cover` (0.33 J); `battery` 5.9 mm under `cover` (0.55 J); `battery` 6.4 mm under `cover` (0.05 J). WHY: Damage path from top: what is within 10 mm below a thin region. FIX: Move electronics under ribs or add standoff.
+    fix: Move electronics under ribs or add standoff.
+[warning] threat.CF-HA03 - Weak point: Wire `w_servo` passes 1.1 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)
+    fix: Route wires along floor, sleeve.
+[warning] threat.CF-WL01 - Weak point: Front edge beats a 0.3 mm reference lip on 0% of bearings. WHY: Whoever is lower wins; compare edge gap distribution to reference opponents from taxonomy. FIX: Lower lip, metal edge, hinged skirt. (extends R001,R013)
+    fix: Lower lip, metal edge, hinged skirt.
+[warning] threat.CF-WL03 - Weak point: Deepest concave pocket in the top outline is 6.1 mm. WHY: Grabbers need a gripable section; overhangs and narrow waists help them. FIX: Smooth convex profile. (extends R104)
+    fix: Smooth convex profile.
+[warning] threat.CF-WL04 - Weak point: `cover` deflects 21.58 mm under 200 N; the battery is 6.4 mm below. WHY: Clamp crushes printed shell onto battery. FIX: Add internal pillars around battery. (extends R088)
+    fix: Add internal pillars around battery.
+[warning] threat.CF-WL07 - Weak point: Side median edge gap 2.2 mm vs front 0.4 mm. WHY: Sides usually higher than front. FIX: Side skirts. (extends R014)
+    fix: Side skirts.
+[warning] threat.CF-AR01 - Weak point: Wheels reach 0.9 mm past the body on the rear. WHY: Robot pinned with weapon side to wall loses mobility. FIX: Body outboard of wheels. (extends R115)
+    fix: Body outboard of wheels.
+[warning] threat.CF-LD01 - Weak point: Weakest corner `hub_lb` (1.2 mm wall) absorbs 0.52 J. WHY: Drop energy m*g*h = 0.15*9.81*1 = 1.5 J concentrates on corners. FIX: Fillet corners, TPU bumpers.
+    fix: Fillet corners, TPU bumpers.
+[warning] threat.CF-DB03 - Weak point: Visible from outside: hub_lb, hub_lf, hub_rb, hub_rf. WHY: Debris into belt nip throws belt. FIX: Belt cover.
+    fix: Belt cover.
+[warning] threat.CF-DB04 - Weak point: Open to debris from above: servo. WHY: Holes >2 mm over electronics let shards in. FIX: Cover with mesh/tape.
+    fix: Cover with mesh/tape.
+[warning] threat.CF-DB05 - Weak point: Visible from outside: motor_lb, motor_lf, motor_rb. WHY: N20 output exposed gets debris in gears. FIX: Shroud gearbox.
+    fix: Shroud gearbox.
+[warning] threat.CF-ST01 - Weak point: `cover` front/side wall SF 0.27 (layer knockdown 0.4). WHY: FDM inter-layer strength ~ 30-60% of in-plane; hits loading layers in tension delaminate. FIX: Re-orient print so layers run along impact face.
+    fix: Re-orient print so layers run along impact face.
+[warning] threat.CF-ST02 - Weak point: Thin exposed walls (10th percentile): `led_0` 1.12 mm (needs 2.5); `led_1` 1.12 mm (needs 2.5); `letter_0` 1.12 mm (needs 2.5); `letter_1` 1.12 mm (needs 2.5); `letter_10` 1.12 mm (needs 2.5). WHY: Wall thickness < 2 mm fails on any spinner hit. FIX: Thicken. (extends R105)
+    fix: Thicken.
+[warning] threat.CF-ST03 - Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `tub` 1004 mm. WHY: Sharp internal corners crack. FIX: Fillet.
+    fix: Fillet.
+[warning] threat.CF-ST04 - Weak point: Fastener `scr_switch_0` pull-out SF 1.14 at dynamic factor 3. WHY: Bosses in PLA tear out. FIX: Heat-set inserts, through-bolts. (extends strength.bolt_pullout)
+    fix: Heat-set inserts, through-bolts.
+[warning] threat.CF-ST06 - Weak point: `tub` weakest front-rear section at 56.0 mm: SF 0.32. WHY: Hits split the chassis at narrow cross-sections. FIX: Add ribs at narrow sections.
+    fix: Add ribs at narrow sections.
+[warning] threat.CF-GD01 - Weak point: Drive survives 78% of 81 front/side hits. WHY: Remove 20 mm sphere at each hit-point; check if drive, weapon, power and radio subgraph remain connected. FIX: Move parts deeper, reroute wires, redundant links.
+    fix: Move parts deeper, reroute wires, redundant links.
+[warning] threat.CF-GD02 - Weak point: Main lead `w_bat_sw` passes 2.1 mm from the outer skin. WHY: One wire supplying everything near the skin. FIX: Route main leads centrally. (extends wiring.route)
+    fix: Route main leads centrally.
+[warning] threat.CF-GD03 - Weak point: `battery` sits 4.0 mm inside the outer skin. WHY: LiPo puncture -> fire / disqualification. FIX: Centre battery; cage. (extends R120,R121)
+    fix: Centre battery; cage.
+[warning] threat.CF-GD04 - Weak point: Receiver `rx_esc` is 1.2 mm inside the skin. WHY: Receiver damage = dead robot; antenna cut = failsafe. FIX: Move receiver; route antenna out of metal box.
+    fix: Move receiver; route antenna out of metal box.
+[warning] threat.CF-GD09 - Weak point: ESC on hard frame without foam: rx_esc. WHY: ESC boards crack under shock. FIX: Foam mount.
+    fix: Foam mount.
+[warning] threat.CF-AS02 - Weak point: `scoop` under-chamfer 0.0 mm; `wedge_r` under-chamfer 0.0 mm; `wedge_l` under-chamfer 0.0 mm: a rigid lip at the floor with no under-chamfer catches seams. WHY: Lip at 0.2 mm meets a 1 mm step head-on and stops dead (or pivots if only one side catches). Trade-off: lip below step height maximises get-under but guarantees seam strikes. FIX: Add 1 mm x 30 deg under-chamfer to the lip or hinge it so it rides up seams. (extends R017,R031)
+    fix: Add 1 mm x 30 deg under-chamfer to the lip or hinge it so it rides up seams.
+[warning] threat.CF-AS06 - Weak point: Lip overhangs the front axle by 43 mm on a 82 mm wheelbase. WHY: Long overhanging forks bridge a pit edge and lever robot in, or hang it. Trade-off: long forks reach under further. FIX: Shorter forks. (extends R034,R122)
+    fix: Shorter forks.
+[warning] threat.CF-AS08 - Weak point: Printed lips wear 0.2-0.5 mm per fight: wedge_r, wedge_l. WHY: Lip wear rounds the edge raising effective height after 2-3 fights. Trade-off: soft lips conform but wear. FIX: Replaceable metal lip. (extends R018,R027)
+    fix: Replaceable metal lip.
+[warning] cots.fidelity - `motor_rf` (bbb_n10_1000rpm) has no feature table, so its model is not checked against the real part. parts: motor_rf
+    fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+[warning] cots.fidelity - `motor_rb` (bbb_n10_1000rpm) has no feature table, so its model is not checked against the real part. parts: motor_rb
+    fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+[warning] cots.fidelity - `motor_lf` (bbb_n10_1000rpm) has no feature table, so its model is not checked against the real part. parts: motor_lf
+    fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+[warning] cots.fidelity - `motor_lb` (bbb_n10_1000rpm) has no feature table, so its model is not checked against the real part. parts: motor_lb
+    fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+[warning] print.orientation_declared - `tub` printed build-up +z (as declared) leaves 309 mm² of overhang steeper than 45° and a 29.7 mm bridge. parts: tub at (-34.7, 66.8, 3.3)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `scoop` printed build-up +y (as declared) leaves 171 mm² of overhang steeper than 45° and a 48.8 mm bridge; build-up -y would leave 7 mm². parts: scoop at (0.2, 52.0, 0.4)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `wedge_r` printed build-up -z (as declared) leaves 536 mm² of overhang steeper than 45°; build-up -y would leave 49 mm². parts: wedge_r at (35.0, 55.4, 14.5)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] print.orientation_declared - `wedge_l` printed build-up -z (as declared) leaves 536 mm² of overhang steeper than 45°; build-up -y would leave 49 mm². parts: wedge_l at (-35.1, 55.9, 14.5)
+    fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
+[warning] mfg.sharp_internal_corner - `tub` (fdm): 72 concave corner region(s) below r 0.5 mm: (32.8, 42.8, 3.4) r 0.00; (14.9, -2.8, 3.4) r 0.00; (15.1, 1.7, 3.4) r 0.00; (10.4, -2.8, 3.4) r 0.00; (5.8, -27.0, 3.4) r 0.00; (7.9, -43.0, 3.4) r 0.00; (15.1, -47.4, 3.4) r 0.00; (20.0, -46.8, 3.4) r 0.00 (+64 more). parts: tub at (32.8, 42.8, 3.4)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `letter_0` (fdm): 1 concave corner region(s) below r 0.5 mm: (13.8, 15.5, 17.5) r 0.00. parts: letter_0 at (13.8, 15.5, 17.5)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `letter_2` (fdm): 2 concave corner region(s) below r 0.5 mm: (22.3, 20.0, 17.5) r 0.00; (22.3, 15.4, 17.5) r 0.00. parts: letter_2 at (22.3, 20.0, 17.5)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `letter_3` (fdm): 1 concave corner region(s) below r 0.5 mm: (28.6, 15.4, 17.5) r 0.00. parts: letter_3 at (28.6, 15.4, 17.5)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `letter_10` (fdm): 1 concave corner region(s) below r 0.5 mm: (28.3, 25.5, 17.5) r 0.45. parts: letter_10 at (28.3, 25.5, 17.5)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `arm` (fdm): 1 concave corner region(s) below r 0.5 mm: (-4.0, 53.0, 9.0) r 0.00. parts: arm at (-4.0, 53.0, 9.0)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `scoop` (fdm): 12 concave corner region(s) below r 0.5 mm: (-23.0, 52.0, 18.6) r 0.00; (-9.7, 52.0, 23.2) r 0.00; (9.7, 52.0, 23.2) r 0.00; (23.0, 52.0, 18.6) r 0.00; (10.4, 61.5, 16.0) r 0.00; (10.4, 63.9, 14.2) r 0.00; (10.4, 53.4, 1.6) r 0.00; (-9.0, 63.9, 14.2) r 0.00 (+4 more). parts: scoop at (-23.0, 52.0, 18.6)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `horn` (fdm): 1 concave corner region(s) below r 0.5 mm: (0.0, -16.8, 8.8) r 0.00. parts: horn at (0.0, -16.8, 8.8)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wedge_r` (fdm): 7 concave corner region(s) below r 0.5 mm: (31.9, 56.5, 20.2) r 0.00; (41.9, 56.5, 20.2) r 0.00; (29.0, 56.5, 20.2) r 0.00; (28.0, 53.5, 5.7) r 0.00; (28.0, 56.0, 14.5) r 0.00; (38.5, 53.5, 21.1) r 0.00; (28.0, 60.3, 15.0) r 0.46. parts: wedge_r at (31.9, 56.5, 20.2)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `hub_rf` (fdm): 2 concave corner region(s) below r 0.5 mm: (48.1, 47.9, 7.6) r 0.00; (46.7, 41.1, 7.7) r 0.00. parts: hub_rf at (48.1, 47.9, 7.6)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wheel_rf` (molded): 1 concave corner region(s) below r 0.5 mm: (41.0, 40.3, 21.1) r 0.00. parts: wheel_rf at (41.0, 40.3, 21.1)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `hub_rb` (fdm): 2 concave corner region(s) below r 0.5 mm: (48.1, -46.4, 16.4) r 0.00; (46.7, -40.9, 7.7) r 0.00. parts: hub_rb at (48.1, -46.4, 16.4)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wheel_rb` (molded): 1 concave corner region(s) below r 0.5 mm: (41.0, -41.7, 21.1) r 0.00. parts: wheel_rb at (41.0, -41.7, 21.1)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wedge_l` (fdm): 7 concave corner region(s) below r 0.5 mm: (-31.9, 56.5, 20.2) r 0.00; (-41.9, 56.5, 20.2) r 0.00; (-29.0, 56.5, 20.2) r 0.00; (-28.0, 53.5, 5.7) r 0.00; (-28.0, 56.0, 14.5) r 0.00; (-38.5, 53.5, 21.1) r 0.00; (-28.0, 60.3, 15.0) r 0.46. parts: wedge_l at (-31.9, 56.5, 20.2)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `hub_lf` (fdm): 2 concave corner region(s) below r 0.5 mm: (-48.1, 47.9, 7.6) r 0.00; (-46.7, 41.1, 7.7) r 0.00. parts: hub_lf at (-48.1, 47.9, 7.6)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wheel_lf` (molded): 1 concave corner region(s) below r 0.5 mm: (-47.9, 40.3, 21.1) r 0.00. parts: wheel_lf at (-47.9, 40.3, 21.1)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `hub_lb` (fdm): 2 concave corner region(s) below r 0.5 mm: (-48.1, -46.4, 16.4) r 0.00; (-46.7, -40.9, 7.7) r 0.00. parts: hub_lb at (-48.1, -46.4, 16.4)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `wheel_lb` (molded): 1 concave corner region(s) below r 0.5 mm: (-47.9, -41.7, 21.1) r 0.00. parts: wheel_lb at (-47.9, -41.7, 21.1)
+    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] practice.blend_consistency - `tub`: stops at [6.8, -39.62, 3.4]: sharp for 2 sample(s) inside an R1.05 run; radius at [-18.53, -47.35, 16.05]: R0.43..R0.67 on one run; radius at [17.07, -47.35, 16.05]: R0.43..R0.67 on one run; radius at [-37.0, -36.2, 8.61]: R0.73..R1.10 on one run; radius at [-36.04, 34.81, 9.11]: R0.76..R1.15 on one run; stops at [30.9, 34.65, 16.05]: sharp for 4 sample(s) inside an R0.60 run; radius at [-37.0, 35.94, 13.87]: R0.89..R1.14 on one run; radius at [37.0, 35.94, 13.87]: R0.89..R1.14 on one run; radius at [36.04, 34.81, 9.11]: R0.76..R1.15 on one run; radius at [37.0, -35.94, 8.61]: R0.73..R1.10 on one run ... (17) parts: tub
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `tub`: R1.8 on 1 sample(s) (e.g. [11.25, 10.43, 5.88]) next to the part's common R2.06 (889) parts: tub
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.chamfer_corners - `tub`: square corner at [13.52, 1.43, 3.4] beside a chamfer ending at [14.84, 2.0, 3.46]; square corner at [36.73, -44.79, 3.4] beside a chamfer ending at [36.98, -45.74, 4.07]; square corner at [36.98, -35.73, 3.4] beside a chamfer ending at [36.35, -34.91, 3.76]; square corner at [35.86, 34.79, 3.4] beside a chamfer ending at [36.74, 35.22, 3.76]; square corner at [-35.95, 35.51, 3.4] beside a chamfer ending at [-36.74, 35.22, 3.76]; square corner at [-36.98, -35.73, 3.4] beside a chamfer ending at [-36.35, -34.91, 3.76]; square corner at [-36.73, -44.79, 3.4] beside a chamfer ending at [-36.98, -45.74, 4.07]; square corner at [-7.6, -41.94, 16.05] beside a chamfer ending at [-8.03, -42.75, 16.42]; square corner at [6.8, -41.94, 16.05] beside a chamfer ending at [7.23, -42.75, 16.42] parts: tub
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.radius_palette - `lid_left`: R1.05 on 4 sample(s) (e.g. [-12.65, -42.8, 16.55]) next to the part's common R1.15 (13) parts: lid_left
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.blend_consistency - `cover`: radius at [-35.13, -8.76, 18.58]: R1.00..R2.26 on one run; stops at [-38.4, 27.6, 19.55]: sharp for 3 sample(s) inside an R1.08 run parts: cover
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `cover`: R1.4 on 3 sample(s) (e.g. [-35.69, 27.78, 19.53]) next to the part's common R1.05 (835); R1.5 on 1 sample(s) (e.g. [-12.0, -14.23, 19.28]) next to the part's common R1.05 (835) parts: cover
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.blend_consistency - `letter_0`: radius at [15.39, 15.36, 18.05]: R0.55..R0.74 on one run parts: letter_0
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.blend_consistency - `letter_5`: radius at [13.57, 24.36, 18.05]: R0.55..R0.74 on one run parts: letter_5
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `arm`: R0.75 on 2 sample(s) (e.g. [-0.4, 57.65, 18.9]) next to the part's common R1.05 (200) parts: arm
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.chamfer_corners - `arm`: square corner at [-5.4, 52.25, 9.0] beside a chamfer ending at [-4.69, 53.0, 9.0]; square corner at [4.6, 52.26, 9.0] beside a chamfer ending at [3.89, 53.0, 9.0]; square corner at [-5.4, 56.6, 3.96] beside a chamfer ending at [-4.69, 57.0, 3.4]; square corner at [-5.4, 56.9, 18.9] beside a chamfer ending at [-4.69, 57.65, 18.9]; square corner at [-5.4, 71.91, 8.16] beside a chamfer ending at [-4.69, 72.5, 7.71]; square corner at [4.6, 56.6, 3.96] beside a chamfer ending at [3.89, 57.0, 3.4]; square corner at [4.6, 56.9, 18.9] beside a chamfer ending at [3.89, 57.65, 18.9]; square corner at [4.6, 72.5, 6.99] beside a chamfer ending at [3.89, 72.5, 7.71]; square corner at [0.4, 55.59, 18.9] beside a chamfer ending at [-0.76, 56.45, 18.9] parts: arm
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.symmetry - `scoop`: 13.69 mm2 up to 0.8 mm off its mirror at [-0.16, 62.24, 16.6] (X = 0.00 plane, part 100% symmetric); 11.56 mm2 up to 0.8 mm off its mirror at [-0.09, 67.72, 12.44] (X = 0.00 plane, part 100% symmetric); 5.81 mm2 up to 0.798 mm off its mirror at [0.74, 56.91, 20.65] (X = 0.00 plane, part 100% symmetric); 5.19 mm2 up to 0.795 mm off its mirror at [-1.13, 56.92, 20.55] (X = 0.00 plane, part 100% symmetric) parts: scoop
+    fix: Build one side and mirror() it; a one-sided leftover means the two copies were built separately.
+[warning] practice.mirror_consistency - `scoop`: 2 edge sample(s) near [-23.68, 80.24, 1.3]: R0.61 here vs R0.00 at the mirror image; 1 edge sample(s) near [23.69, 80.1, 0.4]: R0.00 here vs R0.63 at the mirror image; 1 edge sample(s) near [21.1, 51.05, 26.07]: R2.52 here vs R3.00 at the mirror image; 3 edge sample(s) near [0.75, 62.72, 16.58]: R1.16 here vs R0.00 at the mirror image parts: scoop
+    fix: Blend the seed, then mirror / pattern the blended body so every copy carries the same fillets and chamfers.
+[warning] practice.blend_consistency - `scoop`: stops at [10.37, 52.0, 0.4]: sharp for 4 sample(s) inside an R0.60 run parts: scoop
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `scoop`: R3.15 on 2 sample(s) (e.g. [-23.3, 49.69, 25.19]) next to the part's common R3.0 (213); R3.42 on 4 sample(s) (e.g. [-23.3, 50.76, 24.83]) next to the part's common R3.0 (213) parts: scoop
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.chamfer_corners - `scoop`: square corner at [10.4, 52.6, 22.71] beside a chamfer ending at [9.7, 52.0, 23.16]; square corner at [-9.0, 52.6, 22.71] beside a chamfer ending at [-9.7, 52.0, 23.16] parts: scoop
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.blend_consistency - `horn`: radius at [3.13, -20.65, 5.9]: R3.56..R3.71 on one run; radius at [1.07, -23.06, 6.71]: R3.50..R3.70 on one run parts: horn
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `horn`: R2.35 on 2 sample(s) (e.g. [2.6, -21.85, 12.1]) next to the part's common R2.11 (6); R3.54 on 4 sample(s) (e.g. [4.51, -20.65, 5.9]) next to the part's common R3.78 (35) parts: horn
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.chamfer_corners - `horn`: square corner at [2.0, -17.27, 12.04] beside a chamfer ending at [1.4, -18.1, 12.99]; square corner at [-1.0, -18.18, 13.05] beside a chamfer ending at [0.2, -18.1, 12.99] parts: horn
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.blend_consistency - `wedge_r`: radius at [28.0, 63.01, 0.4]: R0.59..R0.70 on one run; radius at [48.6, 54.24, 0.4]: R0.60..R0.70 on one run parts: wedge_r
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `wedge_r`: R0.8 on 1 sample(s) (e.g. [33.7, 68.02, 8.74]) next to the part's common R1.1 (77); R0.92 on 4 sample(s) (e.g. [33.76, 66.72, 9.31]) next to the part's common R1.1 (77); R2.8 on 3 sample(s) (e.g. [27.7, 57.02, 21.33]) next to the part's common R3.0 (111) parts: wedge_r
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.chamfer_corners - `wedge_r`: square corner at [48.4, 75.75, 0.4] beside a chamfer ending at [47.57, 76.35, 0.4] parts: wedge_r
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] practice.blend_consistency - `wedge_l`: radius at [-28.0, 74.13, 0.4]: R0.59..R0.70 on one run; radius at [-48.6, 74.13, 0.4]: R0.60..R0.70 on one run parts: wedge_l
+    fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+[warning] practice.radius_palette - `wedge_l`: R0.8 on 1 sample(s) (e.g. [-33.7, 68.02, 8.74]) next to the part's common R1.1 (77); R0.92 on 4 sample(s) (e.g. [-33.76, 66.72, 9.31]) next to the part's common R1.1 (77); R2.8 on 3 sample(s) (e.g. [-27.7, 57.02, 21.33]) next to the part's common R3.0 (111) parts: wedge_l
+    fix: Use the part's common radius, or name the odd one as its own param with the reason.
+[warning] practice.chamfer_corners - `wedge_l`: square corner at [-48.4, 75.75, 0.4] beside a chamfer ending at [-47.57, 76.35, 0.4] parts: wedge_l
+    fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+[warning] param.duplicate - parts.py: 10 appears 7× (lines 85, 136, 406, 480, 483, 501, 535).
+    fix: Make it one named param (or derive it from one).
+[warning] param.unlinked - parts.py: literal 1.1 (lines 338) equals `COVE`.
+    fix: Write the relation (`COVE`) instead of retyping its value.
+[warning] param.copied - params.py: 159 constants are bare decimals, not built from other params: L25 BODY_HW=38.5, L25 BODY_HL=51, L26 AXLE_F=41, L26 AXLE_R=-41, L27 WHEEL_D=21.8, L27 WHEEL_OUT=49.3, L28 SERVO_REAR_Y=-26.4, L29 SCREW_X=36, L30 SCREW_REAR_Y=-49, L30 SCREW_REAR2_Y=-32.6, L31 SCREW_FRONT_Y=49, L31 SCREW_FRONT2_Y=32.6 ...
+    fix: Derive it from the masters (relation), or tag `# param: datasheet <source>` / `# param: organic <why>`.
+[warning] waiver.no_expiry - path=parts[1].split_cover_deviation kind=split_cover_deviation owner=lid_right key=split_cover_deviation expires=missing parts: lid_right
+    fix: At `parts[1].split_cover_deviation` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[2].split_cover_deviation kind=split_cover_deviation owner=lid_left key=split_cover_deviation expires=missing parts: lid_left
+    fix: At `parts[2].split_cover_deviation` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[21].retained_reason kind=retained_reason owner=servo key=clamp expires=missing parts: servo
+    fix: At `parts[21].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[22].retained_reason kind=retained_reason owner=battery key=pocket expires=missing parts: battery
+    fix: At `parts[22].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[23].retained_reason kind=retained_reason owner=rx_esc key=pocket expires=missing parts: rx_esc
+    fix: At `parts[23].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[28].retained_reason kind=retained_reason owner=motor_rf key=clamp expires=missing parts: motor_rf
+    fix: At `parts[28].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[31].retained_reason kind=retained_reason owner=motor_rb key=clamp expires=missing parts: motor_rb
+    fix: At `parts[31].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[35].retained_reason kind=retained_reason owner=motor_lf key=clamp expires=missing parts: motor_lf
+    fix: At `parts[35].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=parts[38].retained_reason kind=retained_reason owner=motor_lb key=clamp expires=missing parts: motor_lb
+    fix: At `parts[38].retained_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=allow_overlap[0].reason kind=allow_overlap owner=hub_rf key=hub_rf|motor_rf expires=missing parts: hub_rf
+    fix: At `allow_overlap[0].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=allow_overlap[1].reason kind=allow_overlap owner=hub_rb key=hub_rb|motor_rb expires=missing parts: hub_rb
+    fix: At `allow_overlap[1].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=allow_overlap[2].reason kind=allow_overlap owner=hub_lf key=hub_lf|motor_lf expires=missing parts: hub_lf
+    fix: At `allow_overlap[2].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=allow_overlap[3].reason kind=allow_overlap owner=hub_lb key=hub_lb|motor_lb expires=missing parts: hub_lb
+    fix: At `allow_overlap[3].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=allow_overlap[4].reason kind=allow_overlap owner=horn key=horn|arm expires=missing parts: horn
+    fix: At `allow_overlap[4].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.no_expiry - path=allow_overlap[5].reason kind=allow_overlap owner=horn key=horn|servo expires=missing parts: horn
+    fix: At `allow_overlap[5].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+[warning] waiver.duplicate_reason - count=4 min=4 reason="d bore pressed on the d shaft: the turning hub's flat passes the round side of t"; paths=allow_overlap[0].reason,allow_overlap[1].reason,allow_overlap[2].reason,allow_overlap[3].reason parts: hub_lb, hub_lf, hub_rb, hub_rf
+    fix: Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.
+[warning] waiver.duplicate_reason - count=4 min=4 reason='drops between ribs; the screwed deck presses on it from above'; paths=parts[28].retained_reason,parts[31].retained_reason,parts[35].retained_reason,parts[38].retained_reason parts: motor_lb, motor_lf, motor_rb, motor_rf
+    fix: Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.
+[warning] geom.tiny_edge - `tub`: 2 edge(s) shorter than 0.05 mm, shortest 0.0423 mm. World mm: [-35.93, 34.8, 3.4] 0.0423 mm; [35.93, 34.8, 3.4] 0.0423 mm. parts: tub at (-35.9, 34.8, 3.4)
+    fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
+[warning] geom.near_coplanar_step - `tub`: 13 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [-10.79, 0.85, 3.65] step 0.0102 mm; [13.41, 17.05, 3.65] step 0.0125 mm; [16.39, 17.05, 3.65] step 0.0125 mm; [15.08, 1.42, 3.66] step 0.0173 mm; [13.52, 1.42, 3.66] step 0.0173 mm (+8 more). parts: tub at (-10.8, 0.9, 3.6)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] geom.tiny_edge - `letter_10`: 10 edge(s) shorter than 0.05 mm, shortest 0.0130 mm. World mm: [31.31, 25.68, 16.95] 0.0130 mm; [31.31, 25.68, 18.05] 0.0130 mm; [28.69, 25.68, 16.95] 0.0131 mm; [28.69, 25.68, 18.05] 0.0131 mm; [31.47, 24.37, 16.95] 0.0212 mm (+5 more). parts: letter_10 at (31.3, 25.7, 16.9)
+    fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
+[warning] geom.sliver_face - `letter_10`: 5 face(s) narrower than 0.05 mm. World mm: [31.31, 25.68, 17.5] 0.0129 mm wide, 0.0143 mm2; [28.69, 25.68, 17.5] 0.0129 mm wide, 0.0144 mm2; [31.47, 24.37, 17.5] 0.0208 mm wide, 0.0233 mm2; [27.96, 25.61, 17.5] 0.0295 mm wide, 0.0333 mm2; [30.58, 25.61, 17.5] 0.0295 mm wide, 0.0333 mm2. parts: letter_10 at (31.3, 25.7, 17.5)
+    fix: A hair-thin face is two surfaces that were meant to coincide or to be clearly apart. Make the two sketch lines / offsets one relation (same parameter), or move the feature so the strip is either gone or a real, makeable width.
+[warning] geom.near_coplanar_step - `horn`: 1 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [1.95, -20.65, 9.9] step 0.0500 mm. parts: horn at (2.0, -20.6, 9.9)
+    fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
+[warning] dfm.bed_contact - `letter_0` printed build-up +z rests on 10.4 mm2 of flat face; its bounding footprint is 15 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_0 at (13.9, 17.6, 16.9)
+    fix: Give `letter_0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_1` printed build-up +z rests on 18.4 mm2 of flat face; its bounding footprint is 25 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_1 at (18.1, 17.7, 16.9)
+    fix: Give `letter_1` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_3` printed build-up +z rests on 17.6 mm2 of flat face; its bounding footprint is 23 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_3 at (28.0, 17.6, 16.9)
+    fix: Give `letter_3` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_5` printed build-up +z rests on 10.4 mm2 of flat face; its bounding footprint is 15 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_5 at (12.0, 26.6, 16.9)
+    fix: Give `letter_5` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_6` printed build-up +z rests on 18.4 mm2 of flat face; its bounding footprint is 25 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_6 at (16.3, 26.7, 16.9)
+    fix: Give `letter_6` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_7` printed build-up +z rests on 17.6 mm2 of flat face; its bounding footprint is 23 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_7 at (21.1, 26.6, 16.9)
+    fix: Give `letter_7` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_8` printed build-up +z rests on 2.4 mm2 of flat face; its bounding footprint is 2 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_8 at (24.9, 23.3, 16.9)
+    fix: Give `letter_8` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `letter_9` printed build-up +z rests on 8.1 mm2 of flat face; its bounding footprint is 8 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: letter_9 at (24.9, 26.6, 16.9)
+    fix: Give `letter_9` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `led_0` printed build-up +z rests on 19.6 mm2 of flat face; its bounding footprint is 25 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: led_0 at (32.4, 7.6, 16.9)
+    fix: Give `led_0` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.bed_contact - `led_1` printed build-up +z rests on 19.6 mm2 of flat face; its bounding footprint is 25 mm2, so it needs >= 20.0 mm2 (max of 20 mm2 and 0.08 x footprint) to stay stuck. parts: led_1 at (16.2, 7.6, 16.9)
+    fix: Give `led_1` a flat face of >= 20 mm2 on the bed side (cut the bottom flat, or add a foot), or set `print_orientation` to the axis whose opposite face is its largest flat.
+[warning] dfm.undeclared_tolerance - `horn`-`servo` (shaft): `servo` runs in printed `horn` but neither the connection nor either part declares a fit (fit, clearance_mm, pocket_clearance_mm, interference_mm); FDM holes come out 0.1-0.3 mm small, so the bore size is a guess. parts: horn, servo at (17.6, -14.9, 9.9)
+    fix: Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `horn`-`servo` connection and size the bore in `horn` from it.
+[warning] dfm.undeclared_tolerance - `arm`-`pin` (shaft): `pin` runs in printed `arm` but neither the connection nor either part declares a fit (fit, clearance_mm, pocket_clearance_mm, interference_mm); FDM holes come out 0.1-0.3 mm small, so the bore size is a guess. parts: arm, pin at (-0.4, -46.0, 19.2)
+    fix: Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `arm`-`pin` connection and size the bore in `arm` from it.
+[warning] wire.strain_relief - wire `w_m_lf` leaves `rx_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_lf, rx_esc at (10.2, 20.9, 11.2)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_lf` leaves `motor_lf` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_lf, motor_lf at (-10.3, 24.4, 5.5)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_lb` leaves `rx_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_lb, rx_esc at (9.2, 21.1, 11.8)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_lb` leaves `motor_lb` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_lb, motor_lb at (-11.5, -30.0, 9.7)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_rf` leaves `rx_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_rf, rx_esc at (34.6, 20.1, 10.8)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_rf` leaves `motor_rf` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_rf, motor_rf at (17.5, 34.6, 6.7)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_rb` leaves `rx_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_rb, rx_esc at (34.5, 17.0, 13.3)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+[warning] wire.strain_relief - wire `w_m_rb` leaves `motor_rb` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_rb, motor_rb at (24.0, -31.7, 12.9)
+    fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+NOT CHECKED (a pass says nothing about these):
+  - Strength: arm, fork and shell bending under impact (no stress or stiffness model; load path is not traced)
+  - Battery access and field service: swap time, number of fasteners to reach the battery or change a wheel
+  - Wire tether in assembly order: soldered wires between parts are not part of the disassembly sweep
+  - Heat-set insert iron clearance and soldering-iron access
+  - Gyro, spin-up time and ESC current limits of the weapon
+  - Thermal limits and glue or tape strength (declared only)
+  - Process geometry of `wheel_rf` (molded): draft/parting line not checked
+  - Process geometry of `wheel_rb` (molded): draft/parting line not checked
+  - Process geometry of `wheel_lf` (molded): draft/parting line not checked
+  - Process geometry of `wheel_lb` (molded): draft/parting line not checked
+  - Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here
+  - Electrical `esc_voltage`: no cell rating for rx_esc
+  - Electrical `switch_rating`: switch `switch` has no current rating (add `ratings.current_a`)
+  - combat.R073 Drive can spin the wheels: Motor torque, wheel size, mass or tyre grip not known.
+  - combat.R017: Arena seam crossing at speed (dynamic bounce over a 1-2 mm step)
+  - combat.R018: Skirt wear and lip rounding over a fight
+  - combat.R039: Countersunk skirt screws flush with the ramp (head protrusion above the ramp face)
+  - combat.R044: Fork tine stiffness under a 50 N side load
+  - combat.R045: Fork tip shape (pointed vs square) against opponent wedge lips
+  - combat.R055: Vertical weapon spin direction (checked by kin.spin_dir)
+  - combat.R056: Weapon hit reaction: hop and recoil wheelie of the robot
+  - combat.R057: Gyroscopic lift/walk of a vertical spinner while turning (see dynamics gyro)
+  - combat.R058: Horizontal spinner recoil spin-out after a hit
+  - combat.R059: Weapon spin-up time vs closing distance
+  - combat.R075: Acceleration and closing time across the arena
+  - combat.R076: Tyre hardness (Shore) and dust pickup
+  - combat.R077: Tyre compression under load lowering the skirt
+  - combat.R078: Drive current limit while pushing (ESC/BEC)
+  - combat.R079: Driver control: steering response and drive mixing
+  - combat.R087: Ground effect of wires and loose tape under the robot
+  - combat.R088: Battery puncture risk from floor impacts
+  - combat.R095: Self-righting mechanism actually rights the robot
+  - combat.R096: Inverted controls (remote mixing flip)
+  - combat.R097: Behaviour on its side (rolls back onto wheels)
+  - combat.R103: Top armour protrusions that a lifter can hook
+  - combat.R104: Overhangs on the outline that trap an opponent's wedge
+  - combat.R105: Armour material per face vs the expected weapon
+  - combat.R117: Wheel hubs survive a side hit (hub/axle strength)
+  - combat.R118: Wheel guards stiff enough to stop a spinner
+  - combat.R122: Pit and arena edge: rear overhang falling into the pit
+  - combat.R123: Arena wall: skirt catching the wall bottom rail
+  - combat.R124: Pushing match outcome vs a heavier opponent (mass + grip)
+  - combat.R125: Lifter/flipper arm stays below the skirt line when lowered
+  - physics weapon: power group gave no weapon_rpm / weapon_energy_j
+  - physics.esc_margin `rx_esc`: no ESC rating or load
+  - physics.push: motor stall torque unknown
+  - Impact/gyro: no weapon energy + rpm + mass (run the power and mass groups first)
+  - Joint `scr_wedge_r0`: `tub` has no assembly step, screw vs assembly direction not checked
+  - Joint `scr_wedge_r1`: `tub` has no assembly step, screw vs assembly direction not checked
+  - Joint `scr_wedge_l0`: `tub` has no assembly step, screw vs assembly direction not checked
+  - Joint `scr_wedge_l1`: `tub` has no assembly step, screw vs assembly direction not checked
+  - threat.CFX-ANTENNA Antenna shear: No antenna modelled: route it internally or model it as a part.
+  - wire.render_present: no `renders` dir declared, rendered wiring not checked
+  - connector.rating: battery connector not declared (`connector: "XT30"`)
+  - harness.*: the wiring harness is not planned (set `harness.enabled` in the spec)
+  - Requirements: the spec declares no requirements block
+  - RF placement: no receiver in the spec (distance to noise sources and antenna exit not judged)
+  - Builder: the spec declares no `builder` profile; machine fit, shelf materials, tools, budget and skill not judged
+  - NOT RUN in this tier: 8 check groups (listed under `not_run`): reference, reference_ratios, reference_cad, ref_map, visual, sldprt_dump, asm_dump, robust
+groups run (71, 768.1 s of checks):
+  integrity        design  inner        0.8 s  ran     0 blockers, 0 warnings
+  wiring           design  full        18.9 s  ran     0 blockers, 3 warnings
+  mass             design  inner        0.0 s  ran     0 blockers, 1 warnings
+  interference     design  full         2.7 s  ran     0 blockers, 6 warnings
+  connections      design  inner        1.1 s  ran     0 blockers, 1 warnings
+  internal         design  full         8.9 s  ran     0 blockers, 0 warnings
+  ground           design  full         7.0 s  ran     0 blockers, 4 warnings
+  legal            design  inner        0.2 s  ran     0 blockers, 1 warnings
+  fasteners        design  inner        4.3 s  ran     0 blockers, 0 warnings
+  power            design  inner        0.0 s  ran     0 blockers, 0 warnings
+  mfg              design  full         0.0 s  ran     0 blockers, 1 warnings
+  spinner          design  full         7.0 s  ran     0 blockers, 2 warnings
+  kinematics       design  full         0.4 s  ran     0 blockers, 3 warnings
+  tension          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  gears            design  inner        0.0 s  ran     0 blockers, 0 warnings
+  targets          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  wobble           design  full         0.0 s  ran     0 blockers, 0 warnings
+  fight            design  inner        0.0 s  ran     0 blockers, 1 warnings
+  shape            design  inner        1.0 s  ran     0 blockers, 1 warnings
+  dynamics         design  inner        0.0 s  ran     0 blockers, 1 warnings
+  strength         design  inner        6.5 s  ran     0 blockers, 0 warnings
+  printability     design  inner        5.0 s  ran     0 blockers, 6 warnings
+  process          design  inner        0.0 s  ran     0 blockers, 0 warnings
+  archetype        design  full         0.0 s  ran     0 blockers, 0 warnings
+  architecture     design  full        43.9 s  ran     0 blockers, 12 warnings
+  electrical       design  inner       12.4 s  ran     0 blockers, 4 warnings
+  combat           design  inner        1.8 s  ran     0 blockers, 17 warnings
+  physics          design  inner        0.0 s  ran     0 blockers, 2 warnings
+  thermal          design  inner        0.0 s  ran     0 blockers, 1 warnings
+  impact           design  inner        0.0 s  ran     0 blockers, 0 warnings
+  rest             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  clearance        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  service          design  inner       14.9 s  ran     0 blockers, 3 warnings
+  assembly         design  full         1.1 s  ran     0 blockers, 0 warnings
+  joints           design  full         5.8 s  ran     0 blockers, 100 warnings
+  material         design  full         1.8 s  ran     0 blockers, 0 warnings
+  plausibility     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  intent           design  full         0.0 s  ran     0 blockers, 0 warnings
+  cots             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  fit              design  inner        1.9 s  ran     0 blockers, 6 warnings
+  contain          design  full       144.0 s  ran     0 blockers, 0 warnings
+  disasm           design  full         0.0 s  ran     0 blockers, 1 warnings
+  coverage         design  full         0.5 s  ran     0 blockers, 1 warnings
+  bom              design  inner        0.0 s  ran     0 blockers, 0 warnings
+  support          design  full         0.1 s  ran     0 blockers, 0 warnings
+  threat           design  full         8.2 s  ran     0 blockers, 23 warnings
+  fastener_seat    design  full         0.2 s  ran     0 blockers, 0 warnings
+  cots_fidelity    design  full         0.0 s  ran     0 blockers, 4 warnings
+  wire_review      design  inner        2.7 s  ran     0 blockers, 0 warnings
+  fastener_record  design  inner        0.0 s  ran     0 blockers, 0 warnings
+  likeness         design  inner       34.7 s  ran     0 blockers, 0 warnings
+  photopose        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  drive_recess     design  inner        0.1 s  ran     0 blockers, 0 warnings
+  belt_wrap        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  print_orient     design  full         3.9 s  ran     0 blockers, 4 warnings
+  retention        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  sharp_corner     design  full        17.6 s  ran     0 blockers, 18 warnings
+  practice         design  full       401.6 s  ran     0 blockers, 24 warnings
+  param            design  full         1.9 s  ran     0 blockers, 3 warnings
+  waiver_audit     design  inner        0.0 s  ran     0 blockers, 17 warnings
+  geom             design  inner        0.9 s  ran     0 blockers, 5 warnings
+  dfm              design  inner        0.4 s  ran     0 blockers, 12 warnings
+  realworld        design  inner        1.9 s  ran     0 blockers, 8 warnings
+  harness          design  full         0.0 s  ran     0 blockers, 0 warnings
+  requirements     design  inner        0.0 s  ran     0 blockers, 0 warnings
+  engagement       design  inner        1.9 s  ran     0 blockers, 0 warnings
+  tool_access      design  inner        0.0 s  ran     0 blockers, 0 warnings
+  wire_care        design  inner        0.0 s  ran     0 blockers, 0 warnings
+  rf               design  inner        0.0 s  ran     0 blockers, 0 warnings
+  traction         design  inner        0.0 s  ran     0 blockers, 0 warnings
+  builder          design  inner        0.0 s  ran     0 blockers, 0 warnings
+NOT RUN in this tier (8 groups; a pass says nothing about them):
+  - reference (parity, nightly): nightly-tier group, run with --tier nightly
+  - reference_ratios (parity, nightly): nightly-tier group, run with --tier nightly
+  - reference_cad (parity, nightly): nightly-tier group, run with --tier nightly
+  - ref_map (parity, nightly): nightly-tier group, run with --tier nightly
+  - visual (parity, nightly): nightly-tier group, run with --tier nightly
+  - sldprt_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - asm_dump (parity, nightly): nightly-tier group, run with --tier nightly
+  - robust (design, nightly): nightly-tier group, run with --tier nightly
+cache: distance 165 hit / 11 miss, group 0 hit / 75 miss, inside 1369 hit / 1061 miss, min_gap 23 hit / 149 miss, overlap 3540 hit / 24 miss, part_check 32 hit / 24 miss, part_geom 7849 hit / 0 miss, ray 506 hit / 845 miss

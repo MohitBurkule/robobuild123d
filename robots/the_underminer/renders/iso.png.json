@@ -1,0 +1,153 @@
+{
+ "spec": "/home/user/robobuild123d/robots/the_underminer/spec.json",
+ "rendered_at": 1798069200.2637525,
+ "bodies": [
+  "tub",
+  "lid_right",
+  "lid_left",
+  "cover",
+  "letter_0",
+  "letter_1",
+  "letter_2",
+  "letter_3",
+  "letter_4",
+  "letter_5",
+  "letter_6",
+  "letter_7",
+  "letter_8",
+  "letter_9",
+  "letter_10",
+  "led_0",
+  "led_1",
+  "arm",
+  "scoop",
+  "pin",
+  "horn",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "wedge_r",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "wedge_l",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "scr_right_0",
+  "scr_right_1",
+  "scr_right_2",
+  "scr_right_3",
+  "scr_right_4",
+  "scr_right_5",
+  "scr_left_0",
+  "scr_left_1",
+  "scr_left_2",
+  "scr_left_3",
+  "scr_cover_0",
+  "scr_cover_1",
+  "scr_cover_2",
+  "scr_scoop_0",
+  "scr_scoop_1",
+  "scr_scoop_2",
+  "scr_switch_0",
+  "scr_switch_1",
+  "scr_wedge_r0",
+  "scr_wedge_r1",
+  "scr_wedge_l0",
+  "scr_wedge_l1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -32.6,
+    6.735557395310443e-16,
+    8.9
+   ],
+   "to": [
+    19.0,
+    7.6000000000000005,
+    13.75
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    22.0,
+    7.6000000000000005,
+    13.75
+   ],
+   "to": [
+    33.9,
+    27.6,
+    13.4
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    10.899999999999999,
+    19.6,
+    13.4
+   ],
+   "to": [
+    -12.3,
+    38.0,
+    10.9
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    10.899999999999999,
+    19.6,
+    13.4
+   ],
+   "to": [
+    -12.3,
+    -44.0,
+    10.9
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    33.9,
+    19.6,
+    13.4
+   ],
+   "to": [
+    12.3,
+    44.0,
+    10.9
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    33.9,
+    19.6,
+    13.4
+   ],
+   "to": [
+    12.3,
+    -38.0,
+    10.9
+   ]
+  },
+  "w_servo": {
+   "from": [
+    10.899999999999999,
+    27.6,
+    13.4
+   ],
+   "to": [
+    30.35,
+    -3.4000000000000004,
+    9.9
+   ]
+  }
+ }
+}
