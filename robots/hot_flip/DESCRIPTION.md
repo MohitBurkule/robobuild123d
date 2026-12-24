@@ -1,5 +1,14 @@
 # Hot Flip: full reference description (rebuild-from-text)
 
+> **Correction, 2026-12-24. Where the text below differs, this box wins.** The camera and the body's corners were solved together
+> from 13 marked corners (robot mirrored about its centre plane); `robot pose-photo` then found the same camera by itself (IoU 0.97).
+> - The front panel is a rectangle, not a trapezoid: it only looks tapered because of perspective. It is about 43 mm wide on a 97 mm wide robot.
+> - Panel and top are one bent piece: the gaps beside the rails run on over the top's edge to the rear. The hinge is at the rear of the top.
+> - In plan the body is a narrow lip as wide as the panel that flares to twice that width 43 mm behind the lip; the sides are upright there up to 30 mm.
+> - Above them a roof facet leans in to the top (59 mm high). The upright side plates lean back towards the rear: floor corner 87 mm, waist corner 98 mm behind the lip.
+> - Each side has two round holes: low in the front facet, 16 mm behind the lip, and high in the roof facet near the hinge.
+> - The rear is not in the photo; the model has its switch there.
+
 Source photo: `reference/hot_flip.aws71.webp`, 1875 x 1836 px. It is the only reference image: a studio-style photo with the background removed (white). Everything below comes from that one view, plus one user note: "hot flip has a triangular sloping sides design, it is also a wedge lifter so its front panel can lift up".
 
 Confidence marks:
