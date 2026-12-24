@@ -17,7 +17,7 @@ const SUB = 8;                    // steps per tick (0.8 ms)
 const WELD_TAU = 0.0015, WELD_STRENGTH = 1.0;  // weld load filter (s), joint strength margin over the fastener-derived break force
 const CONTROL_DT = 0.004;         // brain / driver input rate (run.py)
 const PLANT_EVERY = 5;            // motor + battery update every 5 steps (run.py dtp = 5 * timestep)
-const DROP_Z = -0.1, OUT_Z = -0.03, FLOOR_MU = 0.05, CONTACT_TC = 6e-4, ARMATURE = 2e-5;
+const DROP_Z = -0.1, OUT_Z = -0.03, FLOOR_MU = 0.05, CONTACT_TC = 6e-4, ARMATURE = 2e-5, ARM_W = 1e-6;  // ARMATURE: wheel/servo gearbox reflected inertia; ARM_W: direct-drive weapon rotor
 const T_AMB = 25, ALPHA_CU = 0.0039, COUNT_S = 10;
 const POWER_KINDS = ['battery', 'switch', 'esc', 'receiver', 'bec'];
 const KIND_RGBA = { wheel: '0.08 0.08 0.09 1', tyre: '0.08 0.08 0.09 1', weapon: '0.78 0.8 0.85 1', fork: '0.75 0.77 0.82 1', battery: '0.2 0.4 0.9 1',
@@ -129,7 +129,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
       return;
     }
     const jn = `${P}${g.name}_j`;
-    if (g.kind === 'weapon') {  // wobble.py carrier: radial + tilt springs, real imbalance
+    if (g.kind === 'weapon' && g.name !== lift) {  // wobble.py carrier: radial + tilt springs, real imbalance
       const [a, u, v] = basis(g.axis), wp = doc.wobble || {};
       const com = g.com.map((x, i) => x + u[i] * (wp.imbalance_mm ?? 0.05) * 1e-3);
       kids += `<body name="${P}${g.name}_car" pos="${fv(g.pivot)}"><inertial pos="0 0 0" mass="0.0001" diaginertia="1e-10 1e-10 1e-10"/>
@@ -138,7 +138,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
         <joint name="${P}${g.name}_tu" type="hinge" axis="${fv(u)}" stiffness="${wp.tilt_k_Nm ?? 20}" damping="0.01" armature="2e-6"/>
         <joint name="${P}${g.name}_tv" type="hinge" axis="${fv(v)}" stiffness="${wp.tilt_k_Nm ?? 20}" damping="0.01" armature="2e-6"/>
         <body name="${P}${g.name}" pos="${fv(g.pivot.map(x => -x))}">${inert({ ...g, com })}
-        <joint name="${jn}" type="hinge" pos="${fv(g.pivot)}" axis="${fv(g.axis)}" damping="1e-5" armature="${ARMATURE}"/>${geomsOf(g, gi)}</body></body>`;
+        <joint name="${jn}" type="hinge" pos="${fv(g.pivot)}" axis="${fv(g.axis)}" damping="1e-5" armature="${ARM_W}"/>${geomsOf(g, gi)}</body></body>`;
       acts += `<motor name="${P}${g.name}_a" joint="${jn}" gear="1" forcelimited="true" forcerange="-10 10"/>`;
       const wI = dot(g.axis, [0, 1, 2].map(i => g.inertia[i] * g.axis[i] + (i === 0 ? g.inertia[3] * g.axis[1] + g.inertia[4] * g.axis[2] : i === 1 ? g.inertia[3] * g.axis[0] + g.inertia[5] * g.axis[2] : g.inertia[4] * g.axis[0] + g.inertia[5] * g.axis[1])));
       if (out.weaponJoint) out.extraW.push({ group: g.name, act: `${P}${g.name}_a`, joint: jn, I: wI });
@@ -150,7 +150,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
     if (g.name === lift) { acts += `<position name="${P}${g.name}_a" joint="${jn}" kp="2" kv="0.02" forcelimited="true" forcerange="-${doc.lifter.torque_Nm} ${doc.lifter.torque_Nm}"/>`; out.liftAct = `${P}${g.name}_a`; out.liftJoint = jn; }
     else if (g.kind === 'wheel') {
       acts += `<motor name="${P}${g.name}_a" joint="${jn}" gear="1" forcelimited="true" forcerange="-10 10"/>`;
-      const left = [-doc.forward[1], doc.forward[0], 0], rel = [g.pivot[0] - ctr[0], g.pivot[1] - ctr[1], 0];
+      const left = [-doc.forward[1], doc.forward[0], 0], rel = [g.com[0] - ctr[0], g.com[1] - ctr[1], 0];  // COM, not pivot: several exports put both axle pivots at x=0
       const roll = Math.sign(dot(cross(g.axis, [0, 0, 1]), [doc.forward[0], doc.forward[1], 0])) || 1;
       out.wheels.push({ name: g.name, act: `${P}${g.name}_a`, joint: jn, side: Math.sign(dot(left, rel)) || 1, roll });
     }
@@ -184,14 +184,14 @@ export class Sim {
     }
     this.mu0 = Float64Array.from(m.geom_friction);
     this.act = {}; for (let i = 0; i < m.nu; i++) this.act[m.actuator(i).name] = i;
-    this.dof = n => m.jnt_dofadr[m.jnt(n).id];
+    const _dof = new Map(); this.dof = n => { let v = _dof.get(n); if (v === undefined) { v = m.jnt_dofadr[m.jnt(n).id]; _dof.set(n, v); } return v; };  // cached: m.jnt() allocates a wasm handle per call
     this.chId = ['a_', 'b_'].map(p => m.body(p + 'ch').id);
     this.rob = R.map((r, i) => {
       const doc = docs[i], bat = new Battery(doc.battery || { cells: 2, mah: 180, r_int: 0.08 }), motors = {}, duty = {};
       for (const w of r.wheels) { motors[w.name] = new Motor(doc.motors[w.name]); duty[w.name] = 0; w.dof = this.dof(w.joint); }
       if (r.weaponJoint) { motors[r.weaponGroup] = new Motor(doc.motors[r.weaponGroup]); duty[r.weaponGroup] = 0; r.wdof = this.dof(r.weaponJoint); for (const x of r.extraW) { motors[x.group] = new Motor(doc.motors[x.group]); duty[x.group] = 0; x.dof = this.dof(x.joint); } }
       for (const L of r.loose) { L.eqId = m.eq(L.eq).id; L.bodyId = m.body(L.body).id; L.qv = this.dof(L.joint); }
-      return { bat, motors, duty, lifter: doc.lifter, dead: null, cut: new Set(), tyre: {}, stall: {}, out: false, flipT: 0, prevW: 0, dealt: 0, hits: 0,
+      return { bat, motors, duty, lifter: doc.lifter && r.liftAct ? doc.lifter : null, dead: null, cut: new Set(), tyre: {}, stall: {}, out: false, flipT: 0, prevW: 0, dealt: 0, hits: 0,
         lift: doc.lifter ? doc.lifter.down_rad : 0, queue: [], peakTilt: 0 };
     });
     this.t = 0; this.k = 0; this.nextCtrl = 0; this.events = []; this.pitsOpen = false; this.firstOut = null;
@@ -296,8 +296,9 @@ export class Sim {
   visible(g) { const gi = this.ginfo[g]; if (!gi || !(gi.copy || gi.ghost)) return true; const br = this.R[gi.r].loose.find(L => L.name === gi.group)?.broken != null; return gi.copy ? !br : br; }
   _contacts() {  // hazards.py tick: tyre cuts, switch knock-off, wire cuts, debris touch
     const d = this.data, nc = d.ncon;
+    this._load = new Map();  // clear first: a zero-contact step must not re-apply last step's load
     if (!nc) return;
-    const cs = d.contact, fr = d.efc_force; this._load = new Map();
+    const cs = d.contact, fr = d.efc_force;
     for (let i = 0; i < nc; i++) {
       const c = cs.get(i);
       const g1 = c.geom1, g2 = c.geom2, ea = c.efc_address, pos = c.pos ? [c.pos[0], c.pos[1], c.pos[2]] : null;

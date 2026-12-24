@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from ..sim.engine import ARMATURE, Sim, _quat, _rgba, _rz
+from ..sim.engine import ARMATURE, ARMATURE_WEAPON, Sim, _quat, _rgba, _rz
 from ..sim.model import CHASSIS, Group, RobotModel
 from ..sim.scene import Placement, Scene
 from .profile import Profile
@@ -167,7 +167,7 @@ class FightSim(Sim):
             kw = dict(limited=True, range=[min(prof.lifter["down_rad"], prof.lifter["up_rad"]) - 0.05,
                                            max(prof.lifter["down_rad"], prof.lifter["up_rad"]) + 0.05])
         b.add_joint(name=jn, type=mujoco.mjtJoint.mjJNT_HINGE, pos=list(g.pivot), axis=list(g.axis), damping=1e-5,
-                    armature=ARMATURE, **kw)
+                    armature=ARMATURE_WEAPON if g.kind == "weapon" and not lifter else ARMATURE, **kw)
         a = self.spec.add_actuator(name=pre + g.name + "_motor", target=jn, trntype=mujoco.mjtTrn.mjTRN_JOINT)
         a.gaintype = mujoco.mjtGain.mjGAIN_FIXED
         a.biastype = mujoco.mjtBias.mjBIAS_AFFINE

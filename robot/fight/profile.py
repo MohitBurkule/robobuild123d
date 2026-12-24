@@ -88,6 +88,9 @@ def build(spec, model=None) -> Profile:
         p.weapon_torque = float(w.get("torque_Nm", 0.12))
     if rt in LIFTER_TYPES:
         lf = dict(get("lifter", {}))
+        movers = [g.name for g in (model.groups if model is not None else []) if g.pivot is not None and g.kind != "wheel"]
+        if movers and lf.get("group") not in movers:  # declared/default name names no moving group: take the mover
+            lf["group"] = max((g for g in model.groups if g.name in movers), key=lambda g: g.mass).name
         lf.setdefault("group", "flipper")
         lf.setdefault("up_rad", 1.2)
         lf.setdefault("down_rad", 0.0)
