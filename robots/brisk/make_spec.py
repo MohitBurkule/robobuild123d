@@ -14,6 +14,7 @@ ORANGE, GREY, LIME, BLACK, DARK, STEEL = "#e8872e", "#4d6f8f", "#b9e34a", "#2022
 SIDES = (("r", 1), ("l", -1))
 THREAD, LOOP_DEPTH = 0.2, 6.0
 SW_ESC = [[-4.5, -22.5, 11.5], [-5.5, -10.0, 11.5], [-11.0, -4.5, 8.0], [-12.5, 6.0, 7.0]]     # over the low fin bars, past the arm
+SERVO_LEAD = [[20.5, 11.0, 6.5], [20.5, 2.0, 8.0], [20.5, 0.9, 11.0], [20.5, 0.9, 18.5]]        # beside the plate's slot and up under the lid's front edge
 
 
 def r3(v):
@@ -158,7 +159,8 @@ def wires():
         {"id": "w_m_l", "from": "rx_esc.m2", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8,
          "via": [[-13.5, 2.0, 5.5], [-10.5, -5.5, 5.5]]},
         {"id": "w_m_r", "from": "rx_esc.m1", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8},
-        {"id": "w_servo", "from": "rx_esc.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 10, "connector": "3-pin servo plug"},
+        {"id": "w_servo", "from": "rx_esc.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 10, "connector": "3-pin servo plug",
+         "via": SERVO_LEAD},
     ]
 
 

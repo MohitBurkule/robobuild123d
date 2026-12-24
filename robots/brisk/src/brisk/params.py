@@ -7,7 +7,7 @@ import math
 
 FIT, RUN, SLIDE = 0.1, 0.4, 0.2         # touching, running and drop-in gaps
 WALL, FLOOR_T, WALL_OUT = 1.6, 1.3, 1.8
-BLEND_UP, BLEND, BLEND_SLACK, BLEND_MIN = 1.2, 1.08, 0.04, 0.35      # inside corners: upright, other, where nothing larger fits
+BLEND_UP, BLEND, BLEND_SLACK, BLEND_MIN = 1.15, 1.07, 0.06, 0.35      # inside corners: upright, other, where nothing larger fits
 ROOM = 0.4                             # gap of a square bought part to a rounded inside corner
 BIG = 80.0                              # past every face of the robot
 EPS = 0.01
@@ -21,7 +21,7 @@ PULLEY_X0 = 31.1                         # inner face of the belt pulley
 BELT_X = (PULLEY_X0 + WHEEL_X - WHEEL_W / 2) / 2
 MOTOR = "n10_2200rpm_6v"
 MOTOR_FACE, MOTOR_TAIL, SHAFT_END = 10.55, -10.55, 19.55      # along the motor's own axis
-MOTOR_HALF_Y, MOTOR_HALF_Z = 6.0, 5.0
+MOTOR_HALF_Y, MOTOR_SIDE, MOTOR_FRONT = 6.0, 0.25, 0.3
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0
 PIN_R = 1.0
 BELT_ID, BELT_CS, BELT_STRETCH = 26.0, 1.0, 1.02
@@ -98,9 +98,9 @@ KNUCKLES = ((8.5, 12.0), (-4.5, -1.0))
 KNUCKLE_R = 3.2
 NOTCH_Y = -9.4
 LID_SCREW = (27.4, -11.5)
-SIDE_SCREW = (-24.2, 22.4)               # y, z of the button screw high in the right wheel tray (photo)
-BOSS_HALF, BOSS_Z, BOSS_IN = 2.6, 16.5, 1.8       # lid screw boss and the lid's post on it: half length, bottom, material inboard
-SIDE_BOSS = (3.1, 3.5)                   # side screw boss: depth along the screw, material round it
+SIDE_SCREW = (-24.55, 22.4)               # y, z of the button screw high in the right wheel tray (photo)
+BOSS_HALF, BOSS_Z, BOSS_IN, POST_IN = 2.6, 16.5, 1.8, 2.3       # lid screw boss and the lid's post on it: half length, bottom, material inboard
+SIDE_WALL, SIDE_DEPTH = 1.65, 6.6                   # material round the side screw, depth of its boss from the bay wall
 SCOOP_R, SCOOP_IN, SCOOP_UP = 1.5, 0.6, 0.3      # groove in the bay's rim, clear of the blend round the lid's side boss
 TIER_COVE = 1.05                         # step round the lid's top edge
 HOLD_DOWN = (-17.5, -10.5)               # y range of the ribs under the lid that press on servo and battery
@@ -119,7 +119,7 @@ def under(y, gap=0.0):
 
 
 def motor_x():
-    return BAY_X - FIT - MOTOR_FACE
+    return BAY_X - MOTOR_FRONT - MOTOR_FACE
 
 
 def fin_x():

@@ -127,7 +127,8 @@ def blend(solid, r, runs):
 def soften(shape, tight=lambda p: False):
     """Round the inside edges, upright ones first. Edges where `tight(middle)` holds, or that refuse, get the small radius."""
     solid, small = one(shape), []
-    for r, pick in ((P.BLEND_UP, upright), (P.BLEND, lambda e: not upright(e))):
+    level = (P.BLEND, lambda e: not upright(e))
+    for r, pick in ((P.BLEND_UP, upright), level, level):         # twice: a blend next door can move an edge away from its old middle
         edges = [e for e in concave(solid) if pick(e)]
         small += [e @ 0.5 for e in edges if tight(e @ 0.5)]
         solid, refused = blend(solid, r, chains([e for e in edges if not tight(e @ 0.5)]))

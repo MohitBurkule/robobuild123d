@@ -288,7 +288,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    18.25,
+    18.05,
     -15.0,
     8.4
    ],
@@ -513,7 +513,7 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -18.25,
+    -18.05,
     -15.0,
     8.4
    ],
@@ -1104,10 +1104,10 @@
   },
   {
    "id": "lid_side_r",
-   "designation": "M2x5",
+   "designation": "M2x8",
    "at": [
     30.5,
-    -24.2,
+    -24.55,
     22.4
    ],
    "dir": [
@@ -1122,7 +1122,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1132,9 +1132,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.8,
     "tap_d": 1.6,
-    "thread_depth": 3.5
+    "thread_depth": 6.7
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1523,7 +1523,29 @@
    "awg": 28,
    "kind": "signal",
    "slack_mm": 10,
-   "connector": "3-pin servo plug"
+   "connector": "3-pin servo plug",
+   "via": [
+    [
+     20.5,
+     11.0,
+     6.5
+    ],
+    [
+     20.5,
+     2.0,
+     8.0
+    ],
+    [
+     20.5,
+     0.9,
+     11.0
+    ],
+    [
+     20.5,
+     0.9,
+     18.5
+    ]
+   ]
   }
  ],
  "teardown": [
@@ -1546,7 +1568,7 @@
    ],
    "path": [
     [
-     -12.6,
+     -12.399999999999997,
      0,
      0
     ],
@@ -1563,7 +1585,7 @@
    ],
    "path": [
     [
-     12.6,
+     12.399999999999997,
      0,
      0
     ],

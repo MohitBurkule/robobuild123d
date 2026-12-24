@@ -10,16 +10,10 @@ from .shapes import bar, blend, both, front, on_plate, one, plate_point, rod_x, 
 BIG = P.BIG
 BACK = P.REAR + P.WALL + P.ROOM          # lid parts that hang into the bay start here
 ROOF, SEAM = P.LID_TOP - P.LID_T, P.DECK_Z + P.FIT
-FALL = (ROOF - SEAM) / (P.LID_FLAT_Y - BACK)            # the underside runs down to the seam at the rear
 EAR_FOOT = 1.5                           # clevis ears spread this much over the deck
 RIB_T, RIB_IN = 1.6, 0.5                 # hold-down ribs: thickness, how far they run into the roof
 SERVO_RIBS, PACK_RIBS = (15.5, 20.5), (-12.0, -21.5)      # left faces
-LIP_W, LIP_H, SHIELD_H, EXIT_W, EXIT_Z = 1.0, 3.0, 10.4, 5.0, 0.8          # battery shelf
-
-
-def roof(y):
-    """Height of the lid's underside."""
-    return ROOF - FALL * max(P.LID_FLAT_Y - y, 0)
+LIP_W, LIP_H, SHIELD_H, EXIT_W, EXIT_Z = 1.0, 3.0, 11.0, 5.0, 0.8          # battery shelf
 
 
 def shell():
@@ -43,9 +37,8 @@ def ears():
 
 def hold_downs():
     """Side screw boss, and ribs that hold the servo and the battery down."""
-    depth, wall = P.SIDE_BOSS
     y, z = P.SIDE_SCREW
-    out = span(P.BAY_X - depth, P.BAY_X - P.ROOM, BACK, y + wall, z - P.BOSS_IN, roof(BACK) + RIB_IN)
+    out = span(P.BAY_X - P.SIDE_DEPTH, P.BAY_X - P.ROOM, BACK, y + P.SIDE_WALL, z - P.BOSS_IN, ROOF)
     servo_top, pack_top = P.C[1] + P.SERVO_WID / 2 + P.FIT, P.BATTERY_AT[2] + P.BATTERY_SIZE[2] / 2 + P.FIT
     for xs, low in ((SERVO_RIBS, servo_top), (PACK_RIBS, pack_top)):
         for x in xs:
@@ -56,13 +49,14 @@ def hold_downs():
 def posts():
     """The lid's top screws stand on the tub's bosses through these posts."""
     x, y = P.LID_SCREW
-    inner, outer, y1, top = x - P.BOSS_IN, P.BAY_X - P.ROOM, y + P.BOSS_HALF, ROOF + RIB_IN
-    right = span(inner, outer, P.SIDE_SCREW[0], y1, SEAM, top)                       # runs back into the side screw's boss
+    inner, outer, y1, top = x - P.POST_IN, P.BAY_X - P.ROOM, y + P.BOSS_HALF, ROOF + RIB_IN
+    right = span(inner, outer, BACK, y1, SEAM, top)                       # runs back into the side screw's boss
     return right + span(-inner, -outer, y - P.BOSS_HALF, y1, SEAM, top)
 
 
 def lid():
-    body = shell() + ears() + hold_downs() + posts()
+    top = [(BACK, 0), (P.LID_Y[1], 0), (P.LID_Y[1], ROOF + RIB_IN), (P.LID_FLAT_Y, ROOF + RIB_IN), (BACK, SEAM + RIB_IN)]
+    body = shell() + ears() + ((hold_downs() + posts()) & side(top, -P.LID_X, P.LID_X))
     body -= span(P.KNUCKLES[1][1], P.KNUCKLES[0][0], P.NOTCH_Y, BIG, 0, BIG)
     return one(drill(soften(body), "lid") - bores("lid", P.KNUCKLES[1][1]))
 

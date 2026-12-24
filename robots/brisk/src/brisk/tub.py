@@ -57,7 +57,7 @@ def servo_posts():
     fall = (P.A[1] - P.B[1]) / (P.B[0] - P.A[0])
     low = P.A[1] - (end - P.A[0]) * fall - P.LINK_R - LINK_GAP                       # under the link bar
     posts = span(x0, x1, Y0 - SINK, P.SERVO_Y - case, z0, TOP - POST_DROP[0]) + span(x0, x1, y1, end, z0, TOP - POST_DROP[1])
-    posts += span(x0, P.CRADLE_X + 1, P.SERVO_Y - case - P.WALL, P.REAR_Y - P.MOTOR_HALF_Y - P.SLIDE, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
+    posts += span(x0, P.CRADLE_X + 1, P.SERVO_Y - case - P.WALL, P.REAR_Y - P.MOTOR_HALF_Y - P.MOTOR_SIDE, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
     slot = span(ear0, ear1, P.SERVO_Y - ears, P.SERVO_Y + ears, P.C[1] - P.SERVO_WID / 2 - P.FIT, BIG)
     return posts, slot + span(0, P.LINK_X[1] + LIE_END, y1 - 1, BIG, low, BIG)
 
@@ -66,7 +66,7 @@ def cradles():
     """Low ribs fore and aft of each motor, clear along X so the shaft can be slid out through the wall."""
     ribs = []
     for s in (-1, 1):
-        y = P.REAR_Y + s * (P.MOTOR_HALF_Y + P.SLIDE + P.WALL / 2)
+        y = P.REAR_Y + s * (P.MOTOR_HALF_Y + P.MOTOR_SIDE + P.WALL / 2)
         ribs.append(span(P.CRADLE_X, P.BAY_X + SINK, y - P.WALL / 2, y + P.WALL / 2, P.GROUND, P.AXLE_Z + P.CRADLE_UP))
     return ribs[0] + ribs[1]
 
@@ -91,7 +91,8 @@ def lift_room():
     x, half = P.PLATE_SCREWS[0][0], P.RIB_HALF + LIE_GAP
     v0, v1 = P.RIB_V
     ribs = on_plate(x - half, x + half, v0 - LIE_GAP * 2, v1 + LIE_END, -t - P.RIB_DEPTH - LIE_GAP, 0)
-    return on_plate(-w - LIE_GAP, w + LIE_GAP, -BIG, P.PLATE_L + LIE_END, -t - LIE_GAP, BIG) + both(ribs)
+    rim = span(-BIG, BIG, P.FRONT - P.WALL_OUT, BIG, P.under(P.FRONT, LIE_GAP), BIG)                    # flat top on the front wall
+    return rim + on_plate(-w - LIE_GAP, w + LIE_GAP, -BIG, P.PLATE_L + LIE_END, -t - LIE_GAP, BIG) + both(ribs)
 
 
 def holes():
@@ -99,14 +100,14 @@ def holes():
     y, z, r = P.BIG_HOLE
     half = rod_x(P.SHAFT_R + SHAFT_GAP, P.BAY_X - 1, P.BODY_X + 1, P.REAR_Y, P.AXLE_Z)
     half += rod_x(P.PIN_R - PRESS, P.BAY_X - 1, P.OUT_X + 1, P.FRONT_Y, P.AXLE_Z)
-    return both(half + rod_x(r, P.TRAY_IN - 1, P.OUT_X + 1, y, z))
+    return both(half + rod_x(r, P.TRAY_IN - P.WALL_OUT, P.OUT_X + 1, y, z))
 
 
 def scoop():
     """Round-ended groove in the bay's rim where the lid's side boss blends into the lid."""
-    r, (depth, wall) = P.SCOOP_R, P.SIDE_BOSS
+    r, wall = P.SCOOP_R, P.SIDE_WALL
     x, y, z = P.BAY_X - P.SCOOP_IN, Y0 + P.SCOOP_IN, TOP + P.SCOOP_UP
-    x0, y1 = P.BAY_X - depth - r, P.SIDE_SCREW[0] + wall + r
+    x0, y1 = P.BAY_X - P.SIDE_DEPTH - r, P.SIDE_SCREW[0] + wall + r
     out = rod_x(r, x0, x, y, z) + bd.Pos(x, (y + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, y1 - y)
     for at in ((x0, y), (x, y), (x, y1)):
         out += bd.Pos(*at, z) * bd.Sphere(r)
@@ -121,7 +122,7 @@ def snug(p):
         return True
     if p.Z < P.FLOOR + P.ESC_RAIL_H + 1 and abs(p.Y - P.ESC_AT[1]) < P.ESC_SIZE[1] and abs(p.X) < P.ESC_SIZE[0]:
         return True
-    return abs(p.Y - P.REAR_Y) < P.MOTOR_HALF_Y + P.WALL and P.CRADLE_X - 1 < abs(p.X) < P.BODY_X and p.Z < P.AXLE_Z + 1
+    return abs(p.Y - P.REAR_Y) < P.MOTOR_HALF_Y + P.WALL and P.CRADLE_X - 1 < abs(p.X) < P.BODY_X and P.FLOOR + P.EPS < p.Z < P.AXLE_Z + 1
 
 
 def tub():
