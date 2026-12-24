@@ -133,14 +133,23 @@ def chains(edges):
     return groups
 
 
+def sound(p):
+    """True when p splits cleanly in two: some fillets come back "valid" yet spoil every later cut."""
+    half = box(-BIG, BIG, -BIG, BIG, p.center().Z, 2 * BIG)
+    above, under = p & half, p - half
+    if above is None or not under.is_valid:
+        return False
+    return abs(sum(s.volume for s in above.solids()) + under.volume - p.volume) < 1
+
+
 def fillet(p, edges, r):
-    """p with those edges rounded, or None when the kernel refuses."""
+    """p with those edges rounded, or None when the kernel refuses or returns a spoilt solid."""
     try:
         q = p.fillet(r, edges)
     except Exception:  # noqa: BLE001  OCC raises bare errors
         return None
     s = q.solids()
-    return s[0] if len(s) == 1 and s[0].is_valid else None
+    return s[0] if len(s) == 1 and s[0].is_valid and sound(s[0]) else None
 
 
 def round_chain(p, edges, r):

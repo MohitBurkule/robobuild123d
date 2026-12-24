@@ -25,7 +25,7 @@ CHEEK_LINE = ((-7.0, 1.6), (-10.0, 19.6), (-47.0, 38.6), (-60.0, 39.6), (-75.0, 
 FRONT_DROP = 0.83      # PHOTO: outward slope of the front facet (z per x)
 REAR_DROP = 0.45       # PHOTO: outward slope of the rear facet
 REAR_TOP = 40.0        # PHOTO: rear facet height at the inner edge
-COVER_SCREWS = ((22.6, -40.0), (22.6, -68.5))   # PHOTO: black button screws
+COVER_SCREWS = ((22.0, -39.5), (23.6, -68.5))   # PHOTO: black button screws
 
 # --- chassis (white)
 HALF_W = 30.4          # PHOTO: outer face of the white side walls
@@ -101,6 +101,7 @@ POST_R = 3.2
 M2_HEAD_D, M2_HEAD_K = 3.5, 1.3
 COVER_T = 1.4          # cover skin
 COVER_WALL = 1.2
+EDGE_T = 1.0                                    # skin's free edges end square, at least this thick
 MATE_GAP = 3.0                                  # RULE: faces further apart than this do not bear on each other
 
 REAR_AXLE_Z = REAR_D / 2
@@ -122,6 +123,7 @@ MOTOR_FACE = 7.9                                # CAT: gearbox face along its ax
 MOTOR_REAR = -15.9                              # CAT: end bell
 MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0           # CAT
 RIB_ABOVE = 3.0                                 # ribs reach this far over the motor axis
+PAD_H, PAD_R, PAD_RUN = 0.75, 2.9, 0.95         # low pad round the shaft that the gearbox bears on, sides under 45 degrees
 MOTOR_GAP = 0.9                                 # off the wall, clear of its rounded corner
 MOTOR_X = IN_X - MOTOR_GAP - MOTOR_FACE
 
@@ -146,16 +148,18 @@ SERVO_BASE = SERVO_X - SERVO_H / 2
 EAR_X = SERVO_X + EAR_Z
 SERVO_WALL_T = 2.6
 
-HORN_X0, HORN_T = SERVO_FACE + 0.2, 1.7
-HORN_R, HORN_L = 3.2, 7.0                      # moulded single-arm servo horn
-LEG_X0 = SERVO_FACE + 0.5                       # right leg, on the servo horn
-LEG_X1 = 16.2
+HORN_X0, HORN_T = SERVO_FACE + 0.2, 2.0
+HORN_R, HORN_L = 3.2, 6.0                       # aluminium servo arm with a tapped M2 hole
+LEG_X0 = HORN_X0 + HORN_T                       # right leg, screwed flat on the servo arm
+LEG_X1 = LEG_X0 + 2.0
 LEFT_LEG = (-15.7, -13.5)                       # left leg, on the pivot pin
 LEG_R = 5.0
 LEG_REAR_Y, LEG_FRONT_Y = -72.0, -59.0          # where the legs meet the arm skin
 ARM_HALF = SHOVEL_W / 2 - 0.3
 JOURNAL = (LEFT_LEG[1] + 0.3, SERVO_BASE - 0.3)
 PIN_D, PIN_HEAD_D, PIN_HEAD_T = 3.0, 6.0, 1.0
+SWING_R = 9.5                                   # arm underside clears the servo hood by turning inside this
+HOOD_GAP, HOOD_T = 0.4, 1.2
 RELIEF_X = 18.6                                 # cheek inner wall beside the pivot
 RELIEF_Y = -66.0
 
@@ -177,10 +181,14 @@ ROOF_D = ARM_T + RIB_H + RUN                    # roof under the arm's ribs
 ROOF_T = 1.4
 ROOF_REAR_Y = -49.0
 LIP_DROP = 0.9                                  # cheeks end in a flat strip this far under the sharp edge
-BOSS_BACK = 3.2                                 # front screw boss, behind its screw
+BOSS_BACK = 3.9                                 # front screw boss, behind its screw
 ROOF_LEVEL = 0.5
 SEAT_DROP = 3.0                                 # cover screw heads sit this far below the skin's low side
 SEAT_T = 2.0
+POST_IN = 2.7                                   # insert axis to the inner face of its block
+NOSE_Z = 6.5                                    # roof ends square here at the front
+RIM_R = 0.6                                     # PHOTO: worn hole mouths
+HORN_TIP_R = 1.9
 CHASSIS_FRONT_Y = -13.4
 FORK_REAR_Y = CHASSIS_FRONT_Y + 0.3             # fork ends butt on the front wall, which takes the push
 CHASSIS_NOSE_H, CHASSIS_FRONT_H = 6.0, 13.0     # under the arm, beside it
@@ -216,9 +224,10 @@ M2_TAP = 1.6
 SHALLOW = 38.0                                  # RULE: corners turning less than 45 degrees need no fillet
 R_UP, R_FLOOR = 1.25, 1.1                       # RULE: loaded printed inside corners r >= 1
 EAR_BOSS_L = 5.6                                # thread length for the servo's ear screws
+WAIST_ROOM_R = 5.2                              # round notch in the guard for the waist foot
 CSK_D = 4.4                                     # flush countersunk heads in the 2 mm feet
 PIN_ACCESS_R = PIN_HEAD_D / 2 + 0.3             # holes in line with the pivot: pin and horn screw go in through them
-COWL_Y, COWL_TOP = -85.7, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
+COWL_Y, COWL_TOP = -86.9, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
 FORK_SCREW_L = 16.0
 POD_RIM_R = 3.0                                 # PHOTO: soft top edge of the front shell
 BOSS_TIP_H = 4.2                                # cone over the waist boss, prints without support

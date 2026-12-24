@@ -136,20 +136,30 @@ def arm():
     root = box(P.LEFT_LEG[0], P.LEG_X1, P.LEG_REAR_Y, P.LEG_FRONT_Y, 0, BIG)         # thick band that joins legs and clamp screws
     root -= box(P.POST_R - P.CLAMP_SCREW_X, P.CLAMP_SCREW_X - P.POST_R, -BIG, BIG, 0, BIG)
     p = (p + (yz(top + rib[::-1], P.LEFT_LEG[0], P.LEG_X1) & root)) & keep
+    p -= rod_x(P.SWING_R, -BIG, BIG, P.PIVOT_Y, P.PIVOT_Z)
     p += _leg(P.LEG_X0, P.LEG_X1) + _leg(*P.LEFT_LEG)
     p = soft(p)
     for x, y in clamp_screws():
         p -= rod_z(P.INSERT_BORE / 2, 0, BIG, x, y)
-    p -= horn_shape(P.FIT) + rod_x(P.M2_CLEAR / 2, P.LEG_X0 - EPS, BIG, P.PIVOT_Y, P.PIVOT_Z)
+    p -= rod_x(P.M2_CLEAR / 2, P.LEG_X0 - EPS, BIG, P.PIVOT_Y, P.PIVOT_Z) + rod_x(P.M2_CLEAR / 2, P.LEG_X0 - EPS, BIG, *horn_tip())
     p -= rod_x(P.PIN_D / 2 + P.FIT, -BIG, 0, P.PIVOT_Y, P.PIVOT_Z)
     return one(p)
 
 
-def horn_shape(gap=0.0):
-    """Moulded servo horn, its arm pointing along the leg."""
-    a = math.atan2(arm_top(P.LEG_FRONT_Y) - P.PIVOT_Z, P.LEG_FRONT_Y - P.PIVOT_Y - P.LEG_R)
-    x0, x1 = (P.HORN_X0 - (EPS if gap else 0), P.HORN_X0 + P.HORN_T + gap)
-    r, tip = P.HORN_R + gap, P.HORN_R * 0.6 + gap
+def horn_angle():
+    return math.atan2(arm_top(P.LEG_FRONT_Y) - P.PIVOT_Z, P.LEG_FRONT_Y - P.PIVOT_Y - P.LEG_R)
+
+
+def horn_tip():
+    """(y, z) of the servo arm's tapped hole."""
+    return P.PIVOT_Y + P.HORN_L * math.cos(horn_angle()), P.PIVOT_Z + P.HORN_L * math.sin(horn_angle())
+
+
+def horn_shape():
+    """Servo arm, pointing along the leg."""
+    a = horn_angle()
+    x0, x1 = P.HORN_X0, P.HORN_X0 + P.HORN_T
+    r, tip = P.HORN_R, P.HORN_TIP_R
     bar = rod_x(r, x0, x1) + rod_x(tip, x0, x1, P.HORN_L)
     k = math.asin((r - tip) / P.HORN_L)
     pts = [(r * math.sin(k), r * math.cos(k)), (P.HORN_L + tip * math.sin(k), tip * math.cos(k))]
@@ -158,7 +168,7 @@ def horn_shape(gap=0.0):
 
 
 def horn():
-    return one(horn_shape() - rod_x(P.M2_CLEAR / 2, 0, BIG, P.PIVOT_Y, P.PIVOT_Z))
+    return one(horn_shape() - rod_x(P.M2_CLEAR / 2, 0, BIG, P.PIVOT_Y, P.PIVOT_Z) - rod_x(P.M2_TAP / 2, 0, BIG, *horn_tip()))
 
 
 def pivot_pin():
@@ -173,7 +183,10 @@ def bracket():
     p = box(-P.BRACKET_X, P.BRACKET_X, *P.BRACKET_Y, z0, z1)
     p += box(-P.BRIDGE_X, P.BRIDGE_X, P.BRACKET_Y[1] - EPS, P.BRIDGE_Y1, z0, z1)
     x1 = P.EAR_X
-    p += box(P.JOURNAL[0], P.LEG_X1, P.COWL_Y - P.TRAY_T, P.COWL_Y, z0, P.COWL_TOP)
+    hood = P.COWL_TOP + P.HOOD_GAP
+    p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.COWL_Y, z0, hood + P.HOOD_T)
+    p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, hood, hood + P.HOOD_T)
+    p += box(*P.JOURNAL, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, z0, hood + P.HOOD_T)
     p -= box(P.JOURNAL[1] + P.POST_R, x1 - P.EAR_BOSS_L - P.POST_R, P.COWL_Y + P.CORNER_GAP, P.SERVO_Y, 0, BIG)   # servo lead passes here
     sy = P.SERVO_Y
     reach = P.EAR_HOLE + P.POST_R
@@ -181,14 +194,14 @@ def bracket():
     top = P.PIVOT_Z + P.POST_R                     # open above: the servo drops in
     p += box(x1 - P.SERVO_WALL_T, x1, sy - reach, sy + reach, z0, top)
     for s in (1, -1):
-        ya, yb = sorted((sy + s * hy, sy + s * reach))
+        ya, yb = (sy + hy, sy + reach) if s > 0 else (P.COWL_Y - EPS, sy - hy)
         p += box(x1 - P.EAR_BOSS_L, x1, ya, yb, z0, P.PIVOT_Z + P.POST_R)
     j0, j1 = P.JOURNAL
     r = P.LEG_R
     y0, y1 = P.PIVOT_Y - 2 * r, P.PIVOT_Y + 2 * r
     p += yz([(y0, z0), (y1, z0), (y1, z1), (P.PIVOT_Y + r, P.PIVOT_Z), (P.PIVOT_Y + r / 2, P.PIVOT_Z + r),
              (P.PIVOT_Y - r / 2, P.PIVOT_Z + r), (P.PIVOT_Y - r, P.PIVOT_Z), (y0, z1)], j0, j1)
-    p -= box(-BIG, BIG, sy - hy, sy + hy, P.PIVOT_Z - hz, BIG) & box(P.EAR_X - P.EAR_BOSS_L - EPS, BIG, -BIG, BIG, 0, BIG)
+    p -= box(-BIG, BIG, sy - hy, sy + hy, P.PIVOT_Z - hz, hood) & box(P.EAR_X - P.EAR_BOSS_L - EPS, BIG, -BIG, BIG, 0, BIG)
     p = soft(p)
     for x, y in P.BRACKET_SCREWS:
         p -= rod_z(P.M2_CLEAR / 2, 0, BIG, x, y)
@@ -213,12 +226,26 @@ def _cheek(inset=0.0):
         floor = line[0][1]
     outline = line + [(rear, floor)]
     x0, x1 = (P.CHEEK_X0 + P.COVER_WALL, BIG) if inset else (P.CHEEK_X0, P.CHEEK_X1)
-    return yz(outline, x0, x1) & front_facet(inset) & rear_facet(inset)
+    p = yz(outline, x0, x1) & front_facet(inset) & rear_facet(inset)
+    if not inset:
+        return p
+    # near the free outer edge the skin's underside runs level, so the edge ends square and not in a feather
+    slope, top = P.CHEEK_LINE[1:3], P.REAR_TOP - (P.CHEEK_X1 - P.CHEEK_X0) * P.REAR_DROP - P.EDGE_T
+    top = min(top, ceiling())
+    down = (P.CHEEK_X1 - P.CHEEK_X0) * P.FRONT_DROP + P.EDGE_T
+    edge = [(y, height(slope, y) - down) for y in (0, slope[1][0])]
+    edge = [edge[0], crossing(*edge, (0, top), (1, top)), (rear, top)]
+    return p + yz([*edge, (rear, -BIG), (0, -BIG)], x0, x1)
 
 
 def block_room():
     """Space for the fork block under the cheek's front end."""
-    return box(P.CHEEK_X0 + P.COVER_WALL, BIG, -BIG, 0, -BIG, P.BLOCK_TOP + 2 * P.FIT)
+    top = P.BLOCK_TOP + 2 * P.FIT
+    slope = P.CHEEK_LINE[1:3]
+    # the skin runs out on this level cut: trim it where it is still EDGE_T high
+    trim = [(P.CHEEK_X0 + (height(slope, y) - top - P.EDGE_T) / P.FRONT_DROP, y) for y in (0, P.CHASSIS_FRONT_Y - P.POST_R * 4)]
+    beyond = bd.extrude(bd.Polygon(*trim, (BIG, trim[1][1]), (BIG, 0), align=None), amount=BIG)
+    return box(P.CHEEK_X0 + P.COVER_WALL, BIG, -BIG, 0, -BIG, top) + beyond
 
 
 def _roof():
@@ -234,7 +261,9 @@ def _roof():
     keep = box(-half, half, P.ROOF_REAR_Y, 0, P.CHEEK_LINE[0][1], BIG)
     rear = yz([(P.ROOF_REAR_Y, height(up, P.ROOF_REAR_Y)), (P.ROOF_REAR_Y, wall_foot()),
                (P.ROOF_REAR_Y + P.ROOF_T, wall_foot()), (P.ROOF_REAR_Y + P.ROOF_T, height(up, P.ROOF_REAR_Y + P.ROOF_T))], -half, half)
-    slab = yz(up + low[::-1], -half, half) & keep
+    (ya, za), (yb, zb) = P.CHEEK_LINE[:2]
+    keep &= below((0, ya, za), (0, zb - P.LIP_DROP - za, ya - yb))       # flush with the cheeks' front
+    slab = (yz(up + low[::-1], -half, half) & keep) - box(-P.CHEEK_X0, P.CHEEK_X0, -BIG, 0, 0, P.NOSE_Z)
     # solid between the slab's underside and the cheek skin, so there is no thin step beside the wall
     over = yz([*low, (low[-1][0], BIG), (low[0][0], BIG)], P.CHEEK_X0, P.CHEEK_X1)
     wide = (over & box(-BIG, BIG, P.ROOF_REAR_Y, 0, P.CHEEK_LINE[0][1], BIG) & _cheek()) - block_room()
@@ -262,8 +291,13 @@ def cover():
     for x, y in P.COVER_SCREWS:
         seat = cover_seat(x, y)
         rear = y == P.COVER_SCREWS[-1][1]                # this one runs into the rear wall
-        y0, y1 = (P.CHEEK_LINE[-1][0], P.RELIEF_Y + P.COVER_WALL) if rear else (y - P.BOSS_BACK, y + P.POST_R)
-        boss = box(P.CHEEK_X0 + P.COVER_WALL, P.IN_X - P.MATE_GAP, y0, y1, seat - P.SEAT_T, BIG)
+        y0, y1 = (P.CHEEK_LINE[-1][0], P.RELIEF_Y + P.COVER_WALL) if rear else (y - P.BOSS_BACK, 0)       # the front one runs forward until the skin meets it
+        boss = box(P.CHEEK_X0 + P.COVER_WALL, P.IN_X - P.MATE_GAP if rear else P.CHEEK_X1, y0, y1, seat - P.SEAT_T, BIG)
+        if not rear:                                     # its side leans out to the skin's free edge
+            (ya, za), (yb, zb) = P.CHEEK_LINE[1:3]
+            lean = math.tan(math.radians(P.SHALLOW))
+            foot = (P.CHEEK_X1, ya, za - (P.CHEEK_X1 - P.CHEEK_X0) * P.FRONT_DROP - P.EDGE_T)
+            boss &= below(foot, (lean, (zb - za) / (yb - ya), -1))
         p += boss & _cheek()
     p -= relief
     p = soft(both(p) + roof)
@@ -274,11 +308,19 @@ def cover():
 
 
 # --------------------------------------------------------------------------------------------------- chassis
+def under_rim():
+    """Space under the tub's rim: it follows the cheeks, level across the inner half of the wall so it has no feather."""
+    x = P.HALF_W - P.WALL / 2 - P.CHEEK_X0
+    (ya, _), (yb, _) = P.CHEEK_LINE[1:3]
+    ends = [(y, height(P.CHEEK_LINE[1:3], y) - x * P.FRONT_DROP) for y in (ya, 2 * yb)]
+    return front_facet() & rear_facet() & yz([*ends, (2 * yb, 0), (ya, 0)], 0, BIG)
+
+
 def _corbel(x0, y0, y1, top, lip=P.INSERT_L + 2.4):
     """Screw block on the side wall, 45 degrees underneath so it prints without support."""
     x1 = P.HALF_W - P.WALL / 2
     block = xz([(x0, top), (x1, top), (x1, top - lip - (x1 - x0)), (x0, top - lip)], y0, y1)
-    return block & front_facet() & rear_facet()
+    return block & under_rim()
 
 
 def _tray(size, y, h):
@@ -313,11 +355,12 @@ def round_front(foot):
 def chassis():
     y0, y1, w = P.REAR_Y, P.CHASSIS_FRONT_Y, P.WALL
     z0, zf = P.BELLY_Z, P.FLOOR_Z
-    side = box(P.IN_X, P.HALF_W, y0, y1, z0, BIG) & front_facet() & rear_facet()
+    side = box(P.IN_X, P.HALF_W, y0, y1, z0, BIG) & under_rim()
     side -= box(0, BIG, -BIG, P.COVER_SCREWS[-1][1] - P.POST_R, P.REAR_H, BIG)          # low here: the pivot pin goes in from the side
     half = side + box(0, P.HALF_W, y0, y1, z0, zf)
+    half += bd.Pos(P.IN_X - P.PAD_H, P.REAR_AXLE_Y, P.REAR_AXLE_Z) * bd.Rot(0, 90, 0) * bd.Cone(P.PAD_R, P.PAD_R + P.PAD_RUN, P.PAD_H, align=(C, C, LO))
     half += box(0, P.HALF_W, y0, y0 + w, z0, P.REAR_H)
-    half += box(0, P.HALF_W, y1 - w, y1, z0, P.CHASSIS_NOSE_H) + (box(P.BLOCK_X[0], P.HALF_W, y1 - w, y1, z0, P.CHASSIS_FRONT_H) & front_facet())
+    half += box(0, P.HALF_W, y1 - w, y1, z0, P.CHASSIS_NOSE_H) + (box(P.BLOCK_X[0], P.HALF_W, y1 - w, y1, z0, P.CHASSIS_FRONT_H) & under_rim())
     fx0, fx1 = P.BLOCK_FOOT_X
     foot = box(fx0, fx1, P.FOOT_TYRE_Y, P.BLOCK_FOOT_Y1, z0, P.TONGUE_TOP)
     root = box(P.BLOCK_X[0], P.FOOT_ROOT_X, y1 - EPS, P.FOOT_ROOT_Y, z0, P.TONGUE_TOP)
@@ -328,14 +371,14 @@ def chassis():
     half += _drive_bay()
     for x, y in P.COVER_SCREWS:
         top = post_top(x, y)
-        half += _corbel(x - P.POST_R, y - P.POST_R, y + P.POST_R, top)
+        half += _corbel(x - P.POST_IN, y - P.POST_R, y + P.POST_R, top)
         rise = P.POST_R * math.tan(math.radians(P.SHALLOW))
         half -= yz([(y + 2 * P.POST_R, top), (y - P.POST_R, top), (y - 2 * P.POST_R, top + rise), (y - 2 * P.POST_R, BIG), (y + 2 * P.POST_R, BIG)],
                    x - P.POST_R - EPS, BIG)      # wall top comes down to the seat on a slope
     sx, sy = P.BRACKET_SCREWS[0]
     half += _corbel(sx - P.POST_R, P.REAR_AXLE_Y + P.MOTOR_HALF_Y + P.FIT, sy + P.POST_R, P.DECK_Z)     # its rear face is the motor's front rib
     fx, fz = P.FRONT_AXLE_Y, P.FRONT_AXLE_Z
-    half += box(P.AXLE_BOSS_X, P.IN_X + EPS, fx - P.AXLE_BOSS_R, y1 - w / 2, z0, P.CHASSIS_FRONT_H) & front_facet()
+    half += box(P.AXLE_BOSS_X, P.IN_X + EPS, fx - P.AXLE_BOSS_R, y1 - w / 2, z0, P.CHASSIS_FRONT_H) & under_rim()
     p = both(half)
     for x, y in P.BRACKET_SCREWS[2:]:
         p += rod_z(P.POST_R, z0, P.DECK_Z, x, y)
@@ -344,7 +387,7 @@ def chassis():
     p += _corbel(P.IN_X - P.WALL, sw_y - sl, sw_y + sl, sw_z + sh, 2 * sh)
     p += _tray(P.BATTERY_SIZE, P.BATTERY_Y, P.TRAY_H) + _tray(P.ESC_SIZE, P.ESC_Y, P.TRAY_H)
     shaft_r = P.SHAFT_D / 2 + P.SHAFT_ROOM
-    slot = box(P.IN_X - EPS, P.HALF_W + EPS, P.REAR_AXLE_Y - shaft_r, P.REAR_AXLE_Y + shaft_r, P.REAR_AXLE_Z - shaft_r, P.REAR_H + EPS)
+    slot = box(P.IN_X - P.MOTOR_GAP, P.HALF_W + EPS, P.REAR_AXLE_Y - shaft_r, P.REAR_AXLE_Y + shaft_r, P.REAR_AXLE_Z - shaft_r, P.REAR_H + EPS)
     slot = slot.fillet(shaft_r - P.PRESS, slot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])
     p = soft(cut(one(p), slot, mirror_x(slot)))
     tools = [rod_x(P.AXLE_INSERT_BORE / 2, 0, BIG, fx, fz)]
@@ -367,6 +410,13 @@ def _plan(edge, x_in, y0, y1):
     corners = [(b.X, b.Y), (b.X, y1), (x_in, y1), (x_in, y0), (a.X, y0), (a.X, a.Y)]
     corners = [q for i, q in enumerate(corners) if not i or math.dist(q, corners[i - 1]) > 1e-6]
     return bd.make_face([edge, *bd.Polyline(*corners).edges()])
+
+
+def round_rim(p, at, r):
+    """Hole mouth on a curved skin, its feather edge rounded off."""
+    mouth = [e for e in p.edges() if e.geom_type != bd.GeomType.CIRCLE and e.geom_type != bd.GeomType.LINE
+             and math.dist(tuple(e.position_at(0.5)), at) < 1.6 * r and math.dist(tuple(e.position_at(0)), at) < 1.6 * r]
+    return fillet(p, mouth, P.RIM_R) or p
 
 
 def pod():
@@ -397,9 +447,9 @@ def pod():
     wx, wy = P.WAIST_SCREW
     top = P.TONGUE_TOP + P.WAIST_BOSS_H
     boss = rod_z(P.POST_R, P.TONGUE_TOP, top, wx, wy) + bd.Pos(wx, wy, top) * bd.Cone(P.POST_R, P.POST_R / 4, P.BOSS_TIP_H, align=(C, C, LO))
-    p = p - box(0, wx + P.POST_R + P.RUN, wy - P.POST_R - P.FIT, wy + P.POST_R + P.FIT, 0, P.TONGUE_TOP) + boss
+    p = p - rod_z(P.WAIST_ROOM_R, 0, P.TONGUE_TOP, wx, wy) + boss
     fx0, fx1 = P.BLOCK_FOOT_X
-    p -= box(fx0 - P.FIT, fx1 + P.FIT, P.CHASSIS_FRONT_Y - P.WALL, P.BLOCK_FOOT_Y1 + P.FIT, 0, P.TONGUE_TOP)
+    p -= box(P.FORK_X, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.BLOCK_FOOT_Y1 + P.FIT, 0, P.TONGUE_TOP)
     p -= box(0, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.FOOT_ROOT_Y + P.CORNER_GAP, 0, P.TONGUE_TOP)
     p = soft(p)
     t = P.FORK_T / 2 + P.PRESS
@@ -411,8 +461,8 @@ def pod():
     ay, az = P.FRONT_AXLE_Y, P.FRONT_AXLE_Z
     p -= rod_x(P.M2_CLEAR / 2, P.SHELL_X - EPS, BIG, ay, az) + bd.Pos(P.AXLE_HEAD_X, ay, az) * bd.Rot(0, 90, 0) * counterbore(P.HOLE_D / 2, BIG)
     a = math.radians(P.HOLE2_DEG)
-    p -= bd.Plane(origin=P.HOLE2_AT, z_dir=(math.cos(a), math.sin(a), 0)) * bd.Pos(0, 0, -P.HOLE2_DEPTH) * counterbore(P.HOLE2_R, BIG)
-    return one(p)
+    q = p - bd.Plane(origin=P.HOLE2_AT, z_dir=(math.cos(a), math.sin(a), 0)) * bd.Pos(0, 0, -P.HOLE2_DEPTH) * counterbore(P.HOLE2_R, BIG)
+    return round_rim(one(q), P.HOLE2_AT, P.HOLE2_R)
 
 
 def fork():
