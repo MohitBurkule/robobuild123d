@@ -45,8 +45,8 @@ def motor_pose(left):
 
 
 def servo_pose():
-    # Servo lying on its side (+Z output along +Y/forward, body tucked under top_panel)
-    return bd.Pos(SERVO_X, SERVO_Y, SERVO_Z) * bd.Rot(90, 0, 0)
+    # Servo lying on its side, output pointing forward at the bulkhead
+    return bd.Pos(SERVO_X, SERVO_Y, SERVO_Z) * bd.Rot(-90, 0, 0)
 
 
 def switch_pose():
@@ -132,7 +132,7 @@ def tub():
     body = body + sw_tray - sw_cut
     # Lead slot beside the switch: its solder tabs face down onto the tray, so the leads drop into this slot
     # and leave sideways into the tub interior
-    sw_lead = bd.Pos(SWITCH_X + 3.4, SWITCH_Y - 1.25, SWITCH_Z - 7.15) * bd.Box(3.6, 7.5, 3.2)
+    sw_lead = bd.Pos(SWITCH_X + SW_LEAD_DX, SWITCH_Y - SW_LEAD_DY, SWITCH_Z - SW_LEAD_DZ) * bd.Box(SW_LEAD_W, SW_LEAD_L, SW_LEAD_H)
     body = body - sw_lead
 
     # Front corner wing hinge clevises (top & bottom ears bridged to tub front wall)
@@ -150,6 +150,16 @@ def tub():
     for s in (-1, 1):
         skid = bd.Pos(s * SKID_X, SKID_Y, TUB_Z0 - SKID_H / 2) * bd.Box(SKID_W, SKID_L, SKID_H)
         body = body + skid
+
+    # Wedge hinge lugs on the bulkhead, and the window its tail passes through
+    for lx in (-LUG_OUT_X, 0, LUG_OUT_X):
+        lug = x_cyl(HINGE_R, LUG_W) + bd.Pos(0, -(HINGE_R + HINGE_GAP + EPS) / 2, 0) * bd.Box(LUG_W, HINGE_R + HINGE_GAP + EPS, 2 * HINGE_R)
+        body = body + bd.Pos(lx, WEDGE_Y0, WEDGE_Z0) * lug
+    body = body - bd.Pos(0, WEDGE_Y0, WEDGE_Z0) * x_cyl(HINGE_PIN_D / 2 - CLEAR / 4, HINGE_PIN_L + 2 * EPS)
+    win_z0 = TUB_Z0 + WALL
+    win_z1 = WEDGE_Z0 + TAIL_TOP + TAIL_WIN_GAP
+    body = body - bd.Pos(TAIL_X, BODY_Y1 - WALL, (win_z0 + win_z1) / 2) * \
+        bd.Box(TAIL_W + 2 * TAIL_WIN_GAP, 2 * WALL + 2 * EPS, win_z1 - win_z0)
 
     # Nose stud bore on front bulkhead
     body = body - bd.Pos(0, BODY_Y1 - WALL, NOSE_PIN_Z) * bd.Cylinder(NOSE_PIN_D / 2 - CLEAR / 4, PAD_FRONT_H, rotation=(90, 0, 0))
@@ -255,7 +265,19 @@ def wedge():
     for s in (-1, 1):
         plate = plate + bd.Pos(s * (WEDGE_WIN_X + WEDGE_BOSS_D / 2), cb_y, 0) * x_cyl(WEDGE_BOSS_D / 2, WEDGE_BOSS_D)
     plate = plate - bd.Pos(0, cb_y, 0) * x_cyl(CROSSBAR_D / 2 + 0.1, 2 * WEDGE_WIN_X + 4.0)
-    return plate
+    # Knuckles round the hinge pin, a gap for the middle lug, and the tail the servo horn presses on
+    plate = plate + x_cyl(HINGE_R, WEDGE_W0)
+    reach = HINGE_R + LUG_GAP
+    plate = plate - bd.Box(LUG_W + 2 * LUG_GAP, 2 * reach, 2 * reach)
+    tail_l = WEDGE_Y0 - TAIL_END_Y
+    tail = bd.Pos(TAIL_X, -tail_l / 2, TAIL_TOP - TAIL_T / 2) * bd.Box(TAIL_W, tail_l, TAIL_T)
+    plate = plate + bd.Rot(-WEDGE_REST_DEG, 0, 0) * tail
+    return plate - x_cyl(HINGE_PIN_D / 2 + BORE_FIT, WEDGE_W0 + 2 * EPS)
+
+
+def wedge_pin():
+    """2 mm steel pin the wedge turns on, pressed into the three bulkhead lugs."""
+    return x_cyl(HINGE_PIN_D / 2, HINGE_PIN_L)
 
 
 def crossbar():
@@ -304,10 +326,13 @@ def hinge_pin():
 
 
 def horn():
-    """White printed servo horn extending forward into open front-left bay."""
-    hub = bd.Cylinder(3.5, HORN_T)
-    arm = bd.Pos(0, HORN_LEN / 2, 0) * bd.Box(HORN_W, HORN_LEN, HORN_T)
-    return hub + arm
+    """White printed servo horn: hub on the output (axis Y), arm along -X, round tip that presses the wedge's tail."""
+    def disc(r, t):
+        return bd.Cylinder(r, t, rotation=(90, 0, 0))
+    arm_y = HORN_HUB_L - HORN_T / 2
+    hub = bd.Pos(0, HORN_HUB_L / 2, 0) * disc(HORN_HUB_R, HORN_HUB_L)
+    arm = bd.Pos(-HORN_LEN / 2, arm_y, 0) * bd.Box(HORN_LEN, HORN_T, HORN_W)
+    return hub + arm + bd.Pos(-HORN_LEN, arm_y, 0) * disc(HORN_TIP_R, HORN_T)
 
 
 def nose_pin():
@@ -326,8 +351,11 @@ def _wheel_base():
         notch = bd.Pos(0, ny, nz) * bd.Rot(math.degrees(a), 0, 0) * bd.Box(WHEEL_W + 2 * EPS, 2 * WHEEL_NOTCH_D, WHEEL_NOTCH_W)
         w = w - notch
     # D-bore matching the N10 3 mm D-shaft (flat 0.5 mm deep): the flat carries drive torque
-    bore = x_cyl(MOTOR_SHAFT["dia"] / 2 + 0.1, WHEEL_W + 2 * EPS) & \
-        bd.Pos(0, 0, 1.0 - 1.5) * bd.Box(WHEEL_W + 2 * EPS, 3.6, 3.0)
+    shaft_r = MOTOR_SHAFT["dia"] / 2
+    bore_r = shaft_r + BORE_FIT
+    top = shaft_r - D_FLAT
+    bore = x_cyl(bore_r, WHEEL_W + 2 * EPS) & \
+        bd.Pos(0, 0, top - bore_r) * bd.Box(WHEEL_W + 2 * EPS, 2 * bore_r + EPS, 2 * bore_r)
     return w - bore
 
 
