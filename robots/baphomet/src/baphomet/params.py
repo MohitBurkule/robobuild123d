@@ -151,6 +151,11 @@ RING_WINDOWS = ((0, 15.6), (90, 15.6), (180, 66.0), (270, 66.0))        # (middl
 #                                                         the narrow pair leaves metal on the waist side and so balances the ring
 RING_WINDOW_FILLET = 0.9
 
+# black paint on the flat sides of the rings, as in all three photos; the rim is worn bright
+PAINT_T = 0.1
+PAINT_RIM = 0.6            # bare edge along the ring's outline, measured towards the axis
+PAINT_R0 = DRUM_R + 2 * GAP     # starts clear of the drum and the cup, so the clamped faces stay bare
+
 # ---- arms: flat-printed side plates (y, z), screwed on the pillars
 ARM_Y0 = TUB_SIDE_Y1 + GAP
 ARM_OUTLINE = ((ARM_Y0, FLOOR_Z), (ARM_Y0, TUB_TOP), (36.1, 32.6), (44.7, 39.0), (50.8, 46.6), (54.4, 51.6), (57.2, 51.6), (59.6, 47.5),

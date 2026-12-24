@@ -525,6 +525,126 @@
    "parent": "ring_r"
   },
   {
+   "id": "paint_rr",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#1c1d20",
+   "label": "black paint on the ring's flat side towards the motor, worn off along the rim",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baphomet.py",
+    "params": {
+     "part": "paint_rr"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "ring_r",
+   "retained": "adhesive",
+   "solids": 2,
+   "solids_reason": "two patches of paint: the tooth and the lobe opposite it; the waist between them is level with the drum",
+   "parent": "ring_r"
+  },
+  {
+   "id": "paint_rl",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#1c1d20",
+   "label": "black paint on the ring's flat side towards the left arm, worn off along the rim",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baphomet.py",
+    "params": {
+     "part": "paint_rl"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "ring_r",
+   "retained": "adhesive",
+   "solids": 2,
+   "solids_reason": "two patches of paint: the tooth and the lobe opposite it; the waist between them is level with the drum",
+   "parent": "ring_r"
+  },
+  {
+   "id": "paint_lr",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#1c1d20",
+   "label": "black paint on the ring's flat side towards the motor, worn off along the rim",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baphomet.py",
+    "params": {
+     "part": "paint_lr"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "ring_r",
+   "retained": "adhesive",
+   "solids": 2,
+   "solids_reason": "two patches of paint: the tooth and the lobe opposite it; the waist between them is level with the drum",
+   "parent": "ring_r"
+  },
+  {
+   "id": "paint_ll",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#1c1d20",
+   "label": "black paint on the ring's flat side towards the left arm, worn off along the rim",
+   "shape": {
+    "type": "model",
+    "file": "src/build_baphomet.py",
+    "params": {
+     "part": "paint_ll"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "ring_r",
+   "retained": "adhesive",
+   "solids": 2,
+   "solids_reason": "two patches of paint: the tooth and the lobe opposite it; the waist between them is level with the drum",
+   "parent": "ring_r"
+  },
+  {
    "id": "drum",
    "kind": "other",
    "material": "asa",
@@ -656,7 +776,7 @@
     0.0
    ],
    "rotates_with": "fixed",
-   "color": "#d3d6d8",
+   "color": "#26272b",
    "exposed": true,
    "exposed_reason": "replica: the real Baphomet's weapon motor sits open between the arms (reference/baphomet.aws77.webp)"
   },
@@ -2715,6 +2835,30 @@
    "b": "arm_l",
    "method": "screw",
    "reason": "two M2 screws with nuts clamp the spike's root flat on the arm's inner face"
+  },
+  {
+   "a": "paint_rr",
+   "b": "ring_r",
+   "method": "tape",
+   "reason": "thin paint film on the titanium; decoration, carries no load"
+  },
+  {
+   "a": "paint_rl",
+   "b": "ring_r",
+   "method": "tape",
+   "reason": "thin paint film on the titanium; decoration, carries no load"
+  },
+  {
+   "a": "paint_lr",
+   "b": "ring_l",
+   "method": "tape",
+   "reason": "thin paint film on the titanium; decoration, carries no load"
+  },
+  {
+   "a": "paint_ll",
+   "b": "ring_l",
+   "method": "tape",
+   "reason": "thin paint film on the titanium; decoration, carries no load"
   },
   {
    "a": "ring_r",

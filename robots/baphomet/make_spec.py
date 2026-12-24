@@ -10,6 +10,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 
 from baphomet import params as P  # noqa: E402
+from baphomet.parts import PATCHES  # noqa: E402
 from baphomet.screws import INSERT_HOST, SIDES, table  # noqa: E402
 from robot.specgen import buyer, connector, maker, revolute, rounded, tidy, write_spec  # noqa: E402
 
@@ -56,11 +57,17 @@ made("ring_r", "weapon", "titanium", "waterjet", SILVER, "one-tooth ring cut fro
      at=rounded(AXLE), rotates_with="ring_r", joint=spin("ring_r", AXLE),
      weapon=WEAPON)
 made("ring_l", "weapon", "titanium", "waterjet", SILVER, "second one-tooth ring, same cut part", hardened=True, weapon=WEAPON, **ROTOR)
+for ring in ("r", "l"):
+    for side, face in (("r", "motor"), ("l", "left arm")):
+        id = f"paint_{ring}{side}"
+        made(id, "other", "tape", "laser", BLACK, f"black paint on the ring's flat side towards the {face}, worn off along the rim", retained="adhesive",
+             solids=PATCHES[id], solids_reason="two patches of paint: the tooth and the lobe opposite it; the waist between them is level with the drum", **ROTOR)
+        connect(id, f"ring_{ring}", "tape", "thin paint film on the titanium; decoration, carries no load")
 made("drum", "other", "asa", "fdm", BLACK, "black drum body between the rings: shell, four ribbed tubes round the tie screws", print_orientation="-x", solid_fraction=1.0, **ROTOR)
 made("cup", "other", "asa", "fdm", BLACK, "black end cup that carries the drum's outline up to the left arm", print_orientation="-x", solid_fraction=1.0, **ROTOR)
 made("axle", "shaft", "titanium", "turned", STEEL, "turned axle: 4 mm journal, flange under the four tie screw heads, 3 mm core through drum and rings, 2 mm end that replaces the motor's own shaft", secondary_ops=["drilled"], shaft_of="wmotor_stator", **ROTOR)
 made("bearing", "bearing", "steel", "cots", STEEL, "MF84 flanged ball bearing in the left arm", stock="MF84 4 x 8 x 3, 9.2 flange", designation="MF84")
-cots("wmotor_stator", "weapon_motor", "dys_be1806_2300kv__fixed", (P.WMOTOR_X, *AXLE[1:]), (-P.WMOTOR_TURN, 180, 0), color=SILVER, exposed=True, exposed_reason=SEEN)
+cots("wmotor_stator", "weapon_motor", "dys_be1806_2300kv__fixed", (P.WMOTOR_X, *AXLE[1:]), (-P.WMOTOR_TURN, 180, 0), color=SOOT, exposed=True, exposed_reason=SEEN)
 cots("wmotor_bell", "other", "dys_be1806_2300kv__bell", (P.WMOTOR_X, 0, 0), (0, 180, 0), color=SILVER, role="rotor", exposed=True, exposed_reason=SEEN, **{**ROTOR})
 connect("ring_r", "wmotor_bell", "screw", "four M2 tie screws clamp ring, drum, ring, cup and axle flange on the bell's end face")
 connect("ring_l", "drum", "screw", "same four tie screws run through both rings, the drum body between them takes the clamp load")
