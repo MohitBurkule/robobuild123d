@@ -145,7 +145,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
       else { out.weaponAct = `${P}${g.name}_a`; out.weaponJoint = jn; out.weaponGroup = g.name; out.weaponI = wI; }
       return;
     }
-    const lim = isLift(g.name) ? ` limited="true" range="${Math.min(doc.lifter.down_rad, doc.lifter.up_rad) - 0.05} ${Math.max(doc.lifter.down_rad, doc.lifter.up_rad) + 0.05}"` : '';
+    const lim = isLift(g.name) ?  /* range in degrees: MJCF default angle unit */ ` limited="true" range="${fv1((Math.min(doc.lifter.down_rad, doc.lifter.up_rad) - 0.05) * 180 / Math.PI)} ${fv1((Math.max(doc.lifter.down_rad, doc.lifter.up_rad) + 0.05) * 180 / Math.PI)}"` : '';
     kids += `<body name="${P}${g.name}">${inert(g)}<joint name="${jn}" type="hinge" pos="${fv(g.pivot)}" axis="${fv(g.axis)}" damping="1e-5" armature="${ARMATURE}"${lim}/>${geomsOf(g, gi)}</body>`;
     if (isLift(g.name)) { acts += `<position name="${P}${g.name}_a" joint="${jn}" kp="${fv1(doc.lifter.torque_Nm / 0.1)}" kv="${fv1(doc.lifter.torque_Nm / (doc.lifter.speed_rad_s || 10))}" forcelimited="true" forcerange="-${doc.lifter.torque_Nm} ${doc.lifter.torque_Nm}"/>`; out.liftAct = out.liftAct || `${P}${g.name}_a`; out.liftJoint = out.liftJoint || jn; out.liftActs.push(`${P}${g.name}_a`); }
     else if (g.kind === 'wheel') {
