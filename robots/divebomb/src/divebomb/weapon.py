@@ -19,7 +19,10 @@ def _contact_deg():
 
 def build_arm():
     hy, hz, py, pz = P.HEAD_Y, P.HEAD_Z, P.PIVOT_Y, P.PIVOT_Z
-    arm = slab_x(P.ARM_OUTLINE, P.ARM_X0, P.ARM_X1, fillet=P.ARM_EDGE_R)
+    plain = [i for i in range(len(P.ARM_OUTLINE)) if i not in P.ARM_BENDS]
+    arm = slab_x(P.ARM_OUTLINE, P.ARM_X0, P.ARM_X1, fillet=P.ARM_EDGE_R, only=plain)
+    bends = [P.ARM_OUTLINE[i] for i in P.ARM_BENDS]
+    arm = bd.fillet(arm.edges().filter_by(lambda e: min(math.dist((e.center().Y, e.center().Z), b) for b in bends) < P.RUN), P.ARM_BEND_R)
     arm = arm + rod_x(P.HEAD_R, P.ARM_X0, P.ARM_X1, hy, hz) + rod_x(P.ARM_SECTOR_ROOT_R, P.ARM_X0, P.ARM_GEAR_X1, py, pz)
     # lightening slot in the neck, open on the outside face (the leads are taped over it)
     arm = arm - span((P.ARM_X0 - 1, P.ARM_X1 - P.WALL), *P.ARM_SLOT)
