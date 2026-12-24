@@ -15,10 +15,14 @@ The servo turns the arm 112 degrees, from parked behind the robot to in front of
 
 - The upper front screw of each side plate sits 5 mm further forward and 3 mm lower, so the battery can be lifted out.
 - The strip and switch screws sit about 2 mm further forward, for the same reason.
+- The bumper and fork mount screws are moved 1 to 2 mm from the photo, and the lower screw of each flared arm about 5 mm up and inward, to keep solid plastic round each one.
 - Two clamp screws in the saw, as in the photo. The saw is modelled as a plain 1 mm steel disc.
 - The flared arms have a tongue in a slot of the tub, so that bending does not hang on their two screws alone.
 
 **Service order.** Strip and deck up, cover up, servo with the whole saw arm up, battery and boards up; back off to the rear, then each gearmotor
 with its wheel to the rear.
 
-**Known weak points.** Several masses are catalog estimates and the total sits close to the 150 g limit.
+**Known weak points.** Several masses are catalog estimates and the total sits close to the 150 g limit. The fork mounts are printed
+nylon, declared from the photo; a 300 N hit on the fork tips is far above what nylon carries there, so expect them to be the first part to
+break. The check reports this as a warning, not a blocker, because the real robot is built this way. The estimated peak current is above
+the battery's rating. The switch direction (lever to the robot's right is on) is a guess.

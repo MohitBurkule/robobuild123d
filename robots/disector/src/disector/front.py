@@ -77,7 +77,7 @@ def build_fin(side):
     (x0, y0), (x1, y1) = P.FIN_ROOT, P.FIN_TIP
     d = bd.Vector(x1 - x0, y1 - y0, 0)
     out = bd.Vector(d.Y, -d.X, 0).normalized() * P.FIN_T
-    side_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x0, y0, P.Z_BELLY), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP),
+    side_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x0, y0, P.FIN_ROOT_Z0), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP),
                                               bd.Vector(x0, y0, P.FIN_TOP_ROOT)], close=True))
     strip = bd.Solid.extrude(side_face, out)
     strip = strip - slab_n([(-P.FAR, -P.FAR), (P.FAR, -P.FAR), (P.FAR, P.FAR), (-P.FAR, P.FAR)], -P.FAR, 0)

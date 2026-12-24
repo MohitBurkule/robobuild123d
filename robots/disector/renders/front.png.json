@@ -1,0 +1,190 @@
+{
+ "spec": "/home/user/robobuild123d/robots/disector/spec.json",
+ "rendered_at": 1798083781.200031,
+ "bodies": [
+  "tub",
+  "back",
+  "deck",
+  "cover",
+  "strip",
+  "switch_plate",
+  "sheet",
+  "eyes",
+  "iris_l",
+  "iris_r",
+  "arm",
+  "pivot_pin",
+  "wm_stator",
+  "saw",
+  "wm_bell",
+  "clamp",
+  "saw_lock",
+  "servo",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "plate_l",
+  "guard_l",
+  "mount_l",
+  "fork_l",
+  "fin_l",
+  "motor_l",
+  "wheel_l",
+  "plate_r",
+  "guard_r",
+  "mount_r",
+  "fork_r",
+  "fin_r",
+  "motor_r",
+  "wheel_r",
+  "f_strip_l1",
+  "f_strip_l2",
+  "f_switch_l",
+  "f_strip_r1",
+  "f_strip_r2",
+  "f_switch_r",
+  "f_cover_1",
+  "f_cover_2",
+  "f_back_l",
+  "f_back_r",
+  "f_backlow_1",
+  "f_backlow_2",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_stator_4",
+  "f_saw_1",
+  "f_saw_2",
+  "f_sheet_l1",
+  "f_sheet_l2",
+  "f_sheet_l3",
+  "f_sheet_l4",
+  "f_mount_l1",
+  "f_mount_l2",
+  "f_mount_l3",
+  "f_fin_l1",
+  "f_fin_l2",
+  "f_hinge_l",
+  "f_plate_l1",
+  "f_plate_l2",
+  "f_plate_l3",
+  "f_guard_l1",
+  "f_guard_l2",
+  "f_guard_l3",
+  "f_sheet_r1",
+  "f_sheet_r2",
+  "f_sheet_r3",
+  "f_sheet_r4",
+  "f_mount_r1",
+  "f_mount_r2",
+  "f_mount_r3",
+  "f_fin_r1",
+  "f_fin_r2",
+  "f_hinge_r",
+  "f_plate_r1",
+  "f_plate_r2",
+  "f_plate_r3",
+  "f_guard_r1",
+  "f_guard_r2",
+  "f_guard_r3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    32.6,
+    -9.6,
+    22.85
+   ],
+   "to": [
+    -24.0,
+    -3.4,
+    24.25
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -21.0,
+    -3.4,
+    24.25
+   ],
+   "to": [
+    -10.4,
+    -5.75,
+    10.3
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -21.0,
+    -3.4,
+    24.25
+   ],
+   "to": [
+    -32.8,
+    -12.6,
+    5.0
+   ]
+  },
+  "w_ml": {
+   "from": [
+    -10.4,
+    -5.75,
+    18.3
+   ],
+   "to": [
+    -10.85,
+    -27.2,
+    10.0
+   ]
+  },
+  "w_mr": {
+   "from": [
+    12.6,
+    -5.75,
+    18.3
+   ],
+   "to": [
+    10.85,
+    -27.2,
+    10.0
+   ]
+  },
+  "w_weapon": {
+   "from": [
+    -35.8,
+    -12.6,
+    27.0
+   ],
+   "to": [
+    -18.5,
+    -63.2,
+    79.1
+   ]
+  },
+  "w_servo": {
+   "from": [
+    12.6,
+    -5.75,
+    10.3
+   ],
+   "to": [
+    -2.450000000000002,
+    -16.0,
+    8.399999999999999
+   ]
+  },
+  "w_sig_wesc": {
+   "from": [
+    12.6,
+    -5.75,
+    10.3
+   ],
+   "to": [
+    -38.8,
+    -12.6,
+    5.0
+   ]
+  }
+ }
+}
