@@ -2,9 +2,12 @@
 front lugs that carry forks and uprights, and the bay with the lug that carries the weapon motor's plate."""
 
 from functools import partial
+from math import copysign
+
+from build123d import Axis
 
 from robot.cad.chassis import Chassis, Clamp, Lid, MotorSeat, Pack, Plan, Post, Press, Rails, Shell
-from robot.cad.rounding import soften, somewhere
+from robot.cad.rounding import along, near, soften, somewhere
 from robot.shapes import box, one, pair, prism_z, rod_x, rod_y, rod_z, round_inside
 
 from . import params as P
@@ -58,6 +61,8 @@ def _rounded(body):
     """Upright inside corners, then the foot of the plate lug and of the wall beside it; the square seats of the forks go on last."""
     def foot(p):
         return abs(p.Z - P.FLOOR_IN) < P.EPS and LUG_X0 - P.EPS < p.X < P.PLATE_X1 + P.LUG_T and BAY_Y0 - P.EPS < p.Y < P.FRONT_BAY - P.WALL
+    nose = [(x - copysign(P.POST_R, x), y + P.POST_R, 0) for x, y in P.REAR_POSTS]
+    body = body.fillet(P.POST_R - P.PRESS_GAP, body.edges().filter_by(along("Z")).filter_by(near(nose, P.PRESS_GAP)))    # room for the leads
     body = soften(round_inside(body, P.CORNER_R), P.FOOT_R, somewhere(foot))
     for rib in pair(box(P.UP_X0 + P.EPS, P.LUG_IN + P.EPS, RIB_Y1 - P.RIB_T, RIB_Y1, P.ZB, P.LID_Z)):
         body = body + rib
@@ -65,10 +70,10 @@ def _rounded(body):
 
 
 def _floor_slot():
-    """Way through the floor for the motor plate's root, its inner corners cut at 45 degrees."""
-    x0, x1, c = P.PLATE_X0, P.PLATE_X1 + P.PLATE_SLOT, P.FLOOR_SLOT_C
-    y0, y1 = P.PLATE_Y0 + P.ROOT_C - P.CORNER_R - 2 * P.SEAT_PLAY, P.FRONT_DRUM + P.WALL
-    return prism_z([(x0, y1), (x0, y0 + c), (x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1)], P.ZB - P.EPS, P.FLOOR_IN + P.EPS)
+    """Way through the floor for the motor plate's root. Its round inner corners end where the slot in the wall begins, so no ledge is left."""
+    x0, x1, r, z = P.PLATE_X0, P.PLATE_X1 + P.PLATE_SLOT, P.CORNER_R, (P.ZB - P.EPS, P.FLOOR_IN + P.EPS)
+    slot = box(x0, x1, P.PLATE_Y0 - P.PLATE_SLOT - r, P.FRONT_DRUM + P.WALL, *z)
+    return slot.fillet(r, slot.edges().filter_by(along("Z")).group_by(Axis.Y)[0])
 
 
 def _holes():
@@ -83,7 +88,7 @@ def _holes():
 
 
 def tub():
-    return CHASSIS.tub(cuts=[*_holes(), plate_slot(P.FLOOR_IN - P.EPS), _floor_slot()], block=_block(), finish=_rounded)
+    return CHASSIS.tub(cuts=[*_holes(), plate_slot(P.FLOOR_IN), _floor_slot()], block=_block(), finish=_rounded)
 
 
 # ---------------------------------------------------------------- lid

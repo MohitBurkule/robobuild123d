@@ -117,8 +117,8 @@ def ring():
 
 def motor_plate():
     """Clear plate: 4-arm motor cross at the front, root let into the tub and two M2 screws into its lug, one lead hole."""
-    outline = arc(P.DRUM_Y, P.DRUM_Z, 10.5, 100, -92, 24) + [(P.PLATE_Y0 + 8.0, P.ZB + 0.3), (P.PLATE_Y0 + P.ROOT_C, P.ZB + 0.3),
-                                                             (P.PLATE_Y0, P.ZB + 0.3 + P.ROOT_C), (P.PLATE_Y0, P.PLATE_TOP)]
+    outline = arc(P.DRUM_Y, P.DRUM_Z, 10.5, 100, -92, 24) + [(P.PLATE_Y0 + 8.0, P.ZB + P.ROOT_LIFT), (P.PLATE_Y0 + P.ROOT_C, P.ZB + P.ROOT_LIFT),
+                                                             (P.PLATE_Y0, P.ZB + P.ROOT_LIFT + P.ROOT_C), (P.PLATE_Y0, P.PLATE_TOP)]
     holes = [cyl_x(1.15, P.PLATE_X0 - P.EPS, P.PLATE_X1 + P.EPS, P.DRUM_Y + y, P.DRUM_Z + z) for y, z in stator_screws()]
     holes += [cyl_x(1.15, P.PLATE_X0 - P.EPS, P.PLATE_X1 + P.EPS, y, z) for y, z in P.PLATE_BOLTS]
     return cut(prism_yz(outline, P.PLATE_X0, P.PLATE_X1), *holes, cyl_x(P.LEAD_R, P.PLATE_X0 - P.EPS, P.PLATE_X1 + P.EPS, P.LEAD_Y, P.DRUM_Z))
