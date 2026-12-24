@@ -1,12 +1,16 @@
 """Infernal manufactured parts, built in world coordinates at rest (floor Z = 0, lifter down)."""
 import math
+from functools import partial
 
 import build123d as bd
 
 from robot.cad.parts_lib import BlindBore, both, mirrored as flip, rod_along as rod, span as box, x_rod
+from robot.cad import rounding
+from robot.cad.rounding import somewhere
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True)
 
 BIG = 300.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -161,7 +165,7 @@ def tub():
     t += rear_wall() + both(front_block() & hull()) + both(drive_bay()) + posts() + bulkhead()
     t += box(P.SW_X - P.SW_PAD, P.SW_X + P.SW_PAD, P.WELL_Y1 + P.WALL, P.TIP_Y + P.FUSE, P.BELLY_Z, P.SW_SEAT)     # switch seat, runs from block to boss
     t -= both(box(P.GEAR_WALL[1], P.SIDE_X, P.WELL_Y0, P.WELL_Y1, 0, P.TALL))
-    t = soften(t, P.FIL, loaded)
+    t = soften(t, P.FIL, somewhere(loaded))
     t += tray(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + tray(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.FENCE_ESC)
     # holes
     s = P.SHAFT_D / 2 + 0.85

@@ -1,4 +1,6 @@
 """Printed / cut parts of Flik, each built in the robot frame (assembled position). Sizes live in params.py."""
+from functools import partial
+
 from build123d import (
     Align, Axis, Box, Circle, Cylinder, Plane, Polygon, Pos, Rectangle, Rot, SlotCenterToCenter, extrude, fillet,
     make_hull, mirror,
@@ -6,8 +8,12 @@ from build123d import (
 
 from robot.cad.parts_lib import hull_yz, rod_x as cyl_x, rod_y as cyl_y, rod_z as cyl_z, side_profile as yz, total
 
+from robot.cad import rounding
+from robot.cad.rounding import near
+
 from . import params as P
-from .ease import ease
+
+ease = partial(rounding.ease, upright=rounding.AXIS_R, passes=4, checks=(rounding.no_new_slivers,))     # neighbours change after each fillet: look again
 
 MIN3 = (Align.MIN,) * 3
 SIDES = (1, -1)
@@ -102,7 +108,7 @@ def _tub_bosses(t):
     t -= total(cyl_z(P.INSERT_R, z1 - P.INSERT_BORE, P.THRU, x, y) for x, y in P.DECK_SCREWS)
     t -= both(lambda s: total(cyl_x(P.INSERT_R, s * (P.FRONT_X - P.BOSS_DEEP - 1), s * P.THRU, *yz_) for yz_ in P.SIDE_SCREWS))
     t -= both(lambda s: cyl_y(P.INSERT_R, -P.THRU, P.REAR_Y + P.REAR_BOSS + 1, s * P.REAR_SCREW[0], P.REAR_SCREW[1]))
-    return ease(t, _tub_loads(), P.EASE_REACH, P.EASE)
+    return ease(t, P.EASE, near(_tub_loads(), P.EASE_REACH))
 
 
 def _tub_loads():
@@ -184,7 +190,7 @@ def deck():
     ribs = [(s * P.MOTOR_FOOT_X, P.AXLE_Y, z0) for s in SIDES] + \
         [(P.ESC_FOOT_X, P.ESC_AT[1], z0), (P.BATTERY_AT[0] + P.BATTERY_HX - P.CORNER, P.BATTERY_AT[1], z0)]
     corners = [(s * x, y, z1) for s in SIDES for x, y in ((P.REAR_X, P.STEP_Y), (P.RECESS_X, P.slope_at(z1, -P.RECESS_N)[0]))]
-    return ease(d, feet + ribs + corners, P.EASE_REACH, P.EASE)
+    return ease(d, P.EASE, near(feet + ribs + corners, P.EASE_REACH))
 
 
 def _lug(s, xs):
@@ -225,7 +231,7 @@ def arm():
     a -= both(lambda s: slope_cyl(s * x, d, P.INSERT_R, -P.LEG_N - 1, 1))
     spots = [(s * P.LID_SCREW[0], P.LID_SCREW[1], P.ARM_TOP - P.INSERT_L) for s in SIDES] + [(s * P.KNUCKLE_X[0], P.ARM_Y0, P.HINGE_Z) for s in SIDES]
     spots += [P.slope(k, -P.LEG_N, s * x) for s in SIDES for k in (d - P.EASE_REACH * 2, d, d + P.EASE_REACH * 2, P.LEG_END)] + [(P.CLEVIS_L[0], *P.PIN)]
-    return ease(a, spots, P.EASE_REACH * 1.5, P.EASE)
+    return ease(a, P.EASE, near(spots, P.EASE_REACH * 1.5))
 
 
 def _under_plate():

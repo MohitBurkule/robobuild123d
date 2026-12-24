@@ -76,7 +76,7 @@ def board_pads():
 
 def shaft_slot():
     x0, x1, r = P.HALF_W - 2 * P.WALL, P.HALF_W + P.WALL, P.SHAFT_HOLE_R
-    return rod_x(x0, x1, P.WHEEL_Y, P.AXLE_Z, r) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.LID_TOP)
+    return rod_x(r, x0, x1, P.WHEEL_Y, P.AXLE_Z) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.LID_TOP)
 
 
 def tub():
@@ -92,7 +92,7 @@ def tub():
         c = slab(f, P.FLOOR_TOP, P.LID_TOP)
         body = body - c.fillet(P.FLOOR_R, c.edges().group_by(bd.Axis.Z)[0])
     body = body + both(motor_cradle()) + both(battery_cradle()) + board_pads()
-    body = body + both([rod_z(*P.PIVOT, P.LUG_TOP - 1, P.SEAM_Z, P.POST_R)])
+    body = body + both([rod_z(P.POST_R, P.LUG_TOP - 1, P.SEAM_Z, *P.PIVOT)])
     body = body - both([shaft_slot()])
     slot = box(*P.SWITCH_SLOT, P.REAR_Y - 1, P.REAR_Y + P.WALL + 0.1, P.SWITCH_Z - P.SWITCH_SLOT_H / 2, P.SWITCH_Z + P.SWITCH_SLOT_H / 2)
     body = body - slot.fillet(1.0, slot.edges().filter_by(bd.Axis.Y))

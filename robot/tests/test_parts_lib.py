@@ -9,6 +9,7 @@ import pytest
 bd = pytest.importorskip("build123d")
 
 from robot.cad import parts_lib as L  # noqa: E402
+from robot.shapes import ShapeError  # noqa: E402
 
 R, LOW, HIGH = 2.0, -3.0, 5.0
 RUN = HIGH - LOW
@@ -76,7 +77,7 @@ def test_solid_counts():
     unit = L.span(0, 1, 0, 1, 0, 1)
     joined = L.total(iter([unit, L.span(1, 2, 0, 1, 0, 1), L.span(2, 3, 0, 1, 0, 1)]))
     assert len(L.one(joined).faces()) == 6
-    with pytest.raises(L.SolidCountError):
+    with pytest.raises(ShapeError):
         L.one(unit + L.span(2, 3, 0, 1, 0, 1))
     with pytest.raises(ValueError):
         L.single(L.both(L.span(1, 2, 0, 1, 0, 1)))

@@ -3,7 +3,8 @@ import math
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, mirror_of as left, rod_x, rod_z, span  # noqa: F401
+from robot.cad.parts_lib import mirror_of as left  # noqa: F401
+from robot.shapes import both, box as span, mirror_x, one, prism_x as side_profile, rod_x, rod_z  # noqa: F401
 
 from . import params as P
 
@@ -12,26 +13,12 @@ def rod_along(r, start, direction, length):
     return bd.extrude(bd.Plane(start, z_dir=direction) * bd.Circle(r), length)
 
 
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    face = bd.make_face(bd.Polyline(*points, close=True)) if isinstance(points, (list, tuple)) else points
-    return bd.Pos(min(x0, x1), 0, 0) * bd.extrude(bd.Plane.YZ * face, abs(x1 - x0), dir=(1, 0, 0))
-
-
 def plan(points, z0, z1, r=0.0):
     """Extrude an (x, y) outline up, corners rounded by r."""
     face = bd.make_face(bd.Polyline(*points, close=True))
     if r:
         face = bd.fillet(face.vertices(), r)
     return bd.Pos(0, 0, z0) * bd.extrude(face, z1 - z0, dir=(0, 0, 1))
-
-
-def one(shape):
-    """The single solid of a finished part."""
-    s = shape.solids()
-    if len(s) != 1:
-        raise ValueError(f"part came out as {len(s)} solids: {[(round(k.volume, 2), k.center()) for k in s]}")
-    return s[0]
 
 
 def pit(x0, x1, y0, y1, z0, z1, r=P.SOFT_R):

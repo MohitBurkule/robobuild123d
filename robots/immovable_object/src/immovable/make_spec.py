@@ -196,37 +196,23 @@ def parts():
         ),
     ]
     for s in F.screws():
-        if s.into == "insert":
+        if s.thread == "insert":
             upright = s.axis[2] != 0
             out.append(
                 _bought(
                     f"ins_{s.id[2:]}",
                     "insert",
                     "heatset_m2",
-                    s.insert_centre(),
+                    s.insert_centre(P.INSERT_L),
                     (0, 0, 0) if upright else (90, 0, 0),
-                    parent=s.host,
+                    parent=s.into,
                 )
             )
     return out
 
 
 def fasteners():
-    out = []
-    for s in F.screws():
-        _, rec = s.tool_and_record()
-        host = f"ins_{s.id[2:]}" if s.into == "insert" else s.host
-        out.append(
-            rec.to_spec(
-                s.id,
-                through=list(s.through),
-                threads_into=host,
-                tool=s.tool,
-                removable=True,
-                **({"reason": s.reason} if s.reason else {}),
-            )
-        )
-    return out
+    return [s.to_spec(threads_into=f"ins_{s.id[2:]}" if s.thread == "insert" else s.into) for s in F.screws()]
 
 
 def connections():
@@ -289,7 +275,7 @@ def connections():
                 ),
             ]
     for s in F.screws():
-        if s.into == "insert":
+        if s.thread == "insert":
             out.append(
                 c(
                     s.through[0],
@@ -301,7 +287,7 @@ def connections():
             out.append(
                 c(
                     f"ins_{s.id[2:]}",
-                    s.host,
+                    s.into,
                     "press_fit",
                     "brass insert melted into its printed boss, takes the screw tension",
                     interference_mm=P.SLIP,

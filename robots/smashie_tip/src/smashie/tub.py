@@ -4,7 +4,7 @@ import build123d as bd
 from robot.cad.parts_lib import extrude_z as slab
 
 from . import params as P
-from .shapes import box, ease, mirror_x, rod_x, rod_z, round_notches, side, touches
+from .shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
 
 
 def outline(inset=0.0):
@@ -24,7 +24,7 @@ def feet():
     root = P.FRONT_Y - P.WALL
     pts = [(root, P.CLEAR_Z), (root, P.AXLE_Z - P.BLEND), (P.FRONT_Y, P.AXLE_Z - P.BLEND),
            (P.FOOT_TIP_Y, P.SKID_Z + P.TOE_T), (P.FOOT_TIP_Y, P.SKID_Z), (P.FOOT_TIP_Y - P.FOOT_W, P.SKID_Z), (P.FRONT_Y, P.CLEAR_Z)]
-    f = side(pts, P.FOOT_X - P.FOOT_W / 2, P.FOOT_X + P.FOOT_W / 2)
+    f = prism_x(pts, P.FOOT_X - P.FOOT_W / 2, P.FOOT_X + P.FOOT_W / 2)
     return f + mirror_x(f)
 
 
@@ -35,7 +35,7 @@ def guard():
     top = P.AXLE_Z - P.BLEND
     pts = [(root, P.CLEAR_Z), (root, top), (P.FRONT_Y, top), (P.GUARD_IN_Y, P.PAD_TOP + P.BLEND), (lip, P.PAD_TOP),
            (P.GUARD_TIP_Y, P.GUARD_Z + P.TOE_T), (P.GUARD_TIP_Y, P.GUARD_Z), (P.GUARD_IN_Y, P.GUARD_Z), (P.FRONT_Y, P.CLEAR_Z)]
-    g = side(pts, P.GUARD_XL, P.GUARD_XR)
+    g = prism_x(pts, P.GUARD_XL, P.GUARD_XR)
     return g - box(P.SLOT_XL, P.SLOT_XR, 0, P.GUARD_IN_Y, 0, P.TUB_TOP)
 
 
@@ -48,7 +48,7 @@ def boss_points():
 def block():
     """The outside: a solid block with the skids and the guard, their roots rounded into the front wall."""
     b = slab(outline(), P.CLEAR_Z, P.TUB_TOP) + feet() + guard()
-    return ease(b, (P.BLEND,), keep=lambda e: e.position_at(0.5).Y < P.FRONT_Y - P.SNUG)
+    return ease(b, (P.BLEND,), pick=lambda e: not (e.position_at(0.5).Y < P.FRONT_Y - P.SNUG))
 
 
 def slot_plan(grow=0.0):
@@ -120,7 +120,7 @@ def switch_post():
 def shaft_slot():
     """U slot in the side wall: the gearmotor drops in from above with its shaft on."""
     x0, x1, r = P.HALF_WR - 2 * P.WALL, P.HALF_WR + P.WALL, P.SHAFT_HOLE_R
-    return rod_x(x0, x1, P.WHEEL_Y, P.AXLE_Z, r) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.PLATE_TOP)
+    return rod_x(r, x0, x1, P.WHEEL_Y, P.AXLE_Z) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.PLATE_TOP)
 
 
 def tub():
@@ -147,5 +147,5 @@ def top_plate():
     grow = 2 * (P.SNUG + P.RIB)
     frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
     p = p + bd.Pos(P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_FRAME_H) * bd.extrude(frame, P.SW_FRAME_H + P.PLATE_T / 2)
-    p = ease(p, (P.BLEND,), keep=lambda e: _inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
-    return p - rod_z(P.LEAD_X, P.AXIS_Y, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_HOLE_R)
+    p = ease(p, (P.BLEND,), pick=lambda e: not (_inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG))
+    return p - rod_z(P.LEAD_HOLE_R, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_X, P.AXIS_Y)

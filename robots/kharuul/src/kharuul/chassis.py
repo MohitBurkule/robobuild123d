@@ -1,12 +1,17 @@
 """Printed tray (motor saddles, pockets, nose ribs) and the lid that clamps motors, battery and receiver."""
 
+from functools import partial
+
 import build123d as bd
+
+from robot.cad import rounding
+from robot.shapes import box as bx, one as solid, pair as both, rod_x, rod_z
 
 from . import fasteners as F
 from . import params as P
-from .ease import ease
-from .geo import both, bx, cyl_x, cyl_z, solid
 from .shell import under
+
+ease = partial(rounding.ease, upright=rounding.AXIS_R, passes=2, checks=(rounding.no_new_slivers,))     # neighbours change after each fillet: look again
 
 AXLES = (-P.AXLE_Y, P.AXLE_Y)
 
@@ -28,7 +33,7 @@ def _motor_pocket(y):
     pocket = bx(P.POCKET_X, P.IN_X, y - s * hy, s * P.IN_Y, z - hz, top)
     corner = pocket.edges().filter_by(bd.Axis.Z).sort_by(lambda e: e.center().X + s * e.center().Y)[-1]
     pocket = bd.fillet(corner, P.SOFT_R)
-    shaft = cyl_x(P.SLOT_HW, P.IN_X - P.EPS, P.TRAY_HX + P.EPS, y, z)
+    shaft = rod_x(P.SLOT_HW, P.IN_X - P.EPS, P.TRAY_HX + P.EPS, y, z)
     slot = bx(P.IN_X - P.EPS, P.TRAY_HX + P.EPS, y - P.SLOT_HW, y + P.SLOT_HW, z, top)
     return [pocket, shaft, slot]
 
@@ -68,7 +73,7 @@ def _tip():
 
 def _nose_boss(s):
     """Upright post under a plate screw, tied to the nearest side wall."""
-    x, y, _ = s.insert_centre()
+    x, y, _ = s.insert_centre(P.INSERT_L)
     (h, fore, aft), side = P.NOSE_BOSS, 1 if x > 0 else -1
     return bx(x - side * h, side * (P.NOSE_HX - P.WALL / 2), y - aft, y + fore, P.FLOOR_Z, P.NOSE_TOP)
 
@@ -86,7 +91,7 @@ def build_tray():
     add += [_column(x, y, P.LID_Z0) for x, y in P.LID_SCREWS]
     add += _frame(P.BAT, P.BAT_Y) + _frame(P.ESC, P.ESC_Y)
     for x, y in P.TOP_SCREWS:
-        add += [_column(x, y, P.LID_Z0, P.POST_FOOT), cyl_z(P.POST_R, x, y, P.FLOOR_Z, P.TOP - P.SHELL_T)]
+        add += [_column(x, y, P.LID_Z0, P.POST_FOOT), rod_z(P.POST_R, P.FLOOR_Z, P.TOP - P.SHELL_T, x, y)]
     ear = P.SW_BOSS_L - P.TRAY_HY
     for s in (-1, 1):
         add.append(bx(0, s * P.SW_BOSS_X, -P.TRAY_HY + P.EPS, ear, P.FLOOR_Z, P.SW_Z + P.SW_BOSS_HZ))
@@ -98,10 +103,10 @@ def build_tray():
     window = bx(-hx, hx, -P.TRAY_HY - P.EPS, ear + P.EPS, P.SW_Z - hz, P.SW_Z + hz)
     t -= bd.fillet(window.edges().filter_by(bd.Axis.Y), P.SOFT_R)
     t -= bx(-hx, hx, -P.IN_Y, ear + P.EPS, P.SW_Z, P.LID_TOP)  # no bridge over the switch body
-    return solid(F.cut("tray", ease(solid(t), P.EASE, _seat)))
+    return solid(F.cut("tray", ease(solid(t), P.EASE, rounding.at_mid(lambda p: not _seat(p)))))
 
 
-def _seat(at, along):
+def _seat(at):
     """Edges the square motors, battery and receiver sit in stay sharp."""
     if at.Z < P.FLOOR_Z + P.RAIL_H + P.SLIP and abs(at.X) < P.ESC[0] / 2 + 2 * P.RAIL_T and abs(at.Y) < P.AXLE_Y:
         return True
@@ -115,7 +120,7 @@ def _motor_stop(y):
     return bx(x1 - P.STOP_T, x1, y - P.STOP_HY, y + P.STOP_HY, P.WHEEL_R, P.LID_Z0)
 
 
-def _facing_motor(at, along):
+def _facing_motor(at):
     return abs(at.X) > P.TAIL_X - 2 * P.SLIP and abs(abs(at.Y) - P.AXLE_Y) < P.CRADLE_HY
 
 
@@ -134,6 +139,6 @@ def build_lid():
     for x, y in P.TOP_SCREWS:  # the shell posts stand through the lid
         r = P.POST_FOOT
         s = 1 if x > 0 else -1
-        p -= cyl_z(r, x, y, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS)
+        p -= rod_z(r, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS, x, y)
         p -= bx(x, s * (P.TRAY_HX + P.EPS), y - r, y + r, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS)
-    return solid(F.cut("lid", ease(solid(p), P.EASE, _facing_motor)))
+    return solid(F.cut("lid", ease(solid(p), P.EASE, rounding.at_mid(lambda p: not _facing_motor(p)))))

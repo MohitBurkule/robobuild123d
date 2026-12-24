@@ -6,7 +6,7 @@ import build123d as bd
 from robot.cad.parts_lib import plan_profile as plan, rod_x as cyl_x, span as cbox
 
 from . import params as P
-from .screws import drill, table, tool
+from .screws import drill, table
 
 
 # ---- helpers
@@ -21,7 +21,7 @@ def side_plate(pts, x0, x1):
 
 
 def inserts_in(pid):
-    return [f for f in table().values() if f["into"] == "insert" and host(f["thread"]) == pid]
+    return [f for f in table().values() if f.thread == "insert" and host(f.into) == pid]
 
 
 def host(ins):
@@ -148,7 +148,7 @@ def cheek(s, pid):
             c -= milled(*box, P.CHEEK_IN + P.CHEEK_SKIN)
         c -= cyl_x(P.BEARING_LIP_R, 0, P.FAR, P.AXIS_Y, P.AXIS_Z)
         c -= cyl_x(P.BEARING["od"] / 2, 0, P.CHEEK_IN + P.BEARING["w"], P.AXIS_Y, P.AXIS_Z)
-    return drill(for_side(s, c), pid, [f["thread"] for f in inserts_in(pid)])
+    return drill(for_side(s, c), pid, [f.into for f in inserts_in(pid)])
 
 
 def lid_boss(y):
@@ -198,7 +198,7 @@ def body():
         b -= cbox(*x, P.WHEEL_Y - P.BUSH_R, P.WHEEL_Y + P.BUSH_R, P.WHEEL_R, P.FAR)
         w, z = P.BUSH_R + P.WALL_STEP, P.BODY_TOP      # flare for the rounded roots of the lid's shutters
         b -= side_plate([(P.WHEEL_Y - w, z), (P.WHEEL_Y + w, z), (P.WHEEL_Y, z - w)], *x)
-    return drill(b, "body", [f["thread"] for f in inserts_in("body")])
+    return drill(b, "body", [f.into for f in inserts_in("body")])
 
 
 def lid():
@@ -258,7 +258,7 @@ def pod(s, pid):
     q = pod_solid() - nose - wheel + leg()
     q = soften(q, [(P.POD_X0, P.POD_SCREW_Y, z) for z in P.POD_SCREW_Z] + [(P.POD_X0, *P.POD_REAR_SCREW)])
     q = for_side(s, q)
-    return drill(q, pid, [f["thread"] for f in inserts_in(pid)])
+    return drill(q, pid, [f.into for f in inserts_in(pid)])
 
 
 # ---- wheels
@@ -307,8 +307,8 @@ def beater():
 
 def drill_rotor(solid, pid):
     for f in table().values():
-        if pid in f["through"] or pid == f["thread"]:
-            solid -= bd.Rot(-P.BEATER_POSE, 0, 0) * (bd.Pos(0, -P.AXIS_Y, -P.AXIS_Z) * tool(f)[0])
+        if pid in f.through or pid == f.into:
+            solid -= bd.Rot(-P.BEATER_POSE, 0, 0) * (bd.Pos(0, -P.AXIS_Y, -P.AXIS_Z) * f.cutter())
     return solid
 
 

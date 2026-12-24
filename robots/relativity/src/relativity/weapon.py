@@ -5,7 +5,7 @@ from functools import lru_cache
 import build123d as bd
 
 from . import params as P
-from .shapes import cyl_z
+from .shapes import rod_z
 
 
 def _bell_holes(r):
@@ -71,15 +71,15 @@ def hub():
     disc = bd.chamfer(disc.edges().group_by(bd.Axis.Z)[0], edge)
     holes = bd.extrude(_bell_holes(1.1), -P.HUB_H)
     heads = bd.extrude(bd.Pos(0, 0, -P.HUB_GRIP) * _bell_holes(2.1), -P.HUB_H)
-    return disc - holes - heads - cyl_z(P.SHAFT_R + 0.05, 0, 0, P.SHAFT_Z0 - P.HUB_H, 0)
+    return disc - holes - heads - rod_z(P.SHAFT_R + 0.05, P.SHAFT_Z0 - P.HUB_H, 0, 0, 0)
 
 
 def shaft():
     """Motor's own 2 mm shaft, long enough to reach the nose bearing. World frame."""
-    return cyl_z(P.SHAFT_R, 0, 0, P.SHAFT_Z0, P.NOSE_TOP - P.SKIN)
+    return rod_z(P.SHAFT_R, P.SHAFT_Z0, P.NOSE_TOP - P.SKIN, 0, 0)
 
 
 def bearing():
     b = P.BEARING
     z0 = P.NOSE_TOP - P.NOSE_T
-    return cyl_z(b["od"] / 2, 0, 0, z0, z0 + b["w"]) - cyl_z(b["bore"] / 2, 0, 0, z0, z0 + b["w"])
+    return rod_z(b["od"] / 2, z0, z0 + b["w"], 0, 0) - rod_z(b["bore"] / 2, z0, z0 + b["w"], 0, 0)

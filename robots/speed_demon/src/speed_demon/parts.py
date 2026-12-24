@@ -1,15 +1,18 @@
 """Speed Demon's made parts in world coordinates at rest; hubs and tyres in the frame of their own axle."""
 import math
+from functools import partial
 
 import build123d as bd
 
 from robot.cad.parts_lib import (
     both, mirrored as flip, rod_along as rod, side_profile as prism, single as one, span as box,
 )
+from robot.cad import rounding
 
 from . import decals as D
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True)
 
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 UP, DOWN = (0, 0, 1), (0, 0, -1)

@@ -1,7 +1,7 @@
 """Every screw once: used to cut the holes in all parts it passes and to write spec `fasteners`."""
 import math
 
-from robot.cad.holes import hole_tool
+from robot.cad import fastener_catalog as fc
 
 from . import params as P
 
@@ -12,7 +12,8 @@ def table():
     t = {}
 
     def add(id, at, axis, size, head, into, grip, through, thread, cbore=None, **kw):
-        t[id] = dict(cbore=cbore, at=at, axis=axis, size=size, head=head, into=into, grip=grip, through=through, thread=thread, extra=kw)
+        opts = {"cbore": cbore, "fit": "close"} if cbore else {}
+        t[id] = fc.ScrewRow(id, size, at, axis, through, thread, grip, into, head, opts=opts, extra=kw)
 
     r = P.MOTOR_BC / 2
     for k in range(4):                          # diamond: front, top, rear, bottom, as in the photo
@@ -34,18 +35,9 @@ def table():
     return t
 
 
-def tool(f):
-    return hole_tool(f["at"], f["axis"], f["size"], f["head"], f["into"], grip=f["grip"], fit="close" if f["cbore"] else "normal", cbore=f["cbore"])
-
-
 def drill(solid, pid, hosts=()):
     """Cut every hole that belongs to part `pid` (its screws, and the bores of the inserts it hosts)."""
-    for f in table().values():
-        if pid in f["through"] or pid == f["thread"]:
-            solid = solid - tool(f)[0]
-        if f["thread"] in hosts:
-            solid = solid - insert_bore(f)
-    return solid
+    return fc.drill(solid, pid, table().values(), hosts, threaded=fc.ScrewRow.cutter, hosting=insert_bore)
 
 
 def rounded_end(c):
@@ -58,7 +50,7 @@ def insert_bore(f):
     """The insert's bore, run on past it so the screw tip has room."""
     import build123d as bd
 
-    d = bd.Vector(*f["axis"])
-    r = tool(f)[1].hole["insert_d"] / 2
-    length = max(P.BORE_MIN, float(f["size"].split("x")[1]) - f["grip"] + P.BORE_PAST)
-    return bd.Plane(origin=bd.Vector(*f["at"]) + d * (f["grip"] + length / 2), z_dir=d) * rounded_end(bd.Cylinder(r, length))
+    d = bd.Vector(*f.axis)
+    r = f.record().hole["insert_d"] / 2
+    length = max(P.BORE_MIN, f.length - f.grip + P.BORE_PAST)
+    return bd.Plane(origin=bd.Vector(*f.at) + d * (f.grip + length / 2), z_dir=d) * rounded_end(bd.Cylinder(r, length))

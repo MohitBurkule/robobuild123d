@@ -4,9 +4,9 @@ import math
 import build123d as bd
 
 from robot.cad.parts_lib import BlindBore, mirrored as flip, side_profile as prism, span as box, x_rod
+from robot.cad.rounding import at_mid, soften
 
 from . import params as P
-from .soften import soften
 
 BIG = 200.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -209,7 +209,7 @@ def near_post(p):
 def tub():
     right = shell() + cradles()
     left = flip(shell()) + servo_posts() + (left_columns() - under_lid())
-    left = soften(left, P.FIL, near_post) + flip(cradles())
+    left = soften(left, P.FIL, at_mid(near_post)) + flip(cradles())
     for x, y in P.LID_SCREWS_R:
         right += wall_boss(x, y) - under_lid()
     right += battery_posts() + esc_fence()
@@ -219,7 +219,7 @@ def tub():
     t -= box(-reach, reach, y0, y1, P.FLOOR_Z, top)
     s = P.SERVO_L / 2 + P.FIT
     t -= box(-P.IN_X0 - P.FUSE, 1 - P.POD_X0, P.SERVO_Y - s, P.SERVO_Y + s, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2, BIG)
-    t = soften(t, P.FIL, near_flange)
+    t = soften(t, P.FIL, at_mid(near_flange))
     t -= shaft_slots() + flip(shaft_slots())
     for side in (-1, 1):
         for x, y in lid_bores(side):
@@ -267,7 +267,7 @@ def lid(side):
         for x in (-P.SERVO_PAD_X[0] - P.RIB, -P.SERVO_X + 1):
             ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.SERVO_Y - half + P.SERVO_RIB_IN, P.SERVO_Y + half - P.SERVO_RIB_IN, top, P.RIM_Z)
         ribs += box(P.POD_X0, P.IN_X0 - P.FIT, P.SERVO_Y - half + P.SERVO_SKIRT, P.SERVO_Y + half - P.SERVO_SKIRT, top, P.RIM_Z)
-        part = soften(skin + ribs, P.FIL, lambda p: p.X < P.IN_X0 + P.FUSE)
+        part = soften(skin + ribs, P.FIL, at_mid(lambda p: p.X < P.IN_X0 + P.FUSE))
     if side < 0:
         part = flip(part)
     for x, y in lid_bores(side):
@@ -359,7 +359,7 @@ def arm():
     stem = prism([stem_point(0, f), stem_point(up, f), stem_point(up, f - t), stem_point(0, f - t)], -P.STEM_W / 2, P.STEM_W / 2)
     stem += x_rod(-P.STEM_W / 2, P.STEM_W / 2, stem_point(0, f - low), low)
     a += stem - box(-BIG, BIG, -BIG, BIG, P.SLOT_Z - 1.5, BIG)
-    a = soften(a, P.STEM_FIL, lambda p: abs(p.X) > P.STEM_W / 2 - 1 and abs(p.X) < P.STEM_W / 2 + 1)
+    a = soften(a, P.STEM_FIL, at_mid(lambda p: abs(p.X) > P.STEM_W / 2 - 1 and abs(p.X) < P.STEM_W / 2 + 1))
     pitch = (P.HEAD_W - P.TINE_W) / (P.TINES - 1)
     gap = pitch - P.TINE_W
     sin_f, cos_f = math.cos(P.RAKE_FACE_A), math.sin(P.RAKE_FACE_A)

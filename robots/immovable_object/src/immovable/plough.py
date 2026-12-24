@@ -2,8 +2,9 @@
 
 import build123d as bd
 
+from robot.shapes import box as bx, one as solid, pair as both, rod_x, yz_face
+
 from . import fasteners as F, params as P
-from .geo import both, bx, cyl_x, solid, yz_face
 
 
 def _arch(inset):
@@ -82,6 +83,6 @@ def build():
         p -= bx(x - half, x + half, P.PL_Y0 - P.EPS, P.TIP_Y, P.PL_Z0 - P.EPS, P.SLOT_TOP)
         p -= bx(x - half, x + half, P.PL_Y0 - P.EPS, P.TAIL_Y1 + P.GAP, P.PL_Z0, P.POCKET_TOP)
         r = P.ROD_D / 2 + P.SLIP / 2
-        p -= cyl_x(r, x - P.ROD_HX, x + P.ROD_HX, P.ROD_Y, P.ROD_Z)
+        p -= rod_x(r, x - P.ROD_HX, x + P.ROD_HX, P.ROD_Y, P.ROD_Z)
         p -= bx(x - P.ROD_HX, x + P.ROD_HX, P.PL_Y0 - P.EPS, P.ROD_Y, P.ROD_Z - r, P.ROD_Z + r)
     return solid(F.cut("plough", p))

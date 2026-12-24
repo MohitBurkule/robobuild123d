@@ -3,11 +3,10 @@ import math
 
 import build123d as bd
 
-from robot.cad import gears
+from robot.cad import gears, rounding
 from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
 
 from . import body as B
-from . import corners
 from . import params as P
 
 
@@ -21,7 +20,7 @@ def csk_from_below(x, y, clear, head_d, grip):
 
 def blend(part, where=None):
     """Round every inside corner; edges the kernel refuses together are tried in halves."""
-    return corners.soften(one(part), P.BLEND, where)
+    return rounding.soften_strict(one(part), P.BLEND, where)
 
 
 def on_floor(x0, x1, y0, y1, z1):
@@ -82,7 +81,7 @@ def cheek():
     hl, hw, hm = P.SERVO_CASE / 2 + P.POCKET, P.SERVO_W / 2 + P.POCKET, P.MOTOR_ROOM
     out = upright() + panel(P.CHEEK_Y0, P.CHEEK_Y1, P.MOUNT_Z, P.SERVO_AXIS_Z + hw + P.MOUNT_BEAM)
     out -= panel(P.SERVO_Y - hl, P.SERVO_Y + hl, P.SERVO_AXIS_Z - hw, P.SERVO_AXIS_Z + hw)
-    return corners.soften_plan(out - panel(P.AXLE_Y - hm, P.SERVO_Y + hl, 0, P.SERVO_AXIS_Z), P.BLEND)
+    return rounding.soften_plan(out - panel(P.AXLE_Y - hm, P.SERVO_Y + hl, 0, P.SERVO_AXIS_Z), P.BLEND)
 
 
 def slab_x(outline, x0, x1):
@@ -397,7 +396,7 @@ def hub_r():
     web = bd.Circle(P.HUB_R) - bd.Circle(P.HUB_R - P.RIM_T) + bd.Circle(P.BOSS_R)
     reach = P.HUB_R - P.RIM_T / 2
     web += [bd.Rot(0, 0, 360 * k / P.SPOKES) * bd.Pos(reach / 2, 0) * bd.Rectangle(reach, P.SPOKE_W) for k in range(P.SPOKES)]
-    body = slab_x(corners.soften_plan(web, P.BLEND), -half, half)
+    body = slab_x(rounding.soften_plan(web, P.BLEND), -half, half)
     r = P.SHAFT_R + P.BORE_FIT
     bore = rod_x(r, -half - P.EPS, half + P.EPS) & span(-half - P.EPS, half + P.EPS, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
     return one(body - bore)

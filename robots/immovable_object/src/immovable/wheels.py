@@ -2,8 +2,9 @@
 
 import build123d as bd
 
+from robot.shapes import box as bx, one as solid, rod_x
+
 from . import params as P
-from .geo import bx, cyl_x, solid
 
 
 def _star(r):
@@ -29,9 +30,9 @@ def build_tyre(r, y):
 
 def build_hub(r, y):
     inner = P.BODY_HX + 2 * P.GAP
-    h = _prism(_star(r), y, r) + cyl_x(P.BOSS_R, inner, P.WHEEL_IN + P.EPS, y, r)
+    h = _prism(_star(r), y, r) + rod_x(P.BOSS_R, inner, P.WHEEL_IN + P.EPS, y, r)
     tip = P.MOT_X + P.MOT_SHAFT + P.GAP
     rb = P.SHAFT_D / 2 + P.BORE_ALLOW
-    bore = cyl_x(rb, inner - P.EPS, tip, y, r)
+    bore = rod_x(rb, inner - P.EPS, tip, y, r)
     bore -= bx(inner - P.EPS, tip, y - rb, y + rb, r + P.SHAFT_FLAT + P.BORE_ALLOW, r + 2 * rb)
     return solid(h - bore)

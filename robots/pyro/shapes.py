@@ -5,17 +5,11 @@ import math
 import sys
 
 from build123d import Cylinder, GeomType, Plane, Polygon, Pos, extrude
-from robot.cad.parts_lib import both, polar, rod_x as cx, side_profile as pyz, single as one, span as bx  # noqa: F401
+
+from robot.cad.parts_lib import polar  # noqa: F401
+from robot.shapes import both, box as bx, mirror_x as flip, one, prism_x as pyz, rod_x as cx, rod_z as cz  # noqa: F401
 
 FAR = 90.0                                             # past every face
-
-
-def cz(r, x, y, z0, z1):
-    return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, abs(z1 - z0))
-
-
-def flip(s):
-    return s.mirror(Plane.YZ)
 
 
 def notches(body, turn=20.0, eps=0.01):
@@ -86,4 +80,3 @@ def soften(body, r=1.1, keep=lambda e: True):
         else:
             print(f"soften: corner left square at {tuple(round(v, 1) for v in e @ 0.5)}, {e.length:.1f} long", file=sys.stderr)
     return best
-

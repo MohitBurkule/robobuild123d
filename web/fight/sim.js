@@ -98,7 +98,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
   const euler = `0 0 ${(ang * 180 / Math.PI).toFixed(5)}`;
   const tc = Math.max(CONTACT_TC, 2.5 * DT), lift = doc.lifter && doc.lifter.group;
   let assets = '', n = 0, acts = '', loose = '', eqs = '';
-  const out = { wheels: [], weaponAct: null, weaponJoint: null, liftAct: null, hd, loose: [], groups: {} };
+  const out = { extraW: [], wheels: [], weaponAct: null, weaponJoint: null, liftAct: null, hd, loose: [], groups: {} };
   const geomsOf = (g, gi, tag = '') => {
     let x = '';
     for (const p of g.parts) {
@@ -132,16 +132,17 @@ function robotXml(P, doc, accent, place, yaw, info) {
     if (g.kind === 'weapon') {  // wobble.py carrier: radial + tilt springs, real imbalance
       const [a, u, v] = basis(g.axis), wp = doc.wobble || {};
       const com = g.com.map((x, i) => x + u[i] * (wp.imbalance_mm ?? 0.05) * 1e-3);
-      kids += `<body name="${P}carrier" pos="${fv(g.pivot)}"><inertial pos="0 0 0" mass="0.0001" diaginertia="1e-10 1e-10 1e-10"/>
-        <joint name="${P}ru" type="slide" axis="${fv(u)}" stiffness="${wp.mount_k_Npm ?? 2e5}" damping="5" armature="0.001"/>
-        <joint name="${P}rv" type="slide" axis="${fv(v)}" stiffness="${wp.mount_k_Npm ?? 2e5}" damping="5" armature="0.001"/>
-        <joint name="${P}tu" type="hinge" axis="${fv(u)}" stiffness="${wp.tilt_k_Nm ?? 20}" damping="0.01" armature="2e-6"/>
-        <joint name="${P}tv" type="hinge" axis="${fv(v)}" stiffness="${wp.tilt_k_Nm ?? 20}" damping="0.01" armature="2e-6"/>
+      kids += `<body name="${P}${g.name}_car" pos="${fv(g.pivot)}"><inertial pos="0 0 0" mass="0.0001" diaginertia="1e-10 1e-10 1e-10"/>
+        <joint name="${P}${g.name}_ru" type="slide" axis="${fv(u)}" stiffness="${wp.mount_k_Npm ?? 2e5}" damping="5" armature="0.001"/>
+        <joint name="${P}${g.name}_rv" type="slide" axis="${fv(v)}" stiffness="${wp.mount_k_Npm ?? 2e5}" damping="5" armature="0.001"/>
+        <joint name="${P}${g.name}_tu" type="hinge" axis="${fv(u)}" stiffness="${wp.tilt_k_Nm ?? 20}" damping="0.01" armature="2e-6"/>
+        <joint name="${P}${g.name}_tv" type="hinge" axis="${fv(v)}" stiffness="${wp.tilt_k_Nm ?? 20}" damping="0.01" armature="2e-6"/>
         <body name="${P}${g.name}" pos="${fv(g.pivot.map(x => -x))}">${inert({ ...g, com })}
         <joint name="${jn}" type="hinge" pos="${fv(g.pivot)}" axis="${fv(g.axis)}" damping="1e-5" armature="${ARMATURE}"/>${geomsOf(g, gi)}</body></body>`;
       acts += `<motor name="${P}${g.name}_a" joint="${jn}" gear="1" forcelimited="true" forcerange="-10 10"/>`;
-      out.weaponAct = `${P}${g.name}_a`; out.weaponJoint = jn; out.weaponGroup = g.name;
-      out.weaponI = dot(g.axis, [0, 1, 2].map(i => g.inertia[i] * g.axis[i] + (i === 0 ? g.inertia[3] * g.axis[1] + g.inertia[4] * g.axis[2] : i === 1 ? g.inertia[3] * g.axis[0] + g.inertia[5] * g.axis[2] : g.inertia[4] * g.axis[0] + g.inertia[5] * g.axis[1])));
+      const wI = dot(g.axis, [0, 1, 2].map(i => g.inertia[i] * g.axis[i] + (i === 0 ? g.inertia[3] * g.axis[1] + g.inertia[4] * g.axis[2] : i === 1 ? g.inertia[3] * g.axis[0] + g.inertia[5] * g.axis[2] : g.inertia[4] * g.axis[0] + g.inertia[5] * g.axis[1])));
+      if (out.weaponJoint) out.extraW.push({ group: g.name, act: `${P}${g.name}_a`, joint: jn, I: wI });
+      else { out.weaponAct = `${P}${g.name}_a`; out.weaponJoint = jn; out.weaponGroup = g.name; out.weaponI = wI; }
       return;
     }
     const lim = g.name === lift ? ` limited="true" range="${Math.min(doc.lifter.down_rad, doc.lifter.up_rad) - 0.05} ${Math.max(doc.lifter.down_rad, doc.lifter.up_rad) + 0.05}"` : '';
@@ -188,7 +189,7 @@ export class Sim {
     this.rob = R.map((r, i) => {
       const doc = docs[i], bat = new Battery(doc.battery || { cells: 2, mah: 180, r_int: 0.08 }), motors = {}, duty = {};
       for (const w of r.wheels) { motors[w.name] = new Motor(doc.motors[w.name]); duty[w.name] = 0; w.dof = this.dof(w.joint); }
-      if (r.weaponJoint) { motors[r.weaponGroup] = new Motor(doc.motors[r.weaponGroup]); duty[r.weaponGroup] = 0; r.wdof = this.dof(r.weaponJoint); }
+      if (r.weaponJoint) { motors[r.weaponGroup] = new Motor(doc.motors[r.weaponGroup]); duty[r.weaponGroup] = 0; r.wdof = this.dof(r.weaponJoint); for (const x of r.extraW) { motors[x.group] = new Motor(doc.motors[x.group]); duty[x.group] = 0; x.dof = this.dof(x.joint); } }
       for (const L of r.loose) { L.eqId = m.eq(L.eq).id; L.bodyId = m.body(L.body).id; L.qv = this.dof(L.joint); }
       return { bat, motors, duty, lifter: doc.lifter, dead: null, cut: new Set(), tyre: {}, stall: {}, out: false, flipT: 0, prevW: 0, dealt: 0, hits: 0,
         lift: doc.lifter ? doc.lifter.down_rad : 0, queue: [], peakTilt: 0 };
@@ -217,7 +218,7 @@ export class Sim {
       }
       if (rb.dead) { for (const k in rb.duty) rb.duty[k] = 0; continue; }
       for (const w of r.wheels) rb.duty[w.name] = Math.max(-1, Math.min(1, w.roll * (w.side > 0 ? c.l : c.r)));
-      if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); }  // throttle 0..1 of the declared rpm
+      if (r.weaponJoint && doc.weapon) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); for (const x of r.extraW) rb.duty[x.group] = rb.duty[r.weaponGroup]; }  // throttle 0..1 of the declared rpm
       if (r.liftAct && rb.lifter) this.data.ctrl[this.act[r.liftAct]] = c.w ? doc.lifter.up_rad : doc.lifter.down_rad;
     }
   }
@@ -226,7 +227,7 @@ export class Sim {
     for (let i = 0; i < 2; i++) {
       const rb = this.rob[i], r = this.R[i]; let itot = 0;
       for (const w of r.wheels) { const mo = rb.motors[w.name]; ctrl[this.act[w.act]] = mo.torque(rb.duty[w.name], rb.bat.v, qv[w.dof]); itot += Math.abs(rb.duty[w.name] * mo.i); mo.heat(dt); }
-      if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; ctrl[this.act[r.weaponAct]] = mo.torque(rb.duty[r.weaponGroup], rb.bat.v, qv[r.wdof]); itot += Math.abs(rb.duty[r.weaponGroup] * mo.i); mo.heat(dt); }
+      if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; ctrl[this.act[r.weaponAct]] = mo.torque(rb.duty[r.weaponGroup], rb.bat.v, qv[r.wdof]); itot += Math.abs(rb.duty[r.weaponGroup] * mo.i); mo.heat(dt); for (const x of r.extraW) { const m2 = rb.motors[x.group]; ctrl[this.act[x.act]] = m2.torque(rb.duty[x.group], rb.bat.v, qv[x.dof]); itot += Math.abs(rb.duty[x.group] * m2.i); m2.heat(dt); } }
       rb.bat.update(itot, dt);
     }
   }

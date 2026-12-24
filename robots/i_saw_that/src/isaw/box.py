@@ -6,9 +6,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import at_mid, soften
+
 from . import params as P
 from .shapes import both, rod_x, slab_x, slab_z, slot_y, solid, span
-from .soften import soften
 
 SIDES = (-1, 1)
 
@@ -67,7 +68,7 @@ def build_tub():
     (bx, by, bz), (hl, hw, _) = P.BATTERY_AT, P.BATTERY_HALF
     y0 = by - hl - P.FIT
     tub = tub + span((bx - hw, bx + hw), (y0 - P.WALL, y0), (low, bz))
-    tub = soften(solid(tub), P.ROOT_R, lambda p: p.Z > P.Z_BELLY - e and p.Y < -e).solids()[0]
+    tub = soften(solid(tub), P.ROOT_R, at_mid(lambda p: p.Z > P.Z_BELLY - e and p.Y < -e), passes=3).solids()[0]
     for s in SIDES:
         tub = tub - span((s * (P.IN_X - P.OVER), s * P.FAR), (P.AXLE_Y - P.SHAFT_SLOT, P.AXLE_Y + P.SHAFT_SLOT), (P.WHEEL_R - P.SHAFT_SLOT, P.FAR))
     tub = tub - slot_y(P.SLOT_X, (P.IN_FRONT - P.ROOT_R, P.OVER), P.SLOT_Z - P.OVER, P.FAR, P.ROOT_R)
@@ -95,7 +96,7 @@ def build_lid():
         lid = lid + span((x - P.SWITCH_HALF_W, x + P.SWITCH_HALF_W), [y + s * v for v in P.SWITCH_POST], (P.Z_RIM, zs + P.SWITCH_UNDER))
     pad = span(P.MOTOR_PAD_X, P.MOTOR_PAD_Y, (P.WHEEL_R + P.MOTOR_HALF_Z + P.TOUCH, P.Z_RIM + e))
     # the clip carries no load and its foot runs into the windows, so it stays square
-    lid = soften(solid(lid + both(pad)), r, lambda p: not (P.CLIP_X[0] - e < p.X < P.CLIP_X[1] + e and P.CLIP_Y[0] - e < p.Y < P.CLIP_Y[1] + e)).solids()[0]
+    lid = soften(solid(lid + both(pad)), r, at_mid(lambda p: not (P.CLIP_X[0] - e < p.X < P.CLIP_X[1] + e and P.CLIP_Y[0] - e < p.Y < P.CLIP_Y[1] + e)), passes=3).solids()[0]
     lid = lid - rod_x(P.CLIP_HOLE, *P.CLIP_X, sum(P.CLIP_Y) / 2, P.Z_LID + P.CLIP_H / 2)
     (sx0, sx1), (wx0, wx1), (wy0, wy1) = P.LID_SLOT_X, P.WINDOW_X, P.WINDOW_Y
     lid = lid - slab_z([(sx0, P.OVER), (sx0, wy1), (wx0, wy1), (wx0, wy0), (wx1, wy0), (wx1, wy1), (sx1, wy1), (sx1, P.OVER)],

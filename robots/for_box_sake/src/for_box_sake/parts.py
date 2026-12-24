@@ -4,6 +4,7 @@ import math
 import build123d as bd
 
 from robot.cad.parts_lib import both, mirrored, one, rod_x, rod_z, side_profile, span, Tyre
+from robot.cad.rounding import round_inside
 
 from . import params as P
 
@@ -16,66 +17,6 @@ def halves(points):
     return points + [(-x, y) for x, y in reversed(points)]
 
 
-def pick(shape, axis=None):
-    """Edges along `axis`, or every edge."""
-    return shape.edges().filter_by(axis) if axis else shape.edges()
-
-
-def key(v):
-    return tuple(round(c, P.KEY_DIGITS) for c in (v.X, v.Y, v.Z))
-
-
-def inside_corners(solid, axis=None):
-    """Concave edges (along `axis`): the part fills both sides next to the two faces."""
-    owners = {}
-    for f in solid.faces():
-        for e in pick(f, axis):
-            owners.setdefault(key(e @ 0.5), []).append((e, f))
-    out = []
-    for pair in owners.values():
-        if len(pair) == 2:
-            e, m = pair[0][0], pair[0][0] @ 0.5
-            n = [f.normal_at(m) for _, f in pair]
-            if (n[0] - n[1]).length > P.FIT:
-                d = (n[0] - n[1]).normalized() * P.EPS / 2
-                if solid.is_inside(m + d) and solid.is_inside(m - d):
-                    out.append(e)
-    return out
-
-
-def chains(edges):
-    """Edges that touch end to end, as lists of mid points (edges change identity after every fillet), longest first."""
-    groups = []
-    for e in edges:
-        ends = {key(e @ 0), key(e @ 1)}
-        near = [g for g in groups if g[0] & ends]
-        groups = [g for g in groups if not g[0] & ends]
-        groups.append((ends.union(*(g[0] for g in near)), [e @ 0.5] + [m for g in near for m in g[1]]))
-    return sorted((g[1] for g in groups), key=len, reverse=True)
-
-
-def soften(solid, axis, r=P.BLEND, where=None):
-    """Round the inside corners along `axis` (only those with a mid point `where` accepts) chain by chain; a chain the kernel refuses is halved until the odd edge is alone."""
-    def attempt(solid, mids):
-        edges = [e for e in pick(solid, axis) if any((e @ 0.5 - m).length < P.EPS for m in mids)]
-        if not edges:
-            return solid
-        try:
-            new = solid.fillet(r, edges)
-            if new.is_valid and len(new.solids()) == 1:
-                return new.solids()[0]
-        except Exception:  # noqa: BLE001 - the kernel refuses crowded corners
-            pass
-        k = len(mids) // 2
-        return attempt(attempt(solid, mids[:k]), mids[k:]) if k else solid
-    for mids in chains([e for e in inside_corners(solid, axis) if where is None or where(e @ 0.5)]):
-        solid = attempt(solid, mids)
-    return solid
-
-
-def round_inside(solid, axis, where=None):
-    """All inside corners: those along `axis` first and a little rounder (three equal fillets would meet in a sphere patch)."""
-    return one(soften(soften(solid, axis, P.BLEND, where), None, P.ROOT_R, where))
 
 
 # ------------------------------------------------------------------------------------------------ outer skin
@@ -115,9 +56,9 @@ def body_form(inset=0.0):
     box = under_slope(inset, P.BODY_HW - inset)
     tab = span(-P.TAB_HW + inset, P.TAB_HW - inset, P.TAB_Y0 + inset, P.TAB_Y1 - inset, -1, P.TOP_Z - inset - (P.TOP_EXTRA if inset >= P.SKIN else 0))
     r = max(P.PLAN_R - inset, P.TAB_R / 2)
-    plan = tab.fillet(r, pick(tab, bd.Axis.Z))
+    plan = tab.fillet(r, tab.edges().filter_by(bd.Axis.Z))
     if not inset:                                               # outer top edges only: filleted apart, or one rounding runs on into the other
-        plan = plan & tab.fillet(P.TAB_R, [e for e in pick(tab, bd.Axis.Y) if (e @ 0.5).Z > 0])
+        plan = plan & tab.fillet(P.TAB_R, [e for e in tab.edges().filter_by(bd.Axis.Y) if (e @ 0.5).Z > 0])
     tab = plan
     form = one(box + tab + nose_block(inset))
     if 0 < inset < P.SKIN:
@@ -156,7 +97,7 @@ def shell():
         out = 1 if y > P.ROW_Y else -1
         near = (P.TAB_Y1 - P.SKIN) if out > 0 else (P.TAB_Y0 + P.SKIN)
         post_ = span(x - P.BOSS_R, wall, near, y + out * P.BOSS_R, P.DOME_BOSS_Z, high)
-        adds.append(both(post_.fillet(P.PLAN_R, [e for e in pick(post_, bd.Axis.Z) if (e @ 0.5).X < x]) & outer))
+        adds.append(both(post_.fillet(P.PLAN_R, [e for e in post_.edges().filter_by(bd.Axis.Z) if (e @ 0.5).X < x]) & outer))
     adds.append(both(rod_z(P.HOLE_R + P.HOLE_WALL, P.FRONT_BOSS_Z, P.TOP_Z, P.HOLE_X, P.HOLE_Y) & outer))
     for a in adds:
         body += a
@@ -170,7 +111,7 @@ def shell():
         body -= both(slot)
     core = body_form(P.SKIN / 2)
 
-    body = round_inside(one(body), bd.Axis.Z, core.is_inside)          # the outside keeps its crisp steps
+    body = one(round_inside(one(body), P.ROOT_R, r_along=P.BLEND, axis="Z", where=core.is_inside))          # the outside keeps its crisp steps
     # break the rims of the two holes in the slope, sharp on their uphill side
     rims = [e for e in body.edges().filter_by(bd.GeomType.ELLIPSE)
             if math.hypot(abs(e.center(bd.CenterOf.BOUNDING_BOX).X) - P.HOLE_X, e.center(bd.CenterOf.BOUNDING_BOX).Y - P.HOLE_Y) < P.EPS and (e @ 0.5).Z > P.FRONT_HEAD_Z + 1]
@@ -232,7 +173,7 @@ def screw_bosses():
         rib = P.ROW_Y + math.copysign(P.ROW_HW + P.RIB / 2, y - P.ROW_Y)
         near = P.TAB_Y1 - P.SKIN - P.FIT - P.PLAN_R if front else P.TAB_Y0 + P.SKIN + P.FIT + P.PLAN_R      # past the rounded step of the wall
         boss = post(x - P.BOSS_R, P.BODY_HW - P.SKIN - P.FIT + 1, near, rib, P.DOME_BOSS_Z)
-        adds.append(both(boss.fillet(P.TAB_R, [e for e in pick(boss, bd.Axis.Z) if abs((e @ 0.5).Y - near) < P.EPS])))
+        adds.append(both(boss.fillet(P.TAB_R, [e for e in boss.edges().filter_by(bd.Axis.Z) if abs((e @ 0.5).Y - near) < P.EPS])))
         cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.HOLE_WALL, P.TOP_Z, x, y)))
         # the post above has a rounded root on the side wall
         c, z, wall = P.ROOT_R + P.FIT, P.DOME_BOSS_Z, P.BODY_HW - P.SKIN - P.FIT
@@ -250,7 +191,7 @@ def base_room():
     room = body_form(P.SKIN + P.FIT)
     y0 = P.REAR_Y + P.SKIN + P.FIT
     r = P.BLEND + P.SNUG
-    room = one(room.fillet(r, [e for e in pick(room, bd.Axis.Z) if (e @ 0.5).Y < y0 + P.EPS]))
+    room = one(room.fillet(r, [e for e in room.edges().filter_by(bd.Axis.Z) if (e @ 0.5).Y < y0 + P.EPS]))
     return room
 
 
@@ -272,7 +213,7 @@ def base():
     for x, y in P.DOMES:                                        # room for the shell's posts
         r = P.BOSS_R + P.SNUG + P.ROOT_R
         body -= both(span(x - r, P.BODY_HW, y - r, y + r, P.DOME_BOSS_Z, P.TOP_Z))
-    return round_inside(one(body), bd.Axis.Z)
+    return one(round_inside(one(body), P.ROOT_R, r_along=P.BLEND, axis="Z"))
 
 
 def washer():

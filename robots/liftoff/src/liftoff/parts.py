@@ -1,5 +1,6 @@
 """Liftoff manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import partial
 
 import build123d as bd
 
@@ -7,9 +8,12 @@ from robot.cad.parts_lib import (
     BlindBore, both, Fence, mirrored as flip, rod_along as rod, side_profile as prism, span as box, SwitchSeat,
     x_rod,
 )
+from robot.cad import rounding
+from robot.cad.rounding import somewhere
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True)
 
 BIG = 200.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -162,7 +166,7 @@ def tub():
     t += flip(ribs) + post
     t -= both(box(x0 - 1, x0 + P.WALL + P.HOLD, *P.WIN_Y, *P.WIN_Z))
     t -= flip(servo_cut)
-    t = soften(t, P.FIL, loaded) - slot
+    t = soften(t, P.FIL, somewhere(loaded)) - slot
     t += flip(servo_pads)
     t -= flip(ears)
     # shaft slots, open at the top

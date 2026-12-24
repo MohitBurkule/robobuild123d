@@ -375,6 +375,8 @@ def cover_retention(r):
     for p in r.spec.parts:
         if not (is_cover(p) or needs_screws(p)):
             continue
+        if p.fused_with and not needs_screws(p):
+            continue  # printed in one piece with its host: nothing to peel off (connection.fused_mismatch checks the join)
         n = count.get(p.id, 0)
         if n >= COVER_MIN_FASTENERS:
             good += 1

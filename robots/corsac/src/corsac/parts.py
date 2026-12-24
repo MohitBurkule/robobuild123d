@@ -1,12 +1,16 @@
 """Corsac manufactured parts, built in the body frame (deck level, see params) at rest."""
 import math
+from functools import partial
 
 import build123d as bd
 
 from robot.cad.parts_lib import BlindBore, both, Fence, mirrored as flip, OVERRUN, span as box, SwitchSeat
+from robot.cad import rounding
+from robot.cad.rounding import somewhere
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True)
 
 BIG = P.BIG
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -205,7 +209,7 @@ def tub():
     t = chamber() + screw_bosses() + rear() + guard_blocks() + ribs + post
     t -= servo_cut
     t -= box(-P.PASS_X, P.PASS_X, P.DIVIDE_Y - 1, P.DIVIDE_Y + P.WALL + 1, P.PASS_Z, BIG)       # wires and servo pass the divider
-    t = soften(t, P.FIL, loaded)
+    t = soften(t, P.FIL, somewhere(loaded))
     t += pads
     t += paws()
     t -= pin_slot
@@ -240,7 +244,7 @@ def lid():
     over = [(y1 + 1, P.DECK_Z), (y1, P.DECK_Z), (y1 - drop, top + t), (end - t, top + t), (end - t, foot + t), (P.TAIL_Y, foot + t), (P.TAIL_Y, foot),
             (end, foot), (end, top), (y1 - drop, top), (y1, P.LID_Z), (y1 + 1, P.LID_Z)]
     p += prism(over, -h, h)
-    p = soften(p, P.FIL, loaded)
+    p = soften(p, P.FIL, somewhere(loaded))
     p -= box(P.EAR_IN - P.GAP, BIG, -BIG, end + P.FOOT_GAP, -BIG, BIG)       # the servo's rear ear stands here
     roof = P.BAT_Z + P.HOLD
     for x in P.HOLD_X:          # ribs down onto the battery
@@ -257,7 +261,7 @@ def cap(side):
     p = box(x0, x1, P.CAP_REAR_Y, P.LID_REAR_Y - P.CAP_GAP, z0, P.CAP_Z)
     p -= box(-BIG, BIG, P.DIVIDE_Y - P.CAP_GAP, BIG, -BIG, z1 - P.FLANGE_T)
     p += box(x0, x1, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
-    p = soften(p, P.FIL, loaded)
+    p = soften(p, P.FIL, somewhere(loaded))
     return p if side > 0 else flip(p)
 
 
@@ -285,7 +289,7 @@ def arm():
     plan = [(half, f), (half, P.WING_Y), (0, P.VEE_Y), (-half, P.WING_Y), (-half, f)]
     sheet = prism([(-BIG, rail_z(-BIG)), (BIG, rail_z(BIG)), (BIG, rail_z(BIG) - P.PLATE_T), (-BIG, rail_z(-BIG) - P.PLATE_T)], -BIG, BIG)
     a += slab(plan, -BIG, BIG) & sheet
-    a = soften(a, P.FIL, loaded)
+    a = soften(a, P.FIL, somewhere(loaded))
     a += x_rod(P.HUB_X, x0 + 1, HINGE, P.HUB_R)                                        # horn boss on the servo spline
     a -= x_rod(-x0 + 1, -P.PIN_ROOT, HINGE, P.PIN_D / 2 - P.SHAFT_FIT)
     for x, s in P.FACE_SCREWS:
@@ -317,7 +321,7 @@ def face(teeth=True):
     if teeth:
         tips = [e for e in p.edges().filter_by(bd.Axis.Z) if abs(e.center().X) > P.SIDE_TIP_X and any(abs(e.center().Y - y) < P.FUSE for _, y in side[1::2])]
         p = bd.fillet(tips, P.POINT_R)
-    p = soften(p + (jaw_pad(0.0, P.FACE_CHIN[0]) if teeth else jaw_pad(P.rest_angle(), P.PAD_HALF)), P.FIL, loaded)
+    p = soften(p + (jaw_pad(0.0, P.FACE_CHIN[0]) if teeth else jaw_pad(P.rest_angle(), P.PAD_HALF)), P.FIL, somewhere(loaded))
     if teeth:
         p += jaw()
     for x, s in P.FACE_SCREWS:

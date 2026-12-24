@@ -1,0 +1,158 @@
+{
+ "spec": "/home/user/robobuild123d/robots/rbmk/spec.json",
+ "rendered_at": 1798084681.1306906,
+ "bodies": [
+  "chassis",
+  "base_plate",
+  "lid",
+  "holddown",
+  "ins_t0",
+  "ins_b0",
+  "ins_t1",
+  "ins_b1",
+  "ins_t2",
+  "ins_b2",
+  "ins_t3",
+  "ins_b3",
+  "nut_sw0",
+  "nut_sw1",
+  "weapon_motor_r_stator",
+  "weapon_r",
+  "weapon_motor_r_can",
+  "weapon_shaft_r",
+  "lock_pin_r",
+  "bracket_r",
+  "roller_plate_r",
+  "roller_r",
+  "ins_fr0",
+  "ins_fr1",
+  "el_wesc_r",
+  "weapon_motor_l_stator",
+  "weapon_l",
+  "weapon_motor_l_can",
+  "weapon_shaft_l",
+  "lock_pin_l",
+  "bracket_l",
+  "roller_plate_l",
+  "roller_l",
+  "ins_fl0",
+  "ins_fl1",
+  "el_wesc_l",
+  "roller_axle",
+  "el_battery",
+  "el_rx",
+  "el_switch",
+  "lid_s0",
+  "base_s0",
+  "lid_s1",
+  "base_s1",
+  "lid_s2",
+  "base_s2",
+  "lid_s3",
+  "base_s3",
+  "sw_s0",
+  "sw_s1",
+  "bar_r0",
+  "bar_r1",
+  "bar_r2",
+  "bar_r3",
+  "mot_r0",
+  "mot_r1",
+  "front_r0",
+  "front_r1",
+  "bar_l0",
+  "bar_l1",
+  "bar_l2",
+  "bar_l3",
+  "mot_l0",
+  "mot_l1",
+  "front_l0",
+  "front_l1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -8.55,
+    5.6000000000000005,
+    9.6
+   ],
+   "to": [
+    -3.0,
+    -18.25,
+    11.6
+   ]
+  },
+  "w_sw_wesc_r": {
+   "from": [
+    0.0,
+    -18.25,
+    11.6
+   ],
+   "to": [
+    20.95,
+    -5.2,
+    6.1
+   ]
+  },
+  "w_sw_wesc_l": {
+   "from": [
+    0.0,
+    -18.25,
+    11.6
+   ],
+   "to": [
+    20.95,
+    -5.2,
+    10.1
+   ]
+  },
+  "w_ph_r": {
+   "from": [
+    17.95,
+    16.8,
+    6.1
+   ],
+   "to": [
+    26.782958690781246,
+    22.42939777916337,
+    4.942494812064717
+   ]
+  },
+  "w_ph_l": {
+   "from": [
+    17.95,
+    16.8,
+    10.1
+   ],
+   "to": [
+    -26.782958690781246,
+    22.42939777916337,
+    4.942494812064717
+   ]
+  },
+  "w_rx_wesc_r": {
+   "from": [
+    -9.649999999999999,
+    6.0,
+    6.1
+   ],
+   "to": [
+    14.95,
+    -5.2,
+    6.1
+   ]
+  },
+  "w_rx_wesc_l": {
+   "from": [
+    -9.649999999999999,
+    11.0,
+    6.1
+   ],
+   "to": [
+    14.95,
+    -5.2,
+    10.1
+   ]
+  }
+ }
+}

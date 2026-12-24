@@ -2,6 +2,7 @@
 
 WHY: every robot had its own copy of the same box, rod, profile, tyre, wheel, insert bore and fence. A fix or a new
 option had to be made dozens of times. A robot now keeps its master numbers in params.py and passes them here.
+The boxes, rods, profiles, mirrors and solid counts themselves live in robot.shapes; this module only names them.
 
 Coordinates are the robots' own: X right, Y forward, Z up. Limits may be given in either order.
 
@@ -19,39 +20,24 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import partial
 
 import build123d as bd
+
+from robot import shapes
+from robot.shapes import (  # noqa: F401 - this module's names for the one set of drawing helpers
+    both, box as span, for_side as on_side, mirror_x as mirrored, one as single, prism_x as side_profile, prism_y as front_profile,
+    prism_z as plan_profile, rod_x, rod_y, rod_z,
+)
 
 BASE = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 OVERRUN = 1.0           # mm a cutter reaches past the face that it opens
 HULL_SEAM_DEG = 200.0   # turns each circle's seam vertex off the tangent points of a hull
 
-
-class SolidCountError(AssertionError, ValueError):
-    """A part came out as no solid or as several."""
+one = partial(shapes.one, clean="first")     # the only solid of a shape, with coplanar faces merged
 
 
 # ------------------------------------------------------------------------------------------------ solids by limits
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    """Cylinder along X from x0 to x1."""
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_y(r, y0, y1, x=0.0, z=0.0):
-    """Cylinder along Y from y0 to y1."""
-    return bd.Pos(x, (y0 + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, abs(y1 - y0))
-
-
-def rod_z(r, z0, z1, x=0.0, y=0.0):
-    """Cylinder along Z from z0 to z1."""
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, abs(z1 - z0))
-
-
 def rod_along(at, direction, r, length, back=0.0):
     """Cylinder from `back` before the point `at`, running `length` past it along the unit vector `direction`."""
     d = bd.Vector(*direction)
@@ -65,23 +51,6 @@ def x_rod(x0, x1, yz, r):
 
 
 # ------------------------------------------------------------------------------------------------ extruded profiles
-def side_profile(points, x0, x1):
-    """Closed (y, z) outline extruded from x0 to x1."""
-    x0, x1 = sorted((x0, x1))
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def front_profile(points, y0, y1):
-    """Closed (x, z) outline extruded from y0 to y1."""
-    y0, y1 = sorted((y0, y1))
-    return bd.Pos(0, y1, 0) * bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(*points, close=True)), y1 - y0)
-
-
-def plan_profile(points, z0, z1):
-    """Closed (x, y) outline extruded from z0 to z1."""
-    return extrude_z(bd.make_face(bd.Polyline(*points, close=True)), z0, z1)
-
-
 def extrude_z(sketch, z0, z1):
     """An (x, y) sketch extruded from z0 to z1."""
     z0, z1 = sorted((z0, z1))
@@ -101,40 +70,12 @@ def hull_yz(circles, x0, x1):
 
 
 # ------------------------------------------------------------------------------------------------ left and right
-def mirrored(shape):
-    """The shape on the other side of the robot."""
-    return bd.mirror(shape, bd.Plane.YZ)
-
-
-def both(shape):
-    """The shape and its mirror image in one."""
-    return shape + mirrored(shape)
-
-
-def on_side(shape, side):
-    """A right-hand shape for side > 0, else its mirror image."""
-    return shape if side > 0 else shape.mirror(bd.Plane.YZ)
-
-
 def mirror_of(builder):
     """Builder of the mirror image of the one solid that `builder` makes."""
     return lambda: one(mirrored(builder()))
 
 
 # ------------------------------------------------------------------------------------------------ solid counts
-def single(shape):
-    """The only solid of a shape, as built."""
-    solids = shape.solids()
-    if len(solids) != 1:
-        raise SolidCountError(f"expected one solid, got {len(solids)}: {[(round(s.volume, 2), s.center()) for s in solids]}")
-    return solids[0]
-
-
-def one(shape):
-    """The only solid of a shape, with coplanar faces merged."""
-    return single(shape.clean())
-
-
 def total(items):
     """Union of all items."""
     first, *rest = items
@@ -158,7 +99,6 @@ def polar_at(u, v, r, deg):
 
 def catalog_size(part_id):
     """(x, y, z) size of a catalog part."""
-    from robot import shapes
     from robot.catalog import find
 
     size = shapes.to_solid(find(part_id).shape).bounding_box().size

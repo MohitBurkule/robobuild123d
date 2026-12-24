@@ -2,35 +2,17 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import replace
 
-import build123d as bd
 import numpy as np
 
-from robot.cad.holes import hole
+from robot.cad import fastener_catalog as fc
+from robot.cad.fastener_catalog import ScrewRow as Screw
 
 from . import params as P
-from .shapes import ring
 
 BLADE_FRAME = np.array([P.DISC_X1, P.HEAD_Y, P.HEAD_Z])
 FRAMES = {"clamp": BLADE_FRAME, "blade": BLADE_FRAME}
-
-
-@dataclass(frozen=True)
-class Screw:
-    id: str
-    size: str
-    at: tuple          # head bearing face, world
-    axis: tuple
-    through: tuple
-    into: str
-    grip: float
-    thread: str = "tapped"
-    reason: str = ""
-
-    @property
-    def length(self):
-        return float(self.size.split("x")[1])
 
 
 def table():
@@ -47,28 +29,22 @@ def table():
     out += [Screw(f"f_servo_{i}", "M2x8", (ear, P.SERVO_Y + d, P.PIVOT_Z), (-1, 0, 0), ("servo",), "tub", P.SERVO_EAR_Z1 - P.SERVO_EAR_Z0,
                   reason="servo ears clamp on their posts along the output axis") for i, d in enumerate((-P.SERVO_EAR_HOLE, P.SERVO_EAR_HOLE), 1)]
     out += [Screw(f"f_stator_{i}", "M2x8", (P.HEAD_X1, P.HEAD_Y + a, P.HEAD_Z + b), (-1, 0, 0), ("arm",), "wm_stator", P.HEAD_X1 - P.HEAD_X0, "through")
-            for i, (a, b) in enumerate(ring(P.STATOR_BC_R, 4, 45.0), 1)]
+            for i, (a, b) in enumerate(fc.bolt_circle(P.STATOR_BC_R, 4, 45.0), 1)]
     out += [Screw(f"f_blade_{i}", "M2x6", (P.CLAMP_X0, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), ("clamp", "blade"), "wm_bell", P.DISC_X1 - P.CLAMP_X0, "through")
-            for i, (a, b) in enumerate(ring(P.BELL_BC_R, 2, P.SCREW_PHASE), 1)]      # four M2 heads would overlap on this bell's 5 mm circle
+            for i, (a, b) in enumerate(fc.bolt_circle(P.BELL_BC_R, 2, P.SCREW_PHASE), 1)]      # four M2 heads would overlap on this bell's 5 mm circle
     return out
 
 
 def cut(part, s):
     off = FRAMES.get(part, np.zeros(3))
     for f in table():
-        at = np.asarray(f.at, float) - off
-        kw = {"axis": f.axis, "fastener": f.size, "head": "button"}
-        if part in f.through:
-            s, _ = hole(s, at=tuple(at), into="through", side="head", grip=f.grip + (0 if part == f.into else P.OVER), **kw)
+        f = replace(f, at=tuple(np.asarray(f.at, float) - off))
+        if part in f.through:                   # the fork screws pass one wall of the jaw and thread into its other one
+            s = s - f.head_cutter(f.grip + (0 if part == f.into else P.OVER))
         if part == f.into:
-            s, _ = hole(s, at=tuple(at + f.grip * np.asarray(f.axis, float)), into=f.thread, side="thread", engage=f.length - f.grip, **kw)
+            s = s - f.thread_cutter()
     return s
 
 
 def records():
-    out = []
-    for f in table():
-        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
-        why = {"reason": f.reason} if f.reason else {}
-        out.append({**rec.to_spec(f.id, through=list(f.through), threads_into=f.into, tool="hex1.3", removable=True), **why})
-    return out
+    return fc.spec_records(table())

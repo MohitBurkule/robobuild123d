@@ -6,7 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1]), str(HERE / "src")]
 from sfm import params as P  # noqa: E402
-from sfm.screws import table, tool  # noqa: E402
+from sfm.screws import table  # noqa: E402
 
 ORANGE, CLEAR, BLACK, STEEL, BLUE, RED = "#f58212", "#d9d6d2", "#1b1b1d", "#55534f", "#1d3fae", "#a5121f"
 PETG = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
@@ -118,11 +118,11 @@ connect("switch", "chassis", "interlock", "body between two posts, ears in slots
 connect("switch", "lid_r", "interlock", "the screwed lid lies on the ears; only the lever passes its window")
 fasteners = []
 for fid, f in table().items():
-    rec = tool(f)[1]
-    fasteners.append(rec.to_spec(fid, through=f["through"], threads_into=f["thread"], tool="hex1.3", **{"removable": True, **f["extra"]}))
-    if str(f["thread"]).startswith("ins_"):
+    rec = f.record()
+    fasteners.append(f.to_spec(rec))
+    if str(f.into).startswith("ins_"):
         L = rec.hole["insert_len"]
-        cots(f["thread"], "insert", "heatset_m2", [a + v * (f["grip"] + L / 2) for a, v in zip(f["at"], f["axis"])], retained="press_fit")
+        cots(f.into, "insert", "heatset_m2", [a + v * (f.grip + L / 2) for a, v in zip(f.at, f.axis)], retained="press_fit")
 
 
 def wire(wid, a, b, awg, kind, **kw):

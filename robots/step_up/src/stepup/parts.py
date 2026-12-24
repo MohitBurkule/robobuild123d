@@ -7,9 +7,12 @@ from pathlib import Path
 import build123d as bd
 
 from robot.cad.parts_lib import both, one, plan_profile as plan, rod_x, rod_y, rod_z, side_profile as side, span
+from robot.cad import rounding
+from robot.cad.rounding import closed_mesh, somewhere
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True, checks=(closed_mesh(0.3, 0.6),))
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -140,7 +143,7 @@ def tub():
     x0, x1 = P.SERVO_X - P.SERVO_H / 2 - P.FIT, P.SERVO_X + P.SERVO_H / 2 + P.GAP
     body -= span(x0, x1, P.FRONT_Y - 2 * P.WALL, P.FAR, P.SERVO_Z - P.SERVO_W / 2 - P.RUN, P.FAR)
     body -= span(P.SCOOP_NOTCH[0], P.SERVO_X, P.FRONT_Y - 2 * P.WALL, P.FAR, P.NOTCH_Z, P.FAR)
-    body = soften(body, P.FIL, loaded)
+    body = soften(body, P.FIL, somewhere(loaded))
     body += fence(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, 4.0) + fence(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, 3.4)
     body -= switch_cut()
     for x, y in P.LID_SCREWS:

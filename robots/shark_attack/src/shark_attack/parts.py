@@ -1,5 +1,6 @@
 """Shark Attack manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import partial
 
 import build123d as bd
 
@@ -7,9 +8,12 @@ from robot.cad import gears
 from robot.cad.parts_lib import (
     BlindBore, both, DShaftWheel, plan_profile as plan, rod_along as rod, side_profile as prism, span as box, x_rod,
 )
+from robot.cad import rounding
+from robot.cad.rounding import at_mid
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, retry=(0.95, 1.35, 1.0), checks=(rounding.closed_mesh(poles_ok=True),))
 
 BIG = 200.0
 C, LOW = bd.Align.CENTER, bd.Align.MIN
@@ -182,7 +186,7 @@ def tub():
     t = soften(t + arm_post(), P.FIL)
     t += both(cradle()) + battery_fence()
     y = P.WHEEL_Y - P.MOTOR_W / 2 - P.RIB
-    t = soften(t, P.FIL, lambda p: p.Y < y and p.Z > zf + P.SNUG)        # rear posts against the cradles
+    t = soften(t, P.FIL, at_mid(lambda p: p.Y < y and p.Z > zf + P.SNUG))        # rear posts against the cradles
     l, w = P.SW_L / 2 + P.SW_PLAY, P.SW_W / 2 + P.SNUG
     pocket = box(-l, l, -BIG, w, zf + P.SW_LIFT, BIG)        # open to the rear, front corners round
     pocket = bd.fillet(pocket.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], P.FIL)

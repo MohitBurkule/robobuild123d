@@ -1,4 +1,5 @@
 """Printed / cut parts of Burning Tiger, each built in the robot frame (assembled position). Sizes live in params.py."""
+from functools import partial
 from math import cos, pi, sin
 
 from build123d import (
@@ -8,8 +9,12 @@ from build123d import (
 
 from robot.cad.parts_lib import hull_yz, rod_x as cyl_x, rod_y as cyl_y, rod_z as cyl_z, side_profile as yz, total
 
+from robot.cad import rounding
+from robot.cad.rounding import near
+
 from . import params as P
-from .ease import ease
+
+ease = partial(rounding.ease, upright=rounding.AXIS_R, passes=4, checks=(rounding.no_new_slivers,))     # neighbours change after each fillet: look again
 
 MIN3 = (Align.MIN,) * 3
 SIDES = (1, -1)
@@ -51,7 +56,7 @@ def body():
         b += both(lambda s: _motor_cradle(s, ay))
         b -= both(lambda s: _shaft_slot(s, ay))
     b += _servo_mount() + _battery_rails() + _esc_rails()
-    return ease(_switch_seat(_nose_seat(b)), _loads(), P.EASE_REACH, P.EASE)
+    return ease(_switch_seat(_nose_seat(b)), P.EASE, near(_loads(), P.EASE_REACH))
 
 
 def _loads():
@@ -176,7 +181,7 @@ def lid():
     p += total(_battery_foot(x) for x in P.FOOT_X)
     p -= drill_x(P.M3_CLEAR_R, *P.PIVOT)
     p -= total(cyl_z(P.M2_CLEAR_R, z0 - 1, z1 + 1, x, y) for x, y in P.LID_SCREWS)
-    return ease(p, [(s * x, *P.PIVOT) for s in SIDES for x in P.LUG_X], P.EASE_REACH * 2, P.EASE)
+    return ease(p, P.EASE, near([(s * x, *P.PIVOT) for s in SIDES for x in P.LUG_X], P.EASE_REACH * 2))
 
 
 def _window(p):
@@ -226,8 +231,8 @@ def _nose_shell(solid_to):
 def _nose_holes(n):
     n -= both(lambda s: cyl_y(P.M3_CLEAR_R, -1, P.THRU, s * P.BIG_X, P.BIG_Z))
     ends = (0, P.NOSE_Y1 / 2, P.NOSE_Y1)
-    n = ease(n, [(s * x, y, z) for s in SIDES for x, z in ((P.BIG_X, P.BIG_Z), (P.NOSE_X, P.BODY_Z0)) for y in ends], P.EASE_REACH, P.EASE)
-    return ease(n, [(s * x, P.NOSE_Y1, P.FORK_BOLT[1]) for s in SIDES for x in (P.LUG_IN, P.LUG_OUT)], P.LUG_REACH, P.EASE)
+    n = ease(n, P.EASE, near([(s * x, y, z) for s in SIDES for x, z in ((P.BIG_X, P.BIG_Z), (P.NOSE_X, P.BODY_Z0)) for y in ends], P.EASE_REACH))
+    return ease(n, P.EASE, near([(s * x, P.NOSE_Y1, P.FORK_BOLT[1]) for s in SIDES for x in (P.LUG_IN, P.LUG_OUT)], P.LUG_REACH))
 
 
 def nose_fork():
@@ -322,7 +327,7 @@ def _sheet_seat():
 def arm():
     a = both(_rail) + _scoop_base() - _scoop_holes(P.INSERT_R, -P.PLATE_T - P.INSERT_L - 1, 1)
     spots = [P.slope(d, -P.BOSS_DEEP / 2, x) for x, d in P.SCOOP_SCREWS] + [(s * P.RAIL_OUT, *P.PIVOT) for s in SIDES]
-    return ease(a, spots, P.EASE_REACH * 2, P.EASE) - _sheet_seat()
+    return ease(a, P.EASE, near(spots, P.EASE_REACH * 2)) - _sheet_seat()
 
 
 def scoop_plate():
@@ -350,7 +355,7 @@ def tube_rear_r():
     """Right spacer with a thin sleeve the link eye turns on."""
     t = _tube(P.TUBE_R_YZ, P.LINK_X[1] + P.FIT, P.RAIL_IN) + \
         _tube(P.TUBE_R_YZ, P.LINK_X[0] - P.FIT, P.LINK_X[1] + 1, P.SLEEVE_R)
-    return ease(t, [(P.LINK_X[1], *P.TUBE_R_YZ)], P.EASE_REACH, P.EASE)
+    return ease(t, P.EASE, near([(P.LINK_X[1], *P.TUBE_R_YZ)], P.EASE_REACH))
 
 
 def link():

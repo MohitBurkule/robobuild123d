@@ -1,43 +1,39 @@
-"""Small shape helpers shared by all parts."""
-from build123d import Align, Box, Circle, Cylinder, Location, Plane, Polygon, Pos, Rot, Sketch, extrude, make_hull
+"""Drawing helpers of robot.shapes taking (lo, hi) pairs, and the same in the slope frame."""
+from build123d import Box, Circle, Location, Plane, Pos, Rot, Sketch, extrude, make_hull
 
-from robot.cad.parts_lib import both, total  # noqa: F401
+from robot import shapes as S
+from robot.cad.parts_lib import total  # noqa: F401
+from robot.shapes import both  # noqa: F401
 
 from . import params as P
 
-MIN3 = (Align.MIN,) * 3
 SLOPE = Location(P.slope(0), (-P.TILT, 0, 0))        # slope frame -> world
 
 
 def box(xs, ys, zs):
-    (x0, x1), (y0, y1), (z0, z1) = (sorted(v) for v in (xs, ys, zs))
-    return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=MIN3)
+    return S.box(*xs, *ys, *zs)
+
+
+def yz(points, xs):
+    """(y, z) outline extruded along X."""
+    return S.prism_x(points, *xs)
+
+
+def xy(points, zs):
+    return S.prism_z(points, *zs)
+
+
+def rod_x(r, xs, y, z):
+    return S.rod_x(r, *xs, y, z)
+
+
+def rod_z(r, zs, x, y):
+    return S.rod_z(r, *zs, x, y)
 
 
 def slab(xs, ts, ns):
     """Box in the slope frame, in world position."""
     return SLOPE * box(xs, ts, ns)
-
-
-def yz(points, xs):
-    """(y, z) outline extruded along X."""
-    x0, x1 = sorted(xs)
-    return Pos(x0, 0, 0) * extrude(Plane.YZ * Polygon(*points, align=None), x1 - x0, dir=(1, 0, 0))
-
-
-def xy(points, zs):
-    z0, z1 = sorted(zs)
-    return Pos(0, 0, z0) * extrude(Polygon(*points, align=None), z1 - z0)
-
-
-def rod_x(r, xs, y, z):
-    x0, x1 = sorted(xs)
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
-
-
-def rod_z(r, zs, x, y):
-    z0, z1 = sorted(zs)
-    return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, z1 - z0)
 
 
 def rod_n(r, ns, x, t):

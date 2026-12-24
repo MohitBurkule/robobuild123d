@@ -1,17 +1,14 @@
 """Small solid helpers shared by the Brisk part files."""
 import math
+from functools import partial
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, one, plan_profile as plan, rod_x, side_profile as side, span  # noqa: F401
+from robot.shapes import both, box as span, one as _one, prism_x as side, prism_y as front, prism_z as plan, rod_x  # noqa: F401
 
 from . import params as P
 
-
-def front(points, y0, y1):
-    """Extrude an (x, z) outline along Y."""
-    face = bd.Plane.XZ * bd.make_face(bd.Polyline(*points, close=True))
-    return bd.Pos(0, y1, 0) * bd.extrude(face, y1 - y0)
+one = partial(_one, clean="first")
 
 
 def bar(p, rp, q, rq, x0, x1):

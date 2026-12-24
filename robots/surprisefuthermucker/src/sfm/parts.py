@@ -7,7 +7,7 @@ from robot.cad.parts_lib import both, plan_profile as prism, rod_x, rod_z, side_
 
 from . import params as P
 from .rounding import one, round_inside
-from .screws import drill, table, tool
+from .screws import drill, table
 
 EPS = 0.01
 
@@ -197,7 +197,7 @@ def ramped(pocket):
 
 
 def inserts(prefix):
-    return [f["thread"] for f in table().values() if str(f["thread"]).startswith(prefix)]
+    return [f.into for f in table().values() if str(f.into).startswith(prefix)]
 
 
 def pod_fittings():
@@ -285,9 +285,9 @@ def plate(outer=False):
     """One disc lamination, x from 0 to its thickness; the outer one is counterbored for the bell screw heads."""
     p = bd.extrude(bd.Plane.YZ * disc_face(), P.PLATE_T)
     for f in table().values():
-        if "plate_0" in f["through"]:
-            h = tool(f)[1].hole
-            x, y, z = 0, f["at"][1] - P.AXIS_Y, f["at"][2] - P.AXIS_Z
+        if "plate_0" in f.through:
+            h = f.record().hole
+            x, y, z = 0, f.at[1] - P.AXIS_Y, f.at[2] - P.AXIS_Z
             p -= rod_x(h["clearance_d"] / 2, -1, P.PLATE_T + 1, y, z)
             if outer:
                 p -= rod_x(h["cbore_d"] / 2, -1, h["cbore_depth"], y, z)

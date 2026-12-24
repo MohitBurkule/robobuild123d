@@ -13,16 +13,16 @@ RIB_DEPTH = 0.4
 
 
 def _tube(r0, r1, x0, x1):
-    return rod_x(x0, x1, P.WHEEL_Y, P.AXLE_Z, r1) - rod_x(x0 - 1, x1 + 1, P.WHEEL_Y, P.AXLE_Z, r0)
+    return rod_x(r1, x0, x1, P.WHEEL_Y, P.AXLE_Z) - rod_x(r0, x0 - 1, x1 + 1, P.WHEEL_Y, P.AXLE_Z)
 
 
 def hub_right():
     rim_r = P.WHEEL_R - P.TYRE_T
-    h = _tube(rim_r - P.RIB, rim_r, P.WHEEL_X0, P.WHEEL_X1) + rod_x(P.WHEEL_X0, P.WHEEL_X1, P.WHEEL_Y, P.AXLE_Z, HUB_BOSS_R)
+    h = _tube(rim_r - P.RIB, rim_r, P.WHEEL_X0, P.WHEEL_X1) + rod_x(HUB_BOSS_R, P.WHEEL_X0, P.WHEEL_X1, P.WHEEL_Y, P.AXLE_Z)
     spoke = box(P.WHEEL_X0, P.WHEEL_X0 + WEB_T, -SPOKE_W / 2, SPOKE_W / 2, 0, rim_r - P.RIB / 2)
     for i in range(SPOKES):
         h = h + bd.Pos(0, P.WHEEL_Y, P.AXLE_Z) * bd.Rot(360 / SPOKES * i, 0, 0) * spoke
-    bore = rod_x(P.WHEEL_X0 - 1, P.SHAFT_END_X + P.SNUG, P.WHEEL_Y, P.AXLE_Z, P.SHAFT_R)
+    bore = rod_x(P.SHAFT_R, P.WHEEL_X0 - 1, P.SHAFT_END_X + P.SNUG, P.WHEEL_Y, P.AXLE_Z)
     flat = box(P.WHEEL_X0 - 1, P.WHEEL_X1, P.WHEEL_Y + P.SHAFT_FLAT, P.WHEEL_Y + P.WHEEL_R, P.AXLE_Z - P.WALL, P.AXLE_Z + P.WALL)
     return h - (bore - flat)
 
