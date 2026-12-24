@@ -1,5 +1,5 @@
 """SurpriseFutherMucker masters (mm). Shape numbers were measured on the AWS 63 photo with a camera solved from about 45
-landmarks (tools/camera_solve.py) and scaled by the weapon motor's 9 mm M2 bolt circle.
+hand-marked landmarks and scaled by the weapon motor's 9 mm M2 bolt circle.
 Frame: +x robot right (motor side, nearest the camera), +y forward (weapon), +z up, z = 0 at the drive axles,
 y = 0 midway between the axles."""
 import math
@@ -40,11 +40,11 @@ WALL = 1.2
 MOTOR_END = 0.15           # room at either end of a motor
 MOTOR_REAR = 0.45          # behind the rear motors, where the pod wall is close
 MOTOR_FRONT = 0.55         # and ahead of the front one, where the rim is thin
+FRONT_WALL_Y = WHEEL_YF + MOTOR_HALF_W + MOTOR_FRONT      # back of the pods' front walls
 MOTOR_SIDE = 0.66         # room beside a gearbox: its square corner clears the 1 mm round
 EASY_DEG = 30             # a wall may bend this much without counting as a notch
 LID_BEVEL = 0.55           # lower edge of the lids, clears the round in its seat
 LID_POCKET_RAMP = 1.5     # the thinned area slopes out over this length
-SLIP = 0.15               # drawn gap round a part that sits in a pocket
 POD_X1 = 38.1             # pod wall beside the wheels
 BULGE_X = 40.9            # pod wall between the wheels
 BULGE_Y0, BULGE_Y1 = 12.2, 19.0    # the bulge is full width inside Y0, gone outside Y1 (tyre at 12.9)
@@ -173,4 +173,3 @@ FAR = 80.0
 
 def rad(d):
     return math.radians(d)
-FRONT_WALL_Y = WHEEL_YF + MOTOR_HALF_W + MOTOR_FRONT      # back of the pods' front walls
