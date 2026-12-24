@@ -15,6 +15,7 @@ from robot.specgen import MODEL_FIRST, buyer, maker, rounded, write_spec  # noqa
 PHOTOS = ("aws66", "aws67", "aws68")
 ORIGIN = [0.0, 0.0, 0.0]
 BLUE, BLACK, TYRE = "#1f78d8", "#1c1d20", "#26272a"
+WHITE, CLEAR, INK = "#ece6d6", "#d3dadd", "#2a2430"
 
 
 made = maker("src/build_pantherk.py", "material", "up", "color", "label", "part", "at", "process", order=MODEL_FIRST,
@@ -33,16 +34,27 @@ def screw(id, at, d, through, insert, length, grip):
 def make(front="wedgelets", spec_name="Pantherk II"):
     """The whole spec for one build: `front` is the bolted-on front block; the photos of each build are in REFERENCE.json."""
     prongs = front == "wedgelets"
-    blue = BLUE if prongs else "#ece6d6"
+    blue = BLUE if prongs else WHITE
+    v = "" if prongs else "_white"                      # part variants of the AWS 66 build
     parts = [
-        made("tub", "structure", "petg", "+z", blue, "blue PETG tub: motor cradles, side pods, screw bosses, switch tray"),
-        made("lid", "armor", "petg", "-z", BLACK, "black lid: motor / battery / ESC hold-down pads, switch slot, two front tabs"),
-        made("picture", "other", "petg", "-z", "#7d5650", "panther-man picture panel, colour change in the lid print",
-             fused_with="lid"),
+        made("tub", "structure", "petg", "+z", blue, "blue PETG tub: motor cradles, side pods, screw bosses, switch tray" if prongs else
+             "white PETG tub: motor cradles, side pods, screw bosses, switch tray, floor tongue under the name plate", part=f"tub{v}"),
+        made("lid", "armor", "petg", "-z", BLACK if prongs else WHITE, "black lid: motor / battery / ESC hold-down pads, switch slot, two front tabs"
+             if prongs else "white lid: motor / battery / ESC hold-down pads, switch slot, open slot ahead of the picture", part=f"lid{v}"),
+        made("picture", "other", "petg", "-z", "#7d5650" if prongs else "#80694f", "panther-man picture panel, colour change in the lid print",
+             fused_with="lid", part=f"picture{v}"),
         made(front, "wedge", "petg", "+y", blue,
              "screw-on front block with two hollow ramp prongs" if prongs else "screw-on full-width name-plate wedge"),
-        made("side_guard", "armor", "petg", "+x", blue, "side guard outside the right wheels, bolted to the side pod and the prong lug"),
     ]
+    if prongs:
+        parts.append(made("side_guard", "armor", "petg", "+x", blue, "side guard outside the right wheels, bolted to the side pod and the prong lug"))
+        guards = (("", 1, "side_guard"),)
+    else:
+        parts.append(made("name", "other", "petg", "+y", INK, "PANTHERK II, colour change in the name-plate print", fused_with=front))
+        guards = (("", 1, "guard_r"), ("_l", -1, "guard_l"))
+        for tag, s, id in guards:
+            parts.append(made(id, "armor", "pc", "+x" if s > 0 else "-x", CLEAR, "clear guard outside the wheels, runs on ahead of the name plate",
+                              part=f"guard_white{id[5:]}", process="laser") | {"alpha": 0.5})
     fasteners, connections, allow = [], [], []
 
 
@@ -57,15 +69,22 @@ def make(front="wedgelets", spec_name="Pantherk II"):
         insert(f"ins_lid{i}", (x, y, P.LID_Z0 - P.INSERT_L / 2), ORIGIN, "lid screw")
         fasteners.append(screw(f"s_lid{i}", (x, y, P.TUB_Z1), [0, 0, -1], "lid", f"ins_lid{i}", 5, P.LID_T))
     for i, x in enumerate(P.FRONT_SCREW_X):
-        insert(f"ins_front{i}", (x, P.FRONT_Y0 - P.INSERT_L / 2, P.FRONT_SCREW_Z), [90, 0, 0], "front wall")
-        grip = P.BLOCK_T
-        fasteners.append(screw(f"s_front{i}", (x, P.FRONT_Y0 + grip, P.FRONT_SCREW_Z), [0, -1, 0], front, f"ins_front{i}",
-                               8, grip))
-    for i, (y, z) in enumerate(P.GUARD_SCREWS):
-        host, where = (front, "front block lug") if y else ("tub", "side pod")
-        insert(f"ins_guard{i}", (P.GUARD_X0 - P.INSERT_L / 2, y, z), [0, 90, 0], where, host)
-        grip = P.GUARD_T - P.HEAD_H
-        fasteners.append(screw(f"s_guard{i}", (P.GUARD_X0 + grip, y, z), [-1, 0, 0], "side_guard", f"ins_guard{i}", 5, grip))
+        if prongs:
+            insert(f"ins_front{i}", (x, P.FRONT_Y0 - P.INSERT_L / 2, P.FRONT_SCREW_Z), [90, 0, 0], "front wall")
+            fasteners.append(screw(f"s_front{i}", (x, P.FRONT_Y0 + P.BLOCK_T, P.FRONT_SCREW_Z), [0, -1, 0], front, f"ins_front{i}", 8, P.BLOCK_T))
+            continue
+        insert(f"ins_front{i}", (x, P.LEDGE_SCREW_Y, P.LEDGE_Z1 + P.INSERT_L / 2), [180, 0, 0], "name plate", front)
+        up = screw(f"s_front{i}", (x, P.LEDGE_SCREW_Y, P.TUB_Z0), [0, 0, 1], "tub", f"ins_front{i}", 5, P.LEDGE_T)
+        up["head"] = "countersunk"
+        up["hole"] |= {"head": "csk", "head_std": "ISO 14581", "head_dk": 2 * P.CSK_R, "head_k": P.CSK_H, "csk_angle": 90.0,
+                       "csk_d": 2 * P.CSK_SEAT_R, "csk_depth": P.CSK_H, "sink": 0.0}
+        fasteners.append(up)
+    for tag, s, guard in guards:
+        for i, (y, z) in enumerate(P.GUARD_SCREWS):
+            host, where = (front, "front block lug") if y else ("tub", "side pod")
+            insert(f"ins_guard{tag}{i}", (s * (P.GUARD_X0 - P.INSERT_L / 2), y, z), [0, 90, 0], where, host)
+            grip = P.GUARD_T - P.HEAD_H if prongs else P.W_GUARD_T
+            fasteners.append(screw(f"s_guard{tag}{i}", (s * (P.GUARD_X0 + grip), y, z), [-s, 0, 0], guard, f"ins_guard{tag}{i}", 5, grip))
 
     for end, y in (("f", P.AXLE_Y), ("r", -P.AXLE_Y)):
         for tag, s in (("r", 1), ("l", -1)):
