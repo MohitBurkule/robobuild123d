@@ -50,7 +50,7 @@ join("servo", "lid", "interlock", "a rib of the lid stands 0.15 mm above the cas
 # ------------------------------------------------------------------------------------------------ drive, electronics
 rig.drive("tub", "lid", lid_reason="the screwed lid lies 0.3 mm above the gearbox")
 rig.electronics("tub", "lid", None, battery_turn=0, board_turn=0)
-rig.rear_switch("tub", 0, P.REAR_Y + P.NICHE[2], P.SWITCH_Z)
+rig.slide_switch("tub", (0, P.REAR_Y + P.NICHE[2], P.SWITCH_Z), rear=True)
 
 photo = "upgraded_for_the_roboteers_pleasure.aws67"
 spec = rig.spec("upgraded_for_the_roboteers_ple", "other", ("Upgraded for the Roboteers Pleasure", "AWS 66, 67 and 68 photos in reference/"), [photo], "arm", 60, first=[

@@ -40,7 +40,8 @@ rig.lifter_servo("panel", "tub", "lid")
 
 # ------------------------------------------------------------------------------------------------ drive, electronics
 rig.drive("tub", "lid")
-rig.electronics("tub", "lid", P.SWITCH, battery_turn=90, board_turn=0, roof="shell", switch_rear=P.REAR_Y)
+rig.electronics("tub", "lid", None, battery_turn=90, board_turn=0)
+rig.slide_switch("shell", (P.SWITCH[0], P.REAR_Y, P.SWITCH[1]), rear=True)
 
 write_spec(HERE, rig.spec("hot_flip", "flipper", ("Hot Flip", "AWS 71 photo in reference/"), ["hot_flip.aws71"], "panel", 90, first=[
     {"parts": ["shell", "panel", "pin_r", "pin_l", "switch", *(f"ins_shell{i}" for i in range(len(C.screws)))], "path": [[*OFF], [0, 0, 1]],

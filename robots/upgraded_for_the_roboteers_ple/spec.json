@@ -1067,22 +1067,6 @@
  ],
  "wires": [
   {
-   "id": "w_bat_sw",
-   "from": "battery.xt30",
-   "to": "switch.in",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 8.0
-  },
-  {
-   "id": "w_sw_esc",
-   "from": "switch.out",
-   "to": "rx_esc.bat",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 8.0
-  },
-  {
    "id": "w_m_r",
    "from": "rx_esc.m1",
    "to": "motor_r.terminals",
@@ -1104,6 +1088,22 @@
    "to": "servo.signal",
    "kind": "signal",
    "awg": 28,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
    "slack_mm": 8.0
   }
  ],
