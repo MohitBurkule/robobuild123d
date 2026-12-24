@@ -25,7 +25,9 @@ BEARINGS = {
     "693": (3, 8, 4), "694": (4, 11, 4), "695": (5, 13, 4), "623": (3, 10, 4), "624": (4, 13, 5), "625": (5, 16, 5),
     "603": (3, 9, 5), "604": (4, 12, 4), "605": (5, 14, 5), "608": (8, 22, 7),
 }
-SHIELDED_W = {"MR63": 2.5}  # sold open and, a little wider, with shields (ZZ): either is the real part
+# Shielded (ZZ / 2RS) widths where they differ from the open bearing (NMB, SKF miniature): either is the real part.
+SHIELDED_W = {"682": 2.3, "683": 3, "684": 4, "685": 5, "686": 5, "MR52": 2.5, "MR63": 2.5, "MR74": 2.5, "MR84": 3,
+              "MR85": 2.5, "MR95": 3, "MR105": 4, "MR106": 3, "MR117": 3, "MR128": 3.5}
 _BRG = re.compile(r"\b((?:MF|MR|F)?\d{2,4})(?:ZZ|2RS|RS|Z)?\b", re.I)
 METRIC_D = {1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0}
 STD_LEN = {2, 2.5, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 30, 35, 40, 45, 50}
