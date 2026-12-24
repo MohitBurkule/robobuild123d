@@ -268,6 +268,36 @@ def test_belt_beside_the_hub_fails():
     assert any("beside" in x.message for x in rep.findings), [x.message for x in rep.findings]
 
 
+def test_belt_on_a_long_core_uses_the_other_pulleys_joint_axis():
+    ring = {"type": "subtract", "base": BOX(1, 38, 12), "cut": [BOX(3, 36, 10)]}
+    d = _belt(ring)
+    pa, pb = (next(p for p in d["parts"] if p["id"] == i) for i in ("pa", "pb"))
+    pb["shape"] = CYLX(5, 40)     # longer than wide: its thinnest extent is not its axis
+    pa["joint"] = {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 13, 20], "min": 0, "max": 360}
+    f = run(d, "belt_wrap").get("cots.belt_wrap")
+    assert f is not None and f.passed
+
+
+# ---------------------------------------------------------------------------------------------- spinner.bearing
+def _wide_drum(left_support):
+    d = chassis()
+    up = lambda i, x: {"id": i, "kind": "structure", "material": "aluminium", "process": "cnc", "at": [x, 80, 20],  # noqa: E731
+                       "shape": {"type": "subtract", "base": BOX(5, 20, 20), "cut": [CYLX(2.5, 9)]}}
+    d["parts"] += [
+        {"id": "axle", "kind": "shaft", "material": "steel", "process": "turned", "shape": CYLX(2.5, 70), "at": [0, 80, 20]},
+        {"id": "disc", "kind": "weapon", "material": "hardox", "process": "laser", "at": [0, 80, 20],
+         "shape": PLACE({"type": "subtract", "base": CYLX(15, 3), "cut": [CYLX(2.6, 9)]}, (22, 0, 0)),
+         "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 80, 20], "min": 0, "max": 360},
+         "weapon": {"kind": "drum", "spin_axis": [1, 0, 0], "supported_both_ends": True}},
+        up("right", 30), *([up("left", -30)] if left_support else [])]
+    return d
+
+
+def test_wide_drum_named_by_its_right_disc_finds_the_left_support():
+    assert not run(_wide_drum(True), "spinner").failed("spinner.bearing")
+    assert run(_wide_drum(False), "spinner").failed("spinner.bearing")
+
+
 # ---------------------------------------------------------------------------------- print.orientation_declared
 def _printed(po, shape=None):
     d = chassis()

@@ -3,7 +3,15 @@
 Outline numbers come from a camera fit of the three AWS photos (tools/photo_fit.py): the plate corners, the screws,
 the feet, the disc and the bearing block were triangulated between photos and scaled so the tub is as tall as the
 electronics need. Everything else is a clearance, a wall or a bought part's size.
+Swap a part by its catalogue id, move the body by HALF_W or FRONT_Y: the tub and the spec follow (robot/cad/chassis).
 """
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# --- bought parts, by catalogue id
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "lipo_2s_180"
+RX = "bbb_malenki_nano"
+
 # --- printing and fits
 WALL = 1.2            # outer wall of the tub (three 0.4 mm lines)
 RIB = 1.0             # inner ribs
@@ -27,13 +35,12 @@ WHEEL_R = 10.0
 WHEEL_Y = -32.0
 
 # --- bought parts
-MOTOR_H, MOTOR_W = 10.0, 12.0     # N10 gearbox lying flat
-MOTOR_FACE_X = 10.55              # catalogue frame: gearbox plate, brush end, shaft tip
-MOTOR_REAR_X = 10.55
-MOTOR_TIP_X = 19.55
-SHAFT_HOLE_R = 2.2
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-RX_L, RX_W, RX_H = 32.0, 19.0, 2.5
+MOT = Gearmotor.of(MOTOR)          # lying flat
+MOTOR_H, MOTOR_W = MOT.height, MOT.width
+BAT_YAW = 180
+SHAFT_ROOM = 0.7                  # round the shaft where it leaves the side wall
+BAT_L, BAT_W, BAT_H = Pack.of(BATTERY).size
+RX_L, RX_W, RX_H = Pack.of(RX).size
 ESC_L, ESC_W, ESC_T = 22.0, 11.0, 4.0
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
 WM_HALF = 6.25                    # BE1104 outrunner: base face to bell face is 12.5
@@ -102,9 +109,8 @@ RELIEF_R, RELIEF_T = 1.75, 1.2                   # room for the shaft end behind
 SHAFT_PAST = 0.1
 
 # --- drive
-MOTOR_X = HALF_WR - WALL - SNUG - MOTOR_FACE_X
+MOTOR_X = MotorSeat.x_at_wall(MOT, HALF_WR, WALL, SNUG)
 MOTOR_Y0 = WHEEL_Y - MOTOR_W / 2 - SNUG        # rear and front of the motor pocket
-MOTOR_Y1 = WHEEL_Y + MOTOR_W / 2 + SNUG
 MOTOR_BACK = 0.5                               # room behind the motors for the rounded rear corners
 REAR_Y = MOTOR_Y0 - MOTOR_BACK - WALL
 STEP_Y = WHEEL_Y + WHEEL_R + 1.1               # front bay's rear wall, clear of the tyre
@@ -112,32 +118,36 @@ WHEEL_X0 = HALF_WR + 1.2
 WHEEL_W = 8.0
 WHEEL_X1 = WHEEL_X0 + WHEEL_W
 TYRE_T = 1.8
-SHAFT_R = 1.5
-SHAFT_FLAT = 1.0                               # D flat from the axis
-SHAFT_END_X = MOTOR_X + MOTOR_TIP_X
+SHAFT_END_X = MOTOR_X + MOT.tip
 
 # --- bays
 BAT_GAP = 1.0                                  # LiPo swell and dent room
 BAT_X = HALF_W - WALL - BAT_GAP - BAT_L / 2
 BAT_Y = STEP_Y + WALL + BAT_GAP - SNUG + BAT_W / 2
+BAT_Z0 = min(PAD_TOP, TUB_TOP - SNUG / 2 - BAT_H)      # as high as the motors, a thicker pack lower
 RX_Z = FLOOR_TOP + BLEND                       # on two pads, clear of the rounded floor corners
-RX_X, RX_Y = -26.4, STEP_Y + WALL + SNUG + RX_W / 2
-ESC_X, ESC_Y = -29.5, -9.5                     # flat under the lid, above the receiver board
+RX_X, RX_Y = 17.6 - HALF_W, STEP_Y + WALL + SNUG + RX_W / 2
+ESC_X, ESC_Y = RX_X - 3.1, -9.5                     # flat under the lid, above the receiver board
 FOAM = (18.0, 10.0)                            # pressed between the receiver board and the ESC
 SW_X, SW_Y = -18.6, -21.6
 SW_TAB_W, SW_TAB_L = 2.0, 1.2                  # end tabs that keep the switch from coming up through its window
 SW_FRAME_H = 3.0
 
+MOTOR_RIB = 2.0                                # cross ribs under the motors and the battery, their cheeks
+CHEEK = 1.2
+MOTOR_RIBS = tuple((x - MOTOR_RIB / 2, x + MOTOR_RIB / 2) for x in (MOTOR_X - MOTOR_W / 4, MOTOR_X + MOTOR_W / 4))
+BAT_RIBS = tuple((x, x + MOTOR_RIB) for x in (BAT_X - BAT_L / 4, BAT_X + BAT_L / 5))
+
 # --- plate screws, triangulated from the photos (x, y); moved 1 to 3 mm to clear the packs
 BOSS_R = 2.4
-CORNER_SCREW = (40.0, 1.9)
-STEP_SCREW = (30.6, -22.6)
+CORNER_SCREW = (HALF_W - 4.0, 1.9)
+STEP_SCREW = (HALF_WR - 3.1, -22.6)
 REAR_SCREW = (0.0, -33.8)
 DECK_SCREW = (11.0, -23.4)
 BLOCK_SCREWS = ((10.8, -1.0), (10.8, -15.4))
 
 # --- skids and the U guard
-FOOT_X, FOOT_W, FOOT_TIP_Y = 36.4, 5.5, 17.0
+FOOT_X, FOOT_W, FOOT_TIP_Y = HALF_W - 7.6, 5.5, 17.0
 GUARD_XR, GUARD_XL = 5.8, -7.0
 GUARD_TIP_Y, GUARD_IN_Y = 19.0, 12.6
 GUARD_Z = 0.8
