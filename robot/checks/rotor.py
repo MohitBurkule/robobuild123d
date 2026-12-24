@@ -13,9 +13,17 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .. import catalog, geom
-from .arm_sweep import SPIN_WEAPONS
+from .arm_sweep import SPIN_WEAPONS, is_arm
 
 FIGHT_SPEED = 0.85      # share of the no-load speed a weapon really reaches
+BLADE_SHARE = 0.8       # a part that reaches this share of the rotor's radius is one of its blades
+STILL = ("none", "wedge", "fork", "scoop", "plow", "spike")    # weapon kinds that do not move at all
+
+
+def spins(weapon) -> bool:
+    """Every weapon kind that is neither a hinged arm nor a still one turns, also one nobody listed ("vertical_disc", "drill")."""
+    kind = str(getattr(weapon, "kind", "") or "").lower()
+    return weapon is not None and (kind in SPIN_WEAPONS or not (is_arm(weapon) or kind in STILL))
 
 
 def partners(spec, wid) -> set:
@@ -84,16 +92,27 @@ class Rotor:
     def centre(self) -> np.ndarray | None:
         return sum(m * c for _, m, _, c in self.weighed) / self.mass if self.mass > 0 else None
 
-    def low(self) -> float:
-        """Lowest point any of it reaches in a turn (world z)."""
+    def _heights(self, sign) -> np.ndarray:
         a = abs(float(self.axis[2]))
         flat = math.sqrt(max(0.0, 1.0 - a * a))
-        lows = []
+        out = []
         for b in self.bodies:
             t = (b.mesh.vertices - self.origin) @ self.axis
             r = np.linalg.norm(b.mesh.vertices - self.origin - np.outer(t, self.axis), axis=1)
-            lows.append(float((self.origin[2] + t * self.axis[2] - r * flat).min()))
-        return min(lows)
+            out.append(self.origin[2] + t * self.axis[2] + sign * r * flat)
+        return np.concatenate(out)
+
+    def low(self) -> float:
+        """Lowest point any of it reaches in a turn (world z)."""
+        return float(self._heights(-1.0).min())
+
+    def high(self) -> float:
+        """Highest point any of it reaches in a turn (world z)."""
+        return float(self._heights(1.0).max())
+
+    def blades(self) -> list:
+        """The bodies that reach out to the rim: the named part and every other one that sweeps most of the radius."""
+        return [b for b in self.bodies if b is self.body or self._radius(b) >= BLADE_SHARE * self.radius]
 
     def discs(self) -> list:
         """[(body, centre, radius, half thickness)]: each part's swept volume as a flat disc about the axis."""
@@ -175,4 +194,12 @@ def spinners(ctx) -> list:
 
 def rpm(ctx, pid):
     """No-load speed of one weapon, from the power group."""
-    return ctx.metrics.get(f"weapon_rpm.{pid}", ctx.metrics.get("weapon_rpm"))
+    return own(ctx, "weapon_rpm", pid)
+
+
+def own(ctx, name, pid):
+    """Metric `name` of weapon `pid`. The robot-wide number stands in only when no weapon has one of its own: another weapon's
+    speed or energy says nothing about this one."""
+    if any(k.startswith(name + ".") for k in ctx.metrics):
+        return ctx.metrics.get(f"{name}.{pid}")
+    return ctx.metrics.get(name)

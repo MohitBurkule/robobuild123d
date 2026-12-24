@@ -79,6 +79,10 @@ class RobotModel:
     def weapon(self):
         return next((g for g in self.groups if g.kind == "weapon"), None)
 
+    @property
+    def weapons(self):
+        return [g for g in self.groups if g.kind == "weapon"]
+
     def bounds(self):
         v = np.vstack([p.verts for g in self.groups for p in g.parts])
         return v.min(axis=0), v.max(axis=0)
@@ -102,13 +106,17 @@ def wheel_axis(mesh):
     return V[:, int(np.argmax(w))] / np.linalg.norm(V[:, int(np.argmax(w))])
 
 
-def _group_of(p, joint_groups):
-    rw = p.rotates_with
-    if rw and rw != "fixed" and rw in joint_groups:
-        return rw
-    if p.fixed:
-        return CHASSIS
-    return CHASSIS
+MIN_THICK = 2e-4  # m: a flatter hull (tape, thin sheet) has no volume and MuJoCo refuses to compile the whole scene
+
+
+def solid_verts(verts):
+    """Hull vertices, thickened to MIN_THICK along every direction in which the part is flatter than that."""
+    v = np.asarray(verts, float).reshape(-1, 3)
+    axes = np.linalg.svd(v - v.mean(axis=0), full_matrices=True)[2] if len(v) else np.eye(3)
+    for a in axes:
+        if len(v) and np.ptp(v @ a) < MIN_THICK:
+            v = np.vstack([v - a * MIN_THICK / 2, v + a * MIN_THICK / 2])
+    return v
 
 
 def extract(world, resolved, name=None) -> RobotModel:

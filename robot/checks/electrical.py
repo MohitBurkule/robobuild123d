@@ -169,6 +169,11 @@ def _esc_current(F, weapon):
             worst = False
         elif per > lim and worst is True:
             worst = "warn"
+        steady = d.get("weapon_typ") if weapon else None     # what it draws for seconds on end, against what the ESC holds for that long
+        if steady is not None and cont is not None and burst is not None:
+            msgs.append(f"continuous {cont:.1f} A vs typical {steady:.1f} A")
+            if steady > cont and worst is True:
+                worst = "warn"
     if not seen:
         return True, f"No ESC drives a {'weapon' if weapon else 'drive'} motor."
     return worst, "; ".join(msgs) + "."
@@ -507,7 +512,8 @@ def facts(ctx) -> dict:
         escs[rp.part.id] = {
             "max_cells": max_cells(p), "channels": {}, "cont_a": p.get("cont_current_a"), "burst_a": p.get("burst_current_a"),
             "loads_drive": {m: drive[m]["i"] for m in nb if m in drive},
-            "loads_weapon": {m: wpn[m]["i"] for m in nb if m in wpn}}
+            "loads_weapon": {m: wpn[m]["i"] for m in nb if m in wpn},
+            "weapon_typ": None if any(wpn[m]["typ"] is None for m in nb if m in wpn) else sum(float(wpn[m]["typ"]) for m in nb if m in wpn)}
     for wi in wires:                       # what each channel feeds when its motors stall at the pack's voltage
         ends = [_end(wi.__dict__.get("from", "")), _end(wi.to)]
         for (e, port), (m, _) in (ends, ends[::-1]):
