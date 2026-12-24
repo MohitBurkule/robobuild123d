@@ -150,6 +150,7 @@ def tub():
     for r in ribs():
         b += r
     b += switch_stand()
+    b += both(bd.Pos(P.TUB_X + P.MOTOR_PLINTH_T / 2, P.WHEEL_Y, P.WHEEL_R) * bd.Rot(0, 90, 0) * bd.Cone(*P.MOTOR_PLINTH_R, P.MOTOR_PLINTH_T))
     b = soften(b)
     for px, py in P.PLATE_SCREWS:
         for s in (1, -1):

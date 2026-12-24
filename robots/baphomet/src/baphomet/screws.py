@@ -29,8 +29,8 @@ def table():
             add(f"s_arm_{n}{k}", (s * P.TUB_X, y, z), (-s, 0, 0), "M2x8", "button", "insert", P.ARM_T + P.GAP, [f"arm_{n}"], f"ins_{n}{k}", "hex1.3",
                 access_before=["guard"], lock="threadlock")
         for k in (1, -1):
-            add(f"s_drive_{n}{'ab'[k < 0]}", (s * P.TUB_X, P.WHEEL_Y + k * P.MOTOR_SCREW_Y, P.WHEEL_R), (-s, 0, 0), "M1.6x3", "button", "tapped",
-                P.TUB_WALL + P.GAP, ["tub"], f"drive_{n}", "hex0.9", access_before=["guard", f"wheel_{n}", f"hub_{n}"], lock="threadlock")
+            add(f"s_drive_{n}{'ab'[k < 0]}", (s * (P.TUB_X + P.MOTOR_PLINTH_T), P.WHEEL_Y + k * P.MOTOR_SCREW_Y, P.WHEEL_R), (-s, 0, 0), "M1.6x3", "csk", "tapped",
+                P.MOTOR_PLINTH_T + P.TUB_WALL + P.GAP, ["tub"], f"drive_{n}", "hex0.9", access_before=["guard", f"wheel_{n}", f"hub_{n}"], lock="threadlock")
         for k, (y, z) in enumerate(P.SPIKE_SCREWS):
             add(f"s_spike_{n}{k}", (s * P.TUB_X, y, z), (-s, 0, 0), "M2x8", "button", "nut", P.ARM_T + P.GAP + P.SPIKE_T, [f"arm_{n}", f"spike_{n}"], f"nut_spike_{n}{k}", "hex1.3",
                 access_before=["guard"], lock="threadlock")

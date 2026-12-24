@@ -1,10 +1,14 @@
 {
  "spec": "/home/user/robobuild123d/robots/baphomet/spec.json",
- "rendered_at": 1798076966.4819212,
+ "rendered_at": 1798077418.43631,
  "bodies": [
   "tub",
   "plate",
   "guard",
+  "sigil",
+  "sigil_rim",
+  "sigil_star",
+  "switch_label",
   "arm_r",
   "spike_r",
   "arm_l",

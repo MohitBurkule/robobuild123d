@@ -478,7 +478,8 @@
     "cells": 2,
     "reduction": 1.0,
     "motor": "wmotor_stator",
-    "supported_both_ends": true
+    "supported_both_ends": true,
+    "spin_dir": "ccw"
    }
   },
   {
@@ -518,7 +519,8 @@
     "cells": 2,
     "reduction": 1.0,
     "motor": "wmotor_stator",
-    "supported_both_ends": true
+    "supported_both_ends": true,
+    "spin_dir": "ccw"
    },
    "parent": "ring_r"
   },
@@ -1502,7 +1504,7 @@
    "id": "s_drive_ra",
    "designation": "M1.6x3",
    "at": [
-    33.8,
+    34.4,
     6.1,
     20.0
    ],
@@ -1530,9 +1532,9 @@
     "csk_d": 3.3,
     "csk_depth": 0.75,
     "sink": 0.0,
-    "grip": 1.05,
+    "grip": 1.65,
     "tap_d": 1.25,
-    "thread_depth": 2.45
+    "thread_depth": 1.85
    },
    "tool": "hex0.9",
    "removable": true,
@@ -1547,7 +1549,7 @@
    "id": "s_drive_rb",
    "designation": "M1.6x3",
    "at": [
-    33.8,
+    34.4,
     -2.9,
     20.0
    ],
@@ -1575,9 +1577,9 @@
     "csk_d": 3.3,
     "csk_depth": 0.75,
     "sink": 0.0,
-    "grip": 1.05,
+    "grip": 1.65,
     "tap_d": 1.25,
-    "thread_depth": 2.45
+    "thread_depth": 1.85
    },
    "tool": "hex0.9",
    "removable": true,
@@ -2049,7 +2051,7 @@
    "id": "s_drive_la",
    "designation": "M1.6x3",
    "at": [
-    -33.8,
+    -34.4,
     6.1,
     20.0
    ],
@@ -2077,9 +2079,9 @@
     "csk_d": 3.3,
     "csk_depth": 0.75,
     "sink": 0.0,
-    "grip": 1.05,
+    "grip": 1.65,
     "tap_d": 1.25,
-    "thread_depth": 2.45
+    "thread_depth": 1.85
    },
    "tool": "hex0.9",
    "removable": true,
@@ -2094,7 +2096,7 @@
    "id": "s_drive_lb",
    "designation": "M1.6x3",
    "at": [
-    -33.8,
+    -34.4,
     -2.9,
     20.0
    ],
@@ -2122,9 +2124,9 @@
     "csk_d": 3.3,
     "csk_depth": 0.75,
     "sink": 0.0,
-    "grip": 1.05,
+    "grip": 1.65,
     "tap_d": 1.25,
-    "thread_depth": 2.45
+    "thread_depth": 1.85
    },
    "tool": "hex0.9",
    "removable": true,
@@ -2755,7 +2757,7 @@
    "b": "wmotor_bell",
    "method": "press_fit",
    "reason": "its 2 mm end is pressed into the bell in place of the motor's own shaft",
-   "interference_mm": 0.02
+   "interference_mm": 0.05
   },
   {
    "a": "wmotor_stator",

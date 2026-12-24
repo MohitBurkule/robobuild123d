@@ -75,7 +75,8 @@ MOTOR_FACE = 11.25         # catalogue N10: gearbox face, tail and shaft end fro
 MOTOR_SIZE = (12.0, 10.0)
 MOTOR_SCREW_Y = 4.5
 MOTOR_X = IN_X - GAP - MOTOR_FACE
-MOTOR_BUSH_R = 2.4
+MOTOR_BUSH_R = 2.2
+MOTOR_PLINTH_T, MOTOR_PLINTH_R = 0.6, (8.1, 7.2)       # flat cone on the wall's outside: meat under the countersunk heads
 
 # ---- guard: C-shaped skirt round the tub, leaning out towards the floor
 GUARD_T = 0.95
