@@ -10,6 +10,7 @@ from . import arm, body, fasteners, front, params as P
 
 MODEL = "src/build_disector.py"
 SIDE = {"l": -1, "r": 1}
+MIN_LEFT = 0.8          # share of a part that its screw holes leave
 
 BUILDERS = {"tub": body.build_tub, "back": body.build_back, "deck": body.build_deck, "cover": body.build_cover, "strip": body.build_strip,
             "switch_plate": body.build_switch_plate, "sheet": front.build_sheet, "eyes": front.build_eyes,
@@ -21,7 +22,11 @@ for _s, _v in SIDE.items():
 
 
 def build(part):
-    return fasteners.cut(part, BUILDERS[part]())
+    raw = BUILDERS[part]()
+    out = fasteners.cut(part, raw)
+    if not MIN_LEFT * raw.volume < out.volume <= raw.volume * 1.001:      # a boolean on rounded faces can eat the part
+        raise ValueError(f"{part}: screw holes changed the volume from {raw.volume:.0f} to {out.volume:.0f}")
+    return out
 
 
 def _made(pid, kind, material, process, color, label, **kw):
@@ -179,7 +184,7 @@ def make_spec():
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": f"reference/{PHOTO}.png", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],
         "reference_copy": {"robot": "Disector", "source": source,
-                           "printed_front": {f"{p}_{s}": {"photo": f"reference/{PHOTO}.png", "shows": why} for p, why in SHOWS.items() for s in SIDE}},
+                           "printed_front": {f"{p}_{s}": {"photo": f"{PHOTO}.png", "shows": why} for p, why in SHOWS.items() for s in SIDE}},
         "proven_design": {"robot": "Disector", "source": source},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": P.LIMIT},
                    {"id": "c_size", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": P.LIMIT}],

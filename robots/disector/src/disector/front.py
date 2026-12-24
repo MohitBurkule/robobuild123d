@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import mirrored, rod, rod_x, slab_n, slab_x, solid, span, on_slope
+from .shapes import cove, mirrored, rod, rod_x, slab_n, slab_x, solid, span, on_slope
 from .soften import soften
 
 
@@ -50,7 +50,8 @@ def build_mount(side):
     clevis = slab_x(P.CLEVIS_SIDE, c - h, c + h, only=P.CLEVIS_ROUND)
     m = soften(solid(pad + neck + clevis), P.ROOT_R).solids()[0]
     w = P.FORK_T / 2 + P.FORK_GAP
-    m = m - span((c - w, c + w), (P.HINGE_Y - P.CLEVIS_HALF / 2 - P.OVER, P.FAR), (-P.FAR, P.FAR))
+    y = P.HINGE_Y - P.CLEVIS_HALF / 2 - P.OVER - P.FORK_GAP + w          # the slot ends in a full round
+    m = m - span((c - w, c + w), (y, P.FAR), (-P.FAR, P.FAR)) - rod(w, (c, y, -P.FAR), (0, 0, 1), 2 * P.FAR)
     return mirrored(solid(m), side)
 
 
@@ -76,8 +77,16 @@ def build_fin(side):
     (x0, y0), (x1, y1) = P.FIN_ROOT, P.FIN_TIP
     d = bd.Vector(x1 - x0, y1 - y0, 0)
     out = bd.Vector(d.Y, -d.X, 0).normalized() * P.FIN_T
-    pts = [bd.Vector(x0, y0, P.Z_BELLY), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP), bd.Vector(x0, y0, P.FIN_TOP_ROOT)]
-    strip = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(pts, close=True)), out)
+    side_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x0, y0, P.Z_BELLY), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP),
+                                              bd.Vector(x0, y0, P.FIN_TOP_ROOT)], close=True))
+    strip = bd.Solid.extrude(side_face, out)
     strip = strip - slab_n([(-P.FAR, -P.FAR), (P.FAR, -P.FAR), (P.FAR, P.FAR), (-P.FAR, P.FAR)], -P.FAR, 0)
-    fin = soften(solid(pad + strip), P.ROOT_R).solids()[0]
+    # round corner between the pad's face and the strip's inner face
+    up, inward = bd.Vector(0, P.SL_Z, P.SL_Y), out.normalized() * -1
+    run = up.cross(inward).normalized()
+    foot = bd.Plane(origin=(x0, y0, 0), z_dir=inward).intersect(bd.Plane(origin=on_slope(0, 0, P.FIN_PAD_T), z_dir=up))
+    at = bd.Vector(foot.position) + run * (bd.Vector(x0, y0, P.WHEEL_R) - foot.position).dot(run)
+    fill = cove(at - run * P.FAR, inward - up * inward.dot(up), up - inward * inward.dot(up), run * (2 * P.FAR), P.ROOT_R)
+    fill = fill & _above_belly(slab_n(P.FIN_PAD, 0, P.FAR, P.ROOT_R)) & bd.Solid.extrude(side_face, inward * P.FAR).moved(bd.Location(d.normalized() * -P.FIN_PAD_T))
+    fin = solid(pad + strip + fill)
     return mirrored(solid(fin + fin_key()), side)

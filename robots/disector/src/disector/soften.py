@@ -10,7 +10,8 @@ EPS = 0.02          # probe distance beside an edge
 MESH_TOL = 0.05
 UPRIGHT = 0.99
 UPRIGHT_R = 1.25    # upright corners rounder than the feet: equal radii meet in a degenerate patch
-ROUNDS = 3
+ROUNDS = 1
+SHORTEST = 0.4      # left-over slivers of corners are not worth a fillet
 BATCH = 8           # fillets between two checks of the mesh
 MAX_CHANGE = 0.02   # one chain never changes the volume by more than this
 MIN_SINE = 0.3      # faces flatter than this to each other are not a corner
@@ -105,7 +106,7 @@ def _round(solid, queue, refused, batch):
 def _pass(solid, r, upright_r, wanted, refused):
     """One round over all inside corners; returns the solid and how many chains took their fillet.
     `refused` remembers single edges the kernel turned down, so later rounds skip them."""
-    corners = [c for c in concave_edges(solid) if wanted(c[0]) and _key(c[1], r) not in refused]
+    corners = [c for c in concave_edges(solid) if c[0].length > SHORTEST and wanted(c[0]) and _key(c[1], r) not in refused]
     upright = [c for c in corners if abs((c[0] % 0.5).Z) > UPRIGHT]
     # upright corners first, then the edges that run round their feet
     feet = [c for c in corners if all(c is not u for u in upright)]

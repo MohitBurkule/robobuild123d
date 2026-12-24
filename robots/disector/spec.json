@@ -515,7 +515,7 @@
    "at": [
     32.6,
     -9.6,
-    12.15
+    11.95
    ],
    "rot": [
     90,
@@ -531,7 +531,7 @@
    "at": [
     1.1,
     -5.75,
-    14.6
+    14.4
    ],
    "rot": [
     90,
@@ -545,9 +545,9 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    -37.5,
+    -35.8,
     -12.6,
-    16.3
+    16.1
    ],
    "rot": [
     0,
@@ -965,9 +965,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.8,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1003,9 +1003,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.8,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1043,9 +1043,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.5,
+    "grip": 4.3,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 6.2
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1082,9 +1082,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.8,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1120,9 +1120,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.8,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1160,9 +1160,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.5,
+    "grip": 4.3,
     "tap_d": 1.6,
-    "thread_depth": 6.0
+    "thread_depth": 6.2
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1172,7 +1172,7 @@
    "id": "f_cover_1",
    "designation": "M2x8",
    "at": [
-    15.6,
+    16.1,
     -19.4,
     30.0
    ],
@@ -1199,9 +1199,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.9,
+    "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 5.6
+    "thread_depth": 5.8
    },
    "tool": "hex1.3",
    "removable": true
@@ -1210,7 +1210,7 @@
    "id": "f_cover_2",
    "designation": "M2x8",
    "at": [
-    15.6,
+    16.1,
     -8.4,
     30.0
    ],
@@ -1237,9 +1237,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.9,
+    "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 5.6
+    "thread_depth": 5.8
    },
    "tool": "hex1.3",
    "removable": true
@@ -1248,9 +1248,9 @@
    "id": "f_back_l",
    "designation": "M2x8",
    "at": [
-    -36.6,
+    -38.4,
     -32.4,
-    24.0
+    24.4
    ],
    "dir": [
     0.0,
@@ -1273,8 +1273,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.7,
-    "grip": 3.4,
+    "cbore_depth": 0.0,
+    "grip": 1.7,
     "tap_d": 1.6,
     "thread_depth": 6.8
    },
@@ -1285,9 +1285,9 @@
    "id": "f_back_r",
    "designation": "M2x8",
    "at": [
-    36.6,
+    38.4,
     -32.4,
-    24.0
+    24.4
    ],
    "dir": [
     0.0,
@@ -1310,8 +1310,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 1.7,
-    "grip": 3.4,
+    "cbore_depth": 0.0,
+    "grip": 1.7,
     "tap_d": 1.6,
     "thread_depth": 6.8
    },
@@ -1323,7 +1323,7 @@
    "designation": "M2x10",
    "at": [
     4.6,
-    -39.55,
+    -39.6,
     8.6
    ],
    "dir": [
@@ -1348,9 +1348,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.95,
+    "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 7.55
+    "thread_depth": 7.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1360,7 +1360,7 @@
    "designation": "M2x10",
    "at": [
     -4.6,
-    -39.55,
+    -39.6,
     8.6
    ],
    "dir": [
@@ -1385,9 +1385,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.95,
+    "grip": 3.0,
     "tap_d": 1.6,
-    "thread_depth": 7.55
+    "thread_depth": 7.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1396,7 +1396,7 @@
    "id": "f_stator_1",
    "designation": "M2x6",
    "at": [
-    -23.8,
+    -23.2,
     -51.018,
     82.282
    ],
@@ -1422,7 +1422,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.3
+    "grip": 3.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1431,7 +1431,7 @@
    "id": "f_stator_2",
    "designation": "M2x6",
    "at": [
-    -23.8,
+    -23.2,
     -57.382,
     82.282
    ],
@@ -1457,7 +1457,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.3
+    "grip": 3.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1466,7 +1466,7 @@
    "id": "f_stator_3",
    "designation": "M2x6",
    "at": [
-    -23.8,
+    -23.2,
     -57.382,
     75.918
    ],
@@ -1492,7 +1492,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.3
+    "grip": 3.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1501,7 +1501,7 @@
    "id": "f_stator_4",
    "designation": "M2x6",
    "at": [
-    -23.8,
+    -23.2,
     -51.018,
     75.918
    ],
@@ -1527,7 +1527,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.3
+    "grip": 3.7
    },
    "tool": "hex1.3",
    "removable": true
@@ -1867,9 +1867,9 @@
    "id": "f_fin_l1",
    "designation": "M2x10",
    "at": [
-    -41.6,
-    13.5052,
-    11.6305
+    -41.1,
+    14.1225,
+    10.2634
    ],
    "dir": [
     0.0,
@@ -1904,9 +1904,9 @@
    "id": "f_fin_l2",
    "designation": "M2x10",
    "at": [
-    -44.6,
-    15.5628,
-    7.0735
+    -43.2,
+    15.6862,
+    6.8001
    ],
    "dir": [
     0.0,
@@ -2005,9 +2005,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
+    "grip": 0.75,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.75
    },
    "tool": "hex1.3",
    "removable": true
@@ -2042,9 +2042,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
+    "grip": 0.75,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.75
    },
    "tool": "hex1.3",
    "removable": true
@@ -2079,9 +2079,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
+    "grip": 0.75,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.75
    },
    "tool": "hex1.3",
    "removable": true
@@ -2117,9 +2117,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.35,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 6.15
    },
    "tool": "hex1.3",
    "removable": true
@@ -2130,7 +2130,7 @@
    "at": [
     -51.5,
     -17.4,
-    26.0
+    24.6
    ],
    "dir": [
     1.0,
@@ -2155,9 +2155,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.35,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 6.15
    },
    "tool": "hex1.3",
    "removable": true
@@ -2167,7 +2167,7 @@
    "designation": "M2x8",
    "at": [
     -51.5,
-    -19.0,
+    -17.7,
     8.0
    ],
    "dir": [
@@ -2193,9 +2193,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.35,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 6.15
    },
    "tool": "hex1.3",
    "removable": true
@@ -2463,9 +2463,9 @@
    "id": "f_fin_r1",
    "designation": "M2x10",
    "at": [
-    41.6,
-    13.5052,
-    11.6305
+    41.1,
+    14.1225,
+    10.2634
    ],
    "dir": [
     0.0,
@@ -2500,9 +2500,9 @@
    "id": "f_fin_r2",
    "designation": "M2x10",
    "at": [
-    44.6,
-    15.5628,
-    7.0735
+    43.2,
+    15.6862,
+    6.8001
    ],
    "dir": [
     0.0,
@@ -2601,9 +2601,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
+    "grip": 0.75,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.75
    },
    "tool": "hex1.3",
    "removable": true
@@ -2638,9 +2638,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
+    "grip": 0.75,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.75
    },
    "tool": "hex1.3",
    "removable": true
@@ -2675,9 +2675,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.0,
+    "grip": 0.75,
     "tap_d": 1.6,
-    "thread_depth": 5.5
+    "thread_depth": 5.75
    },
    "tool": "hex1.3",
    "removable": true
@@ -2713,9 +2713,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.35,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 6.15
    },
    "tool": "hex1.3",
    "removable": true
@@ -2726,7 +2726,7 @@
    "at": [
     51.5,
     -17.4,
-    26.0
+    24.6
    ],
    "dir": [
     -1.0,
@@ -2751,9 +2751,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.35,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 6.15
    },
    "tool": "hex1.3",
    "removable": true
@@ -2763,7 +2763,7 @@
    "designation": "M2x8",
    "at": [
     51.5,
-    -19.0,
+    -17.7,
     8.0
    ],
    "dir": [
@@ -2789,9 +2789,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.35,
     "tap_d": 1.6,
-    "thread_depth": 5.9
+    "thread_depth": 6.15
    },
    "tool": "hex1.3",
    "removable": true
@@ -3255,19 +3255,19 @@
   "source": "photo of the real robot (reference/disector.png)",
   "printed_front": {
    "fin_l": {
-    "photo": "reference/disector.png",
+    "photo": "disector.png",
     "shows": "orange pad with two screws and an upright strip; layer lines run along the strip, so it is printed"
    },
    "fin_r": {
-    "photo": "reference/disector.png",
+    "photo": "disector.png",
     "shows": "orange pad with two screws and an upright strip; layer lines run along the strip, so it is printed"
    },
    "mount_l": {
-    "photo": "reference/disector.png",
+    "photo": "disector.png",
     "shows": "orange block with three screws and a clevis for the fork; printed in the same orange plastic"
    },
    "mount_r": {
-    "photo": "reference/disector.png",
+    "photo": "disector.png",
     "shows": "orange block with three screws and a clevis for the fork; printed in the same orange plastic"
    }
   }

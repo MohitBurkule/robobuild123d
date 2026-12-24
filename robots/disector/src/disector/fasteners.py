@@ -30,7 +30,6 @@ class Screw:
     grip: float
     thread: str = "tapped"
     reason: str = ""
-    sunk: float = 0.0  # head seat below the surface
 
     @property
     def length(self):
@@ -48,7 +47,7 @@ def _top_screws():
     for i, (x, y) in enumerate(P.COVER_SCREWS, 1):
         yield Screw(f"f_cover_{i}", "M2x8", (x, y, P.Z_TOP), DOWN, ("deck", "cover"), "tub", P.SKIN + P.COVER_FLANGE)
     for v in SIDES:
-        yield Screw(f"f_back_{SIDE_NAME[v]}", "M2x8", (v * P.BACK_SCREW_X, P.BACK_SCREW_Y, P.BACK_SCREW_Z), (0, 1, 0), ("back",), "tub", P.BACK_BLOCK_Y[0] - P.BACK_SCREW_Y, sunk=P.BACK_SCREW_SUNK)
+        yield Screw(f"f_back_{SIDE_NAME[v]}", "M2x8", (v * P.BACK_SCREW_X, P.BACK_SCREW_Y, P.BACK_SCREW_Z), (0, 1, 0), ("back",), "tub", P.BACK_BLOCK_Y[0] - P.BACK_SCREW_Y)
     for i, (x, z) in enumerate(P.BACK_LOW, 1):
         yield Screw(f"f_backlow_{i}", "M2x10", (x, P.BACK_LOW_Y, z), (0, 1, 0), ("back",), "tub", P.PILLAR_Y[0] - P.BACK_LOW_Y)
 
@@ -102,7 +101,7 @@ def cut(part, s):
         at = np.asarray(f.at, float) - off
         kw = {"axis": f.axis, "fastener": f.size, "head": "button"}
         if part in f.through:
-            s, _ = hole(s, at=tuple(at - f.sunk * np.asarray(f.axis, float)), cbore=f.sunk, into="through", side="head", grip=f.sunk + f.grip + (0 if part == f.into else P.OVER), **kw)
+            s, _ = hole(s, at=tuple(at), into="through", side="head", grip=f.grip + (0 if part == f.into else P.OVER), **kw)
         if part == f.into:
             s, _ = hole(s, at=tuple(at + f.grip * np.asarray(f.axis, float)), into=f.thread, side="thread", engage=f.length - f.grip, **kw)
     return s
@@ -111,7 +110,7 @@ def cut(part, s):
 def records():
     out = []
     for f in table():
-        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=tuple(np.asarray(f.at, float) - f.sunk * np.asarray(f.axis, float)), cbore=f.sunk, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.sunk + f.grip)
+        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
         why = {"reason": f.reason} if f.reason else {}
         out.append({**rec.to_spec(f.id, through=list(f.through), threads_into=f.into, tool="hex1.3", removable=True), **why})
     return out

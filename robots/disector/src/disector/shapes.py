@@ -77,6 +77,16 @@ def solid(s):
     return out[0].clean()
 
 
+def cove(corner, u, v, move, r):
+    """Round filler of an inside corner at `corner` between the face directions u and v, swept along `move`."""
+    c, u, v = bd.Vector(corner), bd.Vector(u).normalized(), bd.Vector(v).normalized()
+    half = math.radians(u.get_angle(v)) / 2
+    a, b = c + u * (r / math.tan(half)), c + v * (r / math.tan(half))
+    mid = c + (u + v).normalized() * (r / math.sin(half) - r)
+    wire = bd.Wire([bd.Edge.make_line(c, a), bd.Edge.make_three_point_arc(a, mid, b), bd.Edge.make_line(b, c)])
+    return bd.Solid.extrude(bd.Face(wire), bd.Vector(move))
+
+
 def mirrored(s, side):
     """Parts are drawn on the right; side -1 gives the left one."""
     return s if side > 0 else s.mirror(bd.Plane.YZ)

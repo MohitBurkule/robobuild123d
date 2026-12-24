@@ -7,7 +7,7 @@ import build123d as bd
 from . import params as P
 from .fasteners import near_screw
 from .front import fin_key
-from .shapes import SIDES, mirrored, on_slope, rod, rod_x, slab_x, slab_z, solid, span, window
+from .shapes import SIDES, cove, mirrored, on_slope, rod, rod_x, slab_x, slab_z, solid, span, window
 from .soften import soften
 
 
@@ -34,7 +34,7 @@ def _drive_walls():
     """Right half: gearbox wall, wheel room wall, front stop of the gearmotor."""
     low, top = P.Z_FLOOR - P.EMBED, P.Z_DECK - P.SLIP
     (g0, g1), (w0, w1) = P.GEAR_WALL_X, P.WHEEL_WALL_Y
-    out = span((g0, g1), (P.FLOOR_END, w1), (low, top)) + span((g0, P.IN_X + P.EMBED), (w0, w1), (low, top))
+    out = span((g0, g1), (P.BACK_BLOCK_Y[0], w1), (low, top)) + span((g0, g1), (P.FLOOR_END, w1), (low, 2 * P.WHEEL_R)) + span((g0, P.IN_X + P.EMBED), (w0, w1), (low, top))
     return out + span(P.MOTOR_STOP_X, (P.MOTOR_STOP_Y, P.MOTOR_STOP_Y + P.MOTOR_STOP_T), (low, P.CHANNEL_Z + P.CHANNEL_T))
 
 
@@ -53,7 +53,7 @@ def _servo_cradle():
     y0, y1 = P.PIVOT_Y - h, P.PIVOT_Y + h
     seat = P.SERVO_Z0 - P.TOUCH
     out = span((x0, x0 + P.LEDGE), (P.MOTOR_STOP_Y, y1 + t), (low, seat)) + span((x1 - P.LEDGE, x1 + P.SEAT + t), (y0 - t, y1 + t), (low, seat))
-    out = out + span((x0, P.COVER_X[1] - t), (y1, y1 + t), (low, P.Z_DECK - P.SLIP)) + span((x0, x1 + P.SEAT + t), (y1, y1 + t), (low, P.Z_DECK - P.COVER_FLANGE - P.SLIP))
+    out = out + span((x0, P.COVER_X[1] - P.COVER_WALL - P.SLIP), (y1, y1 + t), (low, P.Z_DECK - P.SLIP)) + span((x0, x1 + P.SEAT + t), (y1, y1 + t), (low, P.Z_DECK - P.COVER_FLANGE - P.SLIP))
     out = out + span((x1 + P.SEAT, x1 + P.SEAT + t), (y0, y1 + t), (low, P.Z_DECK - P.COVER_FLANGE - P.SLIP))
     room = P.MOTOR_X - P.MOTOR_L - P.FIT
     return out + span((-room, room), (y0 - t, y0), (low, P.Z_DECK - P.SLIP)) + span((x0, x0 + t), (y0 - t - P.OVER, y0), (P.CHANNEL_Z, P.Z_DECK - P.SLIP))
@@ -71,42 +71,63 @@ def _channel():
     return out + span((c1, P.SERVO_X0 + P.EMBED), (y1, front + t), (z, P.Z_DECK - P.SLIP))
 
 
-def _bosses():
-    """Columns for the vertical screws, blocks for the screws in the slope and in the side walls."""
-    b, top = P.BOSS_R, P.Z_DECK - P.TOUCH
-    out = None
-    y = P.STRIP_SCREW_Y
-    spots = [(s * x, y) for s in SIDES for x in P.STRIP_SCREWS] + [(P.SWITCH_X + s * P.SWITCH_EAR, P.SWITCH_Y) for s in SIDES]
-    for x, yy in spots:
-        c = slab_x([(yy - b, top), (yy - b, top - P.BOSS_L), (P.slope_y(top - 2 * P.BOSS_L), top - 2 * P.BOSS_L), (P.slope_y(top), top)], x - b, x + b)
-        out = c if out is None else out + c
-    for x, yy in P.COVER_SCREWS:
-        z = (P.Z_FLOOR - P.EMBED, top - P.COVER_FLANGE)
-        out = out + span((P.COLUMN_X, x + b), (yy - b, min(yy + b, P.COLUMN_Y1)), z) + span((P.SERVO_X0 + P.SERVO_H, x), (yy - b, P.PIVOT_Y + P.SERVO_HALF_T + P.SEAT + P.CRADLE_T), z)
+def _behind_slope(x, hollow):
+    """Block between the skin and the hollow whose (y, z) outline is given; the outline's corners become round feet."""
+    x0, x1 = x
+    return (span(x, (P.SIDE_BLOCK_Y - 2 * P.ROOT_R, P.FAR), (P.Z_FLOOR - P.EMBED, P.Z_DECK)) - slab_x(hollow, x0 - P.OVER, x1 + P.OVER, P.ROOT_R)) & _wide(x0, x1)
+
+
+def _slope_block(x, depth, s0):
+    """Foot block along the slope from distance s0 down to the floor."""
+    skin = -P.SHEET_T - P.SKIN
+    (_, y0, z0), (_, y1, z1), (_, y2, z2) = on_slope(0, s0, skin), on_slope(0, s0, -depth), on_slope(0, 0, skin)
+    foot = P.slope_y(P.Z_FLOOR, -depth)
+    top = (y2 - (P.FAR - z2) * P.SL_Y / P.SL_Z, P.FAR)
+    return _behind_slope(x, [(-P.FAR, P.FAR), (-P.FAR, P.Z_FLOOR), (foot, P.Z_FLOOR), (y1, z1), (y0, z0), top])
+
+
+def _top_block(x, y):
+    z0, z1 = P.TOP_BLOCK_Z
+    skin = -P.SHEET_T - P.SKIN
+    return _behind_slope(x, [(y, P.FAR), (-P.FAR, P.FAR), (-P.FAR, P.Z_FLOOR), (P.slope_y(P.Z_FLOOR, skin), P.Z_FLOOR), (P.slope_y(z1, skin), z1), (y, z0)])
+
+
+def _front_blocks():
+    """Material for the screws in the slope, the deck and the front of the side plates."""
+    low = _slope_block(*P.LOW_BLOCK)
+    y = P.SIDE_BLOCK_Y
+    side = span((P.SIDE_BLOCK_X, P.BODY_X - P.EMBED), (y, P.FAR), (P.Z_FLOOR - P.EMBED, P.Z_DECK)) & _wide(P.SIDE_BLOCK_X, P.BODY_X)
+    side = side + cove((P.IN_X, y, P.Z_FLOOR - P.EMBED), (-1, 0, 0), (0, -1, 0), (0, 0, P.Z_DECK - P.Z_FLOOR + P.EMBED), P.ROOT_R)
+    out = low + side
+    out = out + out.mirror(bd.Plane.YZ) + _slope_block(*P.MID_BLOCK)
+    for x in P.TOP_BLOCKS:
+        out = out + _top_block(*x)
     return out
 
 
-def _slope_bosses():
-    spots = [(s * x, v) for s in SIDES for x, v in P.SHEET_SCREWS + P.FIN_SCREWS]
-    spots += [(s * (P.MOUNT_X + x), v) for s in SIDES for x, v in P.MOUNT_SCREWS]
-    out = None
-    for x, v in spots:
-        r, long = (P.SHEET_BOSS_R, P.SHEET_BOSS_L) if (abs(x), v) in P.SHEET_SCREWS else (P.BOSS_R, P.MOUNT_BOSS_L)
-        c = rod(r, on_slope(x, v, -P.SHEET_T - P.EMBED), (0, -P.SL_Z, -P.SL_Y), long)
-        out = c if out is None else out + c
-        _, y, z = on_slope(x, v, -P.SHEET_T - long)
-        if z < 2 * r + P.Z_FLOOR:               # a low boss grows out of the floor
-            out = out + span((x - r, x + r), (y, P.FAR), (P.Z_FLOOR - P.EMBED, z))
+def _bosses():
+    """Column for the cover's screws, posts for the two upper sheet screws in the middle."""
+    b, z = P.COLUMN_HALF, (P.Z_FLOOR - P.EMBED, P.Z_DECK - P.TOUCH - P.COVER_FLANGE)
+    x = P.COVER_SCREWS[0][0]
+    rear, wall = P.COVER_SCREWS[0][1] - P.BOSS_R, P.PIVOT_Y + P.SERVO_HALF_T + P.SEAT + P.CRADLE_T
+    out = span((P.COLUMN_X, x + b), (rear, P.COLUMN_Y1), z) + span((P.SERVO_X0 + P.SERVO_H, x), (rear, wall), z)
+    out = out + cove((P.COLUMN_X, wall, z[0]), (-1, 0, 0), (0, 1, 0), (0, 0, z[1] - z[0]), P.ROOT_R)
+    for s in SIDES:
+        x, v = P.SHEET_SCREWS[2]
+        out = out + rod(P.SHEET_BOSS_R, on_slope(s * x, v, -P.SHEET_T - P.EMBED), (0, -P.SL_Z, -P.SL_Y), P.SHEET_BOSS_L)
     return out
 
 
 def _side_bosses():
+    """Posts on the side walls behind the front blocks; the two beside the wheel room's wall are blocks that merge with it."""
     out = None
-    for y, z in P.PLATE_SCREWS + [P.PLATE_REAR_SCREW] + P.GUARD_SCREWS:
-        for s in SIDES:
-            c = rod_x(P.BOSS_R, s * (P.BODY_X - P.EMBED), s * (P.BODY_X - P.SIDE_BOSS), y, z)
-            out = c if out is None else out + c
-    return out
+    x = (P.BODY_X - P.SIDE_BOSS, P.BODY_X - P.EMBED)
+    (rear, high, low), wall, b = P.GUARD_SCREWS, P.WHEEL_WALL_Y[0] + P.EMBED, P.BOSS_R
+    for y, z in (rear, P.PLATE_REAR_SCREW):
+        c = rod_x(b, *x, y, z)
+        out = c if out is None else out + c
+    out = out + span(x, (high[0] - b, wall), (high[1] - P.CLEAR_OF_SCREW, P.Z_DECK - P.SLIP)) + span(x, (low[0] - b, wall), (P.Z_FLOOR - P.EMBED, low[1] + P.CLEAR_OF_SCREW))
+    return out + out.mirror(bd.Plane.YZ)
 
 
 def _fences():
@@ -116,7 +137,8 @@ def _fences():
     for (x, y, _), (hx, hy), lift in ((P.BATTERY_AT, (P.BATTERY_HALF[0], P.BATTERY_HALF[2]), 0), (P.RX_AT, (P.RX_HALF[0], P.RX_HALF[2]), P.RX_LIFT),
                                       (P.ESC_AT, (P.ESC_HALF[1], P.ESC_HALF[2]), P.ESC_LIFT)):
         base = P.Z_FLOOR + lift
-        fence = span((x - hx - g - t, x + hx + g + t), (y - hy - g - t / 2, y + hy + g + t), (low, base + P.FENCE_H))
+        rear = y - hy - g - t / 2 if (x, y) == tuple(P.RX_AT[:2]) else y - hy + P.ROOT_R      # the others lean on the wheel room's wall
+        fence = span((x - hx - g - t, x + hx + g + t), (rear, y + hy + g + t), (low, base + P.FENCE_H))
         fence = fence - span((x - hx - g, x + hx + g), (y - hy - g, y + hy + g), (base - P.TOUCH, P.FAR))
         if lift:                                    # stands on two feet; the wires leave between them
             fence = fence - span((x - hx + P.FOOT, x + hx - P.FOOT), (-P.FAR, P.FAR), (0, P.FAR))
@@ -158,9 +180,14 @@ def _back_blocks():
     return b + b.mirror(bd.Plane.YZ)
 
 
-def _fin_keys(gap):
-    """Slots for the tongues of the flared arms; with a wall's thickness as gap, the blocks round them."""
-    return fin_key(gap) + fin_key(gap).mirror(bd.Plane.YZ)
+def _fin_slots():
+    """Slots for the tongues of the flared arms."""
+    return fin_key(P.SLIP) + fin_key(P.SLIP).mirror(bd.Plane.YZ)
+
+
+def _loaded(edge):
+    """Corners of the tub that need a round foot; the deck's seat is far enough from every screw and stays square."""
+    return abs((edge @ 0.5).Z - P.Z_DECK) > 2 * P.SLIP and near_screw("tub", P.LOAD_REACH)(edge)
 
 
 def build_tub():
@@ -179,14 +206,13 @@ def build_tub():
     clear = section(-P.IN_X - P.EMBED, P.IN_X + P.EMBED, P.SKIN + P.SLIP, -P.SHEET_T) + \
         (_wide(-P.IN_X - P.EMBED, P.IN_X + P.EMBED) & (span((-P.FAR, P.FAR), (P.FLOOR_END + 2 * P.OVER, P.FAR), (0, P.Z_FLOOR + P.OVER))
                                                      + span((-P.FAR, P.FAR), (P.BACK_Y + P.SLIP, P.FAR), (0, P.Z_DECK - P.SLIP))))
-    inside = ((inside - arm_room + _servo_cradle() + _fences()) & clear) + (_bosses() & _wide(-P.BODY_X, P.BODY_X)) + ((_slope_bosses() + _fin_keys(P.SKIN)) & _wide(-P.BODY_X, P.BODY_X))
-    a, b = P.SWITCH_BODY
-    switch = span((P.SWITCH_X - a - P.FIT, P.SWITCH_X + a + P.FIT), (P.SWITCH_Y - b - P.FIT, P.SWITCH_Y + b + P.FIT), (P.Z_DECK - P.OVER, P.FAR))
+    inside = ((inside - arm_room + _servo_cradle() + _fences()) & clear) + (_bosses() & _wide(-P.BODY_X, P.BODY_X)) + _front_blocks()
+    switch = _switch_window() & span((-P.FAR, P.FAR), (-P.FAR, P.FAR), (P.CHANNEL_Z, P.FAR))
     duct = span(P.DUCT_X, (P.PIVOT_Y - P.HUB_R - P.SERVO_HALF_T, 0), (P.Z_FLOOR, P.DUCT_Z))
     inside = inside - servo - arm_room - switch - duct
     side = _side_bosses() & (clear + section(-P.BODY_X, -P.IN_X, P.EMBED, -P.SHEET_T) + section(P.IN_X, P.BODY_X, P.EMBED, -P.SHEET_T))
-    tub = solid(skin + inside + side - _wheel_slots() - _shaft_slots() - _fin_keys(P.SLIP))
-    tub = soften(tub, P.ROOT_R, near_screw("tub", P.LOAD_REACH)).solids()[0]
+    tub = solid(skin + inside + side - _wheel_slots() - _shaft_slots() - _fin_slots())
+    tub = soften(tub, P.ROOT_R, _loaded).solids()[0]
     pin = rod_x(P.PIN_R + P.PIN_RUN, P.PIN_X0 - P.SLIP, P.CHANNEL_X[0] + P.OVER, P.PIVOT_Y, P.PIVOT_Z)
     r = P.PIN_R + P.PIN_RUN
     for x, d in P.EYE_AT:
@@ -198,6 +224,12 @@ def _arm_slot(x1):
     """Slot for the swinging arm, up to x1 on its right."""
     g = P.HUB_ROOM
     return span((P.ARM_X0 - g, x1), (-P.FAR, P.PIVOT_Y + P.HUB_R + g), (P.CHANNEL_Z + P.TOUCH, P.FAR))
+
+
+def _dish(at):
+    """Head recess with a round foot, open to the rear."""
+    d = rod(P.BACK_DISH_R + P.ROOT_R, at, (0, -1, 0), P.FAR)
+    return d.fillet(P.ROOT_R, d.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Y)[-1:])
 
 
 def build_back():
@@ -216,8 +248,10 @@ def build_back():
     for x, z in P.BACK_LOW:
         back = back + (rod(P.BOSS_R, (x, -P.FAR, z), (0, 1, 0), P.FAR + P.PILLAR_Y[0] - P.TOUCH) & room)
     for s in SIDES:
-        back = back + (rod(P.BOSS_R + P.FIT, (s * P.BACK_SCREW_X, -P.FAR, P.BACK_SCREW_Z), (0, 1, 0), P.FAR + P.BACK_BLOCK_Y[0] - P.TOUCH) & room)
-    back = soften(solid(back), P.ROOT_R).solids()[0]
+        back = back + (rod(P.BACK_BOSS_R, (s * P.BACK_SCREW_X, -P.FAR, P.BACK_SCREW_Z), (0, 1, 0), P.FAR + P.BACK_BLOCK_Y[0] - P.TOUCH) & room)
+    back = soften(solid(back), P.ROOT_R, near_screw("back", P.LOAD_REACH)).solids()[0]
+    for s in SIDES:
+        back = back - _dish((s * P.BACK_SCREW_X, P.BACK_SCREW_Y, P.BACK_SCREW_Z))
     for s in SIDES:
         slot = [s * v for v in P.WHEEL_SLOT_X]
         back = back - span(slot, (-P.WHEEL_R + P.AXLE_Y - P.OVER, 0), (0, P.WHEEL_R)) - span(slot, (-P.FAR, 0), (0, P.REAR[2][1]))
@@ -288,8 +322,10 @@ def build_plate(side):
 
 def build_guard(side):
     x = P.HALF_W
-    g = slab_x(P.GUARD, x, x + P.GUARD_T, P.OVER)
     y0, y1 = P.GUARD_FIN_Y
+    face = x + P.GUARD_T
+    outline = slab_x(P.GUARD, x, x + P.FAR, P.ROOT_R)
     pts = [bd.Vector(x + a, y0, z) for a, z in P.GUARD_FIN]
     fin = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(pts, close=True)), bd.Vector(0, y1 - y0, 0))
-    return mirrored(solid(soften(solid(g + fin), P.ROOT_R)), side)
+    root = cove((face, y1, 0), (1, 0, 0), (0, 1, 0), (0, 0, P.GUARD_FIN[-1][1]), P.ROOT_R) + cove((face, y0, 0), (1, 0, 0), (0, -1, 0), (0, 0, P.GUARD_FIN[-1][1]), P.ROOT_R)
+    return mirrored(solid(slab_x(P.GUARD, x, face, P.ROOT_R) + fin + (root & outline)), side)
