@@ -26,12 +26,12 @@ ROUNDED = ("tub", "deck", "head", "horn")      # printed and moulded parts
 def _bought_shapes():
     """Envelopes of the bought parts: no corner radius may grow into them."""
     out = [box(*[v for c, d in zip(at, size) for v in span(c, d)])
-           for at, size in ((P.BAT_AT, P.BAT), (P.RX_AT, P.RX), (P.ESC_AT, (P.ESC[1], P.ESC[0], P.ESC[2])),
+           for at, size in ((P.BAT_AT, P.BAT), (P.RX_AT, P.RX), (P.ESC_AT, P.ESC),
                             ((P.SERVO_X, P.SERVO_Y, P.PIVOT_Z), (P.SERVO_H, P.SERVO_L, P.SERVO_W)),
                             ((P.EAR_X, P.SERVO_Y, P.PIVOT_Z), (P.EAR_T, P.EAR_L, P.SERVO_W)))]
     for sx, _ in SIDES:
         out += [box(*span(sx * x, P.FORK_T), P.FORK_SLOT_Y, P.FAR, 0, P.FORK_SLOT_ROOF - P.TOUCH) for x in P.FORK_X]
-        out.append(box(sx * (P.MOTOR_X + P.GM_BACK), sx * (P.MOTOR_X + P.GM_FACE), *span(P.AXLE_Y, P.GM_Y), *span(P.AXLE_Z, P.GM_Z)))
+        out.append(box(sx * (P.MOTOR_X + P.GM.back), sx * (P.MOTOR_X + P.GM.face), *span(P.AXLE_Y, P.GM.width), *span(P.AXLE_Z, P.GM.height)))
         out.append(cyl_x(P.WHEEL_R, *span(sx * P.X_WHEEL, P.WHEEL_W), P.AXLE_Y, P.AXLE_Z))
     return out
 
@@ -78,9 +78,9 @@ def parts():
         made("idler_pin", "pin", "steel", "cots", "#b9bcc0", stock="3 mm dowel"),
         bought("servo", "servo", "servo_cs07", (P.SERVO_X, P.SERVO_Y, P.PIVOT_Z), (90, 0, -90), exposed=True,
                exposed_reason="Servo face shows in the left side of the servo box on the real robot"),
-        bought("battery", "battery", "lipo_2s_350", P.BAT_AT, (0, 0, 180), retained="pocket"),
-        bought("rx_esc", "esc", "malenki_nano", P.RX_AT, (0, 0, 0), retained="pocket"),
-        bought("weapon_esc", "esc", "bbb_ant_esc", P.ESC_AT, (0, 0, 90), retained="pocket"),
+        bought("battery", "battery", P.BATTERY, P.BAT_AT, P.BAT_PACK.spec_rot, retained="pocket"),
+        bought("rx_esc", "esc", P.RECEIVER, P.RX_AT, P.RX_BOARD.spec_rot, retained="pocket"),
+        bought("weapon_esc", "esc", P.WEAPON_ESC, P.ESC_AT, P.ESC_BOARD.spec_rot, retained="pocket"),
         bought("switch", "switch", "switch_bbb_ant_rvrn2", (P.SWITCH_X, P.Y_REAR - P.SWITCH_FLANGE + P.SWITCH_FACE, P.SWITCH_Z), (90, 0, 0),
                tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[0, -1, 0]),
     ]
@@ -88,7 +88,7 @@ def parts():
     next(p for p in out if p["id"] == "bit").update(at=[P.BELL_FACE, 0, 0], rot=[0, -90, 0])
     for sx, s in SIDES:
         rot = (0, 0, 0) if sx > 0 else (0, 0, 180)
-        out.append(bought(f"gearmotor_{s}", "motor", "bbb_n10_1000rpm", (sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), rot))
+        out.append(bought(f"gearmotor_{s}", "motor", P.MOTOR, (sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), P.GM.spec_rot(sx)))
         out.append(bought(f"wheel_{s}", "wheel", "wheel_30x8", (sx * P.X_WHEEL, P.AXLE_Y, P.AXLE_Z), rot))
         for n, fx in enumerate(P.FORK_X):
             out.append(made(f"fork_{s}{n}", "fork", "steel", "laser", P.STEEL, label="Harpoon fork"))
