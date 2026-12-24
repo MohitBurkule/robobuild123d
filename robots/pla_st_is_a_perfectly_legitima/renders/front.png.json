@@ -1,0 +1,167 @@
+{
+ "spec": "/home/user/robobuild123d/robots/pla_st_is_a_perfectly_legitima/spec.json",
+ "rendered_at": 1798070533.8349617,
+ "bodies": [
+  "body",
+  "lid_front",
+  "lid_rear",
+  "lid_tower_r",
+  "lid_tower_l",
+  "skirt_r",
+  "skirt_l",
+  "arm",
+  "wedge_mount",
+  "wedge",
+  "link",
+  "horn",
+  "link_pin",
+  "saddle",
+  "wheel_fr",
+  "hub_fr",
+  "motor_fr",
+  "wheel_fl",
+  "hub_fl",
+  "motor_fl",
+  "wheel_rr",
+  "hub_rr",
+  "motor_rr",
+  "wheel_rl",
+  "hub_rl",
+  "motor_rl",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_lid5",
+  "ins_lid6",
+  "ins_lid7",
+  "ins_lid8",
+  "ins_lid9",
+  "ins_lid10",
+  "ins_lid11",
+  "ins_w0",
+  "ins_w1",
+  "ins_w2",
+  "ins_w3",
+  "ins_arm_r",
+  "ins_arm_l",
+  "nut_link",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_lid3",
+  "s_lid4",
+  "s_lid5",
+  "s_lid6",
+  "s_lid7",
+  "s_lid8",
+  "s_lid9",
+  "s_lid10",
+  "s_lid11",
+  "s_w0",
+  "s_w1",
+  "s_w2",
+  "s_w3",
+  "s_arm_r",
+  "s_sw_r",
+  "s_sk0_r",
+  "s_sk1_r",
+  "s_arm_l",
+  "s_sw_l",
+  "s_sk0_l",
+  "s_sk1_l",
+  "s_pivot",
+  "s_link"
+ ],
+ "wires": {
+  "w_bat": {
+   "from": [
+    24.5,
+    -88.7,
+    23.0
+   ],
+   "to": [
+    12.0,
+    -127.44999999999999,
+    8.4
+   ]
+  },
+  "w_sw": {
+   "from": [
+    15.0,
+    -127.44999999999999,
+    8.4
+   ],
+   "to": [
+    -16.0,
+    -72.4,
+    9.2
+   ]
+  },
+  "w_mfr": {
+   "from": [
+    16.0,
+    -60.400000000000006,
+    9.2
+   ],
+   "to": [
+    3.6000000000000014,
+    -53.0,
+    15.5
+   ]
+  },
+  "w_mrr": {
+   "from": [
+    16.0,
+    -60.400000000000006,
+    9.2
+   ],
+   "to": [
+    3.6000000000000014,
+    -113.0,
+    15.5
+   ]
+  },
+  "w_mfl": {
+   "from": [
+    -16.0,
+    -60.400000000000006,
+    9.2
+   ],
+   "to": [
+    -3.6000000000000014,
+    -59.0,
+    15.5
+   ]
+  },
+  "w_mrl": {
+   "from": [
+    -16.0,
+    -60.400000000000006,
+    9.2
+   ],
+   "to": [
+    -3.6000000000000014,
+    -119.0,
+    15.5
+   ]
+  },
+  "w_servo": {
+   "from": [
+    16.0,
+    -72.4,
+    9.2
+   ],
+   "to": [
+    -26.15,
+    -90.2,
+    5.199999999999999
+   ]
+  }
+ }
+}

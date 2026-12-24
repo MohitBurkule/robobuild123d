@@ -104,7 +104,7 @@ def _rear_step(b):
     """The rear box steps down under the arm legs and gets a roof there; the corners step down behind their lid screws."""
     y0, x, z, w = P.REAR_Y, P.NOTCH_X, P.NOTCH_Z, P.WALL
     b -= box(-x, x, -P.THRU * 2, P.NOTCH_Y, z, P.THRU) + box(-P.THRU, P.THRU, -P.THRU * 2, P.POCKET_Y, z, P.THRU)
-    b += box(-x, x, y0, P.NOTCH_Y, z - w, z) + box(-P.BOX_X, P.BOX_X, y0, P.POCKET_Y, z - w, z)
+    b += box(-x - w, x + w, y0, P.NOTCH_Y, z - w, z) + box(-P.BOX_X, P.BOX_X, y0, P.POCKET_Y, z - w, z)
     b += both(lambda s: box(s * x, s * P.BOX_X, P.POCKET_Y, P.POCKET_Y + w, z - w, P.BOX_TOP))
     return b + both(lambda s: box(s * x, s * (x + w), P.POCKET_Y, P.REAR_LID_SCREWS[-1][1], z - w, P.BOX_TOP))
 
@@ -190,7 +190,7 @@ def _switch_seat(b):
     b += box(P.LUG_X - 1, x - P.SWITCH_EAR, y, y + P.SWITCH_BLOCK, P.IN_Z, P.NOTCH_Z - P.WALL / 2)      # no slit beside the pivot lug
     hole = box(x - hx, x + hx, y - 1, y + P.SWITCH_BLOCK + 1, z - hz, z + hz)
     b -= fillet(hole.edges().filter_by(Axis.Y), P.EASE[0])
-    return b - both(lambda s: cyl_y(P.M2_TAP_R, y - 1, y + P.SWITCH_BLOCK + 1, x + s * P.SWITCH_EAR, z))
+    return b - both(lambda s: cyl_y(P.M2_TAP_R, y - 1, y + P.SWITCH_BLOCK - 1, x + s * P.SWITCH_EAR, z))
 
 
 def body():
@@ -357,7 +357,7 @@ def wedge_mount():
     under = P.CROSS_N - P.CROSS_T - P.SNUG
     m = _slope_block(-x, x, *P.MOUNT_D, -t - P.SNUG / 2, -t - P.MOUNT_T)
     m += _slope_block(-x, x, *P.TONGUE_D, under, under - P.TONGUE_T)
-    m += _slope_block(-x, x, P.TONGUE_D[0], P.CROSS_D[0] - P.CROSS_BREAK / 2, -t - P.RIB, under)       # step from the plate down to the tongue
+    m += _slope_block(-x, x, P.TONGUE_D[0], P.CROSS_D[0] - P.TONGUE_CLEAR, -t - P.RIB, under)       # step from the plate down to the tongue
     w0 = P.WINDOW_D[0]
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, w0, P.TONGUE_D[1] + 1, 1, -P.THRU)
     m -= _slope_block(-P.WINDOW_X, P.WINDOW_X, P.MOUNT_D[0] + P.WINDOW_RIM, w0 - P.WINDOW_RIM, -t - P.RIB, -P.THRU)
@@ -419,7 +419,7 @@ def saddle():
     z1 = P.TOWER_TOP - P.SNUG
     ends = box(x0, x1, y0, y1, z0, z1) - box(x0 + t, x1 - t, y0 - 1, y1 + 1, z0 - 1, z1 + 1)
     ends -= box(x0 - 1, x1 + 1, y0 + r, y1 - r, z0 + r, z1 - P.SADDLE_T)
-    frame = ends + box(x0, x1, y0, y0 + t, z0, z1) + box(x0, x1, y1 - t, y1, z0, z0 + r)      # closed at the back: the pack does not show there
+    frame = ends + box(x0, x1, y0, y0 + t, z0 - P.SADDLE_SKIRT, z1) + box(x0, x1, y1 - t, y1, z0, z0 + r)      # closed at the back: the pack does not show there
     # a fork round the post of the inner lid screw keeps the frame from sliding along the pack
     x, y = P.TOWER_INNER_SCREW
     post = P.POST_R + P.SNUG

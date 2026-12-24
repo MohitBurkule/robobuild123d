@@ -46,7 +46,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "body",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -73,7 +73,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_front",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -100,7 +100,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_rear",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -127,7 +127,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_tower_r",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -154,7 +154,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "lid_tower_l",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -181,7 +181,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "skirt_r",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -207,7 +207,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "skirt_l",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -233,7 +233,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "arm",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -281,7 +281,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wedge_mount",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -310,7 +310,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wedge",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -338,7 +338,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "link",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -367,7 +367,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "horn",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -411,7 +411,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "link_pin",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -439,7 +439,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "saddle",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -466,7 +466,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_fr",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -511,7 +511,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_fr",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -558,7 +558,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_fl",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -603,7 +603,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_fl",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -650,7 +650,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_rr",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -695,7 +695,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_rr",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -742,7 +742,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "wheel_rl",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -787,7 +787,7 @@
     "file": "src/build_plast.py",
     "params": {
      "part": "hub_rl",
-     "rev": "77fb9fb1c8"
+     "rev": "f7229fc95f"
     }
    },
    "at": [
@@ -877,7 +877,7 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    14.6,
+    15.0,
     -132.95,
     8.4
    ],
@@ -943,7 +943,7 @@
    "catalog": "heatset_m2",
    "at": [
     20.8,
-    -101.8,
+    -102.2,
     19.05
    ],
    "rot": [
@@ -959,7 +959,7 @@
    "catalog": "heatset_m2",
    "at": [
     -20.8,
-    -101.8,
+    -102.2,
     19.05
    ],
    "rot": [
@@ -1334,7 +1334,7 @@
    "designation": "M2x4",
    "at": [
     20.8,
-    -101.8,
+    -102.2,
     21.3
    ],
    "dir": [
@@ -1373,7 +1373,7 @@
    "designation": "M2x4",
    "at": [
     -20.8,
-    -101.8,
+    -102.2,
     21.3
    ],
    "dir": [
@@ -1879,7 +1879,7 @@
    "id": "s_sw_r",
    "designation": "M2x6",
    "at": [
-    22.1,
+    22.5,
     -135.2,
     8.4
    ],
@@ -2033,7 +2033,7 @@
    "id": "s_sw_l",
    "designation": "M2x6",
    "at": [
-    7.1,
+    7.5,
     -135.2,
     8.4
    ],

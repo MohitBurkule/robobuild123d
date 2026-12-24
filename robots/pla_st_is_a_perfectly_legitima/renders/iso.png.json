@@ -1,112 +1,166 @@
 {
- "spec": "/tmp/pr_171/robots/pla_st_is_a_perfectly_legitima/spec.json",
- "rendered_at": 1797516484.0528316,
+ "spec": "/home/user/robobuild123d/robots/pla_st_is_a_perfectly_legitima/spec.json",
+ "rendered_at": 1798070525.4319966,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
+  "body",
+  "lid_front",
+  "lid_rear",
+  "lid_tower_r",
+  "lid_tower_l",
+  "skirt_r",
+  "skirt_l",
   "arm",
+  "wedge_mount",
   "wedge",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_rx_esc",
-  "el_switch",
-  "el_servo_arm",
-  "fs_wedge_l",
-  "fs_wedge_r"
+  "link",
+  "horn",
+  "link_pin",
+  "saddle",
+  "wheel_fr",
+  "hub_fr",
+  "motor_fr",
+  "wheel_fl",
+  "hub_fl",
+  "motor_fl",
+  "wheel_rr",
+  "hub_rr",
+  "motor_rr",
+  "wheel_rl",
+  "hub_rl",
+  "motor_rl",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_lid4",
+  "ins_lid5",
+  "ins_lid6",
+  "ins_lid7",
+  "ins_lid8",
+  "ins_lid9",
+  "ins_lid10",
+  "ins_lid11",
+  "ins_w0",
+  "ins_w1",
+  "ins_w2",
+  "ins_w3",
+  "ins_arm_r",
+  "ins_arm_l",
+  "nut_link",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_lid3",
+  "s_lid4",
+  "s_lid5",
+  "s_lid6",
+  "s_lid7",
+  "s_lid8",
+  "s_lid9",
+  "s_lid10",
+  "s_lid11",
+  "s_w0",
+  "s_w1",
+  "s_w2",
+  "s_w3",
+  "s_arm_r",
+  "s_sw_r",
+  "s_sk0_r",
+  "s_sk1_r",
+  "s_arm_l",
+  "s_sw_l",
+  "s_sk0_l",
+  "s_sk1_l",
+  "s_pivot",
+  "s_link"
  ],
  "wires": {
-  "w_bat_sw": {
+  "w_bat": {
    "from": [
-    0.013,
-    2.1799999999999997,
-    -1.989
+    24.5,
+    -88.7,
+    23.0
    ],
    "to": [
-    -4.0,
-    -38.0,
-    -3.0
+    12.0,
+    -127.44999999999999,
+    8.4
    ]
   },
-  "w_sw_esc": {
+  "w_sw": {
    "from": [
-    4.0,
-    -38.0,
-    -3.0
+    15.0,
+    -127.44999999999999,
+    8.4
    ],
    "to": [
-    -11.987,
-    26.517,
-    -4.489
+    -16.0,
+    -72.4,
+    9.2
    ]
   },
-  "w_m1": {
+  "w_mfr": {
    "from": [
-    11.013,
-    34.516999999999996,
-    -4.489
+    16.0,
+    -60.400000000000006,
+    9.2
    ],
    "to": [
-    3.0199999999999996,
-    -25.699,
-    -0.004
+    3.6000000000000014,
+    -53.0,
+    15.5
    ]
   },
-  "w_m2": {
+  "w_mrr": {
    "from": [
-    -11.987,
-    34.516999999999996,
-    -4.489
+    16.0,
+    -60.400000000000006,
+    9.2
    ],
    "to": [
-    -3.0199999999999996,
-    -25.699,
-    -0.004
+    3.6000000000000014,
+    -113.0,
+    15.5
    ]
   },
-  "w_m3": {
+  "w_mfl": {
    "from": [
-    11.013,
-    34.516999999999996,
-    -4.489
+    -16.0,
+    -60.400000000000006,
+    9.2
    ],
    "to": [
-    3.0199999999999996,
-    14.301,
-    -0.004
+    -3.6000000000000014,
+    -59.0,
+    15.5
    ]
   },
-  "w_m4": {
+  "w_mrl": {
    "from": [
-    -11.987,
-    34.516999999999996,
-    -4.489
+    -16.0,
+    -60.400000000000006,
+    9.2
    ],
    "to": [
-    -3.0199999999999996,
-    14.300999999999998,
-    -0.004
+    -3.6000000000000014,
+    -119.0,
+    15.5
    ]
   },
   "w_servo": {
    "from": [
-    11.013,
-    26.517,
-    -4.489
+    16.0,
+    -72.4,
+    9.2
    ],
    "to": [
-    -25.4,
-    -15.5,
-    13.2
+    -26.15,
+    -90.2,
+    5.199999999999999
    ]
   }
  }

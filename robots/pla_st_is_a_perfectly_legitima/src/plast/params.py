@@ -35,7 +35,7 @@ POST_R, INSERT_R, INSERT_L, POST_H = 3.0, 1.5, 3.0, 5.5
 CORE_R = 1.9                         # posts are hollow below the insert
 POST_NEAR = 6.0                      # a post this close to a wall is joined to it
 FRONT_LID_SCREWS = [(20.8, -73.8), (-20.8, -73.8), (0.0, -45.4)]
-REAR_LID_SCREWS = [(20.8, -101.8), (-20.8, -101.8), (20.2, -125.0), (-20.2, -125.0)]
+REAR_LID_SCREWS = [(20.8, -102.2), (-20.8, -102.2), (20.2, -125.0), (-20.2, -125.0)]
 TOWER_SCREW_X = 41.8
 TOWER_SCREW_Y = (TOWER_Y[0] + 4.2, TOWER_Y[1] - 4.2)
 TOWER_INNER_SCREW = (29.0, TOWER_Y[1] - 3.0)      # third screw of the right lid, so it does not hang on two
@@ -55,7 +55,7 @@ def lever_end(at, deg=LEVER_DEG):
 ARM_PIN, HORN_PIN = lever_end(PIVOT), lever_end(SERVO_OUT)
 LUG_X, LUG_R = 4.2, 4.0
 POCKET_Y = -128.6                   # rear corners step down behind their lid screws, so a driver reaches the pivot bolt
-NOTCH_X, NOTCH_Y, NOTCH_Z = 17.2, -123.4, 15.8      # the rear box steps down under the arm legs
+NOTCH_X, NOTCH_Y, NOTCH_Z = 17.2, -122.3, 15.8      # the rear box steps down under the arm legs
 
 # ---- arm: two rails, legs, pivot bosses and the front cross-piece in one print
 RAIL_IN, RAIL_OUT = 4.4, 9.6
@@ -92,6 +92,7 @@ MOUNT_X, MOUNT_T, MOUNT_D = 11.0, 4.0, (15.0, 36.4)
 CROSS_BREAK = 1.5                    # lower front edge of the cross-piece, clears the round corner of the tongue
 CROSS_N, CROSS_T, CROSS_D = -2.5, 3.4, (37.4, 48.0)
 TONGUE_T, TONGUE_D, LEG_GAP = 3.6, (25.3, 44.4), 0.9
+TONGUE_CLEAR = 1.0                   # gap between the step of the tongue and the cross-piece
 ARM_SCREW = (7.3, 41.2)              # (x, d) of the two screws in the cross-piece
 WINDOW_RIM = 3.0                     # material left round the mount's front pocket
 WINDOW_X, WINDOW_D = 3.6, (33.0, 40.0)
@@ -114,14 +115,15 @@ BATTERY_AT = (24.5, sum(TOWER_Y) / 2 - 0.9, IN_Z + BATTERY[1] / 2)   # on its lo
 ESC = (32.0, 19.0, 2.5)
 ESC_TAB, ESC_GRIP, ESC_FRONT_X = 2.0, 3.0, 13.0      # half width of the fences, how far the pads reach under the board, x of the front fences
 ESC_AT = (0.0, -66.4, MOTOR_Z0 - SNUG - ESC[2] / 2)
-SWITCH_X, SWITCH_Z, SWITCH_EAR = 14.6, 8.4, 7.5
+SWITCH_X, SWITCH_Z, SWITCH_EAR = 15.0, 8.4, 7.5
 SWITCH_FLANGE, SWITCH_BLOCK = 0.6, 6.8
 SWITCH_HOLE = (5.75, 3.4)            # half width and height of the body hole
 WIRE_LANE = (6.6, 8.2)                      # x of the free lane between the link and the battery
 SWITCH_AT = (SWITCH_X, REAR_Y + 2.25 - SWITCH_FLANGE, SWITCH_Z)
 
 # ---- battery saddle: thin frame between the pack and the clear lid
-SADDLE_X, SADDLE_T, SADDLE_RAIL = (15.0, 37.8), 1.2, 2.4
+SADDLE_SKIRT = 5.0                   # the back panel reaches down behind the pack
+SADDLE_X, SADDLE_T, SADDLE_RAIL = (11.0, 37.8), 1.2, 2.4
 
 # ---- side skirts: clear sheet, flared out below a bend
 SKIRT_T, SKIRT_Y = 0.75, (-133.0, -40.5)
