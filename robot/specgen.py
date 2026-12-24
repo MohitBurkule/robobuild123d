@@ -4,14 +4,15 @@ A generator is mostly calls to small helpers (`made`, `cots`, `join`, `wire`, ..
 differ between robots only in which fields are positional, the field order in the JSON, the rounding and a few constants, so they
 are built here from exactly those settings:
 
-    parts, connections, wires, overlaps = [], [], [], []
+    parts, connections, wires, overlaps, screws = [], [], [], [], []
     made = maker("src/build_x.py", "model", "at", into=parts)      # made("tub", "structure", material="petg", ...)
     cots = buyer("at", "rot", into=parts)                          # cots("esc", "esc", "malenki_nano", [0, 10, 4])
     join = connector(into=connections)                             # join("esc", "tub", "adhesive", "foam tape")
     wire = wirer(into=wires)                                       # wire("w_bat", "battery.xt30", "switch.in", "power", 22)
     allow = overlapper(into=overlaps)                              # allow("hub", "motor", 0.3, "D bore on the D shaft")
+    screw = screwer(into=screws, head="button", tool="ph1")        # screw("s0", "M2x6", at, (0, 0, -1), ["lid"], "ins_0")
     insert = inserter(cots, join, allow)                           # insert("ins_0", "tub", [10, 0, 5])
-    write_spec(HERE, {"name": "X", "parts": parts, ...})
+    write_spec(HERE, {"name": "X", "parts": parts, ...}, holes=True)   # holes: measured `hole` records on the screws
 
 Every helper returns its record; `into` also appends it to that list. A field given as None is left out of the record.
 `order` is a string of field names, "*" standing for every field that is not named. It exists so that a generator can move onto
@@ -42,6 +43,7 @@ MODEL_FIRST = "id kind material process shape at rot color label * print_orienta
 COTS_ORDER = "id kind catalog at rot *"
 CONNECTION_ORDER = "a b method reason *"
 OVERLAP_ORDER = "a b max_depth_mm reason *"
+FASTENER_ORDER = "id designation at dir through threads_into head tool removable material *"
 WIRE_ORDER = "id from to kind awg slack_mm * via"
 ALIASES = {"model": "part", "up": "orient", "slack": "slack_mm", "depth": "max_depth_mm",
            "pos": "at", "origin": "at"}     # spellings the generators use
@@ -163,6 +165,13 @@ def overlapper(into: list[Record] | None = None, note: str = "") -> Helper:
     return recorder("a", "b", "max_depth_mm", "reason", order=OVERLAP_ORDER, into=into, formats={"reason": lambda text: text + note})
 
 
+def screwer(*positional: str, order: str = FASTENER_ORDER, into: list[Record] | None = None, at_as: Format = rounded,
+            dir_as: Format = rounded, **defaults: Any) -> Helper:
+    """`screw(id, designation, at, dir, through, threads_into, *positional, **fields)`: one screw, steel and removable unless told."""
+    return recorder("id", "designation", "at", "dir", "through", "threads_into", *positional, order=order, into=into,
+                    formats={"at": at_as, "dir": dir_as}, **{"removable": True, "material": "steel", **defaults})
+
+
 def wirer(*positional: str, order: str = WIRE_ORDER, into: list[Record] | None = None, via_as: Format = rounded,
           **defaults: Any) -> Helper:
     """`wire(id, from, to, *positional, **fields)`: one wire run; positional fields are kind, awg, via unless given."""
@@ -200,9 +209,32 @@ def summary(spec: Mapping[str, Any]) -> str:
     return ", ".join(f"{len(spec.get(k, ()))} {k}" for k in ("parts", "fasteners", "connections", "wires"))
 
 
-def write_spec(folder: str | Path, spec: Mapping[str, Any], name: str = "spec.json", end: str = "") -> Path:
-    """Write the spec next to its generator and print what is in it."""
+def with_holes(spec: Mapping[str, Any], records: Mapping[str, Record], fixes: Mapping[str, Mapping[str, Any]]) -> Record:
+    """The spec with a `hole` record on every fastener in `records`; `fixes` = {fastener id: fields that replace measured ones}."""
+    if unknown := sorted(fixes.keys() - records.keys()):
+        raise ValueError(f"hole fixes for screws without a measured hole: {', '.join(unknown)}")
+    screws = [{**f, "hole": {**records[f["id"]], **fixes.get(f["id"], {})}} if f["id"] in records else f for f in spec["fasteners"]]
+    return {**spec, "fasteners": screws}
+
+
+def surface_nut(depth: float) -> Record:
+    """A hole fix for a nut that sits on the outside of the last wall, `depth` behind the screw head, without a pocket."""
+    return {"into": "nut", "nut_fit": "surface", "nut_z": round(depth, 3)}
+
+
+def write_spec(folder: str | Path, spec: Mapping[str, Any], name: str = "spec.json", end: str = "", holes: bool = False,
+               hole_fixes: Mapping[str, Mapping[str, Any]] | None = None) -> Path:
+    """Write the spec next to its generator and print what is in it.
+
+    With `holes`, every fastener without a `hole` record gets the one measured on the built parts (as `robot fasteners --fill` does),
+    corrected by `hole_fixes`. That builds the parts, so it needs build123d.
+    """
     path = Path(folder) / name
-    path.write_text(json.dumps(spec, indent=1) + end, encoding="utf-8")
+    write = lambda s: path.write_text(json.dumps(s, indent=1) + end, encoding="utf-8")  # noqa: E731
+    write(spec)
+    if holes:
+        from .fasten_fill import measured
+
+        write(with_holes(spec, measured(path), hole_fixes or {}))
     print(f"{path.name}: {summary(spec)}")
     return path

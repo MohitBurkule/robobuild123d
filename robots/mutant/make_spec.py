@@ -1,6 +1,6 @@
 """Mutant: AWS antweight shuffler with a vertical hook disc, rebuilt from the AWS 72 / 74 photos.
 
-`python3 robots/mutant/make_spec.py` writes `spec.json` next to this file. Units mm.
+`python3 robots/mutant/make_spec.py` writes `spec.json` next to this file, with the hole records measured on the built parts. Units mm.
 x = robot's right, y = forward (y 0 is the outer face of the front plates), z = up (z 0 is the camshaft axis).
 
 The proportions come from a camera + box fit of both photos (41 named points, 7.7 px rms, see MEASURED.md).
@@ -12,11 +12,14 @@ walks an ellipse. `gait_check.py` turns the whole coupled linkage through a revo
 
 from __future__ import annotations
 
-import json
 import math
+import sys
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from robot.specgen import DOWN, ORIGIN, UP, buyer, connector, overlapper, recorder, revolute, rounded, screwer, write_spec  # noqa: E402
+
 
 # ---------------------------------------------------------------- masters: hull (photo fit)
 HALF_W = 52.0                 # half width over the side walls
@@ -545,6 +548,10 @@ def disc_shape():
 
 
 # ---------------------------------------------------------------- spec
+cots = buyer("at", "rot", at_as=list, rot_as=list)
+rotor = buyer("at", "rot", order="id kind catalog parent rotates_with at rot *", at_as=list, rot_as=list, parent="weapon", rotates_with="weapon", role="rotor")
+
+
 def printed(pid, shape, up, color=BLUE, mat="nylon", kind="structure", keep=(), within=None, **kw):
     """`keep`: seats cut again after the corners are rounded."""
     if kind == "structure":
@@ -557,13 +564,12 @@ def drive(side):
     s = 1 if side == "r" else -1
     flip = (lambda q: q) if s > 0 else mirror
     shaft_x = (RIB[0] - 1.6, HALF_W - 1.9)
-    spin = lambda pid, y, z: {"joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, y, z], "min": 0, "max": 360, "default": 0},
+    spin = lambda pid, y, z: {"joint": revolute([0, y, z], pivot_as=list),
                               "rotates_with": pid}
     cs, rides = f"camshaft_{side}", {"parent": f"camshaft_{side}", "rotates_with": f"camshaft_{side}"}
     shaft = cut({"type": "cylinder", "radius": SHAFT_R, "height": r4(shaft_x[1] - shaft_x[0])},
                 span((FLAT, 5), (-5, 5), (-(shaft_x[1] - shaft_x[0]) / 2 + 3.7, BIG)))
     # local z -> +-x; local x -> world -z (R side) so a cam phase of -90 (down) is no extra turn
-    lay = lambda extra: [0, 90, 0] if extra is None else None
     parts = [{"id": cs, "kind": "shaft", "material": "steel", "process": "turned", "secondary_ops": ["flat"], "shape": flip(place(shaft, rot=[0, 90, 0])),
               "at": [s * sum(shaft_x) / 2, AXLE_Y, 0], "color": "#8a8f94", **spin(cs, 0, 0)}]
     parts[0]["joint"]["pivot"] = [0, AXLE_Y, 0]
@@ -580,7 +586,7 @@ def drive(side):
         (cy, cz), tilt = foot_pose(ph)
         parts.append({"id": f"foot_{side}{i}", "kind": "other", "material": "petg", "process": "fdm", "print_orientation": "+x",
                       "shape": foot_shape(), "at": [r4(s * x), r4(cy), r4(cz)], "rot": [r4(tilt), 0, 0], "color": WHITE,
-                      "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, AXLE_Y, GUIDE], "min": r4(-TILT - tilt), "max": r4(TILT - tilt), "default": 0}})
+                      "joint": revolute([0, AXLE_Y, GUIDE], low=r4(-TILT - tilt), high=r4(TILT - tilt), pivot_as=list)})
         for n, q in (("top", 1), ("sole", -1)):
             parts.append({"id": f"pad_{side}{i}_{n}", "kind": "other", "material": "tpu", "process": "fdm", "print_orientation": "+x",
                           "shape": pad_shape(q), "parent": f"foot_{side}{i}", "at": [0, 0, 0], "color": GREEN})
@@ -592,8 +598,8 @@ def drive(side):
     dcut = place(d_bore(SHAFT_R, FLAT), rot=[0, 0, -90])
     parts.append({"id": f"gear_{side}", "kind": "other", "material": "nylon", "process": "fdm", "print_orientation": "+x" if s > 0 else "-x",
                   "shape": flip(lay_yz(gear(Z_CAM, w, dcut, mesh, (5, 8.6, 3.6)))), "at": [s * (gx - ax), 0, 0], "color": "#b3262a", **rides})
-    parts.append({"id": f"drive_{side}", "kind": "motor", "catalog": "pololu_hpcb6v_30to1", "at": [s * MOTOR_X, r4(MOTOR_Y), MOTOR_Z],
-                  "rot": [90, 0, 180] if s > 0 else [-90, 0, 0]})
+    parts.append(cots(f"drive_{side}", "motor", "pololu_hpcb6v_30to1", [s * MOTOR_X, r4(MOTOR_Y), MOTOR_Z],
+                      [90, 0, 180] if s > 0 else [-90, 0, 0]))
     pg = f"pinion_{side}"
     parts.append({"id": pg, "kind": "other", "material": "nylon", "process": "fdm", "print_orientation": "+x" if s > 0 else "-x",
                   "shape": flip(lay_yz(gear(Z_PINION, w, d_bore(SHAFT_R, FLAT), mesh + 180 + 180 / Z_PINION))),
@@ -626,11 +632,10 @@ def build():
          "rot": [0, 90, 0], "color": "#c3c8cc", "rotates_with": "weapon",
          "weapon": {"kind": "disc", "spin_axis": [0, 0, 1], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "weapon_motor_stator",
                     "locking_bar": "lock_pin", "spin_dir": "ccw"},
-         "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [DISC_X, DISC_Y, DISC_Z], "min": 0, "max": 360, "default": 0}},
-        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "repeat_2004_stator", "at": [r4(BELL_FACE + 7.4), DISC_Y, DISC_Z],
-         "rot": [0, 0, 180], "stator_face": "-x", "rotates_with": "fixed", "mass_g": 8.5},
-        {"id": "weapon_motor_can", "kind": "other", "catalog": "repeat_2004_can", "parent": "weapon", "rotates_with": "weapon",
-         "at": [0, 0, r4(BELL_FACE + 7.4 - DISC_X)], "rot": [0, 90, 0], "role": "rotor", "mass_g": 9.5},
+         "joint": revolute([DISC_X, DISC_Y, DISC_Z], pivot_as=list)},
+        cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [r4(BELL_FACE + 7.4), DISC_Y, DISC_Z], [0, 0, 180], stator_face="-x",
+             rotates_with="fixed", mass_g=8.5),
+        rotor("weapon_motor_can", "other", "repeat_2004_can", [0, 0, r4(BELL_FACE + 7.4 - DISC_X)], [0, 90, 0], mass_g=9.5),
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "the 2004's own 3 mm rotor shaft", "parent": "weapon",
          "rotates_with": "weapon", "mass_g": 0.01, "color": "#8a8f94",
          "shape": place({"type": "cylinder", "radius": SHAFT_R, "height": 21.0}, rot=[0, 0, 0]), "at": [0, 0, r4(BELL_FACE - 12.7 + 10.5 - DISC_X)]},
@@ -640,27 +645,31 @@ def build():
          "at": [BRG["x0"] + BRG["w"] / 2, DISC_Y, DISC_Z], "rot": [0, 90, 0], "rotates_with": "fixed", "color": "#555a5e"},
         {"id": "lock_pin", "kind": "locking_bar", "material": "steel", "process": "cots", "stock": "3 mm steel rod", "tethered": True, "role": "transport lock, out for the fight",
          "shape": place({"type": "cylinder", "radius": 1.5, "height": 17.0}, rot=[0, 90, 0]), "at": [0, *PIN], "color": "#d23a2a"},
-        {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_450", "at": [BAT_X, r4(-LENGTH - SNUG - BAT[1] / 2), BAT_Z], "rot": [90, 0, 0], "retained": "pocket"},
-        {"id": "el_rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0, r4(-LENGTH + WALL + TAPE + RX_T / 2), RX_Z], "rot": [90, 0, 0]},
-        {"id": "el_wesc", "kind": "esc", "catalog": "bbb_brushless_esc_20a", "at": [0, r4(SLOT_END - WALL - TAPE - WESC_T / 2), WESC_Z], "rot": [90, 90, 0]},
-        {"id": "el_switch", "kind": "switch", "catalog": "switch_slide_12x4", "at": [0, SWITCH_Y, r4(DECK - 2.2)], "tool_free": True, "marked": True},
-        {"id": "charge_port", "kind": "connector", "catalog": "jst_phr2", "at": [*PORT, PORT_Z], "rot": [90, -90, 0], "color": "#d02a2a"},
+        cots("el_battery", "battery", "lipo_2s_450", [BAT_X, r4(-LENGTH - SNUG - BAT[1] / 2), BAT_Z], [90, 0, 0], retained="pocket"),
+        cots("el_rx", "esc", "bbb_malenki_nano", [0, r4(-LENGTH + WALL + TAPE + RX_T / 2), RX_Z], [90, 0, 0]),
+        cots("el_wesc", "esc", "bbb_brushless_esc_20a", [0, r4(SLOT_END - WALL - TAPE - WESC_T / 2), WESC_Z], [90, 90, 0]),
+        cots("el_switch", "switch", "switch_slide_12x4", [0, SWITCH_Y, r4(DECK - 2.2)], rot=None, tool_free=True, marked=True),
+        cots("charge_port", "connector", "jst_phr2", [*PORT, PORT_Z], [90, -90, 0], color="#d02a2a"),
     ]
-    screws = []
+    screws, wires, con, overlap = [], [], [], []
+    screw = screwer("reason", into=screws, order="id designation at dir through threads_into head tool removable reason *", at_as=rounded,
+                    dir_as=list, material=None, head="button", tool="hex1.3")
+    join = connector(into=con)
+    allow = overlapper(into=overlap)
+    route = recorder("id", "from", "to", "awg", "kind", "slack", "via", order="id from to awg kind slack_mm via *", into=wires, formats={"via": rounded})
 
-    def screw(fid, d, at, dr, through, into, reason, head="button", tool="hex1.3", **kw):
-        screws.append({"id": fid, "designation": d, "at": [r4(v) for v in at], "dir": dr, "through": through, "threads_into": into,
-                       "head": head, "tool": tool, "removable": True, "reason": reason, **kw})
+    def wire(wid, a, b, awg, kind, slack, *via, **kw):
+        route(wid, a, b, awg, kind, slack, via, **kw)
 
     for sd, s in (("r", 1), ("l", -1)):
         for i, (x, y) in enumerate(LID_SCREWS):
-            screw(f"fs_lid_{sd}{i}", "M2x8", (s * x, y, TOP), [0, 0, -1], ["lid"] + ([f"front_plate_{sd}"] if y > -20 else []), "tub",
+            screw(f"fs_lid_{sd}{i}", "M2x8", (s * x, y, TOP), DOWN, ["lid"] + ([f"front_plate_{sd}"] if y > -20 else []), "tub",
                   "thread-forming lid screw, visible on the photos; clamps the lid (and the front plate's top flange) on the tub")
         for i, (x, z) in enumerate(BOX_SCREWS):
             screw(f"fs_box_{sd}{i}", "M2x10", (s * x, BOX_HEAD_Y, z), [0, 1, 0], ["battery_box"], "tub",
                   "thread-forming screw from the rear through the battery box into the tub's rear wall boss")
         for i, x in enumerate(SKIRT_SCREWS_X):
-            screw(f"fs_skirt_{sd}{i}", "M2x8", (s * x, SKIRT_SCREW_Y, BOTTOM - PLATE_T - SKIRT_T), [0, 0, 1],
+            screw(f"fs_skirt_{sd}{i}", "M2x8", (s * x, SKIRT_SCREW_Y, BOTTOM - PLATE_T - SKIRT_T), UP,
                   [f"skirt_{sd}", f"front_plate_{sd}"], "tub", "clamps the skirt tab and the plate's lower flange under the floor")
     for i, a in enumerate(TAP_DEG):
         y, z = polar(TAPS, a, (DISC_Y, DISC_Z))
@@ -670,10 +679,7 @@ def build():
         y, z = polar(TAPS, a, (DISC_Y, DISC_Z))
         screw(f"fs_motor_{i}", "M2.5x5", (MOUNT_R[1], y, z), [-1, 0, 0], ["mount_r"], "weapon_motor_stator", "motor base on the module plate, the 2004's own M2.5 tap circle",
               head="countersunk", tool="hex1.5", access_before=["tub", "lid", "pinion_r", "gear_r", "drive_r", "camshaft_r"])
-    def wire(wid, a, b, awg, kind, slack, *via, **kw):
-        wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, "via": [[r4(v) for v in p] for p in via], **kw})
 
-    wires = []
     aisle = SLOT_END - WALL - TAPE - WESC_T - 2.8      # free lane between the two boards
     low = FLOOR_IN + 3.2
     wire("w_bat_sw", "el_battery.xt30", "el_switch.in", 20, "power", 15, (BAT_X, -LENGTH + WALL / 2, 13.6))
@@ -687,11 +693,6 @@ def build():
          (15.1, -12, -9), (16.7, -8.8, 2.6), (16.8, -13, 3.7), connector="bullet2")
     wire("w_chg", "charge_port.wire", "el_battery.xt30", 26, "power", 10, (31, -8, 14), (15, -7, 9), (10, -6.5, -8), (12, -14, -15), (12, aisle, -14),
          (10, aisle, 9), (BAT_X, -LENGTH + WALL / 2, 13.6))
-    con = []
-
-    def join(a, b, method, reason, **kw):
-        con.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
     for side in "rl":
         cs = f"camshaft_{side}"
         join(cs, "tub", "shaft", "3 mm camshaft drops into the drive rib's slot, 0.2 mm radial clearance; the lid tongue closes the slot, the plug and the gear stop it sliding", clearance_mm=0.2)
@@ -719,18 +720,17 @@ def build():
     join("el_wesc", "tub", "interlock", "board stands on a sill between printed pads on the slot end wall and two printed fingers; two lid legs hold it down")
     join("el_switch", "lid", "snap", "slide switch clipped from below into the lid's cradle, slider reached through the lid slot", mechanical_key=True)
     join("charge_port", "lid", "snap", "socket snaps into the lid's printed sleeve and rests on its floor; the mating plug is only in place on the bench", mechanical_key=True)
-    overlap = [{"a": f"cam_{s}{i}", "b": f"foot_{s}{i}", "max_depth_mm": 4.2,
-                "reason": "coupled motion: the foot orbits with its eccentric; the checks turn one while the other stands still. "
-                          "gait_check.py measures the real linkage (0.2 mm journal clearance at every phase)"} for s in "rl" for i in range(3)]
-    overlap.extend({"a": who, "b": "weapon_bearing", "max_depth_mm": 0.3,
-                    "reason": "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit"} for who in ("weapon_motor_can", "weapon_shaft"))
-    overlap.append({"a": "weapon_shaft", "b": "weapon_motor_can", "max_depth_mm": 1.7,
-                    "reason": "one piece in the bought motor: the catalog bell already draws the shaft that is listed here as its own part"})
     for s in "rl":
-        overlap += [{"a": f"gear_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.6,
-                     "reason": "lifting a module out: the loose gear rolls over the pinion's teeth, the straight pull test holds both still (running mesh is checked under gears)"},
-                    {"a": f"drive_{s}", "b": f"pinion_{s}", "max_depth_mm": 0.4,
-                     "reason": "D bore on the motor's D shaft: the shaft turns with the pinion, the catalog motor is drawn as one still body"}]
+        for i in range(3):
+            allow(f"cam_{s}{i}", f"foot_{s}{i}", 4.2, "coupled motion: the foot orbits with its eccentric; the checks turn one while the other stands still. "
+                  "gait_check.py measures the real linkage (0.2 mm journal clearance at every phase)")
+    for who in ("weapon_motor_can", "weapon_shaft"):
+        allow(who, "weapon_bearing", 0.3, "the rotor's 3 mm shaft runs inside the 623ZZ bore; the revolved envelope grid is coarser than the fit")
+    allow("weapon_shaft", "weapon_motor_can", 1.7, "one piece in the bought motor: the catalog bell already draws the shaft that is listed here as its own part")
+    for s in "rl":
+        allow(f"gear_{s}", f"pinion_{s}", 0.6, "lifting a module out: the loose gear rolls over the pinion's teeth, the straight pull test holds both still "
+              "(running mesh is checked under gears)")
+        allow(f"drive_{s}", f"pinion_{s}", 0.4, "D bore on the motor's D shaft: the shaft turns with the pinion, the catalog motor is drawn as one still body")
     # how it goes together: weapon module and drive modules are built on the bench and dropped into the open tub
     weapon_mod = ["mount_l", "weapon_bearing", "weapon", "weapon_motor_stator"]
     teardown = [{"parts": ["mount_r", *weapon_mod, "fs_motor_2"], "dir": [0, 0, 1], "reason": "weapon module lifts out of the floor slots once the lid is off"}]
@@ -753,5 +753,4 @@ def build():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(build(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, build(), holes=True)

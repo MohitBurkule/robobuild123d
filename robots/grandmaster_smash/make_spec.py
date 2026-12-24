@@ -1,6 +1,6 @@
 """Grandmaster Smash: 150 g drum spinner copied from the AWS 72 / 73 / 69 photos.
 
-`python3 robots/grandmaster_smash/make_spec.py` writes `spec.json` next to this file.
+`python3 robots/grandmaster_smash/make_spec.py` writes `spec.json` next to this file, with the hole records measured on the built parts.
 
 Frame: x = robot right, y = forward, z = up, mm. The wheel axle is at z = 0 and the floor at z = -WHEEL_R.
 Sizes come from a two-photo camera solve (aws72 + aws73 share one set of dimensions, see REFERENCE.md), scaled by
@@ -15,11 +15,14 @@ Architecture, read from the photos:
 
 from __future__ import annotations
 
-import json
 import math
+import sys
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from robot.specgen import DOWN, ORIGIN, buyer, connector, overlapper, revolute, screwer, tidy, wirer, write_spec  # noqa: E402
+
 EPS = 0.5                                   # how far a cutter runs past the face it opens
 
 # ---------------------------------------------------------------- masters
@@ -402,6 +405,13 @@ def fork():
 def build():
     pivot = [0, DRUM_Y, DRUM_Z]
     spin = {"parent": "weapon", "rotates_with": "weapon"}
+    fasteners, conns, overlap, wires = [], [], [], []
+    cots = buyer("at", "rot", order="id kind role catalog at rot *", at_as=list, rot_as=list)
+    join = connector(order="a b method interference_mm mechanical_key reason", into=conns)
+    allow = overlapper(into=overlap)
+    screw = screwer("reason", order="id designation head at dir through threads_into tool removable reason access_before", into=fasteners, at_as=tidy,
+                    dir_as=list, material=None, head="button", tool="hex1.3")
+    wire = wirer("awg", "kind", order="id from to awg kind count slack_mm * via", into=wires, via_as=list, slack=8)
     parts = [
         {"id": "chassis", "kind": "structure", "material": "petg", "process": "fdm", "shape": tub(), "at": [0, 0, 0],
          "color": GREEN, "print_orientation": "+z"},
@@ -413,52 +423,38 @@ def build():
          "color": GREEN, "print_orientation": "-x", "rotates_with": "weapon", "solid_fraction": 0.85,
          "weapon": {"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0,
                     "motor": "weapon_motor_stator"},
-         "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": pivot, "min": 0, "max": 360, "default": 0}},
+         "joint": revolute(pivot, pivot_as=list)},
         {"id": "ring", "kind": "other", "material": "hardox", "process": "laser", "shape": ring(), "at": [0, 0, 0],
          "color": GOLD, "stock": "hardened wear plate, painted gold", "secondary_ops": ["drilled"], **spin},
-        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "gr1507", "at": [MOTOR_X, DRUM_Y, DRUM_Z],
-         "rot": [-90, 0, 0], "exposed": True,
-         "exposed_reason": "direct-drive drum: the motor's back stands in the open between ring and plate on the real "
-                           "robot (aws69, aws73)"},
-        {"id": "weapon_motor_can", "kind": "other", "role": "rotor", "catalog": "gr1507_can", "at": [MOTOR_X, 0, 0],
-         "rot": [-90, 0, 0], **spin},
+        cots("weapon_motor_stator", "weapon_motor", "gr1507", [MOTOR_X, DRUM_Y, DRUM_Z], [-90, 0, 0], exposed=True, exposed_reason="direct-drive drum: the motor's back stands in the open between ring and plate on the real "
+             "robot (aws69, aws73)"),
+        cots("weapon_motor_can", "other", "gr1507_can", [MOTOR_X, 0, 0], [-90, 0, 0], role="rotor", **spin),
         {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "solid_fraction": 0.05,
          "stock": "GR1507 5 mm shaft (part of the motor)", "label": "GR1507's own 5 mm shaft (its mass is in the motor)",
          "shape": motor_shaft(), "at": [0, 0, 0], "shaft_of": "weapon_motor_stator",
          "color": "#777777", **spin},
-        {"id": "el_battery", "kind": "battery", "catalog": "lipo_2s_350", "at": list(BAT_AT), "rot": [0, 0, 0],
-         "retained": "press_fit"},
-        {"id": "el_rx", "kind": "esc", "catalog": "malenki_nano", "at": list(RX_AT), "rot": [0, 0, 0], "retained": "tape"},
-        {"id": "el_wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": list(ESC_AT), "rot": [0, 0, 0],
-         "retained": "snap"},
-        {"id": "el_switch", "kind": "switch", "catalog": "switch_slide_12x4", "at": list(SWITCH_AT), "retained": "snap",
-         "tool_free": True, "marked": True, "off_dir": [-1, 0, 0]},
+        cots("el_battery", "battery", "lipo_2s_350", BAT_AT, retained="press_fit"),
+        cots("el_rx", "esc", "malenki_nano", RX_AT, retained="tape"),
+        cots("el_wesc", "esc", "bbb_ant_esc", ESC_AT, retained="snap"),
+        cots("el_switch", "switch", "switch_slide_12x4", SWITCH_AT, rot=None, retained="snap", tool_free=True, marked=True, off_dir=[-1, 0, 0]),
     ]
-    fasteners, conns, overlap = [], [], []
     module = ["motor_plate", "weapon_motor_stator", "weapon_motor_can", "weapon", "ring"]
 
     def insert(i, at, rot, host):
-        parts.append({"id": i, "kind": "insert", "catalog": "heatset_m2", "at": [r4(v) for v in at], "rot": rot,
-                      **(spin if host == "weapon" else {})})
-        conns.append({"a": i, "b": host, "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
-                      "reason": "knurled brass insert melted into its printed bore"})
-        overlap.append({"a": i, "b": host, "max_depth_mm": 0.2, "reason": "heat-set insert: 3.2 OD melted into a 3.1 bore"})
-
-    def screw(i, d, at, direction, through, into, why, head="button", tool="hex1.3", before=()):
-        fasteners.append({"id": i, "designation": d, "head": head, "at": [r4(v) for v in at], "dir": direction,
-                          "through": through, "threads_into": into, "tool": tool, "removable": True, "reason": why,
-                          **({"access_before": list(before)} if before else {})})
+        parts.append(cots(i, "insert", "heatset_m2", tidy(at), rot, **(spin if host == "weapon" else {})))
+        join(i, host, "press_fit", "knurled brass insert melted into its printed bore", interference_mm=0.05, mechanical_key=True)
+        allow(i, host, 0.2, "heat-set insert: 3.2 OD melted into a 3.1 bore")
 
     # Build order: uprights, motor plate, motor, then the drum with its ring already on.
-    rotor = ["weapon", "ring", "weapon_motor_can", "weapon_shaft"] 
+    rotor = ["weapon", "ring", "weapon_motor_can", "weapon_shaft"]
     motor = ["weapon_motor_stator", *rotor]
     for k, (x, y) in enumerate(REAR_POSTS + FRONT_POSTS):
-        insert(f"ins_lid{k}", (x, y, LID_Z - INSERT_L / 2), [0, 0, 0], "chassis")
-        screw(f"fs_lid{k}", "M2x6", (x, y, ZT), [0, 0, -1], ["lid"], f"ins_lid{k}", "lid and battery cover to the tub")
+        insert(f"ins_lid{k}", (x, y, LID_Z - INSERT_L / 2), ORIGIN, "chassis")
+        screw(f"fs_lid{k}", "M2x6", (x, y, ZT), DOWN, ["lid"], f"ins_lid{k}", "lid and battery cover to the tub")
     for k, (y, z) in enumerate(PLATE_BOLTS):
         insert(f"ins_plate{k}", (PLATE_X0 - INSERT_L / 2, y, z), [0, 90, 0], "chassis")
         screw(f"fs_plate{k}", "M2x6", (PLATE_X1, y, z), [-1, 0, 0], ["motor_plate"], f"ins_plate{k}",
-              "motor plate on the tub lug: carries the weapon reaction", before=motor)
+              "motor plate on the tub lug: carries the weapon reaction", access_before=motor)
     for k, (y, z) in enumerate(stator_screws()):
         screw(f"fs_wm{k}", "M2x5", (PLATE_X0, DRUM_Y + y, DRUM_Z + z), [1, 0, 0], ["motor_plate"], "weapon_motor_stator",
               "stator cross to the motor plate")
@@ -468,17 +464,15 @@ def build():
     for k, (y, z) in enumerate(ring_screws()):
         screw(f"fs_ring{k}", "M2x8", (RING_X0, DRUM_Y + y, DRUM_Z + z), [1, 0, 0], ["ring"], "weapon",
               "tooth ring to the drum neck",
-              before=["motor_plate", "chassis", "weapon_motor_stator"])
+              access_before=["motor_plate", "chassis", "weapon_motor_stator"])
     for n, s in (("r", 1), ("l", -1)):
         flip = (lambda q: q) if s > 0 else mirror_x
         parts += [
-            {"id": f"motor_{n}", "kind": "motor", "catalog": "bbb_n10_1000rpm", "at": [r4(s * (FACE_X - 11.25)), WHEEL_Y, 0],
-             "rot": [90, 0, 0 if s > 0 else 180]},
+            cots(f"motor_{n}", "motor", "bbb_n10_1000rpm", [r4(s * (FACE_X - 11.25)), WHEEL_Y, 0], [90, 0, 0 if s > 0 else 180]),
             {"id": f"hub_{n}", "kind": "pulley", "material": "petg", "process": "fdm", "color": YELLOW, "shape": flip(hub()),
              "at": [s * WHEEL_X, WHEEL_Y, 0], "print_orientation": "+x" if s > 0 else "-x", "parent": "chassis",
              "rotates_with": f"wheel_{n}",
-             "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [s * WHEEL_X, WHEEL_Y, 0], "min": 0, "max": 360,
-                       "default": 0}},
+             "joint": revolute([s * WHEEL_X, WHEEL_Y, 0], pivot_as=list)},
             {"id": f"wheel_{n}", "kind": "wheel", "material": "tpu", "process": "fdm", "color": BLACK, "shape": tyre(),
              "at": [0, 0, 0], "print_orientation": "+x", "parent": f"hub_{n}", "tyre_of": f"hub_{n}",
              "rotates_with": f"wheel_{n}"},
@@ -490,50 +484,39 @@ def build():
         ]
         for k, z in enumerate((-BOLT_Z, BOLT_Z)):
             screw(f"fs_up_{n}{k}", "M3x12", (s * UP_X0, UP_Y, z), [s, 0, 0], [f"upright_{n}", f"fork_{n}"],
-                  "chassis", "fork and upright to the front lug", "button", "hex2", motor if s > 0 else ())
-        conns += [
-            {"a": f"motor_{n}", "b": "chassis", "method": "interlock", "reason": "gearbox boss sits in the side wall keyhole, cradle rib and the lid tongue behind the can hold it, lid pad closes the top"},
-            {"a": f"hub_{n}", "b": f"motor_{n}", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
-             "reason": "D-bore pressed on the 3 mm D-shaft of the gearmotor, the flat carries the torque"},
-            {"a": f"wheel_{n}", "b": f"hub_{n}", "method": "press_fit", "interference_mm": 0.3,
-             "reason": "TPU tyre stretched over the printed hub rim, 0.3 mm on the diameter"},
-            {"a": f"upright_{n}", "b": "chassis", "method": "screw", "mechanical_key": True,
-             "reason": "two M3 bolts threaded 7.5 mm into the lug, its back edge bears on the lug rib"},
-            {"a": f"fork_{n}", "b": "chassis", "method": "screw", "mechanical_key": True,
-             "reason": "clamped by the same two M3 bolts, its tab bears on the lug rib"}]
-        overlap.append({"a": f"wheel_{n}", "b": f"hub_{n}", "max_depth_mm": 0.3, "reason": "stretched TPU tyre on its hub"})
-        overlap.append({"a": f"motor_{n}", "b": f"hub_{n}", "max_depth_mm": 0.4, "reason": "the hub's D-flat sits pressed on the shaft's flat"})
-    conns += [
-        {"a": "lid", "b": "ins_lid0", "method": "screw", "reason": "four M2 screws into heat-set inserts in the tub"},
-        {"a": "motor_plate", "b": "ins_plate0", "method": "screw", "mechanical_key": True,
-         "reason": "root slotted into the tub front and two M2 screws into heat-set inserts in the lug"},
-        {"a": "weapon_motor_stator", "b": "motor_plate", "method": "screw", "reason": "three M2 screws into the stator cross"},
-        {"a": "weapon", "b": "weapon_motor_can", "method": "screw", "mechanical_key": True,
-         "reason": "four M2 screws into the bell's own taps, bore centred on the motor shaft"},
-        {"a": "ring", "b": "weapon", "method": "screw", "mechanical_key": True,
-         "reason": "four M2 screws threaded 5 mm into the drum neck"},
-        {"a": "weapon_motor_can", "b": "weapon_motor_stator", "method": "shaft",
-         "reason": "the motor's own shaft runs in its two ball bearings, held by the factory circlip at the base"},
-        {"a": "weapon_shaft", "b": "weapon_motor_can", "method": "press_fit", "interference_mm": 0.02, "mechanical_key": True,
-         "reason": "the GR1507's own shaft, pressed into its bell at the factory"},
-        {"a": "el_battery", "b": "chassis", "method": "interlock", "reason": "pack boxed in by the tub ribs, lid pads close the top"},
-        {"a": "el_rx", "b": "chassis", "method": "tape", "reason": "foam-taped to the tub floor, 23 x 16 mm of contact"},
-        {"a": "el_wesc", "b": "lid", "method": "snap", "reason": "pushed up into the printed cradle under the lid, a lip snaps under each long edge"},
-        {"a": "el_switch", "b": "lid", "method": "snap", "reason": "pushed up into the printed collar under the deck window, two lips snap under its body"}]
+                  "chassis", "fork and upright to the front lug", tool="hex2",
+                  access_before=motor if s > 0 else None)
+        join(f"motor_{n}", "chassis", "interlock", "gearbox boss sits in the side wall keyhole, cradle rib and the lid tongue behind the can hold it, lid pad closes the top")
+        join(f"hub_{n}", f"motor_{n}", "press_fit", "D-bore pressed on the 3 mm D-shaft of the gearmotor, the flat carries the torque",
+             interference_mm=0.05, mechanical_key=True)
+        join(f"wheel_{n}", f"hub_{n}", "press_fit", "TPU tyre stretched over the printed hub rim, 0.3 mm on the diameter", interference_mm=0.3)
+        join(f"upright_{n}", "chassis", "screw", "two M3 bolts threaded 7.5 mm into the lug, its back edge bears on the lug rib", mechanical_key=True)
+        join(f"fork_{n}", "chassis", "screw", "clamped by the same two M3 bolts, its tab bears on the lug rib", mechanical_key=True)
+        allow(f"wheel_{n}", f"hub_{n}", 0.3, "stretched TPU tyre on its hub")
+        allow(f"motor_{n}", f"hub_{n}", 0.4, "the hub's D-flat sits pressed on the shaft's flat")
+    join("lid", "ins_lid0", "screw", "four M2 screws into heat-set inserts in the tub")
+    join("motor_plate", "ins_plate0", "screw", "root slotted into the tub front and two M2 screws into heat-set inserts in the lug",
+         mechanical_key=True)
+    join("weapon_motor_stator", "motor_plate", "screw", "three M2 screws into the stator cross")
+    join("weapon", "weapon_motor_can", "screw", "four M2 screws into the bell's own taps, bore centred on the motor shaft", mechanical_key=True)
+    join("ring", "weapon", "screw", "four M2 screws threaded 5 mm into the drum neck", mechanical_key=True)
+    join("weapon_motor_can", "weapon_motor_stator", "shaft", "the motor's own shaft runs in its two ball bearings, held by the factory circlip at the base")
+    join("weapon_shaft", "weapon_motor_can", "press_fit", "the GR1507's own shaft, pressed into its bell at the factory",
+         interference_mm=0.02, mechanical_key=True)
+    join("el_battery", "chassis", "interlock", "pack boxed in by the tub ribs, lid pads close the top")
+    join("el_rx", "chassis", "tape", "foam-taped to the tub floor, 23 x 16 mm of contact")
+    join("el_wesc", "lid", "snap", "pushed up into the printed cradle under the lid, a lip snaps under each long edge")
+    join("el_switch", "lid", "snap", "pushed up into the printed collar under the deck window, two lips snap under its body")
     zc = 3.8
-    wires = [
-        {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "awg": 22, "kind": "power", "slack_mm": 8},
-        {"id": "w_sw_rx", "from": "el_switch.out", "to": "el_rx.bat", "awg": 22, "kind": "power", "slack_mm": 8},
-        {"id": "w_sw_wesc", "from": "el_switch.out", "to": "el_wesc.bat", "awg": 22, "kind": "power", "slack_mm": 8},
-        {"id": "w_rx_wesc", "from": "el_rx.wpn", "to": "el_wesc.rx", "awg": 30, "kind": "signal", "slack_mm": 8},
-        {"id": "w_rx_ml", "from": "el_rx.m2", "to": "motor_l.terminals", "awg": 28, "kind": "motor", "slack_mm": 8},
-        {"id": "w_rx_mr", "from": "el_rx.m1", "to": "motor_r.terminals", "awg": 28, "kind": "motor", "slack_mm": 8},
-        {"id": "w_wesc_m", "from": "el_wesc.motor", "to": "weapon_motor_stator.phases", "awg": 24, "kind": "motor",
-         "count": 3, "slack_mm": 10, "external": True, "connector": "bullet2",
-         "exposed_reason": "the last 8 mm runs in the motor plate's slot from the tub lug to the stator, as on the real robot",
-         "via": [[-14.0, -4.0, zc], [LEAD_X, 6.0, 3.0], [LEAD_X, FRONT_BAY + 1.0, LEAD_Z], [-13.0, LEAD_Y, DRUM_Z],
-                 [PLATE_X0, LEAD_Y, DRUM_Z]]},
-    ]
+    wire("w_bat_sw", "el_battery.xt30", "el_switch.in", 22, "power")
+    wire("w_sw_rx", "el_switch.out", "el_rx.bat", 22, "power")
+    wire("w_sw_wesc", "el_switch.out", "el_wesc.bat", 22, "power")
+    wire("w_rx_wesc", "el_rx.wpn", "el_wesc.rx", 30, "signal")
+    wire("w_rx_ml", "el_rx.m2", "motor_l.terminals", 28, "motor")
+    wire("w_rx_mr", "el_rx.m1", "motor_r.terminals", 28, "motor")
+    wire("w_wesc_m", "el_wesc.motor", "weapon_motor_stator.phases", 24, "motor", slack=10, count=3, external=True, connector="bullet2",
+         exposed_reason="the last 8 mm runs in the motor plate's slot from the tub lug to the stator, as on the real robot",
+         via=[[-14.0, -4.0, zc], [LEAD_X, 6.0, 3.0], [LEAD_X, FRONT_BAY + 1.0, LEAD_Z], [-13.0, LEAD_Y, DRUM_Z], [PLATE_X0, LEAD_Y, DRUM_Z]])
     return {
         "name": "Grandmaster Smash", "generator": "make_spec.py", "profile": "aws2025", "robot_type": "drum",
         "locomotion": "roller", "can_run_inverted": False,
@@ -555,5 +538,4 @@ def build():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(build(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, build(), holes=True)

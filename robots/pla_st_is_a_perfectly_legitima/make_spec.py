@@ -1,5 +1,5 @@
-"""Writes spec.json from src/plast/params.py. Run `sh robots/pla_st_is_a_perfectly_legitima/build.sh` for the whole chain."""
-import hashlib
+"""Writes spec.json from src/plast/params.py, with the hole records measured on the built parts.
+Run: `python3 robots/pla_st_is_a_perfectly_legitima/make_spec.py`."""
 import json
 import sys
 from pathlib import Path
@@ -8,64 +8,24 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 from plast import params as P  # noqa: E402
 from plast.parts import WHEELS, lid_screws  # noqa: E402
+from robot.specgen import (  # noqa: E402
+    buyer, connector, inserter, maker, overlapper, revolute, screwer, surface_nut, tidy, wirer, write_spec)
 
-OUT = HERE / "spec.json"
-if sys.argv[1:] == ["seats"]:                                     # after the hole records are filled in
-    raw = json.loads(OUT.read_text())
-    for f in raw["fasteners"]:
-        if depth := f.pop("nut_on_face", None):
-            f["hole"] |= {"into": "nut", "nut_fit": "surface", "nut_z": depth}
-        if f["id"] == "s_pivot":                                  # clear through the right boss and the lug, thread in the left boss
-            f["hole"] |= {"grip": P.BOSS_OUT + P.RAIL_IN}
-    OUT.write_text(json.dumps(raw, indent=1) + "\n")
-    sys.exit()
-
-REV = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((HERE / "src").rglob("*.py")))).hexdigest()[:10]
 SLATE, CLEAR, ALU, BLACK, STEEL = "#5d6478", "#a9d8c4", "#c9c5c0", "#26272b", "#b9bec4"
 SIDES = (("r", 1), ("l", -1))
-parts, screws, links, overlaps, wires = [], [], [], [], []
+parts, screws, links, overlaps, wires, seats = [], [], [], [], [], {}
+made = maker("src/build_plast.py", "material", "color", "label", "process", "orient", order="id kind material process color label shape at rot * print_orientation",
+             into=parts, at_as=tidy, rot_as=tidy, process="fdm", orient="+z")
+bought = buyer("at", "rot", into=parts)
+screw = screwer("head", "tool", into=screws, head="button", tool="ph1")
+join = connector(into=links)
+overlap = overlapper(into=overlaps)
+insert = inserter(bought, join, overlap, hold="M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
+                  melt="knurled insert melted into a smaller bore")
+wire = wirer("awg", "kind", order="id from to awg kind slack_mm via *", into=wires, slack=5)
 
-
-def r4(v):
-    return [round(float(a), 4) for a in v]
-
-
-def made(pid, kind, material, color, label, process="fdm", orient="+z", **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": "src/build_plast.py", "params": {"part": pid, "rev": REV}},
-         "at": [0, 0, 0], "rot": [0, 0, 0], **kw}
-    if process == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cat, "at": r4(at), "rot": r4(rot), **kw})
-
-
-def screw(sid, size, at, d, through, into, head="button", tool="ph1", **kw):
-    screws.append({"id": sid, "designation": size, "at": r4(at), "dir": r4(d), "through": through, "threads_into": into,
-                   "head": head, "tool": tool, "removable": True, "material": "steel", **kw})
-
-
-def on_face(depth):
-    """These nuts sit on the outside of the wall, `depth` behind the screw head: no pocket, just a face to bear on."""
-    return {"nut_on_face": round(depth, 3)}
-
-
-def join(a, b, method, reason, **kw):
-    links.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def insert(pid, host, at, rot=(0, 0, 0), **kw):
-    bought(pid, "insert", "heatset_m2", at, rot, retained="press_fit", **kw)
-    join(pid, host, "press_fit", "M2 brass heat-set insert melted into its printed bore; the knurl carries screw pull-out",
-         interference_mm=0.15)
-    overlaps.append({"a": pid, "b": host, "max_depth_mm": 0.2, "reason": "knurled insert melted into a smaller bore"})
-
-
-ARM_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.PIVOT]), "min": 0, "max": P.ARM_MAX, "default": 0}
-HORN_JOINT = {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *P.SERVO_OUT]), "min": 0, "max": P.ARM_MAX, "default": 0}
+ARM_JOINT = revolute([0, *P.PIVOT], high=P.ARM_MAX)
+HORN_JOINT = revolute([0, *P.SERVO_OUT], high=P.ARM_MAX)
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
 
 # ---- printed, cut and bent parts
@@ -90,18 +50,18 @@ join("link", "arm", "shaft", "the link eye turns on the M2 bolt between the arm 
 join("saddle", "body", "interlock", "frame stands on the battery between both tower walls and the screwed lid closes it from above",
      mechanical_key=True)
 join("body", "arm", "shaft", "the arm turns on the M3 pivot bolt through the chassis lug with 0.15 mm clearance")
-overlaps.append({"a": "link_pin", "b": "horn", "max_depth_mm": 0.3, "reason": "thread cut into a smaller bore"})
+overlap("link_pin", "horn", 0.3, "thread cut into a smaller bore")
 for a in ("link_pin", "horn"):
-    overlaps.append({"a": a, "b": "link", "max_depth_mm": 6, "reason": "horn, link and arm are one parallelogram loop: the link is "
+    overlap(a, "link", 6, "horn, link and arm are one parallelogram loop: the link is "
                      "pinned to the horn and follows it. Sweeping the horn alone breaks the loop; tests/test_linkage.py "
-                     "moves all of it together and measures the clearances"})
+                     "moves all of it together and measures the clearances")
 
 # ---- drive: one gearmotor and one mecanum wheel per corner
 for k, (s, ay, hand) in WHEELS.items():
     w, h, m = f"wheel_{k}", f"hub_{k}", f"motor_{k}"
     made(w, "wheel", "tpu", BLACK, f"mecanum roller set, {'right' if hand > 0 else 'left'} hand: 8 rubber-sleeved barrel rollers at 45 degrees, drawn as "
          "one solid with their core", orient="+x" if s < 0 else "-x", rotates_with=w, tyre_of=h,
-         joint={"kind": "revolute", "axis": [s, 0, 0], "pivot": r4([s * P.WHEEL_IN, ay, P.AXLE_Z]), "min": 0, "max": 360, "default": 0})
+         joint=revolute([s * P.WHEEL_IN, ay, P.AXLE_Z], [s, 0, 0]))
     made(h, "other", "pla_st", SLATE, "mecanum hub: star plate with 8 lobes and D-bore", orient="+x" if s < 0 else "-x", parent=w,
          rotates_with=w)
     bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), retained="interlock", exposed=True,
@@ -111,7 +71,7 @@ for k, (s, ay, hand) in WHEELS.items():
     join(w, h, "press_fit", "roller core ring pressed on the hub drum and keyed by the star lobes", interference_mm=0.05, mechanical_key=True)
     join(m, "body", "interlock", "gearbox sits in a printed cradle with a face plate and a tail stop; the screwed lid clamps it from above",
          mechanical_key=True)
-    overlaps.append({"a": m, "b": h, "max_depth_mm": 0.6, "reason": "D-bore pressed on the D-shaft"})
+    overlap(m, h, 0.6, "D-bore pressed on the D-shaft")
 
 # ---- electronics
 bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, (180, -90, 0), retained="interlock", exposed=True,
@@ -147,14 +107,16 @@ for n, s in SIDES:
 X0 = P.BOSS_OUT
 screw("s_pivot", "M3x25", (X0, *P.PIVOT), (-1, 0, 0), ["arm"], "arm", tool="ph2",
       reason="bolt through the right boss and the chassis lug, thread cut 7 mm deep into the left boss; the arm turns on its shank")
+seats["s_pivot"] = {"grip": P.BOSS_OUT + P.RAIL_IN}            # clear through the right boss and the lug, thread in the left boss
 X1 = P.RAIL_OUT
 bought("nut_link", "nut", "nut_m2", (X1 + .8, *P.ARM_PIN), (0, 90, 0), **ON_ARM)
-screw("s_link", "M2x22", (-X1, *P.ARM_PIN), (1, 0, 0), ["arm"], "nut_link", **on_face(2 * X1))
+screw("s_link", "M2x22", (-X1, *P.ARM_PIN), (1, 0, 0), ["arm"], "nut_link")
+seats["s_link"] = surface_nut(2 * X1)
 
 # ---- wires
 def lane(x, dz, back=False):
     """Two waypoints that take a wire past the servo horn, in the gap between the link and the battery."""
-    pts = [r4([x, y, P.IN_Z + dz]) for y in (P.TOWER_Y[0] - 5, P.TOWER_Y[1] + 3)]
+    pts = [[x, y, P.IN_Z + dz] for y in (P.TOWER_Y[0] - 5, P.TOWER_Y[1] + 3)]
     return pts[::-1] if back else pts
 
 
@@ -164,8 +126,7 @@ for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power")
                              ("w_mfr", "esc.m1", "motor_fr.terminals", 28, "motor"), ("w_mrr", "esc.m1", "motor_rr.terminals", 28, "motor"),
                              ("w_mfl", "esc.m2", "motor_fl.terminals", 28, "motor"), ("w_mrl", "esc.m2", "motor_rl.terminals", 28, "motor"),
                              ("w_servo", "esc.wpn", "servo.signal", 28, "signal")):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5, **({"via": VIA[wid]} if wid in VIA else {}),
-                  **(OPEN if wid in ("w_servo", "w_mrr") else {})})
+    wire(wid, a, b, awg, kind, via=VIA.get(wid), **(OPEN if wid in ("w_servo", "w_mrr") else {}))
 
 NAME = "PLA-ST is a Perfectly Legitimate Choice of Material"
 SOURCE = "AWS wiki photos, AWS 63, 65 and 67"
@@ -181,5 +142,4 @@ spec = {
     "reference": [{"image": f"reference/{p}", "mask": f"reference/{Path(p).stem}_mask.png", "view": "iso", "approximate": True}
                   for p in photos],
 }
-OUT.write_text(json.dumps(spec, indent=1) + "\n")
-print(f"{OUT.name}: {len(parts)} parts, {len(screws)} screws, {len(wires)} wires, rev {REV}")
+write_spec(HERE, spec, end="\n", holes=True, hole_fixes=seats)
