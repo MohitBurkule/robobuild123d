@@ -37,6 +37,7 @@ def _even(b, n):
     """(points, normals): about n points spread evenly over the surface, 0.1 mm proud of it (mesh corners crowd on
     shafts and roundings)."""
     P, N = b.surface(1.0)
+    P = P[:-len(b.mesh.vertices)]                  # the sampler adds every mesh corner at the end
     k = np.linspace(0, len(P) - 1, min(n, len(P))).astype(int)
     N = N[k] / (np.linalg.norm(N[k], axis=1, keepdims=True) + 1e-9)
     return P[k] + N * 0.1, N

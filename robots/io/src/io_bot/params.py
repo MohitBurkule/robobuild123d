@@ -99,6 +99,14 @@ HORN_REST = math.degrees(math.asin((ROLL_Z - SERVO_Z) / HORN_R))
 ROLL_Y, _ = polar(SERVO_OUT_Y, SERVO_Z, HORN_R, HORN_REST)
 HORN_TRAVEL, FLIP_TRAVEL = 105.0, 72.0
 
+
+def horn_back(z):
+    """Rear face (y) of the fully raised horn's bar at height z; the bar is as wide as the hub all along, to be safe."""
+    a = math.radians(HORN_REST + HORN_TRAVEL)
+    return SERVO_OUT_Y + (z - SERVO_Z) / math.tan(a) - HORN_HUB_R / math.sin(a)
+
+
+
 # ------------------------------------------------------------------------------------------------ packing
 BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
 ESC_L, ESC_W, ESC_H = size(ESC_ID)
