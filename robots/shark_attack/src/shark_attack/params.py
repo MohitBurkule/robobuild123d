@@ -7,19 +7,20 @@ arm down and forks on exactly one cube long.
 """
 import math
 
-from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, Pack, Servo
 
 # ================================================================================================= MASTERS
-PLATE_BOT = (50.5, 56.3, 0.8)       # PHOTO: lower outer corner of the front plate (x, y, z)
-PLATE_TOP = (42.3, 34.8, 24.3)      # PHOTO: upper outer corner
+BODY_X = 43.0                       # PHOTO: outside of the clear side panels; tub, lid, plate, forks and wheels follow it
+PLATE_BOT = (BODY_X + 7.5, 56.3, 0.8)           # PHOTO: lower outer corner of the front plate (x, y, z)
+PLATE_TOP = (BODY_X - 0.7, 34.8, 24.3)          # PHOTO: upper outer corner
 PLATE_T = 2.5                       # PHOTO: seen on the plate's end
 NOTCH = (11.2, 10.5, 19.8)          # PHOTO: half width at the top, half width at the bottom, floor height
 PLATE_SCREWS = ((20.7, 18.0), (20.7, 13.9))     # PHOTO: |x|, z on the plate face
-HUMP_X = (10.5, 33.5, 37.0)         # PHOTO: inner face, outer top edge, outer foot
+HUMP_X = (10.5, BODY_X - 9.5, BODY_X - 6.0)     # PHOTO: inner face, outer top edge, outer foot
 HUMP_Y = (-11.2, -9.4, 32.2, 33.4)  # PHOTO: rear foot, rear top, front top, front foot
 HUMP_Z = 33.0                       # PHOTO: hump roof
-LID_SCREW = (38.6, 29.7)            # PHOTO: front lid screws
+LID_SCREW = (BODY_X - 4.4, 29.7)    # PHOTO: front lid screws
 PAD_TOP = 27.6                      # PHOTO: seat of the front lid screws
 HINGE = (26.3, 25.3)                # PHOTO: arm pivot (y, z)
 ARM_MID_X = 2.4                     # PHOTO: arm and post sit right of the centre plane
@@ -29,21 +30,26 @@ MID_R = 3.8
 REAR = (-27.6, 25.0)                # PHOTO: rear blade screw
 REAR_R = 3.9
 PANEL_TOP, PANEL_BOT = 23.0, 2.2    # PHOTO: clear side panels
-PANEL_X = 43.0                      # PHOTO: outside of the side panels
+PANEL_X = BODY_X
 PANEL_CORNER_Y = -8.4               # PHOTO: the panel folds in by 45 degrees here ...
-PANEL_FOLD = 8.0                    # ... for this far along x and y
+PANEL_FOLD = 8.0                    # ... for this far along x and y, which sets the rear of the body
 PANEL_SCREWS = ((14.6, 7.8), (31.2, 6.8))       # PHOTO: (y, z), aws72 / aws74
 PANEL_CHAMFER_Z, PANEL_CHAMFER_Y = 15.5, 31.0   # PHOTO: upper front corner cut off
-TINE_X, TINE_W = (14.9, 40.8), 10.6             # PHOTO: centres and width of the four clear forks
+TINE_X, TINE_W = (14.9, BODY_X - 2.2), 10.6             # PHOTO: centres and width of the four clear forks
 TINE_TIP_Y = 70.3                   # PHOTO
 BARB_X, BARB_T = 25.0, 2.5          # PHOTO: grey barbed forks of aws76
 BARB_SLOT_Z = 12.8                  # PHOTO: top of the slot they stand in
 
-MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
+# bought parts by catalogue id: swap one here and the tub, the inner deck and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+SERVO = "servo_cs07"
+BATTERY = "lipo_2s_180"
+RECEIVER = "bbb_malenki_nano"
+SWITCH = "switch_slide_12x4"
 WHEEL_D, WHEEL_W = 18.0, 6.5
 
 BELLY_Z = 2.4           # ground clearance under the tub floor
+TUB_TOP = 24.5          # lid seat, just above the front plate's top edge
 FLOOR_T = 1.4
 WALL = 1.5
 RIB = 1.6
@@ -62,7 +68,6 @@ SLOPE = math.atan2(PLATE_TOP[2] - PLATE_BOT[2], PLATE_BOT[1] - PLATE_TOP[1])    
 PLATE_IN = (0.0, -math.sin(SLOPE), -math.cos(SLOPE))        # into the robot, normal to the plate
 UP_SLOPE = (-math.cos(SLOPE), math.sin(SLOPE))
 FLOOR_Z = BELLY_Z + FLOOR_T
-TUB_TOP = 24.5                      # lid seat, just above the plate's top edge
 TUB_X = PANEL_X - PANEL_T
 PLAN_CUT = PANEL_T * math.tan(math.radians(22.5))           # mitre of a 45 degree fold
 
@@ -74,16 +79,20 @@ def plate(z, depth=0.0):
 
 
 # --- bought parts
-MOTOR = catalog.find(MOTOR_ID)
-SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_W, MOTOR_H, MOTOR_BACK = 12.0, 10.0, 11.25            # CAT: gearbox 12 x 10, can end behind the origin
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7                # CAT: body
+MOT = Gearmotor.of(MOTOR)
+SHAFT_D, SHAFT_FLAT = 2 * MOT.shaft_r, MOT.shaft_r - MOT.flat
+MOTOR_W, MOTOR_H, MOTOR_BACK = MOT.width, MOT.height, -MOT.tail         # the can can end behind the origin
+SERVO_BOX = Servo.of(SERVO, (90, 0, 90))                    # on its side, output axis along X, ears fore and aft
+SERVO_H, SERVO_L, SERVO_W = SERVO_BOX.body.size
 SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                       # output axis one half width in from the body end
-EAR_PITCH = 13.75                                           # CAT: ear hole from the body centre
-EAR_X0, EAR_X1 = 5.65, 8.15                                 # CAT: ear slab along the output axis
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
-SW_L, SW_W, SW_H, SW_LIFT = 11.8, 3.8, 4.0, 0.8
+EAR = SERVO_BOX.ears[1]                                     # front ear
+EAR_PITCH = EAR.center[1]                                   # ear hole from the body centre
+EAR_X0, EAR_X1 = EAR.lo[0], EAR.hi[0]                       # ear slab along the output axis
+PACK, BOARD, SLIDE = Pack.of(BATTERY, 90), Pack.of(RECEIVER, 90), Pack.of(SWITCH)
+BAT_W, BAT_L, BAT_H = PACK.size
+ESC_W, ESC_L, ESC_H = BOARD.size
+SW_L, SW_W, SW_H = SLIDE.size
+SW_LIFT = 0.8
 
 M2 = 2.0
 CLEAR_D = 2.4
@@ -96,12 +105,12 @@ BORE_LONG = 2.2                                             # ... under the rais
 TAP_D = 1.7
 
 # --- drive
-WHEEL_X = 32.1
+WHEEL_X = BODY_X - 10.9
 NECK_ROOM = 1.9                                             # motor face to wheel: end stop and running gap
 WHEEL_Y = -2.2
 AXLE_Z = WHEEL_D / 2
 MOTOR_FACE_X = WHEEL_X - WHEEL_W / 2 - NECK_ROOM
-MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
+MOTOR_X = MOTOR_FACE_X - MOT.face
 
 # --- arm: two knuckles astride the tub's post, the left one is the gear
 POST_W = 4.6
@@ -145,7 +154,7 @@ LEADS = {                                                   # way points; all go
     "w_esc_servo": ((-21.0, 22.0, UNDER_ESC), (-21.0, -8.7, UNDER_ESC), (-17.0, -11.0, 13.5), (-8.0, -10.0, 13.5), (-1.5, -5.5, 13.5),
                     (-1.5, 6.5, 14.2), (-8.0, 7.0, 14.6), (-16.0, 7.0, 14.6)),
 }
-DECK_SCREWS = ((12.4, -11.4), (-35.4, PANEL_SCREWS[0][0]), (32.6, PANEL_SCREWS[0][0]))
+DECK_SCREWS = ((12.4, -11.4), (7.6 - BODY_X, PANEL_SCREWS[0][0]), (BODY_X - 10.4, PANEL_SCREWS[0][0]))
 
 # --- lid
 LID_REAR = (23.2, -13.2)                                    # rear lid screws
@@ -185,7 +194,7 @@ FUSE = 0.5              # overlap that joins two features of one part
 CORNER_R = BEND_R + 0.1  # tub corner inside the folded side panel
 FIL = 1.1               # corner radius in load paths
 PRESS = 0.05
-SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
+SHAFT_FIT = 0.05
 PIN_PLAY = 0.12
 TIP_WALL = 1.4
 FOOT_X, FOOT_Z = 6.3, 15.0      # PHOTO: the post has a wider foot on its right
