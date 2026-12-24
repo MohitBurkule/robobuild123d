@@ -20,9 +20,10 @@ from functools import cached_property
 
 import build123d as bd
 
-from robot.cad.parts_lib import BlindBore, Tyre, both, catalog_size, hull_yz, one, plan_profile, polar_at, rod_x, rod_z, span
+from robot.cad.parts_lib import BlindBore, Tyre, both, catalog_size, hull_yz, one, plan_profile, polar_at, rect, rod_x, rod_z, side_profile, span
 from robot.cad import rounding
-from robot.cad.rounding import at_mid, ease, ease_many, fills, soften, soften_chains
+from robot.cad.level_round import round_levels
+from robot.cad.rounding import at_mid, chains, closed_mesh, combined, coves, ease, fillet_at, fills, inside_edges, no_points, soften
 from robot.catalog import find
 
 FAR = 200.0                 # beyond any robot
@@ -33,6 +34,23 @@ SERVO_CASE, SERVO_EAR, SERVO_EAR_T = 23.0, 6.9, 2.5     # CAT servo_cs07: case l
 FLAT_Z = 1.0                # CAT: D flat over the shaft axis
 M2_CLEAR, M2_HEAD_R, M2_HEAD_H = 2.4, 1.75, 1.3
 INSERT_R, INSERT_L = 1.45, 3.0
+
+
+COLLAR = (1.12, 0.0), (0.42, 0.42), (0.0, 1.12)     # flats of a foot at 30 degrees to each other, in place of a fillet: (away from the wall, up)
+
+
+def collar(x0, x1, y0, y1, z):
+    """Flats round the foot of an upright block on a flat floor at height z. Unlike a fillet it never fails beside other edges."""
+    def ring(k):
+        away, up = COLLAR[k]
+        return bd.Pos(0, 0, z + up) * rect(x0 - away, x1 + away, y0 - away, y1 + away)
+    return bd.loft([ring(0), ring(1)]) + bd.loft([ring(1), ring(2)]) + span(x0 - COLLAR[0][0], x1 + COLLAR[0][0], y0 - COLLAR[0][0], y1 + COLLAR[0][0], z - OVER, z)
+
+
+def side_collar(y, z, way, x0, x1, slope=0.0):
+    """The same along one side: from the upright face at y to a floor that lies at height z there and falls away by `slope` per mm; `way` is +1 or -1."""
+    foot = [(y + way * away, z + up - slope * away) for away, up in COLLAR]
+    return side_profile([*foot, (y - way * EPS, foot[-1][1]), (y - way * EPS, z - OVER), (foot[0][0], z - OVER)], x0, x1)
 
 
 @dataclass(frozen=True)
@@ -256,9 +274,14 @@ class Core:
         """Closed outline from its right half, given from rear to front."""
         return [*pts, *((-x, y) for x, y in reversed(pts))]
 
-    def tub(self, outline, extra=(), within=None, cuts=(), below=()):
-        """The tub: `outline(inset)` gives its half plan from rear to front; `extra` solids join it, `within` bounds it all.
-        `below` solids may reach under the belly, `cuts` are taken away last."""
+    def room(self, outline):
+        """Everything over the belly inside the tub's plan."""
+        return plan_profile(self.mirrored_plan(outline(0)), self.belly, FAR)
+
+    def tub(self, outline, extra=(), cuts=(), below=(), above=(), corners=lambda p: False):
+        """The tub: `outline(inset)` gives its half plan from rear to front; `extra` solids join it, `above` solids are cleared first.
+        `below` solids may reach under the belly, `cuts` are taken away last.
+        `corners(p)` picks the inside corners the plan leaves, by the middle of the edge."""
         def half_plan(inset, z0, z1):
             return plan_profile(self.mirrored_plan(outline(inset)), z0, z1)
         body = half_plan(0, 0, self.lid_z) - half_plan(self.wall, self.deck, FAR)
@@ -267,28 +290,41 @@ class Core:
         body += self.tray(self.esc, catalog_size(self.esc_id), self.deck + self.pad + 1.6)
         for solid in extra:
             body += solid
-        body = body & half_plan(0, 0, FAR) & span(-FAR, FAR, -FAR, FAR, self.belly, FAR)
-        if within is not None:
-            body = body & within
-        for solid in below:
-            body += solid
+        body = body & self.room(outline)
         body -= both(span(self.well_x1, self.wheel_x1 + self.run, -self.well_r, self.well_r, -1, FAR))
-        body = self.rounded(body, at_mid(lambda p: p.Z > self.belly + self.fit))
+        body = self.level_rounded(body)
+        for solid in (part for shape in above for part in shape.solids()):
+            body = combined(body, solid, cut=True)
+        for solid in (part for shape in below for part in shape.solids()):
+            body = combined(body, solid)
+        body = self.rounded(body, at_mid(corners))
         slot = 2.4
         body -= both(rod_x(slot, self.well_x0 - 1, self.well_x1 + 1, 0, self.axle_z)
                      + span(self.well_x0 - 1, self.well_x1 + 1, -slot, slot, self.axle_z, FAR))
         for sx, sy, *z in self.screws:
-            body -= self.bore(sx, sy, *z)
-        for solid in cuts:
-            body -= solid
+            body = combined(body, self.bore(sx, sy, *z), cut=True)
+        for hole in (part for solid in cuts for part in solid.solids()):
+            body = combined(body, hole, cut=True)
         return one(body)
+
+    def level_rounded(self, body):
+        """Upright walls and posts with their upright inside corners rounded in the plan."""
+        return round_levels(body, rounding.UPRIGHT_R * self.blend) if rounding.ROUND else body
 
     def rounded(self, body, pick=None):
         if not rounding.ROUND:
             return one(body)
-        grows = {"checks": (fills,)}        # a fillet that eats a wall is refused
-        body = ease_many(soften_chains(one(body), self.blend, pick, **grows), (self.blend_min,), pick, **grows)
-        return ease(body, (self.blend, self.blend_min), pick, passes=2, min_turn=rounding.NOTCH_TURN, **grows)
+        radii = sorted((self.blend * k for k in (1.0, 0.97, 1.05)), reverse=True) + [self.blend_min]
+        checks = (fills, closed_mesh(), no_points)
+        for mids in chains(inside_edges(body, pick)):          # corners that meet are rounded together
+            body = next((new for new in (fillet_at(body, mids, r, checks=checks) for r in radii) if new is not None), body)
+        for _ in range(2):
+            body = ease(body, radii, pick, checks=checks)
+        return coves(body, self.blend_min, pick, checks=checks)
+
+    def lid_rounded(self, body, top):
+        """A lid whose ribs reach down from its flat top face, with rounded inside corners."""
+        return self.rounded(self.level_rounded(one(body)), at_mid(lambda p: p.Z < top - self.fit))
 
     def bore(self, x, y, z=None):
         """Hole for a heat-set insert, straight down from the lid."""
@@ -304,7 +340,7 @@ class Core:
         for s in (1, -1):
             x = s * (self.motor_x + 4)
             if z1 - self.motor_top > OVER:
-                out.append(span(x - 4, x + 4, -self.rib / 2, self.rib / 2, self.motor_top + self.fit, z1))
+                out.append(span(x - 3, x + 3, -self.rib / 2, self.rib / 2, self.motor_top + self.fit, z1))
         if servo:
             x, y, _ = self.servo_at
             out.append(span(x - 6, x + 6, y - self.rib / 2, y + self.rib / 2, self.servo_top + self.fit, z1))

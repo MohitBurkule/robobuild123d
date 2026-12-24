@@ -4,8 +4,8 @@ from functools import lru_cache
 import build123d as bd
 
 from robot.cad.parts_lib import both, extrude_z, hull_yz, one, rect, rod_along, rod_x, rod_z, side_profile, span
-from robot.cad.rounding import at_mid, closed_mesh, ease_many, soften_plan
-from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH
+from robot.cad.rounding import closed_mesh, ease_many, soften_plan
+from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH, collar
 
 from . import params as P
 
@@ -18,32 +18,31 @@ def outline(inset=0.0):
     return [(x, P.REAR_Y + inset), (x, step), (inner, step), (inner, P.NOSE_Y - inset)]
 
 
-def skirt_side(inset=0.0):
-    """Side view of a skirt under its own top edge."""
-    (y0, _), *_, (y1, _) = P.SKIRT
-    top = side_profile([(y0, 0), *P.SKIRT, (y1, 0)], P.SKIRT_X + inset, P.HALF_W - inset)
-    return top if not inset else top.moved(bd.Location((0, 0, -inset))) & span(0, FAR, y0 + inset, y1 - P.SKIRT_NOSE, C.deck, FAR)
-
-
 def skirt():
-    """Hollow side skirt, open to the electronics bay below."""
+    """Side skirt under its own top edge, open to the electronics bay below."""
     (y0, _), *_, (y1, _) = P.SKIRT
-    return skirt_side() - skirt_side(C.wall) - span(0, P.HALF_W - C.wall, y0 - OVER, y1 - P.SKIRT_NOSE, 0, P.SKIRT_OPEN)
+    side = side_profile([(y0, 0), *P.SKIRT, (y1, 0)], P.SKIRT_X, P.HALF_W)
+    return side - span(0, P.HALF_W - C.wall, y0 - OVER, y1 - P.SKIRT_NOSE, 0, P.SKIRT_OPEN)
 
 
-def roof():
-    """Below the plate in the middle, below the skirts' own top edge at the sides."""
-    drop = [(y, P.plate_under(y) - P.PLATE_GAP) for y in (P.PLATE_TOP[0] + (P.PLATE_TOP[1] - P.PLATE_GAP - P.LID_Z) / P.TAN, P.NOSE_Y + OVER)]
-    middle = side_profile([(-FAR, 0), (-FAR, FAR), (P.LID_FRONT, FAR), (P.LID_FRONT, P.LID_Z), *drop, (P.NOSE_Y + OVER, 0)], -P.SKIRT_X, P.SKIRT_X)
-    side = side_profile([(-FAR, 0), (-FAR, FAR), (P.SKIRT[0][0], FAR), *P.SKIRT, (P.SKIRT[-1][0], 0)], P.SKIRT_X, FAR)
-    return middle + both(side)
+def sky():
+    """Room of lid and plate in the middle, and room over the skirts' own top edge at the sides."""
+    seam, end, front = P.PLATE_TOP[0] + (P.PLATE_TOP[1] - P.PLATE_GAP - P.LID_Z) / P.TAN, P.SKIRT[-1][0], P.NOSE_Y + OVER
+    drop, nose = ([(y, P.plate_under(y) - P.PLATE_GAP) for y in (y0, front)] for y0 in (seam, end))
+    middle = side_profile([(P.LID_FRONT, FAR), (P.LID_FRONT, P.LID_Z), *drop, (front, FAR)], -P.SKIRT_X, P.SKIRT_X)
+    side = side_profile([(P.SKIRT[0][0], FAR), *P.SKIRT, *nose, (front, FAR)], P.SKIRT_X, FAR)
+    return both(side), middle
 
 
 def tower():
-    """Ear beside the arm that holds one hinge pin."""
-    (y, z), (x0, x1), (back, ahead, down) = P.HINGE, P.TOWER_X, P.FOOT
-    feet = [(y + dy, P.LID_Z - down, P.EAR_R - EPS) for dy in (back, ahead)]
-    return hull_yz([(y, z, P.EAR_R), *feet], x0, x1) + span(x0, x1, P.REAR_Y + EPS, y + ahead, 0, P.LID_Z - down)
+    """Ear beside the arm that holds one hinge pin, and the block it stands on."""
+    (y, z), (x0, x1), (back, ahead, up) = P.HINGE, P.TOWER_X, P.FOOT
+    foot = P.LID_Z + up
+    ear = hull_yz([(y, z, P.EAR_R), *((y + dy, h, P.EAR_R) for dy in (back, ahead) for h in (foot, foot - P.EAR_R))], x0, x1)
+    rear = P.REAR_Y + EPS
+    more = 1.5 * P.TOWER_STEP          # flat ground beside the ear for its round root
+    ear += collar(x0, x1, y + back - P.EAR_R, y + ahead + P.EAR_R, P.LID_Z)
+    return ear, span(x0 - more, C.well_x1, rear, y + ahead + P.EAR_R + P.TOWER_STEP, 0, P.LID_Z)
 
 
 def bosses():
@@ -63,11 +62,15 @@ def backing(x0, x1, y0):
 @lru_cache(1)
 def whole_tub():
     x, y0 = P.NOSE_RIB
-    right = tower() + skirt() + bosses() + backing(x, x + C.wall, y0)
+    ear, block = tower()
+    _, under_plate = sky()
+    toe = backing(-P.SKIRT_X, P.SKIRT_X, P.NOSE_Y - P.TOE_L) - under_plate
+    right, slopes = block + bosses(), ear + skirt() + backing(x, x + C.wall, y0) - under_plate
     left, side, y = P.LANE_WALL
-    lane = span(-left, side, y, y + C.wall, 0, P.LID_Z)
+    lane = span(-left, side, y, y + C.wall, 0, P.plate_under(y + C.wall) - P.PLATE_GAP)
     pins = rod_x(P.PIN_D / 2 - P.PRESS, P.TOWER_X[0] - OVER, P.HALF_W + OVER, *P.HINGE)
-    return C.tub(outline, extra=[both(right), lane, backing(-P.SKIRT_X, P.SKIRT_X, P.NOSE_Y - P.TOE_L)], within=roof(), cuts=[both(pins)])
+    return C.tub(outline, extra=[both(right), lane], above=sky(),
+                 below=[both(slopes) & C.room(outline), toe & C.room(outline)], cuts=[both(pins)])
 
 
 def skin(root=0.0):
@@ -91,9 +94,10 @@ def lid_plan():
     face = bd.make_face(bd.Polyline(*C.mirrored_plan([(P.HALF_W, P.REAR_Y), (P.HALF_W, P.POD_REAR), (inner, P.POD_REAR), (inner, C.well_r), (P.HALF_W, C.well_r), (P.HALF_W, P.LID_FRONT),
                                                       (tx, P.LID_FRONT), (tx, ty)]), close=True))
     face -= rect(-left, right, wide, FAR) + rect(-right, right, rear, wide + OVER)
+    face += [rect(s * P.TAB[0], s * P.TAB[1], P.LID_FRONT - OVER, P.TAB[2]) for s in (1, -1)]
     y = P.HINGE[0] + P.NOTCH
     for s in (1, -1):
-        face -= rect(s * (P.TOWER_X[0] - P.EAR_GAP), s * (inner + P.EAR_GAP), y, P.REAR_Y + P.REAR_STRIP)
+        face -= rect(s * (P.TOWER_X[0] - P.EAR_ROOT + P.EAR_GAP), s * (P.TOWER_X[1] + P.EAR_ROOT), y, P.REAR_Y + P.REAR_STRIP)
     return soften_plan(face, P.BLEND)
 
 
@@ -106,7 +110,7 @@ def lid():
     x, y = P.SWITCH
     for s in (1, -1):
         body += rod_z(P.SW_POST, P.LID_TOP - P.SW_POST_L, P.LID_Z + EPS, x + s * P.SW_HOLE, y)
-    body = ease_many(one(body), (P.BLEND, C.blend_min), at_mid(lambda p: p.Z < P.LID_TOP - P.FIT), checks=(closed_mesh(),))
+    body = C.lid_rounded(body, P.LID_TOP)
     window = bd.Pos(x, y, 0) * bd.Box(*P.SW_WINDOW, FAR)
     body -= bd.fillet(window.edges().filter_by(bd.Axis.Z), P.BLEND)
     for s in (1, -1):
@@ -133,7 +137,7 @@ def frame():
     lug_x = P.BAR_X[1] + P.LUG_GAP
     lug = hull_yz([(*P.BOLT, P.LUG_R), (y, z, P.LUG_R)], lug_x, lug_x + P.LUG_T)
     body = both(arm() + lug) + span(-x0 - EPS, x0 + EPS, y - c, y + c, z - c, z + c)
-    body = ease_many(one(body), (P.BLEND, C.blend_min))
+    body = ease_many(one(body), (P.BLEND, C.blend_min), checks=(closed_mesh(),))
     body -= both(rod_x(P.PIN_D / 2 + P.PLAY, x0 - P.SEAT_L, FAR, *P.HINGE))
     body -= rod_x(M2_CLEAR / 2, 0, FAR, *P.BOLT) + rod_x(INSERT_R, -FAR, 0, *P.BOLT)
     x, s = P.PLATE_SCREW

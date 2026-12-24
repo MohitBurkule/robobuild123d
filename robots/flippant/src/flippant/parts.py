@@ -2,8 +2,8 @@
 import build123d as bd
 
 from robot.cad.parts_lib import BlindBore, both, extrude_z, hull_yz, one, rect, rod_x, rod_z, side_profile, span
-from robot.cad.rounding import at_mid, closed_mesh, ease_many, soften_plan
-from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH
+from robot.cad.rounding import closed_mesh, ease_many, soften_plan
+from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH, side_collar
 
 from . import params as P
 
@@ -13,7 +13,7 @@ C = P.CORE
 # ------------------------------------------------------------------------------------------------ tub
 def outline(inset=0.0):
     x = P.HALF_W - inset
-    return [(x, P.REAR_Y + inset), (x, P.LIP_BACK - inset)]
+    return [(x, P.REAR_Y + inset), (x, P.BODY_Y - inset)]
 
 
 def under(v):
@@ -23,17 +23,23 @@ def under(v):
     return [(-FAR, -FAR), (-FAR, top), (y - (top - z) / P.TAN, top), P.on_panel(FAR, v), (FAR, -FAR)]
 
 
-def roof():
-    """The middle ends under lid and panel, the side walls stand proud of them."""
+def sky():
+    """Room over lid and panel. Beside the panel the side walls stand proud of it; the lid lies on them."""
     x = P.HALF_W - C.wall
-    return (side_profile(under(-P.PANEL_T - TOUCH), -x, x) & span(-x, x, -FAR, FAR, 0, P.LID_Z)) + both(side_profile(under(P.WALL_UP), x, P.HALF_W))
+    full, y = P.HALF_W + OVER, P.HINGE[0]
+    under_panel, front_panel, proud = (span(-hw, hw, y0, y1, 0, FAR) - side_profile(under(v), -hw, hw)
+                                       for hw, y0, y1, v in ((full, y, P.PROUD_Y, -P.PANEL_T - TOUCH), (x, y, FAR, -P.PANEL_T - TOUCH), (full, y, FAR, P.WALL_UP)))
+    front = P.HINGE[0] - EPS
+    return [under_panel, front_panel, proud, span(-FAR, FAR, -FAR, P.HINGE[0] + EPS, P.LID_Z, FAR), span(-x, x, front, FAR, P.LID_Z, FAR)]
 
 
 def ear():
     """The side wall grows into the ear of the hinge pin."""
     (y, z), x1 = P.HINGE, P.HALF_W
-    feet = [(y + s * P.EAR_FOOT, P.LID_Z - P.EAR_R, OVER) for s in (1, -1)]
-    return hull_yz([(y, z, P.EAR_R), *feet], x1 - P.EAR_T, x1)
+    feet = [(y + s * P.EAR_FOOT, h, OVER) for s in (1, -1) for h in (P.LID_Z + P.EAR_ROOT, P.LID_Z - P.EAR_DOWN)]
+    x0, rear, front = x1 - P.EAR_T, y - P.EAR_FOOT - OVER, y + P.EAR_FOOT + OVER
+    ear = hull_yz([(y, z, P.EAR_R), *feet], x0, x1) + side_collar(rear, P.LID_Z, -1, x0, x1)
+    return ear + side_collar(front, P.under_panel(front), 1, x0, x1, slope=P.TAN)
 
 
 def bosses():
@@ -50,43 +56,45 @@ def lip():
     under_panel = P.on_panel(P.PANEL_L + P.FIT, -P.PANEL_T - TOUCH)
     top = P.on_panel(P.PANEL_L + P.FIT)
     rear = (back, C.belly), (back + (under_panel[1] - C.belly) * P.TAN / 2, under_panel[1] + (P.LIP_BACK - back) * P.TAN / 2)
-    return side_profile([rear[0], rear[1], under_panel, top, tip, (P.LIP_Y - C.belly, P.LIP_Z), (P.LIP_BACK, C.belly)], -P.HALF_W, P.HALF_W)
+    return side_profile([rear[0], rear[1], under_panel, top, (tip[0], tip[1] + P.LIP_T), tip, (P.LIP_Y - C.belly, P.LIP_Z), (P.LIP_BACK, C.belly)], -P.HALF_W, P.HALF_W)
 
 
 def tub():
     x1 = P.HALF_W
-    right = bosses() + span(x1 - C.wall, x1, P.REAR_Y, P.LIP_BACK, 0, P.LID_TOP + OVER)
-    right += span(x1 - P.RAIL_W, x1, P.RAIL_Y, P.LIP_BACK, 0, P.LID_Z)
+    right = bosses() + span(x1 - C.wall, x1, P.REAR_Y, P.BODY_Y, 0, P.LID_TOP + OVER)
+    right += span(x1 - P.EAR_T, x1, C.well_r + EPS, P.RAIL_Y + EPS, 0, P.LID_Z)
+    right += span(x1 - P.RAIL_W, x1, P.RAIL_Y, P.BODY_Y, 0, P.LID_Z)
     bores = rod_x(P.PIN_D / 2 - P.PRESS, x1 - P.EAR_T - OVER, x1 + OVER, *P.HINGE)
     for s in P.PANEL_SCREWS:
         bores += BlindBore(INSERT_R, C.screw_l - P.PANEL_T + EPS, EPS).at((P.SCREW_X, *P.on_panel(s, -P.PANEL_T)), (0, -P.SIN, -P.COS))
-    return C.tub(outline, extra=[both(right)], within=roof(), below=[both(ear()), lip()], cuts=[both(bores)])
+    return C.tub(outline, extra=[both(right)], above=sky(), below=[both(ear()), lip()], cuts=[both(bores)],
+                 corners=lambda p: abs(p.X) > P.HALF_W - P.EAR_T and P.PROUD_Y - OVER < p.Y < P.BODY_Y and p.Z > C.deck + C.blend)
 
 
 # ------------------------------------------------------------------------------------------------ lid and panel
 def ear_notch(face, reach, y_of=lambda y: y):
     """The sketch without the room of the two ears."""
     x = P.HALF_W - P.EAR_T - P.EAR_GAP
-    y0, y1 = (y_of(P.HINGE[0] + s * (P.EAR_FOOT + reach)) for s in (-1, 1))
+    y0, y1 = (y_of(P.HINGE[0] + s * (P.EAR_FOOT + OVER + reach)) for s in (-1, 1))
     for s in (1, -1):
         face -= rect(s * x, s * FAR, y0, y1)
     return face
 
 
 def lid():
-    f, x1 = P.FIT, P.HALF_W - C.wall - P.FIT
+    f, x1 = P.FIT, P.HALF_W
     inner, y = C.well_x1 - f, C.well_r
-    face = rect(-x1, x1, P.REAR_Y + C.wall + f, P.LID_FRONT)
+    face = rect(-x1, x1, P.REAR_Y, P.LID_FRONT)
     for s in (1, -1):
         face -= rect(s * inner, s * FAR, -FAR, y)
-    face = ear_notch(face, P.EAR_GAP) - rect(*P.SLOT_X, P.SLOT_Y[0], FAR)
+    face = ear_notch(face, P.EAR_ROOT) - rect(*P.SLOT_X, P.SLOT_Y[0], FAR)
     body = extrude_z(soften_plan(face, P.BLEND), P.LID_Z, P.LID_TOP)
     for rib in C.holders(P.LID_Z + EPS, pack_y=P.LID_FRONT - 2 * OVER):
         body += rib
     x, y = P.SWITCH
     for s in (1, -1):
         body += rod_z(P.SW_POST, P.LID_TOP - P.SW_POST_L, P.LID_Z + EPS, x + s * P.SW_HOLE, y)
-    body = ease_many(one(body), (P.BLEND, C.blend_min), at_mid(lambda p: p.Z < P.LID_TOP - f), checks=(closed_mesh(),))
+    body = C.lid_rounded(body, P.LID_TOP)
     window = bd.Pos(x, y, 0) * bd.Box(*P.SW_WINDOW, FAR)
     body -= bd.fillet(window.edges().filter_by(bd.Axis.Z), P.BLEND)
     for s in (1, -1):
@@ -105,11 +113,17 @@ def on_face(sketch, lift, thick):
 def panel():
     x1 = P.HALF_W - C.wall - P.FIT
     face = bd.Pos(0, P.PANEL_L / 2) * bd.Rectangle(2 * x1, P.PANEL_L)
-    face = ear_notch(face, P.EAR_GAP, lambda y: (y - P.PANEL_Y) / P.COS) - rect(*P.SLOT_X, -OVER, (P.SLOT_Y[1] - P.PANEL_Y) / P.COS)
+    face = ear_notch(face, P.EAR_ROOT + P.PANEL_T * P.SIN, lambda y: (y - P.PANEL_Y) / P.COS) - rect(*P.SLOT_X, -OVER, (P.SLOT_Y[1] - P.PANEL_Y) / P.COS)
     face = soften_plan(face, P.BLEND)
     for s in P.PANEL_SCREWS:
         face -= [bd.Pos(sx * P.SCREW_X, s) * bd.Circle(M2_CLEAR / 2) for sx in (1, -1)]
     body = on_face(face, -P.PANEL_T, P.PANEL_T)
+    end = [(P.PANEL_L, -P.PANEL_T), (P.PANEL_L - P.BEVEL, -P.PANEL_T), (P.PANEL_L, P.BEVEL - P.PANEL_T)]
+    body -= side_profile([P.on_panel(*q) for q in end], -FAR, FAR)
+    for s in (1, -1):          # the lower edges are bevelled, clear of the rounded corners of the tub
+        edge = bd.Polyline((s * x1, -P.PANEL_T), (s * (x1 - P.BEVEL), -P.PANEL_T), (s * x1, P.BEVEL - P.PANEL_T), close=True)
+        plane = bd.Plane(origin=(0, *P.on_panel(-FAR / 2)), x_dir=(-1, 0, 0), z_dir=(0, P.COS, -P.SIN))
+        body -= plane * bd.extrude(bd.make_face(edge), FAR)
     return one(body & span(-FAR, FAR, P.PANEL_Y, FAR, 0, FAR))
 
 
@@ -133,7 +147,7 @@ def hoops():
         body += arch(x, width, P.HOOP_ARC)
     x, width, a1, a0 = P.FIN
     body += arch(x, width, (a0 + P.HOOP_YAW, a1 + P.HOOP_YAW))
-    body = ease_many(one(body), (P.BLEND, C.blend_min))
+    body = ease_many(one(body), (P.BLEND, C.blend_min), checks=(closed_mesh(),))
     return one(body - both(rod_x(P.PIN_D / 2 + P.PLAY, P.BAR_HW - P.SEAT_L, FAR, y, z)))
 
 

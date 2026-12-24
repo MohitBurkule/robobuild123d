@@ -60,8 +60,8 @@
    "path": [
     [
      0,
-     -19.363600504732787,
-     10.442747506911777
+     -19.238410430912158,
+     10.671624248059443
     ],
     [
      0,
@@ -147,7 +147,7 @@
    "group": "plate",
    "up_rad": 0.384,
    "down_rad": 0,
-   "torque_Nm": 0.712,
+   "torque_Nm": 0.687,
    "lock": [
     "horn"
    ]
@@ -387,7 +387,7 @@
     ],
     "pivot": [
      0.0,
-     -15.0,
+     -13.6,
      33.0
     ],
     "min": 0,
@@ -398,7 +398,7 @@
    "weapon": {
     "kind": "lifter",
     "motor": "servo",
-    "reduction": 4.05
+    "reduction": 3.9
    },
    "label": "front plate under the dragon sticker: wedge, armour and lifter",
    "shape": {
@@ -617,7 +617,7 @@
    "catalog": "heatset_m2",
    "at": [
     -5.1,
-    -15.0,
+    -13.6,
     42.0
    ],
    "rot": [
@@ -660,7 +660,7 @@
      13.0
     ],
     "min": 0,
-    "max": 89.05,
+    "max": 85.83,
     "default": 0
    },
    "label": "aluminium horn with its drive pin, milled in one piece, on the servo's splined hub",
@@ -891,8 +891,8 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    34.6,
-    39.7,
+    34.3,
+    40.4,
     5.45
    ],
    "rot": [
@@ -1161,7 +1161,7 @@
    "material": "steel",
    "at": [
     6.6,
-    -15.0,
+    -13.6,
     42.0
    ],
    "dir": [
