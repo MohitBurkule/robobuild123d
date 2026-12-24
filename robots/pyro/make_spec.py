@@ -53,7 +53,7 @@ def parts():
         cots("battery", "battery", "lipo_2s_180_turnabot", K.PACK_AT, (0, 0, 180), retained="pocket", retained_reason="tub walls and a rib round it, a blade of the bolted lid on top"),
         cots("rx", "esc", "bbb_malenki_nano", K.RX_AT, (0, 0, 90), retained="pocket", retained_reason="lies on the floor between wall, ribs and pod, the weapon ESC on a foam pad above it"),
         cots("wesc", "esc", "bbb_brushless_esc_20a", K.ESC_AT, (0, 0, 90), retained="pocket", retained_reason="cage of ribs under the bolted lid, foam pad and receiver below"),
-        cots("switch", "switch", "switch_bbb_ant_rvrn2", (*K.SWITCH_AT, K.DECK_Z - 1.75), tool_free=True, marked=True, label="OFF/ON slide switch", off_dir=[-1, 0, 0], retained="screws"),
+        cots("switch", "switch", "switch_bbb_ant_rvrn2", (*K.SWITCH_AT, K.DECK_Z - 1.75), tool_free=True, marked=True, label="OFF/ON slide switch", off_dir=[1, 0, 0], retained="screws"),
     ]
     def insert(pid, x, y, z):
         return cots(pid, "insert", "heatset_m2", (x, y, z), retained="press_fit")
@@ -154,7 +154,7 @@ def wires():
             w("w_rx_l", "rx.m2", "drive_l.terminals", "motor", 26, connector="2 mm bullet"),
             w("w_rx_r", "rx.m1", "drive_r.terminals", "motor", 26, [(11.4, -20, 12), (3, -36, 14.4)], connector="2 mm bullet"),
             w("w_rx_wesc", "rx.wpn", "wesc.rx", "signal", 30, [(27.4, -10, 7), (27.4, -27, 7)]),
-            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(10.6, lane, low), (-9, lane, low), (-14.9, -13, low), (-15.2, -4, 7.5), (-15.2, -1.8, 9)], connector="2 mm bullet")]
+            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(10.6, lane, low), (-9, lane, low), (-14.9, -13, low), (-15.2, -4, 7.5), (-15.2, -1.5, 9.5)], connector="2 mm bullet")]
 
 
 def way_out(ids, reason, *moves):
@@ -173,10 +173,9 @@ def spec():
         "weapon_lock": {"type": "external_pin", "note": "pin through a window of the disc against the right upright; a pit tool, removed before the fight"},
         "modules": [{"id": "weapon_unit", "root": "arm", "parts": ["weapon_motor_stator", "weapon_motor_can", "disc", "hub", "bearing", "carrier"], "note": "both uprights with motor and disc lift out as one"},
                     *({"id": f"drive_unit_{k}", "root": f"drive_{k}", "parts": [f"wheel_{k}"], "note": "gearmotor with its wheel pushed on"} for k in "rl")],
-        "teardown": [way_out(["weapon_motor_stator", "weapon_motor_can", "disc", "hub", "bearing", "carrier", *(p["id"] for p in parts() if p["id"].startswith("ins_carrier"))],
-                             "motor, disc and right upright lift out as one once the foot screws are out", (0, 0, 1)),
-                     way_out(["weapon_motor_can", "disc", "hub", "bearing", "carrier", *(p["id"] for p in parts() if p["id"].startswith("ins_carrier"))],
-                             "the same without the stator, when that has gone with the left upright", (0, 0, 1)),
+        "teardown": [*(way_out([*first, "disc", "hub", "bearing", "carrier", *(p["id"] for p in parts() if p["id"].startswith("ins_carrier"))], reason, (0, 0, 1))
+                       for first, reason in ((["weapon_motor_stator", "weapon_motor_can"], "motor, disc and right upright lift out as one once the foot screws are out"),
+                                             ([], "the same after the motor has gone with the left upright: disc and collar hang on the right upright's bearing"))),
                      *(way_out([f"drive_{k}", f"wheel_{k}"], "the wheel is pushed on the shaft; both lift out of the open cradle together", (0, 0, 1)) for k in "rl")],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],

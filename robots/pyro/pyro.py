@@ -28,10 +28,10 @@ HUB_R, HUB_X = 7.57, 1.5
 HOUSE_R, HOUSE_X, CAP_X, CAP_R, CAP_HOLE = 8.2, 8.0, 11.8, 5.6, 2.65
 SLOT_X, POD_X, POD_Y1 = 6.3, 38.7, 30.0                # pods: inner side, outer side, front
 DECK_X, DECK_Y0, DECK_Y1, DECK_Z = 29.6, -42.0, -19.0, 17.7
-SHOULDER_Y = -21.8                                     # the pods start to widen here
+SHOULDER_Y = -17.7                                     # the pods start to widen here
 TAIL_X, TAIL_Y = 25.3, -58.3
 CREASE_Y, CREASE_Z, POD_TOP_Z, NOSE_Z = -6.0, 10.8, 15.0, 2.9
-CORNER = ((31.0, -19.0), (33.4, -17.2), (36.2, -13.4), (38.2, -8.6), (38.7, -6.0))      # rounded outer corner of a pod in plan
+CORNER = ((33.6, -15.8), (36.2, -13.4), (38.2, -8.6), (38.7, -6.0))      # rounded outer corner of a pod in plan
 FORK_X, FORK_W, FORK_TIP, FORK_BACK = 20.85, 4.54, 41.8, 10.6
 PANEL_T, PANEL_AT, PANEL_TOE = 2.2, (45.1, 37.0), 2.05                                    # outer face at the tip; toe angle
 PANEL = ((-52.5, 14.4), (-54.6, 12.6), (-55.4, 9.5), (-52.8, 3.6), (-40.0, 1.6), (33.0, 0.5), (37.3, 0.5), (37.3, 1.4), (21.6, 5.0), (14.4, 5.0), (13.2, 6.7), (-7.0, 11.1), (-17.0, 12.6), (-35.0, 15.0))
@@ -57,7 +57,7 @@ MOTOR_X = TAIL_X - TAIL_WALL - .06 - N10["face"]
 CRADLE_TOP = WHEEL_R + 1
 BED = 0.8                                              # pads under the receiver, clear of the floor's corner radius
 PACK = (36.0, 18.0, 11.0)
-PACK_AT = (SNUG + WALL - DECK_X + PACK[0] / 2, WHEEL_Y + N10["w"] / 2 + SNUG + RIB + SNUG + PACK[1] / 2, FLOOR + PACK[2] / 2 + SNUG)      # its back rests on the motors' ribs
+PACK_AT = (.48 + WALL - DECK_X + PACK[0] / 2, WHEEL_Y + N10["w"] / 2 + SNUG + RIB + SNUG + PACK[1] / 2, FLOOR + PACK[2] / 2 + .19)      # its back rests on the motors' ribs, its lower edge clears the rounded floor
 RX, RX_AT = (19.0, 32.0, 2.5), (18.55, -19.0, FLOOR + BED + 1.25)
 RX_PADS = 13.0                                         # pads this far before and behind the receiver's middle
 ESC, ESC_AT = (12.0, 23.0, 4.0), (19.2, -17.0, FLOOR + BED + 2.5 + .2 + 2.0)
@@ -73,7 +73,7 @@ SEAT, FOOT_H = 2.7, 5.9                                # both uprights stand on 
 NECK = 3.0                                             # it goes straight up this far, then widens to its head
 SHOULDER = 2.8                                         # an upright's plate starts this far inside its foot
 CARRIER_X = (2.7, 6.2)
-FOOT_L = dict(x=(-30.9, BASE_X), y=(-12.1, 8.3), screws=((-27.2, -8.5), (-27.2, 4.7), (-22.6, -4.5), (-22.6, 0.7)))
+FOOT_L = dict(x=(-30.9, BASE_X), y=(-12.1, 8.3), screws=((-27.2, -8.9), (-27.2, 5.1), (-22.6, -4.5), (-22.6, 0.7)))
 FOOT_PROUD = 0.5                                       # the right foot stands this far above the pod's slope
 FOOT_R = dict(x=(CARRIER_X[0], 16.2), y=(2.2, 13.4), screws=((9.4, 4.9), (9.4, 10.2), (13.7, 7.55)))
 BACK = ((-4.0, 13.0), (-11.5, 21.5))                   # shoulder of the right upright behind the name block (y, z)
@@ -81,7 +81,7 @@ BRG = dict(r=3.5, flange_r=4.05, flange=0.8, w=3.0, x0=4.2)
 POST_R, POST_IN = 1.9, 14.0
 LID_SCREWS = ((TAIL_X - TAIL_WALL + POST_R, -40.2), (21.6, -55.0), (34.6, -1.7))
 LID_LEAN = (0.0, 0.0, math.degrees(math.atan2(CREASE_Z - NOSE_Z, POD_Y1 - CREASE_Y)))          # the front pair stands square on the slope
-SWITCH_AT, SWITCH_PITCH = (17.4, -32.9), 15.0
+SWITCH_AT, SWITCH_PITCH = (18.05, -32.9), 15.0
 SWITCH, SWITCH_EAR = (10.6, 5.8), 0.5                  # body from above; thickness of the ears that lie on the deck
 SWITCH_GAP = 0.35                                      # leaves room for the opening's corner radius
 SWITCH_POST = 1.7                                      # radius of the posts its screws go into
@@ -102,7 +102,7 @@ RAIL_DIP = 5                                           # corner behind the screw
 RAIL_PLAN = ((RAIL_X, -7.0), (RAIL_X, 28.5), (42.4, 37.0))
 FENDER_T = (1.5, 0.6, 1.35, 0.9, 0.9, 1.4)             # inner corners of the fender sheet from the outer ones
 INSERT_R, INSERT_L, INSERT_DOME = 1.6, 3.0, 1.02                          # M2 heat-set insert
-LEAD_X, LEAD_Y = -12.6, -3.4                           # weapon leads come up through the lid here, under the motor
+LEAD_X, LEAD_Y, LEAD_TOP = -12.6, -2.5, 15.0                           # weapon leads come up through the lid here, under the motor
 HEAD_R, HEAD_K, HEAD_GAP = 1.75, 1.4, 0.2               # button head M2, its counterbore
 CSK = (1.4, 3.15, 1.75, 0.85)                          # M3 countersink: small and large radius, height, middle below the face
 WIN_CORNER, TOOTH_ROOT = 1.5, (0.8, 0.915, 178.0)      # disc: window corners; tooth root radius, height, angle
@@ -364,9 +364,7 @@ def lid_pegs():
     """Blades and ribs under the lid that hold the pack and the weapon ESC."""
     top = DECK_Z - .5
     (px, py, pz_), (ex, ey, ez), t = PACK_AT, ESC_AT, RIB / 2
-    end = px + PACK[0] / 2 + SNUG
     s = bx(px - PACK[0] / 4, px + PACK[0] / 4, py - t, py + t, pz_ + PACK[2] / 2 + GAP, top)
-    s += bx(end, end + RIB, py, py + PACK[1] / 3, RX_AT[2] + RX[2] / 2 + GAP * 2, top)
     w, l, z0, c = ESC[0] / 2 + SNUG, ESC[1] / 2 + SNUG, ez - ESC[2] / 2 + CAGE["gap"], CAGE
     cage = bx(ex - t, ex + t, ey + c["back"], ey + c["front"] + c["len"], ez + ESC[2] / 2 + TOUCH, FAR)
     for y in (ey + c["back"], ey + c["front"]):
@@ -382,13 +380,17 @@ def lid():
     (x0, x1), (y0, _) = FOOT_L["x"], FOOT_L["y"]
     window = rect(x0 - ROOT, x1 + ROOT, y0 - ROOT, FAR) + rect(x1, LEAD_X, LEAD_Y, FAR)
     s -= upright(rounded(window.faces()[0], R1), 0)
+    screen = bx(x1 + 2 * RIB, LEAD_X, LEAD_Y - 2 * RIB, LEAD_Y - RIB, slope(LEAD_Y) - LID_T / 2, LEAD_TOP)
+    s = soften(one(s + screen), R1, lambda e: x1 < (e @ .5).X < LEAD_X + 1 and abs((e @ .5).Y - LEAD_Y + 1.5 * RIB) < RIB)
     x, y = SWITCH_AT
     (w, h), p, g = SWITCH, SWITCH_PITCH / 2, SWITCH_GAP
-    for a in (x - p, x + p):
-        s += cz(SWITCH_POST, a, y, DECK_Z + SWITCH_EAR - SCREW_L["switch"], DECK_Z - .5)
+    end = PACK_AT[0] + PACK[0] / 2 + SNUG
+    s += cz(SWITCH_POST, x + p, y, DECK_Z + SWITCH_EAR - SCREW_L["switch"], DECK_Z - .5)
+    post_l = Pos(x - p, y) * Circle(SWITCH_POST) + rect(end, end + RIB, y, y + PACK[1] / 3)                 # also the stop at the pack's end
+    s += upright(rounded(post_l.faces()[0], R1, lambda v: v.Y < y + SWITCH_POST + TOUCH), RX_AT[2] + RX[2] / 2 + GAP * 2, DECK_Z - .5)
     s = soften(one(s), R1, lambda e: x - w < (e @ .5).X < x + w and (e @ .5).Y < DECK_Y1 - 2 and abs((e @ .5).Z - DECK_Z + LID_T) < TOUCH)
     s += both(bx(MOTOR_X - RIB_LOW, MOTOR_X + RIB_LOW, WHEEL_Y - RIB / 2, WHEEL_Y + RIB / 2, WHEEL_R + N10["h"] / 2 + GAP, DECK_Z - .5))
-    s = soften(one(s + lid_pegs()), R1, lambda e: (e @ .5).X > ESC_AT[0] - ESC[0] and (e @ .5).Y < DECK_Y1 - 2 and abs((e @ .5).Z - DECK_Z + LID_T) < TOUCH)
+    s = soften(one(s + lid_pegs()), R1, lambda e: (e @ .5).X > ESC_AT[0] - ESC[0] and SWITCH_AT[1] + 4 < (e @ .5).Y < DECK_Y1 - 2 and abs((e @ .5).Z - DECK_Z + LID_T) < TOUCH)
     s -= upright(rounded(rect(x - w / 2 - g, x + w / 2 + g, y - h / 2 - g, y + h / 2 + g), R1), 0)
     for i in range(len(LID_SCREWS)):
         s -= both(lid_bore(M2_CLR, i, -SCREW_L["lid"], 2))

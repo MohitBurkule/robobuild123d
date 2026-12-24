@@ -320,9 +320,9 @@
    "kind": "battery",
    "catalog": "lipo_2s_180_turnabot",
    "at": [
-    -10.05,
+    -9.72,
     -28.5,
-    -3.75
+    -3.71
    ],
    "rot": [
     0,
@@ -371,7 +371,7 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    17.4,
+    18.05,
     -32.9,
     4.95
    ],
@@ -384,7 +384,7 @@
    "marked": true,
    "label": "OFF/ON slide switch",
    "off_dir": [
-    -1,
+    1,
     0,
     0
    ],
@@ -396,7 +396,7 @@
    "catalog": "heatset_m2",
    "at": [
     -27.2,
-    -8.5,
+    -8.9,
     -6.8
    ],
    "rot": [
@@ -412,7 +412,7 @@
    "catalog": "heatset_m2",
    "at": [
     -27.2,
-    4.7,
+    5.1,
     -6.8
    ],
    "rot": [
@@ -1429,7 +1429,7 @@
    "designation": "M2x4",
    "at": [
     -27.2,
-    -8.5,
+    -8.9,
     -9.2
    ],
    "dir": [
@@ -1469,7 +1469,7 @@
    "designation": "M2x4",
    "at": [
     -27.2,
-    4.7,
+    5.1,
     -9.2
    ],
    "dir": [
@@ -1963,7 +1963,7 @@
    "id": "fs_switch_0",
    "designation": "M2x6",
    "at": [
-    9.9,
+    10.55,
     -32.9,
     7.2
    ],
@@ -2002,7 +2002,7 @@
    "id": "fs_switch_1",
    "designation": "M2x6",
    "at": [
-    24.9,
+    25.55,
     -32.9,
     7.2
    ],
@@ -2148,8 +2148,8 @@
     ],
     [
      -15.2,
-     -1.8,
-     -2.0
+     -1.5,
+     -1.5
     ]
    ],
    "connector": "2 mm bullet"
@@ -2525,7 +2525,6 @@
   },
   {
    "parts": [
-    "weapon_motor_can",
     "disc",
     "hub",
     "bearing",
@@ -2541,7 +2540,7 @@
      1
     ]
    ],
-   "reason": "the same without the stator, when that has gone with the left upright"
+   "reason": "the same after the motor has gone with the left upright: disc and collar hang on the right upright's bearing"
   },
   {
    "parts": [
