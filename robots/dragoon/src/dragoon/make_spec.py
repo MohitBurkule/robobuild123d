@@ -95,7 +95,7 @@ def _parts():
             _bought(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, turn)),
             _made(f"wheel_{n}", "wheel", "tpu", "fdm", P.BLACK, "ribbed black wheel, D bore on the gearmotor shaft",
                   (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), rot=[0, 0, turn], print_orientation="+x"),
-            _made(f"front_pod_{n}", "wedge", "nylon", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
+            _made(f"front_pod_{n}", "wedge", "pa_cf" if P.FRONT == "wedge" else "nylon", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
                   sharp_corners_ok="ribs and webs are rounded in the CAD; what stays square are the hex nut pockets, the fork slot and a few short corners where the thin floor wall meets the plate"),
             _made(f"guard_{n}", "armor", "pc", "laser", P.CLEAR, "clear polycarbonate side plate over the bay window and wheel"),
         ]
