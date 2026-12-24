@@ -1,0 +1,155 @@
+{
+ "spec": "/home/user/robobuild123d/robots/doubletap/spec.json",
+ "rendered_at": 1798101113.0412252,
+ "bodies": [
+  "tub",
+  "lid",
+  "ins_lid_r0",
+  "ins_lid_r1",
+  "ins_lid_l0",
+  "ins_lid_l1",
+  "ins_lid_f",
+  "disc_r",
+  "disc_l",
+  "core",
+  "axle",
+  "plate_r",
+  "bearing_r",
+  "spacer_r",
+  "washer_r",
+  "plate_l",
+  "bearing_l",
+  "spacer_l",
+  "washer_l",
+  "weapon_motor_stator",
+  "cup",
+  "weapon_motor_can",
+  "belt",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "wesc",
+  "switch",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_lid_f",
+  "scr_axle_r",
+  "scr_plate_r0",
+  "scr_plate_r1",
+  "scr_plate_r2",
+  "scr_disc_r0",
+  "scr_disc_r1",
+  "scr_disc_r2",
+  "scr_disc_r3",
+  "scr_axle_l",
+  "scr_plate_l0",
+  "scr_plate_l1",
+  "scr_disc_l0",
+  "scr_disc_l1",
+  "scr_disc_l2",
+  "scr_disc_l3",
+  "scr_wm_0",
+  "scr_wm_1",
+  "scr_wm_2",
+  "scr_wm_3",
+  "scr_cup_0",
+  "scr_cup_1",
+  "scr_cup_2",
+  "scr_cup_3",
+  "scr_switch_r",
+  "scr_switch_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -0.40000000000000036,
+    -27.75,
+    12.4
+   ],
+   "to": [
+    -13.0,
+    -33.4,
+    19.0
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -10.0,
+    -33.4,
+    19.0
+   ],
+   "to": [
+    23.0,
+    37.9,
+    9.4
+   ]
+  },
+  "w_wm": {
+   "from": [
+    1.0,
+    34.9,
+    9.4
+   ],
+   "to": [
+    -26.1,
+    28.950000000000003,
+    15.6
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -10.0,
+    -33.4,
+    19.0
+   ],
+   "to": [
+    -4.400000000000001,
+    -43.75,
+    8.65
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    -16.4,
+    -11.75,
+    8.65
+   ],
+   "to": [
+    3.0,
+    3.0,
+    20.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -16.400000000000002,
+    -43.75,
+    8.65
+   ],
+   "to": [
+    -3.0,
+    -3.0000000000000018,
+    20.0
+   ]
+  },
+  "w_sig": {
+   "from": [
+    -4.3999999999999995,
+    -11.75,
+    8.65
+   ],
+   "to": [
+    23.0,
+    31.9,
+    9.4
+   ]
+  }
+ }
+}

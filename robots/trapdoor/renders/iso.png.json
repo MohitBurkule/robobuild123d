@@ -1,0 +1,102 @@
+{
+ "spec": "/home/user/robobuild123d/robots/trapdoor/spec.json",
+ "rendered_at": 1798101375.417501,
+ "bodies": [
+  "tub",
+  "lid",
+  "ins_lid_r0",
+  "ins_lid_r1",
+  "ins_lid_l0",
+  "ins_lid_l1",
+  "plate",
+  "block",
+  "hinge_pin",
+  "ins_arm_r0",
+  "ins_arm_r1",
+  "ins_arm_l0",
+  "ins_arm_l1",
+  "horn",
+  "servo",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_arm_r0",
+  "scr_arm_r1",
+  "scr_arm_l0",
+  "scr_arm_l1",
+  "scr_switch_r",
+  "scr_switch_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    28.5,
+    -18.15,
+    9.2
+   ],
+   "to": [
+    -4.0,
+    -30.0,
+    15.2
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -1.0,
+    -30.0,
+    15.2
+   ],
+   "to": [
+    -44.5,
+    -34.65,
+    5.45
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    -12.5,
+    -22.65,
+    5.45
+   ],
+   "to": [
+    18.2,
+    3.0,
+    16.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -44.5,
+    -22.65,
+    5.45
+   ],
+   "to": [
+    -18.2,
+    -3.0000000000000018,
+    16.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -12.5,
+    -34.65,
+    5.45
+   ],
+   "to": [
+    -2.600000000000001,
+    -15.0,
+    9.7
+   ]
+  }
+ }
+}
