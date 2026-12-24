@@ -1,8 +1,11 @@
 """Every made part, built in world coordinates (robot at rest)."""
 import math
+from functools import lru_cache
 
 import build123d as bd
 
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Rails, Shell, Stop
 from robot.cad.parts_lib import plan_profile as prism, rect, rod_x as cyl_x, span as cbox
 
 from . import params as P
@@ -16,30 +19,6 @@ def side_plate(pts, x0, x1):
     return bd.Pos(x0, 0, 0) * bd.extrude(f, x1 - x0, dir=(1, 0, 0))
 
 
-def plan(inset, front_y):
-    """Body plan outline, inset from the shell's outer face, open end at front_y."""
-    dx, dy = P.HALF_W - P.CHAMFER_X, P.CHAMFER_Y - P.REAR_Y
-    n = math.hypot(dx, dy)
-    w = P.HALF_W - inset
-    # chamfer line offset inwards by `inset`: solve it at x = w and at y = rear
-    def y_at(x):
-        return P.CHAMFER_Y + (x - P.HALF_W) * dy / dx + inset * n / dx
-    ry = P.REAR_Y + inset
-    cx = P.HALF_W + (ry - P.CHAMFER_Y - inset * n / dx) * dx / dy
-    return [(w, front_y), (w, y_at(w)), (cx, ry), (-cx, ry), (-w, y_at(w)), (-w, front_y)]
-
-
-def round_corners(pts, idx, r):
-    """Polyline -> closed face with corners `idx` rounded."""
-    f = bd.make_face(bd.Polyline(*pts, close=True))
-    vs = [v for v in f.vertices() if any(math.hypot(v.X - pts[i][0], v.Y - pts[i][1]) < 1e-6 for i in idx)]
-    return bd.fillet(vs, r)
-
-
-def rounded_plan(inset, front_y, r):
-    return round_corners(plan(inset, front_y), (1, 2, 3, 4), r)
-
-
 FAN_R, FAN_N = 9.0, 5
 
 
@@ -51,8 +30,7 @@ def fan(y, z, angle, up):
 
 def shell():
     y1 = P.FRONT_BOT_Y + 1
-    outer = rounded_plan(0, y1, P.SHELL_BEND + P.SHELL_T)
-    inner = rounded_plan(P.SHELL_T, y1, P.SHELL_BEND)
+    outer, inner = P.body_plan(0, y1).sketch(), P.body_plan(P.SHELL_T, y1).sketch()
     s = bd.Pos(0, 0, P.SHELL_BOT) * bd.extrude(outer - inner, P.SHELL_TOP - P.SHELL_BOT)
     big = 2 * P.HALF_W
     s -= side_plate([(P.FRONT_TOP_Y, P.SHELL_TOP + 1), (P.FRONT_TOP_Y, P.SHELL_TOP), (P.FRONT_BOT_Y, P.SHELL_BOT),
@@ -63,8 +41,6 @@ def shell():
 
 
 def lid():
-    w = P.HALF_W - P.SHELL_T - 2 * P.FIT
-    top = bd.Pos(0, 0, P.LID_BOT) * bd.extrude(rounded_plan(P.HALF_W - w, P.LID_FOLD_Y, P.SHELL_BEND - 2 * P.FIT), P.LID_T)
     # folded front: quarter bend about an x axis below the lid, then the sloped face
     a = P.rad(P.LID_FOLD_DEG)
     ri, ro = P.LID_BEND, P.LID_BEND + P.LID_T
@@ -76,10 +52,8 @@ def lid():
     def at(r, d):  # point on the sloped face: radius r from the bend centre, d down the slope
         return (cy + r * math.sin(a) + d * math.cos(a), cz + r * math.cos(a) - d * math.sin(a))
     face = side_plate([at(ri, 0), at(ro, 0), at(ro, P.LID_FACE_L), at(ri, P.LID_FACE_L)], -hw, hw)
-    s = top + bend + face
-    for sx in (1, -1):
-        s -= cbox(sx * (P.BULK_X + 0.1), sx * (P.HALF_W + 1), P.NOTCH_Y0, P.NOTCH_Y1, P.LID_BOT - 1, P.LID_TOP + 1)
-    return drill(s, "lid")
+    notches = [cbox(sx * (P.BULK_X + 0.1), sx * (P.HALF_W + 1), P.NOTCH_Y0, P.NOTCH_Y1, P.LID_BOT - 1, P.LID_TOP + 1) for sx in (1, -1)]
+    return drill(chassis().lid([bend, face], notches), "lid")
 
 
 def clip():
@@ -186,7 +160,8 @@ def rod():
     return cyl_x(P.ROD_R, -x, x, 0, 0)
 
 
-# ---- tray: one function per feature group; each returns blocks for the right (s = 1) or left (s = -1) side
+# ---- tray: the shared chassis gives the floor, motor saddles and part walls; below are this robot's own shapes, one function
+# per feature group; each returns blocks for the right (s = 1) or left (s = -1) side
 def bay_half_y():
     return P.BAT["size"][1] / 2 + P.SLIP
 
@@ -224,14 +199,6 @@ def wheel_box(s):
     y0, y1, x1 = P.WHEEL_Y - P.WELL_R, P.WHEEL_Y + P.WELL_R, P.CROSS_WALL_X
     return [cbox(s * WHEEL_X0, s * WHEEL_X1, y0 - W, y1 + W, Z0, ZT),
             cbox(s * WHEEL_X0, s * x1, y0 - W, y0, Z0, ZT), cbox(s * WHEEL_X0, s * x1, y1, y1 + W, Z0, ZT)]
-
-
-def motor_cradle(s):
-    """Two ribs under the gearmotor and a stop behind it."""
-    x = WHEEL_X0 - 2 * P.MOTOR_HALF_L - P.SLIP
-    ribs = [cbox(s * x, s * WHEEL_X0, P.WHEEL_Y + d * P.CRADLE_RIB_Y - W / 2, P.WHEEL_Y + d * P.CRADLE_RIB_Y + W / 2,
-                 Z0, -P.MOTOR_H / 2 - 2 * P.GAP) for d in (1, -1)]
-    return ribs + [cbox(s * x, s * (x - W), P.WHEEL_Y - P.CRADLE_STOP_HALF, P.WHEEL_Y + P.CRADLE_STOP_HALF, Z0, P.CRADLE_STOP_Z)]
 
 
 def mount_locators(s):
@@ -274,19 +241,12 @@ def lead_tunnel(s):
             cbox(s * tx, s * P.ROOF_X1, P.TUNNEL_Y0, P.TUNNEL_Y1, tz - W, tz)]
 
 
-def esc_stops(s):
-    ex, ey = s * P.WESC["at"][0], P.WESC["at"][1]
-    e = P.WESC["size"][1] / 2 + P.SLIP
-    return [cbox(ex - P.ESC_LOC_HALF, ex + P.ESC_LOC_HALF, ey + d * e, ey + d * (e + W), Z0, LOW) for d in (1, -1)]
-
-
-def battery_bay(s):
-    """Open in the middle for the lead; higher where the pad hooks on."""
+def battery_wall(s):
+    """Front wall of the battery bay: open in the middle for the lead; higher where the pad hooks on."""
     bx, by = P.BAT["at"]
     hx, hy, top = P.BAT["size"][0] / 2 + P.SLIP, bay_half_y(), ZF + P.BAY_WALL
     x0, x1 = P.PAD_X
     return [cbox(bx + s * P.LEAD_HALF, bx + s * (hx + W), by + hy, by + hy + W, Z0, top),
-            cbox(bx + s * hx, bx + s * (hx + W), by, by + hy, Z0, top),
             cbox(x0 - W, x1 + W, by + hy, by + hy + W, Z0, ZT - 1)]
 
 
@@ -297,15 +257,13 @@ def switch_pad():
 
 
 def tray_cuts(s):
-    """Tyre slot, shaft slot (the motor drops in from above), room for the armour foot and the cheek block, pad notch, lever slot."""
+    """Tyre slot, room for the armour foot and the cheek block, pad notch, lever slot."""
     chord = math.sqrt(P.WELL_R ** 2 - ZF ** 2)
-    r, far = P.SHAFT_SLOT_R, P.FAR
+    far = P.FAR
     x, y = P.SWITCH_AT
     y1 = P.BAT["at"][1] + bay_half_y()
     p0, p1 = P.PAD_X[0] + P.PAD_SHOULDER - P.FIT, P.PAD_X[1] - P.PAD_SHOULDER + P.FIT
     return [rounded_cut(s * WHEEL_X1, s * far, P.WHEEL_Y - chord, P.WHEEL_Y + chord, Z0 - 1, ZF + 0.5),
-            cbox(s * (WHEEL_X0 - 1), s * (WHEEL_X1 + 1), P.WHEEL_Y - r, P.WHEEL_Y + r, 0, far),
-            cyl_x(r, s * (WHEEL_X0 - 1), s * (WHEEL_X1 + 1), P.WHEEL_Y, 0),
             rounded_cut(s * (P.FOOT_X - 1), s * far, P.ARM_Y0 - P.FOOT_GAP, far, Z0 - 1, P.CLIP_SHELF_Z),
             rounded_cut(s * (P.BLOCK_X0 - P.GAP), s * far, P.BLOCK_Y0 - P.FOOT_GAP, far, Z0 - 1, P.CLIP_SHELF_Z),
             cbox(p0, p1, y1 - 1, y1 + W + 1, ZF + P.BAT["size"][2] + P.SLIP, far),
@@ -320,20 +278,39 @@ def bore_through(f):
     return bd.Plane(origin=bd.Vector(*f.at) + d * L / 2, z_dir=d) * bd.Cylinder(r, L)
 
 
+def drive_seat():
+    """The gearmotor on two saddles between the bulkhead and a stop; the bulkhead's slot lets its shaft drop in."""
+    m, play = P.DRIVE, 2 * P.GAP
+    ribs = tuple((c - W / 2, c + W / 2) for c in (P.MOTOR_X + m.tail + k * m.length for k in P.SADDLES))
+    stop = Stop(-1, P.CRADLE_STOP_HALF, W, P.MOTOR_H / 2 + P.CRADLE_STOP_Z, play)
+    return MotorSeat("gearmotor", m, P.MOTOR_X, P.WHEEL_Y, 0.0, ribs, cheek=0.0, gap=play, slip=play, stop=stop, slot_gap=P.SHAFT_GAP)
+
+
+def on_floor(part, s=1):
+    """Box of a bay's part on the tray's floor."""
+    (x, y), (a, b, c) = part["at"], part["size"]
+    return Box3((s * x - a / 2, y - b / 2, ZF), (s * x + a / 2, y + b / 2, ZF + c))
+
+
+@lru_cache(maxsize=None)
+def chassis():
+    """The tray is a floor without outer walls (the aluminium shell stands round it), the lid a plate inside the shell."""
+    shell = Shell(P.body_plan(P.SHELL_T + P.FIT, P.TRAY_FRONT_Y), W, bottom=Z0, floor=ZF, top=ZF, corner_r=0, notch_r=0)
+    lid_plate = Lid(P.body_plan(P.SHELL_T + 2 * P.FIT, P.LID_FOLD_Y), P.LID_BOT, P.LID_TOP)
+    escs = [Rails(f"weapon esc {n}", on_floor(P.WESC, s), W, P.LOW_WALL, P.SLIP, P.ESC_LOC_SHARE, skip=("+x", "-x"))
+            for s, n in ((1, "right"), (-1, "left"))]
+    battery = Rails("battery", on_floor(P.BAT), W, P.BAY_WALL, P.SLIP, share=1.0, skip=("+y", "-y"))
+    return Chassis(shell, lid_plate, motors=(drive_seat(),), bays=(battery, *escs), loose=(("receiver", on_floor(P.RX)),)).check()
+
+
 def tray():
-    outline = rounded_plan(P.SHELL_T + P.FIT, P.TRAY_FRONT_Y, P.SHELL_BEND - P.FIT)
-    env = bd.Pos(0, 0, Z0) * bd.extrude(outline, P.FAR)
-    t = bd.Pos(0, 0, Z0) * bd.extrude(outline, P.FLOOR_T) + (switch_pad() & env) + (front_walls() & env)
+    c = chassis()
+    adds = [switch_pad(), front_walls()]
     for s in (1, -1):
-        for f in (wheel_box, motor_cradle, mount_locators, corner_post, lead_tunnel, esc_stops, battery_bay):
-            for b in f(s):
-                t += b & env
-    for s in (1, -1):
-        for c in tray_cuts(s):
-            t -= c
+        for f in (wheel_box, mount_locators, corner_post, lead_tunnel, battery_wall):
+            adds += f(s)
     hosted = [f for f in table().values() if str(f.into).startswith("ins_")]
-    for f in hosted:
-        t -= bore_through(f)
+    t = c.tub([c.shell.within(a) for a in adds], [*tray_cuts(1), *tray_cuts(-1), *map(bore_through, hosted)])
     return drill(t, "tray", host_inserts=[f.into for f in hosted])
 
 

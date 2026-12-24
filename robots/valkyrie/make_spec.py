@@ -63,8 +63,8 @@ for s, n in ((1, "r"), (-1, "l")):
     overlap("rod", f"wmotor_{n}_bell", 0.8, "the catalogue bell is drawn with its stock 1.5 mm shaft stub; the rod replaces it")
     overlap("rod", f"wmotor_{n}_stator", 0.3, "the rod runs in the stator's own 1.5 mm bearings, drawn solid in the catalogue")
 
-    cots(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * (P.BULK_X - P.MOTOR_HALF_L - 2 * P.GAP), P.WHEEL_Y, 0), (90, 0, 0 if s > 0 else 180))
-    connect(f"motor_{n}", "tray", "interlock", "gearmotor lies in the printed cradle between the bulkhead and the stop, held down by the white mount block under the lid")
+    cots(f"motor_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, 0), (P.DRIVE.roll, 0, 0 if s > 0 else 180))
+    connect(f"motor_{n}", "tray", "interlock", "gearmotor lies on two printed saddles between the bulkhead and the stop, held down by the white mount block under the lid")
     made(f"mount_{n}", "other", "petg", "fdm", WHITE, "white block straddling the gearmotor, clamped by the lid", print_orientation="-z", solid_fraction=0.5)
     connect(f"mount_{n}", "tray", "interlock", "legs drop between four printed locators on the tray and the screwed lid closes the top")
     cots(f"wheel_{n}", "wheel", "durahubs_25", (s * P.WHEEL_X, P.WHEEL_Y, 0), (0, 0, 0 if s > 0 else 180))
@@ -76,15 +76,15 @@ for s, n in ((1, "r"), (-1, "l")):
 
 W = P.WESC
 for s, n in ((1, "r"), (-1, "l")):
-    cots(f"wesc_{n}", "esc", "bbb_ant_esc", (s * W["at"][0], W["at"][1], P.FLOOR_Z + W["size"][2] / 2), (0, 0, 0 if s > 0 else 180), retained="adhesive",
+    cots(f"wesc_{n}", "esc", P.ESC, (s * W["at"][0], W["at"][1], P.FLOOR_Z + W["size"][2] / 2), (0, 0, 0 if s > 0 else 180), retained="adhesive",
          retained_reason="flat face bonded to the ASA floor with neutral-cure silicone between two printed locators" + EXPIRES)
     connect(f"wesc_{n}", "tray", "glue", "flat face bonded to the ASA floor with neutral-cure silicone between two printed locators; it carries only its own 3 g")
-cots("battery", "battery", "tattu_2s_300_75c_hv", (*P.BAT["at"], P.FLOOR_Z + P.BAT["size"][2] / 2), retained="strap",
+cots("battery", "battery", P.BATTERY, (*P.BAT["at"], P.FLOOR_Z + P.BAT["size"][2] / 2), retained="strap",
      retained_reason="snug printed bay on four sides, block under the screwed lid presses it down" + EXPIRES)
 connect("battery", "tray", "interlock", "pack drops in a snug printed bay; the block under the screwed lid presses it to the floor")
 made("battery_pad", "other", "tpu", "fdm", WHITE, "soft printed block between battery and lid", print_orientation="+z", solid_fraction=0.3)
 connect("battery_pad", "tray", "interlock", "tongue drops in a notch of the bay wall and hooks both sides of it, the screwed lid holds it down")
-cots("rx", "esc", "bbb_malenki_nano", (*P.RX["at"], P.FLOOR_Z + P.RX["size"][2] / 2), (0, 0, 90), color="#3f9b46", retained="adhesive",
+cots("rx", "esc", P.RADIO, (*P.RX["at"], P.FLOOR_Z + P.RX["size"][2] / 2), P.RADIO_PACK.spec_rot, color="#3f9b46", retained="adhesive",
      retained_reason="bonded flat to the ASA floor with neutral-cure silicone" + EXPIRES)
 connect("rx", "tray", "glue", "receiver and drive ESC bonded flat to the ASA floor with neutral-cure silicone; it carries only its own 2.3 g")
 cots("switch", "switch", "switch_bbb_ant_rvrn2", (*P.SWITCH_AT, P.SWITCH_SEAT_Z + 2.25), (180, 0, 0), retained="screws", marked=True, tool_free=True,

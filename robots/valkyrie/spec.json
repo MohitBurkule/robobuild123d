@@ -712,7 +712,7 @@
    "catalog": "tattu_2s_300_75c_hv",
    "at": [
     12.0,
-    -40.4,
+    -40.15,
     -3.5
    ],
    "rot": [
@@ -777,7 +777,7 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     0.0,
-    6.3,
+    6.5,
     -4.35
    ],
    "rot": [
@@ -887,7 +887,7 @@
    "catalog": "heatset_m2",
    "at": [
     7.5,
-    6.3,
+    6.5,
     -8.6
    ],
    "rot": [
@@ -989,7 +989,7 @@
    "catalog": "heatset_m2",
    "at": [
     -7.5,
-    6.3,
+    6.5,
     -8.6
    ],
    "rot": [
@@ -1732,7 +1732,7 @@
    "designation": "M2x4",
    "at": [
     7.5,
-    6.3,
+    6.5,
     -6.1
    ],
    "dir": [
@@ -2498,7 +2498,7 @@
    "designation": "M2x4",
    "at": [
     -7.5,
-    6.3,
+    6.5,
     -6.1
    ],
    "dir": [
@@ -2670,7 +2670,7 @@
    "a": "motor_r",
    "b": "tray",
    "method": "interlock",
-   "reason": "gearmotor lies in the printed cradle between the bulkhead and the stop, held down by the white mount block under the lid"
+   "reason": "gearmotor lies on two printed saddles between the bulkhead and the stop, held down by the white mount block under the lid"
   },
   {
    "a": "mount_r",
@@ -2710,7 +2710,7 @@
    "a": "motor_l",
    "b": "tray",
    "method": "interlock",
-   "reason": "gearmotor lies in the printed cradle between the bulkhead and the stop, held down by the white mount block under the lid"
+   "reason": "gearmotor lies on two printed saddles between the bulkhead and the stop, held down by the white mount block under the lid"
   },
   {
    "a": "mount_l",
