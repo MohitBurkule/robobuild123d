@@ -1,12 +1,15 @@
 """AntiC manufactured parts, built in world coordinates at rest."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad import rounding
 from robot.cad.gears import spur
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, passes=4, shrink=0.025)
 
 BIG = 200.0
 

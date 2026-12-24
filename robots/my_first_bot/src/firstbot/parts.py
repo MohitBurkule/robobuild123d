@@ -3,8 +3,9 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import soften
+
 from . import params as P
-from .soften import soften
 
 BIG = 200.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)

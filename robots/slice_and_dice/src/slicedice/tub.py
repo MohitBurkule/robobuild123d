@@ -131,7 +131,7 @@ def tub(d):
     body = shell(d, P.CLEAR, P.TUB_TOP) - room + struts(d)
     half = cradle(d)
     bed = shell(d, P.CLEAR, P.FLOOR_TOP) + half + [mirror_x(b) for b in half] + board_pads() + [switch_post(d)]
-    body = body + ease(bed, (0.95 * P.BLEND, P.BLEND / 2), keep=lambda e: e.position_at(0.5).Z > P.FLOOR_TOP + P.SNUG)       # the ribs' feet are rounded on the bare floor, then joined
+    body = body + ease(bed, (0.95 * P.BLEND, P.BLEND / 2), pick=lambda e: not (e.position_at(0.5).Z > P.FLOOR_TOP + P.SNUG))       # the ribs' feet are rounded on the bare floor, then joined
     cut = shaft_slot(d)
     lead = bd.Pos(LEAD_X, d.front_y, LEAD_Z) * bd.Rot(90, 0, 0) * bd.Cylinder(LEAD_R, 4 * P.POST)
     return body - cut - mirror_x(cut) - lead
@@ -197,7 +197,7 @@ def top_plate(d):
     p = p + (slab(flat, P.ARM_Z, P.PLATE_TOP) & prism_x([(y0, P.PLATE_TOP), (y0, P.TUB_TOP), (y0 + ARM_RAMP, P.ARM_Z), (FAR, P.ARM_Z),
                                                       (FAR, P.PLATE_TOP)], -FAR, FAR))
     frame, slot = switch_mount(d)
-    p = ease(p + frame + hold_downs(d), (0.95 * P.BLEND, P.BLEND / 2), keep=lambda e: e.position_at(0.5).Z < P.TUB_TOP - P.SNUG or e.position_at(0.5).Y > y0)
+    p = ease(p + frame + hold_downs(d), (0.95 * P.BLEND, P.BLEND / 2), pick=lambda e: not (e.position_at(0.5).Z < P.TUB_TOP - P.SNUG or e.position_at(0.5).Y > y0))
     holes = [bd.Pos(*c) * bd.Circle(d.eye_r + INK_W - INK_LAP) for c in d.eyes]
     return p - slot - slab(bd.Sketch() + holes, P.TUB_TOP, 2 * P.PLATE_TOP) - rod_z(2 * P.WM_SHAFT_R, 0, 2 * P.PLATE_TOP, *d.axis)
 

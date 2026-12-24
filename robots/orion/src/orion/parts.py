@@ -1,10 +1,15 @@
 """Orion manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad import rounding
+from robot.cad.rounding import everywhere, somewhere
+
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True, min_turn=rounding.NOTCH_TURN)
 
 BIG = 300.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -210,7 +215,7 @@ def shell():
     add += box(0, x, y + 1.5 * P.FIL, P.STRAP_Y1 - 1.5 * P.FIL, P.STRAP_Z, P.STRAP_Z + P.STRAP_T)
     s += add & (panel() + prism(rail_profile(P.REAR, 0), 0, P.RAIL_OUT))
     s = s - below(P.LIP_GROUND) - box(-BIG, BIG, P.TIP_Y, BIG, -BIG, BIG)
-    s = both(soften(s & box(0, BIG, -BIG, BIG, -BIG, BIG), P.FIL, loaded, all))
+    s = both(soften(s & box(0, BIG, -BIG, BIG, -BIG, BIG), P.FIL, everywhere(loaded)))
     for xy in shell_screws():
         s -= insert_bore(xy)
     s -= x_rod(-BIG / 2, BIG / 2, (P.PIN_Y, P.PIN_Z), P.HINGE_D / 2 - P.PIN_PRESS)
@@ -303,7 +308,7 @@ def floor():
     f += fence(0, P.BAT_Y, P.BAT_L, P.BAT_W, P.BAT_FENCE) + fence(0, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE)
     lx, ly = P.SW_L / 2 + P.FENCE_T, P.SW_W / 2 + P.FENCE_T
     f += box(P.SW_X - lx, P.SW_X + lx, P.SW_Y - ly, P.SW_Y + ly, z1 - P.FUSE, z1 + P.SW_LIFT)
-    f = soften(f, P.FIL, clear_of_pockets) - switch_window()
+    f = soften(f, P.FIL, somewhere(clear_of_pockets)) - switch_window()
     for at in servo_screws():
         f -= rod(at, (-1, 0, 0), P.TAP_D / 2, P.TAP_DEEP)
     for xy in shell_screws():

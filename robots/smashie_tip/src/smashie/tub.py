@@ -50,7 +50,7 @@ def boss_points():
 def block():
     """The outside: a solid block with the skids and the guard, their roots rounded into the front wall."""
     b = slab(outline(), P.CLEAR_Z, P.TUB_TOP) + feet() + guard()
-    return ease(b, (P.BLEND,), keep=lambda e: e.position_at(0.5).Y < P.FRONT_Y - P.SNUG)
+    return ease(b, (P.BLEND,), pick=lambda e: not (e.position_at(0.5).Y < P.FRONT_Y - P.SNUG))
 
 
 def slot_plan(grow=0.0):
@@ -149,5 +149,5 @@ def top_plate():
     grow = 2 * (P.SNUG + P.RIB)
     frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
     p = p + bd.Pos(P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_FRAME_H) * bd.extrude(frame, P.SW_FRAME_H + P.PLATE_T / 2)
-    p = ease(p, (P.BLEND,), keep=lambda e: _inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
+    p = ease(p, (P.BLEND,), pick=lambda e: not (_inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG))
     return p - rod_z(P.LEAD_HOLE_R, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_X, P.AXIS_Y)

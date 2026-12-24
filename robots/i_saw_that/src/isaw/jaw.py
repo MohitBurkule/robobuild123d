@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import build123d as bd
 
+from robot.cad.rounding import at_mid, soften
+
 from . import params as P
 from .shapes import both, mirrored, slab_x, slot_y, solid, span
-from .soften import soften
 
 VALLEYS = [i for i, p in enumerate(P.JAW_SIDE[:-1]) if i > 0 and P.JAW_SIDE[i - 1][1] > p[1] < P.JAW_SIDE[i + 1][1] and p[0] < P.JAW_SIDE[4][0]]
 
@@ -30,7 +31,7 @@ def _half():
     floor = (z0, z0 + P.JAW_FLOOR_T)
     half = side + span((0, wall_in + e), (0, P.JAW_FRONT_T), (z0, P.POST_Z))
     half = half + span((0, P.JAW_FLOOR_X), (0, P.JAW_FLOOR_Y), floor) + span((0, wall_in + e), (0, P.BLOCK_Y[1]), floor)
-    return soften(solid(half), P.ROOT_R, lambda p: p.Y < P.BLOCK_Y[1] + P.OVER).solids()[0]
+    return soften(solid(half), P.ROOT_R, at_mid(lambda p: p.Y < P.BLOCK_Y[1] + P.OVER), passes=3).solids()[0]
 
 
 def build_jaw():

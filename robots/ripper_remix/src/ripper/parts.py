@@ -1,10 +1,15 @@
 """Ripper Remix manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad import rounding
+from robot.cad.rounding import at_mid
+
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, min_turn=rounding.NOTCH_TURN)
 
 BIG = 300.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -255,7 +260,7 @@ def floor():
     f = plan + both(cradle()) + servo_frame() + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.SW_FENCE)
     f += battery_rails() + fence(0, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE)
     f += box(P.SW_X - P.SW_L / 2, P.SW_X + P.SW_L / 2, P.SW_Y - P.SW_W / 2, P.SW_Y + P.SW_W / 2, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.SW_LIFT)
-    f = soften(f, P.FIL, clear_of_pockets) - switch_window()
+    f = soften(f, P.FIL, at_mid(clear_of_pockets)) - switch_window()
     for x, y, z in servo_screws():
         f -= rod((x, y, z), (-1, 0, 0), P.TAP_D / 2, P.TAP_DEEP)
     for xy in shell_screws() + scoop_screws():
