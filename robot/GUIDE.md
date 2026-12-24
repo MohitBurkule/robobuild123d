@@ -91,6 +91,7 @@ glue, tape, snap, interlock, velcro, none (loose on purpose). The reason must be
 A low front part (front edge under 8 mm tall and within 3 mm of the floor: blade, fork, nose block) must take 300 N at its tip without
 yielding, whatever it is called and however thick it is (`arch.blade_root_stress`). Printed ABS noses usually fail; use aluminium. A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
 a warning on a `reference_copy` with a `source`, else a blocker; TPU parts, folded sheet wedges, printed noses the photo shows (`printed_front`, see `reference_copy`) and parts held without bolts get a warning. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
+A thin sticker (kind `other`, up to 0.15 mm and 0.5 g, one tape or glue connection, nothing else fixed to it) is only a warning anywhere.
 Glue and tape are rejected on wedges, weapons, armour, forks and on HDPE, PP, nylon (unless `mechanical_key`). Bolt impact parts.
 
 ### claims[]
@@ -219,7 +220,8 @@ glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. When 
 fractions 0..1 of the whole photo, then `robot mask --cut`. Draw it round the other object only: `likeness.not_robot` blocks a polygon
 that cuts through the robot. When a wheel sits near the photo's edge or the floor has the robot's colours, name the floor all round
 the robot too, a little way off it. When the photo shows a joint moved, turn it for that photo: `pose` {file: {"flipper": 68}}, an angle inside
-the joint's min..max. A black robot on a black table has no outline to
+the joint's min..max. Clear polycarbonate or PETG parts the photo hardly shows: `see_through` {file: ["fin_l", "fin_r"]} leaves them out of
+the outline (`likeness.see_through`); with them drawn the match must still reach 0.77. A black robot on a black table has no outline to
 read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
