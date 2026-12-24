@@ -4,6 +4,16 @@ The sizes marked (photo) come from a pinhole camera solve on 25 marked points of
 (residual 1 to 2 mm); scale from the 136 mm overall width."""
 import math
 
+from robot.cad.chassis import Gearmotor, Pack, Plan
+
+# ---- bought parts, by catalogue id: the tub follows them
+MOTOR_ID = "n10_2200rpm_6v"
+BATTERY_ID = "lipo_2s_180_turnabot"
+RECEIVER_ID = "c_malenki_nano_antweight_esc_receiver"
+WEAPON_ESC_ID = "c_bbb_antweight_spinner_brushless_esc"
+MOTOR = Gearmotor.of(MOTOR_ID, lying=False)
+BATTERY, RECEIVER, WEAPON_ESC = Pack.of(BATTERY_ID), Pack.of(RECEIVER_ID), Pack.of(WEAPON_ESC_ID, 270)
+
 # ---- pods
 POD_X0, POD_X1 = 14.4, 67.8          # inner and outer side (photo)
 POD_Y = 30.0                         # half depth (photo: 59 deep)
@@ -13,6 +23,7 @@ FLOOR_Z = BELLY_Z + WALL
 LID_Z0 = TOP_Z - LID_T
 CORNER_R, CORNER_R_BIG = 1.5, 6.0    # pod corners; the left pod's rear outer corner is rounder (photo)
 FIT = 0.25                           # per side round bought parts
+FIT_END = 0.1                        # at the ends of a gearmotor
 
 # ---- drive
 WHEEL_R, WHEEL_W = 11.0, 8.0
@@ -20,11 +31,15 @@ FLOOR = -WHEEL_R
 WHEEL_X, WHEEL_Y = 57.0, -14.0       # (photo)
 SLOT_W, SLOT_L, SLOT_R = WHEEL_W + 2.4, 2 * WHEEL_R + 2.6, 1.2
 HUB_R, RIM_R, WEB_T = 4.0, 8.0, 3.0   # wheel: hub, inside of the rim, web
-MOTOR_LEN, MOTOR_W, MOTOR_H = 21.1, 10.0, 12.0
-SHAFT_R, SHAFT_FLAT, BORE_SQUEEZE = 1.5, 1.0, 0.1   # gearmotor shaft: radius, axis to flat; press fit of the hub
+SHAFT_R, SHAFT_FLAT, BORE_SQUEEZE = MOTOR.shaft_r, MOTOR.flat, 0.1   # gearmotor shaft: radius, axis to flat; press fit of the hub
 TREADS, TREAD_W, TREAD_D = 30, 1.1, 0.6             # tyre ribs
-TERMINAL_W, TERMINAL_Z, SHAFT_GAP = 3.0, -3.0, 2.2
-MOTOR_X = WHEEL_X - WHEEL_W / 2 - 2.9 - MOTOR_LEN / 2
+SHAFT_GAP = 2.2                      # half width of the slot for the shaft
+WELL_X = WHEEL_X - SLOT_W / 2        # inner side of the wheel well
+MOTOR_X = WELL_X - WALL - 2 * FIT_END - MOTOR.face
+CHEEK_GAP = 2.4                      # between the cheeks and the wall in front of the motor, both with round feet
+WELL_R = 2.0                         # corner of the well in the slot's corner: more than SLOT_R, so that the slot alone shapes it
+SEAT_W = 8.0                         # the motor stands on this much, between the round feet of its cheeks
+CAN_STOP = (1.2, 3.0)                # stop behind the can: thickness, how far its top is below the terminals' axis
 
 # ---- weapon: stator on the right pod, bell to the left, disc on the bell
 AXIS_Y, AXIS_Z = 8.0, 19.3           # (photo)
@@ -73,9 +88,8 @@ BEAM_Y = -21.5
 # ---- inside the pods
 RIB_TOP = 2.0
 RIB_BACK, RIB_FRONT, RIB_END = (8.0, 28.0), (18.0, 34.0), 6.0     # battery ribs, from the battery's outer end
-WELL_T = 1.2                         # screens between the wheel well and the electronics
-WELL_X, WELL_Y0 = WHEEL_X - SLOT_W / 2, WHEEL_Y + 5.5
 WELL_Y = WHEEL_Y + SLOT_L / 2
+PLAN = Plan(((WELL_X, -POD_Y, 0), (WELL_X, WELL_Y, 0), (POD_X1, WELL_Y, 0), (POD_X1, POD_Y, CORNER_R)))     # both pods without their wheel wells
 DUCT_DROP = 1.5                      # solid over the wire duct at the inner walls
 SW_POCKET = (12.3, 4.15, 4.5)
 
@@ -91,10 +105,11 @@ BOSS_R, BOSS_L = 2.5, 7.5
 BOSS_SKIN = 0.8                      # solid under the pilot hole
 RIB_T = 1.2
 RAIL_L, RAIL_Y, RAIL_T = 18.0, 3.6, 1.6   # lid rails over a gearmotor
-BAT_RAIL_X, BAT_RAIL_L = 14.0, 10.0        # lid rails over the battery
-DOG_R, DOG_IN = 1.1, 0.75             # corner relief of a square pocket: drill radius, centre inside the corner
+BAT_RAIL_IN, BAT_RAIL_L = 4.0, 10.0        # lid rails over the battery
 UPRIGHT = 1.12                       # upright corners a little rounder than floor corners, so three fillets can meet
 SOFT_R = 1.05                        # inside corners of the prints
+
+FOOT_RS = (SOFT_R, 0.95, 0.9, 0.8, 0.6)    # the same in the tub, where a low rib leaves no room
 
 # ---- fork bracket and tines
 TINE_X, TINE_T = (37.4, 45.4), 1.5   # (photo)
@@ -117,17 +132,19 @@ STEP_AT, STEP_L, STEP_D, STEP_R, NOSE_H = 0.72, 0.03, 0.9, 0.6, 1.2          # n
 
 # ---- electronics
 BAT_STOP = 2.7                       # room for the lid rib between the battery and the motor shaft end
-BAT = (36.0, 18.0, 11.0)
+BAT = BATTERY.size
+BAT_RAIL_X = BAT[0] / 2 - BAT_RAIL_IN
 BAT_X, BAT_Y = -(POD_X0 + UPRIGHT_T + BAT_STOP + LOOSE + BAT[0] / 2), 13.9
 BAT_Z = FLOOR_Z + 0.15 + BAT[2] / 2
 RX_X, RX_Y, RX_Z = 36.0, 12.0, FLOOR_Z + 1.35
-WESC_X, WESC_Y, WESC_Z = 58.15, 11.65, FLOOR_Z + 2.15
+WESC_X, WESC_Z = 58.15, FLOOR_Z + 2.15
 SW_X, SW_Y, SW_Z = 30.6, -28.1, 1.0
 
 # boards: on the floor between short stops, two pegs under the lid on each
 STOP_TOP = FLOOR_Z + 2.0
 STOP_L, STOP_T, STOP_GAP, PEG_R, PEG_SPLIT = 7.0, 1.2, 0.15, 1.5, 7.0
-RX_SIZE, WESC_SIZE = (32.0, 19.0, 2.5), (12.0, 23.0, 4.0)
+RX_SIZE, WESC_SIZE = RECEIVER.size, WEAPON_ESC.size
+WESC_Y = WELL_Y + WALL + 0.6 + WESC_SIZE[1] / 2             # clear of the round foot of the wheel well's wall
 
 # ---- battery lead on the right lid (photo)
 LEAD_X, LEAD_Y = 36.0, -25.0

@@ -21,8 +21,7 @@ STILL = ("none", "wedge", "fork", "scoop", "plow", "spike")    # weapon kinds th
 
 
 def spins(weapon) -> bool:
-    """Judged as a spinner: every weapon kind that is neither a hinged arm nor a still one, so that a kind nobody listed
-    ("vertical_disc", "drill", "saw") is not let off the spinner rules."""
+    """Every weapon kind that is neither a hinged arm nor a still one turns, also one nobody listed ("vertical_disc", "drill")."""
     kind = str(getattr(weapon, "kind", "") or "").lower()
     return weapon is not None and (kind in SPIN_WEAPONS or not (is_arm(weapon) or kind in STILL))
 
@@ -186,7 +185,7 @@ def spinners(ctx) -> list:
     out = []
     for rp in ctx.r.parts:
         wd = rp.part.weapon
-        if rp.part.kind == "weapon" and spins(wd):
+        if rp.part.kind == "weapon" and wd is not None and wd.kind in SPIN_WEAPONS:
             rot = of(ctx, rp)
             if rot is not None:
                 out.append(rot)

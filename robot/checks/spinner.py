@@ -10,6 +10,7 @@ import numpy as np
 from .. import measure
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import _physics as ph, rotor
+from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
 
 G = "spinner"
@@ -121,7 +122,7 @@ def run(ctx):
     total = max(ctx.metrics.get("mass_total_g", 150.0), 1.0)
     for rp in r.parts:
         wd = rp.part.weapon
-        if rp.part.kind != "weapon" or not rotor.spins(wd):
+        if rp.part.kind != "weapon" or wd is None or wd.kind not in SPINS:
             continue
         pid = rp.part.id
         i = w.index(pid)

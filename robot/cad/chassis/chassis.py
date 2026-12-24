@@ -88,7 +88,7 @@ class Chassis:
         posts = {f"post at ({p.x:g}, {p.y:g})": self._post_box(p) for p in shell.posts}
         bolted = [m for m in self.motors if isinstance(m, MotorFace)]
         out += [f"{m.name}: `{m.motor.id}` has no screw holes in its face" for m in bolted if not m.motor.mounts]
-        out += [f"{m.name} lacks {m.short:.2f} mm in x to slide out of the wall" for m in bolted if m.short > TOUCH]
+        out += [f"{m.name} lacks {m.short:.2f} mm in x to slide out of the wall" for m in self.motors if m.out and m.short > TOUCH]
         if shell.side:
             out += [f"{name} lies {b.hi[1] - shell.side.open_to:.2f} mm under the roof" for name, b in boxes.items()
                     if b.hi[1] - shell.side.open_to > TOUCH and not any(name.startswith(m.name) for m in self.motors)]

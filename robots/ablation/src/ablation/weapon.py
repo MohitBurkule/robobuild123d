@@ -1,7 +1,7 @@
 """Hammer arm with its gear, servo pinion, hook disc and the printed cup that carries the disc on the motor bell."""
 
 from functools import lru_cache
-from math import atan2, cos, degrees, pi, radians, sin
+from math import atan2, cos, degrees, hypot, pi, radians, sin, sqrt
 
 import build123d as b
 
@@ -72,13 +72,16 @@ def head_plate(foot=0.0):
     tongue = box((x0, x0 + t), (-P.ARM_L, -(P.ARM_L - P.HEAD_REACH) + P.TONGUE_L), (-P.TONGUE_H / 2, P.TONGUE_H / 2))
     s = fuse(rod(P.HEAD_R, (x0, -P.ARM_L, 0), (1, 0, 0), t), tongue)
     corners = [e for e in s.edges().filter_by(b.Axis.X) if abs(e.center().Z) < P.TONGUE_H and e.center().Y < -P.ARM_L + P.HEAD_R]
-    s = _tilt(s.fillet(P.TONGUE_R, corners))
+    s = s.fillet(P.TONGUE_R, corners)
     if foot:
         low, hw = P.HEAD_R + foot, P.FOOT_W / 2
         shape = [(hw, 0), (hw, -low), (-hw - P.FOOT_TOE, -low), (-hw - P.FOOT_TOE, P.FLANGE_LIP - low), (-hw, P.FLANGE_LIP - low), (-hw, 0)]
         shank = yz([(y - P.ARM_L + P.FOOT_Y, z) for y, z in shape], x0, x0 + t)
         inner = [e for e in shank.edges().filter_by(b.Axis.X) if (e.center() - b.Vector(e.center().X, -hw - P.ARM_L + P.FOOT_Y, P.FLANGE_LIP - low)).length < P.SEAM]
-        s = fuse(s, _tilt(shank.fillet(P.TONGUE_R, inner)))
+        s = fuse(s, shank.fillet(P.TONGUE_R, inner))
+        roots = [(y - P.ARM_L, -sqrt(P.HEAD_R ** 2 - y ** 2)) for y in (P.FOOT_Y - hw, P.FOOT_Y + hw)]     # where the shank leaves the round
+        s = s.fillet(P.TONGUE_R / 2, [e for e in s.edges().filter_by(b.Axis.X) if min(hypot(e.center().Y - y, e.center().Z - z) for y, z in roots) < P.SEAM])
+    s = _tilt(s)
     return cut(s, rod(P.LOCK_PIN_R, (0, *P.on_arm(P.LOCK_R)), (1, 0, 0), FAR), rod(P.BASE_BORE_R, (0, *P.WPN[1:]), (1, 0, 0), FAR))
 
 

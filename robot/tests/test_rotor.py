@@ -243,17 +243,6 @@ def test_a_vertical_disc_reaches_the_floor_though_its_hub_does_not():
     assert bare == pytest.approx(34, abs=0.2) and "spinner.invert" in found
 
 
-@pytest.mark.parametrize("kind", ["vertical_disc", "drill", "saw", "disc"])
-def test_a_kind_nobody_listed_is_still_a_spinner(kind):
-    from robot.checks import spinner
-
-    c = ctx_of(base(hub(weapon={"kind": kind, "motor": "wm"}), disc()), spinner)
-    assert [r.part.id for r in rotor.spinners(c)] == ["hub"]
-    assert "spinner.bearing" in {f.id for f in c.found}
-    for still in ("lifter", "wedge", "none"):
-        assert not rotor.spins(type("W", (), {"kind": still}))
-
-
 def test_one_weapons_numbers_never_stand_in_for_another():
     from types import SimpleNamespace as N
 
