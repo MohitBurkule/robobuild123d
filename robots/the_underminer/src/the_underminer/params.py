@@ -72,7 +72,7 @@ INNER_HW, INNER_HL = BODY_HW - WALL, BODY_HL - WALL
 PAD_T, PAD_HW, PAD_RUN = 0.6, 2.6, 2.2             # shallow swell on the side wall that bears on the gearbox face
 MOTOR_X = MotorSeat.x_at_wall(MOT, BODY_HW, WALL + PAD_T, SNUG)       # gearbox face against the side wall
 RIB_RUN = 12.0                                     # cradle ribs reach this far in from the side wall
-BEARER_X = (3.6, 11.0)                             # bearers under the motor: their middles, from the side wall
+BEARER_X = (3.0, 11.0)                             # bearers under the motor: their middles, from the side wall
 MOTOR_STOP_HW = MOT.tab_gap / 2 - POCKET           # stop on the can's end, between the solder tabs
 SHAFT_GAP = 0.3                                    # slot in the wall round the shaft's collar
 WHEEL_IN = BODY_HW + 1.1
@@ -99,7 +99,7 @@ SERVO_Y = SERVO_REAR_Y + SERVO_CASE / 2
 SERVO_OUT_Y = SERVO_Y - SERVO_OUT
 SERVO_Z = LID_Z0 - FIT - SERVO_W / 2
 EAR_X = SERVO_X - SERVO_EAR_Z
-EAR_POST_X = 1.3
+EAR_POST_X = 1.6
 
 PIVOT_Y, PIVOT_Z, PIN_R = -46.0, 19.2, 1.0          # over the deck, so the pin slides out sideways
 EYE_R = 2.8
