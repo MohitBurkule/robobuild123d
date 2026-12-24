@@ -19,5 +19,5 @@ blue = photo only).
 
 The disc has one hook: every photo shows the whole ring and a single hook on it, so `REFERENCE.json` now says `teeth: 1` (was 2).
 
-`spec_aws76.json` is the later build as it starts a match: with its long forks it only fits the 150 mm square with the arm raised 60 degrees.
+`spec_aws76.json` is the later build as it starts a match: with its long forks it only fits the 150 mm square with the arm raised 65 degrees.
 The photo shows the arm down and the disc turned; those angles are `pose` in `REFERENCE.json`, written by the same script.

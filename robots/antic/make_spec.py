@@ -71,7 +71,7 @@ overlaps.append({"a": "hinge_pin", "b": "deck", "max_depth_mm": 0.1, "reason": f
 for s, tag in ((1, "r"), (-1, "l")):
     out, inn = (s, 0.0, 0.0), (-s, 0.0, 0.0)
     made(f"rail_{tag}", "armor", "1 mm titanium side rail; ties the outer axle ends together", None, GREEN, "titanium", "laser")
-    bought(f"motor_{tag}", "motor", "bbb_n10_1000rpm", [s * P.MOTOR_X, P.FRONT_Y, P.AXLE_Z], [0, 0, 90 * (1 - s)], "N10 1000 rpm gearmotor on the front axle", exposed=True,
+    bought(f"motor_{tag}", "motor", P.MOTOR_ID, [s * P.MOTOR_X, P.FRONT_Y, P.AXLE_Z], list(P.MOTOR.spec_rot(s)), "N10 1000 rpm gearmotor on the front axle", exposed=True,
            exposed_reason="the photos show the bare gearbox behind the front wheel")
     connect(f"motor_{tag}", "tub", "interlock", "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and "
             "a finger of the deck stands behind the can", mechanical_key=True)
@@ -121,12 +121,12 @@ insert("insert_ram", (-P.EAR_NUT + P.INSERT_L, py, pz), (-1.0, 0.0, 0.0), "deck"
 screw("bolt_ram", (P.EAR_HEAD, py, pz), (-1.0, 0.0, 0.0), ["deck", "ram"], "insert_ram", 10, P.EAR_HEAD + P.EAR_NUT - P.INSERT_L,
       reason="cross pin of the ram's rear clevis", access_before=["fill_valve", "tub", "plate"])
 connect("ram", "deck", "pin", "M2 cross screw through the rear clevis between two printed ears takes the full push of the ram", clearance_mm=0.1)
-bought("valve", "other", "valve_3way_7mm", [P.VALVE_X, P.VALVE_Y, P.FLOOR + P.VALVE[2] / 2 + P.BED], [0, 0, 0], "3-way air valve", retained="adhesive")
-bought("battery", "battery", "lipo_2s_180", [0.0, P.BAT_Y, P.BAT_Z + P.BAT[2] / 2 + P.BAT_PAD], [0, 0, 0], "2S 180 mAh LiPo", retained="strap", exposed=True,
+bought("valve", "other", P.VALVE_ID, [P.VALVE_X, P.VALVE_Y, P.FLOOR + P.VALVE.size[2] / 2 + P.BED], [0, 0, 0], "3-way air valve", retained="adhesive")
+bought("battery", "battery", P.BATTERY_ID, [0.0, P.BAT_Y, P.BAT_Z + P.BATTERY.size[2] / 2 + P.BAT_PAD], [0, 0, 0], "2S 180 mAh LiPo", retained="strap", exposed=True,
        exposed_reason="the photos show the pack leads and plug in an open deck")
-bought("esc", "esc", "bbb_malenki_nano", [P.ESC_X, P.ESC_Y, P.FLOOR + P.ESC[2] / 2 + P.BED], [0, 0, 0], "Malenki Nano: receiver, two drive outputs, valve output",
+bought("esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.FLOOR + P.ESC.size[2] / 2 + P.BED], [0, 0, 0], "Malenki Nano: receiver, two drive outputs, valve output",
        retained="adhesive")
-bought("switch", "switch", "switch_slide_12x4", [P.SWITCH_X, P.SWITCH_Y, P.FLOOR + P.SWITCH[2] / 2 + P.BED], [180, 0, 90], "slide switch, worked through the belly",
+bought("switch", "switch", P.SWITCH_ID, [P.SWITCH_X, P.SWITCH_Y, P.FLOOR + P.SWITCH.size[2] / 2 + P.BED], [180, 0, 90], "slide switch, worked through the belly",
        tool_free=True, marked=True, off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
 connect("battery", "deck", "velcro", "hook and loop strap round the pack and the tank below it; the ledges and corner posts locate the pack")
 connect("valve", "tub", "glue", "valve body bonded to the floor with silicone inside its printed fence")
@@ -162,4 +162,5 @@ spec = {
 }
 if teardown:
     spec["teardown"] = teardown
-write_spec(HERE, spec)
+if __name__ == "__main__":
+    write_spec(HERE, spec)

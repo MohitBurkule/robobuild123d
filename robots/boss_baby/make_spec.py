@@ -50,7 +50,7 @@ for s, sx, name in (("r", 1, "right"), ("l", -1, "left")):
         screw(f"scr_lid_{s}{i}", "M2", 8, "button", [sx * x, y, P.TOP_Z - P.LID_HEAD_D], [0, 0, -1], [f"lid_{s}"], "chassis", "tapped",
               P.LID_T - P.LID_HEAD_D, SELF_TAP, pilot_d=P.M2_TAP, cbore_d=2 * P.LID_HEAD_R, cbore_depth=P.LID_HEAD_D)
     # drive
-    cots(f"motor_{s}", "motor", "n10_2200rpm_6v", [sx * P.MOTOR_X, P.WHEEL_Y, 0], [0, 0, 0 if sx > 0 else 180], retained="pocket",
+    cots(f"motor_{s}", "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.WHEEL_Y, 0], [0, 0, 0 if sx > 0 else 180], retained="pocket",
          label=f"{name} drive", retained_reason="cradle on four sides, two lid rails hold it down")
     made(f"wheel_{s}", "wheel", "wheel", [sx * P.WHEEL_X, P.WHEEL_Y, 0], material="pla", process="fdm", print_orientation="+x",
          color=P.TYRE, label="22 x 8 mm wheel inside the pod, printed D-bore hub, ribbed silicone tyre")
@@ -76,11 +76,11 @@ for s, sx, name in (("r", 1, "right"), ("l", -1, "left")):
     join(f"motor_{s}", "chassis", "interlock", "gearmotor boxed in by the printed cradle on four sides and by the lid rails on top", mechanical_key=True)
 
 # ------------------------------------------------------------------------------------------------ electronics
-cots("battery", "battery", "lipo_2s_180_turnabot", [P.BAT_X, P.BAT_Y, P.BAT_Z], retained="pocket",
+cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], retained="pocket",
      ports={"jst_rcy": [P.BAT[0] / 2 - 4, -P.BAT[1] / 2 - 2, 2.0]}, label="2S 180 LiPo in the left pod, ribs round it, lid rails on top")
-cots("esc", "esc", "c_malenki_nano_antweight_esc_receiver", [P.RX_X, P.RX_Y, P.RX_Z], retained="pocket",
+cots("esc", "esc", P.RECEIVER_ID, [P.RX_X, P.RX_Y, P.RX_Z], retained="pocket",
      ports={"bat": [-16.0, -4.0, 0.0], "m1": [16.0, 4.0, 0.0], "m2": [-16.0, 4.0, 0.0], "wpn": [16.0, -4.0, 0.0]}, label="receiver and drive ESC, between floor stops, held down by two lid pegs")
-cots("wesc", "esc", "c_bbb_antweight_spinner_brushless_esc", [P.WESC_X, P.WESC_Y, P.WESC_Z], [0, 0, -90], retained="pocket",
+cots("wesc", "esc", P.WEAPON_ESC_ID, [P.WESC_X, P.WESC_Y, P.WESC_Z], [0, 0, -90], retained="pocket",
      ports={"bat": [-11.5, -3.0, 0.0], "motor": [-11.5, 3.0, 0.0], "rx": [11.5, 0.0, 0.0]}, label="weapon ESC, between floor stops, held down by two lid pegs")
 cots("power_switch", "switch", "switch_slide_12x4", [P.SW_X, P.SW_Y, P.SW_Z], label="ON/OFF", marked=True, tool_free=True, retained="adhesive",
      off_dir=[0, -1, 0])
@@ -183,5 +183,6 @@ spec = {
                     "holes": ["upright_r", "weapon", "upright_l"], "note": "red 3 mm REMOVE-BEFORE-FIGHT pin through both uprights and the disc"},
     "reference": [{"image": "reference/boss_baby.aws72.webp", "mask": "reference/boss_baby.aws72_mask.png", "view": "iso", "approximate": True}],
 }
-write_spec(HERE, spec, end="\n")
-print("parts", len(parts), "fasteners", len(fasteners))
+if __name__ == "__main__":
+    write_spec(HERE, spec, end="\n")
+    print("parts", len(parts), "fasteners", len(fasteners))
