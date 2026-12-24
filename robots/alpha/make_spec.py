@@ -43,7 +43,8 @@ lug = P.BAR_X[1] + P.LUG_GAP + P.LUG_T
 rig.insert("ins_bolt", "frame", [-lug + 1.5, *P.BOLT], [0, 90, 0], **MOVES)
 rig.screw("scr_bolt", P.BOLT_L, [lug, *P.BOLT], ["frame", "bar"], "ins_bolt", 2 * lug - 3, [-1, 0, 0])
 join("bar", "frame", "screw", "bolt through both lugs; the saddle on the cross bar takes the turning load", **KEYED)
-rig.lifter_servo("bar", "tub", "lid", near=("frame", "plate"))
+rig.lifter_servo("bar", "tub", "lid", near=("frame", "plate"),
+                 open_why="copy of a real robot: photo aws72 shows the lid's wide slot round the bar open, with leads, plug and electronics in plain view in it")
 
 # ------------------------------------------------------------------------------------------------ drive, electronics
 rig.drive("tub", "lid")

@@ -83,8 +83,9 @@ class Rig:
             self.allow(h, m, 2.0, "D bore on the D shaft: the turning flat passes the round side of the shaft in the sweep")
             self.teardown.append({"parts": [m, h, w], "dir": [0, 0, 1], "reason": "gearmotor lifts out with its wheel on"})
 
-    def lifter_servo(self, lever, tub, lid, near=()):
-        """Servo and horn. `lever` is the part with the slot; `near` other moving parts that the horn passes in the sweep."""
+    def lifter_servo(self, lever, tub, lid, near=(), open_why=None):
+        """Servo and horn. `lever` is the part with the slot; `near` other moving parts that the horn passes in the sweep.
+        `open_why`: what the photo shows, when the original leaves the servo open to view."""
         c = self.core
         x, y, z = c.servo_at
         travel = c.horn_travel
@@ -93,7 +94,8 @@ class Rig:
                   joint=revolute([c.horn_x[0], *c.servo[1:]], axis, high=round(abs(travel), 2)),
                   label="aluminium horn with its drive pin, milled in one piece, on the servo's splined hub")
         self.cots("servo", "servo", c.servo_id, [x, y, z], c.servo_rot, retained="clamp",
-                  retained_reason="both ears stand in printed forks, a rib of the screwed lid keeps the case down")
+                  retained_reason="both ears stand in printed forks, a rib of the screwed lid keeps the case down",
+                  **({"exposed": True, "exposed_reason": open_why} if open_why else {}))
         self.join("horn", "servo", "shaft", "horn plate riveted to the servo's own splined hub, held by its centre screw", fit="press", **KEYED)
         self.join("servo", tub, "interlock", "both ears stand in printed forks that take the reaction", **KEYED)
         self.join("servo", lid, "interlock", "a rib of the lid stands 0.15 mm above the case", **KEYED)
