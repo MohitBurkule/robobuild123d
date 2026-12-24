@@ -153,14 +153,14 @@ def turn(sx, z=over_z, dx=0.0):
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 20, [*turn(1), (P.SW_X - 4.0, P.SW_Y - 1.0, P.LID_Z0 - 1.5)])
 wire("w_sw_wesc", "switch.out", "wesc.bat", "power", 20, [(P.SW_X + 5.0, P.SW_Y + 1.0, P.LID_Z0 - 1.5)])
 wire("w_sw_rx", "switch.out", "rx.bat", "power", 22,
-     [(P.SW_X - 3.0, P.SW_Y - 2.0, P.LID_Z0 - 1.5), *turn(1)[::-1], *turn(-1), (-P.RX_X, P.RX_Y - P.RX_W / 2 + 1.0, over_z), (-P.RX_X - P.RX_L / 2 - 0.8, P.RX_Y - 4.0, P.RX_Z + 3.0)])
+     [(P.SW_X - 3.0, P.SW_Y - 2.0, P.LID_Z0 - 1.5), *turn(1)[::-1], *turn(-1), (-P.RX_X, P.RX_Y - P.RX_W / 2 + 1.0, over_z), (-P.RX_X - P.RX_L / 2 + 1.0, P.RX_Y - 4.0, P.RX_Z + 4.5)])
 wire("w_rx_wesc", "rx.wpn", "wesc.rx", "signal", 28,
      [*turn(-1)[::-1], *turn(1), (P.SW_X, P.SW_Y - 1.0, P.LID_Z0 - 1.0), (P.ESC_X + P.ESC_L / 2 + 2.0, P.ESC_Y, P.ESC_Z + 3.0)])
 wire("w_m_l", "rx.m1", "motor_l.terminals", "motor", 26, [turn(-1)[2]])
 wire("w_m_r", "rx.m2", "motor_r.terminals", "motor", 26,
      [(-P.RX_X - P.RX_L / 2 - 0.8, P.RX_Y + 4.0, P.RX_Z + 3.0), (-P.RX_X, P.RX_Y + 4.0, over_z), *turn(-1)[::-1], *turn(1)[:1]])
 hy, hz = P.PHASE_HOLE
-wire("w_phase", "wesc.motor", "wmotor.phases", "motor", 20, [(P.FLAP_X1 + 1.2, P.FLAP_Y + 1.6, P.ESC_Z), (P.BAT_HX - 1.0, hy, P.ESC_Z), (P.STRIP_X, hy, hz), (P.X0_R - 1.7, hy, hz), (P.X0_R - 1.7, hy + 3.0, hz + 6.0)],
+wire("w_phase", "wesc.motor", "wmotor.phases", "motor", 20, [(P.FLAP_X1 + 1.2, hy - 1.6, hz), (P.BAT_HX - 1.0, hy, hz), (P.STRIP_X, hy, hz), (P.X0_R - 1.7, hy, hz), (P.X0_R - 1.7, hy + 3.0, hz + 6.0)],
      external=True, exposed_reason="the motor stands open between the uprights, as on the real robot; the lead runs down the inner face of the right upright, clear of the blade plane")
 
 spec = {
