@@ -5,8 +5,8 @@ Photo masters come from a camera solve over the three AWS photos (reference/came
 """
 import math
 
-from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, Pack, Servo
 
 # ================================================================================================= MASTERS
 BODY_W = 100.0          # PHOTO scale: outside of the side walls
@@ -26,8 +26,11 @@ HOOK_T = 2.4            # PHOTO: C hook strip thickness
 WHEEL_D = 30.0          # PHOTO: tyre top just under the rail top
 WHEEL_W = 8.0           # PHOTO: tyre width seen in the rear gap
 
-MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
+MOTOR_ID = "bbb_n10_1000rpm"             # a swap by catalogue id: the tub and the spec follow (robot/cad/chassis)
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "bbb_malenki_nano"
+SERVO_ID = "servo_cs07"
+SWITCH_ID = "switch_slide_12x4"
 
 BELLY_Z = 2.25          # ground clearance under the tub floor
 FLOOR_T = 1.4
@@ -69,17 +72,17 @@ NORMAL = (0.0, math.sin(A), math.cos(A))
 INTO_DECK = (0.0, -math.sin(A), -math.cos(A))
 
 # --- bought parts
-MOTOR = catalog.find(MOTOR_ID)
-SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_W, MOTOR_H, MOTOR_BACK = 12.0, 10.0, 11.25      # CAT: gearbox 12 x 10, can back face behind the origin
-MOTOR_TAIL = 13.0                                     # CAT: solder tabs behind the origin
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7          # CAT: body
+MOT, PACK, BOARD, LIFT_SERVO = Gearmotor.of(MOTOR_ID), Pack.of(BATTERY_ID), Pack.of(ESC_ID, 90), Servo.of(SERVO_ID)
+SHAFT_D = 2 * MOT.shaft_r
+MOTOR_W, MOTOR_H, MOTOR_BACK = MOT.width, MOT.height, -MOT.tail      # the can's back face behind the origin
+MOTOR_TAIL = 0.25 - MOT.back                          # solder tabs behind the origin, with their solder
+SERVO_L, SERVO_W, SERVO_H = LIFT_SERVO.body.size
 SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                 # output axis one half width in from the body end
 EAR_PITCH = 13.75                                     # CAT: ear hole from the body centre
-EAR_X0, EAR_X1 = 5.65, 8.15                           # CAT: ear slab along the output axis
-EAR_L = 32.0
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
+EAR_X0, EAR_X1 = LIFT_SERVO.ears[0].lo[2], LIFT_SERVO.ears[0].hi[2]      # ear slab along the output axis
+EAR_L = LIFT_SERVO.ears[1].hi[0] - LIFT_SERVO.ears[0].lo[0]
+BAT_L, BAT_W, BAT_H = PACK.size
+ESC_W, ESC_L, ESC_H = BOARD.size
 SW_L, SW_W, SW_LIFT = 11.8, 3.8, 0.8                  # lifted so the slider ends flush with the belly
 
 M2 = 2.0
@@ -128,7 +131,7 @@ WHEEL_Y = REAR_Y + WHEEL_D / 2 + 1.5
 WHEEL_X = HALF_W - WALL - RUN - WHEEL_W / 2
 WELL_X = WHEEL_X - WHEEL_W / 2 - RUN                  # wheel-well inner wall, outer face
 MOTOR_FACE_X = WELL_X - RIB - POCKET_GAP
-MOTOR_X = MOTOR_FACE_X - SHAFT_ROOT
+MOTOR_X = MOTOR_FACE_X - MOT.face
 WELL_Y1 = WHEEL_Y + WHEEL_D / 2 + RUN
 BODY_REAR_Y = WHEEL_Y - MOTOR_W / 2 - POCKET_GAP - RIB       # outside of the tub's rear wall between the wheel wells
 RAIL_Z = 32.5                                         # PHOTO: flat top of the rail over the wheels
@@ -195,7 +198,8 @@ SCREW_TIP = 0.4         # ... in the thin flipper arms
 BRACKET_H = 6.5         # rear plate screw bracket
 CRADLE_GAP = 0.15
 CRADLE_SADDLE = (3.0, 5.0)      # saddle distance from the motor's back stop, from the well wall
-CRADLE_LOW = 1.5                # end stop stays below the solder tabs
+CRADLE_WALL = 1.0               # the wall in front of the motor ends this far below the shaft
+STOP_T = 2 * RIB                # end stop between the solder tabs: narrow, so it is thick
 SHAFT_CLEAR = 0.85              # passes the 4 mm boss on the gearbox face
 POST_T, POST_T_REAR, POST_W = 5.4, 4.2, 7.0       # servo ear posts
 POST_BORE = POST_W + 1         # right through the post

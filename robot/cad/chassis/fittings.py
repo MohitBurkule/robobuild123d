@@ -51,8 +51,8 @@ def swept_up(body: Box3, top: float, gap=0.0, under=0.0):
 
 @dataclass(frozen=True)
 class Stop:
-    """Post against one end (+1 or -1 along X) of a part, `half` wide each way, `up` high above the part's underside,
-    `off` beside the part's middle."""
+    """Post against one end (+1 or -1 along X, or along Y with `axis` 1) of a part, `half` wide each way, `up` high above
+    the part's underside, `off` beside the part's middle."""
 
     end: int
     half: float
@@ -60,6 +60,7 @@ class Stop:
     up: float
     play: float = 0.0
     off: float = 0.0
+    axis: int = 0
 
     @classmethod
     def behind(cls, motor: Gearmotor, t: float, up: float, play: float) -> Stop:
@@ -69,9 +70,11 @@ class Stop:
         return cls(-1, motor.width / 4, t, motor.height / 2 + up, play, -motor.width / 4)
 
     def block(self, body: Box3, floor: float) -> Box3:
-        face = (body.hi if self.end > 0 else body.lo)[0] + self.end * self.play
-        y = body.center[1] + self.off
-        return span(face, face + self.end * self.t, y - self.half, y + self.half, floor - ROOT, body.lo[2] + self.up)
+        face = body.coord(Face(self.axis, self.end)) + self.end * self.play
+        mid = body.center[1 - self.axis] + self.off
+        along, across = (face, face + self.end * self.t), (mid - self.half, mid + self.half)
+        x, y = (across, along) if self.axis else (along, across)
+        return span(*x, *y, floor - ROOT, body.lo[2] + self.up)
 
 
 class Bay:
@@ -113,15 +116,17 @@ class Cradle(Bay):
 @dataclass(frozen=True)
 class Rails(Bay):
     """Four low walls round a part that lies on the floor, open at the corners for its leads.
-    `share`: how much of each side has a wall. With `lap` the walls stand round the corners instead, that far along each side."""
+    `share`: how much of each side has a wall, or (of the sides across X, of those across Y); `skip` = faces without one, such as
+    "+x". With `lap` the walls stand round the corners instead, that far along each side."""
 
     name: str
     body: Box3
     t: float
     up: float
     gap: float = 0.0
-    share: float = 0.5
+    share: float | tuple = 0.5
     lap: float = 0.0
+    skip: tuple = ()
 
     def blocks(self, floor: float) -> list[Box3]:
         (x, y, _), (sx, sy, _) = self.body.center, self.body.size
@@ -130,9 +135,34 @@ class Rails(Bay):
             z, ends = (floor - ROOT, floor + self.up), [(i, j) for i in (-1, 1) for j in (-1, 1)]
             out = [span(x + i * hx, x + i * (hx + self.t), y + j * (hy - self.lap), y + j * (hy + self.t), *z) for i, j in ends]
             return out + [span(x + i * (hx - self.lap), x + i * (hx + self.t), y + j * hy, y + j * (hy + self.t), *z) for i, j in ends]
-        z, lx, ly = (floor - ROOT, floor + self.up), hx * self.share, hy * self.share
-        out = [span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)]
-        return out + [span(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)]
+        kx, ky = self.share if isinstance(self.share, tuple) else (self.share, self.share)
+        z, lx, ly = (floor - ROOT, floor + self.up), hx * ky, hy * kx
+        out = {Face(0, s): span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)}
+        out |= {Face(1, s): span(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)}
+        return [b for face, b in out.items() if face.name not in self.skip]
+
+
+@dataclass(frozen=True)
+class Strap(Bay):
+    """A part that lies on the floor under a cable tie along X, which goes through two slots in the floor. `half` is half
+    the tie's width, `t` its thickness with play, `out` how far beside the part it goes down; `at` moves it along Y."""
+
+    name: str
+    body: Box3
+    half: float
+    t: float
+    out: float
+    gap: float = 0.0
+    stops: tuple = ()
+    at: float = 0.0
+
+    def blocks(self, floor: float) -> list[Box3]:
+        return [s.block(self.body, floor) for s in self.stops]
+
+    def cuts(self, bottom: float, floor: float) -> list:
+        y, (x0, _, _), (x1, _, _) = self.body.center[1] + self.at, self.body.lo, self.body.hi
+        return [box(x, x + s * self.t, y - self.half, y + self.half, bottom - OPEN, floor + OPEN)
+                for s, x in ((-1, x0 - self.out), (1, x1 + self.out))]
 
 
 @dataclass(frozen=True)
@@ -180,22 +210,14 @@ class ServoSeat(Bay):
 
 
 @dataclass(frozen=True)
-class MotorSeat:
-    """Right-hand gearmotor across the robot: saddles up to its axis, and a slot in the side wall, so motor and shaft drop in."""
+class Placed:
+    """Right-hand gearmotor across the robot, its shaft towards the side wall."""
 
     name: str
     motor: Gearmotor
     x: float                # the motor's own origin
     y: float
     z: float                # shaft axis
-    ribs: tuple             # (x0, x1) of each saddle
-    cheek: float
-    gap: float              # printed pocket clearance, sideways
-    slip: float = 0.0       # and underneath and at the ends
-    stop: Stop | None = None
-    slot_gap: float | None = None   # round the shaft's collar; default `gap`
-    grip: float | None = None       # height of the cheeks above the underside; default up to the shaft axis
-    under: float | None = None      # clearance underneath; default `slip`
 
     @staticmethod
     def x_at_wall(motor: Gearmotor, outside: float, skin: float, slip: float) -> float:
@@ -216,6 +238,22 @@ class MotorSeat:
         """Body and solder tabs."""
         return self._box(self.motor.back, self.motor.face)
 
+
+@dataclass(frozen=True)
+class MotorSeat(Placed):
+    """Saddles up to the motor's axis, and a slot in the side wall, so motor and shaft drop in."""
+
+    ribs: tuple             # (x0, x1) of each saddle
+    cheek: float
+    gap: float              # printed pocket clearance, sideways
+    slip: float = 0.0       # and underneath and at the ends
+    stop: Stop | None = None
+    slot_gap: float | None = None   # round the shaft's collar; default `gap`
+    grip: float | None = None       # height of the cheeks above the underside; default up to the shaft axis
+    under: float | None = None      # clearance underneath; default `slip`
+    way: float | None = None        # room round the motor on its way out; default `gap` and `slip`. 0 for a tub whose
+                                    # inside corners are rounded into that clearance
+
     @property
     def slot_half(self) -> float:
         return self.motor.collar_r + (self.gap if self.slot_gap is None else self.slot_gap)
@@ -233,13 +271,43 @@ class MotorSeat:
     def cuts(self, outside: float, top: float) -> list:
         """The way out for the motor and, through the wall, for its shaft."""
         m, h = self.motor, self.slot_half
+        gap, slip, under = (self.gap, self.slip, self._under) if self.way is None else (self.way,) * 3
         (x0, y0, z0), (x1, y1, _) = self.body.lo, self.body.hi
         inner, outer = x1 - self.slip, outside + OPEN
-        out = [box(x0 - self.slip, x1 + self.slip, y0 - self.gap, y1 + self.gap, z0 - self._under, top)]
+        out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - under, top)]
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
-            tabs = box(self.room.lo[0] - self.slip, x0, self.y + m.tab_gap / 2 - self.gap, y1 + self.gap, z0 - self._under, top)
+            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
         return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
+
+
+@dataclass(frozen=True)
+class MotorFace(Placed):
+    """Gearmotor bolted to the inside of the side wall by the taps in its gearbox face. It slides in from the middle of the
+    robot, so the wall has holes and no slot. `hole` is the screws' clearance diameter, `sink` the diameter and depth of
+    their 90 degree countersink on the outside."""
+
+    gap: float              # round the shaft's collar
+    hole: float
+    sink: tuple
+    out: float = 0.0        # how far it slides inwards before it can lift out
+
+    @property
+    def short(self) -> float:
+        """How much further apart the left and the right motor have to be, so that one can slide past its place."""
+        return self.out - 2 * self.room.lo[0]
+
+    def blocks(self, floor: float) -> list[Box3]:
+        return []
+
+    def cuts(self, outside: float, top: float) -> list:
+        inner, outer, (d, deep) = self.body.hi[0] - OPEN, outside + OPEN, self.sink
+        out = [rod_x(self.motor.collar_r + self.gap, inner, outer, self.y, self.z)]
+        for dy, dz in self.motor.mounts:
+            seat = bd.Plane(origin=(outside, self.y + dy, self.z + dz), z_dir=(-1, 0, 0))
+            out.append(rod_x(self.hole / 2, inner, outer, self.y + dy, self.z + dz))
+            out.append(seat * bd.Cone(d / 2, d / 2 - deep, deep, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+        return out
 
 
 @dataclass(frozen=True)
