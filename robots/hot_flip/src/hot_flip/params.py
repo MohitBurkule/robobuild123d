@@ -3,11 +3,20 @@
 PHOTO values come from the AWS 71 photo: camera and corner points solved together in one least squares (robot mirrored about X = 0),
 corners within 3 px of 1875, scaled to 97 mm overall width. In plan the body is a narrow lip as wide as the panel, then flares to
 twice that width at the wheels. Each side has an upright plate, a front facet and a roof facet; the shell carries them all down to the belly.
-The flipper is one bent panel, top and slope, that hinges at the rear of the top. The works come from robot/cad/servo_lifter.py.
+The flipper is one bent panel, top and slope, that hinges at the rear of the top. Tub and lid come from robot/cad/chassis, wheels, horn
+and slotted lever from robot/cad/servo_lifter.py. Swap a bought part by its catalogue id: tub, lid and spec follow.
 """
 import math
 
-from robot.cad.servo_lifter import Core
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
+from robot.cad.chassis.fittings import ROOT
+from robot.cad.servo_lifter import TOUCH, Core
+
+# ------------------------------------------------------------------------------------------------ bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+SERVO = "servo_cs07"
+BATTERY = "lipo_2s_180"
+ESC = "bbb_malenki_nano"
 
 # ------------------------------------------------------------------------------------------------ masters
 LIP_Y, LIP_Z = 71.0, 0.4          # lip ahead of the axle
@@ -44,7 +53,8 @@ SEAT_L = 9.0                      # the dowel reaches this far into the knuckle
 LID_Z = 19.0
 CORE = Core(half_w=HALF_W - SHELL_T + 1.5, rear_y=FOOT_Y + 0.85, lid_z=LID_Z, servo=(5.0, 34.2, 10.0), battery=(-17.2, 24.0), esc=(-12.0, 4.6, LID_Z + 1.3), hinge=HINGE,
             shaft_front=True, horn_r=18.0, horn_rest=180.0, lift=24.0, wheel_d=24.0, wheel_w=7.0, esc_across=True, from_below=True,
-            screws=((35.0, 17.6), (-35.0, 17.6), (31.0, -11.3), (-31.0, -11.3)))
+            screws=((35.0, 17.6), (-35.0, 17.6), (31.0, -11.3), (-31.0, -11.3)),
+            motor_id=MOTOR, servo_id=SERVO, battery_id=BATTERY, esc_id=ESC)
 LID_TOP = LID_Z + CORE.lid_t
 FIT, RUN, WALL, BLEND = CORE.fit, CORE.run, CORE.wall, CORE.blend
 UNDER_GAP = 0.5
@@ -59,6 +69,19 @@ NOSE = 1.0                        # the lip's blunt edge
 TOE_Z = CORE.deck + 1.6           # flat top of the front wall
 TOE_Y = slope_y(TOE_Z, UNDER_V)
 TUB_HW, TOE_HW = CORE.well_x1, PANEL_HW
+PACK_TURN = 90                    # the pack's long side runs along Y
+MOT, PACK, LIFT_SERVO = Gearmotor.of(MOTOR), Pack.of(BATTERY, PACK_TURN), Servo.of(SERVO, CORE.servo_rot)
+MOTOR_SLIP = 2 * TOUCH            # gearbox to the wall
+MOTOR_X = MotorSeat.x_at_wall(MOT, TUB_HW, WALL, MOTOR_SLIP)
+SADDLE_T, SADDLE_IN = 1.6, 5.0    # each of the two saddles under a motor: thickness, and how far its far side lies from wall or motor's middle
+CHEEK_UP = 2.0                    # the saddles' cheeks and the stop behind the motor reach this far over the shaft
+SHAFT_ROOM = 2.4                  # radius of the opening round the shaft's collar
+REAR_POST_Y = CORE.screws[2][1]
+POST_R = CORE.boss_r, ROOT - REAR_POST_Y - MOT.width / 2 - CORE.snug - WALL     # half width of the screw posts: front; rear, just into the saddles
+POST_GAP = 3.0                    # a post this near to a wall runs into it
+STOP_L, STOP_UP = 6.0, 3.0        # printed stops round the pack: length at its ends (twice that along its sides), height over its underside
+BAR_T = 1.6                       # bars under the pack's foam
+HOLD_L = 6.0                      # length of the lid's ribs over servo and pack
 LID_FRONT = slope_y(LID_TOP, UNDER_V) - 0.6
 SLOT_X = (CORE.horn_x[0] - 1.0, LEVER_X[1] + 1.0)
 SLOT_Y = -2.5, CORE.servo[1] - CORE.horn_r - 1.3      # the lever's part of the slot, from where the horn joins it; no wire fits beside the lever
