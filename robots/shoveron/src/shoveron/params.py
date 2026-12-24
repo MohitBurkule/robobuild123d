@@ -61,7 +61,7 @@ POD_OUTER = ((43.0, -1.2), (47.8, -6.0), (49.0, -13.0), (49.0, -24.0), (46.4, -3
              (37.6, -50.0), (43.0, -59.0), (47.6, -68.0), (48.8, -78.0), (48.8, -89.0))
 # param: end
 HOLE_D = 7.8                    # PHOTO: round holes in the front shell
-HOLE2_AT, HOLE2_DEG = (46.8, -7.2, 7.0), 45.0     # PHOTO: second hole, points out between front and side
+HOLE2_AT, HOLE2_DEG = (46.4, -6.8, 7.3), 45.0     # PHOTO: second hole, points out between front and side
 
 # --- forks: 2.5 mm aluminium plates on edge
 FORK_X = 27.1          # PHOTO
@@ -224,7 +224,7 @@ M2_TAP = 1.6
 SHALLOW = 38.0                                  # RULE: corners turning less than 45 degrees need no fillet
 R_UP, R_FLOOR = 1.25, 1.1                       # RULE: loaded printed inside corners r >= 1
 EAR_BOSS_L = 5.6                                # thread length for the servo's ear screws
-WAIST_ROOM_R = 5.2                              # round notch in the guard for the waist foot
+WAIST_ROOM = 0.8                                # room in the guard round the waist foot
 CSK_D = 4.4                                     # flush countersunk heads in the 2 mm feet
 PIN_ACCESS_R = PIN_HEAD_D / 2 + 0.3             # holes in line with the pivot: pin and horn screw go in through them
 COWL_Y, COWL_TOP = -86.9, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
@@ -232,7 +232,8 @@ FORK_SCREW_L = 16.0
 POD_RIM_R = 3.0                                 # PHOTO: soft top edge of the front shell
 BOSS_TIP_H = 4.2                                # cone over the waist boss, prints without support
 FORK_TIP_H = 0.8                                # PHOTO
-HOLE2_R = 3.5
+HOLE2_R = 3.2
+HOLE2_FLAT = -0.3                               # flat round that hole, along its axis from HOLE2_AT, so its mouth has no thin edge
 HOLE2_DEPTH = 4.0
 FRONT_TYRE_T, REAR_TYRE_T, TYRE_EDGE_R = 2.8, 3.5, 1.0
 HUB_R = 3.6

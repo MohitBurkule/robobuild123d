@@ -412,13 +412,6 @@ def _plan(edge, x_in, y0, y1):
     return bd.make_face([edge, *bd.Polyline(*corners).edges()])
 
 
-def round_rim(p, at, r):
-    """Hole mouth on a curved skin, its feather edge rounded off."""
-    mouth = [e for e in p.edges() if e.geom_type != bd.GeomType.CIRCLE and e.geom_type != bd.GeomType.LINE
-             and math.dist(tuple(e.position_at(0.5)), at) < 1.6 * r and math.dist(tuple(e.position_at(0)), at) < 1.6 * r]
-    return fillet(p, mouth, P.RIM_R) or p
-
-
 def pod():
     """+X pod: fork block, front wheel shell and the side guard round the rear wheel, one print."""
     z0 = P.BELLY_Z
@@ -436,7 +429,7 @@ def pod():
     (xa, ya), (xb, yb) = next((a, b) for a, b in zip(inner_pts, inner_pts[1:]) if a[0] >= P.SHELL_X > b[0])
     room_y = ya + (yb - ya) * (xa - P.SHELL_X) / (xa - xb)
     shell -= room & box(-BIG, BIG, -BIG, room_y, -BIG, BIG)
-    shell -= box(0, P.SHELL_X, room_y - EPS, P.BLOCK_REAR_Y, 0, BIG)
+    shell -= box(0, P.SHELL_X, room_y, P.BLOCK_REAR_Y, 0, BIG)
     p = shell + box(P.BLOCK_X[0], P.POD_OUTER[0][0] + EPS, P.BLOCK_REAR_Y, 0, 0, BIG)
     p &= yz([(0, z0), *P.POD_TOP_LINE, (P.POD_TOP_LINE[-1][0], z0)], 0, BIG)
     p &= below((0, 0, z0), (0, 1, P.BLOCK_LEAN))
@@ -447,10 +440,18 @@ def pod():
     wx, wy = P.WAIST_SCREW
     top = P.TONGUE_TOP + P.WAIST_BOSS_H
     boss = rod_z(P.POST_R, P.TONGUE_TOP, top, wx, wy) + bd.Pos(wx, wy, top) * bd.Cone(P.POST_R, P.POST_R / 4, P.BOSS_TIP_H, align=(C, C, LO))
-    p = p - rod_z(P.WAIST_ROOM_R, 0, P.TONGUE_TOP, wx, wy) + boss
+    r = P.POST_R + P.WAIST_ROOM
+    p = p - box(0, BIG, wy - r, wy + r, 0, P.TONGUE_TOP) + boss
     fx0, fx1 = P.BLOCK_FOOT_X
-    p -= box(P.FORK_X, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.BLOCK_FOOT_Y1 + P.FIT, 0, P.TONGUE_TOP)
+    p = soft(p)
+    front = P.BLOCK_FOOT_Y1 + P.FIT
+    foot = box(P.FORK_X, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, front, 0, P.TONGUE_TOP)
+    corner = [e for e in foot.edges() if e.center().X > P.SHELL_X - EPS and e.center().Z > EPS and e.center().Y > P.CHASSIS_FRONT_Y - P.WALL + EPS]
+    p -= foot.fillet(P.R_UP, corner)
     p -= box(0, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.FOOT_ROOT_Y + P.CORNER_GAP, 0, P.TONGUE_TOP)
+    a = math.radians(P.HOLE2_DEG)
+    out = (math.cos(a), math.sin(a), 0)
+    p -= bd.Plane(origin=P.HOLE2_AT, z_dir=out) * bd.Pos(0, 0, P.HOLE2_FLAT) * bd.Box(BIG, BIG, BIG, align=(C, C, LO)) & box(-BIG, BIG, -BIG, BIG, P.TONGUE_TOP, BIG)
     p = soft(p)
     t = P.FORK_T / 2 + P.PRESS
     p -= box(P.FORK_X - t, P.FORK_X + t, P.FORK_REAR_Y, EPS, 0, P.FORK_TOP[1] + 2 * P.PRESS)
@@ -460,9 +461,7 @@ def pod():
     p -= insert_bore(*P.BLOCK_SCREW, P.TONGUE_TOP, True, P.M2_CLEAR / 2) + insert_bore(*P.WAIST_SCREW, P.TONGUE_TOP, True, P.M2_CLEAR / 2)
     ay, az = P.FRONT_AXLE_Y, P.FRONT_AXLE_Z
     p -= rod_x(P.M2_CLEAR / 2, P.SHELL_X - EPS, BIG, ay, az) + bd.Pos(P.AXLE_HEAD_X, ay, az) * bd.Rot(0, 90, 0) * counterbore(P.HOLE_D / 2, BIG)
-    a = math.radians(P.HOLE2_DEG)
-    q = p - bd.Plane(origin=P.HOLE2_AT, z_dir=(math.cos(a), math.sin(a), 0)) * bd.Pos(0, 0, -P.HOLE2_DEPTH) * counterbore(P.HOLE2_R, BIG)
-    return round_rim(one(q), P.HOLE2_AT, P.HOLE2_R)
+    return one(p - bd.Plane(origin=P.HOLE2_AT, z_dir=out) * bd.Pos(0, 0, -P.HOLE2_DEPTH) * counterbore(P.HOLE2_R, BIG))
 
 
 def fork():
