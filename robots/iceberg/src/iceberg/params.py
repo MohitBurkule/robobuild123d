@@ -4,6 +4,17 @@ Sizes marked (photo) come from the camera solve in reference/cameras.json, the r
 
 from math import cos, pi, sin
 
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# --- bought parts by catalogue id: swap one here and the frame and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_350"
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
+SWITCH = "switch_slide_12x4"
+MOT = Gearmotor.of(MOTOR)
+BATT, RX, ESC, SWITCH_BODY = Pack.of(BATTERY, 180), Pack.of(RECEIVER), Pack.of(WEAPON_ESC, 90), Pack.of(SWITCH)
+
 EASE, FIT, PLAY = 0.1, 0.2, 0.3          # snug print fit, sliding fit, loose fit
 WALL, RIB = 1.6, 1.4
 CORNER_R = 1.05                          # inside corners of every print
@@ -29,7 +40,7 @@ PLATE_T = 1.0
 FLOOR_Z0, DECK_Z = 2.15, 16.5            # outside faces of the plates (photo: deck about 15); screw heads clear the arena by 1 mm
 FRAME_Z0, FRAME_Z1 = FLOOR_Z0 + PLATE_T, DECK_Z - PLATE_T
 SIDE_X = 34.6                            # outside of the frame wall
-MOTOR_HW, MOTOR_HH = 6.0, 5.0            # half width and height of the N10 gearbox
+MOTOR_HW, MOTOR_HH = MOT.width / 2, MOT.height / 2
 REAR_Y0 = REAR_Y - MOTOR_HW - CORNER_GAP - WALL
 CENTRE_Y1 = 0.35                         # frame front between the pods, clear of the disc
 CORNER_Y1 = 7.0                          # frame front beside the disc
@@ -41,32 +52,30 @@ WING_X = 46.6                            # plate wing between the wheels (photo)
 WING_Y = (-16.6, PLATE_Y1)
 PLATE_R = 1.1
 
-# --- gearmotors (N10, 1000 rpm)
-MOTOR_NOSE, MOTOR_TAIL, SHAFT_END = 11.25, 11.25, 20.25
-MOTOR_X = SIDE_X - WALL - CORNER_GAP - MOTOR_NOSE
-BOSS_SLOT_HW = 2.3
+# --- gearmotors
+MOTOR_X = MotorSeat.x_at_wall(MOT, SIDE_X, WALL, CORNER_GAP)
+MOTOR_UNDER = (FIT + PLAY) / 2           # gearbox to the pads under it
 TAG_Y = 4.2                              # the solder tags on the motor's tail end inside this
 
 POST_R, SIDE_POST_R = 2.1, 1.7           # printed posts the plate screws bite into
 
 # --- electronics: pack and receiver come in from below, ESC and switch hang under the deck
 MOTOR_RIB_Y = (REAR_Y + MOTOR_HW + CORNER_GAP, REAR_Y + MOTOR_HW + CORNER_GAP + RIB)
-BATT_L, BATT_W, BATT_H = 36.0, 17.0, 11.0
+BATT_L, BATT_W, BATT_H = BATT.size
 SIDE_POST_X = 32.0                       # (photo) the corner posts end the bays
 BATT_AT = (WALL + CORNER_GAP + BATT_L / 2 - SIDE_X, CENTRE_Y1 - WALL - CORNER_GAP - BATT_W / 2, FRAME_Z0 + EASE + BATT_H / 2)
 BATT_X1 = BATT_AT[0] + BATT_L / 2 + CORNER_GAP      # rib at the end of the pack
-RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
+RX_L, RX_W, RX_H = RX.size
 RX_AT = (18.9, CENTRE_Y1 - WALL - CORNER_GAP - RX_W / 2, FRAME_Z0 + EASE + RX_H / 2)
-ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
+ESC_H = ESC.size[2]
 ESC_AT = (25.5, -7.7, FRAME_Z1 - EASE - ESC_H / 2)
-SWITCH_L, SWITCH_W, SWITCH_H = 11.8, 3.8, 4.0
+SWITCH_L, SWITCH_W, SWITCH_H = SWITCH_BODY.size
 SWITCH_AT = (0.0, -28.0, FRAME_Z1 - EASE - SWITCH_H / 2)
 SWITCH_SLOT = (-4.9, 6.6, 4.8)           # deck window over the lever: x ends and width; the deck laps over the switch's left end
 TAB_L = 3.0                              # tabs that hold the pack down
 STOP_W = 3.0
-TAIL_STOP = MOTOR_X - MOTOR_TAIL - CORNER_GAP
+TAIL_STOP = MOTOR_X + MOT.tail - CORNER_GAP
 BEAM = (-18.0, 12.5, 10.3)               # x ends and underside of the cross beam behind the pack; every wire passes below it
-PACK_POST_X = -27.0                      # outer rear stop of the pack
 END_T, BED_W = 1.2, 4.6                  # switch trough: end walls, and the bed between the solder pins
 LEAD_HOLE_AT, LEAD_HOLE_R = (17.0, 3.6), 2.6   # phase leads leave through the deck behind the right upright
 

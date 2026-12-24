@@ -347,6 +347,19 @@ def test_finish_rounds_before_the_cuts():
     assert seen[0] > plain.volume == near(c.tub().volume)
 
 
+def test_a_frame_open_below_with_stops_beside_the_solder_tabs():
+    low, tabs, m = 4.0, 4.2, Gearmotor.of(TABBED)
+    plan = Plan.rect(HALF, REAR, FRONT)
+    x = MotorSeat.x_at_wall(m, HALF, WALL, 0.3)
+    seats = tuple(MotorSeat("m", m, x, 0, WHEEL_R, ((x, x + 2),), 1.2, 0.3, 0.3, way=0.0, tab_half=t) for t in (tabs, None))
+    frames = [Chassis(Shell(plan, WALL, low, low - 1, SEAM), Lid(plan, SEAM, SEAM + 1), (s,)) for s in seats]
+    stop = bd.Pos(x + m.tail - 1, 0, (low + SEAM) / 2) * bd.Box(1, m.width, SEAM - low)
+    beams = [bd.Pos(0, s * (m.width / 2 + 1), low + 1) * bd.Box(2 * HALF - WALL, 2, 2) for s in (-1, 1)]
+    kept, cut = (f.tub([stop, *beams]) for f in frames)
+    assert (stop & kept).volume > (stop & cut).volume
+    assert not kept.is_inside((0, 0, low + 0.1)) and kept.is_inside((HALF - WALL / 2, 0, low + 0.1))
+
+
 def test_way_of_zero_cuts_only_the_motor():
     m = Gearmotor.of(TABBED)
     full, bare = (MotorSeat("m", m, 0, 0, WHEEL_R, (), 1.2, 0.4, 0.2, way=w).cuts(HALF, SEAM)[0].bounding_box().size for w in (None, 0.0))

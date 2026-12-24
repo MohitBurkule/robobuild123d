@@ -121,7 +121,7 @@ class Rails(Bay):
     """Four low walls round a part that lies on the floor, open at the corners for its leads.
     `share`: how much of each side has a wall, or (of the sides across X, of those across Y); `skip` = faces without one, such as
     "+x". With `lap` the walls stand round the corners instead, that far along each side. `lifts` False: the part goes in from
-    beside, under a sloped roof, so nothing over it is cut away."""
+    beside, under a sloped roof, or from below, so nothing over it is cut away."""
 
     name: str
     body: Box3
@@ -262,6 +262,8 @@ class MotorSeat(Placed):
     way: float | None = None        # room round the motor on its way out; default `gap` and `slip`. 0 for a tub whose
                                     # inside corners are rounded into that clearance
     walls: tuple | None = None      # (x0, x1) of one long cheek on each side instead of one at every saddle
+    tab_half: float | None = None   # the solder tabs' way out ends this far from the shaft axis, so that the robot's own
+                                    # stops may stand outside them; default the full width of the motor
 
     @property
     def slot_half(self) -> float:
@@ -285,7 +287,8 @@ class MotorSeat(Placed):
         inner, outer = x1 - self.slip, outside + OPEN
         out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - under, top)]
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
-            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, z0 - under, top)
+            inside, beside = self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap if self.tab_half is None else self.y + self.tab_half
+            tabs = box(self.room.lo[0] - slip, x0, inside, beside, z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
         return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
 
