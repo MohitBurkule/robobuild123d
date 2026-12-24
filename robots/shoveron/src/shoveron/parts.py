@@ -337,11 +337,11 @@ def _corbel(x0, y0, y1, top, lip=P.INSERT_L + 2.4):
     return block & under_rim()
 
 
-def _tray(size, y, h, past=-3.0):
+def _tray(size, y, h, past):
     """Low rib frame round a flat part on the floor, open at its corners; the side ribs end `past` the part's ends."""
-    lx, ly = size[0] / 2 + 0.3, size[1] / 2 + 0.3
+    lx, ly = size[0] / 2 + 2 * P.FIT, size[1] / 2 + 2 * P.FIT
     t, z0, z1 = P.TRAY_T, P.FLOOR_Z - P.FLOOR_T / 2, P.FLOOR_Z + h
-    gap = 3.0
+    gap = P.TRAY_GAP
     a = box(lx, lx + t, y - ly - past, y + ly + past, z0, z1)
     b = box(-lx + 2 * gap, lx - 2 * gap, ly, ly + t, z0, z1)
     return both(a) + bd.Pos(0, y, 0) * (b + bd.mirror(b, bd.Plane.XZ))
@@ -399,7 +399,7 @@ def chassis():
     sw_y, sw_z = P.SWITCH_YZ
     sl, sh = (v / 2 + P.SLEEVE_T for v in P.SWITCH_SIZE[:2])
     p += _corbel(P.IN_X - P.WALL, sw_y - sl, sw_y + sl, sw_z + sh, 2 * sh)
-    p += _tray(P.BATTERY_SIZE, P.BATTERY_Y, P.TRAY_H, EPS) + _tray(P.ESC_SIZE, P.ESC_Y, P.TRAY_H)
+    p += _tray(P.BATTERY_SIZE, P.BATTERY_Y, P.TRAY_H, EPS) + _tray(P.ESC_SIZE, P.ESC_Y, P.TRAY_H, -P.TRAY_GAP)
     shaft_r = P.SHAFT_D / 2 + P.SHAFT_ROOM
     slot = box(P.IN_X - P.MOTOR_GAP, P.HALF_W + EPS, P.REAR_AXLE_Y - shaft_r, P.REAR_AXLE_Y + shaft_r, P.REAR_AXLE_Z - shaft_r, P.REAR_H + EPS)
     slot = slot.fillet(shaft_r - P.PRESS, slot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])

@@ -215,6 +215,7 @@ BATTERY_Y = -37.0
 ESC_SIZE = (23.0, 16.0, 5.0)
 ESC_Y = -68.0
 PAD = 0.3                                       # foam tape
+TRAY_GAP = 3.0                                  # open corner of a tray, room for its rounded feet
 TRAY_T, TRAY_H = 1.4, 4.0
 
 # --- power switch, in the right side wall
