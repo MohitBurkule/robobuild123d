@@ -148,6 +148,8 @@ def aws72(base):
             prm["swing_deg"] = P.AWS72_SWING
         if prm.get("part") == "baseplate":
             prm["nose"] = True
+        if p["id"] in ("wheel_l", "wheel_r"):
+            p["color"] = BLACK         # ribbed black tyres in this photo, grey ones in aws76
         if p["id"] == "arms":
             p["joint"]["max"] -= P.AWS72_SWING
         if p["id"] == "pinion":

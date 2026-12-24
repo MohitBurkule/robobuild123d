@@ -559,7 +559,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    32.6,
+    33.2,
     28.5,
     17.4
    ],
@@ -575,7 +575,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    14.0,
+    15.6,
     28.5,
     17.4
    ],
@@ -860,7 +860,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -32.6,
+    -33.2,
     28.5,
     17.4
    ],
@@ -876,7 +876,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -14.0,
+    -15.6,
     28.5,
     17.4
    ],
@@ -941,7 +941,7 @@
     ],
     "min": -180,
     "max": 180,
-    "default": 0.0
+    "default": 0
    },
    "rotates_with": "disc",
    "exposed": true,
@@ -993,11 +993,11 @@
    "parent": "arm"
   },
   {
-   "id": "nut_head0",
-   "kind": "nut",
-   "catalog": "nut_m2",
+   "id": "ins_head0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
    "at": [
-    5.1,
+    0.8,
     -18.0863,
     29.714
    ],
@@ -1006,14 +1006,15 @@
     90,
     0
    ],
-   "parent": "arm"
+   "parent": "arm",
+   "retained": "press_fit"
   },
   {
-   "id": "nut_head1",
-   "kind": "nut",
-   "catalog": "nut_m2",
+   "id": "ins_head1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
    "at": [
-    5.1,
+    0.8,
     -12.4904,
     29.499
    ],
@@ -1022,7 +1023,8 @@
     90,
     0
    ],
-   "parent": "arm"
+   "parent": "arm",
+   "retained": "press_fit"
   },
   {
    "id": "nut_pivot",
@@ -1524,7 +1526,7 @@
    "id": "s_wedge_r0",
    "designation": "M2x6",
    "at": [
-    32.6,
+    33.2,
     32.55,
     17.4
    ],
@@ -1562,7 +1564,7 @@
    "id": "s_wedge_r1",
    "designation": "M2x6",
    "at": [
-    14.0,
+    15.6,
     32.55,
     17.4
    ],
@@ -1715,7 +1717,7 @@
    "id": "s_wedge_l0",
    "designation": "M2x6",
    "at": [
-    -32.6,
+    -33.2,
     32.55,
     17.4
    ],
@@ -1753,7 +1755,7 @@
    "id": "s_wedge_l1",
    "designation": "M2x6",
    "at": [
-    -14.0,
+    -15.6,
     32.55,
     17.4
    ],
@@ -2042,72 +2044,76 @@
   },
   {
    "id": "s_head0",
-   "designation": "M2x8",
+   "designation": "M2x5",
    "at": [
-    -1.0,
+    4.3,
     -18.0863,
     29.714
    ],
    "dir": [
-    1.0,
+    -1.0,
     0.0,
     0.0
    ],
    "through": [
-    "arm",
     "head_plate"
    ],
-   "threads_into": "nut_head0",
+   "threads_into": "ins_head0",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "through",
+    "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.3
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "s_head1",
-   "designation": "M2x8",
+   "designation": "M2x5",
    "at": [
-    -1.0,
+    4.3,
     -12.4904,
     29.499
    ],
    "dir": [
-    1.0,
+    -1.0,
     0.0,
     0.0
    ],
    "through": [
-    "arm",
     "head_plate"
    ],
-   "threads_into": "nut_head1",
+   "threads_into": "ins_head1",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "through",
+    "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.3
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
    },
    "tool": "hex1.3",
    "removable": true
@@ -2454,9 +2460,35 @@
   {
    "a": "head_plate",
    "b": "arm",
-   "method": "screw",
-   "reason": "Two M2 bolts clamp the plate tongue in the closed pocket of the printed arm",
+   "method": "interlock",
+   "reason": "The tongue sits in a closed pocket of the printed arm, which takes the bending; two screws hold it in",
    "mechanical_key": true
+  },
+  {
+   "a": "head_plate",
+   "b": "ins_head0",
+   "method": "screw",
+   "reason": "M2 screw clamps the plate tongue on a brass insert in the pocket floor"
+  },
+  {
+   "a": "head_plate",
+   "b": "ins_head1",
+   "method": "screw",
+   "reason": "M2 screw clamps the plate tongue on a brass insert in the pocket floor"
+  },
+  {
+   "a": "ins_head0",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "Brass insert melted into the floor of the arm's pocket",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_head1",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "Brass insert melted into the floor of the arm's pocket",
+   "interference_mm": 0.05
   },
   {
    "a": "cup",
@@ -2724,6 +2756,16 @@
      4.5,
      17.5,
      16.5
+    ],
+    [
+     10.4,
+     -9.9,
+     15.0
+    ],
+    [
+     10.4,
+     -11.4,
+     13.0
     ]
    ]
   },
@@ -2766,6 +2808,16 @@
    "slack_mm": 8,
    "via": [
     [
+     -32.7,
+     20.25,
+     6.0
+    ],
+    [
+     -27.5,
+     20.25,
+     6.0
+    ],
+    [
      -25.2,
      20.5,
      6.0
@@ -2786,9 +2838,14 @@
    "slack_mm": 8,
    "via": [
     [
-     -32.6,
-     20.4,
-     7.6000000000000005
+     -32.7,
+     20.25,
+     7.4
+    ],
+    [
+     -27.5,
+     20.25,
+     7.4
     ],
     [
      -25.2,
@@ -2833,6 +2890,11 @@
     ],
     [
      1.2999999999999998,
+     -23.08260482729066,
+     36.205952294465476
+    ],
+    [
+     1.2999999999999998,
      -33.07523399139687,
      36.589830385340676
     ],
@@ -2840,6 +2902,11 @@
      1.2999999999999998,
      -41.56896878088715,
      36.11612676258459
+    ],
+    [
+     1.2999999999999998,
+     -40.46977957283546,
+     33.17390017258832
     ]
    ],
    "rotor_ok": "Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",

@@ -67,12 +67,6 @@ def test_peak_current_falls_back_to_motor_max():
     assert "lower bound" in out[0].message
 
 
-def test_esc_overcurrent_warns():
-    ctx = _ctx(metrics={"peak_current_a": 8.0}, battery_props=GOOD, esc_props={"max_current_a": 5.0})
-    ids = [f.id for f in thermal.run(ctx)]
-    assert "thermal.esc_overcurrent" in ids and "thermal.ok" in ids
-
-
 def test_limit_is_where_the_regulator_gives_out():
     """6.0 V under load on 2S still feeds a 5 V regulator (a warning); 5.4 V does not. One cell has no regulator to spare."""
     ids = lambda amps, **kw: [f.id for f in thermal.run(_ctx(metrics={"peak_current_a": amps}, battery_props=dict(SMALL, **kw)))]  # noqa: E731

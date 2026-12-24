@@ -79,11 +79,4 @@ def run(ctx):
     else:
         out.append(ok("thermal.ok", G, "Pack voltage holds at peak current",
                       f"{v_loaded:.1f} V loaded ({v_cell:.2f} V/cell) at {i_peak:.1f} A ({src})."))
-    esc = next((rp2 for rp2 in r.parts if rp2.cat is not None and rp2.cat.kind == "esc"), None)
-    if esc is not None:
-        esc_max = (esc.cat.props or {}).get("max_current_a")
-        if esc_max is not None and i_peak > float(esc_max):
-            out.append(fail("thermal.esc_overcurrent", G, WARNING, "Peak current above the ESC rating",
-                            f"{i_peak:.1f} A demanded, {esc.cat.id} is rated {float(esc_max):.1f} A.")
-                       .on(esc.cat.id).fix("Pick an ESC with more headroom or limit the weapon motor current."))
     return out

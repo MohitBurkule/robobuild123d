@@ -190,7 +190,7 @@ def run(ctx):
         try:
             out += fn(ctx)
         except Exception as ex:  # noqa: BLE001 - fail closed per sub-check
-            out.append(fail("checks.crashed", G, WARNING, "A shape check crashed", f"`{fn.__name__}`: {type(ex).__name__}: {ex}"))
+            out.append(fail("checks.crashed", G, BLOCKER, "A shape check crashed", f"`{fn.__name__}`: {type(ex).__name__}: {ex}"))
             ctx.not_checked.append(f"shape.{fn.__name__} crashed")
     return out + silhouettes(ctx)
 

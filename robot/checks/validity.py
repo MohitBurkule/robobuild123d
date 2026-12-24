@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import difflib
+import functools
+import re
+from pathlib import Path
+
 from .. import catalog, shapes
 from ..finding import BLOCKER, WARNING, fail, ok
-from ..spec import finite
+from ..spec import JOINT_KINDS, LOCOMOTION, ROBOT_TYPES, finite, schema_keys
 from ..world import parse_color
 
 G = "validity"
@@ -48,7 +53,7 @@ def run(r, out) -> bool:
             out.append(fail("validity.color", G, WARNING, "Invalid colour", f"`{p.color}` is not `#rrggbb`.").on(p.id))
         if not (finite(p.at) and finite(p.rot)) or len(p.at) != 3 or len(p.rot) != 3:
             good = False
-            out.append(fail("validity.pose", G, BLOCKER, "Non-finite pose", "at/rot must be 3 finite numbers each.").on(p.id))
+            out.append(fail("validity.pose", G, BLOCKER, "Non-finite pose", f"`{p.id}`: `at` and `rot` must be 3 finite numbers each (now {p.at!r} and {p.rot!r}).").on(p.id))
         if p.catalog and (p.shape is not None or p.model):
             out.append(fail("validity.catalog_shape", G, WARNING, "Catalog part with its own shape",
                             "The catalog shape is used; the given `shape`/`model` is ignored.").on(p.id)
@@ -79,6 +84,9 @@ def run(r, out) -> bool:
             if sp.part(pid) is None:
                 good = False
                 out.append(fail("validity.ref", G, BLOCKER, "Reference to a missing part", f"fastener `{f.id}` refers to `{pid}`"))
+    _keys(sp, out)
+    good = _vocabulary(sp, out) and _joints(sp, out) and good
+    _copies(sp, out)
     if good:
         out.append(ok("validity.ok", G, "Spec is well formed", f"{len(sp.parts)} parts, {len(sp.fasteners)} fasteners, {len(sp.wires)} wires."))
     for rp in r.parts:
@@ -87,6 +95,114 @@ def run(r, out) -> bool:
                             f"`{rp.part.id}` has custom dimensions; its mass and ratings are unverified.").on(rp.part.id)
                        .fix("Use a catalog id so dimensions and ratings are locked to the real part."))
     return good
+
+
+# what people write -> what the field is called
+WRONG_NAMES = {"rotation": "rot", "position": "at", "pos": "at", "mass": "mass_g", "mass_grams": "mass_g", "weight_g": "mass_g", "type": "kind",
+               "colour": "color", "min_deg": "min", "max_deg": "max"}
+PROSE = re.compile(r"^_|(^|_)(notes?|reason|why|source|comment|todo)$")       # words for people, read by no check
+
+
+@functools.lru_cache(1)
+def _read_words() -> frozenset:
+    """Every word the robot code quotes or takes as a keyword: a spec key that is not among them is read by nothing."""
+    words = set()
+    for f in (Path(__file__).parents[1]).rglob("*.py"):
+        if "tests" not in f.parts:
+            text = f.read_text(errors="ignore")
+            words.update(re.findall(r"""["']([A-Za-z_]\w*)["']""", text))
+            words.update(re.findall(r"\b([a-z_]\w*)=", text))
+    return frozenset(words)
+
+
+def _keys(sp, out):
+    """A misspelt key is data nobody reads: a blocker when it is close to a real field, a warning otherwise."""
+    fields, words = schema_keys(), _read_words()
+
+    def look(d, section, where, on=()):
+        if not isinstance(d, dict):
+            return
+        known = fields[section]
+        for k in d:
+            if k in known or not isinstance(k, str):
+                continue
+            prose = bool(PROSE.search(k))
+            named = WRONG_NAMES.get(k) if WRONG_NAMES.get(k) in known else None
+            if k in words and named is None:
+                continue
+            near = [named] if named else difflib.get_close_matches(k, known, n=1, cutoff=0.9 if prose else 0.75)
+            if prose and not near:
+                continue
+            f = fail("validity.unknown_key", G, BLOCKER if near else WARNING, "Key that nothing reads",
+                     f"`{k}` in {where} is not a field, so it does nothing" + (f"; did you mean `{near[0]}`?" if near else "."))
+            out.append(f.on(*on).fix(f"Rename `{k}` to `{near[0]}`." if near else f"Remove `{k}`, or call it `{k}_note` if it is for people."))
+
+    raw = sp.raw if isinstance(sp.raw, dict) else {}
+    look(raw, "spec", "the spec")
+    look(raw.get("electronics"), "electronics", "`electronics`")
+    for section, one in (("parts", "part"), ("fasteners", "fastener"), ("wires", "wire"), ("connections", "connection"),
+                         ("allow_overlap", "allow_overlap"), ("claims", "claim")):
+        for d in raw.get(section) or []:
+            if not isinstance(d, dict):
+                continue
+            name = d.get("id") or f"{d.get('a')} / {d.get('b')}"
+            look(d, section, f"{one} `{name}`", [d["id"]] if d.get("id") else [])
+            if section == "parts":
+                for sub in ("joint", "weapon", "belt", "tensioner"):
+                    look(d.get(sub), sub, f"`{sub}` of `{name}`", [d["id"]] if d.get("id") else [])
+
+
+def _vocabulary(sp, out) -> bool:
+    """A word the checks do not know switches rules off without a trace, so it is an error."""
+    good = True
+    for key, value, known in (("robot_type", sp.robot_type, ROBOT_TYPES), ("locomotion", str(sp.locomotion).lower(), LOCOMOTION)):
+        if value not in known:
+            good = False
+            near = difflib.get_close_matches(str(value), known, n=1, cutoff=0.4)
+            out.append(fail(f"validity.{key}", G, BLOCKER, f"Unknown {key}", f"`{key}` is `{value}`" + (f"; did you mean `{near[0]}`?" if near else "."))
+                       .fix(f"Use one of: {', '.join(sorted(known))}."))
+    return good
+
+
+def _joints(sp, out) -> bool:
+    """Every fault here blocks. Only one that would crash the other checks (a word or value they cannot read) ends the run;
+    a joint without an axis, pivot or range is still judged by every group."""
+    good = True
+
+    def bad(p, title, msg, fix, stop=False):
+        nonlocal good
+        good = good and not stop
+        out.append(fail("validity.joint", G, BLOCKER, title, f"`{p.id}`: {msg}").on(p.id).fix(fix))
+
+    for p in sp.parts:
+        j = p.joint
+        if j is None:
+            continue
+        if not hasattr(j, "kind") or j.kind not in JOINT_KINDS:
+            bad(p, "Unknown joint kind", f"`joint.kind` is `{getattr(j, 'kind', j)}`.", f"Use one of: {', '.join(sorted(JOINT_KINDS))}.", stop=True)
+        elif not (isinstance(j.axis, (list, tuple)) and len(j.axis) == 3 and finite(j.axis)):
+            bad(p, "Joint has no axis", f"`joint.axis` is {j.axis!r}.", "Give the axis as three numbers, e.g. [1, 0, 0] for x.", stop=True)
+        elif not any(float(x) for x in j.axis):
+            bad(p, "Joint has no axis", f"`joint.axis` is {j.axis!r}.", "Give the axis as three numbers, e.g. [1, 0, 0] for x.")
+        elif not (isinstance(j.pivot, (list, tuple)) and len(j.pivot) == 3 and finite(j.pivot)):
+            bad(p, "Joint has no pivot", f"`joint.pivot` is {j.pivot!r}.", "Give the pivot as three numbers in the parent's frame.", stop=True)
+        elif not finite([j.min, j.max, j.default]):
+            bad(p, "Joint range is not a number", f"min {j.min!r}, max {j.max!r}, default {j.default!r}.", "Give `min`, `max` and `default` as numbers.", stop=True)
+        elif j.kind != "fixed" and float(j.min) == float(j.max):
+            bad(p, "Joint has no range", "`joint.min` and `joint.max` are missing or equal, so no check would move it.",
+                "Give the real travel in degrees (mm for `prismatic`); a wheel or spinner is 0 to 360.")
+    return good
+
+
+def _copies(sp, out):
+    from .contain import documented
+
+    for key in ("reference_copy", "proven_design"):
+        claim = (sp.raw or {}).get(key)
+        if claim and not documented(sp, claim):
+            out.append(fail("validity.copy_unsourced", G, BLOCKER, "Copy of a real robot without evidence",
+                            f"`{key}` relaxes checks for a robot that really fought, but it names no `source`, or the robot's folder has no photo in reference/ to compare with.")
+                       .fix("Add the photos and the source, or remove the key: a new design has to pass every check."))
 
 
 def _excluded(metric, only) -> bool:

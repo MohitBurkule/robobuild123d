@@ -10,6 +10,7 @@
 - wire.render_wires (opt-out): every robot-level PNG (not part_* / section_*, sidecar shows >= half the parts) in
   `renders.dir` (default renders/) and `review_renders` dirs must have a sidecar listing every declared wire. A robot
   render made without routes (render_present only needed ONE render with wires) is a BLOCKER; `render_ok` exempts a file.
+- wire.render_look (warning): a robot-level render shows the parts where, as large and in the colour they are now.
 - wire.render_count: each render record lists exactly the spec's wires (count and ids).
 - wire.rotor_clearance (opt-out): every routed wire keeps >= 2 mm from the revolved volume of every revolute group (the
   whole weapon rotor and each wheel+hub, not only rotating fasteners); a hinged weapon (lifter, flipper, axe, hammer:
@@ -418,7 +419,7 @@ def rotor_clearance(ctx):
                                 f"wire `{wr.id}` passes {gap:.1f} mm from the volume swept by the `{grp}` rotor "
                                 f"({', '.join(ids[:4])}{'...' if len(ids) > 4 else ''}; {sw.label()}) at {np.round(Q[k], 1).tolist()}.")
                            .on(wr.id, *ids[:2]).here(Q[k]).expect(f">= {ROTOR_MIN_MM:g} mm", f"{gap:.1f} mm")
-                           .fix("Route the run away from the rotor (via points) or shield it; exempt with `rotor_ok`."))
+                           .fix("Route the run away from the rotor (via points) or shield it."))
     if not routed and spec.wires:
         ctx.not_checked.append("wire.rotor_clearance: routes not computed in this run (wiring group); used port + via polylines")
     if not out and groups:
@@ -535,6 +536,63 @@ def exterior_support(ctx):
     return out
 
 
+LOOK_MM = 0.5       # a part drawn this far from where it is now (either corner of its box) is an old picture
+LOOK_RGB = 24       # of 255, in one channel
+
+
+def _rgb(c):
+    return np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], int) if isinstance(c, str) and len(c) == 7 else None
+
+
+def look_faults(look, bodies):
+    """What a render record's `look` shows differently from the bodies as they are now: [text]."""
+    from ..render import body_look
+
+    moved, painted = [], []
+    now = {b.id: body_look(b) for b in bodies if not b.is_wire}
+    for i, old in look.items():
+        if i not in now or not isinstance(old, list) or len(old) != 7:
+            moved.append(i)
+            continue
+        if np.abs(np.subtract(old[1:], now[i][1:])).max() > LOOK_MM:
+            moved.append(i)
+        a, b = _rgb(old[0]), _rgb(now[i][0])
+        if a is not None and b is not None and np.abs(a - b).max() > LOOK_RGB:
+            painted.append(i)
+    def some(ids):
+        return ", ".join(f"`{i}`" for i in ids[:4]) + (f" and {len(ids) - 4} more" if len(ids) > 4 else "")
+    return ([f"moved, reshaped or gone since: {some(moved)}"] if moved else []) + ([f"other colour than the spec: {some(painted)}"] if painted else [])
+
+
+def render_look(ctx):
+    """wire.render_look: a robot-level render of this spec shows today's parts in today's colours."""
+    spec, bad, n, blank = ctx.r.spec, [], 0, 0
+    name = Path(getattr(spec, "path", None) or "spec.json").name
+    for d in render_dirs(spec):
+        for png in sorted(d.glob("*.png")):
+            side = png.with_suffix(png.suffix + ".json")
+            if png.name.startswith(PART_VIEW) or not side.is_file():
+                continue
+            try:
+                man = json.loads(side.read_text())
+            except Exception:  # noqa: BLE001 - wire.render_wires reports an unreadable record
+                continue
+            if Path(str(man.get("spec"))).name != name:
+                continue   # another build of the robot, judged with its own spec
+            if not man.get("look"):
+                blank += 1
+                continue
+            n += 1
+            bad += [f"{png.name}: {t}" for t in look_faults(man["look"], ctx.world.bodies)]
+    if blank:
+        ctx.not_checked.append(f"wire.render_look: {blank} render(s) made before records kept colours and boxes")
+    if bad:
+        return [fail("wire.render_look", G, WARNING, "Render does not show the robot as it is now",
+                     "; ".join(bad[:6]) + (f"; and {len(bad) - 6} more" if len(bad) > 6 else ""))
+                .fix("Render the views again (`python3 -m robot render spec.json iso renders/iso.png`), without `--palette material`.")]
+    return [ok("wire.render_look", G, "Renders are current", f"{n} render(s) show the parts as they are now.")] if n else []
+
+
 def render_count(ctx):
     """wire.render_count: every robot render record lists exactly the spec's wires (no stale or missing routes)."""
     spec = ctx.r.spec
@@ -562,4 +620,4 @@ def render_count(ctx):
 
 
 def run(ctx):
-    return rotating_clearance(ctx) + render_present(ctx) + render_wires(ctx) + rotor_clearance(ctx) + render_count(ctx)
+    return rotating_clearance(ctx) + render_present(ctx) + render_wires(ctx) + rotor_clearance(ctx) + render_count(ctx) + render_look(ctx)

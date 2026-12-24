@@ -19,7 +19,7 @@ import os
 import numpy as np
 import trimesh
 
-from . import cache, catalog, geom, meshq, profile, shapes, xform
+from . import cache, catalog, geom, measure, meshq, profile, shapes, xform
 from .cad import fastener_catalog
 from .spec import Spec
 
@@ -147,13 +147,11 @@ def _prebuild(spec, tess):
         todo.append((sh, spec.base_dir, tess))
     if len(todo) < 2:
         return
-    import multiprocessing as mp
-    from concurrent.futures import ProcessPoolExecutor
+    from .procs import pool
 
     n = min(JOBS, len(todo))
     print(f"building {len(todo)} changed part solids on {n} processes", flush=True)
-    # spawn, not fork: forking a process that holds OCP / BLAS threads can deadlock the children.
-    ex = ProcessPoolExecutor(n, mp_context=mp.get_context("spawn"))
+    ex = pool(n)
     try:
         list(ex.map(_build_one, todo, timeout=BUILD_TIMEOUT_S))
         ex.shutdown(wait=True)
@@ -298,12 +296,12 @@ class Body:
         m = np.all((P >= lo - 1e-9) & (P <= hi + 1e-9), axis=1)
         if m.any():
             Q = P[m]
-            out[m] = cache.memo("inside", ("in", cache.body_sig(self), Q), lambda: _contains(self.mesh, Q))
+            out[m] = cache.memo("inside", ("in", measure._qv(), cache.body_sig(self), Q), lambda: _contains(self.mesh, Q))
         return out
 
     def distance(self, P) -> np.ndarray:
         P = np.atleast_2d(np.asarray(P, float))
-        return cache.memo("distance", ("dist", cache.body_sig(self), P),
+        return cache.memo("distance", ("dist", measure._qv(), cache.body_sig(self), P),
                           lambda: meshq.distance(self.mesh, P))
 
     def sdf(self, P) -> np.ndarray:
@@ -478,7 +476,7 @@ def route_geom(rt):
             mesh = m
     except Exception:  # noqa: BLE001
         pass
-    g = geom.PartGeom("wire", mesh.vertices, mesh.faces, mesh.volume, mesh.center_mass, np.zeros((3, 3)), None)
+    g = geom.PartGeom("wire:" + cache.h(pts, rt.od_mm), mesh.vertices, mesh.faces, mesh.volume, mesh.center_mass, np.zeros((3, 3)), None)
     g.route = copy.copy(rt)
     return g
 
@@ -492,8 +490,11 @@ def _world_xf(r, by_id, i, jv, cache, depth):
     j = rp.part.joint
     if j is not None:
         v = jv.get(rp.part.id, r.spec.start_pose.get(rp.part.id, j.default))
-        axis = np.asarray(j.axis, float)
-        if np.linalg.norm(axis) < 1e-9:
+        try:
+            axis, v = np.asarray(j.axis, float), float(v)
+        except (TypeError, ValueError):
+            axis, v = np.zeros(3), 0.0           # validity.joint says what is wrong with it
+        if axis.shape != (3,) or not np.linalg.norm(axis) > 1e-9:
             axis = np.array([1.0, 0, 0])
         if j.kind == "prismatic":
             jx = xform.translation(xform.norm(axis) * float(v))

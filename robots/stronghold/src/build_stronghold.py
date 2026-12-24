@@ -175,17 +175,30 @@ def foot(side=1):
     return body if side > 0 else body.mirror(b.Plane.YZ)
 
 
-def arms():
-    """Both hooks, their crossbar and the shaft roots: one print."""
+def arms(aws72=False):
+    """Both hooks, their crossbar and the shaft roots: one print. The aws72 frame has round hooks, closer together and off
+    centre, with a web between them."""
     h, r, sy, sz = P.ARM_H / 2, P.ELBOW_R, P.SHAFT_Y, P.SHAFT_Z
     ey, x0, x1 = P.ELBOW_Y, P.ARM_X - P.ARM_W / 2, P.ARM_X + P.ARM_W / 2
     cz = sz - r
     bend = (cylx(x0, x1, ey, cz, r + h) - cylx(x0 - 1, x1 + 1, ey, cz, r - h)) & bx(x0, x1, ey, ey + BIG, cz, cz + BIG)
     leg = bx(x0, x1, ey + r - h, ey + r + h, P.TIP_Z + h, cz) + cylx(x0, x1, ey + r, P.TIP_Z + h, h)
-    hook = bx(x0, x1, sy, ey, sz - h, sz + h) + bend + leg + cylx(x0, x1, sy, sz, P.ROOT_R)
+    hook = bx(x0, x1, sy, ey, sz - h, sz + h) + bend + leg
+    root = cylx(x0, x1, sy, sz, P.ROOT_R)
+    bore = cylx(-P.SIDE_X, P.SIDE_X, sy, sz, P.SHAFT_D / 2)
+    if aws72:
+        hook = solid(hook.clean())
+        rims = [e for e in hook.edges() if any(abs(e.center().X - x) < EPS and abs(e.bounding_box().size.X) < EPS for x in (x0, x1))
+                and e.center().Y > sy + EPS]
+        hook = b.fillet(rims, P.AWS72_ROUND) + root
+        left, right = P.AWS72_ARM_X
+        mid = sz - P.AWS72_WEB_T / 2
+        web = bx(left, right, P.AWS72_WEB_Y, P.XBAR_Y, mid, mid + P.AWS72_WEB_T) + bx(left, right, P.XBAR_Y - P.XBAR_L / 2, P.XBAR_Y, mid, mid + P.XBAR_T)
+        return b.Pos(left - P.ARM_X) * hook + b.Pos(right - P.ARM_X) * hook + web - bore
+    hook += root
     top = sz + h - P.GAP
     bar = bx(-x0 - 1, x0 + 1, P.XBAR_Y - P.XBAR_L / 2, P.XBAR_Y + P.XBAR_L / 2, top - P.XBAR_T, top)
-    return both(hook) + bar - cylx(-P.SIDE_X, P.SIDE_X, sy, sz, P.SHAFT_D / 2)
+    return both(hook) + bar - bore
 
 
 def shaft():
@@ -469,7 +482,7 @@ def chassis():
 
 def build(part="chassis", side=1, swing_deg=0.0, nose=False):
     """`swing_deg` lifts the arms with their shaft and gear (the pinion follows); `nose` adds the aws72 nose bar."""
-    made = {"plate": plate, "arms": arms, "shaft": shaft, "gear": gear, "pinion": pinion, "lid": lid,
+    made = {"plate": plate, "arms": lambda: arms(swing_deg > 0), "shaft": shaft, "gear": gear, "pinion": pinion, "lid": lid,
             "baseplate": lambda: baseplate(nose), "chassis": chassis}
     sided = {"fork": fork, "foot": foot, "hub": hub, "tyre": tyre}
     body = b.Part() + (sided[part](side) if part in sided else made[part]())

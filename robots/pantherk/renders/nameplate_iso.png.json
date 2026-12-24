@@ -1,12 +1,14 @@
 {
- "spec": "/home/user/robobuild123d/robots/pantherk/spec_nameplate.json",
- "rendered_at": 1798101778.8873522,
+ "spec": "/home/user/wt-flik-mfb-pantherk/robots/pantherk/spec_nameplate.json",
+ "rendered_at": 1798110453.5877728,
  "bodies": [
   "tub",
   "lid",
   "picture",
   "nameplate_wedgelet",
-  "side_guard",
+  "name",
+  "guard_r",
+  "guard_l",
   "ins_lid0",
   "ins_lid1",
   "ins_lid2",
@@ -20,6 +22,9 @@
   "ins_guard0",
   "ins_guard1",
   "ins_guard2",
+  "ins_guard_l0",
+  "ins_guard_l1",
+  "ins_guard_l2",
   "motor_fr",
   "wheel_fr",
   "motor_fl",
@@ -43,7 +48,10 @@
   "s_front2",
   "s_guard0",
   "s_guard1",
-  "s_guard2"
+  "s_guard2",
+  "s_guard_l0",
+  "s_guard_l1",
+  "s_guard_l2"
  ],
  "wires": {
   "w_bat_sw": {

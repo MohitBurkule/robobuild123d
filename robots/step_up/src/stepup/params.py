@@ -131,6 +131,7 @@ INK_W, INK_UP, INK_DOWN = 1.4, 0.3, 1.0                       # lettering: strok
 TAPE = (9.0, 0.3)                                             # green tape on the paddle: height, thickness
 
 GREEN, WHITE, HORN_WHITE, INK, STEEL = "#6cbf4b", "#ece9e2", "#dcdcd4", "#1d211c", "#b9bcc0"
+FOIL = "#c4c8cb"  # the paddle reads foil silver in the photo
 
 
 def scoop_arc():

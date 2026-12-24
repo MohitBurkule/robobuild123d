@@ -22,5 +22,9 @@
  },
  "not_compared": {
   "grandmaster_smash.aws73.webp": "robot stands on a green stand over a yellow tray, so the mask fills almost the whole frame; its forks also wear printed feet. Used for sizes only (two-photo camera solve, REFERENCE.md)"
- }
+ },
+ "clear": [
+  "upright_r",
+  "upright_l"
+ ]
 }
