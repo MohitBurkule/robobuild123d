@@ -425,6 +425,9 @@ def builtin() -> list[CatalogEntry]:
                      {"signal": [-11.5, 0, 0]}, None,
                      {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": [[13.75, 0, 5.65], [-13.75, 0, 5.65]],
                       "mount_thread": "M2", "mount_source": "TowerPro SG90 datasheet (E 32, F 19.5); pitch 27.5 derived"}, "#4a4e57"),
+        CatalogEntry("servo_cs07_no_ears", "servo", "KingMax CS07 micro servo with both mounting ears cut off, held in a box", 8.7, "estimate",
+                     box(23, 12, 22.7), {"signal": [-11.5, 0, 0]}, None,
+                     {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": []}, "#4a4e57"),
         # Savox SB-2272MG data sheet: 40.3 x 20.2 x 38.7 over the spline, 66 g, 7 kgcm and 0.032 s/60 deg at 7.4 V, stall 7.4 A.
         # Mounting ears cut off (2 x 7 x 20 x 2.5 aluminium, 1.9 g) and the 250 mm lead with plug cut to 50 mm (about 3 g): 61 g.
         CatalogEntry("servo_sb2272mg", "servo", "Savox SB-2272MG brushless HV servo, ears and lead cut short", 61.0, "estimate",
