@@ -4,7 +4,6 @@ from .params import *  # noqa: F401,F403
 from .common import *  # noqa: F401,F403
 from . import panel_base, panel_top, tub2_tab
 from .variants import variant
-from .tub2_body import APEX_SHY   # the shell chamfer's hair under the wall
 from .tub2_params import OVER, TOP_NECK, TOP_PILOT_R, BORE_R, INSERT_OD, BORE_CH, COL_R, TOP_SCREW_WEB   # the squared rear corner overshoots the wall by the tub2 over-cut
 from .drisk import service_turn_deg   # [fix-B-robust] drisk service turn: a relation of SA and the disc outline
 
@@ -38,7 +37,7 @@ def make_spec(model_file):
     P(id="tub", kind="structure", print_orientation="-z", rotates_with="fixed", solid_fraction=SOLID["tub"], color="#2a2c30", shape=M("chassis_local"), **place("tub"), **PLA,
       thin_wall_deviation="matches original RVRN 2.0: the switch-slot rim is a 0.5 mm inner step at z 16.5 on RV01_Chassis_1 too (the 0.908 reading at z 19.09 is the slot chamfer) (RV01 section y=-10: slot edge x=27.0, outer face x=27.5) and 0.65 mm between the slot front and the deck pocket (section x=25: y -12.25 to -11.6)",
       label="RV01 printed chassis: closed X-ribbed deck (printed deck-down), open floor for the base panel, N10 keyhole side pockets, nut lobes, weapon-mount tabs and standoff lugs",
-      rub_gap_ok=dict(**{"with": "spider"}, min_mm=SPIDER_TAB_GAP, at=list(tub2_tab.rub_point()), reason="matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes; the point is where the spider is closest)"))
+      rub_gap_ok=dict(**{"with": "spider"}, min_mm=SPIDER_TAB_GAP, at=list(tub2_tab.rub_point()), reason="matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes: the same 0.600 mm over a flat 1.7 mm2 patch, ours 1.7 mm2; the point is that patch's rear corner)"))
     P(id="base_panel", kind="structure", print_orientation="+z", rotates_with="fixed", color="#2a2c30", shape=M("base_panel"), **place("base_panel"), **PLA,
       thin_wall_deviation="the 1 mm panel is shallower than the 1.2 mm M2 CSK head (STEP RV26 has the same 5 countersunk seats): a 90 deg seat cone leaves a knife wedge under the countersink rim, unavoidable at this thickness (parity with RV26)",
       sharp_corners_ok="the panel's concave corners at (+-25.1,-25.5,4.5) are where its 1 mm plate edge butts the tub floor lip; RV26 is a flat plate against the RV01 lip (reference r 0.27), a round there would lift the panel off the lip and unseat bolt_b2/b3; the RV26 Chamfer2 is 1.3 mm away from these corners and there is no fillet on them in the dump",
@@ -360,20 +359,21 @@ def _top_screw_dev():
     whole column (z CH_Z0 + chamfer .. CH_Z1) and Top_Panel_1 only d2.2 + 0.75 chamfer holes over them: the STEP offers the panel no
     retention. Ours keeps a TOP_NECK web under the rim with a tap-drill pilot for an M2 thread-forming screw (bolt_t0..3), because a
     countersunk-through screw would collide with the base-panel FS8 screw in the same heat-set. One sphere per feature (distinct reasons,
-    so they never merge into one over-cap region): the web, the pilot's rim mouth, and the bore floor where the reference bore stays d3."""
+    so they never merge into one over-cap region): the web, the pilot's rim mouth, and the bore half way up the tub, the point at which the hole
+    profiles along Z are compared (ours steps down to the pilot, the reference bore stays d3)."""
     rim, z_web = CH["z1"], CH["z1"] - TOP_NECK
     why = (f"RV01 column bore is a plain d{2 * BORE_R:g} through bore from the base-panel seat ({BASE_Z0 + BASE_T:g} mm) up to the rim ({rim:g} mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; "
            f"the top panel needs retention (design intent), so ours leaves a {TOP_NECK:g} mm web under the rim (from {z_web:g} up to {rim:g}) with a d{2 * TOP_PILOT_R:g} M2 thread-forming pilot (bolt_t*), "
            "a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set")
     r_web = math.hypot(BORE_R, TOP_NECK / 2) + OVER                      # the web's end spheres: the bore's own radius and half the web height
     r_cap = math.sqrt(2) * (BORE_R + BORE_CH) + 0.02                     # capsule round the column axis: holds the web and the reference's rim chamfer (blob bbox corners), 3.0 mm radius cap, short of the deck ledge 3.3 mm from the axis
-    r_floor = BORE_CH + OVER                                             # holds the first bore section above the base-panel seat
+    r_floor = BORE_CH + OVER                                             # a chamfer's reach round the point on the bore axis
     out = []
     for x, y in (TOP_XY if TOP_SCREW_WEB else ()):
         out += [dict(path=[[x, y, z_web], [x, y, rim]], r=round(r_cap, 3), max_mm3=40.0, reason=f"[web] {why}"),
                 dict(near=[x, y, rim], r=r_web, reason=f"[pilot mouth at the rim] {why}"),
                 dict(near=[x, y, z_web], r=r_web, reason=f"[web underside, bore stops] {why}"),
-                dict(near=[x, y, BASE_Z0 + BASE_T], r=r_floor, reason=f"[bore floor, reference stays d{2 * BORE_R:g}] {why}")]
+                dict(near=[x, y, (SA[1] - LUG_SA_R + rim) / 2], r=r_floor, reason=f"[hole profile along Z, reference stays d{2 * BORE_R:g}] {why}")]
     return out
 
 
@@ -383,17 +383,6 @@ def _top_screw_sharp_ok():
                  reason=f"M2 thread-forming pilot d{2 * TOP_PILOT_R:g} (catalog tap drill, bolt_t*) in the {TOP_NECK:g} mm web under the rim: a bore of r {TOP_PILOT_R:g}, no corner to round; the RV01 column has a plain d{2 * BORE_R:g} bore here and no top screw")
             for x, y in (TOP_XY if TOP_SCREW_WEB else ())]
 
-
-
-def _sliver_dev():
-    """Hair-thin faces the reference lacks: all sit where a 2.0 mm deck chamfer (the weapon-mount keepout, flange wedge, lug) meets the shell's chamfer, which stays APEX_SHY under CH_WALL so the corner cone does not collapse to a point."""
-    why = (f"{{where}}: RV01 Chamfer is {CH_WALL:g} mm; the tub shell chamfer is {CH_WALL:g} less APEX_SHY {APEX_SHY:g} (equal to the corner R it collapses the corner cone: open mesh), "
-           f"so where the {CH_WALL:g} mm mount keepout / flange wedge / lug meets it a {APEX_SHY:g} mm step face remains")
-    out = []
-    for sx in (1, -1):
-        out += [dict(near=[sx * 15.4, 14.0, 18.5], r=2.5, reason=why.format(where="mount keepout slab edges x 13.4 / 17.4 on the front wall chamfer")),
-                dict(near=[sx * 28.4, 13.1, 18.3], r=2.0, reason=why.format(where="flange top at the side wall chamfer start"))]
-    return out
 
 
 def _wire_slot_dev():
@@ -458,7 +447,7 @@ def reference_cad():
              for yy in SW_SCREW_Y]
           + [dict(near=[sx * LOBE_DEV[0], LOBE_DEV[1], LOBE_DEV[2]], r=LOBE_DEV_R, reason="lobe tail below Y -11.7 trimmed to the side-panel inner face: the STEP lobe and side panel overlap by 31 mm3, the tub does not duplicate it")
              for sx in (1, -1)]
-          + _top_screw_dev() + _sliver_dev() + _wire_slot_dev() + _fillet14_dev()),
+          + _top_screw_dev() + _wire_slot_dev() + _fillet14_dev()),
         R("base_panel", "RV26_Base_Panel_1.stl", tol_mm=TOL["tight"], note="RV26 1 mm panel",
           deviations=[dict(near=[x, y, BASE_DEV_Z], r=PANEL_DEV_R, reason="[variant base_csk_fit] R2.6 edge ears + 4.5 countersink on a 3.4 hole: an ISO 10642 M2 head (4.4 x 1.2) needs 1.6 mm of seat; the STEP's 3.2 x 0.5 seat leaves it proud")
                       for x, y in (INS if variant("base_csk_fit") else ())]),   # [variant base_csk_fit] the default seat is the RV26 one
