@@ -15,8 +15,8 @@ from ..intent import I
 from . import sh, spinner
 from .weapon import module
 
-BAR_R = 38.0  # half length (tip radius)
-BAR_W = 7.9  # 12 put the build ~6 g over the 150 g limit; 7.9 with the 300 mAh pack and the deeper post bosses lands ~149.9 g
+BAR_R = 35.0  # half length (tip radius); the build is at its weight limit, 1 mm here is 0.4 g
+BAR_W = 7.7  # the 3 mm bore needs 2.25 mm of steel each side; every mm of width is 1.7 g and the build lands just under 150 g
 BAR_T = 3.0
 AXIS_BACK = 13.0  # 13.5+ leaves the battery no legal position; the d23.4 bevel graze is handled check-side
 ROOF_CLEAR = 1.8  # bar underside above the roof
@@ -100,7 +100,7 @@ class HSpin:
                            "bell r 10.5 in a 11.2 cavity", threats=["hspin_floor", "reaction_gyro"]))
         # bar: local XY plane, axis local z; in the motor frame (local x = world z) with rot [0, 90, 0]
         # lock pin hole and its balancing twin; the 3 mm bore is reamed after cutting (hub drawn solid)
-        bar = spinner.bar_shape(2 * BAR_R, BAR_W, BAR_T, 0.0, [(PIN_R, 0.0, 1.6), (-PIN_R, 0.0, 1.6)])
+        bar = spinner.bar_shape(2 * BAR_R, BAR_W, BAR_T, spinner.SHAFT_R, [(PIN_R, 0.0, 1.6), (-PIN_R, 0.0, 1.6)])
         # rotate the bar so it points along world y: bar_shape is along local x, which maps to world +x; turn 90 about z
         bar = sh.place(bar, (0, 0, 0), (0, 0, 90))
         xm = z_bar0 + BAR_T / 2 - zc  # bar centre along the motor axis

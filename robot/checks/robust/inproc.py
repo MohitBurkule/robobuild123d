@@ -15,20 +15,22 @@ edit) inside this interpreter under a robot.design.Design instead of a fresh pro
 from __future__ import annotations
 
 import json
-import multiprocessing
 import os
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 from ... import cache
+from ...procs import pool
 
 RESULTS_DIR = Path(os.environ.get("ROBOT_INPROC_RESULTS", "progress/inproc_results"))
 
 
 def param_hash(job: dict, code: str = "") -> str:
-    """Stable hash of everything a settings job's result depends on (incl. the code hash)."""
-    return cache.h(json.dumps(dict(spec=str(job.get("spec")), env=job.get("env") or {}, overlay=job.get("overlay"),
+    """Stable hash of everything a settings job's result depends on (the robot's own files and the code hash included)."""
+    folder = Path(str(job.get("spec"))).parent
+    files = sorted(f for ext in ("*.py", "*.json") for f in folder.rglob(ext) if "__pycache__" not in f.parts) if job.get("spec") and folder.is_dir() else []
+    return cache.h(cache.source_hash(*files), json.dumps(dict(spec=str(job.get("spec")), env=job.get("env") or {}, overlay=job.get("overlay"),
                                    groups=job.get("groups"), code=code or job.get("code") or cache.code_hash()), sort_keys=True))
 
 
@@ -134,8 +136,7 @@ def pool_execute(jobs, workers: int = 3, timeout: float = 900.0, log=print) -> d
         else:
             todo.append(j)
     log(f"inproc: {len(out)} cached, {len(todo)} to run on {workers} workers")
-    # spawn: max_tasks_per_child is rejected with the default fork start method on Linux
-    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=20, mp_context=multiprocessing.get_context("spawn")) as ex:
+    with pool(workers, max_tasks_per_child=20) as ex:
         futs = {ex.submit(_child, j): j for j in todo}
         for f in as_completed(futs):
             j = futs[f]

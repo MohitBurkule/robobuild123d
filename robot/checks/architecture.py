@@ -300,7 +300,7 @@ def run(ctx):
             out += fn(a)
         except Exception as e:  # noqa: BLE001 - fail closed per sub-check
             ctx.not_checked.append(f"Architecture `{fn.__name__}` crashed: {type(e).__name__}: {e}")
-            out.append(fail("arch.crashed", G, WARNING, "Architecture sub-check crashed",
+            out.append(fail("arch.crashed", G, BLOCKER, "Architecture sub-check crashed",
                             f"`{fn.__name__}` raised {type(e).__name__}: {e}; its verdicts are unknown."))
     return out
 
