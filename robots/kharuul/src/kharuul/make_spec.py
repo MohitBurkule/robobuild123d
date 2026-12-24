@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import build123d as bd
+
+from robot.specgen import buyer, connector, maker, tidy, wirer, write_spec
 
 from . import chassis, shell, wheels
 from . import fasteners as F
 from . import params as P
 
-SPEC = Path(__file__).resolve().parents[2] / "spec.json"
+FOLDER = Path(__file__).resolve().parents[2]
 MODEL = "src/build_kharuul.py"
 PHOTO = "kharuul.aws67"
 AXLES = {"r": -P.AXLE_Y, "f": P.AXLE_Y}
@@ -35,23 +36,18 @@ def build(part: str, mirror: bool = False):
     return bd.mirror(solid, about=bd.Plane.YZ) if mirror else solid
 
 
-def _made(pid, part, kind, material, process, color, mirror=False, **extra):
-    params = {"part": part, **({"mirror": True} if mirror else {})}
-    return {
-        "id": pid,
-        "kind": kind,
-        "material": material,
-        "process": process,
-        "color": color,
-        "at": [0, 0, 0],
-        "rot": [0, 0, 0],
-        "shape": {"type": "model", "file": MODEL, "params": params},
-        **extra,
-    }
+_part = maker(MODEL, "material", "process", "color", order="id kind material process color at rot shape *", at_as=list, rot_as=list, param_fields=("mirror",))
 
 
-def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 4) for v in at], "rot": list(rot), **extra}
+def _made(pid, part, kind, *fields, mirror=False, **extra):
+    """One made part; `mirror` draws the left-hand twin of a right-hand model."""
+    return _part(pid, kind, *fields, part=part, mirror=mirror or None, **extra)
+
+
+SLACK = 10                         # mm of spare wire
+_bought = buyer("at", "rot", at_as=tidy, rot_as=list)
+_join = connector()
+_wire = wirer("kind", "awg", order="id from to kind awg slack_mm via", slack=SLACK)
 
 
 def _corners():
@@ -198,36 +194,33 @@ def fasteners():
 
 
 def connections():
-    def c(a, b, method, reason, **kw):
-        return {"a": a, "b": b, "method": method, "reason": reason, **kw}
-
     boxed = "boxed by floor rails on four sides and held down by two lid ribs"
     out = [
-        c("switch", "tray", "screw", "two M2 screws through the ear holes into bosses on the rear wall"),
-        c("battery", "tray", "interlock", f"pack {boxed}"),
-        c("esc", "tray", "interlock", f"2.3 g board {boxed}"),
+        _join("switch", "tray", "screw", "two M2 screws through the ear holes into bosses on the rear wall"),
+        _join("battery", "tray", "interlock", f"pack {boxed}"),
+        _join("esc", "tray", "interlock", f"2.3 g board {boxed}"),
     ]
     out += [
-        c(f"sticker_{k}", "shell", "tape", "adhesive vinyl on the carbon deck; decoration, carries no load")
+        _join(f"sticker_{k}", "shell", "tape", "adhesive vinyl on the carbon deck; decoration, carries no load")
         for k in STICKER
     ]
     for a, side, _, _ in _corners():
         w = a + side
         out += [
-            c(
+            _join(
                 f"motor_{w}",
                 "tray",
                 "interlock",
                 "gearmotor sits in two printed saddles, clamped down and pushed outboard by the lid rib",
             ),
-            c(
+            _join(
                 f"hub_{w}",
                 f"motor_{w}",
                 "press_fit",
                 "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
                 interference_mm=P.PRESS,
             ),
-            c(
+            _join(
                 f"wheel_{w}",
                 f"hub_{w}",
                 "press_fit",
@@ -240,11 +233,11 @@ def connections():
             continue
         ins = f"ins_{s.id[2:]}"
         out += [
-            c(p, ins, "screw", "M2 screw clamps it to the tray; rib tops and walls take the side load")
+            _join(p, ins, "screw", "M2 screw clamps it to the tray; rib tops and walls take the side load")
             for p in s.through
         ]
         out.append(
-            c(
+            _join(
                 ins,
                 s.into,
                 "press_fit",
@@ -256,12 +249,9 @@ def connections():
 
 
 def wires():
-    def w(i, a, b, kind, awg):
-        return {"id": i, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10}
-
-    out = [w("w_bat_sw", "battery.xt30", "switch.in", "power", 22), w("w_sw_esc", "switch.out", "esc.bat", "power", 22)]
+    out = [_wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22), _wire("w_sw_esc", "switch.out", "esc.bat", "power", 22)]
     for side, port in (("l", "m1"), ("r", "m2")):
-        out += [w(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26) for a in AXLES]
+        out += [_wire(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26) for a in AXLES]
     return out
 
 
@@ -296,5 +286,4 @@ def make_spec():
 
 
 def main():
-    SPEC.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print("wrote", SPEC)
+    write_spec(FOLDER, make_spec(), end="\n")

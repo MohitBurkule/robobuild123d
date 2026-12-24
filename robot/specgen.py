@@ -40,6 +40,7 @@ REST = "*"                                    # in an `order`: the fields it doe
 
 MODEL_LAST = "id kind at rot * shape"
 MODEL_FIRST = "id kind material process shape at rot color label * print_orientation"
+LABEL_FIRST = "id kind material process color label shape at rot *"
 COTS_ORDER = "id kind catalog at rot *"
 CONNECTION_ORDER = "a b method reason *"
 OVERLAP_ORDER = "a b max_depth_mm reason *"
@@ -227,7 +228,7 @@ def write_spec(folder: str | Path, spec: Mapping[str, Any], name: str = "spec.js
     """Write the spec next to its generator and print what is in it.
 
     With `holes`, every fastener without a `hole` record gets the one measured on the built parts (as `robot fasteners --fill` does),
-    corrected by `hole_fixes`. That builds the parts, so it needs build123d.
+    corrected by `hole_fixes`. That builds the parts in worker processes, so call it under `if __name__ == "__main__":`.
     """
     path = Path(folder) / name
     write = lambda s: path.write_text(json.dumps(s, indent=1) + end, encoding="utf-8")  # noqa: E731

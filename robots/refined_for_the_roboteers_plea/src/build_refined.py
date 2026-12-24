@@ -4,7 +4,6 @@ Every length was solved from the reference photos (see camera_solve.py: ~20 matc
 Frame while authoring: x = robot's right, y = forward, z = height above the FLOOR; `G` moves it to the spec frame, whose
 z = 0 is the wheel axle. Mechanism: a 9 g servo turns a 7 tooth pinion, which swings the 18 tooth gear + arm (one print)
 about the cheek axle; a TC1404 outrunner on the LEFT of the arm head spins the beak saw directly."""
-import json
 import math
 import sys
 from pathlib import Path
@@ -583,8 +582,6 @@ def spec(swinging=False, axe=False):
     mx = -(ARM_T / 2 + MOTOR_L / 2)
     buy("saw_motor", "weapon_motor", "brotherhobby_tc1404_3800kv", (mx, SAW_Y, SAW_Z), (0, 0, 180), parent="arm", exposed=True, exposed_reason=why)
 
-
-
     def screw(i, des, at, d, through, into, grip, head="button", kind="insert", **kw):
         F.append({"id": i, "designation": des, "at": [round(at[0], 4), round(at[1], 4), round(at[2] + G, 4)], "dir": d,
                   "through": through, "threads_into": into, "tool": kw.pop("tool", "hex1.3"), "removable": True, "head": head, **kw})
@@ -659,8 +656,10 @@ def spec(swinging=False, axe=False):
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    from robot.specgen import write_spec
+
     swinging = "--swing" in sys.argv
     jobs = {".swing.json": {"swinging": True}} if swinging else {OUT.name: {}, "spec_axe.json": {"axe": True}}
     for name, kw in jobs.items():
-        OUT.with_name(name).write_text(json.dumps(spec(**kw), indent=1) + "\n")
-        print("wrote", OUT.with_name(name))
+        write_spec(OUT.parent, spec(**kw), name, holes=not swinging)

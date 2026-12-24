@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import build123d as bd
 
 import math
+
+from robot.specgen import LABEL_FIRST, buyer, connector, maker, revolute, wirer, write_spec
 
 from . import chassis, drive, fasteners, params as P, weapon
 
@@ -45,11 +46,11 @@ def build(part):
     return s
 
 
-def _made(pid, kind, material, process, color, label, **kw):
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    d.update(kw)
-    return d
+_made = maker(MODEL, "material", "process", "color", "label", order=LABEL_FIRST, at_as=list, rot_as=list)
+_bought = buyer("at", "rot", order="id kind role catalog parent rotates_with at rot *", at_as=list, rot_as=list)
+PRESS_MM, GRIP_MM = 0.05, 0.1      # interference of a press fit: steel in plastic, printed and rubber hubs
+SOFT = ("hub", "tyre")
+_join = connector(interference_mm=lambda f: (GRIP_MM if f["a"].startswith(SOFT) else PRESS_MM) if f["method"] == "press_fit" else None)
 
 
 def _parts():
@@ -63,32 +64,28 @@ def _parts():
     parts += [
         _made("arm", "structure", "nylon", "fdm", P.BLACK, "Swan-neck arm with its gear sector", print_orientation="+x",
               weapon={"kind": "axe", "motor": "servo"},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
+              joint=revolute([0, P.PIVOT_Y, P.PIVOT_Z], low=-P.SWING, high=0, pivot_as=list)),
         _made("pinion", "other", "nylon", "fdm", P.BLACK, "Servo gear", print_orientation="-x",
               retained="clamp", retained_reason="the servo's output screw clamps it on the spline",
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.SERVO_Y_AXIS, P.SERVO_Z_AXIS],
-                     "min": 0, "max": P.SWING * P.ARM_TEETH / P.SERVO_TEETH, "default": 0}),
+              joint=revolute([0, P.SERVO_Y_AXIS, P.SERVO_Z_AXIS], high=P.SWING * P.ARM_TEETH / P.SERVO_TEETH, pivot_as=list)),
         _made("pivot_pin", "pin", "steel", "cots", P.STEEL, "3 mm silver steel pivot pin", stock="3 mm silver steel rod"),
-        {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "arm",
-         "rotates_with": "fixed", "at": [P.WM_X, *head], "rot": [0, 0, 0], "exposed": True,
-         "exposed_reason": "hammer-saw motor sits bare on the arm tip, as on the real robot"},
+        _bought("wm_stator", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", [P.WM_X, *head], parent="arm", rotates_with="fixed", exposed=True,
+                exposed_reason="hammer-saw motor sits bare on the arm tip, as on the real robot"),
         _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 3 mm steel", parent="arm",
               rotates_with="blade", drive="motor_is_hub", at=[P.BLADE_X0, *head], secondary_ops=["drilled"], min_web_mm=0.4,
               min_web_reason="the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1,
                       "locking_bar": "blade_lock"},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.BLADE_X0, *head], "min": 0, "max": 360, "default": 0}),
-        {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", "parent": "blade",
-         "rotates_with": "blade", "at": [P.WM_X - P.BLADE_X0, 0, 0], "rot": [0, 0, 0], "exposed": True,
-         "exposed_reason": "outrunner bell drives the blade directly"},
+              joint=revolute([P.BLADE_X0, *head], pivot_as=list)),
+        _bought("wm_bell", "other", "brotherhobby_tc1404_3800kv__bell", [P.WM_X - P.BLADE_X0, 0, 0], role="rotor", parent="blade",
+                rotates_with="blade", exposed=True, exposed_reason="outrunner bell drives the blade directly"),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock, removed before a fight", print_orientation="-x",
               parent="arm", tethered=True),
     ]
     for s, v in SIDE.items():
         flip = [0, 0, 0] if v > 0 else [0, 0, 180]
-        parts.append({"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.MOTOR_Y[v], P.WHEEL_R],
-                      "rot": flip, "retained": "pocket", "exposed": True,
-                      "exposed_reason": "gearbox end shows through the lid notch beside the wheel, as on the real robot"})
+        parts.append(_bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.MOTOR_Y[v], P.WHEEL_R], flip, retained="pocket",
+                             exposed=True, exposed_reason="gearbox end shows through the lid notch beside the wheel, as on the real robot"))
         for e in ("front", "rear"):
             parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.DARK, "Wheel hub with drive gear",
                                print_orientation="+x" if (v > 0) == (e == "front") else "-x"))
@@ -96,20 +93,18 @@ def _parts():
                                print_orientation="+x"))
         parts.append(_made(f"idler_{s}", "other", "nylon", "fdm", P.DARK, "Idler gear, rear wheel to front wheel",
                            print_orientation="+x" if v > 0 else "-x",
-                           joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.IDLER_Y, P.WHEEL_R], "min": 0, "max": 360, "default": 0}))
+                           joint=revolute([0, P.IDLER_Y, P.WHEEL_R], pivot_as=list)))
         parts.append(_made(f"axle_idler_{s}", "shaft", "steel", "turned", P.STEEL, "Headed idler axle"))
     parts += [
         _made("axle_front_r", "shaft", "steel", "turned", P.STEEL, "Headed front wheel axle"),
         _made("axle_rear_l", "shaft", "steel", "turned", P.STEEL, "Rear wheel axle, turns with the wheel, headed inside"),
-        {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": [P.SERVO_X, P.SERVO_Y, P.SERVO_Z_AXIS], "rot": [90, 0, -90],
-         "retained": "pocket"},
-        {"id": "battery", "kind": "battery", "catalog": "tattu_2s_300_75c_hv", "at": P.BATTERY_AT, "rot": [0, 0, 0], "retained": "pocket"},
-        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [90, 0, 90], "retained": "clamp",
-         "retained_reason": "stands in a printed slot, the lid presses on its top edge"},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, 0], "retained": "strap",
-         "retained_reason": "cable tie through two floor slots"},
-        {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": P.SWITCH_AT, "rot": [0, 0, 90], "tool_free": True,
-         "marked": True, "label": "POWER ON/OFF", "off_dir": [0, -1, 0]},
+        _bought("servo", "servo", "servo_cs07", [P.SERVO_X, P.SERVO_Y, P.SERVO_Z_AXIS], [90, 0, -90], retained="pocket"),
+        _bought("battery", "battery", "tattu_2s_300_75c_hv", P.BATTERY_AT, retained="pocket"),
+        _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 90], retained="clamp",
+                retained_reason="stands in a printed slot, the lid presses on its top edge"),
+        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, retained="strap", retained_reason="cable tie through two floor slots"),
+        _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
+                off_dir=[0, -1, 0]),
     ]
     return parts
 
@@ -143,8 +138,7 @@ def _connections():
               (f"axle_idler_{s}", "tub", "press_fit", "3 mm shank pressed 6 mm deep into a printed wall boss")]
         for e in ("front", "rear"):
             c.append((f"tyre_{e}_{s}", f"hub_{e}_{s}", "press_fit", "TPU tyre stretched over the hub rim between the gear and the outer lip"))
-    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": 0.1 if a.startswith(("hub", "tyre")) else 0.05} if m == "press_fit" else {})}
-            for a, b, m, why in c]
+    return [_join(*row) for row in c]
 
 
 AWG = {"power": 22, "motor": 26, "signal": 28}
@@ -159,8 +153,7 @@ def _gears():
 
 
 def _wires():
-    def w(wid, a, b, kind, awg, slack=SLACK, **kw):
-        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+    w = wirer("kind", "awg", "slack", order="id from to kind awg slack_mm *", via_as=list, slack=SLACK)
     return [
         w("w_bat_sw", "battery.jst_ph", "switch.in", "power", AWG["power"], via=P.BATTERY_VIA),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"]),
@@ -196,6 +189,4 @@ def make_spec():
 
 
 def main():
-    out = Path(__file__).resolve().parents[2] / "spec.json"
-    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print(f"wrote {out}")
+    write_spec(Path(__file__).resolve().parents[2], make_spec(), end="\n")

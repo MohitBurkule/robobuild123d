@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from robot.specgen import DOWN, ORIGIN, UP, buyer, connector, overlapper, recorder, revolute, rounded, screwer, write_spec  # noqa: E402
+from robot.specgen import DOWN, UP, buyer, connector, overlapper, recorder, revolute, rounded, screwer, write_spec  # noqa: E402
 
 
 # ---------------------------------------------------------------- masters: hull (photo fit)
@@ -502,7 +502,6 @@ def foot_shape():
     h, w = FOOT_HALF - FOOT_WALL, FOOT_WALL / 2
     ring = CAM_R + RUN + FOOT_WALL
     edge = r - FOOT_WALL - 3.0
-    inner = lambda y0, y1, z0: [(y0, z0), (y1, z0 - 4.5), (y1, edge), (y0, edge + 2.2)]
     slot = 1.0 + 0.2
     lo = [(w, -ring), (h, -ring + 6), (h, -edge), (w, -edge - 2.2)]
     up = [(slot + FOOT_WALL, ring + 0.6), (h, ring - 5), (h, edge), (slot + FOOT_WALL, edge + 1.8)]

@@ -390,6 +390,7 @@ def fork():
     tz = FLOOR_Z + 0.8
     ty = py + math.sqrt(FORK_LEN ** 2 - (tz - pz) ** 2)
     ux, uz = (ty - py) / FORK_LEN, (tz - pz) / FORK_LEN
+
     def on(s, h):
         return py + ux * s - uz * h, pz + uz * s + ux * h
     h = FORK_W / 2

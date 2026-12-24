@@ -113,6 +113,7 @@ bought("nut_link", "nut", "nut_m2", (X1 + .8, *P.ARM_PIN), (0, 90, 0), **ON_ARM)
 screw("s_link", "M2x22", (-X1, *P.ARM_PIN), (1, 0, 0), ["arm"], "nut_link")
 seats["s_link"] = surface_nut(2 * X1)
 
+
 # ---- wires
 def lane(x, dz, back=False):
     """Two waypoints that take a wire past the servo horn, in the gap between the link and the battery."""
