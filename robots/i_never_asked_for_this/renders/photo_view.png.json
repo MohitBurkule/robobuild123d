@@ -1,0 +1,116 @@
+{
+ "spec": "/home/user/robobuild123d/robots/i_never_asked_for_this/spec.json",
+ "rendered_at": 1798101302.541876,
+ "bodies": [
+  "tub",
+  "lid",
+  "guard_r",
+  "guard_l",
+  "wedge",
+  "motor_fr",
+  "hub_fr",
+  "tyre_fr",
+  "motor_fl",
+  "hub_fl",
+  "tyre_fl",
+  "motor_rr",
+  "hub_rr",
+  "tyre_rr",
+  "motor_rl",
+  "hub_rl",
+  "tyre_rl",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid_r0",
+  "ins_lid_r1",
+  "ins_lid_l0",
+  "ins_lid_l1",
+  "ins_sw_0",
+  "ins_sw_1",
+  "s_lid_r0",
+  "s_lid_r1",
+  "s_lid_l0",
+  "s_lid_l1",
+  "s_plate_r0",
+  "s_plate_r1",
+  "s_plate_l0",
+  "s_plate_l1",
+  "s_sw_0",
+  "s_sw_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    11.0,
+    -35.2,
+    -2.5
+   ],
+   "to": [
+    21.0,
+    -26.2,
+    3.35
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    24.0,
+    -26.2,
+    3.35
+   ],
+   "to": [
+    3.999999999999999,
+    -15.9,
+    -5.0
+   ]
+  },
+  "w_fr": {
+   "from": [
+    -4.000000000000001,
+    -15.9,
+    -5.0
+   ],
+   "to": [
+    12.850000000000001,
+    -13.6,
+    3.0
+   ]
+  },
+  "w_fl": {
+   "from": [
+    -3.999999999999999,
+    7.1,
+    -5.0
+   ],
+   "to": [
+    -12.850000000000001,
+    -13.600000000000001,
+    3.0
+   ]
+  },
+  "w_rr": {
+   "from": [
+    -4.000000000000001,
+    -15.9,
+    -5.0
+   ],
+   "to": [
+    12.850000000000001,
+    -45.2,
+    3.0
+   ]
+  },
+  "w_rl": {
+   "from": [
+    -3.999999999999999,
+    7.1,
+    -5.0
+   ],
+   "to": [
+    -12.850000000000001,
+    -45.2,
+    3.0
+   ]
+  }
+ }
+}

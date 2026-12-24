@@ -1,67 +1,118 @@
 {
- "spec": "/tmp/agentR/stagnant/robots/stagnant/spec.json",
- "rendered_at": 1797506200.1556401,
+ "spec": "/home/user/robobuild123d/robots/stagnant/spec.json",
+ "rendered_at": 1798101349.068068,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
+  "tub",
+  "lid",
   "front_plate",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_switch",
-  "fs_front_plate_0",
-  "fs_front_plate_1"
+  "horn_r",
+  "horn_l",
+  "arm_r",
+  "arm_l",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_front0",
+  "ins_front1",
+  "motor_fr",
+  "wheel_fr",
+  "motor_fl",
+  "wheel_fl",
+  "motor_rr",
+  "wheel_rr",
+  "motor_rl",
+  "wheel_rl",
+  "battery",
+  "esc",
+  "switch",
+  "ins_arm_r",
+  "nut_r0",
+  "nut_r1",
+  "ins_arm_l",
+  "nut_l0",
+  "nut_l1",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_front0",
+  "s_front1",
+  "s_arm_r",
+  "b_horn_r0",
+  "b_horn_r1",
+  "s_arm_l",
+  "b_horn_l0",
+  "b_horn_l1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    0.012999999999998652,
-    -10.983,
-    -3.989
+    -11.0,
+    13.2,
+    -2.1
    ],
    "to": [
     -4.0,
-    -18.6,
-    -5.0
+    -24.0,
+    2.0
    ]
   },
   "w_sw_esc": {
    "from": [
     4.0,
-    -18.6,
-    -5.0
+    -24.0,
+    2.0
    ],
    "to": [
-    -42.986999999999995,
-    4.0169999999999995,
-    -3.489
+    -11.5,
+    -15.5,
+    -4.6
    ]
   },
-  "w_m1": {
+  "w_m_fr": {
    "from": [
-    -19.987,
-    12.017,
-    -3.489
+    11.5,
+    -7.5,
+    -4.6
    ],
    "to": [
-    27.6,
-    -12.0,
+    12.0,
+    8.0,
     0.0
    ]
   },
-  "w_m2": {
+  "w_m_fl": {
    "from": [
-    -42.986999999999995,
-    12.017,
-    -3.489
+    -11.5,
+    -7.5,
+    -4.6
    ],
    "to": [
-    -27.6,
-    -12.000000000000002,
+    -12.0,
+    1.9999999999999982,
+    0.0
+   ]
+  },
+  "w_m_rr": {
+   "from": [
+    11.5,
+    -7.5,
+    -4.6
+   ],
+   "to": [
+    12.0,
+    -24.0,
+    0.0
+   ]
+  },
+  "w_m_rl": {
+   "from": [
+    -11.5,
+    -7.5,
+    -4.6
+   ],
+   "to": [
+    -12.0,
+    -30.0,
     0.0
    ]
   }

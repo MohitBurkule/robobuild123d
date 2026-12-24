@@ -55,6 +55,19 @@ def test_o_ring_stretch():
     assert f["tension.belt_stretch"].severity == "blocker"
 
 
+def test_long_drum_core_is_measured_about_its_joint_axis():
+    """A drum core is longer than it is wide and sits beside the motor pulley: only the distance and radii across the axis count."""
+    parts = _belt_parts("o_ring", (80 + 10 * math.pi) / 1.10)
+    parts[1]["shape"]["height"] = 50
+    parts[1]["at"][0] = 12
+    parts[1]["joint"] = {"kind": "revolute", "axis": [1, 0, 0], "pivot": [12, 40, 20], "min": 0, "max": 360}
+    f, _ = _ids(parts)
+    assert "tension.ok" in f
+    parts[-1]["belt"]["length_mm"] *= 1.10
+    f, _ = _ids(parts)
+    assert "tension.ok" not in f
+
+
 def test_toothed_belt_needs_adjustable_tensioner():
     need = 80 + 10 * math.pi
     f, _ = _ids(_belt_parts("gt2", need))
