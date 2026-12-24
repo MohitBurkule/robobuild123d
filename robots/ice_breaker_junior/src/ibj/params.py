@@ -49,8 +49,8 @@ RELIEF_Y = (-1.1, -0.3)  # the tub steps in between these to clear the tyre
 GUARD_T = 1.4
 GUARD_X0 = WHEEL_X0 + WHEEL_W + RUN + 0.4
 GUARD_X1 = GUARD_X0 + GUARD_T
-GUARD_R = 13.4
-GUARD_Y, GUARD_Z = WHEEL_Y + 0.1, WHEEL_Z
+GUARD_R = 14.0
+GUARD_Y, GUARD_Z = WHEEL_Y - 0.7, WHEEL_Z
 GUARD_FRONT = 12.4
 GUARD_KNEE = 0.6        # the arm reaches full width here
 GUARD_Z0, GUARD_Z1 = 8.0, 21.4
@@ -262,7 +262,7 @@ HORN_WAIST = 2.05
 HORN_RISE, HORN_HOLE_R, HORN_HOLE_Z = 6.3, 1.1, 9.3
 STRAP_WAIST, STRAP_WAIST_DY, STRAP_WAIST_DZ = 0.62, 2.6, 1.6
 HUB_WALL, HUB_CORE_R, HUB_CORE_IN = 1.4, 3.6, 0.4
-HUB_HOLE_R, HUB_HOLE_AT, HUB_HOLES = 3.0, 7.8, 6     # lightening holes in the hub's web
+HUB_HOLE_R, HUB_HOLE_AT, HUB_HOLES = 3.3, 7.8, 6     # lightening holes in the hub's web
 SHAFT_FLAT = 1.0             # flat of the D shaft, from its axis
 
 
