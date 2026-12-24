@@ -5,8 +5,9 @@ import math
 
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Lid, Plan, Post, Press, Rails, Shell
 from robot.cad.four_wheel import FAR, cut_holes
-from robot.cad.parts_lib import both, front_profile, on_side, one, rod_z, span
+from robot.cad.parts_lib import both, front_profile, one, rod_z, span
 from robot.cad.rounding import soften
 
 from . import params as P
@@ -14,6 +15,28 @@ from . import sticker
 from .fasteners import screws
 
 D = P.DRIVE
+
+
+def plus(waist, arm, ends, tabs):
+    """Cross-shaped plan: half width `waist` from end to end, `arm` between the wheels; `ends` and `tabs` are (front, rear) y."""
+    (yf, yr), (a, b) = ends, tabs
+    return Plan(tuple((x, y, 0.0) for x, y in ((waist, yr), (waist, b), (arm, b), (arm, a), (waist, a), (waist, yf))))
+
+
+# The rooms: the bay from end to end and the room under the lid's tabs between the wells. Its walls are INNER thick, the leaning
+# outer wall is that of `lean_room`.
+PLAN = plus(D.bay_x + P.INNER, P.WAIST_X - P.WALL + P.INNER, (P.BAY_Y[0] + P.INNER, P.BAY_Y[1] - P.INNER), P.TAB_Y)
+LID_PLAN = plus(P.LID_X, P.TAB_X, P.LID_Y, P.TAB_Y)
+HELD = {"battery": P.BAT_BOX, "radio": P.ESC_BOX}
+CHASSIS = Chassis(
+    Shell(PLAN, P.INNER, P.BOTTOM, P.FLOOR_Z, P.TOP, tuple(Post(x, y, P.POST_R, min_gap=P.POST_GAP) for x, y in P.LID_SCREWS),
+          corner_r=P.CORNER, notch_r=0.0),
+    Lid(LID_PLAN, P.LID_Z, P.TOP, P.LID_GAP),
+    motors=D.seats(),
+    bays=(Rails("battery", P.BAT_BOX, P.RIB, P.FENCE_H, P.SNUG, lap=(P.BAT_BOX.size[0] - P.LEAD_GAP) / 2 + P.SNUG),
+          Rails("radio", P.ESC_BOX, P.RIB, P.FENCE_H, P.SNUG, lap="ring")),
+    presses=tuple(Press(n, b, P.RIB, P.PRESS * b.size[1], P.SNUG) for n, b in HELD.items()),
+)
 
 
 def hexagon(inset, z0, z1):
@@ -40,36 +63,32 @@ def wells():
     return [both(inside(a, b, x0, P.BOTTOM - 1)) for a, b in P.WELL_Y]
 
 
-def side_rooms():
-    """Hollow between the wells under the lid's tabs."""
-    a, b = P.TAB_Y
-    return both(inside(a - P.INNER, b + P.INNER, D.bay_x - 1, P.FLOOR_Z))
+def lean_room():
+    """What bounds the rooms: the inside of the leaning walls."""
+    return front_profile(hexagon(P.WALL, P.FLOOR_Z, P.TOP + 1), 0, P.REAR)
 
 
-def cross(gap=0.0):
-    """Outline of the lid (gap < 0) or of its seat."""
+def seat():
+    """Cutter for the sunk lid; it also clears the round corners of the wells beside the tabs."""
+    g, wide = P.LID_GAP, P.LID_GAP + P.CORNER
     (yf, yr), (a, b) = P.LID_Y, P.TAB_Y
-    s = bd.Pos(0, (yf + yr) / 2) * bd.Rectangle(2 * (P.LID_X + gap), yf - yr + 2 * gap)
-    if gap > 0:
-        gap += P.CORNER                            # clears the round corners of the wells beside the tabs
-    s += bd.Pos(0, (a + b) / 2) * bd.Rectangle(2 * (P.TAB_X + P.LID_GAP * (gap > 0) + min(gap, 0)), a - b + 2 * gap)
-    return bd.Pos(0, 0, P.LID_Z) * bd.extrude(s, P.LID_T + (gap > 0))
+    plan = plus(P.LID_X + g, P.TAB_X + g, (yf + g, yr - g), (a + wide, b - wide))
+    return bd.Pos(0, 0, P.LID_Z) * bd.extrude(plan.sketch(), FAR)
 
 
-def posts(base):
-    """Screw posts, each run into the wall beside it; the front ones also take the screws of the front plate."""
+def webs(base):
+    """The posts under the lid's tabs run on to the leaning outer walls."""
+    spans = [post.spans(PLAN, P.INNER) for post in CHASSIS.shell.posts if post.x > P.LID_X]
+    return [both(span(x0, P.WAIST_X, y0, y1, base, P.LID_Z)) for x0, _, y0, y1 in spans]
+
+
+def bosses(base):
+    """What the screws of the front plate go into: the front lid posts run on to the front wall, and a block at each side."""
     r, top = P.POST_R, P.LID_Z
-    out = [rod_z(r, base, top, x, y) for x, y in P.LID_SCREWS]
-    for x, y in P.LID_SCREWS:
-        if abs(x) > P.LID_X:
-            out.append(on_side(span(abs(x), P.WAIST_X, y - r, y + r, base, top), x))
-        elif y < P.AXLES[1]:
-            out.append(span(x - r, x + r, y, P.REAR, base, top))
     inner, outer = P.PLATE_SCREWS[1], P.PLATE_SCREWS[0]
     x, y = P.LID_SCREWS[0]
-    out += [span(-r, r, y, 0, base, top), both(span(inner - r, x + r, y, 0, base, top)),
+    return [span(-r, r, y, 0, base, top), both(span(inner - r, x + r, y, 0, base, top)),
             both(span(outer - r, P.LID_X, -P.PLATE_BOSS, 0, P.PLATE_SCREW_Z - r, P.PLATE_SCREW_Z + r))]
-    return out
 
 
 def ledges():
@@ -86,33 +105,18 @@ def near_screws(e):
 
 
 def tub():
-    s = outside()
-    for w in wells():
-        s -= w
-    bay = span(-D.bay_x, D.bay_x, *P.BAY_Y, P.FLOOR_Z, FAR)
-    s -= bd.fillet(bay.edges().filter_by(bd.Axis.Z), P.CORNER)
-    s -= side_rooms()
-    base = P.FLOOR_Z - P.BITE
-    ribs = [*D.cradles(base), *posts(base), *ledges(),
-            D.fence(P.BAT_AT, P.BAT, base, P.FLOOR_Z + P.FENCE_H, "+y"), D.fence(P.ESC_AT, P.ESC_SIZE, base, P.FLOOR_Z + P.FENCE_H)]
     shape = outside()
-    for r in ribs:
-        s += r & shape
-    for c in D.axle_slots(FAR):
-        s -= c
-    s = soften(s - cross(P.LID_GAP), P.POST_FIL, near_screws)
+    for w in wells():
+        shape -= w
+    base = P.FLOOR_Z - P.BITE
+    adds = [r & shape for r in (*webs(base), *bosses(base), *ledges())]
+    s = CHASSIS.tub(adds, (), shape, lean_room(), finish=lambda b: soften(b - seat(), P.POST_FIL, near_screws))
     return one(cut_holes(s, "tub", screws(), host="tub"))
 
 
 def lid():
-    s = cross(-P.LID_GAP)
     root = P.LID_Z + P.BITE
-    for r in D.hold_downs(root):
-        s += r
-    for (x, y), size, low in ((P.BAT_AT, P.BAT, P.BAT_Z), (P.ESC_AT, P.ESC_SIZE, P.ESC_Z)):
-        for k in (-1, 1):
-            u = x + k * size[0] / 4
-            s += span(u - P.RIB / 2, u + P.RIB / 2, y - size[1] / 3, y + size[1] / 3, low + size[2] / 2 + P.SNUG, root)
+    s = CHASSIS.lid(D.hold_downs(root))
     x, y, a = P.SWITCH_HOLE
     (fx, fy), side = P.SW_FRAME, x + a / 2
     s += span(x - fx, x + fx, y - fy, y + fy, P.SW_SEAT, root) + span(side, side + P.RIB, y - fy, y + fy, P.SHIELD_Z, root)
