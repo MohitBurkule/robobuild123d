@@ -25,7 +25,13 @@
  "build": {
   "pantherk_ii.aws66.webp": {
    "spec": "spec_nameplate.json",
-   "why": "AWS 66 white build: one full-width name-plate wedge in front, no prongs"
+   "why": "AWS 66 white build: one full-width name-plate wedge in front, no prongs, white lid without tabs, a clear polycarbonate guard on both sides"
   }
+ },
+ "see_through": {
+  "pantherk_ii.aws66.webp": [
+   "guard_r",
+   "guard_l"
+  ]
  }
 }

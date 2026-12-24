@@ -6,30 +6,24 @@ import build123d as bd
 from . import params as P
 from .shapes import box, ease, prism_x, rod_x, rod_z, round_notches
 
-TEETH = 2
-SPIRAL_STEPS = 24
-HOOK_R = 1.2            # inside radius at the root of the hook
-TOOTH_REST_DEG = -50.0  # the front tooth parks low, as in the AWS74 photo
-HOLE_R = 2.4            # four round holes: one takes the pit pin, all of them save weight
-N_HOLES = 4
+HOOK_R = 1.2            # inside radius where the tooth leaves the round body
+PIN_HOLE_R = P.LOCK_PIN_R + 0.35     # the pit pin's hole
+BALANCE_AT = (-55, 0, 55)            # balance holes, degrees either side of the heavy (tooth) side
 PILOT_FIT = 0.1
 WRENCH_AT, WRENCH_R = 0.6, 0.8   # pin-wrench holes in the carrier: place along its radius, hole radius
 
 
+def _polar(r, deg):
+    return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
+
+
 def disc_outline():
-    """Two-tooth snail: each half turn grows from ROOT_R to TIP_R, then steps back radially into a hook."""
-    pts, step = [], 180 / SPIRAL_STEPS
-    for t in range(TEETH):
-        for i in range(SPIRAL_STEPS + 1):
-            a = math.radians(180 * t + step * i + TOOTH_REST_DEG)
-            r = P.TIP_R - (P.TIP_R - P.ROOT_R) * i / SPIRAL_STEPS
-            pts.append((r * math.cos(a), r * math.sin(a)))
-    n = SPIRAL_STEPS + 1
-    a, b = pts[:n], pts[n:]
-    edges = [bd.Spline(*a), bd.Line(a[-1], b[0]), bd.Spline(*b), bd.Line(b[-1], a[0])]
-    face = bd.make_face(bd.Curve() + edges)
-    roots = [v for v in face.vertices() if math.hypot(v.X, v.Y) < (P.ROOT_R + P.TIP_R) / 2]
-    return bd.fillet(roots, HOOK_R)
+    """Round body with one long tooth that tapers to a blunt tip on the TIP_R circle, parked forward and down."""
+    root = P.ROOT_R - P.DISC_T / 2          # starts inside the round body, so the two always join
+    half = math.degrees(math.asin(P.TOOTH_TIP_W / 2 / P.TIP_R))
+    pts = [_polar(root, P.TOOTH_FRONT), _polar(P.TIP_R, P.TOOTH_DEG + half), _polar(P.TIP_R, P.TOOTH_DEG - half),
+           _polar(root, P.TOOTH_BACK)]
+    return round_notches(bd.Circle(P.ROOT_R) + bd.make_face(bd.Polyline(*pts, close=True)), HOOK_R)
 
 
 def pilot(clear=0.0):
@@ -46,11 +40,19 @@ def lock_angle():
     return math.degrees(math.atan2(P.LOCK_Z - P.AXIS_Z, P.LOCK_Y - P.AXIS_Y))
 
 
+def balance_holes(sketch, reach):
+    """Three round holes on the tooth's side, just large enough to bring the mass centre back on the shaft."""
+    c = sketch.center(bd.CenterOf.MASS)
+    moment, heavy = sketch.area * math.hypot(c.X, c.Y), math.degrees(math.atan2(c.Y, c.X))
+    r = math.sqrt(moment / (math.pi * reach * sum(math.cos(math.radians(a)) for a in BALANCE_AT)))
+    return [bd.Pos(*_polar(reach, heavy + a)) * bd.Circle(r) for a in BALANCE_AT]
+
+
 def disc():
     s = disc_outline() - flat_turn(bd.fillet(pilot(PILOT_FIT).vertices(), P.BLEND / 2))
     reach = math.hypot(P.LOCK_Z - P.AXIS_Z, P.LOCK_Y - P.AXIS_Y)
-    for h in bd.PolarLocations(reach, N_HOLES, lock_angle()):
-        s = s - h * bd.Circle(HOLE_R)
+    s = s - bd.Pos(*_polar(reach, lock_angle())) * bd.Circle(PIN_HOLE_R)
+    s = s - balance_holes(s, (P.PILOT_R + P.ROOT_R) / 2)      # midway between bore and rim
     return prism_x(s, -P.DISC_T / 2, P.DISC_T / 2, (P.AXIS_Y, P.AXIS_Z))
 
 

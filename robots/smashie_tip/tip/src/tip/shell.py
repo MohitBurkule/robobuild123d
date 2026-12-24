@@ -206,5 +206,11 @@ def floor():
 
 
 def strap():
-    bar = bd.Pos(0, P.REAR_SCREW[1]) * bd.SlotCenterToCenter(2 * P.REAR_SCREW[0], 2 * P.STRAP_R)
-    return bd.Pos(0, 0, P.COVER_TOP) * bd.extrude(bar, P.STRAP_T)
+    """Upright on the back face of the two towers."""
+    bar = bd.SlotCenterToCenter(2 * P.REAR_SCREW[0], 2 * P.STRAP_R)
+    return bd.extrude(bd.Plane(origin=(0, P.REAR_Y, P.STRAP_Z), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * bar, P.STRAP_T)
+
+
+def label():
+    """ON sticker on the cover over the right gearmotor."""
+    return bd.Pos(P.LABEL_X, P.HOUSE_Y, P.COVER_TOP + P.LABEL_T / 2) * bd.Box(P.LABEL_W, P.LABEL_L, P.LABEL_T)

@@ -8,6 +8,10 @@
 >
 > - `spec.json`: AWS 71, white, five gills. `spec_blade.json`: AWS 67, yellow, clear plate over a steel scraper blade.
 > - Both come from `make_spec.py` (no argument, or `aws67`) and the parts in `src/firstbot/`. Sizes live in `params.py`.
+> - Checked against the aws67 photo on 2026-12-24 through the solved camera. The blade build now has its own eyes (8 mm further back, taller,
+>   small pupils), a 4 mm longer arm, no pin holes, and plate screws driven straight into the wedge. Still different: the photo's eyes sit
+>   another 4 mm back (our lid ends there), the clear plate reaches 4 mm further up (it would cover our lid seam), the lid screws sit elsewhere,
+>   the arm stands about 3 mm to the robot's right, and the side walls carry green tape.
 
 Source photos (AWS wiki, cut out onto white except aws66):
 - `robots/my_first_bot/reference/my_first_bot.aws66.webp` (AWS 66, 539 × 568 px, small, not cut out). An **early version** with a **wood-grain yellow shell**, seen from almost straight **above** (camera about 60–70° above the floor), the robot rotated so its sloped end faces the upper-left. It sits on a yellow/orange table next to other robots (a dark box at the top, a clear polycarbonate robot with a black wheel at the bottom-left, which is **not** part of this robot).

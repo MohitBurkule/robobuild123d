@@ -35,7 +35,7 @@ HOUSE_Z = 13.8
 DECK_BACK = -25.6
 OPEN_X = 22.3         # half width of the opening round the plate
 OPEN_Y = 14.4
-SLOT_W, SLOT_H = 4.6, 11.0
+SLOT_W, SLOT_H = 6.6, 16.0          # window in the cheek, the hub shows through it
 CLEAR_Z = 1.0         # flat bottom above the floor
 
 # --- the tipping plate
@@ -47,7 +47,7 @@ SKIN = 1.0            # behind the rim
 RIM = 2.0
 BARREL_R = 2.4
 BARREL_L = 8.0
-ANGLE = 37.3          # as photographed in AWS74 and AWS76
+ANGLE = 40.0          # as photographed in AWS74 and AWS76 (camera fits give 37 to 43)
 ANGLE_REST = 24.9     # AWS73 fits 23.2 plus or minus 1; the rest is air over the battery
 HINGE_BOSS_R = 2.2
 
@@ -94,6 +94,7 @@ WHEEL_X0, WHEEL_X1 = 28.0, HALF_W - WALL - RUN
 TYRE_T = 2.0
 HUB_X0 = WELL_X + RUN / 2
 MOTOR_X = WELL_X - RIB - MOTOR_GAP - MOTOR_FACE_X
+LABEL_X = MOTOR_X
 REAR_Y = -55.6
 
 # --- under the deck
@@ -104,7 +105,7 @@ SERVO_TOP = SERVO_Z + SERVO_T / 2
 EAR_Y = SERVO_Y + EAR_AT
 HORN_X = SERVO_X + SERVO_SHAFT
 HORN_IDLE = 5.0                                     # degrees the horn drops below the resting plate
-HORN_L, HORN_R, HORN_TIP_R, HORN_T = 15.0, 3.4, 1.8, 3.0
+HORN_L, HORN_R, HORN_TIP_R, HORN_T = 17.0, 3.4, 1.8, 3.0
 BAT_X = HALF_W - WALL - SNUG - BAT_L / 2
 BAT_Y = WELL_Y + RIB + SNUG + BAT_W / 2
 BAT_Z = FLOOR_TOP + EASY + BAT_H / 2
@@ -121,7 +122,9 @@ MID_SCREW_L = (-FRONT_SCREW[0], WELL_Y + RIB + BLEND + 2 * EASY + PAD_R)      # 
 REAR_SCREW = (MID_SCREW[0], REAR_Y + RIB + BLEND + 2 * EASY + PAD_R)
 FLOOR_SCREWS = {"front_r": FRONT_SCREW, "front_l": (-FRONT_SCREW[0], FRONT_SCREW[1]), "mid_r": MID_SCREW, "mid_l": MID_SCREW_L,
                 "rear_r": REAR_SCREW, "rear_l": (-REAR_SCREW[0], REAR_SCREW[1])}
-STRAP_T, STRAP_R = 1.6, 3.1
+STRAP_T, STRAP_R = 1.6, 3.1                         # upright across the back, its screws point forward
+STRAP_Z = COVER_TOP - STRAP_R
+LABEL_L, LABEL_W, LABEL_T = 8.0, 5.0, 0.1           # the white ON sticker beside the right tower
 PIN_R, PIN_HEAD_R, PIN_HEAD_T = 1.0, 2.0, 1.2                   # hinge: the plain end of a long M2 screw
 PIN_BITE = 0.05                                     # it cuts its own thread in the shell
 PIN_IN = 6.0                                        # how far it reaches into the plate

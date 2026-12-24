@@ -391,30 +391,10 @@ def _descendants(spec, pid):
 
 
 def rotor_set(spec, wid):
-    """Parts that turn with the weapon: the weapon, its hub(s), children, fused or rigidly connected parts."""
-    rot = {wid}
-    changed = True
-    while changed:
-        changed = False
-        for p in spec.parts:
-            if p.id in rot:
-                continue
-            j = p.joint is not None
-            if (p.parent in rot and not j) or (p.fused_with in rot):
-                rot.add(p.id)
-                changed = True
-        for c in spec.connections:
-            if c.method in ("shaft", "bearing", "spin", "slip"):
-                continue
-            for a, b in ((c.a, c.b), (c.b, c.a)):
-                pb = spec.part(b)
-                if a in rot and b not in rot and pb is not None and pb.kind in ("hub", "pulley", "weapon"):
-                    rot.add(b)
-                    changed = True
-    for p in spec.parts:  # a hub sitting on the weapon (same parent, overlapping) turns with it
-        if p.kind == "hub":
-            rot.add(p.id)
-    return rot
+    """Parts that turn with the weapon (see `rotor.partners`)."""
+    from .rotor import partners
+
+    return partners(spec, wid)
 
 
 def _floor(ctx):
@@ -657,7 +637,7 @@ def facts(ctx) -> dict:
             F["weapon_mass_fraction"] = rm[0] / tot
             ctx.metrics["rotor_mass_g"] = rm[0]
             ctx.metrics["rotor_bell_mass_g"] = rm[2]
-        e = ctx.metrics.get("weapon_energy_j")
+        e = ctx.metrics.get(f"weapon_energy_j.{wid}", ctx.metrics.get("weapon_energy_j"))
         if e is not None and tot:
             F["energy_j_per_kg"] = e / (tot / 1000.0)
         # drive
