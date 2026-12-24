@@ -1,15 +1,17 @@
-"""Liftoff manufactured parts, built in world coordinates at rest (floor Z = 0)."""
+"""Liftoff manufactured parts, built in world coordinates at rest (floor Z = 0).
+Tub and lids come from robot.cad.chassis with this robot's own outside (two pods under wedges) and screw bosses."""
 import math
 from functools import partial
 
 import build123d as bd
 
+from robot.cad.chassis import Bracket, Chassis, ChassisUnfit, Cradle, Lid, MotorSeat, Plan, Press, Rails, ServoSeat, Shell, Stop
 from robot.cad.parts_lib import (
-    BlindBore, both, Fence, mirrored as flip, rod_along as rod, side_profile as prism, span as box, SwitchSeat,
-    x_rod,
+    BlindBore, both, mirrored as flip, rod_along as rod, side_profile as prism, span as box, SwitchSeat, x_rod,
 )
 from robot.cad import rounding
 from robot.cad.rounding import somewhere
+from robot.shapes import pair
 
 from . import params as P
 
@@ -60,58 +62,109 @@ def skirt_screws():
 
 
 # --------------------------------------------------------------------------------------------------------- tub
+PLAN = Plan((       # one floor under both pods and the strip between them, which is shorter at both ends
+    (P.POD_X0, P.TAIL_Y, 0), (P.POD_X0, P.REAR_Y, 0), (P.REAR_X1, P.REAR_Y, 0), (P.REAR_X1, P.JOG_Y, 0),
+    (P.POD_X1, P.JOG_Y, 0), (P.POD_X1, P.NOSE_Y, 0), (P.POD_X0, P.NOSE_Y, 0), (P.POD_X0, P.FLOOR_FRONT, 0)))
+
+
+def lid_plan():
+    """Seat of both lids, with the rounded jog behind the ribbed strip; each lid is one side of it."""
+    g = P.GAP / 2
+    return Plan(((P.LID_XR + P.GAP, P.REAR_Y - P.GAP, 0), (P.LID_XR + P.GAP, P.JOG_Y + g, 0), (P.LID_X + P.GAP, P.JOG_Y + g, P.JOG_R),
+                 (P.LID_X + P.GAP, g, 0)))
+
+
+def solid_parts():
+    """What of the plan stays solid from the floor up: inner pod walls, crest walls, outer cheeks, the lid posts that also stop
+    the motors, and the rear wall."""
+    x0, x1, w, post = P.POD_X0, P.POD_X1, P.WALL, P.LID_SCREWS[1][0] - P.R_BOSS
+    right = [(x0, x0 + w, P.REAR_Y, P.NOSE_Y), (x0, x1, -w, 0), (P.CAV_X1, x1, 0, P.NOSE_Y), (post, P.REAR_X1, P.REAR_Y, P.WIN_Y[0])]
+    return (*right, *((-b, -a, y0, y1) for a, b, y0, y1 in right), (-x0, x0, P.TAIL_Y, P.BAY_REAR_Y + w))
+
+
+def motor_seat():
+    """Two saddles and a rib ahead of the motor; the lid post is behind it, the pod walls close both ends, the lid the top."""
+    m, half = P.MOTOR, (P.REAR_X1 - P.WALL + P.FUSE - P.MOTOR_X) / 2
+    outer = P.REAR_X1 - P.WALL - 2 * P.SADDLE_W
+    return MotorSeat("motor", m, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, ((P.MOTOR_X - P.SADDLE_W, P.MOTOR_X), (outer, outer + P.SADDLE_W)),
+                     0, P.SIDE_GAP, P.MOTOR_SLIP, Stop(1, half, P.WALL, P.MOTOR_GRIP, P.SIDE_GAP, half - (m.face + m.tail) / 2, axis=1),
+                     slot_gap=P.COLLAR_GAP, under=P.HOLD)
+
+
+def servo_seat():
+    """The servo drops into the left pod from above, its ears between the pod's inner wall and two posts up to the lid."""
+    g = P.POST_GAP
+    return ServoSeat("servo", P.SERVO, (-P.SERVO_X, P.SERVO_Y, P.HINGE_Z), (P.WALL, P.EAR_IN - g - P.POD_X0 - P.FUSE),
+                     P.LID_Z - P.HINGE_Z + P.SERVO_W / 2, g, P.SERVO_UNDER, P.WALL)
+
+
+def battery_ribs():
+    """One low rib along each side of the pack; those at its ends stay clear of the screw posts ahead of them."""
+    body, half = P.BATTERY.at(0, P.BAT_Y, P.FLOOR_Z), P.BAT_RIB / 2
+    ends = tuple(Stop(end, half, P.FENCE_T, P.FENCE_BAT, P.FENCE_GAP, half - P.BAT_W / 2) for end in (-1, 1))
+    return Cradle("battery", body, ((-P.BAT_RIB, P.BAT_RIB),), P.FENCE_T, P.FENCE_BAT, P.FENCE_GAP, stops=ends)
+
+
+def lid_bracket():
+    """Boss of the front lid screw, on 45 degrees off the crest wall."""
+    (x, y), r = P.LID_SCREWS[0], P.R_BOSS
+    return Bracket((x - r, x + r, y - r, -P.WALL / 2), P.LID_Z - P.INSERT_L - P.SCREW_ROOM - 1, "+y")
+
+
+SERVO_SEAT = servo_seat()
+CHASSIS = Chassis(
+    # `soften` rounds the loaded corners all together, so the plan leaves them square
+    Shell(PLAN, P.WALL, P.BELLY_Z, P.FLOOR_Z, P.DECK_Z, keep=solid_parts(), corner_r=0.0, notch_r=0.0),
+    Lid(lid_plan(), P.LID_Z, P.DECK_Z, P.GAP),
+    motors=(motor_seat(),),
+    bays=(SERVO_SEAT,
+          battery_ribs(),
+          Rails("esc", P.ESC.at(P.ESC_X, P.ESC_Y, P.FLOOR_Z), P.FENCE_T, P.FENCE_ESC, P.FENCE_GAP, P.ESC_SHARE),
+          Rails("switch", P.SWITCH.at(0, P.SW_Y, P.FLOOR_Z + P.SW_LIFT), P.FENCE_T, P.FENCE_SW, P.FENCE_GAP, P.SW_SHARE)),
+    presses=(Press("servo", SERVO_SEAT.body, P.HOLD_W, P.LID_RIB_L, P.HOLD),),
+    brackets=(lid_bracket(),),
+)
+
+
 def pod():
-    """Right pod: wide front block under the wedge and the ribbed strip, narrow rear beside the wheel."""
-    x0, x1, z0, w = P.POD_X0, P.POD_X1, P.BELLY_Z, P.WALL
+    """Outside of the right pod: wide front block under the wedge and the ribbed strip, narrow rear beside the wheel."""
+    x0, x1, z0 = P.POD_X0, P.POD_X1, P.BELLY_Z
     front = bar([(x0, z0), (x1, z0), (x1, P.DECK_Z - P.CHAMFER_H), (P.RIB_X, P.DECK_Z), (x0, P.DECK_Z)], P.JOG_Y, 0)
     nose = prism([(-1, z0), (P.NOSE_Y, z0), (P.NOSE_Y, P.wedge_z(P.NOSE_Y, P.PLATE_T)), (0, P.wedge_z(0, P.PLATE_T)), (-1, P.wedge_z(0, P.PLATE_T))], x0, x1)
     d = (0, math.cos(P.W), -math.sin(P.W))      # the side chamfer runs on down the wedge
     tri = bd.make_face(bd.Polyline((x1 + 1, 0, 1), (x1 + 1, 0, -P.CHAMFER_H), (x1, 0, -P.CHAMFER_H), (P.RIB_X, 0, 0), (P.RIB_X, 0, 1), close=True))
     nose -= bd.Pos(0, 0, P.wedge_z(0, P.PLATE_T)) * bd.extrude(tri, amount=P.TALL, dir=d)
-    p = front + nose + box(x0, P.REAR_X1, P.REAR_Y, P.JOG_Y + 1, z0, P.LID_Z)
-    # cavities: the front one opens under the wedge plate, the main one under the lid
-    fl, ix = P.FLOOR_Z, x0 + w
-    p -= box(ix, P.CAV_X1, 0, P.NOSE_Y - w, fl, P.TALL)
-    lx, top = P.LID_X - P.LID_REST, P.LID_Z
-    p -= bar([(ix, fl), (x1 - w, fl), (x1 - w, top - P.CHAMFER_H), (x1 - w - P.LEDGE, top - P.LEDGE), (lx, top - P.LEDGE), (lx, top + 1), (ix, top + 1)],
-             P.JOG_Y + w, -w)
-    p -= box(ix, P.REAR_X1 - w, P.REAR_Y + w, P.JOG_Y + w + 1, fl, P.TALL)
-    p -= bd.extrude(bd.Pos(0, 0, top) * bd.offset(lid_outline(), P.GAP), amount=P.TALL)      # seat of the lid
-    p -= box(0, P.LID_X, P.REAR_Y - 1, 1, top, P.TALL)
-    # wedge screw bosses on the inner side wall
+    return front + nose + box(x0, P.REAR_X1, P.REAR_Y, P.JOG_Y + 1, z0, P.LID_Z)
+
+
+def outside():
+    """Both pods, the floor between them and the room over it up to the rear wall's top."""
+    x = P.POD_X0 + 1
+    return both(pod()) + box(-x, x, P.TAIL_Y, P.FLOOR_FRONT, P.BELLY_Z, P.FLOOR_Z) + box(-x, x, P.BAY_REAR_Y, 0, P.BELLY_Z, P.BAY_REAR_Z)
+
+
+def room():
+    """All of the hollow but the ledge that follows the side chamfer under each lid's outer edge."""
+    x1, top, lx = P.POD_X1, P.LID_Z, P.LID_X - P.LID_REST
+    ledge = bar([(x1, top - P.CHAMFER_H), (x1 - P.WALL, top - P.CHAMFER_H), (x1 - P.WALL - P.LEDGE, top - P.LEDGE), (lx, top - P.LEDGE),
+                 (lx, P.TALL), (x1, P.TALL)], P.JOG_Y + P.WALL, 0)
+    return box(-BIG, BIG, -BIG, BIG, 0, P.TALL) - both(ledge)
+
+
+def wedge_bosses():
+    """Bosses of the right wedge plate's screws, on the inner side wall."""
+    out, w, r = [], P.WALL, P.R_BOSS
+    under = prism([(-w, 0), (P.TOE_Y, 0), (P.TOE_Y, P.wedge_z(P.TOE_Y, P.PLATE_T)), (-w, P.wedge_z(-w, P.PLATE_T))], 0, BIG)
     for x, y in P.WEDGE_SCREWS[:2]:
-        r = P.R_BOSS
-        b = box(x0 + P.FUSE, x + r, max(y - r - P.BORE_LEAN, -w / 2), y + r, fl - P.FUSE, P.TALL)
-        p += b & prism([(-w, 0), (P.TOE_Y, 0), (P.TOE_Y, P.wedge_z(P.TOE_Y, P.PLATE_T)), (-w, P.wedge_z(-w, P.PLATE_T))], 0, BIG)
-    # lid bosses: 45 deg bracket on the crest wall, post in the rear corner
-    (fx, fy), (rx, ry) = P.LID_SCREWS
-    r, low = P.R_BOSS, top - P.INSERT_L - P.SCREW_ROOM - 1
-    y1 = -w / 2
-    p += prism([(fy - r, low), (fy - r, top), (y1, top), (y1, low - (y1 - fy + r))], fx - r, fx + r)
-    p += box(rx - r, P.REAR_X1 - w / 2, P.REAR_Y + w / 2, P.WHEEL_Y - P.MOTOR_W / 2 - P.SIDE_GAP, fl - P.FUSE, top)     # also the motor's rear stop
-    return p
+        out.append(under & box(P.POD_X0 + P.FUSE, x + r, max(y - r - P.BORE_LEAN, -w / 2), y + r, P.FLOOR_Z - P.FUSE, P.TALL))
+    return out
 
 
-def cradle():
-    """Gearmotor pocket: front rib and two saddles, the lid boss behind; pod walls close both ends, the lid closes the top."""
-    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.SIDE_GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.SIDE_GAP
-    ix, ox, z0 = P.POD_X0 + P.WALL - P.FUSE, P.REAR_X1 - P.WALL + P.FUSE, P.FLOOR_Z - P.FUSE
-    c = box(P.MOTOR_X, ox, y1, y1 + P.WALL, z0, P.CRADLE_Z)
-    for x in (P.MOTOR_X - P.SADDLE_W, ox - P.FUSE - 2 * P.SADDLE_W):
-        c += box(x, x + P.SADDLE_W, y0 - P.FUSE, y1 + P.FUSE, z0, P.AXLE_Z - P.MOTOR_H / 2 - P.HOLD)
-    return c
-
-
-def tray(x, y, sx, sy, h):
-    """Low rib frame on the floor round a flat component."""
-    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, P.FLOOR_Z, sx, sy, h)
-
-
-def battery_ribs():
-    """One low rib along each side of the pack, clear of the screw columns."""
-    ring, k = tray(0, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT), P.BAT_RIB
-    rear = P.BAT_Y - P.BAT_W / 2
-    return ring & (box(-k, k, P.REAR_Y, 0, 0, P.TALL) + box(-BIG, BIG, rear, rear + k, 0, P.TALL))
+def bay_posts():
+    """Right-hand posts in the bay between the pods: for the cap's front screw and for the screw in its rear skirt."""
+    r, x1, yb = P.R_BOSS, P.POD_X0 + P.FUSE, P.BAY_REAR_Y
+    return [box(P.COL_X - r, x1, P.COL_Y - r, P.COL_Y + r, P.BELLY_Z, P.COL_Z),
+            box(P.SKIRT_SCREW_X - r, x1, yb, yb + P.SKIRT_LAND, P.BELLY_Z, P.BAY_REAR_Z)]
 
 
 def switch_seat():
@@ -119,18 +172,10 @@ def switch_seat():
     return SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE).at(0, P.SW_Y, P.FLOOR_Z)
 
 
-def servo_bay():
-    """(ribs, cut, pads, ear slot) of the left pod: the servo drops in from above, its ears between pod wall and ribs."""
-    x0, x1, g = P.POD_X0, P.EAR_OUT + P.POST_GAP, P.POST_GAP + P.GAP
-    y0, y1 = P.SERVO_Y - P.SERVO_L / 2 - g, P.SERVO_Y + P.SERVO_L / 2 + g
-    e0, e1 = P.SERVO_Y - P.EAR_L / 2 - g, P.SERVO_Y + P.EAR_L / 2 + g
-    z0 = P.FLOOR_Z - P.FUSE
-    ribs = box(x0 + P.FUSE, x1 + P.WALL, P.JOG_Y + P.WALL - P.FUSE, y0, z0, P.LID_Z) + box(x0 + P.FUSE, x1 + P.WALL, y1, -P.WALL / 2, z0, P.LID_Z)
-    cut = box(P.EAR_IN - P.POST_GAP, x1, e0, e1, P.FLOOR_Z, P.TALL) + box(x0 - 1, x1 + P.WALL + 1, y0, y1, P.FLOOR_Z, P.TALL)
-    pads = bd.Part() + [box(P.LID_RIB_X0, P.LID_RIB_X1, y - P.HOLD_W / 2, y + P.HOLD_W / 2, z0, P.FLOOR_Z + P.SERVO_LIFT)
-                        for y in (P.SERVO_Y - P.LID_RIB_PITCH / 2, P.SERVO_Y + P.LID_RIB_PITCH / 2)]
-    ears = box(P.EAR_IN - P.POST_GAP, x1, e0, e1, P.FLOOR_Z + P.SERVO_LIFT, P.TALL)     # square again after rounding
-    return ribs, cut, pads, ears
+def servo_pads():
+    """Two pads under the servo, which stands over the rounded foot of its pocket."""
+    return [box(-P.PAD_X1, -P.PAD_X0, y - P.HOLD_W / 2, y + P.HOLD_W / 2, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.SERVO_LIFT)
+            for y in (P.SERVO_Y - P.PAD_PITCH / 2, P.SERVO_Y + P.PAD_PITCH / 2)]
 
 
 def servo_lead():
@@ -154,62 +199,54 @@ def loaded(p):
             or math.isclose(abs(p.X), P.POD_X0, abs_tol=P.HOLD) and p.Z < P.FLOOR_Z + P.HOLD)
 
 
+def rounded_corners(body):
+    """The way through the pod walls behind the motors, then the loaded corners round, then what stands inside the roundings."""
+    x0, x1, half = P.POD_X0 - 1, P.POD_X0 + P.WALL + P.HOLD, P.MOTOR.tab_gap / 2 - P.SIDE_GAP
+    tongue = box(x0, x1, P.WHEEL_Y - half, P.WHEEL_Y + half, 0, P.TONGUE_Z)     # stops the motor between its solder tabs
+    body = body - both(box(x0, x1, *P.WIN_Y, *P.WIN_Z) - tongue)
+    # the other order crashes the kernel on the feet of the bay posts
+    return soften(bd.Part(body.solids()), P.FIL, somewhere(loaded), order="first") + servo_pads() + switch_seat()[0]
+
+
+def check_bay():
+    """The chassis does not know the posts between the pods: refuse a pack or a switch that stands in one of them."""
+    clashes = []
+    for name in ("battery", "switch"):
+        part = CHASSIS.boxes()[name].solid()
+        clashes += [f"{name} stands in the screw post at y = {post.center().Y:.1f}" for post in bay_posts()
+                    if (deep := part & post) is not None and deep.solids()]
+    if clashes:
+        raise ChassisUnfit(clashes)
+
+
+def screw_bores():
+    deep = P.INSERT_L + P.SCREW_ROOM
+    out = [half for x, y in P.WEDGE_SCREWS for half in pair(blind(wedge_pt(x, y, P.PLATE_T), P.WEDGE_IN, deep))]
+    out += [half for x, y in P.LID_SCREWS for half in pair(blind((x, y, P.LID_Z), DOWN, deep))]
+    return out + [blind((x, P.BAY_REAR_Y, z), BACK_IN, deep) for x, _, z in skirt_screws()]
+
+
+def grip_ribs():
+    """Grooves across the strips beside the lids."""
+    ys = [P.RIB_Y0 - i * P.RIB_PITCH for i in range(P.RIBS)]
+    return [half for y in ys for half in pair(box(P.LID_X + P.LEDGE, P.RIB_X, y - P.RIB_PITCH / 2, y, P.DECK_Z - P.RIB_CUT, P.TALL))]
+
+
 def tub():
-    fl0, fl1, x0 = P.BELLY_Z, P.FLOOR_Z, P.POD_X0
-    ribs, servo_cut, servo_pads, ears = servo_bay()
+    check_bay()
     post, slot = pin_post()
-    t = both(pod() + cradle()) + box(-x0 - 1, x0 + 1, P.TAIL_Y, P.FLOOR_FRONT, fl0, fl1)
-    r, yb = P.R_BOSS, P.BAY_REAR_Y
-    t += box(-x0 - 1, x0 + 1, yb, yb + P.WALL, fl0, P.BAY_REAR_Z)
-    t += both(box(P.COL_X - r, x0 + P.FUSE, P.COL_Y - r, P.COL_Y + r, fl0, P.COL_Z)
-              + box(P.SKIRT_SCREW_X - r, x0 + P.FUSE, yb, yb + P.SKIRT_LAND, fl0, P.BAY_REAR_Z))
-    t += flip(ribs) + post
-    t -= both(box(x0 - 1, x0 + P.WALL + P.HOLD, *P.WIN_Y, *P.WIN_Z))
-    t -= flip(servo_cut)
-    t = soften(t, P.FIL, somewhere(loaded)) - slot
-    t += flip(servo_pads)
-    t -= flip(ears)
-    # shaft slots, open at the top
-    s = P.SHAFT_D / 2 + P.SHAFT_CLEAR
-    ox = P.REAR_X1
-    t -= both(x_rod(ox - P.WALL - 1, ox + 1, (P.WHEEL_Y, P.AXLE_Z), s) + box(ox - P.WALL - 1, ox + 1, P.WHEEL_Y - s, P.WHEEL_Y + s, P.AXLE_Z, P.TALL))
-    for x, y in P.WEDGE_SCREWS:
-        t -= both(blind(wedge_pt(x, y, P.PLATE_T), P.WEDGE_IN, P.INSERT_L + P.SCREW_ROOM))
-    for x, y in P.LID_SCREWS:
-        t -= both(blind((x, y, P.LID_Z), DOWN, P.INSERT_L + P.SCREW_ROOM))
-    t = csk_holes(t, [(x, y, fl0) for x, y in columns()], UP, P.TALL)
-    for x, _, z in skirt_screws():
-        t -= blind((x, yb, z), BACK_IN, P.INSERT_L + P.SCREW_ROOM)
+    adds = [half for b in (*wedge_bosses(), *bay_posts()) for half in pair(b)] + [post]
     hy, hz, hd = P.SIDE_HOLE
-    t -= x_rod(-P.POD_X1 - 1, -P.CAV_X1 + 1, (hy, hz), hd / 2)
-    for i in range(P.RIBS):         # grip ribs across the strip beside the lid
-        y = P.RIB_Y0 - i * P.RIB_PITCH
-        t -= both(box(P.LID_X + P.LEDGE, P.RIB_X, y - P.RIB_PITCH / 2, y, P.DECK_Z - P.RIB_CUT, P.TALL))
-    pad, window = switch_seat()
-    t += battery_ribs() + tray(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.FENCE_ESC)
-    return t + tray(0, P.SW_Y, P.SW_L, P.SW_W, P.FENCE_SW) + pad - window
+    side_hole = x_rod(-P.POD_X1 - 1, -P.CAV_X1 + 1, (hy, hz), hd / 2)
+    t = CHASSIS.tub(adds, [slot, side_hole, switch_seat()[1], *screw_bores(), *grip_ribs()], outside(), room(), rounded_corners)
+    return csk_holes(t, [(x, y, P.BELLY_Z) for x, y in columns()], UP, P.TALL)
 
 
 # -------------------------------------------------------------------------------------------------- lids and cover
-def lid_outline():
-    """Plan of the right lid, with the rounded jog behind the ribbed strip."""
-    g, x0, x1, x2 = P.GAP / 2, P.POD_X0, P.LID_X, P.LID_XR
-    yj = P.JOG_Y - g
-    sk = bd.make_face(bd.Polyline((x0, P.REAR_Y), (x2, P.REAR_Y), (x2, yj), (x1, yj), (x1, -g), (x0, -g), close=True))
-    inner = [v for v in sk.vertices() if math.isclose(v.X, x1) and v.Y < -1 - g]
-    return bd.fillet(inner, P.JOG_R)
-
-
 def lid(side):
-    """Flat pod lid; ribs underneath hold the servo down."""
-    p = bd.extrude(bd.Pos(0, 0, P.LID_Z) * lid_outline(), amount=P.LID_T)
-    if side < 0:
-        z = P.HINGE_Z + P.SERVO_W / 2 + P.HOLD
-        for y in (P.SERVO_Y - P.LID_RIB_PITCH / 2, P.SERVO_Y + P.LID_RIB_PITCH / 2):
-            p += box(P.LID_RIB_X0, P.LID_RIB_X1, y - P.HOLD_W / 2, y + P.HOLD_W / 2, z, P.LID_Z + P.FUSE)
-    for x, y in P.LID_SCREWS:
-        p -= rod((x, y, 0), UP, P.CLEAR_D / 2, P.TALL)
-    return p if side > 0 else flip(p)
+    """Flat pod lid, one half of the chassis' lid; ribs under the left one hold the servo down."""
+    other = box(-side * BIG, side * P.POD_X0, -BIG, BIG, 0, P.TALL)
+    return CHASSIS.lid(cuts=[other, *(half for x, y in P.LID_SCREWS for half in pair(rod((x, y, 0), UP, P.CLEAR_D / 2, P.TALL)))])
 
 
 def cover():
@@ -278,14 +315,12 @@ def wedge_plate(side):
 # ------------------------------------------------------------------------------------------------------- wheels
 def wheel(side):
     """TPU wheel with fine ribbed tread and three marks on the outer face, D-bore on the 3 mm shaft."""
-    r, d = P.WHEEL_D / 2, P.SHAFT_D
+    r, h = P.WHEEL_D / 2, P.WHEEL_W / 2
     sk = bd.Circle(r) - bd.PolarLocations(r, P.TEETH) * bd.Rectangle(2 * P.TOOTH_D, P.TOOTH_GAP)
-    bore = bd.Circle(d / 2 - P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT - P.SHAFT_FIT) * bd.Rectangle(2 * d, d)
-    inner = 0 if side > 0 else P.WHEEL_W - P.HUB_DEPTH
-    solid = bd.extrude(bd.Plane.YZ * sk, amount=P.WHEEL_W) - bd.Pos(inner, 0, 0) * bd.extrude(bd.Plane.YZ * bore, amount=P.HUB_DEPTH)
+    solid = bd.Pos(-h, 0, 0) * bd.extrude(bd.Plane.YZ * sk, amount=P.WHEEL_W) - P.MOTOR.d_bore(-h - 1, P.HUB_DEPTH - h, 0, 0, -P.SHAFT_FIT)
     marks = bd.extrude(bd.Plane.YZ * (bd.Sketch() + bd.PolarLocations(P.FACE_CUT_PCR, 3, 90) * bd.Circle(P.FACE_CUT_R)), amount=P.FACE_CUT)
-    solid -= bd.Pos(P.WHEEL_W - P.FACE_CUT if side > 0 else 0, 0, 0) * marks
-    return bd.Pos(side * P.WHEEL_X - P.WHEEL_W / 2, P.WHEEL_Y, P.AXLE_Z) * solid
+    solid = bd.Pos(P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z) * (solid - bd.Pos(h - P.FACE_CUT, 0, 0) * marks)
+    return solid if side > 0 else flip(solid)
 
 
 # Parts that lie flat in a tilted frame are handed to the spec in that frame (so they print flat).
