@@ -6,11 +6,12 @@
   "axis": "x"
  },
  "photos": [
-  "brisk.aws76.webp"
+  "brisk.aws76.webp",
+  "brisk.aws78.webp"
  ],
  "view": {
   "brisk.aws76.webp": "front_right_iso",
-  "brisk.aws78.webp": "front_left_iso"
+  "brisk.aws78.webp": "front_right_iso"
  },
  "elevation": {
   "brisk.aws76.webp": 25,

@@ -87,7 +87,9 @@ def bracket():
 
 
 def link():
-    return one(bar(P.A, P.LINK_R, P.B, P.LINK_R, *P.LINK_X) - bores("lid", 0) - bores("link", 0))
+    waist = tuple(a + (b - a) * P.LINK_WAIST_AT for a, b in zip(P.A, P.B))
+    body = bar(P.A, P.LINK_R, waist, P.LINK_WAIST, *P.LINK_X) + bar(P.B, P.LINK_R, waist, P.LINK_WAIST, *P.LINK_X)
+    return one(one(body) - bores("lid", 0) - bores("link", 0))
 
 
 def arm():

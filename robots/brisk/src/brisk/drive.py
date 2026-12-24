@@ -11,7 +11,7 @@ BELT_X = P.BELT_X - P.WHEEL_X
 
 
 CROWN, CROWN_SOFT = 1.6, (0.4, 0.3)       # rounded tread corner: size, and where its middle point lies
-SEAT = 0.05                               # hub is this much proud of the tyre's bore
+SEAT = 0.1                               # hub is this much proud of the tyre's bore
 FLANGE, GROOVE_W, GROOVE_R = 1.0, 1.2, 0.55
 FLAT_GAP, SHAFT_ROOM, PIN_GAP, THRUST_R = 0.03, 0.4, 0.1, 2.6
 
@@ -32,7 +32,7 @@ def hub(rear, flat=-1):
     if rear:
         depth = P.SHAFT_END + motor_x_local() + SHAFT_ROOM
         edge = sorted((flat * (P.SHAFT_FLAT + FLAT_GAP), flat * P.HUB_R))
-        return one(body - (rod_x(P.SHAFT_R, PULLEY[0] - 1, depth) - span(-P.BIG, P.BIG, *edge, -P.HUB_R, P.HUB_R)))
+        return one(body - (rod_x(P.SHAFT_R - P.PRESS / 2, PULLEY[0] - 1, depth) - span(-P.BIG, P.BIG, *edge, -P.HUB_R, P.HUB_R)))
     return one(body + rod_x(THRUST_R, P.WHEEL_W / 2, P.TRAY_IN - P.RUN - P.WHEEL_X) - rod_x(P.PIN_R + PIN_GAP, -P.BIG, P.BIG))
 
 

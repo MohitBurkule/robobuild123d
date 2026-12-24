@@ -199,7 +199,7 @@
      "part": "arm"
     }
    },
-   "print_orientation": "-x",
+   "print_orientation": "+x",
    "solid_fraction": 1.0,
    "joint": {
     "kind": "revolute",
@@ -1107,7 +1107,7 @@
    "designation": "M2x8",
    "at": [
     30.5,
-    -24.55,
+    -24.45,
     22.4
    ],
    "dir": [
@@ -1279,7 +1279,7 @@
    "method": "press_fit",
    "reason": "hub D bore pressed on the 3 mm D shaft; the flat carries the torque",
    "mechanical_key": true,
-   "interference_mm": 0.02
+   "interference_mm": 0.05
   },
   {
    "a": "hub_front_r",
@@ -1292,14 +1292,14 @@
    "b": "tub",
    "method": "press_fit",
    "reason": "2 mm pin pressed through both tray walls, so the wheel is carried on both sides",
-   "interference_mm": 0.02
+   "interference_mm": 0.05
   },
   {
    "a": "wheel_rear_r",
    "b": "hub_rear_r",
    "method": "press_fit",
    "reason": "rubber tyre stretched over the hub",
-   "interference_mm": 0.05
+   "interference_mm": 0.1
   },
   {
    "a": "belt_r",
@@ -1312,7 +1312,7 @@
    "b": "hub_front_r",
    "method": "press_fit",
    "reason": "rubber tyre stretched over the hub",
-   "interference_mm": 0.05
+   "interference_mm": 0.1
   },
   {
    "a": "belt_r",
@@ -1333,7 +1333,7 @@
    "method": "press_fit",
    "reason": "hub D bore pressed on the 3 mm D shaft; the flat carries the torque",
    "mechanical_key": true,
-   "interference_mm": 0.02
+   "interference_mm": 0.05
   },
   {
    "a": "hub_front_l",
@@ -1346,14 +1346,14 @@
    "b": "tub",
    "method": "press_fit",
    "reason": "2 mm pin pressed through both tray walls, so the wheel is carried on both sides",
-   "interference_mm": 0.02
+   "interference_mm": 0.05
   },
   {
    "a": "wheel_rear_l",
    "b": "hub_rear_l",
    "method": "press_fit",
    "reason": "rubber tyre stretched over the hub",
-   "interference_mm": 0.05
+   "interference_mm": 0.1
   },
   {
    "a": "belt_l",
@@ -1366,7 +1366,7 @@
    "b": "hub_front_l",
    "method": "press_fit",
    "reason": "rubber tyre stretched over the hub",
-   "interference_mm": 0.05
+   "interference_mm": 0.1
   },
   {
    "a": "belt_l",
@@ -1526,22 +1526,27 @@
    "connector": "3-pin servo plug",
    "via": [
     [
-     20.5,
+     21.5,
      11.0,
      6.5
     ],
     [
-     20.5,
-     2.0,
-     8.0
+     21.5,
+     5.0,
+     6.5
     ],
     [
-     20.5,
-     0.9,
+     18.0,
+     1.0,
+     7.5
+    ],
+    [
+     14.3,
+     1.0,
      11.0
     ],
     [
-     20.5,
+     14.2,
      0.9,
      18.5
     ]
@@ -1622,6 +1627,12 @@
   {
    "image": "reference/brisk.aws76.webp",
    "mask": "reference/brisk.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/brisk.aws78.webp",
+   "mask": "reference/brisk.aws78_mask.png",
    "view": "iso",
    "approximate": true
   }

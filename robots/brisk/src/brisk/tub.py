@@ -14,7 +14,7 @@ SINK = 0.3                               # how far a block runs into the wall it
 LIE_GAP, LIE_END = 0.6, 0.8              # running gap round plate and bracket
 POST_DROP = (3.4, 2.2)                   # rear and front servo post below the rim
 LINK_GAP = 1.6
-SHAFT_GAP, PRESS = 0.35, 0.02
+SHAFT_GAP = 0.35
 
 
 def outside():
@@ -59,7 +59,7 @@ def servo_posts():
     posts = span(x0, x1, Y0 - SINK, P.SERVO_Y - case, z0, TOP - POST_DROP[0]) + span(x0, x1, y1, end, z0, TOP - POST_DROP[1])
     posts += span(x0, P.CRADLE_X + 1, P.SERVO_Y - case - P.WALL, P.REAR_Y - P.MOTOR_HALF_Y - P.MOTOR_SIDE, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
     slot = span(ear0, ear1, P.SERVO_Y - ears, P.SERVO_Y + ears, P.C[1] - P.SERVO_WID / 2 - P.FIT, BIG)
-    return posts, slot + span(0, P.LINK_X[1] + LIE_END, y1 - 1, BIG, low, BIG)
+    return posts, slot + span(0, ear0, y1 - 1, BIG, low, BIG)
 
 
 def cradles():
@@ -91,7 +91,8 @@ def lift_room():
     x, half = P.PLATE_SCREWS[0][0], P.RIB_HALF + LIE_GAP
     v0, v1 = P.RIB_V
     ribs = on_plate(x - half, x + half, v0 - LIE_GAP * 2, v1 + LIE_END, -t - P.RIB_DEPTH - LIE_GAP, 0)
-    rim = span(-BIG, BIG, P.FRONT - P.WALL_OUT, BIG, P.under(P.FRONT, LIE_GAP), BIG)                    # flat top on the front wall
+    flat, lead = P.under(P.FRONT, LIE_GAP), P.FRONT - P.WALL_OUT                             # flat top on the front wall, led in from the slope
+    rim = side([(lead - RISE, P.under(lead - RISE, LIE_GAP)), (lead - P.EPS, flat), (BIG, flat), (BIG, BIG), (lead - RISE, BIG)], -BIG, BIG)
     return rim + on_plate(-w - LIE_GAP, w + LIE_GAP, -BIG, P.PLATE_L + LIE_END, -t - LIE_GAP, BIG) + both(ribs)
 
 
@@ -99,7 +100,7 @@ def holes():
     """Motor shafts, axle pins and the open hole between the wheels, both sides."""
     y, z, r = P.BIG_HOLE
     half = rod_x(P.SHAFT_R + SHAFT_GAP, P.BAY_X - 1, P.BODY_X + 1, P.REAR_Y, P.AXLE_Z)
-    half += rod_x(P.PIN_R - PRESS, P.BAY_X - 1, P.OUT_X + 1, P.FRONT_Y, P.AXLE_Z)
+    half += rod_x(P.PIN_R - P.PRESS / 2, P.BAY_X - 1, P.OUT_X + 1, P.FRONT_Y, P.AXLE_Z)
     return both(half + rod_x(r, P.TRAY_IN - P.WALL_OUT, P.OUT_X + 1, y, z))
 
 
