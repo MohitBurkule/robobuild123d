@@ -34,10 +34,12 @@ def _sample(b, n=600):
 
 
 def _even(b, n):
-    """About n points spread evenly over the surface, 0.1 mm proud of it (mesh corners crowd on shafts and roundings)."""
+    """(points, normals): about n points spread evenly over the surface, 0.1 mm proud of it (mesh corners crowd on
+    shafts and roundings)."""
     P, N = b.surface(1.0)
     k = np.linspace(0, len(P) - 1, min(n, len(P))).astype(int)
-    return P[k] + N[k] / (np.linalg.norm(N[k], axis=1, keepdims=True) + 1e-9) * 0.1
+    N = N[k] / (np.linalg.norm(N[k], axis=1, keepdims=True) + 1e-9)
+    return P[k] + N * 0.1, N
 
 
 def _outside(hull, P, tol):
@@ -257,6 +259,8 @@ SHIELD_SKIP = {"battery", "esc", "receiver", "wire"}  # never armour; motors/ser
 SIGHT_FRAC = 0.10                                  # more than this share of the surface seen straight from outside
 SIGHT_POINTS = 400
 WIRE_FRAC = 0.15
+EDGE_ON = 0.05                                     # a face within 3 deg of edge-on to the view shows nothing: a ray skims
+                                                   # out through the fitting gap beside a servo in its wall window
 
 
 def _dirs():
@@ -266,9 +270,10 @@ def _dirs():
     return [d for d in D if d[2] > -0.7]          # straight down is the floor
 
 
-def _seen(shields, P, dirs):
+def _seen(shields, P, dirs, normals=None):
     """(fraction of points with a clear straight line out, best direction, its fraction). Casts body by body, only
-    the rays still escaping and only into bodies whose box they touch (low memory: no merged scene)."""
+    the rays still escaping and only into bodies whose box they touch (low memory: no merged scene). With `normals`,
+    points whose face lies edge-on to the view don't count as seen."""
     if not shields:
         return 1.0, dirs[0], 1.0
     any_out = np.zeros(len(P), bool)
@@ -276,7 +281,7 @@ def _seen(shields, P, dirs):
     for d in dirs:
         O = P + d * 0.05
         D = np.tile(d, (len(P), 1))
-        esc = np.ones(len(P), bool)
+        esc = np.ones(len(P), bool) if normals is None else np.abs(normals @ d) > EDGE_ON
         for sb in shields:
             idx = np.nonzero(esc)[0]
             if not len(idx):
@@ -311,8 +316,8 @@ def line_of_sight(ctx):
         p = r.spec.part(b.id) if b.part_idx is not None else None
         if p is None or p.kind not in SIGHT_KINDS or _exposed_ok(r.spec, p):
             continue
-        P = _even(b, SIGHT_POINTS)
-        frac, d, fd = _seen(shield_for({b.id}), P, dirs)
+        P, N = _even(b, SIGHT_POINTS)
+        frac, d, fd = _seen(shield_for({b.id}), P, dirs, N)
         if fd > SIGHT_FRAC:
             bad += 1
             out.append(fail("contain.line_of_sight", G, _exposed_severity(r.spec, p), "Electronics visible through an opening",

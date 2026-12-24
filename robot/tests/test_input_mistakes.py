@@ -102,7 +102,10 @@ def test_the_checks_own_advice_wins_over_the_table():
 
 
 def test_a_missing_package_is_not_the_designs_fault(monkeypatch):
+    from robot import cache
     from robot.checks import mass
+
+    monkeypatch.setattr(cache, "_enabled", False)   # an earlier test's stored result would hide the crash
 
     def broken(ctx):
         raise ModuleNotFoundError("No module named 'rtree'", name="rtree")
