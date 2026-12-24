@@ -1,6 +1,6 @@
 # Limpet XXT
 
-**UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --tier full`: 0 blockers, mass 127.9 g
+**UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --tier full`: 0 blockers, mass 128.1 g
 against the 150 g limit; warnings remain, mainly catalog mass estimates). Renders in `renders/` are verifier-generated.
 
 A 150 g AWS antweight front-hinged flipper, a small replica of Team 13's Robot Wars heavyweight *Limpet*: a four-wheeled,
