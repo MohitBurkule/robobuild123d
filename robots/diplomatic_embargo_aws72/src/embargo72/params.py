@@ -108,7 +108,7 @@ SLOT_ROOF, SLOT_BACK = 4.1, 5.0    # slot limits from the pin, up and back; its 
 FORK_UP, FORK_DOWN = 15.0, -3.0
 TIP_LIFT = 0.3
 TIP_Z = FLOOR + TIP_LIFT
-TIP_Y = 22.4               # [photo]
+TIP_Y = 24.1               # [photo] solved with the corners of plate and slots: 23.8 to 24.7
 BLADE_PROFILE = [(HINGE_Y - HEEL, HINGE_Z + HEEL), (HINGE_Y + 1.0, HINGE_Z + HEEL), (TIP_Y, TIP_Z + 0.5), (TIP_Y - 0.3, TIP_Z),
                  (HINGE_Y + 5.5, HINGE_Z - 4.4), (HINGE_Y - HEEL, HINGE_Z - HEEL)]
 

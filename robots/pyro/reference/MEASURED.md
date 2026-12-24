@@ -29,6 +29,7 @@ Where the model differs from the photo on purpose:
 - Forks are 5.06 mm wide instead of 4.5 at the heel, so an M2 insert keeps a wall round it, and stand 2 mm proud of the pod.
 - The rail dips in front of its screw and that screw sits 2 mm further back, so the head has a flat seat and meets an insert.
 - Eight more small screws hold uprights and forks from below, out of the photo's sight.
-- Stickers, the raised letters on the name block and the tyre studs are left out.
+- The flame cards are cut out round our longer fork heels and the uprights' feet, and end at the lid's seam. What the disc and the motor hide on the left card is left out.
+- The raised letters on the name block and the tyre studs are left out.
 
 Never photographed, so our own design: the underside, the rear wall and everything inside.
