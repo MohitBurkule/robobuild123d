@@ -332,9 +332,15 @@ def notch():
     return bd.extrude(face * bd.make_face(bd.Polyline(*right, *(B.flip(p) for p in reversed(right)), close=True)), 2 * P.RUN + P.WALL, both=True)
 
 
+def scoop_nose():
+    """Solid front of the scoop: it sits on the bed's front edge and fills the toe in front of it, so a hit bends no thin skin."""
+    y0 = P.BED_Y1 - P.NOSE_LAP
+    return span(-B.BIG, B.BIG, y0, B.BIG, P.BED_Z, B.BIG) + span(-B.BIG, B.BIG, P.BED_Y1 + P.GAP, B.BIG, 0, B.BIG)
+
+
 def scoop_body():
     solid = scoop_block()
-    skin = solid - scoop_block(P.WALL)
+    skin = solid - scoop_block(P.WALL) + (scoop_nose() & solid)
     for x, y in P.SCOOP_SCREWS:
         skin += both(rod_z(P.COLUMN_R, P.BED_Z, B.BIG, x, y)) & solid
     face, right, left = scoop_planes()
@@ -347,14 +353,16 @@ def scoop_body():
 
 
 def tape_zone(seam=0.0):
-    """Front band of the central face: scuffed pale tape in the photos, printed here in a second colour. Its rear edge is square to the face."""
-    (x0, y0, z0), (x1, y1, z1) = P.SCOOP_TOP, P.TIP
-    grow, fall = (x1 - x0) / (y1 - y0), (z0 - z1) / (y1 - y0)
+    """Front band of the central face: scuffed pale tape in the photos, printed here in a second colour. Its rear edge is square to the face, then drops
+    upright in front of the bed."""
+    (x0, y0, _), (x1, y1, _) = P.SCOOP_TOP, P.TIP
+    grow = (x1 - x0) / (y1 - y0)
     right = [(x0 + (y - y0) * grow, y) for y in (y0, y1 + P.RUN)]
     band = bd.Pos(0, 0, -P.RUN) * bd.extrude(bd.make_face(bd.Polyline(*right, *(B.flip(p) for p in reversed(right)), close=True)), B.BIG)
-    at = (0.0, P.TAPE_Y - seam, z0 - (P.TAPE_Y - y0) * fall)
-    n = bd.Vector(0, -1, fall).normalized()
-    return band - B.half_space((tuple(n), n.dot(bd.Vector(*at))))
+    (_, ny, nz), d = scoop_planes()[0]
+    y, z = P.TAPE_Y - seam, (d - ny * (P.TAPE_Y - seam)) / nz                 # rear edge on the face
+    (yo, zo), (yi, zi) = ((y + s * P.WALL * ny, z + s * P.WALL * nz) for s in (1, -1))
+    return band & side_profile([(yi, -P.RUN), (yi, zi), (yo, zo), (B.BIG, zo), (B.BIG, -P.RUN)], -B.BIG, B.BIG)
 
 
 def scoop():

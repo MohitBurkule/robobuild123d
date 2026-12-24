@@ -42,6 +42,7 @@ COVER_LUG_Y = -11.0
 LUG_IN_GAP, LUG_W, LUG_L = 0.0, 5.0, 8.0          # rear pivot lugs beside the channel
 ARM_W = 10.0
 SCOOP_HW, SCOOP_TOP, SCOOP_TIP_Y, SCOOP_ANGLE = 23.7, 26.4, 84.0, 37.0
+WEDGE_BLUNT = 1.5                                 # cut off the wedge's sharp end, so its lip is this much thicker
 WEDGE_X0, WEDGE_X1, WEDGE_TOP, WEDGE_TIP_Y, WEDGE_ANGLE = 26.6, 50.0, 22.0, 78.0, 45.0
 SCOOP_SCREWS_Y = (57.4, 62.8, 68.2)  # three screws down the scoop's centre line
 
@@ -140,6 +141,7 @@ NOSE_Z0 = 3.4                                     # lowest point of the arm unde
 NOSE_TIP_Y = 72.5
 WEDGE_BACK, WEDGE_BACK_OUT = BODY_HL + FIT, AXLE_F + WHEEL_D / 2 + 1.6
 TONGUE_X0, TONGUE_X1, TONGUE_Y1 = 29.6, 38.5, 67.0
+TONGUE_XA, TONGUE_XB, TONGUE_Y2 = WEDGE_X0 + SIDE_T + FIT, WEDGE_X1 - SIDE_T - FIT, WEDGE_BACK_OUT + 5.5  # wide part, in front of the wheel
 TONGUE_Z0, TONGUE_T, TONGUE_R = 3.3, 2.4, 1.3
 WEDGE_SCREWS = ((32.4, 56.0), (35.8, 64.2))
 WEDGE_BOSS_R, WEDGE_POST_Z = 2.7, 14.5            # posts for them; the rear one stops here, clear of the skin
