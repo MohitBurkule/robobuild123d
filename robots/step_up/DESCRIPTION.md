@@ -23,6 +23,11 @@ Tub with the rear plate in one print, four N10 gearmotors on their own wheels, 2
 skin, servo lying at the front with its output to the robot's left. The green skin is held by five screws from below, the
 scoop by three screws and a heel hooked under the belly. The paddle is an angle section screwed to the servo arm.
 
+The tub comes from `robot.cad.chassis`; the bought parts (catalogue ids) and `BODY_HW` at the top of `params.py` are its masters.
+A swap can be tried with
+`python3 -m robot.cad.chassis.variant robots/step_up BODY_HW=43 BATTERY=lipo_2s_350`. The sloping skin with the servo box
+is this robot's own; it takes its battery ribs from the chassis.
+
 ## Guesses
 - Everything under the tape: motor type, pack, ESC, switch place and all screws (the original is glued and taped).
 - Scale: 34 mm wheels, a common kit size.
