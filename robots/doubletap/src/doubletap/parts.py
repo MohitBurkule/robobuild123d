@@ -107,7 +107,7 @@ def feet(body):
 
 def rounded(body):
     inside = at_mid(lambda p: p.Z > P.BELLY + P.FIT)
-    return ease_many(soften_chains(one(body), P.BLEND, inside), (P.BLEND_MIN,), inside)
+    return ease_many(soften_chains(one(body), P.BLEND, inside), P.BLENDS, inside)
 
 
 def tub():

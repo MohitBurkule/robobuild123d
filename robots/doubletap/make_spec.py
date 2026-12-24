@@ -128,7 +128,7 @@ wire("w_sw_wesc", "switch.out", "wesc.bat", "power", 20)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 wire("w_sig", "rx_esc.wpn", "wesc.rx", "signal", 28)
-wire("w_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, via=[[4, 31, 13], [2, 25, 13], [-18, 24.5, P.WM_Z], [-25.5, 24.5, P.WM_Z]],
+wire("w_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, via=[[2.5, 34, 13], [4, 31, 13], [2, 25, 13], [-18, 24.5, P.WM_Z], [-25.5, 24.5, P.WM_Z]],
      rotor_ok="the motor's own three leads leave its fixed base 1 mm behind the bell, a gap the motor maker sets; they go straight away from it")
 
 write_spec(HERE, {

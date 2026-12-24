@@ -6,8 +6,8 @@ A new 150 g design, not a copy of a robot. Never built: masses, forces and clear
 
 | | |
 |---|---|
-| Verifier (aws2025, full tier) | 0 blockers, 241 warnings |
-| Mass | 149.6 g computed, 0.4 g under the limit; parts can come out heavier, so weigh the prints |
+| Verifier (aws2025, full tier) | 0 blockers, 237 warnings |
+| Mass | 149.5 g computed, 0.5 g under the limit; parts can come out heavier, so weigh the prints |
 | Longest side | 127.5 mm |
 | Drive | 2 x N10 1000 rpm on 40 mm wheels, about 1.7 m/s |
 | Weapon | TC1404 3800 kv, belt 1.25 to 1, 8.7 J at 85 % speed |

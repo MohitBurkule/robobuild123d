@@ -27,6 +27,7 @@ SHAFT_FIT, TOUCH = 0.03, 0.05            # radius of a bore that slides on a sha
 M2_CLEAR, M2_HEAD_R, M2_HEAD_H, TAP_R = 2.4, 1.75, 1.3, 0.8
 EPS, OVER, FAR = 0.5, 1.0, 200.0         # root of a feature, overrun of a cutter, beyond the robot
 BLEND_MIN, BLEND = 1.02, 1.1             # radius of the inside corners; the smaller one for tight spots
+BLENDS = BLEND_MIN, 1.05, BLEND, 1.15     # tried in turn on what the kernel left sharp
 
 # ------------------------------------------------------------------------------------------------ drive
 DECK = BELLY + FLOOR_T
@@ -96,7 +97,7 @@ PLATE_TOP = (PLATE_REAR + PLATE_WEB, LID_Z0 - PLATE_WEB)   # third one on the ri
 SKID_Z, SKID_Y, SKID_HW, SKID_R = 1.0, FRONT_Y + 0.5, 3.0, 1.5   # foot of the plate, above and below: the nose lands on it, not on the discs
 PLATE_WINDOW_R = 6.5                                    # saves weight in the right plate
 PLATE_ROOT = 1.0                                        # inside corners of the plate
-PLATE_BOSS_R, PLATE_BOSS_L = 2.2, 8.6                   # M2 cut into nylon
+PLATE_BOSS_R, PLATE_BOSS_L = 2.2, 8.2                   # M2 cut into nylon
 
 # ------------------------------------------------------------------------------------------------ boxes for the electronics
 PAD = 1.3                                               # foam under pack and boards
@@ -105,7 +106,7 @@ BATTERY, ESC, WESC = Pack.of(BATTERY_ID, yaw=90), Pack.of(ESC_ID, yaw=90), Pack.
 SIDE_BY_SIDE = REAR_IN + SNUG + ESC.size[1] / 2          # battery and drive board, their inner stops are one block
 BAT_BOX = BATTERY.at(10.6, SIDE_BY_SIDE, DECK + PAD)
 ESC_BOX = ESC.at(-10.4, SIDE_BY_SIDE, DECK + PAD)
-WESC_BOX = WESC.at(11.5, PLATE_SCREWS[0][0] + PLATE_BOSS_R + SNUG + WESC.size[1] / 2, DECK + PAD)    # its rear stop is flush with the boss
+WESC_BOX = WESC.at(12.0, PLATE_SCREWS[0][0] + PLATE_BOSS_R + SNUG + WESC.size[1] / 2, DECK + PAD)    # its rear stop is flush with the boss
 HOLD_L = 18.0                                           # ribs of the lid over the pack
 SW_FLANGE_Z, SW_FLANGE_T, SW_HOLE = 1.75, 0.5, 7.5      # CAT
 SW_BODY = (10.6, 5.8)                                   # CAT
