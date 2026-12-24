@@ -89,13 +89,12 @@
     0
    ],
    "parent": "lid",
-   "rotates_with": "lid",
    "print_orientation": "-z",
    "fused_with": "lid",
    "label": "Black panel, two-colour print"
   },
   {
-   "id": "lid_name",
+   "id": "name_0",
    "kind": "other",
    "material": "petg",
    "process": "fdm",
@@ -104,7 +103,7 @@
     "type": "model",
     "file": "vector.py",
     "params": {
-     "part": "name_block"
+     "part": "letter_0"
     }
    },
    "at": [
@@ -118,10 +117,149 @@
     0
    ],
    "parent": "lid",
-   "rotates_with": "lid",
    "print_orientation": "-z",
    "fused_with": "lid",
-   "label": "VECTOR lettering, two-colour print"
+   "label": "Letter V of the name, two-colour print"
+  },
+  {
+   "id": "name_1",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1d2022",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "letter_1"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "lid",
+   "print_orientation": "-z",
+   "fused_with": "lid",
+   "label": "Letter E of the name, two-colour print"
+  },
+  {
+   "id": "name_2",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1d2022",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "letter_2"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "lid",
+   "print_orientation": "-z",
+   "fused_with": "lid",
+   "label": "Letter C of the name, two-colour print"
+  },
+  {
+   "id": "name_3",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1d2022",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "letter_3"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "lid",
+   "print_orientation": "-z",
+   "fused_with": "lid",
+   "label": "Letter T of the name, two-colour print"
+  },
+  {
+   "id": "name_4",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1d2022",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "letter_4"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "lid",
+   "print_orientation": "-z",
+   "fused_with": "lid",
+   "label": "Letter O of the name, two-colour print"
+  },
+  {
+   "id": "name_5",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1d2022",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "letter_5"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "lid",
+   "print_orientation": "-z",
+   "fused_with": "lid",
+   "label": "Letter R of the name, two-colour print"
   },
   {
    "id": "weapon",
@@ -165,7 +303,7 @@
     "default": 0
    },
    "rotates_with": "weapon",
-   "label": "Hollow drum with two tooth rows, printed at 3 walls and 15 % infill",
+   "label": "Hollow drum with two tooth rows, printed at 3 walls and 10 % infill",
    "weapon": {
     "kind": "drum",
     "spin_axis": [
@@ -176,7 +314,7 @@
     "teeth": 2,
     "cells": 2,
     "reduction": 2.308,
-    "motor": "weapon_motor",
+    "motor": "weapon_motor_stator",
     "locking_bar": "lock_pin"
    }
   },
@@ -209,7 +347,7 @@
    "label": "Drum pulley, screwed to the drum"
   },
   {
-   "id": "weapon_motor",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "brotherhobby_tc1404_3800kv__fixed",
    "at": [
@@ -270,7 +408,7 @@
    "label": "Motor pulley, screwed on the bell"
   },
   {
-   "id": "weapon_motor_bell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "catalog": "brotherhobby_tc1404_3800kv__bell",
    "parent": "motor_pulley",
@@ -312,7 +450,7 @@
     0,
     0
    ],
-   "label": "2.5 x 45 O-ring",
+   "label": "2 x 45 O-ring",
    "belt": {
     "pulleys": [
      "motor_pulley",
@@ -386,7 +524,7 @@
    "at": [
     0.0,
     18.0,
-    -5.8
+    -5.54
    ],
    "rot": [
     0,
@@ -416,14 +554,14 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    -15.0,
-    50.0,
+    -9.0,
+    45.0,
     -9.35
    ],
    "rot": [
     0,
     0,
-    0
+    90
    ],
    "retained": "tape"
   },
@@ -433,8 +571,8 @@
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
     0,
-    -4.95,
-    -8.9
+    -5.25,
+    -8.0
    ],
    "rot": [
     90,
@@ -769,7 +907,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    18.6,
+    18.4,
     0,
     0.0
    ],
@@ -860,7 +998,7 @@
     0
    ],
    "at": [
-    29.5,
+    30.1,
     94.2,
     19.0
    ]
@@ -875,9 +1013,9 @@
     0
    ],
    "at": [
-    29.5,
-    85.8,
-    8.8
+    30.1,
+    86.0,
+    9.3
    ]
   },
   {
@@ -1013,7 +1151,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -18.6,
+    -18.4,
     0,
     0.0
    ],
@@ -1104,7 +1242,7 @@
     0
    ],
    "at": [
-    -29.5,
+    -30.1,
     94.2,
     19.0
    ]
@@ -1119,9 +1257,9 @@
     0
    ],
    "at": [
-    -29.5,
-    85.8,
-    8.8
+    -30.1,
+    86.0,
+    9.3
    ]
   }
  ],
@@ -1207,7 +1345,7 @@
    "designation": "M2x8",
    "at": [
     32.8,
-    34.0,
+    34.55,
     11.0
    ],
    "dir": [
@@ -1400,7 +1538,7 @@
   },
   {
    "id": "fs_horn_r0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     33.6,
     94.2,
@@ -1421,7 +1559,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1431,7 +1569,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1440,11 +1578,11 @@
   },
   {
    "id": "fs_horn_r1",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     33.6,
-    85.8,
-    8.8
+    86.0,
+    9.3
    ],
    "dir": [
     -1,
@@ -1461,7 +1599,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1471,7 +1609,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1483,7 +1621,7 @@
    "designation": "M2x10",
    "at": [
     31.6,
-    40.4,
+    42.2,
     -7.6
    ],
    "dir": [
@@ -1526,8 +1664,8 @@
    "designation": "M2x10",
    "at": [
     31.6,
-    40.4,
-    6.4
+    42.2,
+    7.8
    ],
    "dir": [
     -1,
@@ -1767,7 +1905,7 @@
   },
   {
    "id": "fs_horn_l0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     -33.6,
     94.2,
@@ -1788,7 +1926,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1798,7 +1936,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1807,11 +1945,11 @@
   },
   {
    "id": "fs_horn_l1",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "at": [
     -33.6,
-    85.8,
-    8.8
+    86.0,
+    9.3
    ],
    "dir": [
     1,
@@ -1828,7 +1966,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 5.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1838,7 +1976,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.6,
+    "grip": 2.0,
     "insert_d": 3.2,
     "insert_len": 4.0,
     "insert_depth": 4.3
@@ -1850,7 +1988,7 @@
    "designation": "M2x10",
    "at": [
     -31.6,
-    40.4,
+    42.2,
     -7.6
    ],
    "dir": [
@@ -1893,8 +2031,8 @@
    "designation": "M2x10",
    "at": [
     -31.6,
-    40.4,
-    6.4
+    42.2,
+    7.8
    ],
    "dir": [
     1,
@@ -2028,7 +2166,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2071,7 +2209,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2114,7 +2252,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2157,7 +2295,7 @@
    "through": [
     "tub"
    ],
-   "threads_into": "weapon_motor",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2200,7 +2338,7 @@
    "through": [
     "motor_pulley"
    ],
-   "threads_into": "weapon_motor_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2223,7 +2361,8 @@
    "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r"
    ]
   },
   {
@@ -2242,7 +2381,7 @@
    "through": [
     "motor_pulley"
    ],
-   "threads_into": "weapon_motor_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2265,7 +2404,8 @@
    "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r"
    ]
   },
   {
@@ -2284,7 +2424,7 @@
    "through": [
     "motor_pulley"
    ],
-   "threads_into": "weapon_motor_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2307,7 +2447,8 @@
    "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r"
    ]
   },
   {
@@ -2326,7 +2467,7 @@
    "through": [
     "motor_pulley"
    ],
-   "threads_into": "weapon_motor_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
@@ -2349,14 +2490,15 @@
    "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r"
    ]
   },
   {
    "id": "fs_join_0",
-   "designation": "M2x10",
+   "designation": "M2x8",
    "at": [
-    20.4,
+    19.9,
     98.8,
     14.2
    ],
@@ -2374,7 +2516,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2384,21 +2526,28 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 6.0
    },
    "reason": "pulley to drum, three screws round a spigot, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r",
+    "horn_r",
+    "ins_horn_r0",
+    "ins_horn_r1",
+    "fs_horn_r0",
+    "fs_horn_r1",
+    "fs_axle_r"
    ]
   },
   {
    "id": "fs_join_1",
-   "designation": "M2x10",
+   "designation": "M2x8",
    "at": [
-    20.4,
+    19.9,
     85.6,
     21.821
    ],
@@ -2416,7 +2565,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2426,21 +2575,28 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 6.0
    },
    "reason": "pulley to drum, three screws round a spigot, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r",
+    "horn_r",
+    "ins_horn_r0",
+    "ins_horn_r1",
+    "fs_horn_r0",
+    "fs_horn_r1",
+    "fs_axle_r"
    ]
   },
   {
    "id": "fs_join_2",
-   "designation": "M2x10",
+   "designation": "M2x8",
    "at": [
-    20.4,
+    19.9,
     85.6,
     6.579
    ],
@@ -2458,7 +2614,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -2468,14 +2624,21 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 3.0,
+    "grip": 2.5,
     "tap_d": 1.6,
-    "thread_depth": 7.5
+    "thread_depth": 6.0
    },
    "reason": "pulley to drum, three screws round a spigot, fitted on the bench",
    "access_before": [
     "tub",
-    "upright_r"
+    "upright_r",
+    "skin_r",
+    "horn_r",
+    "ins_horn_r0",
+    "ins_horn_r1",
+    "fs_horn_r0",
+    "fs_horn_r1",
+    "fs_axle_r"
    ]
   },
   {
@@ -2516,7 +2679,10 @@
     "tap_d": 2.5,
     "thread_depth": 8.5
    },
-   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"
+   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit",
+   "access_before": [
+    "tub"
+   ]
   },
   {
    "id": "fs_tooth_1",
@@ -2556,7 +2722,10 @@
     "tap_d": 2.5,
     "thread_depth": 8.5
    },
-   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"
+   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit",
+   "access_before": [
+    "tub"
+   ]
   },
   {
    "id": "fs_tooth_2",
@@ -2596,7 +2765,10 @@
     "tap_d": 2.5,
     "thread_depth": 8.5
    },
-   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"
+   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit",
+   "access_before": [
+    "tub"
+   ]
   },
   {
    "id": "fs_tooth_3",
@@ -2636,7 +2808,10 @@
     "tap_d": 2.5,
     "thread_depth": 8.5
    },
-   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"
+   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit",
+   "access_before": [
+    "tub"
+   ]
   },
   {
    "id": "fs_tooth_4",
@@ -2676,7 +2851,10 @@
     "tap_d": 2.5,
     "thread_depth": 8.5
    },
-   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"
+   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit",
+   "access_before": [
+    "tub"
+   ]
   },
   {
    "id": "fs_tooth_5",
@@ -2716,15 +2894,18 @@
     "tap_d": 2.5,
     "thread_depth": 8.5
    },
-   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"
+   "reason": "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit",
+   "access_before": [
+    "tub"
+   ]
   },
   {
    "id": "fs_switch_0",
    "designation": "M2x6",
    "at": [
     -7.5,
-    -7.2,
-    -8.9
+    -7.5,
+    -8.0
    ],
    "dir": [
     0,
@@ -2761,8 +2942,8 @@
    "designation": "M2x6",
    "at": [
     7.5,
-    -7.2,
-    -8.9
+    -7.5,
+    -8.0
    ],
    "dir": [
     0,
@@ -2858,18 +3039,19 @@
   {
    "id": "w_wesc_wm",
    "from": "wesc.motor",
-   "to": "weapon_motor.phases",
+   "to": "weapon_motor_stator.phases",
    "awg": 22,
    "kind": "motor",
    "slack_mm": 8,
    "via": [
     [
      -3.6,
-     41.7,
+     41.4,
      1.4
     ]
    ],
-   "connector": "2 mm bullet"
+   "connector": "2 mm bullet",
+   "rotor_ok": "the motor's own three leads leave its fixed base 1 mm behind the bell, a gap the motor maker sets; they go straight away from it"
   }
  ],
  "connections": [
@@ -2880,13 +3062,13 @@
    "reason": "four M2 screws; the plate is let into the rim, which takes side loads"
   },
   {
-   "a": "weapon_motor",
+   "a": "weapon_motor_stator",
    "b": "tub",
    "method": "screw",
    "reason": "four M2 screws clamp the base on the bay wall"
   },
   {
-   "a": "weapon_motor_bell",
+   "a": "weapon_motor_can",
    "b": "motor_pulley",
    "method": "screw",
    "reason": "four M2 screws into the bell's taps"
@@ -3178,6 +3360,18 @@
    "b": "fs_bell_0",
    "max_depth_mm": 0.15,
    "reason": "ISO 7380 M2 button heads are 3.5 mm wide and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "max_depth_mm": 0.5,
+   "reason": "D bore on the D shaft: they turn together, only the one-part sweep drags the hub's flat over the round side"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "max_depth_mm": 0.5,
+   "reason": "D bore on the D shaft: they turn together, only the one-part sweep drags the hub's flat over the round side"
   }
  ],
  "teardown": [

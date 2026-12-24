@@ -30,7 +30,7 @@ def made(pid, kind, part, material, process, color, pos=(0.0, 0.0, 0.0), rot=(0,
 
 
 def child(parent, pid, kind, part, material, process, color, pos=(0, 0, 0), rot=(0, 0, 0), **kw):
-    p = made(pid, kind, part, material, process, color, rot=rot, parent=parent, rotates_with=parent, **kw)
+    p = made(pid, kind, part, material, process, color, rot=rot, parent=parent, **({} if parent == "lid" else {"rotates_with": parent}), **kw)
     p["at"] = [round(c, 4) for c in pos]
     return p
 
@@ -46,19 +46,20 @@ def parts():
              label="White tub: drive and electronics bay, open weapon motor bay"),
         made("lid", "structure", "lid", "petg", "fdm", AMBER, print_orientation="-z", label="Amber lid on four M2 screws"),
         child("lid", "lid_panel", "other", "panel", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid", label="Black panel, two-colour print"),
-        child("lid", "lid_name", "other", "name_block", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid", label="VECTOR lettering, two-colour print"),
+        *[child("lid", f"name_{i}", "other", f"letter_{i}", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid",
+                label=f"Letter {c} of the name, two-colour print") for i, c in enumerate(V.NAME)],
         made("weapon", "weapon", "drum", "nylon", "fdm", BLACK, pos=axle, print_orientation="+x", solid_fraction=0.5, joint=spin(axle), rotates_with="weapon",
-             label="Hollow drum with two tooth rows, printed at 3 walls and 15 % infill",
+             label="Hollow drum with two tooth rows, printed at 3 walls and 10 % infill",
              weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": round(V.R_BIG / V.R_SMALL, 3),
-                     "motor": "weapon_motor", "locking_bar": "lock_pin"}),
+                     "motor": "weapon_motor_stator", "locking_bar": "lock_pin"}),
         child("weapon", "drum_pulley", "pulley", "pulley", "nylon", "fdm", BLACK, print_orientation="+x", label="Drum pulley, screwed to the drum"),
-        {"id": "weapon_motor", "kind": "weapon_motor", "catalog": MOTOR + "__fixed", "at": at(*wm), "rot": [0, 0, 0], "stator_face": "-x", "exposed": True,
+        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": MOTOR + "__fixed", "at": at(*wm), "rot": [0, 0, 0], "stator_face": "-x", "exposed": True,
          "exposed_reason": "as on the real robot: the outrunner shows in the open front bay"},
         made("motor_pulley", "pulley", "motor_pulley", "nylon", "fdm", BLACK, pos=(V.BELL_X, V.MY, V.MZ), print_orientation="+x",
              joint=spin((V.BELL_X, V.MY, V.MZ)), rotates_with="motor_pulley", label="Motor pulley, screwed on the bell"),
-        {"id": "weapon_motor_bell", "kind": "other", "catalog": MOTOR + "__bell", "parent": "motor_pulley", "rotates_with": "motor_pulley",
+        {"id": "weapon_motor_can", "kind": "other", "catalog": MOTOR + "__bell", "parent": "motor_pulley", "rotates_with": "motor_pulley",
          "at": [round(V.MOTOR_X - V.BELL_X, 4), 0, 0], "rot": [0, 0, 0], "role": "rotor", "exposed": True, "exposed_reason": "outrunner bell in the open front bay"},
-        made("belt", "belt", "belt", "rubber", "cots", BLACK, label="2.5 x 45 O-ring",
+        made("belt", "belt", "belt", "rubber", "cots", BLACK, label="2 x 45 O-ring",
              belt={"pulleys": ["motor_pulley", "drum_pulley"], "kind": "o_ring", "stock": {"id_mm": V.BELT_ID, "cs_mm": V.BELT_CS},
                    "length_mm": round(math.pi * V.BELT_ID, 1), "width_mm": V.BELT_CS}),
         made("axle", "shaft", "shaft", "aluminium", "turned", STEEL, pos=axle, secondary_ops=["drilled"], label="5 mm fixed axle, M3 thread in both ends"),
@@ -67,7 +68,7 @@ def parts():
          "at": at(sum(PIN_X) / 2, V.AY + V.PIN_AT[0], V.AZ + V.PIN_AT[1])},
         {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180_turnabot", "at": at(*V.BATTERY_AT), "rot": [0, 0, 180], "retained": "pocket"},
         {"id": "rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": at(*RX), "rot": [0, 0, 180], "retained": "tape"},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": at(*WESC), "rot": [0, 0, 0], "retained": "tape"},
+        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": at(*WESC), "rot": [0, 0, 90], "retained": "tape"},
         {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": at(0, V.Y_REAR + 1.75, V.SW_Z), "rot": [90, 0, 0],
          "tool_free": True, "marked": True, "label": "ON/OFF slide switch in the rear wall", "off_dir": [1, 0, 0]},
     ]
@@ -91,15 +92,15 @@ def parts():
                  joint=spin((s * V.WHEEL_X, 0, V.WHEEL_R)), rotates_with=f"hub_{k}", label="Printed hub, D bore on the gearbox shaft"),
         ]
         out.append(child(f"hub_{k}", f"wheel_{k}", "wheel", "tyre", "silicone", "molded", BLACK, tyre_of=f"hub_{k}", label="Ribbed silicone tyre"))
-        out += [{"id": f"ins_horn_{k}{i}", "kind": "insert", "catalog": "heatset_m2", "rot": [0, 90, 0], "at": at(s * (V.UP_IN + V.INS_L / 2), y, z)}
+        out += [{"id": f"ins_horn_{k}{i}", "kind": "insert", "catalog": "heatset_m2", "rot": [0, 90, 0], "at": at(s * (V.W_OUT - V.INS_L / 2), y, z)}
                 for i, (y, z) in enumerate(V.HORN_SCREWS)]
     return out
 
 
 PIN_X = (-37.0, V.PIN_IN - 0.3)
 RX = (0.0, 17.6, V.ZL - 1.3)          # taped under the lid, over the pack
-PHASE_VIA = (V.BAY_X0 - V.BAY_WALL - 2.0, V.BAY_Y0 + 2.2, V.MZ)     # just left of the lead hole in the bay wall
-WESC = (-15.0, 50.0, V.ZF + 2.05)
+PHASE_VIA = (V.BAY_X0 - V.BAY_WALL - 2.0, V.UP_Y0 + 2.2, V.MZ)     # just left of the lead hole in the bay wall
+WESC = (-9.0, 45.0, V.ZF + 2.05)      # lengthwise, battery leads to the rear
 TOOL = {("button", "M2"): "hex1.3", ("csk", "M2"): "hex1.3", ("button", "M3"): "hex2", ("csk", "M3"): "hex2"}
 
 
@@ -131,21 +132,21 @@ def fasteners():
                        "clamps the horn on the end of the fixed axle, seen in the photo as a socket head in a ring"))
     for i, a in enumerate(V.BASE_ANG):
         y, z = V.polar(V.BASE_PCD / 2, a)
-        f.append(screw(f"fs_base_{i}", "base", (V.BAY_X0 - V.BAY_WALL, V.MY + y, V.MZ + z), (1, 0, 0), ["tub"], "weapon_motor",
+        f.append(screw(f"fs_base_{i}", "base", (V.BAY_X0 - V.BAY_WALL, V.MY + y, V.MZ + z), (1, 0, 0), ["tub"], "weapon_motor_stator",
                        "motor base screws, driven from the left before that upright goes on", access_before=["skin_l", "upright_l", "wesc"]))
     for i in range(4):
         y, z = V.polar(V.BELL_PCD / 2, 45 + 90 * i)
-        f.append(screw(f"fs_bell_{i}", "bell", (V.BELL_X + V.SPUL_WEB, V.MY + y, V.MZ + z), (-1, 0, 0), ["motor_pulley"], "weapon_motor_bell",
-                       "pulley on the bell's own four M2 taps, fitted on the bench", access_before=["tub", "upright_r"]))
+        f.append(screw(f"fs_bell_{i}", "bell", (V.BELL_X + V.SPUL_WEB, V.MY + y, V.MZ + z), (-1, 0, 0), ["motor_pulley"], "weapon_motor_can",
+                       "pulley on the bell's own four M2 taps, fitted on the bench", access_before=["tub", "upright_r", "skin_r"]))
     for i, a in enumerate(V.JOIN_ANG):
         y, z = V.polar(V.JOIN_R, a)
         f.append(screw(f"fs_join_{i}", "join", (V.JOINT_X + V.BPUL_WEB, V.AY + y, V.AZ + z), (-1, 0, 0), ["drum_pulley"], "weapon",
-                       "pulley to drum, three screws round a spigot, fitted on the bench", access_before=["tub", "upright_r"]))
+                       "pulley to drum, three screws round a spigot, fitted on the bench", access_before=["tub", "upright_r", "skin_r", "horn_r", "ins_horn_r0", "ins_horn_r1", "fs_horn_r0", "fs_horn_r1", "fs_axle_r"]))
     c, s = V.polar(1, V.PHI)
     for i in range(6):
         g = 1 if i < 3 else -1
         f.append(screw(f"fs_tooth_{i}", "tooth", (V.tooth_x(i % 3), V.AY + g * V.TOOTH_FACE_R * c, V.AZ + g * V.TOOTH_FACE_R * s), (0, -g * c, -g * s), [f"tooth_{i}"], "weapon",
-                       "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit"))
+                       "one countersunk screw per tooth as in the photo; the ledge behind the teeth takes the hit", access_before=["tub"]))
     for i, k in enumerate((-1, 1)):
         f.append(screw(f"fs_switch_{i}", "switch", (k * V.SW_PITCH / 2, V.Y_REAR - 0.5, V.SW_Z), (0, 1, 0), ["switch"], "tub", "switch ear screw into the rear wall boss"))
     return f
@@ -161,8 +162,8 @@ PRESS = dict(interference_mm=0.05, mechanical_key=True)
 def connections():
     c = [
         con("lid", "tub", "screw", "four M2 screws; the plate is let into the rim, which takes side loads"),
-        con("weapon_motor", "tub", "screw", "four M2 screws clamp the base on the bay wall"),
-        con("weapon_motor_bell", "motor_pulley", "screw", "four M2 screws into the bell's taps"),
+        con("weapon_motor_stator", "tub", "screw", "four M2 screws clamp the base on the bay wall"),
+        con("weapon_motor_can", "motor_pulley", "screw", "four M2 screws into the bell's taps"),
         con("drum_pulley", "weapon", "screw", "three M2 screws round a spigot"),
         con("belt", "motor_pulley", "interlock", "stretched O-ring sits in the groove"),
         con("belt", "drum_pulley", "interlock", "stretched O-ring sits in the groove"),
@@ -200,7 +201,8 @@ def wires():
         w("w_rx_l", "rx.m2", "drive_l.terminals", 26, "motor", connector="2 mm bullet"),
         w("w_rx_r", "rx.m1", "drive_r.terminals", 26, "motor", connector="2 mm bullet"),
         w("w_rx_wesc", "rx.wpn", "wesc.rx", 30, "signal"),
-        w("w_wesc_wm", "wesc.motor", "weapon_motor.phases", 22, "motor", via=[PHASE_VIA], connector="2 mm bullet"),
+        w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", 22, "motor", via=[PHASE_VIA], connector="2 mm bullet",
+          rotor_ok="the motor's own three leads leave its fixed base 1 mm behind the bell, a gap the motor maker sets; they go straight away from it"),
     ]
 
 
@@ -211,7 +213,8 @@ def build():
         "parts": parts(), "fasteners": fasteners(), "wires": wires(), "connections": connections(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rx"},
         "allow_overlap": [{"a": f"fs_bell_{i}", "b": f"fs_bell_{(i + 1) % 4}", "max_depth_mm": 0.15, "reason": "ISO 7380 M2 button heads are 3.5 mm wide "
-                           "and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"} for i in range(4)],
+                           "and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"} for i in range(4)] + [{"a": f"hub_{k}", "b": f"drive_{k}", "max_depth_mm": 0.5, "reason": "D bore on the D shaft: they turn together, only the "
+                           "one-part sweep drags the hub's flat over the round side"} for k in "rl"],
         "teardown": [{"parts": [f"drive_{k}", f"wheel_{k}"], "dir": [0, 0, 1], "reason": "gearmotor lifts out with its wheel on; the wall is slotted to the top"} for k in "rl"],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],

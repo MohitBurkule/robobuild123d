@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot,
                        extrude, fillet, mirror)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import corners  # noqa: E402
 from robot.cad import fastener_catalog as FC  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
 
@@ -22,8 +25,11 @@ from robot.cad.holes import hole_plan  # noqa: E402
 CLEAR = 0.25                     # printed running or drop-in fit, per side
 SNUG = 0.15                      # printed locating fit, per side
 WALL, FLOOR_T, LID_T = 1.6, 1.0, 1.3
-LID_FIL = 0.8                    # lid corners, where the side steps in by one wall
-FIL = 1.5                        # inside corners in plan
+FIL = 1.1                        # inside corners in plan
+ROUND = 1.05                     # every other inside corner of a print
+LID_FIL = 0.35                    # outside corners of the lid
+EAT = 0.5                        # how far one block runs into the next
+FAR = 60.0                       # longer than any part, for cutters
 
 WHEEL_R = 15.6
 ZA = 0.8                         # underside of the skins and forks
@@ -36,23 +42,24 @@ W_OUT = 31.6                     # half width of the white tub
 W_IN = W_OUT - WALL
 SKIN_T = 1.4
 SKIN_X = W_OUT + SKIN_T          # half width over the amber skins
-Y_REAR, Y_FRONT = -6.7, 61.4     # tub, outer faces
+Y_REAR, Y_FRONT = -7.0, 61.4     # tub, outer faces
 FLOOR_Y1 = 66.0
 
 # weapon
 AY, AZ = 90.0, 29.8              # weapon axle
 UP_T = 3.6                       # upright thickness
 UP_IN = W_OUT - UP_T
-UP_Y0 = 38.0                     # the uprights are separate plates from here forward, printed flat
+UP_Y0 = 39.2                     # the uprights are separate plates from here forward, printed flat
 PHI = 40.5                       # tooth angle in the photo
 TOOTH, TOOTH_T, TOOTH_GAP = 13.5, 2.0, 1.5
 TOOTH_X1 = 16.8                  # right edge of the first tooth
 TOOTH_FACE_R = 25.8              # outer face from the axis
 SEAT_R = TOOTH_FACE_R - TOOTH_T
-LOBE_W, LEDGE_W, LEDGE_DROP = 14.4, 2.0, 1.5
+TEETH = 3                        # in each of the two rows
+LOBE_W, LEDGE_W, LEDGE_DROP, LOBE_FIL = 14.4, 2.0, 1.5, 4.0
 HUB_R = 11.2
 JOINT_X = 17.4                   # drum to pulley face
-SHAFT_R = 2.5
+SHAFT_R, AXLE_CORE = 2.5, 12.0   # fixed axle, half length of its solid middle
 BEAR = dict(code="MF85ZZ", ri=2.5, ro=4.0, w=2.5, flange_r=4.6, flange_t=0.6)
 SHIM_T, SHIM_R = 0.5, 3.0
 ROT_END = UP_IN - SHIM_T - BEAR["flange_t"]      # end faces of drum and pulley
@@ -63,19 +70,18 @@ BELT_X = 22.4
 R_BIG, R_SMALL = 15.0, 6.5       # pulley radii = belt centre line
 MY, MZ = 50.0, 17.0              # weapon motor axis
 BAY_X0, BAY_WALL = 0.6, 2.2      # motor mount wall: right face, thickness
-BAY_Y0 = 39.5
 MOTOR_BASE, MOTOR_FACE = -6.0, 6.0      # catalogue frame
 MOTOR_X = BAY_X0 - MOTOR_BASE
 BELL_X = MOTOR_X + MOTOR_FACE
-BASE_PCD, BELL_PCD = 9.0, 5.0
+BASE_PCD, BELL_PCD, BASE_BORE, BELL_BORE = 9.0, 5.0, 2.2, 2.0
 SPUL_X1 = 25.6
 SPUL_WEB, SPUL_BORE = 4.0, 4.7      # the web is as thick as the motor's shaft stub, so the screw heads sit past it
-BPUL_WEB, BPUL_RIM_IN, BPUL_BOSS = 3.0, 11.7, 6.2
+BPUL_WEB, BPUL_RIM_IN, BPUL_BOSS = 2.5, 12.7, 5.6
 JOIN_R, JOIN_ANG = 8.8, (0.0, 120.0, 240.0)     # drum to pulley screws, world angles at rest
-SPIG_R, SPIG_L = 6.0, 1.5
+SPIG_R, SPIG_L, SPIG_RUN = 5.4, 1.5, 1.6         # cone that centres the pulley in the drum
 PIN_R, PIN_AT = 1.5, (-9.9, -8.4)               # lock pin, (y, z) from the axle: left upright into the rear lobe
-PIN_IN = -20.5
-CORE_R, CORE_X = 9.0, (-20.0, 10.5)             # hollow core of the drum
+PIN_IN, PIN_TIP = -20.5, 1.9      # end of its hole, and the cone it ends in
+CORE_R, CORE_X, CORE_RUN = 9.0, (-18.0, 6.0), 5.5             # hollow core of the drum
 
 # horns
 CSK_DEEPER = 0.2                # the M3 head is 1.7 mm high, a little more than the plain cone
@@ -83,7 +89,7 @@ HORN_T = 2.0
 HORN = ((77.6, 57.2), (81.9, 51.7), (97.4, 37.0), (98.0, 32.5), (96.0, 25.4), (93.4, 22.4), (83.4, 20.8), (82.0, 22.8), (83.0, 28.5),
         (84.6, 34.0), (75.1, 55.0))
 HORN_SLOT = ((82.4, 46.6), (87.1, 36.6), (91.6, 38.1))
-HORN_SCREWS = ((94.2, 34.6), (85.8, 24.4))
+HORN_SCREWS = ((94.2, 34.6), (86.0, 24.9))
 HORN_TIP_R, HORN_R, SLOT_R = 1.6, 1.0, 0.8
 
 # upright (y, z) and skin outlines
@@ -94,51 +100,67 @@ SKIN_Y0, SKIN_TOP = 16.4, 25.4
 SKIN_KNEE, SKIN_NOSE, TIP_Y, TIP_T = 63.4, (93.2, 10.9), 107.0, 0.9
 FORK_IN = 27.4                   # inner face of fork and tongue
 GUARD_X, GUARD_R, GUARD_FRONT = 37.9, WHEEL_R + 1.5, 36.0
+GUARD_Y0, GUARD_Y1 = 10.5, 20.4          # lowest rear end, end of the full width
+GUARD_LIP, GUARD_T = (15.2, 23.5), 1.4  # square lip over the wheel (y, z from); wall of the hollow
+GUARD_HOLLOW = 28.8                     # the hollow ends short of the lid post's hole
+FORK_Y0, KNEE_R = SKIN_Y0 + 2, 6.0
 
 # drive: N10 lying with its 10 mm side along y
 N10_L, N10_W, N10_H = 22.5, 10.0, 12.0
 N10_FACE = 11.25                 # gearbox face in the catalogue frame
 N10_BOSS_R, N10_SHAFT_R, N10_FLAT = 2.0, 1.5, 1.0
-DRIVE_X = W_IN - SNUG - N10_FACE
-CRADLE_T = 1.4
+DRIVE_GAP = 0.35                 # clears the rounded corners of the tub
+DRIVE_X = W_IN - DRIVE_GAP - N10_FACE
+PEDESTALS, STOP_DROP = (7.5, 15.0), 4.0          # along the gearmotor from its inner end; end stop below the shaft
+CRADLE_T, CRADLE_Y0 = 1.4, 0.8   # ribs round the gearmotor; the end stop starts clear of the switch
 WHEEL_X, WHEEL_W = 36.0, 6.8
-RIM_R, RIM_IN, BAR_W, BOSS_R = 12.4, 10.2, 5.4, 3.4
+RIM_R, RIM_IN, BAR_W, BOSS_R = 12.4, 10.9, 5.4, 3.4
+BAR_IN, PEG_IN = 2.4, 0.3        # bar set back from the inner face, pegs from the rim's edge
 PEG_R, PEG_L, PEG_ANG = 1.5, 3.4, (141.0, 231.0, 321.0)
 RIBS, RIB_CUT = 40, (0.9, 1.0)
 
 BATTERY = (36.0, 18.0, 11.0)
-BATTERY_AT = (0.0, 18.0, ZF + BATTERY[2] / 2 + 0.1)
+PACK_GAP, PACK_TOP = 0.36, 0.1   # beside and below the pack, under the lid ribs
+BATTERY_AT = (0.0, 18.0, ZF + BATTERY[2] / 2 + PACK_GAP)
+STOP_H, STOP_L, STOP_X, STOP_W = 6.0, 5.0, 4.0, 4.0      # ribs round the pack: height, half length; the ones across it
 
 # lid
 EAR_R = 2.9
-LID_REAR, LID_RF, LID_LF = (25.5, -8.9), (32.8, 34.0), (-15.3, 56.4)
+LID_REAR, LID_RF, LID_LF = (25.5, -8.9), (32.8, UP_Y0 - WALL - SNUG - EAR_R), (-15.3, 56.4)
 POST_H = 8.0
-NAME_AT, NAME_PITCH, INLAY_T, INLAY_KEY = (-21.8, 18.0), 6.1, 0.5, 0.15
+NAME_AT, NAME_PITCH = (-21.2, 18.0), 6.1
+INLAY_T, INLAY_KEY = 0.9, 0.5    # black print, and how much of it is melted into the amber below
 LETTER_W, LETTER_H, STROKE = 4.7, 8.0, 1.7
+LETTER_SLIM, LETTER_OPEN = 0.8, 1.6      # short bar of the E; mouth of the C in strokes
+LID_RIB_X, LID_RIB_Y, PACK_RIB_X, PACK_RIB_L = (14.0, 28.0), 1.0, (17.2, 18.5), 4.0
 PANEL = ((-4.4, 10.8), (27.4, 36.2))
 
 # rear switch
-SW_Z, SW_BODY, SW_PITCH = 6.7, (11.0, 6.2), 15.0          # under the gearmotors
-SW_BOSS_R, SW_BOSS_L = 2.3, 5.6
+SW_Z, SW_BODY, SW_PITCH = 7.6, (11.6, 6.8), 15.0          # under the gearmotors
+SW_BOSS_R, SW_BOSS_L = 1.9, 5.6
 
 SKIN_SCREWS = (24.0, 70.0, 80.0)          # y, from below through the tongue
 SKIN_SCREW_X = 29.7
+SKIN_BOSS_R, SKIN_BOSS_H = 2.8, 6.0
 
-UP_SCREWS = ((40.4, 8.0), (40.4, 22.0), (63.2, 6.6))     # (y, z), upright plates to the tub, hidden under the skins
-UP_BLOCK_L = 6.5
+UP_SCREWS = ((42.2, 8.0), (42.2, 23.4), (63.2, 6.6))     # (y, z), upright plates to the tub, hidden under the skins
+UP_BLOCK_L, UP_BLOCK_E, UP_LIP_W = 6.5, 2.4, 2.8            # block length, wall round a pilot, half width of the front lip
+LEAD_HOLE = (0.9, 4.1, 3.2)                               # motor leads through the bay wall: y from, y to, half height
+DRIVER_R = 1.4
 BELT_ROOM = 1.1                                           # air round the belt where it passes the blocks
-UP_WINDOW = (61.0, 75.0, 11.5, 21.5)                      # (y0, y1, z0, z1) lightening window, hidden by the skin
+UP_WINDOW = ((60.0, 10.4), (77.0, 10.4), (77.0, 17.0), (66.0, 22.4), (60.0, 22.4))     # (y, z), lightening, hidden by the skin
+WINDOW_R = BASE_PCD / 2 + 2.2                             # driver window for the motor's screws
 INS_R, INS_L = 1.6, 3.0                                   # M2 heat-set insert
 
 SCREWS = {
     "plate": dict(fastener="M2x10", head="csk", into="tapped", grip=UP_T),
     "lid": dict(fastener="M2x8", head="button", into="tapped", grip=LID_T),
     "skin": dict(fastener="M2x8", head="csk", into="tapped", grip=TONGUE_T),
-    "horn": dict(fastener="M2x6", head="button", into="insert", grip=HORN_T + UP_T - INS_L),
+    "horn": dict(fastener="M2x5", head="button", into="insert", grip=HORN_T),
     "axle": dict(fastener="M3x8", head="button", into="tapped", grip=HORN_T),
     "base": dict(fastener="M2x4", head="button", into="tapped", grip=BAY_WALL),
     "bell": dict(fastener="M2x6", head="button", into="tapped", grip=SPUL_WEB),
-    "join": dict(fastener="M2x10", head="button", into="tapped", grip=BPUL_WEB),
+    "join": dict(fastener="M2x8", head="button", into="tapped", grip=BPUL_WEB),
     "tooth": dict(fastener="M3x10", head="csk", into="tapped", grip=TOOTH_T),
     "switch": dict(fastener="M2x6", head="button", into="tapped", grip=0.5),
 }
@@ -198,200 +220,221 @@ def near(sk, pt, r):
     return fillet(v, r)
 
 
+def coned(x0, r0, x1, r1):
+    """Cone along x, radius r0 at x0 and r1 at x1."""
+    return Pos((x0 + x1) / 2, 0, 0) * Rot(0, 90, 0) * Cone(r0, r1, x1 - x0)
+
+
+def union(items):
+    out = None
+    for i in items:
+        out = i if out is None else out + i
+    return out
+
+
 # ---------------------------------------------------------------- white tub
 def upright_face():
-    s = near(Polygon(*UPRIGHT, align=None), UPRIGHT[3], UP_R_TOP)
+    s = near(near(Polygon(*UPRIGHT, align=None), UPRIGHT[3], UP_R_TOP), UP_BOTTOM, UP_R_TOP)
     return near(s, UP_NOSE, UP_R_NOSE)
 
 
+def room(g, left, r):
+    """Plan of the closed compartment (drives, pack, weapon ESC), shrunk by g, outer corners rounded by r. `left` is its
+    edge beside the left upright."""
+    y0, ys, y1 = Y_REAR + WALL + g, UP_Y0 - WALL - g, Y_FRONT - WALL - g
+    x, xi, xm = W_IN - g, UP_IN - WALL - g, BAY_X0 - BAY_WALL - g
+    yl = UP_Y0 - WALL + g + 2 * ROUND + SNUG
+    s = Polygon((-x, y0), (x, y0), (x, ys), (xm, ys), (xm, y1), (-left, y1), (-left, yl), (-xi, yl), (-xi, ys), (-x, ys), align=None)
+    s = fillet([v for v in s.vertices() if abs(v.X + xi) > SNUG and math.hypot(v.X - xm, v.Y - ys) > SNUG], r)      # the short step is under the plate block
+    return near(s, (xm, ys), FIL)
+
+
 def cavities():
-    """Plan of the closed compartment (drive, pack, weapon ESC) and of the open motor bay."""
-    y0, y1 = Y_REAR + WALL, Y_FRONT - WALL
-    xm, yb = BAY_X0 - BAY_WALL, BAY_Y0 - WALL
-    rear = pxy([(-W_IN, y0), (W_IN, y0), (W_IN, yb), (-W_IN, yb)], ZF, ZT + 1, FIL)
-    # the gearbox corners reach into the corners of the rear compartment
-    rear += both(cz(1.0, W_IN - 0.6, y0 + 0.6, ZF + 2, ZT + 1))
-    front = pxy([(-UP_IN - 5, yb - 9), (xm, yb - 9), (xm, y1), (-UP_IN - 5, y1)], ZF, ZT + 1, FIL)
-    bay = pxy([(BAY_X0, BAY_Y0), (UP_IN + 5, BAY_Y0), (UP_IN + 5, FLOOR_Y1 + 20), (BAY_X0, FLOOR_Y1 + 20)], ZF, ZT + 20, FIL)
-    return rear, front, bay
+    """The closed compartment and the open motor bay."""
+    bay = [(BAY_X0, UP_Y0), (FAR, UP_Y0), (FAR, FAR + FLOOR_Y1), (BAY_X0, FAR + FLOOR_Y1)]
+    return Pos(0, 0, ZF) * extrude(room(0, W_OUT, FIL), FAR, dir=(0, 0, 1)), pxy(bay, ZF, FAR, FIL)
 
 
 def cradle():
-    """Pedestal, front rib and end stop of the right gearmotor; the lid ribs close the top."""
-    x0, x1 = DRIVE_X + N10_FACE - N10_L, W_IN + 0.5
-    zb, half = WHEEL_R - N10_H / 2 - SNUG / 2, N10_W / 2 + SNUG
-    s = bx(x0 + 8, x1, half, half + CRADLE_T, ZF - 0.5, WHEEL_R + 2)
-    s += bx(x1 - 10, x1 - 10 + CRADLE_T, Y_REAR + WALL - 0.5, half + 0.5, ZF - 0.5, zb)
-    s += bx(x0 + 8, x0 + 8 + CRADLE_T, Y_REAR + WALL - 0.5, half + 0.5, ZF - 0.5, zb)
-    return s + bx(x0 - SNUG - CRADLE_T, x0 - SNUG, 0.8, half + 0.5, ZF - 0.5, WHEEL_R - 4)
+    """Pedestals, front rib and end stop of the right gearmotor; the lid ribs close the top."""
+    x0, x1 = DRIVE_X + N10_FACE - N10_L, W_IN + EAT
+    zb, half, y0 = WHEEL_R - N10_H / 2 - SNUG / 2, N10_W / 2 + SNUG, Y_REAR + WALL - EAT
+    s = bx(x0 + PEDESTALS[0], x1, half, half + CRADLE_T, ZF - EAT, WHEEL_R + 2)
+    for x in (x0 + PEDESTALS[0], x0 + PEDESTALS[1]):
+        s += bx(x, x + CRADLE_T, y0, half + EAT, ZF - EAT, zb)
+    return s + bx(x0 - SNUG - CRADLE_T, x0 - SNUG, CRADLE_Y0, half + EAT, ZF - EAT, WHEEL_R - STOP_DROP)
 
 
 def pack_stops():
     """Low ribs round the pack."""
     (x, y, _), (l, w, _) = BATTERY_AT, BATTERY
-    s = None
-    for k in (-1, 1):
-        xe = k * (l / 2 + SNUG)
-        r = bx(*sorted((xe, xe + k * CRADLE_T)), y - 5, y + 5, ZF - 0.5, ZF + 6)
-        for yy in (y - w / 2 - SNUG - CRADLE_T, y + w / 2 + SNUG):
-            r += bx(*sorted((k * 4.0, k * 8.0)), yy, yy + CRADLE_T, ZF - 0.5, ZF + 4)
-        s = r if s is None else s + r
-    return s
+    side = bx(l / 2 + PACK_GAP, l / 2 + PACK_GAP + CRADLE_T, y - STOP_L, y + STOP_L, ZF - EAT, ZF + STOP_H)
+    for yy in (y - w / 2 - PACK_GAP - CRADLE_T, y + w / 2 + PACK_GAP):
+        side += bx(STOP_X, STOP_X + STOP_W, yy, yy + CRADLE_T, ZF - EAT, ZF + STOP_H)
+    return both(side)
 
 
 def lid_posts():
-    pilot = screw_len("lid") - LID_T + 0.5
-    s = both(cz(EAR_R, *LID_REAR, ZB, ZL) + bx(LID_REAR[0] - EAR_R, LID_REAR[0] + EAR_R, LID_REAR[1], Y_REAR + 0.5, ZB, ZL))
+    """Posts under the four lid screws: two outside the rear wall, one through the right skin, one on the front wall."""
+    pilot = screw_len("lid") - LID_T + EAT
+    s = both(cz(EAR_R, *LID_REAR, ZB, ZL) + bx(LID_REAR[0] - EAR_R, LID_REAR[0] + EAR_R, LID_REAR[1], Y_REAR + EAT, ZB, ZL))
     x, y = LID_RF
-    s += cz(EAR_R, x, y, ZL - POST_H, ZL) + Pos(x, y, ZL - POST_H - 2.4) * Cone(0.5, EAR_R, 4.8, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+    s += (cz(EAR_R, x, y, ZL - POST_H, ZL) + Pos(x, y, ZL - POST_H - EAR_R / 2) * Cone(EAT, EAR_R, EAR_R)) & bx(W_IN + EAT, FAR, 0, FAR, 0, FAR)
     x, y = LID_LF
-    lf = cz(EAR_R, x, y, ZF, ZL) + bx(x - EAR_R, x + EAR_R, y, Y_FRONT - 0.5, ZF, ZL)
-    run = Y_FRONT - WALL - y + EAR_R
-    s += lf & pyz([(Y_FRONT, ZL - POST_H - run), (Y_FRONT - WALL, ZL - POST_H - run), (Y_FRONT - WALL - run, ZL - POST_H), (Y_FRONT - WALL - run, ZL), (Y_FRONT, ZL)], x - 9, x + 9)
+    yw, back = Y_FRONT - WALL, y - EAR_R
+    lf = cz(EAR_R, x, y, ZF, ZL) + bx(x - EAR_R, x + EAR_R, y, yw + EAT, ZF, ZL)
+    run, z = yw - back, ZL - POST_H                 # 45 degrees underneath, prints without support
+    s += lf & pyz([(yw + EAT, z - run), (yw, z - run), (back, z), (back, ZL), (yw + EAT, ZL)], x - EAR_R, x + EAR_R)
     return s, [(k * LID_REAR[0], LID_REAR[1]) for k in (-1, 1)] + [LID_RF, LID_LF], pilot
 
 
 def plate_blocks():
     """Corner blocks the upright plates are screwed to, and their pilot holes (right side)."""
-    y = UP_SCREWS[0][0]
-    back = bx(UP_IN - UP_BLOCK_L, UP_IN, BAY_Y0 - WALL, y + 2.4, ZF - 0.5, ZL)
+    y, _ = UP_SCREWS[0]
+    back = bx(UP_IN - UP_BLOCK_L, UP_IN, UP_Y0 - WALL, y + UP_BLOCK_E, ZF - EAT, ZL)
     back -= cx(R_SMALL + BELT_CS / 2 + BELT_ROOM, 0, SPUL_X1 + BELT_ROOM, MY, MZ)
     y, z = UP_SCREWS[2]
-    lip = bx(UP_IN - UP_BLOCK_L, UP_IN, y - 2.8, y + 2.8, ZF - 0.5, z + 2.4)
-    holes = None
-    for y, z in UP_SCREWS:
-        h = cx(M2_TAP, W_OUT - screw_len("plate") - 0.5, W_OUT, y, z)
-        holes = h if holes is None else holes + h
-    return back + lip, holes
+    lip = bx(UP_IN - UP_BLOCK_L, UP_IN, y - UP_LIP_W, y + UP_LIP_W, ZF - EAT, z + UP_BLOCK_E)
+    return back + lip, union(cx(M2_TAP, W_OUT - screw_len("plate") - EAT, W_OUT, y, z) for y, z in UP_SCREWS)
+
+
+def switch_bosses():
+    """Bosses behind the rear wall for the switch's two screws, standing on the floor; and their pilots."""
+    y1 = Y_REAR + SW_BOSS_L
+    r, x = SW_BOSS_R, SW_PITCH / 2
+    return both(cy(r, x, Y_REAR, y1, SW_Z) + bx(x - r, x + r, Y_REAR + EAT, y1, ZF - EAT, SW_Z)), both(cy(M2_TAP, x, Y_REAR - 1, y1 - 1, SW_Z))
+
+
+def skin_boss():
+    y, r = SKIN_SCREWS[0], SKIN_BOSS_R
+    plan = Pos((SKIN_SCREW_X - r + W_IN + EAT) / 2, y) * Rectangle(W_IN + EAT - SKIN_SCREW_X + r, 2 * r)
+    inner = [v for v in plan.vertices() if v.X < SKIN_SCREW_X]
+    return Pos(0, 0, ZF - EAT) * extrude(fillet(inner, FIL), SKIN_BOSS_H + EAT, dir=(0, 0, 1))
+
+
+def motor_wall_holes():
+    """Weapon motor: base screws with a driver lane from the left, shaft end, phase leads."""
+    x0, x1 = BAY_X0 - BAY_WALL - 1, BAY_X0 + 1
+    s = cx(BASE_BORE, x0, x1, MY, MZ)
+    for a in BASE_ANG:
+        y, z = polar(BASE_PCD / 2, a)
+        s += cx(M2_CLR, x0, x1, MY + y, MZ + z) + cx(DRIVER_R, -UP_IN, x0 - EAT, MY + y, MZ + z)
+    y0, y1, h = LEAD_HOLE
+    lead = Polygon((UP_Y0 + y0, MZ - h), (UP_Y0 + y1, MZ - h), (UP_Y0 + y1, MZ + h), (UP_Y0 + y0, MZ + h), align=None)
+    return s + pyz(fillet(lead.vertices(), FIL), x0, x1)
 
 
 def tub():
-    rear, front, bay = cavities()
+    closed, bay = cavities()
     outer = bx(-W_OUT, W_OUT, Y_REAR, UP_Y0, ZB, ZT) + bx(-UP_IN, UP_IN, UP_Y0 - 1, Y_FRONT, ZB, ZT) + bx(-UP_IN, UP_IN, Y_FRONT - 1, FLOOR_Y1, ZB, ZF)
-    s = outer - rear - front - bay
-    # the motor bay's back wall
-    s += bx(BAY_X0 - BAY_WALL, UP_IN, BAY_Y0 - WALL, BAY_Y0, ZF - 0.5, ZT)
     blocks, pilots = plate_blocks()
-    s += both(blocks)
     posts, pts, pilot = lid_posts()
-    keep = bx(-60, 60, -30, 90, ZB, ZL)
-    skin_boss = both((cz(2.8, SKIN_SCREW_X, SKIN_SCREWS[0], ZF - 0.5, ZF + 6) + bx(SKIN_SCREW_X, W_IN + 0.5, SKIN_SCREWS[0] - 2.8, SKIN_SCREWS[0] + 2.8, ZF - 0.5, ZF + 6))
-                     & bx(0, W_OUT, 0, 60, 0, 40))
-    s += (posts & keep) + both(cradle()) + pack_stops() + skin_boss
-    # switch bosses on the rear wall
-    for k in (-1, 1):
-        x = k * SW_PITCH / 2
-        s += (cy(SW_BOSS_R, x, Y_REAR, Y_REAR + SW_BOSS_L, SW_Z) + bx(x - SW_BOSS_R, x + SW_BOSS_R, Y_REAR + 0.5, Y_REAR + SW_BOSS_L, ZF - 0.5, SW_Z))
-        s -= cy(M2_TAP, x, Y_REAR - 1, Y_REAR + SW_BOSS_L + 1, SW_Z)
-    s -= bx(-SW_BODY[0] / 2, SW_BODY[0] / 2, Y_REAR - 1, Y_REAR + SW_BOSS_L + 1, SW_Z - SW_BODY[1] / 2, SW_Z + SW_BODY[1] / 2)
-    # lid: pilots, and notches in the rim for the ears
-    for x, y in pts:
-        s -= cz(M2_TAP, x, y, ZL - pilot, ZL + 1)
-    s -= both(bx(LID_REAR[0] - EAR_R - SNUG, LID_REAR[0] + EAR_R + SNUG, LID_REAR[1] - 5, Y_REAR + WALL + 1, ZL, ZT + 1))
-    s -= bx(W_IN - 2, 60, LID_RF[1] - EAR_R - SNUG, LID_RF[1] + EAR_R + SNUG, ZL, ZT + 1)
-    # gearmotor boss slots, open to the top
-    r = N10_BOSS_R + CLEAR
+    bosses, switch_pilots = switch_bosses()
+    s = outer - closed - bay + both(blocks) + posts + both(skin_boss()) + bosses
+    rim = ZL - POST_H + EAT                  # the cone under the front right post meets the wall on a curve the kernel cannot round
+    s = corners.soften(one(s), ROUND, where=lambda e: e.center().X < W_IN or e.center().Z > rim)
+    low = [e for e in s.edges() if abs(e.center().Z - ZB) < SNUG and abs(abs(e.center().X) - W_OUT) < SNUG]
+    s = fillet(low, ROUND)                                                                      # room for the rounded seam of the skins
+    s -= Pos(0, 0, ZL) * extrude(lid_outline(0), 2 * LID_T, dir=(0, 0, 1))         # seat of the lid
+    s += both(cradle()) + pack_stops()
+    hole = fillet(Rectangle(*SW_BODY).vertices(), ROUND)
+    s -= switch_pilots + Plane((0, Y_REAR - 1, SW_Z), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * extrude(hole, SW_BOSS_L + 2, dir=(0, 0, 1))
+    s -= union(cz(M2_TAP, x, y, ZL - pilot, ZL + 1) for x, y in pts)
+    r = N10_BOSS_R + CLEAR                                                                      # gearmotor boss slots, open to the top
     s -= both(cx(r, W_IN - 1, W_OUT + 1, 0, WHEEL_R) + bx(W_IN - 1, W_OUT + 1, -r, r, WHEEL_R, ZT + 1))
-    # weapon motor: base screws, driver window in the left wall, phase leads through the bay's back wall
-    for a in BASE_ANG:
-        y, z = polar(BASE_PCD / 2, a)
-        s -= cx(M2_CLR, BAY_X0 - BAY_WALL - 1, BAY_X0 + 1, MY + y, MZ + z)
-    s -= cx(2.2, BAY_X0 - BAY_WALL - 1, BAY_X0 + 1, MY, MZ)
-    s -= bx(BAY_X0 - BAY_WALL - 1, BAY_X0 + 1, BAY_Y0 + 0.6, BAY_Y0 + 3.8, MZ - 3.2, MZ + 3.2)
-    s -= both(pilots)
-    return s - both(cz(M2_TAP, SKIN_SCREW_X, SKIN_SCREWS[0], ZB - 1, ZA + screw_len("skin") + 0.5))
+    s -= motor_wall_holes() + both(pilots)
+    return s - both(cz(M2_TAP, SKIN_SCREW_X, SKIN_SCREWS[0], ZB - 1, ZA + screw_len("skin") + EAT))
+
+
+def one(s):
+    sol = s.solids()
+    if len(sol) != 1:
+        raise ValueError(f"{len(sol)} separate pieces")
+    return sol[0]
 
 
 # ---------------------------------------------------------------- uprights: 3.6 mm nylon plates, printed flat
 def upright_r():
     s = pyz(upright_face(), UP_IN, W_OUT)
-    s -= cx(SHAFT_R + 0.05, 0, 50, AY, AZ)
-    s -= cx(BASE_PCD / 2 + 2.2, 0, 50, MY, MZ)               # driver window for the motor's screws
-    y0, y1, z0, z1 = UP_WINDOW
-    w = Polygon((y0, z0), (y1, z0), (y1, z1), (y0, z1), align=None)
-    s -= pyz(fillet(w.vertices(), FIL), 0, 50)
+    low = [e for e in s.edges() if abs(e.center().X - W_OUT) < SNUG and e.center().Z < UP_NOSE[1]]
+    root = [e for e in s.edges() if abs(e.center().X - UP_IN) < SNUG and abs(e.center().Y - UP_Y0) < SNUG]
+    s = fillet(low + root, ROUND + SNUG)                         # room for the rounded seams of the skin and of the tub
+    window = Polygon(*UP_WINDOW, align=None)
+    s -= cx(SHAFT_R + SNUG / 3, 0, FAR, AY, AZ) + cx(WINDOW_R, 0, FAR, MY, MZ) + pyz(fillet(window.vertices(), FIL), 0, FAR)
     for y, z in HORN_SCREWS:
-        s -= cx(M2_CLR, 0, 50, y, z) + cx(INS_R, UP_IN - 1, UP_IN + INS_L, y, z)
+        s -= cx(INS_R, 0, FAR, y, z)                             # the insert sits flush under the horn, which it pulls against
     rec = record("plate")
-    h = rec["csk_depth"]
     for y, z in UP_SCREWS:
-        s -= cx(M2_CLR, 0, 50, y, z) + Pos(W_OUT - h / 2, y, z) * Rot(0, 90, 0) * Cone(M2_CLR, rec["csk_d"] / 2, h)
-    for y in SKIN_SCREWS[1:]:
-        s -= cz(M2_TAP, SKIN_SCREW_X, y, ZB - 1, ZA + screw_len("skin") + 0.5)
-    return s
+        s -= cx(M2_CLR, 0, FAR, y, z) + Pos(0, y, z) * coned(W_OUT - rec["csk_depth"], M2_CLR, W_OUT, rec["csk_d"] / 2)
+    return s - union(cz(M2_TAP, SKIN_SCREW_X, y, ZB - 1, ZA + screw_len("skin") + EAT) for y in SKIN_SCREWS[1:])
 
 
 def upright_l():
-    return flip(upright_r()) - cx(PIN_R + SNUG, -W_OUT - 1, -UP_IN + 1, AY + PIN_AT[0], AZ + PIN_AT[1])
+    return flip(upright_r()) - cx(PIN_R + SNUG, -FAR, 0, AY + PIN_AT[0], AZ + PIN_AT[1])
 
 
 BASE_ANG = tuple(45 + 90 * k for k in range(4))
 
 
 # ---------------------------------------------------------------- amber skins with the forks
-def skin_r():
+def guard():
+    """Wheel guard: flares out in plan, hollow, cut out by the wheel's circle."""
+    def flare(t, y0, z1):
+        y1 = GUARD_FRONT - t * (GUARD_FRONT - GUARD_Y1) / (GUARD_X - SKIN_X)
+        return pxy([(W_OUT - t, y0), (GUARD_X - t, y0), (GUARD_X - t, GUARD_Y1), (W_OUT, y1), (W_OUT - t, y1)], ZA, z1)
+    wheel = pyz(Pos(0, WHEEL_R) * Circle(GUARD_R), W_OUT - 1, GUARD_X + 1)
+    y, z = GUARD_LIP
+    s = flare(0, GUARD_Y0, SKIN_TOP) & bx(W_OUT, GUARD_X, 0, GUARD_FRONT, 0, FAR)
+    return s, wheel + bx(W_OUT - 1, FAR, 0, y, z, FAR), flare(GUARD_T, SKIN_Y0 + 2 * GUARD_T, SKIN_TOP - GUARD_T) & bx(0, FAR, 0, GUARD_HOLLOW, ZB, FAR)
+
+
+def skin_r(post=True):
     slope = [(SKIN_KNEE, SKIN_TOP), SKIN_NOSE, (TIP_Y, ZA + TIP_T), (TIP_Y, ZA)]
-    side = near(Polygon((SKIN_Y0, ZA), (SKIN_Y0, SKIN_TOP), *slope, align=None), (SKIN_KNEE, SKIN_TOP), 6.0)
-    s = pyz(side, W_OUT, SKIN_X)
-    fork = [(SKIN_Y0 + 2, ZA), (SKIN_Y0 + 2, ZB), UP_BOTTOM, (UP_BOTTOM[0] + SKIN_NOSE[1] - ZB, SKIN_NOSE[1]), SKIN_NOSE, (TIP_Y, ZA + TIP_T), (TIP_Y, ZA)]
-    s += pyz(fork, FORK_IN, SKIN_X)
-    # wheel guard: flares out in plan, hollowed by the wheel's circle
-    flare = pxy([(W_OUT, SKIN_Y0 - 14), (GUARD_X, SKIN_Y0 - 14), (GUARD_X, SKIN_Y0 + 4), (SKIN_X, GUARD_FRONT), (W_OUT, GUARD_FRONT)], ZA, SKIN_TOP)
-    s = s + (flare - pyz(Pos(GUARD_R * 0, WHEEL_R) * Circle(GUARD_R), W_OUT - 1, GUARD_X + 1)) - bx(W_OUT - 6, 50, -20, 10.5, -5, 60)
-    s = s - pyz(Pos(0, WHEEL_R) * Circle(GUARD_R), W_OUT - 1, GUARD_X + 1)
-    # hollow behind the flare
-    pocket = pxy([(W_OUT - 1, SKIN_Y0 + 5), (GUARD_X - 2.6, SKIN_Y0 + 5), (SKIN_X - 1.8, GUARD_FRONT - 5), (W_OUT - 1, GUARD_FRONT - 5)], ZB, SKIN_TOP - 1.8)
-    s -= pocket & bx(W_OUT - 2, W_OUT + 10, SKIN_Y0 + 5, GUARD_FRONT, ZB + 0.2, SKIN_TOP - 1.8)
+    side = near(Polygon((SKIN_Y0, ZA), (SKIN_Y0, SKIN_TOP), *slope, align=None), (SKIN_KNEE, SKIN_TOP), KNEE_R)
+    fork = [(FORK_Y0, ZA), (FORK_Y0, ZB), UP_BOTTOM, (UP_BOTTOM[0] + SKIN_NOSE[1] - ZB, SKIN_NOSE[1]), *slope[1:]]
+    full, wheel, hollow = guard()
+    s = pyz(side, W_OUT, SKIN_X) + pyz(fork, FORK_IN, SKIN_X) + full - wheel - hollow
+    s = corners.soften(one(s), ROUND, where=lambda e: abs(e.center().X - W_OUT) < SNUG)
+    rec = record("skin")
     for y in SKIN_SCREWS:
-        rec = record("skin")
         s -= cz(M2_CLR, SKIN_SCREW_X, y, ZA - 1, ZB + 1)
-        h = rec["csk_depth"]
-        s -= Pos(SKIN_SCREW_X, y, ZA + h / 2) * Cone(rec["csk_d"] / 2, M2_CLR, h)
-    # the lid post stands through the skin
-    x, y = LID_RF
-    r = EAR_R + CLEAR
-    s -= cz(r, x, y, ZL - POST_H - 5.0, ZT + 1)
+        s -= Pos(SKIN_SCREW_X, y, ZA + rec["csk_depth"] / 2) * Cone(rec["csk_d"] / 2, M2_CLR, rec["csk_depth"])
+    if post:                                     # the lid post and its rounded root stand through the skin
+        s -= cz(EAR_R + ROUND + SNUG, *LID_RF, ZL - POST_H - EAR_R - 1, FAR)
     return s
 
 
 def skin_l():
     """Mirror of the right skin, without the post hole."""
-    global LID_RF
-    keep, LID_RF = LID_RF, (200.0, 34.0)
-    try:
-        return flip(skin_r())
-    finally:
-        LID_RF = keep
+    return flip(skin_r(post=False))
 
 
 # ---------------------------------------------------------------- lid
-def lid_plan(g):
-    y0, y1 = Y_REAR + WALL + g, Y_FRONT - WALL - g
-    xm, yb, x, xu = BAY_X0 - BAY_WALL - g, BAY_Y0 - WALL - g, W_IN - g, UP_IN - g
-    return [(-x, y0), (x, y0), (x, yb), (xm, yb), (xm, y1), (-xu, y1), (-xu, yb), (-x, yb)]
+def lid_outline(g=SNUG):
+    """The lid in plan: the compartment less a gap g, and the ears over the posts outside it. g = 0 is its seat in the rim."""
+    s, r = room(g, UP_IN - g, LID_FIL), EAR_R + SNUG - g
+    for x, y in ((-LID_REAR[0], LID_REAR[1]), LID_REAR):
+        s += Pos(x, y) * Circle(r) + Pos(x, y / 2) * Rectangle(2 * r, -y)
+    x, y = LID_RF
+    return corners.soften_plan(s + Pos(x, y) * Circle(r) + Pos(x - EAR_R, y) * Rectangle(2 * EAR_R, 2 * r) + Pos(x - 2 * EAR_R, y) * Rectangle(2 * EAR_R, 2 * r), ROUND)
 
 
 def lid():
-    s = pxy(lid_plan(SNUG), ZL, ZT, LID_FIL)
-    for k in (-1, 1):
-        s += cz(EAR_R, k * LID_REAR[0], LID_REAR[1], ZL, ZT) + bx(*sorted((k * LID_REAR[0] - EAR_R, k * LID_REAR[0] + EAR_R)), LID_REAR[1], 0, ZL, ZT)
-    x, y = LID_RF
-    s += cz(EAR_R, x, y, ZL, ZT) + bx(W_IN - 5, x, y - EAR_R, y + EAR_R, ZL, ZT)
+    s = Pos(0, 0, ZL) * extrude(lid_outline(), LID_T, dir=(0, 0, 1))
     # ribs on the gearmotors and on the pack
-    top, pack = WHEEL_R + N10_H / 2 + SNUG / 2, BATTERY_AT[2] + BATTERY[2] / 2 + 0.1
-    for k in (-1, 1):
-        s += bx(*sorted((k * 14.0, k * 28.0)), 1.0, 1.0 + CRADLE_T, top, ZL + 0.5)
-        s += bx(*sorted((k * 16.6, k * 17.9)), BATTERY_AT[1] - CRADLE_T / 2, BATTERY_AT[1] + CRADLE_T / 2, pack, ZL + 0.5)
-        s += bx(*sorted((k * 16.6, k * 17.9)), BATTERY_AT[1] - 4, BATTERY_AT[1] + 4, pack, ZL + 0.5)
-    for x, y in [(k * LID_REAR[0], LID_REAR[1]) for k in (-1, 1)] + [LID_RF, LID_LF]:
+    top, pack, y = WHEEL_R + N10_H / 2 + SNUG / 2, BATTERY_AT[2] + BATTERY[2] / 2 + PACK_TOP, BATTERY_AT[1]
+    s += both(bx(*LID_RIB_X, LID_RIB_Y, LID_RIB_Y + CRADLE_T, top, ZL + EAT) + bx(*PACK_RIB_X, y - PACK_RIB_L, y + PACK_RIB_L, pack, ZL + EAT))
+    s = corners.soften(one(s), ROUND)
+    for x, y in ((-LID_REAR[0], LID_REAR[1]), LID_REAR, LID_RF, LID_LF):
         s -= cz(M2_CLR, x, y, ZL - 1, ZT + 1)
-    key = Pos(0, 0, INLAY_KEY)              # the black prints bite this deep into the amber
-    return s - key * panel() - key * name_block()
+    for black in (panel, *LETTERS):          # pockets for the black prints, which melt INLAY_KEY into the amber
+        s -= Pos(0, 0, INLAY_KEY) * black()
+    return s
 
 
 def panel():
     (x0, y0), (x1, y1) = PANEL
-    return pxy([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], ZT - INLAY_T, ZT, 0.6)
+    return pxy([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], ZT - INLAY_T, ZT, ROUND)
 
 
 def letters():
@@ -400,20 +443,22 @@ def letters():
 
     def bar(x0, x1, y0, y1):
         return Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
-    frame = bar(-w, w, -h, h) - bar(-w + t, w - t, -h + t, h - t)
+    frame, stem = bar(-w, w, -h, h) - bar(-w + t, w - t, -h + t, h - t), bar(-w, -w + t, -h, h)
     v = Polygon((-w, h), (-w + t, h), (0, -h + 2 * t), (w - t, h), (w, h), (t / 2, -h), (-t / 2, -h), align=None)
-    e = bar(-w, -w + t, -h, h) + bar(-w, w, h - t, h) + bar(-w, w - 0.8, -t / 2, t / 2) + bar(-w, w, -h, -h + t)
-    c = frame - bar(w - t - 0.1, w + 1, -h + 1.6 * t, h - 1.6 * t)
-    r = bar(-w, w, 0, h) - bar(-w + t, w - t, t, h - t) + bar(-w, -w + t, -h, h) + Polygon((-0.4, 0.4), (w - 0.4, 0.4), (w, -h), (w - 1.2 * t, -h), align=None)
+    e = stem + bar(-w, w, h - t, h) + bar(-w, w - LETTER_SLIM, -t / 2, t / 2) + bar(-w, w, -h, -h + t)
+    c = frame - bar(0, w + 1, -h + LETTER_OPEN * t, h - LETTER_OPEN * t)
+    r = stem + bar(-w, w, 0, h) - bar(-w + t, w - t, t, h - t) + Polygon((w - t, -h), (w, -h), (t, t / 2), (-t / 2, t / 2), align=None)
     return v, e, c, bar(-w, w, h - t, h) + bar(-t / 2, t / 2, -h, h), frame, r
 
 
-def name_block():
-    """The name, letters joined by a thin web below the surface."""
-    s = Pos(0, 0, -0.25) * extrude(Rectangle(5 * NAME_PITCH, 1.4), 0.5, dir=(0, 0, 1))
-    for i, f in enumerate(letters()):
-        s += Pos((i - 2.5) * NAME_PITCH, 0, 0) * extrude(f, INLAY_T, dir=(0, 0, 1))
-    return Pos(*NAME_AT, ZT - INLAY_T) * Rot(0, 0, -90) * s
+def letter(i):
+    """Letter i of the name, in place in the lid."""
+    x = (i - (len(NAME) - 1) / 2) * NAME_PITCH
+    return Pos(*NAME_AT, ZT - INLAY_T) * Rot(0, 0, -90) * Pos(x, 0, 0) * extrude(letters()[i], INLAY_T, dir=(0, 0, 1))
+
+
+NAME = "VECTOR"
+LETTERS = [partial(letter, i) for i in range(len(NAME))]
 
 
 # ---------------------------------------------------------------- horns
@@ -442,19 +487,24 @@ def drum():
     w = LOBE_W / 2
     lobe = Polygon((0, -w - LEDGE_W), (SEAT_R + LEDGE_DROP, -w - LEDGE_W), (SEAT_R + LEDGE_DROP, -w), (SEAT_R, -w), (SEAT_R, w), (0, w), align=None)
     prof = Circle(HUB_R) + lobe + Rot(0, 0, 180) * lobe
-    prof = fillet([v for v in prof.vertices() if math.hypot(v.X, v.Y) < HUB_R + 0.5], 4.0)
+    prof = fillet([v for v in prof.vertices() if math.hypot(v.X, v.Y) < HUB_R + EAT], LOBE_FIL)
     s = spun(pyz(prof, -ROT_END, JOINT_X))
-    (x0, x1), r, run = CORE_X, BEAR["ro"], CORE_R - BEAR["ro"]
-    s -= cx(r, -60, 60) + cx(SPIG_R + SNUG, JOINT_X - SPIG_L - 0.2, JOINT_X + 1) + cx(CORE_R, x0, x1)
-    s -= Pos(x1 + run / 2, 0, 0) * Rot(0, 90, 0) * Cone(CORE_R, r, run) + Pos(x0 - run / 2, 0, 0) * Rot(0, 90, 0) * Cone(r, CORE_R, run)
-    depth = screw_len("tooth") - TOOTH_T + 0.5
-    for i in range(3):
+    (x0, x1), r = CORE_X, BEAR["ro"]
+    s -= cx(r, -FAR, FAR) + cx(CORE_R, x0, x1) + coned(x1, CORE_R, x1 + CORE_RUN, r) + coned(x0 - CORE_RUN, r, x0, CORE_R)
+    s -= Pos(SNUG, 0, 0) * spigot(2 * SNUG)
+    depth = screw_len("tooth") - TOOTH_T + EAT
+    for i in range(TEETH):
         for k in (1, -1):
-            s -= spun(Pos(tooth_x(i), k * (SEAT_R - depth / 2 + 0.5), 0) * Rot(90, 0, 0) * Cylinder(FC.tap_drill(3) / 2, depth + 1))
+            s -= spun(Pos(tooth_x(i), k * (SEAT_R - depth / 2 + EAT), 0) * Rot(90, 0, 0) * Cylinder(FC.tap_drill(3) / 2, depth + 1))
     for a in JOIN_ANG:
-        y, z = polar(JOIN_R, a)
-        s -= cx(M2_TAP, JOINT_X - (screw_len("join") - BPUL_WEB + 0.5), JOINT_X + 1, y, z)
-    return s - cx(PIN_R + SNUG, -60, PIN_IN, *PIN_AT)
+        s -= cx(M2_TAP, JOINT_X - (screw_len("join") - BPUL_WEB + EAT), JOINT_X + 1, *polar(JOIN_R, a))
+    r = PIN_R + SNUG
+    return s - cx(r, -FAR, PIN_IN, *PIN_AT) - Pos(0, *PIN_AT) * coned(PIN_IN, r, PIN_IN + PIN_TIP, 0)
+
+
+def spigot(g):
+    """Cone on the pulley's face, grown by g for its seat in the drum."""
+    return coned(JOINT_X - SPIG_L, SPIG_R + g, JOINT_X, SPIG_R + SPIG_RUN + g)
 
 
 def tooth():
@@ -472,17 +522,15 @@ def groove(r, x):
 def pulley():
     x1 = ROT_END
     s = cx(R_BIG, JOINT_X, x1) - cx(BPUL_RIM_IN, JOINT_X + BPUL_WEB, x1 + 1) + cx(BPUL_BOSS, JOINT_X + 1, x1)
-    s += cx(SPIG_R, JOINT_X - SPIG_L, JOINT_X + 1)
-    s -= cx(BEAR["ro"], -60, 60) + groove(R_BIG, BELT_X)
-    for a in JOIN_ANG:
-        s -= cx(M2_CLR, 0, JOINT_X + BPUL_WEB + 1, *polar(JOIN_R, a))
-    return s
+    s = corners.soften(one(s), ROUND) + spigot(0)
+    s -= cx(BEAR["ro"], -FAR, FAR) + groove(R_BIG, BELT_X)
+    return s - union(cx(M2_CLR, 0, JOINT_X + BPUL_WEB + 1, *polar(JOIN_R, a)) for a in JOIN_ANG)
 
 
 def motor_pulley():
     """Cup bolted on the bell; x = 0 at the bell face."""
     l = SPUL_X1 - BELL_X
-    s = cx(R_SMALL, 0, l) - cx(SPUL_BORE, SPUL_WEB, l + 1) - groove(R_SMALL, BELT_X - BELL_X) - cx(1.2, -1, l)
+    s = cx(R_SMALL, 0, l) - cx(SPUL_BORE, SPUL_WEB, l + 1) - groove(R_SMALL, BELT_X - BELL_X) - cx(BELL_BORE, -1, l)
     for k in range(4):
         s -= cx(M2_CLR, -1, l, *polar(BELL_PCD / 2, 45 + 90 * k))
     return s
@@ -506,8 +554,8 @@ def belt():
 
 
 def shaft():
-    s = cx(SHAFT_R, -W_OUT, W_OUT)
-    return s - cx(FC.tap_drill(3) / 2, -W_OUT - 1, W_OUT + 1)      # drilled right through for weight, tapped M3 at both ends
+    """Drilled deep from both ends for weight, solid in the middle, M3 thread at the ends."""
+    return cx(SHAFT_R, -W_OUT, W_OUT) - both(cx(FC.tap_drill(3) / 2, AXLE_CORE, W_OUT + 1))
 
 
 def bearing():
@@ -522,14 +570,11 @@ def shim():
 
 # ---------------------------------------------------------------- wheels
 def hub():
-    h = WHEEL_W / 2
-    ring = cx(RIM_R, -h, h) - cx(RIM_IN, -h - 1, h + 1)
-    bar = Rot(PEG_ANG[0], 0, 0) * bx(-h + 2.4, h, -RIM_IN - 0.5, RIM_IN + 0.5, -BAR_W / 2, BAR_W / 2)
-    s = ring + bar + cx(BOSS_R, -h, h)
-    for a in PEG_ANG:
-        s += cx(PEG_R, 0, h + PEG_L, *polar(RIM_R - PEG_R - 0.3, a))
-    r = N10_SHAFT_R
-    return s - (cx(r, -9, 9) - bx(-9, 9, -2 * r, -N10_FLAT, -r, r))       # the gearbox lies on its side: flat towards the rear
+    h, r = WHEEL_W / 2, N10_SHAFT_R
+    bar = Rot(PEG_ANG[0], 0, 0) * bx(-h + BAR_IN, h, -RIM_IN - EAT, RIM_IN + EAT, -BAR_W / 2, BAR_W / 2)
+    s = cx(RIM_R, -h, h) - cx(RIM_IN, -h - 1, h + 1) + bar + cx(BOSS_R, -h, h)
+    s += union(cx(PEG_R, 0, h + PEG_L, *polar(RIM_R - PEG_R - PEG_IN, a)) for a in PEG_ANG)
+    return s - (cx(r, -FAR, FAR) - bx(-FAR, FAR, -2 * r, -N10_FLAT, -r, r))       # the gearbox lies on its side: flat towards the rear
 
 
 def tyre():
@@ -537,7 +582,8 @@ def tyre():
     return Rot(0, 90, 0) * extrude(c, WHEEL_W / 2, both=True)
 
 
-PARTS = {f.__name__: f for f in (tub, upright_r, upright_l, skin_r, skin_l, lid, panel, name_block, horn, drum, tooth, pulley, motor_pulley, belt, shaft, bearing, shim, hub, tyre)}
+PARTS = {f.__name__: f for f in (tub, upright_r, upright_l, skin_r, skin_l, lid, panel, horn, drum, tooth, pulley, motor_pulley, belt, shaft, bearing, shim, hub, tyre)}
+PARTS.update({f"letter_{i}": f for i, f in enumerate(LETTERS)})
 
 
 def build(part):
