@@ -217,7 +217,7 @@ export class Sim {
       }
       if (rb.dead) { for (const k in rb.duty) rb.duty[k] = 0; continue; }
       for (const w of r.wheels) rb.duty[w.name] = Math.max(-1, Math.min(1, w.roll * (w.side > 0 ? c.l : c.r)));
-      if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); }  // throttle 0..1 of the declared rpm
+      if (r.weaponJoint && doc.weapon) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); }  // throttle 0..1 of the declared rpm
       if (r.liftAct && rb.lifter) this.data.ctrl[this.act[r.liftAct]] = c.w ? doc.lifter.up_rad : doc.lifter.down_rad;
     }
   }
