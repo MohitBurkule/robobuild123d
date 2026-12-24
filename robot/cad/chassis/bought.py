@@ -48,6 +48,9 @@ class Gearmotor:
     tab_gap: float      # free width between the solder tabs
     roll: int = 0
     mounts: tuple = ()  # (y, z) of the tapped holes in the gearbox face, once rolled
+    tab_out: float = 0.0            # shaft axis to the outer edge of the solder tabs, 0 without
+    tab_t: float = 0.0              # thickness of the tabs
+    tab_low: float | None = None    # z of the lowest tab of an upright motor: one lies over the other then
 
     @classmethod
     def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN, upright=False) -> Gearmotor:
@@ -57,8 +60,8 @@ class Gearmotor:
         if m.width > m.height if upright else lying and m.height > m.width:
             turn = roll // QUARTER_TURN
             mounts = tuple((-turn * z, turn * y) for y, z in m.mounts)
-            free = 0.0 if upright and m.back < m.tail else m.tab_gap         # its tabs then lie one above the other
-            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts, "tab_gap": free})
+            tabs = {"tab_gap": 0.0, "tab_low": -m.tab_out} if upright and m.tab_out else {}
+            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts, **tabs})
         return m
 
     @property
@@ -93,11 +96,13 @@ def _measured(part_id: str) -> Gearmotor:
     shaft = _between(solid, 0, env.full.hi[0] - 2 * SKIM, env.full.hi[0] - SKIM)
     tail, back = can.lo[0], env.body.lo[0]
     tab = solid & Box3((back, 0.0, -FAR), (tail - SKIM, FAR, FAR)).solid() if back < tail - 2 * SKIM else None
-    free = 2 * _box(tab).lo[1] if tab is not None and tab.solids() else width
+    tabbed = tab is not None and tab.solids()
+    free = 2 * _box(tab).lo[1] if tabbed else width
+    tab_out, tab_t = (round(v, DIGITS) for v in (_box(tab).hi[1], _box(tab).size[2])) if tabbed else (0.0, 0.0)
     collar_r = max(collar.hi[2], collar.hi[1], shaft_r)
     mounts = tuple((y, z) for _, y, z in entry.props.get("mount_holes_mm", ()))
     return Gearmotor(part_id, *(round(v, DIGITS) for v in (face, tail, back, env.full.hi[0], width, height, collar_r, shaft_r, shaft.hi[2], free)),
-                     mounts=mounts)
+                     mounts=mounts, tab_out=tab_out, tab_t=tab_t)
 
 
 @dataclass(frozen=True)
