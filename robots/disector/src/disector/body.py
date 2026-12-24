@@ -63,16 +63,18 @@ def _build_chassis():
     (bx, by, bz), (rx, ry, rz), (ex, ey, ez) = P.BATTERY_HALF, P.RX_HALF, P.ESC_HALF
     battery, receiver, esc = _box(P.BATTERY_AT, (bx, bz, by)), _box(P.RX_AT, (rx, rz, ry)), _box(P.ESC_AT, (ey, ez, ex))
     servo = _box(P.SERVO_AT, (P.SERVO_H / 2, P.SERVO_HALF_T, P.SERVO_LONG / 2))
-    g, t = P.WALL_GAP, P.FENCE_T
-    fence = Cradle("battery", battery, (), t, P.FENCE_H, g, walls=(battery.lo[0] - g - t, battery.hi[0] + g + t),
-                   stops=tuple(Stop(e, bz + g + t, t, P.FENCE_H, g) for e in SIDES))
+    t = P.FENCE_T
+    # the pack leans on the wheel room's wall; the end stops leave a gap to it that is wide enough for round corners
+    y0, y1 = battery.lo[1] + P.ROOT_R, battery.hi[1] + P.SEAT + t
+    ends = tuple(Stop(e, (y1 - y0) / 2, t, P.FENCE_H, P.SEAT, (y0 + y1) / 2 - P.BATTERY_AT[1]) for e in SIDES)
+    fence = Cradle("battery", battery, (), stops=(Stop(1, bx + P.SEAT + t, t, P.FENCE_H, P.SEAT, axis=1), *ends))
     return Chassis(
         # `soften` rounds the finished tub, so the plan leaves its corners square
         Shell(Plan.rect(P.BODY_X, P.REAR[1][0], front), P.SIDE_T, P.Z_BELLY, P.Z_FLOOR, P.Z_TOP, corner_r=0, notch_r=0),
         Lid(Plan.rect(P.IN_X, P.BACK_Y - P.SLIP, P.DECK_Y[1]), P.Z_DECK, P.Z_TOP, P.SLIP),
         motors=(RearSeat("gearmotor", P.MOTOR, P.MOTOR_X, P.AXLE_Y, P.WHEEL_R, ((tail, tail + P.CRADLE_T), (stop - P.CRADLE_T, stop + P.EMBED)),
                          0.0, P.SEAT, slot_gap=P.SHAFT_SLOT - P.MOTOR.collar_r, under=P.TOUCH),),
-        bays=(fence, _on_feet("receiver", receiver, P.SEAT), _on_feet("weapon ESC", esc, g)),
+        bays=(fence, _on_feet("receiver", receiver, P.SEAT), _on_feet("weapon ESC", esc, P.WALL_GAP)),
         presses=(Press("battery", battery, 3 * t, 2 * t, P.TOUCH), *(Press(n, b, 3 * t, 2 * t, P.TOUCH, 0.0) for n, b in (("receiver", receiver), ("weapon ESC", esc)))),
         # the servo stands out through the deck, into its cover
         loose=(("servo", Box3(servo.lo, (*servo.hi[:2], P.Z_DECK))),),

@@ -230,7 +230,7 @@ RX_AT = [1.1, -5.75, Z_FLOOR + RX_LIFT + RX_HALF[1]]
 ESC_HALF = tuple(v / 2 for v in WEAPON_ESC.size)            # standing on end
 ESC_AT = [-35.8, -14.6 + ESC_HALF[2], Z_FLOOR + ESC_LIFT + ESC_HALF[0]]
 FENCE_T, FENCE_H, FOOT = 1.0, 2.6, 1.2
-WALL_GAP = BATTERY_AT[1] - BATTERY_HALF[2] - WHEEL_WALL_Y[1]          # battery and speed controller lean on the wheel room's wall
+WALL_GAP = ESC_AT[1] - ESC_HALF[2] - WHEEL_WALL_Y[1]          # the speed controller leans on the wheel room's wall
 DUCT_X, DUCT_Z = (-6.0, 6.0), 7.2       # wire duct under the servo
 
 GREEN, BLUE, BLACK, ORANGE = "#1c7a45", "#2b3a9e", "#17211d", "#f2561d"
