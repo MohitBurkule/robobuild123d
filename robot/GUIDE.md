@@ -27,6 +27,8 @@ is the lowest wheel point.
   section_x. `--markers` draws numbered red rings on every failure that has a position (the numbers are printed).
 - `robot export spec.json <slug> <dir>` writes `<dir>/<slug>/`: spec.json, report.json, REPORT.md (with NOT CHECKED), README.md
   (iso render on top), renders/, stl/ per part, step/ per part plus step/assembly.step (exact B-rep, start pose).
+- `robot fleet plan|run|report` verifies many robots; CI runs it for the robots a pull request touches (all of them when `robot/` changes) and
+  every night. `robots/STATUS.md` lists the red ones; a blocker not listed there fails the pull request.
 - `robot profiles` lists the rules profiles; `robot profile <name>` prints one. The spec's `profile` key selects it
   (`robot/profiles/<name>.json`): `aws2025` (competition, the default), `dev` (loose engineering margins for the first
   iterations - legality numbers stay strict), `strict` (tournament-hard margins). Unknown profile or unknown key in the

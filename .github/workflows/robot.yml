@@ -53,6 +53,98 @@ jobs:
         if: matrix.suite.name == 'checks' && !cancelled()
         run: python -m robot verify robots/wedge_2wd/spec.json --fast
 
+  # full verify of every robot a pull request touches (all of them when shared code changes), all robots every night
+  robots-plan:
+    name: robots (plan)
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # a pull request is checked out as a merge commit: its first parent is dev
+      - uses: ./.github/actions/setup/
+        with:
+          python-version: "3.12"
+          optional-dependencies: "sim,development"
+      - name: install robot extras
+        run: uv pip install trimesh manifold3d libigl shapely rtree networkx pillow matplotlib
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then git diff --name-only HEAD^1 | python -m robot fleet plan > plan.json
+          else python -m robot fleet plan --all < /dev/null > plan.json; fi
+          cat plan.json
+          echo "shards=$(python -c 'import json; print(json.dumps(json.load(open("plan.json"))["shards"]))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        with: {name: fleet-plan, path: plan.json}
+
+  robots-verify:
+    name: robots (${{ matrix.shard }})
+    needs: robots-plan
+    if: needs.robots-plan.outputs.shards != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.robots-plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup/
+        with:
+          python-version: "3.12"
+          optional-dependencies: "sim,development"
+      - name: install robot extras
+        run: uv pip install trimesh manifold3d libigl shapely rtree networkx pillow matplotlib mujoco
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 #v7.0.0
+        with: {name: fleet-plan}
+      - name: full verify
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python -m robot fleet run --plan plan.json --shard "$SHARD" --out "fleet-${SHARD%/*}.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        if: '!cancelled()'
+        with: {name: "fleet-${{ strategy.job-index }}", path: "fleet-*.json"}
+
+  robots-report:
+    name: robots (report)
+    needs: [robots-plan, robots-verify]
+    if: "!cancelled() && needs.robots-plan.result == 'success' && needs.robots-plan.outputs.shards != '[]'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the nightly run commits robots/STATUS.json
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
+      - uses: ./.github/actions/setup/
+        with:
+          python-version: "3.12"
+          optional-dependencies: "sim,development"
+      - name: install robot extras
+        run: uv pip install trimesh manifold3d libigl shapely rtree networkx pillow matplotlib
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 #v7.0.0
+        with: {pattern: "fleet-*", path: fleet, merge-multiple: true}
+      - name: report (exit 2 = a robot has a blocker robots/STATUS.json does not list)
+        env:
+          WRITE: ${{ github.event_name != 'pull_request' && '--write' || '' }}
+        run: |
+          set -o pipefail
+          python -m robot fleet report fleet/fleet-*.json --plan fleet/plan.json $WRITE | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: commit the status table
+        if: github.event_name != 'pull_request' && !cancelled() && github.ref == 'refs/heads/dev'
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add robots/STATUS.json robots/STATUS.md
+          git diff --cached --quiet || { git commit -m "robots: nightly status [skip ci]"; git pull --rebase origin dev; git push origin HEAD:dev; }
+
   slow:
     name: slow set
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
