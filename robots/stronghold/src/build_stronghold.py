@@ -171,15 +171,11 @@ def foot(side=1):
     top = P.on_plate(P.FOOT_S)
     lift = P.on_plate(P.FOOT_S, P.FOOT_PAD_T)
     heel = P.on_plate((P.FOOT_TIP_Z - P.PLATE_Z0) / P.PLATE_N[1])
-    wedge = prism([heel, top, lift, (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)], P.FOOT_X0, P.FOOT_X1)
-    s0, s1 = P.FOOT_SCREWS[0][1] - P.FOOT_RIM, P.FOOT_SCREWS[1][1] + P.FOOT_RIM
-    pad = prism([P.on_plate(s0), P.on_plate(s1), P.on_plate(s1, P.FOOT_PAD_T), P.on_plate(s0, P.FOOT_PAD_T)],
-                P.FOOT_PAD_X, P.FOOT_X0 + 1)
-    body = soften(wedge + pad)
+    body = prism([heel, top, lift, P.foot_knee(), (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)],
+                 P.FOOT_X0, P.FOOT_X1)
     for x, s in P.FOOT_SCREWS:
         body -= cyl(plate_pt(x, s, P.FOOT_PAD_T * 2), [-c for c in P.PLATE_N], P.M2_CLEAR / 2, P.FOOT_S)
-        if x > P.FOOT_X0:
-            body -= sunk(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N)
+        body -= sunk(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N)
     return body if side > 0 else body.mirror(b.Plane.YZ)
 
 
@@ -310,7 +306,8 @@ def esc_stops(gap=0.0):
 
 
 def nose_bar(body):
-    """The aws72 build carries a printed bar under the plate's lower edge, between the feet."""
+    """The aws72 build carries a printed bar under the plate's lower edge, between the feet. Its lip stands up in front
+    of the plate's lower edge, so a hit on the nose goes into the plate instead of bending the bar."""
     z0, back = P.BASE_Z0, -P.PLATE_T - P.EASE
     low = P.PLATE_Z0 - P.PLATE_T * P.PLATE_N[-1] - P.EASE     # just below the plate's lower back edge
     ramp = (P.BASE_Z1 - low) / tan(radians(P.NOSE_RAMP))
@@ -318,7 +315,10 @@ def nose_bar(body):
     w = P.FOOT_X0 - P.GAP
     body = body + bx(-w, w, back - 1, P.NOSE_Y, z0, low)
     ends = [e for e in body.edges().filter_by(b.Axis.Z) if abs(abs(e.center().X) - w) < EPS and abs(e.center().Y - back) < EPS]
-    return b.fillet(ends, P.NOTCH_R) - clear
+    body = b.fillet(ends, P.NOTCH_R) - clear
+    body += bx(-w, w, P.EASE, P.NOSE_Y, z0, P.PLATE_Z0 + P.NOSE_LIP)       # upright, so the belly plate still drops straight out
+    seat = [e for e in body.edges().filter_by(b.Axis.X) if abs(e.center().Y - P.EASE) < EPS and abs(e.center().Z - low) < EPS]
+    return b.fillet(seat, P.NOTCH_R)
 
 
 def swing(body, deg):
@@ -345,7 +345,7 @@ def baseplate(nose=False):
         body += both(bx(px - P.STOP_T / 2, px + P.STOP_T / 2, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, z0, under))
     gx = P.ARM_MOTOR_X + P.N10_FACE
     body += bx(gx - P.POST, gx - P.STOP_T, P.ARM_MOTOR_Y - P.POST, P.ARM_MOTOR_Y + P.POST, z0, P.ARM_MOTOR_Z - P.N10_H / 2 - P.EASE)
-    slot = bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, P.NOSE_Y + 1, 0, z1 + 1)
+    slot = bx(P.FORK_X - P.SLOT_W / 2, P.FORK_X + P.SLOT_W / 2, P.FORK_HEEL_Y, P.NOSE_Y + 1, 0, BIG)
     body -= both(b.fillet(slot.edges().filter_by(b.Axis.Z).group_by(b.Axis.Y)[0], P.NOTCH_R))
     for px, py in P.base_screws():
         body -= cyl((px, py, 0), (0, 0, 1), P.M2_CLEAR / 2, z1 * 2)
