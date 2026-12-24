@@ -32,6 +32,8 @@ import numpy as np
 
 from ..finding import BLOCKER, WARNING, fail, ok
 from .. import xform
+from .physics.formulas import gyro_turn_rate_limit
+from .rotor import FIGHT_SPEED
 
 G = "impact"
 TURN_RATE_RAD_S = 15.0  # a hard antweight pivot (same default as dynamics.GYRO_TURN_RAD_S_DEFAULT)
@@ -42,7 +44,7 @@ YAW_WARN_DEG_S = 720.0
 
 
 def weapon_inertia(ctx):
-    """(I [kg m2], omega [rad/s]) from the power group's energy + rpm metrics, or (None, None)."""
+    """(I [kg m2], omega [rad/s] at no-load speed) of the strongest weapon from the power group's metrics, or (None, None)."""
     e = ctx.metrics.get("weapon_energy_j")
     rpm = ctx.metrics.get("weapon_rpm")
     if not e or not rpm:
@@ -50,7 +52,7 @@ def weapon_inertia(ctx):
     omega = float(rpm) * 2 * math.pi / 60.0
     if omega <= 0:
         return None, None
-    return 2.0 * float(e) / omega ** 2, omega
+    return float(ctx.metrics.get("weapon_inertia_kgm2") or 2.0 * float(e) / (omega * FIGHT_SPEED) ** 2), omega
 
 
 def spin_tilt(ctx):
@@ -61,8 +63,9 @@ def spin_tilt(ctx):
     """
     if ctx.r is None:
         return None
+    main = ctx.metrics.get("weapon_main")
     for rp in ctx.r.parts:
-        if rp.part.kind != "weapon" or rp.part.weapon is None:
+        if rp.part.kind != "weapon" or rp.part.weapon is None or main not in (None, rp.part.id):
             continue
         b = ctx.world.body(rp.part.id)
         if b is None or getattr(b, "M", None) is None:
@@ -104,7 +107,7 @@ def run(ctx):
                       "spin angular momentum, so turning produces no gyroscopic roll (M = Omega x L)."))
         judged.append(True)
     elif track:
-        omega_lift = m_kg * 9.81 * (track / 2000.0 / 2) / (i_w * omega * gyro)
+        omega_lift = gyro_turn_rate_limit(i_w * gyro, omega * 60 / (2 * math.pi), m_kg, track / 1000.0)
         frac = TURN_RATE_RAD_S / omega_lift if omega_lift > 0 else float("inf")
         ctx.metrics["gyro_lift_yaw_rad_s"] = round(omega_lift, 2)
         # the declared family straight from the spec (archetype / robot_type): the `combat.family` metric is only set

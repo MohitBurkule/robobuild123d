@@ -120,7 +120,7 @@ BEVEL_FILL = 2.5                   # thickens the inside corner behind the bevel
 
 # --- top panel (1.5 mm CF one-piece T-deck)
 TOP_X_MAX = TUB_W / 2              # 45.0 mm
-TOP_REAR_Y0 = -46.2                # the motor pockets reach further back than the deck
+TOP_REAR_Y0 = BODY_Y0 + WALL / 2    # over the motors, onto the pockets' rear wall
 TOP_FRONT_Y1 = 11.0      # 22.4 mm (stops just behind front bulkhead lip)
 TOP_BAY_Y0 = -2.0                   # front corner bays open for Y > 0.0
 TOP_TONGUE_HALF_X = 14.5           # central tongue width 48 mm over front electronics
@@ -168,7 +168,7 @@ WEDGE_Y1 = 71.5                    # 46.6 mm forward reach
 WEDGE_W0 = 50.0                    # across the arms at the hinge
 WEDGE_W1 = 51.0                    # across the arms where the tips start
 WEDGE_ARM_IN = 19.5                # inner face of each arm; the bay between the arms is open to the bulkhead
-WEDGE_ARM_T = 5.0                  # arms are deeper than the plate that joins them
+WEDGE_ARM_T = 5.4                  # arms are deeper than the plate that joins them
 WEDGE_PLATE_Y0, WEDGE_PLATE_Y1 = 47.0, 56.0   # plate across the arms
 WEDGE_NOTCH_X = 13.0               # half width of the notch between the tips, at the plate
 WEDGE_TIP_X_IN = 21.5
@@ -180,6 +180,7 @@ WEDGE_Z1 = 2.2                     # tip Z above floor (bottom face > 0.7 mm abo
 WEDGE_T = 3.0                      # printed wedge thickness
 CROSSBAR_Y = 38.0
 CROSSBAR_D = 3.0
+CROSSBAR_Z = (WEDGE_ARM_T - WEDGE_T) / 2   # middle of the arms, in the wedge's hinge frame
 CROSSBAR_L = WEDGE_W0 - 1.0         # through both arms, ends just inside them
 WEDGE_LIFT_MAX = 24.0              # hinge travel from the floor pose
 WEDGE_LIFT_SHOWN = 22.0            # drawn in spec_lifted.json

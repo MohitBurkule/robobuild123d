@@ -25,7 +25,7 @@ N_WHEELS = {"2WD": 2, "2WD_skid": 2, "4WD": 4, "4WD_skid": 4, "6WD": 6, "8WD": 8
             "shuffle": 0, "melty": 2, "gyro_walker": 0}
 CHASSIS_G = {"2WD": 30.0, "2WD_skid": 30.0, "4WD": 38.0, "4WD_skid": 38.0, "6WD": 46.0, "8WD": 52.0, "oring_track": 40.0,
              "rotating_pods": 48.0, "shuffle": 35.0, "melty": 25.0, "gyro_walker": 30.0}
-FRONT_G = {"none": 0.0, "wedge": 8.0, "wedgelets": 4.0, "forks": 4.0, "skirt": 5.0, "plow": 8.0, "weapon_is_front": 0.0}
+FRONT_G = {"none": 0.0, "wedge": 24.0, "wedgelets": 4.0, "forks": 4.0, "skirt": 5.0, "plow": 16.0, "weapon_is_front": 0.0}
 FASTENERS_WIRES_G = 6.0
 
 

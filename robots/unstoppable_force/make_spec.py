@@ -12,7 +12,7 @@ from unstoppable import params as P, rotor  # noqa: E402
 from unstoppable.screws import SIDES, host, table  # noqa: E402
 from robot.specgen import revolute, rounded, write_spec  # noqa: E402
 
-BLACK, LID_BLACK, STEEL, ALU, RED, HUB = "#26292c", "#303437", "#a9b0b2", "#b9b9b4", "#c22536", "#1b1c1e"
+BLACK, LID_BLACK, STEEL, RED, HUB = "#26292c", "#303437", "#a9b0b2", "#c22536", "#1b1c1e"
 EXPIRES = " [expires 2027-12-24]"
 SEEN = "replica: the real Unstoppable Force's weapon motor sits open beside the arm (reference/unstoppable_force.aws69.webp shows its red windings)"
 FILES = {"aws71": "spec.json", "aws69": "spec_aws69.json"}
@@ -50,7 +50,7 @@ def make(build):
     # ---- weapon
     label = {"blade": "S-shaped blade milled from an aluminium bar, window round the axle",
              "drum": "aluminium drum with two tangent tails, one web on the motor bell"}[P.ROTOR]
-    made("rotor", "weapon", "aluminium", "cnc", ALU, label, at=rounded(hang), rot=[P.PARK, 0, 0], rotates_with="rotor", joint=revolute(hang),
+    made("rotor", "weapon", "aluminium", "cnc", P.ROTOR_COLOR, label, at=rounded(hang), rot=[P.PARK, 0, 0], rotates_with="rotor", joint=revolute(hang),
          weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator",
                  "supported_both_ends": True})
     made("axle", "shaft", "titanium", "turned", "#3a3c40", "5 mm axle bar through both webs, on through the bearing to the lock nut", **turning)

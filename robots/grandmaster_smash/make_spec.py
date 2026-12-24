@@ -62,7 +62,7 @@ FRONT_DRUM = 3.2                            # front face of the tub behind the r
 FRONT_BAY = 11.0                            # front face of the left bay, beside the motor plate
 
 UP_T, FORK_T = 3.0, 1.5
-LUG_IN = 36.0                               # inner face of the front lugs; fork, then upright, stack inboard of it
+LUG_IN = 35.5                               # inner face of the front lugs; fork, then upright, stack inboard of it
 FORK_X0, UP_X0 = LUG_IN - FORK_T, LUG_IN - FORK_T - UP_T
 UP_Y, UP_W, UP_TOP, UP_BOT = 14.2, 7.4, 23.6, FLOOR_Z + 0.6
 BOLT_Z = 3.2
@@ -72,7 +72,10 @@ CORNER_R = 1.25                             # every loaded inside corner of the 
 EAR_X1 = 47.0                           # the lid runs this far out over the rear bar
 RELIEF_R = 1.2                              # round relief so the fork seats square against lug and rib
 RIB_T = 2.6                                 # rib on the lug behind fork and upright, takes frontal hits
-FORK_LEN, FORK_W, FORK_Z = 42.5, 4.4, -5.0  # arm length, width and root height
+FORK_LEN, FORK_W, FORK_Z = 42.5, 2.6, -6.6  # lower edge: length and root height; arm width (aws72)
+FORK_TIP_Z, FORK_TIP_H = FLOOR_Z + 0.8, 0.8 # lowest corner of the tip, and its blunt end face
+BARB_H, BARB_BACK, NOTCH_BACK = 4.5, 12.9, 13.4   # second point: height over the lower edge, distances behind the tip (aws72)
+NOTCH_R = 0.8                               # rounded root of the notch behind the barb
 
 BAT = (36.0, 17.0, 11.0)
 BAT_AT = (5.4, -17.7, FLOOR_IN + BAT[2] / 2 + 0.1)
@@ -385,20 +388,19 @@ def upright():
 
 
 def fork():
-    """Steel strip: a two-bolt tab, a straight arm to the floor, a barbed chisel tip."""
-    py, pz = UP_Y, FORK_Z
-    tz = FLOOR_Z + 0.8
-    ty = py + math.sqrt(FORK_LEN ** 2 - (tz - pz) ** 2)
-    ux, uz = (ty - py) / FORK_LEN, (tz - pz) / FORK_LEN
+    """Steel blade: a two-bolt tab, a slim straight arm to the floor, and a head with two points: the tip and, behind it,
+    a barb over a rounded notch."""
+    run, drop = math.sqrt(FORK_LEN ** 2 - (FORK_TIP_Z - FORK_Z) ** 2), FORK_TIP_Z - FORK_Z
+    ux, uz = run / FORK_LEN, drop / FORK_LEN
 
     def on(s, h):
-        return py + ux * s - uz * h, pz + uz * s + ux * h
-    h = FORK_W / 2
-    arm = [on(0, -h), on(FORK_LEN - 5, -h), (ty, tz), on(FORK_LEN - 0.6, 0.7), on(FORK_LEN - 13, h + 2.0),
-           on(FORK_LEN - 13.8, h), on(0, h)]
+        """Point s along the lower edge from the root and h above it."""
+        return UP_Y + ux * s - uz * h, FORK_Z + uz * s + ux * h
+    arm = [(UP_Y - UP_W / 2, ZB + 0.9), on(0, 0), on(FORK_LEN, 0), on(FORK_LEN, FORK_TIP_H), on(FORK_LEN - BARB_BACK, BARB_H),
+           on(FORK_LEN - NOTCH_BACK, FORK_W), on(0, FORK_W)]
     tab = [(UP_Y - UP_W / 2, ZB + 0.9), (UP_Y + UP_W / 2, ZB + 0.9), (UP_Y + UP_W / 2, ZT - 0.2), (UP_Y - UP_W / 2, ZT - 0.2)]
     strip = union(prism_yz(tab, FORK_X0, LUG_IN), prism_yz(arm, FORK_X0, LUG_IN))
-    return cut({"type": "round_inside", "shape": strip, "radius": 0.2, "axis": "x"},
+    return cut({"type": "round_inside", "shape": strip, "radius": NOTCH_R, "axis": "x"},
                *[cyl_x(BOLT_HOLE, FORK_X0 - EPS, LUG_IN + EPS, UP_Y, z) for z in (-BOLT_Z, BOLT_Z)])
 
 

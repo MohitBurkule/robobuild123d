@@ -65,7 +65,7 @@ for n, sx, sy in WHEELS:
     y = sy * P.AXLE_Y
     parts += [
         bought(f"motor_{n}", "motor", P.MOTOR, (sx * P.MOTOR_X, y, 0), (90, 0, 0 if sx > 0 else 180)),
-        part(f"hub_{n}", "pulley", "hub", P.PRINT, "fdm", P.HUB, "deep-dish printed hub, D bore", at=(P.WHEEL_X - P.MOTOR_X, 0, 0), print_orientation="+x",
+        part(f"hub_{n}", "pulley", "hub", P.PRINT, "fdm", P.HUB, "dished printed hub, D bore", at=(P.WHEEL_X - P.MOTOR_X, 0, 0), print_orientation="+x",
              parent=f"motor_{n}", rotates_with=f"hub_{n}"),
         part(f"tyre_{n}", "wheel", "tyre", "silicone", "molded", P.TYRE, "cast silicone tyre", at=(sx * P.WHEEL_X, y, 0), tyre_of=f"hub_{n}",
              rotates_with=f"hub_{n}"),
