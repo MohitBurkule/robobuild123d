@@ -13,7 +13,8 @@ channel from above while leaving the weapon's swept corridor open.
 
 - Design, masses, risks: [BRIEF.md](BRIEF.md)
 - Masters and relations: `src/limpet_xxt/params.py`
-- Parts: `src/limpet_xxt/parts.py` (tub, side plates, lid, flipper, hinge block, horn); `assembly.py` (`build(part)`)
-- Entry: `src/build_limpet_xxt.py` (referenced by `spec.json`)
-- Reused: `robot.cad.holes`, `robot.cad.bay`, `robot.cad.fastener_catalog`, `robot.catalog`, `robot.profile`
+- Tub and lid: `src/limpet_xxt/chassis.py`, on the shared generator `robot.cad.chassis`
+- Other parts: `src/limpet_xxt/parts.py` (side plates, flipper, hinge block, horn, pins, wheels)
+- Entry: `src/build_limpet_xxt.py` (`build(part)`, referenced by `spec.json`)
+- Reused: `robot.cad.chassis`, `robot.cad.rounding`, `robot.cad.bay`, `robot.cad.fastener_catalog`, `robot.catalog`, `robot.profile`
 - History and photo sources: [REFERENCE.md](REFERENCE.md)
