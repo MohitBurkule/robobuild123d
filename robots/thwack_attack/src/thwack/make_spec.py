@@ -59,7 +59,7 @@ def _weapon_parts():
                      "max": P.STRIKE * P.ARM_TEETH / P.PINION_TEETH, "default": 0}),
         _made("pivot_pin", "pin", "steel", "cots", P.STEEL, "3 mm silver steel pivot pin", stock="3 mm silver steel rod"),
         {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "hammer", "rotates_with": "fixed",
-         "at": [P.WM_X, hy, hz], "rot": [180, 0, 180], "exposed": True, "exposed_reason": "blade motor sits bare on the arm head, as on the real robot"},
+         "at": [P.WM_X, hy, hz], "rot": [180, 0, 180], "ports": {"phases": P.PHASE_PORT}, "exposed": True, "exposed_reason": "blade motor sits bare on the arm head, as on the real robot"},
         _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 2 mm steel", parent="hammer", rotates_with="blade", drive="motor_is_hub",
               at=[P.BLADE_X0, hy, hz], secondary_ops=["drilled"], min_web_mm=0.4,
               min_web_reason="the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
@@ -153,7 +153,7 @@ def _wires():
         w("w_mr", "rx.m1", "motor_r.terminals", "motor", P.AWG_MOTOR),
         w("w_arm", "rx.wpn", "arm_motor.terminals", "motor", P.AWG_MOTOR),
         w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", P.AWG_SIGNAL),
-        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", P.AWG_MOTOR, P.SWING_SLACK, external=True,
+        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", P.AWG_MOTOR, P.SWING_SLACK, external=True, via=P.arm_lead(),
           rotor_ok="phase leads are taped along the arm and swing with it; the loop at the tower takes up the swing",
           exposed_reason="phase leads run up the outside of the arm to the bare motor, as on the real robot"),
     ]

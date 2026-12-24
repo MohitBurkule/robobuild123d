@@ -9,6 +9,7 @@ import math
 import build123d as bd
 from shapely.geometry import Polygon, box
 
+from robot.cad.fastener_catalog import tap_drill
 from robot.cad.rounding import at_mid, blend
 
 from . import params as P
@@ -34,6 +35,8 @@ def build_arm():
     for y1, y0 in zip(ends[0::2], ends[1::2]):
         bay = (inside & box(y0, 0, y1, P.FAR)).simplify(P.SLACK)
         arm = arm - floor_round(slab_x(list(bay.exterior.coords)[:-1], P.ARM_X0 - 2, P.ARM_X1 - P.ARM_WEB, fillet=P.ARM_EDGE_R), P.ROOT_R)
+    for q in P.HP_SCREWS:      # pilots run right through the boss: a blind hole would leave a paper-thin floor
+        arm = arm - rod_x(tap_drill(P.HP_SCREW_D) / 2, P.ARM_X0 - 1, P.ARM_X1 + 1, *q)
     return _stowed(solid(arm))
 
 
@@ -43,6 +46,7 @@ def build_hammer():
     h = blend(solid(h), P.ARM_EDGE_R / 2, at_mid(lambda c: P.HP_X[0] < c.X < P.HP_X[1]))
     h = h - rod_x(P.MOTOR_SHAFT_R, P.HP_X[0] - 1, P.HP_X[1] + 1, P.HEAD_Y, P.HEAD_Z)
     h = h - rod_x(P.LOCK_R + P.FIT, P.HP_X[0] - 1, P.HP_X[1] + 1, *P.LOCK_AT)
+    h = h - rod_x(P.LEAD_EYE_R, P.HP_X[0] - 1, P.HP_X[1] + 1, P.HEAD_Y, P.HEAD_Z + P.PHASE_PORT[1])
     return _stowed(solid(h))
 
 
