@@ -1,107 +1,82 @@
-"""The lower red print: floor, flared side walls with the visible rim, front band, motor bays, battery and ESC fences."""
+"""The lower red print: robot.cad.chassis with Goobers' own outside: the toe, the slope of the front band and the room under it."""
 
-from build123d import Align, Axis, Cylinder, Plane, Pos, Rectangle, Rot, Torus, fillet, mirror
+from functools import partial
+
+from build123d import Cylinder, Pos, Torus
+
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Post, Rails, Shell, Stop
+from robot.cad.rounding import soften
+from robot.cad.parts_lib import rod_x
+from robot.shapes import pair
 
 from . import params as P
-from .base import FAR, UP, block, both, plan, post, prism, room, side, corner_post
+from .base import FAR, UP, post, prism, side
 
-OUTLINE = [(P.LIP_X, P.LIP_Y), (P.BEND_X, P.BEND_Y), (P.OUTER_X, P.OUTER_Y), (P.REAR_X, P.REAR_Y)]
-
-# gearmotor standing on its narrow side (catalogue body turned 90 deg about its shaft)
-MOTOR_Y, MOTOR_Z = 5.0, 6.0
-MOTOR_BACK, MOTOR_FACE = -11.25, 11.25
 CAN_X = -6.0  # where the inner rib holds the can
-MOTOR_LOW, MOTOR_TOP = P.AXLE_Z - MOTOR_Z, P.AXLE_Z + MOTOR_Z
 END_FIT = 0.12
 BAY_WALL = 2.1
-SHAFT_SLOT = 2.5  # half width of the slot the shaft boss drops through
+SLOT_GAP = 0.5  # round the shaft boss
 RIB = 3.0
 GEARS_X = P.SCREW_X - P.BOSS_R + RIB / 2 - P.MOTOR_X  # outer rib: its side runs flush into the screw post
-BACK_STOP_Z = P.AXLE_Z - 4.4  # below the terminals
+STOP_UP = 1.6  # end stop over the motor's underside, below the terminals
 
-BAT, BAT_Y = (28.0, 18.0, 10.0), 9.6
-ESC, ESC_Y = (32.0, 19.0, 2.5), 30.4
 FENCE_T, BAT_FENCE, ESC_FENCE = 1.2, 4.0, 2.2
-
 TOE_POST_Z, TOE_GRIP = 4.2, 1.5  # hidden front screws: pad height on the floor, plastic under the head
 
-
-def _under():
-    """Side view of the tub: flat bottom that drops to the lip, front band, level rim."""
-    toe = (P.LIP_Y - P.TOE, P.CLEAR)
-    return side([(P.LIP_Y, P.LIP_GAP), (P.LIP_Y, P.LIP_EDGE), (P.BEND_Y, P.RIM_Z), (-FAR, P.RIM_Z), (-FAR, P.CLEAR), toe], toe, FAR / 10)
-
-
 TIP_H = 2.7  # the cavity under the front band ends where it gets this low
+TIP_Y = P.LIP_Y - (P.FLOOR_Z + P.BAND_T + TIP_H - P.LIP_EDGE) / P.TUB_SLOPE
+LEDGE_Y = P.FRONT_Y - P.WALL_T  # the lid's front edge stands on the band plate
+
+SEAT = MotorSeat("motor", P.MOT, P.MOTOR_X, 0, P.AXLE_Z, tuple((P.MOTOR_X + x - RIB / 2, P.MOTOR_X + x + RIB / 2) for x in (CAN_X, GEARS_X)),
+                 BAY_WALL, P.FIT, END_FIT, Stop(-1, P.MOT.width / 2 + P.FIT + BAY_WALL, BAY_WALL, STOP_UP, END_FIT), SLOT_GAP,
+                 P.RIM_Z - P.AXLE_Z + P.MOT.height / 2, 0.0)
 
 
-def _cavity():
-    """Inside of the tub: open to the top behind the lid's front edge, under the front band's plate ahead of it."""
-    tip = P.LIP_Y - (P.FLOOR_Z + P.BAND_T + TIP_H - P.LIP_EDGE) / P.TUB_SLOPE
-    ledge = P.FRONT_Y - P.WALL_T  # the lid's front edge stands on the band plate
-    corner = corner_post(P.SCREW_X, P.SCREW_Y, P.BOSS_R)
-    posts = [corner, mirror(corner, Plane.YZ)]
-
-    def ahead(y):
-        return Pos(0, y) * Rectangle(FAR, FAR, align=(Align.CENTER, Align.MIN))
-    long, mid = prism(room(OUTLINE, P.WALL_T, [*posts, ahead(tip)], P.CORNER)), P.FLOOR_Z + P.FILLET
-    pan = long & block(-FAR, FAR, -FAR, FAR, P.FLOOR_Z, mid + P.FIT)
-    pan = fillet(pan.edges().group_by(Axis.Z)[0], P.FILLET)
-    back = ledge - TIP_H
-    nose = long & side([(tip + 1, mid), (tip + 1, P.tub_z(tip + 1) - P.BAND_T), (back, P.tub_z(back) - P.BAND_T), (back, mid)])
-    nose = fillet(nose.edges().filter_by(lambda e: abs(e.center().Z - P.tub_z(e.center().Y) + P.BAND_T) < P.FIT and e.center().Y > back + P.FIT),
-                  P.FILLET)
-    high = prism(room(OUTLINE, P.WALL_T, [*posts, ahead(ledge)], P.CORNER)) & block(-FAR, FAR, -FAR, FAR, mid, FAR)
-    return pan + nose + high
+def _fence(name, body, up):
+    """Closed ring round a part."""
+    return Rails(name, body, FENCE_T, up, P.FIT, lap="ring")
 
 
-def _motor_bay():
-    """Right gearmotor seat: two low walls along the body, a sill under it, an inboard end stop."""
-    x0, y = P.MOTOR_X + MOTOR_BACK, MOTOR_Y + P.FIT
-    out = None
-    for mid in (P.MOTOR_X + CAN_X, P.MOTOR_X + GEARS_X):
-        lo, hi = mid - RIB / 2, mid + RIB / 2
-        rib = block(lo, hi, -y - BAY_WALL, y + BAY_WALL, P.CLEAR, P.RIM_Z) - block(lo, hi, -y, y, MOTOR_LOW, FAR)
-        out = rib if out is None else out + rib
-    stop = x0 - END_FIT
-    out += block(stop - BAY_WALL, stop, -y - BAY_WALL, y + BAY_WALL, P.CLEAR, BACK_STOP_Z)
-    return out
+CHASSIS = Chassis(
+    Shell(P.TUB_PLAN, P.WALL_T, P.LIP_GAP, P.FLOOR_Z, P.RIM_Z, tuple(Post(s * P.SCREW_X, P.SCREW_Y, P.BOSS_R, square=True) for s in (1, -1)),
+          ((-FAR, FAR, TIP_Y, P.LIP_Y),), P.CORNER, P.CORNER, P.FILLET),
+    Lid(P.LID_PLAN, P.DECK_Z - P.LID_T, P.DECK_Z),
+    motors=(SEAT,),
+    bays=(_fence("battery", P.BATTERY_BOX, BAT_FENCE), _fence("esc", P.ESC_BOX, ESC_FENCE)),
+)
+
+
+def _outside():
+    """Flat bottom that drops to the lip, front band, level rim."""
+    toe = (P.LIP_Y - P.TOE, P.CLEAR)
+    return prism(P.TUB_PLAN.sketch()) & side([(P.LIP_Y, P.LIP_GAP), (P.LIP_Y, P.LIP_EDGE), (P.BEND_Y, P.RIM_Z), (-FAR, P.RIM_Z), (-FAR, P.CLEAR), toe],
+                                             toe, FAR / 10)
+
+
+def _room():
+    """Side view of the cavity: open to the top behind the lid's front edge, under the front band's plate ahead of it."""
+    under = [(y, P.tub_z(y) - P.BAND_T) for y in (TIP_Y, LEDGE_Y)]
+    return side([(-FAR, P.FLOOR_Z), (TIP_Y, P.FLOOR_Z), *under, (LEDGE_Y, FAR), (-FAR, FAR)])
 
 
 def _relief():
     """Round grooves along the bottom corners of the right motor pocket."""
-    y, x0, x1 = MOTOR_Y + P.FIT, P.MOTOR_X + MOTOR_BACK, P.MOTOR_X + MOTOR_FACE
-    groove = Pos((x0 + x1) / 2, y, MOTOR_LOW) * Rot(0, 90, 0) * Cylinder(P.RELIEF_R, x1 - x0)
-    return groove + mirror(groove, Plane.XZ)
-
-
-def _fence(cy, size, h):
-    a, b = size[0] / 2 + P.FIT, size[1] / 2 + P.FIT
-    t = FENCE_T
-    return block(-a - t, a + t, cy - b - t, cy + b + t, P.CLEAR, P.FLOOR_Z + h) - block(-a, a, cy - b, cy + b, P.FLOOR_Z, FAR)
-
-
-def _flare(r, f):
-    """Ring that rounds the foot of a post of radius `r` into the floor with radius `f`."""
-    ring = Cylinder(r + f, f, align=UP) - Pos(0, 0, f) * Torus(r + f, f)
-    return ring
+    body, y = SEAT.body, P.MOT.width / 2 + P.FIT
+    return [rod_x(P.RELIEF_R, body.lo[0], body.hi[0], s * y, body.lo[2]) for s in (1, -1)]
 
 
 def _toe_pad():
-    """Pad on the floor for a hidden front screw. The rear posts are left standing by the cavity."""
-    toe = post(P.TOE_SCREW_X, P.TOE_SCREW_Y, P.BOSS_R, P.CLEAR, TOE_POST_Z)
-    toe += Pos(P.TOE_SCREW_X, P.TOE_SCREW_Y, P.FLOOR_Z) * _flare(P.BOSS_R, P.FILLET)
-    return toe
+    """Pad on the floor for a hidden front screw, its foot rounded into the floor."""
+    flare = Cylinder(P.BOSS_R + P.FILLET, P.FILLET, align=UP) - Pos(0, 0, P.FILLET) * Torus(P.BOSS_R + P.FILLET, P.FILLET)
+    return post(P.TOE_SCREW_X, P.TOE_SCREW_Y, P.BOSS_R, P.CLEAR, TOE_POST_Z) + Pos(P.TOE_SCREW_X, P.TOE_SCREW_Y, P.FLOOR_Z) * flare
 
 
-def _shaft_slot():
-    """Open-topped slot in the right wall, so motor and shaft drop straight in."""
-    x = P.MOTOR_X + MOTOR_FACE
-    return block(x, FAR, -SHAFT_SLOT, SHAFT_SLOT, P.AXLE_Z, FAR) + Pos(x, 0, P.AXLE_Z) * Rot(0, 90, 0) * Cylinder(SHAFT_SLOT, FAR, align=UP)
+def _under_band(e):
+    """Edge of the room under the front band."""
+    p = e @ 0.5
+    return p.Y > LEDGE_Y - P.FIT and p.Z > P.FLOOR_Z + P.FILLET + P.FIT
 
 
 def tub():
-    outer = prism(plan(OUTLINE)) & _under()
-    shell = outer - _cavity()
-    inside = both(_motor_bay() + _toe_pad()) + _fence(BAT_Y, BAT, BAT_FENCE) + _fence(ESC_Y, ESC, ESC_FENCE)
-    return shell + (inside & outer) - both(_shaft_slot() + _relief())
+    return CHASSIS.tub(pair(_toe_pad()), [half for r in _relief() for half in pair(r)], _outside(), _room(),
+                       finish=partial(soften, r=P.FILLET, pick=_under_band))

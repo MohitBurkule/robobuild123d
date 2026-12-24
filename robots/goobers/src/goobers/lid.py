@@ -2,14 +2,13 @@
 
 from math import atan, cos, sin
 
-from build123d import Axis, Cylinder, Plane, Pos, Rectangle, RectangleRounded, Rot, Sketch, Text, Vector, extrude, fillet, mirror
+from build123d import Axis, Cylinder, Pos, RectangleRounded, Rot, Sketch, Text, Vector, extrude, fillet
+
+from robot.cad.chassis import Post, Shell
 
 from . import params as P
 from . import tub as tb
-from .base import FAR, block, both, disc, plan, post, prism, room, side, corner_post
-
-DX = P.BEND_X - P.LID_BEND_X
-OUTLINE = [(P.FRONT_X, P.FRONT_Y), (P.LID_BEND_X, P.BEND_Y), (P.OUTER_X - P.LID_IN, P.OUTER_Y), (P.REAR_X - P.LID_IN, P.REAR_Y + P.LID_IN)]
+from .base import FAR, block, both, post, prism, side
 
 ROOM_R, CEILING_R = 1.8, 1.25
 CUT_R = 0.12
@@ -37,11 +36,11 @@ def _inside():
     drop = P.LID_T
     roof = side([(-FAR, 0), (-FAR, P.DECK_Z - drop), (P.BEND_Y, P.DECK_Z - drop), (P.FRONT_Y + 1, P.lid_z(P.FRONT_Y + 1) - drop * 1.1),
                  (P.FRONT_Y + 1, 0)])
-    corner, toe = corner_post(P.SCREW_X, P.SCREW_Y, P.BOSS_R), disc(P.TOE_SCREW_X, P.TOE_SCREW_Y, P.BOSS_R)
     w, h = (d / 2 + SWITCH_FIT + SWITCH_WALL for d in (P.SWITCH_SLOT, P.SWITCH[1]))
-    pocket = Pos(P.SWITCH_X, P.SWITCH_Y - h) * Rectangle(2 * w, 4 * h)
-    solid = [corner, mirror(corner, Plane.YZ), toe, mirror(toe, Plane.YZ), pocket]
-    hollow = prism(room(OUTLINE, P.SKIRT_T, solid, ROOM_R)) & roof
+    pocket = (P.SWITCH_X - w, P.SWITCH_X + w, P.SWITCH_Y - FAR, P.SWITCH_Y + h)
+    posts = [Post(s * x, y, P.BOSS_R, square) for s in (1, -1) for x, y, square in ((P.SCREW_X, P.SCREW_Y, True), (P.TOE_SCREW_X, P.TOE_SCREW_Y, False))]
+    skirt = Shell(P.LID_PLAN, P.SKIRT_T, 0, 0, P.DECK_Z, tuple(posts), (pocket,), ROOM_R, ROOM_R)
+    hollow = prism(skirt.rooms()) & roof
     ceiling = hollow.edges().filter_by(lambda e: abs(e.center().Z - P.lid_z(e.center().Y) + drop) < P.FIT)
     return fillet(ceiling, CEILING_R)
 
@@ -77,13 +76,13 @@ def _bosses():
     """Front boss down to the floor pad and the peg that holds the gearbox down."""
     toe = post(P.TOE_SCREW_X, P.TOE_SCREW_Y, P.BOSS_R, TOE_LOW, P.lid_z(P.TOE_SCREW_Y))
     mid = P.MOTOR_X + (tb.CAN_X + tb.GEARS_X) / 2  # between the two ribs under the motor
-    peg = block(mid - PEG_L / 2, mid + PEG_L / 2, -PEG_W / 2, PEG_W / 2, tb.MOTOR_TOP + PEG_GAP, P.DECK_Z)
+    peg = block(mid - PEG_L / 2, mid + PEG_L / 2, -PEG_W / 2, PEG_W / 2, tb.SEAT.body.hi[2] + PEG_GAP, P.DECK_Z)
     return toe + peg
 
 
 def _with_battery_foot(body):
     """Rib under the deck, blended into it, that stops the pack lifting out of its fence."""
-    low, y = P.FLOOR_Z + tb.BAT[2] + PEG_GAP, tb.BAT_Y
+    low, y = P.BATTERY_BOX.hi[2] + PEG_GAP, P.BAT_Y
     body += block(-FOOT_W / 2, FOOT_W / 2, y - FOOT_T / 2, y + FOOT_T / 2, low, P.DECK_Z - P.LID_T + P.FIT)
 
     def root(e):
@@ -123,7 +122,7 @@ def label():
 
 
 def lid():
-    outer = prism(plan(OUTLINE))
+    outer = prism(P.LID_PLAN.sketch())
     skin = outer & _under()
     skin -= _inside()
     top = outer & side([(-FAR, 0), (-FAR, P.DECK_Z), (P.BEND_Y, P.DECK_Z), (P.FRONT_Y, P.FRONT_Z), (P.FRONT_Y, 0)])
