@@ -225,6 +225,7 @@ STOP_CHAN_BACK = 0.3       # shaft channel start behind the drawn gearbox face
 STOP_CHAN_PAST = 0.2       # shaft channel overshoot past the shelf edge
 WHEEL_PROUD_TOP = WHEEL_Z + WHEEL_R - TUB_TOP_Z        # 20 mm tyres sit inside the tub: not invertable on the wheels
 INSERT_D, INSERT_L = FC.insert(PANEL_SCREW)
+PLATE_SCREW_PILOT = FC.tap_drill(2.0)      # M2 tap drill in the plate heels: the screws bite here
 PLATE_SCREW_CLR = FC.clearance(PANEL_SCREW)   # clearance hole in the tub pad: the screw head seats on the pad face, threads bite the plate heel
 STATOR_SCREW_CLR = FC.clearance(2.5)                   # M2.5 clearance through the mount plate
 OVERALL_L = DISC_FRONT_Y - TUB_Y0

@@ -39,7 +39,7 @@ ESC_ID = "malenki_nano"
 SWITCH_ID = "switch_bbb_ant_rvrn2"
 
 WHEEL_D = 27.0
-WHEEL_W = 10.0
+WHEEL_W = 9.0
 WHEEL_PROUD = 2.0
 WHEEL_NOTCHES = 12
 WHEEL_NOTCH_D = 1.2
@@ -54,6 +54,7 @@ RUN_CLEAR = 1.0                    # 1.0 mm wheel running clearance
 SCREW_D = 2.0
 SCREW_HEAD = "button"
 PRINT_MAT = "pla"
+WEDGE_MAT = "petg"                 # tough, not brittle
 SHEET_MAT = "pc"
 TOP_MAT = "cf_plate"
 
@@ -63,7 +64,7 @@ _, MOTOR_W, MOTOR_H = hw.size(DRIVE_MOTOR_ID)
 MOTOR_L = MOTOR_SHAFT["at"][0] - hw.reach(DRIVE_MOTOR_ID)["x0"]
 MOTOR_ENV_Y = 5.0
 MOTOR_ENV_Z = 6.0
-MOTOR_FIT = 0.05
+MOTOR_FIT = 0.15
 
 SERVO_L, SERVO_W, SERVO_H = hw.size(SERVO_ID)
 SERVO_BB = hw._solid(SERVO_ID).bounding_box()
@@ -80,64 +81,76 @@ INSERT_HALF_L = INSERT_L / 2
 
 # --- heights (Z): floor at Z = 0
 AXLE_Z = WHEEL_D / 2               # 13.5 mm -> wheel bottom Z = 0, top Z = 27.0
-TUB_Z0 = WHEEL_PROUD               # 2.0 mm floor clearance
-TUB_Z1 = 22.0                      # top of tub walls
+TUB_Z0 = 3.4
+TUB_Z1 = 20.5                      # top of tub walls
 TUB_H = TUB_Z1 - TUB_Z0            # 20.0 mm
 TOP_Z1 = TUB_Z1 + TOP_T            # 23.5 mm
 
 # --- widths (X)
-BODY_W = 96.0                      # outside-to-outside of dark green side plates
+BODY_W = 88.0                      # outside-to-outside of dark green side plates
 SIDE_X = BODY_W / 2 - SHEET_T / 2  # ±47.0 mm
 TUB_W = BODY_W - 2 * SHEET_T       # 92.0 mm (X in [-46, +46])
-WHEEL_X = TUB_W / 2 - WHEEL_W / 2 - RUN_CLEAR - 2.0  # ±38.0 mm (X in [33, 43], 2.0 mm CF web outboard)
+WHEEL_X = TUB_W / 2 - WHEEL_W / 2 - RUN_CLEAR   # just inside the side plate
 MOTOR_ROOT_X = WHEEL_X - WHEEL_W / 2 - RUN_CLEAR - 1.0  # 31.0 mm (1.0 mm solid wall to wheel well)
 MOTOR_INNER_X = MOTOR_ROOT_X - MOTOR_L
 CHANNEL_HALF_W = MOTOR_INNER_X - WALL
 
 # --- lengths (Y)
-BODY_Y0 = -44.0
+BODY_Y0 = -48.4
 BODY_Y1 = 24.0                     # front bulkhead outer face
 BODY_L = BODY_Y1 - BODY_Y0         # 68.0 mm
-WHEEL_Y = BODY_Y0 + WHEEL_D / 2 + RUN_CLEAR + WALL  # -27.9 mm
+WHEEL_Y = BODY_Y0 + MOTOR_ENV_Y + WALL  # -27.9 mm
 
 # --- side plates (2 mm dark green PC)
-SIDE_Y0 = BODY_Y0 + 1.0
+SIDE_Y0 = -48.0
 SIDE_Y1 = BODY_Y1 - 6.0            # 18.0 mm: stops cleanly behind front corner wing hinge
 SIDE_Z0 = TUB_Z0 + 0.5
 SIDE_Z1 = TUB_Z1 - 0.5
-SIDE_R = 4.0
-SIDE_SCREW_YS = (-10.0, -1.5, 7.0)   # the front one sits behind the servo ear
-SIDE_SCREW_Z = 12.0
+SIDE_R = 8.0
+SIDE_SCREW_YS = (-20.0, -8.0, 6.0)   # the front one sits behind the servo ear
+SIDE_SCREW_Z = 11.0
+
+# front top corner of plate and tub wall, sloped down to the bulkhead (y, z)
+SLOPE_Y0, SLOPE_Y1, SLOPE_Z = -1.0, 9.0, 14.5
+
+# bulkhead belly: only the middle reaches down, both ends are bevelled underneath (y, z)
+BEVEL_X0, BEVEL_X1 = 27.0, 39.0
+BEVEL_Y0, BEVEL_Z1 = 19.5, 12.0
+BEVEL_FILL = 2.5                   # thickens the inside corner behind the bevel
 
 # --- top panel (1.5 mm CF one-piece T-deck)
 TOP_X_MAX = TUB_W / 2              # 45.0 mm
-TOP_REAR_Y0 = BODY_Y0
-TOP_FRONT_Y1 = BODY_Y1 - WALL      # 22.4 mm (stops just behind front bulkhead lip)
-TOP_BAY_Y0 = 0.0                   # front corner bays open for Y > 0.0
-TOP_TONGUE_HALF_X = 24.0           # central tongue width 48 mm over front electronics
-TOP_REAR_NOTCH_HALF_X = 11.0
-TOP_REAR_NOTCH_Y1 = BODY_Y0 + 8.0
+TOP_REAR_Y0 = -46.2                # the motor pockets reach further back than the deck
+TOP_FRONT_Y1 = 11.0      # 22.4 mm (stops just behind front bulkhead lip)
+TOP_BAY_Y0 = -2.0                   # front corner bays open for Y > 0.0
+TOP_TONGUE_HALF_X = 14.5           # central tongue width 48 mm over front electronics
+LEAD_GAP = 2.8                     # room for the leads behind each motor
+TOP_REAR_NOTCH_HALF_X = MOTOR_INNER_X - LEAD_GAP - WALL
+TOP_REAR_NOTCH_Y1 = -32.5
 TOP_WHEEL_SLOT_X0 = WHEEL_X - WHEEL_W / 2 - RUN_CLEAR
 TOP_WHEEL_SLOT_X1 = WHEEL_X + WHEEL_W / 2 + RUN_CLEAR
 TOP_WHEEL_SLOT_Y0 = WHEEL_Y - WHEEL_D / 2 - RUN_CLEAR
 TOP_WHEEL_SLOT_Y1 = WHEEL_Y + WHEEL_D / 2 + RUN_CLEAR
+TOP_POCKET_X1 = 26.0               # deck cut back over the servo, from the tongue out to here
+TOP_POCKET_Y = -4.5
+BOX_Y1 = TOP_FRONT_Y1     # walls that close the electronics box under the deck's front edge
 TOP_SCREWS_XY = (
-    (-27.0, -40.0), (27.0, -40.0),
-    (-28.0, -8.0), (30.0, -9.5),     # +X post stands clear of the servo's back
-    (-3.6, 19.5), (3.6, 19.5),
+    (-18.0, -31.0), (18.0, -31.0),
+    (-28.0, -8.5), (31.0, -9.5),
+    (-9.0, 7.8), (9.0, 7.8),
 )
 
 # --- internal electronics
 BAT_X = 0.0
-BAT_Y = -12.0
+BAT_Y = -21.0
 BAT_Z = TUB_Z0 + WALL + BAT_H / 2
-ESC_X = -10.5
-ESC_Y = 8.5
+ESC_X = -1.3
+ESC_Y = -3.5
 ESC_Z = TUB_Z0 + WALL + ESC_H / 2
 HORN_HUB_L = 3.5                   # hub on the output, along the servo axis
 HORN_GAP = 0.5                     # horn to bulkhead
 SERVO_OUT_Y = BODY_Y1 - 2 * WALL - HORN_GAP - HORN_HUB_L   # output face of the case, output pointing forward
-SERVO_X = BAT_X + BAT_L / 2 + 0.4 + SERVO_CASE_L / 2       # case beside the battery
+SERVO_X = 24.0       # case beside the battery
 SERVO_Y = SERVO_OUT_Y - SERVO_FACE_Z
 SERVO_Z = TUB_Z0 + WALL + SERVO_W / 2 + 0.2
 SERVO_OUT_X = SERVO_X + SERVO_OUT_OFFSET
@@ -151,37 +164,41 @@ HINGE_R = 2.7                      # knuckles round the wedge hinge pin
 HINGE_PIN_D = 2.0
 HINGE_GAP = 0.7                    # knuckle to bulkhead
 WEDGE_Y0 = BODY_Y1 + HINGE_GAP + HINGE_R   # hinge axis
-WEDGE_Y1 = 70.0                    # 46.6 mm forward reach
-WEDGE_W0 = 44.0                    # base width
-WEDGE_TIP_X_IN = 8.0               # inner edge of each prong at tip
-WEDGE_TIP_X_OUT = 20.0             # outer edge of each prong at tip
-WEDGE_V_Y = 47.0                   # V-notch apex Y
-WEDGE_Z0 = 8.7                     # hinge axis height, on the plate's mid plane
-WEDGE_Z1 = 2.0                     # tip Z above floor (bottom face > 0.7 mm above floor)
-WEDGE_T = 2.6                      # printed wedge thickness
-WEDGE_WIN_X = 13.0                 # central rectangular window half-width
-WEDGE_WIN_Y0 = 27.5
-WEDGE_WIN_Y1 = 42.5
-CROSSBAR_Y = 35.0
+WEDGE_Y1 = 71.5                    # 46.6 mm forward reach
+WEDGE_W0 = 50.0                    # across the arms at the hinge
+WEDGE_W1 = 51.0                    # across the arms where the tips start
+WEDGE_ARM_IN = 19.5                # inner face of each arm; the bay between the arms is open to the bulkhead
+WEDGE_ARM_T = 5.0                  # arms are deeper than the plate that joins them
+WEDGE_PLATE_Y0, WEDGE_PLATE_Y1 = 47.0, 56.0   # plate across the arms
+WEDGE_NOTCH_X = 13.0               # half width of the notch between the tips, at the plate
+WEDGE_TIP_X_IN = 21.5
+WEDGE_TIP_X_OUT = 25.5
+WEDGE_WIN_R = 4.0
+WEDGE_TIP_R = 1.6                  # rounded tips
+WEDGE_Z0 = 9.8
+WEDGE_Z1 = 2.2                     # tip Z above floor (bottom face > 0.7 mm above floor)
+WEDGE_T = 3.0                      # printed wedge thickness
+CROSSBAR_Y = 38.0
 CROSSBAR_D = 3.0
-WEDGE_BOSS_D = 5.4
+CROSSBAR_L = WEDGE_W0 - 1.0         # through both arms, ends just inside them
 WEDGE_LIFT_MAX = 24.0              # hinge travel from the floor pose
 WEDGE_LIFT_SHOWN = 22.0            # drawn in spec_lifted.json
 WEDGE_REST_DEG = math.degrees(math.atan2(WEDGE_Z1 - WEDGE_Z0, WEDGE_Y1 - WEDGE_Y0))
-LUG_W = 3.0                        # hinge lugs on the bulkhead: one each side of the wedge, one in the middle
+LUG_W = 3.0                        # hinge lugs on the bulkhead: one each side of each arm
 LUG_GAP = 0.4
 LUG_OUT_X = WEDGE_W0 / 2 + LUG_GAP + LUG_W / 2
+LUG_IN_X = WEDGE_ARM_IN - LUG_GAP - LUG_W / 2
 HINGE_PIN_L = 2 * LUG_OUT_X + LUG_W
 
 # --- lifter drive: the horn tip presses the wedge's tail down behind the hinge, so the fork tips rise
-HORN_LEN = 12.5                    # output axis to tip centre
-HORN_W = 3.6
+HORN_LEN = 8.0                    # output axis to tip centre
+HORN_W = 3.0
 HORN_T = 2.5
 HORN_HUB_R = 3.5
 HORN_TIP_R = 3.0
-TAIL_X = SERVO_OUT_X - HORN_LEN    # under the horn tip
-TAIL_W = 4.0
-TAIL_T = 3.1
+TAIL_W = 3.5
+TAIL_X = WEDGE_ARM_IN + TAIL_W / 2    # under the horn tip
+TAIL_T = 3.0
 TAIL_TOP = 2.5                     # top of the tail above the hinge axis
 TAIL_END_Y = SERVO_OUT_Y + 0.9     # clear of the servo case
 TAIL_GAP = 0.05                    # horn tip to tail, as drawn
@@ -208,21 +225,21 @@ def horn_angle(lift):
 
 
 # --- expanding side wings (mint G10/PC) + dark-grey hinge brackets
-BRACKET_L = 16.0
-BRACKET_H = 11.0
+BRACKET_L = 17.0
+BRACKET_H = 9.0
 BRACKET_W = 6.0
 WING_PIVOT_X = TUB_W / 2 + BRACKET_W / 2 + 0.3  # ±48.3 mm (clear of tub wall & side plate)
 WING_PIVOT_Y = BODY_Y1             # 23.0 mm (front-outer corner)
 WING_PIVOT_Z = 11.0
-WING_DEPLOY_DEG = 48.0             # deployed angle in default pose (swept forward & outward to corral, fits 150 mm square)
-WING_FOLD_DEG = -65.0              # joint travel from deployed to folded: forward beside the wedge, toed in
+WING_DEPLOY_DEG = 25.5             # deployed angle in default pose (swept forward & outward to corral, fits 150 mm square)
+WING_FOLD_DEG = -39.0              # joint travel from deployed to folded: forward beside the wedge, toed in
 WING_STOWED_DEG = WING_DEPLOY_DEG + WING_FOLD_DEG
-WING_LEN = 30.0
-WING_H = 16.0
+WING_LEN = 56.0
+WING_H = 15.0
 WING_T = 2.0
 WING_PIN_D = 2.0
 WING_PIN_LEN = 17.0
-WING_SCREW_DYS = (7.5, 13.0)
+WING_SCREW_DYS = (7.4, 13.6)
 
 # --- front nose stud
 NOSE_PIN_D = 3.2
@@ -238,7 +255,7 @@ PAD_FRONT_H = 6.0
 SIDE_BOSS_R = 3.2
 SIDE_BOSS_L = 6.0
 CLEVIS_R = 4.0
-CLEVIS_T = 3.0
+CLEVIS_T = 2.6
 CLEVIS_Z_GAP = 1.65
 SW_TRAY_W = 8.5
 SW_TRAY_L = 14.0
@@ -253,14 +270,14 @@ SW_LEAD_DY = 1.25
 SW_LEAD_DZ = 7.15
 SKID_W = 8.0
 SKID_L = 10.0
-SKID_H = 1.8
-SKID_X = 30.0
+SKID_X = 14.0
 SKID_Y = 18.0
 WIRE_SLOT_W = 5.0
 WIRE_SLOT_H = 4.0
 
 # --- tolerances
 EPS = 0.2
+SKID_H = TUB_Z0 - EPS              # skids end just above the floor
 SHELL_TOL = 0.15
 SLOT_R = 0.25
 CHAMFER_R = 1.0
@@ -270,8 +287,10 @@ D_FLAT = 0.5                       # depth of the flat on the N10 D shaft
 
 def check():
     problems = []
-    if max(BODY_L + (WEDGE_Y1 - BODY_Y1), 2 * (WING_PIVOT_X + WING_LEN * math.sin(math.radians(WING_DEPLOY_DEG)))) > FOOTPRINT_SQUARE:
+    if max(BODY_L + (WEDGE_Y1 - BODY_Y1), 2 * (WING_PIVOT_X + WING_LEN * math.sin(math.radians(WING_DEPLOY_DEG)) + (BRACKET_W / 2 + WING_GAP + WING_T) * math.cos(math.radians(WING_DEPLOY_DEG)))) > FOOTPRINT_SQUARE:
         problems.append("expanded footprint exceeds 150 mm square")
-    if TOP_WHEEL_SLOT_X1 >= SIDE_X - SHEET_T / 2:
+    if WEDGE_Y1 - (WHEEL_Y - WHEEL_D / 2) > FOOTPRINT_SQUARE:
+        problems.append('too long')
+    if TOP_WHEEL_SLOT_X1 > SIDE_X - SHEET_T / 2:
         problems.append("wheel slot cuts through side plate")
     return problems

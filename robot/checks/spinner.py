@@ -3,6 +3,8 @@ Anything not judged goes into ctx.not_checked so a clean report is never read as
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .. import measure
@@ -28,7 +30,8 @@ def hold_mm(w, shaft, weapon, origin, axis, half, sign, extra=(), ring=None, bea
     radius; a support around the shaft (a bore, a bearing race) is found just outside it, not only on the axis. An `extra`
     motor holds its own shaft along its whole axial length (its bearings sit inside it, whether the motor is drawn as one
     solid envelope or as a stator with an open bore), so it counts at every station within its span along the axis."""
-    d = half + np.arange(0, 160) * 0.25
+    end = float(np.abs((w.bodies[shaft].mesh.vertices - origin) @ axis).max())       # a wide drum built of discs is carried far from its named disc
+    d = half + np.arange(0, max(160, math.ceil((end - half) / 0.25))) * 0.25
     P = origin + np.outer(sign * d, axis)
     in_shaft = w.bodies[shaft].inside(P)
     if ring:  # a shaft with a tapped end is hollow on its axis there: its wall counts

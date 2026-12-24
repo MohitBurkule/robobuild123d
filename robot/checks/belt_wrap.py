@@ -35,8 +35,9 @@ def wraps(belt_b, pulleys, tol, axial_tol=0.5):
     if m.body_count != 1 or m.euler_number != 0:
         probs.append(f"the belt solid is not one closed loop (Euler number {m.euler_number}, {m.body_count} bodies): a strip, not a ring")
     cs = [pb.mesh.bounds.mean(axis=0) for pb, _ in pulleys]
+    jointed = [(pb, part) for pb, part in pulleys if part.joint is not None and part.joint.axis is not None]
     for k, (pb, part) in enumerate(pulleys):
-        ax = _axis(pb, part)
+        ax = _axis(*(jointed[0] if jointed and part.joint is None else (pb, part)))   # a pulley fixed on a rotor turns parallel to the other one
         c = cs[k]
         bc = belt_b.mesh.bounds.mean(axis=0)
         lo, hi = (pb.mesh.vertices @ ax).min(), (pb.mesh.vertices @ ax).max()

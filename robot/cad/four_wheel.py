@@ -62,7 +62,7 @@ class SlideSwitch:
     face: float = 2.25
     flange: float = 0.5
     ear: float = 7.5
-    pad: tuple = (5.7, 10.6)        # each ear's pad runs from here to here along the switch, clear of its body
+    pad: tuple = (4.6, 10.6)        # each ear's pad runs from here to here along the switch, clear of the lever
     pad_w: float = 6.4
     slot: tuple = (8.0, 4.8)        # lever 2.9 x 3.0 plus 3 mm of throw
 
@@ -103,6 +103,14 @@ class Drive:
         return [(f"{e}{s}", sx, y) for e, y in zip("fr", self.axles) for s, sx in (("r", 1), ("l", -1))]
 
     # -------------------------------------------------------------------------------------------- tub and lid
+    def bay(self, front, foot_r, rear_r):
+        """Cutter: the room between the bay walls from behind the rear motors to `front`, the foot of its walls and its rear
+        corners round."""
+        rear = self.axles[-1] - self.motor.half_y - self.snug
+        s = span(-self.bay_x, self.bay_x, rear, front, self.floor_z, FAR)
+        s = s.fillet(foot_r, [e for e in s.edges() if e.center().Z < self.floor_z + self.snug and e.center().Y < front - self.snug])
+        return s.fillet(rear_r, [e for e in s.edges().filter_by(bd.Axis.Z) if e.center().Y < self.axles[-1]])
+
     def cradles(self, base: float) -> list:
         """Ribs under each motor, walls either side of it and a stop behind its can that leaves the terminals free."""
         m, t = self.motor, self.rib
@@ -115,6 +123,11 @@ class Drive:
             out.append(both(span(tail - t, tail, y0 - t, y1 + t, base, under + self.stop_h)))
             out += [both(span(tail - t, self.bay_x + t / 2, a, b, base, self.wall_top)) for a, b in ((y0 - t, y0), (y1, y1 + t))]
         return out
+
+    def in_seat(self, p) -> bool:
+        """Is the point on the seat of a motor, where a round corner would lift it?"""
+        reach = self.motor.half_y + self.snug + self.rib / 2
+        return self.motor_x - self.motor.tail - self.rib < abs(p.X) < self.bay_x + self.wall and any(abs(p.Y - y) < reach for y in self.axles)
 
     def axle_slots(self, top: float):
         """Cutter: slots of the bay walls that the gearbox bosses and shafts drop into from above."""
@@ -213,12 +226,22 @@ class WedgePlate:
         wing = fold * bd.Pos(0, 0, self.bend_r) * bd.extrude(sheet, self.t)
         return one(self.frame.location * (span(-self.half, self.half, 0, length, 0, self.t) + both(arc + wing)))
 
-    def nose(self, back_y, low, half, wall=0.0):
-        """Body under the plate from `back_y` forward, `low` its underside; `wall` is how far inside the slope it stays."""
+    def nose(self, back_y, low, half, wall=0.0, toe=0.0):
+        """Body under the plate from `back_y` forward, `low` its underside; `wall` is how far inside the slope it stays, `toe`
+        the height of the blunt front end instead of a knife edge."""
         (y0, z0), (y1, z1) = self.point(0, -wall), self.point(self.length, -wall)
         slope = (z1 - z0) / (y1 - y0)
+        y0, z0 = y0 + (self.top[1] - z0) / slope, self.top[1]          # up to the height of the plate whatever `wall` is
         y_low = y0 + (low - z0) / slope
-        return side_profile([(back_y, low), (y_low, low), (y0, z0), (back_y, z0)], -half, half)
+        front = [(y_low + toe / slope, low), (y_low + toe / slope, low + toe)] if toe else [(y_low, low)]
+        return side_profile([(back_y, low), *front, (y0, z0), (back_y, z0)], -half, half)
+
+    def room(self, back_y, low, half, wall, toe, lid_z, lip):
+        """Cutter: hollow of the nose under a lid at `lid_z`. Its upper `lip` is upright, the slope would end in a knife edge there."""
+        s = self.nose(back_y, low, half, wall, toe)
+        (y0, z0), (y1, z1) = self.point(0, -wall), self.point(self.length, -wall)
+        y = y0 + (lid_z - lip - z0) * (y1 - y0) / (z1 - z0)
+        return (s & span(-FAR, FAR, -FAR, FAR, -FAR, lid_z)) + span(-half, half, back_y, y, lid_z - lip, lid_z + lip)
 
 
 # ------------------------------------------------------------------------------------------------ switch
@@ -249,6 +272,12 @@ def cut_holes(solid, name: str, rows: Iterable[fc.ScrewRow], host: str = ""):
         elif name == s.into:
             solid = solid - s.thread_cutter()
     return solid
+
+
+def by_screws(rows: Iterable[fc.ScrewRow], reach: float):
+    """Edge picker for `soften`: corners that come within `reach` of the axis of a screw."""
+    axes = [bd.Edge.make_line(s.point(0), s.point(s.length)) for s in rows]
+    return lambda e: any(e.distance_to(a) < reach for a in axes)
 
 
 # ------------------------------------------------------------------------------------------------ spec

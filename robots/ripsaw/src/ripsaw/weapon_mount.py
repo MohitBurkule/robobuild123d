@@ -16,11 +16,11 @@ from . import params as P
 
 def _tap_holes(x0, x1):
     """M2 tap holes along Y through the plate heel, on the plate's x centreline: the plate screws thread straight
-    into the nylon (1.0 mm walls round the bore in the 4 mm plate)."""
+    into the nylon (1.2 mm walls round the tap-drill bore in the 4 mm plate)."""
     out = []
     for z in P.PLATE_SCREW_Z:
         out.append(bd.Pos((x0 + x1) / 2, P.TUB_Y1 + P.PLATE_HEEL_L / 2, z) * bd.Rot(90, 0, 0)
-                   * bd.Cylinder(1.0, P.PLATE_HEEL_L + 2))
+                   * bd.Cylinder(P.PLATE_SCREW_PILOT / 2, P.PLATE_HEEL_L + 2))
     return out
 
 
