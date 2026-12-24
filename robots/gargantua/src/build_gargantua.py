@@ -5,15 +5,17 @@ Proportions are read off the AWS 65 top photo with the body width as the scale (
 `build(part=...)` is the only geometry entry point; `../make_spec.py` places the parts and writes spec.json.
 """
 import math
+from functools import reduce
 
 import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
 from robot.cad.bay import Box3
-from robot.cad.chassis import Chassis, Cradle, Gearmotor, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
+from robot.cad.chassis import Chassis, Cradle, Gearmotor, Lid, MotorSeat, Plan, Post, Shell, Stop
 from robot.cad.holes import hole_tool
 from robot.cad.parts_lib import polar
+from robot.cad.rounding import UPRIGHT
 
 # ---------------------------------------------------------------- outside shape (photo proportions)
 BODY_W = 62.0
@@ -91,8 +93,7 @@ RIB = 1.2
 RIB_Z = Z_FLOOR + 3.3       # ribs stop short of the belly plate: lead passage, and no sharp corner at that joint
 BAT = (36.0, 17.0, 11.0)
 BAT_GAP = CORNER_GAP
-BAT_LIP = 5.0                # the ribs reach this far round each corner of the pack
-BAT_GRIP = 8.0               # and this far down its sides
+BAT_LIP, BAT_LIP_Z = 5.0, 3.0
 PART_Y = AXLE_Y + N20_W / 2 + CORNER_GAP + RIB / 2     # partition between motors and battery
 BAT_Y = PART_Y + RIB / 2 + BAT_GAP + BAT[1] / 2
 BAT_Z = Z_FLOOR + BAT_GAP + BAT[2] / 2
@@ -127,7 +128,7 @@ HATCH_LUG_H = 1.0
 HATCH_HEAD_ROOM = 1.95       # flat round the screw axis for the head
 HATCH_BLEND = 1.2            # round where a lug meets the box
 HATCH_LUG_OUT = HATCH_HEAD_ROOM + 0.6 * HATCH_BLEND   # screw axis outside the box foot; the round takes the rest
-OPEN_X, OPEN_Y0, OPEN_Y1 = 23.6, BODY_REAR + WALL + 0.9, -32.6
+OPEN_X, OPEN_Y0, OPEN_Y1 = 23.6, BODY_REAR + WALL + 0.7, -32.6
 HATCH_SCREWS = ((HATCH_X / 2 + HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R), (-HATCH_X / 2 - HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R),
                 (0.0, HATCH_Y1 + HATCH_LUG_OUT))
 SCREW, SHORT_SCREW = "M2x6", "M2x4"
@@ -135,7 +136,9 @@ INSERT_L = 3.0
 INSERT_HOLE_R = 1.6
 BOSS_R = 3.2
 HATCH_BOSS_H = INSERT_L + 0.7   # shorter than the hole: open below, so no thin floor and no blind corner
-BASE_SCREW_REAR, BASE_SCREW_FRONT = (26.7, -52.4), (24.5, 1.7)   # the front pair is reached through the ring's windows
+COLUMN_GAP = 0.4             # gearmotor to the screw column: its square edge clears the round between column and wall
+BASE_SCREW_REAR = (26.7, AXLE_Y - N20_W / 2 - COLUMN_GAP - BOSS_R)
+BASE_SCREW_FRONT = (24.5, 1.7)   # the front pair is reached through the ring's windows
 BASE_SCREWS = tuple((sx * x, y) for x, y in (BASE_SCREW_REAR, BASE_SCREW_FRONT) for sx in (1, -1))
 
 FILLET_R = 1.1
@@ -253,19 +256,20 @@ def turned_box(at, size):
 
 
 def motor_seat():
-    """The gearmotor's place, with the partition to the battery as its stop; its shelf is one of the robot's own solids."""
+    """The gearmotor's place and the slots for its shaft. What holds it are the robot's own solids: the shelf that carries
+    the receiver too, with the partition and the rear rib under it. `way` 0: the pocket's rounded corners end in its clearance."""
     m = Gearmotor.of(MOTOR)
-    x0, x1 = N20_X - N20_BACK + WIRE_GAP, BODY_W / 2 - WALL
-    wall = Stop(1, (x1 - x0) / 2, RIB, AXLE_Z + m.height / 2 - RIB_Z, CORNER_GAP, (x0 + x1 - 2 * N20_X - m.face - m.tail) / 2, axis=1)
-    return MotorSeat("motor", m, N20_X, AXLE_Y, -AXLE_Z, (), 0, CORNER_GAP, CORNER_GAP, wall, AXLE_SLOT_R - m.collar_r, way=SNUG)
+    return MotorSeat("motor", m, N20_X, AXLE_Y, -AXLE_Z, (), 0, CORNER_GAP, CORNER_GAP, slot_gap=AXLE_SLOT_R - m.collar_r, way=0)
 
 
-def battery_bays():
-    """Ribs round the four corners of the pack, and a ledge at each end that keeps it off the deck."""
+def battery_bay():
+    """Ribs at both ends of the pack and round its front corners, and a ledge at each end that keeps it off the deck.
+    The partition is behind it."""
     body, end = turned_box((0, BAT_Y, BAT_Z), BAT), BAT[0] / 2 + BAT_GAP
-    ledges = ((-end, RIB - end), (end - RIB, end))
-    return (Rails("battery", body, RIB, body.lo[2] + BAT_GRIP + Z_ROOF, BAT_GAP, lap=BAT_LIP),
-            Cradle("battery", body, ledges, under=BAT_GAP))
+    up, wide = BAT[2] / 2, (BAT_LIP + RIB) / 2
+    sides = [Stop(s, BAT[1] / 2 + BAT_GAP + RIB, RIB, up, BAT_GAP) for s in (-1, 1)]
+    lips = [Stop(1, wide, RIB, up + BAT_LIP_Z, BAT_GAP, s * (end + RIB - wide), axis=1) for s in (-1, 1)]
+    return Cradle("battery", body, ((-end, RIB - end), (end - RIB, end)), RIB, up, BAT_GAP, BAT_GAP, (*sides, *lips))
 
 
 def esc_bay():
@@ -280,8 +284,8 @@ def esc_bay():
 PLAN = body_plan()
 CHASSIS = Chassis(
     Shell(PLAN, WALL, -Z_TOP, -Z_ROOF, -Z_FLOOR, tuple(Post(x, y, BOSS_R, square=True) for x, y in BASE_SCREWS),
-          corner_r=FILLET_R, notch_r=FILLET_R, floor_r=FILLET_R),
-    Lid(PLAN, -Z_FLOOR, -Z_BASE), motors=(motor_seat(),), bays=(*battery_bays(), esc_bay()))
+          corner_r=FILLET_R, notch_r=FILLET_R),
+    Lid(PLAN, -Z_FLOOR, -Z_BASE), motors=(motor_seat(),), bays=(battery_bay(), esc_bay()))
 
 
 def outside():
@@ -291,9 +295,10 @@ def outside():
 
 
 def motor_shelves():
-    """Over each gearmotor; they carry the receiver too."""
-    top = AXLE_Z + N20_H / 2 + CORNER_GAP
-    s = span(N20_X - N20_BACK + WIRE_GAP, (BODY_W - WALL) / 2, AXLE_Y - SHELF_REAR, PART_Y + RIB / 2, top, top + SHELF_T)
+    """Per side: a shelf over the gearmotors (it also carries the receiver) and the partition ahead of them."""
+    top, y1 = AXLE_Z + N20_H / 2 + CORNER_GAP, PART_Y + RIB / 2
+    x = N20_X - N20_BACK + WIRE_GAP, (BODY_W - WALL) / 2
+    s = span(*x, AXLE_Y - SHELF_REAR, y1, top, top + SHELF_T) + span(*x, PART_Y - RIB / 2, y1, RIB_Z, top + SHELF_T)
     return s + s.mirror(bd.Plane.YZ)
 
 
@@ -358,15 +363,22 @@ def opening():
     return bd.fillet(s.edges().filter_by(bd.Axis.Z), FILLET_R)
 
 
-def round_deck(body):
-    """Rounds the corners at the inside of the deck."""
-    return soften(one(body), lambda e: abs(e.position_at(0.5).Z + Z_ROOF) < SNUG)
+def round_corners(body):
+    """All round the rear hatch screws, upright corners first; then the inside of the deck."""
+    x, y = HATCH_SCREWS[0]
+
+    def at_screw(e):
+        p = e.position_at(0.5)
+        return math.hypot(abs(p.X) - x, p.Y - y) < 2 * BOSS_R
+
+    picks = (lambda e: at_screw(e) and abs(e.tangent_at(0.5).Z) > UPRIGHT, at_screw, lambda e: abs(e.position_at(0.5).Z + Z_ROOF) < SNUG)
+    return reduce(soften, picks, one(body))
 
 
 def tub():
     bosses = [post(BOSS_R, p, Z_TOP - HATCH_BOSS_H, Z_TOP - EDGE_R) for p in HATCH_SCREWS]
     own = [motor_pad(), motor_shelves(), rear_stops(), esc_hold(), switch_boss(), *bosses]
-    s = turned(CHASSIS.tub([turned(a) for a in own], block=outside(), finish=round_deck))
+    s = turned(CHASSIS.tub([turned(a) for a in own], block=outside(), finish=round_corners))
     s -= [*[ball_end(p) for p in BASE_SCREWS], opening(), *switch_cut(), rx_notches(), bearing_seat(), lock_hole()]
     return one(drill(one(s), "hatch", "base", "wm"))
 
