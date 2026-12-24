@@ -52,8 +52,11 @@ EYE_L = ((23.8, 21.2), (21.5, 21.8), (18.1, 21.8), (16.3, 18.8), (12.8, 15.1), (
          (21.2, 19.4), (24.3, 20.2))
 
 # ======================================================================================================= choices
-MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_kst_ds215mg", "lipo_2s_180"
-ESC_ID, SWITCH_ID = "bbb_malenki_nano", "switch_bbb_ant_rvrn2"
+MOTOR_ID = "bbb_n10_1000rpm"
+SERVO_ID = "servo_kst_ds215mg"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "bbb_malenki_nano"
+SWITCH_ID = "switch_bbb_ant_rvrn2"
 FP_T, DECK_T, GUARD_T, FIN_T = 1.5, 1.0, 1.5, 2.0
 WALL, FLOOR_T, RIB = 1.7, 1.2, 2.1
 BELLY_Z = 1.5
