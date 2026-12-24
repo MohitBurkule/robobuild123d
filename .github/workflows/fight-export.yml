@@ -31,8 +31,13 @@ jobs:
             cp /tmp/rb/*.json web/fight/robots/
             python - <<'PY'
           import json, glob, os
-          ids = sorted(os.path.basename(p)[:-5] for p in glob.glob('web/fight/robots/*.json') if not p.endswith('index.json'))
+          ids = sorted(os.path.basename(p)[:-5] for p in glob.glob('web/fight/robots/*.json') if not p.endswith(('index.json', 'meta.json')))
           json.dump(ids, open('web/fight/robots/index.json', 'w'))
+          meta = []
+          for i in ids:
+              d = json.load(open(f'web/fight/robots/{i}.json'))
+              meta.append({'id': i, 'name': d['name'], 'robot_type': d['robot_type'], 'mass_g': d['mass_g']})
+          json.dump(meta, open('web/fight/robots/meta.json', 'w'), separators=(',', ':'))
           PY
           fi
       - name: commit
