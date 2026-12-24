@@ -7,8 +7,10 @@ import math
 import build123d as bd
 import numpy as np
 
+from robot.cad.rounding import at_mid, blend
+
 from . import params as P
-from .shapes import blend, gear_x, rod_x, slab_x, solid, span
+from .shapes import gear_x, rod_x, slab_x, solid, span
 
 
 def _contact_deg():
@@ -24,7 +26,7 @@ def build_arm():
     c = _contact_deg()
     arm = arm + gear_x(P.ARM_GEAR_X0, P.ARM_GEAR_X1, py, pz, P.ARM_TEETH, P.GEAR_M, c, sector=[c + v for v in P.ARM_SECTOR],
                        root_r=P.ARM_SECTOR_ROOT_R, blank=(P.ARM_X1, P.ARM_GEAR_X0))
-    arm = blend(arm, P.ARM_ROOT_R, lambda c: P.ARM_X1 - P.RUN < c.X < P.ARM_GEAR_X0 + P.RUN and math.hypot(c.Y - py, c.Z - pz) < P.ARM_SECTOR_ROOT_R)
+    arm = blend(arm, P.ARM_ROOT_R, at_mid(lambda c: P.ARM_X1 - P.RUN < c.X < P.ARM_GEAR_X0 + P.RUN and math.hypot(c.Y - py, c.Z - pz) < P.ARM_SECTOR_ROOT_R))
     arm = arm - rod_x(P.AXLE_D / 2 + P.RUN, P.ARM_X0 - 1, P.ARM_GEAR_X1 + 1, py, pz)
     arm = arm - rod_x(P.MOTOR_SHAFT_R, P.ARM_X0 - 1, P.ARM_X1 + 1, hy, hz)          # motor shaft end
     ly, lz = P.LOCK_POST

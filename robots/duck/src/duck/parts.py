@@ -3,8 +3,9 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import at_mid, soften
+
 from . import params as P
-from .soften import soften
 
 BIG = 200.0
 
@@ -199,8 +200,8 @@ def tub(front=nose_screws):
     # the square gearbox stands in two of the rear corners: smaller radius there, floor edge left sharp
     def in_pocket(p):
         return p.Y < P.WHEEL_Y - P.MOTOR_W / 2 and abs(p.X) > P.MOTOR_X - P.MOTOR_BACK
-    t = soften(t, P.POCKET_FIL, lambda p: in_pocket(p) and p.Z > P.FLOOR_Z + 1)
-    t = soften(t, P.FIL, lambda p: not in_pocket(p)) + cradles() + idler_post()
+    t = soften(t, P.POCKET_FIL, at_mid(lambda p: in_pocket(p) and p.Z > P.FLOOR_Z + 1))
+    t = soften(t, P.FIL, at_mid(lambda p: not in_pocket(p))) + cradles() + idler_post()
     slot_r, well_in = P.SHAFT_D / 2 + P.SHAFT_CLEAR, P.WELL_X - P.RIB
     t -= both(x_rod(well_in - 1, P.WELL_X + 1, (P.WHEEL_Y, P.AXLE_Z), slot_r)
               + box(well_in - 1, P.WELL_X + 1, P.WHEEL_Y - slot_r, P.WHEEL_Y + slot_r, P.AXLE_Z, P.TALL))

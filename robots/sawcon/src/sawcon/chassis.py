@@ -6,8 +6,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import at_mid, blend, rounded
+
 from . import params as P
-from .shapes import blend, hull, rod_x, rod_z, rounded, slab_x, solid, span
+from .shapes import hull, rod_x, rod_z, slab_x, solid, span
 
 SIDES = (-1, 1)
 
@@ -194,10 +196,10 @@ def build_tub():
         for x, y in P.LID_SCREWS:
             if y < P.REAR_Y:
                 pod = pod + _lug(s, x, y, P.Z_DECK - P.LUG_L, P.Z_DECK)
-        pod = blend(pod, P.ROOT_R, _at_pod_wall)
+        pod = blend(pod, P.ROOT_R, at_mid(_at_pod_wall))
         tub = pod if tub is None else tub + pod
     tub = tub + span((-P.SLOT_X, P.SLOT_X), P.CROSS_Y, (P.Z_BELLY, P.Z_DECK)) + _nose()
-    tub = blend(tub, P.ROOT_R, _at_loads)
+    tub = blend(tub, P.ROOT_R, at_mid(_at_loads))
     for s in SIDES:
         cavity = rounded(_room(s), P.ROOT_R, skip_top=True)
         tub = tub - cavity
@@ -257,7 +259,7 @@ def build_lid(side):
         lid = lid + (_lug(side, x, y, P.Z_DECK, P.Z_TOP) if y < P.REAR_Y else rod_z(P.LUG_R, side * x, y, P.Z_DECK, P.Z_TOP))
     if side < 0:
         lid = lid - span(*P.LEVER_SLOT, (0, P.FAR))
-    lid = blend(solid(lid), P.LID_CORNER_R, lambda c: abs(c.Z - (P.Z_DECK + P.Z_TOP) / 2) < P.RUN)
+    lid = blend(solid(lid), P.LID_CORNER_R, at_mid(lambda c: abs(c.Z - (P.Z_DECK + P.Z_TOP) / 2) < P.RUN))
     if side < 0:
         lid = lid - _peg()
     for s, x, y, z in _pads():

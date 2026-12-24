@@ -3,8 +3,9 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import at_mid, soften
+
 from . import params as P
-from .soften import soften
 
 BIG = 200.0
 UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -167,9 +168,9 @@ def tub():
         return not pocket(p) and not bracket_arm(p)
     t += servo_posts() + both(cradle())
     # the tall corner behind the gearbox takes only a small radius
-    t = soften(t, P.POCKET_FIL, lambda p: pocket(p) and p.Y < P.WHEEL_Y and p.Z > P.AXLE_Z)
+    t = soften(t, P.POCKET_FIL, at_mid(lambda p: pocket(p) and p.Y < P.WHEEL_Y and p.Z > P.AXLE_Z))
     for r in (P.FIL, P.FIL_TIGHT):
-        t = soften(t, r, outside_pocket)
+        t = soften(t, r, at_mid(outside_pocket))
     t += idler_post() + wire_hood()
     slot = P.SHAFT_D / 2 + P.SHAFT_CLEAR
     t -= both(x_rod(P.IN_X - 1, P.HALF_W + 1, (P.WHEEL_Y, P.AXLE_Z), slot)

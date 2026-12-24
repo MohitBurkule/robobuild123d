@@ -155,7 +155,7 @@ def shell():
     opening = bd.extrude(bd.fillet([v for v in hole.vertices() if v.Y > 0], P.PLAN_R), P.HOOK_TIP_Z)
     s = _outer() - _front_bay() - _rear_bay() - opening + _hold_downs() + _hinges()
     for late in (lambda e: _at_hinge(e) and e.position_at(0.5).X > 0, lambda e: _at_hinge(e) and e.position_at(0.5).X < 0, _at_switch_rib):
-        s = ease(s, (P.BLEND,), keep=lambda e: not late(e))
+        s = ease(s, (P.BLEND,), pick=late)
     cut = _motor_bay() + _shaft_slot()
     s = s - cut - mirror_x(cut) + _ceiling()
     return s - rod_x(-P.HALF_W - 1, P.HALF_W + 1, P.HINGE_Y, P.HINGE_Z, P.PIN_R - P.PIN_BITE)
@@ -206,7 +206,7 @@ def floor():
     switch = bd.Pos(P.SW_X, P.SW_Y, P.FLOOR_TOP - P.EASY) * bd.extrude(ring, P.SW_H / 2)
     for b in _pads() + _posts() + battery + [switch]:
         f = f + b
-    f = ease(f, (P.BLEND,), keep=_in_a_seat)
+    f = ease(f, (P.BLEND,), pick=lambda e: not _in_a_seat(e))
     x0, half = P.SW_X - P.SW_L / 2, P.SW_W / 2
     return f - box(x0 - P.EASY, x0 + P.SW_L * SLIDER_WINDOW, P.SW_Y - half - P.EASY, P.SW_Y + half + P.EASY, 0, P.FLOOR_TOP)      # the slider is reached from below
 

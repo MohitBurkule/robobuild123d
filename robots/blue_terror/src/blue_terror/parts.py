@@ -1,9 +1,15 @@
 """Blue Terror parts, one function per made part. Wheels and hubs are drawn about their axle, X from the centre plane."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad import rounding
+from robot.cad.rounding import at_mid
+
 from . import params as P
+
+soften = partial(rounding.soften, upright=1.0, refind=True, longest_first=True, checks=(rounding.fills,))
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -36,60 +42,6 @@ def one(shape):
     s = shape.clean().solids()
     assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
     return s[0]
-
-
-def inside_corners(solid):
-    """Concave edges: the part fills both sides next to the two faces."""
-    owners = {}
-    for f in solid.faces():
-        for e in f.edges():
-            owners.setdefault(e, []).append(f)
-    out = []
-    for e, fs in owners.items():
-        if len(fs) != 2:
-            continue
-        m = e @ 0.5
-        n = [f.normal_at(m) for f in fs]
-        if (n[0] - n[1]).length > P.FIT:
-            d = (n[0] - n[1]).normalized() * P.EPS / 2
-            if solid.is_inside(m + d) and solid.is_inside(m - d):
-                out.append(e)
-    return out
-
-
-def soften(solid, r=P.SOFT_R, where=None):
-    """Round the inside corners, those along Z first; a group the kernel refuses is halved until the odd edge is alone."""
-    def attempt(solid, mids):
-        edges = [e for e in solid.edges() if any((e @ 0.5 - m).length < P.EPS for m in mids)]
-        if not edges:
-            return solid
-        try:
-            new = solid.fillet(r, edges)
-            # filling a corner adds material: a result that lost some is broken, valid or not
-            if new.is_valid and len(new.solids()) == 1 and new.volume > solid.volume:
-                return new.solids()[0]
-        except Exception:  # noqa: BLE001 - the kernel refuses crowded corners
-            pass
-        k = len(mids) // 2
-        return attempt(attempt(solid, mids[:k]), mids[k:]) if k else solid
-
-    def chains(edges):
-        """Edges that touch end to end, longest chain first."""
-        groups = []
-        for e in edges:
-            ends = {tuple(round(c, 3) for c in e @ t) for t in (0, 1)}
-            near = [g for g in groups if g[0] & ends]
-            groups = [g for g in groups if not g[0] & ends]
-            groups.append((ends.union(*(g[0] for g in near)), [e @ 0.5] + [m for g in near for m in g[1]]))
-        return sorted((g[1] for g in groups), key=len, reverse=True)
-
-    def upright(e):
-        t = e % 0.5
-        return abs(t.Z) > 1 - P.EPS
-    for pick in (upright, lambda e: not upright(e)):
-        for mids in chains([e for e in inside_corners(solid) if pick(e) and (where is None or where(e @ 0.5))]):
-            solid = attempt(solid, mids)
-    return solid
 
 
 # ------------------------------------------------------------------------------------------------ scoop frame
@@ -155,7 +107,7 @@ def shell():
     room = span(-hw + wall, hw - wall, P.BOX_Y0 + wall, front - wall, deck, P.FAR)
     room = room.fillet(P.NOSE_R - wall, low_front(room, deck))
     body = box + span(-hw, hw, P.BAY_Y0, P.BOX_Y0 + P.ROOT, z0, P.CAP_Z) + both(lug())
-    body = soften(one(body))
+    body = soften(one(body), P.SOFT_R)
     body = body - room - span(-P.LUG_X0, P.LUG_X0, front - 2 * wall, P.FAR, P.FRONT_TOP, P.FAR)
     return one(body)
 
@@ -197,7 +149,7 @@ def tub():
     body -= both(span(P.POST_HW, P.CAN_X0, P.BOX_Y0 - 1, P.BOX_Y0 + 2 * P.WALL, P.DECK_Z, P.CAP_Z - 2 * P.WALL))
     (l, w) = P.SW_SLOT
     body -= span(P.SW_X - l / 2, P.SW_X + l / 2, P.SW_Y - w / 2, P.SW_Y + w / 2, 0, P.FAR)
-    body = soften(one(body), where=lambda m: m.Z > P.DECK_Z - P.EPS and m.Y < P.BOX_Y1)
+    body = soften(one(body), P.SOFT_R, at_mid(lambda m: m.Z > P.DECK_Z - P.EPS and m.Y < P.BOX_Y1))
     return one(body - tub_holes() - both(hollow()) - post_hollows())
 
 
@@ -266,7 +218,7 @@ def clamp():
     z0, z1 = P.POST_Z, P.POST_Z + P.CLAMP_T
     x, w = P.MOTOR_X + P.MOTOR_FACE - 1, P.CLAMP_W / 2
     body = span(-x, x, -w, w, z0, z1) + both(span(x - P.CLAMP_END, x, -w, w, z0, P.RIM_Z - P.MOTOR_GAP) + stop_nose(0, z1))
-    body = soften(one(body), where=off_can)
+    body = soften(one(body), P.SOFT_R, at_mid(off_can))
     for px, y, _ in clamp_inserts()[:2]:
         body -= rod_z(P.M2_CLEAR / 2, 0, P.FAR, px, y)
     return one(body)
@@ -282,7 +234,7 @@ def cap():
     h, x1 = P.BAY_HALF, P.MOTOR_X + P.MOTOR_FACE + P.SNUG
     room = span(P.POST_HW, x1 + P.CAP_AIR[0], y - h - P.CAP_AIR[1], P.BOX_Y0, z - 1, P.POST_Z) + rod_x(P.SHAFT_ROOM, P.GEAR_X0, hw + 1, y, z)
     body = one(roof + both(ear) - both(room) + both(stop_nose(y, P.POST_Z + P.ROOT)))
-    body = soften(body, where=off_can)
+    body = soften(body, P.SOFT_R, at_mid(off_can))
     for px, py, _ in clamp_inserts()[2:]:
         body -= rod_z(P.M2_CLEAR / 2, 0, P.FAR, px, py)
     return one(body)

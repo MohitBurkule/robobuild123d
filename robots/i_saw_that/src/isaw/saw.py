@@ -6,9 +6,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import soften
+
 from . import params as P
 from .shapes import rod_x, slab_x, solid, span
-from .soften import soften
 
 
 def build_arm():
@@ -18,7 +19,7 @@ def build_arm():
     # the motor pad is open on the right, so its screws can be reached
     neck = neck - span((P.HEAD_X1, P.FAR), (-P.FAR, P.FAR), (P.NECK_TOP, P.FAR))
     arm = solid(neck + rod_x(P.HEAD_R, P.HEAD_X0, P.HEAD_X1, P.HEAD_Y, P.HEAD_Z))
-    arm = soften(arm, P.ROOT_R).solids()[0]
+    arm = soften(arm, P.ROOT_R, passes=3).solids()[0]
     arm = arm - rod_x(P.MOTOR_TAIL_R, P.HEAD_X0 - 1, P.HEAD_X1 + 1, P.HEAD_Y, P.HEAD_Z)
     arm = arm - rod_x(P.SPLINE_SCREW_R, P.ARM_HUB_X0 - 1, P.ARM_X1 + 1, P.PIVOT_Y, P.PIVOT_Z)
     arm = arm - rod_x(P.PIN_R + P.RUN, P.SPLINE_BORE_END, P.ARM_X1 + 1, P.PIVOT_Y, P.PIVOT_Z)

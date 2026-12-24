@@ -1,12 +1,17 @@
 """Printed tray (motor saddles, pockets, nose ribs) and the lid that clamps motors, battery and receiver."""
 
+from functools import partial
+
 import build123d as bd
+
+from robot.cad import rounding
 
 from . import fasteners as F
 from . import params as P
-from .ease import ease
 from .geo import both, bx, cyl_x, cyl_z, solid
 from .shell import under
+
+ease = partial(rounding.ease, upright=rounding.AXIS_R, passes=2, checks=(rounding.no_new_slivers,))     # neighbours change after each fillet: look again
 
 AXLES = (-P.AXLE_Y, P.AXLE_Y)
 
@@ -98,10 +103,10 @@ def build_tray():
     window = bx(-hx, hx, -P.TRAY_HY - P.EPS, ear + P.EPS, P.SW_Z - hz, P.SW_Z + hz)
     t -= bd.fillet(window.edges().filter_by(bd.Axis.Y), P.SOFT_R)
     t -= bx(-hx, hx, -P.IN_Y, ear + P.EPS, P.SW_Z, P.LID_TOP)  # no bridge over the switch body
-    return solid(F.cut("tray", ease(solid(t), P.EASE, _seat)))
+    return solid(F.cut("tray", ease(solid(t), P.EASE, rounding.at_mid(lambda p: not _seat(p)))))
 
 
-def _seat(at, along):
+def _seat(at):
     """Edges the square motors, battery and receiver sit in stay sharp."""
     if at.Z < P.FLOOR_Z + P.RAIL_H + P.SLIP and abs(at.X) < P.ESC[0] / 2 + 2 * P.RAIL_T and abs(at.Y) < P.AXLE_Y:
         return True
@@ -115,7 +120,7 @@ def _motor_stop(y):
     return bx(x1 - P.STOP_T, x1, y - P.STOP_HY, y + P.STOP_HY, P.WHEEL_R, P.LID_Z0)
 
 
-def _facing_motor(at, along):
+def _facing_motor(at):
     return abs(at.X) > P.TAIL_X - 2 * P.SLIP and abs(abs(at.Y) - P.AXLE_Y) < P.CRADLE_HY
 
 
@@ -136,4 +141,4 @@ def build_lid():
         s = 1 if x > 0 else -1
         p -= cyl_z(r, x, y, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS)
         p -= bx(x, s * (P.TRAY_HX + P.EPS), y - r, y + r, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS)
-    return solid(F.cut("lid", ease(solid(p), P.EASE, _facing_motor)))
+    return solid(F.cut("lid", ease(solid(p), P.EASE, rounding.at_mid(lambda p: not _facing_motor(p)))))
