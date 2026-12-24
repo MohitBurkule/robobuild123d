@@ -1,0 +1,2573 @@
+{
+ "name": "Shoveron",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Shoveron",
+  "source": "AWS fan wiki photo Shoveron.aws71"
+ },
+ "proven_design": {
+  "robot": "Shoveron",
+  "source": "https://aws.fandom.com/wiki/Shoveron"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "shovel rests on the floor under gravity and stores no energy; the switch isolates the servo"
+ },
+ "reference": [
+  {
+   "image": "reference/shoveron.aws71.webp",
+   "mask": "reference/shoveron.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#ece9e2",
+   "label": "white one-piece tub with feet for the pods",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "chassis"
+    }
+   }
+  },
+  {
+   "id": "cover",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#f08a24",
+   "serviceable": true,
+   "label": "orange cover: two cheeks and the channel roof under the shovel, 4 x M2",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "cover"
+    }
+   }
+  },
+  {
+   "id": "bracket",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1d1e20",
+   "label": "servo frame, also holds the drive motors down",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "bracket"
+    }
+   }
+  },
+  {
+   "id": "shovel",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "shovel",
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#b9bec4",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -75.0,
+     29.6
+    ],
+    "min": 0.0,
+    "max": 50.0,
+    "default": 0.0
+   },
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "bent 0.8 mm aluminium shovel, hinged at the rear",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "shovel"
+    }
+   }
+  },
+  {
+   "id": "arm",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "shovel",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d1e20",
+   "parent": "shovel",
+   "label": "black lifter arm under the shovel, two legs on the pivot",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "arm"
+    }
+   }
+  },
+  {
+   "id": "clamp",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "shovel",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#1d1e20",
+   "parent": "shovel",
+   "label": "black clamp bar on the shovel's rear end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "clamp"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "shovel",
+   "material": "aluminium",
+   "process": "milled",
+   "color": "#b9bec4",
+   "parent": "shovel",
+   "label": "aluminium servo arm with a tapped M1.6 hole",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "pivot_pin",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "material": "steel",
+   "process": "turned",
+   "color": "#b9bec4",
+   "retained": "press_fit",
+   "label": "3 mm pivot pin with head, left leg turns on it",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "pivot_pin"
+    }
+   }
+  },
+  {
+   "id": "ins_clamp_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    9.4,
+    -65.6,
+    39.8393
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "shovel",
+   "retained": "press_fit",
+   "parent": "shovel"
+  },
+  {
+   "id": "ins_clamp_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -9.4,
+    -65.6,
+    39.8393
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "shovel",
+   "retained": "press_fit",
+   "parent": "shovel"
+  },
+  {
+   "id": "pod_r",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 0.9,
+   "print_orientation": "+z",
+   "color": "#f08a24",
+   "label": "orange pod: fork block, front wheel shell, side guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "pod_r"
+    }
+   }
+  },
+  {
+   "id": "fork_r",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "material": "aluminium",
+   "process": "laser",
+   "color": "#b9bec4",
+   "label": "2.5 mm aluminium fork on edge",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "fork_r"
+    }
+   }
+  },
+  {
+   "id": "spacer_r",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "role": "standoff",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#c8322b",
+   "label": "red anodised 5 mm axle spacer",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "spacer_r"
+    }
+   }
+  },
+  {
+   "id": "hub_b_r",
+   "kind": "pulley",
+   "at": [
+    38.7,
+    -88.0,
+    14.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_b_r",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ece9e2",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     38.7,
+     -88.0,
+     14.0
+    ]
+   },
+   "label": "rear hub with belt groove, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "hub_b_r"
+    }
+   }
+  },
+  {
+   "id": "hub_f_r",
+   "kind": "pulley",
+   "at": [
+    36.9,
+    -19.5,
+    8.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_f_r",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ece9e2",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     36.9,
+     -19.5,
+     8.3
+    ]
+   },
+   "label": "front hub with belt groove, turns on the axle spacer",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "hub_f_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_b_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_b_r",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "parent": "hub_b_r",
+   "tyre_of": "hub_b_r",
+   "label": "28 mm rear tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "wheel_b_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_f_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_f_r",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "parent": "hub_f_r",
+   "tyre_of": "hub_f_r",
+   "label": "16.6 mm front tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "wheel_f_r"
+    }
+   }
+  },
+  {
+   "id": "belt_r",
+   "kind": "belt",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "material": "rubber",
+   "process": "cots",
+   "color": "#1d1e20",
+   "label": "O-ring drive to the front wheel",
+   "belt": {
+    "pulleys": [
+     "hub_b_r",
+     "hub_f_r"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 50.0,
+     "cs_mm": 1.0
+    },
+    "length_mm": 157.08,
+    "width_mm": 1.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "belt_r"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_spicy",
+   "at": [
+    20.0,
+    -88.0,
+    14.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "clamp",
+   "retained_reason": "gearbox drops between two ribs; the screwed bracket holds it down"
+  },
+  {
+   "id": "ins_axle_r",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
+   "at": [
+    28.4,
+    -19.5,
+    8.3
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_block_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    37.4,
+    -6.4,
+    5.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_waist_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    37.4,
+    -43.0,
+    5.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "pod_l",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 0.9,
+   "print_orientation": "+z",
+   "color": "#f08a24",
+   "label": "orange pod: fork block, front wheel shell, side guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "pod_l"
+    }
+   }
+  },
+  {
+   "id": "fork_l",
+   "kind": "fork",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "material": "aluminium",
+   "process": "laser",
+   "color": "#b9bec4",
+   "label": "2.5 mm aluminium fork on edge",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "fork_l"
+    }
+   }
+  },
+  {
+   "id": "spacer_l",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "role": "standoff",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#c8322b",
+   "label": "red anodised 5 mm axle spacer",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "spacer_l"
+    }
+   }
+  },
+  {
+   "id": "hub_b_l",
+   "kind": "pulley",
+   "at": [
+    -38.7,
+    -88.0,
+    14.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_b_l",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ece9e2",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     -38.7,
+     -88.0,
+     14.0
+    ]
+   },
+   "label": "rear hub with belt groove, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "hub_b_l"
+    }
+   }
+  },
+  {
+   "id": "hub_f_l",
+   "kind": "pulley",
+   "at": [
+    -36.9,
+    -19.5,
+    8.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_f_l",
+   "process": "fdm",
+   "material": "petg",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ece9e2",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     -36.9,
+     -19.5,
+     8.3
+    ]
+   },
+   "label": "front hub with belt groove, turns on the axle spacer",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "hub_f_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_b_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_b_l",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "parent": "hub_b_l",
+   "tyre_of": "hub_b_l",
+   "label": "28 mm rear tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "wheel_b_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_f_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "hub_f_l",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#26282b",
+   "parent": "hub_f_l",
+   "tyre_of": "hub_f_l",
+   "label": "16.6 mm front tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "wheel_f_l"
+    }
+   }
+  },
+  {
+   "id": "belt_l",
+   "kind": "belt",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "material": "rubber",
+   "process": "cots",
+   "color": "#1d1e20",
+   "label": "O-ring drive to the front wheel",
+   "belt": {
+    "pulleys": [
+     "hub_b_l",
+     "hub_f_l"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 50.0,
+     "cs_mm": 1.0
+    },
+    "length_mm": 157.08,
+    "width_mm": 1.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_shoveron.py",
+    "params": {
+     "part": "belt_l"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_spicy",
+   "at": [
+    -20.0,
+    -88.0,
+    14.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "clamp",
+   "retained_reason": "gearbox drops between two ribs; the screwed bracket holds it down"
+  },
+  {
+   "id": "ins_axle_l",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
+   "at": [
+    -28.4,
+    -19.5,
+    8.3
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_block_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -37.4,
+    -6.4,
+    5.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_waist_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -37.4,
+    -43.0,
+    5.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    1.0,
+    -69.4,
+    29.6
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "screws",
+   "label": "9 g servo, turns the shovel"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0.0,
+    -37.0,
+    8.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "tape",
+   "label": "2S 180 mAh LiPo"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    0.0,
+    -68.0,
+    6.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "tape",
+   "label": "receiver and drive ESC"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    28.4,
+    -55.5,
+    22.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "rotates_with": "fixed",
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "ins_cover_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    22.0,
+    -39.5,
+    21.2495
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cover_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    23.6,
+    -68.5,
+    31.4865
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cover_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -22.0,
+    -39.5,
+    21.2495
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cover_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -23.6,
+    -68.5,
+    31.4865
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    22.0,
+    -79.0,
+    18.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -22.0,
+    -79.0,
+    18.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    13.4,
+    -54.2,
+    18.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -13.4,
+    -54.2,
+    18.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_clamp_0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    9.4,
+    -65.6,
+    47.1393
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "clamp",
+    "shovel"
+   ],
+   "threads_into": "ins_clamp_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 5.8
+   },
+   "rotates_with": "shovel"
+  },
+  {
+   "id": "scr_clamp_1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -9.4,
+    -65.6,
+    47.1393
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "clamp",
+    "shovel"
+   ],
+   "threads_into": "ins_clamp_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 5.8
+   },
+   "rotates_with": "shovel"
+  },
+  {
+   "id": "scr_axle_r",
+   "designation": "M2x20",
+   "material": "steel",
+   "at": [
+    44.0,
+    -19.5,
+    8.3
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r",
+    "spacer_r",
+    "chassis"
+   ],
+   "threads_into": "ins_axle_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 20.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 13.6,
+    "cbore_d": 7.8
+   },
+   "access_before": [
+    "cover",
+    "bracket",
+    "arm",
+    "shovel"
+   ]
+  },
+  {
+   "id": "scr_block_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    37.4,
+    -6.4,
+    2.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "chassis"
+   ],
+   "threads_into": "ins_block_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.0000000000000002
+   }
+  },
+  {
+   "id": "scr_waist_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    37.4,
+    -43.0,
+    2.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "chassis"
+   ],
+   "threads_into": "ins_waist_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.0000000000000002
+   }
+  },
+  {
+   "id": "scr_fork_r",
+   "designation": "M2x16",
+   "material": "steel",
+   "at": [
+    19.0,
+    -6.3,
+    6.1
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r",
+    "fork_r"
+   ],
+   "threads_into": "pod_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "reason": "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters; crosses the fork, which sits in its slot",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 16.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 9.35,
+    "pilot_d": 1.6,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.0000000000000002
+   },
+   "access_before": [
+    "cover",
+    "chassis",
+    "shovel",
+    "arm",
+    "bracket"
+   ]
+  },
+  {
+   "id": "scr_axle_l",
+   "designation": "M2x20",
+   "material": "steel",
+   "at": [
+    -44.0,
+    -19.5,
+    8.3
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_l",
+    "spacer_l",
+    "chassis"
+   ],
+   "threads_into": "ins_axle_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 20.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 13.6,
+    "cbore_d": 7.8
+   },
+   "access_before": [
+    "cover",
+    "bracket",
+    "arm",
+    "shovel"
+   ]
+  },
+  {
+   "id": "scr_block_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -37.4,
+    -6.4,
+    2.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "chassis"
+   ],
+   "threads_into": "ins_block_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.0000000000000002
+   }
+  },
+  {
+   "id": "scr_waist_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -37.4,
+    -43.0,
+    2.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "chassis"
+   ],
+   "threads_into": "ins_waist_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.0000000000000002
+   }
+  },
+  {
+   "id": "scr_fork_l",
+   "designation": "M2x16",
+   "material": "steel",
+   "at": [
+    -19.0,
+    -6.3,
+    6.1
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_l",
+    "fork_l"
+   ],
+   "threads_into": "pod_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "reason": "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters; crosses the fork, which sits in its slot",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 16.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 9.35,
+    "pilot_d": 1.6,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.0000000000000002
+   },
+   "access_before": [
+    "cover",
+    "chassis",
+    "shovel",
+    "arm",
+    "bracket"
+   ]
+  },
+  {
+   "id": "scr_cover_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    22.0,
+    -39.5,
+    24.7495
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cover"
+   ],
+   "threads_into": "ins_cover_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_cover_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    23.6,
+    -68.5,
+    34.9865
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cover"
+   ],
+   "threads_into": "ins_cover_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_cover_2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -22.0,
+    -39.5,
+    24.7495
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cover"
+   ],
+   "threads_into": "ins_cover_2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_cover_3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -23.6,
+    -68.5,
+    34.9865
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "cover"
+   ],
+   "threads_into": "ins_cover_3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_bracket_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    22.0,
+    -79.0,
+    21.95
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bracket"
+   ],
+   "threads_into": "ins_bracket_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.8
+   },
+   "access_before": [
+    "cover",
+    "shovel",
+    "arm"
+   ]
+  },
+  {
+   "id": "scr_bracket_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -22.0,
+    -79.0,
+    21.95
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bracket"
+   ],
+   "threads_into": "ins_bracket_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.8
+   },
+   "access_before": [
+    "cover",
+    "shovel",
+    "arm"
+   ]
+  },
+  {
+   "id": "scr_bracket_2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    13.4,
+    -54.2,
+    21.95
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bracket"
+   ],
+   "threads_into": "ins_bracket_2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.8
+   },
+   "access_before": [
+    "cover",
+    "shovel",
+    "arm"
+   ]
+  },
+  {
+   "id": "scr_bracket_3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -13.4,
+    -54.2,
+    21.95
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "bracket"
+   ],
+   "threads_into": "ins_bracket_3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.8
+   },
+   "access_before": [
+    "cover",
+    "shovel",
+    "arm"
+   ]
+  },
+  {
+   "id": "scr_servo_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    9.15,
+    -55.65,
+    29.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "bracket",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "cover",
+    "arm",
+    "shovel"
+   ]
+  },
+  {
+   "id": "scr_servo_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    9.15,
+    -83.15,
+    29.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "bracket",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "cover",
+    "arm",
+    "shovel"
+   ]
+  },
+  {
+   "id": "scr_horn",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    16.55,
+    -75.0,
+    29.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm",
+    "horn"
+   ],
+   "threads_into": "servo",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "the servo's own centre screw holds arm and horn on the spline",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.2,
+    "pilot_d": 1.6
+   },
+   "rotates_with": "shovel",
+   "lock": "threadlock",
+   "access_before": [
+    "cover"
+   ]
+  },
+  {
+   "id": "scr_horn_tip",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    16.55,
+    -70.824,
+    33.9082
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "horn",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "reason": "tapped M1.6 hole through the 2.4 mm aluminium servo arm",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.8,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.0,
+    "head_k": 1.6,
+    "grip": 1.6,
+    "pilot_d": 1.25
+   },
+   "rotates_with": "shovel",
+   "lock": "threadlock",
+   "access_before": [
+    "cover",
+    "chassis"
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over the joints holds the insulation"
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over the joints holds the insulation"
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over the joints holds the insulation"
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over the joints holds the insulation"
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "strain_relief": "hot glue over the joints holds the insulation"
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_clamp_0",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_clamp_1",
+   "b": "arm",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "hub_b_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearbox between two ribs, side wall and end stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "bracket",
+   "method": "interlock",
+   "reason": "bracket plate sits 0.15 mm above the gearbox, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_b_r",
+   "b": "hub_b_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_f_r",
+   "b": "hub_f_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched between the hub's flanges",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_f_r",
+   "b": "spacer_r",
+   "method": "shaft",
+   "reason": "front hub turns greased on the 5 mm aluminium spacer",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "spacer_r",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "M2 axle screw clamps the spacer between the pod's shell and the side wall"
+  },
+  {
+   "a": "ins_axle_r",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert in the side wall; the axle spacer sits on it, so tightening cannot pull it out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_b_r",
+   "method": "interlock",
+   "reason": "O-ring stretched into the hub's groove; its tension and the flanks keep it on"
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_f_r",
+   "method": "interlock",
+   "reason": "O-ring stretched into the hub's groove; its tension and the flanks keep it on"
+  },
+  {
+   "a": "ins_block_r",
+   "b": "pod_r",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_waist_r",
+   "b": "pod_r",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "fork_r",
+   "b": "pod_r",
+   "method": "interlock",
+   "reason": "fork stands in a slot of the block that takes the side and lifting loads; the cross screw keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_b_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "gearbox between two ribs, side wall and end stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "bracket",
+   "method": "interlock",
+   "reason": "bracket plate sits 0.15 mm above the gearbox, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_b_l",
+   "b": "hub_b_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_f_l",
+   "b": "hub_f_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched between the hub's flanges",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_f_l",
+   "b": "spacer_l",
+   "method": "shaft",
+   "reason": "front hub turns greased on the 5 mm aluminium spacer",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "spacer_l",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "M2 axle screw clamps the spacer between the pod's shell and the side wall"
+  },
+  {
+   "a": "ins_axle_l",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert in the side wall; the axle spacer sits on it, so tightening cannot pull it out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_b_l",
+   "method": "interlock",
+   "reason": "O-ring stretched into the hub's groove; its tension and the flanks keep it on"
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_f_l",
+   "method": "interlock",
+   "reason": "O-ring stretched into the hub's groove; its tension and the flanks keep it on"
+  },
+  {
+   "a": "ins_block_l",
+   "b": "pod_l",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_waist_l",
+   "b": "pod_l",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "fork_l",
+   "b": "pod_l",
+   "method": "interlock",
+   "reason": "fork stands in a slot of the block that takes the side and lifting loads; the cross screw keeps it in",
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_cover_0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cover_1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cover_2",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_cover_3",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_2",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_3",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "shovel",
+   "b": "arm",
+   "method": "interlock",
+   "reason": "sheet lies on the arm from the clamp to the lip bend, so lifting loads press it onto the arm; clamp screws pass through it",
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "splined horn carries the lifting torque, the centre screw keeps it on",
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "arm",
+   "method": "screw",
+   "reason": "servo arm lies flat on the right leg: centre screw and one M1.6 into its tapped hole carry the torque"
+  },
+  {
+   "a": "arm",
+   "b": "pivot_pin",
+   "method": "shaft",
+   "reason": "left leg turns on the 3 mm steel pin in line with the servo spline",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "pivot_pin",
+   "b": "bracket",
+   "method": "press_fit",
+   "reason": "pin pressed and glued into the bracket's journal wall; its head keeps the leg on",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "switch",
+   "b": "chassis",
+   "method": "glue",
+   "reason": "0.5 g slide switch bonded with epoxy in its printed sleeve in the side wall"
+  },
+  {
+   "a": "battery",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "double-sided foam tape under the pack, printed ribs on four sides take side loads"
+  },
+  {
+   "a": "rx_esc",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "foam tape under the board, printed ribs on four sides take side loads"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_clamp_0",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_clamp_1",
+   "b": "arm",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_axle_r",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.5 mm insert melted into its 3.2 mm bore"
+  },
+  {
+   "a": "hub_b_r",
+   "b": "motor_r",
+   "max_depth_mm": 1.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_b_r",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_f_r",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
+   "a": "ins_block_r",
+   "b": "pod_r",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_waist_r",
+   "b": "pod_r",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_axle_l",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.5 mm insert melted into its 3.2 mm bore"
+  },
+  {
+   "a": "hub_b_l",
+   "b": "motor_l",
+   "max_depth_mm": 1.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_b_l",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_f_l",
+   "max_depth_mm": 0.5,
+   "reason": "rubber ring squashed into the groove by its own tension"
+  },
+  {
+   "a": "ins_block_l",
+   "b": "pod_l",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_waist_l",
+   "b": "pod_l",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cover_0",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cover_1",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cover_2",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_cover_3",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_0",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_1",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_2",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_3",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "bracket",
+    "servo"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "servo is screwed into the bracket on the bench; the pair lifts out as one once the arm is off"
+  }
+ ]
+}
