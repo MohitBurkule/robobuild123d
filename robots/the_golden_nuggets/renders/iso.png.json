@@ -1,0 +1,123 @@
+{
+ "spec": "/home/user/robobuild123d/robots/the_golden_nuggets/spec.json",
+ "rendered_at": 1798070346.2706692,
+ "bodies": [
+  "tub",
+  "ins_plate_r0",
+  "ins_plate_r1",
+  "ins_plate_l0",
+  "ins_plate_l1",
+  "ins_strap_r",
+  "ins_strap_l",
+  "ins_clamp_side",
+  "ins_clamp_front",
+  "plate_r",
+  "plate_l",
+  "motor_r",
+  "hub_rf",
+  "wheel_rf",
+  "hub_rm",
+  "wheel_rm",
+  "hub_rb",
+  "wheel_rb",
+  "idler_rf",
+  "idler_rb",
+  "motor_l",
+  "hub_lf",
+  "wheel_lf",
+  "hub_lm",
+  "wheel_lm",
+  "hub_lb",
+  "wheel_lb",
+  "idler_lf",
+  "idler_lb",
+  "lid",
+  "pin_r",
+  "pin_l",
+  "horn",
+  "servo",
+  "servo_clamp",
+  "battery",
+  "strap",
+  "rx_esc",
+  "switch",
+  "scr_plate_r0",
+  "scr_plate_r1",
+  "scr_plate_l0",
+  "scr_plate_l1",
+  "axle_rf",
+  "axle_rb",
+  "pivot_rf",
+  "pivot_rb",
+  "axle_lf",
+  "axle_lb",
+  "pivot_lf",
+  "pivot_lb",
+  "scr_clamp_side",
+  "scr_clamp_front",
+  "scr_strap_r",
+  "scr_strap_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -18.05,
+    9.3
+   ],
+   "to": [
+    23.9,
+    37.4,
+    9.3
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    31.9,
+    37.4,
+    9.3
+   ],
+   "to": [
+    12.600000000000001,
+    32.25,
+    5.3
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    24.6,
+    32.25,
+    5.3
+   ],
+   "to": [
+    10.399999999999999,
+    -4.3,
+    10.9
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    24.6,
+    0.25,
+    5.3
+   ],
+   "to": [
+    -10.399999999999999,
+    -10.3,
+    10.9
+   ]
+  },
+  "w_servo": {
+   "from": [
+    12.600000000000001,
+    0.25,
+    5.3
+   ],
+   "to": [
+    -6.3500000000000005,
+    -0.75,
+    10.3
+   ]
+  }
+ }
+}
