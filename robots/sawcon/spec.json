@@ -88,7 +88,7 @@
    "kind": "wedge",
    "material": "titanium",
    "process": "sheet_bent",
-   "color": "#4a4c58",
+   "color": "#8c9096",
    "label": "Notched plough, bent back at both ends",
    "shape": {
     "type": "model",

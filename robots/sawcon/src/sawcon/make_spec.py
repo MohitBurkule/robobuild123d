@@ -46,7 +46,7 @@ def _parts():
     for s in SIDE:
         parts.append(_made(f"lid_{s}", "armor", "nylon", "fdm", P.WHITE, "Clear printed lid with ribs that press the electronics down", print_orientation="-z"))
     parts += [
-        _made("plough", "wedge", P.PLOUGH_MATERIAL, "sheet_bent", P.DARK, "Notched plough, bent back at both ends"),
+        _made("plough", "wedge", P.PLOUGH_MATERIAL, "sheet_bent", P.STEEL, "Notched plough, bent back at both ends"),
         _made("arm", "structure", "nylon", "fdm", P.WHITE, "Saw arm with its gear and motor cup", print_orientation="-x",
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
         _made("pinion", "other", "nylon", "fdm", P.WHITE, "Servo gear", print_orientation="-x",
