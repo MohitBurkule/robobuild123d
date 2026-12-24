@@ -381,7 +381,7 @@
   {
    "id": "foot_r",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pc",
    "process": "fdm",
    "label": "corner foot on the plate's lower corner",
    "at": [
@@ -510,7 +510,7 @@
   {
    "id": "foot_l",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pc",
    "process": "fdm",
    "label": "corner foot on the plate's lower corner",
    "at": [
@@ -733,9 +733,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -33.4,
-    -6.6306,
-    7.408
+    -34.1,
+    -6.1649,
+    6.7575
    ],
    "rot": [
     125.6,
@@ -749,9 +749,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -33.4,
-    -9.3084,
-    11.1482
+    -34.1,
+    -9.7741,
+    11.7987
    ],
    "rot": [
     125.6,
@@ -766,8 +766,8 @@
    "catalog": "heatset_m2",
    "at": [
     -39.35,
-    -7.6784,
-    8.8715
+    -7.9695,
+    9.2781
    ],
    "rot": [
     125.6,
@@ -797,9 +797,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    33.4,
-    -6.6306,
-    7.408
+    34.1,
+    -6.1649,
+    6.7575
    ],
    "rot": [
     125.6,
@@ -813,9 +813,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    33.4,
-    -9.3084,
-    11.1482
+    34.1,
+    -9.7741,
+    11.7987
    ],
    "rot": [
     125.6,
@@ -830,8 +830,8 @@
    "catalog": "heatset_m2",
    "at": [
     39.35,
-    -7.6784,
-    8.8715
+    -7.9695,
+    9.2781
    ],
    "rot": [
     125.6,
@@ -1041,9 +1041,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -33.4,
-    -2.2398,
-    10.5514
+    -34.1,
+    -1.7741,
+    9.9009
    ],
    "dir": [
     -0.0,
@@ -1057,18 +1057,22 @@
    "threads_into": "ins_foot0_l",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
     "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.9
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.05,
+    "sink": 5.145,
+    "grip": 9.045
    }
   },
   {
@@ -1076,9 +1080,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    -33.4,
-    -4.9176,
-    14.2917
+    -34.1,
+    -5.3833,
+    14.9422
    ],
    "dir": [
     -0.0,
@@ -1092,18 +1096,22 @@
    "threads_into": "ins_foot1_l",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
     "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.9
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.05,
+    "sink": 1.822,
+    "grip": 5.722
    }
   },
   {
@@ -1112,8 +1120,8 @@
    "material": "steel",
    "at": [
     -39.35,
-    -3.2877,
-    12.015
+    -3.5787,
+    12.4216
    ],
    "dir": [
     -0.0,
@@ -1141,8 +1149,8 @@
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.05,
-    "sink": 1.829,
-    "grip": 5.729
+    "sink": 3.483,
+    "grip": 7.383
    }
   },
   {
@@ -1184,9 +1192,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    33.4,
-    -2.2398,
-    10.5514
+    34.1,
+    -1.7741,
+    9.9009
    ],
    "dir": [
     -0.0,
@@ -1200,18 +1208,22 @@
    "threads_into": "ins_foot0_r",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
     "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.9
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.05,
+    "sink": 5.145,
+    "grip": 9.045
    }
   },
   {
@@ -1219,9 +1231,9 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    33.4,
-    -4.9176,
-    14.2917
+    34.1,
+    -5.3833,
+    14.9422
    ],
    "dir": [
     -0.0,
@@ -1235,18 +1247,22 @@
    "threads_into": "ins_foot1_r",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
     "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.9
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.05,
+    "sink": 1.822,
+    "grip": 5.722
    }
   },
   {
@@ -1255,8 +1271,8 @@
    "material": "steel",
    "at": [
     39.35,
-    -3.2877,
-    12.015
+    -3.5787,
+    12.4216
    ],
    "dir": [
     -0.0,
@@ -1284,8 +1300,8 @@
     "csk_angle": 90.0,
     "csk_d": 4.4,
     "csk_depth": 1.05,
-    "sink": 1.829,
-    "grip": 5.729
+    "sink": 3.483,
+    "grip": 7.383
    }
   },
   {

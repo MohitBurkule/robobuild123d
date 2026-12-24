@@ -72,13 +72,13 @@ FORK_BOLT = (-17.5, 11.5)
 FORK_TAB = 3.4             # half height of the bolted tab
 
 # ---- corner feet ----
-FOOT_X0, FOOT_X1 = 36.1, SIDE_X
+FOOT_X0, FOOT_X1 = 30.4, SIDE_X
 FOOT_TIP_Y, FOOT_TIP_Z = 18.4, 0.5
-FOOT_S = 13.0              # reach up the plate
-FOOT_PAD_X, FOOT_PAD_T = 30.8, 2.4
-FOOT_SCREWS = ((33.4, 7.2), (33.4, 11.8), (39.35, 9.0))     # (x, s): three bolts in a triangle
-FOOT_RIM = 2.4
+FOOT_S = 16.0              # reach up the plate
+FOOT_PAD_T = 2.4           # top edge off the plate, plastic under the screw heads
+FOOT_SCREWS = ((34.1, 6.4), (34.1, 12.6), (39.35, 9.5))    # (x, s): three bolts in a triangle
 FOOT_BLUNT, FORK_BLUNT = 1.0, 0.5
+FOOT_KNEE = (3.0, 5.0)     # the chisel edge: back from the tip, up from the blunt end; keeps the nose thick where a hit bends it
 FORK_HEEL_Y = -8.0         # the belly plate is slotted for the fork heel in front of this
 TOE = 3.0
 
@@ -157,9 +157,14 @@ def plate_holes():
     return [(s * x, h) for s in (-1, 1) for x, h in ((PLATE_SCREW_X, PLATE_SCREW_S), *FOOT_SCREWS)]
 
 
+def foot_knee():
+    """Where the foot's top face turns down into the chisel edge."""
+    return FOOT_TIP_Y - FOOT_KNEE[0], FOOT_TIP_Z + FOOT_BLUNT + FOOT_KNEE[1]
+
+
 def foot_height(s):
-    """How far the foot's top face stands off the plate, `s` up the plate (top edge PAD_T, down to the tip)."""
-    (y0, z0), (y1, z1) = on_plate(FOOT_S, FOOT_PAD_T), (FOOT_TIP_Y, FOOT_TIP_Z + FOOT_BLUNT)
+    """How far the foot's top face stands off the plate, `s` up the plate (top edge FOOT_PAD_T, down to the knee)."""
+    (y0, z0), (y1, z1) = on_plate(FOOT_S, FOOT_PAD_T), foot_knee()
     y, z = on_plate(s)
     n = (cos(A), sin(A))
     return ((y0 - y) * (z1 - z0) - (z0 - z) * (y1 - y0)) / (n[0] * (z1 - z0) - n[1] * (y1 - y0))

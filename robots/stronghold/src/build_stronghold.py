@@ -171,15 +171,11 @@ def foot(side=1):
     top = P.on_plate(P.FOOT_S)
     lift = P.on_plate(P.FOOT_S, P.FOOT_PAD_T)
     heel = P.on_plate((P.FOOT_TIP_Z - P.PLATE_Z0) / P.PLATE_N[1])
-    wedge = prism([heel, top, lift, (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)], P.FOOT_X0, P.FOOT_X1)
-    s0, s1 = P.FOOT_SCREWS[0][1] - P.FOOT_RIM, P.FOOT_SCREWS[1][1] + P.FOOT_RIM
-    pad = prism([P.on_plate(s0), P.on_plate(s1), P.on_plate(s1, P.FOOT_PAD_T), P.on_plate(s0, P.FOOT_PAD_T)],
-                P.FOOT_PAD_X, P.FOOT_X0 + 1)
-    body = soften(wedge + pad)
+    body = prism([heel, top, lift, P.foot_knee(), (P.FOOT_TIP_Y, P.FOOT_TIP_Z + P.FOOT_BLUNT), (P.FOOT_TIP_Y, P.FOOT_TIP_Z)],
+                 P.FOOT_X0, P.FOOT_X1)
     for x, s in P.FOOT_SCREWS:
         body -= cyl(plate_pt(x, s, P.FOOT_PAD_T * 2), [-c for c in P.PLATE_N], P.M2_CLEAR / 2, P.FOOT_S)
-        if x > P.FOOT_X0:
-            body -= sunk(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N)
+        body -= sunk(plate_pt(x, s, P.FOOT_PAD_T), P.PLATE_N)
     return body if side > 0 else body.mirror(b.Plane.YZ)
 
 

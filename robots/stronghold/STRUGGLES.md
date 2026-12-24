@@ -8,5 +8,6 @@ Rebuilt from scratch on 2026-12-23 (the first model was a generic box; it is in 
 - **Pockets.** A 1 mm corner radius needs 0.4 mm side and 0.6 mm top clearance round a square gearbox.
 - **Countersunk M2.** The verifier models a 4.4 mm head; the head family must be `countersunk`.
 - **Gears.** Meshing teeth need the top-level `gears` key.
+- **Corner feet.** The photos show them printed (layer lines), so metal is out. As narrow nylon wedges with a thin nose they reached 93 MPa under a 300 N tip load (yield 22). They are now 14 mm wide solid wedges in polycarbonate with a blunt chisel edge, three bolts in wells: 24 MPa (yield 30). The stress near the tip decided it, so the extra height sits at the nose, not at the plate. The photos show one bolt per foot; the other two are ours.
 
 Guesses, not visible in any photo: motor type and place, battery, ESC, inserts, base plate, everything inside.
