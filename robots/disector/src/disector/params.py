@@ -1,101 +1,213 @@
-"""Master parameters and derived coordinates for Disector (150 g AWS 2025).
+"""Master dimensions of Disector.
 
-Frame: X right (+x), Y forward (+y), Z up (+z), floor Z = 0.
+Frame: +x = robot's right, +y = forward, +z = up, floor z = 0. The photo shows the robot's front and RIGHT side.
+
+Outside sizes come from a pinhole camera solve of the one photo (pose/camera.json): 25 left/right pairs of screws and
+corners, the round saw and the straight side plate. The solve leaves the scale free; it is set so that the flared arms
+just fit the 150 mm square. Sizes marked (choice) cannot be seen in the photo.
 """
 
 from __future__ import annotations
 
 import math
 
-# --- Envelope & chassis masters ---
-Z_FLOOR_BOT = 2.0        # 2.0 mm ground clearance (>= 1.0 mm)
-FLOOR_T = 1.6            # 1.6 mm tub floor (4 perimeters of 0.4 mm)
-Z_FLOOR_TOP = Z_FLOOR_BOT + FLOOR_T  # 4.0 mm
-Z_TOP = 24.0             # tub top deck height
-WALL_T = 2.0             # perimeter wall thickness
-CORNER_R = 4.0           # external corner fillet radius
+LIMIT = 150.0                             # antweight rules: grams, and mm square
+FIT = 0.3                                 # room round bought parts, per side
+SEAT = 0.15                               # and under them
+TOUCH = 0.05                              # parts that rest on each other
+SLIP = 0.15                               # printed parts that slide together
+EMBED = 0.1                               # added blocks start this far inside the wall they grow from
+OVER = 1.0                                # cutters run past the face
+FAR = 200.0                               # past every face of the robot
+ROOT_R = 0.8                              # blend of inside corners
 
-TUB_HALF_W = 48.0        # 96 mm wide tub (X in [-48, +48])
-Y_REAR = -40.0           # rear wall outer face
-Y_FRONT_TOP = 8.0        # top of 45 deg sloped front face
-# 45 deg slope from (Y=8, Z=24) to (Y=28, Z=4): Y + Z = 32
-Y_FRONT_BOT = Y_FRONT_TOP + (Z_TOP - Z_FLOOR_TOP)  # 28.0 mm
+# --- Body section (y, z), the same from side to side ------------------------------------------------------------------
+Y_TOP, Z_TOP, Z_BELLY = 1.7, 30.0, 1.5
+SLOPE = math.radians(65.7)                # front slope
+SL_Y, SL_Z = math.cos(SLOPE), math.sin(SLOPE)
 
-# --- Drive motors & wheels (wheel_20x8, r=10 mm, w=8 mm) ---
-WHEEL_R = 10.0
-WHEEL_W = 8.0
-WHEEL_Z = WHEEL_R        # 10.0 mm -> touches floor Z = 0
-WHEEL_Y = -22.0
-WHEEL_X = 43.0           # wheels span X = +/-[39.0, 47.0]
-# Motor sits 1.5 mm inboard of the shaft-flush position so a 1.4 mm wheel-well wall (with a shaft hole) stops it
-# sliding outward; the 9 mm shaft still engages 7 mm of the 8 mm wheel hub.
-MOTOR_X = WHEEL_X - 15.05 - 1.5  # 26.45 mm (n10_2200rpm_6v shaft center at +15.05)
 
-# --- Internal electronics ---
-# Battery: lipo_2s_450 (36 x 20 x 13): 350 mAh cannot cover a 3 min fight at the GR1507's 18 A rating
-BAT_AT = [-0.4, -4.0, Z_FLOOR_TOP + 6.5]  # [-0.4, -4, 10.5]: 0.4 mm left of centre for the Malenki pad-side leads
-# Malenki Nano: malenki_nano (23 x 16 x 5) in front of right wheel well
-MALENKI_AT = [31.5, -0.5, Z_FLOOR_TOP + 2.5]  # [31.5, -0.5, 6.5]
-# Brushless ESC: bbb_ant_esc (22 x 11 x 4) in front of left wheel well
-WPN_ESC_AT = [-31.5, -0.5, Z_FLOOR_TOP + 2.0]  # [-31.5, -0.5, 6.0]
-# Servo: servo_cs07 (23 x 12 x 22.7), rotated [0, 90, 0] so output shaft is along X
-SERVO_AT = [0.0, -28.0, 19.0]
-SERVO_ROT = [0.0, 90.0, 0.0]
-# Switch: switch_bbb_ant_rvrn2 centred between the drive motor pockets (so neither motor is trapped under a switch rib)
-SWITCH_X = 0.0
-SWITCH_AT = [SWITCH_X, -17.0, 22.25]
+def slope_y(z, n=0.0):
+    """y of the front slope at height z, on the face `n` in front of the sheet."""
+    return Y_TOP + (Z_TOP - z) * SL_Y / SL_Z + n / SL_Z
 
-# --- Top panels & covers ---
-PANEL_TOP_T = 1.0
-TOP_SPINE_T = 1.6
-TOP_COVER_Z0 = Z_TOP + PANEL_TOP_T
-TOP_COVER_Z1 = 41.0
 
-# --- Front wedge & ground game ---
-WEDGE_T = 1.0
-WEDGE_W = 96.0
-WEDGE_SLOPE_LEN = math.hypot(Y_FRONT_BOT - Y_FRONT_TOP, Z_TOP - Z_FLOOR_TOP)  # 20*sqrt(2) = 28.28 mm
-# Midpoint of tub front slope face: Y = 18.0, Z = 14.0
-WEDGE_MID_Y = 0.5 * (Y_FRONT_TOP + Y_FRONT_BOT)
-WEDGE_MID_Z = 0.5 * (Z_TOP + Z_FLOOR_TOP)
-INV_SQRT2 = 1.0 / math.sqrt(2.0)
+REAR = [(-30.2, Z_TOP), (-39.6, 15.5), (-39.6, 5.5), (-36.8, Z_BELLY)]                 # rear corners before rounding
+REAR_R = (4.0, 8.0, 5.0, 2.0)
+HALF_W = 49.9                             # over the side plates
+PLATE_T = 1.0
+BODY_X = HALF_W - PLATE_T
+SIDE_T = 1.2                              # (choice)
+IN_X = BODY_X - SIDE_T
+SKIN = 1.5                                # (choice)
+SHEET_T = 0.8
+Z_FLOOR = Z_BELLY + SKIN
+Z_DECK = Z_TOP - SKIN                     # underside of the green deck
+DECK_Y = (-25.5, -1.0)
+BACK_Y = DECK_Y[0]
+FLOOR_END = -36.0                         # the floor stops here, the curved back closes the rest
 
-FORK_MOUNT_X = 22.0
-FORK_T = 1.5
-FORK_PIVOT_Y = 33.5
-FORK_PIVOT_Z = 6.0
-FORK_TIP_Y = 59.0
-FORK_TIP_Z = 0.2
+# --- Drive: one N10 per side, wheels inside the body -----------------------------------------------------------------
+WHEEL_R, WHEEL_HALF_W = 10.0, 4.0         # catalog wheel_20x8
+MOTOR_HALF_Y, MOTOR_HALF_Z, MOTOR_L = 5.0, 6.0, 10.55       # catalog n10_2200rpm_6v
+AXLE_Y = -27.2
+MOTOR_X = 21.3
+WHEEL_X = 38.1
+WHEEL_SLOT_X = (33.6, 42.9)
+WHEEL_WALL_Y = (-16.0, -14.8)             # wall between the wheel room and the electronics
+GEAR_WALL_X = (31.95, 33.5)               # the gearbox stops against it, the shaft runs in a slot open to the rear
+SHAFT_SLOT = 1.9
+MOTOR_STOP_Y = AXLE_Y + MOTOR_HALF_Y + SEAT
+MOTOR_STOP_T, MOTOR_STOP_X = 1.2, (15.0, 32.0)
+MOTOR_RIB_X = ((12.6, 14.4), (27.0, 29.0))                  # ribs of the back that press on the gearmotor
 
-SKID_X = 43.0
-SKID_TIP_Y = 52.0
-SKID_TIP_Z = 0.2
+# --- Servo and arm pivot ----------------------------------------------------------------------------------------------
+PIVOT_Y, PIVOT_Z = -16.0, 25.4
+SERVO_LONG, SERVO_HALF_T, SERVO_H = 23.0, 6.0, 22.7          # catalog servo_cs07_no_ears, standing on its end
+SERVO_SHAFT_OFF = 5.5                     # output shaft, off its body centre
+SERVO_X0 = -13.8                          # output face
+SERVO_AT = [SERVO_X0 + SERVO_H / 2, PIVOT_Y, PIVOT_Z - SERVO_SHAFT_OFF]
+SERVO_Z0, SERVO_Z1 = SERVO_AT[2] - SERVO_LONG / 2, SERVO_AT[2] + SERVO_LONG / 2
+CRADLE_T = 1.2
+LEDGE = 1.4                               # the servo stands on this much of each end wall
+ARM_X0, ARM_X1 = -23.8, -19.5             # arm plate; its right face carries the saw motor
+HUB_X1 = SERVO_X0 - TOUCH
+HUB_R = 7.0
+HUB_ROOM = 0.9                            # air round the hub and the arm
+SPLINE_SCREW_R, SPLINE_BORE_END = 1.1, HUB_X1 - 3.2
+PIN_R, PIN_X0 = 1.5, -30.4                # 3 mm steel pin pressed in the hub, turns in a saddle of the tub
+PIN_RUN, PIN_PRESS = 0.12, 0.05
+SADDLE_X = (-29.9, ARM_X0 - HUB_ROOM)
+SADDLE_HALF = 4.2
+CHANNEL_Z = 16.35                         # underside of the arm's channel, above the left gearmotor
+CHANNEL_T = 1.2
+CHANNEL_X = (ARM_X0 - HUB_ROOM, HUB_X1 + 0.2)
+SWING = 112.0                             # degrees forward from the parked pose
 
-GUARD_X0 = 48.0          # bolted flush to tub outer X = +/-48
-GUARD_T = 2.0
+# --- Saw head --------------------------------------------------------------------------------------------------------
+HEAD_Y, HEAD_Z, HEAD_R = -54.2, 79.1, 10.4
+MOTOR_BASE = 6.0                          # catalog tc1404: base face / bell face from its origin
+WM_X = ARM_X1 + MOTOR_BASE
+DISC_X0 = WM_X + MOTOR_BASE + 0.03
+DISC_T, DISC_R, DISC_BORE = 1.0, 21.3, 5.0
+DISC_X1 = DISC_X0 + DISC_T
+SLOTS, SLOT_PHASE, SLOT_W, KEY_R, KEY_AT = 6, -7.0, 1.9, 1.75, 15.7
+CLAMP_R, CLAMP_T, CLAMP_EDGE = 10.0, 3.2, 0.8
+SPIGOT_R, SPIGOT_TIP_R, SPIGOT_H = DISC_BORE - 0.03, 4.5, 0.45      # shallow cone, centres the bore edge
+STATOR_BC_R, BELL_BC_R, STATOR_PHASE = 4.5, 2.5, 45.0        # tc1404 drawing
+BELL_PHASE = 135.0
+MOTOR_TAIL_R = 2.2
 
-# --- Overhead hammer-saw arm & weapon ---
-ARM_PIVOT = [0.0, -28.0, 35.0]
-ARM_TIP = [0.0, -16.0, 80.0]
-DISC_OD = 44.0
-DISC_R = DISC_OD / 2.0
-DISC_T = 1.0
-# GR1507 at arm tip: stator back at X=-10.4 -> WPN_MOTOR_AT X=13.40 puts stator back flush on arm X=3.00, bell cap at +6.7 -> X=20.10
-WPN_MOTOR_AT = [13.40, -16.0, 80.0]
-WPN_MOTOR_ROT = [0.0, 0.0, 0.0]
-DISC_AT = [20.60, -16.0, 80.0]
-DISC_ROT = [0.0, 90.0, 0.0]
-LOCK_PIN_R = 14.0     # locking-pin hole radius on the disc (inside the tooth root circle)
+# --- Arm outline (y, z) in the parked pose, traced from the photo in the plane x = ARM_X1 ----------------------------
+# param: organic outline of the real arm, traced from the photo
+ARM_TOP = [(-22.0, 29.4), (-28.0, 28.8), (-34.0, 28.0), (-39.5, 27.4), (-42.0, 28.7), (-47.0, 28.7), (-53.5, 31.6), (-56.7, 33.6), (-56.5, 35.9),
+           (-58.8, 39.8), (-60.4, 53.6), (-59.5, 63.0), (-52.0, 70.0)]
+ARM_REAR = [(-63.2, 82.0), (-71.6, 66.0), (-73.0, 51.2), (-72.7, 43.9), (-70.9, 33.4), (-69.3, 21.0), (-67.2, 10.4), (-65.2, 11.2), (-60.5, 18.7),
+            (-57.4, 12.4), (-55.2, 14.0), (-51.0, 15.0), (-44.0, 17.0), (-37.5, 18.9), (-24.0, 19.6), (PIVOT_Y, 22.0)]
+# param: end
+ARM_EDGE_R = 0.6
 
-# --- Colors (matching Disector reference photo) ---
-COL_CHASSIS = "#1b7a43"      # green chassis
-COL_TOP_PANEL = "#1f8a4c"    # green top panel
-COL_TOP_COVER = "#2554c7"    # blue top electronics/servo cover
-COL_TOP_SPINE = "#1e1e22"    # black top spine strap
-COL_WEDGE = "#c8cdd2"        # silver aluminium front wedge
-COL_ORANGE = "#f26522"       # orange fork mounts, skids, wheel guards
-COL_FORK = "#1e7a56"         # dark green/metallic forks
-COL_ARM = "#114d2e"          # dark green overhead arm
-COL_DISC = "#0f4226"         # dark green saw disc
-COL_LOCK = "#1e64d8"         # blue locking bar
-COL_EYE_WHITE = "#f4f4f4"
+# --- Saw lock: blue bar pushed in from the rim; its fin fills one slot of the saw, its tongue sits in the arm head -----
+LOCK_SLOT = 2                             # number of the slot it uses, counted from SLOT_PHASE
+LOCK_ANGLE = SLOT_PHASE + 360.0 / SLOTS * LOCK_SLOT
+LOCK_W, LOCK_FIN_W = 5.0, 1.6
+LOCK_ROOT_R, LOCK_BAR_R1, LOCK_HANDLE_T = 20.0, 26.5, 3.5
+LOCK_X0, LOCK_X1 = ARM_X1 - 3.0, DISC_X0 - 0.3
+LOCK_TONGUE_T, LOCK_TONGUE_R = 2.0, 13.4
+LOCK_EAR_R, LOCK_EAR_W = 16.6, 9.0
+
+# --- Front: sheet, eyes, tine mounts, flared arms; slope frame (x, s down the slope, n out of it) ----------------------
+SHEET = [(48.2, 0.9), (48.2, 16.7), (25.0, 16.7), (20.0, 22.5), (17.6, 30.4), (-17.6, 30.4), (-20.0, 22.5), (-25.0, 16.7), (-48.2, 16.7), (-48.2, 0.9)]
+SHEET_R = 0.8
+SHEET_SCREWS = [(44.6, 3.9), (36.4, 3.9), (6.0, 3.9), (6.4, 26.2)]
+EYE_AT, EYE_R, EYE_T = [(6.3, 14.0), (-5.0, 14.0)], 6.2, 1.2
+PEG_R, PEG_L, PEG_PRESS = 1.6, 2.2, 0.05           # peg behind each eye, pressed in a hole of the sheet
+IRIS_R, IRIS_T, IRIS_IN, PUPIL_R = 4.7, 0.4, 0.3, 1.5
+MOUNT_X = 29.2
+MOUNT_PAD = [(-8.8, 20.5), (-5.5, 17.2), (2.2, 17.2), (7.0, 21.7), (8.6, 26.7), (7.9, 32.6), (-7.6, 32.6), (-10.0, 30.5)]     # x inboard of MOUNT_X
+MOUNT_T = 3.5
+MOUNT_SCREWS = [(0.0, 20.9), (-6.3, 26.6), (6.3, 26.6)]
+MOUNT_NECK_HALF = 3.7
+HINGE_Y, HINGE_Z = 32.5, 5.6
+CLEVIS_HALF, CLEVIS_Y0 = 5.2, 28.0
+CLEVIS_SIDE = [(HINGE_Y - 4.6, 1.5), (HINGE_Y - 4.6, 7.6), (HINGE_Y - 1.5, 9.6), (HINGE_Y + 3.0, 9.2), (45.0, 3.0), (45.0, 1.5)]
+CLEVIS_ROUND = {1: 1.0, 2: 2.0, 3: 2.0}
+NECK_SIDE = [(15.0, 11.0), (19.0, 8.0), (30.0, 7.6), (30.0, 1.5), (15.0, 1.5)]
+FORK_T, FORK_GAP = 2.0, 0.2
+FORK_LEN = 40.4
+FORK_TIP_Z = 0.4
+FORK_REST = math.degrees(math.asin((HINGE_Z - FORK_TIP_Z) / FORK_LEN))      # tip on the floor
+FORK_SIDE = [(-2.9, -2.9), (4.0, -2.9), (26.0, -2.2), (38.6, -0.5), (FORK_LEN, 0.0), (39.6, 0.6), (24.0, 2.2), (4.0, 2.9), (-2.9, 2.9)]     # along / above the blade
+FORK_EDGE_R = 0.4
+FORK_DROOP = 9.0                          # further down than level floor, as in the photo (robot held off the ground)
+HINGE_R = 1.0
+FIN_PAD = [(48.4, 18.4), (39.0, 17.2), (39.6, 32.8), (48.4, 32.8)]
+FIN_PAD_T = 3.2
+FIN_SCREWS = [(41.6, 21.4), (44.6, 28.2)]
+FIN_T = 3.0
+FIN_ROOT, FIN_TIP = (46.2, 13.2), (72.2, 50.6)
+FIN_Z0, FIN_TOP_ROOT, FIN_TOP_TIP = 0.6, 15.6, 12.3
+
+# --- Deck, strip, servo cover, switch --------------------------------------------------------------------------------
+STRIP_T = 1.5
+# param: organic bat-wing strip, traced from the photo in the plane z = 32
+STRIP_FRONT = [(46.4, -4.8), (46.4, 0.2), (41.5, 2.2), (37.0, 3.0), (30.0, 1.8), (22.0, 1.2), (13.6, 1.6), (13.0, 3.6), (9.6, 2.0), (3.0, 2.0), (-3.0, 3.4),
+               (-9.0, 3.8), (-17.0, 3.8), (-24.0, 3.2), (-30.0, 1.6), (-38.5, 2.6), (-43.0, 1.6), (-46.4, 0.0)]
+STRIP_REAR = [(-46.4, -6.6), (-42.0, -7.6), (-37.0, -6.6), (-32.0, -7.4), (32.0, -7.4), (37.0, -6.6), (42.0, -7.4)]
+# param: end
+STRIP_SCREWS = [43.4, 34.2]
+STRIP_SCREW_Y = -3.6
+COVER_X = (-13.7, 10.6)
+COVER_SIDE = [(-25.0, Z_DECK), (-25.0, Z_TOP), (-17.8, 38.0), (-10.6, 38.0), (-7.8, Z_TOP), (-7.8, Z_DECK)]
+COVER_WALL = 1.2
+COVER_FLANGE = 1.4
+COVER_EAR_X = 16.6
+COVER_SCREWS = [(13.7, -19.2), (13.7, -12.2)]
+SWITCH_X, SWITCH_Y = -20.5, -4.2
+SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP = 7.5, 1.75, 2.25       # catalog switch: ear hole pitch, ear underside and top above its origin
+SWITCH_AT = [SWITCH_X, SWITCH_Y, Z_TOP + STRIP_T - SWITCH_UNDER]
+SWITCH_BODY = (5.3, 2.9)
+SWITCH_PLATE_T = 1.0
+SWITCH_PLATE = (10.6, 3.9)
+SWITCH_LEVER = (3.4, 1.9)                 # half window for the lever's travel
+
+# --- Curved back -----------------------------------------------------------------------------------------------------
+BACK_SCREWS_X = [38.4, 22.0, -38.4]       # through the back into a tongue of the deck
+BACK_SCREW_Y, BACK_SCREW_Z = -27.4, Z_TOP - 0.3
+BACK_LOW_Y = -38.2                        # seat of the low screws
+TONGUE_HALF, TONGUE_Y, TONGUE_Z = 3.0, (-31.4, -22.0), 21.8
+BACK_LOW = [(4.6, 8.6), (-4.6, 8.6)]      # (x, z) screws into the pillar between the gearmotors
+PILLAR_HALF, PILLAR_Y = 8.6, (-36.4, -30.6)
+
+# --- Side plates and wheel guards --------------------------------------------------------------------------------------
+PLATE_SCREWS = [(-6.6, 24.6), (-1.6, 9.6)]
+PLATE_REAR_SCREW = (-34.6, 12.6)
+GUARD = [(-29.6, 28.0), (-26.6, 29.4), (-14.0, 29.4), (-13.0, 27.2), (-16.6, 22.4), (-16.8, 12.6), (-15.6, 9.6), (-16.4, 5.4), (-22.2, 4.4), (-22.6, 22.4)]
+GUARD_T = 1.6
+GUARD_FIN_Y = (-22.4, -20.2)
+GUARD_FIN = [(0.0, 4.6), (2.0, 4.6), (10.6, 22.0), (10.6, 29.4), (0.0, 27.4)]             # out of the plate, height
+GUARD_SCREWS = [(-26.6, 25.4), (-16.6, 26.0), (-19.0, 8.0)]
+SIDE_BOSS = 5.8
+
+# --- Screw bosses ----------------------------------------------------------------------------------------------------
+BOSS_R = 2.7
+BOSS_L = 6.2
+MOUNT_BOSS_L = 6.4
+
+# --- Electronics -----------------------------------------------------------------------------------------------------
+BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180, standing on its long edge
+BATTERY_AT = [32.6, -14.6 + BATTERY_HALF[2], Z_FLOOR + SEAT + BATTERY_HALF[1]]
+RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, standing on its long edge
+RX_AT = [-1.0, -5.6, Z_FLOOR + SEAT + RX_HALF[1]]
+ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, standing on end
+ESC_AT = [-37.5, -14.6 + ESC_HALF[2], Z_FLOOR + SEAT + ESC_HALF[0]]
+FENCE_T, FENCE_H = 1.2, 3.6
+
+GREEN, DARK_GREEN, BLUE, BLACK, ORANGE = "#1c7a45", "#16603a", "#2b3a9e", "#17211d", "#f2561d"
+SHEET_COLOR, CLEAR, LOCK_BLUE, WHITE = "#c9b7b4", "#3c5a52", "#1a5fb4", "#f1f1ee"
+
+FORK_LIFT = 20.0
+PRESS = {("press_fit", "pivot"): PIN_PRESS, ("press_fit", "wheel"): 0.1, ("press_fit", "eyes"): PEG_PRESS}      # mm of interference
+# --- Wires -----------------------------------------------------------------------------------------------------------
+LEAD_Y, LEAD_X = -62.0, ARM_X1 + 1.5      # the saw leads run on the arm's right face
+LEAD_VIA = [[-28.0, 8.0, 14.0], [-12.0, 2.0, 24.0], [-17.0, -11.0, 33.5], [LEAD_X, -30.0, 30.5], [LEAD_X, -46.0, 24.0], [LEAD_X, LEAD_Y, 40.0], [LEAD_X, LEAD_Y - 4.0, 60.0]]
