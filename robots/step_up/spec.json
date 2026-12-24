@@ -175,7 +175,7 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "-y",
-   "color": "#ece9e2",
+   "color": "#c4c8cb",
    "rotates_with": "paddle",
    "weapon": {
     "kind": "lifter",
