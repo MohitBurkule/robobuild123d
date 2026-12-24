@@ -775,6 +775,16 @@ def test_a_hollow_plough_is_no_solid_pad():
     assert stress(sub(ramp(0, 24), ramp(0.6, 22.8))) > 2.5 * stress(ramp(0, 24))
 
 
+def test_cut_beside_an_inner_cavity_is_no_breakout():
+    d = spinner()
+    for p in d["parts"]:
+        if p["id"] == "tub":   # the hole runs 0.5 mm beside a closed cavity, far from the outer edge
+            hollow = {"type": "subtract", "base": box(60, 60, 12), "cut": [box(20, 20, 6)]}
+            p["shape"] = {"type": "subtract", "base": hollow, "cut": [cyl(1.5, 12, (12, 0, 0))]}
+    res, _ = run(d)
+    assert not failed(res, "arch.cut_breakout"), [f.message for f in res["arch.cut_breakout"]]
+
+
 def test_section_of_a_tube_is_a_ring():
     from robot.checks.architecture import _plane_section
     outer, bore = trimesh.creation.box((10, 10, 40)), trimesh.creation.box((8, 8, 40))

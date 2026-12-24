@@ -24,7 +24,7 @@ from itertools import combinations
 import numpy as np
 import trimesh
 from shapely import affinity
-from shapely.geometry import MultiPoint, Point
+from shapely.geometry import MultiPoint, Point, Polygon
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
@@ -97,7 +97,7 @@ def _plane_section(mesh, c, n, u):
         return None
     if len(segs) == 0:
         return None
-    from shapely.geometry import LineString, Polygon
+    from shapely.geometry import LineString
     from shapely.ops import polygonize, unary_union
 
     q = np.asarray(segs) - c
@@ -2263,9 +2263,10 @@ def cut_breakout(a):
                 poly = _plane_section(bb.mesh, cc, ax, u)
                 if poly is None or poly.is_empty:
                     continue
-                piece = next((g_ for g_ in getattr(poly, "geoms", [poly]) if g_.buffer(1e-6).contains(Point(0, 0))), None)
+                piece = next((g_ for g_ in getattr(poly, "geoms", [poly]) if Polygon(g_.exterior).buffer(1e-6).contains(Point(0, 0))), None)
                 if piece is None:
                     continue
+                piece = Polygon(piece.exterior)   # judged to the outer edge; opening into the part's own cavity is no breakout
                 hole = Point(0, 0).buffer(r, 32)
                 if not piece.buffer(1e-6).contains(hole):
                     w = 0.0
