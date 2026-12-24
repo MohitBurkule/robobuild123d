@@ -28,6 +28,7 @@ import os
 import pickle
 import time
 import traceback
+from dataclasses import replace
 
 from .. import cache, world as world_mod
 from ..finding import BLOCKER, WARNING, Report, fail
@@ -190,7 +191,7 @@ def verify_incremental(spec, opts=None):
     """Same pipeline and result as robot.checks.verify, with per-group reuse keyed on recorded dependencies."""
     global _rec, _all_ids
     from .. import checks
-    from ..checks import GROUPS, MODULE, Ctx, Options, not_checked, validity
+    from ..checks import GROUPS, MODULE, STALE, Ctx, Options, effective_only, not_checked, registry, validity
 
     opts = opts or Options()
     r = world_mod.resolve(spec, fast=opts.fast)
@@ -201,6 +202,13 @@ def verify_incremental(spec, opts=None):
     rep.timings_s["validity"] = round(time.time() - t0, 3)
     ctx = None
     owned = []  # (group, how it ran, its findings) for the per-group table, as the full pipeline reports
+    # which groups run, and what the report says about the others: the same rule as the full pipeline (tier, --only, --skip, parity)
+    sel = registry.select(opts.tier, opts.parity, effective_only(r.spec, opts.only), opts.deep, getattr(opts, "skip_groups", None))
+    rep.tier, rep.gate = (None if opts.only else opts.tier), ("combined" if opts.combined else "design")
+    unregistered = {n for n, _ in GROUPS if n not in registry.INFO and (not opts.only or n in opts.only)}
+    tiered = not (opts.tier is None and opts.parity == "both")
+    if sel.filtered and not opts.only:
+        opts = replace(opts, only=list(sel.run))
     sigs = part_sigs(r)
     _all_ids = tuple(sigs)
     base = cache.h(cache.code_hash(), json.dumps(_strip(r.spec.raw), sort_keys=True, default=str), cache.referenced_hash(r.spec.raw, r.spec.base_dir),
@@ -208,12 +216,26 @@ def verify_incremental(spec, opts=None):
                    [rp.part.id for rp in r.parts])
     if valid:
         ctx = Ctx(r, world_mod.World.start(r), opts)
-        from ..checks import effective_only
-        _only = effective_only(r.spec, opts.only)
-        for name, deep_only in GROUPS:
-            if deep_only and not opts.deep:
-                continue
-            if _only and name not in _only:
+        for name, _deep_only in GROUPS:
+            stale = False
+            if name in sel.proxies:  # a proxy is seconds of work and replays files of its own: always run, never reused
+                t0 = time.time()
+                try:
+                    found = checks._proxy(ctx, name, rep, sel)
+                except Exception as e:  # noqa: BLE001 - fail closed, as a full group does
+                    found = [fail("checks.crashed", "checks", BLOCKER, "A check crashed",
+                                  f"the fast proxy of `{name}` raised {type(e).__name__}: {e}. Its verdicts are unknown.")]
+                    rep.timings_s[f"proxy.{name}"] = round(time.time() - t0, 3)
+                stale = found is STALE
+                if found is not None and not stale:
+                    findings.extend(checks.tag(found, name))
+                    owned.append((name, "proxy", found))
+                    stats["rerun"].append(f"proxy of {name}")
+                    ctx.not_checked.append(f"`{name}`: judged by its fast proxy only (inner tier); a pass is a strong hint, "
+                                           f"not a verdict. Run --tier full for the real group")
+                if not stale:
+                    continue
+            if not stale and name not in sel.run and name not in unregistered:
                 continue
             t0 = time.time()
             try:
@@ -252,8 +274,11 @@ def verify_incremental(spec, opts=None):
             except Exception as e:  # noqa: BLE001 - fail closed, as the full pipeline does
                 findings.append(fail("checks.crashed", "checks", BLOCKER, "A check crashed",
                                      f"`{name}` raised {type(e).__name__}: {e}. Its verdicts are unknown.")
-                                .fix("Report this; the spec may hold geometry the check cannot handle."))
+                                .fix(f"This machine lacks the Python package `{e.name}`; the design is not at fault. Run `robot doctor`."
+                                     if isinstance(e, ModuleNotFoundError) else
+                                     "Report this; the spec may hold geometry the check cannot handle."))
                 ctx.not_checked.append(f"Check group `{name}` crashed: {type(e).__name__}")
+                checks.tag(findings[-1:], name)
                 owned.append((name, "crashed", findings[-1:]))
                 stats["rerun"].append(name)
                 if os.environ.get("ROBOT_DEBUG"):
@@ -268,36 +293,20 @@ def verify_incremental(spec, opts=None):
     rep.findings = findings
     from ..checks import group_stats
 
-    group_stats(rep, owned)  # the registry refactor moved the per-group table here; incremental needs it too
+    group_stats(rep, owned, sel if sel.filtered else None)  # the registry refactor moved the per-group table here; incremental needs it too
     exceptions = checks.apply_exceptions(r.spec, findings)
     rep.metrics = ctx.metrics if ctx else {}
     rep.checks_revision = checks.CHECKS_REVISION
     rep.not_checked = not_checked(r, opts) + (ctx.not_checked if ctx else ["Every geometric check: the spec is not valid"])
     rep.bench_checklist = []
+    if sel.filtered and rep.not_run and tiered:
+        rep.not_checked.append(f"NOT RUN in this tier: {len(rep.not_run)} check groups (listed under `not_run`): "
+                               + ", ".join(x["group"] for x in rep.not_run))
     rep.finish()
     from .. import autohelp  # measured context, mass budget, jiggle proposal: the same enrichment the full verify does
     autohelp.enrich(rep, ctx, r)
+    if ctx is not None and (rep.routes or rep.assembly) and not r.fast and cache.enabled():
+        checks._store_baseline(r.spec, rep)
     rep.summary.update(exceptions)
     return rep, stats
 
-
-def cli(a):
-    import sys
-    from pathlib import Path
-
-    from .. import spec as spec_mod
-    from ..cli import opts_from, print_report
-
-    try:
-        s = spec_mod.load(a.spec)
-    except ValueError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 1
-    if not cache.enabled():
-        print("note: cache disabled, --changed reruns everything", file=sys.stderr)
-    rep, st = verify_incremental(s, opts_from(a))
-    print(f"incremental: reran {len(st['rerun'])} groups ({', '.join(st['rerun']) or 'none'}); reused {len(st['reused'])}")
-    print_report(rep, a.full)
-    if a.json:
-        Path(a.json).write_text(json.dumps(rep.to_dict(), indent=2))
-    return rep.exit_code

@@ -128,7 +128,11 @@ def _call_tool(name, args):
         nxt = start + len(page)
         return _result({"count": len(rows), "shown": len(page), "offset": start, "next_offset": nxt if nxt < len(rows) else None, "entries": page})
     if name == "validate":
-        h, user, errors = validate(args.get("design") or {})
+        design = args.get("design") or {}
+        if isinstance(design, dict) and "parts" in design:
+            return {**_result({"ok": False, "errors": [{"code": "wrong_file", "field": "parts", "message": "this is a spec.json (it has `parts`), not a design.json",
+                                                        "hint": "judge it with the tool `verify`; `validate` and `build` take a design.json (tool `schema`)"}]}), "isError": True}
+        h, user, errors = validate(design)
         return _result({"ok": not errors, "hypothesis": h.to_dict() if h is not None else None,
                         "user": user, "errors": errors})
     if name == "explain":
