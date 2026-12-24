@@ -85,7 +85,7 @@ def notches(body):
         n1, n2 = (f.normal_at(p) for f in fs)
         if n1.get_angle(n2) < P.NOTCH_TURN:
             continue
-        if body.is_inside(p + (n1 - n2 / 2) * TINY):        # off one face, behind the other: solid there means an inside corner
+        if body.is_inside(p + (n1 - n2).normalized() * TINY):        # off one face, behind the other: solid there means an inside corner
             out.append(e)
     return out
 
@@ -150,7 +150,7 @@ def soften(body, loads, tight=(), nudge=1.0):
             last.append(e)
     for e in last:                  # one after the other on the rounded body, where the neighbours have already shortened the corner
         rest = [x for x in best.edges() if x.length > TINY and e.distance_to(x.center()) < TINY and abs(x.tangent_at(0.5).dot(e.tangent_at(0.5))) > 1 - TINY]
-        for size in (1.0, 0.97, 1.04, 1.1):
+        for size in (1.0, 1.04, 1.1):
             new = rounded(best, rest, r * size) if rest else None
             if new is not None:
                 best, done = new, done + [e]
@@ -342,7 +342,7 @@ def relief(body, edges, r):
             balls.append(ends[-1])
         if (ends[1] - ends[0]).dot(t) > P.FIT:
             runs.append(ends)
-    runs = joined(runs)
+    runs = joined(runs, body)
     apart = []
     for c in balls:
         if all((c - o).length > P.FIT for o in apart) and not any(midway(c, *run) for run in runs):
@@ -366,15 +366,18 @@ def midway(c, a, b):
     return P.FIT < s < (b - a).length - P.FIT and (c - a - t * s).length < P.FIT
 
 
-def joined(runs):
-    """Runs on one line that touch become one run."""
+def joined(runs, body):
+    """Runs on one line that touch, or have only air between them, become one run."""
     out = []
     for a, b in runs:
         for run in out:
             t = (run[1] - run[0]).normalized()
             lo, hi = sorted(((a - run[0]).dot(t), (b - run[0]).dot(t)))
             off = max(((q - run[0]) - t * (q - run[0]).dot(t)).length for q in (a, b))
-            if off < TINY and lo < (run[1] - run[0]).length + P.FIT and hi > -P.FIT:
+            far = (run[1] - run[0]).length
+            gap = (far, lo) if lo > far else (hi, 0.0)
+            steps = range(int((gap[1] - gap[0]) / P.EPS) + 1) if gap[1] - gap[0] > P.FIT else ()
+            if off < TINY and not any(body.is_inside(run[0] + t * (gap[0] + (k + 0.5) / len(steps) * (gap[1] - gap[0]))) for k in steps):
                 a0 = run[0]
                 run[1] = a0 + t * max(hi, (run[1] - a0).length)
                 run[0] = a0 + t * min(lo, 0.0)
@@ -449,7 +452,7 @@ def lugs():
     for x in P.LUG_X:
         a, b = x - P.LUG_T / 2, x + P.LUG_T / 2
         y0 = P.FRONT_Y + P.EPS
-        t = side([(y0, P.LUG_Z - P.LUG_R + P.EPS), (P.LUG_Y, P.LUG_Z - P.LUG_R), (P.LUG_Y + P.LUG_R, P.LUG_Z), (P.LUG_Y, P.LUG_Z + P.LUG_R), (y0, P.LUG_Z + 1.2 * P.LUG_R)], a, b)
+        t = side([(y0, P.BELLY_Z), (P.UP_TOE[0], P.BELLY_Z), (P.LUG_Y, P.LUG_Z - P.LUG_R), (P.LUG_Y + P.LUG_R, P.LUG_Z), (P.LUG_Y, P.LUG_Z + P.LUG_R), (y0, P.LUG_Z + 1.2 * P.LUG_R)], a, b)
         t += rod_x(P.LUG_R, a, b, P.LUG_Y, P.LUG_Z)
         body = t if body is None else body + t
     return body
@@ -496,7 +499,7 @@ def cradle(key):
     body += span(P.BAT_HX, P.MOTOR_BACK - P.FIT, rear, face, P.BELLY_Z, top)
     for s in (1, -1):
         x = P.SW_X + s * P.PAD_X
-        body += span(x - P.WALL, x + P.WALL, rear, front + P.EPS, P.DECK_Z - P.EPS, z)
+        body += span(x - P.WALL, x + P.WALL, rear, front - 2 * P.WALL, P.DECK_Z - P.EPS, z)
     return body
 
 
@@ -709,9 +712,9 @@ def base_holes():
 
 def switch_seat(body):
     """Pocket open through the belly: the flange screws up against its roof, the lever hangs inside it."""
-    hx, hy, bx = P.SW_L / 2 + P.GAP, P.SW_W / 2 + P.GAP, P.SW_BODY_L / 2 + P.GAP
+    hx, hy, bx = P.SW_L / 2 + P.SW_END, P.SW_W / 2 + P.GAP, P.SW_BODY_L / 2 + P.GAP
     x, y, w, roof = P.SW_X, P.SW_Y, P.WALL, P.SW_SEAT + 2 * P.WALL
-    body += span(x - hx - w, x + hx + w, y - hy - w, P.SW_FRONT, P.BELLY_Z, roof)
+    body += span(x - hx - w, min(x + hx + w, P.WHEEL_FACE), y - hy - w, P.SW_FRONT, P.BELLY_Z, roof)
     body -= span(x - hx, x + hx, y - hy, y + hy, 0, P.SW_SEAT) + span(x - bx, x + bx, y - hy, y + hy, 0, roof + P.EPS)
     # the walls beside the lever dip, so no ledge ends in the middle of them
     return body - span(x - bx, x + bx, P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, P.SW_FRONT + P.EPS, P.SW_DIP_Z, roof + P.EPS)
@@ -763,7 +766,6 @@ def blade():
     edges = [bd.Line(bd.Vector(*P.EDGE[0]), v[0][0])] + [bd.Spline(*pts) for pts in v]
     face = bd.make_face(edges)
     body = bd.Pos(P.BLADE_X0, 0, 0) * bd.extrude(bd.Plane.YZ * face, P.BLADE_T)
-    body = body.solids()[0].fillet(P.BLEND, [e for e in notches(body) if e.length < 2 * P.BLADE_T])
     return one(body - rod_x(P.BELL_R, P.BLADE_X0 - 1, P.BLADE_X1 + 1))
 
 
