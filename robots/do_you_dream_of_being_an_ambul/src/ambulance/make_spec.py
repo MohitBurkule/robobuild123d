@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from robot.cad import fastener_catalog as fc
 from robot.cad.chassis import Pack
+from robot.specgen import buyer, connector, maker, tidy, wirer, write_spec
 
 from . import chassis, fasteners as F, front, params as P, wheels
 
-SPEC = Path(__file__).resolve().parents[2] / "spec.json"
+FOLDER = Path(__file__).resolve().parents[2]
 MODEL = "src/build_ambulance.py"
 PHOTO = "do_you_dream_of_being_an_ambulance.aws71"
 SIDES = (("r", 1), ("l", -1))
@@ -34,16 +34,19 @@ def build(part: str, mirror: bool = False):
     return solid
 
 
-def _made(pid, part, kind, material, color, up="+z", mirror=False, process="fdm", **extra):
-    params = {"part": part, **({"mirror": True} if mirror else {})}
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    if process == "fdm":
-        d["print_orientation"] = up
-    return {**d, "shape": {"type": "model", "file": MODEL, "params": params}, **extra}
+_part = maker(MODEL, "material", "color", "up", "process", order="id kind material process color at rot print_orientation shape *",
+              at_as=list, rot_as=list, param_fields=("mirror",), up="+z", process="fdm")
 
 
-def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 4) for v in at], "rot": list(rot), **extra}
+def _made(pid, part, kind, *fields, mirror=False, **extra):
+    """One made part; `mirror` draws the left-hand twin of a right-hand model."""
+    return _part(pid, kind, *fields, part=part, mirror=mirror or None, **extra)
+
+
+SLACK = 10                         # mm of spare wire
+_bought = buyer("at", "rot", at_as=tidy, rot_as=list)
+_join = connector()
+_wire = wirer("kind", "awg", order="id from to kind awg slack_mm via", slack=SLACK)
 
 
 def parts():
@@ -95,7 +98,7 @@ def parts():
             up = "+x" if m else "-x"  # outer face down on the bed
             out += [
                 _made(
-                    f"hub_{a}{side}", f"hub_{a}", "other", "nylon", P.COL_BLACK, up, m, label="Hub, three lens windows, D-bore"
+                    f"hub_{a}{side}", f"hub_{a}", "other", "nylon", P.COL_BLACK, up, mirror=m, label="Hub, three lens windows, D-bore"
                 ),
                 _made(
                     f"wheel_{a}{side}",
@@ -104,7 +107,7 @@ def parts():
                     "tpu",
                     P.COL_TYRE,
                     up,
-                    m,
+                    mirror=m,
                     tyre_of=f"hub_{a}{side}",
                     label=f"Ribbed tyre, {2 * P.WHEEL_R:g} mm, {P.TEETH} teeth",
                 ),
@@ -159,39 +162,36 @@ def fasteners():
 
 
 def connections():
-    def c(a, b, method, reason, **kw):
-        return {"a": a, "b": b, "method": method, "reason": reason, **kw}
-
     out = [
-        c("battery", "tub", "interlock", "pack boxed by printed rails, held down by two lid ribs"),
-        c("esc", "tub", "interlock", "receiver board boxed by printed rails, held down by two lid ribs"),
-        c(
+        _join("battery", "tub", "interlock", "pack boxed by printed rails, held down by two lid ribs"),
+        _join("esc", "tub", "interlock", "receiver board boxed by printed rails, held down by two lid ribs"),
+        _join(
             "link",
             "tub",
             "press_fit",
             "plug pair pushed between two pairs of springy printed walls that grip its flat sides; it lifts out by hand",
             interference_mm=P.PRESS,
         ),
-        c("tape", "lid", "tape", "self-adhesive clear tape on the lid, carries no load"),
+        _join("tape", "lid", "tape", "self-adhesive clear tape on the lid, carries no load"),
     ]
     for a in P.AXLES:
         for side, _ in SIDES:
             w = a + side
             out += [
-                c(
+                _join(
                     f"motor_{w}",
                     "tub",
                     "interlock",
                     "gearmotor sits in two printed saddles against the wall lip, lid above it and a lid finger behind it",
                 ),
-                c(
+                _join(
                     f"hub_{w}",
                     f"motor_{w}",
                     "press_fit",
                     "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
                     interference_mm=P.PRESS,
                 ),
-                c(
+                _join(
                     f"wheel_{w}",
                     f"hub_{w}",
                     "press_fit",
@@ -203,12 +203,9 @@ def connections():
 
 
 def wires():
-    def w(i, a, b, kind, awg):
-        return {"id": i, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10}
-
-    out = [w("w_bat_link", f"battery.{Pack.of(P.BATTERY).port}", "link.in", "power", 22), w("w_link_esc", "link.out", "esc.bat", "power", 22)]
+    out = [_wire("w_bat_link", f"battery.{Pack.of(P.BATTERY).port}", "link.in", "power", 22), _wire("w_link_esc", "link.out", "esc.bat", "power", 22)]
     for side, port in (("l", "m1"), ("r", "m2")):
-        out += [w(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26) for a in P.AXLES]
+        out += [_wire(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26) for a in P.AXLES]
     return out
 
 
@@ -240,5 +237,4 @@ def make_spec():
 
 
 def main():
-    SPEC.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print("wrote", SPEC)
+    write_spec(FOLDER, make_spec(), end="\n")

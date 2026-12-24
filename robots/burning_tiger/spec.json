@@ -45,8 +45,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "body",
-     "rev": "3d7e7edffb"
+     "part": "body"
     }
    },
    "at": [
@@ -72,8 +71,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "lid",
-     "rev": "3d7e7edffb"
+     "part": "lid"
     }
    },
    "at": [
@@ -99,8 +97,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "nose_fork",
-     "rev": "3d7e7edffb"
+     "part": "nose_fork"
     }
    },
    "at": [
@@ -126,8 +123,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "arm",
-     "rev": "3d7e7edffb"
+     "part": "arm"
     }
    },
    "at": [
@@ -174,8 +170,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "scoop_plate",
-     "rev": "3d7e7edffb"
+     "part": "scoop_plate"
     }
    },
    "at": [
@@ -202,8 +197,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "clamp_strip",
-     "rev": "3d7e7edffb"
+     "part": "clamp_strip"
     }
    },
    "at": [
@@ -231,8 +225,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "tube_front",
-     "rev": "3d7e7edffb"
+     "part": "tube_front"
     }
    },
    "at": [
@@ -260,8 +253,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "tube_rear_r",
-     "rev": "3d7e7edffb"
+     "part": "tube_rear_r"
     }
    },
    "at": [
@@ -289,8 +281,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "tube_rear_l",
-     "rev": "3d7e7edffb"
+     "part": "tube_rear_l"
     }
    },
    "at": [
@@ -318,8 +309,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "link",
-     "rev": "3d7e7edffb"
+     "part": "link"
     }
    },
    "at": [
@@ -347,8 +337,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "horn",
-     "rev": "3d7e7edffb"
+     "part": "horn"
     }
    },
    "at": [
@@ -391,8 +380,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "link_pin",
-     "rev": "3d7e7edffb"
+     "part": "link_pin"
     }
    },
    "at": [
@@ -419,8 +407,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "fork_r",
-     "rev": "3d7e7edffb"
+     "part": "fork_r"
     }
    },
    "at": [
@@ -445,8 +432,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "fork_l",
-     "rev": "3d7e7edffb"
+     "part": "fork_l"
     }
    },
    "at": [
@@ -471,8 +457,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "wheel_fr",
-     "rev": "3d7e7edffb"
+     "part": "wheel_fr"
     }
    },
    "at": [
@@ -532,8 +517,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "wheel_fl",
-     "rev": "3d7e7edffb"
+     "part": "wheel_fl"
     }
    },
    "at": [
@@ -593,8 +577,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "wheel_rr",
-     "rev": "3d7e7edffb"
+     "part": "wheel_rr"
     }
    },
    "at": [
@@ -654,8 +637,7 @@
     "type": "model",
     "file": "src/build_tiger.py",
     "params": {
-     "part": "wheel_rl",
-     "rev": "3d7e7edffb"
+     "part": "wheel_rl"
     }
    },
    "at": [

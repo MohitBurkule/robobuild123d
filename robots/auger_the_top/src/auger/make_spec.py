@@ -1,7 +1,9 @@
 """Writes ../../spec.json and builds each made part (`build(part)`), all from params.py."""
 
-import json
+from functools import partial
 from pathlib import Path
+
+from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, tidy, wirer, write_spec
 
 from . import chassis, fasteners, weapon
 from . import params as P
@@ -41,15 +43,13 @@ def build(part):
     return fasteners.drill(part, solid)
 
 
-def made(pid, kind, material, process, color, **kw):
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color,
-         "shape": {"type": "model", "file": "src/build_auger.py", "params": {"part": pid}}, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    d.update(kw)
-    return d
+SLACK = 10                # mm of spare wire
+made = maker("src/build_auger.py", "material", "process", "color", order="id kind material process color shape at rot *", at_as=list, rot_as=list)
 
 
-def bought(pid, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 4) for v in at], "rot": list(rot), **kw}
+bought = buyer("at", "rot", at_as=tidy, rot_as=list)
+join = connector(order="a b method * reason")
+wire = wirer("awg", "kind", order="id from to awg kind slack_mm via *", via_as=partial(rounded, digits=2), slack=SLACK)
 
 
 def parts():
@@ -62,8 +62,7 @@ def parts():
              label="Deck with the servo box"),
         made("arm_l", "weapon", "pc", "cnc", P.PLATE, label="Left arm plate, on the servo horn",
              weapon={"kind": "axe", "motor": "servo"},
-             joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": P.ARM_MIN,
-                    "max": P.ARM_MAX, "default": 0}),
+             joint=revolute([0, P.PIVOT_Y, P.PIVOT_Z], low=P.ARM_MIN, high=P.ARM_MAX, pivot_as=list)),
         made("arm_r", "plate", "pc", "cnc", P.PLATE, label="Right arm plate, on the idler pin", **on_arm),
         made("horn", "other", "nylon", "molded", "#e8e8e4", label="Servo horn, supplied with the CS07", **on_arm),
         made("head", "structure", "nylon", "fdm", P.MINT, print_orientation="-z", solid_fraction=P.SOLID_HEAD, label="Motor plate", **on_arm),
@@ -71,8 +70,7 @@ def parts():
                exposed_reason="The real robot carries its 1404 motor bare at the arm tip (AWS 69, 72 and 73 photos)", **on_arm),
         made("bit", "weapon", "steel", "turned", P.BLACK, label="Spinning bit on the motor shaft",
              weapon={"kind": "drill", "motor": "motor", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1]},
-             parent="motor", joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.BELL_FACE, 0, 0], "min": -180,
-                                    "max": 180, "default": 0}),
+             parent="motor", joint=revolute([P.BELL_FACE, 0, 0], low=-180, high=180, pivot_as=list)),
         bought("bell", "other", "brotherhobby_tc1404_3800kv__bell", (0, 0, P.BELL_FACE), (0, 90, 0), parent="bit",
                rotates_with="bit", exposed=True, color="#1f5fc4", exposed_reason="Outrunner bell, bare on the real robot"),
         made("tie_0", "other", "tpu", "fdm", P.YELLOW, print_orientation="+z", label="Lead tie", **on_arm),
@@ -109,22 +107,20 @@ def connections():
          ("battery", "tub", "snap", "Pack captured between the front wall, two side ribs and the ribs under the deck"),
          ("rx_esc", "deck", "interlock", "Board lies on the pack between four ribs under the deck, which locate it and hold it down"),
          ("weapon_esc", "tub", "interlock", "Board sits in a ribbed tray on the tub floor and a rib under the deck holds it down")]
-    out = [{"a": a, "b": b, "method": m, "reason": r} for a, b, m, r in c]
-    out += [{"a": "idler_pin", "b": "deck", "method": "press_fit", "interference_mm": 0.06,
-             "reason": "3 mm dowel pressed 6 mm deep into the idler boss of the servo box, carries the right arm plate"},
-            {"a": "bit", "b": "bell", "method": "press_fit", "interference_mm": 0.05,
-             "reason": "Bit bored 1.45 mm and pressed 4 mm over the motor's 1.5 mm shaft with retaining compound"}]
-    out += [{"a": "head", "b": f"arm_{s}", "method": "screw", "mechanical_key": True,
-             "reason": "Flange sits in a shallow seat milled in the plate, two M2 screws clamp it there"} for _, s in SIDES]
+    out = [join(*row) for row in c]
+    out += [join("idler_pin", "deck", "press_fit", "3 mm dowel pressed 6 mm deep into the idler boss of the servo box, carries the right arm plate",
+                 interference_mm=0.06),
+            join("bit", "bell", "press_fit", "Bit bored 1.45 mm and pressed 4 mm over the motor's 1.5 mm shaft with retaining compound",
+                 interference_mm=0.05)]
+    out += [join("head", f"arm_{s}", "screw", "Flange sits in a shallow seat milled in the plate, two M2 screws clamp it there", mechanical_key=True) for _, s in SIDES]
     for i in range(len(P.TIES)):
-        out.append({"a": f"tie_{i}", "b": "arm_l", "method": "snap", "reason": "Stretch tie wrapped round the plate, holds the phase leads"})
+        out.append(join(f"tie_{i}", "arm_l", "snap", "Stretch tie wrapped round the plate, holds the phase leads"))
     for _, s in SIDES:
-        out += [{"a": f"fork_{s}{n}", "b": "tub", "method": "screw", "mechanical_key": True,
-                 "reason": "Tab keyed in the boss slot by its roof and rear end, one M2 bolt clamps the slot"} for n in range(len(P.FORK_X))]
-        out.append({"a": f"wheel_{s}", "b": f"gearmotor_{s}", "method": "press_fit", "interference_mm": 0.1,
-                    "reason": "Wheel hub pressed on the gearmotor's 3 mm D-shaft, drives the robot"})
-        out.append({"a": f"gearmotor_{s}", "b": "tub", "method": "snap",
-                    "reason": "Gearmotor sits in saddle ribs of the tub and is held down by ribs under the deck"})
+        out += [join(f"fork_{s}{n}", "tub", "screw", "Tab keyed in the boss slot by its roof and rear end, one M2 bolt clamps the slot",
+                     mechanical_key=True) for n in range(len(P.FORK_X))]
+        out.append(join(f"wheel_{s}", f"gearmotor_{s}", "press_fit", "Wheel hub pressed on the gearmotor's 3 mm D-shaft, drives the robot",
+                        interference_mm=0.1))
+        out.append(join(f"gearmotor_{s}", "tub", "snap", "Gearmotor sits in saddle ribs of the tub and is held down by ribs under the deck"))
     return out
 
 
@@ -132,15 +128,13 @@ WIRES = [("w_bat_sw", "battery.xt30", "switch.in", 20, "power"), ("w_sw_rx", "sw
          ("w_sw_esc", "switch.out", "weapon_esc.bat", 20, "power"), ("w_rx_ml", "rx_esc.m2", "gearmotor_l.terminals", 24, "motor"),
          ("w_rx_mr", "rx_esc.m1", "gearmotor_r.terminals", 24, "motor"), ("w_rx_servo", "rx_esc.wpn", "servo.signal", 26, "signal"),
          ("w_rx_esc", "rx_esc.wpn", "weapon_esc.rx", 26, "signal"), ("w_esc_motor", "weapon_esc.motor", "motor.phases", 22, "motor")]
-SLACK = 10
 
 
 def wires():
-    out = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": SLACK} for i, a, b, g, k in WIRES]
-    out[-1].update(via=[[round(float(v), 2) for v in p] for p in weapon.lead_path()],
-                   rotor_ok="The 1404's leads leave its fixed base 1 mm above the bell; a groove in the motor plate holds them up",
-                   external=True, exposed_reason="Phase leads run up the inside of the left arm plate under two ties, as on the real robot")
-    return out
+    leads = {"via": weapon.lead_path(),
+             "rotor_ok": "The 1404's leads leave its fixed base 1 mm above the bell; a groove in the motor plate holds them up", "external": True,
+             "exposed_reason": "Phase leads run up the inside of the left arm plate under two ties, as on the real robot"}
+    return [wire(*row, **(leads if row[0] == "w_esc_motor" else {})) for row in WIRES]
 
 
 def make_spec():
@@ -154,14 +148,11 @@ def make_spec():
                       "reason": "Wheel pressed on its motor: the pair lifts out through the open-top shaft slot"} for _, s in SIDES],
         "reference": [{"image": PHOTO, "mask": PHOTO.replace(".webp", "_mask.png"), "view": "iso", "approximate": True}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2},
-        "allow_overlap": [{"a": "idler_pin", "b": "deck", "max_depth_mm": 0.15,
-                           "reason": "3 mm dowel pressed into a 2.94 mm bore, 0.03 mm of interference per side"}],
+        "allow_overlap": [overlapper()("idler_pin", "deck", 0.15, "3 mm dowel pressed into a 2.94 mm bore, 0.03 mm of interference per side")],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     }
 
 
 def main():
-    path = Path(__file__).resolve().parents[2] / "spec.json"
-    path.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print("wrote", path)
+    write_spec(Path(__file__).resolve().parents[2], make_spec(), end="\n")
