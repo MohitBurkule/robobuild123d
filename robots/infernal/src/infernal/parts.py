@@ -97,7 +97,7 @@ def hull(t=0.0):
 
 def blunt_top():
     """Cuts that turn the knife edges on top of the sloped front wall and the bevelled flanks into narrow flats."""
-    cut = box(-P.FP_SCREW[0] - P.BOSS / 2, P.FP_SCREW[0] + P.BOSS / 2, P.TIP_Y - P.BOSS, P.TIP_Y, P.DECK_Z0 - P.TIP * P.TAN, P.TALL)
+    cut = box(-P.CORNER[0] + P.BOSS, P.CORNER[0] - P.BOSS, P.TIP_Y - P.BOSS, P.TIP_Y, P.DECK_Z0 - P.TIP * P.TAN, P.TALL)
     run = bd.Vector(P.NOSE_X - P.SIDE_X, P.NOSE_Y - P.SIDE_Y, 0)            # along the right flank, front to the right of it
     fall = P.BEVEL_DROP / P.BEVEL_IN
     knife = P.BEVEL_IN + P.WALL * math.hypot(1, fall) / fall
@@ -128,7 +128,7 @@ def front_block():
 def posts():
     """Two posts for the servo ears and the seat of the idler bracket."""
     z0 = P.FLOOR_Z - P.FUSE
-    p = box(P.POST_X0, P.POST_X1, *P.FRONT_POST, z0, P.POST_Z) + box(P.POST_X0, P.POST_X1, *P.REAR_POST, z0, P.POST_Z)
+    p = box(P.POST_X0, P.POST_X1, *P.FRONT_POST, z0, P.POST_Z[0]) + box(P.POST_X0, P.POST_X1, *P.REAR_POST, z0, P.POST_Z[1])
     return p + box(P.POST_X1 - P.FUSE, P.ARM_X0 - P.FIT, P.REAR_Y + P.FUSE, P.REAR_POST[1], z0, P.REAR_Z)
 
 
@@ -269,7 +269,7 @@ def fin(side):
     face -= bd.Pos(*up(P.FIN_SLOT)) * stadium(P.SLOT_L, P.SLOT_W)
     if side < 0:
         y, z = P.PIVOT
-        face -= bd.Pos(y, z) * bd.Circle(P.HUB_WINDOW_R) + bd.Pos(y + P.HUB_WINDOW_R - P.TALL / 2, z) * bd.Rectangle(P.TALL, P.TALL)
+        face -= bd.Pos(y, z) * bd.Circle(P.HUB_WINDOW_R) + bd.Pos(y + P.HUB_WINDOW_R - P.TALL / 2, z + P.BOSS - P.TALL / 2) * bd.Rectangle(P.TALL, P.TALL)
     else:
         face -= bd.Pos(*P.PIVOT) * bd.Circle(P.CLEAR_D / 2)
     return side_plate(face, *((P.FIN_X0, P.FIN_X1) if side > 0 else (-P.FIN_X1, -P.FIN_X0)))

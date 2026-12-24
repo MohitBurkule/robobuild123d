@@ -175,15 +175,16 @@ connect("pad", "deck", "interlock", "squeezed under the screwed top plate")
 connect("esc", "tub", "glue", "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond")
 
 
-def wire(wid, a, b, kind, awg, via=(), slack=8.0):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **({"via": [r4(v) for v in via]} if via else {})})
+def wire(wid, a, b, kind, awg, via=(), slack=8.0, **kw):
+    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **({"via": [r4(v) for v in via]} if via else {}), **kw})
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
 wire("w_sw_esc", "switch.out", "esc.bat", "power", 22)
 wire("w_esc_mr", "esc.m2", "motor_r.terminals", "motor", 26)
 wire("w_esc_ml", "esc.m1", "motor_l.terminals", "motor", 26)
-wire("w_esc_servo", "esc.wpn", "servo.signal", "signal", 26)
+wire("w_esc_servo", "esc.wpn", "servo.signal", "signal", 26, external=True,
+     exposed_reason="copy of the real robot: aws69 shows the orange servo lead lying open in the window of the top plate, in front of the servo")
 
 VIEWS = {"infernal.aws71": "front_right_iso"}      # aws69 is left out, REFERENCE.json says why
 spec = {

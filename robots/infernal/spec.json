@@ -1728,7 +1728,9 @@
    "to": "servo.signal",
    "kind": "signal",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "copy of the real robot: aws69 shows the orange servo lead lying open in the window of the top plate, in front of the servo"
   }
  ],
  "connections": [

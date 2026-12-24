@@ -128,7 +128,7 @@ SERVO_Y, SERVO_Z = PIVOT[0] + SERVO_OUT, PIVOT[1]
 SERVO_Y0, SERVO_Y1 = SERVO_Y - SERVO_CASE / 2, SERVO_Y + SERVO_CASE / 2
 EAR_FACE, POST_X0 = -EAR_X - EAR_T / 2, -EAR_X + EAR_T / 2 + 0.05
 POST_X1 = POST_X0 + 6.8
-POST_Z = SERVO_Z + SERVO_W / 2 - 0.6
+POST_Z = SERVO_Z + SERVO_W / 2 - 0.6, SERVO_Z + BOSS / 2        # front (hides the servo lead), rear
 FRONT_POST = (SERVO_Y1 + FIT, SERVO_Y1 + FIT + 5.0)
 REAR_POST = (REAR_Y + 1.2, SERVO_Y0 - FIT)
 FIN_X0 = 17.2                                           # inner face of both fins
@@ -148,8 +148,7 @@ FOOT_SCREWS = (FOOT_X0 + 3.3, ARM_X0 - 3.5)
 IDLER_R = 3.6
 
 # --- cross beam
-BEAM = ((-5.0, -3.4), (4.2, -3.4), (6.4, -0.6), (1.8, 3.4), (-5.0, 3.4))    # PHOTO: section round the beam screw
-BEAM_SKIN = 1.5
+BEAM = ((-3.4, -2.6), (2.8, -2.6), (4.6, -0.4), (1.4, 2.6), (-3.4, 2.6))    # PHOTO: section round the beam screw
 
 # --- bay
 BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
@@ -169,7 +168,7 @@ SW_SLOT_R = 1.0
 PAD_X, PAD_Y = 14.0, 10.0
 
 # --- sticker, tread
-STICKER = False         # off: the verifier has no way yet to stick a decal on a front plate (see NOTES.md)
+STICKER = False         # off: the verifier has no way yet to stick a decal on a front plate (see DESCRIPTION.md)
 PATCH_T, EYE_T, EYE_FIL = 0.12, 0.08, 0.12
 TEETH, TOOTH_GAP, TOOTH_D = 24, 0.7, 0.7                # PHOTO: fine ribbed tread
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
