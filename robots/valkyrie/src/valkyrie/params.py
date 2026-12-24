@@ -106,10 +106,10 @@ EAR_X0 = 41.7
 EAR_SCREWS_Z = (2.6, -2.2)   # above the low front wall, so their insert bores open into the tunnel
 
 # ---- bays
-BAT = dict(size=Pack.of(BATTERY).size, at=(12.0, -40.15))  # lead runs forward from the middle of the long side
+BAT = dict(size=Pack.of(BATTERY).size, at=(12.2, -40.15))  # lead runs forward from the middle of the long side
 RX = dict(size=RADIO_PACK.size, at=(-5.6, -14.5))          # lies beside the battery lead
 WESC = dict(size=Pack.of(ESC).size, at=(26.8, -0.3))
-SWITCH_AT = (0.0, 6.5)       # clear of the battery lead
+SWITCH_AT = (0.0, 6.3)
 PAD_X = (21.0, 31.0)                                       # block between battery and lid
 SWITCH_SEAT_Z = -6.6
 MOUNT_X0, MOUNT_X1 = 23.0, 37.0        # white motor mount blocks, 14 x 14 in the photos
@@ -129,7 +129,7 @@ POST_R = 3.3               # insert boss radius
 ESC_LOC_SHARE = 0.54       # how much of each long side of the weapon ESC has a wall
 LEAD_HALF = 3.5            # gap for the battery lead in the bay wall
 SWITCH_HALF_L = 10.5
-SWITCH_PAD_Y1 = 9.5
+SWITCH_PAD_Y1 = 9.3
 EAR_BORE = 12.0
 ROOF_X1 = 43.9             # front part of the tunnel roof, 3 mm short of the cheek block
 SWITCH_EAR_T = 0.5         # the switch's mounting ears
