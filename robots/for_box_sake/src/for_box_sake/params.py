@@ -1,15 +1,16 @@
 """For Box Sake numbers: X robot left (image right is -X), Y forward, Z up, floor Z = 0. Units mm and degrees.
 
 PHOTO: solved from the one wiki photo (aws71) with a pinhole camera, see SOLVE.md. CAT: catalogue.
-Everything else is a relation or a print / fit rule.
+Everything else is a relation or a print / fit rule. Swap a bought part by its catalogue id: the floor, the shell and the
+spec follow (robot/cad/chassis).
 """
 import math
 
-from robot.cad.parts_lib import catalog_size as size
-
+from robot.cad.chassis import Gearmotor, Pack
 
 MOTOR_ID, BATTERY_ID, ESC_ID = "n10_2200rpm_6v", "lipo_2s_180", "malenki_nano"
 SWITCH_ID, INSERT_ID = "switch_bbb_ant_rvrn2", "heatset_m2"
+MOT, PACK, BOARD = Gearmotor.of(MOTOR_ID), Pack.of(BATTERY_ID), Pack.of(ESC_ID)
 CLEAR, INNER, FOAM, RIM, STEEL_C = "#b4b8bb", "#8f9499", "#26282b", "#3a3d42", "#c9ccd0"
 
 # ---------------------------------------------------------------------------------------- print and fit rules
@@ -21,7 +22,6 @@ SNUG, LIFT = 0.35, 0.55         # room beside and below a square bought part
 RUN = 0.8                       # moving next to fixed
 BLEND, ROOT_R = 1.2, 1.05       # inside corners along Z, all the other inside corners
 APART = 2.5                     # features closer than this would leave no room for their two fillets
-KEY_DIGITS = 3                  # position match of edges, 1 um
 
 # ---------------------------------------------------------------------------------------- outline (PHOTO)
 BODY_HW = 35.8                  # flat top between the wheels
@@ -42,13 +42,12 @@ AXLES = (AXLE_FY, AXLE_RY)
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
 TYRE_EDGE = 2.0
 HUB_R, RIM_T, HUB_BOSS_R, WEB_T = 6.4, 1.3, 3.2, 2.0
-SHAFT_R, FLAT_Z = 1.5, 1.0                                      # CAT: 3 mm D shaft
-MOTOR_FACE, MOTOR_BACK, SHAFT_L = 10.6, -10.6, 9.0              # CAT
-MOTOR_W, MOTOR_H, GEARBOX_L = 12.0, 10.0, 9.1                   # CAT, lying flat
+SHAFT_R, FLAT_Z = MOT.shaft_r, MOT.flat
+MOTOR_W, MOTOR_H = MOT.width, MOT.height                        # lying flat
 SHAFT_ROOM = 2.3                                                # slot half width round the shaft and its collar
-MOTOR_X = BODY_HW - SKIN - 2 * SNUG - FIT - MOTOR_FACE              # square gearbox edges stay clear of the rounded wall roots
-CRADLE_X0 = MOTOR_X + MOTOR_FACE - GEARBOX_L - LIFT             # the pocket round the gearbox ends here, then the saddle under the can
-SADDLE_X = CRADLE_X0 - RIB
+MOTOR_X = BODY_HW - SKIN - 2 * SNUG - FIT - MOT.face              # square gearbox edges stay clear of the rounded wall roots
+SADDLE_L = 10.8                                                 # length of the cradle, from the wall inward: gearbox and end of the can
+SADDLE_X = MOTOR_X + MOT.face - SADDLE_L
 MOTOR_TOP = AXLE_Z + MOTOR_H / 2
 TAB_Y1 = AXLE_FY - WHEEL_R - RUN                                # side blocks fill the space between the tyres
 TAB_Y0 = AXLE_RY + WHEEL_R + RUN
@@ -60,6 +59,7 @@ DECK_Z = BELLY_Z + DECK_T
 FLOOR_Y1 = CREASE_Y + (TOP_Z - (SKIN + FIT) * SLOPE_LEN - BELLY_Z - TIP_T) / SLOPE     # blunt front edge of the floor
 CEIL_Z = MOTOR_TOP + FIT                                        # the thick top itself holds the gearboxes down
 TOP_EXTRA = TOP_Z - SKIN - CEIL_Z
+TOP_INSET = (TAB_R + SKIN) / 2                                  # the lid plate ends inside the skin: clear of its rounded edge and of the inner wall faces
 ROW_Y = (AXLE_FY + AXLE_RY) / 2                                 # battery and board sit between the motor rows
 ROW_HW = (AXLE_FY - AXLE_RY) / 2 - MOTOR_W / 2 - SNUG - RIB      # faces of the cradle ribs: the pack fits exactly between them
 
@@ -84,14 +84,17 @@ RIM_R = 0.4                     # broken edge round each hole
 FRONT_HEAD_Z = FRONT_BOSS_Z + SEAT_T                            # top of the countersunk head
 
 # ---------------------------------------------------------------------------------------- electronics
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
+BAT_L, BAT_W, BAT_H = PACK.size
+ESC_L, ESC_W, ESC_H = BOARD.size
 LANE = DOME_X - BOSS_R - SNUG                                   # half width free between the bosses
 BAT_X, BAT_Y, BAT_Z = -(LANE - BAT_L / 2), ROW_Y, DECK_Z + LIFT + BAT_H / 2
 ESC_X, ESC_Y, ESC_Z = LANE - ESC_L / 2, ROW_Y, DECK_Z + LIFT + ESC_H / 2
+PACK_STOP, MOTOR_STOP = BAT_L / 8, MOTOR_W / 6                   # half width of the stop behind the pack and behind a motor's can
+STOPS_X = (APART - SADDLE_X, SADDLE_X - APART)                  # the pack's and the board's cheeks end here, clear of the motor cradles
+BOARD_X0 = ESC_X - ESC_L / 4
 BAT_PAD, ESC_PAD = (16.0, 10.0), (9.0, 8.0)
 SW_FLANGE_L, SW_FLANGE_W, SW_FLANGE_T, SW_FLANGE_Z = 20.0, 5.8, 0.5, 1.75   # CAT
-SW_HOLE, SW_LEVER = 7.5, 5.45                                   # CAT
+SW_HOLE, SW_LEVER, SW_BACK, SW_PINS = 7.5, 5.45, 5.75, 3.5      # CAT, the last two: end and half length of the row of pins
 SW_MARGIN, SW_SCREW_L = 1.2, 4.0
 SW_X, SW_Y = 0.0, ROW_Y + BAT_W / 2 + SNUG + SW_MARGIN + SW_FLANGE_L / 2
 SW_SEAT = BELLY_Z + 0.5 + SW_LEVER - SW_FLANGE_Z - SW_FLANGE_T  # lever tip stays 0.5 mm inside the belly

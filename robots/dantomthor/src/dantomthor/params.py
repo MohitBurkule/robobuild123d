@@ -7,7 +7,7 @@ the 150 mm square. CAT numbers are read from robot/catalog.py. Everything else i
 """
 import math
 
-from robot.catalog import find
+from robot.cad.chassis import Gearmotor, Pack
 from robot.cad.parts_lib import catalog_size as size
 
 SCALE = 1.43
@@ -75,28 +75,21 @@ SEAM_END_Y = HIP[1] + (SEAM_Z - BED_Z) / SEAM_DROP
 # ------------------------------------------------------------------------------------------------ drive
 WHEEL_D, WHEEL_W = 22.0, 6.5
 AXLE_Y, AXLE_Z = -5.0, WHEEL_D / 2
-MOTOR = find(MOTOR_ID)
-SHAFT = MOTOR.shaft
-MOTOR_LEN, MOTOR_W, MOTOR_H = size(MOTOR_ID)
-GEARBOX_W, GEARBOX_H = 12.0, 10.0        # CAT; lies on its wide side
-FACE = 12.25                             # CAT: gearbox front face, motor frame
-FACE_SCREW = 4.5                         # CAT: M1.6 face holes either side of the shaft
-COLLAR_R, COLLAR_L = 2.0, 0.75            # CAT: round step on the gearbox face
+MOTOR = Gearmotor.of(MOTOR_ID)           # lies on its wide side
+FACE_SCREW = max(y for y, _ in MOTOR.mounts)    # M1.6 face holes either side of the shaft
 BULK_T = 1.8                             # wall the gearbox is screwed to
 BULK_X = 34.1                            # its inner face
-MOTOR_X = BULK_X - FACE
-MOTOR_BACK = MOTOR_X + MOTOR.ports["terminals"][0]
-MOTOR_ROOM = GEARBOX_W / 2 + 2 * POCKET   # half width kept free over each motor, so it lifts straight out
+MOTOR_X = BULK_X - MOTOR.face
+MOTOR_ROOM = MOTOR.width / 2 + 2 * POCKET   # half width kept free over each motor, so it lifts straight out
 BULK_HW = FACE_SCREW + 3.2               # half width of that wall
 BULK_TOP = AXLE_Z + 3.2
-SHAFT_TIP = MOTOR_X + SHAFT["at"][0] + SHAFT["len"]
 WHEEL_IN = BULK_X + BULK_T + RUN
 WHEEL_X = WHEEL_IN + WHEEL_W / 2
 WHEEL_OUT = WHEEL_IN + WHEEL_W
 WHEEL_ROOM = 1.3
 TYRE_T, RIB_N, RIB_H = 2.0, 36, 0.4
 HUB_R, RIM_T, BOSS_R, SPOKES, SPOKE_W = WHEEL_D / 2 - TYRE_T, 1.6, 3.4, 3, 2.6
-SHAFT_R, FLAT_Z, BORE_FIT = SHAFT["dia"] / 2, 1.0, -0.02
+BORE_FIT = -0.02
 FACE_SCREW_L = 4.0
 
 # ------------------------------------------------------------------------------------------------ hammer drive: servo under the pivot, one gear pair
@@ -132,11 +125,12 @@ BLADE_T, BLADE_FIT = 1.6, 0.1
 BLADE_U = (BLADE_U0 + BLADE_U1) / 2
 
 # ------------------------------------------------------------------------------------------------ electronics
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
+BATTERY, ESC = Pack.of(BATTERY_ID), Pack.of(ESC_ID, -90)    # the ESC lies under the right tower, turned a quarter
+BAT_L, BAT_W, BAT_H = BATTERY.size
 BAT_X, BAT_Y = 0.0, 19.7
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
-ESC_X, ESC_Y = 19.2, -26.0                # under the right tower, turned a quarter
+ESC_W, ESC_L, ESC_H = ESC.size           # across and along the robot
+ESC_X, ESC_Y = 19.2, -26.0
 ESC_Z = DECK_Z + LIFT + ESC_H / 2
 RIB, RIB_UP = 1.4, 3.5                   # walls round battery and ESC
 SW_L, SW_W, _ = size(SWITCH_ID)
@@ -170,7 +164,7 @@ SEAM = 0.3                               # drawn gap between two colours of one 
 # ------------------------------------------------------------------------------------------------ blunt edges and slot lining
 TOE_T = 1.3                              # height of the shell's and scoop's lower edges
 SCOOP_FLAT = 1.0                         # taken off the scoop's sharp upper edge
-LINER_Z = AXLE_Z + GEARBOX_H / 2 + RUN   # walls beside the arm slot end just over the motors
+LINER_Z = AXLE_Z + MOTOR.height / 2 + RUN   # walls beside the arm slot end just over the motors
 LINER_Y = PIVOT_Y - GEAR_R - RUN - GAP   # front edge of the floor under the resting arm
 SKIRT_HY = WHEEL_D / 2 + WHEEL_ROOM
 

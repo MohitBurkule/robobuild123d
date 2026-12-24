@@ -11,6 +11,14 @@ from __future__ import annotations
 
 import math
 
+from robot.cad.chassis import Gearmotor, Pack
+
+# --- bought parts by catalogue id; swap one here and the tub, the lid and the spec follow (robot/cad/chassis)
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "lipo_2s_450"
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
+
 # --- body outside
 HALF_W = 42.0                      # over the side plates
 PLATE_T = 1.2
@@ -41,11 +49,9 @@ WELL_X = 30.2                      # outer face of the wall between motor and wh
 WELL_WALL = 1.2
 WELL_Y = WHEEL_Y + WHEEL_R + 1.5   # front wall of the wheel well
 WHEEL_X = WELL_X + WHEEL_GAP + TYRE_HALF
-MOTOR_FRONT = 10.55                # N10 gearbox face from the motor origin
-MOTOR_BACK = 10.55
-MOTOR_X = WELL_X - WELL_WALL - 0.1 - MOTOR_FRONT
-MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0
-SHAFT_SLOT_R = 2.0
+MOT = Gearmotor.of(MOTOR, lying=False)      # stands on its narrow side
+SLIP = 0.1                         # play in front of, behind and under the motor
+MOTOR_X = WELL_X - WELL_WALL - SLIP - MOT.face
 
 # --- weapon
 AXLE_Y, AXLE_Z = -17.6, 35.7
@@ -123,11 +129,12 @@ EYE_R = 4.6
 EYE_X = 25.3
 
 # --- inside
-BAT = (36.0, 20.0, 13.0)           # lipo_2s_450, long side along y
+BAT_PACK = Pack.of(BATTERY, yaw=90)         # long side along y
+BAT = tuple(BAT_PACK.size[k] for k in (1, 0, 2))
 BAT_AT = (TUB_HALF_W - 0.2 - BAT[1] / 2, -23.5, Z_FLOOR + BAT[2] / 2 + 0.2)
-RX = (23.0, 16.0, 5.0)             # Malenki on edge against the left wall
+RX = Pack.of(RECEIVER).size        # on edge against the left wall
 RX_AT = (-(TUB_HALF_W - WALL - 0.8 - RX[2] / 2), -25.8, Z_FLOOR + RX[1] / 2 + 0.05)
-ESC = (22.0, 11.0, 4.0)            # weapon ESC on edge between the receiver and the motor tower
+ESC = Pack.of(WEAPON_ESC).size     # on edge between the receiver and the motor tower
 ESC_AT = (-28.4, -24.0, Z_FLOOR + ESC[1] / 2 + 0.05)
 SWITCH_AT = (-28.0, -29.5, Z_TOP - 0.2 - 2.25)
 SWITCH_EAR = 7.5
