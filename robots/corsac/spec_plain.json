@@ -3,6 +3,10 @@
  "profile": "aws2025",
  "robot_type": "lifter",
  "locomotion": "roller",
+ "proven_design": {
+  "robot": "Corsac",
+  "source": "AWS wiki photos aws72, aws74, aws76"
+ },
  "reference_copy": {
   "robot": "Corsac",
   "source": "AWS wiki photos aws72, aws74, aws76"
@@ -116,12 +120,12 @@
    },
    "at": [
     0.0,
-    22.1973,
-    12.5136
+    -0.8903,
+    -0.5785
    ],
    "rot": [
-    -15.1915,
-    -0.0,
+    -3.1437,
+    0.0,
     0.0
    ],
    "color": "#1b1c20",
@@ -163,11 +167,11 @@
    },
    "at": [
     0.0,
-    0.0,
-    23.625
+    27.1728,
+    37.6084
    ],
    "rot": [
-    -30.8,
+    -42.6,
     0.0,
     0.0
    ],
@@ -208,7 +212,7 @@
   {
    "id": "side_rod",
    "kind": "other",
-   "material": "brass",
+   "material": "steel",
    "process": "cots",
    "shape": {
     "type": "model",
@@ -218,18 +222,18 @@
     }
    },
    "at": [
-    0.0,
-    0.0,
-    0.0
+    18.0828,
+    -6.4769,
+    31.7657
    ],
    "rot": [
-    0.0,
-    0.0,
-    0.0
+    93.3786,
+    -55.0014,
+    90.0
    ],
    "color": "#c9a24b",
-   "label": "brass rod out of the right leg: keeps the robot from resting on its side",
-   "stock": "1.5 mm brass rod",
+   "label": "copper-coated steel filler rod out of the right leg: keeps the robot from resting on its side",
+   "stock": "1.5 mm steel rod",
    "retained": "press_fit",
    "parent": "arm",
    "rotates_with": "arm"
@@ -258,6 +262,7 @@
    ],
    "color": "#f2efe4",
    "label": "white block that clamps the gearbox down",
+   "retained": "adhesive",
    "print_orientation": "+z"
   },
   {
@@ -367,6 +372,7 @@
    ],
    "color": "#f2efe4",
    "label": "white block that clamps the gearbox down",
+   "retained": "adhesive",
    "print_orientation": "+z"
   },
   {
@@ -457,7 +463,7 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    -0.35,
+    0.0,
     -5.6022,
     14.809
    ],
@@ -490,9 +496,9 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    14.6,
-    20.014,
-    8.2315
+    13.4,
+    21.2866,
+    7.9657
    ],
    "rot": [
     -11.8,
@@ -508,8 +514,8 @@
    "catalog": "switch_slide_12x4",
    "at": [
     0.0,
-    34.2309,
-    6.8449
+    34.6225,
+    6.7632
    ],
    "rot": [
     168.2,
@@ -537,25 +543,8 @@
    "catalog": "heatset_m2",
    "at": [
     38.6,
-    18.8346,
-    18.2341
-   ],
-   "rot": [
-    168.2,
-    -0.0,
-    0.0
-   ],
-   "label": "M2 heat-set insert in tub",
-   "retained": "press_fit"
-  },
-  {
-   "id": "insert_lid_r1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    32.0,
-    35.3905,
-    16.3078
+    19.1413,
+    19.7024
    ],
    "rot": [
     168.2,
@@ -588,8 +577,8 @@
    "catalog": "heatset_m2",
    "at": [
     46.9,
-    16.6597,
-    9.8773
+    16.043,
+    10.0061
    ],
    "rot": [
     -90.0,
@@ -605,16 +594,18 @@
    "catalog": "heatset_m2",
    "at": [
     19.215,
-    30.404,
-    26.7492
+    29.6917,
+    29.1788
    ],
    "rot": [
-    134.0085,
+    137.4,
     -0.0,
     0.0
    ],
    "label": "M2 heat-set insert in arm",
-   "retained": "press_fit"
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "insert_face_r1",
@@ -622,16 +613,18 @@
    "catalog": "heatset_m2",
    "at": [
     19.32,
-    34.3434,
-    22.6711
+    33.8654,
+    25.3409
    ],
    "rot": [
-    134.0085,
+    137.4,
     -0.0,
     0.0
    ],
    "label": "M2 heat-set insert in arm",
-   "retained": "press_fit"
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "insert_lid_l0",
@@ -639,25 +632,8 @@
    "catalog": "heatset_m2",
    "at": [
     -38.6,
-    18.8346,
-    18.2341
-   ],
-   "rot": [
-    168.2,
-    -0.0,
-    0.0
-   ],
-   "label": "M2 heat-set insert in tub",
-   "retained": "press_fit"
-  },
-  {
-   "id": "insert_lid_l1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -32.0,
-    35.3905,
-    16.3078
+    19.1413,
+    19.7024
    ],
    "rot": [
     168.2,
@@ -690,8 +666,8 @@
    "catalog": "heatset_m2",
    "at": [
     -46.9,
-    16.6597,
-    9.8773
+    16.043,
+    10.0061
    ],
    "rot": [
     90.0,
@@ -707,16 +683,18 @@
    "catalog": "heatset_m2",
    "at": [
     -19.215,
-    30.404,
-    26.7492
+    29.6917,
+    29.1788
    ],
    "rot": [
-    134.0085,
+    137.4,
     -0.0,
     0.0
    ],
    "label": "M2 heat-set insert in arm",
-   "retained": "press_fit"
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "insert_face_l1",
@@ -724,16 +702,18 @@
    "catalog": "heatset_m2",
    "at": [
     -19.32,
-    34.3434,
-    22.6711
+    33.8654,
+    25.3409
    ],
    "rot": [
-    134.0085,
+    137.4,
     -0.0,
     0.0
    ],
    "label": "M2 heat-set insert in arm",
-   "retained": "press_fit"
+   "retained": "press_fit",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "insert_tail",
@@ -756,7 +736,7 @@
  "fasteners": [
   {
    "id": "bolt_lid_r0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     38.6,
@@ -769,44 +749,9 @@
     -0.9789
    ],
    "through": [
-    "lid",
-    "cap_r"
-   ],
-   "threads_into": "insert_lid_r0",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.0
-   }
-  },
-  {
-   "id": "bolt_lid_r1",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    32.0,
-    36.004,
-    19.2444
-   ],
-   "dir": [
-    0.0,
-    -0.2045,
-    -0.9789
-   ],
-   "through": [
     "lid"
    ],
-   "threads_into": "insert_lid_r1",
+   "threads_into": "insert_lid_r0",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -863,8 +808,8 @@
    "material": "steel",
    "at": [
     50.4,
-    16.6597,
-    9.8773
+    16.043,
+    10.0061
    ],
    "dir": [
     -1.0,
@@ -897,13 +842,13 @@
    "material": "steel",
    "at": [
     19.215,
-    33.6406,
-    29.8756
+    33.5799,
+    30.0685
    ],
    "dir": [
     0.0,
-    -0.7192,
-    -0.6948
+    -0.7162,
+    -0.6979
    ],
    "through": [
     "face"
@@ -931,13 +876,13 @@
    "material": "steel",
    "at": [
     19.32,
-    37.5799,
-    25.7975
+    37.5368,
+    26.0075
    ],
    "dir": [
     0.0,
-    -0.7192,
-    -0.6948
+    -0.7162,
+    -0.6979
    ],
    "through": [
     "face"
@@ -961,7 +906,7 @@
   },
   {
    "id": "bolt_lid_l0",
-   "designation": "M2x6",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     -38.6,
@@ -974,44 +919,9 @@
     -0.9789
    ],
    "through": [
-    "lid",
-    "cap_l"
-   ],
-   "threads_into": "insert_lid_l0",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.0
-   }
-  },
-  {
-   "id": "bolt_lid_l1",
-   "designation": "M2x5",
-   "material": "steel",
-   "at": [
-    -32.0,
-    36.004,
-    19.2444
-   ],
-   "dir": [
-    0.0,
-    -0.2045,
-    -0.9789
-   ],
-   "through": [
     "lid"
    ],
-   "threads_into": "insert_lid_l1",
+   "threads_into": "insert_lid_l0",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1068,8 +978,8 @@
    "material": "steel",
    "at": [
     -50.4,
-    16.6597,
-    9.8773
+    16.043,
+    10.0061
    ],
    "dir": [
     1.0,
@@ -1102,13 +1012,13 @@
    "material": "steel",
    "at": [
     -19.215,
-    33.6406,
-    29.8756
+    33.5799,
+    30.0685
    ],
    "dir": [
     0.0,
-    -0.7192,
-    -0.6948
+    -0.7162,
+    -0.6979
    ],
    "through": [
     "face"
@@ -1136,13 +1046,13 @@
    "material": "steel",
    "at": [
     -19.32,
-    37.5799,
-    25.7975
+    37.5368,
+    26.0075
    ],
    "dir": [
     0.0,
-    -0.7192,
-    -0.6948
+    -0.7162,
+    -0.6979
    ],
    "through": [
     "face"
@@ -1254,7 +1164,20 @@
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearmotor drops between divider, bracket and rear rib; the screwed white cap closes the top",
+   "reason": "gearmotor drops between divider, bracket, rear rib and back stop; the white block under the lid closes the top",
+   "mechanical_key": true
+  },
+  {
+   "a": "cap_r",
+   "b": "motor_r",
+   "method": "glue",
+   "reason": "white block bonded on the gearbox with silicone"
+  },
+  {
+   "a": "cap_r",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "its flange is trapped between the divider wall and the screwed lid",
    "mechanical_key": true
   },
   {
@@ -1269,18 +1192,24 @@
    "a": "motor_l",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearmotor drops between divider, bracket and rear rib; the screwed white cap closes the top",
+   "reason": "gearmotor drops between divider, bracket, rear rib and back stop; the white block under the lid closes the top",
+   "mechanical_key": true
+  },
+  {
+   "a": "cap_l",
+   "b": "motor_l",
+   "method": "glue",
+   "reason": "white block bonded on the gearbox with silicone"
+  },
+  {
+   "a": "cap_l",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "its flange is trapped between the divider wall and the screwed lid",
    "mechanical_key": true
   },
   {
    "a": "insert_lid_r0",
-   "b": "tub",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "insert_lid_r1",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
@@ -1316,13 +1245,6 @@
   },
   {
    "a": "insert_lid_l0",
-   "b": "tub",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "insert_lid_l1",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
@@ -1441,12 +1363,6 @@
    "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
   },
   {
-   "a": "insert_lid_r1",
-   "b": "tub",
-   "max_depth_mm": 0.15,
-   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
-  },
-  {
    "a": "insert_guard_r0",
    "b": "tub",
    "max_depth_mm": 0.15,
@@ -1472,12 +1388,6 @@
   },
   {
    "a": "insert_lid_l0",
-   "b": "tub",
-   "max_depth_mm": 0.15,
-   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
-  },
-  {
-   "a": "insert_lid_l1",
    "b": "tub",
    "max_depth_mm": 0.15,
    "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"

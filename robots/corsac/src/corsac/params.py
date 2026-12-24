@@ -33,8 +33,8 @@ LID_REAR_Y = mm(-8.8)                   # PHOTO
 BEAM_X0, BEAM_Y0, BEAM_Y1, BEAM_Z = mm(22.4, -39.4, -33.9, -6.2)    # PHOTO: rear beam
 GUARD_X1 = mm(48.0)                     # PHOTO: outer face
 GUARD_OUTLINE = [mm(*p) for p in ((-37.9, -12.4), (-37.9, -7.0), (-36.7, -5.4), (-8.0, 7.6), (-1.6, 3.2), (-1.6, -9.6))]  # PHOTO: (y, z)
-GUARD_SCREWS = (mm(-37.4, -9.0), mm(-4.4, -5.4))       # PHOTO: (y, z) rear and lower front
-GUARD_OPEN = mm(-4.4, 0.4)              # PHOTO: third hole, no screw in it
+GUARD_SCREWS = (mm(-37.4, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear and lower front
+GUARD_OPEN = mm(-5.0, 0.6)              # PHOTO: third hole, no screw in it
 # --- arm
 ARM_X0, ARM_X1 = mm(15.5, 21.5)         # PHOTO: rail and leg, |x|
 RIDGE = mm(-30.2, 12.1)                 # PHOTO: (y, z) top of the leg
@@ -123,7 +123,7 @@ HINGE_Z = FLOOR_REAR_Z + SERVO_LIFT + SERVO_W / 2 + 0.05
 HUB_R = 4.4
 MOTOR_BACK_Y = WHEEL_Y - MOTOR_Y / 2
 HINGE_Y = MOTOR_BACK_Y - HUB_R - 1.1    # hinge tube clears the motors
-SERVO_FACE = 11.0                       # body between the two motor cans
+SERVO_FACE = SERVO_H / 2                       # body between the two motor cans
 HUB_X = SERVO_FACE + 0.15
 SERVO_X = SERVO_FACE - SERVO_H / 2
 SERVO_Y = HINGE_Y + SERVO_OUT
@@ -152,14 +152,14 @@ def face_pt(x, s, drop=0.0):
 
 
 # ---------------------------------------------------------------------------------------------- screws and bays
-LID_SCREWS = ((38.6, -4.2), (32.0, 12.4))       # first one PHOTO (moved 3 mm off the wheel), second hidden under the face
+LID_SCREWS = ((38.6, -4.2),)                    # PHOTO, moved 3 mm off the wheel
 TAIL_SCREW = (-3.6, HINGE_Y - 11.4)             # behind the servo
 TAIL_Y = TAIL_SCREW[1] - R_BOSS
 TAIL_HALF = 13.4
-TONGUE_HALF = 10.4                              # lid runs back over the servo
+TONGUE_HALF = 13.4                              # lid runs back over the servo
 BAT_X, BAT_Y = -19.5, -1.4
-ESC_X, ESC_Y = 14.6, -1.0
-SW_Y = 13.2
+ESC_X, ESC_Y = 13.4, 0.3
+SW_Y = 13.6
 CAP_X0, CAP_X1 = MOTOR_X + MOTOR_FACE - GEAR_L + 0.2, MOTOR_X + MOTOR_FACE       # white motor cap over the gearbox
 CAP_REAR_Y = mm(-18.6)                          # PHOTO
 CAP_Z = DECK_Z + 1.0                            # PHOTO: white block stands just above the lid
@@ -167,7 +167,7 @@ FLANGE_T = 1.5
 FUSE, HOLD, POST_GAP, FENCE_T, FENCE_GAP = 0.5, 0.1, 0.15, 1.2, 0.2
 FIL, BORE_FIL, LOAD_R = 1.1, 1.1, 6.5
 SHAFT_CLEAR, SHAFT_FIT, SHAFT_FLAT = 0.85, 0.05, 0.5
-SW_SLOT, SW_RELIEF = (8.0, 2.8), (2.4, 0.4)
+SW_SLOT, SW_RELIEF = (8.0, 4.2), (2.4, 0.4)
 TEETH, TOOTH_GAP, TOOTH_D = 28, 1.1, 0.8        # PHOTO: ribbed tread
 DIVIDE_Y = MOTOR_BACK_Y + MOTOR_Y + GAP         # wall between motors and front bay
 CRADLE_Z = WHEEL_Z + 2.0                        # motor walls end above the axle
@@ -181,10 +181,10 @@ SW_X = 0.0
 RAIL_FOOT_Z = DECK_Z + 1.2                      # rails deepen into a foot that takes the face screws
 PIN_ROOT = ARM_X1 - 1.2
 ROD_IN = 5.0
-TOE_LIFT, TOE_T, TOE_W = 0.0, 0.8, 1.0          # teeth end blunt on the floor
+TOE_LIFT, TOE_T, TOE_W = 0.3, 0.8, 1.0          # teeth end blunt on the floor
 TEETH_ROOT_X = [mm(*p) for p in ((27.0, 17.8), (17.8, 9.9), (9.9, 0.0), (-4.4, -11.1), (-11.1, -18.9), (-18.9, -27.0))]     # PHOTO: every tooth leans to the robot's right
 JAW_BACK, JAW_LIP = 2.0, mm(4.0)
-RIM_T, DISH, WHEEL_HUB_R = 2.0, 2.0, 4.0
+RIM_T, DISH, WHEEL_HUB_R, WHEEL_BOSS = 2.8, 2.0, 4.0, 1.0
 STEP_Y = WHEEL_Y + WHEEL_D / 2 + 0.7            # body steps in here to clear the wheel
 
 
@@ -195,3 +195,18 @@ def swing(p, deg):
     dy, dz = y - HINGE_Y, z - HINGE_Z
     return (x, HINGE_Y + math.cos(a) * dy - math.sin(a) * dz, HINGE_Z + math.sin(a) * dy + math.cos(a) * dz)
 RAMP = 1.3                                      # floor steps down gently: no notch across the tub
+STOP_X = SERVO_H / 2 + GAP                      # rib between the servo and each motor's back
+STOP_T, STOP_Z = 1.3, HINGE_Z - 2.5
+HOLD_X = (-28.0, -12.0)                         # lid ribs over the battery
+HOLD_W = 1.6
+CAP_GAP, FLANGE_IN = 0.3, 2.2
+BAT_Z = FLOOR_FRONT_Z + BAT_H
+POINT_R = 0.7                                   # side teeth end blunt
+WORLD_PARTS = ("arm", "hinge_pin")
+
+
+def unworld(p):
+    """Inverse of `world`."""
+    x, y, z = p
+    dz, c, s = z - WHEEL_D / 2, math.cos(PITCH), math.sin(PITCH)
+    return (x, WHEEL_Y + c * y - s * dz, WHEEL_Z + s * y + c * dz)

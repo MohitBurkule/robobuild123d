@@ -84,12 +84,10 @@ def full_plan(inset, y0):
 
 
 def screw_bosses():
-    """Lid screw columns: at the hips and behind the front wall."""
+    """Lid screw columns at the hips."""
     r, z0, z1 = P.R_BOSS, P.FLOOR_FRONT_Z - P.FUSE, P.LID_Z
-    (hx, hy), (fx, fy) = P.LID_SCREWS
-    hip = box(hx - r, P.HIP_X - P.FUSE, P.DIVIDE_Y + P.FUSE, hy + r, z0, z1)
-    nose = box(fx - r, P.HIP_X, fy - r, P.NOSE_Y - P.FUSE, z0, z1)
-    return both(hip + nose) & slab(full_plan(P.FUSE, P.DIVIDE_Y), z0, z1)
+    ((hx, hy),) = P.LID_SCREWS
+    return both(box(hx - r, P.HIP_X, P.STEP_Y, hy + r, z0, z1)) & slab(full_plan(P.FUSE, P.DIVIDE_Y), z0, z1)
 
 
 def belly():
@@ -102,13 +100,13 @@ def belly():
 def chamber():
     """Front bay for battery, ESC and switch, with its floor and walls."""
     low = belly()
-    shell = slab(full_plan(0, P.DIVIDE_Y), P.BELLY_REAR_Z, P.DECK_Z)
-    shell &= prism([*low[:3], (P.DIVIDE_Y, P.BELLY_REAR_Z), (P.DIVIDE_Y, P.DECK_Z), (P.NOSE_Y, P.DECK_Z)], -BIG, BIG)
+    shell = slab(full_plan(0, P.DIVIDE_Y), P.BELLY_REAR_Z, P.LID_Z)
+    shell &= prism([*low[:3], (P.DIVIDE_Y, P.BELLY_REAR_Z), (P.DIVIDE_Y, P.LID_Z), (P.NOSE_Y, P.LID_Z)], -BIG, BIG)
     t = P.FLOOR_T
     room = slab(full_plan(P.WALL, P.DIVIDE_Y + P.WALL), P.BELLY_REAR_Z, P.LID_Z + 1)
     room &= prism([(BIG, P.FLOOR_FRONT_Z), (low[1][0] + t / 2, P.FLOOR_FRONT_Z), (low[2][0] + t / 2, P.FLOOR_REAR_Z), (-BIG, P.FLOOR_REAR_Z), (-BIG, BIG), (BIG, BIG)], -BIG, BIG)
-    seat = slab(full_plan(P.WALL / 2, P.DIVIDE_Y - 1), P.LID_Z, BIG)
-    return shell - room - seat
+    flange = both(box(P.CAP_X0 - P.CAP_GAP, P.CAP_X1 + P.CAP_GAP, P.DIVIDE_Y - 1, P.DIVIDE_Y + P.WALL + 1, P.LID_Z - P.FLANGE_T, BIG))
+    return shell - room - flange
 
 
 def rear():
@@ -140,9 +138,10 @@ def servo_bay():
     e0, e1 = P.SERVO_Y - P.EAR_L / 2 - g, P.SERVO_Y + P.EAR_L / 2 + g
     z0 = P.BELLY_REAR_Z
     ribs = box(-P.TAIL_HALF, P.TAIL_HALF, P.TAIL_Y, y0, z0, P.TAIL_Z)
+    ribs += both(box(P.STOP_X, P.STOP_X + P.STOP_T, P.WHEEL_Y - P.MOTOR_Y / 4, P.WHEEL_Y + P.MOTOR_Y / 4, z0, P.STOP_Z))        # behind each motor
     for a, b in ((y1, e1 + w),):
         ribs += box(ear0 - w, ear1 + w, a, b, z0, P.EAR_RIB_Z)
-    cut = box(ear0, ear1, e0, e1, P.FLOOR_REAR_Z, BIG) + box(-P.TAIL_HALF - 1, P.TAIL_HALF + 1, y0, y1, P.FLOOR_REAR_Z, BIG)
+    cut = box(ear0, ear1, e0, e1, P.FLOOR_REAR_Z, BIG) + box(-P.STOP_X, P.STOP_X, y0, y1, P.FLOOR_REAR_Z, BIG)
     pads = bd.Part() + [box(-P.TONGUE_HALF, 0, y - 1, y + 1, z0, P.FLOOR_REAR_Z + P.SERVO_LIFT) for y in (P.SERVO_Y - P.SERVO_L / 4, P.SERVO_Y + P.SERVO_L / 4)]
     return ribs, cut, pads
 
@@ -210,7 +209,7 @@ def tub():
     s = P.SHAFT_D / 2 + P.SHAFT_CLEAR
     t -= both(x_rod(P.BRACKET_X0 - 1, P.BRACKET_X1 + 1, AXLE, s) + box(P.BRACKET_X0 - 1, P.BRACKET_X1 + 1, P.WHEEL_Y - s, P.WHEEL_Y + s, P.WHEEL_Z, BIG))
     for x, y in P.LID_SCREWS:
-        t -= both(blind((x, y, hip_seat(x, y)), DOWN))
+        t -= both(blind((x, y, P.LID_Z), DOWN))
     t -= blind((*P.TAIL_SCREW, P.TAIL_Z), DOWN)
     for y, z in P.GUARD_SCREWS:
         t -= both(blind((P.GUARD_X1 - P.GUARD_T, y, z), (-1, 0, 0)))
@@ -219,41 +218,35 @@ def tub():
     return t + tray(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, 3.0, P.FLOOR_FRONT_Z) + pad - window
 
 
-def hip_seat(x, y):
-    """Top of the boss under a lid screw: the hip pair also clamps the motor cap's flange."""
-    return P.LID_Z - (P.FLANGE_T if (x, y) == P.LID_SCREWS[0] else 0.0)
-
-
 # ------------------------------------------------------------------------------------------------ lid and motor caps
 def lid():
     """Black deck: covers the front bay, and its tongue runs back over the servo."""
-    g = P.WALL / 2 + P.GAP / 2
-    p = slab(full_plan(g, P.LID_REAR_Y), P.LID_Z, P.DECK_Z)
+    p = slab(full_plan(P.POST_GAP, P.DIVIDE_Y), P.LID_Z, P.DECK_Z)
+    p -= both(box(P.CAP_X0 - P.CAP_GAP, BIG, -BIG, P.LID_REAR_Y, -BIG, BIG))
     top, t = P.HINGE_Z + P.SERVO_W / 2 + P.HOLD, P.LID_T
     end, foot, h = P.SERVO_Y - P.SERVO_L / 2 - P.GAP, P.TAIL_Z, P.TONGUE_HALF
     drop = P.LID_Z - top                                # the tongue steps down onto the servo at 45 degrees
-    y1 = P.LID_REAR_Y
+    y1 = P.DIVIDE_Y + drop
     over = [(y1 + 1, P.DECK_Z), (y1, P.DECK_Z), (y1 - drop, top + t), (end - t, top + t), (end - t, foot + t), (P.TAIL_Y, foot + t), (P.TAIL_Y, foot),
             (end, foot), (end, top), (y1 - drop, top), (y1, P.LID_Z), (y1 + 1, P.LID_Z)]
     p += prism(over, -h, h)
     p = soften(p, P.FIL, loaded)
-    p -= box(P.EAR_IN - P.GAP, BIG, -BIG, end, -BIG, BIG)       # the servo's rear ear stands here
+    p -= box(P.EAR_IN - P.GAP, BIG, -BIG, end + P.GAP, -BIG, BIG)       # the servo's rear ear stands here
+    roof = P.BAT_Z + P.HOLD
+    for x in P.HOLD_X:          # ribs down onto the battery
+        p += box(x - P.HOLD_W / 2, x + P.HOLD_W / 2, P.BAT_Y - P.BAT_W / 3, P.BAT_Y + P.BAT_W / 3, roof, P.LID_Z + P.FUSE)
     for x, y in P.LID_SCREWS:
         p -= both(rod((x, y, -BIG), UP, P.CLEAR_D / 2, 2 * BIG))
     return p - rod((*P.TAIL_SCREW, -BIG), UP, P.CLEAR_D / 2, 2 * BIG)
 
 
 def cap(side):
-    """White block on the gearbox; its flange lies under the lid and shares the hip screw."""
+    """White block bonded on the gearbox; its flange lies between the divider and the lid, which holds it down."""
     x0, x1 = P.CAP_X0, P.CAP_X1
-    y0, y1 = P.CAP_REAR_Y, P.LID_REAR_Y - P.GAP
-    z0 = P.MOTOR_TOP + P.HOLD
-    (hx, hy), r = P.LID_SCREWS[0], P.R_BOSS
-    z1 = P.LID_Z
-    p = box(x0, x1, y0, y1, z0, P.CAP_Z)
-    p += box(x1 - 2 * r, x1, y1 - 1, hy + r, z1 - P.FLANGE_T, z1) + box(x1 - 2 * r, hx + r, hy - r, hy + r, z1 - P.FLANGE_T, z1)
-    p -= box(-BIG, BIG, P.DIVIDE_Y - P.GAP, BIG, -BIG, z1 - P.FLANGE_T)
-    p -= rod((hx, hy, -BIG), UP, P.CLEAR_D / 2, 2 * BIG)
+    z0, z1 = P.MOTOR_TOP + P.HOLD, P.LID_Z
+    p = box(x0, x1, P.CAP_REAR_Y, P.LID_REAR_Y - P.CAP_GAP, z0, P.CAP_Z)
+    p -= box(-BIG, BIG, P.DIVIDE_Y - P.CAP_GAP, BIG, -BIG, z1 - P.FLANGE_T)
+    p += box(x0, x1, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
     return p if side > 0 else flip(p)
 
 
@@ -297,8 +290,8 @@ def hinge_pin():
 
 
 def side_rod():
-    d = rod_dir()
-    return rod(P.ROD_AT, d, P.ROD_D / 2, bd.Vector(*d).length, back=P.ROD_IN - P.FUSE)
+    """Along its own Z, starting at the inner end."""
+    return bd.Cylinder(P.ROD_D / 2, bd.Vector(*rod_dir()).length + P.ROD_IN - P.FUSE, align=MIN)
 
 
 # ------------------------------------------------------------------------------------------------------------ face
@@ -309,6 +302,9 @@ def face(teeth=True):
     right = [*top, *side, P.FACE_CHIN]
     outline = right + [(-x, y) for x, y in reversed(right)]
     p = slab(outline, -P.FACE_T, 0)
+    points = {(round(abs(x), 3), round(y, 3)) for x, y in side[1::2]}
+    if points:
+        p = bd.fillet([e for e in p.edges().filter_by(bd.Axis.Z) if (round(abs((e @ 0).X), 3), round((e @ 0).Y, 3)) in points], P.POINT_R)
     if teeth:
         p += jaw()
     for x, s in P.FACE_SCREWS:
@@ -354,14 +350,16 @@ def wheel(side):
     solid = bd.extrude(bd.Plane.YZ * sk, amount=w)
     rim = bd.extrude(bd.Plane.YZ * (bd.Circle(r - P.RIM_T) - bd.Circle(P.WHEEL_HUB_R)), amount=P.DISH)
     solid -= bd.Pos(w - P.DISH, 0, 0) * rim
+    solid += bd.extrude(bd.Plane.YZ * bd.Circle(P.WHEEL_HUB_R), amount=w + P.WHEEL_BOSS)
     solid -= bd.extrude(bd.Plane.YZ * bore, amount=P.HUB_DEPTH)
     solid = bd.Pos(P.WHEEL_X0, *AXLE) * solid
     return solid if side > 0 else flip(solid)
 
 
-# How far each part's own print frame is turned back about X from the body frame.
 def local(name):
-    return PARTS[name]()
+    """The part in its own frame: the arm and its pin stand as they rest on the floor, the others lie deck level."""
+    part = PARTS[name]()
+    return bd.Pos(*P.world((0, 0, 0))) * bd.Rot(-P.PITCH_DEG, 0, 0) * part if name in P.WORLD_PARTS else part
 
 
 PARTS = {

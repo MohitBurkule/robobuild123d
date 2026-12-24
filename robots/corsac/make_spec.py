@@ -102,28 +102,36 @@ def build(plain):
         table.clear()
     drop = rest_angle() if plain else 0.0
 
-    def aw(p):              # arm frame point and direction in the world
+    pivot = W((0.0, P.HINGE_Y, P.HINGE_Z))
+
+    def aw(p):              # body frame point and direction carried by the arm, in the world
         return W(P.swing(p, drop))
 
     def ad(d):
         a, b = aw(d), aw((0.0, 0.0, 0.0))
         return tuple(a[i] - b[i] for i in range(3))
 
+    arm_at = aw(P.unworld((0.0, 0.0, 0.0)))
+
     # -------------------------------------------------------------------------------------------- made parts
     made("tub", "structure", "black printed tub with paws, claws, rear beam and motor brackets", "+z", BLACK)
     made("lid", "armor", "black deck lid, its tongue holds the servo down", "-z", BLACK)
-    made("arm", "weapon", "lifter arm: two legs, rails and the notched cross plate", "-z", BLACK, at=aw((0, 0, 0)), rot=euler(ad(X), ad(Z)),
+    made("arm", "weapon", "lifter arm: two legs, rails and the notched cross plate", "-z", BLACK, at=arm_at, rot=(drop, 0, 0),
          actuated_by="servo", weapon={"kind": "lifter", "motor": "servo"},
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4(W((0.0, P.HINGE_Y, P.HINGE_Z))), "min": 0.0, "max": P.LIFT_MAX_DEG, "default": 0.0})
+         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4(pivot), "min": 0.0, "max": P.LIFT_MAX_DEG, "default": 0.0})
     on_arm = {"parent": "arm", "rotates_with": "arm"}
     face_label = "plain fox face plate (AWS 72)" if plain else "fox face plate with saw teeth along the chin (AWS 74, AWS 76)"
-    made("face", "armor", face_label, "-z", GREY, part="face_plain" if plain else "face", at=P.face_pt(0, 0), rot=[-P.FACE_DEG, 0.0, 0.0], **on_arm)
+    made("face", "armor", face_label, "-z", GREY, part="face_plain" if plain else "face", at=W(P.face_pt(0, 0)), rot=[-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm)
     made("hinge_pin", "pin", "3 mm steel dowel, idler side of the arm hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
          retained="press_fit", at=(0, 0, 0), rot=(0, 0, 0), parent="arm")
-    made("side_rod", "other", "brass rod out of the right leg: keeps the robot from resting on its side", None, BRASS, "brass", "cots",
-         stock="1.5 mm brass rod", retained="press_fit", at=(0, 0, 0), rot=(0, 0, 0), **on_arm)
+    length = math.dist(P.ROD_AT, P.ROD_TIP)
+    rod = D(tuple(v / length for v in G.rod_dir()))
+    cross = (0.0, -rod[2] / math.hypot(*rod[1:]), rod[1] / math.hypot(*rod[1:]))
+    rod_at = [a - (P.ROD_IN - P.FUSE) * (b - a) / length for a, b in zip(P.ROD_AT, P.ROD_TIP)]
+    made("side_rod", "other", "copper-coated steel filler rod out of the right leg: keeps the robot from resting on its side", None, BRASS, "steel", "cots",
+         stock="1.5 mm steel rod", retained="press_fit", at=W(rod_at), rot=euler(cross, rod), **on_arm)
     for side, tag in SIDES:
-        made(f"cap_{tag}", "structure", "white block that clamps the gearbox down", "+z", WHITE)
+        made(f"cap_{tag}", "structure", "white block that clamps the gearbox down", "+z", WHITE, retained="adhesive")
         made(f"guard_{tag}", "armor", "clear green-edged side guard, laser cut", None, CLEAR, "pc", "laser")
         bought(f"motor_{tag}", "motor", P.MOTOR_ID, (side * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z), (float(side), 0.0, 0.0), Z,
                "N10 1000 rpm gearmotor, clamped between bracket and white cap")
@@ -133,8 +141,10 @@ def build(plain):
         connect(f"motor_{tag}", f"wheel_{tag}", "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the "
                 "drive torque", interference_mm=0.1, mechanical_key=True)
         overlaps.append({"a": f"motor_{tag}", "b": f"wheel_{tag}", "max_depth_mm": 0.6, "reason": "D-shaft pressed into the TPU D-bore [expires 2028-12-31]"})
-        connect(f"motor_{tag}", "tub", "interlock", "gearmotor drops between divider, bracket and rear rib; the screwed white cap closes the top",
-                mechanical_key=True)
+        connect(f"motor_{tag}", "tub", "interlock", "gearmotor drops between divider, bracket, rear rib and back stop; the white block under the lid closes "
+                "the top", mechanical_key=True)
+        connect(f"cap_{tag}", f"motor_{tag}", "glue", "white block bonded on the gearbox with silicone")
+        connect(f"cap_{tag}", "lid", "interlock", "its flange is trapped between the divider wall and the screwed lid", mechanical_key=True)
 
     # ------------------------------------------------------------------------------------------ bought parts
     bought("servo", "servo", P.SERVO_ID, (P.SERVO_X, P.SERVO_Y, P.HINGE_Z), (0.0, -1.0, 0.0), X, "9 g metal servo, output axis is the arm hinge")
@@ -147,17 +157,15 @@ def build(plain):
     down = D(DOWN)
     for side, tag in SIDES:
         for i, (x, y) in enumerate(P.LID_SCREWS):
-            seat = G.hip_seat(x, y)
-            through = ["lid"] if i else ["lid", f"cap_{tag}"]
-            screw(f"bolt_lid_{tag}{i}", W((side * x, y, P.DECK_Z)), down, through, f"insert_lid_{tag}{i}", 5 if i else 6, P.DECK_Z - seat)
-            insert(f"insert_lid_{tag}{i}", W((side * x, y, seat)), down, "tub")
+            screw(f"bolt_lid_{tag}{i}", W((side * x, y, P.DECK_Z)), down, ["lid"], f"insert_lid_{tag}{i}", 5, P.LID_T)
+            insert(f"insert_lid_{tag}{i}", W((side * x, y, P.LID_Z)), down, "tub")
         for i, (y, z) in enumerate(P.GUARD_SCREWS):
             inward = (-float(side), 0.0, 0.0)
             screw(f"bolt_guard_{tag}{i}", W((side * P.GUARD_X1, y, z)), inward, [f"guard_{tag}"], f"insert_guard_{tag}{i}", 5, P.GUARD_T)
             insert(f"insert_guard_{tag}{i}", W((side * (P.GUARD_X1 - P.GUARD_T), y, z)), inward, "tub")
         for i, (x, s) in enumerate(P.FACE_SCREWS):
             screw(f"bolt_face_{tag}{i}", aw(P.face_pt(side * x, s)), ad(P.FACE_IN), ["face"], f"insert_face_{tag}{i}", 6, P.FACE_T)
-            insert(f"insert_face_{tag}{i}", aw(P.face_pt(side * x, s, P.FACE_T)), ad(P.FACE_IN), "arm")
+            insert(f"insert_face_{tag}{i}", W(P.face_pt(side * x, s, P.FACE_T)), D(P.FACE_IN), "arm", **on_arm)
     x, y = P.TAIL_SCREW
     screw("bolt_tail", W((x, y, P.TAIL_Z + P.LID_T)), down, ["lid"], "insert_tail", 5, P.LID_T)
     insert("insert_tail", W((x, y, P.TAIL_Z)), down, "tub")
@@ -188,6 +196,7 @@ def build(plain):
     photos = [("aws72", "front_right_iso"), ("aws74", "front_left_iso"), ("aws76", "front_left_iso")]
     spec = {
         "name": "corsac_plain" if plain else "corsac", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller",
+        "proven_design": {"robot": "Corsac", "source": "AWS wiki photos aws72, aws74, aws76"},
         "reference_copy": {"robot": "Corsac", "source": "AWS wiki photos aws72, aws74, aws76"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "claims": [
