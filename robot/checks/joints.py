@@ -491,8 +491,7 @@ def run(ctx):
             rec = np.vstack([_ring(at - dr * (k * 0.5), dr, dk / 2 + 0.5, 12)])
             recessed = max((float(o.inside(rec).mean()) for o in bodies_solid), default=0.0) >= 0.5
             if exposed and not recessed:
-                hb = w.body(fid)
-                low = float(hb.aabb[0][2]) if hb is not None else float(top[2])
+                low = float(min(_ring(at - dr * s, dr, dk / 2)[:, 2].min() for s in (0.0, k)))   # the head alone: the tip may end near the floor inside the part
                 if floor is not None and low < floor + 1.0:
                     out.append(fail("joint.head_ground", G, BLOCKER, "Screw head touches the ground",
                                     f"The head of `{fid}` sits {low - floor:.1f} mm above the floor plane and sticks out of `{head}`; it scrapes the arena and holds the robot up.")

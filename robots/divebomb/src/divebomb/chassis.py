@@ -6,6 +6,8 @@ import math
 
 import build123d as bd
 
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Servo, Shell, Stop, Strap
 from robot.cad.rounding import along, at_mid, blend, rounded
 
 from . import params as P
@@ -55,19 +57,18 @@ def cheek_points(side):
 
 
 def _motor_block(side):
-    """(x, y) of the solid block each gearmotor sits in."""
+    """(x0, x1, y0, y1) of the solid block each gearmotor sits in."""
     yc, wall = P.MOTOR_Y[side], P.MOTOR_HALF_Y + P.FIT + P.WALL
-    return _sx(side, P.MOTOR_X - P.MOTOR_TAIL - P.FIT - P.WALL, P.IN_X), (max(P.IN_REAR, yc - wall), yc + wall)
+    rear = P.IN_REAR if yc - wall < P.IN_REAR + 2 * P.ROOT_R else yc - wall        # no gap too narrow for its round corners
+    return *_sx(side, P.MOTOR_X - P.MOTOR_TAIL - P.FIT - P.WALL, P.IN_X), rear, yc + wall
 
 
-def _motor_pocket(side):
-    """What is cut out of that block: the seat, slots between its ribs, and room for the terminals."""
+def _motor_floor(side):
+    """Open floor between the ribs under a gearmotor, and room for its terminals."""
     yc = P.MOTOR_Y[side]
-    x_in = P.MOTOR_X - P.MOTOR_TAIL
+    x_in, over = P.MOTOR_X - P.MOTOR_TAIL, P.Z_DECK + 1
     y0, y1 = yc - P.MOTOR_HALF_Y, yc + P.MOTOR_HALF_Y
-    seat, over = P.WHEEL_R - P.MOTOR_HALF_Z - P.SEAT_GAP, P.Z_DECK + 1
-    out = [span(_sx(side, x_in - P.FIT, P.IN_X), (y0 - P.FIT, y1 + P.FIT), (seat, over))]
-    out += [span(_sx(side, x_in + x0, x_in + x1), (y0 + P.SLACK, y1 - P.SLACK), (P.Z_FLOOR, over)) for x0, x1 in P.MOTOR_RIB_SLOTS]
+    out = [span(_sx(side, x_in + x0, x_in + x1), (y0 + P.SLACK, y1 - P.SLACK), (P.Z_FLOOR, over)) for x0, x1 in P.MOTOR_RIB_SLOTS]
     return out + [span(_sx(side, x_in - P.TERMINAL_L, x_in), (yc - P.TERMINAL_HALF_W, yc + P.TERMINAL_HALF_W), (P.TERMINAL_Z, over))]
 
 
@@ -103,20 +104,36 @@ def _rx_slot():
     return posts[0] + posts[1]
 
 
-def _battery_rails():
-    """Cross rails under the pack, two stops in front of it and one at each end; the lid holds it down."""
-    (x, y, _), (hx, hy, _), f, w = P.BATTERY_AT, P.BATTERY_HALF, P.FIT, P.WALL
-    front, seat, top = y + hy + f, P.BATTERY_SEAT, P.BATTERY_STOP_Z
-    out = None
-    for dx in P.BATTERY_RAILS:
-        rail = (x + dx, x + dx + w)
-        r = span(rail, (P.IN_REAR, front + w), (P.Z_FLOOR, seat)) + span(rail, (front, front + w), (P.Z_FLOOR, top))
-        out = r if out is None else out + r
-    right = x + hx + f
-    out = out + span((right, right + w), (P.IN_REAR, y + 2), (P.Z_FLOOR, top))
-    # the other left end stop is the corner block of the first lid screw
-    out = out + span((-P.IN_X, x - hx - f), (P.IN_REAR, P.IN_REAR + P.BATTERY_END_L), (P.Z_FLOOR, P.Z_DECK))
-    return out
+def _battery():
+    """Cross rails under the pack with two stops in front of it, and one at each end; the lid holds it down."""
+    body = P.PACK.at(*P.BATTERY_AT[:2], P.BATTERY_AT[2] - P.BATTERY_HALF[2])
+    x, hy, up = P.BATTERY_AT[0], P.BATTERY_HALF[1], P.BATTERY_STOP_Z - body.lo[2]
+    long, end = (hy + P.SEAT_GAP + P.BATTERY_STOP_Y) / 2, P.BATTERY_END_L / 2
+    stops = (Stop(1, long, P.WALL, up, P.FIT, P.BATTERY_STOP_Y - long),
+             # the other left end stop is the corner block of the first lid screw
+             Stop(-1, end, body.lo[0] - P.FIT + P.IN_X, P.Z_DECK - body.lo[2], P.FIT, end - hy - P.SEAT_GAP))
+    return Cradle("battery", body, tuple((x + dx, x + dx + P.WALL) for dx in P.BATTERY_RAILS), P.WALL, up, P.FIT, P.SEAT_GAP, stops)
+
+
+def _loose():
+    """The servo, and what of the standing receiver is above the floor: it stands in a dip."""
+    size = [2 * P.RX_HALF[i] for i in (2, 1)]
+    rx = Box3((*(c - s / 2 for c, s in zip(P.RX_AT, size)), P.Z_FLOOR), (*(c + s / 2 for c, s in zip(P.RX_AT, size)), P.RX_AT[2] + P.RX_HALF[0]))
+    servo = Servo.of(P.SERVO, P.SERVO_ROT).at(P.SERVO_X, P.SERVO_Y, P.SERVO_Z_AXIS)
+    return (*((f"servo{part}", b) for part, b in servo.items()), ("receiver", rx))
+
+
+PLAN = Plan.rect(P.HALF_W, P.Y_REAR, P.Y_FRONT)
+CHASSIS = Chassis(
+    # blocks for the lid screws and the gearmotors grow out of the walls
+    Shell(PLAN, P.WALL, P.Z_BELLY, P.Z_FLOOR, P.Z_DECK, keep=(*((*x, *y) for x, y in P.PLATE_BLOCKS), *(_motor_block(s) for s in SIDES)),
+          corner_r=P.ROOT_R, notch_r=P.ROOT_R, floor_r=P.ROOT_R),
+    Lid(Plan.rect(P.HALF_W, P.Y_REAR, P.Y_FRONT - P.LID_FRONT_GAP), P.Z_DECK, P.Z_TOP),
+    motors=tuple(MotorSeat(name, P.MOT, P.MOTOR_X, P.MOTOR_Y[s], P.WHEEL_R, (), 0.0, P.FIT, P.FIT, slot_gap=P.SHAFT_SLOT - P.MOT.collar_r,
+                           under=P.SEAT_GAP, sides=(s,)) for name, s in (("front motor", -1), ("rear motor", 1))),
+    bays=(_battery(), Strap("weapon ESC", P.WESC.at(*P.ESC_AT[:2], P.Z_FLOOR), P.TIE_SLOT_HALF, P.TIE_SLOT_T, P.TIE_OUT, axis=1)),
+    loose=_loose(),
+)
 
 
 def _switch_posts():
@@ -163,21 +180,8 @@ def _at_blocks(c):
 
 
 def build_tub():
-    tub = span((-P.HALF_W, P.HALF_W), (P.Y_REAR, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK))
-    room = span((-P.IN_X, P.IN_X), (P.IN_REAR, P.IN_FRONT), (P.Z_FLOOR, P.Z_DECK + 1))
-    blocks = P.PLATE_BLOCKS + [_motor_block(s) for s in SIDES]
-    for x, y in blocks:      # corner blocks for the lid screws and the gearmotors grow out of the walls
-        room = room - span(x, y, (P.Z_FLOOR, P.Z_DECK + 1))
-    tub = tub - rounded(room, P.ROOT_R, skip_top=True)
-    for x, y in blocks:
-        tub = tub - span(x, y, (P.Z_DECK, P.Z_DECK + 1))
-
+    tub = CHASSIS.tub(cuts=[c for s in SIDES for c in _motor_floor(s)])
     for s in SIDES:
-        for pocket in _motor_pocket(s):
-            tub = tub - pocket
-        # shaft slot, open to the rim so the gearmotor drops in
-        ym = P.MOTOR_Y[s]
-        tub = tub - span(_sx(s, P.IN_X - 1, P.HALF_W + 1), (ym - P.SHAFT_SLOT, ym + P.SHAFT_SLOT), (P.WHEEL_R - P.SHAFT_SLOT, P.Z_DECK + 1))
         for y, x_in, _ in _axle_bores(s):
             tub = tub + rod_x(P.AXLE_BOSS_R, s * x_in, s * P.HALF_W, y, P.WHEEL_R)
         for ys in (P.CLIP_Y, P.REAR_CLIP_Y):
@@ -190,7 +194,7 @@ def build_tub():
     tub = blend(tub, P.ROOT_R, at_mid(lambda c: abs(c.Z - P.Z_BELLY) < P.RUN and abs(c.X) < P.SIDE_FORK_X[0] and P.IN_REAR < c.Y < P.IN_FRONT))
     tub = tub - rod_x(P.PINION_CLEAR_R, P.PINION_KEEL[0] + P.FIT * 2, P.PINION_KEEL[1], ys, zs)
     tub = tub - span((P.SERVO_BACK_X, P.RX_POST_X), [P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES], (P.RX_KEEL_Z + P.FLOOR, P.Z_DECK))
-    tub = tub + _servo_cradle() + _rx_slot() + _battery_rails()
+    tub = tub + _servo_cradle() + _rx_slot()
 
     side = fork(_sx(-1, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + convex(cheek_points(-1))
     side = blend(side, P.ROOT_R, at_mid(_at_cheek))
@@ -216,10 +220,6 @@ def build_tub():
     for s in SIDES:
         for y, x_in, r in _axle_bores(s):
             tub = tub - rod_x(r, s * (x_in + (P.AXLE_BORE_STEP if x_in == P.AXLE_IN else -1)), s * (P.HALF_W + 2), y, P.WHEEL_R)
-    # cable-tie slots for the weapon ESC
-    ex, ey, _ = P.ESC_AT
-    for sy in SIDES:
-        tub = tub - span((ex - P.TIE_SLOT_HALF, ex + P.TIE_SLOT_HALF), [ey + sy * v for v in P.TIE_SLOT_Y], (0, P.Z_FLOOR + 1))
     return solid(tub)
 
 
@@ -227,9 +227,7 @@ def build_top_plate():
     """0.8 mm aluminium lid: front corner tabs, side notches, switch notch, arm gear slot, lead hole."""
     def rect(x, y):
         return span(x, y, (P.Z_DECK, P.Z_TOP))
-    p = rect((-P.HALF_W, P.HALF_W), (P.Y_REAR, P.Y_FRONT - P.LID_FRONT_GAP))
-    for x in P.LID_TABS:
-        p = p + rect(x, (P.LID_TAB_Y0, P.Y_FRONT + P.LID_TAB_OUT))
+    tabs = [rect(x, (P.LID_TAB_Y0, P.Y_FRONT + P.LID_TAB_OUT)) for x in P.LID_TABS]
     cuts = [rect(*P.LID_LEFT_NOTCH),
             rect(*P.LID_SWITCH_NOTCH),
             rod_z(P.LID_DRIVER_R, P.SWITCH_AT[0], P.SWITCH_AT[1] - P.SWITCH_PITCH, 0, P.FAR),
@@ -238,9 +236,7 @@ def build_top_plate():
     cuts += [rect((b[0] - P.LID_BLOCK_GAP, b[1] + P.LID_BLOCK_GAP), (P.IN_FRONT - P.FIT, P.FAR)) for b in (P.BLOCK_L_X, P.BLOCK_R_X)]
     cuts += [rect(_sx(s, P.CLIP_X[0] - P.LID_BLOCK_GAP, P.FAR), (P.CLIP_Y[0] - P.LID_BLOCK_GAP, P.FAR)) for s in SIDES]
     cuts += [rect(_sx(s, P.CLIP_X[0] - P.LID_BLOCK_GAP, P.FAR), (-P.FAR, P.REAR_CLIP_Y[1] + P.LID_BLOCK_GAP)) for s in SIDES]
-    for c in cuts:
-        p = p - c
-    return blend(solid(p), P.LID_CORNER_R, along("Z"))
+    return blend(solid(CHASSIS.lid(tabs, cuts)), P.LID_CORNER_R, along("Z"))
 
 
 def build_strip(which):

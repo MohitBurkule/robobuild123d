@@ -28,7 +28,7 @@ from shapely.geometry import MultiPoint, Point, Polygon
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
-from . import _physics as ph, strength
+from . import _physics as ph, one_print, strength
 
 G = "architecture"
 CONTACT_GAP = 0.35
@@ -1606,19 +1606,6 @@ def _stiffening(a, sy, stiffeners, poly, root, cut, ld, u):
     return extra
 
 
-def _joined(b, mates):
-    """`b` and the parts fused to it as one body."""
-    from .. import geom
-    from ..world import Body
-
-    one = Body(b.id, b.kind, b.geom, np.eye(4), b.color)
-    man = b.manifold
-    for m in mates:
-        man = man + m.manifold
-    one._man, one._mesh = man, geom.from_manifold(man)
-    return one
-
-
 def _badness(f):
     """Orders findings: passed, warning, blocker."""
     return 0 if f.passed else 1 + (f.severity == BLOCKER)
@@ -1747,7 +1734,7 @@ def blades(a):
         if mates:
             seats = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
             bolts = list({id(f): f for i in ids for f in a.fasteners_of(i) if not ids.issuperset(a.coupled(f))}.values())
-            views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, *_held(a, ids, bolts, seats)))
+            views.append(_root_bending(a, b, one_print.joined(b, mates), p, lip, fork, *_held(a, ids, bolts, seats)))
         found = [v for v in views if not isinstance(v, str)]
         if found:
             out.append(max(reversed(found), key=_badness))   # equal: the one-piece view, it has the full overhang

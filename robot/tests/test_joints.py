@@ -273,3 +273,14 @@ def test_upright_clamped_through_its_foot_beside_a_low_step():
     for f, y in zip(screws, (-4, 4)):
         f.update(at=[0, y * 3, 4], dir=[0, -y / 4, 0])
     assert run(d).failed("joint.axis_vs_interface")
+
+
+def test_tip_near_the_floor_is_not_a_head_on_the_floor():
+    """My First Bot AWS 67: a screw in the top of a thin wedge ends 0.7 mm over the floor inside the part. Its head is on top."""
+    d = {"name": "t", "ground_z": 0.0, "parts": [
+        {"id": "block", "kind": "structure", "material": "pla", "process": "fdm", "shape": placed(BOX(40, 30, 5.4), (0, 0, 2.7))},
+        {"id": "plate", "kind": "plate", "material": "pla", "process": "fdm", "shape": placed(BOX(40, 30, 1.3), (0, 0, 6.05))}],
+        "fasteners": [{"id": f"s{x}", "designation": "M2x6", "at": [x, 0, 6.7], "dir": [0, 0, -1], "through": ["plate"],
+                       "threads_into": "block", "tool": "hex1.5", "head": "socket"} for x in (-14, 14)]}
+    rep = run(d)
+    assert not rep.failed("joint.head_ground") and rep.failed("joint.head_proud")

@@ -119,3 +119,28 @@ def test_a_small_thin_spot_warns_and_a_wide_one_blocks():
         return failed(mfg.run(ctx([part("tub", shape)])), "mfg.thin_wall")[0].severity
     assert tub(1.4) == "warning"
     assert tub(3.0) == BLOCKER
+
+
+# a colour change in one print: an inlay `ink` in a 3 mm plate, declared `fused_with`
+def _inlay(ink_t, plate_t, **kw):
+    pocket = {"type": "place", "at": [0, 0, plate_t / 2 - ink_t / 2], "shape": {"type": "box", "size": [12, 8, ink_t]}}
+    plate = part("plate", {"type": "subtract", "base": {"type": "box", "size": [30, 20, plate_t]}, "cut": [pocket]})
+    return [plate, box("ink", (0, 0, plate_t / 2 - ink_t / 2 - 0.1), (12, 8, ink_t + 0.2), **kw)]
+
+
+def test_thin_colour_area_of_a_thick_print_is_no_thin_wall():
+    assert not failed(mfg.run(ctx(_inlay(0.5, 3.0, fused_with="plate"))), "mfg.thin_wall")
+
+
+def test_thin_colour_area_blocks_alone_and_in_a_thin_print():
+    assert failed(mfg.run(ctx(_inlay(0.5, 3.0))), "mfg.thin_wall")
+    both = failed(mfg.run(ctx(_inlay(0.3, 0.5, fused_with="plate"))), "mfg.thin_wall")
+    assert both and any(f.severity == BLOCKER for f in both)
+
+
+def test_corner_filled_by_another_colour_is_no_notch():
+    from robot.checks import sharp_corner
+
+    c = ctx(_inlay(1.0, 3.0, fused_with="plate"))
+    assert not failed(sharp_corner.run(c), "mfg.sharp_internal_corner")
+    assert failed(sharp_corner.run(ctx(_inlay(1.0, 3.0)[:1])), "mfg.sharp_internal_corner")

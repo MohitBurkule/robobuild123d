@@ -55,6 +55,7 @@ parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{fails
   `scale_source` (photo or date of the weighing, or the shop page that gives the mass); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
 - `retained`: how a part with no screw stays put (`tape`, `adhesive`, `press_fit`, `velcro`). Otherwise it must be captive in a pocket.
 - `fused_with`: printed as one piece with that part (same material, both printed). A wedge in PETG on a nylon shell is NOT fused.
+  Walls and inside corners are judged on the whole print, so a colour inlay 0.5 mm deep in a thick plate is fine; one in a plate that is thin itself is not.
 - Spinners: `weapon: {kind, motor, cells, reduction, spin_axis (3-element local axis array such as [0,0,1], not a letter), locking_bar}` on the weapon part; the weapon motor,
   the weapon and a `locking_bar` part must exist. Tip speed is limited to 600 mph.
 - Moving parts: `parent` plus `joint: {kind (revolute|prismatic), axis, pivot, min, max, default}`; the verifier sweeps it. `pivot` and `axis` are in the parent's declared frame: the parent's `at`/`rot` composed with its own parents (and their joints), the same frame the child's `at`/`rot` uses, never the catalog model's internal origin. Under a rotated parent (e.g. a servo at `rot: [90, 0, 90]`) write them in that rotated frame; with no `parent` they are world coordinates.
@@ -669,7 +670,8 @@ and `.lid(adds, cuts)` give the solids, with the robot's own odd shapes added or
 grow into a near wall and rounded corners follow from the parts, which are measured from the catalogue (`Gearmotor.of(id)`,
 `Pack.of(id, yaw)`, `Servo.of(id, rot)`). `ServoSeat` holds a servo that lies on its side by its ears, `Rails(lap=)` stands round
 the corners of a part, `.tub(..., block=, room=)` takes the robot's own outside and a solid that bounds the hollow (a sloped
-nose). Parts that cannot go in raise `ChassisUnfit` with every clash in mm. For a new robot, `Intent(motor=,
+nose). `Window(bay, "+x", ...)` lets a part slide out through the side wall instead of lifting out, `MotorSeat(..., sides=(-1,))` seats a motor on one side only, `Gearmotor.of(id, upright=True)` stands
+it on its narrow side, `Clamp(0, ...)` leaves out the lid's finger. Parts that cannot go in raise `ChassisUnfit` with every clash in mm. For a new robot, `Intent(motor=,
 battery=, board=, wheels=((y, radius), ...), rear=, front=).chassis()` lays the whole thing out. Keep the ids and the masters
 as plain `NAME = value` lines in params.py; then
 `python3 -m robot.cad.chassis.variant robots/NAME BODY_Y0=-42 MOTOR=... BATTERY=... [--tier full]` verifies a changed robot
@@ -677,7 +679,9 @@ without editing it. The generator's `spec()` may return `(spec, hole_fixes)`; mi
 Examples: immovable_object (box), elevron_red (wheel wells, servo), do_you_dream_of_being_an_ambul (sunk lid), smashie_tip and
 time_for_crab (stepped plan, `Stop` behind the motors instead of a lid clamp), i_saw_that (packs under cable ties: `Strap`;
 screw blocks that hang from the rim: `Bracket`), speed_demon (sloped nose: `Shell(side=Side(...))`; motors bolted to the wall:
-`MotorFace`). `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
+`MotorFace`), divebomb (motors at opposite corners), dragoon (bevel and shoulders, pack behind a side window),
+diplomatic_embargo (one chassis for two bodies with wheels in wells).
+`.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
 inside the body) keeps its own code.
 

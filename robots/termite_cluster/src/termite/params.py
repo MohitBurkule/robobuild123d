@@ -37,7 +37,7 @@ LID_X, LID_Y = BODY_X - WALL - LID_GAP, BODY_Y - WALL - LID_GAP         # half s
 
 WINDOW_R = 2.0                    # floor windows: corner radius
 WINDOW_RIB = 5.0                  # floor left between two windows
-MOTOR_WINDOW = (11.0, 5.0)        # floor opening under each motor, small enough to keep the motor out of sight
+MOTOR_WINDOW = (10.0, 6.5)        # floor opening under each motor, the case still rests on its rim
 
 # ------------------------------------------------------------------ drive
 MOTOR_X = LID_X - FIT - MOTOR_FACE          # gearbox face stays under the lid
@@ -50,7 +50,7 @@ HUB_WALL, HUB_BOSS_R = 1.2, 3.2
 
 # ------------------------------------------------------------------ wheel frames
 FRAME_X = 40.4                    # half width over the rails
-RAIL_T = 2.0
+RAIL_T = 1.6
 RAIL_X = FRAME_X - RAIL_T
 CROSS_T = 5.4                     # block that joins each rail to the body
 SKIN = 1.0
@@ -92,7 +92,7 @@ def lip_in(front):
 
 # ------------------------------------------------------------------ lid screws
 LID_SCREW_Y, LID_SCREW_L = LID_Y - 4.7, 6.0
-LID_BOSS_L, LID_BOSS_H = 7.2, 6.6
+LID_BOSS_L, LID_BOSS_H = 6.8, 7.0
 
 # ------------------------------------------------------------------ electronics (photo: battery and switch left, receiver right)
 POST_T = 1.2
@@ -101,3 +101,24 @@ ESC_X, ESC_Y, ESC_Z = LID_X - FIT - POST_T - ESC_W / 2, 0.0, LID_Z - 0.1 - ESC_H
 BAT_X, BAT_Y, BAT_Z = -5.0, 0.0, LID_Z - 0.1 - BAT_H / 2
 SW_X, SW_Y, SW_Z = -BODY_X + WALL + SW_W / 2 + 2.5, 11.0, LID_Z - 0.1 - SW_H / 2
 SW_HOLE_L, SW_HOLE_W, SW_HOLE_DY = 8.0, 4.4, 2.6     # open over the slider, the lid still holds the other end
+
+# ------------------------------------------------------------------ stickers on the lid
+# Read off photo aws69 squared up on the lid's four corners; u right and v up as the reader in front of the bot sees them.
+FILM_T = 0.1
+KNIFE_R = 0.12, 0.14, 0.11, 0.17, 0.2, 0.1            # corner radii a knife can follow, best first
+RELIEF_TURN = 24.0                                    # degrees; what the sheet cutting check still calls a corner
+CORNER_TURN, MIN_EDGE, SAME = 12.0, 0.052, 1e-4         # degrees that count as a corner, shortest edge left, one point
+STICKER_U = -SW_X - SW_HOLE_W / 2 - 2 * SLOT_GAP      # half width, up to the switch opening
+STICKER_V0, STICKER_V1 = -32.0, 11.0
+FACE_AT, FACE_R = (0.0, -10.0), 15.0
+BITE_AT, BITE_R = (16.6, -4.6), 10.0                  # piece the saw has cut out of the face
+SAW_AT, SAW_R, SAW_ROOT_R, SAW_HUB_R, SAW_TEETH = (3.5, -9.5), 10.6, 8.6, 7.2, 16
+EYE_U, EYE_V, EYE = (-5.1, 3.9), -6.0, (1.35, 2.3)
+SMILE_U, SMILE_END, SMILE_LOW, SMILE_W = -0.7, (9.4, -15.0), -21.6, 0.8
+TICK, TICK_W = (1.6, 0.45), 0.6                       # crease across each end of the smile
+WORD_SIZE, WORD_GAP = 5.0, 1.0
+TEAM_R, TEAM_A = 18.4, 123.0                          # circle through the letters' middles, angle of the word's middle
+TERMITE_R, TERMITE_A = 17.7, 295.0
+LABEL_U, LABEL_V, LABEL_H, LABEL_R = 24.7, 18.7, 13.2, 2.0
+NAME, NAME_SIZE = ("Termite Cluster", "Defiant"), 4.6
+NAME_U, NAME_V = 1.2, (22.6, 17.2)
