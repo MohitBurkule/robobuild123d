@@ -98,3 +98,9 @@ def tub_z(y):
 def lid_z(y):
     """Top of the lid at `y`."""
     return min(DECK_Z, FRONT_Z + (FRONT_Y - y) * LID_SLOPE)
+
+
+def corner_posts(room=200.0):
+    """Rectangles (x0, x1, y0, y1) round the rear screws, right and left, that run on past the corners behind them."""
+    side, front = SCREW_X - BOSS_R, SCREW_Y + BOSS_R
+    return (side, room, -room, front), (-room, -side, -room, front)

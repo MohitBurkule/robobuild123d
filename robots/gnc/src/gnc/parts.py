@@ -119,13 +119,22 @@ def battery_posts():
     return out - box(P.BAT_X - xi, P.BAT_X + xi, P.BAT_Y - yi, P.BAT_Y + yi, P.BAT_Z0, BIG)
 
 
+def post_foot(y, out):
+    """Round foot along the front servo post, on its face at `y`; `out` is the way the face looks. The rooms' rounded floor
+    edge ends here, and no fillet runs on into it."""
+    x0, x1, r = P.LID_SCREWS_L[1][0], P.POST_X[1] + P.FUSE, P.FOOT_R
+    y0, y1 = sorted((y - out * P.FUSE, y + out * r))
+    return box(x0, x1, y0, y1, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + r) - x_rod(x0 - 1, x1 + 1, (y + out * r, P.FLOOR_Z + r), r)
+
+
 def servo_extras():
     """Pad under the far end of the servo's body, and what ties its front post to the lid screw column (left pod)."""
     half, z0 = P.SERVO_L / 2 + P.FIT, P.FLOOR_Z - P.FUSE
     (x, _), end, tip = P.LID_SCREWS_L[1], P.POST_END[1], P.SERVO_Y + P.EAR_L / 2 + P.FIT
     return [box(*P.SERVO_PAD_X, P.SERVO_Y - half + P.SERVO_PAD_IN, P.SERVO_Y + half - P.SERVO_PAD_IN, z0, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2),
             box(x, P.POST_X[0] + 1, P.SERVO_Y + half, end, z0, P.POST_TOP),
-            box(P.POST_X[0], P.POST_X[1] + P.FUSE, tip + P.FUSE, end, z0, P.POST_TOP)]
+            box(P.POST_X[0], P.POST_X[1] + P.FUSE, tip + P.FUSE, end, z0, P.POST_TOP),
+            post_foot(P.SERVO_Y + half, -1), post_foot(end, 1)]
 
 
 def bridge():

@@ -38,8 +38,8 @@ def _inside():
                  (P.FRONT_Y + 1, 0)])
     w, h = (d / 2 + SWITCH_FIT + SWITCH_WALL for d in (P.SWITCH_SLOT, P.SWITCH[1]))
     pocket = (P.SWITCH_X - w, P.SWITCH_X + w, P.SWITCH_Y - FAR, P.SWITCH_Y + h)
-    posts = [Post(s * x, y, P.BOSS_R, square) for s in (1, -1) for x, y, square in ((P.SCREW_X, P.SCREW_Y, True), (P.TOE_SCREW_X, P.TOE_SCREW_Y, False))]
-    skirt = Shell(P.LID_PLAN, P.SKIRT_T, 0, 0, P.DECK_Z, tuple(posts), (pocket,), ROOM_R, ROOM_R)
+    toes = tuple(Post(s * P.TOE_SCREW_X, P.TOE_SCREW_Y, P.BOSS_R) for s in (1, -1))
+    skirt = Shell(P.LID_PLAN, P.SKIRT_T, 0, 0, P.DECK_Z, toes, (*P.corner_posts(), pocket), ROOM_R, ROOM_R)
     hollow = prism(skirt.rooms()) & roof
     ceiling = hollow.edges().filter_by(lambda e: abs(e.center().Z - P.lid_z(e.center().Y) + drop) < P.FIT)
     return fillet(ceiling, CEILING_R)

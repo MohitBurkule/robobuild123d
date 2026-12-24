@@ -109,6 +109,7 @@ SERVO_X = SERVO_FACE_X - SERVO_H / 2
 SERVO_Y = PIVOT_Y - SERVO_OUT
 POST_X = (-21.0, -IN_X0)                              # ear posts
 POST_TOP = PIVOT_Z + SERVO_W / 2 - 1.0
+FOOT_R = 1.3                                          # round foot of the front post; not FIL, two equal rounds meet in a point
 POST_CAP = 1.3                                        # post end wall behind the ear tips
 SERVO_PAD_X = (-34.4, -32.0)                         # pad under the far end of the body, and how far it stops short of its sides
 SERVO_PAD_IN = 3.0

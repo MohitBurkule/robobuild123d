@@ -38,8 +38,9 @@ def _fence(name, body, up):
 
 
 CHASSIS = Chassis(
-    Shell(P.TUB_PLAN, P.WALL_T, P.LIP_GAP, P.FLOOR_Z, P.RIM_Z, tuple(Post(s * P.SCREW_X, P.SCREW_Y, P.BOSS_R, square=True) for s in (1, -1)),
-          ((-FAR, FAR, TIP_Y, P.LIP_Y),), P.CORNER, P.CORNER, P.FILLET),
+    Shell(P.TUB_PLAN, P.WALL_T, P.LIP_GAP, P.FLOOR_Z, P.RIM_Z,
+          tuple(Post(s * P.SCREW_X, P.SCREW_Y, P.BOSS_R, square=True, min_gap=0.0) for s in (1, -1)),
+          (*P.corner_posts(), (-FAR, FAR, TIP_Y, P.LIP_Y)), P.CORNER, P.CORNER, P.FILLET),
     Lid(P.LID_PLAN, P.DECK_Z - P.LID_T, P.DECK_Z),
     motors=(SEAT,),
     bays=(_fence("battery", P.BATTERY_BOX, BAT_FENCE), _fence("esc", P.ESC_BOX, ESC_FENCE)),
@@ -49,8 +50,8 @@ CHASSIS = Chassis(
 def _outside():
     """Flat bottom that drops to the lip, front band, level rim."""
     toe = (P.LIP_Y - P.TOE, P.CLEAR)
-    return prism(P.TUB_PLAN.sketch()) & side([(P.LIP_Y, P.LIP_GAP), (P.LIP_Y, P.LIP_EDGE), (P.BEND_Y, P.RIM_Z), (-FAR, P.RIM_Z), (-FAR, P.CLEAR), toe],
-                                             toe, FAR / 10)
+    front = [(P.LIP_Y, P.LIP_GAP), (P.LIP_Y, P.LIP_EDGE), (P.BEND_Y, P.RIM_Z)]
+    return prism(P.TUB_PLAN.sketch()) & side([*front, (-FAR, P.RIM_Z), (-FAR, P.CLEAR), toe], toe, FAR / 10)
 
 
 def _room():
