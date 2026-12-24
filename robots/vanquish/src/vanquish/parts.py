@@ -498,6 +498,11 @@ def box_part(lower, inner):
     body += tongue(lower, far, z0, z1) - box_room(r0, r1)
     f0, f1 = (P.BELLY_Z, P.BELLY_Z + P.FLAP_T) if lower else (P.ROOF_Z0, P.ROOF_Z1)
     body += span(side_gap - P.FLAP_X1, -P.FLAP_X0, P.BOX_Y1 - P.WALL / 2, P.FLAP_Y, f0, f1)
+    if lower:               # the belly side flares out: more rim round the screw heads, still clear of the rounded slot above
+        skirt, mid = P.SLIP - P.RIM, (f0 + f1) / 2
+        flare = bd.make_face(bd.Polyline((skirt - P.FLAP_X1, f0), (skirt - P.FLAP_X1, mid), (side_gap - P.FLAP_X1, f1), (-P.FLAP_X0, f1),
+                                         (-P.STRIP_X - skirt, mid), (-P.STRIP_X - skirt, f0), close=True))
+        body += bd.Pos(0, P.FLAP_Y, 0) * bd.extrude(bd.Plane.XZ * flare, P.FLAP_Y - P.BOX_Y1 + P.WALL / 2)
     for x, y in P.FLAP_SCREWS:
         body -= rod_z(P.M2_CLEAR / 2, f0 - P.EPS, f1 + P.EPS, -x, y)
         if lower:

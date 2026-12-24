@@ -15,11 +15,12 @@ WEB_T = 3.0                       # upright above the deck
 FIT = 0.15
 GAP = 0.35
 SLIP = 0.75                       # side gap to the other half, which lies close on this one: its sharp corner clears the fillet
+RIM = 0.3                            # the low flange flares out by this much at the belly
 RAMP = 37.0                       # side slope of a rest pad, degrees
 PAD_A, PAD_B, PAD_T = 8.0, 1.5, 0.9      # rest pads: long side, short side, height of the one that ends the ESC
-FOAM = 0.35                       # pad under a board: lifts its square edge out of the rounded floor corner
+ESC_FOAM, RX_FOAM = 0.65, 0.35       # pad under each board: lifts its square edge out of the rounded floor corner
 PACK_SLIP = 0.6                   # same for the pack, which lies close on the floor
-END_PLAY = 0.1                   # a board may slide this much; the stops at its ends then get a full fillet at the foot
+END_PLAY = 0.15                   # a board may slide this much; the stops at its ends then get a full fillet at the foot
 ROUNDED = 0.15                    # extra wall where both faces carry a rounded corner
 RUN = 1.0
 EPS = 0.5
@@ -62,7 +63,8 @@ HEAD_L_OUT = BEAR_OUT + 0.6       # the left lid slides up past the head
 LIP_R = 4.25
 NUT_ROOM_R = 6.8
 NUT_ROOM_IN = 1.0                 # the counterbore reaches back over the bearing so the nut corners run free
-UP_TOE = (7.0, 2.0)
+BELLY_Z = 2.1
+UP_TOE = (7.0, BELLY_Z)
 UP_KNEE = (10.0, 16.1)
 UP_NECK, UP_THROAT = (15.5, 29.4), (18.6, 33.3)     # the front edge turns into the round head in two easy steps
 UP_HEEL = (-18.5, 17.2)
@@ -71,7 +73,6 @@ EAR = (-12.9, 32.0)               # lock pin ear
 EAR_R, EAR_R_L, PIN_R = 3.0, 2.5, 1.1
 
 # ------------------------------------------------------------------------------------------------ pods
-BELLY_Z = 2.1
 DECK_Z = BELLY_Z + FLOOR_T
 LID_Z0 = 16.1                     # the lids sit flush on the fixed roof
 TOP_Z = LID_Z0 + LID_T
@@ -133,16 +134,16 @@ ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
 SW_X, SW_Y = 33.85, -11.0                          # lies along X behind the ESC
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS = 1.75, 0.5, 5.45, 5.75      # CAT, switch frame
 SW_L, SW_W, SW_BODY_L, SW_HOLE = 20.0, 5.8, 10.6, 7.5
-SW_Z = BELLY_Z + 0.6 + SW_LEVER
-SW_SEAT = SW_Z - SW_FLANGE_Z
-MOTOR_RIB_Z = SW_SEAT + 2 * WALL                  # ribs beside the motor end flush with the roof of the switch pocket
+MOTOR_RIB_Z = LAP_Z + LAP_GAP / 2                 # ribs beside the motor and the roof of the switch pocket end flush with the lap
+SW_SEAT = MOTOR_RIB_Z - 2 * WALL                  # leaves the switch lever inside the belly
+SW_Z = SW_SEAT + SW_FLANGE_Z
 SW_X0 = SW_X - SW_L / 2 - GAP - WALL
 SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL           # front face of the switch pocket: the ESC stands against it
 POST_X1 = ROOF_X1["r"]                           # skirt between the flange slot and the ESC bay
 SW_END = 0.7                                      # room past the ends of the switch flange, keeps the corner grooves off its screws
 SW_DIP_Z = SW_SEAT - NOTCH_R - RUN / 3             # the walls beside the switch lever dip a corner radius below the switch seat
-ESC_X, ESC_Y, ESC_Z = POST_X1 + END_PLAY + ESC_L / 2, SW_FRONT + PACK_SLIP + ESC_H / 2, DECK_Z + FOAM + ESC_W / 2
-PAD_X0 = END_PLAY + (PAD_T - FOAM) / math.tan(math.radians(RAMP)) + PAD_T / 2     # its ramp meets the lower edge of the ESC
+ESC_X, ESC_Y, ESC_Z = POST_X1 + END_PLAY + ESC_L / 2, SW_FRONT + PACK_SLIP + ESC_H / 2, DECK_Z + ESC_FOAM + ESC_W / 2
+PAD_X0 = END_PLAY + (PAD_T - ESC_FOAM) / math.tan(math.radians(RAMP)) + PAD_T / 2     # its ramp meets the lower edge of the ESC
 PAD_X = 2.7                                       # motor pads, clear of the switch screws
 ESC_RIB_Z = 9.0
 LID_X0 = 19.0                                     # inboard edge of the lids, over the fixed roof
@@ -151,7 +152,7 @@ STOP_RISE = 1.6                                   # low end stops, under the wir
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
-RX_Y, RX_Z = -6.1, DECK_Z + FOAM + RX_H / 2
+RX_Y, RX_Z = -6.1, DECK_Z + RX_FOAM + RX_H / 2
 
 # ------------------------------------------------------------------------------------------------ fork plates
 FORK_T = 3.0
