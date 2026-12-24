@@ -4,7 +4,9 @@
 
 ![front](renders/iso_back.png)
 
-- `src/build_rammstein.py`: every fabricated part, from named dimensions.
+- `src/rammstein/params.py`: bought parts by catalogue id and the master sizes; change one line there and the rest follows.
+- `src/rammstein/core.py`: core and carbon plates, from `robot.cad.chassis`. `parts.py`: bumper, pods, ramp, wheels.
+- `src/build_rammstein.py`: entry point that `spec.json` calls.
 - `make_spec.py`: writes `spec.json` (parts, screws, wires, joints).
 - `renders/`: current model. `compare/`: model against the photos.
 
