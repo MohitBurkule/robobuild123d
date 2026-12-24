@@ -4,6 +4,13 @@
 ring diameter. [part] = given by a bought part. Everything else follows from those by the relations below.
 """
 from robot.cad import gears
+from robot.cad.bay import Box3
+from robot.cad.chassis import Pack
+
+# ---------------------------------------------------------------- electronics (catalogue ids)
+BATTERY = "lipo_2s_350"
+ESC = "bbb_brushless_esc_20a"
+RX = "malenki_nano"
 
 # ---------------------------------------------------------------- shaft line and weapons
 SHAFT_Y, SHAFT_Z = 70.4, 47.6        # [photo] cross shaft centre
@@ -130,10 +137,20 @@ LEADS_X = (MOTOR_X - LEADS_W / 2, MOTOR_X + LEADS_W / 2)
 LEADS_Z = (FLOOR_Z + FLOOR_T + WALL + 1.3 * CORNER_R, FLOOR_Z + FLOOR_T + LEADS_H + 1.0)
 MOTOR_HUB_R = 3.0                    # [part] relief for the shaft end and circlip under the motor
 
-# ---------------------------------------------------------------- bought parts in the box (their own origins)
-BATTERY_AT = (-30.5, WALL + 8.5 + CORNER_R * 1.2, Z0 + WALL + 5.6)                          # [part] 36 x 17 x 11, on the box floor
-ESC_AT = (-20.0, DEPTH - WALL - 2.1, (Z0 + Z1) / 2)                           # [part] 23 x 12 x 4, flat on the front wall
-RX_AT = (12.6, BATTERY_AT[1] + 0.3, Z0 + WALL + 2.5 + SLIDE)          # [part] Malenki 23 x 16 x 5, on the box floor beside the battery
+# ---------------------------------------------------------------- bought parts in the box (world frame, sizes from the catalogue)
+TAPE = 0.1                           # under battery and ESC
+BATTERY_END = 1.4                    # free behind the battery, for its corners in the rounded box
+_BAT, _ESC, _RX = (Pack.of(i).size for i in (BATTERY, ESC, RX))
+BATTERY_AT = (round(X_L + WALL + BATTERY_END + _BAT[0] / 2, 3), WALL + 1.2 * CORNER_R + _BAT[1] / 2, Z0 + WALL + TAPE + _BAT[2] / 2)     # on the box floor
+ESC_AT = (-20.0, DEPTH - WALL - TAPE - _ESC[2] / 2, (Z0 + Z1) / 2)      # on edge, flat on the front wall
+RX_AT = (12.6, BATTERY_AT[1] + 0.3, Z0 + WALL + SLIDE + _RX[2] / 2)     # on the box floor beside the battery
+
+
+def _box(at, size):
+    return Box3(*(tuple(c + s * d / 2 for c, d in zip(at, size)) for s in (-1, 1)))
+
+
+BATTERY_BOX, RX_BOX, ESC_BOX = _box(BATTERY_AT, _BAT), _box(RX_AT, _RX), _box(ESC_AT, (_ESC[0], _ESC[2], _ESC[1]))
 
 
 def origin(part):

@@ -1,98 +1,26 @@
-"""Printed frame: the white body (pods + left arm, printed on its left side), right arm, plates, floor, horns and feet."""
+"""Printed frame round the body (tub.py): right arm, rear plate, floor, horns and feet."""
 import build123d as bd
 
 from . import joints, params as P
-from .solids import block, post, prism, rod, rounded
-
-BIG = 200.0
+from .solids import BIG, block, prism, rod, rounded
 
 
-def _profile(inset=0.0):
-    """Side outline of the box with its cut rear top corner; `inset` is the wall."""
-    pts = [(0, P.Z0), (P.DEPTH, P.Z0), (P.DEPTH, P.Z1), (P.CHAMFER_Y, P.Z1), (0, P.CHAMFER_Z)]
-    sk = bd.Sketch() + bd.make_face(bd.Polyline(*pts, close=True))
-    return bd.offset(sk, -inset, kind=bd.Kind.INTERSECTION) if inset else sk
-
-
-def _slot(extra=0.0):
-    x0, x1 = P.SLOT_X
-    return block((x0 - extra, x1 + extra), (P.SLOT_Y - extra, BIG), (0, BIG))
-
-
-def _bosses(host):
-    """Insert posts and thread posts on the inside of `host` for every screw that ends in it."""
-    deep = P.INSERT_L + 1.0
-    out = []
-    for s in joints.all_screws():
-        if s.into != host:
-            continue
-        if s.clamps in WALLED:
-            out.append(_walled_boss(s, deep))
-        elif s.clamps == "horns":  # two screws, one block
-            x, y, z = s.face
-            r, mid = P.INSERT_BOSS_R, sum(P.HORN_Y) / 2
-            out.append(block((x - r, x + r), (min(y - r, mid), max(y + r, mid)), (z - deep, z)))
-        elif s.clamps == "switch":
-            out.append(post(P.SWITCH_POST_R, s.face, s.axis, float(s.size.split("x")[1])))
-        elif s.insert:
-            out.append(post(P.INSERT_BOSS_R, s.face, s.axis, deep))
-    return out
-
-
-WALLED = ("end_plate", "arm_r")
-
-
-def _walled_boss(s, deep):
-    """Boss near a corner of the box: a block that runs into the floor or roof and the wall beside it. A round post there
-    leaves gaps too narrow to print or to round."""
-    x, y, z = s.face
-    r = P.INSERT_BOSS_R
-    high = z > (P.Z0 + P.Z1) / 2
-    height = (z - r, BIG) if high else (0, z + r)
-    if s.clamps == "arm_r":
-        return block((x - r, x + r), (y - deep, y), height)
-    rear = high and y + 2 * r < P.DEPTH
-    return block((x - deep, x), (-BIG, y + r) if rear else (y - r, BIG), height)
-
-
-def _arm_outline(root):
+def arm_outline(root):
     """Gusset from the box front (`root` = low and high z there) to the round tip on the shaft line."""
     tip = bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(P.ARM_TIP_R)
     heel = bd.Pos(P.DEPTH - P.WALL / 2, sum(root) / 2) * bd.Rectangle(P.WALL, root[1] - root[0])
     return bd.Sketch() + bd.make_hull((bd.Sketch() + tip + heel).edges())
 
 
-def _arm_window(outline, rim):
+def arm_window(outline, rim):
     """Weight window: the gusset less a rim, kept clear of the tip."""
     keep = bd.Pos(P.SHAFT_Y, P.SHAFT_Z) * bd.Circle(P.ARM_TIP_R + rim)
     return rounded(bd.offset(outline, -rim) - keep, P.CORNER_R)
 
 
-def body():
-    outer = prism(_profile(), P.X_L, P.X_R) - _slot()
-    cavity = prism(_profile(P.WALL), P.X_L + P.WALL, P.X_R) - _slot(P.WALL)
-    x0, x1 = P.FLOOR_X
-    y, z = (P.FLOOR_Y[0], P.DEPTH), P.FLOOR_Z + P.FLOOR_T
-    step = block((x0 - P.FLOOR_GAP, x1 + P.FLOOR_GAP), (y[0] - P.FLOOR_GAP, BIG), (0, z))
-    lid = block((P.SLOT_X[1], x1 + P.FLOOR_GAP + P.WALL), (y[0] - P.FLOOR_GAP - P.WALL, y[1]), (P.Z0, z + P.WALL))
-    skids = [block((x - P.SKID / 2, x + P.SKID / 2), (0, P.SKID), (0, P.Z0)) for x in P.SKID_X]
-    shell = outer - (cavity - lid) - step + skids + [b & outer for b in _bosses("body")]
-    outline = _arm_outline((P.Z0, P.Z1))
-    foot_pad = [(P.DEPTH - P.WALL, P.Z0), (P.FOOT_L_Y[1], P.Z0), (P.FOOT_L_Y[1], P.Z0 + P.FOOT_L_H), (P.DEPTH - P.WALL, P.Z0 + P.FOOT_L_H + 6)]
-    arm = prism(outline - _arm_window(outline, 5.0), P.X_L, P.X_L + P.ARM_L_T) + prism(foot_pad, P.X_L, P.X_L + P.ARM_L_T)
-    tip = rod(P.CAP_R, P.X_L, P.ARM_L_X, P.SHAFT_Y, P.SHAFT_Z)
-    sx, sy = P.SWITCH_AT
-    e = 1.4 * P.CORNER_R                                # bevel under the rounded inside corner of the right arm
-    w, d = P.SWITCH_BODY
-    switch = block((sx - w / 2, sx + w / 2), (sy - d / 2, sy + d / 2), (P.Z1 - P.SWITCH_DEPTH, BIG))
-    leads = block(P.LEADS_X, (P.DEPTH - P.WALL - 1, P.DEPTH + 1), P.LEADS_Z)
-    relief = prism([(P.DEPTH - e, P.Z1), (P.DEPTH, P.Z1 - e), (BIG, P.Z1 - e), (BIG, BIG), (P.DEPTH - e, BIG)], P.X_L, P.X_R)
-    return shell - relief + arm + tip - switch - leads
-
-
 def arm_r():
     x0, x1 = P.ARM_R_X, P.ARM_R_X + P.ARM_T
-    outline = _arm_outline((P.Z0 + 0.5, P.Z1))
+    outline = arm_outline((P.Z0 + 0.5, P.Z1))
     plate = prism(outline, x0, x1) - block((-BIG, BIG), (-BIG, P.DEPTH), (0, BIG))
     flange = block((x0, P.FLANGE_X1), (P.DEPTH, P.DEPTH + P.FLANGE_T), (P.Z0 + 0.5, P.Z1))
     lip = block((x0, P.FLANGE_X1), (P.DEPTH - P.LIP, P.DEPTH + P.FLANGE_T), (P.Z1, P.Z1 + P.LIP_T))
@@ -101,10 +29,6 @@ def arm_r():
     heel = bd.Vector(P.DEPTH - P.SHAFT_Y, (P.Z0 + P.Z1) / 2 - P.SHAFT_Z).normalized() * P.HUB_BOLT_R
     pin = rod(P.PIN_D / 2, x0, x1, P.SHAFT_Y + heel.X, P.SHAFT_Z + heel.Y)   # lock pin, on the hole circle of the ring hub
     return plate + flange + toe + lip - pin
-
-
-def end_plate():
-    return prism(_profile(), P.X_R, P.X_R + P.END_T)
 
 
 def rear_plate():
@@ -152,4 +76,4 @@ def foot_l():
     return _foot(P.X_L + P.ARM_L_T + P.FOOT_W / 2, P.FOOT_L_Y, P.FOOT_L_TIP, P.Z0, h=P.FOOT_L_H)
 
 
-PARTS = {f.__name__: f for f in (body, arm_r, end_plate, rear_plate, floor, horns, foot_r, foot_l)}
+PARTS = {f.__name__: f for f in (arm_r, rear_plate, floor, horns, foot_r, foot_l)}

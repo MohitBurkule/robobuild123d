@@ -1,6 +1,8 @@
 """Three small makers shared by the part files: a prism along x from a (y, z) outline, a rod along x, a box from limits."""
 import build123d as bd
 
+BIG = 200.0                          # past everything
+
 
 def prism(outline, x0, x1):
     """Solid between x0 and x1; `outline` is a list of (y, z) points or a Sketch drawn in (y, z)."""
