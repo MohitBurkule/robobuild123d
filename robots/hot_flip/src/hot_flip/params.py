@@ -74,7 +74,7 @@ MOT, PACK, LIFT_SERVO = Gearmotor.of(MOTOR), Pack.of(BATTERY, PACK_TURN), Servo.
 MOTOR_SLIP = 2 * TOUCH            # gearbox to the wall
 MOTOR_X = MotorSeat.x_at_wall(MOT, TUB_HW, WALL, MOTOR_SLIP)
 SADDLE_T, SADDLE_IN = 1.6, 5.0    # each of the two saddles under a motor: thickness, and how far its far side lies from wall or motor's middle
-CHEEK_UP = 2.0                    # the saddles' cheeks and the stop behind the motor reach this far over the shaft
+CHEEK_UP = 2.0                    # the saddles' cheeks reach this far over the shaft
 SHAFT_ROOM = 2.4                  # radius of the opening round the shaft's collar
 REAR_POST_Y = CORE.screws[2][1]
 POST_R = CORE.boss_r, ROOT - REAR_POST_Y - MOT.width / 2 - CORE.snug - WALL     # half width of the screw posts: front; rear, just into the saddles
@@ -82,10 +82,11 @@ POST_GAP = 3.0                    # a post this near to a wall runs into it
 STOP_L, STOP_UP = 6.0, 3.0        # printed stops round the pack: length at its ends (twice that along its sides), height over its underside
 BAR_T = 1.6                       # bars under the pack's foam and the servo
 HOLD_L = 12.0                     # length of the lid's ribs over servo and pack
+MOTOR_HOLD = 6.0                  # and of those over the gearboxes, across the robot
 LID_FRONT = slope_y(LID_TOP, UNDER_V) - 0.6
 SLOT_X = (CORE.horn_x[0] - 1.0, LEVER_X[1] + 1.0)
 SLOT_Y = -2.5, CORE.servo[1] - CORE.horn_r - 1.3      # the lever's part of the slot, from where the horn joins it; no wire fits beside the lever
-WIRE_WAYS = (-4.0, 4.0, -12.5, -7.0), (6.0, 12.5, -5.0, 3.0), (-80.0, -27.0, 24.5, 32.0)      # through the lid: motor and servo leads, pack leads out of the left edge
+WIRE_WAYS = (-4.0, 4.0, -12.5, -7.0), (7.0, 13.5, -5.0, 3.0), (-80.0, -27.0, 24.5, 32.0)      # through the lid: motor and servo leads, pack leads out of the left edge
 
 # ------------------------------------------------------------------------------------------------ shell
 SKIRT_Z = 1.2                     # lower edge of the shell
