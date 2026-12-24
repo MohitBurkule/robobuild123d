@@ -32,6 +32,7 @@ def outline():
     sk = b.Rectangle(2 * TOP_X, 2 * EDGE_Y) + ears
     concave = [v for v in sk.vertices() if abs(abs(v.X) - TOP_X) < 1e-6 and abs(v.Y) < DY / 2]   # side edge meets an ear
     sk = b.fillet(concave, FILL_R)   # Fillet1: R10 from the side edge into the ear, tangent to both
+    sk = (sk + [b.Pos(0, sy * (DY / 2 + EDGE_Y) / 2) * b.Rectangle(DX, EAR_R) for sy in (1, -1)]).clean()   # front and rear edges run straight on until they touch the ears' outer arcs
     sk -= b.Pos(0, (SHOULDER + EDGE_Y) / 2) * b.Rectangle(2 * NOTCH_X1, EDGE_Y - SHOULDER)           # front notch
     sk += b.Pos(0, (SHOULDER + TAB_Y) / 2) * b.Rectangle(2 * NOTCH_X0, TAB_Y - SHOULDER)             # Boss-Extrude2 tab
     corners = [(sx * x, y) for sx in (1, -1) for x, y in ((NOTCH_X1, SHOULDER), (NOTCH_X0, SHOULDER), (NOTCH_X0, TAB_Y), (NOTCH_X1, EDGE_Y))]

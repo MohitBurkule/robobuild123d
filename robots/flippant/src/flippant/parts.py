@@ -1,9 +1,11 @@
 """Flippant's own parts: tub with printed lip, lid, front panel, bar with hoops."""
 import build123d as bd
 
-from robot.cad.parts_lib import BlindBore, both, extrude_z, hull_yz, one, rect, rod_x, rod_z, side_profile, span
-from robot.cad.rounding import closed_mesh, ease_many, soften_plan
+from robot.cad.parts_lib import BlindBore, both, catalog_size, extrude_z, hull_yz, one, rect, rod_x, rod_z, side_profile, span
+from robot.cad.rounding import closed_mesh, combined, ease_many, soften_plan
 from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH, side_collar
+
+from robot.servo_lifter_spec import SWITCH_ID
 
 from . import params as P
 
@@ -45,7 +47,7 @@ def ear():
 def bosses():
     (x, y), _, (xr, yr), _ = C.screws
     w, top = P.BOSS_WEB, P.LID_Z
-    out = C.boss(x, y) + span(x, P.HALF_W - EPS, y - w, y + w, 0, top) + span(x - w, x + w, C.well_r + EPS, y, 0, top)
+    out = C.boss(x, y) + span(x, C.well_x1 - EPS, y - w, y + w, 0, top)
     return out + C.boss(xr, yr) + span(xr - w, xr + w, P.REAR_Y + EPS, yr, 0, top)
 
 
@@ -56,7 +58,14 @@ def lip():
     under_panel = P.on_panel(P.PANEL_L + P.FIT, -P.PANEL_T - TOUCH)
     top = P.on_panel(P.PANEL_L + P.FIT)
     rear = (back, C.belly), (back + (under_panel[1] - C.belly) * P.TAN / 2, under_panel[1] + (P.LIP_BACK - back) * P.TAN / 2)
-    return side_profile([rear[0], rear[1], under_panel, top, (tip[0], tip[1] + P.LIP_T), tip, (P.LIP_Y - C.belly, P.LIP_Z), (P.LIP_BACK, C.belly)], -P.HALF_W, P.HALF_W)
+    return side_profile([rear[0], rear[1], under_panel, top, (tip[0], tip[1] + P.LIP_T), tip, (P.LIP_Y - P.LIP_FLAT, P.LIP_Z), (P.LIP_BACK, C.belly)], -P.HALF_W, P.HALF_W)
+
+
+def skirt():
+    """Clear strip stuck under the lip; it closes the gap to the floor."""
+    x, y, t = P.SKIRT
+    z = P.LIP_Z - TOUCH
+    return one(span(-x, x, P.LIP_Y - P.LIP_FLAT + OVER, y, z - t, z))
 
 
 def tub():
@@ -87,9 +96,13 @@ def lid():
     face = rect(-x1, x1, P.REAR_Y, P.LID_FRONT)
     for s in (1, -1):
         face -= rect(s * inner, s * FAR, -FAR, y)
+    for s in (1, -1):             # no narrow tongue between wheel and ear
+        face -= rect(s * (P.HALF_W - P.EAR_T - P.EAR_GAP), s * FAR, y - OVER, P.HINGE[0])
     face = ear_notch(face, P.EAR_ROOT) - rect(*P.SLOT_X, P.SLOT_Y[0], FAR)
+    for hole in P.WINDOWS:
+        face -= rect(*hole)
     body = extrude_z(soften_plan(face, P.BLEND), P.LID_Z, P.LID_TOP)
-    for rib in C.holders(P.LID_Z + EPS, pack_y=P.LID_FRONT - 2 * OVER):
+    for rib in C.holders(P.LID_Z + EPS, pack_y=P.PACK_RIB_Y):
         body += rib
     x, y = P.SWITCH
     for s in (1, -1):
@@ -104,6 +117,16 @@ def lid():
     return one(body)
 
 
+def window():
+    """Clear sheet on the lid: the works stay in view and covered. It leaves out the switch, the smiley and the lever's slot."""
+    face = bd.Sketch() + [rect(*part) for part in P.GLASS]
+    (x, y), (long, wide, _), gap = P.SWITCH, catalog_size(SWITCH_ID), 2 * P.GLASS_GAP
+    face = soften_plan(face - bd.Pos(x, y) * bd.Rectangle(long + gap, wide + gap), P.BLEND)
+    for sx, sy in C.screws[:2]:
+        face -= bd.Pos(sx, sy) * bd.Circle(M2_CLEAR / 2)
+    return one(extrude_z(face, P.LID_TOP, P.LID_TOP + P.GLASS_T))
+
+
 def on_face(sketch, lift, thick):
     """A sketch (x, distance down the slope) laid at `lift` over the panel's top face and extruded."""
     plane = bd.Plane(origin=(0, *P.on_panel(0, lift)), x_dir=(1, 0, 0), z_dir=(0, P.SIN, P.COS))
@@ -113,6 +136,7 @@ def on_face(sketch, lift, thick):
 def panel():
     x1 = P.HALF_W - C.wall - P.FIT
     face = bd.Pos(0, P.PANEL_L / 2) * bd.Rectangle(2 * x1, P.PANEL_L)
+    face = bd.fillet(face.vertices().group_by(bd.Axis.Y)[-1], P.PANEL_R)          # clear of the rounded corners beside the lip
     face = ear_notch(face, P.EAR_ROOT + P.PANEL_T * P.SIN, lambda y: (y - P.PANEL_Y) / P.COS) - rect(*P.SLOT_X, -OVER, (P.SLOT_Y[1] - P.PANEL_Y) / P.COS)
     face = soften_plan(face, P.BLEND)
     for s in P.PANEL_SCREWS:
@@ -128,35 +152,71 @@ def panel():
 
 
 # ------------------------------------------------------------------------------------------------ weapon
-def arch(x, width, arc, r=P.HOOP_R):
-    """Curved band over the bar; its plane is turned by HOOP_YAW, its root sits on the hinge line at x."""
-    a0, a1 = arc
-    t = P.HOOP_T / 2
-    band = [bd.CenterArc((0, 0), radius, a1, a0 - a1) for radius in (r - t, r + t)]
-    ends = [bd.Line(band[0] @ k, band[1] @ k) for k in (0, 1)]
-    face = bd.make_face([*band, *ends])
-    solid = bd.Pos(r, 0, 0) * bd.extrude(bd.Plane.XZ * face, width / 2, both=True)
-    return bd.Pos(x, P.HINGE[0], P.HINGE[1] + P.HOOP_UP) * bd.Rot(0, 0, 90 + P.HOOP_YAW) * solid
+def hoop_plane(x0, x1):
+    """Upright plane of a hoop: from the rod at x0 to its tip over the panel at x1, and the length between them."""
+    run = bd.Vector(x1 - x0, P.TIP_Y - P.HINGE[0], 0)
+    return bd.Plane(origin=(x0, P.HINGE[0], 0), x_dir=run, z_dir=run.cross(bd.Vector(0, 0, 1))), run.length
+
+
+def band(line, plane):
+    """A bent strip round `line`, drawn in the plane."""
+    face = bd.make_face(bd.offset(line, P.HOOP_T / 2, side=bd.Side.BOTH, closed=True).edges())
+    return plane * bd.extrude(face, P.HOOP_W / 2, both=True)
+
+
+def arch(x0, x1, rise):
+    """Hoop that stands on the rod and comes down on the panel in front of the bar."""
+    plane, long = hoop_plane(x0, x1)
+    tip = P.on_panel((P.TIP_Y - P.PANEL_Y) / P.COS)[1]
+    line = bd.SagittaArc((0, P.HINGE[1]), (long, tip), rise)
+    return band(line, plane) + plane * foot(line)
+
+
+def foot(line):
+    """The hoop's root widens in two flats towards its lug."""
+    def ring(reach, more):
+        t = reach / line.length
+        return bd.Plane(origin=line @ t, x_dir=(0, 0, 1), z_dir=line % t) * bd.Rectangle(P.HOOP_W + 2 * more, P.HOOP_T + 2 * more)
+    low, mid, high = (ring(*k) for k in P.FOOT)
+    return bd.loft([low, mid]) + bd.loft([mid, high])
+
+
+def spike(x0, x1):
+    return band(bd.ThreePointArc(*P.SPIKE), hoop_plane(x0, x1)[0])
+
+
+def bar():
+    """The bar stands ahead of the rod, its foot follows lid and panel."""
+    y0, y1 = P.BAR_Y
+    foot = [(y, P.LID_TOP + P.BAR_GAP - max(0, y - P.PANEL_Y) * P.TAN) for y in (y1, y0)]
+    return side_profile([(y0, P.BAR_Z), (y1, P.BAR_Z), *foot], -P.BAR_HW, P.BAR_HW)
+
+
+def lug(x, wide):
+    """The bar's lug round the rod."""
+    y, z = P.HINGE
+    return hull_yz([(y, z, P.LUG_R), (P.BAR_Y[0] + OVER, P.BAR_Z - OVER, OVER), (P.BAR_Y[0] + OVER, z - P.LUG_R + OVER, OVER)], x - wide / 2, x + wide / 2)
 
 
 def hoops():
-    """The bar on the hinge pins with its hoops and the slotted lever that the servo swings, one print."""
+    """The bar with its hoops, the lugs that turn on the rod and the slotted lever that the servo swings, one print."""
     y, z = P.HINGE
-    body = hull_yz([(y, z, P.BAR_R), (y + P.BAR_REACH, z, P.BAR_R)], -P.BAR_HW, P.BAR_HW) + C.lever(*P.LEVER_X, root=P.BAR_R)
-    for x, width in P.HOOPS:
-        body += arch(x, width, P.HOOP_ARC)
-    x, width, a1, a0 = P.FIN
-    body += arch(x, width, (a0 + P.HOOP_YAW, a1 + P.HOOP_YAW))
+    body = bar() + lug(sum(P.LEVER_X) / 2, P.LUG_W) + C.lever(*P.LEVER_X, root=P.LUG_R)
+    for x0, *_ in P.HOOPS:
+        body += lug(x0, P.LUG_W)
     body = ease_many(one(body), (P.BLEND, C.blend_min), checks=(closed_mesh(),))
-    return one(body - both(rod_x(P.PIN_D / 2 + P.PLAY, P.BAR_HW - P.SEAT_L, FAR, y, z)))
+    for hoop in P.HOOPS:
+        body = combined(body, one(arch(*hoop) - side_profile(under(P.TIP_GAP), -FAR, FAR)))
+    body = combined(body, spike(*P.HOOPS[P.SPIKE_ON][:2]))
+    return one(body - rod_x(P.PIN_D / 2 + P.PLAY, -FAR, FAR, y, z))
 
 
 def horn():
     return C.horn(P.LEVER_X[1])
 
 
-def pin_r():
-    return rod_x(P.PIN_D / 2, P.BAR_HW - P.SEAT_L + EPS, P.HALF_W, *P.HINGE)
+def rod():
+    return rod_x(P.PIN_D / 2, -P.HALF_W, P.HALF_W, *P.HINGE)
 
 
 # ------------------------------------------------------------------------------------------------ stickers
@@ -166,8 +226,19 @@ def strip():
 
 
 def label():
+    """Name label; it is cut out where the lever dips into the panel."""
     x, s, long, wide = P.LABEL
-    return one(on_face(bd.Pos(x, s) * bd.RectangleRounded(long, wide, OVER), 0, P.STICKER_T))
+    face = bd.Pos(x, s) * bd.RectangleRounded(long, wide, OVER) - rect(*P.SLOT_X, -FAR, (P.SLOT_Y[1] - P.PANEL_Y) / P.COS)
+    return one(on_face(soften_plan(face, P.PEN_R), 0, P.STICKER_T))
+
+
+def name():
+    """The letters, read from the front."""
+    x, s, *_ = P.LABEL
+    text = bd.Text(P.NAME, P.NAME_H, font_style=bd.FontStyle.BOLD)
+    text = bd.Sketch() + [soften_plan(letter, P.PEN_R) for letter in text.faces()]
+    text = bd.Pos(*(-text.bounding_box().center())) * text
+    return on_face(bd.Pos(x, s) * bd.Rot(0, 0, 180) * text, P.STICKER_T, P.STICKER_T)
 
 
 def smiley():
@@ -175,6 +246,14 @@ def smiley():
     return rod_z(r, P.LID_TOP, P.LID_TOP + P.STICKER_T, x, y)
 
 
-PARTS = {f.__name__: f for f in (tub, lid, panel, hoops, horn, pin_r, strip, label, smiley)}
-PARTS["pin_l"] = lambda: one(bd.mirror(pin_r(), bd.Plane.YZ))
+def face():
+    """Eyes and mouth of the smiley."""
+    x, y, _ = P.SMILEY
+    mouth = bd.offset(bd.CenterArc((0, 0), P.MOUTH_R, *P.MOUTH_ARC), P.MOUTH_T / 2, side=bd.Side.BOTH, closed=True)
+    drawn = bd.Sketch() + [bd.Pos(*at) * bd.Ellipse(*P.EYE) for at in P.EYES] + bd.make_face(mouth.edges())
+    top = P.LID_TOP + P.STICKER_T
+    return bd.extrude(bd.Pos(x, y, top) * bd.Rot(0, 0, P.FACE_TURN) * drawn, P.STICKER_T)
+
+
+PARTS = {f.__name__: f for f in (tub, lid, window, panel, skirt, hoops, rod, horn, strip, label, name, smiley, face)}
 PARTS |= C.wheel_parts()

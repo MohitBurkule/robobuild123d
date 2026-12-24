@@ -31,6 +31,7 @@ TOWER_Y = (-98.2, -77.4)
 TOWER_TOP = 28.2
 REAR_Y = -134.6
 LID_T = 0.75
+LID_LINK_GAP = 1.0                   # the front lid ends this far ahead of the link
 POST_R, INSERT_R, INSERT_L, POST_H = 3.0, 1.5, 3.0, 5.5
 CORE_R = 1.9                         # posts are hollow below the insert
 POST_NEAR = 6.0                      # a post this close to a wall is joined to it

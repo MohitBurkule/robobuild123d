@@ -207,7 +207,13 @@ def _holes(lid):
 
 
 def lid_front():
-    return _sheet(_rect(-P.BOX_X, P.BOX_X, P.TOWER_Y[1] + P.FIT, P.FRONT_Y), P.BOX_TOP, _holes("lid_front"))
+    """Runs on between the towers up to the link, so the board under it is covered from behind too."""
+    front = _rect(-P.BOX_X, P.BOX_X, P.TOWER_Y[1] + P.FIT, P.FRONT_Y)
+    x = P.TOWER_IN - P.WALL
+    tongue = _rect(-x, P.RIGHT_LID_X0, P.HORN_PIN[0] + P.EYE_R + P.LID_LINK_GAP, P.TOWER_Y[1] + P.WALL)
+    plan = front + tongue
+    root = [v for v in plan.vertices() if abs(v.X) < P.BOX_X - P.SNUG and v.Y > P.TOWER_Y[1]]
+    return _sheet(fillet(root, P.EASE[0]), P.BOX_TOP, _holes("lid_front"))
 
 
 def lid_rear():
