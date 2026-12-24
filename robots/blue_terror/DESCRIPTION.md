@@ -1,5 +1,7 @@
 # Blue Terror: full rebuild description from the reference photo
 
+> **Older text, partly wrong.** It was written before the camera solve: it has six lid screws (there are five), a 54 mm wide tub (68 mm), 24 to 26 mm wheels (33 mm) and six motors. See SOLVE.md.
+
 Source photo (only one):
 - `robots/blue_terror/reference/blue-terror.aws72.webp` (1469 × 1220 px): AWS 72. Cut out onto white by the AWS wiki. The camera is at the **front-right**, about **35–40° down**; the front (the clear scoop) faces the lower right, so the robot's **right** side, with its three wheels, is on the image **left**, and the left side's three wheels are at the upper right. The clear polycarbonate parts pick up a strong **green tint** from the cut-out background (the scoop is really **clear**).
 

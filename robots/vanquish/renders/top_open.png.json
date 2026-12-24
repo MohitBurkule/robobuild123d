@@ -1,0 +1,133 @@
+{
+ "spec": "/home/user/robobuild123d/robots/vanquish/spec.json",
+ "rendered_at": 1798078904.853532,
+ "bodies": [
+  "half_r",
+  "half_l",
+  "blade",
+  "prop_shaft",
+  "nut_m5",
+  "bearing",
+  "wmotor",
+  "bell",
+  "fork_r",
+  "ins_fork_r0",
+  "ins_fork_r1",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "fork_l",
+  "ins_fork_l0",
+  "ins_fork_l1",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "ins_top_0",
+  "ins_low_0",
+  "ins_top_1",
+  "ins_low_1",
+  "battery",
+  "wesc",
+  "rx",
+  "switch",
+  "scr_base_0",
+  "scr_base_1",
+  "scr_base_2",
+  "scr_fork_r0",
+  "scr_fork_r1",
+  "scr_fork_l0",
+  "scr_fork_l1",
+  "scr_top_0",
+  "scr_low_0",
+  "scr_top_1",
+  "scr_low_1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.2858791391047208e-15,
+    -35.05,
+    9.05
+   ],
+   "to": [
+    30.85,
+    -11.0,
+    13.55
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    33.85,
+    -11.0,
+    13.55
+   ],
+   "to": [
+    43.0,
+    -3.7500000000000013,
+    6.550000000000001
+   ]
+  },
+  "w_phase": {
+   "from": [
+    21.0,
+    -3.7499999999999987,
+    9.55
+   ],
+   "to": [
+    7.5,
+    14.6,
+    28.5
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    33.85,
+    -11.0,
+    13.55
+   ],
+   "to": [
+    -43.775,
+    -10.1,
+    6.25
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -20.775,
+    -2.0999999999999996,
+    6.25
+   ],
+   "to": [
+    -20.049999999999997,
+    -25.800000000000004,
+    10.5
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    -43.775,
+    -2.0999999999999996,
+    6.25
+   ],
+   "to": [
+    20.049999999999997,
+    -19.8,
+    10.5
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -20.775,
+    -10.1,
+    6.25
+   ],
+   "to": [
+    43.0,
+    -3.7500000000000013,
+    12.55
+   ]
+  }
+ }
+}

@@ -1,140 +1,138 @@
 {
- "spec": "/workspace/github__MohitBurkule__robobuild123d/robots/blue_terror/spec.json",
- "rendered_at": 1795131697.2330675,
+ "spec": "/home/user/robobuild123d/robots/blue_terror/spec.json",
+ "rendered_at": 1798078196.2892578,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "wheel_l2",
-  "wheel_r2",
-  "scoop",
-  "el_battery",
-  "el_esc",
-  "el_rx",
-  "el_switch",
+  "tub",
   "lid",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "dm_wheel_l2",
-  "dm_wheel_r2",
-  "fs_lid_0",
-  "fs_lid_1",
-  "fs_lid_2",
-  "fs_lid_3",
-  "fs_lid_4",
-  "fs_lid_5"
+  "ins_lid_rr",
+  "ins_lid_rl",
+  "ins_lid_rm",
+  "ins_lid_fr",
+  "ins_lid_fl",
+  "scoop",
+  "ins_scoop_r0",
+  "ins_scoop_r1",
+  "ins_scoop_l0",
+  "ins_scoop_l1",
+  "clamp",
+  "cap",
+  "ins_clamp_0",
+  "ins_clamp_1",
+  "ins_cap_0",
+  "ins_cap_1",
+  "hub_fr",
+  "wheel_fr",
+  "hub_mr",
+  "wheel_mr",
+  "motor_mr",
+  "hub_rr",
+  "wheel_rr",
+  "motor_rr",
+  "hub_fl",
+  "wheel_fl",
+  "hub_ml",
+  "wheel_ml",
+  "motor_ml",
+  "hub_rl",
+  "wheel_rl",
+  "motor_rl",
+  "battery",
+  "pad",
+  "rx_esc",
+  "switch",
+  "ins_switch_0",
+  "ins_switch_1",
+  "label",
+  "ink",
+  "scr_lid_rr",
+  "scr_lid_rl",
+  "scr_lid_rm",
+  "scr_lid_fr",
+  "scr_lid_fl",
+  "scr_scoop_r0",
+  "scr_scoop_r1",
+  "scr_scoop_l0",
+  "scr_scoop_l1",
+  "scr_clamp_0",
+  "scr_clamp_1",
+  "scr_cap_0",
+  "scr_cap_1",
+  "axle_r",
+  "axle_l",
+  "scr_switch_0",
+  "scr_switch_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    0.0,
-    27.0,
-    -1.15
+    -1.3471114790620886e-15,
+    32.25,
+    14.9
    ],
    "to": [
-    -2.4492935982947064e-16,
-    -45.61,
-    2.5
+    -19.0,
+    18.6,
+    14.45
    ]
   },
   "w_sw_esc": {
    "from": [
-    2.4492935982947064e-16,
-    -37.61,
-    2.5
+    -16.0,
+    18.6,
+    14.45
    ],
    "to": [
-    -10.0,
-    -20.0,
-    -0.6499999999999999
+    1.5,
+    14.600000000000001,
+    7.15
    ]
   },
-  "w_esc_rx": {
+  "w_mr": {
    "from": [
-    -10.0,
-    -8.0,
-    -0.6499999999999999
+    24.5,
+    22.6,
+    7.15
    ],
    "to": [
-    12.0,
-    -7.2,
-    -4.15
-   ]
-  },
-  "w_m0": {
-   "from": [
-    -18.0,
-    -14.0,
-    -0.6499999999999999
-   ],
-   "to": [
-    2.1499999999999986,
-    -32.0,
-    0.0
-   ]
-  },
-  "w_m1": {
-   "from": [
-    -2.0,
-    -14.0,
-    -0.6499999999999999
-   ],
-   "to": [
-    -2.1499999999999986,
-    -32.0,
-    0.0
-   ]
-  },
-  "w_m2": {
-   "from": [
-    -18.0,
-    -14.0,
-    -0.6499999999999999
-   ],
-   "to": [
-    2.1499999999999986,
+    11.049999999999999,
     0.0,
-    0.0
+    16.4
    ]
   },
-  "w_m3": {
+  "w_rr": {
    "from": [
-    -18.0,
-    -14.0,
-    -0.6499999999999999
+    24.5,
+    22.6,
+    7.15
    ],
    "to": [
-    -2.1499999999999986,
-    -1.3287417770748784e-15,
-    0.0
+    11.049999999999999,
+    -42.2,
+    16.4
    ]
   },
-  "w_m4": {
+  "w_ml": {
    "from": [
-    -18.0,
-    -14.0,
-    -0.6499999999999999
+    1.5,
+    22.6,
+    7.15
    ],
    "to": [
-    2.1499999999999986,
-    32.0,
-    0.0
+    -11.049999999999999,
+    -1.2797559051089842e-15,
+    16.4
    ]
   },
-  "w_m5": {
+  "w_rl": {
    "from": [
-    -18.0,
-    -14.0,
-    -0.6499999999999999
+    1.5,
+    22.6,
+    7.15
    ],
    "to": [
-    -2.1499999999999986,
-    32.0,
-    0.0
+    -11.049999999999999,
+    -42.2,
+    16.4
    ]
   }
  }
