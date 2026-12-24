@@ -13,6 +13,5 @@
   hit (nylon, 80 mm lever). The shape follows the photo, so it was not thickened. The check does not run without that shaft part.
 - `sharp_corners_ok` is set on five printed parts with a reason each. Screw posts and wall-to-floor corners are blended in the geometry.
 - The plough was a 1.8 mm skin held only by two tabs 64 mm behind the lip: 73 MPa under 300 N at the tip, nylon yields at 22 across layers.
-  Now the front 14 mm is solid and four ribs lean on the tub nose. `arch.blade_root_stress` then passes it as a stub (it stands out 23 mm
-  and is 25 mm tall) without a number. The same formula with that exemption off gives 17 MPa at worst, 8 mm behind the lip.
-  The outside shape is unchanged, so the lip angle in the photos limits how thick it can get there.
+  Now the front 14 mm is solid and four ribs lean on the tub nose, and `arch.blade_root_stress` gives 10 MPa. An earlier form of that
+  check also cut the thin tip 8 mm behind the lip and gave 17 there. The lip angle in the photos limits how thick it can get.
