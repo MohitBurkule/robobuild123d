@@ -229,7 +229,6 @@ def plough():
                 block((-60, 60), (PL_BACK - 1, rim_y - 0.01), (TOP + 0.3, 40)),          # flank rims end at the plate
                 block((LAND - flank_x(DECK), flank_x(DECK) - LAND), (PL_BACK - 1, S2[1] + 8), (DECK - 1.5, 40)),
                 block((LAND - flank_x(TOP + .3), flank_x(TOP + .3) - LAND), (PL_BACK - 1, rim_y - .01), (DECK, 40)),
-                block((-8, 8), (0, slope_y(17) - LAND), (14, 40)),                       # no knife edges where a cut meets a slope
                 side([(S2[1] + 11, TOP + .4), (S2[1] + 7.2, DECK), (PL_BACK - 1, DECK), (PL_BACK - 1, 40), (S2[1] + 11, 40)], (-60, 60)))
     notch = side([(0, 16), (40, 16), (40, 40), (0, 40)], (-12, 12))
     scallop = front(ring_pts(NOTCH_OUT), (0, 40))
@@ -244,11 +243,12 @@ def plough():
 
 def tape():
     """Band of clear packing tape on the plough's front face, cut along its corner chamfers."""
-    (z0, z1), run = TAPE_Z, (LIP[1] - RIM[1]) / (RIM[2] - LIP[2])
-    skin = side([(slope_y(z0), z0), (slope_y(z1), z1), (slope_y(z1, -TAPE_T), z1), (slope_y(z0, -TAPE_T), z0)], (-HIP[0], HIP[0]))
+    run = (LIP[1] - RIM[1]) / (RIM[2] - LIP[2])
+    h, mid = math.hypot(1, run), sum(TAPE_Z) / 2
     k = (HIP[0] - LIP[0]) / (LIP[1] - HIP[1])                                # the face widens upwards along the chamfer
-    w = [LIP[0] + (LIP[1] - slope_y(z)) * k - LAND for z in TAPE_Z]
-    return meet(skin, front([(w[0], z0), (w[1], z1), (-w[1], z1), (-w[0], z0)], (0, LIP[1] + 1)))
+    (w0, v0), (w1, v1) = ((LIP[0] + (LIP[1] - slope_y(z)) * k - LAND, (mid - z) * h) for z in TAPE_Z)       # half width, way down the slope
+    flat = {"type": "prism", "points": tidy([(-w0, v0), (-w1, v1), (w1, v1), (w0, v0)]), "height": TAPE_T}
+    return place(flat, (0, slope_y(mid) + TAPE_T / 2 / h, mid + TAPE_T / 2 * run / h), (-math.degrees(math.atan2(1, run)), 0, 0))
 
 
 def tub_outline(inset, z):
