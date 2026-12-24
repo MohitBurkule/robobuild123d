@@ -106,7 +106,7 @@ Result: `spec.json` (blue/purple build) and `spec_nameplate.json` (white AWS 66 
 
 ## White AWS 66 build against its photo (Dec 24)
 `tools/photo_cal.py` solves the photo's camera from the tub corners (elevation 50, not the picked 65; the check accepts 15 degrees either way) and reads the rest off it.
-- Fixed in `spec_nameplate.json`: white lid without tabs, picture out to the lid rim, open slot ahead of it, "PANTHERK II" as dark inlay, a clear guard on both sides that runs on 18 mm ahead of the nose, and a clean name plate. Its three screws used to sit in wells on the face; a tongue of the tub floor now holds it from below.
+- Fixed in `spec_nameplate.json`: white lid without tabs, picture out to the lid rim, open slot ahead of it, "PANTHERK II" as dark inlay, a clear guard on both sides that runs on 18 mm ahead of the nose, and a clean name plate. Its three screws used to sit in wells on the face; they now run out from inside the tub into the plate, as the heads in the photo's lid slot show (at x 8, not 12, so a straight driver passes between the motors).
 - The clear guards are in `see_through`: the photo mask drops their front halves against the cardboard.
 - Still different: the photo has no rear corner lid screws and its side screws sit at y -17, over the rear motors. Moving them leaves fewer than 60 % of the parts in common with `spec.json`, which `likeness.build` needs. The real switch is not visible; ours needs a slot at the picture's edge.
 - Letters: enclosed counters (P, A, R) fall out as loose solids if a full sheet lies under the text. A low spine under the feet joins the letters instead.

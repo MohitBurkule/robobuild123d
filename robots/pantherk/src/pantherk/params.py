@@ -142,21 +142,15 @@ SLOT_Y = (SW_Y - 3.0, SW_Y + 6.2)
 # PHOTO: lid without tabs, an open slot ahead of the picture, a clear guard on both sides, a clean name plate
 W_PIC_HX, W_PIC_Y0, W_PIC_Y1 = 30.5, -29.3, 23.4
 W_PIC_CLEAR = 0.9                  # picture stops this far from the screw heads and the switch slot
+W_PIC_T, W_PIC_R = 1.09, 1.03      # deep enough that the foot of its recess is rounded all round, beside the screws too
 W_GUARD_T = 2.0                    # clear polycarbonate sheet
+W_FRONT_SCREW_X = (-8.0, 0.0, 8.0)  # between the front motors, so a straight driver reaches the heads; PHOTO: two heads at about 12 show in the slot
 W_VENT_HX, W_VENT_Y = 20.5, (28.0, 30.4)
 W_GUARD_YZ = [(-16.0, -12.8), (68.0, -12.8), (72.0, -9.5), (32.0, 8.5), (-16.0, 8.5)]
 
-# the name plate is held from below: a tongue of the tub floor reaches under it, so its face stays free of screws
-LEDGE_HX, LEDGE_Y1, LEDGE_T = 18.0, 43.4, 2.0
-LEDGE_Z1 = TUB_Z0 + LEDGE_T
-LEDGE_SCREW_Y = 39.2
-LEDGE_EDGE_R = ROUND + 0.3
-CSK_R, CSK_H = 1.9, 1.2            # M2 ISO 14581 countersunk head
-CSK_SEAT_R = CSK_R + 0.2
-
 NAME_ROWS = (("PANTHERK", 6.7, 10.2, 6.7, 8.3), ("II", 14.9, 4.2, 2.6, 3.2))     # PHOTO: text, middle down the ramp, height, width, pitch
 NAME_STROKE, NAME_II_STROKE = 1.9, 1.0
-NAME_T, NAME_WEB = 0.6, 0.6        # letters, and the hidden spine under their feet that joins them into one print body
+NAME_T, NAME_WEB = 1.0, 0.6        # deep enough that the skin of the plate over the spine prints: letters, and the hidden spine under their feet that joins them into one print body
 NAME_SPINE, NAME_SPINE_AT = 1.6, 1.1
 GLYPHS = {                         # strokes on a unit box, x to the reader's right, y up
     "P": [((0, 0), (0, 1)), ((0, 1), (1, .8)), ((1, .8), (0, .5))],
