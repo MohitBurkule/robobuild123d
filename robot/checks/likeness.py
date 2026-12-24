@@ -26,6 +26,8 @@ collected the photos, NOT by the builder). All findings are blockers:
 - REFERENCE.json may also carry `photos` [usable photo file names; each needs an entry] and `mask_thr` {photo: thr}
   (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"|"cut"}
   (keep one robot when the photo shows two).
+- likeness.see_through     REFERENCE.json `see_through` {photo: [part ids]} leaves clear parts (PC, PETG) out of the outline;
+                          the whole model must still match within CLEAR_LOSS of the pass mark
 - likeness.not_robot       REFERENCE.json `not_robot` {photo: [{what, poly: [[x, y], ...] 0..1}]} names other objects in
                            the photo (mask mode "cut": their pixels are background). Blocks when an entry does not say
                            what it is, or when over DRAWN_MAX of the outline follows a polygon where the photo shows no
@@ -46,6 +48,8 @@ from . import photobuild, photocam
 
 G = "likeness"
 COPY_IOU = 0.80
+CLEAR = {"pc", "polycarbonate", "petg"}  # materials sold as clear sheet or filament
+CLEAR_LOSS = 0.10  # with its clear parts drawn the model may match at most this much worse than SIL_MIN
 # Pass mark for the fitted camera, set by scoring 21 robots against each other's photos (187 wrong pairs, 2026-12-23):
 # 0.87 lets 21 % of wrong robots through; 0.80 with the old flat cameras let 25 % (0.80 here would let 70 %).
 SIL_MIN = 0.87
@@ -178,6 +182,20 @@ def _jaxis(j):
     return j.get("axis") if isinstance(j, dict) else getattr(j, "axis", None)
 
 
+def see_through(rj, r, name):
+    """(ids of the clear parts photo `name` hardly shows, problem or None): REFERENCE.json `see_through` {photo: [ids]}."""
+    ids = (rj.get("see_through") or {}).get(name) or []
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        return (), "`see_through` must list part ids"
+    for i in ids:
+        p = r.spec.part(i)
+        if p is None:
+            return (), f"`see_through` names `{i}`, which is no part of this build"
+        if str(p.material or "").lower() not in CLEAR:
+            return (), f"`{i}` is {p.material or 'of no declared material'}; only {', '.join(sorted(CLEAR))} can be clear"
+    return tuple(ids), None
+
+
 def _others(rj, path, crop, mode):
     """(polygons, problem or None) of the other objects REFERENCE.json `not_robot` names in a photo."""
     from ..mask import load, photo_mask
@@ -246,7 +264,12 @@ def photos(ctx):
             out.append(fail("likeness.pose", G, BLOCKER, "Joint pose of a photo does not count", f"`{e['image']}`: {wrong}.")
                        .fix("Use a joint of the spec and an angle inside its min..max."))
             continue
-        T = T_own if pw is w else photocam.triangles(pw)
+        clear, wrong = see_through(rj, shown[0], Path(e["image"]).name)
+        if wrong:
+            out.append(fail("likeness.see_through", G, BLOCKER, "See-through part of a photo does not count",
+                            f"`{e['image']}`: {wrong}."))
+            continue
+        T = photocam.triangles(pw, clear) if clear else T_own if pw is w else photocam.triangles(pw)
         build += note
         mask = ref.load_mask(base / e["mask"])
         crop = (rj.get("crop") or {}).get(Path(e["image"]).name)
@@ -271,6 +294,15 @@ def photos(ctx):
         fit = photocam.best(S, photocam.windows(view, elev, rear_ok))
         st = S.compare(fit.cam)[0] if fit.cam else None
         iou = st["iou"] if st else 0.0
+        if clear:
+            whole = photocam.best(photocam.Search(photocam.triangles(pw), mask), photocam.windows(view, elev, rear_ok)).iou
+            build += f" Clear parts left out of the outline: {', '.join(clear)} (IoU {whole:.2f} with them)."
+            if whole < SIL_MIN - CLEAR_LOSS:
+                out.append(fail("likeness.see_through", G, BLOCKER, "Clear parts hide too much of the outline",
+                                f"`{e['image']}`: with its clear parts the model matches at IoU {whole:.2f} (need "
+                                f"{SIL_MIN - CLEAR_LOSS:.2f}); the photo does not show parts of that size there.")
+                           .fix("Size the clear parts to the edges the photo does show."))
+                continue
         if view:
             # only a camera in ANOTHER view sector means the model faces the wrong way; the same sector at another
             # elevation only says the declared elevation is off (the silhouette check below still judges the match)
@@ -528,7 +560,8 @@ def cli_main(path, out_dir=None):
             continue
         mask = ref.load_mask(_base(s) / e["mask"])
         shown = photobuild.world_of(s, w, rj, Path(e["image"]).name)
-        S = photocam.Search(T if shown is w else photocam.triangles(shown), mask)
+        clear = (rj.get("see_through") or {}).get(Path(e["image"]).name) or ()
+        S = photocam.Search(T if shown is w and not clear else photocam.triangles(shown, clear), mask)
         cam = photocam.best(S, photocam.windows(*photo_view(rj, e))).cam
         if cam is not None:
             _, a, b = S.compare(cam)
