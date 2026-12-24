@@ -13,7 +13,7 @@ O = [0.0, 0.0, 0.0]
 UP, DOWN, LEFT, RIGHT = [0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]
 PRINT = {"process": "fdm", "material": "petg", "solid_fraction": 1.0}     # thin walls, printed solid
 SIDES = (("r", 1), ("l", -1))
-HEAD = {2.0: (P.M2_HEAD_D, P.M2_HEAD_K, P.M2_CLEAR, "hex1.3")}
+HEAD = {P.HORN_SCREW: (3.0, 1.6, P.HORN_CLEAR, "hex1.3"), 2.0: (P.M2_HEAD_D, P.M2_HEAD_K, P.M2_CLEAR, "hex1.3")}
 
 parts, fasteners, connections, overlaps, wires = [], [], [], [], []
 
@@ -77,7 +77,7 @@ made("shovel", "weapon", material="aluminium", process="sheet_bent", color=P.ALU
      weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", label="bent 0.8 mm aluminium shovel, hinged at the rear")
 made("arm", "structure", **PRINT, print_orientation="-z", color=P.BLACK, **{**WITH_ARM}, label="black lifter arm under the shovel, two legs on the pivot")
 made("clamp", "other", **PRINT, print_orientation="+z", color=P.BLACK, **WITH_ARM, label="black clamp bar on the shovel's rear end")
-made("horn", "other", material="aluminium", process="milled", color=P.ALU, **WITH_ARM, label="aluminium servo arm with a tapped M2 hole")
+made("horn", "other", material="aluminium", process="milled", color=P.ALU, **WITH_ARM, label="aluminium servo arm with a tapped M1.6 hole")
 made("pivot_pin", "pin", material="steel", process="turned", color=P.ALU, retained="press_fit", label="3 mm pivot pin with head, left leg turns on it")
 for i, (x, y) in enumerate(G.clamp_screws()):
     z = G.arm_top(y)
@@ -155,12 +155,12 @@ for i, s in enumerate((1, -1)):
 screw("scr_horn", 2.0, 8, [P.LEG_X1, P.PIVOT_Y, P.PIVOT_Z], LEFT, ["arm", "horn"], "servo", P.LEG_X1 - P.SERVO_FACE,
       "the servo's own centre screw holds arm and horn on the spline", 1.6, rotates_with="shovel", lock="threadlock", access_before=["cover"])
 
-screw("scr_horn_tip", 2.0, 4, [P.LEG_X1, *G.horn_tip()], LEFT, ["arm"], "horn", P.LEG_X1 - P.LEG_X0, "tapped M2 hole through the 2 mm aluminium servo arm", P.M2_TAP,
+screw("scr_horn_tip", P.HORN_SCREW, 4, [P.LEG_X1, *G.horn_tip()], LEFT, ["arm"], "horn", P.LEG_X1 - P.LEG_X0, "tapped M1.6 hole through the 2.4 mm aluminium servo arm", P.HORN_TAP,
       rotates_with="shovel", lock="threadlock", access_before=["cover", "chassis"])
 
 connect("shovel", "arm", "interlock", "sheet lies on the arm from the clamp to the lip bend, so lifting loads press it onto the arm; clamp screws pass through it", mechanical_key=True)
 connect("horn", "servo", "shaft", "splined horn carries the lifting torque, the centre screw keeps it on", mechanical_key=True)
-connect("horn", "arm", "screw", "servo arm lies flat on the right leg: centre screw and one M2 into its tapped hole carry the torque")
+connect("horn", "arm", "screw", "servo arm lies flat on the right leg: centre screw and one M1.6 into its tapped hole carry the torque")
 connect("arm", "pivot_pin", "shaft", "left leg turns on the 3 mm steel pin in line with the servo spline", clearance_mm=P.FIT)
 connect("pivot_pin", "bracket", "press_fit", "pin pressed and glued into the bracket's journal wall; its head keeps the leg on", interference_mm=0.05)
 connect("switch", "chassis", "glue", "0.5 g slide switch bonded with epoxy in its printed sleeve in the side wall")
@@ -189,6 +189,7 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
+    "teardown": [{"parts": ["bracket", "servo"], "dir": [0, 0, 1], "reason": "servo is screwed into the bracket on the bench; the pair lifts out as one once the arm is off"}],
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:
     json.dump(spec, f, indent=1)

@@ -141,7 +141,7 @@ def arm():
     p = soft(p)
     for x, y in clamp_screws():
         p -= rod_z(P.INSERT_BORE / 2, 0, BIG, x, y)
-    p -= rod_x(P.M2_CLEAR / 2, P.LEG_X0 - EPS, BIG, P.PIVOT_Y, P.PIVOT_Z) + rod_x(P.M2_CLEAR / 2, P.LEG_X0 - EPS, BIG, *horn_tip())
+    p -= rod_x(P.M2_CLEAR / 2, P.LEG_X0 - EPS, BIG, P.PIVOT_Y, P.PIVOT_Z) + rod_x(P.HORN_CLEAR / 2, P.LEG_X0 - EPS, BIG, *horn_tip())
     p -= rod_x(P.PIN_D / 2 + P.FIT, -BIG, 0, P.PIVOT_Y, P.PIVOT_Z)
     return one(p)
 
@@ -168,7 +168,7 @@ def horn_shape():
 
 
 def horn():
-    return one(horn_shape() - rod_x(P.M2_CLEAR / 2, 0, BIG, P.PIVOT_Y, P.PIVOT_Z) - rod_x(P.M2_TAP / 2, 0, BIG, *horn_tip()))
+    return one(horn_shape() - rod_x(P.M2_CLEAR / 2, 0, BIG, P.PIVOT_Y, P.PIVOT_Z) - rod_x(P.HORN_TAP / 2, 0, BIG, *horn_tip()))
 
 
 def pivot_pin():
@@ -182,12 +182,17 @@ def bracket():
     z0, z1 = P.DECK_Z, P.DECK_Z + P.DECK_T
     p = box(-P.BRACKET_X, P.BRACKET_X, *P.BRACKET_Y, z0, z1)
     p += box(-P.BRIDGE_X, P.BRIDGE_X, P.BRACKET_Y[1] - EPS, P.BRIDGE_Y1, z0, z1)
+    wy, run = P.MOTOR_HALF_Y + P.FIT, (P.WING_X - P.BRACKET_X) / math.tan(math.radians(P.SHALLOW))
+    wing = bd.Polygon((P.BRACKET_X - P.WALL, P.REAR_AXLE_Y - wy), (P.BRACKET_X, P.REAR_AXLE_Y - wy), (P.WING_X, P.REAR_AXLE_Y - wy + run),
+                      (P.WING_X, P.REAR_AXLE_Y + wy - run), (P.BRACKET_X, P.REAR_AXLE_Y + wy), (P.BRACKET_X - P.WALL, P.REAR_AXLE_Y + wy), align=None)
+    p += both(bd.extrude(bd.Pos(0, 0, z0) * wing, amount=P.DECK_T, dir=(0, 0, 1)))
     x1 = P.EAR_X
     hood = P.COWL_TOP + P.HOOD_GAP
     p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.COWL_Y, z0, hood + P.HOOD_T)
     p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, hood, hood + P.HOOD_T)
     p += box(*P.JOURNAL, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, z0, hood + P.HOOD_T)
-    p -= box(P.JOURNAL[1] + P.POST_R, x1 - P.EAR_BOSS_L - P.POST_R, P.COWL_Y + P.CORNER_GAP, P.SERVO_Y, 0, BIG)   # servo lead passes here
+    p += box(P.JOURNAL[0], P.LEG_X0 - P.FIT, P.COWL_Y - P.TRAY_T, P.PIVOT_Y - P.HORN_R - P.WALL, hood, hood + P.HOOD_T)   # reaches out over the servo's ear
+    p -= box(P.JOURNAL[1] + P.POST_R, x1 - P.EAR_BOSS_L - P.POST_R, P.PIVOT_Y - P.POST_R, P.SERVO_Y, 0, BIG)   # servo lead passes here
     sy = P.SERVO_Y
     reach = P.EAR_HOLE + P.POST_R
     hy, hz = P.SERVO_L / 2 + 2 * P.FIT, P.SERVO_W / 2 + 2 * P.FIT
@@ -293,18 +298,27 @@ def cover():
         rear = y == P.COVER_SCREWS[-1][1]                # this one runs into the rear wall
         y0, y1 = (P.CHEEK_LINE[-1][0], P.RELIEF_Y + P.COVER_WALL) if rear else (y - P.BOSS_BACK, 0)       # the front one runs forward until the skin meets it
         boss = box(P.CHEEK_X0 + P.COVER_WALL, P.IN_X - P.MATE_GAP if rear else P.CHEEK_X1, y0, y1, seat - P.SEAT_T, BIG)
-        if not rear:                                     # its side leans out to the skin's free edge
+        if not rear:                                     # its back leans to the rear, its side leans out to the skin's free edge
             (ya, za), (yb, zb) = P.CHEEK_LINE[1:3]
             lean = math.tan(math.radians(P.SHALLOW))
             foot = (P.CHEEK_X1, ya, za - (P.CHEEK_X1 - P.CHEEK_X0) * P.FRONT_DROP - P.EDGE_T)
             boss &= below(foot, (lean, (zb - za) / (yb - ya), -1))
+            tip = height(P.CHEEK_LINE[1:3], y0)
+            boss += yz([(y0, seat - P.SEAT_T), (y0, tip), (y0 - (tip - seat + P.SEAT_T) * P.BACK_LEAN, tip)], P.CHEEK_X0 + P.COVER_WALL, P.CHEEK_X1) & below(foot, (lean, (zb - za) / (yb - ya), -1))
         p += boss & _cheek()
     p -= relief
     p = soft(both(p) + roof)
     for x, y in P.COVER_SCREWS:
         p -= both(rod_z(P.M2_CLEAR / 2, 0, BIG, x, y) + bd.Pos(0, 0, cover_seat(x, y)) * counterbore(HEAD_POCKET_R, BIG, x, y))
-    p -= rod_x(P.PIN_ACCESS_R, -BIG, BIG, P.PIVOT_Y, P.PIVOT_Z)
-    return one(p)
+    p = one(p - rod_x(P.PIN_ACCESS_R, -BIG, BIG, P.PIVOT_Y, P.PIVOT_Z))
+    # head pockets open on a slope: break the thin downhill side of their mouths
+    for x, y in P.COVER_SCREWS:
+        for s in (1, -1):
+            mouth = [e for e in p.edges() if e.geom_type not in (bd.GeomType.CIRCLE, bd.GeomType.LINE)
+                     and math.dist((e.center().X, e.center().Y), (s * x, y)) < 2 * HEAD_POCKET_R and e.center().Z > cover_seat(x, y) + EPS]
+            q = fillet(p, mouth, P.MOUTH_R) if mouth else None
+            p = q or p
+    return p
 
 
 # --------------------------------------------------------------------------------------------------- chassis
@@ -428,6 +442,7 @@ def pod():
     # the guard's hollow starts where its inner face passes the front shell's, so there is no step
     (xa, ya), (xb, yb) = next((a, b) for a, b in zip(inner_pts, inner_pts[1:]) if a[0] >= P.SHELL_X > b[0])
     room_y = ya + (yb - ya) * (xa - P.SHELL_X) / (xa - xb)
+    inner = bd.extrude(_plan(bd.Spline(*inner_pts), x_in - 2 * BIG, inner_pts[0][1], inner_pts[-1][1] - EPS), amount=BIG)
     shell -= room & box(-BIG, BIG, -BIG, room_y, -BIG, BIG)
     shell -= box(0, P.SHELL_X, room_y, P.BLOCK_REAR_Y, 0, BIG)
     p = shell + box(P.BLOCK_X[0], P.POD_OUTER[0][0] + EPS, P.BLOCK_REAR_Y, 0, 0, BIG)
@@ -439,7 +454,10 @@ def pod():
     p = fillet(p, rim, P.POD_RIM_R) or p
     wx, wy = P.WAIST_SCREW
     top = P.TONGUE_TOP + P.WAIST_BOSS_H
-    boss = rod_z(P.POST_R, P.TONGUE_TOP, top, wx, wy) + bd.Pos(wx, wy, top) * bd.Cone(P.POST_R, P.POST_R / 4, P.BOSS_TIP_H, align=(C, C, LO))
+    face, far = wx + P.POST_R, P.PAD_HALF + (P.POST_R * 2) / P.PAD_TAPER
+    plan = bd.Polygon((face, wy - P.PAD_HALF), (face, wy + P.PAD_HALF), (face - P.POST_R * 2, wy + far), (face - P.POST_R * 2, wy - far), align=None)
+    boss = bd.extrude(plan, amount=BIG, dir=(0, 0, 1)) & below((face, wy, top), (P.PAD_STEEP, 0, 1))
+    boss = (boss & box(-BIG, BIG, -BIG, BIG, P.TONGUE_TOP, BIG) & yz([(0, z0), *P.POD_TOP_LINE, (P.POD_TOP_LINE[-1][0], z0)], 0, BIG)) - inner
     r = P.POST_R + P.WAIST_ROOM
     p = p - box(0, BIG, wy - r, wy + r, 0, P.TONGUE_TOP) + boss
     fx0, fx1 = P.BLOCK_FOOT_X
@@ -447,8 +465,10 @@ def pod():
     front = P.BLOCK_FOOT_Y1 + P.FIT
     foot = box(P.FORK_X, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, front, 0, P.TONGUE_TOP)
     corner = [e for e in foot.edges() if e.center().X > P.SHELL_X - EPS and e.center().Z > EPS and e.center().Y > P.CHASSIS_FRONT_Y - P.WALL + EPS]
+    corner += foot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Y)[-1].group_by(bd.Axis.Z)[-1]
     p -= foot.fillet(P.R_UP, corner)
-    p -= box(0, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.FOOT_ROOT_Y + P.CORNER_GAP, 0, P.TONGUE_TOP)
+    root = box(0, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.FOOT_ROOT_Y + P.CORNER_GAP, 0, P.TONGUE_TOP)
+    p -= root.fillet(P.R_UP, root.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Y)[-1].group_by(bd.Axis.Z)[-1])
     a = math.radians(P.HOLE2_DEG)
     out = (math.cos(a), math.sin(a), 0)
     p -= bd.Plane(origin=P.HOLE2_AT, z_dir=out) * bd.Pos(0, 0, P.HOLE2_FLAT) * bd.Box(BIG, BIG, BIG, align=(C, C, LO)) & box(-BIG, BIG, -BIG, BIG, P.TONGUE_TOP, BIG)
