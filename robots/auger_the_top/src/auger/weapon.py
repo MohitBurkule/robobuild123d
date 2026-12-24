@@ -107,7 +107,7 @@ def bit():
 
 def fork(x):
     """Harpoon fork, cut from sheet: shank on the floor, barbed head, tab bolted in the boss slot."""
-    tip, barb, y0 = P.FORK_TIP_Y, P.FORK_BARB_Y, P.Y_FRONT + P.SLOT_BACK + P.FIT
+    tip, barb, y0 = P.FORK_TIP_Y, P.FORK_BARB_Y, P.FORK_SLOT_Y + P.FIT
 
     def low(y):
         return P.FORK_GROUND + P.FORK_RISE * (tip - y) / (tip - y0)
@@ -119,7 +119,9 @@ def fork(x):
            (barb - hook, low(barb) + P.FORK_BARB), (barb - dip, low(barb) + P.FORK_SHANK),
            (front + P.FORK_NECK_L, low(front) + P.FORK_SHANK), (front, P.BOSS_Z + shoulder), (front - corner, roof),
            (P.BOSS_Y - top_back, roof), (P.BOSS_Y - rear_back, heel), (y0, heel_low)]
-    return one(slab_x(pts, x - P.FORK_T / 2, x + P.FORK_T / 2, fillet=P.FORK_CORNER_R, inside_only=True))
+    s = slab_x(pts, x - P.FORK_T / 2, x + P.FORK_T / 2, fillet=P.FORK_CORNER_R, inside_only=True)
+    hole, height = P.FORK_HOLE
+    return one(s.cut(cyl_x(hole, x - P.FORK_T, x + P.FORK_T, P.BOSS_Y, height)))
 
 
 def lead_path():

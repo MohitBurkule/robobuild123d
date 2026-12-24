@@ -213,4 +213,4 @@ def test_shipped_template_data_is_current():
     from robot.checks import likeness as L, photocam as pc
     have = np.load(L.DATA, allow_pickle=True)["data"].item()
     for p in L.TEMPLATES.glob("*.json"):
-        assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}", p.stem
+        assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}-v{L.VOX_GRID}", p.stem

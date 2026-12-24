@@ -1,0 +1,1657 @@
+{
+ "name": "Brisk",
+ "generator": "make_spec.py",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "ground_z": 0.0,
+ "proven_design": {
+  "robot": "Brisk (AWS 76, AWS 78)",
+  "source": "https://aws.fandom.com/wiki/Brisk"
+ },
+ "reference_copy": {
+  "robot": "Brisk",
+  "source": "AWS wiki photos aws76 and aws78"
+ },
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8872e",
+   "label": "one-piece printed tub with a wheel tray on each side",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "print_orientation": "+z",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#4d6f8f",
+   "label": "screwed lid with the link's fixed clevis",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "print_orientation": "+z",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "tray",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3b3f46",
+   "label": "battery shelf; its fin keeps the two motors apart",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "tray"
+    }
+   },
+   "print_orientation": "+z",
+   "solid_fraction": 1.0,
+   "retained": "captive",
+   "retained_reason": "stands on the tub floor between the motors, held down by the battery and the lid ribs"
+  },
+  {
+   "id": "flipper",
+   "kind": "weapon",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8872e",
+   "label": "full-width flipper plate, slotted for the lime link",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "flipper"
+    }
+   },
+   "print_orientation": "-z",
+   "solid_fraction": 1.0,
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -58.1203,
+     56.2116
+    ],
+    "min": 0,
+    "max": 9.54,
+    "default": 0
+   },
+   "rotates_with": "flipper",
+   "actuated_by": "servo",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo",
+    "reduction": 5.24
+   }
+  },
+  {
+   "id": "bracket",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3b3f46",
+   "label": "four-bar coupler bolted under the plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "bracket"
+    }
+   },
+   "print_orientation": "-z",
+   "solid_fraction": 1.0,
+   "parent": "flipper"
+  },
+  {
+   "id": "arm",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#b9e34a",
+   "label": "servo arm: lower link of the four-bar",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "arm"
+    }
+   },
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -5.7,
+     19.6
+    ],
+    "min": 0,
+    "max": 50.0,
+    "default": 0
+   },
+   "rotates_with": "arm",
+   "actuated_by": "servo"
+  },
+  {
+   "id": "link",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#b9e34a",
+   "label": "upper link of the four-bar, from the lid clevis to the bracket",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "link"
+    }
+   },
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -6.0,
+     33.3
+    ],
+    "min": 0,
+    "max": 31.68,
+    "default": 0
+   },
+   "rotates_with": "link"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    14.2,
+    -11.3,
+    19.6
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "the photo shows the blue servo through the open slot round the lime link; the plate and the lid leave it open",
+   "retained_reason": "both ears sit in slotted posts, two ribs under the lid hold the case down"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    18.05,
+    -15.0,
+    8.4
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "cradle ribs, bay wall, fin between the motors, and the servo or battery shelf on top"
+  },
+  {
+   "id": "hub_rear_r",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    40.2,
+    -15.0,
+    8.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#4d6f8f",
+   "label": "wheel hub with the belt pulley",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "hub_rear_r"
+    }
+   },
+   "print_orientation": "-x",
+   "solid_fraction": 1.0,
+   "rotates_with": "hub_rear_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     40.2,
+     -15.0,
+     8.4
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_rear_r",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "moulded rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_rear_r",
+   "parent": "hub_rear_r",
+   "rotates_with": "hub_rear_r"
+  },
+  {
+   "id": "hub_front_r",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    40.2,
+    13.7,
+    8.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#4d6f8f",
+   "label": "wheel hub with the belt pulley",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "hub_front_r"
+    }
+   },
+   "print_orientation": "-x",
+   "solid_fraction": 1.0,
+   "rotates_with": "hub_front_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     40.2,
+     13.7,
+     8.4
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_front_r",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "moulded rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_front_r",
+   "parent": "hub_front_r",
+   "rotates_with": "hub_front_r"
+  },
+  {
+   "id": "axle_r",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#9a9da1",
+   "label": "2 mm axle pin of the front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "axle_r"
+    }
+   },
+   "stock": "2 mm rod"
+  },
+  {
+   "id": "belt_r",
+   "kind": "belt",
+   "material": "rubber",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "O-ring from the driven rear wheel to the front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "belt_r"
+    }
+   },
+   "belt": {
+    "pulleys": [
+     "hub_rear_r",
+     "hub_front_r"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 26.0,
+     "cs_mm": 1.0
+    },
+    "length_mm": 81.68,
+    "width_mm": 1.0
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -18.05,
+    -15.0,
+    8.4
+   ],
+   "rot": [
+    90,
+    0,
+    180
+   ],
+   "retained": "pocket",
+   "retained_reason": "cradle ribs, bay wall, fin between the motors, and the servo or battery shelf on top"
+  },
+  {
+   "id": "hub_rear_l",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    -40.2,
+    -15.0,
+    8.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#4d6f8f",
+   "label": "wheel hub with the belt pulley",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "hub_rear_l"
+    }
+   },
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "rotates_with": "hub_rear_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "pivot": [
+     -40.2,
+     -15.0,
+     8.4
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_rear_l",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "moulded rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_rear_l",
+   "parent": "hub_rear_l",
+   "rotates_with": "hub_rear_l"
+  },
+  {
+   "id": "hub_front_l",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    -40.2,
+    13.7,
+    8.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#4d6f8f",
+   "label": "wheel hub with the belt pulley",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "hub_front_l"
+    }
+   },
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "rotates_with": "hub_front_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "pivot": [
+     -40.2,
+     13.7,
+     8.4
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_front_l",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "moulded rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_front_l",
+   "parent": "hub_front_l",
+   "rotates_with": "hub_front_l"
+  },
+  {
+   "id": "axle_l",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#9a9da1",
+   "label": "2 mm axle pin of the front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "axle_l"
+    }
+   },
+   "stock": "2 mm rod"
+  },
+  {
+   "id": "belt_l",
+   "kind": "belt",
+   "material": "rubber",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "O-ring from the driven rear wheel to the front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "belt_l"
+    }
+   },
+   "belt": {
+    "pulleys": [
+     "hub_rear_l",
+     "hub_front_l"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 26.0,
+     "cs_mm": 1.0
+    },
+    "length_mm": 81.68,
+    "width_mm": 1.0
+   }
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -16.5,
+    -13.5,
+    19.65
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ],
+   "retained": "pocket",
+   "retained_reason": "lipped shelf below, two ribs under the lid above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -0.5,
+    18.6,
+    5.65
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "retained_reason": "foam pad under the 3.5 g board inside a printed rail frame"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -14.0,
+    -27.2,
+    8.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "retained": "press_fit",
+   "retained_reason": "body pressed into the rear wall window, glue fillet behind it"
+  },
+  {
+   "id": "pivot_lid",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "M2x16 pan head screw used as hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "pivot_lid"
+    }
+   },
+   "parent": "lid"
+  },
+  {
+   "id": "pivot_link",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "M2x10 pan head screw used as hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "pivot_link"
+    }
+   },
+   "parent": "bracket",
+   "rotates_with": "flipper"
+  },
+  {
+   "id": "pivot_arm",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "label": "M2x8 pan head screw used as hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_brisk.py",
+    "params": {
+     "part": "pivot_arm"
+    }
+   },
+   "parent": "bracket",
+   "rotates_with": "flipper"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "plate_r0",
+   "designation": "M2x8",
+   "at": [
+    25.6,
+    11.0241,
+    25.5421
+   ],
+   "dir": [
+    0.0,
+    -0.529919,
+    -0.848048
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "bracket",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "plate_l0",
+   "designation": "M2x8",
+   "at": [
+    -25.6,
+    11.0241,
+    25.5421
+   ],
+   "dir": [
+    0.0,
+    -0.529919,
+    -0.848048
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "bracket",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "plate_r1",
+   "designation": "M2x8",
+   "at": [
+    25.6,
+    22.1335,
+    18.6002
+   ],
+   "dir": [
+    0.0,
+    -0.529919,
+    -0.848048
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "bracket",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "plate_l1",
+   "designation": "M2x8",
+   "at": [
+    -25.6,
+    22.1335,
+    18.6002
+   ],
+   "dir": [
+    0.0,
+    -0.529919,
+    -0.848048
+   ],
+   "through": [
+    "flipper"
+   ],
+   "threads_into": "bracket",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "lid_r",
+   "designation": "M2x10",
+   "at": [
+    27.4,
+    -11.5,
+    30.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.4,
+    "tap_d": 1.6,
+    "thread_depth": 6.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "lid_l",
+   "designation": "M2x10",
+   "at": [
+    -27.4,
+    -11.5,
+    30.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.4,
+    "tap_d": 1.6,
+    "thread_depth": 6.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel"
+  },
+  {
+   "id": "lid_side_r",
+   "designation": "M2x8",
+   "at": [
+    30.5,
+    -24.45,
+    22.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "lid",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 6.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "reason": "side screw as in the photo: a shear pin that locks the lid against lifting; two upright screws clamp the lid's seam"
+  },
+  {
+   "id": "horn_screw",
+   "designation": "M2x10",
+   "at": [
+    -1.7,
+    -5.7,
+    19.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "servo",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.5,
+    "grip": 6.05
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "steel",
+   "access_before": [
+    "tub",
+    "battery",
+    "tray",
+    "flipper",
+    "lid",
+    "bracket"
+   ],
+   "reason": "centre screw supplied with the servo, into its own output shaft: the catalogue solid has no bore there"
+  }
+ ],
+ "connections": [
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "ears drop into two slotted posts that take the lift reaction; the screwed lid holds the servo down",
+   "mechanical_key": true
+  },
+  {
+   "a": "arm",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "splined hub on the servo output, held by the servo's centre screw",
+   "mechanical_key": true
+  },
+  {
+   "a": "arm",
+   "b": "pivot_arm",
+   "method": "shaft",
+   "reason": "arm turns on the plain part of the M2 pivot screw between the bracket's two rear lugs"
+  },
+  {
+   "a": "link",
+   "b": "pivot_link",
+   "method": "shaft",
+   "reason": "link turns on the M2 pivot screw between the bracket's two front lugs"
+  },
+  {
+   "a": "link",
+   "b": "pivot_lid",
+   "method": "shaft",
+   "reason": "link turns on the M2 screw through the lid clevis, as in the photo"
+  },
+  {
+   "a": "pivot_lid",
+   "b": "lid",
+   "method": "press_fit",
+   "reason": "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "pivot_link",
+   "b": "bracket",
+   "method": "press_fit",
+   "reason": "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "pivot_arm",
+   "b": "bracket",
+   "method": "press_fit",
+   "reason": "M2 thread cut into the 1.6 mm bore of the far lug, head against the near lug",
+   "interference_mm": 0.2
+  },
+  {
+   "a": "tray",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "shelf stands on its fin between the motors, over the left motor; battery and lid ribs hold it down"
+  },
+  {
+   "a": "battery",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "lipped shelf round the pack, lid ribs above it"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "foam pad on the tub floor inside a printed rail frame; 3.5 g board",
+   "mechanical_key": true
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "switch body pressed into the rear wall window with a glue fillet behind it"
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between two cradle ribs with its face on the bay wall and its shaft through it",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "hub D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
+  },
+  {
+   "a": "hub_front_r",
+   "b": "axle_r",
+   "method": "shaft",
+   "reason": "front hub turns on the 2 mm steel pin with 0.1 mm radial clearance"
+  },
+  {
+   "a": "axle_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "2 mm pin pressed through both tray walls, so the wheel is carried on both sides",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wheel_rear_r",
+   "b": "hub_rear_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_rear_r",
+   "method": "interlock",
+   "reason": "stretched O-ring sits in the pulley groove"
+  },
+  {
+   "a": "wheel_front_r",
+   "b": "hub_front_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "belt_r",
+   "b": "hub_front_r",
+   "method": "interlock",
+   "reason": "stretched O-ring sits in the pulley groove"
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between two cradle ribs with its face on the bay wall and its shaft through it",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "hub D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
+  },
+  {
+   "a": "hub_front_l",
+   "b": "axle_l",
+   "method": "shaft",
+   "reason": "front hub turns on the 2 mm steel pin with 0.1 mm radial clearance"
+  },
+  {
+   "a": "axle_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "2 mm pin pressed through both tray walls, so the wheel is carried on both sides",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wheel_rear_l",
+   "b": "hub_rear_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_rear_l",
+   "method": "interlock",
+   "reason": "stretched O-ring sits in the pulley groove"
+  },
+  {
+   "a": "wheel_front_l",
+   "b": "hub_front_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "belt_l",
+   "b": "hub_front_l",
+   "method": "interlock",
+   "reason": "stretched O-ring sits in the pulley groove"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "flipper",
+   "b": "link",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "bracket",
+   "b": "link",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "bracket",
+   "b": "arm",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "flipper",
+   "b": "arm",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "pivot_link",
+   "b": "link",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "pivot_arm",
+   "b": "arm",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "pivot_arm",
+   "b": "link",
+   "max_depth_mm": 6.0,
+   "reason": "four-bar joint: link, arm and plate move together about this shared screw; the sweep turns one with the others held still. check_linkage.py moves all of it together and measures the real clearances"
+  },
+  {
+   "a": "pivot_lid",
+   "b": "lid",
+   "max_depth_mm": 0.30000000000000004,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "pivot_link",
+   "b": "bracket",
+   "max_depth_mm": 0.30000000000000004,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "pivot_arm",
+   "b": "bracket",
+   "max_depth_mm": 0.30000000000000004,
+   "reason": "thread cut into a smaller bore"
+  },
+  {
+   "a": "hub_rear_r",
+   "b": "motor_r",
+   "max_depth_mm": 0.3,
+   "reason": "the D shaft turns with the hub; the catalogue motor's shaft stands still in the sweep"
+  },
+  {
+   "a": "hub_rear_l",
+   "b": "motor_l",
+   "max_depth_mm": 0.3,
+   "reason": "the D shaft turns with the hub; the catalogue motor's shaft stands still in the sweep"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10,
+   "via": [
+    [
+     -4.5,
+     -22.5,
+     11.5
+    ],
+    [
+     -5.5,
+     -10.0,
+     11.5
+    ],
+    [
+     -11.0,
+     -4.5,
+     8.0
+    ],
+    [
+     -12.5,
+     6.0,
+     7.0
+    ]
+   ]
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     -13.5,
+     2.0,
+     5.5
+    ],
+    [
+     -10.5,
+     -5.5,
+     5.5
+    ]
+   ]
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "awg": 28,
+   "kind": "signal",
+   "slack_mm": 10,
+   "connector": "3-pin servo plug",
+   "via": [
+    [
+     21.5,
+     11.0,
+     6.5
+    ],
+    [
+     21.5,
+     5.0,
+     6.5
+    ],
+    [
+     18.0,
+     1.0,
+     7.5
+    ],
+    [
+     14.3,
+     1.0,
+     11.0
+    ],
+    [
+     14.2,
+     0.9,
+     18.5
+    ]
+   ]
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "servo",
+    "arm",
+    "flipper",
+    "link"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "path": [
+    [
+     -12.399999999999997,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "path": [
+    [
+     12.399999999999997,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "lift",
+   "root": "servo",
+   "parts": [
+    "arm",
+    "flipper",
+    "link"
+   ]
+  }
+ ],
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "plate rests shut under gravity and stores no energy; the switch isolates the servo"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/brisk.aws76.webp",
+   "mask": "reference/brisk.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/brisk.aws78.webp",
+   "mask": "reference/brisk.aws78_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "notes": "Generated by make_spec.py from src/brisk/params.py. The plate is the coupler of a four-bar, so it slides forward as it rises; a spec joint can only be a plain hinge, so its joint is the pole that carries the plate from shut to full lift exactly (at most 2 mm off in between). check_linkage.py moves all three links together and checks the real path."
+}

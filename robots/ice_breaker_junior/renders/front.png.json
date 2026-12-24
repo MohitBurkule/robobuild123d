@@ -1,0 +1,186 @@
+{
+ "spec": "/home/user/robobuild123d/robots/ice_breaker_junior/spec.json",
+ "rendered_at": 1798070136.757403,
+ "bodies": [
+  "tub",
+  "core",
+  "arm_r",
+  "arm_l",
+  "cover",
+  "strap",
+  "lid_r",
+  "fork_r",
+  "guard_r",
+  "horn_r",
+  "motor_r",
+  "whub_r",
+  "wheel_r",
+  "lid_l",
+  "fork_l",
+  "guard_l",
+  "horn_l",
+  "motor_l",
+  "whub_l",
+  "wheel_l",
+  "weapon_motor_stator",
+  "weapon",
+  "weapon_motor_can",
+  "wshaft",
+  "wbearing",
+  "battery",
+  "rxesc",
+  "wesc",
+  "switch",
+  "ins_lid_r_fo",
+  "ins_lid_r_ro",
+  "ins_lid_r_ri",
+  "ins_lid_r_fi",
+  "ins_fork_r_front",
+  "ins_fork_r_side",
+  "ins_guard_r_0",
+  "ins_guard_r_1",
+  "ins_guard_r_2",
+  "ins_arm_r_0",
+  "ins_arm_r_1",
+  "ins_horn_r_0",
+  "ins_horn_r_1",
+  "ins_cover_r",
+  "ins_lid_l_fo",
+  "ins_lid_l_ro",
+  "ins_lid_l_ri",
+  "ins_lid_l_fi",
+  "ins_fork_l_front",
+  "ins_fork_l_side",
+  "ins_guard_l_0",
+  "ins_guard_l_1",
+  "ins_guard_l_2",
+  "ins_arm_l_0",
+  "ins_arm_l_1",
+  "ins_horn_l_0",
+  "ins_horn_l_1",
+  "ins_cover_l",
+  "ins_core_0",
+  "ins_core_1",
+  "ins_core_2",
+  "bolt_lid_r_fo",
+  "bolt_lid_r_ro",
+  "bolt_lid_r_ri",
+  "bolt_lid_r_fi",
+  "bolt_fork_r_front",
+  "bolt_fork_r_side",
+  "bolt_guard_r_0",
+  "bolt_guard_r_1",
+  "bolt_guard_r_2",
+  "bolt_arm_r_0",
+  "bolt_arm_r_1",
+  "bolt_horn_r_0",
+  "bolt_horn_r_1",
+  "bolt_cover_r",
+  "bolt_lid_l_fo",
+  "bolt_lid_l_ro",
+  "bolt_lid_l_ri",
+  "bolt_lid_l_fi",
+  "bolt_fork_l_front",
+  "bolt_fork_l_side",
+  "bolt_guard_l_0",
+  "bolt_guard_l_1",
+  "bolt_guard_l_2",
+  "bolt_arm_l_0",
+  "bolt_arm_l_1",
+  "bolt_horn_l_0",
+  "bolt_horn_l_1",
+  "bolt_cover_l",
+  "bolt_core_0",
+  "bolt_core_1",
+  "bolt_core_2",
+  "bolt_wmotor_0",
+  "bolt_wmotor_1",
+  "bolt_wmotor_2"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    1.1499999999999984,
+    -12.682133937345435,
+    15.578904738919585
+   ],
+   "to": [
+    20.9,
+    8.168766866943276,
+    16.830865342692896
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    20.9,
+    16.14658949184023,
+    16.235595516746507
+   ],
+   "to": [
+    30.6,
+    -4.939420023289375,
+    10.488700374797935
+   ]
+  },
+  "w_wesc_m": {
+   "from": [
+    27.6,
+    17.996820023289374,
+    8.777299625202064
+   ],
+   "to": [
+    11.7,
+    22.12596276969169,
+    20.188326424014864
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    20.9,
+    16.14658949184023,
+    16.235595516746507
+   ],
+   "to": [
+    -21.95,
+    -4.9446200232893744,
+    11.090800374797935
+   ]
+  },
+  "w_rx_ml": {
+   "from": [
+    -29.95,
+    17.991620023289375,
+    9.379399625202064
+   ],
+   "to": [
+    -11.3,
+    -19.99168348433636,
+    15.723226184729896
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    -29.95,
+    -4.9446200232893744,
+    11.090800374797935
+   ],
+   "to": [
+    11.3,
+    -14.00831651566364,
+    15.276773815270104
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -21.95,
+    17.991620023289375,
+    9.379399625202064
+   ],
+   "to": [
+    24.6,
+    -4.939420023289375,
+    10.488700374797935
+   ]
+  }
+ }
+}

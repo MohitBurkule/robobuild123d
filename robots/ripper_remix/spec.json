@@ -1,0 +1,1468 @@
+{
+ "name": "ripper_remix",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "reference_copy": {
+  "robot": "Ripper Remix",
+  "source": "AWS wiki photos aws70, aws72, aws77"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/ripper_remix.aws72.webp",
+   "mask": "reference/ripper_remix.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/ripper_remix.aws77.webp",
+   "mask": "reference/ripper_remix.aws77_mask.png",
+   "view": "front",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "floor",
+   "kind": "structure",
+   "material": "abs",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "floor"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f4e21c",
+   "label": "printed floor plate with motor cradles, servo frame and fences",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "shell",
+   "kind": "structure",
+   "material": "abs",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "shell"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f4e21c",
+   "label": "printed shell: two faceted pods, rails, hinge knuckles",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "scoop",
+   "kind": "wedge",
+   "material": "abs",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "scoop"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f4e21c",
+   "label": "printed hollow scoop across the full width",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "flipper",
+   "kind": "weapon",
+   "material": "abs",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "flipper"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f4e21c",
+   "label": "printed flipper plate with the engraved name",
+   "actuated_by": "servo",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -114.156,
+     37.368
+    ],
+    "min": 0.0,
+    "max": 65.0,
+    "default": 0.0
+   },
+   "print_orientation": "+z"
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "3 mm steel hinge pin, ends stick out of both knuckles",
+   "stock": "3 mm dowel pin",
+   "retained": "press_fit"
+  },
+  {
+   "id": "lug_pin",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "lug_pin"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "2 mm steel dowel across the flipper ears",
+   "stock": "2 mm dowel pin",
+   "retained": "press_fit",
+   "parent": "flipper"
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "horn"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1d2023",
+   "label": "servo horn",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -103.356,
+     26.3
+    ],
+    "min": 0.0,
+    "max": 65.0,
+    "default": 0.0
+   },
+   "rotates_with": "horn",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "crank_pin",
+   "kind": "other",
+   "material": "steel",
+   "process": "cots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "crank_pin"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "2 mm steel dowel in the horn",
+   "stock": "2 mm dowel pin",
+   "retained": "press_fit",
+   "parent": "horn",
+   "rotates_with": "horn"
+  },
+  {
+   "id": "link",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "link"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1d2023",
+   "label": "clip-on link from horn to flipper",
+   "parent": "flipper",
+   "rotates_with": "flipper",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.944,
+    -88.344,
+    11.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "N10 1000 rpm gearmotor in its cradle, held down by the shell"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1d2023",
+   "label": "printed TPU wheel inside the pod",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     41.694,
+     -88.344,
+     11.5
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.944,
+    -88.344,
+    11.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "label": "N10 1000 rpm gearmotor in its cradle, held down by the shell"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ripper.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1d2023",
+   "label": "printed TPU wheel inside the pod",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -41.694,
+     -88.344,
+     11.5
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -7.5,
+    -103.356,
+    20.8
+   ],
+   "rot": [
+    180.0,
+    -90.0,
+    0.0
+   ],
+   "label": "9 g metal servo, drives the flipper through horn and link"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0.0,
+    -47.82,
+    8.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "label": "2S 180 mAh LiPo",
+   "retained": "pocket"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0.0,
+    -68.02,
+    4.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "Malenki Nano receiver + ESC",
+   "retained": "adhesive"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    31.5,
+    -59.5,
+    5.8
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "slide switch, worked through the belly",
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "actuation": [
+    1,
+    0,
+    0
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "insert_shell0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    26.108,
+    -41.12,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the shell",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_shell1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -26.108,
+    -41.12,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the shell",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_shell2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    28.0,
+    -69.444,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the shell",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_shell3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -28.0,
+    -69.444,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the shell",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_shell4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    23.308,
+    -112.356,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the shell",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_shell5",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -23.308,
+    -112.356,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the shell",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_scoop0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -23.5,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the scoop",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_scoop1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    27.0,
+    -23.5,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the scoop",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_scoop2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -27.0,
+    -23.5,
+    4.9
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in the scoop",
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "bolt_shell0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    26.108,
+    -41.12,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_shell0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_shell1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -26.108,
+    -41.12,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_shell1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_shell2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    28.0,
+    -69.444,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_shell2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_shell3",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -28.0,
+    -69.444,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_shell3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_shell4",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    23.308,
+    -112.356,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_shell4",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_shell5",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -23.308,
+    -112.356,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_shell5",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_scoop0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    0.0,
+    -23.5,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_scoop0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_scoop1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    27.0,
+    -23.5,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_scoop1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_scoop2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -27.0,
+    -23.5,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "insert_scoop2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.8,
+    "csk_angle": 90.0,
+    "csk_d": 4.4,
+    "csk_depth": 1.2,
+    "sink": 0.0
+   }
+  },
+  {
+   "id": "bolt_servo0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    0.65,
+    -103.356,
+    34.55
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "floor",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5
+   },
+   "access_before": [
+    "flipper",
+    "link",
+    "lug_pin",
+    "hinge_pin",
+    "shell"
+   ],
+   "reason": "servo ear screw: self-tapped along the layers into a 7 mm deep frame, only undone to change the servo"
+  },
+  {
+   "id": "bolt_servo1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    0.65,
+    -103.356,
+    7.05
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "floor",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5
+   },
+   "access_before": [
+    "flipper",
+    "link",
+    "lug_pin",
+    "hinge_pin",
+    "shell"
+   ],
+   "reason": "servo ear screw: self-tapped along the layers into a 7 mm deep frame, only undone to change the servo"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_esc_mr",
+   "from": "esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_esc_ml",
+   "from": "esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_esc_servo",
+   "from": "esc.wpn",
+   "to": "servo.signal",
+   "awg": 26,
+   "kind": "signal",
+   "slack_mm": 6.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "method": "press_fit",
+   "reason": "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the drive torque; the pod wall 1 mm outboard stops it walking off",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "gearmotor drops into a cradle that boxes it in on five sides; the post under the rail of the screwed shell closes the top",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "method": "press_fit",
+   "reason": "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the drive torque; the pod wall 1 mm outboard stops it walking off",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "gearmotor drops into a cradle that boxes it in on five sides; the post under the rail of the screwed shell closes the top",
+   "mechanical_key": true
+  },
+  {
+   "a": "insert_shell0",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_shell1",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_shell2",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_shell3",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_shell4",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_shell5",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_scoop0",
+   "b": "scoop",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_scoop1",
+   "b": "scoop",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "insert_scoop2",
+   "b": "scoop",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "shell",
+   "b": "hinge_pin",
+   "method": "press_fit",
+   "reason": "3 mm steel pin pressed through both 5.7 mm thick knuckles; carries the whole flipper load in double shear",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "flipper",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "the flipper's hinge bar turns on the steel pin along its whole width",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "lug_pin",
+   "b": "flipper",
+   "method": "press_fit",
+   "reason": "2 mm dowel pressed through both ears under the flipper",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "link",
+   "b": "lug_pin",
+   "method": "shaft",
+   "reason": "the link's open eye clips over the dowel; lifting load pushes into the closed side of the eye",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "crank_pin",
+   "b": "horn",
+   "method": "press_fit",
+   "reason": "2 mm dowel pressed into the horn",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "link",
+   "b": "crank_pin",
+   "method": "shaft",
+   "reason": "the lower link eye turns on the crank dowel",
+   "clearance_mm": 0.1
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn hub on the servo output spline, held by the servo's own centre screw",
+   "clearance_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "fence on the floor locates the pack and the shell's cross strap holds it down",
+   "mechanical_key": true
+  },
+  {
+   "a": "esc",
+   "b": "floor",
+   "method": "glue",
+   "reason": "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond"
+  },
+  {
+   "a": "switch",
+   "b": "floor",
+   "method": "glue",
+   "reason": "switch body bonded with epoxy inside its printed fence, slider through the belly slot"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "max_depth_mm": 0.6,
+   "reason": "D-shaft pressed into the TPU D-bore [expires 2028-12-31]"
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "max_depth_mm": 0.6,
+   "reason": "D-shaft pressed into the TPU D-bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_shell0",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_shell1",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_shell2",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_shell3",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_shell4",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_shell5",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_scoop0",
+   "b": "scoop",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_scoop1",
+   "b": "scoop",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_scoop2",
+   "b": "scoop",
+   "max_depth_mm": 0.15,
+   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
+  },
+  {
+   "a": "hinge_pin",
+   "b": "shell",
+   "max_depth_mm": 0.15,
+   "reason": "3 mm pin pressed into its 2.9 mm bores [expires 2028-12-31]"
+  },
+  {
+   "a": "lug_pin",
+   "b": "flipper",
+   "max_depth_mm": 0.15,
+   "reason": "dowel pressed into its 1.9 mm bores [expires 2028-12-31]"
+  },
+  {
+   "a": "link",
+   "b": "lug_pin",
+   "max_depth_mm": 0.2,
+   "reason": "the dowel snaps past the 1.8 mm neck of the link eye when the flipper goes on or off [expires 2028-12-31]"
+  },
+  {
+   "a": "crank_pin",
+   "b": "horn",
+   "max_depth_mm": 0.15,
+   "reason": "dowel pressed into its 1.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "horn",
+   "b": "link",
+   "max_depth_mm": 8.0,
+   "reason": "horn, link and flipper are one parallelogram loop; the sweep turns one joint at a time and breaks the loop. tests/test_linkage.py moves all of it together and measures the clearances [expires 2028-12-31]"
+  },
+  {
+   "a": "horn",
+   "b": "flipper",
+   "max_depth_mm": 8.0,
+   "reason": "horn, link and flipper are one parallelogram loop; the sweep turns one joint at a time and breaks the loop. tests/test_linkage.py moves all of it together and measures the clearances [expires 2028-12-31]"
+  },
+  {
+   "a": "horn",
+   "b": "lug_pin",
+   "max_depth_mm": 8.0,
+   "reason": "horn, link and flipper are one parallelogram loop; the sweep turns one joint at a time and breaks the loop. tests/test_linkage.py moves all of it together and measures the clearances [expires 2028-12-31]"
+  },
+  {
+   "a": "crank_pin",
+   "b": "link",
+   "max_depth_mm": 8.0,
+   "reason": "horn, link and flipper are one parallelogram loop; the sweep turns one joint at a time and breaks the loop. tests/test_linkage.py moves all of it together and measures the clearances [expires 2028-12-31]"
+  },
+  {
+   "a": "crank_pin",
+   "b": "flipper",
+   "max_depth_mm": 8.0,
+   "reason": "horn, link and flipper are one parallelogram loop; the sweep turns one joint at a time and breaks the loop. tests/test_linkage.py moves all of it together and measures the clearances [expires 2028-12-31]"
+  },
+  {
+   "a": "crank_pin",
+   "b": "lug_pin",
+   "max_depth_mm": 8.0,
+   "reason": "horn, link and flipper are one parallelogram loop; the sweep turns one joint at a time and breaks the loop. tests/test_linkage.py moves all of it together and measures the clearances [expires 2028-12-31]"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"
+  },
+  {
+   "parts": [
+    "motor_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"
+  }
+ ],
+ "notes": "Generated by robots/ripper_remix/make_spec.py from src/ripper/params.py."
+}
