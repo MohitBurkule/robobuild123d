@@ -10,7 +10,6 @@
       "catalog": null,
       "material": "nylon",
       "process": "fdm",
-      "print_orientation": "+z",
       "shape": {
         "type": "subtract",
         "base": {
@@ -952,6 +951,8 @@
           }
         ]
       },
+      "model": null,
+      "params": {},
       "at": [
         0.0,
         0.0,
@@ -984,7 +985,9 @@
       "actuation": null,
       "tethered": false,
       "actuated_by": null,
-      "ports": {}
+      "ports": {},
+      "print_orientation": "+z",
+      "sharp_corners_ok": "the flagged concave corners (r 0) are the seam where the two printed halves butt and the roots of the M2 insert bosses and motor keyhole walls; the halves' joint bridges the seam corners and the bosses are short compression posts, so the square internal corner is the reference design as built (no fillet in the reference either)"
     },
     {
       "id": "chassis_top",
@@ -992,7 +995,6 @@
       "catalog": null,
       "material": "nylon",
       "process": "fdm",
-      "print_orientation": "-z",
       "shape": {
         "type": "subtract",
         "base": {
@@ -2151,6 +2153,8 @@
           }
         ]
       },
+      "model": null,
+      "params": {},
       "at": [
         0.0,
         0.0,
@@ -2183,7 +2187,9 @@
       "actuation": null,
       "tethered": false,
       "actuated_by": null,
-      "ports": {}
+      "ports": {},
+      "print_orientation": "-z",
+      "sharp_corners_ok": "the flagged concave corners (r 0) are the seam where the two printed halves butt and the roots of the M2 insert bosses and motor keyhole walls; the halves' joint bridges the seam corners and the bosses are short compression posts, so the square internal corner is the reference design as built (no fillet in the reference either)"
     },
     {
       "id": "wedge",
@@ -2191,7 +2197,6 @@
       "catalog": null,
       "material": "petg_cf",
       "process": "fdm",
-      "print_orientation": "+y",
       "shape": {
         "type": "subtract",
         "base": {
@@ -2211,6 +2216,14 @@
                     [
                       36.0,
                       0.13031538948610688
+                    ],
+                    [
+                      50.0,
+                      0.0
+                    ],
+                    [
+                      77.0,
+                      -7.3
                     ],
                     [
                       82.48384379119933,
@@ -2290,7 +2303,7 @@
                       -10.0
                     ]
                   ],
-                  "height": 1.2
+                  "height": 82.0
                 },
                 "at": [
                   0.0,
@@ -2752,6 +2765,8 @@
           }
         ]
       },
+      "model": null,
+      "params": {},
       "at": [
         0.0,
         0.0,
@@ -2784,7 +2799,8 @@
       "actuation": null,
       "tethered": false,
       "actuated_by": null,
-      "ports": {}
+      "ports": {},
+      "print_orientation": "+y"
     },
     {
       "id": "motor_l",
@@ -2793,6 +2809,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         16.4,
         -16.0,
@@ -2834,6 +2852,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         -16.4,
         -16.0,
@@ -2874,7 +2894,6 @@
       "catalog": null,
       "material": "pla",
       "process": "fdm",
-      "print_orientation": "+x",
       "shape": {
         "type": "union",
         "items": [
@@ -2988,6 +3007,8 @@
           }
         ]
       },
+      "model": null,
+      "params": {},
       "at": [
         34.4,
         -16.0,
@@ -3020,7 +3041,8 @@
       "actuation": null,
       "tethered": false,
       "actuated_by": null,
-      "ports": {}
+      "ports": {},
+      "print_orientation": "+x"
     },
     {
       "id": "wheel_r",
@@ -3028,7 +3050,6 @@
       "catalog": null,
       "material": "pla",
       "process": "fdm",
-      "print_orientation": "+x",
       "shape": {
         "type": "union",
         "items": [
@@ -3142,6 +3163,8 @@
           }
         ]
       },
+      "model": null,
+      "params": {},
       "at": [
         -34.4,
         -16.0,
@@ -3174,7 +3197,8 @@
       "actuation": null,
       "tethered": false,
       "actuated_by": null,
-      "ports": {}
+      "ports": {},
+      "print_orientation": "+x"
     },
     {
       "id": "battery",
@@ -3183,6 +3207,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         0.0,
         8.0,
@@ -3224,6 +3250,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         0.0,
         -31.5,
@@ -3265,6 +3293,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         0.0,
         26.0,
@@ -3306,6 +3336,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         -18.0,
         -34.0,
@@ -3347,6 +3379,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         17.0,
         34.3,
@@ -3388,6 +3422,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         -17.0,
         34.3,
@@ -3429,6 +3465,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         -34.0,
         34.3,
@@ -3470,6 +3508,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         34.0,
         34.3,
@@ -3511,6 +3551,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         26.0,
         29.0,
@@ -3552,6 +3594,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         -26.0,
         29.0,
@@ -3593,6 +3637,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         30.0,
         -35.0,
@@ -3634,6 +3680,8 @@
       "material": null,
       "process": null,
       "shape": null,
+      "model": null,
+      "params": {},
       "at": [
         -30.0,
         -35.0,
@@ -3692,20 +3740,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 6.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 0.0,
-        "grip": 2.4,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 6.0,
+        "grip": 2.4
       }
     },
     {
@@ -3730,20 +3773,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 6.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 0.0,
-        "grip": 2.4,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 6.0,
+        "grip": 2.4
       }
     },
     {
@@ -3768,20 +3806,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 6.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 0.0,
-        "grip": 2.4,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 6.0,
+        "grip": 2.4
       }
     },
     {
@@ -3806,20 +3839,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 6.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 0.0,
-        "grip": 2.4,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 6.0,
+        "grip": 2.4
       }
     },
     {
@@ -3845,20 +3873,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 16.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 2.2,
-        "grip": 15.2,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 16.0,
+        "grip": 13.0
       }
     },
     {
@@ -3884,20 +3907,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 16.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 2.2,
-        "grip": 15.2,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 16.0,
+        "grip": 13.0
       }
     },
     {
@@ -3923,20 +3941,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 16.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 2.2,
-        "grip": 15.2,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 16.0,
+        "grip": 13.0
       }
     },
     {
@@ -3962,20 +3975,15 @@
       "head": "socket",
       "hole": {
         "d": 2.0,
-        "length": 16.0,
         "head": "cap",
         "head_std": "ISO 4762",
         "head_dk": 3.8,
         "head_k": 2.0,
-        "clearance_d": 2.4,
-        "into": "insert",
-        "side": "both",
-        "cbore_d": 4.2,
-        "cbore_depth": 2.2,
-        "grip": 15.2,
-        "insert_d": 3.2,
-        "insert_len": 3.0,
-        "insert_depth": 3.3
+        "clearance_d": 2.2,
+        "into": "through",
+        "side": "head",
+        "length": 16.0,
+        "grip": 13.0
       }
     }
   ],
@@ -3986,7 +3994,8 @@
       "to": "power_switch.in",
       "awg": 26.0,
       "kind": "power",
-      "slack_mm": 6.0
+      "slack_mm": 6.0,
+      "exposed_reason": "lies flat on the floor deck between the battery pocket and the switch boss; kapton-taped to the deck at mid-span (same tape as the ESC), deck closed below, open above only inside the battery bay"
     },
     {
       "id": "w_sw_esc",
@@ -3994,7 +4003,8 @@
       "to": "esc.bat",
       "awg": 26.0,
       "kind": "power",
-      "slack_mm": 6.0
+      "slack_mm": 6.0,
+      "exposed_reason": "runs along the rear floor bay between the switch boss and the ESC pocket; kapton-taped to the floor plate at mid-span"
     },
     {
       "id": "w_esc_ml",
@@ -4002,7 +4012,8 @@
       "to": "motor_l.terminals",
       "awg": 26.0,
       "kind": "motor",
-      "slack_mm": 6.0
+      "slack_mm": 6.0,
+      "exposed_reason": "crosses the motor-bay floor from the ESC pocket to the left motor terminals; kapton-taped to the floor plate, clear of the wheel sweep"
     },
     {
       "id": "w_esc_mr",
@@ -4010,7 +4021,8 @@
       "to": "motor_r.terminals",
       "awg": 26.0,
       "kind": "motor",
-      "slack_mm": 6.0
+      "slack_mm": 6.0,
+      "exposed_reason": "crosses the motor-bay floor from the ESC pocket to the right motor terminals; kapton-taped to the floor plate, clear of the wheel sweep"
     },
     {
       "id": "w_rx_esc",
@@ -4018,7 +4030,8 @@
       "to": "esc.rx",
       "awg": 26.0,
       "kind": "signal",
-      "slack_mm": 6.0
+      "slack_mm": 6.0,
+      "exposed_reason": "runs at deck level across the open interior bay from the receiver pocket to the ESC; kapton-taped to the deck at mid-span"
     }
   ],
   "electronics": {
@@ -4058,6 +4071,30 @@
       "reason": "Printed hub with a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries drive torque, the 0.1 mm interference only stops the hub walking off axially",
       "interference_mm": 0.1,
       "mechanical_key": true
+    },
+    {
+      "a": "insert_wl",
+      "b": "chassis_top",
+      "method": "press_fit",
+      "reason": "M2 brass heat-set insert pressed hot into the printed boss in the top half's front lip; the wedge clamps onto it with its M2 screws"
+    },
+    {
+      "a": "insert_wr",
+      "b": "chassis_top",
+      "method": "press_fit",
+      "reason": "M2 brass heat-set insert pressed hot into the printed boss in the top half's front lip; the wedge clamps onto it with its M2 screws"
+    },
+    {
+      "a": "insert_wor",
+      "b": "chassis_top",
+      "method": "press_fit",
+      "reason": "M2 brass heat-set insert pressed hot into the printed boss in the top half's front lip; the wedge clamps onto it with its M2 screws"
+    },
+    {
+      "a": "insert_wol",
+      "b": "chassis_top",
+      "method": "press_fit",
+      "reason": "M2 brass heat-set insert pressed hot into the printed boss in the top half's front lip; the wedge clamps onto it with its M2 screws"
     }
   ],
   "claims": [

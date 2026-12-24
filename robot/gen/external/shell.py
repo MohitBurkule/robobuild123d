@@ -85,6 +85,13 @@ def inner_outline(frame) -> list:
     return [(round(x, 3), round(y, 3)) for x, y in pts]
 
 
+def _dug(cuts, rect) -> bool:
+    """Does a box cut (a wire channel) enter this x0, x1, y0, y1 rectangle?"""
+    from .wiring import box_rects
+    x0, x1, y0, y1 = rect
+    return any(a[0] < x1 and a[1] > x0 and a[2] < y1 and a[3] > y0 for a in box_rects(cuts))
+
+
 def half_shape(plan, half: str) -> dict:
     f = plan.frame
     if half == "bottom":
@@ -111,6 +118,10 @@ def half_shape(plan, half: str) -> dict:
                 hz0 = p.z0 - p.housing
             if hz1 - hz0 > 0.5:
                 housings.append(sh.boxr(x0_, x1_, y0_, y1_, hz0, hz1))
+            # wire channels dug through a raised tray's hollow skirt leave its walls and floor as slivers: solid then
+            if hz0 > z0 + 1e-6 and _dug(plan.cuts[half], (x0_, x1_, y0_, y1_)):
+                housings.append(sh.boxr(x0_, x1_, y0_, y1_, z0, hz0 + 0.01))
+                hz0 = z0
             # a raised tray / short lid must still reach the shell: a hollow skirt (the housing walls continued) down
             # to the floor or up to the roof, so the half is one solid by construction (integrity.solids)
             if hz0 > z0 + 1e-6:
@@ -289,6 +300,9 @@ def add_skirts(plan, floor_z: float):
         keep = sh.U(keep, sh.boxr(-200, 200, y1 - 12.0, y1 + 1.0, z_lip - 1, f.zb + 5))
     cuts = [_outline_prism(inner, z_lip - 1, f.zb, False)]
     cuts += [p["shape"] for p in fronts]
+    if any(p.get("kind") == "wedge" for p in fronts):  # and nothing under the ramp: the lips differ by 0.1 mm, which left a film
+        w = f.x1 - 1.0  # half the ramp's width
+        cuts.append(sh.boxr(-w, w, y1, y1 + 60.0, z_lip - 1, f.zb + 5))
     cuts += plan.extra.get("skirt_clear", [])  # side-mounted forks / wedgelets: the skirt passes under them  # run under the front ramp's side ends, clear of the ramp itself
     for p in plan.parts:  # the tyre is the edge where a wheel reaches the outline: leave its door
         if p.get("kind") == "wheel":

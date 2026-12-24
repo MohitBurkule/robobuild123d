@@ -94,10 +94,12 @@ def hints_for(f) -> list:
     if getattr(f, "repair", None):
         return list(f.repair)
     fn = _lookup(f.id)
+    if f.fix_hint:      # the check measured this very case; the table only says which kind of thing to change
+        base = fn(f)[0] if fn else Hint("text", "", "set", None, "", list(f.parts))
+        base.why, base.amount = f.fix_hint, None
+        return [base.to_dict()]
     if fn:
         return [h.to_dict() for h in fn(f)]
-    if f.fix_hint:
-        return [Hint("text", "", "set", None, "", list(f.parts), f.fix_hint).to_dict()]
     return []
 
 

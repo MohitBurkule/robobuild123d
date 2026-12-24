@@ -489,6 +489,7 @@ def test_belt_wheel_mutation_fails(mut, cid):
 
 def test_rub_gap_waiver_claims_one_pair_and_place():
     d = wheels()
+    d["reference_doc"] = "RVRN 2.0 (RV01)"
     w_rub(d)
     rep, bad = run(d)
     f = next(f for f in rep.findings if f.id == "kin.rub_gap" and not f.passed)

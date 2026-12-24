@@ -409,6 +409,11 @@ def analyse_sheet_bent(solid, material, secondary):
     return probs, info
 
 
+def sealed_cavities(solid) -> int:
+    """Closed voids inside a solid: a printer can leave one, no lathe, mill or cutter can reach it."""
+    return sum(max(len(s.shells()) - 1, 0) for s in solid.solids())
+
+
 def analyse_turned(solid, secondary):
     probs = []
     infos = [face_info(f) for f in solid.faces()]
@@ -574,6 +579,14 @@ def _check_part(rp, process_raw, canon, ctx):
 
 
 def _analyse(solid, g, p, process_raw, canon, sec):
+    probs, info = _analyse_shape(solid, g, p, process_raw, canon, sec)
+    n = sealed_cavities(solid) if canon in ("sheet_cut", "sheet_bent", "turned", "milled") else 0
+    if n:
+        probs = [*probs, (BLOCKER, "process.geometry", f"{n} sealed cavity(ies) inside the part: no tool gets in")]
+    return probs, info
+
+
+def _analyse_shape(solid, g, p, process_raw, canon, sec):
     if canon == "sheet_cut":
         kerf = catalog.KERF_MM.get(str(process_raw).lower(), 0.5)
         probs, info = analyse_sheet_cut(solid, p.material, kerf, sec)

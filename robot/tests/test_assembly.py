@@ -5,8 +5,8 @@ from robot.checks import Ctx, Options, assembly
 from robot.tests.test_interference import box
 
 
-def _run(parts):
-    r = world.resolve(spec.Spec({"name": "t", "parts": parts}), fast=True)
+def _run(parts, **extra):
+    r = world.resolve(spec.Spec({"name": "t", "parts": parts, **extra}), fast=True)
     c = Ctx(r, world.World.start(r), Options(fast=True))
     return assembly.run(c), c
 
@@ -96,7 +96,8 @@ def test_assembly_ok_waiver_claims_one_trapped_part():
     why = {"reason": "RVRN RV12 N10 goes in tilted shaft-first through the closed keyhole"}
     a = box("mot", (-5, 0, 0), (8, 16, 16), kind="motor", assembly_ok=why)
     b = box("bat", (5, 0, 0), (8, 16, 16), kind="battery")
-    fs, c = _run([shell, a, b])
+    assert not [f for f in _run([shell, a, b])[0] if f.id == "assembly.waived"]   # this robot has no RVRN reference
+    fs, c = _run([shell, a, b], reference_doc="RVRN 2.0 (RV01, RV12, RV23)")
     assert [f.parts for f in fs if f.id == "assembly.waived"] == [["mot"]]
     assert [f.parts for f in fs if f.id == "assembly.blocked"] == [["bat"]]   # claims one part only
     a["assembly_ok"] = {"reason": "trust me, it goes in somehow"}            # uncited: no waiver
