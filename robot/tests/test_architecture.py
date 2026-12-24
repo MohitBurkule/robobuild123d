@@ -668,11 +668,11 @@ def test_cut_breakout_ignores_a_bore_that_opens_into_the_mate_declared_slot():
 
 # ----------------------------------------------------------------------------------- a blade is known by what it does
 
-def _with_lip(name, kind, size, at, copy_of=None):
-    """The wedge robot with its left blade turned into another thin aluminium part."""
+def _with_lip(name, kind, size, at, copy_of=None, material="aluminium"):
+    """The wedge robot with its left blade turned into another part."""
     d = wedge()
     p = _part(d, "blade_l")
-    p.update(id=name, kind=kind, shape=box(*size, at), material="aluminium")
+    p.update(id=name, kind=kind, shape=box(*size, at), material=material)
     for f in d["fasteners"]:
         if f["id"].startswith("bolt_bl"):
             f["through"] = [name]
@@ -698,6 +698,16 @@ def test_a_ground_fork_is_a_warning_only_on_a_sourced_copy(name, kind):
     assert [x.severity for x in _with_lip(name, kind, *tine, copy_of="photo aws74")] == ["warning"]
     wide = ((20, 80, 0.6), (15, 70, -5.7))
     assert [x.severity for x in _with_lip(name, kind, *wide, copy_of="photo aws74")] == ["blocker"]
+
+
+@pytest.mark.parametrize("kind", ["armor", "structure", "wedge"])
+def test_a_thick_plastic_nose_is_judged_by_its_stress(kind):
+    """GNC's 7 mm ABS nose blocks passed as armour: 95 MPa in a plastic that yields at 19."""
+    nose = ((17, 80, 7.0), (15, 70, -2.5))
+    f = _with_lip("nose", kind, *nose, material="abs")
+    assert [x.severity for x in f] == ["blocker"]
+    assert not _with_lip("nose", kind, *nose, material="aluminium")
+    assert [x.severity for x in _with_lip("nose", kind, *nose, material="tpu")] == ["warning"]   # springs back
 
 
 def test_a_high_shelf_and_a_side_wall_are_no_lips():

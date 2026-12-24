@@ -1461,8 +1461,8 @@ def cantilevers(a):
 # --------------------------------------------------------------------------------------------------------------- blades
 
 LIP_FLOOR_MM = 3.0    # a lip rides within this of the floor
-LIP_SHEET_MM = 5.0    # a lip cut from sheet or a slim bar, not a pod or a hull
 LIP_EDGE_MM = 8.0     # its front edge is this low; an upright or a side wall ends in a tall one
+LIP_SHEET_MM = 5.0    # thicker than this it is a block, which bends only where it stands out further than it is thick
 TINE_WIDE_MM = 10.0   # a tine is no wider than this and at least TINE_SLENDER times as long
 TINE_SLENDER = 3.0
 _BLADE_NAME = re.compile(r"blade|wedgelet|scoop")
@@ -1483,8 +1483,9 @@ def _extents(b):
 
 
 def _front_lip(a, b, p):
-    """What a blade or fork does, whatever it is called: a thin part that is not the chassis nor turns with the weapon,
-    whose low front end is the front of the robot's body and runs just above the floor."""
+    """What a blade, fork or nose block does, whatever it is called or made of: a part that is not the chassis nor turns
+    with the weapon, whose low front end is the front of the robot's body and runs just above the floor. Its thickness does
+    not matter here: the bending stress decides whether it is strong enough."""
     if p.kind not in STRUCT or b.id == a.chassis.id or any(b.id in s for s in a.rotor.values()):
         return False
     if any(b in (x[1], x[2]) for x in _supports(a).values()):
@@ -1494,7 +1495,7 @@ def _front_lip(a, b, p):
     ext = b.aabb[1] - b.aabb[0]
     if float(np.ptp(front[:, 2])) > LIP_EDGE_MM or float(ext[2]) > float(ext[1]):
         return False
-    return (_extents(b)[0][0] <= LIP_SHEET_MM and float(front[:, 2].min()) - ph.floor_z(a.ctx) <= LIP_FLOOR_MM
+    return (float(front[:, 2].min()) - ph.floor_z(a.ctx) <= LIP_FLOOR_MM
             and float(b.aabb[1][1]) > float(a.chassis.aabb[1][1]) - 1.0)
 
 
@@ -1535,8 +1536,8 @@ def blades(a):
             out.append(ok("arch.blade_root_support", G, "Blade root seated", f"`{b.id}` bears on {area:.0f} mm² of structure."))
         # Root bending under a 300 N tip load.
         mp = catalog.mech(a.mat(b))
-        if mp is None or not fs:
-            a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no material strength or no bolts")
+        if mp is None or not (fs or area > 0):
+            a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no material strength, or neither bolts nor a seat")
             continue
         sy = mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0)
         V = b.mesh.vertices
@@ -1554,8 +1555,11 @@ def blades(a):
         root = C[k]
         lever = tip - root
         L = float(np.linalg.norm(lever))
-        if L < 1.0:
-            out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to the tip."))
+        thick = float(_extents(b)[0][0])
+        stub = not _is_blade(p) and LIP_SHEET_MM < thick and L < thick   # a foot or a pad: crushed, not bent
+        if L < 1.0 or stub:
+            out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to "
+                          f"{L:.1f} mm from the tip."))
             continue
         ld = _unit(lever)
         worst = None
@@ -1593,8 +1597,12 @@ def blades(a):
             continue
         sig, Zmin, dims = worst
         w2, t_ = dims
-        m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from the bolts, from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
-        sev = WARNING if fork else BLOCKER if lip or _BLADE_NAME.search(b.id) else WARNING   # else: a big wedge body
+        m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
+        # A warning: a sourced fork, an elastomer (bends and springs back), a part held without bolts (its real root is a
+        # joint, not the contact found here), a folded sheet wedge, and a wedge body that ends above the floor.
+        mild = fork or a.cls(b) == "elastomer" or not fs
+        weak_kind = lip and (thick <= LIP_SHEET_MM or a.printed(b) or a.cls(b) == "printed")
+        sev = BLOCKER if not mild and (weak_kind or _BLADE_NAME.search(b.id)) else WARNING
         if sig > sy:
             out.append(fail("arch.blade_root_stress", G, sev, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
                        .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
