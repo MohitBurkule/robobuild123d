@@ -98,6 +98,35 @@ def test_sheet_body_is_compared_at_its_own_thickness(width, lo, hi):
     assert lo <= _body_overlap(*build(80), *build(width)) <= hi
 
 
+def test_thin_walled_tub_overlaps_by_its_true_volume():
+    """1.2 mm walls on a 2 mm grid were hit or missed by chance."""
+    from robot.checks.photobuild import _body_overlap
+    from robot.spec import Spec
+
+    def build(length, y=0.0):
+        box = lambda *s, z=0.0: {"type": "place", "shape": {"type": "box", "size": list(s)}, "at": [0, 0, z]}  # noqa: E731
+        tub = {"type": "subtract", "base": box(80, length, 20), "cut": [box(77.6, length - 2.4, 20, z=1.2)]}
+        r = world_mod.resolve(Spec({"name": "p", "parts": [{"id": "tub", "kind": "structure", "at": [0, y, 10], "shape": tub}]}), fast=True)
+        return r, world_mod.World.build(r)
+
+    def walls(length):   # floor plus rim
+        return 80 * length * 1.2 + (80 * length - 77.6 * (length - 2.4)) * 18.8
+
+    for y in (0.0, 0.3, 1.0):   # both builds moved together: the same answer wherever they stand
+        a, b = build(70, y), build(60, y)
+        shared = 80 * 60 * 1.2 + 2 * 60 * 1.2 * 18.8   # floor and side walls of the shorter one; its end walls stand free
+        assert _body_overlap(*a, *b) == pytest.approx(shared / (walls(70) + walls(60) - shared), abs=0.01)
+
+
+def test_voxels_of_neighbouring_cells_stay_apart():
+    from types import SimpleNamespace as NS
+
+    from robot.checks.likeness import _vox
+    for lo in (0.0, 0.25, 0.5):
+        b = NS(aabb=np.array([[lo] * 3, [lo + 5.0] * 3]), inside=lambda P, lo=lo: ((P > lo) & (P < lo + 5)).all(axis=1))
+        assert len(_vox([b], 0.5)) in (1000, 729)   # 10 cells a side; 9 when the box starts in the middle of a cell
+
+
 def test_photo_with_a_joint_moved(robot):
     """The mast is hinged and lies flat in spec.json; the photo shows it up."""
     raw = json.loads((robot / "spec_tall.json").read_text())

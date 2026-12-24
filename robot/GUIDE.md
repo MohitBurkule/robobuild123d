@@ -224,7 +224,7 @@ read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
 Another weapon goes in the same entry, `"weapon": {kind, axis, ...}`. Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
-parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
+parts in the same place and 70 % of the main body (shared volume over joint volume), and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
