@@ -1,23 +1,40 @@
 """Every made part of Stagnant as a build123d solid in robot coordinates (the wheel in its own axle frame)."""
 import build123d as bd
 
-from robot.cad.clamshell import CLEAR_D, CLEAR_D3, ROUND, Clamshell, d_wheel, insert_bore, screw_line
+from robot.cad.chassis import Chassis, Clamp, Cradle, Lid, MotorSeat, Plan, Post, Press, Rails, Shell, Stop
+from robot.cad.clamshell import CLEAR_D, CLEAR_D3, TAP_R, Motor, d_wheel, insert_bore, screw_line, soften_near
 from robot.cad.parts_lib import both, extrude_z, front_profile, rect, rod_along, span
 
 from .params import *  # noqa: F401,F403
 
 
-def shell():
-    bay = rect(-SIDE_X + WALL, SIDE_X - WALL, REAR_Y + WALL, FRONT_Y - WALL)
-    corner = rect(HORN_X - BLOCK_HALF, HORN_X + BLOCK_HALF, BLOCK_Y0, FRONT_Y)          # solid under a horn block
-    pad = rect(ARM_PAD_X, SIDE_X, ARM_Y - ARM_PAD, ARM_Y + ARM_PAD)        # and behind an arm
-    for solid in (corner, pad):
-        bay = bay - solid - bd.mirror(solid, bd.Plane.YZ)
-    bay = bay.faces()[0]
-    return Clamshell(outer=rect(-SIDE_X, SIDE_X, REAR_Y, FRONT_Y), bay=bd.Sketch() + bd.fillet(bay.vertices(), BAY_R), z0=Z0, z1=Z1,
-                     motors=MOTORS, battery=BATTERY, esc=ESC, switch=SWITCH, lid_screws=LID_SCREWS, front_screws=FRONT_SCREWS,
-                     front_y=FRONT_Y,
-                     front_tapped=True, front_depth=FRONT_SCREW_DEPTH)
+def _mirrored(spans):
+    x0, x1, *ys = spans
+    return spans, (-x1, -x0, *ys)
+
+
+def _switch_seat():
+    """A corner post under each end of the switch, closed on three sides; its tags hang free between them."""
+    b, wide = SWITCH_BOX, SWITCH.size[1] / 2 + FIT + RIB
+    ends = (b.lo[0] - FIT - RIB, b.lo[0] + RIB), (b.hi[0] - RIB, b.hi[0] + FIT + RIB)
+    return Cradle("switch", b, ends, RIB, SWITCH.size[2], FIT, stops=tuple(Stop(s, wide, RIB, SWITCH.size[2], FIT) for s in (-1, 1)))
+
+
+def _motor(name, y):
+    grip = MOTOR.height / 2 + MOTOR_GRIP
+    stop = Stop.behind(MOTOR, RIB, MOTOR_GRIP, FIT / 2)
+    return MotorSeat(f"motor {name}", MOTOR, MOTOR_X, y, 0.0, SADDLES, RIB, FIT, stop=stop, slot_gap=SLIDE, grip=grip,
+                     walls=(MOTOR_X + MOTOR.tail - RIB, SIDE_X - WALL / 2))
+
+
+CHASSIS = Chassis(
+    Shell(Plan.rect(SIDE_X, REAR_Y, FRONT_Y), WALL, Z0, IN_Z, Z1, tuple(Post(*s, POST_R, square=True) for s in LID_SCREWS),
+          (*_mirrored(BLOCK_SPAN), *_mirrored(PAD_SPAN)), corner_r=BAY_R, notch_r=BAY_R, floor_r=ROUND),
+    Lid(Plan(ROOM), LID_Z, Z1, SLIDE),
+    motors=tuple(_motor(*axle) for axle in AXLES.items()),
+    bays=(Rails("battery", BATTERY_BOX, RAIL, RAIL_H, SLIDE, lap=RAIL_LAP), Rails("board", ESC_BOX, RAIL, RAIL_H, SLIDE, lap=RAIL_LAP), _switch_seat()),
+    presses=tuple(Press(n, b, RAIL, PRESS_L, PRESS_SLIP) for n, b in (("battery", BATTERY_BOX), ("board", ESC_BOX))),
+    clamp=Clamp(0, CLAMP_HALF, over=TAB_OVER))
 
 
 def _horn_slot():
@@ -31,17 +48,47 @@ def _bolt_holes(half):
     return [rod_along((HORN_X - half, y, BOLT_Z), (1, 0, 0), CLEAR_D / 2, 2 * half) for y in BOLT_YS]
 
 
+def _load_spots():
+    """Points down every screw that goes into the tub."""
+    lid = [p for x, y in LID_SCREWS for p in screw_line((x, y, Z1), (0, 0, -1))]
+    front = [p for x, z in FRONT_SCREWS for p in screw_line((x, FRONT_Y + 2, z), (0, -1, 0))]
+    return lid + front + [p for s in (-1, 1) for p in screw_line((s * ARM_ROOT, ARM_Y, ARM_Z), (-s, 0, 0))]
+
+
+def _ledge():
+    """Round between the top of the rear screw post, where the sunk lid rests, and the wall behind it."""
+    seat, half = CHASSIS.lid_plate.recess(Z1).solid(), POST_R + 2 * ROUND
+    ring = seat - seat.fillet(ROUND, seat.edges().group_by(bd.Axis.Z)[0])
+    return (ring & span(-half, half, ROOM_Y0 - 1, ROOM_Y0 + ROUND, LID_Z, Z1)) - CHASSIS.shell.hollows(Z1)
+
+
+def _finished(body):
+    return soften_near(body + _ledge(), _load_spots())
+
+
 def tub():
-    """The clamshell tub with the horn blocks on its front corners."""
-    plan = rect(HORN_X - BLOCK_HALF, HORN_X + BLOCK_HALF, BLOCK_Y0, FRONT_Y)
+    """The chassis tub with the horn blocks on its front corners."""
+    plan = rect(*BLOCK_SPAN)
     block = extrude_z(bd.fillet(plan.vertices().group_by(bd.Axis.Y)[0], BAY_R), Z0 + WALL, BLOCK_TOP)
-    bore = insert_bore((ARM_ROOT, ARM_Y, ARM_Z), (-1, 0, 0), depth=ARM_BORE)
-    seats = [p for s in (-1, 1) for p in screw_line((s * ARM_ROOT, ARM_Y, ARM_Z), (-s, 0, 0))]
-    return shell().tub(add=[both(block)], cut=[both(bore), both(_arm_block(ARM_FIT)), both(_horn_slot()), *map(both, _bolt_holes(BLOCK_HALF + 1))], loads=seats)
+    bores = [insert_bore((x, y, LID_Z), (0, 0, -1)) for x, y in LID_SCREWS]
+    bores += [insert_bore((x, FRONT_Y, z), (0, -1, 0), depth=FRONT_THREAD, r=TAP_R) for x, z in FRONT_SCREWS]
+    bores.append(both(insert_bore((ARM_ROOT, ARM_Y, ARM_Z), (-1, 0, 0), depth=ARM_BORE)))
+    horns = [both(_horn_slot()), *map(both, _bolt_holes(BLOCK_HALF + 1))]
+    return CHASSIS.tub([both(block)], [*bores, both(_arm_block(ARM_FIT)), *horns], finish=_finished)
 
 
 def lid():
-    return shell().lid()
+    """The chassis lid, sunk between the walls: a neck in each shaft slot joins its tab to the plate."""
+    half = MOTOR.collar_r + SLIDE - FIT
+    necks = [both(span(ROOM_X - 2 * RAIL, SIDE_X - FIT, y - half, y + half, LID_Z, Z1)) for y in AXLES.values()]
+    (x0, x1), (y0, y1) = SWITCH_OPEN
+    x, y, _ = SWITCH_BOX.center
+    cuts = [span(x + x0, x + x1, y + y0, y + y1, LID_Z - 1, Z1 + 1)]
+    cuts += [rod_along((x, y, LID_Z - 1), (0, 0, 1), CLEAR_D / 2, LID_T + 2) for x, y in LID_SCREWS]
+    # the rear edge clears the round between the rear screw post and the wall
+    foot, reach = bd.Pos(0, ROOM_Y0 + SLIDE, LID_Z) * bd.Rot(45, 0, 0), ROUND * 2 ** 0.5
+    cuts.append(foot * bd.Box(2 * (POST_R + 2 * ROUND), reach, reach))
+    return CHASSIS.lid(necks, cuts)
 
 
 def front_plate():
@@ -87,4 +134,4 @@ def horn():
 
 PARTS = {"tub": tub, "lid": lid, "front_plate": front_plate, "horn_r": horn, "horn_l": lambda: bd.mirror(horn(), bd.Plane.YZ),
          "arm_r": arm, "arm_l": lambda: bd.mirror(arm(), bd.Plane.YZ),
-         "wheel": lambda: d_wheel(MOTORS[0], WHEEL_X, WHEEL_R, WHEEL_W, tread=TREAD)}
+         "wheel": lambda: d_wheel(Motor("f", 0.0, SIDE_X - WALL, MOTOR_ID), WHEEL_X, WHEEL_R, WHEEL_W, tread=TREAD)}

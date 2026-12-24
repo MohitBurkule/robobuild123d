@@ -1,6 +1,6 @@
 # Ripsaw
 
-**UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --deep`: 0 blockers, mass 148.6 g against
+**UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --deep`: 0 blockers, mass 148.7 g against
 the 150 g limit; warnings remain, mainly catalog mass estimates). Renders in `renders/` are verifier-generated.
 
 A 150 g AWS antweight vertical disc spinner: a 44 mm single-tooth hardox disc on a Repeat 2004 2800 kV hub motor, carried
@@ -12,7 +12,8 @@ is one setting, `params.RULES_SIZE`; the default `aws2025` fits a 122 mm square 
 
 - Design, masses, energy, risks: [BRIEF.md](BRIEF.md)
 - Masters and relations: `src/ripsaw/params.py`
-- Parts: `tub.py`, `disc.py`, `weapon_mount.py`, `forks.py`, `drive.py`, `panels.py`; `assembly.py` (`build(part)`)
+- Tub and panels: `tub.py` on the shared generator (`robot.cad.chassis`; `CHASSIS`)
+- Parts: `disc.py`, `weapon_mount.py`, `forks.py`, `drive.py`, `panels.py`; `assembly.py` (`build(part)`)
 - Entry: `src/build_ripsaw.py` (referenced by `spec.json`)
 - Reused: revron `plate.py`, `hw.py`, `weapon_motor.py`, `fork.py` (via `src/ripsaw/_reuse.py`);
   `robot.cad.fastener_catalog`, `robot.catalog`, `robot.profile`.

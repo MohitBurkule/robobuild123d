@@ -4,8 +4,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.chassis import Bracket, Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
+
 from . import params as P
-from .shapes import (BIG, C, EPS, LO, below, both, box, crossing, cut, fillet, height, mirror_x, offset_line, one, rod_x, rod_z, soften, xz, yz)
+from .shapes import (BIG, C, EPS, LO, below, both, box, crossing, cut, fillet, height, mirror_x, offset_line, one, rod_x, rod_z, soften, yz)
 
 
 def soft(p, skip=lambda e: False):
@@ -325,39 +327,34 @@ def cover():
 def under_rim():
     """Space under the tub's rim: it follows the cheeks, level across the inner half of the wall so it has no feather."""
     x = P.HALF_W - P.WALL / 2 - P.CHEEK_X0
-    (ya, _), (yb, _) = P.CHEEK_LINE[1:3]
-    ends = [(y, height(P.CHEEK_LINE[1:3], y) - x * P.FRONT_DROP) for y in (ya, 2 * yb)]
-    return front_facet() & rear_facet() & yz([*ends, (2 * yb, 0), (ya, 0)], 0, BIG)
+    ya = P.CHEEK_LINE[1][0]
+    rear = P.REAR_Y - EPS
+    ends = [(y, height(P.CHEEK_LINE[1:3], y) - x * P.FRONT_DROP) for y in (ya, rear)]
+    return front_facet() & rear_facet() & yz([*ends, (rear, 0), (ya, 0)], 0, BIG)
 
 
 def _corbel(x0, y0, y1, top, lip=P.INSERT_L + 2.4):
-    """Screw block on the side wall, 45 degrees underneath so it prints without support."""
-    x1 = P.HALF_W - P.WALL / 2
-    block = xz([(x0, top), (x1, top), (x1, top - lip - (x1 - x0)), (x0, top - lip)], y0, y1)
-    return block & under_rim()
+    """Screw block on the side wall up to `top`, below the rim; 45 degrees underneath so it prints without support."""
+    return Bracket((x0, P.HALF_W - P.WALL / 2, y0, y1), top - lip, "+x").solid(top) & under_rim()
 
 
-def _tray(size, y, h, past):
-    """Low rib frame round a flat part on the floor, open at its corners; the side ribs end `past` the part's ends."""
-    lx, ly = size[0] / 2 + 2 * P.FIT, size[1] / 2 + 2 * P.FIT
-    t, z0, z1 = P.TRAY_T, P.FLOOR_Z - P.FLOOR_T / 2, P.FLOOR_Z + h
-    gap = P.TRAY_GAP
-    a = box(lx, lx + t, y - ly - past, y + ly + past, z0, z1)
-    b = box(-lx + 2 * gap, lx - 2 * gap, ly, ly + t, z0, z1)
-    return both(a) + bd.Pos(0, y, 0) * (b + bd.mirror(b, bd.Plane.XZ))
+def motor_seat():
+    """Two saddles under a drive motor between two long ribs, and a stop at its end bell. It drops in; the bracket holds it down."""
+    m, x0, x1 = P.MOTOR, P.MOTOR_X - P.MOTOR_HALF_Z, P.IN_X - 2 * P.R_UP
+    stop = Stop(-1, m.width / 2 + P.FIT - P.TRAY_T, P.WALL, m.height / 2 + P.STOP_UP, P.FIT)
+    return MotorSeat("motor", m, P.MOTOR_X, P.REAR_AXLE_Y, P.REAR_AXLE_Z, ((x0, x0 + P.SADDLE_W), (x1 - P.SADDLE_W, x1)), P.TRAY_T, P.FIT, P.FIT,
+                     stop, P.SHAFT_ROOM, m.height / 2 + P.RIB_ABOVE, under=0.0, way=0.0, walls=(x0, P.HALF_W - P.WALL / 2))
 
 
-def _drive_bay():
-    """Cradle for one gearmotor: two ribs beside it, two pads below and a stop at its end bell, all clear of each
-    other so their rounded feet stay off the motor."""
-    y, z = P.REAR_AXLE_Y, P.REAR_AXLE_Z
-    hy, t, gap = P.MOTOR_HALF_Y + P.FIT, P.TRAY_T, 2 * P.R_UP
-    f = P.FLOOR_Z - P.FLOOR_T / 2
-    x0, x1 = P.MOTOR_X - P.MOTOR_HALF_Z, P.HALF_W - P.WALL / 2
-    rib = box(x0, x1, y + hy, y + hy + t, f, z + P.RIB_ABOVE) + box(x0, x1, y - hy - t, y - hy, f, z + P.RIB_ABOVE)
-    pads = [box(x, x2, y - hy + gap, y + hy - gap, f, z - P.MOTOR_HALF_Z) for x, x2 in ((x0, x0 + 2 * t), (P.IN_X - gap - 2 * t, P.IN_X - gap))]
-    end = P.MOTOR_X + P.MOTOR_REAR - P.FIT
-    return rib + pads + box(end - P.WALL, end, y - hy + t, y + hy - t, f, z + 1.2)
+PLAN = Plan.rect(P.HALF_W, P.REAR_Y, P.CHASSIS_FRONT_Y)
+CHASSIS = Chassis(
+    # `soft` rounds every inside corner of the finished tub, so the plan leaves them square
+    Shell(PLAN, P.WALL, P.BELLY_Z, P.FLOOR_Z, P.CHASSIS_TOP, tuple(Post(x, y, P.POST_R) for x, y in P.BRACKET_SCREWS[2:]), corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, P.CHASSIS_TOP, P.CHASSIS_TOP + P.COVER_T),        # height only: the orange cover follows the cheeks, see `cover`
+    motors=(motor_seat(),),
+    bays=(Rails("battery", P.BATTERY.at(0, P.BATTERY_Y, P.FLOOR_Z + P.PAD), P.TRAY_T, P.TRAY_H, P.TRAY_FIT, P.BATTERY_SHARE),
+          Rails("rx_esc", P.ESC.at(0, P.ESC_Y, P.FLOOR_Z + P.PAD), P.TRAY_T, P.TRAY_H, P.TRAY_FIT, P.ESC_SHARE)),
+)
 
 
 def round_front(foot):
@@ -366,50 +363,62 @@ def round_front(foot):
     return foot.fillet(P.R_UP, front.filter_by(bd.Axis.Z) + front.filter_by(bd.Axis.X).group_by(bd.Axis.Z)[-1])
 
 
-def chassis():
-    y0, y1, w = P.REAR_Y, P.CHASSIS_FRONT_Y, P.WALL
-    z0, zf = P.BELLY_Z, P.FLOOR_Z
-    side = box(P.IN_X, P.HALF_W, y0, y1, z0, BIG) & under_rim()
-    side -= box(0, BIG, -BIG, P.COVER_SCREWS[-1][1] - P.POST_R, P.REAR_H, BIG)          # low here: the pivot pin goes in from the side
-    half = side + box(0, P.HALF_W, y0, y1, z0, zf)
-    half += bd.Pos(P.IN_X - P.PAD_H, P.REAR_AXLE_Y, P.REAR_AXLE_Z) * bd.Rot(0, 90, 0) * bd.Cone(P.PAD_R, P.PAD_R + P.PAD_RUN, P.PAD_H, align=(C, C, LO))
-    half += box(0, P.HALF_W, y0, y0 + w, z0, P.REAR_H)
-    half += box(0, P.HALF_W, y1 - w, y1, z0, P.CHASSIS_NOSE_H) + (box(P.BLOCK_X[0], P.HALF_W, y1 - w, y1, z0, P.CHASSIS_FRONT_H) & under_rim())
-    fx0, fx1 = P.BLOCK_FOOT_X
-    foot = box(fx0, fx1, P.FOOT_TYRE_Y, P.BLOCK_FOOT_Y1, z0, P.TONGUE_TOP)
-    root = box(P.BLOCK_X[0], P.FOOT_ROOT_X, y1 - EPS, P.FOOT_ROOT_Y, z0, P.TONGUE_TOP)
-    half += round_front(foot) + root
-    wx, wy = P.WAIST_SCREW
-    tab = box(P.HALF_W - w, wx + P.POST_R, wy - P.POST_R, wy + P.POST_R, z0, P.TONGUE_TOP)
-    half += tab.fillet(P.BEND_R, tab.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.X)[-1])
-    half += _drive_bay()
+def outside():
+    """The tub's outside: the plain box under the sloped rim, low behind the cheeks, at the front and over the bracket's posts."""
+    y0, y1, w, x = P.REAR_Y, P.CHASSIS_FRONT_Y, P.WALL, P.IN_X
+    body = CHASSIS.shell.block() & both(under_rim() & box(0, BIG, -BIG, BIG, 0, BIG))
+    body -= box(-BIG, BIG, -BIG, P.COVER_SCREWS[-1][1] - P.POST_R, P.REAR_H, BIG)          # low here: the pivot pin goes in from the side
+    body -= box(-x, x, y0 + w, y1 - w, P.DECK_Z, BIG) + box(-x, x, y1 - w, BIG, P.CHASSIS_FRONT_H, BIG)
+    body -= box(-P.BLOCK_X[0], P.BLOCK_X[0], y1 - w, BIG, P.CHASSIS_NOSE_H, BIG)
+    return body
+
+
+def finish(body):
+    """The wall's top comes down to the seats of the cover screws on a slope; then every inside corner is rounded."""
+    rise = P.POST_R * math.tan(math.radians(P.SHALLOW))
     for x, y in P.COVER_SCREWS:
         top = post_top(x, y)
-        half += _corbel(x - P.POST_IN, y - P.POST_R, y + P.POST_R, top)
-        rise = P.POST_R * math.tan(math.radians(P.SHALLOW))
-        half -= yz([(y + 2 * P.POST_R, top), (y - P.POST_R, top), (y - 2 * P.POST_R, top + rise), (y - 2 * P.POST_R, BIG), (y + 2 * P.POST_R, BIG)],
-                   x - P.POST_R - EPS, BIG)      # wall top comes down to the seat on a slope
+        body -= both(yz([(y + 2 * P.POST_R, top), (y - P.POST_R, top), (y - 2 * P.POST_R, top + rise), (y - 2 * P.POST_R, BIG), (y + 2 * P.POST_R, BIG)],
+                        x - P.POST_R - EPS, BIG))
+    return soft(body)
+
+
+def pod_feet():
+    """Right-hand plates that carry the pod: under the fork block and under the guard's waist."""
+    z0, z1, y1 = P.BELLY_Z, P.TONGUE_TOP, P.CHASSIS_FRONT_Y
+    foot = box(*P.BLOCK_FOOT_X, P.FOOT_TYRE_Y, P.BLOCK_FOOT_Y1, z0, z1)
+    root = box(P.BLOCK_X[0], P.FOOT_ROOT_X, y1 - EPS, P.FOOT_ROOT_Y, z0, z1)
+    wx, wy = P.WAIST_SCREW
+    tab = box(P.HALF_W - P.WALL, wx + P.POST_R, wy - P.POST_R, wy + P.POST_R, z0, z1)
+    return [round_front(foot), root, tab.fillet(P.BEND_R, tab.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.X)[-1])]
+
+
+def screw_blocks():
+    """Right-hand blocks for the cover screws, the bracket's rear screws and the front axle."""
+    out = [_corbel(x - P.POST_IN, y - P.POST_R, y + P.POST_R, post_top(x, y)) for x, y in P.COVER_SCREWS]
     sx, sy = P.BRACKET_SCREWS[0]
-    half += _corbel(sx - P.POST_R, P.REAR_AXLE_Y + P.MOTOR_HALF_Y + P.FIT, sy + P.POST_R, P.DECK_Z)     # its rear face is the motor's front rib
-    fx, fz = P.FRONT_AXLE_Y, P.FRONT_AXLE_Z
-    half += box(P.AXLE_BOSS_X, P.IN_X + EPS, fx - P.AXLE_BOSS_R, y1 - w / 2, z0, P.CHASSIS_FRONT_H) & under_rim()
-    p = both(half)
-    for x, y in P.BRACKET_SCREWS[2:]:
-        p += rod_z(P.POST_R, z0, P.DECK_Z, x, y)
-    sw_y, sw_z = P.SWITCH_YZ
-    sl, sh = (v / 2 + P.SLEEVE_T for v in P.SWITCH_SIZE[:2])
-    p += _corbel(P.IN_X - P.WALL, sw_y - sl, sw_y + sl, sw_z + sh, 2 * sh)
-    p += _tray(P.BATTERY_SIZE, P.BATTERY_Y, P.TRAY_H, EPS) + _tray(P.ESC_SIZE, P.ESC_Y, P.TRAY_H, -P.TRAY_GAP)
-    shaft_r = P.SHAFT_D / 2 + P.SHAFT_ROOM
-    slot = box(P.IN_X - P.MOTOR_GAP, P.HALF_W + EPS, P.REAR_AXLE_Y - shaft_r, P.REAR_AXLE_Y + shaft_r, P.REAR_AXLE_Z - shaft_r, P.REAR_H + EPS)
-    slot = slot.fillet(shaft_r - P.PRESS, slot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])
-    p = soft(cut(one(p), slot, mirror_x(slot)))
-    tools = [rod_x(P.AXLE_INSERT_BORE / 2, 0, BIG, fx, fz)]
-    tools += [insert_bore(x, y, post_top(x, y)) for x, y in P.COVER_SCREWS]
-    for x, y in (P.BLOCK_SCREW, P.WAIST_SCREW):      # countersunk from below
-        tools += [bd.Pos(x, y, z0) * (bd.Cone(P.CSK_D / 2, P.M2_CLEAR / 2, (P.CSK_D - P.M2_CLEAR) / 2, align=(C, C, LO)) + rod_z(P.M2_CLEAR / 2, 0, BIG, 0, 0))]
+    out.append(_corbel(sx - P.POST_R, P.REAR_AXLE_Y + P.MOTOR_HALF_Y + P.FIT, sy + P.POST_R, P.DECK_Z))     # its rear face is the motor's front rib
+    axle = box(P.AXLE_BOSS_X, P.IN_X + EPS, P.FRONT_AXLE_Y - P.AXLE_BOSS_R, P.CHASSIS_FRONT_Y - P.WALL / 2, P.BELLY_Z, P.CHASSIS_FRONT_H)
+    return [*out, axle & under_rim()]
+
+
+def bores():
+    """Right-hand holes for the inserts and for the pod screws, countersunk from below."""
+    out = [rod_x(P.AXLE_INSERT_BORE / 2, 0, BIG, P.FRONT_AXLE_Y, P.FRONT_AXLE_Z)]
+    out += [insert_bore(x, y, post_top(x, y)) for x, y in P.COVER_SCREWS]
+    csk = bd.Cone(P.CSK_D / 2, P.M2_CLEAR / 2, (P.CSK_D - P.M2_CLEAR) / 2, align=(C, C, LO)) + rod_z(P.M2_CLEAR / 2, 0, BIG, 0, 0)
+    return out + [bd.Pos(x, y, P.BELLY_Z) * csk for x, y in (P.BLOCK_SCREW, P.WAIST_SCREW)]
+
+
+def chassis():
+    pad = bd.Pos(P.IN_X - P.PAD_H, P.REAR_AXLE_Y, P.REAR_AXLE_Z) * bd.Rot(0, 90, 0) * bd.Cone(P.PAD_R, P.PAD_R + P.PAD_RUN, P.PAD_H, align=(C, C, LO))
+    (sw_y, sw_z), (sw_l, sw_h, _) = P.SWITCH_YZ, P.SWITCH_SIZE
+    sl, sh = sw_l / 2 + P.SLEEVE_T, sw_h / 2 + P.SLEEVE_T
+    sleeve = _corbel(P.IN_X - P.WALL, sw_y - sl, sw_y + sl, sw_z + sh, 2 * sh)
+    p = CHASSIS.tub([*(both(a) for a in (pad, *pod_feet(), *screw_blocks())), sleeve], block=outside(), finish=finish)
+    tools = bores()
     p = cut(p, *tools, *[mirror_x(t) for t in tools], *[insert_bore(x, y, P.DECK_Z) for x, y in P.BRACKET_SCREWS])
-    lx, ly = (v / 2 + P.FIT for v in P.SWITCH_SIZE[:2])
+    lx, ly = sw_l / 2 + P.FIT, sw_h / 2 + P.FIT
     return cut(p, box(P.IN_X - 2 * P.WALL, BIG, sw_y - lx, sw_y + lx, sw_z - ly, sw_z + ly))
 
 

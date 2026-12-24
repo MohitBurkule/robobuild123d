@@ -1,13 +1,14 @@
 """Made parts of Th'UNDER'er. `build(part=...)` returns one solid; every size comes from params.py."""
 import math
-import sys
-from pathlib import Path
 
 import build123d as bd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import th_params as P  # noqa: E402
-from robot.cad.parts_lib import both, extrude_z as plate, polar, rect, span as box  # noqa: E402
+from robot.cad.bay import Face
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Rails, Shell, Stop
+from robot.cad.parts_lib import both, extrude_z as plate, polar, rect, span as box
+from robot.cad.rounding import soften
+
+from . import params as P
 
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 BIG = 200.0
@@ -70,13 +71,36 @@ def is_upright(e):
     return e.geom_type == bd.GeomType.LINE and abs(e.tangent_at(0.5).Z) > 0.99
 
 
-# ------------------------------------------------------------------ body outline
-def outline(inset=0.0):
-    right = [(P.JOG_X[0], P.NOSE_Y), (P.JOG_X[1], -P.END_Y), (P.END_X, -P.END_Y), (P.END_X, P.END_Y), *P.FLANK]
-    pts = right + [(-x, y) for x, y in reversed(right)]
-    f = bd.make_face(bd.Polyline(*pts, close=True)) + bd.Circle(P.BULGE_R)
-    f = bd.fillet(f.vertices(), P.OUTLINE_FILLET)
-    return bd.offset(f, -inset, kind=bd.Kind.INTERSECTION) if inset else f
+# ------------------------------------------------------------------ tub and lid from the shared generator
+_CORNERS = ((P.JOG_X[0], P.NOSE_Y), (P.JOG_X[1], -P.END_Y), (P.END_X, -P.END_Y), (P.END_X, P.END_Y), *P.FLANK)
+PLAN = Plan(tuple((*c, P.OUTLINE_FILLET) for c in _CORNERS))
+SOLID_X = P.GM_STOP - P.GM_STOP_T                       # the motors sit in solid blocks from here to the end walls
+MOTOR_BLOCK = (SOLID_X, P.END_X, P.NOSE_Y, P.MOT.width / 2 + P.GM_GAP + P.WALL)
+END_BLOCK = (P.DECK_X - P.BOSS_R + P.RELIEF[1], P.END_X, -P.END_Y, P.END_Y)     # deck and pod screws
+
+
+def _both_sides(*spans):
+    return spans + tuple((-x1, -x0, y0, y1) for x0, x1, y0, y1 in spans)
+
+
+# The battery stands lower than the rest, in the belly: that is the chassis' floor, and `cavity()` ends the rooms higher up elsewhere.
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, P.BAT_FLOOR - P.FLOOR_T, P.BAT_FLOOR, P.CAV_TOP, keep=_both_sides(MOTOR_BLOCK, END_BLOCK),
+          corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, P.CAV_TOP, P.DECK_TOP),
+    motors=(MotorSeat("drive", P.MOT, P.GM_X, 0.0, 0.0, (), 0.0, P.GM_GAP, P.GM_GAP,
+                      Stop(-1, P.MOT.width / 2, P.GM_STOP_T, P.MOT.height / 2 + P.GM_SLOT_Z, P.GM_GAP),
+                      slot_gap=P.GM_SLOT_GAP, way=0.0, tab_half=P.MOT.tab_out + P.GM_TAB_GAP),),
+    bays=(Rails("weapon ESC", P.WESC_BOX, P.RIB_T, P.CAV_BOT + P.RIB_H - P.BAT_FLOOR, P.BAY_GAP, lap=P.RIB_LAP),),
+    loose=(("battery", P.BATTERY_BOX), ("receiver", P.RECEIVER_BOX), ("switch", P.SWITCH_BOX.with_coord(Face(2, 1), P.CAV_TOP))),
+)
+
+
+def outline():
+    """The generator's plan and the round bulge of the weapon bay in its straight edge."""
+    f = PLAN.sketch() + bd.Circle(P.BULGE_R)
+    x = math.sqrt(P.BULGE_R ** 2 - P.NOSE_Y ** 2)
+    return bd.fillet([v for v in f.vertices() if math.dist((abs(v.X), v.Y), (x, P.NOSE_Y)) < EPS], P.OUTLINE_FILLET)
 
 
 def screw_points():
@@ -99,16 +123,6 @@ def lead_slot(z0, z1):
     return bd.Rot(0, 0, P.LEAD_ANGLE) * s
 
 
-def bay_ribs(at, size, sides="xy"):
-    """Low ribs round a bought part's bay; the footprint stays open for the glue pad."""
-    hx, hy = size[0] / 2 + P.BAY_GAP, size[1] / 2 + P.BAY_GAP
-    ring = box(-hx - P.RIB_T, hx + P.RIB_T, -hy - P.RIB_T, hy + P.RIB_T, P.CAV_BOT - EPS, P.CAV_BOT + P.RIB_H)
-    ring -= box(-hx, hx, -hy, hy, P.CAV_BOT - 1, P.CAV_TOP)
-    ring -= box(-hx / 2, hx / 2, -BIG, BIG, P.CAV_BOT - 1, P.CAV_TOP)
-    ring -= box(-BIG, BIG, -hy / 2, hy / 2, P.CAV_BOT - 1, P.CAV_TOP)
-    return bd.Pos(*at, 0) * ring
-
-
 def disc(r, x=0.0, y=0.0):
     return bd.Pos(x, y) * bd.Circle(r)
 
@@ -119,56 +133,71 @@ def close_corners(sketch, r=P.INNER_R):
 
 
 def tub_walls():
-    """Plan of everything that stands floor to deck: outer wall, weapon bay ring, motor blocks, screw bosses."""
-    hw = P.GM_HALF_W + P.GM_GAP
-    stop = P.GM_X - P.GM_BACK - P.GM_GAP
-    side = rect(stop - P.GM_STOP_T, P.END_X, P.NOSE_Y, hw + P.WALL)
-    side += rect(P.DECK_X - P.BOSS_R + P.RELIEF[1], P.END_X, -P.END_Y, P.END_Y) + disc(P.BOSS_R, *P.NOSE_SCREW)
-    walls = (outline() - outline(P.WALL)) + side + bd.mirror(side, about=bd.Plane.YZ)
+    """Plan of all that stands floor to deck: the generator's walls and motor blocks, and round them this robot's weapon bay
+    ring and screw bosses. (The boss at the nose is no `Post`: it shares the corner beside the motor's solder tabs.)"""
+    walls = outline() - CHASSIS.shell.rooms()
     walls += (disc(P.BULGE_R) & rect(-BIG, BIG, -BIG, 0)) + disc(P.RING_R) + disc(P.STUD_BOSS_R, 0, P.STUD_Y)
-    for x, y in lug_points():
-        walls += disc(P.BOSS_R, x, y)
+    x, y = P.NOSE_SCREW
+    for at in ((x, y), (-x, y), *lug_points()):
+        walls += disc(P.BOSS_R, *at)
     return close_corners(walls & outline()) & outline()
 
 
-def tub():
-    out = outline()
-    hw = P.GM_HALF_W + P.GM_GAP
-    stop = P.GM_X - P.GM_BACK - P.GM_GAP
-    lx, ly = lock_point()
-    body = plate(out, P.BODY_BOT, P.CAV_BOT) + plate(tub_walls(), P.CAV_BOT, P.CAV_TOP)
+def jog_rooms():
+    """The room in the step of the outline beside each motor block: the generator leaves one this small solid, and the robot
+    has no weight to spare."""
+    room = PLAN.sketch(P.WALL) & rect(SOLID_X, END_BLOCK[0], -P.END_Y, P.NOSE_Y)
+    room = bd.offset(bd.offset(room, -P.INNER_R), P.INNER_R, kind=bd.Kind.ARC)
+    return both(plate(room, P.CAV_BOT, P.CAV_TOP + 1)).solids()
+
+
+def battery_rect(margin):
+    b = P.BATTERY_BOX.grown(P.BAY_GAP + margin)
+    return b.lo[0], b.hi[0], b.lo[1], b.hi[1]
+
+
+def cavity():
+    """What may be hollow: all over the floor, and the battery's belly pocket below that."""
+    return plate(PLAN.sketch(), P.CAV_BOT, BIG) + pocket_box(*battery_rect(0), P.BAT_FLOOR, P.CAV_BOT + EPS)
+
+
+def tub_block():
+    """The outside: body, the skirt that shields the bell, the battery's belly."""
     skirt = close_corners(outline() + disc(P.SKIRT_R)) & disc(P.SKIRT_R)
-    (bx, by), (sx, sy) = P.BAT_AT, (v / 2 + P.BAY_GAP for v in P.BAT_SIZE)
-    w = P.FLOOR_T
-    belly = bd.fillet(rect(bx - sx - w, bx + sx + w, by - sy - w, by + sy + w).vertices(), P.INNER_R)
-    body = one(body + plate(skirt, P.SKIRT_BOT, P.BODY_BOT) + plate(belly, P.BAT_FLOOR - w, P.BODY_BOT))
+    belly = bd.fillet(rect(*battery_rect(P.FLOOR_T)).vertices(), P.INNER_R)
+    body = plate(outline(), P.BODY_BOT, P.CAV_TOP) + plate(skirt, P.SKIRT_BOT, P.BODY_BOT)
+    return one(body + plate(belly, P.BAT_FLOOR - P.FLOOR_T, P.BODY_BOT))
+
+
+def motor_pocket():
+    """The generator cuts the motor's own box; this is its clearance, with every corner round."""
+    seat, end = CHASSIS.motors[0], P.END_X - P.GM_END_WALL
+    hw, half = seat.body.size[1] / 2 + P.GM_GAP, P.GM_SLOT_W / 2
+    pocket = box(P.GM_STOP, end, -hw, hw, seat.body.lo[2] - P.GM_FLOOR_GAP, P.CAV_TOP + 1)
+    pocket = bd.fillet(pocket.edges() - pocket.faces().sort_by(bd.Axis.Z)[-1].edges(), P.GM_POCKET_R)
+    slot = bd.fillet(rect(SOLID_X - 2 * P.INNER_R, P.GM_STOP + 2 * P.INNER_R, -half, half).vertices(), P.INNER_R)
+    slot = plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
+    return pocket + bd.fillet(slot.faces().sort_by(bd.Axis.Z)[0].edges(), P.INNER_R - 2 * EPS)
+
+
+def tub():
+    lx, ly = lock_point()
+    rear = battery_rect(P.INNER_R)[3]
 
     def root(e):
         q = e.position_at(0.5)
-        tail = abs(q.Z - P.CAV_BOT) < EPS and q.Y > by + sy + P.INNER_R
+        tail = abs(q.Z - P.CAV_BOT) < EPS and q.Y > rear
         return (tail or abs(q.Z - P.BODY_BOT) < EPS) and abs(e.tangent_at(0.5).Z) < EPS
 
-    body = round_inside(body, root)
-    ribs = cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_TOP, lx, ly)          # full height: the lock pin can never touch a wire
-    ribs += bay_ribs(P.WESC_AT, P.WESC_SIZE)
-    body += ribs & plate(out, P.BODY_BOT, P.CAV_TOP)
-    pocket = box(stop, P.END_X - P.GM_END_WALL, -hw, hw, -P.GM_HALF_H - P.GM_FLOOR_GAP, P.CAV_TOP + 1)
-    pocket = bd.fillet(pocket.edges() - pocket.faces().sort_by(bd.Axis.Z)[-1].edges(), P.GM_POCKET_R)
-    slot = bd.fillet(rect(stop - P.GM_STOP_T - 1, stop + P.GM_STOP_T + 1, -P.GM_SLOT_W / 2, P.GM_SLOT_W / 2).vertices(), P.INNER_R)
-    slot = plate(slot, P.GM_SLOT_Z, P.CAV_TOP + 1)
-    pocket += bd.fillet(slot.faces().sort_by(bd.Axis.Z)[0].edges(), P.INNER_R - 2 * EPS)
-    pocket += cylx(P.GM_BOSS_R, P.END_X - P.GM_END_WALL - 1, P.END_X + 1)
-    pocket += box(P.END_X - P.GM_END_WALL - 1, P.END_X + 1, -P.GM_BOSS_R, P.GM_BOSS_R, 0, P.CAV_TOP + 1)   # the shaft drops in from the top
-    body -= both(pocket)
-    body -= pocket_box(bx - sx, bx + sx, by - sy, by + sy, P.BAT_FLOOR, P.CAV_BOT + EPS)
-    body -= cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1) + lead_slot(P.LEAD_Z, P.CAV_TOP + 1)
-    body += skid_key(0, P.KEY_H)
-    body -= cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP + 1, lx, ly)
-
-    def corner(e):
+    def lead_corner(e):
         return e.geom_type == bd.GeomType.LINE and abs(e.position_at(0.5).Z - P.LEAD_Z) < EPS
 
-    return round_inside(one(body), corner)
+    adds = [plate(tub_walls(), P.CAV_BOT, P.CAV_TOP),
+            cyl(P.LOCK_R + P.WALL, P.CAV_BOT - EPS, P.CAV_TOP, lx, ly)]          # full height: the lock pin can never touch a wire
+    cuts = [*both(motor_pocket()).solids(), *jog_rooms(), cyl(P.BAY_R, P.SKIRT_BOT - 1, P.CAV_TOP + 1), lead_slot(P.LEAD_Z, P.CAV_TOP + 1)]
+    body = CHASSIS.tub(adds, cuts, tub_block(), cavity(), finish=lambda s: soften(one(s), P.ROOT_R, root))
+    body = one(body + skid_key(0, P.KEY_H)) - cyl(P.LOCK_R, P.BODY_BOT - 1, P.CAV_TOP + 1, lx, ly)
+    return soften(one(body), P.ROOT_R, lead_corner)
 
 
 def skid_key(clear, height):
@@ -187,12 +216,11 @@ def skid():
 
 
 def deck():
-    s = plate(outline(), P.CAV_TOP, P.DECK_TOP) - cyl(P.BAY_R, 0, BIG)
-    x, y = P.SWITCH_AT
-    hx, hy = (v / 2 + P.SWITCH_FIT for v in P.SWITCH_SIZE)
-    s -= pocket_box(x - hx, x + hx, y - hy, y + hy, 0, BIG)
+    bulge = outline() & rect(-BIG, BIG, -BIG, 0)
+    b = P.SWITCH_BOX.grown(P.SWITCH_FIT)
+    s = CHASSIS.lid([plate(bulge, P.CAV_TOP, P.DECK_TOP)], [cyl(P.BAY_R, 0, BIG), pocket_box(b.lo[0], b.hi[0], b.lo[1], b.hi[1], 0, BIG)])
     vent = box(P.VENT_PCR - P.VENT_W / 2, P.VENT_PCR + P.VENT_W / 2, -P.VENT_L / 2, P.VENT_L / 2, P.DECK_TOP - P.VENT_DEPTH, BIG)
-    return round_inside(one(s - bd.Rot(0, 0, P.VENT_ANGLE) * vent), is_upright)
+    return soften(one(s - bd.Rot(0, 0, P.VENT_ANGLE) * vent), P.ROOT_R, is_upright, upright=1.0)
 
 
 def cap():

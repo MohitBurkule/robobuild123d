@@ -7,6 +7,7 @@ wheels 28 mm, a stock size. GUESS values are hidden in the photo. Everything und
 """
 import math
 
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
 from robot.catalog import find
 
 # ================================================================================================= MASTERS
@@ -80,7 +81,7 @@ CLAMP_Y = (-69.6, -61.6)        # PHOTO: black clamp bar on the shovel's rear en
 CLAMP_H = 5.0                   # PHOTO
 CLAMP_SCREW_X = 9.4
 
-# --- bought parts
+# --- bought parts, by catalogue id: swap one here and the tub and the spec follow (robot/cad/chassis)
 MOTOR_ID = "n10_2200rpm_spicy"
 SERVO_ID = "servo_cs07"
 BATTERY_ID = "lipo_2s_180"
@@ -119,13 +120,14 @@ FLANGE_H = 1.2                                  # flange over the belt's centre 
 
 _motor = find(MOTOR_ID)
 SHAFT_AT, SHAFT_L, SHAFT_D = _motor.shaft["at"][0], _motor.shaft["len"], _motor.shaft["dia"]
-MOTOR_FACE = 7.9                                # CAT: gearbox face along its axis
-MOTOR_REAR = -15.9                              # CAT: end bell
-MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0           # CAT
+MOTOR = Gearmotor.of(MOTOR_ID, upright=True)    # on its narrow side, between two ribs
+MOTOR_HALF_Y, MOTOR_HALF_Z = MOTOR.width / 2, MOTOR.height / 2
 RIB_ABOVE = 3.0                                 # ribs reach this far over the motor axis
 PAD_H, PAD_R, PAD_RUN = 0.75, 2.9, 0.95         # low pad round the shaft that the gearbox bears on, sides under 45 degrees
 MOTOR_GAP = 0.9                                 # off the wall, clear of its rounded corner
-MOTOR_X = IN_X - MOTOR_GAP - MOTOR_FACE
+MOTOR_X = MotorSeat.x_at_wall(MOTOR, HALF_W, WALL, MOTOR_GAP)
+SADDLE_W = 1.4                                  # two ribs across, under the gearbox and under the can
+STOP_UP = 1.2                                   # stop at the end bell, over the shaft axis
 
 SPACER_D, AXLE_D = 5.0, 2.0
 SHELL_X = 41.5                                  # inner face of the front shell = spacer end
@@ -136,9 +138,10 @@ AXLE_INSERT_D, AXLE_INSERT_L, AXLE_INSERT_BORE = 3.5, 4.0, 3.2      # CAT; the 5
 AXLE_BOSS_X = HALF_W - AXLE_INSERT_L
 AXLE_BOSS_R = AXLE_INSERT_D / 2 + WALL
 
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7    # CAT
-EAR_Z = 5.65                                    # CAT: lower ear face over the case centre
-EAR_T = 2.5
+SERVO_ROT = (90, 0, 90)                         # lies across the robot, output to the right
+SERVO = Servo.of(SERVO_ID, SERVO_ROT)
+SERVO_H, SERVO_L, SERVO_W = SERVO.body.size
+EAR_Z, EAR_T = SERVO.ears[0].lo[0], SERVO.ears[0].size[0]       # lower ear face over the case centre
 EAR_HOLE = 13.75
 SPLINE_OFF = 5.6                                # CAT: spline to case centre
 SERVO_X = 1.0                                   # case centre
@@ -197,6 +200,7 @@ HORN_TIP_R = 1.9
 CHASSIS_FRONT_Y = -13.4
 FORK_REAR_Y = CHASSIS_FRONT_Y + 0.3             # fork ends butt on the front wall, which takes the push
 CHASSIS_NOSE_H, CHASSIS_FRONT_H = 6.0, 13.0     # under the arm, beside it
+CHASSIS_TOP = REAR_TOP                          # above the rim, which slopes under the cheeks
 
 # --- feet that carry the pods, and their screws from below
 BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 40.4)
@@ -211,16 +215,16 @@ WAIST_BOSS_H = 6.8
 FOOT_SCREW_L, HEAD_SINK = 6.0, 1.4
 
 # --- electronics
-BATTERY_SIZE = (28.0, 18.0, 10.0)
+BATTERY, ESC = Pack.of(BATTERY_ID), Pack.of(ESC_ID)
 BATTERY_Y = -37.0
-ESC_SIZE = (23.0, 16.0, 5.0)
 ESC_Y = -68.0
 PAD = 0.3                                       # foam tape
-TRAY_GAP = 3.0                                  # open corner of a tray, room for its rounded feet
 TRAY_T, TRAY_H = 1.4, 4.0
+TRAY_FIT = 0.4                                  # the ribs' rounded feet end clear of the part on its tape
+BATTERY_SHARE, ESC_SHARE = (0.6, 1.0), (0.5, 0.65)      # of each side that has a rib: across, along; the corners stay open
 
 # --- power switch, in the right side wall
-SWITCH_SIZE = (11.8, 3.8, 4.0)                  # CAT: along the wall, height, depth
+SWITCH_SIZE = Pack.of(SWITCH_ID).size           # along the wall, height, depth
 SWITCH_YZ = (-55.5, 22.5)
 SWITCH_X = HALF_W - SWITCH_SIZE[2] / 2          # face flush with the wall
 SLEEVE_T = 1.4                                  # printed sleeve round the glued switch
