@@ -1,0 +1,42 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "wedge"
+ },
+ "photos": [
+  "termite_cluster.aws69.webp",
+  "termite_cluster.aws68_alsoran.png",
+  "termite_cluster.aws65_alsoran.png"
+ ],
+ "crop": {
+  "termite_cluster.aws69.webp": [
+   0,
+   0,
+   0.48,
+   1
+  ],
+  "termite_cluster.aws68_alsoran.png": [
+   0.482,
+   0.2,
+   0.935,
+   0.637
+  ],
+  "termite_cluster.aws65_alsoran.png": [
+   0.431,
+   0.545,
+   1.0,
+   1.0
+  ]
+ },
+ "view": {
+  "termite_cluster.aws69.webp": "front",
+  "termite_cluster.aws68_alsoran.png": "front",
+  "termite_cluster.aws65_alsoran.png": "front"
+ },
+ "view_source": {
+  "termite_cluster.aws69.webp": "name label reads upright, lip towards the camera; joint camera fit over aws68 and aws69 (fit/camera_fit.py): azimuth 99, elevation 31",
+  "termite_cluster.aws68_alsoran.png": "name label reads upright, lip towards the camera; same fit: azimuth 76, elevation 49. The picture is turned level by isolate_bot.py, because Alsoran lies 23 degrees off that photo's axis and its uprights lean 36 degrees",
+  "termite_cluster.aws65_alsoran.png": "name label reads upright, lip towards the camera; the same robot with a blue plate and green tyres"
+ }
+}
