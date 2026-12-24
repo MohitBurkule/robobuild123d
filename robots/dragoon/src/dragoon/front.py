@@ -5,7 +5,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .geo import blend, box, flip, inner_edges, one, slab
+from .geo import blend, box, flip, inner_edges, one, rod, slab
 
 INNER_X = {1.0: P.SLOT_R, -1.0: P.SLOT_L}
 
@@ -50,7 +50,7 @@ def build_pod(side):
     plate = box(INNER_X[side], side * P.PLATE_HW, P.FRONT_Y, P.PLATE_Y1, P.PLATE_Z0, P.PLATE_Z1)
     if P.FRONT == "tines":
         return one(plate.fuse(*(_tine(side * x) for x in P.TINE_X)))
-    skirt = box(INNER_X[side], side * P.NOSE_HW, P.PLATE_Y1 - P.SKIRT_T, P.PLATE_Y1, P.LEDGE_Z, P.PLATE_Z0 + P.SKIRT_T)
+    skirt = box(_nose_inner(side), side * P.NOSE_HW, P.PLATE_Y1 - P.SKIRT_T, P.PLATE_Y1, P.LEDGE_Z, P.PLATE_Z0 + P.SKIRT_T)
     return one(plate.fuse(skirt, _nose_floor(side), *_nose_webs(side)))
 
 
@@ -59,9 +59,15 @@ def cut_slot(pod, side):
     if P.FRONT == "tines":
         return pod
     x, half = side * P.FORK_X, P.FORK_T / 2 + P.FIT / 2
-    low = [(y, z - P.FIT / 2) for y, z in _fork_low()]
+    line = [*P.TANG, (P.FORK[-1][0], P.TANG[-1][1])] if P.FRONT == "wedge" else _fork_low()   # no thin lip under the prong
+    low = [(y, z - P.FIT / 2) for y, z in line]
     low[0] = (P.FRONT_Y - P.RUN, low[0][1])
     yz = low + [(low[-1][0], P.DECK_Z), (low[0][0], P.DECK_Z)]
+    if P.FRONT == "wedge":
+        # The small outer pocket gets a thicker floor: it carries the outer front corner back to the fork screws.
+        # Added after the rounding, which crashes OpenCascade on it.
+        pod = pod.fuse(box(x + side * (half + P.RIB_T / 2), side * (P.NOSE_HW - P.WEDGE_WEB / 2), P.PLATE_Y1 - P.SKIRT_T / 2, _nose_end() - P.RUN,
+                           P.LEDGE_Z, P.LEDGE_Z + P.LEDGE_T + P.WEDGE_PAD))
     slot = slab(yz, x - half, x + half)
     out = one(pod.cut(slot))
     left = out.intersect(slot)
@@ -80,13 +86,18 @@ def _fork_low():
     return [*P.TANG, *(q for q in P.FORK if q[0] > P.TANG[-1][0])]
 
 
+def _nose_inner(side):
+    """Inner end of the pod's floor and webs: the plate's end, or a little outside it."""
+    return side * max(abs(INNER_X[side]), P.NOSE_IN)
+
+
 def _nose_end():
     return P.PLATE_Y1 + P.NOSE_L
 
 
 def _nose_floor(side):
     """Flat slab just off the floor, its front corners cut on the ledge pods."""
-    x0, x1, c = INNER_X[side], side * P.NOSE_HW, P.NOSE_CUT
+    x0, x1, c = _nose_inner(side), side * P.NOSE_HW, P.NOSE_CUT
     y0, y1 = P.PLATE_Y1 - P.PLATE_T, _nose_end()
     pts = ((x0, y0), (x1, y0), (x1, y1 - c), (x1 - side * c, y1), (x0 + side * c, y1), (x0, y1 - c)) if c else \
         ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
@@ -99,9 +110,9 @@ def _nose_webs(side):
     low = P.LEDGE_Z + P.LEDGE_T / 2
     behind = P.FRONT_Y + P.PLATE_T / 2
     if P.FRONT == "wedge":
-        yz = ((behind, low), (y1, low), (y1, P.LEDGE_Z + P.LEDGE_T), (P.PLATE_Y1, P.PLATE_Z1), (behind, P.PLATE_Z1))
-        inner, outer = INNER_X[side], side * P.NOSE_HW
-        spans = ((x - half, x + half), (inner, inner + side * P.RIB_T), (outer - side * P.RIB_T, outer))
+        yz = ((behind, low), (y1, low), (y1, P.WEDGE_TOE), (P.PLATE_Y1, P.PLATE_Z1), (behind, P.PLATE_Z1))
+        inner, outer = _nose_inner(side), side * P.NOSE_HW
+        spans = ((x - half, x + half), (inner, inner + side * P.WEDGE_WEB_IN[side]), (outer - side * P.WEDGE_WEB, outer))
         return [slab(yz, *s) for s in spans]
     top = [(y, z) for y, z in _fork_line(P.FORK_H * P.RIB_GRIP) if behind < y < y1]
     first, last = top[0], P.LEDGE_Z + P.LEDGE_T
@@ -117,6 +128,18 @@ def fork_screws(side):
     x = side * (P.FORK_X + P.FORK_T / 2 + P.FIT / 2 + P.RIB_T)
     out = [(x, y, z) for y, z in P.FORK_SCREWS]
     return out, (-side, 0, 0)
+
+
+def fork_window(side):
+    """Cutter for the round-ended window in the outer web of a wedge pod, through which the cross screws go in."""
+    heads, _ = fork_screws(side)
+    r, reach = P.WINDOW_R, side * P.PLATE_HW
+    (x, y0, z0), (_, y1, z1) = heads
+    x += side * P.RUN
+    ends = [rod((x, y, z), (side, 0, 0), r, abs(reach - x)) for y, z in ((y0, z0), (y1, z1))]
+    k = r / math.hypot(y1 - y0, z1 - z0)
+    dy, dz = (z1 - z0) * k, (y0 - y1) * k      # half the window's width, square to the line between the screws
+    return ends[0].fuse(ends[1], slab(((y0 + dy, z0 + dz), (y0 - dy, z0 - dz), (y1 - dy, z1 - dz), (y1 + dy, z1 + dz)), *sorted((x, reach))))
 
 
 def build_fork(side):

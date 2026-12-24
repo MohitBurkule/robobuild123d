@@ -214,3 +214,23 @@ def test_shipped_template_data_is_current():
     have = np.load(L.DATA, allow_pickle=True)["data"].item()
     for p in L.TEMPLATES.glob("*.json"):
         assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}-v{L.VOX_GRID}", p.stem
+
+
+def test_see_through_parts_are_left_out_of_the_outline(tmp_path):
+    d = _photographed(tmp_path, (52.0, 33.0, 0.0, 0.2))      # the photo shows the robot without its clear fin
+    spec = json.loads((d / "spec.json").read_text())
+
+    def ids(height, listed=("fin",), material="pc"):
+        s = json.loads(json.dumps(spec))
+        s["parts"].append({"id": "fin", "kind": "armor", "material": material, "at": [0, -20, 12 + height / 2],
+                           "shape": {"type": "box", "size": [60, 1, height]}})
+        (d / "spec.json").write_text(json.dumps(s))
+        (d / "REFERENCE.json").write_text(json.dumps({"view": {"p.png": "front_right_iso"}, "see_through": {"p.png": list(listed)}}))
+        found = _verify(d / "spec.json").findings
+        return {f.id: f.message for f in found}, {f.id for f in found if not f.passed}
+
+    msgs, bad = ids(14)
+    assert "Clear parts left out" in msgs["likeness.silhouette"] and "likeness.silhouette" not in bad
+    assert "likeness.see_through" in ids(120)[1]                   # a part that big would show
+    assert "likeness.see_through" in ids(14, material="aluminium")[1]
+    assert "likeness.see_through" in ids(14, listed=("gone",))[1]
