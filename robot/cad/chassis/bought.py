@@ -50,13 +50,15 @@ class Gearmotor:
     mounts: tuple = ()  # (y, z) of the tapped holes in the gearbox face, once rolled
 
     @classmethod
-    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN) -> Gearmotor:
-        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down."""
+    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN, upright=False) -> Gearmotor:
+        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down, `upright` until its narrow
+        side is, for a tub that is short but tall."""
         m = _measured(part_id)
-        if lying and m.height > m.width:
+        if m.width > m.height if upright else lying and m.height > m.width:
             turn = roll // QUARTER_TURN
             mounts = tuple((-turn * z, turn * y) for y, z in m.mounts)
-            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts})
+            free = 0.0 if upright and m.back < m.tail else m.tab_gap         # its tabs then lie one above the other
+            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts, "tab_gap": free})
         return m
 
     @property

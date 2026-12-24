@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import build123d as bd
 
-from robot.cad import fastener_catalog as fc
+from robot.cad import chassis, fastener_catalog as fc
 from robot.cad.parts_lib import OVERRUN, both, one, rod_x, side_profile, span
 from robot.specgen import buyer, maker, write_spec
 
@@ -29,7 +29,8 @@ DOWN = (0, 0, -1)
 # ------------------------------------------------------------------------------------------------ bought parts
 @dataclass(frozen=True)
 class Gearmotor:
-    """Distances from the catalog origin; `flat` lies the 12 mm side level instead of upright."""
+    """Distances from the catalog origin; `flat` lies the broad side level instead of upright, `drawn_flat` is how the catalog
+    has it."""
 
     catalog: str = "bbb_n10_1000rpm"
     face: float = 11.25
@@ -41,6 +42,14 @@ class Gearmotor:
     shaft_flat: float = 0.5
     boss_d: float = 4.0
     flat: bool = False
+    drawn_flat: bool = True
+
+    @classmethod
+    def of(cls, part_id: str, flat=False) -> Gearmotor:
+        """The catalog motor by its id, measured from its solid."""
+        m = chassis.Gearmotor.of(part_id, lying=False)
+        return cls(part_id, m.face, -m.back, m.tip, max(m.width, m.height) / 2, min(m.width, m.height) / 2, 2 * m.shaft_r, m.shaft_r - m.flat,
+                   2 * m.collar_r, flat, m.width >= m.height)
 
     @property
     def half_y(self):
@@ -51,7 +60,7 @@ class Gearmotor:
         return self.short_half if self.flat else self.long_half
 
     def rot(self, side):
-        return (0 if self.flat else 90, 0, 0 if side > 0 else 180)
+        return (0 if self.flat == self.drawn_flat else 90, 0, 0 if side > 0 else 180)
 
 
 @dataclass(frozen=True)
@@ -123,6 +132,17 @@ class Drive:
             out.append(both(span(tail - t, tail, y0 - t, y1 + t, base, under + self.stop_h)))
             out += [both(span(tail - t, self.bay_x + t / 2, a, b, base, self.wall_top)) for a, b in ((y0 - t, y0), (y1, y1 + t))]
         return out
+
+    def seats(self) -> tuple:
+        """The same cradles as `chassis.MotorSeat`s, for a tub from the chassis generator."""
+        m, t = self.motor, self.rib
+        body = chassis.Gearmotor.of(m.catalog, lying=m.flat, upright=not m.flat)
+        behind = body.tail - body.back + self.gap
+        walls = (self.motor_x - m.tail - self.gap - t, self.bay_x + t / 2)
+        ribs = tuple((self.motor_x + dx - t / 2, self.motor_x + dx + t / 2) for dx in self.rib_x)
+        stop = chassis.Stop(-1, m.half_y + self.snug + t, t, self.stop_h - self.gap / 2, behind)
+        return tuple(chassis.MotorSeat(f"motor {i}", body, self.motor_x, y, 0.0, ribs, t, self.snug, self.snug, stop, slot_gap=self.gap,
+                                       grip=self.wall_top + m.half_z, under=self.gap / 2, walls=walls) for i, y in enumerate(self.axles))
 
     def in_seat(self, p) -> bool:
         """Is the point on the seat of a motor, where a round corner would lift it?"""
@@ -328,10 +348,12 @@ class Kit:
                 self.cots(s.into, "insert", INSERT, s.insert_centre(INSERT_L), (0, 0, 0))
                 self.join(s.into, host, "press_fit", "knurled brass insert melted into a printed post takes the pull of its screw")
 
-    def write(self, folder, rows, **head):
-        spec = {"profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "generator": "make_spec.py", **head,
+    def spec(self, rows, **head) -> dict:
+        return {"profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "generator": "make_spec.py", **head,
                 "parts": self.parts, "fasteners": fc.spec_records(rows), "connections": self.connections, "wires": self.wires,
                 "electronics": {"failsafe": True, "weapon_remote_disable": False, "radio": "Malenki Nano, 2.4 GHz AFHDS 2A", "cells": 2},
                 "renders": {"dir": "renders", "views": ["iso.png", "top.png"]},
                 "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150}]}
-        return write_spec(folder, spec, end="\n")
+
+    def write(self, folder, rows, **head):
+        return write_spec(folder, self.spec(rows, **head), end="\n")

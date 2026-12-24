@@ -7,6 +7,16 @@ as wide as the 4 inch cube of those events allowed.
 """
 import math
 
+from robot.cad.chassis import Gearmotor, Pack
+
+# bought parts by catalogue id: swap one here and the tub, its lids and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+BATTERY_ID = "lipo_2s_450"
+RXESC_ID = "malenki_nano"
+WESC_ID = "bbb_brushless_esc_20a"
+SWITCH_ID = "switch_slide_12x4"
+MOT = Gearmotor.of(MOTOR)
+
 # clearances and walls
 FIT = 0.2            # printed locating fit, per side
 DISC_RUN = 1.1      # beside and around the disc
@@ -32,11 +42,11 @@ WHEEL_R = 15.5
 WHEEL_W = 7.4
 WHEEL_Y = -17.0
 WHEEL_Z = WHEEL_R
-MOTOR_L_FACE = 11.25     # N10: origin to gearbox face
-MOTOR_HW, MOTOR_HH = 6.0, 5.0
+MOTOR_HW, MOTOR_HH = MOT.width / 2, MOT.height / 2
 MOTOR_WALL_X = 35.4      # inner face of the wall the gearbox bears on
-MOTOR_X = MOTOR_WALL_X - 0.1 - MOTOR_L_FACE
-MOTOR_REAR_X = 12.5       # back of the can: a floor stop stands behind it
+MOTOR_SLIP = 0.1          # gearbox to that wall, and under the motor
+MOTOR_X = MOTOR_WALL_X - MOTOR_SLIP - MOT.face
+MOTOR_TAIL_PLAY = 0.3     # back of the can to the floor stop behind it
 TUB_REAR_HALF_W = 37.3   # flat relief beside the wheel
 WHEEL_X0 = TUB_REAR_HALF_W + 2.1
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
@@ -149,13 +159,18 @@ WELL_REAR = 9.6
 
 # electronics (centres, body frame)
 BAT_PAD = 0.3                # low pads under the pack: it closes up against the core's floor
-BATTERY = (1.15, -0.7, FLOOR + BAT_PAD + 6.5 + 0.1)
-BATTERY_L, BATTERY_W = 36.0, 20.0
-RXESC = (-25.95, 6.85, FLOOR + 3.0)
-WESC = (27.6, 6.9, FLOOR + 2.4)
+BAT_GAP = 0.1                # play of the pack on its pads and between its end stops
+BATTERY_YAW, BOARD_YAW = 180, 90
+BATTERY_PACK = Pack.of(BATTERY_ID, BATTERY_YAW)
+BATTERY_L, BATTERY_W = BATTERY_PACK.size[:2]
+BATTERY_BOX = BATTERY_PACK.at(1.15, -0.7, FLOOR + BAT_PAD + BAT_GAP)
+BATTERY = BATTERY_BOX.center
+RXESC_BOX = Pack.of(RXESC_ID, BOARD_YAW).at(-25.95, 6.95, FLOOR + 0.5)      # on 0.5 mm and 0.4 mm tape
+WESC_BOX = Pack.of(WESC_ID, BOARD_YAW).at(27.6, 6.9, FLOOR + 0.4)
+RXESC, WESC = RXESC_BOX.center, WESC_BOX.center
 SWITCH_PAD = 1.5              # pad on the well wall, holds the switch clear of the battery
 SWITCH = (WELL_X + WALL + SWITCH_PAD + 1.9, 12.0, LID_TOP - 3.2)     # stands along the well wall, glued to it
-SWITCH_L, SWITCH_W = 11.8, 3.8
+SWITCH_W, SWITCH_L, _ = Pack.of(SWITCH_ID, BOARD_YAW).size
 
 
 WHEEL_PROUD = 0.15           # wheels carry the robot, the tips skim the floor
@@ -223,7 +238,7 @@ RO_DROP = 4.5                # height of the corbelled lid post beside the wheel
 HANG_DROP = 5.4              # height of the core's hanging rear posts
 HANG_W = 2.2                 # width of the 45 degree beam that carries each of them
 CRADLE_L = 13.0              # motor cradle: floor pad length
-STOP_T, STOP_HW, STOP_Z = 1.4, 4.0, 12.6         # floor stop behind the can, below the solder tabs
+STOP_T, STOP_HW, STOP_UP = 1.4, 4.0, 2.1         # floor stop behind the can, this far up it: below the solder tabs
 RELIEF_HOLE_R = 2.4          # gearbox bushing hole
 BAT_RIB_T, BAT_RIB_HW, BAT_RIB_H = 1.0, 6.0, 5.0
 POCKET_WALL = 1.0            # inner wall of the corner pocket, beside its chamfered mouth

@@ -107,6 +107,7 @@ def test_give_way_keeps_a_rib_and_drops_a_sliver():
     assert give_way([rib], [span(0.5, 9, -1, 11, 0, 5)], 1.0) == []
     assert give_way([rib], [span(0.5, 9, -1, 11, 6, 9)], 1.0) == [span(0, 2, 0, 10, 0, 6)]     # it may stand below the part
     assert give_way([rib], [span(5, 9, 0, 9, 0, 5)], 1.0) == [rib]
+    assert give_way([rib], [span(2 - 1e-9, 9, 0, 9, 0, 5)], 1.0) == [rib]                      # it only touches the part
 
 
 def test_rails_round_the_corners_leave_the_middle_open():
@@ -129,6 +130,25 @@ def test_motor_seat_takes_its_own_grip_and_floor_clearance():
     blocks = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25, slip=0.1, grip=8, under=0.9).blocks(FLOOR)
     seat = WHEEL_R - m.height / 2
     assert sorted({round(b.hi[2], 3) for b in blocks}) == near([seat - 0.9, seat + 8])
+
+
+def test_cheeks_may_run_on_as_one_wall_past_the_saddles():
+    m = Gearmotor.of(TABBED)
+    blocks = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1), (4, 6)), 1.2, 0.25, walls=(-9, 11)).blocks(FLOOR)
+    saddles, walls = blocks[:2], blocks[2:]
+    assert [b.size[0] for b in saddles] == near([2, 2]) and len(walls) == 2
+    assert all((b.lo[0], b.hi[0], b.size[1]) == near((-9, 11, 1.2)) for b in walls)
+
+
+def test_tabbed_gearmotor_stands_on_its_narrow_side():
+    m = Gearmotor.of(TABBED, upright=True)
+    assert (m.width, m.height, m.tab_gap) == near((10, 12, 0)) and m.spec_rot(1) == (-90, 0, 0)
+    assert Gearmotor.of(PLAIN, upright=True) == Gearmotor.of(PLAIN, lying=False)
+
+
+def test_a_part_that_goes_in_from_beside_leaves_the_roof_over_it():
+    body = Box3((-10, -5, FLOOR), (10, 5, FLOOR + 8))
+    assert len(Rails("board", body, 1.2, 4).ways(SEAM)) == 1 and Rails("board", body, 1.2, 4, lifts=False).ways(SEAM) == []
 
 
 SERVO_Z = 20.0
@@ -364,7 +384,8 @@ def test_variant_regenerates_a_robot_with_other_masters():
     assert parts["motor_rr"]["at"][0] == near(33.0 - WALL - 0.1 - 12.0)
 
 
-@pytest.mark.parametrize("name, values", [("i_saw_that", {"BATTERY": LONG}), ("speed_demon", {"BATTERY": LONG, "BODY_Y0": -33.0})])
+@pytest.mark.parametrize("name, values", [("i_saw_that", {"BATTERY": LONG}), ("speed_demon", {"BATTERY": LONG, "BODY_Y0": -33.0}),
+                                          ("i_never_asked_for_this", {"BATTERY": LONG, "AXLE_REAR": -53.6})])
 def test_migrated_robots_take_another_pack(name, values):
     from pathlib import Path
 
