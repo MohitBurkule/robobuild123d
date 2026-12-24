@@ -49,7 +49,10 @@ FORK = [(10.2, 4.0), (13.4, 3.7), (17.0, 1.2), (19.4, -2.6), (18.9, -11.9), (37.
         (60.4, -15.4), (60.4, -16.2), (24.5, -16.2), (12.6, -14.6), (12.6, -9.5), (10.2, -5.0)]
 
 # ---- wedge nose of AWS 74: two hollow ramps outside the scoop
-RAMP_X, RAMP_TOP, RAMP_TOE, RAMP_WALL = (33.2, 57.6), (6.6, 5.8), 43.6, 1.3
+RAMP_X, RAMP_TOP, RAMP_TOE, RAMP_WALL = (33.2, 57.6), (6.6, 5.8), 43.6, 1.2
+RAMP_FLOOR = 1.6                     # closes the ramp underneath: one ramp takes 300 N at the tip below nylon's yield
+RAMP_VENT_Y = 6.5
+RAMP_LIP = 2.0                       # height of the front edge
 RAMP_BACK = 3.0                      # clears the front wheels
 
 # ---- lifting arm: both rails, legs and scoop base are one print
