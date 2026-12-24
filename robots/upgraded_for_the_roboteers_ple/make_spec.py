@@ -18,16 +18,13 @@ UP = [0, 0, 1]
 # ------------------------------------------------------------------------------------------------ body
 made("tub", "structure", **PLASTIC, orient="+z", color=P.BLACK, label="tub with the solid three-facet plough in front of the bays")
 made("lid", "structure", **PLASTIC, orient="-z", color=P.DARK, serviceable=True, label="lid; its ribs hold servo and battery down")
-made("hood", "structure", **PLASTIC, orient="+z", color=P.BLACK, serviceable=True, label="crown of the plough with V notches, gear tower and bearing cheeks")
-rear, front = C.screws[:2], C.screws[2:]
-for i, (x, y) in enumerate(rear):
-    rig.insert_screw(f"lid{i}", "tub", [x, y, P.LID_TOP], DOWN, ["lid", "tub"], C.screw_l, C.lid_t, access_before=["hood"])
-for i, (x, y) in enumerate(front):
-    rig.insert_screw(f"front{i}", "tub", [x, y, P.LID_TOP + P.BASE_T], DOWN, ["hood", "lid", "tub"], P.LONG, C.lid_t + P.BASE_T)
+made("hood", "structure", **PLASTIC, orient="+z", color=P.BLACK, serviceable=True, label="crown of the plough with V notches, two raised plateaus behind it, gear tower and bearing cheeks")
+for i, (x, y) in enumerate(C.screws):
+    rig.insert_screw(f"lid{i}", "tub", [x, y, P.POD_Z], DOWN, ["hood", "lid", "tub"], P.LONG, P.POD_Z - P.LID_Z)
 for i, (x, y) in enumerate(links()):
     rig.insert_screw(f"link{i}", "lid", [x, y, P.LID_TOP + P.BASE_T], DOWN, ["hood", "lid"], C.screw_l, P.BASE_T)
-join("lid", "tub", "screw", "four M2 screws into heat-set inserts in the tub, two of them through the hood as well")
-join("hood", "lid", "screw", "two M2 screws at the V notches and two behind the gear clamp the hood on the lid")
+join("lid", "tub", "screw", "four long M2 screws through the hood's plateaus into heat-set inserts in the tub")
+join("hood", "lid", "screw", "the four lid screws beside the wheels and two M2 screws behind the gear clamp the hood on the lid")
 for name, where in (("front", "front"), ("right", "right corner"), ("left", "left corner")):
     made(f"strip_{name}", "other", material="tape", process="laser", retained="adhesive", color=P.CLEAR, label=f"clear tape on the {where} facet")
     join(f"strip_{name}", "tub", "tape", "self-adhesive clear tape stuck flat on the plough, as on the real robot; makes it slippery, carries no load")
@@ -52,7 +49,8 @@ join("servo", "lid", "interlock", "a rib of the lid stands 0.15 mm above the cas
 
 # ------------------------------------------------------------------------------------------------ drive, electronics
 rig.drive("tub", "lid", lid_reason="the screwed lid lies 0.3 mm above the gearbox")
-rig.electronics("tub", "lid", P.SWITCH, battery_turn=0, board_turn=0)
+rig.electronics("tub", "lid", None, battery_turn=0, board_turn=0)
+rig.rear_switch("tub", 0, P.REAR_Y + P.NICHE[2], P.SWITCH_Z)
 
 photo = "upgraded_for_the_roboteers_pleasure.aws67"
 spec = rig.spec("upgraded_for_the_roboteers_ple", "other", ("Upgraded for the Roboteers Pleasure", "AWS 66, 67 and 68 photos in reference/"), [photo], "arm", 60, first=[

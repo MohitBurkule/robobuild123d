@@ -214,7 +214,7 @@
    "solid_fraction": 1.0,
    "color": "#17191b",
    "serviceable": true,
-   "label": "crown of the plough with V notches, gear tower and bearing cheeks",
+   "label": "crown of the plough with V notches, two raised plateaus behind it, gear tower and bearing cheeks",
    "print_orientation": "+z",
    "shape": {
     "type": "model",
@@ -229,8 +229,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    8.5,
-    -8.6,
+    35.4,
+    -9.3,
     15.8
    ],
    "rot": [
@@ -245,8 +245,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -8.5,
-    -8.6,
+    -35.4,
+    -9.3,
     15.8
    ],
    "rot": [
@@ -257,12 +257,12 @@
    "retained": "press_fit"
   },
   {
-   "id": "ins_front0",
+   "id": "ins_lid2",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    36.0,
-    37.5,
+    35.6,
+    12.0,
     15.8
    ],
    "rot": [
@@ -273,12 +273,12 @@
    "retained": "press_fit"
   },
   {
-   "id": "ins_front1",
+   "id": "ins_lid3",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -36.0,
-    37.5,
+    -35.6,
+    12.0,
     15.8
    ],
    "rot": [
@@ -755,12 +755,12 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    -38.5,
-    18.5,
-    16.85
+    0.0,
+    -7.35,
+    10.4
    ],
    "rot": [
-    0.0,
+    90.0,
     0.0,
     0.0
    ],
@@ -778,12 +778,12 @@
  "fasteners": [
   {
    "id": "scr_lid0",
-   "designation": "M2x5",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
-    8.5,
-    -8.6,
-    18.6
+    35.4,
+    -9.3,
+    23.3
    ],
    "dir": [
     0.0,
@@ -791,6 +791,7 @@
     -1.0
    ],
    "through": [
+    "hood",
     "lid",
     "tub"
    ],
@@ -803,25 +804,22 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.3
-   },
-   "access_before": [
-    "hood"
-   ]
+    "grip": 6.0
+   }
   },
   {
    "id": "scr_lid1",
-   "designation": "M2x5",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
-    -8.5,
-    -8.6,
-    18.6
+    -35.4,
+    -9.3,
+    23.3
    ],
    "dir": [
     0.0,
@@ -829,6 +827,7 @@
     -1.0
    ],
    "through": [
+    "hood",
     "lid",
     "tub"
    ],
@@ -841,61 +840,22 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 5.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.3
-   },
-   "access_before": [
-    "hood"
-   ]
-  },
-  {
-   "id": "scr_front0",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    36.0,
-    37.5,
-    19.8
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "hood",
-    "lid",
-    "tub"
-   ],
-   "threads_into": "ins_front0",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 2.5
+    "grip": 6.0
    }
   },
   {
-   "id": "scr_front1",
-   "designation": "M2x6",
+   "id": "scr_lid2",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
-    -36.0,
-    37.5,
-    19.8
+    35.6,
+    12.0,
+    23.3
    ],
    "dir": [
     0.0,
@@ -907,7 +867,7 @@
     "lid",
     "tub"
    ],
-   "threads_into": "ins_front1",
+   "threads_into": "ins_lid2",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -916,12 +876,48 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.5
+    "grip": 6.0
+   }
+  },
+  {
+   "id": "scr_lid3",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -35.6,
+    12.0,
+    23.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "hood",
+    "lid",
+    "tub"
+   ],
+   "threads_into": "ins_lid3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.0
    }
   },
   {
@@ -999,19 +995,19 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -31.0,
-    18.5,
-    19.1
+    7.5,
+    -9.6,
+    10.4
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "switch"
    ],
-   "threads_into": "lid",
+   "threads_into": "tub",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1036,19 +1032,19 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -46.0,
-    18.5,
-    19.1
+    -7.5,
+    -9.6,
+    10.4
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "switch"
    ],
-   "threads_into": "lid",
+   "threads_into": "tub",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1127,14 +1123,14 @@
    "interference_mm": 0.15
   },
   {
-   "a": "ins_front0",
+   "a": "ins_lid2",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
    "interference_mm": 0.15
   },
   {
-   "a": "ins_front1",
+   "a": "ins_lid3",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
@@ -1158,13 +1154,13 @@
    "a": "lid",
    "b": "tub",
    "method": "screw",
-   "reason": "four M2 screws into heat-set inserts in the tub, two of them through the hood as well"
+   "reason": "four long M2 screws through the hood's plateaus into heat-set inserts in the tub"
   },
   {
    "a": "hood",
    "b": "lid",
    "method": "screw",
-   "reason": "two M2 screws at the V notches and two behind the gear clamp the hood on the lid"
+   "reason": "the four lid screws beside the wheels and two M2 screws behind the gear clamp the hood on the lid"
   },
   {
    "a": "strip_front",
@@ -1317,13 +1313,13 @@
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
   },
   {
-   "a": "ins_front0",
+   "a": "ins_lid2",
    "b": "tub",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
   },
   {
-   "a": "ins_front1",
+   "a": "ins_lid3",
    "b": "tub",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
