@@ -4,15 +4,20 @@ Read from the photos (AWS 63 / 65 / 68), scaled on the 96 mm width over the clea
 "derived" block follows from the masters, so moving a master moves its neighbours.
 """
 import math
+from robot.cad.chassis import Gearmotor, Pack, Plan, Servo
 from robot.cad.parts_lib import polar_at as on_circle
 
-# ---------------------------------------------------------------------------------------------- bought-in parts
+# ---------------------------------------------------------------- bought parts, by catalogue id
+# Swap one here and the tub, the lids and the spec follow: their sizes are measured from the catalogue (robot/cad/chassis).
 MOTOR_ID = "bbb_n10_1000rpm"
 SERVO_ID = "servo_cs07"
 BATTERY_ID = "lipo_2s_180"
 ESC_ID = "bbb_malenki_nano"
 SWITCH_ID = "switch_bbb_ant_rvrn2"
 PRINT_MAT = "petg"
+MOTOR = Gearmotor.of(MOTOR_ID)
+SERVO = Servo.of(SERVO_ID, (90, 0, 90))
+BATTERY, ESC_PACK, SWITCH = Pack.of(BATTERY_ID, -90), Pack.of(ESC_ID, 90), Pack.of(SWITCH_ID)
 
 # ------------------------------------------------------------------------------------------------- walls, fits
 WALL = 1.6          # printed wall
@@ -30,7 +35,7 @@ NOTCH_TURN = 25.0   # deg, edges that turn less are left alone
 
 # -------------------------------------------------------------------------------------------------- side plates
 PLATE_T = 1.5
-PLATE_IN = 46.0                         # inner face, |x|
+PLATE_IN = 46.0                         # inner face, |x|: half the width of the tub, the master for a wider robot
 PLATE_OUT = PLATE_IN + PLATE_T
 TIP_Y = 53.0
 TIP_Z = 0.8
@@ -62,12 +67,12 @@ GROOVE_D = 0.7
 
 # -------------------------------------------------------------------------------------------- drive motor (N10)
 MOTOR_X = 24.4      # catalog origin, |x|
-MOTOR_BACK = 12.0   # origin to can back
-MOTOR_FACE = 11.25  # origin to gearbox face
-MOTOR_W = 12.0      # along y
-MOTOR_H = 10.0      # along z
-SHAFT_D = 3.0
-SHAFT_FLAT = 1.0    # axis to the D flat
+MOTOR_END = 0.75    # room behind the can for its solder joints
+MOTOR_BACK = MOTOR_END - MOTOR.tail     # origin to the stop behind the can
+MOTOR_FACE = MOTOR.face                 # origin to gearbox face
+MOTOR_W, MOTOR_H = MOTOR.width, MOTOR.height            # along y, along z
+SHAFT_D = 2 * MOTOR.shaft_r
+SHAFT_FLAT = MOTOR.flat                 # axis to the D flat
 MOTOR_WALL = 1.2
 DRIVE_RAD_S = 104.7 # 1000 rpm
 DRIVE_NM = 0.02     # stall torque at the wheel, estimate for a 10 mm gearmotor
@@ -103,16 +108,17 @@ HINGE_Y = -34.0
 HINGE_Z = 23.6
 PIN_D = 3.0
 PIN_L = 10.0
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
+SERVO_H, SERVO_L, SERVO_W = SERVO.body.size
 SERVO_OUT = 5.5     # output axis from the case centre, along its length
 SERVO_X = -0.5
 SERVO_Y = HINGE_Y + SERVO_OUT
 SERVO_TOP = HINGE_Z + SERVO_W / 2
 SERVO_BOT = HINGE_Z - SERVO_W / 2
-TAB_X = SERVO_X + 5.65          # inboard face of the mounting ears
-TAB_T = 2.5
-TAB_HOLE = 13.75
-TAB_HALF = 16.0
+_ear = SERVO.ears[1]            # the front one of the two mounting ears
+TAB_X = SERVO_X + _ear.lo[0]    # its inboard face
+TAB_T = _ear.size[0]
+TAB_HALF = _ear.hi[1]
+TAB_HOLE = _ear.center[1]
 
 ARM_X = 16.0
 CHEEK_X = 13.3
@@ -178,6 +184,8 @@ WELL_Y = AXLE_Y + WHEEL_R + 1.2          # front of the wheel well
 BAY_X = EAR_X0 + 0.2                     # inner bay wall, channel side
 SIDE_X = PLATE_IN
 FLOOR_Z = HOUSE_Z0 + FLOOR_T
+PLAN = Plan.tee(HOUSE_X, SIDE_X, HOUSE_REAR, WELL_Y, TUB_FRONT, 0, 0, 0)    # housing between the wheels, bays ahead of them
+POST_GAP = 2.0                           # a screw post this close to a wall runs into it
 WIRE_Y0, WIRE_Y1 = -8.0, 8.0             # wire doorway through both bay walls
 WIRE_Z1 = 11.0
 
@@ -227,8 +235,8 @@ ARM_UNDER = ((TEE_Y0, TEE_BACK_Z - RIB_H), (LID_CREASE[0], LID_CREASE[1] - RIB_H
 TEE_HOLLOW = ((TEE_Y0 + SKIN, 0.0), (TEE_Y1 - SKIN * 2, 0.0), (TEE_Y0 + SKIN, TEE_BACK_Z - 2 * SKIN))
 
 # --------------------------------------------------------------------------------------------------- electronics
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
+BAT_W, BAT_L, BAT_H = BATTERY.size
+ESC_W, ESC_L, ESC_H = ESC_PACK.size
 PACK_LIFT = 0.25                         # the packs sit on double-sided foam tape
 PACK_GAP = 0.42                          # clears the rounded feet of the walls round it
 PACK_WALL_H = 3.5                        # low walls that box the battery against the rear posts and the outer wall
@@ -241,7 +249,7 @@ KEEP_T = 1.8                             # ribs under the lids that hold them do
 KEEP_L = 12.0
 KEEP_Y = 9.0
 SWITCH_X, SWITCH_Y = 31.4, 2.0
-SW_FLANGE = (20.0, 5.8, 2.25)            # flange length, width, height of its top above the catalog origin
+SW_FLANGE = (*SWITCH.size[:2], 2.25)            # flange length, width, height of its top above the catalog origin
 SW_BODY = (10.6, 3.5)                    # body length, height
 SW_LEVER = (2.9, 3.0, 1.75)              # lever length, width, offset
 SW_TRAVEL = 3.0

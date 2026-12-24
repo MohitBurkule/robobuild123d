@@ -1,11 +1,18 @@
-"""Wendsleydale made parts (build123d), all modelled in the robot frame at rest."""
+"""Wendsleydale made parts (build123d), all modelled in the robot frame at rest.
+
+The tub is robot.cad.chassis inside this robot's own outside: a housing between the wheels, whose gearmotors go in from below,
+and a bay ahead of each wheel under a lid with a crease."""
 import math
+from dataclasses import replace
 
 import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Cradle, Lid, Post, Shell, Stop, Window
 from robot.cad.parts_lib import rod_x, span as slab
+from robot.shapes import pair
 
 from .params import *  # noqa: F401,F403
 
@@ -193,44 +200,101 @@ def _under_lid(s):
     return s & poly_yz([(EAR_FRONT, 0), *line, (TUB_FRONT, 0)], -CUT, CUT)
 
 
-def _half_tub():
-    """Right half: side bay, wheel-well wall, housing side with motor pocket and ear."""
-    bay = slab(0, SIDE_X, WELL_Y, TUB_FRONT, HOUSE_Z0, CUT)
-    bay += slab(0, HOUSE_X, EAR_FRONT, WELL_Y + WALL, HOUSE_Z0, CUT)
-    room = slab(BAY_X + WALL, SIDE_X - WALL, WELL_Y + WALL, TUB_FRONT - WALL, FLOOR_Z, CUT)
-    room = round_edges(room, R_IN, along_z)
-    channel = slab(-BAY_X, BAY_X, HOUSE_REAR + WALL, TUB_FRONT - WALL, FLOOR_Z, CUT)
-    channel = round_edges(channel, HOUSE_R_LOW - WALL, lambda e: along_x(e) and e.center().Y < HOUSE_REAR + 2 * WALL)
-    neck = slab(-CUT, HOUSE_X - WALL, EAR_FRONT, WELL_Y + 2 * WALL, FLOOR_Z, CUT)
-    bay = _under_lid(bay - room - channel - neck)
+def outside():
+    """The housing with its ears, both bays up to the underside of their lids, and the servo's place between them."""
+    middle = slab(-LID_X0, LID_X0, EAR_FRONT, SERVO_Y + TAB_HALF, HOUSE_Z0, HOUSE_TOP)
+    return _house_profile(-HOUSE_X, HOUSE_X) + _under_lid(CHASSIS.shell.block()) + middle
 
-    house = _house_profile(0, HOUSE_X) - channel
-    house -= slab(-FIT, BAY_X, HOUSE_REAR - WALL, HOUSE_REAR + 2 * WALL, WINDOW_Z, CUT)
 
-    # motor pocket block, open below: the motor goes in from underneath, the can back butts on a stop with a wire slot
-    x0, x1 = MOTOR_X - MOTOR_BACK - FIT, MOTOR_X + MOTOR_FACE
-    hw, hh = MOTOR_W / 2 + MOTOR_WALL, MOTOR_H / 2 + MOTOR_WALL
-    xb = x0 - WALL - FIT - WALL       # leaves a full wall beside the clamp recess
-    block = slab(xb, HOUSE_X, AXLE_Y - hw, AXLE_Y + hw, HOUSE_Z0, AXLE_Z + hh)
-    block += slab(xb, HOUSE_X, AXLE_Y, AXLE_Y + CLAMP_HALF_Y + WALL, HOUSE_Z0, AXLE_Z + hh)
-    ramp = poly_yz([(HOUSE_REAR + WALL / 2, WINDOW_Z), (HOUSE_REAR + WALL + RAMP, WINDOW_Z - RAMP),
-                    (HOUSE_REAR + WALL + RAMP, FLOOR_Z - WALL / 2), (HOUSE_REAR + WALL / 2, FLOOR_Z)], 0, BAY_X)
-    s = bay + house + block + ramp
-    pw, roof = MOTOR_W / 2 + FIT / 2, AXLE_Z + MOTOR_H / 2 + FIT / 3
-    s -= slab(x0, x1, AXLE_Y - pw, AXLE_Y + pw, 0, roof) + _clamp_blank(FIT)
-    ease = NOTCH_R * math.sqrt(0.5)             # rounds that pass through the corners, the motor's own are square
-    for side in (-1, 1):
-        y = AXLE_Y + side * (pw - ease)
-        s -= rod_x(NOTCH_R, BAY_X - 2 * NOTCH_R, x1, y, roof - ease)
-        x = x0 + math.sqrt(NOTCH_R ** 2 - CORNER_IN ** 2)
-        s -= bd.Pos(x, AXLE_Y + side * (pw - CORNER_IN), roof) * bd.Cylinder(NOTCH_R, roof - CLAMP_TOP + WALL, align=UNDER)
-    s -= slab(xb - WALL, x0 + WALL, AXLE_Y - TAB_SLOT_Y, AXLE_Y + TAB_SLOT_Y, AXLE_Z - TAB_SLOT_Z, CUT)
+def room():
+    """What bounds the hollow: the round between floor and rear wall, and the lids."""
+    s = slab(-CUT, CUT, HOUSE_REAR + WALL, CUT, FLOOR_Z, CUT)
+    s = round_edges(s, HOUSE_R_LOW - WALL, lambda e: along_x(e) and e.center().Y < 0 and e.center().Z < FLOOR_Z + FIT)
+    return s - _over_lids(EAR_FRONT, TUB_FRONT)
+
+
+def screw_posts():
+    """Right-hand posts: under the lid's and the pad's screws, and on the outer wall for the screws through the side plate."""
+    h = BOSS_OD / 2
+    spots = [*LID_SCREWS, *PAD_SCREWS, (SIDE_X - SCREW_L + h, PLATE_SCREWS[0][0]), (SIDE_X - SCREW_L + h, LID_REAR_Y)]
+    return [Post(x, y, h, square=True, min_gap=POST_GAP) for x, y in spots]
+
+
+def solid_spots():
+    """(x0, x1, y0, y1) right of the middle that stay solid: the ear, the bay's inner wall, and what the lid's screws lean back into."""
+    h = BOSS_OD / 2
+    lean = [(x - h, x + h, y - h - SCREW_L * math.sin(math.radians(lid_slope(y))), y) for x, y in (*LID_SCREWS, *PAD_SCREWS)]
+    return [(BAY_X, HOUSE_X, HOUSE_REAR, EAR_FRONT), (BAY_X, BAY_X + WALL, WELL_Y + 2 * WALL, TUB_FRONT), *lean]
+
+
+def motor_bay(name, side):
+    """The gearmotor goes in from below and stands out of the housing, into the hub."""
+    x = sorted(side * (MOTOR_X + end) for end in (MOTOR.tail, MOTOR.face))
+    body = Box3((x[0], AXLE_Y - MOTOR_W / 2, AXLE_Z - MOTOR_H / 2), (x[1], AXLE_Y + MOTOR_W / 2, AXLE_Z + MOTOR_H / 2))
+    return Window(Cradle(name, body, (), lifts=False), "+x" if side > 0 else "-x", 0.0, 0.0)
+
+
+def servo_bay():
+    """A rib under the case, run on to the rear wall, and a post behind the front mounting ear."""
+    body = SERVO_BOXES[""]
+    x0 = TAB_X - SCREW_L + TAB_T - WALL
+    heel = Stop(-1, WALL, body.lo[1] - HOUSE_REAR - WALL / 2, 0.0, off=-SERVO_X, axis=1)
+    post = Stop(1, (TAB_X - x0) / 2, TAB_HALF - SERVO_L / 2 - FIT, SERVO_W - WALL, FIT, (TAB_X + x0) / 2 - SERVO_X, axis=1)
+    return Cradle("servo", body, ((-WALL, WALL),), stops=(heel, post), seat=SERVO_L)
+
+
+def battery_bay():
+    """Two low walls on the battery's open sides, one along it, one in front of it; screw posts and the outer wall are the others."""
+    up, half = PACK_WALL_H - PACK_LIFT, BAT_L / 2 + PACK_GAP - PACK_WALL_GAP
+    x0, x1 = WALL / 2 - SIDE_X, -(INNER_X + BOSS_OD / 2 + PACK_WALL_GAP)
+    front = Stop(1, (x1 - x0) / 2, PACK_WALL_T, up, PACK_GAP, (x0 + x1) / 2 - BAT[0], axis=1)
+    return Cradle("battery", BATTERY.at(*BAT[:2], FLOOR_Z + PACK_LIFT), (), stops=(Stop(1, half, PACK_WALL_T, up, PACK_GAP), front))
+
+
+SERVO_BOXES = SERVO.at(SERVO_X, SERVO_Y, HINGE_Z)
+CHASSIS = Chassis(
+    # `soften` rounds the corners of the finished tub, so the plan leaves them square
+    Shell(PLAN, WALL, HOUSE_Z0, FLOOR_Z, HOUSE_TOP,
+          tuple(p for q in screw_posts() for p in (q, replace(q, x=-q.x))),
+          tuple(k for x0, x1, *y in solid_spots() for k in ((x0, x1, *y), (-x1, -x0, *y))), corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, HOUSE_TOP, HOUSE_TOP + SKIN),         # nothing stands higher than the ears; the creased lids are `room()`'s business
+    bays=(motor_bay("motor right", 1), motor_bay("motor left", -1), servo_bay(), battery_bay()),
+    loose=(("servo rear ear", SERVO_BOXES[" ear low"]), ("servo front ear", SERVO_BOXES[" ear high"]),
+           ("esc", ESC_PACK.at(*ESC[:2], FLOOR_Z + PACK_LIFT))),
+)
+
+
+# the motor pocket: its stop behind the can, and the block round it, which leaves a full wall beside the clamp's recess
+POCKET_X0 = MOTOR_X - MOTOR_BACK - FIT
+BLOCK_X0 = POCKET_X0 - WALL - FIT - WALL
+BLOCK_Y1 = AXLE_Y + CLAMP_HALF_Y + WALL
+
+
+def motor_block():
+    """Block round the right motor's pocket."""
+    y0, top = AXLE_Y - MOTOR_W / 2 - MOTOR_WALL, AXLE_Z + MOTOR_H / 2 + MOTOR_WALL
     # the servo, the flipper's hinge hub and the horn sit right above the motor can
-    s -= slab(0, BAY_X, HOUSE_REAR + WALL + RAMP, WELL_Y, SERVO_BOT - FIT, CUT)
-    for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY):
-        tip = bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, HOUSE_Z0 + CLAMP_SINK + CLAMP_SCREW_L)
-        s -= tip * bd.Cylinder(SCREW_PILOT / 2, CLAMP_SCREW_L + WALL, align=UNDER) + tip * bd.Sphere(SCREW_PILOT / 2)
-    return s
+    return slab(BLOCK_X0, BAY_X, y0, BLOCK_Y1, HOUSE_Z0, SERVO_BOT - FIT) + slab(BAY_X, HOUSE_X, y0, BLOCK_Y1, HOUSE_Z0, top)
+
+
+def sill():
+    """Ledge inside the rear window's sill, on 45 degrees."""
+    y0, y1 = HOUSE_REAR + WALL / 2, HOUSE_REAR + WALL + RAMP
+    return poly_yz([(y0, WINDOW_Z), (y1, WINDOW_Z - RAMP), (y1, FLOOR_Z - WALL / 2), (y0, FLOOR_Z)], -BAY_X, BAY_X)
+
+
+def motor_pocket():
+    """Cutters of the right pocket, open below and outboard, with a wire slot in the stop behind the can."""
+    x0, x1 = POCKET_X0, MOTOR_X + MOTOR_FACE
+    pw, roof = MOTOR_W / 2 + FIT / 2, AXLE_Z + MOTOR_H / 2 + FIT / 3
+    out = [slab(x0, x1, AXLE_Y - pw, AXLE_Y + pw, 0, roof), _clamp_blank(FIT),
+           slab(BLOCK_X0 - WALL, x0 + WALL, AXLE_Y - TAB_SLOT_Y, AXLE_Y + TAB_SLOT_Y, AXLE_Z - TAB_SLOT_Z, CUT)]
+    ease = NOTCH_R * math.sqrt(0.5)             # rounds that pass through the corners, the motor's own are square
+    x = x0 + math.sqrt(NOTCH_R ** 2 - CORNER_IN ** 2)
+    for side in (-1, 1):
+        out.append(rod_x(NOTCH_R, BAY_X - 2 * NOTCH_R, x1, AXLE_Y + side * (pw - ease), roof - ease))
+        out.append(bd.Pos(x, AXLE_Y + side * (pw - CORNER_IN), roof) * bd.Cylinder(NOTCH_R, roof - CLAMP_TOP + WALL, align=UNDER))
+    return out
 
 
 def _clamp_blank(grow=0.0):
@@ -254,30 +318,36 @@ def motor_clamp_r():
     return s
 
 
-def _half_bosses(s):
-    """Screw bosses and pilots of the lids and the side plate."""
-    bay = slab(0, SIDE_X, WELL_Y, TUB_FRONT, HOUSE_Z0, CUT)
-    h = BOSS_OD / 2
-    side, top = (*PLATE_SCREWS, *GUARD_SCREWS), (*LID_SCREWS, *PAD_SCREWS)
-    for y, z in side:
-        s += _under_lid(slab(SIDE_X - SCREW_L, SIDE_X, y - h, y + h, HOUSE_Z0, CUT)) & bay
-    for x, y in top:
-        lean = SCREW_L * math.sin(math.radians(lid_slope(y)))       # the screws lean back with the lid
-        s += _under_lid(slab(x - h, x + h, y - h - lean, TUB_FRONT if (x, y) in PAD_SCREWS else y + h, HOUSE_Z0, CUT)) & bay
-    for y, z in side:
-        s -= pilot_x(SIDE_X - SCREW_L + WALL, SIDE_X + WALL, y, z)
-    for x, y in top:
-        s -= normal_rod(SCREW_PILOT / 2, x, y, SKIN, SCREW_L + FIT)
-        s -= on_lid(x, y, -SCREW_L - FIT) * bd.Sphere(SCREW_PILOT / 2)
-    return s
-
-
-def _half_ear(s):
-    """Hinge bore, fender socket and the slot that lets the driver reach the servo screw."""
-    s -= rod_x(PIN_D / 2, EAR_X0 - WALL, HOUSE_X + WALL, HINGE_Y, HINGE_Z)
-    s -= rod_x(FEND_PEG_D / 2 + FIT, HOUSE_X - FEND_PEG_L - FIT, HOUSE_X + WALL, *FEND_PEG)
+def ear_cuts():
+    """Right-hand hinge bore, fender socket and the slot that lets the driver reach the servo screw."""
     y = SERVO_Y + TAB_HOLE
-    return s - slab(BAY_X - WALL, BAY_X + 2 * WALL, y - HEAD_CLR_R, y + HEAD_CLR_R, HINGE_Z - HEAD_CLR_R, CUT)
+    return [rod_x(PIN_D / 2, EAR_X0 - WALL, HOUSE_X + WALL, HINGE_Y, HINGE_Z),
+            rod_x(FEND_PEG_D / 2 + FIT, HOUSE_X - FEND_PEG_L - FIT, HOUSE_X + WALL, *FEND_PEG),
+            slab(BAY_X - WALL, BAY_X + 2 * WALL, y - HEAD_CLR_R, y + HEAD_CLR_R, HINGE_Z - HEAD_CLR_R, CUT)]
+
+
+def openings():
+    """What is cut before the corners are rounded: motor pockets, ears, rear window, the arm's way and the wires' ways."""
+    gap = [(y, z - RUN) for y, z in ARM_UNDER[:4]]                  # the front and the bay walls stay clear of the arm's ribs
+    arm = poly_yz([*gap, (gap[-1][0], CUT), (gap[0][0], CUT)], 0, BAY_X)
+    window = slab(0, BAY_X, HOUSE_REAR - WALL, HOUSE_REAR + 2 * WALL, WINDOW_Z, CUT)
+    under_servo = slab(0, 2 * WALL, *CRADLE_GAP_Y, FLOOR_Z, SERVO_BOT - 2 * WALL)
+    across = slab(0, BAY_X + 2 * WALL, WIRE_Y0, WIRE_Y1, FLOOR_Z + WALL, WIRE_Z1)
+    return [half for c in (*motor_pocket(), *ear_cuts(), arm, window, under_servo, across) for half in pair(c)]
+
+
+def pilots():
+    """Every screw's pilot, with a ball end."""
+    out = []
+    for y, z in (*PLATE_SCREWS, *GUARD_SCREWS):
+        out += pair(pilot_x(SIDE_X - SCREW_L + WALL, SIDE_X + WALL, y, z))
+    for x, y in (*LID_SCREWS, *PAD_SCREWS):
+        out += pair(normal_rod(SCREW_PILOT / 2, x, y, SKIN, SCREW_L + FIT) + on_lid(x, y, -SCREW_L - FIT) * bd.Sphere(SCREW_PILOT / 2))
+    for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY):
+        tip = bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, HOUSE_Z0 + CLAMP_SINK + CLAMP_SCREW_L)
+        out += pair(tip * bd.Cylinder(SCREW_PILOT / 2, CLAMP_SCREW_L + WALL, align=UNDER) + tip * bd.Sphere(SCREW_PILOT / 2))
+    x0 = TAB_X - SCREW_L + TAB_T - WALL
+    return [*out, pilot_x(x0 + BOSS_OD / 2, TAB_X + WALL, SERVO_Y + TAB_HOLE, HINGE_Z)]
 
 
 def _at_lid(e):
@@ -286,59 +356,33 @@ def _at_lid(e):
     return EAR_FRONT - EPS < top.Y < TUB_FRONT and lid_top(top.Y) - top.Z < SKIN + WALL / 2
 
 
-def _battery_walls():
-    """Two low walls on the battery's open sides: one along it, one in front of it."""
-    x = BAT[0] + BAT_W / 2 + PACK_GAP
-    y = BAT[1] + BAT_L / 2 + PACK_GAP
-    z0, z1 = FLOOR_Z - FLOOR_T / 2, FLOOR_Z + PACK_WALL_H
-    y0, y1 = LID_REAR_Y + BOSS_OD / 2 + PACK_WALL_GAP, y - PACK_WALL_GAP
-    x1 = -(INNER_X + BOSS_OD / 2 + PACK_WALL_GAP)
-    return slab(x, x + PACK_WALL_T, y0, y1, z0, z1) + slab(-SIDE_X + WALL / 2, x1, y, y + PACK_WALL_T, z0, z1)
-
-
 def _bought():
-    """Envelopes of the bought parts that live in the tub, for the corner rounding."""
-    pack = lambda at, le, w, h: bd.Pos(*at) * bd.Box(w, le, h)  # noqa: E731
-    motor = slab(MOTOR_X - MOTOR_BACK, MOTOR_X + MOTOR_FACE, AXLE_Y - MOTOR_W / 2, AXLE_Y + MOTOR_W / 2,
-                 AXLE_Z - MOTOR_H / 2, AXLE_Z + MOTOR_H / 2)
-    case = bd.Pos(SERVO_X, SERVO_Y, HINGE_Z) * bd.Box(SERVO_H, SERVO_L, SERVO_W)
-    ears = slab(TAB_X, TAB_X + TAB_T, SERVO_Y - TAB_HALF, SERVO_Y + TAB_HALF, SERVO_BOT, SERVO_TOP)
-    screws = [bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, 0) * bd.Cylinder(SCREW_PILOT / 2, SCREW_L * 3)
-              for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY)]
-    clamp = motor_clamp_r()
+    """The bought parts that live in the tub, the clamps and their screws: the corner rounding stays off them."""
+    screws = [bd.Pos(CLAMP_SCREW_X, AXLE_Y + dy, 0) * bd.Cylinder(SCREW_PILOT / 2, SCREW_L * 3) for dy in (-CLAMP_SCREW_DY, CLAMP_SCREW_DY)]
     # the mouth of the motor pocket: a filler would end in a feather edge there
     mouth = slab(BAY_X - NOTCH_R, BAY_X, AXLE_Y - MOTOR_W / 2 - WALL, AXLE_Y + MOTOR_W / 2 + WALL, SERVO_BOT, SERVO_TOP)
-    return [mouth, mirror_x(mouth), pack(BAT, BAT_L, BAT_W, BAT_H), pack(ESC, ESC_L, ESC_W, ESC_H), motor, mirror_x(motor), case, ears,
-            clamp, mirror_x(clamp), *screws, *(mirror_x(q) for q in screws)]
+    return [b.solid() for b in CHASSIS.boxes().values()] + [half for q in (mouth, motor_clamp_r(), *screws) for half in pair(q)]
+
+
+def _over_lids(y0, y1):
+    """Everything above the lids' undersides between y0 and y1."""
+    line = lid_line(SKIN, y0, y1)
+    over = poly_yz([*line, (line[-1][0], CUT), (line[0][0], CUT)], LID_X0, CUT)
+    return over + mirror_x(over)
+
+
+def _rounded(body):
+    """The openings, then all inside corners round; the corner fillers stop under the lids."""
+    s = soften(round_posts(body - openings()), _bought(), trimmed=lambda e: along_z(e) and _at_lid(e))
+    s = (s - _over_lids(EAR_FRONT, TUB_FRONT + WALL)).solids()[0]
+    # the front posts end in an acute rim against the steep front of the lids: blunt it
+    y0 = PLATE_SCREWS[0][0] - BOSS_OD / 2
+    rims = [e for e in s.edges() if along_x(e) and abs(e.center().Y - y0) < EPS and e.center().Z > FLOOR_Z + NOTCH_R + EPS]
+    return s.chamfer(RIM_CUT, None, rims) if rims else s
 
 
 def chassis():
-    half = _half_ear(_half_bosses(_half_tub()))
-    s = half + mirror_x(half)
-    # servo cradle: a rib under the case and a post behind the front mounting ear
-    x1 = TAB_X
-    x0 = x1 - SCREW_L + TAB_T - WALL
-    y1 = SERVO_Y + SERVO_L / 2
-    z0 = FLOOR_Z - FLOOR_T / 2
-    s += slab(-WALL, WALL, HOUSE_REAR + WALL / 2, y1, z0, SERVO_BOT)
-    s -= slab(-2 * WALL, 2 * WALL, *CRADLE_GAP_Y, FLOOR_Z, SERVO_BOT - 2 * WALL)      # wires pass under the servo
-    s += slab(x0, x1, y1 + FIT, SERVO_Y + TAB_HALF, z0, SERVO_TOP - WALL)
-    s -= pilot_x(x0 + BOSS_OD / 2, x1 + WALL, SERVO_Y + TAB_HOLE, HINGE_Z)
-    s += _battery_walls()
-    # the front wall and the bay walls stay clear of the arm's ribs
-    gap = [(y, z - RUN) for y, z in ARM_UNDER[:4]]
-    s -= poly_yz([*gap, (gap[-1][0], CUT), (gap[0][0], CUT)], -BAY_X, BAY_X)
-    # wires cross the channel through the bay walls
-    s -= slab(-BAY_X - 2 * WALL, BAY_X + 2 * WALL, WIRE_Y0, WIRE_Y1, FLOOR_Z + WALL, WIRE_Z1)
-    s = soften(round_posts(s), _bought(), trimmed=lambda e: along_z(e) and _at_lid(e))
-    line = lid_line(SKIN, EAR_FRONT, TUB_FRONT + WALL)        # corner fillers stop under the lids
-    over = poly_yz([*line, (line[-1][0], CUT), (line[0][0], CUT)], LID_X0, CUT)
-    s -= over + mirror_x(over)
-    # the front posts end in an acute rim against the steep front of the lids: blunt it
-    y0 = PLATE_SCREWS[0][0] - BOSS_OD / 2
-    s = s.solids()[0]
-    rims = [e for e in s.edges() if along_x(e) and abs(e.center().Y - y0) < EPS and e.center().Z > FLOOR_Z + NOTCH_R + EPS]
-    return s.chamfer(RIM_CUT, None, rims) if rims else s
+    return CHASSIS.tub([*pair(motor_block()), sill()], pilots(), outside(), room(), _rounded)
 
 
 # ------------------------------------------------------------------------------------------------------- flipper

@@ -64,8 +64,7 @@ for s, t in SIDES:
          rotates_with=f"wheel_{t}", joint=spin)
     made(f"tyre_{t}", "wheel", "rubber", "cots", BLACK, f"grooved black tyre ({t})", parent=f"hub_{t}",
          tyre_of=f"hub_{t}", rotates_with=f"wheel_{t}", stock="27 x 12.5 mm rubber tyre, 19.8 mm seat")
-    bought(f"motor_{t}", "motor", P.MOTOR_ID, (s * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180),
-           retained="press_fit")
+    bought(f"motor_{t}", "motor", P.MOTOR_ID, (s * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z), P.MOTOR.spec_rot(s), retained="press_fit")
     made(f"motor_clamp_{t}", "structure", PETG, "fdm", BLUE, f"belly plate that clamps the gearmotor in its pocket ({t})",
          print_orientation="-z")
     join(f"motor_{t}", "chassis", "interlock", "Gearmotor lies in a box pocket; the pocket walls take the drive "
@@ -107,7 +106,7 @@ for s, t in SIDES:
               P.CLAMP_TOP - z, sink=P.CLAMP_SINK)
 
 # --------------------------------------------------------------------------------------------------- bought-in parts
-bought("servo", "servo", P.SERVO_ID, (P.SERVO_X, P.SERVO_Y, P.HINGE_Z), (90, 0, 90), exposed=True,
+bought("servo", "servo", P.SERVO_ID, (P.SERVO_X, P.SERVO_Y, P.HINGE_Z), P.SERVO.rot, exposed=True,
        exposed_reason="AWS 65 shows the servo through the open rear window of the housing; the replica keeps it")
 screw("s_servo", "M2x8", (P.TAB_X + P.TAB_T, P.SERVO_Y + P.TAB_HOLE, P.HINGE_Z), (-1, 0, 0), ["servo"], "chassis", P.TAB_T,
       access_before=["flipper", "lid_r"],
@@ -115,8 +114,8 @@ screw("s_servo", "M2x8", (P.TAB_X + P.TAB_T, P.SERVO_Y + P.TAB_HOLE, P.HINGE_Z),
              "lift reaction, the screw only keeps the ear on its post")
 join("servo", "chassis", "screw", "Front ear is screwed to its post, the cradle rib carries the case, and the horn on the hinge axis "
      "holds the rear", mechanical_key=True)
-bought("battery", "battery", P.BATTERY_ID, P.BAT, (0, 0, -90), retained="pocket")
-bought("esc", "esc", P.ESC_ID, P.ESC, (0, 0, 90), retained="tape")
+bought("battery", "battery", P.BATTERY_ID, P.BAT, P.BATTERY.spec_rot, retained="pocket")
+bought("esc", "esc", P.ESC_ID, P.ESC, P.ESC_PACK.spec_rot, retained="tape")
 sw = PP.switch_pose()
 bought("switch", "switch", P.SWITCH_ID, tuple(sw.position), tuple(sw.orientation), retained="press_fit", tool_free=True,
        marked=True, off_dir=[-1, 0, 0])
@@ -152,5 +151,5 @@ spec = {
                                   "note": "the power switch stays pressed in its lid"}],
     "connections": connections, "allow_overlap": overlaps,
 }
-write_spec(HERE, spec)
-print(f"spec.json: {len(parts)} parts, {len(fasteners)} screws")
+if __name__ == "__main__":          # robot.cad.chassis.variant only reads `spec`
+    write_spec(HERE, spec)
