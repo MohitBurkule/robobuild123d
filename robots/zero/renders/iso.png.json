@@ -1,68 +1,82 @@
 {
- "spec": "/tmp/agentC/wt/zero/robots/zero/spec.json",
- "rendered_at": 1797510695.5156713,
+ "spec": "/home/user/robobuild123d/robots/zero/spec.json",
+ "rendered_at": 1798101258.093198,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
+  "tub",
+  "lid",
   "scoop",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "fs_look_chassis_0",
-  "fs_look_chassis_1"
+  "skid",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_front0",
+  "ins_front1",
+  "ins_front2",
+  "ins_front3",
+  "motor_mr",
+  "wheel_mr",
+  "motor_ml",
+  "wheel_ml",
+  "battery",
+  "esc",
+  "switch",
+  "ins_skid",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_front0",
+  "s_front1",
+  "s_front2",
+  "s_front3",
+  "s_skid"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -0.5,
-    8.5,
-    -6.5
+    0.0,
+    6.6,
+    -3.8
    ],
    "to": [
-    -4.5,
-    -15.5,
-    -7.0
+    19.0,
+    -3.5,
+    0.8999999999999999
    ]
   },
   "w_sw_esc": {
    "from": [
-    3.5,
-    -15.5,
-    -7.0
+    27.0,
+    -3.5,
+    0.8999999999999999
    ],
    "to": [
-    -16.5,
-    -8.5,
-    2.5
+    -11.5,
+    -27.2,
+    -6.3
    ]
   },
-  "w_m1": {
+  "w_m_mr": {
    "from": [
-    15.5,
-    3.5,
-    2.5
+    11.5,
+    -19.2,
+    -6.3
    ],
    "to": [
-    20.0,
-    16.0,
-    3.0
+    5.0,
+    16.3,
+    0.0
    ]
   },
-  "w_m2": {
+  "w_m_ml": {
    "from": [
-    -16.5,
-    3.5,
-    2.5
+    -11.5,
+    -19.2,
+    -6.3
    ],
    "to": [
-    -20.0,
-    15.999999999999998,
-    3.0
+    -5.0,
+    10.299999999999999,
+    0.0
    ]
   }
  }

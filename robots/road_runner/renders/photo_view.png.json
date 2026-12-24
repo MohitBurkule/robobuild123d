@@ -1,0 +1,126 @@
+{
+ "spec": "/home/user/robobuild123d/robots/road_runner/spec.json",
+ "rendered_at": 1798099431.8150296,
+ "bodies": [
+  "tub",
+  "lid",
+  "front_plate",
+  "sticker_white",
+  "sticker_blue",
+  "sticker_dark",
+  "sticker_gold",
+  "motor_fr",
+  "hub_fr",
+  "tyre_fr",
+  "motor_fl",
+  "hub_fl",
+  "tyre_fl",
+  "motor_rr",
+  "hub_rr",
+  "tyre_rr",
+  "motor_rl",
+  "hub_rl",
+  "tyre_rl",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid_0",
+  "ins_lid_1",
+  "ins_lid_2",
+  "ins_lid_3",
+  "ins_lid_4",
+  "ins_lid_5",
+  "ins_lid_6",
+  "ins_lid_7",
+  "ins_lid_8",
+  "s_lid_0",
+  "s_lid_1",
+  "s_lid_2",
+  "s_lid_3",
+  "s_lid_4",
+  "s_lid_5",
+  "s_lid_6",
+  "s_lid_7",
+  "s_lid_8",
+  "s_plate_0",
+  "s_plate_1",
+  "s_plate_2",
+  "s_plate_3",
+  "s_sw_0",
+  "s_sw_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    12.0,
+    -49.5,
+    -4.5
+   ],
+   "to": [
+    -19.7,
+    -48.8,
+    -1.75
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -19.7,
+    -45.8,
+    -1.75
+   ],
+   "to": [
+    0.5,
+    -40.6,
+    -7.0
+   ]
+  },
+  "w_fr": {
+   "from": [
+    0.5,
+    -32.6,
+    -7.0
+   ],
+   "to": [
+    8.75,
+    -19.0,
+    3.0
+   ]
+  },
+  "w_fl": {
+   "from": [
+    23.5,
+    -32.6,
+    -7.0
+   ],
+   "to": [
+    -8.75,
+    -19.0,
+    3.0
+   ]
+  },
+  "w_rr": {
+   "from": [
+    0.5,
+    -32.6,
+    -7.0
+   ],
+   "to": [
+    8.75,
+    -80.4,
+    3.0
+   ]
+  },
+  "w_rl": {
+   "from": [
+    23.5,
+    -32.6,
+    -7.0
+   ],
+   "to": [
+    -8.75,
+    -80.4,
+    3.0
+   ]
+  }
+ }
+}

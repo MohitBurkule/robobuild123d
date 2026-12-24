@@ -11,3 +11,4 @@
 
 Not visible in any photo, so chosen: battery, receiver, ESC and gearmotor layout, motor type (TC1404; the real one looks like a flatter
 2004, which is not in the catalogue), titanium for forks and hammer plate (steel would go over 150 g), blade windows behind the cap.
+- The three hammer screws sat in clearance holes in the printed arm and held nothing. Pilots now run right through the bosses; a blind one leaves a 0.3 mm floor. The weapon lead passes an eye in the hammer plate, clear of the turning bell.

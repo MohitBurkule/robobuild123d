@@ -102,6 +102,13 @@
     0.0
    ],
    "rotates_with": "fixed",
+   "ports": {
+    "phases": [
+     -8.0,
+     -7.071067811865475,
+     7.0710678118654755
+    ]
+   },
    "label": "bl_1806 fixed half, flange up: 4x M2 down through the panel and boss into the flange taps"
   },
   {
@@ -708,7 +715,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -742,7 +749,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -776,7 +783,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -786,8 +793,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -9.888841168040097,
-    53.29772297687315,
+    -12.130459475558032,
+    49.415126177075535,
     30.0
    ],
    "dir": [
@@ -810,7 +817,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -844,7 +851,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -878,7 +885,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -912,7 +919,7 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -946,7 +953,75 @@
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "bolt_p8",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    32.0,
+    -17.74772708486752,
+    30.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_panel"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.2,
+    "into": "tapped",
+    "side": "head",
+    "grip": 1.0
+   }
+  },
+  {
+   "id": "bolt_p9",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -32.0,
+    -17.74772708486752,
+    30.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_panel"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.2,
+    "into": "tapped",
     "side": "head",
     "grip": 1.0
    }
@@ -1105,47 +1180,26 @@
    "awg": 22,
    "kind": "power",
    "slack_mm": 10.0,
-   "rotor_ok": "the stator's phase port is on the spin axis at the flange face (catalog bl_1806_stator port at local -7): the run climbs the housing-tube wire channel into the boss slot and ends on the axis, so the final segment is inside the swept shaft line by construction - the run itself stays in the static printed channel, 10 mm slack absorbs the bell's axial play",
    "via": [
     [
      29.5,
-     0.2522729151324793,
-     18.0
+     4.25227291513248,
+     20.0
     ],
     [
      24.0,
      10.0,
-     22.0
+     24.6
     ],
     [
-     7.0,
-     39.0,
-     22.5
+     20.0,
+     24.0,
+     25.0
     ],
     [
-     15.5,
-     41.0,
-     16.0
-    ],
-    [
-     11.0,
-     56.0,
-     15.5
-    ],
-    [
-     8.5,
-     53.5,
-     15.5
-    ],
-    [
-     8.5,
-     53.5,
-     25.9
-    ],
-    [
-     3.2,
-     48.2,
-     25.9
+     12.374368670764582,
+     32.62563132923542,
+     27.2
     ]
    ]
   }
@@ -1218,7 +1272,7 @@
    "a": "top_panel",
    "b": "tub",
    "method": "screw",
-   "reason": "8x M2 button through the panel into the printed posts (thread-forming, Revron top-panel style)"
+   "reason": "10x M2 button through the panel into the printed posts (thread-forming, Revron top-panel style)"
   },
   {
    "a": "drive_motor_r",

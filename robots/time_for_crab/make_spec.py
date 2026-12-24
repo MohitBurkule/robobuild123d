@@ -7,10 +7,10 @@ sys.path.insert(0, os.path.join(HERE, "src"))
 import build_crab  # noqa: E402
 from crab import params as P, screws  # noqa: E402
 sys.path.append(os.path.abspath(os.path.join(HERE, "..", "..")))
+from robot.cad.chassis import Pack  # noqa: E402
 from robot.specgen import buyer, maker, tidy, write_spec  # noqa: E402
 
 PHOTOS = ("time_for_crab_.aws67", "time_for_crab_.aws71")
-DRIVE_MOTOR, CLAW_MOTOR = "bbb_n10_1000rpm", "bbb_n10_600rpm"
 SIDES = (("r", 1), ("l", -1))
 RIBS = "all shell, bay and boss corners are rounded; what is left are roots of low ribs that only press on the motors, pack and board"
 ROOMS = "the outside is rounded; what is left are the floors of the gear room and of the pocket for the square steel gearbox, which need a flat seat"
@@ -50,7 +50,7 @@ def parts():
     out += [
         printed("gearbox_body", "structure", P.COL_BOX, "-x", "floating gearbox: carries the claw gearmotor", sharp_corners_ok=ROOMS),
         printed("gearbox_cover", "structure", P.COL_BOX, "-x", "gearbox cover", sharp_corners_ok=ROOMS),
-        bought("claw_motor", "motor", CLAW_MOTOR, (P.CLAW_MOTOR_X, P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z), (90, 0, 180), **JAW),
+        bought("claw_motor", "motor", P.CLAW_MOTOR, (P.CLAW_MOTOR_X, P.CLAW_MOTOR_Y, P.CLAW_MOTOR_Z), (90, 0, 180), **JAW),
         printed("pinion", "other", "#2a2a2c", "+x", f"{P.TEETH_PINION} tooth pinion, module {P.MODULE}", material="nylon", sharp_corners_ok=D_BORE,
                 rotates_with="claw_motor"),
         made("leadscrew", "shaft", "brass", "turned", P.COL_BRASS, "M5 leadscrew, left hand thread on one half, right hand on the other",
@@ -61,7 +61,7 @@ def parts():
     for n, s in SIDES:
         up = "+x" if s > 0 else "-x"
         out += [
-            bought(f"drive_{n}", "motor", DRIVE_MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), exposed=True,
+            bought(f"drive_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z), P.MOT.spec_rot(s), exposed=True,
                    exposed_reason="only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"),
             printed(f"hub_{n}", "other", P.COL_HUB, up, "spoked wheel hub"),
             printed(f"wheel_{n}", "wheel", P.COL_TYRE, up, "ribbed tyre", material="tpu", tyre_of=f"hub_{n}"),
@@ -69,9 +69,9 @@ def parts():
             bought(f"nut_switch_{n}", "nut", "nut_m2", (s * P.SWITCH_HOLE, P.REAR_Y + P.WALL + 0.5 + 0.8, P.SWITCH_Z), (90, 0, 0)),
         ]
     out += [
-        bought("battery", "battery", "lipo_2s_180", (0, P.BAT_Y, P.BAT_Z0 + P.BAT[2] / 2), (0, 0, 180), retained="pocket",
+        bought("battery", "battery", P.BATTERY, (0, P.BAT_Y, P.BAT_Z0 + P.BAT[2] / 2), (0, 0, P.BAT_YAW), retained="pocket",
                retained_reason="corner posts on every side, the hatch closes the bay from above"),
-        bought("rx_esc", "esc", "bbb_malenki_nano", (0, P.BOARD_Y, P.BOARD_Z0 + P.BOARD[2] / 2), (0, 0, 90), retained="clamp",
+        bought("rx_esc", "esc", P.RX, (0, P.BOARD_Y, P.BOARD_Z0 + P.BOARD[2] / 2), (0, 0, P.BOARD_YAW), retained="clamp",
                retained_reason="pressed on two floor ribs by the foam under the battery"),
         made("foam_block", "other", "foam_tape", "sheet_cut", "#3a3a3a", "foam between the board and the battery", retained="clamp",
              retained_reason="squeezed between the board and the battery"),
@@ -92,7 +92,7 @@ def wires():
         return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10, **extra}
 
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power", 24),
+        w("w_bat_sw", f"battery.{Pack.of(P.BATTERY).port}", "switch.in", "power", 24),
         w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 24),
         w("w_drive_l", "rx_esc.m2", "drive_l.terminals", "motor", 28),
         w("w_drive_r", "rx_esc.m1", "drive_r.terminals", "motor", 28),

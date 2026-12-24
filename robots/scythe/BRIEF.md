@@ -1,6 +1,6 @@
 # Scythe - 150 g horizontal undercutter bar spinner (AWS 2025)
 
-> Verified: `robot verify robots/scythe/spec.json` -> **0 blockers, 0 parity blockers** (237 warnings).
+> Verified: `robot verify robots/scythe/spec.json` -> **0 blockers** (check revision 63).
 > Not yet built or fought; printed-part masses are model-derived estimates.
 
 ## Size rule: one setting
@@ -17,7 +17,7 @@
 | POD_W / track | 70 |
 | WPN_AXIS_Y | 45.0 |
 | Extent W x L | 80.5 x 85.75 (footprint 85.75 mm, well inside 150) |
-| Mass (model) | 114.6 g |
+| Mass (verifier) | 119.8 g |
 | Stored energy | 9.0 J at bar rpm (cap 18 J, spinner threshold 20 J) |
 
 ## Architecture
@@ -34,12 +34,12 @@
   polygon; the wheels alone carry the robot on the floor.
 - **Invertible:** wheels (34 mm) protrude above the body top (30 mm) and below the floor.
 - **Electronics** (inside the pod): 2S 300 mAh HV pack in the rear bay (strap + velcro), `bbb_brushless_esc_20a`
-  on the floor, `bbb_malenki_nano` under the panel, `fingertech_mini_switch` mid-pod under a panel key hole.
+  on the floor, `bbb_malenki_nano` under the panel, `fingertech_mini_switch` mid-pod under a panel keyway.
 - **Chassis:** printed PA tub: sloped disc (15 deg) over the bar unioned with a vertical-wall rear pod
-  (70 mm wide), motor housing tube (bore r13) rising from the floor bore, boss ring (r4..14) to the panel,
-  4 diagonal wire slots (45/135/225/315 deg) through boss + tube + panel, panel posts, 1 mm PA-CF top panel
-  on 8x M2 button screws.
-- **Weapon lock:** a 3 mm pit pin through the panel/floor lock hole (r 1.6 at x 17) and the bar's lock hole
+  (70 mm wide, closed on all four sides), motor housing tube (bore r13) rising from the floor bore, boss ring (r4..14) to the panel,
+  2 diagonal wire slots on the pod side (225/315 deg) through boss + tube, panel posts with 1.6 mm pilots, 1 mm PA-CF
+  top panel on 10x M2 button screws.
+- **Weapon lock:** a 3 mm pit pin through the panel/floor lock hole (r 1.8, bar turned 12.5 deg) and the bar's lock hole
   rests on the floor slab - a pit tool, made safe outside the robot with the XT30 unplugged.
 
 ## Rotating vs fixed
@@ -59,7 +59,7 @@
 - **Bar:** `BAR_T` 3, `BAR_BOLT_D` 2.5 (M2.5 csk x2 on r7.5), `BAR_LOCK_X` 17, `BAR_LOCK_D` 3.2.
 - **Weapon stack:** `BOSS_ID_R` 4 (MR83ZZ seat), `BOSS_OD_R` 14, `BOSS_T` 3, `BEARING_*` (MR83ZZ 3x8x3),
   `SHAFT_D` 3, `HUB_OD_R` 11.5, `HUB_H` 5, `MOTOR_BELL_CLR` 1.5 (housing bore r13 = hub r11.5 + 1.5).
-- **Wire slots:** `SLOT_ANGLE_DEG` 45 (+ the other three diagonals), `WIRE_SLOT_IN_R` 2 (merges into the boss
+- **Wire slots:** `SLOT_ANGLE_DEG` -45 (+ its mirror), `WIRE_SLOT_IN_R` 2 (merges into the boss
   bore), `WIRE_SLOT_OUT_R` 20, `WIRE_SLOT_W` 5.5, `WIRE_SLOT_TUBE_Z0` 12 (internal channel down the tube wall
   for the phase lead).
 - **Body and drive:** `TUB_SLOPE_DEG` 15, `TUB_WALL` 1.5, `POD_W_MIN` 70 (jiggle-measured: bell clears each N10
@@ -68,7 +68,7 @@
 
 ## Mass budget (model-derived, g)
 Bar + hub + shaft + nut + bell ~ 20; stator 6.5; 2x N10 16; 2x wheels 8.2; pack 16; ESC 5; rx 2.3; switch
-2.15; tub + panel + fasteners + wires ~ 40. **Total 114.6 g** (limit 150 g).
+2.15; tub + panel + fasteners + wires ~ 45. **Total 119.8 g** (limit 150 g).
 
 ## Energy
 - I ~ 1/12 m (L^2 + W^2) with the 57 mm bar; rpm from kV 2300 at 2S HV; **E = 9.0 J** at bar rpm - under the
@@ -88,6 +88,6 @@ Bar + hub + shaft + nut + bell ~ 20; stator 6.5; 2x N10 16; 2x wheels 8.2; pack 
 ## Risks
 - Cantilevered bar on a 3 mm shaft: hit loads bend the shaft; the MR83ZZ second support limits runout, but a
   hard hit on the tooth is still the peak shaft load.
-- 114 g leaves 35 g of margin - room for a thicker bar or armour if the arena allows.
-- The four diagonal wire slots and the motor-relief sectors remove part of the housing-tube wall; the boss
+- 120 g leaves 30 g of margin - room for a thicker bar or armour if the arena allows.
+- The two diagonal wire slots and the motor-relief sectors remove part of the housing-tube wall; the boss
   still ties the stator to the tension skin through the panel screws.

@@ -1,0 +1,24 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "lifter"
+ },
+ "photos": [
+  "expandabot_classic.png"
+ ],
+ "view": {
+  "expandabot_classic.png": "front_right_iso"
+ },
+ "mask_thr": {
+  "expandabot_classic.png": 10
+ },
+ "pose": {
+  "expandabot_classic.png": {
+   "wedge": 0,
+   "horn": 0,
+   "bracket_l": 0,
+   "bracket_r": 0
+  }
+ }
+}

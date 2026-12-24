@@ -578,7 +578,7 @@ def drive(side):
         turn = ph + 90.0
         cam = cam_shape()
         # keep the D flat aligned on the shaft: build the lobe at the phase, the bore unturned
-        lobe = place({"type": "cylinder", "radius": CAM_R, "height": FOOT_W}, (*polar(THROW, -turn), 0))
+        lobe = place({"type": "cylinder", "radius": CAM_R, "height": FOOT_W}, (*polar(THROW, turn), 0))
         cam = cut(lobe, d_bore(SHAFT_R, FLAT))
         parts.append({"id": f"cam_{side}{i}", "kind": "other", "material": "nylon", "process": "fdm", "print_orientation": "+x" if s > 0 else "-x",
                       "shape": flip(place(cam, rot=[0, 90, 0])), "at": [s * (x - ax), 0, 0], "color": "#2b2f33", **rides})
@@ -635,8 +635,8 @@ def build():
         cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [r4(BELL_FACE + 7.4), DISC_Y, DISC_Z], [0, 0, 180], stator_face="-x",
              rotates_with="fixed", mass_g=8.5),
         rotor("weapon_motor_can", "other", "repeat_2004_can", [0, 0, r4(BELL_FACE + 7.4 - DISC_X)], [0, 90, 0], mass_g=9.5),
-        {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "the 2004's own 3 mm rotor shaft", "parent": "weapon",
-         "rotates_with": "weapon", "mass_g": 0.01, "color": "#8a8f94",
+        {"id": "weapon_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "the 2004's own 3 mm rotor shaft", "shaft_of": "weapon_motor_can",
+         "parent": "weapon", "rotates_with": "weapon", "mass_g": 0.01, "color": "#8a8f94",
          "shape": place({"type": "cylinder", "radius": SHAFT_R, "height": 21.0}, rot=[0, 0, 0]), "at": [0, 0, r4(BELL_FACE - 12.7 + 10.5 - DISC_X)]},
         printed("mount_r", mount_right(), "+x"), printed("mount_l", mount_left(), "+x", keep=[bearing_seat()]),
         {"id": "weapon_bearing", "kind": "bearing", "material": "steel", "process": "cots", "designation": "623ZZ", "stock": "623ZZ 3 x 10 x 4",
