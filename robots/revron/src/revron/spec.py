@@ -536,7 +536,7 @@ def reference_cad():
         R("power_switch", "RV15_BBB_Antweight_Switch_1.stl", mode="envelope", tol_mm=TOL["loose"], tol_vol_frac=VOL["switch"]),
         R("nut_cl", "hex_thin_nut_gradeb_bsi_BS_EN_24036_-_M3_-_N_1.stl", mode="envelope", tol_mm=TOL["tight"], tol_vol_frac=VOL["motor"]),
     ]
-    return {"dir": REF_DIR, "ref_to_world": REF_TO_WORLD, "iou_min": REF_IOU_MIN, "placement_tol_mm": TOL["std"], "parts": rows}
+    return {"dir": REF_DIR, "corners": "reference/corners.json", "ref_to_world": REF_TO_WORLD, "iou_min": REF_IOU_MIN, "placement_tol_mm": TOL["std"], "parts": rows}
 
 
 def _lead_groove_dev():

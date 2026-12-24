@@ -895,6 +895,7 @@
  ],
  "reference_cad": {
   "dir": "/mnt/project-files/robot-cad/research/rvrn_step/parts",
+  "corners": "reference/corners.json",
   "ref_to_world": [
    [
     0,

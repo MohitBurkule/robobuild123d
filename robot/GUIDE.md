@@ -406,6 +406,8 @@ mesh edge is sectioned normal to its direction and its local radius measured (ar
   bulkhead-to-deck), or of a declared `sharp_corner_loads` / `load_interfaces` entry `{part, near: [x,y,z], r_mm}`.
 - WARNING: r < 0.5 mm anywhere else. Flexible materials (TPU, rubber) cap at WARNING unless the reference is rounder at a bolt.
 - INFO "matches original": the `reference_cad` part measured at the same spot has r <= ours + 0.2 mm.
+  Reference files that may not be in the repository: name a file in `reference_cad.corners` and write it where they are at hand with
+  `python -m robot.checks.sharp_corner SPEC --record`; CI then judges by the measured corners. Write it again after the part changes. Never by hand.
 - Opt out only with a reason: part `"sharp_corners_ok": "reason"` or spec `"sharp_ok": [{part, near, r_mm, reason}]`.
   A missing or empty reason is a BLOCKER (`mfg.sharp_ok_reason`) and the opt-out is ignored.
 - Tune with spec `"sharp_corner": {min_r_mm, load_min_r_mm, load_dist_mm, ref_tol_mm, window_mm, grid_mm, link_mm}`.

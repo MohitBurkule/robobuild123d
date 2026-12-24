@@ -227,12 +227,10 @@ def esc_load(ctx, ends):
         mine = [w for w in ctx.r.spec.wires if esc in [str(e).split(".")[0] for e in (_from(w), w.to)]]
         if sum(w.kind == "power" for w in mine) != 1:       # it hands power on to something else
             continue
-        amps = []
-        for w in mine:
-            if w.kind != "motor":
-                continue
-            far = next((str(e).split(".")[0] for e in (_from(w), w.to) if str(e).split(".")[0] != esc), None)
-            p = cat[far].props if cat.get(far) is not None else {}
+        motors = {next((e for e in (str(v).split(".")[0] for v in (_from(w), w.to)) if e != esc), None) for w in mine if w.kind == "motor"}
+        amps = []                                           # once per motor: three phase wires are one load
+        for m in motors:
+            p = cat[m].props if cat.get(m) is not None else {}
             amps.append(p.get("max_current_a") or p.get("stall_current_a"))
         if amps and all(amps):
             return float(sum(amps))

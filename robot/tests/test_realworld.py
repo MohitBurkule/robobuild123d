@@ -183,3 +183,9 @@ def test_plug_sold_with_the_pack_has_the_makers_rating():
     assert _amps(w)[("connector.rating", "w_b")] == "warning"
     assert _amps(w, peak=30.0)[("connector.rating", "w_b")] == "blocker"
     assert _amps([dict(w[0], **{"from": "bat.xt30"})], battery="lipo_2s_180")[("connector.rating", "w_b")] == "blocker"
+
+
+def test_three_phase_wires_are_one_motor():
+    """Ripsaw wires its weapon motor with three single leads."""
+    w = [_wire("w_w", "bat.jst_rcy", "wesc.bat", "power", 22), *[_wire(f"p{i}", "wesc.motor", "wm.phases", "motor", 24) for i in range(3)]]
+    assert ("wire.gauge_current", "w_w") not in _amps(w)
