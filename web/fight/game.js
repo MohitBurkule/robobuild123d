@@ -234,6 +234,6 @@ function hud() {
   if (evs) $('ev').innerHTML = evs.slice(-5).map(e => `<div>${e.t.toFixed(1)} s · ${e.text}</div>`).join('');
 }
 requestAnimationFrame(frame);
-window.__game = { get sim() { return sim; }, start, keys };
+window.__game = { get sim() { return sim; }, start, keys, toMenu, get heap() { try { return (mj.wasmMemory || mj.asm?.memory || mj.asm?.$a)?.buffer.byteLength; } catch { return null; } }, get role() { return role; }, get snap() { return lastSnap; } };
 
 document.getElementById('ld')?.remove();
