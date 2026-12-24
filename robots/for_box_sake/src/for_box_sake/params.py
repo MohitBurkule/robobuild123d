@@ -22,7 +22,6 @@ SNUG, LIFT = 0.35, 0.55         # room beside and below a square bought part
 RUN = 0.8                       # moving next to fixed
 BLEND, ROOT_R = 1.2, 1.05       # inside corners along Z, all the other inside corners
 APART = 2.5                     # features closer than this would leave no room for their two fillets
-KEY_DIGITS = 3                  # position match of edges, 1 um
 
 # ---------------------------------------------------------------------------------------- outline (PHOTO)
 BODY_HW = 35.8                  # flat top between the wheels
@@ -60,6 +59,7 @@ DECK_Z = BELLY_Z + DECK_T
 FLOOR_Y1 = CREASE_Y + (TOP_Z - (SKIN + FIT) * SLOPE_LEN - BELLY_Z - TIP_T) / SLOPE     # blunt front edge of the floor
 CEIL_Z = MOTOR_TOP + FIT                                        # the thick top itself holds the gearboxes down
 TOP_EXTRA = TOP_Z - SKIN - CEIL_Z
+TOP_INSET = (TAB_R + SKIN) / 2                                  # the lid plate ends inside the skin: clear of its rounded edge and of the inner wall faces
 ROW_Y = (AXLE_FY + AXLE_RY) / 2                                 # battery and board sit between the motor rows
 ROW_HW = (AXLE_FY - AXLE_RY) / 2 - MOTOR_W / 2 - SNUG - RIB      # faces of the cradle ribs: the pack fits exactly between them
 
@@ -89,6 +89,9 @@ ESC_L, ESC_W, ESC_H = BOARD.size
 LANE = DOME_X - BOSS_R - SNUG                                   # half width free between the bosses
 BAT_X, BAT_Y, BAT_Z = -(LANE - BAT_L / 2), ROW_Y, DECK_Z + LIFT + BAT_H / 2
 ESC_X, ESC_Y, ESC_Z = LANE - ESC_L / 2, ROW_Y, DECK_Z + LIFT + ESC_H / 2
+PACK_STOP, MOTOR_STOP = BAT_L / 8, MOTOR_W / 6                   # half width of the stop behind the pack and behind a motor's can
+STOPS_X = (APART - SADDLE_X, SADDLE_X - APART)                  # the pack's and the board's cheeks end here, clear of the motor cradles
+BOARD_X0 = ESC_X - ESC_L / 4
 BAT_PAD, ESC_PAD = (16.0, 10.0), (9.0, 8.0)
 SW_FLANGE_L, SW_FLANGE_W, SW_FLANGE_T, SW_FLANGE_Z = 20.0, 5.8, 0.5, 1.75   # CAT
 SW_HOLE, SW_LEVER, SW_BACK, SW_PINS = 7.5, 5.45, 5.75, 3.5      # CAT, the last two: end and half length of the row of pins

@@ -19,20 +19,20 @@ PLAN = Plan((*TOP, (P.BODY_HW, P.NOSE_Y0, P.BLEND), (P.NOSE_HW, P.NOSE_Y0, 0), (
 def _chassis():
     s, r = P.SNUG, P.RIB
     motors = tuple(MotorSeat(f"{name} motor", P.MOT, P.MOTOR_X, y, P.AXLE_Z, ((P.SADDLE_X, P.BODY_HW),), r, s, s,
-                             Stop.behind(P.MOT, r, 0, s), P.SHAFT_ROOM - P.MOT.collar_r, P.MOTOR_H - P.SKIN, P.LIFT)
+                             Stop(-1, P.MOTOR_STOP, r, P.MOTOR_H / 2, s), P.SHAFT_ROOM - P.MOT.collar_r, P.MOTOR_H - P.SKIN, P.LIFT)
                    for name, y in zip(("front", "rear"), P.AXLES))
     battery, board = (part.at(x, y, P.DECK_Z + P.LIFT) for part, x, y in ((P.PACK, P.BAT_X, P.BAT_Y), (P.BOARD, P.ESC_X, P.ESC_Y)))
-    left, gap = P.APART - P.SADDLE_X, board.lo[0] - battery.hi[0] - 2 * s
+    half, gap = P.PACK_STOP, board.lo[0] - battery.hi[0] - 2 * s
     # the outer ends of both lie against the bosses of the dome screws, the front of the pack against the end of the switch block
-    pack = Cradle("battery", battery, ((left, left + P.BAT_L / 8),), r, P.BAT_H / 2, s, P.LIFT,
-                  (Stop(-1, P.BAT_L / 8, r, P.BAT_H / 2, s, 3 * P.BAT_L / 8, axis=1),))
-    receiver = Cradle("receiver", board, ((P.ESC_X - P.ESC_L / 4, -left),), P.ROW_HW + r - P.ESC_W / 2 - s, P.ESC_H, s, P.LIFT,
+    pack = Cradle("battery", battery, ((P.STOPS_X[0], P.STOPS_X[0] + half),), r, P.BAT_H / 2, s, P.LIFT,
+                  (Stop(-1, half, r, P.BAT_H / 2, s, P.BAT_L / 2 - half, axis=1),))
+    receiver = Cradle("receiver", board, ((P.BOARD_X0, P.STOPS_X[1]),), P.ROW_HW + r - P.ESC_W / 2 - s, P.ESC_H, s, P.LIFT,
                       (Stop(-1, r, gap, P.ESC_H, s),))
     seat = P.SW_SEAT, P.SW_SEAT + P.SW_FLANGE_T, P.SW_Z + P.SW_BACK
-    flange, case = (Box3((P.SW_X - P.SW_FLANGE_W / 2, P.SW_Y - half, z0), (P.SW_X + P.SW_FLANGE_W / 2, P.SW_Y + half, z1))
-                    for half, z0, z1 in ((P.SW_FLANGE_L / 2, *seat[:2]), (P.SW_PINS, *seat[1:])))
+    flange, case = (Box3((P.SW_X - P.SW_FLANGE_W / 2, P.SW_Y - y, z0), (P.SW_X + P.SW_FLANGE_W / 2, P.SW_Y + y, z1))
+                    for y, z0, z1 in ((P.SW_FLANGE_L / 2, *seat[:2]), (P.SW_PINS, *seat[1:])))
     return Chassis(Shell(PLAN, P.SKIN, P.BELLY_Z, P.DECK_Z, P.CEIL_Z, corner_r=0, notch_r=0),
-                   Lid(Plan((*TOP, (P.BODY_HW, P.CREASE_Y, 0))), P.CEIL_Z, P.TOP_Z, play=(P.TAB_R + P.SKIN) / 2),       # clear of the rounded edge above and of the walls below
+                   Lid(Plan((*TOP, (P.BODY_HW, P.CREASE_Y, 0))), P.CEIL_Z, P.TOP_Z, P.TOP_INSET),
                    motors, (pack, receiver), loose=(("switch flange", flange), ("switch", case)))
 
 
@@ -166,7 +166,7 @@ def screw_bosses():
     x, y = P.HOLE_X, P.HOLE_Y
     adds.append(both(rod_z(P.BOSS_R, P.BELLY_Z, P.FRONT_BOSS_Z, x, y)))
     cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.HOLE_WALL, P.TOP_Z, x, y)))
-    adds.append(both(post(x - P.BOSS_R, P.SADDLE_X + P.BOSS_R, P.AXLE_FY + P.MOTOR_W / 2 + P.SNUG + P.RIB / 2, y, P.FRONT_BOSS_Z)))
+    adds.append(both(post(x - P.BOSS_R, P.SADDLE_X + P.BOSS_R, P.AXLE_FY + P.MOTOR_W / 2 + P.SNUG, y, P.FRONT_BOSS_Z)))
     return adds, cuts
 
 
