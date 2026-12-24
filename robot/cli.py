@@ -273,7 +273,7 @@ def main(argv=None):
     v.add_argument("--baseline", help="with --proxy: a full report.json whose routes / assembly order the proxies replay")
     for name in ("render", "export", "gen.cli", "cad.cli", "build_cmd", "evals.run", "diffcmd", "llm_report",
                  "report_html", "mcp_server", "checks.explain", "llm_pack", "gallery", "solve.jiggle", "probe",
-                 "fasten_fill", "mask", "checks.likeness", "fit_photo", "pose_photo", "part_pose", "kit", "diff_photo",
+                 "fasten_fill", "mask", "checks.likeness", "fit_photo", "partseg", "pose_photo", "part_pose", "kit", "diff_photo",
                  "looks", "look_screws", "look_outline", "look_colors", "look_plates", "look_brackets",
                  "look_electronics", "look_decal"):
         try:
