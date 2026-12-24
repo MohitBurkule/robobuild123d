@@ -56,7 +56,7 @@ def outline(inset=0.0):
 
 def bosses():
     """Blocks round the right side's two screws, flush with the wheel wall, the pack's stop and the side walls: few, long foot corners."""
-    (_, y), _, (xr, yr), _ = C.screws
+    (_, y), _, (_, yr), _ = C.screws
     r = C.boss_r
     front = C.post(C.well_x0, P.HALF_W - EPS, C.well_r + EPS, y + r)
     front = bd.fillet(front.edges().filter_by(bd.Axis.Z).sort_by(lambda e: (e @ 0.5).X - (e @ 0.5).Y)[0], P.BLEND)

@@ -4,7 +4,7 @@ PHOTO values are read from AWS 69 at 100 mm overall width. The works (drive, ser
 """
 import math
 
-from robot.cad.servo_lifter import OVER, TOUCH, Core
+from robot.cad.servo_lifter import TOUCH, Core
 
 # ------------------------------------------------------------------------------------------------ masters
 HALF_W, REAR_Y = 50.0, -17.0

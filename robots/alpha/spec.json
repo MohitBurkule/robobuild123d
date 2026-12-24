@@ -1225,7 +1225,7 @@
     "head_k": 1.3,
     "grip": 0.5
    },
-   "reason": "the screws pull the switch flange flat on the lid"
+   "reason": "the screws pull the switch flange flat on its panel"
   },
   {
    "id": "scr_switch_l",
@@ -1262,7 +1262,7 @@
     "head_k": 1.3,
     "grip": 0.5
    },
-   "reason": "the screws pull the switch flange flat on the lid"
+   "reason": "the screws pull the switch flange flat on its panel"
   }
  ],
  "wires": [

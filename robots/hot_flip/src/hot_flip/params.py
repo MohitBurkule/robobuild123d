@@ -6,7 +6,7 @@ leaning facet over it that runs from the lip's corner to the top of the slope.
 """
 import math
 
-from robot.cad.servo_lifter import OVER, Core
+from robot.cad.servo_lifter import Core
 
 # ------------------------------------------------------------------------------------------------ masters
 HALF_W, REAR_Y = 50.0, -38.0
