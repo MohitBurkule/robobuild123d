@@ -164,7 +164,7 @@ def teardown():
     return moves
 
 
-def build():
+def spec():
     return {
         "name": "Brisk", "generator": "make_spec.py", "profile": "aws2025", "robot_type": "flipper", "locomotion": "roller", "ground_z": 0.0,
         "proven_design": {"robot": "Brisk (AWS 76, AWS 78)", "source": "https://aws.fandom.com/wiki/Brisk"},
@@ -184,5 +184,5 @@ def build():
 
 
 if __name__ == "__main__":
-    write_spec(HERE, build(), end="\n")
+    write_spec(HERE, spec(), end="\n")
     print("spec.json written; belt plane x", round(P.WHEEL_X + drive.BELT_X, 2))
