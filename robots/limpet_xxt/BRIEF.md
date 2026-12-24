@@ -1,6 +1,6 @@
 # Limpet XXT: design brief
 
-> **UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --tier full`, 0 blockers, mass 127.9 g);
+> **UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --tier full`, 0 blockers, mass 128.1 g);
 > every number below is still an estimate from `src/limpet_xxt/params.py` relations and catalogue values.
 
 ## Architecture
@@ -37,8 +37,8 @@ only through the horn -> drive pin -> tail lever chain (pin shear 0.41 g part, s
 robot is inside both envelopes.
 
 ## Mass budget
-Verifier total **127.9 g** (range 110.3-145.6; catalog estimates — weigh the real parts). Big items: 4x N10 30,
-tub 22.0, servo 9.0, battery 12.5, 4x wheel 14.5, flipper 6.8, lid 8.0, side plates 6.5, hinge block 3.2 + pin 2.3,
+Verifier total **128.1 g** (range 110.4-145.8; catalog estimates — weigh the real parts). Big items: 4x N10 30,
+tub 22.2, servo 9.0, battery 12.5, 4x wheel 14.5, flipper 6.8, lid 8.0, side plates 6.5, hinge block 3.2 + pin 2.3,
 ESC 3.5, switch 1.0, fasteners ~5.4, inserts 1.9, wires 1.1, horn + drive pin 0.6.
 
 ## Drive and fight numbers (verifier)
