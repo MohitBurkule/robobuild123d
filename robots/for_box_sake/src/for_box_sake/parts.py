@@ -156,9 +156,10 @@ def body_form(inset=0.0):
     box = under_slope(inset, P.BODY_HW - inset)
     tab = span(-P.TAB_HW + inset, P.TAB_HW - inset, P.TAB_Y0 + inset, P.TAB_Y1 - inset, -1, P.TOP_Z - inset - (P.TOP_EXTRA if inset >= P.SKIN else 0))
     r = max(P.PLAN_R - inset, P.TAB_R / 2)
-    tab = tab.fillet(r, [e for e in tab.edges().filter_by(bd.Axis.Z)])
-    if not inset:
-        tab = tab.fillet(P.TAB_R, [e for e in tab.edges().filter_by(bd.Axis.Y) if (e @ 0.5).Z > 0])
+    plan = tab.fillet(r, pick(tab, bd.Axis.Z))
+    if not inset:                                               # outer top edges only: filleted apart, or one rounding runs on into the other
+        plan = plan & tab.fillet(P.TAB_R, [e for e in pick(tab, bd.Axis.Y) if (e @ 0.5).Z > 0])
+    tab = plan
     form = one(box + tab + nose_block(inset))
     if 0 < inset < P.SKIN:
         return form
@@ -210,7 +211,12 @@ def shell():
         body -= both(slot)
     core = body_form(P.SKIN / 2)
 
-    return round_inside(one(body), bd.Axis.Z, core.is_inside)        # the outside keeps its crisp steps
+    body = round_inside(one(body), bd.Axis.Z, core.is_inside)          # the outside keeps its crisp steps
+    # break the rims of the two holes in the slope, sharp on their uphill side
+    rims = [e for e in body.edges().filter_by(bd.GeomType.ELLIPSE)
+            if math.hypot(abs(e.center(bd.CenterOf.BOUNDING_BOX).X) - P.HOLE_X, e.center(bd.CenterOf.BOUNDING_BOX).Y - P.HOLE_Y) < P.EPS and (e @ 0.5).Z > P.FRONT_HEAD_Z + 1]
+    assert len(rims) == 2, f"expected the rims of two holes, got {len(rims)}"
+    return one(body.fillet(P.RIM_R, rims))
 
 
 # ------------------------------------------------------------------------------------------------ base
