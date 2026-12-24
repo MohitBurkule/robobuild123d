@@ -356,17 +356,17 @@ def test_variant_regenerates_a_robot_with_other_masters():
     assert parts["motor_rr"]["at"][0] == near(33.0 - WALL - 0.1 - 12.0)
 
 
-@pytest.mark.parametrize("name, values, part", [
-    ("i_saw_that", {"BATTERY": LONG}, "battery"), ("speed_demon", {"BATTERY": LONG, "BODY_Y0": -33.0}, "battery")])
-def test_migrated_robots_take_another_pack(name, values, part):
+@pytest.mark.parametrize("name, values", [("i_saw_that", {"BATTERY": LONG}), ("speed_demon", {"BATTERY": LONG, "BODY_Y0": -33.0})])
+def test_migrated_robots_take_another_pack(name, values):
     from pathlib import Path
 
-    from robot import params_override
+    from robot import params_override, shapes
 
     robot = Path(__file__).resolve().parents[2] / "robots" / name
     with params_override.active({str(variant.params_file(robot)): values}, purge_root=robot):
         parts = {p["id"]: p for p in variant.generated(robot)[0]["parts"]}
-    assert parts[part]["catalog"] == values["BATTERY"]
+        tub = shapes.to_solid(parts["tub"]["shape"], robot)
+    assert parts["battery"]["catalog"] == values["BATTERY"] and tub.is_valid and len(tub.solids()) == 1
 
 
 def test_a_generator_may_give_hole_fixes_too():

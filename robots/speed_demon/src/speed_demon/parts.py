@@ -138,7 +138,7 @@ def tub():
     bores += [half for x, y in P.COVER_SCREWS for half in pair(insert_bore((x, y, P.TOP_Z), DOWN))]
     bores += [half for y, z in guard_screws() for half in pair(insert_bore((P.BLOCK_X, y, z), (-1, 0, 0)))]
     bores += [csk((x, y, P.BELLY), UP, P.TALL / 4) for x, y in posts()]
-    return CHASSIS.tub([*pair(mid_block()[0] + corner_block()), screw_land()], bores, outside(), rounded_corners)
+    return CHASSIS.tub([*pair(mid_block()[0] + corner_block()), screw_land()], bores, outside(), finish=rounded_corners)
 
 
 # --------------------------------------------------------------------------------------------------------- sheets
