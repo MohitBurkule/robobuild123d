@@ -238,6 +238,11 @@ class Placed:
         """Body and solder tabs."""
         return self._box(self.motor.back, self.motor.face)
 
+    @property
+    def short(self) -> float:
+        """How much further apart the left and the right motor have to be, so that one can slide past its place."""
+        return self.out - 2 * self.room.lo[0]
+
 
 @dataclass(frozen=True)
 class MotorSeat(Placed):
@@ -253,6 +258,8 @@ class MotorSeat(Placed):
     under: float | None = None      # clearance underneath; default `slip`
     way: float | None = None        # room round the motor on its way out; default `gap` and `slip`. 0 for a tub whose
                                     # inside corners are rounded into that clearance
+    out: float = 0.0                # with `rise`: how far the motor slides inwards before it can lift out,
+    rise: float = 0.0               # and how high its shaft tip then rises in a groove, for a wall that stays closed over it
 
     @property
     def slot_half(self) -> float:
@@ -278,7 +285,11 @@ class MotorSeat(Placed):
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
             tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
-        return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
+        bore = rod_x(h, inner, outer, self.y, self.z)
+        if not self.rise:
+            return [*out, bore, box(inner, outer, self.y - h, self.y + h, self.z, top)]
+        end, up = self.x + m.tip - self.out + (h - m.collar_r), self.z + self.rise
+        return [*out, bore, box(inner, end, self.y - h, self.y + h, self.z, up), rod_x(h, inner, end, self.y, up)]
 
 
 @dataclass(frozen=True)
@@ -291,11 +302,6 @@ class MotorFace(Placed):
     hole: float
     sink: tuple
     out: float = 0.0        # how far it slides inwards before it can lift out
-
-    @property
-    def short(self) -> float:
-        """How much further apart the left and the right motor have to be, so that one can slide past its place."""
-        return self.out - 2 * self.room.lo[0]
 
     def blocks(self, floor: float) -> list[Box3]:
         return []

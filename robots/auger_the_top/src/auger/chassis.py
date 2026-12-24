@@ -161,17 +161,23 @@ def _board_ribs():
     return out
 
 
+def _apron():
+    """More deck in front, so that the round corner under the servo box can run all the way round it; cut off again."""
+    return box(-P.X_WELL, P.X_WELL, P.Y_FRONT, P.Y_FRONT + 2 * P.BOX_FOOT_R, P.Z_RIM, P.Z_DECK)
+
+
 def _round_foot(s):
     """The servo box runs into the deck in a round corner."""
+    s = s.clean()
     foot = [e for e in s.edges() if abs(e.center().Z - P.Z_DECK) < EPS and abs(e.center().X) < P.X_WELL - 1
-            and P.Y_REAR + 1 < e.center().Y < P.Y_FRONT - EPS]
-    return s.fillet(P.BOX_FOOT_R, foot)
+            and P.Y_REAR + 1 < e.center().Y < P.Y_FRONT + EPS]
+    return s.fillet(P.BOX_FOOT_R, foot).cut(box(-P.FAR, P.FAR, P.Y_FRONT, P.FAR, 0, P.FAR))
 
 
 def deck():
     """Deck plate, servo box open to the left for the servo, idler boss for the right arm plate."""
     at = P.PIVOT_Y, P.PIVOT_Z
-    s = CHASSIS.lid([_servo_box()], _servo_cuts(), _round_foot)
+    s = CHASSIS.lid([_servo_box(), _apron()], _servo_cuts(), _round_foot)
     s = s.fuse(cyl_x(P.IDLER_R, P.BOX_X1 - P.BOX_WALL - P.PIN_DEPTH, P.ARM_IN - P.SLOT_BACK, *at))
     s = s.cut(cyl_x(P.PIN_R - P.PIN_PRESS, 0, P.FAR, *at))
     return one(s.fuse(*_board_ribs()))

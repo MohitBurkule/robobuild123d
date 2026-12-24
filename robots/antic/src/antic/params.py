@@ -5,6 +5,17 @@ fits the old 101.6 mm cube. Everything not visible in a photo is our own layout.
 """
 from math import cos, radians, sin
 
+from robot.cad.chassis import Gearmotor, Pack
+
+# ---- what goes in: change an id here and the tub, the deck and the drive train follow
+MOTOR_ID = "bbb_n10_1000rpm"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "bbb_malenki_nano"
+VALVE_ID = "valve_3way_7mm"
+SWITCH_ID = "switch_slide_12x4"
+MOTOR, BATTERY, ESC, VALVE = Gearmotor.of(MOTOR_ID), Pack.of(BATTERY_ID), Pack.of(ESC_ID), Pack.of(VALVE_ID)
+SWITCH = Pack.of(SWITCH_ID, 90)         # lies along y in the right pod
+
 # ---- materials of joints
 M2, M2_CLEAR = 2.0, 2.3
 INSERT_L, INSERT_BORE = 3.0, 3.0
@@ -28,13 +39,13 @@ GEAR_X1 = GEAR_X0 + GEAR_W
 TYRE_X0, TYRE_X1 = GEAR_X1 + 0.5, 43.0
 HUB_R, HUB_RIM, HUB_WEB, BOSS_R = 8.6, 1.3, 1.8, 3.4
 AXLE_D, AXLE_ID, RUN = 4.0, 2.2, 0.1
-SHAFT_R, SHAFT_FLAT, SHAFT_L = 1.5, 1.0, 9.0      # 3 mm D shaft, flat 1.0 above centre
-MOTOR_FACE, MOTOR_W, MOTOR_H, MOTOR_L = 11.25, 12.0, 10.0, 22.5
-MOTOR_X = WALL_IN - MOTOR_FACE
-MOTOR_BOSS_R = 2.3
-MOTOR_IN, MOTOR_UP = 7.6, 10.4         # way out: towards the middle as far as the other motor lets it, then up past it
-GROOVE = MOTOR_FACE + MOTOR_X + SHAFT_L - MOTOR_IN + 0.3      # x to which the wall is grooved for the shaft tip on that way
+SHAFT_R, SHAFT_FLAT = MOTOR.shaft_r, MOTOR.flat
+MOTOR_X = WALL_IN - MOTOR.face
 MOTOR_GAP = 0.35                      # sideways gap in the cradle
+MOTOR_PAST = 0.4                      # left between the two motors where one passes the other
+MOTOR_IN = 2 * (MOTOR_X + MOTOR.back) - MOTOR_PAST      # way out: towards the middle as far as the other motor lets it,
+MOTOR_UP = MOTOR.height + MOTOR_PAST                    # then up past it, the shaft tip in a groove of the wall
+SHAFT_GAP = 0.3                       # round the shaft's collar, and past its tip in the groove
 
 # ---- side rails (1 mm titanium)
 RAIL_X, RAIL_T = 45.0, 1.0
@@ -97,13 +108,13 @@ EAR_X0, EAR_HEAD, EAR_NUT = 1.55, 4.4, 5.1
 EAR_REAR, EAR_FRONT, EAR_H = -14.6, -9.3, 3.2            # along the ram axis, half height
 SLAB_Y1, SLAB_Z0, SLAB_T = -3.4, 32.4, 1.7               # shelf the ears hang from
 TONGUE = 1.8                          # shelf under the ears reaches this far round them
-VALVE = (25.0, 11.0, 7.0)
 VALVE_X, VALVE_Y = 14.2, 23.8
 
 # ---- tub
 BELLY, FLOOR_T = 2.4, 1.4
 FLOOR = BELLY + FLOOR_T
-TUB_Y0, WALL = -35.0, 1.8
+TUB_Y0 = -35.0
+WALL = 1.8
 BACK_Z = 13.0
 POD_Y0, POD_X, POD_WALL = 17.5, RAIL_X, 3.4
 UNDER = ARM_TOP - 0.8                 # v of the tub's top edge below the flipper sheets
@@ -112,10 +123,13 @@ POD_Y1 = slope_at_z(FLOOR + 1.8, UNDER)[0]
 CREST_X, CREST_Z = 36.6, 26.5         # pod wall beside the flipper plate, higher as in the photo
 NOSE_Y = slope_at_z(BELLY + 1.2, UNDER)[0]
 CRADLE_X0, CRADLE_X1, CRADLE_T = 14.0, WALL_IN - 2.8, 1.6
-SEAT_W, SEAT_GAP = 7.0, 0.1
-FOOT_Z = AXLE_Z + MOTOR_H / 2 + 0.4
-POST_X0, POST_X1, POST_Y1 = 19.8, CRADLE_X1, 17.6
-POST_X, POST_Y = 22.5, 14.6
+SADDLE_W = 4.5
+SADDLES = ((CRADLE_X0, CRADLE_X0 + SADDLE_W), (CRADLE_X1 - SADDLE_W, CRADLE_X1))
+SEAT_GAP = 0.1
+FOOT_Z = AXLE_Z + MOTOR.height / 2 + 0.4
+POST_HALF = 2.7
+POST_X, POST_Y = CRADLE_X1 - POST_HALF, FRONT_Y + MOTOR.width / 2 + 3.6
+POST_Y1 = POST_Y + POST_HALF
 POST_BORE = 6.0
 WINDOW = (4.0, 17.5, -26.5, -14.5)
 RAIL_GAP = 0.7                        # rails end this far below the skirt
@@ -128,17 +142,16 @@ DECK_Z, DECK_Y0, DECK_Z0 = 42.5, TUB_Y0 + WALL + TAB_GAP, 32.4
 BACK_T = 1.6
 REAR_SCREW_X, REAR_SCREW_Z = 11.0, 9.0
 TAB_W, TAB_Z0, TAB_T = 6.4, 4.3, INSERT_L
-BAT = (28.0, 18.0, 10.0)
 BAT_GAP = 0.5
 BAT_PAD = 0.42                        # foam tape under the pack, lifts it over the rounded shelf corner
 BAT_Y, BAT_Z = -22.05, TANK_Z + TANK_R + 0.4
-FRONT_WALL_Y0, FRONT_WALL_Y1 = BAT_Y + BAT[1] / 2 + BAT_GAP, -11.3
+FRONT_WALL_Y0, FRONT_WALL_Y1 = BAT_Y + BATTERY.size[1] / 2 + BAT_GAP, -11.3
 WIRE_GATE = (6.0, 37.0)
 LEDGE = (8.0, 5.4, 2.0)               # inner x, depth, thickness of the shelves under the battery's rear edge
 SHELF_Y1 = DECK_Y0 + BACK_T + LEDGE[1]
 CORNER_Y1 = SHELF_Y1 - 2.5            # end of the battery's corner stops
 FOOT_T, FOOT_X1 = 2.0, WALL_IN - 1.0
-STOP_X, STOP_T, STOP_Y0, STOP_Y1 = MOTOR_X - MOTOR_FACE - 0.45, 1.6, 2.2, 5.2     # finger behind each motor can
+STOP_X, STOP_T, STOP_Y0, STOP_Y1 = MOTOR_X + MOTOR.tail - 0.45, 1.6, 2.2, 5.2     # finger behind each motor can
 STOP_Z0 = AXLE_Z + 0.8
 DRIVER_R = 2.2
 HOOD = (27.5, -12.7, -2.0, 34.4, 36.0)          # roof over the fill hose beside each cheek: outer x, y range, z range
@@ -154,10 +167,8 @@ BACK_GAP = 0.4                        # deck wall ends above the tub's back wall
 GUSSET_W, GUSSET_Z = 6.4, (35.2, 19.6, 15.0)          # width; top, bottom at the flap, bottom at the wall
 
 # ---- electronics
-ESC = (32.0, 19.0, 2.5)
 ESC_X, ESC_Y = -20.6, 29.8
-SWITCH = (11.8, 3.8, 4.0)
-SWITCH_X, SWITCH_Y = 35.6, 27.0         # lies along y in the right pod
+SWITCH_X, SWITCH_Y = 35.6, 27.0
 BED = 0.35                            # silicone under a bonded part
 SW_SLOT = (2.8, 8.0)
 FENCE_T, FENCE_H, FENCE_GAP, FENCE_SHARE = 1.2, 2.2, 0.35, 0.45
