@@ -1,10 +1,9 @@
 {
- "spec": "/workspace/github__MohitBurkule__robobuild123d/robots/limpet_xxt/spec.json",
- "rendered_at": 1794936837.761954,
+ "spec": "/home/user/robobuild123d/robots/limpet_xxt/spec.json",
+ "rendered_at": 1798101672.834131,
  "bodies": [
   "tub",
-  "lid_r",
-  "lid_l",
+  "lid",
   "side_r",
   "side_l",
   "flipper",

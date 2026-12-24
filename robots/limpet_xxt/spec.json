@@ -59,7 +59,7 @@
    "label": "printed PLA tub: open top, servo tray with horn slot, snug closed-top motor pockets, standoff columns, lid pads with M2 heat-sets, hinge knuckles"
   },
   {
-   "id": "lid_r",
+   "id": "lid",
    "kind": "armor",
    "material": "pc",
    "process": "laser",
@@ -67,12 +67,12 @@
     "type": "model",
     "file": "src/build_limpet_xxt.py",
     "params": {
-     "part": "lid_r"
+     "part": "lid"
     }
    },
    "at": [
     -15.2975,
-    -24.65,
+    0.0,
     21.75
    ],
    "rot": [
@@ -81,32 +81,7 @@
     0.0
    ],
    "rotates_with": "fixed",
-   "label": "1.5 mm PC right lid with the rounded switch slot"
-  },
-  {
-   "id": "lid_l",
-   "kind": "armor",
-   "material": "pc",
-   "process": "laser",
-   "shape": {
-    "type": "model",
-    "file": "src/build_limpet_xxt.py",
-    "params": {
-     "part": "lid_l"
-    }
-   },
-   "at": [
-    -15.2975,
-    24.65,
-    21.75
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rotates_with": "fixed",
-   "label": "1.5 mm PC left lid (mirror of the right without the switch slot)"
+   "label": "1.5 mm PC lid in one piece: switch slot on the right, lever slot at the front"
   },
   {
    "id": "side_r",
@@ -904,7 +879,7 @@
     -1.0
    ],
    "through": [
-    "lid_l"
+    "lid"
    ],
    "threads_into": "insert_lid_l0",
    "tool": "hex1.5",
@@ -938,7 +913,7 @@
     -1.0
    ],
    "through": [
-    "lid_l"
+    "lid"
    ],
    "threads_into": "insert_lid_l1",
    "tool": "hex1.5",
@@ -972,7 +947,7 @@
     -1.0
    ],
    "through": [
-    "lid_r"
+    "lid"
    ],
    "threads_into": "insert_lid_r0",
    "tool": "hex1.5",
@@ -1006,7 +981,7 @@
     -1.0
    ],
    "through": [
-    "lid_r"
+    "lid"
    ],
    "threads_into": "insert_lid_r1",
    "tool": "hex1.5",
@@ -1982,13 +1957,7 @@
   },
   {
    "a": "flipper",
-   "b": "lid_r",
-   "max_depth_mm": 40.0,
-   "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
-  },
-  {
-   "a": "flipper",
-   "b": "lid_l",
+   "b": "lid",
    "max_depth_mm": 40.0,
    "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
   },
@@ -2108,13 +2077,7 @@
   },
   {
    "a": "hinge_block",
-   "b": "lid_r",
-   "max_depth_mm": 40.0,
-   "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
-  },
-  {
-   "a": "hinge_block",
-   "b": "lid_l",
+   "b": "lid",
    "max_depth_mm": 40.0,
    "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
   },
@@ -2162,25 +2125,13 @@
   },
   {
    "a": "insert_hb0",
-   "b": "lid_r",
+   "b": "lid",
    "max_depth_mm": 8.0,
    "reason": "full-revolution sweep artifact: the flipper joint is servo-limited to its declared range (hard stops at both ends); no pose within that range reaches this pair; the bbox proxy of the 4.3x3.2x4.2 mm bushing sweeps over the servo/bay and lid-deck regions it clears in every reachable pose"
   },
   {
    "a": "insert_hb1",
-   "b": "lid_r",
-   "max_depth_mm": 8.0,
-   "reason": "full-revolution sweep artifact: the flipper joint is servo-limited to its declared range (hard stops at both ends); no pose within that range reaches this pair; the bbox proxy of the 4.3x3.2x4.2 mm bushing sweeps over the servo/bay and lid-deck regions it clears in every reachable pose"
-  },
-  {
-   "a": "insert_hb0",
-   "b": "lid_l",
-   "max_depth_mm": 8.0,
-   "reason": "full-revolution sweep artifact: the flipper joint is servo-limited to its declared range (hard stops at both ends); no pose within that range reaches this pair; the bbox proxy of the 4.3x3.2x4.2 mm bushing sweeps over the servo/bay and lid-deck regions it clears in every reachable pose"
-  },
-  {
-   "a": "insert_hb1",
-   "b": "lid_l",
+   "b": "lid",
    "max_depth_mm": 8.0,
    "reason": "full-revolution sweep artifact: the flipper joint is servo-limited to its declared range (hard stops at both ends); no pose within that range reaches this pair; the bbox proxy of the 4.3x3.2x4.2 mm bushing sweeps over the servo/bay and lid-deck regions it clears in every reachable pose"
   },
@@ -2216,7 +2167,7 @@
   },
   {
    "a": "horn",
-   "b": "lid_l",
+   "b": "lid",
    "max_depth_mm": 40.0,
    "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
   },
@@ -2246,13 +2197,7 @@
   },
   {
    "a": "drive_pin",
-   "b": "lid_l",
-   "max_depth_mm": 40.0,
-   "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
-  },
-  {
-   "a": "drive_pin",
-   "b": "lid_r",
+   "b": "lid",
    "max_depth_mm": 40.0,
    "reason": "full-revolution sweep artifact: the flipper/horn joints are servo-limited to their declared ranges (hard stops at both ends); no pose within those ranges reaches this pair"
   },

@@ -4,7 +4,7 @@ from math import pi
 
 import build123d as bd
 
-from robot.shapes import box as bx, one as solid, rod_x
+from robot.shapes import one as solid, rod_x
 
 from . import params as P
 
@@ -46,8 +46,4 @@ def build_hub(y):
     inner = P.WHEEL_IN - P.HUB_BOSS
     h += rod_x(P.HUB_R, inner, face, y, P.WHEEL_R)
     h += _bead(y)
-    rb = P.SHAFT_D / 2 + P.BORE_ALLOW
-    x0, x1 = inner - P.EPS, face + P.EPS
-    bore = rod_x(rb, x0, x1, y, P.WHEEL_R)
-    bore -= bx(x0, x1, y - rb, y + rb, P.WHEEL_R + P.SHAFT_FLAT + P.BORE_ALLOW, P.WHEEL_R + 2 * rb)
-    return solid(h - bore)
+    return solid(h - P.MOT.d_bore(inner - P.EPS, face + P.EPS, y, P.WHEEL_R, P.BORE_ALLOW))

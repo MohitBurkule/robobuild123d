@@ -1,6 +1,6 @@
 {
  "robot_type": "wedge",
- "wheels": 2,
+ "wheels": 4,
  "weapon": {
   "kind": "wedge"
  },

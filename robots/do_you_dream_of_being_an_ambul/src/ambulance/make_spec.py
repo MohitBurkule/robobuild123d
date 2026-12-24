@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Pack
 from robot.specgen import buyer, connector, maker, tidy, wirer, write_spec
 
 from . import chassis, fasteners as F, front, params as P, wheels
@@ -115,7 +116,7 @@ def parts():
                     "motor",
                     P.MOTOR,
                     (s * P.MOT_X, y, P.WHEEL_R),
-                    (0, 0, 180 if m else 0),
+                    P.MOT.spec_rot(s),
                     exposed=True,
                     exposed_reason="only the 3 mm output shaft leaves the tub, and it sits inside the wheel hub",
                 ),
@@ -125,8 +126,8 @@ def parts():
             "battery",
             "battery",
             P.BATTERY,
-            (P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT[2] / 2 + P.SLIP / 2),
-            (0, 0, 90),
+            (P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT[2] / 2 + P.LIE),
+            (0, 0, P.LENGTHWISE),
             retained="pocket",
             retained_reason="printed rails on four sides, tub floor below, two lid ribs above [expires 2027-12-31]",
         ),
@@ -134,8 +135,8 @@ def parts():
             "esc",
             "esc",
             P.ESC_ID,
-            (P.ESC_X, P.ESC_Y, P.FLOOR_Z + P.ESC[2] / 2 + P.SLIP / 2),
-            (0, 0, 90),
+            (P.ESC_X, P.ESC_Y, P.FLOOR_Z + P.ESC[2] / 2 + P.LIE),
+            (0, 0, P.LENGTHWISE),
             retained="pocket",
             retained_reason="printed rails on four sides, tub floor below, two lid ribs above [expires 2027-12-31]",
         ),
@@ -202,7 +203,7 @@ def connections():
 
 
 def wires():
-    out = [_wire("w_bat_link", "battery.jst_rcy", "link.in", "power", 22), _wire("w_link_esc", "link.out", "esc.bat", "power", 22)]
+    out = [_wire("w_bat_link", f"battery.{Pack.of(P.BATTERY).port}", "link.in", "power", 22), _wire("w_link_esc", "link.out", "esc.bat", "power", 22)]
     for side, port in (("l", "m1"), ("r", "m2")):
         out += [_wire(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26) for a in P.AXLES]
     return out

@@ -25,6 +25,7 @@ RX_Y = P.rx_y()         # rx under the panel, ahead of the switch band, clear of
 RX_Z = P.TUB_TOP_Z - P.TOP_PANEL_T - 1.25
 SW_Z = 25.7
 GRIP_S = P.TOP_PANEL_T + P.BOSS_T
+PHX, PHY, PHZ = P.phase_exit()
 BZ = P.bearing_cz()    # MR83ZZ centre z: on the stator flange face, inside the boss bore
 
 model = modeller("src/build_scythe.py")
@@ -49,7 +50,7 @@ def holes_p():
                     "at": [x, y, P.TUB_TOP_Z], "dir": [0.0, 0.0, -1.0], "through": ["top_panel"], "threads_into": "tub",
                     "tool": "hex1.5", "removable": True, "head": "button",
                     "hole": {"d": 2.0, "length": 6.0, "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5,
-                             "head_k": 1.3, "clearance_d": 2.2, "into": "through", "side": "head", "grip": P.TOP_PANEL_T}})
+                             "head_k": 1.3, "clearance_d": 2.2, "into": "tapped", "side": "head", "grip": P.TOP_PANEL_T}})
     return out
 
 def holes_h():
@@ -90,6 +91,7 @@ spec = {
      "label": "1 mm PA-CF top skin: the tension skin the weapon boss hangs from; M2 button screws into printed posts"},
     {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "bl_1806_stator",
      "at": [0.0, AY, MZ], "rot": [0.0, 90.0, 0.0], "rotates_with": "fixed",
+     "ports": {"phases": [MZ - PHZ, PHY, PHX]},   # the leads leave over the flange edge, not through the shaft bore
      "label": "bl_1806 fixed half, flange up: 4x M2 down through the panel and boss into the flange taps"},
     {"id": "weapon_motor_bell", "kind": "other", "catalog": "bl_1806_can", "parent": "weapon_motor_stator",
      "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "rotates_with": "bar",
@@ -163,9 +165,8 @@ spec = {
     {"id": "w_rx_wpn", "from": "drive_rx.wpn", "to": "weapon_esc.rx", "awg": 26, "kind": "signal", "slack_mm": 8.0,
      "via": [[16.0, RX_Y - 6.0, 24.0], [2.0, 4.0, 18.0], [2.0, ESC_Y + 3.0, FTOP + 2.4]]},
     {"id": "w_wesc_m", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "power", "slack_mm": 10.0,
-     "rotor_ok": "the stator's phase port is on the spin axis at the flange face (catalog bl_1806_stator port at local -7): the run climbs the housing-tube wire channel into the boss slot and ends on the axis, so the final segment is inside the swept shaft line by construction - the run itself stays in the static printed channel, 10 mm slack absorbs the bell's axial play",
-     "via": [[ESC_X + 11.5, ESC_Y, 18.0], [24.0, 10.0, 22.0], [7.0, 39.0, 22.5], [15.5, 41.0, 16.0],
-             [11.0, AY + 11.0, 15.5], [8.5, AY + 8.5, 15.5], [8.5, AY + 8.5, 25.9], [3.2, AY + 3.2, 25.9]]}
+     "via": [[ESC_X + 11.5, ESC_Y + 4.0, 20.0], [24.0, 10.0, 24.6], [20.0, 24.0, 25.0],
+             [PHX * 1.75, AY + PHY * 1.75, PHZ + 0.2]]}
   ],
   "connections": [
     {"a": "bar", "b": "wshaft", "method": "shaft", "reason": "the bar's 3.1 mm bore pilots on the motor's own shaft (0.05 mm slide): the shaft centres the bar, the clamp nut sets its height and the M2.5s carry the torque", "mechanical_key": True},
@@ -177,7 +178,7 @@ spec = {
     {"a": "shaft_nut", "b": "wshaft", "method": "press_fit", "reason": "M3 thread on the shaft's lower end: the thread is the key, and the nut clamps bar + hub up against the bell cap face", "interference_mm": 0.05, "mechanical_key": True},
     {"a": "bar", "b": "weapon_hub", "method": "screw", "reason": "2x M2.5 csk through the bar into the hub's tapped holes"},
     {"a": "weapon_motor_stator", "b": "tub", "method": "screw", "reason": "4x M2 through the panel and the printed boss into the stator flange taps: the boss ties the stator to the tension skin"},
-    {"a": "top_panel", "b": "tub", "method": "screw", "reason": "8x M2 button through the panel into the printed posts (thread-forming, Revron top-panel style)"},
+    {"a": "top_panel", "b": "tub", "method": "screw", "reason": "10x M2 button through the panel into the printed posts (thread-forming, Revron top-panel style)"},
     {"a": "drive_motor_r", "b": "wheel_r", "method": "press_fit", "reason": "wheel D-bore on the 3 mm D-shaft: the flat carries the drive torque; the wheel boss clamps the pod wall between gearbox and wheel so the motor cannot walk inboard", "interference_mm": 0.05, "mechanical_key": True},
     {"a": "drive_motor_l", "b": "wheel_l", "method": "press_fit", "reason": "wheel D-bore on the 3 mm D-shaft: the flat carries the drive torque; the wheel boss clamps the pod wall between gearbox and wheel so the motor cannot walk inboard", "interference_mm": 0.05, "mechanical_key": True},
     {"a": "drive_motor_r", "b": "tub", "method": "interlock", "reason": "gearmotor seats on its printed cradle pads, the ribs locate it fore-aft and the pod wall takes the gearbox face; the wheel on the shaft clamps the assembly"},
