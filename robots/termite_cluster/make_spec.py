@@ -5,12 +5,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
-from termite import params as P  # noqa: E402
+from termite import params as P, sticker  # noqa: E402
 from robot.specgen import buyer, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 ABS = {"material": "abs", "process": "fdm"}
 PC = {"material": "pc", "process": "laser"}
-BLACK, WHITE, BLUE, CLEAR, LIPGREEN = "#26272a", "#ececea", "#4f8fae", "#9fb3a6", "#c3e3cd"
+BLACK, WHITE, BLUE, CLEAR, LIPGREEN = "#26272a", "#ececea", "#4f8fae", "#dbe6e1", "#c3e3cd"
 
 
 made = maker("src/build_termite.py", "model", "at")
@@ -30,6 +30,16 @@ parts = [
          label="POWER ON/OFF", off_dir=[0, 1, 0], retained="pocket", retained_reason="printed pocket on the left wall, the screwed lid closes it"),
 ]
 fasteners, connections, wires, overlaps = [], [], [], []
+
+INKS = {"sticker_white": ("#f7f7f5", "square Team Termite sticker, white film"), "sticker_yellow": ("#e8e337", "smiley face of the sticker"),
+        "sticker_black": ("#1b1b1b", "eyes, smile and TEAM TERMITE lettering of the sticker"),
+        "sticker_steel": ("#7d7a80", "body of the saw blade that bites the smiley"), "sticker_silver": ("#c9c8d2", "teeth of the saw blade"),
+        "label": ("#f1f1ee", "white name label"), "label_text": ("#2a2a2a", "Termite Cluster / Defiant, print of the name label")}
+for name, (color, what) in INKS.items():
+    pieces = len(sticker.PARTS[name]().solids())
+    parts.append(made(name, "other", material="tape", process="laser", color=color, retained="adhesive", label=what,
+                      **({"solids": pieces, "solids_reason": "separate printed areas of one film"} if pieces > 1 else {})))
+    connections.append({"a": name, "b": "lid", "method": "glue", "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"})
 
 
 def screw(sid, length, at, direction, through, grip, **kw):
