@@ -1,6 +1,6 @@
 """Printed / cut parts of Burning Tiger, each built in the robot frame (assembled position). Sizes live in params.py."""
 from functools import partial
-from math import cos, pi, sin
+from math import cos, degrees, pi, sin
 
 from build123d import (
     Align, Axis, Box, Circle, Cone, Cylinder, Polygon, Pos, Rectangle, Rot, SlotCenterToCenter, chamfer, extrude,
@@ -271,10 +271,9 @@ def _over_ramp(s):
 
 def _ramp_tape(s):
     """Clear tape on a ramp, where it has lifted and gone pale."""
-    (x0, x1), run = P.RAMP_X, P.RAMP_TOE - P.RAMP_TOP[0]
-    y0 = P.RAMP_TOP[0] + P.TAPE_IN
-    sheet = _ramp_face(s, x0 + P.TAPE_IN, x1 - P.TAPE_IN, P.TAPE_T / cos(P.RAMP_SLOPE))
-    return sheet & box(-P.THRU, P.THRU, y0, y0 + P.TAPE_SHARE * run, -P.THRU, P.THRU)
+    (x0, x1), (ty, tz), run = P.RAMP_X, P.RAMP_TOP, (P.RAMP_TOE - P.RAMP_TOP[0]) / cos(P.RAMP_SLOPE)
+    sheet = box(s * (x0 + P.TAPE_IN), s * (x1 - P.TAPE_IN), P.TAPE_IN, P.TAPE_IN + P.TAPE_SHARE * run, 0, P.TAPE_T)
+    return Pos(0, ty, tz) * Rot(-degrees(P.RAMP_SLOPE), 0, 0) * sheet
 
 
 def tape_scoop():

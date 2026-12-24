@@ -27,10 +27,8 @@ BROWS = [[(19.6, 25.5), (15.4, 28.7), (11.25, 33.0), (7.7, 37.5)], [(16.25, 25.5
 
 GREY, CREAM, WHITE = "#8c8d92", "#cfc9bd", "#f1f0ec"
 # part -> (colour, what it is)
-LAYERS = {"print_fur": (GREY, "grey fur")}
-for _t in "rl":
-    LAYERS.update({f"print_muzzle_{_t}": (CREAM, "cream muzzle"), f"print_ear_{_t}": (CREAM, "cream inner ear"),
-                   f"print_tuft_{_t}": (WHITE, "white ear tuft"), f"print_eye_{_t}": (WHITE, "white of the eye")})
+LAYERS = {"print_fur": (GREY, "grey fur"), "print_cream": (CREAM, "cream muzzle and inner ears"), "print_white": (WHITE, "whites of the eyes and ear tufts")}
+CUT_R = 0.12                            # smallest inside corner of a cut sheet
 
 
 def _both(shape):
@@ -38,18 +36,22 @@ def _both(shape):
 
 
 def outline(name):
-    """Plane outline of one colour of the print."""
+    """Plane outlines of one colour of the print: a list of polygons."""
     half = [*P.FACE_TOP, P.FACE_CHIN]
     sheet = Polygon(half + [(-x, y) for x, y in reversed(half)]).buffer(-SHEET_IN, join_style="mitre")
-    heads = [Point(x, y).buffer(P.BTN_D / 2 + P.GAP / 2) for x, y in P.FACE_SCREWS]
+    heads = unary_union([Point(x, y).buffer(P.BTN_D / 2 + P.GAP / 2, quad_segs=8) for x, y in P.FACE_SCREWS])
     muzzle, eye, ear, tuft, nose = (Polygon(p) for p in (MUZZLE + [(0.0, LOW), (40.0, LOW)], EYE, EAR, TUFT, NOSE))
     line = INK / 2
     if name == "print_fur":
-        brows = [LineString(b).buffer(line) for b in BROWS]
-        out = sheet - _both(unary_union([p.buffer(line, join_style="mitre") for p in (muzzle, eye, ear)] + brows + heads))
+        lines = [p.buffer(line, join_style="mitre") for p in (muzzle, eye, ear)] + [LineString(b).buffer(line, quad_segs=6) for b in BROWS]
+        out = sheet - _both(unary_union([*lines, heads]))
+        keep = [_biggest(out)]
     else:
-        kind, side = name.split("_")[1:]
-        whole = {"muzzle": muzzle - eye.buffer(line) - nose.buffer(line), "ear": ear - tuft.buffer(line), "tuft": tuft, "eye": eye}[kind]
-        out = (whole & sheet).buffer(-line, join_style="mitre") - unary_union(heads)
-        out = out if side == "r" else affinity.scale(out, -1, 1, origin=(0, 0))
-    return max(getattr(out, "geoms", [out]), key=lambda g: g.area).simplify(P.SHAFT_FIT)
+        areas = {"print_cream": (muzzle - eye.buffer(line, quad_segs=6) - nose.buffer(line, quad_segs=6), ear - tuft.buffer(line, quad_segs=6)), "print_white": (tuft, eye)}[name]
+        keep = [_biggest((a & sheet).buffer(-line, join_style="mitre") - heads) for a in areas]
+        keep += [affinity.scale(a, -1, 1, origin=(0, 0)) for a in keep]
+    return [_biggest(k.simplify(P.SHAFT_FIT).buffer(CUT_R, quad_segs=6).buffer(-CUT_R, quad_segs=6)) for k in keep]
+
+
+def _biggest(shape):
+    return max(getattr(shape, "geoms", [shape]), key=lambda g: g.area)

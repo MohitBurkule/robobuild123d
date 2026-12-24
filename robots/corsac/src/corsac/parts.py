@@ -331,12 +331,11 @@ def face(teeth=True):
 
 def face_print(name):
     """One colour of the fox print, lying on the face plate, in the plate's own frame."""
-    o = print_face.outline(name)
     ring = lambda r: slab(list(r.coords)[:-1], 0, print_face.SHEET_T)  # noqa: E731
-    p = ring(o.exterior)
-    for hole in o.interiors:
-        p -= ring(hole)
-    return p
+    out = bd.Part()
+    for o in print_face.outline(name):
+        out += ring(o.exterior) - [ring(hole) for hole in o.interiors]
+    return out
 
 
 def to_face(p):

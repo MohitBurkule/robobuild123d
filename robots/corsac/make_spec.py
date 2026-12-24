@@ -13,7 +13,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from corsac import params as P  # noqa: E402
 from corsac import parts as G  # noqa: E402
-from corsac.print_face import LAYERS  # noqa: E402
+from corsac.print_face import LAYERS, outline  # noqa: E402
 from robot.specgen import connector, revolute, rounded, write_spec  # noqa: E402
 
 BLACK, WHITE, CLEAR, SILVER, BRASS = "#1b1c20", "#f2efe4", "#8fd6a4", "#c9cdd3", "#c9a24b"
@@ -110,7 +110,8 @@ def build(plain):
     on_face = {"at": W(P.face_pt(0, 0)), "rot": [-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm}
     made("face", "armor", face_label, "-z", BLACK, "pc", part="face_plain" if plain else "face", **on_face)
     for name, (color, what) in LAYERS.items():
-        made(name, "other", f"paper fox print on the face, {what}", None, color, "tape", "laser", retained="adhesive", **on_face)
+        made(name, "other", f"paper fox print on the face, {what}", None, color, "tape", "laser", retained="adhesive", **on_face,
+             **({"solids": n, "solids_reason": "separate areas of one printed sheet"} if (n := len(outline(name))) > 1 else {}))
         connect(name, "face", "tape", "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load")
     made("hinge_pin", "pin", "3 mm steel dowel, idler side of the arm hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
          retained="press_fit", at=(0, 0, 0), rot=(0, 0, 0), parent="arm")

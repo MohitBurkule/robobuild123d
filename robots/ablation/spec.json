@@ -522,7 +522,8 @@
     }
    },
    "print_orientation": "-y",
-   "fused_with": "wedge_r"
+   "fused_with": "wedge_r",
+   "volume_mm3": 24.8
   },
   {
    "id": "rim_r",
@@ -539,7 +540,8 @@
     }
    },
    "print_orientation": "-y",
-   "fused_with": "wedge_r"
+   "fused_with": "wedge_r",
+   "volume_mm3": 23.0
   },
   {
    "id": "fork_ro",
@@ -840,7 +842,8 @@
     }
    },
    "print_orientation": "-y",
-   "fused_with": "wedge_l"
+   "fused_with": "wedge_l",
+   "volume_mm3": 24.8
   },
   {
    "id": "rim_l",
@@ -857,7 +860,8 @@
     }
    },
    "print_orientation": "-y",
-   "fused_with": "wedge_l"
+   "fused_with": "wedge_l",
+   "volume_mm3": 23.0
   },
   {
    "id": "fork_lo",

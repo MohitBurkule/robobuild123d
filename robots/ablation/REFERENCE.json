@@ -21,7 +21,14 @@
  "build": {
   "ablation.aws76.webp": {
    "spec": "spec_aws76.json",
-   "why": "later build: wedges about 11 mm wider per side, longer thick outer forks, shorter inner forks, rest foot under the weapon motor plate; arm held higher in the photo"
+   "why": "later build: wedges about 11 mm wider per side, longer thick outer forks, shorter inner forks, rest foot under the weapon motor plate"
+  }
+ },
+ "pose": {
+  "ablation.aws76.webp": {
+   "arm": -16.5,
+   "pinion": 16.5,
+   "cup": 81.0
   }
  }
 }

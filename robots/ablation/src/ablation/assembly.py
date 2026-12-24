@@ -1,7 +1,7 @@
 """Part list, joints, wiring and declarations -> spec.json."""
 
 import json
-from math import cos, pi, sin
+from math import cos, pi, radians, sin
 
 import build123d as b
 
@@ -127,7 +127,8 @@ def parts(name="main"):
                               "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS}, "length_mm": round(pi * P.BELT_ID, 1), "width_mm": P.BELT_CS}))
         ps.append(_printed(f"wedge_{side}", "wedge", "-y", P.BLACK, "Bolt-on wedge block, clamps two forks", sharp=False, sharp_corners_ok=SHARP["wedge"]))
         for piece, label in EYE_PIECES.items():
-            ps.append(_printed(f"{piece}_{side}", "other", "-y", P.WHITE, label, fused_with=f"wedge_{side}"))
+            ps.append(_printed(f"{piece}_{side}", "other", "-y", P.WHITE, label, fused_with=f"wedge_{side}",
+                               volume_mm3=round(front.eye(1, piece).volume, 1)))
         for k in "oi":
             ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser", P.STEEL)), "Fork with barbed ground tip",
                             **({"print_orientation": "+x"} if k == "o" and n.outer_fork[1] == "fdm" else {})))
@@ -203,8 +204,14 @@ POWER, MOTOR, PHASE, SIGNAL = 20, 24, 22, 26   # AWG
 SLACK, ARM_SLACK = 8, 15
 
 
-def wires():
-    on_arm = [[PHASE_X, y, z + up] for (y, z), up in ((P.on_arm(d), up) for d, up in LEAD_ON_ARM)]
+def _with_arm(y, z, deg):
+    """(y, z) of a point on the arm after the arm turned by `deg` about its pivot."""
+    a, dy, dz = radians(deg), y - P.ARM_Y, z - P.ARM_Z
+    return P.ARM_Y + dy * cos(a) - dz * sin(a), P.ARM_Z + dy * sin(a) + dz * cos(a)
+
+
+def wires(n):
+    on_arm = [[PHASE_X, *_with_arm(y, z + up, n.arm_pose)] for (y, z), up in ((P.on_arm(d), up) for d, up in LEAD_ON_ARM)]
     hx, hy = P.LEAD_HOLE
     lead = on_arm + [[hx, hy + dy, z] for dy, z in LEAD_LOOP]
     w = lambda i, a, c, awg, kind, slack=SLACK, **kw: {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": slack, **kw}
@@ -239,7 +246,7 @@ def spec(name="main"):
         "proven_design": {"robot": "Ablation", "source": "AWS 72, 74 and 76 photos (REFERENCE.md)"},
         "reference_copy": {"robot": "Ablation", "source": "AWS wiki photos aws72, aws74, aws76"},
         "weapon_lock": {"type": "removable_pin", "holes": ["head_plate", "disc"], "note": "2 mm steel pin with a red flag, pulled in the arena"},
-        "parts": _tagged(parts(name), name), "fasteners": records(P.BUILDS[name]), "connections": connections(), "wires": wires(),
+        "parts": _tagged(parts(name), name), "fasteners": records(P.BUILDS[name]), "connections": connections(), "wires": wires(P.BUILDS[name]),
         "allow_overlap": ALLOW,
         "gears": [{"a": "pinion", "b": "arm_gear", "teeth_a": P.GEAR_N, "teeth_b": P.GEAR_N, "module": P.GEAR_M}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2},
