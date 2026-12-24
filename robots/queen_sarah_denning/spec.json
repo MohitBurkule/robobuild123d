@@ -7,7 +7,7 @@
  "parts": [
   {
    "id": "tub",
-   "volume_mm3": 51337.3,
+   "volume_mm3": 51399.1,
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
@@ -21,7 +21,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "tub"
    },
@@ -45,7 +45,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "flipper"
    },
@@ -89,7 +89,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "servo_horn"
    },
@@ -114,7 +114,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "hinge_pin"
    },
@@ -138,7 +138,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "scoop"
    },
@@ -161,7 +161,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "battery_bar"
    },
@@ -184,7 +184,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "esc_bar"
    },
@@ -207,7 +207,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "pod_r"
    },
@@ -231,7 +231,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "side_r"
    },
@@ -254,7 +254,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "tyre_r"
    },
@@ -279,7 +279,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "hub_r"
    },
@@ -322,7 +322,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_white_r"
    },
@@ -347,7 +347,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_black_r"
    },
@@ -372,7 +372,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_sclera_r"
    },
@@ -399,7 +399,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_iris_r"
    },
@@ -424,7 +424,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_pupil_r"
    },
@@ -449,7 +449,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_glint_r"
    },
@@ -474,7 +474,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "pod_l"
    },
@@ -498,7 +498,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "side_l"
    },
@@ -521,7 +521,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "tyre_l"
    },
@@ -546,7 +546,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "hub_l"
    },
@@ -589,7 +589,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_white_l"
    },
@@ -614,7 +614,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_black_l"
    },
@@ -639,7 +639,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_sclera_l"
    },
@@ -666,7 +666,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_iris_l"
    },
@@ -691,7 +691,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_pupil_l"
    },
@@ -716,7 +716,7 @@
     0,
     0
    ],
-   "model": "queen.py",
+   "model": "src/build_queen_sarah_denning.py",
    "params": {
     "part": "eye_glint_l"
    },
@@ -881,7 +881,7 @@
    "id": "fs_pod_r_slope",
    "designation": "M2x8",
    "at": [
-    32.1,
+    32.0964,
     12.8,
     14.4436
    ],
@@ -1368,7 +1368,7 @@
    "id": "fs_pod_l_slope",
    "designation": "M2x8",
    "at": [
-    -32.1,
+    -32.0964,
     12.8,
     14.4436
    ],
