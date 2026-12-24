@@ -41,7 +41,7 @@
   },
   {
    "id": "lid",
-   "kind": "armor",
+   "kind": "cover",
    "material": "petg",
    "process": "fdm",
    "color": "#e39a1f",
@@ -504,7 +504,7 @@
    "shape": {
     "type": "cylinder",
     "radius": 1.5,
-    "height": 16.2
+    "height": 14.7
    },
    "rot": [
     0,
@@ -512,7 +512,7 @@
     0
    ],
    "at": [
-    -28.9,
+    -28.15,
     80.1,
     5.8
    ]
@@ -572,7 +572,7 @@
    "at": [
     0,
     -5.25,
-    -8.3
+    -8.25
    ],
    "rot": [
     90,
@@ -827,6 +827,31 @@
    "label": "White upright, printed flat"
   },
   {
+   "id": "washer_r",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#b4b8bb",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    33.6,
+    90.0,
+    14.2
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "M3 washer, 1 mm"
+  },
+  {
    "id": "horn_r",
    "kind": "plate",
    "material": "aluminium",
@@ -1069,6 +1094,31 @@
    ],
    "print_orientation": "+x",
    "label": "White upright, printed flat"
+  },
+  {
+   "id": "washer_l",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#b4b8bb",
+   "shape": {
+    "type": "model",
+    "file": "vector.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    -34.6,
+    90.0,
+    14.2
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "M3 washer, 1 mm"
   },
   {
    "id": "horn_l",
@@ -1461,7 +1511,7 @@
    "designation": "M2x8",
    "at": [
     29.7,
-    70.0,
+    67.0,
     -14.8
    ],
    "dir": [
@@ -1501,7 +1551,7 @@
    "designation": "M2x8",
    "at": [
     29.7,
-    80.0,
+    78.0,
     -14.8
    ],
    "dir": [
@@ -1747,9 +1797,9 @@
   },
   {
    "id": "fs_axle_r",
-   "designation": "M3x6",
+   "designation": "M3x8",
    "at": [
-    33.6,
+    34.6,
     90.0,
     14.2
    ],
@@ -1759,6 +1809,7 @@
     0
    ],
    "through": [
+    "washer_r",
     "horn_r"
    ],
    "threads_into": "axle",
@@ -1767,7 +1818,7 @@
    "removable": true,
    "hole": {
     "d": 3.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1777,9 +1828,9 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 3.0,
     "tap_d": 2.5,
-    "thread_depth": 4.5
+    "thread_depth": 5.5
    },
    "reason": "clamps the horn on the end of the fixed axle, seen in the photo as a socket head in a ring"
   },
@@ -1828,7 +1879,7 @@
    "designation": "M2x8",
    "at": [
     -29.7,
-    70.0,
+    67.0,
     -14.8
    ],
    "dir": [
@@ -1868,7 +1919,7 @@
    "designation": "M2x8",
    "at": [
     -29.7,
-    80.0,
+    78.0,
     -14.8
    ],
    "dir": [
@@ -2114,9 +2165,9 @@
   },
   {
    "id": "fs_axle_l",
-   "designation": "M3x6",
+   "designation": "M3x8",
    "at": [
-    -33.6,
+    -34.6,
     90.0,
     14.2
    ],
@@ -2126,6 +2177,7 @@
     0
    ],
    "through": [
+    "washer_l",
     "horn_l"
    ],
    "threads_into": "axle",
@@ -2134,7 +2186,7 @@
    "removable": true,
    "hole": {
     "d": 3.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -2144,9 +2196,9 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 3.0,
     "tap_d": 2.5,
-    "thread_depth": 4.5
+    "thread_depth": 5.5
    },
    "reason": "clamps the horn on the end of the fixed axle, seen in the photo as a socket head in a ring"
   },
@@ -2896,7 +2948,7 @@
    "at": [
     -7.5,
     -7.5,
-    -8.3
+    -8.25
    ],
    "dir": [
     0,
@@ -2934,7 +2986,7 @@
    "at": [
     7.5,
     -7.5,
-    -8.3
+    -8.25
    ],
    "dir": [
     0,

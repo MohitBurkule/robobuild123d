@@ -44,7 +44,7 @@ def parts():
     out = [
         made("tub", "structure", "tub", "abs", "fdm", WHITE, print_orientation="+z",
              label="White tub: drive and electronics bay, open weapon motor bay"),
-        made("lid", "armor", "lid", "petg", "fdm", AMBER, print_orientation="-z", label="Amber lid on four M2 screws"),
+        made("lid", "cover", "lid", "petg", "fdm", AMBER, print_orientation="-z", label="Amber lid on four M2 screws"),
         child("lid", "lid_panel", "other", "panel", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid", label="Black panel, two-colour print"),
         *[child("lid", f"name_{i}", "other", f"letter_{i}", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid",
                 label=f"Letter {c} of the name, two-colour print") for i, c in enumerate(V.NAME)],
@@ -83,6 +83,8 @@ def parts():
         out += [
             made(f"skin_{k}", "armor", f"skin_{k}", "petg", "fdm", AMBER, print_orientation="+z", label="Amber side skin with floor fork and wheel guard"),
             made(f"upright_{k}", "structure", f"upright_{k}", "nylon", "fdm", WHITE, print_orientation="+x", label="White upright, printed flat"),
+            made(f"washer_{k}", "other", "washer", "steel", "laser", STEEL, pos=(V.W_OUT + V.HORN_T if s > 0 else -V.W_OUT - V.HORN_T - V.WASHER_T, V.AY, V.AZ),
+                 label="M3 washer, 1 mm"),
             made(f"horn_{k}", "plate", "horn", "aluminium", "laser", ALU, pos=(s * V.W_OUT if s > 0 else -V.W_OUT - V.HORN_T, 0, 0), label="Horn, holds the axle end"),
             made(f"bearing_{k}", "bearing", "bearing", "steel", "cots", STEEL, pos=(s * (V.ROT_END + V.BEAR["flange_t"]), V.AY, V.AZ), rot=turn,
                  designation=V.BEAR["code"], stock="MF85ZZ 5 x 8 x 2.5, 9.2 flange"),
@@ -97,7 +99,7 @@ def parts():
     return out
 
 
-PIN_X = (-37.0, V.PIN_IN - 0.3)
+PIN_X = (-35.5, V.PIN_IN - 0.3)
 RX = (0.0, 17.6, V.ZL - 1.3)          # taped under the lid, over the pack
 PHASE_VIA = (V.BAY_X0 - V.BAY_WALL - 2.0, V.UP_Y0 + 2.2, V.MZ)     # just left of the lead hole in the bay wall
 WESC = (-9.0, 42.2, V.ZF + 2.05)      # lengthwise, battery leads to the rear
@@ -128,7 +130,7 @@ def fasteners():
         for i, (y, z) in enumerate(V.UP_SCREWS):
             f.append(screw(f"fs_up_{k}{i}", "plate", (s * V.W_OUT, y, z), (-s, 0, 0), [f"upright_{k}"], "tub",
                            "upright plate on the tub's corner blocks, flush head under the skin", access_before=[f"skin_{k}"]))
-        f.append(screw(f"fs_axle_{k}", "axle", (s * (V.W_OUT + V.HORN_T), V.AY, V.AZ), (-s, 0, 0), [f"horn_{k}"], "axle",
+        f.append(screw(f"fs_axle_{k}", "axle", (s * (V.W_OUT + V.HORN_T + V.WASHER_T), V.AY, V.AZ), (-s, 0, 0), [f"washer_{k}", f"horn_{k}"], "axle",
                        "clamps the horn on the end of the fixed axle, seen in the photo as a socket head in a ring"))
     for i, a in enumerate(V.BASE_ANG):
         y, z = V.polar(V.BASE_PCD / 2, a)

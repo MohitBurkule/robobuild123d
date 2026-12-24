@@ -60,7 +60,7 @@ TEETH = 3                        # in each of the two rows
 LOBE_W, LEDGE_W, LEDGE_DROP, LOBE_FIL = 14.4, 2.0, 1.5, 4.0
 HUB_R = 11.2
 JOINT_X = 17.4                   # drum to pulley face
-SHAFT_R, AXLE_CORE = 2.5, 27.2   # fixed axle, half length of its solid middle, which runs through both bearings
+SHAFT_R, AXLE_CORE = 2.5, 26.45   # fixed axle, half length of its solid middle, which runs through both bearings
 BEAR = dict(code="MF85ZZ", ri=2.5, ro=4.0, w=2.5, flange_r=4.6, flange_t=0.6)
 SHIM_T, SHIM_R = 0.5, 3.0
 ROT_END = UP_IN - SHIM_T - BEAR["flange_t"]      # end faces of drum and pulley
@@ -82,11 +82,12 @@ JOIN_R, JOIN_ANG = 8.8, (80.0, 200.0, 320.0)     # drum to pulley screws, world 
 SPIG_R, SPIG_L, SPIG_RUN = 5.4, 1.5, 1.6         # cone that centres the pulley in the drum
 PIN_R, PIN_AT = 1.5, (-9.9, -8.4)               # lock pin, (y, z) from the axle: left upright into the rear lobe
 PIN_IN, PIN_TIP = -20.5, 1.9      # end of its hole, and the cone it ends in
-CORE_R, CORE_X, CORE_RUN = 9.0, (-18.0, 6.0), 5.5             # hollow core of the drum
+CORE_R, CORE_X, CORE_RUN = 9.5, (-18.0, 6.0), 6.1             # hollow core of the drum
 
 # horns
 CSK_DEEPER = 0.2                # the M3 head is 1.7 mm high, a little more than the plain cone
 HORN_T = 2.0
+WASHER_T, WASHER_R = 1.0, 3.2     # under the axle screws, the ring in the photo
 HORN = ((77.6, 57.2), (81.9, 51.7), (97.4, 37.0), (98.0, 32.5), (96.0, 25.4), (93.4, 22.4), (83.4, 20.8), (82.0, 22.8), (83.0, 28.5),
         (84.6, 34.0), (75.1, 55.0))
 HORN_SLOT = ((82.4, 46.6), (87.1, 36.6), (91.6, 38.1))
@@ -99,6 +100,7 @@ UPRIGHT = ((UP_Y0, ZB), UP_BOTTOM, UP_NOSE, (102.8, 43.2), (Y_FRONT + 0.4, ZT), 
 UP_R_TOP, UP_R_NOSE = 5.0, 2.0
 SKIN_Y0, SKIN_TOP = 16.4, 25.4
 SKIN_KNEE, SKIN_NOSE, TIP_Y, TIP_T = 63.4, (93.2, 10.9), 107.0, 0.9
+TONGUE_END = 3.0
 TONGUE_IN, FORK_IN = 26.7, 27.95  # inner face of the tongue under the tub, and of the fork beside the drum
 GUARD_X, GUARD_R, GUARD_FRONT = 37.9, WHEEL_R + 1.5, 36.0
 GUARD_Y0, GUARD_Y1 = 10.5, 20.4          # lowest rear end, end of the full width
@@ -138,10 +140,10 @@ LID_RIB_X, LID_RIB_Y, PACK_RIB_X, PACK_RIB_L = (14.0, 28.0), 1.0, (17.2, 18.5), 
 PANEL = ((-4.4, 10.8), (27.4, 36.2))
 
 # rear switch
-SW_Z, SW_BODY, SW_PITCH = 7.3, (11.6, 6.2), 15.0          # under the gearmotors
-SW_BOSS_R, SW_BOSS_L = 2.2, 5.6
+SW_Z, SW_BODY, SW_PITCH = 7.35, (11.0, 6.2), 15.0          # under the gearmotors
+SW_BOSS_R, SW_BOSS_L = 2.15, 5.6
 
-SKIN_SCREWS = (24.0, 70.0, 80.0)          # y, from below through the tongue
+SKIN_SCREWS = (24.0, 67.0, 78.0)          # y, from below through the tongue
 SKIN_SCREW_X = 29.7
 SKIN_BOSS_R, SKIN_BOSS_H = 2.8, 6.0
 
@@ -159,7 +161,7 @@ SCREWS = {
     "lid": dict(fastener="M2x8", head="button", into="tapped", grip=LID_T),
     "skin": dict(fastener="M2x8", head="csk", into="tapped", grip=TONGUE_T),
     "horn": dict(fastener="M2x5", head="button", into="insert", grip=HORN_T),
-    "axle": dict(fastener="M3x6", head="button", into="tapped", grip=HORN_T),
+    "axle": dict(fastener="M3x8", head="button", into="tapped", grip=HORN_T + WASHER_T),
     "base": dict(fastener="M2x4", head="button", into="tapped", grip=BAY_WALL),
     "bell": dict(fastener="M2x6", head="button", into="tapped", grip=SPUL_WEB),
     "join": dict(fastener="M2x8", head="button", into="tapped", grip=BPUL_WEB),
@@ -301,9 +303,9 @@ def lid_posts():
 def lid_seat():
     """Room for the lid in the rim. Round each post the rim is cut wider, so its corner can be rounded clear of the lid."""
     s = Pos(0, 0, ZL) * extrude(lid_outline(0), 2 * LID_T, dir=(0, 0, 1))
-    r, (xf, yf) = EAR_R + ROUND + SNUG, LID_LF
-    wide = [(-LID_REAR[0] - r, -LID_REAR[0] + r, -FAR, Y_REAR + WALL + EAT), (LID_REAR[0] - r, LID_REAR[0] + r, -FAR, Y_REAR + WALL + EAT),
-            (W_IN - EAT, FAR, LID_RF[1] - r, LID_RF[1] + r), (xf - r, xf + r, yf, FAR), (-FAR, -UP_IN + WALL + EAT, UP_Y0 - WALL - r, UP_Y0 + 2 * WALL)]
+    r, (xf, yf), inn = EAR_R + 2 * ROUND + SNUG, LID_LF, 2 * ROUND
+    wide = [(-LID_REAR[0] - r, -LID_REAR[0] + r, -FAR, Y_REAR + WALL + inn), (LID_REAR[0] - r, LID_REAR[0] + r, -FAR, Y_REAR + WALL + inn),
+            (W_IN - inn, FAR, LID_RF[1] - r, FAR), (xf - r, xf + r, yf - r, 2 * FAR), (-FAR, -UP_IN + WALL + inn, UP_Y0 - WALL - r, UP_Y0 + 2 * WALL)]
     for x0, x1, y0, y1 in wide:
         b = bx(x0, x1, y0, y1, ZL, ZT + 2 * ROUND)
         s += fillet(b.edges().group_by(Axis.Z)[0], ROUND)
@@ -314,7 +316,7 @@ def plate_blocks():
     """Corner blocks the upright plates are screwed to, and their pilot holes (right side)."""
     y, _ = UP_SCREWS[0]
     back = bx(UP_IN - UP_BLOCK_L, UP_IN, UP_Y0 - WALL, y + UP_BLOCK_E, ZF - EAT, ZL)
-    back -= cx(R_SMALL + BELT_CS / 2 + BELT_ROOM, 0, SPUL_X1 + BELT_ROOM, MY, MZ)
+    back -= cx(R_SMALL + BELT_CS / 2 + BELT_ROOM, 0, FAR, MY, MZ)
     y, z = UP_SCREWS[2]
     lip = bx(UP_IN - UP_BLOCK_L, UP_IN, y - UP_LIP_W, y + UP_LIP_W, ZF - EAT, z + UP_BLOCK_E)
     return back + lip, union(cx(M2_TAP, W_OUT - screw_len("plate") - EAT, W_OUT, y, z) for y, z in UP_SCREWS)
@@ -358,8 +360,11 @@ def tub():
     s = fillet(low, ROUND)                                                                      # room for the rounded seam of the skins
     s -= lid_seat()
     s += both(cradle()) + pack_stops()
-    hole = fillet(Rectangle(*SW_BODY).vertices(), ROUND)
-    s -= switch_pilots + Plane((0, Y_REAR - 1, SW_Z), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * extrude(hole, SW_BOSS_L + 2, dir=(0, 0, 1))
+    hole = Rectangle(*SW_BODY)                                   # square body: the corners are rounded outwards
+    for v in Rectangle(*SW_BODY).vertices():
+        hole += Pos(*(c - math.copysign(FIL / math.sqrt(2), c) for c in (v.X, v.Y))) * Circle(FIL)
+    hole &= Pos(0, FAR + ZF - SW_Z) * Rectangle(FAR, 2 * FAR)     # not into the floor
+    s -= switch_pilots + Plane((0, Y_REAR + SW_BOSS_L + 2 * ROUND, SW_Z), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * extrude(hole, SW_BOSS_L + 2 * ROUND + 1, dir=(0, 0, 1))
     s -= union(cz(M2_TAP, x, y, ZL - pilot, ZL + 1) for x, y in pts)
     r = N10_BOSS_R + CLEAR                                                                      # gearmotor boss slots, open to the top
     s -= both(cx(r, W_IN - 1, W_OUT + 1, 0, WHEEL_R) + bx(W_IN - 1, W_OUT + 1, -r, r, WHEEL_R, ZT + 1))
@@ -409,19 +414,27 @@ def guard():
     return s, wheel + bx(W_OUT - 1, FAR, 0, y, z, FAR), flare(GUARD_T, SKIN_Y0 + 2 * GUARD_T, SKIN_TOP - GUARD_T) & bx(0, FAR, 0, GUARD_HOLLOW, ZB, FAR)
 
 
+def tongue():
+    """Plate under tub and upright for the three skin screws; it steps back at an angle before the drum's teeth."""
+    y1, x1 = SKIN_SCREWS[-1] + TONGUE_END, FORK_IN
+    return pxy([(TONGUE_IN, FORK_Y0), (W_OUT, FORK_Y0), (W_OUT, y1 + WALL), (x1, y1 + WALL), (TONGUE_IN, y1)], ZA, ZB)
+
+
 def skin_r(post=True):
     slope = [(SKIN_KNEE, SKIN_TOP), SKIN_NOSE, (TIP_Y, ZA + TIP_T), (TIP_Y, ZA)]
     side = near(Polygon((SKIN_Y0, ZA), (SKIN_Y0, SKIN_TOP), *slope, align=None), (SKIN_KNEE, SKIN_TOP), KNEE_R)
     fork = [(FORK_Y0, ZA), (FORK_Y0, ZB), UP_BOTTOM, (UP_BOTTOM[0] + SKIN_NOSE[1] - ZB, SKIN_NOSE[1]), *slope[1:]]
     full, wheel, hollow = guard()
-    s = pyz(side, W_OUT, SKIN_X) + pyz(fork, FORK_IN, SKIN_X) + bx(TONGUE_IN, W_OUT, FORK_Y0, UP_BOTTOM[0], ZA, ZB) + full - wheel - hollow
+    s = pyz(side, W_OUT, SKIN_X) + pyz(fork, FORK_IN, SKIN_X) + tongue() + full - wheel - hollow
     s = corners.soften(one(s), ROUND, where=lambda e: abs(e.center().X - W_OUT) < SNUG)
     rec = record("skin")
     for y in SKIN_SCREWS:
         s -= cz(M2_CLR, SKIN_SCREW_X, y, ZA - 1, ZB + 1)
         s -= Pos(SKIN_SCREW_X, y, ZA + rec["csk_depth"] / 2) * Cone(rec["csk_d"] / 2, M2_CLR, rec["csk_depth"])
     if post:                                     # the lid post and its rounded root stand through the skin
-        s -= cz(EAR_R + ROUND + SNUG, *LID_RF, ZL - POST_H - EAR_R - 1, FAR)
+        r = EAR_R + ROUND + SNUG
+        hole = cz(r, *LID_RF, ZL - POST_H - EAR_R, FAR)
+        s -= fillet(hole.edges().group_by(Axis.Z)[0], r / 2)
     return s
 
 
@@ -486,6 +499,10 @@ LETTERS = [partial(letter, i) for i in range(len(NAME))]
 
 
 # ---------------------------------------------------------------- horns
+def washer():
+    return cx(WASHER_R, 0, WASHER_T) - cx(M3_CLR, -1, WASHER_T + 1)
+
+
 def horn():
     """Aluminium plate, outline and slot traced from the photo. x = 0 at the inner face."""
     s = Polygon(*HORN, align=None)
@@ -606,7 +623,7 @@ def tyre():
     return Rot(0, 90, 0) * extrude(c, WHEEL_W / 2, both=True)
 
 
-PARTS = {f.__name__: f for f in (tub, upright_r, upright_l, skin_r, skin_l, lid, panel, horn, drum, tooth, pulley, motor_pulley, belt, shaft, bearing, shim, hub, tyre)}
+PARTS = {f.__name__: f for f in (tub, upright_r, upright_l, skin_r, skin_l, lid, panel, horn, washer, drum, tooth, pulley, motor_pulley, belt, shaft, bearing, shim, hub, tyre)}
 PARTS.update({f"letter_{i}": f for i, f in enumerate(LETTERS)})
 
 

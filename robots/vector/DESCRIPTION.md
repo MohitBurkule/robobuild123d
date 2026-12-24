@@ -1,5 +1,8 @@
 # Vector: full rebuild description from the reference photo
 
+> **Corrected 2026-12-24:** this early description swaps left and right (the photo is taken from the front **right**, the belt is on the right
+> end) and its sizes are guesses. The measured sizes are in `MEASURED.md`.
+
 Source photo (only one):
 - `robots/vector/reference/vector.aws71.webp` (1200 × 846 px in the PNG conversion, cut out onto white, with a mask). AWS 71. Seen from the **front-left three-quarter, about 35–40° down**. The robot's **front** (the weapon between two forks) is at the **lower right**, the **rear** (two wheels) at the **upper left**. Visible: the **amber/gold translucent printed chassis**, the **white printed fork plates and front-bay liner**, the **black single-row "beater" rotor** with **three square hammered-steel teeth**, the **belt pulley and black belt** on the rotor's left end, the **two aluminium "horn" plates** standing up from the fork plates, the **flat top lid** with the raised black name **"VECTOR"** and a **black textured inlay**, silver button screws, the **left rear wheel** (black ribbed tyre, gold spoked hub) and the top of the right rear wheel, an **amber ribbed cylinder** ahead of the left wheel, and inside the open front bay **copper windings of the weapon motor**, a **red wire** and the belt.
 
