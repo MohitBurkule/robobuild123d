@@ -93,7 +93,7 @@ ROD_X = BACK_IN - 0.4
 ROD_PRESS, ROD_PASS = 0.05, 0.15
 YOKE_X0, YOKE_X1, YOKE_Y1, YOKE_Z = 5.4, 6.8, 10.4, 19.6
 YOKE_WEB_Z = 12.0
-TAB_X, TAB_T, TAB_Z = 3.0, 2.4, 30.0
+TAB_X, TAB_T, TAB_Z = 3.0, 2.4, 31.5
 TAB_LEAN = 2.6                    # the tab's tip curls forward
 POST_Y0 = MOTOR_HY + FIT + 0.35
 
