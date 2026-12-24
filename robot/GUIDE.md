@@ -661,7 +661,8 @@ without editing it. The generator's `spec()` may return `(spec, hole_fixes)`; mi
 Examples: immovable_object (box), elevron_red (wheel wells, servo), do_you_dream_of_being_an_ambul (sunk lid), smashie_tip and
 time_for_crab (stepped plan, `Stop` behind the motors instead of a lid clamp), i_saw_that (packs under cable ties: `Strap`;
 screw blocks that hang from the rim: `Bracket`), speed_demon (sloped nose: `Shell(side=Side(...))`; motors bolted to the wall:
-`MotorFace`). `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
+`MotorFace`), burning_tiger (sunk lid with a round seat: `Lid(seat_r=, relief=)`), brisk (wheel trays as `block=`; motors
+that slide in from the middle behind a whole wall: `MotorSeat(slot=False)`). `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
 inside the body) keeps its own code.
 

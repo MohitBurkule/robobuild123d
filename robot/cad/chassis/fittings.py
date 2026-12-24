@@ -211,7 +211,8 @@ class ServoSeat(Bay):
 
 @dataclass(frozen=True)
 class Placed:
-    """Right-hand gearmotor across the robot, its shaft towards the side wall."""
+    """Right-hand gearmotor across the robot, its shaft towards the side wall. `short` is what the robot lacks in width to put
+    it in, if it has to slide in from the middle."""
 
     name: str
     motor: Gearmotor
@@ -241,7 +242,7 @@ class Placed:
 
 @dataclass(frozen=True)
 class MotorSeat(Placed):
-    """Saddles up to the motor's axis, and a slot in the side wall, so motor and shaft drop in."""
+    """Saddles up to the motor's axis, and a slot in the side wall, so motor and shaft drop in; or a hole (`slot`)."""
 
     ribs: tuple             # (x0, x1) of each saddle
     cheek: float
@@ -253,6 +254,12 @@ class MotorSeat(Placed):
     under: float | None = None      # clearance underneath; default `slip`
     way: float | None = None        # room round the motor on its way out; default `gap` and `slip`. 0 for a tub whose
                                     # inside corners are rounded into that clearance
+    slot: bool = True               # False: a hole for the shaft in a whole wall; the motor slides in from the middle
+
+    @property
+    def short(self) -> float:
+        """Without a slot: how much further apart the two motors have to be for the shaft of one to come out of its hole."""
+        return 0.0 if self.slot else self.motor.tip - self.motor.face + self.slip - 2 * self.room.lo[0]
 
     @property
     def slot_half(self) -> float:
@@ -272,13 +279,15 @@ class MotorSeat(Placed):
         """The way out for the motor and, through the wall, for its shaft."""
         m, h = self.motor, self.slot_half
         gap, slip, under = (self.gap, self.slip, self._under) if self.way is None else (self.way,) * 3
-        (x0, y0, z0), (x1, y1, _) = self.body.lo, self.body.hi
+        (x0, y0, z0), (x1, y1, z1) = self.body.lo, self.body.hi
         inner, outer = x1 - self.slip, outside + OPEN
+        top = top if self.slot else z1 + slip
         out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - under, top)]
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
             tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
-        return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
+        out.append(rod_x(h, inner, outer, self.y, self.z))
+        return [*out, box(inner, outer, self.y - h, self.y + h, self.z, top)] if self.slot else out
 
 
 @dataclass(frozen=True)

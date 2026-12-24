@@ -1,6 +1,9 @@
 """One-piece printed tub: centre bay, two wheel trays, servo posts, motor cradles, switch collar."""
 import build123d as bd
 
+from robot.shapes import pair
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Rails, ServoSeat, Shell
+
 from . import params as P
 from .screws import drill
 from .shapes import both, front, on_plate, one, plan, rod_x, side, soften, span
@@ -12,9 +15,28 @@ RISE = 1.5                               # the tray's side wall climbs to the st
 MITRE = 0.414                            # tan(22.5): inner bend of a 45 degree wall
 SINK = 0.3                               # how far a block runs into the wall it stands on
 LIE_GAP, LIE_END = 0.6, 0.8              # running gap round plate and bracket
-POST_DROP = (3.4, 2.2)                   # rear and front servo post below the rim
+POST_DROP = 3.4                          # servo posts below the rim
 LINK_GAP = 1.6
 SHAFT_GAP = 0.35
+
+
+def _chassis():
+    """The centre bay between the trays: motors, servo and receiver; the battery lies above the left motor in its own tray."""
+    grip = P.MOT.height / 2
+    motor = MotorSeat("motor", P.MOT, P.motor_x(), P.REAR_Y, P.AXLE_Z, ((P.CRADLE_X, P.BAY_X + SINK),), P.WALL, P.MOTOR_SIDE, P.MOTOR_FRONT,
+                      slot_gap=SHAFT_GAP, grip=grip + P.CRADLE_UP, under=P.AXLE_Z - grip - P.FLOOR, way=0.0, slot=False)
+    half = P.SERVO_WID / 2
+    servo = ServoSeat("servo", P.LIFT_SERVO, (P.SERVO_X, P.SERVO_Y, P.C[1]), (P.WALL, P.WALL), TOP - POST_DROP - P.C[1] + half, P.FIT, P.FIT, P.WALL)
+    board = P.BOARD.at(*P.ESC_AT[:2], P.FLOOR + P.ESC_PAD)
+    x, y, z = P.BATTERY_AT
+    pack = P.PACK.at(x, y, z - P.BATTERY_SIZE[2] / 2)
+    return Chassis(Shell(Plan.rect(P.BODY_X, P.REAR, P.FRONT), P.WALL, P.GROUND, P.FLOOR, TOP, corner_r=0, notch_r=0),
+                   Lid(Plan.rect(P.LID_X, *P.LID_Y), TOP + P.FIT, P.LID_TOP), (motor,),
+                   bays=(servo, Rails("receiver", board, P.ESC_RAIL_T, P.ESC_RAIL_H, P.ROOM, lap=P.ESC_LAP)),
+                   loose=(("battery", pack), *P.PACK.leads("battery", pack)))
+
+
+CHASSIS = _chassis()
 
 
 def outside():
@@ -48,27 +70,20 @@ def pocket():
     return room - span(P.RIB_X, x1 + 1, P.RIB_Y - P.WALL / 2, P.RIB_Y + P.WALL / 2, P.GROUND, P.RIB_Z)
 
 
-def servo_posts():
-    """Two slotted posts the servo's ears drop into from above, and the cutters for the ears and the link bar."""
-    ear0, ear1 = P.EAR_X - P.EAR_T / 2 - P.FIT, P.EAR_X + P.EAR_T / 2 + P.FIT
-    case, ears = P.SERVO_L / 2 + P.SLIDE, P.SERVO_EARS / 2 + P.SLIDE
-    x0, x1, z0 = ear0 - P.WALL, ear1 + P.WALL, P.FLOOR - SINK
-    y1, end = P.SERVO_Y + case, P.SERVO_Y + ears + P.WALL
+def servo_foot():
+    """Foot of the rear servo post, runs into the motor cradle."""
+    x0 = P.EAR_X - P.EAR_T / 2 - P.FIT - P.WALL
+    y0 = P.SERVO_Y - P.SERVO_L / 2 - P.SLIDE - P.WALL
+    return span(x0, P.CRADLE_X + 1, y0, P.REAR_Y - P.MOTOR_HALF_Y - P.MOTOR_SIDE, P.FLOOR - SINK, P.AXLE_Z + P.CRADLE_UP)
+
+
+def link_gap():
+    """The front servo post is low where the link bar passes over it."""
+    y1 = P.SERVO_Y + P.SERVO_L / 2 + P.FIT
     fall = (P.A[1] - P.B[1]) / (P.B[0] - P.A[0])
-    low = P.A[1] - (end - P.A[0]) * fall - P.LINK_R - LINK_GAP                       # under the link bar
-    posts = span(x0, x1, Y0 - SINK, P.SERVO_Y - case, z0, TOP - POST_DROP[0]) + span(x0, x1, y1, end, z0, TOP - POST_DROP[1])
-    posts += span(x0, P.CRADLE_X + 1, P.SERVO_Y - case - P.WALL, P.REAR_Y - P.MOTOR_HALF_Y - P.MOTOR_SIDE, z0, P.AXLE_Z + P.CRADLE_UP)       # foot, runs into the cradle
-    slot = span(ear0, ear1, P.SERVO_Y - ears, P.SERVO_Y + ears, P.C[1] - P.SERVO_WID / 2 - P.FIT, BIG)
-    return posts, slot + span(0, ear0, y1 - 1, BIG, low, BIG)
-
-
-def cradles():
-    """Low ribs fore and aft of each motor, clear along X so the shaft can be slid out through the wall."""
-    ribs = []
-    for s in (-1, 1):
-        y = P.REAR_Y + s * (P.MOTOR_HALF_Y + P.MOTOR_SIDE + P.WALL / 2)
-        ribs.append(span(P.CRADLE_X, P.BAY_X + SINK, y - P.WALL / 2, y + P.WALL / 2, P.GROUND, P.AXLE_Z + P.CRADLE_UP))
-    return ribs[0] + ribs[1]
+    end = P.LIFT_SERVO.ears[1].hi[1] + P.SERVO_Y + P.FIT + P.WALL
+    low = P.A[1] - (end - P.A[0]) * fall - P.LINK_R - LINK_GAP
+    return span(0, P.EAR_X - P.EAR_T / 2 - P.FIT, y1 - 1, BIG, low, BIG)
 
 
 def lid_boss():
@@ -76,13 +91,6 @@ def lid_boss():
     x, y = P.LID_SCREW
     x0, x1, z0, z1 = x - P.BOSS_IN, P.BAY_X + SINK, P.BOSS_Z, TOP
     return front([(x1, z0), (P.BAY_X, z0), (x0, z0 + P.BAY_X - x0), (x0, z1), (x1, z1)], y - P.BOSS_HALF, y + P.BOSS_HALF)
-
-
-def esc_rails():
-    x, y, _ = P.ESC_AT
-    hx, hy, t = P.ESC_SIZE[0] / 2 + P.ROOM, P.ESC_SIZE[1] / 2 + P.ROOM, P.ESC_RAIL_T
-    ring = span(x - hx - t, x + hx + t, y - hy - t, y + hy + t, P.GROUND, P.FLOOR + P.ESC_RAIL_H) - span(x - hx, x + hx, y - hy, y + hy, 0, BIG)
-    return ring - span(-BIG, BIG, y - hy + P.ESC_OPEN, y + hy - P.ESC_OPEN, P.FLOOR, BIG)         # solder ends stay open for the leads
 
 
 def lift_room():
@@ -97,10 +105,9 @@ def lift_room():
 
 
 def holes():
-    """Motor shafts, axle pins and the open hole between the wheels, both sides."""
+    """Axle pins and the open hole between the wheels, both sides."""
     y, z, r = P.BIG_HOLE
-    half = rod_x(P.SHAFT_R + SHAFT_GAP, P.BAY_X - 1, P.BODY_X + 1, P.REAR_Y, P.AXLE_Z)
-    half += rod_x(P.PIN_R - P.PRESS / 2, P.BAY_X - 1, P.OUT_X + 1, P.FRONT_Y, P.AXLE_Z)
+    half = rod_x(P.PIN_R - P.PRESS / 2, P.BAY_X - 1, P.OUT_X + 1, P.FRONT_Y, P.AXLE_Z)
     return both(half + rod_x(r, P.TRAY_IN - P.WALL_OUT, P.OUT_X + 1, y, z))
 
 
@@ -127,11 +134,9 @@ def snug(p):
 
 
 def tub():
-    half = outside() - tray_top() - pocket()
-    half -= span(-1, P.BAY_X, *P.BAY_Y, P.FLOOR, BIG)
-    posts, slots = servo_posts()
-    body = both(half + cradles() + lid_boss()) + posts + esc_rails() - lift_room() - slots
-    body = soften(body, snug) - holes() - scoop()
+    block = both(outside() - tray_top() - pocket())
+    body = CHASSIS.tub([*pair(lid_boss()), servo_foot()], [lift_room(), link_gap(), holes()], block)
+    body = soften(body, snug) - scoop()
     x, _, z = P.SWITCH_AT
     w, h = (v / 2 for v in P.SWITCH_SIZE)
     return one(drill(body - span(x - w, x + w, P.REAR - 1, Y0 + 1, z - h, z + h), "tub"))

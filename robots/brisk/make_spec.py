@@ -36,7 +36,7 @@ def lift_parts():
         made("arm", "other", "nylon", LIME, "servo arm: lower link of the four-bar", up="+x", joint=hinge(P.C, 0, servo_turn), rotates_with="arm", actuated_by="servo"),
         made("link", "other", "nylon", LIME, "upper link of the four-bar, from the lid clevis to the bracket", up="+x", joint=hinge(P.A, 0, P.link_turn()),
              rotates_with="link"),
-        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": rounded((P.SERVO_X, P.SERVO_Y, P.C[1])), "rot": [90, 0, -90], "retained": "clamp", "exposed": True,
+        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": rounded((P.SERVO_X, P.SERVO_Y, P.C[1])), "rot": list(P.LIFT_SERVO.rot), "retained": "clamp", "exposed": True,
          "exposed_reason": "the photo shows the blue servo through the open slot round the lime link; the plate and the lid leave it open",
          "retained_reason": "both ears sit in slotted posts, two ribs under the lid hold the case down"},
     ]
@@ -63,7 +63,7 @@ def pivots():
 def drive_parts():
     out = []
     for n, s in SIDES:
-        out.append({"id": f"motor_{n}", "kind": "motor", "catalog": P.MOTOR, "at": rounded((s * P.motor_x(), P.REAR_Y, P.AXLE_Z)), "rot": [90, 0, 0 if s > 0 else 180],
+        out.append({"id": f"motor_{n}", "kind": "motor", "catalog": P.MOTOR, "at": rounded((s * P.motor_x(), P.REAR_Y, P.AXLE_Z)), "rot": [P.MOT.roll, 0, 0 if s > 0 else 180],
                     "retained": "pocket", "retained_reason": "cradle ribs, bay wall, fin between the motors, and the servo or battery shelf on top"})
         for end, y, up in (("rear", P.REAR_Y, "-x"), ("front", P.FRONT_Y, "-x")):
             hid = f"hub_{end}_{n}"
@@ -80,7 +80,7 @@ def drive_parts():
 
 def electronics():
     return [
-        {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": rounded(P.BATTERY_AT), "rot": [0, 0, -90], "retained": "pocket",
+        {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": rounded(P.BATTERY_AT), "rot": list(P.PACK.spec_rot), "retained": "pocket",
          "retained_reason": "lipped shelf below, two ribs under the lid above"},
         {"id": "rx_esc", "kind": "esc", "catalog": P.ESC, "at": rounded(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
          "retained_reason": "foam pad under the 3.5 g board inside a printed rail frame"},
@@ -158,7 +158,7 @@ def wires():
 
 def teardown():
     """Order of taking it apart after the screws: lid, battery, the whole lift, tray, motors inwards and up."""
-    out_x = P.motor_x() + P.SHAFT_END - (P.LID_SCREW[0] - P.BOSS_IN) + P.ROOM       # shaft end clear of the lid screw boss
+    out_x = P.motor_x() + P.MOT.tip - (P.LID_SCREW[0] - P.BOSS_IN) + P.ROOM       # shaft end clear of the lid screw boss
     moves = [{"parts": ["servo", "arm", "flipper", "link"], "dir": [0, 0, 1]}]
     moves += [{"parts": [f"motor_{n}"], "path": [[-s * out_x, 0, 0], [0, 0, 1]]} for n, s in SIDES]
     return moves
