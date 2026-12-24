@@ -23,6 +23,7 @@ FORK = "fork" in sys.argv[1:]
 OUT = os.path.join(HERE, "spec_fork.json" if FORK else "spec.json")
 BLACK, WHITE, CORAL, SILVER = "#1d2023", "#f1f0ec", "#ee7f5f", "#c9cdd3"
 ORANGE, PALE_ORANGE, BLUE = "#f26a35", "#ef8a68", "#26309a"
+CLEAR_GREY = "#8f9089"      # PHOTO AWS72: clear plastic wheel in the rear gap, sampled beside the hook; AWS71 shows the same grey
 PANEL, REAR = (ORANGE, PALE_ORANGE) if FORK else (WHITE, WHITE)
 INK_COLORS = {"rim": "#17181b", "sky": "#27a3c2", "head": "#fbfbf8", "bill": "#e4513c", "eyes": "#17181b"}
 PLASTIC = "abs"
@@ -103,7 +104,7 @@ for n in () if FORK else G.INKS:
 for side, tag in ((1, "r"), (-1, "l")):
     bought(f"motor_{tag}", "motor", P.MOTOR_ID, [side * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], [0, 0, 90 * (1 - side)],
            "N10 1000 rpm gearmotor, clamped between cradle and deck")
-    made(f"wheel_{tag}", "wheel", "printed TPU gear-tread wheel inside the rear corner", "+x", "#e9a98c", "tpu",
+    made(f"wheel_{tag}", "wheel", "printed clear TPU gear-tread wheel inside the rear corner", "+x", CLEAR_GREY, "tpu",
          joint=revolute([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
     connect(f"motor_{tag}", f"wheel_{tag}", "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and "
             "carries the drive torque; the side wall 1 mm outboard stops it walking off", interference_mm=0.1, mechanical_key=True)
