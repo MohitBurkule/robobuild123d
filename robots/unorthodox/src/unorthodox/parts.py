@@ -223,6 +223,13 @@ def chassis():
     )
 
 
+def soften_fender_roots(body):
+    """Rounds the upright corner where each fender leaves the front wall, close to the front lid screws."""
+    root, tall = P.FRONT_HW - P.WALL, P.LID_Z0 - P.DECK_Z
+    return soften(body, [e for e in body.edges().filter_by(bd.Axis.Z) if e.length > tall and abs(abs(e.center().X) - root) < P.TINY
+                         and abs(e.center().Y - P.FRONT_Y) < P.TINY])
+
+
 def tub():
     """The generator's tub with this robot's own: sloped rear, fenders, wheel wells, servo seat, screw columns that hang from the walls."""
     inside = body_hull(P.WALL / 2, P.DECK_Z - P.EPS, P.LID_Z0)
@@ -237,7 +244,7 @@ def tub():
     pilots = [(x, y, P.LID_Z0, P.LID_SCREW_L) for x, y in lid_screws()] + [(x, y, P.FOOT_Z0, P.BRACKET_SCREW_L) for x, y in P.FOOT_SCREWS]
     pilots += [(sx, sy + s * P.SW_HOLE, P.SW_SEAT, P.SWITCH_SCREW_L) for s in (1, -1)]
     cuts += [rod_z(P.M2_TAP / 2, z - deep, z + P.EPS, x, y) for x, y, z, deep in pilots]
-    return chassis().tub(adds, cuts, block=body_hull(), room=cavity())
+    return soften_fender_roots(chassis().tub(adds, cuts, block=body_hull(), room=cavity()))
 
 
 # ------------------------------------------------------------------------------------------------ lid
