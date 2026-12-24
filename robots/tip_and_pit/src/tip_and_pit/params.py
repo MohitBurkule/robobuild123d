@@ -54,9 +54,10 @@ COLUMN_X = SCREW_X - 2.9   # inner face of the rear screw column
 # ---- wheels
 HUB_R = 12.0               # AWS62: the tyre is a thin ring, its bore 0.82 of its diameter
 RIM_T = 1.4
-WEB_T = 1.8                # black disc that closes the outer end of the hub
-FACE_T = 0.8               # white face let into that disc; the black rim stays visible as the thin dark ring of the photos
-SLOT_ARMS = ((90.0, 1.8, 4.6), (210.0, 3.0, 5.4), (330.0, 1.8, 4.6))   # dark three-armed mark in the face: angle, width, reach
+WEB_T = 1.8                # disc that closes the outer end of the hub
+MARK_T = 0.8               # black inlay in that disc: a thin ring at its edge and a three-armed mark in the middle
+RING_T = 1.0
+SLOT_ARMS = ((90.0, 1.8, 4.6), (210.0, 3.0, 5.4), (330.0, 1.8, 4.6))   # arms of the mark: angle, width, reach
 BOSS_R = 4.0
 SPIGOT_R = 2.6             # hub boss reaches through the end wall to grip the shaft
 SPIGOT_IN = PLATE_X + PLATE_T + 0.4

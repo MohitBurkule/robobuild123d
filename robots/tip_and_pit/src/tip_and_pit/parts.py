@@ -387,14 +387,21 @@ def hinge_pin():
 
 
 # ------------------------------------------------------------------------------------------------ wheels
-def hub_face(key=P.INK_KEY):
-    """White face of the hub with the dark three-armed mark left open in its middle."""
+def hub_inlay(sketch, key):
+    """Black area let into the hub's outer face."""
     out = P.WHEEL_IN + P.WHEEL_W - P.HUB_RECESS
+    return bd.Pos(out - P.MARK_T - key, 0, 0) * one(bd.extrude(bd.Plane.YZ * sketch, P.MARK_T + key, dir=(1, 0, 0)))
+
+
+def hub_ring(key=P.INK_KEY):
+    return hub_inlay(bd.Circle(P.HUB_R) - bd.Circle(P.HUB_R - P.RING_T), key)
+
+
+def hub_mark(key=P.INK_KEY):
     mark = bd.Sketch()
     for angle, width, reach in P.SLOT_ARMS:
         mark += bd.Rot(0, 0, angle) * bd.Pos(reach / 2, 0) * bd.SlotCenterToCenter(reach - width, width)
-    disc = one(bd.extrude(bd.Plane.YZ * (bd.Circle(P.HUB_R - P.RIM_T) - mark), P.FACE_T + key, dir=(1, 0, 0)))
-    return bd.Pos(out - P.FACE_T - key, 0, 0) * disc
+    return hub_inlay(mark, key)
 
 
 def hub_r():
@@ -405,7 +412,7 @@ def hub_r():
     r = P.SHAFT_R + P.BORE_FIT
     end = P.PLATE_X + P.MOTOR_SHAFT + P.FIT
     bore = rod_x(r, P.SPIGOT_IN - 1, end) & span(P.SPIGOT_IN - 1, end, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
-    return one(body_ - bore - hub_face(0))
+    return one(body_ - bore - hub_ring(0) - hub_mark(0))
 
 
 def tyre_r():
@@ -417,5 +424,6 @@ PARTS = {
     "tub": tub, "lid": lid, "ink_field": ink_field, "ink_p": letter("p"), "ink_i": letter("i"), "ink_t": letter("t"),
     **{name: partial(ink_back, name) for name in P.INK_BACK}, **({"ink_end": ink_end} if P.INK_END else {}),
     "flap": flap, "hinge_pin": hinge_pin,
-    "hub_r": hub_r, "hub_l": mirrored(hub_r), "face_r": hub_face, "face_l": mirrored(hub_face), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
+    "hub_r": hub_r, "hub_l": mirrored(hub_r), 
+    "ring_r": hub_ring, "ring_l": mirrored(hub_ring), "mark_r": hub_mark, "mark_l": mirrored(hub_mark), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
 }

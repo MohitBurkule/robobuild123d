@@ -51,14 +51,16 @@ def record(P, Q, robot):
 
     # ------------------------------------------------------------------------------------------------ drive
     for s, sx in (("r", 1), ("l", -1)):
-        m, h, w, face = f"motor_{s}", f"hub_{s}", f"tyre_{s}", f"face_{s}"
+        m, h, w = f"motor_{s}", f"hub_{s}", f"tyre_{s}"
         parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, 0], [0, 0, 0 if sx > 0 else 180], retained="clamp", exposed=True,
                           exposed_reason="only the shaft leaves the body, inside the hub that is pressed on it",
                           retained_reason="lies on two saddles between ribs; the screwed lid presses on it from above", rotates_with="fixed"))
-        parts.append(made(h, "other", **PRINT, print_orientation="-x" if sx > 0 else "+x", color=P.INK,
+        up = "-x" if sx > 0 else "+x"
+        parts.append(made(h, "other", **PRINT, print_orientation=up, color=P.HUB_WHITE,
                           label="printed cup hub, D bore, boss reaching through the end wall"))
-        parts.append(made(face, "other", **PRINT, print_orientation="-x" if sx > 0 else "+x", color=P.HUB_WHITE, fused_with=h,
-                          label="white face of the hub with a dark three-armed mark, second colour of the hub print"))
+        for ink, what in ((f"ring_{s}", "thin dark ring"), (f"mark_{s}", "dark three-armed mark")):
+            parts.append(made(ink, "other", **PRINT, print_orientation=up, color=P.INK, fused_with=h,
+                              label=f"{what} on the wheel face, second colour of the hub print"))
         parts.append(made(w, "wheel", material="tpu", process="fdm", solid_fraction=0.9, print_orientation="+x", color=P.WHEEL_WHITE,
                           tyre_of=h, label="white 29 mm drum tyre"))
         join(m, "tub", "interlock", "gearbox bears on the end plate and sits between ribs, so the tub takes the drive torque", mechanical_key=True)

@@ -437,7 +437,7 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "-x",
-   "color": "#1d1b26",
+   "color": "#e9e7dc",
    "label": "printed cup hub, D bore, boss reaching through the end wall",
    "shape": {
     "type": "model",
@@ -448,7 +448,7 @@
    }
   },
   {
-   "id": "face_r",
+   "id": "ring_r",
    "kind": "other",
    "at": [
     0.0,
@@ -464,14 +464,42 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "-x",
-   "color": "#e9e7dc",
+   "color": "#1d1b26",
    "fused_with": "hub_r",
-   "label": "white face of the hub with a dark three-armed mark, second colour of the hub print",
+   "label": "thin dark ring on the wheel face, second colour of the hub print",
    "shape": {
     "type": "model",
     "file": "src/build_tip.py",
     "params": {
-     "part": "face_r"
+     "part": "ring_r"
+    }
+   }
+  },
+  {
+   "id": "mark_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#1d1b26",
+   "fused_with": "hub_r",
+   "label": "dark three-armed mark on the wheel face, second colour of the hub print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "mark_r"
     }
    }
   },
@@ -540,7 +568,7 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
-   "color": "#1d1b26",
+   "color": "#e9e7dc",
    "label": "printed cup hub, D bore, boss reaching through the end wall",
    "shape": {
     "type": "model",
@@ -551,7 +579,7 @@
    }
   },
   {
-   "id": "face_l",
+   "id": "ring_l",
    "kind": "other",
    "at": [
     0.0,
@@ -567,14 +595,42 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
-   "color": "#e9e7dc",
+   "color": "#1d1b26",
    "fused_with": "hub_l",
-   "label": "white face of the hub with a dark three-armed mark, second colour of the hub print",
+   "label": "thin dark ring on the wheel face, second colour of the hub print",
    "shape": {
     "type": "model",
     "file": "src/build_tip.py",
     "params": {
-     "part": "face_l"
+     "part": "ring_l"
+    }
+   }
+  },
+  {
+   "id": "mark_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#1d1b26",
+   "fused_with": "hub_l",
+   "label": "dark three-armed mark on the wheel face, second colour of the hub print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "mark_l"
     }
    }
   },

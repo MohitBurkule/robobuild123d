@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/wt-tip-pit/robots/tip_and_pit/spec.json",
- "rendered_at": 1798108332.600371,
+ "rendered_at": 1798109877.2281358,
  "bodies": [
   "tub",
   "lid",
@@ -18,11 +18,13 @@
   "ins_lb",
   "motor_r",
   "hub_r",
-  "face_r",
+  "ring_r",
+  "mark_r",
   "tyre_r",
   "motor_l",
   "hub_l",
-  "face_l",
+  "ring_l",
+  "mark_l",
   "tyre_l",
   "battery",
   "rx_esc",
