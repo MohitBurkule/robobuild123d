@@ -11,12 +11,17 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import (Box, Circle, Cone, Cylinder, GeomType, Line, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot, Spline,
-                       ThreePointArc, Vector, Vertex, extrude, fillet, loft, make_face, mirror)
+from build123d import (
+    Circle, Cone, Cylinder, GeomType, Line, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot, Spline,
+    ThreePointArc, Vector, Vertex, extrude, fillet, loft, make_face,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from robot.cad import fastener_catalog as FC  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.cad.parts_lib import (  # noqa: E402
+    both, mirrored as flip, plan_profile as pxy, polar, rod_x as cx, span as bx,
+)
 
 # ---------------------------------------------------------------- masters
 CLEAR = 0.25            # printed fit, per side
@@ -171,22 +176,10 @@ def record(name):
 
 
 # ---------------------------------------------------------------- helpers
-def bx(x0, x1, y0, y1, z0, z1):
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def pxy(pts, z0, z1):
-    return Pos(0, 0, z0) * extrude(Polygon(*pts, align=None), z1 - z0, dir=(0, 0, 1))
-
-
 def pyz(face_or_pts, x0, x1):
     """(y, z) outline extruded along x."""
     s = Polygon(*face_or_pts, align=None) if isinstance(face_or_pts, (list, tuple)) else face_or_pts
     return Plane((x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(s, x1 - x0, dir=(0, 0, 1))
-
-
-def cx(r, x0, x1, y, z):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
 
 
 def cy(r, x, y0, y1, z):
@@ -195,18 +188,6 @@ def cy(r, x, y0, y1, z):
 
 def cz(r, x, y, z0, z1):
     return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, z1 - z0)
-
-
-def flip(s):
-    return mirror(s, about=Plane.YZ)
-
-
-def both(s):
-    return s + flip(s)
-
-
-def polar(r, deg):
-    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
 
 
 def rounded(pts, r):

@@ -3,15 +3,12 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, one, rod_x, rod_z, side_profile as profile, span, Tyre
+
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def about(at, half):
     """Box round a centre from its half sizes."""
     return bd.Pos(*at) * bd.Box(*(2 * h for h in half))
@@ -20,31 +17,6 @@ def about(at, half):
 def soft(box, r=P.BLEND, axis=None):
     """Box with rounded edges (all, or those along one axis): a pocket cut with it has no sharp inside corner."""
     return box.solids()[0].fillet(r, box.edges().filter_by(axis) if axis else box.edges())
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[(round(v.volume, 2), v.bounding_box()) for v in s]}"
-    return s[0]
 
 
 def tangent_lug(r, base):
@@ -315,13 +287,7 @@ def hub():
 
 def tyre():
     """Black tyre with straight ribs across the tread."""
-    r1, half = P.WHEEL_D / 2, P.WHEEL_W / 2
-    band = rod_x(r1 - P.RIB_H, -half, half)
-    width = math.pi * r1 / P.RIB_N
-    rib = span(-half, half, -width / 2, width / 2, r1 - 2 * P.RIB_H, r1) & rod_x(r1, -half, half)
-    for k in range(P.RIB_N):
-        band += bd.Rot(360 * k / P.RIB_N, 0, 0) * rib
-    return one(band - rod_x(P.HUB_R, -half - P.EPS, half + P.EPS))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, rib_h=P.RIB_H, ribs=P.RIB_N).build()
 
 
 def plug():

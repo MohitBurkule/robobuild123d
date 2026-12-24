@@ -627,6 +627,10 @@ of a wall with no pocket: `"nut_fit": "surface"` in the `hole` record; the wall 
 depth, head clash with material, head bearing, thread bite / pilot open, insert bore, nut pocket. With a `hole`
 record a mismatch is a BLOCKER; without one, only head-type defaults are checked (WARNING).
 
+**Shared part builders** (`robot.cad.parts_lib`). WHY: each robot had its own copy of the same box, rod, profile, mirror
+and tyre code. Import `span`, `rod_x`, `side_profile`, `both`, `one`, ... and describe small parts by their master numbers:
+`Tyre(radius, width, bore_r, rib_h=, ribs=).build()`, `DShaftWheel`, `BlindBore`, `Fence`, `SwitchSeat`. Do not copy them.
+
 **Assembly mates** (`robot.cad.mates`, applied on spec load). WHY: hand-typed world coordinates drift when the part
 they sit on moves. A part with `"mate": {"to": "plate", "constraints": [{"type": "face", "a": "top", "b": "face",
 "offset": 0}, {"type": "coaxial", "a": "bore", "b": "shaft"}]}` gets its `at`/`rot` solved from the target's

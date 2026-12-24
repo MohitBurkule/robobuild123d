@@ -3,20 +3,9 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, mirror_of as left, rod_x, rod_z, span  # noqa: F401
+
 from . import params as P
-
-
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits, in any order."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, abs(z1 - z0))
 
 
 def rod_along(r, start, direction, length):
@@ -35,14 +24,6 @@ def plan(points, z0, z1, r=0.0):
     if r:
         face = bd.fillet(face.vertices(), r)
     return bd.Pos(0, 0, z0) * bd.extrude(face, z1 - z0, dir=(0, 0, 1))
-
-
-def left(part):
-    return lambda: one(bd.mirror(part(), bd.Plane.YZ))
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
 
 
 def one(shape):

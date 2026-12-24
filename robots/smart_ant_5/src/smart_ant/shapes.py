@@ -1,5 +1,7 @@
 """Small shape helpers shared by all parts."""
-from build123d import Align, Box, Circle, Cylinder, Location, Plane, Polygon, Pos, Rot, Sketch, extrude, make_hull, mirror
+from build123d import Align, Box, Circle, Cylinder, Location, Plane, Polygon, Pos, Rot, Sketch, extrude, make_hull
+
+from robot.cad.parts_lib import both, total  # noqa: F401
 
 from . import params as P
 
@@ -48,18 +50,6 @@ def hull_x(circles, xs):
     x0, x1 = sorted(xs)
     sk = Sketch() + [Pos(y, z) * Rot(0, 0, 200) * Circle(r) for y, z, r in circles]
     return Pos(x0, 0, 0) * extrude(Plane.YZ * make_hull(sk.edges()), x1 - x0, dir=(1, 0, 0))
-
-
-def total(items):
-    items = list(items)
-    out = items[0]
-    for i in items[1:]:
-        out += i
-    return out
-
-
-def both(shape):
-    return shape + mirror(shape, Plane.YZ)
 
 
 def below(point, normal):

@@ -2,6 +2,8 @@
 
 import build123d as b
 
+from robot.cad.parts_lib import on_side as flip  # noqa: F401
+
 from . import params as P
 
 
@@ -40,11 +42,6 @@ def fuse(first, *rest):
 
 def cut(base, *tools):
     return base.cut(*tools) if tools else base
-
-
-def flip(solid, side):
-    """Right-hand part (side +1) or its mirror image (side -1)."""
-    return solid if side > 0 else solid.mirror(b.Plane.YZ)
 
 
 TURN = 40.0         # degrees of turn from which an inside corner needs a radius

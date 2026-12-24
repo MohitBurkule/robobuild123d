@@ -3,6 +3,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import (
+    both, mirrored as flip, rod_along as rod, side_profile as prism, single as one, span as box,
+)
+
 from . import decals as D
 from . import params as P
 from .soften import soften
@@ -13,37 +17,8 @@ SIDES = (1, -1)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
-    outline = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(outline, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def rod(at, direction, r, length, back=0.0):
-    d = bd.Vector(*direction)
-    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=MIN)
-
-
 def rod_x(r, x0, x1, y=0.0, z=0.0):
     return rod((min(x0, x1), y, z), (1, 0, 0), r, abs(x1 - x0))
-
-
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def both(part):
-    return part + flip(part)
-
-
-def one(part):
-    solids = part.solids()
-    assert len(solids) == 1, f"expected one solid, got {[round(s.volume, 2) for s in solids]}"
-    return solids[0]
 
 
 def insert_bore(at, direction):

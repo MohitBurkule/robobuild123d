@@ -1,5 +1,6 @@
 """Small sketch and solid helpers shared by the Relativity parts."""
 import build123d as bd
+from robot.cad.parts_lib import both, mirrored, span as box  # noqa: F401
 
 
 def poly(points):
@@ -22,19 +23,6 @@ def cyl_z(r, x, y, z0, z1):
 
 def cyl_x(r, y, z, x0, x1):
     return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def mirrored(shape):
-    return bd.mirror(shape, about=bd.Plane.YZ)
-
-
-def both(shape):
-    """The shape plus its mirror image on the left side."""
-    return shape + mirrored(shape)
 
 
 def single(shape):

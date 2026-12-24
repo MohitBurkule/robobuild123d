@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+from robot.cad.parts_lib import on_side as mirrored  # noqa: F401
 
 
 def span(x, y, z):
@@ -53,11 +54,6 @@ def solid(s):
     if len(out) != 1:
         raise ValueError(f"expected one solid, got {len(out)} (volumes {[round(o.volume, 2) for o in out]})")
     return out[0].clean()
-
-
-def mirrored(s, side):
-    """Parts are drawn on the right; side -1 gives the left one."""
-    return s if side > 0 else s.mirror(bd.Plane.YZ)
 
 
 def both(s):

@@ -1,6 +1,7 @@
 """Small solid helpers shared by the part modules."""
 
 import build123d as b
+from robot.cad.parts_lib import on_side as flip  # noqa: F401
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -32,11 +33,6 @@ def fuse(first, *rest):
 
 def cut(base, *tools):
     return base.cut(*tools) if tools else base
-
-
-def flip(solid, side):
-    """Right-hand part (side +1) or its mirror image (side -1)."""
-    return solid if side > 0 else solid.mirror(b.Plane.YZ)
 
 
 def common(a, c):

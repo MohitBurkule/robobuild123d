@@ -4,6 +4,8 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, mirrored as mirror_x, rod_x as xcyl, single as one, span as box
+
 from .params import *  # noqa: F401,F403
 
 EPS = 0.5       # cut overshoot
@@ -26,14 +28,6 @@ def yz(pts, x0, x1):
 def xy(pts, z0, z1):
     """Plan outline (x, y) extruded from z0 to z1."""
     return bd.Pos(0, 0, z0) * bd.extrude(bd.Polygon(*ccw(pts), align=None), amount=z1 - z0)
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def xcyl(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
 
 
 def drill(at, d, r, z0, z1):
@@ -115,22 +109,6 @@ def _clusters(edges):
 
 def _key(e):
     return tuple(round(v, 2) for q in sorted([tuple(e.position_at(0)), tuple(e.position_at(1))]) for v in q)
-
-
-def mirror_x(p):
-    return bd.mirror(p, bd.Plane.YZ)
-
-
-def both(p):
-    return p + mirror_x(p)
-
-
-def one(p):
-    """The single solid of a finished part."""
-    s = p.solids()
-    if len(s) != 1:
-        raise ValueError(f"part came out as {len(s)} solids: {[round(k.volume, 1) for k in s]}")
-    return s[0]
 
 
 # ------------------------------------------------------------------------------------------- screw layouts

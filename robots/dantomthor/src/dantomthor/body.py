@@ -2,6 +2,8 @@
 import build123d as bd
 import numpy as np
 
+from robot.cad.parts_lib import plan_profile as prism_z  # noqa: F401
+
 from . import params as P
 
 BIG = 300.0
@@ -86,10 +88,6 @@ def upper(inset=0.0):
     faces = list(SIDE_FACES) + [tuple(c + "'" for c in f) for f in SIDE_FACES]
     faces += [(*f, *(c + "'" for c in reversed(f))) for f in CROSS_FACES]
     return polyhedron(pts, faces)
-
-
-def prism_z(points, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
 
 
 def apron(inset=0.0):

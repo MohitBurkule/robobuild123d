@@ -5,6 +5,7 @@ from OCP.collections import IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopToo
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN
 from OCP.TopExp import TopExp
+from robot.cad.parts_lib import one
 
 EPS = 0.02                              # probe distance beside an edge
 
@@ -61,15 +62,6 @@ def stadium_x(y0, y1, z, r, x0, x1):
 
 def mirrored(solid):
     return solid.mirror(bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    if len(s) != 1:
-        raise ValueError(f"expected one solid, got {len(s)}: {[round(q.volume, 1) for q in s]}")
-    return s[0]
-
 
 
 def _probe(solid):

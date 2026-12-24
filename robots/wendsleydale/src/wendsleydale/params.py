@@ -4,6 +4,7 @@ Read from the photos (AWS 63 / 65 / 68), scaled on the 96 mm width over the clea
 "derived" block follows from the masters, so moving a master moves its neighbours.
 """
 import math
+from robot.cad.parts_lib import polar_at as on_circle
 
 # ---------------------------------------------------------------------------------------------- bought-in parts
 MOTOR_ID = "bbb_n10_1000rpm"
@@ -184,11 +185,6 @@ WIRE_Z1 = 11.0
 # ------------------------------------------------------------------------------------------------------- derived
 def lerp(a, b, t):
     return a + (b - a) * t
-
-
-def on_circle(cy, cz, r, deg):
-    a = math.radians(deg)
-    return (cy + r * math.cos(a), cz + r * math.sin(a))
 
 
 def slope(p, q):

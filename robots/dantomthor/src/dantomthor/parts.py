@@ -4,6 +4,7 @@ import math
 import build123d as bd
 
 from robot.cad import gears
+from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
 
 from . import body as B
 from . import corners
@@ -11,36 +12,6 @@ from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
 def csk_from_below(x, y, clear, head_d, grip):
     """Clearance hole and flush 90 degree countersink in the underside of the base."""
     r, k = head_d / 2, (head_d - clear) / 2
@@ -434,17 +405,7 @@ def hub_r():
 
 def tyre():
     """Ribbed rubber band tyre."""
-    r1, half = P.WHEEL_D / 2, P.WHEEL_W / 2
-    band = rod_x(r1 - P.RIB_H, -half, half)
-    width = math.pi * r1 / P.RIB_N
-    rib = span(-half, half, -width / 2, width / 2, r1 - 2 * P.RIB_H, r1) & rod_x(r1, -half, half)
-    for k in range(P.RIB_N):
-        band += bd.Rot(360 * k / P.RIB_N, 0, 0) * rib
-    return one(band - rod_x(P.HUB_R, -half - P.EPS, half + P.EPS))
-
-
-def mirrored(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, rib_h=P.RIB_H, ribs=P.RIB_N).build()
 
 
 PARTS = {

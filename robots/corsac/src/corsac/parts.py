@@ -3,6 +3,8 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import BlindBore, both, Fence, mirrored as flip, OVERRUN, span as box, SwitchSeat
+
 from . import params as P
 from .soften import soften
 
@@ -31,19 +33,6 @@ def slab(xy, z0, z1):
     return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*ccw(xy), close=True)), amount=z1 - z0)
 
 
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def both(part):
-    """The part and its mirror image across the centre plane."""
-    return part + flip(part)
-
-
 def rod(at, direction, r, length, back=0.0):
     """Cylinder starting `back` before `at` and running `length` along `direction`."""
     d = bd.Vector(*direction).normalized()
@@ -67,9 +56,7 @@ def tile(at, w, h):
 
 def blind(at, direction, depth=P.INSERT_L + P.SCREW_ROOM):
     """Insert bore, its blind end rounded so that it is no notch."""
-    bore = bd.Cylinder(P.BORE_D / 2, depth + 1, align=MIN)
-    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.BORE_FIL)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * bore
+    return BlindBore(P.BORE_D / 2, depth, P.BORE_FIL).at(at, direction)
 
 
 # ------------------------------------------------------------------------------------------------------------ tub
@@ -198,21 +185,13 @@ def paws():
 
 def tray(x, y, sx, sy, h, z0):
     """Low rib frame on the floor round a flat component."""
-    inner = (sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP)
-    frame = bd.Rectangle(inner[0] + 2 * P.FENCE_T, inner[1] + 2 * P.FENCE_T) - bd.Rectangle(*inner)
-    return bd.extrude(bd.Pos(x, y, z0 - P.FUSE) * frame, amount=h + P.FUSE)
+    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, z0, sx, sy, h)
 
 
 def switch_seat():
     """Raised pad under the switch and the belly window that shows its slider."""
-    half, w, fl, m = P.SW_L / 2, P.SW_W / 2, P.FLOOR_FRONT_Z, P.SW_RELIEF[1]
-    top = fl + P.SW_LIFT
-    pad = box(-half - 1, half + 1, -w - 1, w + 1, fl - P.FUSE, top)
-    low = fl - P.FLOOR_T - 1
-    window = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, low, top + 1)
-    window += box(half + m - P.SW_RELIEF[0], half + m, -w - m, w + m, low, top + 1)
-    here = bd.Pos(P.SW_X, P.SW_Y, 0)
-    return here * pad, here * window
+    seat = SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE)
+    return seat.at(P.SW_X, P.SW_Y, P.FLOOR_FRONT_Z, P.FLOOR_FRONT_Z - P.FLOOR_T - OVERRUN)
 
 
 def loaded(p):

@@ -11,17 +11,13 @@ from math import radians, tan  # noqa: E402
 import build123d as b  # noqa: E402
 
 import sh_params as P  # noqa: E402
+from robot.cad.parts_lib import span as bx  # noqa: E402
 
 BIG = 200.0
 EPS = 0.01
 
 
 # ---------------------------------------------------------------- helpers
-def bx(x0, x1, y0, y1, z0, z1):
-    """Box from its extents."""
-    return b.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * b.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def prism(pts, x0, x1):
     """Side profile [(y, z), ...] extruded from x0 to x1."""
     face = b.make_face(b.Polyline(*[(x0, y, z) for y, z in pts], close=True))

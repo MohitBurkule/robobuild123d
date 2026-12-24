@@ -3,34 +3,12 @@ from collections import Counter
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, mirror_of as mirrored, rod_x, rod_z, single as one, span
+
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def both(shape):
-    """A right-hand feature and its mirror image."""
-    return shape + bd.mirror(shape, bd.Plane.YZ)
-
-
-def one(shape):
-    solids = shape.solids()
-    assert len(solids) == 1, f"{len(solids)} solids"
-    return solids[0]
-
-
 def notches(solid):
     """Concave edges turning more than NOTCH_TURN."""
     faces = {}
@@ -382,10 +360,6 @@ def hub_r():
 def tyre_r():
     x0, x1 = P.WHEEL_IN, P.WHEEL_IN + P.WHEEL_W
     return one(rod_x(P.WHEEL_R, x0, x1) - rod_x(P.HUB_R - P.TYRE_FIT, x0 - 1, x1 + 1))
-
-
-def mirrored(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
 
 
 PARTS = {

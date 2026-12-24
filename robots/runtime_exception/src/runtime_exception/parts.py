@@ -3,58 +3,17 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, mirrored, one, plan_profile as slab, rod_x, rod_y, rod_z, side_profile, span, Tyre
+
 from . import params as P
 
 YZ = bd.Plane.YZ
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_y(r, y0, y1, x, z):
-    return bd.Pos(x, (y0 + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, abs(y1 - y0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def slab(points, z0, z1):
-    """Extrude an (x, y) outline."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
-def mirrored(part):
-    return bd.mirror(part, YZ)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + mirrored(part)
-
-
 def halves(points):
     """Close a right-half outline (front to rear) with its mirror image."""
     return points + [(-x, y) for x, y in reversed(points)]
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
 
 
 def pick(shape, axis=None):
@@ -463,10 +422,7 @@ def hub_r():
 
 
 def tyre():
-    half = P.WHEEL_W / 2
-    band = rod_x(P.WHEEL_R, -half, half)
-    band = band.solids()[0].fillet(P.TYRE_EDGE, band.edges().filter_by(bd.GeomType.CIRCLE))
-    return one(band - rod_x(P.HUB_R, -half - 1, half + 1))
+    return Tyre(P.WHEEL_R, P.WHEEL_W, P.HUB_R, edge_r=P.TYRE_EDGE).build()
 
 
 PARTS = {"tub": tub, "plate": plate, "cap_r": cap_r, "cap_l": lambda: one(mirrored(cap_r())), "guard": guard, "bat_pad": bat_pad, "esc_pad": esc_pad, "arm": arm,

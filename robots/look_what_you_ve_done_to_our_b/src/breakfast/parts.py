@@ -7,34 +7,12 @@ import trimesh
 from scipy.spatial import ConvexHull
 
 from robot import geom
+from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, span, Tyre
 
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x=0.0, y=0.0):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, abs(z1 - z0))
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
 def rounded(r, z0, z1, x, y):
     """Upright rod with a rounded top end: a blind hole without a sharp bottom."""
     rod = rod_z(r, z0, z1, x, y)
@@ -333,12 +311,7 @@ def hub():
 
 
 def tyre():
-    half = P.WHEEL_W / 2
-    return one(rod_x(P.WHEEL_R, -half, half) - rod_x(P.HUB_R, -half - P.EPS, half + P.EPS))
-
-
-def mirrored(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
+    return Tyre(P.WHEEL_R, P.WHEEL_W, P.HUB_R).build()
 
 
 PARTS = {"body": body, "base": base, "bracket": bracket, "ramp_skin": ramp_skin, "hub_r": hub, "hub_l": mirrored(hub), "tyre": tyre}

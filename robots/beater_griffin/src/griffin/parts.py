@@ -3,22 +3,13 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import plan_profile as plan, rod_x as cyl_x, span as cbox
+
 from . import params as P
 from .screws import drill, table, tool
 
 
 # ---- helpers
-def cbox(x0, x1, y0, y1, z0, z1):
-    x0, x1 = sorted((x0, x1))
-    y0, y1 = sorted((y0, y1))
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def cyl_x(r, x0, x1, y, z):
-    x0, x1 = sorted((x0, x1))
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
 def side_face(pts):
     return bd.make_face(bd.Plane.YZ * bd.Polyline(*pts, close=True))
 
@@ -27,10 +18,6 @@ def side_plate(pts, x0, x1):
     """(y, z) outline extruded along x between x0 and x1."""
     x0, x1 = sorted((x0, x1))
     return bd.Pos(x0, 0, 0) * bd.extrude(side_face(pts), x1 - x0, dir=(1, 0, 0))
-
-
-def plan(pts, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*pts, close=True)), z1 - z0)
 
 
 def inserts_in(pid):

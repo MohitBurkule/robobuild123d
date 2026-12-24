@@ -5,14 +5,12 @@ import math
 import build123d as bd
 from scipy.spatial import ConvexHull
 
+from robot.cad.parts_lib import both, extrude_z as plan, span as box
+
 from .params import *  # noqa: F401,F403
 
 
 # ---- helpers
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def zcyl(x, y, r, z0, z1):
     return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
 
@@ -30,15 +28,6 @@ def poly(*pts):
 def side_prism(pts, x0, x1):
     """(y, z) polygon extruded along x."""
     return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * poly(*pts), amount=x1 - x0, dir=(1, 0, 0))
-
-
-def plan(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, amount=z1 - z0, dir=(0, 0, 1))
-
-
-def both(part):
-    """The part and its mirror image across the centre plane."""
-    return part + bd.mirror(part, bd.Plane.YZ)
 
 
 def _concave(part, e, faces):

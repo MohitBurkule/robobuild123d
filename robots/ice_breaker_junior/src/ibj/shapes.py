@@ -2,14 +2,11 @@
 import math
 
 import build123d as bd
+from robot.cad.parts_lib import span as box  # noqa: F401
 
 SPOT_LEAN = 1.05      # wall run per rise of an open spot face: the corner turns less than 45 degrees
 DRAFT = 0.07           # the same for a wall above such a chamfer: both corners stay under 45 degrees
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
 def _face(points):

@@ -3,6 +3,8 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import rect
+
 from . import params as P
 from .geo import both, cbox, closed, cyl_x, for_side, opened, plan, polygon, side_plate, soften
 from .screws import drill
@@ -16,10 +18,6 @@ def outline(d=0.0):
     right = [tip, P.SIDE_F, P.SIDE_R, P.REAR]
     f = polygon(*right, *((-x, y) for x, y in reversed(right)))
     return bd.offset(f, -d, kind=bd.Kind.INTERSECTION) if d else f
-
-
-def rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(abs(x1 - x0), abs(y1 - y0))
 
 
 def twice(x0, x1, y0, y1):

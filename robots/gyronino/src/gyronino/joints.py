@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import build123d as bd
 
 from robot.cad.holes import hole_tool
+from robot.cad.parts_lib import polar as _polar
 
 from . import params as P
 from .solids import post
@@ -39,10 +40,6 @@ def chamfer_normal():
     dy, dz = P.CHAMFER_Y, P.Z1 - P.CHAMFER_Z
     n = math.hypot(dy, dz)
     return -dz / n, dy / n
-
-
-def _polar(r, deg):
-    return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
 
 
 def end_plate():

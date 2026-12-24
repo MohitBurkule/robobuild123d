@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, rod_x, single as one, span as box, Tyre
+
 from . import params as P
 from .fasteners import screws
 from .screws import cut_holes
@@ -10,28 +12,9 @@ from .screws import cut_holes
 BIG = 200.0
 
 
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def slab_x(points, x):
     """Side outline (y, z) extruded over the half width x to both sides."""
     return bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x, both=True)
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def both(solid):
-    return solid + bd.mirror(solid, about=bd.Plane.YZ)
-
-
-def one(shape):
-    s = shape.solids()
-    if len(s) != 1:
-        raise ValueError(f"expected one solid, got {len(s)}: {[round(x.volume, 2) for x in s]}")
-    return s[0]
 
 
 # ---------------------------------------------------------------- body
@@ -197,8 +180,7 @@ def hinge_pin():
 
 # ---------------------------------------------------------------- wheels: axle along x, outside at +x
 def tyre():
-    h = P.WHEEL_W / 2
-    return one(rod_x(P.WHEEL_R, -h, h) - rod_x(P.WHEEL_R - P.TREAD, -h - 1, h + 1))
+    return Tyre(P.WHEEL_R, P.WHEEL_W, P.WHEEL_R - P.TREAD).build()
 
 
 def hub():

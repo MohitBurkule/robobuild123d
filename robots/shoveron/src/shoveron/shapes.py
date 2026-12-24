@@ -2,6 +2,7 @@
 import math
 
 import build123d as bd
+from robot.cad.parts_lib import both, mirrored as mirror_x, rod_x, rod_z, single as one, span as box  # noqa: F401
 
 EPS = 0.5
 SPLIT_TOL = 0.003       # volume integrals of spline faces are only this exact
@@ -26,18 +27,6 @@ def xz(pts, y0, y1):
     flipped = [(-x, z) for x, z in pts]        # Plane(+Y normal) has its x axis along -X
     plane = bd.Plane(origin=(0, y0, 0), x_dir=(-1, 0, 0), z_dir=(0, 1, 0))
     return bd.extrude(plane * bd.Polygon(*ccw(flipped), align=None), amount=y1 - y0)
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, z0) * bd.Cylinder(r, z1 - z0, align=(C, C, LO))
 
 
 def below(point, normal):
@@ -71,21 +60,6 @@ def height(line, y):
     for (a, za), (b, zb) in zip(pts, pts[1:]):
         if y <= b or (b, zb) == pts[-1]:
             return za + (zb - za) * (y - a) / (b - a)
-
-
-def mirror_x(p):
-    return bd.mirror(p, bd.Plane.YZ)
-
-
-def both(p):
-    return p + mirror_x(p)
-
-
-def one(p):
-    s = p.solids()
-    if len(s) != 1:
-        raise ValueError(f"part came out as {len(s)} solids: {[(round(k.volume, 1), k.bounding_box()) for k in s]}")
-    return s[0]
 
 
 def cut(p, *tools):

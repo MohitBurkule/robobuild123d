@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import math
 
-import build123d as bd
+
+from robot.cad.parts_lib import on_side as _side
 
 from . import params as P
 from .shapes import rod_x, slab_x, solid, span
-
-
-def _side(s, side):
-    return s if side > 0 else s.mirror(bd.Plane.YZ)
 
 
 def build_hub(front, side):
