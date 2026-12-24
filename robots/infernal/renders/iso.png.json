@@ -1,10 +1,13 @@
 {
  "spec": "/home/user/robobuild123d/robots/infernal/spec.json",
- "rendered_at": 1798077593.3847082,
+ "rendered_at": 1798078111.249599,
  "bodies": [
   "tub",
   "deck",
   "front_plate",
+  "patch",
+  "eye_r",
+  "eye_l",
   "guard_r",
   "guard_l",
   "fin_r",

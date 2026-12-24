@@ -230,13 +230,14 @@ def front_plate():
 
 
 def patch():
-    """Black vinyl sticker on the front plate."""
-    return bd.extrude(slope_plane() * outline(P.PATCH, P.RUN), amount=-P.PATCH_T)
+    """Black area of the vinyl sticker on the front plate, without the red eyes."""
+    face = outline(P.PATCH, P.RUN) - outline(P.EYE_R, P.EYE_FIL) - outline(P.EYE_L, P.EYE_FIL)
+    return bd.extrude(slope_plane() * face, amount=-P.PATCH_T)
 
 
 def eye(points):
-    """Red flame eye, traced from aws69."""
-    return bd.extrude(slope_plane(P.PATCH_T) * outline(points, P.EYE_FIL), amount=-P.EYE_T)
+    """Red flame eye, traced from aws69; lies in its own gap of the black area."""
+    return bd.extrude(slope_plane() * outline(points, P.EYE_FIL), amount=-P.PATCH_T)
 
 
 def guard(side):

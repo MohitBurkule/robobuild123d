@@ -83,12 +83,10 @@ SHEET = {"material": "polycarbonate", "process": "waterjet"}
 made("tub", "structure", "black printed body: faceted flanks, front bay, motor cradles, servo posts", "+z", BLACK)
 made("deck", "armor", "1 mm aluminium top plate, front edge trapped under the front plate", None, ALU, "aluminium", "waterjet", serviceable=True)
 made("front_plate", "wedge", "1.5 mm aluminium front plate", None, ALU, "aluminium", "waterjet")
-if P.STICKER:
-    made("patch", "other", "black vinyl sticker", None, BLACK, "tape", "laser", retained="adhesive")
-    connect("patch", "front_plate", "tape", "self-adhesive vinyl sticker, stuck flat on the plate over its whole face")
-    for t in "rl":
-        made(f"eye_{t}", "other", "red flame eye of the sticker", None, RED, "tape", "laser", retained="adhesive")
-        connect(f"eye_{t}", "patch", "tape", "printed red layer of the vinyl sticker; decoration, carries no load")
+STICKER = {"patch": ("black area of the vinyl sticker", BLACK), "eye_r": ("red flame eye of the sticker", RED), "eye_l": ("red flame eye of the sticker", RED)}
+for n, (label, colour) in STICKER.items():
+    made(n, "other", label, None, colour, "tape", "laser", retained="adhesive")
+    connect(n, "front_plate", "tape", "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load")
 for s, t in SIDES:
     made(f"guard_{t}", "armor", "1.5 mm clear polycarbonate wheel guard", None, CLEAR, **SHEET)
 made("fin_r", "weapon", "2 mm clear polycarbonate lifter fin, turns on the idler screw", None, CLEAR, **SHEET, actuated_by="servo",
@@ -186,7 +184,7 @@ wire("w_esc_ml", "esc.m1", "motor_l.terminals", "motor", 26)
 wire("w_esc_servo", "esc.wpn", "servo.signal", "signal", 26, external=True,
      exposed_reason="copy of the real robot: aws69 shows the orange servo lead lying open in the window of the top plate, in front of the servo")
 
-VIEWS = {"infernal.aws71": "front_right_iso"}      # aws69 is left out, REFERENCE.json says why
+VIEWS = {"infernal.aws71": "front_right_iso", "infernal.aws69": "front_left_iso"}
 spec = {
     "name": "Infernal", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller", "generator": "make_spec.py",
     "reference_copy": {"robot": "Infernal", "source": "AWS wiki photos aws69 and aws71"},

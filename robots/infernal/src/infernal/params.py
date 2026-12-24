@@ -168,8 +168,7 @@ SW_SLOT_R = 1.0
 PAD_X, PAD_Y = 14.0, 10.0
 
 # --- sticker, tread
-STICKER = False         # off: the verifier has no way yet to stick a decal on a front plate (see DESCRIPTION.md)
-PATCH_T, EYE_T, EYE_FIL = 0.12, 0.08, 0.12
+PATCH_T, EYE_FIL = 0.12, 0.12
 TEETH, TOOTH_GAP, TOOTH_D = 24, 0.7, 0.7                # PHOTO: fine ribbed tread
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
 SPLINE_FIT = 0.0

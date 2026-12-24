@@ -17,6 +17,7 @@ Beetle-shaped servo lifter, 150 g class. Rebuilt from two wiki photos: `infernal
 - Bracket behind the servo that carries the right fin.
 
 ## Differs from the real robot
-- The black sticker with the red eyes is left out: the verifier has no way yet to stick a decal on a front plate. It is traced and ready in the code (`STICKER` in `params.py`).
 - The thin clear film that lies on the table under the front plate in aws69 is left out.
-- aws69 is not scored: its raised fins are clear and the mask tool cannot see them (0.86 with the fins counted against the model). Without the clear parts the body covers that photo's mask with IoU 0.92, and aws71 with 0.94.
+- The servo lead lies open in the servo window, as in aws69; in the photo it is orange.
+
+In aws69 the raised fins are clear and the mask tool cannot see them, so `REFERENCE.json` lists them under `see_through`.

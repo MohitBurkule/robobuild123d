@@ -6,6 +6,7 @@
   "axis": "x"
  },
  "photos": [
+  "infernal.aws69.webp",
   "infernal.aws71.webp"
  ],
  "view": {
@@ -256,7 +257,10 @@
    "fin_r": 74.1
   }
  },
- "photos_left_out": {
-  "infernal.aws69.webp": "The raised lifter fins, the largest outline feature in this photo, are clear polycarbonate over a cardboard box and a table: the mask tool cannot separate them, so the mask holds only the opaque body and the model outline with fins scores 0.86. The photo was still used to solve the shape (fit/solve.py) and the opaque body is compared with it in compare/photo_match.png."
+ "see_through": {
+  "infernal.aws69.webp": [
+   "fin_r",
+   "fin_l"
+  ]
  }
 }
