@@ -37,7 +37,7 @@ def _overlap(a: Box3, b: Box3) -> tuple:
 @dataclass(frozen=True)
 class Chassis:
     """`motors`: right-hand `MotorSeat`s, mirrored. `bays`: `Cradle`s and `Rails` on the floor. `presses`: lid ribs.
-    `loose`: {name: Box3} of parts that lie in the tub without a fitting of their own; they only take part in the check."""
+    `loose`: (name, Box3) of what lies in the tub without a fitting of its own, such as a stiff lead: its room stays free."""
 
     shell: Shell
     lid_plate: Lid
@@ -122,7 +122,7 @@ class Chassis:
         body = shell.block() - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
         if self.lid_plate.bottom < shell.top:
             body = body - self.lid_plate.recess(shell.top)
-        out = [swept_up(b.body, top) for b in self.bays]
+        out = [swept_up(b, top) for b in (*(bay.body for bay in self.bays), *dict(self.loose).values())]
         out += [s for m in self.motors for half in m.cuts(self._outside(m), top) for s in pair(half)]
         return one(body - out - list(cuts))
 

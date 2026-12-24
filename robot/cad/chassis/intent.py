@@ -17,7 +17,7 @@ import numpy as np
 from robot.cad import fastener_catalog as fc
 from robot.cad.bay import Box3
 
-from .bought import Gearmotor, Pack
+from .bought import QUARTER_TURN, Gearmotor, Pack
 from .chassis import Chassis, ChassisUnfit
 from .fittings import Clamp, MotorSeat, Press, Rails
 from .plan import Plan
@@ -76,17 +76,17 @@ class Intent:
         return tuple(Post(s * (half - inset), y, self.post_r, square=True) for s in (-1, 1) for y in (self.rear + inset, self.front - inset))
 
     def _spots(self, pack_id: str, taken: list[Box3], half: float) -> np.ndarray:
-        """Every free place for a part with its rails: rows of (x, y, half x, half y, turned)."""
+        """Every free place for a part with its rails: rows of (x, y, half x, half y, yaw)."""
         keep, inner = self.rail_t + self.gap, half - self.wall
         grid = np.stack(np.meshgrid(np.arange(-half, half, STEP), np.arange(self.rear, self.front, STEP)), -1).reshape(-1, 2)
         rows = []
-        for turned in (False, True):
-            a, b = (v / 2 + keep for v in Pack.of(pack_id, turned).size[:2])
+        for yaw in (0, QUARTER_TURN):
+            a, b = (v / 2 + keep for v in Pack.of(pack_id, yaw).size[:2])
             x, y = grid.T
             free = (abs(x) + a <= inner) & (y - b >= self.rear + self.wall) & (y + b <= self.front - self.wall)
             for t in taken:
                 free &= (x - a >= t.hi[0]) | (x + a <= t.lo[0]) | (y - b >= t.hi[1]) | (y + b <= t.lo[1])
-            rows += [np.column_stack([grid[free], np.tile((a, b, turned), (int(free.sum()), 1))])]
+            rows += [np.column_stack([grid[free], np.tile((a, b, yaw), (int(free.sum()), 1))])]
         spots = np.concatenate(rows)
         if not len(spots):
             raise ChassisUnfit([f"no free floor for `{pack_id}` in a body {2 * half:g} mm wide"])
@@ -109,7 +109,7 @@ class Intent:
                 best = cost[k], spot, second[k]
         if not best:
             raise ChassisUnfit([f"`{self.battery}` and `{self.board}` do not fit side by side in a body {2 * half:g} mm wide"])
-        packs = [Pack.of(i, bool(s[4])) for i, s in zip(ids.values(), best[1:])]
+        packs = [Pack.of(i, int(s[4])) for i, s in zip(ids.values(), best[1:])]
         return [(n, p, p.at(float(s[0]), float(s[1]), self.floor)) for n, p, s in zip(ids, packs, best[1:])]
 
     # ------------------------------------------------------------------------------------------------ result

@@ -94,26 +94,42 @@ def _measured(part_id: str) -> Gearmotor:
 
 @dataclass(frozen=True)
 class Pack:
-    """A flat bought part (battery, board) lying on its broad side; `turned` puts its long side along Y."""
+    """A flat bought part (battery, board) lying on its broad side, turned by `yaw` (0, 90, 180 or 270 degrees)."""
 
     id: str
     size: tuple
     port: str           # its first lead, as named in the catalogue
-    turned: bool = False
+    yaw: int = 0
+    drawn: Box3 | None = None    # a lead that the catalogue draws beyond the body, from the middle of the part
 
     @classmethod
-    def of(cls, part_id: str, turned=False) -> Pack:
+    def of(cls, part_id: str, yaw=0) -> Pack:
         from robot.catalog import find
 
         entry = find(part_id)
-        x, y, z = (round(v, DIGITS) for v in part_envelope(entry).body.size)
-        return cls(part_id, (y, x, z) if turned else (x, y, z), next(iter(entry.ports), ""), turned)
+        env = part_envelope(entry)
+        turn = bd.Rot(0, 0, yaw)
+        body = _box(turn * env.body.solid())
+        lead = _box(turn * _lead(env).solid()) if _lead(env) else None
+        return cls(part_id, tuple(round(v, DIGITS) for v in body.size), next(iter(entry.ports), ""), yaw, lead)
 
     @property
     def spec_rot(self) -> tuple:
-        return 0, 0, QUARTER_TURN if self.turned else 0
+        return 0, 0, self.yaw
 
     def at(self, x, y, z0) -> Box3:
         """Its box, standing on z0 with its middle at (x, y)."""
         a, b, c = self.size
         return Box3((x - a / 2, y - b / 2, z0), (x + a / 2, y + b / 2, z0 + c))
+
+    def leads(self, name: str, body: Box3) -> tuple:
+        """`Chassis.loose` entries for the lead of the pack that lies at `body`: the tub keeps its room free."""
+        return ((f"{name} lead", self.drawn.moved(body.center)),) if self.drawn else ()
+
+
+def _lead(env) -> Box3 | None:
+    """What of the solid sticks out of the pack's body, across its long side."""
+    full, body = env.full, env.body
+    if full.hi[1] - body.hi[1] > SKIM:
+        return Box3((full.lo[0], body.hi[1], full.lo[2]), full.hi)
+    return None

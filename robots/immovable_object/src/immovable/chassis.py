@@ -8,7 +8,8 @@ from robot.shapes import box as bx, one as solid, pair as both, rod_z
 from . import fasteners as F, params as P
 
 AXLES = (("rear", P.REAR_Y, P.REAR_R), ("front", P.FRONT_Y, P.FRONT_R))
-PACK = Pack.of(P.BATTERY).at(0, P.BAT_Y, P.FLOOR_Z + P.SLIP / 2)
+BATTERY = Pack.of(P.BATTERY)
+PACK = BATTERY.at(0, P.BAT_Y, P.FLOOR_Z + P.SLIP / 2)
 BOARD = Pack.of(P.ESC_ID).at(0, P.ESC_Y, P.ESC_Z + P.ESC_SLIP)
 BARS = tuple((s * P.ESC_BAR_X - P.ESC_BAR_T / 2, s * P.ESC_BAR_X + P.ESC_BAR_T / 2) for s in (-1, 1))
 
@@ -21,6 +22,7 @@ CHASSIS = Chassis(
           Cradle("receiver", BOARD, BARS, P.RAIL_T, P.ESC[2], P.SLIP, P.ESC_SLIP)),
     presses=(Press("battery", PACK, P.RAIL_T, P.BAT[1] * 0.75, P.SLIP),),
     clamp=Clamp(P.STOP_T, P.STOP_HY),
+    loose=BATTERY.leads("battery", PACK),
 )
 
 
