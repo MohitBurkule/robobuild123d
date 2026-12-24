@@ -688,11 +688,12 @@ open below, `Shell(floor=)` at or under its `bottom`, between two bolted carbon 
 channel, the pods as `block`), divebomb (motors at opposite corners), dragoon (bevel and shoulders, pack behind a side window),
 diplomatic_embargo (one chassis for two bodies with wheels in wells), antic (a wall that stays closed over the shaft:
 `MotorSeat(out=, rise=)` slides the motor in and up a groove), boss_baby (two pods with a wheel in a well of each), burning_tiger (sunk lid with a
-round seat: `Lid(seat_r=, relief=)`), brisk (wheel trays as `block=`).
+round seat: `Lid(seat_r=, relief=)`), brisk (wheel trays as `block=`),
+infernal (facets on slanted planes round such wells: its own hull as `block`, the hull moved in as `room`),
+jiggy_sawdust, gargantua, grandmaster_smash, gyronino, hot_flip (see their params.py).
 `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
-inside the body; infernal: facets on slanted planes round such wells; io: a rounded bumper round a flat floor, no walls; jiggy_sawdust:
-all hangs from a leaning rear wall and goes in from below) keeps its own code.
+inside the body; io: a rounded bumper round a flat floor, no walls; hspin_bar: a generated clamshell) keeps its own code.
 
 **Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
 refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every
