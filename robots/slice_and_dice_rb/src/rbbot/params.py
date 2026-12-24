@@ -23,6 +23,8 @@ CLEAR, TOP = 1.8, 21.1           # underside and rim above the floor
 CORNER_R = 2.9
 LIP_LEAN = 35.0                  # the rim's underside, off the vertical
 LIP_W, LIP_H = 1.7, 1.6          # the rim is thicker than the wall and stands round the sunk lid
+LIP_CORNER_R = 4.5               # corner between the slot's wall and the front wall, under the rim
+DIP_SLOPE = 38.0                 # ramp in the wall behind the bar, off the horizontal
 LID_T = 0.9
 FLOOR_TOP = CLEAR + FLOOR_T
 LID_Z = TOP - LID_T
@@ -33,8 +35,9 @@ SLOT_R, SLOT_L = 3.8, -12.2      # right side wall of the slot, end of the left 
 SLOT_REAR = -12.5
 FLOOR_CUT_Y = 1.2                # the floor is open from here to the front, under the bar
 LID_EDGE_L, LID_STEP_Y = -23.5, -1.9      # the left half's lid stops short of the motor mount
-LID_SCREWS = ((42.0, 18.2), (42.0, -5.8))          # mirrored
-BOSS_R = 2.3                     # free posts: they clear the rim, so the lid has a flat seat
+LID_SCREWS = ((41.7, 17.9), (41.7, -5.8))          # mirrored
+BOSS_R = 2.3
+LID_POST_R = 2.0                     # free posts: they clear the rim, so the lid has a flat seat
 
 # --- drive: N10 gearmotors on edge, shafts out through the end walls
 MOTOR = "n10_2200rpm_6v"
@@ -42,7 +45,7 @@ WHEEL_Y, WHEEL_R = -16.2, 12.4                     # photo
 WHEEL_X, WHEEL_W = 48.4, 5.9                       # photo: inner face and width
 MOTOR_H, MOTOR_W = 12.0, 10.0
 MOTOR_FACE_X, MOTOR_TIP_X = 10.55, 19.55           # catalogue frame, from its centre
-MOTOR_X = IN_X - 2.5 * SNUG - MOTOR_FACE_X         # clear of the rounded corner
+MOTOR_X = IN_X - 4 * SNUG - MOTOR_FACE_X         # clear of the rounded corner
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0
 SHAFT_HOLE_R = 2.2
 STAR_N, STAR_R, STAR_W, STAR_HUB_R = 6, 8.6, 2.6, 4.0      # photo: the black star in the yellow wheel
@@ -55,14 +58,16 @@ MOTOR_FRONT_Y = WHEEL_Y + MOTOR_W / 2 + SNUG
 ESC_Y = MOTOR_FRONT_Y + RIB + SNUG + ESC_T / 2                  # stands on edge between the motor and the battery
 BAT_Y = ESC_Y + ESC_T / 2 + SNUG + RIB + SNUG + BAT_W / 2
 BAT_Z = FLOOR_TOP + BLEND + SNUG                                # room for the rounded feet of the ribs
-ESC_X = SLOT_R + WALL + SNUG / 2 + ESC_L / 2
+ESC_LEADS = 5.0                                                 # room for the leads between the slot's wall and the ESC
+ESC_X = SLOT_R + WALL + ESC_LEADS + ESC_L / 2
+ESC_STOP = 1.4                                                  # height of the stop under those leads
 BAT_X = SLOT_R + WALL + BLEND + RIB + 2 * SNUG + BAT_L / 2
 RX_X, RX_Y = BAT_X, BAT_Y
 FOAM_L, FOAM_W = 10.0, 8.0
 
 # --- slide switch behind the slot in the left end wall (photo)
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
-SW_Y, SW_Z = 14.6, 9.6
+SW_Y, SW_Z = 13.8, 9.6                         # its end stays clear of the rounded corner of the box
 SW_TAB_L, SW_TAB_W = 1.2, 2.0                                  # tab at each end of the opening that stops the body
 
 # --- weapon: outrunner on an upright plate, bar on its bell (photo: axis, bar radius, bell, hole circle)
@@ -94,6 +99,7 @@ FOOT_Z, FOOT_Y0 = 7.8, -2.4
 FOOT_Y1 = 15.2                                 # ends before the fork's screw boss
 FOOT_SCREWS = ((MOUNT_X - 5.2, 0.2), (MOUNT_X - 5.2, 12.4))
 GUSSET_T = 1.2
+PHASES_VIA = ((-21.5, -15.0, 13.5), (-21.5, -9.0, 13.5))
 
 # --- the two forks and their steel tips (photo)
 FORK_X = {"r": 26.75, "l": -31.85}

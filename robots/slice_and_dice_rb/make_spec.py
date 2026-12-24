@@ -106,7 +106,7 @@ def wires():
     def behind(lift):
         """Round the back of the slot, under the lid, clear of the bar."""
         y, z = (P.SLOT_REAR - P.WALL - P.IN_Y) / 2, P.FLOOR_TOP + P.POST + lift
-        return [(-33, -5, z), (P.SLOT_L - P.POST, P.SLOT_REAR + P.POST, z), (P.SLOT_L + P.POST, y, z), (P.SLOT_R + P.POST, y, z)]
+        return [(-38, -5, z), (P.SLOT_L - P.POST, P.SLOT_REAR + P.POST, z), (P.SLOT_L + P.POST, y, z), (P.SLOT_R + P.POST, y, z)]
 
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", "power", 24, *reversed(behind(0))),
@@ -114,8 +114,8 @@ def wires():
         w("w_sw_wesc", "switch.out", "weapon_esc.bat", "power", 24, *behind(6)),
         w("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28),
         w("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28),
-        w("w_signal", "rx_esc.wpn", "weapon_esc.rx", "signal", 28),
-        w("w_phases", "weapon_esc.motor", "weapon_motor_stator.phases", "motor", 24),
+        w("w_signal", "rx_esc.wpn", "weapon_esc.rx", "signal", 28, (P.SLOT_R + P.WALL + P.ESC_LEADS / 2, P.ESC_Y, P.LID_Z - P.POST)),
+        w("w_phases", "weapon_esc.motor", "weapon_motor_stator.phases", "motor", 24, *reversed(behind(12.3)[2:]), *P.PHASES_VIA),
     ]
 
 

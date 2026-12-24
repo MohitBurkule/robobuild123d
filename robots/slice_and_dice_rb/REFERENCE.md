@@ -17,7 +17,7 @@ of 2000.
 - Bar: 45 mm tip to tip, arc-shaped tips, two holes in each arm: the same plate as the triangle's bar.
 - Motor: 14 mm bell, so an 1104 or 1106 size outrunner; the bolts sit on a 9 to 10 mm circle and are turned about 60 deg.
 - Two forks, 10.5 mm wide, each with a flange towards the slot and one screw; a 3 mm plate tine off centre in a slot at the tip.
-- Four lid screws, two eyes, the opening beside each wheel where the gearmotor drops in, an opening low in the left end wall.
+- Four lid screws (modelled within 0.4 mm of the photo, so that their posts stand clear of the walls), two eyes, the opening beside each wheel where the gearmotor drops in, an opening low in the left end wall.
 
 One number is not settled: how far the bar sits along its axis. A bar 1 mm nearer the camera and 1.4 mm higher looks the same.
 It was placed so that its tips clear the floor and it runs between the slot's wall and the motor.
