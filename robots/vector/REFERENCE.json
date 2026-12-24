@@ -1,0 +1,19 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 2,
+ "weapon": {
+  "kind": "drum",
+  "axis": "x",
+  "position": "front"
+ },
+ "photos": [
+  "vector.aws71.webp"
+ ],
+ "view": {
+  "vector.aws71.webp": "front_right_iso"
+ },
+ "view_source": {
+  "vector.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label"
+ },
+ "type_source": "Corrected 2026-12-23 from the photo: an O-ring belt runs from an outrunner in the front bay to a pulley on a drum with three bolted steel teeth, turning on an axle between two uprights. The old automatic label 'lifter' was wrong."
+}

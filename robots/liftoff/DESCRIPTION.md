@@ -4,7 +4,9 @@
 > 120 mm wide, 116 mm long, 23 mm tall, wedges at 21 degrees. Image right is the robot's **left** pod. The seam across the black strip is
 > modelled as the lifter's hinge: the blue servo in the left pod sits right beside it, so the part ahead of the seam lifts and the part
 > behind it is a fixed cap over battery and switch (a guess, the photo cannot prove it). The left pod's lid is shown closed; in the photo
-> its screws are backed out and it stands a little open. The wear plates are modelled as printed plates with three screws and one open hole each.
+> its screws are backed out and it stands a little open. The wear plates have three screws and one open hole each. They are
+> cut from clear polycarbonate (the photo's look printed) and solid ahead of the pod, down to the floor, as the photo's side view shows: a
+> thin printed toe would yield under the 300 N tip load.
 > Edit `src/liftoff/params.py`, then run `python robots/liftoff/make_spec.py`; do not edit `spec.json`.
 
 Source photo (cut out onto white by the AWS wiki):

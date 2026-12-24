@@ -295,10 +295,11 @@ def hinge_pin():
 
 # ------------------------------------------------------------------------------------------------- wedge plates
 def wedge_plate(side):
-    """Screwed wear plate on the pod's wedge, its toe a hair off the floor."""
-    t, back = P.PLATE_T, P.GAP / 2
-    flat = (P.wedge_z(0, t) - P.TIP_Z0) / math.tan(P.W)     # where the underside meets toe level
-    p = prism([(back, P.wedge_z(back)), (P.TOE_Y, P.TIP_Z1), (P.TOE_Y, P.TIP_Z0), (flat, P.TIP_Z0), (back, P.wedge_z(back, t))], P.PLATE_X0, P.PLATE_X1)
+    """Screwed wear plate on the pod's wedge. Ahead of the pod it is solid down to toe level, and the back of that toe
+    block bears on the pod's nose, so a hit on the toe goes into the pod and does not bend the plate."""
+    t, back, nose, low = P.PLATE_T, P.GAP / 2, P.NOSE_Y, P.TIP_Z0
+    p = prism([(back, P.wedge_z(back)), (P.TOE_Y, P.TIP_Z1), (P.TOE_Y, low), (nose, low), (nose, P.wedge_z(nose, t)), (back, P.wedge_z(back, t))],
+              P.PLATE_X0, P.PLATE_X1)
     p = csk_holes(p, [wedge_pt(x, y) for x, y in (*P.WEDGE_SCREWS, P.WEDGE_OPEN)], P.WEDGE_IN)
     return p if side > 0 else flip(p)
 
