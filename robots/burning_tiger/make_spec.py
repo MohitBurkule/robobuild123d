@@ -66,7 +66,7 @@ def build(variant):
             w, m = f"wheel_{a}{n}", f"motor_{a}{n}"
             made(w, "wheel", "tpu", BLACK, "toothed wheel", thin_wall_deviation=TEETH_WHY, orient="+x" if s < 0 else "-x", rotates_with=w,
                  joint=revolute([s * P.WHEEL_IN, ay, 0], [s, 0, 0]))
-            bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, 0), (0, 0, 0 if s > 0 else 180), retained="interlock")
+            bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, ay, 0), P.MOT.spec_rot(s), retained="interlock")
             join(m, w, "press_fit", "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque and the TPU grips "
                  "the shaft", interference_mm=0.1, mechanical_key=True)
             join(m, "body", "interlock", "gearbox sits in a printed cradle between the side wall, two notched ribs and an end stop; "
@@ -74,14 +74,14 @@ def build(variant):
             overlap(m, w, 0.6, "D-bore pressed on the D-shaft")
 
     # ---- electronics
-    bought("servo", "servo", "servo_cs07", (P.SERVO_CX, P.SERVO_CY, P.SERVO_YZ_OUT[1]), (90, 0, 90), retained="interlock",
+    bought("servo", "servo", P.SERVO, (P.SERVO_CX, P.SERVO_CY, P.SERVO_YZ_OUT[1]), P.LIFT_SERVO.rot, retained="interlock",
            exposed=True, exposed_reason="the lid window shows the servo in both photos; the arm rails and link sit over it")
     join("servo", "body", "interlock", "both mounting ears drop into slotted printed posts that take the lifting reaction; the "
          "screwed lid holds the servo down", mechanical_key=True)
     join("servo", "horn", "shaft", "horn hub on the servo output spline, held by the servo's own centre screw", mechanical_key=True)
-    bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, (0, 0, -90), retained="velcro")
+    bought("battery", "battery", P.BATTERY, P.BATTERY_AT, P.PACK.spec_rot, retained="velcro")
     join("battery", "body", "velcro", "pack sits between four corner rails on a velcro strip on the tub floor")
-    bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, (0, 0, 90), retained="interlock")
+    bought("esc", "esc", P.ESC, P.ESC_AT, P.BOARD.spec_rot, retained="interlock")
     join("esc", "body", "interlock", "board drops between three printed rails and the servo above keeps it down with 0.4 mm of play",
          mechanical_key=True)
     bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (90, 0, 0), tool_free=True, marked=True)
@@ -123,7 +123,7 @@ def build(variant):
     join("lid", "arm", "shaft", "the arm turns on the M3 pivot bolt through both lid lugs with 0.15 mm clearance in the rails")
 
     # ---- wires
-    for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
+    for wid, a, b, awg, kind in (("w_bat", f"battery.{P.PACK.port}", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
                                  ("w_mfr", "esc.m1", "motor_fr.terminals", 28, "motor"),
                                  ("w_mrr", "esc.m1", "motor_rr.terminals", 28, "motor"),
                                  ("w_mfl", "esc.m2", "motor_fl.terminals", 28, "motor"),
@@ -145,7 +145,12 @@ def build(variant):
     }, seats
 
 
+def spec():
+    """(spec, hole fixes) of the fork nose build."""
+    return build("fork")
+
+
 if __name__ == "__main__":
     for variant, file in FILES.items():
-        spec, seats = build(variant)
-        write_spec(HERE, spec, file, end="\n", holes=True, hole_fixes=seats)
+        whole, seats = build(variant)
+        write_spec(HERE, whole, file, end="\n", holes=True, hole_fixes=seats)
