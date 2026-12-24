@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/ant_ratchet/spec.json",
- "rendered_at": 1798101347.8744183,
+ "spec": "/home/user/wt-d/robots/ant_ratchet/spec.json",
+ "rendered_at": 1798114854.322779,
  "bodies": [
   "chassis",
   "lid",
@@ -8,6 +8,12 @@
   "lifter",
   "pivot_pin",
   "anchor_hub",
+  "art_red",
+  "art_smoke",
+  "art_black",
+  "art_pale",
+  "art_yellow",
+  "art_blue",
   "guard_l",
   "skid_l",
   "whub_l",
