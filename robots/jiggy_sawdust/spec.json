@@ -1,0 +1,2060 @@
+{
+ "name": "Jiggy Sawdust",
+ "profile": "aws2025",
+ "robot_type": "other",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Jiggy Sawdust",
+  "source": "AWS fan wiki photos aws60, aws62, aws63"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "blades rest folded down on their own weight and store no energy; the switch isolates the servo"
+ },
+ "reference": [
+  {
+   "image": "reference/jiggy_sawdust.aws62.webp",
+   "mask": "reference/jiggy_sawdust.aws62_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "color": "#cfd8de",
+   "print_orientation": "+z",
+   "label": "clear box: side walls, floor, cross wall, plough ribs, one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "waterjet",
+   "color": "#dfe7ec",
+   "label": "clear 1.5 mm polycarbonate top plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "lid"
+    }
+   }
+  },
+  {
+   "id": "hatch",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "waterjet",
+   "color": "#dfe7ec",
+   "label": "clear 1.5 mm floor plate under the motors",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "hatch"
+    }
+   }
+  },
+  {
+   "id": "skid",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "secondary_ops": [
+    "countersink"
+   ],
+   "color": "#8d9096",
+   "label": "1.5 mm steel plate under the nose, balance weight",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "skid"
+    }
+   }
+  },
+  {
+   "id": "yoke",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "color": "#cfd8de",
+   "weapon": {
+    "kind": "axe",
+    "motor": "servo"
+   },
+   "print_orientation": "-z",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     22.0,
+     52.0
+    ],
+    "min": 0.0,
+    "max": 93.0,
+    "default": 0.0
+   },
+   "rotates_with": "yoke",
+   "actuated_by": "servo",
+   "label": "clear yoke: blade arms and cross bar on the servo output",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "yoke"
+    }
+   }
+  },
+  {
+   "id": "nose",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#b9bcc2",
+   "label": "1.5 mm aluminium V nose, folded along the ridge",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "nose"
+    }
+   }
+  },
+  {
+   "id": "plate_alu",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "waterjet",
+   "color": "#a7abb2",
+   "label": "1.5 mm aluminium front plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "plate_alu"
+    }
+   }
+  },
+  {
+   "id": "plate_clear",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "waterjet",
+   "color": "#d5dde2",
+   "label": "2 mm clear polycarbonate front plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "plate_clear"
+    }
+   }
+  },
+  {
+   "id": "ins_nose_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    5.13,
+    48.7312,
+    6.985
+   ],
+   "rot": [
+    -21.779615846459674,
+    39.739205354169535,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_nose_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    3.93,
+    52.6312,
+    5.9562
+   ],
+   "rot": [
+    -21.779615846459674,
+    39.739205354169535,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_nose_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -5.13,
+    48.7312,
+    6.985
+   ],
+   "rot": [
+    -21.779615846459674,
+    -39.739205354169535,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_nose_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -3.93,
+    52.6312,
+    5.9562
+   ],
+   "rot": [
+    -21.779615846459674,
+    -39.739205354169535,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    46.1,
+    17.5,
+    15.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "color": "#1c1d20",
+   "print_orientation": "+x",
+   "rotates_with": "hub_r",
+   "label": "printed 5-spoke hub, D bore",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     46.1,
+     17.5,
+     15.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17181a",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "block-tread rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    27.95,
+    17.5,
+    15.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "the real robot's box is open at the front; its motors can be seen in every photo"
+  },
+  {
+   "id": "blade_r",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#1b1c1f",
+   "parent": "yoke",
+   "rotates_with": "yoke",
+   "actuated_by": "servo",
+   "weapon": {
+    "kind": "axe",
+    "motor": "servo"
+   },
+   "label": "black jigsaw blade, teeth down",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "blade_r"
+    }
+   }
+  },
+  {
+   "id": "pin_r",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "3 mm steel rod",
+   "color": "#8d9096",
+   "parent": "yoke",
+   "rotates_with": "yoke",
+   "retained": "press_fit",
+   "retained_reason": "pressed into the yoke hub",
+   "label": "blade pivot pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "pin_r"
+    }
+   }
+  },
+  {
+   "id": "nut_blade_r0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    35.7,
+    27.6571,
+    44.4928
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "yoke",
+   "rotates_with": "yoke"
+  },
+  {
+   "id": "nut_blade_r1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    35.7,
+    32.4716,
+    38.1037
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "yoke",
+   "rotates_with": "yoke"
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -46.1,
+    17.5,
+    15.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "color": "#1c1d20",
+   "print_orientation": "+x",
+   "rotates_with": "hub_l",
+   "label": "printed 5-spoke hub, D bore",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -46.1,
+     17.5,
+     15.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17181a",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "block-tread rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -27.95,
+    17.5,
+    15.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "the real robot's box is open at the front; its motors can be seen in every photo"
+  },
+  {
+   "id": "blade_l",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "color": "#1b1c1f",
+   "parent": "yoke",
+   "rotates_with": "yoke",
+   "actuated_by": "servo",
+   "weapon": {
+    "kind": "axe",
+    "motor": "servo"
+   },
+   "label": "black jigsaw blade, teeth down",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "blade_l"
+    }
+   }
+  },
+  {
+   "id": "pin_l",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "3 mm steel rod",
+   "color": "#8d9096",
+   "parent": "yoke",
+   "rotates_with": "yoke",
+   "retained": "press_fit",
+   "retained_reason": "pressed into the yoke hub",
+   "label": "blade pivot pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_jiggy_sawdust.py",
+    "params": {
+     "part": "pin_l"
+    }
+   }
+  },
+  {
+   "id": "nut_blade_l0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -35.7,
+    27.6571,
+    44.4928
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "yoke",
+   "rotates_with": "yoke"
+  },
+  {
+   "id": "nut_blade_l1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -35.7,
+    32.4716,
+    38.1037
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "yoke",
+   "rotates_with": "yoke"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    9.35,
+    16.5,
+    52.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "photos aws62 and aws63 show the servo sitting open behind the front cross bar",
+   "retained_reason": "case drops into the cross wall's notch, rear ear into a slotted rib; the screwed lid closes both"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "at": [
+    -18.5,
+    8.3,
+    39.7
+   ],
+   "rot": [
+    90.0,
+    90.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "stands between ribs and the cross wall, the screwed lid closes it from above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    20.0,
+    11.3,
+    31.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "tape",
+   "retained_reason": "VHB foam tape on the cross wall"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    24.0,
+    -2.0,
+    55.75
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "nut_switch_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    31.5,
+    -2.0,
+    56.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_switch_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    16.5,
+    -2.0,
+    56.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_alu_0",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -25.0,
+    44.442,
+    9.7091
+   ],
+   "dir": [
+    -0.0,
+    -0.8372,
+    -0.5469
+   ],
+   "through": [
+    "plate_alu"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_alu_1",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -38.0,
+    44.442,
+    9.7091
+   ],
+   "dir": [
+    -0.0,
+    -0.8372,
+    -0.5469
+   ],
+   "through": [
+    "plate_alu"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_clear_0",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    24.0,
+    43.6531,
+    13.7688
+   ],
+   "dir": [
+    -0.0,
+    -0.8616,
+    -0.5077
+   ],
+   "through": [
+    "plate_clear"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.0,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_clear_1",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    38.0,
+    43.6531,
+    13.7688
+   ],
+   "dir": [
+    -0.0,
+    -0.8616,
+    -0.5077
+   ],
+   "through": [
+    "plate_clear"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.0,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_nose_r0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    7.0119,
+    49.9074,
+    9.2486
+   ],
+   "dir": [
+    -0.5937,
+    -0.371,
+    -0.7141
+   ],
+   "through": [
+    "nose"
+   ],
+   "threads_into": "ins_nose_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "reason": "square to its own face of the folded nose; the two faces lean opposite ways, so no screw is square to both"
+  },
+  {
+   "id": "scr_nose_r1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    5.8119,
+    53.8074,
+    8.2198
+   ],
+   "dir": [
+    -0.5937,
+    -0.371,
+    -0.7141
+   ],
+   "through": [
+    "nose"
+   ],
+   "threads_into": "ins_nose_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "reason": "square to its own face of the folded nose; the two faces lean opposite ways, so no screw is square to both"
+  },
+  {
+   "id": "scr_nose_l0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -7.0119,
+    49.9074,
+    9.2486
+   ],
+   "dir": [
+    0.5937,
+    -0.371,
+    -0.7141
+   ],
+   "through": [
+    "nose"
+   ],
+   "threads_into": "ins_nose_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "reason": "square to its own face of the folded nose; the two faces lean opposite ways, so no screw is square to both"
+  },
+  {
+   "id": "scr_nose_l1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -5.8119,
+    53.8074,
+    8.2198
+   ],
+   "dir": [
+    0.5937,
+    -0.371,
+    -0.7141
+   ],
+   "through": [
+    "nose"
+   ],
+   "threads_into": "ins_nose_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "reason": "square to its own face of the folded nose; the two faces lean opposite ways, so no screw is square to both"
+  },
+  {
+   "id": "scr_hatch_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    32.0,
+    8.4,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_hatch_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    11.6,
+    18.4,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_hatch_2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -32.0,
+    8.4,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_hatch_3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -11.6,
+    18.4,
+    2.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "hatch"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_skid_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    9.0,
+    36.5,
+    0.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "skid"
+   ],
+   "threads_into": "tub",
+   "tool": "torx6",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_skid_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -9.0,
+    36.5,
+    0.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "skid"
+   ],
+   "threads_into": "tub",
+   "tool": "torx6",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_skid_2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    0.0,
+    44.0,
+    0.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "skid"
+   ],
+   "threads_into": "tub",
+   "tool": "torx6",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "countersunk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_lid_r0",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    36.0,
+    -14.0,
+    59.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 1.5,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_lid_r1",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    36.0,
+    9.0,
+    59.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 1.5,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_motor_r0",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    41.0,
+    13.0,
+    15.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "motor_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.9,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.2,
+    "head_k": 0.95,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "scr_motor_r1",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    41.0,
+    22.0,
+    15.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "motor_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.9,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.2,
+    "head_k": 0.95,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "scr_blade_r0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    30.5,
+    27.6571,
+    44.4928
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "yoke",
+    "blade_r"
+   ],
+   "threads_into": "nut_blade_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.4
+   },
+   "parent": "yoke"
+  },
+  {
+   "id": "scr_blade_r1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    30.5,
+    32.4716,
+    38.1037
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "yoke",
+    "blade_r"
+   ],
+   "threads_into": "nut_blade_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.4
+   },
+   "parent": "yoke"
+  },
+  {
+   "id": "scr_lid_l0",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    -36.0,
+    -14.0,
+    59.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 1.5,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_lid_l1",
+   "designation": "M2.5x10",
+   "material": "steel",
+   "at": [
+    -36.0,
+    9.0,
+    59.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 1.5,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_motor_l0",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    -41.0,
+    13.0,
+    15.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "motor_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.9,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.2,
+    "head_k": 0.95,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "scr_motor_l1",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    -41.0,
+    22.0,
+    15.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "motor_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 1.6,
+    "clearance_d": 1.9,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.2,
+    "head_k": 0.95,
+    "grip": 1.8
+   }
+  },
+  {
+   "id": "scr_blade_l0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -30.5,
+    27.6571,
+    44.4928
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "yoke",
+    "blade_l"
+   ],
+   "threads_into": "nut_blade_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.4
+   },
+   "parent": "yoke"
+  },
+  {
+   "id": "scr_blade_l1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -30.5,
+    32.4716,
+    38.1037
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "yoke",
+    "blade_l"
+   ],
+   "threads_into": "nut_blade_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.4
+   },
+   "parent": "yoke"
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    31.5,
+    -2.0,
+    59.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid",
+    "switch"
+   ],
+   "threads_into": "nut_switch_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    16.5,
+    -2.0,
+    59.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid",
+    "switch"
+   ],
+   "threads_into": "nut_switch_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_rcy",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_nose_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_nose_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_nose_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "ins_nose_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.15,
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "rubber tyre stretched over the hub rim and glued, as on the real wheels"
+  },
+  {
+   "a": "pin_r",
+   "b": "yoke",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "3 mm pin pressed through the side wall's bore into the yoke hub; it turns with the yoke"
+  },
+  {
+   "a": "pin_r",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "pin runs in the bossed bore of the side wall and carries the blade load"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque"
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "interference_mm": 0.2,
+   "mechanical_key": true,
+   "reason": "rubber tyre stretched over the hub rim and glued, as on the real wheels"
+  },
+  {
+   "a": "pin_l",
+   "b": "yoke",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "3 mm pin pressed through the side wall's bore into the yoke hub; it turns with the yoke"
+  },
+  {
+   "a": "pin_l",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "pin runs in the bossed bore of the side wall and carries the blade load"
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the servo case sits in the cross wall's notch and its ear in a slotted rib, which take the blade torque"
+  },
+  {
+   "a": "servo",
+   "b": "lid",
+   "method": "interlock",
+   "mechanical_key": true,
+   "reason": "the lid lies on the servo case and is held by four M2.5 screws, so the servo cannot lift out"
+  },
+  {
+   "a": "yoke",
+   "b": "servo",
+   "method": "shaft",
+   "mechanical_key": true,
+   "reason": "the yoke's web sits on the servo's splined output with its centre screw; the spline carries the torque"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "ribs on three sides and the cross wall locate the pack, 0.3 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "the screwed lid sits just above the pack and keeps it in its bay"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "3.5 g board on 0.6 mm VHB foam tape over its whole back face, inside the closed bay"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_nose_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_nose_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_nose_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_nose_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  }
+ ]
+}

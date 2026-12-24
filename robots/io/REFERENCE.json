@@ -1,0 +1,129 @@
+{
+ "robot_type": "flipper",
+ "wheels": 4,
+ "weapon": {
+  "kind": "flipper",
+  "axis": "x"
+ },
+ "photos": [
+  "io.aws63.webp"
+ ],
+ "mask_mode": {
+  "io.aws63.webp": "cut"
+ },
+ "view": {
+  "io.aws63.webp": "rear_left_iso"
+ },
+ "view_source": {
+  "io.aws63.webp": "camera solved over 27 landmarks (azimuth 214, elevation 59): the hinge strap and beam are at the near right, the flipper lip at the far left, both visible hub ends face the lower left"
+ },
+ "wheels_source": "three tyres visible (front left, rear left, rear right), the fourth under the raised flipper",
+ "not_robot": {
+  "io.aws63.webp": [
+   {
+    "what": "neighbour robot",
+    "poly": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.3259,
+      0.0
+     ],
+     [
+      0.3259,
+      0.3604
+     ],
+     [
+      0.1704,
+      0.4762
+     ],
+     [
+      0.1704,
+      0.4505
+     ],
+     [
+      0.0,
+      0.4505
+     ]
+    ]
+   },
+   {
+    "what": "blue boxes and score card",
+    "poly": [
+     [
+      0.3259,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.5792
+     ],
+     [
+      0.8978,
+      0.5792
+     ],
+     [
+      0.8978,
+      0.4891
+     ],
+     [
+      0.9519,
+      0.4505
+     ],
+     [
+      0.9519,
+      0.399
+     ],
+     [
+      0.8519,
+      0.3539
+     ],
+     [
+      0.7407,
+      0.3089
+     ],
+     [
+      0.7407,
+      0.2574
+     ],
+     [
+      0.7296,
+      0.2477
+     ],
+     [
+      0.7941,
+      0.1641
+     ],
+     [
+      0.6704,
+      0.0354
+     ],
+     [
+      0.6296,
+      0.0354
+     ],
+     [
+      0.4741,
+      0.1866
+     ],
+     [
+      0.3259,
+      0.0901
+     ]
+    ]
+   }
+  ]
+ },
+ "pose": {
+  "io.aws63.webp": {
+   "arm": 69.0,
+   "horn": 100.15
+  }
+ }
+}
