@@ -23,6 +23,7 @@ import numpy as np
 from .. import catalog
 from ..finding import BLOCKER, fail, ok
 from .arm_sweep import is_arm
+from .waiver import reasoned
 from ..spec import ELECTRONIC
 
 G = "process"
@@ -573,7 +574,7 @@ def _check_part(rp, process_raw, canon, ctx):
     from .. import cache
 
     key = ("process_part", cache.source_hash(__file__), g.key, str(process_raw), canon, p.material, repr(sec),
-           repr((p._extra.get("min_web_mm"), bool(p._extra.get("min_web_reason")))),
+           repr((p._extra.get("min_web_mm"), reasoned(p._extra.get("min_web_reason")))),
            repr(sorted(catalog.KERF_MM.items())))
     return cache.memo("part_check", key, lambda: _analyse(solid, g, p, process_raw, canon, sec))
 
@@ -591,7 +592,7 @@ def _analyse_shape(solid, g, p, process_raw, canon, sec):
         kerf = catalog.KERF_MM.get(str(process_raw).lower(), 0.5)
         probs, info = analyse_sheet_cut(solid, p.material, kerf, sec)
         w = p._extra.get("min_web_mm")   # proven web (e.g. measured on the reference part), with `min_web_reason`
-        if w is not None and p._extra.get("min_web_reason") and info.get("web") is not None and info["web"] >= float(w) - TOL:
+        if w is not None and reasoned(p._extra.get("min_web_reason")) and info.get("web") is not None and info["web"] >= float(w) - TOL:
             probs = [x for x in probs if "thinnest web" not in x[2]]
         return probs, info
     if canon == "sheet_bent":

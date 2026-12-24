@@ -211,7 +211,7 @@ def test_photo_of_another_shape_fails(tmp_path):
 def test_shipped_template_data_is_current():
     """A template edited without `python -m robot.checks.likeness --rebuild` would be built in every verify."""
     from robot.checks import likeness as L, photocam as pc
-    have = np.load(L.DATA, allow_pickle=True)["data"].item()
+    have = L._read_data()
     for p in L.TEMPLATES.glob("*.json"):
         assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}-v{L.VOX_GRID}", p.stem
 

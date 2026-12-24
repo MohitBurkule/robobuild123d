@@ -31,7 +31,7 @@ is the lowest wheel point.
   every night. `robots/STATUS.md` lists the red ones; a blocker not listed there fails the pull request.
 - `robot profiles` lists the rules profiles; `robot profile <name>` prints one. The spec's `profile` key selects it
   (`robot/profiles/<name>.json`): `aws2025` (competition, the default), `dev` (loose engineering margins for the first
-  iterations - legality numbers stay strict), `strict` (tournament-hard margins). Unknown profile or unknown key in the
+  iterations - legality numbers stay strict), `strict` (tournament-hard margins). A run under `dev` is PARTIAL, never a pass. Unknown profile or unknown key in the
   JSON fails loudly instead of falling back to a default.
 - `robot llm-pack [dir]` regenerates the LLM pack (`llm/`: SKILL.md plus examples/) from the live verifier sources;
   the drift test (robot/tests/test_llm_pack.py) fails if the checked-in copy is stale.
@@ -52,7 +52,8 @@ parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{fails
   Give `slicer_mass_g` or `scale_mass_g` when you have a real number; they narrow the mass uncertainty.
   A declared mass has to fit the model (`mass.declared_value`, BLOCKER): `solid_fraction` 0.3 to 1.05 for a print (0.12 for TPU), 1.0 for
   everything else; `slicer_mass_g` between those and 1.1 x solid; `scale_mass_g` within 25 % of the catalogue or the model, or with
-  `scale_source` (photo or date of the weighing, or the shop page that gives the mass); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
+  `scale_source` (a photo in the robot's folder, the date of the weighing as YYYY-MM-DD, or the address of the shop page); `mass_g` on a part
+  without a known `material` needs the same in `mass_source`; `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
 - `retained`: how a part with no screw stays put (`tape`, `adhesive`, `press_fit`, `velcro`). Otherwise it must be captive in a pocket.
 - `fused_with`: printed as one piece with that part (same material, both printed). A wedge in PETG on a nylon shell is NOT fused.
   Walls and inside corners are judged on the whole print, so a colour inlay 0.5 mm deep in a thick plate is fine; one in a plate that is thin itself is not.
@@ -78,6 +79,8 @@ JSON with `"type"`; everything is centred on its own origin, use `place` to move
 - `mirror {shape, axis:"x"|"y"|"z"}`: reflect across the plane normal to that axis.
 - `model {file, params}` (or `"model": "file.py", "params": {...}` on the part): a Python file next to the spec defining
   `build(**params)` that returns a build123d solid (or a BuildPart). Use it when JSON gets awkward; it is cached by file content.
+  It runs in a process of its own (`robot/isolate.py`): only the solid comes back, so nothing it does to `robot.*` reaches the checks.
+  That is no sandbox: verify a stranger's robot folder as you would run a stranger's program.
 Build pockets by subtracting boxes from the housing. A part at `at` is that shape moved to that position.
 
 ### fasteners[]
@@ -764,7 +767,8 @@ NOT CHECKED, never a pass.
 ## What an exception can and cannot do
 
 - `waive` on a fastener: key = the exact check id (`fastener_seat.csk_flush`; a group name does nothing), reason of 20 characters or more naming a
-  part id of THIS robot's own `reference_cad` / `reference_bom`. Measured strength is never waived: `fastener.engagement`, `fastener_seat.thread_bite`,
+  part id of THIS robot's own `reference_cad` / `reference_bom`, whose file (`reference_doc.path` or `reference_cad.corners`) and photos are in the
+  robot's folder. Measured strength is never waived: `fastener.engagement`, `fastener_seat.thread_bite`,
   `fastener_seat.pilot_open`, `strength.bolt_pullout`. `loose_ok`, `gap_ok` and intent `exempt` need the same kind of reason.
 - Weapon shaft, bearings and uprights (`strength.shaft`, `.bearing`, `.upright`): the load is the robot stopped at 100 g, and
   more when the weapon hits harder than 0.4 N s, the usual hit of real spinners of this class (`design_hit_n.<weapon>` in the
@@ -773,17 +777,25 @@ NOT CHECKED, never a pass.
 - `allow_overlap` is for fits. Where the parts stand it counts to 2 mm deep; more counts only while a joint is swept (linkages).
   `interference.allowed_bulk` (BLOCKER): a listed pair shares over 20 mm3 that is over 0.5 mm thick on average, so one part runs through the other.
 - `reference_copy` / `proven_design` need `source` (or `evidence`) and photos in `reference/` (`validity.copy_unsourced`).
+- A reason (`thin_wall_deviation`, `sharp_corners_ok`, `retained_reason`, ...) is a sentence: 20 characters, four different words. A tick is ignored.
+- A threshold in `review.<group>` moves between half and twice its default at most; `integrity` cannot be switched off.
+- `mass.rolls` (BLOCKER): `locomotion: walker` with a round part on the floor about a turning axle is a wheeled robot, whatever the part's `kind`.
+  `mass.non_roller` (WARNING) names the 225 g limit when it is used.
+- `validity.ratings` (BLOCKER): a rating that is no positive number, a `ratings_source` that is no address, or `max_cells` above the maker's range
+  without one.
 - `ratings` better than the catalogue's are ignored without `ratings_source` (the datasheet's http address).
-- `fastener_seat.thread_bite` under 20 % is a blocker whatever `hole.into` says: the screw turns in air.
-- `validity.robot_type`, `validity.locomotion`, `validity.joint`: a misspelt word or a joint without axis, pivot or range is an error, not a skipped check.
+- `fastener_seat.thread_bite` under 20 % is a blocker whatever `hole.into` says: the screw turns in air. A nut, insert or
+  standoff without a catalogue entry has only the thread that is modelled: bore it no wider than the screw.
+- `validity.robot_type`, `validity.locomotion`, `validity.joint`: a misspelt word or a joint without axis, pivot or range (under 1 deg or 0.2 mm) is an error, not a skipped check.
 
 ## Waiver audit (`waiver.*`, group `waiver_audit`)
 
 Rule: **every opt-out is dated, individual and budgeted.** The group inventories EVERY waiver a spec carries
-(`waiver.inventory`, note, metric `waiver.count`). `waiver.no_expiry` (WARNING): a waiver without an `expires` date —
+(`waiver.inventory`, note, metric `waiver.count`) and counts the keys taken on the author's word, such as `solid_fraction` or `exposed`
+(metric `waiver.declared`). `waiver.no_expiry` (WARNING): a waiver without an `expires` date —
 end the reason with ` [expires YYYY-MM-DD]`. `waiver.expired` (BLOCKER): the date has passed — fix the design and delete
-the waiver, or re-argue it with a new date. `waiver.budget` (WARNING): more than `review.waiver_audit.max` (25) waivers
-in one spec, or more than `max_per_part` (4) on one part — redesign instead of waiving. `waiver.blanket` (BLOCKER for a
+the waiver, or re-argue it with a new date. `waiver.budget` (WARNING): more than `review.waiver_audit.max` (25, at most 50) waivers
+in one spec, or more than `max_per_part` (4, at most 8) on one part — redesign instead of waiving. `waiver.blanket` (BLOCKER for a
 reasonless group switch, WARNING otherwise): `enabled: false` for a whole group without a written reason (>= 20 chars),
 or a waive key that is a bare group prefix (`joint`, `fastener`, `*`) instead of one check id. `waiver.duplicate_reason`
 (WARNING): the same reason text pasted on >= 4 waivers — say what was measured at each place.

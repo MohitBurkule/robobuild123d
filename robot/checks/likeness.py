@@ -394,6 +394,16 @@ def _compute_template(name):
     return v, photocam.coarse(photocam.triangles(w))
 
 
+def _read_data():
+    """The shipped file as {name: {hash, vox, tri}}: plain arrays only, a pickle in it is refused (it would run code)."""
+    have = {}
+    with np.load(DATA, allow_pickle=False) as z:
+        for key in z.files:
+            name, k = key.rsplit(".", 1)
+            have.setdefault(name, {})[k] = z[key]
+    return {n: {**d, "hash": str(d["hash"])} for n, d in have.items()}
+
+
 def template_data(rebuild=False):
     """{name: (voxel set, triangles)} for every bundled template, from the shipped npz when its hash matches."""
     global _TD
@@ -401,8 +411,7 @@ def template_data(rebuild=False):
         return _TD
     have = {}
     if DATA.exists() and not rebuild:
-        z = np.load(DATA, allow_pickle=True)
-        have = z["data"].item()
+        have = _read_data()
     out, changed = {}, False
     for p in sorted(TEMPLATES.glob("*.json")):
         h = f"{_thash(p)}-t{photocam.COARSE_MM:g}-v{VOX_GRID}"  # both grids are part of the data
@@ -418,7 +427,7 @@ def template_data(rebuild=False):
         out[p.stem] = (set(map(tuple, d["vox"])), d["tri"] * photocam.COARSE_MM)
     if changed and rebuild:
         try:
-            np.savez_compressed(DATA, data=np.array(have, dtype=object))
+            np.savez_compressed(DATA, **{f"{n}.{k}": np.asarray(a) for n, d in have.items() for k, a in d.items()})
         except OSError:
             pass
     _TD = out
