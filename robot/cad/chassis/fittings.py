@@ -8,12 +8,13 @@ from dataclasses import dataclass
 import build123d as bd
 
 from robot.cad.bay import Box3, Face
-from robot.shapes import box, rod_x
+from robot.shapes import box, one, rod_x
 
 from .bought import Gearmotor, Servo
 from .shell import OPEN, Lid
 
 TAB_ROOM = 0.3          # mm beside a solder tab
+GROOVE_R = 1.05         # mm, round the end of a shaft's groove: no crack starts there
 ROOT = 0.2              # mm a fitting is sunk into the floor, so that it is one print with it
 
 
@@ -92,7 +93,8 @@ class Bay:
 class Cradle(Bay):
     """Ribs across a part: they carry it off the floor and their cheeks grip its long sides.
 
-    `ribs` are (x0, x1) in the robot's frame. `cheek` 0 leaves plain pads. `grip` is the cheeks' height above the underside."""
+    `ribs` are (x0, x1) in the robot's frame. `cheek` 0 leaves plain pads. `grip` is the cheeks' height above the underside.
+    `seat` is the width of the ribs under the part, for one whose cheeks have round feet; without it they run from cheek to cheek."""
 
     name: str
     body: Box3
@@ -102,11 +104,13 @@ class Cradle(Bay):
     gap: float = 0.0
     under: float = 0.0
     stops: tuple = ()
+    seat: float | None = None
 
     def blocks(self, floor: float) -> list[Box3]:
         (_, y0, z0), (_, y1, _) = self.body.lo, self.body.hi
         near, far, root = self.gap, self.gap + self.cheek if self.cheek else 0.0, floor - ROOT
-        out = [span(a, b, y0 - far, y1 + far, root, z0 - self.under) for a, b in self.ribs]
+        over = far if self.seat is None else (self.seat - self.body.size[1]) / 2
+        out = [span(a, b, y0 - over, y1 + over, root, z0 - self.under) for a, b in self.ribs]
         if self.cheek:
             out += [span(a, b, *side, root, z0 + self.grip) for a, b in self.ribs
                     for side in ((y0 - far, y0 - near), (y1 + near, y1 + far))]
@@ -260,6 +264,7 @@ class MotorSeat(Placed):
                                     # inside corners are rounded into that clearance
     out: float = 0.0                # with `rise`: how far the motor slides inwards before it can lift out,
     rise: float = 0.0               # and how high its shaft tip then rises in a groove, for a wall that stays closed over it
+    seat: float | None = None       # width of the saddles under the motor, see `Cradle`
 
     @property
     def slot_half(self) -> float:
@@ -272,7 +277,7 @@ class MotorSeat(Placed):
     def blocks(self, floor: float) -> list[Box3]:
         grip = self.motor.height / 2 if self.grip is None else self.grip
         saddle = Cradle(self.name, self.body, self.ribs, self.cheek, grip, self.gap, self._under,
-                        (self.stop,) if self.stop else ())
+                        (self.stop,) if self.stop else (), self.seat)
         return saddle.blocks(floor)
 
     def cuts(self, outside: float, top: float) -> list:
@@ -289,7 +294,11 @@ class MotorSeat(Placed):
         if not self.rise:
             return [*out, bore, box(inner, outer, self.y - h, self.y + h, self.z, top)]
         end, up = self.x + m.tip - self.out + (h - m.collar_r), self.z + self.rise
-        return [*out, bore, box(inner, end, self.y - h, self.y + h, self.z, up), rod_x(h, inner, end, self.y, up)]
+        if end <= inner:                                # the tip is clear of the wall before it rises
+            return [*out, bore]
+        ends = [rod_x(h, inner, end, self.y, z) for z in (self.z, up)]
+        groove = one(ends[0] + box(inner, end, self.y - h, self.y + h, self.z, up) + ends[1], "last")
+        return [*out, bore, groove.fillet(GROOVE_R, groove.edges().group_by(bd.Axis.X)[-1])]
 
 
 @dataclass(frozen=True)

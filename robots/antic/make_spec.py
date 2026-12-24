@@ -162,4 +162,5 @@ spec = {
 }
 if teardown:
     spec["teardown"] = teardown
-write_spec(HERE, spec)
+if __name__ == "__main__":
+    write_spec(HERE, spec)

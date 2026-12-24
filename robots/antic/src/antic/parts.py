@@ -77,7 +77,7 @@ def flap_screws():
 
 # --------------------------------------------------------------------------------------------------------- tub
 # The shell's side walls are as thick as the plan's inset wants everywhere but beside the tank and at the pods.
-KEEP = ((P.WALL_IN, P.WALL_X, P.TUB_Y0, P.POD_Y0), (P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.NOSE_Y))
+KEEP = ((P.WALL_IN, P.WALL_X, P.TUB_Y0, P.POD_Y0 + P.WALL), (P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.NOSE_Y))
 PLAN = Plan.tee(P.WALL_X, P.POD_X, P.TUB_Y0, P.POD_Y0, P.NOSE_Y, 0, 0, 0)
 
 
@@ -91,8 +91,8 @@ CHASSIS = Chassis(
           posts=tuple(Post(s * P.POST_X, P.POST_Y, P.POST_HALF, square=True) for s in (1, -1)),
           keep=tuple(k for x0, x1, *ys in KEEP for k in ((x0, x1, *ys), (-x1, -x0, *ys)))),
     Lid(PLAN, P.FOOT_Z, P.FOOT_Z + P.FOOT_T),             # the deck's two feet stand at this height
-    motors=(MotorSeat("motor", P.MOTOR, P.MOTOR_X, P.FRONT_Y, P.AXLE_Z, P.SADDLES, P.CRADLE_T, P.MOTOR_GAP, P.SEAT_GAP,
-                      slot_gap=P.SHAFT_GAP, way=0.0, out=P.MOTOR_IN, rise=P.MOTOR_UP),),
+    motors=(MotorSeat("motor", P.MOTOR, P.MOTOR_X, P.FRONT_Y, P.AXLE_Z, ((P.CRADLE_X0, P.CRADLE_X1),), P.CRADLE_T, P.MOTOR_GAP, P.SEAT_GAP,
+                      slot_gap=P.SHAFT_GAP, way=0.0, out=P.MOTOR_IN, rise=P.MOTOR_UP, seat=P.SEAT_W),),
     bays=(_fence("receiver", P.ESC, P.ESC_X, P.ESC_Y, ("-x", "-y")), _fence("switch", P.SWITCH, P.SWITCH_X, P.SWITCH_Y, ("-y", "+y")),
           _fence("valve", P.VALVE, P.VALVE_X, P.VALVE_Y, ("-x", "+x", "-y"))),
 )
@@ -297,9 +297,7 @@ def dish(y, end):
 
 
 def hub_front():
-    y, z = P.FRONT_Y, P.AXLE_Z
-    r = 2 * P.SHAFT_R
-    return dish(y, P.TYRE_X1) - (x_rod(0, BIG, y, z, P.SHAFT_R) - box(0, BIG, y - r, y + r, z + P.SHAFT_FLAT, z + r))
+    return dish(P.FRONT_Y, P.TYRE_X1) - P.MOTOR.d_bore(0, BIG, P.FRONT_Y, P.AXLE_Z)
 
 
 def hub_rear():
