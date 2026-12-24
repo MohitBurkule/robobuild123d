@@ -139,10 +139,10 @@ def run_job(job: dict) -> dict:
     with tempfile.TemporaryDirectory(prefix="robust_", dir=job.get("tmpdir")) as td:
         tmp = Path(td)
         store = tmp / "integrity.json"
-        src_store = integrity.store_path(base_raw.get("name"))
+        src_store = integrity._store(Spec(base_raw, Path(spec_path).parent))
         if Path(src_store).exists():
             shutil.copy(src_store, store)
-        integrity.store_path = lambda name: store  # never move the real previous-volume baseline
+        integrity._store = lambda spec: store  # never move the real previous-volume baseline
         if job.get("file") or job.get("regen"):  # regen: the baseline is generated from the sources too, never the committed spec.json
             spec_dir, dst = stage_copy(spec_path, model_rel, tmp)
             if job.get("file"):

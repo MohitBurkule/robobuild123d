@@ -19,7 +19,7 @@ import os
 import numpy as np
 import trimesh
 
-from . import cache, catalog, geom, meshq, profile, shapes, xform
+from . import cache, catalog, geom, measure, meshq, profile, shapes, xform
 from .cad import fastener_catalog
 from .spec import Spec
 
@@ -293,12 +293,12 @@ class Body:
         m = np.all((P >= lo - 1e-9) & (P <= hi + 1e-9), axis=1)
         if m.any():
             Q = P[m]
-            out[m] = cache.memo("inside", ("in", cache.body_sig(self), Q), lambda: _contains(self.mesh, Q))
+            out[m] = cache.memo("inside", ("in", measure._qv(), cache.body_sig(self), Q), lambda: _contains(self.mesh, Q))
         return out
 
     def distance(self, P) -> np.ndarray:
         P = np.atleast_2d(np.asarray(P, float))
-        return cache.memo("distance", ("dist", cache.body_sig(self), P),
+        return cache.memo("distance", ("dist", measure._qv(), cache.body_sig(self), P),
                           lambda: meshq.distance(self.mesh, P))
 
     def sdf(self, P) -> np.ndarray:
@@ -473,7 +473,7 @@ def route_geom(rt):
             mesh = m
     except Exception:  # noqa: BLE001
         pass
-    g = geom.PartGeom("wire", mesh.vertices, mesh.faces, mesh.volume, mesh.center_mass, np.zeros((3, 3)), None)
+    g = geom.PartGeom("wire:" + cache.h(pts, rt.od_mm), mesh.vertices, mesh.faces, mesh.volume, mesh.center_mass, np.zeros((3, 3)), None)
     g.route = copy.copy(rt)
     return g
 

@@ -23,7 +23,7 @@ from ..spec import Spec
 
 # Bumped whenever a check is added or changed. 7 = the Rust crate's revision; 8 adds belt/fork tension (python port); 9 adds
 # wheel running clearance, wheel exposure, targets, fused/key/tape/press-fit evidence, stall-current battery peak.
-CHECKS_REVISION = 61  # 61: declared masses must fit the model, waivers cite the robot's own reference and never cover measured strength, allow_overlap is a fit (2 mm, no wall through a wall), a copy needs source and photos, ratings above the catalogue need a datasheet, misspelt words and joints without range are errors, only a run of every design group can pass; 60: a front part is also judged as one piece with what it is fused to, and what hangs on it does not support it; 59: a thin sticker is a warning, clear parts a photo hardly shows (`see_through`) stay out of the outline; 58: a low front part is judged by its bending stress however thick it is, on the piece that carries the load and with its hollows, a printed nose shown in a photo (`printed_front`) is a warning; 57: craft group, spinner-in-motion checks (spin_dyn), ground.pitch_rest, integrity.nonempty, exposed motors only on copies of proven robots, a printed thread needs its pilot; 56: the main bodies of two builds are compared by exact volume, voxel cells of the template-copy check no longer merge; 54: a blade or fork is known by its shape and place (a thin low front lip), not by its name, for the side-hit bending check; 53: teardown and overlap checks work on solids cut down to the neighbourhood (same results, faster), a flanged F683 is not read as a 683; 52: sheet bent at r >= 10 t is rolled (short ends, holes in the arc), a catalogue switch with a lever travel counts as a slide switch; 51: a slide switch flat in a side wall may throw sideways, thread engagement is counted from the sunk head; 50: a joint angle per photo (`pose`), teardown moves with several legs (`path`), `not_robot` polygons may surround the robot; 49: `not_robot` polygons name other objects in a photo; a countersunk head is seated by its cone, unknown drive currents are reported and not judged; 48: corner sections look triangles up by cell (same results, faster); a declared motor shaft is measured inside the motor only (a thicker prop thread outside the bell); 47: weapons on bearings round a shaft that stands still (tapped ends, bearings in the rotor, spacer tubes), the main body of a photo build is compared on a grid fine enough for sheet; 46: the photo camera search aligns cropped outlines and ends with a polish at full width, the ungeared rest of a limited group sweeps only its range, ring, shell and eggbeater weapons get every spinner check, MR63 may be 2.0 or 2.5 mm wide, a blade fixed to a split motor's bell runs on that motor; 45: a gear pair is turned only through its joints' travel, a photo build may carry its own weapon facts; 44: tool_access honours `access_before`, the pack limit is where the 5 V regulator gives out (2.75 V per cell, 3.3 on 1S) and HV packs start at their own voltage, a robot that rests pitched on its front is judged in that pose, parts that swing past each other are no joint for sharp corners, a blade on its motor's bell is a warning for archetype.disc_supported on a sourced copy; 43: a sourced reference copy may lean its weapon axis up to 20 deg (warning); 42: a photo of another build is scored on that build (`build` in REFERENCE.json), a modelled or surface nut is probed as such, a wire's first run at its motor's own phase port may pass that motor's bell; 41: a limited hinge (swinging arm) is a moving chassis for the plates, motors and spinners mounted on it, and its floor clearance follows its joint range; 40: declared gear pairs (`gears`) are turned together at their ratio instead of colliding in the sweeps; 39: bolt_pullout samples the thread, not the pilot hole; a rotor on its motor bell is a warning on a sourced copy; weapon width covers the whole rotor; an undeclared joint sweeps a full turn past wires; 38: likeness fits a pinhole camera to each photo (photocam) and needs IoU 0.87 (0.80 with flat cameras); 37: a split outrunner bell uses the motor tap limit, a stub axle bolted to the weapon counts as a support; 36: distance, inside and ray queries through robot.meshq (libigl), a point exactly on a surface is never inside (was random); sharp_corner reads one bend at a time and skips closed rings; 35: wire.spans_rotation accepts a hinge with a declared limited range when slack_mm covers the arc; 34: combat and coverage groups registered again and spinner.reach blocks again (lost in robot PRs on 2026-11-19), solids measured correctly under manifold3d 4; 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
+CHECKS_REVISION = 62  # 62: the volume baseline moves only with a pass and is kept per folder, a stale wiring or teardown baseline runs the real group, a robustness sweep that finished nothing is no pass; 61: declared masses must fit the model, waivers cite the robot's own reference and never cover measured strength, allow_overlap is a fit (2 mm, no wall through a wall), a copy needs source and photos, ratings above the catalogue need a datasheet, misspelt words and joints without range are errors, only a run of every design group can pass; 60: a front part is also judged as one piece with what it is fused to, and what hangs on it does not support it; 59: a thin sticker is a warning, clear parts a photo hardly shows (`see_through`) stay out of the outline; 58: a low front part is judged by its bending stress however thick it is, on the piece that carries the load and with its hollows, a printed nose shown in a photo (`printed_front`) is a warning; 57: craft group, spinner-in-motion checks (spin_dyn), ground.pitch_rest, integrity.nonempty, exposed motors only on copies of proven robots, a printed thread needs its pilot; 56: the main bodies of two builds are compared by exact volume, voxel cells of the template-copy check no longer merge; 54: a blade or fork is known by its shape and place (a thin low front lip), not by its name, for the side-hit bending check; 53: teardown and overlap checks work on solids cut down to the neighbourhood (same results, faster), a flanged F683 is not read as a 683; 52: sheet bent at r >= 10 t is rolled (short ends, holes in the arc), a catalogue switch with a lever travel counts as a slide switch; 51: a slide switch flat in a side wall may throw sideways, thread engagement is counted from the sunk head; 50: a joint angle per photo (`pose`), teardown moves with several legs (`path`), `not_robot` polygons may surround the robot; 49: `not_robot` polygons name other objects in a photo; a countersunk head is seated by its cone, unknown drive currents are reported and not judged; 48: corner sections look triangles up by cell (same results, faster); a declared motor shaft is measured inside the motor only (a thicker prop thread outside the bell); 47: weapons on bearings round a shaft that stands still (tapped ends, bearings in the rotor, spacer tubes), the main body of a photo build is compared on a grid fine enough for sheet; 46: the photo camera search aligns cropped outlines and ends with a polish at full width, the ungeared rest of a limited group sweeps only its range, ring, shell and eggbeater weapons get every spinner check, MR63 may be 2.0 or 2.5 mm wide, a blade fixed to a split motor's bell runs on that motor; 45: a gear pair is turned only through its joints' travel, a photo build may carry its own weapon facts; 44: tool_access honours `access_before`, the pack limit is where the 5 V regulator gives out (2.75 V per cell, 3.3 on 1S) and HV packs start at their own voltage, a robot that rests pitched on its front is judged in that pose, parts that swing past each other are no joint for sharp corners, a blade on its motor's bell is a warning for archetype.disc_supported on a sourced copy; 43: a sourced reference copy may lean its weapon axis up to 20 deg (warning); 42: a photo of another build is scored on that build (`build` in REFERENCE.json), a modelled or surface nut is probed as such, a wire's first run at its motor's own phase port may pass that motor's bell; 41: a limited hinge (swinging arm) is a moving chassis for the plates, motors and spinners mounted on it, and its floor clearance follows its joint range; 40: declared gear pairs (`gears`) are turned together at their ratio instead of colliding in the sweeps; 39: bolt_pullout samples the thread, not the pilot hole; a rotor on its motor bell is a warning on a sourced copy; weapon width covers the whole rotor; an undeclared joint sweeps a full turn past wires; 38: likeness fits a pinhole camera to each photo (photocam) and needs IoU 0.87 (0.80 with flat cameras); 37: a split outrunner bell uses the motor tap limit, a stub axle bolted to the weapon counts as a support; 36: distance, inside and ray queries through robot.meshq (libigl), a point exactly on a surface is never inside (was random); sharp_corner reads one bend at a time and skips closed rings; 35: wire.spans_rotation accepts a hinge with a declared limited range when slack_mm covers the arc; 34: combat and coverage groups registered again and spinner.reach blocks again (lost in robot PRs on 2026-11-19), solids measured correctly under manifold3d 4; 33: any limited revolute joint (hinged forks, flaps) sweeps only its declared range in wire.rotor_clearance, and rotor_groups' 5-tuple callers fixed (wire_review/electrical/realworld crashed); 32 merges dev's rev 22 (hinged weapons judged by declared joint range, servo/gearmotor actuator, no printed-tooth rule in arm_sweep) into the blitz line; 31 completes the seam-aware cut_breakout: the ring points the mating half does not carry as
 # material may fall into material one of its declared cuts removed (a split-plane shaft bore opening into the tyre
 # slot or the motor pocket was misread as a breakout); declared voids now carry the ring too, real free-edge breakouts
 # still fail
@@ -114,12 +114,16 @@ def group_stats(rep, owned, sel=None):
         rep.not_run = [x for x in sel.not_run if x["group"] not in rep.groups]
 
 
+STALE = "stale"
+
+
 def _proxy(ctx, name, rep, sel):
-    """Inner tier: judge slow group `name` with its robot.proxy stand-in. None when it cannot run (no baseline)."""
+    """Inner tier: judge slow group `name` with its robot.proxy stand-in. None when it cannot run (no baseline), STALE when
+    the last full run no longer describes this design."""
     from .. import proxy
 
     pg = registry.INFO[name].proxy
-    base = proxy.load_baseline(ctx.r.spec.name) if pg in ("assembly", "wiring") else {}
+    base = proxy.load_baseline(ctx.r.spec.name, base_dir=ctx.r.spec.base_dir) if pg in ("assembly", "wiring") else {}
     if pg in ("assembly", "wiring") and not base.get("routes" if pg == "wiring" else "assembly"):
         if pg == "wiring" and not ctx.r.spec.wires:
             rep.timings_s[f"proxy.{pg}"] = 0.0
@@ -129,6 +133,8 @@ def _proxy(ctx, name, rep, sel):
         return None
     found, t = proxy.run(ctx, [pg], None, base)
     rep.timings_s.update(t)
+    if base and any(not f.passed and f.severity == BLOCKER for f in found):
+        return STALE  # the design moved away from the last full run, which says nothing about whether it works: judge it in full
     return found
 
 
@@ -161,6 +167,7 @@ def verify_resolved(r, opts: Options) -> Report:
         ctx = Ctx(r, world_mod.World.start(r), opts)
         side = SideWork(r, opts, [n for n in SIDE if n in sel.run and n not in sel.proxies and not _cached(n, r, opts, base_key)])
         for name, _deep_only in GROUPS:
+            stale = False
             if name in sel.proxies:
                 t0 = time.time()
                 try:
@@ -169,14 +176,16 @@ def verify_resolved(r, opts: Options) -> Report:
                     found = [fail("checks.crashed", "checks", BLOCKER, "A check crashed",
                                   f"the fast proxy of `{name}` raised {type(e).__name__}: {e}. Its verdicts are unknown.")]
                     rep.timings_s[f"proxy.{name}"] = round(time.time() - t0, 3)
-                if found is not None:
+                stale = found is STALE
+                if found is not None and not stale:
                     findings.extend(tag(found, name))
                     owned.append((name, "proxy", found))
                     ctx.not_checked.append(f"`{name}`: judged by its fast proxy only (inner tier); a pass is a strong hint, "
                                            f"not a verdict. Run --tier full for the real group")
                     _progress(name, t0, "proxy", findings)
-                continue
-            if name not in sel.run and name not in unregistered:
+                if not stale:
+                    continue
+            if not stale and name not in sel.run and name not in unregistered:
                 continue
             t0 = time.time()
             try:
@@ -240,7 +249,7 @@ def verify_resolved(r, opts: Options) -> Report:
     from .. import autohelp  # measured context, mass budget, jiggle proposal: always, so nobody forgets a tool
     autohelp.enrich(rep, ctx, r)
     if ctx is not None and (rep.routes or rep.assembly) and not r.fast and cache.enabled():
-        _store_baseline(r.spec.name, rep)
+        _store_baseline(r.spec, rep)
     rep.summary.update(exceptions)
     return rep
 
@@ -259,17 +268,18 @@ def apply_exceptions(spec, findings) -> dict:
     return out
 
 
-def _store_baseline(name, rep):
-    """Keep this run's routes / teardown order where the inner tier's proxies find them (robot.proxy.baseline_path)."""
+def _store_baseline(spec, rep):
+    """Keep this run's routes / teardown order, if their groups had no blocker, where the inner tier's proxies find them (robot.proxy.baseline_path)."""
     from dataclasses import asdict
 
     from .. import proxy
 
     try:
-        p = proxy.baseline_path(name)
+        p = proxy.baseline_path(spec.name, spec.base_dir)
         old = json.loads(p.read_text()) if p.is_file() else {}
-        new = {"routes": [asdict(x) for x in rep.routes] or old.get("routes") or [],
-               "assembly": [asdict(x) for x in rep.assembly] or old.get("assembly") or []}
+        clean = lambda g: not rep.groups.get(g, {}).get("blockers")
+        new = {"routes": ([asdict(x) for x in rep.routes] if clean("wiring") else None) or old.get("routes") or [],
+               "assembly": ([asdict(x) for x in rep.assembly] if clean("assembly") else None) or old.get("assembly") or []}
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(new))
     except Exception:  # noqa: BLE001 - a convenience for later inner runs, never a reason to fail this one

@@ -29,7 +29,7 @@ def verify(a, print_report):
     ctx = Ctx(r, world_mod.World.start(r), Options(fast=a.fast))
     rep = Report(name=s.name, profile=r.profile.name)
     rep.timings_s["build"] = round(time.time() - t0, 3)
-    rep.findings, t = run(ctx, groups, _split(a.parts), load_baseline(s.name, a.baseline))
+    rep.findings, t = run(ctx, groups, _split(a.parts), load_baseline(s.name, a.baseline, s.base_dir))
     rep.timings_s.update(t)
     rep.metrics = ctx.metrics
     rep.not_checked = ["Proxy run: a pass is a strong hint, not a verdict; run the full groups before merging"] + ctx.not_checked

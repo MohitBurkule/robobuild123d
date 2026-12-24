@@ -14,11 +14,12 @@ _QSRC = None
 
 
 def _qv():
+    """Version of the code behind every memoised query: a fix there must not return old answers."""
     global _QSRC
     if _QSRC is None:
         from pathlib import Path
         d = Path(__file__).parent
-        _QSRC = cache.source_hash(d / 'measure.py', d / 'geom.py')
+        _QSRC = cache.h(cache.source_hash(*(d / f for f in ('measure.py', 'geom.py', 'meshq.py', 'world.py'))), cache.lib_versions())
     return _QSRC
 
 
