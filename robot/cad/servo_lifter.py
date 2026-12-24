@@ -59,10 +59,12 @@ class Core:
     rear_y: float                        # back of the tub
     lid_z: float                         # top of the tub's walls
     servo: tuple                         # middle x, shaft y, shaft z
-    battery: tuple                       # x, y of the pack, long side along Y
-    esc: tuple                           # x, y of the board, long side along Y
+    battery: tuple                       # x, y of the pack, long side along Y, or along X with `battery_across`
+    esc: tuple                           # x, y of the board, long side along Y; with a third number it lies on the lid, whose top is at that height, along X
     hinge: tuple                         # y, z of the lifter's axle
     screws: tuple = ()                   # (x, y) of the lid screws, both sides given
+    battery_across: bool = False
+    from_below: bool = False             # the lid screws come up through the belly instead
     horn_r: float = 13.0                 # servo shaft to drive pin
     horn_rest: float = -20.0             # angle of the horn when the weapon is down
     lift: float = 28.0                   # travel of the weapon; negative turns the front down
@@ -165,6 +167,20 @@ class Core:
         x0 = self.servo[0] + self.servo_size[2] / 2 + 0.25
         return x0, x0 + 1.5
 
+    @cached_property
+    def battery_size(self):
+        """Pack as `tray` takes it: along Y, along X, height."""
+        long, wide, high = catalog_size(self.battery_id)
+        return (wide, long, high) if self.battery_across else (long, wide, high)
+
+    @cached_property
+    def esc_on_lid(self):
+        return len(self.esc) == 3
+
+    @cached_property
+    def esc_floor(self):
+        return self.esc[2] if self.esc_on_lid else self.deck
+
     # -------------------------------------------------------------------------------------------- lifting gear
     def pin(self, deg):
         """Drive pin (y, z) with the horn at `deg`."""
@@ -258,7 +274,12 @@ class Core:
             out += fork - span(self.ear_x - half, self.ear_x + half, *sorted((y + s * (case - 1), y + s * end)), floor - 0.8, FAR)
         return out
 
-    def tray(self, at, size, z1):
+    def board_tray(self):
+        long, wide, high = catalog_size(self.esc_id)
+        size = (wide, long, high) if self.esc_on_lid else (long, wide, high)
+        return self.tray(self.esc[:2], size, self.esc_floor + self.pad + 1.6, self.esc_floor)
+
+    def tray(self, at, size, z1, floor=None):
         """Stops round a box, one on every side near its ends, and two bars under it for the foam."""
         (x, y), (ly, lx, h) = at, size
         hx, hy, t, half = lx / 2 + self.snug, ly / 2 + self.snug, self.rib, 3.0
@@ -266,7 +287,7 @@ class Core:
         keep, bars = span(x - half, x + half, y - FAR, y + FAR, 0, z1), []
         for cy in (y - hy / 2, y + hy / 2):
             keep += span(x - FAR, x + FAR, cy - half, cy + half, 0, z1)
-            bars.append(span(x - hx / 2, x + hx / 2, cy - 0.8, cy + 0.8, 0, self.deck + self.pad - TOUCH))
+            bars.append(span(x - hx / 2, x + hx / 2, cy - 0.8, cy + 0.8, 0, (self.deck if floor is None else floor) + self.pad - TOUCH))
         return (ring & keep) + bars[0] + bars[1]
 
     @staticmethod
@@ -286,8 +307,9 @@ class Core:
             return plan_profile(self.mirrored_plan(outline(inset)), z0, z1)
         body = half_plan(0, 0, self.lid_z) - half_plan(self.wall, self.deck, FAR)
         body += both(self.wells() + self.cradle()) + self.servo_mount()
-        body += self.tray(self.battery, catalog_size(self.battery_id), self.deck + self.pad + 3)
-        body += self.tray(self.esc, catalog_size(self.esc_id), self.deck + self.pad + 1.6)
+        body += self.tray(self.battery, self.battery_size, self.deck + self.pad + 3)
+        if not self.esc_on_lid:
+            body += self.board_tray()
         for solid in extra:
             body += solid
         body = body & self.room(outline)
@@ -302,7 +324,8 @@ class Core:
         body -= both(rod_x(slot, self.well_x0 - 1, self.well_x1 + 1, 0, self.axle_z)
                      + span(self.well_x0 - 1, self.well_x1 + 1, -slot, slot, self.axle_z, FAR))
         for sx, sy, *z in self.screws:
-            body = combined(body, self.bore(sx, sy, *z), cut=True)
+            hole = self.shank(sx, sy, FAR) if self.from_below else self.bore(sx, sy, *z)
+            body = combined(body, hole, cut=True)
         for hole in (part for solid in cuts for part in solid.solids()):
             body = combined(body, hole, cut=True)
         return one(body)
@@ -316,7 +339,10 @@ class Core:
             return one(body)
         radii = sorted((self.blend * k for k in (1.0, 0.97, 1.05)), reverse=True) + [self.blend_min]
         checks = (fills, closed_mesh(), no_points)
-        for mids in chains(inside_edges(body, pick)):          # corners that meet are rounded together
+        groups = chains(inside_edges(body, pick))              # corners that meet are rounded together
+        if len(groups) > 1 and pick is not None:               # all at once first: chains that end on one face spoil it for each other
+            groups = [sum(groups, []), *groups]
+        for mids in groups:
             body = next((new for new in (fillet_at(body, mids, r, checks=checks) for r in radii) if new is not None), body)
         for _ in range(2):
             body = ease(body, radii, pick, checks=checks)
@@ -329,6 +355,15 @@ class Core:
     def bore(self, x, y, z=None):
         """Hole for a heat-set insert, straight down from the lid."""
         return BlindBore(INSERT_R, self.screw_l - self.lid_t + 0.5, 0.5).at((x, y, self.lid_z if z is None else z), (0, 0, -1))
+
+    @cached_property
+    def seat(self):
+        """Height of the seat of a screw that comes up through the belly; its head stays clear of the floor."""
+        return self.belly + M2_HEAD_H - 0.3
+
+    def shank(self, x, y, top):
+        """Clearance hole and head pocket of a screw from below."""
+        return rod_z(M2_CLEAR / 2, 0, top, x, y) + rod_z(M2_HEAD_R + 0.3, 0, self.seat, x, y)
 
     def boss(self, x, y, z1=None):
         return rod_z(self.boss_r, 0, self.lid_z if z1 is None else z1, x, y)

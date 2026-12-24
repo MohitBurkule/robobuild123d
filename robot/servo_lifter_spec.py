@@ -108,8 +108,8 @@ class Rig:
         return {"joint": revolute([0, *c.hinge], [1.0 if c.lift > 0 else -1.0, 0, 0], high=abs(c.lift)), "actuated_by": "servo",
                 "weapon": {"kind": "lifter", "motor": "servo", "reduction": round(c.ratio, 2)}, **extra}
 
-    def electronics(self, tub, lid, switch, top=None, battery_turn=-90, board_turn=90):
-        """Pack, board and switch; `switch` is (x, y) in the lid, whose top is at `top`."""
+    def electronics(self, tub, lid, switch, top=None, battery_turn=-90, board_turn=90, roof=None):
+        """Pack, board and switch; `switch` is (x, y) in the lid or in a `roof` over it, whose top is at `top`."""
         c = self.core
         top = c.lid_z + c.lid_t if top is None else top
         _, _, bh = G.catalog_size(c.battery_id)
@@ -117,17 +117,17 @@ class Rig:
         floor = c.deck + c.pad
         self.cots("battery", "battery", c.battery_id, [*c.battery, floor + bh / 2], [0, 0, battery_turn], retained="pocket",
                   retained_reason="printed stops on four sides, a rib of the screwed lid above")
-        self.cots("rx_esc", "esc", c.esc_id, [*c.esc, floor + eh / 2], [0, 0, board_turn], retained="adhesive",
+        self.cots("rx_esc", "esc", c.esc_id, [*c.esc[:2], c.esc_floor + c.pad + eh / 2], [0, 0, board_turn], retained="adhesive",
                   retained_reason="2.3 g board on a foam pad inside printed stops")
         x, y = switch
         self.cots("switch", "switch", SWITCH_ID, [x, y, top - SWITCH_FLANGE_Z], tool_free=True, marked=True, label="POWER ON/OFF",
                   off_dir=[-1, 0, 0], retained="screws")
         for s, sx in SIDES:
-            self.screw(f"scr_switch_{s}", SWITCH_SCREW_L, [x + sx * SWITCH_HOLE, y, top + SWITCH_FLANGE_T], ["switch"], lid, SWITCH_FLANGE_T, tapped=True,
-                       reason="the screws pull the switch flange flat on the lid")
+            self.screw(f"scr_switch_{s}", SWITCH_SCREW_L, [x + sx * SWITCH_HOLE, y, top + SWITCH_FLANGE_T], ["switch"], roof or lid, SWITCH_FLANGE_T, tapped=True,
+                       reason="the screws pull the switch flange flat on its panel")
         self.join("battery", tub, "interlock", "pack lies between printed stops on all four sides", **KEYED)
         self.join("battery", lid, "interlock", "a rib of the lid stands 0.15 mm above the pack", **KEYED)
-        self.join("rx_esc", tub, "tape", "foam pad on the floor inside printed stops; the board weighs 2.3 g", **KEYED)
+        self.join("rx_esc", lid if c.esc_on_lid else tub, "tape", "foam pad on the floor inside printed stops; the board weighs 2.3 g", **KEYED)
         self.wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
         self.wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
         self.wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
