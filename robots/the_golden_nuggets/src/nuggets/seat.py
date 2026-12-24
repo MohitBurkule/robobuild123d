@@ -14,6 +14,7 @@ class SlideIn(Placed):
     middle of the robot, so the wall has one round hole for the shaft and no slot. `gap`: round the shaft's collar."""
 
     gap: float
+    out = 0.0  # no slide-in-before-lift: the generator's fit check reads this
 
     def blocks(self, floor: float) -> list[Box3]:
         return []
