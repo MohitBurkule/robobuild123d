@@ -801,6 +801,228 @@
    "print_orientation": "+x",
    "label": "ground fork, replaceable",
    "solid_fraction": 1.0
+  },
+  {
+   "id": "flame_card_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#30383c",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_card_r"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 4,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
+  },
+  {
+   "id": "flame_crimson_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#b2344a",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_crimson_r"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge"
+  },
+  {
+   "id": "flame_orange_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#ea5a40",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_orange_r"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 2,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
+  },
+  {
+   "id": "flame_yellow_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#dcc43a",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_yellow_r"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 2,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
+  },
+  {
+   "id": "flame_card_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#30383c",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_card_l"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 3,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
+  },
+  {
+   "id": "flame_crimson_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#b2344a",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_crimson_l"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 2,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
+  },
+  {
+   "id": "flame_orange_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#ea5a40",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_orange_l"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 3,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
+  },
+  {
+   "id": "flame_yellow_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#dcc43a",
+   "at": [
+    0,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "flames.py",
+    "params": {
+     "part": "flame_yellow_l"
+    }
+   },
+   "retained": "adhesive",
+   "label": "painted flame card on the wedge",
+   "solids": 2,
+   "solids_reason": "separate painted areas of one card, cut through by the fork"
   }
  ],
  "fasteners": [
@@ -2328,6 +2550,54 @@
    "reason": "heat-set insert melted into the foot from below",
    "interference_mm": 0.1,
    "mechanical_key": true
+  },
+  {
+   "a": "flame_card_r",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_crimson_r",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_orange_r",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_yellow_r",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_card_l",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_crimson_l",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_orange_l",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
+  },
+  {
+   "a": "flame_yellow_l",
+   "b": "tub",
+   "method": "glue",
+   "reason": "painted paper glued flat on the slope of the pod; decoration, carries no load"
   },
   {
    "a": "ins_fork_r0",

@@ -16,8 +16,7 @@ import numpy as np
 
 from .. import measure
 from ..finding import BLOCKER, WARNING, fail, ok
-from .arm_sweep import is_arm
-from .power import rim_radius, spin_axis
+from . import rotor
 
 G = "electrical"
 MAX_CELL_V = 4.2
@@ -28,6 +27,8 @@ CONNECTOR_A = {"xt30": 30.0, "xt60": 60.0, "xt90": 90.0, "mr30": 30.0, "mr60": 6
                "mx": 3.0, "molex": 3.0, "bullet2": 20.0, "bullet1": 10.0}
 MIN_RUNTIME_MIN = 3.0
 CLEAR = ("pc", "polycarbonate", "clear_pc", "acrylic", "petg_clear")
+TERMINAL_MM = 15.0   # a phase lead's first stretch, beside its own motor's bell
+OWN_BELL_GAP = 0.0  # mm it must keep from that bell: the lead port itself can sit 0.1 mm beside it
 ROTATING = ("weapon", "wheel", "pulley", "belt", "hub")
 
 
@@ -43,10 +44,49 @@ def awg_amps(awg):
     return AMPACITY[ks[0]]
 
 
+LOAD_WORDS = ("stall", "no_load", "typ_", "idle")  # a load: a smaller number is the friendlier claim. Everything else is a limit
+
+
 def ratings(rp):
+    """Catalogue ratings plus the part's own `ratings`, which may fill a gap or tighten a value. A friendlier number than
+    the catalogue's counts only with `ratings_source` (the datasheet's address)."""
     p = dict(rp.cat.props) if rp.cat is not None else {}
-    p.update(rp.part._extra.get("ratings") or {})
+    refused = {k for k, _, _, sourced in friendlier(rp) if not sourced}
+    p.update({k: v for k, v in (rp.part._extra.get("ratings") or {}).items() if k not in refused})
     return p
+
+
+def friendlier(rp) -> list:
+    """[(key, catalogue value, declared value, sourced)] of the `ratings` that make a catalogue part look better than it is."""
+    cat = dict(rp.cat.props) if rp.cat is not None else {}
+    sourced = str(rp.part._extra.get("ratings_source") or "").startswith("http")
+    out = []
+    for k, v in (rp.part._extra.get("ratings") or {}).items():
+        old = cat.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not isinstance(old, (int, float)) or v == old:
+            continue
+        if v < old if any(w in k for w in LOAD_WORDS) else v > old:
+            out.append((k, old, v, sourced))
+    return out
+
+
+def rating_findings(ctx) -> list:
+    out = []
+    for rp in ctx.r.parts:
+        for k, old, new, sourced in friendlier(rp):
+            out.append(fail("electrical.ratings_override", G, WARNING, "Rating better than the catalogue's",
+                            f"`{rp.part.id}`: `ratings.{k}` {new:g} against {old:g} in the catalogue entry `{rp.part.catalog}`; "
+                            + ("taken from " + rp.part._extra["ratings_source"] if sourced else "ignored, there is no `ratings_source`") + ".")
+                       .on(rp.part.id).fix("Add `ratings_source` (the datasheet's address) or correct the catalogue entry."))
+    return out
+
+
+def max_cells(p):
+    """Highest cell count a part's props allow: `max_cells`, else the end of the maker's range in `cells` ("2-4S", "4S", 2)."""
+    if p.get("max_cells") is not None:
+        return float(p["max_cells"])
+    found = re.findall(r"\d+", str(p.get("cells") if p.get("cells") is not None else "").split(".")[0])
+    return float(found[-1]) if found else None
 
 
 def _parse(cid, pat):
@@ -119,13 +159,13 @@ def _esc_current(F, weapon):
         seen = True
         if any(v is None for v in loads.values()):
             return None, f"motor current unknown for loads of `{e}`"
-        per = max(loads.values()) if not weapon else sum(loads.values())
+        per = max(d["channels"].values()) if not weapon else sum(loads.values())   # motors in parallel share one channel
         cont, burst = d.get("cont_a"), d.get("burst_a")
         if cont is None and burst is None:
             return None, f"`{e}` has no current rating"
         lim = burst if burst is not None else cont
         msgs.append(f"`{e}` {'burst' if burst is not None else 'continuous'} {lim:.1f} A vs {'stall' if not weapon else 'max'} {per:.1f} A per channel")
-        if per > 2.0 * lim:
+        if per > (1.5 if weapon else 2.0) * lim:   # a stalled brushed channel trips or drops out; a weapon ESC burns
             worst = False
         elif per > lim and worst is True:
             worst = "warn"
@@ -287,6 +327,27 @@ def r_power_path(F):
     return True, "Every ESC has battery power and every motor is wired to an ESC."
 
 
+def r_servo_supply(F):
+    v = F.get("servos")
+    if not v:
+        return True, "No servo."
+    worst, msgs = True, []
+    for sid, d in v.items():
+        if not d["wired"]:
+            return False, f"Servo `{sid}` has no wire at all."
+        if d["volts"] is None:
+            worst = worst and "warn"
+            msgs.append(f"nothing says what powers `{sid}` ({d['why']}); it needs {d['nominal_v'] or 'about 5'} V")
+        elif d["max_v"] is not None and d["volts"] > d["max_v"]:
+            return False, f"Servo `{sid}` gets {d['volts']:.1f} V from {d['why']} and takes at most {d['max_v']:.1f} V."
+        elif d["amps"] is not None and d["i"] is not None and d["i"] > d["amps"]:
+            worst = worst and "warn"
+            msgs.append(f"`{sid}` stalls at {d['i']:.1f} A on {d['why']}, which gives {d['amps']:.1f} A")
+        else:
+            msgs.append(f"`{sid}` gets {d['volts']:.1f} V from {d['why']}")
+    return worst, "; ".join(msgs) + "."
+
+
 def r_battery_c_rating(F):
     v = F.get("battery_cont")
     if v is None:
@@ -344,6 +405,8 @@ RULES = {
     "cells_consistent": (BLOCKER, "Cell count consistent", "Make electronics.cells, the battery and weapon.cells agree.", r_cells_consistent),
     "switch_in_series": (BLOCKER, "Switch cuts all power", "Route every power wire through the switch.", r_switch_in_series),
     "power_path": (BLOCKER, "Power path complete", "Wire every ESC to power and every motor to an ESC.", r_power_path),
+    "servo_supply": (BLOCKER, "Servo has the supply it needs", "Give the servo a `power` wire from a regulator or an ESC with a BEC "
+                     "(`bec_a`), or fit a high-voltage servo and wire it to the pack.", r_servo_supply),
     "battery_c_rating": (WARNING, "Battery continuous rating", "Use a bigger or higher-C pack.", r_battery_c_rating),
     "runtime": (WARNING, "Runtime covers a match", "Use a bigger pack or lower the load.", r_runtime),
     "wire_gauge_declared": (WARNING, "Wire gauges declared", "Give every power/motor wire an `awg`.", r_wire_gauge_declared),
@@ -357,6 +420,36 @@ def evaluate(F):
 
 
 # ------------------------------------------------------------------------------------------------------------- facts
+
+
+SERVO_DUTY = 0.2        # share of its stall current a servo draws over a fight
+SERVO_OVER = 1.25       # a servo takes this much over its nominal voltage (4.8 V class: 6 V) unless `max_v` says more
+
+
+def _servo(r, rp, wires, cells) -> dict:
+    """What powers a servo: {wired, volts, why, amps the source gives, i stall current, nominal_v, max_v}. A `signal` wire to an ESC
+    with a BEC carries its 5 V; an ESC without one gives pulses only."""
+    p = ratings(rp)
+    nominal = p.get("nominal_v")
+    d = {"wired": False, "volts": None, "why": "no `power` wire", "amps": None, "i": p.get("stall_current_a"), "nominal_v": nominal,
+         "max_v": p.get("max_v") or (SERVO_OVER * float(nominal) if nominal else None)}
+    parts = {q.part.id: q for q in r.parts}
+    for wi in wires:
+        ends = [_end(wi.__dict__.get("from", ""))[0], _end(wi.to)[0]]
+        if rp.part.id not in ends:
+            continue
+        d["wired"] = True
+        src = parts.get(ends[1 - ends.index(rp.part.id)])
+        if src is None:
+            continue
+        q = ratings(src)
+        if q.get("bec_a") or q.get("bec_v"):
+            d.update(volts=float(q.get("bec_v") or 5.0), why=f"the regulator in `{src.part.id}`", amps=q.get("bec_a"))
+        elif wi.kind == "power" and cells:
+            d.update(volts=MAX_CELL_V * cells, why=f"the pack through `{src.part.id}`", amps=None)
+        elif d["volts"] is None:
+            d["why"] = f"`{src.part.id}` sends pulses and has no regulator"
+    return d
 
 
 def _is_receiver(rp):
@@ -394,7 +487,7 @@ def facts(ctx) -> dict:
     F["v_nom"] = 3.7 * F["cells"] if cells is not None else None
     drive = {rp.part.id: {"nominal_v": ratings(rp).get("nominal_v"), "i": ratings(rp).get("stall_current_a")}
              for rp in r.parts if rp.part.kind == "motor"}
-    wpn = {rp.part.id: {"max_cells": ratings(rp).get("max_cells"), "i": ratings(rp).get("max_current_a"),
+    wpn = {rp.part.id: {"max_cells": max_cells(ratings(rp)), "i": ratings(rp).get("max_current_a"),
                         "typ": ratings(rp).get("typ_current_a", ratings(rp).get("max_current_a"))}
            for rp in r.parts if rp.part.kind == "weapon_motor"}
     F["drive_motors"], F["weapon_motors"] = drive, wpn
@@ -412,10 +505,20 @@ def facts(ctx) -> dict:
         p = ratings(rp)
         nb = adj.get(rp.part.id, set())
         escs[rp.part.id] = {
-            "max_cells": p.get("max_cells", p.get("cells")), "cont_a": p.get("cont_current_a"), "burst_a": p.get("burst_current_a"),
+            "max_cells": max_cells(p), "channels": {}, "cont_a": p.get("cont_current_a"), "burst_a": p.get("burst_current_a"),
             "loads_drive": {m: drive[m]["i"] for m in nb if m in drive},
             "loads_weapon": {m: wpn[m]["i"] for m in nb if m in wpn}}
+    for wi in wires:                       # what each channel feeds when its motors stall at the pack's voltage
+        ends = [_end(wi.__dict__.get("from", "")), _end(wi.to)]
+        for (e, port), (m, _) in (ends, ends[::-1]):
+            if e in escs and m in drive:
+                i, v = drive[m]["i"], drive[m]["nominal_v"]
+                amps = 0.0 if i is None else float(i) * (F["v_nom"] / float(v) if v and F["v_nom"] else 1.0)
+                key = port or m
+                escs[e]["channels"][key] = escs[e]["channels"].get(key, 0.0) + amps
     F["escs"] = escs
+    servos = F["servos"] = {rp.part.id: _servo(r, rp, wires, F["cells"]) for rp in r.parts if rp.part.kind == "servo"}
+    servo_a = sum(float(d["i"] or 0.0) for d in servos.values())
 
     def esc_load(e, cont=True):
         d = escs[e]
@@ -423,9 +526,9 @@ def facts(ctx) -> dict:
         return None if any(v is None for v in vals) else sum(vals)
 
     loads = [esc_load(e) for e in escs]
-    total_cont = None if any(v is None for v in loads) else sum(loads) + 0.2
+    total_cont = None if any(v is None for v in loads) else sum(loads) + SERVO_DUTY * servo_a + 0.2
     peaks = [esc_load(e, False) for e in escs]
-    total_peak = None if any(v is None for v in peaks) else sum(peaks) + 0.2
+    total_peak = None if any(v is None for v in peaks) else sum(peaks) + servo_a + 0.2
     # wire currents
     wc, no_awg = {}, []
     for wi in wires:
@@ -439,7 +542,8 @@ def facts(ctx) -> dict:
             i = drive[m]["i"] if m in drive else (wpn[m]["typ"] if m in wpn else None)
         else:
             e = a if a in escs else (b if b in escs else None)
-            i = esc_load(e) if e is not None else total_cont
+            sv = a if a in servos else (b if b in servos else None)
+            i = servos[sv]["i"] if sv else esc_load(e) if e is not None else total_cont
         wc[wi.id] = (wi.awg, i)
     if wires:
         F["wire_currents"] = wc
@@ -497,6 +601,7 @@ def facts(ctx) -> dict:
                 F["bypass"] = ["no switch part at all"]
         else:
             un.append("no battery")
+        un += [f"servo `{s}` has no wire" for s, d in servos.items() if not d["wired"]]
         for m in list(drive) + list(wpn):
             if not (adj.get(m, set()) & set(escs)):
                 un.append(f"motor `{m}` has no wire to an ESC")
@@ -504,12 +609,7 @@ def facts(ctx) -> dict:
     # battery capacity
     if cap and crate and total_cont is not None:
         F["battery_cont"] = (cap / 1000.0 * crate, total_cont)
-    if cap and drive is not None:
-        di = [d["i"] for d in drive.values()]
-        wi_ = [d["typ"] for d in wpn.values()]
-        if all(v is not None for v in di + wi_):
-            avg = 0.3 * sum(di) + 0.5 * sum(wi_) + 0.1
-            F["runtime_min"] = cap / 1000.0 * 0.8 / avg * 60.0
+    F["runtime_min"] = ctx.metrics.get("runtime_min")       # one runtime model: the power group's
     # strain relief and retention
     if wires:
         st = []
@@ -553,28 +653,11 @@ def _arm_sweeps(ctx):
     return [sw for _g, _p, _a, _ids, sw in rotor_sweeps(ctx.r.spec, ctx.world) if hasattr(sw, "angles")]
 
 
-def _weapon(ctx):
-    """The first spinning weapon as a revolved disc (body, slab centre, axis, rim radius, half thickness), else None.
-    A hinged weapon is not a disc about its local Z: `_arm_sweeps` covers it."""
-    w, r = ctx.world, ctx.r
-    for i, b in enumerate(w.bodies):
-        if b.part_idx is not None and b.kind == "weapon" and not (r is not None and is_arm(r.parts[b.part_idx].part.weapon)):
-            sa = spin_axis(w, r, i)
-            if sa is not None:
-                o, a = sa
-                t = (b.mesh.vertices - o) @ a
-                # centre the slab on the weapon itself: the axis origin can sit anywhere on the axis (e.g. the motor),
-                # and |t|.max() about it would mirror the weapon into a slab twice as thick on the far side
-                o = np.asarray(o, float) + a * float((t.max() + t.min()) / 2)
-                return b, o, a, rim_radius(b, o, a), float((t.max() - t.min()) / 2)
-    return None
-
-
 def _battery_geom(ctx, F, bat):
     w, r = ctx.world, ctx.r
-    wp = _weapon(ctx)
+    rotors = rotor.spinners(ctx)
     arms = _arm_sweeps(ctx)
-    if wp is None and not arms:
+    if not rotors and not arms:
         F["no_weapon"] = True
     if bat is None:
         return
@@ -594,20 +677,14 @@ def _battery_geom(ctx, F, bat):
             L = float(np.linalg.norm(dvec))
             dist, _ = measure.Scene(walls).first_hit(bb.center[None], (dvec / max(L, 1e-9))[None])
             F["battery_shielded"] = bool(dist[0] < L)
-    if wp is not None:
-        wb, o, a, R, half = wp
-        P = bb.surface(1.0)[0]
-        q = P - o
-        ax = np.abs(q @ a)
-        rad = np.linalg.norm(q - np.outer(q @ a, a), axis=1)
-        dr, da = rad - R, ax - half
-        d = np.where((dr > 0) & (da > 0), np.hypot(dr, da), np.maximum(dr, da))
-        F["battery_weapon_gap_mm"] = min(float(d.min()), F.get("battery_weapon_gap_mm", math.inf))
-        walls = [b for b in w.bodies if b.kind in ("structure", "armor", "plate", "fork") and not b.fastener and b is not wb]
-        sc = measure.Scene(walls)
+    for rot in rotors:
+        d = float(rot.distance(bb.surface(1.0)[0]).min())
+        F["battery_weapon_gap_mm"] = min(d, F.get("battery_weapon_gap_mm", math.inf))
+        walls = [b for b in w.bodies if b.kind in ("structure", "armor", "plate", "fork") and not b.fastener and b.id not in rot.ids]
+        _, o, R, _ = min(rot.discs(), key=lambda q: float(np.linalg.norm(q[1] - bb.center)) - q[2])
         dvec = o - bb.center
         L = float(np.linalg.norm(dvec))
-        dist, _ = sc.first_hit(bb.center[None], (dvec / max(L, 1e-9))[None])
+        dist, _ = measure.Scene(walls).first_hit(bb.center[None], (dvec / max(L, 1e-9))[None])
         F["battery_shielded"] = bool(dist[0] < max(L - R, 0.0)) and F.get("battery_shielded", True)
     floor = ctx.metrics.get("ground_z")
     if floor is None:
@@ -622,12 +699,12 @@ def _battery_geom(ctx, F, bat):
     dist, _ = sc.first_hit(O, np.tile([0, 0, -1.0], (len(O), 1)))
     F["battery_floor"] = (float(lo[2] - floor), bool(np.isfinite(dist).all()))
     # removal: up or down path must not pass weapon assembly parts
-    from .archetype import _ancestors, _descendants, rotor_set
+    from .archetype import _ancestors, _descendants
     spec = r.spec
     asm = set()
-    if wp is not None:
-        wid = wp[0].id
-        asm = rotor_set(spec, wid) | set(_ancestors(spec, wid))
+    for rot in rotors:
+        wid = rot.part.id
+        asm |= rot.ids | set(_ancestors(spec, wid))
         for x in list(asm):
             asm |= _descendants(spec, x)
         wpart = spec.part(wid)
@@ -654,6 +731,24 @@ def _battery_geom(ctx, F, bat):
         F["battery_removal"] = (True, f"Battery comes out {g[1]} past {', '.join(f'`{h}`' for h in g[2]) or 'nothing'}; no weapon part in the way.")
     else:
         F["battery_removal"] = (False, "Both ways out of the battery bay pass weapon parts: " + "; ".join(f"{x[1]}: {', '.join(x[3])}" for x in res) + ".")
+
+
+def _terminal_split(ctx, wire_id, P, rot):
+    """(points further than TERMINAL_MM along the wire from the stator of this rotor's motor, ids of that motor's bell).
+
+    A brushless motor's leads leave its base right beside the bell, so the 2 mm rule can't hold on their first stretch."""
+    far = np.ones(len(P), bool)
+    w = next((x for x in ctx.r.spec.wires if x.id == wire_id), None)
+    cats = {q.id: str(q.catalog or "") for q in ctx.r.spec.parts}
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    bells = set()
+    for end, along in ((getattr(w, "from", None), s), (getattr(w, "to", None), s[-1] - s)):
+        base, _, half = cats.get(str(end or "").split(".", 1)[0], "").partition("__")
+        own = {b.id for b in rot.bodies if half == "fixed" and cats.get(b.id) == f"{base}__bell"}
+        if own:
+            bells |= own
+            far &= along > TERMINAL_MM
+    return far, bells
 
 
 def _routes(ctx, F):
@@ -688,30 +783,34 @@ def _routes(ctx, F):
             bends.append((rt.id, worst, lim))
     F["bends"] = bends
     w = ctx.world
-    rot = [b for b in w.bodies if b.kind in ROTATING and not b.fastener]
+    spinning = [b for b in w.bodies if b.kind in ROTATING and not b.fastener]
     near = []
-    wp = _weapon(ctx)
+    rotors = rotor.spinners(ctx)
+    turning = set().union(*[rot.ids for rot in rotors]) if rotors else set()
     for rt in routes:
         P = np.asarray(rt.points, float)
         if len(P) == 0:
             continue
         rr = rt.od_mm / 2
-        for b in rot:
-            if b.kind == "weapon" and wp is not None and b is wp[0]:
-                _, o, a, R, half = wp
-                q = P - o
-                ax = np.abs(q @ a)
-                rad = np.linalg.norm(q - np.outer(q @ a, a), axis=1)
-                dr, da = rad - R, ax - half
-                d = float(np.where((dr > 0) & (da > 0), np.hypot(dr, da), np.maximum(dr, da)).min()) - rr
-            else:
-                lo, hi = b.aabb
-                if not (np.all(P.max(0) >= lo - 3) and np.all(P.min(0) <= hi + 3)):
-                    continue
-                m = np.all((P >= lo - 3) & (P <= hi + 3), axis=1)
-                if not m.any():
-                    continue
-                d = float(b.distance(P[m]).min()) - rr
+        for rot in rotors:
+            far, bells = _terminal_split(ctx, rt.id, P, rot)
+            d = float(rot.distance(P[far]).min()) - rr if far.any() else math.inf
+            if not far.all():   # beside its own motor's bell a phase lead only has to stay clear of it, and 2 mm off the rest
+                rest = [b.id for b in rot.bodies if b.id not in bells]
+                d = min(d, float(rot.distance(P[~far], only=rest).min()) - rr)
+                own = float(rot.distance(P[~far], only=bells).min()) - rr
+                if own < OWN_BELL_GAP:
+                    d = min(d, own)
+            if d < 2.0:
+                near.append((rt.id, rot.part.id, d))
+        for b in spinning:
+            if b.id in turning:
+                continue
+            lo, hi = b.aabb
+            m = np.all((P >= lo - 3) & (P <= hi + 3), axis=1)
+            if not m.any():
+                continue
+            d = float(b.distance(P[m]).min()) - rr
             if d < 2.0:
                 near.append((rt.id, b.id, d))
     F["wire_rotating"] = near
@@ -722,7 +821,7 @@ def _routes(ctx, F):
 
 def run(ctx):
     F = facts(ctx)
-    out = []
+    out = rating_findings(ctx)
     for rid, passed, msg in evaluate(F):
         sev, title, hint, _ = RULES[rid]
         fid = f"electrical.{rid}"

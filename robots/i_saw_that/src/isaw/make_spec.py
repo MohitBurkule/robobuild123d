@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from robot.specgen import LABEL_FIRST, buyer, connector, maker, revolute, wirer, write_spec
+from robot.specgen import LABEL_FIRST, buyer, connector, maker, revolute, rounded, wirer, write_spec
 
 from . import box, drive, fasteners, jaw, params as P, saw
 
@@ -33,6 +33,10 @@ _join = connector(interference_mm=lambda f: (GRIP_MM if f["a"].startswith(SOFT) 
 LATTICE = {"exposed": True, "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"}
 
 
+def _middle(body):
+    return rounded(body.center)
+
+
 def _parts():
     head = [P.HEAD_Y, P.HEAD_Z]
     disc = [P.DISC_X1, *head]
@@ -56,17 +60,17 @@ def _parts():
         _made("clamp", "other", "petg", "fdm", P.SAW_BLUE, "Blue blade clamp with centring spigot", parent="blade", rotates_with="blade", print_orientation="+x"),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="arm", tethered=True),
         _bought("servo", "servo", "servo_cs07", [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], [90, 0, 90], retained="screws", **LATTICE),
-        _bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, [0, 0, -90], retained="strap",
+        _bought("battery", "battery", P.BATTERY, _middle(P.BATTERY_BOX), [0, 0, P.BATTERY_YAW], retained="strap",
                 retained_reason="cable tie through two floor slots, the front wall and a printed fence stop its ends", **LATTICE),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, [0, 0, 90], retained="strap", retained_reason="cable tie through two floor slots", **LATTICE),
-        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, 0, -90], retained="strap", retained_reason="cable tie through two floor slots", **LATTICE),
+        _bought("rx", "esc", P.RX, _middle(P.RX_BOX), [0, 0, P.RX_YAW], retained="strap", retained_reason="cable tie through two floor slots", **LATTICE),
+        _bought("wesc", "esc", P.WESC, _middle(P.ESC_BOX), [0, 0, P.ESC_YAW], retained="strap", retained_reason="cable tie through two floor slots", **LATTICE),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
                 off_dir=[0, -1, 0], exposed=True, exposed_reason="the real robot's switch stands on top of the lid"),
     ]
     for s, v in SIDE.items():
         parts += [
             _made(f"fork_{s}", "fork", "steel", "laser", "#8d9284", "Barbed steel fork, stands on edge"),
-            _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180],
+            _bought(f"motor_{s}", "motor", P.MOTOR, [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], list(P.MOT.spec_rot(v)),
                     retained="pocket", exposed=True,
                     exposed_reason="the bare shaft runs out to the wheel and the lid above is an open lattice, as on the real robot"),
             _made(f"hub_{s}", "other", "nylon", "fdm", P.DARK, "Wheel hub with three swept windows", print_orientation="-x" if v > 0 else "+x"),
@@ -109,11 +113,11 @@ SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the saw leads need a loop
 def _wires():
     w = wirer("kind", "awg", "slack", order="id from to kind awg slack_mm *", via_as=list, slack=SLACK)
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power", AWG["power"], **P.SWITCH_WIRE),
+        w("w_bat_sw", f"battery.{P.BATTERY_PACK.port}", "switch.in", "power", AWG["power"], **P.SWITCH_WIRE),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"], **P.SWITCH_WIRE),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power", AWG["power"], **P.SWITCH_WIRE),
         w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"], via=P.MOTOR_L_VIA),
-        w("w_mr", "rx.m1", "motor_r.terminals", "motor", AWG["motor"]),
+        w("w_mr", "rx.m1", "motor_r.terminals", "motor", AWG["motor"], via=P.MOTOR_R_VIA),
         w("w_servo", "rx.wpn", "servo.signal", "signal", AWG["signal"], via=P.SERVO_WIRE_VIA),
         w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", AWG["signal"], via=P.ESC_SIGNAL_VIA),
         # up the back edge of the arm, as in the photo, with a free loop at the pivot so the arm can swing

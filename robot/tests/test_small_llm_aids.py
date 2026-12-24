@@ -138,6 +138,23 @@ def test_line_of_sight_open_top():
     assert ids(contain.line_of_sight(c), "contain.line_of_sight")[0].passed
 
 
+def test_line_of_sight_through_a_side_window():
+    """A tight window around a battery's end shows that end; rays that skim out along its long sides see nothing."""
+    import numpy as np
+
+    from robot.checks import contain
+    y = 5.3                                                             # half the window's width: 0.3 mm of room
+    walls = [box("sill", (14, 0, -4.15), (2, 40, 1.7)), box("head", (14, 0, 4.15), (2, 40, 1.7)),
+             box("l", (14, -(y + 19) / 2, 0), (2, 19 - y, 10)), box("r", (14, (y + 19) / 2, 0), (2, 19 - y, 10))]
+    c = _ctx(walls + [box("bat", (3, 0, 0), (24, 10, 6), kind="battery")])   # its end is flush with the wall's outside
+    shields, bat = c.world.bodies[:4], c.world.bodies[4]
+    P, N = contain._even(bat, 400)
+    out = [np.array([1.0, 0.0, 0.0])]
+    ends = float((np.abs(N[:, 0]) > 0.9).mean())
+    assert contain._seen(shields, P, out)[2] > 0.9                      # points alone: all the long sides "seen" through the gap
+    assert abs(contain._seen(shields, P, out, N)[2] - ends) < 0.01 and ends < 0.2
+
+
 def test_probe_place_finds_free_spot(tmp_path):
     from robot import probe
     # floor 60x40 with a wall block on the left; a 10x10 brick sitting inside the block must be moved right

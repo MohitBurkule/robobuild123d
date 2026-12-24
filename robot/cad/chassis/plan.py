@@ -23,6 +23,15 @@ def _shifted(p, q, d):
     return (p[0] - dy / n * d, p[1] + dx / n * d), (dx / n, dy / n)
 
 
+def inset_ring(ring, d):
+    """Corners of a counter-clockwise polygon moved in by `d`, each with whether it is an outside corner."""
+    out = []
+    for before, here, after in zip([ring[-1], *ring[:-1]], ring, [*ring[1:], ring[0]]):
+        a, b = _shifted(before, here, d), _shifted(here, after, d)
+        out.append((_meet(a, b), _cross(a[1], b[1]) > 0))
+    return out
+
+
 def _meet(one, two):
     (p, u), (q, v) = one, two
     k = _cross(u, v)
@@ -52,13 +61,8 @@ class Plan:
     def corners(self, inset=0.0) -> list[tuple]:
         """All corners (x, y, radius), counter-clockwise, of the outline moved in by `inset`."""
         ring = [*self.half, *((-x, y, r) for x, y, r in reversed(self.half))]
-        n, out = len(ring), []
-        for i, (x, y, r) in enumerate(ring):
-            before, here, after = ring[i - 1][:2], (x, y), ring[(i + 1) % n][:2]
-            a, b = _shifted(before, here, inset), _shifted(here, after, inset)
-            convex = _cross(a[1], b[1]) > 0
-            out.append((*_meet(a, b), max(r - inset, MIN_R) if r and convex else r))
-        return out
+        moved = inset_ring([c[:2] for c in ring], inset)
+        return [(*p, max(r - inset, MIN_R) if r and convex else r) for (p, convex), (_, _, r) in zip(moved, ring)]
 
     def sketch(self, inset=0.0):
         corners = self.corners(inset)

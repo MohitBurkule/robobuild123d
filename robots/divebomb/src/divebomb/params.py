@@ -205,6 +205,7 @@ ARM_OUTLINE = [(HEAD_Y + 8.2, HEAD_Z + 3.4), (14.4, 56.0), (14.6, 46.0), (31.0, 
                (PIVOT_Y, PIVOT_Z - 4.0), (PIVOT_Y - 6.4, PIVOT_Z - 2.2), (21.0, 29.4), (4.6, 37.6), (0.9, 44.0),
                (0.4, 56.0), (HEAD_Y - 8.4, HEAD_Z - 3.0)]
 ARM_EDGE_R = 1.2
+ARM_BENDS, ARM_BEND_R = (2, 8, 9), 8.0    # the outline corners where the neck bends into the lower limb; one smooth curve (photo)
 ARM_SLOT = ((4.4, 10.6), (42.5, 51.9))    # lightening slot in the neck
 ARM_SECTOR = (-1.5 * ARM_PITCH, (round(SWING / ARM_PITCH) + 0.5) * ARM_PITCH)       # cut in the gaps, no split teeth
 ARM_ROOT_R = 1.02                         # blends that just fit between slab and gear
@@ -227,7 +228,7 @@ BATTERY_VIA = [[ARM_GEAR_X0 - 3.6, 20.0, 9.0], [ARM_GEAR_X0 - 3.6, 4.0, Z_FLOOR 
 LEAD_AT = (sum(LEAD_HOLE[:2]) / 2, sum(LEAD_HOLE[2:]) / 2)
 LEAD_BACK_Y = HEAD_Y - HEAD_R - 1.2       # behind the arm, outside everything it sweeps
 LEAD_VIA = [[*LEAD_AT, 11.0], [*LEAD_AT, Z_DECK + 4.0], [(ARM_X0 + ARM_X1) / 2, LEAD_BACK_Y, 48.0],
-            [WM_X - 1.0, LEAD_BACK_Y, HEAD_Z - 6.0]]
+            [(ARM_X0 + ARM_X1) / 2, LEAD_BACK_Y, HEAD_Z - 6.0]]      # in the arm's plane, so it reaches the motor base clear of the bell
 
 BLACK, DARK, STEEL = "#1c1d21", "#26282d", "#8c9096"
 

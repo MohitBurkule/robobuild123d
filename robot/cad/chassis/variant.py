@@ -51,7 +51,8 @@ def generated(robot: Path) -> tuple[dict, dict]:
             module = params_override.load_file(path)
             for call in SPEC_CALLS:
                 if hasattr(module, call):
-                    made = getattr(module, call)()
+                    made = getattr(module, call)
+                    made = made() if callable(made) else made
                     return made if isinstance(made, tuple) else (made, {})
     raise SystemExit(f"{robot}: no generator with one of {SPEC_CALLS}")
 

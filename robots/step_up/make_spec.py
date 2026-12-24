@@ -23,7 +23,7 @@ parts = [
     made("rear_plate", "structure", print_orientation="+z", color=P.WHITE, fused_with="tub", label="white rear plate, printed in one with the tub"),
     made("scoop", "armor", print_orientation="+z", color=P.WHITE, label="white half-pipe scoop, 3 x M2 from the front"),
     made("skin", "structure", print_orientation="-z", color=P.GREEN, serviceable=True, label="green top skin with the box over the servo, 5 x M2 from below"),
-    made("paddle", "weapon", print_orientation="-y", color=P.WHITE, rotates_with="paddle", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo",
+    made("paddle", "weapon", print_orientation="-y", color=P.FOIL, rotates_with="paddle", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo",
          joint=revolute([0, *P.PIVOT], [-1.0, 0.0, 0.0], low=0.0, high=P.TRAVEL, default=0.0),
          label="white angle-section paddle, swings down over the scoop"),
     made("horn", "other", print_orientation="-x", color=P.HORN_WHITE, **ARM, label="long servo arm on the output spline"),
