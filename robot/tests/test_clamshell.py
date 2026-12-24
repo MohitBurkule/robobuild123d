@@ -5,15 +5,15 @@ import pytest
 from robot.cad.clamshell import Box, Clamshell, Motor, d_wheel, merge, mirror_plan, records
 from robot.cad.parts_lib import extrude_z, rect, span
 
-HALF_X, FRONT, REAR, WALL = 36.0, 32.0, -26.0, 2.0
+HALF_X, FRONT, REAR, WALL = 36.0, 32.0, -36.0, 2.0
 
 
 @pytest.fixture(scope="module")
 def shell():
     bay = rect(-HALF_X + WALL, HALF_X - WALL, REAR + WALL, FRONT - WALL)
     return Clamshell(outer=rect(-HALF_X, HALF_X, REAR, FRONT), bay=bd.Sketch() + bd.fillet(bay.vertices(), 1.5), z0=-9.0, z1=9.0,
-                     motors=[Motor("m", 0.0, HALF_X - WALL)], battery=Box("lipo_2s_180", 0.0, 18.6), esc=Box("malenki_nano", 0.0, -9.5),
-                     switch=Box("switch_slide_12x4", 0.0, -21.0), lid_screws=[(24.0, 22.0), (-24.0, 22.0), (24.0, -18.0), (-24.0, -18.0)])
+                     motors=[Motor("m", 0.0, HALF_X - WALL)], battery=Box("lipo_2s_180", 0.0, 18.6), esc=Box("malenki_nano", 0.0, -16.0),
+                     switch=Box("switch_slide_12x4", 0.0, -30.0), lid_screws=[(24.0, 22.0), (-24.0, 22.0), (24.0, -18.0), (-24.0, -18.0)])
 
 
 def test_tub_and_lid_are_single_solids_that_do_not_overlap(shell):
