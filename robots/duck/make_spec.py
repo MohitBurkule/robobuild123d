@@ -95,7 +95,8 @@ made("tub", "structure", "black printed tub: floor, side walls with rails and ro
 made("deck", "structure", "black printed sloping deck under the flipper panel, clamps motors and battery", "-z", BLACK)
 made("rear_plate", "armor", "fixed plate behind the hinge seam", "+z", REAR)
 if FORK:
-    made("fork_bar", "wedge", "blue printed bar with three tines, three screws", "-z", BLUE)
+    # AWS71 shows this bar printed in blue plastic; printed it would yield under a 300 N hit on the tips, so it is milled here
+    made("fork_bar", "wedge", "blue anodised aluminium bar with three tines, three screws", None, BLUE, "aluminium", "cnc")
 else:
     made("wedge_plate", "wedge", "coral front wedge plate, row of eight screws", "-z", CORAL)
     made("lip", "wedge", "0.8 mm aluminium strip under the wedge plate, touches the floor", None, SILVER, "aluminium", "laser")
