@@ -11,7 +11,6 @@ WMOTOR_ID, SWITCH_ID = "bbb_be1806_2300kv", "switch_bbb_ant_rvrn2"
 WALL = 1.4
 FLOOR_T = 1.3
 LID_T = 1.25
-WEB_T = 3.0                       # upright above the deck
 FIT = 0.15
 GAP = 0.35
 SLIP = 0.75                       # side gap to the other half, which lies close on this one: its sharp corner clears the fillet
@@ -39,7 +38,6 @@ LOAD_REACH = 3.3                  # a corner this close to a screw or a mating p
 AXIS_Y, AXIS_Z = 14.6, 41.0
 BELL_R = 11.5
 BODY_HALF = 9.25                  # CAT: motor face to face / 2
-BASE_T = 3.5                      # CAT: stator base
 BLADE_T = 3.0                     # stock sheet; the photo gives 3 to 4
 BLADE_X0 = -BODY_HALF + 2.0       # bell stands 2 mm proud of the blade
 BLADE_X1 = BLADE_X0 + BLADE_T
@@ -93,8 +91,7 @@ AXLE_Y, AXLE_Z = -22.8, WHEEL_R
 WHEEL_X0 = WHEEL_FACE + RUN
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
 HUB_R, BOWL_R, HUB_WEB = 8.0, 6.6, 5.0
-BOSS_R = 3.4
-MOTOR_L, MOTOR_HW, MOTOR_HH = 24.0, 6.0, 5.0     # CAT
+MOTOR_HW, MOTOR_HH = 6.0, 5.0     # CAT
 MSHAFT = find(MOTOR_ID).shaft
 DSHAFT_R, FLAT_Z = MSHAFT["dia"] / 2, 1.0
 MOTOR_X = WHEEL_FACE - WALL - FIT - MSHAFT["at"][0]
@@ -132,7 +129,7 @@ SWEEP_R = 38.2                                    # blade circle plus running cl
 # ------------------------------------------------------------------------------------------------ right pod: weapon ESC, switch
 ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
 SW_X, SW_Y = 33.85, -11.0                          # lies along X behind the ESC
-SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_PINS = 1.75, 0.5, 5.45, 5.75      # CAT, switch frame
+SW_FLANGE_Z, SW_FLANGE_T = 1.75, 0.5      # CAT, switch frame
 SW_L, SW_W, SW_BODY_L, SW_HOLE = 20.0, 5.8, 10.6, 7.5
 MOTOR_RIB_Z = LAP_Z + LAP_GAP / 2                 # ribs beside the motor and the roof of the switch pocket end flush with the lap
 SW_SEAT = MOTOR_RIB_Z - 2 * WALL                  # leaves the switch lever inside the belly
@@ -148,7 +145,6 @@ PAD_X = 2.7                                       # motor pads, clear of the swi
 ESC_RIB_Z = 9.0
 LID_X0 = 19.0                                     # inboard edge of the lids, over the fixed roof
 ESC_RIB_DX, RX_RIB_DX, RX_RIB_DY = 4.0, 5.75, 2.7  # ribs under the lids
-STOP_RISE = 1.6                                   # low end stops, under the wire ends
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
@@ -168,7 +164,7 @@ LUG_T, LUG_R, LUG_HOLE = 2.8, 3.6, 1.1
 LUG_Y, LUG_Z = 11.0, 6.4
 
 # ------------------------------------------------------------------------------------------------ fasteners
-M2_CLEAR, M2_TAP, M25_CLEAR, M25_TAP = 2.4, 1.6, 2.9, 2.1
+M2_CLEAR, M2_TAP, M25_CLEAR = 2.4, 1.6, 2.9
 INSERT_R, INSERT_L = 1.45, 3.0
 INSERT_WALL = 0.9                # least plastic round an insert
 BOSS = 3.0

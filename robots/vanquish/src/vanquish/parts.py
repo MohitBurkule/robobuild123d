@@ -138,7 +138,6 @@ def soften(body, loads, tight=(), nudge=1.0):
     best, taken, alone, queue = body, [], [], chains(group)
     while queue:
         edges = queue.pop(0)
-        if DEBUG: print(len(edges),[tuple(round(v,1) for v in e.center()) for e in edges][:40],flush=True)
         new = rounded(body, taken + edges, r) if edges else None
         if new is not None:
             best, taken = new, taken + edges
@@ -267,8 +266,6 @@ def dimples(body, now, edges, r):
                 at = tip + up * P.BITE * r
                 if all((at - c).length > P.FIT for c in out) and any(x.distance_to(at) < r for x in sharp):
                     out.append(at)
-    if DEBUG:
-        print("dimples", [tuple(round(q, 1) for q in c) for c in out])
     return [ball(r * (1 + P.BALL_MORE * (1 + k % 3 / 2)), c) for k, c in enumerate(out)]
 
 
@@ -346,8 +343,7 @@ def joined(runs, body):
     return out
 
 
-REFUSED = []
-DEBUG = bool(os.environ.get("DBG"))
+REFUSED = []        # corners the kernel could not cut; the sharp corner check then reports them
 
 
 def corner(edge, faces):
@@ -581,16 +577,6 @@ def pod(key):
         strip -= plan(lid_front(P.HEAD_L_OUT, 2 * P.ROOF_X1[key], P.FLAP_Y), P.LID_Z0, P.TOP_Z)
     shell += strip
     return shell
-
-
-def strip_blend():
-    """Round corner where the edge of the fixed roof meets the swept rail."""
-    x, y, r = P.ROOF_X1["r"], rail_back(P.ROOF_X1["r"]), P.STRIP_R
-    fall = math.atan2(rail_back(P.X0_R) - rail_back(P.GUSSET_X), P.GUSSET_X - P.X0_R)
-    reach = r / math.tan((math.pi / 2 - fall) / 2)
-    block = plan([(x - P.EPS, y + P.EPS), (x - P.EPS, y - reach), (x, y - reach), (x + r, y - reach), (x + reach * math.cos(fall), y - reach * math.sin(fall)),
-                  (x + reach, y + P.EPS / 2)], P.ROOF_Z0, P.ROOF_Z1)
-    return block - rod_z(r, P.DECK_Z, P.TOP_Z, x + r, y - reach)
 
 
 def rail_back(x):
