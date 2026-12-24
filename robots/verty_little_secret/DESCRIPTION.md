@@ -7,6 +7,9 @@
 > - Overall about 142 wide x 96 long. The body is one low tub about 15 mm deep with a slot for the weapon, not two 100 mm pods.
 > - **Two** forks, one per side, each on two bolts. Tips at x = +-30, 39 mm ahead of the nose. The robot rests about 4 degrees nose-down on wheels and tips.
 > - Weapon axis 44.9 mm forward of the rear wall and 29.6 mm above the underside. One toothed steel plate on the motor bell.
+> - Weapon plate (2026-12-24, all three photos flattened onto its plane): not two-fold symmetric. Four hooked teeth 45 degrees apart
+>   on one side, tips at r 22; a long windowed tail on the other, r 29, balances them. Windows ring the hub. This replaces 2.5 and 10.1.
+> - Wheels: flat outer face with three leaf-shaped windows, black tyre ribs. Wide black washers under all four lid screws.
 > - Wheels about 29 mm, outboard at x = +-56 near the rear. AWS 74 and 76 have side guards around them.
 > - AWS 72 shows another nose: no guards, a small wedge outside each corner (`spec_aws72.json`).
 > - The motor is on the robot's right side, the axle nut and switch on its left.

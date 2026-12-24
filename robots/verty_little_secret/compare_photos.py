@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 import vls  # noqa: E402
 from robot import render, spec as spec_mod, world as world_mod  # noqa: E402
+from robot.checks import photobuild  # noqa: E402
 
 PANEL_W = 700
 LIGHT = np.array([-0.3, 0.5, 0.8]) / np.linalg.norm([-0.3, 0.5, 0.8])
@@ -48,11 +49,13 @@ def draw(world, view):
 
 
 def main():
-    builds = json.loads((HERE / "REFERENCE.json").read_text())["build"]
+    ref = json.loads((HERE / "REFERENCE.json").read_text())
+    builds = ref["build"]
     for view in json.loads((HERE / "reference/cameras.json").read_text())["views"]:
         stem = Path(view["photo"]).stem
         spec = spec_mod.load(str(HERE / builds.get(view["photo"], {}).get("spec", "spec.json")))
-        world = world_mod.World.build(world_mod.resolve(spec, fast=True))
+        solids = world_mod.resolve(spec, fast=True)
+        world = photobuild.posed(solids, world_mod.World.build(solids), ref, view["photo"])[0]
         cad, mask = draw(world, view)
         size = mask.shape[::-1]
         photo = np.asarray(Image.open(HERE / "reference" / view["photo"]).convert("RGB").resize(size))
