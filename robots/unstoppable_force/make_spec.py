@@ -1,5 +1,4 @@
 """Emit spec.json (AWS 71 / 72 blade) and spec_aws69.json (drum) from src/unstoppable/params.py. Run: python robots/unstoppable_force/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -11,19 +10,12 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from unstoppable import params as P, rotor  # noqa: E402
 from unstoppable.screws import SIDES, host, table  # noqa: E402
+from robot.specgen import revolute, rounded, write_spec  # noqa: E402
 
 BLACK, LID_BLACK, STEEL, ALU, RED, HUB = "#26292c", "#303437", "#a9b0b2", "#b9b9b4", "#c22536", "#1b1c1e"
 EXPIRES = " [expires 2027-12-24]"
 SEEN = "replica: the real Unstoppable Force's weapon motor sits open beside the arm (reference/unstoppable_force.aws69.webp shows its red windings)"
 FILES = {"aws71": "spec.json", "aws69": "spec_aws69.json"}
-
-
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def spin(at):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(at), "min": 0, "max": 360, "default": 0}
 
 
 def make(build):
@@ -36,7 +28,7 @@ def make(build):
                       "at": [0, 0, 0], "rot": [0, 0, 0], "rotates_with": "fixed", **kw})
 
     def cots(id, kind, catalog, at, rot=(0, 0, 0), **kw):
-        parts.append({"id": id, "kind": kind, "catalog": catalog, "at": r4(at), "rot": r4(rot), "rotates_with": "fixed", **kw})
+        parts.append({"id": id, "kind": kind, "catalog": catalog, "at": rounded(at), "rot": rounded(rot), "rotates_with": "fixed", **kw})
 
     def connect(a, b, method, reason, **kw):
         conns.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
@@ -58,7 +50,7 @@ def make(build):
     # ---- weapon
     label = {"blade": "S-shaped blade milled from an aluminium bar, window round the axle",
              "drum": "aluminium drum with two tangent tails, one web on the motor bell"}[P.ROTOR]
-    made("rotor", "weapon", "aluminium", "cnc", ALU, label, at=r4(hang), rot=[P.PARK, 0, 0], rotates_with="rotor", joint=spin(hang),
+    made("rotor", "weapon", "aluminium", "cnc", ALU, label, at=rounded(hang), rot=[P.PARK, 0, 0], rotates_with="rotor", joint=revolute(hang),
          weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator",
                  "supported_both_ends": True})
     made("axle", "shaft", "titanium", "turned", "#3a3c40", "5 mm axle bar through both webs, on through the bearing to the lock nut", **turning)
@@ -85,7 +77,7 @@ def make(build):
              retained_reason="lies in a printed cradle; the bulkhead stops it outwards, two tabs under the screwed lid hold it down and stop it inwards" + EXPIRES)
         connect(f"drive_{n}", "body", "interlock", "gearbox sits between the cradle's cheeks with its nose in the bulkhead; the lid's tabs close the slot above it")
         made(f"hub_{n}", "other", "asa", "fdm", HUB, "black disc hub, D-bore", print_orientation="+x", rotates_with=f"hub_{n}", role="hub",
-             joint=spin((0, P.WHEEL_Y, P.WHEEL_R)))
+             joint=revolute((0, P.WHEEL_Y, P.WHEEL_R)))
         made(f"wheel_{n}", "wheel", "silicone", "cast", P.TYRE, "cast silicone tyre bonded to the hub", tyre_of=f"hub_{n}", parent=f"hub_{n}", solid_fraction=1.0)
         parts[-1]["rotates_with"] = f"hub_{n}"
         connect(f"hub_{n}", f"drive_{n}", "press_fit", "D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
@@ -128,7 +120,7 @@ def make(build):
         ("w_m_r", "rx.m1", "drive_r.terminals", 28, "motor", {}),
         ("w_m_l", "rx.m2", "drive_l.terminals", 28, "motor", {}),
         ("w_phase", "wesc.motor", "wmotor_stator.phases", 24, "motor",
-         {"count": 3, "connector": "bullets", "rotor_ok": phase_ok, "via": [r4((x_lead, P.LEAD_Y0 - 1, P.AXIS_Z)), r4((x_lead, P.FRONT[1] - 3, P.AXIS_Z))]}),
+         {"count": 3, "connector": "bullets", "rotor_ok": phase_ok, "via": [rounded((x_lead, P.LEAD_Y0 - 1, P.AXIS_Z)), rounded((x_lead, P.FRONT[1] - 3, P.AXIS_Z))]}),
     ]
     wires = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 10, **kw} for i, a, b, g, k, kw in wires]
 
@@ -156,9 +148,7 @@ def make(build):
         "module_teardown": [{"parts": ["arm_l", "ins_arm_l0", "ins_arm_l1"], "dir": [-1, 0, 0]}],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
     }
-    with open(os.path.join(HERE, FILES[build]), "w") as f:
-        json.dump(spec, f, indent=1)
-        f.write("\n")
+    write_spec(HERE, spec, FILES[build], end="\n")
     print(FILES[build], len(parts), "parts", len(fasteners), "screws")
 
 

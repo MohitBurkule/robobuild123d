@@ -1,5 +1,4 @@
 """Writes spec.json from src/nuggets/params.py. Run from the repo root: python3 robots/the_golden_nuggets/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from nuggets import params as P  # noqa: E402
 from nuggets.parts import tub_inserts  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PETG = {"material": "petg", "process": "fdm"}
 O, DOWN = [0.0, 0.0, 0.0], [0, 0, -1]
@@ -16,27 +16,15 @@ UNDER_LID = "as on the real robot (photo aws67): the bay is covered by the thick
 parts, fasteners, connections, wires, overlaps, gear_pairs = [], [], [], [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r4(at), "rot": O, **kw,
-                  "shape": {"type": "model", "file": "src/build_nuggets.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_nuggets.py", "model", "at", into=parts)
+cots = buyer("at", "rot", into=parts)
+join = connector(into=connections)
 
 
 def screw(sid, d, length, at, direction, through, into, grip, **kw):
     dk, k = {2: (P.M2_HEAD_D, P.M2_HEAD_H), 3: (P.M3_HEAD_D, P.M3_HEAD_H)}[d]
     clear = P.CLEAR[d] if direction == DOWN else d + P.AXLE_BORE
-    fasteners.append({"id": sid, "designation": f"M{d}x{length}", "material": "steel", "at": r4(at), "dir": r4(direction), "through": through,
+    fasteners.append({"id": sid, "designation": f"M{d}x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
                       "threads_into": into, "tool": {2: "hex1.3", 3: "hex2"}[d], "removable": True, "head": "button",
                       "hole": {"d": float(d), "clearance_d": clear, "into": "through", "side": "head", "length": float(length), "head": "button",
                                "head_std": "ISO 7380-1", "head_dk": dk, "head_k": k, "grip": round(grip, 3)}, **kw})
@@ -66,7 +54,7 @@ for s, sx in SIDES:
     for k, y in P.AXLES.items():
         h, w, at = f"hub_{s}{k}", f"wheel_{s}{k}", [0.0, y, P.AXLE_Z]
         made(h, "pulley", f"hub_drive_{s}" if k == "m" else f"hub_{s}", at, **PETG, print_orientation="+x" if sx > 0 else "-x", color=P.GOLD,
-             rotates_with=h, joint={**turn, "pivot": r4(at)}, label="printed hub with its gear" + (", pressed on the motor shaft" if k == "m" else ", turns on an M3 screw"))
+             rotates_with=h, joint={**turn, "pivot": rounded(at)}, label="printed hub with its gear" + (", pressed on the motor shaft" if k == "m" else ", turns on an M3 screw"))
         made(w, "wheel", f"tyre_{s}", O, material="rubber", process="molded", color=P.FOAM, tyre_of=h, parent=h, rotates_with=h, label="foam rubber tyre")
         join(w, h, "press_fit", "foam rubber ring stretched over the hub drum and glued", interference_mm=0.2, mechanical_key=True)
         if k == "m":
@@ -79,7 +67,7 @@ for s, sx in SIDES:
     for k, y in P.IDLERS.items():
         g, at = f"idler_{s}{k}", [0.0, y, P.AXLE_Z]
         made(g, "pulley", f"idler_{s}", at, **PETG, print_orientation="+x" if sx > 0 else "-x", color=P.GOLD, rotates_with=g,
-             joint={**turn, "pivot": r4(at)}, label="printed idler gear between two wheels")
+             joint={**turn, "pivot": rounded(at)}, label="printed idler gear between two wheels")
         screw(f"pivot_{s}{k}", 2, P.PIVOT_L, [sx * (P.GEAR_X0 + P.IDLER_W), y, P.AXLE_Z], [-sx, 0, 0], [g], "tub", P.GEAR_X0 + P.IDLER_W - P.SIDE_X, reason=SELF_TAP)
         join(g, "tub", "shaft", "idler turns on the M2 screw that is fixed in the tub's side beam; the head keeps it on", clearance_mm=0.15)
         for a in ("m", k):
@@ -94,7 +82,7 @@ for s, sx in SIDES:
     join(f"pin_{s}", "tub", "press_fit", "2 mm rod pressed through the hinge knuckle, carries the lifting load in shear", interference_mm=0.05, mechanical_key=True)
     join("lid", f"pin_{s}", "shaft", "tab of the lid turns on the end of the pin", clearance_mm=0.05)
 made("horn", "other", **PETG, print_orientation="+x", color=P.FOAM, rotates_with="horn", label="servo horn, its round end pushes the lid up from below",
-     joint={"kind": "revolute", "axis": [-1.0, 0.0, 0.0], "pivot": r4([P.HORN_X0, P.SHAFT_Y, P.SERVO_Z]), "min": 0.0, "max": float(P.HORN_TRAVEL), "default": 0.0})
+     joint=revolute([P.HORN_X0, P.SHAFT_Y, P.SERVO_Z], [-1.0, 0.0, 0.0], low=0.0, high=float(P.HORN_TRAVEL), default=0.0))
 join("horn", "servo", "shaft", "horn hub on the servo's splined output with its centre screw; the spline carries the torque", mechanical_key=True)
 overlaps.append({"a": "horn", "b": "lid", "max_depth_mm": 14.0,
                  "reason": "the horn lifts the lid: it only turns while the lid rises, but the sweep turns it with the lid held shut [expires 2028-12-31]"})
@@ -120,8 +108,7 @@ cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.DECK_Z + P.SW_LIFT + P.
 join("switch", "tub", "glue", "switch body bonded with epoxy inside its printed fence, slider through the belly slot")
 
 
-def wire(wid, a, b, kind, awg, via=(), slack=8.0):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **({"via": [r4(v) for v in via]} if via else {})})
+wire = wirer("kind", "awg", "via", "slack", into=wires)
 
 
 OVER_ESC = P.ESC_X + 6.0
@@ -148,6 +135,5 @@ spec = {
        {"parts": ["switch"], "path": [[0, -10.1, 0], [0, 0, 60.0]], "reason": "with the board out, the switch slides back out of the pod's hollow, its fence is open there"}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
+write_spec(HERE, spec)
 print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires, {len(gear_pairs)} gear pairs")

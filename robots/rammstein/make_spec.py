@@ -1,28 +1,19 @@
 """Writes robots/rammstein/spec.json from src/build_rammstein.py: python3 robots/rammstein/make_spec.py"""
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "src"))
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 import build_rammstein as R  # noqa: E402
+from robot.specgen import buyer, connector, maker, rounded, tidy, wirer, write_spec  # noqa: E402
 
 BLACK, CARBON, TI, TYRE = "#1b1b1d", "#2a2b2e", "#8d8880", "#4a4844"
 PRINT = {"material": "nylon", "process": "fdm"}
 CUT = {"material": "cf_plate", "process": "waterjet"}
 
 
-def r3(p):
-    return [round(float(v), 4) for v in p]
-
-
-def made(pid, kind, label, model=None, at=(0, 0, 0), rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "shape": {"type": "model", "file": "src/build_rammstein.py",
-            "params": {"part": model or pid}}, "at": r3(at), "rot": list(rot), "label": label, **kw}
-
-
-def cots(pid, kind, catalog, label, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": r3(at), "rot": list(rot), "label": label, **kw}
+made = maker("src/build_rammstein.py", "label", "model", "at", "rot", order="id kind shape at rot label *", rot_as=tidy)
+cots = buyer("label", "at", "rot", rot_as=tidy)
 
 
 parts = [
@@ -45,8 +36,7 @@ parts = [
 connections, overlap, fasteners, wires = [], [], [], []
 
 
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+connect = connector(into=connections)
 
 
 for end, y in R.MOTOR_YS.items():
@@ -73,7 +63,7 @@ for end, y in R.MOTOR_YS.items():
 
 def bolt(fid, designation, at, direction, through, into, grip, head="button", **kw):
     length = float(designation.split("x")[1])
-    fasteners.append({"id": fid, "designation": designation, "material": "steel", "at": r3(at), "dir": list(direction),
+    fasteners.append({"id": fid, "designation": designation, "material": "steel", "at": rounded(at), "dir": list(direction),
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": head,
                       "hole": {"d": 2.0, "clearance_d": 2 * R.M2_CLEAR, "into": "through", "side": "head", "length": length,
                                "head": head, "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "grip": grip}, **kw})
@@ -139,8 +129,7 @@ for name, label in (("logo", "band logo sticker"), ("title", "RAMMSTEIN sticker"
     connect(f"{name}_ink", name, "tape", "ink layer of the vinyl sticker; decoration, carries no load")
 
 
-def wire(wid, a, b, awg, kind, slack=6.0, **kw):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, **kw})
+wire = wirer("awg", "kind", "slack", order="id from to awg kind slack_mm *", into=wires, slack=6.0)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", 22, "power")
@@ -161,5 +150,4 @@ spec = {
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlap,
     "generator": "make_spec.py",
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
-print(f"{len(parts)} parts, {len(fasteners)} fasteners")
+write_spec(HERE, spec, end="\n")

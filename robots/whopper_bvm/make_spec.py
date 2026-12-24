@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/whopper_bvm/params.py. Run from the repo root: python3 robots/whopper_bvm/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,42 +6,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from whopper_bvm import params as P  # noqa: E402
 from whopper_bvm import parts as G  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # thin shells, printed solid
 CHUNK = {**PRINT, "solid_fraction": 0.6}                                 # thick pieces: 3 walls and 40 % infill
 STEEL = {"material": "steel"}
-O = [0.0, 0.0, 0.0]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_whopper_bvm.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_whopper_bvm.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 def turn(pivot, lo, hi):
-    return {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(pivot), "min": lo, "max": hi, "default": 0.0}
+    return revolute(pivot, [1.0, 0.0, 0.0], low=lo, high=hi, default=0.0)
 
 
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 SIDES = (("r", 1), ("l", -1))
 
 
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+join = connector(into=connections)
 
 
 def screw(sid, length, at, direction, through, into, grip, head="button", reason=None):
     dk, k, std, tool = {"button": (3.5, 1.3, "ISO 7380-1", "hex1.3"), "pan": (4.0, 1.6, "ISO 7045", "ph1")}[head]
     fasteners.append({
-        "id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction), "through": through,
+        "id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
         "threads_into": into, "tool": tool, "removable": True, "head": head,
         "reason": reason or "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters",
         "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length), "head": head,
@@ -129,8 +118,7 @@ overlaps.append({"a": "hinge_pin", "b": "tub", "max_depth_mm": 0.1, "reason": "p
 
 
 # ------------------------------------------------------------------------------------------------ wires
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
@@ -152,6 +140,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

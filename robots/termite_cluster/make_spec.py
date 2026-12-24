@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/termite/params.py. Run from the repo root: python3 robots/termite_cluster/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -7,24 +6,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from termite import params as P  # noqa: E402
+from robot.specgen import buyer, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 ABS = {"material": "abs", "process": "fdm"}
 PC = {"material": "pc", "process": "laser"}
 BLACK, WHITE, BLUE, CLEAR, LIPGREEN = "#26272a", "#ececea", "#4f8fae", "#9fb3a6", "#c3e3cd"
-O = [0.0, 0.0, 0.0]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_termite.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_termite.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 parts = [
@@ -43,7 +33,7 @@ fasteners, connections, wires, overlaps = [], [], [], []
 
 
 def screw(sid, length, at, direction, through, grip, **kw):
-    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": "chassis", "tool": "hex1.3", "removable": True, "head": "button",
                       "reason": "thread-forming screw into the print, as on the real robot",
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length), "head": "button",
@@ -59,7 +49,7 @@ for s, sx in (("r", 1), ("l", -1)):
         at = [sx * P.WHEEL_X, sy * P.MOTOR_Y, 0]
         parts += [
             made(h, "pulley", f"hub_{s}", at, **ABS, print_orientation="-x" if sx > 0 else "+x", color=WHITE, rotates_with=h,
-                 joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                 joint=revolute(at, [1.0, 0.0, 0.0]),
                  label="white printed hub, D bore"),
             made(w, "wheel", "tyre", material="tpu", process="fdm", print_orientation="+x", color=BLUE, tyre_of=h, parent=h, rotates_with=h,
                  label="blue ten-block tyre"),
@@ -117,8 +107,7 @@ for c, why in (("battery", "pack stands between four corner posts with 0.15 mm c
                     {"a": c, "b": "lid", "method": "interlock", "reason": "the screwed lid sits 0.1 mm above it and keeps it seated"}]
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 5.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires, slack_mm=5.0)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
@@ -134,7 +123,7 @@ wire("w_m_lb", "rx_esc.m2", "motor_lb.terminals", "motor", 28, cross[::-1])
 teardown = [{"parts": [f"motor_{s}{e}", f"hub_{s}{e}"], "dir": [0, 0, 1]} for s in "rl" for e in "fb"]      # motor lifts out with its wheel
 for name, front in (("front", True), ("rear", False)):
     a, b = lip_point(front, 0, 0, 0), lip_point(front, 0, 1, 0)
-    teardown.append({"parts": [f"lip_{name}"], "dir": r3(v - u for u, v in zip(a, b))})             # out along its slot
+    teardown.append({"parts": [f"lip_{name}"], "dir": rounded(v - u for u, v in zip(a, b))})             # out along its slot
 
 spec = {
     "teardown": teardown,
@@ -148,6 +137,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

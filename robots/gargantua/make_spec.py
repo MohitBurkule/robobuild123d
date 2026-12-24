@@ -1,5 +1,4 @@
 """Writes robots/gargantua/spec.json from src/build_gargantua.py: `python3 robots/gargantua/make_spec.py`."""
-import json
 import sys
 from pathlib import Path
 
@@ -7,13 +6,13 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 
 import build_gargantua as g  # noqa: E402
+from robot.specgen import buyer, connector, modeller, tidy, wirer, write_spec  # noqa: E402
 
 SOURCE = "AWS wiki photos aws65, aws66, aws67 (https://aws.fandom.com/wiki/Gargantua)"
 BLACK, TEAL, STEEL = "#1f2226", "#3fa8b8", "#c9cdd3"
 
 
-def model(part, **kw):
-    return {"type": "model", "file": "src/build_gargantua.py", "params": {"part": part, **kw}}
+model = modeller("src/build_gargantua.py")
 
 
 def made(id, kind, material, process, label, shape=None, at=(0, 0, 0), **kw):
@@ -23,8 +22,7 @@ def made(id, kind, material, process, label, shape=None, at=(0, 0, 0), **kw):
             "at": list(at), "rot": [0, 0, 0], "label": label, **kw}
 
 
-def bought(id, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": id, "kind": kind, "catalog": catalog, "at": [round(v, 4) for v in at], "rot": list(rot), **kw}
+bought = buyer("at", "rot", at_as=tidy, rot_as=tidy)
 
 
 def spin(axis, pivot):
@@ -60,8 +58,7 @@ parts = [
 fasteners, connections = [], []
 
 
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+join = connector(into=connections)
 
 
 for side, sx in (("l", 1), ("r", -1)):
@@ -100,8 +97,7 @@ join("wesc", "tub", "interlock", "board on edge between side wall, ribs and end 
 join("switch", "tub", "press_fit", "switch body pressed line-to-line into its printed pocket under the roof", interference_mm=0.05)
 
 
-def wire(id, a, b, kind, awg, slack=10, **kw):
-    return {"id": id, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+wire = wirer("kind", "awg", "slack", slack=10)
 
 
 # the receiver's supply lead lies along the outer side of the bay, so the right motor's lead has the gap beside the receiver
@@ -125,4 +121,4 @@ spec = {
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "reference": [{"image": "reference/gargantua.aws67.webp", "mask": "reference/gargantua.aws67_mask.png", "view": "iso", "approximate": True}],
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+write_spec(HERE, spec, end="\n")

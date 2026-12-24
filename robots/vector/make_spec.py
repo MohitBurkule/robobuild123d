@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -10,6 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import vector as V  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import connector, maker, shifted, tidy, write_spec  # noqa: E402
 
 AMBER, WHITE, BLACK, STEEL, ALU, RED = "#e39a1f", "#eceff0", "#1d2022", "#b4b8bb", "#c3c8cb", "#b3202a"
 SOURCE = {"robot": "Vector", "source": "AWS 71 event photo in reference/"}
@@ -21,17 +22,9 @@ PRINTED_FRONT = {     # the real forks are the printed skins' own noses, in this
 MOTOR = "brotherhobby_tc1404_3800kv"
 
 
-def Z(z):
-    return round(z - V.WHEEL_R, 4)
-
-
-def at(x, y, z):
-    return [round(x, 4), round(y, 4), Z(z)]
-
-
-def made(pid, kind, part, material, process, color, pos=(0.0, 0.0, 0.0), rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color,
-            "shape": {"type": "model", "file": "vector.py", "params": {"part": part}}, "at": at(*pos), "rot": list(rot), **kw}
+at = shifted((0, 0, -V.WHEEL_R))
+made = maker("vector.py", "part", "material", "process", "color", "at", "rot",
+             order="id kind material process color shape at rot *", at_as=at, rot_as=tidy, at=(0.0, 0.0, 0.0))
 
 
 def child(parent, pid, kind, part, material, process, color, pos=(0, 0, 0), rot=(0, 0, 0), **kw):
@@ -159,8 +152,7 @@ def fasteners():
     return f
 
 
-def con(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+con = connector()
 
 
 PRESS = dict(interference_mm=0.05, mechanical_key=True)
@@ -231,5 +223,4 @@ def build():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(build(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, build(), end="\n")

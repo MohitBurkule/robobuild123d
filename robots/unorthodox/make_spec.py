@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/unorthodox/params.py. Run from the repo root: python3 robots/unorthodox/make_spec.py"""
-import json
 import os
 import sys
 
@@ -8,29 +7,19 @@ sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, ".
 from robot.catalog import find  # noqa: E402
 from unorthodox import params as P  # noqa: E402
 from unorthodox.parts import horn_line  # noqa: E402
+from robot.specgen import buyer, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "nylon", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
 BODY = {**PRINT, "material": "abs"}
-O = [0.0, 0.0, 0.0]
 UP, DOWN, LEFT, RIGHT = [0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_unorthodox.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_unorthodox.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 # ------------------------------------------------------------------------------------------------ parts
-scoop_joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0, P.PIVOT_Y, P.PIVOT_Z]),
-               "min": 0.0, "max": P.LIFT, "default": 0.0}
+scoop_joint = revolute([0, P.PIVOT_Y, P.PIVOT_Z], [1.0, 0.0, 0.0], low=0.0, high=P.LIFT, default=0.0)
 WITH_SCOOP = {"parent": "scoop", "rotates_with": "scoop"}
 parts = [
     made("tub", "structure", **BODY, print_orientation="+z", color=P.GREEN, label="printed tub with fenders, one piece"),
@@ -49,7 +38,7 @@ CLEAR = {"M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR}
 
 def screw(sid, size, length, at, direction, through, into, grip, tool, pilot, reason, **kw):
     dk, k = HEAD[size]
-    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": "button", "reason": reason,
                       "hole": {"d": float(size[1:]), "clearance_d": CLEAR[size], "into": "through", "side": "head", "length": float(length),
                                "head": "button", "head_std": "ISO 7380-1", "head_dk": dk, "head_k": k, "grip": round(grip, 3),
@@ -83,7 +72,7 @@ for s, sx in (("r", 1), ("l", -1)):
     w, h, m = f"wheel_{s}", f"hub_{s}", f"motor_{s}"
     parts += [
         made(h, "pulley", h, at, **PRINT, print_orientation="+x", color=P.HUB, rotates_with=h, label="printed hub, D bore",
-             joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}),
+             joint=revolute(at, [1.0, 0.0, 0.0])),
         made(w, "wheel", "tyre", material="silicone", process="molded", color=P.BLACK, tyre_of=h, parent=h, rotates_with=h, label="silicone tyre"),
         cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
              retained_reason="gearbox drops between two ribs against the wall; the ribs of the screwed lid hold it down", rotates_with="fixed", exposed=True,
@@ -134,8 +123,7 @@ connections += [
 overlaps.append({"a": "horn", "b": "servo", "max_depth_mm": 0.2, "reason": "splined bore modelled round at the spline's outside diameter"})
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 low, plug_y = P.DECK_Z + P.RIB, P.BAT_Y - find(P.BATTERY_ID).ports["jst_ph"][1]
@@ -165,6 +153,4 @@ spec = {
     "teardown": [{"parts": [f"motor_{s}", f"wheel_{s}"], "dir": UP,
                   "reason": "motor lifts out with its hub and tyre pressed on; the bay wall is slotted for the shaft"} for s in "rl"],
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

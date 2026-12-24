@@ -1,5 +1,4 @@
 """Emit robots/valkyrie/spec.json from src/valkyrie/params.py. Run from the repo root: python robots/valkyrie/make_spec.py"""
-import json
 import os
 import sys
 
@@ -10,32 +9,19 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from valkyrie import params as P  # noqa: E402
 from valkyrie.screws import table  # noqa: E402
+from robot.specgen import buyer, connector, maker, overlapper, rounded, tidy, write_spec  # noqa: E402
 
 GREEN, ALU, CLEAR, BLACK, WHITE, BLUE = "#2fa77a", "#b9bdc2", "#d6e4e0", "#1c1d20", "#f2f2ee", "#2146c7"
 EXPIRES = " [expires 2027-12-23]"
 parts, conns, overlaps = [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(id, kind, material, process, color, label, **kw):
-    parts.append({"id": id, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-                  "shape": {"type": "model", "file": "src/build_valkyrie.py", "params": {"part": id}},
-                  "at": [0, 0, 0], "rot": [0, 0, 0], "rotates_with": "fixed", **kw})
-
-
-def cots(id, kind, catalog, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": id, "kind": kind, "catalog": catalog, "at": r4(at), "rot": r4(rot), "rotates_with": "fixed", **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    conns.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason + EXPIRES})
+made = maker("src/build_valkyrie.py", "material", "process", "color", "label",
+             order="id kind material process color label shape at rot rotates_with *", into=parts, at_as=tidy, rot_as=tidy,
+             rotates_with="fixed")
+cots = buyer("at", "rot", into=parts, rotates_with="fixed")
+connect = connector(into=conns)
+overlap = overlapper(into=overlaps, note=EXPIRES)
 
 
 ROTOR = {"rotates_with": "drum", "parent": "drum"}   # rotor parts are drawn in the drum's own frame
@@ -53,7 +39,7 @@ made("drum", "weapon", "aluminium", "cnc", ALU, "square aluminium drum, four win
      weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_r_stator",
              "supported_both_ends": True},
      joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": axle, "min": 0, "max": 360, "default": 0})
-parts[-1].update(rotates_with="drum", at=r4(axle), rot=[P.DRUM_POSE_DEG, 0, 0])
+parts[-1].update(rotates_with="drum", at=rounded(axle), rot=[P.DRUM_POSE_DEG, 0, 0])
 for n in "rl":
     made(f"cap_{n}", "other", "aluminium", "turned", ALU, "turned plug: screwed to the motor bell, pressed in the drum bore and pinned by the outer tooth screws",
          secondary_ops=["drilled", "cross_hole", "flat"], role="hub")
@@ -83,7 +69,7 @@ for s, n in ((1, "r"), (-1, "l")):
     connect(f"mount_{n}", "tray", "interlock", "legs drop between four printed locators on the tray and the screwed lid closes the top")
     cots(f"wheel_{n}", "wheel", "durahubs_25", (s * P.WHEEL_X, P.WHEEL_Y, 0), (0, 0, 0 if s > 0 else 180))
     parts[-1].update(rotates_with=f"wheel_{n}", joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 0], "min": 0, "max": 360, "default": 0})
-    parts[-1]["joint"]["pivot"] = r4((s * P.WHEEL_X, P.WHEEL_Y, 0))
+    parts[-1]["joint"]["pivot"] = rounded((s * P.WHEEL_X, P.WHEEL_Y, 0))
     connect(f"wheel_{n}", f"motor_{n}", "press_fit", "3 mm D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
             interference_mm=0.05, mechanical_key=True)
     overlap(f"motor_{n}", f"wheel_{n}", 0.4, "the catalogue N10 shaft is drawn round; the hub's D-flat sits on its flat")
@@ -119,11 +105,10 @@ for fid, f in table().items():
         cots(f.into, "insert", "heatset_m2", at, (0, ry, rz), retained="press_fit")
 
 
-
 def lead_path(s):
     """Through the middle of the printed tunnel, up to the height of the motor's lead exit."""
     x = s * (P.TUNNEL_X0 + P.WALL + P.EAR_X0 - P.PLAN_R) / 2
-    return [r4((x, P.TRAY_WALL_Y, P.CLIP_SHELF_Z + 2.6)), r4((x, P.EAR_Y1 - 0.5, P.AXIS_Z - 1))]
+    return [rounded((x, P.TRAY_WALL_Y, P.CLIP_SHELF_Z + 2.6)), rounded((x, P.EAR_Y1 - 0.5, P.AXIS_Z - 1))]
 
 
 PHASE_OK = ("the motor's own leads leave its 2 mm base flange 0.4 mm behind the bell skirt, as sold; they lie flat, bonded to the cheek block, "
@@ -158,7 +143,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-    f.write("\n")
+write_spec(HERE, spec, end="\n")
 print(len(parts), "parts", len(fasteners), "screws")

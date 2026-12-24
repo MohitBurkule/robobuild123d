@@ -2,7 +2,6 @@
 
 Made parts are built in world coordinates at rest, so they sit at the origin; moving ones carry a joint.
 """
-import json
 import math
 import os
 import sys
@@ -14,6 +13,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from antic import params as P  # noqa: E402
 from antic import parts as G  # noqa: E402
+from robot.specgen import MODEL_FIRST, buyer, connector, maker, revolute, rounded, write_spec  # noqa: E402
 
 BLACK, SHEET, PINK, GREEN = "#24262a", "#3a3c40", "#c67aa8", "#4f7a4a"
 MILK, RED, SILVER = "#dfe3e6", "#a8485a", "#c0c4c8"
@@ -22,30 +22,16 @@ parts, fasteners, connections, overlaps, gears, teardown = [], [], [], [], [], [
 EXPIRES = "[expires 2028-12-31]"
 
 
-def r4(p):
-    return [round(float(v), 4) for v in p]
-
-
-def made(pid, kind, label, orient, color, material="asa", process="fdm", **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_antic.py", "params": {"part": pid}}, **AT0, "color": color, "label": label, **kw}
-    if process == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cid, at, rot, label, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), "label": label, **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_antic.py", "label", "orient", "color", "material", "process", order=MODEL_FIRST, into=parts,
+             material="asa", process="fdm", **AT0)
+bought = buyer("at", "rot", "label", into=parts)
+connect = connector(into=connections)
 
 
 def screw(fid, at, direction, through, into, length, grip, **kw):
     hole = {"d": P.M2, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": length, "head": "button",
             "head_std": "ISO 7380-1", "head_dk": P.BTN_D, "head_k": P.BTN_H, "grip": round(grip, 3)}
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction), "through": through,
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
                       "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button", "hole": hole, **kw})
 
 
@@ -92,7 +78,7 @@ for s, tag in ((1, "r"), (-1, "l")):
     connect(f"motor_{tag}", "tub", "glue", "a dab of E6000 between gearbox and cradle stops the last of the end play")
     for end in ("front", "rear"):
         y = P.FRONT_Y if end == "front" else P.REAR_Y
-        joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([s * 40.0, y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0}
+        joint = revolute([s * 40.0, y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0)
         hub, tyre = f"hub_{end}_{tag}", f"tyre_{end}_{tag}"
         made(hub, "other", "printed hub with its gear", "+x", BLACK, rotates_with=hub, joint=joint)
         made(tyre, "wheel", "saw-tooth ribbed TPU tyre", "+x", RED, material="tpu", tyre_of=hub, parent=hub, rotates_with=hub)
@@ -101,7 +87,7 @@ for s, tag in ((1, "r"), (-1, "l")):
     connect(f"motor_{tag}", f"hub_front_{tag}", "press_fit", "D-bore of the nylon hub pressed on the flat of the 3 mm motor shaft carries the drive "
             "torque; the rail 2 mm outboard stops it walking off", interference_mm=0.05, mechanical_key=True)
     overlaps.append({"a": f"motor_{tag}", "b": f"hub_front_{tag}", "max_depth_mm": 0.6, "reason": f"D shaft pressed into the D-bore {EXPIRES}"})
-    joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([s * 40.0, P.IDLER_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0}
+    joint = revolute([s * 40.0, P.IDLER_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0)
     made(f"idler_{tag}", "other", "idler gear between the wheels, as in the photos", "+x", BLACK, material="nylon", joint=joint)
     for ax, y, rotor in (("rear", P.REAR_Y, f"hub_rear_{tag}"), ("idler", P.IDLER_Y, f"idler_{tag}")):
         made(f"axle_{ax}_{tag}", "shaft", "4 x 2.2 aluminium tube axle", None, SILVER, "aluminium", "turned")
@@ -176,6 +162,4 @@ spec = {
 }
 if teardown:
     spec["teardown"] = teardown
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections")
+write_spec(HERE, spec)

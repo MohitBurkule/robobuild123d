@@ -1,5 +1,4 @@
 """Writes spec.json from src/blue_terror/params.py. Run from the repo root: python3 robots/blue_terror/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -8,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from blue_terror import params as P  # noqa: E402
 from blue_terror.parts import clamp_inserts, lid_screws, scoop_screws, slope  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, rounded, wirer, write_spec  # noqa: E402
 
 PETG = {"material": "petg", "process": "fdm"}
 O, DOWN = [0.0, 0.0, 0.0], [0.0, 0.0, -1.0]
@@ -17,35 +17,20 @@ PAN = "low round heads stand proud of the surface, as on the real robot: nothing
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r4(at), "rot": O, **kw,
-                  "shape": {"type": "model", "file": "src/build_blue_terror.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_blue_terror.py", "model", "at", into=parts)
+cots = buyer("at", "rot", into=parts)
+join = connector(into=connections)
 
 
 def screw(sid, d, length, at, direction, through, into, grip, clear, tool="hex1.3", **kw):
     dk, k = {2: (P.M2_HEAD, P.M2_K), 3: (5.7, 1.65)}[d]
-    fasteners.append({"id": sid, "designation": f"M{d}x{length}", "material": "steel", "at": r4(at), "dir": r4(direction), "through": through,
+    fasteners.append({"id": sid, "designation": f"M{d}x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
                       "threads_into": into, "tool": tool, "removable": True, "head": "button",
                       "hole": {"d": float(d), "clearance_d": clear, "into": "through", "side": "head", "length": float(length), "head": "button",
                                "head_std": "ISO 7380-1", "head_dk": dk, "head_k": k, "grip": round(grip, 3)}, **kw})
 
 
-def insert(pid, host, at, rot=O):
-    cots(pid, "insert", P.INSERT_ID, at, rot, retained="press_fit")
-    join(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
-    overlaps.append({"a": pid, "b": host, "max_depth_mm": 0.2, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
+insert = inserter(cots, join, overlapper(into=overlaps), catalog=P.INSERT_ID)
 
 
 # ------------------------------------------------------------------------------------------------ body
@@ -77,7 +62,7 @@ for s, sx in SIDES:
         h, w, m, at = f"hub_{k}{s}", f"wheel_{k}{s}", f"motor_{k}{s}", [0.0, y, P.AXLE_Z]
         free = k == "f"
         made(h, "pulley", f"hub_{'free' if free else 'drive'}_{s}", at, **PETG, print_orientation="-x" if sx > 0 else "+x", color=P.BLACK, rotates_with=h,
-             joint={**turn, "pivot": r4(at)}, label="black printed hub" + (", turns on an M3 screw" if free else ", pressed on the motor shaft"))
+             joint={**turn, "pivot": rounded(at)}, label="black printed hub" + (", turns on an M3 screw" if free else ", pressed on the motor shaft"))
         made(w, "wheel", f"tyre_{s}", O, material="rubber", process="molded", color=P.RUBBER, tyre_of=h, parent=h, rotates_with=h, label="ribbed rubber tyre",
              **({"driven": False, "driven_reason": "free front wheel: the pack fills the space between the front wheels in the photo, so no motor fits there"} if free else {}))
         join(w, h, "press_fit", "ribbed rubber ring stretched over the hub drum and glued", interference_mm=0.2, mechanical_key=True)
@@ -120,8 +105,7 @@ made("ink", "other", material="tape", process="laser", color=P.INK, retained="ad
 join("ink", "label", "tape", "marker ink on the tape, drawn as a very thin layer; it carries no load")
 
 
-def wire(wid, a, b, kind, awg, via=(), slack=8.0):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **({"via": [r4(v) for v in via]} if via else {})})
+wire = wirer("kind", "awg", "via", "slack", into=wires)
 
 
 wire("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 22)
@@ -140,6 +124,4 @@ spec = {
     "reference": [{"image": f"reference/{PHOTO}.webp", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

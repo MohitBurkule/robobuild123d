@@ -13,14 +13,9 @@ for _p in (ROOT, SRC):
 
 from expandabot_classic import params as P  # noqa: E402
 from expandabot_classic import parts as PP  # noqa: E402
+from robot.specgen import modeller, rounded  # noqa: E402
 
-
-def model(part):
-    return {"type": "model", "file": "src/build_expandabot_classic.py", "params": {"part": part}}
-
-
-def r3(p):
-    return [r3(v) if isinstance(v, (list, tuple)) else round(float(v), 4) for v in p]
+model = modeller("src/build_expandabot_classic.py")
 
 
 LIFTED = "--lifted" in sys.argv
@@ -45,30 +40,30 @@ parts = [
      "sharp_corners_ok": "Printed PLA tub internal screw bosses and lid pads meet the tub walls at 90-degree junctions; 1.6 mm wall thickness and 3.2 mm boss radii provide ample local stiffness.",
      "label": "black 3D-printed chassis tub with front bulkhead, rear wheel cutouts, and corner wing clevises"},
     {"id": "top_panel", "kind": "armor", "material": "cf_plate", "process": "laser",
-     "color": "#1b1e23", "shape": model("top_panel"), "at": r3(PP.top_panel_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "color": "#1b1e23", "shape": model("top_panel"), "at": rounded(PP.top_panel_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "1.5 mm carbon-fiber one-piece T-shaped top deck with wheel cutouts and switch travel slot"},
     {"id": "side_l", "kind": "armor", "material": "pc", "process": "laser",
-     "color": "#2b593a", "shape": model("side_l"), "at": r3(PP.side_at(1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "color": "#2b593a", "shape": model("side_l"), "at": rounded(PP.side_at(1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2 mm dark-green PC left side plate"},
     {"id": "side_r", "kind": "armor", "material": "pc", "process": "laser",
-     "color": "#2b593a", "shape": model("side_r"), "at": r3(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "color": "#2b593a", "shape": model("side_r"), "at": rounded(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2 mm dark-green PC right side plate"},
     {"id": "wedge", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
-     "color": "#1a1c1e", "shape": model("wedge"), "at": r3([0.0, P.WEDGE_Y0, P.WEDGE_Z0]), "rot": [wedge_eff_ang, 0.0, 0.0],
+     "color": "#1a1c1e", "shape": model("wedge"), "at": rounded([0.0, P.WEDGE_Y0, P.WEDGE_Z0]), "rot": [wedge_eff_ang, 0.0, 0.0],
      "rotates_with": "wedge", "retained": "pin",
      "weapon": {"kind": "lifter", "motor": P.SERVO_ID},
-     "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0.0, P.WEDGE_Y0, P.WEDGE_Z0]),
+     "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": rounded([0.0, P.WEDGE_Y0, P.WEDGE_Z0]),
                "min": 0.0, "max": 24.0, "default": 0.0},
      "label": "black 3D-printed forked front lifter wedge with central window"},
     {"id": "crossbar", "kind": "other", "material": "steel", "process": "cots", "stock": "3 mm steel pin",
      "color": "#b8bec4", "shape": model("crossbar"), "parent": "wedge",
-     "at": r3([0.0, cb_dist, 0.0]), "rot": [0.0, 0.0, 0.0], "rotates_with": "wedge", "retained": "press_fit",
+     "at": rounded([0.0, cb_dist, 0.0]), "rot": [0.0, 0.0, 0.0], "rotates_with": "wedge", "retained": "press_fit",
      "label": "steel crossbar spanning the forked wedge window"},
     {"id": "nose_pin", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
-     "color": "#e6e8eb", "shape": model("nose_pin"), "at": r3([0.0, P.BODY_Y1 + 0.5, P.NOSE_PIN_Z]), "rot": [0.0, 0.0, 0.0],
+     "color": "#e6e8eb", "shape": model("nose_pin"), "at": rounded([0.0, P.BODY_Y1 + 0.5, P.NOSE_PIN_Z]), "rot": [0.0, 0.0, 0.0],
      "rotates_with": "fixed", "retained": "press_fit", "label": "white nylon nose stud on front bulkhead"},
     {"id": "horn", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
-     "color": "#e6e8eb", "shape": model("horn"), "at": r3([P.SERVO_X + 10.0, P.SERVO_Y + 1.0, 19.5 if LIFTED else 16.5]),
+     "color": "#e6e8eb", "shape": model("horn"), "at": rounded([P.SERVO_X + 10.0, P.SERVO_Y + 1.0, 19.5 if LIFTED else 16.5]),
      "rot": [20.0 if LIFTED else 0.0, 0.0, -40.0], "rotates_with": "fixed", "retained": "press_fit",
      "label": "white printed servo horn extending into open front-left bay"},
 ]
@@ -78,10 +73,10 @@ for s, tag in ((1, "l"), (-1, "r")):
     parts += [
         {"id": f"bracket_{tag}", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
          "color": "#4a4e54", "shape": model(f"bracket_{tag}"),
-         "at": r3([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "rot": [0.0, 0.0, yaw],
+         "at": rounded([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "rot": [0.0, 0.0, yaw],
          "rotates_with": f"bracket_{tag}", "retained": "pin",
          "joint": {"kind": "revolute", "axis": [0.0, 0.0, float(-s)],
-                   "pivot": r3([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "min": P.WING_FOLD_DEG, "max": 0.0, "default": 0.0},
+                   "pivot": rounded([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "min": P.WING_FOLD_DEG, "max": 0.0, "default": 0.0},
          "label": f"dark-grey printed hinge bracket ({tag})"},
         {"id": f"wing_{tag}", "kind": "other", "material": "pc", "process": "laser",
          "color": "#a7d6bd", "shape": model(f"wing_{tag}"), "parent": f"bracket_{tag}",
@@ -89,17 +84,17 @@ for s, tag in ((1, "l"), (-1, "r")):
          "label": f"pale-mint G10/PC expanding side wing ({tag})"},
         {"id": f"hinge_pin_{tag}", "kind": "pin", "material": "steel", "process": "cots", "stock": "M2 x 18 dowel pin",
          "color": "#b8bec4", "shape": model(f"hinge_pin_{tag}"),
-         "at": r3([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+         "at": rounded([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
          "label": f"M2 steel hinge pin ({tag})"},
         {"id": f"wheel_{tag}", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x",
          "color": "#8e9499", "shape": model(f"wheel_{tag}"),
-         "at": r3([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "rot": [0.0, 0.0, 0.0],
+         "at": rounded([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "rot": [0.0, 0.0, 0.0],
          "rotates_with": f"wheel_{tag}",
          "joint": {"kind": "revolute", "axis": [float(s), 0.0, 0.0],
-                   "pivot": r3([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0},
+                   "pivot": rounded([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0},
          "label": f"grooved grey TPU rear wheel ({tag})"},
         {"id": f"motor_{tag}", "kind": "motor", "catalog": P.DRIVE_MOTOR_ID, "retained": "press_fit",
-         "at": r3([s * (P.MOTOR_ROOT_X - P.MOTOR_SHAFT["at"][0]), P.WHEEL_Y, P.AXLE_Z]),
+         "at": rounded([s * (P.MOTOR_ROOT_X - P.MOTOR_SHAFT["at"][0]), P.WHEEL_Y, P.AXLE_Z]),
          "rot": [0.0, 0.0, 0.0 if s > 0 else 180.0], "rotates_with": "fixed",
          "label": f"N10 gearmotor ({tag})"},
     ]
@@ -107,16 +102,16 @@ for s, tag in ((1, "l"), (-1, "r")):
 parts += [
     {"id": "servo", "kind": "servo", "catalog": P.SERVO_ID, "retained": "press_fit",
      "exposed": True, "exposed_reason": "Servo sits in the open front-left linkage bay for horn access and visual inspection, matching the classic Expandabot layout.",
-     "color": "#1e5cb3", "at": r3([P.SERVO_X, P.SERVO_Y, P.SERVO_Z]), "rot": [90.0, 0.0, 0.0], "rotates_with": "fixed",
+     "color": "#1e5cb3", "at": rounded([P.SERVO_X, P.SERVO_Y, P.SERVO_Z]), "rot": [90.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "blue SG90-class servo under the CF deck"},
     {"id": "battery", "kind": "battery", "catalog": P.BATTERY_ID, "retained": "clamp",
-     "at": r3([P.BAT_X, P.BAT_Y, P.BAT_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "at": rounded([P.BAT_X, P.BAT_Y, P.BAT_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2S 180 mAh LiPo pack"},
     {"id": "esc", "kind": "esc", "catalog": P.ESC_ID, "retained": "tape",
-     "at": r3([P.ESC_X, P.ESC_Y, P.ESC_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "at": rounded([P.ESC_X, P.ESC_Y, P.ESC_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "Malenki Nano dual brushed ESC + receiver"},
     {"id": "switch", "kind": "switch", "catalog": P.SWITCH_ID, "tool_free": True, "marked": True,
-     "at": r3([P.SWITCH_X, P.SWITCH_Y, P.SWITCH_Z]), "rot": [0.0, 0.0, 90.0], "rotates_with": "fixed",
+     "at": rounded([P.SWITCH_X, P.SWITCH_Y, P.SWITCH_Z]), "rot": [0.0, 0.0, 90.0], "rotates_with": "fixed",
      "label": "BBB ant switch under CF deck with elongated travel slot"},
 ]
 
@@ -124,10 +119,10 @@ HOLE_M2 = {"d": 2.0, "clearance_d": P.SCREW_CLEAR_D, "into": "through", "side": 
 fasteners = []
 for i, (px, py) in enumerate(P.TOP_SCREWS_XY):
     parts.append({"id": f"insert_top_{i}", "kind": "insert", "catalog": "heatset_m2",
-                  "at": r3([px, py, P.TUB_Z1 - P.INSERT_HALF_L]), "rot": [0.0, 0.0, 0.0],
+                  "at": rounded([px, py, P.TUB_Z1 - P.INSERT_HALF_L]), "rot": [0.0, 0.0, 0.0],
                   "rotates_with": "fixed", "retained": "press_fit"})
     fasteners.append({"id": f"bolt_top_{i}", "designation": "M2x6", "material": "steel",
-                      "at": r3([px, py, P.TOP_Z1]), "dir": [0.0, 0.0, -1.0],
+                      "at": rounded([px, py, P.TOP_Z1]), "dir": [0.0, 0.0, -1.0],
                       "through": ["top_panel"], "threads_into": f"insert_top_{i}", "tool": "hex1.5",
                       "removable": True, "head": "button",
                       "hole": {**HOLE_M2, "length": 6.0, "head": "button", "head_std": "ISO 7380-1",
@@ -136,10 +131,10 @@ for i, (px, py) in enumerate(P.TOP_SCREWS_XY):
 for s, tag in ((1, "l"), (-1, "r")):
     for i, sy in enumerate(P.SIDE_SCREW_YS):
         parts.append({"id": f"insert_side_{tag}{i}", "kind": "insert", "catalog": "heatset_m2",
-                      "at": r3([s * (P.TUB_W / 2 - P.INSERT_HALF_L), sy, P.SIDE_SCREW_Z]), "rot": [0.0, 90.0, 0.0],
+                      "at": rounded([s * (P.TUB_W / 2 - P.INSERT_HALF_L), sy, P.SIDE_SCREW_Z]), "rot": [0.0, 90.0, 0.0],
                       "rotates_with": "fixed", "retained": "press_fit"})
         fasteners.append({"id": f"bolt_side_{tag}{i}", "designation": "M2x6", "material": "steel",
-                          "at": r3([s * (P.SIDE_X + P.SHEET_T / 2), sy, P.SIDE_SCREW_Z]), "dir": [-float(s), 0.0, 0.0],
+                          "at": rounded([s * (P.SIDE_X + P.SHEET_T / 2), sy, P.SIDE_SCREW_Z]), "dir": [-float(s), 0.0, 0.0],
                           "through": [f"side_{tag}"], "threads_into": f"insert_side_{tag}{i}", "tool": "hex1.5",
                           "removable": True, "head": "socket",
                           "hole": {**HOLE_M2, "length": 6.0, "head": "cap", "head_std": "ISO 4762",
@@ -153,12 +148,12 @@ for s, tag in ((1, "l"), (-1, "r")):
     for i, dy in enumerate(P.WING_SCREW_DYS):
         parts.append({"id": f"insert_wing_{tag}{i}", "kind": "insert", "catalog": "heatset_m2",
                       "parent": f"bracket_{tag}",
-                      "at": r3([s * (P.BRACKET_W / 2 - P.INSERT_HALF_L), dy, 0.0]),
+                      "at": rounded([s * (P.BRACKET_W / 2 - P.INSERT_HALF_L), dy, 0.0]),
                       "rot": [0.0, 90.0, 0.0], "rotates_with": f"bracket_{tag}", "retained": "press_fit"})
         wx = s * P.WING_PIVOT_X + x_loc * c_y - dy * s_y
         wy = P.WING_PIVOT_Y + x_loc * s_y + dy * c_y
         fasteners.append({"id": f"bolt_wing_{tag}{i}", "designation": "M2x6", "material": "steel",
-                          "at": r3([wx, wy, P.WING_PIVOT_Z]), "dir": r3([dx_in, dy_in, 0.0]),
+                          "at": rounded([wx, wy, P.WING_PIVOT_Z]), "dir": rounded([dx_in, dy_in, 0.0]),
                           "through": [f"wing_{tag}"], "threads_into": f"insert_wing_{tag}{i}", "tool": "hex1.5",
                           "removable": True, "head": "button",
                           "hole": {**HOLE_M2, "length": 6.0, "head": "button", "head_std": "ISO 7380-1",
@@ -234,19 +229,19 @@ ROTOR_NOTE = (
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 6.0,
      "bundle": "pwr", "rotor_ok": ROTOR_NOTE,
-     "via": r3([[-4.0, -1.2, 9.6], [-16.3, -1.8, 11.0], [-16.3, -16.5, 12.0], [-18.8, -18.0, 12.4]])},
+     "via": rounded([[-4.0, -1.2, 9.6], [-16.3, -1.8, 11.0], [-16.3, -16.5, 12.0], [-18.8, -18.0, 12.4]])},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 6.0,
      "bundle": "pwr", "rotor_ok": ROTOR_NOTE,
-     "via": r3([[-18.8, -15.0, 12.4], [-16.3, -13.0, 11.5], [-16.8, -1.5, 9.8], [-23.0, -1.2, 8.6], [-23.2, 3.0, 7.0]])},
+     "via": rounded([[-18.8, -15.0, 12.4], [-16.3, -13.0, 11.5], [-16.8, -1.5, 9.8], [-23.0, -1.2, 8.6], [-23.2, 3.0, 7.0]])},
     {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 24, "kind": "power", "slack_mm": 6.0,
      "bundle": "drv", "rotor_ok": ROTOR_NOTE},
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 24, "kind": "power", "slack_mm": 6.0,
      "bundle": "drv", "rotor_ok": ROTOR_NOTE,
-     "via": r3([[-23.2, 12.5, 7.0], [-23.0, -1.2, 8.6], [-16.3, -2.0, 11.0], [-16.3, -2.0, 14.8], [-10.0, -8.0, 15.0], [-8.0, -20.0, 15.0],
+     "via": rounded([[-23.2, 12.5, 7.0], [-23.0, -1.2, 8.6], [-16.3, -2.0, 11.0], [-16.3, -2.0, 14.8], [-10.0, -8.0, 15.0], [-8.0, -20.0, 15.0],
                 [-8.0, -24.5, 13.5]])},
     {"id": "w_esc_srv", "from": "esc.bat", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0,
      "bundle": "sig", "rotor_ok": ROTOR_NOTE,
-     "via": r3([[-23.2, 3.0, 7.0], [-23.0, -1.2, 8.6], [-4.0, -1.2, 9.6], [6.0, 6.0, 10.0], [9.5, 8.8, 9.8]])},
+     "via": rounded([[-23.2, 3.0, 7.0], [-23.0, -1.2, 8.6], [-4.0, -1.2, 9.6], [6.0, 6.0, 10.0], [9.5, 8.8, 9.8]])},
 ]
 
 spec = {

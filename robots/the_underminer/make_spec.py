@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/the_underminer/params.py. Run from the repo root: python3 robots/the_underminer/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -7,37 +6,27 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from the_underminer import params as P  # noqa: E402
+from robot.specgen import buyer, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 SHELL = {"material": "asa", "process": "fdm", "solid_fraction": 1.0}     # thin walls print solid
 FRONT = {**SHELL, "material": "nylon"}
 INFILL = {**SHELL, "solid_fraction": 0.45}                               # the arm is a bar: walls plus 25 % infill
-O = [0.0, 0.0, 0.0]
 UP, DOWN = [0, 0, 1], [0, 0, -1]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_the_underminer.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_the_underminer.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 # ------------------------------------------------------------------------------------------------ parts
 SPLIT = {"split_cover_deviation": "the lifter arm swings up out of a channel along the whole deck, so the deck has a left and a right half as in the photos"}
 ARM_X = (P.ARM_X0 + P.ARM_X1) / 2
-arm_joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([ARM_X, P.PIVOT_Y, P.PIVOT_Z]), "min": 0.0,
-             "max": P.ARM_TRAVEL, "default": 0.0}
+arm_joint = revolute([ARM_X, P.PIVOT_Y, P.PIVOT_Z], [1.0, 0.0, 0.0], low=0.0, high=P.ARM_TRAVEL, default=0.0)
 
 
 def in_servo(x, y, z):
     """World point in the servo's own frame, for its placement rot (90, 0, -90)."""
-    return r3([P.SERVO_Y - y, z - P.SERVO_Z, P.SERVO_X - x])
+    return rounded([P.SERVO_Y - y, z - P.SERVO_Z, P.SERVO_X - x])
 
 
 horn_joint = {"kind": "revolute", "axis": [0.0, 0.0, -1.0], "pivot": in_servo(P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z), "min": 0.0,
@@ -73,7 +62,7 @@ fasteners, connections, wires, overlaps = [], [], [], []
 
 
 def screw(sid, length, at, direction, through, into, grip, reason):
-    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button", "reason": reason,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
                                "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "grip": round(grip, 3),
@@ -106,7 +95,7 @@ for s, sx in (("r", 1), ("l", -1)):
         w, h, m = f"wheel_{s}{e}", f"hub_{s}{e}", f"motor_{s}{e}"
         at = [sx * P.WHEEL_X, y, P.AXLE_Z]
         parts.append(made(h, "pulley", f"hub_{s}", at, **SHELL, print_orientation="+x" if sx > 0 else "-x", color=P.WHITE, rotates_with=h,
-                          joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                          joint=revolute(at, [1.0, 0.0, 0.0]),
                           label="white printed hub, D bore"))
         parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLUE, tyre_of=h, parent=h,
                           rotates_with=h, label="blue ribbed tyre"))
@@ -148,8 +137,7 @@ overlaps += [
 ]
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 LOW = P.DECK_Z + 2.0                                                   # lane on the floor
@@ -178,7 +166,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
-
+write_spec(HERE, spec)

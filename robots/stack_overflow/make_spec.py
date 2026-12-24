@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/stackover/params.py. Run from the repo root: python3 robots/stack_overflow/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,8 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from stackover import params as P
 from stackover import parts as G
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
-O = [0.0, 0.0, 0.0]
 UP, DOWN = [0, 0, 1], [0, 0, -1]
 CLEAR, GREEN, ALU, GREY, BLACK, STEEL = "#cfdbe0", "#1f7a4d", "#b9b4b0", "#59627c", "#1d1e20", "#b9bec4"
 PC = {"material": "pc", "process": "waterjet", "color": CLEAR}
@@ -16,26 +15,14 @@ PETG = {"material": "petg", "process": "fdm", "solid_fraction": 1.0, "color": GR
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r4(at), "rot": [0.0, 0.0, 0.0], **kw,
-                  "shape": {"type": "model", "file": "src/build_stack_overflow.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": [float(a) for a in rot], **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_stack_overflow.py", "model", "at", into=parts)
+cots = buyer("at", "rot", into=parts)
+join = connector(into=connections)
 
 
 def screw(sid, length, at, d, through, into, grip, **kw):
     """M2 pan-head thread-forming screw into a print."""
-    fasteners.append({"id": sid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(d), "through": through,
+    fasteners.append({"id": sid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(d), "through": through,
                       "threads_into": into, "tool": "ph1", "removable": True, "head": "button",
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length), "head": "button",
                                "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "grip": round(grip, 3), "pilot_d": P.M2_TAP},
@@ -89,7 +76,7 @@ for s, sx in SIDES:
     cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], rotates_with="fixed", exposed=True, exposed_reason=BARE_MOTORS)
     join(m, b, "screw", "two M1.6 screws through the block's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor")
     for i, v in enumerate((1, -1)):
-        fasteners.append({"id": f"scr_face_{s}{i}", "designation": "M1.6x4", "material": "steel", "at": r4([sx * P.BLOCK_X1, P.AXLE_Y + v * P.FACE_SCREW, P.AXLE_Z]),
+        fasteners.append({"id": f"scr_face_{s}{i}", "designation": "M1.6x4", "material": "steel", "at": rounded([sx * P.BLOCK_X1, P.AXLE_Y + v * P.FACE_SCREW, P.AXLE_Z]),
                           "dir": [-float(sx), 0.0, 0.0], "through": [b], "threads_into": m, "tool": "hex1.3", "removable": True, "head": "button",
                           "access_before": [h, w, f"side_{s}", f"green_{s}"],
                           "hole": {"d": 1.6, "length": 4.0, "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.2, "head_k": 0.95, "clearance_d": P.M16_CLEAR,
@@ -97,7 +84,7 @@ for s, sx in SIDES:
                           "reason": "face mount: the screws clamp the gearbox face to the cheek"})
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     made(h, "pulley", at=at, **{**PETG, "color": BLACK}, print_orientation="-x" if sx > 0 else "+x", rotates_with=h, label="printed wheel hub, D bore",
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4(at), "min": 0, "max": 360, "default": 0})
+         joint=revolute(at, [1.0, 0.0, 0.0]))
     made(w, "wheel", "tyre", material="rubber", process="molded", color="#26272a", tyre_of=h, parent=h, rotates_with=h, label="rubber tyre with fine cross ribs")
     join(h, m, "press_fit", "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.1, mechanical_key=True)
     join(w, h, "press_fit", "tyre stretched over the hub rim and bonded with contact glue", interference_mm=0.2, mechanical_key=True)
@@ -105,7 +92,7 @@ for s, sx in SIDES:
                      "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 # ------------------------------------------------------------------------------------------------ lifter
-pivot = r4([0, P.PIVOT_Y, P.PIVOT_Z])
+pivot = rounded([0, P.PIVOT_Y, P.PIVOT_Z])
 RATIO = P.GEAR_N / P.PINION_N
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
 made("arm", "weapon", **PETG, print_orientation="+x", rotates_with="arm", actuated_by="lift_motor",
@@ -118,7 +105,7 @@ for i, (at, d) in enumerate(G.arm_screws()):
     screw(f"scr_arm_{i}", P.ARM_SCREW_L, at, d, ["arm"], "arm_gear", P.ARM_T, parent="arm")
 join("sleeve", "arm", "press_fit", "elastic sleeve stretched over the finger like heat-shrink, with contact glue underneath", interference_mm=0.1, mechanical_key=True)
 made("pinion", "pulley", **PETG, print_orientation="+x", rotates_with="pinion", label="nine-tooth pinion on the lift motor",
-     joint={"kind": "revolute", "axis": [-1.0, 0.0, 0.0], "pivot": r4([0, P.BARREL_Y, P.LIFT_Z]), "min": 0.0, "max": round(P.ARM_UP * RATIO, 3), "default": 0.0})
+     joint=revolute([0, P.BARREL_Y, P.LIFT_Z], [-1.0, 0.0, 0.0], low=0.0, high=round(P.ARM_UP * RATIO, 3), default=0.0))
 for pid, label in (("pivot_pin", "3 mm aluminium pivot of the arm"), ("bearing_pin", "3 mm aluminium pin, outer bearing of the pinion")):
     made(pid, "pin", material="aluminium", process="cots", stock="3 mm 7075 aluminium rod", color=STEEL, retained="press_fit", rotates_with="fixed", label=label)
     join(pid, "frame", "press_fit", "3 mm rod pressed into the printed tower, carries the arm's load in shear", interference_mm=0.05, mechanical_key=True)
@@ -147,12 +134,9 @@ for host, y in zip(("post_mid_l", "post_corner_l"), G.SWITCH_YS):
     screw(f"scr_switch_{host}", P.SIDE_SCREW_L, [-P.SW_X, y, P.SIDE_TOP], DOWN, ["lid_l", "switch"], host, P.LID_T + P.SW_FLANGE)
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, "external": True, "exposed_reason": OPEN_MIDDLE, **({"via": [r4(v) for v in via]} if via else {})})
-
-
 OPEN_MIDDLE = ("the real robot has no lid between the two lid pieces: aws66 looks straight down on the floor behind the gears, with the motor ends and "
                "their yellow leads in view; the lead crosses that open middle low over the floor and the rest of it runs under the lids")
+wire = wirer(into=wires, external=True, exposed_reason=OPEN_MIDDLE)
 # everything that crosses the robot goes behind the towers, low over the floor, away from the gears
 OUT, BACK, EDGE = P.BARREL_X1 + 2.5, P.TOWER_REAR - 4.0, P.ESC_X
 LOW, MID, HIGH, TOP = (P.FLOOR_Z + h for h in (3.0, 6.0, 9.0, 17.0))
@@ -174,6 +158,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

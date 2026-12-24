@@ -1,5 +1,4 @@
 """Writes spec.json from src/smashie/params.py. Run from anywhere: python3 robots/smashie_tip/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,8 +6,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "src"))
 import build_smashie  # noqa: E402
 from smashie import fasteners, params as P  # noqa: E402
+sys.path.append(os.path.abspath(os.path.join(HERE, "..", "..")))
+from robot.specgen import buyer, maker, tidy, write_spec  # noqa: E402
 
-ORIGIN = {"at": [0, 0, 0], "rot": [0, 0, 0]}
 ROTOR = {"rotates_with": "weapon"}
 WEAPON_MOTOR = "dys_be1104_4000kv"      # black bell on a purple base, as in the photos
 WM_FIXED_MM3 = 945                      # base, stator and leads without the bell
@@ -16,16 +16,11 @@ OPEN = {"exposed": True, "exposed_reason": "the real Smashie runs its outrunner 
 PHOTOS = ("smashie_1.aws74", "smashie_1.aws76")      # aws73: see photos_not_clean in REFERENCE.json
 
 
-def made(pid, kind, material, process, color, label, **extra):
-    """A part we make: drawn in place, except the rotor, which is drawn round its own axis."""
-    vol = build_smashie.build(pid).volume
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-            "shape": {"type": "model", "file": "src/build_smashie.py", "params": {"part": pid}},
-            "volume_mm3": round(vol, 1), **{**ORIGIN, **extra}}
-
-
-def bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 3) for v in at], "rot": list(rot), **extra}
+# parts we make: drawn in place, except the rotor, which is drawn round its own axis
+made = maker("src/build_smashie.py", "material", "process", "color", "label",
+             order="id kind material process color label shape volume_mm3 at rot *", at_as=tidy, rot_as=tidy,
+             volume_mm3=lambda f: round(build_smashie.build(f["id"]).volume, 1))
+bought = buyer("at", "rot", at_as=tidy, rot_as=tidy)
 
 
 def printed(pid, kind, color, up, label, material="nylon", **extra):
@@ -157,6 +152,4 @@ def spec():
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w") as f:
-        json.dump(spec(), f, indent=1)
-        f.write("\n")
+    write_spec(HERE, spec(), end="\n")

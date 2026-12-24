@@ -1,11 +1,11 @@
 """Regenerates spec.json from src/dantomthor/params.py. Run from the repo root: python3 robots/dantomthor/make_spec.py"""
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from dantomthor import params as P  # noqa: E402
+from robot.specgen import buyer, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 STEEL = {"material": "steel"}
@@ -13,21 +13,12 @@ O = [0.0, 0.0, 0.0]
 UP = [0, 0, 1]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_dantomthor.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_dantomthor.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 def hinge(axis, y, z, travel):
-    return {"kind": "revolute", "axis": [float(axis), 0.0, 0.0], "pivot": r3([0, y, z]), "min": 0.0, "max": travel, "default": 0.0}
+    return revolute([0, y, z], [float(axis), 0.0, 0.0], low=0.0, high=travel, default=0.0)
 
 
 ON_ARM = {"parent": "arm", "rotates_with": "arm"}
@@ -55,7 +46,7 @@ def screw(sid, size, length, at, direction, through, into, grip, tool, head, pil
     clear = {"M1.6": P.M16_CLEAR, "M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR}[size]
     dk, k, std = {("M1.6", "csk"): (3.0, 0.96, "ISO 10642"), ("M2", "button"): (3.5, 1.3, "ISO 7380-1"),
                   ("M2.5", "csk"): (4.7, 1.5, "ISO 14582"), ("M2.5", "button"): (4.7, 1.5, "ISO 7380-1")}[size, head]
-    f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction), "through": through,
+    f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
          "threads_into": into, "tool": tool, "removable": True, "head": "countersunk" if head == "csk" else head,
          "hole": {"d": d, "clearance_d": clear, "into": "through", "side": "head", "length": float(length), "head": head,
                   "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3), **({"pilot_d": pilot} if pilot else {})}}
@@ -73,7 +64,7 @@ for s, sx in (("r", 1), ("l", -1)):
     w, h, m = f"wheel_{s}", f"hub_{s}", f"motor_{s}"
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     parts.append(made(h, "pulley", h, at, **PRINT, print_orientation="+x", color=P.GREY, rotates_with=h, label="printed hub, D bore",
-                      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}))
+                      joint=revolute(at, [1.0, 0.0, 0.0])))
     parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.TYRE, tyre_of=h, parent=h, rotates_with=h, label="ribbed rubber tyre"))
     parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180], retained="screws",
                       retained_reason="gearbox face bolted to the bulkhead with its two M1.6 screws", rotates_with="fixed"))
@@ -116,8 +107,7 @@ connections += [
 ]
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 over_motor = P.AXLE_Z + P.GEARBOX_H / 2 + 2 * P.RUN
@@ -129,9 +119,9 @@ wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26)
 # arm swung upright by hand: the blade comes out, then the shell lifts off over the bare arm
 UPRIGHT = 90 - P.REST
-service = [{"parts": ["arm", "blade", "nut_blade", "scr_blade"], "axis_at": r3([0, P.PIVOT_Y, P.PIVOT_Z]), "axis_dir": [-1, 0, 0], "deg": UPRIGHT,
+service = [{"parts": ["arm", "blade", "nut_blade", "scr_blade"], "axis_at": rounded([0, P.PIVOT_Y, P.PIVOT_Z]), "axis_dir": [-1, 0, 0], "deg": UPRIGHT,
             "reason": "the hammer is swung upright by hand before the shell comes off"},
-           {"parts": ["servo_gear"], "axis_at": r3([0, P.PIVOT_Y, P.SERVO_AXIS_Z]), "axis_dir": [1, 0, 0], "deg": UPRIGHT * P.ARM_TEETH / P.SERVO_TEETH,
+           {"parts": ["servo_gear"], "axis_at": rounded([0, P.PIVOT_Y, P.SERVO_AXIS_Z]), "axis_dir": [1, 0, 0], "deg": UPRIGHT * P.ARM_TEETH / P.SERVO_TEETH,
             "reason": "turns with the arm"}]
 
 spec = {
@@ -145,6 +135,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "service_pose": service, "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

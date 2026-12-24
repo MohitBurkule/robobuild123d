@@ -3,7 +3,6 @@
 Every part is drawn in the body frame; this file pitches the body nose-down about the wheel axle (fork tips on the
 floor) and turns the screw table into fasteners, inserts and hole records.
 """
-import json
 import math
 import sys
 from pathlib import Path
@@ -12,6 +11,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src"))
 import build_ibj  # noqa: E402,F401
 from ibj import params as P, screws  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import write_spec  # noqa: E402
 
 A = -math.radians(P.pitch_deg())
 CA, SA = math.cos(A), math.sin(A)
@@ -202,5 +203,5 @@ spec = {
     "modules": [{"root": "core", "parts": MODULE + ["strap", "horn_r", "horn_l"]}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": allow,
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+write_spec(HERE, spec, end="\n")
 print(f"spec.json: {len(parts)} parts, {len(fasteners)} screws, pitch {P.pitch_deg():.2f} deg")

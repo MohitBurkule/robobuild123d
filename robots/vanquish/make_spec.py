@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/vanquish/params.py. Run from the repo root: python3 robots/vanquish/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,33 +6,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from vanquish import params as P  # noqa: E402
 from vanquish import parts as G  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 NYLON = {"material": "nylon", "process": "fdm", "solid_fraction": 1.0}
 O, AXIS = [0.0, 0.0, 0.0], [0.0, P.AXIS_Y, P.AXIS_Z]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_vanquish.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_vanquish.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 fasteners, connections, wires, overlaps = [], [], [], []
 
 
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+join = connector(into=connections)
+overlap = overlapper(into=overlaps)
 
 
 HEADS = {("M2", "button"): (3.5, 1.3, "ISO 7380-1"), ("M2.5", "button"): (4.7, 1.5, "ISO 7380-1"),
@@ -47,15 +34,9 @@ def screw(sid, size, length, at, direction, through, into, grip, tool, head="but
             "head": {"socket": "cap"}.get(head, head), "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3)}
     if pilot:
         hole["pilot_d"] = pilot
-    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": head, "hole": hole,
                       **({"reason": reason} if reason else {}), **kw})
-
-
-def insert(pid, host, at, rot=(0, 0, 0)):
-    parts.append(cots(pid, "insert", "heatset_m2", at, rot, retained="press_fit"))
-    join(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
-    overlap(pid, host, 0.2, "3.2 mm insert melted into its 2.9 mm bore")
 
 
 ROTOR = {"parent": "blade", "rotates_with": "blade"}
@@ -76,6 +57,7 @@ parts = [
     cots("wmotor", "weapon_motor", P.WMOTOR_ID + "__fixed", AXIS, [90, 0, 180], stator_face="-x", rotates_with="fixed", exposed=True, exposed_reason="open motor between the uprights, as on the real robot in the photo"),
     cots("bell", "other", P.WMOTOR_ID + "__bell", O, [90, 0, 180], role="rotor", **ROTOR),
 ]
+insert = inserter(cots, join, overlap, into=parts)
 RIGHT, LEFT, UP, DOWN = [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
 
 # weapon
@@ -102,7 +84,7 @@ for s, sx in (("r", 1), ("l", -1)):
         screw(f"scr_fork_{s}{i}", "M2", P.FORK_SCREW_L, [sx * (P.FORK_X + P.FORK_T / 2), y, z], [-sx, 0, 0], [f"fork_{s}"], iid, P.FORK_T, "hex1.3")
     w, b, m, at = f"wheel_{s}", f"hub_{s}", f"motor_{s}", [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     parts.append(made(b, "pulley", at=at, material="pla", process="fdm", solid_fraction=1.0, print_orientation="-x" if sx < 0 else "+x", color=P.WHITE, rotates_with=b,
-                      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                      joint=revolute(at, [1.0, 0.0, 0.0]),
                       label="white wheel core, D bore"))
     parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=b, parent=b, rotates_with=b, label="black tyre"))
     parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180], retained="clamp", exposed=True, exposed_reason="only the shaft end stands out through the wheel wall",
@@ -137,8 +119,7 @@ join("rx", "half_l", "interlock", "board lies in a ribbed bay on the floor")
 join("rx", "lid_l", "interlock", "ribs under the screwed lid sit 0.15 mm above the board")
 
 
-def wire(wid, a, b, kind, awg, via=(), **kw):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {}), **kw})
+wire = wirer(order="id from to kind awg slack_mm via *", into=wires)
 
 
 lane_y, over_z, turn_x = P.BOX_Y0 + P.WALL + P.LANE_T / 2, P.WIRE_Z, P.BAT_HX + 1.05
@@ -168,12 +149,10 @@ spec = {
     "reference_copy": {"robot": "Vanquish", "source": "AWS fan wiki photo aws76"},
     "proven_design": {"robot": "Vanquish", "source": "AWS fan wiki photo aws76"},
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
-    "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["half_r", "half_l"], "at": r3([0, *P.EAR])},
+    "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["half_r", "half_l"], "at": rounded([0, *P.EAR])},
     "reference": [{"image": "reference/vanquish.aws76.webp", "mask": "reference/vanquish.aws76_mask.png", "view": "iso", "approximate": True}],
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)
