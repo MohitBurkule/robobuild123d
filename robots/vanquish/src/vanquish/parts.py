@@ -110,7 +110,7 @@ def carved(body, tools):
     return pieces[-1] if 0 < gone < sum(t.volume for t in tools) and crumbs < 1 else None
 
 
-def soften(body, loads, tight=(), nudge=1.0):
+def soften(body, loads, tight=(), nudge=1.0, overrun=0.0):
     """Round the inside corners that lie in a load path (near a screw or a mating part in `loads`). Where a fillet would touch a
     `tight` neighbour, such as the square corner of the pack, the corner gets a relief groove of the same radius instead."""
     r = P.NOTCH_R
@@ -133,7 +133,7 @@ def soften(body, loads, tight=(), nudge=1.0):
             grooves.append(edges[0])
         elif edges:
             REFUSED.append(edges[0])
-    queue = [relief(body, grooves, P.GROOVE_R * nudge)]
+    queue = [relief(body, grooves, P.GROOVE_R * nudge, overrun)]
     while queue:
         tools = queue.pop(0)
         new = carved(best, tools) if tools else None
@@ -146,7 +146,7 @@ def soften(body, loads, tight=(), nudge=1.0):
     return one(best)
 
 
-def relief(body, edges, r):
+def relief(body, edges, r, overrun):
     """Cutters for grooves along sharp corners, sunk RELIEF deep into both walls: a straight bar per run and a ball at
     each end. The balls are a hair bigger than the bars, so no two cutters share a surface."""
     deep = r - P.RELIEF
@@ -158,9 +158,16 @@ def relief(body, edges, r):
         aside = out * min(deep / math.sin(half_angle), P.BITE * r)
         ends = []
         for s, tip in ((1, e.position_at(0)), (-1, e.position_at(1))):
-            walled = body.is_inside(tip - t * s * P.FIT + out * P.EPS)
-            ends.append(tip + aside + t * s * (deep if walled else 0.0))
-        balls += ends
+            beyond = tip - t * s * P.FIT
+            if body.is_inside(beyond + out * P.EPS):            # runs into a wall
+                shift = deep
+            elif body.is_inside(beyond - out * P.FIT):         # the walls go on, the corner does not
+                shift = -deep * overrun
+            else:                                              # both walls end here: cut right through
+                ends.append(tip + aside - t * s * 2 * P.FIT)
+                continue
+            ends.append(tip + aside + t * s * shift)
+            balls.append(ends[-1])
         if (ends[1] - ends[0]).dot(t) > P.FIT:
             runs.append(ends)
     runs = joined(runs)
@@ -276,9 +283,9 @@ def lugs():
     return body
 
 
-def fork_boss(key):
+def fork_boss():
     """Solid nose block: fork inserts from the side, front lid insert from above."""
-    x0 = P.SW_X + P.SW_L / 2 + P.GAP + P.WALL if key == "r" else P.WHEEL_FACE - P.WALL    # flush with the switch pocket, or with the wall beside the wheel
+    x0 = P.SW_X + P.SW_L / 2 + P.GAP + P.WALL        # flush with the end of the switch pocket
     return span(x0, P.FORK_FACE, P.FIN_Y1 + P.WALL - P.EPS, P.FRONT_Y, P.DECK_Z - P.EPS, P.LID_Z0) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
 
 
@@ -346,7 +353,7 @@ def box_part(lower, inner):
     f0, f1 = (P.BELLY_Z, P.BELLY_Z + P.FLAP_T) if lower else (P.ROOF_Z0, P.ROOF_Z1)
     if lower:
         body += span(far - P.SEAM, far + P.EPS, P.BOX_Y0, P.BOX_Y0 + P.WALL, z0, z1)
-    body += span(P.GAP - P.FLAP_X1, -P.FLAP_X0, P.BOX_Y1 - P.WALL / 2, P.FLAP_Y, f0, f1)
+    body += span(P.GAP - P.LAP_GAP - P.FLAP_X1, -P.FLAP_X0, P.BOX_Y1 - P.WALL / 2, P.FLAP_Y, f0, f1)
     for x, y in P.FLAP_SCREWS:
         body -= rod_z(P.M2_CLEAR / 2, f0 - P.EPS, f1 + P.EPS, -x, y)
         if lower:
@@ -374,14 +381,14 @@ def flap_posts(lower):
     """Insert posts the other half's flange screws into, held by the upright and faced by the flange."""
     tall = P.INSERT_L + P.PIT_CAP * P.INSERT_R + P.INSERT_WALL
     seat = P.ROOF_Z0 - P.FIT / 3 if lower else P.BELLY_Z + P.FLAP_T + P.FIT / 3
-    z0, z1 = (seat - tall, seat) if lower else (seat, seat + tall)
+    z0, z1 = (seat - tall, seat) if lower else (seat, P.MOTOR_RIB_Z)
     y0, y1 = P.BOX_Y1 + P.FIT, P.FLAP_Y
     if lower:
         post = span(P.X0_R + P.EPS, P.FLAP_X1, y0, y1, z0, z1)
         x1, y1, floor, top = P.RX_X - P.RX_L / 2 - P.FIT, P.BOX_Y1 + P.WALL, P.DECK_Z - P.EPS, P.LAP_Z - P.LAP_GAP / 2
         post += span(P.X0_R + P.EPS, x1, P.BOX_Y1 - P.EPS, y1, floor, top) + span(P.BAT_HX, x1, P.RX_Y - P.RX_W / 2 - P.FIT - P.EPS, y1, floor, top)      # backs the box wall
     else:                       # a groove outboard still leaves a full wall round the inserts
-        post = span(P.X0_R + P.EPS, P.FLAP_X1 + P.RELIEF, y0, y1, z0, z1)
+        post = span(P.X0_R + P.EPS, P.FLAP_X1 + P.RELIEF, P.FLAP_SCREWS[0][1] - P.INSERT_R - P.INSERT_WALL, y1, z0, z1)
         foot = span(P.X0_R + P.EPS, P.POST_X1, y0, y1 + P.FIT + P.WALL, P.DECK_Z - P.EPS, P.POST_FOOT_Z)
         post += foot - span(P.X0_R, P.FLAP_X1, y0 - P.EPS, y1 + P.FIT, 0, seat)
     for x, y in P.FLAP_SCREWS:
@@ -399,7 +406,7 @@ def pod(key):
     shell = plan(outline(), P.BELLY_Z, P.LID_Z0) + gusset(P.BELLY_Z, P.LID_Z0)
     shell -= pod_room()
     shell += lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
-    shell += columns(key) + cradle(key) + fork_boss(key)
+    shell += columns(key) + cradle(key) + fork_boss()
     shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
     strip = plan(roof_plan(P.X0_R, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
     if key == "l":
@@ -478,7 +485,7 @@ def half(key, nudge=None):
         pins += [rod_x(r, P.X0_R, head, y, z) for y, z in base_holes()]
         pins += [rod_z(r, P.BELLY_Z, P.SW_SEAT + 2 * P.WALL, P.SW_X + s * P.SW_HOLE, P.SW_Y) for s in (1, -1)]
     cover = lid(key)
-    body = soften(blank(key), [mate, cover, fork(), *pins], [mate, cover, fork(), *contents(key)], nudge or P.NUDGE[key])
+    body = soften(blank(key), [mate, cover, fork(), *pins], [mate, cover, fork(), *contents(key)], nudge or P.NUDGE[key], P.OVERRUN[key])
     body -= bore(key, head)
     if not lower:
         for s in (1, -1):
@@ -537,7 +544,7 @@ def rx_fence():
     """Low stops at both ends and in front of the receiver; the motor wall is behind it."""
     hx, hy = P.RX_L / 2 + P.FIT, P.RX_W / 2 + P.FIT
     z0, z1, short, long = P.DECK_Z - P.EPS, P.DECK_Z + P.STOP_RISE, P.RX_W / 6, P.RX_L / 6
-    return (span(P.BAT_HX, P.RX_X - hx, P.RX_Y - short, P.RX_Y + short, z0, z1) + span(P.RX_X + hx, P.WHEEL_FACE + P.EPS, P.RX_Y - short, P.RX_Y + short, z0, z1)
+    return (span(P.BAT_HX, P.RX_X - hx, P.RX_Y - short, P.RX_Y + short, z0, z1) + span(P.RX_X + hx, P.WHEEL_FACE + P.EPS, P.FIN_Y1 + P.WALL - P.EPS, P.RX_Y + short, z0, z1)
             + span(P.RX_X - long, P.RX_X + long, P.RX_Y + hy, P.FRONT_Y - P.WALL / 2, z0, z1))
 
 
@@ -556,7 +563,9 @@ def lid(key):
     x, y = P.CORNER
     a, b = P.ROOF_X1 + P.FIT, P.GUSSET_X + P.FIT
     bx, by = P.LANE_X1 + P.WALL + P.FIT, P.REAR_Y + P.WALL + P.FIT      # clears the roof of the wire lane
-    pts = [(bx, P.REAR_Y), (bx, by), (a, by), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
+    r, slack = P.STRIP_R, P.STRIP_R / 3
+    turn = [(bx + slack - r + r * math.cos(t), by + slack - r + r * math.sin(t)) for t in (k * math.pi / 8 for k in range(5))]
+    pts = [(bx + slack, P.REAR_Y), *turn, (a, by + slack), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
            (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
     body = plan(pts, P.LID_Z0, P.TOP_Z)
     if key == "l":      # reaches over the inboard screw, ahead of the other half's roof flange

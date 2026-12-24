@@ -18,11 +18,12 @@ ROUNDED = 0.15                    # extra wall where both faces carry a rounded 
 RUN = 1.0
 EPS = 0.5
 BLEND = 1.0                       # inside corners
-NOTCH_R, GROOVE_R, NOTCH_TURN = 1.1, 1.16, 40.0  # inside corners in a load path that turn more than this many degrees get this radius
+NOTCH_R, GROOVE_R, NOTCH_TURN = 1.15, 1.16, 40.0  # inside corners in a load path that turn more than this many degrees get this radius
 RELIEF = 0.3 * GROOVE_R            # depth a relief groove goes into its walls: just enough to swallow the sharp corner
-NUDGE = {"r": 1.045, "l": 0.995}      # groove radius factor per half, picked so the kernel gives a closed mesh without hair-short edges
+NUDGE = {"r": 1.01, "l": 1.03}    # groove radius factor per half, picked so the kernel gives a closed mesh without hair-short edges
 BALL_MORE = 0.05                  # balls at the ends of a groove are this much bigger than the groove
 BITE = 0.97                       # a groove is centred at most this many radii from the corner it swallows
+OVERRUN = {"r": 0.0, "l": 1.0}    # how far a groove runs past an open end, in groove depths; picked the same way
 POLE_R = 0.06                     # flats that stand in for the poles of a ball
 LOAD_REACH = 3.2                  # a corner this close to a screw or a mating part is in the load path
 
@@ -49,7 +50,7 @@ HEAD_R = 9.0
 HEAD_R_T = 5.0                    # right head: motor mount plate
 BEAR_IN = BODY_HALF + SHOULDER_T      # inner end of the bearing
 BEAR_OUT = BEAR_IN + BEARING_W
-HEAD_L_OUT = BEAR_OUT + 0.7       # the left lid slides up past the head
+HEAD_L_OUT = BEAR_OUT + 0.6       # the left lid slides up past the head
 LIP_R = 4.25
 NUT_ROOM_R = 6.8
 NUT_ROOM_IN = 1.0                 # the counterbore reaches back over the bearing so the nut corners run free
@@ -108,15 +109,15 @@ LANE_RIB_X, LANE_RIB_T, LANE_RIB_H = 12.0, 3.0, 2.4
 LANE_X1 = 23.0                                    # the lane runs past the pack so wires can turn into the pods
 STOP_TOP = 8.0                                    # end stop between pack and motor; wires cross over it
 STRIP_R = 1.2                                     # the fixed roof runs into the front rail with this radius
-SEAM = 0.6                                        # rear wall of each layer reaches this far past the pack into the other half
 FLAP_Y = 0.6                                      # the two screw flanges reach forward to here
-FLAP_X0, FLAP_X1 = STRIP_X + GAP, 18.75
-POST_X1 = FLAP_X1 + FIT + 1.6                           # foot of the right posts, on the floor outboard of the flange
+FLAP_X0, FLAP_X1 = STRIP_X + GAP, 19.1
+SEAM = FLAP_X1 - BAT_HX                           # rear wall of each layer reaches this far past the pack into the other half
+POST_X1 = FLAP_X1 + WALL                                 # foot of the right posts, on the floor outboard of the flange
 POST_FOOT_Z = 6.6                                 # low enough for the motor leads of the ESC to pass over
 ROOF_X1 = FLAP_X1                                 # outboard edge of the fixed roof: motors, ESC and receiver lift out past it
 FLAP_T = 1.95                                     # lower flange, countersunk heads flush with the belly
 CSK_R, CSK_K = 2.2, 1.2                           # ISO 10642 M2
-FLAP_SCREWS = [(FLAP_X1 - 2.45, y) for y in (-9.6, -2.6)]
+FLAP_SCREWS = [(FLAP_X1 - 2.9, y) for y in (-9.6, -2.6)]
 SWEEP_R = 38.2                                    # blade circle plus running clearance
 
 # ------------------------------------------------------------------------------------------------ right pod: weapon ESC, switch
@@ -128,7 +129,7 @@ SW_Z = BELLY_Z + 0.6 + SW_LEVER
 SW_SEAT = SW_Z - SW_FLANGE_Z
 MOTOR_RIB_Z = SW_SEAT + 2 * WALL                  # ribs beside the motor end flush with the roof of the switch pocket
 SW_X0 = SW_X - SW_L / 2 - GAP - WALL
-SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL + ROUNDED           # front face of the switch pocket: the ESC stands against it
+SW_FRONT = SW_Y + SW_W / 2 + GAP + WALL + 3 * ROUNDED           # front face of the switch pocket: the ESC stands against it
 ESC_X, ESC_Y, ESC_Z = 31.65, SW_FRONT + FIT + ESC_H / 2, DECK_Z + FIT + ESC_W / 2
 PAD_X = 2.7                                       # motor pads, clear of the switch screws
 ESC_RIB_Z = 9.0
@@ -136,7 +137,7 @@ STOP_RISE = 1.6                                   # low end stops, under the wir
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
 RX_L, RX_W, RX_H = 23.0, 16.0, 5.0
-RX_X, RX_Y, RX_Z = 32.2, -6.6, DECK_Z + FIT + RX_H / 2
+RX_X, RX_Y, RX_Z = 32.0, -6.6, DECK_Z + FIT + RX_H / 2
 
 # ------------------------------------------------------------------------------------------------ fork plates
 FORK_T = 3.0
@@ -157,7 +158,7 @@ INSERT_R, INSERT_L = 1.45, 3.0
 BOSS = 3.0
 LID_FRONT = (47.97, -0.7)          # the photo has the left one nearer the middle, where its boss would trap the receiver
 LID_REAR = (33.0, REAR_Y - 2.4)
-LID_IN = {"r": (22.9, -10.9), "l": (18.15, 3.1)}   # the left one clears the receiver so the board lifts out
+LID_IN = {"r": (22.9, -10.9), "l": (17.95, 3.1)}   # the left one clears the receiver so the board lifts out
 PIT_CAP = 0.45                    # domed end of a blind bore, height over radius
 INSERT_WALL = 0.95                # least plastic round an insert
 HEAD_ROOM_R = 2.1
