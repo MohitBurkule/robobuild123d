@@ -1,0 +1,3120 @@
+{
+ "name": "iceberg",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference": [
+  {
+   "image": "reference/iceberg.aws74.webp",
+   "mask": "reference/iceberg.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/iceberg.aws76.webp",
+   "mask": "reference/iceberg.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/iceberg.aws77.webp",
+   "mask": "reference/iceberg.aws77_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "proven_design": {
+  "robot": "Iceberg",
+  "source": "AWS 74, 76 and 77 wiki photos (REFERENCE.md)"
+ },
+ "reference_copy": {
+  "robot": "Iceberg",
+  "source": "AWS 74, 76 and 77 wiki photos (REFERENCE.md)"
+ },
+ "weapon_lock": {
+  "type": "removable_pin",
+  "mode": "tooth_stop",
+  "holes": [
+   "pod_r",
+   "pod_l"
+  ],
+  "at": [
+   0.0,
+   13.3,
+   46.7
+  ],
+  "note": "bar with coloured ends through both uprights in the path of the claw (aws77); pulled in the arena"
+ },
+ "parts": [
+  {
+   "id": "floor",
+   "kind": "plate",
+   "material": "cf_plate",
+   "process": "cnc",
+   "color": "#1f2322",
+   "label": "Carbon floor plate, 1 mm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "floor"
+    }
+   }
+  },
+  {
+   "id": "deck",
+   "kind": "plate",
+   "material": "cf_plate",
+   "process": "cnc",
+   "color": "#1f2322",
+   "label": "Carbon deck plate, 1 mm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "deck"
+    }
+   }
+  },
+  {
+   "id": "frame",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Printed frame between both plates, seats for motors, pack and boards",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "frame"
+    }
+   },
+   "print_orientation": "+z",
+   "sharp_corners_ok": "Left square are screw floors and rib ends inside the box; both carbon plates close it and carry the bending"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_350",
+   "at": [
+    -14.65,
+    -10.1,
+    8.75
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "rxesc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    18.9,
+    -9.6,
+    5.75
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "tape"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    25.5,
+    -7.7,
+    13.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "tape"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    0.0,
+    -28.0,
+    13.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "tool_free": true,
+   "marked": true,
+   "label": "ON/OFF slide switch under the deck slot",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pod_r",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#dfe8dc",
+   "label": "Upright, buttress and fork barrel in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "pod_r"
+    }
+   },
+   "print_orientation": "+x",
+   "sharp_corners_ok": "Short ends at the barrel and under the foot, where the wedge runs flush into the round flange"
+  },
+  {
+   "id": "guard_r",
+   "kind": "bumper",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#3a2f9c",
+   "label": "Blue side guard outside the wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "guard_r"
+    }
+   },
+   "print_orientation": "-x",
+   "sharp_corners_ok": "Screw floors and the step under the plate edge, clamped between both plates"
+  },
+  {
+   "id": "clip_r",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f4622a",
+   "label": "Orange fork clip, folds on the barrel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "clip_r"
+    }
+   },
+   "print_orientation": "+x",
+   "sharp_corners_ok": "Nut pockets, screw seats and the fork slot: the titanium fork bears on flat faces, the clip is swapped when hit",
+   "parent": "pod_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     29.4,
+     21.5,
+     10.3
+    ],
+    "min": 0,
+    "max": 35.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "fork_r",
+   "kind": "fork",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#a9adb2",
+   "label": "Fork, 2 mm titanium",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "fork_r"
+    }
+   },
+   "parent": "clip_r"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    21.4,
+    -28.5,
+    10.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt_r",
+   "kind": "belt",
+   "material": "rubber",
+   "process": "cots",
+   "color": "#17191b",
+   "label": "O-ring from the driven rear wheel to the front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "belt_r"
+    }
+   },
+   "belt": {
+    "pulleys": [
+     "pulleyr_r",
+     "pulleyf_r"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 38,
+     "cs_mm": 1.0
+    },
+    "length_mm": 119.4,
+    "width_mm": 1.0
+   }
+  },
+  {
+   "id": "pulleyr_r",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Hub sleeve with the O-ring groove",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "pulleyr_r"
+    }
+   },
+   "print_orientation": "-x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
+   "parent": "motor_r",
+   "at": [
+    -21.4,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     15.5,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "pulleyr_r"
+  },
+  {
+   "id": "star_rr",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Six-lobe hub, one print with its sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "star_r"
+    }
+   },
+   "print_orientation": "-x",
+   "parent": "pulleyr_r",
+   "rotates_with": "pulleyr_r",
+   "fused_with": "pulleyr_r"
+  },
+  {
+   "id": "wheel_rr",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "cast",
+   "color": "#5d6470",
+   "label": "Cast tyre keyed on the hub lobes",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   },
+   "parent": "pulleyr_r",
+   "rotates_with": "pulleyr_r",
+   "tyre_of": "star_rr"
+  },
+  {
+   "id": "pulleyf_r",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Hub sleeve with the O-ring groove",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "pulleyf_r"
+    }
+   },
+   "print_orientation": "-x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
+   "parent": "pod_r",
+   "at": [
+    0.0,
+    21.5,
+    10.3
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     36.9,
+     21.5,
+     10.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "pulleyf_r"
+  },
+  {
+   "id": "star_fr",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Six-lobe hub, one print with its sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "star_r"
+    }
+   },
+   "print_orientation": "-x",
+   "parent": "pulleyf_r",
+   "rotates_with": "pulleyf_r",
+   "fused_with": "pulleyf_r"
+  },
+  {
+   "id": "wheel_fr",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "cast",
+   "color": "#5d6470",
+   "label": "Cast tyre keyed on the hub lobes",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   },
+   "parent": "pulleyf_r",
+   "rotates_with": "pulleyf_r",
+   "tyre_of": "star_fr"
+  },
+  {
+   "id": "nut_fork_r0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    26.7,
+    36.4,
+    5.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "clip_r"
+  },
+  {
+   "id": "nut_fork_r1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    32.1,
+    38.2,
+    10.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "clip_r"
+  },
+  {
+   "id": "pod_l",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#dfe8dc",
+   "label": "Upright, buttress and fork barrel in one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "pod_l"
+    }
+   },
+   "print_orientation": "-x",
+   "sharp_corners_ok": "Short ends at the barrel and under the foot, where the wedge runs flush into the round flange"
+  },
+  {
+   "id": "guard_l",
+   "kind": "bumper",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#3a2f9c",
+   "label": "Blue side guard outside the wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "guard_l"
+    }
+   },
+   "print_orientation": "+x",
+   "sharp_corners_ok": "Screw floors and the step under the plate edge, clamped between both plates"
+  },
+  {
+   "id": "clip_l",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f4622a",
+   "label": "Orange fork clip, folds on the barrel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "clip_l"
+    }
+   },
+   "print_orientation": "-x",
+   "sharp_corners_ok": "Nut pockets, screw seats and the fork slot: the titanium fork bears on flat faces, the clip is swapped when hit",
+   "parent": "pod_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -29.4,
+     21.5,
+     10.3
+    ],
+    "min": 0,
+    "max": 35.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "fork_l",
+   "kind": "fork",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#a9adb2",
+   "label": "Fork, 2 mm titanium",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "fork_l"
+    }
+   },
+   "parent": "clip_l"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -21.4,
+    -28.5,
+    10.3
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ]
+  },
+  {
+   "id": "belt_l",
+   "kind": "belt",
+   "material": "rubber",
+   "process": "cots",
+   "color": "#17191b",
+   "label": "O-ring from the driven rear wheel to the front wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "belt_l"
+    }
+   },
+   "belt": {
+    "pulleys": [
+     "pulleyr_l",
+     "pulleyf_l"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 38,
+     "cs_mm": 1.0
+    },
+    "length_mm": 119.4,
+    "width_mm": 1.0
+   }
+  },
+  {
+   "id": "pulleyr_l",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Hub sleeve with the O-ring groove",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "pulleyr_l"
+    }
+   },
+   "print_orientation": "+x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
+   "parent": "motor_l",
+   "at": [
+    -21.4,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     15.5,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "pulleyr_l"
+  },
+  {
+   "id": "star_rl",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Six-lobe hub, one print with its sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "star_l"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "pulleyr_l",
+   "rotates_with": "pulleyr_l",
+   "fused_with": "pulleyr_l"
+  },
+  {
+   "id": "wheel_rl",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "cast",
+   "color": "#5d6470",
+   "label": "Cast tyre keyed on the hub lobes",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "tyre_l"
+    }
+   },
+   "parent": "pulleyr_l",
+   "rotates_with": "pulleyr_l",
+   "tyre_of": "star_rl"
+  },
+  {
+   "id": "pulleyf_l",
+   "kind": "pulley",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Hub sleeve with the O-ring groove",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "pulleyf_l"
+    }
+   },
+   "print_orientation": "+x",
+   "sharp_corners_ok": "Groove and screw head seat of a turning sleeve, loaded in compression only",
+   "parent": "pod_l",
+   "at": [
+    0.0,
+    21.5,
+    10.3
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -36.9,
+     21.5,
+     10.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "pulleyf_l"
+  },
+  {
+   "id": "star_fl",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "label": "Six-lobe hub, one print with its sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "star_l"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "pulleyf_l",
+   "rotates_with": "pulleyf_l",
+   "fused_with": "pulleyf_l"
+  },
+  {
+   "id": "wheel_fl",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "cast",
+   "color": "#5d6470",
+   "label": "Cast tyre keyed on the hub lobes",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "tyre_l"
+    }
+   },
+   "parent": "pulleyf_l",
+   "rotates_with": "pulleyf_l",
+   "tyre_of": "star_fl"
+  },
+  {
+   "id": "nut_fork_l0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -26.7,
+    36.4,
+    5.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "clip_l"
+  },
+  {
+   "id": "nut_fork_l1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -32.1,
+    38.2,
+    10.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "clip_l"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "gr1507",
+   "at": [
+    0.25,
+    24.5,
+    29.3
+   ],
+   "rot": [
+    -45.0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
+  },
+  {
+   "id": "cup",
+   "kind": "hub",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#a9adb2",
+   "label": "Cup over the motor bell; its three ears carry the disc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "cup"
+    }
+   },
+   "print_orientation": "+x",
+   "sharp_corners_ok": "Step of the flange behind the steel disc, which carries the hit between its bolts",
+   "at": [
+    0.0,
+    24.5,
+    29.3
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     24.5,
+     29.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "disc",
+   "exposed": true,
+   "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
+  },
+  {
+   "id": "disc",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "waterjet",
+   "color": "#b9692a",
+   "label": "One-tooth claw disc, bored to sit over the bell",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "disc"
+    }
+   },
+   "secondary_ops": [
+    "drilled"
+   ],
+   "weapon": {
+    "kind": "disc",
+    "motor": "weapon_motor_stator",
+    "cells": 2,
+    "reduction": 1.0,
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 1
+   },
+   "parent": "cup",
+   "rotates_with": "disc",
+   "exposed": true,
+   "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
+  },
+  {
+   "id": "ring",
+   "kind": "other",
+   "material": "pc",
+   "process": "laser",
+   "color": "#dfe8dc",
+   "label": "Clear eared ring under the disc screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "ring"
+    }
+   },
+   "parent": "cup",
+   "rotates_with": "disc",
+   "exposed": true,
+   "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "gr1507_can",
+   "at": [
+    0.25,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    -45.0,
+    0,
+    180
+   ],
+   "role": "rotor",
+   "parent": "cup",
+   "rotates_with": "disc",
+   "exposed": true,
+   "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#a9adb2",
+   "label": "GR1507's own 5 mm shaft (its mass is in the motor)",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "weapon_shaft"
+    }
+   },
+   "stock": "GR1507 5 mm shaft, part of the motor",
+   "solid_fraction": 0.05,
+   "shaft_of": "weapon_motor_can",
+   "parent": "cup",
+   "rotates_with": "disc",
+   "exposed": true,
+   "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
+  },
+  {
+   "id": "bearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "cots",
+   "color": "#a9adb2",
+   "label": "MF85ZZ flanged bearing in the left upright",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "bearing"
+    }
+   },
+   "designation": "MF85ZZ",
+   "stock": "MF85ZZ 5 x 8 x 2.5, 9.2 flange",
+   "at": [
+    0.0,
+    24.5,
+    29.3
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "rod",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#a9adb2",
+   "label": "Spacer tube over the tie screw on top of the uprights",
+   "shape": {
+    "type": "model",
+    "file": "src/build_iceberg.py",
+    "params": {
+     "part": "rod"
+    }
+   }
+  },
+  {
+   "id": "nut_rod",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -14.65,
+    8.2,
+    56.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "nut_disc0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    3.8,
+    6.1736,
+    -14.544
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "cup",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "nut_disc1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    3.8,
+    9.5087,
+    12.6184
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "cup",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "nut_disc2",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    3.8,
+    -15.6822,
+    1.9255
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "cup",
+   "rotates_with": "disc"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_top_rear",
+   "designation": "M2x6",
+   "at": [
+    0.0,
+    -32.6,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "frame",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "deck to frame post"
+  },
+  {
+   "id": "s_bot_rear",
+   "designation": "M2x6",
+   "at": [
+    0.0,
+    -32.6,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "frame",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "floor to frame post"
+  },
+  {
+   "id": "s_top_side_r",
+   "designation": "M2x6",
+   "at": [
+    32.0,
+    -20.45,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "frame",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "deck to frame post"
+  },
+  {
+   "id": "s_bot_side_r",
+   "designation": "M2x6",
+   "at": [
+    32.0,
+    -20.45,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "frame",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "floor to frame post"
+  },
+  {
+   "id": "s_top_side_l",
+   "designation": "M2x6",
+   "at": [
+    -32.0,
+    -20.45,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "frame",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "deck to frame post"
+  },
+  {
+   "id": "s_bot_side_l",
+   "designation": "M2x6",
+   "at": [
+    -32.0,
+    -20.45,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "frame",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "floor to frame post"
+  },
+  {
+   "id": "s_top_wing_r0",
+   "designation": "M2x6",
+   "at": [
+    44.2,
+    -13.4,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "guard_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_bot_wing_r0",
+   "designation": "M2x6",
+   "at": [
+    44.2,
+    -13.4,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "guard_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_top_wing_r1",
+   "designation": "M2x6",
+   "at": [
+    44.2,
+    5.4,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "guard_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_bot_wing_r1",
+   "designation": "M2x6",
+   "at": [
+    44.2,
+    5.4,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "guard_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_top_wing_l0",
+   "designation": "M2x6",
+   "at": [
+    -44.2,
+    -13.4,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "guard_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_bot_wing_l0",
+   "designation": "M2x6",
+   "at": [
+    -44.2,
+    -13.4,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "guard_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_top_wing_l1",
+   "designation": "M2x6",
+   "at": [
+    -44.2,
+    5.4,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "guard_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_bot_wing_l1",
+   "designation": "M2x6",
+   "at": [
+    -44.2,
+    5.4,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "guard_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the guard hangs between the two plates on these four screws"
+  },
+  {
+   "id": "s_top_pod_r0",
+   "designation": "M2x6",
+   "at": [
+    17.2,
+    9.3,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_bot_pod_r0",
+   "designation": "M2x6",
+   "at": [
+    17.2,
+    9.3,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_top_pod_r1",
+   "designation": "M2x6",
+   "at": [
+    23.2,
+    9.3,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_bot_pod_r1",
+   "designation": "M2x6",
+   "at": [
+    23.2,
+    9.3,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_top_pod_l0",
+   "designation": "M2x6",
+   "at": [
+    -17.2,
+    9.3,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_bot_pod_l0",
+   "designation": "M2x6",
+   "at": [
+    -17.2,
+    9.3,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_top_pod_l1",
+   "designation": "M2x6",
+   "at": [
+    -23.2,
+    9.3,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "deck"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_bot_pod_l1",
+   "designation": "M2x6",
+   "at": [
+    -23.2,
+    9.3,
+    2.15
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the pod foot is sandwiched between the plates"
+  },
+  {
+   "id": "s_axle_r",
+   "designation": "M3x16",
+   "at": [
+    43.2,
+    21.5,
+    10.3
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pulleyf_r"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 16.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 1.8,
+    "grip": 7.75,
+    "tap_d": 2.5,
+    "thread_depth": 10.55
+   },
+   "tool": "hex2",
+   "removable": true,
+   "reason": "the idler axle: runs along the wheel axis and is threaded into the barrel",
+   "access_before": [
+    "guard_r"
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "s_fork_r0",
+   "designation": "M2x6",
+   "at": [
+    31.6,
+    36.4,
+    5.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "clip_r",
+    "fork_r"
+   ],
+   "threads_into": "nut_fork_r0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 4.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "pins the fork root in the slot of the clip"
+  },
+  {
+   "id": "s_fork_r1",
+   "designation": "M2x6",
+   "at": [
+    27.2,
+    38.2,
+    10.2
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "clip_r",
+    "fork_r"
+   ],
+   "threads_into": "nut_fork_r1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 4.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "pins the fork root in the slot of the clip"
+  },
+  {
+   "id": "s_axle_l",
+   "designation": "M3x16",
+   "at": [
+    -43.2,
+    21.5,
+    10.3
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pulleyf_l"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 16.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 1.8,
+    "grip": 7.75,
+    "tap_d": 2.5,
+    "thread_depth": 10.55
+   },
+   "tool": "hex2",
+   "removable": true,
+   "reason": "the idler axle: runs along the wheel axis and is threaded into the barrel",
+   "access_before": [
+    "guard_l"
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "s_fork_l0",
+   "designation": "M2x6",
+   "at": [
+    -31.6,
+    36.4,
+    5.2
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "clip_l",
+    "fork_l"
+   ],
+   "threads_into": "nut_fork_l0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 4.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "pins the fork root in the slot of the clip"
+  },
+  {
+   "id": "s_fork_l1",
+   "designation": "M2x6",
+   "at": [
+    -27.2,
+    38.2,
+    10.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "clip_l",
+    "fork_l"
+   ],
+   "threads_into": "nut_fork_l1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 4.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "pins the fork root in the slot of the clip"
+  },
+  {
+   "id": "s_stator0",
+   "designation": "M2x5",
+   "at": [
+    13.85,
+    20.2574,
+    33.5426
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.2
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "GR1507 base cross to the right upright"
+  },
+  {
+   "id": "s_stator1",
+   "designation": "M2x5",
+   "at": [
+    13.85,
+    28.7426,
+    33.5426
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.2
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "GR1507 base cross to the right upright"
+  },
+  {
+   "id": "s_stator2",
+   "designation": "M2x5",
+   "at": [
+    13.85,
+    28.7426,
+    25.0574
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.2
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "GR1507 base cross to the right upright"
+  },
+  {
+   "id": "s_stator3",
+   "designation": "M2x5",
+   "at": [
+    13.85,
+    20.2574,
+    25.0574
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.2
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "GR1507 base cross to the right upright"
+  },
+  {
+   "id": "s_cup0",
+   "designation": "M2x5",
+   "at": [
+    -8.45,
+    20.0669,
+    28.5272
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "cup cap to the bell's own four taps",
+   "grade": "12.9",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_cup1",
+   "designation": "M2x5",
+   "at": [
+    -8.45,
+    23.7272,
+    33.7331
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "cup cap to the bell's own four taps",
+   "grade": "12.9",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_cup2",
+   "designation": "M2x5",
+   "at": [
+    -8.45,
+    28.9331,
+    30.0728
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "cup cap to the bell's own four taps",
+   "grade": "12.9",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_cup3",
+   "designation": "M2x5",
+   "at": [
+    -8.45,
+    25.2728,
+    24.8669
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "cup cap to the bell's own four taps",
+   "grade": "12.9",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_disc0",
+   "designation": "M2x8",
+   "at": [
+    -1.8,
+    30.6736,
+    14.756
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup",
+    "disc",
+    "ring"
+   ],
+   "threads_into": "nut_disc0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.8
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "clamps cup flange, disc and ring together",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_disc1",
+   "designation": "M2x8",
+   "at": [
+    -1.8,
+    34.0087,
+    41.9184
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup",
+    "disc",
+    "ring"
+   ],
+   "threads_into": "nut_disc1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.8
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "clamps cup flange, disc and ring together",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_disc2",
+   "designation": "M2x8",
+   "at": [
+    -1.8,
+    8.8178,
+    31.2255
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cup",
+    "disc",
+    "ring"
+   ],
+   "threads_into": "nut_disc2",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.8
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "clamps cup flange, disc and ring together",
+   "access_before": [
+    "pod_l",
+    "bearing"
+   ]
+  },
+  {
+   "id": "s_rod",
+   "designation": "M2x30",
+   "at": [
+    13.85,
+    8.2,
+    56.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "pod_r",
+    "rod",
+    "pod_l"
+   ],
+   "threads_into": "nut_rod",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 30.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 27.7
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "ties the tops of the uprights over the spacer tube"
+  }
+ ],
+ "connections": [
+  {
+   "a": "deck",
+   "b": "frame",
+   "method": "screw",
+   "reason": "M2 screws into the frame posts from above"
+  },
+  {
+   "a": "floor",
+   "b": "frame",
+   "method": "screw",
+   "reason": "M2 screws into the frame posts from below"
+  },
+  {
+   "a": "battery",
+   "b": "frame",
+   "method": "interlock",
+   "reason": "Pack sits between wall, ribs and hold-down tabs, the bolted floor plate closes the bay"
+  },
+  {
+   "a": "rxesc",
+   "b": "floor",
+   "method": "tape",
+   "reason": "Foam tape on the floor plate, boxed in by the frame ribs"
+  },
+  {
+   "a": "wesc",
+   "b": "deck",
+   "method": "tape",
+   "reason": "Foam tape under the deck plate beside the hole for the phase leads"
+  },
+  {
+   "a": "switch",
+   "b": "frame",
+   "method": "interlock",
+   "reason": "Lies in a printed trough; the bolted deck covers both its ends and leaves the lever open"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "pod_r",
+   "method": "screw",
+   "reason": "Four M2 screws through the right upright into the motor's base cross"
+  },
+  {
+   "a": "cup",
+   "b": "weapon_motor_can",
+   "method": "screw",
+   "reason": "Four M2 screws into the bell cap drive the cup, which is centred on the bell"
+  },
+  {
+   "a": "disc",
+   "b": "cup",
+   "method": "screw",
+   "reason": "Three M2 bolts with nuts clamp the disc between ring and cup ears"
+  },
+  {
+   "a": "ring",
+   "b": "disc",
+   "method": "screw",
+   "reason": "Sits under the nuts of the same three bolts and spreads their clamp load"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "The motor's own shaft, fixed in the bell at the factory",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "bearing",
+   "method": "shaft",
+   "reason": "Shaft end runs in the MF85ZZ: second support of the weapon"
+  },
+  {
+   "a": "bearing",
+   "b": "pod_l",
+   "method": "press_fit",
+   "reason": "Pressed into the left upright from inside, the flange seats in its recess",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "rod",
+   "b": "pod_r",
+   "method": "screw",
+   "reason": "Spacer tube clamped between both uprights by the tie screw"
+  },
+  {
+   "a": "rod",
+   "b": "pod_l",
+   "method": "screw",
+   "reason": "Spacer tube clamped between both uprights by the tie screw"
+  },
+  {
+   "a": "pod_r",
+   "b": "deck",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "pod_r",
+   "b": "floor",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "guard_r",
+   "b": "deck",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "guard_r",
+   "b": "floor",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "motor_r",
+   "b": "frame",
+   "method": "interlock",
+   "reason": "Gearbox drops into its seat, the boss locates in the side wall slot, tail stop behind, deck on top"
+  },
+  {
+   "a": "clip_r",
+   "b": "pod_r",
+   "method": "shaft",
+   "reason": "Clip turns on the barrel neck between two shoulders; its mouth only passes the neck flats with the fork straight up"
+  },
+  {
+   "a": "fork_r",
+   "b": "clip_r",
+   "method": "screw",
+   "reason": "Fork root sits in a slot, two M2 bolts with nuts through it",
+   "mechanical_key": true
+  },
+  {
+   "a": "pulleyr_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "Sleeve pressed on the 3 mm gearmotor shaft",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "pulleyf_r",
+   "b": "pod_r",
+   "method": "shaft",
+   "reason": "Idler hub turns on the M3 axle screw threaded into the barrel"
+  },
+  {
+   "a": "wheel_fr",
+   "b": "star_fr",
+   "method": "press_fit",
+   "reason": "Tyre is cast round the six hub lobes, so it cannot turn on the hub",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "belt_r",
+   "b": "pulleyf_r",
+   "method": "interlock",
+   "reason": "Stretched O-ring sits in the hub groove"
+  },
+  {
+   "a": "wheel_rr",
+   "b": "star_rr",
+   "method": "press_fit",
+   "reason": "Tyre is cast round the six hub lobes, so it cannot turn on the hub",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "belt_r",
+   "b": "pulleyr_r",
+   "method": "interlock",
+   "reason": "Stretched O-ring sits in the hub groove"
+  },
+  {
+   "a": "pod_l",
+   "b": "deck",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "pod_l",
+   "b": "floor",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "guard_l",
+   "b": "deck",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "guard_l",
+   "b": "floor",
+   "method": "screw",
+   "reason": "Two M2 screws from this plate clamp the printed foot between both carbon plates"
+  },
+  {
+   "a": "motor_l",
+   "b": "frame",
+   "method": "interlock",
+   "reason": "Gearbox drops into its seat, the boss locates in the side wall slot, tail stop behind, deck on top"
+  },
+  {
+   "a": "clip_l",
+   "b": "pod_l",
+   "method": "shaft",
+   "reason": "Clip turns on the barrel neck between two shoulders; its mouth only passes the neck flats with the fork straight up"
+  },
+  {
+   "a": "fork_l",
+   "b": "clip_l",
+   "method": "screw",
+   "reason": "Fork root sits in a slot, two M2 bolts with nuts through it",
+   "mechanical_key": true
+  },
+  {
+   "a": "pulleyr_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "Sleeve pressed on the 3 mm gearmotor shaft",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "pulleyf_l",
+   "b": "pod_l",
+   "method": "shaft",
+   "reason": "Idler hub turns on the M3 axle screw threaded into the barrel"
+  },
+  {
+   "a": "wheel_fl",
+   "b": "star_fl",
+   "method": "press_fit",
+   "reason": "Tyre is cast round the six hub lobes, so it cannot turn on the hub",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "belt_l",
+   "b": "pulleyf_l",
+   "method": "interlock",
+   "reason": "Stretched O-ring sits in the hub groove"
+  },
+  {
+   "a": "wheel_rl",
+   "b": "star_rl",
+   "method": "press_fit",
+   "reason": "Tyre is cast round the six hub lobes, so it cannot turn on the hub",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "belt_l",
+   "b": "pulleyr_l",
+   "method": "interlock",
+   "reason": "Stretched O-ring sits in the hub groove"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 20,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     -14.65,
+     -20.6,
+     8.15
+    ],
+    [
+     -8.0,
+     -21.6,
+     7.15
+    ],
+    [
+     -4.0,
+     -28.0,
+     7.15
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rxesc.bat",
+   "awg": 20,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     4.0,
+     -28.0,
+     6.15
+    ],
+    [
+     5.9,
+     -20.6,
+     6.15
+    ],
+    [
+     5.4,
+     -13.6,
+     6.15
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "awg": 20,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     5.0,
+     -24.3,
+     7.15
+    ],
+    [
+     7.4,
+     -20.6,
+     9.75
+    ],
+    [
+     25.5,
+     -20.6,
+     9.75
+    ],
+    [
+     28.5,
+     -20.6,
+     10.75
+    ]
+   ]
+  },
+  {
+   "id": "w_rx_mr",
+   "from": "rxesc.m1",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     31.7,
+     -9.6,
+     9.75
+    ],
+    [
+     18.9,
+     -13.6,
+     9.75
+    ],
+    [
+     7.4,
+     -20.6,
+     9.75
+    ],
+    [
+     6.0,
+     -24.3,
+     8.15
+    ]
+   ]
+  },
+  {
+   "id": "w_rx_ml",
+   "from": "rxesc.m2",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     5.4,
+     -9.6,
+     9.75
+    ],
+    [
+     5.4,
+     -20.6,
+     8.75
+    ],
+    [
+     0.0,
+     -24.3,
+     8.15
+    ],
+    [
+     -6.0,
+     -30.5,
+     8.15
+    ]
+   ]
+  },
+  {
+   "id": "w_rx_wesc",
+   "from": "rxesc.wpn",
+   "to": "wesc.rx",
+   "awg": 28,
+   "kind": "signal",
+   "slack_mm": 8,
+   "via": [
+    [
+     31.7,
+     -17.6,
+     9.75
+    ],
+    [
+     22.5,
+     -20.6,
+     9.75
+    ]
+   ]
+  },
+  {
+   "id": "w_wesc_wm",
+   "from": "wesc.motor",
+   "to": "weapon_motor_stator.phases",
+   "awg": 20,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     24.5,
+     3.6,
+     10.75
+    ],
+    [
+     17.0,
+     3.6,
+     10.75
+    ],
+    [
+     17.0,
+     3.6,
+     19.5
+    ],
+    [
+     12.15,
+     6.1,
+     20.3
+    ],
+    [
+     9.15,
+     8.6,
+     22.3
+    ]
+   ],
+   "external": true,
+   "exposed_reason": "Phase leads come up through the deck behind the right upright, as in the photos",
+   "rotor_ok": "Tied to the upright behind the motor's base cross, outboard of the bell's open end"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "s_cup0",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  },
+  {
+   "a": "s_cup1",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  },
+  {
+   "a": "s_cup2",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  },
+  {
+   "a": "s_cup3",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 0.5,
+   "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "AFHDS 2A (Malenki-Nano)",
+  "cells": 2,
+  "indicator": "rxesc"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_square",
+   "text": "Fits 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ]
+}
