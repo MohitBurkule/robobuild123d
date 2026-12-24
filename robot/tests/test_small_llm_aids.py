@@ -155,6 +155,20 @@ def test_line_of_sight_through_a_side_window():
     assert abs(contain._seen(shields, P, out, N)[2] - ends) < 0.01 and ends < 0.2
 
 
+def test_even_points_do_not_crowd_on_mesh_corners():
+    from types import SimpleNamespace
+
+    import trimesh
+
+    from robot import geom
+    from robot.checks import contain
+    ball = trimesh.creation.icosphere(subdivisions=4, radius=3)         # 2562 corners on a small ball beside a big plate
+    ball.apply_translation([0, 0, 30])
+    mesh = trimesh.util.concatenate([trimesh.creation.box((40, 40, 4)), ball])
+    P, _ = contain._even(SimpleNamespace(mesh=mesh, surface=lambda h: geom.sample_surface(mesh, h)), 400)
+    assert len(P) == 400 and (P[:, 2] > 20).mean() < 0.06               # 3 % of the area
+
+
 def test_probe_place_finds_free_spot(tmp_path):
     from robot import probe
     # floor 60x40 with a wall block on the left; a 10x10 brick sitting inside the block must be moved right

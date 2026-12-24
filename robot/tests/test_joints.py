@@ -258,3 +258,18 @@ def test_good_plate_is_clean():
 def test_axis_reason_accepts_off_axis():
     rep = run(side_panel("top", reason="shear pin through the tab"))
     assert not rep.failed("joint.axis_vs_interface") and rep.get("joint.axis_reason").passed
+
+
+def test_upright_clamped_through_its_foot_beside_a_low_step():
+    """The foot (56 mm2) is the larger contact and the screws pull it down squarely; that the plate also leans on a low step
+    (50 mm2) does not make the step the main interface. With the screws from the side of the foot's edge it still blocks."""
+    screws = [{"id": f"s{i}", "designation": "M2x8", "at": [0, y, 4], "dir": [0, 0, -1], "through": ["post"], "threads_into": "block",
+               "tool": "hex1.5", "removable": True} for i, y in enumerate((-4, 4))]
+    d = {"name": "t", "fasteners": screws, "parts": [
+        {"id": "block", "kind": "structure", "material": "pla", "process": "fdm",
+         "shape": {"type": "union", "items": [placed(BOX(40, 30, 5), (0, 0, -2.5)), placed(BOX(8, 14, 3.6), (6, 0, 1.8))]}},
+        {"id": "post", "kind": "plate", "material": "pla", "process": "fdm", "shape": placed(BOX(4, 14, 30), (0, 0, 15))}]}
+    assert not run(d).failed("joint.axis_vs_interface")
+    for f, y in zip(screws, (-4, 4)):
+        f.update(at=[0, y * 3, 4], dir=[0, -y / 4, 0])
+    assert run(d).failed("joint.axis_vs_interface")

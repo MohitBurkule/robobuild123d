@@ -1,4 +1,5 @@
-"""Strength under a design impact (the whole robot stopped at `IMPACT_G` g): weapon shaft bending and deflection (beam
+"""Strength under a static load that stands for a hit (`_physics.hit_n`: the robot stopped at `IMPACT_G` g, more for a weapon
+that hits harder than usual): weapon shaft bending and deflection (beam
 formulas), bearing static rating, bending of the uprights that carry the bearings (section modulus from the B-rep cut at
 several heights), and pull-out of bolts and heat-set inserts from plastic. Hand calculations with conservative
 handbook material values, not FEA; anything without data is listed under NOT CHECKED."""
@@ -9,19 +10,19 @@ import math
 from functools import reduce
 
 import numpy as np
-import trimesh
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
-from shapely.ops import polygonize, unary_union
 
 from .. import catalog
 from ..finding import BLOCKER, WARNING, fail, note, ok
-from . import _physics as ph
+from . import _physics as ph, copymode
 
 G = "strength"
 SAFETY = 1.5  # required margin on yield for printed and bolted parts
 MAX_SHAFT_DEFLECTION_MM = 0.2
 UPRIGHT_WINDOW_MM = 10.0  # half-width of the slice of structure (along the shaft axis) that carries a bearing
+MOTOR_SHAFT_MPA = 900.0  # an outrunner turns on a hardened and ground steel shaft, not on mild steel
+FOOT_SHARE = 0.1  # share of an upright that must lie below a cut for the cut to carry the bearing load
 THREAD_SHEAR_FACTOR = 0.6  # share of the cylinder at the major diameter that actually shears when a thread strips
 
 
@@ -29,12 +30,14 @@ def run(ctx):
     out = []
     F = ph.impact_n(ctx)
     ctx.metrics["design_impact_n"] = F
-    basis = f"design impact {F:.0f} N ({ph.IMPACT_G:.0f} g on {ph.robot_mass_g(ctx):.0f} g)"
+    basis = f"static load of {F:.0f} N ({ph.IMPACT_G:.0f} g on {ph.robot_mass_g(ctx):.0f} g)"
     ws = ph.weapons(ctx)
     if not ws:
         out.append(note("strength.shaft", G, "No spinning weapon shaft", "No spinning weapon, so shaft and bearing loads are not computed."))
     for p, wb, origin, axis in ws:
-        out += shaft_and_bearings(ctx, p, wb, origin, axis, F, basis)
+        hit, how = ph.hit_n(ctx, p, wb, origin, axis)
+        ctx.metrics[f"design_hit_n.{p.id}"] = hit
+        out += shaft_and_bearings(ctx, p, wb, origin, axis, hit, how)
     if any(b.kind == "fork" for b in ctx.world.bodies):
         ctx.not_checked.append("Fork bending: forks are not traced to their mount; only weapon uprights are sectioned")
     out += bolt_pullout(ctx, F, basis)
@@ -49,6 +52,10 @@ def shaft_and_bearings(ctx, p, wb, origin, axis, F, basis):
         out.append(fail("strength.shaft", G, WARNING, "Weapon shaft not analysed",
                         f"`{p.id}`: no shaft body passes through the weapon centre and into a support, so bending was not computed.").on(p.id))
         return out
+    if all(b.kind in ph.MOTORS for _, b in lay["sides"].values()):
+        ctx.not_checked.append(f"Shaft strength of `{p.id}`: it runs on its motor's own bearings, whose strength no datasheet gives")
+        return [note("strength.shaft", G, "Weapon runs on its motor", f"`{p.id}` has no support but its motor's own bearings and shaft; "
+                     "a hit goes through them and they are not judged.")]
     sh = lay["shaft"]
     mp = catalog.mech(ph.material_of(ctx, sh))
     if mp is None:
@@ -56,8 +63,15 @@ def shaft_and_bearings(ctx, p, wb, origin, axis, F, basis):
         out.append(fail("strength.shaft", G, WARNING, "Shaft material unknown", f"`{sh.id}` has no material with known strength.").on(sh.id))
         return out
     sy, _, E = mp
+    if ph.part(ctx, sh)._extra.get("shaft_of") and str(ph.material_of(ctx, sh)).startswith("steel"):
+        sy = max(sy, MOTOR_SHAFT_MPA)
     d = lay["d"]
     M, R, a, b, simple = ph.reactions(F, lay["sides"])
+    # Inside the weapon the hub is far stiffer than the shaft, and a motor's bell carries its own side: the shaft alone bends
+    # from the weapon's face to its bearing.
+    t = (wb.mesh.vertices - origin) @ axis
+    face = {1.0: float(t.max()), -1.0: -float(t.min())}
+    M = max(R.get(s, F) * max(abs(tc) - face[s], 0.0) for s, (tc, body) in lay["sides"].items() if body.kind not in ph.MOTORS)
     I = math.pi * d ** 4 / 64
     sigma = M * (d / 2) / I
     if simple:
@@ -71,13 +85,13 @@ def shaft_and_bearings(ctx, p, wb, origin, axis, F, basis):
     msg = (f"`{sh.id}` (Ø{d:.1f} mm, {ph.material_of(ctx, sh)}) {how}: {basis} at the weapon gives {sigma:.0f} MPa "
            f"(yield {sy:.0f}) and {defl:.3f} mm deflection.")
     if sigma > sy:
-        out.append(fail("strength.shaft", G, BLOCKER, "Weapon shaft bends on a hit", msg).on(sh.id, p.id)
+        out.append(fail("strength.shaft", G, WARNING if copymode.sourced(ctx.r.spec) else BLOCKER, "Weapon shaft bends on a hit", msg).on(sh.id, p.id)
                    .expect(f"<= {sy:.0f} MPa", f"{sigma:.0f} MPa").fix("Use a thicker or hardened shaft, or bring the bearings closer to the weapon."))
     elif sigma > sy / SAFETY or defl > MAX_SHAFT_DEFLECTION_MM:
         out.append(fail("strength.shaft", G, WARNING, "Weapon shaft is marginal", msg + f" Need {SAFETY}x margin and <= {MAX_SHAFT_DEFLECTION_MM} mm.")
                    .on(sh.id, p.id).expect(f"<= {sy / SAFETY:.0f} MPa, <= {MAX_SHAFT_DEFLECTION_MM} mm", f"{sigma:.0f} MPa, {defl:.3f} mm"))
     else:
-        out.append(ok("strength.shaft", G, "Weapon shaft is strong enough", msg))
+        out.append(ok("strength.shaft", G, "Weapon shaft holds the static load", msg))
 
     for s, (t, body) in lay["sides"].items():
         r_n = R.get(s, F)
@@ -99,7 +113,8 @@ def shaft_and_bearings(ctx, p, wb, origin, axis, F, basis):
             host = _host(ctx, body, origin, axis, t, od)
         else:
             host = body
-        out += upright(ctx, host, origin + axis * t, axis, r_n, basis)
+        if host is None or host.kind not in ph.MOTORS:
+            out += upright(ctx, host, origin + axis * t, axis, r_n, basis)
     return out
 
 
@@ -122,15 +137,11 @@ def _host(ctx, bearing, origin, axis, t, od):
     return best[1] if best else None
 
 
-def _section(mesh, z):
-    segs = trimesh.intersections.mesh_plane(mesh, [0, 0, 1.0], [0, 0, z])
-    if len(segs) == 0:
-        return None
-    lines = [LineString(s[:, :2]) for s in segs]
-    polys = list(polygonize(unary_union(lines)))
-    if not polys:
-        return None
-    return reduce(lambda a, b: a.symmetric_difference(b), [Polygon(g.exterior) for g in polys])  # a hole stays a hole
+def _section(body, z):
+    """The solid's cut at height z as a shapely polygon (holes stay holes), None where it is empty."""
+    rings = [Polygon(c) for c in body.manifold.slice(z).to_polygons() if len(c) >= 3]
+    rings = [g if g.is_valid else g.buffer(0) for g in rings]
+    return reduce(lambda a, b: a.symmetric_difference(b), rings) if rings else None
 
 
 def _ring_moment(coords, vc):
@@ -182,8 +193,11 @@ def upright(ctx, host, c, axis, load, basis):
     if z1 <= z0:
         return out
     worst = None
+    volume = host.manifold.volume()
     for z in np.linspace(z0, z1, 8):
-        sec = _section(host.mesh, z)
+        if host.manifold.trim_by_plane((0.0, 0.0, -1.0), -float(z)).volume() < FOOT_SHARE * volume:
+            continue  # only a rounded edge or the tip of a foot is below: nothing there holds the part
+        sec = _section(host, z)
         if sec is None or sec.is_empty:
             continue
         # Rotate to (u along the shaft, v front-back) and keep the slice of wall that carries this bearing.
@@ -213,7 +227,7 @@ def upright(ctx, host, c, axis, load, basis):
                    .expect(f"<= {sy / SAFETY:.0f} MPa", f"{sigma:.0f} MPa")
                    .fix("Thicken the upright front-to-back, add a gusset, or print it so the layers run up the upright."))
     else:
-        out.append(ok("strength.upright", G, "Weapon upright is strong enough", msg))
+        out.append(ok("strength.upright", G, "Weapon upright holds the static load", msg))
     return out
 
 

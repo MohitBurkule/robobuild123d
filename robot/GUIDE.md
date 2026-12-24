@@ -756,6 +756,10 @@ NOT CHECKED, never a pass.
 - `waive` on a fastener: key = the exact check id (`fastener_seat.csk_flush`; a group name does nothing), reason of 20 characters or more naming a
   part id of THIS robot's own `reference_cad` / `reference_bom`. Measured strength is never waived: `fastener.engagement`, `fastener_seat.thread_bite`,
   `fastener_seat.pilot_open`, `strength.bolt_pullout`. `loose_ok`, `gap_ok` and intent `exempt` need the same kind of reason.
+- Weapon shaft, bearings and uprights (`strength.shaft`, `.bearing`, `.upright`): the load is the robot stopped at 100 g, and
+  more when the weapon hits harder than 0.4 N s, the usual hit of real spinners of this class (`design_hit_n.<weapon>` in the
+  metrics). A shaft that yields blocks, on a sourced copy it warns. A weapon that runs only on its motor's bearings is noted,
+  not judged. Nobody publishes hit forces of this class: a pass means it holds that static load, not that it survives a fight.
 - `allow_overlap` is for fits. Where the parts stand it counts to 2 mm deep; more counts only while a joint is swept (linkages).
   `interference.allowed_bulk` (BLOCKER): a listed pair shares over 20 mm3 that is over 0.5 mm thick on average, so one part runs through the other.
 - `reference_copy` / `proven_design` need `source` (or `evidence`) and photos in `reference/` (`validity.copy_unsourced`).

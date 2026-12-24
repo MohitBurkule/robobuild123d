@@ -28,7 +28,7 @@ from shapely.geometry import MultiPoint, Point, Polygon
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
-from . import _physics as ph
+from . import _physics as ph, strength
 
 G = "architecture"
 CONTACT_GAP = 0.35
@@ -1161,8 +1161,10 @@ def motors(a):
                     continue
                 if f.threads_into != b.id:
                     continue
+                # just inside the thread's major radius, as in strength.bolt_pullout: a modelled tapped hole is air on its axis
                 P = np.asarray(f.at, float) + np.outer(np.arange(0.05, ln, 0.1), ax)
-                eng = float(b.inside(P).sum()) * 0.1
+                u, v = _perp(ax)
+                eng = float(np.mean([b.inside(P + strength.THREAD_AT * d / 2 * w).sum() for w in (u, v, -u, -v)])) * 0.1
                 lim = float(rp.cat.props.get("thread_depth_mm", MOTOR_THREAD_DEPTH[b.kind]))
                 m = f"`{f.id}` engages {eng:.1f} mm of `{b.id}` (usable {lim:.1f} mm, need ≥ {0.8 * d:.1f})."
                 if eng > lim + 0.3:

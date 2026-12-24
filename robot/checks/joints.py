@@ -281,7 +281,8 @@ def run(ctx):
         cl = _clusters(Nm)
         mate_n, mate_m = cl[0]
         pn = _plate_normal(w.body(a))
-        if pn is not None:  # a plate is joined through its face: prefer a mating face along its normal when it is a real one
+        square = all(_angle(dr, mate_n) <= AXIS_LIMIT_DEG for _, _, dr, _, _ in fs)   # the screws clamp the largest face already
+        if pn is not None and not square:  # a plate is joined through its face: prefer a mating face along its normal when it is a real one
             for n_, m_ in cl[1:]:
                 if m_.sum() >= 0.5 * mate_m.sum() and _angle(n_, pn) < 20 and _angle(mate_n, pn) > 30:
                     mate_n, mate_m = n_, m_
