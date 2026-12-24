@@ -12,6 +12,10 @@ K = Kit(P.DRIVE, "src/build_pstfu.py", P.PRINT)
 K.printed("tub", "structure", "tub", P.YELLOW, "yellow one-piece tub: box, sloped nose, bridges between the wheels and side rails")
 K.printed("cover", "armor", "cover", P.COVER, "black cover of the box, seen through the openings of the deck", up="-z", tags=["lid"])
 K.made("deck", "armor", "deck", material="hdpe", process="laser", color=P.WHITE, label="white 1 mm plastic deck sheet, seven screws", tags=["lid"])
+for n in P.TAPE_COLOR:
+    K.made(f"tape_{n}", "other", f"tape_{n}", material="tape", process="laser", color=P.TAPE_COLOR[n], label="white tape over the seams of the deck",
+           retained="adhesive", tags=["lid"])
+    K.join(f"tape_{n}", "deck", "tape", "self-adhesive cover strip, as on the real lid; carries no load")
 K.made("wedge", "wedge", "wedge", material="aluminium", process="sheet_bent", color=P.METAL, secondary_ops=["drilled"],
        label="1.2 mm aluminium wedge plate, a wing folded back at each side, three screws")
 K.wheels(P.BLACK, P.HUB)

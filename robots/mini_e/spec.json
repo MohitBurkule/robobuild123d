@@ -258,7 +258,7 @@
     0.0,
     0.0
    ],
-   "color": "#26272a",
+   "color": "#4b494d",
    "label": "one-piece TPU wheel, D bore on the motor shaft",
    "shape": {
     "type": "model",
@@ -301,7 +301,7 @@
     0.0,
     180.0
    ],
-   "color": "#26272a",
+   "color": "#4b494d",
    "label": "one-piece TPU wheel, D bore on the motor shaft",
    "shape": {
     "type": "model",
