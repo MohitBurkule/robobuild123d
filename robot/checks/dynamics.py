@@ -7,9 +7,8 @@ import math
 
 import numpy as np
 
-from .. import catalog, geom
 from ..finding import BLOCKER, WARNING, fail, note, ok
-from . import _physics as ph
+from . import _physics as ph, rotor
 from .ground import hull
 from .ground import spinning
 
@@ -169,26 +168,23 @@ def _turn_rate(ctx):
 
 def balance_and_gyro(ctx):
     out = []
-    ws = ph.weapons(ctx)
-    if not ws:
-        return out
-    rpm = ctx.metrics.get("weapon_rpm")
-    for p, wb, origin, axis in ws:
-        m = ph.mass_g(ctx, wb)
-        if rpm is None or m is None:
+    for rot in rotor.spinners(ctx):
+        p, wb, origin, axis = rot.part, rot.body, rot.origin, rot.axis
+        rpm = rotor.rpm(ctx, p.id)
+        if rpm is None or rot.inertia is None:
             ctx.not_checked.append(f"Weapon `{p.id}` balance and gyro: no weapon rpm or mass")
             out.append(fail("dynamics.balance", G, WARNING, "Weapon balance not judged",
                             f"`{p.id}`: weapon speed or mass unknown, so imbalance and gyro loads were not computed.").on(p.id))
             continue
         omega = rpm * 2 * math.pi / 60
-        c = wb.M[:3, :3] @ wb.geom.centroid + wb.M[:3, 3]
+        c = rot.centre
         e = float(ph.perp_radius([c], origin, axis)[0])
         grade = e * omega
-        force = m * 1e-3 * e * 1e-3 * omega ** 2
+        force = rot.mass * e * 1e-3 * omega ** 2
         ctx.metrics[f"weapon_imbalance_mm.{p.id}"] = e
         ctx.metrics[f"weapon_balance_grade.{p.id}"] = grade
         ctx.metrics[f"weapon_imbalance_n.{p.id}"] = force
-        msg = (f"`{p.id}` mass centre is {e:.3f} mm off the spin axis: grade G{grade:.1f} at {rpm:.0f} rpm, a {force:.0f} N rotating "
+        msg = (f"`{p.id}` rotor's mass centre is {e:.3f} mm off the spin axis: grade G{grade:.1f} at {rpm:.0f} rpm, a {force:.0f} N rotating "
                "load on the bearings and frame.")
         weight = ph.robot_mass_g(ctx) * 1e-3 * ph.G0
         x = force / weight
@@ -202,11 +198,7 @@ def balance_and_gyro(ctx):
         else:
             out.append(ok("dynamics.balance", G, "Weapon is balanced", msg))
 
-        dens = catalog.density(p.material)
-        if dens is None:
-            ctx.not_checked.append(f"Gyro load of `{p.id}`: unknown weapon material density")
-            continue
-        I = geom.axial_inertia(wb.geom, wb.M, origin, axis) * dens * 1e-3 * 1e-9  # kg m^2
+        I = rot.inertia  # kg m^2
         turn, src = _turn_rate(ctx)
         # Turning about the vertical: the precession couple is I * omega * Omega * |axis x up|.
         tau = I * omega * turn * float(np.linalg.norm(np.cross(axis, [0, 0, 1.0])))  # N m

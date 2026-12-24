@@ -16,7 +16,9 @@ HERE = Path(__file__).parent
 
 def print_report(rep, full=False):
     s = rep.summary
-    print(f"{rep.name}: {s['blockers']} blockers, {s['warnings']} warnings, {s['passed']} checks passed. ok={rep.ok}")
+    print(f"{rep.name}: {s['blockers']} blockers, {s['warnings']} warnings, {s['passed']} checks passed. ok={rep.verdict}")
+    if rep.ok and rep.unjudged:
+        print(f"PARTIAL is no pass: {len(rep.unjudged)} design groups were not judged. Run `robot verify SPEC` without --only/--skip/--tier.")
     print(f"check set revision {rep.checks_revision} (engine {rep.engine})")
     combined = getattr(rep, "gate", "combined") == "combined"
     par = getattr(rep, "parity", None) or {}
@@ -77,10 +79,12 @@ def print_report(rep, full=False):
 
 
 LLM_ROOTS, LLM_CONTEXT = 12, 5
+LLM_WARN = ("craft.unknown_kind", "claim.", "electrical.ratings_override", "mass.declared_value")  # warnings that say the spec was misread
 
 
 OPT_OUTS = ("assembly_ok", "exposed", "waive", "sharp_corners_ok", "thin_wall_deviation", "volume_mm3", "min_web_reason",
-            "rotor_ok", "fit", "integrity", "allow_overlap")
+            "rotor_ok", "fit", "integrity", "allow_overlap", "loose_ok", "exempt", "gap_ok", "ratings", "scale_mass_g", "slicer_mass_g",
+            "calibration", "reference_copy", "proven_design")
 
 
 def opt_outs(spec) -> list:
@@ -107,10 +111,17 @@ def print_llm(rep, spec=None):
     """Root causes only: what is wrong, the measured numbers, the edit. A model reads this instead of 100+ findings."""
     s = rep.summary
     m = rep.metrics
-    head = f"{rep.name}: ok={rep.ok} {s['blockers']} blockers in {len(rep.roots)} root causes"
+    head = f"{rep.name}: ok={rep.verdict} {s['blockers']} blockers in {len(rep.roots)} root causes"
     if "mass_total_g" in m:
         head += f", mass {m['mass_total_g']:.1f}/{m.get('mass_limit_g', 150):.0f} g"
     print(head)
+    if rep.unjudged:
+        print(f"PARTIAL RUN{f', tier {rep.tier}' if rep.tier else ''}: {len(rep.unjudged)} design groups not judged ({', '.join(rep.unjudged[:8])}"
+              f"{' ...' if len(rep.unjudged) > 8 else ''}). Only a run with --tier full can pass.")
+    warn = [f for f in rep.findings if not f.passed and f.severity == "warning"]
+    if warn:
+        tell = [f for f in warn if f.id.startswith(LLM_WARN)]
+        print(f"{len(warn)} warnings (see --full)" + "".join(f"\n  ! [{f.id}] {f.message}" + (f" fix: {f.fix_hint}" if f.fix_hint else "") for f in tell[:LLM_ROOTS]))
     for k, c in enumerate(rep.roots[:LLM_ROOTS], 1):
         n = len(c["findings"]) - 1
         print(f"{k}. [{c['primary']}] {c['message']}" + (f" (+{n} consequences)" if n else ""))
@@ -151,19 +162,19 @@ def opts_from(a):
 def _last_path(spec_path):
     from .geom import cache_dir
 
+    from .cache import h
+
     p = Path(spec_path).resolve()
-    return cache_dir() / "last_groups" / (p.parent.name + "_" + p.stem + ".json")
+    return cache_dir() / "last_groups" / f"{p.stem}_{h(str(p))[:16]}.json"
 
 
 def _save_last(path, rep, partial=False):
-    """{group: blocker count} of the last run, for `verify --failing`. A partial run updates only its groups."""
+    """{registry group: blocker count} of the last run, for `verify --failing`. A partial run updates only its groups."""
     try:
         cur = json.loads(path.read_text()) if partial and path.exists() else {}
     except (OSError, ValueError):
         cur = {}
-    ran = {f.group for f in rep.findings}
-    for g in ran:
-        cur[g] = sum(1 for f in rep.findings if f.group == g and not f.passed and f.severity == "blocker")
+    cur.update({name: g["blockers"] for name, g in rep.groups.items()})
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(cur))
@@ -176,6 +187,19 @@ def catalog_size(e) -> tuple:
     from . import shapes
     bb = shapes.to_solid(e.shape).bounding_box()
     return (round(bb.size.X, 2), round(bb.size.Y, 2), round(bb.size.Z, 2))
+
+
+def _catalog_miss(a) -> str:
+    """Why `robot catalog <id> --kind <kind>` finds nothing by name, with the nearest names; empty when both exist."""
+    import difflib
+
+    entries = catalog.catalog()
+    for asked, names, what in ((a.kind, sorted({e.kind for e in entries} | {"bearing"}), "kind"), (a.id, [e.id for e in entries], "id")):
+        if asked and asked not in names:
+            near = difflib.get_close_matches(asked, names, n=5, cutoff=0.4)
+            return f"no {what} `{asked}` in the catalogue; nearest: {', '.join(near)}" if near else \
+                f"no {what} `{asked}` in the catalogue" + (f"; kinds: {', '.join(names)}" if what == "kind" else "")
+    return ""
 
 
 def _catalog_filter(a) -> int:
@@ -227,7 +251,7 @@ def _catalog_filter(a) -> int:
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="robot", description="Antweight robot builder and verifier (build123d)")
     sub = ap.add_subparsers(dest="cmd")
-    sub.add_parser("guide")
+    sub.add_parser("guide").add_argument("section", nargs="?", help="start of a `##` heading: print only that section")
     from . import doctor  # stdlib only: must load even when extras are missing
 
     doctor.add_cli(sub)
@@ -274,7 +298,7 @@ def main(argv=None):
     for name in ("render", "export", "gen.cli", "cad.cli", "build_cmd", "evals.run", "diffcmd", "llm_report",
                  "report_html", "mcp_server", "checks.explain", "llm_pack", "gallery", "solve.jiggle", "probe",
                  "fasten_fill", "mask", "checks.likeness", "fit_photo", "partseg", "pose_photo", "part_pose", "kit", "diff_photo",
-                 "looks", "look_screws", "look_outline", "look_colors", "look_plates", "look_brackets",
+                 "fleet", "looks", "look_screws", "look_outline", "look_colors", "look_plates", "look_brackets",
                  "look_electronics", "look_decal", "look_hollow"):
         try:
             mod = __import__(f"robot.{name}", fromlist=["add_cli"])
@@ -318,8 +342,18 @@ def main(argv=None):
         return
     if a.cmd in (None, "guide"):
         g = HERE / "GUIDE.md"
-        print(g.read_text() if g.exists() else ap.format_help())
+        if not g.exists():
+            print(ap.format_help())
+        else:
+            from .mcp_server import guide_section
+            text, found = guide_section(getattr(a, "section", None))
+            print(text)
+            return 0 if found else 1
     elif a.cmd == "catalog":
+        wrong = _catalog_miss(a)
+        if wrong:
+            print(wrong, file=sys.stderr)
+            return 1
         if a.kind or a.fits or a.max_mass is not None:
             return _catalog_filter(a)
         for e in catalog.catalog():
@@ -373,11 +407,11 @@ def main(argv=None):
                 print("no previous run of this spec: running the requested tier once (then --failing works)", file=sys.stderr)
             else:
                 grp = [g for g, n in prev.items() if n]
-                if not grp:
-                    print("last run had no blockers: run the full tier to confirm", file=sys.stderr)
-                    return 0
-                a.only = ",".join(["integrity", "mass"] + [g for g in grp if g not in ("integrity", "mass")])
-                print(f"--failing: groups {a.only}", file=sys.stderr)
+                if grp:
+                    a.only = ",".join(["integrity", "mass"] + [g for g in grp if g not in ("integrity", "mass")])
+                    print(f"--failing: groups {a.only}", file=sys.stderr)
+                else:
+                    print("the last run had no blockers: running the requested tier", file=sys.stderr)
         if getattr(a, "except_", None):
             skip = set(a.except_.split(","))
             a.only = ",".join(n for n in names if n not in skip)
@@ -400,7 +434,7 @@ def main(argv=None):
             Path(a.json).write_text(json.dumps(rep.to_dict(), indent=2))
             from .fix_hints import suggest_fixes  # UNTESTED: repair summary next to the report
             Path(a.json).with_suffix(".fixes.json").write_text(json.dumps(suggest_fixes(rep), indent=2, default=list))
-        return 0 if rep.ok else 2
+        return rep.exit_code
     elif hasattr(a, "func"):
         return a.func(a)
     return 0

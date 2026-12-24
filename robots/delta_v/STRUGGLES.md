@@ -12,6 +12,11 @@ The logs `verify_r*.txt`, `ONESHOT.md`, `pose/`, `compare/{diff,likeness,match,p
 - A 1.5 mm fork slot has corners no fillet can round. Round keys along the slot edges and a rounded fork tail do.
 - The clear blade failed in bending until the wedge nose ran under it almost to the tip.
 
+## Disc outline (2026-12-24)
+- The disc was a D plate: the hook ran out into the rim at 42 degrees and ate the shoulder. Tracing its near edge in aws72 and aws74 through solved cameras (body landmarks only) gives the same outline twice: rim radius 22.7, gullet back in the rim at 21 degrees, a larger window with five corners.
+- The rim is 21.8 instead of 22.7: each 0.1 mm costs 0.23 g and the robot sits at the 150 g limit. The larger window and the deeper gullet pay for the round shoulder.
+- `side_by_side_aws72.png` and `_aws74.png` were drawn again in the spec's colours.
+
 Known differences from the photos: the wedge screws sit in open driver slots, the real pods have round pockets. Inside layout, motor and battery are our choice, no photo shows them.
 
 ---

@@ -38,6 +38,7 @@ def parts():
         printed("shell", "structure", P.COL_SHELL, "-z", "shell: cheeks, deck, prongs, hooks and wheel wells in one print"),
         printed("floor", "structure", P.COL_SHELL, "+z", "floor with the posts that carry servo, battery and gearmotors"),
         printed("strap", "structure", P.COL_PLATE, "+z", "black strap across the back"),
+        printed("label", "other", "#f4f4f2", "+z", "white ON sticker on the cover, as in AWS73 and AWS74", "tape", "laser"),
         printed("plate", "weapon", P.COL_PLATE, "-z", "tipping plate, hinged at its front edge",
                 joint=revolute([0, P.HINGE_Y, P.HINGE_Z], [-1, 0, 0], low=rest, high=0, pivot_as=list),
                 rotates_with="plate", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo"),
@@ -75,7 +76,7 @@ def wires():
     beside = -(P.WELL_X - P.RIB + P.SERVO_L / 2 - P.SERVO_X) / 2                       # between servo and wheel well
     behind = (P.SERVO_Y - P.SERVO_H / 2 + P.HOUSE_Y + P.MOTOR_W / 2) / 2               # between servo and gearmotors
     return [
-        wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, via=[[0, y, low]]),
+        wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, via=[[0, y, low], [-P.OPEN_X - 2 * P.RIB, P.CEILING_Y0, low]]),
         wire("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26, via=[[beside, P.WELL_Y, P.SERVO_Z], [beside, behind, P.SERVO_Z], [P.RX_L / 4, behind, P.SERVO_Z]]),
         wire("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28, connector="JST-PH inline plug"),
         wire("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28, connector="JST-PH inline plug"),
@@ -86,7 +87,8 @@ def wires():
 def connections():
     out = [
         join("floor", "shell", "screw", "floor held by six M2 screws from below into bosses that hang from the deck and the cover"),
-        join("strap", "shell", "screw", "strap ties the two rear corners together with two M2 screws into the corner bosses"),
+        join("strap", "shell", "screw", "strap ties the two rear towers together with two M2 screws driven forward from the back"),
+        join("label", "shell", "tape", "sticker on the flat cover over the right gearmotor, it carries no load"),
         join("servo", "floor", "interlock", "both servo ears stand between posts that take the push of the horn", mechanical_key=True),
         join("servo", "shell", "interlock", "a beam of the shell lies on the servo case and stops it lifting", mechanical_key=True),
         join("horn", "servo", "shaft", "horn on the servo's splined output with its centre screw; the spline carries the torque", mechanical_key=True),

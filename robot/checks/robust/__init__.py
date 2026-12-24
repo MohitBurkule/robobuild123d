@@ -129,5 +129,11 @@ def run(ctx):
     ctx.metrics["robust.perturbations_run"] = len(out["results"])
     ctx.metrics["robust.breaking"] = len(found)
     ctx.metrics["robust.seconds"] = out["seconds"]
-    msg = f"{len(out['results'])} perturbations in {out['seconds']:.0f} s; {len(found)} break the model"
+    lost = [jid for jid, (_j, _r, d) in out["results"].items() if d.get("timeout") or d.get("infra")]
+    for jid in lost:
+        ctx.not_checked.append(f"robust: `{jid}` timed out or ran out of disk or memory")
+    if jobs and len(lost) == len(out["results"]):
+        return found + [fail("robust.sweep", G, WARNING, "Robustness sweep judged nothing",
+                             f"{len(jobs)} perturbations planned, {len(lost)} started, none finished.").fix("Raise `review.robust.budget_s` or free the machine, then run it again.")]
+    msg = f"{len(out['results']) - len(lost)} perturbations in {out['seconds']:.0f} s; {len(found)} break the model"
     return found + [ok("robust.sweep", G, "Robustness sweep ran", msg)]

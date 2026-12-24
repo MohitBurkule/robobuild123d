@@ -43,6 +43,8 @@ def disc_r(plan):
 FLOOR_GAP = 4.0  # lowest point of the swept rim above the floor (<= 5 mm sweep rule); also sets the axis height so the
 # upright's axis boss (r 5) stays clear of the foot screws' driver path and extraction line (fastener.access / assembly)
 FRONT_GAP = 2.5  # chassis front to the rim
+LEAD_GUARD = 3.3  # how far the lead guard reaches under the stator: 1.2 mm short of the bell
+TONGUE_W = 8.0  # the guard's tongue runs on under the bell, which passes 6 mm above it
 PIN_R_FROM_AXIS = 11.0
 PIN_ANGLE = 135.0  # degrees in the y-z plane, from +y towards +z (behind and above the axis)
 FOOT_LEN = 6.0  # foot block ahead of the front wall, screwed into it along -y
@@ -57,7 +59,7 @@ TAB_LEN, TAB_T = 6.0, 2.0  # hook tab over the roof edge
 FORK_T = 2.0  # 2 mm: an M2 countersink (1.3 mm deep) leaves 0.7 mm of Ti under the cone
 FORK_T_THIN = 1.5  # the gate's last mass trade: button heads (a countersink would leave 0.2 mm of Ti)
 FORK_MAT = "titanium"
-HUB_BORE_R = 0.0  # 3 mm bore reamed after cutting: not in the laser outline, hub drawn solid
+HUB_BORE_R = spinner.SHAFT_R  # cut undersize, then reamed to the 3 mm shaft
 FORK_ROOT = 26.0  # fork tine length along the side wall (bolt spread 18 mm keeps the tip lever/spacing under the
 # cantilever limit)
 WEDGELET_T = 3.0  # printed TPU wedgelet plate (Revron RV17/18): thick enough to stay a ramp under load
@@ -250,6 +252,12 @@ class Drisk:
         plan.cut("bottom", sh.boxr(lx - 1.5, lx + 1.5, f.y1 - 3.0, f.y1 + 0.5, -5.0, 0.5),
                  intent=I("wiring", "phase leads leave through the front wall beside the right upright, away from the disc "
                           "and out of the bell's swept circle", "3 x 3 mm hole for 3 x 24 AWG", threats=["vspin_front", "debris"]))
+        if not plan.is_tub:  # shin guard for the leads on their way to the stator, beside the right upright
+            xa, xb = xs["motor"][0] + 0.3, xs["motor"][0] + LEAD_GUARD
+            plan.add("bottom", sh.U(sh.boxr(xa, xa + TONGUE_W, f.y1 - 1.0, yw + 5.0, f.zb, f.zb + 1.4),
+                                    sh.boxr(xa, xb, yw + 3.6, yw + 5.0, f.zb, zw - 9.1)),
+                     intent=I("protection", "tongue and shin guard: nothing from the front or below reaches the phase leads",
+                              f"1.4 mm walls, {LEAD_GUARD:g} mm wide beside the bell, {TONGUE_W:g} mm under it", threats=["vspin_front", "debris"]))
         # baffle behind the hole: the leads turn round it, a debris shard or a ray from the front does not (the battery
         # sat in the hole's line of sight)
         if not on_axle(plan):  # (4WD: the front axle housing already blocks the line; a baffle there blocks the leads)
@@ -523,9 +531,10 @@ def add_forks(plan, yw):
                          sh.cyl_axis(3.0, xw, xw + 8.0, "x", yy, z),
                          intent=I("load_path", f"boss behind the side wall: the {kind[:-1]} tip load levers about the "
                                   "front screw and this boss takes it into 8 mm of solid", "boss r 3, 8 mm deep", threats=["vspin_front", "under_front"]))
-                bore = (xw - sgn * 4.8, xw + sgn * 0.2)  # room for the M2x6 countersunk tip past the insert
+                long = 8 if kind == "wedgelets" else 6  # the 3 mm TPU plate leaves an M2x6 only 2.8 mm of thread
+                bore = (xw - sgn * (long - t + 0.8), xw + sgn * 0.2)  # room for the countersunk screw's tip past the insert
                 plan.late_cut("bottom", sh.cyl_axis(1.6, min(bore), max(bore), "x", yy, z),
-                              intent=I("assembly", "melt bore for the M2 insert, and room for the screw tip", "3.2 mm, 4.8 deep", threats=["flip_landing"]))
+                              intent=I("assembly", "melt bore for the M2 insert, and room for the screw tip", f"3.2 mm, {long - t + 0.8:g} deep", threats=["flip_landing"]))
                 plan.part(id=f"insert_f{side}{k}", kind="insert", catalog="heatset_m2", at=[xw - sgn * 1.7, yy, z],
                           rot=[0.0, 90.0, 0.0], retained="press_fit",
                           intent=I("service", f"brass thread: {kind} are consumables, swapped between fights", "M2 heat-set", threats=["vspin_front", "under_front"]))
@@ -535,12 +544,12 @@ def add_forks(plan, yw):
                 csk = not (thin and kind == "forks")
                 if csk:
                     cuts.append(sh.csk_cut((xw + sgn * t, yy, z), (-sgn, 0, 0), 2.0))  # flush head: no bite (CF-VS01)
-                plan.screw(id=f"bolt_f{side}{k}", designation="M2x6" if csk else "M2x5", at=[xw + sgn * t, yy, z],
+                plan.screw(id=f"bolt_f{side}{k}", designation=f"M2x{long}" if csk else "M2x5", at=[xw + sgn * t, yy, z],
                            dir=[-sgn, 0.0, 0.0], through=[pid], threads_into=f"insert_f{side}{k}",
                            head="countersunk" if csk else "button",
                            intent=I("assembly", f"the {kind[:-1]} goes on from the side: its screws are driven inward; "
                                     f"spread {FORK_ROOT - 8:.0f} mm apart against the lever of the tip",
-                                    f"M2x6 countersunk flush in the {t:g} mm plate (CF-VS01: no head to hook) + 3.8 mm thread", threats=["vspin_front", "vspin_side"]))
+                                    f"M2x{long} countersunk flush in the {t:g} mm plate (CF-VS01: no head to hook) + {min(long - t - 0.2, 4):g} mm thread", threats=["vspin_front", "vspin_side"]))
         shape = sh.S(sh.U(*items), *cuts)
         from .. import threats as _th
         y_r, z_r = prof[0]

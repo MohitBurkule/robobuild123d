@@ -167,8 +167,8 @@ def test_cli_tier_inner_report(tmp_path, capsys, nocache):
     rc = cli.main(["verify", str(p), "--tier", "inner", "--fast", "--json", str(out_json)])
     out = capsys.readouterr().out
     d = json.loads(out_json.read_text())
-    assert rc == (0 if d["ok"] else 2)
-    assert d["tier"] == "inner" and d["gate"] == "design" and d["design"]["ok"] == d["ok"]
+    assert rc == (2 if d["ok"] is False else 3) and not d["complete"]  # the inner tier never says "pass"
+    assert d["tier"] == "inner" and d["gate"] == "design" and d["design"]["ok"] == (d["ok"] is None)
     assert set(d["groups"]) - {"interference", "wiring", "assembly"} == {g.name for g in registry.REGISTRY if g.tier == "inner"}
     assert all(g["time_s"] is not None and g["tier"] and g["kind"] for g in d["groups"].values())
     assert {"group", "kind", "tier", "reason"} == set(d["not_run"][0])
@@ -179,10 +179,10 @@ def test_cli_tier_inner_report(tmp_path, capsys, nocache):
 def test_cli_default_gate_vs_combined(tmp_path, capsys, parity_blocker):
     p = tmp_path / "spec.json"
     p.write_text(json.dumps(_spec("tier_cli_gate")))
-    assert cli.main(["verify", str(p), "--fast", "--only", "mass,ref_map"]) == 0  # the parity blocker does not gate
+    assert cli.main(["verify", str(p), "--fast", "--only", "mass,ref_map"]) == 3  # the parity blocker does not gate, but two groups are no verdict
     out = capsys.readouterr().out
     assert "[parity blocker] reference.unmapped_part" in out and "[BLOCKER]" not in out
-    assert "0 blockers," in out and "ok=True" in out and "1 parity blockers" in out and "[not gating]" in out
+    assert "0 blockers," in out and "ok=PARTIAL" in out and "1 parity blockers" in out and "[not gating]" in out
     assert cli.main(["verify", str(p), "--fast", "--only", "mass,ref_map", "--combined"]) == 2  # the old exit code
     out = capsys.readouterr().out
     assert "[BLOCKER] reference.unmapped_part" in out and "1 blockers," in out and "ok=False" in out  # what ci_gate.py counts

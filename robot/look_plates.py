@@ -141,12 +141,12 @@ def _rot_for(axis):
     return [[0, 90, 0], [90, 0, 0], [0, 0, 0]][axis]
 
 
-def route_points(spec_name):
+def route_points(spec_name, base_dir=None):
     """(N, 4) points (x, y, z, wire radius) along the wires the router last found for this robot (the proxy
     baseline), every 0.5 mm, or an empty array. Bosses must stay off them or the wiring stops routing."""
     from .proxy import baseline_path
     try:
-        d = json.loads(baseline_path(spec_name).read_text())
+        d = json.loads(baseline_path(spec_name, base_dir).read_text())
     except (OSError, ValueError):
         return np.zeros((0, 4))
     out = []
@@ -359,7 +359,7 @@ def _split(spec_path, part_id, face="+z", thick=1.5, new_id=None, material=None,
     old = part["shape"]
     cands = []
     if screws:
-        cands = screw_spots(body, others, f, axis, sign, thick, 3 * screws, routes=route_points(s.name),
+        cands = screw_spots(body, others, f, axis, sign, thick, 3 * screws, routes=route_points(s.name, s.base_dir),
                             sweeps=sweeps_of(raw, w))
     plate_shape = {"type": "intersect", "items": [old, box]}
     cut_shape = {"type": "subtract", "base": old, "cut": [box]}

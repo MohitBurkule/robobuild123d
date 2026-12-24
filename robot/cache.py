@@ -225,6 +225,7 @@ def code_hash() -> str:
     """Hash of every python source the verdicts depend on (the whole robot package incl. robot/cad and check
     subpackages, catalog data, rules) + library versions. Content only: the install path never enters the key."""
     files = [f for f in HERE.rglob("*.py") if "tests" not in f.relative_to(HERE).parts]
+    files += [f for f in HERE.rglob("*.json") if not {"tests", "templates", "evals"} & set(f.relative_to(HERE).parts)]  # profiles, modes, wiring and generator data
     files += list((HERE / "catalog_data").rglob("*")) if (HERE / "catalog_data").exists() else []
     files += list((HERE / "rules").rglob("*")) if (HERE / "rules").exists() else []
     files = sorted({f for f in files if f.is_file() and "__pycache__" not in f.parts})
@@ -233,6 +234,7 @@ def code_hash() -> str:
 
 # ---------------------------------------------------------------------------- model-file dependency closure
 
+ROBOTS = HERE.parent / "robots"
 _DATA_EXT = (".json", ".csv", ".yaml", ".yml", ".txt", ".stl", ".step", ".stp", ".dxf", ".svg")
 
 
@@ -247,7 +249,7 @@ def _resolve_module(name: str, roots) -> list[Path]:
 
 
 def _imports(f: Path) -> tuple[list[str], list[str]]:
-    """(module names imported anywhere in f, incl. inside functions; string literals naming data files)."""
+    """(module names imported anywhere in f, incl. inside functions; string literals naming data files or robot folders)."""
     import ast
 
     try:
@@ -271,7 +273,7 @@ def _imports(f: Path) -> tuple[list[str], list[str]]:
                 mods.append(node.module)
                 mods += [f"{node.module}.{a.name}" for a in node.names]  # `from pkg import submodule`
         elif isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value) < 200 \
-                and node.value.lower().endswith(_DATA_EXT):
+                and (node.value.lower().endswith(_DATA_EXT) or (ROBOTS / node.value / "spec.json").is_file()):
             data.append(node.value)
     return mods, data
 
@@ -309,6 +311,11 @@ def model_closure(f, roots=()) -> list[tuple[str, Path]]:
             p = (cur.parent / s)
             if p.is_file():
                 todo.append((p.resolve(), _label(p.resolve(), f.parent)))
+            elif ROBOTS / s != f.parent and (ROBOTS / s / "spec.json").is_file():
+                # another robot's folder: its model code is loaded by path (a second build of the same robot does this)
+                for q in sorted((ROBOTS / s).rglob("*.py")):
+                    if q.name != "make_spec.py" and not {"__pycache__", "tests"} & set(q.parts):
+                        todo.append((q.resolve(), _label(q.resolve(), f.parent)))
     # Imports the AST walk cannot see (importlib.import_module(f"pkg.{part}"), getattr dispatch, exec) still read
     # files next to the model: hash every .py under the model's folder too, so editing tub.py always rebuilds a part
     # built through a dispatcher (stale-cache trap seen on Scythe, 2026-11-16).

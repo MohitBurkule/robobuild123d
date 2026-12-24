@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/delta_v/spec.json",
- "rendered_at": 1798064560.0768368,
+ "spec": "/home/user/wt/delta_v/robots/delta_v/spec.json",
+ "rendered_at": 1798108668.227864,
  "bodies": [
   "tub",
   "lid",

@@ -10,9 +10,8 @@ WHEEL_R = 13.3             # [photo]
 WHEEL_W = 10.0             # [photo]
 AXLE_Y = 15.75             # [photo] half wheelbase: the tyres nearly touch
 TREAD = 2.0                # [photo] pale tyre ring
-RIM = 1.2                  # printed hub rim, web and boss: a deep dish seen from outside
-WEB = 1.8
-BOSS_R = 3.2
+RIM = 1.2                  # printed hub rim round the dish
+DISH = 4.9                 # [photo] depth of the hub floor: in aws68 the shaft end sits 4.8 to 5.0 mm behind the outer face on both near wheels
 FLOOR = -WHEEL_R
 
 # ---- walls and clearances
