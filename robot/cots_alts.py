@@ -81,6 +81,11 @@ WEAPON_MOTORS = {
              "mass": "BBB page: ~23 g including wires (150 mm)", "shaft": "BBB page: 3x2mm output shaft / 2mm internal",
              "cad_ref": "research/cots/weapon_motor/bbb_be1806/cad_ref (STEP bbox 23.10 x 22.15 x 23.10, surfaces only)"},
         derived="bell_len 15 / base 19 x 3.5 split of the 18.5 body follows the existing be1806_bbb envelope"),
+    "dys_be1806_2300kv": dict(_like="bbb_be1806_2300kv", mass_g=18.0, cells="2-3S", max_current_a=7.6,
+                              name="DYS BE1806 2300 kV outrunner (23 mm bell, 4x M2 base on 12/16 mm, 4x M2 top on 9 mm)",
+                              src={"page": "https://www.getfpv.com/discontinued/dys-1806-13-2300kv-brushless-motor.html",
+                                   "spec": "DYS listings (getfpv, oscarliang.com/dys-be1806-motor-mini-quadcopter, rcdrone.top): 18 g, dia 23, M2 on 12/16 mm, "
+                                           "2 mm shaft, 2-3S, 7.6 A max; same frame as the BBB BE1806, whose drawing gives the rest"}),
     "brotherhobby_tc1404_3800kv": dict(
         name="BrotherHobby TC 1404 3800 kV outrunner (18.2 x 16, 4x M2 on 9 mm base, 4x M2 on 5 mm bell, 1.5 mm shaft)",
         bell_d=18.2, body_len=12.0, bell_len=10.0, base_d=12.0, base_h=2.0, shaft_d=1.5, overall=16.0, rear_stub=0.0,
