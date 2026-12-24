@@ -15,10 +15,12 @@ import math
 
 import numpy as np
 
+from .. import xform
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "tension"
 ANCHOR_TOL_MM = 1.0
+WORLD_AXIS_COS = 0.999
 STRETCH = (0.05, 0.15)
 TOOTHED = {"gt2", "gt3", "htd", "t2.5", "t5", "mxl", "xl", "toothed", "timing"}
 TOOTHED_SLACK = 0.02  # an adjustable tensioner takes up about 2 % of the loop
@@ -45,9 +47,31 @@ def _surface_hits(w, pt, skip_wires=True):
 
 
 def pulley_radius(body, axis=None) -> float:
-    """Radius of a pulley about its axis: half the mean of the two largest world extents (the axis is the thinnest)."""
-    ext = sorted((float(v) for v in body.aabb[1] - body.aabb[0]), reverse=True)
-    return 0.25 * (ext[0] + ext[1])
+    """Radius of a pulley about `axis`: a quarter of its two world extents across the axis added up. A long drum core is a
+    pulley too, so the axis is only taken as the thinnest extent when it is not given or not along a world axis."""
+    ext = np.asarray(body.aabb[1] - body.aabb[0], float)
+    along = int(np.argmin(ext))
+    if axis is not None and np.abs(axis).max() > WORLD_AXIS_COS:
+        along = int(np.argmax(np.abs(axis)))
+    return 0.25 * float(np.delete(ext, along).sum())
+
+
+def joint_axis(w, part):
+    """World direction of a part's own joint axis (given in its parent's frame), or None."""
+    if part.joint is None or part.joint.axis is None:
+        return None
+    a = np.asarray(part.joint.axis, float)
+    parent = w.body(part.parent) if part.parent else None
+    a = a if parent is None else xform.apply_dir(parent.M, a)
+    return a / np.linalg.norm(a)
+
+
+def pulley_centres(a, b, axis=None) -> float:
+    """Distance between two pulley axes: the centres' distance, without the part along the shared axis when it is known."""
+    d = a.center - b.center
+    if axis is not None:
+        d = d - (d @ axis) * axis
+    return float(np.linalg.norm(d))
 
 
 def loop_length(c, r1, r2) -> float:
@@ -106,8 +130,9 @@ def _belt(ctx, p, out):
         out.append(fail("tension.belt_pulleys", G, BLOCKER, "Belt pulley not found",
                         f"`{p.id}` names pulley(s) {', '.join(missing)} that are not parts.").on(p.id, *missing))
         return False
-    c = float(np.linalg.norm(bodies[0].center - bodies[1].center))
-    r1, r2 = pulley_radius(bodies[0]), pulley_radius(bodies[1])
+    axis = next((a for a in (joint_axis(w, r.spec.part(x)) for x in pulleys) if a is not None), None)
+    c = pulley_centres(*bodies, axis)
+    r1, r2 = (pulley_radius(bb, axis) for bb in bodies)
     need = loop_length(c, r1, r2)
     ctx.metrics[f"belt_loop_mm.{p.id}"] = need
     ctx.metrics[f"belt_centres_mm.{p.id}"] = c
