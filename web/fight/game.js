@@ -7,6 +7,7 @@ const DOCS = {};
 for (const m of await (await fetch('./robots/meta.json')).json()) DOCS[m.id] = m;
 function mergeWeapons(d) {  // sim has one weapon joint: fuse coaxial weapon groups into one rigid weapon
   const ws = d.groups.filter(x => x.kind === 'weapon'); if (ws.length < 2) return d;
+  if (ws.some(w => w.pivot.some((v, i) => Math.abs(v - ws[0].pivot[i]) > 1e-3))) return d;  // separate spinners (e.g. RBMK) keep their own joints
   const m = ws.reduce((a, w) => a + w.mass, 0), com = [0, 1, 2].map(i => ws.reduce((a, w) => a + w.mass * w.com[i], 0) / m), I = [0, 0, 0, 0, 0, 0];
   for (const w of ws) { const r = [0, 1, 2].map(i => w.com[i] - com[i]), r2 = r[0] ** 2 + r[1] ** 2 + r[2] ** 2;
     [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].forEach(([a, b], k) => { I[k] += w.inertia[k] + w.mass * ((a === b ? r2 : 0) - r[a] * r[b]); }); }
