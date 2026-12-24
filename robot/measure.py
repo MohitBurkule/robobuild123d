@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import manifold3d as mf
 import numpy as np
 import trimesh
 
@@ -42,12 +43,39 @@ def overlap(a, b, shift=None, cap=None) -> Overlap | None:
                       lambda: _overlap(a, b, shift, abox, cap))
 
 
+CLIP_CELL = 12.0      # mm: clip boxes are snapped to this grid, so the small steps of a slide share one clipped solid
+CLIP_MARGIN = 0.537   # mm: the cut faces of a clip stay at least this far from the other body (odd, to miss model faces)
+CLIP_MIN_VERTS = 1500  # smaller solids are cheap enough as they are
+
+
+def _near(body, lo, hi):
+    """The solid of `body` cut down to a box round lo..hi. An overlap with anything inside lo..hi is the same solid, and
+    a boolean with a screw no longer costs a pass over the whole chassis."""
+    man = body.manifold
+    if man.num_vert() < CLIP_MIN_VERTS:
+        return man
+    lo = np.floor((lo - CLIP_MARGIN) / CLIP_CELL) * CLIP_CELL - CLIP_MARGIN
+    hi = np.ceil((hi + CLIP_MARGIN) / CLIP_CELL) * CLIP_CELL + CLIP_MARGIN
+    size = body.aabb[1] - body.aabb[0]
+    if np.prod(np.minimum(hi, body.aabb[1]) - np.maximum(lo, body.aabb[0])) > 0.5 * np.prod(size):
+        return man
+    held = getattr(body, "_clips", None)
+    if held is None or held[0] is not man:   # the body was moved or rebuilt
+        held = body._clips = (man, {})
+    key = (tuple(lo), tuple(hi))
+    if key not in held[1]:
+        box = mf.Manifold.cube(tuple(float(x) for x in hi - lo)).translate(tuple(float(x) for x in lo))
+        held[1][key] = man ^ box
+    return held[1][key]
+
+
 def _overlap(a, b, shift, abox, cap):
-    ma = a.manifold.translate(tuple(float(x) for x in shift)) if np.any(shift) else a.manifold
-    inter = ma ^ b.manifold
-    vol = float(inter.volume())
     lo = np.maximum(abox[0], b.aabb[0])
     hi = np.minimum(abox[1], b.aabb[1])
+    ma = _near(a, lo - shift, hi - shift)
+    ma = ma.translate(tuple(float(x) for x in shift)) if np.any(shift) else ma
+    inter = ma ^ _near(b, lo, hi)
+    vol = float(inter.volume())
     if vol < 1e-7:
         return Overlap(0.0, (lo + hi) / 2, max(vol, 0.0))
     depth, where = geom.inscribed_depth(inter, cap)

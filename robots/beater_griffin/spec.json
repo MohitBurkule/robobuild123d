@@ -1,0 +1,2175 @@
+{
+ "name": "beater griffin",
+ "profile": "aws2025",
+ "robot_type": "drum",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "can_run_inverted": false,
+ "proven_design": {
+  "robot": "Beater Griffin (AWS 67, AWS 70)",
+  "source": "AWS wiki photos, reference/"
+ },
+ "reference_copy": {
+  "robot": "Beater Griffin",
+  "source": "AWS wiki photos aws67 and aws70"
+ },
+ "reference": [
+  {
+   "image": "reference/beater_griffin.aws67.webp",
+   "mask": "reference/beater_griffin.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2,
+  "indicator": "status LED of the Malenki Nano receiver, seen through the translucent lid"
+ },
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "spinner",
+  "drive": {
+   "max_rad_s": 105,
+   "torque_Nm": 0.03
+  },
+  "weapon": {
+   "rpm": 14000,
+   "torque_Nm": 0.03,
+   "spin": 1
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 50,
+    "reach_mm": 55
+   }
+  ],
+  "battery": {
+   "cells": 2,
+   "mAh": 300,
+   "r_int_ohm": 0.06
+  }
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "pit lock bar pushed through the beater's window across both cheeks' lower edges; pulled before the fight"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150
+  }
+ ],
+ "parts": [
+  {
+   "id": "body",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#ece6ee",
+   "label": "white tub: floor and walls, open slots for the gearmotors",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "body"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "cheek_r",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#ece6ee",
+   "label": "white weapon cheek, printed flat; its tongue runs through the front wall and bolts inside the tub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "cheek_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+x",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "cheek_l",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#ece6ee",
+   "label": "white weapon cheek, printed flat; its tongue runs through the front wall and bolts inside the tub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "cheek_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "-x",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f4f4ee",
+   "label": "white lid with a sloped tail over the back, four socket screws, hole for the red power link, two shutter tabs over the motor slots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "-z",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "pod_r",
+   "kind": "armor",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f58220",
+   "label": "orange wheel guard and cheek armour, hollow from below, skid leg at the nose",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "pod_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+y"
+  },
+  {
+   "id": "pod_l",
+   "kind": "armor",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f58220",
+   "label": "orange wheel guard and cheek armour, hollow from below, skid leg at the nose",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "pod_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+y"
+  },
+  {
+   "id": "beater",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "cnc",
+   "color": "#a9b0b2",
+   "label": "two-bar beater milled from one steel block: two striking bars, two cross webs, one window",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "beater"
+    }
+   },
+   "at": [
+    0.0,
+    32.0,
+    21.2
+   ],
+   "rot": [
+    35.0,
+    0,
+    0
+   ],
+   "rotates_with": "beater",
+   "weapon": {
+    "kind": "drum",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "wmotor_stator",
+    "supported_both_ends": true
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     32.0,
+     21.2
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "axle",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "color": "#a9b0b2",
+   "label": "turned stub axle: 4 mm journal, end screwed and locked into the beater's web",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "axle"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "beater",
+   "parent": "beater"
+  },
+  {
+   "id": "spacer",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#1c1d20",
+   "label": "black collar between the beater and the bearing's inner race",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "spacer"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "beater",
+   "parent": "beater",
+   "volume_mm3": 16.9
+  },
+  {
+   "id": "bearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "cots",
+   "color": "#a9b0b2",
+   "label": "MR84 ball bearing pressed in the left cheek",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "bearing"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "stock": "MR84 4 x 8 x 3",
+   "designation": "MR84"
+  },
+  {
+   "id": "wmotor_stator",
+   "kind": "weapon_motor",
+   "catalog": "bbb_be1806_2300kv__fixed",
+   "at": [
+    16.3,
+    32.0,
+    21.2
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "color": "#b0309c",
+   "exposed": true,
+   "exposed_reason": "replica: the real Beater Griffin's weapon motor sits open between the cheeks (reference/beater_griffin.aws67.webp)"
+  },
+  {
+   "id": "wmotor_bell",
+   "kind": "other",
+   "catalog": "bbb_be1806_2300kv__bell",
+   "at": [
+    16.3,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    45.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "beater",
+   "color": "#b0309c",
+   "role": "rotor",
+   "exposed": true,
+   "exposed_reason": "replica: the real Beater Griffin's weapon motor sits open between the cheeks (reference/beater_griffin.aws67.webp)",
+   "parent": "beater"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    18.4,
+    -15.6,
+    20.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f58220",
+   "label": "printed wheel hub, D-bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_r",
+   "print_orientation": "+x",
+   "role": "hub",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -15.6,
+     20.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "label": "ribbed soft tyre stretched over the hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_r",
+   "print_orientation": "+x",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -18.4,
+    -15.6,
+    20.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f58220",
+   "label": "printed wheel hub, D-bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "hub_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_l",
+   "print_orientation": "+x",
+   "role": "hub",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -15.6,
+     20.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#1c1d20",
+   "label": "ribbed soft tyre stretched over the hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_l",
+   "print_orientation": "+x",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "tattu_2s_300_75c_hv",
+   "at": [
+    0.0,
+    -39.0,
+    11.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "strap",
+   "retained_reason": "hook-and-loop strap round the pack through the floor ribs [expires 2027-12-23]"
+  },
+  {
+   "id": "rx",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    -4.0,
+    -14.8,
+    6.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "adhesive",
+   "retained_reason": "bonded flat to the floor with neutral-cure silicone [expires 2027-12-23]"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    13.6,
+    1.8,
+    7.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "adhesive",
+   "retained_reason": "bonded flat to the floor with neutral-cure silicone [expires 2027-12-23]"
+  },
+  {
+   "id": "link",
+   "kind": "switch",
+   "catalog": "link_jst_rcy",
+   "at": [
+    22.0,
+    0.6,
+    32.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    0,
+    0,
+    1
+   ],
+   "retained": "press_fit",
+   "label": "ON / OFF removable power link in the lid, pull the red plug to switch off"
+  },
+  {
+   "id": "ins_lid_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    27.6,
+    -37.1,
+    29.8
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cheek_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    27.2,
+    -2.4,
+    9.0
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cheek_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    27.2,
+    -2.4,
+    24.6
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cheek_r2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    27.2,
+    5.6,
+    13.0
+   ],
+   "rot": [
+    0.0,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -27.6,
+    -37.1,
+    29.8
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cheek_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -27.2,
+    -2.4,
+    9.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cheek_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -27.2,
+    -2.4,
+    24.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cheek_l2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -27.2,
+    5.6,
+    13.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_lid_r0",
+   "designation": "M2x8",
+   "at": [
+    27.6,
+    4.6,
+    33.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "cheek_r",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "tool": "hex1.5",
+   "removable": true
+  },
+  {
+   "id": "s_lid_r1",
+   "designation": "M2x6",
+   "at": [
+    27.6,
+    -37.1,
+    33.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r1",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.5",
+   "removable": true
+  },
+  {
+   "id": "s_pod_r0",
+   "designation": "M2x12",
+   "at": [
+    25.6,
+    12.6,
+    9.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_r"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "beater"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_pod_r1",
+   "designation": "M2x12",
+   "at": [
+    25.6,
+    12.6,
+    28.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_r"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "beater"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_pod_r2",
+   "designation": "M2x8",
+   "at": [
+    29.7,
+    -44.4,
+    12.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "pod_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "lid",
+    "battery"
+   ]
+  },
+  {
+   "id": "s_cheek_r0",
+   "designation": "M2x6",
+   "at": [
+    31.0,
+    -2.4,
+    9.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_cheek_r0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r",
+    "wheel_r",
+    "hub_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_cheek_r1",
+   "designation": "M2x6",
+   "at": [
+    31.0,
+    -2.4,
+    24.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_cheek_r1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r",
+    "wheel_r",
+    "hub_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_cheek_r2",
+   "designation": "M2x6",
+   "at": [
+    31.0,
+    5.6,
+    13.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_cheek_r2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r",
+    "wheel_r",
+    "hub_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_drive_ra",
+   "designation": "M1.6x3",
+   "at": [
+    31.0,
+    -11.1,
+    20.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "drive_r",
+   "head": "countersunk",
+   "hole": {
+    "d": 1.6,
+    "length": 3.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.35,
+    "tap_d": 1.25,
+    "thread_depth": 2.15
+   },
+   "tool": "hex0.9",
+   "removable": true,
+   "access_before": [
+    "pod_r",
+    "wheel_r",
+    "hub_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_drive_rb",
+   "designation": "M1.6x3",
+   "at": [
+    31.0,
+    -20.1,
+    20.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "drive_r",
+   "head": "countersunk",
+   "hole": {
+    "d": 1.6,
+    "length": 3.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.35,
+    "tap_d": 1.25,
+    "thread_depth": 2.15
+   },
+   "tool": "hex0.9",
+   "removable": true,
+   "access_before": [
+    "pod_r",
+    "wheel_r",
+    "hub_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_lid_l0",
+   "designation": "M2x8",
+   "at": [
+    -27.6,
+    4.6,
+    33.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "cheek_l",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "tool": "hex1.5",
+   "removable": true
+  },
+  {
+   "id": "s_lid_l1",
+   "designation": "M2x6",
+   "at": [
+    -27.6,
+    -37.1,
+    33.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l1",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.5",
+   "removable": true
+  },
+  {
+   "id": "s_pod_l0",
+   "designation": "M2x12",
+   "at": [
+    -25.6,
+    12.6,
+    9.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_l"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "beater"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_pod_l1",
+   "designation": "M2x12",
+   "at": [
+    -25.6,
+    12.6,
+    28.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_l"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "beater"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_pod_l2",
+   "designation": "M2x8",
+   "at": [
+    -29.7,
+    -44.4,
+    12.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "pod_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "lid",
+    "battery"
+   ]
+  },
+  {
+   "id": "s_cheek_l0",
+   "designation": "M2x6",
+   "at": [
+    -31.0,
+    -2.4,
+    9.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_cheek_l0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_l",
+    "wheel_l",
+    "hub_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_cheek_l1",
+   "designation": "M2x6",
+   "at": [
+    -31.0,
+    -2.4,
+    24.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_cheek_l1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_l",
+    "wheel_l",
+    "hub_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_cheek_l2",
+   "designation": "M2x6",
+   "at": [
+    -31.0,
+    5.6,
+    13.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_cheek_l2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_l",
+    "wheel_l",
+    "hub_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_drive_la",
+   "designation": "M1.6x3",
+   "at": [
+    -31.0,
+    -11.1,
+    20.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "drive_l",
+   "head": "countersunk",
+   "hole": {
+    "d": 1.6,
+    "length": 3.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.35,
+    "tap_d": 1.25,
+    "thread_depth": 2.15
+   },
+   "tool": "hex0.9",
+   "removable": true,
+   "access_before": [
+    "pod_l",
+    "wheel_l",
+    "hub_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_drive_lb",
+   "designation": "M1.6x3",
+   "at": [
+    -31.0,
+    -20.1,
+    20.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "drive_l",
+   "head": "countersunk",
+   "hole": {
+    "d": 1.6,
+    "length": 3.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.35,
+    "tap_d": 1.25,
+    "thread_depth": 2.15
+   },
+   "tool": "hex0.9",
+   "removable": true,
+   "access_before": [
+    "pod_l",
+    "wheel_l",
+    "hub_l"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_12a",
+   "designation": "M2x8",
+   "at": [
+    31.0,
+    38.0,
+    21.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 5.45,
+    "tap_d": 1.6,
+    "thread_depth": 3.05
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_12b",
+   "designation": "M2x8",
+   "at": [
+    31.0,
+    26.0,
+    21.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 5.45,
+    "tap_d": 1.6,
+    "thread_depth": 3.05
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_16a",
+   "designation": "M2x8",
+   "at": [
+    31.0,
+    32.0,
+    29.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 5.45,
+    "tap_d": 1.6,
+    "thread_depth": 3.05
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_16b",
+   "designation": "M2x8",
+   "at": [
+    31.0,
+    32.0,
+    13.2
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cheek_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 5.45,
+    "tap_d": 1.6,
+    "thread_depth": 3.05
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "pod_r"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_bell_a",
+   "designation": "M2x5",
+   "at": [
+    3.9,
+    29.4189,
+    24.8862
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "beater"
+   ],
+   "threads_into": "wmotor_bell",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.15,
+    "tap_d": 1.6,
+    "thread_depth": 2.35
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "the web is clamped flat on the bell's end face along the screws; the bars only pass beside the bell with 1.5 mm of air"
+  },
+  {
+   "id": "s_bell_b",
+   "designation": "M2x5",
+   "at": [
+    3.9,
+    34.5811,
+    17.5138
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "beater"
+   ],
+   "threads_into": "wmotor_bell",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.15,
+    "tap_d": 1.6,
+    "thread_depth": 2.35
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "the web is clamped flat on the bell's end face along the screws; the bars only pass beside the bell with 1.5 mm of air"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_link",
+   "from": "battery.jst_ph",
+   "to": "link.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_link_rx",
+   "from": "link.out",
+   "to": "rx.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_link_wesc",
+   "from": "link.out",
+   "to": "wesc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sig",
+   "from": "rx.wpn",
+   "to": "wesc.rx",
+   "awg": 30,
+   "kind": "signal",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx.m1",
+   "to": "drive_r.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx.m2",
+   "to": "drive_l.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_phase",
+   "from": "wesc.motor",
+   "to": "wmotor_stator.phases",
+   "awg": 24,
+   "kind": "motor",
+   "slack_mm": 10,
+   "count": 3,
+   "rotor_ok": "the motor's own leads leave its base behind the bell skirt, as sold, and turn at once into the slot through the cheek [expires 2027-12-23]",
+   "via": [
+    [
+     23.6,
+     3.2,
+     21.2
+    ],
+    [
+     28.05,
+     3.2,
+     21.2
+    ],
+    [
+     28.05,
+     20.1,
+     21.2
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "cheek_r",
+   "b": "body",
+   "method": "interlock",
+   "reason": "tongue slides through a slot in the front wall and lies flat on the tub's side wall, three screws clamp it"
+  },
+  {
+   "a": "cheek_l",
+   "b": "body",
+   "method": "interlock",
+   "reason": "tongue slides through a slot in the front wall and lies flat on the tub's side wall, three screws clamp it"
+  },
+  {
+   "a": "beater",
+   "b": "wmotor_bell",
+   "method": "screw",
+   "reason": "two M2 screws clamp the near web flat on the bell's end face"
+  },
+  {
+   "a": "axle",
+   "b": "beater",
+   "method": "press_fit",
+   "reason": "stub's end is threaded into the web and locked with Loctite 638",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "axle",
+   "b": "spacer",
+   "method": "press_fit",
+   "reason": "collar clamped between the web and the bearing's inner race by the stub",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "axle",
+   "b": "bearing",
+   "method": "shaft",
+   "reason": "4 mm journal in the inner race, held by the stub's head outside and the collar inside"
+  },
+  {
+   "a": "bearing",
+   "b": "cheek_l",
+   "method": "press_fit",
+   "reason": "outer race pressed into the left cheek from the weapon side against a lip; the collar on the stub keeps it in",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "tyre printed 1 mm undersize and stretched over the rim, bonded with contact adhesive",
+   "interference_mm": 0.3
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "tyre printed 1 mm undersize and stretched over the rim, bonded with contact adhesive",
+   "interference_mm": 0.3
+  },
+  {
+   "a": "battery",
+   "b": "body",
+   "method": "velcro",
+   "reason": "hook-and-loop patch under the pack, printed ribs on all sides take the side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx",
+   "b": "body",
+   "method": "tape",
+   "reason": "foam pad on the floor between printed ribs; the board weighs 2.3 g",
+   "mechanical_key": true
+  },
+  {
+   "a": "wesc",
+   "b": "body",
+   "method": "tape",
+   "reason": "foam pad on the floor between printed ribs; the board weighs 3 g",
+   "mechanical_key": true
+  },
+  {
+   "a": "link",
+   "b": "lid",
+   "method": "press_fit",
+   "reason": "socket half pushed into the lid's hole and sealed with hot glue; only the plug half pulls out",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_lid_r1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_cheek_r0",
+   "b": "cheek_r",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_cheek_r1",
+   "b": "cheek_r",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_cheek_r2",
+   "b": "cheek_r",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid_l1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_cheek_l0",
+   "b": "cheek_l",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_cheek_l1",
+   "b": "cheek_l",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_cheek_l2",
+   "b": "cheek_l",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "drive_r",
+   "b": "hub_r",
+   "max_depth_mm": 0.6,
+   "reason": "the catalogue draws the motor's D-shaft fixed; it turns with the hub [expires 2027-12-23]"
+  },
+  {
+   "a": "drive_l",
+   "b": "hub_l",
+   "max_depth_mm": 0.6,
+   "reason": "the catalogue draws the motor's D-shaft fixed; it turns with the hub [expires 2027-12-23]"
+  }
+ ]
+}

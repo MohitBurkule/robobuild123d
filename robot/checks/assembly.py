@@ -70,46 +70,57 @@ def measure_len(f):
     return float(m.group(1)) if m else 0.0
 
 
+def _resume(ctx, members, d, base, offs, present):
+    """The record of this same slide from earlier in the teardown ({"k": step it got to, "last": {body: last t its box
+    was met}}), or a fresh one. Bodies are only ever taken away during a teardown, so the steps that were clear still
+    are, and the slide goes on from the step where it was stopped. A body that is back makes the record void."""
+    memo = getattr(ctx, "asm_memo", None)
+    here = np.asarray(present, bool)
+    if memo is None:
+        return {"k": 0, "last": {}, "present": here}
+    key = (tuple(members), d.tobytes(), base.tobytes(), tuple(np.asarray(offs.get(m, np.zeros(3)), float).tobytes() for m in members))
+    rec = memo.get(key)
+    if rec is None or (here & ~rec["present"]).any():
+        rec = memo[key] = {"k": 0, "last": {}}
+    rec["present"] = here
+    return rec
+
+
 def slide(ctx, members, present, d, base=None):
     """Slide `members` along `d` (starting from offset `base`): ('ok', travel) when clear of every present body,
     ('hit', j, t, at) for the first body hit."""
     w, r = ctx.world, ctx.r
+    d = np.asarray(d, float)
     base = np.zeros(3) if base is None else np.asarray(base, float)
     offs = getattr(ctx, "asm_offsets", None) or {}
     others = [j for j, o in enumerate(w.bodies) if present[j] and j not in members and not o.is_wire]
-    if others:
-        others_max = max(float((_corners(w.bodies[j].aabb) @ d).max()) for j in others)
-    else:
-        others_max = -math.inf
-    mine_min = min(float((_corners(w.bodies[m].aabb + base + offs.get(m, 0.0)) @ d).min()) for m in members)
-    last = 0.0
-    for k in range(int(MAX_TRAVEL / STEP) + 1):
+    boxes = np.array([w.bodies[j].aabb for j in others], float).reshape(-1, 2, 3)
+    others_max = max((float((_corners(b) @ d).max()) for b in boxes), default=-math.inf)
+    mine = [w.bodies[m].aabb + offs.get(m, 0.0) for m in members]
+    mine_min = min(float((_corners(b + base) @ d).min()) for b in mine)
+    rec = _resume(ctx, members, d, base, offs, present)
+    met = rec["last"]
+    for k in range(rec["k"], int(MAX_TRAVEL / STEP) + 1):
         t = k * STEP
+        rec["k"] = k
         if mine_min + t > others_max + 0.1:
             break
         shift = base + d * t
-        for j in others:
+        near = np.array([(b[0] + shift <= boxes[:, 1]).all(axis=1) & (b[1] + shift >= boxes[:, 0]).all(axis=1) for b in mine])
+        for c in np.flatnonzero(near.any(axis=0)):
+            j = others[c]
             o = w.bodies[j]
-            for m in members:
+            for mi in np.flatnonzero(near[:, c]):
+                m = members[mi]
                 b = w.bodies[m]
                 sh = shift + offs.get(m, 0.0)
-                if not measure.aabb_overlap(b.aabb + sh, o.aabb):
-                    continue
-                last = t
-                if b.fastener and o.id in _threaded_host(r, b.id):
-                    continue   # a screw backs out through its own threads (interference judges the thread ring, not removal)
+                met[j] = t
                 allow = allowed_depth(r, b, o)
                 if math.isinf(allow) or allow >= 1.0e3:
                     continue
                 if measure.overlap_exceeds(b, o, max(allow, 0.05), sh):
                     return ("hit", j, t, b.aabb.mean(axis=0) + sh)
-    return ("ok", last + 3.0)
-
-
-def _threaded_host(r, fid):
-    """{id} of the part a fastener threads into (empty if none)."""
-    f = next((f for f in r.spec.fasteners if f.id == fid), None)
-    return {f.threads_into} if f is not None and f.threads_into else set()
+    return ("ok", max((met[j] for j in others if j in met), default=0) + 3.0)
 
 
 def shank_clears(ctx, i, present):
@@ -241,6 +252,15 @@ def candidate_dirs(ctx, i):
 
 
 def _sweep(ctx, present, root, teardown, steps):
+    """`_take_apart` with a record of the slides already tried; it holds for this teardown and its pose only."""
+    ctx.asm_memo = {}
+    try:
+        _take_apart(ctx, present, root, teardown, steps)
+    finally:
+        ctx.asm_memo = None
+
+
+def _take_apart(ctx, present, root, teardown, steps):
     """Repeatedly take off whatever can leave; `teardown` entries ({parts, dir} or {parts, path}) are declared moves."""
     r, w = ctx.r, ctx.world
     n = len(w.bodies)
