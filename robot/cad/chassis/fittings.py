@@ -121,7 +121,7 @@ class Cradle(Bay):
 class Rails(Bay):
     """Four low walls round a part that lies on the floor, open at the corners for its leads.
     `share`: how much of each side has a wall, or (of the sides across X, of those across Y); `skip` = faces without one, such as
-    "+x". With `lap` the walls stand round the corners instead, that far along each side."""
+    "+x". With `lap` the walls stand round the corners instead, that far along each side; "ring" closes them round the part."""
 
     name: str
     body: Box3
@@ -129,7 +129,7 @@ class Rails(Bay):
     up: float
     gap: float = 0.0
     share: float | tuple = 0.5
-    lap: float = 0.0
+    lap: float | str = 0.0
     skip: tuple = ()
 
     def blocks(self, floor: float) -> list[Box3]:
@@ -137,8 +137,9 @@ class Rails(Bay):
         hx, hy = sx / 2 + self.gap, sy / 2 + self.gap
         if self.lap:
             z, ends = (floor - ROOT, floor + self.up), [(i, j) for i in (-1, 1) for j in (-1, 1)]
-            out = [span(x + i * hx, x + i * (hx + self.t), y + j * (hy - self.lap), y + j * (hy + self.t), *z) for i, j in ends]
-            return out + [span(x + i * (hx - self.lap), x + i * (hx + self.t), y + j * hy, y + j * (hy + self.t), *z) for i, j in ends]
+            lx, ly = (hx, hy) if self.lap == "ring" else (self.lap, self.lap)
+            out = [span(x + i * hx, x + i * (hx + self.t), y + j * (hy - ly), y + j * (hy + self.t), *z) for i, j in ends]
+            return out + [span(x + i * (hx - lx), x + i * (hx + self.t), y + j * hy, y + j * (hy + self.t), *z) for i, j in ends]
         kx, ky = self.share if isinstance(self.share, tuple) else (self.share, self.share)
         z, lx, ly = (floor - ROOT, floor + self.up), hx * ky, hy * kx
         out = {Face(0, s): span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)}
@@ -326,8 +327,14 @@ class MotorSeat(Placed):
         (x0, y0, z0), (x1, y1, _) = self.body.lo, self.body.hi
         inner, outer = x1 - self.slip, outside + OPEN
         out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - under, top)]
-        if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
-            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, z0 - under, top)
+        back = self.room.lo[0] - slip
+        if m.tab_low is not None:                       # one tab over the other: a stop may stand under or beside them
+            half = m.tab_t / 2 + gap
+            out.append(box(back, x0, self.y - half, self.y + half, self.z + m.tab_low - gap, top))
+        elif m.back < m.tail:                           # beside each other: a stop may stand between them, or under both
+            low = self.z - m.tab_t / 2 - gap
+            under_tabs = self.stop is not None and self.stop.axis == 0 and z0 + self.stop.up <= low
+            tabs = box(back, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, low if under_tabs else z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
         return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
 
