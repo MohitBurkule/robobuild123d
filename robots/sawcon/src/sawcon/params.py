@@ -152,7 +152,7 @@ SWITCH_AT = [-22.5, 8.0, Z_DECK - 1.45 - 2.25]
 SWITCH_PITCH, SWITCH_EAR_Z, SWITCH_EAR_T = 7.5, 2.25, 0.5
 
 # --- Lids ---------------------------------------------------------------------------------------------------------------
-LID_SCREWS = [(14.6, -10.0), (14.6, -45.0), (37.0, -45.0), (42.0, -9.8)]
+LID_SCREWS = [(14.6, -10.4), (14.6, -45.0), (37.0, -45.0), (42.0, -9.8)]
 LUG_R = 2.7
 POST_R = 2.1                              # posts inside the pods, slim so the saw ESC fits between them
 LID_INNER_X = CHANNEL_X + EAR_T + 0.4     # edge beside the ears
