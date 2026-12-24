@@ -2,7 +2,7 @@
 
 Written by the nightly `robot fleet` job, do not edit.
 
-120 of 145 builds pass the full verify, 25 have blockers.
+123 of 145 builds pass the full verify, 22 have blockers.
 
 | Build | Blockers | Which |
 |---|---|---|
@@ -13,11 +13,9 @@ Written by the nightly `robot fleet` job, do not edit.
 | hot_flip/spec.json | 27 | `assembly.blocked` 4, `contain.electronics_exposed` 2, `kin.balance_static` 1, `kin.joint_axis_motor` 3, `kin.motor_mount` 3, `kin.rigid_mix` 1, `kin.rotating_electronics` 1, `kin.sweep_rotating` 2, `kin.wire_to_rotor` 7, `mfg.thin_wall` 1, `support.loose` 2 |
 | upgraded_for_the_roboteers_ple/spec.json | 27 | `assembly.blocked` 4, `contain.electronics_exposed` 2, `kin.balance_static` 1, `kin.joint_axis_motor` 3, `kin.motor_mount` 3, `kin.rigid_mix` 1, `kin.rotating_electronics` 1, `kin.sweep_rotating` 2, `kin.wire_to_rotor` 7, `mfg.thin_wall` 1, `support.loose` 2 |
 | revron/spec.json | 24 | `connector.rating` 1, `contain.wire_line_of_sight` 2, `geom.tiny_edge` 5, `internal.wire_in_solid` 1, `kin.rub_gap` 1, `likeness.no_reference` 1, `mfg.sharp_internal_corner` 5, `param.literals` 5, `process.geometry` 1, `thermal.brownout` 1, `wire.gauge_current` 1 |
-| robot/templates/vspin_drisk.json | 20 | `arch.blade_root_stress` 2, `contain.line_of_sight` 2, `contain.wire_line_of_sight` 1, `cots.motor_split` 1, `fastener_seat.head_bearing` 4, `fastener_seat.pilot_open` 2, `interference.allowed_bulk` 2, `mfg.sharp_internal_corner` 4, `support.loose` 2 |
 | mini_e/spec.json | 19 | `assembly.blocked` 9, `contain.line_of_sight` 2, `fastener_seat.head_bearing` 2, `fastener_seat.pilot_open` 2, `mfg.sharp_internal_corner` 1, `mfg.thin_wall` 1, `support.loose` 2 |
 | zero/spec.json | 18 | `assembly.blocked` 3, `contain.electronics_exposed` 2, `contain.line_of_sight` 2, `contain.wheel_ground` 1, `fastener_seat.cbore_depth` 2, `fastener_seat.head_bearing` 2, `ground.stance` 1, `internal.wire_in_solid` 1, `mfg.sharp_internal_corner` 1, `mfg.thin_wall` 1, `support.loose` 2 |
 | scythe/spec.json | 14 | `contain.line_of_sight` 3, `contain.wire_line_of_sight` 7, `electrical.wire_rotating_clearance` 1, `fastener_seat.thread_bite` 2, `wire.render_wires` 1 |
-| robot/templates/hspin_bar.json | 13 | `arch.blade_root_stress` 1, `contain.line_of_sight` 2, `cots.motor_split` 1, `fastener_seat.pilot_open` 2, `interference.allowed_bulk` 2, `mass.over` 1, `mfg.sharp_internal_corner` 2, `support.loose` 2 |
 | stagnant/spec.json | 9 | `arch.motor_mount` 2, `assembly.blocked` 3, `fastener_seat.thread_bite` 2, `mfg.sharp_internal_corner` 1, `mfg.thin_wall` 1 |
 | ablation/spec_aws76.json | 6 | `arch.blade_orientation` 2, `legal.footprint` 1, `tool_access.nut_blocked` 2, `wiring.route` 1 |
 | ripsaw/spec.json | 6 | `fastener_seat.thread_bite` 6 |
@@ -25,7 +23,6 @@ Written by the nightly `robot fleet` job, do not edit.
 | pingu/spec.json | 3 | `assembly.blocked` 2, `likeness.silhouette` 1 |
 | thwack_attack/spec.json | 3 | `fastener_seat.thread_bite` 3 |
 | antomic/spec.json | 1 | `mfg.thin_wall` 1 |
-| divebomb/spec.json | 1 | `electrical.wire_rotating_clearance` 1 |
 | limpet_xxt/spec.json | 1 | `connection.split_cover` 1 |
 | pantherk/spec.json | 1 | `arch.blade_root_stress` 1 |
 | ripper_remix/spec.json | 1 | `mfg.thin_wall` 1 |

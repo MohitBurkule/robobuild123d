@@ -2,52 +2,14 @@
  "builds": [
   {
    "build": "robot/templates/hspin_bar.json",
-   "blockers": {
-    "mass.over": 1,
-    "interference.allowed_bulk": 2,
-    "arch.blade_root_stress": 1,
-    "contain.line_of_sight": 2,
-    "support.loose": 2,
-    "fastener_seat.pilot_open": 2,
-    "cots.motor_split": 1,
-    "mfg.sharp_internal_corner": 2
-   },
-   "examples": {
-    "mass.over": "153.9 g (range 129.6 to 178.1 g) against the 150 g limit; 9.2 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.",
-    "interference.allowed_bulk": "`allow_overlap` lists `weapon_motor` and `weapon`, but they share 59 mm3, 1.4 mm thick on average: no fit squeezes that much.",
-    "arch.blade_root_stress": "`wedge`: 300 N at the tip, 30.2 mm from its last support, root ~78.0 x 5.3 mm (Z 27 mm\u00b3) \u2192 132 MPa (yield 28).",
-    "contain.line_of_sight": "`motor_l`: 12 % of its surface has a clear straight line out along (+0.7, +0.0, +0.7) (26 % from some direction); nothing armours it there.",
-    "support.loose": "`motor_l` (moving as one with `wheel_l`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely +z ~0.5 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles.",
-    "fastener_seat.pilot_open": "`bolt_wma` tap-drill pilot is 0% open (tap drill 1.6 mm; the pilot must be open over the whole thread length past the grip)",
-    "cots.motor_split": "`weapon_motor` is an outrunner modelled as a single fused part; the bell spins with the weapon while the stator is bolted down, so they must be separate parts.",
-    "mfg.sharp_internal_corner": "`chassis_bottom` (fdm): 14 concave corner region(s) below r 1 mm: (16.4, -27.1, -3.0) r 0.00 near joint with `chassis_top`; (-16.4, -34.8, -3.0) r 0.00 near joint with `chassis_top`; (-16.4, -42.7, -3.0) r 0.00 near joint with `chassis_top`; (16.4, -27.1, -6.5) r 0.00 near fastener `bolt_c3`, fasten"
-   },
+   "blockers": {},
+   "examples": {},
    "revision": 63
   },
   {
    "build": "robot/templates/vspin_drisk.json",
-   "blockers": {
-    "interference.allowed_bulk": 2,
-    "arch.blade_root_stress": 2,
-    "contain.line_of_sight": 2,
-    "contain.wire_line_of_sight": 1,
-    "support.loose": 2,
-    "fastener_seat.pilot_open": 2,
-    "fastener_seat.head_bearing": 4,
-    "cots.motor_split": 1,
-    "mfg.sharp_internal_corner": 4
-   },
-   "examples": {
-    "interference.allowed_bulk": "`allow_overlap` lists `weapon_motor` and `weapon`, but they share 59 mm3, 1.4 mm thick on average: no fit squeezes that much.",
-    "arch.blade_root_stress": "`fork_l`: 300 N at the tip, 49.2 mm from its last support, root ~6.3 x 2.0 mm (Z 4 mm\u00b3) \u2192 2731 MPa (yield 830).",
-    "contain.line_of_sight": "`motor_l`: 12 % of its surface has a clear straight line out along (+0.7, +0.0, +0.7) (26 % from some direction); nothing armours it there.",
-    "contain.wire_line_of_sight": "Wire `w_wesc_m`: 29 % of its run is in straight view from outside along (-0.6, +0.6, -0.6).",
-    "support.loose": "`motor_l` (moving as one with `wheel_l`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely +z ~0.5 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles.",
-    "fastener_seat.pilot_open": "`bolt_wma` tap-drill pilot is 0% open (tap drill 1.6 mm; the pilot must be open over the whole thread length past the grip)",
-    "fastener_seat.head_bearing": "`bolt_fl0` head bears on 0% of its seat",
-    "cots.motor_split": "`weapon_motor` is an outrunner modelled as a single fused part; the bell spins with the weapon while the stator is bolted down, so they must be separate parts.",
-    "mfg.sharp_internal_corner": "`chassis_bottom` (fdm): 11 concave corner region(s) below r 1 mm: (-21.7, 32.4, -3.0) r 0.00 near joint with `chassis_top`; (-16.2, -0.4, -3.0) r 0.00 near fastener `bolt_c0`, fastener `bolt_c1`, fastener `bolt_fl0`; (-31.9, 38.4, -0.7) r 0.00 near joint with `chassis_top`; (-4.8, -11.5, -1.8) r 0.0"
-   },
+   "blockers": {},
+   "examples": {},
    "revision": 63
   },
   {
@@ -268,12 +230,8 @@
   },
   {
    "build": "robots/divebomb/spec.json",
-   "blockers": {
-    "electrical.wire_rotating_clearance": 1
-   },
-   "examples": {
-    "electrical.wire_rotating_clearance": "Wires near rotating parts: `w_weapon` 0.1 mm from `blade`."
-   },
+   "blockers": {},
+   "examples": {},
    "revision": 63
   },
   {
@@ -387,7 +345,7 @@
     "kin.rigid_mix": "Rigid group chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid holds spinning `hoop_l`, `hoop_r` and static `chassis` via pin connection `hoop_l`-`chassis`; it cannot turn (or rips apart).",
     "kin.rotating_electronics": "`el_battery`, `el_rx_esc`, `el_servo_hoop_l`, `el_servo_hoop_r`, `el_switch` are rigidly joined to rotating chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid; wires would wrap and tear.",
     "kin.motor_mount": "Nothing static holds `dm_wheel_l0` (no screw into its stator face, no connection to a static part, no contact).",
-    "kin.joint_axis_motor": "`dm_wheel_l0` shaft is 14.87 mm / 0.00 deg off the axis of chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid (joint of `hoop_r`); allowed 0.1 mm / 0.5 deg.",
+    "kin.joint_axis_motor": "`dm_wheel_l0` shaft is 14.87 mm / 0.00 deg off the axis of chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid (joint of `hoop_l`); allowed 0.1 mm / 0.5 deg.",
     "kin.balance_static": "The mass centre of chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid (106.7 g) is 20.91 mm off the spin axis; allowed 0.5 mm.",
     "kin.sweep_rotating": "`dt_hub_wheel_l0` (turning with dt_hub_wheel_l0+wheel_l0) reaches 9.6 mm into the volume chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid sweeps.",
     "kin.wire_to_rotor": "Wire `w_bat_sw` ends on `el_battery.xt30`, which turns with chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid; it wraps and tears on the first turn.",
@@ -770,7 +728,7 @@
     "thermal.brownout": "7.4 V pack sags to 5.3 V at 21.2 A (100 mOhm), below 2.75 V/cell - the receiver resets mid-fight.",
     "contain.wire_line_of_sight": "Wire `w_wesc_m`: 57 % of its run is in straight view from outside along (+0.0, +1.0, +0.0).",
     "likeness.no_reference": "This robot has reference photos but the spec has no `reference` entry with an `image` from reference/ and a `mask`.",
-    "mfg.sharp_internal_corner": "`tub` (fdm): 31 concave corner region(s) below r 1 mm: (-27.5, -25.4, 5.9) r 0.00 near fastener `bolt_b1`, fastener `bolt_b2`, fastener `bolt_b3`; (29.5, -8.7, 8.5) r 0.00 near fastener `bolt_src`, joint with `base_panel`; (27.5, 6.3, 17.5) r 0.00 near fastener `bolt_t0`; (27.5, -17.5, 17.5) r 0.00 ",
+    "mfg.sharp_internal_corner": "`tub` (fdm): 34 concave corner region(s) below r 1 mm: (-27.5, -25.4, 5.9) r 0.00 near fastener `bolt_b1`, fastener `bolt_b2`, fastener `bolt_b3`; (29.5, -8.7, 8.5) r 0.00 near fastener `bolt_src`, joint with `base_panel`; (27.5, 6.3, 17.5) r 0.00 near fastener `bolt_t0`; (27.5, -17.5, 17.5) r 0.00 ",
     "param.literals": "spec.py:416 `_printable_dev` has 8 unexplained numeric literals (0.27/line; worst L442\u00d73, L429\u00d72, L438\u00d72).",
     "geom.tiny_edge": "`tub`: 34 edge(s) shorter than 0.05 mm, shortest 0.0050 mm. World mm: [-10.3, 15.0, 17.5] 0.0050 mm; [-17.4, 15.0, 17.5] 0.0050 mm; [-13.4, 15.0, 17.5] 0.0050 mm; [17.4, 13.0, 19.5] 0.0050 mm; [13.4, 13.0, 19.5] 0.0050 mm (+29 more).",
     "wire.gauge_current": "wire `w_sw_rx` is 26 AWG (about 12 A burst) but carries 21.2 A.",
