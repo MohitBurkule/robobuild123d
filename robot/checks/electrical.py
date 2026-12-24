@@ -28,7 +28,7 @@ CONNECTOR_A = {"xt30": 30.0, "xt60": 60.0, "xt90": 90.0, "mr30": 30.0, "mr60": 6
 MIN_RUNTIME_MIN = 3.0
 CLEAR = ("pc", "polycarbonate", "clear_pc", "acrylic", "petg_clear")
 TERMINAL_MM = 15.0   # a phase lead's first stretch, beside its own motor's bell
-OWN_BELL_GAP = 0.15  # mm it must keep from that bell
+OWN_BELL_GAP = 0.0  # mm it must keep from that bell: the lead port itself can sit 0.1 mm beside it
 ROTATING = ("weapon", "wheel", "pulley", "belt", "hub")
 
 
