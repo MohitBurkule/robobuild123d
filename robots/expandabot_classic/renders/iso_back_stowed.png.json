@@ -1,6 +1,6 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/expandabot_classic/spec_stowed.json",
- "rendered_at": 1794922034.9967194,
+ "spec": "/home/user/robobuild123d/robots/expandabot_classic/spec_stowed.json",
+ "rendered_at": 1798098757.3167727,
  "bodies": [
   "tub",
   "top_panel",
@@ -10,6 +10,7 @@
   "crossbar",
   "nose_pin",
   "horn",
+  "wedge_pin",
   "bracket_l",
   "wing_l",
   "hinge_pin_l",
@@ -33,9 +34,13 @@
   "insert_side_l0",
   "insert_side_l1",
   "insert_side_l2",
+  "insert_wing_l0",
+  "insert_wing_l1",
   "insert_side_r0",
   "insert_side_r1",
   "insert_side_r2",
+  "insert_wing_r0",
+  "insert_wing_r1",
   "bolt_top_0",
   "bolt_top_1",
   "bolt_top_2",
@@ -53,5 +58,66 @@
   "bolt_wing_r0",
   "bolt_wing_r1"
  ],
- "wires": {}
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -1.0,
+    8.6
+   ],
+   "to": [
+    -22.0,
+    -18.0,
+    14.25
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -22.0,
+    -15.0,
+    14.25
+   ],
+   "to": [
+    -22.0,
+    4.5,
+    6.1
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    1.0,
+    12.5,
+    6.1
+   ],
+   "to": [
+    9.999999999999998,
+    -27.9,
+    13.5
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -22.0,
+    12.5,
+    6.1
+   ],
+   "to": [
+    -9.999999999999998,
+    -27.9,
+    13.5
+   ]
+  },
+  "w_esc_srv": {
+   "from": [
+    -22.0,
+    4.5,
+    6.1
+   ],
+   "to": [
+    14.399999999999999,
+    5.45,
+    9.8
+   ]
+  }
+ }
 }

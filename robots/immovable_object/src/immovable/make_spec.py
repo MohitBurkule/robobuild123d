@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
+from robot.specgen import buyer, connector, maker, tidy, wirer, write_spec
 
 from . import chassis, fasteners as F, forks, params as P, plough, wheels
 
 HERE = Path(__file__).resolve()
-SPEC = HERE.parents[2] / "spec.json"
+FOLDER = HERE.parents[2]
 MODEL = "src/build_immovable.py"
 AXLES = {"r": (P.REAR_R, P.REAR_Y), "f": (P.FRONT_R, P.FRONT_Y)}
 
@@ -33,23 +34,18 @@ def build(part: str, mirror: bool = False):
     return solid
 
 
-def _made(pid, part, kind, material, process, color, at=(0, 0, 0), mirror=False, **extra):
-    params = {"part": part, **({"mirror": True} if mirror else {})}
-    return {
-        "id": pid,
-        "kind": kind,
-        "material": material,
-        "process": process,
-        "color": color,
-        "at": list(at),
-        "rot": [0, 0, 0],
-        "shape": {"type": "model", "file": MODEL, "params": params},
-        **extra,
-    }
+_part = maker(MODEL, "material", "process", "color", order="id kind material process color at rot shape *", at_as=list, rot_as=list, param_fields=("mirror",))
 
 
-def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 4) for v in at], "rot": list(rot), **extra}
+def _made(pid, part, kind, *fields, mirror=False, **extra):
+    """One made part; `mirror` draws the left-hand twin of a right-hand model."""
+    return _part(pid, kind, *fields, part=part, mirror=mirror or None, **extra)
+
+
+SLACK = 10                         # mm of spare wire
+_bought = buyer("at", "rot", at_as=tidy, rot_as=list)
+_join = connector()
+_wire = wirer("kind", "awg", order="id from to kind awg slack_mm via", slack=SLACK)
 
 
 def parts():
@@ -216,14 +212,11 @@ def fasteners():
 
 
 def connections():
-    def c(a, b, method, reason, **kw):
-        return {"a": a, "b": b, "method": method, "reason": reason, **kw}
-
     out = [
-        c("switch_pad", "lid", "screw", "clamped between the switch ears and the lid by the two switch screws"),
-        c("switch", "lid", "screw", "two M2 screws through the ear holes and the pad into bosses under the lid"),
-        c("battery", "tub", "interlock", "pack boxed by printed rails, held down by two lid ribs"),
-        c(
+        _join("switch_pad", "lid", "screw", "clamped between the switch ears and the lid by the two switch screws"),
+        _join("switch", "lid", "screw", "two M2 screws through the ear holes and the pad into bosses under the lid"),
+        _join("battery", "tub", "interlock", "pack boxed by printed rails, held down by two lid ribs"),
+        _join(
             "esc",
             "tub",
             "interlock",
@@ -232,7 +225,7 @@ def connections():
     ]
     for i in range(P.FORK_N):
         out.append(
-            c(
+            _join(
                 f"fork_pin_{i}",
                 "plough",
                 "pin",
@@ -241,7 +234,7 @@ def connections():
             )
         )
         out.append(
-            c(
+            _join(
                 f"fork_{i}",
                 f"fork_pin_{i}",
                 "pin",
@@ -253,20 +246,20 @@ def connections():
         for side in "rl":
             w = a + side
             out += [
-                c(
+                _join(
                     f"motor_{w}",
                     "tub",
                     "interlock",
                     "gearmotor sits in two printed saddles, clamped down and pushed outboard by the lid rib",
                 ),
-                c(
+                _join(
                     f"hub_{w}",
                     f"motor_{w}",
                     "press_fit",
                     "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
                     interference_mm=P.PRESS,
                 ),
-                c(
+                _join(
                     f"wheel_{w}",
                     f"hub_{w}",
                     "press_fit",
@@ -277,7 +270,7 @@ def connections():
     for s in F.screws():
         if s.thread == "insert":
             out.append(
-                c(
+                _join(
                     s.through[0],
                     f"ins_{s.id[2:]}",
                     "screw",
@@ -285,7 +278,7 @@ def connections():
                 )
             )
             out.append(
-                c(
+                _join(
                     f"ins_{s.id[2:]}",
                     s.into,
                     "press_fit",
@@ -297,21 +290,10 @@ def connections():
 
 
 def wires():
-    def w(i, a, b, kind, awg, via=()):
-        return {
-            "id": i,
-            "from": a,
-            "to": b,
-            "kind": kind,
-            "awg": awg,
-            "slack_mm": 10,
-            **({"via": [list(v) for v in via]} if via else {}),
-        }
-
-    out = [w("w_bat_sw", "battery.xt30", "switch.in", "power", 22), w("w_sw_esc", "switch.out", "esc.bat", "power", 22)]
+    out = [_wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22), _wire("w_sw_esc", "switch.out", "esc.bat", "power", 22)]
     for side, port in (("l", "m1"), ("r", "m2")):
         for a in AXLES:
-            out.append(w(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26))
+            out.append(_wire(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26))
     return out
 
 
@@ -347,5 +329,4 @@ def make_spec():
 
 
 def main():
-    SPEC.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print("wrote", SPEC)
+    write_spec(FOLDER, make_spec(), end="\n")

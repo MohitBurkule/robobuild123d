@@ -1,7 +1,8 @@
 """Assemble robots/dragoon/spec.json from the CAD masters; `build(part=...)` serves the spec's `model` shapes."""
 
-import json
 from pathlib import Path
+
+from robot.specgen import LABEL_FIRST, buyer, connector, maker, revolute, wirer, write_spec
 
 from . import body, front, geo, params as P, screws, weapon
 
@@ -56,16 +57,13 @@ def _printed_front():
     return {"printed_front": {f"front_pod_{n}": {"photo": "dragoon.aws72.webp", "shows": shows} for n in "lr"}}
 
 
-def _made(pid, kind, material, process, color, label, at=(0, 0, 0), **extra):
-    if process == "fdm":
-        extra.setdefault("print_orientation", "+z")
-    params = {"part": pid, **({"build": P.BUILD} if P.BUILD != MAIN and pid.startswith(FITTED) else {})}
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-            "shape": {"type": "model", "file": MODEL, "params": params}, "at": list(at), **{"rot": [0, 0, 0], **extra}}
+_made = maker(MODEL, "material", "process", "color", "label", "at", order=LABEL_FIRST, at_as=list, rot_as=list, param_fields=("build",),
+              build=lambda f: P.BUILD if P.BUILD != MAIN and f["id"].startswith(FITTED) else None)
 
 
-def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": list(at), "rot": list(rot), **extra}
+_bought = buyer("at", "rot", at_as=list, rot_as=list)
+_join = connector(order="a b method reason mechanical_key interference_mm")
+PRESS_MM = 0.05                     # interference of a press fit
 
 
 def _parts():
@@ -75,7 +73,8 @@ def _parts():
     parts = [
         _made("tub", "structure", "nylon", "fdm", P.BLUE, "blue twin-block tub with the weapon slot and bevelled nose",
               sharp_corners_ok="shell, slot and post sockets are rounded in the CAD; what stays square are the small fences and saddles "
-                               "that locate the square boards, pack and gearmotors, which carry no weapon load"),
+                               "that locate the square boards, pack and gearmotors, which carry no weapon load",
+              print_orientation="+z"),
         _made("lid", "plate", "nylon", "fdm", P.BLUE, "flat blue lid with posts that hold the motors and boards down", print_orientation="-z"),
         _made("motor_pod", "structure", "pa_cf", "fdm", P.BLACK, "black weapon-motor sleeve, end cap and leg in one print", print_orientation="+x",
               sharp_corners_ok=PILOT_FLOORS),
@@ -87,7 +86,7 @@ def _parts():
               solid_fraction=0.01, shaft_of="weapon_motor_can", rotates_with="ring", parent="ring", **shown),
         _made("ring", "weapon", "titanium", "waterjet", P.RUST, WEAPON_LABEL[P.BUILD],
               ring_at, rotates_with="ring", secondary_ops=["drilled"], min_web_mm=0.75, min_web_reason="GR1507 9 mm bolt circle round its 5 mm shaft",
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": list(ring_at), "min": 0, "max": 360, "default": 0},
+              joint=revolute(list(ring_at), pivot_as=list),
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0],
                       "supported_both_ends": True, "teeth": 1}),
         _made("wbearing", "bearing", "steel", "cots", P.STEEL, "MR85ZZ in the cheek", (P.CHEEK_X0 + P.BEARING_W / 2, P.AXLE_Y, P.AXLE_Z),
@@ -156,12 +155,8 @@ def _connections(parts):
     for a, (b, method, reason) in why.items():
         a = a.strip()                                  # "wshaft " is the shaft's second joint
         if a in ids:
-            c = {"a": a, "b": b, "method": method, "reason": reason}
-            if a in KEYED or a.startswith(("tip_", "fork_")):
-                c["mechanical_key"] = True
-            if method == "press_fit":
-                c["interference_mm"] = 0.05
-            out.append(c)
+            out.append(_join(a, b, method, reason, mechanical_key=a in KEYED or a.startswith(("tip_", "fork_")) or None,
+                             interference_mm=PRESS_MM if method == "press_fit" else None))
     return out
 
 
@@ -179,11 +174,10 @@ def _wires():
         ("w_mr", "rx.m1", "motor_r.terminals", P.AWG_DRIVE, "motor"),
         ("w_sig", "rx.wpn", "wesc.rx", P.AWG_SIGNAL, "signal"),
     )
-    out = [{"id": i, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": P.WIRE_SLACK} for i, a, b, awg, kind in inside]
-    out.append({"id": "w_phase", "from": "wesc.motor", "to": "weapon_motor_stator.phases", "via": [list(v) for v in loop],
-                "awg": P.AWG_POWER, "kind": "motor", "slack_mm": P.WIRE_SLACK, "external": True,
-                "exposed_reason": "phase leads loop from the pod cap into the lid outside, as on the real robot (AWS72)"})
-    return out
+    wire = wirer("awg", "kind", order="id from to via awg kind slack_mm *", via_as=lambda path: [list(p) for p in path], slack=P.WIRE_SLACK)
+    return [wire(*row) for row in inside] + [
+        wire("w_phase", "wesc.motor", "weapon_motor_stator.phases", P.AWG_POWER, "motor", via=loop, external=True,
+             exposed_reason="phase leads loop from the pod cap into the lid outside, as on the real robot (AWS72)")]
 
 
 def make_spec():
@@ -211,7 +205,5 @@ def make_spec():
 def main():
     for name in P.BUILDS:
         P.use(name)
-        out = Path(__file__).resolve().parents[2] / ("spec.json" if name == MAIN else f"spec_{name}.json")
-        out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-        print(f"wrote {out}")
+        write_spec(Path(__file__).resolve().parents[2], make_spec(), "spec.json" if name == MAIN else f"spec_{name}.json", end="\n")
     P.use(MAIN)

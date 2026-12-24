@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
+from robot.specgen import LABEL_FIRST, buyer, connector, floats, maker, revolute, wirer, write_spec
 
 from . import params as P
 from .front import EYE_T, eye_sketch
@@ -16,18 +17,13 @@ DEPENDS_ON_FRONT = ("disc", "hub", "fork", "horn_r", "horn_l", "wedge", "blade")
 AXLE = [0.0, P.AXLE_Y, P.AXLE_Z]
 
 
-def _made(pid, kind, material, process, color, label, at=(0, 0, 0), shape=None, **kw):
-    params = {"part": shape or pid}
-    if P.FRONT != "aws72" and params["part"] in DEPENDS_ON_FRONT:
-        params["front_of"] = P.FRONT
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": MODEL, "params": params}, "at": [float(v) for v in at], "rot": [0, 0, 0]}
-    d.update(kw)
-    return d
+_made = maker(MODEL, "material", "process", "color", "label", "at", order=LABEL_FIRST, at_as=floats, rot_as=list, param_fields=("front_of",),
+              front_of=lambda f: P.FRONT if P.FRONT != "aws72" and (f.get("part") or f["id"]) in DEPENDS_ON_FRONT else None)
 
 
-def _bought(pid, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [float(v) for v in at], "rot": list(rot), **kw}
+_bought = buyer("at", "rot", at_as=floats, rot_as=list)
+_join = connector(order="a b method interference_mm mechanical_key reason *")
+SEAT_MM, HUB_MM = 0.04, 0.05       # interference of the bearing and shaft seats, of the wheel hubs
 
 
 def parts():
@@ -47,7 +43,7 @@ def parts():
         ]
         if P.FRONT != "aws76":
             out.append(_made(front_part(t), {"aws72": "wedge", "aws74": "structure"}[P.FRONT], "nylon", label={"aws72": "Bolt-on wedge pod", "aws74": "Bolt-on fork horn"}[P.FRONT], print_orientation="+y", **fdm))
-        out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between its holder and the tub", shape="fork",
+        out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between its holder and the tub", part="fork",
                       at=(s * x, *P.FORK_AT), rot=[-P.FORK_PITCH, 0, 0], parent=front_part(t)) for i, x in enumerate(P.FORK_X)]
         out += [
             _bought(f"motor_{t}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, 0 if s > 0 else 180)),
@@ -62,7 +58,7 @@ def parts():
     out += [
         _bought("weapon_motor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", motor, (P.WM_ROLL, 0, 0), exposed=True, exposed_reason=why),
         _made("disc", "weapon", "steel", "laser", YELLOW, "2.5 mm steel single hooked tooth disc", AXLE, rotates_with="disc", stock="2.5 mm steel sheet", secondary_ops=["drilled", "countersink"],
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": AXLE, "min": 0, "max": 360, "default": 0},
+              joint=revolute(AXLE, pivot_as=list),
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
         _bought("weapon_motor_can", "other", "bbb_be1806_2300kv__bell", child, (P.WM_ROLL, 0, 0), parent="disc", exposed=True, exposed_reason=why, **spin),
         _made("hub", "hub", "nylon", label="Four-lug clamp flange: bell face to disc", print_orientation="-x", parent="disc", **fdm, **spin),
@@ -94,26 +90,27 @@ def connections():
             ("weapon_shaft", "tower", "shaft", "The 2 mm pilot runs through the motor and in a plain nylon bore in the tower, so both ends are carried"),
             ("weapon_shaft", "bearing", "shaft", "The 5 mm shaft end runs in the bearing's inner race"),
             ("switch", "lid", "screw", "Two M2 through the switch ears into the bosses under the lid")]
-    out = [{"a": a, "b": b, "method": m, "reason": r} for a, b, m, r in rows]
-    out[7]["interference_mm"] = 0.04
-    out.append({"a": "weapon_shaft", "b": "hub", "method": "press_fit", "interference_mm": 0.04, "mechanical_key": True,
-                "reason": "4 mm seat of the shaft pressed into the hub bore, a flat keys it so it turns with the disc"})
+    seat = connector(interference_mm=lambda f: SEAT_MM if f["method"] == "press_fit" else None)
+    out = [seat(*row) for row in rows]
+    out.append(_join("weapon_shaft", "hub", "press_fit",
+                     "4 mm seat of the shaft pressed into the hub bore, a flat keys it so it turns with the disc", interference_mm=SEAT_MM,
+                     mechanical_key=True))
     for t in "rl":
-        out += [{"a": front_part(t), "b": "tub", "method": "screw", "reason": "Three M2 through the pod pockets into bosses behind the front wall"},
-                {"a": f"side_plate_{t}", "b": "tub", "method": "screw", "reason": "Two M2 into bosses in the side wall, the plate shields the wheel"},
-                {"a": f"motor_{t}", "b": "tub", "method": "snap", "reason": "N10 sits in a cradle on four sides, the lid ribs hold it down"},
-                {"a": f"wheel_{t}", "b": f"motor_{t}", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True,
-                 "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"}]
-        out.append({"a": f"eye_{t}", "b": "tub", "method": "tape", "reason": "vinyl sticker on the facet, artwork only, carries no load"})
-        out += [{"a": f"fork_{t}{i}", "b": front_part(t), "method": "interlock",
-                 "reason": "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both"} for i in range(len(P.FORK_X))]
+        out += [_join(front_part(t), "tub", "screw", "Three M2 through the pod pockets into bosses behind the front wall"),
+                _join(f"side_plate_{t}", "tub", "screw", "Two M2 into bosses in the side wall, the plate shields the wheel"),
+                _join(f"motor_{t}", "tub", "snap", "N10 sits in a cradle on four sides, the lid ribs hold it down"),
+                _join(f"wheel_{t}", f"motor_{t}", "press_fit", "D-bore hub pressed on the 3 mm D-shaft of the gearmotor", interference_mm=HUB_MM,
+                      mechanical_key=True)]
+        out.append(_join(f"eye_{t}", "tub", "tape", "vinyl sticker on the facet, artwork only, carries no load"))
+        out += [_join(f"fork_{t}{i}", front_part(t), "interlock",
+                      "T tail sits behind the holder's ribs and the tub front wall closes the pocket, so hits bear on both") for i in range(len(P.FORK_X))]
     if P.FRONT == "aws76":
         out = [c for k, c in enumerate(out) if c not in out[:k]]     # one wedge spans both sides
-        out.append({"a": "blade", "b": "wedge", "method": "screw", "reason": "Four countersunk M2 clamp the blade into the step of the ramp"})
+        out.append(_join("blade", "wedge", "screw", "Four countersunk M2 clamp the blade into the step of the ramp"))
     for a, why in (("battery", "Pack slides in through the side hatch between inner stops and the screwed side plate, the lid ribs hold it down"),
                    ("rx_esc", "Board on edge between wall, posts and end stops, lid rib on top"),
                    ("weapon_esc", "Board on edge between wall pads, posts and end stops, lid rib on top")):
-        out.append({"a": a, "b": "tub", "method": "snap", "reason": why})
+        out.append(_join(a, "tub", "snap", why))
     return out
 
 
@@ -130,8 +127,7 @@ SLACK = 8                          # mm
 
 def wires():
     """One row per wire: ends, gauge, kind."""
-    def w(i, a, b, awg, kind, **kw):
-        return {"id": i, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": SLACK, **kw}
+    w = wirer("awg", "kind", order="id from to awg kind slack_mm *", via_as=list, slack=SLACK)
 
     return [w("w_bat_sw", "battery.xt30", "switch.in", AWG["main"], "power", via=[BAT_EXIT, [REAR_LANE_X, REAR_LANE_Y, LANE_TOP_Z], [-2 * REAR_LANE_X, CORNER_Y, LANE_TOP_Z]]),
             w("w_sw_wesc", "switch.out", "weapon_esc.bat", AWG["main"], "power", via=UNDER_SWITCH),
@@ -170,6 +166,4 @@ def main():
     """spec.json is the AWS72 build; the two other fronts are sibling specs."""
     for front, name in (("aws74", "spec_aws74.json"), ("aws76", "spec_aws76.json"), ("aws72", "spec.json")):
         P.use(front)
-        out = Path(__file__).resolve().parents[2] / name
-        out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-        print(f"wrote {out}")
+        write_spec(Path(__file__).resolve().parents[2], make_spec(), name, end="\n")

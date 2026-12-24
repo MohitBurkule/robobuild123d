@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import build123d as bd
+
+from robot.specgen import LABEL_FIRST, buyer, connector, maker, overlapper, revolute, wirer, write_spec
 
 from . import chassis, drive, fasteners, params as P, weapon
 
@@ -39,11 +40,11 @@ def build(part):
     return fasteners.cut(part, s)
 
 
-def _made(pid, kind, material, process, color, label, **kw):
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    d.update(kw)
-    return d
+_made = maker(MODEL, "material", "process", "color", "label", order=LABEL_FIRST, at_as=list, rot_as=list)
+_bought = buyer("at", "rot", order="id kind role catalog parent rotates_with at rot *", at_as=list, rot_as=list)
+PRESS_MM, GRIP_MM = 0.05, 0.1      # interference of a press fit: steel in plastic, printed and rubber hubs
+SOFT = ("hub", "pulley", "tyre", "pinion")
+_join = connector(interference_mm=lambda f: (GRIP_MM if f["a"].startswith(SOFT) else PRESS_MM) if f["method"] == "press_fit" else None)
 
 
 def _weapon_parts():
@@ -52,21 +53,22 @@ def _weapon_parts():
     parts = [
         _made("arm", "structure", "nylon", "fdm", P.BLACK, "Swinging arm with its gear sector", print_orientation="+x",
               weapon={"kind": "axe", "motor": "arm_motor", "reduction": P.ARM_TEETH / P.PINION_TEETH},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.STRIKE, "max": P.STOW, "default": 0}),
+              joint=revolute([0, P.PIVOT_Y, P.PIVOT_Z], low=-P.STRIKE, high=P.STOW, pivot_as=list)),
         _made("hammer", "structure", "titanium", "laser", P.STEEL, "Hammer plate: spike and motor mount", parent="arm"),
         _made("pinion", "other", "nylon", "fdm", P.BLACK, "Arm pinion", print_orientation="-x",
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.AM_Y, P.AM_Z], "min": -P.STOW * P.ARM_TEETH / P.PINION_TEETH,
-                     "max": P.STRIKE * P.ARM_TEETH / P.PINION_TEETH, "default": 0}),
+              joint=revolute([0, P.AM_Y, P.AM_Z], low=-P.STOW * P.ARM_TEETH / P.PINION_TEETH, high=P.STRIKE * P.ARM_TEETH / P.PINION_TEETH,
+                             pivot_as=list)),
         _made("pivot_pin", "pin", "steel", "cots", P.STEEL, "3 mm silver steel pivot pin", stock="3 mm silver steel rod"),
-        {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "hammer", "rotates_with": "fixed",
-         "at": [P.WM_X, hy, hz], "rot": [180, 0, 180], "ports": {"phases": P.PHASE_PORT}, "exposed": True, "exposed_reason": "blade motor sits bare on the arm head, as on the real robot"},
+        _bought("wm_stator", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", [P.WM_X, hy, hz], [180, 0, 180], parent="hammer",
+                rotates_with="fixed", ports={"phases": P.PHASE_PORT}, exposed=True,
+                exposed_reason="blade motor sits bare on the arm head, as on the real robot"),
         _made("blade", "weapon", "steel", "waterjet", "#55575a", "Hooked single-tooth blade, 2 mm steel", parent="hammer", rotates_with="blade", drive="motor_is_hub",
               at=[P.BLADE_X0, hy, hz], secondary_ops=["drilled"], min_web_mm=0.4,
               min_web_reason="the motor bell fixes the pattern: M2 holes on a 5 mm circle round its 1.5 mm shaft",
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1, "locking_bar": "blade_lock"},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.BLADE_X0, hy, hz], "min": 0, "max": 360, "default": 0}),
-        {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", **spin, "at": [P.WM_X - P.BLADE_X0, 0, 0],
-         "rot": [180, 0, 180], "exposed": True, "exposed_reason": "outrunner bell drives the blade directly"},
+              joint=revolute([P.BLADE_X0, hy, hz], pivot_as=list)),
+        _bought("wm_bell", "other", "brotherhobby_tc1404_3800kv__bell", [P.WM_X - P.BLADE_X0, 0, 0], [180, 0, 180], role="rotor", exposed=True,
+                exposed_reason="outrunner bell drives the blade directly", **spin),
         _made("cap", "other", "nylon", "fdm", P.BLACK, "Four-eared blade cap", print_orientation="-x", at=[-P.CAP_T, 0, 0], **spin),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="hammer", tethered=True),
     ]
@@ -88,21 +90,20 @@ def _parts():
             _made(f"belt_{s}", "belt", "rubber", "cots", P.BLACK, "O-ring, rear wheel to front wheel",
                   belt={"pulleys": [f"pulley_rear_{s}", f"pulley_front_{s}"], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
                         "length_mm": round(3.14159 * P.BELT_ID, 1), "width_mm": P.BELT_CS}),
-            {"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R],
-             "rot": [90, 0, 0] if v > 0 else [-90, 0, 180], "retained": "pocket"},
+            _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R], [90, 0, 0] if v > 0 else [-90, 0, 180],
+                    retained="pocket"),
         ]
         for e in ("front", "rear"):
             parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.PURPLE, "Wheel hub", print_orientation="-x" if v > 0 else "+x"))
             parts.append(_made(f"pulley_{e}_{s}", "pulley", "nylon", "fdm", P.PURPLE, "Belt pulley with keyed sleeve", print_orientation="+x" if v > 0 else "-x"))
             parts.append(_made(f"tyre_{e}_{s}", "wheel", "tpu", "fdm", P.TYRE, "Ribbed tyre", tyre_of=f"hub_{e}_{s}", print_orientation="+x"))
     parts += [
-        {"id": "arm_motor", "kind": "motor", "catalog": "n10_300rpm_6v", "at": [P.AM_X, P.AM_Y, P.AM_Z], "rot": [0, 0, 180], "retained": "pocket", "drives_weapon": "arm",
-         "exposed": True, "exposed_reason": "gearbox end shows in the lead well beside the tower, as on the real robot"},
-        {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180_turnabot", "at": P.BATTERY_AT, "rot": [0, 0, 90], "retained": "pocket"},
-        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [0, 0, 0], "retained": "strap", "retained_reason": "cable tie through two floor slots"},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, 180], "retained": "strap", "retained_reason": "cable tie through two floor slots"},
-        {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": P.SWITCH_AT, "rot": [0, 0, 0], "tool_free": True, "marked": True,
-         "label": "POWER ON/OFF", "off_dir": [1, 0, 0]},
+        _bought("arm_motor", "motor", "n10_300rpm_6v", [P.AM_X, P.AM_Y, P.AM_Z], [0, 0, 180], retained="pocket", drives_weapon="arm", exposed=True,
+                exposed_reason="gearbox end shows in the lead well beside the tower, as on the real robot"),
+        _bought("battery", "battery", "lipo_2s_180_turnabot", P.BATTERY_AT, [0, 0, 90], retained="pocket"),
+        _bought("rx", "esc", "malenki_nano", P.RX_AT, retained="strap", retained_reason="cable tie through two floor slots"),
+        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, 0, 180], retained="strap", retained_reason="cable tie through two floor slots"),
+        _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0]),
     ]
     return parts
 
@@ -138,13 +139,11 @@ def _connections():
               (f"belt_{s}", f"pulley_front_{s}", "interlock", "stretched O-ring sits in the pulley groove and drives the front wheel")]
         c += [(f"tyre_{e}_{s}", f"hub_{e}_{s}", "press_fit", "TPU tyre stretched over the hub rim") for e in ("front", "rear")]
         c += [(f"hub_{e}_{s}", f"pulley_{e}_{s}", "press_fit", "hub pressed on the pulley sleeve; its two flats carry the drive torque") for e in ("front", "rear")]
-    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": 0.1 if a.startswith(("hub", "pulley", "tyre", "pinion")) else 0.05} if m == "press_fit" else {})}
-            for a, b, m, why in c]
+    return [_join(*row) for row in c]
 
 
 def _wires():
-    def w(wid, a, b, kind, awg, slack=P.LEAD_SLACK, **kw):
-        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+    w = wirer("kind", "awg", "slack", order="id from to kind awg slack_mm *", via_as=list, slack=P.LEAD_SLACK)
     return [
         w("w_bat_sw", "battery.jst_rcy", "switch.in", "power", P.AWG_POWER),
         w("w_sw_rx", "switch.out", "rx.bat", "power", P.AWG_POWER),
@@ -168,7 +167,8 @@ def make_spec():
         "parts": _parts(), "fasteners": fasteners.records(), "wires": _wires(), "connections": _connections(),
         "gears": [{"a": "pinion", "b": "arm", "teeth_a": P.PINION_TEETH, "teeth_b": P.ARM_TEETH, "module": P.GEAR_M}],
         "teardown": [{"parts": ["arm"], "dir": [0, P.PIVOT_Y - P.AM_Y, P.PIVOT_Z - P.AM_Z]}, {"parts": ["arm_motor", "pinion"], "dir": [0, 0, 1]}],
-        "allow_overlap": [{"a": "pinion", "b": "arm_motor", "max_depth_mm": 0.3, "reason": "the D-shaft turns with the pinion; the catalogue draws shaft and gearbox as one still body"}],
+        "allow_overlap": [overlapper()("pinion", "arm_motor", 0.3,
+                                       "the D-shaft turns with the pinion; the catalogue draws shaft and gearbox as one still body")],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": f"reference/thwack_attack.{k}.webp", "mask": f"reference/thwack_attack.{k}_mask.png", "view": v, "approximate": True} for k, v in PHOTOS.items()],
         "reference_copy": {"robot": "Thwack Attack", "source": "AWS wiki photos aws74, aws76, aws77"},
@@ -179,6 +179,4 @@ def make_spec():
 
 
 def main():
-    out = Path(__file__).resolve().parents[2] / "spec.json"
-    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print(f"wrote {out}")
+    write_spec(Path(__file__).resolve().parents[2], make_spec(), end="\n")
