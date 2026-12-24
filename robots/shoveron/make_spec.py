@@ -83,7 +83,7 @@ for t, s in SIDES:
     made(f"belt_{t}", "belt", material="rubber", process="cots", color=P.BLACK, label="O-ring drive to the front wheel",
          belt={"pulleys": [hb, hf], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
                "length_mm": round(math.pi * P.BELT_ID, 2), "width_mm": P.BELT_CS})
-    cots(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, P.REAR_AXLE_Y, P.REAR_AXLE_Z], [0, 0, 0 if s > 0 else 180], retained="clamp",
+    cots(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, P.REAR_AXLE_Y, P.REAR_AXLE_Z], [*P.MOTOR.spec_rot(s)], retained="clamp",
          retained_reason="gearbox drops between two ribs; the screwed bracket holds it down")
     cots(f"ins_axle_{t}", "insert", P.AXLE_INSERT_ID, [s * (P.HALF_W - P.AXLE_INSERT_L / 2), P.FRONT_AXLE_Y, P.FRONT_AXLE_Z], [0, 90, 0], retained="press_fit")
     overlap(f"ins_axle_{t}", "chassis", 0.2, "3.5 mm insert melted into its 3.2 mm bore")
@@ -117,9 +117,9 @@ for t, s in SIDES:
     connect(fk, pod, "interlock", "fork stands in a slot of the block that takes the side and lifting loads; the cross screw keeps it in", mechanical_key=True)
 
 # ------------------------------------------------------------------------------------------------- bought parts
-cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], [90, 0, 90], retained="screws", label="9 g servo, turns the shovel")
-cots("battery", "battery", P.BATTERY_ID, [0, P.BATTERY_Y, P.FLOOR_Z + P.PAD + P.BATTERY_SIZE[2] / 2], retained="tape", label="2S 180 mAh LiPo")
-cots("rx_esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.FLOOR_Z + P.PAD + P.ESC_SIZE[2] / 2], retained="tape", label="receiver and drive ESC")
+cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], [*P.SERVO_ROT], retained="screws", label="9 g servo, turns the shovel")
+cots("battery", "battery", P.BATTERY_ID, [0, P.BATTERY_Y, P.FLOOR_Z + P.PAD + P.BATTERY.size[2] / 2], [*P.BATTERY.spec_rot], retained="tape", label="2S 180 mAh LiPo")
+cots("rx_esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.FLOOR_Z + P.PAD + P.ESC.size[2] / 2], [*P.ESC.spec_rot], retained="tape", label="receiver and drive ESC")
 cots("switch", "switch", P.SWITCH_ID, [P.SWITCH_X, *P.SWITCH_YZ], [90, 0, 90], tool_free=True, marked=True,
      label="POWER ON/OFF", off_dir=[0, -1, 0], retained="adhesive")
 
