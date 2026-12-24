@@ -181,6 +181,7 @@ HP_OUTLINE = ((-106.0, 2.4), (-97.0, 1.2), (-52.0, 6.4), (-39.4, 8.2), (-38.0, 1
               (-61.4, 25.0), (-61.4, 34.0), (-84.2, 34.0), (-82.4, 25.0), (-81.6, 16.0), (-83.6, 10.6), (-96.0, 7.2))
 ARM_EDGE_R = 1.2
 HP_SCREWS = ((-42.4, 12.4), (-62.0, 9.6), (-82.6, 7.8))
+HP_SCREW_D = 2.0
 ARM_RIM, ARM_WEB = 1.5, 1.0                          # the beam is a one-sided channel: rim and web
 ARM_BOSS_R = 3.2
 ARM_BAY_Y1, ARM_RIB_Y, ARM_RIB_T = 3.0, -18.0, 1.6    # pockets stop here before the hub; one cross rib
@@ -196,6 +197,12 @@ BLADE_T = 2.0
 BLADE_X1 = WM_X - MOTOR_HALF - 0.03
 BLADE_X0 = BLADE_X1 - BLADE_T
 CAP_T = 1.9
+PHASE_PORT = [-5.0, -12.2, 0.0]                      # motor frame: its own leads run flat on the plate until past the bell's rim
+LEAD_LIFT = 1.2                                      # lead centre off the face it is taped to
+LEAD_EYE_R = 1.6                                     # hole in the hammer plate the leads pass through, beside the bell
+# weapon lead up the arm: x lane, y from the motor's lead end, z (stowed pose); it passes the lock pin's head on the spike side
+ARM_LEAD = (("hole", 4.6, Z_TOP + 1.0), ("cheek", 4.6, 42.0), ("side", 2.6, 52.0), ("side", 0.6, 80.0), ("side", -1.6, 92.0),
+            ("side", -1.6, 111.0), ("side", 0.0, PIVOT_Z + PIVOT_Y - HEAD_Y))
 CAP_SLOT_R, BELL_PHASE = 1.25, 45.0
 STATOR_BC_R, BELL_BC_R = 4.5, 2.5
 MOTOR_SHAFT_R = 1.6
@@ -229,3 +236,10 @@ def on_plate(down, back=0.0):
 
 
 HEAD_S = stow(HEAD_Y, HEAD_Z)
+
+
+def arm_lead():
+    """Weapon lead from the lid hole up the arm: clear of the cheek, along the hammer plate, then through its eye to the motor."""
+    y0 = HEAD_S[0] + PHASE_PORT[1]
+    x = {"hole": LEAD_HOLE[0], "cheek": CHEEK_R_X[1] + 2 * LEAD_LIFT, "side": HP_X[1] + LEAD_LIFT}
+    return [[x[lane], y0 + dy, z] for lane, dy, z in ARM_LEAD]
