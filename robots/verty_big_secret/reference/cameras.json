@@ -1,0 +1,67 @@
+{
+ "frame": "vbs.py frame, mm: +x robot right, +y forward, z = 0 at the underside of the tub (spec.json z = this z - AXLE_Z)",
+ "model": "u = f*X/Z + w/2, v = f*Y/Z + h/2 with [X Y Z] = R (p - position); X right, Y down, Z into the picture",
+ "solved": "one bundle over the three photos of this robot and the three of Verty Little Secret (its landmarks are in robots/verty_little_secret/reference/cameras.json): lid screws, fork bolts, nose corners, horn tips and fork tips; scale from the BE1806 bolt pattern, 16 x 12 mm",
+ "views": [
+  {
+   "photo": "verty_big_secret.aws74.webp",
+   "size": [
+    1291,
+    923
+   ],
+   "focal_px": 3386.5,
+   "position": [
+    244.47,
+    282.89,
+    213.71
+   ],
+   "R": [
+    [
+     -0.749778,
+     0.658019,
+     0.069593
+    ],
+    [
+     0.286645,
+     0.417798,
+     -0.862137
+    ],
+    [
+     -0.596378,
+     -0.626463,
+     -0.501873
+    ]
+   ]
+  },
+  {
+   "photo": "verty_big_secret.aws76.webp",
+   "size": [
+    1831,
+    1520
+   ],
+   "focal_px": 3413.9,
+   "position": [
+    205.53,
+    144.65,
+    149.22
+   ],
+   "R": [
+    [
+     -0.532108,
+     0.839507,
+     0.10995
+    ],
+    [
+     0.365748,
+     0.345033,
+     -0.864397
+    ],
+    [
+     -0.763603,
+     -0.419739,
+     -0.490642
+    ]
+   ]
+  }
+ ]
+}

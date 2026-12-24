@@ -131,8 +131,8 @@
   {
    "id": "fork_bar",
    "kind": "wedge",
-   "material": "abs",
-   "process": "fdm",
+   "material": "aluminium",
+   "process": "cnc",
    "shape": {
     "type": "model",
     "file": "src/build_duck.py",
@@ -151,8 +151,7 @@
     0.0
    ],
    "color": "#26309a",
-   "label": "blue printed bar with three tines, three screws",
-   "print_orientation": "-z"
+   "label": "blue anodised aluminium bar with three tines, three screws"
   },
   {
    "id": "hook_r",

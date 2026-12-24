@@ -1,0 +1,32 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 2,
+ "weapon": {
+  "kind": "disc",
+  "axis": "x",
+  "teeth": 3
+ },
+ "photos": [
+  "verty_big_secret.aws74.webp",
+  "verty_big_secret.aws76.webp"
+ ],
+ "view": {
+  "verty_big_secret.aws74.webp": "front_right_iso",
+  "verty_big_secret.aws76.webp": "front_right_iso"
+ },
+ "view_source": {
+  "verty_big_secret.aws74.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
+  "verty_big_secret.aws76.webp": "solved camera (reference/cameras.json, azimuth 27, elevation 30): the motor's screws and phase-lead window face the camera, and they are on the robot's right, as in the AWS 74 photo; replaces the automatic label front_left_iso at 45 deg"
+ },
+ "build": {
+  "verty_big_secret.aws74.webp": {
+   "spec": "spec_aws74.json",
+   "why": "saw weapon, and corner blocks with wheel guards instead of the small nose wedges",
+   "weapon": {
+    "kind": "disc",
+    "axis": "x",
+    "teeth": 5
+   }
+  }
+ }
+}
