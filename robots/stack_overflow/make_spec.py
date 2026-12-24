@@ -5,8 +5,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
-from stackover import params as P  # noqa: E402
-from stackover import parts as G  # noqa: E402
+from stackover import params as P
+from stackover import parts as G
 
 O = [0.0, 0.0, 0.0]
 UP, DOWN = [0, 0, 1], [0, 0, -1]
@@ -52,7 +52,7 @@ made("floor", "structure", **PC, label="clear 1 mm polycarbonate floor")
 made("rear", "armor", material="aluminium", process="waterjet", color=ALU, label="1 mm aluminium rear plate")
 made("wedge", "wedge", material="aluminium", process="sheet_bent", color=ALU, label="1 mm aluminium folded wedge: centre face, two side facets, two ears")
 for s, sx in SIDES:
-    def flip(v):
+    def flip(v, sx=sx):
         return [sx * v[0], v[1], v[2]]
     side, green, front, lid, blk = (f"{n}_{s}" for n in ("side", "green", "front", "lid", "block"))
     made(side, "structure", **PC, label="clear 1.5 mm polycarbonate side")

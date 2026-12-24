@@ -9,7 +9,7 @@ for _p in (ROOT, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from stackover import parts  # noqa: E402
+from stackover import parts
 
 
 def build(part="floor", **_kw):

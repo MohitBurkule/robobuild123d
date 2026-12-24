@@ -2,11 +2,24 @@
 import math
 
 import build123d as bd
-
 from robot.cad import gears
 
 from . import params as P
-from .shapes import Sheet, both, hollow, left, one, pit, plan, rod_along, rod_x, rod_z, side_profile, soften, span
+from .shapes import (
+    Sheet,
+    both,
+    hollow,
+    left,
+    one,
+    pit,
+    plan,
+    rod_along,
+    rod_x,
+    rod_z,
+    side_profile,
+    soften,
+    span,
+)
 
 
 # ================================================================================================= clear box
@@ -122,7 +135,7 @@ LEDGE_Z = P.FLOOR_Z + P.BAT[2] + P.LEDGE_GAP
 def post_corner(reach=P.CORNER_BACK, ledge=LEDGE_Z):
     f = P.front_y
     lo, hi = P.FLOOR_Z, P.POST_TOP
-    in_y = lambda z: f(z, P.FRONT_T) - P.EPS  # noqa: E731
+    in_y = lambda z: f(z, P.FRONT_T) - P.EPS
     back, over = P.CORNER_Y0, P.CORNER_Y0 - P.LEDGE
     rise = over - reach
     pts = [(back, lo), (in_y(lo), lo), (in_y(hi), hi), (reach, hi), (reach, ledge + rise), (over, ledge), (back, ledge)]
@@ -406,7 +419,7 @@ def arm_gear():
     (y0, z0), (y1, z1) = P.ARM_TOP[:2]
     k = (z1 - z0) / (y1 - y0)
     n = math.hypot(1, k)
-    drop = lambda y, t: (y + t * k / n, z0 + (y - y0) * k - t / n)  # noqa: E731
+    drop = lambda y, t: (y + t * k / n, z0 + (y - y0) * k - t / n)
     t0, t1 = P.ARM_T, P.ARM_T + P.TONGUE_T
     seat = y0 - P.FIT
     top = drop(seat, t0)
