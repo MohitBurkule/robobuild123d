@@ -96,17 +96,18 @@ def _made(world, r):
     return out
 
 
+VOX_GRID = 2  # raise when _vox numbers its cells differently, then rebuild the shipped template data
+
+
 def _vox(bodies, pitch=VOX):
-    from .. import cache
+    """Cells of one grid shared by everything in the world whose centre lies in a body."""
     pts = []
     for b in bodies:
         lo, hi = b.aabb
-        g = [np.arange(lo[i] + pitch / 2, hi[i], pitch) for i in range(3)]
-        if any(len(x) == 0 for x in g):
-            continue
-        P = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
-        P = P[b.inside(P)]
-        pts.append(np.round(P / pitch).astype(int))
+        g = [np.arange(int(np.floor(lo[i] / pitch)), int(np.ceil(hi[i] / pitch))) for i in range(3)]
+        cells = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
+        if len(cells):
+            pts.append(cells[b.inside((cells + 0.5) * pitch)])
     if not pts:
         return set()
     return set(map(tuple, np.concatenate(pts)))
@@ -340,7 +341,7 @@ def template_data(rebuild=False):
         have = z["data"].item()
     out, changed = {}, False
     for p in sorted(TEMPLATES.glob("*.json")):
-        h = f"{_thash(p)}-t{photocam.COARSE_MM:g}"  # the triangles' grid is part of the data
+        h = f"{_thash(p)}-t{photocam.COARSE_MM:g}-v{VOX_GRID}"  # both grids are part of the data
         if p.stem in have and have[p.stem]["hash"] == h:
             d = have[p.stem]
         else:

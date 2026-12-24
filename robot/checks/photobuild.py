@@ -108,7 +108,7 @@ def _same(a, b) -> bool:
 
 
 def _body_overlap(r, w, r2, w2) -> float:
-    """Voxel IoU of the biggest made part of `w` with its namesake in `w2` (0 when that part is missing)."""
+    """Shared volume over joint volume of the biggest made part of `w` with its namesake in `w2` (0 when that part is missing)."""
     from .likeness import VOX, _jac, _made, _vox
     made = [b for b in _made(w, r) if b.kind == "structure"] or _made(w, r)
     if not made:
@@ -119,7 +119,10 @@ def _body_overlap(r, w, r2, w2) -> float:
         return 0.0
     if _same(big, twin):
         return 1.0
-    # a carbon plate is thinner than the usual grid: two cells through the thinner side, but no finer than MIN_VOX
+    shared, va, vb = (float(m.volume()) for m in (big.manifold ^ twin.manifold, big.manifold, twin.manifold))
+    if min(va, vb) > 1e-6:   # exact, so a tub with 1.2 mm walls does not depend on where a grid falls
+        return shared / (va + vb - shared)
+    # a mesh that is no closed solid is compared on a grid; a carbon plate is thinner than the usual grid: two cells through the thinner side, but no finer than MIN_VOX
     pitch = float(np.clip(min(np.ptp(b.aabb, axis=0).min() for b in (big, twin)) / 2, MIN_VOX, VOX))
     return _jac(_vox([big], pitch), _vox([twin], pitch))
 
