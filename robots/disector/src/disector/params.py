@@ -143,13 +143,14 @@ FORK_SIDE = [(-2.9, -2.9), (4.0, -2.9), (26.0, -2.2), (38.6, -0.5), (FORK_LEN, 0
 FORK_EDGE_R = 0.4
 FORK_DROOP = 12.0                         # further down than level floor, as in the photo (robot held off the ground)
 HINGE_R = 1.0
-FIN_PAD = [(48.9, 18.4), (39.0, 17.2), (39.6, 32.8), (48.9, 32.8)]
+FIN_PAD_X, FIN_FOOT_X = 48.9, 51.0       # outer edge behind the side plate's face / lower corner in front of it, ends inside the strip
+FIN_PAD = [(FIN_PAD_X, 18.4), (39.0, 17.2), (39.6, 32.8), (FIN_PAD_X, 32.8)]
 FIN_PAD_T = 3.2
 FIN_SCREWS = [(41.1, 23.1), (43.2, 26.3)]
 FIN_KEY_X, FIN_KEY_S, FIN_KEY_L = (45.4, 47.2), (17.8, 20.0), 3.4      # tongue behind the pad, seated in a slot of the tub
 FIN_T = 2.4
-FIN_ROOT, FIN_TIP = (46.6, 12.4), (72.2, 50.6)
-FIN_ROOT_Z0, FIN_Z0, FIN_TOP_ROOT, FIN_TOP_TIP = 2.9, 1.0, 14.2, 12.3
+FIN_ROOT, FIN_TIP = (45.4, 12.4), (72.2, 50.6)
+FIN_Z0, FIN_TOP_ROOT, FIN_TOP_TIP = 1.0, 14.2, 12.3
 
 # --- Deck, strip, servo cover, switch --------------------------------------------------------------------------------
 STRIP_T = 1.5

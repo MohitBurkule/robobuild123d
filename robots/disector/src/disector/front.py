@@ -73,11 +73,12 @@ def fin_key(gap=0.0):
 
 def build_fin(side):
     """Flared outer arm: pad with two screws and an upright strip that runs outward and forward."""
-    pad = _above_belly(slab_n(P.FIN_PAD, -P.SHEET_T, P.FIN_PAD_T, P.ROOT_R))
+    face = [*P.FIN_PAD[:-1], (P.FIN_FOOT_X, P.FIN_PAD[-1][1])]
+    pad = _above_belly(slab_n(P.FIN_PAD, -P.SHEET_T, P.FIN_PAD_T, P.ROOT_R) + slab_n(face, 0, P.FIN_PAD_T, P.ROOT_R))
     (x0, y0), (x1, y1) = P.FIN_ROOT, P.FIN_TIP
     d = bd.Vector(x1 - x0, y1 - y0, 0)
     out = bd.Vector(d.Y, -d.X, 0).normalized() * P.FIN_T
-    side_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x0, y0, P.FIN_ROOT_Z0), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP),
+    side_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x0, y0, P.Z_BELLY), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP),
                                               bd.Vector(x0, y0, P.FIN_TOP_ROOT)], close=True))
     strip = bd.Solid.extrude(side_face, out)
     strip = strip - slab_n([(-P.FAR, -P.FAR), (P.FAR, -P.FAR), (P.FAR, P.FAR), (-P.FAR, P.FAR)], -P.FAR, 0)
