@@ -273,8 +273,10 @@ def switch_pocket():
 
 
 def tongue_plan(sx):
-    """Outline of the tub floor with one tongue, its root rounded into the front wall."""
-    tongue = bd.fillet(rect(sx * P.TONGUE_X0, sx * P.TONGUE_X1, 0, P.TONGUE_Y1).vertices().group_by(bd.Axis.Y)[-1], P.CORNER_R)
+    """Outline of the tub floor with one tongue, its root rounded into the front wall. In front of the wheel the
+    tongue fills the wedge from side to side, so its whole nose is carried."""
+    tongue = rect(sx * P.TONGUE_X0, sx * P.TONGUE_X1, 0, P.TONGUE_Y1) + rect(sx * P.TONGUE_XA, sx * P.TONGUE_XB, P.TONGUE_Y2, P.TONGUE_Y1)
+    tongue = bd.fillet(tongue.vertices().group_by(bd.Axis.Y)[-1], P.TONGUE_R)
     return soften(tongue + bd.RectangleRounded(2 * P.BODY_HW, 2 * P.BODY_HL, P.CORNER_R), P.TONGUE_R)
 
 
@@ -291,7 +293,11 @@ def tub():
     for sx in (1, -1):
         for y in (P.AXLE_F, P.AXLE_R):
             body += motor_cradle(sx, y)
-        body += plate(tongue_plan(sx) & rect(-2 * hw, 2 * hw, P.INNER_HL + P.EPS, P.TONGUE_Y1), P.TONGUE_Z0, P.TONGUE_Z0 + P.TONGUE_T)
+        tongue = plate(tongue_plan(sx) & rect(-2 * hw, 2 * hw, P.INNER_HL + P.EPS, P.TONGUE_Y1), P.TONGUE_Z0, P.TONGUE_Z0 + P.TONGUE_T)
+        # its front end bears in the wedge's nose; the top edges clear the rounded corners there
+        nosed = span(sx * P.TONGUE_XA, sx * P.TONGUE_XB, 0, P.TONGUE_Y1, 0, P.TONGUE_Z0 + P.TONGUE_T).solids()[0]
+        rim = [e for e in nosed.edges().group_by(bd.Axis.Z)[-1] if e.center().Y > P.FIT]
+        body += tongue & nosed.fillet(P.TONGUE_R, rim)
     for x, y in P.right_screws() + P.left_screws() + P.cover_screws():
         body += column(x, y)
     # pivot lugs, rounded on top about the pin's end of the block
@@ -313,7 +319,7 @@ def tub():
     spots += [(x, -hl + k * P.LUG_L / 2, P.LID_Z0) for x in (P.PIN_X0, P.PIN_X1) for k in (0, 1, 2)]
     body = blend(body, spots)
     # corner fillers on the tongues end where the tongues do
-    ahead = span(-hw, hw, hl, P.TONGUE_Y1, 0, P.LID_Z0)
+    ahead = span(-hw, hw, hl, P.TONGUE_Y2, 0, P.LID_Z0)
     for sx in (1, -1):
         ahead -= plate(tongue_plan(sx), 0, P.LID_Z0)
     body = one(body - ahead)
@@ -518,18 +524,26 @@ def scoop():
 
 
 def wedge_r():
-    """Right side wedge: shell in front of the wheel, dropped over the tub's tongue. Two posts hang from its skin and
-    stand on the tongue; the screws come up through the tongue into them."""
-    args = (P.WEDGE_BACK, P.WEDGE_TOP, P.WEDGE_TIP_Y, P.WEDGE_ANGLE)
-    outer = ramp(P.WEDGE_X0, P.WEDGE_X1, *args, P.SCOOP_R, P.SCOOP_TOP_R)
-    body = outer - hollow(P.WEDGE_X0, P.WEDGE_X1, *args, -P.OPEN)
+    """Right side wedge: shell with a solid nose in front of the wheel, dropped over the tub's tongue. Two posts stand on
+    the tongue; the screws come up through the tongue into them."""
+    args = (P.WEDGE_BACK, P.WEDGE_TOP, P.WEDGE_TIP_Y + P.WEDGE_BLUNT, P.WEDGE_ANGLE)
+    outer = ramp(P.WEDGE_X0, P.WEDGE_X1, *args, P.SCOOP_R, P.SCOOP_TOP_R) & span(P.WEDGE_X0, P.WEDGE_X1, 0, P.WEDGE_TIP_Y, 0, P.WEDGE_TOP)
     seat = P.TONGUE_Z0 + P.TONGUE_T
     (xa, ya), (xb, yb) = P.WEDGE_SCREWS
+    # solid nose: a thin skin would fold under a hit on the tip. It starts at the front post; below, the tongue slides under it
+    inside = (P.WEDGE_X0 + P.SIDE_T, P.WEDGE_X1 - P.SIDE_T)
+    behind = span(*inside, 0, yb, -P.OPEN, P.WEDGE_TOP) + span(*inside, 0, P.TONGUE_Y1 + P.POCKET / 2, -P.OPEN, seat)
+    cavity = one(hollow(P.WEDGE_X0, P.WEDGE_X1, *args, -P.OPEN) & behind)
+    corners = [e for e in cavity.edges().filter_by(bd.GeomType.LINE)
+               if e.center().Y > yb - P.FIT and max((e @ 0).Z, (e @ 1).Z) > P.LIP_Z]
+    body = outer - cavity.fillet(P.BLEND, corners)
     r, wall = P.WEDGE_BOSS_R, P.WEDGE_X0 + P.SIDE_T
     # rear post: carried by the inner side wall, free on top
     plan = bd.Pos(xa, ya) * bd.Circle(r) + rect(wall - P.EPS, xa, ya - r, ya + r) + rect(wall - P.EPS, wall, ya - 2 * r, ya + 2 * r)
     body += plate(soften(plan, P.COVE), seat, P.WEDGE_POST_Z) & outer
-    body += rod_z(r, seat, P.WEDGE_TOP, xb, yb) & outer
+    # front post: half sunk into the solid nose
+    plan = bd.Pos(xb, yb) * bd.Circle(r) + rect(*inside, yb, yb + r)
+    body += plate(soften(plan, P.COVE), seat, P.WEDGE_TOP) & outer
     body = one(body - span(P.BODY_HW, P.WEDGE_X1 + 1, 0, P.WEDGE_BACK_OUT, -1, P.WEDGE_TOP + 1))
     root = [e for e in body.edges() if seat + P.FIT < e.center().Z and e.geom_type != bd.GeomType.LINE
             and all(abs(math.hypot((e @ k).X - xb, (e @ k).Y - yb) - r) < P.FIT / 10 for k in (0, 0.5, 1))]
