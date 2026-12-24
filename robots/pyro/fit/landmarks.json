@@ -1,0 +1,18 @@
+{
+ "photo": "pyro.aws71.webp",
+ "size": [1683, 1242],
+ "points": {
+  "right pod, front inner lower corner": ["pod_inner", [966, 990]],
+  "left pod, front inner lower corner": ["-pod_inner", [1133, 937]],
+  "right fork tip, outer": ["fork_outer", [825, 1170]],
+  "right fork tip, inner": ["fork_inner", [895, 1150]],
+  "left fork tip, inner": ["-fork_inner", [1395, 988]],
+  "left fork tip, outer": ["-fork_outer", [1447, 970]],
+  "right rail screw": ["rail_screw", [418, 938]],
+  "left rail screw": ["-rail_screw", [1487, 632]],
+  "right pod, crease at the slot": ["crease", [732, 592]],
+  "right deck corner over the pod": ["deck_front", [345, 500]],
+  "right deck corner at the rear": ["deck_rear", [245, 240]],
+  "axle end in the right upright": ["axle_right", [797, 507]]
+ }
+}
