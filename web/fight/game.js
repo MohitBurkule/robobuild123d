@@ -5,7 +5,15 @@ import { Sim, ARENAS } from './sim.js';
 const $ = id => document.getElementById(id);
 const DOCS = {};
 for (const m of await (await fetch('./robots/meta.json')).json()) DOCS[m.id] = m;
-async function need(id) { if (!DOCS[id].groups) DOCS[id] = await (await fetch(`./robots/${id}.json`)).json(); }
+function mergeWeapons(d) {  // sim has one weapon joint: fuse coaxial weapon groups into one rigid weapon
+  const ws = d.groups.filter(x => x.kind === 'weapon'); if (ws.length < 2) return d;
+  const m = ws.reduce((a, w) => a + w.mass, 0), com = [0, 1, 2].map(i => ws.reduce((a, w) => a + w.mass * w.com[i], 0) / m), I = [0, 0, 0, 0, 0, 0];
+  for (const w of ws) { const r = [0, 1, 2].map(i => w.com[i] - com[i]), r2 = r[0] ** 2 + r[1] ** 2 + r[2] ** 2;
+    [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].forEach(([a, b], k) => { I[k] += w.inertia[k] + w.mass * ((a === b ? r2 : 0) - r[a] * r[b]); }); }
+  const w0 = ws[0]; d.groups = d.groups.filter(x => x.kind !== 'weapon' || x === w0);
+  Object.assign(w0, { mass: m, com, inertia: I, parts: ws.flatMap(w => w.parts) }); return d;
+}
+async function need(id) { if (!DOCS[id].groups) DOCS[id] = mergeWeapons(await (await fetch(`./robots/${id}.json`)).json()); }
 for (const [k, v] of Object.entries(ARENAS)) $('arena').add(new Option(v.name, k));
 for (const s of ['r0', 'r1']) for (const [k, v] of Object.entries(DOCS)) $(s).add(new Option(`${v.name} (${v.robot_type.replace('_', ' ')}, ${v.mass_g} g)`, k));
 $('r0').value = 'revron'; $('r1').value = 'wedge_2wd';
