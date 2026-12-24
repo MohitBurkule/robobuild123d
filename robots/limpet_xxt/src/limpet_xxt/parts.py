@@ -256,7 +256,7 @@ def tub():
 
 # --------------------------------------------------------------------------------------------------------- lids
 def _lid(side):
-    """Lid plate in its own frame (centred), covering tub wall to centre channel edge on one side."""
+    """One half of the lid (centred on its own side plate), from the tub wall to the robot's centre line, and where it sits."""
     s = side
     w = TUB_W / 2 - CHANNEL_HALF_W
     plate = bd.Box(LID_X1 - BODY_X0, w, LID_T)
@@ -303,17 +303,18 @@ def _lid(side):
     return plate, (cx, cy, TUB_Z1 + LID_T / 2)
 
 
-def lid_right():
-    return _lid(-1)[0]
+def lid():
+    """One-piece PC cover over the whole tub, in its own frame: both sides, the deck over the channel, the lever slot."""
+    x0, _, z0 = lid_at()
+    halves = []
+    for side in (-1, 1):
+        half, (cx, cy, cz) = _lid(side)
+        halves.append(bd.Pos(cx - x0, cy, cz - z0) * half)
+    return halves[0].fuse(halves[1]).clean().solid()
 
 
-def lid_left():
-    return _lid(1)[0]
-
-
-def lid_at(side):
-    w = TUB_W / 2 - CHANNEL_HALF_W
-    return ((BODY_X0 + LID_X1) / 2, side * (CHANNEL_HALF_W + w / 2), TUB_Z1 + LID_T / 2)
+def lid_at():
+    return ((BODY_X0 + LID_X1) / 2, 0.0, TUB_Z1 + LID_T / 2)
 
 
 # --------------------------------------------------------------------------------------------------- side plates
