@@ -5230,7 +5230,7 @@
       },
       "at": [
        -1.0,
-       -1.7321,
+       1.7321,
        0.0
       ]
      },
@@ -5912,7 +5912,7 @@
       },
       "at": [
        -1.0,
-       1.7321,
+       -1.7321,
        0.0
       ]
      },
@@ -9530,7 +9530,7 @@
        },
        "at": [
         -1.0,
-        -1.7321,
+        1.7321,
         0.0
        ]
       },
@@ -10216,7 +10216,7 @@
        },
        "at": [
         -1.0,
-        1.7321,
+        -1.7321,
         0.0
        ]
       },
@@ -12974,6 +12974,74 @@
    "fused_with": "tub"
   },
   {
+   "id": "label",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "nameplate.py",
+    "params": {
+     "at": [
+      -25.7,
+      0,
+      13.5
+     ],
+     "thickness": 0.1,
+     "text": "MUTANT",
+     "height": 7.5,
+     "size": [
+      37.8,
+      12.9
+     ],
+     "shift": [
+      1.2,
+      -1.25
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "color": "#f1f1ee",
+   "label": "white name strip",
+   "solids": 2,
+   "solids_reason": "the strip and the white inside each A"
+  },
+  {
+   "id": "label_name",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "nameplate.py",
+    "params": {
+     "at": [
+      -25.7,
+      0,
+      13.5
+     ],
+     "thickness": 0.1,
+     "text": "MUTANT",
+     "height": 7.5
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "color": "#15181a",
+   "label": "MUTANT in black print",
+   "solids": 6,
+   "solids_reason": "separate printed letters in the strip"
+  },
+  {
    "id": "weapon",
    "kind": "weapon",
    "material": "steel",
@@ -13518,6 +13586,7 @@
    "material": "steel",
    "process": "cots",
    "stock": "the 2004's own 3 mm rotor shaft",
+   "shaft_of": "weapon_motor_can",
    "parent": "weapon",
    "rotates_with": "weapon",
    "mass_g": 0.01,
@@ -16047,6 +16116,18 @@
    "method": "snap",
    "reason": "socket snaps into the lid's printed sleeve and rests on its floor; the mating plug is only in place on the bench",
    "mechanical_key": true
+  },
+  {
+   "a": "label",
+   "b": "front_plate_l",
+   "method": "tape",
+   "reason": "self-adhesive name strip on the flat upper face of the plate; it carries no load"
+  },
+  {
+   "a": "label_name",
+   "b": "front_plate_l",
+   "method": "tape",
+   "reason": "black print of the same strip, drawn as its own film on the plate; it carries no load"
   }
  ],
  "allow_overlap": [

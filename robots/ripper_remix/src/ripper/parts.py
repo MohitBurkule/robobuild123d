@@ -238,7 +238,8 @@ def floor():
     plan -= both(box(x_end, BIG / 2, P.WHEEL_Y - r, P.WHEEL_Y + r, 0, P.TALL))
     f = plan + both(cradle()) + servo_frame() + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.SW_FENCE)
     f += battery_rails() + fence(0, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE)
-    f += box(P.SW_X - P.SW_L / 2, P.SW_X + P.SW_L / 2, P.SW_Y - P.SW_W / 2, P.SW_Y + P.SW_W / 2, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.SW_LIFT)
+    lx, ly = P.SW_L / 2 + P.FENCE_GAP + P.FUSE, P.SW_W / 2 + P.FENCE_GAP + P.FUSE       # seat runs into the fence: no thin strip beside the slot
+    f += box(P.SW_X - lx, P.SW_X + lx, P.SW_Y - ly, P.SW_Y + ly, P.FLOOR_Z - P.FUSE, P.FLOOR_Z + P.SW_LIFT)
     f = soften(f, P.FIL, at_mid(clear_of_pockets)) - switch_window()
     for x, y, z in servo_screws():
         f -= rod((x, y, z), (-1, 0, 0), P.TAP_D / 2, P.TAP_DEEP)
