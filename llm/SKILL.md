@@ -5,13 +5,20 @@ Units are mm and degrees; X lateral (left +x), Y forward, Z up; wheel centres at
 
 ## Workflow (the whole skill is this loop)
 
+0. `robot doctor` - a missing Python package makes checks crash; that is the machine's fault, not the design's.
 1. Start from a template, never a blank file: `robot template wedge_2wd > spec.json` (templates: hspin_bar, revron, revron_ant, vspin_drisk, wedge_2wd).
-2. `robot verify spec.json --json report.json` - exit 0 means the design gate passed, 2 blockers, 3 PARTIAL (no blocker, but groups were left out: no pass).
-3. Read the failures with `robot llm-report report.json` (compact, blockers first, each with `fixes`).
-   Re-run it with `--prev last_report.json` to see the delta: `fixed` / `new` / `still` finding ids, and the mass move.
-4. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.
-5. Repeat until `blockers` is 0. Warnings are acceptable; blockers never are.
+2. While editing: `robot verify spec.json --tier inner --llm` (seconds). It prints the root causes with the measured numbers and the edit.
+3. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.
+4. Repeat 2 and 3 until it says 0 blockers. It then says PARTIAL (exit 3): the slow groups have not been judged.
+5. `robot verify spec.json --llm` (the full tier, minutes). Exit 0 is the only pass; 2 means blockers, back to 3. Warnings are acceptable, blockers
+   never are. After fixing, `robot verify spec.json --failing --llm` runs only what failed, and the full tier once nothing does.
 6. `robot render spec.json iso out.png` to look at it, `robot export spec.json <slug> <dir>` when done.
+
+## Two files, do not mix them
+
+- `spec.json` is the robot itself: every part, screw and wire. `robot verify`, `render` and `export` read it. Edit it directly.
+- `design.json` is a short order for the generator (motor, body size, front). `robot build design.json` turns it into a spec.json. The patch language and
+  the MCP tools `validate` and `build` take this one. `robot build --schema` lists its keys.
 
 ## Rules profiles (E4)
 
@@ -22,12 +29,12 @@ The `profile` key of the spec selects a rules profile (`robot profiles` lists th
 
 ## Machine interfaces
 
-- `robot llm-report report.json [--prev old.json]` - the compact report for your context window.
 - `robot explain <finding-id>` - what one finding id means and how to act on it.
-- `robot mcp` - stdio JSON-RPC server exposing the same thing as tools: schema, catalog, validate, explain, diff, guide.
+- `robot mcp` - stdio JSON-RPC server exposing the same thing as tools: schema, catalog, validate, build, verify, explain, diff, guide.
+- `robot verify spec.json --json report.json`, then `robot llm-report report.json [--prev old.json]`: as JSON, with what your edit fixed or broke.
 - Design patch language (iterate without resending the file): ops `set` / `nudge` / `unset` on dotted paths;
-  `robot design_io.patch.apply(design, patch)` returns the new design plus errors with the allowed sibling paths.
-- One error envelope everywhere: `{"ok": false, "errors": [{"path", "message", "expected", "actual"}]}`.
+  in Python, `robot.design_io.patch.apply(design, patch)` returns the new design plus errors with the allowed sibling paths.
+- Errors in a design.json: `{"code", "field", "message", "allowed", "suggestion", "hint"}`.
 
 ## Finding-id discipline
 

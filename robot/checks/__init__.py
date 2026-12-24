@@ -222,7 +222,9 @@ def verify_resolved(r, opts: Options) -> Report:
             except Exception as e:  # noqa: BLE001 - fail closed, never crash the report
                 findings.append(fail("checks.crashed", "checks", BLOCKER, "A check crashed",
                                      f"`{name}` raised {type(e).__name__}: {e}. Its verdicts are unknown.")
-                                .fix("Report this; the spec may hold geometry the check cannot handle."))
+                                .fix(f"This machine lacks the Python package `{e.name}`; the design is not at fault. Run `robot doctor`."
+                                     if isinstance(e, ModuleNotFoundError) else
+                                     "Report this; the spec may hold geometry the check cannot handle."))
                 ctx.not_checked.append(f"Check group `{name}` crashed: {type(e).__name__}")
                 tag(findings[-1:], name)  # a crashed parity group is a parity blocker, a crashed design group a design one
                 owned.append((name, "crashed", findings[-1:]))

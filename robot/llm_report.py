@@ -45,7 +45,7 @@ def compact(rep: dict, prev: dict | None = None, budget_chars: int = 6000) -> di
         seen.add(key)
         out["blockers"].append({"id": f.get("id"), "msg": f.get("message"), "expected": f.get("expected"),
                                 "actual": f.get("actual"), "parts": f.get("parts") or [],
-                                "fixes": f.get("repair") or []})
+                                "fix": f.get("fix_hint") or f.get("fix"), "fixes": f.get("repair") or []})
     for f in warnings:
         if len(out["warnings"]) < 20:
             out["warnings"].append({"id": f.get("id"), "msg": f.get("message"), "parts": f.get("parts") or []})

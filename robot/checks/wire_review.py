@@ -418,7 +418,7 @@ def rotor_clearance(ctx):
                                 f"wire `{wr.id}` passes {gap:.1f} mm from the volume swept by the `{grp}` rotor "
                                 f"({', '.join(ids[:4])}{'...' if len(ids) > 4 else ''}; {sw.label()}) at {np.round(Q[k], 1).tolist()}.")
                            .on(wr.id, *ids[:2]).here(Q[k]).expect(f">= {ROTOR_MIN_MM:g} mm", f"{gap:.1f} mm")
-                           .fix("Route the run away from the rotor (via points) or shield it; exempt with `rotor_ok`."))
+                           .fix("Route the run away from the rotor (via points) or shield it."))
     if not routed and spec.wires:
         ctx.not_checked.append("wire.rotor_clearance: routes not computed in this run (wiring group); used port + via polylines")
     if not out and groups:

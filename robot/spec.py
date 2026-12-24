@@ -124,9 +124,39 @@ def _name_tyres(parts):
                 rim.kind = "wheel_hub"
 
 
+# top-level keys the checks read from the raw spec, beside the fields of `Spec`
+TOP_KEYS = ("overlay", "params", "reference_copy", "proven_design", "requirements", "gears", "cluster", "weapon_lock", "archetype",
+            "archetype_params", "photos", "reference_cad", "reference_bom", "reference_doc", "harness", "review", "targets", "generator")
+LISTS = ("parts", "fasteners", "wires", "connections", "allow_overlap", "claims", "teardown")
+TABLES = ("electronics", "start_pose", "calibration", "sim")
+
+
+def schema_keys() -> dict:
+    """{section: its field names} of a spec."""
+    kinds = {"parts": Part, "fasteners": Fastener, "wires": Wire, "connections": Connection, "allow_overlap": AllowOverlap, "claims": Claim,
+             "electronics": Electronics, "joint": Joint, "weapon": Weapon, "belt": Belt, "tensioner": Tensioner}
+    out = {k: {f for f in make({}).__dict__ if f != "_extra"} for k, make in kinds.items()}
+    return {**out, "spec": {*Spec({}).to_dict(), "teardown", "sim", *TOP_KEYS}}
+
+
+def _shaped(d):
+    """The sections have the JSON type the fields are read as; says which one does not."""
+    if not isinstance(d, dict):
+        raise ValueError("the spec must be a JSON object")
+    for k in LISTS:
+        v = d.get(k)
+        if v is not None and not (isinstance(v, list) and all(isinstance(x, dict) for x in v)):
+            raise ValueError(f"`{k}` must be a list of objects: [{{...}}, {{...}}]")
+    for k in TABLES:
+        if d.get(k) is not None and not isinstance(d[k], dict):
+            raise ValueError(f"`{k}` must be an object")
+
+
 class Spec:
     def __init__(self, d: dict, base_dir: str | Path | None = None):
-        d = dict(d or {})
+        d = d if d is not None else {}
+        _shaped(d)
+        d = dict(d)
         if d.get("overlay"):  # declarative settings overlay (robot/overlay.py): a variant robot without code edits
             from . import overlay as _ov
 

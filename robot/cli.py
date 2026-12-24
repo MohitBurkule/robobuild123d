@@ -189,6 +189,19 @@ def catalog_size(e) -> tuple:
     return (round(bb.size.X, 2), round(bb.size.Y, 2), round(bb.size.Z, 2))
 
 
+def _catalog_miss(a) -> str:
+    """Why `robot catalog <id> --kind <kind>` finds nothing by name, with the nearest names; empty when both exist."""
+    import difflib
+
+    entries = catalog.catalog()
+    for asked, names, what in ((a.kind, sorted({e.kind for e in entries} | {"bearing"}), "kind"), (a.id, [e.id for e in entries], "id")):
+        if asked and asked not in names:
+            near = difflib.get_close_matches(asked, names, n=5, cutoff=0.4)
+            return f"no {what} `{asked}` in the catalogue; nearest: {', '.join(near)}" if near else \
+                f"no {what} `{asked}` in the catalogue" + (f"; kinds: {', '.join(names)}" if what == "kind" else "")
+    return ""
+
+
 def _catalog_filter(a) -> int:
     """`robot catalog --kind battery --fits 40x20x12 --max-mass 15`: catalogue parts that fit a measured free box
     (e.g. a `probe --place` box), smallest first. Look parts up; don't guess and retry."""
@@ -238,7 +251,7 @@ def _catalog_filter(a) -> int:
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="robot", description="Antweight robot builder and verifier (build123d)")
     sub = ap.add_subparsers(dest="cmd")
-    sub.add_parser("guide")
+    sub.add_parser("guide").add_argument("section", nargs="?", help="start of a `##` heading: print only that section")
     from . import doctor  # stdlib only: must load even when extras are missing
 
     doctor.add_cli(sub)
@@ -329,8 +342,18 @@ def main(argv=None):
         return
     if a.cmd in (None, "guide"):
         g = HERE / "GUIDE.md"
-        print(g.read_text() if g.exists() else ap.format_help())
+        if not g.exists():
+            print(ap.format_help())
+        else:
+            from .mcp_server import guide_section
+            text, found = guide_section(getattr(a, "section", None))
+            print(text)
+            return 0 if found else 1
     elif a.cmd == "catalog":
+        wrong = _catalog_miss(a)
+        if wrong:
+            print(wrong, file=sys.stderr)
+            return 1
         if a.kind or a.fits or a.max_mass is not None:
             return _catalog_filter(a)
         for e in catalog.catalog():

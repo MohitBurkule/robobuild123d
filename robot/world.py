@@ -487,8 +487,11 @@ def _world_xf(r, by_id, i, jv, cache, depth):
     j = rp.part.joint
     if j is not None:
         v = jv.get(rp.part.id, r.spec.start_pose.get(rp.part.id, j.default))
-        axis = np.asarray(j.axis, float)
-        if np.linalg.norm(axis) < 1e-9:
+        try:
+            axis, v = np.asarray(j.axis, float), float(v)
+        except (TypeError, ValueError):
+            axis, v = np.zeros(3), 0.0           # validity.joint says what is wrong with it
+        if axis.shape != (3,) or not np.linalg.norm(axis) > 1e-9:
             axis = np.array([1.0, 0, 0])
         if j.kind == "prismatic":
             jx = xform.translation(xform.norm(axis) * float(v))

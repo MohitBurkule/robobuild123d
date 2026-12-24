@@ -7,7 +7,8 @@ Steps, each failing closed with a machine-readable error an LLM can act on:
   4. verify  inner tier (checks.Options(fast=True, tier="inner")) -> blockers with fix hints
   5. export  STEP/STL/DXF/renders/REPORT.md via robot.export.write_all (export_failed)
 Always writes <out>/<slug>/build_result.json: {ok, stage, errors[], blockers[], files[], next_steps[]}.
-Exit codes: 0 ok, 1 invalid design, 2 verify blockers, 3 build/export crash.
+Exit codes: 0 every design group judged and clean, 1 invalid design, 2 verify blockers, 3 build/export crash, 4 no blocker so far but
+groups were left out (the default inner tier): not a pass.
 """
 
 from __future__ import annotations
@@ -35,7 +36,9 @@ def next_steps_for(errors) -> list:
     out = []
     for e in errors:
         f = e.get("field") or "?"
-        if e.get("suggestion"):
+        if e.get("code") == "unknown_key" and e.get("suggestion"):
+            out.append(f"rename the key {f} to {e['suggestion']!r}")
+        elif e.get("suggestion"):
             out.append(f"set {f} to {e['suggestion']!r} (closest allowed value)")
         elif e.get("allowed"):
             out.append(f"set {f} to one of {e['allowed']}")
@@ -113,13 +116,15 @@ def run(design_path, out_dir="robots", *, export=True, step=True, tier="inner", 
         (root / "spec.json").write_text(json.dumps(spec_d, indent=1))
         files = ["spec.json"]
     steps = [f"{b['id']}: {b['fix'] or b['message']}" for b in blockers]
-    return done(result("export" if export else "verify", not blockers, blockers=blockers, files=files,
-                       metrics=metrics, next_steps=steps))
+    if not blockers and rep.unjudged:
+        steps = [f"NOT A PASS YET: {len(rep.unjudged)} check groups were not run; run `robot verify {root / 'spec.json'} --tier full --llm`"]
+    res = result("export" if export else "verify", not blockers, blockers=blockers, files=files, metrics=metrics, next_steps=steps)
+    return done({**res, "tier": tier, "complete": not rep.unjudged, "not_judged": list(rep.unjudged)})
 
 
 def exit_code(res) -> int:
     if res["ok"]:
-        return 0
+        return 0 if res.get("complete", True) else 4
     return {"parse": 1, "validate": 1}.get(res["stage"], 2 if res["blockers"] and not res["errors"] else 3)
 
 
@@ -135,7 +140,8 @@ def cli(a):
     if a.json:
         print(json.dumps(res, indent=1, default=str))
     else:
-        print(f"build {'OK' if res['ok'] else 'FAILED'} at stage {res['stage']}; "
+        word = "FAILED" if not res["ok"] else "OK" if res.get("complete", True) else f"NOT PROVEN ({res['tier']} tier only)"
+        print(f"build {word} at stage {res['stage']}; "
               f"{len(res['errors'])} errors, {len(res['blockers'])} blockers, {len(res['files'])} files")
         for e in res["errors"]:
             print(f"  [error {e['code']}] {e.get('field')}: {e['message']}")
