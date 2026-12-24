@@ -1,0 +1,84 @@
+{
+ "spec": "/home/user/wt-alsoran/robots/termite_alsoran/spec.json",
+ "rendered_at": 1798115504.39218,
+ "bodies": [
+  "tub",
+  "plate",
+  "label",
+  "name",
+  "tape",
+  "rod",
+  "lip",
+  "pin_r",
+  "pin_l",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_plate_0",
+  "scr_plate_1",
+  "scr_plate_2",
+  "scr_plate_3",
+  "scr_plate_4",
+  "scr_plate_5",
+  "scr_motor_r0",
+  "scr_motor_r1",
+  "scr_motor_l0",
+  "scr_motor_l1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -29.55,
+    25.0,
+    7.32
+   ],
+   "to": [
+    -14.0,
+    48.8,
+    6.82
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -14.0,
+    56.8,
+    6.82
+   ],
+   "to": [
+    12.05,
+    39.5,
+    3.57
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    24.05,
+    7.5,
+    3.57
+   ],
+   "to": [
+    9.7,
+    3.0,
+    10.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    24.05,
+    39.5,
+    3.57
+   ],
+   "to": [
+    -9.7,
+    -3.0000000000000018,
+    10.0
+   ]
+  }
+ }
+}
