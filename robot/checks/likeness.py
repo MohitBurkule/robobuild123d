@@ -32,6 +32,7 @@ collected the photos, NOT by the builder). All findings are blockers:
                            the photo (mask mode "cut": their pixels are background). Blocks when an entry does not say
                            what it is, or when over DRAWN_MAX of the outline follows a polygon where the photo shows no
                            edge: the polygon then cuts through the robot.
+- likeness.part_colour (warning) a part has another colour than the photo shows where it is (`photocolour`).
 - likeness.weapon          REFERENCE.json `weapon` {kind, axis, position, width_frac, teeth}: weapon part missing, wrong
                            kind, wrong axis, wrong place, wrong width (+-25 %), wrong tooth count.
 """
@@ -43,12 +44,13 @@ from pathlib import Path
 
 import numpy as np
 
-from ..finding import BLOCKER, fail, ok
-from . import photobuild, photocam
+from ..finding import BLOCKER, WARNING, fail, ok
+from . import photobuild, photocam, photocolour
 
 G = "likeness"
 COPY_IOU = 0.80
 CLEAR = {"pc", "polycarbonate", "petg"}  # materials sold as clear sheet or filament
+METAL = ("steel", "alu", "titan", "ti", "hardox", "brass", "tungsten")
 CLEAR_LOSS = 0.10  # with its clear parts drawn the model may match at most this much worse than SIL_MIN
 # Pass mark for the fitted camera, set by scoring 21 robots against each other's photos (187 wrong pairs, 2026-12-23):
 # 0.87 lets 21 % of wrong robots through; 0.80 with the old flat cameras let 25 % (0.80 here would let 70 %).
@@ -347,7 +349,28 @@ def photos(ctx):
                             "`robot render spec.json iso out.png` and compare side by side."))
         else:
             out.append(ok("likeness.silhouette", G, "Looks like the photo", msg))
+            out += _colours(shown[0].spec, pw, fit.cam, e, mask, crop, clear)
     return out
+
+
+def _colours(spec, world, cam, entry, mask, crop, without):
+    """likeness.part_colour of one photo, seen through the camera that fits its outline."""
+    from ..mask import load
+
+    photo = load(_base(spec) / entry["image"], crop=crop)[0]
+    if photo.shape[:2] != mask.shape:
+        return []
+    mat = {p.id: str(p.material or "").lower() for p in spec.parts}
+    bad = photocolour.faults(world, cam, photo, mask, without or (), {i for i, m in mat.items() if m in CLEAR},
+                             {i for i, m in mat.items() if m.startswith(METAL)})
+    if not bad:
+        return [ok("likeness.part_colour", G, "Colours match the photo", f"`{entry['image']}`: no large part differs in colour.")]
+    hexed = ["#" + "".join(f"{v:02x}" for v in c) for f in bad for c in f[2:4]]
+    text = "; ".join(f"`{f[0]}` {f[4]} (photo {hexed[2 * k]}, model {hexed[2 * k + 1]})" for k, f in enumerate(bad[:6]))
+    return [fail("likeness.part_colour", G, WARNING, "Part has another colour than in the photo", f"`{entry['image']}`: {text}.")
+            .on(*[f[0] for f in bad[:6]])
+            .fix("Look at the photo there: wrong `color`, a part that is missing, or a neighbour in its place. Do not copy a green "
+                 "or yellow cast into the colour.")]
 
 
 _TW = None

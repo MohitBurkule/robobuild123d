@@ -62,3 +62,13 @@ def test_a_linkage_needs_limited_joints():
     d = pushed([[0, 0], [20, 20]])
     del d["parts"][2]["joint"]
     assert "link.spec" in blockers(d)
+
+
+def test_a_horn_between_the_pivot_and_a_far_plate_is_no_clash():
+    """The rest of the lever's group is confirmed on the real solids: a hub near the pivot and a plate far out leave air between."""
+    d = linkage(8.0)
+    for pid, y in (("hub", 3), ("plate", 45)):
+        d["parts"].append({"id": pid, "kind": "structure", **NYLON, "parent": "lever", "at": [0, y, -5], "rotates_with": "lever",
+                           "shape": {"type": "box", "size": [6, 4, 5]}})
+    rep = verify(spec.Spec(d), Options(fast=True, only=["kinematics"]))
+    assert [f.message for f in rep.findings if f.id == "kin.sweep_rotating" and not f.passed and f.severity == "blocker"] == []

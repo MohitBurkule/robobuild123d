@@ -1665,6 +1665,16 @@ def turned_into(P, axis, body, poses=24):
     return None
 
 
+def swept(k, bodies, axis, lr):
+    """The volume `bodies` sweep about `axis`: a full turn, or the joint range `lr`, confirmed on the real solids."""
+    P = np.vstack([b.surface(k.h)[0] for b in bodies])
+    if lr is None:
+        return Sweep(P, axis[0], axis[1])
+    sw = SectorSweep(P, axis[0], axis[1], *lr)
+    sw.bodies = bodies
+    return sw
+
+
 def linked(k, b, bodies) -> dict:
     """{id: mm} of the bodies that `b` may reach into while a joint moves, from `allow_overlap` (as interference.sweep)."""
     from .interference import _listed, allowed_depth
@@ -1687,9 +1697,7 @@ def sweeps(k):
         bodies = [k.body(m) for m in list(g.members) + g.fasteners if k.body(m) is not None]
         P = np.vstack([b.surface(k.h)[0] for b in bodies])
         lr = limited_range(k, g)
-        sw = Sweep(P, g.axis[0], g.axis[1]) if lr is None else SectorSweep(P, g.axis[0], g.axis[1], *lr)
-        if lr is not None:
-            sw.bodies = bodies
+        sw = swept(k, bodies, g.axis, lr)
         gapmin = RUB_GAP[g.cls]
         ex = static_exclusions(k, g)
         sleeves = axle_sleeves(k, g)
@@ -1739,18 +1747,17 @@ def sweeps(k):
                 mates = {x for pair in k.gear_pairs if m in pair for x in pair} & set(g.members)
                 sm = sw
                 if mates:  # meshing teeth are judged by the gears group; the rest of g is swept as usual
-                    rest = [o.surface(k.h)[0] for o in bodies if o.id not in mates]
+                    rest = [o for o in bodies if o.id not in mates]
                     if not rest:
                         continue
-                    rest = np.vstack(rest)
-                    sm = Sweep(rest, g.axis[0], g.axis[1]) if lr is None else SectorSweep(rest, g.axis[0], g.axis[1], *lr)
+                    sm = swept(k, rest, g.axis, lr)
                 links = {} if lr is None or limited_range(k, h) is None else linked(k, b, bodies)
                 if links and not mates:
                     # a linkage (servo horn on its lever): turning one side alone pulls the pair apart, so the pair itself is
                     # held to its declared `allow_overlap`, and everything else of the group to the usual clearance
                     hits = []
                     for o, room in links.items():
-                        d = SectorSweep(k.body(o).surface(k.h)[0], g.axis[0], g.axis[1], *lr).classify(Q, 0.4)[0]
+                        d = swept(k, [k.body(o)], g.axis, lr).classify(Q, 0.4)[0]
                         if d.max() > max(room, 0.2):
                             hits.append((float(d.max()), o, room, Q[int(np.argmax(d))]))
                     if hits:
@@ -1759,10 +1766,10 @@ def sweeps(k):
                               f"`{m}` reaches {d:.1f} mm into the volume `{o}` sweeps; `allow_overlap` lets the linkage reach {room:g} mm.",
                               (m, o), at=at, fix="Shorten the travel or the part, or move the pivot.")
                         break
-                    rest = [o.surface(k.h)[0] for o in bodies if o.id not in links]
+                    rest = [o for o in bodies if o.id not in links]
                     if not rest:
                         continue
-                    sm = SectorSweep(np.vstack(rest), g.axis[0], g.axis[1], *lr)
+                    sm = swept(k, rest, g.axis, lr)
                 depth, gap = sm.classify(Q, 0.4)
                 i = int(np.argmax(depth))
                 if depth[i] > 0.2:
