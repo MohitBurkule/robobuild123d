@@ -1,4 +1,5 @@
 """Writes spec.json from src/trapdoor/params.py. Run from the repo root: python3 robots/trapdoor/make_spec.py"""
+import math
 import sys
 from pathlib import Path
 
@@ -18,6 +19,8 @@ wire = wirer(into=wires)
 PRINT = {"material": "nylon", "process": "fdm", "solid_fraction": 1.0}
 SIDES = (("r", 1), ("l", -1))
 KEYED = {"mechanical_key": True}
+DRIVE_RPM, DRIVE_NM = 1000, 0.02           # vendor speed; the stall torque is not published, 0.02 N m is a guess
+SERVO_NM = 0.176                           # 1.8 kg cm stall
 
 
 def screw(sid, length, at, through, into, grip, tapped=False, **kw):
@@ -104,6 +107,9 @@ write_spec(HERE, {
         *[{"parts": [f"motor_{s}", f"hub_{s}", f"wheel_{s}"], "dir": [0, 0, 1], "reason": "gearmotor lifts out with its wheel on"} for s, _ in SIDES],
         {"parts": ["servo"], "path": [[0, -P.SLIDE, 0], [0, 0, 1]], "reason": "slides back out of the ear socket, then up"}],
     "modules": [{"id": "lift", "root": "plate", "parts": ["block"]}],
+    "sim": {"forward": [0, 1], "strategy": "lifter", "drive": {"max_rad_s": round(DRIVE_RPM * math.pi / 30, 1), "torque_Nm": DRIVE_NM},
+            "lifter": {"group": "plate", "up_rad": round(math.radians(P.LIFT_DEG), 3), "down_rad": 0, "torque_Nm": round(SERVO_NM * P.RATIO, 3), "lock": ["horn"]},
+            "danger": [{"deg": 0, "half_deg": 40, "reach_mm": 65}], "battery": {"cells": 2, "mAh": 180, "r_int_ohm": 0.1}},
     "weapon_lock": {"type": "external_pin", "note": "the plate rests down under its own weight and stores no energy; the switch isolates the servo"},
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],

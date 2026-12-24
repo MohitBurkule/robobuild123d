@@ -96,6 +96,38 @@
    ]
   }
  ],
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "lifter",
+  "drive": {
+   "max_rad_s": 104.7,
+   "torque_Nm": 0.02
+  },
+  "lifter": {
+   "group": "plate",
+   "up_rad": 0.698,
+   "down_rad": 0,
+   "torque_Nm": 0.331,
+   "lock": [
+    "horn"
+   ]
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 40,
+    "reach_mm": 65
+   }
+  ],
+  "battery": {
+   "cells": 2,
+   "mAh": 180,
+   "r_int_ohm": 0.1
+  }
+ },
  "weapon_lock": {
   "type": "external_pin",
   "note": "the plate rests down under its own weight and stores no energy; the switch isolates the servo"
