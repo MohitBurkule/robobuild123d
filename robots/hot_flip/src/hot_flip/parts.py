@@ -3,13 +3,16 @@ import math
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, extrude_z, one, plan_profile, rect, rod_x, rod_z, side_profile, span
-from robot.cad.rounding import at_mid, chains, closed_mesh, combined, ease_many, fillet_at, fills, inside_edges, soften_plan
-from robot.cad.servo_lifter import FAR, EPS, INSERT_L, INSERT_R, M2_CLEAR, OVER, hanging_post
+from robot.cad.bay import Box3, Face
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Press, Rails, ServoSeat, Shell, Stop
+from robot.cad.parts_lib import both, extrude_z, one, rect, rod_x, rod_z, side_profile, span
+from robot.cad.rounding import UPRIGHT_R, along, at_mid, chains, closed_mesh, combined, ease_many, fillet_at, fills, inside_edges
+from robot.cad.servo_lifter import FAR, EPS, INSERT_L, INSERT_R, M2_CLEAR, OVER, TOUCH, hanging_post
 
 from . import params as P
 
 C = P.CORE
+UPRIGHT = UPRIGHT_R * C.blend     # radius of the upright inside corners
 SIDE = bd.Vector(P.MID_HW, P.LIP_Y, P.LIP_Z), bd.Vector(P.MID_HW, P.TOP_Y, P.TOP_Z), bd.Vector(P.HALF_W, P.SIDE_Y, 0)
 ROOF = bd.Vector(P.MID_HW, P.TOP_Y, P.TOP_Z), bd.Vector(P.MID_HW, P.REAR_Y, P.TOP_Z), bd.Vector(P.HALF_W, P.REAR_Y, P.WAIST_Z)
 TAIL = bd.Vector(-P.HALF_W, P.FOOT_Y, 0), bd.Vector(P.HALF_W, P.FOOT_Y, 0), bd.Vector(P.HALF_W, P.REAR_Y, P.WAIST_Z)
@@ -45,21 +48,46 @@ def gem(inset, z0, rim):
 
 
 # ------------------------------------------------------------------------------------------------ tub
-def outline(inset=0.0):
-    """Half plan inside the shell: beside the wheel, along the front facet at the lid's height, then between the rails to the toe."""
-    n, (bx, by, bz) = normal(SIDE), SIDE[0]
-    reach = n.X * bx + n.Y * by + n.Z * (bz - P.LID_TOP) - P.SHELL_T - P.CLEAR - inset * math.hypot(n.X, n.Y)
-    hw, toe, jog = P.TUB_HW - inset, P.TOE_HW - inset, P.JOG_Y - inset
-    return [(hw, C.rear_y + inset), (hw, (reach - n.X * hw) / n.Y), ((reach - n.Y * jog) / n.X, jog), (toe, jog), (toe, P.TOE_Y - inset)]
+def facet_x(y):
+    """Half width of the tub beside the shell's front facet, at the lid's height."""
+    n, a = normal(SIDE), SIDE[0]
+    room = P.SHELL_T + P.CLEAR + n.Y * (y - a.Y) + n.Z * (P.LID_TOP - a.Z)
+    return a.X - room / n.X
 
 
-def bosses():
-    """Blocks round the right side's two screws, flush with the walls beside them: few, long foot corners."""
-    (xf, yf), _, (xr, yr), _ = C.screws
-    r, n = C.boss_r, normal(SIDE)
-    x, y, run = xf - r, yf + r, P.HALF_W - xf             # the front block ends square to the facet's wall
-    front = plan_profile([(x, C.well_r + EPS), (x + run, C.well_r + EPS), (x + run, y + run * n.Y / n.X), (x, y)], 0, P.LID_Z)
-    return (front + C.post(xr - r, P.TUB_HW, C.rear_y + EPS, yr + r)) & plan_profile(C.mirrored_plan(outline(EPS)), 0, FAR)
+def facet_y(x):
+    """Where that facet passes a half width of x."""
+    (x0, y0), (x1, y1) = ((facet_x(y), y) for y in (0, P.JOG_Y))
+    return y0 + (x - x0) * (y1 - y0) / (x1 - x0)
+
+
+def outline(front):
+    """Plan inside the shell: beside the wheels, along the front facets, then between the rails to `front`."""
+    return Plan(((P.TUB_HW, C.rear_y, 0), (P.TUB_HW, facet_y(P.TUB_HW), 0), (facet_x(P.JOG_Y), P.JOG_Y, 0), (P.TOE_HW, P.JOG_Y, UPRIGHT), (P.TOE_HW, front, 0)))
+
+
+def motor_seat():
+    x, back = P.MOTOR_X, Stop.behind(P.MOT, P.WALL, P.LID_Z - C.axle_z, P.FIT)
+    ribs = tuple((a - P.SADDLE_IN, a - P.SADDLE_IN + P.SADDLE_T) for a in (x, C.well_x0))
+    return MotorSeat("motor", P.MOT, x, 0, C.axle_z, ribs, P.WALL, C.snug, P.MOTOR_SLIP, back, slot_gap=P.SHAFT_ROOM - P.MOT.collar_r,
+                     grip=P.MOT.height / 2 + P.CHEEK_UP, under=C.snug, way=0)
+
+
+def chassis():
+    """The bought parts in their places."""
+    motor, pack = motor_seat(), P.PACK.at(*C.battery, C.deck + C.pad)
+    gearbox = motor.body.with_coord(Face(0, -1), motor.x)
+    ends, sides = (n * P.STOP_L / (size + 2 * C.snug) for n, size in zip((1, 2), pack.size))
+    servo = ServoSeat("servo", P.LIFT_SERVO, C.servo_at, (P.WALL, P.WALL), P.LIFT_SERVO.body.size[2], C.snug, TOUCH, P.WALL)
+    return Chassis(
+        Shell(outline(P.TOE_Y), P.WALL, C.belly, C.deck, P.LID_Z, tuple(Post(x, y, P.POST_R[y < 0], square=True, min_gap=P.POST_GAP) for x, y in C.screws), corner_r=UPRIGHT, notch_r=UPRIGHT),
+        Lid(outline(P.LID_FRONT), P.LID_Z, P.LID_TOP), (motor,),
+        bays=(Rails("battery", pack, C.rib, C.pad + P.STOP_UP, C.snug, (ends, sides)), servo),
+        presses=tuple(Press(name, body, C.rib, P.HOLD_L, P.FIT, 0) for name, body in (("battery", pack), ("servo", servo.body)))
+        + tuple(Press("motor", half, P.MOTOR_HOLD, C.rib, P.FIT, 0) for half in (gearbox, gearbox.moved((-2 * gearbox.center[0], 0, 0)))))
+
+
+CHASSIS = chassis()
 
 
 def loaded(p):
@@ -67,24 +95,37 @@ def loaded(p):
     return p.Y > P.JOG_Y + C.wall + OVER or any(math.hypot(p.X - x, p.Y - y) < P.LOADED for x, y in C.screws)
 
 
+def rounded(body):
+    """The front cut back under the panel, then the loaded corners round at every height."""
+    for room in (over_slope(P.UNDER_V), span(-FAR, FAR, P.TOE_Y - C.wall - EPS, FAR, P.TOE_Z, FAR)):
+        body = combined(body, one(room), cut=True)
+    return C.rounded(body, at_mid(loaded))
+
+
+def rests():
+    """Two bars that carry the foam under the pack, one under the middle of the servo."""
+    (x, y), (xs, ys, _), (_, long, _) = C.battery, C.servo_at, P.PACK.size
+    half = P.PACK.size[0] / 4
+    return [span(x - half, x + half, cy - P.BAR_T / 2, cy + P.BAR_T / 2, C.belly, C.deck + C.pad - TOUCH) for cy in (y - long / 4, y + long / 4)] + [
+        span(xs - half, xs + half, ys - P.BAR_T / 2, ys + P.BAR_T / 2, C.belly, CHASSIS.boxes()["servo"].lo[2] - TOUCH)]
+
+
 def tub():
-    return C.tub(outline, extra=[both(bosses())], above=[over_slope(P.UNDER_V), span(-FAR, FAR, P.TOE_Y - C.wall - EPS, FAR, P.TOE_Z, FAR)], corners=loaded)
+    body = CHASSIS.tub(rests(), [C.shank(x, y, FAR) for x, y in C.screws], finish=rounded)
+    seat = [b.grown(TOUCH) for b in CHASSIS.bays[1].blocks(C.deck)]
+    return C.rounded(body, along("Z", lambda p: any(b.contains(Box3(tuple(p), tuple(p))) for b in seat)))      # the servo's way out cut them sharp
 
 
 # ------------------------------------------------------------------------------------------------ lid
 def lid():
-    face = bd.make_face(bd.Polyline(*C.mirrored_plan(outline()), close=True)) - rect(-FAR, FAR, P.LID_FRONT, FAR)
-    face -= rect(*P.SLOT_X, P.SLOT_Y[1], FAR) + rect(P.LEVER_X[0] - OVER, P.SLOT_X[1], P.SLOT_Y[0], FAR)
+    openings = rect(*P.SLOT_X, P.SLOT_Y[1], FAR) + rect(P.LEVER_X[0] - OVER, P.SLOT_X[1], P.SLOT_Y[0], FAR)
     for way in P.WIRE_WAYS:
-        face -= rect(*way)
-    body = extrude_z(soften_plan(face, P.BLEND), P.LID_Z, P.LID_TOP)
-    for rib in C.holders(P.LID_Z + EPS):
-        body += rib
-    body = C.lid_rounded(body + (C.board_tray() & span(-FAR, FAR, -FAR, FAR, P.LID_TOP - EPS, FAR)), P.LID_TOP)
-    body = C.rounded(body, at_mid(lambda p: abs(p.Z - P.LID_TOP) < C.fit))
-    for x, y in C.screws:
-        body -= rod_z(M2_CLEAR / 2, 0, FAR, x, y)
-    return one(body)
+        openings += rect(*way)
+
+    def finish(body):
+        body = C.rounded(one(body - extrude_z(openings, 0, FAR)), at_mid(lambda p: p.Z < P.LID_TOP - C.fit))
+        return C.rounded(body, at_mid(lambda p: abs(p.Z - P.LID_TOP) < C.fit))
+    return CHASSIS.lid([C.board_tray() & span(-FAR, FAR, -FAR, FAR, P.LID_TOP - EPS, FAR)], [rod_z(M2_CLEAR / 2, 0, FAR, x, y) for x, y in C.screws], finish)
 
 
 # ------------------------------------------------------------------------------------------------ shell
