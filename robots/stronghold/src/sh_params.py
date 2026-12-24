@@ -85,7 +85,10 @@ TOE = 3.0
 # ---- the aws72 build: nose bar on the belly plate, arms lifted ----
 NOSE_Y, NOSE_RAMP = 2.4, 40.0
 NOSE_LIP = 1.6             # the bar's lip rises this far above the plate's lower edge
-AWS72_SWING = 30.0
+AWS72_SWING = 42.0
+AWS72_ARM_X = (-17.8, 8.8)         # the hooks of this frame are not centred: mid planes, from the camera fit to the plate and fork landmarks
+AWS72_ROUND = 3.2                  # its hooks are tubular, not square
+AWS72_WEB_Y, AWS72_WEB_T = -17.0, 3.0      # a web fills the frame from the crossbar back to here
 
 # ---- lid ----
 LID_X = 28.2
