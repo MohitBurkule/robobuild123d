@@ -26,8 +26,8 @@
  },
  "pose": {
   "ablation.aws76.webp": {
-   "arm": -16.5,
-   "pinion": 16.5,
+   "arm": -15.5,
+   "pinion": 15.5,
    "cup": 81.0
   }
  }

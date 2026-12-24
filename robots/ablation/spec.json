@@ -541,7 +541,7 @@
    },
    "print_orientation": "-y",
    "fused_with": "wedge_r",
-   "volume_mm3": 23.0
+   "volume_mm3": 24.7
   },
   {
    "id": "fork_ro",
@@ -861,7 +861,7 @@
    },
    "print_orientation": "-y",
    "fused_with": "wedge_l",
-   "volume_mm3": 23.0
+   "volume_mm3": 24.7
   },
   {
    "id": "fork_lo",
@@ -2729,7 +2729,7 @@
    "slack_mm": 8,
    "via": [
     [
-     4.5,
+     5.2,
      17.5,
      16.5
     ],
@@ -2759,7 +2759,7 @@
      16.5
     ],
     [
-     4.5,
+     5.2,
      17.5,
      16.5
     ]

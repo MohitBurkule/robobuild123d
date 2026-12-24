@@ -195,10 +195,12 @@ PHASE_X = P.HEAD_X0 - 1.0          # phase leads run between disc and motor plat
 LEAD_UP = P.ARM_H / 2 + 1.4        # and on top of the arm
 # (forward from the weapon axis, above the arm centreline)
 LEAD_ON_ARM = ((9.5, 5.5), (18.0, LEAD_UP), (38.0, LEAD_UP))
+# with the arm up the leads leave its front near the pivot and pass its left side to the hole: (forward from the weapon axis, x, above the arm)
+LEAD_ROUND, ARM_UP = ((35.0, -4.5, LEAD_UP + 3.0), (38.0, -4.5, 0.0)), -45.0
 LEAD_LOOP = ((-3.0, P.LID_Z + 5.0), (0.0, P.LID_Z + 2.0), (0.0, P.DECK_Z - 4.0))   # (y from the lead hole, z)
 OVER_MOTOR = [[-32.0, 19.5, P.DECK_Z - 2.5], [-26.0, 12.0, P.DECK_Z - 2.5], [-20.0, -P.AXLE_Y + 3.0, P.DECK_Z - 2.5], [-11.5, -P.AXLE_Y - 2.0, P.DECK_Z - 2.5]]   # left motor leads, under the lid
 UNDER_AXLE = [[-25.2, 20.5, P.FLOOR_Z + 2.8], [-25.2, 8.0, P.FLOOR_Z + 2.8]]   # servo lead stays clear of the idler axle
-PAST_GEAR = [[-1.0, 17.5, 16.5], [4.5, 17.5, 16.5]]   # leads that cross the robot pass in front of the servo gear
+PAST_GEAR = [[-1.0, 17.5, 16.5], [5.2, 17.5, 16.5]]   # leads that cross the robot pass in front of the servo gear
 BOARD_END = [-24.8, 14.0, P.FLOOR_Z + 2.6]    # beside the weapon ESC
 POWER, MOTOR, PHASE, SIGNAL = 20, 24, 22, 26   # AWG
 SLACK, ARM_SLACK = 8, 15
@@ -211,7 +213,9 @@ def _with_arm(y, z, deg):
 
 
 def wires(n):
-    on_arm = [[PHASE_X, *_with_arm(y, z + up, n.arm_pose)] for (y, z), up in ((P.on_arm(d), up) for d, up in LEAD_ON_ARM)]
+    path = [(d, PHASE_X, up + (n.wrap if up == LEAD_UP else 0)) for d, up in LEAD_ON_ARM]
+    path = path[:-1] + [(LEAD_ROUND[0][0], PHASE_X, LEAD_UP + n.wrap), *LEAD_ROUND] if n.arm_pose < ARM_UP else path
+    on_arm = [[x, *_with_arm(y, z + up, n.arm_pose)] for (y, z), x, up in ((P.on_arm(d), x, up) for d, x, up in path)]
     hx, hy = P.LEAD_HOLE
     lead = on_arm + [[hx, hy + dy, z] for dy, z in LEAD_LOOP]
     w = lambda i, a, c, awg, kind, slack=SLACK, **kw: {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": slack, **kw}

@@ -66,9 +66,8 @@ def fork(n, k):
 # Eye sticker of the right wedge in the plane of its sloped face: u to the viewer's right, v up. Traced from the AWS 72 photo squared up
 # on the wedge corners (AWS 76 shows the same eye), three quarters as wide so that it fits between the face screws.
 # Each outline: corner, then a point on the arc to the next corner.
-EYE_OUT = ((-6.4, -1.71), (-3.86, -4.8), (-0.42, -5.89), (3.81, -4.61), (6.4, -0.94), (4.7, 3.11), (0.9, 6.39), (-3.33, 3.11))
-EYE_RING = ((-5.02, -2.04), (-3.07, -3.96), (-0.32, -4.8), (3.01, -3.84), (5.5, -0.94), (3.96, 2.72), (0.48, 5.68), (-2.54, 2.72))
 EYE_WHITE = ((-0.53, 4.39), (-2.8, 1.44), (-4.23, -1.91), (-2.54, -3.45), (-0.32, -3.84), (2.48, -3), (4.6, -0.94), (3.28, 2.27), (1.43, 4.39), (1.85, 0.99), (0.26, -2.04), (-1.11, 0.99))
+EYE_LINE = ((-4.23, -1.91), (-2.54, -3.45), (-0.32, -3.84), (2.48, -3), (4.6, -0.94), (3.44, 2.27), (0.48, 4.71), (-2.59, 1.63))     # the same without the pupil, closed at the top
 
 
 def eye(side, piece, depth=P.EYE_T + P.FUSE):
@@ -77,9 +76,9 @@ def eye(side, piece, depth=P.EYE_T + P.FUSE):
     x, z = P.EYE_AT
     pl = b.Plane(origin=(side * x, P.face_y(z), z), x_dir=(-1, 0, 0), z_dir=(0, 1, P.SLOPE))
 
-    def plug(pts):
+    def plug(pts, grow=0.0):
         w = [pl.from_local_coords((side * u, v)) for u, v in pts]
         f = b.Face(b.Wire([b.Edge.make_three_point_arc(w[k], w[k + 1], w[(k + 2) % len(w)]) for k in range(0, len(w), 2)]))
-        return b.Solid.extrude(f, pl.z_dir * -depth)
+        return b.Solid.extrude(b.offset(f, grow).face() if grow else f, pl.z_dir * -depth)
 
-    return cut(plug(EYE_OUT), plug(EYE_RING)) if piece == "rim" else plug(EYE_WHITE)
+    return cut(plug(EYE_LINE, P.EYE_RING + P.EYE_RIM), plug(EYE_LINE, P.EYE_RING)) if piece == "rim" else plug(EYE_WHITE)

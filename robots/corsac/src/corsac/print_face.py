@@ -33,7 +33,7 @@ GREY, CREAM, WHITE = "#8c8d92", "#cfc9bd", "#f1f0ec"
 # part -> (colour, what it is)
 LAYERS = {"print_fur": (GREY, "grey fur"), "print_cream": (CREAM, "cream muzzle and inner ears"), "print_white": (WHITE, "whites of the eyes and ear tufts")}
 CUT_R, SHARP = 0.12, math.radians(25)   # inside corners of a cut sheet, and from which turn on a corner is one
-WEB, EDGE = 0.25, 0.3                   # narrowest strip left standing, shortest edge
+WEB, EDGE = 0.25, 0.28                 # narrowest strip left standing, shortest edge
 
 
 def _both(shape):

@@ -125,6 +125,7 @@ CLAMP_IN, CLAMP_Y = 7.6, 40.0      # rib that takes the fork screw thread
 FORK_SCREW = (33.6, 4.6)
 FORK_SEAT = 0.8                    # inner fork screw: head seat milled this far into the slanted cheek
 EYE_AT, EYE_T = (23.3, 17.3), 0.4  # (x, z) on the sloped face, inlay depth
+EYE_RING, EYE_RIM = 0.95, 1.0      # widths of the black ring and of the white rim round it
 
 
 def face_y(z):
@@ -160,9 +161,9 @@ PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 97.7   # tine thicknesses, y of th
 # AWS 72 and 74 show the first; at AWS 76 it had wider wedges, long printed outer forks and a rest foot on the motor plate
 BUILDS = {"main": Build(hw=45.2, cheek=(10.5, 7.1), fork_x=(41.9, 14.5), fork_t=(PLATE_FORK, PLATE_FORK), fork_tip=(81.0, 81.0),
                         outer_fork=("steel", "laser", STEEL), foot=0.0, wrap=0.0, arm_pose=0.0, hook_pose=0.0),
-          "aws76": Build(hw=56.7, cheek=(8.9, 5.5), fork_x=(53.2, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
+          "aws76": Build(hw=55.0, cheek=(8.9, 5.5), fork_x=(51.5, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
                          outer_fork=("nylon", "fdm", BLACK), foot=21.0, wrap=3.0, arm_pose=-90.0, hook_pose=90.0)}
-FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 7.0, 5.0        # shank width, toe length, shank forward of the weapon axis
+FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 7.0, 4.0        # shank width, toe length, shank forward of the weapon axis
 
 
 # --- electronics
