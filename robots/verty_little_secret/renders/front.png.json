@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/verty_little_secret/spec.json",
- "rendered_at": 1798101273.9264162,
+ "spec": "/home/user/wt-verty-embargo/robots/verty_little_secret/spec.json",
+ "rendered_at": 1798112608.6881578,
  "bodies": [
   "tub",
   "lid_r",
@@ -19,8 +19,12 @@
   "lock_pin",
   "drive_r",
   "wheel_r",
+  "washer_r0",
+  "washer_r1",
   "drive_l",
   "wheel_l",
+  "washer_l0",
+  "washer_l1",
   "battery",
   "rx",
   "wesc",
@@ -56,25 +60,13 @@
   "w_bat_sw": {
    "from": [
     0.0,
-    21.2,
+    17.85,
     -4.2
    ],
    "to": [
     -24.6,
     25.0,
     -1.25
-   ]
-  },
-  "w_sw_wesc": {
-   "from": [
-    -24.6,
-    28.0,
-    -1.25
-   ],
-   "to": [
-    33.0,
-    25.0,
-    -7.7
    ]
   },
   "w_wesc_wm": {

@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/verty_big_secret/spec_aws74.json",
- "rendered_at": 1798072752.2868824,
+ "spec": "/home/user/wt-verty-embargo/robots/verty_big_secret/spec_aws74.json",
+ "rendered_at": 1798112950.3521936,
  "bodies": [
   "tub",
   "lid_r",
@@ -19,8 +19,12 @@
   "lock_pin",
   "drive_r",
   "wheel_r",
+  "washer_r0",
+  "washer_r1",
   "drive_l",
   "wheel_l",
+  "washer_l0",
+  "washer_l1",
   "battery",
   "rx",
   "wesc",
