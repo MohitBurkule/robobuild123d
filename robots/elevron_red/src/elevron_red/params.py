@@ -3,7 +3,21 @@
 The outside sizes are photogrammetry: 45 matching points and 12 tyre outlines marked in AWS72 and AWS74 were solved for
 both cameras and for the points at once (BUILD_NOTES.md). Both photos then agree on a feature to 1-2 mm. Scale: the
 fork build is as long as the 150 mm floor square allows, which puts the wheelbase at 52.8 mm (Elevron 3.0 Alt: 52 mm).
+Swap a bought part by its catalogue id: the tub and the spec follow (robot/cad/chassis).
 """
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[4]))
+from robot.cad.chassis import Gearmotor, Pack, Servo  # noqa: E402
+
+# --- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+SERVO = "servo_cs07"
+BATTERY = "lipo_2s_180"
+ESC = "malenki_nano"
+MOT, PACK, BOARD = Gearmotor.of(MOTOR), Pack.of(BATTERY, 90), Pack.of(ESC, 90)
+LIFT_SERVO = Servo.of(SERVO, (90, 0, 90))
 
 # --- drive ---
 WHEEL_R = 10.27
@@ -11,9 +25,8 @@ WHEEL_W = 8.9
 HUB_R = 5.5
 TRACK_X = 37.6           # wheel centre |x|
 AXLE_Y = 26.4            # wheel centre |y|
-MOTOR = "bbb_n10_1000rpm"
-MOTOR_BACK, MOTOR_GB, MOTOR_SHAFT = 12.75, 11.25, 9.0   # catalog: rear face, gearbox face, shaft from the origin
-MOTOR_W, MOTOR_H = 12.0, 10.0
+MOTOR_BACK = -MOT.back    # end of the solder tabs behind the origin
+MOTOR_W, MOTOR_H = MOT.width, MOT.height
 SHAFT_BITE = 5.0
 
 # --- fits ---
@@ -88,9 +101,8 @@ BLADE_T, BLADE_LAP, BLADE_OUT = 0.8, 9.0, 4.0      # AWS72 steel edge: thickness
 BLADE_COVER, BLADE_HOLE_R = 0.95, 1.3    # plastic above and below it, holes the plastic runs through
 
 # --- servo, horn, push rod (servo lies across the tub, output to the right, horn beside the arm) ---
-SERVO = "servo_cs07"
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7
-SERVO_EAR_L, SERVO_EAR_OFF, SERVO_EAR_T = 32.0, 6.9, 2.5
+SERVO_H, SERVO_L, SERVO_W = LIFT_SERVO.body.size
+SERVO_EAR_L = LIFT_SERVO.ears[1].hi[1] - LIFT_SERVO.ears[0].lo[1]
 SERVO_OUT = 6.0                          # output axis from the body's end
 SERVO_Z = CH_Z0 + WALL + FIT + SERVO_W / 2      # the pocket's floor is the bay's floor
 HORN_X, HORN_GAP, HORN_T = 11.5, 0.2, 1.6      # inner face beside the arm, gap to the servo face, thickness
@@ -114,7 +126,7 @@ COV_SEAT_R = 2.9          # half width of the screw seats, open to the cover's e
 COV_SEAT_Z = 8.2          # seat of the cover screw heads
 COV_CORE = (1.5, 5.6, -9.8, 7.8, 13.2)   # hollow under the ridge: x from the inner face, y, top
 NUT_FLOOR = 11.0          # floor of the opening round the stud's nut
-COL_R = 2.6
+COL_R = 2.67             # half width of the columns under the cover screws: flush with the ends of the battery pocket
 LEAD_Y = 3.4              # half length of the room for the battery lead, between the side screws
 MARK_H, MARK_D, MARK_Y = 4.2, 1.2, (-10.2, 0.8)     # "0 1" on the cover: height, depth, y of the characters
 MARK_PROUD = 0.2         # the characters stand this much out of the slope
@@ -130,10 +142,8 @@ SIDE_SCREW, SIDE_SCREW_L = "M2x8", 8.0
 HEAD_SINK = 1.3           # M2 button heads sit this deep
 
 # --- electronics ---
-BATTERY = "lipo_2s_180"
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC = "malenki_nano"
-ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
+BAT_W, BAT_L, BAT_H = PACK.size
+ESC_W, ESC_L, ESC_H = BOARD.size
 SWITCH = "switch_slide_12x4"
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
 SW_Y = -1.0
@@ -188,7 +198,7 @@ def pod_x0():
 
 
 def motor_x():
-    return tyre_x0() + SHAFT_BITE - (MOTOR_GB + MOTOR_SHAFT)
+    return tyre_x0() + SHAFT_BITE - MOT.tip
 
 
 def horn_x():

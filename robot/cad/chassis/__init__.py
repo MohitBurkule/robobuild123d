@@ -4,10 +4,10 @@ WHY: every robot drew its own tub, so a new battery, a longer motor or a wider b
 data: say what goes in and how big the outside is, and the pockets, saddles, shaft slots, screw posts, lid clamps and
 rounded corners follow. A set of numbers that cannot work raises `ChassisUnfit` with every clash and its size.
 
-  bought.py    what a tub needs to know of a catalogue part, measured from its solid (`Gearmotor`, `Pack`)
+  bought.py    what a tub needs to know of a catalogue part, measured from its solid (`Gearmotor`, `Pack`, `Servo`)
   plan.py      the outline seen from above (`Plan`), inset for the inside of the walls
   shell.py     `Shell` (floor, walls, rounded rooms), `Post` (screw post that grows into a near wall), `Lid`
-  fittings.py  what stands on the floor or hangs from the lid: `Cradle`, `Rails`, `Stop`, `MotorSeat`, `Clamp`, `Press`
+  fittings.py  what stands on the floor or hangs from the lid: `Cradle`, `Rails`, `Stop`, `MotorSeat`, `ServoSeat`, `Clamp`, `Press`
   chassis.py   `Chassis` puts them together and checks them: `.tub()`, `.lid()`, `.problems()`
   intent.py    `Intent` -> `Chassis` for a new robot: sizes, motor, battery, wheels in; bays placed by search
 
@@ -21,12 +21,12 @@ Frame: X right, Y forward, Z up, z = 0 floor of the arena, the robot's middle on
 side only and are mirrored. A robot's odd shapes (plough bosses, plug wells) are its own solids, handed to `.tub(adds, cuts)`.
 """
 
-from .bought import Gearmotor, Pack
+from .bought import Gearmotor, Pack, Servo
 from .chassis import Chassis, ChassisUnfit
-from .fittings import Clamp, Cradle, MotorSeat, Press, Rails, Stop
+from .fittings import Clamp, Cradle, MotorSeat, Press, Rails, ServoSeat, Stop
 from .intent import Intent
 from .plan import Plan
 from .shell import Lid, Post, Shell
 
 __all__ = ["Chassis", "ChassisUnfit", "Clamp", "Cradle", "Gearmotor", "Intent", "Lid", "MotorSeat", "Pack", "Plan", "Post",
-           "Press", "Rails", "Shell", "Stop"]
+           "Press", "Rails", "Servo", "ServoSeat", "Shell", "Stop"]
