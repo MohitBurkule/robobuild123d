@@ -59,6 +59,7 @@ REGISTRY = [
     _g("tension", DESIGN, INNER, 0.0),
     _g("gears", DESIGN, INNER, 0.0, note="gear.*: declared gear pairs turned together at their ratio (robot/checks/gears.py)"),
     _g("targets", DESIGN, INNER, 0.2, note="the spec's own declared target dimensions"),
+    _g("craft", DESIGN, INNER, 1.0, note="designer red flags: stray parts, bricks, box corners, tiny weapon, slabs"),
     _g("wobble", DESIGN, FULL, 45.0, note="MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance"),
     _g("fight", DESIGN, INNER, 0.1, note="fight-sim readiness: spec `sim` block, weld break forces (robot/fight)"),
     _g("shape", DESIGN, INNER, 6.5),
