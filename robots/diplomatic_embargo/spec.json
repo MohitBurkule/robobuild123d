@@ -130,6 +130,32 @@
    "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"
   },
   {
+   "id": "hinge_pin_0",
+   "kind": "pin",
+   "material": "steel",
+   "process": "bought",
+   "stock": "2 mm steel rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   },
+   "at": [
+    -24.5,
+    31.5,
+    6.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c3c8cc",
+   "label": "hinge pin of one fork, ends flush in the cheeks"
+  },
+  {
    "id": "fork_1",
    "kind": "other",
    "material": "petg",
@@ -196,6 +222,32 @@
    ],
    "color": "#c3c8cc",
    "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"
+  },
+  {
+   "id": "hinge_pin_1",
+   "kind": "pin",
+   "material": "steel",
+   "process": "bought",
+   "stock": "2 mm steel rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_embargo.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   },
+   "at": [
+    0.0,
+    31.5,
+    6.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c3c8cc",
+   "label": "hinge pin of one fork, ends flush in the cheeks"
   },
   {
    "id": "fork_2",
@@ -266,7 +318,7 @@
    "label": "chisel tip, milled from 5 mm aluminium bar, replaceable with one screw"
   },
   {
-   "id": "hinge_pin",
+   "id": "hinge_pin_2",
    "kind": "pin",
    "material": "steel",
    "process": "bought",
@@ -279,7 +331,7 @@
     }
    },
    "at": [
-    0.0,
+    24.5,
     31.5,
     6.0
    ],
@@ -289,7 +341,7 @@
     0.0
    ],
    "color": "#c3c8cc",
-   "label": "one pin through all three fork cradles"
+   "label": "hinge pin of one fork, ends flush in the cheeks"
   },
   {
    "id": "ins_0",
@@ -1074,15 +1126,15 @@
  ],
  "connections": [
   {
-   "a": "hinge_pin",
+   "a": "hinge_pin_0",
    "b": "tub",
    "method": "press_fit",
-   "reason": "pin pressed through six cheeks carries the fork loads in double shear; pod nose stops it",
+   "reason": "pin pressed through both cheeks of its cradle carries the fork loads in double shear",
    "interference_mm": 0.05
   },
   {
    "a": "fork_0",
-   "b": "hinge_pin",
+   "b": "hinge_pin_0",
    "method": "shaft",
    "reason": "knuckle turns on the steel pin between two cheeks so the tip follows the floor",
    "clearance_mm": 0.3
@@ -1095,8 +1147,15 @@
    "mechanical_key": true
   },
   {
+   "a": "hinge_pin_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "pin pressed through both cheeks of its cradle carries the fork loads in double shear",
+   "interference_mm": 0.05
+  },
+  {
    "a": "fork_1",
-   "b": "hinge_pin",
+   "b": "hinge_pin_1",
    "method": "shaft",
    "reason": "knuckle turns on the steel pin between two cheeks so the tip follows the floor",
    "clearance_mm": 0.3
@@ -1109,8 +1168,15 @@
    "mechanical_key": true
   },
   {
+   "a": "hinge_pin_2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "pin pressed through both cheeks of its cradle carries the fork loads in double shear",
+   "interference_mm": 0.05
+  },
+  {
    "a": "fork_2",
-   "b": "hinge_pin",
+   "b": "hinge_pin_2",
    "method": "shaft",
    "reason": "knuckle turns on the steel pin between two cheeks so the tip follows the floor",
    "clearance_mm": 0.3

@@ -38,23 +38,13 @@ def sibling():
 
 M = sibling()
 SOURCE = {"robot": "Verty Big Secret", "source": "AWS 74 and 76 event photos in reference/"}
-PART_OF = {"clamp": "cover"}            # sibling's part -> ours
-END_X = 20.1                            # the stretch in front of the pack ends here
 SIBLING_WPN_Z = vbs.chassis("vls_as_built").WPN_Z
 
 
 def wires():
-    """The sibling's routes; the stretch in front of the pack runs lower, the phase leads climb to the higher motor."""
+    """The sibling's routes; the phase leads climb to the higher motor."""
     rise = V.WPN_Z - SIBLING_WPN_Z
-    y_gap = V.BAY_Y1 - V.WALL - vbs.LEAD_GAP / 2
     out = M.wires()
-    for w in out:
-        if w["id"] in vbs.LEAD_Z:
-            in_gap = [p for p in w["via"] if abs(p[1] - y_gap) < vbs.LEAD_GAP / 2 and abs(p[0]) <= END_X]
-            for p in in_gap:
-                p[1:] = [y_gap, M.Z(vbs.LEAD_Z[w["id"]])]
-            if len(in_gap) == 2:                       # crosses the whole bay: hold it down in the middle too
-                w["via"].insert(w["via"].index(in_gap[1]), [0.0, *in_gap[0][1:]])
     phases = next(w for w in out if w["id"] == "w_wesc_wm")
     if rise:
         x, y, z = phases["via"][-1]
@@ -71,14 +61,12 @@ def build(tub, weapon, teeth, photos):
         sh = p.get("shape", {})
         if sh.get("type") == "model":
             part = sh["params"]["part"]
-            sh.update(file="vbs.py", params={"part": PART_OF.get(part, part)})
+            sh.update(file="vbs.py", params={"part": part})
         if p["id"] == "weapon":
             p["shape"]["params"]["part"] = weapon
             p["weapon"]["teeth"] = teeth
         if p["id"] in ("drive_r", "drive_l"):
             p.update(exposed=True, exposed_reason="only the output shaft stands outside the tub wall, inside its wheel, as on the real robot")
-        if p["id"] == "battery_clamp":
-            p["label"] = "Battery cover: a plate between the uprights on two ribs, their ends trapped under the lids"
     return s
 
 

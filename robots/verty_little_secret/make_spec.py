@@ -11,7 +11,7 @@ import vls as V  # noqa: E402
 sys.path.append(str(HERE.parents[1]))
 from robot.specgen import connector, maker, overlapper, shifted, tidy, write_spec  # noqa: E402
 
-BLACK, GREY, STEEL, RED = "#17191b", "#2b2e31", "#a9adb2", "#b3202a"
+BLACK, GREY, STEEL, RED, ANODISED = "#17191b", "#2b2e31", "#a9adb2", "#b3202a", "#b3202a"
 
 
 def Z(z):
@@ -49,20 +49,20 @@ def parts(tub, drive=None):
              label="Left lid with the bearing upright and horn"),
         made("fork_r", "fork", "fork", print_orientation="+x", pos=(V.FORK_X, 0, 0), **nylon),
         made("fork_l", "fork", "fork", print_orientation="+x", pos=(-V.FORK_X, 0, 0), **nylon),
-        made("battery_clamp", "plate", "clamp", print_orientation="-z", **nylon,
-             label="Battery clamp plate, trapped under both lids"),
+        made("battery_clamp", "plate", "cover", print_orientation="-z", **nylon,
+             label="Battery cover: a plate between the uprights on two ribs, their ends trapped under the lids"),
         made("weapon", "weapon", "disc", "steel", "waterjet", STEEL, pos=(V.DISC_X, *axle_yz),
              secondary_ops=["drilled"], min_web_mm=1.8,
              min_web_reason="BE1806 bell pattern: four M2 on 9 mm around the 2 mm shaft",
-             weapon={"kind": "disc", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "weapon_motor_stator",
+             weapon={"kind": "disc", "spin_axis": [1, 0, 0], "teeth": V.TEETH, "cells": 2, "reduction": 1.0, "motor": "weapon_motor_stator",
                      "locking_bar": "lock_pin"},
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": at(V.DISC_X, *axle_yz), "min": 0, "max": 360, "default": 0},
              rotates_with="weapon"),
-        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "bbb_be1806_2300kv__fixed", "at": at(V.WM_X, *axle_yz),
+        {"id": "weapon_motor_stator", "kind": "weapon_motor", "catalog": "bbb_be1806_2300kv__fixed", "at": at(V.WM_X, *axle_yz), "color": ANODISED,
          "rot": [180, 0, 180], "stator_face": "-x", "exposed": True,
          "exposed_reason": "as on the real robot: the BE1806 sits in the open slot between the two uprights"},
         {"id": "weapon_motor_can", "kind": "other", "catalog": "bbb_be1806_2300kv__bell", "parent": "weapon", "rotates_with": "weapon",
-         "at": [round(V.WM_X - V.DISC_X, 4), 0, 0], "rot": [180, 0, 180], "role": "rotor", "exposed": True,
+         "color": BLACK, "at": [round(V.WM_X - V.DISC_X, 4), 0, 0], "rot": [180, 0, 180], "role": "rotor", "exposed": True,
          "exposed_reason": "outrunner bell carrying the hook plate"},
         {"id": "motor_shaft", "kind": "shaft", "material": "steel", "process": "cots", "stock": "BE1806 2 mm rotor shaft",
          "color": GREY, "shape": {"type": "cylinder", "radius": 1.0, "height": MSH[1] - MSH[0]}, "parent": "weapon",
@@ -85,6 +85,8 @@ def parts(tub, drive=None):
             made(f"wheel_{side}", "wheel", "wheel", "tpu", "fdm", GREY, pos=(s * V.WHEEL_X, V.AXLE_Y, V.AXLE_Z),
                  rot=(0, 0, 0 if s > 0 else 180), print_orientation="+x", retained="press_fit",
                  retained_reason="bore printed undersize, pressed on the 3 mm gearbox shaft"),
+            *(made(washer_id(side, i), "other", "washer", "steel", "laser", BLACK, pos=(s * x, y, V.ZT + V.LID_T), stock="0.5 mm sheet",
+                   label="wide washer under the lid screw, as in every photo") for i, (x, y) in enumerate(V.LID_SCREWS)),
         ]
     out += [
         {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180_turnabot", "at": at(*V.BATTERY_AT), "retained": "pocket"},
@@ -94,6 +96,10 @@ def parts(tub, drive=None):
          "rot": [0, 0, 90], "tool_free": True, "marked": True, "label": "ON/OFF slide switch", "off_dir": [0, -1, 0]},
     ]
     return out
+
+
+def washer_id(side, i):
+    return f"washer_{side}{i}"
 
 
 MSH = (V.AXLE_FL_X - 1.9, V.SLOT_X - 1.0)
@@ -115,10 +121,10 @@ def screw(fid, key, pos, d, through, into, reason, **kw):
 
 def fasteners():
     f = []
-    top = V.ZT + V.LID_T
+    top = V.ZT + V.LID_T + V.WASHER_T
     for side, s in (("r", 1), ("l", -1)):
         for i, (x, y) in enumerate(V.LID_SCREWS):
-            f.append(screw(f"fs_lid_{side}{i}", "lid", (s * x, y, top), [0, 0, -1], [f"lid_{side}"], "tub",
+            f.append(screw(f"fs_lid_{side}{i}", "lid", (s * x, y, top), [0, 0, -1], [washer_id(side, i), f"lid_{side}"], "tub",
                            "lid screw with a wide washer, as on the real robot; the lid drops on along z", washer=True))
         for i, (y, z) in enumerate(V.SKIRT_SCREWS):
             f.append(screw(f"fs_skirt_{side}{i}", f"skirt_{side}", (s * V.SLOT_X, y, z), [s, 0, 0], [f"lid_{side}"], "tub",
@@ -166,14 +172,16 @@ def connections():
         con("shim", "weapon_axle", "press_fit", "shim washer clamped between the inner race and the M5 nut on the journal", interference_mm=0.02,
             mechanical_key=True),
         con("lock_pin", "lid_l", "pin", "3 mm pin through the left upright into a window of the plate, tethered, removed to fight"),
-        con("battery", "tub", "interlock", "pack sits in the centre bay between front, rear and end walls, clamp plate on top"),
-        con("battery_clamp", "lid_r", "interlock", "clamp plate is trapped between the pack and the two bolted lids"),
+        con("battery", "tub", "interlock", "pack sits in the centre bay between front, rear and end walls, cover on top"),
+        con("battery_clamp", "lid_r", "interlock", "the cover is trapped between the pack and the two bolted lids"),
         con("rx", "tub", "tape", "foam tape on the pod floor, boxed in by the slot wall bosses and the side wall"),
         con("wesc", "tub", "tape", "foam tape on the pod floor beside the phase lead port"),
         con("switch", "lid_l", "screw", "two M2 screws through the switch's steel ears into the lid"),
     ]
     for side in "rl":
         c += [con(f"lid_{side}", "tub", "screw", "two washer screws on top, two countersunk screws through the skirt"),
+              *(con(washer_id(side, i), f"lid_{side}", "screw", "clamped under the head of the lid screw, spreads its load on the printed lid",
+                    mechanical_key=True) for i in range(len(V.LID_SCREWS))),
               con(f"fork_{side}", "tub", "screw", "two M3 bolts through the tab, the tab let into the nose"),
               con(f"drive_{side}", "tub", "interlock", "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"),
               con(f"wheel_{side}", f"drive_{side}", "press_fit", "TPU bore printed undersize and pushed on the 3 mm gearbox D-shaft", interference_mm=0.05,
@@ -183,29 +191,36 @@ def connections():
 
 def wires():
     """Every lead with its route. They cross between the pods in the gap between the pack and the bay's front wall,
-    stacked in height: pack lead, ESC supply, right drive lead, throttle signal."""
-    gap = V.BAY_Y1 - V.WALL - 1.55              # y of that gap
+    stacked in height as V.LEAD_Z says: throttle signal, pack lead, ESC supply, right drive lead."""
+    gap = V.BAY_Y1 - V.WALL - V.LEAD_GAP / 2    # y of that gap
     over = 18.0                                 # x where a lead leaves the gap into a pod
     slot = V.SLOT_X + V.UP_T / 2
 
     def w(wid, a, b, awg, kind, via, **kw):
         return {"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, "via": [at(*v) for v in via], **kw}
-    return [
-        w("w_bat_sw", "battery.jst_rcy", "switch.in", 20, "power", [(-5, gap, 7.2), (-over, gap, 7.4), (-22, 23.5, 9.0)], connector="2 mm bullet"),
+    out = [
+        w("w_bat_sw", "battery.jst_rcy", "switch.in", 20, "power", [(-5, gap, 0), (-over, gap, 0), (-22, 23.5, 9.0)], connector="2 mm bullet"),
         w("w_sw_rx", "switch.out", "rx.bat", 24, "power", [(-29.2, 27.5, 8.2), (-29.2, 22.5, 6.0)], connector="2 mm bullet"),
         w("w_sw_wesc", "switch.out", "wesc.bat", 20, "power",
-          [(-21.5, 27, 8.8), (-over, gap, 9.6), (over, gap, 9.6), (24, 21.5, 8.5), (32, 21.8, 6.0)], connector="2 mm bullet"),
+          [(-21.5, 27, 8.8), (-over, gap, 0), (over, gap, 0), (24, 21.5, 8.5), (32, 21.8, 6.0)], connector="2 mm bullet"),
         w("w_rx_l", "rx.m2", "drive_l.terminals", 26, "motor", [(-35, 19.9, 5.5), (-26, 20.2, 8.0), (-21.4, 19.8, 9.5), (-21.2, 14.5, 11.0)], connector="2 mm bullet"),
         w("w_rx_r", "rx.m1", "drive_r.terminals", 26, "motor",
-          [(-38.0, 49, 5.8), (-35, 26, 6.2), (-over - 2, gap, 11.2), (over, gap, 11.2), (21.4, 17.5, 11.2)], connector="2 mm bullet"),
+          [(-38.0, 49, 5.8), (-35, 26, 6.2), (-over - 2, gap, 0), (over, gap, 0), (21.4, 17.5, 11.2)], connector="2 mm bullet"),
         w("w_rx_wesc", "rx.wpn", "wesc.rx", 30, "signal",
-          [(-26.5, 49, 5.4), (-26.5, 25, 5.6), (-over - 2, gap + 0.4, 5.8), (over, gap + 0.4, 5.8), (25, 22.5, 5.0)]),
+          [(-26.5, 49, 5.4), (-26.5, 25, 5.6), (-over - 2, gap, 0), (over, gap, 0), (25, 22.5, 5.0)]),
         w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", 20, "motor",
           [(29, 49.0, 6.0), (24, 42, 9.5), (slot + 4.5, 33.6, 16.5), (slot, 33.6, 20.0), (slot - 2.6, 32.6, 24.5)], external=True, connector="2 mm bullet",
           exposed_reason="the motor stands in the open slot as on the real robot; only the last 12 mm shows, between the motor's own lead "
                          "exit and the port through the right upright, tucked behind the bell and tied at the port",
           rotor_ok="the exposed part runs along the upright's face outboard of the bell's open end, in the motor's own lead position"),
     ]
+    for lead in out:
+        in_gap = [p for p in lead["via"] if p[1] == at(0, gap, 0)[1]]
+        for p in in_gap:
+            p[2] = Z(V.LEAD_Z[lead["id"]])
+        if len(in_gap) == 2 and in_gap[0][0] * in_gap[1][0] < 0:      # crosses the whole bay: hold it down in the middle too
+            lead["via"].insert(lead["via"].index(in_gap[1]), [0.0, *in_gap[0][1:]])
+    return out
 
 
 def build(tub, photos, drive=None):

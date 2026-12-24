@@ -33,37 +33,13 @@ bx, cx, cz, pxy, pyz, rounded = V.bx, V.cx, V.cz, V.pxy, V.pyz, V.rounded
 
 # ---------------------------------------------------------------- masters
 V.WALL = 1.2                            # three 0.4 mm lines; the bigger weapon uses up the sibling's mass margin
-V.Y_IN = V.Y_NOSE - V.FORK_TAB_T - V.WALL
-V.SCREWS["fork"]["grip"] = V.WALL + V.FORK_TAB_T
 V.FLOOR_T = 1.0
-V.LID_T = V.SCREWS["lid"]["grip"] = 1.4
+V.LID_T = 1.4
 V.WPN_Z = 39.3                          # weapon axle, solved from the motor screws in the AWS 74 and 76 photos
 TIP_R = 36.9                            # biggest radius of a weapon on the tall uprights
-SWEEP_R = TIP_R + 1.3                   # bay and cover stay outside this circle about the axle
-BAY_X = 20.5                            # half width of the part of the bay that stands out behind the pods
-BAY_REAR = V.Y_REAR - 3.3               # level with the back of the wheels
-PACK_GAP = 0.15
-V.BATTERY_AT = (0.0, BAY_REAR + V.WALL + PACK_GAP + V.BATTERY[1] / 2, V.FLOOR_T + V.BATTERY[2] / 2 + 0.1)
-PACK_Y1 = V.BATTERY_AT[1] + V.BATTERY[1] / 2
-PACK_TOP = V.BATTERY_AT[2] + V.BATTERY[2] / 2
-LEAD_GAP = 3.4                          # the leads between the pods run in front of the pack
-LEAD_Z = dict(w_rx_wesc=2.7, w_bat_sw=4.6, w_sw_wesc=6.7, w_rx_r=9.1)      # stacked under the cover's lip
-V.BAY_Y1 = PACK_Y1 + LEAD_GAP + V.WALL
 V.PACK_STOP_Z = 1.7
 V.SKIRT_FRONT = ((54.1, 16.0), (53.4, 6.8), (49.8, V.SKIRT_Z0))           # leaves a full wall round the front skirt screw
-V.SKIRT_REAR = ((26.4, V.SKIRT_Z0), (V.BAY_Y1 + V.CLEAR, 8.0))
-LID_EDGE = V.WELL_X - V.WALL + 0.4       # the waist of the lid still rests on the thinner side wall
-V.LID_PLAN = ((V.SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, V.Y_REAR),
-              *((max(x, LID_EDGE) if 20 < y < 50 else x, y) for x, y in V.LID_PLAN[1:]))
-
-# battery cover: a shell between the uprights that follows the weapon's sweep; its lower part reaches under both lids
-COVER_X, COVER_END = V.SLOT_X - V.CLEAR, V.BATTERY[0] / 2 - 0.1
-COVER_T = 1.2
-COVER_TAB_X, COVER_FIT = 13.4, 0.1
-COVER_LIP_Z = 11.0
-COVER_FRONT = ((17.9, COVER_LIP_Z), (17.9, 12.0), (13.9, V.ZT + V.LID_T))      # its front face, (y, z), clear of SWEEP_R
-BAY_FRONT_Z = 10.4                      # the bay's front wall stays this low between the uprights
-COVER_RIBS = (-4.0, 4.0)   # x of the ribs that hold the pack down
+V.derive()
 
 # AWS 74 corner blocks: a shell with 1.2 mm walls and a 1.3 mm guard
 GUARD_T, CORNER_H = 1.3, 9.6
@@ -156,20 +132,7 @@ def curve(pts):
     return Line(*pts) if len(pts) == 2 else Spline(*pts)
 
 
-# ---------------------------------------------------------------- tub, uprights, cover
-def pod():
-    """vls.pod with the battery bay moved back, clear of the weapon."""
-    x1, y0, y1, xs = V.WELL_X - V.WALL, V.Y_REAR + V.WALL, V.BAY_Y1 - V.WALL, V.SKIRT_X + V.WALL
-    outer = pxy([(0, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, V.Y_REAR), (V.WELL_X, V.Y_REAR), (V.WELL_X, V.Y_NOSE), (V.SLOT_X, V.Y_NOSE),
-                 (V.SLOT_X, V.SLOT_Y1), (V.SKIRT_X, V.SLOT_Y1), (V.SKIRT_X, V.BAY_Y1), (0, V.BAY_Y1)], 0, V.ZT)
-    e = -2 * V.FIL
-    yb = BAY_REAR + V.WALL
-    cavity = rounded([(e, yb), (BAY_X - V.WALL, yb), (BAY_X - V.WALL, y0), (x1, y0), (x1, V.Y_IN), (xs, V.Y_IN),
-                      (xs, y1), (e, y1)], V.FIL)
-    # the bay's front wall stops short of the weapon
-    return outer - Pos(0, 0, V.FLOOR_T) * extrude(cavity, V.ZT, dir=(0, 0, 1)) - bx(-1, V.SLOT_X, y1 - 0.5, V.BAY_Y1 + 1, BAY_FRONT_Z, V.ZT + 1)
-
-
+# ---------------------------------------------------------------- tub, uprights
 def corner_block():
     """vls.corner_block with thinner walls, open underneath."""
     cavity = rounded(CORNER_HOLLOW, V.HOLLOW_FIL)
@@ -181,14 +144,6 @@ def corner_block():
     n = Vector(V.Y_NOSE - V.CORNER_SIDE_Y, V.GUARD_X[1] - V.CORNER_NOSE_X, 0).normalized()
     mid = Vector((V.GUARD_X[1] + V.CORNER_NOSE_X) / 2, (V.Y_NOSE + V.CORNER_SIDE_Y) / 2, V.PORTHOLE_Z)
     return block - Plane(mid - n * V.WALL, z_dir=n) * Cylinder(V.PORTHOLE_R, 2 * V.WALL + 2)
-
-
-def pack_stops():
-    x_end = V.BATTERY[0] / 2 + V.SNUG
-    s = bx(x_end, x_end + V.CRADLE_T, BAY_REAR + V.WALL - 0.5, V.Y_REAR + V.WALL + 0.5, 0.5, V.ZT - 2)
-    for x in V.PACK_STOPS_X:
-        s += bx(x, x + V.PACK_STOP_T, PACK_Y1 + V.CLEAR, V.BAY_Y1 - V.WALL + 0.5, 0.5, V.PACK_STOP_Z)
-    return s
 
 
 def upright_face():
@@ -204,32 +159,10 @@ def upright_face():
 
 
 low_upright_face = V.upright_face       # the sibling's outline, for the AWS 72 build
-V.pod, V.corner_block, V.pack_stops, V.upright_face = pod, corner_block, pack_stops, upright_face
+V.corner_block, V.upright_face = corner_block, upright_face
 
 
-def cover():
-    """Closed top and front lip over the pack, hollow between the ribs. The part below the lids is wider and trapped under them."""
-    y0, top, under = BAY_REAR + V.WALL + V.SNUG / 2, V.ZT + V.LID_T, V.ZT - V.SNUG / 2
-    pack_y, pack_z = PACK_Y1 + V.SNUG, PACK_TOP + V.SNUG
-    s = pyz([(y0, COVER_LIP_Z), *COVER_FRONT, (y0, top)], -COVER_END, COVER_END)
-    for k in (-1, 1):
-        s -= bx(*sorted((k * COVER_X, k * (COVER_END + 1))), y0 - 1, V.BAY_Y1, under, top + 1)
-    s += bx(-COVER_X, COVER_X, BAY_REAR, y0 + 1, V.ZT + V.SNUG / 2, top)
-    s -= bx(-COVER_END - 1, COVER_END + 1, y0 - 1, pack_y, 0, pack_z)
-    for k in (-1, 1):       # end tabs, up against the bay's front wall
-        s += bx(*sorted((k * COVER_TAB_X, k * COVER_END)), pack_y, V.BAY_Y1 - V.WALL - COVER_FIT, COVER_LIP_Z, under)
-    yh = y0 + COVER_T
-    hollow = pyz([(yh, pack_z - 1), (pack_y, pack_z - 1), (pack_y, pack_z), (HOLLOW_Y1, top - COVER_T), (yh, top - COVER_T)],
-                 -COVER_X + COVER_T, COVER_X - COVER_T)
-    for x in COVER_RIBS:
-        hollow -= bx(x - V.CLAMP_RIB_T / 2, x + V.CLAMP_RIB_T / 2, y0, V.BAY_Y1, 0, top)
-    return s - hollow
-
-
-HOLLOW_Y1 = 13.0
-
-
-V.PARTS.update({f.__name__: f for f in (cover, fin, saw)})
+V.PARTS.update({f.__name__: f for f in (fin, saw)})
 build = V.build
 
 if __name__ == "__main__":

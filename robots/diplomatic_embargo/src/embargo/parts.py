@@ -55,8 +55,8 @@ def tub():
         body -= both(C.axle_slot(P, y))
     body -= C.lid_seat(P)
     body = C.switch_mount(P, body)
-    # hinge pin: pressed through the cheeks, slides in from the right through the pod
-    body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.POD_X0 - P.RUN, P.HINGE_Y, P.HINGE_Z)
+    # hinge pins: pressed through the cheeks, each slides in from the right through the pod
+    body -= rod_x(P.PIN_BORE / 2, -P.FORK_X - P.CRADLE_W / 2 - P.LID_GAP, P.POD_X0 - P.RUN, P.HINGE_Y, P.HINGE_Z)
     body -= rod_x(P.PIN_FREE / 2, P.POD_X0 - P.RUN, BIG, P.HINGE_Y, P.HINGE_Z)
     return one(cut_holes("tub", body))
 

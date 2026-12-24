@@ -35,7 +35,6 @@ Y_REAR = -0.5
 Y_NOSE = 57.6           # face the forks bolt to
 SLOT_X = 12.7           # half width of the weapon slot
 SLOT_Y1 = 54.4          # front end of the slot's recessed walls
-BAY_Y1 = 23.8           # front of the centre battery bay
 
 # drive: N10 gearmotor 12 x 10 x 22.5, dropped in from the top with its wheel on
 AXLE_Y, AXLE_Z = 11.1, 11.0       # the gearbox top sits in a pocket under the lid, MOTOR_POCKET deep
@@ -79,6 +78,7 @@ STATOR_HOLES = ((6.0, 0.0), (-6.0, 0.0), (0.0, 8.0), (0.0, -8.0))  # (y, z) abou
 # lids
 LID_SCREWS = ((45.0, 50.2), (21.4, 1.9))
 LID_BOSS_R, LID_BOSS_FRONT_R, LID_WASHER_R = 3.0, 2.8, 3.6
+WASHER_R, WASHER_T = 3.8, 0.5         # [photo] wide black washers under the lid screws
 SKIRT_SCREWS = ((29.0, 5.0), (48.5, 5.0))      # (y, z), through the upright's skirt into the tub's slot wall
 SKIRT_BOSS_R, SKIRT_BOSS_L = 2.5, 6.6
 SKIRT_Z0 = 1.8
@@ -118,10 +118,21 @@ PRONG = ((Y_NOSE - 1, ZT), (Y_NOSE + 2, ZT), (TIP_Y - 1.0, FORK_LIP_Z + 3), (TIP
          (TIP_Y - 5.0, FORK_LIP_Z), (Y_NOSE - 1, 0))
 
 BATTERY = (36.0, 18.0, 11.0)
-BATTERY_AT = (0.0, Y_REAR + WALL + 0.2 + BATTERY[1] / 2, FLOOR_T + 5.6)
-PACK_STOPS_X, PACK_STOP_T, PACK_STOP_Z = (6.0, 12.0, 17.4), 1.2, 5.0    # low ribs, the leads pass over them
-PACK_END_L = 4.0
-CLAMP_X, CLAMP_T, CLAMP_RIB_T = 17.6, 1.3, 1.2
+PACK_STOPS_X, PACK_STOP_T, PACK_STOP_Z = (6.0, 12.0, 17.4), 1.2, 1.7    # low ribs, the leads pass over them
+# battery bay: behind the sweep of the weapon's long tail, its middle part stands out behind the pods
+BAY_X = 20.5                            # half width of the part that stands out
+BAY_REAR = Y_REAR - 3.3                 # level with the back of the wheels
+PACK_GAP = 0.15
+LEAD_GAP = 3.4                          # the leads between the pods run in front of the pack
+LEAD_Z = dict(w_rx_wesc=2.7, w_bat_sw=4.6, w_sw_wesc=6.7, w_rx_r=9.1)      # stacked under the cover's lip
+BAY_FRONT_Z = 10.4                      # the bay's front wall stays this low between the uprights
+# battery cover: a shell between the uprights that follows the weapon's sweep; its lower part reaches under both lids
+COVER_X, COVER_END = SLOT_X - CLEAR, BATTERY[0] / 2 - 0.1
+COVER_T = 1.2
+COVER_TAB_X, COVER_FIT = 13.4, 0.1
+COVER_LIP_Z = 11.0
+COVER_HOLLOW_Y1 = 13.0
+COVER_RIBS, COVER_RIB_T = (-4.0, 4.0), 1.2      # x of the ribs that hold the pack down
 
 # upright outline (y, z), traced from the photos
 HORN_HEEL_Y = 7.6
@@ -129,32 +140,31 @@ HORN = dict(back=(7.7, 26.0), belly=(5.6, 32.2), tip=(2.2, 36.6), tip2=(3.3, 37.
 HORN_TANGENTS = (((0, 1), (-0.65, 0.76)), ((1, -0.18), (0.42, -0.9)))
 UPRIGHT_R, UPRIGHT_ARC = 12.5, (125.0, 50.0, -20.0)
 SKIRT_FRONT = ((54.1, 16.0), (52.8, SKIRT_Z0 + 5.0), (49.0, SKIRT_Z0))
-SKIRT_REAR = ((26.4, SKIRT_Z0), (BAY_Y1 + CLEAR, 8.0))
-LID_PLAN = ((SLOT_X, Y_REAR), (WELL_X - 0.2, Y_REAR), (WELL_X - 0.2, 17.0), (46.2, 24.0), (46.2, 46.0), (48.0, 48.5),
-            (48.0, 54.0), (SLOT_X, 54.0))
-
-# hook plate: one half, counter-clockwise, (radius, angle), traced from the photos
-CLAW_BACK = ((18.6, -58), (19.6, -30), (20.6, -8), (21.4, 6), (22.3, 17))
-CLAW_1 = ((22.3, 17), (22.4, 20.5))
-CLAW_GAP = ((22.4, 20.5), (16.8, 26), (15.6, 40), (17.4, 54), (22.5, 60))
-CLAW_GAP_DIR = (215, 72)
-CLAW_2 = ((22.5, 60), (22.4, 65.5))
-CLAW_TAIL = ((22.4, 65.5), (18.0, 82), (17.4, 100), (18.6, 122))
-CLAW_TAIL_DIR = (200, 208)
+# hook plate (y, z) about the axle, traced on the AWS 74 and 76 photos after flattening each onto the plate's plane through its
+# solved camera: the two agree within 1 mm. Four hooked teeth on the front, 45 deg apart, and one long tail behind them.
+TEETH, TOOTH_PITCH = 4, 45.0
+HOOK = ((6.5, 14.4), (8.6, 16.2), (9.3, 20.0))      # first tooth: up out of the gap to the tip
+HOOK_BACK = ((13.7, 14.4), (13.7, 8.7))             # its back corner, then down to the next gap
+TAIL_UNDER = ((-2.4, -15.7), (-8.0, -12.9), (-11.8, -7.8), (-14.5, -2.8), (-19.0, -0.6), (-24.0, -0.4), (-28.7, 0.2))
+TAIL_TOP = ((-28.8, 1.0), (-27.7, 3.2), (-24.8, 7.2), (-22.3, 9.4), (-19.4, 11.4), (-14.4, 12.5), (-7.2, 13.6), (0.0, 14.1))
+TAIL_WINDOW = ((-10.0, 9.8), (-16.0, 9.6), (-20.5, 7.0), (-23.0, 3.8), (-14.9, 0.7), (-13.4, 2.4), (-12.2, 6.2))
 DISC_BORE_R = 1.3
-WINDOW_R = (9.4, 14.6)                          # lightening windows
-WINDOWS = ((78.0, 104.0), (116.0, 152.0))
-WINDOW_FILLET = 1.7
+WINDOW_R0 = 8.2                                  # ring of windows round the hub: (from, to, outer radius)
+PIN_WINDOW = (232.0, 300.0, 12.2)               # [photo] behind the lowest tooth, takes the locking pin
+WINDOWS = ((110.0, 215.0, 11.0), PIN_WINDOW,    # [photo] the first is under the tail
+            (35.5, 93.5, 11.7), (-4.1, 20.6, 13.6))      # behind the teeth, half hidden in the photos: sized for balance
+WINDOW_FILLET = 1.0
 PIN_R = 1.5
-# the locking pin sits in the corner of the front lower window, 0.15 off its rounded corner: (y, z) about the axle
-_PIN_RAD = WINDOW_R[1] - WINDOW_FILLET
-PIN_AT = tuple(_PIN_RAD * f(math.radians(WINDOWS[1][0] + 180.0) + math.asin(WINDOW_FILLET / _PIN_RAD)) for f in (math.cos, math.sin))
+# the locking pin sits in the front lower corner of its window, 0.15 off the outer edge and the end: (y, z) about the axle
+_PIN_RAD = PIN_WINDOW[2] - PIN_R - 0.15
+PIN_AT = polar(_PIN_RAD, PIN_WINDOW[1] - math.degrees(math.asin((PIN_R + 0.15) / _PIN_RAD)))
 PIN_X = (-21.0, -7.0)
 
 # wheel
 RIBS, RIB_CUT = 36, (1.0, 1.2)
-SPOKE_R, SPOKES, SPOKE_HOLE_R = 8.4, 5, 3.1
-DISH_R, DISH_HUB_R, DISH_T = 12.4, 3.6, 3.0
+SPOKES = 3
+SPOKE_WINDOW_R, SPOKE_WINDOW_A, SPOKE_WINDOW_IN, SPOKE_WINDOW_FIL = 10.6, 48.0, 4.6, 1.0     # rim arc, its half angle, corner next to the hub
+DISH_R, DISH_HUB_R, DISH_T = 12.4, 3.6, 6.0      # dished from the inside only, the outer face is flat
 
 # screws: head style, thread host, stack thickness under the head, recess depth. One table cuts the holes and
 # writes the spec's hole records, so the two cannot disagree.
@@ -167,6 +177,25 @@ SCREWS = {
     "hub": dict(fastener="M2x6", head="button", into="tapped", grip=AXLE_FL_T + DISC_T),
     "switch": dict(fastener="M2x6", head="button", into="tapped", grip=0.5),
 }
+
+
+def derive():
+    """What follows from the masters above. A sister robot that changes a master of its copy of this module calls it again."""
+    global Y_IN, BATTERY_AT, PACK_Y1, PACK_TOP, BAY_Y1, COVER_FRONT, SKIRT_REAR, LID_PLAN
+    Y_IN = Y_NOSE - FORK_TAB_T - WALL    # inside face of the nose wall
+    BATTERY_AT = (0.0, BAY_REAR + WALL + PACK_GAP + BATTERY[1] / 2, FLOOR_T + BATTERY[2] / 2 + 0.1)
+    PACK_Y1, PACK_TOP = (BATTERY_AT[k] + BATTERY[k] / 2 for k in (1, 2))
+    BAY_Y1 = PACK_Y1 + LEAD_GAP + WALL
+    COVER_FRONT = ((17.9, COVER_LIP_Z), (17.9, 12.0), (13.9, ZT + LID_T))      # its front face, (y, z), clear of every weapon
+    SKIRT_REAR = ((26.4, SKIRT_Z0), (BAY_Y1 + CLEAR, 8.0))
+    edge = WELL_X - WALL + 0.4           # the waist of the lid still rests on the side wall
+    LID_PLAN = ((SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, Y_REAR), (WELL_X - 0.2, Y_REAR), (WELL_X - 0.2, 17.0), (edge, 24.0),
+                (edge, 46.0), (48.0, 48.5), (48.0, 54.0), (SLOT_X, 54.0))
+    SCREWS["lid"]["grip"] = LID_T + WASHER_T
+    SCREWS["fork"]["grip"] = WALL + FORK_TAB_T
+
+
+derive()
 M2_CLR, M2_TAP, M3_CLR = FC.clearance(2) / 2, FC.tap_drill(2) / 2, FC.clearance(3) / 2
 HUB_HEAD_K = FC.head(2, "button")[1]
 
@@ -197,15 +226,19 @@ def rounded(pts, r):
 # ---------------------------------------------------------------- tub
 SKIRT_X = SLOT_X + UP_T + CLEAR      # tub slot wall, the upright's skirt hangs in front of it
 STEP_L = UP_TL - UP_T                # the left slot wall steps out by the thicker bearing upright
-Y_IN = Y_NOSE - FORK_TAB_T - WALL    # inside face of the nose wall
 
 
 def pod():
-    outer = pxy([(0, Y_REAR), (WELL_X, Y_REAR), (WELL_X, Y_NOSE), (SLOT_X, Y_NOSE), (SLOT_X, SLOT_Y1), (SKIRT_X, SLOT_Y1),
-                 (SKIRT_X, BAY_Y1), (0, BAY_Y1)], 0, ZT)
-    x1, y0, y1 = WELL_X - WALL, Y_REAR + WALL, BAY_Y1 - WALL
-    cavity = rounded([(-FIL * 2, y0), (x1, y0), (x1, Y_IN), (SKIRT_X + WALL, Y_IN), (SKIRT_X + WALL, y1), (-FIL * 2, y1)], FIL)
-    return outer - Pos(0, 0, FLOOR_T) * extrude(cavity, ZT, dir=(0, 0, 1))
+    """One pod with its half of the battery bay, which stands out behind the pods to stay clear of the weapon."""
+    x1, y0, y1, xs = WELL_X - WALL, Y_REAR + WALL, BAY_Y1 - WALL, SKIRT_X + WALL
+    outer = pxy([(0, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, Y_REAR), (WELL_X, Y_REAR), (WELL_X, Y_NOSE), (SLOT_X, Y_NOSE),
+                 (SLOT_X, SLOT_Y1), (SKIRT_X, SLOT_Y1), (SKIRT_X, BAY_Y1), (0, BAY_Y1)], 0, ZT)
+    e = -2 * FIL
+    yb = BAY_REAR + WALL
+    cavity = rounded([(e, yb), (BAY_X - WALL, yb), (BAY_X - WALL, y0), (x1, y0), (x1, Y_IN), (xs, Y_IN),
+                      (xs, y1), (e, y1)], FIL)
+    # the bay's front wall stops short of the weapon
+    return outer - Pos(0, 0, FLOOR_T) * extrude(cavity, ZT, dir=(0, 0, 1)) - bx(-1, SLOT_X, y1 - 0.5, BAY_Y1 + 1, BAY_FRONT_Z, ZT + 1)
 
 
 def corner_block():
@@ -243,11 +276,10 @@ def drive_cradle():
 
 
 def pack_stops():
-    y_pack = BATTERY_AT[1] + BATTERY[1] / 2 + CLEAR
-    x_end, y0 = BATTERY[0] / 2 + SNUG, Y_REAR + WALL - 0.5
-    s = bx(x_end, x_end + CRADLE_T, y0, y0 + PACK_END_L, 0.5, ZT - 2)
+    x_end = BATTERY[0] / 2 + SNUG
+    s = bx(x_end, x_end + CRADLE_T, BAY_REAR + WALL - 0.5, Y_REAR + WALL + 0.5, 0.5, ZT - 2)
     for x in PACK_STOPS_X:
-        s += bx(x, x + PACK_STOP_T, y_pack, BAY_Y1 - WALL + 0.5, 0.5, PACK_STOP_Z)
+        s += bx(x, x + PACK_STOP_T, PACK_Y1 + CLEAR, BAY_Y1 - WALL + 0.5, 0.5, PACK_STOP_Z)
     return s
 
 
@@ -374,23 +406,24 @@ def fork():
 
 # ---------------------------------------------------------------- weapon
 def disc():
-    """One 3 mm waterjet plate, two double-hooked claws, two crescent windows a side. Axis x, centred."""
-    def half(a):
-        def pts(t):
-            return [polar(r, d + a) for r, d in t]
-
-        def dirs(t):
-            return [polar(1, d + a) for d in t]
-        return [Spline(*pts(CLAW_BACK)), Line(*pts(CLAW_1)), Spline(*pts(CLAW_GAP), tangents=dirs(CLAW_GAP_DIR)), Line(*pts(CLAW_2)),
-                Spline(*pts(CLAW_TAIL), tangents=dirs(CLAW_TAIL_DIR))]
-    s = make_face(half(0) + half(180)) - Circle(DISC_BORE_R) - PolarLocations(BELL_PCD_R, 4, start_angle=45) * Circle(M2_CLR)
-    for a0, a1 in WINDOWS:
-        s -= PolarLocations(0, 2) * window(a0, a1)
+    """One 3 mm waterjet plate: four hooked teeth in front, a windowed tail that balances them. Axis x, centred."""
+    def turn(p, k):
+        r, a = math.hypot(*p), math.degrees(math.atan2(p[1], p[0]))
+        return polar(r, a - k * TOOTH_PITCH)
+    tips = [turn(HOOK[-1], k) for k in range(TEETH)]
+    corners = [turn(HOOK_BACK[0], k) for k in range(TEETH)]
+    edges = [Spline(*TAIL_TOP, *HOOK), Line(TAIL_UNDER[-1], TAIL_TOP[0]), Spline(corners[-1], *TAIL_UNDER)]
+    edges += [Line(t, c) for t, c in zip(tips, corners)]
+    edges += [Spline(corners[k], turn(HOOK_BACK[1], k), *(turn(p, k + 1) for p in HOOK)) for k in range(TEETH - 1)]
+    s = make_face(edges) - Circle(DISC_BORE_R) - PolarLocations(BELL_PCD_R, 4, start_angle=45) * Circle(M2_CLR)
+    s -= rounded(TAIL_WINDOW, WINDOW_FILLET)
+    for w in WINDOWS:
+        s -= window(*w)
     return Plane((-DISC_T / 2, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(s, DISC_T, dir=(0, 0, 1))
 
 
-def window(a0, a1):
-    (r0, r1), am = WINDOW_R, (a0 + a1) / 2
+def window(a0, a1, r1):
+    r0, am = WINDOW_R0, (a0 + a1) / 2
     f = make_face([ThreePointArc(polar(r1, a0), polar(r1, am), polar(r1, a1)), Line(polar(r1, a1), polar(r0, a1)),
                    ThreePointArc(polar(r0, a1), polar(r0, am), polar(r0, a0)), Line(polar(r0, a0), polar(r1, a0))])
     return fillet(f.vertices(), WINDOW_FILLET)
@@ -422,30 +455,45 @@ def shim():
     return cx(SHIM_R, 0, SHIM_T, 0, 0) - cx(AXLE_R, -1, 1, 0, 0)
 
 
-# ---------------------------------------------------------------- wheel, clamp
+# ---------------------------------------------------------------- washer, wheel, cover
+def washer():
+    return cz(WASHER_R, 0, 0, 0, WASHER_T) - cz(M2_CLR, 0, 0, -1, 1)
+
+
 def wheel():
-    """Printed TPU wheel, axis x: grip ribs, round lightening holes, dished both sides, D-bore pushed on the 3 mm shaft."""
-    c = Circle(WHEEL_R) - PolarLocations(WHEEL_R, RIBS) * Rectangle(*RIB_CUT) - PolarLocations(SPOKE_R, SPOKES) * Circle(SPOKE_HOLE_R)
+    """Printed TPU wheel, axis x, outer face at +x: grip ribs, flat face with three leaf windows, D-bore pushed on the 3 mm shaft."""
+    rim = [polar(SPOKE_WINDOW_R, a) for a in (-SPOKE_WINDOW_A, 0, SPOKE_WINDOW_A)]
+    hub = (SPOKE_WINDOW_IN, 0)
+    leaf = make_face([ThreePointArc(*rim), Line(rim[-1], hub), Line(hub, rim[0])])
+    leaf = fillet(leaf.vertices(), SPOKE_WINDOW_FIL)
+    c = Circle(WHEEL_R) - PolarLocations(WHEEL_R, RIBS) * Rectangle(*RIB_CUT) - PolarLocations(0, SPOKES) * leaf
     s = Rot(0, 90, 0) * extrude(c, WHEEL_W / 2, both=True)
-    for k in (-1, 1):
-        a, b = sorted((k * (WHEEL_W / 2 - DISH_T), k * (WHEEL_W / 2 + 1)))
-        s -= cx(DISH_R, a, b, 0, 0) - cx(DISH_HUB_R, a, b, 0, 0)
+    a, b = -WHEEL_W / 2 - 1, -WHEEL_W / 2 + DISH_T
+    s -= cx(DISH_R, a, b, 0, 0) - cx(DISH_HUB_R, a, b, 0, 0)
     r = N10_SHAFT_R
     return s - (cx(r, -WHEEL_W, WHEEL_W, 0, 0) - bx(-WHEEL_W, WHEEL_W, -r, r, N10_FLAT, 2 * r))
 
 
-def clamp():
-    """Battery clamp plate, trapped between the pack and the two lids; its ears locate on the rear lid bosses."""
-    y0, y1 = Y_REAR + WALL + SNUG / 2, BAY_Y1 - WALL - SNUG / 2
-    top, z0, z1 = BATTERY_AT[2] + BATTERY[2] / 2 + SNUG, ZT - CLAMP_T, ZT - SNUG / 2
-    ear = LID_SCREWS[1][0] - LID_BOSS_R - SNUG / 2
-    s = bx(-CLAMP_X, CLAMP_X, y0, y1, z0, z1) + bx(-ear, ear, y0, y0 + 2, z0, z1)
-    for y in (y0 + 2, (y0 + y1) / 2, y0 + BATTERY[1] - 2):
-        s += bx(-CLAMP_X, CLAMP_X, y - CLAMP_RIB_T / 2, y + CLAMP_RIB_T / 2, top, z0 + 0.5)
-    return s
+def cover():
+    """Closed top and front lip over the pack, hollow between the ribs. The part below the lids is wider and trapped under them."""
+    y0, top, under = BAY_REAR + WALL + SNUG / 2, ZT + LID_T, ZT - SNUG / 2
+    pack_y, pack_z = PACK_Y1 + SNUG, PACK_TOP + SNUG
+    s = pyz([(y0, COVER_LIP_Z), *COVER_FRONT, (y0, top)], -COVER_END, COVER_END)
+    for k in (-1, 1):
+        s -= bx(*sorted((k * COVER_X, k * (COVER_END + 1))), y0 - 1, BAY_Y1, under, top + 1)
+    s += bx(-COVER_X, COVER_X, BAY_REAR, y0 + 1, ZT + SNUG / 2, top)
+    s -= bx(-COVER_END - 1, COVER_END + 1, y0 - 1, pack_y, 0, pack_z)
+    for k in (-1, 1):       # end tabs, up against the bay's front wall
+        s += bx(*sorted((k * COVER_TAB_X, k * COVER_END)), pack_y, BAY_Y1 - WALL - COVER_FIT, COVER_LIP_Z, under)
+    yh = y0 + COVER_T
+    hollow = pyz([(yh, pack_z - 1), (pack_y, pack_z - 1), (pack_y, pack_z), (COVER_HOLLOW_Y1, top - COVER_T), (yh, top - COVER_T)],
+                 -COVER_X + COVER_T, COVER_X - COVER_T)
+    for x in COVER_RIBS:
+        hollow -= bx(x - COVER_RIB_T / 2, x + COVER_RIB_T / 2, y0, BAY_Y1, 0, top)
+    return s - hollow
 
 
-PARTS = {f.__name__: f for f in (tub, tub_aws72, lid_r, lid_l, fork, disc, axle, bearing, shim, wheel, clamp)}
+PARTS = {f.__name__: f for f in (tub, tub_aws72, lid_r, lid_l, fork, disc, axle, bearing, shim, washer, wheel, cover)}
 
 
 def build(part):
