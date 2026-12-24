@@ -77,7 +77,7 @@ def test_blanket_allow_overlap_warns():
     c = _ctx([box("a", (0, 0, 0), (10, 10, 10)), box("b", (9, 0, 0), (10, 10, 10))],
              allow_overlap=[{"a": "a", "b": "b", "max_depth_mm": 1000.0, "reason": "hack"}])
     f = [f for f in interference.run(c) if f.id == "interference.blanket_allow"]
-    assert f and f[0].severity == "warning" and "hides real collisions" in f[0].title
+    assert f and f[0].severity == "warning" and "deeper than a fit" in f[0].title
     c = _ctx([box("a", (0, 0, 0), (10, 10, 10)), box("b", (9.5, 0, 0), (10, 10, 10))],
              allow_overlap=[{"a": "a", "b": "b", "max_depth_mm": 0.6, "reason": "press fit"}])
     assert not [f for f in interference.run(c) if f.id == "interference.blanket_allow"]

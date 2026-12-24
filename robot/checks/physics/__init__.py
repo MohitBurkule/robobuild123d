@@ -60,9 +60,9 @@ def _weapon(ctx, r, m, prof, mass_kg):
         return out
     fight = rpm * limit(prof, "weapon_fight_rpm_share")
     w = fight * 2 * math.pi / 60.0
-    inertia = 2.0 * e / (w * w) if w > 0 else 0.0  # back out J from power's real-geometry energy
+    inertia = m.get("weapon_inertia_kgm2") or (2.0 * e / (w * w) if w > 0 else 0.0)
     m["weapon_inertia_kgm2"] = inertia
-    wp = next((rp for rp in r.parts if rp.part.kind == "weapon" and rp.part.weapon is not None), None)
+    wp = next((rp for rp in r.parts if rp.part.kind == "weapon" and rp.part.weapon is not None and m.get("weapon_main") in (None, rp.part.id)), None)
     wd = wp.part.weapon if wp else None
     motor = next((q for q in r.parts if wd is not None and q.part.id == wd.motor), None)
     mp = _props(motor)

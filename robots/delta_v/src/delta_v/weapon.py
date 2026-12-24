@@ -10,11 +10,15 @@ import build123d as bd
 from . import params as P
 from .cad import box, circ, cyl, rect, yz_sketch
 
-# Tooth outline in the disc frame (tooth centre line along +u, hook side at +v), from the photo rays: straight tangent
-# back from the rim to the tip, 10 mm wide tip land, concave hook back into the rim.
-TIP_BACK, TIP_HOOK = -8.5, 8.5        # polar angle of the two tip corners, degrees
-HOOK_ROOT = 42.0                       # where the hook runs out into the rim
-WINDOW = ((28.6, -4.5), (28.4, 2.5), (22.2, 5.0), (21.2, -8.0))  # (r, deg)
+# Disc outline in the tooth frame (tooth along +u, hook side at +v). Points are (r, deg) about the axle, the mean of
+# aws72 and aws74 traced through a solved camera: a snail, full round rim up to a deep narrow gullet under a sharp hook.
+HOOK_DEG = 7.6                         # hook corner, on the tip circle
+HEEL = (31.3, -8.5)                    # back corner of the tip land, a little lower than the hook
+GULLET = (26.6, 5.6)                   # bottom of the gullet
+GULLET_ROOT = 21.0                     # where the gullet runs out into the rim, degrees
+GULLET_BLEND = 6.0                     # radius that rolls the rim over into the gullet
+WINDOW = ((27.4, -1.0), (20.9, 3.7), (21.1, -18.7), (23.3, -18.0), (26.9, -9.7))
+WINDOW_CORNER = 1.0
 
 
 RIM_ROOT_R = 1.12
@@ -37,23 +41,28 @@ def _pol(r, deg):
     return (r * math.cos(a), r * math.sin(a))
 
 
+def _rim_at(c, deg):
+    """Point of the rim circle (centre `c`) on the ray from the axle at `deg`."""
+    ux, uy = _pol(1.0, deg)
+    along = c[0] * ux + c[1] * uy
+    r = along + math.sqrt(along ** 2 - c[0] ** 2 - c[1] ** 2 + P.DISC_R ** 2)
+    return (r * ux, r * uy)
+
+
 def _outline(c):
     """Disc face in the tooth frame; the rim circle is centred at `c`, off the axle, to balance the tooth."""
-    rim = circ(*c, P.DISC_R)
-    a, b = _pol(P.TIP_R, TIP_BACK), _pol(P.TIP_R, TIP_HOOK)
-    # tangent from the back tip corner to the rim circle
-    dx, dy = a[0] - c[0], a[1] - c[1]
-    d = math.hypot(dx, dy)
-    t = math.atan2(dy, dx) - math.acos(P.DISC_R / d)
+    heel, hook = _pol(*HEEL), _pol(P.TIP_R, HOOK_DEG)
+    # front edge: tangent from the heel to the rim circle
+    dx, dy = heel[0] - c[0], heel[1] - c[1]
+    t = math.atan2(dy, dx) - math.acos(P.DISC_R / math.hypot(dx, dy))
     tan = (c[0] + P.DISC_R * math.cos(t), c[1] + P.DISC_R * math.sin(t))
-    ra = math.radians(HOOK_ROOT)
-    root = (c[0] + P.DISC_R * math.cos(ra), c[1] + P.DISC_R * math.sin(ra))
-    mid = _pol(23.6, 16.0)
-    lines = [bd.Line(c, tan), bd.Line(tan, a), bd.ThreePointArc(a, (P.TIP_R, 0), b), bd.ThreePointArc(b, mid, root), bd.Line(root, c)]
-    sk = rim + bd.make_face(lines)
+    root = _rim_at(c, GULLET_ROOT)
+    far = (c[0] - P.DISC_R, c[1])
+    face = bd.make_face([bd.ThreePointArc(root, far, tan), bd.Line(tan, heel), bd.Line(heel, hook), bd.ThreePointArc(hook, _pol(*GULLET), root)])
+    sk = bd.fillet(face.vertices().sort_by_distance((*root, 0))[0], GULLET_BLEND)
     sk -= circ(0, 0, P.SLEEVE_R + 0.1)
     win = bd.make_face(bd.Polyline(*[_pol(r, g) for r, g in WINDOW], close=True))
-    return sk - bd.fillet(win.vertices(), 1.0)
+    return sk - bd.fillet(win.vertices(), WINDOW_CORNER)
 
 
 @lru_cache(maxsize=1)

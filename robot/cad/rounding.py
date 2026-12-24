@@ -28,6 +28,7 @@ import math
 from collections import Counter
 
 import build123d as bd
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
@@ -137,6 +138,27 @@ def closed_mesh(tolerance=0.05, angle=0.1, poles_ok=False):
     return check
 
 
+def combined(body, tool, cut=False, reaches=(0.0, 1e-5, 1e-4, 1e-3)):
+    """body + tool, or body - tool with `cut`. Faces that nearly lie on each other can leave an open mesh or nothing at all: then the
+    boolean is done again and takes faces within the next of `reaches` for one. The plain result if none closes."""
+    check, first = closed_mesh(), None
+    for reach in reaches:
+        operation = BRepAlgoAPI_Cut() if cut else BRepAlgoAPI_Fuse()
+        operation.SetFuzzyValue(reach)
+        new = body._bool_op([body], tool.solids(), operation).clean()       # cut() of build123d takes no tolerance
+        first = first or new
+        if len(new.solids()) == 1 and check(body, new.solids()[0]) and sound(new.solids()[0]):
+            return new.solids()[0]
+    return first
+
+
+def sound(solid, share=1e-3):
+    """Whether the kernel's volume is that of the mesh; a face lost or counted twice shows here, not in is_valid."""
+    points, triangles = solid.tessellate(0.02, 0.1)
+    mesh = sum(points[a].dot(points[b].cross(points[c])) for a, b, c in triangles) / 6
+    return abs(mesh - solid.volume) < share * solid.volume
+
+
 def watertight(_, solid):
     """Check: the verifier's own mesh of the solid is closed."""
     import trimesh  # noqa: PLC0415 - heavy imports, only for robots that ask for it
@@ -158,6 +180,11 @@ def _slivers(solid):
 def fills(before, after):
     """Check: filling a corner adds material; a result that lost some is broken, valid or not."""
     return after.volume > before.volume
+
+
+def no_points(_, solid, least=1e-5):
+    """Check: no edge has shrunk to a point; the kernel cannot measure along such an edge afterwards."""
+    return min(e.length for e in solid.edges()) > least
 
 
 def steady(before, after):
@@ -322,6 +349,27 @@ def ease_many(solid, radii, pick=None, *, min_turn=MIN_TURN, reach=SAME, checks=
     for r in radii:
         edges = sorted(inside_edges(solid, pick, min_turn), key=lambda e: -abs((e % 0.5).Z))
         solid = _halving(solid, [([e @ 0.5 for e in edges], r)] if edges else [], reach=reach, checks=checks)[0]
+    return solid
+
+
+def coves(solid, r, pick=None, *, min_turn=MIN_TURN, checks=()):
+    """Fill the straight inside corners between flat faces that no fillet would round, each with a bar of the same section."""
+    for edge in inside_edges(_one(solid), pick, min_turn):
+        faces = [f for f in solid.faces() if any(edge.is_same(e) for e in f.edges())]
+        if edge.geom_type != bd.GeomType.LINE or len(faces) != 2 or any(f.geom_type != bd.GeomType.PLANE for f in faces):
+            continue
+        p, along = edge @ 0, edge % 0
+        a, b = (f.normal_at(edge @ 0.5) for f in faces)
+        turn = math.radians(a.get_angle(b))
+        way = (a + b).normalized()                                      # from the corner to the middle of the arc
+        foot, high = r * math.tan(turn / 2), r / math.cos(turn / 2)
+        sides = [(n - m * a.dot(b)).normalized() * foot for n, m in ((a, b), (b, a))]
+        arc = bd.ThreePointArc(p + sides[0], p + way * (high - r), p + sides[1])
+        root = p - way * PROBE
+        bar = bd.make_face([arc, bd.Line(arc @ 1, root), bd.Line(root, arc @ 0)])
+        new = solid + bd.extrude(bar, edge.length, dir=along)
+        if len(new.solids()) == 1 and all(check(solid, new.solids()[0]) for check in checks):
+            solid = new.solids()[0]
     return solid
 
 

@@ -1,8 +1,19 @@
 """Flik master dimensions (mm). Frame: +X robot right, +Y forward, +Z up; wheel axles at Z = 0, the arm's hinge bolts at Y = 0.
 
 Sizes come from `fit/solve.py`: three photo cameras solved together, scale set by the two switch screws (15 mm apart).
+Swap a bought part by its catalogue id: the tub and the spec follow (robot/cad/chassis).
 """
 from math import atan2, cos, degrees, hypot, radians, sin
+
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
+
+# ---- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+ESC = "bbb_malenki_nano"
+SERVO = "servo_cs07"
+MOT, PACK, BOARD = Gearmotor.of(MOTOR), Pack.of(BATTERY), Pack.of(ESC)
+LIFT_SERVO = Servo.of(SERVO, (90, 0, -90))           # output along -X
 
 FIT = 0.2                            # clearance between parts that sit together
 SNUG = 0.05                          # clearance a part is held by
@@ -12,6 +23,7 @@ RIB = 1.2                            # printed ribs and rails
 SHEET = 1.5                          # yellow FR4 sheet: flipper, lid, side and rear panels
 CORNER_R = 1.6                       # upright corners of a pocket
 EASE, EASE_REACH = (1.15, 0.6), 5.0  # radii tried on inside corners, distance from a screw that counts as loaded
+DECK_EASE = 1.2, 1.1, 1.0, 0.6       # the lugs' feet are close together: more radii to try
 
 # ---- wheels
 WHEEL_R, WHEEL_W, AXLE_Y = 12.0, 8.8, 4.0
@@ -25,8 +37,10 @@ DECK_TOP, DECK_T = 14.5, 1.6
 DECK_Z = DECK_TOP - DECK_T
 TUB_Z0 = -10.1
 FLOOR_Z = TUB_Z0 + FLOOR
-REAR_Y, REAR_X = -5.7, 34.8
-FRONT_X, STEP_Y = 45.7, 17.3
+REAR_Y = -5.7
+REAR_X = 34.8
+FRONT_X = 45.7
+STEP_Y = 17.3
 IN_X = REAR_X - WALL                 # inner wall face at the motors
 
 # ---- hinge: two M3 bolts, each through a deck lug, an arm knuckle and a second deck lug
@@ -67,7 +81,9 @@ TOE_Y = 79.0                         # the nose ends in a small upright face, no
 
 # ---- side panels (y, z), outer faces at SIDE_X
 SIDE_X = FRONT_X + SHEET
-SIDE = [(-6.3, -4.4), (-7.1, 13.7), (55.2, 13.7), (78.2, TUB_Z0), (2.2, TUB_Z0)]
+SIDE_TOP, SIDE_TIP, SIDE_TOE = (55.2, 13.7), (78.2, TUB_Z0), 1.2          # the tip ends in a small upright face, not a knife edge
+SIDE_TOE_Y = SIDE_TIP[0] + (SIDE_TOP[0] - SIDE_TIP[0]) * SIDE_TOE / (SIDE_TOP[1] - SIDE_TIP[1])
+SIDE = [(-6.3, -4.4), (-7.1, 13.7), SIDE_TOP, (SIDE_TOE_Y, TUB_Z0 + SIDE_TOE), (SIDE_TOE_Y, TUB_Z0), (2.2, TUB_Z0)]
 SIDE_SCREWS = [(27.7, 4.4), (59.1, 3.5)]
 BOSS_DEEP = 4.6                      # insert bosses behind the tub wall
 REAR_BOSS = 3.4                      # shorter ones in the rear wall: the motors pass them on the way in
@@ -82,9 +98,9 @@ SERVO_YZ = (24.5, 6.7)               # output axis (y, z)
 SERVO_CX = 12.0
 SERVO_CY = SERVO_YZ[0] + 5.5
 SERVO_FACE = SERVO_CX - 11.35
-SERVO_HY, SERVO_HZ, EAR_HY = 11.5, 6.0, 16.0
-EAR_X = (SERVO_CX - 8.15, SERVO_CX - 5.65)
-EAR_POST, EAR_POST_Y, EAR_POST_Z = 1.6, 17.4, 9.0
+SERVO_HY, SERVO_HZ = (v / 2 for v in LIFT_SERVO.body.size[1:])
+EAR_X = tuple(SERVO_CX + b[0] for b in (LIFT_SERVO.ears[0].lo, LIFT_SERVO.ears[0].hi))
+EAR_POST, EAR_END, EAR_POST_Z = 1.6, 1.35, 9.0        # post beside the ear plate, past its end, height of its top
 PIN = (16.2, 18.0)                   # link pin in the arm (y, z): the screw in the arm's left side
 HORN_R, HORN_REST = 10.0, 265.0      # crank radius and its rest direction
 HORN_PIN = (SERVO_YZ[0] + HORN_R * cos(radians(HORN_REST)), SERVO_YZ[1] + HORN_R * sin(radians(HORN_REST)))
@@ -99,19 +115,17 @@ CLEVIS_Y1 = 20.0
 SLOT = (-9.2, SERVO_FACE + 0.5, 6.5, 26.0)              # x0, x1, y0, y1: link and horn pass through the deck
 
 # ---- bought parts
-MOTOR = "bbb_n10_1000rpm"
-MOTOR_FACE = 11.25                   # catalog x of the gearbox face
-MOTOR_CX = IN_X - 0.1 - MOTOR_FACE
-MOTOR_LEN_IN = 12.75                 # behind the catalog origin
-MOTOR_HX, MOTOR_HY, MOTOR_HZ = MOTOR_LEN_IN - 1.5, 6.0, 5.0
-CRADLE_X = (IN_X - 9.4, MOTOR_CX - MOTOR_LEN_IN + 10.0)
-CHEEK_Z, STOP_Z, STOP_HY, SLOT_R = 1.5, -0.8, 5.0, 2.3
+MOTOR_CX = MotorSeat.x_at_wall(MOT, REAR_X, WALL, 2 * SNUG)
+MOTOR_HY, MOTOR_HZ = MOT.width / 2, MOT.height / 2
+CRADLE_X = tuple((x, x + RIB) for x in (IN_X - 9.4, MOTOR_CX + MOT.back + 10.0))
+CHEEK_Z, SLOT_GAP = 1.5, 0.3         # top of the cradle's cheeks, room round the shaft's collar
 MOTOR_FOOT_X = MOTOR_CX              # deck foot on the motor can
-BATTERY_AT = (-27.0, 29.4, FLOOR_Z + 5.05)
-BATTERY_HX, BATTERY_HY, BATTERY_HZ, RAIL_H, CORNER = 14.0, 9.0, 5.0, 4.0, 4.0
+BATTERY_HX, BATTERY_HY, BATTERY_HZ = (v / 2 for v in PACK.size)
+BATTERY_AT = (-27.0, 29.4, FLOOR_Z + BATTERY_HZ + SNUG)
+RAIL_H, CORNER = 4.0, 4.0
 ESC_PAD = 0.55
-ESC_AT = (22.0, 30.0, FLOOR_Z + 1.8)     # under the servo
-ESC_HX, ESC_HY, ESC_RAIL_H, ESC_RAIL = 16.0, 9.5, 3.2, 5.0
+ESC_AT = (22.0, 30.0, FLOOR_Z + ESC_PAD + BOARD.size[2] / 2)     # under the servo
+ESC_RAIL_H, ESC_RAIL, ESC_SHARE = 3.2, 5.0, 0.4       # rail height; pads this far from the middle; share of a side with a rail
 SWITCH_AT = (-27.9, 18.5, DECK_Z - 2.25)
 SWITCH_EAR, SWITCH_FLANGE = 7.5, 0.5
 SWITCH_LEVER = (0.0, 2.0, 3.6)       # window for the lever: offset, half width, half length (3 mm travel)

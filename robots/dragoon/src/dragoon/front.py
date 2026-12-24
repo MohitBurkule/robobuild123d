@@ -147,7 +147,7 @@ def build_fork(side):
     """Waterjet-cut titanium fork standing on edge, ground to a chisel point."""
     high = _fork_line(P.FORK_H)
     y, z = P.FORK[-1]
-    high[-1] = (y - P.FORK_H, z + P.FORK_H) if P.FRONT == "ledge" else high[-1]
+    high[-1] = (y - P.FORK_H, z + P.FORK_H) 
     yz = _fork_low() + [(y, z + P.FORK_LAND)] + high[::-1]
     x = side * P.FORK_X
     fork = slab(yz, x - P.FORK_T / 2, x + P.FORK_T / 2)

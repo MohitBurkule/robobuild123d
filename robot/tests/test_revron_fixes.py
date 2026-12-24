@@ -212,6 +212,7 @@ def test_a_part_leading_the_weapon_is_a_blocker():
 
 def test_cited_deviation_on_the_leading_part_downgrades_spinner_reach():
     d = _front_base()
+    d["reference_doc"] = "RVRN 2.0 (RV23)"
     part(d, "base")["deviation"] = "RVRN original architecture: RV23 front leads the spider by the same amount at +-30 deg"
     fs = _reach(run(d, ("spinner",)))
     assert fs and all(f.severity == "warning" for f in fs) and "Deviation:" in fs[0].message

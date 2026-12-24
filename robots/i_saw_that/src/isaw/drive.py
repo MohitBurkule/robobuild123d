@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import math
 
-import build123d as bd
 
 from . import params as P
-from .shapes import mirrored, rod_x, slab_x, solid, span
+from .shapes import mirrored, rod_x, slab_x, solid
 
 
 def _lens(deg):
@@ -29,7 +28,7 @@ def build_hub(side):
     h = h - rod_x(P.RIM_R - P.RIM_T, x0 - 1, x1 - P.WEB_T, y, z) + rod_x(P.HUB_BOSS_R, x0, x1, y, z)
     for d in P.LENS_AT:
         h = h - (slab_x(_lens(d), x0, x1 + 1) - rod_x(P.HUB_BOSS_R, x0 - 1, x1 + 2, y, z))
-    h = h - (rod_x(P.SHAFT_R, x0 - 1, P.SHAFT_END, y, z) & span((0, P.FAR), (y - 9, y + 9), (z - 9, z + P.D_FLAT)))
+    h = h - P.MOT.d_bore(x0 - 1, P.SHAFT_END, y, z)
     return mirrored(solid(h), side)
 
 
