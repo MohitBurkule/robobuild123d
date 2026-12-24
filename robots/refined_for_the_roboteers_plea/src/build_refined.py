@@ -21,6 +21,9 @@ G = -WHEEL_R
 CLR, RUN = 0.2, 0.4                     # pocket / running clearance
 WALL, SKIN = 1.4, 1.8                   # tub wall, plough skin
 FLOOR = 2.5                             # underside of the tub above the floor
+TUB_NOSE = 21.6                         # the tub stops here even where the plough cavity is deeper
+NOSE_GAP, RIB_T, RIB_X = 0.2, 2.4, (-28.0, -15.0, 15.0, 28.0)   # plough ribs that lean on the tub nose
+TOE = 14.0                              # the plough is solid this far back from the lip edge
 DECK, DECK_T = 18.9, 2.0                # underside and thickness of the top plate
 TOP = DECK + DECK_T
 BACK, HW, HW_REAR = -48.7, 34.2, 38.5   # tub rear face, half widths beside the electronics and at the wheels
@@ -229,7 +232,11 @@ def plough():
     vee = front([(-12, RIM[2] + 1), (-7, 17), (7, 17), (12, RIM[2] + 1)], (0, 40))
     tab = both(lambda s: cut(block(span(s, S2[0] - 2.65, flank_x(DECK) - .4), (S2[1] - 3.1, S2[1] + 3.1), (DECK - TAB_T, DECK)),
                              rod_z(M2_CLR, s * S2[0], S2[1], (DECK - 4, DECK + 1))))
-    return cut(union(shell, *tab), meet(notch, vee))
+    # ribs fill the hollow in front of the tub, so a hit on the lip goes into the tub nose instead of bending the skin
+    ribs = [meet(pyramid(SKIN - 0.4, (0.8, RIM[2]), PL_BACK),
+                 block((x - RIB_T / 2, x + RIB_T / 2), (TUB_NOSE + NOSE_GAP, LIP[1]), (0.8, DECK - 1))) for x in RIB_X]
+    ribs.append(meet(pyramid(SKIN - 0.4, (0.8, RIM[2]), PL_BACK), block((-60, 60), (LIP[1] - TOE, LIP[1]), (0.8, DECK - 1))))
+    return cut(union(shell, *tab, *ribs), meet(notch, vee))
 
 
 def tub_outline(inset, z):
@@ -263,11 +270,10 @@ def post(s, at, wall_x, z, y_max=99):
 
 def chassis():
     zi = FLOOR + WALL
-    nose = 21.6                         # the tub stops here even where the plough cavity is deeper
     full = (FLOOR, DECK)
-    shell = cut(meet(tub_outline(0, full), tub_front(0, full), block((-60, 60), (BACK, nose), full)),
+    shell = cut(meet(tub_outline(0, full), tub_front(0, full), block((-60, 60), (BACK, TUB_NOSE), full)),
                 meet(tub_outline(WALL, (zi, DECK + 1)), tub_front(WALL, (zi, DECK + 1)),
-                     block((-60, 60), (BACK, nose - WALL), (zi, DECK + 1))),
+                     block((-60, 60), (BACK, TUB_NOSE - WALL), (zi, DECK + 1))),
                 block((WALL - HW, HW - WALL), (10, slope_y(DECK, SKIN + RUN) - LAND), (DECK - 2, DECK + 1)))
     top = AX_Z + 5.0
     cheek = both(lambda s: union(side([(PIN_Y - 9.5, zi - .1), (PIN_Y - 9.5, TOP), (AX_Y + 5, top - 1), (AX_Y + 2.5, top),
