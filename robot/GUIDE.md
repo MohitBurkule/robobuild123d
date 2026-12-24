@@ -615,6 +615,15 @@ the part hammers). Joints and tensioned belts are left to `kinematics.*`/`tensio
 
 ## CAD authoring tools (`robot/cad`): remove recurring modelling mistakes
 
+**One table of screws** (`robot.cad.fastener_catalog.ScrewRow`). WHY: every robot had its own screw class, drill loop and
+record writer. Write only the rows; `drill(solid, part, rows)` cuts each part's side of every hole and
+`spec_records(rows)` writes the spec's `fasteners`. A robot whose holes differ passes `drill` its own `passing=`,
+`threaded=` or `hosting=` cutter, or subclasses `ScrewRow`. The hex key follows from size and head. `bolt_circle` gives
+the centres of a ring of screws; `robot.shapes` has the boxes, rods, prisms and mirror helpers the model files draw with.
+
+**Refactoring robots**: `python3 tools/robot_regress.py record NAME...` before, `compare NAME...` after. It checks the
+regenerated specs and every part's volume, area, bounding box and topology, without a verify.
+
 **Holes from the fastener catalog** (`robot.cad.holes.hole`). WHY: holes sized by eye gave countersinks too small
 (head proud or clashing), counterbores the wrong depth, tap holes at clearance size and nut pockets that fall out.
 `part, rec = hole(part, at, axis, "M2x6", head="csk"|"button"|"cap", into="through"|"tapped"|"insert"|"nut", grip=...)`
