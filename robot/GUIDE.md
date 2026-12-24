@@ -89,7 +89,8 @@ Every part must be attached to the chassis. Screws, a shared print (`fused_with`
 a `connections` entry `{a, b, method, reason}` counts. Methods: screw, shaft, pin, press_fit (add `interference_mm` 0.05 to 0.4),
 glue, tape, snap, interlock, velcro, none (loose on purpose). The reason must be real engineering (30+ characters, say what load it carries).
 A low front part (front edge under 8 mm tall and within 3 mm of the floor: blade, fork, nose block) must take 300 N at its tip without
-yielding, whatever it is called and however thick it is (`arch.blade_root_stress`). Printed ABS noses usually fail; use aluminium. A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
+yielding, whatever it is called and however thick it is (`arch.blade_root_stress`). Printed ABS noses usually fail; use aluminium. Parts joined by `fused_with` are
+also judged as one piece, so splitting a nose in two does not shorten its overhang. A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
 a warning on a `reference_copy` with a `source`, else a blocker; TPU parts, folded sheet wedges, printed noses the photo shows (`printed_front`, see `reference_copy`) and parts held without bolts get a warning. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
 A thin sticker (kind `other`, up to 0.15 mm and 0.5 g, one tape or glue connection, nothing else fixed to it) is only a warning anywhere.
 Glue and tape are rejected on wedges, weapons, armour, forks and on HDPE, PP, nylon (unless `mechanical_key`). Bolt impact parts.

@@ -1522,8 +1522,130 @@ def _wide_edge(V):
     return span if span >= 0.5 * float(np.ptp(V[:, 0])) else 0.0
 
 
+def _fused_mates(a, b):
+    """Structure printed in one piece with `b`, directly or through another part; the chassis itself stays a support."""
+    links = [(q.id, q.fused_with) for q in a.spec.parts if q.fused_with]
+    ids, todo = {b.id}, [b.id]
+    while todo:
+        x = todo.pop()
+        for y in (d if c == x else c for c, d in links if x in (c, d)):
+            if y not in ids and y != a.chassis.id:
+                ids.add(y)
+                todo.append(y)
+    return [s for s in a.solids if s is not b and s.id in ids and s.kind in STRUCT]
+
+
+def _joined(b, mates):
+    """`b` and the parts fused to it as one body."""
+    from .. import geom
+    from ..world import Body
+
+    one = Body(b.id, b.kind, b.geom, np.eye(4), b.color)
+    man = b.manifold
+    for m in mates:
+        man = man + m.manifold
+    one._man, one._mesh = man, geom.from_manifold(man)
+    return one
+
+
+def _badness(f):
+    """Orders findings: passed, warning, blocker."""
+    return 0 if f.passed else 1 + (f.severity == BLOCKER)
+
+
+def _root_bending(a, b, shape, p, lip, fork, fs, support, area):
+    """Bending of `b` under a 300 N tip load, as a finding, or a text saying why it was not checked.
+
+    `shape` is the body that bends: `b` itself, or `b` joined with the parts it is fused to.
+    """
+    from .copymode import printed_front
+
+    mp = catalog.mech(a.mat(b))
+    if mp is None or not (fs or area > 0):
+        return f"Blade root stress of `{b.id}`: no material strength, or neither bolts nor a seat"
+    sy = mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0)
+    V = shape.mesh.vertices
+    tip = V[int(np.argmax(V[:, 1] - 0.5 * V[:, 2]))]  # front-most, lowest point
+    # Root: the supported point (contact with structure, else a bolt) nearest the tip.
+    bp, _ = shape.surface(1.0)
+    cand = [np.asarray(f.at, float) for f in fs]
+    for s_ in support:
+        sel = np.all((bp >= s_.aabb[0] - 0.5) & (bp <= s_.aabb[1] + 0.5), axis=1)
+        if sel.any():
+            Q = bp[sel][:3000]
+            cand += list(Q[s_.distance(Q) <= CONTACT_GAP])
+    if not cand:
+        return f"Blade root stress of `{b.id}`: its seat was not found"
+    C = np.array(cand)
+    k = int(np.argmin(np.linalg.norm(C - tip, axis=1)))
+    root = C[k]
+    lever = tip - root
+    if _wide_edge(V) > float(np.linalg.norm(lever)):   # a wide lip bends along its front edge, not round one corner
+        lever[0] = 0.0
+        root = tip - lever
+    L = float(np.linalg.norm(lever))
+    thick = float(_extents(b)[0][0])
+    if L < 1.0:
+        return ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to the tip.")
+    ld = _unit(lever)
+    worst, stub = None, False
+    from shapely.geometry import Point
+
+    from .strength import section_modulus
+
+    u, v = _perp(ld)
+    for kf in (0.1, 0.2, 0.3, 0.45, 0.6):
+        cut = root + lever * kf
+        poly = _plane_section(shape.mesh, cut, ld, u)
+        if poly is None:
+            continue
+        # Pieces that are separate in this cut do not bend as one beam: the one the lever runs through carries the load.
+        pieces = [g for g in getattr(poly, "geoms", [poly]) if g.area >= 2.0]
+        poly = min(pieces, key=lambda g: g.distance(Point(0, 0)), default=None)
+        if poly is None or L * (1 - kf) < 3.0:
+            continue  # the last 3 mm of a pointed tip is a contact patch, not a beam
+        # A foot or a pad stands out less than its material is thick (walls, not outline): crushed, not bent.
+        if thick > LIP_SHEET_MM and not _is_blade(p) and L * (1 - kf) < 2 * poly.area / poly.length:
+            stub = True
+            continue
+        Zk = None
+        for ang in range(0, 180, 15):
+            I, cf, A_ = section_modulus(affinity.rotate(poly, ang, origin=(0, 0)))
+            if cf > 0 and (Zk is None or I / cf < Zk):
+                Zk = I / cf
+        if not Zk:
+            continue
+        sk = BLADE_TIP_N * L * (1 - kf) / Zk
+        if worst is None or sk > worst[0]:
+            mrr = poly.minimum_rotated_rectangle
+            xs, ys = mrr.exterior.coords.xy
+            e = sorted(math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2))
+            worst = (sk, Zk, (e[-1], e[0]))
+    if worst is None:
+        if L < 6.0 or stub:
+            return ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure to within {L:.1f} mm of the tip.")
+        return f"Blade root stress of `{b.id}`: no cross-section at the root"
+    sig, Zmin, dims = worst
+    w2, t_ = dims
+    m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
+    # A warning: a sourced fork, a printed nose shown in a photo of the real robot, an elastomer (bends and springs back), a part held without bolts (its real root is a
+    # joint, not the contact found here), a folded sheet wedge, and a wedge body that ends above the floor.
+    photo = printed_front(a.spec, b.id) if thick > LIP_SHEET_MM else None   # a thin lip stays a blocker
+    mild = fork or a.cls(b) == "elastomer" or not fs or photo is not None
+    if photo:
+        m += f" The real robot runs it printed (`{photo}`)."
+    weak_kind = lip and (thick <= LIP_SHEET_MM or a.printed(b) or a.cls(b) == "printed")
+    sev = BLOCKER if not mild and (weak_kind or _BLADE_NAME.search(b.id)) else WARNING
+    if sig > sy:
+        return (fail("arch.blade_root_stress", G, sev, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
+                .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
+    if sig > sy / 1.5:
+        return fail("arch.blade_root_stress", G, WARNING, "Blade root is marginal", m).on(b.id)
+    return ok("arch.blade_root_stress", G, "Blade root strong enough", m)
+
+
 def blades(a):
-    from .copymode import printed_front, sourced
+    from .copymode import sourced
 
     out = []
     structs = [b for b in a.solids if b.kind in STRUCT]
@@ -1550,92 +1672,19 @@ def blades(a):
                        .fix("Seat the blade root flat on the chassis or in a slot."))
         else:
             out.append(ok("arch.blade_root_support", G, "Blade root seated", f"`{b.id}` bears on {area:.0f} mm² of structure."))
-        # Root bending under a 300 N tip load.
-        mp = catalog.mech(a.mat(b))
-        if mp is None or not (fs or area > 0):
-            a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no material strength, or neither bolts nor a seat")
-            continue
-        sy = mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0)
-        V = b.mesh.vertices
-        tip = V[int(np.argmax(V[:, 1] - 0.5 * V[:, 2]))]  # front-most, lowest point
-        # Root: the supported point (contact with structure, else a bolt) nearest the tip.
-        bp, _ = b.surface(1.0)
-        cand = [np.asarray(f.at, float) for f in fs]
-        for s_ in support:
-            sel = np.all((bp >= s_.aabb[0] - 0.5) & (bp <= s_.aabb[1] + 0.5), axis=1)
-            if sel.any():
-                Q = bp[sel][:3000]
-                cand += list(Q[s_.distance(Q) <= CONTACT_GAP])
-        C = np.array(cand)
-        k = int(np.argmin(np.linalg.norm(C - tip, axis=1)))
-        root = C[k]
-        lever = tip - root
-        if _wide_edge(V) > float(np.linalg.norm(lever)):   # a wide lip bends along its front edge, not round one corner
-            lever[0] = 0.0
-            root = tip - lever
-        L = float(np.linalg.norm(lever))
-        thick = float(_extents(b)[0][0])
-        if L < 1.0:
-            out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to the tip."))
-            continue
-        ld = _unit(lever)
-        worst, stub = None, False
-        from shapely.geometry import Point
-
-        from .strength import section_modulus
-
-        u, v = _perp(ld)
-        for kf in (0.1, 0.2, 0.3, 0.45, 0.6):
-            cut = root + lever * kf
-            poly = _plane_section(b.mesh, cut, ld, u)
-            if poly is None:
-                continue
-            # Pieces that are separate in this cut do not bend as one beam: the one the lever runs through carries the load.
-            pieces = [g for g in getattr(poly, "geoms", [poly]) if g.area >= 2.0]
-            poly = min(pieces, key=lambda g: g.distance(Point(0, 0)), default=None)
-            if poly is None or L * (1 - kf) < 3.0:
-                continue  # the last 3 mm of a pointed tip is a contact patch, not a beam
-            # A foot or a pad stands out less than its material is thick (walls, not outline): crushed, not bent.
-            if thick > LIP_SHEET_MM and not _is_blade(p) and L * (1 - kf) < 2 * poly.area / poly.length:
-                stub = True
-                continue
-            Zk = None
-            for ang in range(0, 180, 15):
-                I, cf, A_ = section_modulus(affinity.rotate(poly, ang, origin=(0, 0)))
-                if cf > 0 and (Zk is None or I / cf < Zk):
-                    Zk = I / cf
-            if not Zk:
-                continue
-            sk = BLADE_TIP_N * L * (1 - kf) / Zk
-            if worst is None or sk > worst[0]:
-                mrr = poly.minimum_rotated_rectangle
-                xs, ys = mrr.exterior.coords.xy
-                e = sorted(math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2))
-                worst = (sk, Zk, (e[-1], e[0]))
-        if worst is None:
-            if L < 6.0 or stub:
-                out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure to within {L:.1f} mm of the tip."))
-            else:
-                a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no cross-section at the root")
-            continue
-        sig, Zmin, dims = worst
-        w2, t_ = dims
-        m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
-        # A warning: a sourced fork, a printed nose shown in a photo of the real robot, an elastomer (bends and springs back), a part held without bolts (its real root is a
-        # joint, not the contact found here), a folded sheet wedge, and a wedge body that ends above the floor.
-        photo = printed_front(a.spec, b.id) if thick > LIP_SHEET_MM else None   # a thin lip stays a blocker
-        mild = fork or a.cls(b) == "elastomer" or not fs or photo is not None
-        if photo:
-            m += f" The real robot runs it printed (`{photo}`)."
-        weak_kind = lip and (thick <= LIP_SHEET_MM or a.printed(b) or a.cls(b) == "printed")
-        sev = BLOCKER if not mild and (weak_kind or _BLADE_NAME.search(b.id)) else WARNING
-        if sig > sy:
-            out.append(fail("arch.blade_root_stress", G, sev, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
-                       .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
-        elif sig > sy / 1.5:
-            out.append(fail("arch.blade_root_stress", G, WARNING, "Blade root is marginal", m).on(b.id))
+        # Judged as it stands, and as one piece with what it is fused to: two halves of a nose do not hold each other up.
+        views = [_root_bending(a, b, b, p, lip, fork, fs, support, area)]
+        mates = _fused_mates(a, b)
+        if mates:
+            ids = {b.id, *(m.id for m in mates)}
+            held = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
+            bolts = list({id(f): f for i in ids for f in a.fasteners_of(i) if not ids.issuperset(a.coupled(f))}.values())
+            views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, bolts, held, sum(a.area(m, s) for m in (b, *mates) for s in held)))
+        found = [v for v in views if not isinstance(v, str)]
+        if found:
+            out.append(max(reversed(found), key=_badness))   # equal: the one-piece view, it has the full overhang
         else:
-            out.append(ok("arch.blade_root_stress", G, "Blade root strong enough", m))
+            a.ctx.not_checked.append(views[0])
     return out
 
 

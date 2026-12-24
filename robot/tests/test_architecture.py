@@ -730,6 +730,28 @@ def test_a_printed_nose_is_a_warning_only_with_the_photo_that_shows_it(tmp_path)
         assert photo(bad) is None
 
 
+@pytest.mark.parametrize("thick,want", [(3.0, ["blocker"]), (28.0, [])])
+def test_a_nose_split_into_two_fused_parts_is_judged_as_one(thick, want):
+    """DanTomThor's scoop and its lip each counted as the other's support, and neither got a stress."""
+    d = wedge()
+    p = _part(d, "blade_l")
+    z = -6 + thick / 2
+    p.update(id="scoop", kind="wedge", shape=box(17, 40, thick, (15, 50, z)), material="petg")
+    p["process"] = "fdm"
+    lip = {**p, "id": "scoop_lip", "shape": box(17, 40, thick, (15, 90, z)), "fused_with": "scoop"}
+    d["parts"].append(lip)
+    for f in d["fasteners"]:
+        if f["id"].startswith("bolt_bl"):
+            f["through"] = ["scoop"]
+            f["at"][0], f["at"][2] = 15, z + thick / 2 + 0.2
+    for c in d["connections"]:
+        c["a"] = "scoop" if c["a"] == "blade_l" else c["a"]
+    f = run(d)[0].get("arch.blade_root_stress", [])
+    got = [x for x in f if "scoop" in x.message]
+    assert got and "MPa" in got[0].message
+    assert sorted({x.severity for x in got if not x.passed}) == want
+
+
 @pytest.mark.parametrize("height,want", [(7.0, "warning"), (4.0, "blocker")])
 def test_a_documented_printed_nose_keeps_its_stress_numbers(monkeypatch, height, want):
     from robot.checks import copymode
