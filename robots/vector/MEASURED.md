@@ -21,7 +21,8 @@ What the photo does not show, and is our choice:
 - Lock pin (red): through the left upright into the drum, taken out to fight.
 
 Known weak points (warnings in the verifier): it does not drive upside down, printed screw threads wear, and the 180 mAh pack
-runs above its 40 C rating at full load (10 A).
+runs above its 40 C rating at full load (10 A). The printed forks would break under a 300 N hit on the tip (about 125 MPa
+against 22). The photo shows the real ones printed in this shape, so they stay; `printed_front` in the spec records that.
 
 `python3 robots/vector/make_spec.py` writes `spec.json`; the parts are in `vector.py`. `ONESHOT.md`, `verify_r*.txt`, `pose/`
 and the older images in `compare/` belong to the first kit draft and are history only.
