@@ -24,3 +24,8 @@ they sit in the front pods and end on the floor. They were first named `blade_*`
 
 The AWS72 tines stay as printed: `dragoon.aws72.webp` shows layer lines across the plate and both slim tines (`printed_front` in the spec).
 The forks and tips look like steel in the photos. Titanium is used because it is stronger at the same mass.
+
+## What each photo changes
+Wheels: one hub with three windows and one ribbed tyre in all builds, black at AWS72, white on blue at AWS74/76. The white
+tyres look smoother in the photos than the ribbed one here. The ring's rest angle follows each photo: tooth up at the front
+(AWS72), tooth to the rear top (AWS74). The cheek is as wide as its round head above the bevel (AWS76).
