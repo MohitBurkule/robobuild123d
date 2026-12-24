@@ -78,6 +78,12 @@ def test_post_grows_into_a_near_wall_only(inset, grown):
     assert x1 == near(HALF if grown else HALF - inset + 3)
 
 
+def test_post_beside_a_step_runs_on_to_its_corner():
+    plan = Plan.tee(30, 40, REAR, -10, FRONT, 0, 0, 0)
+    x0, x1, y0, y1 = Post(27, -10 + WALL - 3 - 0.5, 3).spans(plan, WALL)       # its front edge is 0.5 mm short of the wall behind the step
+    assert (x0, x1, y1) == near((24, 30, -10 + WALL))
+
+
 # ------------------------------------------------------------------------------------------------ fittings
 def test_give_way_keeps_a_rib_and_drops_a_sliver():
     rib = span(0, 2, 0, 10, 0, 8)

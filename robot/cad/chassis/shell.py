@@ -27,13 +27,22 @@ class Post:
     min_gap: float = MIN_GAP
 
     def spans(self, plan: Plan, wall: float) -> tuple:
-        """(x0, x1, y0, y1) of the post, out to the outline on the sides where it touches a wall."""
-        out = []
+        """(x0, x1, y0, y1) of the post, out to the outline on the sides where it touches a wall, and on to a corner of the
+        room that is hardly past it, so that no small step is left there."""
+        out, walls = [], 0
         for axis, c in ((0, self.x), (1, self.y)):
             for sign in (-1, 1):
                 d = plan.reach(self.x, self.y, axis, sign)
-                out.append(c + sign * (d if d - wall - self.r < self.min_gap else self.r))
-        return tuple(out)
+                touches = d - wall - self.r < self.min_gap
+                walls += touches
+                out.append(c + sign * (d if touches else self.r))
+        x0, x1, y0, y1 = out
+        if not walls:
+            return x0, x1, y0, y1
+        g = self.min_gap
+        near = [(x, y) for x, y, _ in plan.corners(wall) if x0 - g < x < x1 + g and y0 - g < y < y1 + g]
+        xs, ys = zip((x0, y0), (x1, y1), *near)
+        return min(xs), max(xs), min(ys), max(ys)
 
     def sketch(self, plan: Plan, wall: float):
         spans = self.spans(plan, wall)
