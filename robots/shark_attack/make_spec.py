@@ -80,8 +80,9 @@ if BARB:
     made("plate", "armor", "blue printed front plate with two fork slots", "+y", BLUE, part="plate_barb")
     for tag, side in (("r", "right"), ("l", "left")):
         made(f"barb_{tag}", "fork", f"{side} barbed fork, aluminium plate", None, GREY, "aluminium", "waterjet")
-        connect(f"barb_{tag}", "tub", "interlock", "the fork's tang fills a pocket in the tub nose; it is taller than the slot in the front plate, "
-                "so the screwed plate locks it in and the pocket walls carry lift and side loads", mechanical_key=True)
+        connect(f"barb_{tag}", "tub", "press_fit", "the fork's tang is pressed into a slot of the tub nose, 0.05 mm tight per side; it is taller than "
+                "the slot in the front plate, so the screwed plate locks it in as well", interference_mm=0.1, mechanical_key=True)
+        overlap(f"barb_{tag}", "tub", 0.1, "2.5 mm tang pressed into its 2.4 mm printed slot")
 else:
     made("plate", "armor", "blue printed front plate, notched for the arm", "+y", BLUE)
     made("comb", "fork", "four clear polycarbonate forks folded out of one sheet, clamped behind the plate", None, CLEAR, "pc", "sheet_bent")

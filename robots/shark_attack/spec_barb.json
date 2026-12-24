@@ -1772,15 +1772,17 @@
   {
    "a": "barb_r",
    "b": "tub",
-   "method": "interlock",
-   "reason": "the fork's tang fills a pocket in the tub nose; it is taller than the slot in the front plate, so the screwed plate locks it in and the pocket walls carry lift and side loads",
+   "method": "press_fit",
+   "reason": "the fork's tang is pressed into a slot of the tub nose, 0.05 mm tight per side; it is taller than the slot in the front plate, so the screwed plate locks it in as well",
+   "interference_mm": 0.1,
    "mechanical_key": true
   },
   {
    "a": "barb_l",
    "b": "tub",
-   "method": "interlock",
-   "reason": "the fork's tang fills a pocket in the tub nose; it is taller than the slot in the front plate, so the screwed plate locks it in and the pocket walls carry lift and side loads",
+   "method": "press_fit",
+   "reason": "the fork's tang is pressed into a slot of the tub nose, 0.05 mm tight per side; it is taller than the slot in the front plate, so the screwed plate locks it in as well",
+   "interference_mm": 0.1,
    "mechanical_key": true
   },
   {
@@ -1976,6 +1978,18 @@
   }
  ],
  "allow_overlap": [
+  {
+   "a": "barb_r",
+   "b": "tub",
+   "max_depth_mm": 0.1,
+   "reason": "2.5 mm tang pressed into its 2.4 mm printed slot [expires 2028-12-31]"
+  },
+  {
+   "a": "barb_l",
+   "b": "tub",
+   "max_depth_mm": 0.1,
+   "reason": "2.5 mm tang pressed into its 2.4 mm printed slot [expires 2028-12-31]"
+  },
   {
    "a": "motor_r",
    "b": "wheel_r",

@@ -151,7 +151,7 @@ def servo_room():
     room = box(P.SERVO_X - P.SERVO_H / 2 - g, P.SERVO_TOP_X, y - l - g, y + l + g, P.FLOOR_Z, z + w + g)
     ears = P.EAR_PITCH + P.EAR_POST_L / 2 + g
     x0, x1 = P.SERVO_X + P.EAR_X0 - P.RUN, P.SERVO_X + P.EAR_X1
-    room += box(x0, x1, y - ears, y + ears, P.FLOOR_Z, z + w + g)
+    room += box(x0, x1, y - ears - 2 * P.FIL, y + ears, P.FLOOR_Z, z + w + g)       # past the rounding at the rear post's foot
     # the front ear stands in a window of the nose wall, covered by the plate
     low, high = P.WINDOW_Z
     window = slot((x0 + x1 + P.FIL) / 2, x1 + P.FIL - x0, high, P.FIL, low) & behind_nose(P.STACK - P.SNUG)
@@ -185,11 +185,10 @@ def tang():
 
 
 def tang_pocket():
-    """Slot in the tub's nose for the tang, round at its ends and along its bottom, beyond the tang's square corners."""
-    t = P.BARB_T / 2 + P.SNUG
-    r = t - P.SNUG / 10
-    # the tang's square corners reach this far into the round ends
-    more = t - math.sqrt(r ** 2 - (P.BARB_T / 2) ** 2)
+    """Press-fit slot in the tub's nose for the tang, round at its ends and along its bottom, beyond the square tang."""
+    t = P.BARB_T / 2 - P.PRESS       # the metal tang is pressed into the plastic
+    r = t - P.PRESS
+    more = t
     solid = slot(P.BARB_X, 2 * t, P.TANG_Z[1] + more * math.sin(P.SLOPE), r, P.TANG_Z[0] - more * math.sin(P.SLOPE)) - behind_nose(P.STACK + P.TANG_D + P.TANG_END)
     return bd.fillet(deep_end(solid).edges(), r - P.SNUG)
 
@@ -213,8 +212,10 @@ def tub():
     t += both(cradle()) + battery_fence()
     y = P.WHEEL_Y - P.MOTOR_W / 2 - P.RIB
     t = soften(t, P.FIL, lambda p: p.Y < y and p.Z > zf + P.SNUG)        # rear posts against the cradles
-    l, w = P.SW_L / 2 + P.SNUG, P.SW_W / 2 + P.SNUG
-    pad = box(-l - 1, l + 1, -w - 1, w + 1, zf - P.FUSE, zf + P.SW_LIFT + 2) - box(-l, l, -BIG, w, zf + P.SW_LIFT, BIG)    # open to the rear
+    l, w = P.SW_L / 2 + P.SW_PLAY, P.SW_W / 2 + P.SNUG
+    pocket = box(-l, l, -BIG, w, zf + P.SW_LIFT, BIG)        # open to the rear, front corners round
+    pocket = bd.fillet(pocket.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], P.FIL)
+    pad = box(-l - 1, l + 1, -w - 1, w + 1, zf - P.FUSE, zf + P.SW_LIFT + 2) - pocket
     opening = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, zf + P.SW_LIFT + 1)
     ends = box(-P.SW_END[0] / 2, P.SW_END[0] / 2, -P.SW_END[1] / 2, P.SW_END[1] / 2, 0, zf + P.SW_LIFT + 1)
     ends = bd.fillet(ends.edges().filter_by(bd.Axis.Z), P.FIL)
@@ -394,7 +395,7 @@ def barb_outline():
 
 def barb(side):
     """Grey barbed fork: tang behind the plate, web in the slot, arm along the floor with its barb."""
-    t, back = P.BARB_T / 2, P.STACK + P.TANG_D
+    t, back = P.BARB_T / 2, P.STACK + P.SNUG
     slot = P.BARB_SLOT_Z - P.BARB_T / 2         # square corners below the round end of the plate's slot
     low, high = barb_outline()[0], barb_outline()[-1]
     x0, x1 = P.BARB_X - t, P.BARB_X + t
