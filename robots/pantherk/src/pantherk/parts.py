@@ -6,15 +6,16 @@ import math
 
 import build123d as bd
 
+from robot.cad import rounding
 from robot.cad.chassis import Bracket, Chassis, Clamp, Lid, MotorSeat, Plan, Press, Rails, Shell, Stop
 from robot.cad.parts_lib import BASE, BlindBore, both, rod_along, span
-from robot.cad.rounding import coves, near
 from robot.shapes import for_side, one, pair, prism_x, prism_y, prism_z
 
 from .params import *  # noqa: F401,F403
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 BACK, DOWN = (0, -1, 0), (0, 0, -1)
+SQUARE = 80                        # degrees: only corners at least this sharp are filled
 INSERT_BORE = BlindBore(BORE_R, INSERT_L + ROUND, ROUND)       # heat-set hole with a rounded end
 
 
@@ -26,8 +27,8 @@ def rounded(cutter, r=ROUND):
 
 
 def soften(part, points, reach):
-    """Round the inside corners within `reach` of a load point."""
-    return coves(one(part), ROUND, near(points, reach))
+    """Round the square inside corners within `reach` of a load point by filling them."""
+    return rounding.coves(one(part), ROUND, rounding.near(points, reach), min_turn=SQUARE)
 
 
 def along(points, direction, length=6):
@@ -111,7 +112,12 @@ def tub(white=False):
         cuts += [INSERT_BORE.at(p, BACK) for p in front]
         cuts += pair(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
     loads = along(lid_screws, DOWN) + along(front, BACK) + [q for p, d in guard for q in along([p], d)]
-    return CHASSIS.tub(adds, cuts, finish=lambda body: soften(body, loads, LOAD_REACH))
+    roots = rounding.near([(x, IN_Y, z) for x, _, z in front], BOSS_R + CLEAR)      # of the front screw bosses, on the wall
+
+    def finish(body):
+        """Rounds the corners at the screws, and cuts the lid's seat again, which the fillers run up into."""
+        return soften(rounding.soften(body, ROUND, roots), loads, LOAD_REACH) - CHASSIS.lid_plate.recess(TUB_Z1)
+    return CHASSIS.tub(adds, cuts, finish=finish)
 
 
 # ------------------------------------------------------------------------------------------------------------ lid
@@ -156,8 +162,9 @@ def _lug():
     """Lug on the right prong that carries the front end of the side guard, its roots rounded into the prong side."""
     reach, y0 = GUARD_X0 - PRONG_OUT, FRONT_SIDE_Y + PRONG_OUT - TUB_HX
     lug = prism_z([(PRONG_OUT - 1, y0 - 1), (GUARD_X0, y0 + reach), (GUARD_X0, LUG_Y1), (PRONG_OUT - 1, LUG_Y1)], *LUG)
-    prong = span(PRONG_OUT - WALL, PRONG_OUT, y0, PRONG_Y - NOSE_BACK, FRONT_Z0, TUB_Z1)
-    return soften(prong + lug, along(guard_screws(1)[2:], (-1, 0, 0)), 2 * LOAD_REACH)
+    x0, y1 = PRONG_OUT - WALL, PRONG_Y - NOSE_BACK                               # prong and lug both start at the plane of the flare
+    prong = prism_z([(x0, y0 - WALL), (PRONG_OUT, y0), (PRONG_OUT, y1), (x0, y1)], FRONT_Z0, TUB_Z1)
+    return rounding.soften_chains(prong + lug, ROUND)
 
 
 def _front_pocket(ramp_pts):
