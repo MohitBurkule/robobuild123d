@@ -21,6 +21,7 @@ import numpy as np
 
 from .. import measure, xform
 from ..finding import BLOCKER, fail, ok
+from . import linkages
 
 G = "gears"
 AXIS_MM, AXIS_DEG = 0.15, 0.5
@@ -35,8 +36,8 @@ def entries(spec):
 
 
 def meshed(spec) -> set:
-    """{frozenset({a, b})} of the well-formed declared pairs."""
-    return {frozenset((e["a"], e["b"])) for e in entries(spec) if problem(spec, e) is None}
+    """{frozenset({a, b})} of the well-formed declared pairs that turn together: gears, and linkages (linkages.py)."""
+    return {frozenset((e["a"], e["b"])) for e in entries(spec) if problem(spec, e) is None} | linkages.pairs(spec)
 
 
 def problem(spec, e):
@@ -241,4 +242,4 @@ def run(ctx):
             continue
         seen.add(key)
         out += _pair(ctx, e)
-    return out
+    return out + linkages.run(ctx)

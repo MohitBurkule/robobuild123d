@@ -114,6 +114,13 @@ def readme(slug: str, spec, rep, step_ok: bool, compares=()) -> str:
     return "\n".join(s)
 
 
+def drop_renders(root):
+    """Remove the views `write_all` writes: left from the last design they would be judged as this one's (wire.render_wires)."""
+    for v in VIEWS:
+        for old in (Path(root) / f"renders/{v}.png", Path(root) / f"renders/{v}.png.json"):
+            old.unlink(missing_ok=True)
+
+
 def write_all(slug: str, spec, out_dir, opts=None, step=True, width=1100):
     """Verify `spec` and write everything under `out_dir/<slug>/`. Returns (report, files written)."""
     root = Path(out_dir) / slug
@@ -121,8 +128,12 @@ def write_all(slug: str, spec, out_dir, opts=None, step=True, width=1100):
         (root / d).mkdir(parents=True, exist_ok=True)
     import dataclasses
 
+    drop_renders(root)
     # Renders are always full: the deep sweeps run so wire routes and the assembly plan are drawn.
     world, rep, resolved = render.world_for(spec, dataclasses.replace(opts or checks.Options(), deep=True))
+    if spec.wires and not rep.routes:  # the inner tier leaves the wire planner out; a render without wires is a blocker
+        routes = checks.verify(spec, checks.Options(fast=True, only=["wiring"])).routes or []
+        rep.routes, world = routes, world.with_routes(routes)
     files = []
 
     def put(rel, data):

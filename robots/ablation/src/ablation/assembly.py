@@ -1,12 +1,13 @@
 """Part list, joints, wiring and declarations -> spec.json."""
 
 import json
-from math import cos, pi, radians, sin
+from math import cos, pi, sin
+from pathlib import Path
 
 import build123d as b
 
 from . import body, front, hardware, params as P, weapon
-from .fasteners import drill, records
+from .fasteners import drill, raised, records
 from .shapes import cut, flip, one
 
 MODEL = "src/build_ablation.py"
@@ -140,12 +141,12 @@ def parts(name="main"):
         _bought("wmotor", "weapon_motor", "brotherhobby_tc1404_3800kv", w, (0, 0, 180), parent="head_plate", exposed=True,
                 exposed_reason="Open hammer-saw head, as on the real robot"),
         _printed("cup", "hub", "+x", "#151716", "Printed cup: bolts to the bell cap, its four ears carry the disc", sharp_corners_ok=SHARP["cup"], parent="head_plate",
-                 at=w, joint=_spin([P.CUP_END - P.CUP_CAP / 2, *w[1:]], min=-180, max=180, default=n.hook_pose), **rot),
+                 at=w, joint=_spin([P.CUP_END - P.CUP_CAP / 2, *w[1:]], min=-180, max=180), **rot),
         _made("disc", "weapon", "steel", "laser", P.YELLOW, "One-hook disc, ring set off-centre to balance the hook", parent="cup",
               rotates_with="disc",
               weapon={"kind": "disc", "motor": "wmotor", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}),
         _made("head_plate", "structure", "cf_plate", "cnc", "#2b2e2f", "Carbon motor plate, bolted in the arm notch", parent="arm"),
-        *[_bought(f"nut_head{k}", "nut", "nut_m2", (P.HEAD_X0 + P.HEAD_T + P.NUT_M2, *P.on_arm(d)), (0, 90, 0), parent="arm")
+        *[_bought(f"ins_head{k}", "insert", "heatset_m2", (P.HEAD_X0 - P.INSERT_L / 2, *P.on_arm(d)), (0, 90, 0), parent="arm", retained="press_fit")
           for k, d in enumerate(P.TONGUE_SCREWS)],
         _bought("nut_pivot", "nut", "nut_m3_alu", (P.BEAR_X1 - P.PIVOT_NUT_T / 2, P.ARM_Y, P.ARM_Z), (0, 90, 0)),
     ]
@@ -167,7 +168,9 @@ def connections():
         c("pinion", "servo", "shaft", "Gear keyed on the servo output spline, held by the horn screw; it turns against the servo case", mechanical_key=True),
         c("servo", "tub", "interlock", "Case sits on two ribs, both ears drop into slotted cheeks, lid holds it down"),
         c("wmotor", "head_plate", "screw", "Four M2 screws through the head plate into the motor base"),
-        c("head_plate", "arm", "screw", "Two M2 bolts clamp the plate tongue in the closed pocket of the printed arm", mechanical_key=True),
+        c("head_plate", "arm", "interlock", "The tongue sits in a closed pocket of the printed arm, which takes the bending; two screws hold it in", mechanical_key=True),
+        *[c("head_plate", f"ins_head{k}", "screw", "M2 screw clamps the plate tongue on a brass insert in the pocket floor") for k in range(2)],
+        *[c(f"ins_head{k}", "arm", "press_fit", "Brass insert melted into the floor of the arm's pocket", interference_mm=PRESS) for k in range(2)],
         c("cup", "wmotor", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
         c("disc", "cup", "screw", "Four M2 bolts with nuts clamp the disc ring on the cup ears"),
         c("battery", "tub", "snap", "Pack sits between four corner fences, lid boss stops it lifting"),
@@ -192,41 +195,34 @@ def connections():
 
 
 PHASE_X = P.HEAD_X0 - 1.0          # phase leads run between disc and motor plate
-LEAD_UP = P.ARM_H / 2 + 1.4        # and on top of the arm
-# (forward from the weapon axis, above the arm centreline)
-LEAD_ON_ARM = ((9.5, 5.5), (18.0, LEAD_UP), (38.0, LEAD_UP))
-# with the arm up the leads leave its front near the pivot and pass its left side to the hole: (forward from the weapon axis, x, above the arm)
-LEAD_ROUND, ARM_UP = ((35.0, -4.5, LEAD_UP + 3.0), (38.0, -4.5, 0.0)), -45.0
+LEAD_UP = P.ARM_H / 2 + 1.4        # and on top of the arm (or of its tape)
+# (forward from the weapon axis, above the arm centreline, on the tape)
+LEAD_ON_ARM = ((10.6, 2.6, 0), (9.5, 5.5, 0), (18.0, LEAD_UP, 1), (28.0, LEAD_UP, 1), (38.0, LEAD_UP, 1))
 LEAD_LOOP = ((-3.0, P.LID_Z + 5.0), (0.0, P.LID_Z + 2.0), (0.0, P.DECK_Z - 4.0))   # (y from the lead hole, z)
 OVER_MOTOR = [[-32.0, 19.5, P.DECK_Z - 2.5], [-26.0, 12.0, P.DECK_Z - 2.5], [-20.0, -P.AXLE_Y + 3.0, P.DECK_Z - 2.5], [-11.5, -P.AXLE_Y - 2.0, P.DECK_Z - 2.5]]   # left motor leads, under the lid
 UNDER_AXLE = [[-25.2, 20.5, P.FLOOR_Z + 2.8], [-25.2, 8.0, P.FLOOR_Z + 2.8]]   # servo lead stays clear of the idler axle
 PAST_GEAR = [[-1.0, 17.5, 16.5], [5.2, 17.5, 16.5]]   # leads that cross the robot pass in front of the servo gear
+LANE_Y = 20.25                     # between the receiver board and the web under the axle boss
+PAST_BOARD = {k: [[x, LANE_Y, P.FLOOR_Z + z] for x in (-32.7, -27.5)] for k, z in (("servo", 2.8), ("wesc", 4.2))}   # one lead over the other
+TO_TERMINALS = [[10.4, -9.9, P.DECK_Z - 7.0], [10.4, -11.4, P.DECK_Z - 9.0]]   # over the pack's end, down behind the right motor
 BOARD_END = [-24.8, 14.0, P.FLOOR_Z + 2.6]    # beside the weapon ESC
 POWER, MOTOR, PHASE, SIGNAL = 20, 24, 22, 26   # AWG
 SLACK, ARM_SLACK = 8, 15
 
 
-def _with_arm(y, z, deg):
-    """(y, z) of a point on the arm after the arm turned by `deg` about its pivot."""
-    a, dy, dz = radians(deg), y - P.ARM_Y, z - P.ARM_Z
-    return P.ARM_Y + dy * cos(a) - dz * sin(a), P.ARM_Z + dy * sin(a) + dz * cos(a)
-
-
 def wires(n):
-    path = [(d, PHASE_X, up + (n.wrap if up == LEAD_UP else 0)) for d, up in LEAD_ON_ARM]
-    path = path[:-1] + [(LEAD_ROUND[0][0], PHASE_X, LEAD_UP + n.wrap), *LEAD_ROUND] if n.arm_pose < ARM_UP else path
-    on_arm = [[x, *_with_arm(y, z + up, n.arm_pose)] for (y, z), x, up in ((P.on_arm(d), x, up) for d, x, up in path)]
+    on_arm = [[PHASE_X, *raised(y, z + up, n.arm_pose)] for (y, z), up in ((P.on_arm(d), up + n.wrap * taped) for d, up, taped in LEAD_ON_ARM)]
     hx, hy = P.LEAD_HOLE
-    lead = on_arm + [[hx, hy + dy, z] for dy, z in LEAD_LOOP]
+    lead = on_arm + [list(q) for q in reversed(n.lead_up)] + [[hx, hy + dy, z] for dy, z in LEAD_LOOP]
     w = lambda i, a, c, awg, kind, slack=SLACK, **kw: {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": slack, **kw}
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power"),
         w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power"),
         w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power", via=PAST_GEAR[::-1] + [BOARD_END]),
-        w("w_rx_mr", "rxesc.m2", "motor_r.terminals", MOTOR, "motor", via=PAST_GEAR),
+        w("w_rx_mr", "rxesc.m2", "motor_r.terminals", MOTOR, "motor", via=PAST_GEAR + TO_TERMINALS),
         w("w_rx_ml", "rxesc.m1", "motor_l.terminals", MOTOR, "motor", via=OVER_MOTOR),
-        w("w_rx_servo", "rxesc.wpn", "servo.signal", SIGNAL, "signal", via=UNDER_AXLE),
-        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", via=[[-32.6, 20.4, P.FLOOR_Z + 4.4], UNDER_AXLE[0], BOARD_END]),
+        w("w_rx_servo", "rxesc.wpn", "servo.signal", SIGNAL, "signal", via=PAST_BOARD["servo"] + UNDER_AXLE),
+        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", via=PAST_BOARD["wesc"] + [UNDER_AXLE[0], BOARD_END]),
         w("w_wesc_wm", "wesc.motor", "wmotor.phases", PHASE, "motor", ARM_SLACK, external=True, via=lead[::-1],
           rotor_ok="Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",
           exposed_reason="Phase leads run along the swinging arm under tape, as on the real robot"),
@@ -257,6 +253,13 @@ def spec(name="main"):
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": LIMIT_G},
                    {"id": "c_square", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": LIMIT_MM}],
     }
+
+
+def write_poses(path):
+    """Joint angles of each build in its own photo: REFERENCE.json `pose` turns them for that photo only."""
+    ref = json.loads(path.read_text())
+    ref["pose"] = {photo: P.BUILDS[Path(b["spec"]).stem.removeprefix("spec_")].photo for photo, b in ref["build"].items()}
+    path.write_text(json.dumps(ref, indent=1) + "\n")
 
 
 def write_spec(path, name="main"):

@@ -122,6 +122,7 @@ class Report:
     groups: dict = field(default_factory=dict)  # group -> {kind, tier, time_s, how, blockers, warnings, passed}
     not_run: list = field(default_factory=list)  # [{group, kind, tier, reason}] registered groups this run skipped
     roots: list = field(default_factory=list)  # blockers grouped by root cause (robot/rootcause.py)
+    unjudged: list = field(default_factory=list)  # design groups of the full tier that this run did not run in full: no pass without them
     helpers: dict = field(default_factory=dict)  # automatic helper output (robot/autohelp.py)
 
     def finish(self, combined=None):
@@ -155,6 +156,16 @@ class Report:
         self.roots = rootcause.group(gate)
         self.summary["root_causes"] = len(self.roots)
 
+    @property
+    def verdict(self) -> str:
+        """"False", "True", or "PARTIAL": no blocker found, but not everything was judged."""
+        return "False" if not self.ok else "PARTIAL" if self.unjudged else "True"
+
+    @property
+    def exit_code(self) -> int:
+        """0 a full pass, 2 blockers, 3 no blocker in a run that left design groups out."""
+        return {"True": 0, "False": 2, "PARTIAL": 3}[self.verdict]
+
     def failed(self, fid) -> bool:
         return any(not f.passed and f.id == fid for f in self.findings)
 
@@ -163,7 +174,8 @@ class Report:
 
     def to_dict(self):
         return {
-            "name": self.name, "profile": self.profile, "ok": self.ok, "summary": self.summary,
+            "name": self.name, "profile": self.profile, "ok": None if self.verdict == "PARTIAL" else self.ok,
+            "complete": not self.unjudged, "unjudged": self.unjudged, "summary": self.summary,
             "findings": [f.to_dict() for f in self.findings], "metrics": dict(sorted(self.metrics.items())),
             "mass": [asdict(m) for m in self.mass], "bench_checklist": self.bench_checklist,
             "routes": [asdict(r) for r in self.routes], "assembly": [asdict(a) for a in self.assembly],

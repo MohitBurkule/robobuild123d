@@ -7,23 +7,28 @@ import math
 import numpy as np
 from scipy import ndimage
 
-from .. import catalog, geom, measure
+from .. import catalog, geom, measure, xform
 from .. import world as world_mod
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import gears
 from .arm_sweep import SPIN_WEAPONS
+from .waiver import valid
 from .power import spin_axis  # one shared helper (also used by spinner)
 
 G = "interference"
 INF = math.inf
 
 
-def allowed_depth(r, a, b) -> float:
-    """Maximum overlap depth allowed between two bodies, from the spec and from how parts are meant to fit together."""
+def allowed_depth(r, a, b, moving=False) -> float:
+    """Maximum overlap depth allowed between two bodies, from the spec and from how parts are meant to fit together.
+
+    An `allow_overlap` deeper than a fit is for linkages, which a sweep of one joint alone pulls apart: it counts while
+    a joint is swept (`moving`), and is cut to BLANKET_ALLOW_MM for parts standing where they were modelled."""
     allow = r.profile.contact_tol_mm
     for ao in r.spec.allow_overlap:
         if (ao.a == a.id and ao.b == b.id) or (ao.a == b.id and ao.b == a.id):
-            allow = max(allow, ao.max_depth_mm if ao.max_depth_mm is not None else 0.5)
+            d = ao.max_depth_mm if ao.max_depth_mm is not None else 0.5
+            allow = max(allow, d if moving else min(d, BLANKET_ALLOW_MM))
 
     def part(x):
         return r.parts[x.part_idx].part if x.part_idx is not None and x.part_idx < len(r.parts) else None
@@ -49,6 +54,13 @@ def allowed_depth(r, a, b) -> float:
     return allow
 
 
+def _listed(r, a, b):
+    """The `allow_overlap` entry of the pair; None without one, or when one is the other's own shaft (`shaft_of`), drawn twice."""
+    if any(r.parts[x.part_idx].part._extra.get("shaft_of") == y.id for x, y in ((a, b), (b, a)) if x.part_idx is not None):
+        return None
+    return next((ao for ao in r.spec.allow_overlap if {ao.a, ao.b} == {a.id, b.id}), None)
+
+
 def _own_bell(r, stator, bell) -> bool:
     """`stator`'s catalog entry names `bell`'s catalog entry as its rotor half (gr1507 / gr1507_can, split outrunners):
     the two are one COTS motor, and the bell turns round its stator by construction."""
@@ -64,6 +76,7 @@ def _own_bell(r, stator, bell) -> bool:
 
 
 BLANKET_ALLOW_MM = 2.0  # an allow_overlap deeper than this is not a fit tolerance any more
+BULK_MM3, BULK_LAYER_MM = 20.0, 0.5  # an allowed overlap is a fit: inserts, dowels and D-shafts share under 12 mm3, a stretched tyre more but as a thin skin
 
 
 def rotor_ids(r, weapon_part) -> set:
@@ -110,9 +123,9 @@ def blanket_allowances(r):
     for ao in r.spec.allow_overlap:
         dep = ao.max_depth_mm if ao.max_depth_mm is not None else 0.5
         if dep > BLANKET_ALLOW_MM:
-            out.append(fail("interference.blanket_allow", G, WARNING, "Blanket overlap allowance hides real collisions",
+            out.append(fail("interference.blanket_allow", G, WARNING, "Overlap allowance deeper than a fit",
                             f"`allow_overlap` lets `{ao.a}` and `{ao.b}` overlap by up to {dep:g} mm ({ao.reason or 'no reason given'}); "
-                            f"anything up to that depth between them is never reported.")
+                            f"that depth is never reported while a joint moves, and {BLANKET_ALLOW_MM:g} mm is the limit where the parts stand.")
                        .on(ao.a, ao.b).expect(f"<= {BLANKET_ALLOW_MM:g} mm", f"{dep:g} mm")
                        .fix("Model the real fit (bore, pocket, clearance hole) so the parts only touch, or keep the allowance to a press-fit depth."))
     return out
@@ -206,7 +219,15 @@ def run(ctx):
                 continue
             checked += 1
             o = measure.overlap(a, b, cap=allow)
-            if o is not None and o.depth > allow:
+            if o is not None and o.depth <= allow and o.volume > BULK_MM3 and o.layer > BULK_LAYER_MM and (ao := _listed(r, a, b)) is not None:
+                sev = WARNING if valid(ao.reason, r.spec) else BLOCKER  # the original robot has it too, part by part
+                bad += sev == BLOCKER
+                out.append(fail("interference.allowed_bulk", G, sev, "One part runs through another",
+                                f"`allow_overlap` lists `{a.id}` and `{b.id}`, but they share {o.volume:.0f} mm3, {o.layer:.1f} mm thick on average: "
+                                f"no fit squeezes that much.").on(a.id, b.id).here(o.at)
+                           .expect(f"at most {BULK_MM3:g} mm3, or a skin under {BULK_LAYER_MM:g} mm", f"{o.volume:.0f} mm3, {o.layer:.1f} mm")
+                           .fix("Cut the pocket or bore one part needs in the other, and leave only the press fit overlapping."))
+            elif o is not None and o.depth > allow:
                 from .asm_dump import known_interference
 
                 why = known_interference(ctx, a.id, b.id, float(o.volume))
@@ -396,7 +417,7 @@ def joint_sweeps(ctx):
                         continue
                     if frozenset((a.id, b.id)) in mesh:
                         continue
-                    allow = allowed_depth(r, a, b)
+                    allow = allowed_depth(r, a, b, moving=True)
                     if math.isinf(allow):
                         continue
                     o = measure.overlap(a, b, cap=allow)
@@ -411,11 +432,61 @@ def joint_sweeps(ctx):
                        .on(a, b).here(at)
                        .expect(f"no contact anywhere in {lo:.0f}..{hi:.0f} {unit}", f"contact at {v:.1f} {unit}")
                        .fix("Limit the joint range (`min`/`max`), move the pivot, or cut clearance into the part it hits."))
-        if not worst:
+        spun = _riding_rotors(ctx, rp.part.id, moved | riders, lo, hi, n)
+        out.extend(spun)
+        if not worst and not spun:
             out.append(ok("interference.sweep", G, "Joint sweep is clear",
                           f"`{rp.part.id}` swept {lo:.0f}..{hi:.0f} {unit} in {n} steps without hitting anything."))
     if not anyj:
         out.append(note("interference.sweep", G, "No joints to sweep", "No part has a joint."))
+    return out
+
+
+SPUN_MM3 = 2.0  # of a fixed part inside the turning weapon, on a 0.5 mm grid: less is grid noise
+
+
+def _riding_rotors(ctx, joint_id, moved, lo, hi, n):
+    """A spinning weapon on a moving arm, as the full disc it sweeps, against the parts that stay behind, at every arm step."""
+    r, w0 = ctx.r, ctx.world
+    out = []
+    for i, b in enumerate(w0.bodies):
+        wd = r.parts[b.part_idx].part.weapon if b.part_idx is not None else None
+        if wd is None or wd.kind not in SPIN_WEAPONS or b.id not in moved or b.id == joint_id:
+            continue
+        sa = spin_axis(w0, r, i)
+        if sa is None:
+            continue
+        rotor = rotor_ids(r, r.parts[b.part_idx].part)
+        rotor |= riding_fasteners(r, rotor)
+        revs = [(m, Revolved.build(m, *sa, 0.5)) for m in w0.bodies if (m.id == b.id or m.id in rotor) and not m.is_wire]
+        if any(rv is None for _, rv in revs):
+            ctx.not_checked.append(f"`{b.id}` spinning while joint `{joint_id}` moves: too large to rasterise")
+            continue
+        fixed = {}
+        for o in w0.bodies:
+            if o.is_wire or o.id in moved or o.id in rotor:
+                continue
+            occ, glo, h = geom.voxelize(o.mesh, 0.5, o.aabb[0], o.aabb[1])
+            P = glo + (np.argwhere(occ) + 0.5) * h
+            use = [rv for m, rv in revs if allowed_depth(r, m, o, moving=True) <= r.profile.contact_tol_mm]
+            if len(P) and use:
+                fixed[o.id] = (P, use, float(np.prod(h)) if np.ndim(h) else float(h) ** 3)
+        worst = {}
+        for k in range(n + 1):
+            v = lo + (hi - lo) * k / n
+            back = w0.bodies[i].M @ np.linalg.inv(world_mod.World.build(r, {joint_id: v}).bodies[i].M)
+            for oid, (P, use, mm3) in fixed.items():
+                Q = xform.apply(back, P)
+                hit = np.zeros(len(Q), bool)
+                for rv in use:
+                    hit |= rv.near(Q, 0)
+                vol = float(hit.sum()) * mm3
+                if vol > max(SPUN_MM3, worst.get(oid, (0,))[0]):
+                    worst[oid] = (vol, v, P[int(np.argmax(hit))])
+        for oid, (vol, v, at) in sorted(worst.items()):
+            out.append(fail("interference.sweep_spin", G, BLOCKER, "Weapon on a moving arm cuts the robot",
+                            f"`{b.id}` spinning, with joint `{joint_id}` at {v:.0f}, sweeps through `{oid}` (about {vol:.0f} mm3).")
+                       .on(b.id, oid).here(at).fix(f"Limit the range of `{joint_id}`, move the pivot, or clear the part out of the swept disc."))
     return out
 
 
@@ -641,13 +712,11 @@ def loose_waiver(r, w, b, p, free):
     """Part `loose_ok: {axis: "+x", max_mm, reason}`: the original has the same play along ONE axis direction. Re-tested:
     moved max_mm (<= LOOSE_OK_MAX_MM) that way the part must hit something; the reason must be >= 20 chars and cite the
     reference. None when absent, (True, axis, note) when valid, else (False, why)."""
-    from .waiver import valid
-
     wv = (getattr(p, "_extra", None) or {}).get("loose_ok")
     if wv is None:
         return None
     dirs = dict(DIRS)
-    if not isinstance(wv, dict) or wv.get("axis") not in dirs or not valid(wv.get("reason")):
+    if not isinstance(wv, dict) or wv.get("axis") not in dirs or not valid(wv.get("reason"), r.spec):
         return False, "needs {axis: +x/-x/+y/-y/+z/-z, max_mm, reason} with a reason >= 20 chars citing RVRN / RVnn / FSn"
     try:
         mx = float(wv.get("max_mm"))

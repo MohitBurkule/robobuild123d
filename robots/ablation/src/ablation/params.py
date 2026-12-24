@@ -114,7 +114,7 @@ WEDGE_Z0, WEDGE_Z1 = 0.7, 24.5
 WEDGE_T = 1.5
 WEDGE_BACK = BODY_Y1 + 0.05
 SLOPE = (WEDGE_TOE_Y - WEDGE_TOP_Y) / (WEDGE_Z1 - WEDGE_Z0)
-FACE_SCREWS = ((32.6, 17.4), (14.0, 17.4))   # (x, z), right wedge
+FACE_SCREWS = ((33.2, 17.4), (15.6, 17.4))   # (x, z), right wedge: the outer insert boss ends on the side wall
 FACE_SEAT_Y, FACE_BOSS_R = WEDGE_BACK + 2.5, 3.5
 INSERT_L, INSERT_BOSS_R, INSERT_BOSS_L = 3.0, 2.8, 3.0
 FACE_HOLE_X, FACE_HOLE_Z, FACE_HOLE_R = 28.0, 7.2, 2.8
@@ -123,8 +123,9 @@ FORK_ROOT = 7.4                    # height of the clamped root
 FORK_GAP, FORK_COVER = 0.1, 1.8
 CLAMP_IN, CLAMP_Y = 7.6, 40.0      # rib that takes the fork screw thread
 FORK_SCREW = (33.6, 4.6)
+FORK_SCREW_L, FORK_BITE = 10.0, 5.05  # M2 screw length, thread in the nylon (2.5 d and a little)
 FORK_SEAT = 0.8                    # inner fork screw: head seat milled this far into the slanted cheek
-EYE_AT, EYE_T = (23.3, 17.3), 0.4  # (x, z) on the sloped face, inlay depth
+EYE_AT, EYE_T = (23.7, 17.3), 0.4  # (x, z) on the sloped face, inlay depth
 EYE_RING, EYE_RIM = 0.95, 1.0      # widths of the black ring and of the white rim round it
 
 
@@ -144,12 +145,18 @@ class Build:
     outer_fork: tuple
     foot: float                  # rest foot below the motor plate, mm under the plate rim
     wrap: float                  # taped lead bundle on top of the arm, mm
-    arm_pose: float              # joint angles at the start, deg: AWS 76 fits the 150 mm square with its arm up, REFERENCE.json `pose` has the photo's
-    hook_pose: float
+    arm_pose: float              # arm angle the robot starts a match at, deg
+    lead_up: tuple               # (x, y, z) the motor leads pass between the lid and the arm when it stands up
+    photo: dict                  # joint angles in this build's own photo, deg (REFERENCE.json `pose`)
 
     def cheek_x(self, z):
         toe, top = self.cheek
         return toe + (z - WEDGE_Z0) / (WEDGE_Z1 - WEDGE_Z0) * (top - toe)
+
+    @property
+    def fork_sink(self):
+        """How deep the outer fork screw's head sits in the side of the wedge, so enough of its thread bites behind the tine."""
+        return max(0.0, self.hw - self.fork_x[0] + self.fork_t[0] / 2 + FORK_BITE - FORK_SCREW_L)
 
     @property
     def fork_seat(self):
@@ -160,9 +167,11 @@ BLACK, GREY, YELLOW, GREEN, STEEL, WHITE = "#1b1d1c", "#26292a", "#c9cf2e", "#23
 PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 97.7   # tine thicknesses, y of the long fork tip
 # AWS 72 and 74 show the first; at AWS 76 it had wider wedges, long printed outer forks and a rest foot on the motor plate
 BUILDS = {"main": Build(hw=45.2, cheek=(10.5, 7.1), fork_x=(41.9, 14.5), fork_t=(PLATE_FORK, PLATE_FORK), fork_tip=(81.0, 81.0),
-                        outer_fork=("steel", "laser", STEEL), foot=0.0, wrap=0.0, arm_pose=0.0, hook_pose=0.0),
+                        outer_fork=("steel", "laser", STEEL), foot=0.0, wrap=0.0, arm_pose=0.0, lead_up=(), photo={}),
           "aws76": Build(hw=55.0, cheek=(8.9, 5.5), fork_x=(51.5, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
-                         outer_fork=("nylon", "fdm", BLACK), foot=21.0, wrap=3.0, arm_pose=-90.0, hook_pose=90.0)}
+                         outer_fork=("nylon", "fdm", BLACK), foot=21.0, wrap=3.0, arm_pose=-65.0,
+                         lead_up=((-6.5, -10.5, 38.0), (-3.5, 1.0, 46.5)), photo={"arm": -15.5, "pinion": 15.5, "cup": 79.0})}
+# the long forks leave no room for the arm lying back: it starts raised, inside the 150 mm square, and swings out in the fight
 FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 7.0, 4.0        # shank width, toe length, shank forward of the weapon axis
 
 
@@ -175,7 +184,7 @@ WESC_AT = (-14.2, 8.0, FLOOR_Z + 2.1)
 RXESC_AT = (-21.5, 23.5, FLOOR_Z + 8.6)
 RXESC_WIRE = 0.7                   # side wall thinned beside the board, room for its leads
 SERVO_RIB = (-25.0, -19.0, 4.0, 8.0)         # lid rib that holds the servo down
-RXESC_T, RXESC_L, GUIDE_H = 5.0, 23.0, 3.0
+RXESC_T, RXESC_L, GUIDE_H = 5.0, 23.0, 2.0
 SWITCH_AT = (25.4, 1.3, LID_Z - 1.05)
 SWITCH_HW, SWITCH_HL, SWITCH_BODY_HL = 3.1, 10.2, 5.5
 SWITCH_FLANGE_Z, SWITCH_FRAME, SWITCH_BOSS, SWITCH_SCREWS, SWITCH_SEAT = 1.75, 1.3, 3.6, (-7.5, 7.5), 0.5

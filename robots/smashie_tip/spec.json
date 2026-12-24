@@ -193,7 +193,7 @@
    "material": "titanium",
    "process": "waterjet",
    "color": "#8d8a85",
-   "label": "two-tooth disc",
+   "label": "round disc with one long tooth",
    "shape": {
     "type": "model",
     "file": "src/build_smashie.py",
@@ -201,7 +201,7 @@
      "part": "weapon"
     }
    },
-   "volume_mm3": 1713.9,
+   "volume_mm3": 1035.0,
    "at": [
     0,
     -3.0,
@@ -235,7 +235,7 @@
      0,
      0
     ],
-    "teeth": 2,
+    "teeth": 1,
     "cells": 2,
     "reduction": 1.0,
     "motor": "weapon_motor_stator",

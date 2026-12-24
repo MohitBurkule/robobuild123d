@@ -2,9 +2,26 @@
 
 Proportions come from a camera fit to the AWS72 and AWS74 photos (corner points of the lid, bevel, pod plates, tines,
 motor pod and ring); the absolute scale is set by the 12 mm motor-screw circle on the pod's end cap.
+Swap MOTOR, BATTERY, RECEIVER or WEAPON_ESC by catalogue id: tub, lid and spec follow (robot/cad/chassis).
 """
 
 import math
+
+from robot.cad.chassis import Gearmotor, Pack
+
+# --- bought parts, by catalogue id
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "lipo_2s_450"       # the smallest pack that holds 3.3 V per cell at 20 A
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
+MOT, PACK = Gearmotor.of(MOTOR, upright=True), Pack.of(BATTERY, 180)
+
+
+def on_edge(part_id):
+    """(x, y, z) size of a board that stands on its long edge along y."""
+    long, short, thick = Pack.of(part_id).size
+    return thick, long, short
+
 
 # --- running gaps and walls
 WALL = 1.6            # 4 perimeters of a 0.4 mm nozzle
@@ -37,11 +54,11 @@ WHEEL_W = 8.0
 WHEEL_Y = -37.0
 WHEEL_X = REAR_HW + RUN + WHEEL_W / 2
 WELL_R = WHEEL_R + 1.2
-MOTOR_BODY_END = 10.55  # catalogue n10: gearbox face from the part origin
-MOTOR_H = 12.0
-MOTOR_D = 10.0
+MOTOR_BODY_END = MOT.face  # gearbox face from the part origin
+MOTOR_H = MOT.height
+MOTOR_D = MOT.width
 MOTOR_X = REAR_HW - WALL - FIT - MOTOR_BODY_END
-MOTOR_IN_X = MOTOR_X - MOTOR_BODY_END
+MOTOR_IN_X = MOTOR_X + MOT.tail
 SHAFT_SLOT = 4.0
 HOLD_W = 3.0          # lid posts that press parts down
 
@@ -90,6 +107,7 @@ LEG_X0 = LEG_X1 - 9.7
 CHEEK_X0 = SLOT_R + WALL + FIT
 CHEEK_X1 = CHEEK_X0 + 7.2
 CHEEK_R = 6.2
+CHEEK_SIT = 0.6               # the wide upper cheek starts this far above the bevel
 POST_Y0 = 10.2  # both posts share one side profile below the axle
 POST_Y1 = FRONT_Y - WALL - FIT
 POST_Z0 = FLOOR_TOP + WALL        # stands on the socket floor
@@ -138,23 +156,26 @@ GUARD_T = 1.5
 GUARD_X0 = BODY_HW
 GUARD_YZ = ((19.5, 5.0), (19.5, 14.0), (7.5, 26.0), (-10.0, 27.5), (-14.5, 19.0), (-45.0, 17.0), (-45.0, 6.0))
 
-# --- printed wheel: ribbed tread, windows between the spokes
-SPOKES = 5
+# --- wheel: a soft ribbed tyre on a printed hub with three kidney windows; only the colours change between the fights
 TREAD_RIBS = 24
 TREAD_D = 0.6
-WHEEL_RIM = 3.4
-WHEEL_HUB_R = 4.6
-SPOKE_T = 2.4
-D_BORE_R = 1.5                # line to line on the 3 mm gearmotor shaft
-D_FLAT = 1.0                  # its flat, from the axis
+TYRE_IN_R = 11.0              # photo: the hub is about three quarters of the wheel
+TYRE_FILL = 0.5               # soft tyre: thin skins over sparse infill
+HUB_RIM = 1.6
+HUB_WEB = 3.0                 # thickness of the plate with the three holes
+HUB_BOSS_R = 3.6
+HUB_HOLES, HUB_HOLE_R, HUB_HOLE_AT = 3, 2.4, 6.6
+HUB_HOLE_SWEEP = 20.0         # degrees a window runs on to each side
+D_BORE_R = MOT.shaft_r           # line to line on the 3 mm gearmotor shaft
+D_FLAT = MOT.flat                # its flat, from the axis
 
 # --- electronics
-BAT = (36.0, 20.0, 13.0)      # catalogue lipo_2s_450: the smallest pack that holds 3.3 V per cell at 20 A
+BAT = PACK.size
 BAT_X = BODY_HW - FIT - BAT[0] / 2
 BAT_Y = -1.9                  # between the wheel well and the cheek socket
 BAT_Z = FLOOR_TOP + FIT / 2 + BAT[2] / 2
-RX = (5.0, 23.0, 16.0)        # malenki_nano, on edge along y
-ESC = (4.0, 22.0, 11.0)       # bbb_ant_esc, on edge beside it
+RX = on_edge(RECEIVER)
+ESC = on_edge(WEAPON_ESC)     # beside it
 ESC_X = SLOT_L - WALL - FIT - ESC[0] / 2          # against the slot wall
 RX_X = ESC_X - ESC[0] / 2 - WALL - 2 * FIT - RX[0] / 2
 BOARD_Y = LID_Y1 - FIT - RX[1] / 2               # under the lid opening, so both boards lift straight out
@@ -172,6 +193,7 @@ M2_BOSS_R = 3.0
 ROUND = 1.05          # inner corners in the load paths
 CSK_CLEAR = 0.6               # room for the 0.3 mm rim of a real countersunk head
 LID_SIDE = (28.8, WHEEL_Y + 10.8)
+LID_POST_HALF = 2.65         # square posts, run into the well wall beside them
 LID_REAR = (0.0, REAR_Y + 2.9)
 POD_SCREW_Z = 11.0
 POD_SCREW_X = 33.6
@@ -188,6 +210,7 @@ AWG_POWER, AWG_RX, AWG_DRIVE, AWG_SIGNAL = 22, 24, 26, 28
 WIRE_SLACK = 6.0
 
 BLUE, BLACK, CLEAR, STEEL, RUST = "#0a7fd6", "#26272a", "#bfe6dc", "#b9bcc2", "#7d6a5c"
+WHITE, HUB_BLUE, DARK_METAL = "#dfe5e2", "#1c5f9e", "#5d6263"
 
 
 def bevel_z(y, drop=0.0):
@@ -207,15 +230,15 @@ def neck_foot():
 # --- the three fights the robot was photographed at: same body, other front and weapon
 BUILDS = {
     # four tines with bolted steel tips, hook ring parked tooth forward
-    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 22.1, "REST_DEG": -80.0},
+    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 22.1, "REST_DEG": -60.0, "TYRE": BLACK, "HUB": BLACK, "DISC_COLOR": RUST},
     # flat ledges, zig-zag blades, hook ring parked tooth to the rear top
-    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 22.1, "REST_DEG": 35.0,
+    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 22.1, "REST_DEG": 74.0, "TYRE": WHITE, "HUB": HUB_BLUE, "DISC_COLOR": DARK_METAL,
               "NOSE_L": 24.0, "NOSE_CUT": 8.0, "NOSE_IN": 0.0, "NOSE_HW": 42.0, "FORK_X": 22.0, "FORK_H": 4.3, "FORK_T": 3.0, "RIB_T": 1.7, "FORK_BOLT": "M2x10",
               # (y, z) of the cross screws; TANG is the hidden lower edge that leaves metal round them
               "FORK_SCREWS": ((26.2, 11.3), (36.0, 7.6)), "TANG": ((20.2, 7.9), (30.0, 7.9), (33.0, 4.2), (39.0, 4.2)),
               "FORK": ((FRONT_Y + FIT, 11.0), (27.0, 11.0), (32.0, 6.5), (37.0, 6.5), (52.0, 0.3), (60.0, 0.3))},
     # hollow wedges, long bowed prongs on a deep tang, tall tooth with a window
-    "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 6.6, "SPOKE_SHIFT": 3.5, "RING_IN": 22.7, "REST_DEG": -10.0,
+    "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 8.0, "SPOKE_SHIFT": 3.5, "RING_IN": 22.7, "REST_DEG": -10.0, "TYRE": WHITE, "HUB": HUB_BLUE, "DISC_COLOR": DARK_METAL,
               "NOSE_L": 12.0, "NOSE_CUT": 0.0, "NOSE_IN": 4.0, "NOSE_HW": 39.0, "FORK_X": 26.2, "FORK_H": 3.5, "FORK_T": 2.0, "RIB_T": 2.0, "FORK_BOLT": "M2x8",
               "FORK_SCREWS": ((25.8, 10.6), (28.2, 5.85)), "TANG": ((20.2, 3.1), (33.5, 3.1)),
               "FORK": ((FRONT_Y + FIT, 12.5), (27.0, 11.5), (35.0, 7.6), (45.0, 4.3), (54.0, 2.0), (62.0, 0.3))},

@@ -21,8 +21,8 @@ import datetime, json, os, re, sys
 
 def count_blockers(text, rc=None):
     """Blocker lines in a verify log; -1 when the run did not finish (no summary, or an exit code other than
-    0 = clean / 2 = blockers found)."""
-    if "blockers," not in text or (rc is not None and int(rc) not in (0, 2)):
+    0 = clean / 2 = blockers found / 3 = clean, but only the named groups ran)."""
+    if "blockers," not in text or (rc is not None and int(rc) not in (0, 2, 3)):
         return -1
     return sum(1 for l in text.splitlines() if l.startswith("[BLOCKER]"))
 

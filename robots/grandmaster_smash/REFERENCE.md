@@ -31,6 +31,10 @@ The current rule is a 150 mm square.
 | Ring radius | 18.6 | 17.1 + 0.9 tooth |
 | Upright forward, width | 15.1, 7.7 | 14.2, 7.4 |
 | Fork length | 44 | 42.5 |
+| Fork arm width, sheet | 2.1 to 2.6, 1.9 to 2.8 | 2.6, 1.5 (a thicker sheet takes thread length off the two M3 bolts) |
+| Fork barb: height over the lower edge, behind the tip | 4.2 to 4.6, 12.7 to 12.8 | 4.5, 12.9 |
+
+The fork rows are read off aws72 by turning its pixels back onto the fork's side face through the fitted camera, for both forks.
 
 Best aws72 camera: azimuth 35, elevation 33, roll -4, 3.8 robot radii away, outline IoU 0.89.
 The rear wall sits 0.9 mm further back than the fit, to make room for the battery.

@@ -234,3 +234,16 @@ def test_see_through_parts_are_left_out_of_the_outline(tmp_path):
     assert "likeness.see_through" in ids(120)[1]                   # a part that big would show
     assert "likeness.see_through" in ids(14, material="aluminium")[1]
     assert "likeness.see_through" in ids(14, listed=("gone",))[1]
+
+
+def test_only_the_robot_a_template_came_from_is_spared(tmp_path):
+    from types import SimpleNamespace as N
+    from robot.checks import likeness as L
+    root = Path(L.__file__).resolve().parents[2]
+    here = lambda f: N(r=N(spec=spec_mod.load(f)))      # noqa: E731
+    copy = tmp_path / "robots" / "wedge_2wd" / "spec.json"      # the folder name alone clears nothing
+    copy.parent.mkdir(parents=True)
+    copy.write_text((root / "robots/wedge_2wd/spec.json").read_text())
+    assert L._source_of(here(root / "robots/wedge_2wd/spec.json"), "wedge_2wd")
+    assert not L._source_of(here(root / "robots/wedge_2wd/spec.json"), "revron")
+    assert not L._source_of(here(copy), "wedge_2wd")

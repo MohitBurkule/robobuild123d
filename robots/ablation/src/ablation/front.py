@@ -35,6 +35,7 @@ TIP_LOW, REST = 0.2, 0.028         # height of the ground tip, slope of the tine
 ROOT_Y0, ROOT_Y1, TINE_Y = P.WEDGE_BACK + 0.3, 37.6, 38.6
 # barb outline behind the tip: (back from the tip, z)
 BARB = ((0.5, 0.9), (7.2, 5.5), (7.8, 5.2))
+PRINTED_NOSE = ((0.0, 1.5), (0.8, 1.9))          # a printed tine needs a blunter nose than laser-cut plate
 BARB_FOOT, FORK_FILLET = 6.4, 0.5
 
 
@@ -55,7 +56,8 @@ def _slot(n, k, c=P.FORK_GAP):
 def fork(n, k):
     """Laser-cut tine: tall clamped root, slim beam, barbed tip."""
     yt, foot = n.fork_tip[k], n.fork_tip[k] - BARB_FOOT
-    pts = [(ROOT_Y0, _under(ROOT_Y0, yt)), (yt, TIP_LOW), (yt, 2 * TIP_LOW + P.FUSE)] + [(yt - d, z) for d, z in BARB]
+    nose = [(0, 2 * TIP_LOW + P.FUSE), BARB[0]] if n.fork_t[k] == P.PLATE_FORK else PRINTED_NOSE
+    pts = [(ROOT_Y0, _under(ROOT_Y0, yt)), (yt, TIP_LOW)] + [(yt - d, z) for d, z in (*nose, *BARB[1:])]
     pts += [(foot, _under(foot, yt) + P.FORK_H), (TINE_Y, _under(TINE_Y, yt) + P.FORK_H), (ROOT_Y1, P.FORK_ROOT), (ROOT_Y0, P.FORK_ROOT)]
     x0 = n.fork_x[k] - n.fork_t[k] / 2
     f = b.Face(b.Wire.make_polygon([b.Vector(x0, y, z) for y, z in pts], close=True))

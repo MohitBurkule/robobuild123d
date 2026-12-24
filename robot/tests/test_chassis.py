@@ -7,10 +7,14 @@ import pytest
 bd = pytest.importorskip("build123d")
 
 from robot.cad.bay import Box3  # noqa: E402
-from robot.cad.chassis import Chassis, ChassisUnfit, Clamp, Gearmotor, Intent, Lid, MotorSeat, Pack, Plan, Post, Press, Rails, Servo, ServoSeat, Shell, Stop  # noqa: E402
+from robot.cad.chassis import (  # noqa: E402
+    Bracket, Chassis, ChassisUnfit, Clamp, Gearmotor, Intent, Lid, MotorFace, MotorSeat, Pack, Plan, Post, Press, Rails, Servo, ServoSeat, Shell, Side,
+    Stop, Strap, Window,
+)
 from robot.cad.chassis import variant  # noqa: E402
 from robot.cad.chassis.chassis import MIN_SKIN  # noqa: E402
 from robot.cad.chassis.fittings import give_way, span  # noqa: E402
+from robot.cad.chassis.plan import inset_ring  # noqa: E402
 
 TABBED, PLAIN = "bbb_n10_1000rpm", "n10_2200rpm_6v"     # with solder tabs and a collar; without, and drawn on its side
 SMALL, LONG, WITH_LEAD = "lipo_2s_180", "lipo_2s_180_turnabot", "palmpower_2s_180_45c"
@@ -36,6 +40,13 @@ def test_upright_gearmotor_is_laid_down():
     m = Gearmotor.of(PLAIN)
     assert (m.width, m.height) == near((12, 10)) and m.back == m.tail
     assert m.spec_rot(1) == (-90, 0, 0) and m.spec_rot(-1) == (90, 0, 180)
+
+
+def test_gearmotor_stands_on_its_narrow_side():
+    m = Gearmotor.of(TABBED, upright=True)
+    assert (m.width, m.height, m.tab_gap) == near((10, 12, 0)) and m.spec_rot(1) == (-90, 0, 0)
+    plain = Gearmotor.of(PLAIN, upright=True)
+    assert (plain.width, plain.height, plain.roll) == near((10, 12, 0)) and plain.tab_gap > 0
 
 
 @pytest.mark.parametrize("motor, flat_axis", [(TABBED, 2), (PLAIN, 1)])
@@ -113,6 +124,13 @@ def test_rails_round_the_corners_leave_the_middle_open():
     assert all(min(abs(b.lo[0]), abs(b.hi[0])) >= 10 + 0.2 - 3 - 1e-9 for b in blocks)
 
 
+def test_rails_leave_out_a_side_and_share_each_pair_differently():
+    body = Box3((-10, -5, FLOOR), (10, 5, FLOOR + 8))
+    left, back, front = Rails("board", body, 1.2, 4, share=(0.2, 0.8), skip=("+x",)).blocks(FLOOR)
+    assert left.size[1] == near(0.2 * 10) and left.hi[0] == near(-10)
+    assert back.size[0] == front.size[0] == near(0.8 * 20)
+
+
 def test_motor_seat_takes_its_own_grip_and_floor_clearance():
     m = Gearmotor.of(TABBED)
     blocks = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25, slip=0.1, grip=8, under=0.9).blocks(FLOOR)
@@ -143,10 +161,11 @@ def test_servo_seat_needs_an_upright_ear_plate():
         ServoSeat("servo", Servo.of(SERVO), (0, 0, SERVO_Z), (2, 2), 9, 0.2, 0.2).blocks(FLOOR)
 
 
+@pytest.mark.parametrize("gap", [0.25, 0.35])
 @pytest.mark.parametrize("motor", [TABBED, PLAIN])
-def test_stop_behind_a_motor_leaves_its_terminals_free(motor):
+def test_stop_behind_a_motor_leaves_its_terminals_free(motor, gap):
     m = Gearmotor.of(motor)
-    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25)
+    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, gap)
     block = Stop.behind(m, 1.2, 0.0, 0.1).block(seat.body, FLOOR)
     if m.back < m.tail:
         assert block.hi[1] < m.tab_gap / 2 and block.lo[1] > -m.tab_gap / 2
@@ -217,6 +236,159 @@ def test_a_part_never_eats_the_wall():
     assert (c.tub() & ring).volume == near(ring.volume)
 
 
+# ------------------------------------------------------------------------------------------------ sloped nose, bolted motors, ties, brackets
+SLOPE_Y, NOSE_Z, SCREW, SINK = 20.0, 12.0, 1.8, (3.3, 0.75)
+OUTLINE = ((REAR, FLOOR - WALL), (FRONT, FLOOR - WALL), (FRONT, NOSE_Z), (SLOPE_Y, SEAM), (REAR, SEAM))
+OPEN_TO = SLOPE_Y - WALL
+TIE = Strap("battery", Pack.of(SMALL).at(0, -10, FLOOR), 1.5, 1.4, 0.4, 0.3, (Stop(-1, 9.0, WALL, 5.0, 0.3, axis=1),))
+
+
+def nosed(motor=TABBED, tie=TIE, **shell) -> Chassis:
+    """Sloped nose with a roof, rear motors bolted to the walls, the pack under a cable tie, lid screws in brackets."""
+    m, plan = Gearmotor.of(motor), Plan.rect(HALF, REAR, FRONT)
+    face = MotorFace("motor", m, MotorFace.x_at_wall(m, HALF, WALL, 0.05), AXLES[0], WHEEL_R, 0.2, SCREW, SINK)
+    return Chassis(Shell(plan, WALL, FLOOR - WALL, FLOOR, SEAM, side=Side(OUTLINE, OPEN_TO, SEAM), **shell), Lid(plan, SEAM, SEAM + 1.6),
+                   motors=(face,), bays=(tie,), brackets=(Bracket.at_wall(plan, WALL, HALF - 4, 5.0, 3.0, SEAM - 6, "+x"),))
+
+
+def solid_at(solid, x, y, z):
+    return solid.is_inside(bd.Vector(x, y, z))
+
+
+def test_inset_ring_moves_every_side():
+    ring = [(0, 0), (10, 0), (10, 10), (5, 5), (0, 10)]
+    points, outside = zip(*inset_ring(ring, 1))
+    assert points[0] == near((1, 1)) and points[1] == near((9, 1)) and points[3] == near((5, 5 - 2 ** 0.5))
+    assert outside == (True, True, True, False, True)
+
+
+def test_roof_follows_the_nose_one_wall_thick():
+    tub = nosed().tub()
+    assert sound(tub)
+    y = (SLOPE_Y + FRONT) / 2
+    top, run, rise = (SEAM + NOSE_Z) / 2, FRONT - SLOPE_Y, SEAM - NOSE_Z
+    roof = WALL * (run ** 2 + rise ** 2) ** 0.5 / run                    # upright through the slope
+    assert solid_at(tub, 0, y, top - 0.1) and solid_at(tub, 0, y, top - roof + 0.1)
+    assert not solid_at(tub, 0, y, top + 0.1) and not solid_at(tub, 0, y, top - roof - 0.1)
+    assert not solid_at(tub, 0, OPEN_TO - 1, SEAM - 0.1)                  # behind the roof the room is open
+
+
+def test_part_under_the_roof_is_named():
+    with pytest.raises(ChassisUnfit, match="battery lies .* under the roof"):
+        nosed(tie=Strap("battery", Pack.of(SMALL).at(0, SLOPE_Y - 9, FLOOR), 1.5, 1.4, 0.4)).tub()
+
+
+def test_bolted_motor_leaves_the_wall_whole_above_its_shaft():
+    tub, m = nosed().tub(), Gearmotor.of(TABBED)
+    wall, y = HALF - WALL / 2, AXLES[0]
+    assert not solid_at(tub, wall, y, WHEEL_R) and solid_at(tub, wall, y, WHEEL_R + m.collar_r + 1)
+    assert m.mounts == ((-4.5, 0.0), (4.5, 0.0))
+    for dy, dz in m.mounts:
+        assert not solid_at(tub, -wall, y + dy, WHEEL_R + dz) and not solid_at(tub, wall, y + dy, WHEEL_R + dz)
+        sunk = HALF - 0.1, y + dy, WHEEL_R + dz + SCREW / 2 + 0.2         # beside the hole, in the countersink
+        assert not solid_at(tub, *sunk) and solid_at(tub, wall, *sunk[1:])
+
+
+def test_tie_across_the_other_way():
+    tie = Strap("battery", TIE.body, 1.5, 1.4, 0.4, at=2.0, axis=1)
+    slots = [c.bounding_box() for c in tie.cuts(FLOOR - WALL, FLOOR)]
+    assert [(b.min.X, b.max.X) for b in slots] == [near((0.5, 3.5))] * 2
+    assert (slots[0].max.Y, slots[1].min.Y) == near((TIE.body.lo[1] - 0.4, TIE.body.hi[1] + 0.4))
+
+
+def windowed(face="+x") -> Chassis:
+    """A pack that slides in through the side, up to a stop, under a lip that the tub keeps."""
+    plan, pack = Plan.rect(HALF, REAR, FRONT), Pack.of(SMALL)
+    body = pack.at(HALF - WALL / 2 - pack.size[0] / 2, 0, FLOOR)
+    held = Window(Rails("battery", body, 1.2, 4, 0.2, skip=("+x",)), face, 0.3, 0.1)
+    return Chassis(Shell(plan, WALL, FLOOR - WALL, FLOOR, SEAM), Lid(plan, SEAM, SEAM + 1.6), bays=(held,))
+
+
+def test_part_leaves_through_its_window():
+    c = windowed()
+    body = c.boxes()["battery"]
+    lip = Box3((body.lo[0], -2, body.hi[2] + 0.1), (body.lo[0] + 2, 2, SEAM - 1)).solid() + Box3((body.lo[0], -2, SEAM - 2), (HALF, 2, SEAM - 1)).solid()
+    tub = c.tub([lip])
+    way = Box3(body.lo, (HALF + 5, *body.hi[1:])).solid()
+    assert sound(tub) and ((tub & way) is None or (tub & way).volume < 1e-3)
+    assert solid_at(tub, body.lo[0] + 1, 0, SEAM - 3) and solid_at(tub, HALF - WALL / 2, 0, body.hi[2] + 0.5)      # lip and wall over it stay
+    assert c.tub(room=bd.Pos(0, 0, SEAM / 2) * bd.Box(2 * (HALF - WALL), 4 * HALF, 4 * HALF)).is_valid
+    with pytest.raises(ChassisUnfit, match="battery passes the wall"):
+        windowed("-x").tub()
+
+
+def test_motor_without_screw_holes_cannot_be_bolted():
+    with pytest.raises(ChassisUnfit, match="no screw holes"):
+        nosed(PLAIN).tub()
+
+
+def test_bolted_motors_need_room_to_slide_in():
+    m, plan = Gearmotor.of(TABBED), Plan.rect(25, REAR, FRONT)
+    face = MotorFace("motor", m, MotorFace.x_at_wall(m, 25, WALL, 0.05), AXLES[0], WHEEL_R, 0.2, SCREW, SINK, out=12.0)
+    assert face.short > 0
+    with pytest.raises(ChassisUnfit, match="motor lacks .* to slide out of the wall"):
+        Chassis(Shell(plan, WALL, FLOOR - WALL, FLOOR, SEAM), Lid(plan, SEAM, SEAM + 1.6), (face,)).tub()
+
+
+def test_tie_slots_and_fence():
+    tub, (x1, y0, _) = nosed().tub(), (TIE.body.hi[0], *TIE.body.lo[1:])
+    under, y = FLOOR - WALL / 2, TIE.body.center[1]
+    for s in (-1, 1):
+        assert not solid_at(tub, s * (x1 + TIE.out + TIE.t / 2), y, under) and solid_at(tub, s * (x1 + TIE.out + TIE.t + 0.2), y, under)
+    fence = y0 - TIE.stops[0].play - WALL / 2
+    assert solid_at(tub, 0, fence, FLOOR + 4) and not solid_at(tub, 0, fence, FLOOR + 6)
+
+
+@pytest.mark.parametrize("lean, near_wall", [("+x", (39, 5)), ("-x", (31, 5)), ("+y", (35, 9)), ("-y", (35, 1))])
+def test_bracket_leans_down_to_its_wall(lean, near_wall):
+    b = Bracket((30, 40, 0, 10), 15, lean).solid(SEAM)
+    assert sound(bd.Solid(b.solids()[0].wrapped)) and len(b.solids()) == 1
+    assert b.volume == near(10 * 10 * (SEAM - 15) + 10 ** 3 / 2)
+    x, y = near_wall
+    assert b.solids()[0].is_inside(bd.Vector(x, y, 15 - 8.5)) and not b.solids()[0].is_inside(bd.Vector(70 - x, 10 - y, 15 - 8.5))
+
+
+def test_bracket_in_the_way_of_a_part_is_named():
+    c = nosed()
+    low = Bracket.at_wall(c.shell.plan, WALL, HALF - 4, AXLES[0], 3.0, WHEEL_R)
+    with pytest.raises(ChassisUnfit, match="motor right and bracket 0 right overlap"):
+        Chassis(c.shell, c.lid_plate, c.motors, brackets=(low,)).tub()
+
+
+def test_finish_rounds_before_the_cuts():
+    seen = []
+    c = nosed(corner_r=0.0, notch_r=0.0)
+    plain = c.tub(finish=lambda body: seen.append(body.volume) or body)
+    assert seen[0] > plain.volume == near(c.tub().volume)
+
+
+def test_way_of_zero_cuts_only_the_motor():
+    m = Gearmotor.of(TABBED)
+    full, bare = (MotorSeat("m", m, 0, 0, WHEEL_R, (), 1.2, 0.4, 0.2, way=w).cuts(HALF, SEAM)[0].bounding_box().size for w in (None, 0.0))
+    assert (full.X, full.Y) == near((m.length + 0.4, m.width + 0.8)) and (bare.X, bare.Y) == near((m.length, m.width))
+
+
+def test_motors_that_do_not_sit_opposite():
+    c = by_hand()
+    right, left = (MotorSeat(f"motor {y:g}", m.motor, m.x, y, m.z, m.ribs, m.cheek, m.gap, m.slip, sides=(s,))
+                   for m, y, s in zip(c.motors, AXLES, (1, -1)))
+    c = Chassis(c.shell, c.lid_plate, (right, left), c.bays, clamp=c.clamp)
+    assert {n for n in c.boxes() if n.startswith("motor")} == {f"motor {AXLES[0]:g} right", f"motor {AXLES[1]:g} left"}
+    tub, wall = c.tub(), HALF - WALL / 2
+    assert sound(tub) and sound(c.lid())
+    for y, s in zip(AXLES, (1, -1)):
+        assert not solid_at(tub, s * wall, y, WHEEL_R) and solid_at(tub, -s * wall, y, WHEEL_R)
+
+
+def test_clamp_without_a_finger():
+    c = by_hand()
+    seat, lid = c.motors[0], c.lid_plate
+    full, bare = (Clamp(t, 1.2, over=over).blocks(seat, lid, HALF) for t, over in ((1.6, None), (0.0, 0.6)))
+    assert len(full) == len(bare) + 1 and all(b.hi[2] == lid.root for b in bare)
+    assert bare[-1].lo[2] == near(seat.z + seat.motor.collar_r + 0.6) and full[-1].lo[2] == near(seat.z + seat.motor.collar_r + seat.gap)
+    assert sound(Chassis(c.shell, lid, c.motors, clamp=Clamp(0.0, 1.2)).lid())
+
+
 # ------------------------------------------------------------------------------------------------ from an intent
 @pytest.mark.parametrize("change", [{}, {"motor": "pololu_hpcb6v_50to1"}, {"motor": PLAIN, "battery": "lipo_2s_450"}, {"battery": LONG},
                                     {"wheels": ((-20.0, 18.0),)}, {"half_width": 44.0}, {"front": 46.0}])
@@ -243,9 +415,23 @@ def test_variant_regenerates_a_robot_with_other_masters():
     robot = Path(__file__).resolve().parents[2] / "robots" / "immovable_object"
     values = {"BODY_Y0": -42, "MOTOR": "pololu_hpcb6v_50to1", "BATTERY": LONG}
     with params_override.active({str(variant.params_file(robot)): values}, purge_root=robot):
-        parts = {p["id"]: p for p in variant.variant_spec(robot)["parts"]}
+        parts = {p["id"]: p for p in variant.generated(robot)[0]["parts"]}
     assert parts["battery"]["catalog"] == LONG and parts["motor_rr"]["catalog"] == "pololu_hpcb6v_50to1"
     assert parts["motor_rr"]["at"][0] == near(33.0 - WALL - 0.1 - 12.0)
+
+
+@pytest.mark.parametrize("name, values", [("i_saw_that", {"BATTERY": LONG}), ("speed_demon", {"BATTERY": LONG, "BODY_Y0": -33.0}),
+                                          ("diplomatic_embargo", {"BATTERY": SMALL, "WALL": 2.4}), ("divebomb", {"BATTERY": SMALL, "Y_REAR": -30.6})])
+def test_migrated_robots_take_another_pack(name, values):
+    from pathlib import Path
+
+    from robot import params_override, shapes
+
+    robot = Path(__file__).resolve().parents[2] / "robots" / name
+    with params_override.active({str(variant.params_file(robot)): values}, purge_root=robot):
+        parts = {p["id"]: p for p in variant.generated(robot)[0]["parts"]}
+        tub = shapes.to_solid(parts["tub"]["shape"], robot)
+    assert parts["battery"]["catalog"] == values["BATTERY"] and tub.is_valid and len(tub.solids()) == 1
 
 
 def test_a_generator_may_give_hole_fixes_too():
