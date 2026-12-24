@@ -2,7 +2,7 @@
 from . import params as P
 from .shapes import box
 
-HALF_X, Y0, Y1 = 8.0, -13.0, 1.0
+HALF_X, Y0, Y1 = 8.0, P.BAT_Y - 7.0, P.BAT_Y + 7.0
 
 
 def block():
