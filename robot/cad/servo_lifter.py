@@ -47,6 +47,14 @@ def collar(x0, x1, y0, y1, z):
     return bd.loft([ring(0), ring(1)]) + bd.loft([ring(1), ring(2)]) + span(x0 - COLLAR[0][0], x1 + COLLAR[0][0], y0 - COLLAR[0][0], y1 + COLLAR[0][0], z - OVER, z)
 
 
+def hanging_post(x, y, foot, length, r):
+    """Post for a self-tapping screw that hangs from a flat ceiling at height `foot`, with the same flats round its root."""
+    out = rod_z(r, foot - length, foot + EPS, x, y)
+    for (wide, high), (less, low) in zip(COLLAR, COLLAR[1:]):
+        out += bd.Pos(x, y, foot - low) * bd.Cone(r + less, r + wide, low - high, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    return one(out)
+
+
 def side_collar(y, z, way, x0, x1, slope=0.0):
     """The same along one side: from the upright face at y to a floor that lies at height z there and falls away by `slope` per mm; `way` is +1 or -1."""
     foot = [(y + way * away, z + up - slope * away) for away, up in COLLAR]
@@ -60,10 +68,11 @@ class Core:
     lid_z: float                         # top of the tub's walls
     servo: tuple                         # middle x, shaft y, shaft z
     battery: tuple                       # x, y of the pack, long side along Y, or along X with `battery_across`
-    esc: tuple                           # x, y of the board, long side along Y; with a third number it lies on the lid, whose top is at that height, along X
+    esc: tuple                           # x, y of the board, long side along Y; with a third number it lies on the lid, whose top is at that height
     hinge: tuple                         # y, z of the lifter's axle
     screws: tuple = ()                   # (x, y) of the lid screws, both sides given
     battery_across: bool = False
+    esc_across: bool = False             # the board's long side along X
     from_below: bool = False             # the lid screws come up through the belly instead
     horn_r: float = 13.0                 # servo shaft to drive pin
     horn_rest: float = -20.0             # angle of the horn when the weapon is down
@@ -174,6 +183,12 @@ class Core:
         return (wide, long, high) if self.battery_across else (long, wide, high)
 
     @cached_property
+    def esc_size(self):
+        """Board as `tray` takes it: along Y, along X, height."""
+        long, wide, high = catalog_size(self.esc_id)
+        return (wide, long, high) if self.esc_across else (long, wide, high)
+
+    @cached_property
     def esc_on_lid(self):
         return len(self.esc) == 3
 
@@ -275,9 +290,7 @@ class Core:
         return out
 
     def board_tray(self):
-        long, wide, high = catalog_size(self.esc_id)
-        size = (wide, long, high) if self.esc_on_lid else (long, wide, high)
-        return self.tray(self.esc[:2], size, self.esc_floor + self.pad + 1.6, self.esc_floor)
+        return self.tray(self.esc[:2], self.esc_size, self.esc_floor + self.pad + 1.6, self.esc_floor)
 
     def tray(self, at, size, z1, floor=None):
         """Stops round a box, one on every side near its ends, and two bars under it for the foam."""

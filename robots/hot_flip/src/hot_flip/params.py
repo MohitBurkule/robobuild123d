@@ -51,7 +51,7 @@ KNUCKLE_X, SEAT_L = CHEEK[0] - 0.6, 9.0      # knuckle ends; the dowel reaches t
 
 # ------------------------------------------------------------------------------------------------ works
 CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(0.0, 28.0, 10.0), battery=(0.0, -27.15), esc=(0.0, -16.0, LID_Z + 1.3), hinge=HINGE,
-            shaft_front=True, horn_r=14.0, horn_rest=180.0, lift=27.0, wheel_d=26.0, wheel_w=7.0, battery_across=True, from_below=True,
+            shaft_front=True, horn_r=14.0, horn_rest=180.0, lift=27.0, wheel_d=26.0, wheel_w=7.0, battery_across=True, esc_across=True, from_below=True,
             screws=((40.6, 18.4), (-40.6, 18.4), (27.0, -32.0), (-27.0, -32.0)))
 LID_TOP = LID_Z + CORE.lid_t
 FIT, RUN, WALL, BLEND = CORE.fit, CORE.run, CORE.wall, CORE.blend
@@ -80,6 +80,6 @@ CHEEK_DROP = 11.0                 # from the hinge down to the cheek's inner bot
 RIDGE = 3.2                       # depth of the bar under the front edge of the top
 SCREW_L = 25.0
 SW_WINDOW, SW_POST, SW_HOLE, TAP_R = (11.3, 6.5), 2.3, 7.5, 0.8
-SW_POST_L = 7.5
+SW_POST_L = 6.2
 
 MINT, SHADE = "#2fe0b8", "#17a085"

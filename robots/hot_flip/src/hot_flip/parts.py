@@ -5,7 +5,7 @@ import build123d as bd
 
 from robot.cad.parts_lib import both, extrude_z, one, plan_profile, rect, rod_x, rod_z, side_profile, span
 from robot.cad.rounding import closed_mesh, combined, ease_many, soften_plan
-from robot.cad.servo_lifter import COLLAR, EPS, FAR, INSERT_L, INSERT_R, M2_CLEAR, OVER
+from robot.cad.servo_lifter import FAR, EPS, INSERT_L, INSERT_R, M2_CLEAR, OVER, hanging_post
 
 from . import params as P
 
@@ -169,17 +169,8 @@ def shell():
             body = combined(body, part, cut=True)
     x, y = P.SWITCH
     for s in (1, -1):
-        body = combined(body, post(x + s * P.SW_HOLE, y))
+        body = combined(body, hanging_post(x + s * P.SW_HOLE, y, P.TOP_Z - P.SHELL_T, P.SW_POST_L, P.SW_POST))
     return body
-
-
-def post(x, y):
-    """Post that hangs from the top, with the flats of a rounded foot."""
-    foot = P.TOP_Z - P.SHELL_T
-    out = rod_z(P.SW_POST, P.TOP_Z - P.SW_POST_L, foot + EPS, x, y)
-    for (wide, high), (less, low) in zip(COLLAR, COLLAR[1:]):
-        out += bd.Pos(x, y, foot - low) * bd.Cone(P.SW_POST + less, P.SW_POST + wide, low - high, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    return one(out)
 
 
 def finished_shell():
