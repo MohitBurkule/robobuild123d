@@ -1,22 +1,42 @@
-"""For Box Sake parts, one function per made part, in world coordinates (wheels: axle frame)."""
+"""For Box Sake parts, one function per made part, in world coordinates (wheels: axle frame). The floor is the tub of
+robot.cad.chassis and the shell its lid; the sloped nose, the walls and the screw posts are this robot's own solids."""
 import math
 
 import build123d as bd
 
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Shell, Stop
 from robot.cad.parts_lib import both, mirrored, one, rod_x, rod_z, side_profile, span, Tyre
 from robot.cad.rounding import round_inside
 
 from . import params as P
 
-YZ = bd.Plane.YZ
+TOP = ((P.BODY_HW, P.REAR_Y, 0), (P.BODY_HW, P.TAB_Y0, P.BLEND), (P.TAB_HW, P.TAB_Y0, P.PLAN_R),
+       (P.TAB_HW, P.TAB_Y1, P.PLAN_R), (P.BODY_HW, P.TAB_Y1, P.BLEND))                         # flat top and side blocks
+PLAN = Plan((*TOP, (P.BODY_HW, P.NOSE_Y0, P.BLEND), (P.NOSE_HW, P.NOSE_Y0, 0), (P.NOSE_HW, P.TIP_Y, 0)))
 
 
-# ------------------------------------------------------------------------------------------------ helpers
-def halves(points):
-    """Close a right-half outline (front to rear) with its mirror image."""
-    return points + [(-x, y) for x, y in reversed(points)]
+def _chassis():
+    s, r = P.SNUG, P.RIB
+    motors = tuple(MotorSeat(f"{name} motor", P.MOT, P.MOTOR_X, y, P.AXLE_Z, ((P.SADDLE_X, P.BODY_HW),), r, s, s,
+                             Stop.behind(P.MOT, r, 0, s), P.SHAFT_ROOM - P.MOT.collar_r, P.MOTOR_H - P.SKIN, P.LIFT)
+                   for name, y in zip(("front", "rear"), P.AXLES))
+    battery, board = (part.at(x, y, P.DECK_Z + P.LIFT) for part, x, y in ((P.PACK, P.BAT_X, P.BAT_Y), (P.BOARD, P.ESC_X, P.ESC_Y)))
+    left, gap = P.APART - P.SADDLE_X, board.lo[0] - battery.hi[0] - 2 * s
+    # the outer ends of both lie against the bosses of the dome screws, the front of the pack against the end of the switch block
+    pack = Cradle("battery", battery, ((left, left + P.BAT_L / 8),), r, P.BAT_H / 2, s, P.LIFT,
+                  (Stop(-1, P.BAT_L / 8, r, P.BAT_H / 2, s, 3 * P.BAT_L / 8, axis=1),))
+    receiver = Cradle("receiver", board, ((P.ESC_X - P.ESC_L / 4, -left),), P.ROW_HW + r - P.ESC_W / 2 - s, P.ESC_H, s, P.LIFT,
+                      (Stop(-1, r, gap, P.ESC_H, s),))
+    seat = P.SW_SEAT, P.SW_SEAT + P.SW_FLANGE_T, P.SW_Z + P.SW_BACK
+    flange, case = (Box3((P.SW_X - P.SW_FLANGE_W / 2, P.SW_Y - half, z0), (P.SW_X + P.SW_FLANGE_W / 2, P.SW_Y + half, z1))
+                    for half, z0, z1 in ((P.SW_FLANGE_L / 2, *seat[:2]), (P.SW_PINS, *seat[1:])))
+    return Chassis(Shell(PLAN, P.SKIN, P.BELLY_Z, P.DECK_Z, P.CEIL_Z, corner_r=0, notch_r=0),
+                   Lid(Plan((*TOP, (P.BODY_HW, P.CREASE_Y, 0))), P.CEIL_Z, P.TOP_Z, play=(P.TAB_R + P.SKIN) / 2),       # clear of the rounded edge above and of the walls below
+                   motors, (pack, receiver), loose=(("switch flange", flange), ("switch", case)))
 
 
+CHASSIS = _chassis()
 
 
 # ------------------------------------------------------------------------------------------------ outer skin
@@ -90,7 +110,6 @@ def shell():
     room = body_form(P.SKIN)
     skin = outer & above(P.BELLY_Z)
     skin = skin + (outer & lip)
-    body = skin - room
     wall, high = P.BODY_HW + P.BLEND, P.TOP_Z - P.ROOT
     adds = []
     for x, y in P.DOMES:                                        # posts grown out of the side wall, flush with the side block's end wall
@@ -99,18 +118,15 @@ def shell():
         post_ = span(x - P.BOSS_R, wall, near, y + out * P.BOSS_R, P.DOME_BOSS_Z, high)
         adds.append(both(post_.fillet(P.PLAN_R, [e for e in post_.edges().filter_by(bd.Axis.Z) if (e @ 0.5).X < x]) & outer))
     adds.append(both(rod_z(P.HOLE_R + P.HOLE_WALL, P.FRONT_BOSS_Z, P.TOP_Z, P.HOLE_X, P.HOLE_Y) & outer))
-    for a in adds:
-        body += a
-    for x, y in P.DOMES:
-        body -= both(rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z + 1, x, y))
+    cuts = [both(rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z + 1, x, y)) for x, y in P.DOMES]
     sink = bd.Pos(P.HOLE_X, P.HOLE_Y, P.FRONT_HEAD_Z - P.HOLE_R / 2) * bd.Cone(0, P.HOLE_R, P.HOLE_R)       # 90 deg seat of the countersunk head
-    body -= both(rod_z(P.HOLE_R, P.FRONT_HEAD_Z, P.TOP_Z + 1, P.HOLE_X, P.HOLE_Y) + sink + rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z, P.HOLE_X, P.HOLE_Y))
+    cuts.append(both(rod_z(P.HOLE_R, P.FRONT_HEAD_Z, P.TOP_Z + 1, P.HOLE_X, P.HOLE_Y) + sink + rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z, P.HOLE_X, P.HOLE_Y)))
     g = P.SHAFT_ROOM
     for y in P.AXLES:
         slot = rod_x(g, P.BODY_HW - 2 * P.SKIN, P.BODY_HW + 1, y, P.AXLE_Z) + span(P.BODY_HW - 2 * P.SKIN, P.BODY_HW + 1, y - g, y + g, 0, P.AXLE_Z)
-        body -= both(slot)
+        cuts.append(both(slot))
+    body = CHASSIS.lid([skin - room, *adds], cuts)
     core = body_form(P.SKIN / 2)
-
     body = one(round_inside(one(body), P.ROOT_R, r_along=P.BLEND, axis="Z", where=core.is_inside))          # the outside keeps its crisp steps
     # break the rims of the two holes in the slope, sharp on their uphill side
     rims = [e for e in body.edges().filter_by(bd.GeomType.ELLIPSE)
@@ -123,38 +139,6 @@ def shell():
 def post(x0, x1, y0, y1, top):
     """Rib or post standing on the floor."""
     return span(x0, x1, y0, y1, P.DECK_Z - P.ROOT, top)
-
-
-def motor_cradles():
-    """Per gearbox: ribs on both sides and a round saddle under the can, whose shoulders stop the gearbox sliding inward."""
-    half, w = P.MOTOR_W / 2 + P.SNUG, P.RIB
-    z0 = P.AXLE_Z - P.MOTOR_H / 2 - P.LIFT
-    adds, cuts = [], []
-    for y in P.AXLES:
-        adds.append(both(post(P.SADDLE_X, P.BODY_HW, y - half - w, y + half + w, P.MOTOR_TOP - P.SKIN)))
-        can = rod_x(half, P.SADDLE_X - 1, P.CRADLE_X0 + 1, y, P.AXLE_Z) & above(z0)
-        cuts += [both(span(P.CRADLE_X0, P.BODY_HW, y - half, y + half, z0, P.TOP_Z)),
-                 both(can + span(P.SADDLE_X - 1, P.CRADLE_X0 + 1, y - half, y + half, P.AXLE_Z, P.TOP_Z))]
-    # behind the rear gearbox there is no rib, so the round saddle would run out in a knife edge: stop it at one rib's width
-    rise = math.sqrt(half ** 2 - (half - w) ** 2)
-    cuts.append(both(span(P.SADDLE_X - 1, P.BODY_HW, P.REAR_Y, P.AXLE_RY - half + w, P.AXLE_Z - rise, P.TOP_Z)))
-    return adds, cuts
-
-
-def pocket_ribs():
-    """Stops round the pack and the board, in line with the cradle ribs of the two motor rows."""
-    top_b, top_e = P.BAT_Z, P.ESC_Z + P.ESC_H / 2
-    y0, y1 = P.ROW_HW, P.ROW_HW + P.RIB
-    quarter, half = P.BAT_L / 4, P.ESC_L / 2
-    left, right = P.BAT_X - P.BAT_L / 2, P.BAT_X + P.BAT_L / 2
-    adds = []
-    for s in (1, -1):
-        adds.append(post(P.APART - P.SADDLE_X, P.APART - P.SADDLE_X + quarter / 2, P.ROW_Y + s * y0, P.ROW_Y + s * y1, top_b))
-        adds.append(post(P.ESC_X - half / 2, P.SADDLE_X - P.APART, P.ROW_Y + s * (P.ESC_W / 2 + P.SNUG), P.ROW_Y + s * y1, top_e))
-    # in front the end of the switch block is the other stop
-    adds.append(post(right - quarter, right, P.ROW_Y - y0, P.ROW_Y - y1, top_b))
-    adds.append(post(right + P.SNUG, P.ESC_X - half - P.SNUG, P.ROW_Y - P.RIB, P.ROW_Y + P.RIB, top_e))
-    return adds
 
 
 def switch_block():
@@ -182,7 +166,7 @@ def screw_bosses():
     x, y = P.HOLE_X, P.HOLE_Y
     adds.append(both(rod_z(P.BOSS_R, P.BELLY_Z, P.FRONT_BOSS_Z, x, y)))
     cuts.append(both(rod_z(P.INSERT_R, P.BELLY_Z + P.HOLE_WALL, P.TOP_Z, x, y)))
-    adds.append(both(post(x - P.BOSS_R, P.CRADLE_X0 + P.RIB, P.AXLE_FY + P.MOTOR_W / 2 + P.SNUG + P.RIB / 2, y, P.FRONT_BOSS_Z)))
+    adds.append(both(post(x - P.BOSS_R, P.SADDLE_X + P.BOSS_R, P.AXLE_FY + P.MOTOR_W / 2 + P.SNUG + P.RIB / 2, y, P.FRONT_BOSS_Z)))
     return adds, cuts
 
 
@@ -195,25 +179,22 @@ def base_room():
     return room
 
 
-def base():
-    """Flat floor that carries everything; it fits inside the shell's walls."""
-    room = base_room()
+def base_block(room):
+    """Outside of the floor part: the flat floor, and over it the room for what stands on it."""
     body = one(room & span(-P.NOSE_HW, P.NOSE_HW, P.REAR_Y, P.FLOOR_Y1, P.BELLY_Z, P.DECK_Z))
     nose = P.NOSE_Y0 + P.SKIN + P.FIT
     tips = [e for e in body.edges() if abs((e @ 0.5).X) > P.TAB_HW and abs((e @ 0.5).Y - nose) < P.EPS and abs((e @ 0).Z - (e @ 1).Z) > 1]
     body = one(body.fillet(P.BLEND + P.SNUG, tips))
-    groups = [motor_cradles(), (pocket_ribs(), []), switch_block(), screw_bosses()]
-    for adds, _ in groups:
-        for a in adds:
-            body += a & above(P.DECK_Z - P.ROOT)
-    body = body & room
-    for _, cuts in groups:
-        for c in cuts:
-            body -= c
-    for x, y in P.DOMES:                                        # room for the shell's posts
-        r = P.BOSS_R + P.SNUG + P.ROOT_R
-        body -= both(span(x - r, P.BODY_HW, y - r, y + r, P.DOME_BOSS_Z, P.TOP_Z))
-    return one(round_inside(one(body), P.ROOT_R, r_along=P.BLEND, axis="Z"))
+    return one(body + (room & span(-P.TAB_HW, P.TAB_HW, P.REAR_Y, P.FLOOR_Y1, P.DECK_Z - P.ROOT, P.CEIL_Z)))
+
+
+def base():
+    """Flat floor that carries everything; it fits inside the shell's walls."""
+    room, (blocks, wells), (bosses, bores) = base_room(), switch_block(), screw_bosses()
+    r = P.BOSS_R + P.SNUG + P.ROOT_R                            # room for the shell's posts
+    posts = [both(span(x - r, P.BODY_HW, y - r, y + r, P.DOME_BOSS_Z, P.TOP_Z)) for x, y in P.DOMES]
+    body = CHASSIS.tub([a & room for a in blocks + bosses], wells + bores + posts, base_block(room), body_form(P.SKIN))
+    return one(round_inside(body, P.ROOT_R, r_along=P.BLEND, axis="Z"))
 
 
 def washer():
