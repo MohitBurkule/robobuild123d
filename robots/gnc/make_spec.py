@@ -72,7 +72,7 @@ def insert(pid, top, direction, rot, host, **kw):
 made("tub", "structure", "black printed twin-pod tub with the bridge and wire duct between the pods", "+z", BLACK)
 for s, t in SIDES:
     made(f"lid_{t}", "plate", "printed lid: flat top and sloped front in one piece, hold-down ribs inside", "-z", BLACK)
-    made(f"fork_mount_{t}", "armor", "printed wedge-shaped nose block on two screws, carries the fork hinge", "-y", BLACK)
+    made(f"wedgelet_{t}", "wedge", "milled aluminium wedge block, anodised black, on two screws, carries the fork hinge", None, BLACK, "aluminium", "milled")
     made(f"fork_{t}", "fork", "3 mm titanium fork with raised wedge tip, painted green", None, GREEN, "titanium", "waterjet",
          role="fork", joint=hinge(P.FORK_PIN_Y, P.FORK_PIN_Z, 0.0, P.FORK_LIFT_DEG - 2),
          secondary_ops=["drilled"])
@@ -109,7 +109,7 @@ for s, t in SIDES:
         screw(f"bolt_lid_{t}{i}", (x, y, P.TOP_Z), G.DOWN, [f"lid_{t}"], f"insert_lid_{t}{i}", 5, P.LID_T)
         insert(f"insert_lid_{t}{i}", (x, y, P.RIM_Z), G.DOWN, [0, 0, 0], "tub")
     for i, (x, y, z) in enumerate(G.wedge_screws(s)):
-        screw(f"bolt_wedge_{t}{i}", (x, y, z), G.BACK, [f"fork_mount_{t}"], f"insert_wedge_{t}{i}", 6, P.WEDGE_SEAT_Y - P.NOSE_Y1)
+        screw(f"bolt_wedge_{t}{i}", (x, y, z), G.BACK, [f"wedgelet_{t}"], f"insert_wedge_{t}{i}", 6, P.WEDGE_SEAT_Y - P.NOSE_Y1)
         insert(f"insert_wedge_{t}{i}", (x, P.NOSE_Y1, z), G.BACK, [90, 0, 0], "tub")
 for i, d in enumerate(P.HORN_SCREWS):
     yz = G.stem_point(d, G.stem_front() - P.STEM_T / 2)
@@ -125,8 +125,8 @@ connect("battery", "tub", "interlock", "four corner posts carry and locate the p
 connect("esc", "tub", "glue", "receiver / ESC board bonded to the pod floor with silicone, so shocks go into the soft bond")
 connect("switch", "lid_r", "glue", "switch body bonded with epoxy inside its printed frame, slider through the lid")
 for s, t in SIDES:
-    connect(f"pin_{t}", f"fork_mount_{t}", "press_fit", "2 mm steel dowel pressed through both cheeks of the wedge block", interference_mm=0.1, mechanical_key=True)
-    overlap(f"pin_{t}", f"fork_mount_{t}", 0.15, "dowel pressed into its 1.9 mm bore")
+    connect(f"pin_{t}", f"wedgelet_{t}", "press_fit", "2 mm steel dowel pressed through both cheeks of the aluminium wedge block", interference_mm=P.PIN_PRESS, mechanical_key=True)
+    overlap(f"pin_{t}", f"wedgelet_{t}", 0.15, "dowel pressed into its reamed bore")
     connect(f"fork_{t}", f"pin_{t}", "shaft", "the fork turns on the steel dowel and drops onto the floor by its own weight", clearance_mm=0.1)
     connect(f"eye_{t}", f"lid_{t}", "tape", "self-adhesive vinyl sticker, stuck flat on the slope over its whole face")
     connect(f"ink_{t}", f"eye_{t}", "tape", "printed ink layer of the vinyl sticker; decoration, carries no load")

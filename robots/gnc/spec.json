@@ -91,15 +91,15 @@
    "print_orientation": "-z"
   },
   {
-   "id": "fork_mount_r",
-   "kind": "armor",
-   "material": "abs",
-   "process": "fdm",
+   "id": "wedgelet_r",
+   "kind": "wedge",
+   "material": "aluminium",
+   "process": "milled",
    "shape": {
     "type": "model",
     "file": "src/build_gnc.py",
     "params": {
-     "part": "fork_mount_r"
+     "part": "wedgelet_r"
     }
    },
    "at": [
@@ -113,8 +113,7 @@
     0.0
    ],
    "color": "#1b1f1d",
-   "label": "printed wedge-shaped nose block on two screws, carries the fork hinge",
-   "print_orientation": "-y"
+   "label": "milled aluminium wedge block, anodised black, on two screws, carries the fork hinge"
   },
   {
    "id": "fork_r",
@@ -269,15 +268,15 @@
    "print_orientation": "-z"
   },
   {
-   "id": "fork_mount_l",
-   "kind": "armor",
-   "material": "abs",
-   "process": "fdm",
+   "id": "wedgelet_l",
+   "kind": "wedge",
+   "material": "aluminium",
+   "process": "milled",
    "shape": {
     "type": "model",
     "file": "src/build_gnc.py",
     "params": {
-     "part": "fork_mount_l"
+     "part": "wedgelet_l"
     }
    },
    "at": [
@@ -291,8 +290,7 @@
     0.0
    ],
    "color": "#1b1f1d",
-   "label": "printed wedge-shaped nose block on two screws, carries the fork hinge",
-   "print_orientation": "-y"
+   "label": "milled aluminium wedge block, anodised black, on two screws, carries the fork hinge"
   },
   {
    "id": "fork_l",
@@ -1064,7 +1062,7 @@
     0.0
    ],
    "through": [
-    "fork_mount_r"
+    "wedgelet_r"
    ],
    "threads_into": "insert_wedge_r0",
    "tool": "hex1.3",
@@ -1098,7 +1096,7 @@
     0.0
    ],
    "through": [
-    "fork_mount_r"
+    "wedgelet_r"
    ],
    "threads_into": "insert_wedge_r1",
    "tool": "hex1.3",
@@ -1200,7 +1198,7 @@
     0.0
    ],
    "through": [
-    "fork_mount_l"
+    "wedgelet_l"
    ],
    "threads_into": "insert_wedge_l0",
    "tool": "hex1.3",
@@ -1234,7 +1232,7 @@
     0.0
    ],
    "through": [
-    "fork_mount_l"
+    "wedgelet_l"
    ],
    "threads_into": "insert_wedge_l1",
    "tool": "hex1.3",
@@ -1557,10 +1555,10 @@
   },
   {
    "a": "pin_r",
-   "b": "fork_mount_r",
+   "b": "wedgelet_r",
    "method": "press_fit",
-   "reason": "2 mm steel dowel pressed through both cheeks of the wedge block",
-   "interference_mm": 0.1,
+   "reason": "2 mm steel dowel pressed through both cheeks of the aluminium wedge block",
+   "interference_mm": 0.02,
    "mechanical_key": true
   },
   {
@@ -1584,10 +1582,10 @@
   },
   {
    "a": "pin_l",
-   "b": "fork_mount_l",
+   "b": "wedgelet_l",
    "method": "press_fit",
-   "reason": "2 mm steel dowel pressed through both cheeks of the wedge block",
-   "interference_mm": 0.1,
+   "reason": "2 mm steel dowel pressed through both cheeks of the aluminium wedge block",
+   "interference_mm": 0.02,
    "mechanical_key": true
   },
   {
@@ -1697,15 +1695,15 @@
   },
   {
    "a": "pin_r",
-   "b": "fork_mount_r",
+   "b": "wedgelet_r",
    "max_depth_mm": 0.15,
-   "reason": "dowel pressed into its 1.9 mm bore [expires 2028-12-31]"
+   "reason": "dowel pressed into its reamed bore [expires 2028-12-31]"
   },
   {
    "a": "pin_l",
-   "b": "fork_mount_l",
+   "b": "wedgelet_l",
    "max_depth_mm": 0.15,
-   "reason": "dowel pressed into its 1.9 mm bore [expires 2028-12-31]"
+   "reason": "dowel pressed into its reamed bore [expires 2028-12-31]"
   }
  ],
  "teardown": [

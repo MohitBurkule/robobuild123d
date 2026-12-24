@@ -317,7 +317,7 @@ def fork_pin(side):
 
 
 def wedge(side):
-    """Printed wedge block, two screws from the front, slot and pin bore for its fork."""
+    """Milled wedge block, two screws from the front, slot and pin bore for its fork."""
     prof = [(P.WEDGE_Y0, P.WEDGE_TOP_Z), (P.WEDGE_TOP_Y, P.WEDGE_TOP_Z), (P.WEDGE_TIP_Y, P.WEDGE_LOW + P.WEDGE_EDGE),
             (P.WEDGE_TIP_Y, P.WEDGE_LOW), *P.WEDGE_HEEL]
     w = prism(prof, P.POD_X0, P.HALF_W)
@@ -325,9 +325,11 @@ def wedge(side):
     hx = P.FORK_T / 2 + P.FORK_GAP
     x0, x1 = P.FORK_X - hx, P.FORK_X + hx
     rise = math.tan(math.radians(P.FORK_LIFT_DEG))
-    w -= x_rod(x0, x1, c, r) + prism([(0, 0), (BIG, 0), (BIG, c[1] + r + (BIG - c[0]) * rise), (c[0], c[1] + r), (c[0] - r, P.WEDGE_HEEL[-1][1]), (0, P.WEDGE_HEEL[-1][1])], x0, x1)
-    w -= box(x0, x1, P.WEDGE_BLUNT_Y, BIG, 0, BIG)
-    w -= x_rod(P.PIN_X[0], P.HALF_W + 1, c, P.PIN_D / 2 - 0.05)
+    roof = c[1] + r + (P.WEDGE_BLUNT_Y + P.POCKET_FIL - c[0]) * rise       # clears the lifted fork up to the open mouth
+    w -= box(x0, x1, c[0] - r, BIG, 0, roof) + box(x0, x1, 0, BIG, 0, P.WEDGE_HEEL[-1][1])
+    mouth = box(x0, x1, P.WEDGE_BLUNT_Y, BIG, 0, BIG)
+    w -= bd.fillet(mouth.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[0], P.POCKET_FIL)       # end mill radius
+    w -= x_rod(P.PIN_X[0], P.HALF_W + 1, c, (P.PIN_D - P.PIN_PRESS) / 2)
     a, h, up = P.WEDGE_POCKET
     for x, _, z in wedge_screws(1):
         pocket = box(x - a / 2, x + a / 2, P.WEDGE_SEAT_Y, BIG, z - h / 2, z + h / 2 + up)
@@ -471,6 +473,6 @@ def local(name):
 
 PARTS = {"tub": tub, "arm": arm, "horn": horn}
 for _s, _t in ((1, "r"), (-1, "l")):
-    PARTS |= {f"lid_{_t}": lambda s=_s: lid(s), f"fork_mount_{_t}": lambda s=_s: wedge(s), f"fork_{_t}": lambda s=_s: fork(s),
+    PARTS |= {f"lid_{_t}": lambda s=_s: lid(s), f"wedgelet_{_t}": lambda s=_s: wedge(s), f"fork_{_t}": lambda s=_s: fork(s),
               f"pin_{_t}": lambda s=_s: fork_pin(s), f"eye_{_t}": lambda s=_s: eye(s), f"ink_{_t}": lambda s=_s: ink(s),
               f"wheel_f{_t}": lambda s=_s: wheel(s, P.AXLE_FRONT, False), f"wheel_r{_t}": lambda s=_s: wheel(s, P.AXLE_REAR, True)}

@@ -146,6 +146,7 @@ FORK_STEP_Y, FORK_PEAK_Y, FORK_PEAK_Z = 102.8, 106.0, 7.1        # PHOTO
 FORK_TIP_T = 0.55
 FORK_LIFT_DEG = 12.0
 PIN_D = 2.0
+PIN_PRESS = 0.02                                      # steel dowel in reamed aluminium
 PIN_X = (38.2, HALF_W - 0.3)
 
 # --- arm: pose of the photo
