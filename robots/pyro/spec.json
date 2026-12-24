@@ -281,6 +281,9 @@
      "part": "hub"
     }
    },
+   "secondary_ops": [
+    "drilled"
+   ],
    "label": "collar between disc and bearing",
    "parent": "disc",
    "rotates_with": "disc"
@@ -318,7 +321,7 @@
    "catalog": "lipo_2s_180_turnabot",
    "at": [
     -9.2,
-    -26.2,
+    -28.5,
     -3.75
    ],
    "rot": [
@@ -368,9 +371,9 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    18.5,
+    17.6,
     -32.9,
-    3.75
+    3.85
    ],
    "rot": [
     0,
@@ -392,9 +395,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -27.4,
-    -8.0,
-    -6.3
+    -27.2,
+    -7.4,
+    -6.8
    ],
    "rot": [
     0,
@@ -408,9 +411,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -27.4,
-    6.2,
-    -6.3
+    -27.2,
+    5.8,
+    -6.8
    ],
    "rot": [
     0,
@@ -424,9 +427,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -21.9,
-    -8.0,
-    -6.3
+    -22.6,
+    -3.4,
+    -6.8
    ],
    "rot": [
     0,
@@ -440,9 +443,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -21.9,
-    6.2,
-    -6.3
+    -22.6,
+    1.8,
+    -6.8
    ],
    "rot": [
     0,
@@ -456,9 +459,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    8.9,
-    5.4,
-    -6.3
+    8.7,
+    4.9,
+    -6.8
    ],
    "rot": [
     0,
@@ -472,9 +475,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    8.9,
-    13.2,
-    -6.3
+    8.7,
+    10.2,
+    -6.8
    ],
    "rot": [
     0,
@@ -488,9 +491,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    14.1,
-    5.4,
-    -6.3
+    13.3,
+    7.55,
+    -6.8
    ],
    "rot": [
     0,
@@ -500,13 +503,29 @@
    "retained": "press_fit"
   },
   {
-   "id": "ins_carrier_3",
+   "id": "ins_fork_r0",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    14.1,
-    13.2,
-    -6.3
+    20.85,
+    13.6,
+    -6.9
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    20.85,
+    18.4,
+    -6.9
    ],
    "rot": [
     0,
@@ -520,9 +539,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    40.6,
+    40.5,
     17.0,
-    -8.6
+    -8.5
    ],
    "rot": [
     0,
@@ -536,7 +555,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    12.39,
+    12.59,
     -45.3,
     0.0
    ],
@@ -629,13 +648,45 @@
    "solid_fraction": 1.0
   },
   {
+   "id": "ins_fork_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.85,
+    13.6,
+    -6.9
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.85,
+    18.4,
+    -6.9
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit"
+  },
+  {
    "id": "ins_rail_l",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -40.6,
+    -40.5,
     17.0,
-    -8.6
+    -8.5
    ],
    "rot": [
     0,
@@ -649,7 +700,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -12.39,
+    -12.59,
     -45.3,
     0.0
    ],
@@ -747,8 +798,8 @@
    "id": "fs_lid_r0",
    "designation": "M2x8",
    "at": [
-    26.3,
-    -38.6,
+    25.8,
+    -39.6,
     6.7
    ],
    "dir": [
@@ -852,8 +903,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
+    "cbore_depth": 0.439,
+    "grip": 1.939,
     "tap_d": 1.6,
     "thread_depth": 7.0
    },
@@ -940,11 +991,11 @@
   },
   {
    "id": "fs_rail_r",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    40.6,
+    40.5,
     17.0,
-    -5.1
+    -6.0
    ],
    "dir": [
     0,
@@ -960,7 +1011,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -970,21 +1021,21 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.0,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "top screw of the rail, where the photo shows it",
    "material": "steel"
   },
   {
    "id": "fs_fork_r0",
-   "designation": "M2x6",
+   "designation": "M2x4",
    "at": [
     20.85,
-    12.4,
-    -9.7
+    13.6,
+    -9.2
    ],
    "dir": [
     0,
@@ -994,25 +1045,66 @@
    "through": [
     "tub"
    ],
-   "threads_into": "fork_r",
+   "threads_into": "ins_fork_r0",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 0.9,
-    "tap_d": 1.6,
-    "thread_depth": 5.6
+    "cbore_depth": 1.4,
+    "grip": 2.2,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.1
+   },
+   "reason": "from below, hidden as on the real robot",
+   "material": "steel"
+  },
+  {
+   "id": "fs_fork_r1",
+   "designation": "M2x4",
+   "at": [
+    20.85,
+    18.4,
+    -9.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_fork_r1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 2.2,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "from below, hidden as on the real robot",
    "material": "steel"
@@ -1021,8 +1113,8 @@
    "id": "fs_lid_l0",
    "designation": "M2x8",
    "at": [
-    -26.3,
-    -38.6,
+    -25.8,
+    -39.6,
     6.7
    ],
    "dir": [
@@ -1126,8 +1218,8 @@
     "into": "tapped",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
+    "cbore_depth": 0.439,
+    "grip": 1.939,
     "tap_d": 1.6,
     "thread_depth": 7.0
    },
@@ -1214,11 +1306,11 @@
   },
   {
    "id": "fs_rail_l",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    -40.6,
+    -40.5,
     17.0,
-    -5.1
+    -6.0
    ],
    "dir": [
     0,
@@ -1234,7 +1326,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1244,21 +1336,21 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.0,
+    "grip": 1.0,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "top screw of the rail, where the photo shows it",
    "material": "steel"
   },
   {
    "id": "fs_fork_l0",
-   "designation": "M2x6",
+   "designation": "M2x4",
    "at": [
     -20.85,
-    12.4,
-    -9.7
+    13.6,
+    -9.2
    ],
    "dir": [
     0,
@@ -1268,35 +1360,76 @@
    "through": [
     "tub"
    ],
-   "threads_into": "fork_l",
+   "threads_into": "ins_fork_l0",
    "head": "button",
    "tool": "hex1.3",
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
     "clearance_d": 2.4,
-    "into": "tapped",
+    "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 0.9,
-    "tap_d": 1.6,
-    "thread_depth": 5.6
+    "cbore_depth": 1.4,
+    "grip": 2.2,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.1
+   },
+   "reason": "from below, hidden as on the real robot",
+   "material": "steel"
+  },
+  {
+   "id": "fs_fork_l1",
+   "designation": "M2x4",
+   "at": [
+    -20.85,
+    18.4,
+    -9.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_fork_l1",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.4,
+    "grip": 2.2,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "from below, hidden as on the real robot",
    "material": "steel"
   },
   {
    "id": "fs_arm_0",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    -27.4,
-    -8.0,
+    -27.2,
+    -7.4,
     -9.2
    ],
    "dir": [
@@ -1313,7 +1446,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1322,21 +1455,21 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_arm_1",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    -27.4,
-    6.2,
+    -27.2,
+    5.8,
     -9.2
    ],
    "dir": [
@@ -1353,7 +1486,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1362,21 +1495,21 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_arm_2",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    -21.9,
-    -8.0,
+    -22.6,
+    -3.4,
     -9.2
    ],
    "dir": [
@@ -1393,7 +1526,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1402,21 +1535,21 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_arm_3",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    -21.9,
-    6.2,
+    -22.6,
+    1.8,
     -9.2
    ],
    "dir": [
@@ -1433,7 +1566,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1442,21 +1575,21 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_carrier_0",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    8.9,
-    5.4,
+    8.7,
+    4.9,
     -9.2
    ],
    "dir": [
@@ -1473,7 +1606,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1482,21 +1615,21 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_carrier_1",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    8.9,
-    13.2,
+    8.7,
+    10.2,
     -9.2
    ],
    "dir": [
@@ -1513,7 +1646,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1522,21 +1655,21 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_carrier_2",
-   "designation": "M2x5",
+   "designation": "M2x4",
    "at": [
-    14.1,
-    5.4,
+    13.3,
+    7.55,
     -9.2
    ],
    "dir": [
@@ -1553,7 +1686,7 @@
    "removable": true,
    "hole": {
     "d": 2.0,
-    "length": 5.0,
+    "length": 4.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1562,62 +1695,22 @@
     "into": "insert",
     "side": "both",
     "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
+    "cbore_depth": 1.4,
+    "grip": 2.3,
     "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
-   },
-   "reason": "the upright stands on its foot; screws pull it down from below",
-   "material": "steel"
-  },
-  {
-   "id": "fs_carrier_3",
-   "designation": "M2x5",
-   "at": [
-    14.1,
-    13.2,
-    -9.2
-   ],
-   "dir": [
-    0,
-    0,
-    1
-   ],
-   "through": [
-    "tub"
-   ],
-   "threads_into": "ins_carrier_3",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "hole": {
-    "d": 2.0,
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "insert",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.4,
-    "insert_d": 3.2,
-    "insert_len": 4.0,
-    "insert_depth": 4.3
+    "insert_len": 3.0,
+    "insert_depth": 3.1
    },
    "reason": "the upright stands on its foot; screws pull it down from below",
    "material": "steel"
   },
   {
    "id": "fs_stator_0",
-   "designation": "M3x8",
+   "designation": "M2.5x8",
    "at": [
     -24.16,
-    15.4,
-    27.0
+    20.7033,
+    24.8033
    ],
    "dir": [
     1,
@@ -1629,22 +1722,22 @@
    ],
    "threads_into": "weapon_motor_stator",
    "head": "button",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "hole": {
-    "d": 3.0,
+    "d": 2.5,
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "clearance_d": 3.4,
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "clearance_d": 2.9,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 6.1,
+    "cbore_d": 5.1,
     "cbore_depth": 0.0,
     "grip": 5.2,
-    "tap_d": 2.5,
+    "tap_d": 2.05,
     "thread_depth": 3.3
    },
    "reason": "the motor's own three taps on a 15 mm circle",
@@ -1655,8 +1748,8 @@
    "designation": "M3x5",
    "at": [
     -2.16,
-    15.4,
-    27.0
+    20.7033,
+    24.8033
    ],
    "dir": [
     -1,
@@ -1698,11 +1791,11 @@
   },
   {
    "id": "fs_stator_1",
-   "designation": "M3x8",
+   "designation": "M2.5x8",
    "at": [
     -24.16,
-    8.9048,
-    15.75
+    8.1556,
+    21.4411
    ],
    "dir": [
     1,
@@ -1714,22 +1807,22 @@
    ],
    "threads_into": "weapon_motor_stator",
    "head": "button",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "hole": {
-    "d": 3.0,
+    "d": 2.5,
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "clearance_d": 3.4,
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "clearance_d": 2.9,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 6.1,
+    "cbore_d": 5.1,
     "cbore_depth": 0.0,
     "grip": 5.2,
-    "tap_d": 2.5,
+    "tap_d": 2.05,
     "thread_depth": 3.3
    },
    "reason": "the motor's own three taps on a 15 mm circle",
@@ -1740,8 +1833,8 @@
    "designation": "M3x5",
    "at": [
     -2.16,
-    8.9048,
-    15.75
+    8.1556,
+    21.4411
    ],
    "dir": [
     -1,
@@ -1783,11 +1876,11 @@
   },
   {
    "id": "fs_stator_2",
-   "designation": "M3x8",
+   "designation": "M2.5x8",
    "at": [
     -24.16,
-    21.8952,
-    15.75
+    17.3411,
+    12.2556
    ],
    "dir": [
     1,
@@ -1799,22 +1892,22 @@
    ],
    "threads_into": "weapon_motor_stator",
    "head": "button",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "hole": {
-    "d": 3.0,
+    "d": 2.5,
     "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "clearance_d": 3.4,
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "clearance_d": 2.9,
     "into": "tapped",
     "side": "both",
-    "cbore_d": 6.1,
+    "cbore_d": 5.1,
     "cbore_depth": 0.0,
     "grip": 5.2,
-    "tap_d": 2.5,
+    "tap_d": 2.05,
     "thread_depth": 3.3
    },
    "reason": "the motor's own three taps on a 15 mm circle",
@@ -1825,8 +1918,8 @@
    "designation": "M3x5",
    "at": [
     -2.16,
-    21.8952,
-    15.75
+    17.3411,
+    12.2556
    ],
    "dir": [
     -1,
@@ -1867,100 +1960,12 @@
    ]
   },
   {
-   "id": "fs_block_0",
-   "designation": "M2x8",
-   "at": [
-    4.3,
-    -30.5,
-    5.2
-   ],
-   "dir": [
-    0,
-    0,
-    1
-   ],
-   "through": [
-    "lid"
-   ],
-   "threads_into": "block",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
-   },
-   "reason": "from under the lid before it goes on",
-   "material": "steel",
-   "access_before": [
-    "battery",
-    "rx",
-    "tub"
-   ]
-  },
-  {
-   "id": "fs_block_1",
-   "designation": "M2x8",
-   "at": [
-    4.3,
-    -23.2,
-    5.2
-   ],
-   "dir": [
-    0,
-    0,
-    1
-   ],
-   "through": [
-    "lid"
-   ],
-   "threads_into": "block",
-   "head": "button",
-   "tool": "hex1.3",
-   "removable": true,
-   "hole": {
-    "d": 2.0,
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.5,
-    "tap_d": 1.6,
-    "thread_depth": 7.0
-   },
-   "reason": "from under the lid before it goes on",
-   "material": "steel",
-   "access_before": [
-    "battery",
-    "rx",
-    "tub"
-   ]
-  },
-  {
    "id": "fs_switch_0",
    "designation": "M2x6",
    "at": [
-    11.0,
+    10.1,
     -32.9,
-    6.0
+    6.1
    ],
    "dir": [
     0,
@@ -1997,9 +2002,9 @@
    "id": "fs_switch_1",
    "designation": "M2x6",
    "at": [
-    26.0,
+    25.1,
     -32.9,
-    6.0
+    6.1
    ],
    "dir": [
     0,
@@ -2122,29 +2127,29 @@
    "slack_mm": 6.0,
    "via": [
     [
-     11.6,
-     -19,
-     0.0
+     10.6,
+     -17.5,
+     -3.0
     ],
     [
-     4,
-     -23,
-     3.55
-    ],
-    [
-     -13,
-     -23,
-     3.55
-    ],
-    [
-     -15.4,
-     -18,
-     3.9
-    ],
-    [
-     -15.6,
      -9,
-     5.5
+     -17.5,
+     -3.0
+    ],
+    [
+     -14.9,
+     -13,
+     -3.0
+    ],
+    [
+     -15.2,
+     -4,
+     -3.5
+    ],
+    [
+     -15.2,
+     -2.2,
+     1.0
     ]
    ],
    "connector": "2 mm bullet"
@@ -2168,20 +2173,21 @@
    "a": "carrier",
    "b": "tub",
    "method": "interlock",
-   "reason": "foot of the upright in a fitted pocket of the pod, four M2 screws from below into its inserts",
+   "reason": "foot of the upright in a fitted pocket of the pod, three M2 screws from below into its inserts",
    "mechanical_key": true
   },
   {
    "a": "block",
    "b": "lid",
-   "method": "screw",
-   "reason": "two M2 screws from under the lid"
+   "method": "glue",
+   "reason": "epoxy on the whole foot of the block, two pegs through the lid take the side load",
+   "mechanical_key": true
   },
   {
    "a": "weapon_motor_stator",
    "b": "arm",
    "method": "screw",
-   "reason": "three M3 screws clamp the motor base on the upright"
+   "reason": "three M2.5 screws clamp the motor base on the upright"
   },
   {
    "a": "disc",
@@ -2215,7 +2221,7 @@
    "a": "battery",
    "b": "tub",
    "method": "interlock",
-   "reason": "pack lies between body walls and a printed rib",
+   "reason": "pack lies between the body walls, a printed rib and the motor cradles",
    "mechanical_key": true
   },
   {
@@ -2309,10 +2315,18 @@
    "mechanical_key": true
   },
   {
-   "a": "ins_carrier_3",
-   "b": "carrier",
+   "a": "ins_fork_r0",
+   "b": "fork_r",
    "method": "press_fit",
-   "reason": "heat-set insert melted into the foot from below",
+   "reason": "heat-set insert melted into the heel from below",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_fork_r1",
+   "b": "fork_r",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into the heel from below",
    "interference_mm": 0.1,
    "mechanical_key": true
   },
@@ -2333,8 +2347,9 @@
   {
    "a": "fork_r",
    "b": "tub",
-   "method": "screw",
-   "reason": "heel in a fitted slot of the pod, two M2 screws from below"
+   "method": "interlock",
+   "reason": "heel seated in a fitted slot of the pod, two M2 screws from below into its inserts",
+   "mechanical_key": true
   },
   {
    "a": "drive_r",
@@ -2359,6 +2374,22 @@
    "mechanical_key": true
   },
   {
+   "a": "ins_fork_l0",
+   "b": "fork_l",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into the heel from below",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_fork_l1",
+   "b": "fork_l",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into the heel from below",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
    "a": "ins_rail_l",
    "b": "tub",
    "method": "press_fit",
@@ -2375,8 +2406,9 @@
   {
    "a": "fork_l",
    "b": "tub",
-   "method": "screw",
-   "reason": "heel in a fitted slot of the pod, two M2 screws from below"
+   "method": "interlock",
+   "reason": "heel seated in a fitted slot of the pod, two M2 screws from below into its inserts",
+   "mechanical_key": true
   },
   {
    "a": "drive_l",
@@ -2469,7 +2501,62 @@
    "note": "gearmotor with its wheel pushed on"
   }
  ],
- "teardown": [],
+ "teardown": [
+  {
+   "parts": [
+    "arm",
+    "weapon_motor_stator",
+    "weapon_motor_can",
+    "disc",
+    "hub",
+    "bearing",
+    "carrier",
+    "ins_arm_0",
+    "ins_arm_1",
+    "ins_arm_2",
+    "ins_arm_3",
+    "ins_carrier_0",
+    "ins_carrier_1",
+    "ins_carrier_2"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "both uprights with motor and disc lift out as one once the foot screws are out"
+  },
+  {
+   "parts": [
+    "drive_r",
+    "wheel_r"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "the wheel is pushed on the shaft; both lift out of the open cradle together"
+  },
+  {
+   "parts": [
+    "drive_l",
+    "wheel_l"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "the wheel is pushed on the shaft; both lift out of the open cradle together"
+  }
+ ],
  "claims": [
   {
    "id": "c_mass",
