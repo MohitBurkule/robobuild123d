@@ -71,10 +71,10 @@ def _held(edge, n1, n2, r, inside):
     best, run = [], []
     n = int(edge.length / STEP) + 4
     for i in range(n + 1):
-        p = edge.position_at(i / n)
-        run = run + [p] if inside(p + n1 * r - n2 * EPS) and inside(p + n2 * r - n1 * EPS) else []
+        p = edge.position_at(min(max(i / n, EPS / edge.length), 1 - EPS / edge.length))      # just inside either end
+        run = run + [i] if inside(p + n1 * r - n2 * EPS) and inside(p + n2 * r - n1 * EPS) else []
         best = max(best, run, key=len)
-    return (best[0], best[-1]) if len(best) > 2 else None
+    return (edge.position_at(best[0] / n), edge.position_at(best[-1] / n)) if len(best) > 2 else None
 
 
 def _filled(solid, k, r, clear):

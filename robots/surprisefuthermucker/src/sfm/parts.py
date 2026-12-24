@@ -51,6 +51,8 @@ def bought():
     out = [box((s * P.MOTOR_X, y), motor, -P.MOTOR_HALF_H) for s in (1, -1) for y in (P.WHEEL_YF, P.WHEEL_YR)]
     low = P.Z_FLOOR + P.FIT / 2
     out.append(box(P.SWITCH_AT, (*P.SWITCH_EARS, P.SWITCH_EAR_T), P.SWITCH_SEAT_Z))
+    (x0, y0), (x1, y1) = lid_plan()[:2]                    # the lid's front edge: its seat is narrower than the round there
+    out += both(prism([(x0, y0 - 2 * P.FIT), (x1, y1 - 2 * P.FIT), (x1, y1 - P.FIT), (x0, y0 - P.FIT)], P.LID_BOT + P.FIT / 2, P.Z_TOP)).solids()
     return [b.solid() for b in [*out, box(P.BAT_AT, turned(P.BAT_SIZE), low), box(P.RX_AT, turned(P.RX_SIZE), P.Z_FLOOR + P.RX_LIFT)]]
 
 
@@ -173,13 +175,19 @@ def pod_cavity():
     """Room inside the right pod: motors front and rear, the bay between them, the leads' way behind each motor."""
     x1, z1, half = P.MOTOR_FACE_X + P.MOTOR_END, P.Z_TOP + 1, P.MOTOR_HALF_W + P.MOTOR_SIDE
     zm = P.Z_FLOOR
-    front = P.WHEEL_YF + P.MOTOR_HALF_W + P.MOTOR_FRONT
+    front = P.FRONT_WALL_Y
     cav = span(MOTOR_BACK, x1, P.WHEEL_YF - half, front, zm, z1)
     cav += span(MOTOR_BACK, x1, P.WHEEL_YR - P.MOTOR_HALF_W - P.MOTOR_REAR, P.WHEEL_YR + half, zm, z1)
     cav += span(MOTOR_BACK - EPS, x1, REAR_BAY, FRONT_BAY, P.Z_FLOOR, z1)
-    inner = span(P.FOOT_X1, MOTOR_BACK, REAR_BAY, front, P.Z_FLOOR, z1)          # beside the spine, its inner wall
-    cav += bd.fillet([e for e in inner.edges() if e.center().Z < z1 - EPS and (e % 0.5).X ** 2 > 1 - EPS or e.center().X < P.FOOT_X1 + EPS], P.COVE)
-    cav += span(P.FOOT_X1, MOTOR_BACK, FRONT_BAY, front, P.ARM_FOOT_Z, z1)       # above the strip the arm is the wall: square end
+    # beside the spine; at the front it widens under the arm, so that the round of its corner has run out where the pod's own
+    # wall begins above the strip (that wall would end in a knife edge otherwise)
+    x0, xf, y = P.FOOT_X1, P.POD_X0 - P.COVE - P.FIT / 2, front - P.COVE - P.RUN
+    inner = prism([(x0, REAR_BAY), (MOTOR_BACK, REAR_BAY), (MOTOR_BACK, front), (xf, front), (xf, y),
+                   (x0, y - (x0 - xf) * math.tan(P.rad(90 - P.EASY_DEG)))], P.Z_FLOOR, P.ARM_FOOT_Z)
+    ends = lambda e: any(math.hypot(e.center().X - a, e.center().Y - b) < EPS for a, b in ((x0, REAR_BAY), (xf, front)))
+    inner = bd.fillet(upright(inner).filter_by(ends), P.COVE)
+    floor = inner.edges().filter_by(lambda e: e.center().Z < P.Z_FLOOR + EPS and e.center().X < MOTOR_BACK - EPS)
+    cav += bd.fillet(floor, P.COVE) + span(x0, MOTOR_BACK, REAR_BAY, front, P.ARM_FOOT_Z, z1)
     (xt, yt), zt = P.LEAD_TUNNEL
     xr, yr, zr = P.LEAD_RISE
     end = MOTOR_BACK + 2 * P.COVE

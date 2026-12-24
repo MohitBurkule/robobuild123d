@@ -41,6 +41,7 @@ MOTOR_END = 0.15           # room at either end of a motor
 MOTOR_REAR = 0.45          # behind the rear motors, where the pod wall is close
 MOTOR_FRONT = 0.55         # and ahead of the front one, where the rim is thin
 MOTOR_SIDE = 0.66         # room beside a gearbox: its square corner clears the 1 mm round
+EASY_DEG = 30             # a wall may bend this much without counting as a notch
 LID_BEVEL = 0.55           # lower edge of the lids, clears the round in its seat
 LID_POCKET_RAMP = 1.5     # the thinned area slopes out over this length
 SLIP = 0.15               # drawn gap round a part that sits in a pocket
@@ -126,7 +127,7 @@ LID_POCKET_X, LID_POCKET_Y = (12.5, 34.0), (-19.4, 20.2)
 LID_POCKET = 0.95         # the lid is thinned from below over the bay
 EAR_X = 9.9               # the lid's inner rear ear reaches over the spine for its screw
 EAR_Y1 = -13.6
-LID_SCREWS = ((12.6, -21.0), (36.1, -15.3), (36.1, 16.2))     # 0.9 mm inboard of the photo's outer pair for edge distance
+LID_SCREWS = ((12.6, -21.7), (36.1, -15.3), (36.1, 16.2))     # 0.9 mm inboard of the photo's outer pair for edge distance
 BORE_MIN = 4.8
 BORE_PAST = 0.9          # insert bores run on past the screw tip
 EAR_TRIM = 1.4            # the seat of the ear runs out square to the rear edge
@@ -152,7 +153,7 @@ SWITCH_SEAT_Z = LID_BOT - 0.05 - SWITCH_EAR_T       # the ears lie on two posts 
 SWITCH_HOLE = 7.5
 SWITCH_BODY = (10.6, 5.8)
 SWITCH_SLIP = 0.15
-SWITCH_RAMP = 0.9         # the ear slots slope out to the lid's seat over this length
+SWITCH_RAMP = 0.7         # the ear slots slope out to the lid's seat over this length
 SWITCH_EARS = (20.0, 5.8)
 SWITCH_WINDOW = (18.6, 28.8, -17.7, -12.9)     # the hole in the right lid
 POST_X = 2.5              # switch posts: half width round the insert
@@ -172,3 +173,4 @@ FAR = 80.0
 
 def rad(d):
     return math.radians(d)
+FRONT_WALL_Y = WHEEL_YF + MOTOR_HALF_W + MOTOR_FRONT      # back of the pods' front walls
