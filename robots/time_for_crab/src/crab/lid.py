@@ -46,8 +46,8 @@ def lid():
 
 def motor_ribs():
     """Ribs down to the top of the right drive motor."""
-    half = P.MOTOR_W / 2 - 1
-    return [box(x, x + P.RIB, P.WHEEL_Y - half, P.WHEEL_Y + half, P.AXLE_Z + P.MOTOR_H / 2 + P.TOUCH, P.LID_TOP - P.LID_T / 2) for x in P.MOTOR_RIBS]
+    half = P.MOT.width / 2 - 1
+    return [box(x, x + P.RIB, P.WHEEL_Y - half, P.WHEEL_Y + half, P.AXLE_Z + P.MOT.height / 2 + P.TOUCH, P.LID_TOP - P.LID_T / 2) for x in P.MOTOR_RIBS]
 
 
 def hatch():

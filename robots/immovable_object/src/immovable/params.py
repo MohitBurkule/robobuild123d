@@ -2,7 +2,15 @@
 
 `photo` = solved from the three AWS photos (one perspective camera per photo, one shared robot; see tools/photo_cal.py).
 Everything else is an engineering choice or derived from the masters.
+Swap a part by its catalogue id, move the body by BODY_*: the tub, the lid and the spec follow (robot/cad/chassis).
 """
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# ---- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+ESC_ID = "bbb_malenki_nano"
+SWITCH = "switch_bbb_ant_rvrn2"
 
 GAP = 0.25  # printed pocket clearance per side
 SLIP = 0.1  # sliding fit per side
@@ -11,10 +19,24 @@ FLOOR_T = 1.4
 EPS = 1.0  # cutter overshoot
 LAP = 0.01  # the hole tool overlaps its steps by this much
 
+# ---- body (photo): black box, thin lid on top
+BODY_HX = 33.0
+LID_HX = BODY_HX - 1.0
+BODY_Y0 = -38.8
+BODY_Y1 = 30.0
+BODY_Z0 = 3.5
+LID_TOP = 24.7
+LID_T = 1.6
+BODY_Z1 = LID_TOP - LID_T
+FLOOR_Z = BODY_Z0 + FLOOR_T
+LID_Y1 = BODY_Y1 - GAP
+CORNER_R = 1.0
+SOFT_R = 1.0  # inside corner radius of the tub walls
+
 # ---- wheels (photo): rear pair larger than the front pair, every wheel on its own motor
 REAR_R, FRONT_R = 17.5, 13.0
 REAR_Y, FRONT_Y = -22.7, 15.0
-WHEEL_OUT = 42.3  # outer face |x|; wheel outlines in all three photos put it 2 to 3 mm inside the first solve
+WHEEL_OUT = BODY_HX + 9.3  # outer face |x|; wheel outlines in all three photos put it 2 to 3 mm inside the first solve
 WHEEL_W = 6.5
 WHEEL_IN = WHEEL_OUT - WHEEL_W
 ARMS = 6  # black star arms in the red tyre
@@ -23,49 +45,34 @@ ARM_END_W = 0.36  # arm end width / wheel radius
 ARM_ROOT_W = 0.1
 HUB_FRAC = 0.37  # solid centre / wheel radius; keeps the red between the arms over 1.2 mm thick
 BOSS_R = 3.3  # hub boss reaching inboard along the motor shaft
-SHAFT_D, SHAFT_FLAT = 3.0, 1.0  # N10 D-shaft: dia, flat distance from the axis
 BORE_ALLOW = 0.05  # radial: an FDM bore closes up 0.1-0.3 mm, so this prints as a press fit
 PRESS = 0.1  # declared squeeze after that shrink
 
-# ---- body (photo): black box, thin lid on top
-BODY_HX = 33.0
-LID_HX = 32.0
-BODY_Y0, BODY_Y1 = -38.8, 30.0
-BODY_Z0 = 3.5
-LID_TOP = 24.7
-LID_T = 1.6
-BODY_Z1 = LID_TOP - LID_T
-FLOOR_Z = BODY_Z0 + FLOOR_T
-LID_Y1 = BODY_Y1 - GAP
-CORNER_R = 1.0
+# ---- gearmotors, one per wheel, standing against the inside of the side wall
+MOT = Gearmotor.of(MOTOR)
+IN_X = BODY_HX - WALL  # inner face of the side wall
+MOT_X = MotorSeat.x_at_wall(MOT, BODY_HX, WALL, SLIP)
 
-# ---- battery (catalogue lipo_2s_180) and receiver/ESC (bbb_malenki_nano)
-BAT = (28.0, 18.0, 10.0)
-ESC = (32.0, 19.0, 2.5)
-ESC_Y = FRONT_Y - 0.9  # clear of the plough screw boss, so it lifts straight out
-ESC_CORNER = 1.6  # the board's corners are cut back this much
-ESC_Z = FRONT_R - 5.0 - ESC[2] - 0.2  # carried on two low bars so the front motors trap it from above
-ESC_BAR_X = 9.0
+# ---- receiver/ESC between the front saddles, battery right behind it
+BAT = Pack.of(BATTERY).size
+ESC = Pack.of(ESC_ID).size
 RAIL_T, RAIL_H = 1.2, 5.0
+ESC_Y = FRONT_Y - 0.9  # clear of the plough screw boss, so it lifts straight out
+ESC_Z = FRONT_R - MOT.height / 2 - ESC[2] - 0.2  # carried on two low bars so the front motors trap it from above
+ESC_BAR_X, ESC_BAR_T = 9.0, 2.0
+ESC_SLIP = SLIP / 2
 BAT_Y = ESC_Y - ESC[1] / 2 - BAT[1] / 2 - 2 * RAIL_T - 3 * SLIP  # right behind the receiver's end stops
 
-# ---- N10 gearmotor (catalogue bbb_n10_1000rpm, shaft along +x, origin on the shaft axis)
-MOT_FACE, MOT_TAIL, MOT_SHAFT = 11.25, -11.25, 20.25
-MOT_W, MOT_H = 12.0, 10.0
-MOT_COLLAR_R = 2.0
-IN_X = BODY_HX - WALL  # inner face of the side wall
-MOT_X = IN_X - MOT_FACE - SLIP
-TAIL_X = MOT_X + MOT_TAIL
+# ---- saddles and lid clamps
 RIB_T = 2.0
-CRADLE_X = (ESC[0] / 2 + SLIP * 2, IN_X - 3.0)  # inboard face of the two saddles
-CRADLE_T = (RIB_T, 3.0)
-CRADLE_HY = MOT_W / 2 + GAP + 1.3
-SLOT_HW = MOT_COLLAR_R + GAP  # U-slot in the wall so the motor drops in with its shaft
+CRADLE_X0 = ESC[0] / 2 + SLIP * 2  # inboard face of the inner saddle: it also ends the receiver's bay
+CRADLE_RIBS = ((CRADLE_X0, CRADLE_X0 + RIB_T), (IN_X - 3.0, IN_X))
+CRADLE_CHEEK = 1.3
 STOP_T, STOP_HY = 1.7, 1.2  # lid finger behind the motor tail (between the terminals)
 
 # ---- lid screws (photo: one small black screw near each corner)
 LID_INSET = 4.6
-COL = 6.0  # screw column square
+COL_R = 3.0  # half a screw column
 LID_SCREWS = [(sx * (BODY_HX - LID_INSET), y) for sx in (-1, 1) for y in (BODY_Y0 + LID_INSET, BODY_Y1 - LID_INSET)]
 
 # ---- switch (photo): slide switch on a raised pad on the lid just behind the plough, steel ear plate, two screws
@@ -132,7 +139,5 @@ TONGUE_X = FORK_PITCH
 TONGUE_HX, TONGUE_L, TONGUE_T = 4.0, 8.0, 3.2
 TONGUE_Y = PL_Y0 + 4.2
 TONGUE_CBORE = 1.3
-SOFT_R = 1.0  # inside corner radius of the tub walls
 
 COL_BLACK, COL_LID, COL_RED, COL_TYRE, COL_STEEL = "#1c1e20", "#26292b", "#d8322f", "#c8452f", "#b9bec2"
-MOTOR, BATTERY, ESC_ID, SWITCH = "bbb_n10_1000rpm", "lipo_2s_180", "bbb_malenki_nano", "switch_bbb_ant_rvrn2"

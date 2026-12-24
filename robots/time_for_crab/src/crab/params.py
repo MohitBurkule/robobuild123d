@@ -3,8 +3,17 @@
 Outline numbers come from one camera solve over the three AWS photos (tools/photo_solve.py, 30 landmarks, 0.5 mm error):
 lid corners, screws, hatch, tube, claw edges. The scale comes from the 5.7 mm M3 button heads and the 4 inch box
 the robot had to fit at AWS 67. Everything else is a clearance, a wall or a bought part's size.
+Swap a part by its catalogue id, move the tub's rear by REAR_Y: the tub and the spec follow (robot/cad/chassis).
 """
 import math
+
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# --- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+CLAW_MOTOR = "bbb_n10_600rpm"
+BATTERY = "lipo_2s_180"
+RX = "bbb_malenki_nano"
 
 # --- printing and fits
 WALL = 1.4
@@ -18,7 +27,8 @@ SHAFT_FIT = 0.1        # radial play of a shaft in a printed bore
 
 # --- body outline, from the photos
 HALF_W = 41.0
-REAR_Y, FRONT_Y = -26.5, 18.7
+REAR_Y = -26.5
+FRONT_Y = 18.7
 FRONT_R, REAR_R = 8.5, 1.5
 BELLY_Z = 6.0
 SEAM_Z = 22.4          # lid rim on the tub walls
@@ -27,20 +37,19 @@ LID_T = 2.6
 NOTCH_HALF, NOTCH_Z = 28.5, 24.7     # the lid front is cut higher over the gearbox
 
 # --- drive: two N10 gearmotors lying along x
-MOTOR_W, MOTOR_H = 12.0, 10.0
-MOTOR_FACE, MOTOR_CAN, MOTOR_TIP = 11.25, 11.25, 20.25   # catalogue frame, along its shaft
+MOT = Gearmotor.of(MOTOR)
 SHAFT_R, SHAFT_FLAT = 1.5, 1.0
 WHEEL_R = AXLE_Z = 16.0
 WHEEL_Y = -18.9                      # photos: -20.7 +- 2; the gearbox has to clear the rear wall
 WHEEL_X0, WHEEL_W = 44.3, 5.7
 TYRE_T = 2.2
-MOTOR_X = HALF_W - WALL - MOTOR_FACE - SNUG / 2
-SHAFT_HOLE_R = 2.3
+MOTOR_X = MotorSeat.x_at_wall(MOT, HALF_W, WALL, SNUG / 2)
+SHAFT_ROOM = 0.3                     # round the bushing where the shaft leaves the side wall
 BUSH_R, MOTOR_SCREW = 2.0, 4.5       # bushing on the gearbox face, its two M1.6 threads
 TOUCH = 0.1                          # ribs that hold a motor
-CRADLE_X = (-4.0, 7.0)               # floor ribs under a motor, from its centre
-FRONT_RIB = (-5.0, 8.5)              # rib along its front
-MOTOR_TABS = 4.0                     # free width between its solder tabs
+CHEEK = 1.2                          # sides of the ribs that hold a motor, the pack and the board
+CRADLE_T = 1.6
+CRADLE_RIBS = tuple((MOTOR_X + x, MOTOR_X + x + CRADLE_T) for x in (-4.0, 6.4))      # floor ribs under a motor
 MOTOR_RIBS = (29.6, 35.8)            # x of the lid ribs on top of the motor
 
 # --- jaw: each arm turns on a steel M3 screw in a printed post at the lid's front corner
@@ -89,7 +98,9 @@ COVER_X1, COVER_X0 = -2.2, -6.4
 DRUM_R = 9.5
 GEAR_CLEAR = 0.35
 MOTOR_FACE_X = 3.2
-CLAW_MOTOR_X = MOTOR_FACE_X + MOTOR_FACE
+CLAW = Gearmotor.of(CLAW_MOTOR)
+MOTOR_W, MOTOR_H = CLAW.width, CLAW.height
+CLAW_MOTOR_X = MOTOR_FACE_X + CLAW.face
 MOTOR_BLOCK_X1 = 13.4
 BOX_SKIN = 1.0
 BOX_HALF = PINION_R + GEAR_CLEAR + BOX_SKIN
@@ -115,14 +126,18 @@ REAR_POST_R = 3.5
 REAR_HOLE_CLEAR = 1.1                # the hole in the lid is wider than the screw head
 
 # --- electronics
-BAT = (28.0, 18.0, 10.0)
-BOARD = (32.0, 19.0, 2.5)
+BAT = Pack.of(BATTERY).size
+BAT_YAW, BOARD_YAW = 180, 90
+BOARD = Pack.of(RX, BOARD_YAW).size
 BOARD_Y, BOARD_Z0 = -6.4, FLOOR_TOP + 0.6
-BOARD_RIBS = (-9.0, 8.5)             # y of the two ribs under the board, from its centre
-BOARD_GUIDE_Y, GUIDE_HALF, GUIDE_UP = 10.0, 2.0, 2.0
+BOARD_RIB_X = 5.0                    # two ribs along the board, this far from its middle
+GUIDE_HALF, GUIDE_UP = 2.0, 2.0      # guides beside the board
 FOAM_T = 1.0
-BAT_Y, BAT_Z0 = -6.0, BOARD_Z0 + BOARD[2] + FOAM_T
+BAT_Z0 = BOARD_Z0 + BOARD[2] + FOAM_T
+_BESIDE_MOTORS = WHEEL_Y + (MOT.width + BAT[1]) / 2 + 2 * SNUG       # a pack that reaches between the motors lies ahead of them
+BAT_Y = max(-6.0, _BESIDE_MOTORS) if BAT[0] / 2 > MOTOR_X + MOT.back else -6.0
 BAT_STOP_UP = 4.0                    # height of the corner stops on the battery
+BAT_RIB_X = BOARD[0] / 2 + 2 * SNUG + 1.0                # ribs under the pack, beside the board
 CLAW_WIRE = (24.0, 1.8)              # x and radius of the hole for the claw motor lead
 SWITCH_Z = 14.0
 SWITCH_FACE = 2.25                   # flange face above the catalogue origin
@@ -131,10 +146,10 @@ SWITCH_SLOT, SWITCH_SLOT_H = (-3.2, 3.6), 3.6             # the lever and its 3 
 SWITCH_Y = REAR_Y + WALL + SWITCH_FACE
 
 # --- battery hatch in the lid
-HATCH = (-27.0, 27.0, -18.2, 4.8)
+HATCH = (-27.0, 27.0, -18.2, BAT_Y + BAT[1] / 2 + 1.8)
 HATCH_T, HATCH_R, LEDGE = 1.6, 3.0, 1.3
-HATCH_SCREW_Y, HATCH_EAR_R, HATCH_BOSS_R = 9.0, 3.2, 2.4
-PRESS_X, PRESS_Y = 7.0, (-13.0, 1.5)     # ribs under the hatch that hold the battery down
+HATCH_SCREW_Y, HATCH_EAR_R, HATCH_BOSS_R = HATCH[3] + 4.2, 3.2, 2.4
+PRESS_X, PRESS_Y = 7.0, (BAT_Y - 7.0, BAT_Y + 7.5)     # ribs under the hatch that hold the battery down
 
 # --- crab eyes: rings clipped on the tubes, each with a stalk
 EYE_R, EYE_T, EYE_W = 4.0, 3.0, 5.0
