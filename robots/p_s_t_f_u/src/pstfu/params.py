@@ -74,8 +74,23 @@ PLATE_SCREW = "M2x8"
 
 # ---- white deck sheet: openings where the photo shows the inside, here the black cover [photo]
 TAB_X = 45.0
-OPEN_LEFT = ((-9.0, -47.5), (-9.0, -38.0), (-13.0, -20.0), (-19.0, -24.0), (-16.0, -38.0), (-20.0, -47.5))
-OPEN_RIGHT = ((9.0, -46.5), (11.0, -38.5), (17.0, -42.0), (18.5, -46.5))
+OPEN_LEFT = ((-4.5, -42.0), (-4.5, -36.5), (-9.0, -35.0), (-10.5, -24.0), (-13.5, -14.0), (-17.8, -11.0), (-18.5, -42.0))
+OPEN_RIGHT = ((9.5, -41.5), (9.5, -35.5), (13.5, -35.5), (13.5, -41.5))
+
+# ---- white tape over the seams, each piece cut along the edge of
+# the next one above it. Outlines read off the photo, laid flat on the deck by its seven screws [photo]
+TAPE_T = 0.1               # white vinyl tape
+TAPE_R = 0.6               # corners of the cut pieces
+HEAD_ROOM = 0.5            # and this far from the head of a screw
+TONGUE = ((10.0, -36.0), (-4.0, -36.0), (-4.0, -42.5), (4.8, -47.5))       # two corners, side, tip of the round tongue round the rear screw
+TAPES = {                  # from the lowest to the uppermost
+    "rear": ((25.0, -56.0), (25.0, -42.0), (-25.0, -42.0), (-25.0, -56.0)),
+    "centre": ((13.5, -35.0), (16.0, -26.5), (20.8, -20.5), (20.8, -17.0), (-11.6, -17.0), (-10.0, -24.0), (-8.6, -35.0)),
+    "ridge": ((21.0, -20.0), (21.6, -13.5), (26.0, -10.5), (26.0, -7.0), (-14.5, -7.0), (-14.5, -12.0), (-12.8, -13.6), (-11.0, -19.0)),
+    "front": ((25.0, -9.5), (31.0, -7.0), (31.0, -1.0), (-31.0, -1.0), (-31.0, -5.5), (-17.6, -10.0)),
+}
+TAPE_UNDER = {"rear": ("tongue",), "centre": ("ridge",), "ridge": ("front",)}      # piece: those that lie over it
+TAPE_COLOR = {"rear": "#e4e5da", "tongue": "#efeee4", "centre": "#f1eddf", "ridge": "#e9e6da", "front": "#f0ebdc"}
 
 PRINT = "abs"
 YELLOW, WHITE, METAL, BLACK, HUB, COVER = "#e3b81f", "#ecebe2", "#b9b6bb", "#232628", "#15171a", "#1b1d20"
