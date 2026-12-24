@@ -110,18 +110,18 @@ class FightSim(Sim):
                 b.add_freejoint(name=pre + g.name + "_free")
             elif g.kind == "weapon" and not self.fixed_motors:
                 wp = wobble_params(prof)
-                car = chassis.add_body(name=pre + "carrier", pos=list(g.pivot))
+                car = chassis.add_body(name=pre + g.name + "_carrier", pos=list(g.pivot))
                 car.explicitinertial = True
                 car.mass, car.ipos, car.fullinertia = 1e-4, [0, 0, 0], [1e-10, 1e-10, 1e-10, 0, 0, 0]
                 a_, u_, v_ = _basis(g.axis)
                 for nm, ax in (("ru", u_), ("rv", v_)):
-                    car.add_joint(name=f"{pre}{nm}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=list(ax),
+                    car.add_joint(name=f"{pre}{g.name}_{nm}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=list(ax),
                                   stiffness=wp["mount_k_Npm"], damping=5.0, armature=1e-3)
                 for nm, ax in (("tu", u_), ("tv", v_)):
-                    car.add_joint(name=f"{pre}{nm}", type=mujoco.mjtJoint.mjJNT_HINGE, axis=list(ax),
+                    car.add_joint(name=f"{pre}{g.name}_{nm}", type=mujoco.mjtJoint.mjJNT_HINGE, axis=list(ax),
                                   stiffness=wp["tilt_k_Nm"], damping=0.01, armature=2e-6)
                 b = car.add_body(name=pre + g.name, pos=list(-np.asarray(g.pivot)))
-                names.append(pre + "carrier")
+                names.append(pre + g.name + "_carrier")
             else:
                 b = chassis.add_body(name=pre + g.name)
             names.append(pre + g.name)
