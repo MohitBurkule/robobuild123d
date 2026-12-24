@@ -341,6 +341,18 @@ def hex_recess(key, depth, z0, toward=1.0):
     return at(hex_prism(key, depth + e), 0.0, 0.0, z0 + toward * (depth - e) / 2)
 
 
+def slot_recess(width, depth, across, z0):
+    """Straight screwdriver slot: `width` wide, right across a head of diameter `across`, `depth` deep from z=z0 towards +z."""
+    e = 0.05
+    return at(box(across + 1.0, width, depth + e), 0.0, 0.0, z0 + (depth - e) / 2)
+
+
+def is_slot_recess(c) -> bool:
+    """True if `c` is a placed box cut that is much longer than wide, i.e. a screwdriver slot."""
+    b = (c.get("shape") or {}) if isinstance(c, dict) and c.get("type") == "place" else {}
+    return b.get("type") == "box" and b["size"][0] > 3 * b["size"][1]
+
+
 def is_hex_recess(c) -> bool:
     """True if `c` is (contains) a hexagonal prism cut, i.e. a hex drive or nut-shaped cut."""
     if not isinstance(c, dict):
@@ -352,10 +364,10 @@ def is_hex_recess(c) -> bool:
 
 def has_drive_recess(shape) -> bool:
     """A fastener shape carries a drive if, somewhere in its tree, a subtract cuts a hexagonal (or other polygonal)
-    socket out of it."""
+    socket or a straight slot out of it."""
     if not isinstance(shape, dict):
         return False
-    if shape.get("type") == "subtract" and any(is_hex_recess(c) for c in shape.get("cut") or []):
+    if shape.get("type") == "subtract" and any(is_hex_recess(c) or is_slot_recess(c) for c in shape.get("cut") or []):
         return True
     kids = list(shape.get("items") or []) + [shape.get(k) for k in ("base", "shape") if isinstance(shape.get(k), dict)]
     return any(has_drive_recess(k) for k in kids)

@@ -54,6 +54,16 @@ def test_other_build_photo_passes_on_its_own_spec(robot):
     assert not _fails(robot, GOOD, "spec_tall.json")                   # and seen from the other build
 
 
+def test_a_variant_of_the_robot_shows_the_photos_of_spec_json():
+    from types import SimpleNamespace
+
+    from robot.checks import photobuild
+
+    rj = {"build": GOOD}
+    owns = lambda file, photo: photobuild.is_own(SimpleNamespace(path=file), rj, photo)  # noqa: E731
+    assert owns("spec.variant.json", "plain.png") and not owns("spec.variant.json", "mast.png")
+
+
 def test_build_needs_a_reason_and_a_spec(robot):
     assert [f.id for f in _fails(robot, {"mast.png": "spec_tall.json"})] == ["likeness.build"]
     assert [f.id for f in _fails(robot, {"mast.png": {"spec": "gone.json", "why": "x"}})] == ["likeness.build"]

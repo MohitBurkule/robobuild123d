@@ -237,6 +237,11 @@ def fastener_shape(d, length, head=None):
     if head == "button":
         dk, k = button_dims(d)
         style = "button"
+    if head == "cheese":   # flat cylinder with a straight slot across it
+        dk, k = fastener_catalog.head(d, "cheese")
+        n, t = fastener_catalog.drive_key(d, "cheese")
+        hd = catalog.at(catalog.cyl(dk / 2, k), 0, 0, -k / 2)
+        return catalog.minus(catalog.union([hd, shank]), [catalog.slot_recess(n, t, dk, -k)])
     key, t = fastener_catalog.drive_key(d, style)
     hd = catalog.at(catalog.cyl(dk / 2, k), 0, 0, -k / 2)
     if head == "button":  # domed top: 0.35 k rim radius fillet look via a revolve, envelope unchanged
@@ -342,7 +347,7 @@ class World:
             dl = catalog.parse_designation(f.designation)
             if not dl:
                 continue
-            g = geom.geom_for(fastener_shape(*dl, head=f.head if f.head in ("countersunk", "button") else None), None, tess)
+            g = geom.geom_for(fastener_shape(*dl, head=f.head if f.head in fastener_catalog.SHAPED else None), None, tess)
             M = xform.make(xform.align_z_to(f.dir), f.at)
             bodies.append(Body(f.id, "other", g, M, [0xcc, 0xcc, 0xd0], None, True))
         return World(bodies, joints)

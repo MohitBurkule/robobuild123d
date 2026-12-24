@@ -1,7 +1,7 @@
 """Every made part of Stagnant as a build123d solid in robot coordinates (the wheel in its own axle frame)."""
 import build123d as bd
 
-from robot.cad.clamshell import CLEAR_D, ROUND, Clamshell, d_wheel, insert_bore, screw_line
+from robot.cad.clamshell import CLEAR_D, CLEAR_D3, ROUND, Clamshell, d_wheel, insert_bore, screw_line
 from robot.cad.parts_lib import both, extrude_z, front_profile, rect, rod_along, span
 
 from .params import *  # noqa: F401,F403
@@ -16,7 +16,8 @@ def shell():
     bay = bay.faces()[0]
     return Clamshell(outer=rect(-SIDE_X, SIDE_X, REAR_Y, FRONT_Y), bay=bd.Sketch() + bd.fillet(bay.vertices(), BAY_R), z0=Z0, z1=Z1,
                      motors=MOTORS, battery=BATTERY, esc=ESC, switch=SWITCH, lid_screws=LID_SCREWS, front_screws=FRONT_SCREWS,
-                     front_y=FRONT_Y)
+                     front_y=FRONT_Y,
+                     front_tapped=True, front_depth=FRONT_SCREW_DEPTH)
 
 
 def _horn_slot():
@@ -54,7 +55,7 @@ def front_plate():
                                 GUARD_Y - 1, y + 1))
     plate -= both(span(HORN_X - NOTCH_W / 2, HORN_X + NOTCH_W / 2, FRONT_Y - 1, y + 1, SLOT_Z, PLATE_TOP + 1))
     for x, z in FRONT_SCREWS:
-        plate -= rod_along((x, FRONT_Y - 1, z), (0, 1, 0), CLEAR_D / 2, PLATE_T + 2)
+        plate -= rod_along((x, FRONT_Y - 1, z), (0, 1, 0), CLEAR_D3 / 2, PLATE_T + 2)
     return plate - both(rod_along((ARM_X - 1, ARM_Y, ARM_Z), (1, 0, 0), CLEAR_D / 2, PLATE_T + 2))
 
 

@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/stagnant/spec.json",
- "rendered_at": 1798101349.068068,
+ "rendered_at": 1798103930.883918,
  "bodies": [
   "tub",
   "lid",
@@ -12,8 +12,6 @@
   "ins_lid0",
   "ins_lid1",
   "ins_lid2",
-  "ins_front0",
-  "ins_front1",
   "motor_fr",
   "wheel_fr",
   "motor_fl",

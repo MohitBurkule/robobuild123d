@@ -16,6 +16,7 @@ from .shell import OPEN, Lid, Shell
 TOUCH = 0.01            # mm of overlap that is only rounding
 MIN_SKIN = 0.9          # mm of wall that stays outside every part: the verifier's least printed wall
 CORNER = 0.1            # mm2 of a part's square corner may lie in a rounded wall corner: bought parts have blunt corners
+CRUMB = 1.0             # mm3 of a part's square corner may lie in a rounded corner of a robot's own room
 MIN_RIB = 1.0           # mm: what another part leaves of a rib or a cheek stands if it is this thick
 
 
@@ -54,7 +55,9 @@ class Chassis:
         out = {}
         for m in self.motors:
             out |= {f"{m.name} right": m.room, f"{m.name} left": _mirrored(m.room)}
-        return out | {b.name: b.body for b in self.bays} | dict(self.loose)
+        for b in self.bays:
+            out |= b.boxes()
+        return out | dict(self.loose)
 
     def problems(self) -> list[str]:
         boxes, shell = self.boxes(), self.shell
@@ -104,7 +107,7 @@ class Chassis:
 
     def fitted(self) -> list[Box3]:
         """Every rib, cheek, rail and stop on the floor, each less the room of the parts that it does not hold."""
-        rooms = {b.name: [b.body.grown(b.gap)] for b in self.bays} | {n: [b] for n, b in self.loose}
+        rooms = {b.name: [box.grown(b.gap) for box in b.boxes().values()] for b in self.bays} | {n: [b] for n, b in self.loose}
         rooms |= {m.name: [m.room.grown(m.gap), _mirrored(m.room.grown(m.gap))] for m in self.motors}
         blocks = [(b.name, b.blocks(self.shell.floor)) for b in self.bays]
         for m in self.motors:
@@ -116,16 +119,29 @@ class Chassis:
             out += give_way(own, others, MIN_RIB)
         return out
 
-    def tub(self, adds=(), cuts=(), block=None):
+    def _outside_of(self, room) -> list[str]:
+        """The parts that stand out of a robot's own room, a solid that bounds the hollow of the tub."""
+        out = []
+        for name, b in self.boxes().items():
+            over = b.solid() - room
+            if over is not None and over.volume > CRUMB:
+                out.append(f"{name} passes the slope of the tub by {over.volume:.0f} mm3")
+        return out
+
+    def tub(self, adds=(), cuts=(), block=None, room=None):
         """The tub. `adds` and `cuts` are the robot's own solids: adds go on before the bought parts' ways out are cut.
-        `block` replaces the plain outside, for one with feet or a nose that the rooms are to be cut from as well."""
+        `block` replaces the plain outside, for one with feet or a nose that the rooms are to be cut from as well;
+        `room` bounds the rooms, for a nose or a deck that slopes."""
         self.check()
+        if room is not None and (problems := self._outside_of(room)):
+            raise ChassisUnfit(problems)
         shell, top = self.shell, self._open
-        body = (block or shell.block()) - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
+        hollows = shell.hollows(top) if room is None else [h & room for h in shell.hollows(top)]
+        body = (block or shell.block()) - hollows + [shell.within(b.solid()) if block is None else b.solid() & block for b in self.fitted()] + list(adds)
         if self.lid_plate.bottom < shell.top:
             body = body - self.lid_plate.recess(shell.top)
         core, room = (extrude_z(shell.plan.sketch(d), shell.bottom, top + OPEN) for d in (MIN_SKIN, shell.wall))
-        out = [swept_up(b, top) & core for b in (*(bay.body for bay in self.bays), *dict(self.loose).values())]
+        out = [way & core for way in (*(w for bay in self.bays for w in bay.ways(top)), *(swept_up(b, top) for _, b in self.loose))]
         for m in self.motors:
             for half in m.cuts(self._outside(m), top):
                 out += pair(half & room if self._only_nicks(half) else half)

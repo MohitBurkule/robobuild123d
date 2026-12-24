@@ -24,3 +24,7 @@ with screw seats, stud and nut; black arm with red strip, hooks, pivot bolt and 
 
 **Rules of thumb that came out of it:** a square-cornered part in a pocket with 1.1 mm inside radii needs 0.33 mm per side and
 0.95 mm under it, so battery, ESC and motors stand on low pads. `soften()` rounds all inside corners in one call.
+
+**Tub.** `CHASSIS` in `src/elevron_red/parts.py` is a `robot.cad.chassis.Chassis`: motors, battery, ESC and servo are catalogue ids at
+the top of `params.py`, and their seats follow. Tried: `CH_REAR=-34.5 MOTOR=n10_2200rpm_6v`, full verify, 0 blockers. A tub longer in
+front (`CH_FRONT=37.4`) blocks on `contain.line_of_sight` for the ESC.

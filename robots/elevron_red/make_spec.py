@@ -1,7 +1,5 @@
 """Write spec.json (AWS74 build, long forks) and spec_aws72.json (AWS72 build, short pods and a longer steel-edged blade)
 from the masters in src/elevron_red/params.py. Never hand-edit the coordinates in the JSON."""
-import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -9,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src" / "elevron_red"))
 import params as P  # noqa: E402
 sys.path.append(str(HERE.parents[1]))
-from robot.specgen import buyer, connector  # noqa: E402
+from robot.specgen import buyer, connector, write_spec  # noqa: E402
 
 MODEL = "src/elevron_red/parts.py"
 RED, BLACK, GREY, WHITE, STEEL = "#e8322f", "#202226", "#3a3b3e", "#f2f2f2", "#6b5444"
@@ -66,7 +64,7 @@ def build(front):
             o = "+x" if sx > 0 else "-x"
             parts += [made(w, "wheel", "tyre", BLACK, material="tpu", orient=o, args={"sx": sx, "sy": sy}, tyre_of=h),
                       made(h, "other", "hub", GREY, orient=o, args={"sx": sx, "sy": sy}),
-                      bought(m, "motor", P.MOTOR, (sx * P.motor_x(), sy * P.AXLE_Y, 0), [0, 0, 0 if sx > 0 else 180], "press_fit",
+                      bought(m, "motor", P.MOTOR, (sx * P.motor_x(), sy * P.AXLE_Y, 0), P.MOT.spec_rot(sx), "press_fit",
                              "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it")]
             conns += [link(m, "chassis", "press_fit", "N10 gearbox in its open-top cradle; the screwed lid's pad clamps it down", interference_mm=0.1),
                       link(h, m, "press_fit", "hub bore pressed on the 3 mm D-shaft", interference_mm=0.1),
@@ -74,10 +72,10 @@ def build(front):
             wires.append({"id": f"w_{m}", "from": f"el_rx_esc.{'m1' if sy > 0 else 'm2'}", "to": f"{m}.terminals", "kind": "motor", "awg": 28, "slack_mm": 8})
     sx, sy, sz = P.servo_center()
     parts += [
-        bought("servo", "servo", P.SERVO, (sx, sy, sz), [90, 0, 90], "pocket",
+        bought("servo", "servo", P.SERVO, (sx, sy, sz), P.LIFT_SERVO.rot, "pocket",
                "body and ear plate drop between posts in the tub, 0.33 mm per side; the screwed lid closes it"),
-        bought("el_battery", "battery", P.BATTERY, P.bat_center(), [0, 0, 90], "pocket", "ribs round the pack, 0.33 mm per side; two lid posts hold it down"),
-        bought("el_rx_esc", "esc", P.ESC, P.esc_center(), [0, 0, 90], "pocket", "corner stops, 0.33 mm per side; two lid posts hold it down"),
+        bought("el_battery", "battery", P.BATTERY, P.bat_center(), P.PACK.spec_rot, "pocket", "ribs round the pack, 0.33 mm per side; two lid posts hold it down"),
+        bought("el_rx_esc", "esc", P.ESC, P.esc_center(), P.BOARD.spec_rot, "pocket", "corner stops, 0.33 mm per side; two lid posts hold it down"),
         bought("el_switch", "switch", P.SWITCH, P.sw_center(), [0, 0, 90], "pocket",
                "hangs in two hooks under the lid, 0.33 mm play; it slides in from the outside and the tub wall stops it there; the lever stands in the lid slot",
                tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[0, -1, 0]),
@@ -120,7 +118,7 @@ def build(front):
         parts.append(made("blade", "other", "blade", STEEL, material="steel", process="laser", orient=None, parent="arm"))
         conns.append(link("blade", "arm_rail", "interlock", "laid into the paused print: plastic above, below and through its two holes"))
     wires += [
-        {"id": "w_bat_sw", "from": "el_battery.xt30", "to": "el_switch.in", "kind": "power", "awg": 24, "slack_mm": 8},
+        {"id": "w_bat_sw", "from": f"el_battery.{P.PACK.port}", "to": "el_switch.in", "kind": "power", "awg": 24, "slack_mm": 8},
         {"id": "w_sw_esc", "from": "el_switch.out", "to": "el_rx_esc.bat", "kind": "power", "awg": 24, "slack_mm": 8},
         {"id": "w_servo", "from": "el_rx_esc.wpn", "to": "servo.signal", "kind": "signal", "awg": 28, "slack_mm": 8},
     ]
@@ -135,16 +133,16 @@ def build(front):
             "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2}}
 
 
+def spec(front="forks"):
+    """(spec, hole fixes) of one build: loose thin nuts lie against a wall, not pressed into a deep pocket."""
+    whole = build(front)
+    return whole, {f["id"]: {"nut_fit": "surface", "nut_m": P.NUT_T} for f in whole["fasteners"] if "nut" in f["threads_into"]}
+
+
 def main():
     for front, name in (("forks", "spec.json"), ("short", "spec_aws72.json")):
-        path = HERE / name
-        path.write_text(json.dumps(build(front), indent=1) + "\n")
-        subprocess.run([sys.executable, "-m", "robot", "fasteners", str(path), "--fill"], cwd=HERE.parents[1], check=True, stdout=subprocess.DEVNULL)
-        spec = json.loads(path.read_text())
-        for f in spec["fasteners"]:
-            if "nut" in f["threads_into"]:
-                f["hole"].update(nut_fit="surface", nut_m=P.NUT_T)     # loose thin nuts against a wall, not pressed into a deep pocket
-        path.write_text(json.dumps(spec, indent=1) + "\n")
+        whole, loose = spec(front)
+        write_spec(HERE, whole, name, end="\n", holes=True, hole_fixes=loose)
 
 
 if __name__ == "__main__":

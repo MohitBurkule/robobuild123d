@@ -4,7 +4,7 @@ Solved from the AWS 62 and AWS 67 photos together (plate corners, screws, slots,
 Scale: the front plate is taken as 98 mm wide, right for the 4 inch cube of those years. Lengths along the robot are the least
 certain (both cameras look along it), about 5 mm.
 """
-from robot.cad.clamshell import Box, Motor
+from robot.cad.clamshell import BOSS_R, Box, Motor
 
 RUN = 1.2                          # running clearance beside a tyre
 WHEEL_R = 10.7
@@ -32,8 +32,8 @@ PLATE_Z0 = FLOOR + 0.4
 PLATE_TOP = FLOOR + 27.0           # top edge between the slots ...
 GUARD_TOP = FLOOR + 21.5           # ... and along the guards
 TOP_X = 37.0                       # the top edge starts to fall here
-FRONT_SCREW_LEN = 4
-FRONT_SCREWS = [(-27.7, FLOOR + 13.5), (27.7, FLOOR + 13.5)]
+FRONT_SCREW_LEN, FRONT_SCREW_DEPTH = 10, 11.5     # slotted M3 in the print
+
 
 WHEEL_X0 = SIDE_X + RUN
 WHEEL_W = PLATE_X - PLATE_T - RUN - WHEEL_X0
@@ -54,6 +54,8 @@ BLOCK_HALF = 4.4
 BLOCK_Y0 = 13.2
 BLOCK_TOP = FLOOR + 29.3
 SLOT_Z = FLOOR + 21.0
+FRONT_X = HORN_X + BLOCK_HALF - BOSS_R                # as far out as the block behind it carries the thread
+FRONT_SCREWS = [(-FRONT_X, FLOOR + 13.5), (FRONT_X, FLOOR + 13.5)]
 BOLT_Z = FLOOR + 25.9
 BOLT_YS = (16.2, 26.2)
 BOLT_LEN = 12

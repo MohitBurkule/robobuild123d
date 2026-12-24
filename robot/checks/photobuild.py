@@ -23,6 +23,7 @@ from types import SimpleNamespace
 import numpy as np
 
 MAIN = "spec.json"
+VARIANT = ".variant"      # spec.variant.json is spec.json with other masters (robot/cad/chassis/variant.py): the same photos
 SHARED_MIN = 0.6
 BODY_MIN = 0.7
 SAME_MM = 0.1
@@ -55,7 +56,7 @@ def weapon(spec, rj):
 def is_own(spec, rj, name) -> bool:
     """The photo shows this very spec. Without any `build` entry every photo does."""
     path = getattr(spec, "path", None)
-    return not rj.get("build") or path is None or Path(path).name == declared(rj, name)[0]
+    return not rj.get("build") or path is None or Path(path).name.replace(VARIANT, "") == declared(rj, name)[0]
 
 
 def _load(spec, file):
