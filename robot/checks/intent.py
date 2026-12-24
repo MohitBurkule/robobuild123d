@@ -170,7 +170,7 @@ def sharp_corners_found(m, axis, h, pts, tol=1.0):
 EXEMPT_TOL = 0.5
 
 
-def fillet_exempt(found, exempt, tol=EXEMPT_TOL):
+def fillet_exempt(found, exempt, spec, tol=EXEMPT_TOL):
     """Split sharp corners by `exempt` [{"at": [x, y], "reason": ...}].
     Returns (blocked [(corner, note)], matched [(corner, reason)], stale [exempt dicts])."""
     from .waiver import valid
@@ -182,7 +182,7 @@ def fillet_exempt(found, exempt, tol=EXEMPT_TOL):
             blocked.append((c, ""))
             continue
         used.add(i)
-        if valid(exempt[i].get("reason")):
+        if valid(exempt[i].get("reason"), spec):
             matched.append((c, exempt[i]["reason"]))
         else:
             blocked.append((c, "invalid exemption: needs reason >= 20 chars citing RVRN / RVnn / FSn"))
@@ -192,7 +192,7 @@ def fillet_exempt(found, exempt, tol=EXEMPT_TOL):
 def _fillet(ctx, e, cid, why):
     """intent.fillet with per-corner `exempt`: every corner is still probed."""
     found = sharp_corners_found(_m(ctx, e["part"]), e["axis"], e["h"], e["at"])
-    blocked, matched, stale = fillet_exempt(found, e.get("exempt") or [])
+    blocked, matched, stale = fillet_exempt(found, e.get("exempt") or [], ctx.r.spec)
     r = lambda c: (round(c[0], 2), round(c[1], 2))
     ctx.metrics.setdefault("intent", []).append({"rule": "fillet", "subject": e["part"], "value": len(blocked), "pass": not blocked})
     out = [ok(cid, G, "Sharp corner matches original", f"{r(c)} in the {e['axis']}={e['h']} section: matches original: {why_}").on(e["part"])
@@ -327,7 +327,7 @@ def seat_free(part, hosts, axis, at, play=0.15, turn=2.0):
 GAP_OK_MAX_MM = 0.5
 
 
-def seat_gap_waive(part, hosts, e, free):
+def seat_gap_waive(part, hosts, e, free, spec):
     """seat_locates `gap_ok` [{shift: [dx,dy,dz], max_mm, reason}]: each entry claims ONE free shift direction that the
     original has too (a measured clearance under a motor, say). That shift is re-probed at max_mm (<= GAP_OK_MAX_MM):
     the part must hit the host by then, so the gap is bounded; the reason must be >= 20 chars and cite the reference.
@@ -338,7 +338,7 @@ def seat_gap_waive(part, hosts, e, free):
     for g in e.get("gap_ok") or []:
         d = _unit(g.get("shift") or [0, 0, 0]) if np.linalg.norm(g.get("shift") or [0, 0, 0]) > 0 else None
         mx = float(g.get("max_mm") or 0)
-        if d is None or not valid(g.get("reason")) or not 0 < mx <= GAP_OK_MAX_MM:
+        if d is None or not valid(g.get("reason"), spec) or not 0 < mx <= GAP_OK_MAX_MM:
             bad.append(f"{g.get('shift')}: needs a shift, 0 < max_mm <= {GAP_OK_MAX_MM} and a cited reason >= 20 chars")
             continue
         key = f"shift {np.round(d, 2).tolist()}"
@@ -468,7 +468,7 @@ def _rule(ctx, e):
         hs = [e["host"]] if isinstance(e["host"], str) else e["host"]
         pm, hm = _m(ctx, e["part"]), [_m(ctx, h) for h in hs]
         free = seat_free(pm, hm, e["axis"], e["at"], e.get("play", 0.15), e.get("turn_deg", 2.0))
-        free, waived, bad = seat_gap_waive(pm, hm, e, free)
+        free, waived, bad = seat_gap_waive(pm, hm, e, free, ctx.r.spec)
         note = (f" Waived as in the original: {waived}." if waived else "") + (f" Invalid gap_ok: {bad}." if bad else "")
         return not free and not bad, "Seat locates the part", f"`{e['part']}` is free to {free} in `{e['host']}`; the seat must hold it concentric and stop it turning.{note}", e["part"], len(free)
     if r == "tool_count":

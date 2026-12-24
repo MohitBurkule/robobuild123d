@@ -16,6 +16,7 @@ Vendor STEP files downloaded for comparison (research/cots/*/*/cad_ref) are refe
 from __future__ import annotations
 
 import math
+import re
 
 from robot.catalog import CatalogEntry, at, box, cyl, cyl_x, minus, rot, union
 
@@ -337,7 +338,8 @@ def outrunner(cid, s) -> CatalogEntry:
         pcd, n, d = spec[:3]
         cuts += holes_x(bolt_circle(pcd, n, spec[3] if len(spec) > 3 else 45.0), d * 0.8, x1, 2 * min(depth, bell_len / 2))
     props = {"kv": s["kv"], "max_current_a": s.get("max_current_a") or 15.0, "typ_current_a": (s.get("max_current_a") or 15.0) / 2,
-             "bell_mass_frac": 0.5, "cells": s["cells"], "lead_len_mm": s.get("wires_mm"),
+             **({} if s.get("max_current_a") else {"max_current_assumed": True}),   # the maker gives none: 15 A is a guess
+             "bell_mass_frac": 0.5, "cells": s["cells"], "max_cells": float(re.findall(r"\d+", s["cells"])[-1]), "lead_len_mm": s.get("wires_mm"),
              "mount_holes": [list(h) for h in s["base_holes"]], "top_holes": [list(h) for h in s["top_holes"]],
              # mounting geometry (catalog frame): stator base back / bell top, bell radius and length, base flange, shaft through the body
              "body_x": [x0, x1], "bell_r": s["bell_d"] / 2, "bell_len": bell_len, "base_h": base_h, "base_r": s["base_d"] / 2,
@@ -423,7 +425,7 @@ def power_switch(cid, s) -> CatalogEntry:
     terms = [at(box(s["term_w"], s["term_len"] + EPS, s["term_t"]), sx * s["hole_pitch"] / 2, -by / 2 - s["term_len"] / 2 + EPS / 2, 0) for sx in (-1, 1)]
     pts = {"in": [-s["hole_pitch"] / 2, -by / 2 - s["term_len"], 0], "out": [s["hole_pitch"] / 2, -by / 2 - s["term_len"], 0]}
     return CatalogEntry(cid, "switch", s["name"], s["mass_g"], "datasheet", union([body] + terms), pts, None,
-                        {"rated_current_a": s["rated_a"], "burst_current_a": s["burst_a"], "mount_thread": "M2",
+                        {"rated_current_a": s["rated_a"], "current_a": s["rated_a"], "burst_current_a": s["burst_a"], "mount_thread": "M2",
                          "mount_holes_mm": [[-s["hole_pitch"] / 2, 0, bz / 2], [s["hole_pitch"] / 2, 0, bz / 2]]}, "#111111", s["src"]["page"])
 
 

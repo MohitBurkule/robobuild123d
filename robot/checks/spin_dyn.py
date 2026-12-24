@@ -16,9 +16,9 @@ import math
 
 import numpy as np
 
-from .. import catalog, geom
-from ..finding import WARNING, fail, note, ok
-from . import _physics as ph
+from .. import catalog
+from ..finding import WARNING, fail, ok
+from . import _physics as ph, rotor
 from .ground import SPINNING_KINDS, first_contact, spinning
 
 G = "dynamics"
@@ -77,23 +77,19 @@ def brake_dive(ctx, floor, com):
 
 
 def _motor_torque_nm(ctx, wpart):
-    """Peak weapon motor torque: Kt * I with Kt = 60 / (2 pi kv), I from the ESC rating (or 30 A)."""
-    r = ctx.r
-    kv = None
-    wd = wpart.weapon
-    mid = getattr(wd, "motor", None)
-    for rp in r.parts:
-        if rp.cat is not None and (rp.part.id == mid or rp.part.kind == "weapon_motor") and rp.cat.props.get("kv"):
-            kv = float(rp.cat.props["kv"])
-            break
-    if kv is None:
+    """(peak weapon torque N m, amps) at the weapon: Kt * I with Kt = 60 / (2 pi kv), times the reduction. The current is what
+    the ESC wired to this motor gives, or what the motor may take when that is less."""
+    from .power import esc_of
+
+    r, wd = ctx.r, wpart.weapon
+    motor = next((rp for rp in r.parts if rp.part.id == getattr(wd, "motor", None)), None)
+    kv = motor.cat.props.get("kv") if motor is not None and motor.cat is not None else None
+    if not kv:
         return None, None
-    amps = DEFAULT_PHASE_A
-    for rp in r.parts:
-        if rp.part.kind == "esc" and rp.cat is not None:
-            amps = float(rp.cat.props.get("cont_current_a") or rp.cat.props.get("cont_a") or rp.cat.props.get("current_a") or amps)
-            break
-    return 60.0 / (2 * math.pi * kv) * amps, amps
+    esc = esc_of(r, motor.part.id)
+    limits = [motor.cat.props.get("max_current_a"), esc.cat.props.get("cont_current_a") if esc is not None and esc.cat is not None else None]
+    amps = min([float(a) for a in limits if a] or [DEFAULT_PHASE_A])
+    return 60.0 / (2 * math.pi * float(kv)) * amps * max(float(wd.reduction or 1.0), 0.01), amps
 
 
 def _robot_yaw_inertia(ctx):
@@ -110,16 +106,15 @@ def _robot_yaw_inertia(ctx):
 
 def spinup_kick(ctx, floor, com):
     out = []
-    for p, wb, origin, axis in ph.weapons(ctx):
+    for rot in rotor.spinners(ctx):
+        p, axis = rot.part, rot.axis
         tau, amps = _motor_torque_nm(ctx, p)
         ramp = float(getattr(p.weapon, "esc_ramp_s", None) or (p.weapon._extra.get("esc_ramp_s") if hasattr(p.weapon, "_extra") else 0) or 0)
         if tau is not None and ramp > 0:
             # a throttle ramp limits torque to what spins the weapon up in `ramp` seconds
-            dens0 = catalog.density(p.material) or 7.8
-            Iw0 = geom.axial_inertia(wb.geom, wb.M, origin, axis) * dens0 * 1e-12
-            rpm0 = ctx.metrics.get("weapon_rpm") or 0
-            if rpm0:
-                tau = min(tau, Iw0 * rpm0 * 2 * math.pi / 60 / ramp)
+            rpm0 = rotor.rpm(ctx, p.id)
+            if rpm0 and rot.inertia:
+                tau = min(tau, rot.inertia * rpm0 * 2 * math.pi / 60 / ramp)
         if tau is None:
             ctx.not_checked.append(f"Spin-up kick of `{p.id}`: weapon motor kv unknown")
             continue
@@ -135,11 +130,9 @@ def spinup_kick(ctx, floor, com):
             resist = MU_TYRE * weight * half_track
             if tau > resist:
                 Iz = _robot_yaw_inertia(ctx)
-                dens = catalog.density(p.material) or 7.8
-                Iw = geom.axial_inertia(wb.geom, wb.M, origin, axis) * dens * 1e-12
-                rpm = ctx.metrics.get("weapon_rpm")
-                if rpm:
-                    Lw = Iw * rpm * 2 * math.pi / 60  # weapon angular momentum at full speed
+                rpm = rotor.rpm(ctx, p.id)
+                if rpm and rot.inertia:
+                    Lw = rot.inertia * rpm * 2 * math.pi / 60  # weapon angular momentum at full speed
                     t = Lw / tau  # spin-up time at full torque
                     # during spin-up the body gets (tau - grip); after it the grip brakes the body to a stop
                     a1 = (tau - resist) / max(Iz, 1e-9)
@@ -178,17 +171,16 @@ def gyro_lift(ctx, floor, com):
     """A horizontal-axis spinner turning at Omega produces I w Omega about the third axis: it lifts a wheel when that
     beats weight x lever (vertical-axis spinners give no couple in a flat turn)."""
     out = []
-    for p, wb, origin, axis in ph.weapons(ctx):
+    for rot in rotor.spinners(ctx):
+        p, axis = rot.part, rot.axis
         k = float(np.linalg.norm(np.cross(axis, [0, 0, 1.0])))
         if k < 0.3:
             continue
-        rpm = ctx.metrics.get("weapon_rpm")
-        dens = catalog.density(p.material)
-        if not rpm or dens is None:
+        rpm = rotor.rpm(ctx, p.id)
+        if not rpm or rot.inertia is None:
             ctx.not_checked.append(f"Gyro lift of `{p.id}`: weapon rpm or material unknown")
             continue
-        I = geom.axial_inertia(wb.geom, wb.M, origin, axis) * dens * 1e-12
-        tau = I * rpm * 2 * math.pi / 60 * GYRO_TURN_RAD_S * k
+        tau = rot.inertia * rpm * 2 * math.pi / 60 * GYRO_TURN_RAD_S * k
         m = ph.robot_mass_g(ctx) * 1e-3 * ph.G0
         lows = _wheel_lows(ctx, floor)
         if not lows:
@@ -215,12 +207,12 @@ def gyro_lift(ctx, floor, com):
 def floor_margin(ctx, floor):
     """A low weapon (rim within 10 mm of the floor) must clear it with squashed tyres and a 3 deg floor tilt."""
     out = []
-    for p, wb, origin, axis in ph.weapons(ctx):
-        v = wb.mesh.vertices
-        low = float(v[:, 2].min()) - floor
+    for rot in rotor.spinners(ctx):
+        p = rot.part
+        low = rot.low() - floor
         if low > 10.0:
             continue
-        reach = float(ph.perp_radius(v, origin, axis).max())
+        reach = rot.radius
         drop = TYRE_SQUASH_MM + reach * math.sin(math.radians(FLOOR_TILT_DEG))
         ctx.metrics[f"weapon_floor_margin_mm.{p.id}"] = low - drop
         if low >= drop:

@@ -53,31 +53,26 @@ def _example_spec() -> str:
 
 def _example_compact() -> str:
     from . import llm_report
-    rep = {
-        "ok": False, "tier": "full", "gate": "design",
-        "metrics": {"mass_total_g": 152.4, "mass_lo_g": 150.1, "mass_hi_g": 154.9, "mass_limit_g": 150},
-        "findings": [
-            {"id": "mass.over", "pass": False, "severity": "blocker", "message": "152.4 g is over the 150 g limit",
-             "expected": "<= 150 g", "actual": "152.4 g", "parts": [], "repair": ["Cut grams from the wedge or the chassis shell."]},
-            {"id": "interference.static", "pass": False, "severity": "blocker",
-             "message": "`battery` overlaps `chassis` by 0.6 mm", "expected": "no overlap", "actual": "0.6 mm",
-             "parts": ["battery", "chassis"], "repair": ["Move battery up 1 mm or deepen the pocket."]},
-            {"id": "fastener.too_long", "pass": False, "severity": "warning",
-             "message": "M2x8 screw bottoms out in a 6 mm boss", "expected": "<= 6 mm", "actual": "8 mm",
-             "parts": ["lid"], "repair": ["Use M2x6."]},
-        ],
-        "not_checked": [], "not_run": [],
-    }
-    return json.dumps(llm_report.compact(rep), indent=2) + "\n"
+    from .finding import BLOCKER, WARNING, Report, fail
+    over = fail("mass.over", "mass", BLOCKER, "Over the mass limit", "152.4 g is over the 150 g limit.")
+    clash = fail("interference.overlap", "interference", BLOCKER, "Parts overlap", "`battery` overlaps `chassis` by 0.60 mm.")
+    long = fail("fastener.too_long", "fasteners", WARNING, "Screw too long", "`lid_1` (M2x8) bottoms out in a 6 mm boss.")
+    rep = Report(name="example", profile="aws2025", findings=[
+        over.expect("<= 150 g", "152.4 g").fix("Cut grams from the wedge or the chassis shell."),
+        clash.on("battery", "chassis").expect("no overlap", "0.60 mm").fix("Move `battery` up 0.7 mm or deepen its pocket."),
+        long.on("lid_1").fix("Use M2x6.")])
+    rep.metrics = {"mass_total_g": 152.4, "mass_lo_g": 150.1, "mass_hi_g": 154.9, "mass_limit_g": 150}
+    rep.finish()
+    d = rep.to_dict()
+    return json.dumps(llm_report.compact({**d, "ok": False, "tier": "full", "not_run": [], "not_checked": []}), indent=2) + "\n"
 
 
 def _example_patch() -> str:
     from .design_io import patch
-    design = {"name": "wedge", "profile": "aws2025", "body": {"zt": 8.0},
-              "drive": {"motor": "n20_1000rpm_6v"}}
-    p = [{"op": "set", "path": "drive.motor", "value": "n20_2000rpm_6v"},
+    design = {"name": "wedge", "rules": "aws2025", "weapon": {"type": "wedge"}, "body": {"zt": 8.0}, "drive": {"motor": "n20"}}
+    p = [{"op": "set", "path": "drive.motor", "value": "n10"},
          {"op": "nudge", "path": "body.zt", "delta": 2.0},
-         {"op": "unset", "path": "profile"}]
+         {"op": "unset", "path": "rules"}]
     out, errors = patch.apply(design, p)
     doc = {"design_before": design, "patch": p, "design_after": out, "errors": errors}
     return json.dumps(doc, indent=2) + "\n"
@@ -92,13 +87,20 @@ Units are mm and degrees; X lateral (left +x), Y forward, Z up; wheel centres at
 
 ## Workflow (the whole skill is this loop)
 
+0. `robot doctor` - a missing Python package makes checks crash; that is the machine's fault, not the design's.
 1. Start from a template, never a blank file: `robot template wedge_2wd > spec.json` (templates: {", ".join(_templates())}).
-2. `robot verify spec.json --json report.json` - exit 0 means the design gate passed.
-3. Read the failures with `robot llm-report report.json` (compact, blockers first, each with `fixes`).
-   Re-run it with `--prev last_report.json` to see the delta: `fixed` / `new` / `still` finding ids, and the mass move.
-4. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.
-5. Repeat until `blockers` is 0. Warnings are acceptable; blockers never are.
+2. While editing: `robot verify spec.json --tier inner --llm` (seconds). It prints the root causes with the measured numbers and the edit.
+3. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.
+4. Repeat 2 and 3 until it says 0 blockers. It then says PARTIAL (exit 3): the slow groups have not been judged.
+5. `robot verify spec.json --llm` (the full tier, minutes). Exit 0 is the only pass; 2 means blockers, back to 3. Warnings are acceptable, blockers
+   never are. After fixing, `robot verify spec.json --failing --llm` runs only what failed, and the full tier once nothing does.
 6. `robot render spec.json iso out.png` to look at it, `robot export spec.json <slug> <dir>` when done.
+
+## Two files, do not mix them
+
+- `spec.json` is the robot itself: every part, screw and wire. `robot verify`, `render` and `export` read it. Edit it directly.
+- `design.json` is a short order for the generator (motor, body size, front). `robot build design.json` turns it into a spec.json. The patch language and
+  the MCP tools `validate` and `build` take this one. `robot build --schema` lists its keys.
 
 ## Rules profiles (E4)
 
@@ -107,12 +109,12 @@ The `profile` key of the spec selects a rules profile (`robot profiles` lists th
 
 ## Machine interfaces
 
-- `robot llm-report report.json [--prev old.json]` - the compact report for your context window.
 - `robot explain <finding-id>` - what one finding id means and how to act on it.
-- `robot mcp` - stdio JSON-RPC server exposing the same thing as tools: schema, catalog, validate, explain, diff, guide.
+- `robot mcp` - stdio JSON-RPC server exposing the same thing as tools: schema, catalog, validate, build, verify, explain, diff, guide.
+- `robot verify spec.json --json report.json`, then `robot llm-report report.json [--prev old.json]`: as JSON, with what your edit fixed or broke.
 - Design patch language (iterate without resending the file): ops `set` / `nudge` / `unset` on dotted paths;
-  `robot design_io.patch.apply(design, patch)` returns the new design plus errors with the allowed sibling paths.
-- One error envelope everywhere: `{{"ok": false, "errors": [{{"path", "message", "expected", "actual"}}]}}`.
+  in Python, `robot.design_io.patch.apply(design, patch)` returns the new design plus errors with the allowed sibling paths.
+- Errors in a design.json: `{{"code", "field", "message", "allowed", "suggestion", "hint"}}`.
 
 ## Finding-id discipline
 

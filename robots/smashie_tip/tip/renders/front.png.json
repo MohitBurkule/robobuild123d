@@ -1,10 +1,11 @@
 {
- "spec": "/home/user/robobuild123d/robots/smashie_tip/tip/spec.json",
- "rendered_at": 1798062971.1904685,
+ "spec": "/home/user/wt-tip/robots/smashie_tip/tip/spec.json",
+ "rendered_at": 1798108761.0200853,
  "bodies": [
   "shell",
   "floor",
   "strap",
+  "label",
   "plate",
   "horn",
   "servo",

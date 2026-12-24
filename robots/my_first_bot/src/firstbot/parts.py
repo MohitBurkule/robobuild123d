@@ -190,7 +190,7 @@ def tub():
 
 
 # --------------------------------------------------------------------------------------------------------- lid
-def lid():
+def lid(eye_back=P.EYE_BACK, pins=P.PIN_HOLES):
     d = prism(slab(P.LID_FRONT, P.LID_BACK, -P.LID_T, 0), -P.LID_HALF, P.LID_HALF)
     mid = P.deck((P.LID_FRONT + P.LID_BACK) / 2, -P.LID_T)
     under = d.faces().sort_by_distance((0, *mid))[0]
@@ -219,10 +219,10 @@ def lid():
     d -= servo_box(ear - P.SERVO_OUT, -ear - P.SERVO_OUT, P.HOLD_CLEAR, P.EAR_WX[0] - P.GAP, P.EAR_WX[1] + P.GAP)
     d -= prism(slab(*P.SLOT_BACK, -P.TALL, P.TALL), P.ARM_X - P.SLOT_W / 2, P.ARM_X + P.SLOT_W / 2)
     for s in (-1, 1):
-        d -= deck_plane(P.EYE_BACK, 0, s * P.EYE_X) * bd.Pos(0, 0, -P.EYE_SINK) * bd.Cylinder(P.EYE_R + P.HOLD_CLEAR, P.TALL, align=MIN)
+        d -= deck_plane(eye_back, 0, s * P.EYE_X) * bd.Pos(0, 0, -P.EYE_SINK) * bd.Cylinder(P.EYE_R + P.HOLD_CLEAR, P.TALL, align=MIN)
     for x, b in lid_screws():
         d -= rod(x, P.deck(b), P.INTO_DECK, P.CLEAR3_D / 2, P.INSERT_L, back=1)
-    for x, b in P.PIN_HOLES:
+    for x, b in pins:
         d -= rod(x, P.deck(b), P.INTO_DECK, P.PIN_D / 2, P.INSERT_L, back=1)
     return d
 
@@ -235,18 +235,18 @@ def dome(r, h, flat):
     return ball & bd.Cylinder(2 * r, h, align=MIN)
 
 
-def eye(side):
-    e = dome(P.EYE_R, P.EYE_H, P.PUPIL_D / 2) - dome(P.EYE_R - P.EYE_WALL, P.EYE_H - P.EYE_WALL - P.PUPIL_T, P.PUPIL_D / 2)
+def eye(side, back=P.EYE_BACK, high=P.EYE_H, pupil_d=P.PUPIL_D):
+    e = dome(P.EYE_R, high, pupil_d / 2) - dome(P.EYE_R - P.EYE_WALL, high - P.EYE_WALL - P.PUPIL_T, pupil_d / 2)
     e += bd.Cylinder(P.EYE_R - 1, P.EYE_FLOOR, align=MIN)
     e += bd.Pos(0, 0, -P.EYE_SINK) * bd.Cylinder(P.EYE_R, P.EYE_SINK, align=MIN)
-    e -= bd.Pos(0, 0, P.EYE_H - P.PUPIL_T) * bd.Cylinder(P.PUPIL_D / 2 - P.FUSE, P.TALL, align=MIN)
-    return deck_plane(P.EYE_BACK, 0, side * P.EYE_X) * e
+    e -= bd.Pos(0, 0, high - P.PUPIL_T) * bd.Cylinder(pupil_d / 2 - P.FUSE, P.TALL, align=MIN)
+    return deck_plane(back, 0, side * P.EYE_X) * e
 
 
-def pupil(side):
+def pupil(side, back=P.EYE_BACK, high=P.EYE_H, pupil_d=P.PUPIL_D):
     deep = P.PUPIL_T + P.PUPIL_KEY          # keyed into the white below the pocket: one two-colour print
-    disc = bd.Pos(0, 0, P.EYE_H - deep) * bd.Cylinder(P.PUPIL_D / 2 - P.FUSE, deep, align=MIN)
-    return deck_plane(P.EYE_BACK, 0, side * P.EYE_X) * disc
+    disc = bd.Pos(0, 0, high - deep) * bd.Cylinder(pupil_d / 2 - P.FUSE, deep, align=MIN)
+    return deck_plane(back, 0, side * P.EYE_X) * disc
 
 
 # --------------------------------------------------------------------------------------------------- front wedge
@@ -276,7 +276,7 @@ def wedge(gills=True):
         w -= bd.Pos(x, P.at_back(P.NOSE_SCREW_BACK), z1 - 1) * bore
     if not gills:
         for x, b in P.PLATE_SCREWS:
-            w -= rod(x, P.deck(b), P.INTO_DECK, P.BORE_D / 2, P.TALL, back=1)
+            w -= rod(x, P.deck(b), P.INTO_DECK, P.TAP16_D / 2, P.PLATE_SCREW_L - P.PLATE_T + P.PLATE_SCREW_ROOM, back=1)
     return w
 
 
@@ -286,7 +286,7 @@ def blade():
     strip = prism(slab(-P.BLADE_OUT, P.BLADE_IN, 0, P.BLADE_T), -P.BLADE_W / 2, P.BLADE_W / 2)
     for x, b in P.PLATE_SCREWS:
         if b < P.BLADE_IN:
-            strip -= rod(x, P.deck(b, P.BLADE_T), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
+            strip -= rod(x, P.deck(b, P.BLADE_T), P.INTO_DECK, P.CLEAR16_D / 2, P.INSERT_L, back=1)
     return strip
 
 
@@ -296,15 +296,17 @@ def plate():
     p = prism(slab(*P.PLATE_BACK, 0, P.PLATE_T), -half, half)
     p -= prism(slab(0, P.BLADE_IN + P.GAP, -1, P.BLADE_T), -P.HALF_W, P.HALF_W)
     for x, b in P.PLATE_SCREWS:
-        p -= rod(x, P.deck(b, P.PLATE_T), P.INTO_DECK, P.CLEAR_D / 2, P.INSERT_L, back=1)
+        p -= rod(x, P.deck(b, P.PLATE_T), P.INTO_DECK, P.CLEAR16_D / 2, P.INSERT_L, back=1)
     return p
 
 
 # --------------------------------------------------------------------------------------------------------- arm
-def arm():
+def arm(longer=0.0):
     """Cranked arm on the servo spline: hub, elbow low in the slot, long leg up to the propeller peg (photo AWS71)."""
     x0, x1 = P.ARM_X - P.ARM_W / 2, P.ARM_X + P.ARM_W / 2
-    elbow, bend, top = ((P.at_back(b), z) for b, z in (P.ARM_ELBOW, P.ARM_BEND, P.ARM_TOP))
+    elbow, bend = ((P.at_back(b), z) for b, z in (P.ARM_ELBOW, P.ARM_BEND))
+    end = top_plane(longer)
+    top = (end.origin.Y, end.origin.Z)
     pts = [(P.PIVOT_Y, P.PIVOT_Z), elbow, bend, top]
     r = P.ARM_T / 2
     a = x_rod(x0, x1, pts[0], P.ARM_HUB_R)
@@ -315,15 +317,15 @@ def arm():
         if q is not top:
             a += x_rod(x0, x1, q, r)
     a = soften(a, 1.5)
-    peg = top_plane() * bd.Box(P.PEG, P.PEG, P.PROP_HUB[2] - 1, align=MIN)
+    peg = end * bd.Box(P.PEG, P.PEG, P.PROP_HUB[2] - 1, align=MIN)
     return a + peg
 
 
-def top_plane():
+def top_plane(longer=0.0):
     """End of the arm: z along the arm, x to the robot's right."""
     b, t = ((P.at_back(b), z) for b, z in (P.ARM_BEND, P.ARM_TOP))
     d = bd.Vector(0, t[0] - b[0], t[1] - b[1]).normalized()
-    return bd.Plane(origin=(P.ARM_X, *t), x_dir=(1, 0, 0), z_dir=d)
+    return bd.Plane(origin=bd.Vector(P.ARM_X, *t) + d * longer, x_dir=(1, 0, 0), z_dir=d)
 
 
 def arm_axis(deg=0.0):
@@ -331,7 +333,7 @@ def arm_axis(deg=0.0):
     return tuple(top_plane().z_dir.rotate(bd.Axis.X, deg))
 
 
-def prop(span=P.PROP_SPAN):
+def prop(span=P.PROP_SPAN, longer=0.0):
     """Two-blade propeller cap, blades pitched opposite ways and tapering to the tips."""
     hx, hy, hz = P.PROP_HUB
     p = bd.Box(hx, hy, hz, align=MIN)
@@ -340,7 +342,7 @@ def prop(span=P.PROP_SPAN):
         blade = bd.make_face(bd.Polyline((s * hx / 4, -P.PROP_ROOT / 2), (s * r, -t), (s * r, t), (s * hx / 4, P.PROP_ROOT / 2), close=True))
         p += bd.Pos(0, 0, hz / 2) * bd.Rot(s * P.PROP_PITCH, 0, 0) * bd.Pos(0, 0, -P.PROP_T / 2) * bd.extrude(blade, amount=P.PROP_T, dir=(0, 0, 1))
     p -= bd.Pos(0, 0, -1) * bd.Box(P.PEG + P.HOLD_CLEAR, P.PEG + P.HOLD_CLEAR, hz, align=MIN)
-    return top_plane() * p
+    return top_plane(longer) * p
 
 
 # ------------------------------------------------------------------------------------------------------- wheels
@@ -352,7 +354,8 @@ def wheel(side):
 
 
 # Parts that lie flat in the deck frame are handed to the spec in that frame, so they print flat.
-TILTED = ("lid", "eye_r", "eye_l", "pupil_r", "pupil_l", "wedge", "wedge67", "plate", "blade")
+TILTED = ("lid", "eye_r", "eye_l", "pupil_r", "pupil_l", "wedge", "wedge67", "plate", "blade",
+          "lid67", "eye67_r", "eye67_l", "pupil67_r", "pupil67_l")
 TILT = {n: -P.DECK_DEG for n in TILTED}
 
 
@@ -361,9 +364,13 @@ def local(name):
     return bd.Rot(-TILT.get(name, 0.0), 0, 0) * PARTS[name]()
 
 
+EYE67 = (P.EYE67_BACK, P.EYE67_H, P.PUPIL67_D)
+
 PARTS = {
     "tub": tub, "lid": lid, "wedge": wedge, "wedge67": lambda: wedge(False), "plate": plate, "blade": blade,
-    "prop67": lambda: prop(P.PROP67_SPAN), "arm": arm, "prop": prop,
+    "prop67": lambda: prop(P.PROP67_SPAN, P.ARM67_LONGER), "arm67": lambda: arm(P.ARM67_LONGER), "lid67": lambda: lid(P.EYE67_BACK, ()),
+    "eye67_r": lambda: eye(1, *EYE67), "eye67_l": lambda: eye(-1, *EYE67), "pupil67_r": lambda: pupil(1, *EYE67), "pupil67_l": lambda: pupil(-1, *EYE67),
+    "arm": arm, "prop": prop,
     "eye_r": lambda: eye(1), "eye_l": lambda: eye(-1), "pupil_r": lambda: pupil(1), "pupil_l": lambda: pupil(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
 }

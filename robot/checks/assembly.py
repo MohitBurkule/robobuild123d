@@ -339,7 +339,7 @@ def assembly_waiver(ctx, pid):
     wv = ((getattr(rp.part, "_extra", None) or {}) if rp else {}).get("assembly_ok")
     if wv is None:
         return None
-    if not isinstance(wv, dict) or not valid(wv.get("reason")):
+    if not isinstance(wv, dict) or not valid(wv.get("reason"), ctx.r.spec):
         return "`assembly_ok` must be {reason} with >= 20 chars citing RVRN / RVnn / FSn"
     return True
 

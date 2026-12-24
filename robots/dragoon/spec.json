@@ -404,12 +404,40 @@
    "material": "tpu",
    "process": "fdm",
    "color": "#26272a",
-   "label": "ribbed black wheel, D bore on the gearmotor shaft",
+   "label": "soft ribbed tyre",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
     "params": {
      "part": "wheel_l"
+    }
+   },
+   "at": [
+    -38.0,
+    -37.0,
+    15.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "print_orientation": "+x",
+   "solid_fraction": 0.5,
+   "tyre_of": "hub_l"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26272a",
+   "label": "hub with three windows, D bore on the gearmotor shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_dragoon.py",
+    "params": {
+     "part": "hub_l"
     }
    },
    "at": [
@@ -585,12 +613,40 @@
    "material": "tpu",
    "process": "fdm",
    "color": "#26272a",
-   "label": "ribbed black wheel, D bore on the gearmotor shaft",
+   "label": "soft ribbed tyre",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
     "params": {
      "part": "wheel_r"
+    }
+   },
+   "at": [
+    38.0,
+    -37.0,
+    15.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "solid_fraction": 0.5,
+   "tyre_of": "hub_r"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#26272a",
+   "label": "hub with three windows, D bore on the gearmotor shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_dragoon.py",
+    "params": {
+     "part": "hub_r"
     }
    },
    "at": [
@@ -1894,10 +1950,17 @@
    "reason": "gearmotor drops into a close pocket and a lid post holds it down"
   },
   {
-   "a": "wheel_l",
+   "a": "hub_l",
    "b": "motor_l",
    "method": "press_fit",
    "reason": "printed D bore pressed on the 3 mm gearmotor shaft",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "soft tyre stretched over the hub rim",
    "interference_mm": 0.05
   },
   {
@@ -1945,10 +2008,17 @@
    "reason": "gearmotor drops into a close pocket and a lid post holds it down"
   },
   {
-   "a": "wheel_r",
+   "a": "hub_r",
    "b": "motor_r",
    "method": "press_fit",
    "reason": "printed D bore pressed on the 3 mm gearmotor shaft",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "soft tyre stretched over the hub rim",
    "interference_mm": 0.05
   },
   {

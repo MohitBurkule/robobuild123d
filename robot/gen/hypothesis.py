@@ -323,7 +323,7 @@ PRESETS = {
     "wedge": dict(weapon="wedge", front="wedge"),
     "none_pusher": dict(weapon="none_pusher", front="skirt"),
     "lifter": dict(weapon="lifter", mount="front", orientation="vertical", attachment="servo_horn", front="forks"),
-    "hspin_bar": dict(weapon="hspin_bar", mount="top", orientation="flat", attachment="hub_motor", front="wedge",
+    "hspin_bar": dict(weapon="hspin_bar", mount="top", orientation="flat", attachment="hub_motor", front="skirt",
                       wheel_dia=22, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
                       battery="c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
                       drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated",
@@ -332,7 +332,7 @@ PRESETS = {
                         wheel_dia=30, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
                         battery="c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
                         drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated", skirts="rear", invertible=False),
-    "vspin_drisk": dict(weapon="vspin_drisk", mount="front", orientation="vertical", attachment="drisk", front="forks",
+    "vspin_drisk": dict(weapon="vspin_drisk", mount="front", orientation="vertical", attachment="drisk", front="wedgelets",
                         # 18 mm wheels: on 22 mm it is 1.8 g over 150 g and the upper upright screws lose driver access
                         drive_layout="2WD", wheel_dia=18, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
                         # research-class 2S 300 mAh pack, as hspin_bar: the builtin 180 mAh browns out at the 1806's

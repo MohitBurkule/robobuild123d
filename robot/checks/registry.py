@@ -57,7 +57,7 @@ REGISTRY = [
     _g("spinner", DESIGN, FULL, 19.8),
     _g("kinematics", DESIGN, FULL, 179.0),
     _g("tension", DESIGN, INNER, 0.0),
-    _g("gears", DESIGN, INNER, 0.0, note="gear.*: declared gear pairs turned together at their ratio (robot/checks/gears.py)"),
+    _g("gears", DESIGN, INNER, 0.0, note="gear.*, link.*: declared gear pairs and linkages turned together (robot/checks/gears.py, linkages.py)"),
     _g("targets", DESIGN, INNER, 0.2, note="the spec's own declared target dimensions"),
     _g("craft", DESIGN, INNER, 1.0, note="designer red flags: stray parts, bricks, box corners, tiny weapon, slabs"),
     _g("wobble", DESIGN, FULL, 45.0, note="MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance"),
