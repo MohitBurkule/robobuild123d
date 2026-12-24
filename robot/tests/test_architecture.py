@@ -847,3 +847,21 @@ def test_a_wide_lip_is_cut_along_its_front_edge():
 def test_a_high_shelf_and_a_side_wall_are_no_lips():
     assert not _with_lip("shelf", "plate", (20, 80, 0.6), (15, 70, 7.0))
     assert not _with_lip("side", "plate", (1, 60, 14), (15, 60, 1.0))
+
+
+def test_a_plate_bolted_flat_on_a_nose_stiffens_it():
+    """Only a plate that lies on the cut piece and reaches back past the root helps."""
+    from types import SimpleNamespace as NS
+
+    import trimesh
+
+    from robot.checks import architecture as A
+
+    a = NS(mat=lambda b: "petg", printed=lambda b: False)
+    slab = lambda y, z: NS(mesh=trimesh.creation.box((20, 40, 3), trimesh.transformations.translation_matrix((0, y, z))))  # noqa: E731
+    root, cut, ld, u = (np.array(v, float) for v in ((0, 0, 0), (0, 5, 0), (0, 1, 0), (1, 0, 0)))
+    nose = A._plane_section(slab(0, 0).mesh, cut, ld, u)
+    add = lambda s: A._stiffening(a, 22.0, [s], nose, root, cut, ld, u)  # noqa: E731
+    assert add(slab(0, 3)) > 0.5 * A._weakest_z(nose)
+    assert add(slab(24, 3)) == 0      # starts in front of the root
+    assert add(slab(0, 8)) == 0       # stands off

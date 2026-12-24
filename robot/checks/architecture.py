@@ -1566,11 +1566,42 @@ def _carried(a, ids):
 
 
 def _held(a, ids, bolts, support):
-    """The bolts and supports of `ids` that lead to the chassis; all of them where the spec shows no such way."""
+    """(bolts, supports, stiffeners) of `ids`: what leads to the chassis holds it, what hangs on it can only stiffen it.
+
+    Where the spec shows no way to the chassis, everything counts as a support.
+    """
     hang = _carried(a, ids)
     fs = [f for f in bolts if not hang.union(ids).issuperset(a.coupled(f))]
     sup = [s for s in support if s.id not in hang]
-    return (fs, sup) if fs or sup else (bolts, support)
+    return (fs, sup, [s for s in support if s.id in hang]) if fs or sup else (bolts, support, [])
+
+
+def _yield(a, b):
+    mp = catalog.mech(a.mat(b))
+    return mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0) if mp else None
+
+
+def _weakest_z(poly):
+    """Section modulus of `poly` about its weakest axis, or None."""
+    from .strength import section_modulus
+
+    z = [I / cf for I, cf, _ in (section_modulus(affinity.rotate(poly, ang, origin=(0, 0))) for ang in range(0, 180, 15)) if cf > 0]
+    return min(z, default=None)
+
+
+def _stiffening(a, sy, stiffeners, poly, root, cut, ld, u):
+    """Section modulus that plates lying on the cut piece add, in terms of its own material.
+
+    A plate helps only where it lies against that piece and reaches back past the root; both bend side by side, so the moduli add up.
+    """
+    extra = 0.0
+    for s in stiffeners:
+        ys, here = _yield(a, s), _plane_section(s.mesh, cut, ld, u)
+        if ys is None or here is None or _plane_section(s.mesh, root, ld, u) is None:
+            continue
+        on = [g for g in getattr(here, "geoms", [here]) if g.area >= 2.0 and g.distance(poly) <= CONTACT_GAP]
+        extra += sum(_weakest_z(g) or 0.0 for g in on) * ys / sy
+    return extra
 
 
 def _joined(b, mates):
@@ -1591,17 +1622,16 @@ def _badness(f):
     return 0 if f.passed else 1 + (f.severity == BLOCKER)
 
 
-def _root_bending(a, b, shape, p, lip, fork, fs, support, area):
+def _root_bending(a, b, shape, p, lip, fork, fs, support, stiffeners=()):
     """Bending of `b` under a 300 N tip load, as a finding, or a text saying why it was not checked.
 
     `shape` is the body that bends: `b` itself, or `b` joined with the parts it is fused to.
     """
     from .copymode import printed_front
 
-    mp = catalog.mech(a.mat(b))
-    if mp is None or not (fs or area > 0):
+    sy = _yield(a, b)
+    if sy is None or not (fs or support):
         return f"Blade root stress of `{b.id}`: no material strength, or neither bolts nor a seat"
-    sy = mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0)
     V = shape.mesh.vertices
     tip = V[int(np.argmax(V[:, 1] - 0.5 * V[:, 2]))]  # front-most, lowest point
     # Root: the supported point (contact with structure, else a bolt) nearest the tip.
@@ -1629,8 +1659,6 @@ def _root_bending(a, b, shape, p, lip, fork, fs, support, area):
     worst, stub = None, False
     from shapely.geometry import Point
 
-    from .strength import section_modulus
-
     u, v = _perp(ld)
     for kf in (0.1, 0.2, 0.3, 0.45, 0.6):
         cut = root + lever * kf
@@ -1646,13 +1674,10 @@ def _root_bending(a, b, shape, p, lip, fork, fs, support, area):
         if thick > LIP_SHEET_MM and not _is_blade(p) and L * (1 - kf) < 2 * poly.area / poly.length:
             stub = True
             continue
-        Zk = None
-        for ang in range(0, 180, 15):
-            I, cf, A_ = section_modulus(affinity.rotate(poly, ang, origin=(0, 0)))
-            if cf > 0 and (Zk is None or I / cf < Zk):
-                Zk = I / cf
+        Zk = _weakest_z(poly)
         if not Zk:
             continue
+        Zk += _stiffening(a, sy, stiffeners, poly, root, cut, ld, u)
         sk = BLADE_TIP_N * L * (1 - kf) / Zk
         if worst is None or sk > worst[0]:
             mrr = poly.minimum_rotated_rectangle
@@ -1710,16 +1735,17 @@ def blades(a):
                        .fix("Seat the blade root flat on the chassis or in a slot."))
         else:
             out.append(ok("arch.blade_root_support", G, "Blade root seated", f"`{b.id}` bears on {area:.0f} mm² of structure."))
-        # Judged as it stands, and as one piece with what it is fused to: two halves of a nose do not hold each other up.
-        own_fs, own_sup = _held(a, {b.id}, fs, support)
-        views = [_root_bending(a, b, b, p, lip, fork, own_fs, own_sup, sum(a.area(b, s) for s in own_sup))]
+        # The worst of these counts: as it stands, without what only hangs on it, and as one piece with what it is fused to: two halves of a nose do not hold each other up.
         mates = _fused_mates(a, b)
+        ids = {b.id, *(m.id for m in mates)}
+        held = _held(a, ids, fs, support)
+        views = [_root_bending(a, b, b, p, lip, fork, fs, support)]   # the end that stands out past every neighbour
+        if held[2]:
+            views.append(_root_bending(a, b, b, p, lip, fork, *held))  # the whole overhang from what really holds it
         if mates:
-            ids = {b.id, *(m.id for m in mates)}
-            held = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
+            seats = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
             bolts = list({id(f): f for i in ids for f in a.fasteners_of(i) if not ids.issuperset(a.coupled(f))}.values())
-            bolts, held = _held(a, ids, bolts, held)
-            views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, bolts, held, sum(a.area(m, s) for m in (b, *mates) for s in held)))
+            views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, *_held(a, ids, bolts, seats)))
         found = [v for v in views if not isinstance(v, str)]
         if found:
             out.append(max(reversed(found), key=_badness))   # equal: the one-piece view, it has the full overhang
