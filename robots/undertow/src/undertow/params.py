@@ -11,6 +11,7 @@ from robot import catalog, cots_alts
 from robot.profile import Profile
 from robot.cad import bay as _bay
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
 
 from .settings import SETTINGS, ESC_WITH_RX
 
@@ -66,20 +67,19 @@ WHEEL_OD, WHEEL_W = WHEEL["od"], WHEEL["width"]
 Z_AXLE = WHEEL_OD / 2                                          # axle on the robot mid-plane: identical either way up
 Y_AXLE = WHEELBASE / 2
 MOTOR_BODY = MOTOR["overall"] - MOTOR["shaft_len"]             # can + gearbox, motor back to gearbox face
-MOTOR_CAN_W = 12.0                 # N10 can cross-section from the catalogue spec (33 x 12 x 10)
-MOTOR_CAN_H = 10.0
-X_MOTOR_BACK = SPINE_HALF                                      # motor back face against the spine rib
+MOT = Gearmotor.of(MOTOR_ID)                                   # measured from the catalogue solid (robot/cad/chassis)
+WALL = 2.0                         # printed outer wall and wheel-well wall (>= WALL_FDM_MIN; flexes and returns under a tooth)
+MOTOR_SLIP = 0.2                   # motor end play: gearbox face to the well wall, can to its stop
+X_MOTOR_BACK = SPINE_HALF                                      # end of the motor's solder tabs
 X_GB_FACE = X_MOTOR_BACK + MOTOR_BODY                          # shaft root (gearbox face plane; the catalogue solid ends here)
-BULKHEAD_T = 1.5                   # printed bulkhead outboard of the gearbox face: motor clamp + wheel splash wall (0.6 can-pocket recess + 0.9 wall behind it)
-BULKHEAD_X0 = X_GB_FACE + 0.7      # clamp gap off the gearbox face (the motor_clamp probe reaches 0.8 mm out)
-BULKHEAD_X1 = BULKHEAD_X0 + BULKHEAD_T
-X_WHEEL_IN = BULKHEAD_X1 + WHEEL_RUN                            # wheel inner face: runs clear of the bulkhead
+HALF_W_BAY = X_GB_FACE + MOTOR_SLIP + WALL                      # outside of the wheel-well wall: motor clamp + wheel splash wall
+MOTOR_X = MotorSeat.x_at_wall(MOT, HALF_W_BAY, WALL, MOTOR_SLIP)
+X_WHEEL_IN = HALF_W_BAY + WHEEL_RUN                             # wheel inner face: runs clear of the well wall
 X_WHEEL_C = X_WHEEL_IN + WHEEL_W / 2
 X_WHEEL_OUT = X_WHEEL_IN + WHEEL_W
 
 # ----------------------------------------------------------------------------------------------- chassis masters
-WALL = 2.0                         # printed outer wall (>= WALL_FDM_MIN; flexes and returns under a tooth)
-RIB = 2.0                          # internal rib thickness (motor back walls)
+WELL_R = 0.8                       # corners of the wheel wells in plan: below WHEEL_RUN, so the tyre corner keeps its clearance
 CORNER_R = 3.5                     # plan-view outer corner radius: small enough that the wheel rim corner clears the cavity corner by WHEEL_RUN
 PLATE_T = 1.5                      # carbon laminate plates (stock cf_plate gauge; invertible: two "tops"). The M2 csk cone is
                                    # 0.85 deep (dk/2 + csk_clear/2 - clearance/2 at 90 deg); the ring it leaves over the far face
@@ -98,7 +98,6 @@ HALF_L_TUB = Y_AXLE + WHEEL_OD / 2 + WHEEL_RUN + WALL  # symmetric front / rear
 PLATE_HALF_W, PLATE_HALF_L = HALF_W_TUB, HALF_L_TUB     # plates share the tub outline
 WELL = dict(x0=X_WHEEL_IN - WHEEL_RUN, x1=X_WHEEL_OUT + WHEEL_RUN,      # wheel pocket, notched through the side wall
             y0=Y_AXLE - WHEEL_OD / 2 - WHEEL_RUN, y1=Y_AXLE + WHEEL_OD / 2 + WHEEL_RUN)
-NOTCH_X1 = HALF_W_TUB + 0.2                            # notch runs out past the tub face: wheels exit sideways
 
 # ------------------------------------------------------------------------------------------- bays (catalogue parts)
 # Placements are catalogue frame origins (box parts are centred), on the base plate top face, inside the tub cavity.
@@ -107,27 +106,33 @@ NOTCH_X1 = HALF_W_TUB + 0.2                            # notch runs out past the
 # for the pack at its old x-spanning pose - it crossed the -x rib lane), ESC centre-right (motor ports on the -y face),
 # switch lower-right (actuator up through the plate hole), receiver left-mid ahead of the pack.
 Z_BAY = Z_TUB0                                                  # parts sit on the base plate
-BAT_AT = (-18.7, -1.98)                                          # pack rot -90: x -28.58..-8.83, y -26.12..10.12 (measured)
-RAIL_NOTCHES = [(-18.7, 20.4)]                                   # -y inner rail relief: pack lane only (x centre, width + 2*fit)
+BAT_AT = (-18.7, 0.0)                                            # pack rot -90: between the cheeks of the front and the rear motor
 BAT_ROT = (0.0, 0.0, -90.0)
 BAT_Z = Z_BAY + _bay.POUCH_CLEARANCE + BATTERY["h"] / 2
 ESC_AT = (7.1, 0.0, 13.9)                                       # measured free spot (probe --place): box x -4.4..18.6 y -9.5..9.5, shelf over the pack lane; z raised so the shelf underside clears the switch top by 0.35
 ESC_ROT = (0.0, 0.0, 180.0)
 ESC_Z = ESC_AT[2]
-SWITCH_AT = (21.0, -12.5)                                       # x 14.65..27.35, y -18.85..-6.15 (rot -90: frame x -> world -y)
+SWITCH_AT = (21.0, -12.2)                                       # its fit gap ends at the rear motor's cheek (rot -90: frame x -> world -y)
 SWITCH_ROT = (0.0, 0.0, -90.0)
 SWITCH_Z = Z_BAY + MOTOR_FIT + SWITCH["body"][2] / 2
 RX_AT = (3.6, 4.5, Z_BAY + RX_E.shape["size"][2] / 2 + 0.1)  # measured free spot (probe --place): box x -6.4..13.6 y -2.5..11.5; clear of the battery/switch wire lane that crosses y -12..-8.7
 
                                                    # sits on the base plate through the 0.1 tape
 RX_ROT = (0.0, 0.0, 0.0)                                        # pins west-edge toward the esc; -y face keeps 0.65+ off the switch pocket wall
+
+# boxes that the tub keeps free (robot.cad.chassis checks them against each other and the walls)
+_on_plate = lambda cid, at, rot, z, h: Pack.of(cid, round(rot[2]) % 360).at(at[0], at[1], z - h / 2)  # noqa: E731
+BATTERY_BOX = _on_plate(BATTERY_ID, BAT_AT, BAT_ROT, BAT_Z, BATTERY["h"])
+ESC_BOX = _on_plate(ESC_ID, ESC_AT, ESC_ROT, ESC_Z, ESC["h"])
+RX_BOX = _on_plate(RX_ID, RX_AT, RX_ROT, RX_AT[2], RX_E.shape["size"][2])
+SW_SKY_OFF_X = -3.175              # middle of the switch with its leads, from the middle of its body
+SWITCH_BOX = _on_plate(SWITCH_ID, (SWITCH_AT[0] + SW_SKY_OFF_X, SWITCH_AT[1]), SWITCH_ROT, SWITCH_Z, SWITCH["body"][2])
 SWITCH_ACCESS_R = RULES.driver_access_radius_mm                 # access hole in BOTH plates (invertible)
 
 # sky hole over the switch's aabb ANGLE centre: the part's bbox doubles in x for the 6.35 lead overhang, so the
 # bbox centre (= what an access probe shoots +Z through) sits 3.175 west of SWITCH_AT, under solid plate: cut a
 # narrow second hole there; the part itself (and main disc) stay untouched; battery/esc rays can't use it (blocked
 # by the ESC solid west of x 18.6 and by ESC_CAP_SOUTH_X1 east of it).
-SW_SKY_OFF_X = -3.175
 SW_SKY_R = 3.30
 
 
@@ -150,12 +155,12 @@ def switch_sky_pins():
     cy = SWITCH_AT[1]
     return ((cx - 4.7625, cy, SW_PIN_R),)
 
-# switch capture pocket (tub._switch_pocket): walls clamp the body on +y/+x, the -y inner rail and the motor rib
-# close the other sides; walls rise past the switch top (SWITCH_Z + bz/2 = 9.15) so it stays captured inverted
+# switch capture pocket (tub.CHASSIS): walls clamp the body on +y/+x, the rear motor's cheek closes -y; they rise past the
+# switch top so it stays captured inverted
 SW_POCKET_FIT = 0.3                # wall inner face off the switch body faces (printed fit)
 SW_POCKET_T = 0.9                  # capture-wall thickness (min printed wall)
-SW_POCKET_Z1 = 10.0                # wall top: past the switch top
-SW_POCKET_MERGE = 0.5              # +x wall reach into the +y rail: one solid with the shell
+SW_POCKET_UP = SWITCH_Z + SWITCH["body"][2] / 2 + 0.35 - Z_BASE    # walls rise from the frame's underside past the switch top, up to the ESC shelf
+SW_POCKET_SHARE = 1.1              # walls run on past the switch's corners, into each other and the motor's cheek
 
 def switch_hole_xy():
     """(x, y, r) of the switch access hole in BOTH plates. One hole serves two masters: the actuator (frame
@@ -169,12 +174,6 @@ def switch_hole_xy():
     hx = (SWITCH_AT[0] + ax) / 2
     hy = (SWITCH_AT[1] + ay) / 2
     return (hx, hy, math.hypot(ax - hx, ay - hy) + SWITCH_ACCESS_R + 0.2)
-
-# motor back ribs: stand in the cavity, merge with the front / rear walls, back the motor pockets
-MOTOR_RIB_X0 = X_MOTOR_BACK - MOTOR_FIT - RIB                   # rib spans x MOTOR_RIB_X0 .. X_MOTOR_BACK - MOTOR_FIT
-MOTOR_RIB_Y0 = WELL["y0"]                                       # rib y range starts at the wheel pocket's y range
-MOTOR_RIB_Y1 = HALF_L_TUB                                       # ... extended into the front wall so the rib is one solid with the shell
-LEAD_SLOT = dict(w=8.0, h=4.5)                                  # wire slot through the rib at each motor's terminals (3-wire bundle ~3.9 + fit 0.3/side)
 
 # esc shelf (tub._esc_shelf): the ESC sits on a printed shelf one solid with the tub; capture walls clamp it like
 # the switch pocket - the case takes no adhesive and has no mounting holes
@@ -192,15 +191,15 @@ ESC_CAP_T = 0.9                    # capture-wall thickness
 ESC_CAP_RISE = 1.0                 # walls rise past the esc top: captured inverted
 ESC_CAP_SINK = 0.1                 # walls root into the shelf plate: no zero-thickness seam
 
-# boolean cut overshoots (tub._notches and friends): cuts pierce the faces they open
-CUT_OVER = 0.2                     # generic cut overshoot past the pierced face
-NOTCH_GAP = 0.05                   # wheel notch starts just clear of the bulkhead +x face
-FIN_TIP_BACK = 0.1                 # fin-tip cut starts just behind the WALL_FDM_MIN knife edge
-# motor side rails: clamp the gearbox plate stack from +-y (arch.motor_clamp needs structure on both sides of 2 axes)
-RAIL_T = 1.0
-RAIL_Y_IN = Y_AXLE - 6.0                                        # the N10 can is 12 mm wide (y = Y_AXLE +- 6); rails sit just outside
-RAIL_Z0, RAIL_Z1 = Z_AXLE - 5.0 - MOTOR_FIT, Z_AXLE + 5.0 + MOTOR_FIT
-SHAFT_HOLE_R = 2.5                                              # shaft clearance hole through the bulkhead: clears the D-shaft's flat corners (corner r 2.12) + 0.38 fit
+# motor seats: two long cheeks, a pad under the gearbox, a stop behind the can
+MOTOR_EASE = 0.1                   # cheek to can, each side: the least printed fit
+RAIL_T = 1.0                       # cheek thickness
+RAIL_IN = Y_AXLE - MOT.width / 2 - MOTOR_EASE - RAIL_T          # inner face of the cheek nearest the middle
+RAIL_UP = MOT.height + MOTOR_FIT                                # cheeks and stop rise past the can
+MOTOR_STOP_T = 1.4                 # fits beside the solder tabs
+MOTOR_PADS = (X_GB_FACE - 5.0, X_GB_FACE - 3.0)                 # pad under the gearbox plates
+SHAFT_GAP = 0.5                    # shaft bushing to the slot in the well wall
+TAB_HALF = 5.0                     # lead slots through the stop end this far from the shaft axis
 
 # ------------------------------------------------------------------------------------------------------ fastening
 # Plate bolts: M2 csk screws from each plate into printed columns in the tub (nylon takes a thread-forming screw).

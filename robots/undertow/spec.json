@@ -54,7 +54,7 @@
    ],
    "rotates_with": "fixed",
    "sharp_corners_ok": "the flagged concave corners are where the lead slots and tap drills break through the rib / pad faces: knife edges between two cuts in an open cavity, not load-bearing notches; every structural wall is the full WALL 2.0 mm",
-   "label": "printed nylon shell: hollow cavity, 4 motor spine ribs with lead slots, 6 bolt columns, 6 skirt pads, front pivot cheeks + nyloc boss"
+   "label": "printed nylon shell: open frame with wheel wells, 4 motor seats with lead slots, 6 bolt posts, 6 skirt pads, front pivot cheeks + nyloc boss"
   },
   {
    "id": "top_plate",
@@ -618,7 +618,7 @@
    "catalog": "palmpower_2s_180_45c",
    "at": [
     -18.7,
-    -1.98,
+    0.0,
     8.45
    ],
    "rot": [
@@ -675,7 +675,7 @@
    "catalog": "fingertech_mini_switch",
    "at": [
     21.0,
-    -12.5,
+    -12.2,
     6.475
    ],
    "rot": [
@@ -1417,17 +1417,17 @@
    "via": [
     [
      21.175,
-     -1.98,
+     0.0,
      8.45
     ],
     [
      21.175,
-     -1.98,
+     0.0,
      18.0
     ],
     [
      2.0,
-     -1.98,
+     0.0,
      18.0
     ],
     [
@@ -1437,7 +1437,7 @@
     ],
     [
      8.3,
-     -8.69,
+     -8.39,
      6.475
     ]
    ]
@@ -1452,12 +1452,12 @@
    "via": [
     [
      8.3,
-     -16.31,
+     -16.01,
      6.475
     ],
     [
      9.5,
-     -16.31,
+     -16.01,
      6.475
     ],
     [
