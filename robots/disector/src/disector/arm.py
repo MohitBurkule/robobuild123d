@@ -23,14 +23,19 @@ def _bar(r0, r1, half, x0, x1):
     return slab_x([_polar(r0, -half, d), _polar(r1, -half, d), _polar(r1, half, d), _polar(r0, half, d)], x0, x1)
 
 
+def lock_direction():
+    a = math.radians(P.LOCK_ANGLE)
+    return [0, round(math.cos(a), 4), round(math.sin(a), 4)]
+
+
 def build_arm():
-    plate = slab_x(P.ARM_TOP + P.ARM_REAR, P.ARM_X0, P.ARM_X1, P.ARM_EDGE_R)
+    plate = slab_x(P.ARM_TOP + P.ARM_REAR, P.ARM_X0, P.ARM_X1, P.ARM_EDGE_R, bend=P.ARM_BEND)
     plate = plate + rod_x(P.HEAD_R, P.ARM_X0, P.ARM_X1, P.HEAD_Y, P.HEAD_Z)
     plate = plate + rod_x(P.HUB_R, P.ARM_X0, P.HUB_X1, P.PIVOT_Y, P.PIVOT_Z)
     arm = solid(plate + _bar(0, P.LOCK_EAR_R, P.LOCK_EAR_W / 2, P.ARM_X0, P.ARM_X1))
     arm = soften(arm, P.ROOT_R).solids()[0]
     g = P.SLIP
-    arm = arm - _bar(P.LOCK_TONGUE_R - g, P.FAR, P.LOCK_W / 2 + g, P.LOCK_X0 - g, P.LOCK_X0 + P.LOCK_TONGUE_T + g)
+    arm = arm - _bar(P.LOCK_TONGUE_R - g, P.FAR, (P.LOCK_W - P.PIN_PRESS) / 2, P.LOCK_X0 - g, P.LOCK_X0 + P.LOCK_TONGUE_T + g)
     arm = arm - rod_x(P.MOTOR_TAIL_R, P.ARM_X0 - 1, P.ARM_X1 + 1, P.HEAD_Y, P.HEAD_Z)
     arm = arm - rod_x(P.SPLINE_SCREW_R, P.ARM_X0 - 1, P.HUB_X1 + 1, P.PIVOT_Y, P.PIVOT_Z)
     return solid(arm - rod_x(P.PIN_R, P.ARM_X0 - 1, P.SPLINE_BORE_END, P.PIVOT_Y, P.PIVOT_Z))

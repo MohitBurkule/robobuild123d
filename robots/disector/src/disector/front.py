@@ -63,6 +63,13 @@ def build_fork(side):
     return mirrored(solid(f - rod_x(P.HINGE_R + P.FORK_GAP, x - P.FAR, x + P.FAR, P.HINGE_Y, P.HINGE_Z)), side)
 
 
+def fin_key(gap=0.0):
+    """Tongue on the back of the fin's pad (grown by `gap` it cuts the slot in the tub)."""
+    (x0, x1), (s0, s1) = P.FIN_KEY_X, P.FIN_KEY_S
+    pts = [(x0 - gap, s0 - gap), (x1 + gap, s0 - gap), (x1 + gap, s1 + gap), (x0 - gap, s1 + gap)]
+    return slab_n(pts, -P.SHEET_T - P.FIN_KEY_L - gap, -P.SHEET_T + P.OVER)
+
+
 def build_fin(side):
     """Flared outer arm: pad with two screws and an upright strip that runs outward and forward."""
     pad = _above_belly(slab_n(P.FIN_PAD, -P.SHEET_T, P.FIN_PAD_T, P.ROOT_R))
@@ -72,4 +79,5 @@ def build_fin(side):
     pts = [bd.Vector(x0, y0, P.Z_BELLY), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP), bd.Vector(x0, y0, P.FIN_TOP_ROOT)]
     strip = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(pts, close=True)), out)
     strip = strip - slab_n([(-P.FAR, -P.FAR), (P.FAR, -P.FAR), (P.FAR, P.FAR), (-P.FAR, P.FAR)], -P.FAR, 0)
-    return mirrored(solid(soften(solid(pad + strip), P.ROOT_R)), side)
+    fin = soften(solid(pad + strip), P.ROOT_R).solids()[0]
+    return mirrored(solid(fin + fin_key()), side)

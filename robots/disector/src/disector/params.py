@@ -19,7 +19,8 @@ SLIP = 0.15                               # printed parts that slide together
 EMBED = 0.1                               # added blocks start this far inside the wall they grow from
 OVER = 1.0                                # cutters run past the face
 FAR = 200.0                               # past every face of the robot
-ROOT_R = 0.8                              # blend of inside corners
+LOAD_REACH = 5.0                          # corners this close to a screw are rounded
+ROOT_R = 1.05                             # blend of inside corners
 
 # --- Body section (y, z), the same from side to side ------------------------------------------------------------------
 Y_TOP, Z_TOP, Z_BELLY = 1.7, 30.0, 1.5
@@ -43,9 +44,9 @@ SKIN = 1.5                                # (choice)
 SHEET_T = 0.8
 Z_FLOOR = Z_BELLY + SKIN
 Z_DECK = Z_TOP - SKIN                     # underside of the green deck
-DECK_Y = (-25.5, -1.0)
+DECK_Y = (-24.9, 0.7)
 BACK_Y = DECK_Y[0]
-FLOOR_END = -36.0                         # the floor stops here, the curved back closes the rest
+FLOOR_END = -34.9                         # the floor stops here, the curved back closes the rest
 
 # --- Drive: one N10 per side, wheels inside the body -----------------------------------------------------------------
 WHEEL_R, WHEEL_HALF_W = 10.0, 4.0         # catalog wheel_20x8
@@ -72,8 +73,8 @@ CRADLE_T = 1.2
 LEDGE = 1.4                               # the servo stands on this much of each end wall
 ARM_X0, ARM_X1 = -23.8, -19.5             # arm plate; its right face carries the saw motor
 HUB_X1 = SERVO_X0 - TOUCH
-HUB_R = 7.0
-HUB_ROOM = 0.9                            # air round the hub and the arm
+HUB_R = 6.7
+HUB_ROOM = 0.8                            # air round the hub and the arm
 SPLINE_SCREW_R, SPLINE_BORE_END = 1.1, HUB_X1 - 3.2
 PIN_R, PIN_X0 = 1.5, -30.4                # 3 mm steel pin pressed in the hub, turns in a saddle of the tub
 PIN_RUN, PIN_PRESS = 0.12, 0.05
@@ -105,7 +106,7 @@ ARM_TOP = [(-22.0, 29.4), (-28.0, 28.8), (-34.0, 28.0), (-39.5, 27.4), (-42.0, 2
 ARM_REAR = [(-63.2, 82.0), (-71.6, 66.0), (-73.0, 51.2), (-72.7, 43.9), (-70.9, 33.4), (-69.3, 21.0), (-67.2, 10.4), (-65.2, 11.2), (-60.5, 18.7),
             (-57.4, 12.4), (-55.2, 14.0), (-51.0, 15.0), (-44.0, 17.0), (-37.5, 18.9), (-24.0, 19.6), (PIVOT_Y, 22.0)]
 # param: end
-ARM_EDGE_R = 0.6
+ARM_EDGE_R, ARM_BEND = 0.6, 25.0         # only corners that turn more than this many degrees are rounded
 
 # --- Saw lock: blue bar pushed in from the rim; its fin fills one slot of the saw, its tongue sits in the arm head -----
 LOCK_SLOT = 2                             # number of the slot it uses, counted from SLOT_PHASE
@@ -119,7 +120,8 @@ LOCK_EAR_R, LOCK_EAR_W = 16.6, 9.0
 # --- Front: sheet, eyes, tine mounts, flared arms; slope frame (x, s down the slope, n out of it) ----------------------
 SHEET = [(48.2, 0.9), (48.2, 16.7), (25.0, 16.7), (20.0, 22.5), (17.6, 30.4), (-17.6, 30.4), (-20.0, 22.5), (-25.0, 16.7), (-48.2, 16.7), (-48.2, 0.9)]
 SHEET_R = 0.8
-SHEET_SCREWS = [(44.6, 3.9), (36.4, 3.9), (6.0, 3.9), (6.4, 26.2)]
+SHEET_BOSS_L, SHEET_BOSS_R = 5.2, 2.2
+SHEET_SCREWS = [(45.0, 3.9), (37.9, 3.9), (6.0, 3.9), (6.4, 26.2)]
 EYE_AT, EYE_R, EYE_T = [(6.3, 14.0), (-5.0, 14.0)], 6.2, 1.2
 PEG_R, PEG_L, PEG_PRESS = 1.6, 2.2, 0.05           # peg behind each eye, pressed in a hole of the sheet
 IRIS_R, IRIS_T, IRIS_IN, PUPIL_R = 4.7, 0.4, 0.3, 1.5
@@ -130,12 +132,12 @@ MOUNT_SCREWS = [(0.0, 20.9), (-6.3, 26.6), (6.3, 26.6)]
 MOUNT_NECK_HALF = 3.7
 HINGE_Y, HINGE_Z = 32.5, 5.6
 CLEVIS_HALF, CLEVIS_Y0 = 5.2, 28.0
-CLEVIS_SIDE = [(HINGE_Y - 4.6, 1.5), (HINGE_Y - 4.6, 7.6), (HINGE_Y - 1.5, 9.6), (HINGE_Y + 3.0, 9.2), (45.0, 3.0), (45.0, 1.5)]
+CLEVIS_SIDE = [(HINGE_Y - 6.4, 1.5), (HINGE_Y - 6.4, 8.6), (HINGE_Y - 1.5, 9.6), (HINGE_Y + 3.0, 9.2), (45.0, 3.0), (45.0, 1.5)]
 CLEVIS_ROUND = {1: 1.0, 2: 2.0, 3: 2.0}
-NECK_SIDE = [(15.0, 11.0), (19.0, 8.0), (30.0, 7.6), (30.0, 1.5), (15.0, 1.5)]
+NECK_SIDE = [(11.0, 11.0), (19.0, 8.0), (30.0, 7.6), (30.0, 1.5), (11.0, 1.5)]
 FORK_T, FORK_GAP = 2.0, 0.2
 FORK_LEN = 40.4
-FORK_TIP_Z = 0.4
+FORK_TIP_Z = 0.8
 FORK_REST = math.degrees(math.asin((HINGE_Z - FORK_TIP_Z) / FORK_LEN))      # tip on the floor
 FORK_SIDE = [(-2.9, -2.9), (4.0, -2.9), (26.0, -2.2), (38.6, -0.5), (FORK_LEN, 0.0), (39.6, 0.6), (24.0, 2.2), (4.0, 2.9), (-2.9, 2.9)]     # along / above the blade
 FORK_EDGE_R = 0.4
@@ -143,27 +145,28 @@ FORK_DROOP = 9.0                          # further down than level floor, as in
 HINGE_R = 1.0
 FIN_PAD = [(48.4, 18.4), (39.0, 17.2), (39.6, 32.8), (48.4, 32.8)]
 FIN_PAD_T = 3.2
-FIN_SCREWS = [(41.6, 21.4), (44.6, 28.2)]
+FIN_SCREWS = [(41.6, 21.6), (44.6, 26.6)]
+FIN_KEY_X, FIN_KEY_S, FIN_KEY_L = (43.2, 47.2), (17.8, 19.4), 3.4      # tongue behind the pad, seated in a slot of the tub
 FIN_T = 3.0
 FIN_ROOT, FIN_TIP = (46.2, 13.2), (72.2, 50.6)
-FIN_Z0, FIN_TOP_ROOT, FIN_TOP_TIP = 0.6, 15.6, 12.3
+FIN_Z0, FIN_TOP_ROOT, FIN_TOP_TIP = 1.0, 15.6, 12.3
 
 # --- Deck, strip, servo cover, switch --------------------------------------------------------------------------------
 STRIP_T = 1.5
 # param: organic bat-wing strip, traced from the photo in the plane z = 32
 STRIP_FRONT = [(46.4, -4.8), (46.4, 0.2), (41.5, 2.2), (37.0, 3.0), (30.0, 1.8), (22.0, 1.2), (13.6, 1.6), (13.0, 3.6), (9.6, 2.0), (3.0, 2.0), (-3.0, 3.4),
                (-9.0, 3.8), (-17.0, 3.8), (-24.0, 3.2), (-30.0, 1.6), (-38.5, 2.6), (-43.0, 1.6), (-46.4, 0.0)]
-STRIP_REAR = [(-46.4, -6.6), (-42.0, -7.6), (-37.0, -6.6), (-32.0, -7.4), (32.0, -7.4), (37.0, -6.6), (42.0, -7.4)]
+STRIP_REAR = [(-46.4, -6.6), (-42.0, -7.6), (-37.0, -6.6), (-32.0, -7.7), (7.5, -7.7), (10.5, -6.8), (32.0, -6.8), (37.0, -6.6), (42.0, -7.4)]
 # param: end
-STRIP_SCREWS = [43.4, 34.2]
-STRIP_SCREW_Y = -3.6
-COVER_X = (-13.7, 10.6)
-COVER_SIDE = [(-25.0, Z_DECK), (-25.0, Z_TOP), (-17.8, 38.0), (-10.6, 38.0), (-7.8, Z_TOP), (-7.8, Z_DECK)]
+STRIP_SCREWS = [41.6, 34.2]
+STRIP_SCREW_Y = -1.7
+COVER_X = (-15.15, 10.6)
+COVER_SIDE = [(-24.4, Z_DECK), (-24.4, Z_TOP), (-17.8, 38.0), (-10.6, 38.0), (-7.8, Z_TOP), (-7.8, Z_DECK)]
 COVER_WALL = 1.2
 COVER_FLANGE = 1.4
 COVER_EAR_X = 16.6
-COVER_SCREWS = [(13.7, -19.2), (13.7, -12.2)]
-SWITCH_X, SWITCH_Y = -20.5, -4.2
+COVER_SCREWS = [(13.7, -19.4), (13.7, -9.0)]
+SWITCH_X, SWITCH_Y = -21.0, -3.4
 SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP = 7.5, 1.75, 2.25       # catalog switch: ear hole pitch, ear underside and top above its origin
 SWITCH_AT = [SWITCH_X, SWITCH_Y, Z_TOP + STRIP_T - SWITCH_UNDER]
 SWITCH_BODY = (5.3, 2.9)
@@ -172,17 +175,17 @@ SWITCH_PLATE = (10.6, 3.9)
 SWITCH_LEVER = (3.4, 1.9)                 # half window for the lever's travel
 
 # --- Curved back -----------------------------------------------------------------------------------------------------
-BACK_SCREWS_X = [38.4, 22.0, -38.4]       # through the back into a tongue of the deck
-BACK_SCREW_Y, BACK_SCREW_Z = -27.4, Z_TOP - 0.3
-BACK_LOW_Y = -38.2                        # seat of the low screws
-TONGUE_HALF, TONGUE_Y, TONGUE_Z = 3.0, (-31.4, -22.0), 21.8
+BACK_SCREW_X = 36.6                       # through the back into a block on each gearbox wall
+BACK_SCREW_Y, BACK_SCREW_Z = -32.4, 24.0
+BACK_BLOCK_Y, BACK_BLOCK_Z = (-30.7, -23.9), (20.8, 27.4)
+BACK_LOW_Y = -39.55                       # seat of the low screws, on the flat of the back
 BACK_LOW = [(4.6, 8.6), (-4.6, 8.6)]      # (x, z) screws into the pillar between the gearmotors
-PILLAR_HALF, PILLAR_Y = 8.6, (-36.4, -30.6)
+PILLAR_HALF, PILLAR_Y = 8.6, (-36.6, -28.4)
 
 # --- Side plates and wheel guards --------------------------------------------------------------------------------------
-PLATE_SCREWS = [(-6.6, 24.6), (-1.6, 9.6)]
+PLATE_SCREWS = [(-1.6, 21.4), (-1.6, 9.6)]
 PLATE_REAR_SCREW = (-34.6, 12.6)
-GUARD = [(-29.6, 28.0), (-26.6, 29.4), (-14.0, 29.4), (-13.0, 27.2), (-16.6, 22.4), (-16.8, 12.6), (-15.6, 9.6), (-16.4, 5.4), (-22.2, 4.4), (-22.6, 22.4)]
+GUARD = [(-29.6, 23.2), (-29.6, 28.2), (-26.6, 29.4), (-14.0, 29.4), (-13.4, 23.4), (-16.6, 21.5), (-16.6, 12.6), (-15.6, 9.6), (-16.0, 5.2), (-22.4, 4.4), (-22.4, 22.6)]
 GUARD_T = 1.6
 GUARD_FIN_Y = (-22.4, -20.2)
 GUARD_FIN = [(0.0, 4.6), (2.0, 4.6), (10.6, 22.0), (10.6, 29.4), (0.0, 27.4)]             # out of the plate, height
@@ -197,8 +200,8 @@ MOUNT_BOSS_L = 6.4
 # --- Electronics -----------------------------------------------------------------------------------------------------
 BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180, standing on its long edge
 BATTERY_AT = [32.6, -14.6 + BATTERY_HALF[2], Z_FLOOR + SEAT + BATTERY_HALF[1]]
-RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, standing on its long edge
-RX_AT = [-1.0, -5.6, Z_FLOOR + SEAT + RX_HALF[1]]
+RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, standing on end
+RX_AT = [0.0, -5.75, Z_FLOOR + SEAT + RX_HALF[0]]
 ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, standing on end
 ESC_AT = [-37.5, -14.6 + ESC_HALF[2], Z_FLOOR + SEAT + ESC_HALF[0]]
 FENCE_T, FENCE_H = 1.2, 3.6
@@ -207,7 +210,7 @@ GREEN, DARK_GREEN, BLUE, BLACK, ORANGE = "#1c7a45", "#16603a", "#2b3a9e", "#1721
 SHEET_COLOR, CLEAR, LOCK_BLUE, WHITE = "#c9b7b4", "#3c5a52", "#1a5fb4", "#f1f1ee"
 
 FORK_LIFT = 20.0
-PRESS = {("press_fit", "pivot"): PIN_PRESS, ("press_fit", "wheel"): 0.1, ("press_fit", "eyes"): PEG_PRESS}      # mm of interference
+PRESS = {("press_fit", "pivot"): PIN_PRESS, ("press_fit", "saw_l"): PIN_PRESS, ("press_fit", "wheel"): 0.1, ("press_fit", "eyes"): PEG_PRESS}      # mm of interference
 # --- Wires -----------------------------------------------------------------------------------------------------------
 LEAD_Y, LEAD_X = -62.0, ARM_X1 + 1.5      # the saw leads run on the arm's right face
 LEAD_VIA = [[-28.0, 8.0, 14.0], [-12.0, 2.0, 24.0], [-17.0, -11.0, 33.5], [LEAD_X, -30.0, 30.5], [LEAD_X, -46.0, 24.0], [LEAD_X, LEAD_Y, 40.0], [LEAD_X, LEAD_Y - 4.0, 60.0]]

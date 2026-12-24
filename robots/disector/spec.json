@@ -529,14 +529,14 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -1.0,
-    -5.6,
-    11.15
+    0.0,
+    -5.75,
+    14.65
    ],
    "rot": [
-    90,
     0,
-    0
+    -90,
+    90
    ],
    "retained": "pocket"
   },
@@ -561,8 +561,8 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    -20.5,
-    -4.2,
+    -21.0,
+    -3.4,
     29.75
    ],
    "rot": [
@@ -938,8 +938,8 @@
    "id": "f_strip_l1",
    "designation": "M2x10",
    "at": [
-    -43.4,
-    -3.6,
+    -41.6,
+    -1.7,
     31.5
    ],
    "dir": [
@@ -977,7 +977,7 @@
    "designation": "M2x10",
    "at": [
     -34.2,
-    -3.6,
+    -1.7,
     31.5
    ],
    "dir": [
@@ -1014,8 +1014,8 @@
    "id": "f_switch_l",
    "designation": "M2x10",
    "at": [
-    -28.0,
-    -4.2,
+    -28.5,
+    -3.4,
     33.0
    ],
    "dir": [
@@ -1055,8 +1055,8 @@
    "id": "f_strip_r1",
    "designation": "M2x10",
    "at": [
-    43.4,
-    -3.6,
+    41.6,
+    -1.7,
     31.5
    ],
    "dir": [
@@ -1094,7 +1094,7 @@
    "designation": "M2x10",
    "at": [
     34.2,
-    -3.6,
+    -1.7,
     31.5
    ],
    "dir": [
@@ -1131,8 +1131,8 @@
    "id": "f_switch_r",
    "designation": "M2x10",
    "at": [
-    -13.0,
-    -4.2,
+    -13.5,
+    -3.4,
     33.0
    ],
    "dir": [
@@ -1173,7 +1173,7 @@
    "designation": "M2x8",
    "at": [
     13.7,
-    -19.2,
+    -19.4,
     30.0
    ],
    "dir": [
@@ -1211,7 +1211,7 @@
    "designation": "M2x8",
    "at": [
     13.7,
-    -12.2,
+    -9.0,
     30.0
    ],
    "dir": [
@@ -1245,26 +1245,26 @@
    "removable": true
   },
   {
-   "id": "f_back_1",
-   "designation": "M2x6",
+   "id": "f_back_l",
+   "designation": "M2x8",
    "at": [
-    38.4,
-    -27.4,
-    29.7
+    -36.6,
+    -32.4,
+    24.0
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "back"
    ],
-   "threads_into": "deck",
+   "threads_into": "tub",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1274,34 +1274,34 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 1.7,
     "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 6.8
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
-   "id": "f_back_2",
-   "designation": "M2x6",
+   "id": "f_back_r",
+   "designation": "M2x8",
    "at": [
-    22.0,
-    -27.4,
-    29.7
+    36.6,
+    -32.4,
+    24.0
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "back"
    ],
-   "threads_into": "deck",
+   "threads_into": "tub",
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1311,56 +1311,19 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.2,
+    "grip": 1.7,
     "tap_d": 1.6,
-    "thread_depth": 5.3
-   },
-   "tool": "hex1.3",
-   "removable": true
-  },
-  {
-   "id": "f_back_3",
-   "designation": "M2x6",
-   "at": [
-    -38.4,
-    -27.4,
-    29.7
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "back"
-   ],
-   "threads_into": "deck",
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "cbore_d": 3.9,
-    "cbore_depth": 0.0,
-    "grip": 1.2,
-    "tap_d": 1.6,
-    "thread_depth": 5.3
+    "thread_depth": 6.8
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_backlow_1",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
     4.6,
-    -38.2,
+    -39.55,
     8.6
    ],
    "dir": [
@@ -1375,7 +1338,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1385,19 +1348,19 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.8,
+    "grip": 2.95,
     "tap_d": 1.6,
-    "thread_depth": 6.7
+    "thread_depth": 7.55
    },
    "tool": "hex1.3",
    "removable": true
   },
   {
    "id": "f_backlow_2",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
     -4.6,
-    -38.2,
+    -39.55,
     8.6
    ],
    "dir": [
@@ -1412,7 +1375,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1422,9 +1385,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.8,
+    "grip": 2.95,
     "tap_d": 1.6,
-    "thread_depth": 6.7
+    "thread_depth": 7.55
    },
    "tool": "hex1.3",
    "removable": true
@@ -1645,7 +1608,7 @@
    "id": "f_sheet_l1",
    "designation": "M2x6",
    "at": [
-    -44.6,
+    -45.0,
     3.3049,
     26.4455
    ],
@@ -1682,7 +1645,7 @@
    "id": "f_sheet_l2",
    "designation": "M2x6",
    "at": [
-    -36.4,
+    -37.9,
     3.3049,
     26.4455
    ],
@@ -1905,8 +1868,8 @@
    "designation": "M2x10",
    "at": [
     -41.6,
-    13.4229,
-    11.8128
+    13.5052,
+    11.6305
    ],
    "dir": [
     0.0,
@@ -1942,8 +1905,8 @@
    "designation": "M2x10",
    "at": [
     -44.6,
-    16.2212,
-    5.6153
+    15.5628,
+    7.0735
    ],
    "dir": [
     0.0,
@@ -1988,8 +1951,7 @@
     0.0
    ],
    "through": [
-    "mount_l",
-    "fork_l"
+    "mount_l"
    ],
    "threads_into": "mount_l",
    "head": "button",
@@ -2018,8 +1980,8 @@
    "designation": "M2x6",
    "at": [
     -49.9,
-    -6.6,
-    24.6
+    -1.6,
+    21.4
    ],
    "dir": [
     1.0,
@@ -2242,7 +2204,7 @@
    "id": "f_sheet_r1",
    "designation": "M2x6",
    "at": [
-    44.6,
+    45.0,
     3.3049,
     26.4455
    ],
@@ -2279,7 +2241,7 @@
    "id": "f_sheet_r2",
    "designation": "M2x6",
    "at": [
-    36.4,
+    37.9,
     3.3049,
     26.4455
    ],
@@ -2502,8 +2464,8 @@
    "designation": "M2x10",
    "at": [
     41.6,
-    13.4229,
-    11.8128
+    13.5052,
+    11.6305
    ],
    "dir": [
     0.0,
@@ -2539,8 +2501,8 @@
    "designation": "M2x10",
    "at": [
     44.6,
-    16.2212,
-    5.6153
+    15.5628,
+    7.0735
    ],
    "dir": [
     0.0,
@@ -2585,8 +2547,7 @@
     0.0
    ],
    "through": [
-    "mount_r",
-    "fork_r"
+    "mount_r"
    ],
    "threads_into": "mount_r",
    "head": "button",
@@ -2615,8 +2576,8 @@
    "designation": "M2x6",
    "at": [
     49.9,
-    -6.6,
-    24.6
+    -1.6,
+    21.4
    ],
    "dir": [
     -1.0,
@@ -2947,13 +2908,7 @@
    "a": "back",
    "b": "tub",
    "method": "screw",
-   "reason": "two low screws pull the back against the pillar between the gearmotors"
-  },
-  {
-   "a": "back",
-   "b": "deck",
-   "method": "screw",
-   "reason": "three top screws tie the back to the tongues under the deck's rear edge"
+   "reason": "two top screws go into blocks over the wheels, two low screws pull the back against the pillar between the gearmotors"
   },
   {
    "a": "deck",
@@ -3056,8 +3011,9 @@
   {
    "a": "saw_lock",
    "b": "arm",
-   "method": "interlock",
-   "reason": "tongue in the arm head and fin in one slot of the saw, so the saw cannot turn"
+   "method": "press_fit",
+   "reason": "tongue in the arm head and fin in one slot of the saw, so the saw cannot turn",
+   "interference_mm": 0.05
   },
   {
    "a": "battery",
@@ -3069,7 +3025,7 @@
    "a": "rx",
    "b": "tub",
    "method": "interlock",
-   "reason": "receiver stands on edge between the servo wall and a fence; a post of the deck holds it down"
+   "reason": "receiver stands on end between the servo wall and a fence; a post of the deck holds it down"
   },
   {
    "a": "wesc",
@@ -3106,6 +3062,12 @@
    "b": "tub",
    "method": "screw",
    "reason": "two M2 screws clamp the arm's pad on bosses behind the slope"
+  },
+  {
+   "a": "fin_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "tongue behind the pad sits 3.4 mm deep in a slot of the tub, so bending bears on the slot"
   },
   {
    "a": "motor_l",
@@ -3151,6 +3113,12 @@
    "reason": "two M2 screws clamp the arm's pad on bosses behind the slope"
   },
   {
+   "a": "fin_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "tongue behind the pad sits 3.4 mm deep in a slot of the tub, so bending bears on the slot"
+  },
+  {
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
@@ -3179,6 +3147,56 @@
   }
  ],
  "teardown": [
+  {
+   "parts": [
+    "eyes"
+   ],
+   "dir": [
+    0,
+    0.9114,
+    0.4115
+   ]
+  },
+  {
+   "parts": [
+    "sheet"
+   ],
+   "dir": [
+    0,
+    0.9114,
+    0.4115
+   ]
+  },
+  {
+   "parts": [
+    "fin_l"
+   ],
+   "dir": [
+    0,
+    0.9114,
+    0.4115
+   ]
+  },
+  {
+   "parts": [
+    "fin_r"
+   ],
+   "dir": [
+    0,
+    0.9114,
+    0.4115
+   ]
+  },
+  {
+   "parts": [
+    "saw_lock"
+   ],
+   "dir": [
+    0,
+    -0.3907,
+    0.9205
+   ]
+  },
   {
    "parts": [
     "motor_l",

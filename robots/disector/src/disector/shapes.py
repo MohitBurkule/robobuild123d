@@ -27,20 +27,26 @@ def rod_x(r, x0, x1, y, z):
     return rod(r, (x0, y, z), (1, 0, 0), x1 - x0)
 
 
-def _slab(points, move, fillet, only):
+def _turn(points, i):
+    a, b, c = points[i - 1], points[i], points[(i + 1) % len(points)]
+    return (b - a).get_angle(c - b)
+
+
+def _slab(points, move, fillet, only, bend=0.0):
     face = bd.Face(bd.Wire.make_polygon(points, close=True))
     rounds = {} if only is None else dict(only)
     for i, p in enumerate(points):
         r = rounds.get(i, fillet)
-        if r:
+        if r and _turn(points, i) >= bend:
             v = min(face.vertices(), key=lambda q: (bd.Vector(q) - p).length)
             face = face.fillet_2d(r, [v])
     return bd.Solid.extrude(face, move)
 
 
-def slab_x(points, x0, x1, fillet=0.0, only=None):
-    """Closed (y, z) outline extruded from x0 to x1; corners rounded by `fillet`, or by `only` {index: radius}."""
-    return _slab([bd.Vector(x0, y, z) for y, z in points], bd.Vector(x1 - x0, 0, 0), fillet, only)
+def slab_x(points, x0, x1, fillet=0.0, only=None, bend=0.0):
+    """Closed (y, z) outline extruded from x0 to x1; corners rounded by `fillet`, or by `only` {index: radius}.
+    Corners that turn less than `bend` degrees stay as drawn."""
+    return _slab([bd.Vector(x0, y, z) for y, z in points], bd.Vector(x1 - x0, 0, 0), fillet, only, bend)
 
 
 def slab_z(points, z0, z1, fillet=0.0, only=None):

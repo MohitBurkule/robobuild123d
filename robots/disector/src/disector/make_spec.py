@@ -78,7 +78,7 @@ def _electronics():
     return [
         _bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, [0, -90, 0], retained="pocket"),
         _bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, [90, 0, 0], retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 0], retained="pocket"),
+        _bought("rx", "esc", "malenki_nano", P.RX_AT, [0, -90, 90], retained="pocket"),
         _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, -90, 90], retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 0], retained="screws", tool_free=True, marked=True, label="POWER ON/OFF",
                 off_dir=[1, 0, 0], exposed=True, exposed_reason="the lever stands on the deck under the driver's finger, as on the real robot"),
@@ -100,8 +100,7 @@ def _side_parts(s, v):
 
 def _connections():
     c = [
-        ("back", "tub", "screw", "two low screws pull the back against the pillar between the gearmotors"),
-        ("back", "deck", "screw", "three top screws tie the back to the tongues under the deck's rear edge"),
+        ("back", "tub", "screw", "two top screws go into blocks over the wheels, two low screws pull the back against the pillar between the gearmotors"),
         ("deck", "tub", "screw", "four strip screws and two switch screws clamp the deck on bosses behind the slope"),
         ("strip", "tub", "screw", "four M2 screws clamp the strip and the deck on bosses behind the slope"),
         ("cover", "tub", "screw", "two M2 screws clamp the cover's flange between the deck and a column of the tub"),
@@ -118,9 +117,9 @@ def _connections():
         ("clamp", "wm_bell", "screw", "two M2 screws pull the clamp to the motor bell with the saw squeezed between them"),
         ("saw", "wm_bell", "screw", "both clamp screws run through the saw's bore into the bell and squeeze the saw between clamp and bell"),
         ("saw", "clamp", "interlock", "10 mm bore sits on the clamp's spigot and the flange squeezes the saw against the motor bell"),
-        ("saw_lock", "arm", "interlock", "tongue in the arm head and fin in one slot of the saw, so the saw cannot turn"),
+        ("saw_lock", "arm", "press_fit", "tongue in the arm head and fin in one slot of the saw, so the saw cannot turn"),
         ("battery", "tub", "interlock", "pack stands between the inner walls and a fence; two posts of the deck hold it down"),
-        ("rx", "tub", "interlock", "receiver stands on edge between the servo wall and a fence; a post of the deck holds it down"),
+        ("rx", "tub", "interlock", "receiver stands on end between the servo wall and a fence; a post of the deck holds it down"),
         ("wesc", "tub", "interlock", "speed controller lies between the side wall and a fence; a post of the deck holds it down"),
     ]
     for s in SIDE:
@@ -129,6 +128,7 @@ def _connections():
               (f"mount_{s}", "tub", "screw", "three M2 screws in a triangle carry the fork loads into bosses behind the slope"),
               (f"fork_{s}", f"mount_{s}", "shaft", "fork turns freely on the hinge bolt so its tip follows the floor"),
               (f"fin_{s}", "tub", "screw", "two M2 screws clamp the arm's pad on bosses behind the slope"),
+              (f"fin_{s}", "tub", "interlock", "tongue behind the pad sits 3.4 mm deep in a slot of the tub, so bending bears on the slot"),
               (f"motor_{s}", "tub", "interlock", "gearmotor slides in from the rear between the seats; ribs of the back lock it there"),
               (f"wheel_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque")]
     return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": P.PRESS[m, a[:5]]} if m == "press_fit" else {})} for a, b, m, why in c]
@@ -164,13 +164,17 @@ def make_spec():
     parts = _body_parts() + _saw_parts() + _electronics()
     for s, v in SIDE.items():
         parts += _side_parts(s, v)
+    slope = [0, round(P.SL_Z, 4), round(P.SL_Y, 4)]
     source = "photo of the real robot (reference/disector.png)"
     return {
         "name": "Disector", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": MODEL,
         "parts": parts, "fasteners": fasteners.records(), "wires": _wires(), "connections": _connections(),
         "allow_overlap": [{"a": f"motor_{s}", "b": f"wheel_{s}", "max_depth_mm": P.PRESS["press_fit", "wheel"],
                            "reason": "catalog wheel hub has a 2.9 mm D-bore pressed on the gearmotor's 3 mm D-shaft"} for s in SIDE],
-        "teardown": [{"parts": [f"motor_{s}", f"wheel_{s}"], "dir": [0, -1, 0]} for s in SIDE]
+        "teardown": [{"parts": ["eyes"], "dir": slope}, {"parts": ["sheet"], "dir": slope}]
+        + [{"parts": [f"fin_{s}"], "dir": slope} for s in SIDE]
+        + [{"parts": ["saw_lock"], "dir": arm.lock_direction()}]
+        + [{"parts": [f"motor_{s}", f"wheel_{s}"], "dir": [0, -1, 0]} for s in SIDE]
         + [{"parts": ["servo", "arm", "pivot_pin", "wm_stator", "wm_bell", "saw", "clamp"], "dir": [0, 0, 1]}],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": f"reference/{PHOTO}.png", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],

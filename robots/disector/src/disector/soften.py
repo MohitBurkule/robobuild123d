@@ -11,6 +11,8 @@ MESH_TOL = 0.05
 UPRIGHT = 0.99
 UPRIGHT_R = 1.25    # upright corners rounder than the feet: equal radii meet in a degenerate patch
 ROUNDS = 3
+BATCH = 8           # fillets between two checks of the mesh
+MAX_CHANGE = 0.02   # one chain never changes the volume by more than this
 MIN_SINE = 0.3      # faces flatter than this to each other are not a corner
 
 
@@ -50,9 +52,9 @@ def _closed(solid):
 def _fillet(solid, edges, r):
     try:
         out = solid.fillet(r, edges)
-        return out if out.is_valid and out.volume > 0 and _closed(out) else None
     except Exception:  # OCC raises many kinds of errors for a fillet that does not fit
         return None
+    return out if out.is_valid and abs(out.volume - solid.volume) < MAX_CHANGE * solid.volume else None
 
 
 def _chains(corners):
@@ -70,23 +72,26 @@ def _key(p, radius):
     return round(p.X, 2), round(p.Y, 2), round(p.Z, 2), radius
 
 
-def _pass(solid, r, upright_r, wanted, refused):
-    """One round over all inside corners; returns the solid and how many chains took their fillet.
-    `refused` remembers single edges the kernel turned down, so later rounds skip them."""
-    found = concave_edges(solid)
-    corners = [c for c in found if wanted(c[1]) and _key(c[1], r) not in refused]
-    upright = [c for c in corners if abs((c[0] % 0.5).Z) > UPRIGHT]
-    # upright corners first, then the edges that run round their feet
-    feet = [c for c in corners if all(c is not u for u in upright)]
-    queue = [(mids, r) for mids in _chains(feet)] + [(mids, upright_r) for mids in _chains(upright)]
-    done = 0
-    while queue:
+def _round(solid, queue, refused, batch):
+    """Fillet the chains [(midpoints, radius)] of `queue`; one that fails is halved until single edges are left.
+    The mesh is checked once per `batch` fillets; a batch that breaks it is done again one by one."""
+    done, good, tried = 0, solid, []
+    while queue or tried:
+        if tried and (len(tried) == batch or not queue):
+            if _closed(solid):
+                good, tried = solid, []
+            elif batch > 1:
+                solid, n = _round(good, tried, refused, 1)
+                done, good, tried = done - len(tried) + n, solid, []
+            else:
+                refused.update(_key(p, tried[0][1]) for p in tried[0][0])
+                solid, done, tried = good, done - 1, []
+            continue
         mids, radius = queue.pop()
-        edges = [e for e, p in found if any((p - q).length < EPS for q in mids)]
+        edges = [e for e in solid.edges() if any((e @ 0.5 - q).length < EPS for q in mids)]
         out = _fillet(solid, edges, radius) if edges else None
         if out is not None:
-            solid, found = out, concave_edges(out)
-            done += 1
+            solid, done, tried = out, done + 1, tried + [(mids, radius)]
         elif len(mids) > 1 and edges:
             half = len(mids) // 2
             queue += [(mids[:half], radius), (mids[half:], radius)]
@@ -97,14 +102,28 @@ def _pass(solid, r, upright_r, wanted, refused):
     return solid, done
 
 
-def soften(part, r, wanted=lambda p: True):
-    """Fillet every concave edge whose midpoint is wanted, chain by chain; what cannot take r stays sharp.
+def _pass(solid, r, upright_r, wanted, refused):
+    """One round over all inside corners; returns the solid and how many chains took their fillet.
+    `refused` remembers single edges the kernel turned down, so later rounds skip them."""
+    corners = [c for c in concave_edges(solid) if wanted(c[0]) and _key(c[1], r) not in refused]
+    upright = [c for c in corners if abs((c[0] % 0.5).Z) > UPRIGHT]
+    # upright corners first, then the edges that run round their feet
+    feet = [c for c in corners if all(c is not u for u in upright)]
+    solid, a = _round(solid, [(mids, upright_r) for mids in _chains(upright)], refused, BATCH)
+    solid, b = _round(solid, [(mids, r) for mids in _chains(feet)], refused, BATCH)
+    return solid, a + b
+
+
+def soften(part, r, wanted=lambda edge: True):
+    """Fillet every concave edge that is wanted, chain by chain; what cannot take r stays sharp.
     A fillet trims its neighbours, so edges it moved are picked up in another round."""
     solid = max(part.solids(), key=lambda s: s.volume)
     if __import__('os').environ.get('SHARP'): return bd.Part([solid])  # TEMP
+    import time; t0=time.time()  # TEMP
     upright_r, refused = r * UPRIGHT_R, set()
     for _ in range(ROUNDS):
         solid, done = _pass(solid, r, upright_r, wanted, refused)
+        print('round',done,len(refused),round(time.time()-t0),flush=True)  # TEMP
         if not done:
             break
         upright_r = r
