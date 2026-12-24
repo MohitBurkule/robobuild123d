@@ -224,7 +224,7 @@ read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
 Another weapon goes in the same entry, `"weapon": {kind, axis, ...}`. Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
-parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
+parts in the same place and 70 % of the main body (shared volume over joint volume), and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
@@ -906,6 +906,28 @@ model is all grey". Fix them with these tools instead of reshaping, then re-run 
 - Part does not fit: `robot probe --place PART` for the free box, then `robot catalog --kind KIND --fits LxWxH`.
 - Overlap of a few tenths of a mm: the `fit.interference` message gives the measured move; apply it, don't guess.
 - Generate spec.json from the CAD masters (`make_spec.py`); never hand-patch coordinates that a master drives.
+
+- Two-wheel robot: add a part of kind `skid` or `caster` (ball caster) on the centre-of-mass side; `ground.pitch_rest` tells you the max height so it lands before the weapon.
+
+
+## Small-LLM playbook (from Haiku runs, 2026-11-17)
+1. Commit after every fix step (small commits; never `git stash` a shared tree).
+2. Run `verify`, `probe --place`, `render` in the background and wait on the output file; never `sleep` loops.
+3. Inner tier `proxy.*` lines are approximations: confirm with the full group (`--only wiring,assembly`) before redesigning.
+4. Look things up, don't guess: `robot field NAME` (examples + keys used inside a block, e.g. wire `via`),
+   `robot catalog --kind battery|bearing --fits LxWxH`, `robot probe`.
+5. Use known part kinds (`craft.unknown_kind` lists them): `motor` for drive gearmotors, `weapon_motor`, `caster`, `skid`, `hub`.
+   A wrong kind silently turns checks off.
+6. Read masses and sizes from the catalogue in your params; never copy them as literals (they go stale).
+7. Rotor parts share one `rotates_with` label (a label, not a part id); a part bolted to the rotor is part of it.
+8. Things under a horizontal spinner: the bar sweeps a full disc; only parts on the axis (hub, centre caster on a bearing) can sit inside it.
+9. Spin-up kick: declare `weapon.esc_ramp_s` when the ESC ramps the throttle.
+10. Fix lines carry numbers (mAh needed, mm to move, skid height): apply them literally first.
+11. Do not stop to report a plan: implement it, commit, verify, repeat until 0 blockers or truly stuck.
+12. Fast loop: `robot verify SPEC --failing --llm` re-runs only the groups that blocked last time (plus integrity, mass);
+    `--except visual` runs everything else. Finish with one full run.
+13. `--llm` ends with OPT-OUTS: every exposed/waive/assembly_ok/... in the spec. Adding one to clear a blocker is cheating;
+    fix the geometry instead.
 
 ## Copying a real robot (`reference_copy`)
 A copy must look and work like the original, so our own combat-effectiveness taste must not force it to change. Add

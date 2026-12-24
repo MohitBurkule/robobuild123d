@@ -131,8 +131,11 @@ SCREW_L = 10
 BOSS_DEEP = SCREW_L - LID_T + 0.8
 
 # --- front wedge
-SHELF = 10.0                                          # tub floor reaches this far under the wedge
+SHELF = 14.0                                          # tub floor reaches this far under the wedge
+SOLE_Z = 0.3                                          # the wedge ahead of that floor fills down to here: its thickness
+                                                      # carries a hit on the tip
 SHELF_T = 1.9
+SHELF_R, REBATE_R = 1.5, 1.1                         # rounded top front edge of that floor, and the matching inside corner of the wedge
 NOSE_SCREW_BACK = SEAM - 4.6
 NOSE_SCREW_X = (7.5, 37.5)                           # between the gills
 GILL_DEEP = 1.6

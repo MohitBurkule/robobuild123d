@@ -1,0 +1,19 @@
+{
+ "robot_type": "lifter",
+ "wheels": 4,
+ "weapon": {
+  "kind": "lifter",
+  "axis": "x",
+  "position": "rear",
+  "width_frac": 0.75
+ },
+ "photos": [
+  "ref.png"
+ ],
+ "view": {
+  "ref.png": "front_right_iso"
+ },
+ "view_source": {
+  "ref.png": "camera solve on 31 hand-picked corners of the photo (pose/camera.json): azimuth 51, elevation 26"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "frame": "azimuth from +x (robot right; 90 = front), elevation above the floor, degrees",
+ "landmark_solve": {
+  "method": "deck screws, wheels, guard window, fork tips, tie rod and motor screws of aws74 and aws76 solved together with both cameras (about 4 px residual)",
+  "aws74": {"az": 55.1, "el": 34.2, "dist_mm": 257},
+  "aws76": {"az": 25.8, "el": 22.8, "dist_mm": 308}
+ },
+ "silhouette_fit": {
+  "method": "robot likeness",
+  "aws74": {"az": 57, "el": 32, "roll": 3, "iou": 0.91},
+  "aws76": {"az": 29, "el": 21, "roll": 1, "iou": 0.88},
+  "aws77": {"az": 123, "el": 45, "roll": 7, "iou": 0.89}
+ }
+}
