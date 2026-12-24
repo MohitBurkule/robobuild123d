@@ -29,11 +29,10 @@ BELLY_REAR_Z = mm(-12.9)                # PHOTO: lower rear corner of the guard
 NOSE_Y = mm(17.5)                       # PHOTO: front wall
 NOSE_X = mm(35.0)                       # PHOTO: front corner
 HIP_X, HIP_Y = mm(45.8, -2.6)           # PHOTO: where the flared side meets the guard
-LID_REAR_Y = mm(-8.8)                   # PHOTO
 BEAM_X0, BEAM_Y0, BEAM_Y1, BEAM_Z = mm(22.4, -39.4, -33.9, -6.2)    # PHOTO: rear beam
 GUARD_X1 = mm(48.0)                     # PHOTO: outer face
-GUARD_OUTLINE = [mm(*p) for p in ((-37.9, -12.4), (-37.9, -7.0), (-36.7, -5.4), (-8.0, 7.6), (-1.6, 3.2), (-1.6, -9.6))]  # PHOTO: (y, z)
-GUARD_SCREWS = (mm(-37.05, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear and lower front
+GUARD_OUTLINE = [mm(*p) for p in ((-39.2, -12.4), (-39.2, -7.0), (-38.0, -5.4), (-8.0, 7.6), (-1.6, 3.2), (-1.6, -9.6))]  # PHOTO: (y, z)
+GUARD_SCREWS = (mm(-36.2, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear (moved 1.2 mm in for a 2 mm web) and lower front
 GUARD_OPEN = mm(-5.0, 0.6)              # PHOTO: third hole, no screw in it
 # --- arm
 ARM_X0, ARM_X1 = mm(15.5, 21.5)         # PHOTO: rail and leg, |x|
@@ -132,7 +131,7 @@ PIN_D, PIN_NECK = 3.0, 2.8
 POST_X0, POST_X1 = -(ARM_X0 - 0.6), -(ARM_X0 - 0.6 - 3.0)       # idler seat beside the left leg
 # --- drive
 MOTOR_X = WHEEL_X0 - 2.6 - MOTOR_FACE   # shaft bracket stands between gearbox and wheel
-BRACKET_X0 = MOTOR_X + MOTOR_FACE + 0.5
+BRACKET_X0 = MOTOR_X + MOTOR_FACE + 0.6
 BRACKET_X1 = WHEEL_X0 - 0.75
 HUB_DEPTH = MOTOR_X + SHAFT_ROOT + SHAFT_L - WHEEL_X0 + 0.3
 WHEEL_X = (WHEEL_X0 + WHEEL_X1) / 2
@@ -160,7 +159,7 @@ TONGUE_HALF = 13.4                              # lid runs back over the servo
 BAT_X, BAT_Y = -19.5, -1.4
 ESC_X, ESC_Y = 13.4, 0.3
 SW_Y = 13.6
-CAP_X0, CAP_X1 = MOTOR_X + MOTOR_FACE - GEAR_L + 0.2, MOTOR_X + MOTOR_FACE       # white motor cap over the gearbox
+CAP_X0, CAP_X1 = MOTOR_X + MOTOR_FACE - GEAR_L + 0.2, MOTOR_X + MOTOR_FACE - 1.2       # white motor cap over the gearbox
 CAP_REAR_Y = mm(-18.6)                          # PHOTO
 CAP_Z = DECK_Z + 1.0                            # PHOTO: white block stands just above the lid
 FLANGE_T = 1.5
@@ -178,7 +177,7 @@ EAR_RIB_Z = POST_Z - 1.0
 PASS_X, PASS_Z = TONGUE_HALF + FIL + GAP, FLOOR_FRONT_Z + 1.0
 CLAW_R, CLAW_TIP_R, SPIKE_H, PAW_LIFT = 2.2, 0.5, 4.0, 0.8
 SW_X = 0.0
-RAIL_FOOT_Z = DECK_Z + 1.2                      # rails deepen into a foot that takes the face screws
+RAIL_FOOT_Z = DECK_Z + 1.8                      # rails deepen into a foot that takes the face screws
 PIN_ROOT = ARM_X1 - 1.2
 ROD_IN = 5.0
 TOE_LIFT, TOE_T, TOE_W = 0.3, 0.8, 1.0          # teeth end blunt on the floor
@@ -201,7 +200,8 @@ STOP_X = SERVO_H / 2 + GAP                      # rib between the servo and each
 STOP_T, STOP_HALF, STOP_Z = 1.1, MOTOR_Y / 4, HINGE_Z - 2.5
 HOLD_X = (-26.0, -12.0)                         # lid ribs over the battery
 HOLD_W = 1.6
-CAP_GAP, FLANGE_IN = 0.3, 2.2
+LID_REAR_Y = STEP_Y + POST_GAP                  # PHOTO -9.2: rear edge of the deck, in line with the wheel step
+CAP_GAP, FLANGE_IN = FIL, 2.2                   # the block's inside corners are rounded by this much
 BAT_Z = FLOOR_FRONT_Z + BAT_H
 POINT_R = 0.7                                   # side teeth end blunt
 WORLD_PARTS = ("arm", "hinge_pin")
@@ -213,10 +213,36 @@ def unworld(p):
     dz, c, s = z - WHEEL_D / 2, math.cos(PITCH), math.sin(PITCH)
     return (x, WHEEL_Y + c * y - s * dz, WHEEL_Z + s * y + c * dz)
 
-PAD_Y = [SERVO_Y + k * SERVO_L / 4 for k in (-1, 1)]        # two pads under the servo
-PAD_HALF = 1.0
+SEAT_Y = [SERVO_Y + k * SERVO_L / 4 for k in (-1, 1)]        # two pads under the servo
+SEAT_HALF = 1.0
 CLAW_ROOT = [tuple(b + d for b, d in zip(PAW_FRONT, off)) for off in ((-3.0, 3.0, -0.5), (-1.0, 2.3, -0.5), (1.0, 1.7, -0.5), (3.0, 1.0, -0.5))]
-TIP_T = 1.4                                     # rail foot ends blunt under the face
 SIDE_TIP_X = min(p[0] for p in SIDE_TEETH[1::2]) - POINT_R      # side tooth points lie outside this
 RAIL_HORN = 2.0                                 # rail rises this much behind the face, round the upper screw
 FOOT_GAP = 0.75                                 # clears the rounded inside corner at a servo or motor edge
+TIP_T = 1.4                                     # rail foot ends blunt under the face
+PAD_Y = NOSE_Y + 2.0                            # the face is a thick wedge from here to the chin, clear of the front wall
+PAD_HALF = mm(21.0)
+PAD_RAMP = 0.9                                  # rear of the jaw pad slopes, so it makes no notch
+TOOTH_T = 5.5                                   # teeth are deep pyramids, thicker than the plate
+SERVICE_DEG = LIFT_MAX_DEG                      # arm is lifted this far to take the lid off ...
+LID_UP = 9.0                                    # ... which first rises this much, then slides forward
+BREAK_Y, NOSE_SLOPE = 5.0, 0.75                 # deck falls away under the face (hidden in the photos): room for the face's rib
+SLOPE_T = LID_T * math.hypot(1, NOSE_SLOPE)
+RIB_TOP, RIB_HALF = mm(13.7), ARM_X0 - 0.8      # the rib starts below the notch, between the rails
+RIB_GAP = 0.5
+POCKET_X, POCKET = 0.5, 0.38                                   # play round the servo that its rounded pocket corners need
+
+
+def rest_angle():
+    """Degrees the arm drops below its AWS 74 pose until the plain face's chin stands on the floor."""
+    chin = [face_pt(0, FACE_CHIN[1], drop) for drop in (0.0, FACE_T)]
+    lo, hi = -20.0, 0.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if min(world(swing(p, mid))[2] for p in chin) > TOE_LIFT else (mid, hi)
+    return hi
+
+
+def deck_z(y):
+    """Top of the lid at y."""
+    return DECK_Z - NOSE_SLOPE * max(0.0, y - BREAK_Y)

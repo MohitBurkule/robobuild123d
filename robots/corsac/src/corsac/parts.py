@@ -97,6 +97,16 @@ def belly():
     return [(P.NOSE_Y, P.BELLY_FRONT_Z), (y + step, P.BELLY_FRONT_Z), (y, P.BELLY_REAR_Z), (P.TAIL_Y, P.BELLY_REAR_Z)]
 
 
+def lid_profile(z0, z1):
+    """Everything that lies between z0 and z1 above the underside of the lid (0) or its top (LID_T)."""
+    bend = P.BREAK_Y - (P.SLOPE_T - P.LID_T) / P.NOSE_SLOPE
+    under = [(-BIG, P.LID_Z), (bend, P.LID_Z), (BIG, P.deck_z(BIG) - P.SLOPE_T)]
+    top = [(-BIG, P.DECK_Z), (P.BREAK_Y, P.DECK_Z), (BIG, P.deck_z(BIG))]
+    if z0 < 0:
+        return prism([*under, (BIG, -BIG * 2), (-BIG, -BIG * 2)], -BIG, BIG)
+    return prism([*under, *top[::-1]], -BIG, BIG)
+
+
 def chamber():
     """Front bay for battery, ESC and switch, with its floor and walls."""
     low = belly()
@@ -105,8 +115,8 @@ def chamber():
     t = P.FLOOR_T
     room = slab(full_plan(P.WALL, P.DIVIDE_Y + P.WALL), P.BELLY_REAR_Z, P.LID_Z + 1)
     room &= prism([(BIG, P.FLOOR_FRONT_Z), (low[1][0] + t / 2, P.FLOOR_FRONT_Z), (low[2][0] + t / 2, P.FLOOR_REAR_Z), (-BIG, P.FLOOR_REAR_Z), (-BIG, BIG), (BIG, BIG)], -BIG, BIG)
-    flange = both(box(P.CAP_X0 - P.FIL, P.CAP_X1 + P.FIL, P.DIVIDE_Y - 1, P.DIVIDE_Y + P.WALL + 1, P.LID_Z - P.FLANGE_T, BIG))
-    return shell - room - flange
+    flange = both(box(P.CAP_X0 - P.FIL, BIG, P.DIVIDE_Y - 1, P.STEP_Y, P.LID_Z - P.FLANGE_T, BIG))
+    return (shell - room - flange) & lid_profile(-BIG, 0)
 
 
 def rear():
@@ -132,8 +142,8 @@ def guard_blocks():
 
 def servo_bay():
     """(ribs, cut, pads) : the servo drops in from above, its ears between two pairs of ribs."""
-    g, w = 2 * P.GAP, P.WALL
-    ear0, ear1 = P.EAR_IN - P.POST_GAP, P.EAR_OUT + P.POST_GAP
+    g, w = P.POCKET, P.WALL
+    ear0, ear1 = P.EAR_IN - P.POCKET_X, P.EAR_OUT + P.POCKET_X
     y0, y1 = P.SERVO_Y - P.SERVO_L / 2 - g, P.SERVO_Y + P.SERVO_L / 2 + g
     e0, e1 = P.SERVO_Y - P.EAR_L / 2 - g, P.SERVO_Y + P.EAR_L / 2 + g
     z0 = P.BELLY_REAR_Z
@@ -142,7 +152,7 @@ def servo_bay():
     for a, b in ((y1, e1 + w),):
         ribs += box(ear0 - w, ear1 + w, a, b, z0, P.EAR_RIB_Z)
     cut = box(ear0, ear1, e0, e1, P.FLOOR_REAR_Z, BIG) + box(-P.STOP_X, P.STOP_X, y0, y1, P.FLOOR_REAR_Z, BIG)
-    pads = bd.Part() + [box(-P.SERVO_FACE, 0, y - P.PAD_HALF, y + P.PAD_HALF, z0, P.FLOOR_REAR_Z + P.SERVO_LIFT) for y in P.PAD_Y]
+    pads = bd.Part() + [box(-P.SERVO_FACE, 0, y - P.SEAT_HALF, y + P.SEAT_HALF, z0, P.FLOOR_REAR_Z + P.SERVO_LIFT) for y in P.SEAT_Y]
     return ribs, cut, pads
 
 
@@ -164,7 +174,8 @@ def paws():
     root = tile(((P.SPIKE_X0 + P.SPIKE_X1) / 2, P.NOSE_Y - P.WALL, P.BELLY_FRONT_Z + P.SPIKE_H / 2), P.SPIKE_X1 - P.SPIKE_X0, P.SPIKE_H)
     end = tile((x, y, z), 2 * P.CLAW_TIP_R, 2 * P.CLAW_TIP_R)
     p += bd.loft([root, end])
-    p -= slab(full_plan(P.WALL / 2, P.DIVIDE_Y), -BIG, BIG)        # stay out of the bay
+    p -= slab(full_plan(P.WALL / 2, P.DIVIDE_Y), -BIG, BIG)        # stay out of the bay ...
+    p -= slab(full_plan(-P.POST_GAP, P.DIVIDE_Y), -BIG, BIG) - lid_profile(-BIG, 0)      # ... and off the lid
     p -= box(0, BIG, -BIG, P.HIP_Y + P.GAP, -BIG, BIG)              # ... and off the guard
     ground = prism([(-BIG, P.floor_z(-BIG, P.PAW_LIFT)), (BIG, P.floor_z(BIG, P.PAW_LIFT)), (BIG, -2 * BIG), (-BIG, -2 * BIG)], -BIG, BIG)
     return both(p - ground)
@@ -220,7 +231,7 @@ def tub():
 # ------------------------------------------------------------------------------------------------ lid and motor caps
 def lid():
     """Black deck: covers the front bay, and its tongue runs back over the servo."""
-    p = slab(full_plan(P.POST_GAP, P.DIVIDE_Y), P.LID_Z, P.DECK_Z)
+    p = slab(full_plan(P.POST_GAP, P.DIVIDE_Y), -BIG, BIG) & lid_profile(0, P.LID_T)
     p -= both(box(P.CAP_X0 - P.CAP_GAP, BIG, -BIG, P.LID_REAR_Y, -BIG, BIG))
     top, t = P.HINGE_Z + P.SERVO_W / 2 + P.HOLD, P.LID_T
     end, foot, h = P.SERVO_Y - P.SERVO_L / 2 - P.FOOT_GAP, P.TAIL_Z, P.TONGUE_HALF
@@ -244,9 +255,9 @@ def cap(side):
     x0, x1 = P.CAP_X0, P.CAP_X1
     z0, z1 = P.MOTOR_TOP + P.HOLD, P.LID_Z
     p = box(x0, x1, P.CAP_REAR_Y, P.LID_REAR_Y - P.CAP_GAP, z0, P.CAP_Z)
-    p = bd.fillet(p.edges().filter_by(bd.Axis.Z), P.FIL)
     p -= box(-BIG, BIG, P.DIVIDE_Y - P.CAP_GAP, BIG, -BIG, z1 - P.FLANGE_T)
-    p += box(x0 + P.FIL, x1 - P.FIL, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
+    p += box(x0, x1, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
+    p = soften(p, P.FIL, loaded)
     return p if side > 0 else flip(p)
 
 
@@ -306,6 +317,7 @@ def face(teeth=True):
     if teeth:
         tips = [e for e in p.edges().filter_by(bd.Axis.Z) if abs(e.center().X) > P.SIDE_TIP_X and any(abs(e.center().Y - y) < P.FUSE for _, y in side[1::2])]
         p = bd.fillet(tips, P.POINT_R)
+    p = soften(p + jaw_pad(0.0 if teeth else P.rest_angle()), P.FIL, loaded)
     if teeth:
         p += jaw()
     for x, s in P.FACE_SCREWS:
@@ -326,11 +338,29 @@ def jaw():
     y0 = chin - P.JAW_BACK
     for i, (tx, ty) in enumerate(zip(P.TEETH_TIP_X, P.TEETH_TIP_Y)):
         a, b = P.TEETH_ROOT_X[i]
-        root = tile(((a + b) / 2, chin, -P.FACE_T / 2), abs(a - b), P.FACE_T)
+        root = tile(((a + b) / 2, chin, -P.TOOTH_T / 2), abs(a - b), P.TOOTH_T)
         t = to_face((tx, ty, P.floor_z(ty, P.TOE_LIFT)))
         end = tile((t[0], t[1], t[2] + P.TOE_T / 2), P.TOE_W, P.TOE_T)
         out += bd.loft([root, end])
     return out + box(-half, half, y0, chin + P.JAW_LIP, -P.FACE_T, 0)
+
+
+def rib():
+    """Backbone under the plate between the rails; it clears the sloping deck in the lowest pose of the arm."""
+    start, end = P.RIB_TOP, (P.PAD_Y + P.FACE_T * math.sin(P.FT)) / math.cos(P.FT) + P.FACE_T
+    bar = box(-P.RIB_HALF, P.RIB_HALF, start, end, -BIG, -P.FUSE)
+    a, b = [to_face(P.swing((0, y, P.deck_z(y) + P.RIB_GAP), -P.rest_angle()))[1:] for y in (P.BREAK_Y, P.NOSE_Y)]
+    return bar & prism([a, b, (b[0], BIG), (a[0], BIG)], -BIG, BIG)
+
+
+def jaw_pad(drop):
+    """Wedge that fills the space between the plate and the floor ahead of the front wall; `drop` is the arm's angle at rest."""
+    start = (P.PAD_Y + P.FACE_T * math.sin(P.FT)) / math.cos(P.FT)
+    room = prism([(start, -P.FACE_T), (start + BIG / P.PAD_RAMP, -P.FACE_T - BIG), (BIG, -P.FUSE), (start, -P.FUSE)], -P.PAD_HALF, P.PAD_HALF)
+    room &= box(-BIG, BIG, 0, P.FACE_CHIN[1], -BIG, 0)
+    room += rib()
+    a, b = [to_face(P.swing((0, y, P.floor_z(y, P.PAW_LIFT)), -drop))[1:] for y in (-BIG, BIG)]
+    return room & prism([a, b, (b[0], BIG), (a[0], BIG)], -BIG, BIG)
 
 
 # ---------------------------------------------------------------------------------------------------- guards, wheels
