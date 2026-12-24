@@ -238,6 +238,8 @@ def _corner_webs():
         at = f.center()
         if at.Y < P.CAM_Y - 3 * P.BOSS_R:
             web &= _rear_wall_line()
+            if at.X > (P.REAR_X + P.FLANK_X) / 2:    # beside the guard: ends on its sloped edge, no fin above it
+                web &= prism_x(P.GUARD_SIDE, 0, TOP)
         else:
             web &= _under_lid()
         s = web if s is None else s + web
