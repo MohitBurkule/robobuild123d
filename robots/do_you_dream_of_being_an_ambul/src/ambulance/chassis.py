@@ -1,11 +1,30 @@
-"""Purple printed tub and its dark lid."""
+"""Purple printed tub and its dark lid: robot.cad.chassis with this robot's rims, plug well and module joint."""
 
 import build123d as bd
 
-from robot.shapes import box as bx, one as solid, pair as both, rod_x, rod_z, yz_face
+from robot.cad.chassis import Chassis, Clamp, Lid, MotorSeat, Pack, Plan, Post, Press, Rails, Shell
+from robot.shapes import box as bx, one as solid, pair as both, rod_z, yz_face
 
 from . import fasteners as F, params as P
 from .front import key
+
+BATTERY = Pack.of(P.BATTERY, P.LENGTHWISE)
+PACK = BATTERY.at(P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.LIE)
+BOARD = Pack.of(P.ESC_ID, P.LENGTHWISE).at(P.ESC_X, P.ESC_Y, P.FLOOR_Z + P.LIE)
+REAR_GAP = 6.0  # the rear screw's post runs out to the rear wall over this much room
+
+CHASSIS = Chassis(
+    Shell(Plan.rect(P.BODY_HX, P.BODY_Y0, P.BODY_Y1, P.CORNER_R), P.WALL, P.BODY_Z0, P.FLOOR_Z, P.TOP,
+          tuple(Post(x, y, P.COL_R, square=True, **({} if x else {"min_gap": REAR_GAP})) for x, y in P.LID_SCREWS),
+          corner_r=P.SOFT_R, notch_r=P.SOFT_R),
+    Lid(Plan.rect(P.BODY_HX, P.LID_Y0, P.LID_Y1), P.SEAT_Z, P.TOP, P.SLIP),
+    motors=tuple(MotorSeat(f"motor {a}", P.MOT, P.MOT_X, y, P.WHEEL_R, P.CRADLE_RIBS, P.CRADLE_CHEEK, P.GAP, P.SLIP)
+                 for a, y in P.AXLES.items()),
+    bays=tuple(Rails(n, body, P.RAIL_T, P.RAIL_H, P.SLIP) for n, body in (("battery", PACK), ("receiver", BOARD))),
+    presses=(Press("battery", PACK, P.RAIL_T, P.BAT_RIB_L, P.SLIP), Press("receiver", BOARD, P.RAIL_T, P.ESC_RIB_L, P.SLIP)),
+    clamp=Clamp(P.STOP_T, P.STOP_HY, P.STOP_REACH),
+    loose=BATTERY.leads("battery", PACK),
+)
 
 
 def _rim(outer, lid_edge, inward):
@@ -17,24 +36,6 @@ def _rim(outer, lid_edge, inward):
     pts = [(face - inward * 0.5, z - drop), (face, z - drop), (ledge, z), (ledge, P.SEAT_Z), (lid_edge, P.SEAT_Z)]
     pts += [(lid_edge, P.TOP), (face - inward * 0.5, P.TOP)]
     return bd.extrude(yz_face(bd.Polyline(*pts, close=True)), P.BODY_HX - 0.5, both=True)
-
-
-def _motor_cuts(y):
-    z = P.WHEEL_R
-    hy, hz = P.MOT_W / 2 + P.GAP, P.MOT_H / 2 + P.SLIP
-    pocket = bx(P.TAIL_X - P.MOT_TERM, P.MOT_X + P.MOT_FACE + P.SLIP, y - hy, y + hy, z - hz, P.TOP + P.EPS)
-    shaft = rod_x(P.SLOT_HW, P.IN_X, P.BODY_HX + P.EPS, y, z)
-    slot = bx(P.IN_X, P.BODY_HX + P.EPS, y - P.SLOT_HW, y + P.SLOT_HW, z, P.TOP + P.EPS)
-    return [pocket, shaft, slot]
-
-
-def _rails(cx, cy, size):
-    """Low walls round a box on the floor, open at the corners for wires."""
-    hx, hy = size[0] / 2 + P.SLIP, size[1] / 2 + P.SLIP
-    z1 = P.FLOOR_Z + P.RAIL_H
-    out = [bx(cx + s * hx, cx + s * (hx + P.RAIL_T), cy - hy / 2, cy + hy / 2, P.FLOOR_Z, z1) for s in (-1, 1)]
-    out += [bx(cx - hx / 2, cx + hx / 2, cy + s * hy, cy + s * (hy + P.RAIL_T), P.FLOOR_Z, z1) for s in (-1, 1)]
-    return out
 
 
 def _plug_well():
@@ -58,81 +59,25 @@ def _plug_well():
     return walls + out
 
 
-def build_tub():
-    x, y0, y1 = P.BODY_HX, P.BODY_Y0, P.BODY_Y1
-    box = bx(-x, x, y0, y1, P.BODY_Z0, P.TOP)
-    box = bd.fillet(box.edges().filter_by(bd.Axis.Z), P.CORNER_R)
-    inside = bx(-P.IN_X, P.IN_X, y0 + P.WALL, y1 - P.WALL, P.FLOOR_Z, P.TOP + P.EPS)
-    inside = bd.fillet(inside.edges().filter_by(bd.Axis.Z), P.SOFT_R)
-    t = box - inside
-    add = [_rim(y0, P.LID_Y0, 1), _rim(y1, P.LID_Y1, -1)]
-    for y in P.AXLES.values():
-        for cx in P.CRADLE_X:
-            add += both(bx(cx, cx + P.CRADLE_T, y - P.CRADLE_HY, y + P.CRADLE_HY, P.FLOOR_Z, P.WHEEL_R))
-    h = P.COL / 2
-    for sx, sy in P.LID_SCREWS:
-        if sx:
-            side = 1 if sx > 0 else -1
-            add.append(bx(sx - side * h, side * (P.IN_X + 0.5), sy - h, sy + h, P.FLOOR_Z, P.SEAT_Z))
-        else:
-            add.append(bx(sx - h, sx + h, y0 + P.WALL / 2, sy + h, P.FLOOR_Z, P.SEAT_Z))
-    add += _rails(P.BAT_X, P.BAT_Y, P.BAT) + _rails(P.ESC_X, P.ESC_Y, P.ESC) + _plug_well()
-    for sx in P.MOD_SCREWS:
-        r = P.MOD_BOSS_HX
-        back = y1 - P.MOD_BOSS_L
-        add.append(bx(sx - r, sx + r, back, y1 - P.WALL / 2, P.FLOOR_Z, P.MOD_SZ + r))
+def _module_joint():
+    """Bosses behind the front wall for the module's screws, and the pads round its keys."""
+    y1, r = P.BODY_Y1, P.MOD_BOSS_HX
+    bosses = [bx(x - r, x + r, y1 - P.MOD_BOSS_L, y1 - P.WALL / 2, P.FLOOR_Z, P.MOD_SZ + r) for x in P.MOD_SCREWS]
     k = 2 * P.RAIL_T
-    pads = bx(P.KEY_X - P.KEY_HX - k, P.IN_X + 0.5, y1 - P.WALL - 1.2, y1 - P.WALL / 2, P.FLOOR_Z, P.KEY_Z + P.KEY_HZ + k)
-    t += add + both(pads)
-    t -= bx(-x - P.EPS, x + P.EPS, P.LID_Y0, P.LID_Y1, P.SEAT_Z, P.TOP + P.EPS)
-    for y in P.AXLES.values():
-        for c in _motor_cuts(y):
-            t -= both(c)
-    t -= both(key(P.SLIP))
-    return solid(F.cut("tub", t))
+    pad = bx(P.KEY_X - P.KEY_HX - k, P.IN_X + 0.5, y1 - P.WALL - 1.2, y1 - P.WALL / 2, P.FLOOR_Z, P.KEY_Z + P.KEY_HZ + k)
+    return bosses + both(pad)
 
 
-def _motor_clamp(y):
-    """Lid finger behind one motor's tail, and the tab that closes its shaft slot."""
-    z, top = P.WHEEL_R, P.SEAT_Z + P.LID_T / 2
-    x1 = P.TAIL_X - P.SLIP
-    finger = bx(x1 - P.STOP_T, x1, y - P.STOP_HY, y + P.STOP_HY, z - P.MOT_H / 4, top)
-    hw = P.SLOT_HW - P.SLIP
-    tab = bx(P.BODY_HX - P.LIP_T + P.SLIP, P.BODY_HX, y - hw, y + hw, z + P.MOT_COLLAR_R + P.GAP, top)
-    return [finger, tab]
-
-
-def _press(cx, cy, size, y_len):
-    """Two lid ribs that hold a box down on the floor."""
-    z = P.FLOOR_Z + size[2] + P.SLIP
-    x_off = size[0] / 4
-    return [
-        bx(
-            cx + s * x_off - P.RAIL_T / 2,
-            cx + s * x_off + P.RAIL_T / 2,
-            cy - y_len / 2,
-            cy + y_len / 2,
-            z,
-            P.SEAT_Z + P.LID_T / 2,
-        )
-        for s in (-1, 1)
-    ]
+def build_tub():
+    rims = [_rim(P.BODY_Y0, P.LID_Y0, 1), _rim(P.BODY_Y1, P.LID_Y1, -1)]
+    return solid(F.cut("tub", CHASSIS.tub(rims + _plug_well() + _module_joint(), both(key(P.SLIP)))))
 
 
 def build_lid():
-    x = P.BODY_HX
-    lid = bx(-x, x, P.LID_Y0 + P.SLIP, P.LID_Y1 - P.SLIP, P.SEAT_Z, P.TOP)
-    add = []
-    for y in P.AXLES.values():
-        for c in _motor_clamp(y):
-            add += both(c)
-    add += _press(P.BAT_X, P.BAT_Y, P.BAT, P.BAT_RIB_L) + _press(P.ESC_X, P.ESC_Y, P.ESC, P.ESC_RIB_L)
-    lid += add
-    win = bx(*P.WIN_X, *P.WIN_Y, P.FLOOR_Z, P.TOP + P.EPS)
-    lid -= bd.fillet(win.edges().filter_by(bd.Axis.Z), P.CORNER_R)
-    for sx, sy in P.SPARE_HOLES:
-        lid -= rod_z(P.SPARE_D / 2, P.SEAT_Z - P.EPS, P.TOP + P.EPS, sx, sy)
-    return solid(F.cut("lid", lid))
+    window = bx(*P.WIN_X, *P.WIN_Y, P.FLOOR_Z, P.TOP + P.EPS)
+    window = bd.fillet(window.edges().filter_by(bd.Axis.Z), P.CORNER_R)
+    spare = [rod_z(P.SPARE_D / 2, P.SEAT_Z - P.EPS, P.TOP + P.EPS, x, y) for x, y in P.SPARE_HOLES]
+    return solid(F.cut("lid", CHASSIS.lid(cuts=[window, *spare])))
 
 
 def build_tape():

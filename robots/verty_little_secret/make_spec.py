@@ -30,7 +30,8 @@ def child(pid, kind, part, material, process, color, x, **kw):
     return p
 
 
-def parts(tub):
+def parts(tub, drive=None):
+    """`drive` adds keys to both drive motors."""
     # stressed roots are modelled round or chamfered: pod pockets, fork roots, the uprights' feet
     sharp = "sharp_corners_ok"
     nylon = {"material": "nylon", "process": "fdm", "color": BLACK,
@@ -80,7 +81,7 @@ def parts(tub):
     for side, s in (("r", 1), ("l", -1)):
         out += [
             {"id": f"drive_{side}", "kind": "motor", "catalog": "bbb_n10_1000rpm", "at": at(s * V.MOTOR_X, V.AXLE_Y, V.AXLE_Z),
-             "rot": [0, 0, 0 if s > 0 else 180]},
+             "rot": [0, 0, 0 if s > 0 else 180], **(drive or {})},
             made(f"wheel_{side}", "wheel", "wheel", "tpu", "fdm", GREY, pos=(s * V.WHEEL_X, V.AXLE_Y, V.AXLE_Z),
                  rot=(0, 0, 0 if s > 0 else 180), print_orientation="+x", retained="press_fit",
                  retained_reason="bore printed undersize, pressed on the 3 mm gearbox shaft"),
@@ -207,7 +208,7 @@ def wires():
     ]
 
 
-def build(tub, photos):
+def build(tub, photos, drive=None):
     sw = [screw(f"fs_switch_{i}", "switch", (-V.SWITCH_AT[0], V.SWITCH_AT[1] + d, V.ZT + V.LID_T + 0.5), [0, 0, -1], ["switch"], "lid_l",
                 "switch ear screw into a boss under the lid") for i, d in enumerate((-V.SWITCH_PITCH / 2, V.SWITCH_PITCH / 2))]
     return {
@@ -215,7 +216,7 @@ def build(tub, photos):
         "generator": "make_spec.py",
         "proven_design": {"robot": "Verty Little Secret", "source": "AWS 72, 74 and 76 event photos in reference/"},
         "reference_copy": {"robot": "Verty Little Secret", "source": "AWS 72, 74 and 76 event photos in reference/"},
-        "parts": parts(tub) + nuts(), "fasteners": fasteners() + sw, "wires": wires(), "connections": connections(),
+        "parts": parts(tub, drive) + nuts(), "fasteners": fasteners() + sw, "wires": wires(), "connections": connections(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rx"},
         "allow_overlap": OVERLAP,
         # the weapon and both uprights are built up on the bench and lift out as one unit; so does each motor with its wheel
@@ -230,6 +231,9 @@ def build(tub, photos):
 
 
 overlap = overlapper()
+# without the guards only the gearbox shaft is outside the tub, and the wheel sits on it
+OPEN_SHAFT = {"exposed": True, "exposed_reason": "as in the AWS 72 photo, where the robot has no wheel guards: the gearmotor stays inside the pod, "
+              "only its output shaft leaves the side wall, inside the wheel"}
 
 
 # The padded sweep grid cannot resolve fits under about 1 mm. The real gaps are measured by the exact interference group.
@@ -243,5 +247,5 @@ OVERLAP = [
 
 if __name__ == "__main__":
     # AWS 72 shows an earlier nose without wheel guards; both specs list all photos, REFERENCE.json says which build each shows
-    for name, tub in (("spec.json", "tub"), ("spec_aws72.json", "tub_aws72")):
-        write_spec(HERE, build(tub, (72, 74, 76)), name, end="\n")
+    for name, tub, drive in (("spec.json", "tub", None), ("spec_aws72.json", "tub_aws72", OPEN_SHAFT)):
+        write_spec(HERE, build(tub, (72, 74, 76), drive), name, end="\n")

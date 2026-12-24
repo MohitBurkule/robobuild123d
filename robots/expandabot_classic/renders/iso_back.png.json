@@ -1,6 +1,6 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/expandabot_classic/spec.json",
- "rendered_at": 1794938764.143589,
+ "spec": "/home/user/robobuild123d/robots/expandabot_classic/spec.json",
+ "rendered_at": 1798098747.164979,
  "bodies": [
   "tub",
   "top_panel",
@@ -10,6 +10,7 @@
   "crossbar",
   "nose_pin",
   "horn",
+  "wedge_pin",
   "bracket_l",
   "wing_l",
   "hinge_pin_l",
@@ -89,7 +90,7 @@
     6.1
    ],
    "to": [
-    9.599999999999998,
+    9.999999999999998,
     -27.9,
     13.5
    ]
@@ -101,7 +102,7 @@
     6.1
    ],
    "to": [
-    -9.599999999999998,
+    -9.999999999999998,
     -27.9,
     13.5
    ]
@@ -113,8 +114,8 @@
     6.1
    ],
    "to": [
-    11.5,
-    8.8,
+    14.399999999999999,
+    5.45,
     9.8
    ]
   }

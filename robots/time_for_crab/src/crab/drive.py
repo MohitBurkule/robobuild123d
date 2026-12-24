@@ -21,9 +21,7 @@ def hub_right():
     spoke = box(x0, x0 + WEB_T, -SPOKE_W / 2, SPOKE_W / 2, 0, rim - RIM_T / 2)
     for i in range(SPOKES):
         h = h + bd.Pos(0, P.WHEEL_Y, P.AXLE_Z) * bd.Rot(360 / SPOKES * i, 0, 0) * spoke
-    bore = rod_x(P.SHAFT_R, HUB_X0 - 1, P.MOTOR_X + P.MOTOR_TIP + P.SNUG, P.WHEEL_Y, P.AXLE_Z)
-    flat = box(HUB_X0 - 1, x1, P.WHEEL_Y - 3, P.WHEEL_Y + 3, P.AXLE_Z + P.SHAFT_FLAT, P.AXLE_Z + 4)
-    return h - (bore - flat)
+    return h - P.MOT.d_bore(HUB_X0 - 1, P.MOTOR_X + P.MOT.tip + P.SNUG, P.WHEEL_Y, P.AXLE_Z)
 
 
 def tyre_right():
