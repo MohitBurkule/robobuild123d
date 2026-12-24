@@ -1,8 +1,9 @@
-"""Check that robots' `make_spec.py` still regenerates the committed spec.json byte for byte.
+"""Check that robots' spec generators still regenerate the committed spec.json byte for byte.
 
     python tools/specgen_check.py [ROBOT ...] [--ref HEAD] [--jobs 4]
 
-Each generator runs from the repo root and every tracked JSON file it owns is compared with the copy in git `--ref`.
+A robot is a folder below robots/ (`bolt`, `smashie_tip/tip`); its generator is make_spec.py or, when that sits in src/PACKAGE/, the
+src/build*.py that calls it. Each generator runs from the repo root and every tracked JSON file it owns is compared with the copy in git `--ref`.
 The working tree is put back afterwards. Exit code 1 when any robot differs or fails. No verify, no CAD checks.
 """
 from __future__ import annotations
@@ -14,8 +15,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from robot_regress import generator, robot_homes
+
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR = "make_spec.py"
 TIMEOUT_S = 900
 
 
@@ -26,11 +28,14 @@ def git(*args: str) -> bytes:
 def check(robot: str, ref: str) -> tuple[str, str]:
     """(robot, "same" | "differs: files" | "failed: last error line")."""
     folder = f"robots/{robot}"
+    script = generator(ROOT / folder)
+    if script is None:
+        return robot, "failed: no generator"
     names = [n for n in git("ls-tree", "-r", "--name-only", ref, folder).decode().splitlines() if n.endswith(".json")]
-    before = {n: (ROOT / n).read_bytes() for n in names if (ROOT / n).exists()}
+    before = {n: (ROOT / n).read_bytes() for n in [*names, f"robot/templates/{robot}.json"] if (ROOT / n).exists()}
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     try:
-        run = subprocess.run([sys.executable, f"{folder}/{GENERATOR}"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=TIMEOUT_S,
+        run = subprocess.run([sys.executable, str(script)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=TIMEOUT_S,
                              check=False)
         if run.returncode:
             return robot, "failed: " + (run.stderr.strip().splitlines() or ["no output"])[-1]
@@ -47,11 +52,11 @@ def check(robot: str, ref: str) -> tuple[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("robots", nargs="*", help="robot folders (default: every one with a make_spec.py)")
+    ap.add_argument("robots", nargs="*", help="robot folders (default: every one with a generator)")
     ap.add_argument("--ref", default="HEAD", help="git revision holding the expected spec.json")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     args = ap.parse_args()
-    robots = args.robots or sorted(p.parent.name for p in (ROOT / "robots").glob(f"*/{GENERATOR}"))
+    robots = args.robots or [name for name, home in robot_homes().items() if generator(home)]
     bad = 0
     with ThreadPoolExecutor(args.jobs) as pool:
         for robot, state in pool.map(lambda r: check(r, args.ref), robots):

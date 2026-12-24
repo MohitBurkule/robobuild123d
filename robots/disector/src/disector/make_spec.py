@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from functools import partial
 from pathlib import Path
+
+from robot.specgen import LABEL_FIRST, buyer, connector, maker, revolute, wirer, write_spec
 
 from . import arm, body, fasteners, front, params as P
 
@@ -29,19 +30,13 @@ def build(part):
     return out
 
 
-def _made(pid, kind, material, process, color, label, **kw):
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    d.update(kw)
-    return d
+_made = maker(MODEL, "material", "process", "color", "label", order=LABEL_FIRST, at_as=list, rot_as=list)
+_bought = buyer("at", "rot", at_as=list, rot_as=list)
+_join = connector(interference_mm=lambda f: P.PRESS[f["method"], f["a"][:5]] if f["method"] == "press_fit" else None)
 
 
 def _printed(pid, kind, material, color, label, up, **kw):
     return _made(pid, kind, material, "fdm", color, label, print_orientation=up, **kw)
-
-
-def _bought(pid, kind, catalog, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": at, "rot": rot, **kw}
 
 
 BARE = {"exposed": True, "exposed_reason": "saw motor sits bare on the arm tip, as on the real robot"}
@@ -66,13 +61,13 @@ def _saw_parts():
     head = [P.HEAD_Y, P.HEAD_Z]
     return [
         _printed("arm", "structure", "nylon", P.BLACK, "Swinging saw arm with tail spikes", "-x", weapon={"kind": "axe", "motor": "servo"},
-                 joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
+                 joint=revolute([0, P.PIVOT_Y, P.PIVOT_Z], low=-P.SWING, high=0, pivot_as=list)),
         _made("pivot_pin", "pin", "steel", "cots", "#8c9096", "3 mm silver steel pivot pin", stock="3 mm silver steel rod", parent="arm"),
         _bought("wm_stator", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", [P.WM_X, *head], [0, 0, 0], parent="arm", rotates_with="fixed", **BARE),
         _made("saw", "weapon", "steel", "laser", "#1c2a24", "42.6 mm segmented saw, modelled as a 1 mm steel disc", parent="arm", rotates_with="saw",
               drive="motor_is_hub", at=[P.DISC_X0, *head],
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": P.SLOTS, "locking_bar": "saw_lock"},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.DISC_X0 + P.DISC_T / 2, *head], "min": 0, "max": 360, "default": 0}),
+              joint=revolute([P.DISC_X0 + P.DISC_T / 2, *head], pivot_as=list)),
         _bought("wm_bell", "other", "brotherhobby_tc1404_3800kv__bell", [P.WM_X - P.DISC_X0, 0, 0], [0, 0, 0], role="rotor", parent="saw", rotates_with="saw", **BARE),
         _printed("clamp", "other", "petg", P.BLACK, "Saw clamp with centring spigot", "+x", parent="saw", rotates_with="saw"),
         _printed("saw_lock", "locking_bar", "petg", P.LOCK_BLUE, "Blue saw lock, pulled off before a fight", "+x", parent="arm", tethered=True),
@@ -96,7 +91,7 @@ def _side_parts(s, v):
         _printed(f"guard_{s}", "armor", "nylon", P.ORANGE, "Orange side bumper", "+x" if v > 0 else "-x"),
         _printed(f"mount_{s}", "armor", "nylon", P.ORANGE, "Orange tine mount with clevis", "+z"),
         _made(f"fork_{s}", "fork", "titanium", "laser", "#5f7f70", "Hinged ground fork, stands on edge",
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [v * P.MOUNT_X, P.HINGE_Y, P.HINGE_Z], "min": -P.FORK_DROOP, "max": P.FORK_LIFT, "default": 0}),
+              joint=revolute([v * P.MOUNT_X, P.HINGE_Y, P.HINGE_Z], low=-P.FORK_DROOP, high=P.FORK_LIFT, pivot_as=list)),
         _printed(f"fin_{s}", "armor", "nylon", P.ORANGE, "Orange flared outer arm", "+z"),
         _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180], retained="pocket"),
         _bought(f"wheel_{s}", "wheel", "wheel_20x8", [v * P.WHEEL_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180]),
@@ -136,7 +131,7 @@ def _connections():
               (f"fin_{s}", "tub", "interlock", "tongue behind the pad sits 3.4 mm deep in a slot of the tub, so bending bears on the slot"),
               (f"motor_{s}", "tub", "interlock", "gearmotor slides in from the rear between the seats; ribs of the back lock it there"),
               (f"wheel_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque")]
-    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": P.PRESS[m, a[:5]]} if m == "press_fit" else {})} for a, b, m, why in c]
+    return [_join(*row) for row in c]
 
 
 AWG = {"power": 22, "motor": 26, "signal": 28}
@@ -144,8 +139,7 @@ SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the saw leads need a loop
 
 
 def _wires():
-    def w(wid, a, b, kind, awg, slack=SLACK, **kw):
-        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+    w = wirer("kind", "awg", "slack", order="id from to kind awg slack_mm *", via_as=list, slack=SLACK)
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", "power", AWG["power"]),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"]),
@@ -192,9 +186,7 @@ def make_spec():
 
 
 def main():
-    out = Path(__file__).resolve().parents[2] / "spec.json"
-    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print(f"wrote {out}")
+    write_spec(Path(__file__).resolve().parents[2], make_spec(), end="\n")
 
 
 if __name__ == "__main__":

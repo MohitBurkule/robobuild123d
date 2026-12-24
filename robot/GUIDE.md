@@ -939,6 +939,8 @@ model is all grey". Fix them with these tools instead of reshaping, then re-run 
 - Generate spec.json from the CAD masters (`make_spec.py`); never hand-patch coordinates that a master drives.
   Build its `made`/`cots`/`join`/`wire`/`insert` helpers from `robot/specgen.py` (settings, not copied code);
   `python tools/specgen_check.py ROBOT` shows whether the generator still writes the committed spec.json byte for byte.
+  `write_spec(..., holes=True)` also measures the screws' `hole` records, so `robot fasteners --fill` is not a second step (and
+  regenerating does not lose them); call it under `if __name__ == "__main__":`, because it builds the parts in worker processes.
 
 - Two-wheel robot: add a part of kind `skid` or `caster` (ball caster) on the centre-of-mass side; `ground.pitch_rest` tells you the max height so it lands before the weapon.
 

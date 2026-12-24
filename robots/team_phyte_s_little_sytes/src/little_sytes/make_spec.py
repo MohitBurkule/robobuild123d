@@ -1,18 +1,19 @@
 """Writes spec.json from the masters in params.py and serves the printed parts to it."""
 
-import json
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 from build123d import Cylinder, Plane, mirror
 
 from robot.cad.holes import hole
+from robot.specgen import buyer, connector, maker, overlapper, recorder, tidy, write_spec
 
 from . import chassis as ch, params as P, wedge as we, wheel as wh
 
 FOLDER = Path(__file__).resolve().parents[2]
 SLUG = FOLDER.name
 SIDES = {"r": 1, "l": -1}
+SLACK, POWER_AWG, MOTOR_AWG = 8, 24, 28
 
 FRONT = {"fastener": "M2x5", "head": "button", "grip": P.PLATE_T + ch.SEAT_GAP}
 SW_SCREW = {"fastener": "M2x6", "head": "button", "into": "tapped"}
@@ -57,14 +58,13 @@ def build(part):
     return {"tyre": wh.tyre, "hub": wh.hub}[part]() if part in ("tyre", "hub") else _screwed()[0][part]
 
 
-def _printed(id_, kind, part, material, color, orient, **kw):
-    return {"id": id_, "kind": kind, "material": material, "process": "fdm", "print_orientation": orient,
-            "shape": {"type": "model", "file": "src/build.py", "params": {"part": part}}, "color": color,
-            "at": kw.pop("at", [0, 0, 0]), "rot": kw.pop("rot", [0, 0, 0]), **kw}
+_printed = maker("src/build.py", "part", "material", "color", "orient", order="id kind material process print_orientation shape color at rot *",
+                 at_as=list, rot_as=list, process="fdm", orient="+z")
 
 
-def _bought(id_, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": id_, "kind": kind, "catalog": catalog, "at": [round(v, 3) for v in at], "rot": list(rot), **kw}
+_bought = buyer("at", "rot", at_as=partial(tidy, digits=3), rot_as=list)
+_join = connector(order="a b method * reason")
+_wire = recorder("id", "from", "to", "kind", "awg", "via", order="id from to kind awg slack_mm via", slack=SLACK, via=[])
 
 
 def _parts(recs):
@@ -96,7 +96,6 @@ def _parts(recs):
 INSERT_L = 3.0
 CLUSTER, MASS_LIMIT, FOOTPRINT = 2, 150.0, 150.0
 WIRE_DROP, WIRE_IN = 1.8, 10.0  # motor wires: below the battery top, distance from the middle where they pass the skirt
-SLACK, POWER_AWG, MOTOR_AWG = 8, 24, 28
 PRESS_FIT, D_FLAT_DEPTH = 0.1, 0.6
 
 
@@ -122,21 +121,25 @@ def spec():
         ("esc", "chassis", "tape", "2.3 g board on foam tape inside a printed fence that takes the side loads in a hit"),
         ("switch", "wedge", "screw", "Two M2 screws through the switch ears into bosses under the deck"),
     ]
-    con = [dict(zip(("a", "b", "method", "reason"), c)) for c in con]
+    con = [_join(*row) for row in con]
     overlap = []
+    allow = overlapper(into=overlap)
     for s in SIDES:
         con += [
-            {"a": f"motor_{s}", "b": "chassis", "method": "interlock",
-             "reason": "Gearmotor sits in two printed U cradles between end stops; the screwed strap closes them and the walls take drive torque"},
-            {"a": f"strap_{s}", "b": "chassis", "method": "screw",
-             "reason": "Strap clamps the motor can: its tongue hooks into the rear wall slot and one M2 screw pulls the front end down"},
-            {"a": f"motor_{s}", "b": f"hub_{s}", "method": "press_fit", "interference_mm": PRESS_FIT, "mechanical_key": True,
-             "reason": "Printed D bore on the gearmotor's 3 mm D shaft: the flat carries torque, the interference holds it axially"},
-            {"a": f"hub_{s}", "b": f"tyre_{s}", "method": "press_fit", "interference_mm": PRESS_FIT, "mechanical_key": True,
-             "reason": "TPU tyre stretched over the printed hub rim; grip and the rim shoulders carry the drive torque"},
+            _join(f"motor_{s}", "chassis", "interlock",
+                  "Gearmotor sits in two printed U cradles between end stops; the screwed strap closes them and the walls take drive torque"),
+            _join(f"strap_{s}", "chassis", "screw",
+                  "Strap clamps the motor can: its tongue hooks into the rear wall slot and one M2 screw pulls the front end down"),
+            _join(f"motor_{s}", f"hub_{s}", "press_fit",
+                  "Printed D bore on the gearmotor's 3 mm D shaft: the flat carries torque, the interference holds it axially",
+                  interference_mm=PRESS_FIT, mechanical_key=True),
+            _join(f"hub_{s}", f"tyre_{s}", "press_fit",
+                  "TPU tyre stretched over the printed hub rim; grip and the rim shoulders carry the drive torque", interference_mm=PRESS_FIT,
+                  mechanical_key=True),
         ]
-        overlap.append({"a": f"motor_{s}", "b": f"hub_{s}", "max_depth_mm": D_FLAT_DEPTH,
-                        "reason": "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto"})
+        allow(f"motor_{s}", f"hub_{s}", D_FLAT_DEPTH,
+                             "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto")
+
     def lane(side):
         """Motor wire: beside the battery, inwards under the skirt, then low behind the rear wall and up to
         the terminals, hidden from above and behind."""
@@ -145,12 +148,11 @@ def spec():
         return [[s * (ch.BAT[0] / 2 + ch.FENCE_T + 1), y + WIRE_DROP, z], [s * WIRE_IN, y, z],
                 [s * WIRE_IN, 0, P.AXLE_Z - ch.MOTOR_HALF_Z]]
 
-    wire = lambda i, a, b, kind, awg, via: {"id": i, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": SLACK, "via": via}  # noqa: E731
     wires = [
-        wire("w_bat_sw", "battery.xt30", "switch.in", "power", POWER_AWG, []),
-        wire("w_sw_esc", "switch.out", "esc.bat", "power", POWER_AWG, []),
-        wire("w_ml", "esc.m2", "motor_l.terminals", "motor", MOTOR_AWG, lane("l")),
-        wire("w_mr", "esc.m1", "motor_r.terminals", "motor", MOTOR_AWG, lane("r")),
+        _wire("w_bat_sw", "battery.xt30", "switch.in", "power", POWER_AWG),
+        _wire("w_sw_esc", "switch.out", "esc.bat", "power", POWER_AWG),
+        _wire("w_ml", "esc.m2", "motor_l.terminals", "motor", MOTOR_AWG, lane("l")),
+        _wire("w_mr", "esc.m1", "motor_r.terminals", "motor", MOTOR_AWG, lane("r")),
     ]
     photo = lambda n: {"image": f"reference/{SLUG}.{n}.webp", "mask": f"reference/{SLUG}.{n}_mask.png", "view": "iso",  # noqa: E731
                        "approximate": True}
@@ -166,4 +168,4 @@ def spec():
 
 
 def main():
-    (FOLDER / "spec.json").write_text(json.dumps(spec(), indent=1) + "\n")
+    write_spec(FOLDER, spec(), end="\n")

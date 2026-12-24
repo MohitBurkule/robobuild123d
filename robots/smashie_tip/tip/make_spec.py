@@ -1,26 +1,31 @@
 """Writes spec.json from src/tip/params.py. Run from anywhere: python3 robots/smashie_tip/tip/make_spec.py"""
-import json
 import os
 import sys
+from functools import partial
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "src"))
+sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", "..", ".."))]
 import build_tip  # noqa: E402
+from robot.specgen import buyer, connector, modeller, overlapper, revolute, tidy, wirer, write_spec  # noqa: E402
 from tip import fasteners, params as P  # noqa: E402
 
 ORIGIN = {"at": [0, 0, 0], "rot": [0, 0, 0]}
+SLACK = 10                # mm of spare wire
 PHOTOS = ("tip.aws74", "tip.aws76")
 SEEN = {"exposed": True, "exposed_reason": "the real Tip shows its parts through the opening whenever the plate is tipped up, as in all three photos"}
 
 
 def printed(pid, kind, color, up, label, material="nylon", process="fdm", **extra):
     return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label, "print_orientation": up,
-            "shape": {"type": "model", "file": "src/build_tip.py", "params": {"part": pid}},
+            "shape": model(pid),
             "volume_mm3": round(build_tip.build(pid).volume, 1), **{**ORIGIN, **extra}}
 
 
-def bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 3) for v in at], "rot": list(rot), **extra}
+bought = buyer("at", "rot", at_as=partial(tidy, digits=3), rot_as=list)
+join = connector()
+wire = wirer("kind", "awg", order="* id from to kind awg slack_mm via", via_as=lambda path: [tidy(p, 2) for p in path], slack=SLACK)
+model = modeller("src/build_tip.py")
+allow = overlapper()
 
 
 def parts():
@@ -34,10 +39,10 @@ def parts():
         printed("floor", "structure", P.COL_SHELL, "+z", "floor with the posts that carry servo, battery and gearmotors"),
         printed("strap", "structure", P.COL_PLATE, "+z", "black strap across the back"),
         printed("plate", "weapon", P.COL_PLATE, "-z", "tipping plate, hinged at its front edge",
-                joint={"kind": "revolute", "axis": [-1, 0, 0], "pivot": [0, P.HINGE_Y, P.HINGE_Z], "min": rest, "max": 0, "default": 0},
+                joint=revolute([0, P.HINGE_Y, P.HINGE_Z], [-1, 0, 0], low=rest, high=0, pivot_as=list),
                 rotates_with="plate", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo"),
         printed("horn", "other", P.COL_PLATE, "+y", "servo horn, pushes the plate up from below",
-                joint={"kind": "revolute", "axis": [0, 1, 0], "pivot": [P.HORN_X, P.SERVO_FRONT, P.SERVO_Z], "min": 0, "max": swing, "default": 0},
+                joint=revolute([P.HORN_X, P.SERVO_FRONT, P.SERVO_Z], [0, 1, 0], high=swing, pivot_as=list),
                 rotates_with="horn"),
         bought("servo", "servo", "servo_cs07", (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), (-90, 0, 0), retained="clamp",
                retained_reason="both ears stand between posts on the floor, a beam of the shell holds the case down", rotates_with="fixed", **SEEN),
@@ -66,43 +71,37 @@ def parts():
 
 
 def wires():
-    def w(wid, a, b, kind, awg, *via, **extra):
-        return {**extra, "id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10, **({"via": [[round(c, 2) for c in p] for p in via]} if via else {})}
-
     low, y = P.CEILING_Z - P.RUN, (P.CEILING_Y0 + P.CEILING_Y1) / 2
     beside = -(P.WELL_X - P.RIB + P.SERVO_L / 2 - P.SERVO_X) / 2                       # between servo and wheel well
     behind = (P.SERVO_Y - P.SERVO_H / 2 + P.HOUSE_Y + P.MOTOR_W / 2) / 2               # between servo and gearmotors
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [0, y, low]),
-        w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26, [beside, P.WELL_Y, P.SERVO_Z], [beside, behind, P.SERVO_Z], [P.RX_L / 4, behind, P.SERVO_Z]),
-        w("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28, connector="JST-PH inline plug"),
-        w("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28, connector="JST-PH inline plug"),
-        w("w_servo", "rx_esc.wpn", "servo.signal", "signal", 28, [beside, P.WELL_Y, P.SERVO_Z]),
+        wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, via=[[0, y, low]]),
+        wire("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26, via=[[beside, P.WELL_Y, P.SERVO_Z], [beside, behind, P.SERVO_Z], [P.RX_L / 4, behind, P.SERVO_Z]]),
+        wire("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28, connector="JST-PH inline plug"),
+        wire("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28, connector="JST-PH inline plug"),
+        wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 28, via=[[beside, P.WELL_Y, P.SERVO_Z]]),
     ]
 
 
 def connections():
-    def c(a, b, method, reason, **extra):
-        return {"a": a, "b": b, "method": method, "reason": reason, **extra}
     out = [
-        c("floor", "shell", "screw", "floor held by six M2 screws from below into bosses that hang from the deck and the cover"),
-        c("strap", "shell", "screw", "strap ties the two rear corners together with two M2 screws into the corner bosses"),
-        
-        c("servo", "floor", "interlock", "both servo ears stand between posts that take the push of the horn", mechanical_key=True),
-        c("servo", "shell", "interlock", "a beam of the shell lies on the servo case and stops it lifting", mechanical_key=True),
-        c("horn", "servo", "shaft", "horn on the servo's splined output with its centre screw; the spline carries the torque", mechanical_key=True),
-        c("rx_esc", "floor", "interlock", "the foam block presses the 2.3 g board down on the floor between the motor posts"),
-        c("foam_block", "rx_esc", "interlock", "foam squeezed between the board and the gearmotors, friction keeps it in place"),
-        c("battery", "floor", "interlock", "the servo posts, a floor rib, the cheek and the wheel well wall on the sides, ribs of the deck above it"),
-        c("switch", "floor", "interlock", "switch body boxed by four floor ribs, a rib of the deck stops it rising", mechanical_key=True),
+        join("floor", "shell", "screw", "floor held by six M2 screws from below into bosses that hang from the deck and the cover"),
+        join("strap", "shell", "screw", "strap ties the two rear corners together with two M2 screws into the corner bosses"),
+        join("servo", "floor", "interlock", "both servo ears stand between posts that take the push of the horn", mechanical_key=True),
+        join("servo", "shell", "interlock", "a beam of the shell lies on the servo case and stops it lifting", mechanical_key=True),
+        join("horn", "servo", "shaft", "horn on the servo's splined output with its centre screw; the spline carries the torque", mechanical_key=True),
+        join("rx_esc", "floor", "interlock", "the foam block presses the 2.3 g board down on the floor between the motor posts"),
+        join("foam_block", "rx_esc", "interlock", "foam squeezed between the board and the gearmotors, friction keeps it in place"),
+        join("battery", "floor", "interlock", "the servo posts, a floor rib, the cheek and the wheel well wall on the sides, ribs of the deck above it"),
+        join("switch", "floor", "interlock", "switch body boxed by four floor ribs, a rib of the deck stops it rising", mechanical_key=True),
     ]
     for s in "rl":
         out += [
-            c(f"hinge_{s}", "shell", "press_fit", "hinge screw cuts its thread along 17 mm of cheek and boss, its head stops on the cheek", interference_mm=0.1),
-            c("plate", f"hinge_{s}", "shaft", "the plate's barrel turns on the plain end of the hinge screw", clearance_mm=0.1),
-            c(f"drive_{s}", "shell", "interlock", "gearbox boxed by the inner wall, the cover and ribs; the floor posts push it up"),
-            c(f"hub_{s}", f"drive_{s}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.1),
-            c(f"wheel_{s}", f"hub_{s}", "press_fit", "TPU tyre stretched over the hub rim and glued", interference_mm=0.1),
+            join(f"hinge_{s}", "shell", "press_fit", "hinge screw cuts its thread along 17 mm of cheek and boss, its head stops on the cheek", interference_mm=0.1),
+            join("plate", f"hinge_{s}", "shaft", "the plate's barrel turns on the plain end of the hinge screw", clearance_mm=0.1),
+            join(f"drive_{s}", "shell", "interlock", "gearbox boxed by the inner wall, the cover and ribs; the floor posts push it up"),
+            join(f"hub_{s}", f"drive_{s}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.1),
+            join(f"wheel_{s}", f"hub_{s}", "press_fit", "TPU tyre stretched over the hub rim and glued", interference_mm=0.1),
         ]
     return out
 
@@ -117,9 +116,9 @@ def spec():
         "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True} for p in PHOTOS],
         "parts": parts(), "fasteners": fasteners.spec_entries(), "wires": wires(), "connections": connections(),
         "allow_overlap": [
-            *({"a": "shell", "b": f"hinge_{s}", "max_depth_mm": 0.15, "reason": "the hinge screw cuts its own thread 0.05 mm deep in the nylon boss"} for s in "rl"),
-            {"a": "horn", "b": "plate", "max_depth_mm": 14.0,
-             "reason": "the horn pushes the plate from below: it only turns while it lifts the plate, but the sweep turns one with the other held still"}],
+            *(allow("shell", f"hinge_{s}", 0.15, "the hinge screw cuts its own thread 0.05 mm deep in the nylon boss") for s in "rl"),
+            allow("horn", "plate", 14.0,
+                  "the horn pushes the plate from below: it only turns while it lifts the plate, but the sweep turns one with the other held still")],
         "modules": [{"id": f"wheel_unit_{s}", "root": f"drive_{s}", "parts": [f"hub_{s}", f"wheel_{s}"],
                      "note": "with the floor off, gearmotor and wheel drop out together through the open shaft slot"} for s in "rl"],
         "weapon_lock": {"type": "external_pin", "note": "the plate rests down under gravity and stores no energy; the switch isolates the servo"},
@@ -127,6 +126,4 @@ def spec():
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w") as f:
-        json.dump(spec(), f, indent=1)
-        f.write("\n")
+    write_spec(HERE, spec(), end="\n")
