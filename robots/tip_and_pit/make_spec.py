@@ -59,7 +59,7 @@ for s, sx in (("r", 1), ("l", -1)):
 # ------------------------------------------------------------------------------------------------ drive
 for s, sx in (("r", 1), ("l", -1)):
     m, h, w = f"motor_{s}", f"hub_{s}", f"tyre_{s}"
-    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, 0], [0, 0, 0 if sx > 0 else 180], retained="clamp", exposed=True,
+    parts.append(cots(m, "motor", P.MOTOR, [sx * P.MOTOR_X, 0, 0], list(P.MOT.spec_rot(sx)), retained="clamp", exposed=True,
                       exposed_reason="only the shaft leaves the body, inside the hub that is pressed on it",
                       retained_reason="lies on two saddles between ribs; the screwed lid presses on it from above", rotates_with="fixed"))
     parts.append(made(h, "other", **PRINT, print_orientation="+x" if sx > 0 else "-x", color=P.INK,
@@ -73,11 +73,11 @@ for s, sx in (("r", 1), ("l", -1)):
 
 # ------------------------------------------------------------------------------------------------ electronics
 parts += [
-    cots("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.BAT_Z], [0, 0, 180], retained="pocket",
+    cots("battery", "battery", P.BATTERY, rounded(Q.PACK.center), list(P.BAT_PACK.spec_rot), retained="pocket",
          retained_reason="ribbed on four sides, the board above it is held down by the lid"),
-    cots("rx_esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.ESC_Z], retained="pocket",
+    cots("rx_esc", "esc", P.RECEIVER, rounded(Q.BOARD.center), retained="pocket",
          retained_reason="lies on the pack's end ribs between four stops; the lid ribs close it from above"),
-    cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
+    cots("switch", "switch", P.SWITCH, rounded(Q.SWITCH.center), [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
          off_dir=[0, -1, 0], retained="pocket", retained_reason="boxed on the floor, a post under the lid holds it down"),
 ]
 join("battery", "tub", "interlock", "pack sits between printed ribs on the tub floor", mechanical_key=True)
@@ -90,8 +90,8 @@ join("switch", "lid", "interlock", "post under the lid sits 0.15 mm above the sw
 wire = wirer(into=wires, via=None)
 
 
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
+wire("w_bat_sw", f"battery.{P.BAT_PACK.port}", "switch.in", "power", 24)
+wire("w_sw_esc", "switch.out", f"rx_esc.{P.BOARD.port}", "power", 24)
 wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 
@@ -117,9 +117,6 @@ spec = {
 }
 
 
-def write(name, data):
-    write_spec(HERE, data, name)
-
-
-write("spec.json", spec)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+if __name__ == "__main__":
+    write_spec(HERE, spec, "spec.json")
+    print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
