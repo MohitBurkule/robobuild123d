@@ -55,6 +55,17 @@ def _load_spots():
     return lid + front + [p for s in (-1, 1) for p in screw_line((s * ARM_ROOT, ARM_Y, ARM_Z), (-s, 0, 0))]
 
 
+def _ledge():
+    """Round between the top of the rear screw post, where the sunk lid rests, and the wall behind it."""
+    seat, half = CHASSIS.lid_plate.recess(Z1).solid(), POST_R + 2 * ROUND
+    ring = seat - seat.fillet(ROUND, seat.edges().group_by(bd.Axis.Z)[0])
+    return (ring & span(-half, half, ROOM_Y0 - 1, ROOM_Y0 + ROUND, LID_Z, Z1)) - CHASSIS.shell.hollows(Z1)
+
+
+def _finished(body):
+    return soften_near(body + _ledge(), _load_spots())
+
+
 def tub():
     """The chassis tub with the horn blocks on its front corners."""
     plan = rect(*BLOCK_SPAN)
@@ -63,7 +74,7 @@ def tub():
     bores += [insert_bore((x, FRONT_Y, z), (0, -1, 0), depth=FRONT_THREAD, r=TAP_R) for x, z in FRONT_SCREWS]
     bores.append(both(insert_bore((ARM_ROOT, ARM_Y, ARM_Z), (-1, 0, 0), depth=ARM_BORE)))
     horns = [both(_horn_slot()), *map(both, _bolt_holes(BLOCK_HALF + 1))]
-    return CHASSIS.tub([both(block)], [*bores, both(_arm_block(ARM_FIT)), *horns], finish=lambda b: soften_near(b, _load_spots()))
+    return CHASSIS.tub([both(block)], [*bores, both(_arm_block(ARM_FIT)), *horns], finish=_finished)
 
 
 def lid():
