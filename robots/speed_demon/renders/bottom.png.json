@@ -1,0 +1,144 @@
+{
+ "spec": "/home/user/robobuild123d/robots/speed_demon/spec.json",
+ "rendered_at": 1798076827.9656324,
+ "bodies": [
+  "tub",
+  "cover",
+  "face_plate",
+  "face_film",
+  "cover_film",
+  "ins_face0",
+  "ins_face1",
+  "ins_face2",
+  "face_ink",
+  "face_iris",
+  "cover_ink",
+  "guard_r",
+  "ins_guard_r0",
+  "ins_guard_r1",
+  "ins_cover_r0",
+  "ins_cover_r1",
+  "ins_cover_r2",
+  "guard_l",
+  "ins_guard_l0",
+  "ins_guard_l1",
+  "ins_cover_l0",
+  "ins_cover_l1",
+  "ins_cover_l2",
+  "motor_fr",
+  "hub_fr",
+  "wheel_fr",
+  "motor_fl",
+  "hub_fl",
+  "wheel_fl",
+  "motor_br",
+  "hub_br",
+  "wheel_br",
+  "motor_bl",
+  "hub_bl",
+  "wheel_bl",
+  "cradle",
+  "ins_cradle0",
+  "ins_cradle1",
+  "battery",
+  "rx_esc",
+  "link",
+  "scr_face0",
+  "scr_face1",
+  "scr_face2",
+  "scr_guard_r0",
+  "scr_guard_r1",
+  "scr_cover_r0",
+  "scr_cover_r1",
+  "scr_cover_r2",
+  "scr_guard_l0",
+  "scr_guard_l1",
+  "scr_cover_l0",
+  "scr_cover_l1",
+  "scr_cover_l2",
+  "scr_motor_fr0",
+  "scr_motor_fr1",
+  "scr_motor_fl0",
+  "scr_motor_fl1",
+  "scr_motor_br0",
+  "scr_motor_br1",
+  "scr_motor_bl0",
+  "scr_motor_bl1",
+  "scr_cradle0",
+  "scr_cradle1"
+ ],
+ "wires": {
+  "w_bat_link": {
+   "from": [
+    -16.95,
+    6.25,
+    8.1
+   ],
+   "to": [
+    -2.0,
+    8.25,
+    4.5
+   ]
+  },
+  "w_link_rx": {
+   "from": [
+    2.0,
+    8.25,
+    4.5
+   ],
+   "to": [
+    3.0,
+    -8.75,
+    5.6
+   ]
+  },
+  "w_fr": {
+   "from": [
+    26.0,
+    -0.75,
+    5.6
+   ],
+   "to": [
+    8.350000000000001,
+    21.6,
+    13.0
+   ]
+  },
+  "w_br": {
+   "from": [
+    26.0,
+    -0.75,
+    5.6
+   ],
+   "to": [
+    8.350000000000001,
+    -18.5,
+    13.0
+   ]
+  },
+  "w_fl": {
+   "from": [
+    3.0,
+    -0.75,
+    5.6
+   ],
+   "to": [
+    -8.350000000000001,
+    15.6,
+    13.0
+   ]
+  },
+  "w_bl": {
+   "from": [
+    3.0,
+    -0.75,
+    5.6
+   ],
+   "to": [
+    -8.350000000000001,
+    -24.5,
+    13.0
+   ]
+  }
+ }
+}

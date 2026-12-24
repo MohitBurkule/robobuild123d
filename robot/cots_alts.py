@@ -81,6 +81,11 @@ WEAPON_MOTORS = {
              "mass": "BBB page: ~23 g including wires (150 mm)", "shaft": "BBB page: 3x2mm output shaft / 2mm internal",
              "cad_ref": "research/cots/weapon_motor/bbb_be1806/cad_ref (STEP bbox 23.10 x 22.15 x 23.10, surfaces only)"},
         derived="bell_len 15 / base 19 x 3.5 split of the 18.5 body follows the existing be1806_bbb envelope"),
+    "dys_be1806_2300kv": dict(_like="bbb_be1806_2300kv", mass_g=18.0, cells="2-3S", max_current_a=7.6,
+                              name="DYS BE1806 2300 kV outrunner (23 mm bell, 4x M2 base on 12/16 mm, 4x M2 top on 9 mm)",
+                              src={"page": "https://www.getfpv.com/discontinued/dys-1806-13-2300kv-brushless-motor.html",
+                                   "spec": "DYS listings (getfpv, oscarliang.com/dys-be1806-motor-mini-quadcopter, rcdrone.top): 18 g, dia 23, M2 on 12/16 mm, "
+                                           "2 mm shaft, 2-3S, 7.6 A max; same frame as the BBB BE1806, whose drawing gives the rest"}),
     "brotherhobby_tc1404_3800kv": dict(
         name="BrotherHobby TC 1404 3800 kV outrunner (18.2 x 16, 4x M2 on 9 mm base, 4x M2 on 5 mm bell, 1.5 mm shaft)",
         bell_d=18.2, body_len=12.0, bell_len=10.0, base_d=12.0, base_h=2.0, shaft_d=1.5, overall=16.0, rear_stub=0.0,
@@ -104,6 +109,15 @@ WEAPON_MOTORS = {
              "drawing": "https://www.getfpv.com/dys-be1104-4000kv-brushless-motor.html : dia 14 x 16.5 overall, mount M2 x 9 mm, "
                         "prop M2 x 5 mm, 2-4S (read from a search summary, the page itself refuses fetches)"},
         derived="body_len = the 12.5 body of the same frame; bell/base split measured on a photo of the motor in a robot (AWS76 Smashie: black bell 2/3, purple base 1/3); base_d carries the 9 mm bolt circle"),
+    "emax_rs1106_4500kv": dict(
+        name="EMAX RS1106 4500 kV outrunner (14.2 x 14.5, 4x M2 on 9 mm base, 4x M2 on 5 mm bell, 1.5 mm shaft)",
+        bell_d=14.2, body_len=10.0, bell_len=7.8, base_d=11.6, base_h=2.0, shaft_d=1.5, overall=14.5, rear_stub=0.0,
+        base_holes=[(9.0, 4, 2.0)], top_holes=[(5.0, 4, 2.0)], kv=4500, mass_g=7.2, cells="2-3S",
+        max_current_a=12.6, wires_mm=None,
+        src={"page": "https://www.readymaderc.com/products/details/emax-rs1106-6000-kv-micro-brushless-motor-",
+             "spec": "14.2 mm diameter, 14.5 mm length, 6 mm stator, 1.5 mm shaft, M2 mounting on 5 and 9 mm; sold as 4500 / 6000 / 7500 kV",
+             "mass": "https://www.miniquadtestbench.com/emax-rs1106-4500kv.html : 7.2 g measured (listed 7 g), about 140 W peak in the same static test"},
+        derived="body_len = 14.5 overall less an assumed 4.5 mm shaft stick-out; base flange, bell length and the 0.2 mm gap between them estimated from the 6 mm stator; max_current_a = 140 W at 11.1 V"),
     "emax_eco2207_1900kv": dict(
         name="EMAX ECO 2207 1900 kV outrunner (27.45 x 32.6, 4x M3 16x16, M5 prop shaft)",
         bell_d=27.45, body_len=20.6, bell_len=16.0, base_d=22.0, base_h=4.6, shaft_d=5.0, overall=32.6, rear_stub=0.0,

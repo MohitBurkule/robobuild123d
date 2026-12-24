@@ -13,6 +13,11 @@ import vector as V  # noqa: E402
 
 AMBER, WHITE, BLACK, STEEL, ALU, RED = "#e39a1f", "#eceff0", "#1d2022", "#b4b8bb", "#c3c8cb", "#b3202a"
 SOURCE = {"robot": "Vector", "source": "AWS 71 event photo in reference/"}
+PHOTO = "vector.aws71.webp"
+PRINTED_FRONT = {     # the real forks are the printed skins' own noses, in this shape
+    "skin_r": {"photo": PHOTO, "shows": "the right fork is one solid piece with the amber skin, print texture on its sloped top and outer side"},
+    "skin_l": {"photo": PHOTO, "shows": "the left fork is the same amber print, texture on its sloped top and inner side"},
+}
 MOTOR = "brotherhobby_tc1404_3800kv"
 
 
@@ -212,7 +217,7 @@ def wires():
 def build():
     return {
         "name": "vector", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py",
-        "proven_design": SOURCE, "reference_copy": SOURCE,
+        "proven_design": SOURCE, "reference_copy": {**SOURCE, "printed_front": PRINTED_FRONT},
         "parts": parts(), "fasteners": fasteners(), "wires": wires(), "connections": connections(),
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rx"},
         "allow_overlap": [{"a": f"fs_bell_{i}", "b": f"fs_bell_{(i + 1) % 4}", "max_depth_mm": 0.15, "reason": "ISO 7380 M2 button heads are 3.5 mm wide "

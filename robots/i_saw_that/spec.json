@@ -60,7 +60,7 @@
   {
    "id": "jaw",
    "kind": "structure",
-   "material": "nylon",
+   "material": "pc",
    "process": "fdm",
    "color": "#16201d",
    "label": "Black toothed jaw",
@@ -1711,7 +1711,13 @@
  ],
  "reference_copy": {
   "robot": "I SAW that!",
-  "source": "AWS wiki photo, AWS 76"
+  "source": "AWS wiki photo, AWS 76",
+  "printed_front": {
+   "jaw": {
+    "photo": "i_saw_that_.aws76.webp",
+    "shows": "3D print layer lines along the outside of the near side wall and its teeth, one piece with the jaw floor"
+   }
+  }
  },
  "proven_design": {
   "robot": "I SAW that!",
