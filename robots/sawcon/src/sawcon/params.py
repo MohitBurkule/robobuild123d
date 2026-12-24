@@ -10,6 +10,17 @@ from __future__ import annotations
 
 import math
 
+from robot.cad.chassis import Gearmotor, Pack, Servo
+
+# --- Bought parts, by catalogue id: the pods' seats and the spec follow (robot/cad/chassis) -------------------------
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "lipo_2s_180"
+SERVO = "servo_cs07"
+RX = "malenki_nano"
+WESC = "bbb_ant_esc"
+MOT, SWING_SERVO = Gearmotor.of(MOTOR, lying=False), Servo.of(SERVO, (90, 0, -90))
+PACK, RX_BOARD, ESC_BOARD = Pack.of(BATTERY, 90), Pack.of(RX), Pack.of(WESC, 180)
+
 # --- Fits -----------------------------------------------------------------------------------------------------------
 RUN = 0.12               # radial running clearance of a bore on its axle
 SEAT_GAP = 0.05          # a seat stops this far short of the part it carries
@@ -27,7 +38,8 @@ Z_DECK = 19.5            # tub rim, under the lids
 LID_T = 1.5
 Z_TOP = Z_DECK + LID_T
 POD_X = 40.5             # pod outside, beside the wheels
-Y_REAR, Y_FRONT = -44.0, 35.0
+Y_REAR = -44.0
+Y_FRONT = 35.0
 CHANNEL_X = 8.9          # half width of the front channel, between the ears
 SLOT_X = 11.2            # half width of the rear slot the blade hangs in
 STEP_Y = -3.1             # the pods widen toward the channel from here forward
@@ -63,11 +75,11 @@ TREAD_N, TREAD_H, TREAD_FILL, TREAD_DRAFT = 36, 0.9, 0.27, 0.03
 HUB_STEP = 0.7           # boss toward the pod keeps the tyre off the wall
 
 # rear wheels sit on N10 gearmotors, front wheels run free on headed axles (choice)
-MOTOR_NOSE, MOTOR_TAIL = 10.55, 10.55     # catalog n10_2200rpm_6v
-MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0
-MOTOR_X = IN_X - 0.3 - MOTOR_NOSE
-SHAFT_R, D_FLAT, SHAFT_END = 1.5, 1.0, MOTOR_X + 19.75
-SHAFT_SLOT = 1.9
+MOTOR_HALF_Y, MOTOR_HALF_Z = MOT.width / 2, MOT.height / 2
+MOTOR_SLIP = 0.3                          # play in front of the gearbox
+MOTOR_X = IN_X - MOTOR_SLIP - MOT.face
+SHAFT_R, D_FLAT, SHAFT_END = MOT.shaft_r, MOT.flat, MOTOR_X + MOT.tip + 0.2
+SHAFT_SLOT = 0.4                          # room round the shaft in its slot
 MOTOR_RIBS = (3.0, 15.0)                  # rib positions from the tail
 AXLE_BOSS_R, AXLE_IN, AXLE_STEP = 3.4, 33.0, 0.8
 AXLE_HEAD_R, AXLE_HEAD_T, AXLE_HEAD_SINK = 2.6, 1.2, 0.45
@@ -137,17 +149,16 @@ NOSE_BAR = (4.0, 12.6)                    # bar across the channel: depth, top z
 BOSS_R = 3.2
 
 # --- Electronics (choice) ----------------------------------------------------------------------------------------------
-SERVO_HALF_L, SERVO_HALF_T, SERVO_HALF_H = 11.5, 6.0, 11.35
-SERVO_EAR, SERVO_EAR_Z = 16.0, (5.65, 8.15)
+SERVO_HALF_H, SERVO_HALF_L, SERVO_HALF_T = (v / 2 for v in SWING_SERVO.body.size)
+SERVO_EAR = SWING_SERVO.ears[1].hi[1]
+SERVO_EAR_Z = -SWING_SERVO.ears[0].hi[0], -SWING_SERVO.ears[0].lo[0]
 SERVO_OFF = 5.5                           # output shaft off the body centre
 SERVO_X = CHANNEL_X + WALL + 0.1 + SERVO_HALF_H
 SERVO_Y = PINION_Y - SERVO_OFF
-RX_HALF = (11.5, 8.0, 2.5)                # Malenki Nano
-RX_AT = [25.85, -22.4, Z_FLOOR + SEAT_GAP + 2.5]
-ESC_HALF = (11.0, 5.5, 2.0)
-ESC_AT = [28.7, -7.35, Z_FLOOR + SEAT_GAP + 2.0]
-BAT_HALF = (9.0, 14.0, 5.0)               # 2S 180 mAh, turned so its long side runs front to rear
-BAT_AT = [-27.0, -16.0, Z_FLOOR + SEAT_GAP + 5.0]
+RX_HALF, ESC_HALF, BAT_HALF = (tuple(v / 2 for v in p.size) for p in (RX_BOARD, ESC_BOARD, PACK))
+RX_AT = [25.85, -22.4, Z_FLOOR + SEAT_GAP + RX_HALF[2]]
+ESC_AT = [28.7, -7.35, Z_FLOOR + SEAT_GAP + ESC_HALF[2]]
+BAT_AT = [-27.0, -16.0, Z_FLOOR + SEAT_GAP + BAT_HALF[2]]      # its long side runs front to rear
 SWITCH_AT = [-22.5, 8.0, Z_DECK - 1.45 - 2.25]
 SWITCH_PITCH, SWITCH_EAR_Z, SWITCH_EAR_T = 7.5, 2.25, 0.5
 
@@ -178,7 +189,7 @@ LOCK_GAP, LOCK_OUT = 0.8, 0.6
 
 # --- Print and fit details ------------------------------------------------------------------------------------------------
 BED_TOP = 3.0            # motor cradle walls reach this far above the shaft
-TERMINAL_GAP, TAIL_STOP = 4.0, 2.5
+TERMINAL_GAP = 4.0
 POST_DROP = 0.0          # servo posts end level with the rim, the lid closes their slots
 SERVO_RIBS = (SERVO_X - 3.0, SERVO_X + 7.0)
 SERVO_BACK_TRIM = 5.0
