@@ -1,0 +1,19 @@
+{
+ "robot_type": "flipper",
+ "wheels": 2,
+ "weapon": {
+  "kind": "flipper",
+  "axis": "x",
+  "position": "front",
+  "width_frac": 0.93
+ },
+ "photos": [
+  "stewie.png"
+ ],
+ "view": {
+  "stewie.png": "front_left_iso"
+ },
+ "view_source": {
+  "stewie.png": "camera solve over 27 marked corners (reference/cameras.json): azimuth 127, elevation 28"
+ }
+}
