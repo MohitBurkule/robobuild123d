@@ -125,7 +125,9 @@ for s, sx in (("r", 1), ("l", -1)):
 
 # ------------------------------------------------------------------------------------------------ electronics
 parts += [
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], P.SERVO_ROT, retained="screws"),
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], P.SERVO_ROT, retained="screws", exposed=True,
+         exposed_reason="copy of a real robot: photo aws62 shows the flap's 20 windows open with nothing behind them, photo aws63 the bay under it "
+                        "without any inner cover"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 90], retained="pocket",
          retained_reason="walled bay, a rib of the strap holds it down"),
     cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], P.ESC_ROT, retained="pocket",

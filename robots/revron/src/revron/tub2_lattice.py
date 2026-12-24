@@ -4,7 +4,7 @@ diagonals crossing at the window centre; the cap pockets stop at the corner post
 from math import atan2, degrees, hypot
 from build123d import Align, Axis, BuildSketch, Locations, Mode, Plane, Pos, Rectangle, Box, extrude, fillet
 from .tub2_util import round_floor_pocket
-from .tub2_params import CH_Y0, CH_Z0, CH_Z1, CH_WALL, CH_IN_X, COL_R, SKIN, WALL_IN_REAR, OVER, BOSS_AT_REAR, FLANK_X
+from .tub2_params import CH_Y0, CH_Z0, CH_Z1, CH_WALL, CH_IN_X, COL_R, SKIN, ROUND_R, WALL_IN_REAR, OVER, BOSS_AT_REAR, FLANK_X
 
 X0, X1 = (FLANK_X + CH_WALL if BOSS_AT_REAR else CH_WALL), CH_IN_X - SKIN   # window sides: rear boss collar (a wall off the axis when the boss has moved forward of the motor) .. side wall less skin
 Z0, Z1 = CH_Z0 + CH_WALL + SKIN, CH_Z1 - CH_WALL - SKIN  # window floor / roof: wall + skin in from the chassis faces
@@ -12,8 +12,10 @@ XC, ZC = (X0 + X1) / 2, (Z0 + Z1) / 2                  # crossing point of the b
 RIB_W = CH_WALL                                        # brace thickness = wall
 RIB_END = CH_Z0 + 5 * SKIN / 2                         # a brace's centreline meets the window side this high (Z)
 CAP_HALF = 5 * CH_WALL / 2                             # cap pockets stop this far either side of the crossing (corner posts beyond)
-FLOOR_R = SKIN                                         # floor round = plan corner round = pocket depth (corner spheres)
+FLOOR_R = ROUND_R                                      # floor round = plan corner round (corner spheres), the pocket depth to a hair
 FLOOR_Y = CH_Y0 + SKIN                                 # pocket floor leaves one skin on the outside
+_K = (ZC - RIB_END) / (XC - X0)                         # brace slope
+CAP_TIP = FLOOR_R + ((Z1 - ZC - FLOOR_R) - (RIB_W / 2 + FLOOR_R) * hypot(1, _K)) / _K   # a cap's sharp end takes the round R this far from the crossing on its own
 TOP_Y = WALL_IN_REAR + SKIN                            # cutter runs a skin past the inner face
 
 
@@ -34,7 +36,8 @@ def pockets():
     out = []
     post = Pos(XC, ZC) * Rectangle(2 * CAP_HALF, Z1 - Z0 + 2 * OVER)       # between the corner posts
     for f in _pockets_2d().faces():
-        if abs(f.center().X - XC) < SKIN:                  # caps: stopped at the corner posts in plan, before the round, so the stop wall meets the ribs in the pocket's own R
+        if abs(f.center().X - XC) < SKIN and CAP_TIP > CAP_HALF + OVER:   # a tip that already ends at the post needs no stop: it would leave a hair of straight side between the two rounds
+            # caps: stopped at the corner posts in plan, before the round, so the stop wall meets the ribs in the pocket's own R
             f = (f & post).faces()[0]
         out.append(round_floor_pocket(f, FLOOR_Y, TOP_Y, FLOOR_R))
     return out
