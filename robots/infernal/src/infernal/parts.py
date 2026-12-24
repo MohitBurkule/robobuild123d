@@ -6,7 +6,9 @@ import build123d as bd
 
 from robot.cad.parts_lib import BlindBore, both, mirrored as flip, rod_along as rod, span as box, x_rod
 from robot.cad import rounding
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Rails, Shell, Stop
 from robot.cad.rounding import somewhere
+from robot.shapes import pair
 
 from . import params as P
 
@@ -88,25 +90,6 @@ def blunt_top():
     return cut + both(inner)
 
 
-def drive_bay():
-    """Right rear: gearbox wall, ribs round the motor, wheel well walls and the guard's rear block."""
-    z0, zd = P.FLOOR_Z - P.FUSE, P.DECK_Z0
-    g0, g1 = P.GEAR_WALL
-    y0, y1, w = P.MOT_Y0, P.MOT_Y1, P.RIB
-    b = box(g0, g1, P.REAR_Y + P.WALL - P.FUSE, P.WELL_Y1 + P.FUSE, z0, P.MOTOR_TOP - P.FIT)
-    for a, c in ((y1, y1 + w), (y0 - w, y0)):
-        b += box(P.CAP_X0, g1, a, c, z0, zd) + box(P.SERVO_LEN / 2 + P.MOTOR_RIB_GAP, P.CAP_X0 + P.FUSE, a, c, z0, P.CAN_RIB_Z)
-    for x in (P.CAP_X0, g0 - 2 * P.RIB):                # saddles under the gearmotor
-        b += box(x, x + P.RIB, y0 - P.FUSE, y1 + P.FUSE, z0, P.AXLE_Z - P.MOTOR_H / 2 - P.FIT / 2)
-    b += box(P.MOTOR_X - P.MOTOR_BACK - P.FIT - P.RIB, P.MOTOR_X - P.MOTOR_BACK - P.FIT, P.WHEEL_Y - 1, P.WHEEL_Y + 1, z0, P.AXLE_Z)
-    return b
-
-
-def front_block():
-    """Solid corner ahead of the wheel: takes the top plate's screw and the guard's front screw."""
-    return box(P.GEAR_WALL[0], P.BODY_X, P.WELL_Y1, P.GUARD[0][0] + P.FUSE, P.BELLY_Z, P.DECK_Z0)
-
-
 def posts():
     """Two posts for the servo ears and the seat of the idler bracket."""
     z0 = P.FLOOR_Z - P.FUSE
@@ -124,24 +107,62 @@ def bulkhead():
     return b
 
 
-def rear_wall():
-    """Rear wall with raised, chamfered ends that carry the guard plates."""
-    x0 = P.GEAR_WALL[0]
-    w = box(-P.BODY_X, P.BODY_X, P.REAR_Y, P.REAR_Y + P.WALL, P.BELLY_Z, P.REAR_Z)
-    end = box(x0, P.BODY_X, P.REAR_Y, P.WELL_Y0, P.BELLY_Z, P.REAR_CORNER_Z)
+def rear_corner():
+    """Raised, chamfered end of the rear wall that carries the guard plate."""
+    end = box(P.GEAR_WALL[0], P.BODY_X, P.REAR_Y, P.WELL_Y0, P.BELLY_Z, P.REAR_CORNER_Z)
     (xa, za), (xb, zb) = P.REAR_CUT
     slope = (za - zb) / (xa - xb)
-    end -= bd.extrude(bd.Plane.XZ.offset(-P.REAR_Y + 1) * bd.make_face(bd.Polyline((xb, zb), (P.SIDE_X, zb + (P.SIDE_X - xb) * slope), (P.SIDE_X, P.TALL), (xb, P.TALL), close=True)),
-                      amount=-BIG)
-    return w + both(end)
+    return end - bd.extrude(bd.Plane.XZ.offset(-P.REAR_Y + 1) * bd.make_face(bd.Polyline((xb, zb), (P.SIDE_X, zb + (P.SIDE_X - xb) * slope), (P.SIDE_X, P.TALL), (xb, P.TALL), close=True)),
+                            amount=-BIG)
 
 
-def tray(x, y, sx, sy, h):
-    """Corner fences on the floor round a flat component."""
-    a, b = sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP
-    frame = bd.Rectangle(a + 2 * P.FENCE_T, b + 2 * P.FENCE_T) - bd.Rectangle(a, b)
-    keep = bd.Rectangle(P.FENCE_RUN, BIG) + bd.Rectangle(BIG, P.FENCE_RUN)
-    return bd.extrude(bd.Pos(x, y, P.FLOOR_Z - P.FUSE) * (frame & keep), amount=h + P.FUSE)
+def flank_x(y):
+    """Right flank in plan: the taper, ahead of the widest point."""
+    return P.SIDE_X + (y - P.SIDE_Y) * (P.NOSE_X - P.SIDE_X) / (P.NOSE_Y - P.SIDE_Y)
+
+
+def plan():
+    """The outline from above: the body, a wheel well in each side, the front taper."""
+    widest = P.SIDE_Y + (P.BODY_X - P.SIDE_X) * (P.NOSE_Y - P.SIDE_Y) / (P.NOSE_X - P.SIDE_X)
+    well = P.GEAR_WALL[1]
+    corners = ((P.BODY_X, P.REAR_Y), (P.BODY_X, P.WELL_Y0), (well, P.WELL_Y0), (well, P.WELL_Y1), (P.BODY_X, P.WELL_Y1),
+               (P.BODY_X, widest), (flank_x(P.NOSE_BLUNT_Y), P.NOSE_BLUNT_Y))
+    return Plan(tuple((x, y, 0.0) for x, y in corners))
+
+
+def fence(name, body, up):
+    """Low wall in the middle of each side of a part that lies on the floor."""
+    half = P.FENCE_RUN / 2
+    return Rails(name, body, P.FENCE_T, up, P.FENCE_GAP, tuple(half / (body.size[a] / 2 + P.FENCE_GAP) for a in (1, 0)))
+
+
+# solid beside the wheel wells: the guard's rear block, and ahead of the wheel the corner for the top plate's and the guard's screws
+CORNERS = tuple((min(s * P.GEAR_WALL[0], s * P.BODY_X), max(s * P.GEAR_WALL[0], s * P.BODY_X), *ys)
+                for s in (1, -1) for ys in ((P.REAR_Y, P.WELL_Y0), (P.WELL_Y1, P.GUARD[0][0] + P.FUSE)))
+CHASSIS = Chassis(
+    Shell(plan(), P.WALL, P.BELLY_Z, P.FLOOR_Z, P.DECK_Z0, keep=CORNERS, corner_r=0.0, notch_r=0.0),
+    Lid(plan(), P.DECK_Z0, P.DECK_Z),
+    motors=(MotorSeat("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, P.SADDLES, P.RIB, P.FIT, P.FIT, Stop.behind(P.MOT, P.RIB, 0.0, P.FIT),
+                      slot_gap=P.SHAFT_ROOM, grip=P.CAN_RIB_Z - P.AXLE_Z + P.MOT.height / 2, under=P.FIT / 2,
+                      walls=(P.SERVO_LEN / 2 + P.MOTOR_RIB_GAP, P.GEAR_WALL[1])),),
+    bays=(fence("battery", P.BATTERY.at(P.BAT_X, P.BAT_Y, P.FLOOR_Z), P.FENCE_BAT), fence("esc", P.BOARD.at(P.ESC_X, P.ESC_Y, P.FLOOR_Z), P.FENCE_ESC)),
+)
+
+
+def outside():
+    """The facets; behind the front bay only low walls stand, their ends raised."""
+    low = box(-BIG, BIG, -BIG, P.WELL_Y1, P.MOTOR_TOP - P.FIT, P.TALL) + box(-BIG, BIG, -BIG, P.REAR_Y + P.WALL, P.REAR_Z, P.TALL)
+    wells = both(box(P.GEAR_WALL[1], P.SIDE_X, P.WELL_Y0, P.WELL_Y1, 0, P.TALL))
+    behind = box(P.GEAR_WALL[0], P.BODY_X, P.REAR_Y + P.WALL, P.WELL_Y0, 0, P.TALL)
+    ahead = box(P.GEAR_WALL[0], P.BODY_X, P.WELL_Y1, P.GUARD[0][0] + P.FUSE, P.BELLY_Z, P.DECK_Z0) & hull()
+    return hull() - blunt_top() - low - wells - both(behind) + both(rear_corner()) + both(ahead)
+
+
+def cap_guides():
+    """The cheeks beside the right gearbox run on up to the top plate and guide the motor's cap."""
+    seat, z = CHASSIS.motors[0].body, (P.FLOOR_Z, P.DECK_Z0)
+    near, far = P.FIT, P.FIT + P.RIB
+    return box(P.CAP_X0, P.GEAR_WALL[1], seat.hi[1] + near, seat.hi[1] + far, *z) + box(P.CAP_X0, P.GEAR_WALL[1], seat.lo[1] - far, seat.lo[1] - near, *z)
 
 
 def loaded(p):
@@ -153,35 +174,40 @@ def loaded(p):
     return near or min(math.hypot(p.X - x, p.Y - y) for x, y in ears) < P.LOAD_R
 
 
-def tub():
-    ix = P.GEAR_WALL[0]
-    t = hull() - hull(P.WALL) - blunt_top()
-    r = P.BOSS / 2                      # boss of the front plate's screw, square under the slope
-    fx, fy, _ = P.on_plate(*P.FP_SCREW, P.FP_T)
-    boss = box(fx - r, P.SIDE_X, P.TIP_Y, fy + r, P.BELLY_Z, P.DECK_Z0)
-    t += both(boss & hull())
-    # behind the front bay the body is only a low rear wall and the two drive bays
-    t -= box(-BIG, BIG, -BIG, P.WELL_Y1, P.FLOOR_Z, P.TALL)
-    t += rear_wall() + both(front_block() & hull()) + both(drive_bay()) + posts() + bulkhead()
-    t += box(P.SW_X - P.SW_PAD, P.SW_X + P.SW_PAD, P.WELL_Y1 + P.WALL, P.TIP_Y + P.FUSE, P.BELLY_Z, P.SW_SEAT)     # switch seat, runs from block to boss
-    t -= both(box(P.GEAR_WALL[1], P.SIDE_X, P.WELL_Y0, P.WELL_Y1, 0, P.TALL))
-    t = soften(t, P.FIL, somewhere(loaded))
-    t += tray(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + tray(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.FENCE_ESC)
-    # holes
-    s = P.SHAFT_D / 2 + 0.85
-    t -= both(x_rod(ix - 1, P.GEAR_WALL[1] + P.FIT, (P.WHEEL_Y, P.AXLE_Z), s) + box(ix - 1, P.GEAR_WALL[1] + P.FIT, P.WHEEL_Y - s, P.WHEEL_Y + s, P.AXLE_Z, P.TALL))
+def screw_boss():
+    """Boss of the front plate's right screw, square under the slope."""
+    r = P.BOSS / 2
+    x, y, _ = P.on_plate(*P.FP_SCREW, P.FP_T)
+    return box(x - r, P.SIDE_X, P.TIP_Y, y + r, P.BELLY_Z, P.DECK_Z0) & hull()
+
+
+def switch_seat():
+    """Runs from the corner block to the front screw boss."""
+    return box(P.SW_X - P.SW_PAD, P.SW_X + P.SW_PAD, P.WELL_Y1 + P.WALL, P.TIP_Y + P.FUSE, P.BELLY_Z, P.SW_SEAT)
+
+
+def tub_holes():
+    """Screw bores, the keys of the motor caps and the slot for the switch's lever."""
     e0, e1, d = P.CAP_EAR
-    t -= both(box(e0 - P.FIT, e1 + P.FIT, P.MOT_Y0 - d, P.MOT_Y1 + d, P.MOTOR_TOP - P.FIT, P.TALL))
-    t -= both(insert_bore((*P.DECK_SCREW, P.DECK_Z0), DOWN) + insert_bore(P.on_plate(*P.FP_SCREW, P.FP_T), P.IN_PLATE))
+    cuts = pair(box(e0 - P.FIT, e1 + P.FIT, P.MOT_Y0 - d, P.MOT_Y1 + d, P.MOTOR_TOP - P.FIT, P.TALL))
     (y0, z0), (y1, z1) = P.GUARD_SCREWS
-    t -= both(insert_bore((P.BODY_X, y0, z0), (-1, 0, 0)) + pilot((P.BODY_X, y1, z1), (-1, 0, 0), 7.4))
+    for bore in (insert_bore((*P.DECK_SCREW, P.DECK_Z0), DOWN), insert_bore(P.on_plate(*P.FP_SCREW, P.FP_T), P.IN_PLATE),
+                 insert_bore((P.BODY_X, y0, z0), (-1, 0, 0)), pilot((P.BODY_X, y1, z1), (-1, 0, 0), P.GUARD_PILOT)):
+        cuts += pair(bore)
+    through = P.SW_SEAT - P.INSERT_L - P.SCREW_ROOM <= P.BELLY_Z
     for k in (1, -1):
-        t -= pilot((P.POST_X0, P.SERVO_Y + k * P.EAR_PITCH, P.SERVO_Z), (1, 0, 0), 6.0)
-        t -= insert_bore((P.SW_X, P.SW_Y + k * P.SW_HOLE, P.SW_SEAT), DOWN) if P.SW_SEAT - P.INSERT_L - P.SCREW_ROOM > P.BELLY_Z else \
-            rod((P.SW_X, P.SW_Y + k * P.SW_HOLE, 0), UP, P.BORE_D / 2, P.TALL)
-    for x in P.FOOT_SCREWS:
-        t -= insert_bore((x, P.FOOT_SCREW_Y, P.REAR_Z), DOWN)
-    return t - bd.extrude(bd.Pos(P.SW_X, P.SW_Y) * bd.RectangleRounded(2 * P.SW_SLOT[0], 2 * P.SW_SLOT[1], P.SW_SLOT_R), amount=P.SW_SEAT + 1)
+        ear = (P.SW_X, P.SW_Y + k * P.SW_HOLE)
+        cuts.append(pilot((P.POST_X0, P.SERVO_Y + k * P.EAR_PITCH, P.SERVO_Z), (1, 0, 0), P.EAR_PILOT))
+        cuts.append(rod((*ear, 0), UP, P.BORE_D / 2, P.TALL) if through else insert_bore((*ear, P.SW_SEAT), DOWN))
+    cuts += [insert_bore((x, P.FOOT_SCREW_Y, P.REAR_Z), DOWN) for x in P.FOOT_SCREWS]
+    slot = bd.RectangleRounded(2 * P.SW_SLOT[0], 2 * P.SW_SLOT[1], P.SW_SLOT_R)
+    return [*cuts, bd.extrude(bd.Pos(P.SW_X, P.SW_Y) * slot, amount=P.SW_SEAT + 1)]
+
+
+def tub():
+    """robot.cad.chassis with Infernal's own facets, servo posts, low wall and screw bosses."""
+    adds = [*pair(cap_guides()), *pair(screw_boss()), posts(), bulkhead(), switch_seat()]
+    return CHASSIS.tub(adds, tub_holes(), outside(), hull(P.WALL), partial(soften, r=P.FIL, pick=somewhere(loaded)))
 
 
 # -------------------------------------------------------------------------------------------------------- plates

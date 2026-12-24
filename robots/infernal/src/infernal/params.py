@@ -1,4 +1,5 @@
 """Infernal dimensions. PHOTO masters come from both wiki photos, solved together; CAT from the catalogue; the rest are relations.
+Swap a bought part by its catalogue id under "choices": the tub and the spec follow (robot/cad/chassis).
 
 Frame: +X robot right, +Y forward, +Z up, floor Z = 0, Y = 0 at the toe of the front plate. Millimetres.
 fit/solve.py finds both cameras and the corners the photos share (fit/solved.json, about 1 mm). Each flat plate was then
@@ -6,8 +7,8 @@ read off the photo flattened onto its own plane. Scale: 100 mm wide body, which 
 """
 import math
 
-from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, Pack, Servo
 
 TALL = 60.0             # above everything
 # ================================================================================================= PHOTO masters
@@ -95,17 +96,20 @@ BOSS = 2 * INSERT_D
 WASHER_D, WASHER_T = 5.0, 0.5
 NUT_AF, NUT_T = 4.0, 1.6
 SCREW_ROOM = 1.2
+GUARD_PILOT, EAR_PILOT = 7.4, 6.0         # depth of the bores that the screws cut their thread in
 BORE_FIL = 1.1
 
 # --- drive
-MOTOR = catalog.find(MOTOR_ID)
-SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_L, MOTOR_W, MOTOR_H = 33.0, 12.0, 10.0            # CAT
-MOTOR_BACK = 11.75                                      # CAT: can end behind the motor origin
+MOT = Gearmotor.of(MOTOR_ID)
+SERVO_ROT = (90, 0, -90)                                # lies flat, output to the robot's left
+SERVO = Servo.of(SERVO_ID, SERVO_ROT)
+SHAFT_D, MOTOR_W, MOTOR_H = 2 * MOT.shaft_r, MOT.width, MOT.height
 AXLE_Z = WHEEL_D / 2
-SERVO_LEN, SERVO_CASE, SERVO_W = 27.5, 23.0, 12.0       # CAT
-MOTOR_X = SERVO_LEN / 2 + FIT + 0.1 + MOTOR_BACK        # both cans end beside the servo
-GEAR_X = MOTOR_X + SHAFT_ROOT
+SERVO_LEN = 2 * SERVO.body.hi[0]                        # case along the output shaft
+SERVO_CASE, SERVO_W = SERVO.body.size[1:]
+CAN_GAP = 0.75                                          # both cans end this far beside the servo
+MOTOR_X = SERVO_LEN / 2 + CAN_GAP - MOT.tail
+GEAR_X = MOTOR_X + MOT.face
 GEAR_WALL = GEAR_X + FIT, GEAR_X + FIT + 1.4
 WHEEL_X0 = GEAR_WALL[1] + RUN
 WHEEL_W = WHEEL_X1 - WHEEL_X0
@@ -118,11 +122,14 @@ CAP_X0 = 24.5                                           # white motor cap; every
 CAP_X1 = GEAR_WALL[0] - FIT
 CAP_EAR = (28.0, 31.5, 1.0)                             # its keys in the ribs: x, x, depth
 CAN_RIB_Z = MOTOR_TOP - 2.5
+SHAFT_ROOM = 0.35                                       # round the bushing, in the slot of the gearbox wall
+SADDLES = tuple((x, x + RIB) for x in (CAP_X0, GEAR_WALL[0] - 2 * RIB))     # ribs under the gearmotor
 
 # --- servo lies flat, output to the robot's left; its axis is the lifter pivot
 RAISE = 0.7                                             # pivot sits this much above the photo reading, to clear the motors
 PIVOT = (FIN_PIVOT[0], FIN_PIVOT[1] + RAISE)
-SERVO_OUT, EAR_X, EAR_L, EAR_PITCH, EAR_T = 5.75, 7.2, 32.0, 13.75, 2.0      # CAT
+SERVO_OUT, EAR_PITCH = 5.75, 13.75                      # CAT
+EAR_X, EAR_T = -SERVO.ears[0].center[0], SERVO.ears[0].size[0]
 SPLINE_R, SPLINE_L = 2.5, 3.5
 SERVO_Y, SERVO_Z = PIVOT[0] + SERVO_OUT, PIVOT[1]
 SERVO_Y0, SERVO_Y1 = SERVO_Y - SERVO_CASE / 2, SERVO_Y + SERVO_CASE / 2
@@ -151,9 +158,10 @@ IDLER_R = 3.6
 BEAM = ((-3.4, -2.6), (2.8, -2.6), (4.6, -0.4), (1.4, 2.6), (-3.4, 2.6))    # PHOTO: section round the beam screw
 
 # --- bay
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
+BATTERY = Pack.of(BATTERY_ID, 180)
+BOARD = Pack.of(ESC_ID)
+BAT_H, ESC_H = BATTERY.size[2], BOARD.size[2]
 BAT_X, BAT_Y = -23.6, -34.8
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
 ESC_X, ESC_Y = 9.5, -34.6
 BULK_T, BULK_X = 1.4, 28.0                # low wall behind the bay, closes the view through the servo window
 LANE_X, LANE_W, LANE_H = (-11.0, 11.0), 6.0, 4.0        # wire lanes under it
