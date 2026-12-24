@@ -47,12 +47,12 @@ parts = [
     made("pin", "pin", material="steel", process="cots", stock="2 mm steel rod", color=P.STEEL, label="arm pivot pin"),
     made("horn", "other", at=in_servo(0, 0, 0), **FRONT, print_orientation="+x", color=P.WHITE, joint=horn_joint, rotates_with="horn", parent="servo",
          label="servo horn, slides under the arm's roof"),
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, -90], retained="clamp",
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO.rot), retained="clamp",
          retained_reason="ears sit between posts, the screwed deck closes over them",
          exposed=True, exposed_reason="copy of the real robot: aws64, aws66 and aws67 show the metal servo case lying in a window of the deck"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 90], retained="pocket",
+    cots("battery", "battery", P.BATTERY_ID, list(P.BAT_BOX.center), list(P.BATTERY.spec_rot), retained="pocket",
          retained_reason="four corner posts locate it, two ribs under the screwed cover hold it down"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 180], retained="pocket",
+    cots("rx_esc", "esc", P.ESC_ID, list(P.ESC_BOX.center), list(P.ESC.spec_rot), retained="pocket",
          retained_reason="sits on four ledged posts, the pad under the screwed deck closes it from above"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True,
          label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
@@ -99,7 +99,7 @@ for s, sx in (("r", 1), ("l", -1)):
                           label="white printed hub, D bore"))
         parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLUE, tyre_of=h, parent=h,
                           rotates_with=h, label="blue ribbed tyre"))
-        parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180],
+        parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], list(P.MOT.spec_rot(sx)),
                           retained="clamp", retained_reason="drops between ribs; the screwed deck presses on it from above",
                           rotates_with="fixed"))
         lid = "lid_right" if sx > 0 else "lid_left"
