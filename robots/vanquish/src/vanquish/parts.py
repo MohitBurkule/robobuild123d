@@ -8,6 +8,10 @@ import tempfile
 import build123d as bd
 from scipy.spatial import ConvexHull
 
+from robot.cad.parts_lib import (
+    mirrored as flip, one, plan_profile as plan, rod_x, rod_z, side_profile as side, span, Tyre,
+)
+
 from . import params as P
 
 
@@ -15,27 +19,6 @@ TINY = 0.05
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def side(points, x0, x1):
-    """(y, z) outline extruded along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def plan(points, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
 def skin(*sections):
     """Flat-faced solid through (x, (y, z) outline) sections: the convex hull of each neighbouring pair."""
     body = None
@@ -75,12 +58,6 @@ def pit(r, depth, at, axis):
                        + bd.RadiusArc((r, depth), (tip, depth + sink), -dome) + bd.Line((tip, depth + sink), (0, depth + sink))
                        + bd.Line((0, depth + sink), (0, -P.EPS)))
     return bd.Plane(origin=at, z_dir=axis) * bd.Rot(90, 0, 0) * bd.revolve(pin, bd.Axis.Y)
-
-
-def one(shape):
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
 
 
 def notches(body):
@@ -354,10 +331,6 @@ def corner(edge, faces):
         u = f.normal_at(p).cross(t).normalized()
         ups.append(u if f.is_inside(p + u * TINY, TINY / 10) else u * -1)
     return (ups[0] + ups[1]).normalized(), math.radians(ups[0].get_angle(ups[1])) / 2
-
-
-def flip(shape):
-    return bd.mirror(shape, bd.Plane.YZ)
 
 
 # ------------------------------------------------------------------------------------------------ halves
@@ -785,10 +758,7 @@ def hub():
 
 
 def tyre():
-    h = P.WHEEL_W / 2
-    body = rod_x(P.WHEEL_R, -h, h)
-    body = body.solids()[0].fillet(P.BLEND, body.edges().filter_by(bd.GeomType.CIRCLE))
-    return one(body - rod_x(P.HUB_R, -h - 1, h + 1))
+    return Tyre(P.WHEEL_R, P.WHEEL_W, P.HUB_R, edge_r=P.BLEND).build()
 
 
 def mirrored(fn, *a):

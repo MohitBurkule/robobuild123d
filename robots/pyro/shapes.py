@@ -6,13 +6,10 @@ import sys
 
 from build123d import Cylinder, GeomType, Plane, Polygon, Pos, extrude
 
+from robot.cad.parts_lib import polar  # noqa: F401
 from robot.shapes import both, box as bx, mirror_x as flip, one, prism_x as pyz, rod_x as cx, rod_z as cz  # noqa: F401
 
 FAR = 90.0                                             # past every face
-
-
-def polar(r, deg):
-    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
 
 
 def notches(body, turn=20.0, eps=0.01):

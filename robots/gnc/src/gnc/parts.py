@@ -3,37 +3,19 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import BlindBore, mirrored as flip, side_profile as prism, span as box, x_rod
+from robot.cad.rounding import at_mid, soften
+
 from . import params as P
-from .soften import soften
 
 BIG = 200.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), y1 - y0, z1 - z0)
-
-
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def x_rod(x0, x1, yz, r):
-    return bd.Plane(origin=(x0, *yz), z_dir=(1, 0, 0)) * bd.Cylinder(r, x1 - x0, align=MIN)
-
-
 def bore(at, direction, r, length, back=P.OVER):
     """Round cutter from `back` before the point, `length` deep, with a rounded blind end."""
-    c = bd.Cylinder(r, length + back, align=MIN)
-    c = bd.fillet(c.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -back) * c
+    return BlindBore(r, length, P.FIL, lead=back).at(at, direction)
 
 
 def round_inside(sketch, r):
@@ -227,7 +209,7 @@ def near_post(p):
 def tub():
     right = shell() + cradles()
     left = flip(shell()) + servo_posts() + (left_columns() - under_lid())
-    left = soften(left, P.FIL, near_post) + flip(cradles())
+    left = soften(left, P.FIL, at_mid(near_post)) + flip(cradles())
     for x, y in P.LID_SCREWS_R:
         right += wall_boss(x, y) - under_lid()
     right += battery_posts() + esc_fence()
@@ -237,7 +219,7 @@ def tub():
     t -= box(-reach, reach, y0, y1, P.FLOOR_Z, top)
     s = P.SERVO_L / 2 + P.FIT
     t -= box(-P.IN_X0 - P.FUSE, 1 - P.POD_X0, P.SERVO_Y - s, P.SERVO_Y + s, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2, BIG)
-    t = soften(t, P.FIL, near_flange)
+    t = soften(t, P.FIL, at_mid(near_flange))
     t -= shaft_slots() + flip(shaft_slots())
     for side in (-1, 1):
         for x, y in lid_bores(side):
@@ -285,7 +267,7 @@ def lid(side):
         for x in (-P.SERVO_PAD_X[0] - P.RIB, -P.SERVO_X + 1):
             ribs += box(x - P.RIB / 2, x + P.RIB / 2, P.SERVO_Y - half + P.SERVO_RIB_IN, P.SERVO_Y + half - P.SERVO_RIB_IN, top, P.RIM_Z)
         ribs += box(P.POD_X0, P.IN_X0 - P.FIT, P.SERVO_Y - half + P.SERVO_SKIRT, P.SERVO_Y + half - P.SERVO_SKIRT, top, P.RIM_Z)
-        part = soften(skin + ribs, P.FIL, lambda p: p.X < P.IN_X0 + P.FUSE)
+        part = soften(skin + ribs, P.FIL, at_mid(lambda p: p.X < P.IN_X0 + P.FUSE))
     if side < 0:
         part = flip(part)
     for x, y in lid_bores(side):
@@ -377,7 +359,7 @@ def arm():
     stem = prism([stem_point(0, f), stem_point(up, f), stem_point(up, f - t), stem_point(0, f - t)], -P.STEM_W / 2, P.STEM_W / 2)
     stem += x_rod(-P.STEM_W / 2, P.STEM_W / 2, stem_point(0, f - low), low)
     a += stem - box(-BIG, BIG, -BIG, BIG, P.SLOT_Z - 1.5, BIG)
-    a = soften(a, P.STEM_FIL, lambda p: abs(p.X) > P.STEM_W / 2 - 1 and abs(p.X) < P.STEM_W / 2 + 1)
+    a = soften(a, P.STEM_FIL, at_mid(lambda p: abs(p.X) > P.STEM_W / 2 - 1 and abs(p.X) < P.STEM_W / 2 + 1))
     pitch = (P.HEAD_W - P.TINE_W) / (P.TINES - 1)
     gap = pitch - P.TINE_W
     sin_f, cos_f = math.cos(P.RAKE_FACE_A), math.sin(P.RAKE_FACE_A)

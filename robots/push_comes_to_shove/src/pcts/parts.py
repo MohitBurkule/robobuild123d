@@ -1,38 +1,13 @@
 """Push Comes to Shove parts, one function per made part."""
-import math
 
 import build123d as bd
+
+from robot.cad.parts_lib import both, mirror_of as left, one, rod_x, rod_z, span, Tyre
 
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_z(r, z0, z1, x=0.0, y=0.0):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def one(shape):
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def left(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
-
-
 def notches(body):
     """Edges where the material folds inward by a right angle or so."""
     faces = {}
@@ -218,13 +193,7 @@ def hub():
 
 def tyre():
     """Ribbed rubber tyre."""
-    r1, h = P.WHEEL_D / 2, P.WHEEL_W / 2
-    band = rod_x(r1 - P.RIB_H, -h, h)
-    width = math.pi * r1 / P.RIB_N
-    rib = span(-h, h, -width / 2, width / 2, r1 - 2 * P.RIB_H, r1) & rod_x(r1, -h, h)
-    for k in range(P.RIB_N):
-        band += bd.Rot(360 * k / P.RIB_N, 0, 0) * rib
-    return one(band - rod_x(P.HUB_R, -h - 1, h + 1))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, rib_h=P.RIB_H, ribs=P.RIB_N).build()
 
 
 # ------------------------------------------------------------------------------------------------ inside

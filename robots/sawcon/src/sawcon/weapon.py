@@ -7,9 +7,10 @@ import math
 import build123d as bd
 
 from robot.cad.gears import spur
+from robot.cad.rounding import at_mid, blend
 
 from . import params as P
-from .shapes import blend, rod_x, slab_x, solid, span
+from .shapes import rod_x, slab_x, solid, span
 
 
 def gear_x(teeth, x0, x1, y, z, toward_deg, gap):
@@ -39,7 +40,7 @@ def build_arm():
     root = P.GEAR_M * P.ARM_TEETH / 2 - 1.25 * P.GEAR_M
     beam = slab_x(P.ARM_TOP + [(py, pz + root), (py, pz), (py - root / 2, pz - root / 2)] + P.ARM_BOTTOM, x0, x1)
     arm = beam + rod_x(P.HEAD_R, x0, P.HEAD_X1, hy, hz)
-    arm = blend(arm, 3.0, lambda c: math.hypot(c.Y - hy, c.Z - hz) < P.HEAD_R + 1 and c.X < x1)
+    arm = blend(arm, 3.0, at_mid(lambda c: math.hypot(c.Y - hy, c.Z - hz) < P.HEAD_R + 1 and c.X < x1))
     window = slab_x(P.ARM_WINDOW, x0 - 1, x1 - P.ARM_WEB, fillet=P.ROOT_R)
     arm = arm - window - _lead_channel() - rod_x(P.CUP_R, x0 - 1, P.HEAD_X1 - P.CUP_FLOOR, hy, hz)
     arm = arm + solid(gear_x(P.ARM_TEETH, x0, x1, py, pz, _mesh_deg(), False)) + rod_x(P.SPOOL_R, P.SPOOL_X0, x0, py, pz)

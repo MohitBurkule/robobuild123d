@@ -3,120 +3,20 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, mirrored, one, plan_profile as slab, rod_x, rod_y, rod_z, side_profile, span, Tyre
+from robot.cad.rounding import along, round_inside, soften_chains
+
 from . import params as P
 
 YZ = bd.Plane.YZ
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_y(r, y0, y1, x, z):
-    return bd.Pos(x, (y0 + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, abs(y1 - y0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def slab(points, z0, z1):
-    """Extrude an (x, y) outline."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
-def mirrored(part):
-    return bd.mirror(part, YZ)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + mirrored(part)
-
-
 def halves(points):
     """Close a right-half outline (front to rear) with its mirror image."""
     return points + [(-x, y) for x, y in reversed(points)]
 
 
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
-def pick(shape, axis=None):
-    """Edges along `axis`, or every edge."""
-    return shape.edges().filter_by(axis) if axis else shape.edges()
-
-
-def key(v):
-    return tuple(round(c, P.KEY_DIGITS) for c in (v.X, v.Y, v.Z))
-
-
-def inside_corners(solid, axis=None):
-    """Concave edges (along `axis`): the part fills both sides next to the two faces."""
-    owners = {}
-    for f in solid.faces():
-        for e in pick(f, axis):
-            owners.setdefault(key(e @ 0.5), []).append((e, f))
-    out = []
-    for pair in owners.values():
-        if len(pair) == 2:
-            e, m = pair[0][0], pair[0][0] @ 0.5
-            n = [f.normal_at(m) for _, f in pair]
-            if (n[0] - n[1]).length > P.FIT:
-                d = (n[0] - n[1]).normalized() * P.EPS / 2
-                if solid.is_inside(m + d) and solid.is_inside(m - d):
-                    out.append(e)
-    return out
-
-
-def chains(edges):
-    """Edges that touch end to end, as lists of mid points (edges change identity after every fillet), longest first."""
-    groups = []
-    for e in edges:
-        ends = {key(e @ 0), key(e @ 1)}
-        near = [g for g in groups if g[0] & ends]
-        groups = [g for g in groups if not g[0] & ends]
-        groups.append((ends.union(*(g[0] for g in near)), [e @ 0.5] + [m for g in near for m in g[1]]))
-    return sorted((g[1] for g in groups), key=len, reverse=True)
-
-
-def soften(solid, axis, r=P.BLEND):
-    """Round the inside corners along `axis` chain by chain; a chain the kernel refuses is halved until the odd edge is alone."""
-    def attempt(solid, mids):
-        edges = [e for e in pick(solid, axis) if any((e @ 0.5 - m).length < P.EPS for m in mids)]
-        if not edges:
-            return solid
-        try:
-            new = solid.fillet(r, edges)
-            if new.is_valid and len(new.solids()) == 1:
-                return new.solids()[0]
-        except Exception:  # noqa: BLE001 - the kernel refuses crowded corners
-            pass
-        k = len(mids) // 2
-        return attempt(attempt(solid, mids[:k]), mids[k:]) if k else solid
-    for mids in chains(inside_corners(solid, axis)):
-        solid = attempt(solid, mids)
-    return solid
-
-
-def round_inside(solid, axis):
-    """All inside corners: those along `axis` first and a little rounder (three equal fillets would meet in a sphere patch)."""
-    return one(soften(soften(solid, axis, P.BLEND), None, P.ROOT_R))
 
 
 # ------------------------------------------------------------------------------------------------ slope frame
@@ -305,7 +205,7 @@ def tub():
             body -= c
     body -= rod_x(P.PIN_R + P.EPS / 2, -P.LUG_X1 - P.EPS, P.TUB_HW, P.PIVOT_Y, P.PIVOT_Z)
     body = one(body - fin_window() - plough_room())
-    return round_inside(body, bd.Axis.Z)
+    return one(round_inside(body, P.ROOT_R, r_along=P.BLEND, axis="Z"))
 
 
 # ------------------------------------------------------------------------------------------------ clear plate, caps, guard
@@ -321,7 +221,7 @@ def plate():
     body -= both(span(P.MOTOR_X + P.MOTOR_BACK - P.CUT_GAP, P.TUB_HW, P.MOTOR_Y0 - P.CUT_GAP, P.MOTOR_Y1 + P.CUT_GAP, z0, z1))
     for x, y in P.PLATE_SCREWS + P.CAP_SCREWS:
         body -= both(rod_z(P.M2_CLEAR / 2, z0, z1, x, y))
-    return one(soften(one(body), bd.Axis.Z))
+    return one(soften_chains(one(body), P.BLEND, along("Z")))
 
 
 def hold_down(x, y, size, below):
@@ -348,7 +248,7 @@ def cap_r():
                          (a - t, top + t), (a - t, z + t), (ya, z + t)], P.CAP_X0, P.CAP_X1)
     for x, y in P.CAP_SCREWS:
         body -= rod_z(P.M2_CLEAR / 2, z - 1, z + P.REACH, x, y)
-    return one(soften(one(body), bd.Axis.X, P.ROOT_R))
+    return one(soften_chains(one(body), P.ROOT_R, along("X")))
 
 
 def guard():
@@ -386,7 +286,7 @@ def arm():
                         (neck, P.LEVER_Z)], P.LEVER_X0 - P.ROOT, P.LEVER_X1)
     body = both(rail) + web + fin + rod_x(r, -P.RAIL_X1, P.RAIL_X1, py, pz)
     body = one(body - rod_x(P.PIN_R + P.EPS, -P.RAIL_X1 - 1, P.RAIL_X1 + 1, py, pz))
-    return round_inside(one(body - front_holes(P.INSERT_R, 0, top + P.INSERT_BORE)), bd.Axis.X)
+    return one(round_inside(one(body - front_holes(P.INSERT_R, 0, top + P.INSERT_BORE)), P.ROOT_R, r_along=P.BLEND, axis="X"))
 
 
 def hinge_pin():
@@ -448,7 +348,7 @@ def top_sheet():
     body = slab(out, P.RAIL_TOP, P.RAIL_TOP + P.SHEET_T)
     for y in P.SHEET_ROW_Y:
         body -= both(rod_z(P.M2_CLEAR / 2, P.RAIL_TOP - 1, P.RAIL_TOP + 2, P.SHEET_ROW_X, y))
-    return one(soften(one(body), bd.Axis.Z))
+    return one(soften_chains(one(body), P.BLEND, along("Z")))
 
 
 # ------------------------------------------------------------------------------------------------ wheels (axle frame)
@@ -463,10 +363,7 @@ def hub_r():
 
 
 def tyre():
-    half = P.WHEEL_W / 2
-    band = rod_x(P.WHEEL_R, -half, half)
-    band = band.solids()[0].fillet(P.TYRE_EDGE, band.edges().filter_by(bd.GeomType.CIRCLE))
-    return one(band - rod_x(P.HUB_R, -half - 1, half + 1))
+    return Tyre(P.WHEEL_R, P.WHEEL_W, P.HUB_R, edge_r=P.TYRE_EDGE).build()
 
 
 PARTS = {"tub": tub, "plate": plate, "cap_r": cap_r, "cap_l": lambda: one(mirrored(cap_r())), "guard": guard, "bat_pad": bat_pad, "esc_pad": esc_pad, "arm": arm,

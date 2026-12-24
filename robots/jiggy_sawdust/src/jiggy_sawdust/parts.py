@@ -3,45 +3,14 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, front_profile, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
+
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits, in any order."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
 def rod_along(r, start, direction, length):
     return bd.extrude(bd.Plane(start, z_dir=direction) * bd.Circle(r), length)
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(min(x0, x1), 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), abs(x1 - x0))
-
-
-def front_profile(points, y0, y1):
-    """Extrude an (x, z) outline along Y."""
-    return bd.Pos(0, y1, 0) * bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(*points, close=True)), y1 - y0)
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
 
 
 def concave(solid, eps=P.PROBE):
@@ -464,18 +433,7 @@ def hub_r():
 
 def tyre():
     """Block-tread rubber tyre: two rows of blocks, offset by half a pitch."""
-    r1, half = P.WHEEL_D / 2, P.WHEEL_W / 2
-    band = rod_x(r1 - P.TREAD_H, -half, half)
-    width = math.pi * r1 / P.TREAD_N
-    for row, shift in ((1, 0.0), (-1, 0.5)):
-        block = span(0, row * half, -width / 2, width / 2, r1 - 2 * P.TREAD_H, r1) & rod_x(r1, -half, half)
-        for k in range(P.TREAD_N):
-            band += bd.Rot(360 * (k + shift) / P.TREAD_N, 0, 0) * block
-    return one(band - rod_x(P.HUB_R, -half - P.EPS, half + P.EPS))
-
-
-def mirrored(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, rib_h=P.TREAD_H, ribs=P.TREAD_N, rows=2).build()
 
 
 PARTS = {

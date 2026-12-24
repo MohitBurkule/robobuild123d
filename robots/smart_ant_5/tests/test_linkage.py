@@ -8,7 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from build123d import Axis, Pos  # noqa: E402
 from smart_ant import params as P  # noqa: E402
-from smart_ant import soften  # noqa: E402
+from robot.cad import rounding  # noqa: E402
 from smart_ant.parts import PARTS  # noqa: E402
 from smart_ant.shapes import SLOPE, slab  # noqa: E402
 
@@ -21,7 +21,7 @@ TOUCH = 0.01
 
 @pytest.fixture(scope="module")
 def solids():
-    soften.ROUND = False                                        # corner rounding is slow and lies away from the linkage
+    rounding.ROUND = False                                        # corner rounding is slow and lies away from the linkage
     s = {k: PARTS[k]() for k in (*HORN, "link", "body", "base", "brass", "hinge_pin")}
     s |= {k: SLOPE * PARTS[k]() for k in DOOR}
     along = [(P.SERVO_CT - h, P.SERVO_CT + h) for h in (P.SERVO_L / 2, P.EAR_HALF)]
@@ -32,7 +32,7 @@ def solids():
                         (P.BATTERY_CT - P.BATTERY_L / 2, P.BATTERY_CT + P.BATTERY_L / 2), (P.BATTERY_N - half, P.BATTERY_N + half))
     for name, x, ct, n in (("servo_strap", sum(P.EAR_X) / 2, P.SERVO_CT, P.SERVO_TOP), ("battery_strap", P.BATTERY_CX, P.BATTERY_CT, P.BATTERY_TOP)):
         s[name] = SLOPE * (Pos(x, ct, n) * PARTS[name]())
-    soften.ROUND = True
+    rounding.ROUND = True
     return s
 
 

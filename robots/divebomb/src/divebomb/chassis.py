@@ -6,8 +6,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.rounding import along, at_mid, blend, rounded
+
 from . import params as P
-from .shapes import blend, convex, round_inside_corners, rod_x, rod_z, rounded, slab_x, solid, span
+from .shapes import convex, rod_x, rod_z, slab_x, solid, span
 
 SIDES = (-1, 1)
 
@@ -185,15 +187,15 @@ def build_tub():
     dip = (P.PINION_KEEL, (ys - P.PINION_CLEAR_R, ys + P.PINION_CLEAR_R))
     for box in (keel, dip):
         tub = tub + span(*box, (P.RX_KEEL_Z, P.Z_FLOOR))
-    tub = blend(tub, P.ROOT_R, lambda c: abs(c.Z - P.Z_BELLY) < P.RUN and abs(c.X) < P.SIDE_FORK_X[0] and P.IN_REAR < c.Y < P.IN_FRONT)
+    tub = blend(tub, P.ROOT_R, at_mid(lambda c: abs(c.Z - P.Z_BELLY) < P.RUN and abs(c.X) < P.SIDE_FORK_X[0] and P.IN_REAR < c.Y < P.IN_FRONT))
     tub = tub - rod_x(P.PINION_CLEAR_R, P.PINION_KEEL[0] + P.FIT * 2, P.PINION_KEEL[1], ys, zs)
     tub = tub - span((P.SERVO_BACK_X, P.RX_POST_X), [P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES], (P.RX_KEEL_Z + P.FLOOR, P.Z_DECK))
     tub = tub + _servo_cradle() + _rx_slot() + _battery_rails()
 
     side = fork(_sx(-1, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + convex(cheek_points(-1))
-    side = blend(side, P.ROOT_R, _at_cheek)
+    side = blend(side, P.ROOT_R, at_mid(_at_cheek))
     tub = tub + side + side.mirror(bd.Plane.YZ)
-    tub = blend(tub + _switch_posts(), P.ROOT_R, _at_root)
+    tub = blend(tub + _switch_posts(), P.ROOT_R, at_mid(_at_root))
     for s in SIDES:
         x = _sx(s, *P.SIDE_FORK_X)
         for ys in P.SIDE_POCKETS:
@@ -203,7 +205,7 @@ def build_tub():
 
     # pivot blocks in front of the front wall; the right one is hollowed from the front as in the photo
     tub = tub + _pivot_block(P.BLOCK_R_X, P.Z_BELLY, False) + _pivot_block(P.BLOCK_L_X, P.Z_BELLY + P.BLOCK_L_LIFT, True)
-    tub = blend(tub, P.ROOT_R, _at_blocks)
+    tub = blend(tub, P.ROOT_R, at_mid(_at_blocks))
     px, py, top = P.BLOCK_R_POCKET
     tub = tub - span(px, py, (P.ramp(P.BLOCK_R_POCKET_Y, P.MID_TIP_Y, P.MID_K) + P.SLACK, top))
     # slot for the arm gear sector through the front wall
@@ -238,7 +240,7 @@ def build_top_plate():
     cuts += [rect(_sx(s, P.CLIP_X[0] - P.LID_BLOCK_GAP, P.FAR), (-P.FAR, P.REAR_CLIP_Y[1] + P.LID_BLOCK_GAP)) for s in SIDES]
     for c in cuts:
         p = p - c
-    return round_inside_corners(solid(p), P.LID_CORNER_R)
+    return blend(solid(p), P.LID_CORNER_R, along("Z"))
 
 
 def build_strip(which):

@@ -33,6 +33,10 @@ def export(spec_path, out_dir):
         if g.kind == "wheel" and g.mass < 1e-3:
             for p in g.parts:
                 p.mass = 3e-3 / len(g.parts)
+    nw = sum(g.kind == "wheel" for g in m.groups)
+    if any(p.kind in ("wheel", "tyre") for g in m.groups for p in g.parts) and nw < 2:
+        print(f"WARNING {Path(spec_path).parent.name}: wheel/tyre parts but only {nw} wheel joint(s); robot cannot drive", flush=True)
+    raw_g = sum(g.mass for g in m.groups) * 1000
     wm = sum(g.mass for g in m.groups if g.kind == "weapon")
     rest = sum(g.mass for g in m.groups if g.kind != "weapon")
     k = max(0.2, (TOTAL_KG - wm) / rest) if rest > 0 else 1.0
@@ -89,7 +93,7 @@ def export(spec_path, out_dir):
            "danger": [list(map(float, d)) for d in prof.danger], "hazards": hz, "wires": wires,
            "switches": {pid: np.round(coms[pid], 5).tolist() for pid, k in kinds.items() if k == "switch"},
            "part_kinds": kinds, "part_coms": {k: np.round(v, 5).tolist() for k, v in coms.items()},
-           "mass_g": round(sum(g["mass"] for g in groups) * 1000, 1)}
+           "mass_g": round(sum(g["mass"] for g in groups) * 1000, 1), "mass_raw_g": round(raw_g, 1), "mass_scale": round(k, 3)}
     out = Path(out_dir) / f"{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, separators=(",", ":")))

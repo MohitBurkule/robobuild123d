@@ -137,10 +137,6 @@ def facet(y):
     return POD_TOP_Z + (CREASE_Z - POD_TOP_Z) * (y - DECK_Y1) / (CREASE_Y - DECK_Y1)
 
 
-def pz(pts, z0, z1):
-    return Pos(0, 0, z0) * extrude(Polygon(*pts, align=None), z1 - z0, dir=(0, 0, 1))
-
-
 def rounded(face, r, keep=lambda v: True, tries=(1.0, 0.7, 0.4), eps=1e-4):
     """Round the corners of a flat face one by one, a smaller radius where the full one does not fit."""
     todo = [v.center() for v in face.vertices() if keep(v.center())]

@@ -35,7 +35,7 @@ addEventListener('resize', resize); resize();
 
 let sim = null, meshes = [], root = null;
 function buildScene() {
-  if (root) { scene.remove(root); }
+  if (root) { scene.remove(root); root.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
   root = new THREE.Group(); scene.add(root); meshes = [];
   const m = sim.model;
   for (let g = 0; g < m.ngeom; g++) {
@@ -79,7 +79,7 @@ addEventListener('keyup', e => keys.delete(e.code));
 const KB = [{ f: 'KeyW', b: 'KeyS', l: 'KeyA', r: 'KeyD', w: 'Space', dn: 'KeyQ', up: 'KeyE' }, { f: 'ArrowUp', b: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight', w: 'Enter', dn: 'BracketLeft', up: 'BracketRight' }];
 const wthr = [1, 1];  // weapon throttle per player, 0..1 of the robot's declared rpm
 const toggled = [false, false], wasDown = [false, false];
-function readInput(i, pad) {  // i = player slot 0/1; keyboard default, gamepad optional (pad index = i)
+function readInput(i, pad, sl = i) {  // i = key map / touch slot, sl = robot slot whose weapon state this drives  // i = player slot 0/1; keyboard default, gamepad optional (pad index = i)
   const k = KB[i], K = c => keys.has(c) ? 1 : 0;
   let thr = K(k.f) - K(k.b), st = K(k.r) - K(k.l), wd = !!K(k.w);
   if (touchSlot === i && (touch.thr || touch.st)) { thr = touch.thr; st = touch.st; }
@@ -90,17 +90,17 @@ function readInput(i, pad) {  // i = player slot 0/1; keyboard default, gamepad 
     if (gt || gs) { thr = gt; st = gs; }
     wd = wd || gp.buttons[0]?.pressed;
     const rt = gp.buttons[7]?.value || 0;  // right trigger = analog weapon throttle
-    if (rt > 0.05) { wthr[i] = rt; toggled[i] = true; wasDown[i] = wd; }
-    if (gp.buttons[4]?.pressed) wthr[i] = Math.max(0, wthr[i] - 0.01); if (gp.buttons[5]?.pressed) wthr[i] = Math.min(1, wthr[i] + 0.01);
+    if (rt > 0.05) { wthr[sl] = rt; toggled[sl] = true; wasDown[sl] = wd; }
+    if (gp.buttons[4]?.pressed) wthr[sl] = Math.max(0, wthr[sl] - 0.01); if (gp.buttons[5]?.pressed) wthr[sl] = Math.min(1, wthr[sl] + 0.01);
   }
-  wthr[i] = Math.max(0, Math.min(1, wthr[i] + 0.01 * (K(k.up) - K(k.dn))));
-  if (touchSlot === i && coarse && document.body.classList.contains('playing')) wthr[i] = +$('wthr').value / 100;
+  wthr[sl] = Math.max(0, Math.min(1, wthr[sl] + 0.01 * (K(k.up) - K(k.dn))));
+  if (touchSlot === i && coarse && document.body.classList.contains('playing')) wthr[sl] = +$('wthr').value / 100;
   if (touchSlot === i && touch.w) wd = true;
-  if (sim.docs[i].lifter) toggled[i] = wd;
-  else { if (wd && !wasDown[i]) toggled[i] = !toggled[i]; }
-  wasDown[i] = wd;
+  if (sim.docs[sl].lifter) toggled[sl] = wd;
+  else { if (wd && !wasDown[sl]) toggled[sl] = !toggled[sl]; }
+  wasDown[sl] = wd;
   const n = Math.max(1, Math.abs(thr) + Math.abs(st));
-  return { l: (thr + st) / n * Math.min(1, n), r: (thr - st) / n * Math.min(1, n), w: toggled[i] ? (sim.docs[i].lifter ? 1 : wthr[i]) : 0 };
+  return { l: (thr + st) / n * Math.min(1, n), r: (thr - st) / n * Math.min(1, n), w: toggled[sl] ? (sim.docs[sl].lifter ? 1 : wthr[sl]) : 0 };
 }
 
 // ---- touch (phone) controls: left stick drives, right button fires the weapon
@@ -140,14 +140,18 @@ $('go').onclick = async () => {
   net.onclose = () => { if (running && role !== 'local') { status('connection lost'); toMenu(); } };
 };
 let lastSnap = null, guestIn = { l: 0, r: 0, w: 0 };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = v => typeof v === 'string' ? esc(v) : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [esc(k), clean(x)])) : v;  // peer data is untrusted: escape every string before it can reach innerHTML
+let joinedOnce = false, guestInT = 0;
 function onNet(m) {
-  if (m.t === 'room') status(`Room ${m.code} — tell your friend this code (and your URL). Waiting…`);
-  else if (m.t === 'err') status(m.msg);
-  else if (m.t === 'peer') { role = 'host'; start(cfg); }
-  else if (m.t === 'joined') { role = 'guest'; cfg = m.cfg; start(cfg); }
-  else if (m.t === 'in') guestIn = m.c;
-  else if (m.t === 'snap') lastSnap = m;
-  else if (m.t === 'rematch' && role === 'guest') { over = false; $('end').style.display = 'none'; }
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'room' && mode === 'host') status(`Room ${String(m.code).slice(0, 8)} — tell your friend this code (and your URL). Waiting…`);
+  else if (m.t === 'err') status(String(m.msg).slice(0, 80));
+  else if (m.t === 'peer' && mode === 'host' && role !== 'host') { role = 'host'; start(cfg); }
+  else if (m.t === 'joined' && mode === 'join' && !joinedOnce && m.cfg && Array.isArray(m.cfg.kinds) && m.cfg.kinds.every(k => DOCS[k])) { joinedOnce = true; role = 'guest'; cfg = { kinds: m.cfg.kinds.slice(0, 2), arena: ARENAS[m.cfg.arena] ? m.cfg.arena : Object.keys(ARENAS)[0], ctl: ['human', 'human'] }; start(cfg); }
+  else if (m.t === 'in' && role === 'host' && m.c) { guestIn = { l: Math.max(-1, Math.min(1, +m.c.l || 0)), r: Math.max(-1, Math.min(1, +m.c.r || 0)), w: Math.max(0, Math.min(1, +m.c.w || 0)) }; guestInT = performance.now(); }
+  else if (m.t === 'snap' && role === 'guest') lastSnap = clean(m);
+  else if (m.t === 'rematch' && role === 'guest') start(cfg);
   else if (m.t === 'left') { status('opponent left'); toMenu(); }
 }
 async function start(c) {
@@ -161,7 +165,7 @@ async function start(c) {
   $('menu').style.display = 'none'; $('end').style.display = 'none'; running = true;
   $('help').textContent = role === 'local' ? [0, 1].map(i => c.ctl[i] === 'ai' ? `P${i + 1}: AI` : i === 0 ? 'P1: WASD, Space weapon, Q/E throttle' : 'P2: arrows, Enter weapon, [ ] throttle').join(' · ') + ' · R rematch · Esc menu' : 'WASD (or pad) drive · Space weapon · online';
 }
-function toMenu() { document.body.classList.remove('playing'); running = false; sim = null; if (net) { net.onclose = null; net.close(); net = null; } $('menu').style.display = 'flex'; $('end').style.display = 'none'; }
+function toMenu() { document.body.classList.remove('playing'); running = false; if (sim) { sim.data.delete(); sim.model.delete(); } sim = null; joinedOnce = false; if (net) { net.onclose = null; net.close(); net = null; } $('menu').style.display = 'flex'; $('end').style.display = 'none'; }
 function rematch() { if (role === 'guest') return; if (net?.readyState === 1) net.send(JSON.stringify({ t: 'rematch' })); start(cfg); }
 $('again').onclick = rematch; $('tomenu').onclick = toMenu;
 
@@ -172,13 +176,13 @@ function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
   if (running && sim) {
     if (role === 'guest') {
-      const inp = readInput(0, 0);  // guest drives robot B with the "P1" keys
+      const inp = readInput(0, 0, 1);  // guest drives robot B with the "P1" keys
       netT += dt; if (netT > 1 / 40) { netT = 0; net.send(JSON.stringify({ t: 'in', c: inp })); }
       if (lastSnap) applySnap(lastSnap);
     } else {
       if (!over) {
         const in0 = readInput(0, 0);
-        const in1 = role === 'host' ? guestIn : readInput(1, 1);
+        const in1 = role === 'host' ? (performance.now() - guestInT < 250 ? guestIn : { l: 0, r: 0, w: guestIn.w }) : readInput(1, 1);
         sim.setInput(0, in0); sim.setInput(1, in1);
         acc += dt; const ticks = Math.min(24, Math.floor(acc / 0.0008)); acc = Math.min(acc - ticks * 0.0008, 0.0008 * 24);
         // step in chunks so AI/inputs stay fresh
@@ -210,9 +214,11 @@ function applySnap(s) {
 }
 const bar = (lb, frac, val, col) => `<div class="row"><span class="lb">${lb}</span><span class="bar2"><i style="width:${Math.max(0, Math.min(100, frac * 100)).toFixed(0)}%;background:${col}"></i></span><span class="vv">${val}</span></div>`;
 const heat = (t) => t > 110 ? '#ff4d4d' : t > 80 ? '#ffb347' : '#56d364';
+let _hw = 0, _ht = 0, speedX = 1;
 function hud() {
+  const _n = performance.now(); if (_hw && sim.t > _ht && role !== 'guest') speedX = 0.9 * speedX + 0.1 * ((sim.t - _ht) / ((_n - _hw) / 1000)); _hw = _n; _ht = sim.t;
   const tel = role === 'guest' ? lastSnap?.tel : sim.telemetry(), evs = role === 'guest' ? lastSnap?.ev : sim.events.slice(-6);
-  const tt = Math.max(0, 180 - sim.t); $('tm').textContent = `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}`;
+  const tt = Math.max(0, 180 - sim.t); $('tm').textContent = `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}` + (role !== 'guest' && speedX < 0.9 ? ` · ${Math.round(speedX * 100)}% speed` : '');
   if (!tel) return;
   tel.forEach((T, i) => {
     let h = bar('Battery', T.soc / 100, `${T.v.toFixed(2)} V`, T.soc > 30 ? '#56d364' : '#ffb347') + bar('Draw', T.amps / 40, `${T.amps.toFixed(1)} A`, '#9aa7ff');

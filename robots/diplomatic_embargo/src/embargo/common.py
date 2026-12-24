@@ -4,21 +4,9 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+from robot.cad.parts_lib import both, rod_x, side_profile as slab_x, span as box  # noqa: F401
 
 BIG = 200.0
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def slab_x(points, x0, x1):
-    """Outline in the side view (y, z) extruded from x0 to x1."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
 
 
 def pocket(P, x0, x1, y0, y1, z0, z1):
@@ -40,10 +28,6 @@ def switch_mount(P, body):
     mx, my, deep = P.SW_RECESS
     mouth = bd.RectangleRounded(2 * (sx + mx), 2 * (sy + my), P.ROUND + mx)
     return body - bd.Pos(P.SW_X, P.MID_Y, P.BOTTOM) * bd.extrude(mouth, deep, taper=P.SW_PAD_FLARE)
-
-
-def both(solid):
-    return solid + bd.mirror(solid, about=bd.Plane.YZ)
 
 
 def one(shape):

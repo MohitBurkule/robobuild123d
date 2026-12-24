@@ -3,9 +3,10 @@ from math import atan2, cos, sin
 
 from build123d import Axis, Plane, Pos, Rot, Sphere, Vector, fillet
 
+from robot.cad.rounding import soften, somewhere
+
 from . import params as P
 from .shapes import SLOPE, below, both, box, hull_x, rod_x, rod_z, slab, total, xy
-from .soften import soften
 
 ALL = (-P.THRU, P.THRU)
 
@@ -169,7 +170,7 @@ def body():
     b = outer - (cavity - both(_wheel_wall())) + (inside + guards & outer)
     b = b - _openings(cavity) - _toes() + _knuckles()
     b -= ears + rod_x(P.PIN_R + P.PIN_FIT, ALL, *P.HINGE)
-    b = soften(b - _motor_space(), P.EASE, _loaded)
+    b = soften(b - _motor_space(), P.EASE, somewhere(_loaded), refind=True)
     return b - _motor_space() - _bores()
 
 

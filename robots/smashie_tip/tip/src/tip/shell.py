@@ -3,6 +3,8 @@ import build123d as bd
 
 from smashie.shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
 
+from robot.cad.parts_lib import both as _both, rect as _rect
+
 from . import params as P
 
 BACK_IN = P.REAR_Y + P.RIB
@@ -44,14 +46,6 @@ def _hook():
 def _under_deck(y0, y1, x0, x1, z):
     """A block between height z and the underside of the deck."""
     return prism_x([(y0, z), (y1, z), (y1, P.deck_z(y1) - P.RIB / 2), (y0, P.deck_z(y0) - P.RIB / 2)], x0, x1)
-
-
-def _rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-
-
-def _both(sketch):
-    return sketch + bd.mirror(sketch, bd.Plane.YZ)
 
 
 def _outer():
@@ -155,7 +149,7 @@ def shell():
     opening = bd.extrude(bd.fillet([v for v in hole.vertices() if v.Y > 0], P.PLAN_R), P.HOOK_TIP_Z)
     s = _outer() - _front_bay() - _rear_bay() - opening + _hold_downs() + _hinges()
     for late in (lambda e: _at_hinge(e) and e.position_at(0.5).X > 0, lambda e: _at_hinge(e) and e.position_at(0.5).X < 0, _at_switch_rib):
-        s = ease(s, (P.BLEND,), keep=lambda e: not late(e))
+        s = ease(s, (P.BLEND,), pick=late)
     cut = _motor_bay() + _shaft_slot()
     s = s - cut - mirror_x(cut) + _ceiling()
     return s - rod_x(P.PIN_R - P.PIN_BITE, -P.HALF_W - 1, P.HALF_W + 1, P.HINGE_Y, P.HINGE_Z)
@@ -206,7 +200,7 @@ def floor():
     switch = bd.Pos(P.SW_X, P.SW_Y, P.FLOOR_TOP - P.EASY) * bd.extrude(ring, P.SW_H / 2)
     for b in _pads() + _posts() + battery + [switch]:
         f = f + b
-    f = ease(f, (P.BLEND,), keep=_in_a_seat)
+    f = ease(f, (P.BLEND,), pick=lambda e: not _in_a_seat(e))
     x0, half = P.SW_X - P.SW_L / 2, P.SW_W / 2
     return f - box(x0 - P.EASY, x0 + P.SW_L * SLIDER_WINDOW, P.SW_Y - half - P.EASY, P.SW_Y + half + P.EASY, 0, P.FLOOR_TOP)      # the slider is reached from below
 

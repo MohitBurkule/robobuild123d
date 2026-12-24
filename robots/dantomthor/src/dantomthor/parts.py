@@ -3,44 +3,14 @@ import math
 
 import build123d as bd
 
-from robot.cad import gears
+from robot.cad import gears, rounding
+from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
 
 from . import body as B
-from . import corners
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
 def csk_from_below(x, y, clear, head_d, grip):
     """Clearance hole and flush 90 degree countersink in the underside of the base."""
     r, k = head_d / 2, (head_d - clear) / 2
@@ -50,7 +20,7 @@ def csk_from_below(x, y, clear, head_d, grip):
 
 def blend(part, where=None):
     """Round every inside corner; edges the kernel refuses together are tried in halves."""
-    return corners.soften(one(part), P.BLEND, where)
+    return rounding.soften_strict(one(part), P.BLEND, where)
 
 
 def on_floor(x0, x1, y0, y1, z1):
@@ -111,7 +81,7 @@ def cheek():
     hl, hw, hm = P.SERVO_CASE / 2 + P.POCKET, P.SERVO_W / 2 + P.POCKET, P.MOTOR_ROOM
     out = upright() + panel(P.CHEEK_Y0, P.CHEEK_Y1, P.MOUNT_Z, P.SERVO_AXIS_Z + hw + P.MOUNT_BEAM)
     out -= panel(P.SERVO_Y - hl, P.SERVO_Y + hl, P.SERVO_AXIS_Z - hw, P.SERVO_AXIS_Z + hw)
-    return corners.soften_plan(out - panel(P.AXLE_Y - hm, P.SERVO_Y + hl, 0, P.SERVO_AXIS_Z), P.BLEND)
+    return rounding.soften_plan(out - panel(P.AXLE_Y - hm, P.SERVO_Y + hl, 0, P.SERVO_AXIS_Z), P.BLEND)
 
 
 def slab_x(outline, x0, x1):
@@ -426,7 +396,7 @@ def hub_r():
     web = bd.Circle(P.HUB_R) - bd.Circle(P.HUB_R - P.RIM_T) + bd.Circle(P.BOSS_R)
     reach = P.HUB_R - P.RIM_T / 2
     web += [bd.Rot(0, 0, 360 * k / P.SPOKES) * bd.Pos(reach / 2, 0) * bd.Rectangle(reach, P.SPOKE_W) for k in range(P.SPOKES)]
-    body = slab_x(corners.soften_plan(web, P.BLEND), -half, half)
+    body = slab_x(rounding.soften_plan(web, P.BLEND), -half, half)
     r = P.SHAFT_R + P.BORE_FIT
     bore = rod_x(r, -half - P.EPS, half + P.EPS) & span(-half - P.EPS, half + P.EPS, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
     return one(body - bore)
@@ -434,17 +404,7 @@ def hub_r():
 
 def tyre():
     """Ribbed rubber band tyre."""
-    r1, half = P.WHEEL_D / 2, P.WHEEL_W / 2
-    band = rod_x(r1 - P.RIB_H, -half, half)
-    width = math.pi * r1 / P.RIB_N
-    rib = span(-half, half, -width / 2, width / 2, r1 - 2 * P.RIB_H, r1) & rod_x(r1, -half, half)
-    for k in range(P.RIB_N):
-        band += bd.Rot(360 * k / P.RIB_N, 0, 0) * rib
-    return one(band - rod_x(P.HUB_R, -half - P.EPS, half + P.EPS))
-
-
-def mirrored(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, rib_h=P.RIB_H, ribs=P.RIB_N).build()
 
 
 PARTS = {

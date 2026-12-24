@@ -19,7 +19,7 @@
   back and the flipper falls shut by its weight.
 
 ## Files
-- `src/antic/params.py`: every dimension. `src/antic/parts.py`: the made parts. `src/antic/soften.py`: rounds inside corners.
+- `src/antic/params.py`: every dimension. `src/antic/parts.py`: the made parts. `robot/cad/rounding.py` rounds the inside corners.
 - `make_spec.py` writes `spec.json`: `python robots/antic/make_spec.py`, then `robot verify robots/antic/spec.json --full`.
 - `reference/MEASURED.md`: how the shape was measured, and what is a guess.
 

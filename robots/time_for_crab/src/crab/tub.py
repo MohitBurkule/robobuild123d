@@ -2,16 +2,10 @@
 the two lugs with the posts the arms turn on."""
 import build123d as bd
 
+from robot.cad.parts_lib import extrude_z as slab, rect
+
 from . import params as P
 from .shapes import box, mirror_x, rod_x, rod_z, round_notches
-
-
-def rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-
-
-def slab(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
 
 
 def both(items):

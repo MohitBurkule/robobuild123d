@@ -12,14 +12,15 @@ import sys
 from functools import partial
 from pathlib import Path
 
-from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot,
-                       extrude, fillet, mirror)
+from build123d import (
+    Align, Axis, Circle, Cone, Cylinder, Plane, PolarLocations, Polygon, Pos, Rectangle, Rot, extrude, fillet,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import corners  # noqa: E402
 from robot.cad import fastener_catalog as FC  # noqa: E402
+from robot.cad import rounding  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.cad.parts_lib import both, mirrored as flip, polar, rod_x as cx, single as one, span as bx  # noqa: E402
 
 # ---------------------------------------------------------------- masters
 CLEAR = 0.25                     # printed running or drop-in fit, per side
@@ -180,10 +181,6 @@ def screw_len(name):
 
 
 # ---------------------------------------------------------------- helpers
-def bx(x0, x1, y0, y1, z0, z1):
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
-
-
 def pxy(pts, z0, z1, r=0.0):
     s = Polygon(*pts, align=None)
     return Pos(0, 0, z0) * extrude(fillet(s.vertices(), r) if r else s, z1 - z0, dir=(0, 0, 1))
@@ -194,28 +191,12 @@ def pyz(f, x0, x1):
     return Plane((x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(s, x1 - x0, dir=(0, 0, 1))
 
 
-def cx(r, x0, x1, y=0.0, z=0.0):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
-
-
 def cy(r, x, y0, y1, z):
     return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(r, y1 - y0)
 
 
 def cz(r, x, y, z0, z1):
     return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, z1 - z0)
-
-
-def flip(s):
-    return mirror(s, about=Plane.YZ)
-
-
-def both(s):
-    return s + flip(s)
-
-
-def polar(r, deg):
-    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
 
 
 def near(sk, pt, r):
@@ -361,7 +342,7 @@ def tub():
     posts, pts, pilot = lid_posts()
     bosses, switch_pilots = switch_bosses()
     s = outer - closed - bay + both(blocks) + posts + both(skin_boss() + end_stop()) + bosses
-    s = corners.soften(one(s), ROUND)
+    s = rounding.soften_strict(one(s), ROUND)
     low = [e for e in s.edges() if abs(e.center().Z - ZB) < SNUG and abs(abs(e.center().X) - W_OUT) < SNUG]
     s = fillet(low, ROUND)                                                                      # room for the rounded seam of the skins
     s -= lid_seat()
@@ -376,13 +357,6 @@ def tub():
     s -= both(cx(r, W_IN - 1, W_OUT + 1, 0, WHEEL_R) + bx(W_IN - 1, W_OUT + 1, -r, r, WHEEL_R, ZT + 1))
     s -= motor_wall_holes() + both(pilots)
     return s - both(cz(M2_TAP, SKIN_SCREW_X, SKIN_SCREWS[0], ZB - 1, ZA + screw_len("skin") + EAT))
-
-
-def one(s):
-    sol = s.solids()
-    if len(sol) != 1:
-        raise ValueError(f"{len(sol)} separate pieces")
-    return sol[0]
 
 
 # ---------------------------------------------------------------- uprights: 3.6 mm nylon plates, printed flat
@@ -432,7 +406,7 @@ def skin_r(post=True):
     fork = [(FORK_Y0, ZA), (FORK_Y0, ZB), UP_BOTTOM, (UP_BOTTOM[0] + SKIN_NOSE[1] - ZB, SKIN_NOSE[1]), *slope[1:]]
     full, wheel, hollow = guard()
     s = pyz(side, W_OUT, SKIN_X) + pyz(fork, FORK_IN, SKIN_X) + tongue() + full - wheel - hollow
-    s = corners.soften(one(s), ROUND, where=lambda e: abs(e.center().X - W_OUT) < SNUG)
+    s = rounding.soften_strict(one(s), ROUND, lambda e: abs(e.center().X - W_OUT) < SNUG)
     rec = record("skin")
     for y in SKIN_SCREWS:
         s -= cz(M2_CLR, SKIN_SCREW_X, y, ZA - 1, ZB + 1)
@@ -458,7 +432,7 @@ def lid_outline(g=SNUG):
     w = N10_BOSS_R + CLEAR - g                # tabs that close the slots over the gearmotor bosses
     s += Rectangle(2 * (W_OUT + (1 if g == 0 else 0)), 2 * w)
     x, y = LID_RF
-    return corners.soften_plan(s + Pos(x, y) * Circle(r) + Pos(x - EAR_R, y) * Rectangle(2 * EAR_R, 2 * r) + Pos(x - 2 * EAR_R, y) * Rectangle(2 * EAR_R, 2 * r), ROUND)
+    return rounding.soften_plan(s + Pos(x, y) * Circle(r) + Pos(x - EAR_R, y) * Rectangle(2 * EAR_R, 2 * r) + Pos(x - 2 * EAR_R, y) * Rectangle(2 * EAR_R, 2 * r), ROUND)
 
 
 def lid():
@@ -467,7 +441,7 @@ def lid():
     top, pack, y = WHEEL_R + N10_H / 2 + SNUG / 2, BATTERY_AT[2] + BATTERY[2] / 2 + PACK_TOP, BATTERY_AT[1]
     s += both(bx(*LID_RIB_X, LID_RIB_Y, LID_RIB_Y + CRADLE_T, top, ZL + EAT) + bx(*PACK_RIB_X, y - PACK_RIB_L, y + PACK_RIB_L, pack, ZL + EAT))
     s += both(bx(W_IN, W_OUT, -N10_BOSS_R, N10_BOSS_R, WHEEL_R + N10_BOSS_R + CLEAR + SNUG, ZL + EAT))
-    s = corners.soften(one(s), ROUND)
+    s = rounding.soften_strict(one(s), ROUND)
     for x, y in ((-LID_REAR[0], LID_REAR[1]), LID_REAR, LID_RF, LID_LF):
         s -= cz(M2_CLR, x, y, ZL - 1, ZT + 1)
     for black in (panel, *LETTERS):          # pockets for the black prints, which melt INLAY_KEY into the amber
@@ -569,7 +543,7 @@ def groove(r, x):
 def pulley():
     x1 = ROT_END
     s = cx(R_BIG, JOINT_X, x1) - cx(BPUL_RIM_IN, JOINT_X + BPUL_WEB, x1 + 1) + cx(BPUL_BOSS, JOINT_X + 1, x1)
-    s = corners.soften(one(s), ROUND) + spigot(0)
+    s = rounding.soften_strict(one(s), ROUND) + spigot(0)
     s -= cx(BEAR["ro"], -FAR, FAR) + groove(R_BIG, BELT_X)
     return s - union(cx(M2_CLR, 0, JOINT_X + BPUL_WEB + 1, *polar(JOIN_R, a)) for a in JOIN_ANG)
 

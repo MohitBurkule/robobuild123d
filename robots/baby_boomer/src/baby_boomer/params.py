@@ -4,20 +4,13 @@ PHOTO numbers come from one camera fit (bundle adjustment) over about 60 points 
 ratios; SCALE turns them into mm so that the wheels are a stock 23 mm and the lid screw heads measure as M3.
 CAT numbers are read from robot/catalog.py. Everything else is a clearance, a wall or a relation.
 """
-import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.parts_lib import catalog_size as size, polar_at as polar
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
-
-
-def size(cid):
-    """(x, y, z) size of a catalogue part in its own frame."""
-    bb = shapes.to_solid(find(cid).shape).bounding_box()
-    return bb.size.X, bb.size.Y, bb.size.Z
 
 
 # ------------------------------------------------------------------------------------------------ photo masters
@@ -169,11 +162,6 @@ FLAP_TRAVEL = 34.0
 STRIKER_GAP = 0.1
 STRIKER_BACK = 9.0                                    # length of the striker's sliding face
 STRIKER_Y1 = 29.0
-
-
-def polar(y, z, r, deg):
-    a = math.radians(deg)
-    return y + r * math.cos(a), z + r * math.sin(a)
 
 
 ROLL_Y, ROLL_Z = polar(SERVO_OUT_Y, SERVO_Z, HORN_R, HORN_REST)

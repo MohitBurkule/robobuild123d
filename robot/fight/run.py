@@ -32,7 +32,9 @@ def load_model(path, cache_dir=None):
     path = Path(path)
     cache_dir = Path(cache_dir or os.environ.get("ROBOT_FIGHT_CACHE", Path.home() / ".cache" / "robot_fight"))
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = cache_dir / f"{path.parent.name}_{int(path.stat().st_mtime)}.pkl"
+    from ..cache import model_hash  # content hash of the spec and everything it depends on, not the folder mtime
+
+    key = cache_dir / f"{path.parent.name}_{path.stem}_{model_hash(path)}.pkl"
     if key.exists():
         return pickle.loads(key.read_bytes())
     m = model_mod.load(path)
