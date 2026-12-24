@@ -91,7 +91,7 @@ WHEEL_X = POD_X1 + 1.1 + WHEEL_W / 2
 
 # --- lid screws: PHOTO positions (x, y) in the right and the left pod
 LID_SCREWS_R = ((35.4, 6.8), (35.4, 38.4))
-LID_SCREWS_L = ((-29.6, 7.9), (-25.4, 38.6))
+LID_SCREWS_L = ((-29.6, 7.9), (-25.4, 38.0))
 CORBEL_Z = 15.0                                       # wall bosses taper off to here
 
 # --- servo: lies in the left pod, output through the inner wall
@@ -143,7 +143,7 @@ FORK_KNUCKLE_R = 3.4
 FORK_UNDER = 0.35                                     # tip just off the floor
 FORK_BAR_H = 3.0                                      # PHOTO
 FORK_STEP_Y, FORK_PEAK_Y, FORK_PEAK_Z = 102.8, 106.0, 7.1        # PHOTO
-FORK_TIP_T = 0.8
+FORK_TIP_T = 0.55
 FORK_LIFT_DEG = 12.0
 PIN_D = 2.0
 PIN_X = (38.2, HALF_W - 0.3)
@@ -189,7 +189,7 @@ SLACK = 0.08                    # hold-down ribs over what they hold
 RIB_IN = 1.5                    # ribs stop short of the part's edges
 BAT_RIB_X, BAT_RIB_Y = 5.0, 9.0
 SERVO_RIB_IN, SERVO_SKIRT = 2.0, 1.4
-FLOOR_FIL, POCKET_FIL = 1.2, 1.35                      # differ from FIL: equal radii meet in a degenerate patch
+FLOOR_FIL, POCKET_FIL = 1.01, 1.35                     # floor edges a touch tighter than the uprights, else the corner patch degenerates
 STOP_LOW, STOP_W = 1.2, 3.0     # motor stops: below the flat solder tabs; width beside the upright ones
 STOP_Z = (-2.6, 1.4)
 EYE_FIL = 0.6
@@ -197,3 +197,6 @@ INK_FIL = 0.15
 RAKE_FACE = ((5.9, 62.2), (-4.0, 49.2))                 # PHOTO: lower face of the rake, front and rear edge (y, z)
 RAKE_FACE_A = math.atan2(RAKE_FACE[0][1] - RAKE_FACE[1][1], RAKE_FACE[0][0] - RAKE_FACE[1][0])
 WALL_END_Y = NOSE_Y0 - 2 * FLOOR_FIL                    # pod walls step down to the nose here; the lid's cheeks close the gap
+BRIDGE_FIL = 2.0
+# outer faces of the servo posts (rear, front); the front one is flush with its lid column
+POST_END = {-1: SERVO_Y - EAR_L / 2 - FIT - POST_CAP, 1: LID_SCREWS_L[1][1] + BOSS_D / 2}

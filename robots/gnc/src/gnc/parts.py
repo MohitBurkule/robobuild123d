@@ -127,7 +127,8 @@ def shaft_slots():
     for y in (P.AXLE_REAR, P.AXLE_FRONT):
         s = x_rod(P.IN_X1 - 1, P.POD_X1 + 1, (y, P.AXLE_Z), r) + box(P.IN_X1 - 1, P.POD_X1 + 1, y - r, y + r, P.AXLE_Z, BIG)
         out = s if out is None else out + s
-    return out
+    y = P.AXLE_FRONT + r + P.WALL            # blunt the wall's tip between slot and slope
+    return out + box(P.IN_X1 - 1, P.POD_X1 + 1, y - P.WALL - P.FUSE, y, P.slope_z(y, P.SLOPE_T), BIG)
 
 
 def wall_boss(x, y):
@@ -165,7 +166,7 @@ def servo_posts():
     ear = P.EAR_L / 2 + P.FIT
     out = box(*P.SERVO_PAD_X, P.SERVO_Y - half + 3, P.SERVO_Y + half - 3, z0, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2)
     for s in (-1, 1):
-        a, b = P.SERVO_Y + s * half, P.SERVO_Y + s * (ear + P.POST_CAP)
+        a, b = P.SERVO_Y + s * half, P.POST_END[s]
         post = box(x0, x1, min(a, b), max(a, b), z0, P.POST_TOP)
         e0, e1 = P.SERVO_Y + s * (half - 1), P.SERVO_Y + s * ear
         post -= box(P.SERVO_X + P.EAR_X0 - P.FIT, P.SERVO_X + P.EAR_X1 + P.FIT, min(e0, e1), max(e0, e1),
@@ -179,10 +180,10 @@ def left_columns():
     r, z0 = P.BOSS_D / 2, P.FLOOR_Z - P.FUSE
     out = None
     for (x, y), s in zip(P.LID_SCREWS_L, (-1, 1)):
-        c = box(x - r, x + r, y - r, y + r, z0, BIG / 2)
-        tie_y = P.SERVO_Y + s * (P.EAR_L / 2 + P.FIT + P.POST_CAP)
+        back = P.SERVO_Y + P.SERVO_L / 2 + P.FIT if s > 0 else y - r      # flush with the post
+        c = box(x - r, x + r, back, y + r, z0, BIG / 2)
         if s > 0:
-            c += box(x, P.POST_X[0] + 1, y - r, tie_y, z0, P.POST_TOP)
+            c += box(x, P.POST_X[0] + 1, back, P.POST_END[s], z0, P.POST_TOP)
         out = c if out is None else out + c
     return out
 
@@ -191,6 +192,11 @@ def bridge():
     """Floor, rear wall and wire duct between the pods."""
     x = P.POD_X0 + P.FUSE
     b = box(-x, x, P.REAR_Y, P.BRIDGE_Y1, P.BELLY_Z, P.FLOOR_Z)
+    r = P.BRIDGE_FIL            # rounded corners where the floor's front edge meets the pods
+    for s in (-1, 1):
+        a, c = sorted((s * x, s * (P.POD_X0 - r)))
+        b += box(a, c, P.BRIDGE_Y1 - r, P.BRIDGE_Y1 + r, P.BELLY_Z, P.FLOOR_Z) - \
+            bd.Pos(s * (P.POD_X0 - r), P.BRIDGE_Y1 + r, 0) * bd.Cylinder(r, P.TALL)
     b += box(-x, x, P.REAR_Y, P.REAR_Y + P.WALL, P.BELLY_Z, P.REAR_WALL_Z)
     b += box(-x, x, P.REAR_Y, P.DUCT_Y1, P.DUCT_TOP - P.RIB, P.DUCT_TOP)
     return b + box(-x, x, P.DUCT_Y1 - P.RIB, P.DUCT_Y1, P.BELLY_Z, P.DUCT_TOP)
@@ -204,31 +210,34 @@ def wedge_screws(side):
     return [(side * x, P.WEDGE_SEAT_Y, P.WEDGE_SCREW_Z) for x in P.WEDGE_SCREW_X]
 
 
+def near_flange(p):
+    """The flange behind the nose block, on the pod's outer wall."""
+    return abs(abs(p.X) - P.POD_X1) < 1 and abs(p.Y - P.FLANGE_Y0) < 1
+
+
 def near_post(p):
     """Corners of the front servo post that carry load: at the lid column, and at the inner wall."""
-    if abs(abs(p.X) - P.POD_X1) < 1 and abs(p.Y - P.FLANGE_Y0) < 1:
-        return True             # flange behind the nose block
-    end = P.SERVO_Y + P.EAR_L / 2 + P.FIT + P.POST_CAP
+    end = P.LID_SCREWS_L[1][1] + P.BOSS_D / 2
     if p.X < P.POST_X[1] and P.LID_SCREWS_L[1][1] - P.BOSS_D < p.Y < end + P.FIT and abs(p.Z - P.FLOOR_Z) < P.FIT:
-        return True             # foot of the post
+        return True             # foot of the post and the column
     at_column = abs(p.X - P.POST_X[0]) < 2 and abs(p.Y - P.LID_SCREWS_L[1][1]) < P.BOSS_D
     return at_column or (abs(p.X - P.POST_X[1]) < 1 and abs(p.Z - P.POST_TOP) < 1)
 
 
 def tub():
     right = shell() + cradles()
-    left = flip(right)
+    left = flip(shell()) + servo_posts() + (left_columns() - under_lid())
+    left = soften(left, P.FIL, near_post) + flip(cradles())
     for x, y in P.LID_SCREWS_R:
         right += wall_boss(x, y) - under_lid()
     right += battery_posts() + esc_fence()
-    left += servo_posts() + (left_columns() - under_lid())
     t = right + left + bridge()
     y0, y1, top = P.DUCT_WIN
     reach = P.IN_X0 + P.FLOOR_FIL + P.FIT       # past the rounded floor edge
     t -= box(-reach, reach, y0, y1, P.FLOOR_Z, top)
     s = P.SERVO_L / 2 + P.FIT
     t -= box(-P.IN_X0 - P.FUSE, 1 - P.POD_X0, P.SERVO_Y - s, P.SERVO_Y + s, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2, BIG)
-    t = soften(t, P.FIL, near_post)
+    t = soften(t, P.FIL, near_flange)
     t -= shaft_slots() + flip(shaft_slots())
     for side in (-1, 1):
         for x, y in lid_bores(side):
