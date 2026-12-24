@@ -98,7 +98,8 @@ class Cradle(Bay):
     """Ribs across a part: they carry it off the floor and their cheeks grip its long sides.
 
     `ribs` are (x0, x1) in the robot's frame. `cheek` 0 leaves plain pads. `grip` is the cheeks' height above the underside.
-    `seat` is the width of the ribs under the part, for one whose cheeks have round feet; without it they run from cheek to cheek."""
+    `seat` is the width of the ribs under the part, for one whose cheeks have round feet; without it they run from cheek to cheek.
+    `lifts` False: the part comes out tilted, and what the robot puts over its edge stays."""
 
     name: str
     body: Box3
@@ -109,6 +110,10 @@ class Cradle(Bay):
     under: float = 0.0
     stops: tuple = ()
     seat: float | None = None
+    lifts: bool = True
+
+    def ways(self, top: float) -> list:
+        return super().ways(top) if self.lifts else []
 
     def blocks(self, floor: float) -> list[Box3]:
         (_, y0, z0), (_, y1, _) = self.body.lo, self.body.hi

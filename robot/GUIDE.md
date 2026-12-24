@@ -681,7 +681,7 @@ screw blocks that hang from the rim: `Bracket`), speed_demon (sloped nose: `Shel
 `MotorFace`), goobers (bowed rear, room under a sloped front band), gnc (two pods with a channel between them: `keep` over the
 channel, the pods as `block`), divebomb (motors at opposite corners), dragoon (bevel and shoulders, pack behind a side window),
 diplomatic_embargo (one chassis for two bodies with wheels in wells), antic (a wall that stays closed over the shaft:
-`MotorSeat(out=, rise=)` slides the motor in and up a groove).
+`MotorSeat(out=, rise=)` slides the motor in and up a groove), boss_baby (two pods with a wheel in a well of each).
 `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
 inside the body) keeps its own code.
