@@ -682,7 +682,8 @@ screw blocks that hang from the rim: `Bracket`), i_never_asked_for_this (four mo
 open below, `Shell(floor=)` at or under its `bottom`, between two bolted carbon plates), speed_demon (sloped nose: `Shell(side=Side(...))`; motors bolted to the wall:
 `MotorFace`). `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
-inside the body) keeps its own code.
+inside the body; infernal: facets on slanted planes round such wells; io: a rounded bumper round a flat floor, no walls; jiggy_sawdust:
+all hangs from a leaning rear wall and goes in from below) keeps its own code.
 
 **Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
 refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every
