@@ -149,7 +149,7 @@ LETTER = 8.6               # height and width of a letter
 # letter: centre on the lid, turn (the reader stands in front of the robot); AWS62 through the four lid screws
 LETTER_AT = {"p": ((12.4, 5.2), 177.0), "i": ((24.7, 13.4), 155.0), "t": ((12.8, 22.0), 177.0)}
 # strokes in letter units from the centre (1 = half a letter), corner to corner: x0, y0, x1, y1. The P is drawn open, like a "?"
-LETTER_PEN = {"p": ((-1, 1, 1, 1), (1, 0, 1, 1), (-1, 0, 1, 0), (-1, -1, -1, 0)), "i": ((0, -0.7, 0, 0.7),),
+LETTER_PEN = {"p": ((-1, 1, 1, 1), (1, 0, 1, 1), (-1, 0, 1, 0), (-1, -1, -1, 0)), "i": ((-0.15, -0.7, 0.15, 0.7),),
               "t": ((-1.2, 1, 1.2, 1), (0, -0.7, 0, 1))}
 
 NOTCH_R = 1.05             # inside corners of the prints

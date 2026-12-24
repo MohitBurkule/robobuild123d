@@ -1,0 +1,85 @@
+{
+ "spec": "/home/user/wt-tip-pit/robots/tip_and_pit_tip/spec.json",
+ "rendered_at": 1798108759.112208,
+ "bodies": [
+  "tub",
+  "lid",
+  "flap",
+  "hinge_pin",
+  "ink_field",
+  "ink_p",
+  "ink_i",
+  "ink_t",
+  "ink_back",
+  "ink_end",
+  "ins_rf",
+  "ins_rb",
+  "ins_lf",
+  "ins_lb",
+  "motor_r",
+  "hub_r",
+  "face_r",
+  "tyre_r",
+  "motor_l",
+  "hub_l",
+  "face_l",
+  "tyre_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_rf",
+  "scr_rb",
+  "scr_lf",
+  "scr_lb"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    6.199999999999999,
+    -2.38
+   ],
+   "to": [
+    24.0,
+    11.0,
+    -2.88
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    24.0,
+    19.0,
+    -2.88
+   ],
+   "to": [
+    -16.0,
+    11.5,
+    4.02
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    16.0,
+    23.5,
+    4.02
+   ],
+   "to": [
+    3.5,
+    3.0,
+    0.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -16.0,
+    23.5,
+    4.02
+   ],
+   "to": [
+    -3.5,
+    -3.0000000000000018,
+    0.0
+   ]
+  }
+ }
+}
