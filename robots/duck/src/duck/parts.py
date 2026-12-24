@@ -360,19 +360,20 @@ def csk_holes(p, holes):
 
 
 def fork_bar():
-    """Printed bar with three tines that takes the place of wedge plate and lip (photo AWS71)."""
+    """Bar with three tines that takes the place of wedge plate and lip (photo AWS71)."""
     w, t = P.wedge, P.WEDGE_T + P.LIP_T
     bar, half, y0 = P.FORK_BAR, P.HALF_W, P.NOSE_Y + P.BUTT
     root, end = P.FORK_ROOT_W, P.FORK_TIP_W
     plan = bd.Pos(0, y0 + bar / 2) * bd.Rectangle(2 * half, bar)
     y1, y2 = y0 + bar - P.FUSE, P.NOSE_Y + P.FORK_L
-    for x in (-half + root / 2, 0, half - root / 2):
-        plan += bd.make_face(bd.Polyline((x - root / 2, y1), (x + root / 2, y1), (x + end / 2, y2), (x - end / 2, y2), close=True))
+    for side in (-1, 0, 1):          # the outer tines run straight along the body sides
+        x, tip_x = side * (half - root / 2), side * (half - end / 2)
+        plan += bd.make_face(bd.Polyline((x - root / 2, y1), (x + root / 2, y1), (tip_x + end / 2, y2), (tip_x - end / 2, y2), close=True))
     inner = [v for v in plan.vertices() if math.isclose(v.Y, y0 + bar) and abs(v.X) < half - 1]
     solid = bd.extrude(bd.fillet(inner, P.FORK_FIL), amount=P.TALL / 2)
     tip = P.LIP_GROUND + P.FORK_TIP_T
-    heel = y0 + bar + P.FORK_FIL
-    side = [w(-t), w(bar), (y2, tip), (y2, P.LIP_GROUND), (heel, P.LIP_GROUND + 1), (heel - 1, w(bar, -t)[1]), w(bar, -t),
+    step = P.NOSE_LAND + P.GAP        # the underside drops to the floor right ahead of the tub's ledge: full depth at the tine roots
+    side = [w(-t), w(bar), (y2, tip), (y2, P.LIP_GROUND), (w(step, -t)[0], P.LIP_GROUND + 1), w(step, -t),
             w(P.FORK_BEVEL, -t), (y0, w(0, -t)[1] + P.FORK_BEVEL), (y0 - 1, w(0, -t)[1] + P.FORK_BEVEL)]
     return csk_holes(solid & prism(side, -BIG, BIG), fork_screws() + fork_holes())
 
