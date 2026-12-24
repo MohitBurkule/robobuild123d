@@ -46,7 +46,7 @@
    "kind": "structure",
    "material": "petg",
    "process": "fdm",
-   "color": "#20302f",
+   "color": "#23787a",
    "at": [
     0,
     0,
@@ -127,7 +127,7 @@
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
-   "color": "#1d2322",
+   "color": "#1c8f7c",
    "at": [
     0,
     0,
@@ -153,7 +153,7 @@
    "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
-   "color": "#2b3330",
+   "color": "#22a58a",
    "at": [
     0,
     0,
@@ -197,7 +197,7 @@
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
-   "color": "#1d2322",
+   "color": "#1c8f7c",
    "at": [
     0,
     0,
@@ -224,7 +224,7 @@
    "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
-   "color": "#2b3330",
+   "color": "#22a58a",
    "at": [
     0,
     0,
@@ -269,7 +269,7 @@
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
-   "color": "#1d2322",
+   "color": "#1c8f7c",
    "at": [
     0,
     0,
@@ -295,7 +295,7 @@
    "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
-   "color": "#2b3330",
+   "color": "#22a58a",
    "at": [
     0,
     0,
@@ -339,7 +339,7 @@
    "kind": "other",
    "material": "nylon",
    "process": "fdm",
-   "color": "#1d2322",
+   "color": "#1c8f7c",
    "at": [
     0,
     0,
@@ -366,7 +366,7 @@
    "kind": "wheel",
    "material": "tpu",
    "process": "fdm",
-   "color": "#2b3330",
+   "color": "#22a58a",
    "at": [
     0,
     0,

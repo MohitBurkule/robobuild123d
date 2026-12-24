@@ -1,0 +1,106 @@
+{
+ "spec": "/home/user/robobuild123d/robots/alpha/spec.json",
+ "rendered_at": 1798104515.6081817,
+ "bodies": [
+  "tub",
+  "side_r",
+  "side_l",
+  "lid",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "plate",
+  "frame",
+  "bar",
+  "pin_r",
+  "ins_plate_r",
+  "pin_l",
+  "ins_plate_l",
+  "eye_r",
+  "eye_l",
+  "ins_bolt",
+  "horn",
+  "servo",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_lid0",
+  "scr_lid1",
+  "scr_lid2",
+  "scr_lid3",
+  "scr_plate_r",
+  "scr_plate_l",
+  "scr_bolt",
+  "scr_switch_r",
+  "scr_switch_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    24.7,
+    32.5,
+    9.2
+   ],
+   "to": [
+    10.5,
+    13.5,
+    19.05
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    13.5,
+    13.5,
+    19.05
+   ],
+   "to": [
+    40.1,
+    24.4,
+    5.45
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    28.1,
+    56.4,
+    5.45
+   ],
+   "to": [
+    10.7,
+    3.0,
+    13.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    28.1,
+    24.4,
+    5.45
+   ],
+   "to": [
+    -10.7,
+    -3.0000000000000018,
+    13.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    40.1,
+    56.4,
+    5.45
+   ],
+   "to": [
+    -15.1,
+    37.0,
+    13.0
+   ]
+  }
+ }
+}
