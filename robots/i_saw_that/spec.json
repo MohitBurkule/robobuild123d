@@ -1397,7 +1397,19 @@
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -9.0,
+     -32.5,
+     9.7
+    ],
+    [
+     11.0,
+     -33.0,
+     14.0
+    ]
+   ]
   },
   {
    "id": "w_servo",

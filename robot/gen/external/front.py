@@ -16,6 +16,10 @@ LIP_GAP = 0.6
 WEDGE_T = 2.0
 CHEEK_T = 1.2  # closed ramp ends (front-quarter bite)
 WEB_T = 2.4
+RIBS, RIB_T = 7, 4.8
+# the ramp is thickest where a hit on the lip bends it most: (fraction of the length, mm added above the straight ramp).
+# A 2 mm plate on thin ribs yields at the 300 N lip load the check applies; robots/wedge_2wd passes with this section
+CROWN = ((0.30, 3.8), (0.89, 3.2))
 
 
 def wedge_profile(y_root, z_root, y_tip, z_floor, t=WEDGE_T):
@@ -24,6 +28,13 @@ def wedge_profile(y_root, z_root, y_tip, z_floor, t=WEDGE_T):
     ang = math.atan2(b0[1] - b1[1], b1[0] - b0[0])
     nx, nz = math.sin(ang) * t, math.cos(ang) * t
     return [b0, (b0[0] + nx, b0[1] + nz), (b1[0] + nx, b1[1] + nz), b1], math.degrees(ang)
+
+
+def crowned_ramp(prof, crown=CROWN):
+    """The straight ramp of `wedge_profile` with its top raised at the `crown` points."""
+    b0, top0, top1, b1 = prof
+    at = [(top0[0] + (top1[0] - top0[0]) * k, top0[1] + (top1[1] - top0[1]) * k + up) for k, up in crown]
+    return [b0, top0, *at, top1, b1]
 
 
 def rib_profile(y_root, z_root, y_tip, z_floor, z_low, frac=0.55):
@@ -40,11 +51,12 @@ def add_wedge(plan, length=46.0, material="petg_cf", pid="wedge"):
     y_tip = yf + length
     prof, ang = wedge_profile(yf, 0.13, y_tip, z_floor)
     width = 2 * W - 2.0
-    items = [sh.side_prism(prof, -width / 2, width / 2),
+    items = [sh.side_prism(crowned_ramp(prof), -width / 2, width / 2),
              sh.box(width, WEB_T, f.zt - f.zb - 0.35, (0, yf + WEB_T / 2, (f.zt + f.zb) / 2 - 0.175))]
     rib = rib_profile(yf, 0.13, y_tip, z_floor, f.zb)
-    for x in _rib_xs(W):
-        items.append(sh.place(sh.side_prism(rib, -0.6, 0.6), (x, 0, 0)))
+    for k in range(RIBS):  # evenly spread, the outer two flush with the ramp's ends
+        x = (width - RIB_T) * (k / (RIBS - 1) - 0.5)
+        items.append(sh.side_prism(rib, x - RIB_T / 2, x + RIB_T / 2))
     # closed ends: a 1.2 mm cheek under each end of the ramp, down to lip height, so a tooth arriving from a front
     # quarter meets a vertical face and a floor-level edge instead of the ramp's underside (it was a bite step)
     cheek = [(yf, 0.13 - WEDGE_T + 0.2), (y_tip, z_floor + LIP_GAP), (yf, z_floor + LIP_GAP)]
@@ -62,18 +74,13 @@ def add_wedge(plan, length=46.0, material="petg_cf", pid="wedge"):
               print_orientation="+y", label=f"printed wedge, {ang:.0f} deg ramp, lip {LIP_GAP} mm off the floor",
               intent=I("ground_game", "gets under the opponent first and lifts it off its wheels; ribs carry the "
                        "lip load back to the mounting web, printed on its web so layers run along the slope",
-                       f"lip {LIP_GAP} mm off the floor (clears arena seams), {ang:.0f} deg, {WEDGE_T} mm plate, 7 ribs; " + as_txt,
+                       f"lip {LIP_GAP} mm off the floor (clears arena seams), {ang:.0f} deg, {WEDGE_T} mm lip, thicker towards the root, {RIBS} ribs; " + as_txt,
                        threats=["under_front", "under_side", "lifter_flipper", "CF-AS01", "CF-AS02", "CF-AS03", "CF-AS04", "CF-WL01"],
-                       accepted_risk=(f"misses {', '.join(as_miss)}: a rigid ribbed ramp, full width with one joined edge - it "
+                       accepted_risk=(f"misses {', '.join(as_miss)}: a rigid ramp, full width with one joined edge - it "
                                       "rides 0.6 mm up instead of flexing, so it does not dig in, but a seam step can catch it"
                                       if as_miss else None)))
     fasteners.add_front_inserts(plan, xs, z_ins, pid, plate_t=WEB_T, head="countersunk")
     return y_tip, ang
-
-
-def _rib_xs(W):
-    n = 7
-    return [round(-W + 1.0 + i * (2 * W - 2.0) / (n - 1), 2) for i in range(n)]
 
 
 def add_skirt(plan, length=30.0, pid="skirt", t=2.0):

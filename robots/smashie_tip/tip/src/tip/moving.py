@@ -16,6 +16,9 @@ def plate():
     p = box(-w, w, back, 0, top - P.PLATE_T, top)
     p = p - box(-w + P.RIM, w - P.RIM, back + P.RIM, -P.BARREL_R - P.RIM, -P.PLATE_T, top - P.SKIN)
     p = p - box(-w - 1, w + 1, P.BAT_Y - P.BAT_W / 2 - P.HINGE_Y, P.BAT_Y + P.BAT_W / 2 + P.RIB - P.HINGE_Y, -P.PLATE_T, top - P.SKIN)   # room over the battery
+    mid = w - P.BARREL_L                                             # the front edge runs on between the barrels, hollow behind
+    p = p + (rod_x(P.BARREL_R, -mid, mid, 0, 0) & box(-mid, mid, -P.RIM, P.BARREL_R, top - P.PLATE_T, top))
+    p = p - box(-mid + P.RIM, mid - P.RIM, -P.BARREL_R - 2 * P.RIM, top - P.RIM, -P.PLATE_T, top - P.SKIN)
     b = rod_x(P.BARREL_R, w - P.BARREL_L, w, 0, 0)
     p = p + b + mirror_x(b)
     p = p - rod_x(P.PIN_R + P.EASY, -w - 1, -w + P.PIN_IN, 0, 0) - rod_x(P.PIN_R + P.EASY, w - P.PIN_IN, w + 1, 0, 0)
@@ -53,7 +56,7 @@ def hub_right():
     spoke = box(P.WHEEL_X1 - WEB_T, P.WHEEL_X1, -SPOKE_W / 2, SPOKE_W / 2, 0, rim_r - P.RIB / 2)
     for i in range(SPOKES):
         h = h + bd.Pos(0, P.HOUSE_Y, P.AXLE_Z) * bd.Rot(360 / SPOKES * i, 0, 0) * spoke
-    bore = rod_x(P.SHAFT_R, 0, P.MOTOR_X + P.MOTOR_TIP_X + P.SNUG, P.HOUSE_Y, P.AXLE_Z)
+    bore = rod_x(P.SHAFT_R, 0, P.HALF_W, P.HOUSE_Y, P.AXLE_Z)
     flat = box(0, P.WHEEL_X1, P.HOUSE_Y - P.SHAFT_R, P.HOUSE_Y + P.SHAFT_R, P.AXLE_Z + P.SHAFT_FLAT, P.AXLE_Z + P.WHEEL_R)
     return h - (bore - flat)
 

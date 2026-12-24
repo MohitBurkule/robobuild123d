@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/pyro/spec.json",
- "rendered_at": 1798079398.4675775,
+ "rendered_at": 1798110418.1790552,
  "bodies": [
   "tub",
   "lid",
@@ -37,6 +37,14 @@
   "wheel_l",
   "guard_l",
   "fork_l",
+  "flame_card_r",
+  "flame_crimson_r",
+  "flame_orange_r",
+  "flame_yellow_r",
+  "flame_card_l",
+  "flame_crimson_l",
+  "flame_orange_l",
+  "flame_yellow_l",
   "fs_lid_r0",
   "fs_lid_r1",
   "fs_lid_r2",

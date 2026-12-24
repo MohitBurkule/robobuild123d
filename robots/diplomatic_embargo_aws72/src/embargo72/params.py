@@ -6,6 +6,8 @@ the robot fits the 101.6 mm cube it was built for. The rest follows from bought 
 """
 import math
 
+from robot.cad.chassis import Gearmotor, Pack
+
 # ---- wheels and running clearances
 WHEEL_R = 13.75
 WHEEL_W = 6.0              # [photo]
@@ -25,15 +27,16 @@ SNUG = 0.15
 LID_GAP = 0.2
 LEDGE = 1.1
 
-# ---- drive motor (N10, 10 mm side along y): distances from the catalog origin
+# ---- drive motor, its narrow side along y; distances from the catalog origin
 MOTOR = "bbb_n10_1000rpm"
-MOTOR_FACE = 11.25
-MOTOR_TAIL = 12.75
-MOTOR_HALF_Y = 5.0
-MOTOR_HALF_Z = 6.0
-SHAFT_D = 3.0
-SHAFT_FLAT = 0.5
-BOSS_D = 4.0
+MOT = Gearmotor.of(MOTOR, roll=90, upright=True)
+MOTOR_FACE = MOT.face
+MOTOR_TAIL = -MOT.back
+MOTOR_HALF_Y = MOT.width / 2
+MOTOR_HALF_Z = MOT.height / 2
+SHAFT_D = 2 * MOT.shaft_r
+SHAFT_FLAT = MOT.shaft_r - MOT.flat
+BOSS_D = 2 * MOT.collar_r
 
 # ---- plan (x), from the outside in
 HALF_W = 43.5              # [photo]
@@ -108,7 +111,7 @@ SLOT_ROOF, SLOT_BACK = 4.1, 5.0    # slot limits from the pin, up and back; its 
 FORK_UP, FORK_DOWN = 15.0, -3.0
 TIP_LIFT = 0.3
 TIP_Z = FLOOR + TIP_LIFT
-TIP_Y = 22.4               # [photo]
+TIP_Y = 24.1               # [photo] solved with the corners of plate and slots: 23.8 to 24.7
 BLADE_PROFILE = [(HINGE_Y - HEEL, HINGE_Z + HEEL), (HINGE_Y + 1.0, HINGE_Z + HEEL), (TIP_Y, TIP_Z + 0.5), (TIP_Y - 0.3, TIP_Z),
                  (HINGE_Y + 5.5, HINGE_Z - 4.4), (HINGE_Y - HEEL, HINGE_Z - HEEL)]
 
@@ -126,13 +129,16 @@ EAR_ROUND = (1.2, 1.5)     # bottom edge of the ear: seat in the tub, lid
 
 # ---- battery and radio stack
 BATTERY = "lipo_2s_180_turnabot"
-BAT = (36.0, 18.0, 11.0)
+PACK = Pack.of(BATTERY)
+BAT = PACK.size
 ESC = "malenki_nano"
-ESC_SIZE = (23.0, 16.0, 5.0)
+RADIO = Pack.of(ESC)
+ESC_SIZE = RADIO.size
 MID_Y = PARTITION_Y
 ESC_Z = LID_Z - SNUG - ESC_SIZE[2] / 2
+RAIL_GAP = 0.05
 BAT_Z = ESC_Z - ESC_SIZE[2] / 2 - SNUG - BAT[2] / 2
-RAIL_TOP = BAT_Z - BAT[2] / 2 - 0.05
+RAIL_TOP = BAT_Z - BAT[2] / 2 - RAIL_GAP
 BAT_WALL_TOP = 0.0
 BAT_WALL_Y = BAT[1] / 2 + SNUG
 BAT_WALL_X = BAT[0] / 2 + SNUG

@@ -50,9 +50,9 @@ def test_loose_ok_covers_support_loose_same_axis():
     mot = lambda wv: box("mot", (0, 0, 0), (14, 14, 10), kind="motor", **({"loose_ok": wv} if wv else {}))
     f = loose(support.run(_ctx(walls + [mot(None)])))
     assert f and "+x" in f[0].message
-    fs = support.run(_ctx(walls + [mot({"axis": "+x", "max_mm": 2.2, "reason": why})]))
+    fs = support.run(_ctx(walls + [mot({"axis": "+x", "max_mm": 2.2, "reason": why})], reference_doc="RVRN 2.0 (RV01, RV12)"))
     assert not loose(fs) and any(x.id == "support.loose_waived" for x in fs)
     for wv, msg in (({"axis": "+x", "max_mm": 1.5, "reason": why}, "still free"),   # re-tested at max_mm: must hit
                     ({"axis": "-x", "max_mm": 2.2, "reason": why}, "stale")):        # another axis covers nothing
-        f = loose(support.run(_ctx(walls + [mot(wv)])))
+        f = loose(support.run(_ctx(walls + [mot(wv)], reference_doc="RVRN 2.0 (RV01, RV12)")))
         assert f and "+x" in f[0].message and msg in f[0].message, f[0].message if f else None

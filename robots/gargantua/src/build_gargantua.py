@@ -22,8 +22,8 @@ CORNER_R = 5.0
 LOBE_R = 18.5
 LOBE_BLEND_R = 4.0
 EDGE_R = 0.8
-Z_TOP = 25.8
-Z_BASE = 7.5                # belly, above the ring
+Z_TOP = 26.3
+Z_BASE = 8.0                # belly, above the ring
 WALL = 1.8
 ROOF = 2.0
 BASE_T = 1.5
@@ -68,14 +68,14 @@ RUN_GAP = 1.2                # spinning parts to printed walls
 SHAFT_PROUD = 0.5
 
 # ---------------------------------------------------------------- drive
-AXLE_Y, AXLE_Z = -43.0, 14.0
+WHEEL_R, WHEEL_W, WHEEL_IN = 14.5, 9.0, 33.0   # 29 mm over the body width in AWS 65; the tyres stay proud of the hatch
+AXLE_Y, AXLE_Z = -43.0, WHEEL_R
 N20_W, N20_H = 12.0, 10.0
 N20_FACE, N20_BACK, N20_REACH = 12.75, 12.75, 21.75   # catalogue centre to gearbox face, can back, shaft tip
 SNUG = 0.15
 CORNER_GAP = 0.3            # to square parts in pockets whose corners are rounded FILLET_R
 N20_X = BODY_W / 2 - WALL - N20_FACE - CORNER_GAP
 AXLE_SLOT_R = 2.4
-WHEEL_R, WHEEL_W, WHEEL_IN = 14.0, 9.0, 33.0
 WHEEL_X = WHEEL_IN + WHEEL_W / 2
 HUB_IN = 31.6               # hub runs close to the body so the bare motor shaft is covered
 HUB_R, HUB_RIM, HUB_WEB, HUB_BOSS_R, HUB_CAP = 10.0, 1.4, 1.8, 3.4, 1.0
@@ -108,19 +108,21 @@ RX_Z = AXLE_Z + N20_H / 2 + CORNER_GAP + SHELF_T + SNUG + RX[2] / 2
 SW = (11.8, 3.8, 4.0)
 SW_SINK = 0.5                # slider below the deck, inside a finger recess
 SW_AT = (0.0, -17.0, Z_TOP - SW_SINK - SW[2] / 2)
-SW_RECESS = (18.0, 8.0)
+SW_RECESS = (18.0, 6.5)
 
 # ---------------------------------------------------------------- hatch and screws
-HATCH_X, HATCH_Y0, HATCH_Y1 = 26.0, -56.0, -28.8
-HATCH_H = 2.0
-HATCH_FINGER = (4.0, 8.0)    # x range of the two ribs that hold the receiver back; the hatch itself holds it down
+HATCH_X, HATCH_Y0, HATCH_Y1 = 26.0, -56.0, -28.75  # foot of the box on the deck
+HATCH_H = 2.5                # box height over the deck (AWS 67 camera fit: 2.5 to 3)
+HATCH_DRAFT = 1.0            # every side leans in this much, as in AWS 65 and 67
+HATCH_LAND = 0.7             # upright foot under the leaning sides: no feather edge on the deck
+HATCH_FINGER = (4.0, 8.0)    # x range of the two ribs that hold the receiver back; the box itself holds it down
 FINGER_T = 1.6               # leaves the way past it free for the motor leads
 FINGER_GAP = 0.6             # room for the round at the finger root
-HATCH_LUG_R = 2.6
-HATCH_LUG_H = 0.8
-HATCH_LUG_OUT = 1.8          # screw axis outside the plate edge
-HATCH_BLEND = 1.4            # lug to plate corner, in plan
-HATCH_HEAD_ROOM = 2.05       # flat round the screw axis for the head
+HATCH_LUG_R = 2.75
+HATCH_LUG_H = 1.0
+HATCH_HEAD_ROOM = 1.95       # flat round the screw axis for the head
+HATCH_BLEND = 1.2            # round where a lug meets the box
+HATCH_LUG_OUT = HATCH_HEAD_ROOM + 0.6 * HATCH_BLEND   # screw axis outside the box foot; the round takes the rest
 OPEN_X, OPEN_Y0, OPEN_Y1 = 23.6, BODY_REAR + WALL + 0.9, -32.6
 HATCH_SCREWS = ((HATCH_X / 2 + HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R), (-HATCH_X / 2 - HATCH_LUG_OUT, HATCH_Y0 + HATCH_LUG_R),
                 (0.0, HATCH_Y1 + HATCH_LUG_OUT))
@@ -371,34 +373,32 @@ def base_plate():
     return one(drill(soften(one(s)) + stop - lock_hole(), "base"))
 
 
-def hatch_plan(y, ly):
-    """Plate and three screw lugs in one outline, with the corners between them rounded."""
-    plate = bd.Pos(0, y) * bd.Rectangle(HATCH_X, ly)
-    plan = plate
+def hatch_foot():
+    return bd.Pos(0, (HATCH_Y0 + HATCH_Y1) / 2) * bd.Rectangle(HATCH_X, HATCH_Y1 - HATCH_Y0)
+
+
+def hatch_plan():
+    """Foot of the box and its three screw lugs in one outline."""
+    y = (HATCH_Y0 + HATCH_Y1) / 2
+    plan = hatch_foot()
     for x, yl in HATCH_SCREWS:
-        # a finger with a round end, running from inside the plate out to the screw
+        # a finger with a round end, running from inside the box out to the screw
         root = (0, yl) if x else (0, y)
         length, turn = math.hypot(x - root[0], yl - root[1]), 0 if x else 90
         plan += bd.Pos((x + root[0]) / 2, (yl + root[1]) / 2, 0) * bd.Rot(0, 0, turn) * bd.SlotCenterToCenter(length, 2 * HATCH_LUG_R)
-    plan = plan.clean()
-    side, front = (HATCH_X / 2, HATCH_Y0 + 2 * HATCH_LUG_R), (HATCH_LUG_R, HATCH_Y1)
-    inner = [v for v in plan.vertices() if any(math.dist((abs(v.X), v.Y), c) < SNUG for c in (side, front))]
-    return bd.fillet(inner, HATCH_BLEND)
+    return plan.clean()
 
 
-def hatch_panel():
-    """The raised middle: it stops short of the three screw heads, rounded where it meets the rim."""
-    x, y1 = HATCH_SCREWS[0][0] - HATCH_HEAD_ROOM - FILLET_R, HATCH_SCREWS[-1][1] - HATCH_HEAD_ROOM - FILLET_R
-    p = span(-x, x, HATCH_Y0, y1, Z_TOP, Z_TOP + HATCH_H)
-    return bd.fillet(p.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], HATCH_LUG_R)
+def leaning(plan, height):
+    """Plan raised from the top of the foot, with the box's draft on every side."""
+    return bd.Pos(0, 0, Z_TOP + HATCH_LAND) * bd.extrude(plan, height - HATCH_LAND, taper=math.degrees(math.atan2(HATCH_DRAFT, HATCH_H - HATCH_LAND)))
 
 
 def hatch():
-    y, ly = (HATCH_Y0 + HATCH_Y1) / 2, HATCH_Y1 - HATCH_Y0
-    rim = Z_TOP + HATCH_LUG_H
-    s = one(prism(hatch_plan(y, ly), Z_TOP, rim) + hatch_panel())
-    foot = [e for e in inside_corners(s) if abs(e.position_at(0.5).Z - rim) < SNUG]
-    s = s.fillet(FILLET_R, foot)
+    """Raised box over the receiver, held by three screws through lugs at its foot."""
+    s = one(leaning(hatch_plan(), HATCH_LUG_H) + leaning(hatch_foot(), HATCH_H))
+    s = s.fillet(HATCH_BLEND, inside_corners(s))
+    s += bd.extrude(s.faces().sort_by(bd.Axis.Z)[0], HATCH_LAND)
     front = RX_Y + RX[1] / 2 + FINGER_GAP
     finger = span(*HATCH_FINGER, front, front + FINGER_T, RX_Z, Z_TOP)
     s = soften(one(s + finger + finger.mirror(bd.Plane.YZ)), lambda e: abs(e.position_at(0.5).Z - Z_TOP) < SNUG)

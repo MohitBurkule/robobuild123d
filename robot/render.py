@@ -7,6 +7,7 @@ rasterised triangle meshes (the cached build123d tessellation) instead of sphere
 from __future__ import annotations
 
 import io
+import re
 import sys
 from dataclasses import dataclass
 
@@ -285,8 +286,13 @@ def render_views(world, views, ground_z=None, markers=(), workers: int | None = 
         return list(ex.map(lambda v: render_png(world, v, ground_z, markers), views))
 
 
+CLEAR_OPACITY = 0.35  # how much of a clear part's own colour shows over what is behind it
+
+
 def render_array(world, view: View, ground_z=None, markers=()) -> np.ndarray | None:
-    """Render `view` of the world to an (H, W, 3) uint8 array, or None for an empty world."""
+    """Render `view` of the world to an (H, W, 3) uint8 array, or None for an empty world.
+    Bodies named in `world.clear` (see `clear_ids`) are drawn see-through."""
+    clear = getattr(world, "clear", None) or ()
     if view.explode > 0:
         world = world.exploded(view.explode)
     if not world.bodies:
@@ -294,10 +300,14 @@ def render_array(world, view: View, ground_z=None, markers=()) -> np.ndarray | N
     lo, hi = world.bounds()
     lo, hi = lo - 1.0, hi + 1.0
     cam = _Cam(lo, hi, view)
+    clear = set(clear)
     img = _background(cam, ground_z, view)
     zbuf = np.full((cam.h, cam.w), np.inf)
     light = xform.norm(np.array([-0.4, 0.5, 0.8]))
-    for b in world.bodies:
+    solid_img = solid_z = None
+    for b in sorted(world.bodies, key=lambda b: b.id in clear):  # clear parts last, blended over what is behind them
+        if b.id in clear and solid_img is None:
+            solid_img, solid_z = img.copy(), zbuf.copy()
         m = _clip(b.mesh, view.section)
         if m is None:
             continue
@@ -318,6 +328,9 @@ def render_array(world, view: View, ground_z=None, markers=()) -> np.ndarray | N
         cols = np.clip(base[None, :] * k[:, None], 0, 255).astype(np.uint8)
         S = cam.project(T.reshape(-1, 3)).reshape(-1, 3, 3)
         _raster(cam, S, cols, zbuf, img)
+    if solid_img is not None:  # clear parts: a light tint over the solid scene, their own outline kept by the depth edges below
+        front = zbuf < solid_z
+        img[front] = (CLEAR_OPACITY * img[front].astype(float) + (1 - CLEAR_OPACITY) * solid_img[front]).astype(np.uint8)
     # Dark outlines where luminance or depth jumps.
     L = img.astype(float) @ np.array([0.3, 0.59, 0.11])
     e = np.zeros_like(L)
@@ -348,7 +361,8 @@ def png_bytes(img: np.ndarray | None) -> bytes:
 def scene_hash(world, view: View, ground_z=None, markers=()) -> str:
     from . import _batch, cache
 
-    bodies = [(b.id, cache.body_sig(b), repr(b.color)) for b in world.bodies]
+    clear = set(getattr(world, "clear", None) or ())
+    bodies = [(b.id, cache.body_sig(b), repr(b.color), b.id in clear) for b in world.bodies]
     mk = [(np.asarray(m.at, float) if hasattr(m, "at") else repr(m), repr(m)) for m in markers]
     return cache.h("render", cache.source_hash(__file__, _batch.__file__), bodies, repr(view), ground_z, mk)
 
@@ -485,6 +499,41 @@ def material_palette(world, spec):
     return w
 
 
+_CLEAR_WORD = re.compile(r"(?<!\bthe )(?<!\band )\b(clear|transparent|translucent|frosted|see-through)\b", re.I)  # "under the clear lid" is not clear itself
+
+
+def _reference(spec_path) -> dict:
+    """REFERENCE.json beside the spec ({} when there is none or it does not parse)."""
+    import json
+    from pathlib import Path
+
+    try:
+        return json.loads((Path(spec_path).parent / "REFERENCE.json").read_text())
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def clear_ids(spec, ref=None) -> set:
+    """Ids of the parts drawn see-through: a part whose `label` or `material` says clear/transparent/translucent/frosted,
+    a part with `"clear": true`, and what REFERENCE.json lists under `clear` or `see_through`."""
+    raw = spec.raw if hasattr(spec, "raw") else spec
+    ref = ref or {}
+    out = {p["id"] for p in raw.get("parts") or []
+           if p.get("clear") is True or (p.get("clear") is None and _CLEAR_WORD.search(f"{p.get('label') or ''} {p.get('material') or ''}"))}
+    out |= {i for i in ref.get("clear") or [] if isinstance(i, str)}
+    for ids in (ref.get("see_through") or {}).values():
+        out |= {i for i in ids or [] if isinstance(i, str)}
+    return out
+
+
+def default_palette(spec, ref=None) -> str:
+    """`spec` for a design that says how its parts look (part colours, a kit draft, a copy of a real robot with photos):
+    the pictures must show those colours. `material` (one light colour per material family) otherwise."""
+    raw = spec if isinstance(spec, dict) else getattr(spec, "raw", None) or {}
+    own = raw.get("kit_draft") or (ref or {}).get("photos") or any(p.get("color") for p in raw.get("parts") or [])
+    return "spec" if own else "material"
+
+
 def _ground(spec, world):
     if spec.ground_z is not None:
         return float(spec.ground_z)
@@ -520,9 +569,11 @@ def cli(a):
             print(f"--harness: the wiring planner is not available ({e}); drawing the legacy wire routes", file=sys.stderr)
     if a.no_lid:
         w = without_lid(w, s)
-    pal = a.palette or ("spec" if (getattr(s, "raw", {}) or {}).get("kit_draft") else "material")
+    ref = _reference(a.spec)
+    pal = a.palette or default_palette(s, ref)
     if pal == "material":
         w = material_palette(w, s)
+    w.clear = clear_ids(s, ref)
     marks = failure_markers(rep) if a.markers else []
     if a.markers:
         for i, f in enumerate([f for f in rep.findings if not f.passed], 1):
@@ -533,14 +584,21 @@ def cli(a):
     return 0
 
 
+def body_look(b) -> list:
+    """[colour, box low x y z, box high x y z] of a body as drawn: enough to tell a picture of an older design."""
+    c = "#" + "".join(f"{int(v):02x}" for v in list(b.color)[:3]) if b.color is not None else None
+    return [c, *(round(float(v), 2) for v in b.aabb.ravel())]
+
+
 def write_record(out, spec_path, w, routes):
-    """Sidecar `<png>.json`: what the render shows (bodies, wire endpoints), read by wire.render_present."""
+    """Sidecar `<png>.json`: what the render shows (bodies with colour and box, wire endpoints), read by wire.render_*."""
     import json
     import time
     from pathlib import Path
 
-    rec = {"spec": str(Path(spec_path).resolve()), "rendered_at": time.time(),
+    rec = {"spec": Path(spec_path).name, "rendered_at": time.time(),
            "bodies": [b.id for b in w.bodies if not b.is_wire],
+           "look": {b.id: body_look(b) for b in w.bodies if not b.is_wire},
            "wires": {rt.id: {"from": [float(v) for v in rt.points[0]], "to": [float(v) for v in rt.points[-1]]}
                      for rt in routes if len(rt.points) >= 2}}
     try:
@@ -559,8 +617,8 @@ def add_cli(sub):
     p.add_argument("--fast", action="store_true")
     p.add_argument("--quick", action="store_true", help="skip slow sweeps (no wire routes drawn)")
     p.add_argument("--palette", choices=("material", "spec"), default=None,
-                   help="material: light per-material colours (default); spec: colours as written in the spec "
-                        "(default for `robot kit` drafts)")
+                   help="spec: colours as written in the spec (default when its parts have a `color`); "
+                        "material: light per-material colours (default otherwise)")
     p.add_argument("--section-z", type=float, default=None, metavar="H",
                    help="cut the view at height H and keep what is below (e.g. top view under a closed deck)")
     p.add_argument("--no-checks", action="store_true",

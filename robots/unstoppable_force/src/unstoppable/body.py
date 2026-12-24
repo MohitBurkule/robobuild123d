@@ -17,7 +17,10 @@ def outline(d=0.0):
     tip = (P.corner_x(y), y)
     right = [tip, P.SIDE_F, P.SIDE_R, P.REAR]
     f = polygon(*right, *((-x, y) for x, y in reversed(right)))
-    return bd.offset(f, -d, kind=bd.Kind.INTERSECTION) if d else f
+    f = bd.offset(f, -d, kind=bd.Kind.INTERSECTION) if d else f
+    if P.REAR_ROUND:               # one centre per corner at every depth, so the wall keeps its thickness
+        f = bd.fillet([v for v in f.vertices() if v.Y < P.WHEEL_Y], P.REAR_ROUND - d)
+    return f
 
 
 def twice(x0, x1, y0, y1):
@@ -235,4 +238,7 @@ def hub():
 
 def tyre():
     x0, x1, y, z = P.WHEEL_X0, P.WHEEL_X1, P.WHEEL_Y, P.WHEEL_R
-    return cyl_x(P.WHEEL_R, x0, x1, y, z) - cyl_x(P.WHEEL_R - P.TYRE_T, x0 - 1, x1 + 1, y, z)
+    t = cyl_x(P.WHEEL_R, x0, x1, y, z)
+    if P.TYRE_ROUND:
+        t = bd.fillet(t.edges().filter_by(bd.GeomType.CIRCLE), P.TYRE_ROUND)
+    return t - cyl_x(P.WHEEL_R - P.TYRE_T, x0 - 1, x1 + 1, y, z)

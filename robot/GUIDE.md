@@ -18,7 +18,8 @@ is the lowest wheel point.
 - `--fast` coarse tessellation for quick iteration (verdicts near limits may move); `--quick` skips the slow sweeps (wiring, assembly);
   `--json report.json` also writes the report.
 - FAST LOOP (use this while editing): `robot verify spec.json --tier inner --llm` (~30 s cold, ~5 s cached). The default full
-  tier takes ~7 min (`practice` alone ~6 min); run it once at the end. `--only GROUP` reruns one group (`--list-tiers` for times).
+  tier takes 1 to 3 min; run it once at the end, only that run can pass. A run that leaves groups out (`--tier inner`, `--only`, `--skip`,
+  `--failing`) and finds nothing says `ok=PARTIAL` and exits 3 (0 = pass, 2 = blockers). `--only GROUP` reruns one group (`--list-tiers` for times).
   Each part build and group prints a `[ran]`/`[cached]` line; cache lives in `ROBOT_CACHE` (default per-user), so reruns are fast.
 - `robot fasteners spec.json --fill` writes a measured `hole` record (grip from the geometry) for every fastener missing one
   (fixes `fastener.hole_record`). Without `--fill` it only prints them.
@@ -26,6 +27,8 @@ is the lowest wheel point.
   section_x. `--markers` draws numbered red rings on every failure that has a position (the numbers are printed).
 - `robot export spec.json <slug> <dir>` writes `<dir>/<slug>/`: spec.json, report.json, REPORT.md (with NOT CHECKED), README.md
   (iso render on top), renders/, stl/ per part, step/ per part plus step/assembly.step (exact B-rep, start pose).
+- `robot fleet plan|run|report` verifies many robots; CI runs it for the robots a pull request touches (all of them when `robot/` changes) and
+  every night. `robots/STATUS.md` lists the red ones; a blocker not listed there fails the pull request.
 - `robot profiles` lists the rules profiles; `robot profile <name>` prints one. The spec's `profile` key selects it
   (`robot/profiles/<name>.json`): `aws2025` (competition, the default), `dev` (loose engineering margins for the first
   iterations - legality numbers stay strict), `strict` (tournament-hard margins). Unknown profile or unknown key in the
@@ -47,6 +50,9 @@ parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{fails
 - Made parts need `shape`, `material` (`robot materials`) and `process` (fdm, resin, cnc, laser, waterjet, cast, bought).
   Printed parts get mass = volume x density x `solid_fraction` (default 0.85 for printed parts, 1.0 otherwise; shells with 20-45% infill need it set explicitly; per-part mass shows as `part_mass_g.<id>` in metrics).
   Give `slicer_mass_g` or `scale_mass_g` when you have a real number; they narrow the mass uncertainty.
+  A declared mass has to fit the model (`mass.declared_value`, BLOCKER): `solid_fraction` 0.3 to 1.05 for a print (0.12 for TPU), 1.0 for
+  everything else; `slicer_mass_g` between those and 1.1 x solid; `scale_mass_g` within 25 % of the catalogue or the model, or with
+  `scale_source` (photo or date of the weighing, or the shop page that gives the mass); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
 - `retained`: how a part with no screw stays put (`tape`, `adhesive`, `press_fit`, `velcro`). Otherwise it must be captive in a pocket.
 - `fused_with`: printed as one piece with that part (same material, both printed). A wedge in PETG on a nylon shell is NOT fused.
 - Spinners: `weapon: {kind, motor, cells, reduction, spin_axis (3-element local axis array such as [0,0,1], not a letter), locking_bar}` on the weapon part; the weapon motor,
@@ -452,6 +458,12 @@ probe tests the function (robot/checks/intent.py has the keys). BLOCKER unless `
   not reach (`gear.engage`), and a weapon `reduction` that is not driven / driving teeth (`gear.ratio`). A declared pair also
   carries torque from motor to weapon (`kin.torque_path`). Build the teeth with `robot.cad.gears.spur` / `bevel`: one member
   with a tooth on its local +x axis, the other with `gap=True`.
+- **Linkages** (`link.*`): a servo horn that lifts a wedge also "collides" when one side is turned and the other held. Declare
+  the pair with matching joint angles, from one end of the travel to the other:
+  `"linkages": [{"a": "horn", "b": "wedge", "angles": [[0, 0], [30, 12], [60, 22]]}]`. Take the angles from the mechanism,
+  not from what passes. Only that pair leaves the one-at-a-time sweeps; it is turned together instead and blocks on overlap
+  (`link.clash`), on parts that are apart in most poses (`link.contact`) and on rows that miss part of a joint's `min`..`max`
+  (`link.spec`).
 - **Coverage** (`coverage.uncovered`, WARNING): lists any part kind only generic checks touch, made parts with no
   material/process, rotating parts of a kind no balance/clearance check knows, and part pairs within 0.5 mm with no
   declared relation (screw, connection, allow_overlap, parent/fused/cover, captive pocket, belt/pulley, tyre/rotating group).
@@ -595,6 +607,10 @@ From the Revron 2.0 CAD review: findings a reviewer had to spot by eye are now c
 - **wire.rotating_clearance**: every fastener and nut that turns with the weapon sweeps a ring; each wire bundle
   (`count` x (OD + 0.3)) along port -> via -> port, and the motor phase exit, keeps >= `review.wire.rotating_clearance_mm`
   (3). WHY: the phase leads ran next to the disc nuts.
+- **likeness.part_colour** (warning): the median photo colour of each large part, through the fitted camera, against its spec
+  colour. Light, floor reflections, clear sheet and bare metal are allowed for; a hit is a wrong colour or a wrong part there.
+- **wire.render_look** (warning): a stored picture shows every part where it is now, as large and in its spec colour. `robot render`
+  draws the spec's colours whenever parts have a `color`; `--palette material` pictures do not count as the robot's look.
 - **wire.render_present**: every wire end resolves to a current port, and with `renders: {dir, views}` at least one
   render draws the wires (the `<png>.json` record `robot render` writes), newer than the spec, with each drawn end
   within 3 mm of the port now. WHY: the final renders had no wires and the only wiring view predated the switch move.
@@ -653,13 +669,20 @@ and `.lid(adds, cuts)` give the solids, with the robot's own odd shapes added or
 grow into a near wall and rounded corners follow from the parts, which are measured from the catalogue (`Gearmotor.of(id)`,
 `Pack.of(id, yaw)`, `Servo.of(id, rot)`). `ServoSeat` holds a servo that lies on its side by its ears, `Rails(lap=)` stands round
 the corners of a part, `.tub(..., block=, room=)` takes the robot's own outside and a solid that bounds the hollow (a sloped
-nose). Parts that cannot go in raise `ChassisUnfit` with every clash in mm. For a new robot, `Intent(motor=,
+nose). `Window(bay, "+x", ...)` lets a part slide out through the side wall instead of lifting out, `MotorSeat(..., sides=(-1,))` seats a motor on one side only, `Gearmotor.of(id, upright=True)` stands
+it on its narrow side, `Clamp(0, ...)` leaves out the lid's finger. Parts that cannot go in raise `ChassisUnfit` with every clash in mm. For a new robot, `Intent(motor=,
 battery=, board=, wheels=((y, radius), ...), rear=, front=).chassis()` lays the whole thing out. Keep the ids and the masters
 as plain `NAME = value` lines in params.py; then
 `python3 -m robot.cad.chassis.variant robots/NAME BODY_Y0=-42 MOTOR=... BATTERY=... [--tier full]` verifies a changed robot
-without editing it. The generator's `spec()` may return
-`(spec, hole_fixes)`; missing hole records are measured. Examples: immovable_object (box), elevron_red (wheel wells, servo), do_you_dream_of_being_an_ambul (sunk lid), smashie_tip and
-time_for_crab (stepped plan, `Stop` behind the motors instead of a lid clamp).
+without editing it. The generator's `spec()` may return `(spec, hole_fixes)`; missing hole records are measured.
+Examples: immovable_object (box), elevron_red (wheel wells, servo), do_you_dream_of_being_an_ambul (sunk lid), smashie_tip and
+time_for_crab (stepped plan, `Stop` behind the motors instead of a lid clamp), i_saw_that (packs under cable ties: `Strap`;
+screw blocks that hang from the rim: `Bracket`), speed_demon (sloped nose: `Shell(side=Side(...))`; motors bolted to the wall:
+`MotorFace`), divebomb (motors at opposite corners), dragoon (bevel and shoulders, pack behind a side window),
+diplomatic_embargo (one chassis for two bodies with wheels in wells).
+`.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
+`soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
+inside the body) keeps its own code.
 
 **Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
 refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every
@@ -731,6 +754,18 @@ not closed (a missing face, or two bodies touching edge to edge). `geom.zero_thi
 no extent or volume: a boolean removed the whole part or an extrude had ~0 depth. Parts whose geometry did not load are
 NOT CHECKED, never a pass.
 
+## What an exception can and cannot do
+
+- `waive` on a fastener: key = the exact check id (`fastener_seat.csk_flush`; a group name does nothing), reason of 20 characters or more naming a
+  part id of THIS robot's own `reference_cad` / `reference_bom`. Measured strength is never waived: `fastener.engagement`, `fastener_seat.thread_bite`,
+  `fastener_seat.pilot_open`, `strength.bolt_pullout`. `loose_ok`, `gap_ok` and intent `exempt` need the same kind of reason.
+- `allow_overlap` is for fits. Where the parts stand it counts to 2 mm deep; more counts only while a joint is swept (linkages).
+  `interference.allowed_bulk` (BLOCKER): a listed pair shares over 20 mm3 that is over 0.5 mm thick on average, so one part runs through the other.
+- `reference_copy` / `proven_design` need `source` (or `evidence`) and photos in `reference/` (`validity.copy_unsourced`).
+- `ratings` better than the catalogue's are ignored without `ratings_source` (the datasheet's http address).
+- `fastener_seat.thread_bite` under 20 % is a blocker whatever `hole.into` says: the screw turns in air.
+- `validity.robot_type`, `validity.locomotion`, `validity.joint`: a misspelt word or a joint without axis, pivot or range is an error, not a skipped check.
+
 ## Waiver audit (`waiver.*`, group `waiver_audit`)
 
 Rule: **every opt-out is dated, individual and budgeted.** The group inventories EVERY waiver a spec carries
@@ -754,6 +789,24 @@ widen it or remove it. `dfm.undeclared_tolerance` (WARNING): a shaft/pin runs in
 connection nor either part declares `clearance_mm`/`interference_mm` — FDM holes come out 0.1-0.3 mm small, so declare
 the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, never a pass.
 
+## What spins, and what draws current (check revision 63)
+
+- **Rotor**: every number of a spinning weapon (tip speed, energy, balance, gyro, battery gap, floor margin) is that of the whole
+  spinning assembly: the weapon, its `rotates_with` group, what hangs on it without a joint, what is bolted or fused to it
+  (`robot/checks/rotor.py`). Give the discs, hub, shaft and bell of one weapon the same `rotates_with`; a spacer that stands still says
+  `"rotates_with": "fixed"`. With two weapons `weapon_energy_j`, `weapon_rpm` ... are the stronger one's; `weapon_energy_j.<part>` has each.
+- **Servo** (`electrical.servo_supply`): a servo without a wire, or on more volts than it takes (`max_v`, else 1.25 x `nominal_v`), blocks.
+  A `signal` wire from a board without a regulator (Malenki Nano) carries pulses only: warning until a `power` wire says what feeds it.
+- **ESC channels**: motors wired to one port (`esc.m1`) add up, at the pack's voltage. Over the burst rating is a warning, over twice it a
+  blocker (1.5 times on a weapon ESC). A Malenki Nano gives 1.8 A a channel at most, on 2S at most.
+- **Walls that lean, sealed voids, floors, arms**: a knife edge on a print is `mfg.sharp_edge` (warning); a closed void in a turned, milled or
+  sheet part is a `process.geometry` blocker; `ground_z` above a wheel's lowest point is `ground.wheel_below` (blocker); a spinner on a moving arm
+  is swept at every angle of the arm.
+- A phase lead may run beside its own motor's bell for its last 15 mm, as long as it does not touch it. Everywhere else, and
+  for every other wire, 2 mm to the swept volume of the whole rotor holds.
+- `mfg.thin_wall` blocks when at least 5 mm² under 70 % of the minimum lies in one place (or 0.1 % of the part's surface in
+  all). A smaller spot is a warning.
+
 ## Thermal and brownout (`thermal.*`, group `thermal`)
 
 Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal_v - I_peak * R_pack`
@@ -761,7 +814,7 @@ Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal
 sum of the motors' rated max current - stated as a lower bound in the finding). `thermal.brownout` (BLOCKER): loaded
 cell voltage under 2.75 V (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
 under 3.5 V/cell - margin is thin, a fresher charge or a higher-C pack helps. `thermal.ok` (pass): loaded voltage with
-the numbers stated. `thermal.esc_overcurrent` (WARNING): the peak current exceeds the ESC's rating. A spec without a
+the numbers stated. The load on each ESC is judged by `electrical.esc_*_current`. A spec without a
 catalogue battery, or missing cells / internal resistance / any current number, is NOT CHECKED, never a pass.
 
 ## Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)
@@ -975,7 +1028,7 @@ model is all grey". Fix them with these tools instead of reshaping, then re-run 
 10. Fix lines carry numbers (mAh needed, mm to move, skid height): apply them literally first.
 11. Do not stop to report a plan: implement it, commit, verify, repeat until 0 blockers or truly stuck.
 12. Fast loop: `robot verify SPEC --failing --llm` re-runs only the groups that blocked last time (plus integrity, mass);
-    `--except visual` runs everything else. Finish with one full run.
+    `--except visual` runs everything else. With nothing left to repeat, `--failing` runs the whole tier. Only a full run ends in ok=True.
 13. `--llm` ends with OPT-OUTS: every exposed/waive/assembly_ok/... in the spec. Adding one to clear a blocker is cheating;
     fix the geometry instead.
 

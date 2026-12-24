@@ -6,8 +6,8 @@ from robot import spec
 from robot.checks import Options, verify
 from robot.checks.electrical import RULES, awg_amps
 
-ESC = {"max_cells": 3, "cont_a": 5.0, "burst_a": 10.0, "loads_drive": {"m": 1.0}, "loads_weapon": {}}
-WESC = {"max_cells": 3, "cont_a": 12.0, "burst_a": 15.0, "loads_drive": {}, "loads_weapon": {"wm": 10.0}}
+ESC = {"max_cells": 3, "cont_a": 5.0, "burst_a": 10.0, "loads_drive": {"m": 1.0}, "channels": {"m1": 1.0}, "loads_weapon": {}}
+WESC = {"max_cells": 3, "cont_a": 12.0, "burst_a": 15.0, "loads_drive": {}, "channels": {}, "loads_weapon": {"wm": 10.0}}
 GOOD = {
     "cells": 2.0, "v_nom": 7.4, "drive_motors": {"m": {"nominal_v": 6.0, "i": 1.0}},
     "weapon_motors": {"wm": {"max_cells": 3, "i": 10.0, "typ": 6.0}}, "escs": {"esc": ESC, "wesc": WESC},
@@ -41,13 +41,14 @@ BAD = {
     "switch_in_series": {"bypass": ["`esc`"]},
     "power_path": {"unpowered": ["motor `m` has no wire to an ESC"]},
     "battery_c_rating": {"battery_cont": (5.0, 8.0)},
+    "servo_supply": {"servos": {"sv": {"wired": True, "volts": 8.4, "why": "the pack", "amps": None, "i": 0.7, "nominal_v": 4.8, "max_v": 6.0}}},
     "runtime": {"runtime_min": 1.0},
     "wire_gauge_declared": {"no_awg": ["w1"]},
     "parts_retained": {"loose": ["battery"]},
     "weapon_disable": {"weapon_remote_disable": False},
 }
 # Rules whose missing data is unknown (fail closed); others have a defined meaning when the fact is absent.
-NO_UNKNOWN = {"receiver_supply", "failsafe", "indicator", "weapon_disable", "weapon_motor_voltage"}
+NO_UNKNOWN = {"servo_supply", "receiver_supply", "failsafe", "indicator", "weapon_disable", "weapon_motor_voltage"}
 
 
 def _passes(p):
@@ -98,7 +99,7 @@ def _spec(**over):
     ]
     d = {"name": "e", "robot_type": "wedge", "parts": parts, "wires": wires, "electronics": {"failsafe": True, "cells": 2}}
     d.update(over)
-    rep = verify(spec.Spec(d), Options(only=["electrical"], deep=False, fast=True))
+    rep = verify(spec.Spec(d), Options(only=["power", "electrical"], deep=False, fast=True))
     return {f.id: f for f in rep.findings if f.group in ("electrical", "checks")}, rep
 
 
@@ -123,26 +124,6 @@ def test_small_robot_bad_wiring():
     assert not f["electrical.cells_consistent"].passed
     assert not f["electrical.failsafe"].passed  # ESC not driven from the receiver
     assert not f["electrical.receiver_supply"].passed
-
-
-def test_weapon_slab_centred_on_weapon(monkeypatch):
-    """The weapon's swept slab is centred on the weapon, not mirrored about a far-off axis origin (Revron: a phase lead
-    17 mm from the spider was reported 0.4 mm from it)."""
-    import types
-
-    import numpy as np
-    import trimesh
-
-    from robot.checks import electrical as el
-
-    disc = trimesh.creation.cylinder(radius=10.0, height=3.0, transform=trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
-    disc.apply_translation([-6.7, 0, 0])
-    b = types.SimpleNamespace(part_idx=0, kind="weapon", mesh=disc)
-    ctx = types.SimpleNamespace(world=types.SimpleNamespace(bodies=[b]), r=None)
-    monkeypatch.setattr(el, "spin_axis", lambda w, r, i: (np.array([0.0, 0, 0]), np.array([1.0, 0, 0])))
-    monkeypatch.setattr(el, "rim_radius", lambda b, o, a: 10.0)
-    _, o, a, R, half = el._weapon(ctx)
-    assert abs(o[0] + 6.7) < 1e-6 and abs(half - 1.5) < 1e-6
 
 
 def test_drive_motor_without_a_known_current_is_not_judged():

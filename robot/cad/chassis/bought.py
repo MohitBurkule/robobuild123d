@@ -47,13 +47,18 @@ class Gearmotor:
     flat: float         # shaft axis to its D flat
     tab_gap: float      # free width between the solder tabs
     roll: int = 0
+    mounts: tuple = ()  # (y, z) of the tapped holes in the gearbox face, once rolled
 
     @classmethod
-    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN) -> Gearmotor:
-        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down."""
+    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN, upright=False) -> Gearmotor:
+        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down, `upright` until its narrow
+        side is, for a tub that is short but tall."""
         m = _measured(part_id)
-        if lying and m.height > m.width:
-            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll})
+        if m.width > m.height if upright else lying and m.height > m.width:
+            turn = roll // QUARTER_TURN
+            mounts = tuple((-turn * z, turn * y) for y, z in m.mounts)
+            free = 0.0 if upright and m.back < m.tail else m.tab_gap         # its tabs then lie one above the other
+            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts, "tab_gap": free})
         return m
 
     @property
@@ -90,7 +95,9 @@ def _measured(part_id: str) -> Gearmotor:
     tab = solid & Box3((back, 0.0, -FAR), (tail - SKIM, FAR, FAR)).solid() if back < tail - 2 * SKIM else None
     free = 2 * _box(tab).lo[1] if tab is not None and tab.solids() else width
     collar_r = max(collar.hi[2], collar.hi[1], shaft_r)
-    return Gearmotor(part_id, *(round(v, DIGITS) for v in (face, tail, back, env.full.hi[0], width, height, collar_r, shaft_r, shaft.hi[2], free)))
+    mounts = tuple((y, z) for _, y, z in entry.props.get("mount_holes_mm", ()))
+    return Gearmotor(part_id, *(round(v, DIGITS) for v in (face, tail, back, env.full.hi[0], width, height, collar_r, shaft_r, shaft.hi[2], free)),
+                     mounts=mounts)
 
 
 @dataclass(frozen=True)

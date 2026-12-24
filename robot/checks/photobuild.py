@@ -59,6 +59,12 @@ def is_own(spec, rj, name) -> bool:
     return not rj.get("build") or path is None or Path(path).name.replace(VARIANT, "") == declared(rj, name)[0]
 
 
+def is_variant(spec) -> bool:
+    """A trial of the robot with other masters: its sibling builds keep theirs, so the two are not held against each other."""
+    path = getattr(spec, "path", None)
+    return path is not None and VARIANT in Path(path).name
+
+
 def _load(spec, file):
     from .. import spec as spec_mod, world as world_mod
     base = Path(spec.base_dir)
@@ -94,7 +100,19 @@ def posed(r, world, rj, name):
             return world, "", f"`{pid}` at {v} is outside its joint's {j.min:g}..{j.max:g}"
     from .. import world as world_mod
     note = " Posed for this photo: " + ", ".join(f"`{p}` at {v:g}" for p, v in sorted(want.items())) + "."
-    return world_mod.World.build(r, {**world.joints, **want}), note, None
+    turned = world_mod.World.build(r, {**world.joints, **want})
+    _carry_screws(r.spec, world, turned)
+    return turned, note, None
+
+
+def _carry_screws(spec, before, after):
+    """A screw goes with the part under its head: `fasteners` are placed for the spec's own pose, only parts follow joints."""
+    for f in spec.fasteners:
+        host = next((p for p in [*(f.through or []), f.threads_into] if p and before.body(p) is not None), None)
+        i = after.index(f.id)
+        if host is not None and i is not None and not np.allclose(before.body(host).M, after.body(host).M):
+            b = after.bodies[i]
+            after.bodies[i] = b.placed(after.body(host).M @ np.linalg.inv(before.body(host).M) @ b.M)
 
 
 def _parts(world):
@@ -155,7 +173,8 @@ def other(ctx, rj, name) -> SimpleNamespace:
     if file not in memo:
         try:
             r2, w2 = _load(ctx.r.spec, file)
-            memo[file] = (r2, w2, *compare(ctx.r, ctx.world, r2, w2))
+            bad, diff = compare(ctx.r, ctx.world, r2, w2)
+            memo[file] = (r2, w2, [] if is_variant(ctx.r.spec) else bad, diff)
         except Exception as e:  # noqa: BLE001 - an unbuildable sibling is a finding, not a crash
             memo[file] = (None, None, [f"it does not build: {e}"], [])
     r2, w2, bad, diff = memo[file]

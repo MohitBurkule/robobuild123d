@@ -49,7 +49,7 @@
      "part": "shell"
     }
    },
-   "volume_mm3": 15809.7,
+   "volume_mm3": 15687.8,
    "at": [
     0,
     0,
@@ -116,6 +116,33 @@
    ]
   },
   {
+   "id": "label",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#f4f4f2",
+   "label": "white ON sticker on the cover, as in AWS73 and AWS74",
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tip.py",
+    "params": {
+     "part": "label"
+    }
+   },
+   "volume_mm3": 4.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "plate",
    "kind": "weapon",
    "material": "nylon",
@@ -130,7 +157,7 @@
      "part": "plate"
     }
    },
-   "volume_mm3": 3420.6,
+   "volume_mm3": 3358.9,
    "at": [
     0,
     0,
@@ -153,7 +180,7 @@
      10.9,
      6.6
     ],
-    "min": -12.4,
+    "min": -15.1,
     "max": 0,
     "default": 0
    },
@@ -179,7 +206,7 @@
      "part": "horn"
     }
    },
-   "volume_mm3": 305.1,
+   "volume_mm3": 336.1,
    "at": [
     0,
     0,
@@ -203,7 +230,7 @@
      8.1
     ],
     "min": 0,
-    "max": 39.65,
+    "max": 42.06,
     "default": 0
    },
    "rotates_with": "horn"
@@ -288,7 +315,7 @@
      "part": "hub_r"
     }
    },
-   "volume_mm3": 1097.2,
+   "volume_mm3": 1072.6,
    "at": [
     -13.97,
     43.0,
@@ -390,7 +417,7 @@
      "part": "hub_l"
     }
    },
-   "volume_mm3": 1097.2,
+   "volume_mm3": 1072.6,
    "at": [
     -13.97,
     -43.0,
@@ -750,13 +777,13 @@
    "designation": "M2x8",
    "at": [
     20.5,
-    -50.1,
-    23.08
+    -57.2,
+    18.38
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "strap"
@@ -787,13 +814,13 @@
    "designation": "M2x8",
    "at": [
     -20.5,
-    -50.1,
-    23.08
+    -57.2,
+    18.38
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "strap"
@@ -832,6 +859,11 @@
     [
      0,
      0.6,
+     5.6
+    ],
+    [
+     -24.3,
+     -5.6,
      5.6
     ]
    ]
@@ -906,7 +938,13 @@
    "a": "strap",
    "b": "shell",
    "method": "screw",
-   "reason": "strap ties the two rear corners together with two M2 screws into the corner bosses"
+   "reason": "strap ties the two rear towers together with two M2 screws driven forward from the back"
+  },
+  {
+   "a": "label",
+   "b": "shell",
+   "method": "tape",
+   "reason": "sticker on the flat cover over the right gearmotor, it carries no load"
   },
   {
    "a": "servo",
