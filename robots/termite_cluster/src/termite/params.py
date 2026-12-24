@@ -37,7 +37,7 @@ LID_X, LID_Y = BODY_X - WALL - LID_GAP, BODY_Y - WALL - LID_GAP         # half s
 
 WINDOW_R = 2.0                    # floor windows: corner radius
 WINDOW_RIB = 5.0                  # floor left between two windows
-MOTOR_WINDOW = (12.0, 7.0)        # floor opening under each motor, the case still rests on its rim
+MOTOR_WINDOW = (10.0, 6.5)        # floor opening under each motor, the case still rests on its rim
 
 # ------------------------------------------------------------------ drive
 MOTOR_X = LID_X - FIT - MOTOR_FACE          # gearbox face stays under the lid
@@ -92,7 +92,7 @@ def lip_in(front):
 
 # ------------------------------------------------------------------ lid screws
 LID_SCREW_Y, LID_SCREW_L = LID_Y - 4.7, 6.0
-LID_BOSS_L, LID_BOSS_H = 7.2, 7.0
+LID_BOSS_L, LID_BOSS_H = 6.8, 7.0
 
 # ------------------------------------------------------------------ electronics (photo: battery and switch left, receiver right)
 POST_T = 1.2
