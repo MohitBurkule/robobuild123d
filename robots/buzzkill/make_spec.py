@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import buzzkill as K  # noqa: E402
 
-BLACK, DARK, SILVER, STEEL, CLEAR = "#17191b", "#26292c", "#b9bcc0", "#a9adb2", "#bfe3cf"
+BLACK, DARK, SILVER, STEEL, CLEAR = "#34383c", "#26292c", "#b9bcc0", "#a9adb2", "#bfe3cf"
 SOURCE = {"robot": "Buzz Kill v2", "source": "AWS 77 event photo in reference/, shell sizes solved from six photos (reference/MEASURED.md)"}
 
 

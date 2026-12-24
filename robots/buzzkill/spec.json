@@ -18,7 +18,7 @@
    "kind": "structure",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17191b",
+   "color": "#34383c",
    "at": [
     0,
     0,
@@ -46,7 +46,7 @@
    "kind": "structure",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17191b",
+   "color": "#34383c",
    "at": [
     0,
     0,
@@ -326,7 +326,7 @@
    "kind": "fork",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17191b",
+   "color": "#34383c",
    "at": [
     0,
     0,
@@ -416,7 +416,7 @@
    "kind": "fork",
    "material": "nylon",
    "process": "fdm",
-   "color": "#17191b",
+   "color": "#34383c",
    "at": [
     0,
     0,
