@@ -1,6 +1,6 @@
 {
- "spec": "/tmp/w/dv/robots/delta_v/spec_aws76.json",
- "rendered_at": 1798080405.4853702,
+ "spec": "/home/user/wt/delta_v/robots/delta_v/spec_aws76.json",
+ "rendered_at": 1798112620.9762852,
  "bodies": [
   "tub",
   "lid",
