@@ -95,7 +95,7 @@ def _parts():
     ]
     for side, s in SIDES.items():
         out += [
-            _bought(f"motor_{side}", "motor", "bbb_n10_1000rpm", (s * P.MOTOR_X, 0, P.AXLE_Z), [90, 0, 0 if s > 0 else 180], exposed=True,
+            _bought(f"motor_{side}", "motor", P.MOTOR, (s * P.MOTOR_X, 0, P.AXLE_Z), [P.MOT.roll, 0, 0 if s > 0 else 180], exposed=True,
                     exposed_reason="Only the output shaft leaves the tub, through its slot and straight into the wheel hub, as on the real robot"),
             _printed(f"tyre_{side}", "wheel", "tyre", "tpu", TYRE, "+x", at=[round(P.WHEEL_X - P.MOTOR_X, 3), 0, 0], parent=f"motor_{side}"),
             _printed(f"hub_{side}", "other", "hub", "pla", GREEN, "+x", parent=f"tyre_{side}"),
@@ -103,8 +103,8 @@ def _parts():
             _insert(f"toe_{side}", *_toe_at(side), TOE["grip"]),
         ]
     return out + [
-        _bought("battery", "battery", "lipo_2s_180", (0, tb.BAT_Y, P.FLOOR_Z + tb.BAT[2] / 2), retained="velcro"),
-        _bought("esc", "esc", "bbb_malenki_nano", (0, tb.ESC_Y, P.FLOOR_Z + tb.ESC[2] / 2), retained="tape"),
+        _bought("battery", "battery", P.BATTERY, (0, *P.BATTERY_BOX.center[1:]), retained="velcro"),
+        _bought("esc", "esc", P.ESC, (0, *P.ESC_BOX.center[1:]), retained="tape"),
         _bought("switch", "switch", "switch_slide_12x4", (P.SWITCH_X, P.SWITCH_Y, ld.SWITCH_TOP - P.SWITCH[2] / 2), retained="adhesive",
                 tool_free=True, marked=True, off_dir=[1, 0, 0], label="ON / OFF"),
     ]

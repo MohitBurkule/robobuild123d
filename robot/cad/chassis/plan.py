@@ -43,9 +43,11 @@ def _meet(one, two):
 
 @dataclass(frozen=True)
 class Plan:
-    """`half`: the corners (x, y, radius) of the right half from the rear to the front; the left half is its mirror image."""
+    """`half`: the corners (x, y, radius) of the right half from the rear to the front; the left half is its mirror image.
+    `bow`: the rear edge is an arc that comes out this much further in the middle."""
 
     half: tuple
+    bow: float = 0.0
 
     @classmethod
     def rect(cls, half_width, y0, y1, r=0.0) -> Plan:
@@ -62,11 +64,33 @@ class Plan:
         """All corners (x, y, radius), counter-clockwise, of the outline moved in by `inset`."""
         ring = [*self.half, *((-x, y, r) for x, y, r in reversed(self.half))]
         moved = inset_ring([c[:2] for c in ring], inset)
+        if self.bow and inset:
+            x, y = self._on_bow(moved[1][0], moved[0][0], inset)
+            moved[0], moved[-1] = ((x, y), moved[0][1]), ((-x, y), moved[-1][1])
         return [(*p, max(r - inset, MIN_R) if r and convex else r) for (p, convex), (_, _, r) in zip(moved, ring)]
+
+    @property
+    def _arc(self) -> tuple[float, float]:
+        """(y of the middle, radius) of the bowed rear edge."""
+        x, y, _ = self.half[0]
+        r = (x * x + self.bow * self.bow) / (2 * self.bow)
+        return y - self.bow + r, r
+
+    def _on_bow(self, front, rear, inset):
+        """Where the side from `front` to `rear` meets the rear arc moved in by `inset`."""
+        (px, py), (qx, qy), (mid, r) = front, rear, self._arc
+        n = ((qx - px) ** 2 + (qy - py) ** 2) ** 0.5
+        ux, uy = (qx - px) / n, (qy - py) / n
+        along = px * ux + (py - mid) * uy
+        t = (along * along - px * px - (py - mid) ** 2 + (r - inset) ** 2) ** 0.5 - along
+        return px + t * ux, py + t * uy
 
     def sketch(self, inset=0.0):
         corners = self.corners(inset)
         s = bd.Sketch() + bd.make_face(bd.Polyline(*(c[:2] for c in corners), close=True))
+        if self.bow:
+            right, left = corners[0][:2], corners[-1][:2]
+            s = s + bd.make_face([bd.ThreePointArc(right, (0, self.half[0][1] - self.bow + inset), left), bd.Line(left, right)])
         for r, group in groupby(sorted((c for c in corners if c[2]), key=lambda c: c[2]), key=lambda c: c[2]):
             spots = [bd.Vector(x, y) for x, y, _ in group]
             s = bd.fillet([v for v in s.vertices() if any((bd.Vector(v) - p).length < NEAR for p in spots)], r)
@@ -81,6 +105,9 @@ class Plan:
             if lo <= here[1 - axis] <= hi and hi > lo:
                 t = (here[1 - axis] - p[1 - axis]) / (q[1 - axis] - p[1 - axis])
                 d = sign * (p[axis] + t * (q[axis] - p[axis]) - here[axis])
+                if self.bow and axis and sign < 0 and (p, q) == (ring[-1], ring[0]):
+                    mid, r = self._arc
+                    d = y - mid + (r * r - x * x) ** 0.5
                 hits += [d] if d >= -SAME else []
         if not hits:
             raise ValueError(f"({x:g}, {y:g}) is outside the plan")
