@@ -12,7 +12,8 @@ is one setting, `params.RULES_SIZE`; the default `aws2025` fits a 122 mm square 
 
 - Design, masses, energy, risks: [BRIEF.md](BRIEF.md)
 - Masters and relations: `src/ripsaw/params.py`
-- Parts: `tub.py`, `disc.py`, `weapon_mount.py`, `forks.py`, `drive.py`, `panels.py`; `assembly.py` (`build(part)`)
+- Tub and panels: `tub.py` on the shared generator (`robot.cad.chassis`; `CHASSIS`)
+- Parts: `disc.py`, `weapon_mount.py`, `forks.py`, `drive.py`, `panels.py`; `assembly.py` (`build(part)`)
 - Entry: `src/build_ripsaw.py` (referenced by `spec.json`)
 - Reused: revron `plate.py`, `hw.py`, `weapon_motor.py`, `fork.py` (via `src/ripsaw/_reuse.py`);
   `robot.cad.fastener_catalog`, `robot.catalog`, `robot.profile`.

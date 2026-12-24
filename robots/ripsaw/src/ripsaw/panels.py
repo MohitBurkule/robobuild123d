@@ -7,7 +7,7 @@ import build123d as bd
 
 from . import params as P
 from . import tub as T
-from ._reuse import plate
+from .drive import wells
 
 PANEL_HOLE_R = 1.3   # M2 clearance in the 1 mm sheet, wide enough for the countersink mouth
 CSK_MOUTH_R = 2.0    # chamfer mouth under the base-panel screw heads (head rim dk 3.8 bears on the chamfer ring)
@@ -19,11 +19,8 @@ def _screw_axes():
     return [(sx * (P.TUB_W / 2 - P.WALL - P.PANEL_BOSS_T / 2), sy) for sx in (1, -1) for sy in P.PANEL_SCREW_Y]
 
 
-def _sheet(t, z0):
-    s = bd.extrude(bd.Plane.XY.offset(z0) * T._outline(), t)
-    for x, y in _screw_axes():
-        s = s - bd.Pos(x, y, z0 + t / 2) * bd.Cylinder(PANEL_HOLE_R, 2 * t)
-    return s
+def _screw_holes(lid):
+    return [bd.Pos(x, y, lid.root) * bd.Cylinder(PANEL_HOLE_R, 2 * (lid.top - lid.bottom)) for x, y in _screw_axes()]
 
 
 def motor_pedestals():
@@ -43,9 +40,7 @@ def motor_pedestals():
 
 
 def base_panel():
-    s = _sheet(P.PANEL_T_BASE, P.TUB_FLOOR_Z - P.PANEL_T_BASE)
-    for w in drive_wells():
-        s = s - w
+    s = T.BASE.plate() - _screw_holes(T.BASE) - wells()
     for x, y in _screw_axes():   # csk seat: a short chamfer the head rim bears on + a clearance hole past the head
         z0 = P.TUB_FLOOR_Z - P.PANEL_T_BASE
         s = s - bd.Pos(x, y, z0 + CSK_T / 2) * bd.Cone(CSK_MOUTH_R, CSK_HOLE_R, CSK_T)
@@ -56,24 +51,12 @@ def base_panel():
     return s
 
 
-def drive_wells():
-    """Clearance for the tyres through the base panel (the wheels stand through it to the floor)."""
-    import build123d as bd
-    out = []
-    for side in (1, -1):
-        out.append(bd.Pos(side * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_Z)
-                   * bd.Box(P.WHEEL_W + 2 * P.WHEEL_GAP, P.WHEEL_OD + 2 * P.WHEEL_GAP, P.WHEEL_OD + 2 * P.WHEEL_GAP))
-    return out
-
-
 def top_panel():
-    s = _sheet(P.PANEL_T_TOP, P.TUB_TOP_Z)
-    sw = P.SW_AT
-    s = s - bd.Pos(sw[0], sw[1], P.TUB_TOP_Z + P.PANEL_T_TOP / 2) * bd.Cylinder(P.SW_W / 3, 3 * P.PANEL_T_TOP)
-    sweep = bd.Pos(0, P.TUB_Y1 - P.SWEEP_SLOT_Y / 2, P.TUB_TOP_Z + P.PANEL_T_TOP / 2) \
-        * bd.Box(2 * P.DISC_SLOT_HALF, P.SWEEP_SLOT_Y, 2 * P.PANEL_T_TOP)
-    s = s - sweep
-    s = s - bd.Pos(P.NOTCH_X, P.TUB_Y1 - P.PAD_T / 2, P.TUB_TOP_Z + P.PANEL_T_TOP / 2) \
+    lid = T.CHASSIS.lid_plate
+    keyway = bd.Pos(P.SW_AT[0], P.SW_AT[1], lid.root) * bd.Cylinder(P.SW_W / 3, 3 * P.PANEL_T_TOP)
+    sweep = bd.Pos(0, P.TUB_Y1 - P.SWEEP_SLOT_Y / 2, lid.root) * bd.Box(2 * P.DISC_SLOT_HALF, P.SWEEP_SLOT_Y, 2 * P.PANEL_T_TOP)
+    leads = bd.Pos(P.NOTCH_X, P.TUB_Y1 - P.PAD_T / 2, lid.root) \
         * bd.Box(P.NOTCH_W, P.PAD_T + P.NOTCH_EXIT, 2 * P.PANEL_T_TOP + P.NOTCH_EXIT)   # phase-lead cable notch, matches the tub wall notch
+    s = T.CHASSIS.lid(cuts=[*_screw_holes(lid), keyway, sweep, leads])
     s.label = "panel_top"
     return s

@@ -1,29 +1,74 @@
-"""Ripsaw tub: printed nylon unibody (wall ring + rear shelf + motor cradles + front-wall pads + ESC ledge +
-battery strap posts), open top and bottom closed by panels. Print orientation: +Z.
+"""Ripsaw tub and panels on the shared generator (robot.cad.chassis): `CHASSIS` is the wall ring, open below, with the
+front-wall pads, the walls round both N10s, the battery strap posts and the panel screw blocks. The rear shelf, the ribs over
+the motors, the stop between them and the ESC ledge are the robot's own solids. Print orientation: +Z.
 
 The battery lies on the rear shelf between the wheel wells with the rx board on top (one strap over both through
 the printed posts); the weapon ESC sits on a printed ledge against the left wall; the weapon plates bolt to the
-front-wall pads (M2 from inside, tapped into the plate heels); the panels screw to the side-wall bosses."""
+front-wall pads (M2 from inside, tapped into the plate heels); the panels screw to the side-wall blocks."""
+import math
+
 import build123d as bd
+
+from robot.cad.bay import Box3
+from robot.cad.chassis import Bracket, Chassis, Cradle, Gearmotor, Lid, Pack, Plan, Rails, Shell, Stop
+from robot.shapes import pair
 
 from . import params as P
 from . import drive, weapon_mount
 
-
-def _outline(grow=0.0):
-    f = bd.Rectangle(P.TUB_W + 2 * grow, P.TUB_BODY_L + 2 * grow)
-    return plate_round_corners(f.faces()[0], r_out=P.CORNER_R + grow)
+PLAN = Plan.rect(P.TUB_W / 2, P.TUB_Y0, P.TUB_Y1, P.CORNER_R)
+MOTOR = Gearmotor.of(P.DRIVE_MOTOR)
 
 
-def plate_round_corners(face, r_out):
-    from ._reuse import plate as _plate
-    return _plate.round_corners(face, r_out=r_out)
+def _lying(cid, at, yaw=0):
+    """Box of a catalogue part whose middle is at `at`."""
+    pack = Pack.of(cid, yaw)
+    return pack.at(at[0], at[1], at[2] - pack.size[2] / 2)
 
 
-def shell():
-    outer = bd.extrude(bd.Plane.XY.offset(P.TUB_FLOOR_Z) * _outline(), P.TUB_H)
-    inner = bd.extrude(bd.Plane.XY.offset(P.TUB_FLOOR_Z - 1) * _outline(-P.WALL), P.TUB_H + 2)
-    return outer - inner
+def _motor_rails(side):
+    """Walls round one N10: the long ones run on to the wheel well, the one ahead of the gearbox is the axial stop. The
+    motor goes in from below; its tail is held by the stop between the two cans."""
+    x, half_w, half_h = drive.motor_at(1).position.X, MOTOR.width / 2, MOTOR.height / 2
+    room = Box3((x + MOTOR.back, P.WHEEL_Y - half_w, P.WHEEL_Z - half_h), (x + MOTOR.face, P.WHEEL_Y + half_w, P.WHEEL_Z + half_h))
+    long_walls = (P.WELL_X_IN - room.center[0]) / (room.size[0] / 2 + P.MOTOR_STOP_GAP)
+    if side < 0:
+        room = Box3((-room.hi[0], *room.lo[1:]), (-room.lo[0], *room.hi[1:]))
+    return Rails("motor right" if side > 0 else "motor left", room, P.CRADLE_WALL_T, P.CRADLE_TOP_Z - P.TUB_FLOOR_Z, P.MOTOR_STOP_GAP,
+                 share=(1.0, long_walls), skip=("-x" if side > 0 else "+x",), lifts=False)
+
+
+def _battery_posts():
+    """Four posts the battery strap loops through, at the pack's long edges."""
+    pack = _lying(P.BATTERY, P.BAT_AT)
+    stops = [Stop(end, P.STRAP_POST_W / 2, P.STRAP_POST_T, P.STRAP_POST_H, play, sx * P.STRAP_POST_X, axis=1)
+             for end, play in ((-1, P.STRAP_POST_GAP), (1, P.CRADLE_Y0 - P.STRAP_POST_T - pack.hi[1])) for sx in (1, -1)]
+    return Cradle("battery", pack, (), stops=tuple(stops))
+
+
+def _pads():
+    """Front-wall pads where the weapon plates bolt on, as (x0, x1, y0, y1): the M2 screws come from inside, through the pad,
+    into tapped holes in the plate heels."""
+    return tuple((x0 - P.PAD_SIDE, x1 + P.PAD_SIDE, P.TUB_Y1 - P.PAD_T, P.TUB_Y1) for x0, x1 in (P.RAIL_L_X, P.RAIL_R_X))
+
+
+def _screw_blocks(bottom):
+    """Right-hand blocks on the side wall for the panel screws' heat-set inserts: a band round each insert, not the full height."""
+    x, half = P.TUB_W / 2 - P.WALL, P.INSERT_D / 2 + P.WALL
+    return tuple(Bracket((x - P.PANEL_BOSS_T, x, y - half, y + half), bottom) for y in P.PANEL_SCREW_Y)
+
+
+BAND = P.INSERT_L + P.BOSS_BAND
+CHASSIS = Chassis(
+    # no floor: the printed base panel closes the ring from below, and the motors go in there
+    Shell(PLAN, P.WALL, P.TUB_FLOOR_Z, P.TUB_FLOOR_Z, P.TUB_TOP_Z, keep=_pads(), corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, P.TUB_TOP_Z, P.TUB_TOP_Z + P.PANEL_T_TOP),
+    bays=(_motor_rails(1), _motor_rails(-1), _battery_posts()),
+    loose=(("rx board", _lying(P.DRIVE_ESC, P.DESC_AT)), ("weapon ESC", _lying(P.WEAPON_ESC, P.WESC_AT, yaw=90)),
+           ("switch", _lying(P.SWITCH, P.SW_AT))),
+    brackets=_screw_blocks(P.TUB_TOP_Z - BAND),
+)
+BASE = Lid(PLAN, P.TUB_FLOOR_Z - P.PANEL_T_BASE, P.TUB_FLOOR_Z)
 
 
 def rear_shelf():
@@ -41,50 +86,17 @@ def rear_shelf():
     return out
 
 
-def motor_cradle():
-    """Walls, capture ribs and axial stops holding both N10s (insert from below with the base panel off,
-    resting on the panel's pedestals)."""
-    x0, x1 = -(P.WHEEL_X - P.WHEEL_W / 2 - 1.0), P.WHEEL_X - P.WHEEL_W / 2 - 1.0
-    cy0, cy1 = P.CRADLE_Y0, P.CRADLE_Y1
-    out = []
-    for y0, y1 in ((cy0, cy0 + P.CRADLE_WALL_T), (cy1 - P.CRADLE_WALL_T, cy1)):
-        out.append(bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (P.TUB_FLOOR_Z + P.CRADLE_TOP_Z) / 2)
-                   * bd.Box(x1 - x0, y1 - y0, P.CRADLE_TOP_Z - P.TUB_FLOOR_Z))
-    for bx in (x0 + P.RIB_INSET, 0.0, x1 - P.RIB_INSET):   # capture ribs over the motors: 0.2 gap over the can top
-        out.append(bd.Pos(bx, (cy0 + cy1) / 2, P.MOTOR_BRIDGE_Z0 + P.RIB_H / 2)
-                   * bd.Box(P.RIB_W, cy1 - cy0, P.RIB_H))
-    gb_face = P.WHEEL_X - P.WHEEL_W / 2 - P.DM_L / 2 + P.GB_FACE_OFF   # gearbox front face x (catalogue frame)
-    stop_top = P.STOP_Z0 + P.STOP_H
-    for sx in (1, -1):
-        out.append(bd.Pos(sx * (gb_face + P.MOTOR_STOP_GAP + P.MOTOR_STOP_T / 2), (cy0 + cy1) / 2,
-                          (P.TUB_FLOOR_Z + P.SHELF_T + stop_top) / 2)
-                   * bd.Box(P.MOTOR_STOP_T, cy1 - cy0, stop_top - (P.TUB_FLOOR_Z + P.SHELF_T)))
-    out.append(bd.Pos(0.0, (cy0 + cy1) / 2, (P.TUB_FLOOR_Z + P.SHELF_T + stop_top) / 2)
-               * bd.Box(P.CENTRAL_STOP_T, cy1 - cy0, stop_top - (P.TUB_FLOOR_Z + P.SHELF_T)))   # between the can backs
-    return out
+def motor_holds():
+    """Ribs over the motors (0.2 gap over the can) and the axial stop between the two can backs."""
+    x_rib, half = P.WELL_X_IN - P.RIB_INSET, (P.CRADLE_Y1 - P.CRADLE_Y0) / 2
+    out = [bd.Pos(x, P.WHEEL_Y, P.MOTOR_BRIDGE_Z0 + P.RIB_H / 2) * bd.Box(P.RIB_W, 2 * half, P.RIB_H) for x in (-x_rib, 0.0, x_rib)]
+    z0, z1 = P.TUB_FLOOR_Z + P.SHELF_T, P.STOP_Z0 + P.STOP_H
+    return out + [bd.Pos(0, P.WHEEL_Y, (z0 + z1) / 2) * bd.Box(P.CENTRAL_STOP_T, 2 * half, z1 - z0)]
 
 
-def front_pads():
-    """Pads thickening the front wall band where the weapon plates bolt on: the M2 screws come from inside,
-    through the pad clearance hole, into tapped holes in the plate heels."""
-    out = []
-    for cx in ((P.RAIL_L_X[0] + P.RAIL_L_X[1]) / 2, (P.RAIL_R_X[0] + P.RAIL_R_X[1]) / 2):
-        out.append(bd.Pos(cx, P.TUB_Y1 - P.PAD_T / 2, (P.TUB_FLOOR_Z + P.TUB_TOP_Z) / 2)
-                   * bd.Box(P.RAIL_L_X[1] - P.RAIL_L_X[0] + 2 * P.WALL + 2.0, P.PAD_T, P.TUB_TOP_Z - P.TUB_FLOOR_Z))
-    return out
-
-
-def side_bosses():
-    """Bosses thickening the side walls where the panels screw on (heat-set inserts along Z): a band round each
-    insert seat, not the full wall height (mass)."""
-    out = []
-    for sx in (1, -1):
-        for sy in P.PANEL_SCREW_Y:
-            for z0, z1 in ((P.TUB_FLOOR_Z, P.TUB_FLOOR_Z + P.INSERT_L + P.BOSS_BAND),
-                           (P.TUB_TOP_Z - P.INSERT_L - P.BOSS_BAND, P.TUB_TOP_Z)):
-                out.append(bd.Pos(sx * (P.TUB_W / 2 - P.WALL - P.PANEL_BOSS_T / 2), sy, (z0 + z1) / 2)
-                           * bd.Box(P.PANEL_BOSS_T, 2 * (P.INSERT_D / 2 + P.WALL), z1 - z0))
-    return out
+def base_screw_blocks():
+    """The same blocks at the lower edge, for the base panel's screws."""
+    return [s for b in _screw_blocks(P.TUB_FLOOR_Z) for s in pair(b.solid(P.TUB_FLOOR_Z + BAND))]
 
 
 def esc_ledge():
@@ -94,20 +106,9 @@ def esc_ledge():
             * bd.Box(P.ESC_LEDGE_X1 - P.ESC_LEDGE_X0, P.ESC_LEDGE_Y1 - P.ESC_LEDGE_Y0, P.ESC_LEDGE_Z)]
 
 
-def strap_posts():
-    """Four posts the battery strap loops through, at the pack's y edges (the strap runs over the pack + rx board)."""
-    out = []
-    for py in (P.STRAP_POST_Y0, P.STRAP_POST_Y1):
-        for sx in (1, -1):
-            out.append(bd.Pos(sx * P.STRAP_POST_X, py, P.TUB_FLOOR_Z + P.SHELF_T + P.STRAP_POST_H / 2)
-                       * bd.Box(P.STRAP_POST_W, P.STRAP_POST_T, P.STRAP_POST_H))
-    return out
-
-
 def cuts():
     """Disc slot, wheel wells, pedestal slots, plate-screw clearance, cable notch, panel insert bores."""
     out = []
-    import math
     sweep_r = P.DISC_R + 1.0                       # weapon sweep + rub clearance at the wall band
     z_half = math.sqrt(sweep_r ** 2 - (P.Y_AX - P.TUB_Y1) ** 2)
     out.append(bd.Pos(0, P.TUB_Y1 - P.WALL / 2, P.Z_AX) *
@@ -138,11 +139,7 @@ def cuts():
 
 
 def tub():
-    s = shell()
-    for c in (rear_shelf() + motor_cradle() + front_pads() + side_bosses() + esc_ledge() + strap_posts()):
-        s = s + c
-    for c in cuts():
-        s = s - c
+    s = CHASSIS.tub(rear_shelf() + motor_holds() + base_screw_blocks() + esc_ledge(), cuts())
     s.label = "tub"
     bd.RigidJoint("origin", s, bd.Location())
     bd.RigidJoint("motor", s, weapon_mount.motor_frame())

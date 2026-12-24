@@ -171,15 +171,15 @@ PANEL_BOSS_T = 5.0        # side-wall boss thickness behind the inner face (inse
 BOSS_BAND = 1.5           # boss band overshoot past each insert (the bosses cover the insert seats, not the full wall)
 SHELF_T = 2.4             # rear shelf: battery seat + motor-cradle root (> MIN_WALL)
 SHELF_Y1 = -2.0           # shelf front edge (y): runs under the front cradle wall
-CRADLE_WALL_T = 1.0       # motor cradle side wall thickness (> MIN_WALL)
+CRADLE_WALL_T = 1.0       # motor cradle walls and the axial stop at the gearbox face (> MIN_WALL)
 CRADLE_Y0 = WHEEL_Y - DM_W / 2 - 1.2   # cradle walls 0.2 off the N10 box (support.loose limit 0.2); inner faces
 CRADLE_Y1 = WHEEL_Y + DM_W / 2 + 1.2   # flush with the pedestal slot edges, so the walls root in uncut shelf
 CRADLE_TOP_Z = 23.0       # top of the cradle walls
 MOTOR_BRIDGE_Z0 = 15.2    # capture-rib underside: 0.2 gap over the N10 can top at 15 (support.loose limit)
-MOTOR_STOP_T = 1.0        # axial stop wall thickness at the gearbox face (> MIN_WALL)
 MOTOR_STOP_GAP = 0.2      # gap between the drawn gearbox face and the stop (support.loose limit 0.2)
 STOP_Z0, STOP_H = 10.0, 10.0   # axial stop band: over the gearbox body
 CENTRAL_STOP_T = 4.7      # stop between the two can backs: 0.2 play each side (faces flush with the pedestal slot edges)
+PAD_SIDE = WALL + 1.0      # front-wall pad past the weapon plate, each side
 PAD_T = 5.0               # front-wall pad: spans the wall band (TUB_Y1-PAD_T..TUB_Y1), screws enter its inner face
 PLATE_SCREW_Z = (8.0, 14.0, 20.0)        # plate mounting screw heights (through the heel into the wall pads); top hole clears the cable notch
 DISC_SLOT_HALF = DISC_T / 2 + 1.25       # weapon rub gap each side of the disc in the slot (kin.rub_gap 1.0)
@@ -198,6 +198,7 @@ GB_FACE_OFF = DM_SHAFT["at"][0]       # gearbox front face in the gearmotor's ow
 STOP_SHAFT_CLR = 0.8                  # shaft clearance hole radius through the axial stops
 RIB_W, RIB_H, RIB_INSET = 4.0, 1.8, 8.0   # motor capture ribs: width, height, inset from the cradle ends
 STRAP_POST_X, STRAP_POST_W, STRAP_POST_T, STRAP_POST_H = 26.0, 3.0, 1.5, 3.0   # battery strap posts
+STRAP_POST_GAP = 0.3      # rear posts to the pack; the front ones stand against the cradle wall
 CAN_X0_OFF, CAN_X1_OFF = 12.75, 2.25   # N10 can span in the gearmotor's own frame (catalogue)
 PED_PAD_W = 4.0                        # pedestal pad width (y), clear of the cradle walls
 CAN_PAD_TRIM = 5.0                    # can pad shorter than the can span (rib clearance)
@@ -240,8 +241,6 @@ assert BAT_AT[0] + BAT_L / 2 < (WHEEL_X - WHEEL_W / 2) - 0.5, "battery must clea
 assert BAT_AT[1] - BAT_W / 2 > TUB_Y0 + WALL + 0.3, "battery must clear the rear wall"
 assert BAT_AT[1] + BAT_W / 2 < CRADLE_Y0 - CRADLE_WALL_T - 0.3, "battery must clear the cradle wall"
 assert BAT_AT[1] + DESC_W / 2 < CRADLE_Y0 - 0.5, "rx board must clear the cradle wall"
-STRAP_POST_Y0 = BAT_AT[1] - BAT_W / 2 - 0.3 - STRAP_POST_T / 2   # post face 0.3 off the pack rear edge (merges into the wall)
-STRAP_POST_Y1 = CRADLE_Y0 - STRAP_POST_T / 2   # front post face flush with the cradle wall's rear face (one print)
 
 # electronics bays (world): rx board on the battery, weapon ESC on a printed ledge, switch under the top-panel keyway
 DESC_AT = (BAT_AT[0] - BAT_L / 2 + DESC_L / 2, BAT_AT[1], BAT_AT[2] + BAT_H / 2 + DESC_H / 2)
