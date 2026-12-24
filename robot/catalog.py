@@ -425,6 +425,9 @@ def builtin() -> list[CatalogEntry]:
                      {"signal": [-11.5, 0, 0]}, None,
                      {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": [[13.75, 0, 5.65], [-13.75, 0, 5.65]],
                       "mount_thread": "M2", "mount_source": "TowerPro SG90 datasheet (E 32, F 19.5); pitch 27.5 derived"}, "#4a4e57"),
+        CatalogEntry("servo_cs07_no_ears", "servo", "KingMax CS07 micro servo with both mounting ears cut off, held in a box", 8.7, "estimate",
+                     box(23, 12, 22.7), {"signal": [-11.5, 0, 0]}, None,
+                     {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": []}, "#4a4e57"),
         # Savox SB-2272MG data sheet: 40.3 x 20.2 x 38.7 over the spline, 66 g, 7 kgcm and 0.032 s/60 deg at 7.4 V, stall 7.4 A.
         # Mounting ears cut off (2 x 7 x 20 x 2.5 aluminium, 1.9 g) and the 250 mm lead with plug cut to 50 mm (about 3 g): 61 g.
         CatalogEntry("servo_sb2272mg", "servo", "Savox SB-2272MG brushless HV servo, ears and lead cut short", 61.0, "estimate",
@@ -518,7 +521,33 @@ def builtin() -> list[CatalogEntry]:
         CatalogEntry("nut_m2", "nut", "M2 hex nut", 0.1, "datasheet",
                      hex_nut(4.0, 1.6, 2.0), {}, None, {"thread_d_mm": 2.0}, "#aaaaaa"),
     ]
+    v += pneumatics()
     return v
+
+
+def pneumatics() -> list[CatalogEntry]:
+    """Low pressure air parts of a pneumatic flipper. Axis along +x; masses and sizes are estimates unless noted."""
+    ram_pin = at(rot(cyl(1.15, 4.0), [90.0, 0.0, 0.0]), -12.0, 0, 0)
+    return [
+        CatalogEntry("air_tank_26x55", "gas_tank", "Aluminium buffer tank 26 OD x 55.5, 0.5 mm wall, 27 ml, filled to 5 bar",
+                     9.0, "estimate", cyl_x(13.0, 55.5), {"out": [10.0, 13.0, 0], "fill": [23.5, 12.9, 1.5]}, None,
+                     {"gas": "air", "volume_ml": 27.0, "pressure_bar": 5.0}, "#c0c4c8"),
+        CatalogEntry("air_fill_valve_m7", "fill_valve", "Aluminium fill valve, 7 mm threaded body, 11 AF hex head, one-way seal",
+                     2.5, "estimate", union([cyl_x(3.5, 11.0), at(rot({"type": "prism", "points": [
+                         [round(6.35 * math.cos(math.radians(60 * k + 30)), 3), round(6.35 * math.sin(math.radians(60 * k + 30)), 3)]
+                         for k in range(6)], "height": 3.0}, [0.0, 90.0, 0.0]), 6.0, 0, 0)]),
+                     {"out": [-5.5, 0, 0]}, None, {"max_bar": 10.0}, "#1aa0c8"),
+        CatalogEntry("valve_3way_7mm", "valve", "7 mm 3-port direct solenoid valve (SMC S070 class, 0.5 W type: 5 bar max)",
+                     5.0, "estimate", box(25.0, 11.0, 7.0), {"coil": [-12.5, 3.0, 0], "in": [-8.0, -5.5, 0], "out": [-4.5, -2.5, 3.5]}, None,
+                     {"power_w": 0.5, "max_bar": 5.0}, "#d8dade",
+                     "https://my.misumi-ec.com/vona2/detail/221300030124/"),
+        CatalogEntry("ram_8bore_8stroke", "ram", "Single-acting spring-return mini cylinder, 8 mm bore, 8 mm stroke, rear clevis",
+                     9.0, "estimate",
+                     {"type": "subtract", "base": union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(5.0, 3.0, 6.0), -11.5, 0, 0)]),
+                      "cut": [ram_pin]},
+                     {"port": [-6.0, -5.5, 0], "rod": [15.0, 0, 0]}, None,
+                     {"bore_mm": 8.0, "stroke_mm": 8.0, "max_bar": 10.0}, "#1565c0"),
+    ]
 
 
 CATEGORY_KIND = {
