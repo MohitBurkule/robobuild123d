@@ -178,7 +178,7 @@ def columns():
     side, ahead = P.ESC_X + P.ESC_W / 2 + P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET
     right = [(xi - P.POST_R, P.BULK_X1, yi - P.POST_R, P.RIB_Y), (side, P.WALL_OUT, P.SCREW_F[1] - P.POST_R, ahead + P.SKIN),
              (side, P.WALL_OUT, P.STEP_R, P.SCREW_R[1] + P.POST_R)]
-    ledges = [(x0, side + P.EPS, y, y + t) for x0, y, t in ((side - P.WALL, ahead, P.SKIN), (P.BULK_X0, P.BAY_Y0, P.LEDGE_T))]
+    ledges = [(x0, side + P.EPS, y, y + P.SKIN) for x0, y in ((side - P.WALL, ahead), (P.LEDGE_X, P.BAY_Y0))]
     return (*right, *((-x1, -x0, y0, y1) for x0, x1, y0, y1 in right), *ledges)
 
 
