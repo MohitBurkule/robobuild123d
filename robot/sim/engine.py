@@ -17,7 +17,8 @@ from .scene import Placement, Scene
 
 WHEEL_KV = 0.01  # N m per rad/s: servo stiffness of the wheel velocity actuator
 WEAPON_KV = 0.005
-ARMATURE = 2e-5  # kg m^2 reflected rotor + gearbox inertia on each driven hinge
+ARMATURE = 2e-5  # kg m^2 reflected rotor + gearbox inertia on each driven wheel/servo hinge
+ARMATURE_WEAPON = 1e-6  # direct-drive weapon rotor (no gearbox); matches wobble.py 2e-6 order of magnitude (SUSPECT: typical, not sourced)
 
 
 def _rz(yaw):
