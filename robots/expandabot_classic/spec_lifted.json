@@ -133,11 +133,11 @@
    },
    "at": [
     0.0,
-    24.4,
-    9.5
+    27.4,
+    8.7
    ],
    "rot": [
-    12.659973827194687,
+    13.061909715769007,
     0.0,
     0.0
    ],
@@ -145,7 +145,7 @@
    "retained": "pin",
    "weapon": {
     "kind": "lifter",
-    "motor": "servo_cs07"
+    "motor": "servo"
    },
    "joint": {
     "kind": "revolute",
@@ -156,13 +156,14 @@
     ],
     "pivot": [
      0.0,
-     24.4,
-     9.5
+     27.4,
+     8.7
     ],
     "min": 0.0,
-    "max": 24.0,
+    "max": 2.0,
     "default": 0.0
    },
+   "actuated_by": "servo",
    "label": "black 3D-printed forked front lifter wedge with central window"
   },
   {
@@ -182,7 +183,7 @@
    "parent": "wedge",
    "at": [
     0.0,
-    10.7424,
+    7.6934,
     0.0
    ],
    "rot": [
@@ -237,18 +238,63 @@
     }
    },
    "at": [
-    33.0,
-    9.8,
-    19.5
+    31.4,
+    16.8,
+    9.8
    ],
    "rot": [
-    20.0,
     0.0,
-    -40.0
+    8.1763,
+    0.0
+   ],
+   "rotates_with": "horn",
+   "retained": "press_fit",
+   "actuated_by": "servo",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "pivot": [
+     31.4,
+     16.8,
+     9.8
+    ],
+    "min": -12.678,
+    "max": 1.167,
+    "default": 0.0
+   },
+   "label": "white printed servo horn: its round tip presses the wedge's tail down, which lifts the fork"
+  },
+  {
+   "id": "wedge_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b8bec4",
+   "shape": {
+    "type": "model",
+    "file": "src/build_expandabot_classic.py",
+    "params": {
+     "part": "wedge_pin"
+    }
+   },
+   "at": [
+    0.0,
+    27.4,
+    8.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
    ],
    "rotates_with": "fixed",
    "retained": "press_fit",
-   "label": "white printed servo horn extending into open front-left bay"
+   "label": "2 mm steel hinge pin of the wedge"
   },
   {
    "id": "bracket_l",
@@ -577,12 +623,12 @@
    "exposed_reason": "Servo sits in the open front-left linkage bay for horn access and visual inspection, matching the classic Expandabot layout.",
    "color": "#1e5cb3",
    "at": [
-    23.0,
-    8.8,
+    25.9,
+    5.45,
     9.8
    ],
    "rot": [
-    90.0,
+    -90.0,
     0.0,
     0.0
    ],
@@ -700,8 +746,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    28.0,
-    -8.0,
+    30.0,
+    -9.5,
     20.0
    ],
    "rot": [
@@ -769,7 +815,7 @@
    "catalog": "heatset_m2",
    "at": [
     44.0,
-    1.0,
+    -1.5,
     12.0
    ],
    "rot": [
@@ -786,7 +832,7 @@
    "catalog": "heatset_m2",
    "at": [
     44.0,
-    12.0,
+    7.0,
     12.0
    ],
    "rot": [
@@ -856,7 +902,7 @@
    "catalog": "heatset_m2",
    "at": [
     -44.0,
-    1.0,
+    -1.5,
     12.0
    ],
    "rot": [
@@ -873,7 +919,7 @@
    "catalog": "heatset_m2",
    "at": [
     -44.0,
-    12.0,
+    7.0,
     12.0
    ],
    "rot": [
@@ -1029,8 +1075,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    28.0,
-    -8.0,
+    30.0,
+    -9.5,
     23.5
    ],
    "dir": [
@@ -1166,7 +1212,7 @@
    "material": "steel",
    "at": [
     48.0,
-    1.0,
+    -1.5,
     12.0
    ],
    "dir": [
@@ -1200,7 +1246,7 @@
    "material": "steel",
    "at": [
     48.0,
-    12.0,
+    7.0,
     12.0
    ],
    "dir": [
@@ -1336,7 +1382,7 @@
    "material": "steel",
    "at": [
     -48.0,
-    1.0,
+    -1.5,
     12.0
    ],
    "dir": [
@@ -1370,7 +1416,7 @@
    "material": "steel",
    "at": [
     -48.0,
-    12.0,
+    7.0,
     12.0
    ],
    "dir": [
@@ -1621,12 +1667,12 @@
     ],
     [
      6.0,
-     6.0,
+     3.0,
      10.0
     ],
     [
-     9.5,
-     8.8,
+     10.5,
+     5.45,
      9.8
     ]
    ]
@@ -1635,9 +1681,17 @@
  "connections": [
   {
    "a": "wedge",
-   "b": "tub",
+   "b": "wedge_pin",
    "method": "shaft",
-   "reason": "Printed PLA forked wedge pivots on a front bulkhead hinge pin while resting against the tub front seat."
+   "clearance_mm": 0.1,
+   "reason": "Two printed knuckles turn on the 2 mm steel pin with 0.1 mm radial clearance."
+  },
+  {
+   "a": "wedge_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.075,
+   "reason": "Steel pin pressed through three printed lugs on the front of the bulkhead, one each side of the wedge and one in the middle."
   },
   {
    "a": "insert_top_0",
@@ -1837,7 +1891,7 @@
    "b": "servo",
    "method": "shaft",
    "interference_mm": 0.05,
-   "reason": "Printed PLA servo horn keys onto the servo output spline to transmit actuation torque to the expanding wing linkage."
+   "reason": "Printed PLA servo horn keys onto the servo output spline ; its round tip pushes the wedge's tail down behind the hinge, and gravity brings the wedge back."
   },
   {
    "a": "battery",
@@ -1888,6 +1942,18 @@
    "b": "tub",
    "max_depth_mm": 0.15,
    "reason": "nose stud press-fit into front bulkhead"
+  },
+  {
+   "a": "wedge_pin",
+   "b": "tub",
+   "max_depth_mm": 0.15,
+   "reason": "hinge pin press-fit into the bulkhead lugs"
+  },
+  {
+   "a": "horn",
+   "b": "wedge",
+   "max_depth_mm": 1.3,
+   "reason": "the horn tip pushes the wedge's tail, so the two always move together; the sweep turns one with the other held still. tests/test_expandabot_classic.py turns both through the whole lift and measures the real gap"
   },
   {
    "a": "horn",
