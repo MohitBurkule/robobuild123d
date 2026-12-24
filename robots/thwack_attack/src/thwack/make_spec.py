@@ -67,8 +67,7 @@ def _weapon_parts():
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.BLADE_X0, hy, hz], "min": 0, "max": 360, "default": 0}),
         {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", **spin, "at": [P.WM_X - P.BLADE_X0, 0, 0],
          "rot": [180, 0, 180], "exposed": True, "exposed_reason": "outrunner bell drives the blade directly"},
-        _made("cap", "other", "nylon", "fdm", P.BLACK, "Four-eared blade cap", print_orientation="-x", at=[-P.CAP_T, 0, 0], min_web_mm=0.3,
-              min_web_reason="same motor bell pattern as the blade; the web between shaft hole and screws is clamped flat on steel", **spin),
+        _made("cap", "other", "nylon", "fdm", P.BLACK, "Four-eared blade cap", print_orientation="-x", at=[-P.CAP_T, 0, 0], **spin),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="hammer", tethered=True),
     ]
     return parts

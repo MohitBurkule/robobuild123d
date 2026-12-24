@@ -38,14 +38,15 @@ SIDES = (-1, 1)
 # --- Arm channel and gear tower ----------------------------------------------------------------------------------------
 PIVOT_Y, PIVOT_Z = 19.4, 23.0
 ARM_X0, ARM_X1 = -3.4, 2.4                           # printed arm
-CHEEK_L_X, CHEEK_R_X = (-8.0, -5.3), (5.1, 8.2)
+CHEEK_L_X, CHEEK_R_X = (-8.0, -5.3), (5.6, 8.2)
 CHANNEL_X = (CHEEK_L_X[0] + WALL, CHEEK_R_X[1] - WALL)
 CHEEK_Y0 = 9.1
 TOWER_ARC_Y, TOWER_ARC_Z, TOWER_ARC_R = 22.4, 26.7, 13.2
 TOWER_FOOT_Y, TOWER_FOOT_Z = Y_FRONT - 0.5, 19.5
 TOWER_ARC_N = 10
-CHEEK_R_Y1 = 25.4                                    # the pinion drops in ahead of the right cheek
-CREST_X, CREST_Z = (CHEEK_L_X[0], CHEEK_R_X[1]), 20.6
+CHEEK_R_Y1 = 25.4                                    # ahead of this the right cheek is a thin skin
+CHEEK_R_FRONT_TOP = 30.0                             # its strip ahead of the shaft slot ends here
+CREST_X, CREST_Z = (CHEEK_L_X[0], CHEEK_R_X[1] + WALL), 20.6
 PIT_Y1, CREST_Y1 = 38.6, 40.0                         # the pinion reaches into the front wall, which bulges round it
 
 # --- Gears --------------------------------------------------------------------------------------------------------------
@@ -66,7 +67,7 @@ STRIKE = 82.0                                        # further forward from ther
 ARM_PITCH = 360.0 / ARM_TEETH
 SECTOR = (CONTACT - 1.5 * ARM_PITCH, CONTACT + (math.ceil((STOW + STRIKE) / ARM_PITCH) + 1.5) * ARM_PITCH)      # in the photo pose
 HUB_R = 9.0
-HUB_BOSS = (4.2, (-5.1, 4.9))                         # radius and x of the boss that fills the slot between the cheeks
+HUB_BOSS = (4.2, (-5.1, 5.4))                         # radius and x of the boss that fills the slot between the cheeks
 PIN_D = 3.0
 
 # --- Drive -----------------------------------------------------------------------------------------------------------------
@@ -93,6 +94,7 @@ D_FLAT = 1.0
 SHAFT_END = MOTOR_X + N10_NOSE + N10_SHAFT + 0.2
 AXLE_D = 3.0
 AXLE_IN, AXLE_BOSS_R = 35.4, 3.2
+AXLE_BORE_IN = 33.6                                  # runs out into the tub, so the axle can be pushed out again
 AXLE_SEAT = 49.0                                     # underside of the axle head
 AXLE_HEAD_R, AXLE_HEAD_T = 2.6, 1.2
 HUB_SPACER = 1.0
@@ -119,7 +121,7 @@ LID_SCREWS_R = ((37.0, 34.9), (36.5, 0.6), (36.4, -18.4), (10.2, -32.4))
 RIB_T, RIB_X, RIB_DROP_GAP = 1.6, (19.0, 30.0), 0.05
 SCREW_WALL = 2.15                                    # print left round a lid screw, from its axis
 SCREW_BLOCKS_L = tuple(((-IN_X, x + SCREW_WALL), (y - SCREW_WALL, min(y + SCREW_WALL + SLACK, IN_FRONT))) for x, y in LID_SCREWS_L[1:3]) + (
-    ((-IN_X, LID_SCREWS_L[0][0] + SCREW_WALL), (FRONT_Y - AXLE_BOSS_R, IN_FRONT)), ((CHEEK_L_X[0], -12.4), (IN_REAR, -29.8)))
+    ((-IN_X, -33.8), (FRONT_Y - AXLE_BOSS_R, IN_FRONT)), ((CHEEK_L_X[0], -12.4), (IN_REAR, -29.8)))
 SCREW_BLOCKS_R = tuple(((x - SCREW_WALL, IN_X), (y - SCREW_WALL, min(y + SCREW_WALL + SLACK, IN_FRONT))) for x, y in LID_SCREWS_R[1:3]) + (
     ((LID_SCREWS_R[0][0] - SCREW_WALL, IN_X), (FRONT_Y - AXLE_BOSS_R, IN_FRONT)), ((CHEEK_R_X[1], 12.6), (IN_REAR, -29.8)))
 
@@ -194,6 +196,7 @@ BLADE_T = 2.0
 BLADE_X1 = WM_X - MOTOR_HALF - 0.03
 BLADE_X0 = BLADE_X1 - BLADE_T
 CAP_T = 1.9
+CAP_SLOT_R, BELL_PHASE = 1.25, 45.0
 STATOR_BC_R, BELL_BC_R = 4.5, 2.5
 MOTOR_SHAFT_R = 1.6
 EAR_R, EAR_BOSS_R, EAR_N, EAR_PHASE = 12.1, 2.6, 4, -5.0

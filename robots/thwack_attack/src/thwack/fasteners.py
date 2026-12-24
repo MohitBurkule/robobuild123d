@@ -49,7 +49,7 @@ def table():
     out += [Screw(f"f_stator_{i}", "M2x4", (P.HP_X[1], hy + a, hz + b), left, ("hammer",), "wm_stator", P.HP_T, "through") for i, (a, b) in enumerate(_ring(P.STATOR_BC_R, 4), 1)]
     face = P.BLADE_X0 - P.CAP_T
     out += [Screw(f"f_bell_{i}", "M2x6", (face, hy + a, hz + b), (1, 0, 0), ("cap", "blade"), "wm_bell", P.CAP_T + P.BLADE_T, "through")
-            for i, (a, b) in enumerate(_ring(P.BELL_BC_R, 2), 1)]
+            for i, (a, b) in enumerate(_ring(P.BELL_BC_R, 2, P.BELL_PHASE), 1)]
     return out
 
 

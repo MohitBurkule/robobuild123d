@@ -1,3 +1,8 @@
+> **Correction (2026-12-24).** The text below was written before the cameras were solved, and parts of it are wrong. The robot is a
+> hammer-saw: the "hammer head" is a 2 mm hooked blade with a four-eared cap, spun by a bare outrunner on the arm's end, and the
+> steel plate with the rear spike is a separate part on the arm's right side. The switch is in the LEFT lid. AWS76 and AWS77 are both
+> taken from the front left. Sizes come from `pose/cameras.json` and `src/thwack/params.py`, not from this text.
+
 # Thwack Attack: full rebuild description from reference photos
 
 Source photos (cut out by the AWS wiki; the green tint on metal edges is a cut-out halo):

@@ -51,7 +51,7 @@ def _arm_motor_pocket():
     over, tail, floor = P.Z_DECK + 1, P.AM_X + P.N10_TAIL, P.Z_FLOOR + P.AM_LIFT
     return [span((P.AM_FACE_X - P.FIT, tail + P.FIT), ARM_MOTOR_Y, (floor, over)),
             span((tail, tail + P.TERMINAL_L), [P.AM_Y + s * P.TERMINAL_HALF_W for s in P.SIDES], (floor, over)),
-            span((P.CHEEK_R_X[1] - 1, P.AM_FACE_X), [P.AM_Y + s * P.SHAFT_SLOT for s in P.SIDES], (P.AM_Z - P.SHAFT_SLOT, over))]
+            span((P.CHANNEL_X[1] - 1, P.AM_FACE_X), [P.AM_Y + s * P.SHAFT_SLOT for s in P.SIDES], (P.AM_Z - P.SHAFT_SLOT, over))]
 
 
 def _battery_blocks():
@@ -109,11 +109,11 @@ def build_tub():
         tub = tub - r
     # tower cheeks and the crest between them
     outline = _tower_outline()
-    tub = tub + slab_x(outline, *P.CHEEK_L_X) + (slab_x(outline, *P.CHEEK_R_X) & span(P.CHEEK_R_X, (0, P.CHEEK_R_Y1), (0, P.FAR)))
+    tub = tub + slab_x(outline, *P.CHEEK_L_X) + slab_x(outline, *P.CHEEK_R_X)
     tub = tub + span(P.CREST_X, (P.IN_FRONT, P.CREST_Y1), (P.Z_BELLY, P.CREST_Z))
     # arm channel, open at the back, and the gear pit
     over = (P.Z_FLOOR, P.FAR)
-    pit = span((P.CHEEK_L_X[1], P.CHEEK_R_X[0]), (P.CHEEK_Y0 - 1, P.PIT_Y1), over) + span((P.CHEEK_L_X[1], P.CHEEK_R_X[1]), (P.CHEEK_R_Y1, P.PIT_Y1), over)
+    pit = span((P.CHEEK_L_X[1], P.CHEEK_R_X[0]), (P.CHEEK_Y0 - 1, P.PIT_Y1), over) + span((P.CHEEK_L_X[1], P.CHANNEL_X[1]), (P.CHEEK_R_Y1, P.PIT_Y1), over)
     tunnel = span((P.CHEEK_L_X[0], P.CHEEK_R_X[1]), (P.WINDOW_Y[0] - P.WALL, P.WINDOW_Y[1] + P.WALL), (0, P.WINDOW_Z[1] + P.WALL))      # covers the wires
     tub = tub - rounded(solid(span(P.CHANNEL_X, (-P.FAR, P.CHEEK_Y0), over) + pit - tunnel), P.ROOT_R, skip_top=True)
     for s in P.SIDES:
@@ -135,10 +135,14 @@ def build_tub():
     block = solid(block - rounded(span(px, py, pz), P.ROOT_R))
     tub = tub + block + block.mirror(bd.Plane.YZ)
     tub = blend(tub, P.ROOT_R, lambda c: abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(abs(c.X) - x) for x in P.BLOCK_X) < P.RUN)
+    # the arm motor drops in with its pinion on: its shaft needs a slot right up through the right cheek
+    slot = P.AM_Y - P.SHAFT_SLOT, P.AM_Y + P.SHAFT_SLOT
+    cheek = (P.CHANNEL_X[1] - 1, P.CHEEK_R_X[1] + 1)
+    tub = tub - span(cheek, slot, (P.Z_DECK, P.FAR)) - span(cheek, (slot[0], P.FAR), (P.CHEEK_R_FRONT_TOP, P.FAR))
     # bores
     tub = tub - rod_x(P.PIN_D / 2, P.CHEEK_L_X[0] - 1, P.CHEEK_R_X[1] + 1, P.PIVOT_Y, P.PIVOT_Z)
     for s in P.SIDES:
-        tub = tub - rod_x(P.AXLE_D / 2, s * (P.AXLE_IN - 1), s * (P.HALF_W + 1), P.FRONT_Y, P.WHEEL_R)
+        tub = tub - rod_x(P.AXLE_D / 2, s * P.AXLE_BORE_IN, s * (P.HALF_W + 1), P.FRONT_Y, P.WHEEL_R)
     for (cx, cy, _), slots in ((P.RX_AT, P.RX_TIE_Y), (P.ESC_AT, P.ESC_TIE_Y)):
         for s in P.SIDES:
             tub = tub - span((cx - P.TIE_HALF, cx + P.TIE_HALF), [cy + s * v for v in slots], (0, P.Z_FLOOR + 1))

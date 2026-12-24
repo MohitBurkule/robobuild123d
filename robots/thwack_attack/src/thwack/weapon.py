@@ -93,7 +93,10 @@ def build_cap():
     c = blend(solid(c), P.ROOT_R, lambda e: P.CAP_R / 2 < math.hypot(e.Y, e.Z) < P.EAR_R)
     for q in ears():
         c = c + rod_x(P.PEG[0], 0, P.CAP_T + P.PEG[2], *q)
-    return _at_axis(solid(c - rod_x(P.MOTOR_SHAFT_R / 2 + P.FIT, -1, P.CAP_T + 1, 0, 0)))
+    # one slot for shaft end and both bell screws: separate holes would leave a 0.4 mm web of plastic
+    r, w = P.BELL_BC_R, P.CAP_SLOT_R
+    slot = span((-1, P.CAP_T + 1), (-r, r), (-w, w)) + rod_x(w, -1, P.CAP_T + 1, -r, 0) + rod_x(w, -1, P.CAP_T + 1, r, 0)
+    return _at_axis(solid(c - slot.rotate(bd.Axis.X, P.BELL_PHASE + P.STOW)))
 
 
 def build_lock():

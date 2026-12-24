@@ -375,8 +375,6 @@
     0
    ],
    "print_orientation": "-x",
-   "min_web_mm": 0.3,
-   "min_web_reason": "same motor bell pattern as the blade; the web between shaft hole and screws is clamped flat on steel",
    "parent": "blade",
    "rotates_with": "blade"
   },
