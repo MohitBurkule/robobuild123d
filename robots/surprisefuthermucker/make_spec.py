@@ -11,7 +11,7 @@ from sfm.screws import table, tool  # noqa: E402
 ORANGE, CLEAR, BLACK, STEEL, BLUE, RED = "#f58212", "#d9d6d2", "#1b1b1d", "#55534f", "#1d3fae", "#a5121f"
 PETG = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 # printed with 3 walls, 4-5 closed layers and 40 % infill: share of each part's volume that is plastic, from a 0.25 mm voxel count
-SOLID = {"chassis": 0.89, "arm": 0.71, "hub": 0.90}
+SOLID = {"chassis": 0.86, "arm": 0.71, "hub": 0.90}
 WMOTOR = "emax_rs1106_4500kv"
 parts, conns, overlaps, wires = [], [], [], []
 

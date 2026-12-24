@@ -129,7 +129,7 @@
    "label": "one-piece printed H chassis: two pods and the spine",
    "material": "petg",
    "process": "fdm",
-   "solid_fraction": 0.89,
+   "solid_fraction": 0.86,
    "print_orientation": "+z",
    "color": "#f58212"
   },
