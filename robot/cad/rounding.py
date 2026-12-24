@@ -74,9 +74,13 @@ def near(spots, reach):
     return lambda e: any(e.distance_to(bd.Vector(*s)) < reach for s in spots)
 
 
-def along(axis="Z", where=None):
-    """Straight edges parallel to the axis "X", "Y" or "Z" (and whose middle satisfies `where(point)`)."""
-    return lambda e: all(abs(getattr(e % t, axis)) > UPRIGHT for t in (0, 0.5)) and (where is None or where(e @ 0.5))
+def along(axis="Z", where=None, straight=True):
+    """Edges parallel to the axis "X", "Y" or "Z" (and whose middle satisfies `where(point)`). With `straight=False` also
+    curves that run along the axis at their start and middle, such as a full circle."""
+    def pick(e):
+        parallel = all(abs(getattr(e % t, axis)) > UPRIGHT for t in (0, 0.5))
+        return parallel and (not straight or e.geom_type == bd.GeomType.LINE) and (where is None or where(e @ 0.5))
+    return pick
 
 
 def _upright(edge):
@@ -264,17 +268,19 @@ def soften_strict(solid, r, pick=None):
                               checks=(watertight,)))
 
 
-def round_inside(solid, r, *, r_along=None, axis="Z", where=None, **options):
+def round_inside(solid, r, *, r_along=None, axis="Z", where=None, straight=True, **options):
     """The inside corners along `axis` with `r_along` (default: a little rounder than r), then all that are left with `r`:
-    three equal fillets would meet in a sphere patch. `where(point)` picks; `options` go to soften()."""
-    solid = soften_chains(solid, r_along or r * AXIS_R, along(axis, where), **options)
+    three equal fillets would meet in a sphere patch. `where(point)` picks, `straight` as in along(); `options` go to
+    soften()."""
+    solid = soften_chains(solid, r_along or r * AXIS_R, along(axis, where, straight), **options)
     return soften_chains(solid, r, at_mid(where) if where else None, **options)
 
 
 def soften_closed(solid, r, axis="Z", *, passes=1, nudges=NUDGES):
     """round_inside() with the first radius near `r` that leaves the whole part with a closed mesh; else the part as it was."""
     for nudge in nudges:
-        out = round_inside(solid, r * nudge, axis=axis, passes=passes, min_turn=CLOSED_TURN, reach=SHIFT * r * nudge, checks=(steady,))
+        out = round_inside(solid, r * nudge, axis=axis, straight=False, passes=passes, min_turn=CLOSED_TURN,
+                           reach=SHIFT * r * nudge, checks=(steady,))
         if watertight(solid, out):
             return _one(out)
     return solid
