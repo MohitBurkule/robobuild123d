@@ -42,9 +42,10 @@ def key():
                  FINAL_STEP, FINAL_EVALS, "cropped"))
 
 
-def triangles(world):
-    """All the solid triangles of a robot (wires excluded), as the outline of a photo shows them."""
-    tris = [b.mesh.triangles for b in world.bodies if not getattr(b, "is_wire", False) and b.mesh is not None]
+def triangles(world, without=()):
+    """All the solid triangles of a robot (wires excluded), as the outline of a photo shows them; `without` = part ids."""
+    tris = [b.mesh.triangles for b in world.bodies if not getattr(b, "is_wire", False) and b.mesh is not None
+            and b.id not in without]
     return np.concatenate(tris) if tris else np.zeros((0, 3, 3))
 
 

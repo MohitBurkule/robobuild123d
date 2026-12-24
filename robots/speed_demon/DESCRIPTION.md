@@ -1,5 +1,7 @@
 # Speed Demon: full rebuild description from reference photos
 
+> Written from the photos before the 2026-12-24 rebuild. `BUILD_NOTES.md` corrects it: there is no green base plate, and the wheels are 26 mm.
+
 Source photos (all cut out onto white by the AWS wiki):
 - `robots/speed_demon/reference/speed_demon.aws.71.webp`: AWS 71, 2562 × 1732 px, sharp. Front-left three-quarter view, about 30° down, robot turned about 35° to its left so the **front panel faces the lower left** and the **right side** is seen at the far right. This is the **white-framed, clear-skinned** version with **white gear-rim wheels and grey foam/rubber tyres**. A **red part** is visible through the top centre opening.
 - `robots/speed_demon/reference/speed_demon.aws72.webp`: AWS 72, 1357 × 1006 px. Front-right three-quarter, about 35° down, front facing the lower right, **left side** visible at the left. This version has a **black printed frame**, a **green translucent left side guard**, **olive-green triple O-ring tyres** on black hubs, and a **silver/lilac foil front face**. The top skin is **battle-damaged**: two torn holes, one showing a **black spur gear** inside.

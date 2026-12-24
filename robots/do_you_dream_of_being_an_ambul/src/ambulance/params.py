@@ -95,11 +95,12 @@ MOD_Z0 = 0.4
 PEAK_Z = 25.3
 PEAK_FLAT = 1.2  # blunt strip along the top edge, so it prints as a real wall
 WALL_Y = 46.2  # front face of the beam
-PROFILE = [(68.0, 6.0), (72.3, 5.5), (75.8, 1.5)]  # knee, end of the flat step, tip
+PROFILE = [(68.0, 7.0), (72.3, 6.2), (75.8, 1.8)]  # knee, end of the flat step, tip
 RIDGE_OUT, RIDGE_IN = 50.6, 34.0  # prong top edges
-FOOT_OUT, FOOT_IN = 54.0, 31.6  # prong sides at the bottom
+FOOT_OUT, FOOT_IN = 55.0, 31.6  # prong sides at the bottom
 FACET_H = 13.0  # height of the sloping side facets
 RECESS_R = 1.5
+MOD_FILL = 0.62  # printed share of the volume: 2.2 mm skins round 20 % infill at the critical prong section
 
 # ---- module screws (photo): three M3 heads in a row
 MOD_SCREW = "M3x16"

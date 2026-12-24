@@ -1,119 +1,166 @@
 {
- "spec": "/home/antigravity/MohitBurkule/robobuild123d/robots/baphomet/spec.json",
- "rendered_at": 1795113717.2191367,
+ "spec": "/home/user/robobuild123d/robots/baphomet/spec.json",
+ "rendered_at": 1798077432.8498933,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "weapon",
-  "tooth_l",
-  "tooth_r",
-  "dt_shaft_weapon",
-  "weapon_arm_r",
-  "weapon_arm_l",
-  "fork_0",
-  "fork_1",
-  "top_plate",
-  "decal_disc",
-  "decal_ring",
-  "decal_star",
-  "label_onoff",
-  "lock_pin",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_wesc",
-  "el_switch",
-  "weapon_motor_stator",
-  "weapon_motor_can",
-  "wbearing",
-  "bolt_wm0",
-  "bolt_wm1"
+  "tub",
+  "plate",
+  "guard",
+  "sigil",
+  "sigil_rim",
+  "sigil_star",
+  "switch_label",
+  "arm_r",
+  "spike_r",
+  "arm_l",
+  "spike_l",
+  "ring_r",
+  "ring_l",
+  "drum",
+  "cup",
+  "axle",
+  "bearing",
+  "wmotor_stator",
+  "wmotor_bell",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "nut_r0",
+  "nut_r1",
+  "ins_r0",
+  "ins_r1",
+  "nut_spike_r0",
+  "nut_spike_r1",
+  "nut_l0",
+  "nut_l1",
+  "ins_l0",
+  "ins_l1",
+  "nut_spike_l0",
+  "nut_spike_l1",
+  "s_plate_r0",
+  "s_plate_r1",
+  "s_guard_rf0",
+  "s_guard_rf1",
+  "s_guard_rb0",
+  "s_guard_rb1",
+  "s_lip_r",
+  "s_arm_r0",
+  "s_arm_r1",
+  "s_drive_ra",
+  "s_drive_rb",
+  "s_spike_r0",
+  "s_spike_r1",
+  "s_plate_l0",
+  "s_plate_l1",
+  "s_guard_lf0",
+  "s_guard_lf1",
+  "s_guard_lb0",
+  "s_guard_lb1",
+  "s_lip_l",
+  "s_arm_l0",
+  "s_arm_l1",
+  "s_drive_la",
+  "s_drive_lb",
+  "s_spike_l0",
+  "s_spike_l1",
+  "s_wm_12a",
+  "s_wm_12b",
+  "s_wm_16a",
+  "s_wm_16b",
+  "s_tie0",
+  "s_tie1",
+  "s_tie2",
+  "s_tie3"
  ],
  "wires": {
-  "w_sw_wesc": {
-   "from": [
-    14.0,
-    -34.5,
-    4.5
-   ],
-   "to": [
-    -11.5,
-    18.8,
-    -11.5
-   ]
-  },
-  "w_wm": {
-   "from": [
-    11.5,
-    21.8,
-    -11.5
-   ],
-   "to": [
-    29.0,
-    45.0,
-    5.500000000000001
-   ]
-  },
   "w_bat_sw": {
    "from": [
-    0.0,
-    16.0,
-    -7.5
+    -4.883279111600071e-15,
+    -21.075,
+    10.85
    ],
    "to": [
-    6.0,
+    5.5,
+    -13.8,
+    23.15
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    13.5,
+    -13.8,
+    23.15
+   ],
+   "to": [
+    6.399999999999999,
     -34.5,
-    4.5
+    7.9
    ]
   },
-  "w_sw_esc": {
+  "w_sw_rx": {
    "from": [
-    14.0,
-    -34.5,
-    4.5
+    13.5,
+    -13.8,
+    23.15
    ],
    "to": [
-    -16.0,
-    4.5,
-    -0.2
+    -29.9,
+    -35.9,
+    7.15
    ]
   },
-  "w_m1": {
+  "w_phase": {
    "from": [
-    16.0,
-    16.5,
-    -0.2
+    28.4,
+    -31.5,
+    7.9
    ],
    "to": [
-    8.5,
-    -10.0,
-    0.0
+    27.2,
+    46.161165235168156,
+    19.061165235168158
    ]
   },
-  "w_m2": {
+  "w_m_r": {
    "from": [
-    -16.0,
-    16.5,
-    -0.2
+    2.0999999999999996,
+    -23.9,
+    7.15
    ],
    "to": [
-    -8.5,
-    -10.000000000000002,
-    0.0
+    8.75,
+    4.6,
+    20.0
    ]
   },
-  "w_sig_wesc": {
+  "w_m_l": {
    "from": [
-    16.0,
-    4.5,
-    -0.2
+    -29.9,
+    -23.9,
+    7.15
    ],
    "to": [
-    -11.5,
-    24.8,
-    -11.5
+    -8.75,
+    -1.4000000000000017,
+    20.0
+   ]
+  },
+  "w_sig": {
+   "from": [
+    2.0999999999999996,
+    -35.9,
+    7.15
+   ],
+   "to": [
+    6.399999999999999,
+    -28.5,
+    7.9
    ]
   }
  }
