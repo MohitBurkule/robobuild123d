@@ -104,11 +104,13 @@ class Rotor:
             out.append((b, self.origin + self.axis * (lo + hi) / 2, self._radius(b), (hi - lo) / 2))
         return out
 
-    def distance(self, P) -> np.ndarray:
-        """Distance of points to the swept volume of the whole rotor, negative inside."""
+    def distance(self, P, only=None) -> np.ndarray:
+        """Distance of points to the swept volume of the whole rotor (or of the bodies in `only`), negative inside."""
         P = np.asarray(P, float)
         best = np.full(len(P), np.inf)
-        for _, o, R, half in self.discs():
+        for b, o, R, half in self.discs():
+            if only is not None and b.id not in only:
+                continue
             q = P - o
             ax = np.abs(q @ self.axis) - half
             rad = np.linalg.norm(q - np.outer(q @ self.axis, self.axis), axis=1) - R

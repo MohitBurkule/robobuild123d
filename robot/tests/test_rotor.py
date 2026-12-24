@@ -166,3 +166,26 @@ def test_catalogue_numbers_are_possible():
             assert p["max_cells"] <= 8, c.id
     nano = [c.props["burst_current_a"] for c in catalog.catalog() if "malenki" in c.id and "burst_current_a" in c.props]
     assert len(set(nano)) == 1 and nano[0] == 1.8                                # one board, one rating
+
+
+def test_a_phase_lead_may_pass_its_own_motors_bell_and_nothing_else():
+    from types import SimpleNamespace as N
+    bell = {"id": "bell", "kind": "other", "catalog": "bbb_be1806_2300kv__bell", "at": [0, 0, -60], "rotates_with": "w"}
+    d = base(hub(), bell)
+    d["parts"][4]["rotates_with"] = "base"
+    c = ctx_of(d)
+    rot = rotor.spinners(c)[0]
+    assert "bell" in rot.ids
+    b = next(x for x in rot.discs() if x[0].id == "bell")
+    r, z = b[2], b[1][2]
+
+    def near(points, wire="ph"):
+        c.routes = [N(id=wire, od_mm=1.0, points=points)]
+        F = {}
+        electrical._routes(c, F)
+        return F["wire_rotating"]
+    x = r + 0.5 + 0.8                                                       # 0.8 mm of air beside the bell
+    assert not near([[x + 40, 0, z], [x + 20, 0, z], [x, 0, z]])            # ends there: its own motor
+    assert near([[x, 0, z], [x + 20, 0, z], [x + 40, 0, z]])                # passes it far from the motor end
+    assert near([[x + 40, 0, z], [x + 20, 0, z], [x, 0, z]], wire="p1")     # somebody else's wire
+    assert near([[x + 40, 0, z], [x + 20, 0, z], [x - 1.0, 0, z]])          # touches the bell

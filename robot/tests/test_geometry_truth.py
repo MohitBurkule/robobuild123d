@@ -110,3 +110,12 @@ def test_a_spinner_on_an_arm_is_swept_at_every_arm_angle(parked):
 
     assert failed(interference.joint_sweeps(saw(-22)), "interference.sweep_spin")
     assert not failed(interference.joint_sweeps(saw(-60)), "interference.sweep_spin")
+
+
+def test_a_small_thin_spot_warns_and_a_wide_one_blocks():
+    def tub(pocket):   # a pocket that leaves a 0.4 mm floor over pocket x pocket mm
+        cut = {"type": "place", "at": [0, 0, 1.4], "shape": {"type": "box", "size": [pocket, pocket, 4]}}
+        shape = {"type": "subtract", "base": {"type": "box", "size": [100, 100, 2]}, "cut": [cut]}
+        return failed(mfg.run(ctx([part("tub", shape)])), "mfg.thin_wall")[0].severity
+    assert tub(1.4) == "warning"
+    assert tub(3.0) == BLOCKER

@@ -770,6 +770,10 @@ the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, ne
 - **Walls that lean, sealed voids, floors, arms**: a knife edge on a print is `mfg.sharp_edge` (warning); a closed void in a turned, milled or
   sheet part is a `process.geometry` blocker; `ground_z` above a wheel's lowest point is `ground.wheel_below` (blocker); a spinner on a moving arm
   is swept at every angle of the arm.
+- A phase lead may run beside its own motor's bell for its last 15 mm, as long as it does not touch it. Everywhere else, and
+  for every other wire, 2 mm to the swept volume of the whole rotor holds.
+- `mfg.thin_wall` blocks when at least 5 mm² under 70 % of the minimum lies in one place (or 0.1 % of the part's surface in
+  all). A smaller spot is a warning.
 
 ## Thermal and brownout (`thermal.*`, group `thermal`)
 

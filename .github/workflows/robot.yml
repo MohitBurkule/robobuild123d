@@ -103,6 +103,8 @@ jobs:
           optional-dependencies: "sim,development"
       - name: install robot extras
         run: uv pip install trimesh manifold3d libigl shapely rtree networkx pillow matplotlib mujoco
+      - name: fonts          # six robots cut their name in letters: without the font they were drawn with, the shapes differ
+        run: sudo apt-get install -y --no-install-recommends fonts-liberation
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 #v7.0.0
         with: {name: fleet-plan}
       - name: full verify

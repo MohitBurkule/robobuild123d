@@ -13,6 +13,8 @@ MAX_SAMPLES = 150_000  # a fin of 4 x 4 mm on a 140 mm tub still gets dozens of 
 WALL_COS = 0.94       # exit face within 20 degrees of facing the ray: two faces of one wall, tapered or a knife edge
 EDGE_COS = 0.82       # 20 to 35 degrees: a sharp edge, which prints rounded; steeper is an ordinary corner
 CLUSTER_MM2 = 2.0     # thin area that is a wall and not a grid sliver
+PATCH_R, PATCH_MM2 = 4.0, 5.0  # a blocker needs this much area under 70 % in one place (within PATCH_R mm); a smaller spot prints as
+SPREAD = 8 / 8000              # a pinhole or one line: a warning. This share of the part's surface, spread out, blocks too
 
 
 def min_wall_for(prof, process, mat_id) -> float:
@@ -73,6 +75,16 @@ def _cluster(hits, mm2) -> bool:
     return n >= 3 and n * mm2 >= CLUSTER_MM2 or n >= 8 and mm2 <= 0.2
 
 
+def _patch_mm2(P, mm2) -> float:
+    """Largest thin area (mm2) within PATCH_R of one thin sample."""
+    if not len(P):
+        return 0.0
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(P)
+    return float(tree.query_ball_point(P, PATCH_R, return_length=True).max()) * mm2
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     prof = r.profile
@@ -118,13 +130,17 @@ def run(ctx):
         tw, at = float(t[k]), P[k]
         overall = min(overall, tw)
         if _cluster(thin, mm2):
-            sev = BLOCKER if tw < min_wall * 0.7 else WARNING
+            weak = thin & (t < min_wall * 0.7)
+            patch = _patch_mm2(P[weak], mm2)
+            big = patch >= PATCH_MM2 or int(weak.sum()) >= 8 and float(weak.sum()) * mm2 >= SPREAD * float(body.mesh.area)
+            sev = BLOCKER if weak.any() and big else WARNING
             why = str(p._extra.get("thin_wall_deviation") or "").strip()   # reasoned: the reference part is this thin too
             if why:
                 sev = WARNING
             out.append(fail("mfg.thin_wall", G, sev, "Wall too thin to make",
                             f"`{p.id}` has walls down to {tw:.2f} mm near ({at[0]:.1f}, {at[1]:.1f}, {at[2]:.1f}); "
-                            f"{p.process or 'this process'} {p.material or ''} needs at least {min_wall:.1f} mm."
+                            f"{p.process or 'this process'} {p.material or ''} needs at least {min_wall:.1f} mm"
+                            + (f" ({patch:.0f} mm² in one place)." if patch >= 1 else ".")
                             + (f" Deviation: {why}" if why else ""))
                        .on(p.id).here(at).expect(f">= {min_wall:.1f} mm", f"{tw:.2f} mm")
                        .fix("Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature."))

@@ -27,6 +27,8 @@ CONNECTOR_A = {"xt30": 30.0, "xt60": 60.0, "xt90": 90.0, "mr30": 30.0, "mr60": 6
                "mx": 3.0, "molex": 3.0, "bullet2": 20.0, "bullet1": 10.0}
 MIN_RUNTIME_MIN = 3.0
 CLEAR = ("pc", "polycarbonate", "clear_pc", "acrylic", "petg_clear")
+TERMINAL_MM = 15.0   # a phase lead's first stretch, beside its own motor's bell
+OWN_BELL_GAP = 0.15  # mm it must keep from that bell
 ROTATING = ("weapon", "wheel", "pulley", "belt", "hub")
 
 
@@ -731,6 +733,24 @@ def _battery_geom(ctx, F, bat):
         F["battery_removal"] = (False, "Both ways out of the battery bay pass weapon parts: " + "; ".join(f"{x[1]}: {', '.join(x[3])}" for x in res) + ".")
 
 
+def _terminal_split(ctx, wire_id, P, rot):
+    """(points further than TERMINAL_MM along the wire from the stator of this rotor's motor, ids of that motor's bell).
+
+    A brushless motor's leads leave its base right beside the bell, so the 2 mm rule can't hold on their first stretch."""
+    far = np.ones(len(P), bool)
+    w = next((x for x in ctx.r.spec.wires if x.id == wire_id), None)
+    cats = {q.id: str(q.catalog or "") for q in ctx.r.spec.parts}
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    bells = set()
+    for end, along in ((getattr(w, "from", None), s), (getattr(w, "to", None), s[-1] - s)):
+        base, _, half = cats.get(str(end or "").split(".", 1)[0], "").partition("__")
+        own = {b.id for b in rot.bodies if half == "fixed" and cats.get(b.id) == f"{base}__bell"}
+        if own:
+            bells |= own
+            far &= along > TERMINAL_MM
+    return far, bells
+
+
 def _routes(ctx, F):
     routes = ctx.routes
     if not routes:
@@ -773,7 +793,14 @@ def _routes(ctx, F):
             continue
         rr = rt.od_mm / 2
         for rot in rotors:
-            d = float(rot.distance(P).min()) - rr
+            far, bells = _terminal_split(ctx, rt.id, P, rot)
+            d = float(rot.distance(P[far]).min()) - rr if far.any() else math.inf
+            if not far.all():   # beside its own motor's bell a phase lead only has to stay clear of it, and 2 mm off the rest
+                rest = [b.id for b in rot.bodies if b.id not in bells]
+                d = min(d, float(rot.distance(P[~far], only=rest).min()) - rr)
+                own = float(rot.distance(P[~far], only=bells).min()) - rr
+                if own < OWN_BELL_GAP:
+                    d = min(d, own)
             if d < 2.0:
                 near.append((rt.id, rot.part.id, d))
         for b in spinning:
