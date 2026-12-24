@@ -21,11 +21,11 @@ def screws():
         out.append(ScrewRow(f"f_bar_{i}", "M2x6", (P.HUB_X, y, z), LEFT, ["bar_hub", "weapon"], "weapon_motor_can", P.HUB_T + P.BAR_T,
                             before=("tub",), extra={"rotates_with": "weapon", **METAL}))
     for i, (x, y) in enumerate(P.FOOT_SCREWS):
-        out.append(ScrewRow(f"f_mount_{i}", "M2x6", (x, y, P.FOOT_Z + P.FOOT_T), DOWN, ["motor_mount"], "tub", P.FOOT_T, before=("lid",)))
+        out.append(ScrewRow(f"f_mount_{i}", "M2x8", (x, y, P.FOOT_Z + P.FOOT_T), DOWN, ["motor_mount"], "tub", P.FOOT_T, before=("lid",)))
     for side, s in (("r", -1), ("l", 1)):
         x, y, z = P.FORK_X[side] + s * P.FORK_SCREW_U, P.HALF_D + P.FLANGE_T, P.FORK_SCREW_Z
         out.append(ScrewRow(f"f_fork_{side}", "M2x8", (x, y, z), BACK, [f"fork_{side}"], "tub", P.FLANGE_T))
-        out.append(ScrewRow(f"f_tine_{side}", "M2x8", (P.FORK_X[side] - P.FORK_W / 2, *P.TINE_PIN), RIGHT, [f"fork_{side}", f"tine_{side}"],
+        out.append(ScrewRow(f"f_tine_{side}", "M2x10", (P.FORK_X[side] - P.FORK_W / 2, *P.TINE_PIN), RIGHT, [f"fork_{side}", f"tine_{side}"],
                             f"fork_{side}", P.FORK_W / 2 + P.TINE_U + P.TINE_T / 2 + P.SNUG / 2))
     return out
 

@@ -2,15 +2,21 @@
 import build123d as bd
 
 from . import params as P
-from .shapes import FAR, area, box, ease, in_yz, poly, prism_x, rod_x, rod_y
+from .shapes import FAR, area, box, ease, in_yz, poly, prism_x, rod_y, round_notches, slab
 
 FIT = 0.1
 PEG_R, PEG_L = 1.5, 0.8
+KERF_R = 0.6
 
 
-def tine_plan(grow=0.0):
-    s = poly(*P.TINE)
-    return bd.offset(s, grow, kind=bd.Kind.INTERSECTION) if grow else s
+def tine_plan():
+    return round_notches(poly(*P.TINE), KERF_R)
+
+
+def slot_end(x0, x1, y):
+    """Plan of a slot that runs forward from y, its closed end rounded."""
+    s = area(x0, x1, y, FAR)
+    return bd.fillet(s.vertices().group_by(bd.Axis.Y)[0], P.BLEND)
 
 
 def fork(side):
@@ -25,8 +31,9 @@ def fork(side):
     f = bd.mirror(f, bd.Plane.YZ) if side == "l" else f
     t = P.TINE_T / 2 + FIT
     x0, x1 = P.TINE_U - t, P.TINE_U + t
-    root = tine_plan(FIT) + area(P.TINE[0][0] - FIT, FAR, -1, P.TINE[0][1])                 # open below, so the tine goes in from there
-    return f - in_yz(area(P.TINE_SLOT_Y, FAR, P.FORK_BOT, FAR), x0, x1) - in_yz(root, x0, x1)
+    back = P.TINE[0][0] - P.BLEND - FIT                                 # room for the round corners behind the tine
+    pocket = [slab(slot_end(x0, x1, back), -1, P.TINE[1][1] + FIT), slab(slot_end(x0, x1, P.TINE_SLOT_Y), -1, FAR)]
+    return f - pocket                                                   # open below: the tine goes in from there
 
 
 PEGS = ((P.FORK_W / 4, P.FORK_BOT + 2 * P.POST), (-P.FORK_W / 4, P.FORK_TOP - 1.5 * P.POST))

@@ -4,9 +4,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from robot.shapes import prism_y
-
-from .shapes import area, box, ease, in_yz, rod_x, round_notches
+from .shapes import area, box, ease, in_yz, prism_y, rod_x, round_notches
 
 DRIVE_FIT = 0.1
 WAIST_U = 10.8
@@ -16,10 +14,10 @@ SHAFT_END = 0.6                      # shaft end inside the hub, from the outsid
 def mount():
     """Upright plate behind the motor with a foot screwed into the tub."""
     lo, hi = P.AXIS_Y - P.MOUNT_R, P.MOUNT_FRONT_Y
-    plan = area(lo, P.AXIS_Y + P.MOUNT_R, P.FLOOR_TOP + P.SNUG, P.AXIS_Z) + bd.Pos(P.AXIS_Y, P.AXIS_Z) * bd.Circle(P.MOUNT_R)
+    plan = area(lo, P.AXIS_Y + P.MOUNT_R, P.FLOOR_TOP + P.BLEND + P.SNUG, P.AXIS_Z) + bd.Pos(P.AXIS_Y, P.AXIS_Z) * bd.Circle(P.MOUNT_R)
     plate = in_yz(plan & area(lo, hi, 0, 2 * P.AXIS_Z), P.MOUNT_X, P.BASE_X)
     x0 = P.MOUNT_X - P.FOOT_L
-    foot = box(x0, P.BASE_X - P.WALL, lo, P.FOOT_Y1, P.FOOT_Z, P.FOOT_Z + P.FOOT_T)
+    foot = box(x0, P.MOUNT_X + P.WALL, P.FOOT_Y0, P.FOOT_Y1, P.FOOT_Z, P.FOOT_Z + P.FOOT_T)
     run, z = P.FOOT_L - P.POST, P.FOOT_Z + P.FOOT_T
     top = z + 1.3 * run
     gusset = [prism_y([(P.MOUNT_X + P.WALL, z - P.WALL), (P.MOUNT_X - run, z - P.WALL), (P.MOUNT_X, top), (P.MOUNT_X + P.WALL, top)], y, y + P.GUSSET_T)

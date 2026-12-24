@@ -6,7 +6,7 @@ import build123d as bd
 from robot.cad import rounding
 from robot.cad.parts_lib import extrude_z as slab  # noqa: F401 - used by the part modules
 from robot.cad.rounding import round_notches  # noqa: F401
-from robot.shapes import box, mirror_x, one, prism_x, rod_x, rod_y, rod_z  # noqa: F401
+from robot.shapes import box, mirror_x, one, prism_x, prism_y, rod_x, rod_y, rod_z  # noqa: F401
 
 from . import params as P
 

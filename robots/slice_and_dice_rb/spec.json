@@ -7,7 +7,17 @@
  "generator": "make_spec.py",
  "reference_copy": {
   "robot": "Slice and Dice",
-  "source": "AWS wiki photo, AWS72 build, right-hand robot"
+  "source": "AWS wiki photo, AWS72 build, right-hand robot",
+  "printed_front": {
+   "fork_r": {
+    "photo": "slice_and_dice.aws72.webp",
+    "shows": "print layer lines run across the whole ramp of the black fork"
+   },
+   "fork_l": {
+    "photo": "slice_and_dice.aws72.webp",
+    "shows": "print layer lines run across the whole ramp of the black fork"
+   }
+  }
  },
  "proven_design": {
   "robot": "Slice and Dice",
@@ -42,7 +52,7 @@
      "part": "tub"
     }
    },
-   "volume_mm3": 11834.9,
+   "volume_mm3": 11093.7,
    "at": [
     0,
     0,
@@ -69,7 +79,7 @@
      "part": "lid"
     }
    },
-   "volume_mm3": 2893.3,
+   "volume_mm3": 2684.7,
    "at": [
     0,
     0,
@@ -96,7 +106,7 @@
      "part": "motor_mount"
     }
    },
-   "volume_mm3": 1830.7,
+   "volume_mm3": 1852.7,
    "at": [
     0,
     0,
@@ -123,7 +133,7 @@
      "part": "ink_r"
     }
    },
-   "volume_mm3": 79.8,
+   "volume_mm3": 85.9,
    "at": [
     0,
     0,
@@ -151,7 +161,7 @@
      "part": "eye_r"
     }
    },
-   "volume_mm3": 89.3,
+   "volume_mm3": 81.2,
    "at": [
     0,
     0,
@@ -179,7 +189,7 @@
      "part": "fork_r"
     }
    },
-   "volume_mm3": 1872.9,
+   "volume_mm3": 1854.0,
    "at": [
     0,
     0,
@@ -206,7 +216,7 @@
      "part": "tine_r"
     }
    },
-   "volume_mm3": 278.4,
+   "volume_mm3": 300.0,
    "at": [
     0,
     0,
@@ -216,6 +226,9 @@
     0,
     0,
     0
+   ],
+   "secondary_ops": [
+    "drilled"
    ]
   },
   {
@@ -232,7 +245,7 @@
      "part": "ink_l"
     }
    },
-   "volume_mm3": 80.9,
+   "volume_mm3": 86.9,
    "at": [
     0,
     0,
@@ -260,7 +273,7 @@
      "part": "eye_l"
     }
    },
-   "volume_mm3": 88.2,
+   "volume_mm3": 80.2,
    "at": [
     0,
     0,
@@ -288,7 +301,7 @@
      "part": "fork_l"
     }
    },
-   "volume_mm3": 1872.9,
+   "volume_mm3": 1854.0,
    "at": [
     0,
     0,
@@ -315,7 +328,7 @@
      "part": "tine_l"
     }
    },
-   "volume_mm3": 278.4,
+   "volume_mm3": 300.0,
    "at": [
     0,
     0,
@@ -325,6 +338,9 @@
     0,
     0,
     0
+   ],
+   "secondary_ops": [
+    "drilled"
    ]
   },
   {
@@ -341,7 +357,7 @@
      "part": "weapon"
     }
    },
-   "volume_mm3": 1273.3,
+   "volume_mm3": 1249.8,
    "at": [
     0,
     14.0,
@@ -489,8 +505,8 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    34.55,
-    -16.5,
+    34.25,
+    -16.2,
     12.4
    ],
    "rot": [
@@ -562,8 +578,8 @@
    "kind": "motor",
    "catalog": "n10_2200rpm_6v",
    "at": [
-    -34.55,
-    -16.5,
+    -34.25,
+    -16.2,
     12.4
    ],
    "rot": [
@@ -636,7 +652,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     21.1,
-    4.1,
+    4.4,
     9.0
    ],
    "rot": [
@@ -653,8 +669,8 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     21.1,
-    4.1,
-    18.75
+    4.4,
+    18.85
    ],
    "rot": [
     0,
@@ -669,8 +685,8 @@
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    17.0,
-    -8.2,
+    15.8,
+    -7.9,
     9.5
    ],
    "rot": [
@@ -695,7 +711,7 @@
      "part": "foam_block"
     }
    },
-   "volume_mm3": 280.0,
+   "volume_mm3": 288.0,
    "at": [
     0,
     0,
@@ -715,23 +731,23 @@
    "catalog": "switch_slide_12x4",
    "at": [
     -43.3,
-    16.8,
-    8.7
+    14.6,
+    9.6
    ],
    "rot": [
+    -90,
     0,
-    90,
-    0
+    90
    ],
    "retained": "pocket",
-   "retained_reason": "between two ribs and the lid boss, a post of the lid presses it against the end wall",
+   "retained_reason": "on two ribs between two end ribs under the lid boss, a post of the lid presses it against the end wall",
    "tool_free": true,
    "marked": true,
    "label": "ON OFF",
    "off_dir": [
     0,
-    0,
-    -1
+    -1,
+    0
    ]
   }
  ],
@@ -740,8 +756,8 @@
    "id": "f_lid_front_r",
    "designation": "M2x6",
    "at": [
-    42.6,
-    18.3,
+    42.0,
+    18.2,
     21.1
    ],
    "dir": [
@@ -766,9 +782,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.1,
+    "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 5.4
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -777,8 +793,8 @@
    "id": "f_lid_front_l",
    "designation": "M2x6",
    "at": [
-    -42.6,
-    18.3,
+    -42.0,
+    18.2,
     21.1
    ],
    "dir": [
@@ -803,9 +819,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.1,
+    "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 5.4
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -814,7 +830,7 @@
    "id": "f_lid_mid_r",
    "designation": "M2x6",
    "at": [
-    42.3,
+    42.0,
     -5.8,
     21.1
    ],
@@ -840,9 +856,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.1,
+    "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 5.4
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -851,7 +867,7 @@
    "id": "f_lid_mid_l",
    "designation": "M2x6",
    "at": [
-    -42.3,
+    -42.0,
     -5.8,
     21.1
    ],
@@ -877,9 +893,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.1,
+    "grip": 1.0,
     "tap_d": 1.6,
-    "thread_depth": 5.4
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1136,11 +1152,11 @@
   },
   {
    "id": "f_mount_0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -23.7,
-    7.2,
-    9.4
+    0.2,
+    10.0
    ],
    "dir": [
     0.0,
@@ -1154,7 +1170,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1166,7 +1182,7 @@
     "cbore_depth": 0.0,
     "grip": 2.2,
     "tap_d": 1.6,
-    "thread_depth": 4.3
+    "thread_depth": 6.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1176,11 +1192,11 @@
   },
   {
    "id": "f_mount_1",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "at": [
     -23.7,
     13.4,
-    9.4
+    10.0
    ],
    "dir": [
     0.0,
@@ -1194,7 +1210,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 6.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1206,7 +1222,7 @@
     "cbore_depth": 0.0,
     "grip": 2.2,
     "tap_d": 1.6,
-    "thread_depth": 4.3
+    "thread_depth": 6.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1253,11 +1269,11 @@
   },
   {
    "id": "f_tine_r",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
     21.5,
-    30.2,
-    4.3
+    30.0,
+    4.1
    ],
    "dir": [
     1.0,
@@ -1272,7 +1288,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1282,9 +1298,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 3.4
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1328,11 +1344,11 @@
   },
   {
    "id": "f_tine_l",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
     -37.1,
-    30.2,
-    4.3
+    30.0,
+    4.1
    ],
    "dir": [
     1.0,
@@ -1347,7 +1363,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1357,9 +1373,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 5.0,
     "tap_d": 1.6,
-    "thread_depth": 3.4
+    "thread_depth": 5.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1434,7 +1450,8 @@
    "a": "motor_mount",
    "b": "tub",
    "method": "screw",
-   "reason": "foot of the mount on two posts, two M2 screws; its plate stands against the posts and the front wall"
+   "reason": "foot of the mount on two posts with two M2 screws; its plate stands in a groove of the floor",
+   "mechanical_key": true
   },
   {
    "a": "weapon_motor_stator",
@@ -1471,7 +1488,7 @@
    "a": "switch",
    "b": "tub",
    "method": "interlock",
-   "reason": "between two ribs of the end wall under the lid boss, closed from inside by a post of the lid"
+   "reason": "on two ribs between two end ribs, under the lid boss, closed from inside by a post of the lid"
   },
   {
    "a": "weapon_esc",
@@ -1501,12 +1518,13 @@
    "a": "fork_r",
    "b": "tub",
    "method": "screw",
-   "reason": "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning"
+   "reason": "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning",
+   "mechanical_key": true
   },
   {
    "a": "tine_r",
    "b": "fork_r",
-   "method": "screw",
+   "method": "interlock",
    "reason": "root in a closed slot that takes the ground load; one M2 cross screw keeps it from sliding out"
   },
   {
@@ -1533,12 +1551,13 @@
    "a": "fork_l",
    "b": "tub",
    "method": "screw",
-   "reason": "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning"
+   "reason": "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning",
+   "mechanical_key": true
   },
   {
    "a": "tine_l",
    "b": "fork_l",
-   "method": "screw",
+   "method": "interlock",
    "reason": "root in a closed slot that takes the ground load; one M2 cross screw keeps it from sliding out"
   },
   {

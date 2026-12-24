@@ -42,7 +42,8 @@ def body():
         out += [printed(f"ink_{side}", "other", INK, "-z", f"{name} eye ring and pupil, printed into the lid", fused_with="lid"),
                 printed(f"eye_{side}", "other", WHITE, "-z", f"{name} eye white, printed into the lid", fused_with=f"ink_{side}"),
                 printed(f"fork_{side}", "fork", c["body"], "+z", f"{name} fork"),
-                made(f"tine_{side}", "fork", "titanium", "waterjet", c["tine"], f"{name} ground tine in the fork's slot")]
+                made(f"tine_{side}", "fork", "titanium", "waterjet", c["tine"], f"{name} ground tine in the fork's slot",
+                     secondary_ops=["drilled"])]
     return out
 
 
@@ -88,9 +89,9 @@ def electronics():
                retained_reason="stands on edge between ribs on all four sides, a post of the screwed lid 0.1 mm above it"),
         made("foam_block", "other", "foam_tape", "sheet_cut", "#3a3a3a", "foam block between the battery and the receiver board",
              retained="clamp", retained_reason="squeezed between the battery and the board by the closed lid"),
-        bought("switch", "switch", "switch_slide_12x4", (-P.IN_X + P.SW_H / 2, P.SW_Y, P.SW_Z), (0, 90, 0), retained="pocket",
-               retained_reason="between two ribs and the lid boss, a post of the lid presses it against the end wall", tool_free=True,
-               marked=True, label="ON OFF", off_dir=[0, 0, -1]),
+        bought("switch", "switch", "switch_slide_12x4", (-P.IN_X + P.SW_H / 2, P.SW_Y, P.SW_Z), (-90, 0, 90), retained="pocket",
+               retained_reason="on two ribs between two end ribs under the lid boss, a post of the lid presses it against the end wall", tool_free=True,
+               marked=True, label="ON OFF", off_dir=[0, -1, 0]),
     ]
 
 
@@ -116,13 +117,13 @@ def connections():
 
     out = [
         c("lid", "tub", "screw", "lid held by four M2 screws into bosses on the box walls; the rim round it takes side loads"),
-        c("motor_mount", "tub", "screw", "foot of the mount on two posts, two M2 screws; its plate stands against the posts and the front wall"),
+        c("motor_mount", "tub", "screw", "foot of the mount on two posts with two M2 screws; its plate stands in a groove of the floor", mechanical_key=True),
         c("weapon_motor_stator", "motor_mount", "screw", "motor on the upright plate with four M2 screws on its 9 mm circle, as in the photo"),
         c("weapon_motor_stator", "weapon_motor_can", "shaft", "the outrunner's own bearings carry its bell on the 1.5 mm shaft"),
         c("bar_hub", "weapon_motor_can", "screw", "two M2 screws pull the hub and the bar against the bell face"),
         c("weapon", "bar_hub", "interlock", "two flats on the hub's pilot drive the bar, the flange clamps it against the bell"),
         c("weapon_shaft", "weapon_motor_can", "press_fit", "the motor's own shaft, supplied pressed in the bell", interference_mm=0.05),
-        c("switch", "tub", "interlock", "between two ribs of the end wall under the lid boss, closed from inside by a post of the lid"),
+        c("switch", "tub", "interlock", "on two ribs between two end ribs, under the lid boss, closed from inside by a post of the lid"),
         c("weapon_esc", "tub", "interlock", "between the motor rib, the battery rib and two end stops; the lid's post closes it on top"),
         c("battery", "tub", "interlock", "ribs on four sides; the lid squeezes the foam block that presses the battery on its pads"),
         c("rx_esc", "lid", "interlock", "the closed lid squeezes the foam block that presses the 2.3 g board against it"),
@@ -130,8 +131,8 @@ def connections():
     ]
     for s in "rl":
         out += [
-            c(f"fork_{s}", "tub", "screw", "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning"),
-            c(f"tine_{s}", f"fork_{s}", "screw", "root in a closed slot that takes the ground load; one M2 cross screw keeps it from sliding out"),
+            c(f"fork_{s}", "tub", "screw", "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning", mechanical_key=True),
+            c(f"tine_{s}", f"fork_{s}", "interlock", "root in a closed slot that takes the ground load; one M2 cross screw keeps it from sliding out"),
             c(f"drive_{s}", "tub", "interlock", "gearbox boxed in by the end wall, ribs, floor pads and a post of the lid"),
             c(f"hub_{s}", f"drive_{s}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.1),
             c(f"wheel_{s}", f"hub_{s}", "press_fit", "soft wheel stretched over the six arms of the hub, which carry the torque", interference_mm=0.1),
@@ -143,7 +144,9 @@ def spec():
     return {
         "name": "Slice and Dice, vertical bar robot (AWS72)", "profile": "aws2025", "robot_type": "vertical_spinner",
         "locomotion": "roller", "cluster": 2, "generator": "make_spec.py",
-        "reference_copy": {"robot": "Slice and Dice", "source": "AWS wiki photo, AWS72 build, right-hand robot"},
+        "reference_copy": {"robot": "Slice and Dice", "source": "AWS wiki photo, AWS72 build, right-hand robot",
+                           "printed_front": {f"fork_{s}": {"photo": f"{PHOTO}.webp", "shows": "print layer lines run across the whole ramp of the black fork"}
+                                             for s in "rl"}},
         "proven_design": {"robot": "Slice and Dice", "source": "AWS fan wiki photo aws72"},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": f"reference/{PHOTO}.webp", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],

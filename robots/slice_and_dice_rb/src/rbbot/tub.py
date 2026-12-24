@@ -2,7 +2,7 @@
 import build123d as bd
 
 from . import params as P
-from .shapes import FAR, area, box, ease, mirror_x, prism_x, rod_x, round_notches, slab
+from .shapes import FAR, area, box, ease, mirror_x, prism_x, prism_y, rod_x, round_notches, slab
 
 Z0 = P.FLOOR_TOP - P.SNUG            # ribs start inside the floor, so they fuse with it
 
@@ -40,15 +40,16 @@ def bosses():
     return s
 
 
-def switch_clear():
-    """The left front boss stands over the switch, not in it."""
-    top = P.SW_Z + P.SW_L / 2 + P.SNUG / 2
-    return box(-P.IN_X, 0, 0, P.IN_Y, P.FLOOR_TOP, top)
+def under_bosses():
+    """Air under the hanging bosses; the left front one starts right above the switch."""
+    z, low = P.BOSS_FOOT_Z, P.FLOOR_TOP
+    air = prism_y([(P.IN_X, low), (P.IN_X, z), (0, z + P.IN_X), (0, low)], -P.IN_Y, P.IN_Y)
+    return air + mirror_x(air) + box(-P.IN_X, 0, 0, P.IN_Y, low, P.SW_Z + P.SW_W / 2 + P.SNUG / 2)
 
 
 def hollow():
     room = slab(outline(P.WALL), P.FLOOR_TOP, 2 * P.TOP)
-    room = room - slab(slot_walls(), 0, 3 * P.TOP) - (slab(bosses(), 0, 3 * P.TOP) - switch_clear())
+    room = room - slab(slot_walls(), 0, 3 * P.TOP) - (slab(bosses(), 0, 3 * P.TOP) - under_bosses())
     room = max(room.solids(), key=lambda s: s.volume)
     return rounded(room)
 
@@ -64,7 +65,8 @@ def rim():
     """The thicker rim round the lid; its underside slopes so that it prints without support."""
     ring = slab(outline() - outline(P.LIP_W), P.TOP - P.LIP_H - (P.LIP_W - P.WALL), P.TOP)
     core = bd.extrude(bd.Pos(0, 0, P.TOP - P.LIP_H) * outline(P.LIP_W), P.LIP_H - P.LIP_W - P.TOP, taper=-45)
-    return ring - core
+    way_in = box(P.MOTOR_X - P.MOTOR_FACE_X, P.IN_X, -P.IN_Y, P.MOTOR_FRONT_Y, 0, 2 * P.TOP)      # the gearmotors drop in past it
+    return ring - core - way_in - mirror_x(way_in)
 
 
 def motor_seat():
@@ -100,19 +102,22 @@ def bays():
 
 
 def switch_frame():
-    """Two ribs that hold the switch between them against the end wall; the lid's post closes them."""
-    x0, x1, y, t = -P.HALF_W + P.WALL / 2, -P.IN_X + P.SW_H, P.SW_W / 2 + P.SNUG, P.SW_Z + P.SW_L / 2
-    return [box(x0, x1, P.SW_Y - y - P.RIB, P.SW_Y - y, Z0, t), box(x0, x1, P.SW_Y + y, P.SW_Y + y + P.RIB, Z0, t)]
+    """Two ribs that carry the switch, and one at each end of it, against the end wall; a post of the lid closes them."""
+    x0, x1, y = -P.HALF_W + P.WALL / 2, -P.IN_X + P.SW_H, P.SW_L / 2 + P.SNUG / 2
+    bed, t = P.SW_Z - P.SW_W / 2 - P.SNUG / 2, P.SW_Z + P.SW_W / 2
+    out = [box(x0, x1, P.SW_Y + s * P.SW_L / 4 - P.RIB / 2, P.SW_Y + s * P.SW_L / 4 + P.RIB / 2, Z0, bed) for s in (1, -1)]
+    return out + [box(x0, x1, P.SW_Y - y - P.RIB, P.SW_Y - y, Z0, t), box(x0, x1, P.SW_Y + y, P.IN_Y + P.WALL / 2, Z0, t)]
 
 
 def switch_window():
-    return box(-P.HALF_W - P.WALL, -P.IN_X + P.SNUG, P.SW_Y - P.SW_TAB_W / 2, P.SW_Y + P.SW_TAB_W / 2, P.SW_Z - P.SW_TAB_L / 2, P.SW_Z + P.SW_TAB_L / 2)
+    return box(-P.HALF_W - P.WALL, -P.IN_X + P.SNUG, P.SW_Y - P.SW_TAB_L / 2, P.SW_Y + P.SW_TAB_L / 2, P.SW_Z - P.SW_TAB_W / 2, P.SW_Z + P.SW_TAB_W / 2)
 
 
 def foot_posts():
-    """Two posts that carry the motor mount's foot."""
-    r = P.BOSS_R
-    return [box(x - r, x + r, y - r, y + r, Z0, P.FOOT_Z) for x, y in P.FOOT_SCREWS]
+    """Two posts that carry the motor mount's foot, and the groove that its plate stands in."""
+    r, y0, y1 = P.BOSS_R, P.AXIS_Y - P.MOUNT_R + P.POST, P.FOOT_Y1
+    groove = [box(x, x + P.RIB, y0, y1, Z0, P.FOOT_Z - P.POST) for x in (P.MOUNT_X - P.SNUG / 2 - P.RIB, P.BASE_X + P.SNUG / 2)]
+    return groove + [box(x - r, x + r, y - r, y + r, Z0, P.FOOT_Z) for x, y in P.FOOT_SCREWS]
 
 
 def fork_bosses():
@@ -171,9 +176,8 @@ def posts():
     esc_x = P.ESC_X + P.ESC_L / 2 - 1.5 * P.POST            # beside the eye
     esc_z = P.FLOOR_TOP + P.BLEND + P.SNUG + P.ESC_W + P.SNUG / 2
     out += [box(esc_x - P.POST, esc_x + P.POST, P.ESC_Y - r, P.ESC_Y + r, esc_z, top)]
-    x = -P.IN_X + P.SW_H + P.SNUG / 2
-    y1 = P.LID_SCREWS[0][1] - P.BOSS_R - P.SNUG
-    out += [box(x, x + 2 * r, y1 - 1.5 * P.POST, y1, P.SW_Z, top)]
+    x, y1 = -P.IN_X + P.SW_H + P.SNUG / 2, P.LID_SCREWS[0][1] - P.BOSS_R - P.SNUG
+    out += [box(x, x + 2 * r, y1 - 2 * P.POST, y1, P.SW_Z, top)]
     return out
 
 
