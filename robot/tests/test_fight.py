@@ -239,3 +239,182 @@ def test_ramp_lift_matches_incline_physics():
         base = _ramp_climb(0.5 * f_crit, theta, mu)  # where it settles against the ramp toe
         assert _ramp_climb(0.95 * f_crit, theta, mu) - base < 0.002, (theta, mu)  # below threshold: stays
         assert _ramp_climb(1.1 * f_crit, theta, mu) - base > 0.01, (theta, mu)  # just above: climbs
+
+
+# ---- several weapons, arms beside spinners, names, exports ---------------------------------------------------------------
+
+def _hinged(gid, kind, x, joint, mass=0.02):
+    """A weapon group on its own hinge, and the spec part that says what it is."""
+    from robot.sim.model import Group
+
+    g = Group(gid, "weapon", [_box_part(gid, "weapon", (x - .003, .03, .01), (x + .003, .07, .05), mass)],
+              pivot=np.array([x, .05, .03]), axis=np.array([1.0, 0, 0]))
+    part = {"id": gid, "kind": "weapon", "weapon": {"kind": kind, "motor": f"m_{gid}"}}
+    if joint is not None:
+        part["joint"] = {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 0], "min": joint[0], "max": joint[1]}
+    return g, part
+
+
+def _robot(rtype, *weapons, **sim):
+    m = _model()
+    parts = [{"id": "tub", "kind": "structure"}, {"id": "lid", "kind": "armor"}, {"id": "wl", "kind": "wheel"}, {"id": "wr", "kind": "wheel"}]
+    for g, part in weapons:
+        m.groups.append(g)
+        parts.append(part)
+    return _spec(robot_type=rtype, parts=parts, sim={"forward": [0, 1], "breakable": {"lid": 1e6}, **sim}), m
+
+
+def _arena(sp, m, **place):
+    from robot.fight.arena import FightSim
+    from robot.sim.scene import Placement
+
+    prof = profile.build(sp, m)
+    s = FightSim()
+    s.add_fighter(m, prof, Placement("A", (0, 0), 90, **place))
+    return s, prof
+
+
+@pytest.mark.parametrize("rtype, kind, joint, want", [
+    ("other", "disc", (-180, 180), "spinner"), ("wedge", "axe", (0, 90), "lifter"), ("other", "disc", None, "spinner"),
+    ("other", "clamp", None, "lifter"), ("lifter", "lifter", (0, 60), "lifter"), ("lifter", "disc", (-180, 180), "spinner"),
+    ("vertical_spinner", "disc", None, "spinner"), ("vertical_spinner", "axe", (0, 60), "lifter")])
+def test_every_weapon_group_gets_a_drive(rtype, kind, joint, want):
+    sp, m = _robot(rtype, _hinged("w", kind, 0, joint))
+    p = profile.build(sp, m)
+    assert (p.spinners == ["w"]) == (want == "spinner") == bool(p.weapon_omega and not p.lifts("w"))
+    assert p.lifts("w") == (want == "lifter")
+
+
+def test_an_arm_and_a_spinner_on_one_robot_keep_their_own_drives():
+    sp, m = _robot("other", _hinged("arm", "axe", -.01, (0, 60), .03), _hinged("bit", "drill", .01, (-180, 180)))
+    s, p = _arena(sp, m)
+    assert p.lifter["group"] == "arm" and p.lifter["others"] == [] and p.spinners == ["bit"]
+    s.compile()
+    assert set(s.plant["A"]["motors"]) == {"wl", "wr", "bit"} and list(s.weapon_omegas("A")) == ["bit"]
+
+
+def test_both_spinners_of_a_robot_spin():
+    sp, m = _robot("horizontal_spinner", _hinged("w1", "bar", -.01, None), _hinged("w2", "bar", .01, None), weapon={"rpm": 6000})
+    s, p = _arena(sp, m)
+    s.compile()
+    for k in range(4000):
+        if k % 5 == 0:
+            s.spin_weapon("A", p.weapon_omega)
+            s.step_plant(5 * s.timestep)
+        s.step_damage()
+    got = s.weapon_omegas("A")
+    assert set(got) == {"w1", "w2"} and min(abs(v) for v in got.values()) > 0.5 * p.weapon_omega
+
+
+def test_both_claws_of_a_pair_lift_and_a_cut_lead_makes_no_spinner_of_them():
+    sp, m = _robot("lifter", _hinged("c1", "lifter", -.01, (0, 60)), _hinged("c2", "lifter", .01, (0, 60)))
+    s, p = _arena(sp, m)
+    s.compile()
+    for k in range(6000):
+        s.lift("A", 0.8)
+        s.step_damage()
+    q = [abs(float(s.d.qpos[s.m.joint(f"A/{g}_hinge").qposadr[0]])) for g in ("c1", "c2")]
+    assert min(q) > 0.15 and q[0] == pytest.approx(q[1], rel=0.05), q
+    p.lifter = None
+    assert s.weapon_omegas("A") == {}
+
+
+def test_a_lifter_robot_with_nothing_to_lift_has_no_lifter():
+    sp, m = _robot("lifter")
+    p = profile.build(sp, m)
+    assert p.lifter is None and "lifter.group" in p.defaults
+
+
+def test_a_cut_weapon_lead_stops_its_own_weapon():
+    from robot.fight.hazards import Hazards
+
+    sp, m = _robot("horizontal_spinner", _hinged("w1", "bar", -.01, None), _hinged("w2", "bar", .01, None))
+    s, _ = _arena(sp, m)
+    s.compile()
+    hz = Hazards(s, {"A": sp})
+    hz._apply_wire("A", "weapon", 0.0, ("esc", "m_w2"))
+    assert {g: mo.dead for g, mo in s.plant["A"]["motors"].items()} == {"wl": False, "wr": False, "w1": False, "w2": True}
+    hz._apply_wire("A", "weapon", 0.0, ("esc", "lead"))       # nothing says which: both
+    assert s.plant["A"]["motors"]["w1"].dead
+
+
+def test_geoms_belong_to_the_part_with_the_whole_name():
+    from robot.fight.arena import geom_part
+
+    ids = {"disc", "disc_guard", "disc_s1"}
+    assert geom_part("A/disc_guard_g0", "A", ids) == ("disc_guard", "g")
+    assert geom_part("A/disc_s3_g103", "A", ids) == ("disc", "g")
+    assert geom_part("A/disc_s1_c2", "A", ids) == ("disc_s1", "c")
+    assert geom_part("AB/disc_g0", "A", ids) is None and geom_part("A/other_g0", "A", ids) is None
+
+
+def test_only_the_opponent_counts_as_touched():
+    from robot.fight.arena import FightSim
+    from robot.sim.scene import Placement
+
+    for x, want in ((0.045, True), (0.4, False)):
+        s = FightSim()
+        sp, m = _robot("horizontal_spinner", _hinged("w", "bar", 0, None))
+        s.add_fighter(m, profile.build(sp, m), Placement("A", (0, 0), 0))
+        s.add_fighter(_model(), profile.build(_robot("wedge")[0]), Placement("B", (x, 0), 0))
+        s.compile()
+        for _ in range(1 if want else 3000):     # far apart: let both land, so there are contacts, with the floor only
+            s.step_damage()
+        assert s.d.ncon and s.weapon_touches("A") is want and s.weapon_touches("B") is False
+
+
+def test_counted_out_after_ten_seconds_on_its_back():
+    from robot.fight import run
+
+    res = {"robots": ["a", "b"], "hits": [(1.0, "a", 50.0)], "events": [[12.0, "count_out", "a", "upside down", 0]],
+           "outcome": {n: {"out_of_arena": False, "stuck_inverted": False, "parts_lost": []} for n in "ab"}}
+    assert run.judge(res) == "b"
+    assert run.judge(dict(res, events=[])) == "a"
+
+
+def test_a_flat_part_does_not_stop_the_scene():
+    from robot.sim.model import MIN_THICK, solid_verts
+
+    flat = np.array([[0, 0, 0], [.02, 0, 0], [.02, .02, .02], [0, .02, .02]], float)      # a tilted sheet without thickness
+    assert np.linalg.matrix_rank(solid_verts(flat) - solid_verts(flat).mean(0), tol=1e-6) == 3
+    box = _box_part("b", "x", (0, 0, 0), (.01, .01, .01), .01).verts
+    assert np.array_equal(solid_verts(box), box) and MIN_THICK < 5e-4
+    sp, m = _robot("wedge")
+    m.groups[0].parts[0].verts = flat
+    s, _ = _arena(sp, m)
+    s.compile().step_damage()
+
+
+def _doc(**kw):
+    def grp(name, kind, pivot=None):
+        return {"name": name, "kind": kind, "mass": .01, "com": [0, 0, 0], "inertia": [1e-6] * 3 + [0] * 3, "pivot": pivot,
+                "axis": pivot and [1, 0, 0], "parts": [{"id": name}]}
+    d = {"groups": [grp("chassis", "chassis"), grp("wl", "wheel", [0, 0, 0]), grp("wr", "wheel", [0, 0, 0]), grp("w", "weapon", [0, 0, 0])],
+         "lifter": None, "weapon": {"omega": 1.0}, "motors": {"wl": {}, "wr": {}, "w": {}}, "locomotion": "wheels"}
+    return dict(d, **kw), grp
+
+
+def test_export_refuses_what_the_game_cannot_run():
+    from robot.fight.webexport import problems
+
+    good, grp = _doc()
+    assert problems(good) == []
+    assert "neither a speed nor a lifter" in problems(_doc(weapon=None)[0])[0]
+    assert problems(_doc(weapon=None, lifter={"group": "w"})[0]) == []
+    assert "does not move" in problems(_doc(lifter={"group": "flipper"})[0])[0]
+    assert "two groups are named `w`" in problems(dict(good, groups=good["groups"] + [grp("w", "weapon", [0, 0, 0])]))
+    no_wheels = [g for g in good["groups"] if g["kind"] != "wheel"]
+    assert "cannot drive" in problems(dict(good, groups=no_wheels))[0]
+    assert problems(dict(good, groups=no_wheels, locomotion="walker")) == []
+
+
+def test_light_wheels_gain_mass_and_inertia_together():
+    from robot.fight.webexport import light_wheels
+
+    _, m = _robot("wedge")
+    p = m.group("wl").parts[0]
+    want = p.inertia * (3e-3 / p.mass)
+    p.inertia, p.mass = p.inertia * (5e-4 / p.mass), 5e-4
+    light_wheels(m)
+    assert m.group("wl").mass == pytest.approx(3e-3) and np.allclose(m.group("wl").inertia, want)
+    assert m.group("wr").mass == pytest.approx(.004)

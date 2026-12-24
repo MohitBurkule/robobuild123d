@@ -23,16 +23,17 @@ def tyre():
     return one(bd.revolve(bd.Plane.XY * bd.make_face(bd.Polyline(*pts, close=True)), bd.Axis.X))
 
 
-def hub(rear, flat=-1):
+def hub(rear, side=1):
     """Hub and belt pulley in one print: D bore on the motor shaft (rear) or a plain bore on the 2 mm axle pin (front).
-    `flat` is the Y side of the motor shaft's flat."""
+    `side` -1 turns the bore for the left motor, whose hub is the mirror image."""
     r, w = P.pulley_r(), GROOVE_W / 2
     body = rod_x(P.HUB_R + SEAT, -P.WHEEL_W / 2, P.WHEEL_W / 2) + rod_x(r + FLANGE, *PULLEY)
     body -= rod_x(P.BIG, BELT_X - w, BELT_X + w) - rod_x(r, *PULLEY) + bd.Pos(BELT_X, 0, 0) * bd.Rot(0, 90, 0) * bd.Torus(r, GROOVE_R)
     if rear:
-        depth = P.SHAFT_END + motor_x_local() + SHAFT_ROOM
-        edge = sorted((flat * (P.SHAFT_FLAT + FLAT_GAP), flat * P.HUB_R))
-        return one(body - (rod_x(P.SHAFT_R - P.PRESS / 2, PULLEY[0] - 1, depth) - span(-P.BIG, P.BIG, *edge, -P.HUB_R, P.HUB_R)))
+        depth = P.MOT.tip + motor_x_local() + SHAFT_ROOM
+        bore = rod_x(P.MOT.shaft_r - P.PRESS / 2, PULLEY[0] - 1, depth)
+        bore -= span(-P.BIG, P.BIG, -P.HUB_R, P.HUB_R, P.MOT.flat + FLAT_GAP, P.HUB_R)
+        return one(body - bd.Rot(side * P.MOT.roll, 0, 0) * bore)
     return one(body + rod_x(THRUST_R, P.WHEEL_W / 2, P.TRAY_IN - P.RUN - P.WHEEL_X) - rod_x(P.PIN_R + PIN_GAP, -P.BIG, P.BIG))
 
 

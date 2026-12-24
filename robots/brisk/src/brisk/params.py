@@ -2,8 +2,20 @@
 
 Outside sizes come from a camera solved on the AWS 76 photo (pose/solve_camera.py), scaled so the wheel trays are 100 mm
 across (AWS 76 robots had to fit the old 4 inch cube). Inside sizes are ours: the photos do not show them.
+Swap a bought part by its catalogue id: the tub, the tray and the spec follow (robot/cad/chassis).
 """
 import math
+
+from robot.cad.chassis import Gearmotor, Pack, Servo
+
+# ---------------------------------------------------------------- bought parts, by catalogue id
+MOTOR = "n10_2200rpm_6v"
+SERVO = "servo_cs07"
+BATTERY = "lipo_2s_180"
+ESC = "malenki_nano"
+QUARTER = 90
+MOT, PACK, BOARD = Gearmotor.of(MOTOR, roll=QUARTER), Pack.of(BATTERY, -QUARTER), Pack.of(ESC)
+LIFT_SERVO = Servo.of(SERVO, (QUARTER, 0, -QUARTER))       # output along -X
 
 FIT, RUN, SLIDE = 0.1, 0.4, 0.2         # touching, running and drop-in gaps
 WALL, FLOOR_T, WALL_OUT = 1.6, 1.3, 1.8
@@ -19,10 +31,7 @@ REAR_Y, FRONT_Y = -15.0, 13.7
 WHEEL_X = 40.2
 PULLEY_X0 = 31.1                         # inner face of the belt pulley
 BELT_X = (PULLEY_X0 + WHEEL_X - WHEEL_W / 2) / 2
-MOTOR = "n10_2200rpm_6v"
-MOTOR_FACE, MOTOR_TAIL, SHAFT_END = 10.55, -10.55, 19.55      # along the motor's own axis
-MOTOR_HALF_Y, MOTOR_SIDE, MOTOR_FRONT = 6.0, 0.25, 0.3
-SHAFT_R, SHAFT_FLAT = 1.5, 1.0
+MOTOR_HALF_Y, MOTOR_SIDE, MOTOR_FRONT = MOT.width / 2, 0.25, 0.3
 PIN_R = 1.0
 BELT_ID, BELT_CS, BELT_STRETCH = 26.0, 1.0, 1.02
 
@@ -31,7 +40,8 @@ GROUND = 1.7
 FLOOR = GROUND + FLOOR_T
 OUT_X, BODY_X = 50.0, 30.5
 BAY_X = BODY_X - WALL
-REAR, FRONT = -29.2, 37.0
+REAR = -29.2
+FRONT = 37.0
 BAY_Y = (REAR + WALL, FRONT - WALL)
 DECK_Z, RIM_Z = 26.2, 12.3
 TRAY_IN = OUT_X - WALL_OUT
@@ -72,23 +82,22 @@ RIB_HALF, RIB_DEPTH, RIB_V = 2.7, 5.5, (30.0, 50.9)
 WEB_V, WEB_T = (28.5, 34.4), 4.0
 
 # ---------------------------------------------------------------- servo, battery, electronics
-SERVO = "servo_cs07"
-SERVO_L, SERVO_WID, SERVO_H, SERVO_EARS = 23.0, 12.0, 22.7, 32.0
-EAR_LOCAL, EAR_T, SHAFT_OFF = 6.9, 2.5, 5.9
+SERVO_H, SERVO_L, SERVO_WID = LIFT_SERVO.body.size
+EAR_LOCAL, EAR_T, SHAFT_OFF = -LIFT_SERVO.ears[0].center[0], LIFT_SERVO.ears[0].size[0], 5.9
 SERVO_FRONT_X = 2.85
 SERVO_X = SERVO_FRONT_X + SERVO_H / 2
 SERVO_Y = C[0] + SHAFT_OFF - SERVO_L / 2
 EAR_X = SERVO_X - EAR_LOCAL
 SPLINE_GAP, HORN_CBORE = 0.08, 1.5         # the arm's hub sits on the output spline, a hair off the case
-BATTERY, BATTERY_SIZE = "lipo_2s_180", (18.0, 28.0, 10.0)
-BATTERY_AT = (-16.5, -13.5, 19.65)
-ESC, ESC_SIZE = "malenki_nano", (23.0, 16.0, 5.0)
-ESC_AT = (-0.5, 18.6, FLOOR + 2.65)
+BATTERY_SIZE = PACK.size
+BATTERY_AT = (-16.5, REAR + WALL + FIT + BATTERY_SIZE[1] / 2, 19.65)       # against the rear wall
+ESC_SIZE, ESC_PAD = BOARD.size, 0.15       # on a thin foam pad
+ESC_AT = (-0.5, 18.6, FLOOR + ESC_PAD + ESC_SIZE[2] / 2)
 SWITCH, SWITCH_AT = "switch_slide_12x4", (-14.0, REAR + 2.0, 8.0)
 TRAY_T = 0.9
 FIN_Y, FIN_BAR = (-20.0, -11.0), 7.0       # the bars are low: leads pass over them
 CRADLE_X, CRADLE_UP = 11.0, 0.6
-ESC_RAIL_T, ESC_RAIL_H, ESC_OPEN = 1.2, 2.0, 1.0
+ESC_RAIL_T, ESC_RAIL_H, ESC_LAP = 1.2, 2.0, 4.0        # rails round the board's corners: thickness, height, reach along each side
 SWITCH_SIZE = (11.9, 3.9)
 
 # ---------------------------------------------------------------- lid
@@ -101,7 +110,7 @@ KNUCKLE_R = 3.2
 NOTCH_Y = -9.4
 LID_SCREW = (27.4, -11.5)
 SIDE_SCREW = (-24.45, 22.4)               # y, z of the button screw high in the right wheel tray (photo)
-BOSS_HALF, BOSS_Z, BOSS_IN, POST_IN = 2.6, 16.5, 1.8, 2.3       # lid screw boss and the lid's post on it: half length, bottom, material inboard
+BOSS_HALF, BOSS_Z, BOSS_IN, POST_IN = 2.6, 16.5, 1.7, 2.3       # lid screw boss and the lid's post on it: half length, bottom, material inboard
 SIDE_WALL, SIDE_DEPTH = 1.55, 6.6                   # material round the side screw, depth of its boss from the bay wall
 SCOOP_R, SCOOP_IN, SCOOP_UP = 1.5, 0.6, 0.3      # groove in the bay's rim, clear of the blend round the lid's side boss
 TIER_COVE = 1.05                         # step round the lid's top edge
@@ -121,11 +130,16 @@ def under(y, gap=0.0):
 
 
 def motor_x():
-    return BAY_X - MOTOR_FRONT - MOTOR_FACE
+    return BAY_X - MOTOR_FRONT - MOT.face
+
+
+def motor_out():
+    """How far a motor slides inwards before it lifts out: its shaft end is then clear of the lid screw boss."""
+    return motor_x() + MOT.tip - (LID_SCREW[0] - BOSS_IN) + ROOM
 
 
 def fin_x():
-    return motor_x() + MOTOR_TAIL - FIT
+    return motor_x() + MOT.back - FIT
 
 
 def pulley_r():
