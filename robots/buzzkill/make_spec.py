@@ -59,7 +59,7 @@ def parts():
         turn = [0, 0, 0 if s > 0 else 180]
         out += [cots(f"drive_{k}", "motor", "bbb_n10_1000rpm", (s * K.MOTOR_X, K.AXLE_Y, K.AXLE_Z), turn, retained="pocket",
                      retained_reason="printed cradle on five sides, a blade of the bolted lid on top"),
-                cots(f"wheel_{k}", "wheel", "durahubs_25", (s * K.WHEEL_X, K.AXLE_Y, K.AXLE_Z), turn),
+                cots(f"wheel_{k}", "wheel", "durahubs_25", (s * K.WHEEL_X, K.AXLE_Y, K.AXLE_Z), [90, 0, turn[2]]),
                 made(f"fork_{k}", "fork", f"fork_{k}", print_orientation="-x" if s > 0 else "+x", label="ground fork", **nylon),
                 *(cots(f"nut_fork_{k}{i}", "nut", "nut_m2", (s * (K.FORK_X1 - K.FORK_T - NUT_H / 2), *p), (0, 90, 0)) for i, p in enumerate(K.FORK_BOLTS))]
     return out
@@ -126,17 +126,17 @@ def wires():
         return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, "via": [at(*v) for v in via], **kw}
     over = K.PACK_AT[2] + K.PACK[2] / 2 + 3.0          # lane above pack and motors, under the lid
     aft = K.AXLE_Y + 9.5                               # between pack and motors
-    return [w("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 20, [(-1.0, -29, 9), (-3, -35, 14)], connector="JST RCY"),
+    return [w("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 20, [(-1.0, -29, 9), (-3, -35, 14)], connector="2 mm bullet"),
             w("w_sw_wesc", "switch.out", "wesc.bat", "power", 20, [(2, -34, over + 1), (12, aft, over), (30, -14, over - 3)]),
             w("w_sw_rx", "switch.out", "rx.bat", "power", 24, [(-1, -34, over + 1), (-10, aft, over), (-23, -15, 8)]),
             w("w_rx_r", "rx.m1", "drive_r.terminals", "motor", 26, [(-34, 17, 8), (-30, -12, 11), (-12, aft, over), (3, -24, 11)], connector="2 mm bullet"),
             w("w_rx_l", "rx.m2", "drive_l.terminals", "motor", 26, [(-33, -14.5, 9), (-14, aft, over - 1.5), (-3.5, -26, 11)], connector="2 mm bullet"),
             w("w_rx_wesc", "rx.wpn", "wesc.rx", "signal", 28, [(-24, 17, 7), (-24, -8, 10), (-12, aft + 1.5, over), (12, aft + 1.5, over), (27, -12, over - 4)]),
-            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 20, [(33, 16, 9), (28.5, 9, 14), (22, 8.6, 18)])]
+            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 20, [(33, 16, 9), (28.5, 9, 13), (22, 8.8, 17), (19.6, 14, 18.3)])]
 
 
-def lift_back(pid, up, back):
-    return {"parts": [pid], "path": [[0, 0, up], [0, -back, 0], [0, 0, 1]], "reason": "lifts off its ribs, slides back clear of the closed nose, then out of the top"}
+def way_out(parts, reason, *moves):
+    return {"parts": parts, "path": [list(v) for v in moves], "reason": reason}
 
 
 def spec():
@@ -149,9 +149,11 @@ def spec():
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano)", "cells": 2, "indicator": "rx"},
         "weapon_lock": {"type": "external_pin", "note": "pin through one of the disc's holes against the boss; a pit tool, removed before the fight"},
         "modules": [{"id": f"drive_unit_{k}", "root": f"drive_{k}", "parts": [f"wheel_{k}"], "note": unit} for k in "rl"],
-        "teardown": [{"parts": [f"drive_{k}", f"wheel_{k}"], "dir": [0, 0, 1], "reason": "lifts out of its open cradle as one unit"} for k in "rl"]
-        + [lift_back("battery", 6.3, 5.0), lift_back("rx", 6.5, 20.0), lift_back("wesc", 6.5, 24.0)]
-        + [{"parts": [f"fork_{k}"], "path": [[-s * 4.0, 0, 0], [0, 1, 0]], "reason": "slides off the toe into the slot, then out of the front"} for s, k in ((1, "r"), (-1, "l"))],
+        "teardown": [way_out([f"drive_{k}", f"wheel_{k}"], "lifts out of its open cradle as one unit, clear of the sloped rear wall", (0, 0, 12), (0, 3, 0), (0, 0, 1)) for k in "rl"]
+        + [way_out(["battery"], "up, back from under the lid posts, out of the top", (0, 0, 6.2), (0, -5, 0), (0, 0, 1)),
+           way_out(["rx"], "lifts off its ribs, slides back clear of the closed nose, then out of the top", (0, 0, 2.35), (0, -10, 4.5), (0, -10, 0), (0, 0, 1)),
+           way_out(["wesc"], "lifts off its ribs, slides back clear of the closed nose, then out of the top", (0, 0, 3.3), (0, -12, 4), (0, -12, 0), (0, 0, 1))]
+        + [way_out([f"fork_{k}"], "slides off the toe into the slot, then out of the front", (-s * 4.0, 0, 0), (0, 1, 0)) for s, k in ((1, "r"), (-1, "l"))],
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                    {"id": "c_footprint", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
         "reference": [{"image": "reference/buzz_kill_v2.aws77.webp", "mask": "reference/buzz_kill_v2.aws77_mask.png", "view": "iso", "approximate": True}],

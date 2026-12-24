@@ -38,7 +38,7 @@ GAP, SNUG, FIL = 0.3, 0.15, 1.1
 Z_SEAM = Z_TOP - LID_T
 
 # bought parts: BBB N10 gearmotor, DuraHubs 25, BE1806, Turnabot 2S 180, Malenki-Nano, 20 A ESC, slide switch
-N10 = dict(back=12.75, face=11.25, shaft=20.25, w=12.0, h=10.0, boss=2.6)
+N10 = dict(back=11.25, face=11.25, shaft=20.25, w=12.0, h=10.0, boss=2.6)
 WHEEL_R, WHEEL_W, WHEEL_BOSS = 12.5, 6.0, 2.0
 AXLE_Z = FLOOR + N10["h"] / 2
 GROUND = AXLE_Z - WHEEL_R
@@ -51,7 +51,7 @@ PACK = (36.0, 18.0, 11.0)
 PACK_AT = (0.0, SLOT_Y - WALL - FIL - 0.1 - PACK[1] / 2, FLOOR + PACK[2] / 2)
 CRADLE_T = 1.0
 AXLE_Y = PACK_AT[1] - PACK[1] / 2 - 2 * SNUG - CRADLE_T - N10["w"] / 2     # the motor cradles are the pack's rear stop
-RX, RX_AT = (19.0, 32.0, 2.5), (-29.2, 5.2, FLOOR + 1.25)
+RX, RX_AT = (19.0, 32.0, 2.5), (-SLOT_X - WALL - 1.3 - SNUG - 9.5, 5.2, FLOOR + 1.25)
 ESC, ESC_AT = (12.0, 23.0, 4.0), (34.6, 7.3, FLOOR + 2.0)
 SWITCH_Y, SWITCH_PITCH = -38.0, 15.0
 SWITCH_Z = Z_TOP - 1.75                                # its ears lie on the lid
@@ -59,7 +59,7 @@ SWITCH_Z = Z_TOP - 1.75                                # its ears lie on the lid
 LID_SCREWS = ((42.8, -32.8), (15.4, -5.6))
 LID_BOSS_R, SCREW_L = 2.9, 8.0
 POST_FOOT, PILOT_END = 1.0, 0.8                        # plastic under a lid screw's tip; shortfall of the pilot against the screw
-WHEEL_GAP, SHAFT_OUT = 0.7, 0.3                        # wheel to lid post, end of the shaft past the tyre
+WHEEL_GAP, SHAFT_OUT = 0.7, 0.2                        # wheel to lid post, end of the shaft past the tyre
 WHEEL_X = LID_SCREWS[0][0] - LID_BOSS_R - WHEEL_GAP - WHEEL_W / 2          # the wheel lifts out past the lid post
 MOTOR_X = WHEEL_X + WHEEL_W / 2 + SHAFT_OUT - N10["shaft"]
 
@@ -92,7 +92,7 @@ LOCK_HOLE_R, DISC_HOLES = 1.1, ((18.0, 159.0), (16.2, 130.0))
 GROOVES = (((27.2, -37.0), (23.2, 4.0)), ((36.1, -29.0), (28.8, 3.5)), ((46.3, -21.4), (34.2, 4.0)))
 CHEVRONS = ((-8.6, -18.6, 7.5), (7.6, -18.6, 7.5), (-8.8, -8.0, 4.6), (8.8, -8.0, 4.6))
 GROOVE_W, GROOVE_D, CHEVRON_LEAN = 1.3, 0.8, 0.85
-CORNER_CUT = 1.6                                       # blunts the lid's two sharp front corners
+LIP = 1.0                                              # upright band each side of the seam
 SWITCH_CUT, SWITCH_BOSS_R, SWITCH_BOSS_Z = (5.6, 3.2), 2.2, Z_TOP - 6.4
 BLADE_T, MOTOR_BLADE, PACK_BLADE = 1.2, 10.0, 12.0     # lid blades: thickness, lengths
 RX_BLADE, ESC_BLADE = (-4.0, 5.5), (-2.0, -2.5, 5.5)   # y range; x offset and y range
@@ -100,16 +100,17 @@ RX_BLADE, ESC_BLADE = (-4.0, 5.5), (-2.0, -2.5, 5.5)   # y range; x offset and y
 # tub details
 NOSE_Y = FORK_BOLTS[0][0] - FORK_HEAD_R - WALL         # solid plastic ahead of this
 GUSSET_X, GUSSET_Y = 26.4, 11.0                        # solid under the motor boss
-PORT = ((SLOT_X - 1.5, 21.6), (6.0, 19.6), (15.4, 21.4))   # phase leads: from the slot into the right arm
-PORT_R = 1.2
+PORT = ((SLOT_X - 1.5, 21.6), (6.0, 19.4), (14.4, 21.2))   # phase leads: from the slot into the right arm
+PORT_MOUTH, PORT_R = (14.4, 20.8), 1.2                  # y range of the notch in the slot wall; corner radius
 BOSS_FOOT = ((-12.2, -2.8), (-12.4, -7.0), (-2.2, -16.9), (5.8, -21.9), (11.6, -4.8))      # boss outline below the round, off the spin axis
-SHAFT_WELL_R = 4.0                                     # clears the motor's own shaft end
-SINK, RIB = 0.4, 1.1                                   # ribs start inside the floor; rib thickness
-CRADLE_H, CRADLE_BACK, CRADLE_FRONT, CRADLE_LIP, CRADLE_SPAN = 7.0, 1.2, 1.5, 2.0, 1.5
+SHAFT_WELL_R = 3.0                                     # clears the motor's own shaft end
+SINK, RIB = 0.4, 1.3                                   # ribs start inside the floor; rib thickness
+CRADLE_H, CRADLE_BACK, CRADLE_FRONT, CRADLE_LIP, CRADLE_SPAN = 6.0, 1.2, 1.5, 2.0, 1.5
 BOARD_RIB, RX_RIB_H, ESC_RIB_H = (5.0, 3.0), 2.2, 3.0  # half lengths of the ribs beside a board
 PACK_POST, PACK_POST_H, PACK_POST_Y = 1.6, 6.0, 5.0
 PACK_NOSE_X, PACK_NOSE_Z = (5.0, 9.0), (2.0, 8.0)
 WHEEL_CLR, WHEEL_CLR_X = 1.4, 1.2
+TOE_FLAT, TOE_TIP = 0.6, 1.5                           # flat on the toe's outer edge; length taken off its tip
 TOE_ROOT, TOE_TOP = 6.0, 4.0                           # overlap of the toe wedge with the shell
 SEAM_LAP, EDGE_IN = 0.5, 0.3
 
@@ -231,12 +232,27 @@ def hull(inset=0.0, floor=None, top=None):
     return poly(out)
 
 
+def rim(z, inset, z0, z1):
+    """Upright prism on the hull's outline at height z: takes the knife edge off a slanted wall at the seam."""
+    out = [(np.array([0, 0, 1.0]), z1), (np.array([0, 0, -1.0]), -z0)]
+    mid = middle_planes()
+    walls = [*side_planes().values(), mid["back"], mid["slope_back"], mid["ramp"]]
+    walls += [(n * [-1, 1, 1], d) for n, d in side_planes().values()]
+    for n, d in walls:
+        across = math.hypot(n[0], n[1])
+        out.append((np.array([n[0], n[1], 0]) / across, (d - inset - n[2] * z) / across))
+    return poly(out)
+
+
 def toe():
     """Right toe: the wedge that carries on below the belly plane."""
     s, m = side_planes(), middle_planes()
     p = (SLOT_X, CHIN[1], 0.0)
     belly = through(at(CHIN, 0.0), p, TOE, inside=(SLOT_X, CHIN[1], Z_TOP))
-    return poly([s["cheek"], m["ramp"], belly, (np.array([-1.0, 0, 0]), -SLOT_X), (np.array([0, -1.0, 0]), -(CHIN[1] - TOE_ROOT)),
+    edge = s["cheek"][0] + belly[0]                    # a flat instead of the knife edge between cheek and belly
+    edge = edge / np.linalg.norm(edge)
+    blunt = (edge, edge @ np.array(TOE) - TOE_FLAT)
+    return poly([s["cheek"], m["ramp"], belly, blunt, (np.array([0, 1.0, 0]), TOE[1] - TOE_TIP), (np.array([-1.0, 0, 0]), -SLOT_X), (np.array([0, -1.0, 0]), -(CHIN[1] - TOE_ROOT)),
                  (np.array([0, 0, 1.0]), TOE_TOP), s["jaw"]])
 
 
@@ -309,10 +325,14 @@ def lid_boss(x, y):
     return cz(r, x, y, z0, Z_SEAM) + bx(x - r, x + r, y, SLOT_Y - WALL / 2, z0, Z_SEAM)      # behind the slot, over the battery
 
 
+def not_hollow():
+    """Where the shell stays solid: round the slot, the nose, under the motor boss."""
+    return slot(WALL) + bx(-FAR, FAR, NOSE_Y, FAR, -FAR, FAR) + bx(SLOT_X, GUSSET_X, GUSSET_Y, FAR, -FAR, FAR)
+
+
 def tub_shell():
     outer = hull(top=Z_SEAM)
-    cav = hull(WALL, FLOOR, Z_SEAM + 1) - slot(WALL) - bx(-FAR, FAR, NOSE_Y, FAR, -FAR, FAR) - bx(SLOT_X, GUSSET_X, GUSSET_Y, FAR, -FAR, FAR)
-    body = outer + both(toe()) - slot() - cav
+    body = outer + both(toe()) - slot() - (hull(WALL, FLOOR, Z_SEAM + 1) - not_hollow())
     for x, y in LID_SCREWS:
         body += both(lid_boss(x, y) & hull(EDGE_IN, top=Z_SEAM))
     return body
@@ -376,9 +396,11 @@ def wheel_slot():
 
 
 def port():
+    """Lead channel behind the slot wall, and a notch down from the ramp beside the motor's leads."""
     (x0, x1), (y0, y1), (z0, z1) = PORT
-    b = bx(x0, x1, y0, y1, z0, z1)
-    return fillet(b.edges().filter_by(Axis.X), PORT_R)
+    lane = bx(SLOT_X, x1, y0, y1, z0, z1)
+    notch = bx(x0, SLOT_X + WALL, *PORT_MOUTH, z0, WPN_Z)
+    return fillet(lane.edges().filter_by(Axis.X), PORT_R) + fillet(notch.edges().filter_by(Axis.X), PORT_R)
 
 
 def fork_cuts():
@@ -390,6 +412,8 @@ def fork_cuts():
 def tub():
     s = one(tub_shell() + motor_boss() + both(pod()))
     s = soften(s)
+    posts = both(lid_boss(*LID_SCREWS[0]))
+    s -= rim(Z_SEAM - LIP, WALL, Z_SEAM - LIP, Z_SEAM + 1) - not_hollow() - posts
     s -= both(wheel_slot()) + both(fork_cuts()) + port()
     s -= cx(SHAFT_WELL_R, SLOT_X - 1, BOSS_FACE + 1, WPN_Y, WPN_Z)                     # hole behind the motor's own shaft end
     for y, z in stator_holes():
@@ -415,10 +439,7 @@ def pusher(x, y, w, l, z):
 
 
 def lid():
-    s = (hull() & bx(-FAR, FAR, -FAR, FAR, Z_SEAM, Z_TOP + 1)) - slot()
-    out = Vector(1, 1, 0).normalized()
-    corner = Plane(Vector(*LID_B, Z_SEAM) + out * (LID_T - CORNER_CUT), z_dir=out)
-    s -= both(corner * Pos(0, 0, LID_T) * Box(FAR / 2, FAR / 2, 2 * LID_T))
+    s = (hull() & rim(Z_SEAM + LIP, 0, Z_SEAM, Z_TOP + 1)) - slot()
     for x, y, h in CHEVRONS:
         s -= groove((x - h * CHEVRON_LEAN, y - h), (x, y)) + groove((x + h * CHEVRON_LEAN, y - h), (x, y))
     for p, q in GROOVES:
