@@ -1,0 +1,110 @@
+{
+ "spec": "/home/user/robobuild123d/robots/dantomthor/spec.json",
+ "rendered_at": 1798067594.6120079,
+ "bodies": [
+  "base",
+  "mount",
+  "shell",
+  "skirt_r",
+  "skirt_l",
+  "scoop",
+  "scoop_lip",
+  "arm",
+  "blade",
+  "servo_gear",
+  "pin",
+  "nut_blade",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_shell_rf",
+  "scr_shell_rb",
+  "scr_scoop_r0",
+  "scr_scoop_r1",
+  "scr_motor_r0",
+  "scr_motor_r1",
+  "scr_shell_lf",
+  "scr_shell_lb",
+  "scr_scoop_l0",
+  "scr_scoop_l1",
+  "scr_motor_l0",
+  "scr_motor_l1",
+  "scr_servo_0",
+  "scr_switch_0",
+  "scr_servo_1",
+  "scr_switch_1",
+  "scr_mount_0",
+  "scr_mount_1",
+  "scr_mount_2",
+  "scr_blade"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    30.7,
+    8.65
+   ],
+   "to": [
+    25.6,
+    13.4,
+    13.55
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    28.6,
+    13.4,
+    13.55
+   ],
+   "to": [
+    15.2,
+    -14.5,
+    6.15
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    23.2,
+    -37.5,
+    6.15
+   ],
+   "to": [
+    -8.100000000000001,
+    -8.000000000000002,
+    11.0
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    23.2,
+    -14.5,
+    6.15
+   ],
+   "to": [
+    8.100000000000001,
+    -2.0,
+    11.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    15.2,
+    -37.5,
+    6.15
+   ],
+   "to": [
+    -22.459,
+    -20.861,
+    23.678
+   ]
+  }
+ }
+}

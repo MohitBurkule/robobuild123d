@@ -1,0 +1,2514 @@
+{
+ "name": "The Undertaker",
+ "profile": "aws2025",
+ "robot_type": "horizontal_spinner",
+ "archetype": "horizontal_spinner",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "The Undertaker",
+  "source": "AWS wiki photos aws65, aws66, aws67"
+ },
+ "proven_design": {
+  "robot": "The Undertaker",
+  "source": "AWS wiki photos aws65, aws66, aws67"
+ },
+ "reference": [
+  {
+   "image": "reference/the_undertaker.aws67.webp",
+   "mask": "reference/the_undertaker.aws67_mask.png",
+   "view": "front",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "shell",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "shell",
+     "side": 1,
+     "holes": [
+      [
+       [
+        46.8,
+        -29.2,
+        23.6
+       ],
+       [
+        -1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.2
+       }
+      ],
+      [
+       [
+        46.8,
+        -18.6,
+        14.6
+       ],
+       [
+        -1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.2
+       }
+      ],
+      [
+       [
+        16.322727272727274,
+        1.6124401372405566,
+        18.6
+       ],
+       [
+        -0.7772727272727273,
+        -0.6291638160590741,
+        0.0
+       ],
+       "M2x6",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.5
+       }
+      ],
+      [
+       [
+        43.4,
+        -29.2,
+        9.799999999999999
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.8
+       }
+      ],
+      [
+       [
+        15.2,
+        -0.6,
+        9.799999999999999
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.8
+       }
+      ],
+      [
+       [
+        21.0,
+        -56.3,
+        28.8
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.6
+       }
+      ],
+      [
+       [
+        -46.8,
+        -29.2,
+        23.6
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.2
+       }
+      ],
+      [
+       [
+        -46.8,
+        -18.6,
+        14.6
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.2
+       }
+      ],
+      [
+       [
+        -16.322727272727274,
+        1.6124401372405566,
+        18.6
+       ],
+       [
+        0.7772727272727273,
+        -0.6291638160590741,
+        0.0
+       ],
+       "M2x6",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.5
+       }
+      ],
+      [
+       [
+        -43.4,
+        -29.2,
+        9.799999999999999
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.8
+       }
+      ],
+      [
+       [
+        -15.2,
+        -0.6,
+        9.799999999999999
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.8
+       }
+      ],
+      [
+       [
+        -21.0,
+        -56.3,
+        28.8
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.6
+       }
+      ],
+      [
+       [
+        0.0,
+        -56.6,
+        9.799999999999999
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 6.8
+       }
+      ],
+      [
+       [
+        0.0,
+        -35.4,
+        28.8
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "side": "thread",
+        "engage": 5.6
+       }
+      ],
+      [
+       [
+        6.037676641782176,
+        -10.248472231924058,
+        24.6
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x4",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.0,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -6.037676641782176,
+        0.2484722319240582,
+        24.6
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x4",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.0,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        3.9363541739430437,
+        -0.47174251866336814,
+        24.6
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x4",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.0,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -3.9363541739430437,
+        -9.528257481336631,
+        24.6
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x4",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.0,
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "solid_fraction": 1.0,
+   "label": "black printed body: deck, walls, motor pad, lid block"
+  },
+  {
+   "id": "base",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "base",
+     "side": 1,
+     "holes": [
+      [
+       [
+        43.4,
+        -29.2,
+        8.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.2,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        15.2,
+        -0.6,
+        8.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.2,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -43.4,
+        -29.2,
+        8.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.2,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -15.2,
+        -0.6,
+        8.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.2,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        0.0,
+        -56.6,
+        8.6
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.2,
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "solid_fraction": 1.0,
+   "label": "bottom plate, screwed from below"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "lid",
+     "side": 1,
+     "holes": [
+      [
+       [
+        21.0,
+        -56.3,
+        31.2
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.4,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -21.0,
+        -56.3,
+        31.2
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.4,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        0.0,
+        -35.4,
+        31.2
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.4,
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "solid_fraction": 1.0,
+   "label": "'Rest in pieces' lid over the electronics",
+   "serviceable": true
+  },
+  {
+   "id": "nose_guard",
+   "kind": "armor",
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#39454a",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "guard",
+     "side": 1,
+     "holes": [
+      [
+       [
+        17.1,
+        2.241603953299631,
+        18.6
+       ],
+       [
+        -0.7772727272727273,
+        -0.6291638160590741,
+        0.0
+       ],
+       "M2x6",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.5,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -17.1,
+        2.241603953299631,
+        18.6
+       ],
+       [
+        0.7772727272727273,
+        -0.6291638160590741,
+        0.0
+       ],
+       "M2x6",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 1.5,
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "1 mm bent strip round the nose"
+  },
+  {
+   "id": "side_r",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "side",
+     "side": 1,
+     "holes": [
+      [
+       [
+        49.599999999999994,
+        -29.2,
+        23.6
+       ],
+       [
+        -1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.8,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        49.599999999999994,
+        -18.6,
+        14.6
+       ],
+       [
+        -1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.8,
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "solid_fraction": 1.0,
+   "label": "side guard with the front skid leg"
+  },
+  {
+   "id": "side_l",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "side",
+     "side": -1,
+     "holes": [
+      [
+       [
+        -49.599999999999994,
+        -29.2,
+        23.6
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.8,
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -49.599999999999994,
+        -18.6,
+        14.6
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       "M2x8",
+       {
+        "head": "button",
+        "into": "tapped",
+        "grip": 2.8,
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "label": "side guard with the front skid leg"
+  },
+  {
+   "id": "hub_r",
+   "kind": "wheel_hub",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "hub",
+     "side": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "solid_fraction": 1.0,
+   "rotates_with": "wheel_r",
+   "label": "printed dished hub, D bore"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2f9c98",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "tyre",
+     "side": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "tyre_of": "hub_r",
+   "rotates_with": "wheel_r",
+   "label": "teal ribbed TPU tyre"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    24.649999999999995,
+    -51.6,
+    15.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_l",
+   "kind": "wheel_hub",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#222325",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "hub",
+     "side": -1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "rotates_with": "wheel_l",
+   "label": "printed dished hub, D bore"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2f9c98",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "tyre",
+     "side": -1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "tyre_of": "hub_l",
+   "rotates_with": "wheel_l",
+   "label": "teal ribbed TPU tyre"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -24.649999999999995,
+    -51.6,
+    15.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "bbb_be1806_2300kv__fixed",
+   "at": [
+    0,
+    -5.0,
+    13.350000000000001
+   ],
+   "rot": [
+    0,
+    90,
+    139.0
+   ],
+   "rotates_with": "fixed",
+   "ports": {
+    "phases": [
+     -7.7,
+     0.216,
+     -12.398
+    ]
+   },
+   "label": "BE1806, base up under the pad, bell down",
+   "exposed": true,
+   "exposed_reason": "the real robot's motor hangs in the open-bottomed nose over the blade"
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "bbb_be1806_2300kv__bell",
+   "at": [
+    0,
+    0,
+    10.55
+   ],
+   "rot": [
+    0,
+    90,
+    180
+   ],
+   "role": "rotor",
+   "exposed": true,
+   "exposed_reason": "the bell carries the blade under the open nose, as on the real robot",
+   "label": "BE1806 bell, turns with the blade",
+   "parent": "blade",
+   "rotates_with": "blade"
+  },
+  {
+   "id": "blade",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "waterjet",
+   "color": "#c9beb2",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "blade",
+     "side": 1,
+     "holes": [
+      [
+       [
+        3.1819805153394642,
+        3.181980515339464,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -3.181980515339464,
+        3.1819805153394642,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -3.1819805153394647,
+        -3.181980515339464,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ],
+      [
+       [
+        3.181980515339463,
+        -3.1819805153394647,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    -5.0,
+    2.8000000000000016
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "countersink"
+   ],
+   "rotates_with": "blade",
+   "label": "2 mm steel ring blade with one hooked tooth",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "pivot": [
+     0,
+     -5.0,
+     2.8000000000000016
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "ring",
+    "motor": "weapon_motor_stator",
+    "cells": 2,
+    "reduction": 1.0,
+    "spin_axis": [
+     0,
+     0,
+     1
+    ],
+    "spin_dir": "cw",
+    "supported_both_ends": false,
+    "teeth": 1
+   }
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#c9beb2",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "shaft",
+     "side": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shaft_of": "weapon_motor_stator",
+   "stock": "2 mm motor shaft",
+   "label": "the BE1806's own 2 mm shaft; its stub centres the blade",
+   "parent": "blade",
+   "rotates_with": "blade"
+  },
+  {
+   "id": "shim",
+   "kind": "other",
+   "material": "brass",
+   "process": "laser",
+   "color": "#c9beb2",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "shim",
+     "side": 1,
+     "holes": [
+      [
+       [
+        3.1819805153394642,
+        3.181980515339464,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -3.181980515339464,
+        3.1819805153394642,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ],
+      [
+       [
+        -3.1819805153394647,
+        -3.181980515339464,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ],
+      [
+       [
+        3.181980515339463,
+        -3.1819805153394647,
+        -1.0
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       "M2x4",
+       {
+        "head": "csk",
+        "into": "tapped",
+        "grip": 2.3,
+        "sink": 0.1,
+        "fit": "loose",
+        "side": "head"
+       }
+      ]
+     ]
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "label": "0.3 mm brass shim between bell and blade",
+   "parent": "blade",
+   "rotates_with": "blade"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "at": [
+    0.0,
+    -34.7,
+    15.424999999999999
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -4.4,
+    -48.5,
+    24.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "label": "Malenki Nano: receiver + 2 drive ESCs"
+  },
+  {
+   "id": "weapon_esc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    26.5,
+    -19.6,
+    11.799999999999999
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -28.9,
+    -41.0,
+    26.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "retained": "adhesive",
+   "label": "POWER, white ON mark on the deck",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "name",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#f2f2f4",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "name",
+     "side": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    28.8
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "adhesive",
+   "label": "'UNDERTAKER' in cut film",
+   "volume_mm3": 23.6,
+   "solids": 10,
+   "solids_reason": "separate cut letters of one sticker"
+  },
+  {
+   "id": "name_the",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#33353a",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "name_the",
+     "side": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    28.8
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "adhesive",
+   "label": "'The' in cut film",
+   "volume_mm3": 2.4,
+   "solids": 3,
+   "solids_reason": "separate cut letters of one sticker"
+  },
+  {
+   "id": "motto",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#f2f2f4",
+   "shape": {
+    "type": "model",
+    "file": "src/ut_parts.py",
+    "params": {
+     "part": "motto",
+     "side": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    31.2
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "adhesive",
+   "label": "'Rest in pieces' in cut film",
+   "volume_mm3": 8.6,
+   "solids": 14,
+   "solids_reason": "separate cut letters of one sticker"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_side_r0",
+   "designation": "M2x8",
+   "at": [
+    49.6,
+    -29.2,
+    23.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.8,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_side_r1",
+   "designation": "M2x8",
+   "at": [
+    49.6,
+    -18.6,
+    14.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.8,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_nose_r",
+   "designation": "M2x6",
+   "at": [
+    17.1,
+    2.2416,
+    18.6
+   ],
+   "dir": [
+    -0.777273,
+    -0.629164,
+    0.0
+   ],
+   "through": [
+    "nose_guard"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the strip is rolled round the nose; each screw is square to the strip and the nose where it passes through"
+  },
+  {
+   "id": "s_base_r0",
+   "designation": "M2x8",
+   "at": [
+    43.4,
+    -29.2,
+    8.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "blade"
+   ]
+  },
+  {
+   "id": "s_base_r1",
+   "designation": "M2x8",
+   "at": [
+    15.2,
+    -0.6,
+    8.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "blade"
+   ]
+  },
+  {
+   "id": "s_lid_r",
+   "designation": "M2x8",
+   "at": [
+    21.0,
+    -56.3,
+    31.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.4,
+    "tap_d": 1.6,
+    "thread_depth": 6.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_side_l0",
+   "designation": "M2x8",
+   "at": [
+    -49.6,
+    -29.2,
+    23.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.8,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_side_l1",
+   "designation": "M2x8",
+   "at": [
+    -49.6,
+    -18.6,
+    14.6
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.8,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_nose_l",
+   "designation": "M2x6",
+   "at": [
+    -17.1,
+    2.2416,
+    18.6
+   ],
+   "dir": [
+    0.777273,
+    -0.629164,
+    0.0
+   ],
+   "through": [
+    "nose_guard"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "the strip is rolled round the nose; each screw is square to the strip and the nose where it passes through"
+  },
+  {
+   "id": "s_base_l0",
+   "designation": "M2x8",
+   "at": [
+    -43.4,
+    -29.2,
+    8.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "blade"
+   ]
+  },
+  {
+   "id": "s_base_l1",
+   "designation": "M2x8",
+   "at": [
+    -15.2,
+    -0.6,
+    8.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "blade"
+   ]
+  },
+  {
+   "id": "s_lid_l",
+   "designation": "M2x8",
+   "at": [
+    -21.0,
+    -56.3,
+    31.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.4,
+    "tap_d": 1.6,
+    "thread_depth": 6.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_base_b",
+   "designation": "M2x8",
+   "at": [
+    0.0,
+    -56.6,
+    8.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_lid_f",
+   "designation": "M2x8",
+   "at": [
+    0.0,
+    -35.4,
+    31.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "shell",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.4,
+    "tap_d": 1.6,
+    "thread_depth": 6.1
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_stator_0",
+   "designation": "M2x4",
+   "at": [
+    6.0377,
+    -10.2485,
+    24.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_stator_1",
+   "designation": "M2x4",
+   "at": [
+    -6.0377,
+    0.2485,
+    24.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_stator_2",
+   "designation": "M2x4",
+   "at": [
+    3.9364,
+    -0.4717,
+    24.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_stator_3",
+   "designation": "M2x4",
+   "at": [
+    -3.9364,
+    -9.5283,
+    24.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_blade_0",
+   "designation": "M2x4",
+   "at": [
+    3.182,
+    -1.818,
+    1.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "blade",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.6,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.75,
+    "sink": 0.1,
+    "grip": 2.3,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_blade_1",
+   "designation": "M2x4",
+   "at": [
+    -3.182,
+    -1.818,
+    1.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "blade",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.6,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.75,
+    "sink": 0.1,
+    "grip": 2.3,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_blade_2",
+   "designation": "M2x4",
+   "at": [
+    -3.182,
+    -8.182,
+    1.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "blade",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.6,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.75,
+    "sink": 0.1,
+    "grip": 2.3,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_blade_3",
+   "designation": "M2x4",
+   "at": [
+    3.182,
+    -8.182,
+    1.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "blade",
+    "shim"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.6,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.75,
+    "sink": 0.1,
+    "grip": 2.3,
+    "tap_d": 1.6,
+    "thread_depth": 2.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  }
+ ],
+ "connections": [
+  {
+   "a": "motor_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "hub D bore pressed on the 3 mm gearmotor D shaft: the flat carries the torque, the interference holds the hub axially",
+   "interference_mm": 0.06,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "gearmotor sits in a printed pocket closed on all sides; the screwed base plate closes the bottom"
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the rim and trapped between two lips",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "hub D bore pressed on the 3 mm gearmotor D shaft: the flat carries the torque, the interference holds the hub axially",
+   "interference_mm": 0.06,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "gearmotor sits in a printed pocket closed on all sides; the screwed base plate closes the bottom"
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the rim and trapped between two lips",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the motor maker presses the shaft into the bell",
+   "interference_mm": 0.02
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "weapon_shaft",
+   "method": "shaft",
+   "reason": "the motor's own two ball bearings in the stator bore"
+  },
+  {
+   "a": "blade",
+   "b": "weapon_shaft",
+   "method": "shaft",
+   "reason": "the shaft stub passes through the blade's centre hole; the four countersunk M2 screws into the bell carry the torque"
+  },
+  {
+   "a": "rx_esc",
+   "b": "shell",
+   "method": "glue",
+   "reason": "bonded on the shelf over the drive motors with a full-face neoprene glue pad; block walls take the sideways load"
+  },
+  {
+   "a": "weapon_esc",
+   "b": "base",
+   "method": "glue",
+   "reason": "bonded to the base plate with a full-face neoprene glue pad; columns and walls beside it take the sideways load"
+  },
+  {
+   "a": "switch",
+   "b": "shell",
+   "method": "glue",
+   "reason": "bonded all round into its deck slot; the slot walls take the sideways load of a push"
+  },
+  {
+   "a": "battery",
+   "b": "shell",
+   "method": "interlock",
+   "reason": "pack stands between base plate and deck, printed ribs hold it on all four sides"
+  },
+  {
+   "a": "name",
+   "b": "shell",
+   "method": "tape",
+   "reason": "self-adhesive film letters, where the real robot has paint; decoration, carries no load"
+  },
+  {
+   "a": "name_the",
+   "b": "shell",
+   "method": "tape",
+   "reason": "self-adhesive film letters, where the real robot has paint; decoration, carries no load"
+  },
+  {
+   "a": "motto",
+   "b": "lid",
+   "method": "tape",
+   "reason": "self-adhesive film letters, where the real robot has paint; decoration, carries no load"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_rcy",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "weapon_esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 6
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 6
+  },
+  {
+   "id": "w_wpn",
+   "from": "rx_esc.wpn",
+   "to": "weapon_esc.rx",
+   "awg": 30,
+   "kind": "signal",
+   "slack_mm": 6
+  },
+  {
+   "id": "w_phase",
+   "from": "weapon_esc.motor",
+   "to": "weapon_motor_stator.phases",
+   "awg": 24,
+   "kind": "motor",
+   "slack_mm": 6
+  }
+ ],
+ "weapon_lock": {
+  "type": "removable_pin",
+  "holes": [
+   "blade",
+   "base"
+  ]
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "can_run_inverted": false,
+ "allow_overlap": [
+  {
+   "a": "motor_r",
+   "b": "hub_r",
+   "max_depth_mm": 0.12,
+   "reason": "deliberate press fit of the hub D bore on the 3 mm D shaft (0.06 mm on diameter)"
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_l",
+   "max_depth_mm": 0.12,
+   "reason": "deliberate press fit of the hub D bore on the 3 mm D shaft (0.06 mm on diameter)"
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ]
+}

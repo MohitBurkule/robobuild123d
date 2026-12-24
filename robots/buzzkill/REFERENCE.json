@@ -1,0 +1,9 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 2,
+ "weapon": {"kind": "disc", "axis": "x", "position": "front"},
+ "photos": ["buzz_kill_v2.aws77.webp"],
+ "mask_thr": {"buzz_kill_v2.aws77.webp": 8},
+ "view": {"buzz_kill_v2.aws77.webp": "front_right_iso"},
+ "view_source": {"buzz_kill_v2.aws77.webp": "camera solved from 25 landmarks: azimuth 20 from the robot's right (front = 90), elevation 45; the front points right in the picture, the motor boss is on the robot's right"}
+}
