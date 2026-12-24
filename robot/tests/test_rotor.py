@@ -1,0 +1,168 @@
+"""Weapon numbers come from everything that spins, servos and shared ESC channels count as loads, and part order never matters."""
+
+import math
+
+import numpy as np
+import pytest
+
+from robot import catalog, spec, world
+from robot.checks import Ctx, Options, electrical, impact, mass, power, rotor, spin_dyn
+from robot.checks.electrical import max_cells
+
+UP = {"type": "cylinder", "radius": 6, "height": 4}
+
+
+def ring(r, h=2):
+    return {"type": "cylinder", "radius": r, "height": h}
+
+
+def base(*parts, **extra):
+    d = {"name": "t", "profile": "aws2025", "robot_type": "horizontal_spinner", "electronics": {"cells": 2},
+         "parts": [{"id": "tub", "kind": "structure", "material": "pla", "shape": {"type": "box", "size": [60, 60, 3]}, "at": [0, 0, -30]},
+                   {"id": "bat", "kind": "battery", "catalog": "lipo_2s_180", "at": [0, 0, -20]},
+                   {"id": "rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [-60, 0, -20]},
+                   {"id": "wesc", "kind": "esc", "catalog": "bbb_brushless_esc_20a", "at": [60, 0, -20]},
+                   {"id": "wm", "kind": "weapon_motor", "catalog": "bbb_be1806_2300kv__fixed", "at": [0, 0, -60]}, *parts],
+         "wires": [{"id": "ph", "from": "wesc.motor", "to": "wm.phases", "kind": "motor", "awg": 22},
+                   {"id": "p1", "from": "bat.xt30", "to": "rx.bat", "kind": "power", "awg": 22},
+                   {"id": "p2", "from": "bat.xt30", "to": "wesc.bat", "kind": "power", "awg": 22}], **extra}
+    return d
+
+
+def ctx_of(d, *groups):
+    s = spec.Spec(d)
+    r = world.resolve(s, fast=True)
+    assert not getattr(r, "load_errors", None)
+    c = Ctx(r, world.World.start(r), Options(fast=True, deep=False))
+    c.found = []
+    for g in (mass, power, *groups):
+        c.found += g.run(c)
+    return c
+
+
+def hub(**kw):
+    return {"id": "hub", "kind": "weapon", "material": "aluminium", "shape": UP, "at": [0, 0, 0], "rotates_with": "w",
+            "weapon": {"kind": "disc", "motor": "wm"}, **kw}
+
+
+def disc(**kw):
+    return {"id": "disc", "kind": "other", "material": "steel", "shape": ring(40), "at": [0, 0, 3], "rotates_with": "w", **kw}
+
+
+def test_a_hub_with_a_disc_counts_like_the_whole():
+    c = ctx_of(base(hub(), disc()))
+    m = c.metrics
+    assert m["tip_speed_mph"] == pytest.approx(m["weapon_rpm"] * 80 * math.pi * 60 / 1_609_344, rel=0.01)
+    steel, alu = catalog.density("steel"), catalog.density("aluminium")
+    want = (0.5 * steel * math.pi * 40 ** 4 * 2 + 0.5 * alu * math.pi * 6 ** 4 * 4) * 1e-12
+    assert m["weapon_inertia_kgm2"] == pytest.approx(want, rel=0.02)
+    # one steel part of the same shape as the disc: the same tip speed, nearly the same energy
+    one = ctx_of(base(hub(material="steel", shape=ring(40)))).metrics
+    assert one["tip_speed_mph"] == pytest.approx(m["tip_speed_mph"], rel=0.01)
+    assert one["weapon_energy_j"] == pytest.approx(m["weapon_energy_j"], rel=0.02)
+
+
+def test_the_disc_is_what_the_battery_must_clear():
+    near = {"id": "bat2", "kind": "battery", "catalog": "lipo_2s_180", "at": [0, 0, 11]}
+    d = base(hub(), disc())
+    d["parts"] = [p for p in d["parts"] if p["id"] != "bat"] + [dict(near, id="bat")]
+    c = ctx_of(d, electrical)
+    assert c.metrics["electrical.battery_weapon_gap_mm"] == pytest.approx(11 - 5 - 4, abs=0.1)
+    assert any(f.id == "electrical.battery_weapon_gap" and not f.passed for f in c.found)
+
+
+def test_drive_hubs_and_fixed_parts_are_not_the_rotor():
+    s = spec.Spec(base(hub(), disc(), {"id": "rim", "kind": "hub", "shape": UP, "material": "pla", "at": [50, 0, 0]},
+                       {"id": "spacer", "kind": "other", "shape": UP, "material": "pla", "at": [0, 0, -9], "parent": "hub", "rotates_with": "fixed"}))
+    assert rotor.partners(s, "hub") == {"hub", "disc"}
+
+
+def test_two_weapons_keep_the_stronger_ones_numbers_whatever_the_order():
+    small = {"id": "small", "kind": "weapon", "material": "steel", "shape": ring(15), "at": [0, 80, 0], "weapon": {"kind": "disc", "motor": "wm"}}
+    seen = []
+    for parts in ((hub(), disc(), small), (small, disc(), hub())):
+        m = ctx_of(base(*parts)).metrics
+        assert m["weapon_main"] == "hub" and m["weapon_energy_j.small"] < m["weapon_energy_j"]
+        seen.append((m["weapon_energy_j"], m["weapon_rpm"], m["tip_speed_mph"]))
+    assert seen[0] == pytest.approx(seen[1])
+
+
+def test_spin_up_uses_the_weapons_own_esc():
+    d = base(hub(), disc())
+    got = []
+    for parts in (d["parts"], d["parts"][::-1]):
+        c = ctx_of(dict(d, parts=parts))
+        got.append(spin_dyn._motor_torque_nm(c, next(p for p in c.r.spec.parts if p.id == "hub")))
+    assert got[0] == got[1] and got[0][1] == 15.0      # the motor takes 15 A, its ESC gives 20 A, the drive board 1 A
+    assert got[0][0] == pytest.approx(60 / (2 * math.pi * 2300) * 15)
+
+
+def test_gyro_lift_matches_the_hand_value():
+    from types import SimpleNamespace as N
+
+    w = 10000 * 2 * math.pi / 60
+    bodies = [N(kind="wheel", fastener=False, M=np.array([[1, 0, 0, x], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.0]])) for x in (-40, 40)]
+    c = N(r=None, world=N(bodies=bodies), not_checked=[],
+          metrics={"weapon_energy_j": 0.5 * 1e-5 * (0.85 * w) ** 2, "weapon_rpm": 10000.0, "mass_total_g": 150.0, "weapon_orientation": ""})
+    impact.run(c)
+    assert c.metrics["gyro_lift_yaw_rad_s"] == pytest.approx(5.62, abs=0.01)
+
+
+def servo(catalog_id="servo_cs07"):
+    return {"id": "sv", "kind": "servo", "catalog": catalog_id, "at": [0, 40, 0]}
+
+
+def supply(d):
+    return next(f for f in ctx_of(d, electrical).found if f.id == "electrical.servo_supply")
+
+
+def test_servo_needs_a_supply_it_can_take():
+    d = base(servo())
+    f = supply(d)
+    assert not f.passed and f.severity == "blocker" and "no wire" in f.message
+    pulses = {"id": "s", "from": "rx.wpn", "to": "sv.signal", "kind": "signal"}
+    f = supply(dict(d, wires=d["wires"] + [pulses]))
+    assert not f.passed and f.severity == "warning" and "no regulator" in f.message
+    raw = {"id": "s2", "from": "bat.xt30", "to": "sv.signal", "kind": "power", "awg": 26}
+    f = supply(dict(d, wires=d["wires"] + [pulses, raw]))
+    assert not f.passed and f.severity == "blocker" and "8.4 V" in f.message
+    high = base(servo("servo_kst_ds215mg"))
+    assert supply(dict(high, wires=high["wires"] + [pulses, raw])).passed
+    bec = base(servo())
+    bec["parts"][2]["catalog"] = "bbb_dual_esc_v31"
+    assert supply(dict(bec, wires=bec["wires"] + [dict(pulses, **{"from": "rx.rx"})])).passed
+
+
+def motors(n, cat="bbb_n10_1000rpm"):
+    parts = [{"id": f"m{i}", "kind": "motor", "catalog": cat, "at": [30, 20 * i, 0]} for i in range(n)]
+    wires = [{"id": f"w{i}", "from": f"rx.m{i % 2 + 1}", "to": f"m{i}.terminals", "kind": "motor", "awg": 28} for i in range(n)]
+    d = base(*parts)
+    return dict(d, wires=d["wires"] + wires)
+
+
+def test_motors_on_one_channel_add_up():
+    def judged(d):
+        return next(f for f in ctx_of(d, electrical).found if f.id == "electrical.esc_drive_current")
+    one, two = judged(motors(2)), judged(motors(4))
+    assert one.passed and "1.2 A per channel" in one.message
+    assert not two.passed and two.severity == "warning" and "2.5 A per channel" in two.message
+    assert judged(motors(4, "bbb_hpn20_1000rpm")).severity == "blocker"
+
+
+def test_cell_ranges_are_read():
+    assert [max_cells({"cells": c}) for c in ("2-4S", "4S", 2, 2.0, None)] == [4, 4, 2, 2, None]
+    assert max_cells({"cells": "3-6S", "max_cells": 4}) == 4
+
+
+def test_catalogue_numbers_are_possible():
+    for c in catalog.catalog():
+        p = c.props
+        if c.kind == "motor" and p.get("stall_torque_gcm") and p.get("stall_current_a"):
+            out = p["stall_torque_gcm"] * 9.81e-5 * p["rpm_nominal"] * 2 * math.pi / 60
+            assert out < 0.7 * p["nominal_v"] * p["stall_current_a"], c.id        # no gearmotor turns more into motion
+        if c.kind == "servo":
+            assert "cells" not in p, c.id
+        if c.kind == "weapon_motor" and not c.id.startswith("c_") and p.get("cells"):
+            assert p["max_cells"] <= 8, c.id
+    nano = [c.props["burst_current_a"] for c in catalog.catalog() if "malenki" in c.id and "burst_current_a" in c.props]
+    assert len(set(nano)) == 1 and nano[0] == 1.8                                # one board, one rating

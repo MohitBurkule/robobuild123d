@@ -385,7 +385,7 @@ def builtin() -> list[CatalogEntry]:
         gearmotor("n10_2200rpm_6v", "N10 micro gearmotor 6 V 2200 rpm", 12, 12, 10, 9.1, 12, 9, 7.5,
                   {"nominal_v": 6.0, "rpm_nominal": 2200.0, "stall_current_a": 1.0, "no_load_current_a": 0.08, "stall_torque_gcm": 150.0}),
         gearmotor("n20_1000rpm_6v", "N20 gearmotor 6 V 1000 rpm", 15, 12, 10, 9, 12, 10, 10.5,
-                  {"nominal_v": 6.0, "rpm_nominal": 1000.0, "stall_current_a": 0.8, "no_load_current_a": 0.07, "stall_torque_gcm": 600.0}),
+                  {"nominal_v": 6.0, "rpm_nominal": 1000.0, "stall_current_a": 2.2, "no_load_current_a": 0.2, "stall_torque_gcm": 600.0}),
         outrunner("bl_1806_2300kv", "1806 2300 kV outrunner", 21, 14, 8, 17.5, 2300, {"max_current_a": 15.0, "typ_current_a": 8.0}),
         CatalogEntry("bl_1806_stator", "weapon_motor", "1806 2300 kV outrunner, fixed half: r9.5 base flange with 4 M2 on 16 mm, 12-slot wound 18 mm stator, 3 phase leads (bell is `bl_1806_can`)", 6.5, "estimate",
                      minus(union([_bl1806_stator(), _bl1806_leads()]), [at(cyl_x(1.55, 30.0), 0.0, 0, 0)]),
@@ -477,12 +477,14 @@ def builtin() -> list[CatalogEntry]:
                      {"phases": [-7.5, 0, -15.0]}, {"at": [8.25, 0, 0], "dir": [1, 0, 0], "len": 2.0, "dia": 5.0},
                      {"kv": 2300, "max_current_a": 15.0, "typ_current_a": 8.0, "bell_mass_frac": 0.5}, "#3a3d42"),
         lipo("lipo_2s_180_turnabot", "Turnabot 2S 180 mAh LiPo (36 x 18 x 11)", 36, 18, 11, 12.5, 2, 180, 40, conn="jst_rcy"),
+        # Malenki-Nano user documentation (2021-12): 3 brushed channels, 1.8 A at most each, 3.6 to 8.5 V, servo pads give pulses only.
+        # The 3 A / 6 A these entries used to carry were wrong; the maker sells the board as 1 A continuous.
         flat("malenki_nano", "Malenki Nano (Rx + 2 brushed drive ESC), kapton wrapped", "esc", 23, 16, 5, 3.5,
              {"bat": [-11.5, -4, 0], "m1": [11.5, 4, 0], "m2": [-11.5, 4, 0], "wpn": [11.5, -4, 0]},
-             {"cont_current_a": 3.0, "burst_current_a": 6.0, "channels": 2.0}, "#e76f51"),
+             {"cont_current_a": 1.0, "burst_current_a": 1.8, "channels": 3.0, "max_cells": 2.0}, "#e76f51"),
         flat("bbb_ant_esc", "BBB brushless ant ESC (heat-shrunk)", "esc", 22, 11, 4, 3.0,
              {"bat": [-11, -3, 0], "motor": [11, 0, 0], "rx": [-11, 3, 0]},
-             {"cont_current_a": 12.0, "burst_current_a": 18.0, "channels": 1.0}, "#d4af37"),
+             {"cont_current_a": 12.0, "burst_current_a": 18.0, "channels": 1.0, "max_cells": 4.0}, "#d4af37"),
         CatalogEntry("nut_m3_alu", "nut", "M3 aluminium hex nut (5.5 AF)", 0.1, "datasheet",
                      hex_nut(5.5, 2.4, 3.0), {}, None, {"thread_d_mm": 3.0}, "#c0c4c8"),
         CatalogEntry("heatset_m2", "insert", "M2 brass heat-set insert 3.0 mm", 0.12, "estimate", heatset(3.2, 3.0, 2.0),
@@ -504,10 +506,10 @@ def builtin() -> list[CatalogEntry]:
                      {}, {"at": [4.1, 0, 0], "dir": [1, 0, 0], "len": 14.6, "dia": 5.0}, {"solid_core_r": BELL_CORE_R}, "#3a3d42"),
         flat("malenki_nano_rvrn2", "Malenki Nano (Rx + 2 brushed ESC), kapton wrapped with its leads (RVRN 2.0 RV13 envelope)", "esc", 32, 20, 4.4, 4.0,
              {"bat": [-16, -6, -1.0], "m1": [16, 6, -1.0], "m2": [-16, 6, -1.0], "wpn": [16, -6, -1.0]},
-             {"cont_current_a": 3.0, "burst_current_a": 6.0, "channels": 2.0}, "#e76f51"),
+             {"cont_current_a": 1.0, "burst_current_a": 1.8, "channels": 3.0, "max_cells": 2.0}, "#e76f51"),
         flat("bbb_ant_esc_rvrn2", "BBB brushless ant ESC, heat-shrunk (RVRN 2.0 RV14 envelope)", "esc", 23.5, 12, 5, 3.0,
              {"bat": [-11.75, -3, 0], "motor": [11.75, 0, 0], "rx": [-11.75, 3, 0]},
-             {"cont_current_a": 12.0, "burst_current_a": 18.0, "channels": 1.0}, "#d4af37"),
+             {"cont_current_a": 12.0, "burst_current_a": 18.0, "channels": 1.0, "max_cells": 4.0}, "#d4af37"),
         CatalogEntry("switch_bbb_ant_rvrn2", "switch", "BBB ant switch (RVRN 2.0 RV15): 10.6 x 5.8 x 3.5 body, 20 x 5.8 flange with 2.2 holes in ears on 15 mm (STEP RV15 envelope 20 long), 2.9 x 3 lever, 3 pins", 1.0, "estimate",
                      union([at(box(10.6, 5.8, 3.5), 0, 0, 0), minus(at(box(20.0, 5.8, 0.5), 0, 0, 2.0), [at(cyl(1.1, 1.0), 7.5, 0, 2.0), at(cyl(1.1, 1.0), -7.5, 0, 2.0)]), at(box(2.9, 3.0, 3.2), 1.75, 0, 3.85),
                             at(box(1.0, 3.0, 4.0), -3.0, 0, -3.75), at(box(1.0, 3.0, 4.0), 0.0, 0, -3.75), at(box(1.0, 3.0, 4.0), 3.0, 0, -3.75)]),
@@ -598,6 +600,8 @@ def research_entries(path: Path | None = None) -> list[CatalogEntry]:
         for key, pat in (("kv", r"([0-9]+)\s*kv"), ("rpm_nominal", r"([0-9]+)\s*rpm"), ("stall_current_a", r"([0-9.]+)\s*A\s*stall"),
                          ("capacity_mah", r"([0-9]+)\s*mah"), ("cells", r"([0-9])\s*S\b"), ("c_rating", r"([0-9]+)\s*C\b")):
             val = _num(text, pat)
+            if key == "cells" and kind not in ("battery", "esc", "weapon_motor"):
+                continue        # "0.09 s" is a servo's speed, not nine cells
             if val is not None:
                 props[key] = val
         if kind == "battery" and "cells" in props:

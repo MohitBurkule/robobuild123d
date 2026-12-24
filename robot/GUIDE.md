@@ -757,6 +757,20 @@ widen it or remove it. `dfm.undeclared_tolerance` (WARNING): a shaft/pin runs in
 connection nor either part declares `clearance_mm`/`interference_mm` — FDM holes come out 0.1-0.3 mm small, so declare
 the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, never a pass.
 
+## What spins, and what draws current (check revision 63)
+
+- **Rotor**: every number of a spinning weapon (tip speed, energy, balance, gyro, battery gap, floor margin) is that of the whole
+  spinning assembly: the weapon, its `rotates_with` group, what hangs on it without a joint, what is bolted or fused to it
+  (`robot/checks/rotor.py`). Give the discs, hub, shaft and bell of one weapon the same `rotates_with`; a spacer that stands still says
+  `"rotates_with": "fixed"`. With two weapons `weapon_energy_j`, `weapon_rpm` ... are the stronger one's; `weapon_energy_j.<part>` has each.
+- **Servo** (`electrical.servo_supply`): a servo without a wire, or on more volts than it takes (`max_v`, else 1.25 x `nominal_v`), blocks.
+  A `signal` wire from a board without a regulator (Malenki Nano) carries pulses only: warning until a `power` wire says what feeds it.
+- **ESC channels**: motors wired to one port (`esc.m1`) add up, at the pack's voltage. Over the burst rating is a warning, over twice it a
+  blocker (1.5 times on a weapon ESC). A Malenki Nano gives 1.8 A a channel at most, on 2S at most.
+- **Walls that lean, sealed voids, floors, arms**: a knife edge on a print is `mfg.sharp_edge` (warning); a closed void in a turned, milled or
+  sheet part is a `process.geometry` blocker; `ground_z` above a wheel's lowest point is `ground.wheel_below` (blocker); a spinner on a moving arm
+  is swept at every angle of the arm.
+
 ## Thermal and brownout (`thermal.*`, group `thermal`)
 
 Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal_v - I_peak * R_pack`
@@ -764,7 +778,7 @@ Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal
 sum of the motors' rated max current - stated as a lower bound in the finding). `thermal.brownout` (BLOCKER): loaded
 cell voltage under 2.75 V (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
 under 3.5 V/cell - margin is thin, a fresher charge or a higher-C pack helps. `thermal.ok` (pass): loaded voltage with
-the numbers stated. `thermal.esc_overcurrent` (WARNING): the peak current exceeds the ESC's rating. A spec without a
+the numbers stated. The load on each ESC is judged by `electrical.esc_*_current`. A spec without a
 catalogue battery, or missing cells / internal resistance / any current number, is NOT CHECKED, never a pass.
 
 ## Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)

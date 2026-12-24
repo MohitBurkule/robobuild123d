@@ -7,7 +7,7 @@ import numpy as np
 
 from .. import measure
 from ..finding import BLOCKER, WARNING, fail, note, ok
-from . import _physics as ph
+from . import _physics as ph, rotor
 from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
 
@@ -123,7 +123,7 @@ def run(ctx):
         # per-side faces: the weapon need not be centred on its origin (a spider hub sits wholly to one side), so each
         # side's hold starts at that side's own face, not at the farther face mirrored across the origin
         face = {1.0: float(ta.max()), -1.0: float(-ta.min())}
-        energy = ctx.metrics.get("weapon_energy_j")
+        energy = ctx.metrics.get(f"weapon_energy_j.{pid}", ctx.metrics.get("weapon_energy_j"))
 
         # Bearing support: one shaft through the weapon centre, gripped by structure on both sides.
         best = (0.0, 0.0, "")
@@ -276,25 +276,21 @@ def run(ctx):
             if not r.spec.can_run_inverted:
                 out.append(fail("spinner.invert", G, WARNING, "Robot cannot run upside down",
                                 "A vertical spinner gets flipped often; if it cannot drive inverted it is out of the fight the first time that happens."))
-        out += sweep_near(ctx, i, pid, origin, axis, half, pts)
+        out += sweep_near(ctx, rotor.of(ctx, rp))
     out += exposure(ctx)
     return out
 
 
-def sweep_near(ctx, weapon, pid, origin, axis, half, wpts):
-    """Electronics, motors and wires within 3 mm of the weapon's swept volume."""
-    w = ctx.world
-    rmax = rim(wpts, origin, axis)
+def sweep_near(ctx, rot):
+    """Electronics, motors and wires within 3 mm of the volume the whole rotor sweeps."""
+    w, pid = ctx.world, rot.part.id
 
     def inside(P):
-        q = np.atleast_2d(P) - origin
-        ax = q @ axis
-        rad = np.linalg.norm(q - np.outer(ax, axis), axis=1)
-        return (np.abs(ax) <= half + 3.0) & (rad <= rmax + 3.0)
+        return rot.distance(np.atleast_2d(P)) <= 3.0
 
     out = []
-    for j, b in enumerate(w.bodies):
-        if j == weapon or b.fastener or b.kind not in ("esc", "battery", "receiver", "servo", "switch", "motor"):
+    for b in w.bodies:
+        if b.id in rot.ids or b.fastener or b.kind not in ("esc", "battery", "receiver", "servo", "switch", "motor"):
             continue
         ps = b.surface(2.0)[0]
         hit = np.nonzero(inside(ps))[0]
