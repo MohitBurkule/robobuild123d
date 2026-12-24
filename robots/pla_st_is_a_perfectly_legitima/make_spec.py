@@ -74,17 +74,17 @@ for k, (s, ay, hand) in WHEELS.items():
     overlap(m, h, 0.6, "D-bore pressed on the D-shaft")
 
 # ---- electronics
-bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, (180, -90, 0), retained="interlock", exposed=True,
+bought("servo", "servo", P.SERVO, P.SERVO_AT, (180, -90, 0), retained="interlock", exposed=True,
        exposed_reason="the clear tower lid shows the servo in all photos")
 join("servo", "body", "interlock", "servo stands in a box of printed ribs that takes the lifting reaction; the screwed lid clamps it",
      mechanical_key=True)
 join("servo", "horn", "shaft", "horn hub on the servo output spline, held by the servo's own centre screw", mechanical_key=True)
-bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, (90, 0, 0), retained="interlock")
+bought("battery", "battery", P.BATTERY_ID, P.BATTERY_AT, (90, 0, 0), retained="interlock")
 join("battery", "body", "interlock", "pack fills the tower between both walls and printed end stops; the saddle under the lid holds it down",
      mechanical_key=True)
-bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, retained="interlock")
+bought("esc", "esc", P.RECEIVER, P.ESC_AT, retained="interlock")
 join("esc", "body", "interlock", "board drops between printed fences and the front motors above keep it down", mechanical_key=True)
-bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (90, 0, 0), tool_free=True, marked=True)
+bought("switch", "switch", P.SWITCH, P.SWITCH_AT, (90, 0, 0), tool_free=True, marked=True)
 
 # ---- screws
 for i, (lid, x, y, top) in enumerate(lid_screws()):
@@ -143,4 +143,12 @@ spec = {
     "reference": [{"image": f"reference/{p}", "mask": f"reference/{Path(p).stem}_mask.png", "view": "iso", "approximate": True}
                   for p in photos],
 }
-write_spec(HERE, spec, end="\n", holes=True, hole_fixes=seats)
+
+
+def make_spec():
+    """For robot.cad.chassis.variant."""
+    return spec, seats
+
+
+if __name__ == "__main__":
+    write_spec(HERE, spec, end="\n", holes=True, hole_fixes=seats)

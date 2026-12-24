@@ -1,11 +1,14 @@
 """Printed, cut and bent parts of PLA-ST, each built in the robot frame (assembled position). Sizes live in params.py."""
+from dataclasses import replace
 from functools import partial
 from math import sqrt
 
 from build123d import (Align, Axis, Box, Circle, Cylinder, Edge, Face, Plane, PolarLocations, Polygon, Polyline, Pos, Rectangle,
                        Rot, Side, Sketch, Spline, Vector, Wire, chamfer, extrude, fillet, make_face, make_hull, offset, revolve)
 
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
 from robot.cad.parts_lib import (
+    extrude_z,
     hull_yz, rect as _rect, rod_x as cyl_x, rod_y as cyl_y, rod_z as cyl_z, side_profile as yz, total,
 )
 from robot.cad import rounding
@@ -31,92 +34,13 @@ def both(fn):
 
 
 # ------------------------------------------------------------------------------------------------ chassis
-def _outer():
-    """Front box, cross box and rear box as solid blocks, their inner corners rounded."""
-    z, y0, y1 = P.FLOOR_Z0, *P.TOWER_Y
-    plan = _rect(-P.BOX_X, P.BOX_X, P.REAR_Y, P.FRONT_Y) + _rect(-P.TOWER_X, P.TOWER_X, y0, y1)
-    plan = _round(plan, [v for v in plan.vertices() if abs(abs(v.X) - P.BOX_X) < P.SNUG and y0 - 1 < v.Y < y1 + 1])
-    b = Pos(0, 0, z) * extrude(plan, P.BOX_TOP - z)
-    return b + both(lambda s: box(s * P.BOX_X, s * P.TOWER_X, y0, y1, z, P.TOWER_TOP))
+def _plan(*seats):
+    """Front box, cross box and rear box seen from above, with the seats of the motors at `seats`, which stand out of the boxes."""
+    x, out, (y0, y1), r = P.BOX_X, P.SEAT_X, P.TOWER_Y, P.CORNER_R
 
-
-def _inner():
-    """Room inside the three boxes: one open space around the screw posts, which stand on the floor. Every upright corner is round."""
-    w = P.WALL
-    c = _rect(w - P.BOX_X, P.BOX_X - w, P.REAR_Y + w, P.FRONT_Y - w)
-    c += _rect(w - P.TOWER_X, P.TOWER_X - w, P.TOWER_Y[0] + w, P.TOWER_Y[1] - w)
-    c -= total(_post_plan(x, y) for _, x, y, _ in lid_screws())
-
-    def flush(v):
-        """The corner of a rear post that continues in the edge of the step's roof stays square."""
-        return abs(abs(v.X) - P.NOTCH_X) < P.SNUG and abs(v.Y - P.NOTCH_Y) < P.SNUG
-
-    return Pos(0, 0, P.IN_Z) * extrude(_round(c, [v for v in c.vertices() if not flush(v)]), P.THRU)
-
-
-def _round(plan, corners):
-    """Rounds the corners of an outline one by one, each with the largest radius of the list that fits."""
-    for v in sorted((v.X, v.Y) for v in corners):
-        for r in (P.CORNER_R, *P.EASE):
-            here = min(plan.vertices(), key=lambda q: (q.X - v[0]) ** 2 + (q.Y - v[1]) ** 2)  # noqa: B023
-            try:
-                new = fillet(here, r)
-            except Exception:  # noqa: BLE001,S112 - the sides here are too short for this radius
-                continue
-            if new.is_valid:
-                plan = new
-                break
-    return plan
-
-
-def _post_plan(x, y):
-    """Block round one insert, run into the nearest walls."""
-    r, s = P.POST_R, 1 if x > 0 else -1
-    front, back = P.TOWER_Y[1] if abs(x) > P.BOX_X else P.FRONT_Y, P.TOWER_Y[0] if abs(x) > P.BOX_X else P.REAR_Y
-    side = P.TOWER_X if abs(x) > P.BOX_X else P.BOX_X
-    y0, y1 = (y - r, front) if front - y < P.POST_NEAR else (back, y + r) if y - back < P.POST_NEAR else (y - r, y + r)
-    if side - abs(x) > P.POST_NEAR:                                     # stands on the front wall only
-        return _rect(x - r, x + r, y0, y1)
-    return _rect(x - s * r, s * side, y0, y1)
-
-
-def _rear_step(b):
-    """The rear box steps down under the arm legs and gets a roof there; the corners step down behind their lid screws."""
-    y0, x, z, w = P.REAR_Y, P.NOTCH_X, P.NOTCH_Z, P.WALL
-    b -= box(-x, x, -P.THRU * 2, P.NOTCH_Y, z, P.THRU) + box(-P.THRU, P.THRU, -P.THRU * 2, P.POCKET_Y, z, P.THRU)
-    b += box(-x - w, x + w, y0, P.NOTCH_Y, z - w, z) + box(-P.BOX_X, P.BOX_X, y0, P.POCKET_Y, z - w, z)
-    b += both(lambda s: box(s * x, s * P.BOX_X, P.POCKET_Y, P.POCKET_Y + w, z - w, P.BOX_TOP))
-    r = P.EASE[0]                                                       # round corner between that roof and the posts
-    b += both(lambda s: box(s * (x - r), s * x, P.POCKET_Y, P.NOTCH_Y, z, z + r) - cyl_y(r, P.POCKET_Y - 1, P.NOTCH_Y + 1, s * (x - r), z + r))
-    return b + both(lambda s: box(s * x, s * (x + w), P.POCKET_Y, P.REAR_LID_SCREWS[-1][1], z - w, P.BOX_TOP))
-
-
-def _pivot_lug():
-    y, z = P.PIVOT
-    r, x = P.LUG_R, P.LUG_X
-    lug = cyl_x(r, -x, x, y, z) + box(-x, x, y - r, y + r, P.FLOOR_Z0, z)
-    core = box(P.RIB * 1.5 - x, x - P.RIB * 1.5, y - r + P.RIB, y + r + 1, P.IN_Z, P.NOTCH_Z - P.RIB * 3)
-    return lug - core
-
-
-def _motor_seat(ay):
-    """Per motor: a cradle outside the box under the gearbox with a face plate, a rib under the can and an end stop."""
-    h, z = P.MOTOR_HY + P.SNUG, P.MOTOR_Z0
-    top = P.AXLE_Z - 2 * P.RIB
-    tail, can = P.MOTOR_CX - P.MOTOR_TAIL - P.SNUG, P.MOTOR_CX - P.MOTOR_CAN - P.SNUG
-
-    def one(s):
-        out = box(s * (P.BOX_X - 1), s * (P.FACE_X + P.SNUG + P.RIB), ay - h - P.RIB, ay + h + P.RIB, P.FLOOR_Z0, top)
-        out -= box(s * (P.BOX_X - P.WALL), s * (P.FACE_X - P.RIB * 2), ay - h + 1, ay + h - 1, P.IN_Z, z - P.RIB)
-        rib = box(s * (tail + 2 * P.RIB), s * (tail + P.RIB * 3), ay - P.MOTOR_HZ + 4, ay + h + P.RIB, P.IN_Z, z)
-        rib += box(s * (can - P.RIB), s * can, ay, ay + P.TAB_GAP, P.IN_Z, P.AXLE_Z)             # stops the can between its two solder tabs
-        return out + rib
-    return both(one)
-
-
-def _motor_room(ay):
-    h, z = P.MOTOR_HY + P.SNUG, P.MOTOR_Z0
-    return both(lambda s: box(s * P.TOWER_IN / 2, s * (P.FACE_X + P.SNUG), ay - h, ay + h, z, P.THRU))
+    def seat(y):
+        return [(x, y - P.SEAT_HY, 0), (out, y - P.SEAT_HY, 0), (out, y + P.SEAT_HY, 0), (x, y + P.SEAT_HY, 0)] if y in seats else []
+    return Plan(((x, P.REAR_Y, 0), *seat(P.AXLE_R), (x, y0, r), (P.TOWER_X, y0, 0), (P.TOWER_X, y1, 0), (x, y1, r), *seat(P.AXLE_F), (x, P.FRONT_Y, 0)))
 
 
 def lid_screws():
@@ -127,111 +51,178 @@ def lid_screws():
     return out + [(f"lid_tower_{n}", s * P.TOWER_SCREW_X, y, P.TOWER_TOP) for n, s in (("r", 1), ("l", -1)) for y in P.TOWER_SCREW_Y]
 
 
+def _motor_seat(name, y):
+    """The gearbox bears on the floor of its seat and on a face plate, the can on a post between its solder tabs."""
+    stop = Stop(-1, P.TAB_GAP / 2, P.RIB, P.MOTOR_HZ, P.SNUG, P.TAB_GAP / 2)
+    return MotorSeat(name, P.MOT, P.MOTOR_CX, y, P.AXLE_Z, ((P.BOX_X - P.WALL / 2, P.FACE_X + P.SNUG),), cheek=P.RIB, gap=P.SNUG, slip=P.SNUG, stop=stop,
+                     slot_gap=P.COLLAR_ROOM, grip=P.MOTOR_HZ - 2 * P.RIB, under=0.0)
+
+
+def _to_wall(part):
+    """How long a rib has to be to run from a part in a tower into the front wall."""
+    return P.TOWER_Y[1] - P.WALL / 2 - part.hi[1]
+
+
 def _servo_seat():
-    """Ribs round the servo box, which stands on its short end; the clear tower lid clamps it from above."""
-    g, z0 = P.SNUG, P.SERVO_Z0 - P.SNUG
-    y0, y1 = P.SERVO_AT[1] - P.SERVO_W / 2 - g, P.SERVO_AT[1] + P.SERVO_W / 2 + g
-    x0, x1, wall = P.SERVO_X0 - g, P.SERVO_FACE + g, P.TOWER_X - P.WALL / 2
-    w0, w1 = P.TOWER_Y[0] + P.WALL / 2, P.TOWER_Y[1] - P.WALL / 2
-    tall = P.SERVO_AT[2] + P.SERVO_RIB_UP
-    s = total(box(x, x + P.RIB, w0, w1, P.IN_Z, z0) for x in (x0 + P.RIB, P.SERVO_AT[0] + P.SERVO_RIB_UP))           # feet
-    s += total(box(x, x + P.RIB, y1, w1, P.IN_Z, tall) for x in (x0 + P.RIB, -P.TOWER_IN - P.RIB))   # front cheeks
-    s += total(box(x, x + P.RIB, w0, y0, P.IN_Z, tall) for x in (x0 + P.RIB, -P.TOWER_IN - P.RIB))
-    s += box(-wall, x0, P.SERVO_AT[1] - P.RIB, P.SERVO_AT[1], P.IN_Z, tall)                                         # behind the servo
-    return s + box(x1, x1 + P.RIB, y0, y1, P.IN_Z, P.SERVO_OUT[1] - P.HUB_R - 1)
+    """Ribs across the servo box, which stands on its short end; the clear tower lid clamps it from above."""
+    b, g, w = P.SERVO_BOX, P.SNUG, P.RIB
+    grip = P.SERVO_L / 2 + P.SERVO_RIB_UP
+    behind = Stop(-1, w / 2, P.TOWER_X - P.WALL / 2 + b.lo[0], grip, g, -w / 2)
+    front = Stop(1, P.SERVO_W / 2 + g, w, P.SERVO_OUT[1] - P.HUB_R - 1 - b.lo[2], g)
+    return Cradle("servo", b, ((b.lo[0] - g + w, b.lo[0] - g + 2 * w), (-P.TOWER_IN - w, -P.TOWER_IN)), _to_wall(b) - g, grip, g, g, (behind, front))
 
 
-def _battery_stop():
-    x, y, _ = P.BATTERY_AT
-    hx, hy, t = P.BATTERY[0] / 2 + P.FIT / 2, P.BATTERY[2] / 2 + P.FIT / 2, P.RIB
-    top, w0, w1 = P.BATTERY_AT[2] + 2, P.TOWER_Y[0] + P.WALL / 2, P.TOWER_Y[1] - P.WALL / 2
-    ends = box(x - hx, x - hx - t, y - hy - t, y + hy + t, P.IN_Z, top)              # the outer end stops at the screw posts
-    ends -= box(-P.THRU, P.THRU, y - 2, y + 2, P.IN_Z, P.THRU)
-    sides = [box(x + s * 8, x + s * (8 + t), *span, P.IN_Z, top) for s in SIDES for span in ((w0, y - hy), (y + hy, w1))]
-    return ends + total(sides)
+def _battery_seat():
+    """The pack stands on the floor between ribs to both tower walls and split end stops."""
+    b, g, w = P.BATTERY_BOX, P.FIT / 2, P.RIB
+    x, far = b.center[0], b.size[1] / 2 + g + w
+    half, off = (far - P.BATTERY_GAP) / 2, (far + P.BATTERY_GAP) / 2
+    ribs = tuple(tuple(sorted((x + s * P.BATTERY_RIB, x + s * (P.BATTERY_RIB + w)))) for s in SIDES)
+    return Cradle("battery", b, ribs, _to_wall(b) - g, P.BATTERY_GRIP, g, stops=tuple(Stop(e, half, w, P.BATTERY_GRIP, g, s * off) for e in SIDES for s in SIDES))
 
 
 def _esc_seat():
-    """Two pads under the board and fences round it; the front motors keep it down."""
-    x, y, z = P.ESC_AT
-    hx, hy, g = P.ESC[0] / 2 + P.FIT / 2, P.ESC[1] / 2 + P.FIT / 2, P.RIB
-    z0 = z - P.ESC[2] / 2 - P.SNUG
-    tab, grip, top = P.ESC_TAB, P.ESC_GRIP, z + P.ESC[2] / 2 - P.SNUG
-    pads = both(lambda s: box(x + s * (hx - grip), x + s * (hx + g), y - tab, y + tab, P.IN_Z, z0))
-    ends = both(lambda s: box(x + s * hx, x + s * (hx + g), y - tab, y + tab, P.IN_Z, top))
-    rear = box(x - grip, x + grip, y - hy - g, y - hy, P.IN_Z, top) + box(x - grip, x + grip, y - hy - g, y - hy + grip, P.IN_Z, z0)
-    front = both(lambda s: box(x + s * P.ESC_FRONT_X, x + s * (P.ESC_FRONT_X + g), y + hy, P.AXLE_F + P.MOTOR_HY, P.IN_Z, top))
-    return pads + ends + rear + front
+    """Fences at the board's ends and behind it."""
+    b, g = P.ESC_BOX, P.FIT / 2
+    share = P.ESC_TAB / (b.size[1] / 2 + g), P.ESC_GRIP / (b.size[0] / 2 + g)
+    return Rails("esc", b, P.RIB, b.hi[2] - P.SNUG - P.IN_Z, g, share, skip=("+y",))
 
 
-def _switch_seat(b):
-    x, z, y = P.SWITCH_X, P.SWITCH_Z, P.REAR_Y
+ESC_SEAT = _esc_seat()
+CHASSIS = Chassis(
+    Shell(_plan(P.AXLE_F, P.AXLE_R), P.WALL, P.FLOOR_Z0, P.IN_Z, P.TOWER_TOP, tuple(Post(x, y, P.POST_R, square=True) for _, x, y, _ in lid_screws()),
+          corner_r=P.EASE[0], notch_r=P.EASE[1]),
+    Lid(Plan.rect(P.TOWER_X, *P.TOWER_Y), P.TOWER_TOP, P.TOWER_TOP + P.LID_T),
+    motors=(_motor_seat("front motor", P.AXLE_F), _motor_seat("rear motor", P.AXLE_R)),
+    bays=(_servo_seat(), _battery_seat(), ESC_SEAT),
+)
+
+
+def _step(back=0.0):
+    """What the rear box lacks under the arm legs and behind the rear lid screws, or `back` more all round."""
+    far, z = P.THRU, P.NOTCH_Z - back
+    legs = box(-P.NOTCH_X - back, P.NOTCH_X + back, -2 * far, P.NOTCH_Y, z, far)
+    return legs + box(-far, far, -2 * far, P.POCKET_Y + back, z, far)
+
+
+def _outside():
+    """The low boxes with the seats of the motors, a step at the rear, and the two towers."""
+    z = P.FLOOR_Z0
+    low = extrude_z(CHASSIS.shell.plan.sketch(), z, P.SEAT_TOP) + extrude_z(_plan().sketch(), z, P.BOX_TOP)
+    return low - _step() + both(lambda s: box(s * P.BOX_X, s * P.TOWER_X, *P.TOWER_Y, z, P.TOWER_TOP))
+
+
+def _under_step():
+    """Room that leaves a roof under the step."""
+    far = 2 * P.THRU
+    return box(-far, far, -far, far, 0, far) - _step(P.WALL)
+
+
+def _step_corners():
+    """The free corner of each rear screw post stays square, for it continues the edge of the roof, and is round towards that roof."""
+    x, y, z, r = P.NOTCH_X, P.NOTCH_Y, P.NOTCH_Z, P.EASE[0]
+    b = both(lambda s: box(s * x, s * (x + 2 * r), y - 2 * r, y, P.IN_Z, P.BOX_TOP))
+    return b + both(lambda s: box(s * (x - r), s * (x + 1), P.POCKET_Y, y, z - 1, z + r) - cyl_y(r, P.POCKET_Y - 1, y + 1, s * (x - r), z + r))
+
+
+def _pivot_lug():
+    y, z = P.PIVOT
+    r, x = P.LUG_R, P.LUG_X
+    lug = cyl_x(r, -x, x, y, z) + box(-x, x, y - r, y + r, P.FLOOR_Z0, z)
+    core = box(P.RIB * 1.5 - x, x - P.RIB * 1.5, y - r + P.RIB, y + r + 1, P.IN_Z, P.NOTCH_Z - P.RIB * 3)
+    return lug - core
+
+
+def _can_rib(ay):
+    """Per motor: a rib under the can, beside the wires."""
+    tabs = P.MOTOR_CX + P.MOT.back - P.SNUG
+    far, near, reach = P.CAN_RIB
+    return both(lambda s: box(s * (tabs + near * P.RIB), s * (tabs + far * P.RIB), ay - reach, ay + P.SEAT_HY, P.IN_Z, P.MOTOR_Z0))
+
+
+def _esc_pads():
+    """Pads under the board and fences in front of it; the front motors keep it down."""
+    b, g, w = P.ESC_BOX, P.FIT / 2, P.RIB
+    (x, y, _), hx, hy, z0 = b.center, b.size[0] / 2 + g, b.size[1] / 2 + g, b.lo[2] - P.SNUG
+    tab, grip, front = P.ESC_TAB, P.ESC_GRIP, P.ESC_FRONT_X
+    pads = both(lambda s: box(x + s * (hx - grip), x + s * (hx + w), y - tab, y + tab, P.IN_Z, z0))
+    pads += box(x - grip, x + grip, y - hy - w, y - hy + grip, P.IN_Z, z0)
+    return pads + both(lambda s: box(x + s * front, x + s * (front + w), y + hy, P.AXLE_F + P.MOTOR_HY, P.IN_Z, b.hi[2] - P.SNUG))
+
+
+def _switch_block():
+    """Block behind the rear wall that takes the switch's screws, up into the roof, without a slit beside the pivot lug."""
+    x, y0, y1 = P.SWITCH_X, P.REAR_Y, P.REAR_Y + P.SWITCH_BLOCK
+    r, z0, z1 = P.POST_R - 2 * P.FIT, P.IN_Z, P.NOTCH_Z - P.WALL / 2
+    b = both(lambda s: box(x + s * P.SWITCH_EAR - r, min(x + s * P.SWITCH_EAR + r, P.BOX_X), y0, y1, z0, z1))
+    return b + box(P.LUG_X - 1, x - P.SWITCH_EAR, y0, y1, z0, z1)
+
+
+def _switch_cuts():
+    x, z, y0, y1 = P.SWITCH_X, P.SWITCH_Z, P.REAR_Y - 1, P.REAR_Y + P.SWITCH_BLOCK
     hx, hz = P.SWITCH_HOLE
-    r = P.POST_R
-    b += both(lambda s: box(x + s * P.SWITCH_EAR - r + .4, min(x + s * P.SWITCH_EAR + r - .4, P.BOX_X), y, y + P.SWITCH_BLOCK, P.IN_Z, P.NOTCH_Z - P.WALL / 2))      # up into the roof
-    b += box(P.LUG_X - 1, x - P.SWITCH_EAR, y, y + P.SWITCH_BLOCK, P.IN_Z, P.NOTCH_Z - P.WALL / 2)      # no slit beside the pivot lug
-    hole = box(x - hx, x + hx, y - 1, y + P.SWITCH_BLOCK + 1, z - hz, z + hz)
-    b -= fillet(hole.edges().filter_by(Axis.Y), P.EASE[0])
-    return b - both(lambda s: cyl_y(P.M2_TAP_R, y - 1, y + P.SWITCH_BLOCK - 1, x + s * P.SWITCH_EAR, z))
+    hole = box(x - hx, x + hx, y0, y1 + 1, z - hz, z + hz)
+    return fillet(hole.edges().filter_by(Axis.Y), P.EASE[0]) + both(lambda s: cyl_y(P.M2_TAP_R, y0, y1 - 1, x + s * P.SWITCH_EAR, z))
 
 
 def body():
-    b = _outer() - _inner()
-    b = _rear_step(b) + _pivot_lug()
-    b += _motor_seat(P.AXLE_F) + _motor_seat(P.AXLE_R)
-    b += _servo_seat() + _battery_stop() + _esc_seat()
-    b -= _motor_room(P.AXLE_F) + _motor_room(P.AXLE_R)
-    b = _switch_seat(b)
-    b -= cyl_x(P.M3_CLEAR_R, -P.THRU, P.THRU, *P.PIVOT)
-    b -= total(cyl_z(P.INSERT_R, top - P.POST_H + 1, P.THRU, x, y) for _, x, y, top in lid_screws())
-    b -= total(cyl_z(P.CORE_R, -1, top - P.POST_H - P.WALL, x, y) for _, x, y, top in lid_screws() if abs(x) < P.TOWER_SCREW_X)   # hollow from below
-    b -= both(lambda s: total(cyl_x(P.M2_TAP_R, s * (P.TOWER_X - P.SKIRT_BOSS - 1), s * P.THRU, y, z) for y, z in P.SKIRT_SCREWS))
-    return ease_many(b, P.EASE, near(_loads(), P.EASE_REACH), checks=(rounding.no_new_slivers,))
+    adds = [_pivot_lug(), _step_corners(), *(_can_rib(y) for y in (P.AXLE_F, P.AXLE_R)), _esc_pads(), _switch_block()]
+    cuts = [_switch_cuts(), cyl_x(P.M3_CLEAR_R, -P.THRU, P.THRU, *P.PIVOT)]
+    cuts += [cyl_z(P.INSERT_R, top - P.POST_H + 1, P.THRU, x, y) for _, x, y, top in lid_screws()]
+    cuts += [cyl_z(P.CORE_R, -1, top - P.POST_H - P.WALL, x, y) for _, x, y, top in lid_screws() if abs(x) < P.TOWER_SCREW_X]     # hollow from below
+    cuts += [cyl_x(P.M2_TAP_R, s * (P.TOWER_X - P.SKIRT_BOSS - 1), s * P.THRU, y, z) for s in SIDES for y, z in P.SKIRT_SCREWS]
+    b = CHASSIS.tub(adds, cuts, block=_outside(), room=_under_step())
+    return ease_many(b, P.EASE * 2, near(_loads(), P.EASE_REACH), checks=(rounding.no_new_slivers,))
 
 
 def _loads():
     spots = [(x, y, top - P.POST_H / 2) for _, x, y, top in lid_screws()]
-    spots += [(s * (P.TOWER_X - P.SKIRT_BOSS / 2), y, z) for s in SIDES for y, z in P.SKIRT_SCREWS]
+    spots += [(s * (P.TOWER_X - d), y, z) for s in SIDES for y, z in P.SKIRT_SCREWS for d in (P.SKIRT_BOSS / 2, 2 * P.SKIRT_BOSS)]     # both ends
     spots += [(P.SWITCH_X + s * P.SWITCH_EAR, P.REAR_Y + d, P.SWITCH_Z) for s in SIDES for d in (P.WALL, P.SWITCH_BLOCK)]
     return spots + [(0, P.PIVOT[0] + d, P.NOTCH_Z) for d in (-P.LUG_R, P.LUG_R)]
 
 
 # ------------------------------------------------------------------------------------------------ clear lids, skirts
-def _sheet(outline, z, holes):
-    s = extrude(outline, P.LID_T)
-    return Pos(0, 0, z) * s - total(cyl_z(P.M2_CLEAR_R, z - 1, z + P.LID_T + 1, x, y) for x, y in holes)
+def _holes(lid, z):
+    return [cyl_z(P.M2_CLEAR_R, z - 1, z + P.LID_T + 1, x, y) for n, x, y, _ in lid_screws() if n == lid]
 
 
-def _holes(lid):
-    return [(x, y) for n, x, y, _ in lid_screws() if n == lid]
+def _box_lid(y0, y1):
+    """The chassis with a lid on one of the low boxes, which clamps the motors under it."""
+    return replace(CHASSIS, lid_plate=Lid(Plan.rect(P.BOX_X, y0, y1), P.BOX_TOP, P.BOX_TOP + P.LID_T), bays=(ESC_SEAT,))
 
 
 def lid_front():
     """Runs on between the towers up to the link, so the board under it is covered from behind too."""
-    front = _rect(-P.BOX_X, P.BOX_X, P.TOWER_Y[1] + P.FIT, P.FRONT_Y)
-    x = P.TOWER_IN - P.WALL
-    tongue = _rect(-x, P.RIGHT_LID_X0, P.HORN_PIN[0] + P.EYE_R + P.LID_LINK_GAP, P.TOWER_Y[1] + P.WALL)
-    plan = front + tongue
-    root = [v for v in plan.vertices() if abs(v.X) < P.BOX_X - P.SNUG and v.Y > P.TOWER_Y[1]]
-    return _sheet(fillet(root, P.EASE[0]), P.BOX_TOP, _holes("lid_front"))
+    y, z = P.TOWER_Y[1] + P.FIT, P.BOX_TOP
+    x0, x1 = P.WALL - P.TOWER_IN, P.RIGHT_LID_X0
+    tongue = box(x0, x1, P.HORN_PIN[0] + P.EYE_R + P.LID_LINK_GAP, y + P.WALL, z, z + P.LID_T)
+
+    def rounded(lid):
+        return fillet(lid.edges().filter_by(Axis.Z).filter_by(lambda e: abs(e.center().Y - y) < P.SNUG and abs(e.center().X) < P.BOX_X - P.SNUG), P.EASE[0])
+    return _box_lid(y, P.FRONT_Y).lid([tongue], _holes("lid_front", z), rounded)
 
 
 def lid_rear():
     """Slot at the front for the link, step at the rear round the arm legs."""
-    y1 = P.TOWER_Y[0] - P.FIT
-    s = _rect(-P.BOX_X, P.BOX_X, P.POCKET_Y, y1)
     step = _rect(-P.NOTCH_X - P.FIT, P.NOTCH_X + P.FIT, -2 * P.THRU, P.NOTCH_Y + P.WALL)
-    slot = _rect(P.LINK_X[0] - 1.5, P.LINK_X[1] + 1.5, P.AXLE_R + P.MOTOR_HY, 0)
-    s = s - fillet(step.vertices(), 1) - fillet(slot.vertices(), 1)
-    return _sheet(s, P.BOX_TOP, _holes("lid_rear"))
+    slot = _rect(P.LINK_X[0] - P.SLOT_GAP, P.LINK_X[1] + P.SLOT_GAP, P.AXLE_R + P.MOTOR_HY, 0)
+    cuts = [extrude_z(fillet(s.vertices(), 1), 0, P.THRU) for s in (step, slot)]
+    return _box_lid(P.POCKET_Y, P.TOWER_Y[0] - P.FIT).lid(cuts=[*cuts, *_holes("lid_rear", P.BOX_TOP)])
+
+
+def _tower_lid(name, x0, x1):
+    """The part of the plate over both towers from x0 to x1."""
+    rest = [box(a, b, -2 * P.THRU, 0, 0, P.THRU) for a, b in ((-P.THRU, x0), (x1, P.THRU))]
+    return CHASSIS.lid(cuts=[*rest, *_holes(name, P.TOWER_TOP)])
 
 
 def lid_tower_r():
-    return _sheet(_rect(P.RIGHT_LID_X0, P.TOWER_X, *P.TOWER_Y), P.TOWER_TOP, _holes("lid_tower_r"))
+    return _tower_lid("lid_tower_r", P.RIGHT_LID_X0, P.TOWER_X)
 
 
 def lid_tower_l():
-    return _sheet(_rect(-P.TOWER_X, -P.TOWER_IN + P.WALL, *P.TOWER_Y), P.TOWER_TOP, _holes("lid_tower_l"))
+    return _tower_lid("lid_tower_l", -P.TOWER_X, P.WALL - P.TOWER_IN)
 
 
 def skirt(s):
