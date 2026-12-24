@@ -71,7 +71,7 @@ class Kit:
         return out
 
     def wires(self):
-        w = [("w_bat_sw", "battery.jst_rcy", "switch.in", AWG_POWER, "power"), ("w_sw_esc", "switch.out", "esc.bat", AWG_POWER, "power")]
+        w = [("w_bat_sw", f"battery.{self.P.PACK.port}", "switch.in", AWG_POWER, "power"), ("w_sw_esc", "switch.out", "esc.bat", AWG_POWER, "power")]
         for n, sx, _ in self.wheels:
             w.append((f"w_{n}", "esc.m2" if sx > 0 else "esc.m1", f"motor_{n}.terminals", AWG_MOTOR, "motor"))
         return [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": WIRE_SLACK} for i, a, b, g, k in w]

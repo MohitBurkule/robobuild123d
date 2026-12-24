@@ -12,6 +12,7 @@ from robot.cad import fastener_catalog as fc  # noqa: E402
 from robot.specgen import buyer, connector, maker, overlapper, rounded, tidy, write_spec  # noqa: E402
 
 RED, PINK, BLACK, CLEAR, STEEL = "#b3261e", "#e6b9b4", "#17181a", "#c9d6d2", "#b9bec4"
+INK = {"red": "#c9473f", "smoke": "#5e2f33", "black": "#1d1b1f", "pale": "#f1d3c8", "yellow": "#ecca52", "blue": "#34548a"}     # the art print, as in the photo
 SIDES = ((1, "l"), (-1, "r"))
 SCREW_D = 2.0
 
@@ -56,7 +57,7 @@ parts += [
          label="one-piece red body: ribbed cheeks, side pods, floor, closed drive motor pockets"),
     made("lid", "structure", "petg", "fdm", print_orientation="-z", color=RED,
          label="flush rear lid with switch slot and LED hole, five countersunk M2"),
-    made("lifter_plate", "weapon", "pc", "sheet_bent", color="#c8574c", rotates_with="lifter",
+    made("lifter_plate", "weapon", "pc", "sheet_bent", color=CLEAR, rotates_with="lifter",
          weapon={"kind": "lifter", "motor": "lift_motor"}, actuated_by="lift_motor",
          joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": pivot, "min": 0, "max": P.LIFT_DEG, "default": 0},
          label="1 mm clear polycarbonate lifter face over the art print, lower edge bent flatter as the lip"),
@@ -68,6 +69,12 @@ parts += [
     made("anchor_hub", "shaft", "aluminium", "turned", secondary_ops=["flat", "keyway"], color=STEEL,
          retained="press_fit", label="fixed journal: keyed in the cheek, holds the lifter motor's D-shaft"),
 ]
+for ink in G.artwork.INKS:
+    pieces = len(G.art(ink).solids())
+    parts.append(made(f"art_{ink}", "other", "tape", "laser", at=[0, *P.slope_pt(0)], rot=[-P.SLOPE, 0, 0], color=INK[ink],
+                      parent="lifter_plate", rotates_with="lifter", retained="adhesive", label="printed Ratchet artwork, a vinyl sheet under the lifter face",
+                      **({"solids": pieces, "solids_reason": "separate areas of one ink on a single printed sheet"} if pieces > 1 else {})))
+    connect(f"art_{ink}", "lifter", "tape", "self-adhesive vinyl on the printed backing, under the screwed clear face; carries no load")
 for s, t in SIDES:
     hub, ty = f"whub_{t}", f"wheel_{t}"
     axle = rounded([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z])
@@ -112,8 +119,8 @@ for i, (x, y) in enumerate(G.lid_screws()):
     screw(f"lid{i}", 6, "csk", (x, y, P.BODY_H), (0, 0, -1), "lid", "chassis", P.LID_T, [0, 0, 0],
           hole={"csk_angle": 90.0, "csk_d": P.CSK_D, "csk_depth": P.CSK_CONE, "sink": 0.0})
 for i, at in enumerate(G.plate_screws()):
-    screw(f"plate{i}", 4, "button", G.along(at, G.PLATE_IN, -P.PLATE_T), G.PLATE_IN, "lifter_plate", "lifter",
-          P.PLATE_T, [-P.SLOPE, 0, 0], parent="lifter_plate")
+    screw(f"plate{i}", 4, "button", G.along(at, G.PLATE_IN, -P.ART_T - P.PLATE_T), G.PLATE_IN, "lifter_plate", "lifter",
+          P.PLATE_T + P.ART_T, [-P.SLOPE, 0, 0], parent="lifter_plate")
 SKID_T = P.SKID_T * P.FL_N[0]
 for s, t in SIDES:
     def flip(v):

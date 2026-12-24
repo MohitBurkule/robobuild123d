@@ -102,6 +102,151 @@
    }
   },
   {
+   "id": "tape_rear",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#e4e5da",
+   "label": "white tape over the seams of the deck",
+   "retained": "adhesive",
+   "tags": [
+    "lid"
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_pstfu.py",
+    "params": {
+     "part": "tape_rear"
+    }
+   }
+  },
+  {
+   "id": "tape_tongue",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#efeee4",
+   "label": "white tape over the seams of the deck",
+   "retained": "adhesive",
+   "tags": [
+    "lid"
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_pstfu.py",
+    "params": {
+     "part": "tape_tongue"
+    }
+   }
+  },
+  {
+   "id": "tape_centre",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#f1eddf",
+   "label": "white tape over the seams of the deck",
+   "retained": "adhesive",
+   "tags": [
+    "lid"
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_pstfu.py",
+    "params": {
+     "part": "tape_centre"
+    }
+   }
+  },
+  {
+   "id": "tape_ridge",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#e9e6da",
+   "label": "white tape over the seams of the deck",
+   "retained": "adhesive",
+   "tags": [
+    "lid"
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_pstfu.py",
+    "params": {
+     "part": "tape_ridge"
+    }
+   }
+  },
+  {
+   "id": "tape_front",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#f0ebdc",
+   "label": "white tape over the seams of the deck",
+   "retained": "adhesive",
+   "tags": [
+    "lid"
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_pstfu.py",
+    "params": {
+     "part": "tape_front"
+    }
+   }
+  },
+  {
    "id": "wedge",
    "kind": "wedge",
    "at": [
@@ -1079,6 +1224,36 @@
   }
  ],
  "connections": [
+  {
+   "a": "tape_rear",
+   "b": "deck",
+   "method": "tape",
+   "reason": "self-adhesive cover strip, as on the real lid; carries no load"
+  },
+  {
+   "a": "tape_tongue",
+   "b": "deck",
+   "method": "tape",
+   "reason": "self-adhesive cover strip, as on the real lid; carries no load"
+  },
+  {
+   "a": "tape_centre",
+   "b": "deck",
+   "method": "tape",
+   "reason": "self-adhesive cover strip, as on the real lid; carries no load"
+  },
+  {
+   "a": "tape_ridge",
+   "b": "deck",
+   "method": "tape",
+   "reason": "self-adhesive cover strip, as on the real lid; carries no load"
+  },
+  {
+   "a": "tape_front",
+   "b": "deck",
+   "method": "tape",
+   "reason": "self-adhesive cover strip, as on the real lid; carries no load"
+  },
   {
    "a": "motor_fr",
    "b": "tub",
