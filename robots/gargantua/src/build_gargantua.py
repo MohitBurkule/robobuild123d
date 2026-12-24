@@ -10,9 +10,10 @@ import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Cradle, Gearmotor, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
 from robot.cad.holes import hole_tool
-from robot.shapes import round_inside
-from robot.cad.parts_lib import extrude_z as prism, polar
+from robot.cad.parts_lib import polar
 
 # ---------------------------------------------------------------- outside shape (photo proportions)
 BODY_W = 62.0
@@ -21,6 +22,7 @@ BODY_FRONT = 6.0            # shoulder line, just ahead of the weapon axis
 CORNER_R = 5.0
 LOBE_R = 18.5
 LOBE_BLEND_R = 4.0
+LOBE_FLAT = 0.5             # the lobe's two quarter rounds are this much tighter: a short flat stays at the tip
 EDGE_R = 0.8
 Z_TOP = 26.3
 Z_BASE = 8.0                # belly, above the ring
@@ -76,6 +78,7 @@ SNUG = 0.15
 CORNER_GAP = 0.3            # to square parts in pockets whose corners are rounded FILLET_R
 N20_X = BODY_W / 2 - WALL - N20_FACE - CORNER_GAP
 AXLE_SLOT_R = 2.4
+MOTOR = "bbb_n20_600rpm"
 WHEEL_X = WHEEL_IN + WHEEL_W / 2
 HUB_IN = 31.6               # hub runs close to the body so the bare motor shaft is covered
 HUB_R, HUB_RIM, HUB_WEB, HUB_BOSS_R, HUB_CAP = 10.0, 1.4, 1.8, 3.4, 1.0
@@ -88,7 +91,8 @@ RIB = 1.2
 RIB_Z = Z_FLOOR + 3.3       # ribs stop short of the belly plate: lead passage, and no sharp corner at that joint
 BAT = (36.0, 17.0, 11.0)
 BAT_GAP = CORNER_GAP
-BAT_LIP, BAT_LIP_Z = 5.0, 3.0
+BAT_LIP = 5.0                # the ribs reach this far round each corner of the pack
+BAT_GRIP = 8.0               # and this far down its sides
 PART_Y = AXLE_Y + N20_W / 2 + CORNER_GAP + RIB / 2     # partition between motors and battery
 BAT_Y = PART_Y + RIB / 2 + BAT_GAP + BAT[1] / 2
 BAT_Z = Z_FLOOR + BAT_GAP + BAT[2] / 2
@@ -130,7 +134,6 @@ SCREW, SHORT_SCREW = "M2x6", "M2x4"
 INSERT_L = 3.0
 INSERT_HOLE_R = 1.6
 BOSS_R = 3.2
-BOSS_H = INSERT_L + 1.8
 HATCH_BOSS_H = INSERT_L + 0.7   # shorter than the hole: open below, so no thin floor and no blind corner
 BASE_SCREW_REAR, BASE_SCREW_FRONT = (26.7, -52.4), (24.5, 1.7)   # the front pair is reached through the ring's windows
 BASE_SCREWS = tuple((sx * x, y) for x, y in (BASE_SCREW_REAR, BASE_SCREW_FRONT) for sx in (1, -1))
@@ -157,16 +160,14 @@ def post(r, at, z0, z1):
     return bd.Pos(at[0], at[1], z0) * bd.Cylinder(r, z1 - z0, align=(MID, MID, LOW))
 
 
-def outline(inset=0.0):
-    """Plan of the body: rounded box + nose lobe + the concave blends where they meet."""
-    w, y0, y1 = BODY_W / 2 - inset, BODY_REAR + inset, BODY_FRONT - inset
-    box = bd.Pos(0, (y0 + y1) / 2) * bd.Rectangle(2 * w, y1 - y0)
-    s = bd.Sketch() + (box + bd.Circle(LOBE_R - inset))
-    blends = [v for v in s.vertices() if abs(v.Y - y1) < 1e-3 and abs(v.X) < w - 1]
-    corners = [v for v in s.vertices() if abs(abs(v.X) - w) < 1e-3]
-    s = bd.fillet(corners, CORNER_R - inset)
-    blends = [v for v in s.vertices() if abs(v.Y - y1) < 1e-3 and abs(v.X) < LOBE_R]
-    return bd.fillet(blends, LOBE_BLEND_R + inset)
+def body_plan():
+    """Plan of the body: rounded box + nose lobe + the concave blends where they meet. The lobe is the round between two
+    lines that touch its circle where the blends do."""
+    sin = (BODY_FRONT + LOBE_BLEND_R) / (LOBE_R + LOBE_BLEND_R)
+    cos = math.sqrt(1 - sin ** 2)
+    foot, tip = ((LOBE_R - y * sin) / cos for y in (BODY_FRONT, LOBE_R))
+    half = BODY_W / 2
+    return Plan(((half, BODY_REAR, CORNER_R), (half, BODY_FRONT, CORNER_R), (foot, BODY_FRONT, LOBE_BLEND_R), (tip, LOBE_R, LOBE_R - LOBE_FLAT)))
 
 
 def one(shape):
@@ -239,22 +240,60 @@ def drill(solid, *prefixes):
     return solid - cut
 
 
-# ---------------------------------------------------------------- tub
-def shell():
-    s = prism(outline(), Z_FLOOR, Z_TOP)
-    s = bd.fillet(s.faces().sort_by(bd.Axis.Z)[-1].edges(), EDGE_R)
-    return s - prism(outline(WALL), Z_FLOOR, Z_ROOF)
+# ---------------------------------------------------------------- tub: robot.cad.chassis, drawn upside down
+# The body hangs from its deck and is closed from below, so the generator's floor is the deck and its lid the belly plate.
+def turned(shape):
+    """From the robot's frame to the generator's, and back: heights change sign."""
+    return shape.mirror(bd.Plane.XY)
 
 
-def motor_cradles():
-    """Per side: a shelf over the gearmotors (it also carries the receiver) and the partition ahead of them."""
+def turned_box(at, size):
+    (x, y, z), half = at, [v / 2 for v in size]
+    return Box3(*(tuple(c + k * h for c, h in zip((x, y, -z), half)) for k in (-1, 1)))
+
+
+def motor_seat():
+    """The gearmotor's place, with the partition to the battery as its stop; its shelf is one of the robot's own solids."""
+    m = Gearmotor.of(MOTOR)
+    x0, x1 = N20_X - N20_BACK + WIRE_GAP, BODY_W / 2 - WALL
+    wall = Stop(1, (x1 - x0) / 2, RIB, AXLE_Z + m.height / 2 - RIB_Z, CORNER_GAP, (x0 + x1 - 2 * N20_X - m.face - m.tail) / 2, axis=1)
+    return MotorSeat("motor", m, N20_X, AXLE_Y, -AXLE_Z, (), 0, CORNER_GAP, CORNER_GAP, wall, AXLE_SLOT_R - m.collar_r, way=SNUG)
+
+
+def battery_bays():
+    """Ribs round the four corners of the pack, and a ledge at each end that keeps it off the deck."""
+    body, end = turned_box((0, BAT_Y, BAT_Z), BAT), BAT[0] / 2 + BAT_GAP
+    ledges = ((-end, RIB - end), (end - RIB, end))
+    return (Rails("battery", body, RIB, body.lo[2] + BAT_GRIP + Z_ROOF, BAT_GAP, lap=BAT_LIP),
+            Cradle("battery", body, ledges, under=BAT_GAP))
+
+
+def esc_bay():
+    """The weapon ESC on edge at the side wall: two ribs on its inner face, a stop at each end that clears the leads."""
+    size = (WESC[2], WESC[0], WESC[1])
+    body = turned_box(WESC_AT, size)
+    ribs = [Stop(1, WESC_RIB / 2, RIB, -RIB_Z - body.lo[2], BAT_GAP, s * (WESC[0] / 2 - WESC_RIB_IN)) for s in (-1, 1)]
+    ends = [Stop(s, WESC[2] / 2, RIB, WESC[1] / 2 - WESC_STOP_Z, BAT_GAP, -BAT_GAP, axis=1) for s in (-1, 1)]
+    return Cradle("weapon esc", body, (), gap=BAT_GAP, stops=(*ribs, *ends))
+
+
+PLAN = body_plan()
+CHASSIS = Chassis(
+    Shell(PLAN, WALL, -Z_TOP, -Z_ROOF, -Z_FLOOR, tuple(Post(x, y, BOSS_R, square=True) for x, y in BASE_SCREWS),
+          corner_r=FILLET_R, notch_r=FILLET_R, floor_r=FILLET_R),
+    Lid(PLAN, -Z_FLOOR, -Z_BASE), motors=(motor_seat(),), bays=(*battery_bays(), esc_bay()))
+
+
+def outside():
+    """The body as a block, its deck edge rounded."""
+    s = CHASSIS.shell.block()
+    return s.fillet(EDGE_R, s.faces().sort_by(bd.Axis.Z)[0].edges())
+
+
+def motor_shelves():
+    """Over each gearmotor; they carry the receiver too."""
     top = AXLE_Z + N20_H / 2 + CORNER_GAP
-    y1 = PART_Y + RIB / 2
-    half = BODY_W / 2 - WALL
-    x_in = N20_X - N20_BACK
-    shelf = span(x_in + WIRE_GAP, half, AXLE_Y - SHELF_REAR, y1, top, top + SHELF_T)
-    wall = span(x_in + WIRE_GAP, half, PART_Y - RIB / 2, y1, RIB_Z, top + SHELF_T)
-    s = shelf + wall
+    s = span(N20_X - N20_BACK + WIRE_GAP, (BODY_W - WALL) / 2, AXLE_Y - SHELF_REAR, PART_Y + RIB / 2, top, top + SHELF_T)
     return s + s.mirror(bd.Plane.YZ)
 
 
@@ -276,24 +315,10 @@ def rear_stops():
     return s + s.mirror(bd.Plane.YZ)
 
 
-def battery_pocket():
-    x = BAT[0] / 2 + BAT_GAP
-    y1 = BAT_Y + BAT[1] / 2 + BAT_GAP
-    side = span(x, x + RIB, PART_Y, y1 + RIB, BAT_Z, Z_ROOF)
-    lip = span(x - BAT_LIP, x + RIB, y1, y1 + RIB, BAT_Z - BAT_LIP_Z, Z_ROOF)
-    top = span(x - BAT_LIP, x - BAT_LIP + RIB, BAT_Y, y1 + RIB, BAT_Z + BAT[2] / 2 + BAT_GAP, Z_ROOF)
-    s = side + lip + top
-    return s + s.mirror(bd.Plane.YZ)
-
-
-def esc_pocket():
+def esc_hold():
+    """Rib over the weapon ESC, from the side wall to its inner ribs."""
     x, y, z = WESC_AT
-    x_in = x + WESC[2] / 2 + BAT_GAP
-    ends = [span(x_in, x_in + RIB, y + d - WESC_RIB / 2, y + d + WESC_RIB / 2, RIB_Z, Z_ROOF) for d in (-WESC[0] / 2 + WESC_RIB_IN, WESC[0] / 2 - WESC_RIB_IN)]
-    stops = [span(x - WESC[2] / 2 - BAT_GAP, x + 1, y + s * (WESC[0] / 2 + BAT_GAP) - (RIB if s < 0 else 0),
-                  y + s * (WESC[0] / 2 + BAT_GAP) + (RIB if s > 0 else 0), z + WESC_STOP_Z, Z_ROOF) for s in (-1, 1)]
-    top = span(x - WESC[2] / 2 - BAT_GAP, x_in + RIB, y - WESC_HOLD / 2, y + WESC_HOLD / 2, z + WESC[1] / 2 + BAT_GAP, Z_ROOF)
-    return bd.Part() + ends + stops + top
+    return span((WALL - BODY_W) / 2, x + WESC[2] / 2 + BAT_GAP + RIB, y - WESC_HOLD / 2, y + WESC_HOLD / 2, z + WESC[1] / 2 + BAT_GAP, Z_TOP - EDGE_R)
 
 
 def switch_boss():
@@ -305,13 +330,6 @@ def switch_cut():
     x, y, _ = SW_AT
     recess = bd.Pos(x, y, Z_TOP - SW_SINK) * bd.extrude(bd.SlotOverall(*SW_RECESS), SW_SINK)
     return [slab((SW[0], SW[1], Z_TOP), (x, y), Z_ROOF / 2), recess]
-
-
-def axle_slots():
-    x = BODY_W / 2 - WALL / 2
-    hole = bd.Pos(x, AXLE_Y, AXLE_Z) * bd.Rot(0, 90, 0) * bd.Cylinder(AXLE_SLOT_R, 2 * WALL)
-    s = hole + slab((2 * WALL, 2 * AXLE_SLOT_R, AXLE_Z), (x, AXLE_Y), 0)
-    return s + s.mirror(bd.Plane.YZ)
 
 
 def rx_notches():
@@ -328,15 +346,6 @@ def ball_end(at):
     return bd.Pos(*at, bore.bounding_box().max.Z) * bd.Sphere(INSERT_HOLE_R)
 
 
-def column(at):
-    """Screw column for the belly plate, grown out to the two walls of its corner so no sliver gap is left."""
-    x, y = abs(at[0]), at[1]
-    y_wall = BODY_REAR + WALL / 2 if y < AXLE_Y else BODY_FRONT - WALL / 2
-    y_in = y + BOSS_R if y < AXLE_Y else y - BOSS_R
-    c = span(x - BOSS_R, BODY_W / 2 - WALL / 2, min(y_wall, y_in), max(y_wall, y_in), Z_FLOOR, Z_ROOF)
-    return c if at[0] > 0 else c.mirror(bd.Plane.YZ)
-
-
 def motor_pad():
     """Thick spot under the weapon motor that runs into the thinner roof with a FILLET_R round."""
     z, step = Z_TOP - MOTOR_PAD, MOTOR_PAD - (Z_TOP - Z_ROOF)
@@ -344,30 +353,28 @@ def motor_pad():
     return post(r, (0, 0), z, Z_TOP - EDGE_R) - bd.Pos(0, 0, Z_ROOF - FILLET_R) * bd.Torus(r, FILLET_R)
 
 
-def frame():
-    """Shell with everything a screw or bearing sits in; rounded first, while its corners are still simple."""
-    bosses = [post(BOSS_R, p, Z_TOP - HATCH_BOSS_H, Z_TOP - EDGE_R) for p in HATCH_SCREWS]
-    inner = bd.Part() + [motor_pad(), rear_stops(), *bosses, *[column(p) for p in BASE_SCREWS]]
-    s = shell() + (inner & prism(outline(WALL / 2), Z_FLOOR, Z_TOP))
-    return soften(round_inside(one(s), FILLET_R))
-
-
 def opening():
     s = span(-OPEN_X / 2, OPEN_X / 2, OPEN_Y0, OPEN_Y1, RX_Z - RX[2] / 2 - SNUG, 2 * Z_TOP)
     return bd.fillet(s.edges().filter_by(bd.Axis.Z), FILLET_R)
 
 
+def round_deck(body):
+    """Rounds the corners at the inside of the deck."""
+    return soften(one(body), lambda e: abs(e.position_at(0.5).Z + Z_ROOF) < SNUG)
+
+
 def tub():
-    ribs = bd.Part() + [motor_cradles(), battery_pocket(), esc_pocket(), switch_boss()]
-    s = frame() + (ribs & prism(outline(WALL / 2), Z_FLOOR, Z_TOP))
-    s = soften(one(s), lambda e: abs(e.position_at(0.5).Z - Z_ROOF) < SNUG)
-    s -= [*[ball_end(p) for p in BASE_SCREWS], opening(), axle_slots(), *switch_cut(), rx_notches(), bearing_seat(), lock_hole()]
-    return one(drill(s, "hatch", "base", "wm"))
+    bosses = [post(BOSS_R, p, Z_TOP - HATCH_BOSS_H, Z_TOP - EDGE_R) for p in HATCH_SCREWS]
+    own = [motor_pad(), motor_shelves(), rear_stops(), esc_hold(), switch_boss(), *bosses]
+    s = turned(CHASSIS.tub([turned(a) for a in own], block=outside(), finish=round_deck))
+    s -= [*[ball_end(p) for p in BASE_SCREWS], opening(), *switch_cut(), rx_notches(), bearing_seat(), lock_hole()]
+    return one(drill(one(s), "hatch", "base", "wm"))
 
 
 def base_plate():
-    s = prism(outline(), Z_BASE, Z_FLOOR) + post(BELL_R + BELL_GAP + RIB, (0, 0), Z_BASE, Z_FLOOR + BELL_SKIRT_H)
-    s -= post(BELL_R + BELL_GAP, (0, 0), 0, Z_TOP)
+    skirt = post(BELL_R + BELL_GAP + RIB, (0, 0), Z_BASE, Z_FLOOR + BELL_SKIRT_H)
+    bell = post(BELL_R + BELL_GAP, (0, 0), 0, Z_TOP)
+    s = turned(CHASSIS.lid([turned(skirt)], [turned(bell)]))
     x_stop = N20_X - N20_BACK - SNUG
     stop = span(-x_stop, x_stop, AXLE_Y - BACK_STOP_W / 2, AXLE_Y + BACK_STOP_W / 2, Z_FLOOR, Z_FLOOR + BACK_STOP_H)
     return one(drill(soften(one(s)) + stop - lock_hole(), "base"))
