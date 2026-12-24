@@ -46,9 +46,9 @@ def test_upright_gearmotor_is_laid_down():
 
 def test_gearmotor_stands_on_its_narrow_side():
     m = Gearmotor.of(TABBED, upright=True)
-    assert (m.width, m.height, m.tab_gap) == near((10, 12, 0)) and m.spec_rot(1) == (-90, 0, 0)
+    assert (m.width, m.height, m.tab_gap, m.tab_low) == near((10, 12, 0, -3.75)) and m.spec_rot(1) == (-90, 0, 0)
     plain = Gearmotor.of(PLAIN, upright=True)
-    assert (plain.width, plain.height, plain.roll) == near((10, 12, 0)) and plain.tab_gap > 0
+    assert (plain.width, plain.height, plain.roll) == near((10, 12, 0)) and plain.tab_gap > 0 and plain.tab_low is None
 
 
 @pytest.mark.parametrize("motor, flat_axis", [(TABBED, 2), (PLAIN, 1)])
@@ -86,6 +86,13 @@ def test_tee_plan_is_offset_by_the_wall_everywhere():
     square = Plan(tuple((x, y, 0) for x, y, _ in plan.half))
     assert square.sketch().area == near(80 * 30 + 50 * 20)
     assert square.sketch(WALL).area == near((80 - 2 * WALL) * (30 - 2 * WALL) + (50 - 2 * WALL) * 20)
+
+
+def test_bowed_rear_edge_is_offset_like_the_rest():
+    square, bowed = (Plan(((34, -14, 0), (42, -5, 0), (28, 60, 0)), bow) for bow in (0, 3))
+    exact = bd.Face(bowed.sketch().face().outer_wire().offset_2d(-WALL, kind=bd.Kind.INTERSECTION))
+    assert bowed.sketch().bounding_box().min.Y == near(-17) and bowed.sketch(WALL).area == near(exact.area)
+    assert bowed.reach(0, 0, 1, -1) == near(17) and bowed.reach(34, 0, 1, -1) == near(square.reach(34, 0, 1, -1))
 
 
 def test_reach():
@@ -126,11 +133,26 @@ def test_rails_round_the_corners_leave_the_middle_open():
     assert all(min(abs(b.lo[0]), abs(b.hi[0])) >= 10 + 0.2 - 3 - 1e-9 for b in blocks)
 
 
+def test_rails_can_close_round_a_part():
+    body = Box3((-10, -5, FLOOR), (10, 5, FLOOR + 8))
+    ring = bd.Part() + [b.solid() for b in Rails("pack", body, 1.2, 4, 0.2, lap="ring").blocks(FLOOR)]
+    assert ring.volume == near((22.8 * 12.8 - 20.4 * 10.4) * 4.2) and len(ring.solids()) == 1
+
+
 def test_rails_leave_out_a_side_and_share_each_pair_differently():
     body = Box3((-10, -5, FLOOR), (10, 5, FLOOR + 8))
     left, back, front = Rails("board", body, 1.2, 4, share=(0.2, 0.8), skip=("+x",)).blocks(FLOOR)
     assert left.size[1] == near(0.2 * 10) and left.hi[0] == near(-10)
     assert back.size[0] == front.size[0] == near(0.8 * 20)
+
+
+@pytest.mark.parametrize("upright", [False, True])
+def test_a_low_stop_stays_whole_under_the_solder_tabs(upright):
+    m = Gearmotor.of(TABBED, upright=upright)
+    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.2, stop=Stop(-1, m.width / 2, 1.5, 1.6))
+    stop = seat.stop.block(seat.body, FLOOR).solid()
+    left = stop - seat.cuts(HALF, SEAM)
+    assert left.volume == near(stop.volume)
 
 
 def test_motor_seat_takes_its_own_grip_and_floor_clearance():
