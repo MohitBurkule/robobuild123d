@@ -1,21 +1,18 @@
-"""Printed tub with its gear tower, the two lids, side plates, wedge plate and forks."""
+"""Printed tub with its gear tower, the two lids, side plates, wedge plate and forks. Tub and lids come from robot.cad.chassis;
+the tower, the arm channel and the mount blocks are this robot's own."""
 
 from __future__ import annotations
 
 import math
 
 import build123d as bd
-from shapely.geometry import Point, box
-from shapely.ops import unary_union
 
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Shell, Strap
 from robot.cad.rounding import at_mid, blend, rounded
+from robot.shapes import pair
 
 from . import params as P
 from .shapes import rod_x, rod_z, slab_x, solid, span
-
-
-def _sx(side, a, b):
-    return tuple(sorted((side * a, side * b)))
 
 
 def _tower_outline():
@@ -25,49 +22,25 @@ def _tower_outline():
     return [(P.CHEEK_Y0, P.Z_FLOOR - 1)] + top + [(P.TOWER_FOOT_Y, P.TOWER_FOOT_Z), (P.TOWER_FOOT_Y, P.Z_FLOOR - 1)]
 
 
-def _drive_block(side):
-    w = P.FIT + P.WALL
-    return _sx(side, P.MOTOR_X - P.N10_TAIL - w, P.IN_X), (P.IN_REAR, P.REAR_Y + P.N10_HALF_W + w)
+class TowerSeat(MotorSeat):
+    """The arm motor's seat: its shaft goes through the right tower cheek, not through the side wall."""
+
+    def cuts(self, outside, top):
+        return super().cuts(-P.CHANNEL_X[1], top)
 
 
-def _drive_pocket(side):
-    y0, y1, f = P.REAR_Y - P.N10_HALF_W, P.REAR_Y + P.N10_HALF_W, P.FIT
-    tail, seat, over = P.MOTOR_X - P.N10_TAIL, P.WHEEL_R - P.N10_HALF_T - P.SEAT_GAP, P.Z_DECK + 1
-    out = [span(_sx(side, tail - f, P.IN_X), (y0 - f, y1 + f), (seat, over))]
-    out += [span(_sx(side, tail + a, tail + b), (y0 + P.SLACK, y1 - P.SLACK), (P.Z_FLOOR, over)) for a, b in P.RIB_SLOTS]
-    out.append(span(_sx(side, tail - P.TERMINAL_L, tail), [P.REAR_Y + s * P.TERMINAL_HALF_W for s in P.SIDES], (P.Z_FLOOR + 1, over)))
-    slot = [P.REAR_Y + s * P.SHAFT_SLOT for s in P.SIDES]
-    out.append(span(_sx(side, P.IN_X - 1, P.HALF_W + 1), slot, (P.WHEEL_R - P.SHAFT_SLOT, over)))
-    return out
+# given as right-hand motors, so the arm motor, whose shaft points left, is the left one of a pair
+DRIVE_SEAT = MotorSeat("drive motor", P.DRIVE, P.MOTOR_X, P.REAR_Y, P.WHEEL_R, (), 0, P.FIT, P.FIT,
+                       slot_gap=P.SHAFT_SLOT - P.DRIVE.collar_r, under=P.SEAT_GAP)
+ARM_SEAT = TowerSeat("arm motor", P.ARM_MOTOR, -P.AM_X, P.AM_Y, P.AM_Z, (), 0, P.FIT, P.FIT,
+                     slot_gap=P.SHAFT_SLOT - P.ARM_MOTOR.collar_r, under=P.SEAT_GAP, sides=(-1,))
+BATTERY_BOX = P.BATTERY.at(*P.BATTERY_AT[:2], P.BATTERY_AT[2] - P.BATTERY.size[2] / 2)
+ARM_RIB_Y = (ARM_SEAT.body.lo[1] - P.FIT + 1, ARM_SEAT.body.hi[1] + P.FIT - 1)
 
 
-ARM_MOTOR_Y = tuple(P.AM_Y + s * (P.N10_HALF_T + P.FIT) for s in P.SIDES)
-
-
-def _arm_motor_block():
-    return (P.CHEEK_R_X[1], P.AM_X + P.N10_TAIL + P.FIT + P.WALL), (ARM_MOTOR_Y[0] - P.WALL, P.IN_FRONT)
-
-
-def _arm_motor_pocket():
-    over, tail, floor = P.Z_DECK + 1, P.AM_X + P.N10_TAIL, P.Z_FLOOR + P.AM_LIFT
-    return [span((P.AM_FACE_X - P.FIT, tail + P.FIT), ARM_MOTOR_Y, (floor, over)),
-            span((tail, tail + P.TERMINAL_L), [P.AM_Y + s * P.TERMINAL_HALF_W for s in P.SIDES], (floor, over)),
-            span((P.CHANNEL_X[1] - 1, P.AM_FACE_X), [P.AM_Y + s * P.SHAFT_SLOT for s in P.SIDES], (P.AM_Z - P.SHAFT_SLOT, over))]
-
-
-def _battery_blocks():
-    x, y, _ = P.BATTERY_AT
-    hl, hw, _ = P.BATTERY_HALF
-    inner, back = x + hw + P.BATTERY_FIT, y - hl - P.BATTERY_FIT
-    fence = ((inner, inner + P.WALL), (back - P.WALL, P.IN_FRONT))
-    stop = ((-P.IN_X, inner + P.WALL), (back - P.WALL, back))
-    return [fence, stop]
-
-
-def _battery_rails():
-    x, y, z = P.BATTERY_AT
-    hl, hw, hh = P.BATTERY_HALF
-    return [span((x - hw - P.BATTERY_FIT, x + hw + P.BATTERY_FIT + 1), (y - hl + a, y - hl + a + P.WALL), (P.Z_FLOOR - 1, z - hh)) for a in P.BATTERY_RAILS]
+def _board(name, pack, at):
+    """A board flat on the floor under a cable tie that goes round it along y."""
+    return Strap(name, pack.at(*at[:2], P.Z_FLOOR + P.SEAT_GAP), P.TIE_HALF, P.TIE_T, P.TIE_OUT, axis=1)
 
 
 def _switch_blocks():
@@ -76,23 +49,50 @@ def _switch_blocks():
     return [((x + s * (P.SWITCH_PITCH - a), x + s * (P.SWITCH_PITCH + b)), (y - h, y + h)) for s in P.SIDES]
 
 
-def _room(x, blocks):
-    """Cutters for the open space between the blocks: upright corners rounded in plan, then the floor edge."""
-    plan = box(x[0], P.IN_REAR, x[1], P.IN_FRONT) - unary_union([box(bx[0], by[0], bx[1], by[1]) for bx, by in blocks])
-    plan = plan.buffer(-P.ROOT_R, join_style="mitre").buffer(P.ROOT_R, join_style="mitre")       # slits no tool fits stay solid
-    wire = lambda ring: bd.Wire.make_polygon([bd.Vector(*q, P.Z_FLOOR) for q in ring.simplify(0).coords[:-1]], close=True)  # noqa: E731
-    out = []
-    for g in getattr(plan, "geoms", [plan]):
-        f = bd.Face(wire(g.exterior), [wire(h) for h in g.interiors])
-        inside = [v for v in f.vertices() if _corner_share(g, v) < 0.5]
-        out.append(rounded(bd.Solid.extrude(f.fillet_2d(P.ROOT_R, inside), bd.Vector(0, 0, P.Z_DECK + 1 - P.Z_FLOOR)), P.ROOT_R, floor_only=True))
-    return out
+def _battery_stop():
+    """y limits of the wall behind the pack."""
+    back = BATTERY_BOX.lo[1] - P.BATTERY_FIT
+    return back - P.WALL, back
 
 
-def _corner_share(plan, v):
-    """Share of a small circle round a vertex that lies in the plan: under a half at a corner the tool must round."""
-    probe = Point(v.X, v.Y).buffer(P.RUN)
-    return plan.intersection(probe).area / probe.area
+def _solid_plan():
+    """What of the plan stays solid from the floor up (x0, x1, y0, y1): the strip of the tower and the arm channel, the blocks
+    round the three motors, the screw blocks, the switch posts, and fence and stop of the battery."""
+    m, w = DRIVE_SEAT.body, P.FIT + P.WALL
+    drive = (m.lo[0] - w, P.IN_X, P.IN_REAR, m.hi[1] + w)
+    a = ARM_SEAT.body
+    # the rear side screw blocks run into the drive blocks: no slit between them
+    screws = [(x, (min(y[0], drive[3]) if y[0] - drive[3] < 2 * P.ROOT_R else y[0], y[1])) for x, y in (*P.SCREW_BLOCKS_L, *P.SCREW_BLOCKS_R)]
+    fence, stop = BATTERY_BOX.hi[0] + P.BATTERY_FIT, _battery_stop()
+    return ((P.CHEEK_L_X[0], P.CHEEK_R_X[1], P.IN_REAR, P.IN_FRONT), drive, (-drive[1], -drive[0], *drive[2:]),
+            (P.CHEEK_R_X[1], w - a.lo[0], a.lo[1] - w, P.IN_FRONT),
+            (fence, fence + P.WALL, stop[0], P.IN_FRONT), (-P.IN_X, fence + P.WALL, *stop),
+            *((*x, *y) for x, y in (*screws, *_switch_blocks())))
+
+
+CHASSIS = Chassis(
+    Shell(Plan.rect(P.HALF_W, P.Y_REAR, P.Y_FRONT), P.WALL, P.Z_BELLY, P.Z_FLOOR, P.Z_DECK, keep=_solid_plan(),
+          corner_r=P.ROOT_R, notch_r=0.0, floor_r=P.ROOT_R),
+    Lid(Plan.rect(P.HALF_W, P.LID_REAR, P.LID_FRONT), P.Z_DECK, P.Z_TOP),
+    motors=(DRIVE_SEAT, ARM_SEAT),
+    bays=(_board("rx", P.RX, P.RX_AT), _board("weapon esc", P.ESC, P.ESC_AT)),
+    loose=(("battery", BATTERY_BOX),),       # between its fence, its stop and the front wall, on two rails
+)
+
+
+def _motor_reliefs():
+    """Open floor under the drive motors, and room for the leads behind all three."""
+    out, m, a, over = [], DRIVE_SEAT.body, ARM_SEAT.body, P.Z_DECK + 1
+    tail, half = m.lo[0], P.TERMINAL_HALF_W
+    for x0, x1 in P.RIB_SLOTS:
+        out += pair(span((tail + x0, tail + x1), (m.lo[1] + P.SLACK, m.hi[1] - P.SLACK), (P.Z_FLOOR, over)))
+    out += pair(span((tail - P.TERMINAL_L, tail), (P.REAR_Y - half, P.REAR_Y + half), (P.Z_FLOOR + 1, over)))
+    return out + [span((-a.lo[0], P.TERMINAL_L - a.lo[0]), (P.AM_Y - half, P.AM_Y + half), (a.lo[2] - P.SEAT_GAP, over))]
+
+
+def _battery_rails():
+    b, f = BATTERY_BOX, P.BATTERY_FIT
+    return [span((b.lo[0] - f, b.hi[0] + f + 1), (b.lo[1] + a, b.lo[1] + a + P.WALL), (P.Z_FLOOR - 1, b.lo[2])) for a in P.BATTERY_RAILS]
 
 
 def _mount_block():
@@ -102,64 +102,57 @@ def _mount_block():
     return slab_x(pts, *P.BLOCK_X)
 
 
-def build_tub():
-    tub = span((-P.HALF_W, P.HALF_W), (P.Y_REAR, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK))
-    left = list(P.SCREW_BLOCKS_L) + [_drive_block(-1)] + _battery_blocks() + _switch_blocks()
-    right = list(P.SCREW_BLOCKS_R) + [_drive_block(1), _arm_motor_block()]
-    for r in _room((-P.IN_X, P.CHEEK_L_X[0]), left) + _room((P.CHEEK_R_X[1], P.IN_X), right):
-        tub = tub - r
-    # tower cheeks and the crest between them
-    outline = _tower_outline()
-    tub = tub + slab_x(outline, *P.CHEEK_L_X) + slab_x(outline, *P.CHEEK_R_X)
-    tub = tub + span(P.CREST_X, (P.IN_FRONT, P.CREST_Y1), (P.Z_BELLY, P.CREST_Z))
-    # arm channel, open at the back, and the gear pit
+def _arm_channel():
+    """Room of the arm: a channel open at the back, and the gear pit between the cheeks."""
     over = (P.Z_FLOOR, P.FAR)
     pit = span((P.CHEEK_L_X[1], P.CHEEK_R_X[0]), (P.CHEEK_Y0 - 1, P.PIT_Y1), over) + span((P.CHEEK_L_X[1], P.CHANNEL_X[1]), (P.CHEEK_R_Y1, P.PIT_Y1), over)
     tunnel = span((P.CHEEK_L_X[0], P.CHEEK_R_X[1]), (P.WINDOW_Y[0] - P.WALL, P.WINDOW_Y[1] + P.WALL), (0, P.WINDOW_Z[1] + P.WALL))      # covers the wires
-    tub = tub - rounded(solid(span(P.CHANNEL_X, (-P.FAR, P.CHEEK_Y0), over) + pit - tunnel), P.ROOT_R, skip_top=True)
-    for s in P.SIDES:
-        for c in _drive_pocket(s):
-            tub = tub - c
-        for y in P.POST_Y:
-            tub = tub + rod_x(P.POST_R, s * (P.HALF_W - 1), s * P.POST_X1, y, P.POST_Z)
-    for c in _arm_motor_pocket():
-        tub = tub - c
-    for r in _battery_rails():
-        tub = tub + r
+    return rounded(solid(span(P.CHANNEL_X, (-P.FAR, P.CHEEK_Y0), over) + pit - tunnel), P.ROOT_R, skip_top=True)
+
+
+def _adds():
+    """Tower cheeks and the crest between them, the side plates' posts, battery rails and the wedge's mount blocks."""
+    outline = _tower_outline()
+    block = solid(_mount_block() - rounded(span(*P.BLOCK_POCKET), P.ROOT_R))
+    posts = [half for y in P.POST_Y for half in pair(rod_x(P.POST_R, P.HALF_W - 1, P.POST_X1, y, P.POST_Z))]
+    return [slab_x(outline, *P.CHEEK_L_X), slab_x(outline, *P.CHEEK_R_X), span(P.CREST_X, (P.IN_FRONT, P.CREST_Y1), (P.Z_BELLY, P.CREST_Z)),
+            *posts, *_battery_rails(), *pair(block)]
+
+
+def _cuts():
+    out = [_arm_channel(), *_motor_reliefs()]
     # lead window under the pack, switch posts lowered to their working height
-    _, (_, stop) = _battery_blocks()
-    tub = tub - rounded(span(P.BATTERY_WINDOW[0], (stop[0] - P.WALL, stop[1] + P.WALL), P.BATTERY_WINDOW[1]), P.ROOT_R)
-    for x, y in _switch_blocks():
-        tub = tub - span(x, y, (P.SWITCH_AT[2] + P.SWITCH_EAR_Z - P.SWITCH_EAR_T, P.Z_DECK))
-    block = _mount_block()
-    px, py, pz = P.BLOCK_POCKET
-    block = solid(block - rounded(span(px, py, pz), P.ROOT_R))
-    tub = tub + block + block.mirror(bd.Plane.YZ)
-    tub = blend(tub, P.ROOT_R, at_mid(lambda c: abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(abs(c.X) - x) for x in P.BLOCK_X) < P.RUN))
+    y0, y1 = _battery_stop()
+    out.append(rounded(span(P.BATTERY_WINDOW[0], (y0 - P.WALL, y1 + P.WALL), P.BATTERY_WINDOW[1]), P.ROOT_R))
+    out += [span(x, y, (P.SWITCH_AT[2] + P.SWITCH_EAR_Z - P.SWITCH_EAR_T, P.Z_DECK)) for x, y in _switch_blocks()]
     # the arm motor drops in with its pinion on: its shaft needs a slot right up through the right cheek
     slot = P.AM_Y - P.SHAFT_SLOT, P.AM_Y + P.SHAFT_SLOT
     cheek = (P.CHANNEL_X[1] - 1, P.CHEEK_R_X[1] + 1)
-    tub = tub - span(cheek, slot, (P.Z_DECK, P.FAR)) - span(cheek, (slot[0], P.FAR), (P.CHEEK_R_FRONT_TOP, P.FAR))
-    # bores
-    tub = tub - rod_x(P.PIN_D / 2, P.CHEEK_L_X[0] - 1, P.CHEEK_R_X[1] + 1, P.PIVOT_Y, P.PIVOT_Z)
-    for s in P.SIDES:
-        tub = tub - rod_x(P.AXLE_D / 2, s * P.AXLE_BORE_IN, s * (P.HALF_W + 1), P.FRONT_Y, P.WHEEL_R)
-    for (cx, cy, _), slots in ((P.RX_AT, P.RX_TIE_Y), (P.ESC_AT, P.ESC_TIE_Y)):
-        for s in P.SIDES:
-            tub = tub - span((cx - P.TIE_HALF, cx + P.TIE_HALF), [cy + s * v for v in slots], (0, P.Z_FLOOR + 1))
+    out += [span(cheek, slot, (P.Z_DECK, P.FAR)), span(cheek, (slot[0], P.FAR), (P.CHEEK_R_FRONT_TOP, P.FAR))]
+    # bores of the pivot pin and the front axles
+    out.append(rod_x(P.PIN_D / 2, P.CHEEK_L_X[0] - 1, P.CHEEK_R_X[1] + 1, P.PIVOT_Y, P.PIVOT_Z))
+    out += pair(rod_x(P.AXLE_D / 2, P.AXLE_BORE_IN, P.HALF_W + 1, P.FRONT_Y, P.WHEEL_R))
     # wire windows through both channel walls
-    tub = tub - rounded(span((P.CHEEK_L_X[0] - 2, P.CHEEK_R_X[1] + 2), P.WINDOW_Y, P.WINDOW_Z), P.ROOT_R)
-    return solid(tub)
+    return out + [rounded(span((P.CHEEK_L_X[0] - 2, P.CHEEK_R_X[1] + 2), P.WINDOW_Y, P.WINDOW_Z), P.ROOT_R)]
+
+
+def _round_mounts(body):
+    """The mount blocks' corners at the front wall."""
+    return blend(solid(body), P.ROOT_R, at_mid(lambda c: abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(abs(c.X) - x) for x in P.BLOCK_X) < P.RUN))
+
+
+def build_tub():
+    return solid(CHASSIS.tub(_adds(), _cuts(), finish=_round_mounts))
 
 
 def _lid(side):
-    """Flat print with the photo's step beside the tower."""
+    """One side of the chassis' lid, cut to the photo's outline with its step beside the tower."""
     inner, (nx, ny) = (P.LID_IN_L, P.LID_NOTCH_L) if side < 0 else (P.LID_IN_R, P.LID_NOTCH_R)
     o = side * P.HALF_W
     pts = [(o, P.LID_REAR), (inner, P.LID_REAR), (inner, ny), (nx, ny), (nx, P.LID_FRONT), (o, P.LID_FRONT)]
-    f = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, P.Z_DECK) for x, y in pts], close=True))
-    f = f.fillet_2d(P.LID_CORNER_R, f.vertices())
-    return bd.Solid.extrude(f, bd.Vector(0, 0, P.LID_T))
+    f = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, 0) for x, y in pts], close=True))
+    outline = bd.Solid.extrude(f.fillet_2d(P.LID_CORNER_R, f.vertices()), bd.Vector(0, 0, P.FAR))
+    return CHASSIS.lid(cuts=[span((-P.FAR, P.FAR), (-P.FAR, P.FAR), (0, P.FAR)) - outline])
 
 
 def build_lid_l():
@@ -182,7 +175,7 @@ def build_lid_r():
     lid = blend(lid, P.ROOT_R, at_mid(lambda c: abs(c.Z - P.Z_DECK) < P.RUN and (abs(c.X - sx[1]) < P.RUN or abs(c.Y - sy[0]) < P.RUN)))
     lid = lid - rod_z(P.LEAD_HOLE[2], *P.LEAD_HOLE[:2], 0, P.Z_DECK)
     for x in P.RIB_X:
-        lid = lid + span((x - P.RIB_T / 2, x + P.RIB_T / 2), (ARM_MOTOR_Y[0] + 1, ARM_MOTOR_Y[1] - 1), (P.AM_Z + P.N10_HALF_W + P.RIB_DROP_GAP, P.Z_DECK + P.RUN))
+        lid = lid + span((x - P.RIB_T / 2, x + P.RIB_T / 2), ARM_RIB_Y, (ARM_SEAT.body.hi[2] + P.RIB_DROP_GAP, P.Z_DECK + P.RUN))
     return solid(lid)
 
 

@@ -90,7 +90,7 @@ def _parts():
             _made(f"belt_{s}", "belt", "rubber", "cots", P.BLACK, "O-ring, rear wheel to front wheel",
                   belt={"pulleys": [f"pulley_rear_{s}", f"pulley_front_{s}"], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
                         "length_mm": round(3.14159 * P.BELT_ID, 1), "width_mm": P.BELT_CS}),
-            _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R], [90, 0, 0] if v > 0 else [-90, 0, 180],
+            _bought(f"motor_{s}", "motor", P.DRIVE_ID, [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R], P.DRIVE.spec_rot(v),
                     retained="pocket"),
         ]
         for e in ("front", "rear"):
@@ -98,12 +98,12 @@ def _parts():
             parts.append(_made(f"pulley_{e}_{s}", "pulley", "nylon", "fdm", P.PURPLE, "Belt pulley with keyed sleeve", print_orientation="+x" if v > 0 else "-x"))
             parts.append(_made(f"tyre_{e}_{s}", "wheel", "tpu", "fdm", P.TYRE, "Ribbed tyre", tyre_of=f"hub_{e}_{s}", print_orientation="+x"))
     parts += [
-        _bought("arm_motor", "motor", "n10_300rpm_6v", [P.AM_X, P.AM_Y, P.AM_Z], [0, 0, 180], retained="pocket", drives_weapon="arm", exposed=True,
+        _bought("arm_motor", "motor", P.ARM_MOTOR_ID, [P.AM_X, P.AM_Y, P.AM_Z], P.ARM_MOTOR.spec_rot(-1), retained="pocket", drives_weapon="arm", exposed=True,
                 exposed_reason="gearbox end shows in the lead well beside the tower, as on the real robot"),
-        _bought("battery", "battery", "lipo_2s_180_turnabot", P.BATTERY_AT, [0, 0, 90], retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, retained="strap", retained_reason="cable tie through two floor slots"),
-        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, 0, 180], retained="strap", retained_reason="cable tie through two floor slots"),
-        _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0]),
+        _bought("battery", "battery", P.BATTERY_ID, P.BATTERY_AT, P.BATTERY.spec_rot, retained="pocket"),
+        _bought("rx", "esc", P.RX_ID, P.RX_AT, retained="strap", retained_reason="cable tie through two floor slots"),
+        _bought("wesc", "esc", P.ESC_ID, P.ESC_AT, P.ESC.spec_rot, retained="strap", retained_reason="cable tie through two floor slots"),
+        _bought("switch", "switch", P.SWITCH_ID, P.SWITCH_AT, tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0]),
     ]
     return parts
 
