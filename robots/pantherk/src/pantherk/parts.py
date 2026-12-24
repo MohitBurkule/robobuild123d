@@ -1,46 +1,21 @@
-"""Every made part of Pantherk II as a build123d solid in world coordinates (wheels in their own axle frame)."""
+"""Every made part of Pantherk II as a build123d solid in world coordinates (wheels in their own axle frame).
+
+Tub and lid are robot.cad.chassis; the side pods, the switch tray and the front screw bosses are this robot's own.
+"""
 import math
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, span
+from robot.cad.chassis import Bracket, Chassis, Clamp, Lid, MotorSeat, Plan, Press, Rails, Shell, Stop
+from robot.cad.parts_lib import BASE, BlindBore, both, rod_along, span
+from robot.cad.rounding import coves, near
+from robot.shapes import for_side, one, pair, prism_x, prism_y, prism_z
 
 from .params import *  # noqa: F401,F403
 
-STEPS = 20                         # samples along an edge when a corner filler is fitted
-UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-
-
-def rod(axis, r, at, length):
-    """Cylinder of radius r starting at `at` and running `length` along +axis ('x', 'y' or 'z'); negative = -axis."""
-    rot = {"x": bd.Rot(0, 90, 0), "y": bd.Rot(-90, 0, 0), "z": bd.Rot(0, 0, 0)}[axis]
-    flip = bd.Rot(180, 0, 0) if length < 0 else bd.Rot(0, 0, 0)
-    return bd.Pos(*at) * rot * flip * bd.Cylinder(r, abs(length), align=UP)
-
-
-def prism_x(yz, x0, x1):
-    """YZ outline extruded from x0 to x1."""
-    face = bd.Plane.YZ * bd.make_face(bd.Polyline(*yz, close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, x1 - x0, dir=(1, 0, 0))
-
-
-def prism_y(xz, y0, y1):
-    """XZ outline extruded from y0 to y1."""
-    face = bd.make_face(bd.Polyline(*[(x, y0, z) for x, z in xz], close=True))
-    return bd.extrude(face, y1 - y0, dir=(0, 1, 0))
-
-
-def prism_z(xy, z0, z1):
-    """XY outline extruded from z0 to z1."""
-    face = bd.make_face(bd.Polyline(*[(x, y, z0) for x, y in xy], close=True))
-    return bd.extrude(face, z1 - z0, dir=(0, 0, 1))
-
-
-def bore(at, direction, depth, r=BORE_R):
-    """Blind hole with a rounded end, from just above the surface point `at` along `direction`."""
-    pl = bd.Plane(origin=at, z_dir=direction)
-    c = bd.Pos(0, 0, -1) * bd.Cylinder(r, depth + 1, align=UP)
-    return pl * c.fillet(ROUND, c.edges().group_by(bd.Axis.Z)[-1])
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+BACK, DOWN = (0, -1, 0), (0, 0, -1)
+INSERT_BORE = BlindBore(BORE_R, INSERT_L + ROUND, ROUND)       # heat-set hole with a rounded end
 
 
 def rounded(cutter, r=ROUND):
@@ -50,37 +25,9 @@ def rounded(cutter, r=ROUND):
     return cutter.fillet(r - END_STEP, ends[0] + ends[-1])
 
 
-def _corner_fill(solid, edge, faces, r, eps=0.05):
-    """Quarter-round filler for a straight 90 degree inside corner between two flat faces, or None."""
-    if edge.geom_type != bd.GeomType.LINE or len(faces) != 2 or any(f.geom_type != bd.GeomType.PLANE for f in faces):
-        return None
-    mid, (u, v) = edge @ 0.5, [f.normal_at(f.center()) for f in faces]
-    if abs(u.dot(v)) > eps or solid.is_inside(mid + (u + v) * eps):
-        return None
-    if not solid.is_inside(mid + u * eps - v * eps) or not solid.is_inside(mid + v * eps - u * eps):
-        return None
-    lands = [u * (r - eps) - v * eps, v * (r - eps) - u * eps]
-    run = [t / STEPS for t in range(STEPS + 1) if all(solid.is_inside(edge @ min(max(t / STEPS, eps / STEPS), 1 - eps / STEPS) + p)
-                                                      for p in lands)]
-    if len(run) < 2:
-        return None                                  # a face narrower than the radius
-    a, b = edge @ run[0], edge @ run[-1]             # stop where a face gets narrower than the radius
-    pl = bd.Plane(origin=a, x_dir=u, z_dir=b - a)
-    side = 1 if pl.y_dir.dot(v) > 0 else -1
-    size, length = r + eps, (b - a).length
-    block = bd.Pos(size / 2 - eps, side * (size / 2 - eps), length / 2) * bd.Box(size, size, length)
-    return pl * (block - bd.Pos(r, side * r, -1) * bd.Cylinder(r, length + 2, align=UP))
-
-
-def soften(part, points, reach, r=ROUND):
-    """Round the square inside corners within `reach` of a load point by fusing quarter-round fillers into them."""
-    solid, targets, owners = part.solid(), [bd.Vertex(*p) for p in points], {}
-    for f in solid.faces():
-        for e in f.edges():
-            owners.setdefault(e, []).append(f)
-    near = [(e, fs) for e, fs in owners.items() if min(e.distance_to(t) for t in targets) <= reach]
-    fills = [c for c in (_corner_fill(solid, e, fs, r) for e, fs in near) if c is not None]
-    return solid.fuse(*fills).solid() if fills else solid
+def soften(part, points, reach):
+    """Round the inside corners within `reach` of a load point."""
+    return coves(one(part), ROUND, near(points, reach))
 
 
 def along(points, direction, length=6):
@@ -88,36 +35,46 @@ def along(points, direction, length=6):
     return [tuple(c + d * i for c, d in zip(p, direction)) for p in points for i in range(length + 1)]
 
 
+def guard_screws(side, x=GUARD_X0):
+    """Points on the outside of the lug and the pod where the guard's screws go in, `side` 1 right, -1 left."""
+    return [(side * x, y, z) for y, z in GUARD_SCREWS]
+
+
+# ------------------------------------------------------------------------------------------------ the shared chassis
+class SunkLid(Lid):
+    """A lid between the walls whose underside edge is rounded, and so is the foot of the seat that it sinks into."""
+
+    def plate(self):
+        p = super().plate()
+        return p.fillet(LID_EDGE_R, p.edges().group_by(bd.Axis.Z)[0])
+
+    def recess(self, top):
+        r = super().recess(top)
+        return r.fillet(ROUND, r.edges().group_by(bd.Axis.Z)[0])
+
+
+def boss(x, y):
+    """Lid screw boss that hangs off the nearest wall, its underside at 45 degrees."""
+    return Bracket.at_wall(PLAN, WALL, x, y, BOSS_R, LID_Z0 - INSERT_L - 1.0, "+x" if x else "-y")
+
+
+PLAN = Plan.rect(TUB_HX, -TUB_HY, TUB_HY)
+PACK, BOARD = BATTERY.at(BAT_X, 0, IN_Z), ESC.at(ESC_X, 0, IN_Z)
+CHASSIS = Chassis(
+    Shell(PLAN, WALL, TUB_Z0, IN_Z, TUB_Z1, corner_r=SEAT_R, floor_r=ROUND),
+    SunkLid(Plan.rect(IN_X, -IN_Y, IN_Y, LID_SEAT_R), LID_Z0, TUB_Z1, CLEAR),
+    motors=tuple(MotorSeat(f"motor {end}", MOTOR, MOTOR_X, y, 0.0, SADDLES, RIB, FIT, slot_gap=SHAFT_PLAY, grip=MOTOR.height / 2 + RIB_TOP,
+                           stop=Stop(-1, MOTOR.width / 2 + FIT, RIB, MOTOR.height / 2 - STOP_LOW), walls=(MOTOR_IN_X - RIB, IN_X))
+                 for end, y in (("f", AXLE_Y), ("r", -AXLE_Y))),
+    bays=(Rails("battery", PACK, FENCE_T, FENCE_H, 2 * FIT, lap="ring"), Rails("esc", BOARD, FENCE_T, FENCE_H, 2 * FIT, lap=ESC_LAP)),
+    presses=tuple(Press(n, b, PAD_WALL, PAD_L, 1.5 * FIT) for n, b in (("battery", PACK), ("esc", BOARD))),
+    clamp=Clamp(0, MOTOR_PAD_HW, over=TONGUE_PLAY),
+    loose=(("switch", SWITCH.at(SW_X, SW_Y, SW_Z - SW_H / 2)),),
+    brackets=tuple(boss(x, y) for x, y in LID_SCREWS if x >= 0),
+)
+
+
 # ------------------------------------------------------------------------------------------------------------ tub
-def _lid_boss(x, y):
-    """Insert boss hanging off the nearest wall, with a 45 degree underside so it prints without support.
-    Runs up to the rim; the lid seat is cut out of it later."""
-    top, body = TUB_Z1, INSERT_L + 1.0 + LID_T
-    if x:
-        s = 1 if x > 0 else -1
-        root, tip = s * IN_X, x - s * BOSS_R
-        run = abs(root - tip)
-        prof = [(root, top), (tip, top), (tip, top - body), (root, top - body - run)]
-        y0, y1 = (y - BOSS_R, y + BOSS_R) if abs(y) < IN_Y / 2 else sorted((y - BOSS_R * (1 if y > 0 else -1),
-                                                                            IN_Y * (1 if y > 0 else -1)))
-        return prism_y(prof, y0, y1)
-    s = 1 if y > 0 else -1
-    root, tip = s * IN_Y, y - s * BOSS_R
-    prof = [(root, top), (tip, top), (tip, top - body), (root, top - body - abs(root - tip))]
-    return prism_x(prof, -BOSS_R, BOSS_R)
-
-
-def _cradle():
-    """Right front motor cradle: two ribs, two floor rails and a rear stop; the lid pad closes the top."""
-    y_in, y_out = AXLE_Y - MOTOR_HY - FIT, AXLE_Y + MOTOR_HY + FIT
-    x0 = MOTOR_IN_X - RIB
-    ribs = span(x0, IN_X, y_in - RIB, y_in, IN_Z, RIB_TOP) + span(x0, IN_X, y_out, y_out + RIB, IN_Z, RIB_TOP)
-    rails = span(x0, IN_X, y_in, y_in + RIB, IN_Z, -MOTOR_HZ) + span(x0, IN_X, y_out - RIB, y_out, IN_Z, -MOTOR_HZ)
-    stop = span(x0, x0 + RIB, y_in, y_out, IN_Z, -MOTOR_HZ / 2)
-    stop += span(x0, x0 + RIB, y_in, y_in + SHELL, IN_Z, RIB_TOP) + span(x0, x0 + RIB, y_out - SHELL, y_out, IN_Z, RIB_TOP)
-    return ribs + rails + stop
-
-
 def _pod(x_out):
     """Side pod between the tyres, right hand side, solid outer end for the blade inserts, gabled cavity behind it."""
     body = span(IN_X, x_out, -POD_HY, POD_HY, TUB_Z0, POD_Z1)
@@ -128,85 +85,39 @@ def _pod(x_out):
     return body, rounded(cav)
 
 
-def _fence(x, w, l, gap):
-    """Low ring round a floor-mounted board or pack; `gap` clears the ends where leads leave."""
-    hx, hy = w / 2 + 2 * FIT, l / 2 + 2 * FIT
-    ring = span(x - hx - FENCE_T, x + hx + FENCE_T, -hy - FENCE_T, hy + FENCE_T, IN_Z, IN_Z + FENCE_H)
-    ring -= span(x - hx, x + hx, -hy, hy, IN_Z - 1, IN_Z + FENCE_H + 1)
-    if gap:
-        ring -= span(x - gap / 2, x + gap / 2, -hy - 2, hy + 2, IN_Z - 1, IN_Z + FENCE_H + 1)
-    return ring
-
-
-def _inside(z):
-    """The space between the walls above height z, with rounded corners."""
-    room = span(-IN_X, IN_X, -IN_Y, IN_Y, z, TUB_Z1 + 2 * WALL)
-    room = room.fillet(SEAT_R, room.edges().filter_by(bd.Axis.Z))
-    return room.fillet(ROUND, room.edges().group_by(bd.Axis.Z)[0])
+def _switch_tray():
+    """Tray on the left wall: floor, ends and inner cheek, open under the tags for the wires; the lid closes it."""
+    x1, y0, y1 = SW_X + SW_W / 2 + FIT, SW_Y - SW_L / 2 - FIT, SW_Y + SW_L / 2 + FIT
+    seat, edge = SW_Z - SW_H / 2, x1 + RIB
+    prof = [(-IN_X, TUB_Z1), (edge, TUB_Z1), (edge, seat - RIB), (-IN_X, seat - RIB - (edge + IN_X))]
+    return prism_y(prof, y0 - RIB, y1 + RIB) - [
+        span(SW_X - SW_W / 2 - FIT, x1, y0, y1, seat, TUB_Z1 + 1),
+        span(-IN_X, x1, y0 + RIB, y1 - RIB, TUB_Z0, seat + 1),
+        span(-IN_X, edge + 1, y0 + RIB, y1 - RIB, TUB_Z0, seat)]
 
 
 def tub(white=False):
     """`white` is the AWS 66 build: a guard on both sides, front screws that run out through the wall into the name plate."""
-    sides = (1, -1) if white else (1,)
-    shell = span(-TUB_HX, TUB_HX, -TUB_HY, TUB_HY, TUB_Z0, TUB_Z1)
-    shell -= _inside(IN_Z)
-    pod_r, cav_r = _pod(POD_R_X)
-    pod_l, cav_l = _pod(POD_R_X if white else POD_L_X)
-    shell += pod_r + bd.mirror(pod_l, bd.Plane.YZ)
-    shell -= cav_r + bd.mirror(cav_l, bd.Plane.YZ)
-    quarter = both(_cradle())
-    shell += quarter + bd.mirror(quarter, bd.Plane.XZ)
-    for x, y in LID_SCREWS:
-        shell += _lid_boss(x, y)
-    boss_in = FRONT_Y0 - INSERT_L - ROUND - 1
-    for x in () if white else FRONT_SCREW_X:
-        shell += span(x - BOSS_R, x + BOSS_R, boss_in, IN_Y + 1, FRONT_SCREW_Z - BOSS_R, FRONT_SCREW_Z + BOSS_R)
-    # switch tray on the left wall: floor, ends and inner cheek; the lid closes it
-    sx0, sx1 = SW_X - SW_W / 2 - FIT, SW_X + SW_W / 2 + FIT
-    sy0, sy1 = SW_Y - SW_L / 2 - FIT, SW_Y + SW_L / 2 + FIT
-    tray_top, seat = LID_Z0, SW_Z - SW_H / 2
-    prof = [(-IN_X, TUB_Z1), (sx1 + RIB, TUB_Z1), (sx1 + RIB, seat - RIB),
-            (-IN_X, seat - RIB - (sx1 + RIB + IN_X))]
-    tray = prism_y(prof, sy0 - RIB, sy1 + RIB)
-    tray -= span(sx0, sx1, sy0, sy1, seat, tray_top + 1)
-    tray -= span(-IN_X, sx1, sy0 + RIB, sy1 - RIB, TUB_Z0, seat + 1)   # open under the tags for the wires
-    tray -= span(-IN_X, sx1 + RIB + 1, sy0 + RIB, sy1 - RIB, TUB_Z0, seat)
-    shell += tray
-    shell += _fence(BAT_X, BAT_W, BAT_L, 0) + _fence(ESC_X, ESC_W, ESC_L, ESC_W - ESC_H)
-    loads = along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1))
-    loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
-    for s in sides:
-        loads += along([(s * (GUARD_X0 + GUARD_T), y, z) for y, z in GUARD_SCREWS[:2]], (-s, 0, 0))
-    shell = soften(shell, loads, LOAD_REACH)
-    # cuts: lid seat, shaft slots (motor drops in from the top), heat-set bores, tab notches
-    shell -= _inside(LID_Z0)
-    slot = span(IN_X - 1, TUB_HX + 1, AXLE_Y - SHAFT_SLOT_R, AXLE_Y + SHAFT_SLOT_R, 0, TUB_Z1 + 1)
-    slot += rod("x", SHAFT_SLOT_R, (IN_X - 1, AXLE_Y, 0), WALL + 2)
-    slots = both(slot)
-    shell -= slots + bd.mirror(slots, bd.Plane.XZ)
-    for x, y in LID_SCREWS:
-        shell -= bore((x, y, LID_Z0), (0, 0, -1), INSERT_L + ROUND)
-    for x in W_FRONT_SCREW_X if white else FRONT_SCREW_X:
-        shell -= rod("y", SCREW_R, (x, IN_Y - 1, FRONT_SCREW_Z), WALL + 2) if white else bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
-    for s in sides:
-        for y, z in GUARD_SCREWS[:2]:
-            shell -= bore((s * POD_R_X, y, z), (-s, 0, 0), INSERT_L + ROUND)
-    if not white:
-        shell -= both(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
-    return shell.solid()
+    pods = [for_side(s, side) for side in (1, -1) for s in _pod(POD_R_X if white or side > 0 else POD_L_X)]
+    adds, cuts = [*pods[::2], _switch_tray()], pods[1::2]
+    lid_screws = [(x, y, LID_Z0) for x, y in LID_SCREWS]
+    guard = [(p, (-s, 0, 0)) for s in ((1, -1) if white else (1,)) for p in guard_screws(s)[:2]]
+    front = [(x, FRONT_Y0, FRONT_SCREW_Z) for x in (W_FRONT_SCREW_X if white else FRONT_SCREW_X)]
+    cuts += [INSERT_BORE.at(p, DOWN) for p in lid_screws] + [INSERT_BORE.at(*g) for g in guard]
+    if white:
+        cuts += [rod_along(p, BACK, SCREW_R, WALL + 1, 1) for p in front]
+    else:
+        adds += [span(x - BOSS_R, x + BOSS_R, y - INSERT_L - ROUND - 1, IN_Y + 1, z - BOSS_R, z + BOSS_R) for x, y, z in front]
+        cuts += [INSERT_BORE.at(p, BACK) for p in front]
+        cuts += pair(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
+    loads = along(lid_screws, DOWN) + along(front, BACK) + [q for p, d in guard for q in along([p], d)]
+    return CHASSIS.tub(adds, cuts, finish=lambda body: soften(body, loads, LOAD_REACH))
 
 
 # ------------------------------------------------------------------------------------------------------------ lid
-def _pad(x, y, w, l, z):
-    """Hollow rectangular hold-down pad from the lid underside to height z."""
-    outer = span(x - w / 2, x + w / 2, y - l / 2, y + l / 2, z, LID_Z0 + 0.5)
-    inner = span(x - w / 2 + PAD_WALL, x + w / 2 - PAD_WALL, y - l / 2 + PAD_WALL, y + l / 2 - PAD_WALL, z - 1, LID_Z0)
-    return outer - inner
-
-
-def _slot(grow=0.0):
+def _slot():
     """Opening over the switch slider, from below the lid to above it."""
-    return span(SLOT_X[0] - grow, SLOT_X[1] + grow, SLOT_Y[0] - grow, SLOT_Y[1] + grow, LID_Z0 - 1, TUB_Z1 + 1)
+    return span(*SLOT_X, *SLOT_Y, LID_Z0 - 1, TUB_Z1 + 1)
 
 
 def picture(root=True, white=False):
@@ -228,28 +139,14 @@ def picture(root=True, white=False):
 
 
 def lid(white=False):
-    plate = span(-LID_HX, LID_HX, -LID_HY, LID_HY, LID_Z0, TUB_Z1)
-    plate = plate.fillet(LID_CORNER_R, plate.edges().filter_by(bd.Axis.Z))
-    plate = plate.fillet(LID_EDGE_R, plate.edges().group_by(bd.Axis.Z)[0])
-    y1 = FRONT_Y0 + TAB_OVER - 3 * CLEAR
-    tab = span(TAB_X - TAB_W / 2, TAB_X + TAB_W / 2, LID_HY - 1, y1, LID_Z0, TUB_Z1)
+    tabs = [span(LID_HX - WALL, TUB_HX, y - w, y + w, LID_Z0, TUB_Z1)                 # carry the tongues in the shaft slots
+            for w in (MOTOR.collar_r + SHAFT_PLAY - CLEAR,) for y in (AXLE_Y, -AXLE_Y)]
+    if not white:
+        tabs.append(span(TAB_X - TAB_W / 2, TAB_X + TAB_W / 2, LID_HY - 1, FRONT_Y0 + TAB_OVER - 3 * CLEAR, LID_Z0, TUB_Z1))
+    cuts = [picture(False, white), _slot(), *(rod_along((x, y, LID_Z0), Z, SCREW_R, LID_T + 1, 1) for x, y in LID_SCREWS)]
     if white:
-        plate -= span(-W_VENT_HX, W_VENT_HX, *W_VENT_Y, LID_Z0 - 1, TUB_Z1 + 1)
-    else:
-        plate += both(tab)
-    hy = SHAFT_SLOT_R - CLEAR
-    corner = _pad(MOTOR_X, AXLE_Y, MOTOR_PAD_W, MOTOR_PAD_L, MOTOR_HZ + FIT)
-    corner += span(LID_HX - PAD_WALL, TUB_HX, AXLE_Y - hy, AXLE_Y + hy, LID_Z0, TUB_Z1)
-    corner += span(IN_X + CLEAR, TUB_HX, AXLE_Y - hy, AXLE_Y + hy, TONGUE_Z, TUB_Z1)
-    quad = both(corner)
-    plate += quad + bd.mirror(quad, bd.Plane.XZ)
-    plate += _pad(BAT_X, 0, BAT_PAD_W, PAD_L, IN_Z + BAT_H + 1.5 * FIT)
-    plate += _pad(ESC_X, 0, BAT_PAD_W, PAD_L, IN_Z + ESC_H + 1.5 * FIT)
-    plate -= picture(False, white)
-    plate -= _slot()
-    for x, y in LID_SCREWS:
-        plate -= rod("z", SCREW_R, (x, y, LID_Z0 - 1), LID_T + 2)
-    return soften(plate, along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1)), LOAD_REACH)
+        cuts.append(span(-W_VENT_HX, W_VENT_HX, *W_VENT_Y, LID_Z0 - 1, TUB_Z1 + 1))
+    return CHASSIS.lid([t for tab in tabs for t in pair(tab)], cuts)
 
 
 # ---------------------------------------------------------------------------------------------------------- front
@@ -260,8 +157,7 @@ def _lug():
     reach, y0 = GUARD_X0 - PRONG_OUT, FRONT_SIDE_Y + PRONG_OUT - TUB_HX
     lug = prism_z([(PRONG_OUT - 1, y0 - 1), (GUARD_X0, y0 + reach), (GUARD_X0, LUG_Y1), (PRONG_OUT - 1, LUG_Y1)], *LUG)
     prong = span(PRONG_OUT - WALL, PRONG_OUT, y0, PRONG_Y - NOSE_BACK, FRONT_Z0, TUB_Z1)
-    y, z = GUARD_SCREWS[2]
-    return soften(prong + lug, along([(GUARD_X0, y, z)], (-1, 0, 0)), 2 * LOAD_REACH)
+    return soften(prong + lug, along(guard_screws(1)[2:], (-1, 0, 0)), 2 * LOAD_REACH)
 
 
 def _front_pocket(ramp_pts):
@@ -286,10 +182,9 @@ def nameplate_wedgelet():
     half += _lug() & side & span(PRONG_OUT - 1, GUARD_X0, FRONT_Y0, LUG_Y1 + ROUND, FRONT_Z0, TUB_Z1)
     whole = both(half)
     for x in W_FRONT_SCREW_X:
-        whole -= bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, 1, 0), INSERT_L + ROUND)
-    y, z = GUARD_SCREWS[2]
+        whole -= INSERT_BORE.at((x, FRONT_Y0, FRONT_SCREW_Z), Y)
     for s in (1, -1):
-        whole -= bore((s * GUARD_X0, y, z), (-s, 0, 0), INSERT_L + ROUND)
+        whole -= INSERT_BORE.at(guard_screws(s)[2], (-s, 0, 0))
     return (whole - name(False)).solid()
 
 
@@ -329,19 +224,17 @@ def wedgelets():
                     FRONT_Y0 - 1, PRONG_Y + 1)
     pocket = _front_pocket(RAMP) - _lip_bar()
     half -= rounded(max(pocket.solids(), key=lambda b: b.volume))
-    half -= _lip_cut(BORE_R, INSERT_L + ROUND)
+    _, (dy, dz) = lip_screw()
+    half -= [INSERT_BORE.at(p, (0, dy, dz)) for p in _lip_screws()]
     half -= span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, FRONT_Y0 - 1, FRONT_Y0 + TAB_OVER - 2 * CLEAR,
                  LID_Z0 - CLEAR / 2, z1 + 1)
     whole = both(half) + (_lug() & prism_x(side, PRONG_OUT - 1, GUARD_X0))
     for x in FRONT_SCREW_X:
-        whole -= rod("y", SCREW_R, (x, FRONT_Y0 - 1, FRONT_SCREW_Z), BLOCK_T + 2)
-    gy, gz = GUARD_SCREWS[2]
-    (ly, lz), (dy, dz) = lip_screw()
-    cx = PRONG_IN + (PRONG_W - NOSE_IN) / 2
-    loads = along([(s * (cx + d), ly, lz) for s in (-1, 1) for d in (-LIP_SCREW_DX, LIP_SCREW_DX)], (0, dy, dz))
+        whole -= rod_along((x, FRONT_Y0, FRONT_SCREW_Z), Y, SCREW_R, BLOCK_T + 1, 1)
+    loads = along([(s * x, y, z) for s in (-1, 1) for x, y, z in _lip_screws()], (0, dy, dz))
     loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
     whole = soften(whole, loads, LOAD_REACH)
-    return (whole - bore((GUARD_X0, gy, gz), (-1, 0, 0), INSERT_L + ROUND)).solid()
+    return (whole - INSERT_BORE.at(guard_screws(1)[2], (-1, 0, 0))).solid()
 
 
 def lip_screw():
@@ -355,17 +248,13 @@ def _lip_bar():
     """Solid bar across the prong cavity, square to the ramp, that takes both lip inserts."""
     (y, z), (dy, dz) = lip_screw()
     pl = bd.Plane(origin=(PRONG_IN + PRONG_W / 2, y, z), x_dir=(1, 0, 0), z_dir=(0, dy, dz))
-    return pl * bd.Box(2 * PRONG_W, LIP_BAR, INSERT_L + 1 + SHELL, align=UP)
+    return pl * bd.Box(2 * PRONG_W, LIP_BAR, INSERT_L + 1 + SHELL, align=BASE)
 
 
-def _lip_cut(r, depth, through=False):
-    """Two holes along the lip screw axes of the right prong, `depth` below the ramp face, blind or through."""
-    (y, z), d = lip_screw()
+def _lip_screws():
+    """Where the two lip screws of the right prong enter the ramp face."""
     cx = PRONG_IN + (PRONG_W - NOSE_IN) / 2
-    ats = [(x, y, z) for x in (cx - LIP_SCREW_DX, cx + LIP_SCREW_DX)]
-    if through:
-        return [bd.Plane(origin=at, z_dir=(0, *d)) * bd.Cylinder(r, 2 * depth) for at in ats]
-    return [bore(at, (0, *d), depth, r) for at in ats]
+    return [(x, *lip_screw()[0]) for x in (cx - LIP_SCREW_DX, cx + LIP_SCREW_DX)]
 
 
 def lip(side):
@@ -379,42 +268,41 @@ def lip(side):
     if (face.center().Z < line.center().Z):
         face = bd.make_face(bd.offset(line, LIP_T, side=bd.Side.RIGHT))
     x = PRONG_IN + (PRONG_W - NOSE_IN - LIP_W) / 2
-    strip = bd.Pos(x, 0, 0) * bd.extrude(face, LIP_W, dir=(1, 0, 0)) - _lip_cut(SCREW_R, 2 * SHELL, through=True)
-    return strip if side > 0 else bd.mirror(strip, bd.Plane.YZ)
+    strip = bd.Pos(x, 0, 0) * bd.extrude(face, LIP_W, dir=(1, 0, 0)) - [
+        rod_along(p, (0, *lip_screw()[1]), SCREW_R, 2 * SHELL, 2 * SHELL) for p in _lip_screws()]
+    return for_side(strip, side)
 
 
 def side_guard():
     b = prism_x(GUARD_YZ, GUARD_X0, GUARD_X0 + GUARD_T)
-    for y, z in GUARD_SCREWS:
-        b -= rod("x", SCREW_R, (GUARD_X0 - 1, y, z), GUARD_T + 2)
-        b -= rod("x", HEAD_R + HEAD_CLEAR, (GUARD_X0 + GUARD_T - HEAD_H, y, z), HEAD_H + 1)
-    return b
+    b -= [rod_along(p, X, SCREW_R, GUARD_T + 1, 1) for p in guard_screws(1)]
+    return b - [rod_along(p, X, HEAD_R + HEAD_CLEAR, HEAD_H + 1) for p in guard_screws(1, GUARD_X0 + GUARD_T - HEAD_H)]
 
 
 def guard_white(side):
     """Clear sheet guard of the AWS 66 build: one flat outline with three screw holes."""
-    b = prism_x(W_GUARD_YZ, GUARD_X0, GUARD_X0 + W_GUARD_T) - [rod("x", SCREW_R, (GUARD_X0 - 1, y, z), GUARD_T + 2) for y, z in GUARD_SCREWS]
-    return b if side > 0 else bd.mirror(b, bd.Plane.YZ)
+    b = prism_x(W_GUARD_YZ, GUARD_X0, GUARD_X0 + W_GUARD_T) - [rod_along(p, X, SCREW_R, GUARD_T + 1, 1) for p in guard_screws(1)]
+    return for_side(b, side)
 
 
 # ---------------------------------------------------------------------------------------------------------- wheel
 def wheel(side):
     """Gear-tread wheel in its axle frame, outer face towards +X (right) or -X (left); D bore on the motor shaft."""
-    w = rod("x", WHEEL_R, (-WHEEL_W / 2, 0, 0), WHEEL_W)
+    w = rod_along((-WHEEL_W / 2, 0, 0), X, WHEEL_R, WHEEL_W)
     groove = bd.Pos(0, 0, WHEEL_R) * bd.Box(WHEEL_W + 2, WHEEL_R * math.pi / TREAD_N, 2 * TREAD_D)
     grooves = [bd.Rot(360 / TREAD_N * i, 0, 0) * groove for i in range(TREAD_N)]
     w -= grooves
-    ring = rod("x", RIM_R, (WHEEL_W / 2 - WINDOW_DEPTH, 0, 0), WINDOW_DEPTH + 1) \
-        - rod("x", HUB_R, (WHEEL_W / 2 - WINDOW_DEPTH - 1, 0, 0), WINDOW_DEPTH + 2)
+    ring = rod_along((WHEEL_W / 2 - WINDOW_DEPTH, 0, 0), X, RIM_R, WINDOW_DEPTH + 1) \
+        - rod_along((WHEEL_W / 2 - WINDOW_DEPTH - 1, 0, 0), X, HUB_R, WINDOW_DEPTH + 2)
     for i in range(SPOKES):
         ring -= bd.Rot(360 / SPOKES * i, 0, 0) * span(-WHEEL_W, WHEEL_W, -SPOKE_W / 2, SPOKE_W / 2, 0, WHEEL_R)
     w -= ring
-    sr = MOTOR_SHAFT["dia"] / 2 + SHAFT_GAP
-    depth = MOTOR_X + MOTOR_SHAFT["at"][0] + MOTOR_SHAFT["len"] - (WHEEL_X - WHEEL_W / 2) + 2 * CLEAR
-    bore = rod("x", sr, (-WHEEL_W / 2 - 1, 0, 0), depth + 1) & span(-WHEEL_W, WHEEL_W, -BORE_HALF, BORE_HALF, -BORE_HALF,
+    sr = MOTOR.shaft_r + SHAFT_GAP
+    depth = MOTOR_X + MOTOR.tip - (WHEEL_X - WHEEL_W / 2) + 2 * CLEAR
+    bore = rod_along((-WHEEL_W / 2 - 1, 0, 0), X, sr, depth + 1) & span(-WHEEL_W, WHEEL_W, -BORE_HALF, BORE_HALF, -BORE_HALF,
                                                                     BORE_FLAT)
     w -= bore
-    return w if side > 0 else bd.mirror(w, bd.Plane.YZ)
+    return for_side(w, side)
 
 
 PARTS = {
