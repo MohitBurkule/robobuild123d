@@ -1,0 +1,141 @@
+{
+ "spec": "/home/user/robobuild123d/robots/verty_big_secret/spec.json",
+ "rendered_at": 1798072552.210904,
+ "bodies": [
+  "tub",
+  "lid_r",
+  "lid_l",
+  "fork_r",
+  "fork_l",
+  "battery_clamp",
+  "weapon",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "motor_shaft",
+  "weapon_axle",
+  "axle_nut",
+  "shim",
+  "weapon_bearing",
+  "lock_pin",
+  "drive_r",
+  "wheel_r",
+  "drive_l",
+  "wheel_l",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "nut_fork_r0",
+  "nut_fork_r1",
+  "nut_fork_l0",
+  "nut_fork_l1",
+  "fs_lid_r0",
+  "fs_lid_r1",
+  "fs_skirt_r0",
+  "fs_skirt_r1",
+  "fs_fork_r0",
+  "fs_fork_r1",
+  "fs_lid_l0",
+  "fs_lid_l1",
+  "fs_skirt_l0",
+  "fs_skirt_l1",
+  "fs_fork_l0",
+  "fs_fork_l1",
+  "fs_stator_0",
+  "fs_stator_1",
+  "fs_stator_2",
+  "fs_stator_3",
+  "fs_hub_0",
+  "fs_hub_1",
+  "fs_hub_2",
+  "fs_hub_3",
+  "fs_switch_0",
+  "fs_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    17.55,
+    -4.4
+   ],
+   "to": [
+    -24.6,
+    25.0,
+    -1.4500000000000002
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -24.6,
+    28.0,
+    -1.4500000000000002
+   ],
+   "to": [
+    33.0,
+    25.0,
+    -7.9
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    30.0,
+    47.0,
+    -7.9
+   ],
+   "to": [
+    10.95,
+    32.5,
+    28.3
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -24.6,
+    28.0,
+    -1.4500000000000002
+   ],
+   "to": [
+    -26.6,
+    20.6,
+    -8.55
+   ]
+  },
+  "w_rx_l": {
+   "from": [
+    -38.6,
+    20.6,
+    -8.55
+   ],
+   "to": [
+    -23.0,
+    8.099999999999998,
+    0.0
+   ]
+  },
+  "w_rx_r": {
+   "from": [
+    -38.6,
+    52.6,
+    -8.55
+   ],
+   "to": [
+    23.0,
+    14.1,
+    0.0
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -26.6,
+    52.6,
+    -8.55
+   ],
+   "to": [
+    27.0,
+    25.0,
+    -7.9
+   ]
+  }
+ }
+}
