@@ -47,6 +47,8 @@ SAMPLES = 12          # steps along an edge for somewhere() and everywhere()
 SLIVER = 0.06         # mm, an edge shorter than this is a leftover no slicer or mesher handles well
 MAX_CHANGE = 0.2      # share of the volume a fillet may change, see steady()
 NUDGES = 1.0, 1.03, 1.06, 1.1, 1.15   # factors on the radius soften_closed() goes through
+EDGE_NUDGES = 1.0, 1.07, 1.2          # the same for a single edge in soften_strict()
+SHIFT = 0.6           # share of r the middle of an edge may have moved in soften_closed()
 NOTCH_FULL = 0.6      # share of a full turn filled with material at a corner soften_plan() rounds
 RING, RING_R = 24, 0.05   # points on, and radius of, the ring round a sketch corner
 
@@ -180,7 +182,8 @@ def fillet_at(solid, mids, r, reach=SAME, checks=()):
 
 
 def _halving(solid, groups, latest_first=False, nudges=(1.0,), **how):
-    """Fillet each (mids, r) group; halve a refused one, try a single edge with r times each of `nudges`. -> solid, number of fillets made, refused [(mid, r)]."""
+    """Fillet each (mids, r) group; halve a refused one, try a single edge with r times each of `nudges`.
+    -> solid, number of fillets made, refused [(mid, r)]."""
     queue, done, refused = list(groups), 0, []
     while queue:
         mids, r = queue.pop(0)
@@ -257,7 +260,7 @@ def soften_chains(solid, r, pick=None, **options):
 
 def soften_strict(solid, r, pick=None):
     """soften_chains() that keeps the verifier's mesh closed and looks three times; single edges are also tried rounder."""
-    return _one(soften_chains(solid, r, pick, order="first", passes=3, nudges=(1.0, 1.07, 1.2), min_turn=NOTCH_TURN, reach=r,
+    return _one(soften_chains(solid, r, pick, order="first", passes=3, nudges=EDGE_NUDGES, min_turn=NOTCH_TURN, reach=r,
                               checks=(watertight,)))
 
 
@@ -271,7 +274,7 @@ def round_inside(solid, r, *, r_along=None, axis="Z", where=None, **options):
 def soften_closed(solid, r, axis="Z", *, passes=1, nudges=NUDGES):
     """round_inside() with the first radius near `r` that leaves the whole part with a closed mesh; else the part as it was."""
     for nudge in nudges:
-        out = round_inside(solid, r * nudge, axis=axis, passes=passes, min_turn=CLOSED_TURN, reach=0.6 * r * nudge, checks=(steady,))
+        out = round_inside(solid, r * nudge, axis=axis, passes=passes, min_turn=CLOSED_TURN, reach=SHIFT * r * nudge, checks=(steady,))
         if watertight(solid, out):
             return _one(out)
     return solid
