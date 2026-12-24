@@ -135,11 +135,20 @@ def _fp(raw):
     return out
 
 
+def _source_of(ctx, template):
+    """Is the judged spec the repository's own robot that this template was made from (robots/<template>/spec.json)?"""
+    own = Path(__file__).resolve().parents[2] / "robots" / template
+    base = _base(ctx.r.spec)
+    return base is not None and own.is_dir() and Path(base).resolve() == own
+
+
 def copies(ctx, tws=None):
     r, w = ctx.r, ctx.world
     out = []
     mine = _vox(_made(w, r))
     for name, (tv, _) in template_data().items():
+        if _source_of(ctx, name):
+            continue  # the template was made from this very robot
         j = _jac(mine, tv)
         if j >= COPY_IOU:
             out.append(fail("likeness.template_copy", G, BLOCKER, "Robot is a stock template",
