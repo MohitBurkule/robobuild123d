@@ -112,7 +112,7 @@ def _nose_webs(side):
     if P.FRONT == "wedge":
         yz = ((behind, low), (y1, low), (y1, P.WEDGE_TOE), (P.PLATE_Y1, P.PLATE_Z1), (behind, P.PLATE_Z1))
         inner, outer = _nose_inner(side), side * P.NOSE_HW
-        spans = ((x - half, x + half), (inner, inner + side * P.WEDGE_WEB), (outer - side * P.WEDGE_WEB, outer))
+        spans = ((x - half, x + half), (inner, inner + side * P.WEDGE_WEB_IN[side]), (outer - side * P.WEDGE_WEB, outer))
         return [slab(yz, *s) for s in spans]
     top = [(y, z) for y, z in _fork_line(P.FORK_H * P.RIB_GRIP) if behind < y < y1]
     first, last = top[0], P.LEDGE_Z + P.LEDGE_T
@@ -134,10 +134,12 @@ def fork_window(side):
     """Cutter for the round-ended window in the outer web of a wedge pod, through which the cross screws go in."""
     heads, _ = fork_screws(side)
     r, reach = P.WINDOW_R, side * P.PLATE_HW
-    (x, y0, z), (_, y1, _) = heads
+    (x, y0, z0), (_, y1, z1) = heads
     x += side * P.RUN
-    ends = [rod((x, y, z), (side, 0, 0), r, abs(reach - x)) for y in (y0, y1)]
-    return ends[0].fuse(ends[1], box(x, reach, y0, y1, z - r, z + r))
+    ends = [rod((x, y, z), (side, 0, 0), r, abs(reach - x)) for y, z in ((y0, z0), (y1, z1))]
+    k = r / math.hypot(y1 - y0, z1 - z0)
+    dy, dz = (z1 - z0) * k, (y0 - y1) * k      # half the window's width, square to the line between the screws
+    return ends[0].fuse(ends[1], slab(((y0 + dy, z0 + dz), (y0 - dy, z0 - dz), (y1 - dy, z1 - dz), (y1 + dy, z1 + dz)), *sorted((x, reach))))
 
 
 def build_fork(side):

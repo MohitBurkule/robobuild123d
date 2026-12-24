@@ -125,9 +125,10 @@ RIB_GRIP = 0.9                # share of the blade height the ribs cover
 WINDOW_R = 2.1                # lets the head of a cross screw through the outer web of a wedge pod
 FORK_ROUND = 0.5              # inner corners of the laser cut
 LEDGE_T = 1.2
-WEDGE_TOE = 6.0               # height of the wedge webs at their front edge
+WEDGE_TOE = 7.4               # height of the wedge webs at their front edge
 WEDGE_PAD = 1.9               # extra floor in the outer pocket, just clear of the screw heads
 WEDGE_WEB = 3.0               # outer webs of the wedge pods
+WEDGE_WEB_IN = {1.0: 3.6, -1.0: 3.0}   # inner webs; the right one fills the space up to the driver path of the mounting screw
 SKIRT_T = 1.2                 # wall that ties the pod floor to the plate over its full width
 LEDGE_Z = 0.8
 
@@ -214,8 +215,8 @@ BUILDS = {
               "FORK": ((FRONT_Y + FIT, 11.0), (27.0, 11.0), (32.0, 6.5), (37.0, 6.5), (52.0, 0.3), (60.0, 0.3))},
     # hollow wedges, long bowed prongs on a deep tang, tall tooth with a window
     "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 6.6, "SPOKE_SHIFT": 3.5, "RING_IN": 22.7, "REST_DEG": -10.0,
-              "NOSE_L": 12.0, "NOSE_CUT": 0.0, "NOSE_IN": 6.0, "NOSE_HW": 39.0, "FORK_X": 26.2, "FORK_H": 3.5, "FORK_T": 2.0, "RIB_T": 1.7, "FORK_BOLT": "M2x8",
-              "FORK_SCREWS": ((25.8, 5.85), (30.6, 5.85)), "TANG": ((20.2, 3.1), (33.5, 3.1)),
+              "NOSE_L": 12.0, "NOSE_CUT": 0.0, "NOSE_IN": 4.0, "NOSE_HW": 39.0, "FORK_X": 26.2, "FORK_H": 3.5, "FORK_T": 2.0, "RIB_T": 2.0, "FORK_BOLT": "M2x8",
+              "FORK_SCREWS": ((25.8, 10.6), (28.2, 5.85)), "TANG": ((20.2, 3.1), (33.5, 3.1)),
               "FORK": ((FRONT_Y + FIT, 12.5), (27.0, 11.5), (35.0, 7.6), (45.0, 4.3), (54.0, 2.0), (62.0, 0.3))},
 }
 

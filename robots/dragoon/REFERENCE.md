@@ -15,9 +15,9 @@ they sit in the front pods and end on the floor. They were first named `blade_*`
 | Build | Part | Stress | Yield | Result |
 |---|---|---|---|---|
 | AWS74 | fork, 3 mm titanium | 636 MPa | 830 MPa | holds, below the 1.5 margin |
-| AWS74 | right front pod, nylon | 18 MPa | 22 MPa | holds, below the 1.5 margin |
-| AWS76 | prong, 2 mm titanium | 4296 MPa | 830 MPa | bends; a prong this long and thin cannot pass |
-| AWS76 | left front pod, carbon-filled nylon | 21 MPa | 28 MPa | holds, below the 1.5 margin |
-| AWS76 | right front pod, carbon-filled nylon | 11 MPa | 28 MPa | holds |
+| AWS74 | left front pod, nylon | 7 MPa | 22 MPa | holds |
+| AWS76 | prong, 2 mm titanium | 4173 MPa | 830 MPa | bends; a prong this long and thin cannot pass |
+| AWS76 | left front pod, carbon-filled nylon | 5 MPa | 28 MPa | holds |
+| AWS76 | right front pod, carbon-filled nylon | 26 MPa | 28 MPa | holds, with little margin |
 
 The forks look like steel in the photos. Titanium is used because it is stronger at the same mass.
