@@ -1,5 +1,6 @@
 """Process-aware manufacturability (checks/process.py) on the exact B-rep."""
 
+import numpy as np
 import pytest
 
 from robot import spec
@@ -184,3 +185,18 @@ def test_u_channel_two_bends(tmp_path):
     ba = math.pi / 2 * (ri + process.K_FACTOR * t)
     assert len(bends) == 2
     assert abs(max(flat.bounding_box().size.X, flat.bounding_box().size.Y) - (20 + 24 + 2 * ba)) < 1e-3
+
+
+def test_flanged_bearing_is_not_read_as_the_plain_one_inside_its_name():
+    from types import SimpleNamespace
+
+    from robot.checks import process
+
+    def cots(label, od, w=3.0):
+        g = SimpleNamespace(bounds=np.array([[-od / 2, -od / 2, 0.0], [od / 2, od / 2, w]]))
+        return process.check_cots(SimpleNamespace(kind="bearing", label=label, _extra={}), g)
+
+    assert cots("F683ZZ 3 x 7 x 3, flange 8.1", 8.1) == (True, "flanged bearing F683 3x7x3 (flange 8.1)")
+    assert cots("F684ZZ", 10.3, 4.0)[0] and cots("683ZZ", 7.0)[0]
+    assert not cots("683ZZ", 8.1)[0]       # a plain ring has no flange
+    assert not cots("F683ZZ", 9.0)[0]      # nor is any flange right
