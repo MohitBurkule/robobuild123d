@@ -10,6 +10,7 @@ EPS = 0.02          # probe distance beside an edge
 MESH_TOL = 0.05
 UPRIGHT = 0.99
 UPRIGHT_R = 1.25    # upright corners rounder than the feet: equal radii meet in a degenerate patch
+PASSES, STEP = 4, 0.025
 MIN_SINE = 0.3      # faces flatter than this to each other are not a corner
 
 
@@ -66,8 +67,22 @@ def _chains(corners):
 
 
 def soften(part, r, wanted=lambda p: True):
-    """Fillet every concave edge whose midpoint is wanted, chain by chain; what cannot take r stays sharp."""
+    """Fillet every concave edge whose midpoint is wanted; what cannot take r stays sharp.
+
+    An edge that a neighbour's fillet has shortened has a new midpoint, so passes repeat, each with a
+    slightly smaller radius (the kernel refuses some radii for no geometric reason)."""
     solid = max(part.solids(), key=lambda s: s.volume)
+    for k in range(PASSES):
+        solid = _pass(solid, r * (1 - k * STEP), wanted)
+        sharp = {tuple(round(v, 1) for v in p) for _, p in concave_edges(solid) if wanted(p)}
+        if not sharp:
+            break
+    if DEBUG:
+        print("sharp", *sorted(sharp), sep="\n")
+    return bd.Part([solid])
+
+
+def _pass(solid, r, wanted):
     corners = [c for c in concave_edges(solid) if wanted(c[1])]
     upright = [c for c in corners if abs((c[0] % 0.5).Z) > UPRIGHT]
     # upright corners first, then the edges that run round their feet
@@ -82,6 +97,4 @@ def soften(part, r, wanted=lambda p: True):
         elif len(mids) > 1 and edges:
             half = len(mids) // 2
             queue += [(mids[:half], radius), (mids[half:], radius)]
-        elif edges and DEBUG:
-            print("sharp", [tuple(round(v, 1) for v in q) for q in mids])
-    return bd.Part([solid])
+    return solid

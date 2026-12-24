@@ -75,11 +75,11 @@ SCREW_TIP = 44.6
 # ---- pneumatics
 TANK_R, TANK_L, TANK_Y, TANK_Z = 13.0, 55.5, -17.0, 19.0
 TANK_GAP, TANK_HOLE, RING_R = 0.15, 8.0, 13.4
-SADDLE = (20.5, 23.5, 9.0, 9.5)       # x range, half length, top
+SADDLE = (20.5, 23.5, 10.3, 9.5)       # x range, half length, top
 FILL_Y, FILL_Z, FILL_R, FILL_X0 = -0.3, 27.0, 3.5, 24.0
 FILL_LOBE, FILL_GAP = 6.0, 0.1
 RAM_DEG = 24.0
-ROD_Y, ROD_Z = 25.6, 15.0             # tip of the retracted rod
+ROD_Y, ROD_Z = 25.6, 15.8             # tip of the retracted rod
 RAM_TIP, RAM_PIN, RAM_R = 15.0, 12.0, 5.5
 RC, RS = cos(radians(RAM_DEG)), sin(radians(RAM_DEG))
 
@@ -90,10 +90,11 @@ def ram(d, off=0.0):
 
 
 PIN_Y, PIN_Z = ram(-RAM_PIN)
-PUSH_T, PUSH_GAP, PUSH_Z, PUSH_DROP = 3.0, 1.5, 14.5, 0.7         # cross bar the rod pushes on
+PUSH_U0, PUSH_T = 41.4, 3.0          # cross bar the rod pushes on
 EAR_X0, EAR_HEAD, EAR_NUT = 1.55, 4.4, 5.1
 EAR_REAR, EAR_FRONT, EAR_H = -14.6, -9.3, 3.2            # along the ram axis, half height
-SLAB_Y1, SLAB_Z0, SLAB_T = -3.4, 32.4, 1.9               # shelf the ears hang from
+SLAB_Y1, SLAB_Z0, SLAB_T = -3.4, 32.4, 1.7               # shelf the ears hang from
+TONGUE = 1.8                          # shelf under the ears reaches this far round them
 VALVE = (25.0, 11.0, 7.0)
 VALVE_X, VALVE_Y = 14.2, 23.8
 
@@ -104,7 +105,7 @@ TUB_Y0, WALL = -35.0, 1.8
 BACK_Z = 13.0
 POD_Y0, POD_X, POD_WALL = 17.5, RAIL_X, 3.4
 UNDER = ARM_TOP - 0.8                 # v of the tub's top edge below the flipper sheets
-BLUNT = 1.2                           # flat left on edges that the slope would cut to a knife
+BLUNT = WALL                          # flat left on edges that the slope would cut to a knife
 POD_Y1 = slope_at_z(FLOOR + 1.8, UNDER)[0]
 CREST_X, CREST_Z = 36.6, 26.5         # pod wall beside the flipper plate, higher as in the photo
 NOSE_Y = slope_at_z(BELLY + 1.2, UNDER)[0]
@@ -114,7 +115,7 @@ FOOT_Z = AXLE_Z + MOTOR_H / 2 + 0.4
 POST_X0, POST_X1, POST_Y1 = 19.8, CRADLE_X1, 17.6
 POST_X, POST_Y = 22.5, 14.6
 POST_BORE = 6.0
-WINDOW = (4.0, 17.5, -26.5, -9.0)
+WINDOW = (4.0, 17.5, -26.5, -14.5)
 RAIL_GAP = 0.7                        # rails end this far below the skirt
 RAIL = [(-31.0, 6.3), (-31.0, 14.2), (17.6, 18.8), (31.0, 16.3), slope(50.5, ARM_TOP - RAIL_GAP), slope_at_z(2.2, ARM_TOP - RAIL_GAP), (48.0, 0.9)]
 
@@ -127,6 +128,7 @@ REAR_SCREW_X, REAR_SCREW_Z = 11.0, 9.0
 TAB_W, TAB_Z0, TAB_T = 6.4, 4.3, INSERT_L + 0.6
 BAT = (28.0, 18.0, 10.0)
 BAT_GAP = 0.4
+BAT_PAD = 0.42                        # foam tape under the pack, lifts it over the rounded shelf corner
 BAT_Y, BAT_Z = -22.2, TANK_Z + TANK_R + 0.4
 FRONT_WALL_Y0, FRONT_WALL_Y1 = BAT_Y + BAT[1] / 2 + BAT_GAP, -11.4
 WIRE_GATE = (6.0, 37.0)
@@ -137,8 +139,9 @@ FOOT_T, FOOT_X1 = 2.0, WALL_IN - 1.0
 STOP_X, STOP_T, STOP_Y0, STOP_Y1 = MOTOR_X - MOTOR_FACE - 0.45, 1.6, 2.2, 5.2     # finger behind each motor can
 STOP_Z0 = AXLE_Z + 0.8
 DRIVER_R = 2.2
+HOOD = (27.5, -12.7, -2.0, 34.4, 36.0)          # roof over the fill hose beside each cheek: outer x, y range, z range
 CHEEK = [(DECK_Y0, DECK_Z), (HINGE_Y + 1.9, DECK_Z), slope(1.0, ARM_TOP + 0.8), slope(9.0, ARM_TOP + 0.8), (10.0, 26.0), (11.3, FOOT_Z), (-2.4, FOOT_Z),
-         (-3.2, 19.0), (-4.0, 25.0), (-8.0, 31.0), (-12.0, DECK_Z0), (-22.5, DECK_Z0), (SHELF_Y1, BAT_Z - LEDGE[2]), (DECK_Y0, BAT_Z - LEDGE[2])]
+         (-3.2, 19.0), (-4.0, 25.0), (-8.0, 31.0), (-12.0, DECK_Z0), (-22.5, DECK_Z0), (SHELF_Y1 + FIL + GAP, BAT_Z - LEDGE[2]), (DECK_Y0, BAT_Z - LEDGE[2])]
 
 # ---- rear flap
 FLAP_T = 1.5

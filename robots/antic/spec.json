@@ -655,7 +655,8 @@
     0.0
    ],
    "label": "M2 heat-set insert in deck",
-   "retained": "press_fit"
+   "retained": "press_fit",
+   "parent": "deck"
   },
   {
    "id": "rail_l",
@@ -1036,7 +1037,8 @@
     0.0
    ],
    "label": "M2 heat-set insert in deck",
-   "retained": "press_fit"
+   "retained": "press_fit",
+   "parent": "deck"
   },
   {
    "id": "insert_plate0",
@@ -1254,8 +1256,8 @@
    "catalog": "ram_8bore_8stroke",
    "at": [
     0.0,
-    12.5968,
-    20.601
+    11.8968,
+    21.901
    ],
    "rot": [
     0.0,
@@ -1270,8 +1272,8 @@
    "catalog": "heatset_m2",
    "at": [
     -3.6,
-    1.6343,
-    25.4819
+    0.9343,
+    26.7819
    ],
    "rot": [
     0.0,
@@ -2135,8 +2137,8 @@
    "material": "steel",
    "at": [
     4.4,
-    1.6343,
-    25.4819
+    0.9343,
+    26.7819
    ],
    "dir": [
     -1.0,
@@ -2236,9 +2238,29 @@
      5.4
     ],
     [
-     15.0,
+     3.0,
      34.0,
      5.4
+    ],
+    [
+     -1.5,
+     31.0,
+     6.5
+    ],
+    [
+     -6.0,
+     24.5,
+     7.9
+    ],
+    [
+     -32.0,
+     24.5,
+     7.9
+    ],
+    [
+     -38.4,
+     24.0,
+     6.6
     ]
    ]
   },
@@ -2284,7 +2306,19 @@
    "to": "tank.fill",
    "awg": 18,
    "kind": "signal",
-   "slack_mm": 2.0
+   "slack_mm": 2.0,
+   "via": [
+    [
+     22.5,
+     -1.5,
+     25.5
+    ],
+    [
+     22.5,
+     -2.5,
+     22.0
+    ]
+   ]
   },
   {
    "id": "hose_supply",

@@ -111,7 +111,7 @@ for s, tag in ((1, "r"), (-1, "l")):
         bolt(f"rail{i}_{tag}", (s * (P.RAIL_X + P.RAIL_T), y, z), inn, [f"rail_{tag}"], "tub", 4, P.RAIL_T)
     bolt(f"foot_{tag}", (s * P.POST_X, P.POST_Y, P.FOOT_Z + P.FOOT_T), (0.0, 0.0, -1.0), ["deck"], "tub", 6, P.FOOT_T, access_before=["plate"],
          reason="clamps the deck foot down on the post and the motor; the back screws hold the other end of the deck")
-    bolt(f"back_{tag}", (s * P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0.0, 1.0, 0.0), ["tub"], "deck", 5, P.WALL + P.TAB_GAP, reason="pulls the deck's rear tab against the back wall; the foot screws take the vertical load")
+    bolt(f"back_{tag}", (s * P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0.0, 1.0, 0.0), ["tub"], "deck", 5, P.WALL + P.TAB_GAP, parent="deck", reason="pulls the deck's rear tab against the back wall; the foot screws take the vertical load")
 
     teardown.append({"parts": [f"motor_{tag}"], "path": [[-s * 9.5, 0, 0], [0, 0, 60]],
                      "reason": "with the deck off, the motor slides inwards until its shaft leaves the wall, then lifts out"})
@@ -136,7 +136,7 @@ screw("bolt_ram", (P.EAR_HEAD, py, pz), (-1.0, 0.0, 0.0), ["deck", "ram"], "inse
       reason="cross pin of the ram's rear clevis", access_before=["fill_valve", "tub", "plate"])
 connect("ram", "deck", "pin", "M2 cross screw through the rear clevis between two printed ears takes the full push of the ram", clearance_mm=0.1)
 bought("valve", "other", "valve_3way_7mm", [P.VALVE_X, P.VALVE_Y, P.FLOOR + P.VALVE[2] / 2 + P.BED], [0, 0, 0], "3-way air valve", retained="adhesive")
-bought("battery", "battery", "lipo_2s_180", [0.0, P.BAT_Y, P.BAT_Z + P.BAT[2] / 2 + 0.05], [0, 0, 0], "2S 180 mAh LiPo", retained="strap", exposed=True,
+bought("battery", "battery", "lipo_2s_180", [0.0, P.BAT_Y, P.BAT_Z + P.BAT[2] / 2 + P.BAT_PAD], [0, 0, 0], "2S 180 mAh LiPo", retained="strap", exposed=True,
        exposed_reason="the photos show the pack leads and plug in an open deck")
 bought("esc", "esc", "bbb_malenki_nano", [P.ESC_X, P.ESC_Y, P.FLOOR + P.ESC[2] / 2 + P.BED], [0, 0, 0], "Malenki Nano: receiver, two drive outputs, valve output",
        retained="adhesive")
@@ -151,13 +151,13 @@ wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0,
      "via": [[8.5, 0.0, 32.5], [8.5, 8.0, 23.0], [8.5, 15.5, 13.0], [-1.0, 15.5, 8.0], [-1.0, 23.0, 6.0], [-1.0, 32.2, 5.4], [15.0, 32.2, 5.4], [28.0, 32.2, 5.4]]},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 8.0,
-     "via": [[30.0, 34.0, 5.4], [15.0, 34.0, 5.4]]},
+     "via": [[30.0, 34.0, 5.4], [3.0, 34.0, 5.4], [-1.5, 31.0, 6.5], [-6.0, 24.5, 7.9], [-32.0, 24.5, 7.9], [-38.4, 24.0, 6.6]]},
     {"id": "w_esc_mr", "from": "esc.m1", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0,
      "via": [[-1.0, 28.0, 5.4], [-1.0, 16.0, 7.0]]},
     {"id": "w_esc_ml", "from": "esc.m2", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_esc_valve", "from": "esc.wpn", "to": "valve.coil", "awg": 26, "kind": "signal", "slack_mm": 6.0},
     # 2 mm polyurethane air hoses, routed like wires (14 AWG has the same outside diameter)
-    {"id": "hose_fill", "from": "fill_valve.out", "to": "tank.fill", "awg": 18, "kind": "signal", "slack_mm": 2.0},
+    {"id": "hose_fill", "from": "fill_valve.out", "to": "tank.fill", "awg": 18, "kind": "signal", "slack_mm": 2.0, "via": [[22.5, -1.5, 25.5], [22.5, -2.5, 22.0]]},
     {"id": "hose_supply", "from": "tank.out", "to": "valve.in", "awg": 18, "kind": "signal", "slack_mm": 2.0},
     {"id": "hose_ram", "from": "valve.out", "to": "ram.port", "awg": 18, "kind": "signal", "slack_mm": 2.0},
 ]

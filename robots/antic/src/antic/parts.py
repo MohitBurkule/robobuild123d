@@ -174,7 +174,9 @@ def ram_hanger():
     x = P.CHEEK_X0 + 1
     z0, z1 = P.SLAB_Z0, P.SLAB_Z0 + P.SLAB_T
     slab = box(-x, x, P.FRONT_WALL_Y0, P.SLAB_Y1, z0, z1)
-    ear = [(P.FRONT_WALL_Y1, z1), (P.SLAB_Y1, z1), P.ram(P.EAR_FRONT, P.EAR_H), P.ram(P.EAR_FRONT, -P.EAR_H), P.ram(P.EAR_REAR, -P.EAR_H),
+    front = P.ram(P.EAR_FRONT, P.EAR_H)[0]
+    slab += box(-P.EAR_NUT - P.TONGUE, P.EAR_HEAD + P.TONGUE, P.FRONT_WALL_Y0, front + P.TONGUE, z0, z1)
+    ear = [(P.FRONT_WALL_Y1, z1), (front, z1), P.ram(P.EAR_FRONT, P.EAR_H), P.ram(P.EAR_FRONT, -P.EAR_H), P.ram(P.EAR_REAR, -P.EAR_H),
            P.ram(P.EAR_REAR, P.EAR_H)]
     return slab + prism(ear, -P.EAR_NUT, -P.EAR_X0) + prism(ear, P.EAR_X0, P.EAR_HEAD)
 
@@ -211,7 +213,7 @@ def deck():
     y0 = P.TUB_Y0 + P.WALL + P.TAB_GAP
     tab = box(P.REAR_SCREW_X - P.TAB_W / 2, P.REAR_SCREW_X + P.TAB_W / 2, y0, y0 + P.TAB_T, P.TAB_Z0, P.BACK_Z + 2)
     foot = box(P.CHEEK_X0, P.FOOT_X1, 0, P.POST_Y1, P.FOOT_Z, P.FOOT_Z + P.FOOT_T)
-    return soften(d + both(tab + foot + motor_stop()), P.FIL) - deck_bores()
+    return soften(d + both(tab + foot + motor_stop() + box(P.CHEEK_X0 + 1, *P.HOOD)), P.FIL) - deck_bores()
 
 
 def flap():
@@ -269,11 +271,9 @@ def arm():
 
 
 def push_bar():
-    """Cross bar between the arms that the ram's rod pushes on."""
-    x, y0 = P.ARM_X0 + 1, P.ROD_Y + P.PUSH_GAP
-    y1, y2 = y0 + P.BLUNT, y0 + P.PUSH_T
-    high, low = (P.TOP_Z + (P.ARM_TOP - P.PUSH_DROP) / P.C - (y - P.TOP_Y) * P.S / P.C for y in (y1, y2))
-    return prism([(y0, P.PUSH_Z), (y2, P.PUSH_Z), (y2, low), (y1, high), (y0, high)], -x, x)
+    """Cross bar between the arms, as deep as they are, that the ram's rod pushes on."""
+    x, u0, u1 = P.ARM_X0 + 1, P.PUSH_U0, P.PUSH_U0 + P.PUSH_T
+    return sheet([(-x, u0), (x, u0), (x, u1), (-x, u1)], P.ARM_TOP - P.ARM_T, P.ARM_TOP)
 
 
 def arms():
