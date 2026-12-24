@@ -286,7 +286,7 @@ def _ramp(s):
     """Hollow ramp with a closed floor and one rib: a box section, so a hit on the tip does not fold it at the middle."""
     (x0, x1), (ty, tz), w, back = P.RAMP_X, P.RAMP_TOP, P.RAMP_WALL, P.RAMP_BACK
     g, toe = P.GROUND + P.FIT * 2, P.RAMP_TOE
-    outer = yz([(back, P.BODY_Z0), (back, tz), (ty, tz), (toe, g + 1), (toe, g), (P.NOSE_Y1 + P.RAMP_REAR_CUT, g)], s * x0, s * x1)
+    outer = yz([(back, P.BODY_Z0), (back, tz), (ty, tz), (toe, g + P.RAMP_LIP), (toe, g), (P.NOSE_Y1 + P.RAMP_REAR_CUT, g)], s * x0, s * x1)
     run = toe - 2 * 2 * w
     core = yz([(back + w, g - 1), (back + w, tz - w), (ty, tz - w), (run, g), (run, g - 1)], s * (x0 + w), s * (x1 - w))
     bend = P.NOSE_Y1 + P.RAMP_REAR_CUT + P.RAMP_FLOOR / 2                                 # the floor follows the kinked underside
