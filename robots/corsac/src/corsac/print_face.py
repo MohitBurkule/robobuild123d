@@ -50,7 +50,14 @@ def outline(name):
         areas = {"print_cream": (muzzle - eye.buffer(line, quad_segs=6) - nose.buffer(line, quad_segs=6), ear - tuft.buffer(line, quad_segs=6)), "print_white": (tuft, eye)}[name]
         keep = [_biggest((a & sheet).buffer(-line, join_style="mitre") - heads) for a in areas]
         keep += [affinity.scale(a, -1, 1, origin=(0, 0)) for a in keep]
-    return [_biggest(k.simplify(P.SHAFT_FIT).buffer(CUT_R, quad_segs=6).buffer(-CUT_R, quad_segs=6)) for k in keep]
+    return [_biggest(_offsets(k.simplify(P.SHAFT_FIT), -CUT_R, 2 * CUT_R, -CUT_R)) for k in keep]
+
+
+def _offsets(shape, *steps):
+    """In and out again drops webs a knife cannot leave standing, out and in again rounds the inside corners."""
+    for d in steps:
+        shape = shape.buffer(d, quad_segs=6)
+    return shape
 
 
 def _biggest(shape):
