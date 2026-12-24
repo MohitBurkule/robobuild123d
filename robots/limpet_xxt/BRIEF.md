@@ -14,19 +14,19 @@
 - **Servo + linkage**: SG90-class servo lying on its side in the centre tray, output axis along +Y; a printed horn on
   the output shaft drives the flipper through a radial drive pin seated beyond the tail's angular shadow.
 - **Battery + ESC**: 2S 180 mAh pack in the rear of the centre channel (taped), Malenki Nano (rx + dual brushed ESC) in
-  the left side zone, BBB ant switch on its tray with the knob through a slot in the right lid (marked, tool-free).
+  the left side zone, BBB ant switch on its tray with the knob through a slot in the lid (marked, tool-free).
 - **Tub**: printed PLA unibody (wall ring, motor pockets, servo tray, lid pads, standoff bosses, hinge knuckles),
   rounded cavity corners (r1.2) and pad/wall seam fillets (r1.0) for the sharp-corner gate.
-- **Armour**: clear PC side plates (elongated hexagon, M2 into heat-sets on standoff columns) and two lid plates
-  (M2 into heat-sets in printed pads). Both lids carry an **armour deck** across the centre channel (z 21..22.5,
+- **Armour**: clear PC side plates (elongated hexagon, M2 into heat-sets on standoff columns) and one lid
+  (M2 into heat-sets in printed pads). It carries an **armour deck** across the centre channel (z 21..22.5,
   x -49.5..7.0) that closes the channel from above against `contain.line_of_sight` while ending clear of the tail
-  lever's sweep (the lever crosses the lid plane from x 7.57); the left deck's horn corridor (y 11.3..13.3 from x 1.8)
+  lever's sweep (the lever crosses the lid plane from x 7.57); its horn corridor (y 11.3..13.3 from x 1.8)
   passes the servo horn at max lift. Armour cover measured: top 0.985, front/back 1.0, sides 0.997/0.998.
 
 ## Load path / what rotates
 | Rotates | Fixed |
 |---|---|
-| flipper, hinge block, tail lever, horn, drive pin, wheels (free on shafts) | tub, lids, side plates, standoffs, servo, motors |
+| flipper, hinge block, tail lever, horn, drive pin, wheels (free on shafts) | tub, lid, side plates, standoffs, servo, motors |
 
 Hit on the flipper face -> sheet -> hinge pin (M2 shear, safety factor 148) -> tub knuckles; the servo sees the load
 only through the horn -> drive pin -> tail lever chain (pin shear 0.41 g part, seated beyond the tail's shadow).
@@ -38,7 +38,7 @@ robot is inside both envelopes.
 
 ## Mass budget
 Verifier total **127.9 g** (range 110.3-145.6; catalog estimates — weigh the real parts). Big items: 4x N10 30,
-tub 22.0, servo 9.0, battery 12.5, 4x wheel 14.5, flipper 6.8, lids 8.0, side plates 6.5, hinge block 3.2 + pin 2.3,
+tub 22.0, servo 9.0, battery 12.5, 4x wheel 14.5, flipper 6.8, lid 8.0, side plates 6.5, hinge block 3.2 + pin 2.3,
 ESC 3.5, switch 1.0, fasteners ~5.4, inserts 1.9, wires 1.1, horn + drive pin 0.6.
 
 ## Drive and fight numbers (verifier)
@@ -48,7 +48,7 @@ ESC 3.5, switch 1.0, fasteners ~5.4, inserts 1.9, wires 1.1, horn + drive pin 0.
 - 2S 180 mAh: 6.2 min runtime against the 180 s fight; 4 A peak, 0.4 V pack sag.
 
 ## Service
-1. Both lids off (4x M2) -> battery, ESC and switch out; the servo drops out of the tray upwards.
+1. Lid off (4x M2) -> battery, ESC and switch out; the servo drops out of the tray upwards.
 2. Side plates off (8x M2) -> motors and wheels exposed; each wheel pulls off its D-flat shaft.
 3. Flipper: the hinge pin is pressed into the tub's outer knuckles; drift it out and the plate + hinge block + horn
    come off as one group.
